@@ -4,7 +4,7 @@ import type { Move } from "../game/bot";
 import { levelMap } from "../game/play";
 import { BUILT, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
-import { PLACES, SIZE } from "./invasion";
+import { BILL, PLACES, SIZE } from "./invasion";
 import { jumpsOf } from "./invasioncheck";
 
 // Order 27, section 3: the invasion's evidence stands in the scenery behind the lane, a few in each level, never near a
@@ -33,6 +33,12 @@ describe("what the Neon Invaders left in Oslo (order 27)", () => {
         if (p.kind !== "ball" && !map.isSolid(p.c, p.r)) bad.push(`${st.id}: the ${p.kind} at column ${p.c} stands on nothing`);
         for (let k = 1; k <= rows; k++) if (map.isSolid(p.c, p.r - k)) bad.push(`${st.id}: the ${p.kind} at column ${p.c} is in the ground`);
       }
+      // Langkaia's billboard on the Opera's roof (order 49), from its left leg to its right, held as the pieces are.
+      if (st.id === "langkaia")
+        for (const x of [BILL.x, BILL.x + BILL.w]) {
+          const f = near.find((n) => Math.abs(n - x) < 3 * TILE);
+          if (f !== undefined) bad.push(`langkaia: the billboard's edge at ${x} is ${Math.round(Math.abs(f - x))} px from what he must read`);
+        }
     }
     expect(bad).toEqual([]);
   }, 120_000);
