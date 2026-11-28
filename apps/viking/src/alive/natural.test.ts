@@ -117,25 +117,30 @@ describe("what moves and cannot hurt him is natural (order 27)", () => {
 // its pixels (a pixel differs when it is gone, or 15 or more off, CIEDE2000), but those named here, each with why. Measured on
 // 28 November: the swan 97 %, the statues 96 and 97 %, most 70 to 95 %; the squirrel, the nesting gull and the salmon the lowest
 // that pass (55 %).
+//
+// Order 49 took up the four order 48 named. The fox, the cat and the wasp each have a glamour of their own (Loki's wig, his
+// leopard print, lit wings and deely boppers) and pass: the fox 51 %, the wasp 53 and 57 %, the cat 58 %. The ring-throwers'
+// 14 % was their pedestal: the stone each stands on is drawn with it, plain (no outline round it on the page), the park's granite
+// in both selves, 604 of its 705 pixels; its figure differed 97 %. As the silhouettes' test (`frames.test.ts`) counts a look's own
+// pixels, so does this: what a look draws plain (a pedestal, a nest's twigs, a jumper's ripple) is not its self. It has its boa now.
 const GLAM_SHARE = 0.5;
-const TAME: Record<string, string> = {
-  // Lars asked for a wasp in amber and black (order 26): its glam is shades and a sheen, its bands stay its own.
-  wasp: "amber and black by Lars's word (33 %)",
-  // Vigelandsparken's ring-throwers are granite groups, the park's own sculpture until they throw: by the level's idea.
-  ringer: "granite by the park's idea (14 %)",
-  // A fox and a cat are orange of their own, and the glamour's orange is near it: found in order 48, left for a decision (a neon of
-  // their own would change four levels' pictures; ADR 0058 amended says so).
-  fox: "its own orange near the glamour's (25 %): left for a decision",
-  cat: "its own orange near the glamour's (15 %): left for a decision"
-};
+/** Looks that may stay under the share, each with why (none since order 49). */
+const TAME: Record<string, string> = {};
 describe("glammed and natural differ at a glance (order 48)", () => {
-  test(`every look's glammed self differs from its natural self in ${GLAM_SHARE * 100} % or more of its pixels, but by name`, () => {
+  // In every level each look is met in, in that level's lean (order 49: the census by level, as the figures' page draws it).
+  let everyLevel: Record<string, Census> = {};
+  beforeAll(async () => {
+    everyLevel = await census(true);
+  }, 120_000);
+
+  test(`every look's glammed self differs from its natural self in ${GLAM_SHARE * 100} % or more of its own pixels (not what it draws plain), in every level it is met, but by name`, () => {
     const tame: string[] = [];
-    const table: string[] = [];
-    for (const [name, l] of Object.entries(looks)) {
-      const at = (rs: readonly { x: number; y: number; w: number; h: number; c: string }[]) => {
+    const least = new Map<string, number>();
+    for (const [key, l] of Object.entries(everyLevel)) {
+      const name = key.split("@")[0];
+      const at = (rs: readonly { x: number; y: number; w: number; h: number; c: string; plain?: true }[]) => {
         const m = new Map<number, string>();
-        for (const r of rs) for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) m.set((r.y + j) * 4096 + r.x + i, r.c);
+        for (const r of rs) if (!r.plain) for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) m.set((r.y + j) * 4096 + r.x + i, r.c);
         return m;
       };
       const g = at(l.glammed.rects);
@@ -146,12 +151,13 @@ describe("glammed and natural differ at a glance (order 48)", () => {
         if (!d || deltaE(rgb(c), rgb(d)) >= 15) differ++;
       }
       const share = differ / g.size;
-      table.push(`${name} ${(share * 100).toFixed(0)} %`);
-      if (share < GLAM_SHARE && !TAME[name]) tame.push(`${name}: ${(share * 100).toFixed(1)} %`);
-      // A look named here that has become loud enough comes off the list.
-      if (share >= GLAM_SHARE && TAME[name]) tame.push(`${name} is named as tame but differs ${(share * 100).toFixed(1)} %: take it off the list`);
+      least.set(name, Math.min(least.get(name) ?? 1, share));
+      if (share < GLAM_SHARE && !TAME[name]) tame.push(`${key}: ${(share * 100).toFixed(1)} %`);
     }
-    console.log(`Glammed against natural, the share of each look's pixels that differ:\n  ${table.join(", ")}`);
+    // A look named here that has become loud enough in every level comes off the list.
+    for (const name of Object.keys(TAME)) if ((least.get(name) ?? 0) >= GLAM_SHARE) tame.push(`${name} is named as tame but differs ${((least.get(name) ?? 0) * 100).toFixed(1)} % at the least: take it off the list`);
+    expect(Object.keys(everyLevel).length).toBeGreaterThan(Object.keys(looks).length);
+    console.log(`Glammed against natural, the share of each look's own pixels that differ (the least of its levels):\n  ${[...least].map(([n, s]) => `${n} ${(s * 100).toFixed(0)} %`).join(", ")}`);
     expect(tame).toEqual([]);
   });
 });
