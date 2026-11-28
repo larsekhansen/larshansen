@@ -663,7 +663,7 @@ TEXTURED.prop = (kind, a, b, c = 0, d = 0, e = 0) => {
     case "raft":
       saunaCabin(a, b, c);
       // The glamour's neon on it (order 49, `alive/invasion.ts`): round its window, down its corners.
-      saunaNeon(Math.round(a) + 16, Math.round(b) - 18, 32, 18, Math.round(a) + 33, Math.round(b) - 14, 10, 7);
+      saunaNeon(Math.round(a) + 16, Math.round(b) - 18, 32, 18, 17, 4, 10, 7);
       return true;
     case "rowboat":
       rowboat(a, b, c);
@@ -673,7 +673,7 @@ TEXTURED.prop = (kind, a, b, c = 0, d = 0, e = 0) => {
       return true;
     case "hut":
       clubHut(a, b, c, d, e);
-      saunaNeon(a, b, c, d - b, a + 8, b + 4, 12, 7);
+      saunaNeon(a, b, c, d - b, 8, 4, 12, 7);
       return true;
     case "post":
       post(POST, a, b, c, 3);

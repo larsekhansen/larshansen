@@ -181,21 +181,20 @@ function billboard() {
 
 /**
  * A sauna cabin's neon (Langkaia's rafts and the club's hut, drawn with them: `alive/props.ts`): a hot pink tube round its window
- * (`wx`, `wy`, `ww` x `wh`, the frame's outside) and down its two corners from under the roof to the deck, lit after dark.
+ * (`wx`, `wy`, `ww` x `wh` from the cabin's top left, the frame's outside) and down its two corners from under the roof to the
+ * deck. Only while it is on the screen; one piece, copied, lit after dark.
  */
+const NEON_PIECES = new Map<string, { f: Frame; tubes: number[][] }>();
 export function saunaNeon(x: number, top: number, w: number, h: number, wx: number, wy: number, ww: number, wh: number) {
-  const c = ENEMY.hotPink;
-  for (const [tx, ty, tw, th] of [
-    [wx, wy, ww, 1],
-    [wx, wy + wh - 1, ww, 1],
-    [wx, wy + 1, 1, wh - 2],
-    [wx + ww - 1, wy + 1, 1, wh - 2],
-    [x + 1, top + 3, 1, h - 4],
-    [x + w - 2, top + 3, 1, h - 4]
-  ]) {
-    R(tx, ty, tw, th, c);
-    light(tx, ty, tw, th, "window", c);
+  if (x + w < view.camX || x > view.camX + view.w) return;
+  const key = `${w} ${h} ${wx} ${wy} ${ww} ${wh}`;
+  let p = NEON_PIECES.get(key);
+  if (!p) {
+    const tubes = [[wx, wy, ww, 1], [wx, wy + wh - 1, ww, 1], [wx, wy + 1, 1, wh - 2], [wx + ww - 1, wy + 1, 1, wh - 2], [1, 3, 1, h - 4], [w - 2, 3, 1, h - 4]];
+    NEON_PIECES.set(key, (p = { tubes, f: frame("a sauna's neon", INK, ...tubes.map(([tx, ty, tw, th]): [string[], number, number] => [Array.from({ length: th }, () => "N".repeat(tw)), tx, ty])) }));
   }
+  stamp(p.f, x, top);
+  for (const [tx, ty, tw, th] of p.tubes) light(x + tx, top + ty, tw, th, "window", INK.N);
 }
 
 /** The level's evidence of the invasion, behind the lane: what is on the screen, each one copy. */
