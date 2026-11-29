@@ -10,7 +10,8 @@ import { skyBand } from "../alive/upright";
 import { FOE_INK, SHADES, drawFoe, foeFrame, glamFire, mark, type Looks } from "../alive/foes";
 import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
-import { CAST, dot, prop, tone } from "../alive/props";
+import { CAST, dot, prop, tone, type Stuff } from "../alive/props";
+import { hash } from "../alive/ground";
 import { tbaneDoor } from "../render/furniture";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
@@ -216,25 +217,120 @@ function hoist(at: { x: number; y: number }) {
   R(at.x + 2, at.y + 2, HOIST.w - 4, 1, METAL.chain);
 }
 
-/** A building of the castle behind the walls: plaster over old stone, small windows, a steep slate roof with dormers. */
+/** The castle's lime plaster, white on its lit side, a little grey in its render and under the eaves. */
+const PLASTER: Stuff = { name: "plaster", ramp: [mix(PAINT.trim, INK, 0.18), mix(PAINT.trim, INK, 0.1), mix(PAINT.trim, INK, 0.05), PAINT.trim] };
+/** Its dressed stone: the corners' quoins, the sills and lintels, the base course. */
+const DRESSED: Stuff = { name: "dressed stone", ramp: [mix(PAINT.trim, INK, 0.4), mix(PAINT.trim, INK, 0.32), mix(PAINT.trim, INK, 0.24), mix(PAINT.trim, INK, 0.15)] };
+/** Its roofs' slate. */
+const SLATES: Stuff = { name: "slate", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)] };
+const SNOWED: Stuff = { name: "snow", ramp: [SNOW.shade, SNOW.lying, mix(SNOW.lying, WHITE, 0.4)] };
+
+/**
+ * A building of the castle behind the walls (order 51: it was a white box with a grid of slits under an upside-down band of slate):
+ * lime plaster with a little render in it, lit down its left, grey under the eaves; dressed stone at its corners in long and short
+ * quoins, under each window a sill and over it a lintel, along its foot a base course; the windows' glass with a transom and a glint;
+ * a steep hipped roof of slate in courses, its eaves wide and its hips lit on the left, dormers with little pitched roofs in it, and
+ * snow on it under a winter sky. One piece a building, kept and copied; old stone below it, as before.
+ */
 function block(x: number, w: number, top: number, roof: number, plaster: number, snow: boolean) {
-  R(x, top, w, plaster - top, PAINT.trim);
-  R(x, top, 2, plaster - top, mix(PAINT.trim, INK, 0.12));
-  for (let y = top + 6; y < plaster; y += 6) R(x + 2, y, w - 2, 1, mix(PAINT.trim, INK, 0.05));
-  stoneWall(x, plaster, w, WATER, STONE_BACK);
-  for (let i = 0; i < roof; i++) R(x - 2 + Math.floor(i / 2), top - roof + i, w + 4 - Math.floor(i / 2) * 2, 1, i < 2 && snow ? SNOW.lying : i % 5 === 4 ? mix(ROOF.slate, WHITE, 0.12) : ROOF.slate);
-  for (let dx = 12; dx < w - 12; dx += 28) {
-    R(x + dx, top - roof + 6, 7, 6, PAINT.trim);
-    R(x + dx + 2, top - roof + 8, 3, 4, GLASS.farWindow);
-    light(x + dx + 2, top - roof + 8, 3, 4);
-  }
-  for (let y = top + 8; y < plaster - 10; y += 18)
-    for (let wx = x + 7; wx < x + w - 8; wx += 14) {
-      R(wx, y, 4, 7, GLASS.farWindow);
-      R(wx - 1, y - 1, 6, 1, mix(PAINT.trim, INK, 0.25));
-      light(wx, y, 4, 7);
+  const wallH = plaster - top;
+  const W = w + 4;
+  const windows: [number, number][] = [];
+  for (let y = top + 8; y < plaster - 10; y += 18) for (let wx = x + 7; wx < x + w - 8; wx += 14) windows.push([wx - x, y - top]);
+  const dormers: number[] = [];
+  for (let dx = 12; dx < w - 12; dx += 28) dormers.push(dx);
+  prop("castle", snow ? [PLASTER, DRESSED, SLATES, SNOWED] : [PLASTER, DRESSED, SLATES], `${w}|${roof}|${wallH}|${snow ? "s" : ""}`, W, roof + wallH, x - 2, top - roof, (g) => {
+    const P = (i: number) => tone(PLASTER, i);
+    const D = (i: number) => tone(DRESSED, i);
+    const S = (i: number) => tone(SLATES, i);
+    // The roof: courses of slates three rows high, the joints offset course by course, from the wide eaves up to the ridge.
+    for (let r = 0; r < roof; r++) {
+      const up = roof - 1 - r;
+      const inset = Math.floor(up * 0.6);
+      for (let i = inset; i < W - inset; i++) {
+        const course = Math.floor(up / 3);
+        const sx = (i + (course % 2) * 3) % 6;
+        let c = up % 3 === 0 ? S(1) : sx === 0 ? S(0) : hash(Math.floor((i + (course % 2) * 3) / 6), course, 3, 71) < 0.2 ? S(3) : S(2);
+        if (i <= inset + 1) c = S(3);
+        else if (i >= W - inset - 2) c = S(0);
+        if (r === roof - 1) c = S(0);
+        if (snow && (r === 0 || i - inset < 1 || W - inset - 1 - i < 1 || (r < roof - 1 && hash(i, r, 9, 72) < 0.08))) c = tone(SNOWED, r === 0 ? 2 : 1);
+        dot(g, i, r, c);
+      }
     }
+    // The dormers, each a little gable of plaster with its window, under a pitched roof of its own.
+    for (const dx of dormers) {
+      const ox = dx + 2;
+      for (let k = 0; k < 4; k++) for (let i = 3 - k; i <= 5 + k; i++) dot(g, ox - 1 + i, 2 + k, snow && k === 0 ? tone(SNOWED, 2) : i <= 3 - k + 1 ? S(3) : S(1));
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) dot(g, ox + i, 6 + j, i === 0 ? P(3) : i === 6 ? P(0) : P(2));
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) dot(g, ox + 2 + i, 8 + j, GLASS.farWindow);
+      dot(g, ox + 2, 8, mix(GLASS.farWindow, WHITE, 0.35));
+    }
+    // The wall.
+    for (let y = 0; y < wallH; y++)
+      for (let i = 0; i < w; i++) {
+        const r = roof + y;
+        const q = Math.floor(y / 5);
+        const long = q % 2 === 0;
+        const quoin = i < (long ? 5 : 3) || i >= w - (long ? 5 : 3);
+        let c: string;
+        if (y >= wallH - 3) c = y === wallH - 3 ? D(3) : y === wallH - 1 ? D(0) : D(2);
+        else if (quoin) c = y % 5 === 4 ? D(0) : i === 0 ? D(3) : i === w - 1 ? D(1) : D(2);
+        else if (y < 2) c = y === 0 ? P(0) : P(1);
+        else {
+          c = i < 9 ? P(3) : i > w - 10 ? P(1) : P(2);
+          if (hash(i, y, 4, 73) < 0.06) c = P(1);
+        }
+        dot(g, i + 2, r, c);
+      }
+    // The windows: a lintel over each, the glass with a transom and a glint, the sill under it lit on its top, its shadow.
+    for (const [wx, wy] of windows) {
+      const ox = wx + 2;
+      const oy = roof + wy;
+      for (let i = -1; i < 5; i++) dot(g, ox + i, oy - 1, D(1));
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) dot(g, ox + i, oy + j, j === 3 ? P(3) : GLASS.farWindow);
+      dot(g, ox, oy, mix(GLASS.farWindow, WHITE, 0.35));
+      for (let i = -1; i < 5; i++) dot(g, ox + i, oy + 7, D(3)), dot(g, ox + i, oy + 8, P(0));
+    }
+  });
+  for (const dx of dormers) light(x + dx + 2, top - roof + 8, 3, 4);
+  for (const [wx, wy] of windows) light(x + wx, top + wy, 4, 7);
+  stoneWall(x, plaster, w, WATER, STONE_BACK);
 }
+
+/**
+ * The castle's round stair tower (order 51: a white bar with lines under a copper wedge): its plaster lit down its left third and
+ * turning into shade on its right, the stair's small windows climbing it, its copper cap a cone in courses lit on its left, the finial.
+ */
+function stairTower(tx: number, top: number) {
+  const h = WATER - top;
+  prop("castle", [PLASTER, CAP], `stair ${h}`, 24, h + 24, tx, top - 24, (g) => {
+    for (let y = 0; y < 18; y++) {
+      const half = Math.max(1, Math.round(y * 0.72));
+      for (let i = 12 - half; i < 12 + half; i++) {
+        const t = (i - (12 - half)) / (2 * half);
+        dot(g, i, y + 6, tone(CAP, y % 4 === 0 ? 1 : t < 0.3 ? 3 : t > 0.75 ? 0 : 2));
+      }
+    }
+    for (let y = 0; y < 6; y++) dot(g, 11, y, tone(CAP, y < 2 ? 3 : 1)), dot(g, 12, y, tone(CAP, 0));
+    for (let y = 0; y < h; y++)
+      for (let i = 0; i < 24; i++) {
+        const t = i / 23;
+        let c = t < 0.12 ? tone(PLASTER, 2) : t < 0.4 ? tone(PLASTER, 3) : t < 0.7 ? tone(PLASTER, 2) : t < 0.88 ? tone(PLASTER, 1) : tone(PLASTER, 0);
+        if (y < 2) c = tone(PLASTER, 0);
+        dot(g, i, y + 24, c);
+      }
+    for (const [wx, wy] of [[9, 12], [11, 34], [13, 56]] as const) {
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 5; i++) dot(g, wx + i, 24 + wy + j, GLASS.farWindow);
+      dot(g, wx, 24 + wy, mix(GLASS.farWindow, WHITE, 0.35));
+      for (let i = -1; i < 6; i++) dot(g, wx + i, 24 + wy + 8, tone(PLASTER, 0));
+    }
+  });
+  light(tx + 9, top + 12, 5, 8);
+}
+/** The stair tower's copper cap, gone green and grey (the copper's own green came within 8 of the paint's teal). */
+const CAP: Stuff = { name: "copper", ramp: [mix(METAL.copperDark, "#5a5a50", 0.3), mix(METAL.copper, "#8c857a", 0.45), mix(METAL.copperLight, "#a8a195", 0.4)] };
+
 
 /** Akershus slott behind the inner ward: white walls, steep dark roofs, a round stair tower with a copper cap. */
 function castle(v: View) {
@@ -243,14 +339,7 @@ function castle(v: View) {
   block(69 * TILE + 8, 9 * TILE, walk - 60, 20, walk + 20, v.sky.snow);
   block(97 * TILE, 12 * TILE, WALL * TILE - 70, 22, WALL * TILE + 16, v.sky.snow);
   block(112 * TILE, 9 * TILE, WALL * TILE - 54, 18, WALL * TILE + 16, v.sky.snow);
-  const tx = 79 * TILE + 6;
-  const top = walk - 112;
-  R(tx, top, 24, WATER - top, mix(PAINT.trim, INK, 0.06));
-  for (let y = top + 6; y < WATER; y += 6) R(tx + 2, y, 20, 1, mix(PAINT.trim, INK, 0.1));
-  for (let i = 0; i < 18; i++) R(tx + 12 - Math.floor(i * 0.7), top - 18 + i, Math.max(1, Math.floor(i * 1.4)), 1, i % 4 === 0 ? METAL.copperLight : METAL.copper);
-  R(tx + 11, top - 24, 2, 6, METAL.copperDark);
-  R(tx + 9, top + 12, 5, 8, GLASS.farWindow);
-  light(tx + 9, top + 12, 5, 8);
+  stairTower(79 * TILE + 6, walk - 112);
 }
 
 /** The wall-walk stands on stone pillars over the ward; where it has fallen in, so have they. */
