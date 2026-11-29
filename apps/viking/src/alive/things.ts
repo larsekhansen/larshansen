@@ -54,7 +54,9 @@ const cheeseTop = (y: number, t: number) => y + 2 + (view.reduced ? 0 : Math.rou
 export function cheese(x: number, y: number, t: number) {
   const top = cheeseTop(y, t);
   stamp(CHEESE, x, top);
-  light(x, top, 12, 7, "soft");
+  // Its soft light after dark over the block, not over the notch the slice was cut from (order 52: the light over the box's empty
+  // corners showed as grey pixels beside it).
+  light(x, top + 2, 12, 5, "soft");
 }
 
 // --- The bench ---------------------------------------------------------------------------------------------------
