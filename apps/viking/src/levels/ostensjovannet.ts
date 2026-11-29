@@ -1,6 +1,6 @@
 import { column, layerWorldX } from "@larshansen/pixelkit/backdrop";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
-import { stamp } from "@larshansen/pixelkit/kept";
+import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { R, ctx, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { FACADE, INK, LAND, PALETTE, ROLES, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { Body, Carrier } from "@larshansen/pixelkit/physics";
@@ -689,6 +689,7 @@ function nestRocks() {
   for (const c of [117, 123, 129]) {
     const y = (W - 2) * TILE;
     const h = FLOOR - y;
+    if (!seen(c * TILE - 9, c * TILE + 25)) continue;
     prop("nest rock", [NEST_ROCK], String(c % 3), 34, h, c * TILE - 9, y, (g) => {
       const s = silhouette(34, h);
       for (let r = 0; r < h; r++) {

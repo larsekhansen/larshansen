@@ -1,4 +1,5 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
+import { seen } from "@larshansen/pixelkit/kept";
 import { carrierShown, pathPeriod, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, gable, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
@@ -541,6 +542,12 @@ const POLISHED: Stuff = { name: "polished steel", ramp: [mix(HILL.steel, HILL.st
  */
 function sculptures() {
   const g = G1 * TILE;
+  // Copied only while on the screen: the park's six by the path, and the two up the bank.
+  sculpturesByThePath(g);
+  if (seen(186 * TILE, 192 * TILE)) sculpturesUpTheBank();
+}
+function sculpturesByThePath(g: number) {
+  if (!seen(81 * TILE, 123 * TILE)) return;
   // A great bronze head, its eyes closed: lids and brows, the nose's lit ridge and its shadow, the lips, the ears.
   prop("sculpture", [BRONZE], "head", 32, 27, 81 * TILE, 10 * TILE + 5, (gr) => {
     const s = silhouette(32, 27);
@@ -638,6 +645,8 @@ function sculptures() {
     sculpt(gr, both, BRONZE);
     for (let y = 18; y < 27; y++) for (let x = 0; x < 32; x++) dot(gr, x, y, tone(PLINTH, x === 0 ? 3 : x === 31 ? 1 : y === 18 ? 3 : y === 26 ? 0 : 2));
   });
+}
+function sculpturesUpTheBank() {
   // Up the bank: a column of granite drums, and a figure with one arm raised under the slab.
   prop("sculpture", [PLINTH], "column", 28, 27, 186 * TILE + 2, 9 * TILE + 5, (gr) => {
     for (let y = 0; y < 27; y++)
@@ -755,6 +764,7 @@ const RENDER: Stuff = { name: "white render", ramp: [mix(HILL.restaurantShade, I
  */
 function restaurant(x: number, g: number) {
   const W = 12 * TILE;
+  if (!seen(x, x + W)) return;
   prop("restaurant", [RENDER], "", W, 56, x, g - 56, (gr) => {
     const R2 = (i: number) => tone(RENDER, i);
     for (let y = 0; y < 56; y++)

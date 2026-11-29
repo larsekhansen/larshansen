@@ -1,5 +1,6 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import { drawCannon } from "@larshansen/pixelkit/launcherart";
+import { seen } from "@larshansen/pixelkit/kept";
 import { R, layerX, light, mix, stoneWall, view } from "@larshansen/pixelkit/paint";
 import { BRICK, FACADE, FIRE, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, STONE_BACK, WHITE, type Stone } from "@larshansen/pixelkit/palette";
 import { STONE_LEDGE, type LedgeLook } from "@larshansen/pixelkit/props";
@@ -206,6 +207,8 @@ function hoist(at: { x: number; y: number }) {
   // Order 51: the beam and its pulley block, the chains link by link and the platform of iron-bound timbers, each a piece kept and copied
   // (they were a plank of one brown, dotted lines and a box).
   const w = HOIST.w;
+  // Drawn only while on the screen (a carrier is drawn wherever it is: order 49).
+  if (!seen(at.x - 6, at.x + w + 6)) return;
   prop("hoist", [OAK, IRON], "beam", w + 12, 10, at.x - 6, HOIST.top - 34, (g) => {
     const O = (i: number) => tone(OAK, i);
     const I = (i: number) => tone(IRON, i);
@@ -273,7 +276,8 @@ function block(x: number, w: number, top: number, roof: number, plaster: number,
   for (let y = top + 8; y < plaster - 10; y += 18) for (let wx = x + 7; wx < x + w - 8; wx += 14) windows.push([wx - x, y - top]);
   const dormers: number[] = [];
   for (let dx = 12; dx < w - 12; dx += 28) dormers.push(dx);
-  prop("castle", snow ? [PLASTER, DRESSED, SLATES, SNOWED] : [PLASTER, DRESSED, SLATES], `${w}|${roof}|${wallH}|${snow ? "s" : ""}`, W, roof + wallH, x - 2, top - roof, (g) => {
+  // Copied only while on the screen (the lights below are registered as before).
+  if (seen(x - 2, x + w + 2)) prop("castle", snow ? [PLASTER, DRESSED, SLATES, SNOWED] : [PLASTER, DRESSED, SLATES], `${w}|${roof}|${wallH}|${snow ? "s" : ""}`, W, roof + wallH, x - 2, top - roof, (g) => {
     const P = (i: number) => tone(PLASTER, i);
     const D = (i: number) => tone(DRESSED, i);
     const S = (i: number) => tone(SLATES, i);
@@ -338,7 +342,7 @@ function block(x: number, w: number, top: number, roof: number, plaster: number,
  */
 function stairTower(tx: number, top: number) {
   const h = WATER - top;
-  prop("castle", [PLASTER, CAP], `stair ${h}`, 24, h + 24, tx, top - 24, (g) => {
+  if (seen(tx, tx + 24)) prop("castle", [PLASTER, CAP], `stair ${h}`, 24, h + 24, tx, top - 24, (g) => {
     for (let y = 0; y < 18; y++) {
       const half = Math.max(1, Math.round(y * 0.72));
       for (let i = 12 - half; i < 12 + half; i++) {

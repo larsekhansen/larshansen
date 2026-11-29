@@ -873,6 +873,7 @@ function dragonHead(x: number, deck: number) {
 function longship(x: number, y: number, w: number) {
   // Order 51: the two at the harbour drawn as the last one is, a piece kept and copied (they were a bar of a hull, squares for shields,
   // a mast and a yard of one line each, and their stems two-pixel strokes).
+  if (!seen(x - 9, x + w + 9)) return;
   prop("longship", [KEEL, CANVAS, CLOTH], String(w), w + 18, 52, x - 9, y - 36, (g) => {
     const K = (i: number) => tone(KEEL, i);
     const W = w + 18;

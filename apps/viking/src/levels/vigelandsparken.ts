@@ -1,4 +1,5 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
+import { seen } from "@larshansen/pixelkit/kept";
 import type { CarrierDef, Lift } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
@@ -606,7 +607,7 @@ function fountain() {
   const bw = 12 * TILE;
   // The bowl's underside, and the giants' hands pressed up against it.
   for (let i = 0; i < 6; i++) R(bx + i * 3, FLOOR - 76 + i, bw - i * 6, 1, mix(V.graniteShade, INK, 0.1 + i * 0.03));
-  for (let k = 0; k < 6; k++) giant(bx + 11 + k * 30, FLOOR - 72, k % 3, k < 3 ? 1 : -1);
+  if (seen(bx, bx + bw)) for (let k = 0; k < 6; k++) giant(bx + 11 + k * 30, FLOOR - 72, k % 3, k < 3 ? 1 : -1);
   // The upper basin on its column, water spilling from it.
   R(95 * TILE + 18, FLOOR - 104, 12, 24, V.granite);
   if (!view.reduced) for (let k = 0; k < 4; k++) R(95 * TILE + 2 + k * 14, FLOOR - 108, 2, 30, V.jetShade);
