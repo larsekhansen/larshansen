@@ -690,7 +690,7 @@ function nestRocks() {
     const y = (W - 2) * TILE;
     const h = FLOOR - y;
     if (!seen(c * TILE - 9, c * TILE + 25)) continue;
-    prop("nest rock", [NEST_ROCK], String(c % 3), 34, h, c * TILE - 9, y, (g) => {
+    prop("nest rock", [NEST_ROCK], String(c), 34, h, c * TILE - 9, y, (g) => {
       const s = silhouette(34, h);
       for (let r = 0; r < h; r++) {
         const half = r === 0 ? 6 : r === 1 ? 7 : Math.min(16, Math.round(7 + 9 * Math.sin(((r - 1) / (h - 2)) * (Math.PI / 2))) + (hash(c, r >> 2, 1, 76) < 0.3 ? 1 : 0));
