@@ -1,22 +1,22 @@
 # Roadmap
 
-As of 29 November 2026: order 52 built on branch `palace-and-rest`, waiting for review; order 51 reviewed and merged (PR #99). Change this file in the same change that makes it wrong.
+As of 29 November 2026: order 52 reviewed and merged (PR #100); nothing in flight. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 29 November 2026 |
-| Last live | Order 51, the plainest things, PR #99 (reviewed and merged on 29 November); before it orders 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 52, the palace and the rest (branch `palace-and-rest`, not pushed) |
+| Last live | Order 52, the palace and the rest, PR #100 (reviewed and merged on 29 November); before it orders 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 25 % used when order 51 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 29 % used when order 52 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 52, the palace, and the rest of the plain things** (`orders/52-the-palace-and-the-rest.md`; ADR 0051 and 0044 amended), built on branch
-`palace-and-rest`, waiting for the planner's review. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed.
+**Order 52, the palace, and the rest of the plain things** (`orders/52-the-palace-and-the-rest.md`; ADR 0051 and 0044 amended), reviewed and merged
+on 29 November (PR #100); nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed.
 What order 51 left at 2, redrawn as pieces kept and copied while on the screen: Slottet's palace as the building it is (pale yellow plaster lit
 from the top left, pavilions and the middle standing forward, a rusticated ground floor, framed windows, the cornices, the portico's columns and
 great door, the giant order over the balcony and the pediment with the flagpole on its apex, a low slate roof; every ledge where it was), the
