@@ -717,11 +717,15 @@ function riveter(e: Enemy, t: number) {
   drawFoe(e, foeFrame(e, t, RIVETER), RIVETER.w, RIVETER.h, true);
 }
 
-/** A bolt in flight, 6 x 4: its hex head lit at the top, its thread; turning end over end in two frames. */
-const BOLT = [frame("bolt", FOE_INK, [["MMm...", "MmdMmM", "mmdmdm", "dd...."]]), frame("bolt, turning", FOE_INK, [["Mm..", "md..", "Mm..", "md..", "Mmd.", "mdd."]])];
+/**
+ * A bolt in flight, 7 x 4 (order 52: its head and thread had run together into a blob): its hex head two wide and four high, lit
+ * at its top left, the shank five long with its thread lit along its crests, the tip; turning end over end in two frames, the head
+ * on top when it stands.
+ */
+const BOLT = [frame("bolt", FOE_INK, [["Mm.....", "MmMdMdm", "mmdmdmd", "md....."]]), frame("bolt, turning", FOE_INK, [["MMmm", "mmmd", ".Md.", ".dm.", ".Md.", ".dm.", ".d.."]])];
 function boltArt(s: Shot, t: number) {
   const k = view.reduced ? 0 : Math.floor(t / 4) % 2;
-  paint(BOLT[k], Math.round(s.x) - (k ? 1 : 3), Math.round(s.y) - (k ? 3 : 2), s.vx < 0 ? -1 : 1, k ? 2 : 6);
+  paint(BOLT[k], Math.round(s.x) - (k ? 2 : 3), Math.round(s.y) - (k ? 3 : 2), s.vx < 0 ? -1 : 1, k ? 4 : 7);
 }
 
 const BOARDS: LedgeLook = { body: S.formwork, top: mix(S.formwork, WHITE, 0.3), edge: S.formworkDark, joint: S.formworkDark };

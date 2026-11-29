@@ -41,8 +41,11 @@ export function skilling(x: number, y: number, t: number, seed: number) {
 }
 
 const CHEESE_INK: Record<string, string> = { H: lit(FOOD.cheeseLight, 0.35), h: FOOD.cheeseLight, c: FOOD.cheese, g: lit(FOOD.cheese, 0.12), d: FOOD.cheeseDark, D: shade(FOOD.cheeseDark, 0.3) };
-/** A slice of brown cheese, 12 x 7: the cut face lit at its top, the slicer's grain across it, the rind darker. */
-export const CHEESE = frame("cheese", CHEESE_INK, [[".HHhhhhhhhh.", "Hhhhhhhhhhhh", "hccgccccgccc", "ccccccgccccd", "cgccccccccdd", "ccccgccccddd", "dDDDDDDDDDDD"]]);
+/**
+ * A block of brown cheese, 12 x 7 (order 52: it was a slab): seen a little from above, its top lit and ridged where the slicer has
+ * been, a thin slice curling up off it, its face, its right side in shade, the rind darker at its foot.
+ */
+export const CHEESE = frame("cheese", CHEESE_INK, [["......HHHd..", ".HHhHHhhd...", "HhHhHhHhhhhd", "cccgccccgcdd", "cgcccccgccdd", "ccccgcccccdd", "dDDDDDDDDDDd"]]);
 
 /** The top of the brown cheese drawn at (x, y): it bobs a pixel. */
 const cheeseTop = (y: number, t: number) => y + 2 + (view.reduced ? 0 : Math.round(Math.sin(t * 0.07)));
