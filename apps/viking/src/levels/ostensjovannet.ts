@@ -1,13 +1,14 @@
 import { column, layerWorldX } from "@larshansen/pixelkit/backdrop";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
-import { stamp } from "@larshansen/pixelkit/kept";
+import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { R, ctx, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { FACADE, INK, LAND, PALETTE, ROLES, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { Body, Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import { SINK, padState, padY, padsEverywhere, padsGround, stepPads, type PadState, type SinkPad } from "@larshansen/pixelkit/sink";
 import * as L from "@larshansen/pixelkit/swatches/lake";
-import { EDGE, edgesAt, tile as textured, type Grain } from "../alive/ground";
+import { EDGE, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
+import { dot, prop, sculpt, silhouette, type Stuff } from "../alive/props";
 import { skyBand } from "../alive/upright";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
@@ -683,17 +684,34 @@ function nesterArt(e: Enemy, t: number) {
 
 /** The rocks the gulls nest on, behind the island's path: broad at the foot, lumpy, lit on top. */
 function nestRocks() {
-  const rock = mix(STONE.base, L.stillDeep, 0.2);
+  // Order 51: each a boulder of the lake's grey granite, drawn from its outline and lit from the top left, cracked, with grey-green lichen
+  // and the gulls' white down its sides from the nest on its flat top; one piece, kept and copied (they were grey trapezoids of one tone).
   for (const c of [117, 123, 129]) {
-    const x = c * TILE + 3;
     const y = (W - 2) * TILE;
-    for (let k = 0; k < FLOOR - y; k++) {
-      const half = 8 + Math.floor((k / (FLOOR - y)) * 8) + ((k * 7 + c) % 3 === 0 ? 1 : 0);
-      R(x + 5 - half, y + k, half * 2, 1, k % 9 === 4 ? mix(rock, INK, 0.2) : rock);
-    }
-    R(x - 3, y, 16, 2, mix(STONE.light, WHITE, 0.2));
+    const h = FLOOR - y;
+    if (!seen(c * TILE - 9, c * TILE + 25)) continue;
+    prop("nest rock", [NEST_ROCK], String(c), 34, h, c * TILE - 9, y, (g) => {
+      const s = silhouette(34, h);
+      for (let r = 0; r < h; r++) {
+        const half = r === 0 ? 6 : r === 1 ? 7 : Math.min(16, Math.round(7 + 9 * Math.sin(((r - 1) / (h - 2)) * (Math.PI / 2))) + (hash(c, r >> 2, 1, 76) < 0.3 ? 1 : 0));
+        s.rect(17 - half, r, half * 2, 1);
+      }
+      for (let k = 0; k < 7; k++) s.mark(21 + Math.round(k * 0.6), 9 + k * 2, "x"), s.mark(22 + Math.round(k * 0.6), 10 + k * 2, "s");
+      for (let k = 0; k < 4; k++) s.mark(9 + k, 22 + k, "x");
+      sculpt(g, s.rows(), NEST_ROCK);
+      // Lichen in patches, the gulls' white run down from the top.
+      for (const [lx, ly] of [[8, 16], [9, 17], [10, 16], [24, 24], [25, 25], [26, 24], [13, 27], [14, 27]] as const) dot(g, lx, ly, LICHEN);
+      for (const [gx, len] of [[12, 6], [15, 9], [19, 5], [22, 7]] as const) for (let r = 1; r < len; r++) dot(g, gx + (r > 4 ? (gx < 17 ? -1 : 1) : 0), r, GUANO);
+    });
   }
 }
+/** The nest rocks' granite (the old drawing's own grey, the face of its ramp), its lichen, and what the gulls leave. */
+const NEST_ROCK: Stuff = (() => {
+  const rock = mix(STONE.base, L.stillDeep, 0.2);
+  return { name: "nest rock", ramp: [mix(rock, INK, 0.35), mix(rock, INK, 0.18), rock, mix(rock, WHITE, 0.2)] };
+})();
+const LICHEN = "#7f8f62";
+const GUANO = mix(WHITE, mix(STONE.base, L.stillDeep, 0.2), 0.25);
 
 /** A nesting gull's dive, 15 x 7 from its middle: its wings swept back, its bill out; stopped by the shield, it beats away. */
 const DIVE = [

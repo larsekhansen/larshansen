@@ -1,21 +1,30 @@
 # Roadmap
 
-As of 29 November 2026: order 50 reviewed and merged (PR #98). Change this file in the same change that makes it wrong.
+As of 29 November 2026: order 51 reviewed and merged (PR #99). Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 29 November 2026 |
-| Last live | Order 50, steady glows, PR #98 (reviewed and merged on 29 November); before it orders 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 51, the plainest things, PR #99 (reviewed and merged on 29 November); before it orders 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 19 % used when order 50 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 25 % used when order 51 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 50, steady glows, and small things found** (`orders/50-steady-glows.md`; ADR 0050 and 0043 amended), reviewed, merged and live (PR #98, 29 November). Nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. After dark
+**Order 51, the plainest things** (`orders/51-the-plainest-things.md`; ADR 0051 and 0043 amended), reviewed, merged and live (PR #99, 29 November). Nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything drawn looked
+at once on one table (`apps/viking/tools/review/o51/before.md`: the figures' 129 sheets, and every level's own set pieces in place at 390 x 844
+by day and under its sky), marked and ranked; from the top, as pieces kept and copied or a figure's own frames: Gamlebyen's stave-built
+market hall and stall (the props kit's dragon heads on its ridge) and its two longships at the quay, Vigeland's fountain's six giants,
+Nordmarka's moose, the snow plough parked under its snow (its fleet number now the right way round facing left), Ekeberg's eight
+sculptures and Ekebergrestauranten, Akershus castle's buildings, stair tower and hoist, Østensjøvannet's nest rocks. The props kit has
+`silhouette` and `sculpt` (a figure or a boulder lit from the top left by its own outline). The opening card's button keeps to its foot
+upright on a short phone with a notch (ADR 0043 amended). Each item, done or not, with its measures: `apps/viking/tools/review/o51/after.md`.
+
+**Order 50, steady glows, and small things found** (`orders/50-steady-glows.md`; ADR 0050 and 0043 amended), reviewed, merged and live (PR #98, 29 November). Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. After dark
 every invader's glow keeps one colour through its beat (it was each frame's commonest neon, so the gulls', the crows', the salmon's,
 Nordmarka's squirrel's, the sledgers', the braziers', the nesting gull's, the plough's and Loki's jaws' glows changed with the frame, with
 reduced motion too): a drawing asks for its glow, its glamour colour or its own light, held by `alive/natural.test.ts`, the palette test's
@@ -208,10 +217,17 @@ whether figures stand out there on a phone is still for Lars.
 
 ## Next
 
+Order 51 left (`apps/viking/tools/review/o51/after.md`): none of it seen on a real phone or at speed; whether the market hall reads as a
+stave-built hall and its stall's stockfish as fish, whether the fountain's giants read as Vigeland's, the moose as a moose, the plough
+parked as the same machine under its snow, and Ekeberg's sculptures as sculptures, are for Lars; the 2s of its table not redrawn (Slottet's
+palace and town houses, the jump's tower, the carillon's bells, Stortinget's trains, the brown cheese, the slinger's, the riveter's and the
+squirrel's shots); Langkaia's own drawing and Gamle Oslo's houses left on purpose (the first script; ADR 0014). The page of every figure
+can be published again (the carriers' sheets of Akershus, Gamlebyen and Nordmarka, the plough's, and nine props' changed).
+
 Order 50 left (`apps/viking/tools/review/o50/after.md`): none of it seen on a real phone or at speed; whether each look's one glow is the
 right colour (the gulls and crows plum, the brazier its fire's magenta, the nesting gull on its nest green where it was blue), whether the
 dragon heads read as carved dragons on his phone, and whether the opening card's button over its scrolling words reads as the way on, are for
-Lars; upright at 360 x 640 with a notch the opening card's button stands 2 px under its foot (upright was to stay as it was); on a phone on
+Lars; upright at 360 x 640 with a notch the opening card's button stood 2 px under its foot (mended in order 51); on a phone on
 its side in front of Frognerseteren the dragon heads stand behind the bar (the camera's); Bjørvika's welder's torch flickers at rest with
 motion (a welding arc; still with reduced motion). Order 49's other leftovers stand (below).
 
@@ -335,7 +351,7 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
 - The front page references live in `/tmp` and die on reboot.
 - `review.sh` and `frontgate.sh` in [`scripts/`](scripts/) have this session's scratch paths
   written into them: set `S` before using them.
-- The viking suite: under 300 s alone since order 35, about (277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
+- The viking suite: under 300 s alone since order 35, about (271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
   it was 362.7 s that morning, 370.5 s after order 34). The reach searches are about 100 s of it and CPU-bound on four cores (Akershus's
   alone 52 s, in the kit's physics); the reduced-motion test about 70 s in company. A new test that draws every level should share a
   walk or a recorder already made (`render/fields.ts`: `areaRecorder`, `ANY_METHOD`).

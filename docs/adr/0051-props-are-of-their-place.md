@@ -91,3 +91,14 @@ of two red slats on its uprights, the seat of slats, the frame, a footrest on tw
 page paints yellow; `alive/props.test.ts` holds their colours against their old drawings'.
 Order 33 (22 November 2026): the chairs' back of slats is the frame's painted steel; in the arena's red it was a field 6.1 from the
 warning red, which is what hurts (ADR 0044, amended; `render/warning.test.ts`). The seat keeps its red, under the paint but for its foot.
+
+## The plainest things (order 51, 29 November 2026)
+Order 51 laid everything drawn on one table (`apps/viking/tools/review/o51/before.md`: every figure's sheet and every level's own set pieces
+in place, by day and under its sky) and redrew from the top of its ranking what had become the plainest beside its neighbours, by these
+rules, as pieces kept and copied: Gamlebyen's stave-built market hall and its stall (with the props kit's dragon heads in its own weathered
+timber), its two longships at the quay, Vigeland's fountain's six giants, Ekeberg's eight sculptures and Ekebergrestauranten, Akershus
+castle's buildings, stair tower and hoist, Østensjøvannet's nest rocks; Nordmarka's moose and the parked snow plough by their own frames.
+Two things were added to the kit for it: `silhouette` and `sculpt` (DESIGN's "Props at arm's length"), so a figure in bronze or stone, an
+animal's body or a boulder is lit from the top left by its own outline; and the dragon head is kept by its carving's tones. The props test
+holds every new piece as it holds the rest (Østensjøvannet's nest rocks' old colours added to its table): warm wood, lit bronze and the
+copper's own green were weathered toward grey where they came within 10 of a coin's copper or the paint's teal.

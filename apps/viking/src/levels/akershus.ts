@@ -10,10 +10,14 @@ import { skyBand } from "../alive/upright";
 import { FOE_INK, SHADES, drawFoe, foeFrame, glamFire, mark, type Looks } from "../alive/foes";
 import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
-import { CAST, dot, prop, tone } from "../alive/props";
+import { CAST, dot, prop, tone, type Stuff } from "../alive/props";
+import { hash } from "../alive/ground";
 import { tbaneDoor } from "../render/furniture";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
+
+/** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
+const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
 
 // Level 2, rune A: Akershus festning, the fortress above the harbour. Its idea is the cannon.
 //
@@ -202,39 +206,171 @@ export const ENEMIES: EnemyDef[] = [
 // --- Art --------------------------------------------------------------------------------------------------
 
 function hoist(at: { x: number; y: number }) {
-  // The beam at the top of its travel, on two posts from the moat's walls, and the chains.
-  R(at.x - 6, HOIST.top - 28, HOIST.w + 12, 4, P.woodDark);
-  R(at.x - 6, HOIST.top - 28, HOIST.w + 12, 1, mix(P.wood, WHITE, 0.2));
-  R(at.x + HOIST.w / 2 - 3, HOIST.top - 34, 6, 6, P.wood);
-  R(at.x + HOIST.w / 2 - 1, HOIST.top - 32, 2, 2, METAL.chain);
-  for (const cx of [at.x + 4, at.x + HOIST.w - 6]) for (let y = HOIST.top - 24; y < at.y; y += 3) R(cx, y, 2, 2, METAL.chain);
-  // The platform: heavy timbers bound with iron.
-  R(at.x, at.y, HOIST.w, 6, P.wood);
-  R(at.x, at.y, HOIST.w, 1, mix(P.wood, WHITE, 0.25));
-  R(at.x, at.y + 5, HOIST.w, 1, P.woodDark);
-  for (let i = 0; i < HOIST.w; i += 12) R(at.x + i, at.y + 1, 1, 4, P.woodDark);
-  R(at.x + 2, at.y + 2, HOIST.w - 4, 1, METAL.chain);
+  // Order 51: the beam and its pulley block, the chains link by link and the platform of iron-bound timbers, each a piece kept and copied
+  // (they were a plank of one brown, dotted lines and a box).
+  const w = HOIST.w;
+  // Drawn only while on the screen (a carrier is drawn wherever it is: order 49).
+  if (!seen(at.x - 6, at.x + w + 6)) return;
+  prop("hoist", [OAK, IRON], "beam", w + 12, 10, at.x - 6, HOIST.top - 34, (g) => {
+    const O = (i: number) => tone(OAK, i);
+    const I = (i: number) => tone(IRON, i);
+    for (let r = 6; r < 10; r++)
+      for (let i = 0; i < w + 12; i++) dot(g, i, r, r === 6 ? O(3) : r === 9 ? O(0) : hash(i >> 2, r, 1, 74) < 0.2 ? O(1) : O(2));
+    for (const bx of [3, w + 6]) for (let r = 6; r < 10; r++) dot(g, bx, r, I(1)), dot(g, bx + 1, r, r === 6 ? I(2) : I(0));
+    // The pulley block: a wooden cheek, the iron sheave in it, its axle.
+    const cx = (w + 12) / 2;
+    for (let r = 0; r < 6; r++) for (let i = -3; i < 3; i++) dot(g, cx + i, r, i === -3 ? O(3) : i === 2 ? O(0) : O(2));
+    for (const [i, r] of [[-1, 1], [0, 1], [-2, 2], [1, 2], [-2, 3], [1, 3], [-1, 4], [0, 4]] as const) dot(g, cx + i, r, I(1));
+    dot(g, cx - 1, 2, I(2)), dot(g, cx, 3, I(0));
+  });
+  for (const cx of [at.x + 4, at.x + w - 6]) chain(cx, HOIST.top - 24, at.y);
+  prop("hoist", [OAK, IRON], "platform", w, 6, at.x, at.y, (g) => {
+    const O = (i: number) => tone(OAK, i);
+    const I = (i: number) => tone(IRON, i);
+    for (let r = 0; r < 6; r++)
+      for (let i = 0; i < w; i++) dot(g, i, r, r === 0 ? O(3) : r === 5 ? O(0) : i % 12 === 0 ? O(0) : hash(i >> 2, r, 2, 75) < 0.15 ? O(1) : O(2));
+    // Iron straps round the timbers, a bolt in each; a ring where each chain takes it.
+    for (let sx = 6; sx < w; sx += 12) for (let r = 1; r < 6; r++) dot(g, sx, r, I(1)), dot(g, sx + 1, r, r === 2 ? I(2) : I(0));
+    for (const rx of [4, w - 6]) dot(g, rx, 1, I(2)), dot(g, rx + 1, 1, I(1));
+  });
+}
+/** The hoist's oak, weathered grey on its lit side (the wood's own brown came within 7 of a coin's copper), and its iron. */
+const OAK: Stuff = { name: "oak", ramp: [mix(P.woodDark, INK, 0.3), P.woodDark, mix(P.woodDark, "#a7a195", 0.3), mix(P.woodDark, "#a7a195", 0.45)] };
+const IRON: Stuff = { name: "iron", ramp: [mix(METAL.chain, INK, 0.3), METAL.chain, mix(METAL.chain, WHITE, 0.15)] };
+/**
+ * A chain from y0 down to y1: links face on and edge on in turn, each face lit on its left, in pieces 24 long and one for the rest
+ * (kept and copied: a rectangle a link before).
+ */
+function chain(x: number, y0: number, y1: number) {
+  let y = y0;
+  for (; y + 24 <= y1; y += 24) chainPiece(x, y, 24);
+  if (y1 - y > 0) chainPiece(x, y, y1 - y);
+}
+function chainPiece(x: number, y: number, len: number) {
+  prop("hoist", [IRON], `chain ${len}`, 2, len, x, y, (g) => {
+    for (let r = 0; r < len; r++) {
+      const k = r % 6;
+      if (k < 3) dot(g, 0, r, tone(IRON, k === 1 ? 0 : 2)), dot(g, 1, r, tone(IRON, k === 1 ? 0 : 1));
+      else if (k < 5) dot(g, 0, r, tone(IRON, 1));
+    }
+  });
 }
 
-/** A building of the castle behind the walls: plaster over old stone, small windows, a steep slate roof with dormers. */
+/** The castle's lime plaster, white on its lit side, a little grey in its render and under the eaves. */
+const PLASTER: Stuff = { name: "plaster", ramp: [mix(PAINT.trim, INK, 0.18), mix(PAINT.trim, INK, 0.1), mix(PAINT.trim, INK, 0.05), PAINT.trim] };
+/** Its dressed stone: the corners' quoins, the sills and lintels, the base course. */
+const DRESSED: Stuff = { name: "dressed stone", ramp: [mix(PAINT.trim, INK, 0.4), mix(PAINT.trim, INK, 0.32), mix(PAINT.trim, INK, 0.24), mix(PAINT.trim, INK, 0.15)] };
+/** Its roofs' slate. */
+const SLATES: Stuff = { name: "slate", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)] };
+const SNOWED: Stuff = { name: "snow", ramp: [SNOW.shade, SNOW.lying, mix(SNOW.lying, WHITE, 0.4)] };
+
+/**
+ * A building of the castle behind the walls (order 51: it was a white box with a grid of slits under an upside-down band of slate):
+ * lime plaster with a little render in it, lit down its left, grey under the eaves; dressed stone at its corners in long and short
+ * quoins, under each window a sill and over it a lintel, along its foot a base course; the windows' glass with a transom and a glint;
+ * a steep hipped roof of slate in courses, its eaves wide and its hips lit on the left, dormers with little pitched roofs in it, and
+ * snow on it under a winter sky. One piece a building, kept and copied; old stone below it, as before.
+ */
 function block(x: number, w: number, top: number, roof: number, plaster: number, snow: boolean) {
-  R(x, top, w, plaster - top, PAINT.trim);
-  R(x, top, 2, plaster - top, mix(PAINT.trim, INK, 0.12));
-  for (let y = top + 6; y < plaster; y += 6) R(x + 2, y, w - 2, 1, mix(PAINT.trim, INK, 0.05));
-  stoneWall(x, plaster, w, WATER, STONE_BACK);
-  for (let i = 0; i < roof; i++) R(x - 2 + Math.floor(i / 2), top - roof + i, w + 4 - Math.floor(i / 2) * 2, 1, i < 2 && snow ? SNOW.lying : i % 5 === 4 ? mix(ROOF.slate, WHITE, 0.12) : ROOF.slate);
-  for (let dx = 12; dx < w - 12; dx += 28) {
-    R(x + dx, top - roof + 6, 7, 6, PAINT.trim);
-    R(x + dx + 2, top - roof + 8, 3, 4, GLASS.farWindow);
-    light(x + dx + 2, top - roof + 8, 3, 4);
-  }
-  for (let y = top + 8; y < plaster - 10; y += 18)
-    for (let wx = x + 7; wx < x + w - 8; wx += 14) {
-      R(wx, y, 4, 7, GLASS.farWindow);
-      R(wx - 1, y - 1, 6, 1, mix(PAINT.trim, INK, 0.25));
-      light(wx, y, 4, 7);
+  const wallH = plaster - top;
+  const W = w + 4;
+  const windows: [number, number][] = [];
+  for (let y = top + 8; y < plaster - 10; y += 18) for (let wx = x + 7; wx < x + w - 8; wx += 14) windows.push([wx - x, y - top]);
+  const dormers: number[] = [];
+  for (let dx = 12; dx < w - 12; dx += 28) dormers.push(dx);
+  // Copied only while on the screen (the lights below are registered as before).
+  if (seen(x - 2, x + w + 2)) prop("castle", snow ? [PLASTER, DRESSED, SLATES, SNOWED] : [PLASTER, DRESSED, SLATES], `${w}|${roof}|${wallH}|${snow ? "s" : ""}`, W, roof + wallH, x - 2, top - roof, (g) => {
+    const P = (i: number) => tone(PLASTER, i);
+    const D = (i: number) => tone(DRESSED, i);
+    const S = (i: number) => tone(SLATES, i);
+    // The roof: courses of slates three rows high, the joints offset course by course, from the wide eaves up to the ridge.
+    for (let r = 0; r < roof; r++) {
+      const up = roof - 1 - r;
+      const inset = Math.floor(up * 0.6);
+      for (let i = inset; i < W - inset; i++) {
+        const course = Math.floor(up / 3);
+        const sx = (i + (course % 2) * 3) % 6;
+        let c = up % 3 === 0 ? S(1) : sx === 0 ? S(0) : hash(Math.floor((i + (course % 2) * 3) / 6), course, 3, 71) < 0.2 ? S(3) : S(2);
+        if (i <= inset + 1) c = S(3);
+        else if (i >= W - inset - 2) c = S(0);
+        if (r === roof - 1) c = S(0);
+        if (snow && (r === 0 || i - inset < 1 || W - inset - 1 - i < 1 || (r < roof - 1 && hash(i, r, 9, 72) < 0.08))) c = tone(SNOWED, r === 0 ? 2 : 1);
+        dot(g, i, r, c);
+      }
     }
+    // The dormers, each a little gable of plaster with its window, under a pitched roof of its own.
+    for (const dx of dormers) {
+      const ox = dx + 2;
+      for (let k = 0; k < 4; k++) for (let i = 3 - k; i <= 5 + k; i++) dot(g, ox - 1 + i, 2 + k, snow && k === 0 ? tone(SNOWED, 2) : i <= 3 - k + 1 ? S(3) : S(1));
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) dot(g, ox + i, 6 + j, i === 0 ? P(3) : i === 6 ? P(0) : P(2));
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) dot(g, ox + 2 + i, 8 + j, GLASS.farWindow);
+      dot(g, ox + 2, 8, mix(GLASS.farWindow, WHITE, 0.35));
+    }
+    // The wall.
+    for (let y = 0; y < wallH; y++)
+      for (let i = 0; i < w; i++) {
+        const r = roof + y;
+        const q = Math.floor(y / 5);
+        const long = q % 2 === 0;
+        const quoin = i < (long ? 5 : 3) || i >= w - (long ? 5 : 3);
+        let c: string;
+        if (y >= wallH - 3) c = y === wallH - 3 ? D(3) : y === wallH - 1 ? D(0) : D(2);
+        else if (quoin) c = y % 5 === 4 ? D(0) : i === 0 ? D(3) : i === w - 1 ? D(1) : D(2);
+        else if (y < 2) c = y === 0 ? P(0) : P(1);
+        else {
+          c = i < 9 ? P(3) : i > w - 10 ? P(1) : P(2);
+          if (hash(i, y, 4, 73) < 0.06) c = P(1);
+        }
+        dot(g, i + 2, r, c);
+      }
+    // The windows: a lintel over each, the glass with a transom and a glint, the sill under it lit on its top, its shadow.
+    for (const [wx, wy] of windows) {
+      const ox = wx + 2;
+      const oy = roof + wy;
+      for (let i = -1; i < 5; i++) dot(g, ox + i, oy - 1, D(1));
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) dot(g, ox + i, oy + j, j === 3 ? P(3) : GLASS.farWindow);
+      dot(g, ox, oy, mix(GLASS.farWindow, WHITE, 0.35));
+      for (let i = -1; i < 5; i++) dot(g, ox + i, oy + 7, D(3)), dot(g, ox + i, oy + 8, P(0));
+    }
+  });
+  for (const dx of dormers) light(x + dx + 2, top - roof + 8, 3, 4);
+  for (const [wx, wy] of windows) light(x + wx, top + wy, 4, 7);
+  stoneWall(x, plaster, w, WATER, STONE_BACK);
 }
+
+/**
+ * The castle's round stair tower (order 51: a white bar with lines under a copper wedge): its plaster lit down its left third and
+ * turning into shade on its right, the stair's small windows climbing it, its copper cap a cone in courses lit on its left, the finial.
+ */
+function stairTower(tx: number, top: number) {
+  const h = WATER - top;
+  if (seen(tx, tx + 24)) prop("castle", [PLASTER, CAP], `stair ${h}`, 24, h + 24, tx, top - 24, (g) => {
+    for (let y = 0; y < 18; y++) {
+      const half = Math.max(1, Math.round(y * 0.72));
+      for (let i = 12 - half; i < 12 + half; i++) {
+        const t = (i - (12 - half)) / (2 * half);
+        dot(g, i, y + 6, tone(CAP, y % 4 === 0 ? 1 : t < 0.3 ? 3 : t > 0.75 ? 0 : 2));
+      }
+    }
+    for (let y = 0; y < 6; y++) dot(g, 11, y, tone(CAP, y < 2 ? 3 : 1)), dot(g, 12, y, tone(CAP, 0));
+    for (let y = 0; y < h; y++)
+      for (let i = 0; i < 24; i++) {
+        const t = i / 23;
+        let c = t < 0.12 ? tone(PLASTER, 2) : t < 0.4 ? tone(PLASTER, 3) : t < 0.7 ? tone(PLASTER, 2) : t < 0.88 ? tone(PLASTER, 1) : tone(PLASTER, 0);
+        if (y < 2) c = tone(PLASTER, 0);
+        dot(g, i, y + 24, c);
+      }
+    for (const [wx, wy] of [[9, 12], [11, 34], [13, 56]] as const) {
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 5; i++) dot(g, wx + i, 24 + wy + j, GLASS.farWindow);
+      dot(g, wx, 24 + wy, mix(GLASS.farWindow, WHITE, 0.35));
+      for (let i = -1; i < 6; i++) dot(g, wx + i, 24 + wy + 8, tone(PLASTER, 0));
+    }
+  });
+  light(tx + 9, top + 12, 5, 8);
+}
+/** The stair tower's copper cap, gone green and grey (the copper's own green came within 8 of the paint's teal). */
+const CAP: Stuff = { name: "copper", ramp: [mix(METAL.copperDark, "#5a5a50", 0.3), mix(METAL.copper, "#8c857a", 0.45), mix(METAL.copperLight, "#a8a195", 0.4)] };
+
 
 /** Akershus slott behind the inner ward: white walls, steep dark roofs, a round stair tower with a copper cap. */
 function castle(v: View) {
@@ -243,14 +379,7 @@ function castle(v: View) {
   block(69 * TILE + 8, 9 * TILE, walk - 60, 20, walk + 20, v.sky.snow);
   block(97 * TILE, 12 * TILE, WALL * TILE - 70, 22, WALL * TILE + 16, v.sky.snow);
   block(112 * TILE, 9 * TILE, WALL * TILE - 54, 18, WALL * TILE + 16, v.sky.snow);
-  const tx = 79 * TILE + 6;
-  const top = walk - 112;
-  R(tx, top, 24, WATER - top, mix(PAINT.trim, INK, 0.06));
-  for (let y = top + 6; y < WATER; y += 6) R(tx + 2, y, 20, 1, mix(PAINT.trim, INK, 0.1));
-  for (let i = 0; i < 18; i++) R(tx + 12 - Math.floor(i * 0.7), top - 18 + i, Math.max(1, Math.floor(i * 1.4)), 1, i % 4 === 0 ? METAL.copperLight : METAL.copper);
-  R(tx + 11, top - 24, 2, 6, METAL.copperDark);
-  R(tx + 9, top + 12, 5, 8, GLASS.farWindow);
-  light(tx + 9, top + 12, 5, 8);
+  stairTower(79 * TILE + 6, walk - 112);
 }
 
 /** The wall-walk stands on stone pillars over the ward; where it has fallen in, so have they. */

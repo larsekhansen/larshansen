@@ -48,7 +48,7 @@ const LIT: Record<string, Record<string, string>> = {
     "lit backdrop": "the city's windows",
     "tbane alive/ground": "the T sign",
     "block levels/akershus": "the castle's buildings' windows and dormers",
-    "castle levels/akershus": "Akershus slott's window",
+    "stairTower levels/akershus": "Akershus slott's stair tower's window (order 51: drawn by its own function, as `castle` did)",
     "spire levels/akershus": "the keep's top floor's window",
     "keepInside levels/akershus": "the fire baskets inside the keep",
     "wallDetails levels/akershus": "the arrow slits, lit from inside",

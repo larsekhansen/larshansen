@@ -877,6 +877,25 @@ body.touch .card.loading {
   }
 }
 
+/* Upright on a short phone with a notch and a home bar (order 51): the opening card is 21 px taller than the room left it, so
+   it scrolled and its button's foot stood 2 px under the card's (360 x 640). Its button keeps to the card's foot in the same way, inside
+   the card's own bottom margin, where a card that fits draws exactly as before: the margin is the button row's own (but its last pixel,
+   so the row's cream never lies over the card's border) and the row the card's cream, and a sticky row moves only when the card
+   scrolls; it may keep 14 px of that margin under the fold, so the button comes up only as far as it must and the words over it stay
+   clear of it. No hairline, which would show on a card that fits. To undo, take this out. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .card.story {
+    padding-bottom: 1px;
+  }
+  .card.story .actions {
+    position: sticky;
+    bottom: -14px;
+    align-self: stretch;
+    padding-bottom: 17px;
+    background: #fffcf6;
+  }
+}
+
 /* While a level is on, nothing else moves the page: no panning, zooming or double-tap zoom on the game, no
    selecting or callout on a long press. (No 300 ms delay anywhere.) */
 html {

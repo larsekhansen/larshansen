@@ -453,6 +453,32 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A thin carving reads as an animal at a phone's size** (order 50): Frognerseteren's dragon heads, a neck one or two pixels wide and a
   small head, read as a bird on a pole. *Draw a prop's silhouette for its size on the phone: a thick neck, a large head, an open mouth.*
 
+- **A child's background over its parent's border** (order 51): moving the opening card's bottom padding into its button row (so the row
+  could stick to the card's foot) and giving the row the card's cream changed one row of pixels on every card that fits: the card's bottom
+  edge falls on a half pixel, and the row's cream was painted over the border's antialiased half. One pixel of the padding left on the card
+  kept the row off the border, and the pictures byte-identical. *Moving padding between boxes is not free where an edge is fractional:
+  compare the pictures, not only the layout's numbers.*
+- **A kept piece is kept by its key** (order 51): the props kit's dragon head was kept as "r" or "l" only, so a second level carving it in
+  its own timber would have been handed whichever level drew first. It is kept by its carving's tones now. *When a prop takes a material,
+  put the material in its key.*
+- **A drawing mirrored mirrors its lettering** (found in order 51): the plough's fleet number, stencilled through the same mirrored spans as
+  its body since order 48, read backwards whenever it faced left (parked, and on every way back). *Draw words and numbers in screen order,
+  whichever way the thing faces.*
+- **What the page lays over a thing decides its top** (order 51): a carrier's back is painted and a one-way ledge's slab lies over each of
+  Ekeberg's sculptures, so the moose's head had to stand forward of the paint (a first draft put a yellow stripe across its face) and every
+  sculpture's top under its slab. *Before drawing under a ledge or on a carrier, draw what the page will lay over it.*
+- **Pieces painted from a closure share whatever their key shares** (order 51): Østensjøvannet's three nest rocks were kept as `c % 3`, which
+  is 0 for all three, so whichever rock was copied first gave the other two its outline; nobody could see it until copying them only on the
+  screen changed which came first, and two pictures moved. *Key a piece by everything its painting reads.*
+- **A new import in a lazy file is paid in the first script** (order 51): importing the kit's `seen` into three levels gave each a new
+  dependency, which the first script's preload map lists: 6 bytes more raw, 107 more by GNU gzip (the hashed names compress badly). The same
+  two-line test kept in each file cost 9. *After adding an import to a level, read the first script's size again.*
+- **Two dark marks read as eyes** (order 51): a chest crease with a gap in its middle made each of the fountain's giants a face on a body.
+  *Look at a figure at phone size for faces that are not there.*
+- **A shape can be wrong for thirty orders** (found in order 51): Akershus castle's roofs were drawn widening toward their tops (a band of
+  slate upside down) since the level was built, and nobody marked it, because every look since asked about tones and detail. *Ask whether a
+  set piece's outline is the thing's before asking how it is shaded.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

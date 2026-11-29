@@ -604,21 +604,58 @@ function blueTrunk(f: { x: number; bottom: number }, raisedAt: number | null, t:
 // rough hair in it, the hump over its shoulders, the long head hanging forward with an eye, a nostril and the bell
 // under its throat, the antlers' palms lit on their top edge; its legs walk in four frames by the distance it goes.
 const MOOSE_INK: Record<string, string> = { L: mix(FOREST.mooseLight, WHITE, 0.15), l: FOREST.mooseLight, m: FOREST.moose, d: FOREST.mooseDark, D: mix(FOREST.mooseDark, INK, 0.35), e: INK, A: mix(FOREST.antler, WHITE, 0.3), a: FOREST.antler, b: mix(FOREST.antler, INK, 0.3) };
-const MOOSE_BODY = Array.from({ length: 11 }, (_, r) =>
-  Array.from({ length: 44 }, (_, c) => {
-    if ((r === 0 && (c < 2 || c > 41)) || (r === 1 && c < 1) || (r === 10 && (c < 3 || c > 40))) return ".";
-    const fleck = (c * 7 + r * 11) % 9 === 0;
-    if (r === 0) return c < 30 ? "L" : "l";
-    if (r < 3) return fleck ? "L" : c < 20 ? "l" : "m";
-    if (r < 7) return fleck ? "d" : "m";
-    if (r < 10) return fleck ? "D" : "d";
+/**
+ * Its body (order 51: it was a slab of one brown, 44 x 11, with flecks in diagonal rows): the hump over its shoulders under a dark
+ * mane, the back he rides (under the paint), the haunch and the shoulder lit in crescents, the crease before the haunch, rough hair
+ * down its flanks, the belly hanging lower toward the chest, the chest in shade under the neck. 47 wide, from 3 rows over its back.
+ */
+const mooseHair = (c: number, r: number) => ((c * 73856093) ^ (r * 19349663)) % 23;
+const MOOSE_BODY = Array.from({ length: 14 }, (_, k) => {
+  const r = k - 3;
+  return Array.from({ length: 47 }, (_, c) => {
+    const inside =
+      r === -3 ? c >= 38 && c <= 43 : r === -2 ? c >= 36 && c <= 44 : r === -1 ? c >= 33 && c <= 45 : r === 0 ? c >= 3 && c <= 45 : r <= 2 || r === 6 ? c >= 1 : r === 7 ? c >= 2 && c <= 45 : r === 8 ? (c >= 3 && c <= 13) || (c >= 17 && c <= 44) : r === 9 ? (c >= 5 && c <= 12) || (c >= 21 && c <= 43) : r === 10 ? c >= 26 && c <= 41 : true;
+    if (!inside) return ".";
+    const h = mooseHair(c, r);
+    if (r < 0) return r === -3 || (r === -2 && (c < 38 || c === 44)) || (r === -1 && (c < 36 || c === 45)) ? "l" : h % 3 === 0 ? "D" : "d";
+    if (r < 2) return c < 30 ? "L" : "l";
+    if (r <= 5 && ((r - 4) ** 2 / 9 + (c - 7) ** 2 / 25 <= 1 || (r - 4) ** 2 / 9 + (c - 36) ** 2 / 20 <= 1)) return h % 5 ? "l" : "L";
+    if ((c === 13 || c === 14) && r >= 3 && r <= 8) return "d";
+    if (c >= 44) return "d";
+    if (r < 4) return h % 4 ? "l" : "m";
+    if (r < 7) return h % 6 === 0 || mooseHair(c, r - 1) % 6 === 0 ? "d" : "m";
+    if (r < 9) return h % 5 === 0 ? "D" : "d";
     return "D";
-  }).join("")
-);
-const MOOSE_HUMP = ["..llllll", ".lLLllmm", "lLlmmmmm"];
-const MOOSE_HEAD = ["..lllll.....", ".lLmmmmmll..", "lmmemmmmmmml", "mmmmmmmmmmdD", ".mmdmmmmddDD", "..ddd..dDDe.", "...dd.......", "...dd.......", "....d......."];
-const MOOSE_ANTLERS = ["A.A.A.......A.A", "aAaAa.....AaAa.", ".aaab.....baa..", "..bb.......bb..", "...b.......b...", "....b.....b...."];
-export const MOOSE_TOP = frame("moose", MOOSE_INK, [MOOSE_ANTLERS, 44, -8], [MOOSE_HUMP, 38, -3], [MOOSE_BODY, 2, 0], [MOOSE_HEAD, 46, 1]);
+  }).join("");
+});
+/**
+ * Its head and antlers, forward of its back (the paint goes no further): the antlers' palm broad and flat with its tines along the top,
+ * lit, the far one's edge in shade; an ear; the long head hanging forward from the hump, the eye high, the heavy muzzle overhanging its
+ * lip with a nostril; the bell hanging under the throat.
+ */
+const MOOSE_HEAD = [
+  "..A..A..A..A.......",
+  "..aA.aA.aA.aA......",
+  "...aaaaaaaaaaA.....",
+  "....baaaaaaaab.....",
+  "......bbbbbabb.....",
+  "............bb.....",
+  ".........l..bb.....",
+  ".......dlLlmmm.....",
+  "......dmmLmmmmml...",
+  ".....dmmmemmmmmml..",
+  "....ddmmmmmmmmmmml.",
+  "....ddmmmmmmmmmmmml",
+  ".....dmmmmmmmmmmmmD",
+  "......ddmmmmmmmmmeD",
+  ".......dDdddmmmmmD.",
+  "........dD..dDDDD..",
+  ".........D.........",
+  ".........D........."
+];
+export const MOOSE_TOP = frame("moose", MOOSE_INK, [MOOSE_BODY, 0, -3], [MOOSE_HEAD, 40, -11]);
+/** Its legs' pale lower half, the stockings a moose has. */
+const MOOSE_STOCKING = mix(FOREST.antler, FOREST.moose, 0.55);
 
 /** The moose: a long brown body under its back (what he stands on), a hump, long legs walking, a heavy head and antlers the way it walks. */
 function moose(at: { x: number; y: number }, t: number) {
@@ -631,11 +668,16 @@ function moose(at: { x: number; y: number }, t: number) {
   const k = ((Math.floor(x / 3) % 4) + 4) % 4;
   const swing = [1, 0, -1, 0][k];
   const ground = G * TILE;
+  // Each leg (order 51): dark from the body to the knee, a lit knee, the pale stocking below it shaded down its back, the hoof.
   for (const [lx, s] of [[6, swing], [11, -swing], [w - 13, -swing], [w - 8, swing]] as const) {
     const at = dir > 0 ? x + lx + s : x + w - lx - 2 - s;
-    R(at, y + 10, 1, ground - y - 13, FOREST.mooseDark);
-    R(at + 1, y + 10, 1, ground - y - 13, MOOSE_INK.D);
-    R(at, y + 10, 1, 4, FOREST.moose);
+    const knee = y + 13;
+    R(at, y + 9, 1, knee - y - 9, FOREST.mooseDark);
+    R(at + 1, y + 9, 1, knee - y - 9, MOOSE_INK.D);
+    R(at, knee, 1, 1, FOREST.moose);
+    R(at + 1, knee, 1, 1, FOREST.mooseDark);
+    R(at, knee + 1, 1, ground - knee - 4, MOOSE_STOCKING);
+    R(at + 1, knee + 1, 1, ground - knee - 4, FOREST.mooseDark);
     R(at - 1, ground - 3, 3, 2, INK);
   }
   paint(MOOSE_TOP, x, y, dir, w);

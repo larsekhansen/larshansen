@@ -738,6 +738,62 @@ export function tramSide(x: number, y: number, w: number, h: number, winTop: num
 /** For a level's own props: a kept piece painted pixel by pixel (`prop`), and the grid's pen (`dot`, `box`) and a material's tone (`tone`). */
 export { put as prop, dot, box, T as tone, type Grid };
 
+/**
+ * A sculpted shape (order 51): rows of letters at (ox, oy) in the grid, each pixel in a material's ramp lit from the top left by its own
+ * outline: its face in the middle tone, a pixel whose top or left neighbour is outside the shape in the lit tone, one whose right or
+ * bottom neighbour is outside it in the shade. Letters: `o` the shape (shaded so), `x` a crease (the darkest tone), `s` a shade, `h` a
+ * highlight, `m` the face's own tone where the rule would light or shade it; `.` nothing. A figure in bronze or stone, an animal's body:
+ * drawn from its silhouette and a few marks, the light falling on it the same way everywhere.
+ */
+export function sculpt(g: Grid, rows: readonly string[], s: Stuff, ox = 0, oy = 0) {
+  const at = (r: number, c: number) => (rows[r]?.[c] ?? ".") !== ".";
+  rows.forEach((row, r) =>
+    [...row].forEach((ch, c) => {
+      if (ch === ".") return;
+      let i = ch === "x" ? 0 : ch === "s" ? 1 : ch === "h" ? 3 : 2;
+      if (ch === "o") i = !at(r - 1, c) || !at(r, c - 1) ? 3 : !at(r + 1, c) || !at(r, c + 1) ? 1 : 2;
+      dot(g, ox + c, oy + r, T(s, i));
+    })
+  );
+}
+
+/** A grid of letters `w` x `h`, all `.`, to draw a silhouette into for `sculpt`; `fill` sets a letter where `inside` says. */
+export function silhouette(w: number, h: number) {
+  const g: string[][] = Array.from({ length: h }, () => new Array<string>(w).fill("."));
+  const set = (x: number, y: number, ch = "o") => {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x >= 0 && y >= 0 && x < w && y < h) g[y][x] = ch;
+  };
+  return {
+    set,
+    /** A disc or an oval round (cx, cy). */
+    oval(cx: number, cy: number, rx: number, ry: number, ch = "o") {
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
+        for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) if (((x - cx) / (rx + 0.35)) ** 2 + ((y - cy) / (ry + 0.35)) ** 2 <= 1) set(x, y, ch);
+    },
+    /** A limb: a stroke `wide` pixels across from (x0, y0) to (x1, y1). */
+    limb(x0: number, y0: number, x1: number, y1: number, wide: number, ch = "o") {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let k = 0; k <= n; k++) {
+        const x = x0 + ((x1 - x0) * k) / n;
+        const y = y0 + ((y1 - y0) * k) / n;
+        for (let d = 0; d < wide; d++) set(x - (wide - 1) / 2 + d, y, ch);
+      }
+    },
+    rect(x: number, y: number, rw: number, rh: number, ch = "o") {
+      for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) set(x + i, y + j, ch);
+    },
+    /** A mark on what is already drawn (a crease, a highlight): only where the shape is. */
+    mark(x: number, y: number, ch: string) {
+      x = Math.round(x);
+      y = Math.round(y);
+      if (g[y]?.[x] && g[y][x] !== ".") g[y][x] = ch;
+    },
+    rows: () => g.map((r) => r.join(""))
+  };
+}
+
 // --- The national romantic kind (order 48; DESIGN, "Calm Oslo, loud glamour") ----------------------------------------------
 // Details of Oslo's old timber, where the place truly has them, one or two a screen: a dragon-style house's carved dragon heads and
 // barge boards (Frognerseteren), skis against a wall (anywhere up the hill in winter). Each a piece kept and copied; its material the
@@ -776,9 +832,12 @@ const DRAGON = [
   ".322221...........",
   "3222221..........."
 ];
-/** Draws a dragon head with its neck's foot at (x, y), looking out the way `facing` says. */
+/**
+ * Draws a dragon head with its neck's foot at (x, y), looking out the way `facing` says. Kept by its carving's tones as well as its
+ * way (order 51: Gamlebyen's market hall carves them in its own weathered timber, Frognerseteren in its own).
+ */
 export function dragonHead(s: Stuff, x: number, y: number, facing: 1 | -1) {
-  put("dragon head", [s], facing > 0 ? "r" : "l", 18, 20, facing > 0 ? x : x - 17, y - 20, (g) =>
+  put("dragon head", [s], `${facing > 0 ? "r" : "l"}|${s.ramp.join(",")}`, 18, 20, facing > 0 ? x : x - 17, y - 20, (g) =>
     DRAGON.forEach((row, r) =>
       [...row].forEach((ch, c) => {
         if (ch === ".") return;

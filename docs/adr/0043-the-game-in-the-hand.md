@@ -188,3 +188,11 @@ Decided by the planner on Lars's behalf, as a change that is easy to undo (`apps
 card's fold (at 667 x 375 all but its top). On a screen under 500 px tall the opening card is wider (up to 40 em, clear of a notch either
 side), its words scroll inside it under a hairline, and its button stays at its foot, always in reach without scrolling. Upright nothing
 moves. Undoing it: the `@media (max-height: 500px)` block after `#loading` in `apps/viking/src/styles.css`.
+
+## Amended by order 51 (29 November 2026): the opening card's button upright on a short phone with a notch
+Order 50 left it (its `after.md`): upright at 360 x 640 with a notch and a home bar the opening card is a few pixels taller than the room
+left it, so it scrolled and its button's foot stood 2 px under the card's. On an upright screen 700 px tall or less the card's button row
+keeps to the card's foot as on a phone on its side (`position: sticky`), in the card's own bottom margin, which the row now carries, in the
+card's cream; no hairline. Where the card fits it draws exactly as before (every other upright picture byte-identical:
+`apps/viking/tools/review/o51/after.md`); where it scrolls the button stays in reach. Undoing it: the `@media (orientation: portrait) and
+(max-height: 700px)` block after order 50's in `apps/viking/src/styles.css`.
