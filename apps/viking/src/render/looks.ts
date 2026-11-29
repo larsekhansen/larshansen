@@ -130,8 +130,8 @@ const FOX_LEGS = [
  * Its glam (order 49: a fox is orange of its own, so its glammed and natural selves were a quarter apart): Loki's own wig on its
  * head, teased magenta in three spikes over its crown with his lime streak swept back through it, the far ear under it and the
  * near ear out, its pink mullet down the nape; the white tip of its tail dyed his pink; lime leg warmers over its black stockings;
- * and the shades. Its natural self is the red fox, as it was. The spikes stand no higher than its ears: in the box its levels keep
- * (10 high) the ears are already the two pixels over the box's top that stomping allows.
+ * and the shades. Its natural self is the red fox, as it was. The spikes stand no higher than its ears: it is drawn 12 high on a box
+ * 10 high, so the ears are already the two pixels over the box's top that stomping allows.
  */
 const FOX_WIG = ["..X.X.X.", ".XXXLXXX", "XXXLXX..", "XXXXX...", ".MMM....", "..M....."];
 const FOX_DYE = { down: ["....", "....", "MMM.", "MMM.", ".M.."], up: ["MM..", "MM..", ".MM.", "....", "...."] };
