@@ -21,6 +21,8 @@ export interface Drawn {
   name: string;
   /** What it paints; `plain`: drawn plain, with no outline round it on the page (a ripple, a splash: order 38). */
   rects: { x: number; y: number; w: number; h: number; c: string; plain?: true }[];
+  /** The neon its drawing asked to glow in after dark (order 50, `glowing`), in its level's lean; none: its frame's commonest. */
+  glow?: string;
 }
 
 /** What a look's states draw: its idle, move, wind-up and death frames, each a list of rectangles. */
@@ -57,6 +59,9 @@ export async function census(everyLevel = false): Promise<Record<string, Census>
   Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, w: 4000, h: 4000, reduced: false });
   // What a look draws plain (a jumper's ripple, its splash: no outline on the page) is noted as plain (order 38).
   let plainly = false;
+  // The glow a drawing asks for (order 50), as the page would have it in the level's lean.
+  let asked = "";
+  noPage.glow = (c) => void (asked = c);
   noPage.plain = (d) => {
     plainly = true;
     try {
@@ -85,6 +90,7 @@ export async function census(everyLevel = false): Promise<Record<string, Census>
           target(rec as unknown as CanvasRenderingContext2D);
           clock.t = own;
           p.t = t;
+          asked = "";
           void (def.art.enemy?.(e, at(p)) || drawEnemy(e, t));
           // From where it stands (a walker moves along as its frames go by, a jumper leaps): as if at (200, 200).
           const dx = Math.round(e.x) - 200;
@@ -93,7 +99,7 @@ export async function census(everyLevel = false): Promise<Record<string, Census>
             r.x -= dx;
             r.y -= dy;
           }
-          return { name: `${name}, ${label}`, rects };
+          return { name: `${name}, ${label}`, rects, ...(asked && glam.mode === "glam" ? { glow: ink(asked) } : {}) };
         };
         // Still: two breaths a second apart, at a moment it is not winding up.
         forced.state = "idle";
@@ -172,6 +178,7 @@ export async function census(everyLevel = false): Promise<Record<string, Census>
     glam.mode = "glam";
     clock.t = 0;
     noPage.plain = undefined;
+    noPage.glow = undefined;
     Object.assign(view, was);
   }
   return out;

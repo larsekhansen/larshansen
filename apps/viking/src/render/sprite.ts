@@ -29,6 +29,8 @@ const asCtx = recorder as unknown as CanvasRenderingContext2D;
 let onto: CanvasRenderingContext2D | null = null;
 /** The outline's colour for the shape being recorded: the caller's, unless the drawing says it is calm. */
 let rimNow = "";
+/** The glow the shape being recorded asked for after dark (order 50), in the level's lean: "" for its frame's commonest neon. */
+let glowNow = "";
 export interface Sprite {
   /** The shape with its outline. */
   whole: HTMLCanvasElement;
@@ -37,6 +39,8 @@ export interface Sprite {
   /** The shape alone and what it was made from (its colours are in it), for the glow after dark (order 27), which is made the first time it is wanted. */
   shape: HTMLCanvasElement;
   key: string;
+  /** The neon it glows in after dark, where its drawing asked for one (order 50: one colour through its beat). */
+  hue?: string;
   glow?: HTMLCanvasElement;
   /** Over a level's own dark (order 32): the glow a pixel further out, and the dark's own pixel between it and the outline. */
   glowFar?: HTMLCanvasElement;
@@ -66,6 +70,16 @@ export function calm() {
 }
 
 /**
+ * Inside an outlined drawing: after dark it glows in `c` (in the level's lean), one colour through its beat, where the commonest
+ * neon of each frame would change with a wing beat, a fish half out of the water or a flame (order 50). Without a page, a tool is
+ * told (`noPage.glow`).
+ */
+export function glowing(c: string) {
+  if (onto) glowNow = lean[c] ?? c;
+  else noPage.glow?.(c);
+}
+
+/**
  * Draws `draw` (rectangles with `R`) with a one-pixel outline round its shape. `who`, when given, has the eyes it
  * drew kept for `eyes`. `rim`: the outline's colour, the warning red unless given (`ROLES.calm` for what cannot
  * hurt him); the drawing may say it is calm itself (`calm()`). Outside a browser it just draws.
@@ -74,7 +88,7 @@ export function calm() {
  * Where there is no page, a tool may be handed each shape outlined and its rim, to outline it as the page does (`tools/figures.ts`,
  * order 36), and what is drawn plain inside one (a ripple, a splash: order 38), to leave it without the outline as the page does.
  */
-export const noPage: { outline?: (draw: () => void, rim: string) => void; plain?: (draw: () => void) => void } = {};
+export const noPage: { outline?: (draw: () => void, rim: string) => void; plain?: (draw: () => void) => void; glow?: (c: string) => void } = {};
 
 /** Passed as `who` to `outlined` for what an invader throws (order 39): after dusk its glow keeps a dark pixel off its outline. */
 export const THROWN = {};
@@ -82,6 +96,7 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
   if (typeof document === "undefined" || onto) return !onto && noPage.outline ? noPage.outline(draw, rim) : draw();
   onto = ctx();
   rimNow = rim;
+  glowNow = "";
   rects.length = 0;
   colours.length = 0;
   target(asCtx);
@@ -105,7 +120,8 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
     x1 = Math.max(x1, rects[i] + rects[i + 2]);
     y1 = Math.max(y1, rects[i + 1] + rects[i + 3]);
   }
-  let key = rim;
+  const hue = glowNow;
+  let key = rim + hue;
   const eyes: [number, number][] = [];
   for (let i = 0; i < n; i++) {
     const k = i * 4;
@@ -153,7 +169,7 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
     const rg = ring.getContext("2d")!;
     rg.globalCompositeOperation = "destination-out";
     rg.drawImage(line, 0, 0);
-    sprite = { whole, ring, shape, key };
+    sprite = { whole, ring, shape, key, hue: hue || undefined };
     kept.set(key, sprite);
   }
   g.drawImage(sprite.whole, x0 - m, y0 - m);

@@ -784,7 +784,8 @@ function sledgerArt(e: Enemy, v: View) {
   // Riding once it has set off (for the census, whenever it is drawn moving).
   const riding = !e.calm && (forced.state ? moving(e) : e.n !== undefined);
   const f = ready ? l.lean : riding ? l.ride[view.reduced ? 0 : step4(e)] : l.sit[Math.floor(own / 60) % 2];
-  drawFoe(at, f, 18, 15);
+  // After dark it glows in the orange of its sledge and its scarf (order 50): the jolts made the orange and its light the commonest in turn.
+  drawFoe(at, f, 18, 15, false, ENEMY.orange);
 }
 
 const PORCH: LedgeLook = { body: K.logs, top: mix(K.carved, WHITE, 0.2), edge: mix(K.logs, INK, 0.3), joint: K.logs };

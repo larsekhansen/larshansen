@@ -16,7 +16,9 @@ import { ENCORE as WORDS, STORY } from "../game/story";
 import { TROLL_STEPS } from "../game/troll";
 import { newPlay, stepPlay } from "../game/play";
 import { areaRecorder, deltaE, parseColour, skyOf } from "../render/fields";
-import { PLAIN, lokiFrames } from "../render/loki";
+import { PLAIN, drawRing, lokiFrames } from "../render/loki";
+import { forgetShapes, freshRings, invaders } from "../render/sprite";
+import { hueOf } from "../alive/glamour";
 import { ENCORE, FLOOR, STAGE } from "./encore";
 import { BUILT, ENCORE_STOP, LINE, ORDER } from "./index";
 import { ENCORE_COL, ENCORE_COLS, KART_COLS, ahead, kartDef, kartMap, lineTwoOpen } from "./kart";
@@ -254,6 +256,37 @@ describe("the words", () => {
 
 describe("his colours", () => {
   const rgb = (c: string) => parseColour(c)!.rgb;
+  // Order 50: after dark what hurts glows in one colour through its move. Coming up out of the ring the jaws showed their lime crest
+  // alone for their first steps, and glowed lime, then hot pink: they ask for the head's hot pink now (`glowing`).
+  test("the bite's jaws glow in one colour as they come up, bite and sink, after dark", () => {
+    const g = globalThis as { document?: unknown };
+    const was = { document: g.document, ctx: ctx() };
+    const nothing = () => ({ fillStyle: "", globalAlpha: 1, globalCompositeOperation: "source-over", fillRect() {}, drawImage() {} });
+    g.document = { createElement: () => ({ width: 0, height: 0, ctx: nothing(), getContext() { return this.ctx; } }) };
+    const hues = new Set<string>();
+    let shapes = 0;
+    try {
+      target(nothing() as unknown as CanvasRenderingContext2D);
+      const s = play().boss!.state as Loki;
+      Object.assign(s, { phase: "bite", since: 0, ring: { x: 400, y: FLOOR * TILE, fixed: true } });
+      for (let t = 0; t < LOKI_STEPS.rise + LOKI_STEPS.bite + LOKI_STEPS.sink; t++) {
+        freshRings();
+        drawRing(s, t);
+        invaders((sp) => {
+          shapes++;
+          hues.add(hueOf(sp));
+        });
+      }
+    } finally {
+      freshRings();
+      forgetShapes();
+      if (was.document === undefined) delete g.document;
+      else g.document = was.document;
+      target(was.ctx);
+    }
+    expect(shapes).toBeGreaterThan(40);
+    expect([...hues]).toEqual([ENEMY.hotPink]);
+  });
   test("under the glamour every colour of his is the enemy palette's (he is the Invaders' front man)", () => {
     const enemy = new Set<string>(Object.values(ENEMY));
     for (const f of lokiFrames().filter((f) => !f.name.endsWith("plain"))) for (const c of f.ink) expect(enemy.has(c), `${f.name}: ${c}`).toBe(true);

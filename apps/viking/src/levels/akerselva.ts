@@ -10,7 +10,7 @@ import { keepBoxes, leap, type Enemy, type EnemyDef } from "../game/enemies";
 import { drawGulls } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
-import { plain } from "../render/sprite";
+import { glowing, plain } from "../render/sprite";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -276,6 +276,9 @@ function drawSalmon(e: Enemy, t: number, water = Infinity) {
       }
     });
   if (l.up <= 0) return;
+  // After dark it glows in its back's plum (order 50): coming up out of the water, its pink flanks first, it glowed in the level's
+  // first neon until its back showed.
+  glowing(ENEMY.plum);
   // Past the top of its leap it turns over; at the top it lies level a moment, its nose the way it faces (order 23).
   const falling = leap(e, t + 1).up < l.up;
   // Its tail flicks on its own clock (reduced motion keeps it: it is how a leap reads); glammed, bare, or its marks alone.
