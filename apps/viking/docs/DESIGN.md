@@ -226,7 +226,11 @@ neon and out to hurt him; a stomp breaks it and the creature is itself again and
   plum is the magenta, its orange the laser orange, its poison the acid green) and the rest (hot pink, magenta, purple and its
   dark, electric blue, lime). Every glammed frame gets a sheen of two neons along its lit top, the first over its front half,
   the second over the quarter behind (`sheened`). After dark each invader glows in its commonest neon under its outline
-  (`glows`, made once a shape). Each level leans its two neons its own way (`LEANS`: Nordmarka acid green and purple,
+  (`glows`, made once a shape), one colour through its beat (order 50): where a frame's commonest neon changes with a wing beat,
+  a fish half out of the water, a flame or a chasing light, its drawing asks for one (`glowing` in `render/sprite.ts`, a look's
+  `glow` in `alive/foes.ts`): its glamour colour, or its own light (the gulls' and crows' plum, the salmon's, the squirrel's and
+  the sledgers' orange, the braziers' fire magenta, the nesting gull's crest neon, the plough's pink, Loki's jaws' hot pink). A new
+  look whose frames change their commonest neon names its glow; `alive/natural.test.ts` and the palette test's walk say which. Each level leans its two neons its own way (`LEANS`: Nordmarka acid green and purple,
   Bjørvika electric blue and hot pink, the plum ramp hot pink there too).
 - **Marks drawn into the maps**: a few per figure, pieces marked `glam` (`mark(rows, dx, dy)` in `alive/foes.ts`, in the
   letters `N` and `n`, which are the level's two neons, the near-black and the eye): shades (`SHADES`, side on: the arm, the
@@ -291,7 +295,8 @@ stations, the front page as a home, the runes) are the planner's to write; none 
   enamel's colours).
 - **The natural side older where the place truly is**: details of the national romantic kind, one or two a screen, each of its place,
   from the props kit (`dragonHead`, `bargeBoard`, `skis` in `alive/props.ts`, a level's own material with `carvedWood` and `skiWood`):
-  Frognerseteren's dragon heads and carved barge board, skis against its wall and against Holmenkollen station's post; Holmenkollen's
+  Frognerseteren's dragon heads (since order 50 a thick neck out of the ridge's end, open jaws, a curled tongue and crest: order
+  48's thin necks read as birds on poles at a phone's size) and carved barge board, skis against its wall and against Holmenkollen station's post; Holmenkollen's
   name board an old enamel sign with the name in capitals, where a white panel with a row of squares read as a screen. A wooden
   material warmer than weathered grey-brown comes near a coin's copper: the props test says so.
 - **The glamour louder where it reads tame**, in what Loki has laid over a thing (neon, chrome, sequins, stage light), and gone with the
@@ -644,7 +649,9 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    phone, where the header wraps its runes to two rows (order 31: the page's camera gives the header's height to CSS
    as `--bar` every frame, and the game's own cards read it). Its foot is 10 px over the screen's, or off the home bar's strip where that is
    higher (order 42: on a phone on its side the opening card's button and the maze's level list reached 11 px into it); so is the maze's
-   list's and card's on the maze's own page.
+   list's and card's on the maze's own page. On a short screen (a phone on its side) the opening card is wider, clear of a notch,
+   and its words scroll inside it under a hairline while its button stays at its foot, always in reach (order 50: it stood under
+   the card's fold); upright nothing moves.
 8. **Turning the phone** lets go of every finger, lays everything out again, and the level goes on.
 9. **The buttons are furniture**: greys and white, see-through, none of the roles' colours, nothing moving by itself
    (`pad.test.ts` reads the pad's styles).
@@ -726,3 +733,4 @@ Since order 38, `alive/frames.test.ts` holds that every flyer's beat is shapes (
 Since order 37, `game/frame.test.ts` holds the camera's ease with a notch too (on both sides and on either side) and `game/wayout.test.ts` the maze's way out on a stand-in history; `alive/figures.test.ts` that every state on the page of every figure has both languages; in the maze, `heading.test.ts` his drawings' stickiness and `reduced.test.ts` the scene itself; in the kit, `text.test.ts` that a bubble keeps off the safe sides. `?debug&safe=left|right|sides|upright` (or four numbers) pretends a notch and a home bar in both pages, and `?debug&live=<frames>` runs that many frames as the page runs them (the camera easing), which a stepped page, whose camera snaps, cannot show.
 Since order 45, `render/upright.test.ts` holds the upright frame (drawn in workers, `render/uprightframe.ts`, `upright.worker.ts`): every level, the encore, at four places of its route framed by the page's own camera rule with the pad's buttons at 390 x 844 and 360 x 640 at a pixel ratio of 3, drawn as the page draws it upright (the sky and what the level adds, the far layers shifted, washed and tinted, the street's backdrop, the tiles and what lies under them), by day and under its own sky: no run of rows with detail on under 1 % of the row takes more than a fifth of the screen under the bar over his head or under his feet (three places were named until order 46 filled them; none is now); and what the upright sky and the band under the ground add stands 10 or more off the warning red, the paint and every role's colours under every sky.
 Since order 33, `render/night.test.ts` holds Vålerenga's lane's dark, kept, against `drawNight` pixel by pixel at 48 places of the lane on a phone's and a desktop's screen (every pixel's fills in order, in a stand-in canvas that fills rectangles, paths and clips), and the lane's night still with reduced motion; `render/palette.test.ts` that the red outline reads under the lane's dark at least as well as under Nordmarka's trees; `render/warning.test.ts` and `alive/props.test.ts` that harmless things keep off the warning red (above); and `render/reduced.test.ts` the page's drawing after dusk, the rune's flight and the banner's fade.
+Since order 50, `alive/natural.test.ts` holds that no look's glow after dark changes colour within one state (its still frames, its moving frames) in any level it is met, on the census it already walks; `render/palette.test.ts` the same for every enemy, the troll and the bosses as the route finds them with the frames' clock running (and leaves what it noted and kept on its stand-in document behind it: `night.test.ts` failed after it in one process); `levels/encore.test.ts` that Loki's jaws glow in one colour as they come up, bite and sink. `tools/glance/glows.ts` lists every glow frame by frame, and every light a scene registers step by step.

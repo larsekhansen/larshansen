@@ -184,7 +184,7 @@ if (PARTS.includes("lights")) {
   const { BUILT, loadLevel } = await import(`${V}/levels/index`);
   await import(`${V}/render/feel`);
   const scenes = [...BUILT.map((s: { id: string }) => s.id), "encore"].filter(wanted);
-  console.log("lights: every light a scene registers, at steps 600 to 720, under its own sky and at night, with reduced motion and without: a light whose colour or size changes");
+  console.log("lights: every light a scene registers, at sixteen steps from 600 (every eighth), under its own sky and at night, with reduced motion and without: a light whose colour or size changes");
   let changing = 0;
   for (const reduced of [true, false])
   for (const id of scenes) {
@@ -194,14 +194,32 @@ if (PARTS.includes("lights")) {
     if (def.sky && def.sky !== "night") skies.push(["own", skyFor(new Date(2026, 0, 15, 12), def.sky === "winterday" ? "day" : def.sky)]);
     for (const [skyName, sky] of skies) {
       // Each light by who drew it and where, its colour and size at each step.
+      // Each place a light stands (who drew it, its kind, where): what is lit there at each step (two pieces may stand at one place,
+      // a bolt's strokes, windows of two layers), and the set of those over the steps. A place lit at some steps only (a moving thing
+      // passing) is not a change of colour or size: it counts only where it is lit at every step.
       const by = new Map<string, Set<string>>();
-      for (let t = 600; t <= 720; t += 4) {
-        const lit = census(id, { ...def, art: withClock(def.art, t, reduced) }, sky as never);
-        for (const l of lit) {
+      const steps = 16;
+      const lit = new Map<string, number>();
+      // At which steps each place was lit: a place lit, then not, then lit again blinks (a thing passing is lit in one run).
+      const when = new Map<string, number[]>();
+      for (let t = 600; t < 600 + 8 * steps; t += 8) {
+        const now = new Map<string, string[]>();
+        for (const l of census(id, { ...def, art: withClock(def.art, t, reduced) }, sky as never)) {
           const k = `${l.who} ${l.kind} at ${Math.round(l.x)},${Math.round(l.y)}`;
-          const set = by.get(k) ?? by.set(k, new Set()).get(k)!;
-          set.add(`${l.colour || "kind"} ${l.w}x${l.h}`);
+          (now.get(k) ?? now.set(k, []).get(k)!).push(`${l.colour || "kind"} ${l.w}x${l.h}`);
         }
+        for (const [k, ds] of now) {
+          (by.get(k) ?? by.set(k, new Set()).get(k)!).add(ds.sort().join(" + "));
+          lit.set(k, (lit.get(k) ?? 0) + 1);
+          (when.get(k) ?? when.set(k, []).get(k)!).push((t - 600) / 8);
+        }
+      }
+      for (const [k, n] of lit) {
+        if (n === steps) continue;
+        const at = when.get(k)!;
+        const runs = at.filter((i, j) => j === 0 || at[j - 1] !== i - 1).length;
+        if (runs > 1) by.set(k, new Set([...by.get(k)!].map((d) => `${d} (lit at ${at.length} of ${steps} steps, in ${runs} runs: it blinks)`)).add("off"));
+        else by.delete(k);
       }
       for (const [k, set] of by)
         if (set.size > 1 || ALL) {

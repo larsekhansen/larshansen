@@ -427,8 +427,31 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A colour a lean leaves alone** (order 49): the level's two neons (`N`, `n`) are mapped by each level's lean (hot pink is electric blue
   at Holmenkollen, orange at Ekeberg), so a mark that must read the same everywhere (Loki's own wig, his streak) is drawn in a neon no lean
   maps (magenta, lime, the plum's light). *Know which letters the lean turns before choosing a mark's colour.*
-- **A test file that fails only after others** (found in order 49, on origin/main too): `render/night.test.ts` fails its three tests when
-  run in one process after `warning`, `palette`, `upright` and `props`' tests, and passes alone and in the full suite. Not mended.
+- **A test file that fails only after others** (found in order 49, mended in order 50): `render/night.test.ts` failed its three tests when
+  run in one process after `palette.test.ts` (the other three files named were bystanders), and passed alone and in the full suite. The
+  palette walk drew every enemy through `outlined` on a stand-in document, and each outline was noted for the frame's glow after dark and its
+  shape kept; its `afterAll` took the stand-in away and left the outlines noted, so the lane's dark (whose glow over the dark walks the noted
+  outlines) made their glow with no document. In the full suite another file's frame had forgotten them first. `thrown.test.ts` and
+  `reduced.test.ts` had met it before and each mended itself. *What a file notes on a stand-in goes with the stand-in (`freshRings`,
+  `forgetShapes`), and a file puts back the document, the view and the targets as it found them; reproduce with `bun test <a> <b>` in that
+  order before suspecting the code.*
+- **A glow worked out frame by frame changes with the frame** (order 50): an invader's glow was the commonest of the glamour's colours in
+  each frame's shape, so a wing beat (the gulls' plum, its light, the crest's and the sheen's neons each the commonest in turn), a fish coming
+  up out of the water, a flame, a chasing row of stage lights changed the glow's colour on every frame, with reduced motion too. *A look's
+  glow is the look's: where its frames disagree, it asks for one (`glowing`, a look's `glow`), and a test holds every state of every look.*
+- **A walk that does not set the frames' clock** (order 50): the palette test's walk along every route drew each flyer in one frame of its
+  beat all the way, as the frames' clock (`clock.t`, which the page sets each frame in `shadows`) stayed where the last file left it. *A walk
+  that draws as the page does sets what the page sets; the palette rules held on every frame once it did.*
+- **Keyed by place, two pieces at one place look like one that changes** (order 50): a lights census keyed by who drew a light and where
+  saw a lightning bolt's two overlapping strokes, and far windows of two layers, as one light changing size; and a light on something that
+  moves (a printer's head, a mooring bobbing on the water) as a light that blinks. *Compare what is lit at a place step by step, and tell a
+  thing passing from a thing blinking before calling either a fault.*
+- **A long run piped into `tail` keeps only its tail** (order 50): a fifteen-minute tool run moved to the background with `| tail -40`
+  kept forty lines of a hundred and seventeen findings. *Write a long run's output to a file and read the file.*
+- **A card that scrolls can hide its own button** (order 50): order 42 kept the opening card off the home bar by letting it scroll, which put
+  its one button under its fold on a phone on its side. *A card's button stays at its foot (sticky) when its words must scroll.*
+- **A thin carving reads as an animal at a phone's size** (order 50): Frognerseteren's dragon heads, a neck one or two pixels wide and a
+  small head, read as a bird on a pole. *Draw a prop's silhouette for its size on the phone: a thick neck, a large head, an open mouth.*
 
 ## What worked and should be kept
 

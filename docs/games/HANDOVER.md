@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, and by order 49's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, and by order 50's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -105,6 +105,7 @@ page is published as a private artifact on Lars's claude.ai account.
 | 2026-11-28 | Lars answers part of what was waiting (relayed by his other session; `handbook/conversations.md`). Order 47: what Lars said, the second time. The plough beaten says "The plough parks. / Gamle Oslo is clear." as he wrote it, the doors keep "Hjem"; figures of their place's own drawn into other looks' boxes and behaviour (`EnemyDef.drawAs`): Holmenkollen's mountain hare, a balloon seller's cart for three of Slottet's pigeons, a forklift for two of Bjørvika's, a commuter's bicycle for Stortinget's e-scooter; Sagene kirke's spire copper, Paulus kirke's slate; faces when they talk (ADR 0057): Loki's portrait in six expressions at four stages and the hero's in four, beside his words at the encore; two marks from the portrait on his figure; the theme written down (ADR 0058: calm Oslo, loud glamour). No difficulty retuned, no story word changed but the one he gave | `orders/47-what-lars-said-second.md`, branch `lars-28-nov` |
 | 2026-11-28 | Order 48: the dichotomy, seen (Lars: "making Oslo quaint, Nordic-national-romantic, less technological, less crowded, calm ... the bad guys are glam, neon, lights, American, loud ... And the dichotomy."). What order 47 left: Slottet's balloon cart redrawn to be named at a glance and the crowd's flags kept off it; the maze's raven given its face beside its words (ADR 0057 amended); the panel on a short phone on its side with the dash shown, photographed (it holds). Every level looked at against the sentence, glammed and natural (`o48/before.md`), and from the top of the ranking: Stortinget quietened (fewer signs, muted colour), Frognerseteren's dragon style and skis, the encore's stage in sequins and a marquee of bulbs while glammed, Holmenkollen's enamel name board and skis; the national romantic pieces in the props kit; the characters' marks (his knit band and rivets, the troll's stone and spruce, the plough's fleet number and marker rod, the serpent's barnacles and kelp); glammed and natural held apart by a test (ADR 0058 amended). Drawing only | `orders/48-the-dichotomy.md`, branch `the-dichotomy` |
 | 2026-11-28 | Order 49: the tame glamours. The four looks order 48's test named given a glamour of their own, each a piece of Loki's own: the fox his wig (teased magenta with his lime streak, a pink mullet), a dyed tail tip and lime leg warmers; the cat a leopard in his jacket's print; the wasp, still amber and black, lit wings, deely boppers, a neon sting and leg warmers; the ring-throwers a lime feather boa flung as they wind up. The test counts a look's own pixels in every level and names none (the ring-throwers' 14 % was their pedestal). Langkaia's glamour louder from feel's file: LOKI on a billboard on the Opera's roof, the saunas in neon. Order 48's pictures looked at again on a phone: all hold. Drawing only | `orders/49-the-tame-glamours.md`, branch `tame-glamours` |
+| 2026-11-29 | Order 50: steady glows, and small things found. After dark every invader's glow keeps one colour through its beat (it was each frame's commonest neon, so the gulls', the crows', the salmon's, Nordmarka's squirrel's, the sledgers', the braziers', the nesting gull's, the plough's and Loki's jaws' changed colour with the frame, with reduced motion too): a drawing asks for its glow, its glamour colour or its own light, held by three tests; `render/night.test.ts`'s neighbour mended at its root (the palette test left its stand-in's outlines noted); Frognerseteren's dragon heads redrawn to read as carved dragons, not birds on poles; the opening card's button always in reach on a phone on its side. Drawing only | `orders/50-steady-glows.md`, branch `steady-glows` |
 | 2026-11-21 | Order 31: loose ends and a second look. The cards keep under the header with a mouse too; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline over the dark; reduced motion held by drawing every path, not by reading the source; Stortinget's escalator shafts kept and copied; every word in both languages, held by a test; a second walk for flat things, and the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn | `orders/31-loose-ends-and-a-second-look.md`, branch `loose-ends` |
 | 2026-11-15 | Order 20: the places at their best. Nordmarka, Bygdøy and Korketrekkeren drawn at a quarter or less of the rectangles, the pictures byte-identical (ADR 0041); every level walked at both sizes and the flat places given what they have (ADR 0042); what order 19 left (a closing wall's tremble, the sledgers' lean, one sound for two statues, the hooks' sounds, the dawn picture's address, a crop) | `orders/20-places-at-their-best.md`, branch `places-at-their-best` |
 
@@ -1164,6 +1165,35 @@ enemy placement or word. What to know:
   the screen); both lights after dark, named in `render/lights.test.ts` as the glamour's own. The first script carries none of it.
 - **Order 48's drawing looked at again on a phone** (the enamel board, the dragon heads, the barge board, the skis, the sequins and bulbs,
   the cart): all hold; the dragon heads are thin and could be taken for a bird's head (for Lars).
+- **Unplayed**: none of it has been seen on a real phone or at speed.
+
+## Order 50: steady glows, and small things found
+
+Order 50 (`orders/50-steady-glows.md`; ADR 0050 and 0043 amended; each item done or not with its measures in
+`apps/viking/tools/review/o50/after.md`). Lars has not
+played; nothing was retuned: no route, box, frame count, speed, timing, heart, enemy placement or word. What to know:
+- **A glow keeps one colour through its beat** (ADR 0050 amended; DESIGN's "One gang by treatment"): an invader's glow after dark was the commonest of the
+  glamour's colours in each frame's shape, so where a frame changed which was commonest it changed colour with the frame, with reduced motion
+  too. A drawing now asks for its glow where its frames disagree (`glowing` in `render/sprite.ts`, inside an outlined drawing, in the level's
+  lean; a look drawn from frames names it once, `Looks.glow` in `alive/foes.ts`, and `drawFoe` passes it): the gulls and the crows their
+  plum, the salmon its back's plum, the squirrel and the sledgers orange, the braziers their fire's magenta, the nesting gull its crest's
+  neon (the level's first), the plough its stripe's hot pink, Loki's jaws hot pink. The kept shape carries it (`Sprite.hue`) and `hueOf`
+  takes it first. A state's change may still change a glow (Loki's stages). The strength never changed (one alpha), and no prop's light
+  changes colour or blinks within a state (the welder's torch flickers at rest with motion, a welding arc, still with reduced motion).
+- **Held by tests**: `alive/natural.test.ts` on the census it already walks (no look's glow changes colour within its still or its moving
+  frames in any level); `render/palette.test.ts` on its walk along every route (every enemy, the troll and the bosses by state, the frames'
+  clock now set as the page sets it, so a flyer beats in it); `levels/encore.test.ts` (the jaws). `tools/glance/glows.ts` lists every glow
+  frame by frame (census and play) and every light step by step.
+- **A test file leaves things as it found them**: `render/night.test.ts` failed in one process after `render/palette.test.ts`, whose walk drew
+  on a stand-in document and left the outlines noted for the frame's glow (the lane's dark then made their glow with no document). The palette
+  test now forgets what it noted and kept with its stand-in and puts the document, the view, the target and the frames' clock back;
+  `render/talk.test.ts` puts its stand-in document back too (`handbook/lessons.md`).
+- **Frognerseteren's dragon heads** (`dragonHead` in `alive/props.ts`, 18 x 20): a thick neck out of the ridge's end, open jaws, a curled
+  tongue and crest, the carving's lit tone; order 48's read as birds on poles at a phone's size. On a phone on its side in front of the house
+  they stand mostly behind the bar (the camera's).
+- **The opening card on a short screen** (ADR 0043 amended; the planner's call, `handbook/conversations.md`): on a phone on its side
+  its words scroll inside it under a hairline and its button stays at its foot, in reach; the card wider, clear of a notch. Upright nothing
+  moved. The maze's level list is as order 42 left it (its button is at its top).
 - **Unplayed**: none of it has been seen on a real phone or at speed.
 
 ## Known weak spots, as of order 16
