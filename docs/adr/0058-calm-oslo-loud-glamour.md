@@ -74,3 +74,9 @@ technological, less crowded, calm ... the bad guys are glam, neon, lights, Ameri
   near the glamour's. Those two were found here and **left for a decision**: a neon of their own would change four levels.
 - **Not mended, with why**: Langkaia (its glamour reads small; it is the first script's level, and what it draws costs every visitor),
   Vigelandsparken and Ekeberg (their statues and their Scream's sky are their ideas), and the levels marked 1.
+- **Order 49 (28 November 2026)** took up the four named and Langkaia, by drawing only (`docs/games/orders/49-the-tame-glamours.md`,
+  `apps/viking/tools/review/o49/after.md`): the fox wears Loki's wig (teased magenta, his lime streak, a pink mullet), a dyed tail tip and
+  lime leg warmers; the cat is a leopard in his jacket's print; the wasp keeps its amber and black with lit wings (lime, white along their edge),
+  deely boppers, a neon sting and leg warmers; the ring-throwers wear a lime feather boa and fling it as they wind up. The test counts a
+  look's own pixels (the ring-throwers' 14 % was their pedestal, drawn plain) in every level it is met, and names no look. Langkaia's
+  glamour louder from feel's file, the first script unchanged: LOKI in neon on a billboard on the Opera's roof, the saunas in neon.

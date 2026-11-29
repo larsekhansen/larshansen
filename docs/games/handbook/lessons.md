@@ -410,6 +410,26 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   on the census the natural test already walks, found what reading pictures had not: the fox (25 %) and the cat (15 %) are orange of their
   own, near the glamour's orange, so their glamour reads tame. *A number per figure finds the tame ones; then decide by name.*
 
+- **A pedestal is not the figure** (order 49): order 48's share of a look's pixels that differ counted everything the look draws, and the
+  ring-throwers draw their stone pedestal with them, plain (no outline on the page), the same granite in both selves: 604 of 705 pixels.
+  "14 %, granite by the park's idea" was the pedestal; the figure differed 97 %. *Measure what the page outlines; the census marks what
+  is drawn plain (`plain`), as the silhouettes' test already used.*
+- **A look taller than its box has already spent the stomp rule's two pixels** (order 49): the fox is drawn 12 high on a box 10 high,
+  so its ears stand two pixels over the box's top, the most the palette test allows; a wig rising two rows over the ears was four over.
+  *Before adding anything over a figure's head, check its box in the levels it is met in (`sizeOf`, `keepBoxes`).*
+- **A carrier is drawn whether it is on the screen or not** (order 49): neon added to the sauna rafts' cabins cost six rectangles a raft
+  at every place of the level (+36 by day, +72 at night), where the billboard on the screen cost one copy. *Cull by the view in anything a
+  carrier draws, and copy it as one piece; measure every place, not only where the new thing is.*
+- **A glow follows the commonest neon, frame by frame** (order 49): the wasp's wings lit lime with a magenta edge made lime the commonest
+  neon of its raised frame and magenta of the other three, so after dark its glow changed colour with its beat, with reduced motion too
+  (`hueOf` in `alive/glamour.ts` works on each frame's shape). On origin/main the gulls' and crows' glows already do. *A mark large enough
+  to change a look's colours changes its glow: work out every frame's glow (`o49/bin/glowhue.ts`) and look after dark.*
+- **A colour a lean leaves alone** (order 49): the level's two neons (`N`, `n`) are mapped by each level's lean (hot pink is electric blue
+  at Holmenkollen, orange at Ekeberg), so a mark that must read the same everywhere (Loki's own wig, his streak) is drawn in a neon no lean
+  maps (magenta, lime, the plum's light). *Know which letters the lean turns before choosing a mark's colour.*
+- **A test file that fails only after others** (found in order 49, on origin/main too): `render/night.test.ts` fails its three tests when
+  run in one process after `warning`, `palette`, `upright` and `props`' tests, and passes alone and in the full suite. Not mended.
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what
