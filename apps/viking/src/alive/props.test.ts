@@ -24,7 +24,7 @@ const P = PALETTE;
 /** The kinds each level must draw from the kit (its lamp posts, railings, walls, doors, boats: what the old flat drawing was). */
 const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
-  akershus: ["fire basket", "castle"],
+  akershus: ["fire basket", "castle", "hoist"],
   radhuset: ["lamp square", "rail bars", "ferry", "gondola"],
   slottet: ["barrier", "baluster", "rail tube"],
   holmenkollen: ["post", "chair"],

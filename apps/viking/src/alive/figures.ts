@@ -148,6 +148,7 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "prop-fountain giant": n("a giant of Vigeland's fountain", "en kjempe i Vigelands fontene"),
   "prop-sculpture": n("a sculpture in Ekebergparken", "en skulptur i Ekebergparken"),
   "prop-castle": n("a building of Akershus castle", "en bygning i Akershus slott"),
+  "prop-hoist": n("the hoist over the moat", "heisen over vollgraven"),
   "prop-longship": n("a longship at the quay", "et langskip ved kaia"),
   "prop-market hall": n("the market's stave-built hall", "markedets stavbygde hall"),
   "prop-market stall": n("market stall", "markedsbod"),

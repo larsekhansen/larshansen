@@ -203,18 +203,52 @@ export const ENEMIES: EnemyDef[] = [
 // --- Art --------------------------------------------------------------------------------------------------
 
 function hoist(at: { x: number; y: number }) {
-  // The beam at the top of its travel, on two posts from the moat's walls, and the chains.
-  R(at.x - 6, HOIST.top - 28, HOIST.w + 12, 4, P.woodDark);
-  R(at.x - 6, HOIST.top - 28, HOIST.w + 12, 1, mix(P.wood, WHITE, 0.2));
-  R(at.x + HOIST.w / 2 - 3, HOIST.top - 34, 6, 6, P.wood);
-  R(at.x + HOIST.w / 2 - 1, HOIST.top - 32, 2, 2, METAL.chain);
-  for (const cx of [at.x + 4, at.x + HOIST.w - 6]) for (let y = HOIST.top - 24; y < at.y; y += 3) R(cx, y, 2, 2, METAL.chain);
-  // The platform: heavy timbers bound with iron.
-  R(at.x, at.y, HOIST.w, 6, P.wood);
-  R(at.x, at.y, HOIST.w, 1, mix(P.wood, WHITE, 0.25));
-  R(at.x, at.y + 5, HOIST.w, 1, P.woodDark);
-  for (let i = 0; i < HOIST.w; i += 12) R(at.x + i, at.y + 1, 1, 4, P.woodDark);
-  R(at.x + 2, at.y + 2, HOIST.w - 4, 1, METAL.chain);
+  // Order 51: the beam and its pulley block, the chains link by link and the platform of iron-bound timbers, each a piece kept and copied
+  // (they were a plank of one brown, dotted lines and a box).
+  const w = HOIST.w;
+  prop("hoist", [OAK, IRON], "beam", w + 12, 10, at.x - 6, HOIST.top - 34, (g) => {
+    const O = (i: number) => tone(OAK, i);
+    const I = (i: number) => tone(IRON, i);
+    for (let r = 6; r < 10; r++)
+      for (let i = 0; i < w + 12; i++) dot(g, i, r, r === 6 ? O(3) : r === 9 ? O(0) : hash(i >> 2, r, 1, 74) < 0.2 ? O(1) : O(2));
+    for (const bx of [3, w + 6]) for (let r = 6; r < 10; r++) dot(g, bx, r, I(1)), dot(g, bx + 1, r, r === 6 ? I(2) : I(0));
+    // The pulley block: a wooden cheek, the iron sheave in it, its axle.
+    const cx = (w + 12) / 2;
+    for (let r = 0; r < 6; r++) for (let i = -3; i < 3; i++) dot(g, cx + i, r, i === -3 ? O(3) : i === 2 ? O(0) : O(2));
+    for (const [i, r] of [[-1, 1], [0, 1], [-2, 2], [1, 2], [-2, 3], [1, 3], [-1, 4], [0, 4]] as const) dot(g, cx + i, r, I(1));
+    dot(g, cx - 1, 2, I(2)), dot(g, cx, 3, I(0));
+  });
+  for (const cx of [at.x + 4, at.x + w - 6]) chain(cx, HOIST.top - 24, at.y);
+  prop("hoist", [OAK, IRON], "platform", w, 6, at.x, at.y, (g) => {
+    const O = (i: number) => tone(OAK, i);
+    const I = (i: number) => tone(IRON, i);
+    for (let r = 0; r < 6; r++)
+      for (let i = 0; i < w; i++) dot(g, i, r, r === 0 ? O(3) : r === 5 ? O(0) : i % 12 === 0 ? O(0) : hash(i >> 2, r, 2, 75) < 0.15 ? O(1) : O(2));
+    // Iron straps round the timbers, a bolt in each; a ring where each chain takes it.
+    for (let sx = 6; sx < w; sx += 12) for (let r = 1; r < 6; r++) dot(g, sx, r, I(1)), dot(g, sx + 1, r, r === 2 ? I(2) : I(0));
+    for (const rx of [4, w - 6]) dot(g, rx, 1, I(2)), dot(g, rx + 1, 1, I(1));
+  });
+}
+/** The hoist's oak, weathered grey on its lit side (the wood's own brown came within 7 of a coin's copper), and its iron. */
+const OAK: Stuff = { name: "oak", ramp: [mix(P.woodDark, INK, 0.3), P.woodDark, mix(P.woodDark, "#a7a195", 0.3), mix(P.woodDark, "#a7a195", 0.45)] };
+const IRON: Stuff = { name: "iron", ramp: [mix(METAL.chain, INK, 0.3), METAL.chain, mix(METAL.chain, WHITE, 0.15)] };
+/**
+ * A chain from y0 down to y1: links face on and edge on in turn, each face lit on its left, in pieces 24 long and one for the rest
+ * (kept and copied: a rectangle a link before).
+ */
+function chain(x: number, y0: number, y1: number) {
+  let y = y0;
+  for (; y + 24 <= y1; y += 24) chainPiece(x, y, 24);
+  if (y1 - y > 0) chainPiece(x, y, y1 - y);
+}
+function chainPiece(x: number, y: number, len: number) {
+  prop("hoist", [IRON], `chain ${len}`, 2, len, x, y, (g) => {
+    for (let r = 0; r < len; r++) {
+      const k = r % 6;
+      if (k < 3) dot(g, 0, r, tone(IRON, k === 1 ? 0 : 2)), dot(g, 1, r, tone(IRON, k === 1 ? 0 : 1));
+      else if (k < 5) dot(g, 0, r, tone(IRON, 1));
+    }
+  });
 }
 
 /** The castle's lime plaster, white on its lit side, a little grey in its render and under the eaves. */
