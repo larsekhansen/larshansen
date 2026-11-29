@@ -1,6 +1,5 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import { drawCannon } from "@larshansen/pixelkit/launcherart";
-import { seen } from "@larshansen/pixelkit/kept";
 import { R, layerX, light, mix, stoneWall, view } from "@larshansen/pixelkit/paint";
 import { BRICK, FACADE, FIRE, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, STONE_BACK, WHITE, type Stone } from "@larshansen/pixelkit/palette";
 import { STONE_LEDGE, type LedgeLook } from "@larshansen/pixelkit/props";
@@ -16,6 +15,9 @@ import { hash } from "../alive/ground";
 import { tbaneDoor } from "../render/furniture";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
+
+/** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
+const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
 
 // Level 2, rune A: Akershus festning, the fortress above the harbour. Its idea is the cannon.
 //

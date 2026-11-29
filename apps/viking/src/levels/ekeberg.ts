@@ -1,5 +1,4 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
-import { seen } from "@larshansen/pixelkit/kept";
 import { carrierShown, pathPeriod, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, gable, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
@@ -20,6 +19,9 @@ import { spedX } from "../alive/depth";
 import { hash, tile as textured, type Grain } from "../alive/ground";
 import { dot, lamp, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Stuff } from "../alive/props";
 import { drawFar, farPiece, type Brush } from "../alive/far";
+
+/** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
+const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
 
 // Level 9, rune E: Ekeberg. Always evening, under the banded sky of The Scream, which Munch set on
 // this hillside. Up from Gamlebyen on the tram's roof as it climbs its trestle to the top of the
