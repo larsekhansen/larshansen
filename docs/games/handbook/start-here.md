@@ -1,6 +1,6 @@
 # Start here
 
-State as of 29 November 2026: order 49 reviewed and merged (PR #97). Check `git log` and [`roadmap.md`](roadmap.md)
+State as of 29 November 2026: order 50 reviewed and merged (PR #98). Check `git log` and [`roadmap.md`](roadmap.md)
 before trusting any of it.
 
 ## What this is
@@ -65,6 +65,7 @@ in your testing." [`playbook.md`](playbook.md) has the steps.
 | 47 what Lars said, the second time | #95 | Lars's answers of 28 November: the plough beaten as he wrote it; figures of their place's own in other looks' boxes (`drawAs`): Holmenkollen's mountain hare, Slottet's balloon carts, Bjørvika's forklifts, Stortinget's bicycle; Sagene's copper spire, Paulus's slate; faces when they talk (ADR 0057): Loki's portrait in six expressions at four stages and the hero's in four beside his words at the encore; the theme written down (ADR 0058: calm Oslo, loud glamour). No difficulty retuned |
 | 48 the dichotomy, seen | #96 | Calm Oslo, loud glamour in the levels (ADR 0058 amended): Stortinget quietened, Frognerseteren's dragon style and skis, the encore's stage in sequins and bulbs, Holmenkollen's enamel board and skis; Slottet's balloon cart redrawn; the raven's face in the mound (ADR 0057 amended); the characters' marks (his knit band and rivets, the troll's stone and spruce, the plough's number and rod, the serpent's barnacles and kelp); glammed and natural held apart by a test. Drawing only |
 | 49 the tame glamours | #97 | The four looks order 48 named given a glamour of Loki's own (the fox his wig, the cat his leopard print, the wasp lit wings and deely boppers, the ring-throwers a boa flung as they wind up); glammed against natural measured on a look's own pixels in every level, no look named; Langkaia louder from feel's file (LOKI on a billboard on the Opera's roof, the saunas in neon); order 48's drawing looked at again on a phone. Drawing only |
+| 50 steady glows | #98 | After dark every invader's glow one colour through its beat (it was each frame's commonest neon: the gulls', the crows', the salmon's, the sledgers', the braziers', the plough's and others' changed with the frame, with reduced motion too), held by three tests (ADR 0050 amended); `render/night.test.ts`'s neighbour mended at its root; Frognerseteren's dragon heads that read as birds on poles redrawn as carved dragons; the opening card's button always in reach on a phone on its side (ADR 0043 amended). Drawing only |
 | 31 loose ends and a second look | #79 | The cards under the header with a mouse; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline in the dark; reduced motion held by drawing every path; Stortinget's shafts kept and copied; every word in both languages, held by a test; the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn |
 
 **The single most important fact:** nothing has been judged by a person at speed or on a real
@@ -90,7 +91,7 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
   here.
 - **ADR 0035**: the viking game's first script must stay under 60 kB gzipped; the build fails
   over it. New drawing goes in lazy chunks, and a new module is named in `vite.config.ts` (one it is not told about lands in the
-  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and on order 49's branch).
+  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and after order 49; 56.08 on order 50's branch, 56,014 bytes by GNU gzip, 29 more than order 49's).
 - **ADR 0044**: colour means something. Yellow paint on a top edge is "stand here" and nothing
   else is that yellow; red outline hurts; pale blue outline is harmless; cyan corners are "use";
   violet is "hit now". `render/palette.test.ts` enforces it.

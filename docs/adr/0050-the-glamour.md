@@ -117,3 +117,12 @@ stays natural. The old question "why is the rat pink" has an answer inside the g
 - **Every enemy in place was looked at once per kind**, in the first level that has it, by day and under its own sky, at both
   sizes; a kind's other levels (other leans) only in the frame sheets.
 - **Nobody has heard the stings or seen any of it at speed.**
+
+## Amended by order 50 (29 November 2026): a glow keeps one colour through its beat
+
+The glow after dark was each frame's commonest neon, so a wing beat, a fish coming up out of the water, a flame or a chasing row of stage
+lights changed its colour from frame to frame, with reduced motion too. Now one colour a look through its beat: where its frames disagree its
+drawing asks for one (`glowing` in `render/sprite.ts`, a look's `glow` in `alive/foes.ts`), its glamour colour or its own light (the gulls'
+and crows' plum, the salmon's, the squirrel's and the sledgers' orange, the braziers' fire's magenta, the nesting gull's crest neon, the
+plough's pink, Loki's jaws' hot pink); a state's change may still change it. Held by `alive/natural.test.ts`, `render/palette.test.ts` and
+`levels/encore.test.ts` (`apps/viking/tools/review/o50/after.md`).

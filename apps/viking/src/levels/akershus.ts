@@ -511,7 +511,8 @@ const FLAMES = [
 ];
 /** Its fire under the glamour (order 27): magenta with lime tongues and tips, flickering in its frames, its coals' rim magenta. */
 const brazierFrame = (k: number) => frame(`brazier, flames ${k + 1}`, FOE_INK, [glamFire(FLAMES[k]), 0, 0], [BRAZIER_BASE, 0, 4], [["XXXXXXXXXXXXX"], 0, 4]);
-const BRAZIER: Looks = { w: 13, h: 16, idle: [0, 1, 2, 3].map(brazierFrame), move: [0, 1, 2, 3].map(brazierFrame), rate: 5 };
+// After dark it glows in its fire's magenta, its own light (order 50): the iron's plum and the flames' magenta were the commonest in turn.
+const BRAZIER: Looks = { w: 13, h: 16, idle: [0, 1, 2, 3].map(brazierFrame), move: [0, 1, 2, 3].map(brazierFrame), rate: 5, glow: FOE_INK.X };
 
 /**
  * A brazier on its stone foot: an iron basket, coals, flames that flicker on its own clock. It hurts from above. 13 x 16. After
@@ -519,7 +520,7 @@ const BRAZIER: Looks = { w: 13, h: 16, idle: [0, 1, 2, 3].map(brazierFrame), mov
  * over it (order 32, ADR 0054: that light turned its magenta and lime to a muddy yellow).
  */
 function brazier(e: Enemy, t: number) {
-  drawFoe(e, foeFrame(e, t, BRAZIER), BRAZIER.w, BRAZIER.h);
+  drawFoe(e, foeFrame(e, t, BRAZIER), BRAZIER.w, BRAZIER.h, false, BRAZIER.glow);
 }
 
 /** The flourish: the flag runs up the keep's pole, and the saluting battery fires three times, puffs of square smoke over the walls. */

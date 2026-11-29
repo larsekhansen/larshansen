@@ -857,6 +857,26 @@ body.touch .card.loading {
   top: max(40%, calc(var(--bar, 0px) + 10px));
 }
 
+/* On a phone on its side (order 50): the opening card is taller than the room under the bar, so it scrolls, and its button stood
+   under its fold (at 667 x 375 all but its top). Its words scroll inside it and its button stays at its foot, always in reach without
+   scrolling, a hairline over it where the words go under; the card is wider, clear of a notch either side, so fewer lines need the
+   scroll. Only on a short screen: upright nothing moves. To undo, take this out. */
+@media (max-height: 500px) {
+  .card.story {
+    width: min(40em, calc(100% - 32px - 2 * max(var(--safe-left, env(safe-area-inset-left)), var(--safe-right, env(safe-area-inset-right)))));
+    padding-bottom: 0;
+  }
+  .card.story .actions {
+    position: sticky;
+    bottom: 0;
+    align-self: stretch;
+    margin: 10px -28px 0;
+    padding: 6px 28px 12px;
+    border-top: 1px solid rgba(31, 26, 23, 0.12);
+    background: #fffcf6;
+  }
+}
+
 /* While a level is on, nothing else moves the page: no panning, zooming or double-tap zoom on the game, no
    selecting or callout on a long press. (No 300 ms delay anywhere.) */
 html {

@@ -20,7 +20,7 @@ import { drawLook, drawLookShot } from "../render/looks";
 import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { overTheDark } from "../alive/glamour";
 import { frame } from "../alive/frames";
-import { eyes, outlined, plain } from "../render/sprite";
+import { eyes, glowing, outlined, plain } from "../render/sprite";
 import { tbaneDoor } from "../render/furniture";
 import { drawNightKept } from "../render/night";
 import { mapBuilder } from "./build";
@@ -1173,6 +1173,9 @@ function ploughBody(p: Plough, v: View) {
   // Its glam (order 27, ADR 0050): done up as a tour bus, a two-neon stripe along its side and a row of stage lights along
   // its bonnet, chasing (all on with reduced motion); gone when it is beaten, and it is its orange again.
   if (!beaten) {
+    // After dark it glows in its stripe's hot pink (order 50): as the stage lights chased, the pink and the lime were the commonest
+    // in turn (with reduced motion, all on, it was pink).
+    glowing(ENEMY.hotPink);
     span(-32, 25, y0 + 25, 1, ENEMY.hotPink);
     span(-32, 25, y0 + 26, 1, ENEMY.lime);
     const chase = view.reduced ? -1 : Math.floor(v.t / 6) % 4;

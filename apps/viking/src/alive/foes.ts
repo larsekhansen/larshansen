@@ -3,6 +3,7 @@ import { windingUp, type Enemy } from "../game/enemies";
 import { clock, moving, parts, step4 } from "./parts";
 import { frame, type Frame, type Piece } from "./frames";
 import { NEON_A, NEON_B, glamFrame } from "./glamour";
+import { glowing } from "../render/sprite";
 
 // The enemies of line 1's first three levels drawn as frames (order 23, section 1; way 3 of `docs/games/GRAIN.md`),
 // in the enemy palette's ramps: plum (light, plum, dark, the near-black), white (the eye's pale, white, its shade),
@@ -76,6 +77,12 @@ export interface Looks {
   above?: number;
   /** Drawn for the box its levels keep, at its own height, not squashed to it (order 25's `fit`; the scooter since order 38). */
   fit?: boolean;
+  /**
+   * The neon it glows in after dark, one colour through its beat (order 50): where the commonest of the glamour's colours changes
+   * from frame to frame (a wing beat, a flame), its glamour colour or its own light, as the frames' letters have it (the level's
+   * lean applies). None: each frame's commonest, which is one colour for every look that does not name one.
+   */
+  glow?: string;
 }
 
 // --- The pigeon: 13 x 11, head on the right ----------------------------------------------------------------
@@ -173,6 +180,8 @@ export const GULL: Looks = {
   w: 17,
   h: 10,
   above: 2,
+  // Its wings' plum (order 50): the beat made the plum, its light, the crest's neon and the sheen's each the commonest in turn.
+  glow: E.plum,
   // Gliding (a flyer that keeps its place): wings level, rising and falling a pixel on the air.
   idle: [gull("gull, gliding", "level", 2), gull("gull, gliding, lower", "level")],
   // Its wing beat, four frames on its own clock: up, pressed level, down, and half raised coming up again.
@@ -201,6 +210,8 @@ export const CROW: Looks = {
   w: 17,
   h: 10,
   above: 2,
+  // Its head's, wings' and tail's plum (order 50): its mantle's light was the commonest with the wings raised or pressed down.
+  glow: E.plum,
   idle: [crow("crow, gliding", "level", 2), crow("crow, gliding, lower", "level")],
   move: [crow("crow, wings up", "up"), crow("crow, wings level", "level"), crow("crow, wings down", "down"), crow("crow, wings half up", "high")]
 };
@@ -229,12 +240,13 @@ export function foeFrame(e: Enemy, t: number, l: Looks): Frame {
 
 /**
  * Draws a frame as a look: through `parts`, its foot at the enemy's feet. `fit`: the frame was drawn for the box its
- * level keeps (order 25), so it is not squashed to it.
+ * level keeps (order 25), so it is not squashed to it. `glow`: the look's glow after dark, one colour through its beat (order 50).
  */
-export function drawFoe(e: Enemy, f: Frame, w: number, h: number, fit = false) {
+export function drawFoe(e: Enemy, f: Frame, w: number, h: number, fit = false, glow?: string) {
   // As the glamour stands (order 27): glammed, its natural self, or what flies off when it breaks.
   const g = glamFrame(f);
   if (!g) return;
+  if (glow) glowing(glow);
   const r = parts(e, w, true, fit);
   const runs = g.runs;
   for (let i = 0; i < runs.length; i += 4) r(runs[i], runs[i + 1] - h, runs[i + 2], 1, g.ink[runs[i + 3]]);
@@ -245,8 +257,8 @@ export function drawFoeLook(e: Enemy, t: number): boolean {
   const look = e.def.drawAs ?? e.def.look;
   const l = look === "gull" ? (e.def.kind === "flyer" ? FLYING.gull : FOES.gullStanding) : FOES[look];
   if (!l) return false;
-  if (l.above !== undefined) drawFoe(e, foeFrame(e, t, l), l.w, e.h + l.above, true);
-  else drawFoe(e, foeFrame(e, t, l), l.w, l.h, l.fit);
+  if (l.above !== undefined) drawFoe(e, foeFrame(e, t, l), l.w, e.h + l.above, true, l.glow);
+  else drawFoe(e, foeFrame(e, t, l), l.w, l.h, l.fit, l.glow);
   return true;
 }
 

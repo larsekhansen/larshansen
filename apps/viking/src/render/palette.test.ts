@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { target, view } from "@larshansen/pixelkit/paint";
+import { ctx, target, view } from "@larshansen/pixelkit/paint";
 import { TILE } from "@larshansen/pixelkit/config";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { TINT } from "@larshansen/pixelkit/paint";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { drawSky } from "@larshansen/pixelkit/sky";
-import { KIND, windingUp, type Enemy } from "../game/enemies";
+import { KIND, leap, windingUp, type Enemy } from "../game/enemies";
 import { newPlay, type Play } from "../game/play";
 import { playMoves, type Move } from "../game/bot";
 import { SHIELD_RULES } from "../game/shield";
@@ -17,8 +17,9 @@ import type { LevelDef, View } from "../levels/types";
 import { FIELD_SHARE, areaRecorder, backdropBand, colourBlind, deltaE, levelFields, levelPaint, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
 import { airOf, hazeOf } from "./haze";
 import { drawEnemy, drawShot } from "./pickups";
-import { eyes, lastShape, outlined } from "./sprite";
-import { LEANS, leanFor } from "../alive/glamour";
+import { eyes, forgetShapes, freshRings, invaders, lastShape, outlined, type Sprite } from "./sprite";
+import { LEANS, hueOf, leanFor } from "../alive/glamour";
+import { clock, moving } from "../alive/parts";
 import { drawnLook } from "../alive/natural";
 import { RIM as HIM_RIM, RIM_ALPHA } from "./feel";
 
@@ -48,6 +49,29 @@ const MIN_DELTA = 10;
 const OFF_OUTLINE = 20;
 const OFF_OUTLINE_BLIND = 10;
 
+/**
+ * This file leaves things as it found them (order 50). The enemy palette's walk draws every enemy through `outlined` on a stand-in
+ * document, and each outline is noted for the frame's glow after dark (`invaders` in `./sprite`) and its shape kept. Until order 50
+ * the stand-in went when that walk's tests ended and the outlines stayed noted: `night.test.ts`, run after this file in one process,
+ * drew the lane's dark, whose glow over the dark walks the noted outlines, and made their glow with no document ("document is not
+ * defined"); alone and in the full suite another file had forgotten them first. Now what was noted and kept goes with the stand-in
+ * (`standInGone`), and at the end the view and the drawing target the file's tests set are put back as they were.
+ */
+const before = { document: (globalThis as { document?: unknown }).document, view: { ...view }, target: ctx(), clock: clock.t };
+function standInGone() {
+  freshRings();
+  forgetShapes();
+  clock.t = before.clock;
+  const g = globalThis as { document?: unknown };
+  if (before.document === undefined) delete g.document;
+  else g.document = before.document;
+  leanFor("");
+}
+afterAll(() => {
+  Object.assign(view, before.view);
+  target(before.target);
+});
+
 /** A canvas context that draws nothing: `outlined` paints its sprites on these, and the test reads what it noted. */
 const fakeCtx = () => ({ fillStyle: "", globalCompositeOperation: "source-over", globalAlpha: 1, fillRect() {}, drawImage() {} });
 
@@ -57,9 +81,22 @@ interface Shape {
   rects: { x: number; y: number; w: number; h: number; c: string }[];
 }
 
+/** Each sprite's glow after dark, as `glows` works it out (order 50), worked out once a sprite. */
+const HUES = new WeakMap<Sprite, string>();
+const hueOfSprite = (s: Sprite) => HUES.get(s) ?? (HUES.set(s, hueOf(s)), HUES.get(s)!);
+/** The glow of the largest shape outlined since `freshRings` that glows (one in the warning red), or null. */
+function glowDrawn(): string | null {
+  let best: Sprite | null = null;
+  invaders((s) => {
+    if (!best || s.shape.width * s.shape.height > best.shape.width * best.shape.height) best = s;
+  });
+  return best ? hueOfSprite(best) : null;
+}
+
 /** Draws one enemy (or a shot) through `outlined`, as the page does (with the outline the page gives it), and returns the shape it made. */
 function drawn(draw: () => void, who?: object, rim?: string): Shape | null {
   target(fakeCtx() as unknown as CanvasRenderingContext2D);
+  freshRings();
   outlined(draw, who, rim);
   const s = lastShape();
   if (!s.colours.length) return null;
@@ -76,6 +113,13 @@ describe("what can hurt him: the enemy palette", () => {
   /** The largest share of a look's pixels in a neon near a role (the purple, its dark, the electric blue, the magenta). */
   const accentShare = new Map<string, number>();
   const NEAR_ROLE_COLOURS = new Set<string>([ENEMY.purple, ENEMY.purpleDark, ENEMY.blue, ENEMY.magenta]);
+  /** Order 50: each enemy's and boss's glow after dark in each of its states as the route finds it (thing -> state -> glows). */
+  const glowsSeen = new Map<string, Map<string, Set<string>>>();
+  const glowSeen = (thing: string, state: string, hue: string | null) => {
+    if (!hue) return;
+    const st = glowsSeen.get(thing) ?? glowsSeen.set(thing, new Map()).get(thing)!;
+    (st.get(state) ?? st.set(state, new Set()).get(state)!).add(hue);
+  };
 
   beforeAll(async () => {
     // A document whose canvases draw nothing.
@@ -109,6 +153,9 @@ describe("what can hurt him: the enemy palette", () => {
           return;
         }
         for (const r of shape.rects) s.colours.add(r.c);
+        // Its glow after dark in the state it is in (order 50): winding up, in its leap or under the water, moving or still.
+        const state = windingUp(e, p.t) ? "winding up" : e.def.kind === "jumper" ? (leap(e, p.t).up > 0 ? "leaping" : "under") : moving(e) ? "moving" : "still";
+        glowSeen(`${name} #${p.enemies.indexOf(e)} in ${def.id}`, state, glowDrawn());
         // How much of it is a neon that sits near a role (order 27): an accent only.
         let near = 0;
         let all = 0;
@@ -128,7 +175,22 @@ describe("what can hurt him: the enemy palette", () => {
         max: 60 * 300,
         until: (q) => {
           if (q.t % 7 === 0) {
+            // The frames' clock as the page sets it each frame (`shadows` in `render/feel.ts`): a flyer beats its wings by it.
+            clock.t = q.t;
             q.enemies.forEach(look);
+            // The troll and the bosses (order 50: their glow after dark in each phase, the largest shape they outline).
+            target(fakeCtx() as unknown as CanvasRenderingContext2D);
+            if (q.troll) {
+              freshRings();
+              def.art.troll?.(q.troll, viewOf(q));
+              glowSeen(`the troll in ${def.id}`, `${q.troll.phase}, ${q.troll.hits} hits`, glowDrawn());
+            }
+            if (q.boss) {
+              freshRings();
+              def.art.boss?.(q.boss.state, viewOf(q));
+              const b = q.boss.state as { phase?: string; hits?: number };
+              glowSeen(`the boss of ${def.id}`, `${b.phase}, ${b.hits} hits`, glowDrawn());
+            }
             for (const sh of q.shots) {
               const name = q.enemies[sh.by]?.def.look ?? "?";
               const shape = drawn(() => void (def.art.shot?.(sh, viewOf(q)) || drawShot(sh)));
@@ -144,9 +206,19 @@ describe("what can hurt him: the enemy palette", () => {
     }
   }, 120_000);
 
-  afterAll(() => {
-    delete (globalThis as Record<string, unknown>).document;
-    leanFor("");
+  afterAll(standInGone);
+
+  // Order 50: a glow keeps one colour through a state. `alive/natural.test.ts` holds it on the census (every look's still and moving
+  // frames in every level); here, as the route finds them with the frames' clock running, what the census does not draw: a wind-up of
+  // two frames (the nesting gull rising off its nest beat its wings, and its glow went from one neon to the other), the frames a look
+  // picks by the clock or the distance between the census's moments, and the troll and the bosses in each phase (the plough's chasing
+  // stage lights made its pink stripe and its lime the commonest in turn).
+  test("every enemy, the troll and the bosses glow in one colour through each state as the route finds them (order 50)", () => {
+    const changing: string[] = [];
+    for (const [thing, states] of glowsSeen) for (const [state, hues] of states) if (hues.size > 1) changing.push(`${thing}, ${state}: ${[...hues].join(" ")}`);
+    expect([...glowsSeen.keys()].filter((k) => k.startsWith("the ")).length).toBe(3);
+    expect(glowsSeen.size).toBeGreaterThan(150);
+    expect(changing).toEqual([]);
   });
 
   // Order 27 (ADR 0050): the glamour. Every level's lean is the glamour's colours and nothing else, and every level has one.

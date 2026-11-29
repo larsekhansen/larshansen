@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { viewFor } from "@larshansen/pixelkit/stage";
-import { textTarget } from "@larshansen/pixelkit/text";
+import { textCtx, textTarget } from "@larshansen/pixelkit/text";
 import { view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import { pixels } from "../alive/frames";
@@ -18,6 +18,17 @@ import { drawPanel, flashOf, panelLayout, slid, type PanelLayout, type Rect, typ
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 /** Words as a system font of weight 600 is about wide: a little over half its size a letter (the browser measures them in play). */
 const measure = (t: string, font: number) => t.length * font * 0.6;
+
+// This file leaves things as it found them (order 50): its stand-in document, the words' canvas and the view go back at the end (a
+// later file that draws through `outlined` would otherwise take the stand-in for a browser).
+const before = { document: (globalThis as { document?: unknown }).document, view: { ...view }, text: textCtx() };
+afterAll(() => {
+  const g = globalThis as { document?: unknown };
+  if (before.document === undefined) delete g.document;
+  else g.document = before.document;
+  Object.assign(view, before.view);
+  textTarget(before.text);
+});
 
 describe("every line tagged with an expression (order 47)", () => {
   test("the tags name expressions the portraits have, for lines that exist in both languages", () => {

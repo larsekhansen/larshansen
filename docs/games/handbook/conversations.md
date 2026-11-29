@@ -387,6 +387,22 @@ bigger face panels when talking. And more detail on the character anyway. And th
 - **Found and left for him**: the fox's and the cat's glamour reads tame (their own orange is near the glamour's); a neon of their own
   would change four levels. And whether any of it reads as he meant: none of it has been seen on a phone.
 
+### Order 50: the opening card's button on a phone on its side (the planner's call)
+
+Not something Lars said: orders 41 and 42 left it. On a phone on its side the story's opening card is taller than the room under the bar,
+so it scrolls inside itself, and its button ("To the line" / "Til linja") stood under the card's fold: at 844 x 390 its foot 3 px (14 px
+with a notch and home bar) under the card's, at 667 x 375 all but its top 6 px (17 without a notch) of 56. Moving a touch target was not the implementer's to decide;
+the planner decided on his behalf, in order 50 (`apps/viking/tools/review/o50/after.md`, item 4), as a change that is easy to undo:
+
+- **On a short screen (a phone on its side, any screen under 500 px tall) the card's words scroll inside it under a hairline and its
+  button stays at its foot**, always in reach without scrolling, and **the card is wider** (up to 40 em, clear of a notch either side,
+  where it was 32 em), so fewer lines need the scroll: at 844 x 390 all but a line or two fit, at 667 x 375 the last paragraph is under the
+  hairline. The button moved up 16 to 63 px on those screens; upright nothing moved (the pictures byte-identical).
+- **Undo**: take out the `@media (max-height: 500px)` block after `#loading` in `apps/viking/src/styles.css` (order 50's comment over it).
+- **The maze's level list** was left as order 42 made it: its foot keeps off the home bar's strip and it scrolls inside itself; its
+  only button (Close) is at its top, its rows are the targets.
+- For him to judge: whether a button standing over the card's last words reads as "there is more above, or tap to go on".
+
 ## Questions waiting for Lars
 
 1. ~~Edge forgiveness: 10, 6, or the rule (above).~~ Answered 22 November: "planner's call"; 10 until he has played.

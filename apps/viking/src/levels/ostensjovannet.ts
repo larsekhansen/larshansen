@@ -676,7 +676,9 @@ function nesterArt(e: Enemy, t: number) {
     for (let k = 0; k < 5; k++) R(x - 2 + k * 3, y - 3 - (k % 2), 2, 1, mix(L.reedHead, INK, 0.15));
   });
   const f = windingUp(e, t) ? NESTER.up[view.reduced ? 0 : Math.floor(t / 4) % 2] : NESTER.sit[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2];
-  drawFoe(e, f, 11, 16);
+  // After dark a white gull glows in its crest's neon, the level's first (order 50): rising, its wing beat made the sheen's two
+  // neons the commonest in turn, and on its nest the second.
+  drawFoe(e, f, 11, 16, false, FOE_INK.N);
 }
 
 /** The rocks the gulls nest on, behind the island's path: broad at the foot, lumpy, lit on top. */

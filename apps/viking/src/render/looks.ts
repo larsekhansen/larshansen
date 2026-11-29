@@ -259,6 +259,8 @@ const squirrel = (name: string, dy: number, ...more: Piece[]) =>
 const SQUIRREL_LOOKS: Looks = {
   w: 11,
   h: 17,
+  // Its coat's orange (order 50): at Nordmarka its breath made the orange and its light the commonest in turn.
+  glow: E.orange,
   idle: [squirrel("squirrel, a cone in its paws", 0, at(["O", "o"], 8, 9), at(CONE, 8, 8)), squirrel("squirrel, nibbling", 0, at(["O", "o"], 8, 10), at(CONE, 8, 9))],
   move: [squirrel("squirrel, a cone in its paws", 0, at(["O", "o"], 8, 9), at(CONE, 8, 8))],
   // Winding up (order 19): up on its toes, the cone raised high over its head in both forepaws.

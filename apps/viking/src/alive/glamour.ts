@@ -15,7 +15,8 @@ import type { Frame } from "./frames";
 //             back, as a sign's tubes light what stands under them (`sheened`, worked out once a frame)
 //   marks     a few glam marks drawn into its maps, chosen to suit the animal (shades, a crest, a headband, leg
 //             warmers, shoulder pads): pieces marked `glam` (`frames.ts`), so its bare self is the same map without them
-//   glow      after dark, a soft glow of its own hue under the red outline (`render/sprite.ts`)
+//   glow      after dark, a soft glow of its own hue under the red outline (`render/sprite.ts`), one colour through its beat
+//             (order 50): the look's glamour colour or its own light, where its drawing asks for one (`glowing`)
 //
 // The marks and the sheen are drawn in two letters, `N` and `n`, whose colours are the level's lean (the page maps them
 // as it records a shape: `lean` in `render/sprite.ts`).
@@ -197,7 +198,7 @@ const GLOW = 5;
 /**
  * After dark, under the outlines: every invader outlined this frame gets a soft glow of its own neon round it, as a sign's
  * tube has; made once a shape (the shape grown by three, four and five pixels, faint, its own pixels cut out) and copied.
- * Its neon is the commonest of the glamour's colours in it; a white gull glows in its level's first neon.
+ * Its neon is the one its drawing asks for, else the commonest of the glamour's colours in it (`hueOf`).
  */
 export function glows(g: CanvasRenderingContext2D) {
   invaders((s, x, y, thrown) => {
@@ -214,14 +215,24 @@ export function glows(g: CanvasRenderingContext2D) {
   });
 }
 
-/** An invader's glow's neon: the commonest of the glamour's colours in it; a white gull's, its level's first neon. */
-function hueOf(s: Sprite): string {
+/**
+ * An invader's glow's neon: the one its drawing asked for (order 50: `glowing` in `render/sprite.ts`, one colour through its beat,
+ * where a wing beat, a fish half out of the water or a flame changed which neon was commonest from frame to frame, with reduced
+ * motion too); else the commonest of the glamour's colours in it (`commonest`).
+ */
+export function hueOf(s: Sprite): string {
+  if (s.hue) return s.hue;
   // The shape's key is its colours and rectangles, "#colourx,y,w,h;" each.
   const area = new Map<string, number>();
-  for (const m of s.key.matchAll(/(#[0-9a-f]{6})-?\d+,-?\d+,(\d+),(\d+);/g)) if (ROLES.glamour.includes(m[1])) area.set(m[1], (area.get(m[1]) ?? 0) + +m[2] * +m[3]);
-  let hue = lean[NEON_A] ?? NEON_A;
+  for (const m of s.key.matchAll(/(#[0-9a-f]{6})-?\d+,-?\d+,(\d+),(\d+);/g)) area.set(m[1], (area.get(m[1]) ?? 0) + +m[2] * +m[3]);
+  return commonest(area, lean[NEON_A] ?? NEON_A);
+}
+
+/** The commonest of the glamour's colours in a shape's area by colour; `first` (its level's first neon) where it has none (a white gull's). For the tests too. */
+export function commonest(area: ReadonlyMap<string, number>, first: string): string {
+  let hue = first;
   let most = 0;
-  for (const [c, a] of area) if (a > most) [hue, most] = [c, a];
+  for (const [c, a] of area) if (ROLES.glamour.includes(c) && a > most) [hue, most] = [c, a];
   return hue;
 }
 

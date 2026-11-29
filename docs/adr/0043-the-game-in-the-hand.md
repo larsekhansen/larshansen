@@ -181,3 +181,10 @@ Decided by the planner on Lars's behalf, as looks that are easy to undo (`apps/v
   upright sky but the underground's changed; on its side and on a desktop nothing changed.
 
 Undoing them: the `deep` line in a level's `under`; the last argument of `beginLayers` in `apps/viking/src/main.ts`.
+
+## Amended by order 50 (29 November 2026): the opening card's button on a short screen
+Decided by the planner on Lars's behalf, as a change that is easy to undo (`apps/viking/tools/review/o50/after.md`, item 4;
+`handbook/conversations.md`): on a phone on its side order 42's card foot made the opening card scroll and left its one button under the
+card's fold (at 667 x 375 all but its top). On a screen under 500 px tall the opening card is wider (up to 40 em, clear of a notch either
+side), its words scroll inside it under a hairline, and its button stays at its foot, always in reach without scrolling. Upright nothing
+moves. Undoing it: the `@media (max-height: 500px)` block after `#loading` in `apps/viking/src/styles.css`.

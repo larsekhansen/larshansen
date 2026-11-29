@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { ENEMY, ROLES } from "@larshansen/pixelkit/palette";
 import { target, view } from "@larshansen/pixelkit/paint";
-import { census, type Census } from "./census";
+import { census, type Census, type Drawn } from "./census";
+import { LEANS, NEON_A, commonest } from "./glamour";
 import { NATURAL } from "./natural";
 import { pixels } from "./frames";
 import { deltaE, parseColour } from "../render/fields";
@@ -126,11 +127,13 @@ describe("what moves and cannot hurt him is natural (order 27)", () => {
 const GLAM_SHARE = 0.5;
 /** Looks that may stay under the share, each with why (none since order 49). */
 const TAME: Record<string, string> = {};
+/** The census by level (order 49: each look in every level it is met in, in that level's lean, as the figures' page draws it), walked once for this file. */
+let everyLevel: Record<string, Census> = {};
+const byLevel = async () => (Object.keys(everyLevel).length ? everyLevel : (everyLevel = await census(true)));
+
 describe("glammed and natural differ at a glance (order 48)", () => {
-  // In every level each look is met in, in that level's lean (order 49: the census by level, as the figures' page draws it).
-  let everyLevel: Record<string, Census> = {};
   beforeAll(async () => {
-    everyLevel = await census(true);
+    await byLevel();
   }, 120_000);
 
   test(`every look's glammed self differs from its natural self in ${GLAM_SHARE * 100} % or more of its own pixels (not what it draws plain), in every level it is met, but by name`, () => {
@@ -159,5 +162,43 @@ describe("glammed and natural differ at a glance (order 48)", () => {
     expect(Object.keys(everyLevel).length).toBeGreaterThan(Object.keys(looks).length);
     console.log(`Glammed against natural, the share of each look's own pixels that differ (the least of its levels):\n  ${[...least].map(([n, s]) => `${n} ${(s * 100).toFixed(0)} %`).join(", ")}`);
     expect(tame).toEqual([]);
+  });
+});
+
+// Order 50: after dark every invader has a soft glow of its own neon under its outline (`glows` in `./glamour`), made once a
+// shape. Its colour was the commonest of the glamour's colours in each frame, so where a frame changed which was commonest the glow
+// changed colour with it: the gulls' and the crows' wing beats (their wings' plum, its light, the crest's and the sheen's neons each
+// the commonest in turn), the salmon coming up out of the water, Nordmarka's squirrel and the sledgers breathing and jolting (the
+// orange and its light), Akershus's braziers' flames (the iron's plum and the fire's magenta); with reduced motion too (order 49
+// found it). A look whose frames do that asks for one glow (`glowing` in `render/sprite.ts`, a look's `glow`): its glamour colour,
+// or its own light. Held here on the census this file already walks: within a state (its still frames, its moving frames) every
+// frame that draws a shape glows in one colour, as the page works it out. A state's change may change it (a wind-up, the glamour
+// breaking). What the census does not draw (a wind-up's second frame, a boss) is held on the palette test's walk.
+describe("a glow keeps one colour through its beat (order 50)", () => {
+  beforeAll(async () => {
+    await byLevel();
+  }, 120_000);
+
+  test("no look's glow changes colour within one state, still or moving, in any level it is met", () => {
+    const changing: string[] = [];
+    let states = 0;
+    for (const [key, l] of Object.entries(everyLevel)) {
+      const first = (LEANS[key.split("@")[1]] ?? {})[NEON_A] ?? NEON_A;
+      // As `hueOf` works it out: what the drawing asked for, else the commonest of the glamour's colours in the shape the page outlines.
+      const glowOf = (d: Drawn) => {
+        if (d.glow) return d.glow;
+        const area = new Map<string, number>();
+        for (const r of d.rects) if (!r.plain) area.set(r.c, (area.get(r.c) ?? 0) + r.w * r.h);
+        return commonest(area, first);
+      };
+      for (const [state, frames] of [["still", l.idle], ["moving", l.move]] as const) {
+        // A frame with nothing outlined (a jumper under the water) has no glow.
+        const hues = frames.filter((d) => d.rects.some((r) => !r.plain)).map(glowOf);
+        if (hues.length) states++;
+        if (new Set(hues).size > 1) changing.push(`${key} ${state}: ${hues.join(" ")}`);
+      }
+    }
+    expect(states).toBeGreaterThan(150);
+    expect(changing).toEqual([]);
   });
 });

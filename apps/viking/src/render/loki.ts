@@ -2,7 +2,7 @@ import { R, ctx, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { LOKI, LOKI_RING, LOKI_STEPS, LOKI_WAVE, jawsUp, lokiWave, type Loki } from "../game/loki";
-import { outlined, plain } from "./sprite";
+import { glowing, outlined, plain } from "./sprite";
 
 // Loki, drawn (order 29, ADR 0052): the trickster of the old stories as an 80s front man, nobody real. Way 3 (ADR 0045):
 // per-pixel frames with a ramp of tones a material and a lit side (the light from the top left), built from a small rig of
@@ -625,6 +625,8 @@ export function drawRing(s: Loki, t: number) {
   const top = r.y - h;
   outlined(
     () => {
+      // After dark they glow in the head's hot pink (order 50): coming up, the lime crest alone glowed lime its first steps.
+      glowing(E.hotPink);
       for (let y = 0; y < Math.min(h, JAWS.length); y++) {
         const row = JAWS[y];
         for (let x = 0; x < row.length; x++) if (row[x] !== ".") R(r.x - 10 + x, top + y, 1, 1, JAW_INK[row[x]]);
