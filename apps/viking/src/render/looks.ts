@@ -388,7 +388,9 @@ export function drawLook(e: Enemy, t: number): boolean {
 // What these looks throw, as frames (order 24): a chip, a cone, a snowball, each turning over in flight (two frames by
 // its own clock), in the shot's box.
 const CHIP = [make("chip", at(["..OOO.", ".OOoOa", "OOo...", "Oo...."], 0, 1)), make("chip, turning", at(["OO....", "OOo...", ".oOOO.", "..oOOa"], 0, 1))];
-const CONE_SHOT = [make("cone", at([".dMd.", "dMdMd", "MdMdm", "dMdmd", ".dmd.", "..l.."], 0, 0)), make("cone, turning", at(["..l...", ".dMdM.", "dMdMdd", ".mdMdM", "..dmd."], 0, 0))];
+// The cone (order 52: it was a diamond of checks): a spruce cone, longer than it is wide, its stalk at one end and its scales in
+// rows, each lit at its tip; tumbling, it lies on its side.
+const CONE_SHOT = [make("cone", at(["..l..", ".MdM.", "MmMdm", "dMdMd", "MdMmd", ".dmd.", "..d.."], 0, -1)), make("cone, turning", at(["..MMm..", ".MdMdm.", "lMmMdMd", ".dMdmd.", "..ddd.."], -1, 0))];
 const SNOWBALL = [make("snowball", at([".aWW.", "aWWWw", "WWWww", "Wwwww", ".www."], 0, 0)), make("snowball, turning", at([".WWa.", "WWWWa", "wWWWW", "wwwWW", ".ww.."], 0, 0))];
 const SHOTS: Record<string, Frame[]> = { gull: CHIP, squirrel: CONE_SHOT, kid: SNOWBALL };
 

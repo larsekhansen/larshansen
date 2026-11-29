@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { DOORWAY, ENEMY, FACADE, GLASS, ICY, INK, LAMP, MASONRY, METAL, PAINT, PALETTE, PARADE, RIVER, ROLES, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
+import { DOORWAY, ENEMY, FACADE, GLASS, ICY, INK, LAMP, MASONRY, METAL, PAINT, PALETTE, PARADE, RIVER, ROLES, ROOF, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import * as LAKE from "@larshansen/pixelkit/swatches/lake";
 import { mix } from "@larshansen/pixelkit/paint";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
 import * as V from "@larshansen/pixelkit/swatches/park";
+import * as METRO from "@larshansen/pixelkit/swatches/metro";
 import * as SITE from "@larshansen/pixelkit/swatches/site";
 import * as K from "@larshansen/pixelkit/swatches/sledge";
 import { BUILT, loadLevel } from "../levels/index";
@@ -26,15 +27,16 @@ const P = PALETTE;
 const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
   akershus: ["fire basket", "castle", "hoist"],
-  radhuset: ["lamp square", "rail bars", "ferry", "gondola"],
-  slottet: ["barrier", "baluster", "rail tube"],
-  holmenkollen: ["post", "chair"],
+  radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell"],
+  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand"],
+  holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box"],
   akerselva: ["log"],
   ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant"],
   nabolaget: ["lamp old", "plank wall", "rail bars", "post", "tram"],
   vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant"],
   korketrekkeren: ["light pole"],
   bjorvika: ["site fence", "container"],
+  stortinget: ["train"],
   gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship"],
   ostensjovannet: ["nest rock"]
 };
@@ -53,12 +55,18 @@ const OLD: Record<string, string[]> = {
   langkaia: [PAINT.red, PAINT.redLine, PAINT.ochre, PAINT.ochreLine, PAINT.trim, ...tar, mix(P.woodDark, WHITE, 0.15), FACADE.marbleWall, WHITE, FACADE.marbleSeam, METAL.rail, P.wood, mix(P.wood, WHITE, 0.3)],
   akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3)],
   radhuset: [...lamp, METAL.castIron, PAINT.ferryWhite, PAINT.ferryShade, PAINT.ferryRed, GLASS.pane, WHITE, INK, METAL.pipe, mix(METAL.pipe, WHITE, 0.35), METAL.rail, PAINT.tbane, mix(PAINT.tbane, WHITE, 0.4)],
-  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron],
+  // Since order 52 with the palace as it was drawn flat before (its plaster, the light of its window cornices, its trim, glass, slate,
+  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been.
+  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney],
   // The chairlift's chairs as they were before order 32: a red seat lit on top, the hanger, back and footrest in the cable's grey.
-  holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire],
+  // Since order 52 with the jump as it was drawn flat before (its tower's, the inrun's and the hut's colours: the darkest steel is
+  // 8.7 from his helmet, as the jump's deck and lift frame always were).
+  holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire, ICY.steel, ICY.steelShade, ICY.steelDark, ICY.crust, ICY.groove, PAINT.red, PAINT.redLine, PAINT.trim, GLASS.farWindow, WHITE],
   // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring.
   akerselva: [RIVER.log, RIVER.logLight, mix(RIVER.log, INK, 0.25), RIVER.logEnd, RIVER.logRing],
-  stortinget: [PAINT.shopDoor, PAINT.shopDoorPanel, METAL.brass, DOORWAY.wood],
+  // Since order 52 with the trains as they were drawn a column at a time (their body, shade, band, doors, the lamp-lit windows, the
+  // bogies, the red stripe, the line's roundel and its number): the lit windows are the kit's lamp, 7.7 from the paint.
+  stortinget: [PAINT.shopDoor, PAINT.shopDoorPanel, METAL.brass, DOORWAY.wood, METRO.train, METRO.trainShade, METRO.trainBand, METRO.trainDoor, LAMP, METRO.trainBogie, INK, mix(METRO.trainStripe, INK, 0.18), PAINT.tbane, WHITE],
   ekeberg: [HILL.rail, ...lamp, LAMP, ...tram],
   nabolaget: [...lamp, LAMP, ...tram, PAINT.red, PAINT.redLine, PAINT.trim, PAINT.ochre, PAINT.ochreLine, PAINT.homeDoor, PAINT.homeDoorPanel, METAL.brass, DOORWAY.wood],
   vigelandsparken: [V.iron, mix(P.sail, WHITE, 0.3), P.sailStripe, V.granite, V.graniteLight, V.graniteShade],

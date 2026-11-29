@@ -71,17 +71,17 @@ const LIT: Record<string, Record<string, string>> = {
   slottet: {
     "lit backdrop": "the city's windows",
     "tbane alive/ground": "the T sign",
-    "windowRow levels/slottet": "Karl Johan's windows",
-    "townHouse levels/slottet": "the town houses' shop fronts",
-    "grand levels/slottet": "the Grand Hotel's ground floor and balcony",
-    "win levels/slottet": "the palace's windows",
-    "palace levels/slottet": "the palace's middle and its pediment's windows",
+    "windowRow levels/slottet": "Karl Johan's windows: Stortinget's, the theatre's and the University's",
+    "townHouse levels/slottet": "the town houses' panes and their shop fronts, while each is on the screen (order 52)",
+    "grand levels/slottet": "the Grand Hotel's panes, its foyer and its sign, while it is on the screen (order 52)",
+    "palace levels/slottet": "the palace's windows, each pane, while it is on the screen (order 52: one piece, where `win` drew them)",
+    "lamp alive/props": "the palace square's lamp posts (order 52)",
     "invasion alive/invasion": "the invaders' neon sign"
   },
   holmenkollen: {
     "lit backdrop": "the city far below",
     "tbane alive/ground": "the T sign",
-    "jump levels/holmenkollen": "the jump tower's hut",
+    "jump levels/holmenkollen": "the jump tower's hut, the room at its top and the judges' box's panes, while each is on the screen (order 52)",
     "invasion alive/invasion": "the invaders' neon sign"
   },
   akerselva: {

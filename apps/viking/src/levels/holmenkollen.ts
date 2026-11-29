@@ -18,9 +18,12 @@ import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece } from "../alive/far";
 import { crowdFlag, flagFlying, person } from "../alive/things";
 import { tile as textured, type Grain } from "../alive/ground";
-import { CAST, box as pbox, dot, post, prop, skiWood, skis, tone, type Stuff } from "../alive/props";
+import { CAST, box as pbox, dot, post, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { LevelDef, View } from "./types";
+
+/** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, as order 51 found). */
+const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
 
 // Level 5, rune H: Holmenkollen. Winter, snowing. Off the train at the top, along a path where the
 // snow has turned to ice, down icy steps with red rails that stop a slide, over two gullies (one by
@@ -390,53 +393,199 @@ function station(v: View) {
 /** Pale birch skis, as at Frognerseteren (a warmer wood comes near a coin's copper). */
 const SKIS = skiWood("#b8a888");
 
+// --- The jump's tower, its inrun and the judges' box (order 52) -----------------------------------------------------------
+// The tower at the top of the jump as the steel frame it is: columns, girders and cross-bracing over the pale net that clads
+// it, the glazed room at its top under a roof slab with its railing, snow lying along every girder and on the roof; the start
+// hut under it in red planks with its window and the start gate. The inrun on its truss of white steel, its deck of packed snow
+// with the grooves exactly where they were, the legs braced and standing on footings capped with snow. Beside the landing hill
+// the judges' box on its concrete stem, its windows turned to the hill. Each a piece of the props kit kept and copied while on
+// the screen (they were some 2,600 rectangles a frame at the top of the jump); what he rides is where it was, to the pixel.
+
+/** The jump's white steel: its shadow, its shade, its face, its light. */
+const JUMP_STEEL: Stuff = { name: "jump steel", ramp: [ICY.steelDark, ICY.steelShade, ICY.steel, mix(ICY.steel, WHITE, 0.4)] };
+/** The packed snow on what is flat and on the inrun's deck. */
+const JUMP_SNOW: Stuff = { name: "jump snow", ramp: [ICY.groove, SNOW.shade, ICY.crust, SNOW.lying] };
+/** The glass of the tower's room and the judges' box. */
+const JUMP_GLASS: Stuff = { name: "jump glass", ramp: [mix(GLASS.farWindow, INK, 0.35), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.35)] };
+/** The start hut's red planks. */
+const HUT_RED: Stuff = { name: "hut red", ramp: [mix(PAINT.redLine, INK, 0.3), PAINT.redLine, PAINT.red, mix(PAINT.red, WHITE, 0.12)] };
+/** The judges' box's concrete. */
+const JUDGES_CONCRETE: Stuff = { name: "judges' concrete", ramp: [mix(FACADE.marbleSeam, INK, 0.3), mix(FACADE.marbleSeam, INK, 0.12), FACADE.marbleSeam, FACADE.marbleWall] };
+
+/** The tower and the hut, from the roof's top (`TOWER_TOP`) down to the hut's floor. */
+const TOWER_TOP = 70;
+const TX = (J + 15) * TILE;
+function towerPiece(g: Grid) {
+  const at = (x: number, y: number, c: string | null) => dot(g, x - TX, y - TOWER_TOP, c);
+  const S = (i: number) => tone(JUMP_STEEL, i);
+  const N = (i: number) => tone(JUMP_SNOW, i);
+  const G = (i: number) => tone(JUMP_GLASS, i);
+  const Hr = (i: number) => tone(HUT_RED, i);
+  const x0 = TX + 6;
+  const x1 = TX + 6 * TILE - 6;
+  // The net that clads the frame: pale steel in a fine diamond, lighter toward its lit side.
+  for (let y = 99; y < 14 * TILE; y++)
+    for (let x = x0; x < x1; x++) at(x, y, (x + y) % 4 === 0 || (x - y + 400) % 4 === 0 ? (x - x0 < 30 ? S(2) : S(1)) : x - x0 < 30 ? S(3) : S(2));
+  // The frame: three columns, girders every sixteen rows, an X of bracing in every bay; snow along every girder's top.
+  const cols = [x0, x0 + 40, x1 - 4];
+  for (let y = 99; y < 14 * TILE; y++) for (const c of cols) for (let i = 0; i < 4; i++) at(c + i, y, i === 0 ? S(3) : i === 3 ? S(0) : S(2));
+  for (let gy = 99; gy < 14 * TILE; gy += 16) {
+    for (let x = x0; x < x1; x++) {
+      at(x, gy, N(3));
+      at(x, gy + 1, S(3));
+      at(x, gy + 2, S(1));
+      at(x, gy + 3, S(0));
+    }
+    if (gy + 16 > 14 * TILE) break;
+    for (const [a, b] of [[cols[0] + 4, cols[1]], [cols[1] + 4, cols[2]]] as const)
+      for (let k = 0; k <= b - a; k++) {
+        const t = k / (b - a);
+        const yy = Math.round(gy + 4 + t * 11);
+        at(a + k, yy, S(1));
+        at(b - k, yy, S(0));
+      }
+  }
+  // The room at the top: its floor slab, the glass all round in its mullions, the roof slab with snow lying on it, a railing.
+  for (let x = x0 - 4; x < x1 + 4; x++) {
+    at(x, 96, S(3));
+    at(x, 97, S(2));
+    at(x, 98, S(0));
+    for (let y = 80; y < 96; y++) at(x, y, x === x0 - 4 ? S(3) : x === x1 + 3 ? S(0) : (x - x0 + 4) % 8 === 0 ? S(2) : y === 80 ? G(0) : y === 81 && (x - x0 + 4) % 8 === 1 ? G(2) : y > 90 ? G(0) : G(1));
+    at(x, 79, S(1));
+    at(x, 78, S(2));
+    at(x, 77, S(3));
+    at(x, 76, N(1));
+    at(x, 75, N(3));
+  }
+  for (let x = x0 - 2; x < x1 + 2; x += 6) for (let y = 71; y < 75; y++) at(x, y, S(1));
+  for (let x = x0 - 2; x < x1 + 2; x++) at(x, 71, S(2));
+  for (let x = x0 - 2; x < x1 + 2; x++) at(x, 70, N(3));
+  // The start hut: red planks lit down their left, battens, its window framed in white, the start gate's bar at its door.
+  for (let y = 14 * TILE + 5; y < 16 * TILE; y++)
+    for (let x = TX; x < TX + 6 * TILE; x++) {
+      const k = (x - TX) % 4;
+      at(x, y, x === TX ? Hr(3) : k === 3 ? Hr(0) : k === 0 ? Hr(3) : Hr(2));
+    }
+  for (let x = TX; x < TX + 6 * TILE; x++) at(x, 14 * TILE + 5, Hr(0));
+  for (let y = 15 * TILE - 5; y < 15 * TILE + 6; y++)
+    for (let x = TX + 19; x < TX + 35; x++) {
+      const i = x - TX - 19;
+      const j = y - (15 * TILE - 5);
+      at(x, y, i === 0 || j === 0 ? PAINT.trim : i === 15 || j === 10 ? mix(PAINT.trim, INK, 0.2) : i === 8 ? PAINT.trim : j === 1 ? G(0) : j === 2 && i === 1 ? G(2) : G(1));
+    }
+  for (let y = 15 * TILE + 4; y < 16 * TILE; y++) at((J + 20) * TILE + 12, y, S(3)), at((J + 20) * TILE + 13, y, S(0));
+}
+
+/** The inrun's truss from its deck down to `foot`: what was drawn a column at a time, one piece. */
+function inrunPiece(g: Grid, ramp: Ramp, lip: { x: number; y: number }, foot: number) {
+  const x0 = ramp.points[0][0];
+  const top = Math.min(...ramp.points.map((p) => p[1]));
+  const at = (x: number, y: number, c: string | null) => dot(g, x - x0, y - top, c);
+  const S = (i: number) => tone(JUMP_STEEL, i);
+  const N = (i: number) => tone(JUMP_SNOW, i);
+  const deck = (x: number) => Math.round(rampHeight([ramp], x) ?? 0);
+  for (let x = x0; x < lip.x; x++) {
+    const y = deck(x);
+    // The deck of packed snow and its grooves, exactly as it was.
+    at(x, y, ICY.crust);
+    at(x, y + 1, ICY.groove);
+    at(x, y + 2, ICY.crust);
+    // The truss's side: its top chord lit, the panel between with a diagonal every sixteen pixels, its bottom chord and the
+    // shadow under it.
+    at(x, y + 3, S(3));
+    for (let k = 4; k < 10; k++) {
+      const d = (x - x0) % 16;
+      const diag = d === (k - 4) * 2 || d === 15 - (k - 4) * 2;
+      at(x, y + k, diag ? S(1) : k === 4 ? S(2) : S(2));
+    }
+    at(x, y + 10, S(1));
+    at(x, y + 11, S(0));
+  }
+  // The legs where they were (every 40 pixels, three wide), lit down their left; between each two an X of bracing; each on a
+  // footing with snow lying on it.
+  const line = (xa: number, ya: number, xb: number, yb: number) => {
+    const n = Math.max(Math.abs(xb - xa), Math.abs(yb - ya), 1);
+    for (let k = 0; k <= n; k++) at(Math.round(xa + ((xb - xa) * k) / n), Math.round(ya + ((yb - ya) * k) / n), S(1));
+  };
+  const legs: number[] = [];
+  for (let x = x0; x < lip.x; x++) if (x % 40 === 0) legs.push(x);
+  for (let i = 0; i + 1 < legs.length; i++) {
+    const a = legs[i] + 3;
+    const b = legs[i + 1] - 1;
+    if (deck(b) + 20 > foot - 6) continue;
+    line(a, deck(a) + 12, b, foot - 5);
+    line(a, foot - 5, b, deck(b) + 12);
+  }
+  for (const x of legs) {
+    for (let yy = deck(x) + 12; yy < foot - 3; yy++) for (let i = 0; i < 3; i++) at(x + i, yy, i === 0 ? S(3) : i === 1 ? S(2) : S(0));
+    for (let i = -2; i < 5; i++) {
+      at(x + i, foot - 3, N(3));
+      at(x + i, foot - 2, i === -2 ? S(3) : i === 4 ? S(0) : S(2));
+      at(x + i, foot - 1, S(1));
+    }
+  }
+}
+
+/** The judges' box beside the landing hill: a stem of concrete, the glazed box over it, its windows turned to the hill. */
+const JUDGES_X = (J + 63) * TILE;
+function judgesPiece(g: Grid) {
+  const C = (i: number) => tone(JUDGES_CONCRETE, i);
+  const G = (i: number) => tone(JUMP_GLASS, i);
+  const N = (i: number) => tone(JUMP_SNOW, i);
+  // The box: 30 wide, its roof with snow on it, a band of glass in five panes facing the hill, the concrete under them.
+  for (let x = 0; x < 30; x++) {
+    dot(g, x, 0, N(3));
+    dot(g, x, 1, N(1));
+    dot(g, x, 2, C(3));
+    dot(g, x, 3, C(1));
+    for (let y = 4; y < 12; y++) dot(g, x, y, x === 0 ? C(3) : x === 29 ? C(0) : x % 6 === 0 ? C(2) : y === 4 ? G(0) : y === 5 && x % 6 === 1 ? G(2) : G(1));
+    for (let y = 12; y < 16; y++) dot(g, x, y, y === 12 ? C(3) : x === 0 ? C(3) : x === 29 ? C(0) : C(2));
+    dot(g, x, 16, C(0));
+  }
+  // The stem: lit down its left, its shade on its right.
+  for (let y = 17; y < 70; y++) for (let x = 11; x < 19; x++) dot(g, x, y, x === 11 ? C(3) : x >= 17 ? C(0) : C(2));
+  for (let y = 17; y < 20; y++) for (let x = 6; x < 24; x++) if (Math.abs(x - 14.5) < 9 - (y - 17) * 2) dot(g, x, y, C(1));
+}
+
 /** The jump: the steel tower at the top, the hut, the inrun on its legs, the lip, the landing hill and its marks. */
 function jump(v: View) {
-  // The tower: white steel, a lattice, a lit deck at the top, the flag.
-  const tx = (J + 15) * TILE;
-  R(tx + 6, 6 * TILE, 6 * TILE - 12, 8 * TILE, ICY.steel);
-  for (let y = 6 * TILE + 6; y < 14 * TILE; y += 10) {
-    R(tx + 6, y, 6 * TILE - 12, 1, ICY.steelShade);
-    for (let k = 0; k < 6 * TILE - 12; k += 2) R(tx + 6 + k, y + 1 + Math.floor(k / 9), 1, 1, ICY.steelShade);
+  const tx = TX;
+  // The tower, the room at its top and the start hut (order 52), its room's glass and the hut's window lit after dark.
+  if (seen(tx, tx + 6 * TILE)) {
+    prop("jump tower", [JUMP_STEEL, JUMP_SNOW, JUMP_GLASS, HUT_RED], "top", 6 * TILE, 16 * TILE - TOWER_TOP, tx, TOWER_TOP, towerPiece);
+    // Some of the room's panes lit, not the whole band: a lit row reads as the paint.
+    for (let x = tx + 3, k = 0; x < tx + 93; x += 8, k++) if (k % 3 !== 1) light(x, 82, Math.min(7, tx + 93 - x), 8);
+    light(tx + 20, 15 * TILE - 4, 7, 9);
+    light(tx + 28, 15 * TILE - 4, 7, 9);
   }
-  R(tx + 2, 5 * TILE + 10, 6 * TILE - 4, 6, ICY.steelDark);
-  R(tx + 2, 5 * TILE + 10, 6 * TILE - 4, 1, WHITE);
-  for (let x = tx + 6; x < tx + 6 * TILE - 6; x += 6) R(x, 5 * TILE + 3, 1, 7, ICY.steelShade);
-  R(tx + 4, 5 * TILE + 3, 6 * TILE - 8, 1, ICY.steelShade);
-  R(tx + 6 * TILE / 2, 2 * TILE, 1, 3 * TILE + 3, METAL.flagpole);
+  R(tx + 6 * TILE / 2, 2 * TILE, 1, TOWER_TOP - 2 * TILE, METAL.flagpole);
   // The flag on the tower: the game's own, in the mountain's wind (order 26, section 3b).
   flagFlying(tx + 6 * TILE / 2 + 1, 2 * TILE - 1, v.t, 5);
-  // The hut: red planks, a lit window, the start gate.
-  R(tx, 14 * TILE + 5, 6 * TILE, 2 * TILE - 5, PAINT.red);
-  for (let x = tx + 3; x < tx + 6 * TILE; x += 4) R(x, 14 * TILE + 5, 1, 2 * TILE - 5, PAINT.redLine);
-  R(tx + 20, 15 * TILE - 4, 14, 9, PAINT.trim);
-  R(tx + 21, 15 * TILE - 3, 12, 7, GLASS.farWindow);
-  light(tx + 21, 15 * TILE - 3, 12, 7);
-  R((J + 20) * TILE + 12, 15 * TILE + 4, 2, 12, ICY.steelDark);
   // The lift's shaft: a steel frame from the hollow up to the hut, beside it.
   const lx = LIFT.x;
   for (const x of [lx - 2, lx + LIFT.w]) R(x, 14 * TILE, 2, 11 * TILE, ICY.steelDark);
   for (let y = 14 * TILE + 8; y < 25 * TILE; y += 12) for (let k = 0; k < LIFT.w; k += 2) R(lx + k, y + Math.floor(k / 4), 1, 1, ICY.steelShade);
   R(lx - 4, 14 * TILE - 2, LIFT.w + 8, 3, ICY.steelDark);
-  // The inrun: its deck of packed snow with two grooves, on legs down to the ground.
-  for (const [ramp, lip] of [
-    [INRUN, LIP],
-    [KIDS, KIDS_LIP]
-  ] as const)
-  for (let x = ramp.points[0][0]; x < lip.x; x++) {
-    const y = Math.round(rampHeight([ramp], x) ?? 0);
-    R(x, y, 1, 3, ICY.crust);
-    R(x, y + 1, 1, 1, ICY.groove);
-    R(x, y + 3, 1, 4, ICY.steel);
-    R(x, y + 7, 1, 1, ICY.steelShade);
-    const foot = ramp === KIDS ? 21 * TILE : 25 * TILE;
-    if (x % 40 < 3) R(x, y + 8, 1, foot - y - 8, ICY.steelShade);
-    if (x % 40 === 20) for (let k = y + 8; k < foot; k += 2) R(x + Math.floor((k - y) / 4) % 20 - 10, k, 1, 1, ICY.steelShade);
+  // The inrun: its deck of packed snow with two grooves, on its truss and braced legs down to the ground (order 52: one piece each,
+  // the jump's and the kids').
+  for (const [ramp, lip, foot, key] of [
+    [INRUN, LIP, 25 * TILE, "jump"],
+    [KIDS, KIDS_LIP, 21 * TILE, "kids"]
+  ] as const) {
+    const x0 = ramp.points[0][0];
+    const top = Math.min(...ramp.points.map((p) => p[1]));
+    if (seen(x0, lip.x)) prop("inrun", [JUMP_STEEL, JUMP_SNOW], key, lip.x - x0, foot - top, x0, top, (g) => inrunPiece(g, ramp, lip, foot));
   }
   R(KIDS_LIP.x - 3, KIDS_LIP.y - 1, 4, 6, PADDING.face);
   // The lip, marked in the padding's blue (it was the kit's red), and the green of the take-off table's edge.
   R(LIP.x - 3, LIP.y - 1, 4, 9, PADDING.face);
   R(LIP.x - 3, LIP.y - 1, 4, 1, PADDING.lit);
+  // The judges' box beside the landing hill (order 52), its foot under the hill's snow, its panes lit after dark.
+  const jy = Math.round(rampHeight([HILL], JUDGES_X + 15) ?? 0);
+  if (seen(JUDGES_X, JUDGES_X + 30)) {
+    prop("judges box", [JUDGES_CONCRETE, JUMP_GLASS, JUMP_SNOW], "box", 30, 74, JUDGES_X, jy - 70, judgesPiece);
+    for (let x = JUDGES_X + 1; x < JUDGES_X + 29; x += 6) light(x, jy - 65, Math.min(5, JUDGES_X + 29 - x), 7);
+  }
   // The landing hill and the rise at the end of the outrun: packed snow along the slope.
   for (const ramp of [DOWN, HILL, RISE]) {
     const xs = ramp.points.map((p) => p[0]);

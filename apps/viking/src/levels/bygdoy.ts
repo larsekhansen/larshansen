@@ -1035,11 +1035,14 @@ function slinger(e: Enemy, t: number) {
   drawFoe(e, windingUp(e, t) ? l.whirl[view.reduced ? 0 : Math.floor(t / 4) % 4] : foeFrame(e, t, l), l.w, l.h);
 }
 
-/** A slinger's stone in flight, 6 x 6: plum, lit at the top left, turning over in two frames. */
-const STONE_FLIGHT = make("stone", at(["..MMm.", ".MMmmd", "MMmmmd", "mmmmdd", "mmmddl", ".dddl."]));
+/**
+ * A slinger's stone in flight, 6 x 5 (order 52: it was a ball): a pebble from the shore, longer than it is high, its facets lit on
+ * its top left and in shade under it, turning over in two frames (a dark crack across it read as an eye).
+ */
+const STONE_FLIGHT = make("stone", at([".MMm..", "MMMmmd", "MMmmdd", "mmmddd", ".mdd.."]));
 const STONES = [STONE_FLIGHT, turned(STONE_FLIGHT, "stone, turning", "up")];
 function stone(s: Shot) {
-  paint(STONES[view.reduced ? 0 : Math.floor((s.x + s.y) / 6) & 1], Math.round(s.x - 3), Math.round(s.y - 3), 1, 6);
+  paint(STONES[view.reduced ? 0 : Math.floor((s.x + s.y) / 6) & 1], Math.round(s.x - 3), Math.round(s.y - 2), 1, 6);
 }
 
 const GALLERY: LedgeLook = { body: mix(M.hallBeam, WHITE, 0.35), top: mix(M.hallBeam, WHITE, 0.6), edge: M.hallBeam, joint: M.hallBeam };
