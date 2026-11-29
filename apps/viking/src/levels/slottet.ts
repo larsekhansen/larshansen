@@ -350,18 +350,270 @@ function windowRow(x0: number, x1: number, y: number, h: number, every: number, 
   }
 }
 
-/** A town house on Karl Johan: plaster in courses, windows, a cornice, a flag. */
-function townHouse(x: number, w: number, base: number, h: number, wall: string, t: number) {
+// The materials of the palace (order 52), the town houses' dressings and glass among them.
+/** The palace's plaster, pale yellow: its shadow, its shade, its face, its light (a light one, as the old drawing's window cornices were). */
+const PLASTER: Stuff = { name: "palace plaster", ramp: [mix(FACADE.palace, INK, 0.32), mix(FACADE.palace, INK, 0.16), FACADE.palace, mix(FACADE.palace, WHITE, 0.45)] };
+/** Its stone dressings, painted the trim's white: columns, frames, cornices, quoins, the plinth. */
+const DRESSING: Stuff = { name: "palace dressing", ramp: [mix(PAINT.trim, INK, 0.38), mix(PAINT.trim, INK, 0.22), mix(PAINT.trim, INK, 0.09), PAINT.trim] };
+/** Its windows' glass: dark under the head, the pane, a glint (a lighter grey came near his helmet). */
+const PANES: Stuff = { name: "window glass", ramp: [mix(GLASS.farWindow, INK, 0.35), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.35)] };
+/** Its low roof's slate. */
+const PAL_SLATE: Stuff = { name: "palace slate", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)] };
+/** The great door's oak, dark (a lighter oak came near a coin's copper). */
+const PAL_OAK: Stuff = { name: "palace oak", ramp: [mix(P.woodDark, INK, 0.45), mix(P.woodDark, INK, 0.22), P.woodDark, mix(P.woodDark, WHITE, 0.1)] };
+
+// --- The town houses on Karl Johan (order 52) --------------------------------------------------------------------------
+// Each its own house, as the street's were built in the last century but one: plaster in a muted colour of its own with its
+// ramp, lit from the top left; its windows framed, with their sills and shadows, plain or under hoods, small pediments or
+// round heads, floor by floor; string courses; its cornice with brackets or dentils under the eaves; its roof of red tiles or
+// slate, or a mansard of slate with dormers, and chimneys; shops on the ground floor behind dark fascias with no names on them,
+// and on two of them an arched doorway with its double door. No two neighbours are the same house. One piece a house, kept and
+// copied while on the screen; its panes lit after dark.
+
+/** A house's plaster: its shadow, its shade, its face and its light. */
+const plaster = (name: string, c: string): Stuff => ({ name, ramp: [mix(c, INK, 0.3), mix(c, INK, 0.15), c, mix(c, WHITE, 0.25)] });
+const OCHRE_HOUSE = plaster("ochre plaster", mix(PAINT.ochre, FACADE.blocks[4], 0.6));
+const GREY_HOUSE = plaster("grey plaster", FACADE.blocks[4]);
+const RED_HOUSE = plaster("red plaster", mix(BRICK.kruttverket, FACADE.blocks[4], 0.38));
+const BEIGE_HOUSE = plaster("beige plaster", FACADE.blocks[1]);
+const PINK_HOUSE = plaster("pink plaster", FACADE.blocks[3]);
+const SAGE_HOUSE = plaster("sage plaster", FACADE.blocks[2]);
+const BLUE_HOUSE = plaster("blue-grey plaster", FACADE.blocks[0]);
+const SAND_HOUSE = plaster("sand plaster", mix(FACADE.blocks[1], PAINT.ochre, 0.25));
+/** Red clay tiles. */
+const TILES: Stuff = { name: "roof tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)] };
+/** Brick, for the chimneys. */
+const CHIMNEY_BRICK: Stuff = { name: "chimney brick", ramp: [mix(BRICK.red, INK, 0.3), BRICK.red, mix(BRICK.red, WHITE, 0.15)] };
+/** The shops' fascias and the doors, painted a dark green. */
+const SHOP_GREEN: Stuff = { name: "shop green", ramp: [mix("#3f5a48", INK, 0.35), "#3f5a48", mix("#3f5a48", WHITE, 0.15)] };
+/** The shops' glass, its mullions. */
+const SHOP_GLASS: Stuff = { name: "shop glass", ramp: [mix(GLASS.foyer, INK, 0.3), GLASS.foyer, GLASS.foyerMullion] };
+
+interface HouseStyle {
+  wall: Stuff;
+  /** Its dressings: the trim's white, or its own plaster's light. */
+  trim: Stuff;
+  roof: "tiles" | "slate" | "mansard";
+  windows: "plain" | "hood" | "pediment" | "arch";
+  /** Upper floors. */
+  floors: number;
+  /** A bay (an oriel) over the door, up the middle floors. */
+  oriel?: boolean;
+  /** An arched doorway, its left at this x from the house's left. */
+  door?: number;
+  /** Chimneys, their left from the house's left. */
+  chimneys: number[];
+  /** Brackets under the cornice (or dentils). */
+  brackets?: boolean;
+}
+const HOUSES: { x: number; w: number; base: number; h: number; s: HouseStyle }[] = [
+  { x: 0, w: 132, base: 26 * TILE, h: 78, s: { wall: OCHRE_HOUSE, trim: OCHRE_HOUSE, roof: "tiles", windows: "hood", floors: 3, chimneys: [24, 92] } },
+  { x: 8 * TILE + 4, w: 148, base: 26 * TILE, h: 92, s: { wall: GREY_HOUSE, trim: DRESSING, roof: "mansard", windows: "pediment", floors: 4, chimneys: [40, 120], brackets: true } },
+  { x: 17 * TILE + 8, w: 132, base: 26 * TILE, h: 70, s: { wall: RED_HOUSE, trim: DRESSING, roof: "slate", windows: "arch", floors: 3, door: 18, chimneys: [70] } },
+  { x: 25 * TILE + 12, w: 124, base: 26 * TILE, h: 86, s: { wall: BEIGE_HOUSE, trim: BEIGE_HOUSE, roof: "tiles", windows: "plain", floors: 3, oriel: true, chimneys: [14, 100], brackets: true } },
+  { x: 62 * TILE, w: 116, base: 25 * TILE, h: 84, s: { wall: PINK_HOUSE, trim: DRESSING, roof: "tiles", windows: "pediment", floors: 3, chimneys: [30, 88] } },
+  { x: 69 * TILE + 4, w: 96, base: 25 * TILE, h: 72, s: { wall: SAGE_HOUSE, trim: SAGE_HOUSE, roof: "mansard", windows: "hood", floors: 3, door: 60, chimneys: [16], brackets: true } },
+  { x: 99 * TILE, w: 132, base: 23 * TILE, h: 76, s: { wall: BLUE_HOUSE, trim: DRESSING, roof: "slate", windows: "hood", floors: 3, chimneys: [20, 104] } },
+  { x: 107 * TILE + 4, w: 112, base: 23 * TILE, h: 88, s: { wall: SAND_HOUSE, trim: SAND_HOUSE, roof: "tiles", windows: "arch", floors: 3, oriel: true, chimneys: [80], brackets: true } }
+];
+/** How tall a roof stands over the cornice, and the chimneys over it. */
+const ROOF_H = { tiles: 10, slate: 8, mansard: 13 } as const;
+const STACK = 7;
+
+/** Where a house's windows stand: every column `[x, w]` from its left, as many as fit its width. */
+function houseColumns(w: number, oriel: boolean) {
+  const n = Math.max(3, Math.round((w - 8) / 15));
+  const step = (w - 10) / n;
+  const cols: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const x = Math.round(5 + step * i + (step - 7) / 2);
+    if (oriel && Math.abs(x + 3 - w / 2) < 14) continue;
+    cols.push([x, 7]);
+  }
+  return cols;
+}
+/** Its floors' windows: [top, height] from the cornice's foot. */
+function houseFloors(h: number, floors: number) {
+  const span = h - 22;
+  const each = Math.floor(span / floors);
+  return Array.from({ length: floors }, (_, k) => [6 + k * each + 3, Math.max(8, each - 8)] as const);
+}
+
+/** A town house's front (see above), its roof and chimneys over it: the piece's top is `STACK + ROOF_H` over the house's. */
+function houseFront(g: Grid, w: number, h: number, s: HouseStyle) {
+  const RH = ROOF_H[s.roof];
+  const top = STACK + RH;
+  const at = (x: number, y: number, c: string | null) => dot(g, x, y, c);
+  const run = (x: number, y: number, rw: number, rh: number, c: string | null) => pbox(g, x, y, rw, rh, c);
+  const W = (i: number) => tone(s.wall, i);
+  const D = (i: number) => tone(s.trim, i);
+  const G = (i: number) => tone(PANES, i);
+  const own = s.trim === s.wall;
+  // The dressings' tones on its own plaster: its light for what stands out, its shade for what is set in.
+  const T = (i: number) => (own ? W(i === 0 ? 0 : i === 1 ? 1 : i === 2 ? 2 : 3) : D(i));
+
+  // The roof.
+  for (let r = 0; r < RH; r++) {
+    const y = STACK + r;
+    const inset = Math.max(0, 3 - r);
+    for (let x = inset; x < w - inset; x++) {
+      let c: string;
+      if (s.roof === "tiles") {
+        // Pantiles in courses two rows high, each tile lit along its left and in shade at its right.
+        const course = r >> 1;
+        const tx = (x + (course % 2) * 2) % 4;
+        c = r % 2 === 1 ? tone(TILES, 1) : tx === 0 ? tone(TILES, 3) : tx === 3 ? tone(TILES, 0) : tone(TILES, 2);
+        if (r === RH - 1) c = tone(TILES, 0);
+      } else {
+        // Slate in courses three rows high; a mansard steep from its third row down, its top flat and dark.
+        const course = Math.floor(r / 3);
+        const sx = (x + (course % 2) * 3) % 6;
+        c = s.roof === "mansard" && r < 2 ? tone(PAL_SLATE, 1) : r % 3 === 2 ? tone(PAL_SLATE, 1) : sx === 0 ? tone(PAL_SLATE, 0) : hash(Math.floor((x + (course % 2) * 3) / 6), course, 6, 57) < 0.2 ? tone(PAL_SLATE, 3) : tone(PAL_SLATE, 2);
+        if (r === RH - 1) c = tone(PAL_SLATE, 0);
+      }
+      if (x <= inset) c = s.roof === "tiles" ? tone(TILES, 3) : tone(PAL_SLATE, 3);
+      at(x, y, c);
+    }
+  }
+  // A mansard's dormers: little gables of the house's own plaster with their windows.
+  if (s.roof === "mansard")
+    for (let dx = 12; dx + 9 < w - 8; dx += 26) {
+      for (let r = 0; r < 4; r++) for (let i = 3 - r; i <= 5 + r; i++) at(dx + i, STACK + 1 + r, i <= 4 - r ? tone(PAL_SLATE, 3) : tone(PAL_SLATE, 1));
+      for (let y = STACK + 5; y < STACK + RH - 1; y++) for (let i = 0; i < 9; i++) at(dx + i, y, i === 0 ? W(3) : i === 8 ? W(0) : i >= 2 && i <= 6 && y > STACK + 5 ? (y === STACK + 6 ? G(0) : i === 2 && y === STACK + 7 ? G(2) : G(1)) : W(2));
+    }
+  // The chimneys, brick with a cap, standing on the roof.
+  for (const cx of s.chimneys) {
+    for (let y = 1; y < STACK + 3; y++) for (let i = 0; i < 5; i++) at(cx + i, y, i === 0 ? tone(CHIMNEY_BRICK, 2) : i === 4 ? tone(CHIMNEY_BRICK, 0) : y % 3 === 0 ? tone(CHIMNEY_BRICK, 0) : tone(CHIMNEY_BRICK, 1));
+    run(cx - 1, 0, 7, 1, T(3));
+    at(cx + 5, 0, T(1));
+  }
+
+  // The wall, lit down its left edge, a little render in it; the party wall's shade at its right.
+  for (let y = top; y < top + h; y++)
+    for (let x = 0; x < w; x++) at(x, y, x === 0 ? W(3) : x === w - 1 ? W(1) : hash(x >> 1, y, 4, 58) < 0.025 ? W(1) : W(2));
+  // The cornice under the eaves: the eaves' shadow, a moulding lit along its top, brackets or dentils, its shadow on the wall.
+  for (let x = 0; x < w; x++) {
+    at(x, top, T(1));
+    at(x, top + 1, T(3));
+    at(x, top + 2, s.brackets ? (x % 8 < 2 ? T(3) : x % 8 === 2 ? T(0) : W(1)) : x % 3 === 2 ? T(0) : T(2));
+    at(x, top + 3, s.brackets ? (x % 8 < 2 ? T(2) : x % 8 === 2 ? W(0) : W(1)) : T(1));
+    at(x, top + 4, W(0));
+    at(x, top + 5, x % 2 ? W(1) : W(2));
+  }
+
+  // A window: its frame lit on the left and over its head, shaded right and under, the glass dark under the head, two casements
+  // and a transom, a glint; a round head where the house has them; the sill lit along its top, its shadow.
+  const window = (x: number, y: number, ww: number, wh: number) => {
+    const arch = s.windows === "arch";
+    for (let j = 0; j < wh; j++)
+      for (let i = 0; i < ww; i++) {
+        if (arch && j === 0 && (i === 0 || i === ww - 1)) continue;
+        let c: string;
+        if (j === 0 || (arch && j === 1 && (i === 0 || i === ww - 1))) c = i >= ww - 2 ? T(1) : T(3);
+        else if (j === wh - 1) c = T(1);
+        else if (i === 0) c = T(3);
+        else if (i === ww - 1) c = T(1);
+        else if (i === Math.floor(ww / 2) || j === (arch ? 4 : 3)) c = T(2);
+        else if (j === 1 || (arch && j === 2) || i === ww - 2) c = G(0);
+        else if (j === (arch ? 3 : 2) && i === 1) c = G(2);
+        else c = G(1);
+        at(x + i, y + j, c);
+      }
+    if (arch) at(x + Math.floor(ww / 2), y - 1, T(3));
+    run(x - 1, y + wh, ww + 2, 1, T(3));
+    at(x + ww, y + wh, T(1));
+    run(x - 1, y + wh + 1, ww + 2, 1, W(0));
+  };
+  const floors = houseFloors(h, s.floors);
+  const cols = houseColumns(w, !!s.oriel);
+  floors.forEach(([fy, fh], k) => {
+    const y = top + fy;
+    for (const [cx, cw] of cols) {
+      window(cx, y, cw, fh);
+      // The main floor's dressing (the lowest over the shops): a hood or a small pediment over each, as the house has them.
+      const main = k === floors.length - 1;
+      if (main && s.windows === "hood") {
+        run(cx - 1, y - 3, cw + 2, 1, T(3));
+        run(cx - 1, y - 2, cw + 2, 1, T(2));
+        run(cx, y - 1, cw, 1, W(0));
+      } else if (main && s.windows === "pediment") {
+        for (let r = 0; r < 3; r++) for (let i = -1 + 2 * r; i <= cw - 2 * r; i++) at(cx + i, y - 2 - r, r === 0 ? T(2) : i <= 2 * r ? T(3) : T(1));
+        run(cx, y - 1, cw, 1, W(0));
+      }
+    }
+    // A string course under every floor but the top, lit along its top.
+    if (k < floors.length - 1)
+      for (let x = 0; x < w; x++) {
+        at(x, y + fh + 3, T(3));
+        at(x, y + fh + 4, W(1));
+      }
+  });
+  // The oriel: a bay up the middle floors, its glass three lights wide, lit on its left side, its shadow on the wall to its right,
+  // a slate cap over it and a corbel under it.
+  if (s.oriel) {
+    const ox = Math.round(w / 2) - 10;
+    const oy = top + floors[0][0] - 3;
+    const oh = floors[floors.length - 1][0] + floors[floors.length - 1][1] - floors[0][0] + 6;
+    for (let y = oy; y < oy + oh; y++)
+      for (let i = 0; i < 20; i++) at(ox + i, y, i < 2 ? T(3) : i > 17 ? T(1) : T(2));
+    for (let y = oy; y < oy + oh + 2; y++) at(ox + 20, y, W(0));
+    floors.forEach(([fy, fh]) => {
+      for (const dx of [3, 8, 13]) {
+        for (let j = 0; j < fh - 1; j++) for (let i = 0; i < 4; i++) at(ox + dx + i, top + fy + j, j === 0 || i === 3 ? G(0) : j === 1 && i === 0 ? G(2) : G(1));
+      }
+    });
+    for (let r = 0; r < 4; r++) for (let i = r; i < 22 - r; i++) at(ox - 1 + i, oy - 1 - r, i <= r + 1 ? tone(PAL_SLATE, 3) : tone(PAL_SLATE, 1));
+    for (let r = 0; r < 4; r++) for (let i = 2 + r * 2; i < 18 - r * 2; i++) at(ox + i, oy + oh + r, r === 0 ? T(1) : i < 10 ? T(2) : T(1));
+  }
+
+  // The ground floor: shops behind a dark fascia with no name on it, their glass and its mullions; a doorway where the house has one.
+  const shop = top + h - 16;
+  for (let x = 0; x < w; x++) {
+    at(x, shop, W(0));
+    at(x, shop + 1, tone(SHOP_GREEN, 2));
+    at(x, shop + 2, tone(SHOP_GREEN, 1));
+    at(x, shop + 3, tone(SHOP_GREEN, 0));
+    for (let y = shop + 4; y < shop + 14; y++) {
+      const pier = x % 22 < 3;
+      at(x, y, pier ? (x % 22 === 0 ? W(3) : x % 22 === 2 ? W(0) : W(2)) : y === shop + 4 ? tone(SHOP_GLASS, 0) : x % 22 === 12 ? tone(SHOP_GLASS, 2) : tone(SHOP_GLASS, 1));
+    }
+    at(x, shop + 14, W(1));
+    at(x, shop + 15, W(0));
+  }
+  if (s.door !== undefined) {
+    const dx = s.door;
+    // The doorway's stone round its arch, a keystone, the fanlight, the two leaves of the door in their panels.
+    for (let y = shop - 2; y < shop + 16; y++)
+      for (let i = 0; i < 14; i++) {
+        const ax = i - 6.5;
+        const ay = y - (shop + 5);
+        const r = Math.sqrt(ax * ax + ay * ay);
+        let c: string | null = null;
+        if (y < shop + 5 && r > 7.4) continue;
+        if (i < 2 || i > 11 || (y < shop + 5 && r > 5.4)) c = i > 11 || (y < shop + 5 && ax > 2) ? T(1) : T(3);
+        else if (y < shop + 5) c = i === 6 || i === 7 ? T(2) : y === shop + 4 ? T(2) : G(1);
+        else c = i === 6 || i === 7 ? tone(SHOP_GREEN, 0) : (y - shop) % 5 === 0 ? tone(SHOP_GREEN, 0) : i === 2 || i === 8 ? tone(SHOP_GREEN, 2) : tone(SHOP_GREEN, 1);
+        at(dx + i, y, c);
+      }
+    run(dx + 6, shop - 3, 2, 2, T(3));
+  }
+}
+
+/** A town house on Karl Johan: its piece while on the screen, its panes and shop windows lit after dark, the flag out from its wall. */
+function townHouse(i: number, t: number) {
+  const { x, w, base, h, s } = HOUSES[i];
   const top = base - h;
-  R(x, top, w, h, wall);
-  for (let y = top + 6; y < base; y += 7) R(x, y, w, 1, mix(wall, INK, 0.08));
-  R(x, top, w, 3, mix(wall, WHITE, 0.25));
-  R(x - 1, top + 3, w + 2, 1, mix(wall, INK, 0.25));
-  for (let y = top + 9; y < base - 18; y += 16) windowRow(x + 5, x + w - 3, y, 8, 12, mix(wall, WHITE, 0.4));
-  // The shop floor: a dark band of glass with an awning.
-  R(x + 2, base - 13, w - 4, 11, GLASS.foyer);
-  light(x + 3, base - 12, w - 6, 9, "soft");
-  R(x, base - 15, w, 2, mix(wall, INK, 0.3));
+  const y0 = top - STACK - ROOF_H[s.roof];
+  if (seen(x - 2, x + w + 2)) {
+    const stuffs = [s.wall, s.trim, PANES, s.roof === "tiles" ? TILES : PAL_SLATE, CHIMNEY_BRICK, SHOP_GREEN, SHOP_GLASS];
+    prop("town house", [...new Set(stuffs)], `${i}`, w, base - y0, x, y0, (g) => houseFront(g, w, h, s));
+    for (const [fy, fh] of houseFloors(h, s.floors))
+      for (const [cx, cw] of houseColumns(w, !!s.oriel)) {
+        light(x + cx + 1, top + fy + 1, 2, fh - 2);
+        light(x + cx + 4, top + fy + 1, cw - 5, fh - 2);
+      }
+    light(x + 3, base - 12, w - 6, 9, "soft");
+  }
   wallFlag(x + w - 18, top + 10, t);
 }
 
@@ -506,17 +758,6 @@ const POLE_X = AXIS;
 const APEX = 89;
 /** The columns' left edges, six under the balcony and six over it, in line. */
 const COLUMNS = [3633, 3649, 3665, 3689, 3705, 3721];
-
-/** The palace's plaster, pale yellow: its shadow, its shade, its face, its light (a light one, as the old drawing's window cornices were). */
-const PLASTER: Stuff = { name: "palace plaster", ramp: [mix(FACADE.palace, INK, 0.32), mix(FACADE.palace, INK, 0.16), FACADE.palace, mix(FACADE.palace, WHITE, 0.45)] };
-/** Its stone dressings, painted the trim's white: columns, frames, cornices, quoins, the plinth. */
-const DRESSING: Stuff = { name: "palace dressing", ramp: [mix(PAINT.trim, INK, 0.38), mix(PAINT.trim, INK, 0.22), mix(PAINT.trim, INK, 0.09), PAINT.trim] };
-/** Its windows' glass: dark under the head, the pane, a glint (a lighter grey came near his helmet). */
-const PANES: Stuff = { name: "palace glass", ramp: [mix(GLASS.farWindow, INK, 0.35), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.35)] };
-/** Its low roof's slate. */
-const PAL_SLATE: Stuff = { name: "palace slate", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)] };
-/** The great door's oak, dark (a lighter oak came near a coin's copper). */
-const PAL_OAK: Stuff = { name: "palace oak", ramp: [mix(P.woodDark, INK, 0.45), mix(P.woodDark, INK, 0.22), P.woodDark, mix(P.woodDark, WHITE, 0.1)] };
 
 /** Where the windows stand: every bay's middle, the pavilions' three each, the wings between, and the middle's two flanking bays. */
 function palaceBays() {
@@ -1347,17 +1588,17 @@ export const SLOTTET: LevelDef = {
     mid: (v) => cityRoofs(v.t, v.him.x),
     near: () => nearTrees(),
     back(v) {
-      townHouse(0, 8 * TILE, 26 * TILE, 78, PAINT.ochre, v.t);
-      townHouse(8 * TILE + 4, 9 * TILE, 26 * TILE, 92, FACADE.blocks[4], v.t);
-      townHouse(17 * TILE + 8, 8 * TILE, 26 * TILE, 70, BRICK.kruttverket, v.t);
-      townHouse(25 * TILE + 12, 8 * TILE, 26 * TILE, 86, FACADE.blocks[1], v.t);
+      townHouse(0, v.t);
+      townHouse(1, v.t);
+      townHouse(2, v.t);
+      townHouse(3, v.t);
       grand(v.t);
       storting();
-      townHouse(62 * TILE, 7 * TILE, 25 * TILE, 84, FACADE.blocks[3], v.t);
-      townHouse(69 * TILE + 4, 6 * TILE, 25 * TILE, 72, PAINT.mint, v.t);
+      townHouse(4, v.t);
+      townHouse(5, v.t);
       theatre();
-      townHouse(99 * TILE, 8 * TILE, 23 * TILE, 76, FACADE.blocks[0], v.t);
-      townHouse(107 * TILE + 4, 7 * TILE, 23 * TILE, 88, PAINT.ochre, v.t);
+      townHouse(6, v.t);
+      townHouse(7, v.t);
       university();
       for (const [c, h] of [[143, 40], [152, 46], [160, 38], [170, 50], [178, 42], [186, 36], [204, 44]] as const) parkTree(c * TILE, streetY(c * TILE), h);
       palace(v);

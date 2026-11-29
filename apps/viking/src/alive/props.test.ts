@@ -27,7 +27,7 @@ const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
   akershus: ["fire basket", "castle", "hoist"],
   radhuset: ["lamp square", "rail bars", "ferry", "gondola"],
-  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old"],
+  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house"],
   holmenkollen: ["post", "chair"],
   akerselva: ["log"],
   ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant"],

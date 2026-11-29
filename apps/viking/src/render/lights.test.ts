@@ -71,8 +71,8 @@ const LIT: Record<string, Record<string, string>> = {
   slottet: {
     "lit backdrop": "the city's windows",
     "tbane alive/ground": "the T sign",
-    "windowRow levels/slottet": "Karl Johan's windows",
-    "townHouse levels/slottet": "the town houses' shop fronts",
+    "windowRow levels/slottet": "Karl Johan's windows: the Grand's, Stortinget's, the theatre's and the University's",
+    "townHouse levels/slottet": "the town houses' panes and their shop fronts, while each is on the screen (order 52)",
     "grand levels/slottet": "the Grand Hotel's ground floor and balcony",
     "palace levels/slottet": "the palace's windows, each pane, while it is on the screen (order 52: one piece, where `win` drew them)",
     "lamp alive/props": "the palace square's lamp posts (order 52)",
