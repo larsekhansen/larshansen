@@ -6,6 +6,7 @@ import * as LAKE from "@larshansen/pixelkit/swatches/lake";
 import { mix } from "@larshansen/pixelkit/paint";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
 import * as V from "@larshansen/pixelkit/swatches/park";
+import * as METRO from "@larshansen/pixelkit/swatches/metro";
 import * as SITE from "@larshansen/pixelkit/swatches/site";
 import * as K from "@larshansen/pixelkit/swatches/sledge";
 import { BUILT, loadLevel } from "../levels/index";
@@ -35,6 +36,7 @@ const EXPECTED: Record<string, string[]> = {
   vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant"],
   korketrekkeren: ["light pole"],
   bjorvika: ["site fence", "container"],
+  stortinget: ["train"],
   gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship"],
   ostensjovannet: ["nest rock"]
 };
@@ -62,7 +64,9 @@ const OLD: Record<string, string[]> = {
   holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire, ICY.steel, ICY.steelShade, ICY.steelDark, ICY.crust, ICY.groove, PAINT.red, PAINT.redLine, PAINT.trim, GLASS.farWindow, WHITE],
   // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring.
   akerselva: [RIVER.log, RIVER.logLight, mix(RIVER.log, INK, 0.25), RIVER.logEnd, RIVER.logRing],
-  stortinget: [PAINT.shopDoor, PAINT.shopDoorPanel, METAL.brass, DOORWAY.wood],
+  // Since order 52 with the trains as they were drawn a column at a time (their body, shade, band, doors, the lamp-lit windows, the
+  // bogies, the red stripe, the line's roundel and its number): the lit windows are the kit's lamp, 7.7 from the paint.
+  stortinget: [PAINT.shopDoor, PAINT.shopDoorPanel, METAL.brass, DOORWAY.wood, METRO.train, METRO.trainShade, METRO.trainBand, METRO.trainDoor, LAMP, METRO.trainBogie, INK, mix(METRO.trainStripe, INK, 0.18), PAINT.tbane, WHITE],
   ekeberg: [HILL.rail, ...lamp, LAMP, ...tram],
   nabolaget: [...lamp, LAMP, ...tram, PAINT.red, PAINT.redLine, PAINT.trim, PAINT.ochre, PAINT.ochreLine, PAINT.homeDoor, PAINT.homeDoorPanel, METAL.brass, DOORWAY.wood],
   vigelandsparken: [V.iron, mix(P.sail, WHITE, 0.3), P.sailStripe, V.granite, V.graniteLight, V.graniteShade],

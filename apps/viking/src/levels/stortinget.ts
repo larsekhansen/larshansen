@@ -3,9 +3,9 @@ import { carrierAt, carrierShown, pathPeriod, stopAt, untilStop, type CarrierDef
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
 import { kept, keptStrips, seen, stamp } from "@larshansen/pixelkit/kept";
-import { R, layerOrigin, layerX, light, mix, view, wdisc } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerOrigin, layerX, light, mix, view, wdisc } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, LAMP, METAL, PAINT, PALETTE, WHITE } from "@larshansen/pixelkit/palette";
-import { panelDoor } from "../alive/props";
+import { dot, panelDoor, prop, tone, type Grid, type Stuff } from "../alive/props";
 import * as METRO from "@larshansen/pixelkit/swatches/metro";
 import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import { keepBoxes, leap, type Enemy, type EnemyDef } from "../game/enemies";
@@ -847,59 +847,126 @@ function cabinetTile(c: number, r: number, x: number, y: number, m: TileMap) {
   for (let k = 5; k < TILE - 4; k += 3) R(x + 4, y + k, 8, 1, mix(METRO.steelDark, INK, 0.3));
 }
 
-/** The trains' red stripe (order 33): a shade darker than the line's red, 12.3 off the warning red (`render/warning.test.ts`). */
+/** The signs' red past the end of the platforms (order 33): a shade darker than the line's red, 12.3 off the warning red (`render/warning.test.ts`); it was the trains' stripe until order 52. */
 const TRAIN_STRIPE = mix(METRO.trainStripe, INK, 0.18);
-/**
- * A train: two cars, pale grey with a dark band of windows, doors, a red stripe; the line's number on
- * its front; the roof is what he stands on. Where a platform runs in front of it, only what shows over
- * the platform's edge is drawn; it comes out of its tunnel mouth, and the local goes down into the slot.
- */
-function train(at: { x: number; y: number }, line: number, clip: { x0: number; x1: number }, dipping: boolean, lit: boolean) {
-  const { x, y } = at;
+
+// --- The trains (order 52) ----------------------------------------------------------------------------------------------
+// A livery of the game's own: a warm grey-white body, a band of dark bottle green round the windows and a stripe and skirt of it
+// below, the roof's edge lit; each car's windows framed in the band, lit from inside (it is under the ground), each pane's top a
+// shade darker; two pairs of sliding doors a car with their windows and the seam between the leaves; a gangway between the
+// cars; bogies with their wheels; a rounded front with its windscreen and a headlamp. Over the front car's door a destination
+// board in the green with its name in white: the local goes to the depot (as the sign on platform 2 says), the express on to
+// EKEBERG, a station of the game's own line; no line's number, which would be wrong. One piece copied a frame, held to what
+// shows of it over the platforms' edges, at the tunnel mouths and down into the slot: it was drawn a column at a time.
+
+/** The body: its shadow, its shade, its face, its light. */
+const TRAIN_BODY: Stuff = { name: "train body", ramp: [mix("#dcd8cc", INK, 0.3), mix("#dcd8cc", INK, 0.15), "#dcd8cc", mix("#dcd8cc", WHITE, 0.4)] };
+/** The bottle green: the band round its windows, its stripe and its skirt, the board. */
+const TRAIN_GREEN: Stuff = { name: "train green", ramp: [mix("#3f5a48", INK, 0.35), "#3f5a48", mix("#3f5a48", WHITE, 0.18)] };
+/** Its windows, lit from inside, each pane's top a shade darker. */
+const TRAIN_PANE = mix(LAMP, "#3f5a48", 0.25);
+/** The board's letters, three wide and five high. */
+const BOARD_GLYPHS: Record<string, string[]> = {
+  D: ["##.", "#.#", "#.#", "#.#", "##."],
+  E: ["###", "#..", "##.", "#..", "###"],
+  P: ["##.", "#.#", "##.", "#..", "#.."],
+  O: ["###", "#.#", "#.#", "#.#", "###"],
+  T: ["###", ".#.", ".#.", ".#.", ".#."],
+  K: ["#.#", "##.", "#..", "##.", "#.#"],
+  B: ["##.", "#.#", "##.", "#.#", "##."],
+  R: ["##.", "#.#", "##.", "#.#", "#.#"],
+  G: [".##", "#..", "#.#", "#.#", ".##"]
+};
+
+/** A train's side, `CAR` x 36, with its board saying `to`. */
+function trainPiece(g: Grid, to: string) {
+  const B = (i: number) => tone(TRAIN_BODY, i);
+  const Gr = (i: number) => tone(TRAIN_GREEN, i);
   for (let dx = 0; dx < CAR; dx++) {
-    const wx = x + dx;
-    if (wx < clip.x0 || wx >= clip.x1 || wx < view.camX - 1 || wx > view.camX + view.w) continue;
+    const seg = dx % 64;
+    const car = seg === 0 || seg === 63;
+    const door = (seg >= 14 && seg < 22) || (seg >= 42 && seg < 50);
+    for (let r = 0; r < 30; r++) {
+      let c: string | null;
+      if (car) c = r >= 4 && r < 28 ? (r % 3 === 0 ? INK : METRO.trainBogie) : null;
+      else if (r === 0) c = B(1);
+      else if (r === 1) c = B(3);
+      else if (r >= 26) c = r === 26 ? Gr(2) : r === 29 ? Gr(0) : Gr(1);
+      else if (door && r >= 8) {
+        // The doors: two leaves framed in the green, the seam between them, a tall window in each lit from inside.
+        const leaf = seg < 32 ? seg - 14 : seg - 42;
+        if (r === 8 || leaf === 0 || leaf === 7 || leaf === 3) c = Gr(0);
+        else if (r >= 10 && r < 19 && (leaf === 1 || leaf === 2 || leaf === 5 || leaf === 6)) c = r === 10 ? TRAIN_PANE : LAMP;
+        else c = leaf === 4 || leaf === 1 ? B(3) : B(2);
+      } else if (r === 8 || r === 18) c = Gr(1);
+      else if (r > 8 && r < 18) {
+        // The band of windows: each pane framed in the green, lit, its top row darker.
+        const k = (seg - 2) % 7;
+        c = k < 2 || seg < 3 || seg > 60 ? Gr(1) : r === 9 ? Gr(0) : r === 10 ? TRAIN_PANE : LAMP;
+      } else if (r === 21 || r === 22) c = Gr(1);
+      else if (r === 23) c = Gr(0);
+      else c = seg === 1 ? B(3) : seg === 62 ? B(1) : B(2);
+      dot(g, dx, r, c);
+    }
+    // The bogies under each car's ends: a frame, two wheels, the axle boxes.
+    if (seg >= 2 && seg < 14 || seg >= 50 && seg < 62) {
+      const b = seg < 32 ? seg - 2 : seg - 50;
+      dot(g, dx, 30, METRO.trainBogie);
+      for (const wc of [3, 8]) {
+        const d = Math.abs(b - wc);
+        if (d <= 2) for (let r = 31; r < 36; r++) if (Math.abs(r - 33) + d <= 3) dot(g, dx, r, Math.abs(r - 33) + d <= 1 ? METRO.trainBogie : INK);
+      }
+    }
+  }
+  // The front: rounded at its top, its windscreen with a glint, the headlamp.
+  for (let r = 0; r < 3; r++) for (let i = CAR - 3 + r; i < CAR; i++) dot(g, i, r, null);
+  for (let r = 4; r < 16; r++) for (let i = CAR - 4; i < CAR - 1; i++) dot(g, i, r, r === 4 ? B(1) : r === 5 && i === CAR - 4 ? B(3) : Gr(0));
+  dot(g, CAR - 3, 20, LAMP);
+  dot(g, CAR - 2, 20, LAMP);
+  dot(g, CAR - 3, 21, TRAIN_PANE);
+  // The destination board over the front car's first door.
+  const letters = [...to];
+  const w = letters.reduce((n, ch) => n + BOARD_GLYPHS[ch][0].length + 1, 1);
+  const bx = 64 + 30 - Math.floor(w / 2);
+  for (let r = 1; r < 8; r++) for (let i = 0; i < w; i++) dot(g, bx + i, r, r === 1 ? Gr(2) : Gr(0));
+  let at = bx + 1;
+  for (const ch of letters) {
+    const gl = BOARD_GLYPHS[ch];
+    gl.forEach((row, ry) => [...row].forEach((on, rx) => on === "#" && dot(g, at + rx, 2 + ry, WHITE)));
+    at += gl[0].length + 1;
+  }
+}
+
+/**
+ * A train: two cars (see above); the roof is what he stands on. Where a platform runs in front of it, only what shows over the
+ * platform's edge is drawn; it comes out of its tunnel mouth, and the local goes down into the slot.
+ */
+function train(at: { x: number; y: number }, to: string, clip: { x0: number; x1: number }, dipping: boolean, lit: boolean) {
+  const x = Math.round(at.x);
+  const y = Math.round(at.y);
+  // What shows of it, as rectangles from its roof down to whatever stands in front of it, a run of columns at a time.
+  const a = Math.max(x, clip.x0, view.camX - 1);
+  const b = Math.min(x + CAR, clip.x1, view.camX + view.w + 1);
+  if (b <= a) return;
+  const bottomAt = (wx: number) => {
     const c = Math.floor(wx / TILE);
     const floor = "#-".includes(MAP[P][c]) ? P * TILE : MAP[U][c] === "#" ? U * TILE : Infinity;
-    const bottom = Math.min(y + 36, floor, dipping ? P * TILE : Infinity);
-    const seg = dx % 64;
-    const gap = seg === 63 || seg === 0;
-    const col = (yy: number, h: number, colour: string) => {
-      const top = Math.max(y + yy, y);
-      const end = Math.min(y + yy + h, bottom);
-      if (end > top) R(wx, top, 1, end - top, colour);
-    };
-    if (gap) {
-      col(4, 26, METRO.trainBogie);
-      continue;
-    }
-    col(0, 2, METRO.trainShade);
-    col(2, 26, METRO.train);
-    // Doors at a quarter and three quarters of each car, windows between.
-    const door = (seg >= 14 && seg < 22) || (seg >= 42 && seg < 50);
-    if (door) {
-      col(5, 22, METRO.trainDoor);
-      if (seg === 17 || seg === 45) col(5, 22, METRO.trainShade);
-      if ((seg >= 15 && seg < 17) || (seg >= 19 && seg < 21) || (seg >= 43 && seg < 45) || (seg >= 47 && seg < 49)) col(8, 8, lit ? LAMP : METRO.trainBand);
-    } else {
-      col(7, 9, METRO.trainBand);
-      if (lit && (seg % 7) > 1) col(8, 7, LAMP);
-    }
-    // Its stripe a shade darker than the line's red on the walls (order 33: that red is 6.1 from the warning red, ADR 0044).
-    col(23, 2, TRAIN_STRIPE);
-    col(28, 2, METRO.trainShade);
-    // Bogies and wheels under each car.
-    if (seg < 12 || seg > 52) col(30, 6, (dx % 6 < 4) ? METRO.trainBogie : INK);
+    return Math.min(y + 36, floor, dipping ? P * TILE : Infinity);
+  };
+  const g = ctx();
+  g.save();
+  g.beginPath();
+  for (let wx = a; wx < b; ) {
+    const bottom = bottomAt(wx);
+    let n = 1;
+    while (wx + n < b && bottomAt(wx + n) === bottom) n++;
+    if (bottom > y) g.rect(wx - view.camX, y - view.camY, n, bottom - y);
+    wx += n;
   }
-  // The front: a dark windscreen, the line number in white on blue.
-  const fx = x + CAR - 4;
-  if (fx >= clip.x0 && fx < clip.x1) {
-    R(fx, y + 4, 4, 12, METRO.trainBand);
-    R(fx - 8, y + 2, 7, 7, PAINT.tbane);
-    digit(fx - 6, y + 3, line, WHITE);
-    R(fx + 2, y + 20, 2, 2, LAMP);
-  }
-  if (lit) light(Math.max(x, clip.x0), y + 8, Math.max(0, Math.min(x + CAR, clip.x1) - Math.max(x, clip.x0)), 7, "soft");
+  g.clip();
+  prop("train", [TRAIN_BODY, TRAIN_GREEN], to, CAR, 36, x, y, (gr) => trainPiece(gr, to));
+  g.restore();
+  if (lit) light(a, y + 9, b - a, 9, "soft");
 }
 
 // Stortinget's own kinds, drawn as frames (order 24; way 3, ADR 0045).
@@ -1221,7 +1288,7 @@ export const STORTINGET: LevelDef = {
       if (!carrierShown(d, v.t)) return;
       const local = i < LOCALS.length;
       const clip = local ? { x0: MOUTH.local, x1: MOUTH.far } : { x0: MOUTH.cavern, x1: MOUTH.far };
-      train(at, local ? 1 : 5, clip, local && at.x + CAR > DIP, true);
+      train(at, local ? "DEPOT" : "EKEBERG", clip, local && at.x + CAR > DIP, true);
     },
     enemy(e, v) {
       if (!e.alive) return false;
