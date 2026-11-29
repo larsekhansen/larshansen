@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { DOORWAY, ENEMY, FACADE, GLASS, ICY, INK, LAMP, MASONRY, METAL, PAINT, PALETTE, PARADE, RIVER, ROLES, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
+import { DOORWAY, ENEMY, FACADE, GLASS, ICY, INK, LAMP, MASONRY, METAL, PAINT, PALETTE, PARADE, RIVER, ROLES, ROOF, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import * as LAKE from "@larshansen/pixelkit/swatches/lake";
 import { mix } from "@larshansen/pixelkit/paint";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
@@ -27,7 +27,7 @@ const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
   akershus: ["fire basket", "castle", "hoist"],
   radhuset: ["lamp square", "rail bars", "ferry", "gondola"],
-  slottet: ["barrier", "baluster", "rail tube"],
+  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old"],
   holmenkollen: ["post", "chair"],
   akerselva: ["log"],
   ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant"],
@@ -53,7 +53,9 @@ const OLD: Record<string, string[]> = {
   langkaia: [PAINT.red, PAINT.redLine, PAINT.ochre, PAINT.ochreLine, PAINT.trim, ...tar, mix(P.woodDark, WHITE, 0.15), FACADE.marbleWall, WHITE, FACADE.marbleSeam, METAL.rail, P.wood, mix(P.wood, WHITE, 0.3)],
   akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3)],
   radhuset: [...lamp, METAL.castIron, PAINT.ferryWhite, PAINT.ferryShade, PAINT.ferryRed, GLASS.pane, WHITE, INK, METAL.pipe, mix(METAL.pipe, WHITE, 0.35), METAL.rail, PAINT.tbane, mix(PAINT.tbane, WHITE, 0.4)],
-  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron],
+  // Since order 52 with the palace as it was drawn flat before (its plaster, the light of its window cornices, its trim, glass, slate,
+  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been.
+  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney],
   // The chairlift's chairs as they were before order 32: a red seat lit on top, the hanger, back and footrest in the cable's grey.
   holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire],
   // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring.

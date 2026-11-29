@@ -3,7 +3,7 @@ import type { CarrierDef, Path, Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { drawDrum } from "@larshansen/pixelkit/launcherart";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
-import { CAST, box as pbox, dot, prop, railing, tone, type Stuff } from "../alive/props";
+import { CAST, box as pbox, dot, lamp, prop, railing, tone, type Grid, type Stuff } from "../alive/props";
 import { BRICK, FACADE, FLAG, GLASS, GROUND, INK, LAND, MASONRY, METAL, PAINT, PALETTE, PARADE, PLANTS, ROLES, ROOF, SKIN, STONE, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { ledge, type LedgeLook } from "@larshansen/pixelkit/props";
 import type { Sky } from "@larshansen/pixelkit/oslo";
@@ -14,7 +14,7 @@ import { climbed, drawGulls, drawOsloHills } from "../render/backdrop";
 /** Birds far off over the city: small, dark, as quiet as the far layer they fly in (scenery, ADR 0039). */
 const FAR_BIRD = "#4c5462";
 import { tbaneDoor } from "../render/furniture";
-import { tile as textured, type Grain } from "../alive/ground";
+import { hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { frame, paint } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, person } from "../alive/things";
@@ -245,6 +245,8 @@ foeLooks({ balloons: BALLOON_CART });
 
 const P = PALETTE;
 const BASE = 26 * TILE;
+/** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, as order 51 found). */
+const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
 
 /** A Norwegian flag hanging from a short pole out from a wall, its top left at (x, y): the game's own, rippling (order 26, section 3b). */
 function wallFlag(x: number, y: number, t: number) {
@@ -475,74 +477,370 @@ function parkTree(x: number, ground: number, h: number) {
     }
 }
 
-/** The palace: pale yellow over a rusticated ground floor, the middle standing forward under a pediment, a hipped slate roof. The ledges are the map's. */
-function palace(v: View) {
-  const x0 = 211 * TILE;
-  const x1 = 248 * TILE;
-  const ground = 16 * TILE;
-  const top = 7 * TILE + 5;
-  const wall = FACADE.palace;
-  R(x0, top, x1 - x0, ground - top, wall);
-  for (let y = top + 5; y < ground; y += 6) R(x0, y, x1 - x0, 1, mix(wall, INK, 0.06));
-  // The ground floor in rustication: deep joints every course.
-  for (let y = 13 * TILE + 8; y < ground; y += 5) {
-    R(x0, y, x1 - x0, 1, mix(wall, INK, 0.2));
-    for (let x = x0 + ((y / 5) % 2) * 6; x < x1; x += 12) R(x, y - 4, 1, 4, mix(wall, INK, 0.14));
+// --- The palace (order 52) ---------------------------------------------------------------------------------------------
+// The building it is, as one piece of the props kit kept and copied (it was some 1,500 rectangles a frame, drawn wherever he
+// stood): pale yellow plaster with its ramp of tones and the light from the top left; the corner pavilions and the middle
+// standing forward, each lit down its left edge and throwing its shadow to the right; a rusticated ground floor on a granite
+// plinth; rows of windows with their frames, glass dark under the head, a glint, sills and shadows, cornice hoods and small
+// pediments on the main floor, panels under them; the band and string courses; the main cornice with its dentils under the
+// eaves he walks; a low hipped slate roof with its chimneys. In the middle the portico: six columns under the balcony, the
+// great door behind them in shadow, and over the balcony a giant order of six columns carrying the pediment, the flagpole
+// on its apex. Every ledge he stands on is the map's, where it was: the eaves, the balcony and the two cornices over the
+// ground floor's windows by the portico, which are drawn as continuous hoods on consoles. Nothing neon: what Loki has laid
+// over the level is his own, drawn after it.
+
+const PAL_X0 = 211 * TILE;
+const PAL_X1 = 248 * TILE;
+/** The piece's top: the pediment's apex and the chimneys' caps. */
+const PAL_TOP = 86;
+/** Where it stands: the terrace's top. */
+const PAL_FOOT = 16 * TILE;
+/** The axis: the balcony's middle, the portico's and the pediment's. */
+const AXIS = 230 * TILE;
+const MID0 = 225 * TILE;
+const MID1 = 235 * TILE;
+/** The corner pavilions, three bays wide. */
+const PAV = 3 * TILE;
+/** The flagpole, on the pediment's apex. */
+const POLE_X = AXIS;
+const APEX = 89;
+/** The columns' left edges, six under the balcony and six over it, in line. */
+const COLUMNS = [3633, 3649, 3665, 3689, 3705, 3721];
+
+/** The palace's plaster, pale yellow: its shadow, its shade, its face, its light (a light one, as the old drawing's window cornices were). */
+const PLASTER: Stuff = { name: "palace plaster", ramp: [mix(FACADE.palace, INK, 0.32), mix(FACADE.palace, INK, 0.16), FACADE.palace, mix(FACADE.palace, WHITE, 0.45)] };
+/** Its stone dressings, painted the trim's white: columns, frames, cornices, quoins, the plinth. */
+const DRESSING: Stuff = { name: "palace dressing", ramp: [mix(PAINT.trim, INK, 0.38), mix(PAINT.trim, INK, 0.22), mix(PAINT.trim, INK, 0.09), PAINT.trim] };
+/** Its windows' glass: dark under the head, the pane, a glint (a lighter grey came near his helmet). */
+const PANES: Stuff = { name: "palace glass", ramp: [mix(GLASS.farWindow, INK, 0.35), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.35)] };
+/** Its low roof's slate. */
+const PAL_SLATE: Stuff = { name: "palace slate", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)] };
+/** The great door's oak, dark (a lighter oak came near a coin's copper). */
+const PAL_OAK: Stuff = { name: "palace oak", ramp: [mix(P.woodDark, INK, 0.45), mix(P.woodDark, INK, 0.22), P.woodDark, mix(P.woodDark, WHITE, 0.1)] };
+
+/** Where the windows stand: every bay's middle, the pavilions' three each, the wings between, and the middle's two flanking bays. */
+function palaceBays() {
+  const bays: number[] = [];
+  for (let x = PAL_X0; x < PAL_X1; x += TILE) {
+    if (x >= MID0 + 2 * TILE && x < MID1 - 2 * TILE) continue;
+    bays.push(x + 8);
   }
-  R(x0, 13 * TILE + 6, x1 - x0, 2, mix(wall, WHITE, 0.35));
-  R(x0, 10 * TILE + 6, x1 - x0, 2, mix(wall, WHITE, 0.35));
-  // The middle stands forward, lighter, with its columns and the pediment over the balcony.
-  const mx = 225 * TILE;
-  const mw = 10 * TILE;
-  R(mx, top - 4, mw, ground - top + 4, mix(wall, WHITE, 0.18));
-  R(mx, top - 4, 2, ground - top + 4, mix(wall, INK, 0.1));
-  R(mx + mw - 2, top - 4, 2, ground - top + 4, mix(wall, INK, 0.16));
-  for (let cx = mx + 10; cx < mx + mw - 8; cx += 18) {
-    R(cx, 12 * TILE + 6, 6, 4 * TILE - 6, WHITE);
-    R(cx + 4, 12 * TILE + 6, 2, 4 * TILE - 6, mix(PAINT.trim, INK, 0.12));
-    R(cx - 1, 12 * TILE + 5, 8, 2, MASONRY.worn);
+  return bays;
+}
+const BAYS = palaceBays();
+/** The windows' frames, floor by floor: [top, height]. */
+const FLOOR2 = [133, 15] as const;
+const FLOOR1 = [174, 20] as const;
+const FLOOR0 = [228, 18] as const;
+
+/** The palace, one piece (see above). */
+function palaceFront(g: Grid) {
+  const at = (x: number, y: number, c: string | null) => dot(g, Math.round(x) - PAL_X0, Math.round(y) - PAL_TOP, c);
+  const run = (x: number, y: number, w: number, h: number, c: string | null) => pbox(g, Math.round(x) - PAL_X0, Math.round(y) - PAL_TOP, w, h, c);
+  const W = (i: number) => tone(PLASTER, i);
+  const D = (i: number) => tone(DRESSING, i);
+  const G = (i: number) => tone(PANES, i);
+  const S = (i: number) => tone(PAL_SLATE, i);
+  const O = (i: number) => tone(PAL_OAK, i);
+  const inPortico = (x: number) => x >= COLUMNS[0] - 1 && x < COLUMNS[5] + 7;
+  const pavilion = (x: number) => x < PAL_X0 + PAV || x >= PAL_X1 - PAV;
+
+  // The low hipped roof of slate in courses, its hips lit on the left and shaded on the right, behind everything.
+  const ROOF_TOP = 97;
+  for (let y = ROOF_TOP; y < 112; y++) {
+    const r = y - ROOF_TOP;
+    const inset = (15 - r) * 2;
+    const a = PAL_X0 + inset;
+    const b = PAL_X1 - inset;
+    for (let x = a; x < b; x++) {
+      const course = Math.floor(r / 3);
+      const sx = (x + (course % 2) * 3) % 7;
+      let c = r % 3 === 2 ? S(1) : sx === 0 ? S(0) : hash(Math.floor((x + (course % 2) * 3) / 7), course, 5, 52) < 0.18 ? S(3) : S(2);
+      if (x < a + 2) c = S(3);
+      else if (x >= b - 2) c = S(0);
+      if (y === ROOF_TOP) c = x < AXIS ? S(3) : S(1);
+      at(x, y, c);
+    }
   }
-  for (let i = 0; i < 14; i++) R(mx + mw / 2 - i * 5 - 4, top - 18 + i, i * 10 + 8, 1, i < 2 ? MASONRY.worn : mix(wall, INK, 0.1 + (i % 4 === 0 ? 0.08 : 0)));
-  // Tall windows with a small cornice over each; smaller on the top floor.
-  const win = (x: number, y: number, h: number) => {
-    R(x - 2, y - 3, 9, 2, mix(wall, WHITE, 0.4));
-    R(x - 1, y - 1, 7, h + 2, PAINT.trim);
-    R(x, y, 5, h, GLASS.farWindow);
-    R(x + 2, y, 1, h, PAINT.trim);
-    R(x, y + Math.floor(h / 2), 5, 1, PAINT.trim);
-    light(x, y, 2, h);
-    light(x + 3, y, 2, h);
+  // Its chimneys: plastered stacks lit on the left, a cap of stone.
+  for (const cx of [PAL_X0 + 62, PAL_X0 + 158, PAL_X1 - 150, PAL_X1 - 58]) {
+    for (let y = 90; y < 104; y++) for (let i = 0; i < 6; i++) at(cx + i, y, i === 0 ? W(3) : i >= 4 ? W(1) : W(2));
+    run(cx - 1, 88, 8, 1, D(3));
+    run(cx - 1, 89, 8, 1, D(1));
+    at(cx + 6, 89, D(0));
+    run(cx + 1, 87, 2, 1, D(0));
+    run(cx + 3, 87, 2, 1, D(0));
+  }
+
+  // The wall: plaster lit down every projection's left edge, a little render in it.
+  for (let y = 112; y < PAL_FOOT; y++)
+    for (let x = PAL_X0; x < PAL_X1; x++) {
+      at(x, y, hash(x >> 1, y, 7, 53) < 0.025 ? W(1) : W(2));
+    }
+  // The shadow the main cornice throws, deepest just under it.
+  for (let x = PAL_X0; x < PAL_X1; x++) {
+    at(x, 123, W(0));
+    at(x, 124, W(1));
+    if (x % 2 === 0) at(x, 125, W(1));
+  }
+  // The projections: the pavilions and the middle stand forward, lit down their left, their right edge in shade and their shadow
+  // thrown on the wing beside them.
+  for (const [a, b] of [[PAL_X0, PAL_X0 + PAV], [MID0, MID1], [PAL_X1 - PAV, PAL_X1]] as const) {
+    for (let y = 123; y < 248; y++) {
+      at(a, y, W(3));
+      at(a + 1, y, W(3));
+      at(b - 1, y, W(1));
+      if (b < PAL_X1) for (let k = 0; k < 4; k++) if (y > 125 + k * 2) at(b + k, y, k < 2 || (b + k + y) % 2 === 0 ? W(1) : W(2));
+    }
+  }
+  // Quoins at the projections' corners, long and short in turn, from the cornice down to the band course.
+  for (const [x, side] of [[PAL_X0, 1], [PAL_X0 + PAV - 1, -1], [MID0, 1], [MID1 - 1, -1], [PAL_X1 - PAV, 1], [PAL_X1 - 1, -1]] as const)
+    for (let y = 126, k = 0; y < 204; y += 6, k++) {
+      const w = k % 2 === 0 ? 5 : 3;
+      for (let j = 0; j < 5; j++)
+        for (let i = 0; i < w; i++) {
+          const px = side > 0 ? x + i : x - i;
+          at(px, y + j, j === 0 ? D(3) : j === 4 ? D(1) : (side > 0 ? i === 0 : i === w - 1) ? D(3) : side < 0 && i === 0 ? D(1) : D(2));
+        }
+      for (let i = 0; i < w; i++) at(side > 0 ? x + i : x - i, y + 5, W(0));
+    }
+
+  // The main cornice under the eaves he walks (the map's ledge lies over its crown): its crown, the dentils, the frieze's shade.
+  for (let x = PAL_X0; x < PAL_X1; x++) {
+    // Its crown is under the eaves he walks (the map's ledge); past the ledge's end the roof's slate comes down over it, so
+    // there is no lit top where there is nothing to stand on.
+    for (let y = 112; y < 116; y++) at(x, y, x < 213 * TILE ? (y === 115 ? S(0) : S(1)) : D(2));
+    at(x, 116, D(0));
+    at(x, 117, D(3));
+    at(x, 118, x % 3 === 2 ? D(0) : D(2));
+    at(x, 119, x % 3 === 2 ? D(0) : D(1));
+    at(x, 120, D(3));
+    at(x, 121, D(1));
+    at(x, 122, W(0));
+  }
+
+  // The string course under the top floor's windows, and the band course over the rusticated ground floor.
+  for (let x = PAL_X0; x < PAL_X1; x++) {
+    if (!(x >= COLUMNS[0] - 1 && x < COLUMNS[5] + 7)) {
+      at(x, 163, D(3));
+      at(x, 164, D(2));
+      at(x, 165, W(0));
+    }
+    if (!inPortico(x)) {
+      at(x, 204, D(3));
+      at(x, 205, D(2));
+      at(x, 206, D(2));
+      at(x, 207, D(1));
+      at(x, 208, W(0));
+    }
+  }
+  // The ground floor's rustication: a channel every six rows, its top in shadow, the course under it lit along its top.
+  for (let y = 214; y < 248; y += 6)
+    for (let x = PAL_X0; x < PAL_X1; x++) {
+      if (inPortico(x)) continue;
+      at(x, y, W(0));
+      at(x, y + 1, W(3));
+    }
+  // The plinth, of pale granite: lit along its top, its foot in shade.
+  for (let x = PAL_X0; x < PAL_X1; x++) {
+    at(x, 248, D(3));
+    for (let y = 249; y < 255; y++) at(x, y, y === 251 && x % 12 === 0 ? D(1) : D(2));
+    at(x, 255, D(0));
+  }
+
+  // A window: its frame lit on the left and over its head, shaded right and under; two casements, the glass dark under the head
+  // (the reveal's shadow), a transom, a glint at the top left; the sill under it lit along its top, its shadow on the wall.
+  const window = (x: number, y: number, w: number, h: number, transom: number) => {
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        let c: string;
+        if (j === 0) c = i === w - 1 ? D(1) : D(3);
+        else if (j === h - 1) c = D(1);
+        else if (i === 0) c = D(3);
+        else if (i === w - 1) c = D(1);
+        else if (i === Math.floor(w / 2) || j === transom) c = D(2);
+        else if (j === 1 || i === w - 2) c = G(0);
+        else if (j === 2 && i === 1) c = G(2);
+        else c = G(1);
+        at(x + i, y + j, c);
+      }
+    run(x - 1, y + h, w + 2, 1, D(3));
+    at(x + w, y + h, D(1));
+    run(x - 1, y + h + 1, w + 2, 1, W(0));
   };
-  for (const [y, h] of [
-    [14 * TILE + 1, 11],
-    [11 * TILE + 4, 12],
-    [8 * TILE + 6, 9]
-  ] as const)
-    for (let x = x0 + 10; x < x1 - 8; x += 13) if (x < mx - 6 || x > mx + mw) win(x, y, h);
-  win(mx + 22, 8 * TILE + 6, 9);
-  win(mx + mw - 28, 8 * TILE + 6, 9);
-  // The great door under the balcony.
-  R(229 * TILE - 2, 13 * TILE + 2, 20, 30, P.woodDark);
-  R(229 * TILE, 13 * TILE + 4, 16, 28, P.wood);
-  R(229 * TILE + 7, 13 * TILE + 4, 1, 28, P.woodDark);
-  R(229 * TILE + 5, 13 * TILE + 18, 1, 2, METAL.brass);
-  R(229 * TILE + 10, 13 * TILE + 18, 1, 2, METAL.brass);
-  // The roof: slate, hipped, with dormers and chimneys, over the eaves (the map's ledge).
-  for (let i = 0; i < 26; i++) R(x0 + 4 + i * 2, 7 * TILE - 1 - i, x1 - x0 - 8 - i * 4, 1, i % 5 === 0 ? mix(ROOF.slate, WHITE, 0.15) : ROOF.slate);
-  for (let dx = x0 + 30; dx < x1 - 30; dx += 46) {
-    if (Math.abs(dx - 229 * TILE) < 30) continue;
-    R(dx, 7 * TILE - 16, 9, 10, wall);
-    R(dx - 1, 7 * TILE - 18, 11, 2, ROOF.slate);
-    R(dx + 2, 7 * TILE - 13, 5, 6, GLASS.farWindow);
-    light(dx + 2, 7 * TILE - 13, 5, 6);
+  /** A cornice hood over a window: lit along its top, its face, the shadow it throws. */
+  const hood = (x: number, y: number, w: number) => {
+    run(x - 1, y, w + 2, 1, D(3));
+    run(x - 1, y + 1, w + 2, 1, D(2));
+    at(x + w, y + 1, D(1));
+    run(x, y + 2, w, 1, W(0));
+  };
+  /** A small pediment over a window, its base on row `y`: two pixels in for every row up, its left slope lit, its right in shade, the shadow under it. */
+  const pediment = (x: number, y: number, w: number) => {
+    const a0 = x - 1;
+    const b0 = x + w;
+    for (let r = 0; a0 + 2 * r <= b0 - 2 * r; r++) {
+      const a = a0 + 2 * r;
+      const b = b0 - 2 * r;
+      for (let px = a; px <= b; px++) {
+        let c = W(1);
+        if (r === 0) c = px === b0 ? D(1) : D(2);
+        else if (b - a <= 2) c = D(3);
+        else if (px <= a + 1) c = D(3);
+        else if (px >= b - 1) c = D(1);
+        at(px, y - r, c);
+      }
+    }
+    run(x, y + 1, w, 1, W(0));
+  };
+  /** A sunk panel under a window: its top and left in shadow, its bottom and right lit. */
+  const panel = (x: number, y: number, w: number, h: number) => {
+    run(x, y, w, 1, W(1));
+    run(x, y, 1, h, W(1));
+    run(x, y + h - 1, w, 1, W(3));
+    run(x + w - 1, y, 1, h, W(3));
+  };
+
+  // The windows of the wings, the pavilions and the middle's flanks, floor by floor.
+  for (const cx of BAYS) {
+    const x = cx - 3;
+    const pav = pavilion(cx) || (cx > MID0 && cx < MID1);
+    window(x, FLOOR2[0], 7, FLOOR2[1], 5);
+    window(x, FLOOR1[0], 7, FLOOR1[1], 7);
+    if (pav) pediment(x, FLOOR1[0] - 2, 7);
+    else hood(x, FLOOR1[0] - 3, 7);
+    panel(x, 197, 7, 5);
+    window(x, FLOOR0[0], 7, FLOOR0[1], 6);
+    // The ground floor's hood: where the map's cornice lies over it (by the portico), the consoles that carry it instead.
+    if ((cx > 222 * TILE && cx < 226 * TILE) || (cx > 234 * TILE && cx < 238 * TILE)) {
+      const first = cx === 222 * TILE + 8 || cx === 234 * TILE + 8;
+      for (const dx of first ? [-5, 10] : [10]) {
+        at(x + dx, 229, D(3));
+        at(x + dx + 1, 229, D(2));
+        at(x + dx + 2, 229, D(1));
+        at(x + dx, 230, D(3));
+        at(x + dx + 1, 230, D(1));
+        at(x + dx + 1, 231, D(2));
+        at(x + dx + 2, 231, W(0));
+        at(x + dx + 2, 230, W(0));
+      }
+    } else hood(x, 225, 7);
   }
-  for (const cx of [x0 + 60, x1 - 66]) {
-    R(cx, 7 * TILE - 30, 6, 12, MASONRY.chimney);
-    R(cx - 1, 7 * TILE - 31, 8, 2, mix(MASONRY.chimney, INK, 0.2));
+
+  // The middle: over the balcony a giant order of six columns from the cornice down behind the balustrade, the windows between them;
+  // under it the portico, six columns under the balcony, the great door behind them in shadow.
+  // The portico's back wall, in shadow, darker under the balcony's slab and beside each column.
+  for (let y = 197; y < 248; y++)
+    for (let x = COLUMNS[0] - 1; x < COLUMNS[5] + 7; x++) at(x, y, y < 201 ? W(0) : hash(x >> 1, y, 3, 55) < 0.03 ? W(0) : W(1));
+  // The great door between the middle columns: a stone surround, a fanlight over it, two leaves of dark oak in panels, their handles.
+  const door0 = AXIS - 8;
+  for (let y = 205; y < 248; y++) {
+    at(door0, y, D(3));
+    at(door0 + 15, y, D(1));
   }
-  R(229 * TILE + 8, 2 * TILE, 1, 5 * TILE - 26, METAL.flagpole);
-  R(229 * TILE + 7, 2 * TILE - 2, 3, 2, METAL.brass);
-  if (v.flourish === null) flagFlying(229 * TILE + 9, 2 * TILE - 1, v.t);
+  for (let i = 0; i < 16; i++) at(door0 + i, 205, i < 15 ? D(3) : D(1));
+  for (let y = 206; y < 213; y++)
+    for (let i = 1; i < 15; i++) {
+      const dx = i - 7.5;
+      const dy = y - 213;
+      const r = Math.sqrt(dx * dx + dy * dy);
+      at(door0 + i, y, r > 7.4 ? D(2) : r > 6.4 ? D(0) : i === 7 || i === 8 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.6 ? D(2) : r > 5.5 ? G(0) : G(1));
+    }
+  for (let i = 1; i < 15; i++) at(door0 + i, 213, D(2));
+  for (let y = 214; y < 248; y++)
+    for (let i = 1; i < 15; i++) {
+      const leaf = i < 8 ? i - 1 : i - 8;
+      let c = O(2);
+      if (leaf === 0 || y === 214) c = O(0);
+      else if (leaf === 6) c = O(1);
+      else {
+        const py = (y - 216) % 15;
+        const inPanel = leaf >= 2 && leaf <= 4 && py >= 0 && py < 11 && y < 246;
+        if (inPanel) c = py === 0 || leaf === 2 ? O(3) : py === 10 || leaf === 4 ? O(0) : O(2);
+      }
+      at(door0 + i, y, c);
+    }
+  at(door0 + 6, 232, METAL.brass);
+  at(door0 + 9, 232, METAL.brass);
+  // The columns: shafts shaded as round (lit at their left third, in shade at their right), capitals and bases; each throws its
+  // shadow on the wall to its right.
+  const shaft = (x: number, y0: number, y1: number) => {
+    const ramp = [D(2), D(3), D(3), D(2), D(1), D(0)];
+    for (let y = y0; y < y1; y++) {
+      for (let i = 0; i < 6; i++) at(x + i, y, ramp[i]);
+      at(x + 6, y, W(0));
+      at(x + 7, y, y % 2 ? W(0) : W(1));
+    }
+  };
+  for (const x of COLUMNS) {
+    // Under the balcony: Tuscan, a plain capital and a base on the plinth.
+    shaft(x, 200, 245);
+    run(x - 1, 197, 8, 1, D(3));
+    at(x + 7, 197, D(1));
+    run(x - 1, 198, 8, 1, D(2));
+    at(x + 6, 198, D(1));
+    run(x, 199, 6, 1, D(1));
+    run(x - 1, 245, 8, 1, D(3));
+    run(x - 1, 246, 8, 1, D(2));
+    run(x - 1, 247, 8, 1, D(0));
+    // Over it: the giant order, Corinthian, its capital's leaves in light and shade.
+    shaft(x, 127, 184);
+    run(x - 1, 123, 8, 1, D(3));
+    at(x + 7, 123, D(1));
+    for (let i = -1; i < 7; i++) at(x + i, 124, i === -1 || i === 6 ? D(0) : D(2));
+    for (let i = 0; i < 6; i++) at(x + i, 125, i % 2 === 0 ? D(3) : D(1));
+    for (let i = 0; i < 6; i++) at(x + i, 126, i % 2 === 1 ? D(3) : D(1));
+  }
+  // Between the giant columns: the main floor's windows, the balcony's door in the middle, the top floor's over them.
+  const gaps = [COLUMNS[0] + 8, COLUMNS[1] + 8, COLUMNS[3] + 8, COLUMNS[4] + 8];
+  for (const x of gaps) {
+    window(x + 1, FLOOR2[0], 6, FLOOR2[1], 5);
+    window(x + 1, FLOOR1[0], 6, FLOOR1[1] - 2, 7);
+    hood(x + 1, FLOOR1[0] - 3, 6);
+  }
+  window(AXIS - 4, FLOOR2[0], 9, FLOOR2[1], 5);
+  window(AXIS - 4, FLOOR1[0] - 6, 9, 191 - FLOOR1[0] + 6, 9);
+  pediment(AXIS - 4, FLOOR1[0] - 8, 9);
+
+  // The pediment over the middle, on the eaves: its raking cornices lit along the left slope and in shade along the right, the
+  // tympanum recessed in the shade they throw.
+  for (let y = APEX; y < 112; y++) {
+    const half = ((y - APEX) / (112 - APEX)) * ((MID1 - MID0) / 2);
+    for (let x = Math.ceil(AXIS - half); x < AXIS + half; x++) {
+      const d = Math.min(x - (AXIS - half), AXIS + half - x) * ((112 - APEX) / ((MID1 - MID0) / 2));
+      const left = x < AXIS;
+      let c: string;
+      if (d < 1.1) c = left ? D(3) : D(1);
+      else if (d < 2.2) c = D(2);
+      else if (d < 3.1) c = D(0);
+      else if (d < 4.6) c = left ? W(0) : W(1);
+      else c = hash(x, y, 2, 56) < 0.04 ? W(2) : W(1);
+      at(x, y, c);
+    }
+  }
+}
+
+/** The palace: its piece while it is on the screen; its windows' panes lit after dark (the dark between them, a frame's), the flag on its pole. */
+function palace(v: View) {
+  if (seen(PAL_X0 - 2, PAL_X1 + 2)) {
+    prop("palace", [PLASTER, DRESSING, PANES, PAL_SLATE, PAL_OAK], "front", PAL_X1 - PAL_X0, PAL_FOOT - PAL_TOP, PAL_X0, PAL_TOP, palaceFront);
+    for (const cx of BAYS) {
+      const x = cx - 3;
+      for (const [y, h] of [FLOOR2, FLOOR1, FLOOR0]) {
+        light(x + 1, y + 1, 2, h - 2);
+        light(x + 4, y + 1, 2, h - 2);
+      }
+    }
+    for (const x of [COLUMNS[0] + 9, COLUMNS[1] + 9, COLUMNS[3] + 9, COLUMNS[4] + 9]) {
+      light(x + 1, FLOOR2[0] + 1, 2, FLOOR2[1] - 2);
+      light(x + 1, FLOOR1[0] + 1, 2, FLOOR1[1] - 4);
+    }
+    light(AXIS - 3, FLOOR1[0] - 5, 3, 191 - FLOOR1[0] + 4);
+    light(AXIS + 1, FLOOR1[0] - 5, 3, 191 - FLOOR1[0] + 4);
+  }
+  R(POLE_X, 2 * TILE, 1, APEX - 2 * TILE, METAL.flagpole);
+  R(POLE_X - 1, 2 * TILE - 2, 3, 2, METAL.brass);
+  if (v.flourish === null) flagFlying(POLE_X + 1, 2 * TILE - 1, v.t);
 }
 
 
@@ -863,6 +1161,13 @@ function slopes() {
   }
 }
 const UNDER = mix(GROUND.pavingFill, INK, 0.1);
+const PAVING = { top: GROUND.paving, dot: GROUND.pavingDot, fill: UNDER, kind: "paving" } as const;
+/** Where the palace square begins: the top of the last slope (order 52). */
+const SQUARE = 196;
+/** Its gravel, pale and grey, a little warm (a warmer gravel came near a coin's glint and his skin). */
+const GRAVEL = { top: "#c6c0b4", dot: "#9e978b", fill: UNDER, kind: "gravel" } as const;
+/** The square's lamps: at its near side, by the slope's top, and its far side, by the terrace's corner. */
+const SQUARE_LAMPS = [198 * TILE + 6, 210 * TILE + 2];
 
 /** Ground under the street, and under slopes: setts in courses, darker the deeper (four steps of it), from the textured set (order 26). */
 const UNDERS: Grain[] = [0, 1, 2, 3].map((d) => {
@@ -897,7 +1202,7 @@ function flourish(age: number) {
   });
   // The flag runs up the pole on the roof.
   const k = Math.min(1, age / 60);
-  flagFlying(229 * TILE + 9, Math.round(7 * TILE - 12 - (7 * TILE - 12 - 2 * TILE) * k) - 1, age);
+  flagFlying(POLE_X + 1, Math.round(APEX - 10 - (APEX - 10 - 2 * TILE) * k) - 1, age);
 }
 
 /** The far hills, with the ski jump on the ridge, small: the next stop. */
@@ -1056,6 +1361,8 @@ export const SLOTTET: LevelDef = {
       university();
       for (const [c, h] of [[143, 40], [152, 46], [160, 38], [170, 50], [178, 42], [186, 36], [204, 44]] as const) parkTree(c * TILE, streetY(c * TILE), h);
       palace(v);
+      // The palace square's lamps, the old town's cast iron, either side of the square in front of it.
+      for (const x of SQUARE_LAMPS) lamp("old", x, 19 * TILE, 34);
       balusters(41, 45, 20);
       balusters(227, 232, 12);
       tbaneDoor(v.doors.get("tbane"));
@@ -1070,7 +1377,8 @@ export const SLOTTET: LevelDef = {
       barriers(DIG2[0], DIG2[1]);
       crowd(v.t);
     },
-    ground: () => ({ top: GROUND.paving, dot: GROUND.pavingDot, fill: UNDER, kind: "paving" }),
+    // Karl Johan's paving, and from the top of the hill the palace square's gravel (order 52).
+    ground: (c) => (c >= SQUARE ? GRAVEL : PAVING),
     // On an upright screen (order 45): 17 May's sky: high streaks, small clouds far off over the town, the air thick toward the
     // horizon, a few birds; under Karl Johan, stones and the old water main, darkening.
     sky: (v, top) => skyBand(v, { streaks: 2, far: 4, birds: "few", haze: 100 }, top),
