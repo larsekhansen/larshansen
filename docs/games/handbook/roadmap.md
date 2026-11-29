@@ -1,22 +1,21 @@
 # Roadmap
 
-As of 29 November 2026: order 49 reviewed and merged (PR #97); order 50 built, waiting for review. Change this file in the same change that makes it wrong.
+As of 29 November 2026: order 50 reviewed and merged (PR #98). Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 29 November 2026 |
-| Last live | Order 49, the tame glamours, PR #97 (reviewed and merged on 29 November); before it orders 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 50, steady glows, and small things found (branch `steady-glows`, not pushed) |
+| Last live | Order 50, steady glows, PR #98 (reviewed and merged on 29 November); before it orders 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 15 % used when order 49 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 19 % used when order 50 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 50, steady glows, and small things found** (`orders/50-steady-glows.md`; ADR 0050 and 0043 amended), built on branch `steady-glows`,
-waiting for the planner's review. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. After dark
+**Order 50, steady glows, and small things found** (`orders/50-steady-glows.md`; ADR 0050 and 0043 amended), reviewed, merged and live (PR #98, 29 November). Nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. After dark
 every invader's glow keeps one colour through its beat (it was each frame's commonest neon, so the gulls', the crows', the salmon's,
 Nordmarka's squirrel's, the sledgers', the braziers', the nesting gull's, the plough's and Loki's jaws' glows changed with the frame, with
 reduced motion too): a drawing asks for its glow, its glamour colour or its own light, held by `alive/natural.test.ts`, the palette test's
