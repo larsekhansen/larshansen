@@ -81,7 +81,7 @@ const LIT: Record<string, Record<string, string>> = {
   holmenkollen: {
     "lit backdrop": "the city far below",
     "tbane alive/ground": "the T sign",
-    "jump levels/holmenkollen": "the jump tower's hut",
+    "jump levels/holmenkollen": "the jump tower's hut, the room at its top and the judges' box's panes, while each is on the screen (order 52)",
     "invasion alive/invasion": "the invaders' neon sign"
   },
   akerselva: {

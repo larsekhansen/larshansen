@@ -28,7 +28,7 @@ const EXPECTED: Record<string, string[]> = {
   akershus: ["fire basket", "castle", "hoist"],
   radhuset: ["lamp square", "rail bars", "ferry", "gondola"],
   slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house"],
-  holmenkollen: ["post", "chair"],
+  holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box"],
   akerselva: ["log"],
   ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant"],
   nabolaget: ["lamp old", "plank wall", "rail bars", "post", "tram"],
@@ -57,7 +57,9 @@ const OLD: Record<string, string[]> = {
   // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been.
   slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney],
   // The chairlift's chairs as they were before order 32: a red seat lit on top, the hanger, back and footrest in the cable's grey.
-  holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire],
+  // Since order 52 with the jump as it was drawn flat before (its tower's, the inrun's and the hut's colours: the darkest steel is
+  // 8.7 from his helmet, as the jump's deck and lift frame always were).
+  holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire, ICY.steel, ICY.steelShade, ICY.steelDark, ICY.crust, ICY.groove, PAINT.red, PAINT.redLine, PAINT.trim, GLASS.farWindow, WHITE],
   // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring.
   akerselva: [RIVER.log, RIVER.logLight, mix(RIVER.log, INK, 0.25), RIVER.logEnd, RIVER.logRing],
   stortinget: [PAINT.shopDoor, PAINT.shopDoorPanel, METAL.brass, DOORWAY.wood],
