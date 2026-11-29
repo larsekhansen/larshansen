@@ -10,8 +10,9 @@
 //            what is thrown, the troll and the bosses drawn through `outlined` as the page draws them (on a document whose canvases
 //            draw nothing), each shape's glow worked out as `glows` works it out; grouped by the thing and its state (an enemy's
 //            wind-up, moving or still, a jumper in its leap; a boss's phase and hits)
-//   lights   every light each scene registers after dark (`src/render/lightcensus.ts`) at several steps of the clock, under its own
-//            sky and at night, with reduced motion and without: a light whose colour or size changes from step to step
+//   lights   every light each scene registers after dark (`src/render/lightcensus.ts`) at sixteen steps of the clock (every eighth
+//            from 600), under its own sky and at night, with reduced motion and without: a place whose light changes colour or size
+//            from step to step, or is lit in two runs or more (it blinks; a thing that moves past a place twice shows so too: read it)
 //
 //   bun tools/glance/glows.ts [--root=<checkout>] [--part=census,play,lights] [--levels=a,b] [--all]
 //

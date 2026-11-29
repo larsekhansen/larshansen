@@ -21,15 +21,19 @@ glow changed with it, frame by frame, with reduced motion too (the frames are ho
 - `lights`: every light each scene registers after dark (`render/lightcensus.ts`) at sixteen steps (600 to 720), under its own sky and at
   night, with reduced motion and without: a place whose light changes colour or size, or that blinks. About eight minutes.
 
+A glow's colour does not depend on the sky (the sky decides only whether it is drawn: after dusk, at the alpha of its phase), so what the
+census and the play find holds under each level's own sky and at night alike; the lights' pass takes both.
+
 **What it found on origin/main** (`census`: 16 of 82 looks in their levels; `play`: 90 of 378 things, both motions; `bun tools/glance/glows.ts`
-on the archive gives the same lists). The glow is the same with reduced motion in every case below but the plough's and the nesting gull's:
+on the archive gives the same lists). Every case below changed with reduced motion too, but the plough's (its lights all on then) and the
+nesting gull's rising (one frame then):
 
 | Look or thing | Where | State | Its glow frame by frame (origin/main) | Why it changed | Now, one colour |
 |---|---|---|---|---|---|
 | Gull on the wing | Langkaia, Rådhuset, Slottet, Akerselva, Bygdøy | its wing beat | plum's light, plum, the level's first neon, its second (Bygdøy: orange three frames in four, the plum's light the fourth) | the wing in the plum ramp, the crest and the sheen in the level's two neons, all about the same area: the frame decided | **plum**, its wings' (the glamour's magenta-plum) |
 | Crow | Akershus, Holmenkollen, Ekeberg, Gamle Oslo, Vigelandsparken, Korketrekkeren, Bjørvika | its wing beat | plum's light three frames in four, plum the fourth (Bjørvika: hot pink and the plum's light) | the mantle's light against the wings' plum as the wing covers it | **plum**, its head's, wings' and tail's (hot pink at Bjørvika, whose lean turns plum hot pink) |
 | Salmon | Akerselva | its leap | the level's first neon (acid green) on the steps it shows only its pink flanks over the water, plum once its back is out | pink is not the glamour's, so a frame with none of the glamour fell back on the level's first neon | **plum**, its back's |
-| Squirrel | Nordmarka (Ekeberg's was steady) | still, breathing | orange, orange's light | the breath moves a row: the two oranges' areas cross | **orange**, its coat's |
+| Squirrel | Nordmarka (Ekeberg's was steady orange, and is) | still, breathing | orange, orange's light | the breath moves a row: the two oranges' areas cross | **orange**, its coat's |
 | Sledger | Korketrekkeren | still, and riding | orange, orange's light, in turn (both coats) | the jolts move the kid a row | **orange**, its sledge's and its scarf's |
 | Brazier | Akershus | its flames (four frames, also with reduced motion) | plum three in four, magenta the fourth | the iron basket's plum against the fire's magenta | **magenta**, its own light, the fire's |
 | Nesting gull | Østensjøvannet | rising off its nest to dive (two frames, one with reduced motion) | acid green and electric blue in turn; on its nest electric blue | a white bird: only the sheen's two neons and its crest | **the level's first neon** (acid green there), its crest's, as the code always said a white gull glows |
@@ -47,14 +51,19 @@ the others ask in their own drawing (the nesting gull and the sledger through `d
 tool) the asked colour is handed to `noPage.glow`, so the census notes it on each frame (`Drawn.glow`).
 
 **Strength**: every glow is drawn at one alpha (three layers of a fifth, at 0.8 or 0.9 by the sky), so its strength never changed with a
-frame; only its colour and its shape (the shape follows the frame, as it should). The lights' pass (props, signs, lamps, the far view) found
-no prop whose light changes colour or blinks within a state:
-- Bjørvika's welder's torch is pale blue at rest and magenta while it warns and welds (a state's change), and at rest it flickers with motion
-  (a welding arc; held still with reduced motion, as order 41 made it). Its sparks fall. Left as they are.
-- Østensjøvannet's sun rises through its far shore's lights (the level's sunrise, order 16): a light that moves, not one that blinks.
-- Langkaia's 3D printer's head and a mooring light on the water move (the tool, keyed by place, saw each pass a place twice); the encore's
-  lightning bolts' two strokes and far windows of two layers stand at one place each: two lights, not one that changes.
-With reduced motion nothing changes but the welder's torch between rest and work.
+frame; only its colour and its shape (the shape follows the frame, as it should). **The props**: the lights' pass (every light a scene
+registers, `--part=lights`, sixteen steps, the night and each level's own sky) found no prop's or sign's light that changes colour, size or
+blinks with reduced motion, but one state's change: Bjørvika's welder's torch is pale blue at rest and magenta while it warns and welds.
+With motion these move or blink by what they are, and each is still with reduced motion (it reads `view.reduced`); left as they are:
+- Gamlebyen's quay torches flicker, and their reflections lie on the water in broken streaks that move a little.
+- Bjørvika's cranes' red warning lights blink (on half of every 80 steps); its welder's torch flickers at rest (a welding arc) and its
+  sparks fall.
+- Korketrekkeren's level crossing's signals blink while its barrier warns.
+- Langkaia's 3D printer's head and a mooring light on the water move (the pass, keyed by place, sees each pass a place twice).
+None of them is the glamour's glow (ADR 0054: what gives light is lit, a flame flickers). The pass's first form, keyed by place and taking the
+union over the steps, also called the encore's lightning bolts' two overlapping strokes and far windows of two layers one light changing size,
+and Østensjøvannet's sun rising through its far shore's lights (the level's sunrise, order 16) a change; it now compares what is lit at a
+place step by step.
 
 **Held by tests**, each shown to fail on a planted fault:
 - `alive/natural.test.ts` (the census it already walks): within a state, still or moving, every frame that draws a shape glows in one colour,
@@ -67,7 +76,7 @@ With reduced motion nothing changes but the welder's torch between rest and work
   up: #9ae62a #2a2aff") and the plough's three rounds ("drive, 0 hits: #ff2d95 #c8ff2a").
 - `levels/encore.test.ts`: Loki's jaws glow hot pink at every step as they come up, bite and sink. Planted: their `glowing` taken off ("#c8ff2a"
   besides).
-The census test costs under a second (the census is walked once for the file); the palette walk's records nothing measurable.
+The census test costs under a second (the census is walked once for the file); what the palette walk records adds nothing measurable.
 
 **Pictures** (`shots/glows/<look>-<level>.png`): each thing at night in place at four times (390 x 844, the page under `auto` at the route's
 own steps), four frames of its beat side by side, origin/main above and the branch below; the steps chosen where origin/main's glow changed
@@ -89,8 +98,8 @@ suite (where another file's drawing forgets the outlines first), it passed. The 
 `forgetShapes`, and the document put back as it was, not deleted), and at the end the view, the drawing target and the frames' clock it set
 are put back. `render/talk.test.ts` left its stand-in document behind (a later file drawing through `outlined` would take it for a browser)
 and the words' canvas and the view: it puts them back too. Nothing reordered. Shown: `bun test src/render/palette.test.ts
-src/render/night.test.ts` failed three of 32 on origin/main and with `freshRings` left out of the mend, and passes now; the five files of the
-order in one process pass (48 tests).
+src/render/night.test.ts` failed three of 32 on origin/main and with `freshRings` left out of the mend, and passes now; the five files the
+order named, in its order in one process, failed three of 48 on origin/main and pass now (49: the palette file's new test).
 
 ## 3. Frognerseteren's dragon heads
 
@@ -132,8 +141,8 @@ foot (`position: sticky`), always in reach without scrolling, and the card is wi
 paragraph is under the hairline. It moved a touch target on that screen only (up 16 to 63 px): the planner's call on Lars's behalf,
 recorded in `docs/games/handbook/conversations.md` with how to undo (take the block out).
 
-**Upright byte-identical**: all 16 upright pictures (two sizes, notch and not, two languages, the card and the maze's list) and all 16 of the
-maze's list on its side are byte-identical with origin/main's; the 8 of the opening card on its side differ, as meant
+**Upright byte-identical**: all 16 upright pictures (two sizes, notch and not, two languages, the card and the maze's list; retaken from the
+final build, `card/wip3`) and the 8 of the maze's list on its side are byte-identical with origin/main's; the 8 of the opening card on its side differ, as meant
 (`shots/card-844x390-before-after.png`, `shots/card-667x375-before-after.png`, origin/main on the left; every picture in `card/main`, `card/wip`
 (the sticky button alone) and `card/wip2` (as built)).
 
@@ -143,7 +152,41 @@ the card's (552 to 608 against 606); the order asked for upright to stay byte-id
 
 ## Measures
 
-MEASURES
+As run on the Pi on 29 November (scratch scripts in `~/.cache/claude-scratch-larshansen/o50/bin/`; origin/main as an archive of `9f5d606`
+in `o50/main`, built into `o50/dist-main` and served on 5184, the branch's build in `o50/dist-wip` on 5186).
+
+- **Run files**: the sloppy player on seeds 201 to 260 at ±2 and ±4, all sixteen levels and the encore, on origin/main and on the branch
+  (`runs-main.sh`, `runs-branch.sh`): **17 of 17 byte-identical** (`sloppy/*/md5.txt`).
+- **The maze**: `packages/maze/tools/runs.ts` on both: all 18 runs' fingerprints identical, the ghosts written byte-identical, origin/main's
+  seven ghosts replayed on the branch each ending in the finish.
+- **Tests**: `bun test` green in all four: `apps/viking` 557 pass, 0 fail (554 on origin/main: three new, the census's glow test in
+  `alive/natural.test.ts`, the walk's in `render/palette.test.ts`, the jaws' in `levels/encore.test.ts`); `packages/maze` 264,
+  `packages/pixelkit` 157, `apps/landing` 18. Changed tests: those three files, and `render/talk.test.ts` (it puts its stand-in back).
+- **tsc**: clean inside `apps/viking`, `apps/landing`, `apps/iron-maze`, `packages/maze` and `packages/pixelkit`, and from the repository's
+  root with the workspace's TypeScript 5.9.3 on each (`-p`).
+- **Build**: `bun run build` at the root clean (every app).
+- **Sizes** (GNU gzip of the built files, origin/main to the branch): the first script **55,985 to 56,014 bytes** (+29: `glowing`, the
+  shape's asked colour and its place in the key in `render/sprite.ts`; "56.05 kB" to "56.08 kB" as vite measures it). Grown: the stylesheet
+  4,636 to 4,725 (+89: the opening card on a short screen), `feel`'s file 51,858 to 51,932 (+74: `hueOf` taking the asked colour, `commonest`,
+  `glow` on the looks, the gull's and the crow's), the encore's 18,833 to 18,852 (+19: the jaws), Gamle Oslo's 15,544 to 15,557 (+13: the
+  plough), Akerselva's 11,026 to 11,038 (+12: the salmon), Akershus's 6,508 to 6,519 (+11: the brazier), the shared looks 3,415 to 3,425
+  (+10: the squirrel), Østensjøvannet's 8,169 to 8,178 (+9: the nesting gull). Every other file within 6 bytes (its imports' hashed names).
+- **Front page**: the 28 pictures **28 of 28 byte-identical** (`docs/games/handbook/scripts/frontgate.sh` against
+  `/tmp/shots-before-jernhaugen`, the front page built from the branch; the kit is untouched).
+- **Pictures of every level** (`cmp.sh`, `diffsum.py`): every place of order 48's look-first table from both builds (200 on its side by day,
+  under its sky and natural; 124 upright by day and under its sky) and every day place on its side again at night (76): CMPPICTURES
+- **LEVELS.html's pictures** (`tools/pictures.ts`): origin/main's build reproduces all 23 committed ones byte for byte; from the branch's
+  two changed and were committed: `10-nabolaget` (its crow at night glows in its plum where that frame glowed its mantle's lighter pink) and
+  `13-korketrekkeren` (the dragon heads). Their alt texts say so. The FACTS block, rerun, is unchanged.
+- **The page of every figure** (`bun tools/figures.ts`, into `~/.cache/claude-scratch-larshansen/o50/figures/`; origin/main's in
+  `figures-before/`): 129 sheets, as before. **Changed**: `prop-dragon head` (the new head). Every other sheet and `figures.json`
+  byte-identical (the glow is not on the sheets: they are by day).
+- **The cards** (`cardshots.sh`, `cardside.sh`): of 32 pictures of the opening card and the maze's level list at four sizes, notch and not,
+  both languages, the 8 of the opening card on its side differ, as meant; the other 24 byte-identical (the 16 upright retaken from the final
+  build; the maze's list on its side from the build before the card was widened, a rule on `.card.story` alone).
+- **Reduced motion**: nothing new moves. The glows were the only thing here that changed with reduced motion (it does not now); the card's
+  button does not move as the words scroll; the dragon heads are still.
+- **The suite's time** (`suite.sh`: the branch and origin/main in turn, alone, the preview servers stopped): SUITETIME
 
 ## For Lars to judge
 
