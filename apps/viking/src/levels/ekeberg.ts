@@ -769,7 +769,7 @@ function restaurant(x: number, g: number) {
     for (let k = 6; k < W - 10; k += 14)
       for (const [wy, wh] of [[8, 14], [34, 18]] as const) {
         for (let y = 0; y < wh; y++) for (let i = 0; i < 10; i++) dot(gr, k + i, wy + y, y === Math.floor(wh / 3) ? R2(2) : GLASS.farWindow);
-        dot(gr, k, wy, mix(GLASS.farWindow, WHITE, 0.35)), dot(gr, k + 1, wy, mix(GLASS.farWindow, WHITE, 0.2));
+        dot(gr, k, wy, mix(GLASS.farWindow, WHITE, 0.35));
         for (let i = 0; i < 10; i++) dot(gr, k + i, wy + wh, R2(0));
       }
     for (let i = 0; i < W; i++) {
