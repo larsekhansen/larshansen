@@ -28,7 +28,7 @@ const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
   akershus: ["fire basket", "castle", "hoist"],
   radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell"],
-  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand"],
+  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand", "storting", "theatre", "university", "statue"],
   holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box"],
   akerselva: ["log"],
   ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant"],
@@ -56,8 +56,10 @@ const OLD: Record<string, string[]> = {
   akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3)],
   radhuset: [...lamp, METAL.castIron, PAINT.ferryWhite, PAINT.ferryShade, PAINT.ferryRed, GLASS.pane, WHITE, INK, METAL.pipe, mix(METAL.pipe, WHITE, 0.35), METAL.rail, PAINT.tbane, mix(PAINT.tbane, WHITE, 0.4)],
   // Since order 52 with the palace as it was drawn flat before (its plaster, the light of its window cornices, its trim, glass, slate,
-  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been.
-  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney],
+  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been. Since order 53 with Stortinget, the
+  // theatre and the University as they were drawn flat (Stortinget's yellow brick and its courses, the lintel grey of its dome's rim and
+  // the statues' plinths, the theatre's courses and columns' shade, the statues' copper): none nearer a role than the palace's were.
+  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney, FACADE.storting, FACADE.stortingDark, MASONRY.lintel, mix(FACADE.palace, INK, 0.07), mix(FACADE.palace, INK, 0.15), mix(PAINT.trim, INK, 0.15), METAL.copperDark, METAL.copper],
   // The chairlift's chairs as they were before order 32: a red seat lit on top, the hanger, back and footrest in the cable's grey.
   // Since order 52 with the jump as it was drawn flat before (its tower's, the inrun's and the hut's colours: the darkest steel is
   // 8.7 from his helmet, as the jump's deck and lift frame always were).

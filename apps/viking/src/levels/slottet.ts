@@ -4,6 +4,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import { drawDrum } from "@larshansen/pixelkit/launcherart";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { CAST, box as pbox, dot, lamp, prop, railing, tone, type Grid, type Stuff } from "../alive/props";
+import { ashlar, balustrade, brickwork, capital, columnBase, cornice, gable, hood, pediment, pen, plaster as render, sash, shaft, statue, voussoirs, type Sash } from "../alive/building";
 import { BRICK, FACADE, FLAG, GLASS, GROUND, INK, LAND, MASONRY, METAL, PAINT, PALETTE, PARADE, PLANTS, ROLES, ROOF, SKIN, STONE, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { ledge, type LedgeLook } from "@larshansen/pixelkit/props";
 import type { Sky } from "@larshansen/pixelkit/oslo";
@@ -336,18 +337,6 @@ function hotdogCart(e: Enemy, t: number) {
   // Drawn for the box it keeps already: not squeezed again.
   const at = { ...e, def: { ...e.def, small: false } };
   drawFoe(at, foeFrame(at, t, CART), CART.w, CART.h);
-}
-
-/** A row of windows in a facade, lit after dark, with a sill under each. */
-function windowRow(x0: number, x1: number, y: number, h: number, every: number, frame: string) {
-  for (let x = x0; x + 5 <= x1; x += every) {
-    R(x - 1, y - 1, 7, h + 2, frame);
-    R(x, y, 5, h, GLASS.farWindow);
-    R(x + 2, y, 1, h, frame);
-    light(x, y, 2, h);
-    light(x + 3, y, 2, h);
-    R(x - 1, y + h + 1, 7, 1, mix(frame, INK, 0.3));
-  }
 }
 
 // The materials of the palace (order 52), the town houses' dressings and glass among them.
@@ -748,20 +737,148 @@ function grand(t: number) {
   wallFlag(x + 200, 19 * TILE + 2, t);
 }
 
-/** Stortinget behind the pond: yellow brick, the round hall in the middle. */
-function storting() {
-  const cx = 56 * TILE;
-  const base = 25 * TILE;
-  R(cx - 110, base - 70, 220, 70, FACADE.storting);
-  for (let y = base - 66; y < base; y += 4) R(cx - 110, y, 220, 1, FACADE.stortingDark);
-  for (let r = 0; r < 34; r++) {
-    const half = Math.round(Math.sqrt(34 * 34 - (34 - r) * (34 - r)));
-    R(cx - half, base - 104 + r, half * 2, 1, r < 3 ? MASONRY.lintel : FACADE.stortingDark);
+// --- The public buildings along the street (order 53) -------------------------------------------------------------------
+// Stortinget, the theatre and the University, each one piece of the props kit kept and copied while it is on the screen, as
+// order 52 drew the palace and the town houses (they were a wall colour with course lines, columns as bars and one grid of
+// windows repeated, drawn wherever he stood). Each is built from the kit's building parts (`alive/building.ts`), lit from the
+// top left: Stortinget in its yellow brick with grey granite, the round hall standing forward in the middle under its low dome;
+// the theatre in pale stone with paired columns and a pediment, two plain bronze figures on plinths before it (nobody's likeness,
+// no name on them); the University's portico of Ionic columns between its two wings. No two rows of windows are one grid: a
+// floor's windows differ from the next's, the pavilions' from the wings'. Nothing here has a ledge; nothing looks like one
+// (a cornice's crown is a line, not a lit top over a shadow). Their panes are lit after dark while each is on the screen.
+
+/** Stortinget's yellow brick: its deepest shade, the joints, the face, the light (the old drawing's yellow, its courses). */
+const ST_BRICK: Stuff = { name: "storting brick", ramp: [mix(FACADE.storting, INK, 0.32), mix(FACADE.storting, INK, 0.15), FACADE.storting, mix(FACADE.storting, WHITE, 0.28)] };
+/** The same brick on the round hall's facets that face the light, and on those turned away from it. */
+const ST_LIT: Stuff = { name: "storting brick, lit", ramp: [mix(FACADE.storting, INK, 0.2), mix(FACADE.storting, INK, 0.05), mix(FACADE.storting, WHITE, 0.12), mix(FACADE.storting, WHITE, 0.32)] };
+const ST_SHADE: Stuff = { name: "storting brick, shaded", ramp: [mix(FACADE.storting, INK, 0.44), mix(FACADE.storting, INK, 0.3), mix(FACADE.storting, INK, 0.18), mix(FACADE.storting, INK, 0.05)] };
+/** Grey granite: its dressings, plinth and cornices (the old drawing's lintel grey and its worn light). */
+const GRANITE: Stuff = { name: "granite dressing", ramp: [mix(MASONRY.lintel, INK, 0.3), MASONRY.lintel, mix(MASONRY.lintel, MASONRY.worn, 0.5), MASONRY.worn] };
+/** The theatre's pale stone, a greyer cream than the palace's plaster (the old drawing's pale yellow, gone toward stone). */
+const THEATRE_STONE: Stuff = { name: "theatre stone", ramp: [mix(FACADE.palace, MASONRY.lintel, 0.6), mix(FACADE.palace, MASONRY.lintel, 0.38), mix(FACADE.palace, MASONRY.worn, 0.32), mix(mix(FACADE.palace, MASONRY.worn, 0.32), WHITE, 0.3)] };
+/** The University's render, a white gone a little grey, under its dressings in the trim's white (`DRESSING`). */
+const UNI_RENDER: Stuff = { name: "university render", ramp: [mix(PAINT.trim, INK, 0.34), mix(PAINT.trim, INK, 0.22), mix(PAINT.trim, INK, 0.12), mix(PAINT.trim, INK, 0.04)] };
+/** Bronze gone green with the weather, for the statues (the old drawing's copper, weathered toward grey). */
+const PATINA: Stuff = { name: "statue bronze", ramp: [mix(METAL.copperDark, INK, 0.35), mix(METAL.copperDark, "#5f6e62", 0.5), mix(METAL.copper, "#7a8a78", 0.55), mix(METAL.copperLight, "#9aa890", 0.5)] };
+/** Dark doors in the theatre's and the University's arches. */
+const DOOR_OAK = PAL_OAK;
+
+/** Stortinget, its middle over the pond; its right end where the town house by Spikersuppa begins (it stood on behind it). */
+const ST = { cx: 56 * TILE, base: 25 * TILE, x0: 56 * TILE - 96, x1: 56 * TILE + 96, top: 25 * TILE - 118 };
+/** The round hall's facets (their left edges), each turned a little further from the light, and its pilasters between. */
+const HALL = { x0: 56 * TILE - 40, x1: 56 * TILE + 40, facet: 16 };
+/** Its wings' bays between the pavilions and the hall (their windows' left edges). */
+const ST_BAYS = [ST.x0 + 28, ST.x0 + 43, HALL.x1 + 6, HALL.x1 + 21];
+/** Stortinget's windows, for the night: [x, y, w, h] of each one's glass (the pavilions', the wings', the hall's). */
+const ST_PANES: [number, number, number, number][] = [
+  ...[ST.x0 + 12, ST.x1 - 12].flatMap((m) => [[m - 3, ST.base - 56, 7, 12], [m - 3, ST.base - 27, 7, 8]] as [number, number, number, number][]),
+  ...ST_BAYS.flatMap((x) => [[x + 1, ST.base - 56, 5, 12], [x + 1, ST.base - 30, 5, 10]] as [number, number, number, number][]),
+  ...[0, 1, 2, 3, 4].flatMap((k) => [[HALL.x0 + k * HALL.facet + 7, ST.base - 70, 5, 27], [HALL.x0 + k * HALL.facet + 7, ST.base - 27, 5, 7]] as [number, number, number, number][])
+];
+
+function stortingFront(g: Grid) {
+  const p = pen(g, ST.x0, ST.top);
+  const { x0, x1, base, cx } = ST;
+  const brick: Sash = { frame: GRANITE, glass: PANES, wall: ST_BRICK };
+  // A low slate roof over the wings, its hips lit on the left.
+  for (let r = 0; r < 6; r++) for (let x = x0 + 6 - r; x < x1 - 6 + r; x++) p.at(x, base - 76 + r, r === 0 ? tone(PAL_SLATE, 3) : x < x0 + 8 - r ? tone(PAL_SLATE, 3) : (x + (r >> 1) * 3) % 7 === 0 ? tone(PAL_SLATE, 0) : r % 3 === 2 ? tone(PAL_SLATE, 1) : tone(PAL_SLATE, 2));
+  // The wings: brick in courses over a granite plinth, a band course between the floors, the cornice under the roof.
+  brickwork(p, ST_BRICK, x0, base - 70, x1 - x0, 58, 1);
+  ashlar(p, GRANITE, x0, base - 12, x1 - x0, 12, 2, 6, 16);
+  for (let x = x0; x < x1; x++) {
+    p.at(x, base - 39, tone(GRANITE, 3));
+    p.at(x, base - 38, tone(GRANITE, 2));
+    p.at(x, base - 37, tone(GRANITE, 1));
+    p.at(x, base - 36, tone(ST_BRICK, 0));
   }
-  for (let x = cx - 100; x < cx + 100; x += 14) windowRow(x, x + 8, base - 56, 12, 14, FACADE.storting);
-  // The lion on its plinth, small, and the flag over the hall.
-  R(cx - 2, base - 128, 1, 24, METAL.flagpole);
-  flagFlying(cx - 1, base - 129, 0);
+  cornice(p, GRANITE, ST_BRICK, x0, base - 70, x1 - x0, "dentils");
+  // The pavilions at the wings' ends stand forward: lit down their left, shaded at their right with their shadow beside them,
+  // quoins of granite; a window of three lights on each floor.
+  for (const [a, b] of [[x0, x0 + 24], [x1 - 24, x1]] as const) {
+    for (let y = base - 63; y < base - 12; y++) {
+      p.at(a, y, tone(ST_BRICK, 3));
+      p.at(b - 1, y, tone(ST_BRICK, 0));
+      if (b < x1) for (let k = 0; k < 3; k++) p.at(b + k, y, k < 2 || (y + k) % 2 ? tone(ST_BRICK, 1) : tone(ST_BRICK, 2));
+    }
+    for (const [qx, side] of [[a, 1], [b - 1, -1]] as const)
+      for (let y = base - 62, k = 0; y < base - 14; y += 5, k++)
+        for (let j = 0; j < 4; j++) for (let i = 0; i < (k % 2 ? 2 : 4); i++) p.at(qx + side * i, y + j, j === 0 ? tone(GRANITE, 3) : j === 3 ? tone(GRANITE, 1) : side > 0 && i === 0 ? tone(GRANITE, 3) : tone(GRANITE, 2));
+    const m = a + 12;
+    for (const [y, h] of [[base - 61, 18], [base - 32, 14]] as const) {
+      sash(p, brick, m - 4, y, 9, h, { arch: true, transom: 5 });
+      voussoirs(p, GRANITE, m - 4, y, 9);
+      sash(p, brick, m - 9, y + 4, 3, h - 4, { mullion: false, sill: false });
+      sash(p, brick, m + 6, y + 4, 3, h - 4, { mullion: false, sill: false });
+      p.run(m - 10, y + h, 21, 1, tone(GRANITE, 3));
+      p.run(m - 10, y + h + 1, 21, 1, tone(ST_BRICK, 0));
+    }
+  }
+  // The wings' windows: the main floor's tall and round-headed under arches of granite, the ground floor's lower, under flat
+  // lintels with a keystone.
+  for (const x of ST_BAYS) {
+    sash(p, brick, x, base - 60, 7, 17, { arch: true, transom: 6 });
+    voussoirs(p, GRANITE, x, base - 60, 7);
+    sash(p, brick, x, base - 31, 7, 12, { transom: 4 });
+    p.run(x - 2, base - 34, 11, 2, tone(GRANITE, 2));
+    p.run(x - 2, base - 34, 11, 1, tone(GRANITE, 3));
+    p.run(x + 2, base - 35, 3, 3, tone(GRANITE, 3));
+    p.at(x + 4, base - 34, tone(GRANITE, 1));
+  }
+  // The round hall stands forward and higher: its facets turn from the light (lit, lit, the face, the face, shaded), granite
+  // pilasters between them, a tall arched window in each over a lower one; its cornice, a balustrade on its parapet.
+  const stuffs = [ST_LIT, ST_LIT, ST_BRICK, ST_BRICK, ST_SHADE];
+  for (let k = 0; k < 5; k++) {
+    const fx = HALL.x0 + k * HALL.facet;
+    brickwork(p, stuffs[k], fx, base - 84, HALL.facet, 72, 4 + k, 3, 8, false);
+    ashlar(p, GRANITE, fx, base - 12, HALL.facet, 12, 7 + k, 6, 16);
+    const wx = fx + 6;
+    const wall: Sash = { frame: GRANITE, glass: PANES, wall: stuffs[k] };
+    sash(p, wall, wx, base - 74, 7, 32, { arch: true, transom: 22 });
+    voussoirs(p, GRANITE, wx, base - 74, 7);
+    sash(p, wall, wx, base - 31, 7, 13, { arch: true, transom: 5 });
+  }
+  for (let k = 0; k <= 5; k++) {
+    const px = Math.min(HALL.x0 + k * HALL.facet, HALL.x1 - 3);
+    for (let y = base - 84; y < base - 12; y++)
+      for (let i = 0; i < 3; i++) p.at(px + i, y, i === 0 ? (k < 3 ? tone(GRANITE, 3) : tone(GRANITE, 2)) : i === 2 ? tone(GRANITE, k < 3 ? 1 : 0) : tone(GRANITE, k < 3 ? 2 : 1));
+  }
+  // The hall's edges against the wings: lit at its left, its shadow thrown on the right wing.
+  for (let y = base - 84; y < base; y++) {
+    p.at(HALL.x0 - 1, y, tone(GRANITE, 3));
+    for (let k = 0; k < 3; k++) if (y > base - 69) p.at(HALL.x1 + k, y, k < 2 || (y + k) % 2 ? tone(ST_BRICK, 1) : tone(ST_BRICK, 2));
+  }
+  cornice(p, GRANITE, ST_BRICK, HALL.x0 - 1, base - 91, HALL.x1 - HALL.x0 + 2, "dentils");
+  balustrade(p, GRANITE, PAL_SLATE, HALL.x0 + 1, base - 98, HALL.x1 - HALL.x0 - 2);
+  // The low dome over the hall: slate in ribs, lit on the left, in shade to the right; the lantern on its top that carries the flag.
+  const dTop = base - 110;
+  const dBase = base - 98;
+  for (let y = dTop; y < dBase; y++) {
+    const k = (y - dTop + 1) / (dBase - dTop);
+    const half = Math.round(34 * Math.sqrt(k * (2 - k)));
+    for (let x = cx - half; x < cx + half; x++) {
+      const u = (x - (cx - half)) / (2 * half);
+      let c = u < 0.25 ? tone(PAL_SLATE, 3) : u < 0.6 ? tone(PAL_SLATE, 2) : u < 0.85 ? tone(PAL_SLATE, 1) : tone(PAL_SLATE, 0);
+      for (const a of [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75]) if (Math.round(cx + a * half) === x) c = u < 0.5 ? tone(PAL_SLATE, 1) : tone(PAL_SLATE, 0);
+      p.at(x, y, c);
+    }
+  }
+  for (let y = dTop - 6; y < dTop + 1; y++) for (let i = -4; i < 4; i++) p.at(cx + i, y, y === dTop - 6 ? tone(GRANITE, 3) : i === -4 ? tone(GRANITE, 3) : i === 3 ? tone(GRANITE, 1) : (i === -1 || i === 1) && y > dTop - 5 && y < dTop - 1 ? tone(PANES, 0) : tone(GRANITE, 2));
+  p.run(cx - 5, dTop - 7, 10, 1, tone(PAL_SLATE, 2));
+}
+
+/** Stortinget behind the pond: its piece while it is on the screen, its panes lit after dark; the flag on its lantern. */
+function storting() {
+  const { x0, x1, top, base, cx } = ST;
+  if (seen(x0 - 4, x1 + 4)) {
+    prop("storting", [ST_BRICK, ST_LIT, ST_SHADE, GRANITE, PANES, PAL_SLATE], "front", x1 - x0, base - top, x0, top, stortingFront);
+    for (const [x, y, w, h] of ST_PANES) {
+      const half = (w - 1) >> 1;
+      light(x, y, half, h);
+      light(x + w - half, y, half, h);
+    }
+  }
+  R(cx, base - 140, 1, 22, METAL.flagpole);
+  flagFlying(cx + 1, base - 141, 0);
 }
 
 /** Spikersuppa's fountain in the middle of the pond. */
@@ -777,41 +894,214 @@ function fountain(t: number) {
   }
 }
 
-/** Nationaltheatret: a pale classical front with columns, and two statues before it. */
-function theatre() {
-  const x = 88 * TILE;
-  const base = 23 * TILE;
-  R(x, base - 92, 160, 92, FACADE.palace);
-  for (let y = base - 88; y < base; y += 6) R(x, y, 160, 1, mix(FACADE.palace, INK, 0.07));
-  for (let i = 0; i < 18; i++) R(x + 80 - i * 4, base - 110 + i, i * 8, 1, i < 2 ? MASONRY.worn : mix(FACADE.palace, INK, 0.15));
-  for (let cx = x + 16; cx < x + 150; cx += 16) {
-    R(cx, base - 70, 6, 58, PAINT.trim);
-    R(cx + 4, base - 70, 2, 58, mix(PAINT.trim, INK, 0.15));
+// The theatre (order 53): its front in pale stone over a rusticated ground floor with three arched doors in the middle; the main
+// floor's middle stands forward between two pairs of Corinthian columns with three tall arched windows between them, and over it
+// an attic and a pediment with a round window (no inscription, no figures in it); its wings' windows framed, under small
+// pediments on the left and hoods on the right; the stage house's slate roof behind. Before it two statues, plain bronze figures
+// on granite plinths (nobody's likeness, no name on them).
+const TH = { x0: 88 * TILE, x1: 98 * TILE, base: 23 * TILE, top: 23 * TILE - 114 };
+/** The middle's two pairs of columns (their left edges). */
+const TH_COLS = [TH.x0 + 42, TH.x0 + 50, TH.x0 + 104, TH.x0 + 112];
+/** The middle's three tall windows, and the wings' (their left edges). */
+const TH_TALL = [TH.x0 + 62, TH.x0 + 76, TH.x0 + 90];
+const TH_WINGS = [TH.x0 + 9, TH.x0 + 25, TH.x0 + 129, TH.x0 + 145];
+/** Its panes, for the night. */
+const TH_PANES: [number, number, number, number][] = [
+  ...TH_TALL.map((x) => [x + 1, TH.base - 71, 7, 24] as [number, number, number, number]),
+  ...TH_WINGS.flatMap((x) => [[x + 1, TH.base - 68, 5, 16], [x + 1, TH.base - 21, 5, 9]] as [number, number, number, number][])
+];
+/** Where the two statues stand, on the pavement before it. */
+const TH_STATUES = [TH.x0 + 24, TH.x0 + 136];
+
+function theatreFront(g: Grid) {
+  const p = pen(g, TH.x0, TH.top);
+  const { x0, x1, base } = TH;
+  const W = (i: number) => tone(THEATRE_STONE, i);
+  const k: Sash = { frame: GRANITE, glass: PANES, wall: THEATRE_STONE };
+  // The stage house's roof behind the front, slate, lit on its left slope.
+  for (let r = 0; r < 18; r++) for (let x = x0 + 14 + r; x < x1 - 14 - r; x++) p.at(x, base - 92 - r, r === 17 ? tone(PAL_SLATE, 3) : x < x0 + 17 + r ? tone(PAL_SLATE, 3) : x > x1 - 18 - r ? tone(PAL_SLATE, 0) : (x + (r >> 1) * 3) % 7 === 0 ? tone(PAL_SLATE, 1) : tone(PAL_SLATE, 2));
+  // The front's stone, its quoins at both ends.
+  render(p, THEATRE_STONE, x0, base - 86, x1 - x0, 86, 3);
+  for (const [qx, side] of [[x0, 1], [x1 - 1, -1]] as const)
+    for (let y = base - 78, n = 0; y < base - 30; y += 6, n++)
+      for (let j = 0; j < 5; j++) for (let i = 0; i < (n % 2 ? 3 : 5); i++) p.at(qx + side * i, y + j, j === 0 ? W(3) : j === 4 ? W(0) : side > 0 && i === 0 ? W(3) : W(2));
+  // The ground floor: rusticated (a channel every five rows, its top in shadow, the course under it lit), a band over it.
+  for (let y = base - 28; y < base; y += 5)
+    for (let x = x0; x < x1; x++) {
+      p.at(x, y, W(0));
+      p.at(x, y + 1, W(3));
+    }
+  for (let x = x0; x < x1; x++) {
+    p.at(x, base - 32, W(3));
+    p.at(x, base - 31, W(2));
+    p.at(x, base - 30, W(1));
+    p.at(x, base - 29, W(0));
   }
-  R(x + 8, base - 74, 144, 4, PAINT.trim);
-  windowRow(x + 20, x + 150, base - 86, 8, 16, PAINT.trim);
-  // Ibsen and Bjørnson, in bronze gone green, on their plinths.
-  for (const sx of [x + 30, x + 120]) {
-    R(sx - 5, base - 14, 10, 14, MASONRY.lintel);
-    R(sx - 3, base - 30, 6, 16, METAL.copperDark);
-    R(sx - 2, base - 34, 4, 4, METAL.copper);
+  // Three arched doors in the middle, a fanlight over each and two leaves of dark oak; arched windows on the wings.
+  for (const dx of [62, 75, 88]) {
+    const x = x0 + dx;
+    sash(p, { frame: GRANITE, glass: PANES, wall: THEATRE_STONE }, x, base - 26, 11, 9, { arch: true, mullion: false, sill: false });
+    voussoirs(p, GRANITE, x, base - 26, 11);
+    for (let y = base - 17; y < base; y++)
+      for (let i = 0; i < 11; i++) p.at(x + i, y, i === 0 ? tone(GRANITE, 3) : i === 10 ? tone(GRANITE, 1) : i === 5 || y === base - 17 ? tone(DOOR_OAK, 0) : (y - base + 14) % 6 === 0 ? tone(DOOR_OAK, 1) : i === 1 || i === 6 ? tone(DOOR_OAK, 3) : tone(DOOR_OAK, 2));
   }
+  for (const x of TH_WINGS) {
+    sash(p, k, x, base - 25, 7, 14, { arch: true, transom: 5 });
+    voussoirs(p, GRANITE, x, base - 25, 7);
+  }
+  // The main floor's middle stands forward: lit down its left, its shadow on the right wing.
+  for (let y = base - 86; y < base - 32; y++) {
+    p.at(x0 + 38, y, W(3));
+    p.at(x0 + 122, y, W(1));
+    p.at(x0 + 123, y, W(0));
+    if (y > base - 80) p.at(x0 + 124, y, y % 2 ? W(0) : W(1));
+  }
+  // Its wings' windows: framed with a transom, under small pediments on the left wing and hoods on the right.
+  for (const x of TH_WINGS) {
+    sash(p, k, x, base - 69, 7, 18, { transom: 6 });
+    if (x < x0 + 80) gable(p, GRANITE, THEATRE_STONE, x, base - 72, 7);
+    else hood(p, GRANITE, THEATRE_STONE, x, base - 73, 7);
+    // A sunk panel under each.
+    p.run(x, base - 47, 7, 1, W(1));
+    p.run(x, base - 43, 7, 1, W(3));
+  }
+  // The three tall windows between the columns, round-headed under arches.
+  for (const x of TH_TALL) {
+    sash(p, k, x, base - 76, 9, 30, { arch: true, transom: 9 });
+    voussoirs(p, GRANITE, x, base - 76, 9);
+  }
+  // The columns, paired, Corinthian, on the ground floor's band; the entablature over them and the whole front.
+  for (const x of TH_COLS) {
+    shaft(p, GRANITE, THEATRE_STONE, x, base - 78, base - 35, 6);
+    capital(p, GRANITE, x, base - 78, 6, "corinthian");
+    columnBase(p, GRANITE, x, base - 35, 6);
+  }
+  cornice(p, GRANITE, THEATRE_STONE, x0, base - 89, x1 - x0, "dentils");
+  // The wings' attic: a balustrade; the middle's attic higher, a plain sunk panel (no inscription), the pediment over it.
+  balustrade(p, GRANITE, THEATRE_STONE, x0 + 1, base - 96, 37);
+  balustrade(p, GRANITE, THEATRE_STONE, x0 + 124, base - 96, 35);
+  render(p, THEATRE_STONE, x0 + 38, base - 100, 86, 11, 4);
+  p.run(x0 + 50, base - 98, 62, 1, W(1));
+  p.run(x0 + 50, base - 98, 1, 7, W(1));
+  p.run(x0 + 50, base - 92, 62, 1, W(3));
+  p.run(x0 + 111, base - 98, 1, 7, W(3));
+  for (let x = x0 + 37; x < x0 + 125; x++) {
+    p.at(x, base - 101, tone(GRANITE, 3));
+    p.at(x, base - 100, tone(GRANITE, 1));
+  }
+  pediment(p, GRANITE, THEATRE_STONE, x0 + 81, base - 114, base - 101, 44, 5, 3, PANES);
 }
 
-/** The University's long front with its columns. */
-function university() {
-  const x = 122 * TILE;
-  const base = 23 * TILE;
-  const w = 17 * TILE;
-  R(x, base - 80, w, 80, PAINT.trim);
-  for (let y = base - 76; y < base; y += 6) R(x, y, w, 1, mix(PAINT.trim, INK, 0.07));
-  for (let i = 0; i < 14; i++) R(x + w / 2 - i * 5, base - 96 + i, i * 10, 1, mix(PAINT.trim, INK, 0.12));
-  for (let cx = x + 70; cx < x + w - 60; cx += 12) {
-    R(cx, base - 60, 5, 50, WHITE);
-    R(cx + 3, base - 60, 2, 50, mix(PAINT.trim, INK, 0.15));
+/** The theatre: its piece while it is on the screen, its panes lit after dark; the two statues before it. */
+function theatre() {
+  const { x0, x1, base, top } = TH;
+  if (!seen(x0 - 4, x1 + 4)) return;
+  prop("theatre", [THEATRE_STONE, GRANITE, PANES, PAL_SLATE, DOOR_OAK], "front", x1 - x0, base - top, x0, top, theatreFront);
+  for (const [x, y, w, h] of TH_PANES) {
+    const half = (w - 1) >> 1;
+    light(x, y, half, h);
+    light(x + w - half, y, half, h);
   }
-  windowRow(x + 8, x + 64, base - 66, 10, 12, MASONRY.worn);
-  windowRow(x + w - 60, x + w - 6, base - 66, 10, 12, MASONRY.worn);
+  for (const [i, sx] of TH_STATUES.entries()) statue(PATINA, GRANITE, sx, base, i ? -1 : 1);
+}
+
+// The University (order 53): its middle a portico of six Ionic columns on steps, the great door in the shade behind them and a
+// window over it, the pediment over the portico; two wings of three floors, rusticated below with round-headed windows, the main
+// floor's windows under small pediments and hoods in turn, the top floor's small and square; a cornice, a low slate roof; the
+// wings' ends standing forward with quoins.
+const UN = { x0: 122 * TILE, x1: 139 * TILE, base: 23 * TILE, top: 23 * TILE - 104 };
+/** The portico's columns (their left edges), and the wings' bays. */
+const UN_COLS = [UN.x0 + 97, UN.x0 + 110, UN.x0 + 123, UN.x0 + 143, UN.x0 + 156, UN.x0 + 169];
+const UN_BAYS = [UN.x0 + 9, UN.x0 + 31, UN.x0 + 45, UN.x0 + 59, UN.x0 + 73, UN.x0 + 192, UN.x0 + 206, UN.x0 + 220, UN.x0 + 234, UN.x0 + 256];
+const UN_PANES: [number, number, number, number][] = [
+  ...UN_BAYS.flatMap((x) => [[x + 1, UN.base - 64, 5, 18], [x + 1, UN.base - 80, 5, 6], [x + 1, UN.base - 21, 5, 10]] as [number, number, number, number][]),
+  [UN.x0 + 133, UN.base - 72, 7, 14]
+];
+
+function universityFront(g: Grid) {
+  const p = pen(g, UN.x0, UN.top);
+  const { x0, x1, base } = UN;
+  const W = (i: number) => tone(UNI_RENDER, i);
+  const k: Sash = { frame: DRESSING, glass: PANES, wall: UNI_RENDER };
+  // The low roof of slate over the wings, hipped at both ends.
+  for (let r = 0; r < 8; r++) for (let x = x0 + 8 - r; x < x1 - 8 + r; x++) p.at(x, base - 96 + r, r === 0 ? tone(PAL_SLATE, 3) : x < x0 + 10 - r ? tone(PAL_SLATE, 3) : x > x1 - 11 + r ? tone(PAL_SLATE, 0) : (x + (r >> 1) * 3) % 7 === 0 ? tone(PAL_SLATE, 0) : r % 3 === 2 ? tone(PAL_SLATE, 1) : tone(PAL_SLATE, 2));
+  render(p, UNI_RENDER, x0, base - 88, x1 - x0, 88, 6);
+  // The ground floor's rustication, a band over it.
+  for (let y = base - 30; y < base - 2; y += 5)
+    for (let x = x0; x < x1; x++) {
+      p.at(x, y, W(0));
+      p.at(x, y + 1, W(3));
+    }
+  for (let x = x0; x < x1; x++) {
+    p.at(x, base - 34, tone(DRESSING, 3));
+    p.at(x, base - 33, tone(DRESSING, 2));
+    p.at(x, base - 32, tone(DRESSING, 1));
+    p.at(x, base - 31, W(0));
+    p.at(x, base - 2, tone(DRESSING, 1));
+    p.at(x, base - 1, tone(DRESSING, 0));
+  }
+  // A string course under the top floor.
+  for (let x = x0; x < x1; x++) {
+    p.at(x, base - 71, tone(DRESSING, 3));
+    p.at(x, base - 70, W(0));
+  }
+  // The wings' ends stand forward: lit down their left, their shadow beside them, quoins.
+  for (const [a, b] of [[x0, x0 + 22], [x1 - 22, x1]] as const) {
+    for (let y = base - 88; y < base - 2; y++) {
+      p.at(a, y, W(3));
+      p.at(b - 1, y, W(0));
+      if (b < x1) for (let i = 0; i < 3; i++) p.at(b + i, y, i < 2 || (y + i) % 2 ? W(1) : W(2));
+    }
+    for (const [qx, side] of [[a, 1], [b - 1, -1]] as const)
+      for (let y = base - 86, n = 0; y < base - 36; y += 6, n++)
+        for (let j = 0; j < 5; j++) for (let i = 0; i < (n % 2 ? 3 : 5); i++) p.at(qx + side * i, y + j, j === 0 ? tone(DRESSING, 3) : j === 4 ? tone(DRESSING, 1) : side > 0 && i === 0 ? tone(DRESSING, 3) : tone(DRESSING, 2));
+  }
+  // The windows: the ground floor's round-headed, the main floor's tall under small pediments and hoods in turn (the ends' under
+  // a wider pediment), the top floor's small and square.
+  UN_BAYS.forEach((x, n) => {
+    const end = x < x0 + 22 || x > x1 - 22;
+    sash(p, k, x, base - 25, 7, 15, { arch: true, transom: 5 });
+    sash(p, k, x, base - 65, 7, 20, { transom: 6 });
+    if (end) gable(p, DRESSING, UNI_RENDER, x - 1, base - 68, 9);
+    else if (n % 2 === 0) gable(p, DRESSING, UNI_RENDER, x, base - 68, 7);
+    else hood(p, DRESSING, UNI_RENDER, x, base - 69, 7);
+    sash(p, k, x, base - 81, 7, 8, { mullion: false });
+  });
+  // The portico: its back wall in shadow, the great door, a window over it; six Ionic columns on a stylobate over three steps.
+  const a = x0 + 94;
+  const b = x0 + 178;
+  for (let y = base - 79; y < base - 10; y++) for (let x = a; x < b; x++) p.at(x, y, y < base - 75 ? W(0) : hash(x >> 1, y, 8, 68) < 0.03 ? W(0) : W(1));
+  for (let y = base - 50; y < base - 10; y++)
+    for (let i = 0; i < 11; i++) p.at(a + 37 + i, y, i === 0 ? tone(DRESSING, 2) : i === 10 ? tone(DRESSING, 0) : y === base - 50 ? tone(DRESSING, 1) : i === 5 ? tone(DOOR_OAK, 0) : (y - base + 46) % 9 === 0 ? tone(DOOR_OAK, 1) : i === 1 || i === 6 ? tone(DOOR_OAK, 3) : tone(DOOR_OAK, 2));
+  hood(p, DRESSING, UNI_RENDER, a + 37, base - 53, 11);
+  sash(p, { frame: DRESSING, glass: PANES, wall: UNI_RENDER }, a + 38, base - 73, 9, 16, { transom: 5 });
+  for (const x of UN_COLS) {
+    shaft(p, DRESSING, UNI_RENDER, x, base - 76, base - 14, 6);
+    capital(p, DRESSING, x, base - 76, 6, "ionic");
+    columnBase(p, DRESSING, x, base - 14, 6);
+  }
+  // The steps up to it, their nosings lit.
+  for (let s = 0; s < 3; s++) for (let x = a - 4 - s * 3; x < b + 4 + s * 3; x++) {
+    p.at(x, base - 11 + s * 4, tone(DRESSING, 3));
+    for (let j = 1; j < 4; j++) p.at(x, base - 11 + s * 4 + j, j === 3 ? tone(DRESSING, 0) : tone(DRESSING, 1));
+  }
+  // The entablature over the portico, standing forward of the wings' cornice; the wings' cornice; the pediment.
+  cornice(p, DRESSING, UNI_RENDER, x0, base - 88, x1 - x0, "brackets");
+  cornice(p, DRESSING, UNI_RENDER, a - 4, base - 82, b - a + 8, "dentils");
+  for (let y = base - 88; y < base - 82; y++) for (let x = a - 4; x < b + 4; x++) p.at(x, y, x === a - 4 ? tone(DRESSING, 3) : x === b + 3 ? tone(DRESSING, 0) : y === base - 85 ? tone(DRESSING, 1) : tone(DRESSING, 2));
+  pediment(p, DRESSING, UNI_RENDER, (a + b) / 2, base - 104, base - 88, 46, 9);
+}
+
+/** The University: its piece while it is on the screen, its panes lit after dark. */
+function university() {
+  const { x0, x1, base, top } = UN;
+  if (!seen(x0 - 4, x1 + 4)) return;
+  prop("university", [UNI_RENDER, DRESSING, PANES, PAL_SLATE, DOOR_OAK], "front", x1 - x0, base - top, x0, top, universityFront);
+  for (const [x, y, w, h] of UN_PANES) {
+    const half = (w - 1) >> 1;
+    light(x, y, half, h);
+    light(x + w - half, y, half, h);
+  }
 }
 
 /** A big leafy tree in Slottsparken, in May green. */
