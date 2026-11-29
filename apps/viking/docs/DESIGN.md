@@ -296,7 +296,9 @@ stations, the front page as a home, the runes) are the planner's to write; none 
 - **The natural side older where the place truly is**: details of the national romantic kind, one or two a screen, each of its place,
   from the props kit (`dragonHead`, `bargeBoard`, `skis` in `alive/props.ts`, a level's own material with `carvedWood` and `skiWood`):
   Frognerseteren's dragon heads (since order 50 a thick neck out of the ridge's end, open jaws, a curled tongue and crest: order
-  48's thin necks read as birds on poles at a phone's size) and carved barge board, skis against its wall and against Holmenkollen station's post; Holmenkollen's
+  48's thin necks read as birds on poles at a phone's size) and carved barge board, skis against its wall and against Holmenkollen station's post;
+  since order 51 the same dragon heads on the ridge of Gamlebyen's stave-built market hall, in its own weathered timber (the piece is kept by
+  its carving's tones); Holmenkollen's
   name board an old enamel sign with the name in capitals, where a white panel with a row of squares read as a screen. A wooden
   material warmer than weathered grey-brown comes near a coin's copper: the props test says so.
 - **The glamour louder where it reads tame**, in what Loki has laid over a thing (neon, chrome, sequins, stage light), and gone with the
@@ -499,6 +501,18 @@ an iron hood over the lamp, as Oslo lights its ski trails and sledge runs). Orde
 lit along the top and shaded to the wet underside, bark in fissures with a knot, each end sawn with a ring; three variants) and
 Holmenkollen's chairlift chairs (grip, hanger, a back of slats, the seat, a footrest), their boxes and tops where they were; since order 33 the back's slats are the frame's painted steel (in red they were a field 6.1 from the warning red).
 
+Order 51 looked once across everything drawn for what had become the plainest beside its neighbours (`tools/review/o51/before.md`) and
+redrew the worst as pieces of the props kit: Gamlebyen's market hall and its stall, Vigeland's fountain's six giants, Ekeberg's sculptures
+and Ekebergrestauranten, Akershus castle's buildings, its stair tower and the hoist over the moat, Gamlebyen's two longships at the quay,
+Østensjøvannet's nest rocks; and two figures by their own frames, Nordmarka's moose and the snow plough parked. For a figure in bronze or
+stone, an animal's body or a boulder, the kit has **`silhouette`** (a grid of letters to draw an outline into: `oval`, `limb`, `rect`, and
+`mark` for a crease or a highlight on what is drawn) and **`sculpt`** (the letters in a material's ramp, each pixel lit from the top left by
+its own outline: a pixel whose top or left neighbour is outside the shape in the lit tone, one whose right or bottom neighbour is outside it
+in the shade, the face between), so the light falls the same way on every such thing. A warm wood, a lit bronze or the copper's own green
+comes near a coin's copper or the paint's teal as a prop: weather it toward grey (the props test says which and by how much). A prop that
+stands where an enemy or a carrier is drawn on top of it (a ledge's slab over a sculpture, the paint along a carrier's back) is drawn for
+what lies over it: the moose's head is forward of the paint, the sculptures' tops are under their slabs.
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours
@@ -651,7 +665,9 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    higher (order 42: on a phone on its side the opening card's button and the maze's level list reached 11 px into it); so is the maze's
    list's and card's on the maze's own page. On a short screen (a phone on its side) the opening card is wider, clear of a notch,
    and its words scroll inside it under a hairline while its button stays at its foot, always in reach (order 50: it stood under
-   the card's fold); upright nothing moves.
+   the card's fold). Upright on a short phone (700 px tall or less) its button keeps to its foot the same way, without the hairline,
+   so a card that fits draws exactly as before and one that scrolls (360 x 640 with a notch and a home bar: 2 px) keeps its button in
+   reach (order 51).
 8. **Turning the phone** lets go of every finger, lays everything out again, and the level goes on.
 9. **The buttons are furniture**: greys and white, see-through, none of the roles' colours, nothing moving by itself
    (`pad.test.ts` reads the pad's styles).
