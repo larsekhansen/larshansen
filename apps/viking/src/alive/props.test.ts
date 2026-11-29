@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { DOORWAY, ENEMY, FACADE, GLASS, ICY, INK, LAMP, MASONRY, METAL, PAINT, PALETTE, PARADE, RIVER, ROLES, TRAM, WHITE } from "@larshansen/pixelkit/palette";
+import { DOORWAY, ENEMY, FACADE, GLASS, ICY, INK, LAMP, MASONRY, METAL, PAINT, PALETTE, PARADE, RIVER, ROLES, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
+import * as LAKE from "@larshansen/pixelkit/swatches/lake";
 import { mix } from "@larshansen/pixelkit/paint";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
 import * as V from "@larshansen/pixelkit/swatches/park";
@@ -34,7 +35,8 @@ const EXPECTED: Record<string, string[]> = {
   vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant"],
   korketrekkeren: ["light pole"],
   bjorvika: ["site fence", "container"],
-  gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship"]
+  gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship"],
+  ostensjovannet: ["nest rock"]
 };
 
 /**
@@ -62,7 +64,9 @@ const OLD: Record<string, string[]> = {
   vigelandsparken: [V.iron, mix(P.sail, WHITE, 0.3), P.sailStripe, V.granite, V.graniteLight, V.graniteShade],
   korketrekkeren: [METAL.lampPost, INK, K.lantern],
   bjorvika: [SITE.fence, WHITE, mix(SITE.fence, SITE.shore, 0.25), SITE.graniteDark, SITE.hut, SITE.hutDark, SITE.hutLight],
-  gamlebyen: [METAL.lampPost]
+  gamlebyen: [METAL.lampPost],
+  // The nest rocks as they were before order 51: three grey trapezoids, a darker line every nine rows, a pale band on top.
+  ostensjovannet: [mix(STONE.base, LAKE.stillDeep, 0.2), mix(mix(STONE.base, LAKE.stillDeep, 0.2), INK, 0.2), mix(STONE.light, WHITE, 0.2)]
 };
 
 /** The roles (ADR 0039, 0044) a prop must not come nearer than its old self: him, what hurts, where he stands, what he takes, a boss's "now", what he uses, the calm outline. */
