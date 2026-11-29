@@ -16,8 +16,8 @@ import { mapBuilder } from "./build";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
-import { tile as textured, type Grain } from "../alive/ground";
-import { lamp, pool, railing as rail, tramSide, type Stuff } from "../alive/props";
+import { hash, tile as textured, type Grain } from "../alive/ground";
+import { dot, lamp, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Stuff } from "../alive/props";
 import { drawFar, farPiece, type Brush } from "../alive/far";
 
 // Level 9, rune E: Ekeberg. Always evening, under the banded sky of The Scream, which Munch set on
@@ -527,66 +527,148 @@ function stoneGate() {
   R(48 * TILE + TILE - 1, G1 * TILE - 25, 5, 1, WHITE);
 }
 
-/** A sculpture under its walkable top: a bronze head, a steel ring, a granite block, a reclining figure, a tall figure, two heads. */
+/** The park's bronze, weathered toward green (order 51: its own lit bronze came within 10 of a coin's copper). */
+const BRONZE: Stuff = { name: "bronze", ramp: [mix(HILL.bronzeDark, INK, 0.3), HILL.bronzeDark, mix(HILL.bronze, "#7a8a78", 0.35), mix(HILL.bronzeLight, "#9aa890", 0.35)] };
+/** Its granite: the plinths, a rough-cut block, a column. */
+const PLINTH: Stuff = { name: "granite", ramp: [mix(HILL.graniteDark, INK, 0.25), HILL.graniteDark, HILL.granite, HILL.graniteLight] };
+/** Polished steel (a darker steel came within 9 of his helmet's grey). */
+const POLISHED: Stuff = { name: "polished steel", ramp: [mix(HILL.steel, HILL.steelDark, 0.6), mix(HILL.steel, HILL.steelDark, 0.4), HILL.steel, mix(HILL.steel, WHITE, 0.5)] };
+
+/**
+ * The sculptures under their walkable tops (Skulpturparken; order 51: they were discs and boxes in two tones, the plainest things in the
+ * level, though they are its idea): each a piece kept and copied, drawn from its silhouette in bronze, granite or polished steel and lit
+ * from the top left (the props kit's `sculpt`). The bronze ledge he stands on lies over the top of each, as before.
+ */
 function sculptures() {
   const g = G1 * TILE;
-  // A bronze head, eyes closed.
-  {
-    const x = 81 * TILE;
-    const top = 10 * TILE;
-    for (let k = 0; k < g - top; k++) {
-      const half = Math.round(15 * Math.sqrt(1 - ((k - 12) / 26) ** 2)) || 4;
-      R(x + 16 - half, top + k, half * 2, 1, k % 7 === 0 ? HILL.bronzeLight : HILL.bronze);
+  // A great bronze head, its eyes closed: lids and brows, the nose's lit ridge and its shadow, the lips, the ears.
+  prop("sculpture", [BRONZE], "head", 32, 27, 81 * TILE, 10 * TILE + 5, (gr) => {
+    const s = silhouette(32, 27);
+    s.oval(16, 13, 12.5, 13);
+    s.oval(3, 14, 2, 3);
+    s.oval(29, 14, 2, 3);
+    for (const ex of [8, 19]) {
+      for (let i = 0; i < 6; i++) s.mark(ex + i, 9, "s");
+      for (let i = 1; i < 4; i++) s.mark(ex + i, 11, "h");
+      s.mark(ex, 12, "x"), s.mark(ex + 4, 12, "x");
+      for (let i = 1; i < 4; i++) s.mark(ex + i, 13, "x");
     }
-    R(x + 8, top + 14, 6, 1, HILL.bronzeDark);
-    R(x + 20, top + 14, 6, 1, HILL.bronzeDark);
-    R(x + 14, top + 22, 4, 6, HILL.bronzeDark);
-  }
-  // A steel ring on a plinth.
+    for (let r = 11; r < 18; r++) s.mark(15, r, "h"), s.mark(17, r + 1, "s");
+    s.mark(14, 19, "x"), s.mark(17, 19, "x"), s.mark(15, 19, "s"), s.mark(16, 19, "s");
+    for (let i = 12; i < 21; i++) s.mark(i, 22, "x");
+    for (let i = 14; i < 19; i++) s.mark(i, 23, "h");
+    for (let r = 16; r < 19; r++) s.mark(6, r, "h"), s.mark(7, r, "h");
+    sculpt(gr, s.rows(), BRONZE);
+  });
+  // A ring of polished steel on a granite plinth: lit on its upper left outside and its lower right inside, a glint at the top left.
   {
     const cx = 86 * TILE + 8;
     const cy = 8 * TILE + 24;
-    for (let a = 0; a < 360; a += 2) {
-      const r = (a * Math.PI) / 180;
-      R(Math.round(cx + Math.cos(r) * 22), Math.round(cy + Math.sin(r) * 22), 4, 4, a < 180 ? HILL.steelDark : HILL.steel);
-    }
-    R(cx - 14, g - 10, 28, 10, HILL.granite);
+    prop("sculpture", [POLISHED], "ring", 51, 51, cx - 25, cy - 25, (gr) => {
+      for (let y = 0; y < 51; y++)
+        for (let x = 0; x < 51; x++) {
+          const dx = x - 25;
+          const dy = y - 25;
+          const d = Math.hypot(dx, dy);
+          if (d < 19.5 || d > 24.5) continue;
+          // Across the tube from inside (-1) to outside (1); the light from the top left.
+          const across = (d - 22) / 2.5;
+          const lit = ((-dx - dy) / (d * Math.SQRT2)) * across;
+          dot(gr, x, y, tone(POLISHED, lit > 0.55 ? 3 : lit > 0.1 ? 2 : lit > -0.4 ? 1 : 0));
+        }
+      dot(gr, 9, 11, tone(POLISHED, 3)), dot(gr, 10, 10, tone(POLISHED, 3)), dot(gr, 11, 9, tone(POLISHED, 3));
+    });
+    plinth(cx - 14, g - 16, 28, 16);
   }
-  // A granite block, rough-cut.
-  R(92 * TILE, 10 * TILE, 3 * TILE, 2 * TILE, HILL.granite);
-  for (let y = 10 * TILE + 4; y < g; y += 7) R(92 * TILE, y, 3 * TILE, 1, HILL.graniteDark);
-  R(92 * TILE, 10 * TILE, 3 * TILE, 2, HILL.graniteLight);
-  // A reclining bronze figure: a long body, a raised knee, a head on an elbow.
-  {
-    const x = 105 * TILE;
-    R(x, 10 * TILE + 4, 5 * TILE, 10, HILL.bronze);
-    R(x, 10 * TILE + 4, 5 * TILE, 2, HILL.bronzeLight);
-    R(x + 52, 10 * TILE - 8, 14, 14, HILL.bronze);
-    R(x + 4, 10 * TILE - 6, 10, 10, HILL.bronze);
-    R(x + 8, 10 * TILE + 14, 64, g - 10 * TILE - 14, HILL.granite);
-  }
-  // A tall figure, thin, arms up.
-  {
-    const x = 112 * TILE + 6;
-    R(x, 8 * TILE + 6, 4, g - 8 * TILE - 6, HILL.bronzeDark);
-    R(x - 1, 8 * TILE + 2, 6, 6, HILL.bronze);
-    R(x - 5, 8 * TILE + 10, 4, 2, HILL.bronzeDark);
-    R(x + 5, 8 * TILE + 10, 4, 2, HILL.bronzeDark);
-    R(x - 4, g - 6, 12, 6, HILL.granite);
-  }
-  // Two heads, side by side, on one plinth.
-  for (const dx of [0, 16]) {
-    const x = 121 * TILE + dx;
-    for (let k = 0; k < 18; k++) R(x + 2 + Math.round(Math.abs(k - 8) / 3), 10 * TILE + 4 + k, 12 - Math.round(Math.abs(k - 8) / 1.5), 1, HILL.bronze);
-  }
-  R(121 * TILE - 2, 10 * TILE + 22, 36, g - 10 * TILE - 22, HILL.granite);
-  // Up the bank: a stone column, and a figure with a raised arm.
-  R(186 * TILE + 2, 9 * TILE + 4, 2 * TILE - 4, 2 * TILE - 4, HILL.granite);
-  for (let y = 9 * TILE + 8; y < 11 * TILE; y += 6) R(186 * TILE + 2, y, 2 * TILE - 4, 1, HILL.graniteDark);
-  R(190 * TILE + 8, 7 * TILE + 4, 12, 4 * TILE - 4, HILL.bronze);
-  R(190 * TILE + 8, 7 * TILE + 4, 2, 4 * TILE - 4, HILL.bronzeLight);
-  R(190 * TILE + 4, 7 * TILE + 10, 20, 3, HILL.bronzeDark);
+  // A granite block, rough-cut: split along its top by a row of drill holes, the chisel's marks over its faces, a crack.
+  prop("sculpture", [PLINTH], "block", 48, 27, 92 * TILE, 10 * TILE + 5, (gr) => {
+    for (let y = 0; y < 27; y++)
+      for (let x = 0; x < 48; x++) {
+        let i = x < 2 ? 3 : x > 45 ? 1 : y > 24 ? 0 : 2;
+        if (i === 2 && hash(x, y, 5, 61) < 0.08) i = 1;
+        else if (i === 2 && hash(x, y, 7, 62) < 0.04) i = 3;
+        dot(gr, x, y, tone(PLINTH, i));
+      }
+    for (let x = 4; x < 46; x += 6) for (let y = 0; y < 4; y++) dot(gr, x, y, tone(PLINTH, y === 0 ? 0 : 1)), dot(gr, x + 1, y, tone(PLINTH, 3));
+    for (let k = 0; k < 9; k++) dot(gr, 30 + k, 8 + k * 2, tone(PLINTH, 0)), dot(gr, 30 + k, 9 + k * 2, tone(PLINTH, 0));
+  });
+  // A woman reclining along a granite plinth: a raised knee, the long body and its hip, her head propped on her arm.
+  prop("sculpture", [BRONZE, PLINTH], "reclining", 80, 27, 105 * TILE, 10 * TILE + 5, (gr) => {
+    const s = silhouette(80, 14);
+    s.oval(37, 9, 24, 3.5);
+    s.oval(30, 7, 9, 5);
+    s.limb(26, 8, 11, 1, 5);
+    s.limb(11, 1, 4, 10, 4);
+    s.rect(0, 11, 7, 2);
+    s.limb(58, 8, 71, 12, 3);
+    s.limb(71, 12, 68, 4, 3);
+    s.oval(64, 4, 4, 4);
+    for (let r = 5; r < 12; r++) s.mark(45, r, "s");
+    s.mark(20, 11, "x"), s.mark(21, 11, "x");
+    s.mark(66, 4, "x");
+    sculpt(gr, s.rows(), BRONZE);
+    for (let y = 13; y < 27; y++) for (let x = 8; x < 72; x++) dot(gr, x, y, tone(PLINTH, x < 10 ? 3 : x > 69 ? 1 : y === 13 ? 3 : y > 24 ? 0 : hash(x, y, 3, 63) < 0.1 ? 1 : 2));
+  });
+  // A tall, thin figure holding up the slab over it on its raised hands, on a small plinth.
+  prop("sculpture", [BRONZE, PLINTH], "tall", 16, 59, 112 * TILE, 8 * TILE + 5, (gr) => {
+    const s = silhouette(16, 55);
+    s.rect(2, 0, 3, 2);
+    s.rect(11, 0, 3, 2);
+    s.limb(3, 1, 5, 13, 2);
+    s.limb(12, 1, 10, 13, 2);
+    s.oval(8, 10, 2.5, 3);
+    s.rect(6, 13, 5, 17);
+    s.limb(7, 30, 6, 53, 2);
+    s.limb(9, 30, 10, 53, 2);
+    s.rect(5, 53, 3, 2);
+    s.rect(9, 53, 3, 2);
+    s.mark(8, 30, "x");
+    sculpt(gr, s.rows(), BRONZE);
+    for (let y = 55; y < 59; y++) for (let x = 2; x < 14; x++) dot(gr, x, y, tone(PLINTH, x === 2 ? 3 : x === 13 ? 1 : y === 55 ? 3 : y === 58 ? 0 : 2));
+  });
+  // Two heads in profile on one plinth, turned to each other.
+  prop("sculpture", [BRONZE, PLINTH], "two heads", 32, 27, 121 * TILE, 10 * TILE + 5, (gr) => {
+    const s = silhouette(32, 18);
+    s.oval(8, 9, 5.5, 7.5);
+    s.rect(13, 7, 2, 3);
+    s.rect(12, 12, 2, 2);
+    s.rect(5, 15, 6, 3);
+    s.mark(11, 7, "x"), s.mark(12, 11, "x");
+    const both = s.rows().map((row) => row.slice(0, 16) + [...row.slice(0, 16)].reverse().join(""));
+    sculpt(gr, both, BRONZE);
+    for (let y = 18; y < 27; y++) for (let x = 0; x < 32; x++) dot(gr, x, y, tone(PLINTH, x === 0 ? 3 : x === 31 ? 1 : y === 18 ? 3 : y === 26 ? 0 : 2));
+  });
+  // Up the bank: a column of granite drums, and a figure with one arm raised under the slab.
+  prop("sculpture", [PLINTH], "column", 28, 27, 186 * TILE + 2, 9 * TILE + 5, (gr) => {
+    for (let y = 0; y < 27; y++)
+      for (let x = 0; x < 28; x++) {
+        const edge = x < 3 ? 3 : x > 20 ? 1 : 2;
+        dot(gr, x, y, tone(PLINTH, y % 7 === 6 ? 0 : y % 7 === 0 ? Math.min(3, edge + 1) : edge));
+      }
+  });
+  prop("sculpture", [BRONZE, PLINTH], "raised arm", 16, 59, 190 * TILE + 6, 7 * TILE + 5, (gr) => {
+    const s = silhouette(16, 55);
+    s.rect(9, 0, 3, 2);
+    s.limb(10, 1, 9, 14, 2);
+    s.oval(6, 10, 2.5, 3);
+    s.rect(4, 13, 6, 17);
+    s.limb(4, 14, 2, 26, 2);
+    s.limb(5, 30, 4, 53, 2);
+    s.limb(8, 30, 9, 53, 2);
+    s.rect(3, 53, 3, 2);
+    s.rect(8, 53, 3, 2);
+    sculpt(gr, s.rows(), BRONZE);
+    for (let y = 55; y < 59; y++) for (let x = 1; x < 13; x++) dot(gr, x, y, tone(PLINTH, x === 1 ? 3 : x === 12 ? 1 : y === 55 ? 3 : y === 58 ? 0 : 2));
+  });
 }
+
+/** A granite plinth, lit on its top and left, its foot in shade. */
+function plinth(x: number, y: number, w: number, h: number) {
+  prop("sculpture", [PLINTH], `plinth ${w}x${h}`, w, h, x, y, (gr) => {
+    for (let r = 0; r < h; r++) for (let i = 0; i < w; i++) dot(gr, i, r, tone(PLINTH, i === 0 ? 3 : i === w - 1 ? 1 : r === 0 ? 3 : r === h - 1 ? 0 : 2));
+  });
+}
+
 
 /** The old quarry: its faces cut back in benches behind, lighter on each bench's top, drill marks down them; the pond in it, the sheep's knolls. */
 function quarry() {

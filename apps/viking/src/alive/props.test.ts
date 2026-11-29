@@ -29,7 +29,7 @@ const EXPECTED: Record<string, string[]> = {
   slottet: ["barrier", "baluster", "rail tube"],
   holmenkollen: ["post", "chair"],
   akerselva: ["log"],
-  ekeberg: ["rail tube", "lamp old", "tram"],
+  ekeberg: ["rail tube", "lamp old", "tram", "sculpture"],
   nabolaget: ["lamp old", "plank wall", "rail bars", "post", "tram"],
   vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant"],
   korketrekkeren: ["light pole"],
