@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { target, view } from "@larshansen/pixelkit/paint";
+import { ctx, target, view } from "@larshansen/pixelkit/paint";
 import { TILE } from "@larshansen/pixelkit/config";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { TINT } from "@larshansen/pixelkit/paint";
@@ -17,7 +17,7 @@ import type { LevelDef, View } from "../levels/types";
 import { FIELD_SHARE, areaRecorder, backdropBand, colourBlind, deltaE, levelFields, levelPaint, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
 import { airOf, hazeOf } from "./haze";
 import { drawEnemy, drawShot } from "./pickups";
-import { eyes, lastShape, outlined } from "./sprite";
+import { eyes, forgetShapes, freshRings, lastShape, outlined } from "./sprite";
 import { LEANS, leanFor } from "../alive/glamour";
 import { drawnLook } from "../alive/natural";
 import { RIM as HIM_RIM, RIM_ALPHA } from "./feel";
@@ -47,6 +47,28 @@ const MIN_DELTA = 10;
 /** A body and the red outline round it (order 22): by day, and as someone who cannot tell red from green sees them. */
 const OFF_OUTLINE = 20;
 const OFF_OUTLINE_BLIND = 10;
+
+/**
+ * This file leaves things as it found them (order 50). The enemy palette's walk draws every enemy through `outlined` on a stand-in
+ * document, and each outline is noted for the frame's glow after dark (`invaders` in `./sprite`) and its shape kept. Until order 50
+ * the stand-in went when that walk's tests ended and the outlines stayed noted: `night.test.ts`, run after this file in one process,
+ * drew the lane's dark, whose glow over the dark walks the noted outlines, and made their glow with no document ("document is not
+ * defined"); alone and in the full suite another file had forgotten them first. Now what was noted and kept goes with the stand-in
+ * (`standInGone`), and at the end the view and the drawing target the file's tests set are put back as they were.
+ */
+const before = { document: (globalThis as { document?: unknown }).document, view: { ...view }, target: ctx() };
+function standInGone() {
+  freshRings();
+  forgetShapes();
+  const g = globalThis as { document?: unknown };
+  if (before.document === undefined) delete g.document;
+  else g.document = before.document;
+  leanFor("");
+}
+afterAll(() => {
+  Object.assign(view, before.view);
+  target(before.target);
+});
 
 /** A canvas context that draws nothing: `outlined` paints its sprites on these, and the test reads what it noted. */
 const fakeCtx = () => ({ fillStyle: "", globalCompositeOperation: "source-over", globalAlpha: 1, fillRect() {}, drawImage() {} });
@@ -144,10 +166,7 @@ describe("what can hurt him: the enemy palette", () => {
     }
   }, 120_000);
 
-  afterAll(() => {
-    delete (globalThis as Record<string, unknown>).document;
-    leanFor("");
-  });
+  afterAll(standInGone);
 
   // Order 27 (ADR 0050): the glamour. Every level's lean is the glamour's colours and nothing else, and every level has one.
   test("every level leans its invaders within the glamour's family: its two neons and its bodies' plum are the family's", () => {
