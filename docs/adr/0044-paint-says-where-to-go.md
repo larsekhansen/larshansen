@@ -159,3 +159,8 @@ coin's copper under an evening sky, named as the levels' are. And it holds the p
 far, mid and near layers drawn at five places under each sky record the same fills and copies as by day (a level's own dark and its lights
 come after the passes and are held by `render/lights.test.ts`). Shown to fail on a far drawing planted under the night sky only. Windows in a
 far piece are single panes with dark between them: a lit row of them reads as the paint.
+
+## Amended by order 52 (29 November 2026): Rådhuset's bells are bronze
+The named exception "Rådhuset's bells and the clock hand" is the clock hand alone now: order 52 drew the carillon's bells in bronze, as a
+carillon's are (`levels/radhuset.ts`, `bellShape`), 12 or more off every role, where their gold was 7 from the paint's yellow. Their yokes are
+what he stands on, and the page paints them as before. `render/palette.test.ts` names the gold for the clock hand only.

@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 29 November 2026: order 51 reviewed and merged (PR #99). Change this file in the same change that makes it wrong.
+As of 29 November 2026: order 52 built on branch `palace-and-rest`, waiting for review; order 51 reviewed and merged (PR #99). Change this file in the same change that makes it wrong.
 
 ## Status
 
@@ -8,14 +8,25 @@ As of 29 November 2026: order 51 reviewed and merged (PR #99). Change this file 
 |---|---|
 | Date | 29 November 2026 |
 | Last live | Order 51, the plainest things, PR #99 (reviewed and merged on 29 November); before it orders 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 52, the palace and the rest (branch `palace-and-rest`, not pushed) |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 25 % used when order 51 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 51, the plainest things** (`orders/51-the-plainest-things.md`; ADR 0051 and 0043 amended), reviewed, merged and live (PR #99, 29 November). Nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything drawn looked
+**Order 52, the palace, and the rest of the plain things** (`orders/52-the-palace-and-the-rest.md`; ADR 0051 and 0044 amended), built on branch
+`palace-and-rest`, waiting for the planner's review. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed.
+What order 51 left at 2, redrawn as pieces kept and copied while on the screen: Slottet's palace as the building it is (pale yellow plaster lit
+from the top left, pavilions and the middle standing forward, a rusticated ground floor, framed windows, the cornices, the portico's columns and
+great door, the giant order over the balcony and the pediment with the flagpole on its apex, a low slate roof; every ledge where it was), the
+square in front gravel with two lamp posts, the eight town houses and the hotel on the corner each its own house (no two neighbours alike, no
+names); Holmenkollen's tower (a steel frame with a glazed room on top and snow on its girders), the start hut, the inrun on its braced truss and a
+judges' box; Rådhuset's bells in bronze, sized by their notes, with their yokes and clappers; Stortinget's trains in a livery of the game's own,
+one piece each under a clip, with a destination board (DEPOT, EKEBERG) and no line's number; the riveter's bolt, the slinger's stone, the
+squirrel's cone and the brown cheese. Each item, done or not, with its measures: `apps/viking/tools/review/o52/after.md`.
+
+**Order 51, the plainest things** (`orders/51-the-plainest-things.md`; ADR 0051 and 0043 amended), reviewed, merged and live (PR #99, 29 November). Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything drawn looked
 at once on one table (`apps/viking/tools/review/o51/before.md`: the figures' 129 sheets, and every level's own set pieces in place at 390 x 844
 by day and under its sky), marked and ranked; from the top, as pieces kept and copied or a figure's own frames: Gamlebyen's stave-built
 market hall and stall (the props kit's dragon heads on its ridge) and its two longships at the quay, Vigeland's fountain's six giants,
@@ -216,6 +227,12 @@ holds every material to a sixth of the figures' contrast, and Akershus's fortres
 whether figures stand out there on a phone is still for Lars.
 
 ## Next
+
+Order 52 left (`apps/viking/tools/review/o52/after.md`): none of it seen on a real phone or at speed; whether the palace reads as Slottet, the
+town houses as Karl Johan's, the bronze bells as better than the gold ones (they were the brightest things in the level), the trains' livery
+and boards, and the shots at a glance, are for Lars; Stortinget, the theatre and the University at Slottet left at 2 (public buildings, their
+windows' grids repeat); the slinger's stone and the squirrel's cone at the limit of their size; the other 2s of the table as order 51 named
+them. The page of every figure can be published again (seven new sheets, eight changed).
 
 Order 51 left (`apps/viking/tools/review/o51/after.md`): none of it seen on a real phone or at speed; whether the market hall reads as a
 stave-built hall and its stall's stockfish as fish, whether the fountain's giants read as Vigeland's, the moose as a moose, the plough

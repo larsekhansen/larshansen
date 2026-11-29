@@ -479,6 +479,24 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   slate upside down) since the level was built, and nobody marked it, because every look since asked about tones and detail. *Ask whether a
   set piece's outline is the thing's before asking how it is shaded.*
 
+- **A building that was never a prop has no old props to stand against** (order 52): the props test holds a level's props no nearer any role
+  than its flat props were, or than 10, and Slottet's palace, drawn in rectangles since the level was built, came in at 5 from a coin's glint
+  (its cream always was). Its old colours went into the test's table, as the nest rocks' had: the bound is the old drawing, not a new
+  allowance. *When scenery becomes a prop, give the test its old colours before reading its failures.*
+- **A picture taken before the build is not the change** (order 52): a batch of the shots in place was taken from the branch's preview before
+  the shots' edit was built, and showed nothing new; comparing it with origin/main's found no difference where one was meant. *Build, then
+  shoot; and compare the pair before looking at it.*
+- **One dark pixel in a small round thing is an eye** (order 52, after order 51's two marks): a crack drawn as one near-black pixel in the
+  middle of the slinger's stone made it an eyeball inside its outline. *In anything under ten pixels, a dark mark goes to an edge or not at all.*
+- **A crop at the wrong scale hides what is there** (order 52): a train's door looked unlit in a crop of a sheet made at half size; the full
+  picture at sixteen times showed its panes lit. *Crop from the picture itself, at the scale it was taken, before believing a fault.*
+- **A light registered over a box lights the box, not the drawing** (order 52): the brown cheese registers a soft light over its 12 x 7
+  after dark; drawn as a block with a notch cut from its top, the light showed in the notch's empty corners as grey pixels beside it.
+  *When a drawing stops filling its box, look at it after dusk and register its light over what is drawn.*
+- **A thing hidden column by column can still be one piece** (order 52): the trains were left in rectangles for three rounds because a
+  platform, a tunnel or the slot hides them a column at a time; a clip of the rectangles that show, the piece copied once under it, does the
+  same (Ekeberg's tram had shown the way). *Ask whether a clip can do what a loop of columns does.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

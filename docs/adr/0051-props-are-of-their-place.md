@@ -102,3 +102,25 @@ Two things were added to the kit for it: `silhouette` and `sculpt` (DESIGN's "Pr
 animal's body or a boulder is lit from the top left by its own outline; and the dragon head is kept by its carving's tones. The props test
 holds every new piece as it holds the rest (Østensjøvannet's nest rocks' old colours added to its table): warm wood, lit bronze and the
 copper's own green were weathered toward grey where they came within 10 of a coin's copper or the paint's teal.
+
+## The palace and the rest (order 52, 29 November 2026)
+Order 52 (`docs/games/orders/52-the-palace-and-the-rest.md`) redrew, by these rules and as pieces kept and copied while on the screen, what
+order 51 left at 2 (`apps/viking/tools/review/o52/after.md`): Slottet's palace (the building it is: plaster lit from the top left, its
+pavilions and middle standing forward, the portico and the giant order, the pediment and the flagpole on its apex, a low slate roof; every
+ledge he stands on where it was), its square (gravel, from the textured set) with two lamp posts of the old town's cast iron, its eight town
+houses and the hotel on the corner (no two neighbours alike; no shop's or hotel's name), Holmenkollen's tower, start hut, inrun and a judges'
+box, Rådhuset's bells (bronze, sized by their notes), Stortinget's trains, and the riveter's bolt, the slinger's stone, the squirrel's cone
+and the brown cheese by their own frames. What was decided with it:
+- **A building that was scenery drawn flat takes its old colours into the props test's table** (`OLD` in `alive/props.test.ts`) when it
+  becomes a prop, as Østensjøvannet's nest rocks did in order 51: the rule stays "no nearer any role than its flat drawing was, or than
+  10". Slottet's palace was always 5 from a coin's glint (its cream), Holmenkollen's jump's darkest steel 8.7 from his helmet, Stortinget's
+  trains' lit windows the kit's lamp, 7.7 from the paint; the new drawings keep to those bounds and to 10 everywhere else.
+- **The trains are pieces after all** (this record's "Not chosen" said they could not be for the clipping): one piece a train, copied under
+  a clip of the rectangles that show of it over the platforms' edges, at the tunnel mouths and down into the slot, as Ekeberg's tram is held
+  at its stop (order 31). Their livery is the game's own (a warm grey-white, a band of bottle green), the line's red stripe gone with the
+  line's number; a destination board says DEPOT for the local, as the sign on platform 2 says it goes, and EKEBERG for the express, a
+  station of the game's own line. No real line's number.
+- **A building's panes are lit only while it is on the screen**, so the night costs nothing where it is not; a band of panes lights some of
+  them, not all (a lit row reads as the paint).
+- **What is thrown keeps its size.** The bolt now reads as a bolt (a head on a threaded shank); the stone and the cone, four to six pixels
+  inside a two-pixel outline, have no room for more than their shape and a lit side: said, and left, as the order allowed.

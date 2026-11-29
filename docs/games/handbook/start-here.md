@@ -1,6 +1,6 @@
 # Start here
 
-State as of 29 November 2026: order 51 reviewed and merged (PR #99). Check `git log` and [`roadmap.md`](roadmap.md)
+State as of 29 November 2026: order 52 built on branch `palace-and-rest`, waiting for review; order 51 reviewed and merged (PR #99). Check `git log` and [`roadmap.md`](roadmap.md)
 before trusting any of it.
 
 ## What this is
@@ -67,6 +67,7 @@ in your testing." [`playbook.md`](playbook.md) has the steps.
 | 49 the tame glamours | #97 | The four looks order 48 named given a glamour of Loki's own (the fox his wig, the cat his leopard print, the wasp lit wings and deely boppers, the ring-throwers a boa flung as they wind up); glammed against natural measured on a look's own pixels in every level, no look named; Langkaia louder from feel's file (LOKI on a billboard on the Opera's roof, the saunas in neon); order 48's drawing looked at again on a phone. Drawing only |
 | 50 steady glows | #98 | After dark every invader's glow one colour through its beat (it was each frame's commonest neon: the gulls', the crows', the salmon's, the sledgers', the braziers', the plough's and others' changed with the frame, with reduced motion too), held by three tests (ADR 0050 amended); `render/night.test.ts`'s neighbour mended at its root; Frognerseteren's dragon heads that read as birds on poles redrawn as carved dragons; the opening card's button always in reach on a phone on its side (ADR 0043 amended). Drawing only |
 | 51 the plainest things | #99 | Everything drawn on one table, and what had become the plainest redrawn: Gamlebyen's market hall and longships, Vigeland's fountain's giants, the moose, the plough parked, Ekeberg's sculptures and restaurant, Akershus castle's buildings and hoist, Østensjøvannet's nest rocks; `sculpt` in the props kit; the opening card's button upright on a short phone with a notch. Drawing only |
+| 52 the palace and the rest | (branch `palace-and-rest`) | What order 51 left at 2: Slottet's palace as the building it is (its portico, giant order and pediment, a low slate roof), its square gravel with lamps, its town houses and the hotel each its own house; Holmenkollen's tower, inrun and judges' box; Rådhuset's bells in bronze by size; Stortinget's trains in a livery of the game's own with a destination board; the bolt, the stone, the cone and the cheese. Drawing only |
 | 31 loose ends and a second look | #79 | The cards under the header with a mouse; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline in the dark; reduced motion held by drawing every path; Stortinget's shafts kept and copied; every word in both languages, held by a test; the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn |
 
 **The single most important fact:** nothing has been judged by a person at speed or on a real
@@ -92,7 +93,7 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
   here.
 - **ADR 0035**: the viking game's first script must stay under 60 kB gzipped; the build fails
   over it. New drawing goes in lazy chunks, and a new module is named in `vite.config.ts` (one it is not told about lands in the
-  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and after order 49; 56.08 on order 50's branch, 56,014 bytes by GNU gzip, 29 more than order 49's; 56,023 on order 51's branch, 9 more).
+  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and after order 49; 56.08 on order 50's branch, 56,014 bytes by GNU gzip, 29 more than order 49's; 56,023 on order 51's branch, 9 more; 56,026 on order 52's branch, 3 more: the chunks' hashed names).
 - **ADR 0044**: colour means something. Yellow paint on a top edge is "stand here" and nothing
   else is that yellow; red outline hurts; pale blue outline is harmless; cyan corners are "use";
   violet is "hit now". `render/palette.test.ts` enforces it.
