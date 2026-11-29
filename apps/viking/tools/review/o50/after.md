@@ -174,7 +174,20 @@ in `o50/main`, built into `o50/dist-main` and served on 5184, the branch's build
 - **Front page**: the 28 pictures **28 of 28 byte-identical** (`docs/games/handbook/scripts/frontgate.sh` against
   `/tmp/shots-before-jernhaugen`, the front page built from the branch; the kit is untouched).
 - **Pictures of every level** (`cmp.sh`, `diffsum.py`): every place of order 48's look-first table from both builds (200 on its side by day,
-  under its sky and natural; 124 upright by day and under its sky) and every day place on its side again at night (76): CMPPICTURES
+  under its sky and natural; 124 upright by day and under its sky) and every day place on its side again at night (76), 400 pictures:
+  **362 byte-identical**; the 38 that differ, each where a steadied glow or the dragon heads stand (one box of about 1,500 pixels a figure
+  on its side, about 375 upright: the glow round it), `work/diffsum.txt`:
+  - **By day**: Korketrekkeren upright at its start (the dragon heads, 129 px), and Nordmarka at column 180 on its side and upright (its
+    squirrel's glow over the level's own dark under the trees, which is there by day too). Every other picture by day and every natural
+    one byte-identical.
+  - **Under the level's own sky** (evening, twilight, night): Bjørvika's crow, Ekeberg's crow, Korketrekkeren's sledger (and upright at
+    its start the dragon heads in the evening), Langkaia's gull at columns 120 and 180, Gamle Oslo's crow, Nordmarka's squirrel,
+    Østensjøvannet's three nesting gulls.
+  - **At night**: Akershus's brazier and crow (columns 0, 60, 240), Bjørvika's crow, Bygdøy's gull, Ekeberg's crow, Holmenkollen's crow,
+    Korketrekkeren's sledger, Langkaia's gull, Gamle Oslo's crow, Nordmarka's squirrel, Østensjøvannet's nesting gulls, Rådhuset's gull
+    (half under the bar), Slottet's gulls at columns 60, 120 and 180, Vigelandsparken's crow (at the bar's foot).
+  Akerselva, Gamlebyen, Stortinget and the encore: every picture byte-identical (no steadied figure in view there; the encore's jaws come
+  only in the fight). A sample at three times, origin/main on the left: `shots/places-differ-3x.png`.
 - **LEVELS.html's pictures** (`tools/pictures.ts`): origin/main's build reproduces all 23 committed ones byte for byte; from the branch's
   two changed and were committed: `10-nabolaget` (its crow at night glows in its plum where that frame glowed its mantle's lighter pink) and
   `13-korketrekkeren` (the dragon heads). Their alt texts say so. The FACTS block, rerun, is unchanged.
@@ -186,7 +199,10 @@ in `o50/main`, built into `o50/dist-main` and served on 5184, the branch's build
   build; the maze's list on its side from the build before the card was widened, a rule on `.card.story` alone).
 - **Reduced motion**: nothing new moves. The glows were the only thing here that changed with reduced motion (it does not now); the card's
   button does not move as the words scroll; the dragon heads are still.
-- **The suite's time** (`suite.sh`: the branch and origin/main in turn, alone, the preview servers stopped): SUITETIME
+- **The suite's time** (`suite.sh`: the branch and origin/main in turn, alone, the preview servers stopped), three times each:
+  the branch 277.3, 279.3 and 276.4 s, origin/main 269.5, 283.4 and 279.7 s the same hour (a third pair run as the first pair differed by
+  8 s): a mean of 277.7 s against 277.5 s; 557 tests against 554. The three changed test files alone, twice each: 31.3 and 30.5 s against
+  29.7 and 29.5 s (+1.3 s).
 
 ## For Lars to judge
 
@@ -208,7 +224,8 @@ in `o50/main`, built into `o50/dist-main` and served on 5184, the branch's build
   (blue to green), Bygdøy's gull (mostly orange to plum), the crows (mostly the plum's light to plum), the brazier (mostly plum to magenta).
   Night pictures differ there; by day nothing.
 - **The palette test's walk sets the frames' clock now** (it was left wherever the last file had put it), so it sees every flyer's beat,
-  not one frame of it. Every rule it holds passes on the new frames. Its time: see the measures.
+  not one frame of it. Every rule it holds passes on the new frames. With the glow's records, the three changed files take about 1.3 s
+  more (see the measures).
 - **Item 2's other names**: the order named `warning`, `palette`, `upright` and `props`' tests; `palette.test.ts` alone before
   `night.test.ts` reproduces it; on origin/main `warning`, `upright` and `props` each before `night.test.ts` pass (9, 6 and 10 tests), `palette` before it fails three of 32.
 - **The lights' pass, keyed by place**: its first form called two pieces at one place (a bolt's strokes) a change and a light that moves a
