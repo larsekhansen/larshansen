@@ -748,36 +748,41 @@ export const carvedWood = (carved: string, logs: string): Stuff => ({ name: "car
 /** Ski wood: the hickory of an old pair of wooden skis, tarred underneath. */
 export const skiWood = (wood: string): Stuff => ({ name: "ski wood", ramp: [mix(wood, INK, 0.45), mix(wood, INK, 0.2), wood, mix(wood, WHITE, 0.25)] });
 
-/** A dragon head at a ridge's end, 16 x 20: its neck rising off the ridge and curving out, its jaws open, a crest, an eye. */
+/**
+ * A dragon head at a ridge's end, 18 x 20, as the dragon style carves them (order 50, redrawn: order 48's was a neck a pixel or two
+ * thin with a small head, which at a phone's size read as a bird on a pole): a thick neck growing out of the ridge's end and leaning
+ * out, a long head with its jaws open, the upper jaw's tip curled up, a tongue curling out between them, an eye, and a crest curling
+ * back off its crown; lit from the top left, its underside in shade (the digits are the carving's tones, 1 its shade to 3 its lit side).
+ */
 const DRAGON = [
-  ".........33.....",
-  "........3221....",
-  ".......32222....",
-  ".......322o2222.",
-  ".......322222223",
-  ".......221...111",
-  ".......22.......",
-  ".......22...2221",
-  "......322..2111.",
-  "......2211111...",
-  ".....322........",
-  ".....22.........",
-  "....322.........",
-  "....22..........",
-  "...322..........",
-  "...22...........",
-  "..322...........",
-  "..221...........",
-  ".3221...........",
-  "3221............"
+  "...3333...........",
+  "..32..32..........",
+  "..3...3223.....33.",
+  "......32o2333332..",
+  "......3222222222..",
+  "......32221111111.",
+  "......3221...333..",
+  "......3221..3.11..",
+  "......322222222...",
+  "......32221111....",
+  ".....32221........",
+  ".....3222.........",
+  "....32221.........",
+  "....3222..........",
+  "...32221..........",
+  "...3222...........",
+  "..32221...........",
+  "..3222............",
+  ".322221...........",
+  "3222221..........."
 ];
 /** Draws a dragon head with its neck's foot at (x, y), looking out the way `facing` says. */
 export function dragonHead(s: Stuff, x: number, y: number, facing: 1 | -1) {
-  put("dragon head", [s], facing > 0 ? "r" : "l", 16, 20, facing > 0 ? x : x - 15, y - 20, (g) =>
+  put("dragon head", [s], facing > 0 ? "r" : "l", 18, 20, facing > 0 ? x : x - 17, y - 20, (g) =>
     DRAGON.forEach((row, r) =>
       [...row].forEach((ch, c) => {
         if (ch === ".") return;
-        dot(g, facing > 0 ? c : 15 - c, r, ch === "o" ? INK : T(s, Number(ch) - 1));
+        dot(g, facing > 0 ? c : 17 - c, r, ch === "o" ? INK : T(s, Number(ch)));
       })
     )
   );
