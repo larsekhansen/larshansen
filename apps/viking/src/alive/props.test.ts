@@ -30,7 +30,7 @@ const EXPECTED: Record<string, string[]> = {
   radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell"],
   slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand", "storting", "theatre", "university", "statue"],
   holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box"],
-  akerselva: ["log"],
+  akerselva: ["log", "station hall", "workshop", "chimney", "dam", "silo", "weaving mill", "smithy", "anvil", "footbridge", "arch bridge", "flume", "chain bridge", "wooden house"],
   ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant"],
   nabolaget: ["lamp old", "plank wall", "rail bars", "post", "tram"],
   vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant"],
@@ -56,15 +56,17 @@ const OLD: Record<string, string[]> = {
   akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3)],
   radhuset: [...lamp, METAL.castIron, PAINT.ferryWhite, PAINT.ferryShade, PAINT.ferryRed, GLASS.pane, WHITE, INK, METAL.pipe, mix(METAL.pipe, WHITE, 0.35), METAL.rail, PAINT.tbane, mix(PAINT.tbane, WHITE, 0.4)],
   // Since order 52 with the palace as it was drawn flat before (its plaster, the light of its window cornices, its trim, glass, slate,
-  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been. Since order 53 with Stortinget, the
-  // theatre and the University as they were drawn flat (Stortinget's yellow brick and its courses, the lintel grey of its dome's rim and
-  // the statues' plinths, the theatre's courses and columns' shade, the statues' copper): none nearer a role than the palace's were.
-  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney, FACADE.storting, FACADE.stortingDark, MASONRY.lintel, mix(FACADE.palace, INK, 0.07), mix(FACADE.palace, INK, 0.15), mix(PAINT.trim, INK, 0.15), METAL.copperDark, METAL.copper],
+  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been. (Order 53's Stortinget, theatre and
+  // University keep inside these bounds as they are, so their old flat colours, the statues' copper 7 from the paint's teal among them,
+  // were not added: the bound stays the stricter.)
+  slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney],
   // The chairlift's chairs as they were before order 32: a red seat lit on top, the hanger, back and footrest in the cable's grey.
   // Since order 52 with the jump as it was drawn flat before (its tower's, the inrun's and the hut's colours: the darkest steel is
   // 8.7 from his helmet, as the jump's deck and lift frame always were).
   holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire, ICY.steel, ICY.steelShade, ICY.steelDark, ICY.crust, ICY.groove, PAINT.red, PAINT.redLine, PAINT.trim, GLASS.farWindow, WHITE],
-  // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring.
+  // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring. (Order 53's mills,
+  // dam, silo, smithy, bridges, flume and Vaterland's houses keep inside the logs' bounds, so their old flat colours were not added:
+  // Vaterland's ochre house is a paler ochre for it, its old paint 2.2 from a coin's gold.)
   akerselva: [RIVER.log, RIVER.logLight, mix(RIVER.log, INK, 0.25), RIVER.logEnd, RIVER.logRing],
   // Since order 52 with the trains as they were drawn a column at a time (their body, shade, band, doors, the lamp-lit windows, the
   // bogies, the red stripe, the line's roundel and its number): the lit windows are the kit's lamp, 7.7 from the paint.

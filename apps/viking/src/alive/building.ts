@@ -134,7 +134,7 @@ export function sash(p: Pen, k: Sash, x: number, y: number, w: number, h: number
       const down = !inside(i, j + 1);
       if (up || left) c = right ? T(k.frame, 1) : T(k.frame, 3);
       else if (right || down) c = T(k.frame, 1);
-      else if (o.panes && ((i - 1) % o.panes === 0 || (j - 1) % (o.panes + 1) === 0)) c = T(k.frame, 2);
+      else if (o.panes && (i % o.panes === 0 || j % (o.panes + 1) === 0)) c = T(k.frame, 2);
       else if (!o.panes && o.mullion !== false && w >= 5 && i === Math.floor(w / 2)) c = T(k.frame, 2);
       else if (o.transom !== undefined && j === o.transom) c = T(k.frame, 2);
       else if (!inside(i, j - 2) || !inside(i + 2, j)) c = T(k.glass, 0);

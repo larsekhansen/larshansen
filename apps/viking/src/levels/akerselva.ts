@@ -2,7 +2,7 @@ import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { carrierShown, orbitAngle, type CarrierDef, type Orbit, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
-import { ENEMY, FIRE, GLASS, INK, LAND, LAMP, METAL, PAINT, PALETTE, PLANTS, RIVER, ROOF, STONE, WHITE } from "@larshansen/pixelkit/palette";
+import { ENEMY, FACADE, FIRE, GLASS, INK, LAND, LAMP, METAL, PAINT, PALETTE, PLANTS, RIVER, ROOF, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { STOVE_SMOKE, smoke } from "@larshansen/pixelkit/props";
 import { rampHeight, type Ramp, type TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Zone } from "@larshansen/pixelkit/zone";
@@ -18,7 +18,8 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { NEON_B, glam } from "../alive/glamour";
 import { EDGE, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
-import { dot, prop, tone, type Grid, type Stuff } from "../alive/props";
+import { CONCRETE, WOOD, dot, painted, prop, tone, type Grid, type Stuff } from "../alive/props";
+import { ashlar, brickwork, chimneyStack, pen, sash, voussoirs, type Sash } from "../alive/building";
 
 // Level 6, rune A: Akerselva. A summer's day, down the river from Nydalen to Vaterland, the only
 // level that goes downhill all the way: three terraces, each a stretch of river with a fall at its
@@ -548,107 +549,254 @@ function riverBehind(c0: number, c1: number, row: number, t: number) {
 }
 
 
-/** Myrens verksted: a workshop hall in brick behind the path, its sawtooth roof, paired windows, a great arched gate, a chimney. */
-function verksted(t: number) {
-  const x = 41 * TILE;
-  const w = 13 * TILE;
-  const base = T1 * TILE - 18;
-  const h = 54;
-  const top = base - h;
-  R(x, top, w, h, RIVER.brick);
-  for (let y = top + 3; y < base; y += 4) R(x, y, w, 1, RIVER.brickLine);
-  // The sawtooth roof: north lights, each a slope and a strip of glass.
+// --- The river's old industry (order 53) ----------------------------------------------------------------------------------------
+// What stood in rectangles beside the wheel and the logs, which are drawn pixel by pixel, brought up to them as pieces of the props
+// kit kept and copied while each is on the screen (they were drawn wherever he stood): old industry on the calm side of the theme
+// (ADR 0058). Red brick in its courses over a plinth of cut stone, with arched iron windows of small panes under sandstone or brick
+// arches; the chimneys banded in iron, black with soot at their crowns (`chimneyStack`); the dam's cut stone wet and mossed under its
+// spout, its sluice of timber and iron; the silo's three concrete bins shaded as round, the lifts of their formwork and the weather's
+// stains running down them; the smithy's stone and slate and its anvil; the bridges and the flume in wet timber on braced trestles;
+// Aamodt bru's towers of cut stone and its chains link by link; Vaterland's wooden houses in painted boards under red tiles; the
+// T-bane's glass at Nydalen in its steel frame with the sky in it. Every ledge is the map's and where it was; nothing new moves.
+
+/** The mills' red brick: its deepest shade, the joints, the face, the light. */
+const MILL_BRICK: Stuff = { name: "mill brick", ramp: [mix(RIVER.brick, INK, 0.38), RIVER.brickLine, RIVER.brick, mix(RIVER.brick, WHITE, 0.16)] };
+/** Brick laid later in an old opening, a shade darker. */
+const INFILL: Stuff = { name: "infill brick", ramp: [mix(RIVER.brickDark, INK, 0.35), mix(RIVER.brickDark, INK, 0.15), RIVER.brickDark, mix(RIVER.brickDark, RIVER.brick, 0.6)] };
+/** The sandstone of the arches, sills, bands and cornices. */
+const SANDSTONE: Stuff = { name: "sandstone", ramp: [mix(RIVER.sandstone, INK, 0.4), mix(RIVER.sandstone, INK, 0.2), RIVER.sandstone, mix(RIVER.sandstone, WHITE, 0.3)] };
+/** Cast iron: the windows' frames and bars, the chimneys' bands and soot, the sluice's posts, the chains. */
+const IRON: Stuff = { name: "mill iron", ramp: [mix(METAL.castIron, INK, 0.3), METAL.castIron, mix(METAL.castIron, WHITE, 0.14), mix(METAL.castIron, WHITE, 0.26)] };
+/** The mills' glass, dark with the sky's glint. */
+const MILL_GLASS: Stuff = { name: "mill glass", ramp: [mix(RIVER.millWindow, INK, 0.3), RIVER.millWindow, mix(RIVER.millWindow, WHITE, 0.3)] };
+/** Cut stone: the dam, the plinths, the smithy, the bridge's towers. */
+const CUT_STONE: Stuff = { name: "cut stone", ramp: [mix(STONE.dark, INK, 0.25), STONE.dark, STONE.base, mix(STONE.light, WHITE, 0.2)] };
+/** The silo's concrete (the old drawing's grey-white), its weather. */
+const SILO_CONCRETE: Stuff = { name: "silo concrete", ramp: [mix(mix(PAINT.trim, STONE.base, 0.3), INK, 0.32), mix(mix(PAINT.trim, STONE.base, 0.3), INK, 0.16), mix(PAINT.trim, STONE.base, 0.3), mix(mix(PAINT.trim, STONE.base, 0.3), WHITE, 0.25)] };
+/** Wet timber, the wheel's own oak: the flume, the bridges, the sluice, the gate. */
+const TIMBER: Stuff = { name: "wet timber", ramp: [RIVER.wheelDark, RIVER.wheel, RIVER.wheelLight, mix(RIVER.wheelLight, WHITE, 0.12)] };
+/** Red clay tiles, and slate. */
+const AK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)] };
+const AK_SLATE: Stuff = { name: "slate", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.12)] };
+/** The workshop's sawtooth roof, in zinc. */
+const ZINC: Stuff = { name: "zinc", ramp: [mix(ROOF.sawTooth, INK, 0.35), mix(ROOF.sawTooth, INK, 0.15), ROOF.sawTooth, mix(ROOF.sawTooth, WHITE, 0.2)] };
+/** Nydalen's glass and its steel. */
+const HALL_GLASS: Stuff = { name: "station glass", ramp: [mix(GLASS.foyer, INK, 0.2), GLASS.foyer, mix(GLASS.foyer, WHITE, 0.25), mix(GLASS.foyer, WHITE, 0.5)] };
+const HALL_STEEL: Stuff = { name: "station steel", ramp: [mix(GLASS.foyerMullion, INK, 0.35), mix(GLASS.foyerMullion, INK, 0.15), GLASS.foyerMullion, mix(GLASS.foyerMullion, WHITE, 0.3)] };
+/** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, as order 51 found). */
+const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
+
+/** Myrens verksted: a workshop hall in red brick behind the path under its sawtooth roof of zinc and north lights, arched iron windows in pairs, the great gate in its arch of sandstone, a board over it with no name. */
+const VERK = { x: 41 * TILE, w: 13 * TILE, base: T1 * TILE - 18, top: T1 * TILE - 72 };
+/** Its windows (their left edges), in pairs either side of the gate. */
+const VERK_WINDOWS: number[] = [];
+for (let k = VERK.x + 8; k + 16 < VERK.x + VERK.w - 4; k += 34) if (Math.abs(k - (VERK.x + VERK.w / 2 - 10)) >= 20) VERK_WINDOWS.push(k, k + 9);
+
+function verkstedFront(g: Grid) {
+  const { x, w, base, top } = VERK;
+  const p = pen(g, x - 2, top - 12);
+  const win: Sash = { frame: IRON, glass: MILL_GLASS, wall: MILL_BRICK };
+  // The sawtooth roof: each tooth a slope of zinc rising to its ridge (its seams every four pixels, lit along its top) and, under the
+  // ridge, the north light's steep face of glass in its iron bars.
   for (let k = 0; k < w; k += 26)
     for (let j = 0; j < 12; j++) {
-      R(x + k + j * 2, top - 12 + j, 26 - j * 2, 1, j === 0 ? mix(ROOF.sawTooth, WHITE, 0.2) : ROOF.sawTooth);
-      R(x + k, top - 12 + j, 2, 1, GLASS.pane);
+      const ridge = x + k + 23;
+      const from = ridge - (j + 1) * 2;
+      for (let px = Math.max(x, from); px < ridge; px++) p.at(px, top - 12 + j, px < from + 2 ? tone(ZINC, 3) : (px - x) % 4 === 0 ? tone(ZINC, 1) : j === 11 ? tone(ZINC, 1) : tone(ZINC, 2));
+      for (let i = 0; i < 3; i++) if (ridge + i < x + w) p.at(ridge + i, top - 12 + j, i === 2 || j % 4 === 3 ? tone(IRON, 1) : j < 2 ? tone(MILL_GLASS, 2) : tone(MILL_GLASS, 1));
     }
-  R(x - 2, top - 1, w + 4, 2, RIVER.sandstone);
-  // Windows in pairs, and the gate in the middle.
-  for (let k = x + 8; k + 16 < x + w - 4; k += 34) {
-    if (Math.abs(k - (x + w / 2 - 10)) < 20) continue;
-    for (const dx of [0, 9]) {
-      R(k + dx - 1, top + 12, 8, 18, RIVER.sandstone);
-      R(k + dx, top + 13, 6, 16, RIVER.millWindow);
-      R(k + dx, top + 20, 6, 1, RIVER.sandstone);
-      light(k + dx, top + 13, 6, 7);
+  // The wall: brick in courses over a plinth of cut stone; the cornice of sandstone on a corbel table of brick.
+  brickwork(p, MILL_BRICK, x, top, w, base - 8 - top, 11, 3, 8);
+  ashlar(p, CUT_STONE, x, base - 8, w, 8, 12, 4, 12);
+  for (let px = x - 2; px < x + w + 2; px++) {
+    p.at(px, top - 1, tone(SANDSTONE, 2));
+    p.at(px, top, tone(SANDSTONE, 1));
+    p.at(px, top + 1, tone(SANDSTONE, 0));
+    if (px >= x && px < x + w) {
+      p.at(px, top + 2, px % 5 === 0 ? tone(MILL_BRICK, 3) : px % 5 === 1 ? tone(MILL_BRICK, 2) : tone(MILL_BRICK, 0));
+      p.at(px, top + 3, px % 5 < 2 ? tone(MILL_BRICK, 1) : tone(MILL_BRICK, 0));
     }
   }
+  // The board over the gate, dark, the works' name on it in blocks of sandstone (no letters).
+  p.run(x + 22, top + 5, 90, 6, tone(IRON, 0));
+  p.run(x + 22, top + 5, 90, 1, tone(IRON, 2));
+  for (let i = 0; i < 12; i++) p.run(x + 25 + i * 7, top + 7, i % 4 === 3 ? 3 : 4, 2, tone(SANDSTONE, 2));
+  // The windows in pairs: iron frames of small panes, round-headed under sandstone arches, a sill of sandstone.
+  for (const wx of VERK_WINDOWS) {
+    sash(p, win, wx, top + 12, 7, 18, { arch: true, panes: 3, sill: false });
+    voussoirs(p, SANDSTONE, wx, top + 12, 7);
+    p.run(wx - 1, top + 30, 9, 1, tone(SANDSTONE, 3));
+    p.run(wx - 1, top + 31, 9, 1, tone(MILL_BRICK, 0));
+  }
+  // The great gate: an arch of sandstone, a fanlight of iron bars in its head, two leaves of planks bound in iron, a wicket in the right.
   const gx = x + w / 2 - 12;
-  R(gx - 2, top + 18, 28, h - 18, RIVER.sandstone);
-  R(gx, top + 22, 24, h - 22, P.woodDark);
-  for (let k = 3; k < 24; k += 4) R(gx + k, top + 22, 1, h - 22, mix(P.woodDark, WHITE, 0.12));
-  for (let j = 0; j < 4; j++) R(gx - 2 + j, top + 17 - j, 28 - j * 2, 1, RIVER.sandstone);
-  R(x + 22, top + 4, 90, 6, INK);
-  for (let i = 0; i < 12; i++) R(x + 25 + i * 7, top + 6, 4, 2, RIVER.sandstone);
+  const cy = top + 30;
+  for (let y = top + 16; y < base; y++)
+    for (let i = -3; i < 27; i++) {
+      const px = gx + i;
+      const d = Math.hypot(px + 0.5 - (gx + 12), y + 0.5 - cy);
+      const head = y < cy;
+      if (head && d > 14.6) continue;
+      let c: string;
+      if ((head && d > 12.2) || (!head && (i < 0 || i >= 24))) c = i < 12 ? (head && d > 13.6 ? tone(SANDSTONE, 2) : tone(SANDSTONE, 3)) : head && d > 13.6 ? tone(SANDSTONE, 0) : tone(SANDSTONE, 1);
+      else if (head) {
+        const a = Math.atan2(cy - y, px + 0.5 - (gx + 12));
+        c = d < 2.5 || Math.abs(((a / Math.PI) * 6) % 1) < 0.16 || d > 11.2 ? tone(IRON, 1) : d > 9.5 ? tone(MILL_GLASS, 0) : tone(MILL_GLASS, 1);
+      } else if (y === cy || y === cy + 1) c = tone(IRON, y === cy ? 2 : 0);
+      else {
+        const leaf = i < 12 ? i : i - 12;
+        c = leaf === 0 ? tone(TIMBER, 3) : leaf === 11 ? tone(TIMBER, 0) : leaf % 4 === 3 ? tone(TIMBER, 0) : hash(gx + i, (y - top) >> 2, 3, 71) < 0.18 ? tone(TIMBER, 1) : tone(TIMBER, 2);
+        if (y === cy + 6 || y === base - 7) c = tone(IRON, leaf % 6 === 2 ? 3 : 1);
+        if (i >= 15 && i <= 22 && (y === base - 15 || ((i === 15 || i === 22) && y > base - 15))) c = tone(TIMBER, 0);
+      }
+      p.at(px, y, c);
+    }
+}
+
+/** Myrens verksted: its piece while on the screen, its windows' upper panes lit after dark; its chimney. */
+function verksted(t: number) {
+  const { x, w, base, top } = VERK;
+  if (seen(x - 4, x + w + 4)) {
+    prop("workshop", [MILL_BRICK, SANDSTONE, IRON, MILL_GLASS, CUT_STONE, ZINC, TIMBER], "myrens", w + 4, base - top + 12, x - 2, top - 12, verkstedFront);
+    for (const wx of VERK_WINDOWS) {
+      light(wx + 1, top + 16, 2, 6);
+      light(wx + 4, top + 16, 2, 6);
+    }
+  }
   chimney(x + w - 18, top - 64, top - 6, t);
 }
 
-/** A chimney of the same brick, with a band near the top and smoke. */
+/** A mill's chimney of the same brick (`chimneyStack`: its iron bands, its crown black with soot), and its smoke. */
 function chimney(x: number, top: number, base: number, t: number) {
-  R(x, top, 8, base - top, RIVER.brick);
-  for (let y = top + 3; y < base; y += 4) R(x, y, 8, 1, RIVER.brickLine);
-  R(x - 1, top, 10, 3, RIVER.brickDark);
-  R(x - 1, top + 8, 10, 1, RIVER.sandstone);
+  if (seen(x - 2, x + 10)) chimneyStack("chimney", MILL_BRICK, IRON, x, top, base, 8);
   if (!view.reduced) smoke(x + 2, top - 2, t, STOVE_SMOKE);
 }
 
-/** Nydalen: the T-bane's glass entrance, the new blocks behind it. */
+/** Nydalen: the T-bane's glass hall in its steel frame, the sky in its panes and the hall behind them, its roof slab and its foot; the station's board. */
+const NYD_W = 7 * TILE + 4;
+function nydalenFront(g: Grid) {
+  const gr = T1 * TILE;
+  const p = pen(g, 0, gr - 74);
+  const G = (i: number) => tone(HALL_GLASS, i);
+  const S = (i: number) => tone(HALL_STEEL, i);
+  // The glass: the sky's light toward its top and in a broad band across it, the hall darker toward its floor, its pillars and the
+  // floor's edge behind.
+  for (let y = gr - 70; y < gr - 4; y++)
+    for (let x = 0; x < 7 * TILE; x++) {
+      const v = (y - (gr - 70)) / 66;
+      let c = v < 0.3 ? G(2) : v < 0.72 ? G(1) : G(0);
+      if ((x + Math.round(y * 0.9)) % 56 < 9 && v < 0.85) c = v < 0.4 ? G(3) : G(2);
+      if (((x >= 38 && x < 41) || (x >= 86 && x < 89)) && v > 0.35) c = G(0);
+      if (y === gr - 14) c = G(0);
+      p.at(x, y, c);
+    }
+  // The steel: mullions every twelve pixels lit on their left, transoms every sixteen rows.
+  for (let y = gr - 55; y < gr - 4; y += 16)
+    for (let x = 0; x < 7 * TILE; x++) {
+      p.at(x, y, S(2));
+      p.at(x, y + 1, S(0));
+    }
+  for (let x = 4; x < 7 * TILE; x += 12)
+    for (let y = gr - 70; y < gr - 4; y++) {
+      p.at(x, y, S(3));
+      p.at(x + 1, y, S(1));
+    }
+  // The roof slab, its edge lit, the shadow under it; the foot of concrete.
+  for (let x = 0; x < NYD_W; x++) {
+    p.at(x, gr - 74, tone(CONCRETE, 2));
+    p.at(x, gr - 73, tone(CONCRETE, 3));
+    p.at(x, gr - 72, x === NYD_W - 1 ? tone(CONCRETE, 1) : tone(CONCRETE, 2));
+    p.at(x, gr - 71, tone(CONCRETE, 0));
+    if (x < 7 * TILE) for (let y = gr - 4; y < gr; y++) p.at(x, y, y === gr - 4 ? tone(CONCRETE, 2) : tone(CONCRETE, 1));
+  }
+  // The station's board: blue enamel, a white field, the name in blue (blocks, no letters), its edge.
+  p.run(6, gr - 64, 40, 9, PAINT.tbane);
+  p.run(6, gr - 56, 40, 1, mix(PAINT.tbane, INK, 0.55));
+  p.run(45, gr - 64, 1, 9, mix(PAINT.tbane, INK, 0.55));
+  p.run(8, gr - 62, 36, 5, WHITE);
+  for (const [bx, bw] of [[11, 3], [15, 4], [21, 3], [25, 4], [31, 3], [35, 4]] as const) p.run(bx, gr - 61, bw, 3, PAINT.tbane);
+}
 function nydalen(v: View) {
-  const g = T1 * TILE;
-  R(0, g - 70, 7 * TILE, 70, mix(GLASS.foyer, WHITE, 0.25));
-  for (let y = g - 66; y < g - 8; y += 8) R(0, y, 7 * TILE, 1, GLASS.foyerMullion);
-  for (let x = 4; x < 7 * TILE; x += 12) R(x, g - 70, 1, 62, GLASS.foyerMullion);
-  R(0, g - 72, 7 * TILE + 4, 3, PAINT.trim);
-  R(6, g - 64, 40, 9, PAINT.tbane);
-  R(8, g - 62, 36, 5, WHITE);
-  for (let i = 0; i < 5; i++) R(11 + i * 7, g - 61, 4, 3, PAINT.tbane);
+  if (seen(-4, NYD_W + 4)) prop("station hall", [HALL_GLASS, HALL_STEEL, CONCRETE], "nydalen", NYD_W, 74, 0, T1 * TILE - 74, nydalenFront);
   tbaneDoor(v.doors.get("tbane"));
 }
 
-/** Nydalsdammen: a dam of big cut stones, moss where the water seeps, a sluice gate, the spout pouring over dry stones onto the path. */
-function dam(t: number) {
-  const x0 = 22 * TILE;
-  const x1 = 31 * TILE;
-  const top = 7 * TILE;
-  const g = T1 * TILE;
-  const shade = (k: number) => [STONE.base, STONE.light, STONE.dark, mix(STONE.base, STONE.light, 0.5)][k % 4];
-  for (let y = top; y < g; y += 8) {
-    const course = (y - top) / 8;
-    for (let x = x0 + (course % 2 ? -6 : 0); x < x1; x += 14) {
-      const bx = Math.max(x0, x);
-      const bw = Math.min(x1, x + 14) - bx;
-      R(bx, y, bw, 8, shade((Math.floor(x / 14) * 7 + course * 3) & 7));
-      R(bx, y + 7, bw, 1, STONE.mortar);
-      R(bx, y, 1, 8, STONE.mortar);
-      R(bx + 1, y, bw - 1, 1, mix(shade((Math.floor(x / 14) * 7 + course * 3) & 7), WHITE, 0.15));
-    }
-  }
-  // Where the water seeps through: dark stains and moss under the spout.
+
+
+/** Nydalsdammen: a dam of big cut stones, wet and mossed where the water seeps under the spout, its crest of dressed stone with an iron railing and the pond just over it, a sluice gate of timber on iron posts with its wheel, the spout pouring over dry stones onto the path. */
+const DAM = { x0: 22 * TILE, x1: 31 * TILE, top: 7 * TILE };
+function damFront(g: Grid) {
+  const { x0, x1, top } = DAM;
+  const gr = T1 * TILE;
+  const p = pen(g, x0 - 3, top - 15);
+  const I = (i: number) => tone(IRON, i);
+  const W = (i: number) => tone(TIMBER, i);
+  ashlar(p, CUT_STONE, x0, top, x1 - x0, gr - top, 21, 8, 14, 26);
+  // Where the water seeps through under the spout: wet streaks down the stone, moss in their upper reaches.
   for (let x = SPOUT.x - 14; x < SPOUT.x + SPOUT.w + 12; x++) {
+    if (hash(x, 0, 2, 72) < 0.3) continue;
     const h = 10 + ((x * 13) % 23);
-    R(x, top + 4, 1, h, (x * 7) % 3 === 0 ? STONE.moss : mix(RIVER.wetStoneDark, STONE.base, 0.4));
+    for (let y = top + 4; y < top + 4 + h; y++) p.at(x, y, (x * 7) % 3 === 0 && y < top + h - 2 ? STONE.moss : y > top + h ? RIVER.wetStoneDark : mix(RIVER.wetStoneDark, STONE.base, 0.4));
   }
-  // The crest: dressed stone, the dam's pond just over it, a railing.
-  R(x0 - 3, top - 4, x1 - x0 + 6, 4, MASONRY_CAP);
-  R(x0 - 3, top - 4, x1 - x0 + 6, 1, WHITE);
-  R(x0 - 3, top - 7, x1 - x0 + 6, 3, P.water);
-  for (let x = x0; x < x1; x += 10) R(x, top - 14, 1, 10, METAL.castIron);
-  R(x0, top - 14, x1 - x0, 1, METAL.castIron);
-  // The sluice gate: a wooden hatch on two iron posts, a wheel to wind it.
-  R(x0 + 6, top + 6, 22, 30, P.wood);
-  for (let k = 0; k < 22; k += 5) R(x0 + 6 + k, top + 6, 1, 30, P.woodDark);
-  R(x0 + 4, top - 2, 3, 40, METAL.castIron);
-  R(x0 + 27, top - 2, 3, 40, METAL.castIron);
-  R(x0 + 11, top - 6, 12, 2, METAL.castIron);
-  R(x0 + 16, top - 10, 2, 6, METAL.castIron);
-  // The spout's lip, and the water.
-  R(SPOUT.x - 3, SPOUT.y - 2, SPOUT.w + 6, 4, STONE.light);
-  fallWater(SPOUT, t, g);
-  // Dry stones where it lands.
-  for (const dx of [-8, -3, 30, 36]) R(SPOUT.x + dx, g - 4, 6, 4, RIVER.wetStone);
+  // Moss in a few joints elsewhere.
+  for (let x = x0 + 2; x < x1 - 2; x++) if (hash(x, 1, 2, 72) < 0.12) for (const y of [top + 15, top + 39, top + 55]) p.at(x, y, STONE.moss);
+  // The crest of dressed stone, the pond over it, a railing of iron on it: posts with their caps, a top rail with a glint, a middle rail.
+  for (let x = x0 - 3; x < x1 + 3; x++) {
+    p.at(x, top - 7, hash(x, 2, 2, 72) < 0.15 ? mix(P.water, WHITE, 0.3) : P.water);
+    p.at(x, top - 6, P.water);
+    p.at(x, top - 5, mix(P.water, INK, 0.15));
+    p.at(x, top - 4, tone(CUT_STONE, 2));
+    p.at(x, top - 3, tone(CUT_STONE, 3));
+    p.at(x, top - 2, x === x1 + 2 ? tone(CUT_STONE, 1) : tone(CUT_STONE, 2));
+    p.at(x, top - 1, tone(CUT_STONE, 0));
+  }
+  for (let x = x0; x < x1; x++) {
+    p.at(x, top - 14, (x - x0) % 9 === 4 ? I(3) : I(2));
+    p.at(x, top - 13, I(0));
+    p.at(x, top - 9, I(1));
+  }
+  for (let x = x0; x <= x1 - 1; x += 10) {
+    for (let y = top - 14; y < top - 4; y++) p.at(x, y, I(2));
+    p.at(x, top - 15, I(3));
+  }
+  // The sluice gate: a hatch of planks bound in iron between two iron posts, the crossbar, the spindle and its wheel.
+  for (let y = top + 6; y < top + 36; y++)
+    for (let i = 0; i < 22; i++) p.at(x0 + 6 + i, y, i % 5 === 4 ? W(0) : i === 0 ? W(3) : y > top + 31 ? W(0) : hash(i, y >> 2, 4, 72) < 0.18 ? W(1) : W(2));
+  for (const sy of [top + 12, top + 28]) for (let i = 0; i < 22; i++) p.at(x0 + 6 + i, sy, i % 5 === 2 ? I(3) : I(1));
+  for (const px of [x0 + 4, x0 + 27])
+    for (let y = top - 2; y < top + 38; y++) {
+      p.at(px, y, I(3));
+      p.at(px + 1, y, I(2));
+      p.at(px + 2, y, I(0));
+    }
+  p.run(x0 + 4, top - 6, 26, 1, I(3));
+  p.run(x0 + 4, top - 5, 26, 1, I(1));
+  p.run(x0 + 16, top - 10, 2, 4, I(2));
+  for (let j = -3; j <= 3; j++)
+    for (let i = -3; i <= 3; i++) {
+      const d = Math.hypot(i, j);
+      if ((d > 2.4 && d < 3.5) || (d < 0.8) || (Math.abs(i) < 0.5 && d < 3) || (Math.abs(j) < 0.5 && d < 3)) p.at(x0 + 17 + i, top - 12 + j, i + j < 0 ? I(3) : I(1));
+    }
+  // The spout's lip of dressed stone, and the stones where its water lands, wet.
+  for (let x = SPOUT.x - 3; x < SPOUT.x + SPOUT.w + 3; x++) {
+    p.at(x, SPOUT.y - 2, tone(CUT_STONE, 3));
+    p.at(x, SPOUT.y - 1, tone(CUT_STONE, 2));
+    p.at(x, SPOUT.y, tone(CUT_STONE, 2));
+    p.at(x, SPOUT.y + 1, tone(CUT_STONE, 0));
+  }
+  for (const dx of [-8, -3, 30, 36])
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 6; i++) {
+        if ((j === 0 && (i === 0 || i === 5)) || (j === 3 && (i === 0 || i === 5))) continue;
+        p.at(SPOUT.x + dx + i, gr - 4 + j, j === 0 || (j === 1 && i < 2) ? RIVER.wetStoneLight : j === 3 ? RIVER.wetStoneDark : RIVER.wetStone);
+      }
 }
-const MASONRY_CAP = mix(STONE.light, WHITE, 0.3);
+function dam(t: number) {
+  const { x0, x1, top } = DAM;
+  if (seen(x0 - 4, x1 + 4)) prop("dam", [CUT_STONE, IRON, TIMBER], "nydalsdammen", x1 - x0 + 6, T1 * TILE - top + 15, x0 - 3, top - 15, damFront);
+  fallWater(SPOUT, t, T1 * TILE);
+}
+
 
 /** The dry mill race at Nydalen: its stone-lined back wall, a trickle along the bottom, an old board across. */
 function dryRace() {
@@ -697,30 +845,64 @@ function foam(z: Zone, y: number, t: number) {
   }
 }
 
-/** Bjølsen valsemølle on the far bank: the grain silo's round bins, the mill house beside them. */
-function bjolsen() {
-  const x = 70 * TILE;
-  const g = T1 * TILE - 18;
-  const wall = mix(PAINT.trim, STONE.base, 0.3);
+/** Bjølsen valsemølle on the far bank: the grain silo's three round bins of concrete with the lifts of their formwork and the weather's stains, the headhouse on them, the board with its name in blocks; the mill house beside them in brick under a hipped roof of tiles. */
+const SILO = { x: 70 * TILE, g: T1 * TILE - 18 };
+const SILO_WINDOWS = [SILO.x + 50, SILO.x + 62, SILO.x + 72];
+function bjolsenFront(g: Grid) {
+  const { x, g: gr } = SILO;
+  const p = pen(g, x - 3, gr - 106);
+  const C = (i: number) => tone(SILO_CONCRETE, i);
+  // The bins: each a cylinder, lit a third from its left and in shade to its right, the seam dark where two meet; the formwork's
+  // lifts every twelve rows; the weather's stains run down from the headhouse, and the splash darkens their feet.
   for (let k = 0; k < 3; k++) {
     const bx = x + k * 14;
-    R(bx, g - 96, 14, 96, wall);
-    R(bx, g - 96, 3, 96, mix(wall, WHITE, 0.3));
-    R(bx + 11, g - 96, 3, 96, mix(wall, INK, 0.12));
-    for (let y = g - 90; y < g; y += 12) R(bx, y, 14, 1, mix(wall, INK, 0.08));
+    for (let i = 0; i < 14; i++) {
+      const u = (i + 0.5) / 14;
+      const stain = hash(bx + i, k, 5, 69) < 0.25 ? 6 + Math.floor(hash(bx + i, k, 6, 69) * 44) : hash(bx + i, k, 7, 69) < 0.3 ? 3 : 0;
+      for (let j = 0; j < 96; j++) {
+        let t = u < 0.1 ? 2 : u < 0.42 ? 3 : u < 0.7 ? 2 : u < 0.9 ? 1 : 0;
+        if (j % 12 === 11 && t > 0) t--;
+        if (j % 12 === 5 && (i === 4 || i === 10)) t = 0;
+        if (j < stain && t > 0) t--;
+        if (j > 86 && t > 0 && hash(bx + i, j, k, 70) < (j - 86) / 12) t--;
+        p.at(bx + i, gr - 96 + j, C(t));
+      }
+    }
   }
-  R(x - 2, g - 104, 46, 8, mix(wall, INK, 0.1));
-  for (let k = 0; k < 4; k++) R(x + 2 + k * 11, g - 102, 5, 4, RIVER.millWindow);
-  R(x + 44, g - 52, 36, 52, RIVER.brick);
-  for (let y = g - 49; y < g; y += 4) R(x + 44, y, 36, 1, RIVER.brickLine);
-  for (let i = 0; i < 9; i++) R(x + 42 + i * 2, g - 52 - 9 + i, 40 - i * 4, 1, ROOF.red);
-  for (const wx of [x + 50, x + 62, x + 72]) {
-    R(wx, g - 42, 5, 9, RIVER.millWindow);
-    R(wx, g - 22, 5, 9, RIVER.millWindow);
-    light(wx, g - 42, 5, 9);
+  // The headhouse on top: concrete lit on its left, a row of small windows in iron, its coping.
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 46; i++) p.at(x - 2 + i, gr - 104 + j, i === 0 ? C(3) : i === 45 ? C(0) : j === 7 ? C(0) : C(2));
+  p.run(x - 3, gr - 105, 48, 1, C(1));
+  p.run(x - 3, gr - 106, 48, 1, C(2));
+  for (let k = 0; k < 4; k++) sash(p, { frame: IRON, glass: MILL_GLASS, wall: SILO_CONCRETE }, x + 2 + k * 11, gr - 102, 6, 4, { mullion: false, sill: false });
+  // The board with the mill's name, blocks and no letters.
+  p.run(x + 6, gr - 70, 30, 7, tone(IRON, 0));
+  p.run(x + 6, gr - 70, 30, 1, tone(IRON, 2));
+  for (let k = 0; k < 5; k++) p.run(x + 9 + k * 5, gr - 68, 3, 3, C(3));
+  // The mill house: brick, its hipped roof of tiles (the eaves widest, as a roof is), round-headed windows over and square ones under.
+  brickwork(p, MILL_BRICK, x + 44, gr - 52, 36, 52, 31, 3, 8);
+  for (let r = 0; r < 9; r++) {
+    const a = x + 58 - r * 2;
+    const b = x + 66 + r * 2;
+    for (let px = a; px < b; px++) p.at(px, gr - 61 + r, px < a + 2 ? tone(AK_TILES, 3) : px >= b - 2 ? tone(AK_TILES, 0) : r % 2 === 1 ? tone(AK_TILES, 1) : (px + r) % 4 === 0 ? tone(AK_TILES, 3) : tone(AK_TILES, 2));
   }
-  R(x + 6, g - 70, 30, 7, INK);
-  for (let k = 0; k < 5; k++) R(x + 9 + k * 5, g - 68, 3, 3, PAINT.trim);
+  p.run(x + 42, gr - 52, 40, 1, tone(AK_TILES, 0));
+  for (const wx of SILO_WINDOWS) {
+    sash(p, { frame: IRON, glass: MILL_GLASS, wall: MILL_BRICK }, wx, gr - 44, 5, 11, { arch: true });
+    voussoirs(p, SANDSTONE, wx, gr - 44, 5);
+    sash(p, { frame: IRON, glass: MILL_GLASS, wall: MILL_BRICK }, wx, gr - 22, 5, 9, { transom: 4 });
+    p.run(wx - 1, gr - 23, 7, 1, tone(SANDSTONE, 2));
+  }
+}
+function bjolsen() {
+  const { x, g: gr } = SILO;
+  if (!seen(x - 4, x + 84)) return;
+  prop("silo", [SILO_CONCRETE, IRON, MILL_GLASS, MILL_BRICK, AK_TILES, SANDSTONE], "bjolsen", 86, 106, x - 3, gr - 106, bjolsenFront);
+  for (const wx of SILO_WINDOWS) {
+    light(wx + 1, gr - 40, 1, 6);
+    light(wx + 3, gr - 40, 1, 6);
+    light(wx + 1, gr - 21, 1, 7);
+    light(wx + 3, gr - 21, 1, 7);
+  }
 }
 
 /** The first fall: over the end of the terrace, between wet rocks, into its pool. */
@@ -790,68 +972,93 @@ function bucket(at: { x: number; y: number }) {
 }
 
 /**
- * Hjula veveri behind the wheel: red brick, two floors of arched windows (one bricked up, one with
- * the lamp on), a loading door with its hoist, ivy up the corner, a flat roof with a slate edge (the
- * map's ledge), and its chimney, the bracteate's perch.
+ * Hjula veveri behind the wheel: red brick in courses over a plinth of cut stone, a sandstone band between its floors, two floors of
+ * round-headed iron windows under sandstone arches (one bricked up long ago, one with the lamp on), a loading door of planks near the top
+ * with its hoist beam, rope and block, ivy up the corner, its roof's slate edge under the map's ledge, a board with its name in blocks;
+ * its chimney, the bracteate's perch.
  */
-function hjula(t: number) {
-  const x0 = 99 * TILE;
-  const x1 = 108 * TILE;
-  const top = 13 * TILE + 4;
-  const g = T2 * TILE;
-  R(x0, top, x1 - x0, g - top, RIVER.brick);
-  for (let y = top + 3; y < g; y += 4) {
-    R(x0, y, x1 - x0, 1, RIVER.brickLine);
-    for (let x = x0 + ((y / 4) % 2) * 4; x < x1; x += 8) R(x, y - 3, 1, 3, RIVER.brickLine);
+const HJ = { x0: 99 * TILE, x1: 108 * TILE, top: 13 * TILE + 4, g: T2 * TILE };
+/** The loading door's left edge. */
+const HJ_DOOR = HJ.x1 - 30;
+/** Its windows, [x, y, what]: 0 glass, 1 bricked up, 2 the lamp on. None under the loading door. */
+const HJ_WINDOWS: [number, number, number][] = [];
+for (const y of [HJ.top + 12, HJ.top + 54])
+  for (let x = HJ.x0 + 8; x + 10 < HJ.x1 - 4; x += 20) {
+    if (y === HJ.top + 12 && x + 11 > HJ_DOOR - 2) continue;
+    HJ_WINDOWS.push([x, y, HJ_WINDOWS.length === 2 ? 1 : HJ_WINDOWS.length === 4 ? 2 : 0]);
   }
-  // A plinth of stone, a sandstone band between the floors.
-  R(x0, g - 10, x1 - x0, 10, STONE.base);
-  for (let x = x0; x < x1; x += 12) R(x, g - 10, 1, 10, STONE.mortar);
-  R(x0 - 2, top + 44, x1 - x0 + 4, 3, RIVER.sandstone);
-  // Arched windows, two floors, with their differences.
-  let k = 0;
-  for (const y of [top + 12, top + 54]) {
-    for (let x = x0 + 8; x + 10 < x1 - 4; x += 20) {
-      k++;
-      R(x - 1, y - 3, 12, 2, RIVER.sandstone);
-      R(x, y - 1, 10, 22, RIVER.sandstone);
-      if (k === 3) {
-        // Bricked up long ago.
-        R(x + 1, y, 8, 20, RIVER.brickDark);
-        for (let yy = y + 2; yy < y + 20; yy += 4) R(x + 1, yy, 8, 1, RIVER.brickLine);
-        continue;
+function hjulaFront(g: Grid) {
+  const { x0, x1, top, g: gr } = HJ;
+  const p = pen(g, x0 - 3, top - 3);
+  brickwork(p, MILL_BRICK, x0, top + 1, x1 - x0, gr - 10 - top - 1, 41, 4, 8);
+  ashlar(p, CUT_STONE, x0, gr - 10, x1 - x0, 10, 42, 5, 12);
+  for (let x = x0 - 2; x < x1 + 2; x++) {
+    p.at(x, top + 44, tone(SANDSTONE, 3));
+    p.at(x, top + 45, tone(SANDSTONE, 2));
+    p.at(x, top + 46, tone(SANDSTONE, 0));
+  }
+  // The windows: iron frames of small panes, round-headed under arches of sandstone, sills; the bricked-up one filled with darker
+  // brick set back in its reveal.
+  for (const [x, y, what] of HJ_WINDOWS) {
+    if (what === 1) {
+      brickwork(p, INFILL, x + 1, y, 7, 20, 43, 4, 8, false);
+      for (let j = 0; j < 20; j++) p.at(x, y + j, tone(MILL_BRICK, 0));
+      p.run(x + 1, y, 7, 1, tone(INFILL, 0));
+    } else sash(p, { frame: IRON, glass: MILL_GLASS, wall: MILL_BRICK }, x, y - 1, 9, 21, { arch: true, panes: 3, sill: false });
+    voussoirs(p, SANDSTONE, x, y - 1, 9);
+    p.run(x - 1, y + 20, 11, 1, tone(SANDSTONE, 3));
+    p.run(x - 1, y + 21, 11, 1, tone(MILL_BRICK, 0));
+  }
+  // The loading door: planks bound in iron in a frame of sandstone under its lintel; the hoist beam over it, its rope and block.
+  const lx = HJ_DOOR;
+  p.run(lx - 1, top + 2, 16, 2, tone(SANDSTONE, 2));
+  p.run(lx - 1, top + 2, 16, 1, tone(SANDSTONE, 3));
+  for (let y = top + 4; y < top + 24; y++)
+    for (let i = 0; i < 14; i++) p.at(lx + i, y, i === 0 ? tone(TIMBER, 3) : i === 13 ? tone(TIMBER, 0) : i % 3 === 0 ? tone(TIMBER, 0) : y === top + 8 || y === top + 19 ? tone(IRON, i % 4 === 1 ? 3 : 1) : hash(i, y >> 2, 5, 73) < 0.2 ? tone(TIMBER, 1) : tone(TIMBER, 2));
+  for (let i = 0; i < 22; i++) {
+    p.at(lx - 4 + i, top - 2, tone(TIMBER, 2));
+    p.at(lx - 4 + i, top - 1, i === 21 ? tone(TIMBER, 1) : tone(TIMBER, 2));
+    p.at(lx - 4 + i, top, tone(TIMBER, 0));
+  }
+  for (let y = top + 1; y < top + 31; y++) p.at(lx + 15, y, METAL.wire);
+  p.run(lx + 13, top + 31, 5, 3, RIVER.hub);
+  p.run(lx + 13, top + 31, 5, 1, mix(RIVER.hub, WHITE, 0.15));
+  p.at(lx + 15, top + 34, METAL.wire);
+  p.at(lx + 16, top + 35, METAL.wire);
+  // The roof's slate edge, under the map's ledge (its top is the ledge's: nothing lit of its own).
+  for (let x = x0 - 3; x < x1 + 3; x++) {
+    p.at(x, top - 2, tone(AK_SLATE, 1));
+    p.at(x, top - 1, tone(AK_SLATE, 1));
+    p.at(x, top, tone(AK_SLATE, 0));
+  }
+  // The board on the front, its name in blocks of sandstone (no letters).
+  p.run(x0 + 18, top + 35, 76, 8, tone(IRON, 0));
+  p.run(x0 + 18, top + 35, 76, 1, tone(IRON, 2));
+  for (let i = 0; i < 9; i++) p.run(x0 + 22 + i * 8, top + 37, 5, 3, tone(SANDSTONE, 2));
+  // Ivy up the left corner, its leaves lit where they face the light.
+  for (let y = top + 8; y < gr - 6; y++) {
+    const w = 3 + Math.round(2 * Math.sin(y * 0.3)) + ((y * 7) % 5 === 0 ? 2 : 0);
+    for (let i = 0; i < w; i++) p.at(x0 - 1 + i, y, (y * 3 + i) % 7 < 2 ? PLANTS.leavesShine : i === w - 1 || (y + i) % 5 === 0 ? PLANTS.hedgeDark : PLANTS.hedge);
+  }
+}
+function hjula(t: number) {
+  const { x0, x1, top, g: gr } = HJ;
+  if (seen(x0 - 4, x1 + 4)) {
+    prop("weaving mill", [MILL_BRICK, INFILL, CUT_STONE, SANDSTONE, IRON, MILL_GLASS, TIMBER, AK_SLATE], "hjula", x1 - x0 + 6, gr - top + 3, x0 - 3, top - 3, hjulaFront);
+    for (const [x, y, what] of HJ_WINDOWS) {
+      if (what === 1) continue;
+      // The lamp on behind one of them, by day too.
+      if (what === 2) {
+        R(x + 1, y + 4, 3, 9, LAMP);
+        R(x + 5, y + 4, 3, 9, LAMP);
       }
-      R(x + 1, y, 8, 20, RIVER.millWindow);
-      R(x + 4, y, 2, 20, RIVER.sandstone);
-      R(x + 1, y + 9, 8, 1, RIVER.sandstone);
-      if (k === 6) {
-        R(x + 1, y, 3, 9, LAMP);
-        R(x + 6, y, 3, 9, LAMP);
-      }
-      light(x + 1, y, 3, 20);
-      light(x + 6, y, 3, 20);
+      light(x + 1, y + 4, 3, 16);
+      light(x + 5, y + 4, 3, 16);
     }
   }
-  // The loading door near the top, its hoist beam and rope.
-  const lx = x1 - 30;
-  R(lx, top + 4, 14, 20, P.woodDark);
-  R(lx + 1, top + 5, 12, 18, P.wood);
-  R(lx + 6, top + 5, 1, 18, P.woodDark);
-  R(lx - 4, top - 2, 22, 3, P.woodDark);
-  R(lx + 15, top + 1, 1, 30, METAL.wire);
-  R(lx + 13, top + 31, 5, 3, RIVER.hub);
-  // Ivy up the left corner.
-  for (let y = top + 8; y < g - 6; y++) {
-    const w = 3 + Math.round(2 * Math.sin(y * 0.3)) + ((y * 7) % 5 === 0 ? 2 : 0);
-    R(x0 - 1, y, w, 1, (y * 3) % 7 < 2 ? PLANTS.leavesShine : PLANTS.hedge);
-  }
-  // The flat roof's slate edge (the map's ledge is its walk), a parapet, the chimney.
-  R(x0 - 3, top - 2, x1 - x0 + 6, 3, ROOF.slate);
   chimney(103 * TILE + 4, 8 * TILE + 6, 13 * TILE - 2, t);
-  // The sign on the front.
-  R(x0 + 18, top + 46, 76, 8, INK);
-  for (let i = 0; i < 9; i++) R(x0 + 22 + i * 8, top + 48, 5, 3, RIVER.sandstone);
 }
+
 
 /** The tailrace and its foam under the wheel, in front. */
 function tailraceFoam(t: number) {
@@ -860,18 +1067,37 @@ function tailraceFoam(t: number) {
   for (let k = 0; k < 6; k++) R(WHEEL.cx + 4 + k * 7 + ((tt / 5 + k) % 3), T2 * TILE - 2 - ((k * 5 + Math.floor(tt / 4)) % 4), 2, 1, RIVER.spray);
 }
 
-/** Runesmia: a smithy of stone on the rock by the wheel, its forge glowing in the door. */
+/** Runesmia: a smithy of cut stone on the rock by the wheel under a roof of slate, its chimney; its forge glowing in the door; an anvil on its block outside. */
+const SMIA = { x: 124 * TILE + 4, g: 12 * TILE, w: 4 * TILE - 4 };
+function runesmiaFront(g: Grid) {
+  const { x, g: gr, w } = SMIA;
+  const p = pen(g, x - 4, gr - 51);
+  ashlar(p, CUT_STONE, x, gr - 40, w, 40, 51, 5, 9, 8);
+  // The roof of slate in courses, its left verge lit, its right in shade, the ridge.
+  for (let i = 0; i < 10; i++) {
+    const a = x - 4 + i * 2;
+    const b = a + w + 8 - i * 4;
+    for (let px = a; px < b; px++) p.at(px, gr - 41 - i, i === 9 ? tone(AK_SLATE, 3) : px < a + 2 ? tone(AK_SLATE, 3) : px >= b - 2 ? tone(AK_SLATE, 0) : i % 2 === 0 && (px + i) % 6 === 0 ? tone(AK_SLATE, 1) : i === 0 ? tone(AK_SLATE, 1) : tone(AK_SLATE, 2));
+  }
+}
+/** The anvil on its block outside: the block's end grain, the anvil's face lit, its waist, its horn to the left. 18 x 12. */
+function anvilFront(g: Grid) {
+  const p = pen(g, 0, 0);
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 10; i++) p.at(6 + i, 4 + j, i === 0 ? tone(TIMBER, 3) : i === 9 ? tone(TIMBER, 0) : j === 0 ? tone(TIMBER, 3) : (j + i) % 4 === 0 ? tone(TIMBER, 1) : tone(TIMBER, 2));
+  for (let i = 0; i < 14; i++) {
+    p.at(4 + i, 0, tone(IRON, 3));
+    p.at(4 + i, 1, i === 13 ? tone(IRON, 0) : tone(IRON, 2));
+  }
+  for (let i = 3; i < 11; i++) p.at(4 + i, 2, tone(IRON, 1));
+  for (let i = 5; i < 9; i++) p.at(4 + i, 3, tone(IRON, 0));
+  p.run(0, 0, 4, 1, tone(IRON, 3));
+  p.run(2, 1, 2, 1, tone(IRON, 1));
+}
 function runesmia(v: View) {
   const d = v.doors.get("qr");
-  const x = 124 * TILE + 4;
-  const g = 12 * TILE;
-  R(x, g - 40, 4 * TILE - 4, 40, STONE.base);
-  for (let y = g - 36; y < g; y += 5) {
-    R(x, y, 4 * TILE - 4, 1, STONE.mortar);
-    for (let xx = x + ((y / 5) % 2) * 4; xx < x + 4 * TILE - 4; xx += 9) R(xx, y - 4, 1, 4, STONE.mortar);
-  }
-  for (let i = 0; i < 10; i++) R(x - 4 + i * 2, g - 41 - i, 4 * TILE + 4 - i * 4, 1, i < 2 ? ROOF.slate : mix(ROOF.slate, INK, 0.1));
-  chimney(x + 6, g - 64, g - 46, v.t);
+  const { x, g: gr, w } = SMIA;
+  if (seen(x - 6, x + w + 6)) prop("smithy", [CUT_STONE, AK_SLATE, TIMBER, IRON], "runesmia", w + 8, 51, x - 4, gr - 51, runesmiaFront);
+  chimney(x + 6, gr - 64, gr - 46, v.t);
   if (d) {
     R(d.x - 2, d.bottom - d.h - 2, d.w + 4, d.h + 2, STONE.dark);
     R(d.x, d.bottom - d.h, d.w, d.h, d.open ? INK : mix(INK, RIVER.forge, 0.25));
@@ -880,54 +1106,142 @@ function runesmia(v: View) {
     R(d.x + 5, d.bottom - 6, d.w - 10, 4, FIRE.core);
     light(d.x + 2, d.bottom - 12, d.w - 4, 10, "soft");
   }
-  // An anvil on its block outside.
-  R(x + 34, g - 8, 10, 8, P.woodDark);
-  R(x + 32, g - 12, 14, 4, METAL.lampPost);
-  R(x + 30, g - 12, 4, 2, METAL.lampPost);
+  if (seen(x + 26, x + 48)) prop("anvil", [TIMBER, IRON], "runesmia", 18, 12, x + 28, gr - 12, anvilFront);
 }
 
-/** The footbridge over the tailrace: planks (the map's ledge), a railing on posts. */
+/** The footbridge over the tailrace: its deck is the map's ledge; a railing of posts with a top rail and a brace in each bay, on legs of wet timber braced down to the water. */
+const FOOT = { x0: 115 * TILE, x1: 122 * TILE, y: 12 * TILE };
+function footbridgeFront(g: Grid) {
+  const { x0, x1, y } = FOOT;
+  const p = pen(g, x0 - 1, y - 13);
+  const W = (i: number) => tone(WOOD, i);
+  const bottom = T2 * TILE;
+  // The legs under it, wet toward the water, a waling across them and a brace between each two.
+  const legs: number[] = [];
+  for (let x = x0 + TILE; x < x1; x += 2 * TILE) legs.push(x);
+  for (const lx of legs)
+    for (let yy = y + 5; yy < bottom; yy++)
+      for (let i = 0; i < 3; i++) {
+        const wet = yy > bottom - 14;
+        p.at(lx + i, yy, i === 0 ? (wet ? tone(TIMBER, 2) : W(3)) : i === 2 ? tone(TIMBER, 0) : wet ? tone(TIMBER, 1) : hash(lx, i, yy >> 2, 74) < 0.2 ? W(1) : W(2));
+      }
+  for (let k = 0; k + 1 < legs.length; k++) {
+    const a = legs[k] + 3;
+    const b = legs[k + 1];
+    for (let x = a; x < b; x++) {
+      p.at(x, y + 40, W(2));
+      p.at(x, y + 41, tone(TIMBER, 0));
+      const u = (x - a) / (b - a);
+      p.at(x, Math.round(y + 44 + u * 40), W(1));
+    }
+  }
+  // The railing: posts every two tiles lit on their left with a cap, a top rail with a glint now and then, a middle rail, a brace.
+  const posts: number[] = [];
+  for (let x = x0; x <= x1; x += 2 * TILE) posts.push(x);
+  for (let k = 0; k + 1 < posts.length; k++)
+    for (let x = posts[k] + 2; x < posts[k + 1]; x++) {
+      const u = (x - posts[k] - 2) / (posts[k + 1] - posts[k] - 2);
+      p.at(x, Math.round(y - 3 - u * 6), W(1));
+    }
+  for (let x = x0; x <= x1 + 1; x++) {
+    p.at(x, y - 12, (x - x0) % 11 === 5 ? W(3) : W(2));
+    p.at(x, y - 11, W(1));
+    p.at(x, y - 6, W(1));
+  }
+  for (const x of posts)
+    for (let yy = y - 13; yy < y; yy++) {
+      p.at(x, yy, yy === y - 13 ? W(2) : W(3));
+      p.at(x + 1, yy, yy === y - 13 ? W(2) : W(1));
+    }
+}
 function footbridge() {
-  const x0 = 115 * TILE;
-  const x1 = 122 * TILE;
-  const y = 12 * TILE;
-  for (let x = x0; x <= x1; x += 2 * TILE) R(x, y - 12, 2, 12, P.woodDark);
-  R(x0, y - 12, x1 - x0 + 2, 2, P.wood);
-  for (let x = x0 + TILE; x < x1; x += 2 * TILE) R(x, y + 5, 3, (T2 - 12) * TILE - 5, mix(P.woodDark, P.water, 0.2));
+  const { x0, x1, y } = FOOT;
+  if (seen(x0 - 4, x1 + 6)) prop("footbridge", [WOOD, TIMBER], "tailrace", x1 - x0 + 4, T2 * TILE - y + 13, x0 - 1, y - 13, footbridgeFront);
 }
 
-/** The arch of the footbridge in Nydalen, over the salmon's pool: planks along the ramp, a rail. */
-function archBridge() {
-  for (let x = FOOTBRIDGE.points[0][0]; x < FOOTBRIDGE.points[3][0]; x++) {
-    const y = Math.round(rampHeight([FOOTBRIDGE], x) ?? 0);
-    R(x, y, 1, 3, P.wood);
-    R(x, y, 1, 1, mix(P.wood, WHITE, 0.3));
-    R(x, y + 3, 1, 1, P.woodDark);
-    R(x, y - 10, 1, 1, P.woodDark);
-    if (x % 8 === 0) R(x, y - 10, 1, 10, P.woodDark);
+
+/** The arch of the footbridge in Nydalen, over the salmon's pool: planks along the ramp (its top where he walks, as it was), their joints, the stringer under them; a rail on posts; two stilts down into the pool. */
+function archBridgeFront(g: Grid) {
+  const a = FOOTBRIDGE.points[0][0];
+  const b = FOOTBRIDGE.points[3][0];
+  const p = pen(g, a - 1, T1 * TILE - 36);
+  const W = (i: number) => tone(WOOD, i);
+  const yAt = (x: number) => Math.round(rampHeight([FOOTBRIDGE], x) ?? 0);
+  // Two stilts at the knees of the ramp, down into the pool.
+  for (const sx of [FOOTBRIDGE.points[1][0] + 2, FOOTBRIDGE.points[2][0] - 4])
+    for (let yy = yAt(sx) + 5; yy < T1 * TILE + 8; yy++) {
+      p.at(sx, yy, W(3));
+      p.at(sx + 1, yy, yy > T1 * TILE - 2 ? tone(TIMBER, 0) : W(1));
+    }
+  for (let x = a; x < b; x++) {
+    const y = yAt(x);
+    p.at(x, y, W(3));
+    p.at(x, y + 1, x % 4 === 0 ? W(1) : W(2));
+    p.at(x, y + 2, x % 4 === 0 ? W(1) : W(2));
+    p.at(x, y + 3, W(0));
+    p.at(x, y + 4, tone(TIMBER, 1));
+    // The rail along it, a glint now and then; a middle rail; a post every eight pixels.
+    p.at(x, y - 10, x % 13 === 6 ? W(3) : W(1));
+    p.at(x, y - 5, W(1));
+    if (x % 8 === 0) for (let yy = y - 10; yy < y; yy++) p.at(x, yy, W(0));
   }
 }
+function archBridge() {
+  const a = FOOTBRIDGE.points[0][0];
+  const b = FOOTBRIDGE.points[3][0];
+  if (seen(a - 4, b + 4)) prop("arch bridge", [WOOD, TIMBER], "nydalen", b - a + 2, 44, a - 1, T1 * TILE - 36, archBridgeFront);
+}
 
-/** The flume that crosses high over the curtain: a wooden channel on trestles, spilling its water through the gap. */
-function flume(t: number) {
-  const y = 13 * TILE - 6;
-  const x0 = 131 * TILE;
-  const x1 = CURTAIN.x + CURTAIN.w;
-  R(x0, y, x1 - x0, 7, RIVER.wheel);
-  R(x0, y, x1 - x0, 1, RIVER.wheelLight);
-  R(x0, y - 2, x1 - x0, 2, P.water);
-  // Three trestles, each two legs splayed and a cross-tie.
-  for (const x of [x0 + 20, x0 + 92, x1 - 30]) {
-    const h = T2 * TILE - y - 7;
+
+/** The flume that crosses high over the curtain: a channel of wet planks bound in iron with the water in it, on three trestles of splayed legs braced in an X, their feet on stones; spilling its water through the gap. */
+const FLUME = { y: 13 * TILE - 6, x0: 131 * TILE, x1: CURTAIN.x + CURTAIN.w };
+const TRESTLES = [FLUME.x0 + 20, FLUME.x0 + 92, FLUME.x1 - 30];
+function flumeFront(g: Grid) {
+  const { y, x0, x1 } = FLUME;
+  const p = pen(g, x0, y - 2);
+  const W = (i: number) => tone(TIMBER, i);
+  const bottom = T2 * TILE;
+  // The trestles first, under the channel.
+  for (const x of TRESTLES) {
+    const h = bottom - y - 7;
     for (let k = 0; k < h; k++) {
       const spread = Math.floor((k / h) * 8);
-      R(x - spread, y + 7 + k, 2, 1, RIVER.wheelDark);
-      R(x + 10 + spread, y + 7 + k, 2, 1, RIVER.wheelDark);
+      for (const [lx, lit] of [[x - spread, true], [x + 10 + spread, false]] as const) {
+        p.at(lx, y + 7 + k, lit ? W(3) : W(2));
+        p.at(lx + 1, y + 7 + k, lit ? W(1) : W(0));
+      }
     }
-    R(x - 3, y + 7 + Math.floor(h / 2), 18, 2, RIVER.wheel);
+    // The X between its legs over its lower half, a tie at its middle, a cap under the channel; the feet on stones.
+    const ym = y + 7 + Math.floor(h / 2);
+    for (let k = 0; k < h - Math.floor(h / 2) - 3; k++) {
+      const u = k / (h - Math.floor(h / 2) - 3);
+      const half = 4 + u * 4;
+      p.at(Math.round(x + 5 - half + u * 2 * half), ym + 2 + k, W(1));
+      p.at(Math.round(x + 5 + half - u * 2 * half), ym + 2 + k, W(1));
+    }
+    for (let i = -3; i < 15; i++) {
+      p.at(x + i, ym, W(2));
+      p.at(x + i, ym + 1, W(0));
+      p.at(x + i, y + 7, W(1));
+      p.at(x + i, y + 8, W(0));
+    }
+    for (const fx of [x - 9, x + 17])
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) p.at(fx + i - 1, bottom - 3 + j, j === 0 ? tone(CUT_STONE, 3) : i === 4 ? tone(CUT_STONE, 0) : tone(CUT_STONE, 2));
   }
+  // The channel: the water in it with foam, its lip, boards in two courses, an iron strap every sixteen pixels.
+  for (let x = x0; x < x1; x++) {
+    p.at(x, y - 2, hash(x >> 1, 0, 3, 75) < 0.18 ? P.foam : P.water);
+    p.at(x, y - 1, mix(P.water, INK, 0.15));
+    p.at(x, y, W(2));
+    for (let j = 1; j < 7; j++) p.at(x, y + j, j === 3 ? W(0) : j === 6 ? W(0) : (x - x0) % 16 === 8 ? tone(IRON, j === 1 ? 3 : 1) : hash(x >> 2, j, 4, 75) < 0.2 ? W(1) : W(2));
+  }
+}
+function flume(t: number) {
+  const { y, x0, x1 } = FLUME;
+  if (seen(x0 - 4, x1 + 4)) prop("flume", [TIMBER, IRON, CUT_STONE], "curtain", x1 - x0, T2 * TILE - y + 2, x0, y - 2, flumeFront);
   fallWater(CURTAIN, t);
 }
+
 
 /** Behind the curtain: the cave's wet back wall, so it reads as a hollow in the rock. */
 function caveBack() {
@@ -937,26 +1251,74 @@ function caveBack() {
   }
 }
 
-/** Aamodt bru: a chain bridge of 1852, two stone towers, the chains hanging between, the deck on hangers. */
-function aamodt() {
-  const left = 171 * TILE + 8;
-  const right = 187 * TILE + 8;
-  const top = 20 * TILE;
-  const deck = T3 * TILE;
-  for (const x of [left, right]) {
-    R(x - 7, top, 14, deck - top, STONE.light);
-    for (let y = top + 4; y < deck; y += 6) R(x - 7, y, 14, 1, STONE.mortar);
-    R(x - 9, top - 4, 18, 4, STONE.base);
-    R(x - 5, top + 8, 10, 22, mix(STONE.light, INK, 0.5));
-  }
-  for (let x = left; x <= right; x++) {
+/** Aamodt bru: a chain bridge of 1852, its two towers of cut stone with their arches and caps, the chains hanging between them link by link and anchored either side, the hangers down to a railing of cast iron along the deck (the map's ledge). One piece. */
+const AAM = { left: 171 * TILE + 8, right: 187 * TILE + 8, top: 20 * TILE, deck: T3 * TILE };
+function aamodtFront(g: Grid) {
+  const { left, right, top, deck } = AAM;
+  const p = pen(g, left - 36, top - 9);
+  const I = (i: number) => tone(IRON, i);
+  const chainY = (x: number) => {
     const k = (x - left) / (right - left);
-    const y = Math.round(top + 2 + (deck - top - 10) * 4 * k * (1 - k));
-    R(x, y, 1, 2, METAL.castIron);
-    if ((x - left) % 12 === 6) R(x, y + 2, 1, deck - y - 2, METAL.castIron);
+    return top + 2 + (deck - top - 10) * 4 * k * (1 - k);
+  };
+  // The railing along the deck: a top rail with a glint, a lattice of diagonals, the bottom rail.
+  for (let x = left + 7; x < right - 7; x++) {
+    p.at(x, deck - 10, (x - left) % 12 === 6 ? I(3) : I(2));
+    p.at(x, deck - 2, I(1));
+    for (let j = 1; j < 8; j++) if ((x - left + j) % 8 === 0 || (x - left - j) % 8 === 0) p.at(x, deck - 10 + j, I(1));
   }
-  R(left, deck - 10, right - left, 1, METAL.castIron);
+  // The hangers, each from the chain to the rail, a clamp where it meets the chain.
+  for (let x = left; x <= right; x++)
+    if ((x - left) % 12 === 6) {
+      const cy = Math.round(chainY(x));
+      for (let y = cy + 2; y < deck - 10; y++) p.at(x, y, I(1));
+      p.at(x, cy + 2, I(3));
+    }
+  // The chains: links in turn lit and dark, two pixels deep; the backstays down to their anchors either side.
+  for (let x = left; x <= right; x++) {
+    const y = Math.round(chainY(x));
+    p.at(x, y, (x - left) % 4 < 2 ? I(3) : I(2));
+    p.at(x, y + 1, (x - left) % 4 < 2 ? I(1) : I(0));
+  }
+  for (const [x0, dir] of [[left - 7, -1], [right + 7, 1]] as const) {
+    const fall = deck - 6 - top - 2;
+    for (let j = 0; j <= fall; j++) {
+      const x = x0 + dir * Math.round((j / fall) * 26);
+      p.at(x, top + 2 + j, j % 4 < 2 ? I(3) : I(2));
+      p.at(x + dir, top + 2 + j, I(0));
+    }
+    const ax = x0 + dir * 26;
+    for (let j = 0; j < 5; j++) for (let i = -3; i < 4; i++) p.at(ax + i, deck - 5 + j, j === 0 ? tone(CUT_STONE, 3) : i === 3 ? tone(CUT_STONE, 0) : tone(CUT_STONE, 2));
+  }
+  // The towers: cut stone in courses with quoins, an arch through each (dark, its ring of voussoirs), a cornice and a pyramid cap, the
+  // saddle of iron where the chain passes over.
+  for (const x of [left, right]) {
+    ashlar(p, CUT_STONE, x - 7, top, 14, deck - top, x, 6, 7);
+    for (let y = top + 8; y < top + 31; y++)
+      for (let i = -5; i < 5; i++) {
+        const r = 4.5;
+        const cy = top + 8 + r;
+        if (y < cy && Math.hypot(i + 0.5, y + 0.5 - cy) > r + 0.5) continue;
+        p.at(x + i, y, i === -5 || y === top + 30 ? mix(STONE.light, INK, 0.5) : mix(STONE.light, INK, 0.62));
+      }
+    voussoirs(p, CUT_STONE, x - 5, top + 8, 10);
+    for (let i = -9; i < 9; i++) {
+      p.at(x + i, top - 4, tone(CUT_STONE, 2));
+      p.at(x + i, top - 3, tone(CUT_STONE, 3));
+      p.at(x + i, top - 2, i === 8 ? tone(CUT_STONE, 0) : tone(CUT_STONE, 2));
+      p.at(x + i, top - 1, tone(CUT_STONE, 0));
+    }
+    for (let r = 0; r < 5; r++) for (let i = -7 + r; i < 7 - r; i++) p.at(x + i, top - 5 - r, i < -5 + r ? tone(CUT_STONE, 3) : i >= 5 - r ? tone(CUT_STONE, 0) : tone(CUT_STONE, 2));
+    p.run(x - 2, top - 9, 4, 1, I(2));
+    p.run(x - 3, top + 1, 6, 2, I(1));
+    p.run(x - 3, top + 1, 6, 1, I(3));
+  }
 }
+function aamodt() {
+  const { left, right, top, deck } = AAM;
+  if (seen(left - 40, right + 40)) prop("chain bridge", [CUT_STONE, IRON], "aamodt", right - left + 72, deck - top + 9, left - 36, top - 9, aamodtFront);
+}
+
 
 /** The last fall's weir, and its water into the pool at Vaterland. */
 function fall3(t: number) {
@@ -964,30 +1326,63 @@ function fall3(t: number) {
   fallWater(FALL3, t);
 }
 
-/** Vaterland's old wooden houses on the far bank, behind the stone the rune stands on. */
-function vaterland() {
-  const houses: [number, number, string, string][] = [
-    [239.5, 46, PAINT.ochre, PAINT.ochreLine],
-    [243, 40, PAINT.red, PAINT.redLine],
-    [247, 52, PAINT.mint, PAINT.mintLine]
-  ];
-  for (const [c, h, wall, line] of houses) {
-    const x = c * TILE;
-    const g = surfaceRow(Math.floor(c)) * TILE;
-    const w = 3 * TILE - 4;
-    R(x, g - h, w, h, wall);
-    for (let xx = x + 3; xx < x + w; xx += 4) R(xx, g - h, 1, h, line);
-    R(x, g - h, 2, h, PAINT.trim);
-    R(x + w - 2, g - h, 2, h, PAINT.trim);
-    for (let i = 0; i < 9; i++) R(x - 3 + i * 2, g - h - 9 + i, w + 6 - i * 4, 1, i === 8 ? mix(ROOF.red, INK, 0.2) : ROOF.red);
-    for (const wx of [x + 7, x + w - 15]) {
-      R(wx - 1, g - h + 9, 9, 11, PAINT.trim);
-      R(wx, g - h + 10, 7, 9, GLASS.farWindow);
-      R(wx + 3, g - h + 10, 1, 9, PAINT.trim);
-      light(wx, g - h + 10, 3, 9);
-      light(wx + 4, g - h + 10, 3, 9);
+/** Vaterland's old wooden houses on the far bank, behind the stone the rune stands on: boards painted ochre, red and green on a footing of stone, white corner boards and frieze, framed windows of six panes, a roof of red tiles with its barge boards, a chimney. */
+const VATERLAND: [number, number, string, string][] = [
+  // The ochre a paler ochre (order 53): the old paint came within 2.2 of a coin's gold, and a coin stands in front of it.
+  [239.5, 46, mix(PAINT.ochre, FACADE.blocks[4], 0.35), mix(PAINT.ochreLine, FACADE.blocks[4], 0.3)],
+  [243, 40, PAINT.red, PAINT.redLine],
+  [247, 52, PAINT.mint, PAINT.mintLine]
+];
+/** White paint on wood: corner boards, frieze, window frames. */
+const TRIM_PAINT: Stuff = { name: "white trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
+/** The houses' glass. */
+const HOUSE_GLASS: Stuff = { name: "house glass", ramp: [mix(GLASS.farWindow, INK, 0.3), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.3)] };
+const VAT_ROOF = 15;
+function vaterlandHouse(g: Grid, w: number, h: number, boards: Stuff, n: number) {
+  const p = pen(g, -3, -VAT_ROOF - 7);
+  const B = (i: number) => tone(boards, i);
+  const T = (i: number) => tone(TRIM_PAINT, i);
+  // The walls: boards four pixels wide, their joints, a streak of grain now and then; the frieze under the eaves; the corner boards;
+  // a footing of stone.
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let c = (x - 2) % 4 === 3 ? B(1) : hash(n * 50 + (x >> 2), (x - 2) % 4, y >> 2, 76) < 0.12 ? B(3) : B(2);
+      if (y < 3) c = y === 2 ? T(0) : T(2);
+      if (x < 2) c = x === 0 ? T(3) : T(2);
+      else if (x >= w - 2) c = x === w - 1 ? T(1) : T(2);
+      if (y >= h - 3) c = y === h - 3 ? tone(CUT_STONE, 3) : x === w - 1 ? tone(CUT_STONE, 0) : tone(CUT_STONE, 2);
+      p.at(x, y, c);
+    }
+  // Its windows: white frames, six panes, a sill.
+  for (const wx of [7, w - 15]) sash(p, { frame: TRIM_PAINT, glass: HOUSE_GLASS, wall: boards }, wx - 1, 9, 9, 11, { transom: 4 });
+  // The roof: a gable of red tiles in courses, its barge boards white along both slopes (lit on the left), the ridge's end; a chimney.
+  const cx = (w - 1) / 2;
+  const half = (w + 6) / 2;
+  for (let r = 0; r < VAT_ROOF; r++) {
+    const hw = ((r + 1) / VAT_ROOF) * half;
+    for (let x = Math.ceil(cx - hw); x <= Math.floor(cx + hw); x++) {
+      const edge = x < cx - hw + 2 || x > cx + hw - 2;
+      const left = x < cx;
+      p.at(x, r - VAT_ROOF, edge ? (left ? T(3) : T(1)) : r % 2 === 1 ? tone(AK_TILES, 1) : (x + (r >> 1) * 2) % 4 === 0 ? tone(AK_TILES, 0) : left ? tone(AK_TILES, 3) : tone(AK_TILES, 2));
     }
   }
+  const chx = Math.round(cx + half * 0.45);
+  for (let y = -VAT_ROOF - 6; y < -VAT_ROOF * 0.45 + 1; y++) for (let i = 0; i < 5; i++) p.at(chx + i, y, i === 0 ? tone(MILL_BRICK, 3) : i === 4 ? tone(MILL_BRICK, 0) : y % 3 === 0 ? tone(MILL_BRICK, 1) : tone(MILL_BRICK, 2));
+  p.run(chx - 1, -VAT_ROOF - 7, 7, 1, tone(CUT_STONE, 2));
+}
+function vaterland() {
+  VATERLAND.forEach(([c, h, wall, line], n) => {
+    const x = c * TILE;
+    const gr = surfaceRow(Math.floor(c)) * TILE;
+    const w = 3 * TILE - 4;
+    if (!seen(x - 6, x + w + 6)) return;
+    const boards = painted(wall, line);
+    prop("wooden house", [boards, TRIM_PAINT, HOUSE_GLASS, AK_TILES, MILL_BRICK, CUT_STONE], `vaterland ${n}`, w + 6, h + VAT_ROOF + 7, x - 3, gr - h - VAT_ROOF - 7, (g) => vaterlandHouse(g, w, h, boards, n));
+    for (const wx of [x + 7, x + w - 15]) {
+      light(wx, gr - h + 10, 3, 9);
+      light(wx + 4, gr - h + 10, 3, 9);
+    }
+  });
 }
 
 /** Grass ground in summer: the front page's grass, a tuft or a flower now and then. */
