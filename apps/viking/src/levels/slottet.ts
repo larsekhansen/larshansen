@@ -982,11 +982,10 @@ function palaceFront(g: Grid) {
       at(x, y, W(0));
       at(x, y + 1, W(3));
     }
-  // The plinth, of pale granite: lit along its top, its foot in shade.
+  // The plinth, of pale granite, its joints; no lit top over a shadow, so it does not read as a step over the terrace he walks.
   for (let x = PAL_X0; x < PAL_X1; x++) {
-    at(x, 248, D(3));
-    for (let y = 249; y < 255; y++) at(x, y, y === 251 && x % 12 === 0 ? D(1) : D(2));
-    at(x, 255, D(0));
+    at(x, 248, D(1));
+    for (let y = 249; y < 256; y++) at(x, y, y === 252 && x % 12 === 0 ? D(1) : D(2));
   }
 
   // A window: its frame lit on the left and over its head, shaded right and under; two casements, the glass dark under the head
