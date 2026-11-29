@@ -1085,15 +1085,65 @@ function ploughBody(p: Plough, v: View) {
   };
   const shake = (p.phase === "windup" || p.phase === "stuck") && !view.reduced ? (v.t % 4 < 2 ? 1 : 0) : 0;
   const y0 = g - PLOUGH.h + shake;
+  /**
+   * Its fleet number on the cab's door (order 48), stencilled to read the right way round whichever way it faces (order 51: facing left,
+   * as it does when parked and on every round's way back, the digits were drawn mirrored).
+   */
+  const fleet = (colour: string) => {
+    const left = f > 0 ? x - 28 : x + 21;
+    for (const [i, d] of [[0, 1], [4, 2]] as const)
+      for (let k = 0; k < 15; k++) if (FLEET[d][k] === "1") R(left + i + (k % 3), y0 + 21 + Math.floor(k / 3), 1, 1, colour);
+  };
   if (p.phase === "parked" && p.hits === 0) {
-    // Parked, dark, snow on it, its glass dull.
-    panel(-32, 32, y0 + 22, 22, PARKED);
-    panel(-32, 0, y0 + 2, 22, PARKED);
+    // Parked, dark, snow on it, its glass dull (order 51: it was a slab of its darkened orange under two strips of snow; now it is the
+    // same plough as awake, the cab, its glass, the door, its fleet number, the bonnet's grille, the chassis, the wheels and their hubs,
+    // the blade's stripes and the marker rod, all as dark and dull as a parked machine at night, with the snow heaped where it settles).
+    const D = PARKED;
+    const SNOWY = SNOW_TONES;
+    panel(-32, 0, y0, 30, D);
     span(-28, -4, y0 + 5, 12, mix(WINTER.cab, INK, 0.3));
-    panel(-32, 0, y0, 3, SNOW_TONES, 1);
-    panel(0, 32, y0 + 20, 3, SNOW_TONES, 1);
-    panel(32, 40, g - 18, 18, [WINTER.bladeDark, mix(WINTER.blade, INK, 0.5), mix(WINTER.blade, INK, 0.35)], 1);
-    for (const wx of [-22, 18]) wheel(at(wx), g - 6, 6, false);
+    for (let k = 0; k < 6; k++) span(-26 + k * 2, -24 + k * 2, y0 + 6 + k, 1, mix(GLASS_TONES[1], INK, 0.3));
+    span(-29, -28, y0 + 18, 1, D[1]);
+    span(-20, -19, y0 + 18, 10, D[1]);
+    span(-17, -14, y0 + 21, 1, D[0]);
+    fleet(mix(FLEET_WHITE, D[2], 0.6));
+    panel(-32, 32, y0 + 30, 14, D);
+    panel(0, 32, y0 + 22, 8, D, 2);
+    for (let k = 0; k < 3; k++) span(26, 31, y0 + 24 + k * 2, 1, D[0]);
+    span(-32, 32, y0 + 42, 2, mix(WINTER.ploughDark, INK, 0.45));
+    for (let k = -28; k < 30; k += 10) span(k, k + 5, y0 + 33, 2, D[0]);
+    for (const wx of [-22, 18]) {
+      wheel(at(wx), g - 7, 7, true);
+      R(at(wx) - 1, g - 13, 2, 2, mix(P.iron, INK, 0.3));
+    }
+    // The blade, down on the snow, its stripes dull; the marker rod up from its corner.
+    const bx = at(32);
+    for (let k = 0; k < 20; k++) {
+      const out = Math.round(k * 0.4) + 2;
+      const stripe = ((k + Math.floor((bx + k) / 4)) >> 2) % 2;
+      R(f > 0 ? bx : bx - out - 4, g - 20 + k, out + 4, 1, stripe ? mix(WINTER.blade, INK, 0.5) : INK);
+    }
+    const rx = f > 0 ? bx + 9 : bx - 10;
+    R(rx, g - 33, 1, 12, mix(WINTER.ploughDark, INK, 0.3));
+    R(rx, g - 35, 1, 2, D[2]);
+    // The beacons dark on the roof, snow capping them.
+    for (const dx of [-28, -10]) {
+      span(dx, dx + 6, y0 - 3, 3, mix(WINTER.beacon, INK, 0.65));
+      span(dx, dx + 6, y0 - 4, 1, SNOWY[1]);
+    }
+    // The snow where it settles: heaped on the cab's roof and over its front edge, along the bonnet, on the blade's top edge and its
+    // rod, and banked against the wheels.
+    span(-33, 1, y0, 2, SNOWY[1]);
+    span(-32, 0, y0, 1, SNOWY[2]);
+    span(-33, -30, y0 + 2, 1, SNOWY[0]);
+    span(-2, 1, y0 + 2, 2, SNOWY[1]);
+    span(-1, 1, y0 + 4, 1, SNOWY[0]);
+    span(0, 33, y0 + 20, 2, SNOWY[1]);
+    span(1, 32, y0 + 20, 1, SNOWY[2]);
+    for (const dx of [6, 15, 24]) span(dx, dx + 3, y0 + 22, 1, SNOWY[0]);
+    span(32, 37, g - 21, 2, SNOWY[1]);
+    R(rx - 1, g - 22, 3, 1, SNOWY[1]);
+    for (let k = 0; k < 4; k++) span(-34 + k * 2, 38 - k * 3, g - 1 - k, 1, k === 3 ? SNOWY[2] : SNOWY[1]);
     // Parked, its engine ticks over: a wisp from the stack every other second (order 23; none with reduced motion, order 30).
     if (!view.reduced && Math.floor(v.t / 60) % 2) plain(() => R(at(-34) - 1, y0 - 4, 3, 2, "rgba(70, 66, 62, 0.35)"));
     return;
@@ -1111,8 +1161,7 @@ function ploughBody(p: Plough, v: View) {
   span(-20, -19, y0 + 18, 10, ORANGE[1]);
   span(-17, -14, y0 + 21, 1, ORANGE[0]);
   // The municipality's own (order 48; ADR 0058): its fleet number stencilled on the cab's door, white on the orange.
-  for (const [i, d] of [[0, 1], [4, 2]] as const)
-    for (let k = 0; k < 15; k++) if (FLEET[d][k] === "1") span(-28 + i + (k % 3), -27 + i + (k % 3), y0 + 21 + Math.floor(k / 3), 1, FLEET_WHITE);
+  fleet(FLEET_WHITE);
   panel(-32, 32, y0 + 30, 14, ORANGE);
   panel(0, 32, y0 + 22, 8, ORANGE, 2);
   span(0, 32, y0 + 22, 1, ORANGE[3]);
