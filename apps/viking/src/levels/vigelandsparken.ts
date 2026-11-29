@@ -762,8 +762,19 @@ const FIG_ARMS: Piece[][] = [
 /** Its legs walking: never together (stone walks stiffly), the near leg moved by the stride, the far the other way. */
 const STRIDE = [1, 2, -1, -2];
 const LICHEN = mix(V.granite, "#8f9a3a", 0.45);
-/** A woken figure's glam (order 27): shades, the arm in the level's second neon, the lens dark, the glint its open eye. */
-const GLAM_INK = { N: FOE_INK.N, n: FOE_INK.n, l: ENEMY.line, e: ENEMY.eye };
+/**
+ * A woken figure's glam (order 27): shades, the arm in the level's second neon, the lens dark, the glint its open eye. A
+ * ring-thrower's own (order 49): a feather boa, lime with magenta feathers (Loki's two), round its neck, one end down its front.
+ */
+const GLAM_INK = { N: FOE_INK.N, n: FOE_INK.n, l: ENEMY.line, e: ENEMY.eye, K: ENEMY.lime, M: ENEMY.magenta };
+/**
+ * The ring-throwers' boa (order 49): the granite figures that throw are the park's own sculpture woken, and their glammed and
+ * natural selves differed in colour alone. Lime round the neck and across the shoulders, an end hanging down its back and the
+ * other down its front, ragged as feathers are, a magenta feather at each end and at its throat.
+ */
+const BOA = [".KM...K...", "KKKKKKKK..", "KM....KK..", "K.....KM..", "M......K..", ".......M.."];
+/** Winding up, it flings the boa's front end up along its throwing arm: the change of outline that is its tell grows with it. */
+const BOA_FLUNG = [".........KM", ".........K.", ".........K.", ".........M.", ".KM...K....", "KKKKKKKK...", "KM.........", "K..........", "M.........."];
 const MATERIAL = {
   granite: { H: mix(V.graniteLight, WHITE, 0.3), L: V.graniteLight, B: V.granite, S: V.graniteShade, D: V.graniteDark, X: LICHEN, E: V.graniteDark },
   bronze: { H: mix(V.bronzeLight, WHITE, 0.25), L: V.bronzeLight, B: V.bronze, S: V.bronzeDark, D: mix(V.bronzeDark, INK, 0.3), X: V.patina, E: mix(V.bronzeDark, INK, 0.3) },
@@ -771,18 +782,18 @@ const MATERIAL = {
   wokenBronze: { H: ENEMY.orangeLight, L: ENEMY.orangeLight, B: ENEMY.orange, S: ENEMY.plumDark, D: ENEMY.line, X: ENEMY.poison, E: ENEMY.eye, ...GLAM_INK }
 };
 type Material = keyof typeof MATERIAL;
-/** A figure's frame: its material, its pose, its stride (0 standing), how far it leans forward, a breath down. */
-function figureFrame(m: Material, pose: number, stride: number, lean = 0, dy = 0): Frame {
+/** A figure's frame: its material, its pose, its stride (0 standing), how far it leans forward, a breath down; a ring-thrower's boa. */
+function figureFrame(m: Material, pose: number, stride: number, lean = 0, dy = 0, boa = false): Frame {
   const legs = stride === 0 ? [at(FIG_LEG.near, 2, 11), at(FIG_LEG.far, 6, 11)] : [at(FIG_LEG.far, 6 - stride, 11), at(FIG_LEG.near, 2 + stride, 11)];
-  const glammed = m === "wokenGranite" || m === "wokenBronze" ? [mark(["nlle"], 2 + lean, 2 + dy)] : [];
+  const glammed = m === "wokenGranite" || m === "wokenBronze" ? [mark(["nlle"], 2 + lean, 2 + dy), ...(boa ? [pose === 4 ? mark(BOA_FLUNG, lean, dy) : mark(BOA, lean, 4 + dy)] : [])] : [];
   return frame(`${m} figure, pose ${pose}${stride ? `, striding ${stride}` : ""}${dy ? ", breathing" : ""}`, MATERIAL[m], ...legs, at(FIG_BODY, lean, 5 + dy), ...FIG_ARMS[pose].map(([rows, x = 0, y = 0]) => at(rows, x + lean, y + dy)), at(FIG_HEAD, lean, dy), ...glammed);
 }
 /** Every figure the statues and ring-throwers show, made once: by material, pose, and stride (standing, or each step of four). */
 const FIGURES = new Map<string, Frame>();
-const figureOf = (m: Material, pose: number, stride: number, lean = 0, dy = 0) => {
-  const k = `${m} ${pose} ${stride} ${lean} ${dy}`;
+const figureOf = (m: Material, pose: number, stride: number, lean = 0, dy = 0, boa = false) => {
+  const k = `${m} ${pose} ${stride} ${lean} ${dy} ${boa}`;
   let f = FIGURES.get(k);
-  if (!f) FIGURES.set(k, (f = figureFrame(m, pose, stride, lean, dy)));
+  if (!f) FIGURES.set(k, (f = figureFrame(m, pose, stride, lean, dy, boa)));
   return f;
 };
 
@@ -827,7 +838,7 @@ function ringer(e: Enemy, t: number) {
   const up = windingUp(e, t);
   // Its breath between throws (order 23): down a pixel every other second, on its own clock.
   const b = up ? 0 : Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2;
-  const f = glamFrame(figureOf("wokenGranite", up ? 4 : 3, 0, 0, b));
+  const f = glamFrame(figureOf("wokenGranite", up ? 4 : 3, 0, 0, b, true));
   if (f) paint(f, x, y - 18, e.dir, 10);
   if (up) ring(e.dir > 0 ? x + 5 : x - 1, y - 24);
 }

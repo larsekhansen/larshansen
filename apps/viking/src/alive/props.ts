@@ -5,6 +5,7 @@ import { DOORWAY, FACADE, INK, LAMP, METAL, PAINT, PALETTE, TRAM, WHITE } from "
 import { STOVE_SMOKE, lampPool, smoke } from "@larshansen/pixelkit/props";
 import { TEXTURED } from "../render/tiles";
 import { custom, drawProp, hash, type Piece } from "./ground";
+import { saunaNeon } from "./invasion";
 import { langkaiaFar } from "./langkaiafar";
 
 // The last flat things (order 28, ADR 0051): the props at arm's length that orders 23 to 27 left in rectangles, drawn as
@@ -661,6 +662,8 @@ TEXTURED.prop = (kind, a, b, c = 0, d = 0, e = 0) => {
       return true;
     case "raft":
       saunaCabin(a, b, c);
+      // The glamour's neon on it (order 49, `alive/invasion.ts`): round its window, down its corners.
+      saunaNeon(Math.round(a) + 16, Math.round(b) - 18, 32, 18, 17, 4, 10, 7);
       return true;
     case "rowboat":
       rowboat(a, b, c);
@@ -670,6 +673,7 @@ TEXTURED.prop = (kind, a, b, c = 0, d = 0, e = 0) => {
       return true;
     case "hut":
       clubHut(a, b, c, d, e);
+      saunaNeon(a, b, c, d - b, 8, 4, 12, 7);
       return true;
     case "post":
       post(POST, a, b, c, 3);

@@ -126,12 +126,23 @@ const FOX_LEGS = [
   ["....ll....ll....", "....ll....ll....", "....ll....ll...."],
   ["....ll....ll....", ".....ll..ll.....", "......llll......"]
 ];
-const foxBody = (dy: number, tail: readonly string[] = FOX_TAIL.down): Piece[] => [at(tail, 0, 3 + dy), at(FOX_BODY, 3, 4 + dy), at(FOX_HEAD, 10, dy), mark(SHADES, 10, 3 + dy)];
+/**
+ * Its glam (order 49: a fox is orange of its own, so its glammed and natural selves were a quarter apart): Loki's own wig on its
+ * head, teased magenta in three spikes over its crown with his lime streak swept back through it, the far ear under it and the
+ * near ear out, its pink mullet down the nape; the white tip of its tail dyed his pink; lime leg warmers over its black stockings;
+ * and the shades. Its natural self is the red fox, as it was. The spikes stand no higher than its ears: it is drawn 12 high on a box
+ * 10 high, so the ears are already the two pixels over the box's top that stomping allows.
+ */
+const FOX_WIG = ["..X.X.X.", ".XXXLXXX", "XXXLXX..", "XXXXX...", ".MMM....", "..M....."];
+const FOX_DYE = { down: ["....", "....", "MMM.", "MMM.", ".M.."], up: ["MM..", "MM..", ".MM.", "....", "...."] };
+/** Lime leg warmers over the black of its legs, above its paws. */
+const foxLegs = (k: number): Piece[] => [at(FOX_LEGS[k], 0, 9), mark(FOX_LEGS[k].map((r, i) => (i < 2 ? r.replace(/l/g, "L") : ".".repeat(r.length))), 0, 9)];
+const foxBody = (dy: number, tail: "down" | "up" = "down"): Piece[] => [at(FOX_TAIL[tail], 0, 3 + dy), at(FOX_BODY, 3, 4 + dy), at(FOX_HEAD, 10, dy), mark(SHADES, 10, 3 + dy), mark(FOX_WIG, 5, dy), mark(FOX_DYE[tail], 0, 3 + dy)];
 const FOX: Looks = {
   w: 16,
   h: 12,
-  idle: [make("fox, still", ...foxBody(0), at(FOX_LEGS[1], 0, 9)), make("fox, still, its tail up", ...foxBody(0, FOX_TAIL.up), at(FOX_LEGS[1], 0, 9))],
-  move: [0, 1, 2, 1].map((k, i) => make(`fox, trotting ${i + 1}`, ...foxBody(k === 1 ? 0 : 1, i % 2 ? FOX_TAIL.up : FOX_TAIL.down), at(FOX_LEGS[k], 0, 9)))
+  idle: [make("fox, still", ...foxBody(0), ...foxLegs(1)), make("fox, still, its tail up", ...foxBody(0, "up"), ...foxLegs(1))],
+  move: [0, 1, 2, 1].map((k, i) => make(`fox, trotting ${i + 1}`, ...foxBody(k === 1 ? 0 : 1, i % 2 ? "up" : "down"), ...foxLegs(k)))
 };
 
 // --- The owl: 20 x 11, a tawny owl gliding at him, seen from the front: a round head, a pale face, dark eyes, wings that
@@ -186,8 +197,25 @@ const WASP_WING: Record<string, readonly string[]> = {
   down: [".........", ".........", ".........", "........."]
 };
 const WASP_DOWN = [".WWWWWWW.", "..WWWW..."];
+/**
+ * Its glam (order 49: Lars asked for amber and black, so its body stays its own and its glammed and natural selves were a third
+ * apart): its wings lit as a stage light lights them, lime with the light white along their leading edge, so its beat is seen as
+ * neon; deely boppers on its crown, a magenta ball on each stalk (Loki's two, lime and magenta); its sting tipped in neon; lime leg
+ * warmers; and the shades. Its natural self is the wasp as it was: amber and black, its wings clear, its legs black.
+ * Its wings and warmers are lime in every frame of the beat, so its glow after dark (its commonest neon) is lime in every frame: an
+ * edge in magenta, or warmers in the level's neon, made some frames glow another colour, a glow that changed colour with the beat.
+ */
+const litWing = (rows: readonly string[]) => rows.map((r, y) => [...r].map((c, x) => (c !== "W" ? "." : y === 0 || rows[y - 1][x] !== "W" ? "W" : "L")).join(""));
+const WASP_BOPPERS = ["...X.X", "....ll", "....l."];
+const WASP_GLAM = (wing: string, dy: number): Piece[] => [
+  mark(litWing(WASP_WING[wing]), 3, dy),
+  ...(wing === "down" ? [mark(litWing(WASP_DOWN), 3, 6 + dy)] : []),
+  mark(WASP_BOPPERS, 9, dy),
+  mark(["XL"], -2, 5 + dy),
+  mark(WASP_LEGS.map((r) => r.replace(/l/g, "L")), 0, 7 + dy)
+];
 const wasp = (name: string, wing: string, dy = 0) =>
-  make(name, at(WASP_BODY, 0, 3 + dy), at(WASP_LEGS, 0, 7 + dy), at(WASP_WING[wing], 3, dy), ...(wing === "down" ? [at(WASP_DOWN, 3, 6 + dy)] : []), mark(SHADES, 9, 5 + dy));
+  make(name, at(WASP_BODY, 0, 3 + dy), at(WASP_LEGS, 0, 7 + dy), at(WASP_WING[wing], 3, dy), ...(wing === "down" ? [at(WASP_DOWN, 3, 6 + dy)] : []), mark(SHADES, 9, 5 + dy), ...WASP_GLAM(wing, dy));
 const WASP: Looks = {
   w: 14,
   h: 9,

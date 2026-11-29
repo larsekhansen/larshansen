@@ -253,10 +253,12 @@ neon and out to hurt him; a stomp breaks it and the creature is itself again and
   and the lime star of his make-up under his eye.
 
 **Adding an enemy** (or a level with one): draw it from the enemy palette as frames, as before; give it one or two glam marks
-as `mark` pieces that suit the animal (never more than two pixels over the head he lands on: the palette test; never a
-quarter of it in the purple, the magenta or the electric blue, which sit near a role: the palette test names them); give it an
-entry in `NATURAL` (every enemy colour it is drawn in, to its real one; how it leaves): `alive/natural.test.ts` holds that it
-has one, that it is never neon and that its ending leaves. A look not drawn through `drawFoe` honours `glam.mode` itself
+as `mark` pieces that suit the animal (never more than two pixels over the head he lands on, which for a look drawn taller
+than its box may already be its ears: the palette test; never a quarter of it in the purple, the magenta or the electric blue, which sit
+near a role: the palette test names them); give it an entry in `NATURAL` (every enemy colour it is drawn in, to its real one; how
+it leaves): `alive/natural.test.ts` holds that it has one, that it is never neon, that its ending leaves, and that its glammed self
+differs from it in half or more of its own pixels in every level it is met (a body whose own colour is near the glamour's needs marks
+of the glamour's own: order 49). A look not drawn through `drawFoe` honours `glam.mode` itself
 (`glamFrame`, as the statues and the salmon do). A new level gets a lean in `LEANS` (the family only) and two to four pieces of
 evidence in `PLACES` (`tools/glance/invasion.ts` finds where; `invasion.test.ts` holds it). Its words, if the story has any for
 it, go in `game/story.ts`, both languages.
@@ -294,10 +296,18 @@ stations, the front page as a home, the runes) are the planner's to write; none 
   material warmer than weathered grey-brown comes near a coin's copper: the props test says so.
 - **The glamour louder where it reads tame**, in what Loki has laid over a thing (neon, chrome, sequins, stage light), and gone with the
   glamour, so that its breaking is quiet returning: the encore's stage glitters (sequins, drawn once and copied) and burns a marquee of
-  bulbs along its mouth (lights after dark, only those on the screen); plain, the cloth is black and the bulbs dark glass.
-- **Glammed and natural differ at a glance**: every look's glammed self differs from its natural self in half or more of its pixels,
-  but by name (`alive/natural.test.ts`: the wasp, by Lars's word; the ring-throwers, by the park's idea; the fox and the cat, whose own
-  orange is near the glamour's, left for a decision).
+  bulbs along its mouth (lights after dark, only those on the screen); plain, the cloth is black and the bulbs dark glass. Langkaia
+  (order 49), the first script's level, from feel's file which its first frame waits for: LOKI in neon on a billboard on stilts on the
+  Opera's roof, and the saunas' tarred cabins in neon, a tube round each window and down each corner (`billboard` and `saunaNeon` in
+  `alive/invasion.ts`; their tubes lights after dark, the glamour's own; the billboard held three tiles from what he must read).
+- **Glammed and natural differ at a glance**: every look's glammed self differs from its natural self in half or more of its own pixels
+  (not what it draws plain: a ring-thrower's pedestal, a nest's twigs, a jumper's ripple), in every level it is met (`alive/natural.test.ts`).
+  Since order 49 no look is named as an exception. Where a figure's own colour is the glamour's (an orange fox, a ginger cat) or Lars asked
+  for its own (the wasp's amber and black), its glamour is a piece of Loki's own, so that it reads as his: the fox wears his wig (teased
+  magenta over its crown with his lime streak, a pink mullet), a pink-dyed tail tip and lime leg warmers; the cat is a leopard in his
+  jacket's print (amber, black spots, a ringed tail; its head and white paws its own); the wasp keeps its amber and black and has lit wings
+  (lime, white along their leading edge), deely boppers, a neon sting and lime leg warmers; the ring-throwers wear a feather boa (lime, magenta
+  feathers) and fling its end up along the throwing arm as they wind up, which makes their tell larger.
 - **The characters carry what they are** (one or two marks each, box, frames and timing kept): him the knit's band across his yoke and
   rivets on his helmet's rim (wool and iron); the troll a stone grown into its back and a young spruce on its shoulders (stone and moss,
   older than the town); the plough its fleet number on its door and the marker rod on its blade (the municipality's own); the serpent
@@ -508,7 +518,7 @@ is a dark lamp. What gives light is lit; nothing else glows. For anyone adding a
    outlines, the eye-shine, what he takes nearly as by day, the paint, the use cyan, his rim: ADR 0023, 0040, 0044). An invader's
    light after dark is its neon glow (`glows`), never a lamp's warm light, even where it is a fire (the braziers, the grills).
 5. **Warm and natural**, never a neon of the glamour but where the light is the glamour's own (the encore's stage, its stop on the
-   map, the invaders' neon signs, the welder's sparks); and 10 or more from what he takes, where he stands and what he uses, but by
+   map, the invaders' neon signs, the welder's sparks; since order 49 Langkaia's billboard and the saunas' neon); and 10 or more from what he takes, where he stands and what he uses, but by
    name (the kit's lamp colour is 7.7 from the paint and is never a top edge).
 6. **Reduced motion** holds a flicker still (`view.reduced`), as every flicker.
 7. **Add its row** to `render/lights.test.ts` (`LIT`: the function that registers it, and what it is). The test draws every scene as

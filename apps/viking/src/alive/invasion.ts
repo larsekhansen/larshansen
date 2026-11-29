@@ -144,8 +144,62 @@ export function signBoards(level: string): { x: number; y: number; w: number; h:
   return (PLACES[level] ?? []).filter((p) => p.kind === "sign").map((p) => ({ x: p.c * TILE + TILE / 2 - Math.floor(SIZE.sign.w / 2), y: p.r * TILE - SIZE.sign.h, w: SIZE.sign.w, h: HEART.length }));
 }
 
+// --- Langkaia (order 49) ---------------------------------------------------------------------------------------------------------
+// Order 48 found Langkaia's glamour small against the quay: a poster and a sign. It is the first script's level, so what Loki laid
+// over the place is drawn here, in feel's file, which the first scene waits for before its first frame (no pop-in; the first script
+// carries none of it): his name in neon on a billboard on stilts on the Opera's roof, and the saunas' tarred cabins in neon, a hot
+// pink tube round each window and down each corner.
+
+/** The Opera's roof (Langkaia's ramp): from the stage tower at column 7, row 9, down to the quay at column 21, its water line. */
+const ROOF = { x0: 7 * TILE, y0: 9 * TILE, x1: 21 * TILE, y1: 16 * TILE };
+const roofAt = (x: number) => Math.round(ROOF.y0 + ((ROOF.y1 - ROOF.y0) * (x - ROOF.x0)) / (ROOF.x1 - ROOF.x0));
+/** The billboard: its top left in the world, standing on the roof behind his walk down it, clear of where he drops onto the roof. */
+export const BILL = { x: 12 * TILE + 8, y: 10 * TILE + 12, w: 42, h: 17 };
+/** LOKI in tubes two pixels thick, each letter a few strokes (x, y, w, h from the letter's top left), 11 tall. */
+const LETTERS: [number, [number, number, number, number][]][] = [
+  [7, [[0, 0, 2, 11], [0, 9, 7, 2]]],
+  [7, [[0, 0, 7, 2], [0, 9, 7, 2], [0, 2, 2, 7], [5, 2, 2, 7]]],
+  [7, [[0, 0, 2, 11], [2, 4, 2, 2], [3, 3, 2, 2], [4, 2, 2, 2], [5, 0, 2, 3], [2, 5, 2, 2], [3, 6, 2, 2], [4, 7, 2, 2], [5, 8, 2, 3]]],
+  [6, [[0, 0, 6, 2], [0, 9, 6, 2], [2, 2, 2, 7]]]
+];
+/** Its tubes, from the board's top left: the letters in hot pink, and a lime tube along the board's foot. */
+const BILL_TUBES: [number, number, number, number, string][] = [];
+for (let i = 0, x = 3; i < LETTERS.length; x += LETTERS[i][0] + 3, i++) for (const [sx, sy, sw, sh] of LETTERS[i][1]) BILL_TUBES.push([x + sx, 3 + sy, sw, sh, "N"]);
+BILL_TUBES.push([2, BILL.h - 2, BILL.w - 4, 1, "L"]);
+/** The billboard, one piece: its dark board in a steel frame, its tubes, and its two legs down to the sloping marble. */
+const BILLBOARD = (() => {
+  const rect = (x: number, y: number, w: number, h: number, ch: string): [string[], number, number] => [Array.from({ length: h }, () => ch.repeat(w)), x, y];
+  const legs = [6, BILL.w - 8].map((lx) => rect(lx, BILL.h, 2, roofAt(BILL.x + lx + 1) - BILL.y - BILL.h, "m"));
+  return frame("the billboard on the Opera's roof", INK, ...legs, rect(0, 0, BILL.w, BILL.h, "m"), rect(1, 1, BILL.w - 2, BILL.h - 2, "D"), ...BILL_TUBES.map(([x, y, w, h, c]) => rect(x, y, w, h, c)));
+})();
+function billboard() {
+  if (BILL.x + BILL.w < view.camX || BILL.x > view.camX + view.w) return;
+  stamp(BILLBOARD, BILL.x, BILL.y);
+  // Lit after dark, its own neon over the dark (ADR 0054): the glamour's own, as the invaders' signs are.
+  for (const [x, y, w, h, c] of BILL_TUBES) light(BILL.x + x, BILL.y + y, w, h, "window", INK[c]);
+}
+
+/**
+ * A sauna cabin's neon (Langkaia's rafts and the club's hut, drawn with them: `alive/props.ts`): a hot pink tube round its window
+ * (`wx`, `wy`, `ww` x `wh` from the cabin's top left, the frame's outside) and down its two corners from under the roof to the
+ * deck. Only while it is on the screen; one piece, copied, lit after dark.
+ */
+const NEON_PIECES = new Map<string, { f: Frame; tubes: number[][] }>();
+export function saunaNeon(x: number, top: number, w: number, h: number, wx: number, wy: number, ww: number, wh: number) {
+  if (x + w < view.camX || x > view.camX + view.w) return;
+  const key = `${w} ${h} ${wx} ${wy} ${ww} ${wh}`;
+  let p = NEON_PIECES.get(key);
+  if (!p) {
+    const tubes = [[wx, wy, ww, 1], [wx, wy + wh - 1, ww, 1], [wx, wy + 1, 1, wh - 2], [wx + ww - 1, wy + 1, 1, wh - 2], [1, 3, 1, h - 4], [w - 2, 3, 1, h - 4]];
+    NEON_PIECES.set(key, (p = { tubes, f: frame("a sauna's neon", INK, ...tubes.map(([tx, ty, tw, th]): [string[], number, number] => [Array.from({ length: th }, () => "N".repeat(tw)), tx, ty])) }));
+  }
+  stamp(p.f, x, top);
+  for (const [tx, ty, tw, th] of p.tubes) light(x + tx, top + ty, tw, th, "window", INK.N);
+}
+
 /** The level's evidence of the invasion, behind the lane: what is on the screen, each one copy. */
 export function invasion(level: string, t: number) {
+  if (level === "langkaia") billboard();
   const list = PLACES[level];
   if (!list) return;
   for (const p of list) {

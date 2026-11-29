@@ -1238,13 +1238,32 @@ const CAT_LEGS = [
   ["...o.....o.....", "...o.....o.....", "...aa....aa...."],
   ["...o.....o.....", "....o...o......", ".....aaaa......"]
 ];
-const catFrame = (name: string, legs: number, dy: number, tail: readonly string[]) =>
-  frame(name, FOE_INK, [tail, 1, dy], [CAT_BODY, 2, 4 + dy], [CAT_HEAD, 11, dy], [CAT_LEGS[legs], 0, 9], mark(["lle"], 11, 3 + dy), mark(["N", "a", "N"], 10, 4 + dy));
+/**
+ * Its glam (order 49: a ginger cat is orange of its own, so its glammed and natural selves were a sixth apart): the glamour makes
+ * the house cat a leopard in Loki's own print, his jacket's amber with black spots over its back, its flanks, its ringed tail and
+ * its legs; its head and white paws stay its own; a neon collar and the shades. Its natural self is the ginger cat, as it was.
+ */
+const LEOPARD = ["YYYYYYYYY", "YlYYYlYYl", "YYYlYYYlY", ".YlYYYlY.", "...YlY..."];
+const LEOPARD_TAIL = { up: [".Y", "Yl", "Y.", "l.", "Y.", "l."], curl: ["YY", ".l", ".Y", "Y.", "l.", "Y."] };
+const catFrame = (name: string, legs: number, dy: number, tail: "up" | "curl") =>
+  frame(
+    name,
+    FOE_INK,
+    [CAT_TAIL[tail], 1, dy],
+    [CAT_BODY, 2, 4 + dy],
+    [CAT_HEAD, 11, dy],
+    [CAT_LEGS[legs], 0, 9],
+    mark(LEOPARD, 2, 4 + dy),
+    mark(LEOPARD_TAIL[tail], 1, dy),
+    mark(CAT_LEGS[legs].map((r, i) => (i < 2 ? r.replace(/o/g, i ? "l" : "Y") : ".".repeat(r.length))), 0, 9),
+    mark(["lle"], 11, 3 + dy),
+    mark(["N", "a", "N"], 10, 4 + dy)
+  );
 const CAT: Looks = {
   w: 15,
   h: 12,
-  idle: [catFrame("cat, still", 1, 0, CAT_TAIL.up), catFrame("cat, its tail curling", 1, 0, CAT_TAIL.curl)],
-  move: [0, 1, 2, 1].map((k, i) => catFrame(`cat, walking ${i + 1}`, k, k === 1 ? 0 : 1, i % 2 ? CAT_TAIL.curl : CAT_TAIL.up))
+  idle: [catFrame("cat, still", 1, 0, "up"), catFrame("cat, its tail curling", 1, 0, "curl")],
+  move: [0, 1, 2, 1].map((k, i) => catFrame(`cat, walking ${i + 1}`, k, k === 1 ? 0 : 1, i % 2 ? "curl" : "up"))
 };
 
 /** A washing line between two yards: two poles, the line, the washing; it gives as he lands, and throws him. */

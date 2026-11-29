@@ -40,7 +40,9 @@ const LIT: Record<string, Record<string, string>> = {
     "clubHut alive/props": "the sauna club's hut, its window",
     "saunaCabin alive/props": "the sauna rafts' windows, their stoves' light",
     "mooring levels/langkaia": "the buoy's light and the motor boat's wheelhouse",
-    "invasion alive/invasion": "the invaders' neon sign (the glamour's own)"
+    "invasion alive/invasion": "the invaders' neon sign (the glamour's own)",
+    "billboard alive/invasion": "LOKI in neon on the billboard on the Opera's roof (the glamour's own, order 49)",
+    "saunaNeon alive/invasion": "the neon round the saunas' windows and down their corners (the glamour's own, order 49)"
   },
   akershus: {
     "lit backdrop": "the city's windows",
@@ -229,7 +231,7 @@ const NAMED: Record<string, string> = {
   "#ffffff": "the T sign's white and the ticks on the map's rune stones"
 };
 /** Lights that are the glamour's own: neon is the invaders' (ADR 0050), and these are theirs. */
-const GLAMOUR_OWN = new Set(["neon levels/encore", "tube levels/encore", "lights levels/encore", "beamLight levels/encore", "encoreStop levels/kartArt", "invasion alive/invasion", "welder levels/bjorvika"]);
+const GLAMOUR_OWN = new Set(["neon levels/encore", "tube levels/encore", "lights levels/encore", "beamLight levels/encore", "encoreStop levels/kartArt", "invasion alive/invasion", "billboard alive/invasion", "saunaNeon alive/invasion", "welder levels/bjorvika"]);
 
 async function scenes(): Promise<{ name: string; def: LevelDef }[]> {
   const all: Progress = { ...fresh(), cleared: [...ORDER], best: Object.fromEntries(ORDER.map((id) => [id, 60000])) };
