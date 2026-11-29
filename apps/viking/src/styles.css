@@ -877,7 +877,7 @@ body.touch .card.loading {
   }
 }
 
-/* Upright on a short phone with a notch and a home bar (order 51): the opening card is a few pixels taller than the room left it, so
+/* Upright on a short phone with a notch and a home bar (order 51): the opening card is 21 px taller than the room left it, so
    it scrolled and its button's foot stood 2 px under the card's (360 x 640). Its button keeps to the card's foot in the same way, inside
    the card's own bottom margin, where a card that fits draws exactly as before: the margin is the button row's own (but its last pixel,
    so the row's cream never lies over the card's border) and the row the card's cream, and a sticky row moves only when the card
