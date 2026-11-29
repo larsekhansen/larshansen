@@ -729,15 +729,12 @@ const VIEW_LAMP = 249 * TILE + 8;
 /** The viewpoint: Ekebergrestauranten behind the terrace, white and square; the railing along the deck; the old lamp at the end. */
 function viewpoint(v: View) {
   const g = T * TILE;
-  // The restaurant, set back from the terrace: white, flat-roofed, long windows lit.
+  // The restaurant, set back from the terrace: white, flat-roofed, long windows lit (order 51: a piece kept and copied, where it was a
+  // white box with dark squares).
   const x = 203 * TILE;
-  R(x, g - 56, 12 * TILE, 56, HILL.restaurant);
-  R(x, g - 56, 12 * TILE, 3, HILL.restaurantShade);
-  R(x - 4, g - 30, 12 * TILE + 8, 3, HILL.restaurantShade);
+  restaurant(x, g);
   for (let k = x + 6; k < x + 12 * TILE - 10; k += 14) {
-    R(k, g - 48, 10, 14, GLASS.farWindow);
     light(k, g - 48, 10, 14);
-    R(k, g - 22, 10, 18, GLASS.farWindow);
     light(k, g - 22, 10, 18);
   }
   // The deck's slab, out over the cliff, on brackets.
@@ -746,6 +743,42 @@ function viewpoint(v: View) {
   const lx = VIEW_LAMP;
   // An old cast-iron lantern (order 28), lit by day too once this level is cleared; after dark its glass is a lamp's light.
   lamp("old", lx, g, 26, v.cleared.includes("ekeberg") || v.runeAt !== null);
+}
+
+/** Ekebergrestauranten's white render, a little grey in its shade; and the glass of its long windows. */
+const RENDER: Stuff = { name: "white render", ramp: [mix(HILL.restaurantShade, INK, 0.15), HILL.restaurantShade, mix(HILL.restaurant, HILL.restaurantShade, 0.5), HILL.restaurant] };
+
+/**
+ * Ekebergrestauranten (order 51), white and square as it was built: its render lit down its left and shaded to its right, the parapet's
+ * coping, its two floors' long windows each with a transom a third down and a glint, a sill's shade under each, the canopy slab over
+ * the terrace lit along its front and throwing its shade on the wall, the base in shade. One piece, 192 x 56, kept and copied.
+ */
+function restaurant(x: number, g: number) {
+  const W = 12 * TILE;
+  prop("restaurant", [RENDER], "", W, 56, x, g - 56, (gr) => {
+    const R2 = (i: number) => tone(RENDER, i);
+    for (let y = 0; y < 56; y++)
+      for (let i = 0; i < W; i++) {
+        let c = i < 3 ? R2(3) : i > W - 4 ? R2(1) : R2(2);
+        if (y === 0) c = R2(3);
+        else if (y === 1) c = R2(1);
+        else if (y === 2) c = R2(2);
+        if (y > 52) c = R2(0);
+        dot(gr, i, y, c);
+      }
+    for (let k = 6; k < W - 10; k += 14)
+      for (const [wy, wh] of [[8, 14], [34, 18]] as const) {
+        for (let y = 0; y < wh; y++) for (let i = 0; i < 10; i++) dot(gr, k + i, wy + y, y === Math.floor(wh / 3) ? R2(2) : GLASS.farWindow);
+        dot(gr, k, wy, mix(GLASS.farWindow, WHITE, 0.35)), dot(gr, k + 1, wy, mix(GLASS.farWindow, WHITE, 0.2));
+        for (let i = 0; i < 10; i++) dot(gr, k + i, wy + wh, R2(0));
+      }
+    for (let i = 0; i < W; i++) {
+      dot(gr, i, 26, R2(3));
+      dot(gr, i, 27, R2(2));
+      dot(gr, i, 28, R2(0));
+      dot(gr, i, 29, R2(1));
+    }
+  });
 }
 
 /** The railing along the deck, in front of him: posts and two rails. */
