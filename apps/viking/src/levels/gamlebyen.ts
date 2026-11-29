@@ -871,15 +871,65 @@ function dragonHead(x: number, deck: number) {
 
 /** A longship in the basin: hull, shields, a furled sail on its yard; its deck the carrier. */
 function longship(x: number, y: number, w: number) {
-  R(x - 6, y + 4, w + 12, 6, G.hull);
-  R(x - 2, y + 10, w + 4, 4, mix(G.hull, INK, 0.3));
-  R(x, y, w, 4, G.plank);
-  R(x, y, w, 1, G.plankLight);
-  for (let k = 4; k < w - 4; k += 10) R(x + k, y + 4, 6, 5, k % 20 ? G.cloth : G.sail);
-  R(x + w / 2, y - 36, 2, 36, G.timberDark);
-  R(x + 4, y - 32, w - 8, 3, G.sail);
-  for (const [px, d] of [[x - 6, -1], [x + w + 5, 1]] as const) for (let k = 0; k < 10; k++) R(px + d * Math.round(k * 0.4), y + 4 - k, 2, 1, G.dragon);
+  // Order 51: the two at the harbour drawn as the last one is, a piece kept and copied (they were a bar of a hull, squares for shields,
+  // a mast and a yard of one line each, and their stems two-pixel strokes).
+  prop("longship", [KEEL, CANVAS, CLOTH], String(w), w + 18, 52, x - 9, y - 36, (g) => {
+    const K = (i: number) => tone(KEEL, i);
+    const W = w + 18;
+    const deck = 36;
+    // The hull, clinker-built: strakes two rows each, every one's lower edge in the lap's shade, lit along its top; the sheer rising to
+    // the stems, the keel's line curving up under them.
+    for (let r = deck; r < 52; r++)
+      for (let i = 0; i < W; i++) {
+        const m = Math.min(i, W - 1 - i);
+        const rise = m < 14 ? Math.round(((14 - m) * (14 - m)) / 18) : 0;
+        const keel = 49 - (m < 22 ? Math.round(((22 - m) * (22 - m)) / 40) : 0);
+        if (r < deck - rise || r > keel) continue;
+        const k = (r - deck + 40) % 2;
+        dot(g, i, r, r === keel ? K(0) : k === 1 ? K(1) : i < W / 2 ? K(3) : K(2));
+      }
+    for (let r = deck - 14; r < deck; r++)
+      for (let i = 0; i < W; i++) {
+        const m = Math.min(i, W - 1 - i);
+        const rise = m < 14 ? Math.round(((14 - m) * (14 - m)) / 18) : 0;
+        if (r >= deck - rise && m < 14) dot(g, i, r, r === deck - rise ? K(3) : (r - deck + 40) % 2 ? K(1) : i < W / 2 ? K(3) : K(2));
+      }
+    // The stems: the stern curls back into a spiral, the prow rises into a dragon's head with its jaws open.
+    for (const [cx, d] of [[2, -1], [W - 3, 1]] as const) {
+      for (let k = 0; k < 9; k++) dot(g, cx + d * (k > 5 ? 1 : 0), deck - 14 - k, K(k % 3 === 0 ? 3 : 2)), dot(g, cx - d, deck - 14 - k, K(1));
+    }
+    // The stern's spiral, on the left.
+    for (const [i, r] of [[1, 12], [0, 12], [0, 13], [1, 14], [2, 13], [2, 12]] as const) dot(g, i, r, K(3));
+    dot(g, 1, 13, K(0));
+    // The prow's dragon, on the right: a head, an eye, open jaws, a crest.
+    for (let i = 0; i < 6; i++) dot(g, W - 6 + i, 12, K(3)), dot(g, W - 6 + i, 13, K(2));
+    dot(g, W - 3, 12, K(0));
+    dot(g, W - 1, 14, K(2)), dot(g, W - 2, 15, K(1));
+    dot(g, W - 6, 11, K(3)), dot(g, W - 7, 10, K(2));
+    // The shields along the gunwale, red and cream, round, a boss in each, lit at their top left.
+    for (let k = 0, sx = 12; sx + 5 < W - 12; k++, sx += 8) {
+      const sh = k % 2 ? CLOTH : CANVAS;
+      for (const [i, r] of [[1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2], [1, 2], [3, 2], [4, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [1, 4], [2, 4], [3, 4]] as const)
+        dot(g, sx + i, deck + 3 + r, tone(sh, r === 0 || i === 0 ? 2 : r === 4 || i === 4 ? 0 : 1));
+      dot(g, sx + 2, deck + 5, K(0));
+    }
+    // The mast, lit down its left; the yard with the sail furled on it in its stripes; the stays down to the stems.
+    const mx = Math.floor(W / 2);
+    for (let r = 0; r < deck; r++) dot(g, mx, r, K(3)), dot(g, mx + 1, r, K(1));
+    for (let i = 10; i < W - 10; i++) {
+      const sh = Math.floor((i - 10) / 6) % 2 ? CLOTH : CANVAS;
+      dot(g, i, 3, tone(sh, 2));
+      dot(g, i, 4, tone(sh, 1));
+      dot(g, i, 5, tone(sh, 0));
+    }
+    for (let k = 0; k < 18; k++) {
+      dot(g, mx - 2 - k * 2, 6 + Math.round((k * (deck - 20)) / 18), K(0));
+      dot(g, mx + 3 + k * 2, 6 + Math.round((k * (deck - 20)) / 18), K(0));
+    }
+  });
 }
+/** The longships' tarred timber, greyed by the weather on its lit side. */
+const KEEL: Stuff = { name: "tarred oak", ramp: [mix(G.hull, INK, 0.4), G.hull, mix(G.hull, G.stoneLight, 0.25), mix(G.hull, G.stoneLight, 0.45)] };
 
 /** A rising stone: from the ground up as it comes (dust at its foot), and set, paler than the old stone. */
 function stoneTile(c: number, r: number, x: number, y: number, wall: boolean) {
