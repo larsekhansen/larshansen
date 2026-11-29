@@ -23,7 +23,7 @@ import { mapBuilder } from "./build";
 import type { BellLedge, LevelDef, LevelRules, View } from "./types";
 import { spedX } from "../alive/depth";
 import { tile as textured, type Grain } from "../alive/ground";
-import { box as pbox, dot, lamp, pool, prop, tone, type Stuff } from "../alive/props";
+import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 
 // Level 12, rune I: Vigelandsparken, by day, eerie and funny. Its one idea: the statues move only while
@@ -600,28 +600,68 @@ function fountain() {
   // The basin's wall, in reliefs, below the water line.
   R(x0, FLOOR + 6, x1 - x0, 60, V.graniteShade);
   for (let x = x0 + 6; x < x1 - 6; x += 22) figure(x, FLOOR + 30, x / 22, 1, { base: V.graniteDark, light: V.graniteShade, shade: mix(V.graniteDark, INK, 0.2) });
-  // The giants, three each side of the bowl's stem, holding it up over their heads.
+  // The giants, six of them, holding the bowl up over their heads (order 51: they were six grey bars round a stem; Vigeland's are bronze
+  // men straining under it, and nothing else holds it up). Three poses, mirrored, each a piece kept and copied.
   const bx = 90 * TILE;
   const bw = 12 * TILE;
-  for (let k = 0; k < 6; k++) {
-    const gx = bx + 14 + k * 26;
-    // A giant: legs apart down to the basin, a broad back, arms up under the bowl, head bowed.
-    R(gx, FLOOR - 30, 4, 34, V.graniteShade);
-    R(gx + 9, FLOOR - 30, 4, 34, V.granite);
-    R(gx, FLOOR - 58, 13, 30, V.granite);
-    R(gx, FLOOR - 58, 2, 30, V.graniteLight);
-    R(gx + 11, FLOOR - 58, 2, 30, V.graniteShade);
-    R(gx + 4, FLOOR - 66, 6, 7, V.granite);
-    R(gx + 4, FLOOR - 66, 2, 6, V.graniteLight);
-    R(gx - 1, FLOOR - 76, 3, 20, V.graniteShade);
-    R(gx + 11, FLOOR - 76, 3, 20, V.graniteShade);
-  }
-  // The stem and the bowl's underside.
-  R(bx + bw / 2 - 6, FLOOR - 76, 12, 76, V.graniteShade);
+  // The bowl's underside, and the giants' hands pressed up against it.
   for (let i = 0; i < 6; i++) R(bx + i * 3, FLOOR - 76 + i, bw - i * 6, 1, mix(V.graniteShade, INK, 0.1 + i * 0.03));
+  for (let k = 0; k < 6; k++) giant(bx + 11 + k * 30, FLOOR - 72, k % 3, k < 3 ? 1 : -1);
   // The upper basin on its column, water spilling from it.
   R(95 * TILE + 18, FLOOR - 104, 12, 24, V.granite);
   if (!view.reduced) for (let k = 0; k < 4; k++) R(95 * TILE + 2 + k * 14, FLOOR - 108, 2, 30, V.jetShade);
+}
+
+/** The fountain's giants' bronze, gone green-brown with the weather (order 51; the bridge's lighter bronze came within 10 of a coin's copper). */
+const PATINA: Stuff = { name: "patinated bronze", ramp: [mix(V.bronzeDark, INK, 0.3), V.bronzeDark, mix(V.bronze, "#7a8a78", 0.35), mix(V.bronzeLight, "#9aa890", 0.3)] };
+
+/**
+ * One of the fountain's giants, 20 x 76 from (x, y), its hands under the bowl (order 51): arms up, elbows out, the bowl's weight on its
+ * palms; the head bowed between them; a broad chest and back, the waist, the hips; legs braced apart to the basin, knees bent. Three
+ * poses (how wide it stands, which way it leans and bows), each also mirrored; drawn from its silhouette in the patinated bronze, lit
+ * from the top left, with the creases under its chest and down its middle and its knees caught by the light.
+ */
+function giant(x: number, y: number, pose: number, face: 1 | -1) {
+  prop("fountain giant", [PATINA], `${pose}${face}`, 20, 76, x, y, (g) => {
+    const s = silhouette(20, 76);
+    const stance = [3, 5, 2][pose];
+    const lean = [0, 1, -1][pose];
+    const bow = [2, 0, 3][pose];
+    const elbow = [1, 2, 0][pose];
+    const cx = 10;
+    // The hands flat under the bowl, the forearms up, the upper arms out to the shoulders.
+    s.rect(1, 0, 5, 2);
+    s.rect(14, 0, 5, 2);
+    s.limb(3, 2, 3 - elbow, 12, 3);
+    s.limb(16, 2, 16 + elbow, 12, 3);
+    s.limb(3 - elbow, 12, 5 + lean, 22, 4);
+    s.limb(16 + elbow, 12, 14 + lean, 22, 4);
+    // The trunk: the shoulders broad, narrowing to the waist, the hips.
+    for (let r = 21; r < 48; r++) {
+      const hw = r < 28 ? 7 : r < 42 ? 7 - Math.round(((r - 28) / 14) * 2) : 6;
+      const c = cx + Math.round((lean * (r - 21)) / 27);
+      s.rect(c - hw, r, hw * 2, 1);
+    }
+    // The head, bowed between the arms.
+    s.oval(cx + lean, 18 + bow, 3, 3.5);
+    // The legs, braced apart, the knees a little bent, and the feet.
+    const hip = cx + lean;
+    s.limb(hip - 3, 47, hip - 4 - stance, 60, 5);
+    s.limb(hip - 4 - stance, 60, hip - 3 - stance, 73, 4);
+    s.limb(hip + 3, 47, hip + 4 + stance, 60, 5);
+    s.limb(hip + 4 + stance, 60, hip + 3 + stance, 73, 4);
+    s.rect(hip - 6 - stance, 73, 5, 3);
+    s.rect(hip + 2 + stance, 73, 5, 3);
+    // The creases: the bowed head's shadow on the shoulders, down the middle of the trunk, between the legs; the chest and the knees lit.
+    for (let dx = -3; dx <= 3; dx++) s.mark(cx + lean + dx, 18 + bow + Math.round(Math.sqrt(1 - (dx / 3.35) ** 2) * 3.85), "s");
+    for (let r = 32; r < 45; r++) s.mark(cx + Math.round((lean * (r - 21)) / 27), r, "s");
+    s.mark(cx + lean, 47, "x");
+    for (let r = 26; r < 29; r++) s.mark(cx + lean - 4, r, "h"), s.mark(cx + lean - 3, r, "h");
+    s.mark(hip - 5 - stance, 60, "h");
+    s.mark(hip + 3 + stance, 60, "h");
+    const rows = s.rows();
+    sculpt(g, face > 0 ? rows : rows.map((r) => [...r].reverse().join("")), PATINA);
+  });
 }
 
 /** A jet of the fountain: a column of water from the basin up to its top, foam on the stand. */

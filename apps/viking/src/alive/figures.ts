@@ -145,6 +145,7 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "prop-gate lantern": n("gate lantern", "portlykt"),
   "prop-gate pillar": n("gate pillar", "portstolpe"),
   "prop-gondola": n("gondola", "gondol"),
+  "prop-fountain giant": n("a giant of Vigeland's fountain", "en kjempe i Vigelands fontene"),
   "prop-market hall": n("the market's stave-built hall", "markedets stavbygde hall"),
   "prop-market stall": n("market stall", "markedsbod"),
   "prop-hut door": n("plank door", "plankedør"),
