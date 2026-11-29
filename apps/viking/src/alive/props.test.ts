@@ -34,7 +34,7 @@ const EXPECTED: Record<string, string[]> = {
   vigelandsparken: ["lamp park", "gate pillar", "gate lantern"],
   korketrekkeren: ["light pole"],
   bjorvika: ["site fence", "container"],
-  gamlebyen: ["lamp old"]
+  gamlebyen: ["lamp old", "market hall", "market stall", "dragon head"]
 };
 
 /**

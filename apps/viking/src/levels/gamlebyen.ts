@@ -8,8 +8,8 @@ import type { Body, Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import * as G from "@larshansen/pixelkit/swatches/ruins";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { EDGE, custom, drawProp, tile as textured, type Grain } from "../alive/ground";
-import { lamp } from "../alive/props";
+import { EDGE, custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
+import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, tone, type Stuff } from "../alive/props";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { keepBoxes, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { RUNE_CHARS } from "../game/runes";
@@ -546,28 +546,173 @@ function townWall() {
 function market(t: number) {
   const g = MARKET * TILE;
   if (!seen(188 * TILE, 201 * TILE + 14)) return;
-  // A stall: posts, an awning (its roof the ledge), goods.
-  R(188 * TILE, g - 2 * TILE, 2, 2 * TILE, G.timber);
-  R(191 * TILE - 2, g - 2 * TILE, 2, 2 * TILE, G.timber);
-  for (let x = 188 * TILE; x < 191 * TILE; x += 6) R(x, g - 2 * TILE + 4, 3, 6, G.cloth);
-  R(188 * TILE + 3, g - 8, 40, 8, G.timberLight);
-  // The hall: walls of upright planks, a steep shingle roof in tiers, dragon heads at the gable ends.
+  // Order 51: the stall, the hall's walls and its roof are pieces drawn once and copied, and its dragon heads the props kit's (they were
+  // rectangles of one or two tones, the heads two-pixel sticks: the plainest thing in the level).
+  marketStall(188 * TILE, g - 2 * TILE);
   const x0 = 191 * TILE;
   const x1 = 201 * TILE;
-  R(x0, g - 4 * TILE, x1 - x0, 4 * TILE, G.timber);
-  for (let x = x0; x < x1; x += 4) R(x, g - 4 * TILE, 1, 4 * TILE, G.timberDark);
-  R(x0 + 64, g - 30, 18, 30, mix(G.timberDark, INK, 0.4));
+  hallWall(x0, g - 4 * TILE);
+  hallRoof(x0 - 4, g - 8 * TILE);
+  carvedHead(HALL_CARVED, x0 + 24, g - 8 * TILE + 2, -1);
+  carvedHead(HALL_CARVED, x1 - 25, g - 8 * TILE + 2, 1);
   light(x0 + 66, g - 28, 14, 26, "soft", "rgba(255, 190, 120, 0.35)");
   // Firelight from inside: slits in the plank wall, and the light from the door on the street.
   for (const wx of [x0 + 18, x0 + 40, x0 + 110, x0 + 140]) light(wx, g - 44, 3, 10, "window");
   // The shingles catch the torches' light along their lower edge.
   for (let x = x0 + 8; x < x1 - 8; x += 6) light(x, g - 4 * TILE - 1, 3, 1, "soft", "rgba(255, 190, 120, 0.4)");
-  for (let k = 0; k < 4 * TILE; k++) R(x0 + 8 + Math.floor(k / 2), g - 4 * TILE - k, x1 - x0 - 16 - k, 1, k % 6 === 0 ? G.timberDark : G.shingle);
-  for (const [x, d] of [[x0 + 2, -1], [x1 - 2, 1]] as const) {
-    for (let k = 0; k < 12; k++) R(x + d * k, g - 4 * TILE - 22 - Math.round(k * 0.8), 2, 2, G.dragon);
-    R(x + d * 12, g - 4 * TILE - 34, 3, 3, G.dragon);
-  }
   void t;
+}
+
+/** The hall's tarred timber, greyed by the weather on its lit side (order 51; a lighter, warmer brown came within 7 of a coin's copper). */
+const HALL: Stuff = { name: "tarred timber", ramp: [mix(G.timberDark, INK, 0.3), G.timberDark, G.timber, mix(G.timber, G.stoneLight, 0.3)] };
+/** Its shingles: tarred pine, greying where the weather reaches. */
+const SHINGLE: Stuff = { name: "shingle", ramp: [mix(G.shingle, INK, 0.4), G.shingle, mix(G.shingle, G.stoneLight, 0.22), mix(G.shingle, G.stoneLight, 0.42)] };
+/** Its footing and the threshold: the old town's grey stone. */
+const FOOTING: Stuff = { name: "footing", ramp: [mix(G.stoneDark, INK, 0.3), G.stoneDark, G.stone, G.stoneLight] };
+/** Its carving: weathered as Frognerseteren's, on its own tarred timber. */
+const HALL_CARVED: Stuff = carvedWood("#6a5a48", G.timberDark);
+/** The stall's awning: the market's red cloth in stripes with a sail's cream. */
+const CLOTH: Stuff = { name: "awning red", ramp: [mix(G.cloth, INK, 0.3), mix(G.cloth, INK, 0.15), G.cloth] };
+const CANVAS: Stuff = { name: "awning cream", ramp: [mix(G.sail, INK, 0.3), mix(G.sail, INK, 0.15), G.sail] };
+
+/**
+ * The hall's long wall, 160 x 64 (order 51): upright boards with battens over their joints, each batten lit down its left and throwing
+ * a line of shade on the board beside it, the boards' grain; heavy corner posts; the shade under the eaves; a sill beam on a footing of
+ * grey stones in two courses; slits where the firelight shows after dark, each with its little sill; the doorway open on the dark inside,
+ * its posts and lintel carved. Kept and copied.
+ */
+function hallWall(x: number, y: number) {
+  prop("market hall", [HALL, FOOTING], "wall", 160, 64, x, y, (g) => {
+    const H = (i: number) => tone(HALL, i);
+    const F = (i: number) => tone(FOOTING, i);
+    for (let r = 0; r < 64; r++)
+      for (let i = 0; i < 160; i++) {
+        let c: string;
+        if (r >= 59) {
+          // The footing: two courses of stones, lit on their tops and left ends, a joint between them.
+          const course = r < 61 ? 0 : 1;
+          const sx = (i + course * 5) % 10;
+          c = r === 61 ? F(0) : sx === 0 ? F(0) : r === 59 || r === 62 ? F(3) : sx === 1 ? F(3) : sx === 9 ? F(1) : F(2);
+        } else if (r >= 56) c = r === 56 ? H(2) : r === 57 ? H(1) : H(0);
+        else if (i < 4) c = i === 0 ? H(3) : i === 3 ? H(0) : H(2);
+        else if (i >= 156) c = i === 156 ? H(3) : i === 159 ? H(1) : H(2);
+        else {
+          const k = (i - 4) % 7;
+          c = k === 0 ? H(3) : k === 1 ? H(2) : k === 2 ? H(0) : hash(Math.floor((i - 4) / 7), k, Math.floor((r + k * 2) / 3), 51) < 0.08 ? H(1) : H(2);
+          if (r < 2) c = H(0);
+          else if (r < 4 && k > 1) c = H(1);
+        }
+        dot(g, i, r, c);
+      }
+    // The slits, dark, a sill under each lit along its top.
+    for (const sx of [18, 40, 110, 140]) {
+      pbox(g, sx, 20, 3, 10, H(0));
+      dot(g, sx - 1, 20, H(1));
+      pbox(g, sx - 1, 30, 5, 1, H(3));
+      pbox(g, sx - 1, 31, 5, 1, H(0));
+    }
+    // The doorway: the dark inside, its carved posts lit down their left, the lintel over it with a row of cut notches.
+    pbox(g, 64, 34, 18, 25, H(0));
+    for (const px of [61, 82]) {
+      pbox(g, px, 31, 3, 28, H(2));
+      pbox(g, px, 31, 1, 28, H(3));
+      for (let r = 36; r < 58; r += 5) dot(g, px + 1, r, H(1));
+    }
+    pbox(g, 60, 29, 26, 3, H(2));
+    pbox(g, 60, 29, 26, 1, H(3));
+    for (let k = 61; k < 85; k += 3) dot(g, k, 30, H(0));
+    pbox(g, 60, 32, 26, 1, H(0));
+  });
+}
+
+/**
+ * The hall's roof, 168 x 64 (order 51), as a stave-built hall's: two tiers of shingles, each course of round-ended shingles overlapping
+ * the one below, a band of upright boards with small round windows between the tiers, the ridge with a crest of little crosses; the
+ * hips lit on the left and shaded on the right, a barge board down each. Nothing on it is a flat lit top: he stands on its eaves only.
+ */
+function hallRoof(x: number, y: number) {
+  prop("market hall", [SHINGLE, HALL], "roof", 168, 64, x, y, (g) => {
+    const S = (i: number) => tone(SHINGLE, i);
+    const H = (i: number) => tone(HALL, i);
+    const shingles = (r: number, k: number, left: number, right: number) => {
+      const course = Math.floor(k / 3);
+      const within = k % 3;
+      for (let i = left; i <= right; i++) {
+        const sx = (i + (course % 2) * 2) % 4;
+        let n = within === 0 ? (sx === 0 ? 0 : sx === 2 ? 2 : 1) : within === 1 ? (sx === 0 ? 1 : 2) : sx === 0 ? 0 : 1;
+        // The hips: the left one faces the light, the right one away from it.
+        if (i - left < 9 && n > 0) n++;
+        else if (right - i < 9 && n > 0) n--;
+        let c = S(Math.max(0, Math.min(3, n)));
+        if (i === left) c = S(3);
+        else if (i === left + 1) c = H(2);
+        else if (i === right) c = S(0);
+        dot(g, i, r, c);
+      }
+    };
+    // The lower tier, from the eaves up.
+    for (let k = 0; k < 26; k++) shingles(63 - k, k, Math.floor(k / 2), 167 - Math.floor(k / 2));
+    // The band between the tiers: upright boards, the upper eaves' shade along its top, small round windows.
+    for (let r = 30; r < 38; r++)
+      for (let i = 20; i < 148; i++) dot(g, i, r, r === 30 ? H(0) : r === 31 ? H(1) : i === 20 ? H(3) : i === 147 ? H(0) : (i - 20) % 4 === 0 ? H(1) : H(2));
+    for (let wx = 30; wx < 140; wx += 16) {
+      pbox(g, wx, 33, 3, 3, H(0));
+      dot(g, wx - 1, 34, H(1));
+      dot(g, wx + 1, 32, H(3));
+    }
+    // The upper tier.
+    for (let k = 0; k < 26; k++) shingles(29 - k, k, 16 + Math.floor(k / 2), 151 - Math.floor(k / 2));
+    // The ridge: a board in shade, and its crest of crosses.
+    pbox(g, 28, 2, 112, 2, S(1));
+    pbox(g, 28, 3, 112, 1, S(0));
+    for (let cx = 34; cx < 136; cx += 8) {
+      dot(g, cx, 0, S(2));
+      dot(g, cx, 1, S(3));
+      dot(g, cx - 1, 1, S(2));
+      dot(g, cx + 1, 1, S(1));
+    }
+  });
+}
+
+/**
+ * The stall before the hall, 48 x 32 (order 51): its awning (the ledge he stands on is its top) in red and cream stripes with a scalloped
+ * edge, two posts lit down their left, stockfish hung from the awning's rail, a counter with a barrel and a basket on it.
+ */
+function marketStall(x: number, y: number) {
+  prop("market stall", [CLOTH, CANVAS, HALL, SHINGLE], "", 48, 32, x, y, (g) => {
+    const H = (i: number) => tone(HALL, i);
+    for (let i = 0; i < 48; i++) {
+      const red = Math.floor(i / 6) % 2 === 0;
+      const s = red ? CLOTH : CANVAS;
+      for (let r = 2; r < 10; r++) dot(g, i, r, tone(s, r === 2 ? 1 : i % 6 === 0 ? 1 : 2));
+      if (i % 6 > 0 && i % 6 < 5) dot(g, i, 10, tone(s, i % 6 === 1 ? 1 : 2));
+      dot(g, i, 1, H(1));
+    }
+    // The posts.
+    for (const px of [0, 46]) {
+      pbox(g, px, 1, 2, 31, H(2));
+      pbox(g, px, 1, 1, 31, H(3));
+    }
+    // Stockfish hung by their tails from the rail, dried grey-brown, two by two: the tail's fork, the body lit down its left, the head.
+    for (const fx of [8, 12, 30, 34]) {
+      dot(g, fx - 1, 11, tone(SHINGLE, 2)), dot(g, fx + 1, 11, tone(SHINGLE, 2));
+      dot(g, fx, 12, tone(SHINGLE, 1));
+      for (let r = 13; r < 18; r++) dot(g, fx, r, tone(SHINGLE, 3)), dot(g, fx + 1, r, tone(SHINGLE, r < 15 ? 2 : 1));
+      dot(g, fx, 18, tone(SHINGLE, 1)), dot(g, fx + 1, 18, tone(SHINGLE, 0));
+    }
+    // The counter: boards, the near one in shade under the goods; a barrel with its hoops, a basket.
+    pbox(g, 3, 24, 42, 8, H(2));
+    for (let i = 3; i < 45; i += 7) pbox(g, i, 24, 1, 8, H(1));
+    pbox(g, 3, 24, 42, 1, H(1));
+    pbox(g, 3, 31, 42, 1, H(0));
+    pbox(g, 8, 17, 8, 7, H(2));
+    pbox(g, 8, 17, 1, 7, H(3));
+    pbox(g, 15, 17, 1, 7, H(1));
+    pbox(g, 8, 18, 8, 1, H(0)), pbox(g, 8, 22, 8, 1, H(0));
+    pbox(g, 28, 20, 10, 4, tone(SHINGLE, 2));
+    for (let i = 28; i < 38; i += 2) dot(g, i, 21, tone(SHINGLE, 3));
+    pbox(g, 28, 20, 10, 1, tone(SHINGLE, 1));
+  });
 }
 
 /**

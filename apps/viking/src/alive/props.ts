@@ -776,9 +776,12 @@ const DRAGON = [
   ".322221...........",
   "3222221..........."
 ];
-/** Draws a dragon head with its neck's foot at (x, y), looking out the way `facing` says. */
+/**
+ * Draws a dragon head with its neck's foot at (x, y), looking out the way `facing` says. Kept by its carving's tones as well as its
+ * way (order 51: Gamlebyen's market hall carves them in its own weathered timber, Frognerseteren in its own).
+ */
 export function dragonHead(s: Stuff, x: number, y: number, facing: 1 | -1) {
-  put("dragon head", [s], facing > 0 ? "r" : "l", 18, 20, facing > 0 ? x : x - 17, y - 20, (g) =>
+  put("dragon head", [s], `${facing > 0 ? "r" : "l"}|${s.ramp.join(",")}`, 18, 20, facing > 0 ? x : x - 17, y - 20, (g) =>
     DRAGON.forEach((row, r) =>
       [...row].forEach((ch, c) => {
         if (ch === ".") return;
