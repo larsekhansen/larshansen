@@ -199,18 +199,20 @@ const WASP_WING: Record<string, readonly string[]> = {
 const WASP_DOWN = [".WWWWWWW.", "..WWWW..."];
 /**
  * Its glam (order 49: Lars asked for amber and black, so its body stays its own and its glammed and natural selves were a third
- * apart): its wings lit as a stage light lights them, lime with their leading edge in magenta (Loki's two), so its beat is seen as
- * neon; deely boppers on its crown, a magenta ball on each stalk; its sting tipped in neon; leg warmers in the level's first neon;
- * and the shades. Its natural self is the wasp as it was: amber and black, its wings clear, its legs black.
+ * apart): its wings lit as a stage light lights them, lime with the light white along their leading edge, so its beat is seen as
+ * neon; deely boppers on its crown, a magenta ball on each stalk (Loki's two, lime and magenta); its sting tipped in neon; lime leg
+ * warmers; and the shades. Its natural self is the wasp as it was: amber and black, its wings clear, its legs black.
+ * Its wings and warmers are lime in every frame of the beat, so its glow after dark (its commonest neon) is lime in every frame: an
+ * edge in magenta, or warmers in the level's neon, made some frames glow another colour, a glow that changed colour with the beat.
  */
-const litWing = (rows: readonly string[]) => rows.map((r, y) => [...r].map((c, x) => (c !== "W" ? "." : y === 0 || rows[y - 1][x] !== "W" ? "X" : "L")).join(""));
+const litWing = (rows: readonly string[]) => rows.map((r, y) => [...r].map((c, x) => (c !== "W" ? "." : y === 0 || rows[y - 1][x] !== "W" ? "W" : "L")).join(""));
 const WASP_BOPPERS = ["...X.X", "....ll", "....l."];
 const WASP_GLAM = (wing: string, dy: number): Piece[] => [
   mark(litWing(WASP_WING[wing]), 3, dy),
   ...(wing === "down" ? [mark(litWing(WASP_DOWN), 3, 6 + dy)] : []),
   mark(WASP_BOPPERS, 9, dy),
   mark(["XL"], -2, 5 + dy),
-  mark(WASP_LEGS.map((r) => r.replace(/l/g, "N")), 0, 7 + dy)
+  mark(WASP_LEGS.map((r) => r.replace(/l/g, "L")), 0, 7 + dy)
 ];
 const wasp = (name: string, wing: string, dy = 0) =>
   make(name, at(WASP_BODY, 0, 3 + dy), at(WASP_LEGS, 0, 7 + dy), at(WASP_WING[wing], 3, dy), ...(wing === "down" ? [at(WASP_DOWN, 3, 6 + dy)] : []), mark(SHADES, 9, 5 + dy), ...WASP_GLAM(wing, dy));
