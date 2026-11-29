@@ -277,23 +277,65 @@ function gondola(at: { x: number; y: number }) {
   });
 }
 
-/** A gold bell under its oak yoke (the yoke is what he stands on), swaying a pixel when he is on it. */
-function bellShape(x: number, y: number, w: number, swayOn: boolean, t: number) {
-  const cx = x + w / 2;
+// The carillon's bells (order 52): bronze, as a carillon's are, each hung by iron straps from its oak yoke (the yoke is what he
+// stands on: its top where it was, the page's paint on it), sized by its note, the lowest the largest: a rounded crown, the
+// shoulder and its mouldings, a band of lettering too small to read, the waist flaring to the sound bow and the lip, lit down its
+// left, in shade at its right, the lip's shadow under it; the clapper's ball under the mouth. Gold was 7 from the paint's yellow
+// (named in the palette test); bronze is 12 or more off every role. One piece for each note and each of its sways, copied.
+
+/** The bells' bronze, a little gone toward olive: its shadow, its shade, its face, its light. */
+const BELL_BRONZE: Stuff = { name: "bell bronze", ramp: [mix("#6b5a3c", INK, 0.35), "#6b5a3c", "#857552", mix("#857552", "#c8c0a0", 0.35)] };
+/** Their yokes' oak and iron. */
+const YOKE: Stuff = { name: "bell yoke", ramp: [mix(P.woodDark, INK, 0.35), P.woodDark, mix(P.woodDark, METAL.chain, 0.3)] };
+/** How large each note's bell is: its height and its lip's half-width. */
+const BELL_SIZE = [
+  [13, 12],
+  [12, 11],
+  [11, 10],
+  [10, 9],
+  [9, 8]
+] as const;
+
+/** A bronze bell under its oak yoke (the yoke is what he stands on), swaying a pixel when he is on it. */
+function bellShape(x: number, y: number, w: number, note: number, swayOn: boolean, t: number) {
   const sway = swayOn && !view.reduced ? (Math.floor(t / 6) % 2 ? 1 : -1) : 0;
-  R(x, y, w, 4, P.woodDark);
-  R(x, y, w, 1, P.wood);
-  R(x + 2, y + 4, 2, 2, METAL.chain);
-  R(x + w - 4, y + 4, 2, 2, METAL.chain);
-  const rows = [8, 10, 12, 12, 12, 14, 14, 16, 18, 20];
-  rows.forEach((bw, k) => {
-    const bx = cx - bw / 2 + sway;
-    R(bx, y + 5 + k, bw, 1, k === 0 ? METAL.goldLight : METAL.gold);
-    R(bx, y + 5 + k, 1, 1, METAL.goldLight);
-    R(bx + bw - 2, y + 5 + k, 2, 1, METAL.goldDark);
+  const [bh, half] = BELL_SIZE[note % 5];
+  prop("bell", [BELL_BRONZE, YOKE], `${note % 5}|${sway}|${w}`, w, 4 + 1 + bh + 3, Math.round(x), Math.round(y), (g) => {
+    const B = (i: number) => tone(BELL_BRONZE, i);
+    const Y = (i: number) => tone(YOKE, i);
+    // The yoke: oak, its grain, iron bands at its ends with their bolts (its top two rows are under the paint).
+    for (let i = 0; i < w; i++) {
+      const band = i < 3 || i >= w - 3;
+      for (let r = 0; r < 4; r++) dot(g, i, r, band ? (r === 3 ? Y(0) : i % 3 === 1 && r === 2 ? Y(2) : METAL.chain) : r === 3 ? Y(0) : (i * 7 + r * 3) % 11 === 0 ? Y(0) : Y(1));
+    }
+    const cx = w / 2 + sway;
+    // The iron straps from the yoke to the crown.
+    for (const sx of [Math.round(cx - 3), Math.round(cx + 2)]) dot(g, sx, 4, METAL.chain);
+    // The bell, row by row: its profile from the crown to the lip, lit down its left.
+    for (let r = 0; r < bh; r++) {
+      const tt = r / (bh - 1);
+      const p = r === 0 ? 0.32 : 0.42 + 0.08 * tt + (tt > 0.55 ? ((tt - 0.55) / 0.45) ** 2 * 0.5 : 0);
+      const hw = Math.max(2, Math.round(half * p));
+      const a = Math.round(cx - hw);
+      const b = Math.round(cx + hw) - 1;
+      for (let i = a; i <= b; i++) {
+        const u = (i - a) / Math.max(1, b - a);
+        let c = u < 0.18 ? B(3) : u < 0.55 ? B(2) : u < 0.85 ? B(1) : B(0);
+        if (r === 0) c = u < 0.5 ? B(3) : B(1);
+        // The mouldings at the shoulder and the sound bow, and the band of lettering between them.
+        if (r === 2 || r === bh - 3) c = u < 0.85 ? B(3) : B(1);
+        if (r === 3 && bh > 10 && u > 0.15 && u < 0.85) c = (i + r) % 2 ? B(1) : B(2);
+        if (r === bh - 1) c = u < 0.2 ? B(2) : B(0);
+        dot(g, i, 5 + r, c);
+      }
+    }
+    // The clapper's ball under the mouth.
+    const kx = Math.round(cx) - 1;
+    dot(g, kx, 5 + bh, METAL.keyhole);
+    dot(g, kx + 1, 5 + bh, METAL.keyhole);
+    dot(g, kx, 6 + bh, METAL.keyhole);
+    dot(g, kx + 1, 6 + bh, METAL.chain);
   });
-  R(cx - 10 + sway, y + 15, 20, 1, METAL.goldDark);
-  R(cx - 1 + sway * 2, y + 16, 2, 3, METAL.keyhole);
 }
 
 /** A bell of the carillon on its beat: the rod it hangs from, the bell, the warning shimmer; gone, a faint outline waits. */
@@ -305,11 +347,11 @@ function bell(i: number, v: View) {
   R(cx, bl.y - 40, 1, 40, METAL.chain);
   R(cx - 6, bl.y - 41, 13, 1, METAL.chain);
   if (phase === "off") {
-    for (let x = bl.x; x < bl.x + bl.w; x += 3) R(x, bl.y, 1, 1, mix(METAL.gold, P.water, 0.5));
+    for (let x = bl.x; x < bl.x + bl.w; x += 3) R(x, bl.y, 1, 1, mix(tone(BELL_BRONZE, 2), P.water, 0.5));
     return;
   }
   const on = Math.abs(v.him.x - cx) < bl.w / 2 + 5 && Math.abs(v.him.y + 7 - bl.y) < 2;
-  bellShape(bl.x, bl.y, bl.w, on || v.flourish !== null, v.t);
+  bellShape(bl.x, bl.y, bl.w, bl.note ?? 0, on || v.flourish !== null, v.t);
   if (phase === "warn" && (view.reduced || Math.floor(v.t / 8) % 2 === 0)) {
     const x = bl.x - 2;
     const y = bl.y - 2;
@@ -331,7 +373,7 @@ function swingingBell(at: { x: number; y: number }, v: View) {
   for (let k = 0; k < n; k += 3) R(Math.round(pivot.x + ((cx - pivot.x) * k) / n), Math.round(pivot.y + ((at.y - pivot.y) * k) / n), 1, 2, METAL.chain);
   R(pivot.x - 3, pivot.y - 2, 7, 3, P.woodDark);
   const on = Math.abs(v.him.x - cx) < TILE + 5 && Math.abs(v.him.y + 7 - at.y) < 2;
-  bellShape(at.x, at.y, 2 * TILE, on, v.t);
+  bellShape(at.x, at.y, 2 * TILE, 1, on, v.t);
 }
 
 /** The tip of the clock's hand: a small gilded step, and the hand back to the clock's middle. */

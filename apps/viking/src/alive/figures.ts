@@ -155,6 +155,7 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "prop-jump tower": n("the jump's tower and the start hut", "hoppets tårn og starthytta"),
   "prop-inrun": n("the inrun on its truss", "unnarennet på fagverket sitt"),
   "prop-judges box": n("the judges' box", "dommertårnet"),
+  "prop-bell": n("a bell of the carillon", "en klokke i klokkespillet"),
   "prop-nest rock": n("a rock the gulls nest on", "en stein måkene hekker på"),
   "prop-longship": n("a longship at the quay", "et langskip ved kaia"),
   "prop-market hall": n("the market's stave-built hall", "markedets stavbygde hall"),

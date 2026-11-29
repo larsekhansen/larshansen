@@ -551,9 +551,10 @@ describe("a shadow is never a role's colour", () => {
 describe("the paint is the only yellow of its kind", () => {
   /** Near the paint by design, and why. */
   const NEAR_PAINT: Record<string, string> = {
-    // Rådhuset's bells and the clock hand's tips: he stands on them, and their tops carry the paint.
-    "#e8b923": "Rådhuset's bells and the clock hand, things he stands on",
-    "#f6dc7a": "the light on Rådhuset's bells",
+    // Rådhuset's clock hand's tips: he stands on them, and their tops carry the paint (its bells were gold too until order 52, and
+    // are bronze now, 12 or more off every role).
+    "#e8b923": "Rådhuset's clock hand, a thing he stands on",
+    "#f6dc7a": "the light on Rådhuset's clock hand",
     // A lamp's light (the kit's `LAMP`): small lit things, on a wall or a ceiling, never a top edge; after dark every light is it.
     "#ffd36b": "lamps and lit windows, never a top edge"
   };
