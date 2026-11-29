@@ -152,6 +152,7 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "prop-hoist": n("the hoist over the moat", "heisen over vollgraven"),
   "prop-palace": n("the Royal Palace", "Slottet"),
   "prop-town house": n("a town house on Karl Johan", "en bygård på Karl Johan"),
+  "prop-grand": n("the hotel on the corner, with its tower", "hotellet på hjørnet, med tårnet"),
   "prop-jump tower": n("the jump's tower and the start hut", "hoppets tårn og starthytta"),
   "prop-inrun": n("the inrun on its truss", "unnarennet på fagverket sitt"),
   "prop-judges box": n("the judges' box", "dommertårnet"),
