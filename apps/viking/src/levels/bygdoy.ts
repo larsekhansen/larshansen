@@ -16,9 +16,10 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
 import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame, paint, turned, type Piece } from "../alive/frames";
-import { QUAY, earthOf, tile as textured, type Grain } from "../alive/ground";
+import { QUAY, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
-import { pool } from "../alive/props";
+import { pool, prop, tone, type Grid, type Stuff } from "../alive/props";
+import { pen, sash } from "../alive/building";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { shiver } from "../render/stand";
 import { mapBuilder } from "./build";
@@ -421,25 +422,64 @@ function pier() {
   light(34 * TILE + 8, FLOOR - 29, 4, 3, "lamp");
 }
 
-/** A boathouse: red boards with white trim, a wide door to the water, its roof the map's ledge. */
+/** A boathouse (order 53): red boards with their joints and grain on a footing of stone, white corner boards, the wide door to the water in its white frame with a boat's bow inside, the gable over the roof's ledge in boards with its barge boards and a window of four panes. One piece of the props kit, kept by its width. */
+const BOAT_RED: Stuff = { name: "boathouse red", ramp: [mix(PAINT.redLine, INK, 0.3), PAINT.redLine, PAINT.red, mix(PAINT.red, PAINT.redLine, 0.45)] };
+const BOAT_TRIM: Stuff = { name: "boathouse trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
+const BOAT_GLASS: Stuff = { name: "boathouse glass", ramp: [mix(GLASS.pane, INK, 0.35), mix(GLASS.pane, INK, 0.15), mix(GLASS.pane, WHITE, 0.3)] };
+const BOAT_STONE: Stuff = { name: "boathouse footing", ramp: [mix(STONE.dark, INK, 0.2), STONE.dark, STONE.base, STONE.light] };
+function boathouseFront(g: Grid, w: number) {
+  const top = 16 * TILE + 5;
+  const GH = 20;
+  const p = pen(g, -2, top - GH);
+  const B = (i: number) => tone(BOAT_RED, i);
+  const T = (i: number) => tone(BOAT_TRIM, i);
+  const h = FLOOR - top;
+  // The gable over the roof: boards rising into it, its barge boards white along both slopes, the ridge's end.
+  for (let i = 0; i < GH; i++) {
+    const half = Math.round(((w + 4) / 2) * ((i + 1) / GH));
+    const a = (w + 4) / 2 - half - 2;
+    const b = (w + 4) / 2 + half - 2;
+    for (let x = Math.round(a); x < Math.round(b); x++) {
+      const edge = x < a + 2 || x >= b - 2;
+      p.at(x, top - GH + i, edge ? (x < w / 2 ? T(3) : T(1)) : (x - 1) % 4 === 3 ? B(1) : i === GH - 1 ? B(0) : B(2));
+    }
+  }
+  // The walls: boards four pixels wide, their joints, grain now and then, darker at the foot; the corner boards; a footing of stone.
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let c = (x - 1) % 4 === 3 ? B(1) : hash(w + (x >> 2), (x - 1) % 4, y >> 2, 77) < 0.12 ? B(3) : B(2);
+      if (y < 2) c = B(0);
+      if (x < 2) c = x === 0 ? T(3) : T(2);
+      else if (x >= w - 2) c = x === w - 1 ? T(1) : T(2);
+      if (y >= h - 3) c = y === h - 3 ? tone(BOAT_STONE, 3) : x === w - 1 ? tone(BOAT_STONE, 0) : tone(BOAT_STONE, 2);
+      p.at(x, top + y, c);
+    }
+  // The door to the water, open a crack: its white frame lit on the left, the dark inside, a boat's bow coming out of the dark, the
+  // two leaves' boards and the gap between them.
+  const dx = Math.floor(w / 2) - 14;
+  for (let y = top + 9; y < FLOOR - 3; y++)
+    for (let i = -2; i < 30; i++) {
+      const frame = i < 0 || i >= 28 || y < top + 11;
+      let c: string;
+      if (frame) c = i < 0 ? T(i === -2 ? 3 : 2) : i >= 28 ? T(i === 29 ? 1 : 2) : y === top + 9 ? T(3) : T(1);
+      else if (i === 13 || i === 14) c = mix(P.woodDark, INK, 0.55);
+      else c = mix(P.woodDark, INK, 0.3);
+      p.at(dx + i, y, c);
+    }
+  // The bow: a clinker boat's stem, lit along its sheer.
+  for (let j = 0; j < 7; j++)
+    for (let i = 0; i < 18 - j; i++) {
+      const x = dx + 4 + i + Math.round(j * 0.6);
+      p.at(x, FLOOR - 10 + j, j === 0 ? mix(P.wood, INK, 0.2) : j % 2 === 0 ? mix(P.wood, INK, 0.5) : mix(P.wood, INK, 0.35));
+    }
+  // The gable's window: a white frame, four panes, a sill.
+  sash(p, { frame: BOAT_TRIM, glass: BOAT_GLASS, wall: BOAT_RED }, Math.round(w / 2) - 5, top - 13, 10, 8, { transom: 3 });
+}
 function boathouse(c0: number, c1: number) {
   const x = c0 * TILE;
   const w = (c1 - c0 + 1) * TILE;
   const top = 16 * TILE + 5;
-  R(x, top, w, FLOOR - top, PAINT.red);
-  for (let xx = x + 3; xx < x + w; xx += 4) R(xx, top, 1, FLOOR - top, PAINT.redLine);
-  R(x, top, 2, FLOOR - top, PAINT.trim);
-  R(x + w - 2, top, 2, FLOOR - top, PAINT.trim);
-  // The door to the water, open a crack: dark inside, a boat's bow.
-  const dx = x + Math.floor(w / 2) - 14;
-  R(dx - 2, top + 9, 32, FLOOR - top - 9, PAINT.trim);
-  R(dx, top + 11, 28, FLOOR - top - 11, mix(P.woodDark, INK, 0.3));
-  R(dx + 13, top + 11, 2, FLOOR - top - 11, PAINT.trim);
-  R(dx + 4, FLOOR - 9, 18, 6, mix(P.wood, INK, 0.2));
-  // A window in the gable end, and the gable over the roof's ledge.
-  gable(x - 2, top + 1, w + 4, 20, ROOF.red);
-  R(x + w / 2 - 4, top - 12, 8, 7, GLASS.pane);
-  R(x + w / 2 - 1, top - 12, 1, 7, PAINT.trim);
+  prop("boathouse", [BOAT_RED, BOAT_TRIM, BOAT_GLASS, BOAT_STONE], `${w}`, w + 4, FLOOR - top + 20, x - 2, top - 20, (g) => boathouseFront(g, w));
 }
 
 /** The beach: pebbles and weed at the water's edge, a beached rowing boat (the step up to a roof). */
@@ -455,30 +495,73 @@ function rowboat(x: number, y: number) {
   for (let k = 0; k < TILE + 8; k += 5) R(x - 4 + k, y + 8, 1, 7, mix(PAINT.mint, INK, 0.25));
 }
 
-/** Fram's hall, inside: an A of pale boards rising over everything, its great beams, a glass gable end. */
+/**
+ * Fram's hall, inside (order 53): an A of pale boards rising over everything, each board its own shade with its joint, grain and a knot
+ * now and then and the nails where the purlins are behind it, darker in the shade under the roof's edge; the great glued beams of the
+ * A, lit on their left, in shade on their right, on steel shoes at the floor; the glass gable end in its mullions, the sky in it, over
+ * the doors out to the fjord. Drawn a column at a time and kept as strips, as before.
+ */
+const BOARDS = [M.hallBoard, mix(M.hallBoard, M.hallBoardLine, 0.35), mix(M.hallBoard, M.hallBoardLine, 0.65)];
+const BOARD_JOINT = mix(M.hallBoardLine, M.hallBeam, 0.22);
+const BOARD_GRAIN = mix(M.hallBoardLine, M.hallBeam, 0.1);
 function framHall() {
   const x0 = 68 * TILE;
   const x1 = 121 * TILE;
-  const peak = 0;
+  const roofAt = (x: number) => Math.round(Math.abs((x - x0) / (x1 - x0) - 0.5) * 2 * (FLOOR - 20 * 8));
   for (let x = x0; x < x1; x++) {
-    const k = (x - x0) / (x1 - x0);
-    const roof = Math.round(peak + Math.abs(k - 0.5) * 2 * (FLOOR - 20 * 8));
-    R(x, roof, 1, FLOOR - roof, (x >> 3) % 2 ? M.hallBoard : M.hallBoardLine);
-    R(x, roof, 1, 3, M.hallBeam);
+    const roof = roofAt(x);
+    const q = (x - x0) % 8;
+    const b = Math.floor((x - x0) / 8);
+    const left = x < (x0 + x1) / 2;
+    if (q === 7) R(x, roof, 1, FLOOR - roof, BOARD_JOINT);
+    else {
+      R(x, roof, 1, FLOOR - roof, q === 0 ? mix(BOARDS[(b * 7) % 3], M.plaster, 0.4) : BOARDS[(b * 7) % 3]);
+      // The grain: a few short streaks down the board; a knot now and then.
+      for (let k = 0; k < 4; k++) if (hash(x, k, 0, 80) < 0.07) R(x, roof + 10 + Math.floor(hash(x, k, 1, 80) * (FLOOR - roof - 30)), 1, 6 + Math.floor(hash(x, k, 2, 80) * 14), BOARD_GRAIN);
+      if (q === 3 && hash(b, 0, 3, 80) < 0.18) R(x, roof + 20 + Math.floor(hash(b, 1, 3, 80) * (FLOOR - roof - 40)), 2, 2, mix(M.hallBoardLine, M.hallBeam, 0.45));
+      // The nails where the purlins run behind the boards.
+      if ((q === 2 || q === 5) && b % 2 === 0) for (let y = FLOOR - 40; y > roof + 8; y -= 48) R(x, y, 1, 1, BOARD_JOINT);
+    }
+    // The roof's edge: its beam, lit on the slope that faces the light; the shade under it.
+    R(x, roof, 1, 3, left ? mix(M.hallBeam, WHITE, 0.18) : M.hallBeam);
+    R(x, roof + 2, 1, 1, mix(M.hallBeam, INK, 0.2));
+    R(x, roof + 3, 1, 3, mix(BOARDS[2], M.hallBeam, 0.18));
   }
-  // The A's beams, from the floor up to the ridge.
+  // The A's beams, from the floor up to the ridge: glued timber lit on its left, in shade on its right, a line of its laminations, on a
+  // steel shoe bolted to the floor.
   for (const x of [72, 82, 92, 102, 112].map((c) => c * TILE)) {
-    const k = (x - x0) / (x1 - x0);
-    const roof = Math.round(peak + Math.abs(k - 0.5) * 2 * (FLOOR - 20 * 8));
-    R(x, roof, 4, FLOOR - roof, mix(M.hallBeam, WHITE, 0.15));
+    const roof = roofAt(x);
+    R(x, roof, 1, FLOOR - roof, mix(M.hallBeam, WHITE, 0.32));
+    R(x + 1, roof, 2, FLOOR - roof, mix(M.hallBeam, WHITE, 0.15));
+    R(x + 2, roof, 1, FLOOR - roof, mix(M.hallBeam, WHITE, 0.08));
     R(x + 3, roof, 1, FLOOR - roof, mix(M.hallBeam, INK, 0.2));
+    R(x + 4, roof + 4, 1, FLOOR - roof - 4, mix(BOARDS[2], M.hallBeam, 0.3));
+    R(x - 1, FLOOR - 9, 6, 9, METAL.pipe);
+    R(x - 1, FLOOR - 9, 1, 9, mix(METAL.pipe, WHITE, 0.2));
+    R(x - 1, FLOOR - 9, 6, 1, mix(METAL.pipe, WHITE, 0.2));
+    R(x + 4, FLOOR - 8, 1, 8, METAL.pipeCap);
+    for (const by of [FLOOR - 7, FLOOR - 3]) R(x, by, 1, 1, METAL.pipeCap), R(x + 3, by, 1, 1, METAL.pipeCap);
   }
-  // The glass at the far end, over the doors out to the fjord.
-  for (let y = 9 * TILE; y < FLOOR - 24; y += 10) R(116 * TILE, y, 4 * TILE, 8, M.hallGlass);
-  for (let xx = 116 * TILE; xx < 120 * TILE; xx += 16) R(xx, 9 * TILE, 1, FLOOR - 24 - 9 * TILE, M.hallBeam);
-  // The doors, open.
+  // The glass at the far end, over the doors out to the fjord: panes with the sky in them, lighter toward the top, in their mullions
+  // and transoms, each mullion lit on its left.
+  const gx0 = 116 * TILE;
+  const gx1 = 120 * TILE;
+  for (let y = 9 * TILE; y < FLOOR - 24; y += 10) {
+    const k = (y - 9 * TILE) / (FLOOR - 24 - 9 * TILE);
+    R(gx0, y, gx1 - gx0, 8, mix(M.hallGlass, WHITE, 0.3 - k * 0.3));
+    R(gx0, y, gx1 - gx0, 1, mix(M.hallGlass, INK, 0.12));
+    R(gx0, y + 8, gx1 - gx0, 2, mix(M.hallBeam, WHITE, 0.15));
+    R(gx0, y + 9, gx1 - gx0, 1, M.hallBeam);
+  }
+  for (let xx = gx0; xx <= gx1; xx += 16) {
+    R(xx, 9 * TILE, 2, FLOOR - 24 - 9 * TILE, mix(M.hallBeam, WHITE, 0.15));
+    R(xx, 9 * TILE, 1, FLOOR - 24 - 9 * TILE, mix(M.hallBeam, WHITE, 0.32));
+  }
+  // The doors, open onto the fjord's light, under their head.
   R(118 * TILE, FLOOR - 24, 2 * TILE, 24, mix(P.water, WHITE, 0.4));
+  R(118 * TILE, FLOOR - 14, 2 * TILE, 14, mix(P.water, WHITE, 0.28));
   R(118 * TILE, FLOOR - 26, 2 * TILE, 2, M.hallBeam);
+  R(118 * TILE, FLOOR - 26, 2 * TILE, 1, mix(M.hallBeam, WHITE, 0.18));
 }
 
 /** Fram: her black hull on the cradle under the main deck and the foredeck, the yellow rail, three masts and their rigging. */
@@ -672,59 +755,158 @@ function bundle(p: SinkPad, s: PadState, t: number) {
     }
 }
 
-/** The Kon-Tiki museum across the water: a white hall with a long sloping roof, its name in a band. */
+/**
+ * The Kon-Tiki museum across the water (order 53): white rendered panels, each lit down its left and in shade at its joint, a plinth
+ * of stone in courses; the long roof of sheet metal rising behind in its standing seams, its eaves dark; windows framed, the sky's
+ * glint in their glass and their sills; the band with its name in blocks (no letters). Kept as strips, as before.
+ */
+const KT_GLASS = [mix(GLASS.pane, INK, 0.28), mix(GLASS.pane, INK, 0.12), GLASS.pane, mix(GLASS.pane, WHITE, 0.35)];
+const KT_FRAME = mix(M.plasterShade, INK, 0.35);
 function kontikiHall() {
   const x = 124 * TILE;
   const g = FLOOR - 18;
-  R(x, g - 60, 30 * TILE, 60, M.plaster);
-  // Its walls in panels, a darker plinth, the long roof rising behind.
-  for (let xx = x; xx < x + 30 * TILE; xx += 14) R(xx, g - 58, 1, 56, M.plasterShade);
-  R(x, g - 8, 30 * TILE, 8, mix(M.plasterShade, STONE.base, 0.4));
-  for (let i = 0; i < 30 * TILE; i++) R(x + i, g - 60 - Math.round(i * 0.06), 1, Math.round(i * 0.06) + 1, M.plasterShade);
-  R(x, g - 62, 30 * TILE, 3, ROOF.slate);
-  for (let xx = x + 20; xx < x + 30 * TILE - 20; xx += 28) R(xx, g - 44, 14, 20, GLASS.pane);
+  const w = 30 * TILE;
+  // The roof rising behind, sheet metal in standing seams, lit along its ridge, its eaves dark.
+  for (let i = 0; i < w; i++) {
+    const rise = Math.round(i * 0.06);
+    R(x + i, g - 61 - rise, 1, rise + 2, i % 6 === 0 ? mix(ROOF.slate, M.plasterShade, 0.45) : mix(ROOF.slate, M.plasterShade, 0.62));
+    R(x + i, g - 61 - rise, 1, 1, mix(M.plasterShade, WHITE, 0.3));
+  }
+  R(x, g - 62, w, 1, mix(M.plasterShade, WHITE, 0.3));
+  R(x, g - 61, w, 2, mix(ROOF.slate, M.plasterShade, 0.2));
+  // The wall: rendered panels, each lit down its left, its joint in shade.
+  R(x, g - 59, w, 59, M.plaster);
+  for (let xx = x; xx < x + w; xx += 14) {
+    R(xx, g - 59, 1, 51, M.plasterShade);
+    R(xx + 1, g - 59, 1, 51, mix(M.plaster, WHITE, 0.5));
+    R(xx + 13, g - 59, 1, 51, mix(M.plaster, M.plasterShade, 0.5));
+  }
+  R(x, g - 59, w, 2, mix(M.plasterShade, INK, 0.08));
+  // The plinth of stone in courses.
+  R(x, g - 8, w, 8, mix(M.plasterShade, STONE.base, 0.4));
+  R(x, g - 8, w, 1, mix(M.plasterShade, STONE.base, 0.2));
+  R(x, g - 4, w, 1, mix(M.plasterShade, STONE.base, 0.6));
+  for (let xx = x + 6; xx < x + w; xx += 18) R(xx, g - 7, 1, 3, mix(M.plasterShade, STONE.base, 0.6)), R(xx + 9, g - 3, 1, 3, mix(M.plasterShade, STONE.base, 0.6));
+  // Its windows: a dark frame, the glass dark under the head and down its right, a glint, a mullion and a transom, the sill.
+  for (let xx = x + 20; xx < x + w - 20; xx += 28) {
+    R(xx - 1, g - 45, 16, 22, KT_FRAME);
+    R(xx, g - 44, 14, 20, KT_GLASS[2]);
+    R(xx, g - 44, 14, 2, KT_GLASS[0]);
+    R(xx + 12, g - 44, 2, 20, KT_GLASS[1]);
+    R(xx + 1, g - 41, 3, 1, KT_GLASS[3]);
+    R(xx + 1, g - 40, 1, 3, KT_GLASS[3]);
+    R(xx + 7, g - 44, 1, 20, KT_FRAME);
+    R(xx, g - 36, 14, 1, KT_FRAME);
+    R(xx - 2, g - 23, 18, 1, mix(M.plaster, WHITE, 0.5));
+    R(xx - 2, g - 22, 18, 1, M.plasterShade);
+  }
+  // The band with the museum's name, in blocks (no letters).
   R(x + 120, g - 56, 120, 8, INK);
+  R(x + 120, g - 56, 120, 1, mix(INK, M.plaster, 0.25));
   for (let i = 0; i < 14; i++) R(x + 126 + i * 8, g - 54, 5, 4, M.plaster);
   // A low wall along the water, the far bank's grass.
   R(x - 20, g - 2, 32 * TILE + 40, 4, P.grass);
+  R(x - 20, g - 2, 32 * TILE + 40, 1, mix(P.grass, WHITE, 0.2));
   R(x - 20, g + 2, 32 * TILE + 40, 16, P.water);
 }
 
-/** The viking ship hall: white plaster, vaults overhead, tall arched windows; inside, the longship. */
+
+/**
+ * The viking ship hall (order 53): white plaster over dressed stone whose courses show faintly; vaults overhead between pilasters, each
+ * vault lit toward its left and in shade toward its right, its rib shaded as round; the pilasters lit down their left with a capital
+ * under the vault's springing and a base on the floor; tall round-headed windows, deep in the wall (the reveal's shade on their left and
+ * under their head), the sky in their panes lighter toward the top, glazing bars, a sill; rope barriers on brass posts round the ship;
+ * the doorway in, round-headed and dark, and the doorway out to the yard. Kept as strips with the longship, as before.
+ */
+const SH_GLASS = [mix(GLASS.pane, INK, 0.2), GLASS.pane, mix(GLASS.pane, WHITE, 0.3), mix(GLASS.pane, WHITE, 0.55)];
+const PL_LIT = mix(M.plaster, WHITE, 0.55);
+const PL_SHADE = M.plasterShade;
+const PL_DEEP = mix(M.plasterShade, INK, 0.1);
+const PL_COURSE = mix(M.plaster, M.plasterShade, 0.65);
+function plasterCourses(x0: number, x1: number, y0: number, y1: number) {
+  for (let y = y0; y < y1; y += 12) {
+    R(x0, y, x1 - x0, 1, PL_COURSE);
+    for (let x = x0 + ((y / 12) % 2) * 20; x < x1; x += 40) R(x, y, 1, 12, PL_COURSE);
+  }
+}
+/** A tall round-headed window `w` wide whose straight part is `h` tall from `y`, deep in a plaster wall. */
+function deepWindow(x: number, y: number, w: number, h: number) {
+  const r = w / 2;
+  // The reveal: lit on its right (facing the light), in shade on its left and under its head.
+  for (let j = 0; j < r + 2; j++) {
+    const half = Math.round(Math.sqrt(Math.max(0, (r + 2) ** 2 - (r + 2 - j) ** 2)));
+    R(x + r - half - 2, y - r - 2 + j, half * 2 + 4, 1, j < 3 ? PL_DEEP : PL_SHADE);
+  }
+  R(x - 2, y, 2, h + 2, PL_DEEP);
+  R(x + w, y, 2, h + 2, PL_LIT);
+  // The glass, its head round, lighter toward the top; the bars; a glint.
+  for (let j = 0; j < r; j++) {
+    const half = Math.round(Math.sqrt(Math.max(0, r * r - (r - j) ** 2)));
+    R(x + r - half, y - r + j, half * 2, 1, SH_GLASS[3]);
+  }
+  R(x, y, w, Math.round(h * 0.4), SH_GLASS[2]);
+  R(x, y + Math.round(h * 0.4), w, h - Math.round(h * 0.4), SH_GLASS[1]);
+  R(x + w - 2, y, 2, h, SH_GLASS[0]);
+  for (let yy = y + 9; yy < y + h; yy += 10) R(x, yy, w, 1, PL_SHADE);
+  R(x + Math.floor(w / 2) - 1, y - r + 1, 2, h + r - 1, PL_SHADE);
+  R(x + 2, y + 2, 1, 4, SH_GLASS[3]);
+  // The sill, lit along its top, its shadow.
+  R(x - 3, y + h, w + 6, 1, PL_LIT);
+  R(x - 3, y + h + 1, w + 6, 1, PL_DEEP);
+}
 function shipHall() {
   const x0 = 157 * TILE;
   const x1 = 205 * TILE;
   R(x0, 1 * TILE, x1 - x0, FLOOR - TILE, M.plaster);
-  // Vaults: arches across, their ribs shaded.
+  plasterCourses(x0, x1, 4 * TILE, FLOOR);
+  // Vaults: each bay's vault from the pilasters up, lit toward its left, in shade toward its right; the rib under it shaded as round.
   for (let x = x0; x < x1; x++) {
     const k = ((x - x0) % 96) / 96;
     const y = 1 * TILE + Math.round(Math.sin(k * Math.PI) * -18) + 26;
-    R(x, TILE, 1, y - TILE, M.vault);
-    R(x, y, 1, 2, M.plasterShade);
+    R(x, TILE, 1, y - TILE, k < 0.3 ? mix(M.vault, WHITE, 0.3) : k < 0.7 ? M.vault : mix(M.vault, M.plasterShade, 0.6));
+    R(x, y - 3, 1, 3, k < 0.5 ? mix(M.vault, M.plasterShade, 0.3) : mix(M.plasterShade, INK, 0.05));
+    R(x, y, 1, 1, PL_LIT);
+    R(x, y + 1, 1, 1, PL_SHADE);
+    R(x, y + 2, 1, 1, PL_DEEP);
   }
-  for (let x = x0; x < x1; x += 96) R(x - 2, TILE, 5, FLOOR - TILE, M.plasterShade);
-  // The wall's dressed stone under the plaster, its courses showing faintly.
-  for (let y = 4 * TILE; y < FLOOR; y += 12) {
-    R(x0, y, x1 - x0, 1, M.plasterShade);
-    for (let x = x0 + ((y / 12) % 2) * 20; x < x1; x += 40) R(x, y, 1, 12, M.plasterShade);
+  // The pilasters between the bays: lit down their left, in shade at their right, a capital under the springing, a base.
+  for (let x = x0; x < x1; x += 96) {
+    R(x - 3, TILE, 7, FLOOR - TILE, M.plaster);
+    R(x - 3, TILE, 1, FLOOR - TILE, PL_LIT);
+    R(x + 2, TILE, 2, FLOOR - TILE, PL_SHADE);
+    R(x + 4, 3 * TILE, 1, FLOOR - 3 * TILE, PL_DEEP);
+    R(x - 5, TILE + 26, 11, 2, PL_LIT);
+    R(x - 5, TILE + 28, 11, 1, PL_SHADE);
+    R(x - 4, TILE + 29, 9, 1, PL_DEEP);
+    R(x - 5, FLOOR - 8, 11, 1, PL_LIT);
+    R(x - 5, FLOOR - 7, 11, 7, mix(M.plasterShade, STONE.base, 0.15));
+    R(x + 4, FLOOR - 7, 2, 7, mix(M.plasterShade, STONE.base, 0.35));
   }
   // Rope barriers along the floor on brass posts, as round a museum's ship.
   for (let x = x0 + 40; x < x1 - 10; x += 36) {
     R(x, FLOOR - 14, 2, 14, METAL.brass);
+    R(x + 1, FLOOR - 14, 1, 14, mix(METAL.brass, INK, 0.25));
     R(x - 1, FLOOR - 15, 4, 2, METAL.brass);
+    R(x - 1, FLOOR - 2, 4, 2, mix(METAL.brass, INK, 0.25));
     for (let k = 1; k < 36; k++) R(x + k, FLOOR - 12 + Math.round(Math.sin((k / 36) * Math.PI) * 4), 1, 1, P.sailStripe);
   }
-  // Arched windows high in the walls.
-  for (let x = x0 + 30; x < x1 - 20; x += 96) {
-    R(x, 5 * TILE, 18, 40, GLASS.pane);
-    for (let j = 0; j < 9; j++) R(x + j, 5 * TILE - 9 + j, 18 - j * 2, 1, GLASS.pane);
-    R(x + 8, 5 * TILE - 4, 2, 44, M.plasterShade);
+  // Tall round-headed windows high in the walls.
+  for (let x = x0 + 30; x < x1 - 20; x += 96) deepWindow(x, 5 * TILE, 18, 40);
+  // The doorway in, round-headed and dark, its reveal; the doorway out to the yard.
+  R(x0 + 28, FLOOR - 32, 24, 32, PL_SHADE);
+  for (let j = 0; j < 10; j++) {
+    const half = Math.round(Math.sqrt(Math.max(0, 100 - (10 - j) ** 2)));
+    R(x0 + 40 - half, FLOOR - 40 + j, half * 2, 1, j < 2 ? PL_DEEP : mix(M.plasterShade, INK, 0.15));
   }
-  // The doorway in, and the doorway out to the yard.
   R(x0 + 30, FLOOR - 30, 20, 30, mix(M.plasterShade, INK, 0.15));
+  R(x0 + 30, FLOOR - 30, 3, 30, mix(M.plasterShade, INK, 0.3));
+  R(x1 - 28, FLOOR - 36, 26, 36, PL_SHADE);
   R(x1 - 26, FLOOR - 34, 22, 34, mix(P.grass, WHITE, 0.35));
-  R(x1 - 28, FLOOR - 36, 26, 3, M.plasterShade);
+  R(x1 - 26, FLOOR - 34, 22, 12, mix(P.grass, WHITE, 0.5));
+  R(x1 - 28, FLOOR - 36, 26, 2, PL_LIT);
+  R(x1 - 28, FLOOR - 34, 2, 34, PL_DEEP);
 }
+
 
 /** The longship on its cradle: dark oak, its strakes, the spiral at stern and prow, the mast and yard, shields along the rail. */
 function longship() {
@@ -839,29 +1021,30 @@ function loft() {
   }
 }
 
-/** The yard's ground and its fence; the museum's stepped gable at the far end. */
+/** The yard's ground and its fence; the museum's stepped gable at the far end, plaster over dressed stone as in the hall, its steps capped, its windows round-headed and deep in the wall (order 53). */
 function gableEnd() {
   const x0 = 237 * TILE;
   const x1 = COLS * TILE;
+  const stepAt = (c: number) => (c < 238 ? 19 : c < 241 ? 17 : c < 244 ? 15 : c < 247 ? 13 : c < 250 ? 11 : 9);
   for (let x = x0; x < x1; x++) {
-    const c = Math.floor(x / TILE);
-    const step = c < 238 ? 19 : c < 241 ? 17 : c < 244 ? 15 : c < 247 ? 13 : c < 250 ? 11 : 9;
+    const step = stepAt(Math.floor(x / TILE));
     R(x, step * TILE, 1, FLOOR - step * TILE, M.plaster);
-    if ((x - x0) % 48 < 2) R(x, step * TILE, 1, FLOOR - step * TILE, M.plasterShade);
+    if ((x - x0) % 48 < 2) R(x, step * TILE, 1, FLOOR - step * TILE, (x - x0) % 48 === 0 ? PL_LIT : PL_SHADE);
   }
   // Dressed stone under the plaster, as in the hall.
   for (let y = 9 * TILE; y < FLOOR; y += 12)
     for (let x = x0; x < x1; x++) {
-      const c = Math.floor(x / TILE);
-      const step = c < 238 ? 19 : c < 241 ? 17 : c < 244 ? 15 : c < 247 ? 13 : c < 250 ? 11 : 9;
+      const step = stepAt(Math.floor(x / TILE));
       if (y <= step * TILE) continue;
-      if (x % 40 === ((y / 12) % 2) * 20) R(x, y, 1, 12, M.plasterShade);
-      else if (x % 4 === 0) R(x, y, 4, 1, M.plasterShade);
+      if (x % 40 === ((y / 12) % 2) * 20) R(x, y, 1, 12, PL_COURSE);
+      else if (x % 4 === 0) R(x, y, 4, 1, PL_COURSE);
     }
-  for (let x = x0 + 30; x < x1 - 20; x += 40) {
-    R(x, 15 * TILE + 4, 10, 18, GLASS.pane);
-    for (let j = 0; j < 5; j++) R(x + j, 15 * TILE + 4 - 5 + j, 10 - j * 2, 1, GLASS.pane);
+  // Under each step's ledge (the map's), the shade it throws on the plaster.
+  for (let x = x0; x < x1; x++) {
+    const step = stepAt(Math.floor(x / TILE));
+    R(x, step * TILE + 4, 1, 2, PL_SHADE);
   }
+  for (let x = x0 + 30; x < x1 - 20; x += 40) deepWindow(x, 15 * TILE + 4, 10, 18);
 }
 
 /**

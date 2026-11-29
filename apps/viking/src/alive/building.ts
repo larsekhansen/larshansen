@@ -319,10 +319,12 @@ export function chimneyStack(kind: string, brick: Stuff, iron: Stuff, x: number,
         let c = bed || (i + (k % 2) * 3) % 6 === 0 ? T(brick, 1) : T(brick, 2);
         if (i === 0) c = T(brick, 3);
         else if (i >= ww - 2) c = T(brick, i === ww - 1 ? 0 : 1);
-        // The crown: corbelled out over two courses, black with soot; the soot run down in streaks under it.
-        if (j < 2) c = i === 0 ? T(iron, 2) : T(iron, 0);
-        else if (j < 6) c = j === 5 ? T(brick, 0) : hash(i, j, 3, 67) < 0.5 ? T(iron, 0) : T(brick, 1);
-        else if (j < 6 + ((i * 7 + 3) % 11) && i > 0 && i < ww - 1) c = j < 9 ? T(iron, 0) : T(brick, 0);
+        // The crown: an iron cap, the brick corbelled out under it, black with soot; the soot run down in streaks under it.
+        if (j === 0) c = i === 0 ? T(iron, 3) : T(iron, 2);
+        else if (j === 1) c = T(iron, 0);
+        else if (j < 5) c = i === 0 ? T(brick, 1) : i === ww - 1 ? T(iron, 0) : j === 2 ? T(iron, 0) : T(brick, 0);
+        else if (j === 5) c = T(iron, 0);
+        else if (j < 6 + ((i * 7 + 3) % 11) && i > 0 && i < ww - 1) c = j < 8 ? T(brick, 0) : T(brick, 1);
         q.at(xs + i, j, c);
       }
       if (j > 8 && j % band === band - 4)

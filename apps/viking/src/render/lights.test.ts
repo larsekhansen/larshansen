@@ -57,8 +57,7 @@ const LIT: Record<string, Record<string, string>> = {
   radhuset: {
     "lit backdrop": "the city's windows",
     "tbane alive/ground": "the T sign",
-    "pane props": "the windows at arm's length",
-    "terminal levels/radhuset": "the ferry terminal's ticket window",
+    "terminal levels/radhuset": "the ferry terminal's windows and its ticket window's board (order 53: one piece; the kit's `pane` drew its windows)",
     "passage levels/radhuset": "the lamps in the passage through the west tower",
     "lamp alive/props": "the square's lamp posts",
     "lampPool props": "their light on the square",

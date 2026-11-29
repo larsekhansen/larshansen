@@ -1,11 +1,12 @@
 import { carrierShown, orbitAngle, type CarrierDef, type Orbit, type Path } from "@larshansen/pixelkit/carrier";
-import { keptStrips } from "@larshansen/pixelkit/kept";
+import { keptStrips, seen } from "@larshansen/pixelkit/kept";
 import { osloClock } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { BRICK, GLASS, GROUND, INK, LAMP, LAND, MASONRY, METAL, PAINT, PALETTE, ROOF, SHIMMER, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
-import { WOOD_LEDGE, lampPool, pane, type LedgeLook } from "@larshansen/pixelkit/props";
-import { STEEL, box as pbox, dot, lamp, prop, railing, tone, type Stuff } from "../alive/props";
+import { WOOD_LEDGE, lampPool, type LedgeLook } from "@larshansen/pixelkit/props";
+import { STEEL, box as pbox, dot, lamp, prop, railing, tone, type Grid, type Stuff } from "../alive/props";
+import { pen, sash } from "../alive/building";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { keepBoxes, type EnemyDef } from "../game/enemies";
 import { climbed, drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
@@ -13,7 +14,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
 import { mapBuilder } from "./build";
-import { QUAY, tile as textured, type Grain } from "../alive/ground";
+import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
 import type { BellLedge, LevelDef, View } from "./types";
 
@@ -587,19 +588,54 @@ function passage() {
   }
 }
 
-/** The ferry terminal at Rådhusbrygga: a low wooden building, its flat roof the map's ledge, a ticket window. */
+/**
+ * The ferry terminal at Rådhusbrygga (order 53): a harbour kiosk of painted planks, mint boards with their joints and grain on a footing
+ * of stone at the water, white corner boards and a fascia under the roof he stands on (the map's ledge: nothing lit of its own there),
+ * two windows framed in white with their sills, the doorway, the ticket window's board over it in lit letters (blocks, no words), a
+ * timetable in its case on the wall. One piece of the props kit; its windows and its board lit after dark.
+ */
+const KIOSK = { x: 28 * TILE, w: 7 * TILE, top: (G - 7) * TILE + 5 };
+const KIOSK_BOARDS: Stuff = { name: "kiosk boards", ramp: [mix(PAINT.mintLine, INK, 0.3), PAINT.mintLine, PAINT.mint, mix(PAINT.mint, PAINT.mintLine, 0.45)] };
+const KIOSK_TRIM: Stuff = { name: "kiosk trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
+const KIOSK_GLASS: Stuff = { name: "kiosk glass", ramp: [mix(GLASS.pane, INK, 0.35), mix(GLASS.pane, INK, 0.15), mix(GLASS.pane, WHITE, 0.3)] };
+const KIOSK_STONE: Stuff = { name: "kiosk footing", ramp: [mix(STONE.dark, INK, 0.2), STONE.dark, STONE.base, STONE.light] };
+/** Its windows (their glass's top left, 14 x 10). */
+const KIOSK_PANES = [KIOSK.x + 12, KIOSK.x + 40];
+function kioskFront(g: Grid) {
+  const { x, w, top } = KIOSK;
+  const h = WATER - top;
+  const B = (i: number) => tone(KIOSK_BOARDS, i);
+  const T = (i: number) => tone(KIOSK_TRIM, i);
+  for (let y = 0; y < h; y++)
+    for (let i = 0; i < w; i++) {
+      let c = (i - 3) % 4 === 0 ? B(1) : hash(i >> 2, (i - 3) % 4, y >> 2, 81) < 0.12 ? B(3) : B(2);
+      if (y < 5) c = y === 0 ? T(1) : y === 4 ? T(0) : T(2);
+      if (i < 2) c = i === 0 ? T(3) : T(2);
+      else if (i >= w - 2) c = i === w - 1 ? T(1) : T(2);
+      if (y >= h - 4) c = y === h - 4 ? tone(KIOSK_STONE, 3) : i === w - 1 ? tone(KIOSK_STONE, 0) : hash(i >> 3, y, 2, 81) < 0.2 ? tone(KIOSK_STONE, 1) : tone(KIOSK_STONE, 2);
+      dot(g, i, y, c);
+    }
+  const p = pen(g, x, top);
+  for (const wx of KIOSK_PANES) {
+    sash(p, { frame: KIOSK_TRIM, glass: KIOSK_GLASS, wall: KIOSK_BOARDS }, wx - 1, top + 13, 16, 12, { transom: 5 });
+  }
+  // The doorway, dark, in its white frame; the board over it, its letters lit (blocks, no words).
+  for (let y = top + 22; y < WATER - 4; y++)
+    for (let i = -2; i < 20; i++) p.at(x + 74 + i, y, i < 0 ? T(i === -2 ? 3 : 2) : i >= 18 ? T(i === 19 ? 1 : 2) : y === top + 22 ? T(3) : y === top + 23 ? T(1) : i === 9 ? mix(PAINT.mint, INK, 0.6) : mix(PAINT.mint, INK, 0.5));
+  p.run(x + 72, top + 6, 26, 8, INK);
+  p.run(x + 72, top + 6, 26, 1, mix(INK, PAINT.trim, 0.3));
+  for (let i = 0; i < 4; i++) p.run(x + 75 + i * 5, top + 9, 3, 2, PAINT.trim);
+  // A timetable in its case: a dark frame, the pale sheet, lines of type too small to read.
+  p.run(x + 60, top + 28, 9, 12, mix(PAINT.mintLine, INK, 0.5));
+  p.run(x + 61, top + 29, 7, 10, mix(PAINT.trim, INK, 0.08));
+  for (let k = 0; k < 4; k++) p.run(x + 62, top + 31 + k * 2, k % 2 ? 4 : 5, 1, mix(PAINT.trim, INK, 0.4));
+}
 function terminal() {
-  const x = 28 * TILE;
-  const top = (G - 7) * TILE + 5;
-  R(x, top, 7 * TILE, WATER - top, PAINT.mint);
-  for (let i = 3; i < 7 * TILE - 2; i += 4) R(x + i, top, 1, WATER - top, PAINT.mintLine);
-  R(x, top, 2, WATER - top, PAINT.trim);
-  R(x + 7 * TILE - 2, top, 2, WATER - top, PAINT.trim);
-  pane(x + 12, top + 14, 14, 10);
-  pane(x + 40, top + 14, 14, 10);
-  R(x + 74, top + 24, 18, WATER - top - 24, mix(PAINT.mint, INK, 0.5));
-  R(x + 72, top + 6, 26, 8, INK);
-  for (let i = 0; i < 4; i++) R(x + 75 + i * 5, top + 9, 3, 2, PAINT.trim);
+  const { x, w, top } = KIOSK;
+  if (!seen(x - 4, x + w + 4)) return;
+  prop("harbour kiosk", [KIOSK_BOARDS, KIOSK_TRIM, KIOSK_GLASS, KIOSK_STONE], "radhusbrygga", w, WATER - top, x, top, kioskFront);
+  for (const wx of KIOSK_PANES)
+    for (const [dx, dy, lw, lh] of [[0, 0, 7, 4], [8, 0, 6, 4], [0, 6, 7, 4], [8, 6, 6, 4]] as const) light(wx + dx, top + 14 + dy, lw, lh);
   light(x + 74, top + 7, 22, 6, "soft");
 }
 

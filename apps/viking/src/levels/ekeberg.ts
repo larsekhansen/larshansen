@@ -17,7 +17,7 @@ import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { hash, tile as textured, type Grain } from "../alive/ground";
-import { dot, lamp, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Stuff } from "../alive/props";
+import { dot, lamp, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Grid, type Stuff } from "../alive/props";
 import { drawFar, farPiece, type Brush } from "../alive/far";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
@@ -497,35 +497,98 @@ function gamlebyen(v: View) {
   R(sx + 33, g - 42, 7, 2, WHITE);
 }
 
-/** The trestle the tram climbs: a steel girder from the street to the top of the cliff, on legs, cross-braced. */
-function trestle() {
-  const x0 = 18 * TILE + TRAM_W / 2;
-  const x1 = 44 * TILE + TRAM_W / 2;
-  const y0 = G0 * TILE + 2;
-  const y1 = G1 * TILE + 2;
-  const y = (x: number) => Math.round(y0 + ((x - x0) / (x1 - x0)) * (y1 - y0));
+/**
+ * The trestle the tram climbs (order 53): a riveted plate girder from the street to the top of the cliff, its top flange lit under the
+ * rail, its web with stiffeners and rows of rivets, its bottom flange in shade; on legs of steel lit down their left, braced in an X
+ * between each two and tied, each on a footing of concrete in the street. One piece; the tram rides its rail as before.
+ */
+const TRESTLE_STEEL: Stuff = { name: "trestle steel", ramp: [mix(HILL.trestle, INK, 0.38), mix(HILL.trestle, INK, 0.18), HILL.trestle, mix(HILL.trestle, WHITE, 0.2)] };
+const FOOTING: Stuff = { name: "trestle footing", ramp: [mix(HILL.graniteDark, INK, 0.25), HILL.graniteDark, HILL.granite, HILL.graniteLight] };
+const TR = { x0: 18 * TILE + TRAM_W / 2, x1: 44 * TILE + TRAM_W / 2, y0: G0 * TILE + 2, y1: G1 * TILE + 2 };
+const trestleY = (x: number) => Math.round(TR.y0 + ((x - TR.x0) / (TR.x1 - TR.x0)) * (TR.y1 - TR.y0));
+function trestleFront(g: Grid) {
+  const { x0, x1, y1 } = TR;
+  const top = y1 - 2;
+  const S = (i: number) => tone(TRESTLE_STEEL, i);
+  const at = (x: number, y: number, c: string) => dot(g, x - x0, y - top, c);
+  // The legs first: every 32 pixels from under the girder to the street, lit down their left, rivets on their flange; the X between
+  // each two and a tie across; a footing of concrete under each.
+  const legs: number[] = [];
+  for (let x = x0 + 24; x < x1; x += 32) legs.push(x);
+  for (let k = 0; k + 1 < legs.length; k++) {
+    const a = legs[k] + 3;
+    const b = legs[k + 1];
+    const ya = trestleY(a) + 4;
+    const yb = trestleY(b) + 4;
+    const foot = G0 * TILE - 6;
+    // The X: two braces from each leg's head to the other's foot, drawn a step at a time along their longer way.
+    const line = (x1: number, y1: number, x2: number, y2: number) => {
+      const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+      for (let i = 0; i <= n; i++) at(Math.round(x1 + ((x2 - x1) * i) / n), Math.round(y1 + ((y2 - y1) * i) / n), S(1));
+    };
+    line(a, ya, b - 1, foot);
+    line(b - 1, yb, a, foot);
+    for (let x = a; x < b; x++) {
+      const u = (x - a) / (b - a);
+      const tie = Math.round((ya + (yb - ya) * u + foot) / 2);
+      at(x, tie, S(2));
+      at(x, tie + 1, S(0));
+    }
+  }
+  for (const x of legs) {
+    for (let y = trestleY(x) + 3; y < G0 * TILE; y++) {
+      at(x, y, S(3));
+      at(x + 1, y, (y - trestleY(x)) % 9 === 4 ? S(3) : S(2));
+      at(x + 2, y, S(0));
+    }
+    for (let j = 0; j < 4; j++) for (let i = -2; i < 5; i++) at(x + i, G0 * TILE - 4 + j, j === 0 ? tone(FOOTING, 3) : i === 4 ? tone(FOOTING, 0) : tone(FOOTING, 2));
+  }
+  // The girder along the slope: the rail on top, the top flange lit, the web with its stiffeners and rivets, the bottom flange.
   for (let x = x0; x <= x1; x++) {
-    R(x, y(x) - 2, 1, 5, HILL.trestle);
-    R(x, y(x) - 2, 1, 1, METAL.rail);
+    const y = trestleY(x);
+    at(x, y - 2, METAL.rail);
+    at(x, y - 1, S(3));
+    at(x, y, (x - x0) % 8 === 0 ? S(3) : (x - x0) % 4 === 2 ? S(1) : S(2));
+    at(x, y + 1, (x - x0) % 8 === 0 ? S(3) : (x - x0) % 4 === 2 ? S(1) : S(2));
+    at(x, y + 2, S(0));
+    at(x, y + 3, mix(HILL.trestle, INK, 0.5));
   }
-  for (let x = x0 + 24; x < x1; x += 32) {
-    R(x, y(x) + 3, 3, G0 * TILE - y(x) - 3, HILL.trestle);
-    if (x + 32 < x1) for (let k = 0; k < 32; k += 2) R(x + k, y(x) + 3 + Math.round(((G0 * TILE - y(x) - 3) * k) / 32), 2, 1, mix(HILL.trestle, INK, 0.2));
-  }
-
+}
+function trestle() {
+  const { x0, x1, y1 } = TR;
+  if (seen(x0 - 4, x1 + 6)) prop("trestle", [TRESTLE_STEEL, FOOTING], "ekeberg", x1 - x0 + 4, G0 * TILE + 6 - (y1 - 2), x0, y1 - 2, trestleFront);
 }
 
-/** The stone gate at the top: two legs and a lintel. And the slot the tram goes down into, framed in granite, a sign by it. */
+
+/**
+ * The stone gate at the top (order 53): two rough-hewn legs of granite under the lintel he walks below (the map's), each a stone lit
+ * on its left face and shaded on its right, the marks of the chisel in it, the lintel's shadow across its top and the grass at its
+ * foot. And the slot the tram goes down into, framed in granite, the tram stop's sign on its post by it.
+ */
+const GATE_STONE: Stuff = { name: "gate granite", ramp: [mix(HILL.graniteDark, INK, 0.25), HILL.graniteDark, HILL.granite, HILL.graniteLight] };
+function gateLeg(g: Grid, h: number, k: number) {
+  for (let y = 0; y < h; y++)
+    for (let i = 0; i < 8; i++) {
+      let c = i < 2 ? tone(GATE_STONE, 3) : i >= 6 ? tone(GATE_STONE, 1) : tone(GATE_STONE, 2);
+      if (i === 7) c = tone(GATE_STONE, 0);
+      // The chisel's marks: short strokes across the face, a few darker, a few catching the light.
+      const v = hash(k * 31 + i, y >> 1, 4, 82);
+      if (i > 1 && i < 6 && v < 0.12) c = tone(GATE_STONE, 1);
+      else if (i > 1 && i < 6 && v > 0.94) c = tone(GATE_STONE, 3);
+      if (y < 4) c = y < 2 ? tone(GATE_STONE, 0) : tone(GATE_STONE, 1);
+      if (y >= h - 3) c = (i + y) % 3 === 0 ? PLANTS.leaves : i === 7 ? tone(GATE_STONE, 0) : tone(GATE_STONE, 1);
+      dot(g, i, y, c);
+    }
+}
 function stoneGate() {
   const x = 51 * TILE;
-  for (const lx of [x - 4, x + 2 * TILE - 4]) {
-    R(lx, 11 * TILE, 8, (G1 - 11) * TILE, HILL.granite);
-    R(lx, 11 * TILE, 2, (G1 - 11) * TILE, HILL.graniteLight);
-    R(lx, G1 * TILE - 3, 8, 3, HILL.graniteDark);
-  }
+  for (const [k, lx] of [x - 4, x + 2 * TILE - 4].entries()) prop("gate leg", [GATE_STONE], `${k}`, 8, (G1 - 11) * TILE, lx, 11 * TILE, (g) => gateLeg(g, (G1 - 11) * TILE, k));
   R(45 * TILE - 2, G1 * TILE - 2, 4 * TILE + 4, 2, HILL.graniteDark);
+  // The tram stop's sign: a blue enamel board with its white lines on a post.
   R(48 * TILE + TILE + 2, G1 * TILE - 22, 1, 20, METAL.lampPost);
+  R(48 * TILE + TILE + 3, G1 * TILE - 22, 1, 20, mix(METAL.lampPost, INK, 0.3));
   R(48 * TILE + TILE - 3, G1 * TILE - 30, 11, 8, TRAM.body);
+  R(48 * TILE + TILE - 3, G1 * TILE - 23, 11, 1, mix(TRAM.body, INK, 0.3));
   R(48 * TILE + TILE - 1, G1 * TILE - 28, 7, 1, WHITE);
   R(48 * TILE + TILE - 1, G1 * TILE - 25, 5, 1, WHITE);
 }
