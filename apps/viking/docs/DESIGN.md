@@ -676,7 +676,7 @@ is `tools/review/o54/before.md`; what each level has now, `o54/after.md`.
   or lands near, fly off away from him, and are back once he has been gone eight seconds (`flock`: a jackdaw, a house sparrow, a coal
   tit, 7 x 4, perched, pecking now and then, wings up and down); tufts of grass, weeds or ferns that bend aside from his middle as he
   walks through and spring back past upright to rest (`tufts` of a `plant`, painted at five leans); his footprints in fresh snow, a dent
-  every stride, both feet where he lands, the last forty kept, each a copy (`prints`); rings on open water where he lands on the bank by it (`ripples`);
+  every stride, both feet where he lands, the last forty kept, each a copy (`prints`; since order 56 a staggered trail that fades, below); rings on open water where he lands on the bank by it (`ripples`);
   a museum's rope barrier that swings when he brushes past (`ropes`).
 - **Where**: Holmenkollen (snow off the path's spruces and the old spruce's branches, his prints in the path's snow), Akershus (jackdaws
   on three wall walks' merlons, grass in the joints and the ward), Korketrekkeren (powder off the run's bank at its bumps and bends, coal
@@ -726,11 +726,23 @@ answers of their own:
   (long grass on the hill, none in a gust's reach; a blackbird sitting in the steel ring), Akerselva (plants on the river's banks; two
   pigeons on Hjula veveri's lower sills), Slottet (the crowd lifts its flags as he passes; pigeons on the palace square's gravel), Langkaia
   (gulls on two of the quay's bollards, wholly in feel's file: `alive/langkaiaanswers.ts`, drawn by feel's `invasion` hook, so the first
-  level's own file and the first script are untouched). Not given any: Bjørvika (no bollard on its quay), Stortinget (a newspaper's page
+  level's own file and the first script are untouched). Not given any: Bjørvika (no bollard on its quay; since order 56 a gull on its site fence), Stortinget (a newspaper's page
   on the pale platform would be a pixel tall, as the petals were), the encore (the show answers him; a bulb that dims with where he is
   would ask the lights' census again, ADR 0054).
 - **Every bird where nothing else is**: no bird beside or over a coin (a bird beside a coin could be taken for something to take), on an
   enemy's patrol, or under a glammed bird of its kind; `o55/bin/near.ts` in the scratch folder lists what stands round each.
+
+**Loose ends** (order 56; `tools/review/o56/after.md`):
+- **Held by a test now**: where it rests, every bird, water bird and lifted flag stands a tile (16 pixels between the boxes) or more from a
+  coin, the cheese, the bracteate, the rune, the shield, a door's or a bench's mark and an enemy where it starts (`alive/answers.test.ts`,
+  `CLEAR`, which says why a tile). Eleven birds were moved and Slottet's crowd lifts no flag where a lifted one would stand near them
+  (`clearOf` in `alive/answers.ts`: a level that places many by a rule asks it). A sign's board, a checkpoint's flag and a cannon are not
+  in the rule: look at a bird beside them in place (a cannon hid Akershus's inner wall's jackdaws).
+- **His prints** at Holmenkollen are a staggered trail: each a dent five pixels long under a lip of the snow's white, the far foot's and
+  the near foot's two rows apart, a print every eight pixels (`STRIDE`), fresh four seconds and gone at five (`PRINT_FRESH`,
+  `PRINT_GONE`; with reduced motion they stay), the last sixty-four kept.
+- **Bjørvika** has a gull on the site fence past the gate. Stortinget's newspaper page was tried and left out (a sliver two pixels high
+  lying flat, it did not read).
 
 ## In the hand
 

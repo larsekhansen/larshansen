@@ -204,3 +204,25 @@ orders 51 to 54 drew (`apps/viking/tools/review/o55/second-look.md`), and gave t
 - Not given any, with why: Bjørvika (no bollard on its quay; a gull would be the one natural bird on a site whose birds are glammed),
   Stortinget (a newspaper's page on the pale platform would be a pixel tall, as the petals were), the encore (the show answers him; a bulb
   that dims with where he is would be a light that changes with him, which the lights' census would have to be asked again for, ADR 0054).
+
+## Loose ends (order 56, 30 November 2026)
+Order 56 (`docs/games/orders/56-loose-ends.md`) tied what order 55 left (`apps/viking/tools/review/o56/after.md`). What was decided with it:
+- **Where an answer rests is a tile from what a player must tell it from**: every bird, water bird and lifted flag, where it rests,
+  stands 16 pixels or more (the gap between the two boxes) from a coin, the cheese, the bracteate, the rune, the shield, a door's or a
+  bench's mark of the use cyan and an enemy where it starts, in every level, held by `alive/answers.test.ts`. A tile because order 55
+  moved every bird that stood 0 to 10 pixels from such a thing and judged clear every place 20 or more from one; at a phone's size two small
+  things nearer than twice a bird's width read as one thing or a pair. The answer moves, never the coin, the door or the enemy: eleven
+  birds moved (Akershus's three flocks, Rådhuset's sparrows by the terminal, a sparrow on Vigelandsparken's hedge, a pigeon on Hjula's
+  sills, Langkaia's second gull) and Slottet's crowd lifts no flag where a lifted one would stand within a tile of them (`clearOf` in the
+  props kit, for a level that places many by a rule). Not in the rule, looked at by eye instead: a sign's board on its post (its mark is
+  as wide as its words), a checkpoint's flag, a cannon (Akershus's inner wall's jackdaws were moved off its far end, where a cannon hid
+  them).
+- **His prints in snow are a trail**: a dent five pixels long under a lip of the snow's own white, the far foot's and the near foot's two
+  rows apart, half a stride on, a print every eight pixels, fading after four seconds and gone at five (with reduced motion they stay as
+  they came). Order 55's two-pixel dents read as the crust's texture at a phone's size; these read as a staggered trail behind him. The
+  lit lip hardly shows on the white crust.
+- **Bjørvika has a gull** on the site fence past the gate (order 55 gave it none: "a gull would be the one natural bird on a site whose
+  birds are glammed"): the harbour's own, as at Langkaia one station along the quay, on the quay where none of the site's warnings is.
+- **Not taken**: a newspaper's page on Stortinget's platform that his wind lifts and settles, built as a kind of its own and looked at in
+  place: lying flat in a side view it is a sliver two pixels high, tumbling a speck behind him; at a phone's size it did not read as a page,
+  and it is out (the kit keeps no unused kind for it).
