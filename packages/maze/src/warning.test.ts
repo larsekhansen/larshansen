@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mix, target, view } from "@larshansen/pixelkit/paint";
+import { TINT, mix, target, view } from "@larshansen/pixelkit/paint";
+import { TILE } from "@larshansen/pixelkit/config";
 import { ENEMY, PALETTE } from "@larshansen/pixelkit/palette";
 import { textTarget } from "@larshansen/pixelkit/text";
 import { ADDER, ADDER_EDGE, adderCells, drawAdder } from "./figures";
-import { LEVELS } from "./levels";
-import { stillPixels } from "./look";
+import { COLS, LEVELS, ROWS, isWall } from "./levels";
+import { BURIED, DEEP, EARTH, FACE_TONES, LINING, ROOT, hillBlock, hillTile, lined, stillPixels } from "./look";
 import { drawBright, drawGhost, drawHim, type Frame } from "./render";
 import { gateProgress, newState, sliderSolid, sliderWarning } from "./rules";
 
@@ -169,5 +170,68 @@ describe("nothing harmless in the warning red, in the mound", () => {
     const body = new Map([...r.area].filter(([c]) => [ADDER.belly, ADDER.body, ADDER.light, ADDER.top, ADDER.zigzag].map((x) => x.toLowerCase()).includes(c)));
     expect(near(body, 20)).toEqual([]);
     expect(adderCells(0, 1).flat().filter((c) => c !== ".").length).toBeGreaterThan(30);
+  });
+});
+
+// The hill round the tunnels and past the map's edge (order 57). The hill was the kit's near-black, which the night's tint over the
+// mound turned into a navy field that read as night sky or water round the tunnels; and where the screen shows more than the map (above
+// and below it on an upright phone inside the viking page, beside it on a wide screen) the void's flat warm black met it in a hard line.
+// Now it is the mound's own dark earth, and it runs on past the map's edge to the screen's.
+
+/** A colour as the night's pass leaves it: the tint laid over it (`TINT.night`, the kit's). */
+function tinted(hex: string): [number, number, number] {
+  const m = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(TINT.night!)!;
+  const a = Number(m[4]);
+  return [1, 3, 5].map((i, k) => parseInt(hex.slice(i, i + 2), 16) * (1 - a) + Number(m[k + 1]) * a) as [number, number, number];
+}
+const luma = ([r, g, b]: [number, number, number]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const hex = (c: [number, number, number]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+
+describe("the hill, inside the map and past its edge", () => {
+  test("every tile of hill in every level's still layer is the hill's tile at that place, so the hill past the edge runs on unbroken", () => {
+    for (const def of LEVELS) {
+      const still = stillPixels(def);
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++) {
+          if (!isWall(def.map, c, r) || lined(def.map, c, r)) continue;
+          const want: string[] = [];
+          hillTile((x, y, col) => (want[y * TILE + x] = col), c, r);
+          const got: string[] = [];
+          for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) got[y * TILE + x] = still.px[(r * TILE + y) * still.w + c * TILE + x];
+          // The finish's frame and the entrance's are drawn over the hill where they reach it: compare only the hill's own tiles.
+          if (got.every((g) => [...DEEP, ...BURIED, ...ROOT].includes(g as never))) expect(got).toEqual(want);
+        }
+    }
+  });
+
+  test("the hill's earth, stones and roots, past the map's edge as within it, off every warning colour", () => {
+    const area = new Map<string, number>();
+    for (const c of hillBlock(-8, -8, 8)) area.set(c, (area.get(c) ?? 0) + 1);
+    expect(near(area)).toEqual([]);
+  });
+
+  test("past the map's edge, every block on all four sides and the corners is the hill's own earth, stones and roots, and nothing else", () => {
+    const own = new Set<string>([...DEEP, ...BURIED, ...ROOT]);
+    const n = 4;
+    for (const [bc, br] of [[-n, -n], [0, -n], [COLS, -n], [-n, 0], [COLS, 0], [-n, ROWS], [0, ROWS], [COLS, ROWS], [-3 * n, 2 * n], [COLS + 2 * n, -2 * n]]) {
+      const px = hillBlock(bc, br, n);
+      expect(px.length).toBe(n * TILE * n * TILE);
+      expect(px.every((c) => own.has(c))).toBe(true);
+      // Earth most of it, and more than one tone of it: not a flat field.
+      const earth = px.filter((c) => DEEP.includes(c as never)).length;
+      expect(earth / px.length).toBeGreaterThan(0.8);
+      expect(new Set(px).size).toBeGreaterThan(4);
+    }
+  });
+
+  test("after the night's tint the hill is earth, not night: warmer than it is blue, and darker than the walls' faces and the floor", () => {
+    const earth = tinted(DEEP[2]);
+    expect({ earth: hex(earth), warm: earth[0] > earth[2] }).toEqual({ earth: hex(earth), warm: true });
+    for (const c of [...FACE_TONES.slice(1), ...LINING.slice(1), ...EARTH]) expect({ c, darker: luma(tinted(DEEP[3])) < luma(tinted(c)) }).toEqual({ c, darker: true });
+    // The floor never meets the hill (a wall of the lining stands between), and stays well off it: every tone of the floor 14 or
+    // more off every tone of the hill but its crumbs (CIEDE2000; 25 off the navy).
+    for (const f of EARTH.slice(1, 4)) for (const d of DEEP.slice(0, 4)) expect(de2000(hex(tinted(f)), hex(tinted(d)))).toBeGreaterThan(14);
+    // The walls' faces, which stand between, stand off the hill a little more than they stood off the navy (7.0 for the face).
+    for (const f of FACE_TONES.slice(0, 3)) expect(de2000(hex(tinted(f)), hex(tinted(DEEP[2])))).toBeGreaterThan(de2000(hex(tinted(f)), hex(tinted("#15131b"))));
   });
 });

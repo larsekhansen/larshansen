@@ -7,7 +7,7 @@ import { HIM, HIM_INK, STRIDE } from "@larshansen/pixelkit/him";
 import { HIM_VIEWS } from "@larshansen/pixelkit/himviews";
 import { snap, sx, sy, unit, textCtx } from "@larshansen/pixelkit/text";
 import { COLS, LEVELS, ROWS, findTiles, finishOf, isWall, mapInfo, ravenTile, startCentre, type Cell, type LevelDef, type Portal } from "./levels";
-import { ENTRANCE, FACE, FRAME, VOID, faceAt, hasTorch, hash, liningAt, stillPixels } from "./look";
+import { ENTRANCE, FACE, FRAME, VOID, faceAt, hasTorch, hash, hillBlock, liningAt, stillPixels } from "./look";
 import { drawFeather } from "./feather";
 import { DWELLER, KEY, RAVEN_H, RAVEN_W, STONES, STONE_H, STONE_RUNE, STONE_W, drawAdder, ravenGrid } from "./figures";
 import type { View } from "./heading";
@@ -173,11 +173,55 @@ export function ravenAnchor(level: number) {
   return { x: a.raven.c * TILE + TILE / 2, y: a.raven.r * TILE + 1 };
 }
 
+/** The hill past the map's edge is drawn in blocks this many tiles square, each made once and copied (the map is 8 by 5 of them). */
+const HILL_N = 4;
+const hills = new Map<string, HTMLCanvasElement>();
+
+/**
+ * The hill goes on past the map's edge (order 57): where the screen shows more than the map (above and below it on an upright phone
+ * inside the viking page, beside it on a wide screen) it was the flat colour of the void, a band of warm black against the hill's
+ * navy. Now the hill's own earth runs on to the screen's edge, in blocks made once (`hillBlock`) and copied. Without a page (the
+ * tests) nothing is drawn here: the still layer's hill carries the same colours.
+ */
+function drawHillAround() {
+  if (typeof document === "undefined") return;
+  const B = HILL_N * TILE;
+  const mapW = COLS * TILE;
+  const mapH = ROWS * TILE;
+  if (view.camX >= 0 && view.camY >= 0 && view.camX + view.w <= mapW && view.camY + view.h <= mapH) return;
+  const g = ctx();
+  for (let by = Math.floor(view.camY / B); by * B < view.camY + view.h; by++)
+    for (let bx = Math.floor(view.camX / B); bx * B < view.camX + view.w; bx++) {
+      if (bx >= 0 && by >= 0 && (bx + 1) * B <= mapW && (by + 1) * B <= mapH) continue;
+      const key = `${bx},${by}`;
+      let can = hills.get(key);
+      if (!can) {
+        const px = hillBlock(bx * HILL_N, by * HILL_N, HILL_N);
+        can = document.createElement("canvas");
+        can.width = B;
+        can.height = B;
+        const cg = can.getContext("2d")!;
+        const data = cg.createImageData(B, B);
+        px.forEach((c, i) => {
+          const [r, gg, b] = rgb(c);
+          data.data[i * 4] = r;
+          data.data[i * 4 + 1] = gg;
+          data.data[i * 4 + 2] = b;
+          data.data[i * 4 + 3] = 255;
+        });
+        cg.putImageData(data, 0, 0);
+        hills.set(key, can);
+      }
+      g.drawImage(can, bx * B - view.camX, by * B - view.camY);
+    }
+}
+
 /** The mound, in one pass of the kit at night, so its lights glow. */
 export function drawWorld(f: Frame) {
   const def = levelDef(f.level);
   const a = artFor(def);
   const g = ctx();
+  drawHillAround();
   if (a.still) g.drawImage(a.still, -view.camX, -view.camY);
 
   // The curse along the walls.
