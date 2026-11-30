@@ -530,14 +530,32 @@ function stationMark(i: number, open: boolean) {
   );
 }
 
-/** The gate across line 2 while it is closed: boards up to the sky, braces, a warning stripe. */
+/**
+ * The gate across line 2 while it is closed: a hoarding up to the sky, a warning stripe. Order 57: it was one plywood colour with a
+ * line every eight pixels, a pole of one tone; now one piece kept and copied: sheets of plywood (each lit along its top, its joint in
+ * shade under it, the grain in streaks, a screw at each corner) between two posts of timber lit on their left, weathered darker toward
+ * its foot; its dark edges and its stripe where they were.
+ */
+const GATE_W = TILE + 4;
+const PLY = [mix(PAINT.hoardingLine, INK, 0.35), PAINT.hoardingLine, mix(PAINT.hoarding, PAINT.hoardingLine, 0.4), PAINT.hoarding, mix(PAINT.hoarding, WHITE, 0.22)];
+const gateCell = (px: number, py: number): string | null => {
+  if (px === 0 || px === GATE_W - 1) return INK;
+  if (py >= LINE_Y - 24 && py < LINE_Y - 16 && ((px + py) >> 2) % 2 === 0) return HAT_RED;
+  if (px === 1 || px === GATE_W - 2) return px === 1 ? mix(PALETTE.woodDark, WHITE, 0.15) : PALETTE.woodDark;
+  const sheet = Math.floor(py / 24);
+  const row = py % 24;
+  if (row === 23) return PLY[0];
+  if (row === 0) return PLY[4];
+  if ((px === 3 || px === GATE_W - 4) && (row === 2 || row === 21)) return PLY[0];
+  let c = PLY[3];
+  if (hash(px >> 1, py, sheet, 57) < 0.12) c = PLY[2];
+  if (px === 2) c = PLY[2];
+  // Weathered darker toward the foot, where the wet reaches.
+  if (py > LINE_Y - 12 && hash(px, py, 57, 11) < (py - (LINE_Y - 12)) / 14) c = PLY[1];
+  return c;
+};
 function gate() {
-  const x = GATE_COL * TILE;
-  R(x - 2, 0, TILE + 4, LINE_Y, PAINT.hoarding);
-  for (let y = 0; y < LINE_Y; y += 8) R(x - 2, y, TILE + 4, 1, PAINT.hoardingLine);
-  R(x - 2, 0, 1, LINE_Y, INK);
-  R(x + TILE + 1, 0, 1, LINE_Y, INK);
-  for (let y = LINE_Y - 24; y < LINE_Y - 16; y++) for (let k = 0; k < TILE + 4; k++) if (((k + y) >> 2) % 2 === 0) R(x - 2 + k, y, 1, 1, HAT_RED);
+  drawProp(custom("kart gate", GATE_W, LINE_Y, gateCell), GATE_COL * TILE - 2, 0, GATE_W);
 }
 
 /** The viaducts under the lines: concrete piers every three tiles, the far city seen between them (as far as the map goes: past the longship to the encore's stop once every rune is held). */
