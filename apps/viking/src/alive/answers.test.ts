@@ -216,7 +216,7 @@ describe("what answers him (order 54)", () => {
       return h >>> 0;
     };
     try {
-      // One run a level: after every step of the rules the answers are stepped (and every fourth step drawn), and the play's state
+      // One run a level: after every step of the rules the answers are stepped (and every eighth step drawn), and the play's state
       // must be the same after them as before. The rules being deterministic, a run with them is then a run without them.
       for (const { def } of await every()) {
         const p = newPlay(def, optsFor(def));
@@ -232,7 +232,8 @@ describe("what answers him (order 54)", () => {
             return random();
           };
           stepAnswers(p);
-          if (s % 4 === 0) {
+          // Drawn every eighth step (every fourth until order 55, which doubled the levels with answers: the suite's time).
+          if (s % 8 === 0) {
             const v = viewAt(def, p.body.x + 5, p.body.y + 7, p.t);
             recording(() => (drawAnswers(answersOf(def.id), v, "back"), drawAnswers(answersOf(def.id), v, "front")));
           }
