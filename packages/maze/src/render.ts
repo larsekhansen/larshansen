@@ -553,7 +553,28 @@ function drawCracks(x: number, y: number, c: number, r: number, stage: number) {
   }
 }
 
-/** One crumbling tile: a pale slab with cracks that widen in three stages, shaking from the first step on it, and a pit after it falls. */
+/**
+ * A slab of the rotten floor (order 57: each was one tan with a lit edge and five specks, which read as cardboard laid on the earth): old
+ * stone gone soft, its edge lit along its top and left and dark along its foot and right as before, its face in patches of two close
+ * tones, worn pits, damp creeping up from its foot. All of it low in contrast, so the cracks (the tell, near-black) still read first.
+ * Untinted, as everything the scene draws over the night's pass, so it stands paler than the earth round it. Its tones: damp, pit,
+ * shade, face, light, the lit edge, the left edge, the foot, the right edge.
+ */
+export const SLAB_ROT = ["#7f6a4e", "#7a6249", "#86704f", "#8d7455", "#967d5d", "#a58b69", "#9a8060", "#4f3b28", "#5d4731"] as const;
+export function slabAt(c: number, r: number, px: number, py: number): string {
+  if (py === TILE - 1) return SLAB_ROT[7];
+  if (px === TILE - 1) return SLAB_ROT[8];
+  if (py === 0) return SLAB_ROT[5];
+  if (px === 0) return SLAB_ROT[6];
+  const patch = hash(c * TILE + (px >> 2), r * TILE + Math.floor(py / 3), 94);
+  const grain = hash(c * TILE + px, r * TILE + py, 95);
+  if (grain < 0.035) return SLAB_ROT[1];
+  if (py >= TILE - 4 && hash(c * TILE + px, r, 96) < 0.45 - (TILE - 2 - py) * 0.12) return SLAB_ROT[0];
+  if ((py === 1 || px === 1) && patch > 0.3) return SLAB_ROT[4];
+  return patch < 0.28 ? SLAB_ROT[2] : patch > 0.85 ? SLAB_ROT[4] : SLAB_ROT[3];
+}
+
+/** One crumbling tile: a soft old slab with cracks that widen in three stages, shaking from the first step on it, and a pit after it falls. */
 function drawCrumble(c: number, r: number, age: number) {
   const x = c * TILE;
   const y = r * TILE;
@@ -567,12 +588,7 @@ function drawCrumble(c: number, r: number, age: number) {
   const shake = age > 0 && !view.reduced ? (Math.floor(age / 3) % 2 ? 1 : -1) : 0;
   const sx0 = x + shake;
   if (shake) R(x, y, TILE, TILE, "#0c0a10"); // the gap the shaking slab leaves
-  R(sx0, y, TILE, TILE, "#8d7455");
-  R(sx0, y, TILE, 1, "#a58b69");
-  R(sx0, y, 1, TILE, "#9a8060");
-  R(sx0, y + TILE - 1, TILE, 1, "#4f3b28");
-  R(sx0 + TILE - 1, y, 1, TILE, "#5d4731");
-  for (let i = 0; i < 5; i++) R(sx0 + 2 + Math.floor(hash(c, r, i + 30) * 12), y + 2 + Math.floor(hash(c, r, i + 35) * 12), 1, 1, i % 2 ? "#a58b69" : "#7a6249");
+  piece(`slab:${c},${r}`, sx0, y, TILE, TILE, (px, py) => slabAt(c, r, px, py));
   const stage = age < 0 ? 0 : age < 40 ? 1 : age < 80 ? 2 : 3;
   drawCracks(sx0, y, c, r, stage);
 }
