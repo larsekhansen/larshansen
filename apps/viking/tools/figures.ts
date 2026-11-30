@@ -17,7 +17,9 @@
 // - each level's carriers, a row each (alike ones once), at four moments of its round;
 // - what each thrower throws, in flight in its two frames and spent;
 // - the pickups and the things every level has, the sheep and the heron;
-// - every prop kind of the props kit (ADR 0051), each piece it is drawn as, from every level.
+// - every prop kind of the props kit (ADR 0051), each piece it is drawn as, from every level;
+// - what answers him (order 54): each bird sitting and pecking and flying off, each plant's tuft upright and bending aside either
+//   way (a row a level's colours), the rope hanging and swinging.
 // Nothing it writes belongs in the repository.
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -51,6 +53,7 @@ import { bossSheets } from "./glance/bosses";
 import { frameSheets } from "./glance/frames";
 import { serpentSheets } from "./glance/serpent";
 import "../src/render/feel";
+import { answersOf, figureOf, ropePiece } from "../src/alive/answers";
 
 const args = process.argv.slice(2);
 const dir = args.find((a) => !a.startsWith("--"));
@@ -534,6 +537,26 @@ function maze(): Map<string, Row[]> {
   return out;
 }
 
+/** What answers him (order 54, `alive/answers.ts`): its birds, its plants a row a level's tuft, its rope; flakes, prints and rings are not figures. */
+async function answerSheets(): Promise<Map<string, Row[]>> {
+  const out = new Map<string, Row[]>();
+  const seen = new Set<string>();
+  const row = (state: string, fs: Frame[]): Row => ({ state, frames: fs.map((f) => pad(frameGrid(f, f.x1, f.y1))) });
+  for (const st of BUILT) {
+    await loadLevel(st.id);
+    for (const a of answersOf(st.id)) {
+      const kind = figureOf(a);
+      if (!kind) continue;
+      const file = `answer-${kind}`;
+      const rows = out.get(file) ?? out.set(file, []).get(file)!;
+      if (a.kind === "flock" && !rows.length) rows.push(row("sitting, and pecking", [a.bird.perched, a.bird.pecking]), row("flying off", [a.bird.up, a.bird.down]));
+      if (a.kind === "stems" && !seen.has(a.plant.name)) seen.add(a.plant.name), rows.push(row("upright, and bending aside either way", [2, 1, 3, 0, 4].map((i) => a.plant.leans[i])));
+      if (a.kind === "rope" && !rows.length) rows.push(row("hanging, and swinging", [0, -1, 1, -2, 2].map((d) => ropePiece(a, a.spans[0].x1 - a.spans[0].x0, a.sag + d))));
+    }
+  }
+  return out;
+}
+
 // --- The run ---------------------------------------------------------------------------------------------------------------
 
 mkdirSync(dir, { recursive: true });
@@ -567,6 +590,7 @@ for (const [look, seen] of throws) {
 for (const [kind, rows] of await things()) sheets.set(`${kind === "sheep" || kind === "heron" ? "harmless" : "pickup"}-${kind}`, rows);
 const { rows: propRows, used } = await props();
 for (const [kind, rows] of propRows) sheets.set(`prop-${kind}`, rows);
+for (const [file, rows] of await answerSheets()) sheets.set(file, rows);
 
 const kinds = await figureKinds(used);
 const listed = new Map<string, FigureKind>(kinds.map((k) => [k.file, k]));

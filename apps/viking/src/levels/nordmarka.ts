@@ -403,7 +403,7 @@ function spruce(x: number, foot: number, h: number, seed: number) {
 function undergrowth(x: number, foot: number, seed: number) {
   if (seed % 3 === 0) for (let k = 0; k < 3; k++) R(x + 12 + k * 2, foot - 3, 1, 1, mix(PAINT.tbane, INK, 0.3));
 }
-const FERNS = [0, 1, 2, 3].map((s) => plant(`a fern ${s + 1}`, [0, 1, 2, 3].map((k) => ({ dx: -4 + k * 3, h: 4 + ((s + k * 3) % 4), leaf: true })), [mix(PLANTS.leaves, INK, 0.25), PLANTS.leaves, PLANTS.leavesShine]));
+const FERNS = [0, 1, 2, 3].map((s) => plant(`a fern ${s + 1}`, [0, 1, 2, 3].map((k) => ({ dx: -4 + k * 3, h: 4 + ((s + k * 3) % 4), leaf: true })), [mix(PLANTS.leaves, INK, 0.25), PLANTS.leaves, PLANTS.leavesShine], "fern"));
 /** And the bog's open water rings where he lands by it (the marsh's pools, in their own dark water's lighter tones). */
 const ANSWERS = answers("nordmarka", [
   ...[0, 1, 2, 3].map((s) => tufts(`ferns at the trees' feet ${s + 1}`, FERNS[s], TREES.filter((tr) => tr.i % 4 === s).map((tr) => ({ x: tr.x - 14 + 4, y: tr.foot })))),

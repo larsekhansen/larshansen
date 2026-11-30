@@ -153,3 +153,27 @@ was decided with it:
   town house by Spikersuppa begins, so none of its panes is behind that house.
 - **Rådhuset's ferry terminal lights its own windows**: the kit's `pane` drew them (the lights test's `pane props` row at Rådhuset is gone
   into `terminal`'s).
+
+## What answers him (order 54, 30 November 2026)
+Order 54 (`docs/games/orders/54-what-answers-him.md`) took the other half of Lars's standing word, "interaction, fit": it looked at what in
+each level answers him and what lives by itself (`apps/viking/tools/review/o54/before.md`) and gave the poorest places small answers of their
+own (`o54/after.md`). What was decided with it:
+- **A place may answer him, by drawing only, from the props kit** (`apps/viking/src/alive/answers.ts`, in `feel`'s file): snow, petals or
+  powder let go as he passes, small birds that lift off and come back, grass and ferns that bend aside, footprints in snow, rings on water, a
+  rope that swings. Each is of its place (the jackdaws of a fortress, the sparrows of a square, a coal tit in a spruce forest, a rose bed's
+  petals, the bog's water), small and unhurried, the calm side of ADR 0058; the glamour touches none of them.
+- **An answer reads the play and never writes it.** What it remembers is worked out every step from the play by `render/feel.ts`'s step
+  (`stepAnswers`), never by the drawing, so a still picture after N steps is what play leaves; it draws no random number. A run of every
+  level's route with them is the same, step for step, as one without (`alive/answers.test.ts`), and the sloppy player's run files are
+  byte-identical.
+- **Nothing that answers reads as a danger, a thing to take or a tell**: its colours keep off every role's by day and off the warning red,
+  the paint and what he takes under the level's own sky (the sparrows are a greyer brown than a real one's chestnut, which came
+  near a skilling's copper); none stands where a level's own warning looks like it (dust and rings at Gamlebyen, powder by Korketrekkeren's low
+  branches, rings where a pad sinks).
+- **With reduced motion an answer is still, or a single change of state** (a flock gone and back, a print that appears and stays); nothing
+  flickers (`render/reduced.test.ts`, part 8). No answer has a sound: no sound of its family exists, and none was made.
+- **Bygdøy's rope barriers** are drawn over the ship hall's wall piece, not in it, so one can swing; the hall's pictures are otherwise as they were.
+- Not taken: a window or lamp that warms as he passes after dark (a light that changes with where he is would ask the lights' census and
+  colours again, ADR 0054), a flag stirred by his dash (a level's flags are the checkpoints, which answer him with their tick), a bell that
+  swings more (Rådhuset's already sways and rings when he stands on it), anything in Langkaia (the first script's level: what it draws costs
+  every visitor).

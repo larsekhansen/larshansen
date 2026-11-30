@@ -99,6 +99,8 @@ export interface Flock {
 /** A plant's tuft: its stems, each a height and an offset, and its colours from the base up (two or three); painted at five leans. */
 export interface Plant {
   name: string;
+  /** What it is, for the page of every figure: grass, a fern. */
+  family: string;
   stems: readonly { dx: number; h: number; leaf?: boolean }[];
   ink: readonly string[];
   /** Its pieces at leans -2 to 2 (index 0 to 4), and where a piece's top left is from the tuft's middle at its ground. */
@@ -285,7 +287,7 @@ export function bird(name: string, ink: Record<string, string>): Bird {
  * A plant's tuft painted at five leans (-2 to 2): each stem's top leans most and its foot not at all; a frond (`leaf`) has a
  * leaflet each side on every other row, leaning with its stem. Its origin is the tuft's middle at its ground.
  */
-export function plant(name: string, stems: readonly { dx: number; h: number; leaf?: boolean }[], ink: readonly string[]): Plant {
+export function plant(name: string, stems: readonly { dx: number; h: number; leaf?: boolean }[], ink: readonly string[], family = "grass"): Plant {
   const letters = "abc".slice(0, ink.length);
   const colours = Object.fromEntries([...letters].map((l, i) => [l, ink[i]]));
   const left = Math.min(...stems.map((s) => s.dx)) - 5;
@@ -313,7 +315,7 @@ export function plant(name: string, stems: readonly { dx: number; h: number; lea
     }
     return frame(`${name}, leaning ${lean}`, colours, [grid.map((r) => r.join(""))]);
   });
-  return { name, stems, ink, leans, ox: left, oy: -top };
+  return { name, family, stems, ink, leans, ox: left, oy: -top };
 }
 
 // --- The birds and plants several places share ------------------------------------------------------------------------
@@ -342,6 +344,8 @@ export function answers(level: string, list: readonly Answer[]): readonly Answer
 }
 /** A level's answers, or none. */
 export const answersOf = (level: string): readonly Answer[] => LEVELS.get(level) ?? [];
+/** What an answer draws that the page of every figure shows (a bird, a plant, a rope), as its kind there; null for flakes, prints and rings. */
+export const figureOf = (a: Answer): string | null => (a.kind === "flock" ? a.bird.name.replace(/^an? /, "") : a.kind === "stems" ? a.plant.family : a.kind === "rope" ? "rope" : null);
 /** Every level's answers, for the tests and the figures. */
 export const allAnswers = (): ReadonlyMap<string, readonly Answer[]> => LEVELS;
 
@@ -527,7 +531,7 @@ function drawRipples(a: Ripples, t: number) {
     const y = a.ys[k];
     if (!onScreen(x - 24, x + 24, y - 1, y + 2)) continue;
     const r = 2 + Math.round(age * 0.42);
-    const w = age < RING_STEPS * 0.6 ? 3 : 2;
+    const w = age < RING_STEPS * 0.4 ? 4 : age < RING_STEPS * 0.7 ? 3 : 2;
     const span = a.spans.find((s) => x >= s.x0 && x <= s.x1);
     const clip = (px: number, pw: number) => {
       const l = Math.max(px, span ? span.x0 : px);
@@ -535,6 +539,8 @@ function drawRipples(a: Ripples, t: number) {
       return rr > l ? [l, rr - l] : null;
     };
     for (const [px, pw] of [clip(x - r - w, w), clip(x + r, w)].filter((c): c is number[] => !!c)) {
+      // A crest a pixel over the surface while it is young, the ring on the surface, its shade under it.
+      if (age < RING_STEPS * 0.5) R(px + (pw > 1 ? 1 : 0), y - 1, 1, 1, a.ink[0]);
       R(px, y, pw, 1, a.ink[0]);
       if (age < RING_STEPS * 0.75) R(px, y + 1, pw, 1, a.ink[1]);
     }
