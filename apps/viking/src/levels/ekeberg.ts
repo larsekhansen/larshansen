@@ -19,6 +19,7 @@ import { spedX } from "../alive/depth";
 import { hash, tile as textured, type Grain } from "../alive/ground";
 import { dot, lamp, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Grid, type Stuff } from "../alive/props";
 import { drawFar, farPiece, type Brush } from "../alive/far";
+import { BLACKBIRD, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
 const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
@@ -934,6 +935,32 @@ function rockTile(c: number, r: number, x: number, y: number, m: TileMap) {
 }
 
 
+/**
+ * What answers him (order 55, `alive/answers.ts`): the hill's long grass bends aside as he walks through it and springs back (none in a
+ * gust's reach, where leaves flying are the gust's warning, nor on the sculptures' slabs); and a blackbird on the great head's slab and
+ * one on the granite column's up the bank fly off as he comes, and are back once he has long gone. The blackbird is the park's own; the
+ * glammed magpies and crows here are larger, outlined, and come at him.
+ */
+const LONG_GRASS = plant("long grass on the hill", [{ dx: -3, h: 6 }, { dx: -1, h: 9 }, { dx: 0, h: 7 }, { dx: 2, h: 10 }, { dx: 4, h: 6 }], [HILL.grassDark, HILL.grass, mix(HILL.grass, HILL.soil, 0.45)]);
+const inGust = (x: number) => GUSTS.some((z) => x > z.x - 12 && x < z.x + z.w + 12);
+/** Tufts along the hill's grass between two columns, every so often by a hash of the place: only on grass with open air over it. */
+const longGrass = (c0: number, c1: number) => {
+  const out: { x: number; y: number }[] = [];
+  for (let x = c0 * TILE + 6; x < c1 * TILE; x += 22 + Math.floor(hash(x, 3, 55) * 26)) {
+    const c = Math.floor(x / TILE);
+    const r = surfaceRow(c);
+    if (at(c, r) === "#" && !inGust(x)) out.push({ x, y: r * TILE });
+  }
+  return out;
+};
+const ANSWERS = answers("ekeberg", [
+  tufts("long grass by the street", LONG_GRASS, longGrass(5, 17)),
+  tufts("long grass in the sculpture park", LONG_GRASS, longGrass(49, 141)),
+  tufts("long grass over the quarry and up the bank", LONG_GRASS, longGrass(158, 232)),
+  flock("a blackbird on the great head", BLACKBIRD, [{ x: 81 * TILE + 22, y: 10 * TILE, facing: -1 }]),
+  flock("a blackbird on the granite column", BLACKBIRD, [{ x: 186 * TILE + 22, y: 9 * TILE, facing: -1 }])
+]);
+
 /** The flourish: his own light comes on at the end of the railing, and the lights of the places he has been flare one after another, out across the city. */
 function flourish(age: number, v: View) {
   const f = 0.12;
@@ -1009,6 +1036,7 @@ export const EKEBERG: LevelDef = {
       sculptures();
       viewpoint(v);
       for (const z of GUSTS) gustLeaves(z, v.t);
+      drawAnswers(ANSWERS, v, "back");
     },
     front() {
       railing();
