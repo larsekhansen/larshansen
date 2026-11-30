@@ -312,7 +312,9 @@ interface Game {
  * half second after an event. After the harness's N steps it steps on (with the rest of `keys`) until
  * `on` happens, then draws a frame every `every` steps (3) for `count` frames (11), each cropped round him
  * (or round `at=<wx>,<wy>`), with the header's hearts, lives and skilling under it and the sounds played
- * since the frame before; the strip goes as a PNG to `localhost:<post>` (`tools/glance/strips.ts`).
+ * since the frame before; the strip goes as a PNG to `localhost:<post>` (`tools/glance/strips.ts`). Since order 54
+ * `cw` and `ch` set a frame's size in screen pixels (224 x 144), so a strip at `scale=4` (four screen pixels an art pixel)
+ * can take in what answers him round a spot.
  */
 async function strip(params: URLSearchParams, help: HTMLElement) {
   const g = (window as unknown as { __game: Game }).__game;
@@ -322,8 +324,8 @@ async function strip(params: URLSearchParams, help: HTMLElement) {
   const { step, was } = await reach(params, g, heard);
   const at = params.get("at") === "was" ? [was.x + 5, was.y + 7] : (params.get("at") ?? "").split(",").map(Number);
   const fixed = at.length === 2 && at.every(Number.isFinite) ? { x: at[0], y: at[1] } : null;
-  const CW = 224;
-  const CH = 144;
+  const CW = Number(params.get("cw") ?? 224);
+  const CH = Number(params.get("ch") ?? 144);
   const HH = 26;
   const LH = 16;
   const out = document.createElement("canvas");
@@ -572,6 +574,9 @@ function trigger(spec: string, g: Game): () => boolean {
       return () => g.state.mode === "enter";
     case "at":
       return () => p().t >= i;
+    case "x":
+      // He has come as far as world x (order 54: a strip that begins before he arrives at what answers him).
+      return () => p().body.x + 5 >= i;
   }
   throw new Error(`strip: no trigger "${spec}"`);
 }

@@ -24,6 +24,7 @@ import { plankDoor as plankDoor2, tile as textured, type Grain } from "../alive/
 import { STORY } from "../game/story";
 import { overTheDark } from "../alive/glamour";
 import { signBoards } from "../alive/invasion";
+import { answers, drawAnswers, plant, ripples, surfaces, tufts } from "../alive/answers";
 
 // Level 7, rune N: Nordmarka. A summer night in the forest north of the city, from the end of line
 // 5 at Sognsvann. Under the spruces the dark shows only what his headlamp lights; lit windows, the
@@ -394,15 +395,20 @@ function spruce(x: number, foot: number, h: number, seed: number) {
   });
 }
 
-/** Ferns and blueberry heather at the foot of the trees. */
+/**
+ * Blueberry heather at the foot of the trees; the ferns beside it are what answers him (order 54, `alive/answers.ts`): each tree's
+ * fern bends aside as he walks through it and springs back, lit by his headlamp under the trees. Four ferns, each four fronds of
+ * the heights the old drawing had, their leaflets a tone lighter on every other row.
+ */
 function undergrowth(x: number, foot: number, seed: number) {
-  for (let k = 0; k < 4; k++) {
-    const h = 4 + ((seed + k * 3) % 4);
-    R(x + k * 3, foot - h, 1, h, PLANTS.leaves);
-    R(x + k * 3 - 1, foot - h + 1, 3, 1, PLANTS.leavesShine);
-  }
   if (seed % 3 === 0) for (let k = 0; k < 3; k++) R(x + 12 + k * 2, foot - 3, 1, 1, mix(PAINT.tbane, INK, 0.3));
 }
+const FERNS = [0, 1, 2, 3].map((s) => plant(`a fern ${s + 1}`, [0, 1, 2, 3].map((k) => ({ dx: -4 + k * 3, h: 4 + ((s + k * 3) % 4), leaf: true })), [mix(PLANTS.leaves, INK, 0.25), PLANTS.leaves, PLANTS.leavesShine], "fern"));
+/** And the bog's open water rings where he lands by it (the marsh's pools, in their own dark water's lighter tones). */
+const ANSWERS = answers("nordmarka", [
+  ...[0, 1, 2, 3].map((s) => tufts(`ferns at the trees' feet ${s + 1}`, FERNS[s], TREES.filter((tr) => tr.i % 4 === s).map((tr) => ({ x: tr.x - 14 + 4, y: tr.foot })))),
+  ripples("rings on the bog's pools", surfaces(MAP, "w"), [mix(FOREST.bogWater, P.foam, 0.45), mix(FOREST.bogWater, P.foam, 0.3)])
+]);
 
 /** Sognsvann: the lake at the end of the line, its far shore of spruce, and the station's shelter. */
 function sognsvann(v: View) {
@@ -1042,6 +1048,7 @@ export const NORDMARKA: LevelDef = {
         spruce(tr.x, tr.foot, tr.h, tr.i);
         if (seen(tr.x - 15, tr.x + 4)) undergrowth(tr.x - 14, tr.foot, tr.i);
       }
+      drawAnswers(ANSWERS, v, "back");
       // The trunk past the gorge that carries a mark.
       R(GORGE_MARK.x - 1, G * TILE - 70, 4, 70, FOREST.trunk);
       R(GORGE_MARK.x - 1, G * TILE - 70, 1, 70, FOREST.trunkDark);
@@ -1053,7 +1060,9 @@ export const NORDMARKA: LevelDef = {
       spruce(136 * TILE + 8, G * TILE, 170, 4);
       clearing(v);
     },
-    front() {},
+    front(v) {
+      drawAnswers(ANSWERS, v, "front");
+    },
     ground: () => ({ top: FOREST.moss, dot: FOREST.mossLight, fill: P.earth }),
     tile(t, c, r, x, y, m, sky) {
       void sky;

@@ -34,6 +34,7 @@ A side-view game built the way the front page is built. The reasons (one cloth f
 | `src/render/haze.ts` | The haze behind the lane (order 22, A6): each level's far layers' wash and its air. |
 | `src/alive/props.ts` | The props at arm's length (order 28, ADR 0051), in `feel`'s file: lamp posts of their place, railings, plank walls, panel doors, posts, ladders, concrete legs, a rowing boat, the sauna rafts' cabins and pontoons, each a per-pixel piece in a material of three to five tones (`Stuff`), kept and copied; `prop` for a level's own; since order 31 the side of the blue tram (`tramSide`, Ekeberg's and Vålerenga's); since order 32 a lamp's pool of light on a slope (`poolAlong`). It fills `TEXTURED.prop` and `TEXTURED.walls` for Langkaia. For the tests: `PROPS`. |
 | `src/alive/far.ts` | The far view's brush (order 43, ADR 0047 amended), in `feel`'s file: a far piece (`farPiece`) painted once in three or four tones of its material, lit on its left and its top, shaded on its right, kept and copied, its windows noted so that about half come on after dusk; `drawFar` puts one in a far layer with its foot on a world y. Each level paints its own landmarks with it in its own file (Rådhuset's, Akershus's, Bygdøy's, Vigelandsparken's, Holmenkollen's since order 43; Akerselva's, Gamle Oslo's, Østensjøvannet's, Korketrekkeren's, Slottet's and the encore's since order 44). For the tools: `farPieces`. |
+| `src/alive/answers.ts` | What answers him in a place (order 54), in `feel`'s file: the kinds (`shed`: snow, petals or powder a branch or a bank lets go; `flock`: small birds that lift off and come back; `tufts` of a `plant`: grass and ferns that bend aside and spring back; `prints`: his footprints in snow; `ripples`: rings on the water where he lands by it; `ropes`: a barrier's rope that swings), the birds and plants several places share (`JACKDAW`, `SPARROW`, `COAL_TIT`, `grass`), each level's list (`answers`), what each remembers worked out every step from the play by `stepAnswers` (called by `render/feel.ts`'s step: read only), and their drawing (`drawAnswers`, called by a level's `back` and `front`). See "What answers him" below. |
 | `src/alive/upright.ts` | The upright phone (order 45), in `feel`'s file: the brush a level fills the tall bands of an upright screen with, which the page asks for there only (`art.sky`, `art.under`; nothing changes on its side or on a desktop). `skyBand`: what that level's sky holds over the far view (the air thickening toward the horizon, thin high streaks, small far clouds low over the horizon, a winter's grey cover, stars thinning toward the horizon, the northern lights' curtains, far birds, a plane's trail), in each sky's own colours, from pieces painted once and copied. `underBand`: the level's ground going on down past the play, a fixed depth under its surface wherever its body runs unbroken to the map's foot, in layers, with what lies in it (`inTheGround`: stones, roots; an old pipe) drawn first; since order 46 into its own material's darkest tones (`deep`: snow to packed blue-grey snow and rock, earth to dark wet earth, stone to its shaded courses, marble to its shadowed grey, water to its deep, `DEEP_WATER`, with its depth strips), a pit's foot into the level's dark. |
 | `src/alive/langkaiafar.ts` | Langkaia's own far view (order 44), in `feel`'s file because Langkaia is the first script's level: Hovedøya, Lindøya with its cabins, two islets, Ekeberg's hillside, drawn over the shared fjord; the props kit's hook asks for it (`TEXTURED.prop("islands")`), so without `feel`'s file the fjord is as it was (ADR 0053). |
 | `src/alive/ground.ts` | The ground under him (order 26, ADR 0049), in `feel`'s file: the textured set. A material (`Grain`) is three to five tones of one hue laid as blocks, planks, earth under its top band, rock, snow, ice, steel, concrete, a crate or a girder; a tile's piece is one of four variants by a hash of its place and is lit, closed, shaded and snowed by its edges as the map has them (`edgesAt`, `EDGE`); pieces are painted once onto sheets and copied (`tile`). It fills `TEXTURED` in `render/tiles.ts` for the shared letters, the one-way ledges' bodies, the ground under the map on a tall screen, the sign boards, the T-bane's entrance and plank doors; a level's own surfaces are drawn with `tile` in its file. For the tests: `DRAWN`. |
@@ -660,6 +661,49 @@ never wait for them. For anyone adding an event or a level:
 
 The events and what answers each, before and after, are in `tools/review/o19/` (`before.md`, `after.md`), with
 frame strips made by `tools/glance/strips.ts` from `tools/glance/events.tsv`.
+
+## What answers him
+
+Order 54. Lars's standing word of 17 November: "keep looking for more assets that should have increased details. and consider them with
+the rest of the game. interaction, fit, thematics, etc." Orders 51 to 53 redrew what stood plain; this is the other half, "interaction,
+fit": a place drawn well can still stand dead when he passes. What answers him there is small, of the place, natural and unhurried (ADR
+0058's calm side), and is drawing only. The table of what answers him and what lives in every level, and the ranking it was chosen from,
+is `tools/review/o54/before.md`; what each level has now, `o54/after.md`.
+
+- **The kinds** (`src/alive/answers.ts`, the props kit's, so a level rebuilt keeps them): a branch's snow, a rose bed's petals or a bank's
+  powder let go as he passes or lands near (`shed`; petals, three off every other bed, flutter down behind him and lie on the path three seconds; powder is thrown up
+  and back the way he came); small birds sitting on a wall, a ridge, a hedge, a lamp's hat or the ground that lift off as he comes near
+  or lands near, fly off away from him, and are back once he has been gone eight seconds (`flock`: a jackdaw, a house sparrow, a coal
+  tit, 7 x 4, perched, pecking now and then, wings up and down); tufts of grass, weeds or ferns that bend aside from his middle as he
+  walks through and spring back past upright to rest (`tufts` of a `plant`, painted at five leans); his footprints in fresh snow, a dent
+  every stride, both feet where he lands, the last forty kept, each a copy (`prints`); rings on open water where he lands on the bank by it (`ripples`);
+  a museum's rope barrier that swings when he brushes past (`ropes`).
+- **Where**: Holmenkollen (snow off the path's spruces and the old spruce's branches, his prints in the path's snow), Akershus (jackdaws
+  on three wall walks' merlons, grass in the joints and the ward), Korketrekkeren (powder off the run's bank at its bumps and bends, coal
+  tits on the old fence below the run), Vigelandsparken (petals off the rose beds, sparrows on the courtyard's hedge), Nordmarka (ferns at
+  the trees' feet in his headlamp, rings on the bog's pools), Rådhuset (sparrows on the square's lamps and pecking on the promenade;
+  rings on its harbour were tried and taken out, among the ferry and the harbour's own sparkle they did not read), Bygdøy (the rope barriers round the Oseberg ship), Gamlebyen (weeds in the park and on the ruin). Langkaia has
+  none of its own (the first script's level; its gull on the jetty post was there before).
+- **They read the play and never write it.** What each remembers (when it let go, where its prints are, how far a stem leans) is worked
+  out every step by `stepAnswers`, which `render/feel.ts`'s step calls with the play; the drawing is a function of that memory and the
+  clock, so a stepped picture after N steps shows what N steps left. A level begun again starts them at rest. Nothing draws a random
+  number (where a flake starts and how a bird flies is a hash of the answer and its number). `alive/answers.test.ts` plays every level's
+  route and holds the play's state the same after the answers are stepped and drawn as before, every step.
+- **Nothing reads as a danger, a thing to take or a tell.** No colour near the warning red, the paint, a coin's copper or gold, the use
+  cyan, the bosses' violet, the calm pale or his own by day, nor near the warning red, the paint or a coin under the level's own sky (a
+  sparrow's warm chestnut came within 6 of a skilling's copper: it is a greyer brown), none near a neon; the place's own colours (its snow,
+  its bog) are held as the place is (`alive/answers.test.ts`). None where it could be read as a level's own warning: no powder within two
+  tiles of Korketrekkeren's low branches, no dust or rings at Gamlebyen (its closing walls throw dust, its sinking stone stirs the water,
+  its serpent rises in a ring of foam), no rings where a pad or bundle sinks. The birds are small, unoutlined and fly away from him.
+- **Reduced motion**: each is still or a single change of state with no movement: no flake, petal, powder or ring is drawn, no stem bends,
+  no rope swings; a flock is gone at once and back at once; a print appears where his foot came down and stays. `render/reduced.test.ts`
+  (part 8) stages every answer's cause and holds it, shown to fail on a stem bending and a flock flying with reduced motion.
+- **No sound**: no sound of these families (wings, snow, leaves, a rope) exists in the kit's synth, and the order added none.
+- **Cheap**: at rest a bird, a tuft or a rope is a copy of a piece painted once; what moves is a few rectangles while it moves (flakes,
+  rings, prints). Only what is on the screen is drawn.
+- **Adding one**: make it with the kit's kind in the level's file (`answers(level, [...])`), draw the list in the level's art's `back` (and
+  `front` for prints and rings), add its colours' check (the test walks every answer of every level), and name its bird, plant or rope for
+  the page of every figure (`FIGURE_NAMES`, group `answer`).
 
 ## In the hand
 

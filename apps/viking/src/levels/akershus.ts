@@ -12,6 +12,7 @@ import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
 import { CAST, dot, prop, tone, type Stuff } from "../alive/props";
 import { hash } from "../alive/ground";
+import { JACKDAW, answers, drawAnswers, flock, grass, tufts } from "../alive/answers";
 import { tbaneDoor } from "../render/furniture";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
@@ -426,6 +427,30 @@ function crenellations(tops: [number, number, number][]) {
     }
 }
 
+/**
+ * What answers him (order 54, `alive/answers.ts`): jackdaws sitting on the merlons of three wall walks lift off as he comes along
+ * the walk or lands near them, and come back once he has long gone; grass in the joints at the merlons' foot, and in the ward, bends
+ * aside as he walks through it and springs back. A merlon's top is at its walk's row less six pixels (`crenellations`).
+ */
+const merlon = (c0: number, k: number) => c0 * TILE + 2 + k * 10 + 3;
+const perch = (c0: number, row: number, ks: readonly number[], facing: readonly (1 | -1)[]) => ks.map((k, i) => ({ x: merlon(c0, k), y: row * TILE - 6, facing: facing[i % facing.length] }));
+const WALK_GRASS = grass("grass on the walls and in the ward", [mix(P.grassDark, STONE.dark, 0.3), P.grassDark, mix(P.grass, STONE.light, 0.2)]);
+/** Tufts every so often along a stretch of ground, by a hash of the place (none closer than 20 pixels). */
+const tuftsAlong = (c0: number, c1: number, row: number) => {
+  const out: { x: number; y: number }[] = [];
+  for (let x = c0 * TILE + 8; x < c1 * TILE; x += 20 + Math.floor(hash(x, row, 54) * 30)) out.push({ x, y: row * TILE });
+  return out;
+};
+const ANSWERS = answers("akershus", [
+  flock("jackdaws on the outer wall", JACKDAW, perch(30, RAMP, [12, 14, 17], [-1, 1, -1])),
+  flock("jackdaws on the wall by the gate", JACKDAW, perch(72, GATE, [3, 6, 10], [-1, -1, 1])),
+  flock("jackdaws on the inner wall", JACKDAW, perch(116, WALL, [1, 4, 6], [1, -1, -1])),
+  tufts("grass on the outer wall's walk", WALK_GRASS, tuftsAlong(31, 45, RAMP)),
+  tufts("grass on the wall by the gate", WALK_GRASS, tuftsAlong(72, 85, GATE)),
+  tufts("grass in the ward", WALK_GRASS, tuftsAlong(69, 98, G)),
+  tufts("grass on the inner wall's walk", WALK_GRASS, tuftsAlong(98, 123, WALL))
+]);
+
 /** Arrow slits, the old gate's arch in the outer wall, and ivy trailing down from its ledge. */
 function wallDetails() {
   for (const [x, y] of [
@@ -830,6 +855,7 @@ export const AKERSHUS: LevelDef = {
         [238, 239, TOP - 3],
         [250, 251, TOP - 3]
       ]);
+      drawAnswers(ANSWERS, v, "back");
       tbaneDoor(v.doors.get("tbane"));
     },
     front: () => wallDetails(),

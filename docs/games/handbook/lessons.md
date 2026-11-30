@@ -518,6 +518,33 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A wavy line repeated in rows is a pattern, not a drift** (order 53): Korketrekkeren's gully first had a lit crust every eleven rows shifted
   by a sine, which read as chevron wallpaper; broken crusts every fifteen rows read as snow. *Break a repeated mark by a hash of its place.*
 
+- **A drawing's memory belongs to the play's step, not to the frame** (order 54): a stepped picture steps the rules N times and draws once, so
+  an answer that remembered in its drawing (when the birds lifted, how far a stem leaned) saw him arrive at that one frame, whatever the
+  N steps before had done; and a test that draws without stepping would see it otherwise again. What answers him is worked out every step by
+  feel's step from the play (`stepAnswers`), and the drawing is a function of that and the clock. *Keep what a drawing remembers where the
+  rules' steps reach it.*
+- **What happens behind him is hidden by him** (order 54): the rose beds' petals fell straight down behind his body as he passed and no
+  picture showed one. They flutter down behind him the way he came and lie on the path a few seconds now. *Look at an answer in the frames
+  after he has passed, not only as he passes.*
+- **A ring on water among the water's own foam is foam** (order 54): two dashes spreading along the surface were lost among the surface's
+  own sparkle; a crest a pixel over the surface while the ring is young set them apart on Nordmarka's dark bog, but on Rådhuset's harbour,
+  by the ferry lying at the quay and among the fjord's own glints, they still did not read and were taken out. *Draw what answers him a
+  step apart from what is there by itself, and take it out where it cannot be.*
+- **A colour rule for small things asks which sky they are met under** (order 54): held under every tint, the snow off Holmenkollen's
+  spruces came 9.6 from a coin's glint at night, in a level pinned to the day; and grey birds came near his helmet only because every grey
+  does. The answers are held off every role by day and off the warning red, the paint and what he takes under the level's own sky; the
+  place's own colours (its snow, its bog) are exempt from his and the calm pale, never from those three. A planted red jackdaw had passed a
+  first version that exempted everything the level paints (Akershus paints the warning red). *Exempt what the place paints only from the
+  soft roles, and plant the worst colour to see the test fail.*
+- **Where a level warns with a thing, the same thing cannot answer him there** (order 54): dust is Gamlebyen's closing wall's warning, the
+  water stirring its sinking stone's and the serpent's ring of foam its rising, so Gamlebyen got no dust and no rings; Korketrekkeren's powder
+  keeps two tiles from its low branches. *Read a level's tells before giving it an answer.*
+- **A suite run while the source is edited loads what is half written** (order 54): a trial suite in the background met a module importing a
+  name another file had not yet been given, and its result meant nothing. *Run the suite on a tree that holds still (a commit, or a copy).*
+- **Life and answers can be counted by column** (order 54): `o54/bin/census.ts` draws every level's paths along its route into a recorder
+  that keeps a fingerprint per tile column, the clock running (what lives) and him moved (what answers, the answers stepped as play steps
+  them), and names the functions that drew differently from the stack. The longest stretch with nothing at the street came out of it.
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

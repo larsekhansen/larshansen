@@ -26,6 +26,7 @@ import { shiver } from "../render/stand";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { STORY } from "../game/story";
+import { answers, drawAnswers, grass, tufts } from "../alive/answers";
 
 // Level 16, rune G: Gamlebyen, at night, the finale of line 2. Its one idea: the ruins rebuild as he
 // passes. A ruin's missing stones rise out of the ground, as ledges and walls, when he comes within a
@@ -472,6 +473,29 @@ function torch(x: number, ground: number, t: number, out = false) {
   light(x - 1, ground - 30 + flick, 4, 6 - flick, "lamp", G.flame);
   light(x, ground - 28 + flick, 2, 3, "lamp", G.flameHot);
 }
+
+/**
+ * What answers him in the ruins (order 54, `alive/answers.ts`): grass and weeds grown in the park and on the ruin's top bend aside as
+ * he walks through them and spring back. Where the ground or the ruin's top has open air over it, every so often by a hash of the
+ * place, from the street's end to the water mirror's bank; never where a stone rises (its row is open air until then, so none
+ * stands under a `z` or `Z`). Nothing else: dust off the stones is the closing walls' warning, and rings on the water the sinking
+ * stone's.
+ */
+const RUIN_GRASS = grass("weeds in the ruins", [G.grassDark, G.grass, mix(G.grass, G.stoneLight, 0.25)]);
+const WEEDS = (() => {
+  const out: { x: number; y: number }[] = [];
+  for (let c = 28; c <= 92; c++) {
+    const r = MAP.findIndex((row, k) => (row[c] === "#" || row[c] === "R") && k > 0 && MAP[k - 1][c] === ".");
+    if (r < 0 || MAP.some((row) => row[c] === "z" || row[c] === "Z")) continue;
+    for (const dx of [3, 11]) if (hashOf(c, dx) < 0.45) out.push({ x: c * TILE + dx, y: r * TILE });
+  }
+  return out;
+})();
+function hashOf(c: number, k: number) {
+  const n = Math.sin(c * 12.9898 + k * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+}
+const ANSWERS = answers("gamlebyen", [tufts("weeds in the park and on the ruin", RUIN_GRASS, WEEDS)]);
 
 /** The street's lamps; the town's, the market's and the quay's torches, by column, each on its ground's row. */
 const STREET_LAMPS = [10, 22, 31];
@@ -1688,6 +1712,7 @@ export const GAMLEBYEN: LevelDef = {
       townWall();
       for (const [cs, row] of TORCHES) for (const c of cs) torch(c * TILE + 6, row * TILE, v.t, isOut(c));
       market(v.t);
+      drawAnswers(ANSWERS, v, "back");
       // The dig in the park: a rope round it on stakes.
       for (const x of [23 * TILE + 12, 26 * TILE + 2]) R(x, STREET * TILE - 10, 2, 10, G.timber);
       R(23 * TILE + 12, STREET * TILE - 9, 2 * TILE + 6, 1, G.rope);

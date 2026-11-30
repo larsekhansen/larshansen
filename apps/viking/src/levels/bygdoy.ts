@@ -24,6 +24,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { shiver } from "../render/stand";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, View } from "./types";
+import { answers, drawAnswers, ropes } from "../alive/answers";
 
 // Level 11, rune V: Bygdøy, the museum peninsula, by day. The first level of line 2, and a warm-up for
 // a returning player. Its one idea is ground that rocks and drifts and goes under: the polar ship's
@@ -854,6 +855,13 @@ function deepWindow(x: number, y: number, w: number, h: number, F: Fill = R) {
   F(x - 3, y + h, w + 6, 1, PL_LIT);
   F(x - 3, y + h + 1, w + 6, 1, PL_DEEP);
 }
+/**
+ * What answers him in the ship hall (order 54, `alive/answers.ts`): the rope he brushes past on the floor, or lands by, swings, its
+ * sag deepening and easing, and hangs still again. Each rope hangs from a post's right to the next as the hall's drawing hung it (a
+ * sine four pixels deep), in the hall's red, now drawn over the hall's wall piece rather than in it.
+ */
+const BARRIER_POSTS = Array.from({ length: Math.ceil((205 * TILE - 10 - (157 * TILE + 40)) / 36) }, (_, k) => 157 * TILE + 40 + k * 36);
+const ROPES = answers("bygdoy", [ropes("the rope barriers round the ship", BARRIER_POSTS.map((x) => ({ x0: x + 1, x1: x + 36, y: FLOOR - 12 })), 4, PALETTE.sailStripe)]);
 function shipHall(F: Fill = R) {
   const x0 = 157 * TILE;
   const x1 = 205 * TILE;
@@ -882,13 +890,12 @@ function shipHall(F: Fill = R) {
     F(x - 5, FLOOR - 7, 11, 7, mix(M.plasterShade, STONE.base, 0.15));
     F(x + 4, FLOOR - 7, 2, 7, mix(M.plasterShade, STONE.base, 0.35));
   }
-  // Rope barriers along the floor on brass posts, as round a museum's ship.
-  for (let x = x0 + 40; x < x1 - 10; x += 36) {
+  // Rope barriers along the floor on brass posts, as round a museum's ship; the ropes are what answers him (`ROPES`, order 54).
+  for (const x of BARRIER_POSTS) {
     F(x, FLOOR - 14, 2, 14, METAL.brass);
     F(x + 1, FLOOR - 14, 1, 14, mix(METAL.brass, INK, 0.25));
     F(x - 1, FLOOR - 15, 4, 2, METAL.brass);
     F(x - 1, FLOOR - 2, 4, 2, mix(METAL.brass, INK, 0.25));
-    for (let k = 1; k < 36; k++) F(x + k, FLOOR - 12 + Math.round(Math.sin((k / 36) * Math.PI) * 4), 1, 1, P.sailStripe);
   }
   // Tall round-headed windows high in the walls.
   for (let x = x0 + 30; x < x1 - 20; x += 96) deepWindow(x, 5 * TILE, 18, 40, F);
@@ -1080,7 +1087,7 @@ function wallPiece(key: string, x0: number, y0: number, w: number, h: number, dr
  * order 53 the halls' walls are pieces of their own (`wallPiece`) under them. Their lit windows come on after dark
  * as before: they are registered here each frame.
  */
-function halls() {
+function halls(v: View) {
   if (seen(28 * TILE + 6, 34 * TILE + 15)) pier();
   if (seen(35 * TILE, 69 * TILE + 2)) beach();
   if (seen(40 * TILE - 2, 45 * TILE + 2)) boathouse(40, 44);
@@ -1096,6 +1103,7 @@ function halls() {
   wallPiece("kontiki hall", 124 * TILE - 20, g - 89, 32 * TILE + 40, FLOOR - (g - 89), kontikiHall);
   for (let xx = 124 * TILE + 20; xx < 124 * TILE + 30 * TILE - 20; xx += 28) light(xx, g - 44, 14, 20);
   wallPiece("ship hall", 157 * TILE - 2, TILE, 48 * TILE + 2, FLOOR - TILE, shipHall);
+  drawAnswers(ROPES, v, "back");
   keptStrips("by-ship", 157 * TILE - 2, TILE, 48 * TILE + 2, FLOOR - TILE, longship);
   for (let x = 157 * TILE + 30; x < 205 * TILE - 20; x += 96) light(x, 5 * TILE, 18, 40, "soft");
   const lx = LOFT[0] * TILE;
@@ -1308,7 +1316,7 @@ export const BYGDOY: LevelDef = {
     },
     back(v) {
       radhusbrygga(v);
-      halls();
+      halls(v);
     },
     front(v) {
       // After dark the pier's lamp lights the planks under it (order 32, ADR 0054).

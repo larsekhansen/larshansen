@@ -31,6 +31,7 @@ import { LOOKS, drawBench, drawCheese, drawEnemy, drawShot, drawSkilling } from 
 import { forgetShapes, freshRings, outlined } from "./sprite";
 import { STAND_LEDGE, hazardEdge, standTop, standing } from "./stand";
 import { drawTiles, drawWater } from "./tiles";
+import { BACK_STEPS, FLIGHT_STEPS, answersOf, drawAnswers, forgetAnswers, resetAnswers, stepAnswers, type Answer } from "../alive/answers";
 
 // With reduced motion nothing flashes (order 30, debt 5; order 31, item 4).
 //
@@ -68,6 +69,10 @@ import { drawTiles, drawWater } from "./tiles";
 //    clock running: it never comes back; the rune's flight to the header (`runeFlight`): one movement, never coming back (it still
 //    flies with reduced motion: a question for Lars); the banner's fade (`bannerAlpha`): with reduced motion there and then gone.
 //    Not drawn here: the maze.
+// 8. What answers him (order 54, `alive/answers.ts`): every answer of every level, its cause staged (he comes by, walks through it,
+//    lands by it, and goes), recorded every step with reduced motion: a branch's flakes, a bank's powder, a tuft's bend, a ring on the
+//    water and a rope's swing are not drawn at all (each the same at every step); a flock is gone at once and back at once, no more
+//    than those two changes, long apart; a print appears and stays. None comes back to a drawing it left within 24 steps.
 
 const SRC = resolve(dirname(import.meta.path), "..");
 
@@ -638,6 +643,49 @@ function flashing(draw: (t: number) => void, t0: number, steps = 32): string[] {
   });
 }
 
+/**
+ * An answer's cause staged (order 54): far away, then walking through its place on its ground (a hop that lands by it, for a ring on the
+ * water), then far away until a flock is home again; its drawing recorded at every step, the camera on its place.
+ */
+function stageAnswer(def: LevelDef, p: Play, a: Answer): number[] {
+  const c =
+    a.kind === "shed"
+      ? { x: a.x + a.w / 2, feet: a.kick > 0 ? a.y + 3 : a.ground, land: false }
+      : a.kind === "flock" || a.kind === "stems"
+        ? { x: a.at[0].x, feet: a.at[0].y, land: false }
+        : a.kind === "ripple"
+          ? { x: a.spans[0].x0 - 4, feet: a.spans[0].y, land: true }
+          : a.kind === "rope"
+            ? { x: (a.spans[0].x0 + a.spans[0].x1) / 2, feet: a.spans[0].y + 12, land: false }
+            : printsGround(a, p);
+  const out: number[] = [];
+  let t = 10;
+  const v = viewOf(def, { ...p, body: { ...p.body, x: c.x - 5, y: c.feet - 14 } } as Play, t);
+  const step = (x: number, feet: number, ground: boolean) => {
+    p.t = t;
+    p.body.x = x - 5;
+    p.body.y = feet - 14;
+    p.body.onGround = ground;
+    stepAnswers(p);
+    v.t = t++;
+    out.push(recordings(() => (drawAnswers([a], v, "back"), drawAnswers([a], v, "front")), [v.t], W, H)[0]);
+  };
+  for (let k = 0; k < 30; k++) step(c.x - 2000, c.feet, true);
+  if (c.land) {
+    for (let k = 0; k < 10; k++) step(c.x - 30 + k * 3, c.feet - 8, false);
+    step(c.x, c.feet, true);
+  }
+  for (let x = c.x - 80; x <= c.x + 80; x += 1.5) step(x, c.feet, true);
+  for (let k = 0; k < FLIGHT_STEPS + BACK_STEPS + 120; k++) step(c.x - 2000, c.feet, true);
+  return out;
+}
+/** Where a stretch of snow takes a print: its first ground with open air over it. */
+function printsGround(a: Answer & { kind: "prints" }, p: Play) {
+  for (let col = Math.floor(a.x0 / TILE); col < Math.floor(a.x1 / TILE); col++)
+    for (let r = 1; r < p.map.rows; r++) if (a.on.includes(p.map.tileAt(col, r)) && p.map.tileAt(col, r - 1) === ".") return { x: col * TILE + 8, feet: r * TILE, land: false };
+  throw new Error(`${a.name}: no ground`);
+}
+
 /** A boss level's route played; twenty steps into each of the boss's moves it is drawn alone, its state and its age in the move held, its clock running. */
 async function boss(id: string, reduced: boolean): Promise<string[]> {
   const def = await loadLevel(id);
@@ -796,6 +844,34 @@ describe("with reduced motion nothing flashes (orders 30 and 31)", () => {
     expect(found).toEqual([]);
     expect(seen.length).toBeGreaterThanOrEqual(8);
     expect(moving).toBe(seen.length);
+  }, 60_000);
+
+  test("what answers him (order 54), its cause staged with reduced motion, is still or changes once, and never comes back within 24 steps", async () => {
+    const found: string[] = [];
+    let staged = 0;
+    try {
+      for (const st of BUILT) {
+        const def = await loadLevel(st.id);
+        const p = newPlay(def, optsFor(def));
+        for (const a of answersOf(st.id)) {
+          staged++;
+          resetAnswers(st.id);
+          const prints = withView(true, () => asInBrowser(() => stageAnswer(def, p, a)));
+          const changes = prints.filter((x, i) => i > 0 && x !== prints[i - 1]).length;
+          const name = `${st.id}: ${a.name}`;
+          if (a.kind === "flock") {
+            const at = prints.flatMap((x, i) => (i > 0 && x !== prints[i - 1] ? [i] : []));
+            if (changes > 2 || (at.length === 2 && at[1] - at[0] < 24)) found.push(`${name}: ${changes} changes (${at.join(", ")})`);
+          } else if (a.kind === "prints") {
+            if (comesBack(prints)) found.push(`${name}: a print went and came back`);
+          } else if (changes) found.push(`${name}: drawn ${new Set(prints).size} ways with reduced motion`);
+        }
+      }
+    } finally {
+      forgetAnswers();
+    }
+    expect(found).toEqual([]);
+    expect(staged).toBeGreaterThan(40);
   }, 60_000);
 
   test("every ledge on a beat, through its warning, draws the same at every step of the clock", async () => {

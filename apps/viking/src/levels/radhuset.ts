@@ -16,6 +16,7 @@ import { drawLook, drawLookShot } from "../render/looks";
 import { mapBuilder } from "./build";
 import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
+import { SPARROW, answers, drawAnswers, flock } from "../alive/answers";
 import type { BellLedge, LevelDef, View } from "./types";
 
 // Level 3, rune R: Rådhuset, the City Hall's two brick towers. Its idea is the bell on a beat, and
@@ -657,6 +658,32 @@ function fountain(t: number) {
 }
 
 const LAMPS = [12, 46, 66, 100, 118, 140, 152].map((c) => c * TILE + 6);
+/**
+ * What answers him on the empty square (order 54, `alive/answers.ts`): sparrows on the square's lamps' hats (the hat's top is 43
+ * pixels over the setts, its middle a pixel right of the post: `lamp("square")`) and a few pecking on the promenade lift off as he
+ * comes by, and are back once he has long gone. Small and brown, never near the glammed pigeons' and gull's stretches (columns 8 to
+ * 12, 40 and 50 to 54), so they are not taken for them.
+ */
+const onLamp = (c: number, n: number) => Array.from({ length: n }, (_, k) => ({ x: c * TILE + 6 + 1 + (n > 1 ? (k ? 3 : -3) : 0), y: SQUARE - 43, facing: (k ? -1 : 1) as 1 | -1 }));
+const ANSWERS = answers("radhuset", [
+  flock("sparrows on the lamp at 12", SPARROW, onLamp(12, 1), { reach: 30 }),
+  flock("sparrows on the lamp at 46", SPARROW, onLamp(46, 2), { reach: 30 }),
+  flock("sparrows on the lamp at 66", SPARROW, onLamp(66, 2), { reach: 30 }),
+  flock(
+    "sparrows pecking on the promenade",
+    SPARROW,
+    [20, 23, 25, 28].map((c, k) => ({ x: c * TILE + ((k * 5) % 9), y: SQUARE, facing: (k % 2 ? -1 : 1) as 1 | -1 })),
+    { reach: 36 }
+  ),
+  flock(
+    "sparrows pecking by the terminal",
+    SPARROW,
+    [60, 62, 63].map((c, k) => ({ x: c * TILE + ((k * 7) % 11), y: SQUARE, facing: (k % 2 ? 1 : -1) as 1 | -1 })),
+    { reach: 36 }
+  )
+  // Rings on the harbour where he lands on the quay's edge were tried (order 54) and taken out: the ferry lies at the quay's edge and
+  // the harbour's own sparkle is everywhere on its surface, so they did not read.
+]);
 
 // --- The far view (order 43) ----------------------------------------------------------------------------
 // From the harbour front by Rådhusplassen, looking out over Pipervika: Akershus on its rock to the east, the way he came along
@@ -822,6 +849,7 @@ export const RADHUSET: LevelDef = {
       passage();
       upperTower();
       for (const x of LAMPS) lamp("square", x, SQUARE, 36);
+      drawAnswers(ANSWERS, v, "back");
       tbaneDoor(v.doors.get("tbane"));
     },
     front(v: View) {

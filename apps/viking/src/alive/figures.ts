@@ -2,6 +2,7 @@ import { newPlay } from "../game/play";
 import { BUILT, ENCORE_STOP, LINE, loadLevel } from "../levels/index";
 import type { LevelDef } from "../levels/types";
 import { lookName } from "./census";
+import { answersOf, figureOf } from "./answers";
 
 // For the tools and the tests only (order 35), never imported by the page: every figure the game draws, by the game's own
 // tables, with its name as a player would say it in both languages. `tools/figures.ts` draws each as a sheet at four
@@ -9,8 +10,8 @@ import { lookName } from "./census";
 // it, and `alive/props.test.ts` that every prop kind a level draws has a name. A new enemy, carrier, thrower or level is
 // listed by itself; only its name has to be written here (the tests say which is missing).
 
-/** What a figure is: him, an enemy's look, a boss, what carries him in a level, what a thrower throws, a pickup or a thing, a harmless mover, a prop, the maze's, a portrait in the talk panel (order 47). */
-export type FigureGroup = "him" | "enemy" | "boss" | "carrier" | "thrown" | "pickup" | "harmless" | "prop" | "maze" | "portrait";
+/** What a figure is: him, an enemy's look, a boss, what carries him in a level, what a thrower throws, a pickup or a thing, a harmless mover, a prop, the maze's, a portrait in the talk panel (order 47), what answers him (order 54: a bird, a plant, a rope). */
+export type FigureGroup = "him" | "enemy" | "boss" | "carrier" | "thrown" | "pickup" | "harmless" | "prop" | "maze" | "portrait" | "answer";
 
 export interface FigureKind {
   /** The sheet's file, without `.png`: the group and the kind. */
@@ -37,6 +38,13 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "maze-key": n("the rune key", "runenøkkelen"),
   "maze-portal": n("a teleport stone", "en flyttestein"),
   "maze-dweller": n("the mound-dweller", "haugbonden"),
+  // What answers him (order 54): birds that lift off, plants that bend aside, a rope that swings.
+  "answer-jackdaw": n("jackdaw", "kaie"),
+  "answer-sparrow": n("house sparrow", "gråspurv"),
+  "answer-coal tit": n("coal tit", "svartmeis"),
+  "answer-grass": n("grass and weeds that bend aside", "gress og ugress som bøyer seg til side"),
+  "answer-fern": n("fern that bends aside", "bregne som bøyer seg til side"),
+  "answer-rope": n("rope barrier that swings", "tausperring som svinger"),
   // The enemies, by look (as the census names them).
   "enemy-pigeon": n("pigeon", "due"),
   "enemy-pigeonfly": n("pigeon in flight", "flygende due"),
@@ -261,6 +269,11 @@ export async function figureKinds(props: Record<string, Iterable<string>> = {}):
     for (const kind of props[def.id] ?? []) add("prop", kind, def.id);
     // The portraits of the talk panel (order 47), in the level that speaks so: who speaks and who listens.
     if (def.talk) for (const kind of ["loki", "hero"]) add("portrait", kind, def.id);
+    // What answers him there (order 54): its birds, plants and ropes (snow, petals, prints and rings are not figures).
+    for (const a of answersOf(def.id)) {
+      const kind = figureOf(a);
+      if (kind) add("answer", kind, def.id);
+    }
   }
   for (const kind of MAZE_FIGURES) add("maze", kind, "jernhaugen");
   // The raven speaks in the mound with its face beside its words (order 48).
@@ -281,6 +294,10 @@ export const nameOf = (file: string): Words | null => FIGURE_NAMES[file] ?? null
 export const STATE_WORDS: Record<string, Words> = {
   // Him (`HIM_ROWS`).
   standing: n("standing", "står"),
+  // What answers him (order 54).
+  "sitting, and pecking": n("sitting, and pecking", "sitter, og hakker"),
+  "upright, and bending aside either way": n("upright, and bending aside either way", "rett opp, og bøyd til side begge veier"),
+  "hanging, and swinging": n("hanging, and swinging", "henger, og svinger"),
   running: n("running", "løper"),
   "in the air": n("in the air", "i lufta"),
   landing: n("landing", "lander"),
