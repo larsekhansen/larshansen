@@ -135,6 +135,8 @@ export interface Prints {
   /** The dent's colour (the snow's shade) and the snow's under it (a step lighter). */
   ink: string;
   under: string;
+  /** Its dent as a piece (the two rows), copied for each print. */
+  piece: Frame;
   /** Memory: the prints (x, y), how many, the next slot, where the last one was, which foot. */
   xs: Int32Array;
   ys: Int32Array;
@@ -216,7 +218,7 @@ export function tufts(name: string, plant: Plant, at: readonly { x: number; y: n
 }
 
 export function prints(name: string, x0: number, x1: number, on: string, ink: string, under: string): Prints {
-  return { kind: "prints", name, layer: "front", x0, x1, on, ink, under, xs: new Int32Array(PRINTS), ys: new Int32Array(PRINTS), n: 0, next: 0, last: -9999, side: 0 };
+  return { kind: "prints", name, layer: "front", x0, x1, on, ink, under, piece: frame(`${name}, a print`, { a: ink, b: under }, [["aa", "bb"]]), xs: new Int32Array(PRINTS), ys: new Int32Array(PRINTS), n: 0, next: 0, last: -9999, side: 0 };
 }
 
 export function ripples(name: string, spans: readonly { x0: number; x1: number; y: number }[], ink: readonly [string, string], reach = 20): Ripples {
@@ -642,7 +644,7 @@ function drawPrints(a: Prints) {
     const x = a.xs[k];
     const y = a.ys[k];
     if (!onScreen(x, x + 2, y, y + 2)) continue;
-    R(x, y, 2, 1, a.ink);
-    R(x, y + 1, 2, 1, a.under);
+    // A copy each (forty prints were eighty rectangles a frame).
+    stamp(a.piece, x, y);
   }
 }

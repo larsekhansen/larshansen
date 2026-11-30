@@ -90,7 +90,40 @@ stepped as play steps them (`work/census-wip.txt`).
 
 ## Measures
 
-(Filled in below as measured.)
+As run on the Pi on 30 November (scratch scripts in `~/.cache/claude-scratch-larshansen/o54/bin/`; origin/main as an archive of `103962b`
+in `o54/main` with the checkout's `node_modules` copied in, built into `o54/dist-main` and served on 5184; the branch's final build in
+`o54/dist-wip` on 5186).
+
+- **Run files**: the sloppy player on seeds 201 to 260 at ±2 and ±4, all sixteen levels and the encore, on origin/main and on the branch
+  (`runs-main.sh`, `runs-branch.sh`): **17 of 17 byte-identical** (`sloppy/*/md5.txt`).
+- **The maze**: `packages/maze/tools/runs.ts` on both: all 18 runs' fingerprints identical, the ghosts written byte-identical, origin/main's
+  seven ghosts replayed on the branch each ending in the finish.
+- **Front page**: the 28 pictures **28 of 28 byte-identical** (`docs/games/handbook/scripts/frontgate.sh` against `/tmp/shots-before-jernhaugen`,
+  the front page built from the branch; the kit and the front page are untouched).
+- **tsc**: clean inside `apps/viking`, `apps/landing`, `apps/iron-maze`, `packages/maze` and `packages/pixelkit`, and from the repository's
+  root with the workspace's TypeScript 5.9.3 on each (`-p`).
+- **Build**: `bun run build` at the root clean (every app).
+- **Tests**: `packages/pixelkit` 157, `packages/maze` 264, `apps/landing` 18 pass, 0 fail; `apps/viking`: SUITE.
+- **Sizes**: the first script **56,012 to FIRST bytes** by GNU gzip of the built file (the chunks' hashed names it carries; nothing of order 54's
+  drawing is in it: `alive/answers.ts` is in `feel`'s file, each level's list in its own). Grown: GROWN.
+- **Cost a frame**: PERF.
+- **Pictures of every level** (`walkdiff.py`): the walk (every level every 22 columns at 390 x 844, by day and under its sky) from both
+  builds, 380 pictures each: **320 byte-identical**; the 60 that differ (by day and under the sky alike), each where an answer stands:
+  Akershus columns 22 to 110 (the grass on the wall walks and in the ward, the jackdaws on the merlons), Gamlebyen 22 to 88 (the weeds),
+  Nordmarka 0 to 198 (every tree's ferns, redrawn as tufts with leaflets), Rådhuset 0 to 66 (the sparrows on the lamps and the promenade),
+  Holmenkollen 0 and 154 (a print or two where he stood a step on the path's snow), Korketrekkeren 66 and 88 (the coal tits on the old
+  fence), Vigelandsparken 132 and 154 (the sparrows on the hedge), Bygdøy 154 (a rope he stood under, swinging). No other level differs
+  anywhere. The walk was taken from the build before the last changes to the powder's colours and the rings' crest (neither is drawn at
+  rest) and before the harbour rings were taken out; eleven of its places taken again from the final build are byte-identical to it.
+- **LEVELS.html's pictures** (`tools/pictures.ts` from the final build): of the eight levels' nine pictures retaken, five changed and are
+  committed: `02-akershus` (grass on the wall walk), `03-radhuset` (two sparrows on the lamp's hat), `05-holmenkollen` (a print in the snow),
+  `07-nordmarka` (the ferns in his headlamp), `16-gamlebyen` (weeds on the wall's top); their words say so. Bygdøy's, Vigelandsparken's,
+  Korketrekkeren's and Gamlebyen's dawn came out byte-identical. The FACTS block is unchanged (`tools/facts.ts`: no level's geometry changed).
+- **The page of every figure** (`bun tools/figures.ts`, into `~/.cache/claude-scratch-larshansen/o54/figures/`; origin/main's in
+  `figures-before/`): 176 sheets where there were 170. **New** (6): `answer-jackdaw`, `answer-sparrow`, `answer-coal tit`, `answer-grass`,
+  `answer-fern`, `answer-rope`. **Changed**: none (the other 170 byte-identical); in `figures.json` the six and their states in both languages.
+- **Reduced motion**: nothing new moves (`render/reduced.test.ts` part 8, and the scenery walk, which draws the answers at rest).
+- **The suite's time**: TIME.
 
 ## For Lars to judge
 
