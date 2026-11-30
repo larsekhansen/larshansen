@@ -25,7 +25,7 @@ kinds (`alive/answers.ts`, in `feel`'s file), registered and drawn in the level'
 | Vigelandsparken | **Petals off the rose beds**: passing a bed, it lets four go in its lighter pinks (never its deep red, nor near the warning's), fluttering down behind him the way he came and lying on the gravel five seconds. **Sparrows on the courtyard's hedge** lift off as he comes through and come back | the rose garden in summer; the park's sparrows | `vigelandsparken-shed-1`, `vigelandsparken-flock-1` |
 | Bygdøy | **The rope barriers round the Oseberg ship**: a rope he brushes past on the floor under it, or lands by, swings (its sag deepening and easing three or four times over a second and a half) and hangs still again. The ropes are drawn over the ship hall's wall piece now, not in it, each from the same sine | a museum's velvet rope; the one thing on the hall's floor | `bygdoy-rope-1` |
 | Nordmarka | **The ferns at the trees' feet** (each tree's four fronds, now with leaflets on every other row, a tone lighter) bend aside as he walks through them in his headlamp and spring back. **Rings on the bog's pools** where he lands on the bank by one | the forest floor under the lamp; the marsh | `nordmarka-stems-1`, `nordmarka-ripple-1` |
-| Rådhuset | **Sparrows on the square's lamps' hats** (at columns 12, 46, 66) and **pecking on the promenade** (two little flocks) lift off as he comes by and come back. **Rings on the harbour** where he lands on the quay's edge (nothing on this water sinks or warns) | Rådhusplassen's small birds; the harbour | `radhuset-flock-1` to `-3`, `radhuset-ripple-1` |
+| Rådhuset | **Sparrows on the square's lamps' hats** (at columns 12, 46, 66) and **pecking on the promenade** (two little flocks) lift off as he comes by and come back. Rings on the harbour where he lands on the quay's edge were tried and taken out: the ferry lies at the quay's edge and the harbour's own sparkle covers its surface, and they did not read (`shots/tried/`) | Rådhusplassen's small birds | `radhuset-flock-1` to `-3` |
 | Gamlebyen | **Weeds in the park and on the ruin's top** bend aside as he walks through them and spring back; none where a stone rises | the ruins' grass | `gamlebyen-stems-1` |
 
 Each strip: thirteen frames, every sixth step, from 18 steps before the route sets the answer off to 54 after (before he arrives, as he
@@ -82,7 +82,7 @@ stepped as play steps them (`work/census-wip.txt`).
 | Vigelandsparken | petals, sparrows | 91 (104 to 194) to **52** (4 to 55) | 3 to **1** | the gate and the path to the bridge (statues come awake there: the place's own drama) |
 | Bygdøy | the rope barriers | 62 (153 to 214) to **31** (169 to 199) | 3 to **1** | one answer only: inside the museum hall little else could answer him; on its decks and piers the bundles' and the water's own warnings stand |
 | Nordmarka | ferns, rings on the bog | 87 (131 to 217) to **30** (155 to 184) | 2 to **1** | the troll's clearing, where the dark and the troll are the place |
-| Rådhuset | sparrows on the lamps and the promenade, rings on the harbour | 70 (4 to 73) to **29** (129 to 157) | 2 to **1** | the towers' foot behind the fountain; the bells there already sway and ring under him |
+| Rådhuset | sparrows on the lamps and the promenade | 70 (4 to 73) to **29** (129 to 157) | 2 to **1** | the towers' foot behind the fountain; the bells there already sway and ring under him |
 | Gamlebyen | weeds in the park and on the ruin | 60 (32 to 91) to **20** (50 to 69) | 2 to **1** | one kind only: dust and rings are its warnings' |
 | Langkaia | none (the first script's level) | 31 | 1 | its gull on the jetty's post, as before |
 | Akerselva, Slottet, Stortinget, Ekeberg, Bjørvika | none | 6, 18, 30, 32, 30 (unchanged) | 2 | lively (water, crowds, trains, gusts, hooks) but answering only through their mechanics; the order asked for six to eight levels and these were not at its top |
@@ -98,7 +98,7 @@ stepped as play steps them (`work/census-wip.txt`).
   stomp? They are small, unoutlined, and fly away from him.
 - Do the footprints in Holmenkollen's snow read as footprints, the snow off the spruces as snow, the powder off Korketrekkeren's bank as
   spray? Are they seen at all at a phone's size and at speed?
-- The petals lying on Vigelandsparken's gravel, the rings on Nordmarka's bog and Rådhuset's harbour: seen at a phone's size, or too small?
+- The petals lying on Vigelandsparken's gravel, the rings on Nordmarka's bog: seen at a phone's size, or too small?
 - Do the grass, the weeds and the ferns bending read as plants pushed aside, or as flicker?
 - Bygdøy's rope barriers swinging: a museum's rope, or nothing anybody notices?
 - None of it makes a sound: should it (a flutter of wings, a soft thump of snow)? Nothing of that family exists yet.

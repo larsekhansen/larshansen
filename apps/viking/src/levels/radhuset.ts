@@ -16,7 +16,7 @@ import { drawLook, drawLookShot } from "../render/looks";
 import { mapBuilder } from "./build";
 import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
-import { SPARROW, answers, drawAnswers, flock, ripples, surfaces } from "../alive/answers";
+import { SPARROW, answers, drawAnswers, flock } from "../alive/answers";
 import type { BellLedge, LevelDef, View } from "./types";
 
 // Level 3, rune R: Rådhuset, the City Hall's two brick towers. Its idea is the bell on a beat, and
@@ -680,10 +680,9 @@ const ANSWERS = answers("radhuset", [
     SPARROW,
     [60, 62, 63].map((c, k) => ({ x: c * TILE + ((k * 7) % 11), y: SQUARE, facing: (k % 2 ? 1 : -1) as 1 | -1 })),
     { reach: 36 }
-  ),
-  // And the harbour's water rings where he lands by it, on the quay's edge or the ferry's deck (nothing on this water sinks or
-  // warns, so a ring is only a ring).
-  ripples("rings on the harbour", surfaces(MAP, "~"), [PALETTE.foam, mix(PALETTE.water, PALETTE.foam, 0.45)], 24)
+  )
+  // Rings on the harbour where he lands on the quay's edge were tried (order 54) and taken out: the ferry lies at the quay's edge and
+  // the harbour's own sparkle is everywhere on its surface, so they did not read.
 ]);
 
 // --- The far view (order 43) ----------------------------------------------------------------------------
@@ -854,7 +853,6 @@ export const RADHUSET: LevelDef = {
       tbaneDoor(v.doors.get("tbane"));
     },
     front(v: View) {
-      drawAnswers(ANSWERS, v, "front");
       clockTowerFace();
       townHallFaces();
       windows(162, 171, 16, 27, 3);

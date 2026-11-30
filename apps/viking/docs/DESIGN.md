@@ -681,8 +681,8 @@ is `tools/review/o54/before.md`; what each level has now, `o54/after.md`.
 - **Where**: Holmenkollen (snow off the path's spruces and the old spruce's branches, his prints in the path's snow), Akershus (jackdaws
   on three wall walks' merlons, grass in the joints and the ward), Korketrekkeren (powder off the run's bank at its bumps and bends, coal
   tits on the old fence below the run), Vigelandsparken (petals off the rose beds, sparrows on the courtyard's hedge), Nordmarka (ferns at
-  the trees' feet in his headlamp, rings on the bog's pools), Rådhuset (sparrows on the square's lamps and pecking on the promenade,
-  rings on the harbour), Bygdøy (the rope barriers round the Oseberg ship), Gamlebyen (weeds in the park and on the ruin). Langkaia has
+  the trees' feet in his headlamp, rings on the bog's pools), Rådhuset (sparrows on the square's lamps and pecking on the promenade;
+  rings on its harbour were tried and taken out, among the ferry and the harbour's own sparkle they did not read), Bygdøy (the rope barriers round the Oseberg ship), Gamlebyen (weeds in the park and on the ruin). Langkaia has
   none of its own (the first script's level; its gull on the jetty post was there before).
 - **They read the play and never write it.** What each remembers (when it let go, where its prints are, how far a stem leans) is worked
   out every step by `stepAnswers`, which `render/feel.ts`'s step calls with the play; the drawing is a function of that memory and the

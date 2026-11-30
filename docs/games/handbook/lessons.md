@@ -527,8 +527,9 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   picture showed one. They flutter down behind him the way he came and lie on the path a few seconds now. *Look at an answer in the frames
   after he has passed, not only as he passes.*
 - **A ring on water among the water's own foam is foam** (order 54): two dashes spreading along the surface were lost among the surface's
-  own sparkle; a crest a pixel over the surface while the ring is young sets it apart. *Draw what answers him a step apart from what is
-  there by itself.*
+  own sparkle; a crest a pixel over the surface while the ring is young set them apart on Nordmarka's dark bog, but on Rådhuset's harbour,
+  by the ferry lying at the quay and among the fjord's own glints, they still did not read and were taken out. *Draw what answers him a
+  step apart from what is there by itself, and take it out where it cannot be.*
 - **A colour rule for small things asks which sky they are met under** (order 54): held under every tint, the snow off Holmenkollen's
   spruces came 9.6 from a coin's glint at night, in a level pinned to the day; and grey birds came near his helmet only because every grey
   does. The answers are held off every role by day and off the warning red, the paint and what he takes under the level's own sky; the

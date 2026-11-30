@@ -173,7 +173,8 @@ own (`o54/after.md`). What was decided with it:
 - **With reduced motion an answer is still, or a single change of state** (a flock gone and back, a print that appears and stays); nothing
   flickers (`render/reduced.test.ts`, part 8). No answer has a sound: no sound of its family exists, and none was made.
 - **Bygdøy's rope barriers** are drawn over the ship hall's wall piece, not in it, so one can swing; the hall's pictures are otherwise as they were.
-- Not taken: a window or lamp that warms as he passes after dark (a light that changes with where he is would ask the lights' census and
+- Not taken: rings on Rådhuset's harbour (tried: by the ferry at the quay and among the harbour's own sparkle they did not read; the bog's
+  dark water at Nordmarka keeps its rings); a window or lamp that warms as he passes after dark (a light that changes with where he is would ask the lights' census and
   colours again, ADR 0054), a flag stirred by his dash (a level's flags are the checkpoints, which answer him with their tick), a bell that
   swings more (Rådhuset's already sways and rings when he stands on it), anything in Langkaia (the first script's level: what it draws costs
   every visitor).

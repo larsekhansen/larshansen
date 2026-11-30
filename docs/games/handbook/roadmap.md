@@ -22,7 +22,7 @@ the clock running and him moved (`apps/viking/tools/review/o54/before.md`); the 
 (`alive/answers.ts`), worked out every step from the play by feel's step and never writing it: snow off Holmenkollen's spruces and the old
 spruce's branches and his footprints in its path's snow; jackdaws off Akershus's merlons and grass in its joints and ward; powder off
 Korketrekkeren's bank and coal tits on its old fence; petals off Vigelandsparken's roses and sparrows on its hedge; Nordmarka's ferns in his
-headlamp and rings on its bog; Rådhuset's sparrows on its lamps and promenade and rings on its harbour; Bygdøy's rope barriers round the ship;
+headlamp and rings on its bog; Rådhuset's sparrows on its lamps and promenade (rings on its harbour tried and taken out: they did not read); Bygdøy's rope barriers round the ship;
 Gamlebyen's weeds. Still or a single change with reduced motion; no sound. Each item, done or not, with its measures:
 `apps/viking/tools/review/o54/after.md`.
 
@@ -252,7 +252,7 @@ whether figures stand out there on a phone is still for Lars.
 
 Order 54 left (`apps/viking/tools/review/o54/after.md`): none of it seen at speed or on a real phone (the motion only in stepped strips), and
 nobody has heard that it makes no sound; whether the birds read as birds and not as something to stomp, whether the prints read as
-footprints, whether the petals on the path and the rings on the water are seen at all at a phone's size, are for Lars; Bygdøy and Gamlebyen
+footprints, whether the petals on the path and the rings on the bog are seen at all at a phone's size, are for Lars; Bygdøy and Gamlebyen
 got one answer each (the museum hall has little that could; Gamlebyen's warnings look like dust and rings), Langkaia none (the first script);
 the levels at 1 and the lively 2s (Akerselva, Slottet, Stortinget, Ekeberg, Bjørvika, Gamle Oslo, Østensjøvannet, the encore) were left.
 The page of every figure can be published again (six new sheets).
