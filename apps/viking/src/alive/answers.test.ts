@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
+import { skyFor, type Phase } from "@larshansen/pixelkit/oslo";
 import { autopilot, type Move } from "../game/bot";
 import { newPlay, stepPlay, type Play } from "../game/play";
 import { SHIELD_RULES } from "../game/shield";
@@ -209,7 +210,7 @@ describe("what answers him (order 54)", () => {
     expect(drawn).toBe(0);
   }, 120_000);
 
-  test("their colours keep off every role's by day, off the warning red, the paint and what he takes under every sky, and off the glamour's neons; but where the place itself already paints them (snow off a spruce is the snow's own)", async () => {
+  test("their colours keep off every role's by day, off the warning red, the paint and what he takes under the level's own sky too, and off the glamour's neons (off his and the calm pale only where the place does not already paint them: snow off a spruce is the snow's own)", async () => {
     const roles: [string, string][] = [["the warning red", ENEMY.warning], ["the paint", STAND.top], ...["him", "take", "now", "use", "calm"].flatMap((r) => ROLES.COLOURS[r].map((c) => [r, c] as [string, string]))];
     /** After dusk what must still stand out from anything harmless: what hurts, where he stands, what he takes (his rim tells him apart, ADR 0040). */
     const dusk = new Set(["the warning red", "the paint", "take"]);
@@ -217,6 +218,9 @@ describe("what answers him (order 54)", () => {
     let checked = 0;
     for (const { def, p } of await every()) {
       const painted = levelPaint(def, "day");
+      // By day, and under the level's own sky where it has one pinned (a level pinned to the day is never seen at night: lessons, order 39).
+      const pinned = def.sky === "winterday" ? "day" : def.sky ? skyFor(new Date(2026, 0, 15, 12), def.sky).phase : null;
+      const phases: Phase[] = pinned ? [...new Set<Phase>(["day", pinned])] : ["day", "evening", "twilight", "night"];
       const own = new Set<string>([...painted.sky.keys(), ...painted.far.keys(), ...painted.mid.keys(), ...painted.near.keys(), ...painted.lane.keys(), ...painted.ground.keys()]);
       for (const a of answersOf(def.id)) {
         resetAnswers(def.id);
@@ -243,10 +247,12 @@ describe("what answers him (order 54)", () => {
           if (!rgb) continue;
           checked++;
           const hex = "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
-          if (own.has(hex)) continue;
-          for (const phase of ["day", "evening", "twilight", "night"] as const)
+          for (const phase of phases)
             for (const [role, rc] of roles) {
               if (phase !== "day" && !dusk.has(role)) continue;
+              // The place's own colour (its snow, its bog) is held off his and the calm pale as the place is, by the palette test;
+              // never off the warning red, the paint or what he takes.
+              if (own.has(hex) && !dusk.has(role)) continue;
               const d = deltaE(tinted(rgb, phase), tinted(parseColour(rc)!.rgb, phase));
               if (d < 10) found.push(`${def.id}: ${a.name}'s ${ink} is ${d.toFixed(1)} from ${role} ${rc} (${phase})`);
             }
