@@ -470,6 +470,38 @@ export const BLACKBIRD = bird("a blackbird", { b: "#2b2724", B: "#3a3531", h: "#
  */
 export const GULL = bird("a gull", { b: "#dde6f0", B: "#e4ecf4", h: "#dde6f0", n: "#d0dce8", e: "#2a2a2e", k: "#a09a6a", t: "#2a2a2e", f: "#8c96a0", w: "#a0a8b0" });
 
+// --- Where one may rest (order 56) --------------------------------------------------------------------------------------
+
+/**
+ * How far an answer's figure where it rests (a bird, a water bird, a crowd's lifted flag) stands from anything a player must tell it
+ * from: a tile between the two boxes (`alive/answers.test.ts` says why a tile, and holds every answer of every level to it).
+ */
+export const CLEAR = TILE;
+type Box = { x: number; y: number; w: number; h: number };
+/** The gap between two boxes, in pixels (nought where they meet or overlap). */
+export const gapOf = (a: Box, b: Box) => Math.hypot(Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w)), Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h)));
+/**
+ * For a level that places many resting figures by a rule (a crowd along a street): whether a box stands `CLEAR` or more from every coin
+ * ($), the cheese (&), the bracteate (o), the rune (r), every door's (its letters) and bench's (b) mark of the use cyan, and every enemy
+ * where it starts, as the play places them from the map's rows (an enemy's feet on its tile's floor: a pixel or two of a slope is in
+ * the margin). The test holds the result as the play has it.
+ */
+export function clearOf(rows: readonly string[], doors: string, enemies: readonly { c: number; r: number; w: number; h: number }[], margin = 2): (b: Box) => boolean {
+  const near: Box[] = [];
+  rows.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === "$") near.push({ x: c * TILE + 4, y: r * TILE + 4, w: 8, h: 8 });
+      else if (ch === "&") near.push({ x: c * TILE + 2, y: r * TILE + 4, w: 12, h: 10 });
+      else if (ch === "o" || ch === "r") near.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });
+      else if (ch === "b") near.push({ x: c * TILE + TILE / 2 - 12, y: (r + 1) * TILE - 15, w: 24, h: 15 });
+      else if (doors.includes(ch)) near.push({ x: c * TILE - 1, y: (r - 1) * TILE - 1, w: TILE + 2, h: 2 * TILE + 1 });
+    }
+  });
+  for (const e of enemies) near.push({ x: e.c * TILE + TILE / 2 - e.w / 2, y: (e.r + 1) * TILE - e.h, w: e.w, h: e.h });
+  return (b) => near.every((n) => gapOf(b, n) >= CLEAR + margin);
+}
+
 /** A tuft of grass: four blades of three heights, in a level's own greens (its foot, its blade, its lit tip). */
 export const grass = (name: string, ink: readonly string[]) => plant(name, [{ dx: -2, h: 4 }, { dx: 0, h: 6 }, { dx: 1, h: 5 }, { dx: 3, h: 3 }], ink);
 

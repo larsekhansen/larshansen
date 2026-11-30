@@ -1058,9 +1058,10 @@ const bankPlants = (c0: number, c1: number) => {
   }
   return out;
 };
+// The second on the last lower window's sill since order 56 (it sat over the bench's mark, 9.5 pixels from it).
 const SILL_PIGEONS = flock("pigeons on Hjula's sills", PIGEON, [
   { x: HJ.x0 + 48 + 4, y: HJ.top + 54 + 20, facing: -1 },
-  { x: HJ.x0 + 108 + 4, y: HJ.top + 54 + 20, facing: 1 }
+  { x: HJ.x0 + 128 + 4, y: HJ.top + 54 + 20, facing: 1 }
 ]);
 const BANKS = [
   tufts("plants on the banks by the dam", BANK_PLANT, bankPlants(4, 62)),

@@ -764,7 +764,8 @@ const ANSWERS = answers("vigelandsparken", [
   flock(
     "sparrows on the courtyard's hedge",
     SPARROW,
-    [22, 60, 118, 172, 224].map((dx, i) => ({ x: 138 * TILE + dx, y: FLOOR - 26 + hedgeTip(dx), facing: (i % 2 ? -1 : 1) as 1 | -1 })),
+    // The third ten pixels left since order 56: it sat 12 pixels from the statue where it starts and 15.6 from a coin.
+    [22, 60, 108, 172, 224].map((dx, i) => ({ x: 138 * TILE + dx, y: FLOOR - 26 + hedgeTip(dx), facing: (i % 2 ? -1 : 1) as 1 | -1 })),
     { reach: 44 }
   )
 ]);

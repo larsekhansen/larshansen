@@ -443,8 +443,10 @@ const tuftsAlong = (c0: number, c1: number, row: number) => {
 };
 const ANSWERS = answers("akershus", [
   flock("jackdaws on the outer wall", JACKDAW, perch(30, RAMP, [12, 14, 17], [-1, 1, -1])),
-  flock("jackdaws on the wall by the gate", JACKDAW, perch(72, GATE, [3, 6, 10], [-1, -1, 1])),
-  flock("jackdaws on the inner wall", JACKDAW, perch(116, WALL, [1, 4, 6], [1, -1, -1])),
+  // Order 56: each flock a tile or more from a coin and a guard where he starts (`alive/answers.test.ts`): the gate wall's on its first
+  // merlons, before the guards' stretch; the inner wall's at its two ends, the coins over its middle; the long wall's short of its coin.
+  flock("jackdaws on the wall by the gate", JACKDAW, perch(72, GATE, [1, 2, 3], [-1, -1, 1])),
+  flock("jackdaws on the inner wall", JACKDAW, perch(116, WALL, [1, 9, 10], [1, -1, -1])),
   tufts("grass on the outer wall's walk", WALK_GRASS, tuftsAlong(31, 45, RAMP)),
   tufts("grass on the wall by the gate", WALK_GRASS, tuftsAlong(72, 85, GATE)),
   tufts("grass in the ward", WALK_GRASS, tuftsAlong(69, 98, G)),
@@ -452,7 +454,7 @@ const ANSWERS = answers("akershus", [
   // Order 55: the walls from the inner wall's end to the keep (columns 151 to 217), where order 54 left 67 columns quiet: a fourth flock
   // on the long wall he is fired onto, where he lands (they burst off as he comes down), clear of the guard who stands further along it;
   // grass on the three walks.
-  flock("jackdaws on the wall before the keep", JACKDAW, perch(190, WALL, [3, 6, 9], [-1, 1, -1])),
+  flock("jackdaws on the wall before the keep", JACKDAW, perch(190, WALL, [3, 5, 7], [-1, 1, -1])),
   tufts("grass on the wall past the turret", WALK_GRASS, tuftsAlong(157, 165, WALL)),
   tufts("grass on the wall before the keep", WALK_GRASS, tuftsAlong(190, 203, WALL)),
   tufts("grass on the wall by the keep", WALK_GRASS, tuftsAlong(205, 216, WALL))
