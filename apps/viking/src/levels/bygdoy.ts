@@ -16,7 +16,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
 import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame, paint, turned, type Piece } from "../alive/frames";
-import { QUAY, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
+import { QUAY, custom, drawProp, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { pool, prop, tone, type Grid, type Stuff } from "../alive/props";
 import { pen, sash } from "../alive/building";
@@ -504,7 +504,7 @@ function rowboat(x: number, y: number) {
 const BOARDS = [M.hallBoard, mix(M.hallBoard, M.hallBoardLine, 0.35), mix(M.hallBoard, M.hallBoardLine, 0.65)];
 const BOARD_JOINT = mix(M.hallBoardLine, M.hallBeam, 0.22);
 const BOARD_GRAIN = mix(M.hallBoardLine, M.hallBeam, 0.1);
-function framHall() {
+function framHall(F: Fill = R) {
   const x0 = 68 * TILE;
   const x1 = 121 * TILE;
   const roofAt = (x: number) => Math.round(Math.abs((x - x0) / (x1 - x0) - 0.5) * 2 * (FLOOR - 20 * 8));
@@ -513,34 +513,34 @@ function framHall() {
     const q = (x - x0) % 8;
     const b = Math.floor((x - x0) / 8);
     const left = x < (x0 + x1) / 2;
-    if (q === 7) R(x, roof, 1, FLOOR - roof, BOARD_JOINT);
+    if (q === 7) F(x, roof, 1, FLOOR - roof, BOARD_JOINT);
     else {
-      R(x, roof, 1, FLOOR - roof, q === 0 ? mix(BOARDS[(b * 7) % 3], M.plaster, 0.4) : BOARDS[(b * 7) % 3]);
+      F(x, roof, 1, FLOOR - roof, q === 0 ? mix(BOARDS[(b * 7) % 3], M.plaster, 0.4) : BOARDS[(b * 7) % 3]);
       // The grain: a few short streaks down the board; a knot now and then.
-      for (let k = 0; k < 4; k++) if (hash(x, k, 0, 80) < 0.07) R(x, roof + 10 + Math.floor(hash(x, k, 1, 80) * (FLOOR - roof - 30)), 1, 6 + Math.floor(hash(x, k, 2, 80) * 14), BOARD_GRAIN);
-      if (q === 3 && hash(b, 0, 3, 80) < 0.18) R(x, roof + 20 + Math.floor(hash(b, 1, 3, 80) * (FLOOR - roof - 40)), 2, 2, mix(M.hallBoardLine, M.hallBeam, 0.45));
+      for (let k = 0; k < 4; k++) if (hash(x, k, 0, 80) < 0.07) F(x, roof + 10 + Math.floor(hash(x, k, 1, 80) * (FLOOR - roof - 30)), 1, 6 + Math.floor(hash(x, k, 2, 80) * 14), BOARD_GRAIN);
+      if (q === 3 && hash(b, 0, 3, 80) < 0.18) F(x, roof + 20 + Math.floor(hash(b, 1, 3, 80) * (FLOOR - roof - 40)), 2, 2, mix(M.hallBoardLine, M.hallBeam, 0.45));
       // The nails where the purlins run behind the boards.
-      if ((q === 2 || q === 5) && b % 2 === 0) for (let y = FLOOR - 40; y > roof + 8; y -= 48) R(x, y, 1, 1, BOARD_JOINT);
+      if ((q === 2 || q === 5) && b % 2 === 0) for (let y = FLOOR - 40; y > roof + 8; y -= 48) F(x, y, 1, 1, BOARD_JOINT);
     }
     // The roof's edge: its beam, lit on the slope that faces the light; the shade under it.
-    R(x, roof, 1, 3, left ? mix(M.hallBeam, WHITE, 0.18) : M.hallBeam);
-    R(x, roof + 2, 1, 1, mix(M.hallBeam, INK, 0.2));
-    R(x, roof + 3, 1, 3, mix(BOARDS[2], M.hallBeam, 0.18));
+    F(x, roof, 1, 3, left ? mix(M.hallBeam, WHITE, 0.18) : M.hallBeam);
+    F(x, roof + 2, 1, 1, mix(M.hallBeam, INK, 0.2));
+    F(x, roof + 3, 1, 3, mix(BOARDS[2], M.hallBeam, 0.18));
   }
   // The A's beams, from the floor up to the ridge: glued timber lit on its left, in shade on its right, a line of its laminations, on a
   // steel shoe bolted to the floor.
   for (const x of [72, 82, 92, 102, 112].map((c) => c * TILE)) {
     const roof = roofAt(x);
-    R(x, roof, 1, FLOOR - roof, mix(M.hallBeam, WHITE, 0.32));
-    R(x + 1, roof, 2, FLOOR - roof, mix(M.hallBeam, WHITE, 0.15));
-    R(x + 2, roof, 1, FLOOR - roof, mix(M.hallBeam, WHITE, 0.08));
-    R(x + 3, roof, 1, FLOOR - roof, mix(M.hallBeam, INK, 0.2));
-    R(x + 4, roof + 4, 1, FLOOR - roof - 4, mix(BOARDS[2], M.hallBeam, 0.3));
-    R(x - 1, FLOOR - 9, 6, 9, METAL.pipe);
-    R(x - 1, FLOOR - 9, 1, 9, mix(METAL.pipe, WHITE, 0.2));
-    R(x - 1, FLOOR - 9, 6, 1, mix(METAL.pipe, WHITE, 0.2));
-    R(x + 4, FLOOR - 8, 1, 8, METAL.pipeCap);
-    for (const by of [FLOOR - 7, FLOOR - 3]) R(x, by, 1, 1, METAL.pipeCap), R(x + 3, by, 1, 1, METAL.pipeCap);
+    F(x, roof, 1, FLOOR - roof, mix(M.hallBeam, WHITE, 0.32));
+    F(x + 1, roof, 2, FLOOR - roof, mix(M.hallBeam, WHITE, 0.15));
+    F(x + 2, roof, 1, FLOOR - roof, mix(M.hallBeam, WHITE, 0.08));
+    F(x + 3, roof, 1, FLOOR - roof, mix(M.hallBeam, INK, 0.2));
+    F(x + 4, roof + 4, 1, FLOOR - roof - 4, mix(BOARDS[2], M.hallBeam, 0.3));
+    F(x - 1, FLOOR - 9, 6, 9, METAL.pipe);
+    F(x - 1, FLOOR - 9, 1, 9, mix(METAL.pipe, WHITE, 0.2));
+    F(x - 1, FLOOR - 9, 6, 1, mix(METAL.pipe, WHITE, 0.2));
+    F(x + 4, FLOOR - 8, 1, 8, METAL.pipeCap);
+    for (const by of [FLOOR - 7, FLOOR - 3]) F(x, by, 1, 1, METAL.pipeCap), F(x + 3, by, 1, 1, METAL.pipeCap);
   }
   // The glass at the far end, over the doors out to the fjord: panes with the sky in them, lighter toward the top, in their mullions
   // and transoms, each mullion lit on its left.
@@ -548,20 +548,20 @@ function framHall() {
   const gx1 = 120 * TILE;
   for (let y = 9 * TILE; y < FLOOR - 24; y += 10) {
     const k = (y - 9 * TILE) / (FLOOR - 24 - 9 * TILE);
-    R(gx0, y, gx1 - gx0, 8, mix(M.hallGlass, WHITE, 0.3 - k * 0.3));
-    R(gx0, y, gx1 - gx0, 1, mix(M.hallGlass, INK, 0.12));
-    R(gx0, y + 8, gx1 - gx0, 2, mix(M.hallBeam, WHITE, 0.15));
-    R(gx0, y + 9, gx1 - gx0, 1, M.hallBeam);
+    F(gx0, y, gx1 - gx0, 8, mix(M.hallGlass, WHITE, 0.3 - k * 0.3));
+    F(gx0, y, gx1 - gx0, 1, mix(M.hallGlass, INK, 0.12));
+    F(gx0, y + 8, gx1 - gx0, 2, mix(M.hallBeam, WHITE, 0.15));
+    F(gx0, y + 9, gx1 - gx0, 1, M.hallBeam);
   }
   for (let xx = gx0; xx <= gx1; xx += 16) {
-    R(xx, 9 * TILE, 2, FLOOR - 24 - 9 * TILE, mix(M.hallBeam, WHITE, 0.15));
-    R(xx, 9 * TILE, 1, FLOOR - 24 - 9 * TILE, mix(M.hallBeam, WHITE, 0.32));
+    F(xx, 9 * TILE, 2, FLOOR - 24 - 9 * TILE, mix(M.hallBeam, WHITE, 0.15));
+    F(xx, 9 * TILE, 1, FLOOR - 24 - 9 * TILE, mix(M.hallBeam, WHITE, 0.32));
   }
   // The doors, open onto the fjord's light, under their head.
-  R(118 * TILE, FLOOR - 24, 2 * TILE, 24, mix(P.water, WHITE, 0.4));
-  R(118 * TILE, FLOOR - 14, 2 * TILE, 14, mix(P.water, WHITE, 0.28));
-  R(118 * TILE, FLOOR - 26, 2 * TILE, 2, M.hallBeam);
-  R(118 * TILE, FLOOR - 26, 2 * TILE, 1, mix(M.hallBeam, WHITE, 0.18));
+  F(118 * TILE, FLOOR - 24, 2 * TILE, 24, mix(P.water, WHITE, 0.4));
+  F(118 * TILE, FLOOR - 14, 2 * TILE, 14, mix(P.water, WHITE, 0.28));
+  F(118 * TILE, FLOOR - 26, 2 * TILE, 2, M.hallBeam);
+  F(118 * TILE, FLOOR - 26, 2 * TILE, 1, mix(M.hallBeam, WHITE, 0.18));
 }
 
 /** Fram: her black hull on the cradle under the main deck and the foredeck, the yellow rail, three masts and their rigging. */
@@ -762,52 +762,52 @@ function bundle(p: SinkPad, s: PadState, t: number) {
  */
 const KT_GLASS = [mix(GLASS.pane, INK, 0.28), mix(GLASS.pane, INK, 0.12), GLASS.pane, mix(GLASS.pane, WHITE, 0.35)];
 const KT_FRAME = mix(M.plasterShade, INK, 0.35);
-function kontikiHall() {
+function kontikiHall(F: Fill = R) {
   const x = 124 * TILE;
   const g = FLOOR - 18;
   const w = 30 * TILE;
   // The roof rising behind, sheet metal in standing seams, lit along its ridge, its eaves dark.
   for (let i = 0; i < w; i++) {
     const rise = Math.round(i * 0.06);
-    R(x + i, g - 61 - rise, 1, rise + 2, i % 6 === 0 ? mix(ROOF.slate, M.plasterShade, 0.45) : mix(ROOF.slate, M.plasterShade, 0.62));
-    R(x + i, g - 61 - rise, 1, 1, mix(M.plasterShade, WHITE, 0.3));
+    F(x + i, g - 61 - rise, 1, rise + 2, i % 6 === 0 ? mix(ROOF.slate, M.plasterShade, 0.45) : mix(ROOF.slate, M.plasterShade, 0.62));
+    F(x + i, g - 61 - rise, 1, 1, mix(M.plasterShade, WHITE, 0.3));
   }
-  R(x, g - 62, w, 1, mix(M.plasterShade, WHITE, 0.3));
-  R(x, g - 61, w, 2, mix(ROOF.slate, M.plasterShade, 0.2));
+  F(x, g - 62, w, 1, mix(M.plasterShade, WHITE, 0.3));
+  F(x, g - 61, w, 2, mix(ROOF.slate, M.plasterShade, 0.2));
   // The wall: rendered panels, each lit down its left, its joint in shade.
-  R(x, g - 59, w, 59, M.plaster);
+  F(x, g - 59, w, 59, M.plaster);
   for (let xx = x; xx < x + w; xx += 14) {
-    R(xx, g - 59, 1, 51, M.plasterShade);
-    R(xx + 1, g - 59, 1, 51, mix(M.plaster, WHITE, 0.5));
-    R(xx + 13, g - 59, 1, 51, mix(M.plaster, M.plasterShade, 0.5));
+    F(xx, g - 59, 1, 51, M.plasterShade);
+    F(xx + 1, g - 59, 1, 51, mix(M.plaster, WHITE, 0.5));
+    F(xx + 13, g - 59, 1, 51, mix(M.plaster, M.plasterShade, 0.5));
   }
-  R(x, g - 59, w, 2, mix(M.plasterShade, INK, 0.08));
+  F(x, g - 59, w, 2, mix(M.plasterShade, INK, 0.08));
   // The plinth of stone in courses.
-  R(x, g - 8, w, 8, mix(M.plasterShade, STONE.base, 0.4));
-  R(x, g - 8, w, 1, mix(M.plasterShade, STONE.base, 0.2));
-  R(x, g - 4, w, 1, mix(M.plasterShade, STONE.base, 0.6));
-  for (let xx = x + 6; xx < x + w; xx += 18) R(xx, g - 7, 1, 3, mix(M.plasterShade, STONE.base, 0.6)), R(xx + 9, g - 3, 1, 3, mix(M.plasterShade, STONE.base, 0.6));
+  F(x, g - 8, w, 8, mix(M.plasterShade, STONE.base, 0.4));
+  F(x, g - 8, w, 1, mix(M.plasterShade, STONE.base, 0.2));
+  F(x, g - 4, w, 1, mix(M.plasterShade, STONE.base, 0.6));
+  for (let xx = x + 6; xx < x + w; xx += 18) F(xx, g - 7, 1, 3, mix(M.plasterShade, STONE.base, 0.6)), F(xx + 9, g - 3, 1, 3, mix(M.plasterShade, STONE.base, 0.6));
   // Its windows: a dark frame, the glass dark under the head and down its right, a glint, a mullion and a transom, the sill.
   for (let xx = x + 20; xx < x + w - 20; xx += 28) {
-    R(xx - 1, g - 45, 16, 22, KT_FRAME);
-    R(xx, g - 44, 14, 20, KT_GLASS[2]);
-    R(xx, g - 44, 14, 2, KT_GLASS[0]);
-    R(xx + 12, g - 44, 2, 20, KT_GLASS[1]);
-    R(xx + 1, g - 41, 3, 1, KT_GLASS[3]);
-    R(xx + 1, g - 40, 1, 3, KT_GLASS[3]);
-    R(xx + 7, g - 44, 1, 20, KT_FRAME);
-    R(xx, g - 36, 14, 1, KT_FRAME);
-    R(xx - 2, g - 23, 18, 1, mix(M.plaster, WHITE, 0.5));
-    R(xx - 2, g - 22, 18, 1, M.plasterShade);
+    F(xx - 1, g - 45, 16, 22, KT_FRAME);
+    F(xx, g - 44, 14, 20, KT_GLASS[2]);
+    F(xx, g - 44, 14, 2, KT_GLASS[0]);
+    F(xx + 12, g - 44, 2, 20, KT_GLASS[1]);
+    F(xx + 1, g - 41, 3, 1, KT_GLASS[3]);
+    F(xx + 1, g - 40, 1, 3, KT_GLASS[3]);
+    F(xx + 7, g - 44, 1, 20, KT_FRAME);
+    F(xx, g - 36, 14, 1, KT_FRAME);
+    F(xx - 2, g - 23, 18, 1, mix(M.plaster, WHITE, 0.5));
+    F(xx - 2, g - 22, 18, 1, M.plasterShade);
   }
   // The band with the museum's name, in blocks (no letters).
-  R(x + 120, g - 56, 120, 8, INK);
-  R(x + 120, g - 56, 120, 1, mix(INK, M.plaster, 0.25));
-  for (let i = 0; i < 14; i++) R(x + 126 + i * 8, g - 54, 5, 4, M.plaster);
+  F(x + 120, g - 56, 120, 8, INK);
+  F(x + 120, g - 56, 120, 1, mix(INK, M.plaster, 0.25));
+  for (let i = 0; i < 14; i++) F(x + 126 + i * 8, g - 54, 5, 4, M.plaster);
   // A low wall along the water, the far bank's grass.
-  R(x - 20, g - 2, 32 * TILE + 40, 4, P.grass);
-  R(x - 20, g - 2, 32 * TILE + 40, 1, mix(P.grass, WHITE, 0.2));
-  R(x - 20, g + 2, 32 * TILE + 40, 16, P.water);
+  F(x - 20, g - 2, 32 * TILE + 40, 4, P.grass);
+  F(x - 20, g - 2, 32 * TILE + 40, 1, mix(P.grass, WHITE, 0.2));
+  F(x - 20, g + 2, 32 * TILE + 40, 16, P.water);
 }
 
 
@@ -823,88 +823,88 @@ const PL_LIT = mix(M.plaster, WHITE, 0.55);
 const PL_SHADE = M.plasterShade;
 const PL_DEEP = mix(M.plasterShade, INK, 0.1);
 const PL_COURSE = mix(M.plaster, M.plasterShade, 0.65);
-function plasterCourses(x0: number, x1: number, y0: number, y1: number) {
+function plasterCourses(x0: number, x1: number, y0: number, y1: number, F: Fill = R) {
   for (let y = y0; y < y1; y += 12) {
-    R(x0, y, x1 - x0, 1, PL_COURSE);
-    for (let x = x0 + ((y / 12) % 2) * 20; x < x1; x += 40) R(x, y, 1, 12, PL_COURSE);
+    F(x0, y, x1 - x0, 1, PL_COURSE);
+    for (let x = x0 + ((y / 12) % 2) * 20; x < x1; x += 40) F(x, y, 1, 12, PL_COURSE);
   }
 }
 /** A tall round-headed window `w` wide whose straight part is `h` tall from `y`, deep in a plaster wall. */
-function deepWindow(x: number, y: number, w: number, h: number) {
+function deepWindow(x: number, y: number, w: number, h: number, F: Fill = R) {
   const r = w / 2;
   // The reveal: lit on its right (facing the light), in shade on its left and under its head.
   for (let j = 0; j < r + 2; j++) {
     const half = Math.round(Math.sqrt(Math.max(0, (r + 2) ** 2 - (r + 2 - j) ** 2)));
-    R(x + r - half - 2, y - r - 2 + j, half * 2 + 4, 1, j < 3 ? PL_DEEP : PL_SHADE);
+    F(x + r - half - 2, y - r - 2 + j, half * 2 + 4, 1, j < 3 ? PL_DEEP : PL_SHADE);
   }
-  R(x - 2, y, 2, h + 2, PL_DEEP);
-  R(x + w, y, 2, h + 2, PL_LIT);
+  F(x - 2, y, 2, h + 2, PL_DEEP);
+  F(x + w, y, 2, h + 2, PL_LIT);
   // The glass, its head round, lighter toward the top; the bars; a glint.
   for (let j = 0; j < r; j++) {
     const half = Math.round(Math.sqrt(Math.max(0, r * r - (r - j) ** 2)));
-    R(x + r - half, y - r + j, half * 2, 1, SH_GLASS[3]);
+    F(x + r - half, y - r + j, half * 2, 1, SH_GLASS[3]);
   }
-  R(x, y, w, Math.round(h * 0.4), SH_GLASS[2]);
-  R(x, y + Math.round(h * 0.4), w, h - Math.round(h * 0.4), SH_GLASS[1]);
-  R(x + w - 2, y, 2, h, SH_GLASS[0]);
-  for (let yy = y + 9; yy < y + h; yy += 10) R(x, yy, w, 1, PL_SHADE);
-  R(x + Math.floor(w / 2) - 1, y - r + 1, 2, h + r - 1, PL_SHADE);
-  R(x + 2, y + 2, 1, 4, SH_GLASS[3]);
+  F(x, y, w, Math.round(h * 0.4), SH_GLASS[2]);
+  F(x, y + Math.round(h * 0.4), w, h - Math.round(h * 0.4), SH_GLASS[1]);
+  F(x + w - 2, y, 2, h, SH_GLASS[0]);
+  for (let yy = y + 9; yy < y + h; yy += 10) F(x, yy, w, 1, PL_SHADE);
+  F(x + Math.floor(w / 2) - 1, y - r + 1, 2, h + r - 1, PL_SHADE);
+  F(x + 2, y + 2, 1, 4, SH_GLASS[3]);
   // The sill, lit along its top, its shadow.
-  R(x - 3, y + h, w + 6, 1, PL_LIT);
-  R(x - 3, y + h + 1, w + 6, 1, PL_DEEP);
+  F(x - 3, y + h, w + 6, 1, PL_LIT);
+  F(x - 3, y + h + 1, w + 6, 1, PL_DEEP);
 }
-function shipHall() {
+function shipHall(F: Fill = R) {
   const x0 = 157 * TILE;
   const x1 = 205 * TILE;
-  R(x0, 1 * TILE, x1 - x0, FLOOR - TILE, M.plaster);
-  plasterCourses(x0, x1, 4 * TILE, FLOOR);
+  F(x0, 1 * TILE, x1 - x0, FLOOR - TILE, M.plaster);
+  plasterCourses(x0, x1, 4 * TILE, FLOOR, F);
   // Vaults: each bay's vault from the pilasters up, lit toward its left, in shade toward its right; the rib under it shaded as round.
   for (let x = x0; x < x1; x++) {
     const k = ((x - x0) % 96) / 96;
     const y = 1 * TILE + Math.round(Math.sin(k * Math.PI) * -18) + 26;
-    R(x, TILE, 1, y - TILE, k < 0.3 ? mix(M.vault, WHITE, 0.3) : k < 0.7 ? M.vault : mix(M.vault, M.plasterShade, 0.6));
-    R(x, y - 3, 1, 3, k < 0.5 ? mix(M.vault, M.plasterShade, 0.3) : mix(M.plasterShade, INK, 0.05));
-    R(x, y, 1, 1, PL_LIT);
-    R(x, y + 1, 1, 1, PL_SHADE);
-    R(x, y + 2, 1, 1, PL_DEEP);
+    F(x, TILE, 1, y - TILE, k < 0.3 ? mix(M.vault, WHITE, 0.3) : k < 0.7 ? M.vault : mix(M.vault, M.plasterShade, 0.6));
+    F(x, y - 3, 1, 3, k < 0.5 ? mix(M.vault, M.plasterShade, 0.3) : mix(M.plasterShade, INK, 0.05));
+    F(x, y, 1, 1, PL_LIT);
+    F(x, y + 1, 1, 1, PL_SHADE);
+    F(x, y + 2, 1, 1, PL_DEEP);
   }
   // The pilasters between the bays: lit down their left, in shade at their right, a capital under the springing, a base.
   for (let x = x0; x < x1; x += 96) {
-    R(x - 3, TILE, 7, FLOOR - TILE, M.plaster);
-    R(x - 3, TILE, 1, FLOOR - TILE, PL_LIT);
-    R(x + 2, TILE, 2, FLOOR - TILE, PL_SHADE);
-    R(x + 4, 3 * TILE, 1, FLOOR - 3 * TILE, PL_DEEP);
-    R(x - 5, TILE + 26, 11, 2, PL_LIT);
-    R(x - 5, TILE + 28, 11, 1, PL_SHADE);
-    R(x - 4, TILE + 29, 9, 1, PL_DEEP);
-    R(x - 5, FLOOR - 8, 11, 1, PL_LIT);
-    R(x - 5, FLOOR - 7, 11, 7, mix(M.plasterShade, STONE.base, 0.15));
-    R(x + 4, FLOOR - 7, 2, 7, mix(M.plasterShade, STONE.base, 0.35));
+    F(x - 3, TILE, 7, FLOOR - TILE, M.plaster);
+    F(x - 3, TILE, 1, FLOOR - TILE, PL_LIT);
+    F(x + 2, TILE, 2, FLOOR - TILE, PL_SHADE);
+    F(x + 4, 3 * TILE, 1, FLOOR - 3 * TILE, PL_DEEP);
+    F(x - 5, TILE + 26, 11, 2, PL_LIT);
+    F(x - 5, TILE + 28, 11, 1, PL_SHADE);
+    F(x - 4, TILE + 29, 9, 1, PL_DEEP);
+    F(x - 5, FLOOR - 8, 11, 1, PL_LIT);
+    F(x - 5, FLOOR - 7, 11, 7, mix(M.plasterShade, STONE.base, 0.15));
+    F(x + 4, FLOOR - 7, 2, 7, mix(M.plasterShade, STONE.base, 0.35));
   }
   // Rope barriers along the floor on brass posts, as round a museum's ship.
   for (let x = x0 + 40; x < x1 - 10; x += 36) {
-    R(x, FLOOR - 14, 2, 14, METAL.brass);
-    R(x + 1, FLOOR - 14, 1, 14, mix(METAL.brass, INK, 0.25));
-    R(x - 1, FLOOR - 15, 4, 2, METAL.brass);
-    R(x - 1, FLOOR - 2, 4, 2, mix(METAL.brass, INK, 0.25));
-    for (let k = 1; k < 36; k++) R(x + k, FLOOR - 12 + Math.round(Math.sin((k / 36) * Math.PI) * 4), 1, 1, P.sailStripe);
+    F(x, FLOOR - 14, 2, 14, METAL.brass);
+    F(x + 1, FLOOR - 14, 1, 14, mix(METAL.brass, INK, 0.25));
+    F(x - 1, FLOOR - 15, 4, 2, METAL.brass);
+    F(x - 1, FLOOR - 2, 4, 2, mix(METAL.brass, INK, 0.25));
+    for (let k = 1; k < 36; k++) F(x + k, FLOOR - 12 + Math.round(Math.sin((k / 36) * Math.PI) * 4), 1, 1, P.sailStripe);
   }
   // Tall round-headed windows high in the walls.
-  for (let x = x0 + 30; x < x1 - 20; x += 96) deepWindow(x, 5 * TILE, 18, 40);
+  for (let x = x0 + 30; x < x1 - 20; x += 96) deepWindow(x, 5 * TILE, 18, 40, F);
   // The doorway in, round-headed and dark, its reveal; the doorway out to the yard.
-  R(x0 + 28, FLOOR - 32, 24, 32, PL_SHADE);
+  F(x0 + 28, FLOOR - 32, 24, 32, PL_SHADE);
   for (let j = 0; j < 10; j++) {
     const half = Math.round(Math.sqrt(Math.max(0, 100 - (10 - j) ** 2)));
-    R(x0 + 40 - half, FLOOR - 40 + j, half * 2, 1, j < 2 ? PL_DEEP : mix(M.plasterShade, INK, 0.15));
+    F(x0 + 40 - half, FLOOR - 40 + j, half * 2, 1, j < 2 ? PL_DEEP : mix(M.plasterShade, INK, 0.15));
   }
-  R(x0 + 30, FLOOR - 30, 20, 30, mix(M.plasterShade, INK, 0.15));
-  R(x0 + 30, FLOOR - 30, 3, 30, mix(M.plasterShade, INK, 0.3));
-  R(x1 - 28, FLOOR - 36, 26, 36, PL_SHADE);
-  R(x1 - 26, FLOOR - 34, 22, 34, mix(P.grass, WHITE, 0.35));
-  R(x1 - 26, FLOOR - 34, 22, 12, mix(P.grass, WHITE, 0.5));
-  R(x1 - 28, FLOOR - 36, 26, 2, PL_LIT);
-  R(x1 - 28, FLOOR - 34, 2, 34, PL_DEEP);
+  F(x0 + 30, FLOOR - 30, 20, 30, mix(M.plasterShade, INK, 0.15));
+  F(x0 + 30, FLOOR - 30, 3, 30, mix(M.plasterShade, INK, 0.3));
+  F(x1 - 28, FLOOR - 36, 26, 36, PL_SHADE);
+  F(x1 - 26, FLOOR - 34, 22, 34, mix(P.grass, WHITE, 0.35));
+  F(x1 - 26, FLOOR - 34, 22, 12, mix(P.grass, WHITE, 0.5));
+  F(x1 - 28, FLOOR - 36, 26, 2, PL_LIT);
+  F(x1 - 28, FLOOR - 34, 2, 34, PL_DEEP);
 }
 
 
@@ -1022,63 +1022,88 @@ function loft() {
 }
 
 /** The yard's ground and its fence; the museum's stepped gable at the far end, plaster over dressed stone as in the hall, its steps capped, its windows round-headed and deep in the wall (order 53). */
-function gableEnd() {
+function gableEnd(F: Fill = R) {
   const x0 = 237 * TILE;
   const x1 = COLS * TILE;
   const stepAt = (c: number) => (c < 238 ? 19 : c < 241 ? 17 : c < 244 ? 15 : c < 247 ? 13 : c < 250 ? 11 : 9);
   for (let x = x0; x < x1; x++) {
     const step = stepAt(Math.floor(x / TILE));
-    R(x, step * TILE, 1, FLOOR - step * TILE, M.plaster);
-    if ((x - x0) % 48 < 2) R(x, step * TILE, 1, FLOOR - step * TILE, (x - x0) % 48 === 0 ? PL_LIT : PL_SHADE);
+    F(x, step * TILE, 1, FLOOR - step * TILE, M.plaster);
+    if ((x - x0) % 48 < 2) F(x, step * TILE, 1, FLOOR - step * TILE, (x - x0) % 48 === 0 ? PL_LIT : PL_SHADE);
   }
   // Dressed stone under the plaster, as in the hall.
   for (let y = 9 * TILE; y < FLOOR; y += 12)
     for (let x = x0; x < x1; x++) {
       const step = stepAt(Math.floor(x / TILE));
       if (y <= step * TILE) continue;
-      if (x % 40 === ((y / 12) % 2) * 20) R(x, y, 1, 12, PL_COURSE);
-      else if (x % 4 === 0) R(x, y, 4, 1, PL_COURSE);
+      if (x % 40 === ((y / 12) % 2) * 20) F(x, y, 1, 12, PL_COURSE);
+      else if (x % 4 === 0) F(x, y, 4, 1, PL_COURSE);
     }
   // Under each step's ledge (the map's), the shade it throws on the plaster.
   for (let x = x0; x < x1; x++) {
     const step = stepAt(Math.floor(x / TILE));
-    R(x, step * TILE + 4, 1, 2, PL_SHADE);
+    F(x, step * TILE + 4, 1, 2, PL_SHADE);
   }
-  for (let x = x0 + 30; x < x1 - 20; x += 40) deepWindow(x, 15 * TILE + 4, 10, 18);
+  for (let x = x0 + 30; x < x1 - 20; x += 40) deepWindow(x, 15 * TILE + 4, 10, 18, F);
+}
+
+/** A rectangle drawn into a hall's piece (or onto the street, `R`). */
+type Fill = (x: number, y: number, w: number, h: number, c: string) => void;
+/**
+ * A hall's walls as one piece of scenery (order 53): painted once from its drawing in rectangles and copied while it is on the screen.
+ * Kept strips draw their whole drawing once for every strip where there is no page (the tests), and the walls order 53 drew in finer
+ * columns cost them seven times over; so the walls came out of the strips (as a piece, the tests draw them once a view, their columns
+ * joined into rectangles), and the ships stay in theirs, drawn over them as before. The same pixels.
+ */
+function wallPiece(key: string, x0: number, y0: number, w: number, h: number, draw: (F: Fill) => void) {
+  if (!seen(x0 - 2, x0 + w + 2)) return;
+  let cells: (string | null)[] | null = null;
+  const p = custom(`by ${key}`, w, h, (x, y) => {
+    if (!cells) {
+      const c = (cells = new Array<string | null>(w * h).fill(null));
+      draw((rx, ry, rw, rh, ink) => {
+        const a = Math.max(0, Math.round(rx) - x0);
+        const b = Math.min(w, Math.round(rx) - x0 + rw);
+        const t = Math.max(0, Math.round(ry) - y0);
+        const u = Math.min(h, Math.round(ry) - y0 + rh);
+        for (let j = t; j < u; j++) for (let i = a; i < b; i++) c[j * w + i] = ink;
+      });
+    }
+    return cells[y * w + x];
+  });
+  drawProp(p, x0, y0, w);
 }
 
 /**
  * Everything behind the street from the pier on. None of it ever changes, and the halls are thousands of
- * rectangles: what is off the screen is not drawn, and the halls and ships are kept as strips and copied
- * (ADR 0036). Their lit windows come on after dark as before: they are registered here each frame. The
- * pictures are the same to the byte.
+ * rectangles: what is off the screen is not drawn, the ships are kept as strips and copied (ADR 0036), and since
+ * order 53 the halls' walls are pieces of their own (`wallPiece`) under them. Their lit windows come on after dark
+ * as before: they are registered here each frame.
  */
 function halls() {
   if (seen(28 * TILE + 6, 34 * TILE + 15)) pier();
   if (seen(35 * TILE, 69 * TILE + 2)) beach();
   if (seen(40 * TILE - 2, 45 * TILE + 2)) boathouse(40, 44);
   if (seen(56 * TILE - 2, 62 * TILE + 2)) boathouse(56, 61);
+  wallPiece("fram hall", 68 * TILE, 0, 53 * TILE, FLOOR, framHall);
   keptStrips("by-fram", 68 * TILE, 0, 53 * TILE, FLOOR, () => {
-    framHall();
     fram();
     gjoa();
   });
   hold();
   for (let x = 77 * TILE - 8 + 30; x < 98 * TILE + 4 - 30; x += 34) light(x + 1, (x < 89 * TILE ? 244 : 11 * TILE + 8) + 15, 3, 3);
   const g = FLOOR - 18;
-  keptStrips("by-kontiki", 124 * TILE - 20, g - 89, 32 * TILE + 40, FLOOR - (g - 89), kontikiHall);
+  wallPiece("kontiki hall", 124 * TILE - 20, g - 89, 32 * TILE + 40, FLOOR - (g - 89), kontikiHall);
   for (let xx = 124 * TILE + 20; xx < 124 * TILE + 30 * TILE - 20; xx += 28) light(xx, g - 44, 14, 20);
-  keptStrips("by-ship", 157 * TILE - 2, TILE, 48 * TILE + 2, FLOOR - TILE, () => {
-    shipHall();
-    longship();
-  });
+  wallPiece("ship hall", 157 * TILE - 2, TILE, 48 * TILE + 2, FLOOR - TILE, shipHall);
+  keptStrips("by-ship", 157 * TILE - 2, TILE, 48 * TILE + 2, FLOOR - TILE, longship);
   for (let x = 157 * TILE + 30; x < 205 * TILE - 20; x += 96) light(x, 5 * TILE, 18, 40, "soft");
   const lx = LOFT[0] * TILE;
   const lw = (LOFT[1] - LOFT[0] + 1) * TILE;
   keptStrips("by-loft", lx - 12, 11 * TILE - 14, lw + 26, (W - 1) * TILE + TILE - (11 * TILE - 14), loft);
   for (const wx of [lx + 24, lx + lw - 36]) light(wx, 11 * TILE + 46, 12, 10);
   for (const c of [221, 230]) if (seen(c * TILE - 6, c * TILE + 5 * TILE + 6)) storehouse(c);
-  keptStrips("by-gable", 237 * TILE, 9 * TILE, (COLS - 237) * TILE, FLOOR - 9 * TILE, gableEnd);
+  wallPiece("gable", 237 * TILE, 9 * TILE, (COLS - 237) * TILE, FLOOR - 9 * TILE, gableEnd);
   for (let x = 237 * TILE + 30; x < COLS * TILE - 20; x += 40) light(x, 15 * TILE + 4, 10, 18);
 }
 
