@@ -552,6 +552,8 @@ async function answerSheets(): Promise<Map<string, Row[]>> {
       if (a.kind === "flock" && !rows.length) rows.push(row("sitting, and pecking", [a.bird.perched, a.bird.pecking]), row("flying off", [a.bird.up, a.bird.down]));
       if (a.kind === "stems" && !seen.has(a.plant.name)) seen.add(a.plant.name), rows.push(row("upright, and bending aside either way", [2, 1, 3, 0, 4].map((i) => a.plant.leans[i])));
       if (a.kind === "rope" && !rows.length) rows.push(row("hanging, and swinging", [0, -1, 1, -2, 2].map((d) => ropePiece(a, a.spans[0].x1 - a.spans[0].x0, a.sag + d))));
+      // Order 55: water birds, each afloat and dabbling, facing right and left.
+      if (a.kind === "paddle" && !rows.length) for (const b of a.birds) rows.push(row("afloat, and dabbling", [b.afloat, b.dabbling, b.left.afloat, b.left.dabbling]));
     }
   }
   return out;

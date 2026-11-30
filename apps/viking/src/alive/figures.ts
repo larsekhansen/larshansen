@@ -45,6 +45,12 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "answer-grass": n("grass and weeds that bend aside", "gress og ugress som bøyer seg til side"),
   "answer-fern": n("fern that bends aside", "bregne som bøyer seg til side"),
   "answer-rope": n("rope barrier that swings", "tausperring som svinger"),
+  // Order 55: more birds and plants of their places.
+  "answer-pigeon": n("feral pigeon", "bydue"),
+  "answer-blackbird": n("blackbird", "svarttrost"),
+  "answer-gull": n("gull on a bollard", "måke på en pullert"),
+  "answer-mallard drake": n("mallards, a drake and a duck, that paddle off", "stokkender, andrik og and, som padler unna"),
+  "answer-bank plants": n("plants on a river bank that bend aside", "planter på elvebredden som bøyer seg til side"),
   // The enemies, by look (as the census names them).
   "enemy-pigeon": n("pigeon", "due"),
   "enemy-pigeonfly": n("pigeon in flight", "flygende due"),
@@ -296,6 +302,7 @@ export const STATE_WORDS: Record<string, Words> = {
   standing: n("standing", "står"),
   // What answers him (order 54).
   "sitting, and pecking": n("sitting, and pecking", "sitter, og hakker"),
+  "afloat, and dabbling": n("afloat, and dabbling", "flyter, og snadrer"),
   "upright, and bending aside either way": n("upright, and bending aside either way", "rett opp, og bøyd til side begge veier"),
   "hanging, and swinging": n("hanging, and swinging", "henger, og svinger"),
   running: n("running", "løper"),
