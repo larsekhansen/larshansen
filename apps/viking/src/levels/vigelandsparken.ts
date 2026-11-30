@@ -25,6 +25,7 @@ import { spedX } from "../alive/depth";
 import { tile as textured, type Grain } from "../alive/ground";
 import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import { SPARROW, answers, drawAnswers, flock, shed } from "../alive/answers";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
 const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
@@ -748,6 +749,23 @@ function roseGarden() {
   if (seen(138 * TILE, 154 * TILE)) prop("hedge", [BOX], "courtyard", 16 * TILE, 26, 138 * TILE, FLOOR - 26, (g) => hedgeFront(g, 16 * TILE));
 }
 
+/**
+ * What answers him (order 54, `alive/answers.ts`): a rose bed he walks past lets a few petals go, fluttering down behind him onto the
+ * gravel, where they lie five seconds; in its lighter pinks (not its deep red, nor anything near the warning's); sparrows on the courtyard hedge's top lift off as he comes through and are back
+ * once he has long gone. The hedge's top is uneven (`hedgeFront`): each sparrow stands on it where it is.
+ */
+const PETALS = [V.roseLight, mix(V.roseLight, WHITE, 0.3)] as const;
+const hedgeTip = (x: number) => ((x * 7) % 5 === 0 ? 0 : (x * 3) % 4 === 0 ? 1 : 2);
+const ANSWERS = answers("vigelandsparken", [
+  ...Array.from({ length: Math.ceil((134 * TILE - 114 * TILE) / 14) }, (_, k) => 114 * TILE + k * 14).map((x) => shed(`petals off the rose bed at ${x}`, x + 1, FLOOR - 8, 12, FLOOR, PETALS, { n: 4, reach: 6, sway: 1, rows: 4, fall: 0.16, drift: 0.35, rest: true, life: 300 })),
+  flock(
+    "sparrows on the courtyard's hedge",
+    SPARROW,
+    [22, 60, 118, 172, 224].map((dx, i) => ({ x: 138 * TILE + dx, y: FLOOR - 26 + hedgeTip(dx), facing: (i % 2 ? -1 : 1) as 1 | -1 })),
+    { reach: 44 }
+  )
+]);
+
 /** The Monolith: one column of granite, a hundred and twenty-one figures climbing it, on its steps. */
 function monolith() {
   const cx = 175 * TILE + 8;
@@ -981,6 +999,7 @@ export const VIGELANDSPARKEN: LevelDef = {
       bridge();
       fountain();
       roseGarden();
+      drawAnswers(ANSWERS, v, "back");
       monolith();
       plateau();
       wheel(v.t);

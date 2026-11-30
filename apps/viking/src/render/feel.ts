@@ -37,6 +37,7 @@ import { LAP } from "./tiles";
 import "../alive/ground";
 import "../alive/props";
 import { drawFore } from "../alive/fore";
+import { resetAnswers, stepAnswers } from "../alive/answers";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
 export { createSfx } from "@larshansen/pixelkit/sfx";
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
@@ -456,6 +457,8 @@ export function createFeel(host: Host) {
     reset(p: Play) {
       leanFor(p.def.id);
       level = p.def.id;
+      // What answers him in the level (order 54): every branch, flock, tuft and print at rest.
+      resetAnswers(p.def.id);
       lift.at = -1;
       lift.done.clear();
       plife.fill(0);
@@ -714,6 +717,8 @@ export function createFeel(host: Host) {
       if (dx > 0.2) his.slope = his.slope * 0.8 + 0.2 * ((bd.y - his.y) / dx);
       his.x = bd.x;
       his.y = bd.y;
+      // What answers him in the level (order 54, `alive/answers.ts`): what this step did to each, read from the play, never written.
+      stepAnswers(p);
       for (let i = 0; i < PARTICLES; i++)
         if (plife[i] > 0) {
           px[i] += pvx[i];

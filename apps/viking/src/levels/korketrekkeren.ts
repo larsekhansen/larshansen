@@ -23,6 +23,7 @@ import { custom, drawProp, hash as hash4, tile as textured, type Grain } from ".
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, poolAlong, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
+import { answers, COAL_TIT, drawAnswers, flock, shed } from "../alive/answers";
 
 // Level 13, rune K: Korketrekkeren, the sledge run from Frognerseteren down to Midtstuen, on a winter
 // afternoon. The breather of line 2, and its one idea: a sledge he cannot stop. At the top he walks
@@ -511,6 +512,26 @@ function hillside() {
   }
 }
 
+/**
+ * What answers him (order 54, `alive/answers.ts`): the run's bank throws up a puff of powder as the sledge goes by at its bumps and
+ * bends (none within two tiles of a low branch, which hurts), back the way he came, and it settles; coal tits on the old fence's
+ * posts below the run lift off as he comes past and are back once he has long gone. In the snow's own white and the bank's.
+ */
+const POWDER = [K.bank, WHITE, K.bank] as const;
+const FENCES = [14, 26, 30].map((i) => {
+  const x = X0 + 10 + i * 37;
+  const top = (trackY(x) as number) + 44 + ((i * 13) % 30);
+  return [0, 1, 2].map((k) => ({ x: x + 20 + k * 6 + (k % 2), y: top - 6, facing: (k === 1 ? -1 : 1) as 1 | -1 }));
+});
+const ANSWERS = answers("korketrekkeren", [
+  ...[44, 52, 60, 70, 80, 140, 150].map((c) => {
+    const x = c * TILE - 12;
+    const y = trackY(x) as number;
+    return shed(`powder off the bank at ${c}`, x, y - 3, 12, y + 2, POWDER, { n: 9, reach: 4, kick: 0.9, sway: 0.2 });
+  }),
+  ...FENCES.map((at, k) => flock(`coal tits on the old fence ${k + 1}`, COAL_TIT, at, { reach: 48, height: 6 * TILE }))
+]);
+
 /** Under the flats (the top and Midtstuen): the snow in packed layers, a stone, a root, a lens of ice. Each tile is drawn once and copied. */
 function snowBody(c: number, r: number, x: number, y: number) {
   const depth = r - (c < 100 ? TOP_ROW : END_ROW);
@@ -915,6 +936,7 @@ export const KORKETREKKEREN: LevelDef = {
     back(v) {
       frognerseteren(v);
       theRun();
+      drawAnswers(ANSWERS, v, "back");
       gap();
       lanterns(v.t);
       midtstuen(v);

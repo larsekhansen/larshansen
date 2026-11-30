@@ -20,6 +20,7 @@ import { crowdFlag, flagFlying, person } from "../alive/things";
 import { tile as textured, type Grain } from "../alive/ground";
 import { CAST, box as pbox, dot, post, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
+import { answers, drawAnswers, prints, shed } from "../alive/answers";
 import type { LevelDef, View } from "./types";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, as order 51 found). */
@@ -353,6 +354,29 @@ function spruce(x: number, foot: number, h: number) {
     if (i % 7 === 1) R(x - half + 1, foot - h + i, half, 1, SNOW.shade);
   }
 }
+
+/**
+ * What answers him (order 54, `alive/answers.ts`): the spruces behind the path let go of the snow on their lowest tier as he passes
+ * them or lands near; the old spruce's branches (the map's ledges up to the nook) shed theirs when he lands on them; and the path's
+ * snow keeps his footprints (not the ice, which takes none). The flakes in the snow's own white and shade; the prints its shade.
+ */
+const BACK_SPRUCES = [[16, 34], [36, 40], [62, 30], [76, 44], [98, 36], [118, 42], [133, 34], [156, 38]] as const;
+const FLAKES = [SNOW.lying, SNOW.lying, SNOW.shade] as const;
+// (The flakes and the prints are in the snow's own colours, off every role's: `alive/answers.test.ts`.)
+const ANSWERS = answers("holmenkollen", [
+  ...BACK_SPRUCES.map(([c, h]) => {
+    const foot = surfaceRow(c) * TILE;
+    // From its middle tier's snow row down over two tiers, as wide as the lower, as `spruce` draws them.
+    const i = 7 * Math.floor((h - 4) / 14);
+    const half = Math.floor(2 + (i + 7) * 0.22);
+    return shed(`snow off the spruce at ${c}`, c * TILE - half, foot - h + i, half * 2 + 1, foot, FLAKES, { n: 12, reach: 10, rows: 14 });
+  }),
+  ...[
+    [79, 9, 3],
+    [83, 7, 4]
+  ].map(([c, r, w]) => shed(`snow off the old spruce's branch at ${c}`, c * TILE, r * TILE + 1, w * TILE, surfaceRow(c + 1) * TILE, FLAKES, { n: 10, reach: 4 })),
+  prints("footprints in the path's snow", 0, J * TILE, "#", SNOWS[0].ramp[0], SNOWS[0].ramp[1])
+]);
 
 /**
  * The station's name board (order 48, ADR 0058: calm Oslo, less technological): an old enamel board, its blue a step toward the
@@ -899,11 +923,13 @@ export const HOLMENKOLLEN: LevelDef = {
       cave();
       bigSpruce();
       station(v);
-      for (const [c, h] of [[16, 34], [36, 40], [62, 30], [76, 44], [98, 36], [118, 42], [133, 34], [156, 38]] as const) spruce(c * TILE, surfaceRow(c) * TILE, h);
+      for (const [c, h] of BACK_SPRUCES) spruce(c * TILE, surfaceRow(c) * TILE, h);
+      drawAnswers(ANSWERS, v, "back");
       chairlift();
       jump(v);
     },
     front(v) {
+      drawAnswers(ANSWERS, v, "front");
       outrunCrowd(v.t, v.flourish !== null);
     },
     ground: () => ({ top: SNOW.lying, dot: SNOW.shade, fill: SNOW.shade, kind: "snow" }),
