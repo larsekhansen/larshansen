@@ -90,3 +90,28 @@ chosen" is reversed:
 
 The rules did not change: the scripted player's runs on every level are identical with `origin/main`'s, and its ghosts replay to the
 same ends (`apps/viking/tools/review/o37/after.md`).
+
+## Amended by order 57 (1 December 2026): the hill is the mound's own earth, past the map's edge too
+Order 56 and earlier looked at everything drawn in the sixteen levels; order 57 (`docs/games/orders/57-the-mound-the-map-the-cards.md`)
+looked at the mound, the map and the cards by order 51's method (`apps/viking/tools/review/o57/before.md`). What changed here:
+- **The hill round the tunnels** was the kit's near-black (`P.moundDeep`) with a speck now and then. The night's tint the mound is drawn
+  under turned it into a flat navy (about #0e1128) that read as night sky or water round the tunnels, its stones gone; and wherever the
+  screen shows more than the map (above and below it on an upright phone inside the viking page, beside it on a wide screen) the void's flat
+  warm black met it in a straight line. Upright inside the viking page the two together were about three fifths of the screen under the bar.
+  Decided: the hill is the mound's own dark earth (`look.ts`'s `DEEP`, five tones of one umber in daylight colours, as the floor's are, so
+  the tint lands them on a warm near-black, about #251b22): clods in patches, a stone buried in one tile of five (the walls' stone gone dark
+  in the earth, lit on its top left), a pebble now and then, a root wandering down through one tile of five (`hillTile`). It **runs on past
+  the map's edge** to the screen's (`hillBlock`, blocks four tiles square made once and copied, in the night's pass as the still layer is),
+  the same hash of the place inside the map and out, so there is no seam. It stays darker than every tone of the walls and the floor after
+  the tint; the floor never meets it (a wall of the lining stands between). Held by `warning.test.ts` ("the hill, inside the map and past
+  its edge"). The dark level is as dark: its torch rings cover the view as before.
+- **The rotten floor's slabs** (levels 4 and 7) were one tan with a lit edge and five specks: cardboard on the earth. Now soft old stone,
+  kept as a piece a tile: patches of two close tones, worn pits, damp creeping up from the foot, its edge as before; low in contrast so the
+  cracks, the tell, still read first. Old boards were tried and not taken: their gaps hid the cracks.
+- **The torches' flames** were two pixels, a speck at a phone's size: now three tall, a pixel wider at the foot, a white-hot heart, a faint
+  halo on the stone round it. Still with reduced motion, as before.
+- **Not taken**: the sliding walls' groove drawn as the very stone that rises, sunk in its slot: in place it read as wall across the
+  corridor, where the old groove (an earthen bed with joints, a hatch at a glance) reads as floor he may cross, which he may. Kept as it was.
+
+The rules did not change: the maze's 18 runs' fingerprints and its ghosts are identical with `origin/main`'s
+(`apps/viking/tools/review/o57/after.md`).
