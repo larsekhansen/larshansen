@@ -1,6 +1,7 @@
 # Start here
 
-State as of 30 November 2026: order 54 (what answers him) reviewed and merged (PR #102); nothing in flight. Check `git log` and [`roadmap.md`](roadmap.md)
+State as of 30 November 2026: order 54 (what answers him) reviewed and merged (PR #102); order 55 (a second look, and the rest of the
+answers) built on branch `second-look`, waiting for review. Check `git log` and [`roadmap.md`](roadmap.md)
 before trusting any of it.
 
 ## What this is
@@ -70,6 +71,7 @@ in your testing." [`playbook.md`](playbook.md) has the steps.
 | 52 the palace and the rest | #100 | What order 51 left at 2: Slottet's palace as the building it is (its portico, giant order and pediment, a low slate roof), its square gravel with lamps, its town houses and the hotel each its own house; Holmenkollen's tower, inrun and judges' box; Rådhuset's bells in bronze by size; Stortinget's trains in a livery of the game's own with a destination board; the bolt, the stone, the cone and the cheese. Drawing only |
 | 53 the places in rectangles | #101 | What order 52 left at 2 for being rectangles beside neighbours drawn per pixel: Slottet's Stortinget, theatre and University; all of Akerselva but the wheel and the logs (Vaterland's and the mill house's roofs the right way up); Bygdøy's halls and boathouses; Rådhuset's ferry terminal; Ekeberg's trestle and stone gate; Korketrekkeren's gap and Midtstuen; Vigelandsparken's roses and hedge; the props kit's building parts (`alive/building.ts`). Drawing only |
 | 54 what answers him | #102 | What in each level answers him and what lives by itself, looked at by drawing every path along each route with the clock running and him moved; the poorest given small answers of their own from the props kit (`alive/answers.ts`), read from the play and never writing it: snow off Holmenkollen's spruces and his prints in its snow, Akershus's jackdaws and grass, Korketrekkeren's powder and coal tits, Vigelandsparken's petals and sparrows, Nordmarka's ferns and bog, Rådhuset's sparrows, Bygdøy's rope barriers, Gamlebyen's weeds; still with reduced motion. Drawing only |
+| 55 a second look, and the rest of the answers | (branch `second-look`) | Everything orders 51 to 54 drew looked at again in place on a phone's two sizes: Holmenkollen's prints, Vigelandsparken's petals, the stall's stockfish and Rådhuset's bells mended, Nordmarka's rings on the bog taken out, a flock with reduced motion drawn once in the air before it is gone; answers for the levels order 54 left: Akershus's walls to the keep, Østensjøvannet's reeds that part and mallards that paddle off, Ekeberg's long grass and a blackbird, Akerselva's bank plants and pigeons on a mill's sills, Slottet's crowd lifting its flags and pigeons on the square, Langkaia's gulls on its bollards (from feel's file). Drawing only |
 | 31 loose ends and a second look | #79 | The cards under the header with a mouse; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline in the dark; reduced motion held by drawing every path; Stortinget's shafts kept and copied; every word in both languages, held by a test; the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn |
 
 **The single most important fact:** nothing has been judged by a person at speed or on a real
@@ -95,7 +97,7 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
   here.
 - **ADR 0035**: the viking game's first script must stay under 60 kB gzipped; the build fails
   over it. New drawing goes in lazy chunks, and a new module is named in `vite.config.ts` (one it is not told about lands in the
-  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and after order 49; 56.08 on order 50's branch, 56,014 bytes by GNU gzip, 29 more than order 49's; 56,023 on order 51's branch, 9 more; 56,026 on order 52's branch, 3 more: the chunks' hashed names; 56,012 on order 53's branch, 14 fewer; 56,010 on order 54's branch, 2 fewer: the chunks' hashed names).
+  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and after order 49; 56.08 on order 50's branch, 56,014 bytes by GNU gzip, 29 more than order 49's; 56,023 on order 51's branch, 9 more; 56,026 on order 52's branch, 3 more: the chunks' hashed names; 56,012 on order 53's branch, 14 fewer; 56,010 on order 54's branch, 2 fewer: the chunks' hashed names; 56,011 on order 55's branch, 1 more: the chunks' hashed names).
 - **ADR 0044**: colour means something. Yellow paint on a top edge is "stand here" and nothing
   else is that yellow; red outline hurts; pale blue outline is harmless; cyan corners are "use";
   violet is "hit now". `render/palette.test.ts` enforces it.

@@ -545,6 +545,22 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   that keeps a fingerprint per tile column, the clock running (what lives) and him moved (what answers, the answers stepped as play steps
   them), and names the functions that drew differently from the stack. The longest stretch with nothing at the street came out of it.
 
+- **Seen at four times is not seen** (order 55): order 54 judged its answers in strips at four times, where the prints, the petals and the
+  bog's rings showed; at 1:1 in a band of the screen round him, as a phone shows them, the prints were the snow's texture and the petals and
+  rings were not there at all. *Judge a small thing at 1:1 in place, then at four times to see why.*
+- **A bird placed where the level's own things are** (order 55): Ekeberg's sculptures carry the slabs he lands on and every slab its
+  coins, so a blackbird on a slab stood beside a coin; Akershus's new jackdaws sat at a standing guard's feet, a gull under a glammed gull.
+  A small script listing the map round each bird and every enemy near it (`o55/bin/near.ts`) found them all at once. *Before placing a
+  small living thing, list what stands round it.*
+- **A parting behind him is hidden by him** (order 55, after order 54's petals): reeds that leaned away within eight pixels of his middle
+  leaned behind his body and nobody saw them part; taller than he is, they part over thirteen. *Make what answers him reach past him.*
+- **A colour the level already paints can fail an answer's rule** (order 55): Slottet's crowd's flag stick is 6 from a coin's dark gold,
+  passed as part of the crowd, but a flag lifted by the answer is the answer's and was held to 10. It has a darker stick of its own.
+  *When an answer draws an existing piece, run its colour test before reasoning that the piece is old.*
+- **The first script's level can answer from feel's file through a hook the page already calls** (order 55): feel's `invasion(level, t)` is
+  called after every level's backdrop, so Langkaia's gulls are registered and drawn there and its own file is untouched. A tool that draws a
+  level's paths itself (the census) must call the same hook, or it does not see them.
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

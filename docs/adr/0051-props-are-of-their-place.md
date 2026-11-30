@@ -178,3 +178,29 @@ own (`o54/after.md`). What was decided with it:
   colours again, ADR 0054), a flag stirred by his dash (a level's flags are the checkpoints, which answer him with their tick), a bell that
   swings more (Rådhuset's already sways and rings when he stands on it), anything in Langkaia (the first script's level: what it draws costs
   every visitor).
+
+## A second look, and the rest of the answers (order 55, 30 November 2026)
+Order 55 (`docs/games/orders/55-a-second-look.md`) looked again, at a phone's two sizes, by day and under each level's sky, at everything
+orders 51 to 54 drew (`apps/viking/tools/review/o55/second-look.md`), and gave the levels order 54 left answers of their own
+(`o55/after.md`). What was decided with it:
+- **A thing that cannot be made to read is taken out, and a thing that reads is left alone.** Nordmarka's rings on the bog were not seen at
+  all (the bog is in the forest's dark, his lamp turned the way he walks on) and are gone; the `ripples` kind stays in the props kit,
+  unused, for a place where water is open and lit. Holmenkollen's prints, Vigelandsparken's petals, the stall's stockfish and Rådhuset's
+  bells did not read and were mended by drawing (a dent in the snow's shadow blue; petals two pixels long in the bed's mid pink; pale
+  fish with a head; a shine of worn bronze); everything else was left.
+- **With reduced motion a flock that lifts says that it flew**: each bird drawn once in the air off its perch, wings up, for a second, then
+  gone, back at once long after (three still states), where it was simply gone (ADR 0040's still form, for an answer).
+- **The first script's level may answer him from feel's file**: Langkaia's gulls on the quay's bollards are registered and drawn in
+  `alive/langkaiaanswers.ts`, through feel's `invasion` hook, which the page calls for every level after its backdrop; Langkaia's own file
+  and the first script are untouched (the first script's bytes move only by the chunks' hashed names).
+- **A bird stands where nothing else is**: not beside or over a coin (it could be taken for something to take), not on an enemy's patrol,
+  not under a glammed bird of its kind. Ekeberg's blackbird sits in the steel ring, because every slab over a sculpture carries coins.
+- **A level may draw a kind's stems itself** (`tufts(..., own)`, `leanOf`): Østensjøvannet's reeds, drawn and swaying as before, lean away
+  from him as he walks through them, their lean the props kit's memory; stems taller than he is part wider than eight pixels, or the
+  parting is hidden behind him.
+- **Water birds without a wake where the water warns with a glint** (Østensjøvannet's mallards: its pads and heron warn by stirring and
+  glinting water). A crowd lifts its own flags (Slottet's), on a stick darker than theirs: their stick is 6 from a coin's dark gold, which
+  nothing that answers him may come near.
+- Not given any, with why: Bjørvika (no bollard on its quay; a gull would be the one natural bird on a site whose birds are glammed),
+  Stortinget (a newspaper's page on the pale platform would be a pixel tall, as the petals were), the encore (the show answers him; a bulb
+  that dims with where he is would be a light that changes with him, which the lights' census would have to be asked again for, ADR 0054).
