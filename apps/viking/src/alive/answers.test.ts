@@ -31,9 +31,10 @@ import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, CHEER_ST
 
 /**
  * The levels that have answers, and none other: order 54's eight and order 55's six (Østensjøvannet, Ekeberg, Akerselva, Slottet, and
- * Langkaia's gulls, which live in feel's file: it is the first script's level, and what its own file draws costs every visitor).
+ * Langkaia's gulls, which live in feel's file: it is the first script's level, and what its own file draws costs every visitor), and
+ * order 56's Bjørvika (a gull on the site fence).
  */
-const WITH = ["akershus", "radhuset", "holmenkollen", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "gamlebyen", "ostensjovannet", "ekeberg", "akerselva", "slottet", "langkaia"];
+const WITH = ["akershus", "radhuset", "holmenkollen", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "gamlebyen", "ostensjovannet", "ekeberg", "akerselva", "slottet", "langkaia", "bjorvika"];
 
 const optsFor = (def: LevelDef) => ({ pole: ORDER.indexOf(def.id) > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: def.rune > 10 });
 const routeOf = (id: string): Move[] => (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`];

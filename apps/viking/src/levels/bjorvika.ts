@@ -8,6 +8,7 @@ import type { LedgeLook } from "@larshansen/pixelkit/props";
 import * as S from "@larshansen/pixelkit/swatches/site";
 import { EDGE, edgesAt, tile as textured, type Grain } from "../alive/ground";
 import { skyBand } from "../alive/upright";
+import { GULL, answers, drawAnswers, flock } from "../alive/answers";
 import { box as pbox, dot, prop, tone, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { pulseAge, pulsePhase, type Pulse } from "@larshansen/pixelkit/timed";
@@ -576,6 +577,14 @@ function rebarArt() {
     }
 }
 
+/**
+ * What answers him (order 56, `alive/answers.ts`): a gull sitting on the site fence's top rail past the gate (at the fence's end, clear of
+ * the sign's board) lifts off as he comes through, and is back once he has long gone: the harbour's own gull, as at Langkaia, one station
+ * along the quay (order 55 gave Bjørvika none). On the quay, no gust's dust or a welder's sparks to be taken for (the site's warnings are up
+ * on its floors); a tile and more from the coins by the gate and from the rat under the fence's other end (`alive/answers.test.ts`).
+ */
+const ANSWERS = answers("bjorvika", [flock("a gull on the site fence", GULL, [{ x: 540, y: G * TILE - 28, facing: -1 }], { reach: 40, height: 4 * TILE })]);
+
 /** The fence round the site at the quay, the gate open in it, its sign. */
 function siteFence() {
   const y = G * TILE;
@@ -773,6 +782,7 @@ export const BJORVIKA: LevelDef = {
       tbaneDoor(v.doors.get("tbane"));
       interiors();
       siteFence();
+      drawAnswers(ANSWERS, v, "back");
       // The hoist's rack up the first tower's face.
       R(36 * TILE - 3, F1 * TILE, 3, (G - F1) * TILE, S.craneDark);
       for (let y = F1 * TILE; y < G * TILE; y += 4) R(36 * TILE - 3, y, 3, 1, S.cable);
