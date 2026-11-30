@@ -201,6 +201,6 @@ in `o55/main` with the checkout's `node_modules` copied in, built into `o55/dist
 - **The reeds' parting** is drawn by Østensjøvannet's own `reeds` from the kit's memory (`tufts(..., own)`), so the page of every figure has
   no sheet for it (the reeds are scenery, drawn as before).
 - **Which build each picture is from**: item 1's look from origin/main's build (5184); every strip, picture in place, the walk's branch half,
-  perf and the census from the branch's final build (5186, the code of `98275a5`, the last code commit); the mends' pairs taken again from
+  perf and the census from the branch's final build (5186, the drawing of `98275a5`, its last commit; the one after it changes a test only); the mends' pairs taken again from
   it after the walk.
 - **Not checked**: anything at speed, on a real phone, or heard. The pictures at 390 x 844 are at a pixel ratio of 1.
