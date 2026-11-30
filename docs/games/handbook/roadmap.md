@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 30 November 2026: order 55 reviewed and merged (PR #103); nothing in flight. Change this file in the same change that makes it wrong.
+As of 30 November 2026: order 55 reviewed and merged (PR #103); order 56 built on branch `loose-ends`, waiting for review. Change this file in the same change that makes it wrong.
 
 ## Status
 
@@ -8,12 +8,22 @@ As of 30 November 2026: order 55 reviewed and merged (PR #103); nothing in fligh
 |---|---|
 | Date | 30 November 2026 |
 | Last live | Order 55, a second look, and the rest of the answers, PR #103 (reviewed and merged on 30 November); before it orders 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 56, loose ends, and one page for Lars (branch `loose-ends`) |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 42 % used when order 55 was reviewed on 30 November (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
+
+**Order 56, loose ends, and one page for Lars** (`orders/56-loose-ends.md`; ADR 0051 amended), built on branch `loose-ends`, waiting for
+review. Drawing only: no route, box, frame count, speed, timing, heart, coin, door, enemy placement or word changed. What orders 54 and 55
+left: a test that no answer rests within a tile of a coin, a thing to take, a door's or a bench's mark or an enemy where it starts
+(`alive/answers.test.ts`; ten birds moved, among them order 55's own, and Slottet's crowd lifts no flag there, `clearOf`); Holmenkollen's
+prints a staggered trail that fades after four seconds, looked at upright and on its side; a gull on Bjørvika's site fence (Stortinget's
+newspaper page built, looked at and left out: a sliver at a phone's size); the suite's company cost found (the light census, drawing every
+scene through its stand-in canvases on the suite's thread, made every file after it slower, the reduced-motion test by about 10 s) and
+mended at the root (the census in workers of its own); and [`for-lars.md`](for-lars.md), the one page Lars reads when he is back. Each item,
+done or not, with its measures: `apps/viking/tools/review/o56/after.md`.
 
 **Order 55, a second look, and the rest of the answers** (`orders/55-a-second-look.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #103);
 nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything orders 51 to 54
@@ -262,6 +272,13 @@ whether figures stand out there on a phone is still for Lars.
 
 ## Next
 
+Order 56 left (`apps/viking/tools/review/o56/after.md`): none of it seen at speed or on a real phone; whether the prints read as a trail
+of footprints, the gull at Bjørvika as the harbour's gull, and Slottet's crowd still cheering where fewer flags lift, are for Lars
+([`for-lars.md`](for-lars.md) has them with everything else he is asked); signs' boards, checkpoints' flags and cannons are not in the
+resting rule (looked at by eye); the reduced-motion test is still about 2 s slower in the suite than alone (the palette and warning
+walks draw through stand-in canvases on the thread, as the census did) and the frame test 7 s; Stortinget has no answer (its page did not
+read).
+
 Order 55 left (`apps/viking/tools/review/o55/after.md`): none of it seen at speed or on a real phone (the motion only in stepped strips); whether
 the prints now read as footprints, the petals as petals, the stockfish as fish, the bells' shine as a sparkle, the reeds as parting, the
 mallards as ducks paddling off, the crowd's lifted flags as people cheering him on, and the new birds as birds of their places (pigeons,
@@ -411,7 +428,8 @@ None of these is decided. Each has a reason.
 
 ## Questions waiting for Lars
 
-Kept in [`conversations.md`](conversations.md), "Questions waiting for Lars". Since 28 November: the quote on the opening card (it changes the
+**For Lars himself: [`for-lars.md`](for-lars.md)** (order 56), the one page that gathers these and every "for Lars to judge" of orders 21
+to 56, in play order. Kept in [`conversations.md`](conversations.md), "Questions waiting for Lars". Since 28 November: the quote on the opening card (it changes the
 story's limits) and deleting `landing-game-polish`, both for his word in the planner's own session; Gamle Oslo's first sign (three wordings in
 `apps/viking/tools/review/o47/after.md`); the tune, the look and the shouts, his play notes, the upright view, and his face and a beard, not
 answered yet. Do not let them

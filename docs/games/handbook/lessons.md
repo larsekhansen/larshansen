@@ -561,6 +561,24 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   called after every level's backdrop, so Langkaia's gulls are registered and drawn there and its own file is untouched. A tool that draws a
   level's paths itself (the census) must call the same hook, or it does not see them.
 
+- **A file that draws through stand-in canvases on the suite's thread slows every file after it** (order 56): the light census
+  (`lights.test.ts`) drew every scene as a browser draws it, through its stand-in canvases, and the reduced-motion test after it took about
+  10 s more of its 46; forgetting every piece, sheet, stamp and shape the census had made changed nothing, and the same census in a worker
+  first left nothing behind. Found by groups of files run before the slow one (`bun test <files> <slow>`, a JUnit report each), then a
+  copy of the slow test with a preload of the suspect (`bun test --preload`), and the suspect in a worker. *Put a test that draws every
+  scene through stand-in canvases in a worker of its own (as `upright.test.ts` and now `lights.test.ts`); time a slow test after each
+  file before it, not only alone.*
+- **A rule placed by hand drifts** (order 56): order 55 checked its birds with a scratch script and still left its own new jackdaws a
+  pixel from a coin and a gull eight pixels from the glammed pigeon that starts beside its bollard. A test of every resting place found ten
+  birds and thirty crowd flags at once. *Make a placing rule a test the first time it is written down.*
+- **A rule kept is not a thing seen** (order 56): Akershus's jackdaws moved to the only merlons a tile from the coins stood behind the
+  cannon at the wall's end, and a sparrow moved clear of the bench stood over a bollard; the test passed both. *After moving a thing for a
+  rule, look at it in place.*
+- **White on white is no rim** (order 56): the prints' lip in the snow's own white vanished on the crust's white top rows; lower in the
+  crust it shows a little. *A light edge needs a darker ground beside it.*
+- **A thing whose answer is its face needs its face seen** (order 56): a newspaper's page lying flat in a side view is a line two pixels
+  high; only tumbling does it show a page, and then for a second. *Ask what a thing looks like from the side before building it.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

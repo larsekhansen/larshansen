@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, and by order 55's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, and by order 56's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -111,6 +111,7 @@ page is published as a private artifact on Lars's claude.ai account.
 | 2026-11-30 | Order 53: the places still drawn in rectangles. What order 52's table still marked 2 for being rectangles beside neighbours drawn per pixel, redrawn as pieces kept and copied while on the screen, from the props kit's new building parts (`alive/building.ts`: walls of plaster, brick, cut stone and concrete; framed, round-headed and iron windows; arches, hoods, cornices, columns, a pediment, a balustrade, a mill chimney, a statue): Slottet's Stortinget (the round hall under its dome), the theatre (paired columns, a pediment, two plain bronze figures on plinths) and the University (an Ionic portico between its wings); all of Akerselva but the wheel and the logs (the T-bane's glass, Myrens verksted, the chimneys, the dam, the silo and mill house, Hjula veveri, Runesmia, the footbridges, the flume, Aamodt bru, Vaterland's houses, whose roofs and the mill house's were drawn upside down); Bygdøy's halls and boathouses; Rådhuset's ferry terminal; Ekeberg's trestle and stone gate; Korketrekkeren's gap and Midtstuen's shelter; Vigelandsparken's rose beds and hedge. Drawing only | `orders/53-the-places-in-rectangles.md`, branch `places-in-rectangles` |
 | 2026-11-30 | Order 54: what answers him. Lars's standing word, its other half ("interaction, fit"): what in each level answers him and what lives by itself looked at first, by drawing every path along each route with the clock running and him moved (`o54/before.md`: the longest stretch with nothing at the street 125 columns at Akershus, 134 at Holmenkollen); the poorest given small answers of their own from the props kit (`alive/answers.ts`), read from the play every step and never written: snow off Holmenkollen's spruces and his footprints in its path's snow, jackdaws off Akershus's merlons and grass in its joints, powder off Korketrekkeren's bank and coal tits on its old fence, petals off Vigelandsparken's roses and sparrows on its hedge, Nordmarka's ferns in his headlamp and rings on its bog, Rådhuset's sparrows (rings on its harbour tried and taken out: they did not read), Bygdøy's rope barriers, Gamlebyen's weeds. Still or a single change with reduced motion; no sound. Drawing only | `orders/54-what-answers-him.md`, branch `what-answers-him` |
 | 2026-11-30 | Order 55: a second look, and the rest of the answers. Everything orders 51 to 54 drew looked at again in place at a phone's two sizes, by day and under each level's sky, a row a thing (`o55/second-look.md`); what did not read mended (Holmenkollen's prints a dent in the snow's shadow blue, Vigelandsparken's petals larger in the bed's mid pink, the stall's stockfish pale fish with a head, a shine of worn bronze on Rådhuset's bells) or taken out (Nordmarka's rings on the bog); with reduced motion a flock drawn once in the air before it is gone. The rest of the answers by order 54's rules: Akershus's walls to the keep, Østensjøvannet's reeds that part and mallards that paddle off, Ekeberg's long grass and a blackbird, Akerselva's bank plants and pigeons on Hjula's sills, Slottet's crowd lifting its flags and pigeons on the square, Langkaia's gulls on two bollards from feel's file; Bjørvika, Stortinget and the encore given none, with why. Drawing only | `orders/55-a-second-look.md`, branch `second-look` |
+| 2026-11-30 | Order 56: loose ends, and one page for Lars. A test that no answer rests within a tile of a coin, a thing to take, a door's or a bench's mark or an enemy where it starts (ten birds moved, among them order 55's own; Slottet's crowd lifts no flag there); Holmenkollen's prints a staggered trail that fades; a gull on Bjørvika's site fence (Stortinget's newspaper page tried and left out); the light census in workers of its own (on the suite's thread it slowed every test after it); `handbook/for-lars.md`, the one page for Lars. Drawing only | `orders/56-loose-ends.md`, branch `loose-ends` |
 | 2026-11-21 | Order 31: loose ends and a second look. The cards keep under the header with a mouse too; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline over the dark; reduced motion held by drawing every path, not by reading the source; Stortinget's escalator shafts kept and copied; every word in both languages, held by a test; a second walk for flat things, and the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn | `orders/31-loose-ends-and-a-second-look.md`, branch `loose-ends` |
 | 2026-11-15 | Order 20: the places at their best. Nordmarka, Bygdøy and Korketrekkeren drawn at a quarter or less of the rectangles, the pictures byte-identical (ADR 0041); every level walked at both sizes and the flat places given what they have (ADR 0042); what order 19 left (a closing wall's tremble, the sledgers' lean, one sound for two statues, the hooks' sounds, the dawn picture's address, a crop) | `orders/20-places-at-their-best.md`, branch `places-at-their-best` |
 
@@ -1385,6 +1386,29 @@ timing, heart, enemy placement or word. What to know:
   5.7 s more, over the 5 the order allowed (`o55/after.md` says where).
 - **Unplayed**: none of it has been seen at speed or on a real phone; the motion only in stepped strips.
 
+## Order 56: loose ends, and one page for Lars
+
+Order 56 (`orders/56-loose-ends.md`; ADR 0051 amended; DESIGN's "What answers him"; every item done or not with its measures in
+`apps/viking/tools/review/o56/after.md`). Lars has not played; nothing was retuned: no route, box, frame count, speed, timing, heart, coin,
+door, enemy placement or word. What to know:
+- **Where an answer rests** (`alive/answers.test.ts`, "where it rests"): every bird, water bird and flag a crowd can lift stands 16 pixels
+  (a tile, between the boxes) or more from every coin, the cheese, the bracteate, the rune, the shield, every door's and bench's mark and
+  every enemy where it starts; the test's `CLEAR` says why a tile. Ten birds were moved (Akershus's three flocks, Rådhuset's sparrows by
+  the terminal, a sparrow on Vigelandsparken's hedge, a pigeon on Hjula's sills, Langkaia's second gull to the bollard at 40) and Slottet's
+  crowd lifts no flag where a lifted one would stand near them (`clearOf` in `alive/answers.ts`). Signs' boards, checkpoints' flags and
+  cannons are not in it: look at a bird beside them in place.
+- **His prints** (`prints` in `alive/answers.ts`): a dent five pixels long under a lip of the snow's white, the far foot's and the near
+  foot's two rows apart in the crust, a print every eight pixels, fresh four seconds and gone at five (`PRINT_FRESH`, `PRINT_GONE`); with
+  reduced motion they stay. `prints()` takes the dent's ink, the lip's and the crust's tone it fades into.
+- **Bjørvika** has a gull on its site fence (`levels/bjorvika.ts`, drawn after the fence in `back`). Stortinget's newspaper page was a kind
+  of its own for a while (`page`) and is out: it did not read at a phone's size.
+- **The light census runs in workers** (`render/lights.worker.ts`, four scenes side by side): drawn on the suite's thread it left every
+  file after it slower (the reduced-motion test by about 10 s; not by anything it kept). A new test that draws every scene through stand-in
+  canvases belongs in a worker of its own.
+- **`handbook/for-lars.md`**: the one page for Lars when he is back; keep it true when a question is answered or an order asks him
+  something new.
+- **Unplayed**: none of it has been seen at speed or on a real phone; the motion only in stepped strips.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
@@ -1494,9 +1518,10 @@ reorder this list.
 - Drawing a prop (a lamp post, a railing, a wall of planks, a door, a boat): from the props kit, of its place, after the three questions
   (DESIGN's "Props at arm's length", ADR 0051); `alive/props.test.ts` says what it may not come near.
 - Something in a place that answers him (birds, grass, snow off a branch, prints, rings, a rope; since order 55 water birds, a crowd's flags,
-  stems a level draws itself): from the props kit's answers (`alive/answers.ts`, orders 54 and 55), registered in the level's file and drawn in
+  stems a level draws itself): from the props kit's answers (`alive/answers.ts`, orders 54 to 56), registered in the level's file and drawn in
   its art (Langkaia's in feel's file, `alive/langkaiaanswers.ts`); it reads the play, never writes it; look at it at 1:1 in place, not only in
-  a strip at four times, and list what stands round it (no bird beside a coin); DESIGN's "What answers him".
+  a strip at four times; where it rests it stands a tile from a coin, a thing to take, a door's or a bench's mark and an enemy where it
+  starts (`alive/answers.test.ts` says which, since order 56); DESIGN's "What answers him".
 - Drawing a building (a wall, its windows, columns, a cornice, a chimney, a statue): from the props kit's building parts (`alive/building.ts`,
   order 53) into a piece of the level's own; a roof from its ridge down, widest at its eaves.
 - Drawing ground or a wall: from the textured set (DESIGN's "The ground under him", ADR 0049): a material in the level's file,
