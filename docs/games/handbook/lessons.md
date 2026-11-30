@@ -497,6 +497,27 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   platform, a tunnel or the slot hides them a column at a time; a clip of the rectangles that show, the piece copied once under it, does the
   same (Ekeberg's tram had shown the way). *Ask whether a clip can do what a loop of columns does.*
 
+- **A palette name only the first script used is a new export when a lazy file uses it** (order 53): Bygdøy's steel shoes in `METAL.pipeShine`
+  (Langkaia's, in the first script) and the rose garden's box in `PLANTS.hedgeEdge` made the first script export one more name: 56,026 to
+  56,046 bytes by GNU gzip. Mixed in the lazy file from names it already imports, 56,024. *Before using a palette name in a level, ask whether
+  a lazy file already uses it (`git grep`), or mix the colour from one that is.*
+- **Roofs upside down, again** (found in order 53, after Akershus castle's in order 51): Vaterland's three houses and Bjølsen's mill house were
+  drawn with their widest row at the top since Akerselva was built, an inverted triangle on each. *Draw a roof from its ridge down, widest at
+  its eaves; look at a building's outline before its shading.*
+- **Outside a browser a kept strip draws its whole drawing** (order 53): `keptStrips` with no document calls the drawing once for every strip
+  (seven for Fram's hall), and for every view a test walks. Bygdøy's halls drawn in finer columns made the viking suite about 15 s slower
+  (Bygdøy's `levelPaint` 2.0 to 5.0 s); the walls became pieces of their own under the ships' strips (`wallPiece`), the pictures
+  byte-identical, and a prop's runs are joined down its rows where there is no page (`rectsOf`). *Time the suite against origin/main before the
+  last pictures, and per file (`bun test ./file`) to find what grew.*
+- **A light behind a nearer building shines through it after dark** (order 53): a light is drawn at the end of its pass, over whatever was
+  drawn after it in the pass. Stortinget's right pavilion stood behind the town house by Spikersuppa; it ends where the house begins now.
+  *A building's lights only where it is seen, and a building only where nothing nearer stands in front of its windows.*
+- **An old colour added to the props test's table loosens its bound** (order 53): adding Slottet's public buildings' old flat colours let a
+  prop come within 7.3 of the paint's teal (the statues' old copper), where the new drawing kept 10.9. They were taken out again. *Add old
+  colours only where a new prop needs the old bound; otherwise keep the stricter.*
+- **A wavy line repeated in rows is a pattern, not a drift** (order 53): Korketrekkeren's gully first had a lit crust every eleven rows shifted
+  by a sine, which read as chevron wallpaper; broken crusts every fifteen rows read as snow. *Break a repeated mark by a hash of its place.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

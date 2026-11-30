@@ -23,7 +23,7 @@ import { mapBuilder } from "./build";
 import type { BellLedge, LevelDef, LevelRules, View } from "./types";
 import { spedX } from "../alive/depth";
 import { tile as textured, type Grain } from "../alive/ground";
-import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Stuff } from "../alive/props";
+import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
@@ -683,24 +683,69 @@ function jetArt(at: { x: number; y: number }, t: number) {
   if (!view.reduced) for (let k = 0; k < 4; k++) R(x + 3 + k * 8, y - 2 - ((t + k * 3) % 4), 1, 1, WHITE);
 }
 
-/** The rose garden: beds of roses in rows, low hedges, the pergola of granite with roses over it. */
-function roseGarden() {
-  for (let x = 114 * TILE; x < 134 * TILE; x += 14) {
-    R(x, FLOOR - 6, 12, 6, V.roseLeaf);
-    for (let k = 0; k < 5; k++) R(x + 1 + k * 2, FLOOR - 6 - (k % 2), 2, 2, k % 2 ? V.rose : V.roseLight);
+/**
+ * The rose garden (order 53): beds of roses in rows, each edged with clipped box and its earth dark between the bushes, the bushes in
+ * leaf lit on their tops and shaded under, their roses open and in bud in two reds; the pergola of granite with roses over it; behind,
+ * the courtyard's hedge clipped square, its leaves in clumps lit where they face the light, its face shaded toward its foot, its top
+ * uneven with growth (no flat lit band: nothing to stand on there).
+ */
+const LEAF: Stuff = { name: "rose leaf", ramp: [mix(V.roseLeaf, INK, 0.35), mix(V.roseLeaf, INK, 0.15), V.roseLeaf, mix(V.roseLeaf, PLANTS.hedgeTop, 0.35)] };
+const BLOOM: Stuff = { name: "roses", ramp: [mix(V.rose, INK, 0.3), V.rose, V.roseLight] };
+const BOX: Stuff = { name: "clipped box", ramp: [mix(PLANTS.hedgeDark, INK, 0.28), PLANTS.hedgeDark, PLANTS.hedge, PLANTS.hedgeLight, mix(PLANTS.hedgeLight, PLANTS.hedgeTop, 0.4)] };
+function roseBed(g: Grid) {
+  // 14 x 9: the bushes over the bed's box edging.
+  for (let x = 0; x < 14; x++) {
+    dot(g, x, 8, tone(BOX, x === 0 ? 3 : x === 13 ? 0 : 1));
+    dot(g, x, 7, tone(BOX, x === 0 ? 3 : (x * 3) % 5 === 0 ? 3 : 2));
   }
+  for (const [cx, top] of [[3, 1], [7, 0], [11, 2]] as const)
+    for (let y = top; y < 7; y++)
+      for (let dx = -2; dx <= 2; dx++) {
+        const r = Math.abs(dx) + (y === top ? 1 : 0);
+        if (r > 2) continue;
+        dot(g, cx + dx, y, y === top || dx === -2 ? tone(LEAF, 3) : y > 4 || dx === 2 ? tone(LEAF, 0) : (cx + dx + y) % 3 === 0 ? tone(LEAF, 1) : tone(LEAF, 2));
+      }
+  for (const [x, y, open] of [[2, 2, 1], [4, 3, 0], [7, 1, 1], [9, 3, 1], [11, 3, 0], [6, 4, 0]] as const) {
+    dot(g, x, y, tone(BLOOM, 2));
+    if (open) {
+      dot(g, x + 1, y, tone(BLOOM, 1));
+      dot(g, x, y + 1, tone(BLOOM, 0));
+    }
+  }
+}
+function hedgeFront(g: Grid, w: number) {
+  // w x 26: the clipped hedge, its top uneven with growth.
+  for (let x = 0; x < w; x++) {
+    const tip = (x * 7) % 5 === 0 ? 0 : (x * 3) % 4 === 0 ? 1 : 2;
+    for (let y = tip; y < 26; y++) {
+      let i = y < 6 ? 3 : y < 16 ? 2 : y < 22 ? 1 : 0;
+      // Clumps of leaves: lit at their top left, shaded under.
+      const cx = (x + Math.floor(y / 5) * 3) % 7;
+      const cy = y % 5;
+      if (cy === 0 && cx < 4) i = Math.min(4, i + 1);
+      else if (cy === 4 && cx > 2) i = Math.max(0, i - 1);
+      if (y === tip) i = Math.min(4, i + 1);
+      if (x === 0) i = Math.min(4, i + 1);
+      else if (x === w - 1) i = 0;
+      dot(g, x, y, tone(BOX, i));
+    }
+  }
+}
+function roseGarden() {
+  for (let x = 114 * TILE; x < 134 * TILE; x += 14) if (seen(x - 2, x + 16)) prop("rose bed", [LEAF, BLOOM, BOX], "bed", 14, 9, x - 1, FLOOR - 9, roseBed);
   // The pergola's posts and its beams with roses, behind and over the granite wall he climbs.
   const px = 134 * TILE;
   for (const dx of [0, 52]) {
     R(px + dx, FLOOR - 74, 6, 26, V.granite);
     R(px + dx, FLOOR - 74, 1, 26, V.graniteLight);
+    R(px + dx + 5, FLOOR - 74, 1, 26, V.graniteShade);
   }
   R(px - 6, FLOOR - 78, 70, 5, V.graniteShade);
+  R(px - 6, FLOOR - 78, 70, 1, V.granite);
   for (let k = 0; k < 70; k += 3) R(px - 6 + k, FLOOR - 80 - (k % 2), 2, 2, k % 4 ? V.rose : V.roseLeaf);
-  // The courtyard's hedges, clipped, behind.
-  R(138 * TILE, FLOOR - 26, 16 * TILE, 26, PLANTS.hedge);
-  R(138 * TILE, FLOOR - 26, 16 * TILE, 2, PLANTS.hedgeTop);
-  for (let x = 138 * TILE; x < 154 * TILE; x += 9) R(x, FLOOR - 22, 1, 22, PLANTS.hedgeDark);
+  for (let k = 1; k < 70; k += 6) R(px - 6 + k, FLOOR - 73, 1, 3 + (k % 4), V.roseLeaf);
+  // The courtyard's hedge, clipped, behind.
+  if (seen(138 * TILE, 154 * TILE)) prop("hedge", [BOX], "courtyard", 16 * TILE, 26, 138 * TILE, FLOOR - 26, (g) => hedgeFront(g, 16 * TILE));
 }
 
 /** The Monolith: one column of granite, a hundred and twenty-one figures climbing it, on its steps. */

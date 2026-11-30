@@ -530,6 +530,32 @@ frames the riveter's bolt, the slinger's stone, the squirrel's cone and the brow
   rectangle wherever it was registered. The lights census draws every scene view by view, so it finds them where they are seen. A glazed
   room or a band of panes lights some of its panes, not the band: a lit row reads as the paint.
 
+Order 53 took the level set pieces order 52's table still marked 2 because they were rectangles beside neighbours drawn per pixel
+(`tools/review/o53/after.md`): Slottet's Stortinget, theatre and University; Akerselva's T-bane glass, workshop, chimneys, dam, silo and
+mill house, Hjula veveri, Runesmia, bridges, flume, Aamodt bru and Vaterland's houses; Bygdøy's halls and boathouses; Rådhuset's ferry
+terminal; Ekeberg's trestle and stone gate; Korketrekkeren's gap and Midtstuen's shelter; Vigelandsparken's rose beds and hedge. For it the
+props kit has **building parts** (`src/alive/building.ts`), for any building a level puts behind the lane and for the levels if they are
+rebuilt, each painting into a piece the level keeps and copies with `prop`, in world coordinates through a `pen`:
+- **Walls**: `plaster` (a face with a little render, lit down its left), `brickwork` (courses with staggered head joints, a brick here and
+  there a tone off), `ashlar` (cut stone in courses, each block lit along its top and left, wet toward its foot if asked), `concrete` (the
+  lifts of its formwork, tie holes, the weather's stains running down).
+- **Openings**: `sash` (a window framed and lit from the top left, the glass dark under its head and down its right reveal, a glint; a
+  mullion and a transom, a round head, or an iron frame of small panes; a sill and its shadow), `hood` and `gable` over a window,
+  `voussoirs` (a round arch's ring, lit on its left half).
+- **Orders and edges**: `cornice` (dentils, brackets or plain), `shaft`, `capital` (Tuscan, Ionic, Corinthian) and `columnBase` for a column
+  shaded as round, `pediment` (with a round window if the building has one), `balustrade`.
+- **Pieces of their own**: `chimneyStack` (a mill chimney tapering, banded in iron, its crown black with soot, kept by its size) and
+  `statue` (a plain bronze figure on a granite plinth, nobody's likeness, no name on it).
+Three ways that are now the kit's practice:
+- **Scenery that is the ground's own material** (Korketrekkeren's gully of snow) is painted once as a piece with `custom` and copied, not
+  through the props kit: the props test's bounds are for things, and the slope's snow is as near the calm outline's pale as it always was.
+- **A large wall that never changes is a piece of its own, not part of a kept strip** (Bygdøy's halls, `wallPiece`): outside a browser
+  `keptStrips` draws its whole drawing once for each strip, so the tests paid for the walls' finer texture seven times over (the suite took
+  about 15 s longer); as a piece they are drawn once a view, and the ships stay in their strips, drawn over them. Where there is no page a
+  prop's runs are drawn joined down its rows into rectangles (`rectsOf` in `alive/ground.ts`): the same pixels in fewer calls.
+- **A roof is drawn from its ridge down, widest at its eaves**: Vaterland's houses and Bjølsen's mill house had theirs upside down since the
+  level was built (as Akershus castle's had until order 51).
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours

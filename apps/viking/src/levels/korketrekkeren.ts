@@ -19,8 +19,8 @@ import { HIM_INK } from "../alive/him";
 import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import { tile as textured, type Grain } from "../alive/ground";
-import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, poolAlong, prop, skiWood, skis, tone, type Stuff } from "../alive/props";
+import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
+import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, poolAlong, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 
@@ -534,24 +534,70 @@ function snowBody(c: number, r: number, x: number, y: number) {
   });
 }
 
-/** The gap in the run: a gully, its snowy sides going down in shade to the stream, the stumps of the old bridge. */
-function gap() {
-  if (!seen(GAP.from - 3, GAP.to + 3)) return;
-  const y0 = trackY(GAP.from - 2)!;
-  const w = GAP.to - GAP.from;
-  for (let k = 0; k < w; k++) {
+/**
+ * The gap in the run (order 53): a gully where the old bridge over the stream is gone. Its snowy sides go down in drifts, their crusts
+ * catching the last light and their hollows in the dusk's blue, rocks showing through with snow on their tops; the stream at the bottom
+ * between rims of ice, foam on it, stones in it capped with snow; and the old bridge's stumps either side, tarred timber with their
+ * broken tops splintered, an iron strap and its bolts, snow on what is left. One piece of scenery, painted once and copied (`custom`,
+ * not the props kit: the gully's snow is the slope's own and the props test's calm bound is for things, not snow); under it the gully
+ * goes on down in the dusk as before.
+ */
+const GAP_H = 92;
+function gapPixels(w: number): (x: number, y: number) => string | null {
+  const SH = [mix(K.slopeShade, K.dusk, 0.62), mix(K.slopeShade, K.dusk, 0.45), mix(K.slopeShade, K.dusk, 0.3), mix(K.slopeShade, K.dusk, 0.15), K.slopeShade, K.slope];
+  const rocks = [[6, 14], [52, 20]] as const;
+  return (x, y) => {
+    // x from GAP.from - 4, y from y0 - 4.
+    const k = x - 4;
+    const depth = y - 8;
+    // The stumps of the old bridge, either side (5 wide, from y0 - 3 down 40), drawn over the gully's edge.
+    const sx = x >= 1 && x <= 5 ? x - 1 : x >= w + 2 && x <= w + 6 ? x - w - 2 : -1;
+    if (sx >= 0 && y >= 1 && y <= 42) {
+      const jag = [1, 3, 2, 1, 2][sx];
+      if (y >= jag) {
+        if (y < jag + 2) return sx < 3 ? K.bank : K.slope;
+        if (y === 12 || y === 13) return sx === 1 || sx === 3 ? mix(METAL.lampPost, WHITE, 0.2) : METAL.lampPost;
+        return sx === 0 ? K.logsLight : sx === 4 ? mix(K.logs, INK, 0.35) : (y + sx * 3) % 7 === 0 ? mix(K.logs, INK, 0.2) : K.logs;
+      }
+    }
+    if (k < 0 || k >= w) return null;
     const d = Math.min(k, w - 1 - k);
     const side = Math.min(60, d * 3);
-    R(GAP.from + k, y0 + 4, 1, side, mix(K.slopeShade, K.dusk, 0.15 + (d / w) * 0.3));
-    R(GAP.from + k, y0 + 4 + side, 1, ROWS * TILE, mix(K.slopeShade, K.dusk, 0.5));
-  }
-  R(GAP.from + 12, y0 + 70, w - 24, 5, P.water);
-  R(GAP.from + 12, y0 + 70, w - 24, 1, P.foam);
-  for (let k = 0; k < 4; k++) R(GAP.from + 10 + k * 12, y0 + 64 - (k % 2) * 3, 6, 4, mix(STONE.base, K.dusk, 0.3));
-  for (const x of [GAP.from - 3, GAP.to - 2]) {
-    R(x, y0 - 2, 5, 40, P.woodDark);
-    R(x, y0 - 3, 5, 2, K.bank);
-  }
+    if (depth < 0) return null;
+    // The stream between its rims of ice, foam on it; stones in it, capped with snow.
+    if (k >= 12 && k < w - 12 && depth >= 66 && depth < 71) return depth === 66 ? P.foam : depth === 67 && hash4(k, 0, 1, 83) < 0.3 ? P.foam : P.water;
+    if ((k === 11 || k === w - 12) && depth >= 65 && depth < 71) return mix(K.bank, K.dusk, 0.15);
+    for (let s = 0; s < 4; s++) {
+      const bx = 10 + s * 12;
+      const by = 60 - (s % 2) * 3;
+      if (k >= bx && k < bx + 6 && depth >= by && depth < by + 4) return depth === by ? (k === bx || k === bx + 5 ? null : mix(K.bank, K.dusk, 0.12)) : k === bx + 5 ? mix(STONE.base, K.dusk, 0.55) : mix(STONE.base, K.dusk, 0.3);
+    }
+    // Rocks showing through the snow on the sides, their tops capped.
+    for (const [rx, ry] of rocks) {
+      const dx = k - rx;
+      const dy = depth - ry;
+      if (dx >= 0 && dx < 6 && dy >= 0 && dy < 5 && !(dy === 0 && (dx === 0 || dx === 5))) return dy === 0 || (dy === 1 && dx > 0 && dx < 5) ? K.bank : dx === 5 || dy === 4 ? mix(STONE.dark, K.dusk, 0.4) : mix(STONE.base, K.dusk, 0.25);
+    }
+    if (depth < side) {
+      // The sides in drifts: the crust of each drift lit along its top, its hollow in shade, darker toward the middle and the bottom.
+      const t = d / w;
+      const row = depth + Math.round(1.5 * Math.sin(k * 0.3 + (k < w / 2 ? 0 : 2)));
+      const drift = row % 15;
+      let i = Math.max(0, Math.min(5, Math.round(4.6 - t * 6 - depth / 30)));
+      const crust = hash4(k >> 3, Math.floor(row / 15), 5, 83) < 0.55;
+      if (drift === 0 && crust) i = Math.min(5, i + 1);
+      else if (drift === 1 && crust) i = Math.max(0, i - 1);
+      return SH[i];
+    }
+    return depth < 76 ? mix(K.slopeShade, K.dusk, 0.5) : mix(K.slopeShade, K.dusk, 0.56);
+  };
+}
+function gap() {
+  if (!seen(GAP.from - 4, GAP.to + 4)) return;
+  const y0 = trackY(GAP.from - 2)!;
+  const w = GAP.to - GAP.from;
+  drawProp(custom(`ko gap ${w} ${y0}`, w + 8, GAP_H, gapPixels(w)), GAP.from - 4, y0 - 4, w + 8);
+  R(GAP.from, y0 - 4 + GAP_H, w, ROWS * TILE, mix(K.slopeShade, K.dusk, 0.56));
 }
 
 /** The crossing of the line: rails across the run, a post with lights each side, the barrier's arm. */
@@ -653,14 +699,50 @@ function trailLights() {
   }
 }
 
-/** Midtstuen: the station's platform shelter, the sign. */
+/**
+ * Midtstuen's shelter at the end of the run (order 53): a roof of shingle in courses on two posts of tarred timber, each braced to the
+ * roof's beam, a back wall of tarred boards between them, the notice board framed in timber and lit after dark; snow on the roof.
+ */
+const SHINGLES: Stuff = { name: "shelter shingle", ramp: [mix(K.shingle, INK, 0.3), K.shingle, mix(K.shingle, WHITE, 0.1), mix(K.shingle, WHITE, 0.2)] };
+function shelterFront(g: Grid) {
+  const w = 6 * TILE;
+  const L = (i: number) => tone(POLE_TAR, i);
+  const S = (i: number) => tone(SHINGLES, i);
+  // Local: x from the shelter's left - 2, y from its roof's top (g - 42).
+  const at = (x: number, y: number, c: string) => dot(g, x + 2, y, c);
+  // The back wall: tarred boards, their joints, darker toward the foot.
+  for (let y = 7; y < 42; y++) for (let x = 7; x < w - 7; x++) at(x, y, (x - 7) % 5 === 4 ? L(0) : y > 36 ? L(0) : hash4(x >> 2, y >> 3, 2, 84) < 0.15 ? L(2) : L(1));
+  // The notice board's frame (its sheet is drawn over it, lit after dark).
+  for (let y = 11; y < 27; y++) for (let x = 9; x < w - 9; x++) if (y === 11 || y === 26 || x === 9 || x === w - 10) at(x, y, y === 11 || x === 9 ? L(3) : L(0));
+  // The posts, lit down their left, and a brace from each to the roof's beam.
+  for (const px of [4, w - 7])
+    for (let y = 6; y < 42; y++) {
+      at(px, y, L(3));
+      at(px + 1, y, L(2));
+      at(px + 2, y, L(0));
+    }
+  for (let k = 0; k < 6; k++) {
+    at(7 + k, 12 - k, L(2));
+    at(w - 8 - k, 12 - k, L(1));
+  }
+  // The roof: shingles in courses over the eaves, the beam under them lit along its face.
+  for (let y = 0; y < 6; y++)
+    for (let x = -2; x < w + 2; x++) at(x, y, y === 5 ? S(0) : y % 2 === 1 ? S(1) : (x + y * 2) % 4 === 0 ? S(1) : x < 2 ? S(3) : S(2));
+  for (let x = 0; x < w; x++) {
+    at(x, 6, L(2));
+    at(x, 7, L(0));
+  }
+}
 function midtstuen(v: View) {
   const g = END_ROW * TILE;
   const x = 256 * TILE;
-  R(x, g - 40, 6 * TILE, 4, K.shingle);
-  R(x + 4, g - 36, 3, 36, METAL.lampPost);
-  R(x + 6 * TILE - 7, g - 36, 3, 36, METAL.lampPost);
+  if (!seen(x - 4, x + 6 * TILE + 4)) return;
+  prop("shelter", [POLE_TAR, SHINGLES], "midtstuen", 6 * TILE + 4, 42, x - 2, g - 42, shelterFront);
+  // The snow on its roof, the notice board's sheet.
+  R(x - 2, g - 44, 6 * TILE + 4, 2, K.bank);
+  R(x + 4, g - 45, 6 * TILE - 10, 1, K.bank);
   R(x + 10, g - 30, 6 * TILE - 20, 14, mix(P.sail, K.lantern, 0.3));
+  for (let k = 0; k < 5; k++) R(x + 14 + k * 14, g - 27, 9, 8, mix(mix(P.sail, K.lantern, 0.3), INK, 0.12));
   light(x + 10, g - 30, 6 * TILE - 20, 14, "soft");
   void v;
 }

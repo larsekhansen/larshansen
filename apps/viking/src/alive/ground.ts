@@ -598,6 +598,8 @@ export interface Piece {
   sheet?: HTMLCanvasElement;
   sx?: number;
   sy?: number;
+  /** Its runs joined down the rows where a run is the same as the one under it (x, y, w, h, colour), for drawing where there is no page. */
+  rects?: Int16Array;
 }
 
 function work(g: Grain, v: number, m: number, depth: number, c: number): Piece {
@@ -876,11 +878,34 @@ export function custom(key: string, w: number, h: number, at: (x: number, y: num
 }
 const props = new Map<string, Piece>();
 const propCanvas = new Map<Piece, HTMLCanvasElement>();
-/** A prop's piece at world (x, y), its top left: one copy (runs where there is no page). */
+/**
+ * A piece's runs joined down its rows (order 53): a run with the same start, length and colour as the one under it in the row before is
+ * the same rectangle a row taller. The same pixels in fewer rectangles, made once a piece: where there is no page (the tests) a large
+ * prop is drawn so, a wall of brick or plaster being mostly runs that repeat row after row.
+ */
+function rectsOf(p: Piece): Int16Array {
+  if (p.rects) return p.rects;
+  const r = p.runs;
+  const open = new Map<number, number>();
+  const out: number[] = [];
+  for (let i = 0; i < r.length; i += 4) {
+    const key = (r[i] * 32768 + r[i + 2]) * 65536 + r[i + 3];
+    const at = open.get(key);
+    if (at !== undefined && out[at + 1] + out[at + 3] === r[i + 1]) out[at + 3]++;
+    else {
+      open.set(key, out.length);
+      out.push(r[i], r[i + 1], r[i + 2], 1, r[i + 3]);
+    }
+  }
+  return (p.rects = Int16Array.from(out));
+}
+
+/** A prop's piece at world (x, y), its top left: one copy (where there is no page, its runs joined into rectangles: `rectsOf`). */
 export function drawProp(p: Piece, x: number, y: number, w: number) {
   const r = p.runs;
   if (typeof document === "undefined") {
-    for (let i = 0; i < r.length; i += 4) R(x + r[i], y + r[i + 1], r[i + 2], 1, p.ink[r[i + 3]]);
+    const q = rectsOf(p);
+    for (let i = 0; i < q.length; i += 5) R(x + q[i], y + q[i + 1], q[i + 2], q[i + 3], p.ink[q[i + 4]]);
     return;
   }
   let c = propCanvas.get(p);

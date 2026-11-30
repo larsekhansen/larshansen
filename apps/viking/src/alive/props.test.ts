@@ -27,14 +27,15 @@ const P = PALETTE;
 const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
   akershus: ["fire basket", "castle", "hoist"],
-  radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell"],
-  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand"],
+  radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell", "harbour kiosk"],
+  slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand", "storting", "theatre", "university", "statue"],
   holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box"],
-  akerselva: ["log"],
-  ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant"],
+  akerselva: ["log", "station hall", "workshop", "chimney", "dam", "silo", "weaving mill", "smithy", "anvil", "footbridge", "arch bridge", "flume", "chain bridge", "wooden house"],
+  ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant", "trestle", "gate leg"],
   nabolaget: ["lamp old", "plank wall", "rail bars", "post", "tram"],
-  vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant"],
-  korketrekkeren: ["light pole"],
+  vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant", "rose bed", "hedge"],
+  bygdoy: ["boathouse"],
+  korketrekkeren: ["light pole", "shelter"],
   bjorvika: ["site fence", "container"],
   stortinget: ["train"],
   gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship"],
@@ -56,13 +57,17 @@ const OLD: Record<string, string[]> = {
   akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3)],
   radhuset: [...lamp, METAL.castIron, PAINT.ferryWhite, PAINT.ferryShade, PAINT.ferryRed, GLASS.pane, WHITE, INK, METAL.pipe, mix(METAL.pipe, WHITE, 0.35), METAL.rail, PAINT.tbane, mix(PAINT.tbane, WHITE, 0.4)],
   // Since order 52 with the palace as it was drawn flat before (its plaster, the light of its window cornices, its trim, glass, slate,
-  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been.
+  // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been. (Order 53's Stortinget, theatre and
+  // University keep inside these bounds as they are, so their old flat colours, the statues' copper 7 from the paint's teal among them,
+  // were not added: the bound stays the stricter.)
   slottet: [P.iron, PARADE.russ, INK, mix(MASONRY.worn, INK, 0.1), MASONRY.worn, METAL.castIron, FACADE.palace, mix(FACADE.palace, WHITE, 0.4), mix(FACADE.palace, INK, 0.2), PAINT.trim, WHITE, GLASS.farWindow, ROOF.slate, P.woodDark, P.wood, METAL.brass, MASONRY.chimney],
   // The chairlift's chairs as they were before order 32: a red seat lit on top, the hanger, back and footrest in the cable's grey.
   // Since order 52 with the jump as it was drawn flat before (its tower's, the inrun's and the hut's colours: the darkest steel is
   // 8.7 from his helmet, as the jump's deck and lift frame always were).
   holmenkollen: [METAL.lampPost, ICY.rail, mix(ICY.rail, WHITE, 0.4), METAL.wire, ICY.steel, ICY.steelShade, ICY.steelDark, ICY.crust, ICY.groove, PAINT.red, PAINT.redLine, PAINT.trim, GLASS.farWindow, WHITE],
-  // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring.
+  // The river's logs as they were before order 32: bark lit on its top, darker fissures, the sawn ends and a ring. (Order 53's mills,
+  // dam, silo, smithy, bridges, flume and Vaterland's houses keep inside the logs' bounds, so their old flat colours were not added:
+  // Vaterland's ochre house is a paler ochre for it, its old paint 2.2 from a coin's gold.)
   akerselva: [RIVER.log, RIVER.logLight, mix(RIVER.log, INK, 0.25), RIVER.logEnd, RIVER.logRing],
   // Since order 52 with the trains as they were drawn a column at a time (their body, shade, band, doors, the lamp-lit windows, the
   // bogies, the red stripe, the line's roundel and its number): the lit windows are the kit's lamp, 7.7 from the paint.
@@ -70,6 +75,9 @@ const OLD: Record<string, string[]> = {
   ekeberg: [HILL.rail, ...lamp, LAMP, ...tram],
   nabolaget: [...lamp, LAMP, ...tram, PAINT.red, PAINT.redLine, PAINT.trim, PAINT.ochre, PAINT.ochreLine, PAINT.homeDoor, PAINT.homeDoorPanel, METAL.brass, DOORWAY.wood],
   vigelandsparken: [V.iron, mix(P.sail, WHITE, 0.3), P.sailStripe, V.granite, V.graniteLight, V.graniteShade],
+  // Bygdøy's boathouses as they were drawn flat before order 53: red boards, their joints, the white trim, the dark door and the boat's
+  // bow in it, the gable's red and the window's glass.
+  bygdoy: [PAINT.red, PAINT.redLine, PAINT.trim, mix(P.woodDark, INK, 0.3), mix(P.wood, INK, 0.2), ROOF.red, GLASS.pane],
   korketrekkeren: [METAL.lampPost, INK, K.lantern],
   bjorvika: [SITE.fence, WHITE, mix(SITE.fence, SITE.shore, 0.25), SITE.graniteDark, SITE.hut, SITE.hutDark, SITE.hutLight],
   gamlebyen: [METAL.lampPost],

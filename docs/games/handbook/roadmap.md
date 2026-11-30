@@ -1,22 +1,33 @@
 # Roadmap
 
-As of 29 November 2026: order 52 reviewed and merged (PR #100); nothing in flight. Change this file in the same change that makes it wrong.
+As of 30 November 2026: order 53 reviewed and merged (PR #101); nothing in flight. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
-| Date | 29 November 2026 |
-| Last live | Order 52, the palace and the rest, PR #100 (reviewed and merged on 29 November); before it orders 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Date | 30 November 2026 |
+| Last live | Order 53, the places still drawn in rectangles, PR #101 (reviewed and merged on 30 November); before it orders 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 29 % used when order 52 was reviewed on 29 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 32 % used when order 53 was reviewed on 30 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
+**Order 53, the places still drawn in rectangles** (`orders/53-the-places-in-rectangles.md`; ADR 0051 amended), reviewed and merged on
+30 November (PR #101); nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or
+word changed. What order 52's table still marked 2 for being rectangles beside neighbours drawn per pixel, redrawn as pieces kept and copied while
+on the screen from the props kit's new building parts (`alive/building.ts`: walls of plaster, brick, cut stone and concrete; framed, round-headed and
+iron windows; arches, hoods, cornices, columns, a pediment, a balustrade; a mill chimney; a statue, a plain bronze figure on a plinth): Slottet's
+Stortinget (the round hall under its dome), the theatre (paired columns, a pediment, two statues of nobody) and the University (an Ionic portico
+between its wings); all of Akerselva but the wheel and the logs (Nydalen's glass hall, Myrens verksted, the chimneys, the dam, the silo and mill
+house, Hjula veveri, Runesmia, the footbridges, the flume, Aamodt bru, Vaterland's houses, whose roofs and the mill house's had been drawn upside
+down); Bygdøy's halls and boathouses; Rådhuset's ferry terminal; Ekeberg's trestle and stone gate; Korketrekkeren's gap and Midtstuen's shelter;
+Vigelandsparken's rose beds and hedge. Each item, done or not, with its measures: `apps/viking/tools/review/o53/after.md`.
+
 **Order 52, the palace, and the rest of the plain things** (`orders/52-the-palace-and-the-rest.md`; ADR 0051 and 0044 amended), reviewed and merged
-on 29 November (PR #100); nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed.
+on 29 November (PR #100). Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed.
 What order 51 left at 2, redrawn as pieces kept and copied while on the screen: Slottet's palace as the building it is (pale yellow plaster lit
 from the top left, pavilions and the middle standing forward, a rusticated ground floor, framed windows, the cornices, the portico's columns and
 great door, the giant order over the balcony and the pediment with the flagpole on its apex, a low slate roof; every ledge where it was), the
@@ -228,6 +239,12 @@ whether figures stand out there on a phone is still for Lars.
 
 ## Next
 
+Order 53 left (`apps/viking/tools/review/o53/after.md`): none of it seen on a real phone or at speed; whether Stortinget, the theatre and the
+University read as themselves on Karl Johan, the statues as statues of nobody, Akerselva's mills and bridges as the river's old industry (and
+the paler ochre house at Vaterland), Bygdøy's halls as wood and plaster, the kiosk, the trestle, the gully and the shelter, and the roses and
+hedge, are for Lars; the 2s that remain (what is thrown, Akershus's hoist, Gamle Oslo's houses and block) are named with why in its table. The
+page of every figure can be published again (24 new sheets).
+
 Order 52 left (`apps/viking/tools/review/o52/after.md`): none of it seen on a real phone or at speed; whether the palace reads as Slottet, the
 town houses as Karl Johan's, the bronze bells as better than the gold ones (they were the brightest things in the level), the trains' livery
 and boards, and the shots at a glance, are for Lars; Stortinget, the theatre and the University at Slottet left at 2 (public buildings, their
@@ -368,7 +385,7 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
 - The front page references live in `/tmp` and die on reboot.
 - `review.sh` and `frontgate.sh` in [`scripts/`](scripts/) have this session's scratch paths
   written into them: set `S` before using them.
-- The viking suite: under 300 s alone since order 35, about (271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
+- The viking suite: under 300 s alone since order 35, about (253.5 and 258.7 s after order 53, 271.4 and 275.9 s for `origin/main` the same hour, 557 tests: a prop's runs joined into rectangles where there is no page; 271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
   it was 362.7 s that morning, 370.5 s after order 34). The reach searches are about 100 s of it and CPU-bound on four cores (Akershus's
   alone 52 s, in the kit's physics); the reduced-motion test about 70 s in company. A new test that draws every level should share a
   walk or a recorder already made (`render/fields.ts`: `areaRecorder`, `ANY_METHOD`).

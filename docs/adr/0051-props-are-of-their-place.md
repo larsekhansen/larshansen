@@ -124,3 +124,32 @@ and the brown cheese by their own frames. What was decided with it:
   them, not all (a lit row reads as the paint).
 - **What is thrown keeps its size.** The bolt now reads as a bolt (a head on a threaded shank); the stone and the cone, four to six pixels
   inside a two-pixel outline, have no room for more than their shape and a lit side: said, and left, as the order allowed.
+
+## The places in rectangles (order 53, 30 November 2026)
+Order 53 (`docs/games/orders/53-the-places-in-rectangles.md`) redrew, by these rules, the level set pieces order 52's table still marked 2
+because they were rectangles beside neighbours drawn per pixel (`apps/viking/tools/review/o53/after.md`): Slottet's Stortinget, theatre and
+University; Akerselva's T-bane glass at Nydalen, Myrens verksted, the chimneys, Nydalsdammen, Bjølsen's silo and mill house, Hjula veveri,
+Runesmia and its anvil, the footbridges, the flume, Aamodt bru and Vaterland's houses; Bygdøy's halls (Fram's, the Kon-Tiki museum's, the
+viking ship hall and its stepped gable) and its boathouses; Rådhuset's ferry terminal; Ekeberg's trestle and the stone gate's legs;
+Korketrekkeren's gap and Midtstuen's shelter; Vigelandsparken's rose beds and the courtyard's hedge. Every ledge and door where it was. What
+was decided with it:
+- **The props kit has building parts** (`apps/viking/src/alive/building.ts`, in `feel`'s file): walls (plaster, brick in courses, cut stone,
+  concrete with its weather), windows (framed, round-headed or an iron frame of small panes), hoods, small pediments, arches, cornices,
+  columns with their capitals and bases, a pediment, a balustrade, a mill chimney and a statue. They paint into a level's own piece; the
+  level keeps and copies it. The palace and the town houses of order 52 keep their own drawing (their pictures are as they were).
+- **A statue is a plain bronze figure on a plinth**: nobody's likeness, no name on it (the theatre's two; the old drawing's comment named
+  two real people and no longer does).
+- **A level's old flat colours go into the props test's table only where its new props need the old bound**: Slottet's public buildings
+  and Akerselva's industry keep inside the stricter bounds as drawn, so theirs were not added (Stortinget's old copper would have let a
+  colour come within 7.3 of the paint's teal); Bygdøy, which had no props, has its boathouses' old colours, as the rule needs a table for
+  every level that draws a prop. Vaterland's ochre house is a paler ochre: its old paint was 2.2 from a coin's gold, with a coin in front.
+- **Scenery of the ground's own material is not a prop**: Korketrekkeren's gully of snow is painted once as a piece (`custom` from the
+  textured set's module) and copied; the props test's calm bound is for things.
+- **A large wall that never changes is a piece of its own** (Bygdøy's halls' walls, `wallPiece` in `levels/bygdoy.ts`): outside a browser a
+  kept strip draws its whole drawing once for every strip, and the walls' finer texture made the viking suite some 15 s slower; as a piece
+  each is drawn once a view there, and the ships stay in their strips over them. Where there is no page a prop's runs are drawn joined down
+  its rows (`rectsOf` in `alive/ground.ts`). The pictures are the same either way.
+- **A light behind a nearer building shows through it after dark** (a light is drawn at the end of its pass): Stortinget now ends where the
+  town house by Spikersuppa begins, so none of its panes is behind that house.
+- **Rådhuset's ferry terminal lights its own windows**: the kit's `pane` drew them (the lights test's `pane props` row at Rådhuset is gone
+  into `terminal`'s).
