@@ -8,9 +8,13 @@ import { GULL, answers, drawAnswers, flock } from "./answers";
 // has since order 13; they are back once he has long gone. Drawn behind the lane by feel's `invasion` hook, which the page calls for
 // every level after its backdrop; the bollards stand clear of the gulls' feet, so the tiles drawn after them do not cover them.
 
-/** The quay's kerb row and the bollards with a gull: the first three along the quay where he walks it from the Opera, and one by the ship. */
+/**
+ * The quay's kerb row and the bollards with a gull: two along the quay under the Opera's roof, which he comes down past and walks; the
+ * others have a coin, an enemy or a bench beside or over them, or a glammed gull flying over (a bird beside a coin could be taken for
+ * something to take, a gull under a glammed one for its likeness).
+ */
 const KERB = 16;
-const BOLLARDS = [22, 40, 58, 184];
+const BOLLARDS = [13, 49];
 
 const LIST = answers(
   "langkaia",

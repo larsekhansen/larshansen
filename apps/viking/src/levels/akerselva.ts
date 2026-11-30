@@ -1059,7 +1059,7 @@ const bankPlants = (c0: number, c1: number) => {
   return out;
 };
 const SILL_PIGEONS = flock("pigeons on Hjula's sills", PIGEON, [
-  { x: HJ.x0 + 28 + 4, y: HJ.top + 54 + 20, facing: -1 },
+  { x: HJ.x0 + 48 + 4, y: HJ.top + 54 + 20, facing: -1 },
   { x: HJ.x0 + 108 + 4, y: HJ.top + 54 + 20, facing: 1 }
 ]);
 const BANKS = [
