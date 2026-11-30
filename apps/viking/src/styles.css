@@ -593,6 +593,20 @@ body.touch.in-maze .help {
   box-sizing: border-box;
 }
 
+/*
+ * Every card in the game's grain (order 57: the site's cream card, a hairline and a soft round corner, over a world drawn per pixel): a
+ * panel of the game's own, its corners square, an edge two pixels of the ink (its one-pixel border, then one more inside it), and
+ * inside the edge a bevel two pixels wide, lit along its top and left and in a warm shade along its foot and right, as the game lights
+ * everything from the top left. All drawn inside the card's own border box (inset shadows), so nothing in it moves: no word, no button,
+ * no margin; its words keep their cream. The edge reads on white snow and sky, where the hairline was lost. The maze's cards in this
+ * page are cards too and have it. To undo, take this out.
+ */
+.card {
+  border-color: #1f1a17;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #1f1a17, inset 2px 2px 0 1px #ffffff, inset -2px -2px 0 1px #e2d5bd, 0 6px 24px rgba(31, 26, 23, 0.22);
+}
+
 /* A level's end counts what he took with the game's own pictures beside the words (order 41): the bracteate, the skilling. Each hangs
    to the left of its line, taking no room from it (its width and gap given back by the margin), so no line wraps where it did not. */
 #finish-gold::before,
