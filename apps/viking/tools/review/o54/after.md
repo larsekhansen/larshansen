@@ -19,10 +19,10 @@ kinds (`alive/answers.ts`, in `feel`'s file), registered and drawn in the level'
 
 | Level | What answers him now | How it reads | Its strip (`strips/final/`) |
 |---|---|---|---|
-| Holmenkollen | **Snow off the spruces** behind the path: passing one, or landing near it, it lets go of the snow on its middle tiers, a dozen flakes in the snow's white and shade falling through its needles to its foot (a clump at first, breaking to flakes); again once he has been away five seconds. **Snow off the old spruce's branches** (the map's ledges up to the nook): landing on one shakes its snow down. **His footprints in the path's snow**: a dent of the snow's own shade every stride, both feet where he lands, the last forty kept; none on the ice | the place he walks through keeps his passing; a winter forest's own sound picture | `holmenkollen-shed-1` (the spruce at column 16), `holmenkollen-shed-2` (at 76), `holmenkollen-shed-old` (landing on the old spruce's branch, staged: the route does not climb it), `holmenkollen-prints-1` |
+| Holmenkollen | **Snow off the spruces** behind the path: passing one, or landing near it, it lets go of the snow on its middle tiers, a dozen flakes in the snow's white and shade falling through its needles to its foot (a clump at first, breaking to flakes); again once he has been away five seconds. **Snow off the old spruce's branches** (the map's ledges up to the nook): landing on one shakes its snow down. **His footprints in the path's snow**: a dent of the snow's own shade every stride, both feet where he lands, the last forty kept, each a copy of a piece (as rectangles, two a print, they cost 52 a frame with the snow falling); none on the ice | the place he walks through keeps his passing; a winter forest's own sound picture | `holmenkollen-shed-1` (the spruce at column 16), `holmenkollen-shed-2` (at 76), `holmenkollen-shed-old` (landing on the old spruce's branch, staged: the route does not climb it), `holmenkollen-prints-1` |
 | Akershus | **Jackdaws on the merlons** of three wall walks (the outer wall, the wall by the gate, the inner wall), three each: they sit and peck now and then, lift off one after another as he comes along the walk within 40 px or lands near them, fly off away from him, and are back eight seconds after he has gone. **Grass in the joints at the merlons' foot and in the ward** bends aside from his middle as he walks through and springs back past upright | the fortress's own small crows; ramparts with grass | `akershus-flock-1` to `-3`, `akershus-stems-1` to `-4` |
 | Korketrekkeren | **Powder off the run's bank** at its three bumps and four bends: thrown up and back the way he came as the sledge goes by, settling (none within two tiles of a low branch, which hurts). **Coal tits on the old fence's posts** below the run lift off as he comes past and are back once he has long gone | a sledge run's spray; the spruce forest's small bird | `korketrekkeren-shed-1`, `korketrekkeren-flock-1` |
-| Vigelandsparken | **Petals off the rose beds**: passing a bed, it lets four go in its lighter pinks (never its deep red, nor near the warning's), fluttering down behind him the way he came and lying on the gravel five seconds. **Sparrows on the courtyard's hedge** lift off as he comes through and come back | the rose garden in summer; the park's sparrows | `vigelandsparken-shed-1`, `vigelandsparken-flock-1` |
+| Vigelandsparken | **Petals off the rose beds**: passing every other bed, it lets three go in its lighter pinks (never its deep red, nor near the warning's), fluttering down behind him the way he came and lying on the gravel three seconds (four off every bed lying five seconds cost 48 rectangles a frame where the order allows 40). **Sparrows on the courtyard's hedge** lift off as he comes through and come back | the rose garden in summer; the park's sparrows | `vigelandsparken-shed-1`, `vigelandsparken-flock-1` |
 | Bygdøy | **The rope barriers round the Oseberg ship**: a rope he brushes past on the floor under it, or lands by, swings (its sag deepening and easing three or four times over a second and a half) and hangs still again. The ropes are drawn over the ship hall's wall piece now, not in it, each from the same sine | a museum's velvet rope; the one thing on the hall's floor | `bygdoy-rope-1` |
 | Nordmarka | **The ferns at the trees' feet** (each tree's four fronds, now with leaflets on every other row, a tone lighter) bend aside as he walks through them in his headlamp and spring back. **Rings on the bog's pools** where he lands on the bank by one | the forest floor under the lamp; the marsh | `nordmarka-stems-1`, `nordmarka-ripple-1` |
 | Rådhuset | **Sparrows on the square's lamps' hats** (at columns 12, 46, 66) and **pecking on the promenade** (two little flocks) lift off as he comes by and come back. Rings on the harbour where he lands on the quay's edge were tried and taken out: the ferry lies at the quay's edge and the harbour's own sparkle covers its surface, and they did not read (`shots/tried/`) | Rådhusplassen's small birds | `radhuset-flock-1` to `-3` |
@@ -32,7 +32,8 @@ Each strip: thirteen frames, every sixth step, from 18 steps before the route se
 passes, after), cropped round the answer at four times (four screen pixels an art pixel, 96 x 60 art pixels a frame), by day (`day/`), with
 reduced motion (`reduced/`: the still) and, for the three levels whose own sky is not the day's, under it (`own/`: Nordmarka's twilight,
 Korketrekkeren's evening, Gamlebyen's night); each in place at 390 x 844 at its middle moment (`shots/inplace-day/`, `inplace-own/`,
-`inplace-reduced/`). Sheets of chosen frames: `shots/sheet-*.png`.
+`inplace-reduced/`). The strips are in `shots/strips/` too, and each answer's sheet (frames 0, 2 ... 12 of its strips by day, with reduced motion and under
+its own sky) is `shots/sheet-<level>-<kind>-<n>.png`; what was tried and taken out is in `shots/tried/`.
 
 **The rules, and how each is held:**
 
@@ -103,10 +104,24 @@ in `o54/main` with the checkout's `node_modules` copied in, built into `o54/dist
 - **tsc**: clean inside `apps/viking`, `apps/landing`, `apps/iron-maze`, `packages/maze` and `packages/pixelkit`, and from the repository's
   root with the workspace's TypeScript 5.9.3 on each (`-p`).
 - **Build**: `bun run build` at the root clean (every app).
-- **Tests**: `packages/pixelkit` 157, `packages/maze` 264, `apps/landing` 18 pass, 0 fail; `apps/viking`: SUITE.
-- **Sizes**: the first script **56,012 to FIRST bytes** by GNU gzip of the built file (the chunks' hashed names it carries; nothing of order 54's
-  drawing is in it: `alive/answers.ts` is in `feel`'s file, each level's list in its own). Grown: GROWN.
-- **Cost a frame**: PERF.
+- **Tests**: `bun test` green in all four: `packages/pixelkit` 157, `packages/maze` 264, `apps/landing` 18, `apps/viking` 562 pass, 0 fail
+  (557 on origin/main: `alive/answers.test.ts` four, `render/reduced.test.ts` one). Every new test shown to fail on a planted fault (item 2).
+- **Sizes**: the first script **56,012 to 56,010 bytes** by GNU gzip of the built file (`gzip -c` of the root build's, as every order has
+  measured it; its raw length the same, 138,474: only the chunks' hashed names it carries changed; nothing of order 54's drawing is in it:
+  `alive/answers.ts` is in `feel`'s file, each level's list in its own; builds on the way measured 56,007 to 56,018 by the names alone).
+  Grown (GNU gzip of each file, origin/main to the branch): `feel`'s file 54,703 to 58,487 (+3,784: the answers' kinds, the birds, the
+  grass), Akershus's 8,394 to 8,755 (+361), Vigelandsparken's 10,582 to 10,844 (+262), Korketrekkeren's 9,834 to 10,079 (+245), Rådhuset's
+  8,728 to 8,971 (+243), Gamlebyen's 20,037 to 20,269 (+232), Holmenkollen's 9,311 to 9,540 (+229), Nordmarka's 12,706 to 12,886 (+180),
+  Bygdøy's 14,319 to 14,408 (+89), `?debug`'s 6,949 to 6,966 (+17: a strip's frame size and its trigger at a world x); every other file
+  within 8 bytes (its imports' hashed names).
+- **Cost a frame** (`tools/glance/perf.ts` at 390 x 844 on both builds, 212 places: every walk place of the eight levels by day and under
+  its sky, and every answer's place in place at its middle moment, by day and under its sky): **no place draws more than 18 rectangles more**
+  (Vigelandsparken's sparrows flying off over petals on the path, +18; snow off Holmenkollen's first spruce with prints behind him, +12;
+  Korketrekkeren's powder, +12; Vigelandsparken's petals falling, +12; the old spruce's branch, +10); 181 places draw the same, 24 fewer
+  (Nordmarka 41 to 72 fewer at every place: its ferns are copies now where they were rectangles). Copies a frame: at most +21 (Gamlebyen's
+  weeds, each tuft a copy), +0 to +20 elsewhere. Two places first measured over the order's +40 (Holmenkollen's snow with prints as two
+  rectangles each, +52; Vigelandsparken's sparrows over four petals off every bed lying five seconds, +48) were mended before the last
+  measure: a print is a copy of a piece, every other bed lets three petals go that lie three seconds. Nothing is drawn at rest but copies.
 - **Pictures of every level** (`walkdiff.py`): the walk (every level every 22 columns at 390 x 844, by day and under its sky) from both
   builds, 380 pictures each: **320 byte-identical**; the 60 that differ (by day and under the sky alike), each where an answer stands:
   Akershus columns 22 to 110 (the grass on the wall walks and in the ward, the jackdaws on the merlons), Gamlebyen 22 to 88 (the weeds),
@@ -123,7 +138,10 @@ in `o54/main` with the checkout's `node_modules` copied in, built into `o54/dist
   `figures-before/`): 176 sheets where there were 170. **New** (6): `answer-jackdaw`, `answer-sparrow`, `answer-coal tit`, `answer-grass`,
   `answer-fern`, `answer-rope`. **Changed**: none (the other 170 byte-identical); in `figures.json` the six and their states in both languages.
 - **Reduced motion**: nothing new moves (`render/reduced.test.ts` part 8, and the scenery walk, which draws the answers at rest).
-- **The suite's time**: TIME.
+- **The suite's time** (`suite.sh`: the branch and origin/main in turn, alone, nothing else running): the branch 264.9 and 260.8 s, origin/main
+  262.6 and 265.0 s the same hour, 562 tests against 557: about the same (the order allowed 5 s more). The new tests cost about 4 s alone (the
+  routes walked with the answers, 3.3 s); the first version, which walked every route twice and drew every level whole for its colours,
+  cost 18 s and was made cheaper before the measure.
 
 ## For Lars to judge
 
@@ -155,4 +173,8 @@ in `o54/main` with the checkout's `node_modules` copied in, built into `o54/dist
 - **Not taken**: a window or lamp that warms as he passes after dark (a light that changes with where he is would need the lights' census and
   colours asked again, ADR 0054); a flag stirred by his dash (a level's flags are the checkpoints, which answer him with their tick already);
   a bell that swings more (Rådhuset's already sways and rings while he stands on it); anything in Langkaia (the first script's level).
+- **Which build each picture is from**: the strips and pictures in place were taken from the branch's build of the batch; those of the answers
+  changed after it were taken again from the final build (Korketrekkeren's powder, Nordmarka's rings, Vigelandsparken's petals and sparrows,
+  Holmenkollen's prints, whose picture in place came out byte-identical: a print copied is the same pixels as its two rectangles). The walk was
+  checked the same way (eleven places byte-identical from the final build).
 - **Not checked**: anything at speed, on a real phone, or heard. The pictures at 390 x 844 are at a pixel ratio of 1.

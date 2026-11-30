@@ -671,12 +671,12 @@ fit": a place drawn well can still stand dead when he passes. What answers him t
 is `tools/review/o54/before.md`; what each level has now, `o54/after.md`.
 
 - **The kinds** (`src/alive/answers.ts`, the props kit's, so a level rebuilt keeps them): a branch's snow, a rose bed's petals or a bank's
-  powder let go as he passes or lands near (`shed`; petals flutter down behind him and lie on the path five seconds; powder is thrown up
+  powder let go as he passes or lands near (`shed`; petals, three off every other bed, flutter down behind him and lie on the path three seconds; powder is thrown up
   and back the way he came); small birds sitting on a wall, a ridge, a hedge, a lamp's hat or the ground that lift off as he comes near
   or lands near, fly off away from him, and are back once he has been gone eight seconds (`flock`: a jackdaw, a house sparrow, a coal
   tit, 7 x 4, perched, pecking now and then, wings up and down); tufts of grass, weeds or ferns that bend aside from his middle as he
   walks through and spring back past upright to rest (`tufts` of a `plant`, painted at five leans); his footprints in fresh snow, a dent
-  every stride, both feet where he lands, the last forty kept (`prints`); rings on open water where he lands on the bank by it (`ripples`);
+  every stride, both feet where he lands, the last forty kept, each a copy (`prints`); rings on open water where he lands on the bank by it (`ripples`);
   a museum's rope barrier that swings when he brushes past (`ropes`).
 - **Where**: Holmenkollen (snow off the path's spruces and the old spruce's branches, his prints in the path's snow), Akershus (jackdaws
   on three wall walks' merlons, grass in the joints and the ward), Korketrekkeren (powder off the run's bank at its bumps and bends, coal
