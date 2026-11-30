@@ -688,7 +688,7 @@ is `tools/review/o54/before.md`; what each level has now, `o54/after.md`.
   out every step by `stepAnswers`, which `render/feel.ts`'s step calls with the play; the drawing is a function of that memory and the
   clock, so a stepped picture after N steps shows what N steps left. A level begun again starts them at rest. Nothing draws a random
   number (where a flake starts and how a bird flies is a hash of the answer and its number). `alive/answers.test.ts` plays every level's
-  route with them stepped and drawn every step against a run without them, step for step.
+  route and holds the play's state the same after the answers are stepped and drawn as before, every step.
 - **Nothing reads as a danger, a thing to take or a tell.** No colour near the warning red, the paint, a coin's copper or gold, the use
   cyan, the bosses' violet, the calm pale or his own by day, nor near the warning red, the paint or a coin under the level's own sky (a
   sparrow's warm chestnut came within 6 of a skilling's copper: it is a greyer brown), none near a neon; the place's own colours (its snow,

@@ -1334,10 +1334,11 @@ retuned: no route, box, frame count, speed, timing, heart, enemy placement or wo
   Gamlebyen. Bygdøy's rope barriers in the ship hall are drawn over the hall's wall piece now, not in it. Langkaia has none of its own (the
   first script's level). Gamlebyen has no dust or rings (its closing walls' and sinking stone's and serpent's warnings look so),
   Korketrekkeren no powder by its low branches.
-- **Held by tests**: `alive/answers.test.ts` (each fires on its cause and not before, and stops; every level's route played with them
-  stepped and drawn plays as without them, step for step, with no random number drawn; their colours off every role by day and off the
+- **Held by tests**: `alive/answers.test.ts` (each fires on its cause and not before, and stops; along every level's route the play's state
+  is the same after the answers are stepped and drawn as before, every step, so a run with them is a run without them, and no random number
+  is drawn; their colours off every role by day and off the
   warning red, the paint and what he takes under the level's own sky, off the neons; each shown to fail on a planted fault: a flock that
-  never comes home, a write to his speed, a jackdaw in the warning red); `render/reduced.test.ts` part 8 (each staged with reduced motion:
+  never comes home, a write to his speed on landing, a jackdaw in the warning red); `render/reduced.test.ts` part 8 (each staged with reduced motion:
   still, a flock gone and back, a print that stays; shown to fail on a stem bending and a flock flying with reduced motion).
 - **Looking at one**: `?debug&strip` takes `cw`, `ch` (a frame's size in screen pixels) and the trigger `on=x:<world x>` (`src/debug.ts`);
   `o54/bin/stripplan.ts` finds where each level's route first sets each answer off and writes the strips' addresses.

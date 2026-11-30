@@ -6,8 +6,9 @@ import { frame, stamp, type Frame } from "./frames";
 import { hash } from "./ground";
 
 // What answers him (order 54): small things of a place that stir, fall, lift off or keep a mark because he came by: snow
-// off a spruce's laden branch, small birds lifting off a wall, grass and ferns bending aside as he walks through, his
-// footprints in fresh snow. Of the place, small, natural and unhurried (ADR 0058's calm side); nothing in the warning red,
+// off a spruce's laden branch, a rose bed's petals, powder off a sledge run's bank, small birds lifting off a wall, grass and
+// ferns bending aside as he walks through, his footprints in fresh snow, rings on water where he lands by it, a museum's
+// rope barrier swinging. Of the place, small, natural and unhurried (ADR 0058's calm side); nothing in the warning red,
 // a coin's copper or gold, the paint or any role's colour (ADR 0044), and nothing that moves like a tell (ADR 0040).
 //
 // They read the play and never write it. What each remembers (when it let go, where the prints are, how far a stem
@@ -20,8 +21,8 @@ import { hash } from "./ground";
 // (a flock that lifts is gone at once, and back at once once he has long gone), no stem bends, and a print appears
 // where his foot came down and stays. Nothing flickers.
 //
-// Cheap: at rest every answer is copies of pieces painted once (a perched bird, a tuft upright); what moves is a few
-// rectangles while it moves (flakes, prints). A level registers its answers (`answers`) and draws them in its art's
+// Cheap: at rest every answer is copies of pieces painted once (a perched bird, a tuft upright, a rope); what moves is a
+// few rectangles while it moves (flakes, rings, prints). A level registers its answers (`answers`) and draws them in its art's
 // `back` and `front` (`drawAnswers`), each where it stands, only while it is on the screen.
 
 /** Behind the lane with the street's backdrop (a branch, a wall's top, a tuft at the lane's edge), or over the tiles (prints in the ground). */
