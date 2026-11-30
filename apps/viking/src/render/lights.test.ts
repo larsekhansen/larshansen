@@ -1,14 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { skyFor, type SkyName } from "@larshansen/pixelkit/oslo";
 import { ROLES } from "@larshansen/pixelkit/palette";
-import { fresh, type Progress } from "../game/progress";
-import { BUILT, ORDER, loadLevel } from "../levels/index";
-import { kartDef } from "../levels/kart";
-import { kartArt } from "../levels/kartArt";
-import type { LevelDef } from "../levels/types";
-import "./feel";
+import { BUILT } from "../levels/index";
 import { deltaE, parseColour } from "./fields";
-import { census, colourOf, type Lit } from "./lightcensus";
+import { colourOf, type Lit } from "./lightcensus";
 
 // After dark every light is lit, and nothing else glows (order 32, ADR 0054; DESIGN's "Lights after dark").
 //
@@ -234,27 +228,38 @@ const NAMED: Record<string, string> = {
 /** Lights that are the glamour's own: neon is the invaders' (ADR 0050), and these are theirs. */
 const GLAMOUR_OWN = new Set(["neon levels/encore", "tube levels/encore", "lights levels/encore", "beamLight levels/encore", "encoreStop levels/kartArt", "invasion alive/invasion", "billboard alive/invasion", "saunaNeon alive/invasion", "welder levels/bjorvika"]);
 
-async function scenes(): Promise<{ name: string; def: LevelDef }[]> {
-  const all: Progress = { ...fresh(), cleared: [...ORDER], best: Object.fromEntries(ORDER.map((id) => [id, 60000])) };
-  const out = [];
-  for (const st of BUILT) out.push({ name: st.id, def: await loadLevel(st.id) });
-  out.push({ name: "encore", def: await loadLevel("encore") });
-  out.push({ name: "kart", def: kartDef(fresh(), kartArt) }, { name: "kart (every rune)", def: kartDef(all, kartArt) });
-  return out;
-}
-const night = skyFor(new Date(2026, 0, 15, 12), "night");
-/** A scene's own sky (Langkaia and the map, which follow the clock, at night). */
-const own = (def: LevelDef) => skyFor(new Date(2026, 0, 15, 12), (def.sky === "winterday" ? "day" : (def.sky ?? "night")) as SkyName);
+/** Every scene: the sixteen levels, the encore, and the line map with no runes and with every rune. */
+const SCENES = [...BUILT.map((st) => st.id), "encore", "kart", "kart (every rune)"];
 
+/**
+ * Every scene's lights at night and under its own sky, counted in workers side by side (`lights.worker.ts`, order 56): drawn on this
+ * thread, the census left every test after it in the suite slower (the reduced-motion test by about 10 s), by what the kit's drawing
+ * had been through here; in a worker of its own it leaves nothing behind. Kept in the scenes' order.
+ */
 const found = new Map<string, Lit[]>();
 async function lit(): Promise<Map<string, Lit[]>> {
-  if (!found.size)
-    for (const { name, def } of await scenes()) {
-      const at = [...census(name, def, night)];
-      // Under its own sky too, where that is not the night: what a level draws can change with it (Gamlebyen's dawn, the snow).
-      if (def.sky && def.sky !== "night") at.push(...census(name, def, own(def)));
-      found.set(name, at);
-    }
+  if (found.size) return found;
+  const got = new Map<string, Lit[]>();
+  const queue = [...SCENES];
+  const n = Math.min(4, navigator.hardwareConcurrency || 4, queue.length);
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      const w = new Worker(new URL("./lights.worker.ts", import.meta.url).href);
+      try {
+        for (let name = queue.shift(); name; name = queue.shift()) {
+          const lits = await new Promise<Lit[]>((done, fail) => {
+            w.onmessage = (e: MessageEvent<{ name: string; lits: Lit[] }>) => done(e.data.lits);
+            w.onerror = (e) => fail(e);
+            w.postMessage({ name });
+          });
+          got.set(name, lits);
+        }
+      } finally {
+        w.terminate();
+      }
+    })
+  );
+  for (const name of SCENES) found.set(name, got.get(name)!);
   return found;
 }
 
