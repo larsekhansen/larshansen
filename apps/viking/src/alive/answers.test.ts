@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
@@ -11,7 +12,8 @@ import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
 import { ANY_METHOD, deltaE, parseColour, skyOf, tinted, type Rgb } from "../render/fields";
 import { drawTiles } from "../render/tiles";
-import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, answersOf, drawAnswers, forgetAnswers, resetAnswers, stepAnswers, type Answer } from "./answers";
+import "./langkaiaanswers";
+import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, CHEER_STEPS, answersOf, drawAnswers, forgetAnswers, resetAnswers, stepAnswers, type Answer } from "./answers";
 
 // What answers him (order 54, `alive/answers.ts`). For every answer of every level:
 // 1. it fires on its cause (he comes by, walks through it, lands by it) and on nothing else, and it stops (comes to rest, or its
@@ -24,8 +26,11 @@ import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, answersO
 //    where it is in the place's own colour there (snow off a spruce), it is held off his and the calm pale as the place is.
 // With reduced motion each is held by `render/reduced.test.ts` (part 8): still, or a single change of state, never flickering.
 
-/** The levels that have answers, and none other (Langkaia is the first script's level: what it draws costs every visitor). */
-const WITH = ["akershus", "radhuset", "holmenkollen", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "gamlebyen"];
+/**
+ * The levels that have answers, and none other: order 54's eight and order 55's six (Østensjøvannet, Ekeberg, Akerselva, Slottet, and
+ * Langkaia's gulls, which live in feel's file: it is the first script's level, and what its own file draws costs every visitor).
+ */
+const WITH = ["akershus", "radhuset", "holmenkollen", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "gamlebyen", "ostensjovannet", "ekeberg", "akerselva", "slottet", "langkaia"];
 
 const optsFor = (def: LevelDef) => ({ pole: ORDER.indexOf(def.id) > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: def.rune > 10 });
 const routeOf = (id: string): Move[] => (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`];
@@ -46,6 +51,14 @@ function causeOf(a: Answer, p: Play): { x: number; feet: number; land: boolean }
   if (a.kind === "stems") return { x: a.at[0].x, feet: a.at[0].y, land: false };
   if (a.kind === "ripple") return { x: a.spans[0].x0 - 4, feet: a.spans[0].y, land: true };
   if (a.kind === "rope") return { x: (a.spans[0].x0 + a.spans[0].x1) / 2, feet: a.spans[0].y + 12, land: false };
+  if (a.kind === "paddle") return { x: a.at[0].x, feet: a.at[0].y, land: false };
+  if (a.kind === "cheer") {
+    for (let i = 0; i < a.n; i++) {
+      const s = a.spot(i);
+      if (s) return { x: s.x, feet: s.ground, land: false };
+    }
+    throw new Error(`${a.name}: no flag`);
+  }
   // Prints: the first column of the stretch whose ground takes a print, its top.
   for (let c = Math.floor(a.x0 / TILE); c < Math.floor(a.x1 / TILE); c++)
     for (let r = 1; r < p.map.rows; r++) if (a.on.includes(p.map.tileAt(c, r)) && p.map.tileAt(c, r - 1) === ".") return { x: c * TILE + 8, feet: r * TILE, land: false };
@@ -54,7 +67,17 @@ function causeOf(a: Answer, p: Play): { x: number; feet: number; land: boolean }
 
 /** What an answer remembers, as one string: whether it has fired and how. */
 const memory = (a: Answer): string =>
-  a.kind === "shed" ? String(a.at) : a.kind === "flock" ? String(a.lifted) : a.kind === "stems" ? Array.from(a.lean).join() : a.kind === "prints" ? `${a.n}` : a.kind === "ripple" ? Array.from(a.at).join() : Array.from(a.at).join();
+  a.kind === "shed"
+    ? String(a.at)
+    : a.kind === "flock"
+      ? String(a.lifted)
+      : a.kind === "stems"
+        ? Array.from(a.lean).join()
+        : a.kind === "prints"
+          ? `${a.n}`
+          : a.kind === "paddle"
+            ? `${a.out}|${Array.from(a.off).join()}`
+            : Array.from(a.at).join();
 /** At rest at step t: nothing falling, the flock sitting, every stem upright, no ring spreading, no rope swinging (prints stay: that is their answer). */
 const atRest = (a: Answer, t: number) =>
   a.kind === "shed"
@@ -65,7 +88,9 @@ const atRest = (a: Answer, t: number) =>
         ? a.lean.every((l) => l === 0) && a.speed.every((s) => s === 0)
         : a.kind === "prints"
           ? true
-          : a.at.every((at) => at < 0 || t - at >= (a.kind === "ripple" ? RING_STEPS : SWING_STEPS));
+          : a.kind === "paddle"
+            ? !a.out && a.off.every((o) => o === 0)
+            : a.at.every((at) => at < 0 || t - at >= (a.kind === "ripple" ? RING_STEPS : a.kind === "cheer" ? CHEER_STEPS : SWING_STEPS));
 
 /** A recorder of what a drawing does: every rectangle and copy, with its colour; a stand-in canvas that draws nothing. */
 function recording(draw: () => void): string {
@@ -129,11 +154,11 @@ afterAll(() => {
 });
 
 describe("what answers him (order 54)", () => {
-  test("the levels that have answers are these, and every answer has a name; Langkaia has none", async () => {
+  test("the levels that have answers are these, and every answer has a name; Langkaia's are feel's file's, its own file has none", async () => {
     for (const st of BUILT) await loadLevel(st.id);
     const have = BUILT.map((s) => s.id).filter((id) => answersOf(id).length);
     expect(have.sort()).toEqual([...WITH].sort());
-    expect(answersOf("langkaia")).toEqual([]);
+    expect(readFileSync(new URL("../levels/langkaia.ts", import.meta.url), "utf8")).not.toContain("alive/answers");
     for (const id of WITH) for (const a of answersOf(id)) expect(a.name.length).toBeGreaterThan(5);
   });
 

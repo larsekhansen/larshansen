@@ -717,12 +717,20 @@ function marketStall(x: number, y: number) {
       pbox(g, px, 1, 2, 31, H(2));
       pbox(g, px, 1, 1, 31, H(3));
     }
-    // Stockfish hung by their tails from the rail, dried grey-brown, two by two: the tail's fork, the body lit down its left, the head.
-    for (const fx of [8, 12, 30, 34]) {
-      dot(g, fx - 1, 11, tone(SHINGLE, 2)), dot(g, fx + 1, 11, tone(SHINGLE, 2));
-      dot(g, fx, 12, tone(SHINGLE, 1));
-      for (let r = 13; r < 18; r++) dot(g, fx, r, tone(SHINGLE, 3)), dot(g, fx + 1, r, tone(SHINGLE, r < 15 ? 2 : 1));
-      dot(g, fx, 18, tone(SHINGLE, 1)), dot(g, fx + 1, 18, tone(SHINGLE, 0));
+    // Stockfish hung by their tails from the rail, two by two, dried pale (order 55: in the shingle's grey-brown, two pixels wide,
+    // they read as dark sticks against the hall's tarred wall): the tail's fork tied with string, the tail, the body widening and lit
+    // down its left, its far side in shade, the head down, darker.
+    const F = (i: number) => tone(CANVAS, i);
+    // Clear of the barrel and the basket, which hid the left pair's heads.
+    for (const fx of [19, 23, 31, 35]) {
+      dot(g, fx, 11, tone(SHINGLE, 1));
+      dot(g, fx - 1, 12, F(2)), dot(g, fx + 1, 12, F(2));
+      dot(g, fx, 13, F(1));
+      dot(g, fx, 14, F(2)), dot(g, fx + 1, 14, F(1));
+      for (let r = 15; r < 18; r++) dot(g, fx - 1, r, F(2)), dot(g, fx, r, F(2)), dot(g, fx + 1, r, F(r < 16 ? 1 : 0));
+      // The head, hung down: the gill's line, an eye, the mouth open at the bottom.
+      dot(g, fx - 1, 18, F(1)), dot(g, fx, 18, tone(SHINGLE, 0)), dot(g, fx + 1, 18, F(0));
+      dot(g, fx - 1, 19, F(1)), dot(g, fx + 1, 19, F(0));
     }
     // The counter: boards, the near one in shade under the goods; a barrel with its hoops, a basket.
     pbox(g, 3, 24, 42, 8, H(2));

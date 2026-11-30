@@ -287,6 +287,8 @@ function gondola(at: { x: number; y: number }) {
 
 /** The bells' bronze, a little gone toward olive: its shadow, its shade, its face, its light. */
 const BELL_BRONZE: Stuff = { name: "bell bronze", ramp: [mix("#6b5a3c", INK, 0.35), "#6b5a3c", "#857552", mix("#857552", "#c8c0a0", 0.35)] };
+/** Worn bronze catching the light: a cool pale, 12 off a coin's glint (a warmer one comes within 10). */
+const BELL_SHINE = "#dcd8cc";
 /** Their yokes' oak and iron. */
 const YOKE: Stuff = { name: "bell yoke", ramp: [mix(P.woodDark, INK, 0.35), P.woodDark, mix(P.woodDark, METAL.chain, 0.3)] };
 /** How large each note's bell is: its height and its lip's half-width. */
@@ -328,6 +330,9 @@ function bellShape(x: number, y: number, w: number, note: number, swayOn: boolea
         if (r === 2 || r === bh - 3) c = u < 0.85 ? B(3) : B(1);
         if (r === 3 && bh > 10 && u > 0.15 && u < 0.85) c = (i + r) % 2 ? B(1) : B(2);
         if (r === bh - 1) c = u < 0.2 ? B(2) : B(0);
+        // Order 55: the shine of bronze worn bright, two pixels down the shoulder and two along the sound bow on the lit side, where the
+        // light catches it (the bells were the level's brightest things in gold; in bronze they stood dull against the sky).
+        if (((r === 1 || r === 2) && i === a + 1) || (r === bh - 3 && (i === a + 1 || i === a + 2))) c = BELL_SHINE;
         dot(g, i, 5 + r, c);
       }
     }

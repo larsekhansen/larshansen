@@ -754,11 +754,13 @@ function roseGarden() {
  * behind him onto the gravel, where they lie three seconds; in its lighter pinks (not its deep red, nor anything near the warning's); sparrows on the courtyard hedge's top lift off as he comes through and are back
  * once he has long gone. The hedge's top is uneven (`hedgeFront`): each sparrow stands on it where it is.
  */
-const PETALS = [V.roseLight, mix(V.roseLight, WHITE, 0.3)] as const;
+// Order 55: a petal two pixels long, four off a bed, lying four seconds, the lighter of them the bed's own mid pink (one pixel of its
+// lightest pinks on the gravel was not seen at a phone's size); still never the deep red nor anything near the warning's.
+const PETALS = [mix(V.rose, V.roseLight, 0.55), V.roseLight] as const;
 const hedgeTip = (x: number) => ((x * 7) % 5 === 0 ? 0 : (x * 3) % 4 === 0 ? 1 : 2);
 const ANSWERS = answers("vigelandsparken", [
   // Every other bed, three petals each, lying three seconds: a rose garden's worth on the path cost fifty rectangles a frame.
-  ...Array.from({ length: Math.ceil((134 * TILE - 114 * TILE) / 28) }, (_, k) => 114 * TILE + k * 28).map((x) => shed(`petals off the rose bed at ${x}`, x + 1, FLOOR - 8, 12, FLOOR, PETALS, { n: 3, reach: 6, sway: 1, rows: 4, fall: 0.16, drift: 0.35, rest: true, life: 180 })),
+  ...Array.from({ length: Math.ceil((134 * TILE - 114 * TILE) / 28) }, (_, k) => 114 * TILE + k * 28).map((x) => shed(`petals off the rose bed at ${x}`, x + 1, FLOOR - 8, 12, FLOOR, PETALS, { n: 4, reach: 6, sway: 1, rows: 4, fall: 0.16, drift: 0.35, rest: true, life: 240, size: 2 })),
   flock(
     "sparrows on the courtyard's hedge",
     SPARROW,

@@ -24,7 +24,7 @@ import { plankDoor as plankDoor2, tile as textured, type Grain } from "../alive/
 import { STORY } from "../game/story";
 import { overTheDark } from "../alive/glamour";
 import { signBoards } from "../alive/invasion";
-import { answers, drawAnswers, plant, ripples, surfaces, tufts } from "../alive/answers";
+import { answers, drawAnswers, plant, tufts } from "../alive/answers";
 
 // Level 7, rune N: Nordmarka. A summer night in the forest north of the city, from the end of line
 // 5 at Sognsvann. Under the spruces the dark shows only what his headlamp lights; lit windows, the
@@ -404,10 +404,10 @@ function undergrowth(x: number, foot: number, seed: number) {
   if (seed % 3 === 0) for (let k = 0; k < 3; k++) R(x + 12 + k * 2, foot - 3, 1, 1, mix(PAINT.tbane, INK, 0.3));
 }
 const FERNS = [0, 1, 2, 3].map((s) => plant(`a fern ${s + 1}`, [0, 1, 2, 3].map((k) => ({ dx: -4 + k * 3, h: 4 + ((s + k * 3) % 4), leaf: true })), [mix(PLANTS.leaves, INK, 0.25), PLANTS.leaves, PLANTS.leavesShine], "fern"));
-/** And the bog's open water rings where he lands by it (the marsh's pools, in their own dark water's lighter tones). */
+// The bog's pools had rings where he landed by them (order 54); order 55 took them out: on a phone's screen, in the forest's dark with
+// his headlamp turned the way he goes on, they were not seen at all (`tools/review/o55/second-look.md`).
 const ANSWERS = answers("nordmarka", [
-  ...[0, 1, 2, 3].map((s) => tufts(`ferns at the trees' feet ${s + 1}`, FERNS[s], TREES.filter((tr) => tr.i % 4 === s).map((tr) => ({ x: tr.x - 14 + 4, y: tr.foot })))),
-  ripples("rings on the bog's pools", surfaces(MAP, "w"), [mix(FOREST.bogWater, P.foam, 0.45), mix(FOREST.bogWater, P.foam, 0.3)])
+  ...[0, 1, 2, 3].map((s) => tufts(`ferns at the trees' feet ${s + 1}`, FERNS[s], TREES.filter((tr) => tr.i % 4 === s).map((tr) => ({ x: tr.x - 14 + 4, y: tr.foot }))))
 ]);
 
 /** Sognsvann: the lake at the end of the line, its far shore of spruce, and the station's shelter. */
@@ -1059,9 +1059,6 @@ export const NORDMARKA: LevelDef = {
       // The big spruce at Ullevålseter whose branches go up out of the trees.
       spruce(136 * TILE + 8, G * TILE, 170, 4);
       clearing(v);
-    },
-    front(v) {
-      drawAnswers(ANSWERS, v, "front");
     },
     ground: () => ({ top: FOREST.moss, dot: FOREST.mossLight, fill: P.earth }),
     tile(t, c, r, x, y, m, sky) {
