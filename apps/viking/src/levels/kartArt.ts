@@ -720,10 +720,100 @@ function stationBack(i: number, cleared: boolean, clean: boolean, t: number) {
  * under the end of the viaduct, in view where he stands after the last level: its hull with a row of shields, a carved dragon at
  * the prow and a curl at the stern, its striped sail set on the yard, a lantern at the stern lit after
  * dusk, and its reflection in the fjord. It stays; it is the game's last picture.
+ *
+ * Order 57: it was drawn in rectangles (a hull of one wood a column at a time, square shields, a sail of flat stripes, the prow and the
+ * stern as two-pixel strokes), where Gamlebyen's longships at their quay are drawn per pixel since order 51. Now one piece in their way,
+ * kept and copied: the hull clinker-built (strakes two rows each, each lap in shade, lit on the sunny half, the keel's line curving up
+ * to the stems), round shields with a boss, the sail set and drawing (its stripes lit on the left and shaded to the right, its foot
+ * bellied, its edges roped), the yard and the mast lit down their left, the stays to the stems, a dragon's head at the prow with an
+ * eye and open jaws, the stern's spiral. Where it lies, its size, its bob, its lantern and its reflection are as they were.
  */
+const SHIP_W = 48;
+/** The piece reaches past the hull: the stern's curl 8 to the left, the dragon 10 to the right; the mast's top 32 over the deck. */
+const SHIP_L = 8;
+const SHIP_PW = SHIP_W + 18;
+const SHIP_DECK = 32;
+const SHIP_PH = SHIP_DECK + 9;
+/** The tarred oak, greyed by the weather on its lit side: its keel's dark, a lap's shade, the shade side, the lit side. */
+const OAK = [mix(PALETTE.woodDark, INK, 0.45), mix(PALETTE.woodDark, INK, 0.12), PALETTE.woodDark, mix(PALETTE.woodDark, STONE.light, 0.32)];
+const CARVED = [mix(PALETTE.wood, INK, 0.35), PALETTE.wood, mix(PALETTE.wood, WHITE, 0.25)];
+function shipPixels(): (string | null)[] {
+  const a = new Array<string | null>(SHIP_PW * SHIP_PH).fill(null);
+  // i along the hull from its stern (0) to its prow (SHIP_W - 1); u down from the deck's line (0), negative up.
+  const dot = (i: number, u: number, c: string | null) => {
+    const px = i + SHIP_L;
+    const py = SHIP_DECK + u;
+    if (px >= 0 && px < SHIP_PW && py >= 0 && py < SHIP_PH) a[py * SHIP_PW + px] = c;
+  };
+  const end = (i: number) => Math.abs(i / (SHIP_W - 1) - 0.5) * 2;
+  // The hull: from the sheer (rising toward the stems) to the keel (curving up under them), clinker strakes.
+  for (let i = 0; i < SHIP_W; i++) {
+    const f = end(i);
+    const rise = Math.round(5 * f ** 3);
+    const keel = 7 - Math.round(4 * f ** 2);
+    for (let u = -rise; u < keel; u++) {
+      const lap = (u + rise) % 2 === 1;
+      let c = u === -rise ? OAK[3] : u === keel - 1 ? OAK[0] : lap ? OAK[1] : i < SHIP_W / 2 ? OAK[3] : OAK[2];
+      if (u === -rise + 1 && !lap) c = OAK[2];
+      dot(i, u, c);
+    }
+  }
+  // The stems: the prow rises into a dragon's neck and head (to the right, out to sea), the stern into a spiral.
+  for (let k = 0; k < 12; k++) {
+    const i = SHIP_W - 1 + Math.round(Math.sin((k / 12) * Math.PI * 0.5) * 4);
+    dot(i, -5 - k, CARVED[k % 4 === 0 ? 2 : 1]);
+    dot(i + 1, -5 - k, CARVED[0]);
+  }
+  // The head: a snout forward, a crest back, the eye, the jaws open with a tongue.
+  for (let j = 0; j < 7; j++) dot(SHIP_W + 2 + j, -18, j < 5 ? CARVED[2] : CARVED[1]), dot(SHIP_W + 2 + j, -17, CARVED[1]);
+  for (let j = 0; j < 5; j++) dot(SHIP_W + 3 + j, -15, CARVED[1]);
+  dot(SHIP_W + 2, -16, CARVED[1]);
+  dot(SHIP_W + 6, -17, OAK[0]);
+  dot(SHIP_W + 8, -16, PALETTE.sailStripe);
+  dot(SHIP_W + 9, -16, PALETTE.sailStripe);
+  dot(SHIP_W + 1, -19, CARVED[2]), dot(SHIP_W, -20, CARVED[1]), dot(SHIP_W + 2, -19, CARVED[1]);
+  // The stern's spiral.
+  for (let k = 0; k < 9; k++) {
+    const i = -1 - Math.round(Math.sin((k / 9) * Math.PI * 0.6) * 3);
+    dot(i, -5 - k, CARVED[k % 4 === 0 ? 2 : 1]);
+    dot(i + 1, -5 - k, CARVED[0]);
+  }
+  for (const [i, u, t] of [[-4, -14, 2], [-5, -14, 1], [-6, -13, 1], [-6, -12, 1], [-5, -11, 0], [-4, -12, 2], [-4, -13, 0]] as const) dot(i, u, CARVED[t]);
+  // The mast and the yard, lit down their left and along their top.
+  const mx = SHIP_W / 2 - 1;
+  for (let u = -30; u < 0; u++) dot(mx, u, CARVED[1]), dot(mx + 1, u, OAK[2]);
+  for (let i = 11; i < SHIP_W - 11; i++) dot(i, -29, i === 11 ? CARVED[1] : CARVED[2]), dot(i, -28, OAK[2]);
+  // The stays from the masthead down to the stems, behind the sail.
+  for (let k = 1; k < 12; k++) {
+    dot(mx - 1 - k * 2, -30 + Math.round(k * 2.1), OAK[0]);
+    dot(mx + 2 + k * 2, -30 + Math.round(k * 2.1), OAK[0]);
+  }
+  // The sail, set: its stripes lit on the left, in shade to the right; bellied, so its foot curves; roped along its edges.
+  const s0 = 13;
+  const s1 = SHIP_W - 13;
+  for (let i = s0; i < s1; i++) {
+    const f = (i - s0) / (s1 - s0 - 1);
+    const belly = Math.round(2 * Math.sin(f * Math.PI));
+    for (let u = -27; u <= -10 + belly; u++) {
+      const stripe = Math.floor((i - s0) / 4) % 2 === 1;
+      const base = stripe ? PALETTE.sailStripe : PALETTE.sail;
+      let c = f < 0.3 ? mix(base, WHITE, 0.12) : f > 0.7 ? mix(base, INK, 0.14) : base;
+      if (i === s0 || i === s1 - 1 || u === -10 + belly) c = mix(base, INK, 0.3);
+      dot(i, u, c);
+    }
+  }
+  // The shields along the gunwale, red and pale by turns, round, a boss in each, lit at their top left.
+  for (let k = 0, sx = 6; sx + 5 < SHIP_W - 5; k++, sx += 6) {
+    const c = k % 2 ? PALETTE.sail : PALETTE.sailStripe;
+    for (const [i, u] of [[1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2], [1, 2], [3, 2], [4, 2], [1, 3], [2, 3], [3, 3]] as const)
+      dot(sx + i, u - 1, u === 0 && i < 3 ? mix(c, WHITE, 0.12) : u === 3 || i === 4 ? mix(c, INK, 0.25) : c);
+    dot(sx + 2, 1, PALETTE.ironDark);
+  }
+  return a;
+}
 function longship(v: View) {
   // Past the last station's boards, below them, and to the right of the help line on a wide screen.
-  const w = 48;
+  const w = SHIP_W;
   const x = KART_COLS * TILE - w - 12;
   const y = LINE_Y + 4 * TILE + 2;
   const bob = view.reduced ? 0 : Math.round(Math.sin(v.t * 0.04));
@@ -731,31 +821,8 @@ function longship(v: View) {
   const wood = PALETTE.woodDark;
   // Its reflection, broken by the water.
   for (let k = 0; k < 5; k++) R(x + 4 + ((k * 7) % 9), y + 9 + k * 3, w - 8 - k * 6, 1, mix(PALETTE.water, wood, 0.35));
-  // The hull: a long low curve, the strakes along it, the stem and the sternpost rising at the ends.
-  for (let i = 0; i < w; i++) {
-    const f = i / (w - 1);
-    const rise = Math.round(5 * (Math.abs(f - 0.5) * 2) ** 3);
-    R(x + i, yy - rise, 1, 7 + rise - Math.round(4 * (Math.abs(f - 0.5) * 2) ** 2), wood);
-    R(x + i, yy - rise, 1, 1, mix(wood, WHITE, 0.25));
-    R(x + i, yy + 3 - Math.round(rise / 2), 1, 1, mix(wood, INK, 0.35));
-  }
-  // The dragon at the prow (to the right, out to sea) and the curl of the stern.
-  for (let k = 0; k < 12; k++) R(x + w - 1 + Math.round(Math.sin((k / 12) * Math.PI * 0.5) * 4), yy - 5 - k, 2, 1, PALETTE.wood);
-  R(x + w + 2, yy - 18, 6, 3, PALETTE.wood);
-  R(x + w + 6, yy - 17, 3, 2, PALETTE.wood);
-  R(x + w + 4, yy - 17, 1, 1, HAT_RED);
-  R(x + w + 7, yy - 15, 2, 1, HAT_RED);
-  for (let k = 0; k < 9; k++) R(x - 1 - Math.round(Math.sin((k / 9) * Math.PI * 0.6) * 3), yy - 5 - k, 2, 1, PALETTE.wood);
-  R(x - 5, yy - 15, 3, 3, PALETTE.wood);
-  // Shields along its side, red and white.
-  for (let k = 6; k < w - 6; k += 6) {
-    R(x + k, yy - 1, 5, 4, k % 12 ? HAT_RED : PALETTE.sail);
-    R(x + k + 2, yy, 1, 1, PALETTE.ironDark);
-  }
-  // The mast, the yard, the sail with its stripes.
-  R(x + w / 2 - 1, yy - 30, 2, 30, wood);
-  R(x + 12, yy - 29, w - 24, 2, wood);
-  for (let r = 0; r < 18; r++) for (let c = 0; c < w - 26; c += 4) R(x + 13 + c, yy - 27 + r, 4, 1, (c / 4) % 2 ? PALETTE.sailStripe : PALETTE.sail);
+  let px: (string | null)[] | null = null;
+  drawProp(custom("kart longship", SHIP_PW, SHIP_PH, (i, j) => (px ??= shipPixels())[j * SHIP_PW + i]), x - SHIP_L, yy - SHIP_DECK, SHIP_PW);
   // A lantern at the stern, lit after dusk.
   R(x + 2, yy - 13, 1, 6, METAL.lampPost);
   R(x + 1, yy - 15, 3, 3, METAL.brass);
