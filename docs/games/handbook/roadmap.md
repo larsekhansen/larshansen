@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 30 November 2026: order 53 reviewed and merged (PR #101); nothing in flight. Change this file in the same change that makes it wrong.
+As of 30 November 2026: order 54 built on branch `what-answers-him`, waiting for review; order 53 reviewed and merged (PR #101). Change this file in the same change that makes it wrong.
 
 ## Status
 
@@ -8,12 +8,23 @@ As of 30 November 2026: order 53 reviewed and merged (PR #101); nothing in fligh
 |---|---|
 | Date | 30 November 2026 |
 | Last live | Order 53, the places still drawn in rectangles, PR #101 (reviewed and merged on 30 November); before it orders 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 54, what answers him (branch `what-answers-him`) |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 32 % used when order 53 was reviewed on 30 November (a round now costs 4 to 5 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
+
+**Order 54, what answers him** (`orders/54-what-answers-him.md`; ADR 0051 amended), built on branch `what-answers-him`, waiting for the
+planner's review. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Lars's standing word, its
+other half ("interaction, fit"): what in each level answers him and what lives by itself, looked at by drawing every path along each route with
+the clock running and him moved (`apps/viking/tools/review/o54/before.md`); the poorest given small answers of their own from the props kit
+(`alive/answers.ts`), worked out every step from the play by feel's step and never writing it: snow off Holmenkollen's spruces and the old
+spruce's branches and his footprints in its path's snow; jackdaws off Akershus's merlons and grass in its joints and ward; powder off
+Korketrekkeren's bank and coal tits on its old fence; petals off Vigelandsparken's roses and sparrows on its hedge; Nordmarka's ferns in his
+headlamp and rings on its bog; Rådhuset's sparrows on its lamps and promenade and rings on its harbour; Bygdøy's rope barriers round the ship;
+Gamlebyen's weeds. Still or a single change with reduced motion; no sound. Each item, done or not, with its measures:
+`apps/viking/tools/review/o54/after.md`.
 
 **Order 53, the places still drawn in rectangles** (`orders/53-the-places-in-rectangles.md`; ADR 0051 amended), reviewed and merged on
 30 November (PR #101); nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or
@@ -238,6 +249,13 @@ holds every material to a sixth of the figures' contrast, and Akershus's fortres
 whether figures stand out there on a phone is still for Lars.
 
 ## Next
+
+Order 54 left (`apps/viking/tools/review/o54/after.md`): none of it seen at speed or on a real phone (the motion only in stepped strips), and
+nobody has heard that it makes no sound; whether the birds read as birds and not as something to stomp, whether the prints read as
+footprints, whether the petals on the path and the rings on the water are seen at all at a phone's size, are for Lars; Bygdøy and Gamlebyen
+got one answer each (the museum hall has little that could; Gamlebyen's warnings look like dust and rings), Langkaia none (the first script);
+the levels at 1 and the lively 2s (Akerselva, Slottet, Stortinget, Ekeberg, Bjørvika, Gamle Oslo, Østensjøvannet, the encore) were left.
+The page of every figure can be published again (six new sheets).
 
 Order 53 left (`apps/viking/tools/review/o53/after.md`): none of it seen on a real phone or at speed; whether Stortinget, the theatre and the
 University read as themselves on Karl Johan, the statues as statues of nobody, Akerselva's mills and bridges as the river's old industry (and

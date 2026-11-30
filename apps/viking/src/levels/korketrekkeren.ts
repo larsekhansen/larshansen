@@ -517,7 +517,8 @@ function hillside() {
  * bends (none within two tiles of a low branch, which hurts), back the way he came, and it settles; coal tits on the old fence's
  * posts below the run lift off as he comes past and are back once he has long gone. In the snow's own white and the bank's.
  */
-const POWDER = [K.bank, WHITE, K.bank] as const;
+// The bank's lit white and the run's shade, so the puff shows against the snow it comes off.
+const POWDER = [WHITE, K.slopeShade, K.bank] as const;
 const FENCES = [14, 26, 30].map((i) => {
   const x = X0 + 10 + i * 37;
   const top = (trackY(x) as number) + 44 + ((i * 13) % 30);
@@ -527,7 +528,7 @@ const ANSWERS = answers("korketrekkeren", [
   ...[44, 52, 60, 70, 80, 140, 150].map((c) => {
     const x = c * TILE - 12;
     const y = trackY(x) as number;
-    return shed(`powder off the bank at ${c}`, x, y - 3, 12, y + 2, POWDER, { n: 9, reach: 4, kick: 0.9, sway: 0.2 });
+    return shed(`powder off the bank at ${c}`, x, y - 3, 12, y + 2, POWDER, { n: 12, reach: 4, kick: 1.3, sway: 0.2 });
   }),
   ...FENCES.map((at, k) => flock(`coal tits on the old fence ${k + 1}`, COAL_TIT, at, { reach: 48, height: 6 * TILE }))
 ]);

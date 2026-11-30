@@ -530,8 +530,8 @@ function drawRipples(a: Ripples, t: number) {
     const x = a.xs[k];
     const y = a.ys[k];
     if (!onScreen(x - 24, x + 24, y - 1, y + 2)) continue;
-    const r = 2 + Math.round(age * 0.42);
-    const w = age < RING_STEPS * 0.4 ? 4 : age < RING_STEPS * 0.7 ? 3 : 2;
+    const r = 2 + Math.round(age * 0.5);
+    const w = age < RING_STEPS * 0.4 ? 5 : age < RING_STEPS * 0.7 ? 4 : 2;
     const span = a.spans.find((s) => x >= s.x0 && x <= s.x1);
     const clip = (px: number, pw: number) => {
       const l = Math.max(px, span ? span.x0 : px);
@@ -539,8 +539,9 @@ function drawRipples(a: Ripples, t: number) {
       return rr > l ? [l, rr - l] : null;
     };
     for (const [px, pw] of [clip(x - r - w, w), clip(x + r, w)].filter((c): c is number[] => !!c)) {
-      // A crest a pixel over the surface while it is young, the ring on the surface, its shade under it.
-      if (age < RING_STEPS * 0.5) R(px + (pw > 1 ? 1 : 0), y - 1, 1, 1, a.ink[0]);
+      // A crest a pixel over the surface while it is young (a ring of the water's own foam would be lost among the surface's
+      // sparkle without it), the ring on the surface, its shade under it.
+      if (age < RING_STEPS * 0.6) R(px + (pw > 2 ? 1 : 0), y - 1, Math.max(1, pw - 2), 1, a.ink[0]);
       R(px, y, pw, 1, a.ink[0]);
       if (age < RING_STEPS * 0.75) R(px, y + 1, pw, 1, a.ink[1]);
     }

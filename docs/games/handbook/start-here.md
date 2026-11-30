@@ -1,6 +1,6 @@
 # Start here
 
-State as of 30 November 2026: order 53 reviewed and merged (PR #101); nothing in flight. Check `git log` and [`roadmap.md`](roadmap.md)
+State as of 30 November 2026: order 54 (what answers him) built on branch `what-answers-him`, waiting for review; order 53 merged (PR #101). Check `git log` and [`roadmap.md`](roadmap.md)
 before trusting any of it.
 
 ## What this is
@@ -69,6 +69,7 @@ in your testing." [`playbook.md`](playbook.md) has the steps.
 | 51 the plainest things | #99 | Everything drawn on one table, and what had become the plainest redrawn: Gamlebyen's market hall and longships, Vigeland's fountain's giants, the moose, the plough parked, Ekeberg's sculptures and restaurant, Akershus castle's buildings and hoist, Østensjøvannet's nest rocks; `sculpt` in the props kit; the opening card's button upright on a short phone with a notch. Drawing only |
 | 52 the palace and the rest | #100 | What order 51 left at 2: Slottet's palace as the building it is (its portico, giant order and pediment, a low slate roof), its square gravel with lamps, its town houses and the hotel each its own house; Holmenkollen's tower, inrun and judges' box; Rådhuset's bells in bronze by size; Stortinget's trains in a livery of the game's own with a destination board; the bolt, the stone, the cone and the cheese. Drawing only |
 | 53 the places in rectangles | #101 | What order 52 left at 2 for being rectangles beside neighbours drawn per pixel: Slottet's Stortinget, theatre and University; all of Akerselva but the wheel and the logs (Vaterland's and the mill house's roofs the right way up); Bygdøy's halls and boathouses; Rådhuset's ferry terminal; Ekeberg's trestle and stone gate; Korketrekkeren's gap and Midtstuen; Vigelandsparken's roses and hedge; the props kit's building parts (`alive/building.ts`). Drawing only |
+| 54 what answers him | (waiting) | What in each level answers him and what lives by itself, looked at by drawing every path along each route with the clock running and him moved; the poorest given small answers of their own from the props kit (`alive/answers.ts`), read from the play and never writing it: snow off Holmenkollen's spruces and his prints in its snow, Akershus's jackdaws and grass, Korketrekkeren's powder and coal tits, Vigelandsparken's petals and sparrows, Nordmarka's ferns and bog, Rådhuset's sparrows and harbour, Bygdøy's rope barriers, Gamlebyen's weeds; still with reduced motion. Drawing only |
 | 31 loose ends and a second look | #79 | The cards under the header with a mouse; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline in the dark; reduced motion held by drawing every path; Stortinget's shafts kept and copied; every word in both languages, held by a test; the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn |
 
 **The single most important fact:** nothing has been judged by a person at speed or on a real

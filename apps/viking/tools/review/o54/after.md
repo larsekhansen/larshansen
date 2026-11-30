@@ -1,0 +1,125 @@
+# Order 54: what answers him
+
+Built on branch `what-answers-him` on 30 November 2026 (`docs/games/orders/54-what-answers-him.md`). Lars has not played: no route, box,
+frame count, speed, timing, heart, enemy placement or word changed (no line of `game/story.ts`; nobody real drawn or named). The plans of
+28 November were not touched. Pictures in `~/.cache/claude-scratch-larshansen/o54/` (not committed: `strips/final/`, `shots/`); scratch
+scripts in `~/.cache/claude-scratch-larshansen/o54/bin/`.
+
+## 1. Look first
+
+Done: `before.md`, a row a level and the encore, from the walk's pictures at 390 x 844 by day and under each level's sky, and from a census
+that draws every path along each route with the clock running (what lives) and him moved (what answers), with motion and with reduced motion
+(`bin/census.ts`, `bin/censum.py`; the numbers in `work/census-main.txt`). The ranking, poorest first: Holmenkollen, Akershus, Korketrekkeren,
+Vigelandsparken, Bygdøy (all 3), Nordmarka, Rådhuset, Gamlebyen (2).
+
+## 2. Fill the poorest
+
+Done for all eight of the ranking's top, each finished before the next, in its order. Every answer is drawing only, from the props kit's new
+kinds (`alive/answers.ts`, in `feel`'s file), registered and drawn in the level's own file:
+
+| Level | What answers him now | How it reads | Its strip (`strips/final/`) |
+|---|---|---|---|
+| Holmenkollen | **Snow off the spruces** behind the path: passing one, or landing near it, it lets go of the snow on its middle tiers, a dozen flakes in the snow's white and shade falling through its needles to its foot (a clump at first, breaking to flakes); again once he has been away five seconds. **Snow off the old spruce's branches** (the map's ledges up to the nook): landing on one shakes its snow down. **His footprints in the path's snow**: a dent of the snow's own shade every stride, both feet where he lands, the last forty kept; none on the ice | the place he walks through keeps his passing; a winter forest's own sound picture | `holmenkollen-shed-1` (the spruce at column 16), `holmenkollen-shed-2` (at 76), `holmenkollen-shed-old` (landing on the old spruce's branch, staged: the route does not climb it), `holmenkollen-prints-1` |
+| Akershus | **Jackdaws on the merlons** of three wall walks (the outer wall, the wall by the gate, the inner wall), three each: they sit and peck now and then, lift off one after another as he comes along the walk within 40 px or lands near them, fly off away from him, and are back eight seconds after he has gone. **Grass in the joints at the merlons' foot and in the ward** bends aside from his middle as he walks through and springs back past upright | the fortress's own small crows; ramparts with grass | `akershus-flock-1` to `-3`, `akershus-stems-1` to `-4` |
+| Korketrekkeren | **Powder off the run's bank** at its three bumps and four bends: thrown up and back the way he came as the sledge goes by, settling (none within two tiles of a low branch, which hurts). **Coal tits on the old fence's posts** below the run lift off as he comes past and are back once he has long gone | a sledge run's spray; the spruce forest's small bird | `korketrekkeren-shed-1`, `korketrekkeren-flock-1` |
+| Vigelandsparken | **Petals off the rose beds**: passing a bed, it lets four go in its lighter pinks (never its deep red, nor near the warning's), fluttering down behind him the way he came and lying on the gravel five seconds. **Sparrows on the courtyard's hedge** lift off as he comes through and come back | the rose garden in summer; the park's sparrows | `vigelandsparken-shed-1`, `vigelandsparken-flock-1` |
+| Bygdøy | **The rope barriers round the Oseberg ship**: a rope he brushes past on the floor under it, or lands by, swings (its sag deepening and easing three or four times over a second and a half) and hangs still again. The ropes are drawn over the ship hall's wall piece now, not in it, each from the same sine | a museum's velvet rope; the one thing on the hall's floor | `bygdoy-rope-1` |
+| Nordmarka | **The ferns at the trees' feet** (each tree's four fronds, now with leaflets on every other row, a tone lighter) bend aside as he walks through them in his headlamp and spring back. **Rings on the bog's pools** where he lands on the bank by one | the forest floor under the lamp; the marsh | `nordmarka-stems-1`, `nordmarka-ripple-1` |
+| Rådhuset | **Sparrows on the square's lamps' hats** (at columns 12, 46, 66) and **pecking on the promenade** (two little flocks) lift off as he comes by and come back. **Rings on the harbour** where he lands on the quay's edge (nothing on this water sinks or warns) | Rådhusplassen's small birds; the harbour | `radhuset-flock-1` to `-3`, `radhuset-ripple-1` |
+| Gamlebyen | **Weeds in the park and on the ruin's top** bend aside as he walks through them and spring back; none where a stone rises | the ruins' grass | `gamlebyen-stems-1` |
+
+Each strip: thirteen frames, every sixth step, from 18 steps before the route sets the answer off to 54 after (before he arrives, as he
+passes, after), cropped round the answer at four times (four screen pixels an art pixel, 96 x 60 art pixels a frame), by day (`day/`), with
+reduced motion (`reduced/`: the still) and, for the three levels whose own sky is not the day's, under it (`own/`: Nordmarka's twilight,
+Korketrekkeren's evening, Gamlebyen's night); each in place at 390 x 844 at its middle moment (`shots/inplace-day/`, `inplace-own/`,
+`inplace-reduced/`). Sheets of chosen frames: `shots/sheet-*.png`.
+
+**The rules, and how each is held:**
+
+- **Nothing reads as a danger, a thing to take or a tell.** Every answer's colours stand 10 or more off every role's by day (the warning red,
+  the paint, a coin's copper, gold and glint, the use cyan, the bosses' violet, the calm pale, his own), and off the warning red, the paint
+  and what he takes under the level's own sky, and 8 or more off every neon; the place's own colours (its snow, its bog's water) are held off
+  his and the calm pale as the place is (`alive/answers.test.ts`). The sparrows are a greyer brown than a real one: its chestnut came
+  within 6.0 of a skilling's copper rim at night and 8.0 by day; the coal tit's white cheek a cooler pale (7.4 from the coin's glint at night).
+  No answer where it would look like a level's own warning: no dust and no rings at Gamlebyen (its closing walls throw dust, its sinking
+  stone stirs the water, its serpent rises in a ring of foam), no powder within two tiles of Korketrekkeren's low branches, no rings where a
+  pad or bundle sinks (Bygdøy's, Østensjøvannet's). The birds are 7 x 4, unoutlined, and fly away from him.
+- **Nothing changes physics, boxes, timing or what a run file records.** An answer reads the play and never writes it: what it remembers is
+  worked out every step by `stepAnswers` from his place, his feet and his landing, called by `render/feel.ts`'s step (and set at rest by its
+  `reset`); a level begun again starts them at rest. No random number is drawn: where a flake starts and how a bird flies is a hash of the
+  answer and its number. `alive/answers.test.ts` plays every level's scripted route with every answer stepped and drawn each step against a
+  run without them, the play's state compared step for step (his body, hearts, lives, skilling, events, sheep, enemies): identical, and
+  `Math.random` was not called once. The sloppy player's run files: see "Measures".
+- **With reduced motion each is still or a single change of state without movement**: no flake, petal, powder or ring is drawn, no stem
+  bends, no rope swings; a flock is gone at once and back at once, those two changes long apart; a print appears where his foot came down and
+  stays. `render/reduced.test.ts` part 8 stages every answer's cause (far away, walking through its place or landing by it, far away again
+  until a flock is home) with reduced motion, recording its drawing every step.
+- **Lives in feel's file or the level's own**: `alive/answers.ts` is in `feel`'s file (`vite.config.ts` sends `src/alive/` there); each
+  level's list and its two calls are in its own file. The first script carries none of it (see "Measures").
+- **Sound**: none. No sound of these families (wings, snow, leaves, grass, a rope, a ring on water) exists in the kit's synth, and the order
+  allows no new one.
+- **A test for each kind** (`alive/answers.test.ts`, 4 tests; `render/reduced.test.ts`, one more): it fires on its cause and not before (him
+  far away 40 steps: nothing), and stops (him gone long enough: at rest, and drawn as at rest; prints stop being made); a run with them and
+  without records the same; colours. **Shown to fail on planted faults** (each put back): a flock that never comes home ("akershus: jackdaws
+  on the outer wall did not stop", and the other flocks); a write to his speed on landing in `stepAnswers` ("akershus: the run differs at step
+  117", Rådhuset at 429, Holmenkollen at 253, ...); a jackdaw in the warning red ("is 0.0 from the warning red", by day and under every sky);
+  with reduced motion a stem that bends ("akershus: grass on the outer wall's walk: drawn 9 ways with reduced motion", and every tuft) and a
+  flock that flies ("akershus: jackdaws on the outer wall: 109 changes ..."). A first version of the colour test exempted every colour the
+  level already paints and let the red jackdaw through (Akershus paints the warning red); the exemption is now only from his and the calm
+  pale.
+
+## 3. The table again
+
+Marked as in `before.md`: **1** something of the place answers him (beyond its mechanics) and nothing at arm's length is quiet for long (under
+60 columns); **2** one of the two is missing; **3** neither. The longest quiet stretch is measured again by the same census, the answers
+stepped as play steps them (`work/census-wip.txt`).
+
+| Level | Added (order 54) | Longest quiet stretch, before and after | Mark | What it has left, and why |
+|---|---|---|---|---|
+| Holmenkollen | snow off the spruces and the old spruce, his prints | 134 (5 to 138) to **48** (157 to 204) | 3 to **1** | the quiet left is the jump's hill and the hollow under its tower, where he rides the lift and the inrun: the place's machinery answers there |
+| Akershus | jackdaws on three walls, grass | 125 (7 to 131) to **67** (151 to 217) | 3 to **2** | the walls from the inner wall's end to the keep (columns 151 to 217): a fourth flock and more grass would have done it; left for a later round, named |
+| Korketrekkeren | powder off the bank, coal tits | 124 (29 to 152) to **40** (157 to 196) | 3 to **1** | the stretch after the crossing, where the low branches are (nothing that could be read as theirs) |
+| Vigelandsparken | petals, sparrows | 91 (104 to 194) to **52** (4 to 55) | 3 to **1** | the gate and the path to the bridge (statues come awake there: the place's own drama) |
+| Bygdøy | the rope barriers | 62 (153 to 214) to **31** (169 to 199) | 3 to **1** | one answer only: inside the museum hall little else could answer him; on its decks and piers the bundles' and the water's own warnings stand |
+| Nordmarka | ferns, rings on the bog | 87 (131 to 217) to **30** (155 to 184) | 2 to **1** | the troll's clearing, where the dark and the troll are the place |
+| Rådhuset | sparrows on the lamps and the promenade, rings on the harbour | 70 (4 to 73) to **29** (129 to 157) | 2 to **1** | the towers' foot behind the fountain; the bells there already sway and ring under him |
+| Gamlebyen | weeds in the park and on the ruin | 60 (32 to 91) to **20** (50 to 69) | 2 to **1** | one kind only: dust and rings are its warnings' |
+| Langkaia | none (the first script's level) | 31 | 1 | its gull on the jetty's post, as before |
+| Akerselva, Slottet, Stortinget, Ekeberg, Bjørvika | none | 6, 18, 30, 32, 30 (unchanged) | 2 | lively (water, crowds, trains, gusts, hooks) but answering only through their mechanics; the order asked for six to eight levels and these were not at its top |
+| Gamle Oslo, Østensjøvannet, the encore | none | 24, 37, 4 | 1 | as before |
+
+## Measures
+
+(Filled in below as measured.)
+
+## For Lars to judge
+
+- Do the birds read as birds of the place (jackdaws on the fortress, sparrows in town, coal tits in the forest) and never as something to
+  stomp? They are small, unoutlined, and fly away from him.
+- Do the footprints in Holmenkollen's snow read as footprints, the snow off the spruces as snow, the powder off Korketrekkeren's bank as
+  spray? Are they seen at all at a phone's size and at speed?
+- The petals lying on Vigelandsparken's gravel, the rings on Nordmarka's bog and Rådhuset's harbour: seen at a phone's size, or too small?
+- Do the grass, the weeds and the ferns bending read as plants pushed aside, or as flicker?
+- Bygdøy's rope barriers swinging: a museum's rope, or nothing anybody notices?
+- None of it makes a sound: should it (a flutter of wings, a soft thump of snow)? Nothing of that family exists yet.
+- None of it has been seen at speed or on a real phone; the motion only in stepped strips.
+
+## Departures, doubts, found and not fixed
+
+- **The first commit's file name**: the order said `docs/games/orders/53-the-what-answers-him.md`; the launching message said
+  `docs/games/orders/54-what-answers-him.md`, which matches every other order's numbering; it is there.
+- **Bygdøy and Gamlebyen got one answer each**, where the order asked for two or three: inside Bygdøy's ship hall only the rope barriers could
+  answer him, and on its decks and water the bundles' own warning (water slopping up before one sinks) is what rings on water would look like;
+  at Gamlebyen dust is the closing walls' warning, the water stirring the sinking stone's, a ring of foam the serpent's. Said rather than
+  stretched.
+- **Akershus is still 2**: 67 quiet columns from the inner wall's end to the keep.
+- **The census sees the answers only where its five places a view come near them**: an answer that needs a landing (rings, the old spruce's
+  branches) is not counted by it. The numbers are a floor of what answers him.
+- **Bygdøy's ropes moved out of the hall's wall piece**: the hall's pictures are otherwise as they were; each rope at rest is the same pixels
+  as before (the same sine), drawn as a copy over the piece.
+- **Nordmarka's ferns gained leaflets** on every other row (the old drawing had one band of three on its second row): they were redrawn as
+  tufts of the kit's `plant` to bend, and read more as ferns.
+- **Not taken**: a window or lamp that warms as he passes after dark (a light that changes with where he is would need the lights' census and
+  colours asked again, ADR 0054); a flag stirred by his dash (a level's flags are the checkpoints, which answer him with their tick already);
+  a bell that swings more (Rådhuset's already sways and rings while he stands on it); anything in Langkaia (the first script's level).
+- **Not checked**: anything at speed, on a real phone, or heard. The pictures at 390 x 844 are at a pixel ratio of 1.
