@@ -683,8 +683,9 @@ const ANSWERS = answers("radhuset", [
   flock(
     "sparrows pecking by the terminal",
     SPARROW,
-    // Order 56: two before the bench and one between it and the coin past it, a tile or more from both (they pecked beside them).
-    [928, 936, 1000].map((x, k) => ({ x, y: SQUARE, facing: (k % 2 ? 1 : -1) as 1 | -1 })),
+    // Order 56: two before the bench (left of the bollard) and one between it and the coin past it, a tile or more from both (they
+    // pecked beside them).
+    [908, 916, 1000].map((x, k) => ({ x, y: SQUARE, facing: (k % 2 ? 1 : -1) as 1 | -1 })),
     { reach: 36 }
   )
   // Rings on the harbour where he lands on the quay's edge were tried (order 54) and taken out: the ferry lies at the quay's edge and

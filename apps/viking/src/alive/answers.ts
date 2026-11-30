@@ -1,5 +1,5 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
-import { R, view } from "@larshansen/pixelkit/paint";
+import { R, mix, view } from "@larshansen/pixelkit/paint";
 import type { Play } from "../game/play";
 import type { View } from "../levels/types";
 import { frame, stamp, type Frame } from "./frames";
@@ -138,14 +138,16 @@ export interface Prints {
   x0: number;
   x1: number;
   on: string;
-  /** The dent's colour (the snow's shade) and the snow's under it (a step lighter). */
+  /** The dent's colour (the snow's shadow), the light on its far lip, and the crust's own tone it fades into. */
   ink: string;
-  under: string;
-  /** Its dent as a piece (the two rows), copied for each print. */
-  piece: Frame;
-  /** Memory: the prints (x, y), how many, the next slot, where the last one was, which foot. */
+  rim: string;
+  crust: string;
+  /** Its dent as pieces (order 56): fresh, fading and faint, each copied for a print. */
+  pieces: readonly Frame[];
+  /** Memory: the prints (x, y), the step each was made, how many, the next slot, where the last one was, which foot. */
   xs: Int32Array;
   ys: Int32Array;
+  ts: Int32Array;
   n: number;
   next: number;
   last: number;
@@ -253,8 +255,16 @@ export const FLIGHT_STEPS = 120;
 /** How long he must have been away before a branch can let go again, or a flock comes back. */
 export const AWAY_STEPS = 300;
 export const BACK_STEPS = 480;
-/** The prints a stretch of snow keeps (the oldest goes as a new one comes). */
-export const PRINTS = 40;
+/** The prints a stretch of snow keeps (the oldest goes as a new one comes): more than five seconds' walk at his stride. */
+export const PRINTS = 64;
+/**
+ * How long a print stays fresh, and when it has faded out, in steps (order 56): it fades in two steps of a second's half each after
+ * four seconds and is gone at five; with reduced motion it stays as it came (nothing fades), until the ring takes its slot.
+ */
+export const PRINT_FRESH = 240;
+export const PRINT_GONE = 300;
+/** His stride on snow: a print every this many pixels, the far foot and the near foot in turn. */
+export const STRIDE = 8;
 /** How long a ring spreads on the water, in steps. */
 export const RING_STEPS = 48;
 /**
@@ -294,11 +304,32 @@ export function tufts(name: string, plant: Plant, at: readonly { x: number; y: n
 export const leanOf = (a: Tufts, i: number): number => (view.reduced ? 0 : Math.max(-2, Math.min(2, Math.round(a.lean[i]))));
 
 /**
- * Footprints: each a dent three pixels long in the snow's crust, its shadow (`ink`) on its left, the light back of it a step lighter
- * (`under`) and the shade under it (order 55: two pixels of the snow's own shade were not seen as prints at a phone's size).
+ * Footprints (order 56; order 55's were a dent three pixels long, not seen as a trail at a phone's size): each a dent five pixels long
+ * in the snow's crust, its far lip lit (`rim`, the snow's own white) over its shadow (`ink`), the shadow a pixel on from the lip as
+ * the light comes from the top left. The far foot's print on the crust's top rows, the near foot's two rows lower and half a stride on,
+ * so the trail behind him is a pair of dotted lines. Fresh, fading and faint, the dent mixed toward the crust (`crust`).
  */
-export function prints(name: string, x0: number, x1: number, on: string, ink: string, under: string): Prints {
-  return { kind: "prints", name, layer: "front", x0, x1, on, ink, under, piece: frame(`${name}, a print`, { a: ink, b: under }, [["aab", ".a."]]), xs: new Int32Array(PRINTS), ys: new Int32Array(PRINTS), n: 0, next: 0, last: -9999, side: 0 };
+export function prints(name: string, x0: number, x1: number, on: string, ink: string, rim: string, crust: string): Prints {
+  const stage = (k: number, label: string) => frame(`${name}, a print${label}`, { r: mix(rim, crust, k), a: mix(ink, crust, k) }, [["rrrr.", ".aaaa"]]);
+  return {
+    kind: "prints",
+    name,
+    layer: "front",
+    x0,
+    x1,
+    on,
+    ink,
+    rim,
+    crust,
+    pieces: [stage(0, ""), stage(0.45, ", fading"), stage(0.75, ", faint")],
+    xs: new Int32Array(PRINTS),
+    ys: new Int32Array(PRINTS),
+    ts: new Int32Array(PRINTS),
+    n: 0,
+    next: 0,
+    last: -9999,
+    side: 0
+  };
 }
 
 export function ripples(name: string, spans: readonly { x0: number; x1: number; y: number }[], ink: readonly [string, string], reach = 20): Ripples {
@@ -706,17 +737,19 @@ function stepPrints(a: Prints, h: Him, p: Play) {
   if (!h.ground || h.x < a.x0 || h.x > a.x1) return;
   const ch = p.map.tileAt(Math.floor(h.x / TILE), Math.floor((h.feet + 1) / TILE));
   if (!a.on.includes(ch) || Math.abs(h.feet - Math.round(h.feet / TILE) * TILE) > 0.01) return;
-  // Landing, both feet together; walking, a print every seven pixels (his stride), one foot and then the other.
+  // Landing, both feet together, the far a little behind the near; walking, a print every stride, the far foot and the near in turn
+  // (the near one two rows lower on the crust).
   const both = h.landed;
-  if (!both && Math.abs(h.x - a.last) < 7) return;
-  const put = (x: number) => {
+  if (!both && Math.abs(h.x - a.last) < STRIDE) return;
+  const put = (x: number, near: number) => {
     a.xs[a.next] = Math.round(x);
-    a.ys[a.next] = Math.round(h.feet);
+    a.ys[a.next] = Math.round(h.feet) + 2 + near * 2;
+    a.ts[a.next] = h.t;
     a.next = (a.next + 1) % PRINTS;
     a.n = Math.min(PRINTS, a.n + 1);
   };
-  if (both) put(h.x - 3), put(h.x + 1);
-  else put(h.x + (a.side ? 0 : -2)), (a.side ^= 1);
+  if (both) put(h.x - 4, 0), put(h.x - 1, 1);
+  else put(h.x - 2, a.side), (a.side ^= 1);
   a.last = h.x;
 }
 
@@ -729,7 +762,7 @@ export function drawAnswers(list: readonly Answer[], v: View, layer: Layer) {
     if (a.kind === "shed") drawShed(a, v.t);
     else if (a.kind === "flock") drawFlock(a, v.t);
     else if (a.kind === "stems") drawTufts(a);
-    else if (a.kind === "prints") drawPrints(a);
+    else if (a.kind === "prints") drawPrints(a, v.t);
     else if (a.kind === "ripple") drawRipples(a, v.t);
     else if (a.kind === "paddle") drawPaddle(a, v.t);
     else if (a.kind === "cheer") drawCheer(a, v.t);
@@ -914,12 +947,15 @@ function drawTufts(a: Tufts) {
   }
 }
 
-function drawPrints(a: Prints) {
+function drawPrints(a: Prints, t: number) {
   for (let k = 0; k < a.n; k++) {
     const x = a.xs[k];
     const y = a.ys[k];
-    if (!onScreen(x, x + 2, y, y + 2)) continue;
+    if (!onScreen(x, x + 5, y, y + 2)) continue;
+    // Fresh four seconds, then fading, then gone; with reduced motion it stays as it came.
+    const age = view.reduced ? 0 : t - a.ts[k];
+    if (age >= PRINT_GONE) continue;
     // A copy each (forty prints were eighty rectangles a frame).
-    stamp(a.piece, x, y);
+    stamp(a.pieces[age < PRINT_FRESH ? 0 : age < (PRINT_FRESH + PRINT_GONE) / 2 ? 1 : 2], x, y);
   }
 }
