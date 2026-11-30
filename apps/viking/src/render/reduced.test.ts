@@ -893,8 +893,10 @@ describe("with reduced motion nothing flashes (orders 30 and 31)", () => {
             // Off at once, back at once: two changes, long apart.
             if (changes > 2 || close) found.push(`${name}: ${changes} changes (${at.join(", ")})`);
           } else if (a.kind === "cheer") {
-            // Each flag up at once and down at once, a second apart: what is drawn never comes back to what it left within 24 steps.
-            if (comesBackWithin(prints, 24)) found.push(`${name}: a flag went up and down within 24 steps`);
+            // Each flag up at once and down at once, a second apart (no more than two changes a flag that lifted), and what is drawn
+            // never comes back to what it left within 24 steps.
+            const lifted = Array.from(a.at).filter((s) => s >= 0).length;
+            if (changes > 2 * lifted || comesBackWithin(prints, 24)) found.push(`${name}: ${changes} changes for ${lifted} flags lifted`);
           } else if (a.kind === "prints") {
             if (comesBack(prints)) found.push(`${name}: a print went and came back`);
           } else if (changes) found.push(`${name}: drawn ${new Set(prints).size} ways with reduced motion`);
