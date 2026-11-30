@@ -71,8 +71,10 @@ import { BACK_STEPS, FLIGHT_STEPS, answersOf, drawAnswers, forgetAnswers, resetA
 //    Not drawn here: the maze.
 // 8. What answers him (order 54, `alive/answers.ts`): every answer of every level, its cause staged (he comes by, walks through it,
 //    lands by it, and goes), recorded every step with reduced motion: a branch's flakes, a bank's powder, a tuft's bend, a ring on the
-//    water and a rope's swing are not drawn at all (each the same at every step); a flock is gone at once and back at once, no more
-//    than those two changes, long apart; a print appears and stays. None comes back to a drawing it left within 24 steps.
+//    water and a rope's swing are not drawn at all (each the same at every step); a flock is drawn once in the air, gone a second later
+//    and back at once long after (order 55), no more than those three changes, long apart; water birds are off at once and back at once
+//    (order 55); a crowd's flag is up at once and down at once a second later (order 55); a print appears and stays. None comes back to a
+//    drawing it left within 24 steps.
 
 const SRC = resolve(dirname(import.meta.path), "..");
 
@@ -657,7 +659,11 @@ function stageAnswer(def: LevelDef, p: Play, a: Answer): number[] {
           ? { x: a.spans[0].x0 - 4, feet: a.spans[0].y, land: true }
           : a.kind === "rope"
             ? { x: (a.spans[0].x0 + a.spans[0].x1) / 2, feet: a.spans[0].y + 12, land: false }
-            : printsGround(a, p);
+            : a.kind === "paddle"
+              ? { x: a.at[0].x, feet: a.at[0].y, land: false }
+              : a.kind === "cheer"
+                ? cheerGround(a)
+                : printsGround(a, p);
   const out: number[] = [];
   let t = 10;
   const v = viewOf(def, { ...p, body: { ...p.body, x: c.x - 5, y: c.feet - 14 } } as Play, t);
@@ -678,6 +684,25 @@ function stageAnswer(def: LevelDef, p: Play, a: Answer): number[] {
   for (let x = c.x - 80; x <= c.x + 80; x += 1.5) step(x, c.feet, true);
   for (let k = 0; k < FLIGHT_STEPS + BACK_STEPS + 120; k++) step(c.x - 2000, c.feet, true);
   return out;
+}
+/** Where a crowd lifts a flag: its first one with a flag. */
+function cheerGround(a: Answer & { kind: "cheer" }) {
+  for (let i = 0; i < a.n; i++) {
+    const s = a.spot(i);
+    if (s) return { x: s.x, feet: s.ground, land: false };
+  }
+  throw new Error(`${a.name}: no flag`);
+}
+/** Whether a run of recordings comes back to one it left within `n` steps of leaving it. */
+function comesBackWithin(prints: number[], n: number): boolean {
+  const left = new Map<number, number>();
+  for (let i = 1; i < prints.length; i++)
+    if (prints[i] !== prints[i - 1]) {
+      left.set(prints[i - 1], i);
+      const was = left.get(prints[i]);
+      if (was !== undefined && i - was < n) return true;
+    }
+  return false;
 }
 /** Where a stretch of snow takes a print: its first ground with open air over it. */
 function printsGround(a: Answer & { kind: "prints" }, p: Play) {
@@ -859,9 +884,19 @@ describe("with reduced motion nothing flashes (orders 30 and 31)", () => {
           const prints = withView(true, () => asInBrowser(() => stageAnswer(def, p, a)));
           const changes = prints.filter((x, i) => i > 0 && x !== prints[i - 1]).length;
           const name = `${st.id}: ${a.name}`;
+          const at = prints.flatMap((x, i) => (i > 0 && x !== prints[i - 1] ? [i] : []));
+          const close = at.some((k, i) => i > 0 && k - at[i - 1] < 24);
           if (a.kind === "flock") {
-            const at = prints.flatMap((x, i) => (i > 0 && x !== prints[i - 1] ? [i] : []));
-            if (changes > 2 || (at.length === 2 && at[1] - at[0] < 24)) found.push(`${name}: ${changes} changes (${at.join(", ")})`);
+            // Since order 55: drawn once in the air, gone a second later, back long after: three changes, each long after the last.
+            if (changes > 3 || close) found.push(`${name}: ${changes} changes (${at.join(", ")})`);
+          } else if (a.kind === "paddle") {
+            // Off at once, back at once: two changes, long apart.
+            if (changes > 2 || close) found.push(`${name}: ${changes} changes (${at.join(", ")})`);
+          } else if (a.kind === "cheer") {
+            // Each flag up at once and down at once, a second apart (no more than two changes a flag that lifted), and what is drawn
+            // never comes back to what it left within 24 steps.
+            const lifted = Array.from(a.at).filter((s) => s >= 0).length;
+            if (changes > 2 * lifted || comesBackWithin(prints, 24)) found.push(`${name}: ${changes} changes for ${lifted} flags lifted`);
           } else if (a.kind === "prints") {
             if (comesBack(prints)) found.push(`${name}: a print went and came back`);
           } else if (changes) found.push(`${name}: drawn ${new Set(prints).size} ways with reduced motion`);

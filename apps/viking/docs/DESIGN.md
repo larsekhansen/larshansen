@@ -681,9 +681,10 @@ is `tools/review/o54/before.md`; what each level has now, `o54/after.md`.
 - **Where**: Holmenkollen (snow off the path's spruces and the old spruce's branches, his prints in the path's snow), Akershus (jackdaws
   on three wall walks' merlons, grass in the joints and the ward), Korketrekkeren (powder off the run's bank at its bumps and bends, coal
   tits on the old fence below the run), Vigelandsparken (petals off the rose beds, sparrows on the courtyard's hedge), Nordmarka (ferns at
-  the trees' feet in his headlamp, rings on the bog's pools), Rådhuset (sparrows on the square's lamps and pecking on the promenade;
-  rings on its harbour were tried and taken out, among the ferry and the harbour's own sparkle they did not read), Bygdøy (the rope barriers round the Oseberg ship), Gamlebyen (weeds in the park and on the ruin). Langkaia has
-  none of its own (the first script's level; its gull on the jetty post was there before).
+  the trees' feet in his headlamp; rings on the bog's pools until order 55 took them out), Rådhuset (sparrows on the square's lamps and pecking on the promenade;
+  rings on its harbour were tried and taken out, among the ferry and the harbour's own sparkle they did not read), Bygdøy (the rope barriers round the Oseberg ship), Gamlebyen (weeds in the park and on the ruin). Langkaia had
+  none of its own (the first script's level; its gull on the jetty post was there before); since order 55 its gulls on the quay's bollards
+  come from feel's file (below).
 - **They read the play and never write it.** What each remembers (when it let go, where its prints are, how far a stem leans) is worked
   out every step by `stepAnswers`, which `render/feel.ts`'s step calls with the play; the drawing is a function of that memory and the
   clock, so a stepped picture after N steps shows what N steps left. A level begun again starts them at rest. Nothing draws a random
@@ -704,6 +705,32 @@ is `tools/review/o54/before.md`; what each level has now, `o54/after.md`.
 - **Adding one**: make it with the kit's kind in the level's file (`answers(level, [...])`), draw the list in the level's art's `back` (and
   `front` for prints and rings), add its colours' check (the test walks every answer of every level), and name its bird, plant or rope for
   the page of every figure (`FIGURE_NAMES`, group `answer`).
+
+**A second look, and the rest of the answers** (order 55; `tools/review/o55/second-look.md`, `o55/after.md`). Everything orders 51 to 54
+drew was looked at again in place on a phone's two sizes; what did not read was mended or taken out, and the levels order 54 left were given
+answers of their own:
+- **Mended**: his footprints at Holmenkollen are a dent three pixels long in the snow's shadow blue (two pixels of the crust's own shade read
+  as its texture); Vigelandsparken's petals are two pixels long, four off a bed, the lighter in the bed's mid pink, lying four seconds;
+  Gamlebyen's stall hangs pale dried fish with a head and an open mouth (dark sticks before); Rådhuset's bronze bells have a shine of worn
+  bronze on the shoulder and the sound bow; with reduced motion a flock that lifts is drawn once in the air, wings up, for a second
+  (`AIR_STEPS`), then gone, back at once long after ("they flew", where before it simply vanished). **Taken out**: Nordmarka's rings on the
+  bog (in the forest's dark they were not seen at all). The `ripples` kind stays in the kit, unused: it did not read at Rådhuset nor there.
+- **New kinds**: `paddle` (water birds afloat who paddle off away from him and back, a `swimmer` drawn from a letter map, a wake behind
+  each unless the level's water warns with a glint), `cheer` (a crowd whose people lift their flags as he passes close by, the level drawing
+  its crowd and leaving out a lifted flag, `cheerAt`), and `tufts` a level draws itself (`own`, its lean read by `leanOf`, its reach
+  wider for stems taller than he is). New birds: a feral pigeon (a dove grey, a real one's blue-grey is his helmet's iron), a blackbird
+  (its beak dulled to a pale olive), a gull (a cool white: a warm one comes near a coin's glint after dark; its beak the same olive).
+- **Where** (order 55): Akershus (a fourth flock of jackdaws where he lands on the long wall before the keep, grass on its three wall
+  walks), Østensjøvannet (the reeds along the path part as he walks through them; a mallard drake and duck under the second bird hide
+  paddle off when he comes onto its deck: no wake and no rings, a glint on the water is a pad's and the heron's warning there), Ekeberg
+  (long grass on the hill, none in a gust's reach; a blackbird sitting in the steel ring), Akerselva (plants on the river's banks; two
+  pigeons on Hjula veveri's lower sills), Slottet (the crowd lifts its flags as he passes; pigeons on the palace square's gravel), Langkaia
+  (gulls on two of the quay's bollards, wholly in feel's file: `alive/langkaiaanswers.ts`, drawn by feel's `invasion` hook, so the first
+  level's own file and the first script are untouched). Not given any: Bjørvika (no bollard on its quay), Stortinget (a newspaper's page
+  on the pale platform would be a pixel tall, as the petals were), the encore (the show answers him; a bulb that dims with where he is
+  would ask the lights' census again, ADR 0054).
+- **Every bird where nothing else is**: no bird beside or over a coin (a bird beside a coin could be taken for something to take), on an
+  enemy's patrol, or under a glammed bird of its kind; `o55/bin/near.ts` in the scratch folder lists what stands round each.
 
 ## In the hand
 

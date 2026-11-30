@@ -60,6 +60,8 @@ export interface Shed {
   kick: number;
   /** Petals: how fast each flutters down (0: snow's own fall, quickening), how far a step it drifts back the way he came, and whether it lies where it lands until its time is up (`life` steps). */
   fall: number;
+  /** How wide each flake or petal is (a petal lying on a path two pixels: order 55). */
+  size: number;
   drift: number;
   rest: boolean;
   life: number;
@@ -121,6 +123,10 @@ export interface Tufts {
   /** Memory: each tuft's lean and how fast it is moving. */
   lean: Float32Array;
   speed: Float32Array;
+  /** Drawn by the level's own drawing, which reads each one's lean (`leanOf`: Østensjøvannet's reeds, order 55), not by `drawAnswers`. */
+  own: boolean;
+  /** How near his middle a stem is pushed aside (eight pixels; reeds taller than he is part wider, so that it shows past him). */
+  reach: number;
 }
 
 /** His footprints in fresh snow: where his feet came down on ground of the named letters, kept in a ring. */
@@ -182,7 +188,64 @@ export interface Ropes {
   at: Int32Array;
 }
 
-export type Answer = Shed | Flock | Tufts | Prints | Ripples | Ropes;
+/** A water bird afloat, facing right (its foot on the water line): at rest, its head down to the water now and then; and the same facing left. */
+export interface Swimmer {
+  name: string;
+  afloat: Frame;
+  dabbling: Frame;
+  left: { afloat: Frame; dabbling: Frame };
+  /** Its size, and the light its wake draws on the water (none where a glint on the water is a level's warning: ""). */
+  w: number;
+  h: number;
+  wake: string;
+}
+
+/**
+ * Water birds afloat (order 55: a pair of ducks on a lake), who paddle off away from him when he comes along the shore near them or lands
+ * by them, and paddle back once he has long gone; a short wake behind each while it moves.
+ */
+export interface Paddle {
+  kind: "paddle";
+  name: string;
+  layer: Layer;
+  birds: readonly Swimmer[];
+  /** Each bird's place on the water (its foot on the water line), the way it faces at rest, and which of `birds` it is. */
+  at: readonly { x: number; y: number; facing: 1 | -1; bird: number }[];
+  /** He sets them off within this many pixels of the nearest, his feet within `height` of the water; landing, within twice it. How far they paddle. */
+  reach: number;
+  height: number;
+  dist: number;
+  /** Memory: whether they have paddled off, the way they went (away from him), the step he went far (or -1), and each bird's distance from its place. */
+  out: boolean;
+  dir: 1 | -1;
+  far: number;
+  off: Float32Array;
+}
+
+/**
+ * A crowd along a street (order 55: Slottet's on 17 May): each of its people with a hand flag lifts it high and waves it as he passes
+ * close by, and lowers it again a second later. Nobody real and no new face: the crowd's own people and flags, the flag held up higher.
+ * The level draws its crowd and leaves out a flag that is lifted (`cheerAt`); this draws the lifted ones.
+ */
+export interface Cheer {
+  kind: "cheer";
+  name: string;
+  layer: Layer;
+  /** The crowd's places: one every `pitch` pixels from `x0`, `n` of them; where each one's flag stands at rest, or null for one without. */
+  x0: number;
+  pitch: number;
+  n: number;
+  spot: (i: number) => { x: number; y: number; ground: number } | null;
+  /** Draws a flag lifted `up` pixels over its place at rest (x, y), in its wave `k` (0 or 1). */
+  wave: (x: number, y: number, k: number, up: number) => void;
+  /** He sets one off within this many pixels of its flag's stick, his feet no more than `height` over the street there. */
+  reach: number;
+  height: number;
+  /** Memory: the step each one lifted its flag (or -1). */
+  at: Int32Array;
+}
+
+export type Answer = Shed | Flock | Tufts | Prints | Ripples | Ropes | Paddle | Cheer;
 
 /** How long a branch's flakes take to come down, and a flock to fly out of sight, in steps. */
 export const SHED_STEPS = 96;
@@ -194,6 +257,17 @@ export const BACK_STEPS = 480;
 export const PRINTS = 40;
 /** How long a ring spreads on the water, in steps. */
 export const RING_STEPS = 48;
+/**
+ * With reduced motion a flock that lifts is drawn once in the air, each bird where it would be a quarter of a second into its flight,
+ * wings up, for this many steps, and then is gone (order 55: "they flew", still); with motion it flies.
+ */
+export const AIR_STEPS = 60;
+/** How long a lifted flag is held up, in steps; it may lift again only this and a second after. */
+export const CHEER_STEPS = 54;
+export const CHEER_AGAIN = CHEER_STEPS + 60;
+/** How fast water birds paddle off, and back, in pixels a step. */
+const PADDLE_OFF = 0.4;
+const PADDLE_BACK = 0.12;
 
 // --- Making them ------------------------------------------------------------------------------------------------------
 
@@ -204,21 +278,27 @@ export function shed(
   w: number,
   ground: number,
   ink: readonly string[],
-  o: { reach?: number; n?: number; sway?: number; rows?: number; kick?: number; fall?: number; drift?: number; rest?: boolean; life?: number; layer?: Layer } = {}
+  o: { reach?: number; n?: number; sway?: number; rows?: number; kick?: number; fall?: number; drift?: number; rest?: boolean; life?: number; size?: number; layer?: Layer } = {}
 ): Shed {
-  return { kind: "shed", name, layer: o.layer ?? "back", x, y, w, ground, reach: o.reach ?? 12, ink, n: o.n ?? 8, sway: o.sway ?? 0.6, rows: o.rows ?? 3, kick: o.kick ?? 0, fall: o.fall ?? 0, drift: o.drift ?? 0, rest: o.rest ?? false, life: o.life ?? SHED_STEPS, at: -1, far: -1, dir: 1 };
+  return { kind: "shed", name, layer: o.layer ?? "back", x, y, w, ground, reach: o.reach ?? 12, ink, n: o.n ?? 8, sway: o.sway ?? 0.6, rows: o.rows ?? 3, kick: o.kick ?? 0, fall: o.fall ?? 0, size: o.size ?? 1, drift: o.drift ?? 0, rest: o.rest ?? false, life: o.life ?? SHED_STEPS, at: -1, far: -1, dir: 1 };
 }
 
 export function flock(name: string, bird: Bird, at: readonly { x: number; y: number; facing: 1 | -1 }[], o: { reach?: number; height?: number; layer?: Layer } = {}): Flock {
   return { kind: "flock", name, layer: o.layer ?? "back", bird, at, reach: o.reach ?? 40, height: o.height ?? 4 * TILE, lifted: -1, dir: 1, far: -1 };
 }
 
-export function tufts(name: string, plant: Plant, at: readonly { x: number; y: number }[], layer: Layer = "back"): Tufts {
-  return { kind: "stems", name, layer, plant, at, lean: new Float32Array(at.length), speed: new Float32Array(at.length) };
+export function tufts(name: string, plant: Plant, at: readonly { x: number; y: number }[], layer: Layer = "back", own = false, reach = 8): Tufts {
+  return { kind: "stems", name, layer, plant, at, lean: new Float32Array(at.length), speed: new Float32Array(at.length), own, reach };
 }
+/** How far tuft `i` leans now, in whole pixels at its tip (-2 to 2); with reduced motion upright. For a level that draws its own stems. */
+export const leanOf = (a: Tufts, i: number): number => (view.reduced ? 0 : Math.max(-2, Math.min(2, Math.round(a.lean[i]))));
 
+/**
+ * Footprints: each a dent three pixels long in the snow's crust, its shadow (`ink`) on its left, the light back of it a step lighter
+ * (`under`) and the shade under it (order 55: two pixels of the snow's own shade were not seen as prints at a phone's size).
+ */
 export function prints(name: string, x0: number, x1: number, on: string, ink: string, under: string): Prints {
-  return { kind: "prints", name, layer: "front", x0, x1, on, ink, under, piece: frame(`${name}, a print`, { a: ink, b: under }, [["aa", "bb"]]), xs: new Int32Array(PRINTS), ys: new Int32Array(PRINTS), n: 0, next: 0, last: -9999, side: 0 };
+  return { kind: "prints", name, layer: "front", x0, x1, on, ink, under, piece: frame(`${name}, a print`, { a: ink, b: under }, [["aab", ".a."]]), xs: new Int32Array(PRINTS), ys: new Int32Array(PRINTS), n: 0, next: 0, last: -9999, side: 0 };
 }
 
 export function ripples(name: string, spans: readonly { x0: number; x1: number; y: number }[], ink: readonly [string, string], reach = 20): Ripples {
@@ -228,6 +308,32 @@ export function ripples(name: string, spans: readonly { x0: number; x1: number; 
 export function ropes(name: string, spans: readonly { x0: number; x1: number; y: number }[], sag: number, ink: string): Ropes {
   return { kind: "rope", name, layer: "back", spans, sag, ink, pieces: new Map(), at: new Int32Array(spans.length).fill(-1) };
 }
+export function paddle(name: string, birds: readonly Swimmer[], at: readonly { x: number; y: number; facing: 1 | -1; bird: number }[], o: { reach?: number; height?: number; dist?: number; layer?: Layer } = {}): Paddle {
+  return { kind: "paddle", name, layer: o.layer ?? "back", birds, at, reach: o.reach ?? 48, height: o.height ?? 3 * TILE, dist: o.dist ?? 36, out: false, dir: 1, far: -1, off: new Float32Array(at.length) };
+}
+export function cheer(
+  name: string,
+  x0: number,
+  pitch: number,
+  n: number,
+  spot: Cheer["spot"],
+  wave: Cheer["wave"],
+  o: { reach?: number; height?: number } = {}
+): Cheer {
+  return { kind: "cheer", name, layer: "front", x0, pitch, n, spot, wave, reach: o.reach ?? 14, height: o.height ?? 6 * TILE, at: new Int32Array(n).fill(-1) };
+}
+/** How far bird `i` of a paddle goes off (each its own, by a hash of its place). */
+export const paddleDist = (a: Paddle, i: number) => Math.round(a.dist * (0.75 + hash(i, a.at[i].x, a.at[i].y, 9) * 0.5));
+/** How high the one with a flag at `x` holds it now (0: at rest; 3: lifted), for the level's crowd: with reduced motion up or down, nothing between. */
+export function cheerAt(a: Cheer, x: number, t: number): number {
+  const i = Math.floor((x - a.x0) / a.pitch);
+  if (i < 0 || i >= a.n || a.at[i] < 0) return 0;
+  const age = t - a.at[i];
+  if (age < 0 || age >= CHEER_STEPS) return 0;
+  if (view.reduced) return 3;
+  return age < 2 || age >= CHEER_STEPS - 3 ? 1 : age < 4 || age >= CHEER_STEPS - 6 ? 2 : 3;
+}
+
 /** How long a brushed rope swings, in steps. */
 export const SWING_STEPS = 90;
 /** A rope's piece: `w` wide, sagging `sag` at its middle, as the old drawing hung it (a sine from post to post). */
@@ -333,6 +439,37 @@ export const COAL_TIT = bird("a coal tit", { b: "#6b7066", B: "#868b7f", h: "#cf
  */
 export const SPARROW = bird("a sparrow", { b: "#6e6558", B: "#8a8070", h: "#c4c6c2", n: "#757068", e: "#2a2017", k: "#3d3128", t: "#4a4238", f: "#5a5246", w: "#7d7466" });
 
+/**
+ * A water bird afloat, facing right, from a letter map: its foot (the bottom row) on the water line. `rows` at rest and `dab` with its
+ * head down to the water; `wake`: the light of the water it stirs.
+ */
+export function swimmer(name: string, ink: Record<string, string>, rows: readonly string[], dab: readonly string[], wake: string): Swimmer {
+  const flip = (r: readonly string[]) => r.map((row) => [...row].reverse().join(""));
+  return {
+    name,
+    afloat: frame(`${name} facing right, afloat`, ink, [rows]),
+    dabbling: frame(`${name} facing right, dabbling`, ink, [dab]),
+    left: { afloat: frame(`${name} facing left, afloat`, ink, [flip(rows)]), dabbling: frame(`${name} facing left, dabbling`, ink, [flip(dab)]) },
+    w: rows[0].length,
+    h: rows.length,
+    wake
+  };
+}
+
+/**
+ * A feral pigeon (order 55): the town's own, on a mill's sill or a square's gravel. A dove grey lighter than a real one's blue-grey,
+ * which comes within 5 of his helmet's iron; the green and violet of its neck dulled to a grey-green.
+ */
+export const PIGEON = bird("a pigeon", { b: "#8f979d", B: "#a9b0b4", h: "#8a9094", n: "#6f8079", e: "#3a2a26", k: "#4b4a4e", t: "#45494c", f: "#7a5f5a", w: "#9aa2a7" });
+/** A blackbird (order 55): a park's own, near-black with its yellow beak dulled to a pale olive (an ochre comes within 7 of a coin's gold at evening). */
+export const BLACKBIRD = bird("a blackbird", { b: "#2b2724", B: "#3a3531", h: "#221f1d", n: "#2b2724", e: "#141210", k: "#a09a6a", t: "#1d1b19", f: "#3a3531", w: "#34302c" });
+
+/**
+ * A gull at rest (order 55, Langkaia's bollards): a cool white (a warm one comes within 9 of a coin's glint after dark), its mantle and
+ * wings grey, black wing tips, a beak dulled to a pale olive (a gull's yellow is a coin's gold at night).
+ */
+export const GULL = bird("a gull", { b: "#dde6f0", B: "#e4ecf4", h: "#dde6f0", n: "#d0dce8", e: "#2a2a2e", k: "#a09a6a", t: "#2a2a2e", f: "#8c96a0", w: "#a0a8b0" });
+
 /** A tuft of grass: four blades of three heights, in a level's own greens (its foot, its blade, its lit tip). */
 export const grass = (name: string, ink: readonly string[]) => plant(name, [{ dx: -2, h: 4 }, { dx: 0, h: 6 }, { dx: 1, h: 5 }, { dx: 3, h: 3 }], ink);
 
@@ -347,8 +484,22 @@ export function answers(level: string, list: readonly Answer[]): readonly Answer
 }
 /** A level's answers, or none. */
 export const answersOf = (level: string): readonly Answer[] => LEVELS.get(level) ?? [];
-/** What an answer draws that the page of every figure shows (a bird, a plant, a rope), as its kind there; null for flakes, prints and rings. */
-export const figureOf = (a: Answer): string | null => (a.kind === "flock" ? a.bird.name.replace(/^an? /, "") : a.kind === "stems" ? a.plant.family : a.kind === "rope" ? "rope" : null);
+/**
+ * What an answer draws that the page of every figure shows (a bird, a plant, a rope, water birds), as its kind there; null for flakes,
+ * prints and rings, a crowd's flags (the crowd's own, on its sheet) and stems a level draws itself (Østensjøvannet's reeds).
+ */
+export const figureOf = (a: Answer): string | null =>
+  a.kind === "flock"
+    ? a.bird.name.replace(/^an? /, "")
+    : a.kind === "stems"
+      ? a.own
+        ? null
+        : a.plant.family
+      : a.kind === "rope"
+        ? "rope"
+        : a.kind === "paddle"
+          ? a.birds[0].name.replace(/^an? /, "")
+          : null;
 /** Every level's answers, for the tests and the figures. */
 export const allAnswers = (): ReadonlyMap<string, readonly Answer[]> => LEVELS;
 
@@ -379,6 +530,7 @@ function rest(a: Answer) {
   else if (a.kind === "stems") a.lean.fill(0), a.speed.fill(0);
   else if (a.kind === "prints") (a.n = a.next = a.side = 0), (a.last = -9999);
   else if (a.kind === "ripple") a.at.fill(-1), (a.next = 0);
+  else if (a.kind === "paddle") (a.out = false), (a.dir = 1), (a.far = -1), a.off.fill(0);
   else a.at.fill(-1);
 }
 
@@ -402,7 +554,46 @@ export function stepAnswers(p: Play) {
     else if (a.kind === "stems") stepTufts(a, him);
     else if (a.kind === "prints") stepPrints(a, him, p);
     else if (a.kind === "ripple") stepRipples(a, him);
+    else if (a.kind === "paddle") stepPaddle(a, him);
+    else if (a.kind === "cheer") stepCheer(a, him);
     else stepRopes(a, him);
+  }
+}
+
+function stepPaddle(a: Paddle, h: Him) {
+  let near = Infinity;
+  let side = 0;
+  let all = Infinity;
+  for (const b of a.at) {
+    const d = Math.abs(h.x - b.x);
+    all = Math.min(all, d);
+    if (Math.abs(h.feet - b.y) > a.height) continue;
+    if (d < near) (near = d), (side = Math.sign(b.x - h.x));
+  }
+  if (all > a.reach * 3) a.far = a.far < 0 ? h.t : a.far;
+  else a.far = -1;
+  if (!a.out) {
+    if (near <= a.reach || (h.landed && near <= 2 * a.reach)) {
+      a.out = true;
+      a.dir = side < 0 ? -1 : 1;
+      a.far = -1;
+    }
+  } else if (a.far >= 0 && h.t - a.far > BACK_STEPS) a.out = false;
+  for (let i = 0; i < a.at.length; i++) {
+    const goal = a.out ? a.dir * paddleDist(a, i) : 0;
+    const v = a.out ? PADDLE_OFF : PADDLE_BACK;
+    const d = goal - a.off[i];
+    a.off[i] = Math.abs(d) <= v ? goal : a.off[i] + Math.sign(d) * v;
+  }
+}
+
+function stepCheer(a: Cheer, h: Him) {
+  const i0 = Math.max(0, Math.floor((h.x - a.reach - a.x0) / a.pitch));
+  const i1 = Math.min(a.n - 1, Math.floor((h.x + a.reach - a.x0) / a.pitch));
+  for (let i = i0; i <= i1; i++) {
+    const s = a.spot(i);
+    if (!s || Math.abs(h.x - s.x) > a.reach || h.feet < s.ground - a.height || h.feet > s.ground + TILE) continue;
+    if (a.at[i] < 0 || h.t - a.at[i] > CHEER_AGAIN) a.at[i] = h.t;
   }
 }
 
@@ -469,7 +660,7 @@ function stepTufts(a: Tufts, h: Him) {
   for (let i = 0; i < a.at.length; i++) {
     const t = a.at[i];
     const dx = t.x - h.x;
-    const by = Math.abs(dx) < 8 && h.feet > t.y - 6 && h.feet < t.y + 6;
+    const by = Math.abs(dx) < a.reach && h.feet > t.y - 6 && h.feet < t.y + 6;
     if (!by && a.lean[i] === 0 && a.speed[i] === 0) continue;
     // Pushed aside, away from his middle (further the nearer he is, and as he runs); let go, it springs back past upright and settles.
     const push = by ? Math.sign(dx || -h.vx || 1) * (Math.abs(dx) < 4 ? 2.4 : 1.7) * (Math.abs(h.vx) > 2 ? 1.2 : 1) : 0;
@@ -508,7 +699,49 @@ export function drawAnswers(list: readonly Answer[], v: View, layer: Layer) {
     else if (a.kind === "stems") drawTufts(a);
     else if (a.kind === "prints") drawPrints(a);
     else if (a.kind === "ripple") drawRipples(a, v.t);
+    else if (a.kind === "paddle") drawPaddle(a, v.t);
+    else if (a.kind === "cheer") drawCheer(a, v.t);
     else drawRopes(a, v.t);
+  }
+}
+
+/**
+ * Water birds: at rest each afloat at its place, its head down to the water now and then; paddling off or back, facing the way it
+ * goes, a short wake of the water's light behind it. With reduced motion each is where it is going at once (off, or back), still.
+ */
+function drawPaddle(a: Paddle, t: number) {
+  for (let i = 0; i < a.at.length; i++) {
+    const b = a.at[i];
+    const s = a.birds[b.bird];
+    const goal = a.out ? a.dir * paddleDist(a, i) : 0;
+    const off = view.reduced ? goal : a.off[i];
+    const x = Math.round(b.x + off);
+    if (!onScreen(x - s.w, x + s.w, b.y - s.h, b.y + 2)) continue;
+    const moving = !view.reduced && a.off[i] !== goal;
+    const heading = moving ? Math.sign(goal - a.off[i]) : off !== 0 ? a.dir : b.facing;
+    const looks = heading > 0 ? s : s.left;
+    const dab = !moving && !view.reduced && Math.floor((t + i * 131 + b.x) / 70) % 6 === 5;
+    const left = x - (s.w >> 1);
+    stamp(dab ? looks.dabbling : looks.afloat, left, b.y - s.h);
+    if (!moving || !s.wake) continue;
+    // Its wake: a streak of light on the water behind it, and a shorter one a row under, further back.
+    const tail = heading > 0 ? left - 1 : left + s.w;
+    R(heading > 0 ? tail - 3 : tail, b.y, 4, 1, s.wake);
+    R(heading > 0 ? tail - 7 : tail + 4, b.y + 1, 3, 1, s.wake);
+  }
+}
+
+/** The lifted flags: held up three pixels over where they stand, on a longer stick, waving quicker; with reduced motion held up, still. */
+function drawCheer(a: Cheer, t: number) {
+  const i0 = Math.max(0, Math.floor((view.camX - 16 - a.x0) / a.pitch));
+  const i1 = Math.min(a.n - 1, Math.floor((view.camX + view.w + 16 - a.x0) / a.pitch));
+  for (let i = i0; i <= i1; i++) {
+    if (a.at[i] < 0) continue;
+    const s = a.spot(i);
+    if (!s) continue;
+    const up = cheerAt(a, s.x, t);
+    if (!up) continue;
+    a.wave(s.x, s.y, view.reduced ? 0 : Math.floor((t - a.at[i]) / 5) % 2, up);
   }
 }
 
@@ -595,8 +828,8 @@ function drawShed(s: Shed, t: number) {
   for (let i = 0; i < s.n; i++) {
     const f = flake(s, i, a);
     if (!f) continue;
-    // A clump at first, breaking to flakes.
-    R(f.x, f.y, i % 3 === 0 && a < 14 ? 2 : 1, 1, s.ink[i % s.ink.length]);
+    // A clump at first, breaking to flakes (petals keep their size).
+    R(f.x, f.y, Math.max(s.size, i % 3 === 0 && a < 14 ? 2 : 1), 1, s.ink[i % s.ink.length]);
   }
 }
 
@@ -612,7 +845,16 @@ export function flight(f: Flock, i: number, a: number): { x: number; y: number; 
 
 function drawFlock(f: Flock, t: number) {
   const a = f.lifted < 0 ? -1 : t - f.lifted;
-  if (a >= 0 && view.reduced) return;
+  if (a >= 0 && view.reduced) {
+    // Still: each bird drawn once in the air a little off its perch, wings up, for a second, then gone (order 55).
+    if (a >= AIR_STEPS) return;
+    const wings = f.dir > 0 ? f.bird : f.bird.left;
+    for (let i = 0; i < f.at.length; i++) {
+      const fl = flight(f, i, i * 4 + 16);
+      if (fl && onScreen(fl.x - 4, fl.x + 4, fl.y - 4, fl.y)) stamp(wings.up, fl.x - 3, fl.y - 4);
+    }
+    return;
+  }
   for (let i = 0; i < f.at.length; i++) {
     const b = f.at[i];
     const looks = b.facing > 0 ? f.bird : f.bird.left;
@@ -631,6 +873,7 @@ function drawFlock(f: Flock, t: number) {
 }
 
 function drawTufts(a: Tufts) {
+  if (a.own) return;
   for (let i = 0; i < a.at.length; i++) {
     const t = a.at[i];
     if (!onScreen(t.x - 8, t.x + 8, t.y - 12, t.y)) continue;

@@ -8,6 +8,7 @@ import type { LedgeLook } from "@larshansen/pixelkit/props";
 import { SINK, padState, padY, padsEverywhere, padsGround, stepPads, type PadState, type SinkPad } from "@larshansen/pixelkit/sink";
 import * as L from "@larshansen/pixelkit/swatches/lake";
 import { EDGE, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
+import { answers, drawAnswers, leanOf, paddle, plant, swimmer, tufts, type Tufts } from "../alive/answers";
 import { dot, prop, sculpt, silhouette, type Stuff } from "../alive/props";
 import { skyBand } from "../alive/upright";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
@@ -404,14 +405,59 @@ function bankTrees(factor: number, foot: number, n: number, fade: number) {
   }
 }
 
-/** Reeds along the water's edge, swaying a little; heads of brown. */
+/**
+ * Reeds along the water's edge, swaying a little; heads of brown. Since order 55 they part as he walks through them: each stem leans
+ * away from him, most at its head and not at all at its foot, and springs back (its lean remembered by the props kit's tufts).
+ */
 function reeds(c0: number, c1: number, t: number) {
-  for (let x = c0 * TILE; x < c1 * TILE; x += 3) {
+  const part = REEDS.get(c0);
+  for (let x = c0 * TILE, i = 0; x < c1 * TILE; x += REED_STEP, i++) {
     const h = 10 + ((x * 7) % 9);
     const sway = view.reduced ? 0 : Math.round(Math.sin(t * 0.03 + x * 0.2));
-    for (let k = 0; k < h; k++) R(x + (k > h - 4 ? sway : 0), FLOOR - k, 1, 1, k > h - 3 ? L.reedHead : (x * 3) % 5 ? L.reed : L.reedDark);
+    const lean = part ? leanOf(part, i) : 0;
+    for (let k = 0; k < h; k++) {
+      const up = k / (h - 1);
+      R(x + (k > h - 4 ? sway : 0) + Math.round(lean * up * up), FLOOR - k, 1, 1, k > h - 3 ? L.reedHead : (x * 3) % 5 ? L.reed : L.reedDark);
+    }
   }
 }
+
+/**
+ * What answers him (order 55, `alive/answers.ts`): the reeds along the path part as he walks through them and spring back (each stem
+ * `reeds` draws leans away from his middle, by the props kit's tufts, which remember how far; still with reduced motion); and a pair of
+ * mallards on the water under the second bird hide, a drake and a duck, paddle off from under its deck when he comes onto it, and back
+ * once he has long gone. No wake: a glint on the water is the heron's and a sinking pad's warning here. No rings either: the pads' water
+ * stirring is a ring.
+ */
+const REED_STEP = 3;
+/** The stems `reeds` draws between two columns, as tufts that remember their lean (the plant is never drawn: `reeds` draws them). */
+const reedStems = (c0: number, c1: number) => {
+  const out: { x: number; y: number }[] = [];
+  for (let x = c0 * TILE; x < c1 * TILE; x += REED_STEP) out.push({ x, y: FLOOR });
+  return out;
+};
+const REED = plant("reeds that part", [{ dx: 0, h: 12 }], [L.reedDark, L.reed, "#5d5340"], "reeds");
+const REEDS = new Map<number, Tufts>([15, 56, 81, 197].map((c0, i) => [c0, tufts(`reeds along the path ${i + 1}`, REED, reedStems(c0, [18, 62, 85, 239][i]), "back", true, 13)]));
+/** A mallard drake (its head bottle green, a white collar, a grey-brown breast, grey flanks, a black tail) and a duck (mottled brown), afloat: their foot two pixels down in the water. */
+const DUCK_INK = { g: "#2f5a40", G: "#3f6f50", w: "#d8d8d0", c: "#6e5a50", b: "#9a9a94", B: "#aaa9a2", d: "#7d7a6e", t: "#25272c", k: "#a89a4a", e: "#1a1a1a", h: "#7a6650", H: "#8a7560", s: "#4a3c30", m: "#9c8870" };
+const DRAKE = swimmer(
+  "a mallard drake",
+  DUCK_INK,
+  ["......Gg...", "......ggekk", ".......wc..", "tt.BBBBbcc.", ".tbbbbbbcc.", "..dddddddd."],
+  ["...........", "...........", "tt.........", ".tBBBBBbb..", "..bbbbbbbcG", "..ddddddddg"],
+  ""
+);
+const HEN = swimmer(
+  "a mallard duck",
+  DUCK_INK,
+  ["......Hh...", "......hsekk", ".......hm..", "hh.HmHmhmm.", ".hhmhmhmmm.", "..dddddddd."],
+  ["...........", "...........", "hh.........", ".hHmHmHhm..", "..hmhmhmhmH", "..ddddddddh"],
+  ""
+);
+const ANSWERS = answers("ostensjovannet", [
+  ...REEDS.values(),
+  paddle("mallards under the second hide", [DRAKE, HEN], [{ x: 1500, y: FLOOR + 2, facing: -1, bird: 0 }, { x: 1527, y: FLOOR + 2, facing: 1, bird: 1 }], { layer: "front", reach: 48, height: 5 * TILE, dist: 34 })
+]);
 
 /** A bird hide: a hut of weathered boards on legs, a slot to look out of, steps up; its deck and roof the map's ledges. */
 function hide(c0: number, c1: number, deckRow: number, roofRow: number | null) {
@@ -813,6 +859,7 @@ export const OSTENSJOVANNET: LevelDef = {
       reeds(81, 85, v.t);
       reeds(197, 239, v.t);
       nestRocks();
+      drawAnswers(ANSWERS, v, "back");
     },
     front(v) {
       const s = v.grounds as Lake | null;
@@ -826,6 +873,7 @@ export const OSTENSJOVANNET: LevelDef = {
         for (const lx of [HERON.x + 2, HERON.x + 7]) R(lx, FLOOR, 3, 1, L.glint);
         for (let k = -4; k < HERON.w + 4; k += 3) R(HERON.x + k, FLOOR + 2, 2, 1, L.glint);
       }
+      drawAnswers(ANSWERS, v, "front");
       mist(v);
       sunrise(v);
     },

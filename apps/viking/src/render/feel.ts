@@ -28,6 +28,7 @@ import { ENCORE, STORY, type StoryWords } from "../game/story";
 import type { Progress } from "../game/progress";
 import { fillFinish, type CardResult } from "./finish";
 import { invasion } from "../alive/invasion";
+import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
 import { drawFoeLook } from "../alive/foes";
 import { clock } from "../alive/parts";
 import { bench, bracteate, bracteateOutline, cheese, feather, flag, runeStone, sheep, skiPole, skilling } from "../alive/things";
@@ -868,6 +869,8 @@ export function createFeel(host: Host) {
     /** Behind the lane: what the Neon Invaders left in this level (order 27, `alive/invasion.ts`). */
     invasion(level: string, t: number) {
       invasion(level, t);
+      // Langkaia's answers (order 55): the first script's level, so they live here, in feel's file.
+      if (level === "langkaia") drawLangkaiaAnswers(t);
     },
     /**
      * The card at a level's end filled under its title (`render/finish.ts`, order 42: out of the first script); a line's glamour lifted

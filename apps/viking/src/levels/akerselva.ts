@@ -18,6 +18,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { NEON_B, glam } from "../alive/glamour";
 import { EDGE, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
+import { PIGEON, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
 import { CONCRETE, WOOD, dot, painted, prop, tone, type Grid, type Stuff } from "../alive/props";
 import { ashlar, brickwork, chimneyStack, pen, sash, voussoirs, type Sash } from "../alive/building";
 
@@ -1041,6 +1042,34 @@ function hjulaFront(g: Grid) {
     for (let i = 0; i < w; i++) p.at(x0 - 1 + i, y, (y * 3 + i) % 7 < 2 ? PLANTS.leavesShine : i === w - 1 || (y + i) % 5 === 0 ? PLANTS.hedgeDark : PLANTS.hedge);
   }
 }
+/**
+ * What answers him (order 55, `alive/answers.ts`): the plants of the river's banks (broad-leaved weeds in the banks' greens, leaflets
+ * catching the light) bend aside as he walks through them and spring back; and two pigeons on the sills of Hjula veveri's lower windows
+ * fly off as he comes along the bank, and are back once he has long gone (the old mills' own birds; nothing glammed here is a pigeon).
+ */
+const BANK_PLANT = plant("plants on the river's banks", [{ dx: -3, h: 5, leaf: true }, { dx: 0, h: 7, leaf: true }, { dx: 3, h: 6, leaf: true }], [P.grassDark, PLANTS.leaves, PLANTS.leavesShine], "bank plants");
+/** Tufts along the banks' grass between two columns, every so often by a hash of the place: only on grass with open air over it. */
+const bankPlants = (c0: number, c1: number) => {
+  const out: { x: number; y: number }[] = [];
+  for (let x = c0 * TILE + 5; x < c1 * TILE; x += 26 + Math.floor(hash(x, 5, 55) * 30)) {
+    const c = Math.floor(x / TILE);
+    const r = surfaceRow(c);
+    if (at(c, r) === "#" && at(c, r - 1) === ".") out.push({ x, y: r * TILE });
+  }
+  return out;
+};
+const SILL_PIGEONS = flock("pigeons on Hjula's sills", PIGEON, [
+  { x: HJ.x0 + 48 + 4, y: HJ.top + 54 + 20, facing: -1 },
+  { x: HJ.x0 + 108 + 4, y: HJ.top + 54 + 20, facing: 1 }
+]);
+const BANKS = [
+  tufts("plants on the banks by the dam", BANK_PLANT, bankPlants(4, 62)),
+  tufts("plants on the banks by the mills", BANK_PLANT, bankPlants(62, 155)),
+  tufts("plants on the banks down to Vaterland", BANK_PLANT, bankPlants(155, 250))
+];
+// Registered for the play's step (and the tests); drawn in two parts, the pigeons behind the wheel, the plants in front of the mills.
+answers("akerselva", [SILL_PIGEONS, ...BANKS]);
+
 function hjula(t: number) {
   const { x0, x1, top, g: gr } = HJ;
   if (seen(x0 - 4, x1 + 4)) {
@@ -1559,6 +1588,7 @@ export const AKERSELVA: LevelDef = {
       bjolsen();
       fall1(v.t);
       hjula(v.t);
+      drawAnswers([SILL_PIGEONS], v, "back");
       wheel(v.t);
       runesmia(v);
       footbridge();
@@ -1568,6 +1598,7 @@ export const AKERSELVA: LevelDef = {
       fall3(v.t);
       vaterland();
       archBridge();
+      drawAnswers(BANKS, v, "back");
     },
     front(v) {
       foam(SPOUT, T1 * TILE, v.t);

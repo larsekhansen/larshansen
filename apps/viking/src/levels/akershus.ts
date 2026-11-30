@@ -448,7 +448,14 @@ const ANSWERS = answers("akershus", [
   tufts("grass on the outer wall's walk", WALK_GRASS, tuftsAlong(31, 45, RAMP)),
   tufts("grass on the wall by the gate", WALK_GRASS, tuftsAlong(72, 85, GATE)),
   tufts("grass in the ward", WALK_GRASS, tuftsAlong(69, 98, G)),
-  tufts("grass on the inner wall's walk", WALK_GRASS, tuftsAlong(98, 123, WALL))
+  tufts("grass on the inner wall's walk", WALK_GRASS, tuftsAlong(98, 123, WALL)),
+  // Order 55: the walls from the inner wall's end to the keep (columns 151 to 217), where order 54 left 67 columns quiet: a fourth flock
+  // on the long wall he is fired onto, where he lands (they burst off as he comes down), clear of the guard who stands further along it;
+  // grass on the three walks.
+  flock("jackdaws on the wall before the keep", JACKDAW, perch(190, WALL, [3, 6, 9], [-1, 1, -1])),
+  tufts("grass on the wall past the turret", WALK_GRASS, tuftsAlong(157, 165, WALL)),
+  tufts("grass on the wall before the keep", WALK_GRASS, tuftsAlong(190, 203, WALL)),
+  tufts("grass on the wall by the keep", WALK_GRASS, tuftsAlong(205, 216, WALL))
 ]);
 
 /** Arrow slits, the old gate's arch in the outer wall, and ivy trailing down from its ledge. */
