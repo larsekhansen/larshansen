@@ -1,22 +1,22 @@
 # Roadmap
 
-As of 30 November 2026: order 54 reviewed and merged (PR #102); order 55 built on branch `second-look`, waiting for review. Change this file in the same change that makes it wrong.
+As of 30 November 2026: order 55 reviewed and merged (PR #103); nothing in flight. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 30 November 2026 |
-| Last live | Order 54, what answers him, PR #102 (reviewed and merged on 30 November); before it orders 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 55, a second look, and the rest of the answers (branch `second-look`) |
+| Last live | Order 55, a second look, and the rest of the answers, PR #103 (reviewed and merged on 30 November); before it orders 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 38 % used when order 54 was reviewed on 30 November (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 42 % used when order 55 was reviewed on 30 November (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 55, a second look, and the rest of the answers** (`orders/55-a-second-look.md`; ADR 0051 amended), built on branch `second-look`,
-waiting for review. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything orders 51 to 54
+**Order 55, a second look, and the rest of the answers** (`orders/55-a-second-look.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #103);
+nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything orders 51 to 54
 drew looked at again in place at 390 x 844 and 844 x 390, by day and under each level's sky (`apps/viking/tools/review/o55/second-look.md`):
 Holmenkollen's prints (a dent in the snow's shadow blue), Vigelandsparken's petals (two pixels, four a bed, in the bed's mid pink), the stall's
 stockfish (pale fish with a head) and Rådhuset's bells (a shine of worn bronze) mended; Nordmarka's rings on the bog taken out (not seen at
