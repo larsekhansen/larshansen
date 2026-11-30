@@ -10,7 +10,7 @@ import { ledge, type LedgeLook } from "@larshansen/pixelkit/props";
 import type { Sky } from "@larshansen/pixelkit/oslo";
 import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import { timedPhase, type TimedLedge } from "@larshansen/pixelkit/timed";
-import { keepBoxes, type Enemy, type EnemyDef } from "../game/enemies";
+import { keepBoxes, sizeOf, type Enemy, type EnemyDef } from "../game/enemies";
 import { climbed, drawGulls, drawOsloHills } from "../render/backdrop";
 /** Birds far off over the city: small, dark, as quiet as the far layer they fly in (scenery, ADR 0039). */
 const FAR_BIRD = "#4c5462";
@@ -19,7 +19,7 @@ import { hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { frame, paint } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
-import { PIGEON, answers, cheer, cheerAt, drawAnswers, flock } from "../alive/answers";
+import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "../alive/answers";
 import { outlined } from "../render/sprite";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
@@ -1698,6 +1698,11 @@ const crowdFlagAt = (x: number) => Math.floor(x / 7) % 3 === 0 && FLAGLESS.every
  * gravel fly up as he comes onto the square, and are back once he has long gone (small and plain beside the glammed pigeons up the
  * street, which are larger, outlined and walk at him).
  */
+/**
+ * Order 56: no one lifts a flag within a tile of a coin, a bench's or the T-bane's mark or an enemy where it starts (a flag held up over
+ * a coin could be taken for something to take, or for a pigeon's): there the flag stays down, as the crowd holds it.
+ */
+const CHEER_CLEAR = clearOf(MAP, "t", keepBoxes(ENEMIES).map((e) => ({ c: e.c, r: e.r, ...sizeOf(e) })));
 const CHEER = cheer(
   "the crowd lifting its flags",
   0,
@@ -1705,7 +1710,10 @@ const CHEER = cheer(
   Math.ceil((211 * TILE + 7) / 7),
   (i) => {
     const x = i * 7;
-    return crowdAt(x) && crowdFlagAt(x) ? { x: x + 5, y: crowdHead(x) - 9, ground: streetY(x) } : null;
+    if (!crowdAt(x) || !crowdFlagAt(x)) return null;
+    const at = { x: x + 5, y: crowdHead(x) - 9, ground: streetY(x) };
+    // The lifted flag's box (its stick and cloth, three pixels up), a pixel wider all round.
+    return CHEER_CLEAR({ x: at.x - 1, y: at.y - 4, w: 10, h: 13 }) ? at : null;
   },
   (x, y, k, up) => liftedFlag(x, y, k, up)
 );

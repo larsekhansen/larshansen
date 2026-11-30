@@ -13,6 +13,7 @@ This folder holds what the handover does not: what the planner knew and never wr
 
 | File | What it is for |
 |---|---|
+| [`for-lars.md`](for-lars.md) | The one page for Lars when he is back (order 56): what changed, the questions only he can answer, a walk through the game with a yes or no for each place |
 | [`start-here.md`](start-here.md) | Ten minutes: what the project is, how it is run, what state it is in, what to do first |
 | [`conversations.md`](conversations.md) | What Lars said, in his words, and what came of each thing: chosen, not chosen, still open |
 | [`roadmap.md`](roadmap.md) | What is being built, what is planned next, the backlog, and the questions waiting for Lars |

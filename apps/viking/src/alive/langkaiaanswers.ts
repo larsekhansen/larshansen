@@ -11,10 +11,11 @@ import { GULL, answers, drawAnswers, flock } from "./answers";
 /**
  * The quay's kerb row and the bollards with a gull: two along the quay under the Opera's roof, which he comes down past and walks; the
  * others have a coin, an enemy or a bench beside or over them, or a glammed gull flying over (a bird beside a coin could be taken for
- * something to take, a gull under a glammed one for its likeness).
+ * something to take, a gull under a glammed one for its likeness). The second was on the bollard at 49 until order 56, 8 pixels from
+ * the glammed pigeon who starts there (`alive/answers.test.ts` holds every resting bird a tile from such things).
  */
 const KERB = 16;
-const BOLLARDS = [13, 49];
+const BOLLARDS = [13, 40];
 
 const LIST = answers(
   "langkaia",

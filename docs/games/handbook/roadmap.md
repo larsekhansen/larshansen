@@ -1,19 +1,29 @@
 # Roadmap
 
-As of 30 November 2026: order 55 reviewed and merged (PR #103); nothing in flight. Change this file in the same change that makes it wrong.
+As of 30 November 2026: order 56 reviewed and merged (PR #104); nothing in flight. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 30 November 2026 |
-| Last live | Order 55, a second look, and the rest of the answers, PR #103 (reviewed and merged on 30 November); before it orders 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 56, loose ends, and one page for Lars, PR #104 (reviewed and merged on 30 November); before it orders 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 42 % used when order 55 was reviewed on 30 November (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 46 % used when order 56 was reviewed on 30 November (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
+
+**Order 56, loose ends, and one page for Lars** (`orders/56-loose-ends.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #104);
+nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, coin, door, enemy placement or word changed. What orders 54 and 55
+left: a test that no answer rests within a tile of a coin, a thing to take, a door's or a bench's mark or an enemy where it starts
+(`alive/answers.test.ts`; ten birds moved, among them order 55's own, and Slottet's crowd lifts no flag there, `clearOf`); Holmenkollen's
+prints a staggered trail that fades after four seconds, looked at upright and on its side; a gull on Bjørvika's site fence (Stortinget's
+newspaper page built, looked at and left out: a sliver at a phone's size); the suite's company cost found (the light census, drawing every
+scene through its stand-in canvases on the suite's thread, made every file after it slower, the reduced-motion test by about 10 s) and
+mended at the root (the census in workers of its own); and [`for-lars.md`](for-lars.md), the one page Lars reads when he is back. Each item,
+done or not, with its measures: `apps/viking/tools/review/o56/after.md`.
 
 **Order 55, a second look, and the rest of the answers** (`orders/55-a-second-look.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #103);
 nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything orders 51 to 54
@@ -262,6 +272,13 @@ whether figures stand out there on a phone is still for Lars.
 
 ## Next
 
+Order 56 left (`apps/viking/tools/review/o56/after.md`): none of it seen at speed or on a real phone; whether the prints read as a trail
+of footprints, the gull at Bjørvika as the harbour's gull, and Slottet's crowd still cheering where fewer flags lift, are for Lars
+([`for-lars.md`](for-lars.md) has them with everything else he is asked); signs' boards, checkpoints' flags and cannons are not in the
+resting rule (looked at by eye); the reduced-motion test is still about a second slower in the suite than alone (the palette and warning
+walks draw through stand-in canvases on the thread, as the census did) and the frame test 7 s (not looked into); Stortinget has no answer (its page did not
+read).
+
 Order 55 left (`apps/viking/tools/review/o55/after.md`): none of it seen at speed or on a real phone (the motion only in stepped strips); whether
 the prints now read as footprints, the petals as petals, the stockfish as fish, the bells' shine as a sparkle, the reeds as parting, the
 mallards as ducks paddling off, the crowd's lifted flags as people cheering him on, and the new birds as birds of their places (pigeons,
@@ -411,7 +428,8 @@ None of these is decided. Each has a reason.
 
 ## Questions waiting for Lars
 
-Kept in [`conversations.md`](conversations.md), "Questions waiting for Lars". Since 28 November: the quote on the opening card (it changes the
+**For Lars himself: [`for-lars.md`](for-lars.md)** (order 56), the one page that gathers these and every "for Lars to judge" of orders 21
+to 56, in play order. Kept in [`conversations.md`](conversations.md), "Questions waiting for Lars". Since 28 November: the quote on the opening card (it changes the
 story's limits) and deleting `landing-game-polish`, both for his word in the planner's own session; Gamle Oslo's first sign (three wordings in
 `apps/viking/tools/review/o47/after.md`); the tune, the look and the shouts, his play notes, the upright view, and his face and a beard, not
 answered yet. Do not let them
@@ -422,8 +440,8 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
 - The front page references live in `/tmp` and die on reboot.
 - `review.sh` and `frontgate.sh` in [`scripts/`](scripts/) have this session's scratch paths
   written into them: set `S` before using them.
-- The viking suite: under 300 s alone since order 35, about (265.9, 269.6, 269.2 and 267.0 s after order 55, 259.8, 263.8, 261.9 and 263.4 s for `origin/main` the same hour, 562 tests: 5.7 s more, over the 5 its order allowed, `apps/viking/tools/review/o55/after.md`; 264.9 and 260.8 s after order 54, 262.6 and 265.0 s for `origin/main` the same hour, 562 tests; 253.5 and 258.7 s after order 53, 271.4 and 275.9 s for `origin/main` the same hour, 557 tests: a prop's runs joined into rectangles where there is no page; 271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
+- The viking suite: under 300 s alone since order 35, about (247.8, 249.2 and 249.2 s after order 56, 265.2, 257.4 and 261.9 s for `origin/main` the same hour, 563 tests: 12.8 s less, the light census in workers of its own, `apps/viking/tools/review/o56/after.md`; 265.9, 269.6, 269.2 and 267.0 s after order 55, 259.8, 263.8, 261.9 and 263.4 s for `origin/main` the same hour, 562 tests: 5.7 s more, over the 5 its order allowed, `apps/viking/tools/review/o55/after.md`; 264.9 and 260.8 s after order 54, 262.6 and 265.0 s for `origin/main` the same hour, 562 tests; 253.5 and 258.7 s after order 53, 271.4 and 275.9 s for `origin/main` the same hour, 557 tests: a prop's runs joined into rectangles where there is no page; 271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
   it was 362.7 s that morning, 370.5 s after order 34). The reach searches are about 100 s of it and CPU-bound on four cores (Akershus's
-  alone 52 s, in the kit's physics); the reduced-motion test about 70 s in company. A new test that draws every level should share a
+  alone 52 s, in the kit's physics); the reduced-motion test about 48 s in company since order 56 (56 before: the light census drawn on the suite's thread made every file after it slower). A new test that draws every level should share a
   walk or a recorder already made (`render/fields.ts`: `areaRecorder`, `ANY_METHOD`).
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).

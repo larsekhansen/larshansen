@@ -375,9 +375,10 @@ const ANSWERS = answers("holmenkollen", [
     [79, 9, 3],
     [83, 7, 4]
   ].map(([c, r, w]) => shed(`snow off the old spruce's branch at ${c}`, c * TILE, r * TILE + 1, w * TILE, surfaceRow(c + 1) * TILE, FLAKES, { n: 10, reach: 4 })),
-  // Order 55: a dent in the crust in the snow's shadow blue, darker than any tone of the crust, with its light back in the snow's
-  // own shade (two pixels of the crust's shade read as its texture, and were not seen as prints at a phone's size).
-  prints("footprints in the path's snow", 0, J * TILE, "#", mix(ICY.steelShade, INK, 0.12), SNOWS[0].ramp[0])
+  // Order 55: a dent in the crust in the snow's shadow blue, darker than any tone of the crust (two pixels of the crust's shade read
+  // as its texture). Order 56: five pixels long, its far lip in the snow's own white, the far foot and the near foot two rows apart,
+  // fading into the crust after four seconds.
+  prints("footprints in the path's snow", 0, J * TILE, "#", mix(ICY.steelShade, INK, 0.3), WHITE, SNOWS[0].ramp[2])
 ]);
 
 /**

@@ -5,12 +5,13 @@ import { ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { skyFor, type Phase } from "@larshansen/pixelkit/oslo";
 import { autopilot, type Move } from "../game/bot";
+import { createEnemies } from "../game/enemies";
 import { newPlay, stepPlay, type Play } from "../game/play";
 import { SHIELD_RULES } from "../game/shield";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { ANY_METHOD, deltaE, parseColour, skyOf, tinted, type Rgb } from "../render/fields";
+import { ANY_METHOD, areaRecorder, deltaE, parseColour, skyOf, tinted, type Rgb } from "../render/fields";
 import { drawTiles } from "../render/tiles";
 import "./langkaiaanswers";
 import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, CHEER_STEPS, answersOf, drawAnswers, forgetAnswers, resetAnswers, stepAnswers, type Answer } from "./answers";
@@ -23,14 +24,17 @@ import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, CHEER_ST
 //    step, the rules being deterministic; and nothing they do draws a random number;
 // 3. its colours keep off the warning red, the paint, what he takes, what he uses, the bosses' violet, the calm pale and his own by
 //    day, off the warning red, the paint and what he takes under the level's own sky too, and off the glamour's neons (ADR 0044, 0050);
-//    where it is in the place's own colour there (snow off a spruce), it is held off his and the calm pale as the place is.
+//    where it is in the place's own colour there (snow off a spruce), it is held off his and the calm pale as the place is;
+// 4. (order 56) where it rests, a bird, a water bird afloat or a crowd's lifted flag stands a tile or more from a coin, a thing to take,
+//    a door's or a bench's mark and an enemy where it starts (`CLEAR`, below, says why a tile).
 // With reduced motion each is held by `render/reduced.test.ts` (part 8): still, or a single change of state, never flickering.
 
 /**
  * The levels that have answers, and none other: order 54's eight and order 55's six (Østensjøvannet, Ekeberg, Akerselva, Slottet, and
- * Langkaia's gulls, which live in feel's file: it is the first script's level, and what its own file draws costs every visitor).
+ * Langkaia's gulls, which live in feel's file: it is the first script's level, and what its own file draws costs every visitor), and
+ * order 56's Bjørvika (a gull on the site fence).
  */
-const WITH = ["akershus", "radhuset", "holmenkollen", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "gamlebyen", "ostensjovannet", "ekeberg", "akerselva", "slottet", "langkaia"];
+const WITH = ["akershus", "radhuset", "holmenkollen", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "gamlebyen", "ostensjovannet", "ekeberg", "akerselva", "slottet", "langkaia", "bjorvika"];
 
 const optsFor = (def: LevelDef) => ({ pole: ORDER.indexOf(def.id) > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: def.rune > 10 });
 const routeOf = (id: string): Move[] => (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`];
@@ -137,6 +141,79 @@ function viewAt(def: LevelDef, x: number, y: number, t: number): View {
   return { sky: skyOf(def, "day"), t, alpha: 1, doors: new Map(), now: new Date(2026, 5, 15, 12), him: { x, y }, flourish: null, facing: 1, troll: null, flags: [], enemies: [], boss: null, cleared: [], runeAt: null, grounds: null };
 }
 
+/**
+ * How far from a thing to take or to fear an answer may rest (order 56): a tile, 16 pixels, between the two boxes. Measured with
+ * `o56/bin/near.ts`: every bird order 55 moved for standing beside something stood 0 to 10 pixels from it (a coin at 0, 7 and 8, a guard
+ * at 0, a rat's patrol at 10), and every place it judged clear was 20 or more from the nearest (its jackdaws 31 and 32, its pigeons 20 and
+ * 22, its blackbird 40). A tile is the grid's own unit, and on a phone upright (293 art pixels across) two small things nearer than
+ * twice a bird's width (7) read as one thing, or as a pair: a bird pecking at a coin, a bird with the guard.
+ */
+const CLEAR = TILE;
+
+type Box = { x: number; y: number; w: number; h: number };
+/** The gap between two boxes, in pixels (nought where they meet or overlap). */
+const gap = (a: Box, b: Box) => Math.hypot(Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w)), Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h)));
+/** A frame's box drawn at (x, y). */
+const frameBox = (f: { x0: number; y0: number; x1: number; y1: number }, x: number, y: number): Box => ({ x: x + f.x0, y: y + f.y0, w: f.x1 - f.x0, h: f.y1 - f.y0 });
+const union = (a: Box, b: Box): Box => {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+};
+
+/** What a player must tell an answer from, where the level begins: every coin, the cheese, the bracteate, the rune, the shield's gift, every door's and bench's mark of the use cyan (as `render/feel.ts` draws them), every enemy where it starts. */
+function mattersIn(def: LevelDef, p: Play): { what: string; box: Box }[] {
+  const out: { what: string; box: Box }[] = [];
+  p.skilling.forEach((s, i) => out.push({ what: `coin ${i}`, box: s.box }));
+  if (p.cheese) out.push({ what: "the cheese", box: p.cheese.box });
+  if (p.bracteate) out.push({ what: "the bracteate", box: p.bracteate });
+  if (p.rune) out.push({ what: "the rune", box: p.rune });
+  if (p.gift) out.push({ what: "the shield", box: p.gift });
+  for (const d of def.doors) for (const at of p.map.find(d.tile)) out.push({ what: `the door ${d.id}'s mark`, box: { x: at.c * TILE - 1, y: (at.r - 1) * TILE - 1, w: TILE + 2, h: 2 * TILE + 1 } });
+  p.benches.forEach((s, i) => out.push({ what: `bench ${i}'s mark`, box: { x: s.x - 12, y: s.bottom - 15, w: 24, h: 15 } }));
+  createEnemies(def.enemies ?? [], p.map).forEach((e, i) => out.push({ what: `enemy ${i} (${e.def.drawAs ?? e.def.look}) where it starts`, box: { x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h } }));
+  return out;
+}
+
+/** Where an answer rests, each figure of it: a bird perched (or pecking), a water bird afloat, a crowd's flag lifted (drawn, its box read from the drawing). Flakes, stems, prints, rings and ropes are the place's own (a branch, a wall's foot, the snow), not figures. */
+function restsOf(a: Answer): { what: string; box: Box }[] {
+  if (a.kind === "flock")
+    return a.at.map((b, i) => {
+      const looks = b.facing > 0 ? a.bird : a.bird.left;
+      return { what: `${a.name}, bird ${i + 1}`, box: union(frameBox(looks.perched, b.x - 3, b.y - 4), frameBox(looks.pecking, b.x - 3, b.y - 4)) };
+    });
+  if (a.kind === "paddle")
+    return a.at.map((b, i) => {
+      const s = a.birds[b.bird];
+      return { what: `${a.name}, bird ${i + 1}`, box: frameBox(b.facing > 0 ? s.afloat : s.left.afloat, b.x - (s.w >> 1), b.y - s.h) };
+    });
+  if (a.kind === "cheer") {
+    const out: { what: string; box: Box }[] = [];
+    const was = { ...view };
+    Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0 });
+    try {
+      for (let i = 0; i < a.n; i++) {
+        const s = a.spot(i);
+        if (!s) continue;
+        // Its flag lifted, in both of its waves, as the level draws it: the box of every rectangle it paints.
+        let box: Box | null = null;
+        for (const k of [0, 1])
+          for (const c of recording(() => a.wave(s.x, s.y, k, 3)).split(";")) {
+            const m = /^r([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+),/.exec(c);
+            if (!m) continue;
+            const r = { x: Number(m[1]), y: Number(m[2]), w: Number(m[3]), h: Number(m[4]) };
+            box = box ? union(box, r) : r;
+          }
+        if (box) out.push({ what: `${a.name}, the flag at ${s.x}`, box });
+      }
+    } finally {
+      Object.assign(view, was);
+    }
+    return out;
+  }
+  return [];
+}
+
 const levels: { def: LevelDef; p: Play }[] = [];
 async function every() {
   if (!levels.length) for (const id of WITH) {
@@ -204,6 +281,8 @@ describe("what answers him (order 54)", () => {
     const found: string[] = [];
     const random = Math.random;
     let drawn = 0;
+    const drawnInto = areaRecorder();
+    const wasDrawing = ctx();
     /** The play's state at a step, as a number: his body, hearts, lives, skilling, the events, the sheep, the enemies. */
     const print = (p: Play, ev: object) => {
       let h = 0x811c9dc5;
@@ -216,7 +295,7 @@ describe("what answers him (order 54)", () => {
       return h >>> 0;
     };
     try {
-      // One run a level: after every step of the rules the answers are stepped (and every eighth step drawn), and the play's state
+      // One run a level: after every step of the rules the answers are stepped (and every fourth step drawn), and the play's state
       // must be the same after them as before. The rules being deterministic, a run with them is then a run without them.
       for (const { def } of await every()) {
         const p = newPlay(def, optsFor(def));
@@ -232,10 +311,18 @@ describe("what answers him (order 54)", () => {
             return random();
           };
           stepAnswers(p);
-          // Drawn every eighth step (every fourth until order 55, which doubled the levels with answers: the suite's time).
-          if (s % 8 === 0) {
+          // Drawn every fourth step again (order 56; every eighth in order 55, for the suite's time), into the area recorder the tests
+          // share (`render/fields.ts`), made once: what is drawn here is not read, and the string of every rectangle was most of the cost.
+          if (s % 4 === 0) {
             const v = viewAt(def, p.body.x + 5, p.body.y + 7, p.t);
-            recording(() => (drawAnswers(answersOf(def.id), v, "back"), drawAnswers(answersOf(def.id), v, "front")));
+            target(drawnInto.ctx);
+            try {
+              drawAnswers(answersOf(def.id), v, "back");
+              drawAnswers(answersOf(def.id), v, "front");
+            } finally {
+              target(wasDrawing);
+              lights.length = 0;
+            }
           }
           Math.random = random;
           if (print(p, ev) !== before) {
@@ -314,4 +401,23 @@ describe("what answers him (order 54)", () => {
     expect([...new Set(found)]).toEqual([]);
     expect(checked).toBeGreaterThan(60);
   }, 60_000);
+
+  test("where it rests, no bird, water bird or lifted flag is within a tile of a coin, a thing to take, a door's or a bench's mark, or an enemy where it starts (order 56)", async () => {
+    const found: string[] = [];
+    let rests = 0;
+    for (const { def, p } of await every()) {
+      const matters = mattersIn(def, p);
+      for (const a of answersOf(def.id))
+        for (const r of restsOf(a)) {
+          rests++;
+          for (const m of matters) {
+            const d = gap(r.box, m.box);
+            if (d < CLEAR) found.push(`${def.id}: ${r.what} is ${d.toFixed(1)} from ${m.what}`);
+          }
+        }
+    }
+    expect(found).toEqual([]);
+    // Every bird and water bird and every flag the crowd can lift: none was missed.
+    expect(rests).toBeGreaterThan(100);
+  });
 });
