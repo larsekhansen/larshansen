@@ -18,7 +18,8 @@ import { tbaneDoor } from "../render/furniture";
 import { hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { frame, paint } from "../alive/frames";
-import { HAND_WAVES, crowdFlag, flagFlying, handFlag, person } from "../alive/things";
+import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
+import { PIGEON, answers, cheer, cheerAt, drawAnswers, flock } from "../alive/answers";
 import { outlined } from "../render/sprite";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
@@ -1684,19 +1685,50 @@ function guardsBody(at: { x: number; y: number }, t: number) {
   void t;
 }
 
-/** The crowd along the near kerb: heads, hats and little flags, in front of the street; not solid. */
+/** Where the crowd stands: one every seven pixels along the near kerb, but in the pond, in a dig and past the palace square's middle. */
+const crowdAt = (x: number) => !(inPond(x) || inDig(x) || inPond(x + 6) || inDig(x + 6) || x > 211 * TILE);
+/** The top of a person's head in the crowd at x (one in every seven pixels). */
+const crowdHead = (x: number) => streetY(x) + 9 - 6 - (((Math.floor(x / 7) * 37) % 5) % 3);
+/** Whether the one at x holds a flag up (every third, none over the first pigeon's stretch or where a cart walks). */
+const crowdFlagAt = (x: number) => Math.floor(x / 7) % 3 === 0 && FLAGLESS.every(([a, b]) => x + 12 < a || x + 5 > b);
+
+/**
+ * What answers him (order 55, `alive/answers.ts`): someone in the crowd with a flag lifts it high and waves it as he passes close by,
+ * and lowers it a second later (the crowd's own people and flags: nobody real, no new face); and pigeons pecking on the palace square's
+ * gravel fly up as he comes onto the square, and are back once he has long gone (small and plain beside the glammed pigeons up the
+ * street, which are larger, outlined and walk at him).
+ */
+const CHEER = cheer(
+  "the crowd lifting its flags",
+  0,
+  7,
+  Math.ceil((211 * TILE + 7) / 7),
+  (i) => {
+    const x = i * 7;
+    return crowdAt(x) && crowdFlagAt(x) ? { x: x + 5, y: crowdHead(x) - 9, ground: streetY(x) } : null;
+  },
+  (x, y, k, up) => liftedFlag(x, y, k, up)
+);
+const ANSWERS = answers("slottet", [
+  CHEER,
+  flock("pigeons on the palace square", PIGEON, [
+    { x: 205 * TILE + 4, y: 19 * TILE, facing: -1 },
+    { x: 206 * TILE + 9, y: 19 * TILE, facing: 1 },
+    { x: 208 * TILE + 2, y: 19 * TILE, facing: -1 }
+  ])
+]);
+
+/** The crowd along the near kerb: heads, hats and little flags, in front of the street; not solid. A flag lifted as he passes is drawn by `CHEER`. */
 function crowd(t: number) {
   const x0 = Math.max(0, view.camX - 8);
   const x1 = view.camX + view.w + 8;
   for (let x = x0 - (x0 % 7); x < x1; x += 7) {
-    if (inPond(x) || inDig(x) || inPond(x + 6) || inDig(x + 6) || x > 211 * TILE) continue;
-    const g = streetY(x) + 9;
+    if (!crowdAt(x)) continue;
     const k = Math.floor(x / 7);
-    const tall = (k * 37) % 5;
-    const head = g - 6 - (tall % 3);
+    const head = crowdHead(x);
     // Drawn as frames since order 25 (`person` in alive/things.ts), each copied: shaded, and fewer rectangles.
     person(x, head - 1, [PARADE.bunadBlue, PAINT.ochre, PARADE.bunadRed, P.ironDark, PARADE.silkGreen][k % 5], [P.woodDark, INK, PARADE.fringe, P.earth][k % 4], false, k % 5 === 1);
-    if (k % 3 === 0 && FLAGLESS.every(([a, b]) => x + 12 < a || x + 5 > b)) crowdFlag(x + 5, head - 9, view.reduced ? 0 : Math.floor((t + k * 11) / 9) % 2);
+    if (crowdFlagAt(x) && !cheerAt(CHEER, x + 5, t)) crowdFlag(x + 5, head - 9, view.reduced ? 0 : Math.floor((t + k * 11) / 9) % 2);
   }
 }
 
@@ -1999,6 +2031,7 @@ export const SLOTTET: LevelDef = {
       slopes();
       farKerbs();
       parade(v.t);
+      drawAnswers(ANSWERS, v, "back");
     },
     front(v) {
       fountain(v.t);
@@ -2006,6 +2039,7 @@ export const SLOTTET: LevelDef = {
       barriers(DIG1[0], DIG1[1]);
       barriers(DIG2[0], DIG2[1]);
       crowd(v.t);
+      drawAnswers(ANSWERS, v, "front");
     },
     // Karl Johan's paving, and from the top of the hill the palace square's gravel (order 52).
     ground: (c) => (c >= SQUARE ? GRAVEL : PAVING),

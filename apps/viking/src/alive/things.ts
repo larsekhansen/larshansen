@@ -430,6 +430,18 @@ const CROWD_FLAGS = HAND_WAVES.slice(0, 2).map((dip, k) => frame(k ? "a waved fl
 export function crowdFlag(x: number, y: number, k: number) {
   stamp(CROWD_FLAGS[k], x, y);
 }
+/**
+ * A hand flag lifted high as he passes (order 55, Slottet's crowd): the same cloth on a longer stick held up, `up` pixels over where it
+ * stood; the stick a weathered wood darker than the flags' (theirs is 6 from a coin's dark gold, which a thing that answers him may not
+ * come near).
+ */
+const LIFTED_STICK = "#5a4a38";
+const LIFTED_FLAGS = [1, 2, 3].map((up) =>
+  HAND_WAVES.slice(0, 2).map((dip, k) => frame(`a flag lifted ${up}${k ? ", dipping" : ""}`, { ...CROWD_FLAG_INK, p: LIFTED_STICK }, [Array(8 + up).fill("p")], [handFlag(dip), 1, 0]))
+);
+export function liftedFlag(x: number, y: number, k: number, up: number) {
+  stamp(LIFTED_FLAGS[Math.max(1, Math.min(3, up)) - 1][k], x, y - up);
+}
 
 // --- What he takes, after dusk (order 40, ADR 0044 amended) --------------------------------------------------------------
 // Order 39 measured what he takes in place: against an evening sky the bracteate, the cheese and the skilling stood 14.5 to 18
