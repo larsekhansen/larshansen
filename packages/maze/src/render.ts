@@ -216,6 +216,10 @@ function drawHillAround() {
     }
 }
 
+/** A torch's halo on the stone round its flame, and the flame's white-hot heart (order 57). */
+const TORCH_HALO = "rgba(255, 170, 80, 0.22)";
+const TORCH_HEART = "#fff2c4";
+
 /** The mound, in one pass of the kit at night, so its lights glow. */
 export function drawWorld(f: Frame) {
   const def = levelDef(f.level);
@@ -232,7 +236,9 @@ export function drawWorld(f: Frame) {
   const y1 = view.camY + view.h + TILE;
   for (const s of a.curse) if (s.x < x1 && s.x + s.w > x0 && s.y < y1 && s.y + s.h > y0) R(s.x, s.y, s.w, s.h, color);
 
-  // Torches: two flame pixels flickering between two yellows, and a pool of light on the floor.
+  // Torches: a flame flickering between two yellows, and a pool of light on the floor. Order 57: the flame was two pixels, a speck on
+  // the wall at a phone's size; now three tall over its stick, its foot a pixel wider each side and its heart white-hot, in a faint
+  // halo of its own light on the stone round it, so the mound's own light reads as fire. Held still with reduced motion, as before.
   for (const { c, r } of a.torches) {
     const x = c * TILE + 7;
     const y = r * TILE + 4;
@@ -240,8 +246,12 @@ export function drawWorld(f: Frame) {
     const hot = view.reduced || Math.floor((f.t + c * 5) / 5) % 3 !== 0;
     // The tip of the flame leans a pixel now and then.
     const lean = view.reduced ? 0 : [0, 0, 1, 0, -1, 0, 0][Math.floor((f.t + c * 7 + r * 3) / 6) % 7];
-    light(x + lean, y, 1, 1, hot ? "lamp" : "soft");
-    light(x, y + 1, 1, 1, "lamp");
+    light(x - 1, y - 1, 3, 2, "soft", TORCH_HALO);
+    light(x, y - 2, 1, 1, "soft", TORCH_HALO);
+    light(x + lean, y - 1, 1, 1, hot ? "soft" : "window", hot ? undefined : TORCH_HALO);
+    light(x, y, 1, 1, hot ? "lamp" : "soft");
+    light(x - 1, y + 1, 3, 1, "soft");
+    light(x, y + 1, 1, 1, "window", TORCH_HEART);
     light(c * TILE - 8, (r + 1) * TILE + 1, 32, 3, "pool");
   }
 
