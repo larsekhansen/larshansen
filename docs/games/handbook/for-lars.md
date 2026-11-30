@@ -241,6 +241,14 @@ going up a corridor and your face coming down (36,
 - The same man going up and down? (37)
 - Does "Drag a finger anywhere" get you going? (36)
 
+The mound since 57: its hill is dark earth with
+stones and roots, all the way to the screen's edge
+(it was a flat navy round a black band); the rotten
+floor (level 4) is soft old stone; the torches burn.
+- Does the hill read as earth in the dark, and the
+  tunnels still stand out from it? (57)
+- On level 4, do you still see the cracks first? (57)
+
 ### Between levels
 
 Look at: the map's boards, the padlock on a shut
@@ -249,6 +257,18 @@ a heart lost hollow, a pressed button's ring (41).
 - On its side, is "To the line" found? (50)
 - Does a pressed button read as pressed under your
   thumb, on snow and in the dark? (41)
+
+The map since 57: the mound under the track is an
+old barrow with a stone passage and standing stones;
+the gate to line 2 a plywood hoarding; the longship
+at the end drawn as Gamlebyen's.
+- Does the barrow say "a way into somewhere old"? (57)
+
+The cards since 57: square, with a dark edge and a
+lit bevel, in the game's grain (they were the site's
+soft cream card).
+- The game's own panels, or too heavy? Undo is one
+  rule (57).
 
 ## Check once, anywhere
 

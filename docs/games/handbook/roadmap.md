@@ -1,19 +1,31 @@
 # Roadmap
 
-As of 30 November 2026: order 56 reviewed and merged (PR #104); nothing in flight. Change this file in the same change that makes it wrong.
+As of 1 December 2026: order 56 reviewed and merged (PR #104); order 57 built on branch `mound-map-cards`, waiting for review. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
-| Date | 30 November 2026 |
+| Date | 1 December 2026 |
 | Last live | Order 56, loose ends, and one page for Lars, PR #104 (reviewed and merged on 30 November); before it orders 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 57, the mound, the map and the cards, on branch `mound-map-cards` (not pushed) |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 46 % used when order 56 was reviewed on 30 November (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
+
+**Order 57, the mound, the map and the cards** (`orders/57-the-mound-the-map-the-cards.md`; ADRs 0015, 0051 and 0056 amended), built on
+branch `mound-map-cards`, waiting for review. Drawing only: no route, wall, box, speed, timing, heart, coin, door, key, enemy placement or
+word changed, in the levels or in the maze. The three places orders 51 to 56 had not looked at, on one table by order 51's method
+(`apps/viking/tools/review/o57/before.md`), and from the top: the mound's hill its own dark earth with stones and roots, running on past the
+map's edge to the screen's (it was the kit's near-black, which the night's tint made a navy field, round a band of the void's flat black);
+the mound on the map an old barrow (turf lit on its left flank, a passage of slabs held by iron cramps, standing stones, a rune), the
+branch's embankments turf and earth, the dip's ground going down upright; the rotten floor's slabs soft old stone with their cracks first
+(rotten boards tried: they hid the cracks); the longship at anchor drawn as Gamlebyen's; the gate to line 2 a plywood hoarding; the torches as
+fire; every card in the viking page and on the maze's own a panel in the game's grain, drawn inside its own box so nothing in it moved (every
+target and card measured the same). A sliding wall's groove redrawn as its own stone and kept as it was: it read as wall where he may walk.
+Each item, done or not, with its measures: `apps/viking/tools/review/o57/after.md`.
 
 **Order 56, loose ends, and one page for Lars** (`orders/56-loose-ends.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #104);
 nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, coin, door, enemy placement or word changed. What orders 54 and 55
@@ -271,6 +283,12 @@ holds every material to a sixth of the figures' contrast, and Akershus's fortres
 whether figures stand out there on a phone is still for Lars.
 
 ## Next
+
+Order 57 left (`apps/viking/tools/review/o57/after.md`): none of it seen at speed or on a real phone; whether the hill reads as earth in
+the dark with the tunnels standing out, the cracks first on the soft stone, the barrow as a way into somewhere old, and the cards as the
+game's own panels (or too heavy), are for Lars ([`for-lars.md`](for-lars.md)); left at 2, with why: a sliding wall's groove (its redraw read
+as wall), the mound-dweller's seat (hidden behind him), the lanterns, the entrance's daylight, the pit, the rotten floor's slabs (a small
+change in place); the map's pieces are not on the page of every figure.
 
 Order 56 left (`apps/viking/tools/review/o56/after.md`): none of it seen at speed or on a real phone; whether the prints read as a trail
 of footprints, the gull at Bjørvika as the harbour's gull, and Slottet's crowd still cheering where fewer flags lift, are for Lars
