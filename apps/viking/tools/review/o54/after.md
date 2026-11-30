@@ -47,9 +47,9 @@ Korketrekkeren's evening, Gamlebyen's night); each in place at 390 x 844 at its 
 - **Nothing changes physics, boxes, timing or what a run file records.** An answer reads the play and never writes it: what it remembers is
   worked out every step by `stepAnswers` from his place, his feet and his landing, called by `render/feel.ts`'s step (and set at rest by its
   `reset`); a level begun again starts them at rest. No random number is drawn: where a flake starts and how a bird flies is a hash of the
-  answer and its number. `alive/answers.test.ts` plays every level's scripted route with every answer stepped and drawn each step against a
-  run without them, the play's state compared step for step (his body, hearts, lives, skilling, events, sheep, enemies): identical, and
-  `Math.random` was not called once. The sloppy player's run files: see "Measures".
+  answer and its number. `alive/answers.test.ts` plays every level's scripted route and, after every step of the rules, steps every answer
+  (and every fourth step draws them) and holds the play's state the same after them as before (his body, hearts, lives, skilling, the
+  events, the sheep, the enemies): so a run with them is a run without them, step for step; and `Math.random` was not called once. The sloppy player's run files: see "Measures".
 - **With reduced motion each is still or a single change of state without movement**: no flake, petal, powder or ring is drawn, no stem
   bends, no rope swings; a flock is gone at once and back at once, those two changes long apart; a print appears where his foot came down and
   stays. `render/reduced.test.ts` part 8 stages every answer's cause (far away, walking through its place or landing by it, far away again
@@ -61,8 +61,8 @@ Korketrekkeren's evening, Gamlebyen's night); each in place at 390 x 844 at its 
 - **A test for each kind** (`alive/answers.test.ts`, 4 tests; `render/reduced.test.ts`, one more): it fires on its cause and not before (him
   far away 40 steps: nothing), and stops (him gone long enough: at rest, and drawn as at rest; prints stop being made); a run with them and
   without records the same; colours. **Shown to fail on planted faults** (each put back): a flock that never comes home ("akershus: jackdaws
-  on the outer wall did not stop", and the other flocks); a write to his speed on landing in `stepAnswers` ("akershus: the run differs at step
-  117", Rådhuset at 429, Holmenkollen at 253, ...); a jackdaw in the warning red ("is 0.0 from the warning red", by day and under every sky);
+  on the outer wall did not stop", and the other flocks); a write to his speed on landing in `stepAnswers` ("akershus: the play changed at step
+  117", Rådhuset at 429, Holmenkollen at 253, Nordmarka at 221, Bygdøy at 76, ...); a jackdaw in the warning red ("is 0.0 from the warning red", by day and under every sky);
   with reduced motion a stem that bends ("akershus: grass on the outer wall's walk: drawn 9 ways with reduced motion", and every tuft) and a
   flock that flies ("akershus: jackdaws on the outer wall: 109 changes ..."). A first version of the colour test exempted every colour the
   level already paints and let the red jackdaw through (Akershus paints the warning red); the exemption is now only from his and the calm

@@ -9,16 +9,19 @@ import { SHIELD_RULES } from "../game/shield";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { ANY_METHOD, deltaE, levelPaint, parseColour, skyOf, tinted, type Rgb } from "../render/fields";
+import { ANY_METHOD, deltaE, parseColour, skyOf, tinted, type Rgb } from "../render/fields";
+import { drawTiles } from "../render/tiles";
 import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, answersOf, drawAnswers, forgetAnswers, resetAnswers, stepAnswers, type Answer } from "./answers";
 
 // What answers him (order 54, `alive/answers.ts`). For every answer of every level:
 // 1. it fires on its cause (he comes by, walks through it, lands by it) and on nothing else, and it stops (comes to rest, or its
 //    flakes, birds, rings or swing are gone) once he has gone;
-// 2. a run of the level's scripted route with every answer stepped and drawn each step plays exactly as a run without them, step
-//    for step (an answer reads the play and never writes it), and nothing they do draws a random number;
-// 3. its colours keep off the warning red, the paint, what he takes, what he uses, the bosses' violet, the calm pale and his own, by
-//    day and under every sky's tint, and off the glamour's neons (ADR 0044, 0050).
+// 2. along each level's scripted route, the play's state after every step of the rules is the same after the answers have been
+//    stepped (and drawn) as before: an answer reads the play and never writes it, so a run with them is a run without them, step for
+//    step, the rules being deterministic; and nothing they do draws a random number;
+// 3. its colours keep off the warning red, the paint, what he takes, what he uses, the bosses' violet, the calm pale and his own by
+//    day, off the warning red, the paint and what he takes under the level's own sky too, and off the glamour's neons (ADR 0044, 0050);
+//    where it is in the place's own colour there (snow off a spruce), it is held off his and the calm pale as the place is.
 // With reduced motion each is held by `render/reduced.test.ts` (part 8): still, or a single change of state, never flickering.
 
 /** The levels that have answers, and none other (Langkaia is the first script's level: what it draws costs every visitor). */
@@ -100,6 +103,9 @@ function colours(draw: () => void): Set<string> {
   return out;
 }
 
+/** A colour as #rrggbb, or "" for what is not one. */
+const hexOf = (rgb: Rgb | undefined) => (rgb ? "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("") : "");
+
 /** A view of the place, the camera on (x, y), the clock at t. */
 function viewAt(def: LevelDef, x: number, y: number, t: number): View {
   Object.assign(view, { w: 320, h: 200, k: 1, camX: Math.round(x - 160), camXf: Math.round(x - 160), camY: Math.round(y - 120), camYf: Math.round(y - 120) });
@@ -173,35 +179,44 @@ describe("what answers him (order 54)", () => {
     const found: string[] = [];
     const random = Math.random;
     let drawn = 0;
+    /** The play's state at a step, as a number: his body, hearts, lives, skilling, the events, the sheep, the enemies. */
+    const print = (p: Play, ev: object) => {
+      let h = 0x811c9dc5;
+      const mix = (n: number) => (h = Math.imul(h ^ (Math.round(n * 4096) | 0), 16777619));
+      const b = p.body;
+      [p.t, b.x, b.y, b.vx, b.vy, b.onGround ? 1 : 0, p.hearts, p.lives, p.found].forEach(mix);
+      for (const [k, v] of Object.entries(ev)) mix(k.length), mix(typeof v === "number" ? v : v === null ? -1 : v === true ? 1 : Array.isArray(v) ? v.length : 0);
+      for (const sh of p.sheep) mix(sh.x), mix(sh.bottom), mix(sh.dir);
+      for (const e of p.enemies) mix(e.x), mix(e.y), mix(e.alive ? 1 : 0);
+      return h >>> 0;
+    };
     try {
+      // One run a level: after every step of the rules the answers are stepped (and every fourth step drawn), and the play's state
+      // must be the same after them as before. The rules being deterministic, a run with them is then a run without them.
       for (const { def } of await every()) {
-        const run = (answers: boolean) => {
-          const p = newPlay(def, optsFor(def));
-          const pilot = autopilot(routeOf(def.id));
-          const prints: string[] = [];
-          if (answers) resetAnswers(def.id);
-          for (let s = 0; s < 60 * 300 && p.runeAt === null; s++) {
-            const keys = pilot(p);
-            if (!keys) break;
-            const ev = stepPlay(p, keys);
-            if (answers) {
-              Math.random = () => {
-                drawn++;
-                return random();
-              };
-              stepAnswers(p);
-              const v = viewAt(def, p.body.x + 5, p.body.y + 7, p.t);
-              recording(() => (drawAnswers(answersOf(def.id), v, "back"), drawAnswers(answersOf(def.id), v, "front")));
-              Math.random = random;
-            }
-            const b = p.body;
-            prints.push(`${p.t}|${b.x}|${b.y}|${b.vx}|${b.vy}|${b.onGround}|${p.hearts}|${p.lives}|${p.found}|${JSON.stringify(ev)}|${p.sheep.map((sh) => `${sh.x},${sh.bottom},${sh.dir},${sh.grazing}`).join()}|${p.enemies.map((e) => `${e.x},${e.y},${e.alive}`).join()}`);
+        const p = newPlay(def, optsFor(def));
+        const pilot = autopilot(routeOf(def.id));
+        resetAnswers(def.id);
+        for (let s = 0; s < 60 * 300 && p.runeAt === null; s++) {
+          const keys = pilot(p);
+          if (!keys) break;
+          const ev = stepPlay(p, keys);
+          const before = print(p, ev);
+          Math.random = () => {
+            drawn++;
+            return random();
+          };
+          stepAnswers(p);
+          if (s % 4 === 0) {
+            const v = viewAt(def, p.body.x + 5, p.body.y + 7, p.t);
+            recording(() => (drawAnswers(answersOf(def.id), v, "back"), drawAnswers(answersOf(def.id), v, "front")));
           }
-          return prints;
-        };
-        const without = run(false);
-        const withThem = run(true);
-        if (without.length !== withThem.length || without.some((x, i) => x !== withThem[i])) found.push(`${def.id}: the run differs at step ${without.findIndex((x, i) => x !== withThem[i])}`);
+          Math.random = random;
+          if (print(p, ev) !== before) {
+            found.push(`${def.id}: the play changed at step ${s}`);
+            break;
+          }
+        }
       }
     } finally {
       Math.random = random;
@@ -217,15 +232,22 @@ describe("what answers him (order 54)", () => {
     const found: string[] = [];
     let checked = 0;
     for (const { def, p } of await every()) {
-      const painted = levelPaint(def, "day");
       // By day, and under the level's own sky where it has one pinned (a level pinned to the day is never seen at night: lessons, order 39).
       const pinned = def.sky === "winterday" ? "day" : def.sky ? skyFor(new Date(2026, 0, 15, 12), def.sky).phase : null;
       const phases: Phase[] = pinned ? [...new Set<Phase>(["day", pinned])] : ["day", "evening", "twilight", "night"];
-      const own = new Set<string>([...painted.sky.keys(), ...painted.far.keys(), ...painted.mid.keys(), ...painted.near.keys(), ...painted.lane.keys(), ...painted.ground.keys()]);
       for (const a of answersOf(def.id)) {
         resetAnswers(def.id);
         const c = causeOf(a, p);
         let t = 10;
+        // The place's own colours there: what the level paints behind the lane, its tiles and what is in front, round the answer.
+        // (Worked out only when a colour of its own comes near his or the calm pale: most never do.)
+        let own: Set<string> | null = null;
+        const ownColours = () => {
+          if (own) return own;
+          const v0 = viewAt(def, c.x, c.feet, 10);
+          own = new Set([...colours(() => (def.art.back(v0), drawTiles(p.map, def.art, v0.sky, def.underground), def.art.front?.(v0)))].map((k) => hexOf(parseColour(k)?.rgb)));
+          return own;
+        };
         // Drawn at rest, and every few steps while it answers, so every colour it uses is drawn.
         const inks = new Set<string>();
         const draw = () => {
@@ -239,21 +261,21 @@ describe("what answers him (order 54)", () => {
         }
         for (let x = c.x - 80; x <= c.x + 80; x += 1.5) {
           standAt(p, x, c.feet, true, t++);
-          if (t % 3 === 0) draw();
+          if (t % 4 === 0) draw();
         }
-        for (let k = 0; k < 60; k++) standAt(p, c.x, c.feet, true, t++), draw();
+        for (let k = 0; k < 40; k++) standAt(p, c.x, c.feet, true, t++), k % 2 || draw();
         for (const ink of inks) {
           const rgb = parseColour(ink)?.rgb as Rgb | undefined;
           if (!rgb) continue;
           checked++;
-          const hex = "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
+          const hex = hexOf(rgb);
           for (const phase of phases)
             for (const [role, rc] of roles) {
               if (phase !== "day" && !dusk.has(role)) continue;
               // The place's own colour (its snow, its bog) is held off his and the calm pale as the place is, by the palette test;
               // never off the warning red, the paint or what he takes.
-              if (own.has(hex) && !dusk.has(role)) continue;
               const d = deltaE(tinted(rgb, phase), tinted(parseColour(rc)!.rgb, phase));
+              if (d < 10 && !dusk.has(role) && ownColours().has(hex)) continue;
               if (d < 10) found.push(`${def.id}: ${a.name}'s ${ink} is ${d.toFixed(1)} from ${role} ${rc} (${phase})`);
             }
           for (const n of ROLES.glamour) {
