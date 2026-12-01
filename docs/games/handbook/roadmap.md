@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 1 December 2026: order 57 reviewed and merged (PR #105); nothing in flight. Change this file in the same change that makes it wrong.
+As of 1 December 2026: order 57 reviewed and merged (PR #105); order 58 built, waiting for review. Change this file in the same change that makes it wrong.
 
 ## Status
 
@@ -8,12 +8,22 @@ As of 1 December 2026: order 57 reviewed and merged (PR #105); nothing in flight
 |---|---|
 | Date | 1 December 2026 |
 | Last live | Order 57, the mound, the map and the cards, PR #105 (reviewed and merged on 1 December); before it orders 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 58, the upright leftovers (branch `upright-leftovers`, not pushed) |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 49 % used when order 57 was reviewed on 1 December (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
+
+**Order 58, the upright leftovers** (`orders/58-the-upright-leftovers.md`; ADR 0043 amended), built on branch `upright-leftovers`, waiting
+for review. Drawing only: no route, box, speed, timing, heart, coin, door, enemy placement or word changed. Order 46's upright table marked
+again as the game stood after order 57 (`apps/viking/tools/review/o58/before.md`), counting every plain row over his head and under his feet
+as well as the longest run, and from the worst: under Østensjøvannet's lake its old mud in the island's own bands past the map's foot (the
+kit's repeated bed tile read as deep water); under Gamlebyen's old town the medieval town's layer (a buried course of fieldstones, a pile);
+fair-weather clouds high over him by day (Slottet, Langkaia from feel's file, Vigelandsparken, Akerselva, Akershus, Rådhuset, Bygdøy) and lit
+from below at evening (Korketrekkeren, Bjørvika); snow falling behind the lane upright wherever the sky snows, still with reduced motion; a
+few stars under Nordmarka's dark; Akershus's hoist on a frame of oak in the moat. The upright test holds each place filled. Each item, done or
+not, with its measures: `apps/viking/tools/review/o58/after.md`.
 
 **Order 57, the mound, the map and the cards** (`orders/57-the-mound-the-map-the-cards.md`; ADRs 0015, 0051 and 0056 amended), reviewed and
 merged on 1 December (PR #105); nothing else is in flight. Drawing only: no route, wall, box, speed, timing, heart, coin, door, key, enemy placement or
@@ -283,6 +293,12 @@ holds every material to a sixth of the figures' contrast, and Akershus's fortres
 whether figures stand out there on a phone is still for Lars.
 
 ## Next
+
+Order 58 left (`apps/viking/tools/review/o58/after.md`): none of it seen at speed or on a real phone (the snow's fall and the clouds' drift
+only stepped); whether the clouds read as weather or clutter, the snow behind the street as a thicker fall, and Gamlebyen's buried wall as
+the old town under the ground and never as something to reach, are for Lars ([`for-lars.md`](for-lars.md)); left at 2, with why: the night
+skies (Gamle Oslo, Gamlebyen: stars, by their idea), Ekeberg's Scream sky, Korketrekkeren's run (its own scenery), Holmenkollen's grey cover
+(its snow is its fill), Akerselva's Grefsenkollen behind the hall at the start; the snow behind is faint at night under the street's tint.
 
 Order 57 left (`apps/viking/tools/review/o57/after.md`): none of it seen at speed or on a real phone; whether the hill reads as earth in
 the dark with the tunnels standing out, the cracks first on the soft stone, the barrow as a way into somewhere old, and the cards as the

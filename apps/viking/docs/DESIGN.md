@@ -818,6 +818,12 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    down, faintly, all drawn only upright. `render/upright.test.ts` holds that no band of one flat colour takes more than a fifth of the screen
    under the bar upright, over his head or under his feet, in any level under its own sky and by day (none named since order 46), and the
    colours.
+   **Since order 58** (ADR 0043 amended): fair-weather clouds high over him by day and lit from below at evening (`near`, each level's own by
+   its `seed`; none at night); snow falling behind the lane upright wherever the sky snows (`snowBehind`, from feel's hook in the street's
+   backdrop pass, so it never hides what he meets; still with reduced motion but for the camera; the kit's snow in front as before); a few
+   stars under Nordmarka's dark (the dark as dark as before); under Østensjøvannet's lake its old mud past the map's foot, where the kit's
+   repeated bed read as deep water; under Gamlebyen's old town the medieval town's layer (a buried course of fieldstones, a pile); and the
+   test holds each place filled at what is now true, counting every plain row there, not only the longest run (`HELD`, `HELD_AT`).
 
 ## Jernhaugen, the maze
 
