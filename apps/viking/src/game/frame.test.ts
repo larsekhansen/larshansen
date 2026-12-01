@@ -1,24 +1,37 @@
 import { describe, expect, test } from "bun:test";
 import { PLAYER } from "@larshansen/pixelkit/config";
 import { viewFor } from "@larshansen/pixelkit/stage";
+import { footOf } from "@larshansen/pixelkit/tilemap";
 import { autopilot, type Move } from "./bot";
 import { aheadOf, frame } from "./frame";
-import { newPlay, stepPlay, type Play } from "./play";
-import { SHIELD_RULES } from "./shield";
+import { leftToRight, newPlay, stepPlay, type Events, type Play } from "./play";
+import { SHIELD_RULES, SHIELD_WORDS } from "./shield";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
+import { MARKS, type LevelDef } from "../levels/types";
 import { padLayout, type Insets, type Rect } from "../render/pad";
+import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
+import { widest } from "../render/widest";
 
 // The pad does not hide the game (order 21, rule 6): at every phone size, upright and on its side, at a phone's
 // pixel ratios, with and without a notch, he, the two tiles under him and six ahead are never under a button,
 // framed by the page's own camera rule (`frame`) as every level's scripted route is played.
+//
+// On the same walk (order 60): every word a level says in a bubble, in both languages, at 360 and 390 wide upright and 667 wide on
+// its side (every pixel ratio, with and without a notch), is wholly on the screen, off its safe sides, under the bar and clear of the
+// pad: each sign as he comes to it along the route and standing at either end of where it speaks and under it, every line of a boss's
+// words where it first speaks and each as it says it along the route, his own words as the shield is given. As the page shows them:
+// fitted (`render/say.ts`), placed by the kit's rule (`stack`) and the page's (`bossSpots`, `clearest`, `lowered`), measured in the
+// widest font they are seen in here (`render/widest.ts`). `PLANT=edge` plants a fault (a sign's words pushed to the screen's edge
+// without the kit's sliding them back), `PLANT=unfit` the page before order 60 (no line broken): the test must fail on each.
 
 const SCREENS: [number, number][] = [
   [360, 640],
   [390, 844],
   [430, 932],
   [844, 390],
-  [932, 430]
+  [932, 430],
+  [667, 375]
 ];
 const DPRS = [2, 2.625, 3];
 const notched = (w: number, h: number): Insets => (h > w ? { top: 47, right: 0, bottom: 34, left: 0 } : { top: 0, right: 47, bottom: 21, left: 47 });
@@ -30,6 +43,9 @@ const barOf = (w: number, h: number, safe: Insets) => safe.top + (h > w ? 80 : 4
 
 interface Shot {
   name: string;
+  /** The screen, CSS pixels, and its safe areas. */
+  css: { w: number; h: number };
+  safe: Insets;
   view: { w: number; h: number; k: number; dpr: number };
   unit: number;
   bar: number;
@@ -47,12 +63,12 @@ const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < 
 function shots(): Shot[] {
   const out: Shot[] = [];
   for (const [w, h] of SCREENS)
-    for (const dpr of DPRS)
+    for (const dpr of w === 667 ? [2, 3] : DPRS)
       for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
         if (!safe) continue;
         const v = viewFor(w, h, dpr, 240);
         const unit = v.k / dpr;
-        out.push({ name: `${w}x${h}@${dpr}${label}`, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, lift: 0, jolt: 0, last: null });
+        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, lift: 0, jolt: 0, last: null });
       }
   return out;
 }
@@ -86,6 +102,131 @@ function look(s: Shot, p: Play): { clear: boolean; lift: number } {
   return { clear: !btns.some((r) => meets(r, region)), lift: (at.y - plain.y) * s.unit };
 }
 
+/** The sizes the words are held at (order 60): 360 and 390 wide upright, 667 on its side, at the pixel ratios phones of that size have. */
+const WORDS_AT = new Set(["360x640@2", "360x640@3", "390x844@3", "667x375@2", "667x375@3"]);
+const LANGS = ["en", "nb"] as const;
+const PLANT = process.env.PLANT ?? "";
+
+/** A bubble as the page hands it to the kit: its anchor in world pixels (its middle, and 8 CSS pixels under its last line's foot). */
+interface Said {
+  x: number;
+  y: number;
+  lines: string[];
+}
+
+/** The kit's sizes at this screen: its words' font (`fontPx`), a bubble's font and a plate's height. */
+const fontOf = (s: Shot) => Math.max(11, Math.round(4.3 * s.unit));
+const screenX = (s: Shot, cam: { x: number }, wx: number) => (wx - cam.x) * s.unit;
+const screenY = (s: Shot, cam: { y: number }, wy: number) => (wy - cam.y) * s.unit;
+
+/** `widest`, each line's width kept: the walk measures the same lines many times. */
+const wideMemo = new Map<string, number>();
+const widestOf = (t: string, px: number) => {
+  const key = `${px}|${t}`;
+  let w = wideMemo.get(key);
+  if (w === undefined) wideMemo.set(key, (w = widest(t, px)));
+  return w;
+};
+
+/** A bubble's lines fitted across this screen (`fitLines`), each line's fitting kept: the walk asks for the same line many times. */
+const fitMemo = new Map<string, string[]>();
+function fitted(s: Shot, lines: readonly string[]): string[] {
+  const px = Math.max(12, fontOf(s));
+  const room = roomAcross(s.css.w, s.safe);
+  return lines.flatMap((l) => {
+    const key = `${px}|${room}|${l}`;
+    let out = fitMemo.get(key);
+    if (!out) fitMemo.set(key, (out = fitLines([l], room, (t) => widestOf(t, px))));
+    return out;
+  });
+}
+
+/** His box on the screen, as the page keeps its words off it (`settle` and `besideBoss` in `render/feel.ts`). */
+const himBox = (s: Shot, cam: { x: number; y: number }, him: { x: number; y: number }): Box => ({ x0: screenX(s, cam, him.x - 2), y0: screenY(s, cam, him.y - 4), x1: screenX(s, cam, him.x + PLAYER.w + 2), y1: screenY(s, cam, him.y + PLAYER.h) });
+
+/**
+ * Where a bubble's plates stand on this screen as the page shows it (`settle` in `render/feel.ts` over the kit's `drawOverlay`): its
+ * lines fitted across, each centred on the anchor and slid along to stay on the screen, clear of the bar over him or beside him.
+ */
+function platesOf(s: Shot, cam: { x: number; y: number }, b: Said, him: { x: number; y: number; facing: number }, btns: Rect[]): Box[] {
+  const px = Math.max(12, fontOf(s));
+  const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit };
+  const lines = PLANT === "unfit" ? b.lines : fitted(s, b.lines);
+  const measure = (t: string) => widestOf(t, px);
+  const h = Math.max(24, fontOf(s) + 12);
+  const foot = screenY(s, cam, b.y) - 8;
+  // The planted fault: the words pushed to the screen's left edge and not slid back.
+  if (PLANT === "edge") return stack(lines.map((l) => measure(l) + PLATE_PAD), 0, foot, h, { ...a, w: 1e6, left: -1e6 });
+  const keep = btns.map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
+  return stood(placed({ lines, cx: screenX(s, cam, b.x), foot }, measure, h, a, himBox(s, cam, him), him.facing, keep), measure, h, a);
+}
+
+/** What is wrong with where a bubble's plates stand: off the screen or its safe sides, under the bar or a button, off its foot, over him. */
+function wordFaults(s: Shot, plates: Box[], btns: Rect[], him: Box): string[] {
+  const out: string[] = [];
+  const meet = (p: Box, q: Box) => p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1;
+  for (const p of plates) {
+    if (p.x0 < s.safe.left + 6 - 0.01 || p.x1 > s.css.w - s.safe.right - 6 + 0.01) out.push(`off the side (${Math.round(p.x0)} to ${Math.round(p.x1)})`);
+    if (p.y0 < s.bar * s.unit - 0.01) out.push(`under the bar (top ${Math.round(p.y0)})`);
+    if (p.y1 > s.css.h - s.safe.bottom) out.push(`off the foot (${Math.round(p.y1)})`);
+    if (btns.some((r) => meet(p, { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }))) out.push("under a button");
+    if (meet(p, him)) out.push("over him");
+  }
+  return out;
+}
+
+/** The kit's `boardWidth` (art pixels) in the widest font: what the page measures a boss's words by to stand them beside it. */
+const boardWide = (s: Shot, t: string) => Math.ceil((widestOf(t, fontOf(s)) / s.unit + 8) / 2) * 2;
+
+/** A boss's top as the page reads it (`bossBubbleAt` in `main.ts`), or null. */
+function topOf(p: Play): { x: number; y: number; w: number } | null {
+  if (p.troll && p.def.trollRules) {
+    const box = p.def.trollRules.box(p.troll);
+    return { x: p.troll.x, y: box.y, w: box.w };
+  }
+  if (p.boss) {
+    const t = p.boss.rules.top(p.boss.state);
+    return { x: t.x, y: t.y, w: t.w ?? 32 };
+  }
+  return null;
+}
+
+/** Where a boss's words stand on this screen (`besideBoss` in `render/feel.ts`), as the anchor the kit takes, and its lines. */
+function bossSaid(s: Shot, cam: { x: number; y: number }, p: Play, lines: string[]): Said | null {
+  const top = topOf(p);
+  if (!top) return null;
+  const px = Math.max(12, fontOf(s));
+  const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit };
+  const m = { measure: (t: string) => widestOf(t, px), board: (t: string) => boardWide(s, t), x: (wx: number) => screenX(s, cam, wx), y: (wy: number) => screenY(s, cam, wy), plateH: Math.max(24, fontOf(s) + 12), a };
+  const pad = buttons(s, p).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
+  return besideBoss(PLANT === "unfit" ? lines : fitted(s, lines), top, p.body, PLAYER, m, pad);
+}
+
+/** A level's signs as the page finds them (`openScene`): its foot's middle and its words. */
+function signsOf(p: Play) {
+  return leftToRight(p.map.find(MARKS.sign)).map((t, i) => ({ ...footOf(t), i }));
+}
+/** He stands where a sign speaks (`render` in `main.ts`). */
+const atSign = (b: { x: number; y: number }, sg: { x: number; bottom: number }) => Math.abs(b.x + PLAYER.w / 2 - sg.x) < 28 && Math.abs(b.y + PLAYER.h - sg.bottom) < 8;
+/** A sign's lines in each language, on a touch screen and with keys (where they differ). */
+const signLines = (def: LevelDef, i: number) => LANGS.flatMap((l) => [def.signs[i]?.touch?.[l], def.signs[i]?.lines[l]].filter((x): x is string[] => !!x));
+
+/** What a boss says at this step's events, as `react` in `main.ts` picks it, in each language. */
+function bossLine(p: Play, ev: Events): { key: string; lines: string[][] } | null {
+  const key = ev.troll ? (ev.troll === "hit" ? `hit${Math.min(3, p.troll?.hits ?? 1)}` : ev.troll === "rest" ? "miss" : ev.troll) : ev.boss;
+  const w = key ? p.def.bossWords?.[key] : undefined;
+  return key && w ? { key, lines: LANGS.map((l) => w[l].split("\n")) } : null;
+}
+
+/** The camera on him at once (a stepped page's, `still`), with room for the buttons: for him put where a sign speaks. */
+function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }): { x: number; y: number } {
+  const v = s.view;
+  const focus = { x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h / 2, facing: b.facing };
+  const floor = p.def.floor?.(focus.x) ?? p.map.height;
+  const bounds = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor, top: s.bar };
+  return frame({ x: 0, y: 0 }, focus, bounds, v, 1000 / 60, true, { buttons: buttons(s, p), unit: s.unit, him: b, facing: b.facing, vy: 0 });
+}
+
 describe("the pad does not hide the game", () => {
   for (const st of BUILT)
     test(st.id, async () => {
@@ -95,18 +236,67 @@ describe("the pad does not hide the game", () => {
       const pilot = autopilot((ROUTES as unknown as Record<string, Move[]>)[`${st.id.toUpperCase()}_ROUTE`]);
       const all = shots();
       const bad: string[] = [];
+      // The words (order 60): each fault once, by where and what.
+      const wordy = all.filter((s) => WORDS_AT.has(s.name.split(" ")[0]));
+      const words = new Set<string>();
+      const check = (s: Shot, what: string, cam: { x: number; y: number }, b: Said, him: { x: number; y: number; facing: number }) => {
+        const plates = platesOf(s, cam, b, him, buttons(s, p));
+        const f = wordFaults(s, plates, buttons(s, p), himBox(s, cam, him));
+        if (f.length && words.size < 8) words.add(`${s.name}, ${what}: "${b.lines[0]}" ${f[0]}${process.env.DBG ? ` ${JSON.stringify({ plates: plates.map((q) => [q.x0, q.y0, q.x1, q.y1].map(Math.round)), him: Object.values(himBox(s, cam, him)).map(Math.round) })}` : ""}`);
+      };
+      const signs = signsOf(p);
+      // Each sign with him at either end of where it speaks, facing it, and under it facing either way, the camera on him.
+      for (const sg of signs)
+        for (const [dx, facing] of [[-27, 1], [0, 1], [0, -1], [27, -1]]) {
+          const b = { x: sg.x + dx - PLAYER.w / 2, y: sg.bottom - PLAYER.h, facing };
+          for (const s of wordy) {
+            const cam = snapped(s, p, b);
+            for (const lines of signLines(def, sg.i)) check(s, `sign ${sg.i}, ${dx} from it`, cam, { x: sg.x, y: sg.bottom - 30, lines }, b);
+          }
+        }
+      let line: { key: string; lines: string[][]; until: number } | null = null;
+      let gift = -Infinity;
+      let every = false;
       for (let n = 0; n < 60 * 400 && p.runeAt === null; n++) {
         const k = pilot(p);
         if (!k) break;
-        stepPlay(p, k);
+        const ev = stepPlay(p, k);
         for (const s of all) {
           const r = look(s, p);
           s.lift = Math.max(s.lift, r.lift);
           if (!r.clear && bad.length < 5) bad.push(`${s.name} at step ${n}, x ${Math.round(p.body.x)}`);
         }
+        const said = bossLine(p, ev);
+        if (said) line = { ...said, until: n + (/^miss|^rest/.test(said.key) ? 300 : 180) };
+        if (line && n > line.until) line = null;
+        if (ev.gift) gift = n;
+        // What speaks now, as the page picks it: a sign he stands at, else a boss's line; his own words as the shield is given.
+        const sign = signs.find((sg) => atSign(p.body, sg));
+        // Where a boss first speaks with no sign speaking, every line of its words (but the encore's shouts, which are its music's).
+        const all_ = line && !sign && !every ? Object.entries(p.def.bossWords ?? {}).filter(([key]) => !/^shout/.test(key)) : [];
+        if (line && !sign) every = true;
+        // Every other step at a sign, every fourth while a boss speaks or the shield is given (each shows for seconds; the camera eases).
+        if (!all_.length && (sign ? n % 2 : n % 4)) continue;
+        for (const s of wordy) {
+          const cam = s.cam!;
+          if (sign) for (const lines of signLines(def, sign.i)) check(s, `sign ${sign.i} on the route`, cam, { x: sign.x, y: sign.bottom - 30, lines }, p.body);
+          else if (line)
+            for (const lines of line.lines) {
+              const at = bossSaid(s, cam, p, lines);
+              if (at) check(s, `${line.key} on the route`, cam, at, p.body);
+            }
+          for (const [key, w] of all_)
+            for (const l of LANGS) {
+              const at = bossSaid(s, cam, p, w[l].split("\n"));
+              if (at) check(s, `${key} where it first speaks`, cam, at, p.body);
+            }
+          if (n - gift < 300)
+            for (const l of LANGS) for (const lines of [SHIELD_WORDS[l].givenTouch, SHIELD_WORDS[l].given]) check(s, "the shield given", cam, { x: p.body.x + PLAYER.w / 2, y: p.body.y - 4, lines }, p.body);
+        }
       }
       expect(p.runeAt).not.toBeNull();
       expect(bad).toEqual([]);
+      expect([...words]).toEqual([]);
       // He is never pushed up so far that he is near the bar: at most half the view's height. And the camera eases there:
       // in no frame does it move more than 24 CSS pixels beyond where it would have gone without the buttons, with a notch
       // too (order 37: on its side with a notch, where the pad stands further in, a turn beside a button jumped it up to

@@ -67,8 +67,8 @@ export default defineConfig({
           // fetched as the page starts, alongside the map's look.
           // The story's words (order 27) come with it, and the page's drawing after dusk and of the rune's flight (order 33).
           // The runes as pixels (order 42: the first script draws the header's runes as strokes) too.
-          // The card after a rune filled in (order 42) comes with it too.
-          if (/\/src\/(render\/feel|render\/dusk|render\/finish|game\/story|game\/runecells)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
+          // The card after a rune filled in (order 42) comes with it too, and a bubble's lines fitted to the screen (order 60).
+          if (/\/src\/(render\/feel|render\/dusk|render\/finish|render\/say|game\/story|game\/runecells)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
           // His frames, the feather and the frames' machinery (the kit's since order 36, so the maze draws the same man and
           // feather) go with them.
           if (/\/packages\/pixelkit\/src\/(frames|him|feather)\.ts$/.test(id)) return "feel";

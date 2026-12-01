@@ -1066,9 +1066,10 @@ function bossSays(lines: string[], steps = BOSS_LINE_STEPS, key?: string) {
 
 /**
  * Where a boss's words go: beside it, at the height of its top, on the side away from him, so the
- * bubble is never over him, nor over its head or its cab, where he has to look to beat it.
+ * bubble is never over him, nor over its head or its cab, where he has to look to beat it. Where the
+ * screen's edge would slide it back over either, on his side, or over its head (order 60, feel's file).
  */
-function bossBubbleAt(p: Play, lines: string[]): { x: number; y: number } | null {
+function bossBubbleAt(p: Play, lines: string[]): { x: number; y: number; lines: string[] } | null {
   let top: { x: number; y: number; w: number } | null = null;
   if (p.troll && p.def.trollRules) {
     const box = p.def.trollRules.box(p.troll);
@@ -1077,11 +1078,7 @@ function bossBubbleAt(p: Play, lines: string[]): { x: number; y: number } | null
     const t = p.boss.rules.top(p.boss.state);
     top = { x: t.x, y: t.y, w: t.w ?? 32 };
   }
-  if (!top) return null;
-  const wide = Math.max(...lines.map((l) => boardWidth(l))) + 6;
-  const him = shown.x + PLAYER.w / 2;
-  const side = him <= top.x ? 1 : -1;
-  return { x: top.x + side * (top.w / 2 + 6 + wide / 2), y: top.y + 2 };
+  return top && feel ? feel.besideBoss(lines, top, shown, barRows, padKit?.rects() ?? []) : null;
 }
 
 /** This level's bracteate was found on an earlier visit: drawn as a pale outline, and quiet. */
@@ -1538,9 +1535,9 @@ function render(alpha: number) {
   const sung = !bubble && !boss && shout && state.mode === "play" ? p.def.bossWords?.[shout]?.[lang].split("\n") : null;
   // A line in his own voice: the level's talk panel, his face beside the words, not a bubble (order 47), where it has room.
   const panel = bubble ? null : p.def.talk?.(line, shout, sung, { bar: barAt, pad: padKit?.rects() ?? [] }, p.boss?.state, state.steps);
-  if (!bubble && boss && line && !panel) bubble = { x: boss.x, y: boss.y, lines: line.lines };
+  if (!bubble && boss && line && !panel) bubble = boss;
   const sungAt = !panel && sung && bossBubbleAt(p, sung);
-  if (sung && sungAt) bubble = { x: sungAt.x, y: sungAt.y, lines: sung };
+  if (sung && sungAt) bubble = sungAt;
   // The feather moment at the mound: his own bubble, even though he stands at a door.
   const speaking = state.mode === "play" && !!state.feather && state.steps - state.feather.since > FEATHER_FALL * 0.6;
   if (speaking) bubble = { x: cx, y: shown.y - 4, lines: wrapLines(kartWords?.featherLine ?? "", view.cssW - 24) };
@@ -1552,7 +1549,8 @@ function render(alpha: number) {
   if (state.gift && state.mode === "play") bubble = { x: cx, y: shown.y - 4, lines: shieldWords() };
   // What a screen reader hears: a bubble's words, or a shout in the talk panel (a boss's line was said as it came).
   const heard = bubble ? bubble.lines : panel && sung ? sung : null;
-  const nearKey = heard ? heard[0] : null;
+  // By its whole words (order 60: a boss's lines may be broken differently from frame to frame where they stand).
+  const nearKey = heard ? heard.join(" ") : null;
   if (nearKey !== state.nearSign) {
     state.nearSign = nearKey;
     if (heard) say(heard.join(" "));
@@ -1572,15 +1570,17 @@ function render(alpha: number) {
           ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↓  ${shieldKit?.SHIELD_WORDS[lang].shield}` }
           : null;
   const shownBubble = door && !speaking && !state.bubble ? null : bubble;
+  // Fitted to the screen and clear of the bar and the pad (order 60, feel's file); the place's name keeps off it.
+  const said = shownBubble && feel ? feel.settle(shownBubble, shown, barRows, padKit?.rects() ?? []) : null;
   drawOverlay({
     ...sceneOverlay(state, shown, sky, look()),
-    banner: plated(state.banner),
+    banner: plated(state.banner, said?.plates),
     world: p.map,
     boards: scene.boards,
     // Drawn by `render/feel.ts` from his frames (order 23), once it is here.
     player: { body, walk: seated ? 0 : state.walk, alpha: feel ? 0 : seen, phase: sky.phase, look: look() },
     hint,
-    bubble: shownBubble,
+    bubble: said ?? shownBubble,
     marker: state.goal && !state.goal.door ? { x: state.goal.x, y: p.map.surfaceBelow(state.goal.x, Math.min(state.goal.y, p.map.height - TILE)) ?? p.map.height } : null
   });
   panel?.();
@@ -1605,9 +1605,10 @@ const benchStop = { id: "bench" };
 
 /**
  * The place's name, on a dark plate, so it reads over any sky: there in full from the first frame,
- * fading out after about two and a half seconds (with reduced motion it simply goes).
+ * fading out after about two and a half seconds (with reduced motion it simply goes). Never over a
+ * bubble (`keep`, its plates: order 60, a sign's words at a level's start on a phone on its side).
  */
-function plated(b: typeof state.banner) {
+function plated(b: typeof state.banner, keep?: Rect[]) {
   drawn.banner = null;
   if (!b) return null;
   // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42).
@@ -1623,7 +1624,7 @@ function plated(b: typeof state.banner) {
   const half = Math.round(fontPx() * 1.25);
   for (const top of [Math.max(Math.min(110, view.cssH * 0.18), bar + fontPx() * 2.4), bar + half + 6]) {
     const r = platedRect(b, top);
-    if (covers(r)) continue;
+    if (covers(r) || keep?.some((k) => meets(r, k))) continue;
     drawn.banner = r;
     return { title: b.title, sub: b.sub, alpha, plate: true, top };
   }
