@@ -1606,7 +1606,8 @@ const benchStop = { id: "bench" };
 /**
  * The place's name, on a dark plate, so it reads over any sky: there in full from the first frame,
  * fading out after about two and a half seconds (with reduced motion it simply goes). Never over a
- * bubble (`keep`, its plates: order 60, a sign's words at a level's start on a phone on its side).
+ * bubble (`keep`, its plates: order 60, a sign's words at a level's start on a phone on its side): it
+ * waits until the words have gone.
  */
 function plated(b: typeof state.banner, keep?: Rect[]) {
   drawn.banner = null;
@@ -1622,11 +1623,21 @@ function plated(b: typeof state.banner, keep?: Rect[]) {
   // Below the header, however many rows it has wrapped to; or, if something is there, right under it.
   const bar = header.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   const half = Math.round(fontPx() * 1.25);
+  let words = false;
   for (const top of [Math.max(Math.min(110, view.cssH * 0.18), bar + fontPx() * 2.4), bar + half + 6]) {
     const r = platedRect(b, top);
-    if (covers(r) || keep?.some((k) => meets(r, k))) continue;
+    if (covers(r)) continue;
+    if (keep?.some((k) => meets(r, k))) {
+      words = true;
+      continue;
+    }
     drawn.banner = r;
     return { title: b.title, sub: b.sub, alpha, plate: true, top };
+  }
+  // A bubble's words stand where it would: it waits until they have gone (order 60).
+  if (words) {
+    b.since = state.steps;
+    return null;
   }
   // It never covers him, an enemy or something to take (order 21): with nowhere to stand, it has gone.
   state.banner = null;
