@@ -43,7 +43,10 @@ runs off the right of an upright phone at 390 wide (the kit's bubble does not wr
 
 ## 3. The scripts, run as the playbook says, from a fresh shell
 
-Below.
+`frontgate.sh` and `review.sh` read no session's scratch path: their folder is an argument or `S` (default
+`~/.cache/claude-scratch-larshansen/review/`), the references `REF` (the disk copy, else `/tmp`'s), the addresses `front-urls.txt` beside
+them. Each fails with a sentence when something it needs is missing (shown below: no server on 5180). Their output from a fresh shell
+(`env -i HOME=$HOME PATH=$PATH bash --noprofile --norc`) is below, under "The scripts' output".
 
 ## 4. The encore: what was redrawn, from the top
 
@@ -79,7 +82,38 @@ truss, the deck and planks, the park's furniture, the far view, the upright band
 
 ## Measures
 
-(Filled in below as each was run.)
+- **The run files**: the sloppy player (`tools/review/fresh.ts`) on seeds 201 to 260 at ±2 and ±4, all sixteen levels and the encore, on
+  the branch and on origin/main's archive (`o59/main`, the repository at `b47b2cd` with its packages): **17 of 17 byte-identical**
+  (`sloppy/branch/md5.txt`, `sloppy/main/md5.txt`). On the scratch copy with the kid's mend (`sloppy/mend/`) also 17 of 17: the mend would
+  change no run file.
+- **The maze's rules**: `packages/maze/tools/runs.ts` on the branch and on origin/main's archive: the 18 runs identical, the ghosts
+  byte-identical, origin/main's ghosts replayed on the branch to the finish on all seven (`runs/`).
+- **Rectangles and copies a frame** (`tools/glance/perf.ts` at 390 x 844 at a pixel ratio of 1, as every order measured; the encore at its
+  18 moments and three after dark, origin/main's build and the branch's, `work/perf-main.tsv`, `perf-wip.tsv`): **357 to 365 rectangles
+  fewer at every moment** (2,162 to 1,798 at the start, 2,541 to 2,181 at the first hit, 3,061 to 2,698 after dark), **28 to 30 copies
+  more** (the velvet, the sequins, the valance, the cans, the crowd's four pieces, the trees, the wall, the towers). The order allows +60
+  rectangles.
+- **The first script**: **56,004 bytes by GNU gzip** (origin/main 55,998; raw 138,462 both: the chunks' hashed names). The order allows
+  +200. **Each file that grew** (GNU gzip): the encore's 18,845 to 21,021 (+2,176: the crowd, the velvet and sequins, the valance, the
+  cans, the cabinets, the trees, the wall, the towers); the page's debug file 6,967 to 7,055 (+88: `untold`, `window.__staged`); every
+  other file the same but for its hashed name.
+- **Pictures**: LEVELS.html's 23 addresses (`tools/pictures.tsv`, 1280 x 800) from origin/main's build and the branch's: **22 of 23
+  byte-identical**, the one that differs the encore's (`levels-main/`, `levels-wip/`); it was retaken (`docs/games/shots/17-encore.png`)
+  and its words kept true. The 64 addresses of `for-lars.md` from both builds (`links/main/`, `links/final/`): **50 of 64 byte-identical**;
+  of the 14 that differ, four are the encore's (redrawn) and ten are live pages, run by hand from the page's own clock, which come up a step
+  apart from run to run (203 against 204 steps: what moves has moved a step); every stepped address of a level but the encore's is
+  identical. The encore at its 22 moments at both sizes from both builds: `shots/encore-main-*`, `shots/encore-wip2-*`, and before beside
+  after for each thing in `shots/handback/` (in place, and four times a crop).
+- **The page of every figure** (`bun tools/figures.ts`, into `o59/figures/`, and origin/main's into `figures-main/`): 182 sheets against
+  181, **180 byte-identical**; one changed, `prop-speaker stack` (the road cabinets); one new, `prop-rail rope` (the gangway's rope
+  railing, the props kit's, which no level had drawn before). The crowd, the velvet, the cans, the trees, the wall and the towers are a
+  stage's and a park's bands, not figures.
+- **Reduced motion**: nothing new moves. The crowd, the cloth, the sequins, the valance, the cans, the cabinets, the trees, the wall and the
+  towers are still pieces; the sequins and the bulbs go with the glamour as before. `render/reduced.test.ts` passes (12 of 12).
+- **The tests touched or added**: `game/faults.test.ts` (1, shown to fail with the mend), `src/debug.test.ts` (2), `tools/links.test.ts`
+  (3, with planted faults), `render/lights.test.ts` (the encore's `lit backdrop` row); and run alone while drawing: `levels/encore.test.ts`
+  20, `alive/props.test.ts` 7, `alive/figures.test.ts` 5, `render/lights.test.ts` 4, `render/warning.test.ts` 6, `render/upright.test.ts`
+  4, `render/palette.test.ts` 30, `render/reduced.test.ts` 12, `alive/natural.test.ts` 8, `render/night.test.ts` 3: all pass.
 
 ## What only a person can judge, as a list for Lars
 
@@ -93,4 +127,19 @@ truss, the deck and planks, the park's furniture, the far view, the upright band
 
 ## Departures, doubts, found and not fixed
 
-Below.
+- **Departures**: in `for-lars.md` two lines under the opening say what the addresses are, and the game's own address there moved onto a
+  line of its own (the order said only links are added); the eight blocking questions are word for word as they were, with question 9
+  (the kid) after them and three addresses after it for questions 1, 2 and 4 (the opening card, the sign, Loki mid-song), not inside them;
+  the "check once" items got addresses where they name a thing that can be shown (the fox, the cat, the wasp, the "!", after dusk, the
+  reduced-motion items, a flock). `src/debug.ts` gained `window.__staged` (a record for the checker) beside the option the order allowed.
+  `review.sh` now also runs tsc in `apps/iron-maze` and the addresses' check, so it takes about ten minutes. The encore's crowd is a new
+  thing, not a redraw (the order's table named "the crowd or hall"; ADR 0052 amended for it).
+- **Doubts**: whether the denser sequins on the velvet stay behind the fight at speed (in stills the violet stars, the club, the ring and
+  the jaws read as before); whether the crowd, standing on the near bank in front of the water mirror, reads as on the bank or in the water;
+  the live addresses are run 200 frames by hand here, while on the phone they run from the moment the page opens (the place's name for two
+  and a half seconds, what moves at its own time); `?debug&untold` clears the phone's note that the opening card was read (it is set again
+  when he reads it).
+- **Found and not fixed**: Holmenkollen's kid under the jump (asked, item 1); Gamle Oslo's first sign's first line runs off the right of an
+  upright phone at 390 wide (the kit's bubble; shared with the front page); at Nordmarka `?debug&x=1000` and `x=1150` leave him at the start
+  (a place over the bog, not looked into; the addresses use other places); along their routes Rådhuset's gulls and Nordmarka's and
+  Ekeberg's squirrels never throw either (only the routes, as the kids).

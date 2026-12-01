@@ -20,7 +20,7 @@ URLS=${URLS:-$HERE/front-urls.txt}
 fail() { echo "frontgate: $*" >&2; echo "front page: not checked ($*)"; exit 2; }
 [ -n "$1" ] && [ -n "$2" ] || fail "give it a checkout and a name for the pictures: frontgate.sh <checkout> <outname>"
 [ -d "$1/tools" ] || fail "no checkout at $1 (its tools/shots.ts takes the pictures)"
-[ -d "$REF" ] || fail "no reference pictures at $REF or $CACHED; resources.md says how to take them again"
+[ -d "$REF" ] || fail "no reference pictures at $REF (the copy on disk belongs at $CACHED); resources.md says how to take them again"
 [ "$(ls "$REF"/*.png 2>/dev/null | wc -l)" -eq 28 ] || fail "$REF does not hold 28 pictures"
 [ -f "$URLS" ] || fail "no list of addresses at $URLS"
 command -v firefox > /dev/null || fail "no firefox to take the pictures with"

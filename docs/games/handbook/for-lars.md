@@ -6,7 +6,7 @@ on the phone and go through it from the top, or
 jump to any part.
 
 Under a question, an address opens that place at
-once (order 59; "?debug" in it keeps nothing).
+once (order 59).
 
 A number in brackets is the order that made the
 thing; "undo 52" is all a later planner needs.
