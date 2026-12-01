@@ -104,3 +104,18 @@ the stage carries two marks from the portrait (a lime streak swept back through 
 no box, frame, tell or timing changed, the encore's run file byte-identical. The limits above stand: he is nobody real, and the man
 who paid is not named, drawn or quoted.
 
+
+## Amended by order 59 (1 December 2026): the stage drawn as the loud side at its loudest, and a crowd
+Order 59 looked at everything drawn in the encore by order 51's method (`apps/viking/tools/review/o59/before.md`) and redrew from the top,
+drawing only: the fight, its tells, boxes, timing and colours of ADR 0044, the words and the run file are as they were (`o59/after.md`).
+What is now decided, and how it is undone:
+
+- **The encore has a crowd**, and it is Oslo's: people seen from behind on the bank in front of the water mirror, heads and shoulders
+  under the stage's front edge, woolly hats, hoods, a child on her father's shoulders, anoraks and wool in the calm side's colours. Nobody
+  dances; nothing of it moves, with motion or without (ADR 0058: calm Oslo under a loud stage; his leaving line, "Lovely crowd. Nobody
+  danced, but nobody left either.", now has someone to thank). It never stands above the deck's line, so nothing of the play is behind it,
+  and it is drawn as scenery: no outline, no role's colour. Nobody in it is anyone real. Undo: take `crowd()` out of `stageFront`.
+- **The stage in the glamour's materials**: the backdrop and the wing velvet in folds (the same cloth plain), sequins thick on the folds'
+  crests and in swags while glammed; the roof's front a valance with chrome rails; road cabinets with aluminium edges and ball corners;
+  par cans on yokes with chrome rings. The park round it stays the calm side's: its trees and the ruin's wall in the props kit's manner,
+  Bjørvika's towers as the Barcode's row with their windows lit after dusk. Each a piece kept and copied (ADR 0036).

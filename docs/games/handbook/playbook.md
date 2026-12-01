@@ -64,13 +64,17 @@ The hand-back is a report by a model, not proof. Check it:
 
 ```bash
 cd /home/lars/projects/larshansen && git status -sb && git log --oneline origin/main..HEAD
-bash docs/games/handbook/scripts/review.sh oNN     # set S inside it first; about five minutes
+bash docs/games/handbook/scripts/review.sh oNN     # about fifteen minutes; prints as it goes
 ```
 
-`review.sh` runs `tsc --noEmit` and `bun test` in the four packages, the root build, prints the
-first script's gzipped size, serves the front page on 5180, takes the 28 pictures and compares
-them, and counts stale browsers. Wanted: 0 fail everywhere, under 60,000 bytes, "28 of 28
-byte-identical".
+`review.sh` runs `tsc --noEmit` in every app and package and from the root, `bun test` in the four
+packages, the root build, prints the first script's gzipped size, serves the front page on 5180,
+takes the 28 pictures and compares them with the references on disk, serves the viking and maze
+builds on 5184 and 5185 and opens every address in `for-lars.md` (order 59), and counts stale
+browsers. It writes `~/.cache/claude-scratch-larshansen/review/oNN-check.txt` (a second argument or
+`S` for another folder) and fails with a sentence if a port is in use or something is missing.
+Wanted: exit 0 everywhere, 0 fail, under 60,000 bytes, "28 of 28 byte-identical", "N of N
+addresses came up as named".
 
 Then **look at the pictures** (Read the PNGs): a frame sheet or two, one place per changed
 thing at 390 x 844, anything the hand-back calls a doubt. Things found only by looking, on
@@ -121,4 +125,5 @@ git worktree list; git branch --merged origin/main
 - Move a finished round's pictures from `/tmp` to `~/.cache/claude-scratch-larshansen/`.
 - Remove finished worktrees and merged local branches.
 - Do not touch Falkon, foot, Home Assistant, dockerd or the actions runner.
-- **Keep** `/tmp/shots-before-jernhaugen/` and `/tmp/shots-urls.txt`: the front page gate.
+- **Keep** `~/.cache/claude-scratch-larshansen/front-reference/` (the front page gate's references, read by `frontgate.sh`) and
+  `/tmp/shots-before-jernhaugen/` and `/tmp/shots-urls.txt` until a reboot takes them.

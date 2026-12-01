@@ -25,8 +25,24 @@ export function showErrors(help: HTMLElement) {
     });
 }
 
+/**
+ * What this file has staged, in order (`window.__staged`, order 59): `untold`, `natural`, `on:<events>` once they have come, `card`,
+ * `say:<key>`, `note:<which>`. A checker reads it (`tools/links.ts`) to know a state an address names came up, where the picture
+ * alone cannot say (his natural selves; a moment reached).
+ */
+const staged: string[] = [];
+
 /** `?debug&cleared=langkaia,akershus&gold=langkaia` pretends progress, without storing it; `all` is every station; `&seen` the encore seen (order 29: its best time). */
 export function debugProgress(params: URLSearchParams): Progress | null {
+  // `?debug&untold` (order 59): the story's opening card as on a first visit, in a browser that has read it before (Lars's phone):
+  // the card on the map, with its button on. Reading it marks it read again, as any first visit does.
+  if (params.has("untold"))
+    try {
+      localStorage.removeItem("viking.told");
+      staged.push("untold");
+    } catch {
+      /* Nothing kept: the card shows anyway. */
+    }
   // `?debug&told` (order 27): the story's opening card has been read, so the map is seen without it.
   if (params.has("told"))
     try {
@@ -71,9 +87,9 @@ export async function mazeStepped(
   aids.drawn();
 }
 
-/** `window.__game`, for driving a page by hand in a headless browser. */
+/** `window.__game`, for driving a page by hand in a headless browser; and `window.__staged`. */
 export function expose(game: object) {
-  Object.assign(window, { __game: game });
+  Object.assign(window, { __game: game, __staged: staged });
 }
 
 /** The scripted routes, each its own file, fetched only under `?debug&auto`. */
@@ -163,7 +179,7 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
   // In a frame (`tools/shots.ts --wait`, order 35), the page tells the frame round it once its picture is drawn, so the picture
   // is taken then, not after a guess of how long the level's files take to come (a guess too short gave blank pictures).
   // `?debug&natural` (order 38): every invader as its natural self, as the rune's ring of daylight leaves it, drawn again before the rest.
-  const natural = params.has("natural") ? import("./render/feel").then((m) => ((m.LIFT_ALL.on = true), frame())) : undefined;
+  const natural = params.has("natural") ? import("./render/feel").then((m) => ((m.LIFT_ALL.on = true), staged.push("natural"), frame())) : undefined;
   void (natural ? natural.then(() => begin(params, frame, help)) : Promise.resolve(begin(params, frame, help)))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));
@@ -228,15 +244,15 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
   // `?debug&steps=0&on=<event>[&skip=N]` alone (order 27): a picture of the moment, stepped to the event and N steps on.
   if (params.has("on") && !params.has("perf"))
     return reach(params, (window as unknown as { __game: Game }).__game).then(
-      () => frame(),
+      () => (staged.push(`on:${params.get("on")}`), frame()),
       (e) => (help.textContent = `on: ${e}`)
     );
   if (params.has("where")) where(params.get("where") ?? "");
-  if (params.has("card")) card();
+  if (params.has("card")) (card(), staged.push("card"));
   // `?debug&note=pole|shield|sledge` and `?debug&say=<key>` (order 33): words that come only at a moment the harness cannot reach
   // (the pole is given under Holmenkollen's card; the encore's bite needs two hits first), shown as the page shows them.
-  const noted = params.has("note") ? note(params.get("note") ?? "", help).then(() => frame(), (e) => (help.textContent = `note: ${e}`)) : undefined;
-  if (params.has("say")) say(params.get("say") ?? "", frame, Number(params.get("sayage") ?? 60));
+  const noted = params.has("note") ? note(params.get("note") ?? "", help).then(() => (staged.push(`note:${params.get("note")}`), frame()), (e) => (help.textContent = `note: ${e}`)) : undefined;
+  if (params.has("say") && say(params.get("say") ?? "", frame, Number(params.get("sayage") ?? 60))) staged.push(`say:${params.get("say")}`);
   // `?debug&music=band|drums,bass|riff|lead|intro|plain` (order 34): the level's music at once, whatever its boss does, with only
   // those parts, for listening to each layer (the encore's tune: `game/tune.ts`). Sound starts with the first key or touch.
   if (params.has("music")) {
@@ -282,13 +298,14 @@ async function note(which: string, help: HTMLElement) {
 }
 
 /** `?debug&say=<key>` (order 33): the level's boss says that line of its words (a hint after a miss: `missBite`), in its bubble beside it. */
-function say(key: string, frame: () => void, age: number) {
+function say(key: string, frame: () => void, age: number): boolean {
   const g = (window as unknown as { __game: Game & { state: { steps: number; bossLine: { lines: string[]; until: number; key?: string; since?: number } | null } } }).__game;
   const words = g.play.def.bossWords?.[key];
-  if (!words) return;
+  if (!words) return false;
   // As if it came up `age` steps ago (`&sayage`, order 47: a second by default, so a talk panel is all in; 0 for its first frame).
   g.state.bossLine = { lines: words[browserLang()].split("\n"), until: g.state.steps + 300, key, since: g.state.steps - age };
   frame();
+  return true;
 }
 
 /** The page as `window.__game` has it, for the strip. */

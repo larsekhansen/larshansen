@@ -617,6 +617,26 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A seed a level keeps shared skies apart** (order 58): every day level drew the same streaks, far clouds and kit's clouds in the same
   places; the near clouds take their shapes and places from a seed of the level's own. *When a brush is shared, give each user a seed.*
 
+- **A thrower that never throws along its route is no proof of anything** (order 59): along Holmenkollen's and Gamle Oslo's routes the kids
+  never threw because each route meets its kid between two beats; for a player standing in reach they throw. Only following the snowball
+  for one step found that the kid under the jump throws nothing at all. *Census the route, stand him in reach by hand, and follow what
+  is thrown for a step; three questions, three answers.*
+- **"Lower than the slope" is true under the slope too** (order 59): the shots' hit test asked whether a shot was below a slope's line at
+  its x, not whether it came down onto it, so under the inrun every throw was a hit at once, for 49 orders. *A test against a line
+  needs the side it is crossed from.*
+- **A fault found while Lars has not played is written down as it is** (order 59): a test states today's behaviour, marked as a fault kept
+  until he says, the one-line mend beside it, and the question goes to him; the run files stay as they are. *Mend on his word, not before.*
+- **An address for a person is code, and is checked like code** (order 59): of 64 first guesses at places, 8 did not come up: `x=` alone
+  drops him on the first thing to stand on from the top (a roof, or a cellar under the street when `y` is too low); over water or a gap
+  it leaves him at the start; a live page moves him on a sledge, in a gust or on a moose that walks out of view; a map address without
+  `#kart` opens the first level in a browser with no progress. `tools/links.ts` found each, and only looking at its pictures found the
+  rest (the moose off the screen, him inside the ground). *Open every address you give, as the phone will, and look at what it shows.*
+- **A live page can be stepped by hand where nothing fires a frame** (order 59): `window.__game.frame(t)` two hundred times, a sixtieth of
+  a second apart, is what a phone does in three seconds (the place's name gone, what lives having moved); a stepped address
+  (`steps`) is a still picture and right only for a moment that must be held.
+- **A tool that reads a session's scratch folder dies with the session** (order 59): `review.sh` and `frontgate.sh` had one session's
+  `/tmp` path in them for 40 orders. *Take a folder as an argument with a default on disk, and say in a sentence what is missing.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

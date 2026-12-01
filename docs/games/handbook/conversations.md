@@ -451,3 +451,7 @@ the planner decided on his behalf, in order 50 (`apps/viking/tools/review/o50/af
    `apps/viking/tools/review/o47/after.md`; the sign is as live until he picks one.
 13. The plans he asked for on 28 November (the city along real streets and stations, the front page as a home, the runes): the planner
    writes them; nothing is decided.
+14. Holmenkollen's second snowball kid (in the hollow under the jump) winds up and throws, and no snowball comes: the inrun's slope
+   over it stops every throw in its hand, since the level was built (order 10; found in order 59, `apps/viking/tools/review/o59/kids.md`).
+   Mend it (one line in `game/enemies.ts`, written beside `game/faults.test.ts`; it then throws and hurts as the other kids do, and
+   no run file changes: the sloppy player is never in its reach), or leave it as it plays now? Until he says, it stays as it is.

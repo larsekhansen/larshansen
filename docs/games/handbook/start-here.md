@@ -1,7 +1,8 @@
 # Start here
 
-State as of 1 December 2026: order 58 (the upright leftovers) reviewed and merged (PR #106); nothing in flight. Check `git log` and [`roadmap.md`](roadmap.md)
-before trusting any of it. **When Lars is back, give him [`for-lars.md`](for-lars.md)**: one page with everything he is asked.
+State as of 1 December 2026: order 59 (ready for Lars) reviewed and merged (PR #107); nothing in flight. Check `git log` and [`roadmap.md`](roadmap.md)
+before trusting any of it. **When Lars is back, give him [`for-lars.md`](for-lars.md)**: one page with everything he is asked, an address under each question
+(order 59). From a terminal on a phone: [`from-a-phone.md`](from-a-phone.md).
 
 ## What this is
 
@@ -74,6 +75,7 @@ in your testing." [`playbook.md`](playbook.md) has the steps.
 | 56 loose ends, and one page for Lars | #104 | No answer rests beside a thing to take or to fear, held by a test (ten birds moved, Slottet's crowd lifts no flag beside a coin); Holmenkollen's prints a staggered trail that fades; a gull on Bjørvika's site fence (Stortinget's newspaper page tried and left out); the light census in workers of its own (it slowed every test after it); [`for-lars.md`](for-lars.md), the one page for Lars. Drawing only |
 | 57 the mound, the map and the cards | #105 | The three places orders 51 to 56 had not looked at, on one table by order 51's method: the mound's hill its own dark earth to the screen's edge (it was a navy field round a black band); the map's mound an old barrow, its embankments turf and earth, the dip's ground going down upright; the rotten floor's slabs soft stone; the longship at anchor drawn as Gamlebyen's; the gate to line 2 a plywood hoarding; the torches as fire; every card in the viking page and the maze's own a panel in the game's grain (nothing in it moved). A groove tried and kept. Drawing only |
 | 58 the upright leftovers | #106 | Order 46's upright table marked again, counting every plain row: Østensjøvannet's lake its old mud past the map's foot (the kit's repeated bed read as deep water); Gamlebyen's medieval layer under the old town; fair-weather clouds high over him by day and lit from below at evening in nine levels; snow falling behind the lane upright; a few stars under Nordmarka's dark; Akershus's hoist on a frame of oak; the upright test holds each place filled. Drawing only |
+| 59 ready for Lars | #107 | The kids who never throw: only the routes, and Holmenkollen's kid under the jump a fault kept until Lars says (`game/faults.test.ts`); an address under every question in `for-lars.md`, each checked against a build (`tools/links.ts`, `?debug&untold`); the review scripts read no session's scratch, the references from disk, `from-a-phone.md`; the encore by order 51's method: a still crowd of Oslo under the stage, velvet, sequins and chrome on it, the park's trees, ruin wall and Bjørvika's towers redrawn (ADR 0052 amended). Drawing, docs and tools only |
 | 31 loose ends and a second look | #79 | The cards under the header with a mouse; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline in the dark; reduced motion held by drawing every path; Stortinget's shafts kept and copied; every word in both languages, held by a test; the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn |
 
 **The single most important fact:** nothing has been judged by a person at speed or on a real
@@ -87,8 +89,8 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
 3. Check the Pi is tidy: [`playbook.md`](playbook.md), "Housekeeping".
 4. Read [`conversations.md`](conversations.md) for what Lars has asked that is not yet live,
    and the open questions he has not answered.
-5. If the front page references in `/tmp` are gone (a reboot clears `/tmp`), re-create them
-   before any kit change: HANDOVER says how.
+5. The front page's references are on disk since order 59 (`frontgate.sh` reads them there, or from `/tmp`); if both are gone,
+   take them again before any kit change: [`resources.md`](resources.md) says how.
 
 ## The rules that are easy to break
 
@@ -99,7 +101,7 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
   here.
 - **ADR 0035**: the viking game's first script must stay under 60 kB gzipped; the build fails
   over it. New drawing goes in lazy chunks, and a new module is named in `vite.config.ts` (one it is not told about lands in the
-  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and after order 49; 56.08 on order 50's branch, 56,014 bytes by GNU gzip, 29 more than order 49's; 56,023 on order 51's branch, 9 more; 56,026 on order 52's branch, 3 more: the chunks' hashed names; 56,012 on order 53's branch, 14 fewer; 56,010 on order 54's branch, 2 fewer: the chunks' hashed names; 56,011 on order 55's branch, 1 more: the chunks' hashed names; 56,013 on order 56's branch, 2 more: the chunks' hashed names; 56,000 on order 57's branch, 13 fewer: the chunks' hashed names; 55,998 on order 58's branch, 2 fewer: the page hands feel's hook `v` for `v.t`).
+  first script). Order 42 made room: 55.80 kB (55.82 after order 43, 55.83 after order 44, 55.94 after order 45 and after order 46, 56.05 after order 47, after order 48 and after order 49; 56.08 on order 50's branch, 56,014 bytes by GNU gzip, 29 more than order 49's; 56,023 on order 51's branch, 9 more; 56,026 on order 52's branch, 3 more: the chunks' hashed names; 56,012 on order 53's branch, 14 fewer; 56,010 on order 54's branch, 2 fewer: the chunks' hashed names; 56,011 on order 55's branch, 1 more: the chunks' hashed names; 56,013 on order 56's branch, 2 more: the chunks' hashed names; 56,000 on order 57's branch, 13 fewer: the chunks' hashed names; 55,998 on order 58's branch, 2 fewer: the page hands feel's hook `v` for `v.t`; 56,004 on order 59's branch, 6 more: the chunks' hashed names).
 - **ADR 0044**: colour means something. Yellow paint on a top edge is "stand here" and nothing
   else is that yellow; red outline hurts; pale blue outline is harmless; cyan corners are "use";
   violet is "hit now". `render/palette.test.ts` enforces it.
