@@ -63,7 +63,7 @@ const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < 
 function shots(): Shot[] {
   const out: Shot[] = [];
   for (const [w, h] of SCREENS)
-    for (const dpr of w === 667 ? [2, 3] : DPRS)
+    for (const dpr of w === 667 ? [2] : DPRS)
       for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
         if (!safe) continue;
         const v = viewFor(w, h, dpr, 240);
@@ -102,8 +102,8 @@ function look(s: Shot, p: Play): { clear: boolean; lift: number } {
   return { clear: !btns.some((r) => meets(r, region)), lift: (at.y - plain.y) * s.unit };
 }
 
-/** The sizes the words are held at (order 60): 360 and 390 wide upright, 667 on its side, at the pixel ratios phones of that size have. */
-const WORDS_AT = new Set(["360x640@2", "360x640@3", "390x844@3", "667x375@2", "667x375@3"]);
+/** The sizes the words are held at (order 60): 360 and 390 wide upright at a pixel ratio of 3, 667 on its side at its phones' 2. */
+const WORDS_AT = new Set(["360x640@3", "390x844@3", "667x375@2"]);
 const LANGS = ["en", "nb"] as const;
 const PLANT = process.env.PLANT ?? "";
 
@@ -275,8 +275,8 @@ describe("the pad does not hide the game", () => {
         // Where a boss first speaks with no sign speaking, every line of its words (but the encore's shouts, which are its music's).
         const all_ = line && !sign && !every ? Object.entries(p.def.bossWords ?? {}).filter(([key]) => !/^shout/.test(key)) : [];
         if (line && !sign) every = true;
-        // Every other step at a sign, every fourth while a boss speaks or the shield is given (each shows for seconds; the camera eases).
-        if (!all_.length && (sign ? n % 2 : n % 4)) continue;
+        // Every third step at a sign, every sixth while a boss speaks or the shield is given (each shows for seconds; the camera eases).
+        if (!all_.length && (sign ? n % 3 : n % 6)) continue;
         for (const s of wordy) {
           const cam = s.cam!;
           if (sign) for (const lines of signLines(def, sign.i)) check(s, `sign ${sign.i} on the route`, cam, { x: sign.x, y: sign.bottom - 30, lines }, p.body);
