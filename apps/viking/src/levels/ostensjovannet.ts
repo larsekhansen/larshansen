@@ -547,12 +547,15 @@ function mudRun(a: number, b: number) {
     const x = xx & 15;
     const k = c % 3;
     const soil = mix(MUD, INK, Math.min(0.45, y / 500));
-    const band = (y + k * 11) % 37;
-    if (band < 2) return mix(soil, INK, 0.25);
+    // Its layers as the island's bed has them (order 20's `bank`): in every tile's height a band of peat and a paler line under it, at a
+    // height of its own, running on from column to column.
+    const r = (FOOT + y) >> 4;
+    const band = (y & 15) - (3 + ((r * 5) % 7));
+    if (band === 0 || band === 1) return mix(soil, INK, 0.25);
     if (band === 2) return mix(soil, L.reed, 0.2);
     const h = hash(k * 31 + (x >> 1), y >> 1, 7, 58);
-    if (h < 0.014) return mix(STONE.base, soil, 0.4);
-    if (h < 0.022) return mix(soil, STONE.light, 0.3);
+    if (h < 0.02) return mix(STONE.base, soil, 0.4);
+    if (h < 0.03) return mix(soil, STONE.light, 0.3);
     if (y % 97 === 40 + k * 9 && x > 4 && x < 9) return mix(L.reedHead, soil, 0.3);
     return soil;
   });

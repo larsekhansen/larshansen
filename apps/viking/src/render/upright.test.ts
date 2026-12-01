@@ -40,7 +40,7 @@ const HELD: Record<string, { sky?: number; under?: number; at?: string; why: str
   vigelandsparken: { sky: 0.295, why: "fair-weather clouds over the park (0.361 before)" },
   korketrekkeren: { sky: 0.285, why: "evening clouds lit from below over the run (0.307 before)" },
   bjorvika: { sky: 0.275, why: "evening clouds lit from below over the site (0.301 before)" },
-  ostensjovannet: { under: 0.17, at: "over the lake", why: "the lake's old mud under its bed past the map's foot, where the bed's one tile repeated (0.185 before)" },
+  ostensjovannet: { under: 0.155, at: "over the lake", why: "the lake's old mud under its bed past the map's foot, where the bed's one tile repeated (0.185 before)" },
   gamlebyen: { under: 0.4, why: "the medieval town's layer under the old town, a buried wall and a pile in it (0.447 before)" }
 };
 
