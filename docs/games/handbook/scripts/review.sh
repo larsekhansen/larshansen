@@ -35,7 +35,7 @@ mkdir -p "$S" || fail "cannot write to $S"
 OUT=$S/$NAME-check.txt
 
 serve() { # serve <app> <port>: its dist/ previewed on the port, in the background, until stopped by port.
-  (cd "$R/$1" && setsid nohup ./node_modules/.bin/vite preview --port "$2" --strictPort > "$S/preview-$2.log" 2>&1 < /dev/null &)
+  (cd "$R/$1" && setsid -f nohup ./node_modules/.bin/vite preview --port "$2" --strictPort > "$S/preview-$2.log" 2>&1 < /dev/null)
   for _ in $(seq 1 30); do curl -s -o /dev/null --max-time 2 "http://localhost:$2/" && return 0; sleep 1; done
   echo "could not serve $1 on $2 (see $S/preview-$2.log)"
   return 1
