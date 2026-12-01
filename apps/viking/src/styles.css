@@ -1016,8 +1016,11 @@ body.touch.playing .stage {
   }
 }
 
-/* Upright under 420 px the four links do not fit one row: two by two, so they read as meant. */
-@media (max-width: 419px) {
+/* Upright under 390 px the four links do not fit one row: two by two, so they read as meant. From 390 px they fit one row in the
+   widest font the game is seen in (order 61: 362 of the 370 px the bar leaves at 390 wide in DejaVu Sans Bold, each a 56 px target
+   8 apart as before), as from 420 px they always did: under 420 they were two by two, and on the map the bar was a quarter of an
+   upright phone 390 wide (204 px, 251 with a notch; now 140 and 187). To undo, make this 419px again. */
+@media (max-width: 389px) {
   body.touch .apps {
     flex-basis: 100%;
   }
@@ -1109,5 +1112,65 @@ body.touch.playing .stage {
 
   body.touch.playing .run {
     gap: 4px 6px;
+  }
+}
+
+/*
+ * On its side, on the map and on a card (order 61): where the bar's one row had no room for the four links beside the run, the links
+ * wrapped into two rows inside it, and three with line 2's runes (at 667 x 375: 97 or 159 of 375 px, a quarter of the screen or two
+ * fifths, and on a card the level's end put its button under its fold and off the screen with a notch; at 844 x 390 with a notch,
+ * line 2 open and gold found). Now the links keep one row, each the same 56 px target, and where the run has no room beside them it
+ * takes the row under them: 69 px. The sound button stays at the bar's right end, a few pixels from where it stood (as far as 30 px
+ * higher with line 2's runes); Jernhaugen and GitHub move up beside the other two links. Where the one row fits (844 x 390 without a
+ * notch) nothing moves. To undo, take this out.
+ */
+@media (orientation: landscape) and (max-height: 599px) {
+  body.touch:not(.playing):not(.in-maze) .bar {
+    flex-wrap: wrap;
+  }
+
+  body.touch:not(.playing):not(.in-maze) .apps ul {
+    flex-wrap: nowrap;
+  }
+}
+
+/*
+ * The line map upright on a phone under 390 px (order 61): the four links stay two by two (they do not fit one row there), and the
+ * bar was five rows, 204 px of 640 (251 with a notch): the name, the links' two rows, the runes, the lives and the sound. The lives,
+ * the gold and the sound go up beside the name, the runes under them, the links under the runes: four rows, 175 px (222 with a
+ * notch). The links' targets keep 8 px from the sound's (the 2 px over the links) and reach 9 px under the bar, over the picture, as
+ * the sound's do. Only on the map: on a card the run's row (the clock, the hearts, the lives, the skilling) has no room beside the
+ * name. To undo, take this out.
+ */
+@media (max-width: 389px) {
+  body.touch.on-map .run {
+    display: contents;
+  }
+
+  body.touch.on-map .run::before {
+    display: none;
+  }
+
+  body.touch.on-map .run > * {
+    order: 1;
+  }
+
+  body.touch.on-map .life {
+    margin-left: auto;
+  }
+
+  body.touch.on-map #mute {
+    margin-left: 0;
+  }
+
+  body.touch.on-map .run > .runes {
+    order: 2;
+    min-height: 34px;
+    align-items: center;
+  }
+
+  body.touch.on-map .apps {
+    order: 3;
+    margin-top: 2px;
   }
 }

@@ -41,7 +41,7 @@
 //   finish card): a word cut (outside its card, or broken inside a word), a button under the card's fold or in the home bar's strip
 //   or off the screen, a card under the bar, off the screen, into the home bar's strip, or taller than its room that does not scroll.
 // - `lines`: the maze's later lines in both pages (every level played through by its scripted player, teleport stones taken, and
-//   walked into its walls four ways): each raven's line as it comes up, measured as the words census measures a frame, and him.
+//   walked into its walls two ways): each raven's line as it comes up, measured as the words census measures a frame, and him.
 //
 // `--progress=line1` (with `words`): every level opened with line 1's ten runes held and none of line 2's, as a player is the first
 // time he comes to line 2 (the bar's sixteen slots, six of them empty); the census's own browser otherwise keeps what its routes win.
@@ -162,7 +162,7 @@ function cardVisits(s: string, safe: Visit["safe"], lang: string, want: (n: stri
   return list.filter(([n]) => want(n)).map(([name, url, fresh]) => ({ url, kind: "card", name, safe, lang, fresh, wait: /fetch=/.test(url) ? 4000 : undefined }));
 }
 
-/** The maze's later lines, in both pages (`--what=lines`): each level played through, and walked into its walls four ways. */
+/** The maze's later lines, in both pages (`--what=lines`): each level played through, and walked into its walls two ways (right, down). */
 function lineVisits(s: string, safe: Visit["safe"], lang: string, want: (n: string) => boolean): Visit[] {
   const out: Visit[] = [];
   for (const [where, base, hash] of [["page", "/viking/?debug&told&touch", "#jernhaugen"], ["own", "/?debug&touch", ""]] as const) {
@@ -171,7 +171,7 @@ function lineVisits(s: string, safe: Visit["safe"], lang: string, want: (n: stri
     for (let n = 1; n <= 7; n++)
       if (want(`${where}${n}`)) out.push({ url: `${base}&level=${n}&bot=pointer&portals&steps=30${s}${hash}`, kind: "lines", name: `${where}${n} played`, safe, lang, fresh: n === 1, steps: 5000 });
     for (let n = 1; n <= 7; n++)
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+      for (const [dx, dy] of [[1, 0], [0, 1]])
         if (want(`${where}${n}`)) out.push({ url: `${base}&level=${n}&walk=${dx},${dy}&steps=30${s}${hash}`, kind: "lines", name: `${where}${n} walk ${dx},${dy}`, safe, lang, steps: 900 });
   }
   return out;

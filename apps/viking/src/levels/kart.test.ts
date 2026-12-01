@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { viewFor } from "@larshansen/pixelkit/stage";
 import { frame } from "../game/frame";
 import { formatTime, newPlay } from "../game/play";
 import { fresh, type Progress } from "../game/progress";
+import { barModel } from "../render/barmodel";
 import { padLayout, type Insets, type Rect } from "../render/pad";
 import { ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER } from "./index";
 import { ENCORE_COL, LINE_Y, kartDef, stationX } from "./kart";
@@ -70,8 +72,9 @@ describe("the line map's boards never run into each other (order 41)", () => {
 // on one), with the stations' best times and the lines' added-up times on the boards or none. The raised slot (the way in, over
 // the jump on its side) stands over the deck itself by design (ADR 0043): the boards pass under it at the screen's edge as the
 // stations do, and that is not held. The boards' widths are the same stand-in as above. The lift stops where the stations' doors would
-// go under the bar: on the short phone on its side (667 x 375) the map's bar is two rows of links and, with line 2 open, a third of
-// runes (159 of 375 px), and there the stations come first and the lowest boards may reach the jump or the move pad (printed, not held).
+// go under the bar: there the stations come first and the lowest boards may reach the jump or the move pad (printed, not held). Until
+// order 61 that was the short phone on its side (667 x 375), whose bar was two rows of links and, with line 2 open, a third (159 of
+// 375 px); its links have a row of their own now and the run a row under it (69 px).
 
 const PHONES: [number, number][] = [
   [390, 844],
@@ -85,11 +88,38 @@ const notches = (w: number, h: number): [string, Insets][] =>
     ? [["no notch", NO_NOTCH], ["notch", { top: 47, right: 0, bottom: 34, left: 0 }]]
     : [["no notch", NO_NOTCH], ["notch both sides", { top: 0, right: 47, bottom: 21, left: 47 }], ["notch left", { top: 0, right: 0, bottom: 21, left: 47 }], ["notch right", { top: 0, right: 47, bottom: 21, left: 0 }]];
 /**
- * The header over the map on a phone, the site's links whole (CSS pixels, measured in order 42's pictures): upright two rows of links,
- * the runes and the lives, under the notch; on its side at 844 one row; at 667 the links wrap to two rows, and with line 2 open its runes
- * take a third.
+ * The header over the map on a phone, the site's links whole (CSS pixels), as the stylesheets lay it out (`render/barmodel.ts`, order
+ * 61; order 42 measured it in pictures): upright under 390 px the name with the lives and the sound, the runes, the links two by two
+ * (175); from 390 px the name, the links in a row, the runes, the lives and the sound (140, 134 with line 2's runes); on its side at
+ * 844 one row (39); at 667 the links a row and the run a row (69). Under the notch.
  */
-const mapBar = (w: number, h: number, safe: Insets, lineTwo: boolean) => safe.top + (h > w ? 204 : w >= 844 ? 39 : lineTwo ? 159 : 97);
+const barLayout = barModel(readFileSync(new URL("../styles.css", import.meta.url), "utf8"), readFileSync(new URL("../../../../packages/pixelkit/src/chrome.css", import.meta.url), "utf8"));
+const mapBar = (w: number, h: number, safe: Insets, lineTwo: boolean) => barLayout(w, h, safe, { playing: false, sixteen: lineTwo }).height;
+/**
+ * The map's bar as the browser measured it (order 61, `tools/words.ts --what=bars`; a visit's three lives), without a notch and with one
+ * both sides: upright under 390 px 175; from 390 px 140.3, 134.3 with line 2's runes; on its side 69 where the run has no room beside the
+ * links (667 x 375 always; 844 x 390 with a notch and gold found), else one row, 39.
+ */
+const HELD_MAP_BAR = (w: number, h: number, safe: Insets, lineTwo: boolean, gold: boolean) =>
+  safe.top + (h > w ? (w < 390 ? 175 : lineTwo ? 134.3 : 140.3) : w < 760 || (gold && safe.left > 0 && safe.right > 0) ? 69 : 39);
+
+describe("the line map's bar (order 61)", () => {
+  test("at the four phone sizes, line 2 open or not, gold found or not: as tall as the browser measured it, and no row wider than its room at two-digit lives", () => {
+    const bad: string[] = [];
+    for (const [w, h] of PHONES)
+      for (const [notch, safe] of notches(w, h))
+        for (const lineTwo of [false, true])
+          for (const gold of [false, true]) {
+            const what = `${w} x ${h}, ${notch}${lineTwo ? ", line 2 open" : ""}${gold ? ", gold" : ""}`;
+            for (const r of barLayout(w, h, safe, { playing: false, sixteen: lineTwo, gold }).wraps) bad.push(`${what}: a row wider than its room (${r})`);
+            // The census measured no notch and a notch both sides (or upright).
+            if (safe.left !== safe.right) continue;
+            const b = barLayout(w, h, safe, { playing: false, sixteen: lineTwo, gold, lives: 3 });
+            if (Math.abs(b.height - HELD_MAP_BAR(w, h, safe, lineTwo, gold)) > 0.05) bad.push(`${what}: the bar ${b.height} px, held at ${HELD_MAP_BAR(w, h, safe, lineTwo, gold)}`);
+          }
+    expect(bad).toEqual([]);
+  });
+});
 /** The most the map's picture may be lifted for its boards, CSS pixels. */
 const LIFTED = 48;
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -188,7 +218,7 @@ describe("the line map's boards keep clear of the pad's bottom row and of a notc
       }
       console.log(`${w} x ${h}, the most the picture is lifted for the boards (CSS px): ${lifts.join("; ")}`);
       if (notes.length) console.log(`${w} x ${h}, where the bar leaves no room and the stations come first, boards reach the pad's bottom row: ${notes.join("; ")}`);
-      // That happens only on the short phone on its side with line 2 open (the bar 159 of 375 px): nowhere else.
+      // That happened only on the short phone on its side with line 2 open (the bar 159 of 375 px, until order 61): nowhere else.
       if (notes.length && !(w === 667 && h === 375)) bad.push(...notes);
       expect(bad).toEqual([]);
     });

@@ -36,8 +36,8 @@ export const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkol
 export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterday", "17mai"];
 /** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness). */
 export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "cleared", "gold", "seen", "pole", "shield", "feather", "from"];
-/** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`). */
-export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records"];
+/** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
+export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:`. */
 export const EVENTS = ["now", "hurt", "stomp", "coin", "flag", "bench", "drum", "bell", "bracteate", "gift", "blocked", "rune", "splash", "over", "dash", "zap", "lifeLost", "cheese", "thrown", "troll", "boss", "fall", "bounce", "warn", "off", "sink", "stop", "go", "calm", "wake", "windup", "swan", "door", "at", "x"];
 
