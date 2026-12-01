@@ -270,6 +270,24 @@ soft cream card).
 - The game's own panels, or too heavy? Undo is one
   rule (57).
 
+### Upright, since 58
+
+Hold the phone upright. Big fair-weather clouds high
+over you by day (Slottet, Langkaia, the parks, the
+river, the fortress; lit from below at evening at
+Korketrekkeren and Bjørvika); snow falling thicker
+behind the street at Holmenkollen and Gamle Oslo
+(and at Langkaia and on the map in winter); a few
+stars over Nordmarka's dark; under Østensjøvannet's
+lake its mud, under Gamlebyen's old town the
+medieval town's layer with a buried wall; Akershus's
+hoist on a frame of oak.
+- The clouds: weather, or clutter? (58)
+- The snow behind the street: a thicker fall, or
+  dust? (58)
+- Gamlebyen's buried wall: the old town under the
+  ground, or something to reach? (58)
+
 ## Check once, anywhere
 
 On a real phone (21, 37, 45):

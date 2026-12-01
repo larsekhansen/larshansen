@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { PLAYER } from "@larshansen/pixelkit/config";
-import { type Phase } from "@larshansen/pixelkit/oslo";
+import { skyFor, type Phase } from "@larshansen/pixelkit/oslo";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { ANY_METHOD, deltaE, tinted, type Rgb } from "./fields";
-import { DPR, SKIES, framed, places, raster, rgbaOf, scenes, seedPlaces, viewOf, type Place } from "./uprightframe";
+import { DPR, SKIES, framed, places, raster, rgbaOf, scenes, seedPlaces, viewOf, type Flats, type Place } from "./uprightframe";
+import { snowBehind } from "../alive/upright";
 import { loadLevel } from "../levels/index";
 
 // The upright phone (order 45): on a screen taller than it is wide the sky over the far view and the ground under him are tall
@@ -25,12 +26,31 @@ const FLAT = 0.2;
 const FLAT_NAMED: Record<string, { most: number; why: string }> = {};
 
 /**
+ * What order 58 filled upright, held where it was filled: the most of the screen under the bar its plain rows may take in all (not only
+ * their longest run), over his head (`sky`) or under his feet (`under`), at the test's places or at a place of `HELD_AT`'s (`at`), each a
+ * little over what is true now; and what it was before.
+ */
+const HELD: Record<string, { sky?: number; under?: number; at?: string; why: string }> = {
+  langkaia: { sky: 0.375, why: "fair-weather clouds high over the quay by day, in feel's file (0.437 before)" },
+  akershus: { sky: 0.285, why: "fair-weather clouds over the walls (0.302 before)" },
+  radhuset: { sky: 0.24, why: "fair-weather clouds over the harbour (0.291 before)" },
+  slottet: { sky: 0.32, why: "17 May's fair-weather clouds over Karl Johan (0.399 before)" },
+  akerselva: { sky: 0.275, why: "fair-weather clouds over the river (0.354 before)" },
+  bygdoy: { sky: 0.35, why: "fair-weather clouds over the peninsula (0.402 before)" },
+  vigelandsparken: { sky: 0.295, why: "fair-weather clouds over the park (0.361 before)" },
+  korketrekkeren: { sky: 0.285, why: "evening clouds lit from below over the run (0.307 before)" },
+  bjorvika: { sky: 0.275, why: "evening clouds lit from below over the site (0.301 before)" },
+  ostensjovannet: { under: 0.155, at: "over the lake", why: "the lake's old mud under its bed past the map's foot, where the bed's one tile repeated (0.185 before)" },
+  gamlebyen: { under: 0.405, why: "the medieval town's layer under the old town, a buried wall and a pile in it (0.447 before)" }
+};
+
+/**
  * Each scene's longest flat bands, measured in workers side by side. In a worker of its own the drawing is as fast as in a process
  * alone: in the suite, after the reduced-motion test has drawn every level through every kind of stand-in canvas, the same drawing
  * on this thread took two and a half times as long (18.7 s where it takes 7).
  */
-async function measured(ids: string[]): Promise<Map<string, { sky: number; under: number; at: string }>> {
-  const out = new Map<string, { sky: number; under: number; at: string }>();
+async function measured(ids: string[]): Promise<Map<string, Flats>> {
+  const out = new Map<string, Flats>();
   const queue = [...ids];
   const n = Math.min(4, navigator.hardwareConcurrency || 4, queue.length);
   await Promise.all(
@@ -38,7 +58,7 @@ async function measured(ids: string[]): Promise<Map<string, { sky: number; under
       const w = new Worker(new URL("./upright.worker.ts", import.meta.url).href);
       try {
         for (let id = queue.shift(); id; id = queue.shift()) {
-          const got = await new Promise<{ id: string; sky: number; under: number; at: string; places: Place[] }>((done, fail) => {
+          const got = await new Promise<Flats & { id: string; places: Place[] }>((done, fail) => {
             w.onmessage = (e) => done(e.data);
             w.onerror = (e) => fail(e);
             w.postMessage({ id });
@@ -65,16 +85,28 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
     for (const { id } of all) {
       const f = got.get(id)!;
       const most = Math.max(f.sky, f.under);
-      table.push(`${id}: the sky ${(f.sky * 100).toFixed(0)} %, under him ${(f.under * 100).toFixed(0)} % (${f.at})`);
+      table.push(`${id}: the sky ${(f.sky * 100).toFixed(0)} %, under him ${(f.under * 100).toFixed(0)} % (${f.at}); all its plain rows ${(f.all.sky * 100).toFixed(0)} % and ${(f.all.under * 100).toFixed(0)} %`);
       const named = FLAT_NAMED[id];
       if (named) {
         used.add(id);
         if (most > named.most + 0.005) wrong.push(`${id}: ${(most * 100).toFixed(1)} %, more than its named ${(named.most * 100).toFixed(0)} %`);
       } else if (most > FLAT) wrong.push(`${id}: ${(most * 100).toFixed(1)} % (${f.at})`);
+      // Where order 58 filled it, no plainer than it is now.
+      const held = HELD[id];
+      if (held) {
+        used.add(`held ${id}`);
+        const at = held.at ? f.held[held.at] : null;
+        const sky = at ? at.allSky : f.all.sky;
+        const under = at ? at.allUnder : f.all.under;
+        if (held.at && !at) wrong.push(`${id}: no place "${held.at}" measured`);
+        if (held.sky !== undefined && sky > held.sky) wrong.push(`${id}: its plain rows over his head ${(sky * 100).toFixed(1)} % of the screen, more than the ${(held.sky * 100).toFixed(1)} % held (${held.why})`);
+        if (held.under !== undefined && under > held.under) wrong.push(`${id}: its plain rows under his feet ${(under * 100).toFixed(1)} % of the screen${held.at ? ` ${held.at}` : ""}, more than the ${(held.under * 100).toFixed(1)} % held (${held.why})`);
+      }
     }
     console.log(`The longest flat bands upright:\n  ${table.join("\n  ")}`);
     expect(wrong).toEqual([]);
     expect(Object.keys(FLAT_NAMED).filter((k) => !used.has(k))).toEqual([]);
+    expect(Object.keys(HELD).filter((k) => !used.has(`held ${k}`))).toEqual([]);
   }, 300_000);
 
   test("with reduced motion nothing the upright sky and the band under the ground add moves: drawn at four moments, the same calls", async () => {
@@ -124,6 +156,45 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
     expect(moved).toEqual([]);
   });
 
+  test("with reduced motion the snow falling behind the lane upright (order 58) holds still in every level under a snowing sky: drawn at four moments, the same calls", async () => {
+    const moved: string[] = [];
+    const was = { ...view };
+    const sky = skyFor(new Date(2026, 0, 15, 12), "winter");
+    try {
+      for (const { id, def } of await scenes()) {
+        const { play, at } = await places(id, def);
+        const { v, cam, body } = framed(play, at[0], 390, 844);
+        Object.assign(view, { w: v.w, h: v.h, k: v.k, dpr: DPR, camX: Math.round(cam.x), camXf: cam.x, camY: Math.round(cam.y), camYf: cam.y, reduced: true });
+        const him = { x: body.x + PLAYER.w / 2, y: body.y + PLAYER.h / 2 };
+        const record = (t: number) => {
+          const calls: string[] = [];
+          let style: unknown = "";
+          const g: Record<string, unknown> = {
+            get fillStyle() {
+              return style;
+            },
+            set fillStyle(c: unknown) {
+              style = c;
+            },
+            globalAlpha: 1,
+            canvas: { width: v.w, height: v.h },
+            fillRect: (x: number, y: number, w: number, h: number) => calls.push(`${String(style)} ${x},${y},${w},${h}`)
+          };
+          Object.setPrototypeOf(g, ANY_METHOD);
+          target(g as unknown as CanvasRenderingContext2D);
+          snowBehind(viewOf(sky, t, him));
+          return calls.join("\n");
+        };
+        const first = record(100);
+        if (!first) moved.push(`${id}: nothing drawn`);
+        if ([109, 517, 1905].some((t) => record(t) !== first)) moved.push(id);
+      }
+    } finally {
+      Object.assign(view, was);
+    }
+    expect(moved).toEqual([]);
+  });
+
   test("nothing the upright sky and the band under the ground add comes within 10 of the warning red, the paint or any role's colours, under any sky", async () => {
     const ROLE: { role: string; colours: readonly string[]; day?: boolean }[] = [
       { role: "the warning red", colours: [ENEMY.red] },
@@ -149,12 +220,16 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
             const { v, cam, top, body } = framed(play, pl, 390, 844);
             Object.assign(view, { w: v.w, h: v.h, k: v.k, dpr: DPR, camX: Math.round(cam.x), camXf: cam.x, camY: Math.round(cam.y), camYf: cam.y, reduced: false });
             const him = { x: body.x + PLAYER.w / 2, y: body.y + PLAYER.h / 2 };
-            for (const part of ["sky", "under"] as const) {
+            // The snow behind the lane (order 58) is the same flakes wherever it falls: looked at once a sky, at the first level's start.
+            const parts = id === "langkaia" && pl === at[0] ? (["sky", "under", "snow"] as const) : (["sky", "under"] as const);
+            for (const part of parts) {
               const drawn = new Set<string>();
               const r = raster(v.w, v.h, (c) => drawn.add(c));
               target(r.ctx);
               if (part === "sky") def.art.sky?.(viewOf(sky, pl.t, him), top);
-              else def.art.under?.(viewOf(sky, pl.t, him), play.map);
+              else if (part === "under") def.art.under?.(viewOf(sky, pl.t, him), play.map);
+              // As under any sky it falls in, in the street's pass, so tinted as the band under the ground is.
+              else snowBehind(viewOf({ ...sky, snow: true }, pl.t, him));
               for (const c of drawn) {
                 const p = rgbaOf(c);
                 // A gradient's clear end, and a fill that is hardly there, are not colours anyone sees.

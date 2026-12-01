@@ -178,8 +178,13 @@ export function raster(w: number, h: number, seen?: (c: string, grad: boolean) =
     al,
     /** The longest run of rows from `from` to `to` with detail on under 1 % of the row (a pixel more than 24 off its right or lower neighbour). */
     flat(from: number, to: number): number {
+      return this.rows(from, to).longest;
+    },
+    /** The rows from `from` to `to` with detail on under 1 % of the row: the longest run of them, and how many in all (order 58). */
+    rows(from: number, to: number): { longest: number; all: number } {
       let best = 0;
       let cur = 0;
+      let all = 0;
       const d = (i: number, j: number) => Math.abs(px[i] - px[j]) + Math.abs(px[i + 1] - px[j + 1]) + Math.abs(px[i + 2] - px[j + 2]);
       for (let y = Math.max(0, from); y < Math.min(h, to); y++) {
         let n = 0;
@@ -187,10 +192,12 @@ export function raster(w: number, h: number, seen?: (c: string, grad: boolean) =
           const i = (y * w + x) * 3;
           if ((x + 1 < w && d(i, i + 3) > 24) || (y + 1 < h && d(i, i + w * 3) > 24)) n++;
         }
-        if (n < 0.01 * w) best = Math.max(best, ++cur);
-        else cur = 0;
+        if (n < 0.01 * w) {
+          best = Math.max(best, ++cur);
+          all++;
+        } else cur = 0;
       }
-      return best;
+      return { longest: best, all };
     }
   };
 }
@@ -204,6 +211,13 @@ export interface Place {
   t: number;
 }
 const PLACES = new Map<string, { play: Play; at: Place[] }>();
+/**
+ * Places beyond the four (the start, the highest, the end, the middle) where order 58 filled a level upright, by the world x the route
+ * stands nearest: what is held there is held with the rest (`upright.test.ts`, `HELD`).
+ */
+export const HELD_AT: Record<string, { name: string; x: number }[]> = {
+  ostensjovannet: [{ name: "over the lake", x: 1034 }]
+};
 /** The places a worker found (`upright.worker.ts`), kept here with a fresh play of the level, so this thread need not play the route again. */
 export function seedPlaces(id: string, def: LevelDef, at: Place[]) {
   const i0 = ORDER.indexOf(id);
@@ -234,7 +248,9 @@ async function placesOf(id: string, def: LevelDef): Promise<{ play: Play; at: Pl
     { ...track[0], name: "the start" },
     { ...by((a, b) => b.y < a.y), name: "the highest" },
     { ...track[Math.max(0, track.length - 15)], name: "the end" },
-    { ...by((a, b) => Math.abs(b.x - mid) < Math.abs(a.x - mid)), name: "the middle" }
+    { ...by((a, b) => Math.abs(b.x - mid) < Math.abs(a.x - mid)), name: "the middle" },
+    // A place a level was filled at that the four do not reach (order 58), where the route stands nearest it.
+    ...(HELD_AT[id] ?? []).map((h) => ({ ...by((a, b) => Math.abs(b.x - h.x) < Math.abs(a.x - h.x)), name: h.name }))
   ];
   return { play: p, at };
 }
@@ -325,12 +341,23 @@ function composed(def: LevelDef, play: Play, drawn: ReturnType<typeof passes>, s
   return out;
 }
 
-/** Each scene's longest flat bands over his head and under his feet, the most over its places, sizes and skies, as a share of the screen under the bar. */
-const FLATS = new Map<string, { sky: number; under: number; at: string }>();
-export async function flats(id: string, def: LevelDef) {
+/**
+ * Each scene's longest flat bands over his head and under his feet, the most over its places, sizes and skies, as a share of the screen
+ * under the bar; and (order 58) the most of all its plain rows there, wherever they lie, over his head and under his feet (`all`).
+ */
+export interface Flats {
+  sky: number;
+  under: number;
+  at: string;
+  all: { sky: number; under: number; skyAt: string; underAt: string };
+  /** At each of `HELD_AT`'s places, the most of the same four over its sizes and skies. */
+  held: Record<string, { sky: number; under: number; allSky: number; allUnder: number }>;
+}
+const FLATS = new Map<string, Flats>();
+export async function flats(id: string, def: LevelDef): Promise<Flats> {
   let f = FLATS.get(id);
   if (f) return f;
-  f = { sky: 0, under: 0, at: "" };
+  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, held: {} };
   const { play, at } = await places(id, def);
   const was = { ...view };
   // By day, and under its own sky where that is not a day's (a winter's day or 17 May draws its passes as any day does).
@@ -346,11 +373,23 @@ export async function flats(id: string, def: LevelDef) {
         const drawn = passes(def, play, pl.t, him);
         for (const s of skies) {
           const r = composed(def, play, drawn, s.sky(def), pl.t, him, top);
-          const above = share(r.flat(top, feet - PLAYER.h));
-          const below = share(r.flat(feet + 1, v.h));
+          const over = r.rows(top, feet - PLAYER.h);
+          const under = r.rows(feet + 1, v.h);
+          const above = share(over.longest);
+          const below = share(under.longest);
           if (above > f.sky) f.sky = above;
           if (below > f.under) f.under = below;
           if (Math.max(above, below) >= Math.max(f.sky, f.under)) f.at = `${w}x${h} ${pl.name} (${s.name}) ${above >= below ? "over his head" : "under his feet"}`;
+          const where = `${w}x${h} ${pl.name} (${s.name})`;
+          if (share(over.all) > f.all.sky) Object.assign(f.all, { sky: share(over.all), skyAt: where });
+          if (share(under.all) > f.all.under) Object.assign(f.all, { under: share(under.all), underAt: where });
+          if (HELD_AT[id]?.some((p) => p.name === pl.name)) {
+            const k = (f.held[pl.name] ??= { sky: 0, under: 0, allSky: 0, allUnder: 0 });
+            k.sky = Math.max(k.sky, above);
+            k.under = Math.max(k.under, below);
+            k.allSky = Math.max(k.allSky, share(over.all));
+            k.allUnder = Math.max(k.allUnder, share(under.all));
+          }
         }
       }
   } finally {

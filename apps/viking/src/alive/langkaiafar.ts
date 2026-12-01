@@ -95,7 +95,8 @@ const ekeberg = () =>
 
 /** Langkaia's tall sky by day and after dusk (it follows the clock): high streaks, small clouds far off over the fjord, gulls, the air
  * thick toward the horizon; after dusk the stars thinning toward the horizon and the northern lights' curtains where the night has them. */
-const SKY = { streaks: 2, far: 4, birds: "few", haze: 100, stars: 80, curtains: 20 * TILE - 4 * TILE - 34 } as const;
+// Order 58: and by day fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
+const SKY = { streaks: 2, far: 4, birds: "few", haze: 100, stars: 80, curtains: 20 * TILE - 4 * TILE - 34, near: 2, seed: 1 } as const;
 /** Under the quay, the Opera's marble and the harbour's water: the dark of the deep coming on two tiles down. */
 const UNDER = {
   letters: "~QM#",

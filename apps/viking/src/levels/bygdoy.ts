@@ -664,7 +664,8 @@ const groundAt = (c: number) => (c < 69 ? BEACH : c < 122 || (c >= 157 && c < 20
  * the shaded courses, under the park the earth to dark wet earth, with a stone and a root now and then; the quay's stone to its shaded
  * courses; where the fjord is over the ground, its water to its deep.
  */
-const UPRIGHT_SKY = { streaks: 3, far: 4, trail: true, birds: "few", haze: 100 } as const;
+// Order 58: and by day fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
+const UPRIGHT_SKY = { streaks: 3, far: 4, trail: true, birds: "few", haze: 100, near: 2, seed: 6 } as const;
 const DEEPS = [[earthOf(BEACH).ramp[0]], [HALL_UNDER.ramp[0]], [earthOf(LAWN).ramp[0]]] as const;
 const QUAY_DEEP = [QUAY.ramp[1], QUAY.ramp[0]];
 /** Columns with the fjord over their ground: there it goes down as water does. */

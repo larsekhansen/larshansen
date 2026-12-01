@@ -598,6 +598,25 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   its words; inset box shadows are painted inside the card's own border box, under its words, and stay put. *For chrome that must not
   move a target, draw inside the box.*
 
+- **The longest plain run misses a plain sky** (order 58): the upright test's measure, the longest run of plain rows, was under a fifth of
+  the screen in every level, yet most day skies were plain blue from the bar to the far clouds, broken only by one streak. Counting every
+  plain row over his head (0.30 to 0.40 of the screen in the day skies) found them. *Measure the share as well as the longest run.*
+- **What the kit repeats past the map's foot can read as another thing** (order 58): `drawBelow` carries a map's bottom row on down a tall
+  screen; under Østensjøvannet's two-tile lake that row was its bed, so a third of the screen under the water was the bed's dim blue tile
+  over and over, and read as deep water. *Upright, ask what the map's last row is in every column before trusting what lies below it.*
+- **A measure of detail cannot tell the right material** (order 58): the repeated bed tile had stones and weed in every tile and measured
+  less plain than mud; mud in the island's own bands (a band in every tile's height) came near it and reads as what it is. *When a measure
+  and the reading disagree, follow the reading, say so, and bring the measure as near as the material allows.*
+- **Draw a fuller fall behind, not in front** (order 58): flakes drawn over everything could hide a thrown thing or a ledge; drawn in the
+  street's backdrop pass they fill the sky and the far view and can hide nothing he meets. *Put what thickens the air behind the lane.*
+- **An alpha under a tint is drawn twice dim** (order 58): far flakes at 60 % in the street's pass were nearly lost under the night's tint,
+  which darkens what it covers by its own alpha; opaque, the tint alone darkens them, as it does what is far. *Let the pass's tint do the
+  dimming.*
+- **A thing hung in the air reads wrong upright** (order 58): Akershus's hoist's beam stood over the moat with nothing under it for thirty
+  orders; on its side the beam and the water are seldom in view together, upright they always are. *Upright, look at what holds a thing up.*
+- **A seed a level keeps shared skies apart** (order 58): every day level drew the same streaks, far clouds and kit's clouds in the same
+  places; the near clouds take their shapes and places from a seed of the level's own. *When a brush is shared, give each user a seed.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

@@ -1482,7 +1482,7 @@ function render(alpha: number) {
   if (art.near) farPass(kit.depth(0.4), () => art.near!(v), haze[2]);
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
-  pass(street, () => (art.back(v), feel?.invasion(scene.def.id, v.t)), backHazeOf(scene.def));
+  pass(street, () => (art.back(v), feel?.invasion(scene.def.id, v)), backHazeOf(scene.def));
   pass(street, () => {
     TEXTURED.boards ? TEXTURED.boards(scene.boards) : drawBoards(scene.boards);
     drawWater(p.map, p.t);

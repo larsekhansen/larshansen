@@ -48,6 +48,13 @@ export interface Weather {
   haze?: number;
   /** The level's own air at the horizon, where it has one (the haze goes toward it). */
   air?: string;
+  /**
+   * Fair-weather clouds nearer than the far ones, high over him, 1 to 3 (order 58): the largest at the top of the band, where an upright
+   * screen looks most nearly overhead, smaller lower down toward the far ones; each lobed, lit on its top and shaded flat under its base.
+   */
+  near?: number;
+  /** Where a level's near clouds stand and which shapes they take, so no two levels share one sky (order 58). */
+  seed?: number;
 }
 
 /** Where the sky band runs: from the top of the canvas to the row of his eyes, less a margin. */
@@ -100,6 +107,66 @@ function farCloud(phase: Phase, k: number): Piece {
 }
 function farColour(phase: Phase) {
   return phase === "day" ? "#f2f6fa" : phase === "evening" ? "#e7b39a" : phase === "twilight" ? "#6f7cab" : "#1c2752";
+}
+
+/**
+ * A fair-weather cloud nearer than the far ones (cumulus, order 58), `w` wide: lobes rounded on a flat base, the middle ones the
+ * tallest; lit along its top, a seam of shade where a lower lobe's rim lies in front of a higher one's, and shaded in rows over its
+ * base toward the sky's own colour under it. Its shape by `k`.
+ */
+function cumulus(phase: Phase, w: number, k: number): Piece {
+  const h = Math.round(w * 0.42);
+  const [light, body, seam, shade, foot] = cumulusTones(phase);
+  const r = seeded(211 + k * 13 + w);
+  const n = 4 + (k % 3);
+  // Lobes standing on the base, the middle ones the largest; the end ones smaller, so its sides round in to a base narrower than it.
+  const lobes: { x: number; y: number; r: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const f = 0.12 + (0.76 * i) / (n - 1);
+    const mid = 1 - Math.abs(f - 0.5) * 2;
+    const rad = (h / 2) * (0.42 + 0.58 * mid) * (0.86 + r() * 0.14);
+    lobes.push({ x: f * (w - 1) + (r() - 0.5) * 3, y: h - rad - (i % 2 ? 1 : 0), r: rad });
+  }
+  const left = lobes[0].x;
+  const right = lobes[n - 1].x;
+  // The lobe a pixel belongs to (the smaller and lower stands in front), n for the body between the end lobes over the base, or -1.
+  const lobe = (x: number, y: number) => {
+    if (y > h - 1 || x < 0 || x >= w) return -1;
+    let best = -1;
+    for (let i = 0; i < n; i++) {
+      const l = lobes[i];
+      if ((x - l.x) ** 2 + (y - l.y) ** 2 <= l.r * l.r && (best < 0 || l.y > lobes[best].y)) best = i;
+    }
+    if (best < 0 && x >= left && x <= right && y >= h - lobes[0].r) return n;
+    return best;
+  };
+  return custom(`sky cumulus ${phase} ${w} ${k}`, w, h, (x, y) => {
+    const me = lobe(x, y);
+    if (me < 0) return null;
+    // The flat base, ragged by a pixel, and the rows over it in shade.
+    if (y >= h - 1) return (x * 7 + k) % 5 === 0 ? shade : foot;
+    if (y >= h - 3) return shade;
+    // Its top lit: the pixel over it (or up and to the left) is sky.
+    if (lobe(x, y - 1) < 0 || lobe(x - 1, y - 1) < 0) return light;
+    if (me === n) return seam;
+    // Each lobe round: lit to its upper left, in shade to its lower right, and a seam where it lies in front of a higher one.
+    const l = lobes[me];
+    const dx = (x - l.x) / l.r;
+    const dy = (y - l.y) / l.r;
+    const behind = lobe(x + 1, y + 1);
+    if (behind >= 0 && behind !== me && behind !== n && lobes[behind].y > l.y) return seam;
+    const rim = dx * dx + dy * dy > 0.6;
+    if (rim && dx + dy < -0.5) return light;
+    if ((rim && dx + dy > 0.7) || dy > 0.62) return seam;
+    return body;
+  });
+}
+function cumulusTones(phase: Phase): [string, string, string, string, string] {
+  // By day white with a blue-grey base; at evening lit warm from below, its top in the evening's violet.
+  if (phase === "day") return [WHITE, "#f1f5f9", "#dde6ef", "#c8d1dc", "#bcc6d1"];
+  if (phase === "evening") return ["#c9a0a8", "#a9879a", "#8f7389", "#e2a68e", "#f2bf98"];
+  if (phase === "twilight") return ["#7d89b8", "#5f6c9c", "#55618f", "#4a5583", "#434d79"];
+  return ["#1f2a55", "#1a2349", "#161e40", "#131a39", "#111733"];
 }
 
 /** A long flat cloud of a grey cover (stratus): its foot ragged and darker, its top uneven and lit, broken at its ends. */
@@ -187,6 +254,14 @@ export function skyBand(v: View, w: Weather, top: number) {
   }
   // A plane's trail, high and still.
   if (w.trail && (phase === "day" || phase === "evening")) put(trail(phase), across(160, 0.01, 0, 0, 120), top + 26, 120);
+  // Fair-weather clouds high over him (order 58): the largest near the top of the band, the nearest moving most with the camera.
+  for (let k = 0; k < (phase === "night" ? 0 : (w.near ?? 0)); k++) {
+    const s = w.seed ?? 0;
+    const cw = 84 - k * 20 + ((s * 7 + k * 5) % 9);
+    const p = cumulus(phase, cw, s + k);
+    const y = Math.round(top + 12 + k * span * 0.15 + ((s * 11 + k * 13) % 14));
+    put(p, across(70 + k * 131 + s * 47, 0.07 - k * 0.015, t, 0.012 - k * 0.003, cw), y, cw);
+  }
   // Far birds, half way down the sky: a few, or a skein of geese.
   if (w.birds) {
     const dark = phase === "day" ? "#3e4247" : "#1a1f33";
@@ -248,6 +323,41 @@ export function curtains(v: View, horizonY: number) {
   const p = curtainSheet(v.sky.phase);
   put(p, x, foot - 44, 330);
   if (x + 330 < view.w) put(p, x + 330, foot - 44, 330);
+}
+
+// --- Snow falling behind the lane -----------------------------------------------------------------------------------------
+
+/**
+ * A sheet of far flakes (order 58), a pixel each, scattered over a tile as wide as any view and twice as tall, kept: the farther
+ * sheet fainter and thicker, the nearer brighter and sparser.
+ */
+function flakeSheet(depth: number): Piece {
+  const w = 300;
+  const h = 640;
+  const r = seeded(401 + depth * 17);
+  const at = new Map<number, string>();
+  // Opaque: the street's tint after dusk darkens them as it darkens what is far (with an alpha too, they were lost in the night).
+  const colour = depth ? "#f4f7fb" : "#d9e0ea";
+  for (let i = 0; i < (depth ? 120 : 190); i++) at.set(Math.floor(r() * h) * w + Math.floor(r() * w), colour);
+  return custom(`snow behind ${depth}`, w, h, (x, y) => at.get(y * w + x) ?? null);
+}
+
+/**
+ * Snow falling behind the lane on an upright screen (order 58): the kit's flakes fall in front of everything, as many over a tall view
+ * as over a wide one, so upright they were sparse. Two sheets of far flakes fall behind the lane, slower and fainter than the kit's
+ * the farther they are, moving with the camera at a fraction of its speed: the air full of snow over the sky and the far view, never
+ * over anything he meets (it is drawn before the lane). With reduced motion they hold still, as the kit's do, and move only with the
+ * camera. Drawn in the street's backdrop pass, so the haze and the night's tint lie over it as over what is far.
+ */
+export function snowBehind(v: View) {
+  const tt = view.reduced ? 0 : v.t;
+  for (let depth = 0; depth < 2; depth++) {
+    const p = flakeSheet(depth);
+    const sway = view.reduced ? 0 : Math.sin(tt * 0.011 + depth * 2) * 3;
+    const x0 = ((((sway - view.camXf * (0.08 + depth * 0.08) - tt * 0.05) % 300) + 300) % 300) - 300;
+    const y0 = (((tt * (0.16 + depth * 0.1)) % 640) + 640) % 640 - 640;
+    for (let y = y0; y < view.h; y += 640) for (let x = x0; x < view.w; x += 300) put(p, x, y, 300);
+  }
 }
 
 // --- Under the ground --------------------------------------------------------------------------------------------------

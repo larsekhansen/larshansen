@@ -196,3 +196,24 @@ keeps to the card's foot as on a phone on its side (`position: sticky`), in the 
 card's cream; no hairline. Where the card fits it draws exactly as before (every other upright picture byte-identical:
 `apps/viking/tools/review/o51/after.md`); where it scrolls the button stays in reach. Undoing it: the `@media (orientation: portrait) and
 (max-height: 700px)` block after order 50's in `apps/viking/src/styles.css`.
+
+## Amended by order 58 (1 December 2026): the upright leftovers
+Order 58 looked at every level upright again as the game stood after order 57 (`apps/viking/tools/review/o58/before.md`), counting every plain
+row over his head and under his feet as well as the longest run, and filled what was plainest by drawing, upright only (nothing changed on its
+side or on a desktop but Akershus's hoist, which is drawn so everywhere). Decided by the implementer within this record's rules, as looks that
+are easy to undo:
+
+- **Fair-weather clouds high over him** by day, lit from below at evening (`near` and `seed` in `alive/upright.ts`'s `Weather`): the largest
+  at the top of the sky band, where an upright screen looks most nearly overhead, each level's own by its seed. None at night.
+- **Snow falls behind the lane upright** wherever the sky snows (`snowBehind`, called from feel's hook in the street's backdrop pass): two
+  sheets of far flakes, slower and fainter the farther, so the fall is fuller where the kit's 110 flakes were sparse over a tall view, and it
+  can never hide what he meets (it is drawn before the lane). With reduced motion it holds still and moves only with the camera, as the kit's.
+  The kit's own snow is unchanged (the front page draws it).
+- **The dark stays the dark**: Nordmarka gets a few stars thinning toward the horizon under its forest's dark, nothing lightened.
+- **The ground's own material past the map's foot** where the kit's repeated bottom row read as something else (Østensjøvannet's lake bed as
+  deep water), and what a place's ground truly holds (Gamlebyen's medieval layer).
+- **Held**: `render/upright.test.ts` holds each place filled at what is now true (all its plain rows, at the test's places or at a place beyond
+  them), and the snow still with reduced motion and off every role.
+
+Undoing them: `near` and `seed` in a level's sky; the line in feel's `invasion` hook that calls `snowBehind`; Nordmarka's `sky`;
+Østensjøvannet's `under`; the `oldLayer` line in Gamlebyen's `UNDER.things`; each with its line in the test's `HELD`.
