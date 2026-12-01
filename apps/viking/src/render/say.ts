@@ -112,12 +112,19 @@ export function placed(at: Placed, measure: (t: string) => number, plateH: numbe
   const mid = (him.x0 + him.x1) / 2;
   const first = Math.abs(at.cx - mid) > 4 ? Math.sign(at.cx - mid) : facing > 0 ? -1 : 1;
   for (const side of [first, -first]) {
-    const x0 = side < 0 ? left : him.x1 + 4;
-    const x1 = side < 0 ? him.x0 - 4 : right;
-    if (x1 - x0 < measure("nine lett") + PLATE_PAD) continue;
-    const lines = fitLines(at.lines, x1 - x0, measure);
-    const there = { lines, cx: (x0 + x1) / 2, foot: a.bar + lines.length * (plateH + 4) };
-    if (!platesOf(there, measure, plateH, a).some((p) => meet(p, him) || keepOff.some((k) => meet(p, k)))) return there;
+    let x0 = side < 0 ? left : him.x1 + 4;
+    let x1 = side < 0 ? him.x0 - 4 : right;
+    // Narrowed to end before a control it would reach (the pad's slot over the jump, on its side), and fitted again.
+    for (let tries = 0; tries < 3 && x1 - x0 >= measure("nine lett") + PLATE_PAD; tries++) {
+      const lines = fitLines(at.lines, x1 - x0, measure);
+      const there = { lines, cx: (x0 + x1) / 2, foot: a.bar + lines.length * (plateH + 4) };
+      const plates = platesOf(there, measure, plateH, a);
+      const hit = keepOff.find((k) => plates.some((p) => meet(p, k)));
+      if (!hit && !plates.some((p) => meet(p, him))) return there;
+      if (!hit) break;
+      if (side > 0) x1 = Math.min(x1, hit.x0 - 4);
+      else x0 = Math.max(x0, hit.x1 + 4);
+    }
   }
   return { ...at, foot: at.foot + Math.max(0, him.y0 - at.foot) };
 }

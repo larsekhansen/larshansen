@@ -1104,7 +1104,7 @@ body.touch.playing .stage {
  */
 @media (orientation: landscape) and (max-height: 599px) and (max-width: 759px) {
   body.touch.playing .run.sixteen .runes li {
-    width: 15px;
+    width: 14px;
   }
 
   body.touch.playing .run {

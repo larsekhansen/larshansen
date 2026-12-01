@@ -87,12 +87,17 @@ describe("a bubble placed clear of the bar, him and the pad (order 60)", () => {
       expect(facing > 0 ? plates.every((q) => q.x1 <= him.x0) : plates.every((q) => q.x0 >= him.x1)).toBe(true);
       expect(p.lines.join(" ")).toBe(at.lines.join(" "));
     }
-    // A control behind him where the words would reach: ahead of him instead.
+    // A control behind him where the words would reach: they end before it, fitted again.
     const high: Box[] = [{ x0: 520, y0: 110, x1: 590, y1: 176 }];
     const p = placed(at, measure, 24, a, him, -1, high);
     const plates = platesOf(p, measure, 24, a);
     expect(ok(plates, [him, ...high])).toBe(true);
-    expect(plates.every((q) => q.x1 <= him.x0)).toBe(true);
+    expect(plates.every((q) => q.x0 >= him.x1 && q.x1 <= 516)).toBe(true);
+    // Right beside him: no room there at all, so ahead of him.
+    const close: Box[] = [{ x0: 330, y0: 40, x1: 400, y1: 300 }];
+    const q = platesOf(placed(at, measure, 24, a, him, -1, close), measure, 24, a);
+    expect(ok(q, [him, ...close])).toBe(true);
+    expect(q.every((r) => r.x1 <= him.x0)).toBe(true);
   });
 
   test("a boss's words where the page has always put them, when that is clear; else clear of him, its head, the pad and the bar", () => {
