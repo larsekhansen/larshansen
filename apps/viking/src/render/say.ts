@@ -58,12 +58,13 @@ export interface Box {
   y1: number;
 }
 
-/** What a stack of plates keeps to: the screen's width, its safe sides, and the bar's foot (CSS pixels). */
+/** What a stack of plates keeps to: the screen's width, its safe sides, the bar's foot and the screen's foot (CSS pixels). */
 export interface Across {
   w: number;
   left: number;
   right: number;
   bar: number;
+  h?: number;
 }
 
 /** A bubble's lines and where the kit puts them: their middle and the last line's foot (CSS pixels). */
@@ -118,6 +119,8 @@ export function placed(at: Placed, measure: (t: string) => number, plateH: numbe
     for (let tries = 0; tries < 3 && x1 - x0 >= measure("nine lett") + PLATE_PAD; tries++) {
       const lines = fitLines(at.lines, x1 - x0, measure);
       const there = { lines, cx: (x0 + x1) / 2, foot: a.bar + lines.length * (plateH + 4) };
+      // Never off the screen's foot: a narrower room only makes it taller.
+      if (there.foot > (a.h ?? Infinity)) break;
       const plates = platesOf(there, measure, plateH, a);
       const hit = keepOff.find((k) => plates.some((p) => meet(p, k)));
       if (!hit && !plates.some((p) => meet(p, him))) return there;

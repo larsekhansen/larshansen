@@ -150,7 +150,7 @@ const himBox = (s: Shot, cam: { x: number; y: number }, him: { x: number; y: num
  */
 function platesOf(s: Shot, cam: { x: number; y: number }, b: Said, him: { x: number; y: number; facing: number }, btns: Rect[]): Box[] {
   const px = Math.max(12, fontOf(s));
-  const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit };
+  const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit, h: s.css.h - s.safe.bottom };
   const lines = PLANT === "unfit" ? b.lines : fitted(s, b.lines);
   const measure = (t: string) => widestOf(t, px);
   const h = Math.max(24, fontOf(s) + 12);
@@ -196,7 +196,7 @@ function bossSaid(s: Shot, cam: { x: number; y: number }, p: Play, lines: string
   const top = topOf(p);
   if (!top) return null;
   const px = Math.max(12, fontOf(s));
-  const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit };
+  const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit, h: s.css.h - s.safe.bottom };
   const m = { measure: (t: string) => widestOf(t, px), board: (t: string) => boardWide(s, t), x: (wx: number) => screenX(s, cam, wx), y: (wy: number) => screenY(s, cam, wy), plateH: Math.max(24, fontOf(s) + 12), a };
   const pad = buttons(s, p).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
   return besideBoss(PLANT === "unfit" ? lines : fitted(s, lines), top, p.body, PLAYER, m, pad);

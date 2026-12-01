@@ -353,7 +353,7 @@ function plates(bar: number) {
   const u = textCtx();
   const font = `600 ${Math.max(12, fontPx())}px ${FONT}`;
   const measure = (t: string) => ((u.font = font), u.measureText(t).width);
-  return { measure, h: Math.max(24, fontPx() + 12), a: { w: view.cssW, left: safeSides.left, right: safeSides.right, bar: bar * unit() } };
+  return { measure, h: Math.max(24, fontPx() + 12), a: { w: view.cssW, left: safeSides.left, right: safeSides.right, bar: bar * unit(), h: view.cssH } };
 }
 /** Which of a boss's places (`besideBoss`) its words stood in last, and for which words: kept there while it is clear. */
 const stood = { key: "", at: -1 };
