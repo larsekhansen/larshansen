@@ -10,7 +10,7 @@ import * as L from "@larshansen/pixelkit/swatches/lake";
 import { EDGE, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
 import { answers, drawAnswers, leanOf, paddle, plant, swimmer, tufts, type Tufts } from "../alive/answers";
 import { dot, prop, sculpt, silhouette, type Stuff } from "../alive/props";
-import { skyBand } from "../alive/upright";
+import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import type { Play } from "../game/play";
@@ -521,6 +521,29 @@ function bank(c: number, r: number, x: number, y: number, map: { isSolid(c: numb
   });
 }
 
+/**
+ * Under the lake and the island on an upright screen (order 58): the lake's old mud going on down, from the bed's dim tone under the
+ * water and the bank's own under the island to dark wet peat; a stone and an old mussel shell now and then.
+ */
+const LAKE = Array.from(MAP[0], (_, c) => MAP.some((row) => row[c] === "~"));
+const FOOT = MAP.length * TILE;
+const MUD = mix(mix(L.mud, L.reed, 0.25), INK, 0.3);
+const MUD_DEEP = mix(L.mud, INK, 0.55);
+const IN_MUD = inTheGround({ stone: mix(STONE.base, L.mud, 0.4), root: mix(L.reedDark, INK, 0.3), every: 64 });
+const UNDER = {
+  letters: "#",
+  from: 2,
+  over: 110,
+  dark: "#141812",
+  most: 0.85,
+  deep: () => [MUD, MUD_DEEP],
+  things(c: number, d: number, x: number, y: number) {
+    // Under the lake, past the map's foot, the bed's one tile went on repeating: the mud there instead, one fill a column.
+    if (LAKE[c] && y === FOOT) R(x, y, TILE, view.camY + view.h - y, MUD);
+    IN_MUD(c, d, x, y);
+  }
+};
+
 /** A stone in the water (order 26): wet facets, a light edge where the dawn catches it, moss at the water line; dark under the water. */
 const STONE_TOP: Grain = { name: "ov-stone", kind: "rock", ramp: [STONE.mortar, STONE.dark, STONE.base, mix(STONE.base, WHITE, 0.15)], band: [STONE.base, mix(STONE.light, WHITE, 0.25)], accent: { moss: STONE.moss } };
 const STONE_SUNK: Grain = { name: "ov-stone under", kind: "rock", ramp: [mix(STONE.mortar, L.stillDeep, 0.5), mix(STONE.dark, L.stillDeep, 0.5), mix(STONE.base, L.stillDeep, 0.5), mix(STONE.light, L.stillDeep, 0.5)] };
@@ -879,9 +902,11 @@ export const OSTENSJOVANNET: LevelDef = {
     },
     ground: () => ({ top: mix(L.reed, L.padLight, 0.5), dot: L.reedDark, fill: mix(mix(L.mud, L.reed, 0.25), INK, 0.3) }),
     // On an upright screen (order 46): the twilight before the sunrise over the lake: the last stars thinning toward the horizon, a
-    // high streak, small clouds far off over Østmarka, the air thick toward the horizon, a skein of geese. The lake's old bed under the
-    // island already goes down in its layers, darker deeper (order 20): it is left as it is.
+    // high streak, small clouds far off over Østmarka, the air thick toward the horizon, a skein of geese. Order 58: under the lake the
+    // bed had only its one tile, repeated down past the map's foot to the screen's (a plain dim blue under the water); now the lake's
+    // mud goes on down under it and under the island alike, darker deeper, with a stone or an old mussel in it.
     sky: (v, top) => skyBand(v, { stars: 40, streaks: 1, far: 3, birds: "skein", haze: 90 }, top),
+    under: (_v, m) => underBand(m, UNDER),
     tile(t, c, r, x, y, map) {
       if (t === "P") boardwalk(c, r, x, y, map);
       else if (t === "K") stone(c, r, x, y, map);

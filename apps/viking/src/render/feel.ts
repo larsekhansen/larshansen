@@ -9,7 +9,7 @@ import type { Sfx, Voice } from "@larshansen/pixelkit/sfx";
 import { FONT, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
-import type { LevelDef } from "../levels/types";
+import type { LevelDef, View } from "../levels/types";
 import { airOf } from "./haze";
 import { WINDUP, untilThrow, type Enemy } from "../game/enemies";
 import { HEARTS, runeFree, type Events, type Play } from "../game/play";
@@ -28,6 +28,7 @@ import { ENCORE, STORY, type StoryWords } from "../game/story";
 import type { Progress } from "../game/progress";
 import { fillFinish, type CardResult } from "./finish";
 import { invasion } from "../alive/invasion";
+import { snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
 import { drawFoeLook } from "../alive/foes";
 import { clock } from "../alive/parts";
@@ -867,10 +868,12 @@ export function createFeel(host: Host) {
     },
 
     /** Behind the lane: what the Neon Invaders left in this level (order 27, `alive/invasion.ts`). */
-    invasion(level: string, t: number) {
-      invasion(level, t);
+    invasion(level: string, v: View) {
+      invasion(level, v.t);
       // Langkaia's answers (order 55): the first script's level, so they live here, in feel's file.
-      if (level === "langkaia") drawLangkaiaAnswers(t);
+      if (level === "langkaia") drawLangkaiaAnswers(v.t);
+      // Upright, snow falling behind the lane wherever it snows (order 58: the kit's flakes were sparse over a tall view).
+      if (view.h > view.w && v.sky.snow) snowBehind(v);
     },
     /**
      * The card at a level's end filled under its title (`render/finish.ts`, order 42: out of the first script); a line's glamour lifted

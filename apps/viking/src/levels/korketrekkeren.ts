@@ -968,7 +968,7 @@ export const KORKETREKKEREN: LevelDef = {
     ground: () => ({ top: K.bank, dot: K.runGroove, fill: K.slope, kind: "snow" }),
     // On an upright screen (order 45): the evening's high streaks lit from below, a plane's trail, small clouds far off over
     // the town, the air thick toward the horizon, crows; under the run's snow, stones, darkening into the hill.
-    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 8 }, top),
     under: (_v, m) => underBand(m, UNDER),
     tile(t, c, r, x, y, map) {
       if (t !== "#") return false;

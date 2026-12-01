@@ -806,7 +806,7 @@ export const BJORVIKA: LevelDef = {
     // On an upright screen (order 46): the evening over the building site: high streaks lit from below, a plane's trail, small
     // clouds far off over the fjord, the air thick toward the horizon, a few crows. Under him the new blocks' façades fill the
     // screen with their windows (order 45): left as they are.
-    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 9 }, top),
     tile(t, c, r, x, y, map) {
       if (t === "#") granite(c, r, x, y, map);
       else if (t === "U") concrete(c, r, x, y, map);

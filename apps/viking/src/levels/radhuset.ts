@@ -574,7 +574,7 @@ const QUAY_STONE: Grain = {
  * On an upright screen (order 46): a summer day over the fjord: high streaks, small clouds far off over the islands, the air thick
  * toward the horizon, a few gulls; under the square and the quay, the granite going down to its shaded courses and an old water main.
  */
-const UPRIGHT_SKY = { streaks: 2, far: 4, birds: "few", haze: 100 } as const;
+const UPRIGHT_SKY = { streaks: 2, far: 4, birds: "few", haze: 100, near: 2, seed: 3 } as const;
 const UNDER = {
   letters: "#Q",
   from: 2,

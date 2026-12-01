@@ -25,6 +25,7 @@ import { STORY } from "../game/story";
 import { overTheDark } from "../alive/glamour";
 import { signBoards } from "../alive/invasion";
 import { answers, drawAnswers, plant, tufts } from "../alive/answers";
+import { skyBand } from "../alive/upright";
 
 // Level 7, rune N: Nordmarka. A summer night in the forest north of the city, from the end of line
 // 5 at Sognsvann. Under the spruces the dark shows only what his headlamp lights; lit windows, the
@@ -1089,6 +1090,10 @@ export const NORDMARKA: LevelDef = {
     lights: (v) => lights(v),
     overDark: (v) => overDark(v),
     night: (v, him, boards, map) => drawNight(NORDMARKA, v, him, boards, map),
+    // On an upright screen (order 58): what a summer night's dark has over the trees, the first stars thinning toward the horizon. They
+    // lie under the forest's dark as everything does (it is drawn over them), so the dark is as dark as before and the play's light
+    // the headlamp's.
+    sky: (v, top) => skyBand(v, { stars: 46 }, top),
     enemy(e, v) {
       if (!e.alive) return false;
       if (e.def.look === "bat") drawFoe(e, foeFrame(e, v.t, BAT), BAT.w, BAT.h);
