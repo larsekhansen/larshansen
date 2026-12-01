@@ -212,6 +212,30 @@ function hoist(at: { x: number; y: number }) {
   const w = HOIST.w;
   // Drawn only while on the screen (a carrier is drawn wherever it is: order 49).
   if (!seen(at.x - 6, at.x + w + 6)) return;
+  // Order 58: what holds the beam up. It hung in the air over the moat, which an upright screen shows from the beam to the water: two
+  // posts of the same weathered oak stand in the moat either side of the platform's way, banded in iron, a knee brace at the top of each
+  // under the beam and above where the platform stops, darker under the water and into the bed. Nothing crosses the platform's way.
+  const top = HOIST.top - 25;
+  const fh = WATER + 2 * TILE + 4 - top;
+  prop("hoist", [OAK, IRON], "frame", w + 12, fh, at.x - 6, top, (g) => {
+    const O = (i: number) => tone(OAK, i);
+    const I = (i: number) => tone(IRON, i);
+    const wet = (c: string, j: number) => (top + j >= WATER ? mix(c, INK, 0.4) : c);
+    for (const x0 of [0, w + 8])
+      for (let j = 0; j < fh; j++) {
+        const band = j % 56;
+        for (let i = 0; i < 4; i++) {
+          let c = i === 0 ? O(3) : i === 3 ? O(0) : hash(x0 + i, j >> 3, 3, 76) < 0.2 ? O(1) : O(2);
+          if (band === 20 || band === 21) c = i === 0 && band === 20 ? I(2) : band === 20 ? I(1) : I(0);
+          dot(g, x0 + i, j, wet(c, j));
+        }
+      }
+    // The knee braces, from each post's inner side up to the beam, inward.
+    for (let k = 0; k < 9; k++) {
+      dot(g, 4 + k, 10 - k, O(2)), dot(g, 4 + k, 11 - k, O(0));
+      dot(g, w + 7 - k, 10 - k, O(2)), dot(g, w + 7 - k, 11 - k, O(0));
+    }
+  });
   prop("hoist", [OAK, IRON], "beam", w + 12, 10, at.x - 6, HOIST.top - 34, (g) => {
     const O = (i: number) => tone(OAK, i);
     const I = (i: number) => tone(IRON, i);
