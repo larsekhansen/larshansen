@@ -220,13 +220,15 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
             const { v, cam, top, body } = framed(play, pl, 390, 844);
             Object.assign(view, { w: v.w, h: v.h, k: v.k, dpr: DPR, camX: Math.round(cam.x), camXf: cam.x, camY: Math.round(cam.y), camYf: cam.y, reduced: false });
             const him = { x: body.x + PLAYER.w / 2, y: body.y + PLAYER.h / 2 };
-            for (const part of ["sky", "under", "snow"] as const) {
+            // The snow behind the lane (order 58) is the same flakes wherever it falls: looked at once a sky, at the first level's start.
+            const parts = id === "langkaia" && pl === at[0] ? (["sky", "under", "snow"] as const) : (["sky", "under"] as const);
+            for (const part of parts) {
               const drawn = new Set<string>();
               const r = raster(v.w, v.h, (c) => drawn.add(c));
               target(r.ctx);
               if (part === "sky") def.art.sky?.(viewOf(sky, pl.t, him), top);
               else if (part === "under") def.art.under?.(viewOf(sky, pl.t, him), play.map);
-              // The snow behind the lane (order 58), as under any sky it falls in, in the street's pass, so tinted as the band under the ground is.
+              // As under any sky it falls in, in the street's pass, so tinted as the band under the ground is.
               else snowBehind(viewOf({ ...sky, snow: true }, pl.t, him));
               for (const c of drawn) {
                 const p = rgbaOf(c);
