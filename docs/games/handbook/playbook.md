@@ -64,7 +64,7 @@ The hand-back is a report by a model, not proof. Check it:
 
 ```bash
 cd /home/lars/projects/larshansen && git status -sb && git log --oneline origin/main..HEAD
-bash docs/games/handbook/scripts/review.sh oNN     # about ten minutes; prints as it goes
+bash docs/games/handbook/scripts/review.sh oNN     # about fifteen minutes; prints as it goes
 ```
 
 `review.sh` runs `tsc --noEmit` in every app and package and from the root, `bun test` in the four

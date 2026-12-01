@@ -46,7 +46,7 @@ runs off the right of an upright phone at 390 wide (the kit's bubble does not wr
 `frontgate.sh` and `review.sh` read no session's scratch path: their folder is an argument or `S` (default
 `~/.cache/claude-scratch-larshansen/review/`), the references `REF` (the disk copy, else `/tmp`'s), the addresses `front-urls.txt` beside
 them. Each fails with a sentence when something it needs is missing (shown below: no server on 5180). Their output from a fresh shell
-(`env -i HOME=$HOME PATH=$PATH bash --noprofile --norc`) is below, under "The scripts' output".
+(`env -i HOME=$HOME PATH=$PATH bash --noprofile --norc`) is at the end of this file, "The scripts' output".
 
 ## 4. The encore: what was redrawn, from the top
 
@@ -110,6 +110,15 @@ truss, the deck and planks, the park's furniture, the far view, the upright band
   stage's and a park's bands, not figures.
 - **Reduced motion**: nothing new moves. The crowd, the cloth, the sequins, the valance, the cans, the cabinets, the trees, the wall and the
   towers are still pieces; the sequins and the bulbs go with the glamour as before. `render/reduced.test.ts` passes (12 of 12).
+- **`bun test`, the viking suite**: **570 pass, 0 fail** (origin/main 564: `faults.test.ts` 1, `debug.test.ts` 2, `links.test.ts` 3 are
+  new), alone on a quiet Pi, the branch and origin/main's archive in turn the same hour, two rounds each (`timing/times.txt`, JUnit reports
+  beside it): the branch **256.7 and 252.4 s**, origin/main **249.8 and 254.4 s**: on the means **+2.4 s** (the order allows 5). By file, the
+  reduced-motion test about 1.5 s more (it draws the encore's new pieces where there is no page); the rest within the rounds' noise.
+  `packages/pixelkit` 157 pass, `packages/maze` 268 pass, `apps/landing` 18 pass, none fail.
+- **tsc and the build** (from `review.sh`, below): tsc clean inside `packages/pixelkit`, `packages/maze`, `apps/landing`, `apps/iron-maze`
+  and `apps/viking` and from the root with `-p` on each (the workspace's TypeScript 5.9.3); `bun run build` at the root clean, every app.
+- **The front page**: **28 of 28** byte-identical with the references on disk, from the root build (`review.sh`). Nothing of the kit
+  changed.
 - **The tests touched or added**: `game/faults.test.ts` (1, shown to fail with the mend), `src/debug.test.ts` (2), `tools/links.test.ts`
   (3, with planted faults), `render/lights.test.ts` (the encore's `lit backdrop` row); and run alone while drawing: `levels/encore.test.ts`
   20, `alive/props.test.ts` 7, `alive/figures.test.ts` 5, `render/lights.test.ts` 4, `render/warning.test.ts` 6, `render/upright.test.ts`
@@ -132,7 +141,7 @@ truss, the deck and planks, the park's furniture, the far view, the upright band
   (the kid) after them and three addresses after it for questions 1, 2 and 4 (the opening card, the sign, Loki mid-song), not inside them;
   the "check once" items got addresses where they name a thing that can be shown (the fox, the cat, the wasp, the "!", after dusk, the
   reduced-motion items, a flock). `src/debug.ts` gained `window.__staged` (a record for the checker) beside the option the order allowed.
-  `review.sh` now also runs tsc in `apps/iron-maze` and the addresses' check, so it takes about ten minutes. The encore's crowd is a new
+  `review.sh` now also runs tsc in `apps/iron-maze` and the addresses' check, so it takes about fifteen minutes. The encore's crowd is a new
   thing, not a redraw (the order's table named "the crowd or hall"; ADR 0052 amended for it).
 - **Doubts**: whether the denser sequins on the velvet stay behind the fight at speed (in stills the violet stars, the club, the ring and
   the jaws read as before); whether the crowd, standing on the near bank in front of the water mirror, reads as on the bank or in the water;
@@ -143,3 +152,39 @@ truss, the deck and planks, the park's furniture, the far view, the upright band
   upright phone at 390 wide (the kit's bubble; shared with the front page); at Nordmarka `?debug&x=1000` and `x=1150` leave him at the start
   (a place over the bog, not looked into; the addresses use other places); along their routes Rådhuset's gulls and Nordmarka's and
   Ekeberg's squirrels never throw either (only the routes, as the kids).
+
+## The scripts' output
+
+`frontgate.sh` and `review.sh` with something missing, from a fresh shell:
+
+    frontgate: nothing is served on port 5180: serve the front page's build there first
+    front page: not checked (nothing is served on port 5180: serve the front page's build there first)
+    exit 2
+    review: give it a name for this check: review.sh <name> [<folder for its output>]
+    exit 2
+
+`review.sh o59 ~/.cache/claude-scratch-larshansen/o59/review` from a fresh shell, on `6d8fe8b`, 13:28 to 13:44 (`review/o59-check.txt`):
+
+    == review o59: ready-for-lars at 6d8fe8b, 2026-12-01 13:28
+    == tsc (Version 5.9.3)
+       inside packages/pixelkit: exit 0 / from the root, -p packages/pixelkit: exit 0
+       inside packages/maze: exit 0 / from the root, -p packages/maze: exit 0
+       inside apps/landing: exit 0 / from the root, -p apps/landing: exit 0
+       inside apps/iron-maze: exit 0 / from the root, -p apps/iron-maze: exit 0
+       inside apps/viking: exit 0 / from the root, -p apps/viking: exit 0
+    == bun test packages/pixelkit: 157 pass, 0 fail (0 s)
+    == bun test packages/maze: 268 pass, 0 fail (6 s)
+    == bun test apps/landing: 18 pass, 0 fail (0 s)
+    == bun test apps/viking: 570 pass, 0 fail (248 s)
+    == build: @larshansen/viking build: dist/assets/index-JQmauEGe.js 138.46 kB | gzip: 56.07 kB (every app built)
+    first script bytes (GNU gzip): 56004 (the limit is 60,000)
+    front page: 28 of 28 byte-identical
+    for-lars.md's addresses: 64 of 64 addresses came up as named (518 s)
+    headless firefox still running: 0
+    FINISHED
+
+(Its previews, stopped by port, printed "Killed" notices; `review.sh` now starts them fully detached, `setsid -f`, and was run again on
+`7f7b6ba`, 13:44 to 13:59 (`review/o59b-check.txt`): every tsc exit 0; 157, 268, 18 and 570 pass, none fail (the viking suite 251 s);
+the first script 56,004 bytes; the front page 28 of 28 byte-identical; 64 of 64 addresses came up as named (521 s); no headless Firefox
+left; no notices. The header's time then said "about fifteen minutes", as measured.)
+

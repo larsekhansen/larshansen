@@ -30,7 +30,7 @@ The live build's name, to compare with a local build's:
 
 ## The checks, and how long they take on the Pi
 
-All at once (about ten minutes): tsc everywhere, the four test suites,
+All at once (about fifteen minutes): tsc everywhere, the four test suites,
 the build, the first script's size, the front page's 28 pictures and
 every address in for-lars.md:
 
@@ -46,8 +46,8 @@ reference pictures, no install).
 One at a time, from the app's folder:
 
     cd apps/viking && bun test             # about 250 s; 4 cores, all busy
-    cd packages/maze && bun test           # about 20 s
-    cd packages/pixelkit && bun test       # a few seconds
+    cd packages/maze && bun test           # about 6 s
+    cd packages/pixelkit && bun test       # under a second
     cd apps/viking && bun test src/game/faults.test.ts   # one file
     bun run build                          # at the root, under a minute
 
@@ -57,7 +57,7 @@ Only the front page (serve its build on 5180 first; review.sh does):
 
 Only Lars's addresses (serve the builds on 5184 and 5185 first, from
 apps/viking and apps/iron-maze: ./node_modules/.bin/vite preview
---port 5184 --strictPort; about 10 s an address):
+--port 5184 --strictPort; about 8 s an address):
 
     cd apps/viking && bun tools/links.ts ~/.cache/claude-scratch-larshansen/links
     cd apps/viking && bun tools/links.ts --form     # the page alone, a second

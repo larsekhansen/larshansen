@@ -3,7 +3,7 @@
 # tsc in each app and package and from the root (the workspace's own TypeScript), `bun test` in the four packages, the root build,
 # the viking page's first script by GNU gzip, the front page's 28 pictures against the references (frontgate.sh), and every address
 # in handbook/for-lars.md opened against the build (apps/viking/tools/links.ts); then how many headless Firefoxes are left.
-# Takes about ten minutes on the Pi, most of it the viking suite (about 250 s) and the addresses (about 10 s each).
+# Takes about fifteen minutes on the Pi, most of it the viking suite (about 250 s) and the addresses (about 8 s each).
 #
 #   <folder>, or S   where its output goes. Default: ~/.cache/claude-scratch-larshansen/review
 #                    <folder>/<name>-check.txt (all of it; also printed as it goes), <folder>/front-<name>/ and <folder>/links-<name>/
