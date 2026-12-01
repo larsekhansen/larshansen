@@ -1,21 +1,21 @@
 # Roadmap
 
-As of 1 December 2026: order 59 built on branch `ready-for-lars`, waiting for review; order 58 merged (PR #106). Change this file in the same change that makes it wrong.
+As of 1 December 2026: order 59 reviewed and merged (PR #107); nothing in flight. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 1 December 2026 |
-| Last live | Order 58, the upright leftovers, PR #106 (reviewed and merged on 1 December); before it orders 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 59, ready for Lars, branch `ready-for-lars` (`apps/viking/tools/review/o59/after.md`) |
+| Last live | Order 59, ready for Lars, PR #107 (reviewed and merged on 1 December); before it orders 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 53 % used when order 58 was reviewed on 1 December (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 59 % used when order 59 was reviewed on 1 December (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 59, ready for Lars** (`orders/59-ready-for-lars.md`; ADR 0052 amended), built on branch `ready-for-lars`, waiting for review.
+**Order 59, ready for Lars** (`orders/59-ready-for-lars.md`; ADR 0052 amended), reviewed and merged on 1 December (PR #107); nothing else is in flight.
 No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. The kids who never throw along
 Holmenkollen's and Gamle Oslo's routes: only the routes (each meets its kid between beats); for a player they throw, but Holmenkollen's kid
 under the jump throws nothing that leaves its hand (since order 10), a fault kept until Lars says (`game/faults.test.ts`, its one-line mend
