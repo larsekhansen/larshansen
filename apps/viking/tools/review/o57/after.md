@@ -52,8 +52,8 @@ Each before and after, at four times and in place at 390 x 844 or 844 x 390, in 
    specks: cardboard on the earth. Now soft old stone, kept as a piece a tile: the edge as before (lit along its top and left, dark along
    its foot and right), the face in patches of two close tones, worn pits, damp creeping up from its foot; low in contrast so the cracks,
    the tell (near-black, as before, in their three stages), still read first. **First tried and left**: rotten boards (four to a tile, a dark
-   gap each, grain, nails): a better "rotten", but in place the gaps made a barcode that hid the cracks (`look/crumble-place.png` was taken of
-   them before the slab replaced them). In place at a phone's size the slab's change is small: it reads a little less like cardboard and the
+   gap each, grain, nails): a better "rotten", but in place the gaps made a barcode that hid the cracks (looked at in place at 390 x 844 in
+   both pages; that picture was not kept). In place at a phone's size the slab's change is small: it reads a little less like cardboard and the
    cracks read as before.
 4. **The longship at anchor** at the end of the line (`kartArt.ts`: `shipPixels`). It was rectangles (a hull of one wood a column at a
    time with a lit line, square shields, a sail of flat stripes, the prow and the stern as two-pixel strokes), where Gamlebyen's longships
@@ -83,7 +83,7 @@ Each before and after, at four times and in place at 390 x 844 or 844 x 390, in 
    before, 61.8 to 85.4 after (the dark edge meets the dark, and the cream inside it carries the edge, as before; the mound's ground round
    the maze's card changed too). On a short screen on its side the opening card's sticky button row lies over the bevel along its foot (its
    own cream), so there the edge is the one-pixel border. Nothing moves; the front page's cards are not touched (28 of 28).
-8. **Tried and left: a sliding wall's groove** (`look/render-groove-trial.ts`, `look/groove-place.png`): drawn as the very stone that rises,
+8. **Tried and left: a sliding wall's groove** (`look/render-groove-trial.ts`, `shots/handback/8-groove-trial-not-taken-390x844.png`: before, the trial, on both pages): drawn as the very stone that rises,
    sunk flush in its slot (a dark gap round it, its top and left inner edge in the floor's shadow, its far lip lit). In place at a phone's
    size it read as a wall across the corridor, where he may walk while it sleeps; the old groove (an earthen bed with a grid of joints, a
    hatch at a glance) reads as floor he may cross. Kept as it was, at 2.
