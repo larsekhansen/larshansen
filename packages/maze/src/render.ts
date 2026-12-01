@@ -7,7 +7,7 @@ import { HIM, HIM_INK, STRIDE } from "@larshansen/pixelkit/him";
 import { HIM_VIEWS } from "@larshansen/pixelkit/himviews";
 import { snap, sx, sy, unit, textCtx } from "@larshansen/pixelkit/text";
 import { COLS, LEVELS, ROWS, findTiles, finishOf, isWall, mapInfo, ravenTile, startCentre, type Cell, type LevelDef, type Portal } from "./levels";
-import { ENTRANCE, FACE, FRAME, VOID, faceAt, hasTorch, hash, liningAt, stillPixels } from "./look";
+import { ENTRANCE, FACE, FRAME, VOID, faceAt, hasTorch, hash, hillBlock, liningAt, stillPixels } from "./look";
 import { drawFeather } from "./feather";
 import { DWELLER, KEY, RAVEN_H, RAVEN_W, STONES, STONE_H, STONE_RUNE, STONE_W, drawAdder, ravenGrid } from "./figures";
 import type { View } from "./heading";
@@ -173,11 +173,59 @@ export function ravenAnchor(level: number) {
   return { x: a.raven.c * TILE + TILE / 2, y: a.raven.r * TILE + 1 };
 }
 
+/** The hill past the map's edge is drawn in blocks this many tiles square, each made once and copied (the map is 8 by 5 of them). */
+const HILL_N = 4;
+const hills = new Map<string, HTMLCanvasElement>();
+
+/**
+ * The hill goes on past the map's edge (order 57): where the screen shows more than the map (above and below it on an upright phone
+ * inside the viking page, beside it on a wide screen) it was the flat colour of the void, a band of warm black against the hill's
+ * navy. Now the hill's own earth runs on to the screen's edge, in blocks made once (`hillBlock`) and copied. Without a page (the
+ * tests) nothing is drawn here: the still layer's hill carries the same colours.
+ */
+function drawHillAround() {
+  if (typeof document === "undefined") return;
+  const B = HILL_N * TILE;
+  const mapW = COLS * TILE;
+  const mapH = ROWS * TILE;
+  if (view.camX >= 0 && view.camY >= 0 && view.camX + view.w <= mapW && view.camY + view.h <= mapH) return;
+  const g = ctx();
+  for (let by = Math.floor(view.camY / B); by * B < view.camY + view.h; by++)
+    for (let bx = Math.floor(view.camX / B); bx * B < view.camX + view.w; bx++) {
+      if (bx >= 0 && by >= 0 && (bx + 1) * B <= mapW && (by + 1) * B <= mapH) continue;
+      const key = `${bx},${by}`;
+      let can = hills.get(key);
+      if (!can) {
+        const px = hillBlock(bx * HILL_N, by * HILL_N, HILL_N);
+        can = document.createElement("canvas");
+        can.width = B;
+        can.height = B;
+        const cg = can.getContext("2d")!;
+        const data = cg.createImageData(B, B);
+        px.forEach((c, i) => {
+          const [r, gg, b] = rgb(c);
+          data.data[i * 4] = r;
+          data.data[i * 4 + 1] = gg;
+          data.data[i * 4 + 2] = b;
+          data.data[i * 4 + 3] = 255;
+        });
+        cg.putImageData(data, 0, 0);
+        hills.set(key, can);
+      }
+      g.drawImage(can, bx * B - view.camX, by * B - view.camY);
+    }
+}
+
+/** A torch's halo on the stone round its flame, and the flame's white-hot heart (order 57). */
+const TORCH_HALO = "rgba(255, 170, 80, 0.22)";
+const TORCH_HEART = "#fff2c4";
+
 /** The mound, in one pass of the kit at night, so its lights glow. */
 export function drawWorld(f: Frame) {
   const def = levelDef(f.level);
   const a = artFor(def);
   const g = ctx();
+  drawHillAround();
   if (a.still) g.drawImage(a.still, -view.camX, -view.camY);
 
   // The curse along the walls.
@@ -188,7 +236,9 @@ export function drawWorld(f: Frame) {
   const y1 = view.camY + view.h + TILE;
   for (const s of a.curse) if (s.x < x1 && s.x + s.w > x0 && s.y < y1 && s.y + s.h > y0) R(s.x, s.y, s.w, s.h, color);
 
-  // Torches: two flame pixels flickering between two yellows, and a pool of light on the floor.
+  // Torches: a flame flickering between two yellows, and a pool of light on the floor. Order 57: the flame was two pixels, a speck on
+  // the wall at a phone's size; now three tall over its stick, its foot a pixel wider each side and its heart white-hot, in a faint
+  // halo of its own light on the stone round it, so the mound's own light reads as fire. Held still with reduced motion, as before.
   for (const { c, r } of a.torches) {
     const x = c * TILE + 7;
     const y = r * TILE + 4;
@@ -196,8 +246,12 @@ export function drawWorld(f: Frame) {
     const hot = view.reduced || Math.floor((f.t + c * 5) / 5) % 3 !== 0;
     // The tip of the flame leans a pixel now and then.
     const lean = view.reduced ? 0 : [0, 0, 1, 0, -1, 0, 0][Math.floor((f.t + c * 7 + r * 3) / 6) % 7];
-    light(x + lean, y, 1, 1, hot ? "lamp" : "soft");
-    light(x, y + 1, 1, 1, "lamp");
+    light(x - 1, y - 1, 3, 2, "soft", TORCH_HALO);
+    light(x, y - 2, 1, 1, "soft", TORCH_HALO);
+    light(x + lean, y - 1, 1, 1, hot ? "soft" : "window", hot ? undefined : TORCH_HALO);
+    light(x, y, 1, 1, hot ? "lamp" : "soft");
+    light(x - 1, y + 1, 3, 1, "soft");
+    light(x, y + 1, 1, 1, "window", TORCH_HEART);
     light(c * TILE - 8, (r + 1) * TILE + 1, 32, 3, "pool");
   }
 
@@ -509,7 +563,28 @@ function drawCracks(x: number, y: number, c: number, r: number, stage: number) {
   }
 }
 
-/** One crumbling tile: a pale slab with cracks that widen in three stages, shaking from the first step on it, and a pit after it falls. */
+/**
+ * A slab of the rotten floor (order 57: each was one tan with a lit edge and five specks, which read as cardboard laid on the earth): old
+ * stone gone soft, its edge lit along its top and left and dark along its foot and right as before, its face in patches of two close
+ * tones, worn pits, damp creeping up from its foot. All of it low in contrast, so the cracks (the tell, near-black) still read first.
+ * Untinted, as everything the scene draws over the night's pass, so it stands paler than the earth round it. Its tones: damp, pit,
+ * shade, face, light, the lit edge, the left edge, the foot, the right edge.
+ */
+export const SLAB_ROT = ["#7f6a4e", "#7a6249", "#86704f", "#8d7455", "#967d5d", "#a58b69", "#9a8060", "#4f3b28", "#5d4731"] as const;
+export function slabAt(c: number, r: number, px: number, py: number): string {
+  if (py === TILE - 1) return SLAB_ROT[7];
+  if (px === TILE - 1) return SLAB_ROT[8];
+  if (py === 0) return SLAB_ROT[5];
+  if (px === 0) return SLAB_ROT[6];
+  const patch = hash(c * TILE + (px >> 2), r * TILE + Math.floor(py / 3), 94);
+  const grain = hash(c * TILE + px, r * TILE + py, 95);
+  if (grain < 0.035) return SLAB_ROT[1];
+  if (py >= TILE - 4 && hash(c * TILE + px, r, 96) < 0.45 - (TILE - 2 - py) * 0.12) return SLAB_ROT[0];
+  if ((py === 1 || px === 1) && patch > 0.3) return SLAB_ROT[4];
+  return patch < 0.28 ? SLAB_ROT[2] : patch > 0.85 ? SLAB_ROT[4] : SLAB_ROT[3];
+}
+
+/** One crumbling tile: a soft old slab with cracks that widen in three stages, shaking from the first step on it, and a pit after it falls. */
 function drawCrumble(c: number, r: number, age: number) {
   const x = c * TILE;
   const y = r * TILE;
@@ -523,12 +598,7 @@ function drawCrumble(c: number, r: number, age: number) {
   const shake = age > 0 && !view.reduced ? (Math.floor(age / 3) % 2 ? 1 : -1) : 0;
   const sx0 = x + shake;
   if (shake) R(x, y, TILE, TILE, "#0c0a10"); // the gap the shaking slab leaves
-  R(sx0, y, TILE, TILE, "#8d7455");
-  R(sx0, y, TILE, 1, "#a58b69");
-  R(sx0, y, 1, TILE, "#9a8060");
-  R(sx0, y + TILE - 1, TILE, 1, "#4f3b28");
-  R(sx0 + TILE - 1, y, 1, TILE, "#5d4731");
-  for (let i = 0; i < 5; i++) R(sx0 + 2 + Math.floor(hash(c, r, i + 30) * 12), y + 2 + Math.floor(hash(c, r, i + 35) * 12), 1, 1, i % 2 ? "#a58b69" : "#7a6249");
+  piece(`slab:${c},${r}`, sx0, y, TILE, TILE, (px, py) => slabAt(c, r, px, py));
   const stage = age < 0 ? 0 : age < 40 ? 1 : age < 80 ? 2 : 3;
   drawCracks(sx0, y, c, r, stage);
 }

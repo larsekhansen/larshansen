@@ -18,3 +18,14 @@ The two pages' headers differ slightly by day: the viking one is a little whiter
 - Leaving it frosted and accepting grey in dark levels.
 - Making both solid: a deliberate change to the front page, which needs Lars's say and new
   reference screenshots.
+
+## Amended by order 57 (1 December 2026): the game's cards in its grain
+The viking page's cards (a level's end, the two endings, the encore's, Game over, the loading board, the story's opening card, and the
+maze's cards inside it) and the maze's own page's were the site's cream card from the kit's `chrome.css`: a hairline and a soft round
+corner, over a world drawn per pixel (order 41 left them as "the site's chrome"). Decided by order 57
+(`docs/games/orders/57-the-mound-the-map-the-cards.md`): in those two pages a card is a panel of the game's own, square, its edge two pixels
+of the ink, a bevel inside it lit along its top and left and in a warm shade along its foot and right, as the game lights everything from
+the top left. Drawn as inset shadows inside the card's own border box, so nothing in it moves (every button and card measured the same to the
+pixel, `apps/viking/tools/review/o57/after.md`) and its words keep their cream; its edge now reads on white snow and sky, where the hairline
+was lost. The front page keeps the kit's card (the byte-identical gate, 0005). Undo: the `.card` rule in `apps/viking/src/styles.css` and in
+`apps/iron-maze/src/styles.css`.

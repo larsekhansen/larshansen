@@ -226,3 +226,18 @@ Order 56 (`docs/games/orders/56-loose-ends.md`) tied what order 55 left (`apps/v
 - **Not taken**: a newspaper's page on Stortinget's platform that his wind lifts and settles, built as a kind of its own and looked at in
   place: lying flat in a side view it is a sliver two pixels high, tumbling a speck behind him; at a phone's size it did not read as a page,
   and it is out (the kit keeps no unused kind for it).
+
+## The mound, the map and the cards (order 57, 1 December 2026)
+Order 57 (`docs/games/orders/57-the-mound-the-map-the-cards.md`) looked at the three places orders 51 to 56 had not: the maze in the mound,
+the line map, and the cards round play (`apps/viking/tools/review/o57/before.md`, `after.md`). On the line map, drawn as a level since order
+28, by this record's rules (what he does with it, does it fit, no glamour), as pieces kept and copied:
+- **The mound on the map** (the secret way to Jernhaugen) is an old barrow, not a garden bump: turf a little darker and older than the
+  garden's grass, lit on its left flank and in shade on its right, tufts over its outline; a passage of dressed slabs held by iron cramps;
+  two boulders at its foot; three standing stones on its crown, the middle one with a rune cut in it. The door is the kit's, where it was.
+- **The branch's embankments** are turf under the track and the dip's own earth in clods with stones (they were a column of one flat earth
+  a pixel), and on an upright screen the dip's ground goes on down through its layers into dark wet earth (order 45's brush, the dip's
+  columns only: the map's foot elsewhere is open over the fjord, which the brush would take for a pit).
+- **The longship at anchor** at the end of the line, the game's last picture, is drawn as Gamlebyen's are since order 51: clinker strakes,
+  round shields with a boss, its sail set and drawing, the stays, the dragon's head and the stern's spiral. Where it lies, its bob, lantern
+  and reflection as they were.
+- **The gate across line 2** is a hoarding of plywood sheets with screws between timber posts, its stripe where it was.

@@ -579,6 +579,25 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A thing whose answer is its face needs its face seen** (order 56): a newspaper's page lying flat in a side view is a line two pixels
   high; only tumbling does it show a page, and then for a second. *Ask what a thing looks like from the side before building it.*
 
+- **A colour is chosen for the pass it is drawn in** (order 57): the mound's still layer goes through the night's tint, so its colours are
+  daylight colours that the tint lands where they should (the floor's orange lands on a brown); the kit's near-black chosen for the hill
+  landed on navy, which read as water round the tunnels for 21 orders. What the scene draws over the pass is untinted and stands paler.
+  *Draw a tinted layer's colours through the tint before judging them (`o57/bin/still.ts` does), and know which side of the pass a thing
+  is drawn on.*
+- **A texture must stay under the tell it carries** (order 57): rotten boards on the crumbling floor were a better "rotten" than a slab,
+  but their dark gaps hid the cracks that say how near it is to falling. *Put the tell first in contrast; the material's marks under it.*
+- **A thing drawn in the wall's material reads as wall** (order 57): a sliding wall's sleeping top drawn as the lining's stone sunk in its
+  slot read, at a phone's size, as a wall across the corridor, where he may walk. *What he can walk on keeps the look of what he walks on.*
+- **A brush made for levels may read the map wrong** (order 57): order 45's brush under the ground took the map's foot, open over the fjord
+  (drawn as its far layer, not as water tiles), for a pit and darkened the whole fjord upright. *Hand a shared brush only what it was made
+  for (`dipOnly`).*
+- **Measure an edge as it reads** (order 57): a card's outermost pixel against the ground outside said the new ink edge was worse over the
+  dark; the card is read by whichever of its first pixels stands furthest from the ground, and that was as before over the dark and twice
+  as far over the light. *Measure the few pixels a thing is read by, not one.*
+- **Inset shadows draw a frame that moves nothing** (order 57): a pseudo-element outside a card that scrolls is clipped and scrolls with
+  its words; inset box shadows are painted inside the card's own border box, under its words, and stay put. *For chrome that must not
+  move a target, draw inside the box.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

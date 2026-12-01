@@ -5,7 +5,7 @@ import { R, ctx, light, mix, view } from "@larshansen/pixelkit/paint";
 import { BRICK, COIN, DOORWAY, ENEMY, FACADE, FLAG, FOOD, HAT_RED, INK, LAND, MASONRY, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { plankDoor } from "@larshansen/pixelkit/props";
 import { safeSides, unit } from "@larshansen/pixelkit/text";
-import { rampHeight } from "@larshansen/pixelkit/tilemap";
+import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import { drawFjord, drawOsloHills } from "../render/backdrop";
 import { drawTick } from "../render/actors";
 import { runeCells } from "../game/runecells";
@@ -18,6 +18,7 @@ import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
 import { custom, drawProp, hash } from "../alive/ground";
 import { CONCRETE, leg } from "../alive/props";
+import { inTheGround, underBand } from "../alive/upright";
 
 // The map's sign by Langkaia's station tells the story of the glamour again (order 27): its words are the story's.
 STORY_SIGN.label = { nb: STORY.nb.signLabel, en: STORY.en.signLabel };
@@ -361,30 +362,123 @@ function paintSkyline(i: number, a: (string | null)[], panes: Pane[]) {
 /** Windows seen from the map, dark glass. */
 const GLASS_DARK = "#3a4650";
 
-/** The burial mound around the door Jernhaugen: turf over a stone doorway, standing stones on top. */
+/**
+ * The burial mound around the door Jernhaugen (order 57: it was a bump of two flat greens, three grey bars and a frame of flat grey
+ * blocks): an old barrow, its turf darker than a garden's, lit on its left flank where it faces the sun and in shade on its right, tufts
+ * breaking its outline; a passage of dressed slabs, two jambs and a lintel lit on their top left, held by iron cramps (the mound is
+ * named for iron); two boulders at its foot; three standing stones on its crown, the middle one with a rune cut in it, lichen on their
+ * lit sides. Under snow its turf is snow. One piece of the props kit, painted once a sky and copied; the door is the kit's, as before.
+ */
+const MOUND_W = 114;
+const MOUND_H = 64;
+/** The turf: its shadow, shade, body, light and a lit blade, a little darker and older than the garden's grass. */
+const TURF = [mix(PALETTE.turf, INK, 0.5), mix(PALETTE.turf, INK, 0.28), mix(PALETTE.turf, PALETTE.grassDark, 0.35), PALETTE.turf, mix(PALETTE.grass, WHITE, 0.12)];
+const TURF_SNOW = [mix(SNOW.shade, INK, 0.25), SNOW.shade, mix(SNOW.shade, SNOW.lying, 0.5), SNOW.lying, WHITE];
+/** The barrow's stone: its joint, shade, face, light and a lit edge. */
+const SLAB = [mix(STONE.dark, INK, 0.45), STONE.dark, STONE.base, STONE.light, mix(STONE.light, WHITE, 0.3)];
+const LICHEN = mix(STONE.light, PALETTE.grass, 0.35);
+const CRAMP = [mix(PALETTE.ironDark, INK, 0.3), PALETTE.ironDark, mix(PALETTE.ironDark, WHITE, 0.35)];
+const moundHigh = (dx: number) => 46 * Math.exp(-((dx / 34) ** 2));
+function moundPixels(door: Door, snow: boolean): (string | null)[] {
+  const a = new Array<string | null>(MOUND_W * MOUND_H).fill(null);
+  const turf = snow ? TURF_SNOW : TURF;
+  // dx from the door's middle, up from the ground (1 is the row on the ground).
+  const dot = (dx: number, up: number, c: string | null) => {
+    const px = dx + MOUND_W / 2;
+    const py = MOUND_H - up;
+    if (px >= 0 && px < MOUND_W && py >= 0 && py < MOUND_H) a[py * MOUND_W + px] = c;
+  };
+  // The turf: lit where the flank faces the sun (its left), in shade on the right, a lit rim along its crown, tufts over its edge.
+  for (let dx = -MOUND_W / 2; dx < MOUND_W / 2; dx++) {
+    const h = moundHigh(dx);
+    if (h < 1.5) continue;
+    const top = Math.round(h);
+    const slope = moundHigh(dx + 1) - moundHigh(dx - 1);
+    for (let up = 1; up <= top; up++) {
+      const fromTop = top - up;
+      const k = hash(dx, up, 57, 1);
+      let t = slope > 0.7 ? 3 : slope > 0.15 ? 2 : slope > -0.4 ? 2 : 1;
+      if (fromTop === 0) t = slope > -0.4 ? 4 : 3;
+      else if (fromTop === 1) t = Math.min(4, t + 1);
+      else if (k < 0.12) t = Math.max(0, t - 1);
+      else if (k > 0.94 && !snow) t = Math.min(4, t + 1);
+      // Toward the foot the turf darkens into the dip's shadow.
+      if (up <= 3 && t > 1) t -= 1;
+      dot(dx, up, turf[t]);
+    }
+    // A tuft over the outline now and then, lit on the left flank.
+    if (!snow && top > 3 && hash(dx, 0, 57, 2) < 0.28) dot(dx, top + 1, slope > -0.2 ? turf[3] : turf[2]);
+  }
+  // Two boulders at its foot, either side of the passage: rounded, lit top left, a joint of shadow at their foot.
+  for (const [cx, w, h] of [[-25, 7, 5], [23, 6, 4]] as const)
+    for (let x = 0; x < w; x++)
+      for (let u = 1; u <= h; u++) {
+        const corner = (x === 0 || x === w - 1) && u === h;
+        if (corner) continue;
+        const t = u === h || (x === 0 && u > 1) ? 3 : x === w - 1 || u === 1 ? 1 : 2;
+        dot(cx + x - (w >> 1), u, snow && u === h ? TURF_SNOW[3] : SLAB[t]);
+      }
+  // The passage: two jambs and a lintel of dressed slabs round the door, lit along their top and left, a joint between their stones.
+  const half = door.w / 2;
+  const jamb = (x0: number, w: number) => {
+    for (let x = 0; x < w; x++)
+      for (let up = 1; up <= door.h + 3; up++) {
+        const joint = up === 15;
+        const t = joint ? 0 : x === 0 ? 3 : x === w - 1 ? 1 : up === door.h + 3 || up === 16 ? 3 : hash(x0 + x, up >> 1, 57, 3) < 0.15 ? 1 : 2;
+        dot(x0 + x, up, SLAB[t]);
+      }
+  };
+  jamb(-half - 7, 7);
+  jamb(half, 7);
+  const lintel = door.h + 4;
+  for (let x = -half - 10; x < half + 10; x++)
+    for (let up = lintel; up < lintel + 6; up++) {
+      const t = up === lintel + 5 ? (x === -half - 10 ? 4 : 3) : up === lintel ? 0 : x === -half - 10 ? 3 : x === half + 9 ? 1 : up === lintel + 1 ? 1 : hash(x, up, 57, 4) < 0.1 ? 1 : 2;
+      dot(x, up, SLAB[t]);
+    }
+  if (snow) for (let x = -half - 9; x < half + 9; x++) dot(x, lintel + 6, TURF_SNOW[3]);
+  // Iron cramps where the lintel lies on each jamb: a staple three wide, lit on its top.
+  for (const x0 of [-half - 5, half + 2])
+    for (let i = 0; i < 3; i++) {
+      dot(x0 + i, lintel + 1, CRAMP[1]);
+      dot(x0 + i, lintel + 2, i === 0 ? CRAMP[2] : CRAMP[1]);
+      dot(x0 + i, lintel, CRAMP[0]);
+    }
+  // The standing stones on its crown: rounded tops, lit on the left, lichen on the lit side, the middle stone's rune cut in it.
+  for (const [cx, w, h, rune] of [[-8, 5, 9, false], [2, 6, 12, true], [12, 5, 8, false]] as const) {
+    const base = Math.round(moundHigh(cx + (w >> 1))) - 2;
+    for (let x = 0; x < w; x++)
+      for (let u = 0; u < h; u++) {
+        const top = u === h - 1;
+        if (top && (x === 0 || x === w - 1)) continue;
+        let t = x === 0 || (top && x < w - 1) ? 3 : x === w - 1 ? 1 : 2;
+        if (!top && x > 0 && x < w - 1 && hash(cx + x, u, 57, 5) < 0.12) t = 1;
+        let c = snow && top ? TURF_SNOW[3] : SLAB[t];
+        if (!snow && x === 1 && u > 1 && hash(cx, u, 57, 6) < 0.35) c = LICHEN;
+        dot(cx + x, base + u, c);
+      }
+    if (rune) {
+      // A rune cut down its face: a stave with two twigs (dark, its lower edge lit, as a cut catches the light).
+      for (let u = 2; u < h - 2; u++) dot(cx + 3, base + u, SLAB[0]);
+      dot(cx + 2, base + h - 4, SLAB[0]);
+      dot(cx + 4, base + h - 5, SLAB[0]);
+      dot(cx + 4, base + 1, SLAB[4]);
+    }
+    // Its shadow on the turf to its right.
+    if (!snow) dot(cx + w, base + 1, TURF[1]);
+  }
+  return a;
+}
 function mound(door: Door | undefined, snow: boolean) {
   if (!door) return;
   const cx = door.x + door.w / 2;
-  for (let dx = -54; dx <= 54; dx++) {
-    const h = Math.round(46 * Math.exp(-((dx / 34) ** 2)));
-    if (h < 2) continue;
-    const x = cx + dx;
-    R(x, DIP - h, 1, h, snow ? mix(PALETTE.grass, SNOW.lying, 0.7) : PALETTE.grass);
-    R(x, DIP - h, 1, 2, snow ? SNOW.lying : mix(PALETTE.grass, WHITE, 0.15));
-    if (!snow && (x * 7919) % 23 < 4) R(x, DIP - h + 3 + ((x * 13) % 9), 1, 2, PALETTE.grassDark);
-  }
-  for (const [dx, h] of [[-8, 9], [2, 11], [12, 8]] as const) {
-    R(cx + dx, DIP - 46 - h + 2, 4, h, PALETTE.rock);
-    R(cx + dx, DIP - 46 - h + 2, 1, h, mix(PALETTE.rock, WHITE, 0.25));
-  }
-  const top = door.bottom - door.h;
-  const edge = mix(PALETTE.rockDark, INK, 0.4);
-  R(door.x - 7, top - 3, 5, door.h + 3, edge);
-  R(door.x - 6, top - 3, 3, door.h + 3, PALETTE.rock);
-  R(door.x + door.w + 2, top - 3, 5, door.h + 3, edge);
-  R(door.x + door.w + 3, top - 3, 3, door.h + 3, PALETTE.rock);
-  R(door.x - 9, top - 6, door.w + 18, 6, edge);
-  R(door.x - 8, top - 5, door.w + 16, 4, PALETTE.rock);
+  let px: (string | null)[] | null = null;
+  drawProp(
+    custom(`kart mound ${door.w} ${door.h} ${snow ? 1 : 0}`, MOUND_W, MOUND_H, (x, y) => (px ??= moundPixels(door, snow))[y * MOUND_W + x]),
+    cx - MOUND_W / 2,
+    DIP - MOUND_H,
+    MOUND_W
+  );
   plankDoor(door, DOORWAY.wood);
 }
 
@@ -436,14 +530,32 @@ function stationMark(i: number, open: boolean) {
   );
 }
 
-/** The gate across line 2 while it is closed: boards up to the sky, braces, a warning stripe. */
+/**
+ * The gate across line 2 while it is closed: a hoarding up to the sky, a warning stripe. Order 57: it was one plywood colour with a
+ * line every eight pixels, a pole of one tone; now one piece kept and copied: sheets of plywood (each lit along its top, its joint in
+ * shade under it, the grain in streaks, a screw at each corner) between two posts of timber lit on their left, weathered darker toward
+ * its foot; its dark edges and its stripe where they were.
+ */
+const GATE_W = TILE + 4;
+const PLY = [mix(PAINT.hoardingLine, INK, 0.35), PAINT.hoardingLine, mix(PAINT.hoarding, PAINT.hoardingLine, 0.4), PAINT.hoarding, mix(PAINT.hoarding, WHITE, 0.22)];
+const gateCell = (px: number, py: number): string | null => {
+  if (px === 0 || px === GATE_W - 1) return INK;
+  if (py >= LINE_Y - 24 && py < LINE_Y - 16 && ((px + py) >> 2) % 2 === 0) return HAT_RED;
+  if (px === 1 || px === GATE_W - 2) return px === 1 ? mix(PALETTE.woodDark, WHITE, 0.15) : PALETTE.woodDark;
+  const sheet = Math.floor(py / 24);
+  const row = py % 24;
+  if (row === 23) return PLY[0];
+  if (row === 0) return PLY[4];
+  if ((px === 3 || px === GATE_W - 4) && (row === 2 || row === 21)) return PLY[0];
+  let c = PLY[3];
+  if (hash(px >> 1, py, sheet, 57) < 0.12) c = PLY[2];
+  if (px === 2) c = PLY[2];
+  // Weathered darker toward the foot, where the wet reaches.
+  if (py > LINE_Y - 12 && hash(px, py, 57, 11) < (py - (LINE_Y - 12)) / 14) c = PLY[1];
+  return c;
+};
 function gate() {
-  const x = GATE_COL * TILE;
-  R(x - 2, 0, TILE + 4, LINE_Y, PAINT.hoarding);
-  for (let y = 0; y < LINE_Y; y += 8) R(x - 2, y, TILE + 4, 1, PAINT.hoardingLine);
-  R(x - 2, 0, 1, LINE_Y, INK);
-  R(x + TILE + 1, 0, 1, LINE_Y, INK);
-  for (let y = LINE_Y - 24; y < LINE_Y - 16; y++) for (let k = 0; k < TILE + 4; k++) if (((k + y) >> 2) % 2 === 0) R(x - 2 + k, y, 1, 1, HAT_RED);
+  drawProp(custom("kart gate", GATE_W, LINE_Y, gateCell), GATE_COL * TILE - 2, 0, GATE_W);
 }
 
 /** The viaducts under the lines: concrete piers every three tiles, the far city seen between them (as far as the map goes: past the longship to the encore's stop once every rune is held). */
@@ -492,15 +604,56 @@ function lowTrack() {
   }
 }
 
-/** The line crosses the dip on a light bridge in the back; the branch runs down to the mound and up again, and earth fills under it. */
-function branch() {
+/**
+ * The line crosses the dip on a light bridge in the back; the branch runs down to the mound and up again on embankments. Order 57: under
+ * each ramp the embankment was a column of one flat earth a pixel; now it is a piece of its own: turf on its face under the track (lit on
+ * the ramp that faces the sun, in shade on the one that faces away), then the dip's own earth in clods with a stone and a pebble in it,
+ * the same tones as the textured ground it stands on. Painted once a sky and copied.
+ */
+const BANK_X = 9 * TILE;
+const BANK_W = 9 * TILE;
+const BANK_H = DIP - LINE_Y;
+const BANK_EARTH = [mix(PALETTE.earth, INK, 0.38), mix(PALETTE.earth, "#000000", 0.25), PALETTE.earth, mix(PALETTE.earth, "#000000", 0.1)];
+function bankCell(snow: boolean) {
+  const turf = snow ? TURF_SNOW : TURF;
+  return (px: number, py: number): string | null => {
+    const x = BANK_X + px;
+    const s = rampHeight([DOWN, UP], x);
+    if (s === null) return null;
+    const depth = LINE_Y + py - (Math.round(s) + 4);
+    if (depth < 0) return null;
+    const sunny = x >= UP.points[0][0];
+    if (depth === 0) return turf[sunny ? 4 : 2];
+    if (depth === 1) return turf[sunny ? 3 : 1];
+    if (depth === 2) return hash(x, 0, 57, 7) < 0.5 ? turf[sunny ? 2 : 0] : BANK_EARTH[0];
+    // A stone now and then in the earth: lit on its top left, its foot in the earth's shadow.
+    const sx = Math.floor(x / 7);
+    const sy = Math.floor(py / 6);
+    if (hash(sx, sy, 57, 8) < 0.12) {
+      const ox = x - sx * 7;
+      const oy = py - sy * 6;
+      if (ox >= 1 && ox <= 4 && oy >= 1 && oy <= 3 && !((ox === 1 || ox === 4) && (oy === 1 || oy === 3))) return oy === 1 || ox === 1 ? SLAB[3] : ox === 4 || oy === 3 ? SLAB[1] : SLAB[2];
+      if (oy === 4 && ox >= 2 && ox <= 4) return BANK_EARTH[0];
+    }
+    // Clods (a little darker, in patches four pixels across), the earth's shade under a clod, a pebble lit in the grass's dark.
+    const clod = hash(Math.floor(x / 4), Math.floor(py / 3), 57, 9);
+    const grain = hash(x, py, 57, 10);
+    if (grain > 0.985) return PALETTE.grassDark;
+    if (grain < 0.04) return BANK_EARTH[1];
+    if (clod < 0.25 && py % 3 === 2 && hash(Math.floor(x / 4), Math.floor(py / 3) + 1, 57, 9) >= 0.25) return BANK_EARTH[1];
+    return clod < 0.25 ? BANK_EARTH[3] : BANK_EARTH[2];
+  };
+}
+function branch(snow: boolean) {
   for (let x = 9 * TILE; x < 18 * TILE; x++) {
     R(x, LINE_Y, 1, 4, mix(HAT_RED, WHITE, 0.45));
     R(x, LINE_Y + 4, 1, 2, mix(FACADE.marbleWall, WHITE, 0.4));
     if ((x - 9 * TILE) % 24 < 2) R(x, LINE_Y + 6, 1, DIP - LINE_Y - 30, mix(FACADE.marbleSeam, WHITE, 0.4));
+  }
+  drawProp(custom(`kart bank ${snow ? 1 : 0}`, BANK_W, BANK_H, bankCell(snow)), BANK_X, LINE_Y, BANK_W);
+  for (let x = 9 * TILE; x < 18 * TILE; x++) {
     const s = rampHeight([DOWN, UP], x);
     const y = s === null ? DIP : Math.round(s);
-    if (s !== null) R(x, y + 4, 1, 16 * TILE - y - 4, PALETTE.earth);
     R(x, y, 1, 4, HAT_RED);
     R(x, y, 1, 1, mix(HAT_RED, WHITE, 0.3));
   }
@@ -585,10 +738,100 @@ function stationBack(i: number, cleared: boolean, clean: boolean, t: number) {
  * under the end of the viaduct, in view where he stands after the last level: its hull with a row of shields, a carved dragon at
  * the prow and a curl at the stern, its striped sail set on the yard, a lantern at the stern lit after
  * dusk, and its reflection in the fjord. It stays; it is the game's last picture.
+ *
+ * Order 57: it was drawn in rectangles (a hull of one wood a column at a time, square shields, a sail of flat stripes, the prow and the
+ * stern as two-pixel strokes), where Gamlebyen's longships at their quay are drawn per pixel since order 51. Now one piece in their way,
+ * kept and copied: the hull clinker-built (strakes two rows each, each lap in shade, lit on the sunny half, the keel's line curving up
+ * to the stems), round shields with a boss, the sail set and drawing (its stripes lit on the left and shaded to the right, its foot
+ * bellied, its edges roped), the yard and the mast lit down their left, the stays to the stems, a dragon's head at the prow with an
+ * eye and open jaws, the stern's spiral. Where it lies, its size, its bob, its lantern and its reflection are as they were.
  */
+const SHIP_W = 48;
+/** The piece reaches past the hull: the stern's curl 8 to the left, the dragon 10 to the right; the mast's top 32 over the deck. */
+const SHIP_L = 8;
+const SHIP_PW = SHIP_W + 18;
+const SHIP_DECK = 32;
+const SHIP_PH = SHIP_DECK + 9;
+/** The tarred oak, greyed by the weather on its lit side: its keel's dark, a lap's shade, the shade side, the lit side. */
+const OAK = [mix(PALETTE.woodDark, INK, 0.45), mix(PALETTE.woodDark, INK, 0.12), PALETTE.woodDark, mix(PALETTE.woodDark, STONE.light, 0.32)];
+const CARVED = [mix(PALETTE.wood, INK, 0.35), PALETTE.wood, mix(PALETTE.wood, WHITE, 0.25)];
+function shipPixels(): (string | null)[] {
+  const a = new Array<string | null>(SHIP_PW * SHIP_PH).fill(null);
+  // i along the hull from its stern (0) to its prow (SHIP_W - 1); u down from the deck's line (0), negative up.
+  const dot = (i: number, u: number, c: string | null) => {
+    const px = i + SHIP_L;
+    const py = SHIP_DECK + u;
+    if (px >= 0 && px < SHIP_PW && py >= 0 && py < SHIP_PH) a[py * SHIP_PW + px] = c;
+  };
+  const end = (i: number) => Math.abs(i / (SHIP_W - 1) - 0.5) * 2;
+  // The hull: from the sheer (rising toward the stems) to the keel (curving up under them), clinker strakes.
+  for (let i = 0; i < SHIP_W; i++) {
+    const f = end(i);
+    const rise = Math.round(5 * f ** 3);
+    const keel = 7 - Math.round(4 * f ** 2);
+    for (let u = -rise; u < keel; u++) {
+      const lap = (u + rise) % 2 === 1;
+      let c = u === -rise ? OAK[3] : u === keel - 1 ? OAK[0] : lap ? OAK[1] : i < SHIP_W / 2 ? OAK[3] : OAK[2];
+      if (u === -rise + 1 && !lap) c = OAK[2];
+      dot(i, u, c);
+    }
+  }
+  // The stems: the prow rises into a dragon's neck and head (to the right, out to sea), the stern into a spiral.
+  for (let k = 0; k < 12; k++) {
+    const i = SHIP_W - 1 + Math.round(Math.sin((k / 12) * Math.PI * 0.5) * 4);
+    dot(i, -5 - k, CARVED[k % 4 === 0 ? 2 : 1]);
+    dot(i + 1, -5 - k, CARVED[0]);
+  }
+  // The head: a snout forward, a crest back, the eye, the jaws open with a tongue.
+  for (let j = 0; j < 7; j++) dot(SHIP_W + 2 + j, -18, j < 5 ? CARVED[2] : CARVED[1]), dot(SHIP_W + 2 + j, -17, CARVED[1]);
+  for (let j = 0; j < 5; j++) dot(SHIP_W + 3 + j, -15, CARVED[1]);
+  dot(SHIP_W + 2, -16, CARVED[1]);
+  dot(SHIP_W + 6, -17, OAK[0]);
+  dot(SHIP_W + 8, -16, PALETTE.sailStripe);
+  dot(SHIP_W + 9, -16, PALETTE.sailStripe);
+  dot(SHIP_W + 1, -19, CARVED[2]), dot(SHIP_W, -20, CARVED[1]), dot(SHIP_W + 2, -19, CARVED[1]);
+  // The stern's spiral.
+  for (let k = 0; k < 9; k++) {
+    const i = -1 - Math.round(Math.sin((k / 9) * Math.PI * 0.6) * 3);
+    dot(i, -5 - k, CARVED[k % 4 === 0 ? 2 : 1]);
+    dot(i + 1, -5 - k, CARVED[0]);
+  }
+  for (const [i, u, t] of [[-4, -14, 2], [-5, -14, 1], [-6, -13, 1], [-6, -12, 1], [-5, -11, 0], [-4, -12, 2], [-4, -13, 0]] as const) dot(i, u, CARVED[t]);
+  // The mast and the yard, lit down their left and along their top.
+  const mx = SHIP_W / 2 - 1;
+  for (let u = -30; u < 0; u++) dot(mx, u, CARVED[1]), dot(mx + 1, u, OAK[2]);
+  for (let i = 11; i < SHIP_W - 11; i++) dot(i, -29, i === 11 ? CARVED[1] : CARVED[2]), dot(i, -28, OAK[2]);
+  // The stays from the masthead down to the stems, behind the sail.
+  for (let k = 1; k < 12; k++) {
+    dot(mx - 1 - k * 2, -30 + Math.round(k * 2.1), OAK[0]);
+    dot(mx + 2 + k * 2, -30 + Math.round(k * 2.1), OAK[0]);
+  }
+  // The sail, set: its stripes lit on the left, in shade to the right; bellied, so its foot curves; roped along its edges.
+  const s0 = 13;
+  const s1 = SHIP_W - 13;
+  for (let i = s0; i < s1; i++) {
+    const f = (i - s0) / (s1 - s0 - 1);
+    const belly = Math.round(2 * Math.sin(f * Math.PI));
+    for (let u = -27; u <= -10 + belly; u++) {
+      const stripe = Math.floor((i - s0) / 4) % 2 === 1;
+      const base = stripe ? PALETTE.sailStripe : PALETTE.sail;
+      let c = f < 0.3 ? mix(base, WHITE, 0.12) : f > 0.7 ? mix(base, INK, 0.14) : base;
+      if (i === s0 || i === s1 - 1 || u === -10 + belly) c = mix(base, INK, 0.3);
+      dot(i, u, c);
+    }
+  }
+  // The shields along the gunwale, red and pale by turns, round, a boss in each, lit at their top left.
+  for (let k = 0, sx = 6; sx + 5 < SHIP_W - 5; k++, sx += 6) {
+    const c = k % 2 ? PALETTE.sail : PALETTE.sailStripe;
+    for (const [i, u] of [[1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2], [1, 2], [3, 2], [4, 2], [1, 3], [2, 3], [3, 3]] as const)
+      dot(sx + i, u - 1, u === 0 && i < 3 ? mix(c, WHITE, 0.12) : u === 3 || i === 4 ? mix(c, INK, 0.25) : c);
+    dot(sx + 2, 1, PALETTE.ironDark);
+  }
+  return a;
+}
 function longship(v: View) {
   // Past the last station's boards, below them, and to the right of the help line on a wide screen.
-  const w = 48;
+  const w = SHIP_W;
   const x = KART_COLS * TILE - w - 12;
   const y = LINE_Y + 4 * TILE + 2;
   const bob = view.reduced ? 0 : Math.round(Math.sin(v.t * 0.04));
@@ -596,31 +839,8 @@ function longship(v: View) {
   const wood = PALETTE.woodDark;
   // Its reflection, broken by the water.
   for (let k = 0; k < 5; k++) R(x + 4 + ((k * 7) % 9), y + 9 + k * 3, w - 8 - k * 6, 1, mix(PALETTE.water, wood, 0.35));
-  // The hull: a long low curve, the strakes along it, the stem and the sternpost rising at the ends.
-  for (let i = 0; i < w; i++) {
-    const f = i / (w - 1);
-    const rise = Math.round(5 * (Math.abs(f - 0.5) * 2) ** 3);
-    R(x + i, yy - rise, 1, 7 + rise - Math.round(4 * (Math.abs(f - 0.5) * 2) ** 2), wood);
-    R(x + i, yy - rise, 1, 1, mix(wood, WHITE, 0.25));
-    R(x + i, yy + 3 - Math.round(rise / 2), 1, 1, mix(wood, INK, 0.35));
-  }
-  // The dragon at the prow (to the right, out to sea) and the curl of the stern.
-  for (let k = 0; k < 12; k++) R(x + w - 1 + Math.round(Math.sin((k / 12) * Math.PI * 0.5) * 4), yy - 5 - k, 2, 1, PALETTE.wood);
-  R(x + w + 2, yy - 18, 6, 3, PALETTE.wood);
-  R(x + w + 6, yy - 17, 3, 2, PALETTE.wood);
-  R(x + w + 4, yy - 17, 1, 1, HAT_RED);
-  R(x + w + 7, yy - 15, 2, 1, HAT_RED);
-  for (let k = 0; k < 9; k++) R(x - 1 - Math.round(Math.sin((k / 9) * Math.PI * 0.6) * 3), yy - 5 - k, 2, 1, PALETTE.wood);
-  R(x - 5, yy - 15, 3, 3, PALETTE.wood);
-  // Shields along its side, red and white.
-  for (let k = 6; k < w - 6; k += 6) {
-    R(x + k, yy - 1, 5, 4, k % 12 ? HAT_RED : PALETTE.sail);
-    R(x + k + 2, yy, 1, 1, PALETTE.ironDark);
-  }
-  // The mast, the yard, the sail with its stripes.
-  R(x + w / 2 - 1, yy - 30, 2, 30, wood);
-  R(x + 12, yy - 29, w - 24, 2, wood);
-  for (let r = 0; r < 18; r++) for (let c = 0; c < w - 26; c += 4) R(x + 13 + c, yy - 27 + r, 4, 1, (c / 4) % 2 ? PALETTE.sailStripe : PALETTE.sail);
+  let px: (string | null)[] | null = null;
+  drawProp(custom("kart longship", SHIP_PW, SHIP_PH, (i, j) => (px ??= shipPixels())[j * SHIP_PW + i]), x - SHIP_L, yy - SHIP_DECK, SHIP_PW);
   // A lantern at the stern, lit after dusk.
   R(x + 2, yy - 13, 1, 6, METAL.lampPost);
   R(x + 1, yy - 15, 3, 3, METAL.brass);
@@ -717,6 +937,18 @@ function encoreMark() {
   );
 }
 
+/** The map as the brush under the ground sees it: its foot open over the fjord is water there, not a pit (kept a map). */
+const dips = new WeakMap<TileMap, TileMap>();
+function dipOnly(m: TileMap): TileMap {
+  let d = dips.get(m);
+  if (!d) {
+    d = Object.create(m) as TileMap;
+    d.isWater = (c, r) => (r >= m.rows - 1 && m.tileAt(c, r) !== "#") || m.isWater(c, r);
+    dips.set(m, d);
+  }
+  return d;
+}
+
 export function kartArt(progress: Progress, open: boolean): Art {
   /** Both lines, all sixteen runes: the map gains its longship and its lanterns. */
   const complete = ORDER.every((id) => progress.cleared.includes(id));
@@ -775,7 +1007,7 @@ export function kartArt(progress: Progress, open: boolean): Art {
       if (complete) encoreStop(seen, v.t);
       faintly(!open, lowTrack);
       mound(v.doors.get("maze"), v.sky.snow);
-      branch();
+      branch(v.sky.snow);
       LINE.forEach((l, i) => {
         if (!two(i)) stationBack(i, cleared(i), progress.clean.includes(l.id), v.t);
         else faintly(!open, () => stationBack(i, cleared(i), progress.clean.includes(l.id), v.t));
@@ -798,6 +1030,10 @@ export function kartArt(progress: Progress, open: boolean): Art {
       return true;
     },
     ground: () => ({ top: PALETTE.grass, dot: PALETTE.grassDark, fill: PALETTE.earth }),
+    // On an upright screen the dip's ground goes on down under the mound (order 57: a plain column of earth a quarter of the screen
+    // tall at the map's start): its earth going down through its layers into dark wet earth, stones and roots in it, as Akerselva's.
+    // The dip's columns only: everywhere else the map's foot is open over the fjord, which the brush would take for a pit.
+    under: (_v, m) => underBand(dipOnly(m), { letters: "#", from: 2, over: 110, dark: "#1a1410", most: 0.85, deep: { "#": [mix(PALETTE.earth, INK, 0.38)] }, things: inTheGround({ stone: mix(PALETTE.rock, PALETTE.earth, 0.3), root: mix(PALETTE.woodDark, INK, 0.25), every: 24 }) }),
     ledges: {}
   };
 }

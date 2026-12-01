@@ -74,6 +74,15 @@ body {
   box-sizing: border-box;
 }
 
+/* The cards in the game's grain (order 57), as Vikingfjorden's: square corners, an edge two pixels of the ink, a bevel inside it lit
+   along its top and left and in a warm shade along its foot and right; inset shadows inside the card's own border box, so nothing in it
+   moves. To undo, take this out. */
+.card {
+  border-color: #1f1a17;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #1f1a17, inset 2px 2px 0 1px #ffffff, inset -2px -2px 0 1px #e2d5bd, 0 6px 24px rgba(31, 26, 23, 0.22);
+}
+
 /* The level, in the header bar: its name, how far, the clock, the curses, and the mute button. */
 .run .name {
   font-weight: 700;

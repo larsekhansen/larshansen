@@ -793,7 +793,9 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    and its words scroll inside it under a hairline while its button stays at its foot, always in reach (order 50: it stood under
    the card's fold). Upright on a short phone (700 px tall or less) its button keeps to its foot the same way, without the hairline,
    so a card that fits draws exactly as before and one that scrolls (360 x 640 with a notch and a home bar: 2 px) keeps its button in
-   reach (order 51).
+   reach (order 51). Since order 57 every card in this page and on the maze's own is a panel in the game's grain (square, an edge two
+   pixels of the ink, a bevel lit top and left, shaded foot and right), drawn as inset shadows inside its own border box, so nothing in it
+   moves (ADR 0015 amended); the front page keeps the kit's card.
 8. **Turning the phone** lets go of every finger, lays everything out again, and the level goes on.
 9. **The buttons are furniture**: greys and white, see-through, none of the roles' colours, nothing moving by itself
    (`pad.test.ts` reads the pad's styles).
@@ -835,7 +837,11 @@ own (ADR 0007) and order 36 changed none of them. For anyone drawing in it:
    and copied. Since order 38 the raven is 10 x 13 (a hooked grey bill and a pale eye that
    can be found, its black lit in a blue-violet sheen off the slate; its head turns and blinks; kept as a piece a pose) and the
    mound-dweller one drawing with his face (two pale points of eyes in the dark of his hood that follow him, three frames; since order
-   39 a peaked hood, the cloak in folds and one hand on his knee).
+   39 a peaked hood, the cloak in folds and one hand on his knee). Since order 57 the hill round the tunnels is the mound's own dark earth
+   (`DEEP`, daylight colours the night's tint lands on a warm near-black, darker than the walls and the floor; clods, buried stones, pebbles,
+   roots: `hillTile`), and it runs on past the map's edge to the screen's (`hillBlock`, made once a block and copied): there is no void
+   round the map. Everything the scene draws over the night's pass is untinted, so a colour drawn there stands paler than the still layer's
+   (the rotten floor's slabs, the gate, a groove, the stones). The torches' flames are three pixels with a white heart and a faint halo.
 3. **The kit's read where the maze has the thing**: what hurts and moves (an adder) has the near-black line and the warning red round
    it; the walls' warning is the curse's rust-red line along them; what he takes (the rune key) is in the take-gold; the door on has its
    corners in the use cyan. Nothing harmless within 10 of the warning red or the curse's reds (`packages/maze/src/warning.test.ts`).

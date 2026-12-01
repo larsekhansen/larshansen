@@ -44,8 +44,17 @@ export const LINING = [STONE.mortar, STONE.dark, STONE.base, STONE.light, lit(ST
 export const FACE_TONES = [shade(STONE.dark, 0.55), shade(STONE.dark, 0.42), shade(STONE.dark, 0.3), lit(STONE.light, 0.08)] as const;
 /** The iron the mound is named for: bands across the walls' faces, cramps across their joints, studs. Dark, iron, lit. */
 export const IRON = [shade(P.iron, 0.45), P.iron, lit(P.iron, 0.32)] as const;
-/** The hill itself, round the tunnels: near-black earth, a stone in it now and then, a root. */
-export const DEEP = [P.moundDeep, P.moundDeepSpeck, "#221f2a", "#2c2935", "#201a19"] as const;
+/**
+ * The hill itself, round the tunnels and on past the map's edge (order 57): the mound's own dark earth, in five tones of one umber, a
+ * joint, its dark, the earth, its light, a crumb's highlight. In daylight colours, as the floor's are: the night's tint over the mound
+ * lands them on a warm near-black (the earth about #251b22), darker than the walls' faces and far darker than the floor, where the
+ * kit's near-black (P.moundDeep) had landed on a navy that read as night sky or water round the tunnels.
+ */
+export const DEEP = ["#2e1a05", "#402408", "#522e0a", "#653a10", "#784816"] as const;
+/** Stones buried in the hill: the walls' own stone gone dark in the earth, lit on their top left. Their shadow, dark, stone, lit. */
+export const BURIED = [shade(STONE.mortar, 0.3), mix(STONE.mortar, "#522e0a", 0.3), mix(STONE.dark, "#522e0a", 0.25), mix(STONE.light, "#522e0a", 0.15)] as const;
+/** Roots through the hill: an old pale root and its shade. */
+export const ROOT = ["#4e3216", "#7a5432"] as const;
 /** The carved start pad: pale dressed stone. */
 export const PAD = [shade(lit(STONE.dark, 0.3), 0.28), lit(STONE.dark, 0.3), lit(STONE.base, 0.3), lit(STONE.light, 0.3), lit(STONE.light, 0.42)] as const;
 /** Dressed stone for the doorways' frames. */
@@ -215,30 +224,82 @@ function wallTile(out: Pixels, map: readonly string[], c: number, r: number) {
   }
 }
 
-/** The hill round the tunnels: near-black earth, a buried stone lit on its top now and then, a thread of root. */
-function deepTile(out: Pixels, c: number, r: number) {
+/**
+ * A tile of the hill at any tile (c, r), inside the map or past its edge (order 57): its colours through `put(x, y, colour)`, x and y
+ * within the tile. The earth in clods (patches three pixels and more across in its dark, its body and its light, a crumb lit here and
+ * there), now and then a stone buried in it (rounded, lit on its top left, its foot and right side in shade, its shadow below and to the
+ * right in the earth's joint), a pebble, and a root that wanders down through it, pale on its lit side. The same on every visit (a hash
+ * of the place), so the hill runs on unbroken from inside the map to the screen's edge.
+ */
+export function hillTile(put: (x: number, y: number, col: string) => void, c: number, r: number) {
   const x0 = c * TILE;
   const y0 = r * TILE;
   for (let y = 0; y < TILE; y++)
     for (let x = 0; x < TILE; x++) {
-      const g = hash(x0 + x, y0 + y, 60);
-      out.px[(y0 + y) * out.w + x0 + x] = g < 0.04 ? DEEP[1] : DEEP[0];
+      const wx = x0 + x;
+      const wy = y0 + y;
+      // Clods: patches on a three-pixel grid, their tone by a hash; a joint where a darker clod meets a lighter below or right of it.
+      const clod = hash(Math.floor(wx / 3), Math.floor(wy / 3), 70);
+      const grain = hash(wx, wy, 71);
+      let col: string = clod < 0.3 ? DEEP[1] : clod > 0.82 ? DEEP[3] : DEEP[2];
+      if (grain < 0.07) col = DEEP[0];
+      else if (grain > 0.975) col = DEEP[4];
+      else if (clod > 0.82 && hash(Math.floor((wx + 1) / 3), Math.floor((wy + 1) / 3), 70) < 0.3 && (((wx % 3) + 3) % 3 === 2 || ((wy % 3) + 3) % 3 === 2)) col = DEEP[1];
+      put(x, y, col);
     }
-  if (hash(c, r, 61) < 0.3) {
-    const sx = 2 + Math.floor(hash(c, r, 62) * 11);
-    const sy = 2 + Math.floor(hash(c, r, 63) * 11);
-    out.px[(y0 + sy) * out.w + x0 + sx] = DEEP[3];
-    out.px[(y0 + sy) * out.w + x0 + sx + 1] = DEEP[2];
-    out.px[(y0 + sy + 1) * out.w + x0 + sx] = DEEP[2];
-    out.px[(y0 + sy + 1) * out.w + x0 + sx + 1] = DEEP[1];
+  const set = (x: number, y: number, col: string) => x >= 0 && y >= 0 && x < TILE && y < TILE && put(x, y, col);
+  // A buried stone in about one tile in five: four to six wide, three or four tall, its corners cut.
+  if (hash(c, r, 61) < 0.2) {
+    const w = 4 + Math.floor(hash(c, r, 67) * 3);
+    const h = 3 + Math.floor(hash(c, r, 68) * 2);
+    const sx = 1 + Math.floor(hash(c, r, 62) * (TILE - w - 2));
+    const sy = 1 + Math.floor(hash(c, r, 63) * (TILE - h - 2));
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const corner = (x === 0 || x === w - 1) && (y === 0 || y === h - 1);
+        if (corner) continue;
+        const top = y === 0 || (x === 0 && y === 1);
+        const foot = y === h - 1 || x === w - 1;
+        set(sx + x, sy + y, top ? BURIED[3] : foot ? BURIED[1] : BURIED[2]);
+      }
+    for (let x = 1; x < w; x++) set(sx + x, sy + h, BURIED[0]);
+    for (let y = 1; y < h; y++) set(sx + w, sy + y, BURIED[0]);
   }
+  // A pebble now and then: a lit pixel over its shade.
+  for (let i = 0; i < 2; i++)
+    if (hash(c, r, 80 + i) < 0.18) {
+      const px = Math.floor(hash(c, r, 82 + i) * (TILE - 1));
+      const py = Math.floor(hash(c, r, 84 + i) * (TILE - 1));
+      set(px, py, BURIED[3]);
+      set(px, py + 1, BURIED[0]);
+    }
+  // A root in about one tile in five: down from the tile's top, wandering a pixel at a time, lit on its left, its shade on its right.
   if (hash(c, r, 64) < 0.2) {
-    let x = Math.floor(hash(c, r, 65) * 14);
-    for (let y = 0; y < 6; y++) {
-      out.px[(y0 + 5 + y) * out.w + x0 + x] = DEEP[4];
-      if (hash(c, r, 66 + y) < 0.5) x = Math.min(TILE - 1, x + 1);
+    let x = 2 + Math.floor(hash(c, r, 65) * 11);
+    const len = 7 + Math.floor(hash(c, r, 69) * 7);
+    for (let y = 0; y < len; y++) {
+      set(x, y, ROOT[1]);
+      set(x + 1, y, ROOT[0]);
+      const k = hash(c, r, 66 + y);
+      if (k < 0.3) x = Math.max(1, x - 1);
+      else if (k > 0.7) x = Math.min(TILE - 3, x + 1);
     }
   }
+}
+
+/** The hill round the tunnels, in the level's still layer. */
+function deepTile(out: Pixels, c: number, r: number) {
+  const x0 = c * TILE;
+  const y0 = r * TILE;
+  hillTile((x, y, col) => (out.px[(y0 + y) * out.w + x0 + x] = col), c, r);
+}
+
+/** A block of the hill `n` tiles square whose top left tile is (c, r), as colours row by row: what lies past the map's edge. */
+export function hillBlock(c: number, r: number, n: number): string[] {
+  const w = n * TILE;
+  const px = new Array<string>(w * w);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) hillTile((x, y, col) => (px[(j * TILE + y) * w + i * TILE + x] = col), c + i, r + j);
+  return px;
 }
 
 /** The carved start pad: slabs of pale dressed stone, each lit on its top left, and a ring cut into them (dark, its far lip lit). */
