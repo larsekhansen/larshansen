@@ -3,7 +3,7 @@
 // stages (a card, a line said, a moment reached, reduced motion, his natural selves). A picture of each at a phone's size.
 //
 //   bun tools/links.ts [--doc=<page>] [--viking=http://localhost:5184] [--maze=http://localhost:5185] [--port=5196]
-//                      [--size=390x844] [--dpr=3] [--only=3,7] <outDir>
+//                      [--size=390x844] [--dpr=3] [--lang=nb-NO] [--only=3,7] <outDir>
 //   bun tools/links.ts --form [--doc=<page>]
 //
 // `--form` reads the page alone, with no browser (`links.test.ts` runs it): every line under 100 columns and plain text, every
@@ -215,9 +215,15 @@ const t0 = Date.now();
 </script></body></html>`;
 }
 
-function profile(dpr: number): string {
+/**
+ * A fresh Firefox profile as a phone: a pixel ratio of `dpr` and a coarse pointer, asking first for `lang` when given (`nb-NO`: the
+ * viking game speaks Norwegian). `tools/words.ts` (order 60) opens its pages in one too.
+ */
+export function profile(dpr: number, lang?: string): string {
   const dir = mkdtempSync(join(tmpdir(), "links-"));
-  writeFileSync(join(dir, "user.js"), [`user_pref("layout.css.devPixelsPerPx", "${dpr.toFixed(1)}");`, `user_pref("ui.primaryPointerCapabilities", 1);`, `user_pref("ui.allPointerCapabilities", 1);`].join("\n") + "\n");
+  const prefs = [`user_pref("layout.css.devPixelsPerPx", "${dpr.toFixed(1)}");`, `user_pref("ui.primaryPointerCapabilities", 1);`, `user_pref("ui.allPointerCapabilities", 1);`];
+  if (lang) prefs.push(`user_pref("intl.accept_languages", "${lang}");`, `user_pref("intl.locale.requested", "${lang}");`);
+  writeFileSync(join(dir, "user.js"), prefs.join("\n") + "\n");
   return dir;
 }
 
@@ -244,6 +250,8 @@ if (import.meta.main) {
   const PORT = Number(opt("port") ?? 5196);
   const [W, H] = (opt("size") ?? "390x844").split("x").map(Number);
   const DPR = Number(opt("dpr") ?? 3);
+  // `--lang=nb-NO` (order 60): the pages in Norwegian, as a phone that asks for it opens them.
+  const LANG = opt("lang");
   const only = opt("only")?.split(",").map(Number);
   for (const [base, what] of [[vikingBase, "/viking/"], [mazeBase, "/"]] as const)
     if (links.some((k) => (what === "/" ? k.url.startsWith(MAZE) : k.url.startsWith(VIKING))))
@@ -299,7 +307,7 @@ if (import.meta.main) {
     rmSync(file, { force: true });
     const local = k.url.replace(VIKING, "/viking/").replace(MAZE, "/");
     const live = want.steps === undefined;
-    const prof = profile(DPR);
+    const prof = profile(DPR, LANG);
     const started = performance.now();
     try {
       const opened = `http://localhost:${PORT}/links?key=${encodeURIComponent(key)}&page=${want.page}&live=${live ? 1 : 0}&u=${encodeURIComponent(local)}`;
