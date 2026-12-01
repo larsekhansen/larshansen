@@ -205,6 +205,9 @@ headlamp (33); Kampen kirke, the Barcode, Ekeberg (44).
   "The roofs are slippery. The washing lines are not
   for hanging on." / "The warm air from the chimneys
   goes straight up.")
+  Mended in order 60: on a narrow phone its first line
+  ran off the screen's right edge (found in 59); now it
+  breaks after "slippery." The words are as they were.
   https://larshansen.dev/viking/?debug&level=nabolaget&x=120
 - The lane: a dark lane with two lanterns, and is
   your headlamp enough? (33)
@@ -283,6 +286,10 @@ water mirror (46); the stop's glow on the map (30).
 - Loki's faces: over the top enough, and nobody you
   could name? (47)
   https://larshansen.dev/viking/?debug&level=encore&say=wake&steps=1
+- The crowd under the stage on a low jetty of planks
+  (60; it read as standing in the water upright):
+  standing on something now? (60)
+  https://larshansen.dev/viking/?debug&level=encore&x=320
 To hear the tune at once:
 https://larshansen.dev/viking/?debug&told&level=encore&music=band#encore
 
@@ -381,6 +388,19 @@ Everywhere (23 to 25, 38, 40 to 50):
   https://larshansen.dev/viking/?debug&level=holmenkollen&x=480&steps=0&on=windup&skip=30
 - upright: the sky as weather, not clutter; the ground
   going down, not a black band (45, 46).
+Words on the screen (60):
+- a sign's long line now breaks in two on a narrow
+  phone, at a sentence's end where it can: reads
+  well, where it breaks?
+  https://larshansen.dev/viking/?debug&level=bygdoy&x=1144&y=230
+- on a small phone on its side a sign's two lines
+  had no room over you under the bar: they stand
+  beside you, at the top. Still the sign's words?
+  https://larshansen.dev/viking/?debug&level=akershus&x=157&y=540
+- a boss's words the screen's edge pushed over you
+  stand elsewhere (on your side, over it, higher).
+  Still read as the plough speaking?
+  https://larshansen.dev/viking/?debug&level=nabolaget&auto&steps=3325
 With sound on (19, 27, 29, 34):
 - every event has a sound; nobody has heard one. Too
   loud, too quiet, too many?

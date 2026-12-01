@@ -637,6 +637,24 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A tool that reads a session's scratch folder dies with the session** (order 59): `review.sh` and `frontgate.sh` had one session's
   `/tmp` path in them for 40 orders. *Take a folder as an argument with a default on disk, and say in a sentence what is missing.*
 
+- **A rule that places by one side, with a clamp that keeps it on the screen, lands where the rule meant to avoid** (order 60): since
+  order 13 a boss's words stood beside its head on the side away from him, and the kit slid any bubble back onto the screen; at the
+  screen's edge the slide put the plough's three lines over him and under the pad at every size, for 47 orders. *When a clamp can move a
+  thing, check what it moves it onto.*
+- **A short phone on its side has one plate of room over his head** (order 60): the pad lifts him to about a third of the way down so the
+  ground ahead is clear of its buttons (ADR 0043), and at 667 x 375 a sign's two lines reached under the bar at every level. *Size words
+  for the smallest screen the pad leaves, not the screen.*
+- **A browser profile that runs every level keeps the progress it makes** (order 60): the census ran the levels' routes one after another
+  in one profile, so by line 2 the runes were lit and the bar was wider; the sound button went into the notch only then. A player who comes
+  back has that bar. *Look at the screens a returning player has, not only a first visit's.*
+- **A stepped picture on a touch screen has no room for the pad** (order 60): the camera frames once before the pad is up, and a phone lays
+  the page out again when it comes; `tools/links.ts` photographed stepped addresses without that, so a fault the census measured (with
+  `__game.layout()`) did not show in its picture. *Lay a stepped page out again before photographing it as a phone shows it.*
+- **The Pi's font is the widest the game is seen in** (order 60): `system-ui` at 600 is DejaVu Sans Bold here, wider than San Francisco
+  or Roboto; a line measured here runs off where it would not on a phone. Measure for the widest and break by the phone's own measure.
+- **A relative path is relative to whoever writes it** (order 60): Firefox's `--screenshot` with a relative path wrote nothing, and a
+  script that changed directory first put its folders inside the repository. *Hand tools absolute paths.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

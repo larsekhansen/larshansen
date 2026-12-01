@@ -241,7 +241,7 @@ does with its words, in feel's file (`render/say.ts`); the kit's bubble and the 
 - **The bar on a short phone on its side** keeps its sound button out of a notch: in a level of line 2 at 667 x 375, the slots and gaps a
   little narrower.
 - **Held**: `game/frame.test.ts` (on the walk it already made) holds every sign's, boss's and his own words at 360 and 390 upright and
-  667 on its side, every pixel ratio those phones have, with and without a notch, on the screen, under the bar, clear of the pad and of
+  667 on its side (a pixel ratio of 3 upright, 2 on its side), with and without a notch, on the screen, under the bar, clear of the pad and of
   him; `render/say.test.ts` every line of the game at each phone's width.
 
 Undoing them: `settle` and `besideBoss` in feel's file (and their two calls in `main.ts`), the place's name's `keep`, the last rule of

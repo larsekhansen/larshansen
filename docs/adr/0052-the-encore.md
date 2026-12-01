@@ -119,3 +119,6 @@ What is now decided, and how it is undone:
   crests and in swags while glammed; the roof's front a valance with chrome rails; road cabinets with aluminium edges and ball corners;
   par cans on yokes with chrome rings. The park round it stays the calm side's: its trees and the ruin's wall in the props kit's manner,
   Bjørvika's towers as the Barcode's row with their windows lit after dusk. Each a piece kept and copied (ADR 0036).
+- **Order 60, the crowd on a jetty**: upright, with the water mirror under them, the crowd read as standing in the water. They stand on a
+  low jetty along the near side, the gangway's own planks on piles into the water (`jetty` in `levels/encore.ts`): drawn only, under the
+  deck's line, no box, nothing he meets; kept and copied. Undo: take the `jetty` line out of `crowd()`.
