@@ -97,8 +97,8 @@ export const platesOf = (p: Placed, measure: (t: string) => number, plateH: numb
  * fitted across already). Clear already: where they were. Else lowered to four pixels under the bar's foot, as far as their foot
  * stays over his head (`him`, his box on the screen). Where that is not far enough (a short phone on its side, where the pad lifts
  * him up the screen and two lines over his head reach the bar), they stand beside him from four pixels under the bar down, fitted
- * again to the room between him and the screen's edge, clear of the pad's controls (`keepOff`): behind him (`facing` the way he
- * faces) where that has the room, else ahead. Where neither has, as low as over his head goes.
+ * again to the room between him and the screen's edge, clear of the pad's controls (`keepOff`): on the side of who speaks where that
+ * has the room (under it, behind him: `facing` the way he faces), else the other. Where neither has, as low as over his head goes.
  */
 export function placed(at: Placed, measure: (t: string) => number, plateH: number, a: Across, him: Box, facing: number, keepOff: readonly Box[] = []): Placed {
   const plates = platesOf(at, measure, plateH, a);
@@ -108,7 +108,10 @@ export function placed(at: Placed, measure: (t: string) => number, plateH: numbe
   if (him.y0 - at.foot >= want) return { ...at, foot: at.foot + want };
   const left = PLATE_EDGE + a.left;
   const right = a.w - PLATE_EDGE - a.right;
-  for (const side of facing > 0 ? [-1, 1] : [1, -1]) {
+  // On the side of who speaks (the sign, the mound), so the words go with it; under it, behind him.
+  const mid = (him.x0 + him.x1) / 2;
+  const first = Math.abs(at.cx - mid) > 4 ? Math.sign(at.cx - mid) : facing > 0 ? -1 : 1;
+  for (const side of [first, -first]) {
     const x0 = side < 0 ? left : him.x1 + 4;
     const x1 = side < 0 ? him.x0 - 4 : right;
     if (x1 - x0 < measure("nine lett") + PLATE_PAD) continue;

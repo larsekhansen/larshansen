@@ -217,3 +217,32 @@ are easy to undo:
 
 Undoing them: `near` and `seed` in a level's sky; the line in feel's `invasion` hook that calls `snowBehind`; Nordmarka's `sky`;
 Østensjøvannet's `under`; the `oldLayer` line in Gamlebyen's `UNDER.things`; each with its line in the test's `HELD`.
+
+## Amended by order 60: every word on the screen
+
+Every word the game shows in play was put on the screen at five phone sizes, upright and on its side, in both languages, with and
+without a notch, and measured (`apps/viking/tools/words.ts`, `apps/viking/tools/review/o60/`). The kit's bubble draws each line of a
+bubble as a plate of its own, centred over who speaks and slid along to stay on the screen; it never breaks a line, so a line wider than
+the screen ran off its edge (Gamle Oslo's first sign at 390 wide, and 21 more, upright). On a short phone on its side the pad lifts him
+to about a third of the way down (this ADR's room for the buttons), and two lines over his head reached under the bar. What the page now
+does with its words, in feel's file (`render/say.ts`); the kit's bubble and the front page are as they were:
+
+- **A line too wide for the screen is broken** into as few lines as fit, never inside a word, at the end of a sentence where it can, else
+  where the lines come out most even; measured in the bubble's own font, so a phone's narrower font breaks fewer. Every word is as it is
+  written, in its order; a line that fits is left whole.
+- **Clear of the bar**: a stack whose top line would stand under the bar is lowered to just under it over his head; where that is not far
+  enough, it stands beside him, on the side of who speaks where it has the room, from just under the bar down, fitted again to the room beside him and
+  clear of the pad's controls.
+- **A boss's words** stand where they always have (beside its head on the side away from him) when that is clear of him, its head, the
+  pad and the bar; else on his side, over its head, high under the bar, the same with each line broken to half the screen, or beside him;
+  the first clear, and where it stood the frame before while that stays clear.
+- **The place's name keeps off a bubble**: it stands under the bar instead, or waits until the words have gone (for him and what he meets
+  it still goes).
+- **The bar on a short phone on its side** keeps its sound button out of a notch: in a level of line 2 at 667 x 375, the slots and gaps a
+  little narrower.
+- **Held**: `game/frame.test.ts` (on the walk it already made) holds every sign's, boss's and his own words at 360 and 390 upright and
+  667 on its side, every pixel ratio those phones have, with and without a notch, on the screen, under the bar, clear of the pad and of
+  him; `render/say.test.ts` every line of the game at each phone's width.
+
+Undoing them: `settle` and `besideBoss` in feel's file (and their two calls in `main.ts`), the place's name's `keep`, the last rule of
+`styles.css`.
