@@ -8,7 +8,7 @@ import type { Body, Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import * as G from "@larshansen/pixelkit/swatches/ruins";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { EDGE, custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
+import { EDGE, custom, drawProp, hash, tile as textured, type Grain, type Piece as GroundPiece } from "../alive/ground";
 import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, tone, type Stuff } from "../alive/props";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { keepBoxes, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
@@ -824,6 +824,9 @@ function lastLongship(t: number) {
  * Under the old town and the harbour on an upright screen (order 45): its stones and roots, darkening; order 46: the earth to dark wet
  * earth, the harbour's water to its deep with its depth strips.
  */
+const IN_GROUND = inTheGround({ stone: PALETTE.rock, root: mix(PALETTE.woodDark, INK, 0.3), every: 64 });
+/** Columns with the harbour over their ground: no old town's layer under them. */
+const WET = Array.from(MAP[0], (_, c) => MAP.some((row) => row[c] === "~"));
 const UNDER = {
   letters: "#~",
   from: 2,
@@ -831,8 +834,44 @@ const UNDER = {
   dark: "#0d0f18",
   most: 0.85,
   deep: { "#": [mix(G.earth, INK, 0.38)], "~": DEEP_WATER },
-  things: inTheGround({ stone: PALETTE.rock, root: mix(PALETTE.woodDark, INK, 0.3), every: 64 })
+  things(c: number, d: number, x: number, y: number) {
+    IN_GROUND(c, d, x, y);
+    // Order 58: the medieval town's own layer under the old town's ground, three tiles down, a tile at a time.
+    if (d === 3 && !WET[c]) drawProp(oldLayer(hash(c >> 2, 7, 5, 61) < 0.3 ? 1 : hash(c, 11, 5, 61) < 0.12 ? 2 : 0, c % 3), x, y + 4, TILE);
+  }
 };
+/**
+ * The medieval town under the old town (order 58), what Gamlebyen's ground truly holds: a layer darker than the earth over it, with
+ * charcoal, bone and a sherd of pot in it and a line of sand under it; for four tiles now and then a course of old foundation stones,
+ * fieldstones in two rows, dull and buried (the stones that rise are pale and stand in the lane); once in a while a wooden pile's stump.
+ * `kind` 0 the layer, 1 the stones, 2 a pile; `k` which of three, so no two neighbours are alike. Kept.
+ */
+function oldLayer(kind: number, k: number): GroundPiece {
+  return custom(`gb old layer ${kind} ${k}`, TILE, 22, (x, y) => {
+    const soil = mix(G.earth, INK, 0.22);
+    if (y === 21) return mix(G.earth, G.mortar, 0.3);
+    if (y === 0) return mix(soil, INK, 0.2);
+    if (kind === 1 && y >= 5 && y <= 18) {
+      // Two rows of fieldstones, the upper staggered half a stone: each rounded at its corners, lit on its top left, shaded under.
+      const row = y < 12 ? 0 : 1;
+      const top = row ? 12 : 5;
+      const sx = (x + k * 16 + (row ? 4 : 0)) % 8;
+      const sy = y - top;
+      const corner = (sx === 0 || sx === 6) && (sy === 0 || sy === 6);
+      if (sx === 7 || sy === 7 || corner) return mix(G.mortar, soil, 0.6);
+      if (sy === 0 || sx === 0) return mix(G.stone, soil, 0.2);
+      if (sy >= 5 || sx === 6) return mix(G.stoneDark, soil, 0.35);
+      return mix(G.stoneDark, soil, 0.12);
+    }
+    // A pile's stump: the old timber driven down, lit on its left, its top rotted ragged.
+    if (kind === 2 && x >= 6 && x <= 9 && y >= 2 + (x % 2)) return x === 6 ? mix(G.timberLight, soil, 0.35) : mix(G.timberDark, soil, 0.2);
+    const h = hash(k * 17 + x, y, 9, 62);
+    if (h < 0.03) return mix(INK, soil, 0.3);
+    if (h < 0.045) return mix(G.mortar, soil, 0.35);
+    if (h < 0.055 && x < 15) return mix(G.cloth, soil, 0.55);
+    return soil;
+  });
+}
 /** The last longship's mooring (order 46): a chain from under its bow down into the harbour's dark, its links lit on their left. */
 const CHAIN = custom("gb mooring", 22, 170, (x, y) => {
   const cx = Math.round(17 - y * 0.08 + Math.sin(y * 0.045) * 1.5);
