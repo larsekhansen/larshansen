@@ -1,14 +1,14 @@
-import { box, layerWorldX } from "@larshansen/pixelkit/backdrop";
+import { layerWorldX } from "@larshansen/pixelkit/backdrop";
 import { TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
-import { ENEMY, INK, LAND, METAL, PALETTE, WHITE } from "@larshansen/pixelkit/palette";
+import { ENEMY, INK, LAND, METAL, PALETTE, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { DECK, custom, drawProp, tile as textured, type Grain } from "../alive/ground";
+import { DECK, custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { keptStrips, seen } from "@larshansen/pixelkit/kept";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { mirrorBall } from "../alive/invasion";
-import { STEEL, lamp, pool, prop, dot, box as pbox, tone, type Stuff } from "../alive/props";
+import { STEEL, lamp, pool, prop, railing, dot, box as pbox, tone, type Stuff } from "../alive/props";
 import { ENCORE as WORDS, ENCORE_FACES } from "../game/story";
 import { LOKI_STEPS, lokiBoss, type Loki, type LokiDef } from "../game/loki";
 import { encoreMusic, shoutFrom } from "../game/tune";
@@ -111,36 +111,182 @@ const ekeberg = () =>
     }
   });
 
-/** Bjørvika's tall slim towers to the west, seen over the park, a window lit here and there. */
+/**
+ * Bjørvika's tall slim towers to the west, seen over the park (order 59: they were flat boxes with a lit edge): the Barcode's row,
+ * each its own, a piece painted once and copied: glass in floor bands with its mullions and a sky's sheen high on its left, white
+ * panels in a bar code of slots, or dark stone with deep-set windows; a roof's plant on top; the panes lit after dusk, about half,
+ * the same ones every night (`drawFar`). Where they stood, as tall and as wide, at the same parallax.
+ */
 function mid() {
   for (let k = 0; k < 9; k++) {
     const wx = 120 + k * 46;
     const x = Math.round(wx - view.camX * 0.2);
     const w = 18 + ((k * 7) % 10);
     const h = 58 + ((k * 37) % 46);
-    const top = ground - 24 - h;
-    const c = mix(LAND.farHills, k % 2 ? "#7a8494" : "#8e96a2", 0.55);
-    box(x, top, w, h + 24, c);
-    box(x, top, 2, h + 24, mix(c, WHITE, 0.12));
-    for (let y = top + 6; y < ground - 28; y += 7) if ((k + y) % 3 === 0) box(x + 4 + ((y >> 3) % 3) * 4, y, 2, 2, mix(c, INK, 0.25));
+    drawFar(barcode(k, w, h + 24), x, ground);
   }
   void layerWorldX;
 }
 
-/** The park's trees behind the stage, round crowns of lime and maple, and the ruin's low wall of grey stone. */
+/** One of Bjørvika's towers, `w` x `h` from its foot, by its place in the row. */
+const barcode = (k: number, w: number, h: number) =>
+  farPiece(`encore barcode ${k}`, w, h, (b) => {
+    const base = mix(LAND.farHills, k % 2 ? "#7a8494" : "#8e96a2", 0.55);
+    const kind = [0, 1, 2, 1, 0, 2, 1, 0, 1][k];
+    const glass = mix(base, "#5d7088", 0.35);
+    const top = h - ((k * 5) % 4);
+    if (kind === 0) {
+      // Glass: floor bands every seven rows, mullions every three columns, the sky's sheen down its upper left.
+      b.fill(0, w, 1, top, glass);
+      for (let u = 1; u <= top; u++)
+        for (let x = 0; x < w; x++) {
+          const sheen = x + (top - u) * 0.35 < w * 0.45 && u > top * 0.45;
+          if (u % 7 === 0) b.dot(x, u, darker(glass, 0.22));
+          else if (x % 3 === 0) b.dot(x, u, darker(glass, 0.12));
+          else if (sheen) b.dot(x, u, lighter(glass, 0.14));
+        }
+      for (let u = 4; u < top - 3; u += 7) for (let x = 1; x < w - 1; x += 3) if ((x * 5 + u * 3 + k) % 9 === 0) b.pane(x, 2, u, u + 1, darker(glass, 0.3));
+    } else if (kind === 1) {
+      // White panels in a bar code: dark slots of three widths, a few panels' worth apart, floor by floor.
+      const panel = lighter(base, 0.32);
+      b.fill(0, w, 1, top, panel);
+      const slots: number[] = [];
+      for (let x = 1, n = k; x < w - 1; n++) {
+        const sw = 1 + ((n * 7) % 3);
+        slots.push(x, sw);
+        x += sw + 2 + ((n * 3) % 3);
+      }
+      for (let u = 3; u < top - 2; u++) {
+        if (u % 6 === 0) continue;
+        for (let i = 0; i < slots.length; i += 2) b.fill(slots[i], Math.min(slots[i + 1], w - 1 - slots[i]), u, u, darker(base, 0.25));
+      }
+      for (let u = 4; u < top - 3; u += 6) for (let i = 0; i < slots.length; i += 2) if ((i + u + k) % 7 === 0) b.pane(slots[i], Math.min(slots[i + 1], w - 1 - slots[i]), u, u + 2, darker(base, 0.25));
+      b.fill(0, 1, 1, top, lighter(panel, 0.1));
+    } else {
+      // Dark stone, deep-set windows in rows, lit on their left reveal.
+      const stone = darker(base, 0.18);
+      b.fill(0, w, 1, top, stone);
+      for (let u = 4; u < top - 3; u += 5)
+        for (let x = 2; x < w - 2; x += 4) {
+          b.fill(x, 2, u, u + 2, darker(stone, 0.3));
+          b.dot(x - 1, u + 1, lighter(stone, 0.08));
+          if ((x * 3 + u + k) % 5 === 0) b.pane(x, 2, u, u + 2, darker(stone, 0.3));
+        }
+    }
+    // Lit down its left edge, shaded down its right, as every far piece.
+    b.fill(0, 1, 1, top, lighter(base, 0.18));
+    b.fill(w - 1, 1, 1, top, darker(base, 0.14));
+    // The roof: a parapet and a plant room set back.
+    b.fill(0, w, top, top, lighter(base, 0.3));
+    const pw = Math.max(4, Math.round(w * 0.4));
+    b.fill(Math.round((w - pw) / 2), pw, top + 1, Math.min(h, top + 3), darker(base, 0.1));
+  });
+
+/**
+ * The park's trees behind the stage (order 59: rounds of two greens on a bar): limes and maples, each one piece painted once and
+ * copied, its crown of leaf clumps lit from the top left with gaps where the evening shows through, a trunk forking into it, its
+ * bark lit on its left. Where the trees stood, as large.
+ */
+const LEAVES = [mix(PALETTE.grassDark, INK, 0.3), PALETTE.grassDark, mix(PALETTE.grassDark, PALETTE.grass, 0.45), mix(PALETTE.grassDark, PALETTE.grass, 0.8)];
+const BARK = [mix(PALETTE.woodDark, INK, 0.35), PALETTE.woodDark, mix(PALETTE.woodDark, PALETTE.wood, 0.3)];
+const parkTree = (k: number, r: number) =>
+  farPiece(`encore park tree ${k}`, 2 * r + 12, 2 * r + 34, (b) => {
+    const w = 2 * r + 12;
+    const cx = r + 6;
+    // The crown's foot, counted up from the piece's foot (the trunk's), as the old drawing stood it.
+    const foot = 30;
+    const clumps: [number, number, number][] = [];
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2.4 + k;
+      const d = i === 0 ? 0 : r * (0.42 + 0.12 * Math.sin(k + i));
+      clumps.push([cx + Math.round(Math.cos(a) * d), foot + r + Math.round(Math.sin(a) * d * 0.8), Math.round(r * (i === 0 ? 0.72 : 0.48 + 0.08 * Math.cos(i * 1.7 + k)))]);
+    }
+    // The trunk, and two limbs up into the crown.
+    for (let u = 1; u <= foot + r; u++) {
+      const tw = u < foot ? 3 : 2;
+      for (let i = 0; i < tw; i++) b.dot(cx - 1 + i, u, BARK[i === 0 ? 2 : i === tw - 1 ? 0 : 1]);
+    }
+    for (let i = 0; i < r * 0.7; i++) {
+      b.dot(cx - 1 - Math.round(i * 0.6), foot + 4 + i, BARK[1]);
+      b.dot(cx + 1 + Math.round(i * 0.5), foot + 6 + i, BARK[0]);
+    }
+    // The clumps, back to front: each pixel's tone by the light from the top left on its clump, with the leaves' grain.
+    const shade = new Map<number, number>();
+    for (const [x0, u0, rr] of clumps)
+      for (let x = x0 - rr; x <= x0 + rr; x++)
+        for (let u = u0 - rr; u <= u0 + rr; u++) {
+          const dx = x - x0;
+          const du = u - u0;
+          const d2 = dx * dx + du * du;
+          if (d2 > rr * rr) continue;
+          // A ragged edge: the outermost ring has gaps.
+          if (d2 > (rr - 1.5) * (rr - 1.5) && hash(k, x, u, 7) < 0.35) continue;
+          const lit = (-dx * 0.6 + du * 0.8) / rr;
+          let t = lit > 0.5 ? 3 : lit > 0.05 ? 2 : lit > -0.45 ? 1 : 0;
+          const g = hash(k, x >> 1, u >> 1, 11);
+          if (g < 0.18 && t > 0) t--;
+          else if (g > 0.86 && t < 3) t++;
+          shade.set(x * 1000 + u, t);
+        }
+    for (const [key, t] of shade) b.dot(Math.floor(key / 1000), key % 1000, LEAVES[t]);
+    // Here and there the evening shows through the crown.
+    for (let i = 0; i < 5; i++) {
+      const x = cx - r + 4 + Math.floor(hash(k, i, 3) * (2 * r - 8));
+      const u = foot + 6 + Math.floor(hash(k, i, 5) * (2 * r - 10));
+      if (shade.has(x * 1000 + u) && shade.has((x + 1) * 1000 + u)) {
+        b.dot(x, u, LEAVES[0]);
+        b.dot(x + 1, u + 1, LEAVES[0]);
+      }
+    }
+    void w;
+  });
+
+/**
+ * The ruin's low wall of grey stone along the park (order 59: blocks of two greys): the medieval town's walls as the park keeps them,
+ * fieldstones of the front page's ruined stone laid in their mortar, each lit on its upper left, moss on the top course; now and then
+ * a pier standing higher with the spring of an arch. A piece a stretch, painted once, copied along the layer.
+ */
+const RUIN_W = 96;
+const ruin = (k: number) =>
+  farPiece(`encore ruin ${k}`, RUIN_W, 30, (b) => {
+    const pier = k % 3 === 1 ? 20 + (k % 5) * 3 : -1;
+    const high = (x: number) => (pier >= 0 && x >= pier && x < pier + 14 ? 26 - Math.max(0, x - pier - 9) * 2 : 12 - ((x * 7 + k) % 9 === 0 ? 1 : 0));
+    for (let x = 0; x < RUIN_W; x++) b.fill(x, 1, 1, high(x), STONE.mortar);
+    // The stones: courses of three or four rows, each stone its own width, staggered by a hash of its place.
+    for (let row = 0; row < 7; row++) {
+      const u0 = 1 + row * 4;
+      for (let x = -((row * 5 + k) % 7); x < RUIN_W; ) {
+        const sw = 4 + Math.floor(hash(k, row, x, 3) * 6);
+        const sh = 3 + (hash(k, row, x, 9) < 0.3 ? 1 : 0);
+        const tone = hash(k, row, x, 5);
+        const face = tone < 0.33 ? STONE.dark : tone < 0.8 ? STONE.base : STONE.light;
+        for (let i = 1; i < sw; i++)
+          for (let j = 0; j < sh - 1; j++) {
+            const xx = x + i;
+            const uu = u0 + j;
+            if (xx < 0 || xx >= RUIN_W || uu > high(xx)) continue;
+            b.dot(xx, uu, i === 1 || j === sh - 2 ? lighter(face, 0.12) : j === 0 || i === sw - 1 ? darker(face, 0.1) : face);
+          }
+        x += sw;
+      }
+    }
+    // Moss along the top, a tuft of grass at the foot now and then.
+    for (let x = 0; x < RUIN_W; x++) {
+      if (hash(k, x, 1) < 0.55) b.dot(x, high(x), STONE.moss);
+      if (hash(k, x, 2) < 0.12) b.fill(x, 1, 1, 2, PALETTE.grassDark);
+    }
+  });
+
+/** The park's trees behind the stage and the ruin's low wall in front of their trunks. */
 function near() {
   for (let k = 0; k < 7; k++) {
     const x = Math.round(30 + k * 110 - view.camX * 0.4);
     const r = 16 + ((k * 5) % 7);
-    const cy = ground - 26 - r;
-    for (let dy = -r; dy <= r; dy += 2) {
-      const half = Math.round(Math.sqrt(r * r - dy * dy));
-      box(x - half, cy + dy, half * 2, 2, dy < -r / 3 ? mix(PALETTE.grassDark, PALETTE.grass, 0.45) : PALETTE.grassDark);
-    }
-    box(x - 1, cy + r - 2, 3, 30, PALETTE.woodDark);
+    const t = parkTree(k, r);
+    drawFar(t, x - (r + 6), ground + 2);
   }
   const wall = Math.round(-view.camX * 0.4);
-  for (let x = wall; x < view.w; x += 6) box(x, ground - 14, 5, 12, x % 12 ? "#8e8a84" : "#7c7872");
+  for (let x = wall, k = 0; x < view.w; x += RUIN_W, k++) drawFar(ruin(k % 6), x, ground - 1);
 }
 
 // --- The stage -----------------------------------------------------------------------------------------------------------
@@ -150,6 +296,8 @@ const X1 = STAGE.c1 * TILE;
 /** The roof's truss, high over the deck; and the backdrop's top. */
 const ROOF = ground - 7 * TILE;
 const CURTAIN = "#16131a";
+/** The stage's chrome (the glamour's metal, order 59): a rail, a can's ring, darkest first. */
+const CHROME = ["#4a4852", "#7d7b86", "#b4b2bc", "#e2e0ea"];
 
 /** A tower of truss: two chords and the zigzag between them, lit on the left. */
 function tower(x: number, top: number, bottom: number) {
@@ -173,10 +321,25 @@ function roofTruss(x0: number, x1: number, y: number) {
     }
   });
 }
-/** The roof: black canvas over the truss, its edge lit. */
+/**
+ * The roof's front (order 59: a flat band of black with a lit line): a valance of the curtain's cloth in short pleats over the truss,
+ * a chrome rail along its top and its foot; while the glamour is on, sequins in swags along it. One piece each way, copied.
+ */
+const valance = (glam: boolean) =>
+  custom(`encore valance ${glam}`, X1 - X0 + 16, 10, (x, y) => {
+    if (y === 0) return x % 9 === 3 ? CHROME[3] : CHROME[2];
+    if (y === 9) return x % 7 === 0 ? CHROME[2] : CHROME[1];
+    if (y === 8) return CHROME[0];
+    const f = x % 6;
+    if (glam) {
+      // Swags: a sagging line of sequins every 48 pixels, their glints white now and then.
+      const sag = 2 + Math.round(4 * Math.sin((Math.PI * (x % 48)) / 48));
+      if (y === sag && (x + y) % 2 === 0) return hash(x, y, 13) < 0.2 ? "#f2eaff" : SEQUINS[(x * 5) % 5];
+    }
+    return VELVET[f === 0 ? 3 : f < 3 ? 2 : f < 5 ? 1 : 0];
+  });
 function roof() {
-  R(X0 - 8, ROOF - 10, X1 - X0 + 16, 10, CURTAIN);
-  R(X0 - 8, ROOF - 10, X1 - X0 + 16, 1, mix(CURTAIN, WHITE, 0.15));
+  drawProp(valance(glammed()), X0 - 8, ROOF - 10, X1 - X0 + 16);
 }
 
 /** A speaker stack: two cabinets, their grilles, a horn, the steel corners; its top is the "=" letter's (the paint's). */
@@ -184,19 +347,49 @@ function stack(c: number) {
   const x = c * TILE;
   const top = TOPS * TILE + 4;
   const h = ground - top;
-  prop("speaker stack", [CAB], `${h}`, 2 * TILE, h, x, top, (g) => {
-    pbox(g, 0, 0, 2 * TILE, h, tone(CAB, 1));
-    for (const y0 of [0, Math.floor(h / 2)]) {
-      pbox(g, 0, y0, 2 * TILE, 1, tone(CAB, 0));
-      pbox(g, 0, y0 + 1, 1, Math.floor(h / 2) - 1, tone(CAB, 3));
-      // The grille: a mesh of dots over the cone.
-      for (let yy = y0 + 3; yy < y0 + Math.floor(h / 2) - 2; yy++) for (let xx = 3; xx < 2 * TILE - 3; xx++) if ((xx + yy) % 2 === 0) dot(g, xx, yy, GRILLE);
-      // Its steel corners.
-      for (const [cx, cy] of [[0, y0], [2 * TILE - 2, y0]]) pbox(g, cx, cy, 2, 2, mix(METAL.rail, INK, 0.2));
+  // Order 59: road cabinets as a touring band's are, where they were two boxes with a dotted grille: black tolex with its grain,
+  // aluminium edges lit on the left and along the top, ball corners, a recessed handle, the cone's rim showing through a perforated
+  // grille with its sheen, the horn's flare in the top cabinet. Their tops are the map's (the "=" letter, painted).
+  prop("speaker stack", [CAB, STEEL], `${h} road`, 2 * TILE, h, x, top, (g) => {
+    const W = 2 * TILE;
+    const half = Math.floor(h / 2);
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < W; xx++) dot(g, xx, yy, hash(xx, yy, 21) < 0.18 ? tone(CAB, 2) : tone(CAB, 1));
+    for (const y0 of [0, half]) {
+      const ch = y0 === 0 ? half : h - half;
+      // Aluminium edges: the top and the left lit, the right and the foot in shade.
+      pbox(g, 0, y0, W, 1, tone(STEEL, 3));
+      pbox(g, 0, y0 + ch - 1, W, 1, tone(STEEL, 0));
+      pbox(g, 0, y0, 1, ch, tone(STEEL, 2));
+      pbox(g, W - 1, y0, 1, ch, tone(STEEL, 1));
+      // Ball corners.
+      for (const [cx, cy] of [[0, y0], [W - 2, y0], [0, y0 + ch - 2], [W - 2, y0 + ch - 2]]) {
+        pbox(g, cx, cy, 2, 2, tone(STEEL, 1));
+        dot(g, cx, cy, tone(STEEL, 3));
+      }
+      // The grille: a perforated sheet over the cone, a sheen down its left, the cone's rim showing through.
+      const gx0 = 3;
+      const gx1 = W - 3;
+      const gy0 = y0 + 3;
+      const gy1 = y0 + ch - 3;
+      const mx = (gx0 + gx1) / 2;
+      const my = (gy0 + gy1) / 2;
+      const rr = Math.min(gx1 - gx0, gy1 - gy0) / 2 - 1;
+      for (let yy = gy0; yy < gy1; yy++)
+        for (let xx = gx0; xx < gx1; xx++) {
+          const d = Math.hypot(xx + 0.5 - mx, yy + 0.5 - my);
+          const rim = Math.abs(d - rr) < 0.8;
+          if ((xx + yy) % 2 === 0) dot(g, xx, yy, xx - gx0 < 2 ? mix(GRILLE, METAL.rail, 0.25) : rim ? tone(CAB, 3) : GRILLE);
+          else if (rim) dot(g, xx, yy, tone(CAB, 2));
+        }
+      // A recessed handle on its side.
+      pbox(g, W - 4, y0 + Math.floor(ch / 2) - 1, 2, 3, tone(CAB, 0));
+      dot(g, W - 4, y0 + Math.floor(ch / 2) - 1, tone(STEEL, 2));
     }
-    // A horn in the top cabinet.
-    pbox(g, 10, 4, 12, 3, tone(CAB, 0));
-    pbox(g, 11, 5, 10, 1, tone(CAB, 2));
+    // A horn's flare in the top cabinet, over the grille.
+    pbox(g, 9, 3, 14, 4, tone(CAB, 0));
+    pbox(g, 10, 4, 12, 2, tone(CAB, 1));
+    pbox(g, 13, 4, 6, 2, tone(CAB, 2));
+    pbox(g, 15, 5, 2, 1, tone(STEEL, 2));
   });
 }
 /** The top of a speaker stack, for the "=" letter: the cabinet's lid, the paint goes on it. */
@@ -207,6 +400,12 @@ function stackTop(x: number, y: number) {
 
 /** A light on the roof truss: its black can, its lens in its colour; and its beam down onto the deck, sweeping slowly. */
 const LENSES = [ENEMY.hotPink, ENEMY.white, ENEMY.magenta, ENEMY.magenta, ENEMY.white, ENEMY.hotPink];
+/** A par can on its yoke: 7 x 7 from the truss's foot; the lens (3 x 2, its colour the show's) is drawn over its mouth. */
+const CAN = custom("encore par can", 7, 7, (x, y) => {
+  const rows = ["..YYY..", ".Y...Y.", "lbbbbbd", "lbbbbbd", "lbbbbbd", "lcbbbcd", "lc...cd"];
+  const k = rows[y][x];
+  return k === "." ? null : k === "Y" ? CHROME[1] : k === "l" ? "#3a3640" : k === "d" ? "#0e0d10" : k === "c" ? CHROME[3] : "#1d1a21";
+});
 const CANS = [18, 22, 26, 34, 38, 42];
 function lights(v: View) {
   const p = plainness();
@@ -214,7 +413,8 @@ function lights(v: View) {
   CANS.forEach((c, k) => {
     const x = c * TILE + 4;
     const y = ROOF + 7;
-    R(x - 2, y, 5, 5, "#0e0d10");
+    // Order 59: a par can on its yoke from the truss's foot, its body lit on the left, a chrome ring round the lens (it was a black square).
+    drawProp(CAN, x - 3, y - 1, 7);
     const colour = mix(LENSES[k], "#fff4dc", p);
     R(x - 1, y + 4, 3, 2, colour);
     // The beam: a slow sweep (none with reduced motion, nor once the stage is plain or before the show), down to the deck.
@@ -311,13 +511,33 @@ function ball(v: View) {
  * are lights after dark, each its own small rectangle.
  */
 const SEQUINS = [mix(CURTAIN, ENEMY.purple, 0.45), mix(CURTAIN, ENEMY.purple, 0.45), mix(CURTAIN, ENEMY.hotPink, 0.45), mix(CURTAIN, ENEMY.purple, 0.6), mix(CURTAIN, ENEMY.hotPink, 0.45), "#f2eaff", ENEMY.hotPink];
+/**
+ * The backdrop's cloth (order 59: it was stripes of two near-blacks): velvet hung in folds ten pixels apart, each fold lit along its
+ * crest from the left and deep in its trough, the hem darker; the same cloth plain or glammed. Dark, so he, Loki and every tell
+ * read on it as before. One piece, copied.
+ */
+const VELVET = ["#0f0c12", CURTAIN, "#211b26", "#2e2634"];
+const FOLD = [3, 2, 2, 2, 1, 1, 0, 0, 1, 2];
+const cloth = (key: string, w: number, h: number) =>
+  custom(key, w, h, (x, y) => {
+    const t = FOLD[x % 10];
+    if (y >= h - 3) return VELVET[Math.max(0, t - 1)];
+    // Gathered under the truss: the first rows' folds a pixel narrower.
+    if (y < 2 && x % 10 === 9) return VELVET[0];
+    return VELVET[t];
+  });
+/** While the glamour is on: sequins thick on the folds' crests where the light catches them, sparse in the troughs, and swags of them under the bulbs. */
+const SPANGLES = custom("encore spangles", X1 - X0, ground - ROOF - 10, (x, y) => {
+  const crest = FOLD[x % 10] >= 2;
+  const n = hash(x, y, 31);
+  const swag = y === 6 + Math.round(9 * Math.sin((Math.PI * (x % 64)) / 64)) && (x + y) % 2 === 0;
+  if (!swag && n > (crest ? 0.11 : 0.025)) return null;
+  const c = SEQUINS[Math.floor(hash(x, y, 33) * SEQUINS.length)];
+  return c;
+});
 function sequins() {
   if (!glammed()) return;
-  const top = ROOF + 8;
-  keptStrips("sequins", X0, top, X1 - X0, ground - top, () => {
-    for (let y = top; y < ground - 2; y++)
-      for (let x = X0 + 1; x < X1 - 1; x++) if ((x * 37 + y * 101 + ((x * y) % 7)) % 31 === 0) R(x, y, 1, 1, SEQUINS[(x * 13 + y * 7) % SEQUINS.length]);
-  });
+  drawProp(SPANGLES, X0, ROOF + 8, X1 - X0);
 }
 /** Where the marquee's bulbs hang: a row under the neon along the stage's mouth, every fourteen pixels. */
 const BULB_Y = ROOF + 16;
@@ -340,8 +560,8 @@ function marquee() {
 
 /** The back of the stage: the backdrop curtain in folds, the roof, the towers, the truss, the lights, the ball. */
 function stageBack(v: View) {
-  // The backdrop: dark curtain in folds from the truss to the deck.
-  for (let x = X0; x < X1; x += 4) R(x, ROOF + 7, 4, ground - ROOF - 7, (x >> 2) % 2 ? CURTAIN : mix(CURTAIN, WHITE, 0.05));
+  // The backdrop: velvet in folds from the truss to the deck (order 59).
+  drawProp(cloth("encore backdrop", X1 - X0, ground - ROOF - 7), X0, ROOF + 7, X1 - X0);
   sequins();
   neon(v);
   marquee();
@@ -355,8 +575,62 @@ function stageBack(v: View) {
 
 /** In front: the stage's front edge (its skirt over the pontoon) and the right wing's curtain, which he goes out behind. */
 function stageFront() {
-  R(X1 + 8, ROOF + 7, 2 * TILE - 8, ground - ROOF - 7, CURTAIN);
-  for (let y = ROOF + 7; y < ground; y += 6) R(X1 + 9, y, 1, 4, mix(CURTAIN, WHITE, 0.08));
+  // Order 59: the wing's velvet in its folds, as the backdrop's (it was a flat black with dashes).
+  drawProp(cloth("encore wing", 2 * TILE - 8, ground - ROOF - 7), X1 + 8, ROOF + 7, 2 * TILE - 8);
+  crowd();
+}
+
+/**
+ * The crowd (order 59: there was none, and his leaving line thanks one): Oslo come out on a summer evening, seen from behind on the
+ * bank in front of the water mirror, heads and shoulders under the stage's front edge. Woolly hats with a bobble, hoods, bare heads,
+ * a child on her father's shoulders; anoraks and wool in the calm side's colours. Nobody dances: they stand still (nothing of it
+ * moves, with motion or without), and never above the deck, so nothing of the play is behind them. A few pieces, copied.
+ */
+const CROWD_TOP = ground + 1;
+const COATS = ["#2e3a52", "#34503c", "#55565e", "#6e5a44", "#3e5470", "#4a3d4e", "#5e6a52"];
+const HAIR = ["#3a2a1e", "#6b5236", "#b59a64", "#8c8880", "#1f1b1a"];
+const HATS = ["#7a2e38", "#2f4f6a", "#c9c2b0", "#4c6b44", "#8a6a3a"];
+/** A row of the crowd, 128 wide: nine people, each a head (from behind) on shoulders, `top` rows down from the deck's line or more. */
+const audience = (k: number) =>
+  custom(`encore crowd ${k}`, 128, 30, (x, y) => {
+    let out: string | null = null;
+    for (let i = 0; i < 9; i++) {
+      const cx = 7 + i * 14 + Math.floor(hash(k, i, 1) * 5) - 2;
+      const dx = x - cx;
+      if (Math.abs(dx) > 6) continue;
+      // His head's top: 7 to 10 rows under the deck's line; a child on her father's shoulders over one in a row.
+      const head = 7 + Math.floor(hash(k, i, 2) * 4);
+      const child = i === (k * 4 + 2) % 9;
+      const kind = Math.floor(hash(k, i, 3) * 5);
+      const coat = COATS[Math.floor(hash(k, i, 4) * COATS.length)];
+      const hair = HAIR[Math.floor(hash(k, i, 6) * HAIR.length)];
+      const hat = HATS[Math.floor(hash(k, i, 5) * HATS.length)];
+      const dy = y - head;
+      const sy = head + 7;
+      let c: string | null = null;
+      if (y >= sy) {
+        // Shoulders and back, widening from the neck; lit on the left, in shade on the right.
+        const half = Math.min(6, 2 + (y - sy));
+        if (Math.abs(dx) <= half) c = dx === -half ? mix(coat, WHITE, 0.14) : dx >= half - 1 ? mix(coat, INK, 0.22) : coat;
+      } else if (dy >= 0 && Math.abs(dx) <= (dy === 0 || dy === 6 ? 1 : 2)) {
+        // The head from behind: a woolly hat (its band under it), a hood, or hair, lit on its upper left.
+        if (kind < 2 && dy < 4) c = dy === 3 ? mix(hat, INK, 0.28) : dx < 0 ? mix(hat, WHITE, 0.14) : hat;
+        else if (kind === 2) c = dx < 0 ? mix(coat, WHITE, 0.08) : mix(coat, INK, 0.12);
+        else c = dy === 0 || dx === -2 ? mix(hair, WHITE, 0.16) : hair;
+      } else if (kind < 2 && dy === -1 && dx === 0) c = mix(hat, WHITE, 0.25);
+      if (child && y < head && y >= head - 7 && Math.abs(dx) <= 1) {
+        // Her small head in a pale hat, her mittens either side on his hat's brim.
+        const cy = y - (head - 7);
+        c = cy < 2 ? "#c9c2b0" : cy === 2 ? "#9a8e78" : cy < 6 ? HAIR[2] : coat;
+      }
+      if (child && y === head + 1 && Math.abs(dx) === 3) c = "#c9c2b0";
+      if (c) out = c;
+    }
+    return out;
+  });
+function crowd() {
+  const x0 = X0 - 3 * TILE;
+  for (let x = x0, k = 0; x < X1 + 8; x += 128, k++) if (seen(x, x + 128)) drawProp(audience(k % 4), x, CROWD_TOP, 128);
 }
 
 // --- The park --------------------------------------------------------------------------------------------------------------
@@ -364,9 +638,8 @@ function stageFront() {
 function park() {
   // The old town's cast-iron lamp by the path (ADR 0051: of its place).
   lamp("old", 6 * TILE + 2, ground, 26);
-  // The gangway's rope rails, on posts.
-  for (const x of [11 * TILE + 2, 12 * TILE + 8, 13 * TILE + 14]) R(x, ground - 9, 2, 9, PALETTE.woodDark);
-  R(11 * TILE + 2, ground - 8, 3 * TILE + 14, 1, mix(PALETTE.wood, WHITE, 0.15));
+  // The gangway's rope rail on its posts: the props kit's (order 59: it was three bars and a line).
+  railing("rope", 11 * TILE + 2, 14 * TILE, ground - 9, 9, 22);
 }
 
 // --- The tiles -------------------------------------------------------------------------------------------------------------

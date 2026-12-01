@@ -57,7 +57,7 @@ export interface Expect {
   steps?: number;
   /** The states it stages, each checked once the page has drawn. */
   states: string[];
-  /** He is moved before the picture (`on`, `keys`, `auto`): his place is where that leaves him, not `x`. */
+  /** He is moved before the picture (`on`, `keys`, `auto`, or more than 20 steps): his place is where that leaves him, not `x`. */
   moves: boolean;
 }
 
@@ -123,9 +123,10 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
   const sky = p.get("sky") ?? undefined;
   if (sky !== undefined && !SKIES.includes(sky)) faults.push(`no sky "${sky}"`);
   const x = p.has("x") ? Number(p.get("x")) : undefined;
-  if (x !== undefined && !Number.isFinite(x)) faults.push(`x is not a number`);
   const steps = p.has("steps") ? Number(p.get("steps")) : undefined;
-  const moves = p.has("on") || p.has("keys") || p.has("auto");
+  if (x !== undefined && !Number.isFinite(x)) faults.push(`x is not a number`);
+  // A stepped address of more than a few steps moves him too where the level carries him (a sledge, a raft).
+  const moves = p.has("on") || p.has("keys") || p.has("auto") || (steps !== undefined && steps > 20);
   return { want: { page, level, x, sky, steps, states, moves }, faults };
 }
 

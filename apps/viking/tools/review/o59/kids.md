@@ -88,8 +88,11 @@ Holmenkollen's first commit (`1c87f37`).
     (ramp !== null && s.y + SHOT.h / 2 >= ramp && s.y + SHOT.h / 2 - s.vy <= ramp)
 
 A slope stops a shot only when the shot came down onto it this step. Tried on a scratch copy (`o59/mend/`): kid 5's snowballs fly
-and hurt; every other thrower as before (`vanish.ts`); `faults.test.ts` fails there, as it should. What the mend would change in
-the run files (the sloppy player on seeds 201 to 260 on the scratch copy against origin/main's): `after.md`, "Measures".
+and hurt; every other thrower as before (`vanish.ts`); `faults.test.ts` fails there, as it should. The run files it would change:
+**none**. The sloppy player on seeds 201 to 260 at ±2 and ±4, every level and the encore, on the scratch copy against origin/main's
+archive: 17 of 17 byte-identical (`o59/sloppy/mend/md5.txt`, `o59/sloppy/main/md5.txt`), and the maze's 18 runs the same; the sloppy
+player follows the route over the jump and is never in kid 5's reach. A person who misses the jump and walks the hollow to the lift
+would meet it.
 
 ## For lessons
 

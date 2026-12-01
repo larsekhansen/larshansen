@@ -194,7 +194,9 @@ const LIT: Record<string, Record<string, string>> = {
     "marquee levels/encore": "the marquee's bulbs along the stage's mouth (the glamour's own, order 48)",
     "tube levels/encore": "the lightning bolts' tubes",
     // The census draws the stage before the show: the lenses on the truss come on with it (`lights` in encore.ts).
-    "beamLight levels/encore": "the cold spot on him before the show (not over the speaker stacks in front of it)"
+    "beamLight levels/encore": "the cold spot on him before the show (not over the speaker stacks in front of it)",
+    // Order 59: Bjørvika's towers over the park drawn as the Barcode's row, their panes lit after dusk as every far piece's are.
+    "lit backdrop": "the windows of Bjørvika's towers (order 59)"
   },
   kart: {
     "lit backdrop": "the city's windows",

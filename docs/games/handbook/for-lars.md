@@ -1,8 +1,12 @@
 # For Lars, when you are back
 
 One page, for the game in your hand. Open
-https://larshansen.dev/viking/ on the phone and go
-through it from the top, or jump to any part.
+https://larshansen.dev/viking/
+on the phone and go through it from the top, or
+jump to any part.
+
+Under a question, an address opens that place at
+once (order 59; "?debug" in it keeps nothing).
 
 A number in brackets is the order that made the
 thing; "undo 52" is all a later planner needs.
@@ -65,6 +69,19 @@ conversations.md, "Questions waiting for Lars" (so
 8. Not answered yet: his face, and a beard -- the
    hero's portrait has no beard, as his figure has
    none; it follows whatever he decides.
+9. (14) Holmenkollen's second snowball kid, under
+   the jump, winds up and throws, and no snowball
+   comes (since order 10; found in order 59). Mend
+   it (one line; it then throws like the others),
+   or leave it -- it stays as it plays now.
+   https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
+
+To see 1, the opening card:
+https://larshansen.dev/viking/?debug&untold#kart
+To see 2, the sign:
+https://larshansen.dev/viking/?debug&level=nabolaget&x=120
+To see 4, Loki mid-song:
+https://larshansen.dev/viking/?debug&level=encore&auto&steps=330
 
 ## A walk through the game
 
@@ -78,8 +95,10 @@ the saunas in neon (49); gulls on two bollards (55,
 56); Hovedøya and Lindøya out on the fjord (44).
 - Loud as it should be, or too loud for the first
   level? (49)
+  https://larshansen.dev/viking/?debug&level=langkaia&sky=day
 - The islands: is this it, and where it should be?
   (44)
+  https://larshansen.dev/viking/?debug&level=langkaia&x=1800&sky=day
 
 **Akershus**
 Look at: the castle, its stair tower and the hoist
@@ -88,7 +107,9 @@ Look at: the castle, its stair tower and the hoist
 the east, Rådhuset to the west (43).
 - From the walls, does the far view at your eye read
   as height? (43, 45)
+  https://larshansen.dev/viking/?debug&level=akershus&x=3900
 - Is each landmark there, and where it should be? (43)
+  https://larshansen.dev/viking/?debug&level=akershus&x=4180
 
 **Rådhuset**
 Look at: the bells in bronze with a shine (52, 55);
@@ -96,7 +117,9 @@ sparrows on the lamps and the promenade (54, 56); the
 ferry terminal (53); Akershus to the east, Aker Brygge
 and Tjuvholmen to the west, Hovedøya (43).
 - Do the bells still sparkle? (55)
+  https://larshansen.dev/viking/?debug&level=radhuset&x=2900&y=488
 - Is the far view where it should be? (43)
+  https://larshansen.dev/viking/?debug&level=radhuset&x=3200
 
 **Slottet** (17 May)
 Look at: the palace, its portico, pediment and low
@@ -106,8 +129,10 @@ the University (53); the balloon cart (48); the crowd
 lifting its flags as you pass (55, 56); pigeons on
 the square (55).
 - Does the palace read as Slottet? (52)
+  https://larshansen.dev/viking/?debug&level=slottet&x=3460&y=256
 - The crowd's flags: people cheering you on, or
   flicker? (55)
+  https://larshansen.dev/viking/?debug&level=slottet&x=1000
 
 **Holmenkollen**
 Look at: the mountain hare (47); the tower, the inrun
@@ -116,8 +141,10 @@ skis (48); snow off the spruces (54); your prints in
 the snow (54, 55, 56); Rådhuset far below (43).
 - The hare: a hare, and do its spikes say "hurts from
   above"? (47)
+  https://larshansen.dev/viking/?debug&level=holmenkollen&x=3500&y=380
 - The prints: a trail of prints behind you, gone
   after five seconds? (56)
+  https://larshansen.dev/viking/?debug&level=holmenkollen&x=300
 
 **Akerselva**
 Look at: the mills, the sawtooth roof, the silo, the
@@ -125,7 +152,9 @@ dam, Aamodt bru (53); plants on the banks, pigeons on
 Hjula's sills (55, 56); Grefsenkollen up the river
 (44); the salmon's swell before it leaps (38).
 - The river's old industry, calm? (53)
+  https://larshansen.dev/viking/?debug&level=akerselva&x=640&y=176
 - Is the salmon's swell seen before it leaps? (38)
+  https://larshansen.dev/viking/?debug&level=akerselva&x=176&y=184
 
 **Nordmarka** (night)
 Look at: the moose (51); the troll's spruce and stone
@@ -133,7 +162,9 @@ Look at: the moose (51); the troll's spruce and stone
 outline and glow in the dark (31, 32).
 - Does the dark still feel dark with the red outlines
   in it? (31)
+  https://larshansen.dev/viking/?debug&level=nordmarka&x=1650
 - The moose: a moose? (51)
+  https://larshansen.dev/viking/?debug&level=nordmarka&x=1409&y=244&steps=1
 
 **Stortinget** (under the city)
 Look at: the quieter station (48); the trains' livery
@@ -142,7 +173,9 @@ bicycle (47); the track rat's snout over the cover
 before it leaps (40).
 - Calm and still as a T-bane station, with the LOKI
   poster the odd thing on the wall? (48)
+  https://larshansen.dev/viking/?debug&level=stortinget&x=880&y=280
 - Is the rat's snout seen in time? (40)
+  https://larshansen.dev/viking/?debug&level=stortinget&x=1232&y=264
 
 **Ekeberg** (evening)
 Look at: the eight sculptures and the restaurant
@@ -150,7 +183,9 @@ Look at: the eight sculptures and the restaurant
 a gust's streaks and leaves (40); the fjord below the
 viewpoint (46).
 - Sculptures in a park, none a real artwork? (51)
+  https://larshansen.dev/viking/?debug&level=ekeberg&x=1408&y=104
 - Do the streaks read as wind coming? (40)
+  https://larshansen.dev/viking/?debug&level=ekeberg&x=992&y=100
 
 **Gamle Oslo** (winter night)
 Look at: the plough parked under its snow, its number
@@ -170,8 +205,10 @@ headlamp (33); Kampen kirke, the Barcode, Ekeberg (44).
   "The roofs are slippery. The washing lines are not
   for hanging on." / "The warm air from the chimneys
   goes straight up.")
+  https://larshansen.dev/viking/?debug&level=nabolaget&x=120
 - The lane: a dark lane with two lanterns, and is
   your headlamp enough? (33)
+  https://larshansen.dev/viking/?debug&level=nabolaget&x=1500&y=240
 
 ### Line 2
 
@@ -180,14 +217,18 @@ Look at: the halls behind the ships (53); the rope
 barriers round the ship (54); the jump and the TV
 tower through the gap by the water (44).
 - The halls quiet behind the ships, or too busy? (53)
+  https://larshansen.dev/viking/?debug&level=bygdoy&x=1520&y=288
 - The ropes: a museum's rope, noticed at all? (54)
+  https://larshansen.dev/viking/?debug&level=bygdoy&x=2700&y=288
 
 **Vigelandsparken**
 Look at: the fountain's six bronze giants (51); petals
 off the rose beds (55); sparrows on the hedge (54,
 56); the jump and the TV tower from the plateau (44).
 - The giants holding the bowl? (51)
+  https://larshansen.dev/viking/?debug&level=vigelandsparken&x=1408&y=232
 - Are the petals seen on the path? (55)
+  https://larshansen.dev/viking/?debug&level=vigelandsparken&x=1850&y=304
 
 **Korketrekkeren** (Frognerseteren)
 Look at: the dragon heads and skis (48, 50); the lit
@@ -195,7 +236,9 @@ trail at dusk (31, 32); powder off the bank, coal tits
 on the fence (54); the TV tower, the town far below
 (44).
 - Carved dragons, or birds on poles? (50)
+  https://larshansen.dev/viking/?debug&level=korketrekkeren
 - Does the trail read as lit? (32)
+  https://larshansen.dev/viking/?debug&level=korketrekkeren&x=3050&y=430&steps=150
 
 **Østensjøvannet** (dawn)
 Look at: the reeds parting round you, the mallards
@@ -203,14 +246,20 @@ paddling off from under the second hide (55); the
 coot (39); the reed beds, the blocks, Østmarka (44);
 the geese in the sky (46).
 - Do the reeds part, and the mallards paddle off? (55)
+  https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1250&y=280
 - The coot's white face, glammed and plain? (39)
+  https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1700
+  https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1700&natural
 
 **Bjørvika** (the building site)
 Look at: the forklift (47); a gull on the site fence
 past the gate (56); the welder's flare before the
 sparks, the dust before a gust (41).
 - Can you name the forklift at a glance? (47)
+  https://larshansen.dev/viking/?debug&level=bjorvika&x=150&y=400
 - Do the flare and the dust say "coming"? (41)
+  https://larshansen.dev/viking/?debug&level=bjorvika&x=860&y=270
+  https://larshansen.dev/viking/?debug&level=bjorvika&x=2150&y=200
 
 **Gamlebyen** (the old town, the serpent)
 Look at: the market hall, its stall's stockfish (51,
@@ -219,7 +268,9 @@ about to close, the stone about to sink (40, 41); the
 chain at the prow, the dawn (46); pools of light on
 the cobbles at night (32).
 - A stave-built hall, and the stockfish fish? (55)
+  https://larshansen.dev/viking/?debug&level=gamlebyen&x=3000&y=168
 - Is a wall closing behind you noticed? (40)
+  https://larshansen.dev/viking/?debug&level=gamlebyen&x=1400&y=260
 
 ### The encore (every rune of both lines)
 
@@ -228,10 +279,12 @@ the stage in sequins and bulbs (48); the stage in the
 water mirror (46); the stop's glow on the map (30).
 - The tune: glam rock in a phone's speaker, in time
   with the fight, like no real song? (34)
+  https://larshansen.dev/viking/?debug&level=encore
 - Loki's faces: over the top enough, and nobody you
   could name? (47)
+  https://larshansen.dev/viking/?debug&level=encore&say=wake&steps=1
 To hear the tune at once:
-larshansen.dev/viking/?debug&told&level=encore&music=band#encore
+https://larshansen.dev/viking/?debug&told&level=encore&music=band#encore
 
 ### The maze (Jernhaugen)
 
@@ -239,7 +292,9 @@ Look at: you in the mound with a torch, your back
 going up a corridor and your face coming down (36,
 37); the adders (36); the raven's face (48).
 - The same man going up and down? (37)
+  https://maze.larshansen.dev/?debug&level=1
 - Does "Drag a finger anywhere" get you going? (36)
+  https://maze.larshansen.dev/?debug&level=2
 
 The mound since 57: its hill is dark earth with
 stones and roots, all the way to the screen's edge
@@ -247,7 +302,9 @@ stones and roots, all the way to the screen's edge
 floor (level 4) is soft old stone; the torches burn.
 - Does the hill read as earth in the dark, and the
   tunnels still stand out from it? (57)
+  https://maze.larshansen.dev/?debug&level=3
 - On level 4, do you still see the cracks first? (57)
+  https://maze.larshansen.dev/?debug&level=4
 
 ### Between levels
 
@@ -255,20 +312,25 @@ Look at: the map's boards, the padlock on a shut
 station (41); the opening card on its side (50);
 a heart lost hollow, a pressed button's ring (41).
 - On its side, is "To the line" found? (50)
+  https://larshansen.dev/viking/?debug&untold#kart
 - Does a pressed button read as pressed under your
   thumb, on snow and in the dark? (41)
+  https://larshansen.dev/viking/?debug&level=holmenkollen&x=1200
+  https://larshansen.dev/viking/?debug&level=nordmarka&x=1700
 
 The map since 57: the mound under the track is an
 old barrow with a stone passage and standing stones;
 the gate to line 2 a plywood hoarding; the longship
 at the end drawn as Gamlebyen's.
 - Does the barrow say "a way into somewhere old"? (57)
+  https://larshansen.dev/viking/?debug&told&from=maze
 
 The cards since 57: square, with a dark edge and a
 lit bevel, in the game's grain (they were the site's
 soft cream card).
 - The game's own panels, or too heavy? Undo is one
   rule (57).
+  https://larshansen.dev/viking/?debug&level=akershus&card
 
 ### Upright, since 58
 
@@ -283,10 +345,13 @@ lake its mud, under Gamlebyen's old town the
 medieval town's layer with a buried wall; Akershus's
 hoist on a frame of oak.
 - The clouds: weather, or clutter? (58)
+  https://larshansen.dev/viking/?debug&level=slottet
 - The snow behind the street: a thicker fall, or
   dust? (58)
+  https://larshansen.dev/viking/?debug&level=holmenkollen
 - Gamlebyen's buried wall: the old town under the
   ground, or something to reach? (58)
+  https://larshansen.dev/viking/?debug&level=gamlebyen&x=3050
 
 ## Check once, anywhere
 
@@ -306,9 +371,14 @@ Everywhere (23 to 25, 38, 40 to 50):
 - after dusk: one steady glow on each invader (50), a
   dark rim round coins (40), the rune's stone moonlit
   (41); still treasure, or too heavy?
+  https://larshansen.dev/viking/?debug&level=langkaia&x=3380&y=20&sky=night
 - the fox in Loki's wig, the cat as a leopard, the
   wasp's lit wings: still a fox, a cat, a wasp? (49)
+  https://larshansen.dev/viking/?debug&level=holmenkollen&x=900
+  https://larshansen.dev/viking/?debug&level=nabolaget&x=1600&y=240
+  https://larshansen.dev/viking/?debug&level=akerselva&x=700
 - the "!" three pixels wide over a thrower (42);
+  https://larshansen.dev/viking/?debug&level=holmenkollen&x=480&steps=0&on=windup&skip=30
 - upright: the sky as weather, not clutter; the ground
   going down, not a black band (45, 46).
 With sound on (19, 27, 29, 34):
@@ -320,8 +390,13 @@ With reduced motion on (the phone's setting) (30, 39,
 - the salmon's held swell and the rat's held stones
   seen in time (39); the oars' and banners' warnings
   read as "about to go" (30);
+  https://larshansen.dev/viking/?debug&level=akerselva&x=176&y=184&reduced
+  https://larshansen.dev/viking/?debug&level=stortinget&x=1232&y=264&reduced
+  https://larshansen.dev/viking/?debug&level=bygdoy&x=2560&reduced
+  https://larshansen.dev/viking/?debug&level=slottet&x=1500&y=352&reduced
 - a flock drawn once in the air, then gone: better
   than simply gone? (55)
+  https://larshansen.dev/viking/?debug&level=radhuset&reduced
 
 ## How to answer
 
