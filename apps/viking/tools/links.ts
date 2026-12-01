@@ -205,6 +205,9 @@ const t0 = Date.now();
     try {
       // A live page, as on the phone: 200 frames by hand, a sixtieth of a second each, since nothing here fires a frame.
       if (${live} && w.__game) { const t = w.performance.now(); for (let k = 1; k <= 200; k++) w.__game.frame(t + (k * 1000) / 60); }
+      // A stepped one framed its camera before the touch pad was up, and a phone lays it out again as the pad comes (its resize
+      // observation, which this browser never delivers): so here too, and the camera makes room for the pad (order 60).
+      else if (w.__game && w.__game.layout && w.document.body.classList.contains("touch")) w.__game.layout();
     } catch (e) { err = String(e); }
     let m;
     try { m = measure(w, "${page}"); } catch (e) { m = { error: String(e) }; }
