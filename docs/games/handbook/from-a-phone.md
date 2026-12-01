@@ -15,7 +15,6 @@ here needs a session's scratch folder.
    apps/viking/tools/review/oNN/.
 
 In a terminal, `less -S <file>` keeps long table rows on one line.
-
 ## Where things stand
 
     cd /home/lars/projects/larshansen
@@ -89,7 +88,8 @@ Or serve a folder to the phone on the same wifi, and stop it after:
 
 A picture of the game: build, serve on 5184, then
 
-    bun tools/shots.ts --size=390x844 <folder> "http://localhost:5184/viking/?debug&level=slottet&steps=1"
+    bun tools/shots.ts --size=390x844 <folder> \
+      "http://localhost:5184/viking/?debug&level=slottet&steps=1"
 
 (--wait=30000 for ?debug&auto; resources.md lists the debug options.)
 
