@@ -15,12 +15,13 @@ This folder holds what the handover does not: what the planner knew and never wr
 |---|---|
 | [`for-lars.md`](for-lars.md) | The one page for Lars when he is back (order 56): what changed, the questions only he can answer, a walk through the game with a yes or no for each place |
 | [`start-here.md`](start-here.md) | Ten minutes: what the project is, how it is run, what state it is in, what to do first |
+| [`from-a-phone.md`](from-a-phone.md) | Carrying on from a terminal over ssh (order 59): what to read, the checks and how long they take, the live build's name, looking at a picture with no screen, what is safe to delete |
 | [`conversations.md`](conversations.md) | What Lars said, in his words, and what came of each thing: chosen, not chosen, still open |
 | [`roadmap.md`](roadmap.md) | What is being built, what is planned next, the backlog, and the questions waiting for Lars |
 | [`playbook.md`](playbook.md) | How to run one round from order to live site, with the commands |
 | [`lessons.md`](lessons.md) | What went wrong, what the planner got wrong, and what to do differently |
 | [`resources.md`](resources.md) | Tools, debug addresses, pages published for Lars, reference games, where files live on the Pi |
-| [`scripts/`](scripts/) | The planner's own review scripts, which lived in a temporary folder until now |
+| [`scripts/`](scripts/) | The planner's own review scripts (`review.sh`, `frontgate.sh`; since order 59 no session's scratch path in them) and `look.py` |
 
 Reading order for a new session: `CLAUDE.md` at the root, then `start-here.md`, then
 `../HANDOVER.md`, then whatever the task touches. The decision records are in

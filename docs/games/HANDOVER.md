@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, and by order 58's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, and by order 59's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -114,6 +114,7 @@ page is published as a private artifact on Lars's claude.ai account.
 | 2026-11-30 | Order 56: loose ends, and one page for Lars. A test that no answer rests within a tile of a coin, a thing to take, a door's or a bench's mark or an enemy where it starts (ten birds moved, among them order 55's own; Slottet's crowd lifts no flag there); Holmenkollen's prints a staggered trail that fades; a gull on Bjørvika's site fence (Stortinget's newspaper page tried and left out); the light census in workers of its own (on the suite's thread it slowed every test after it); `handbook/for-lars.md`, the one page for Lars. Drawing only | `orders/56-loose-ends.md`, branch `loose-ends` |
 | 2026-12-01 | Order 57: the mound, the map and the cards. The three places orders 51 to 56 had not looked at, on one table by order 51's method at a phone's two sizes, in both languages and both pages (`o57/before.md`): the mound's hill the mound's own dark earth with stones and roots, running on past the map's edge to the screen's (it was the kit's near-black, a navy field under the night's tint, round a band of the void's flat black: three fifths of the screen upright inside this page); the map's mound an old barrow with a passage of slabs and standing stones, the branch's embankments turf and earth, the dip's ground going down upright; the rotten floor's slabs soft old stone with their cracks first; the longship at anchor drawn as Gamlebyen's; the gate to line 2 a plywood hoarding; the mound's torches as fire; every card in this page and on the maze's own a panel in the game's grain (square, an ink edge, a bevel; nothing in it moved). A sliding wall's groove tried and kept. Drawing only | `orders/57-the-mound-the-map-the-cards.md`, branch `mound-map-cards` |
 | 2026-12-01 | Order 58: the upright leftovers. Order 46's upright table marked again as the game stood after order 57, counting every plain row over his head and under his feet as well as the longest run (`o58/before.md`); from the worst: Østensjøvannet's lake bed past the map's foot (the kit's repeated bed read as deep water) its old mud in the island's own bands; Gamlebyen's old town the medieval town's layer under it (a buried course of fieldstones, a pile); fair-weather clouds high over him by day (Slottet, Langkaia from feel's file, Vigelandsparken, Akerselva, Akershus, Rådhuset, Bygdøy) and lit from below at evening (Korketrekkeren, Bjørvika); snow falling behind the lane upright wherever the sky snows; a few stars under Nordmarka's dark; Akershus's hoist on a frame of oak in the moat (its beam hung in the air). The upright test holds each place filled. Drawing only | `orders/58-the-upright-leftovers.md`, branch `upright-leftovers` |
+| 2026-12-01 | Order 59: ready for Lars. Holmenkollen's and Gamle Oslo's kids never throw along the scripted routes because each route meets them between beats (only the routes; for a player they throw); Holmenkollen's kid under the jump is a fault since order 10 (its throws vanish in its hand under the inrun's slope), kept as it is until Lars says, held by `game/faults.test.ts` with its one-line mend beside it; an address under every question in `handbook/for-lars.md`, each opened against a build and checked by `tools/links.ts` (`?debug&untold` added); the tools' debts paid (the review scripts read no session's scratch, the front page's references from disk, `handbook/from-a-phone.md`); the encore by order 51's method: a still crowd of Oslo under the stage, the stage in velvet, sequins and chrome, the park's trees, the ruin's wall and Bjørvika's towers as kept pieces (ADR 0052 amended). Drawing, docs and tools only | `orders/59-ready-for-lars.md`, branch `ready-for-lars` |
 | 2026-11-21 | Order 31: loose ends and a second look. The cards keep under the header with a mouse too; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline over the dark; reduced motion held by drawing every path, not by reading the source; Stortinget's escalator shafts kept and copied; every word in both languages, held by a test; a second walk for flat things, and the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn | `orders/31-loose-ends-and-a-second-look.md`, branch `loose-ends` |
 | 2026-11-15 | Order 20: the places at their best. Nordmarka, Bygdøy and Korketrekkeren drawn at a quarter or less of the rectangles, the pictures byte-identical (ADR 0041); every level walked at both sizes and the flat places given what they have (ADR 0042); what order 19 left (a closing wall's tremble, the sledgers' lean, one sound for two statues, the hooks' sounds, the dawn picture's address, a crop) | `orders/20-places-at-their-best.md`, branch `places-at-their-best` |
 
@@ -212,12 +213,12 @@ frames. So everything is checked by other means ([ADR 0005](../adr/0005-checking
   once, before the pad is up (it is "off" until the first frame says it is up), so it has made no room for the pad; a browser's resize observation lays
   the page out again with the pad up, headless Firefox delivers none: call `__game.layout()` before taking the picture (order 42's scratch copy of
   `hand.ts` does) to see the camera as in play.
-- **The front page gate**: 28 reference screenshots of the front page, taken before any of this
-  work. After every kit change they must be byte-identical (`cmp`). The references live in
-  `/tmp/shots-before-jernhaugen` (earlier `/tmp/shots-before`) with addresses in `/tmp/shots-urls.txt` (the `:5180` lines); `/tmp` does
-  not survive a reboot, so re-create them from a commit you trust if they are gone: build
-  `apps/landing`, serve it with `bunx vite preview --port 5180 --strictPort`, and shoot those
-  addresses.
+- **The front page gate**: 28 reference screenshots of the front page, taken after order 12 (at `0c23c09`). After every kit change they
+  must be byte-identical (`cmp`). Since order 59 `handbook/scripts/frontgate.sh` reads them from the copy on disk,
+  `~/.cache/claude-scratch-larshansen/front-reference/shots-before-jernhaugen/` (`REF` to point elsewhere), or from
+  `/tmp/shots-before-jernhaugen` when that copy is missing (`/tmp` does not survive a reboot), with their addresses in
+  `handbook/scripts/front-urls.txt`. Never write to either. Should both be lost, `handbook/resources.md` ("The front page's reference
+  pictures") says how to take them again from that commit.
 - **The deploy** (`.github/workflows/deploy.yml`) runs the tests of `packages/pixelkit`,
   `packages/maze`, `apps/landing` and `apps/viking` before publishing (about two and a half minutes on the
   Pi since order 16, nearly all of it the viking suite) and stops on red; the viking build fails if its first
@@ -1478,6 +1479,37 @@ enemy placement or word. What to know:
   snow: still with reduced motion in every level under a snowing sky (shown to fail on a fall that ignores it), and off every role under every
   sky. Nordmarka's stars and the hoist are held by the colour tests already there (the upright test's and the props test's).
 - **Unplayed**: none of it has been seen at speed or on a real phone; the snow's fall and the clouds' drift only in stepped pictures.
+
+## Order 59: ready for Lars
+
+Order 59 (`orders/59-ready-for-lars.md`; ADR 0052 amended; the kids in `apps/viking/tools/review/o59/kids.md`, the encore's table in
+`o59/before.md`, every item done or not with its measures in `o59/after.md`). Lars has not played; nothing was retuned: no route, box,
+speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. What to know:
+- **The kids who never throw** (`o59/kids.md`): along the scripted routes every thrower throws only when its beat comes round with him in
+  its reach, and the routes of Holmenkollen and Gamle Oslo meet their kids between beats (stomped or passed), as Rådhuset's gulls and
+  Nordmarka's and Ekeberg's squirrels; Gamle Oslo's is a named exception in DESIGN and the level test. For a player every kid throws.
+  **One fault**: Holmenkollen's second kid, in the hollow under the jump, winds up, plays the throw's sound and throws nothing: a shot stops
+  where it meets a slope, and the shots' hit test asks only whether the shot is lower than the slope at its x, so under the inrun every
+  snowball is gone in the step it is thrown. Since the level was built (order 10). Kept as it is: `game/faults.test.ts` states it, marked
+  "a fault kept until Lars says", with the one-line mend beside it; the mend changes no run file (tried on a scratch copy). Asked in
+  `for-lars.md` (question 9) and `conversations.md` (14).
+- **An address under every question** in `handbook/for-lars.md`: a full link to the live site that opens that place at once on Lars's
+  phone (level, place, sky; frozen only where a moment must be held). `apps/viking/tools/links.ts` opens each against a local build as a
+  phone does (a frame of the same origin, a pixel ratio of 3, a coarse pointer; a live page run 200 frames by hand) and holds it to what it
+  names; `--form` reads the page alone and the suite runs it (`tools/links.test.ts`). `?debug&untold` (in `src/debug.ts`): the opening card
+  as on a first visit; `window.__staged` says what `?debug` staged, for the checker. A new question for Lars gets an address checked so.
+- **The tools' debts**: `handbook/scripts/frontgate.sh` reads the front page's references from `REF`, by default the copy on disk
+  (`~/.cache/claude-scratch-larshansen/front-reference/shots-before-jernhaugen/`), else `/tmp`'s, and their addresses from
+  `scripts/front-urls.txt`; `review.sh <name> [<folder>]` writes under `~/.cache/claude-scratch-larshansen/review/` by default, serves and
+  stops the builds itself, runs the addresses' check, and fails with a sentence when something is missing. How the references were taken
+  and how to take them again: `handbook/resources.md`. Working from a terminal on a phone: `handbook/from-a-phone.md` (and `scripts/look.py`,
+  a picture in the terminal).
+- **The encore** (`o59/before.md`, `after.md`): a still crowd of Oslo under the stage's front edge (heads and shoulders from behind, never
+  above the deck's line; nobody dances); the backdrop and the wing velvet in folds with sequins on the crests and in swags, the roof's front
+  a valance on chrome rails, road cabinets, par cans on yokes; the park's trees, the ruin's wall and Bjørvika's towers (their windows lit
+  after dusk: a `lit backdrop` row in the light census) as kept pieces. The fight, its tells and the run file as they were; about 360
+  rectangles a frame fewer at every moment, about 30 copies more.
+- **Unplayed**: none of it has been seen at speed or on a real phone; the addresses have been opened only in headless Firefox.
 
 ## Known weak spots, as of order 16
 
