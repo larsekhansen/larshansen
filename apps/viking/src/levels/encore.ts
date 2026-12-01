@@ -628,9 +628,37 @@ const audience = (k: number) =>
     }
     return out;
   });
+/**
+ * What they stand on (order 60: upright, with the water mirror under them, they read as standing in the water): a low jetty along
+ * the near side, the gangway's own weathered planks on piles, its deck under their feet, its front edge in shadow, a pile every two
+ * tiles going down into the water with the water's line round it, the piles fainter under it. Drawn only, under the deck's line: no
+ * box, nothing he meets. Kept and copied, as the crowd is.
+ */
+const JETTY_H = 16;
+const PLANK = [PALETTE.woodDark, mix(PALETTE.wood, PALETTE.woodDark, 0.45), PALETTE.wood, mix(PALETTE.wood, WHITE, 0.25)];
+const jetty = (k: number) =>
+  custom(`encore jetty ${k}`, 128, JETTY_H, (x, y) => {
+    // The deck: its lit top row, its planks' ends every eight to twelve pixels, a nail now and then.
+    if (y === 0) return PLANK[3];
+    if (y < 3) {
+      const seam = (x + Math.floor(hash(k, Math.floor(x / 10), 7) * 4)) % 10 === 0;
+      return seam ? PLANK[0] : y === 1 && hash(k, x, 8) < 0.06 ? mix(PLANK[1], METAL.rail, 0.5) : PLANK[y === 1 ? 2 : 1];
+    }
+    // The front edge, a beam in shadow, and its shadow on the water under it.
+    if (y < 5) return y === 3 ? PLANK[1] : PLANK[0];
+    // A pile every 32 pixels, two wide, lit on the left; the water's line round it; under it, the pile into the water's own colour.
+    const px = (x + k * 11) % 32;
+    if (px > 1) return y === 6 && (px === 2 || px === 31) ? mix(MIRROR, WHITE, 0.35) : null;
+    const wet = y > 6 ? Math.min(0.75, (y - 6) / 12) : 0;
+    return mix(px === 0 ? PLANK[2] : PLANK[0], MIRROR, wet);
+  });
 function crowd() {
   const x0 = X0 - 3 * TILE;
-  for (let x = x0, k = 0; x < X1 + 8; x += 128, k++) if (seen(x, x + 128)) drawProp(audience(k % 4), x, CROWD_TOP, 128);
+  for (let x = x0, k = 0; x < X1 + 8; x += 128, k++)
+    if (seen(x, x + 128)) {
+      drawProp(jetty(k % 2), x, CROWD_TOP + 30, 128);
+      drawProp(audience(k % 4), x, CROWD_TOP, 128);
+    }
 }
 
 // --- The park --------------------------------------------------------------------------------------------------------------

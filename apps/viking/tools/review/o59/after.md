@@ -39,7 +39,7 @@ up and were moved (lessons.md); then every picture was looked at, and three more
 ground at Gamlebyen; the lit trail behind the place's name). **The final run: 64 of 64 came up as named** (`links/final/`, below).
 
 Found by looking and not mended: Gamle Oslo's first sign's first line ("The roofs are slippery. The washing lines are not for hanging on.")
-runs off the right of an upright phone at 390 wide (the kit's bubble does not wrap a sign's line; it is shared with the front page).
+runs off the right of an upright phone at 390 wide (the kit's bubble does not wrap a sign's line; it is shared with the front page). Mended in order 60 (`o60/after.md`).
 
 ## 3. The scripts, run as the playbook says, from a fresh shell
 

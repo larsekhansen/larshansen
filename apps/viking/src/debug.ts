@@ -9,9 +9,56 @@ import { view } from "@larshansen/pixelkit/paint";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { sx, sy } from "@larshansen/pixelkit/text";
 import { browserLang } from "@larshansen/pixelkit/i18n";
+import { readHarness as kitHarness, type Harness } from "@larshansen/pixelkit/harness";
+import { placeBody } from "@larshansen/pixelkit/physics";
+import type { TileMap } from "@larshansen/pixelkit/tilemap";
 export { pretendSafe } from "@larshansen/pixelkit/safe";
-// The kit's harness (`?debug&steps=N`), which the page reads as it starts (order 42: out of the first script).
-export { readHarness } from "@larshansen/pixelkit/harness";
+
+/**
+ * The kit's harness (`?debug&steps=N`), which the page reads as it starts (order 42: out of the first script). Since order 60, with
+ * `&x=` over water it first puts him on the nearest ground (`landNear`), before the steps.
+ */
+export function readHarness(params: URLSearchParams): Harness | null {
+  const h = kitHarness(params);
+  if (!h) return h;
+  const run = h.run;
+  h.run = (input, step) => (landNear(params), run(input, step));
+  return h;
+}
+
+/**
+ * Where to stand for `?x=` when the column at x has water over its ground (order 60): at Nordmarka `x=1000` and `x=1150` are pools of
+ * the bog, where the map's `surfaceBelow` finds water first and says there is nothing to stand on, so the page left him at the start.
+ * The nearest column either way, a pixel at a time and at most four tiles off, whose first thing from the top is ground; null if none.
+ */
+export function groundNear(map: Pick<TileMap, "surfaceBelow" | "width">, x: number, y = 0): { x: number; bottom: number } | null {
+  for (let d = 0; d <= 64; d++)
+    for (const at of d ? [x - d, x + d] : [x]) {
+      if (at < 0 || at >= map.width) continue;
+      const bottom = map.surfaceBelow(at, y);
+      if (bottom !== null) return { x: at, bottom };
+    }
+  return null;
+}
+
+/**
+ * `?debug&x=` where the page found nothing to stand on at x (water first, and no `y`): he is put on the nearest ground (`groundNear`),
+ * as the page puts him (`place` in `main.ts`), and shown there. True if he was moved. Nothing without `?debug`: the page's own `x`
+ * reading is as it was.
+ */
+export function landNear(params: URLSearchParams): boolean {
+  const g = (window as unknown as { __game?: { play: Play; shown: { x: number; y: number } } }).__game;
+  const x = Number(params.get("x"));
+  if (!g || !params.has("x") || params.has("y") || !Number.isFinite(x) || g.play.def.id === "kart") return false;
+  const map = g.play.map;
+  if (map.surfaceBelow(x, 0) !== null) return false;
+  const at = groundNear(map, x);
+  if (!at) return false;
+  placeBody(g.play.body, at.x, at.bottom);
+  g.play.lastGround = { x: at.x, bottom: at.bottom };
+  Object.assign(g.shown, g.play.body);
+  return true;
+}
 
 // What only `?debug` needs, fetched when it is asked for: no visitor's first script carries it.
 
@@ -176,6 +223,9 @@ function sent(params: URLSearchParams, help: HTMLElement) {
 
 /** What `?debug` does once the page has started and drawn its first frame: `perf`, `where`, `strip`. */
 export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => void, help: HTMLElement) {
+  // A live page (no `steps`) with `x=` over water (order 60): on the nearest ground, drawn there with the camera on him; a stepped
+  // one was put there before its steps (`readHarness`).
+  if (!params.has("steps") && landNear(params)) frame();
   // In a frame (`tools/shots.ts --wait`, order 35), the page tells the frame round it once its picture is drawn, so the picture
   // is taken then, not after a guess of how long the level's files take to come (a guess too short gave blank pictures).
   // `?debug&natural` (order 38): every invader as its natural self, as the rune's ring of daylight leaves it, drawn again before the rest.

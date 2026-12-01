@@ -6,11 +6,13 @@ import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLE
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import type { Body } from "@larshansen/pixelkit/physics";
 import type { Sfx, Voice } from "@larshansen/pixelkit/sfx";
-import { FONT, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
+import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { LevelDef, View } from "../levels/types";
 import { airOf } from "./haze";
+import { besideBoss, fitLine, placed, platesOf, roomAcross } from "./say";
+import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy } from "../game/enemies";
 import { HEARTS, runeFree, type Events, type Play } from "../game/play";
 import { LINE_Y, stationX } from "../levels/kart";
@@ -342,6 +344,21 @@ interface Shape {
 }
 
 export type Feel = ReturnType<typeof createFeel>;
+
+/** A bubble's lines as `fit` broke them, by the font and the room they were broken for (order 60). */
+const fitted = { key: "", lines: new Map<string, string[]>() };
+
+/** A bubble's measure in the kit's bubble font, its plates' height, and what they keep to across the screen (order 60). `bar`: its rows. */
+function plates(bar: number) {
+  const u = textCtx();
+  const font = `600 ${Math.max(12, fontPx())}px ${FONT}`;
+  const measure = (t: string) => ((u.font = font), u.measureText(t).width);
+  return { measure, h: Math.max(24, fontPx() + 12), a: { w: view.cssW, left: safeSides.left, right: safeSides.right, bar: bar * unit(), h: view.cssH } };
+}
+/** Which of a boss's places (`besideBoss`) its words stood in last, and for which words: kept there while it is clear. */
+const stood = { key: "", at: -1 };
+/** A rectangle by its edges. */
+const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
 
 export function createFeel(host: Host) {
   const voice = (name: VoiceName) => host.sfx.voice(VOICES[name]);
@@ -1074,6 +1091,56 @@ export function createFeel(host: Host) {
       }
     },
 
+    /**
+     * A bubble's lines broken to fit across the screen, off its safe sides, never inside a word (order 60, `render/say.ts`): each
+     * line of the kit's bubble is a plate of its own and was not broken, so a long line ran off the screen. Measured in the bubble's
+     * font; a line that fits is as it was.
+     */
+    fit(lines: string[]): string[] {
+      const u = textCtx();
+      const font = `600 ${Math.max(12, fontPx())}px ${FONT}`;
+      const room = roomAcross(view.cssW, safeSides);
+      const key = `${font}|${room}`;
+      if (fitted.key !== key) (fitted.key = key), fitted.lines.clear();
+      return lines.flatMap((line) => {
+        let out = fitted.lines.get(line);
+        if (!out) {
+          u.font = font;
+          fitted.lines.set(line, (out = fitLine(line, room, (t) => u.measureText(t).width)));
+        }
+        return out;
+      });
+    },
+
+    /**
+     * A bubble as the page shows it (order 60): its lines fitted (`fit`), and where its top line would stand under the bar (the line
+     * map's bar is tall on a short phone, and on a short phone on its side the pad lifts him up the screen), lowered to just under it
+     * over his head, or else beside him clear of the pad (`placed`). `bar`: the bar's rows; `pad`: its controls shown, CSS pixels.
+     * With the plates it stands in, for the place's name to keep off.
+     */
+    settle<B extends { x: number; y: number; lines: string[] }>(b: B, him: { x: number; y: number; facing: number }, bar: number, pad: readonly Rect[]): B & { plates: Rect[] } {
+      const { measure, h, a } = plates(bar);
+      const n = unit();
+      const box = { x0: sx(him.x - 2), y0: sy(him.y - 4), x1: sx(him.x + PLAYER.w + 2), y1: sy(him.y + PLAYER.h) };
+      const at = placed({ lines: this.fit(b.lines), cx: sx(b.x), foot: sy(b.y) - 8 }, measure, h, a, box, him.facing, pad.map(edges));
+      const shown = platesOf(at, measure, h, a).map((q) => ({ x: q.x0, y: q.y0, w: q.x1 - q.x0, h: q.y1 - q.y0 }));
+      return { ...b, lines: at.lines, x: b.x + (at.cx - sx(b.x)) / n, y: b.y + (at.foot - sy(b.y) + 8) / n, plates: shown };
+    },
+
+    /**
+     * Where a boss's words stand (order 60; the page's rule since order 13: beside its head on the side away from him, never over him
+     * nor over its head): there, where the kit's sliding along to keep it on the screen leaves it clear of him, its head, the pad and
+     * the bar; else on his side; else over its head; then the same with each line broken to half the screen (`besideBoss`). World
+     * pixels, as the page hands the kit a bubble.
+     */
+    besideBoss(lines: string[], top: { x: number; y: number; w: number }, him: { x: number; y: number }, bar: number, pad: readonly Rect[]): { x: number; y: number; lines: string[] } {
+      const { measure, h, a } = plates(bar);
+      const key = lines.join("\n");
+      const r = besideBoss(this.fit(lines), top, him, PLAYER, { measure, board: boardWidth, x: sx, y: sy, plateH: h, a }, pad.map(edges), stood.key === key ? stood.at : -1);
+      Object.assign(stood, { key, at: r.at });
+      return r;
+    },
+
     /** The bubble that says which key (up at a door, at a bench; down at the shield's lesson): framed in the same cyan. */
     hint(h: { x: number; y: number; text: string } | null) {
       if (!h) return;
@@ -1081,7 +1148,8 @@ export function createFeel(host: Host) {
       u.font = `600 ${Math.max(12, fontPx())}px ${FONT}`;
       const w = u.measureText(h.text).width + 18;
       const hh = Math.max(24, fontPx() + 12);
-      const left = Math.max(6, Math.min(view.cssW - w - 6, sx(h.x) - w / 2));
+      // Where the kit's bubble stands: off the safe sides too (order 60: under a notch the frame stood beside its bubble).
+      const left = Math.max(6 + safeSides.left, Math.min(view.cssW - w - 6 - safeSides.right, sx(h.x) - w / 2));
       const bottom = sy(h.y) - 8;
       u.strokeStyle = ROLES.use;
       u.lineWidth = 2;

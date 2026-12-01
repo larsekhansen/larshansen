@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { debugProgress, expose } from "./debug";
+import { debugProgress, expose, groundNear, landNear } from "./debug";
+import { newPlay } from "./game/play";
+import { loadLevel } from "./levels/index";
 
 // `?debug`'s own options that Lars's links use (order 59, `docs/games/handbook/for-lars.md`, checked in a browser by
 // `tools/links.ts`): here only what needs no page.
@@ -42,5 +44,37 @@ describe("?debug for Lars's links", () => {
     expose(game);
     expect(w.__game).toBe(game);
     expect(w.__staged).toContain("untold");
+  });
+});
+
+// Order 60: at Nordmarka `?debug&x=1000` and `x=1150` left him at the start. Both are pools of the bog: the map's `surfaceBelow`
+// meets water first in those columns and says there is nothing to stand on, and the page then does not move him. Under `?debug`
+// he is now put on the nearest ground either way (never more than four tiles off), and an `x` over ground is as it was.
+describe("?debug&x over water (order 60)", () => {
+  test("Nordmarka's pools: the nearest ground, within two tiles; over ground, x itself", async () => {
+    const def = await loadLevel("nordmarka");
+    const map = newPlay(def, { pole: true }).map;
+    for (const x of [1000, 1150]) {
+      expect(map.surfaceBelow(x, 0)).toBeNull();
+      const at = groundNear(map, x)!;
+      expect(Math.abs(at.x - x)).toBeLessThanOrEqual(32);
+      expect(at.bottom).toBe(map.surfaceBelow(at.x, 0)!);
+    }
+    expect(groundNear(map, 1050)).toEqual({ x: 1050, bottom: 288 });
+  });
+
+  test("he is moved only where x has no ground and no y was given (the debug file comes only with ?debug)", async () => {
+    const def = await loadLevel("nordmarka");
+    const play = newPlay(def, { pole: true });
+    const shown = { x: 0, y: 0 };
+    g.window = { __game: { play, shown } };
+    const start = { ...play.body };
+    expect(landNear(new URLSearchParams("debug&level=nordmarka&x=1050"))).toBe(false);
+    expect(landNear(new URLSearchParams("debug&level=nordmarka&x=1000&y=200"))).toBe(false);
+    expect(play.body.x).toBe(start.x);
+    expect(landNear(new URLSearchParams("debug&level=nordmarka&x=1000"))).toBe(true);
+    expect(Math.abs(play.body.x + 5 - 1000)).toBeLessThanOrEqual(32);
+    expect(play.body.onGround).toBe(true);
+    expect(shown.x).toBe(play.body.x);
   });
 });

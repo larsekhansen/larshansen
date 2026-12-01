@@ -1096,3 +1096,18 @@ body.touch.playing .stage {
     height: 12px;
   }
 }
+
+/*
+ * A short phone on its side (667 x 375) in a level of line 2, with a notch either side: the sixteen runes, lit (each with its gold
+ * edge), the clock, the hearts, the lives, the skilling and the sound did not fit between the notches, and the sound stood up to
+ * 57 px into the right one (order 60, `tools/words.ts`). There the slots and the run's gaps are a little narrower.
+ */
+@media (orientation: landscape) and (max-height: 599px) and (max-width: 759px) {
+  body.touch.playing .run.sixteen .runes li {
+    width: 14px;
+  }
+
+  body.touch.playing .run {
+    gap: 4px 6px;
+  }
+}
