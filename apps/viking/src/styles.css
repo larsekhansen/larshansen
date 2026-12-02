@@ -361,6 +361,47 @@ body.touch .mazehud .back:focus-visible::before {
   border-color: #541321;
 }
 
+/*
+ * In the mound on a touch screen (order 62, `tools/words.ts --what=targets`): the way out's target reached 10 px over the screen's top
+ * (into the notch with one), and the level ("3 / 7", which opens the list of levels) was a target of 35 x 18 px that wrapped under the
+ * way out's target at 360 px wide (levels 4, 5 and 7: a tap on its top half left the mound). The way out's target now starts at the
+ * bar's padding, 4 px over its row, and reaches 14 px under it as before (46 px tall; its pill where it was). The level follows the way
+ * out, before the mound's name, so it never wraps under it, and answers a square of 56 px from its left edge down (a pseudo-element:
+ * its look is as it was), with 12 px more before the name so the name's words are not under it. To undo, take this out.
+ */
+body.touch .mazehud .back {
+  height: 46px;
+  margin: -4px 0 -14px;
+}
+
+body.touch .mazehud .back::before {
+  top: 4px;
+  bottom: 14px;
+}
+
+body.touch .mazehud > * {
+  order: 1;
+}
+
+body.touch .mazehud .back,
+body.touch .mazehud .lvl {
+  order: 0;
+}
+
+body.touch .mazehud button.lvl {
+  position: relative;
+  margin-right: 12px;
+}
+
+body.touch .mazehud button.lvl::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -9px;
+  width: 56px;
+  height: 56px;
+}
+
 /* In the mound on a phone the site's name gives its row to the mound's own: the way out, the level, the clock, the sound. */
 body.touch.in-maze .me {
   display: none;
@@ -1016,6 +1057,16 @@ body.touch.playing .stage {
   }
 }
 
+/* The links' and the mound's way out's targets answer their whole box (order 62): the box kept the kit's round ends (99 px), so a
+   target was hit as a pill 56 px tall and answered less toward its ends, where the rune slots under it could leave 43 px. The pill a
+   thumb sees is its `::before`, as round as before; the box has no fill or edge. To undo, take this out. */
+@media (max-width: 1023px), (max-height: 599px) {
+  body.touch .apps a,
+  body.touch .mazehud .back {
+    border-radius: 0;
+  }
+}
+
 /* Upright under 390 px the four links do not fit one row: two by two, so they read as meant. From 390 px they fit one row in the
    widest font the game is seen in (order 61: 362 of the 370 px the bar leaves at 390 wide in DejaVu Sans Bold, each a 56 px target
    8 apart as before), as from 420 px they always did: under 420 they were two by two, and on the map the bar was a quarter of an
@@ -1125,8 +1176,13 @@ body.touch.playing .stage {
  * (844 x 390 without a notch) nothing moves. To undo, take this out.
  */
 @media (orientation: landscape) and (max-height: 599px) {
+  /* Wrapped the other way since order 62 (`tools/words.ts --what=targets`): the run's row under the links lay over their targets'
+     lower half (a link answered 35 px tall where it is 56: the rune slots took the rest). Now the run's row stands on top, where it
+     stands during a level (the sound at the top right, as in play), and the links under it, their targets whole, reaching over the
+     picture as the sound's do; the bar is as tall as before (69 px), and where the one row fits nothing moves. To undo order 62's
+     part, make it `wrap` again. */
   body.touch:not(.playing):not(.in-maze) .bar {
-    flex-wrap: wrap;
+    flex-wrap: wrap-reverse;
   }
 
   body.touch:not(.playing):not(.in-maze) .apps ul {
@@ -1167,6 +1223,13 @@ body.touch.playing .stage {
     order: 2;
     min-height: 34px;
     align-items: center;
+  }
+
+  /* Order 62: the rune slots lay over the sound's target (it answered 36 px tall over the ninth and tenth, where it is 56): the runes'
+     row 8 px lower, so the sound answers 44 px or more across its middle, and the links with it (175 to 183 px, 222 to 230 with a
+     notch). To undo, take this out. */
+  body.touch.on-map .run > .runes {
+    margin-top: 8px;
   }
 
   body.touch.on-map .apps {

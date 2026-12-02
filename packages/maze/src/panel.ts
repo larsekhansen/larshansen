@@ -20,6 +20,9 @@ import { markCount, marksOf, type Marks, type Records } from "./records";
 // - The list's and the card's foot 10 px over the screen's, or off the home bar's strip where that is higher (order 42): from where
 //   they stand (18 %, 16 %) on a phone on its side the level list ran past the screen's foot, its last rows out of reach, and with a
 //   home bar into its strip. Vikingfjorden's cards keep their own place and foot: its rule for `body.touch .card` wins there.
+// - On a touch screen the list's rows stand 8 px apart, and the first 8 px under Close's target (order 62: Close's 56 px reached
+//   12 px into the first row, so a tap on that row's right end closed the list, and the rows were 6 px apart): the title is at least
+//   42 px tall, whatever the font, and the rows move down 20 px (each next row 2 px more). Undo: those two rules below.
 
 const CSS = `
 .mz-levels {
@@ -88,7 +91,8 @@ const CSS = `
 .mz-touch .mz-levels .mz-row { min-height: 56px; }
 .mz-touch .mz-done .actions button { min-width: 56px; padding: 6px 20px; white-space: nowrap; }
 .mz-touch .mz-levels .mz-close { min-width: 56px; min-height: 56px; top: 0; right: 0; }
-.mz-touch .mz-levels .mz-row + .mz-row { margin-top: 2px; }
+.mz-touch .mz-levels .mz-row + .mz-row { margin-top: 4px; }
+.mz-touch .mz-levels strong { min-height: 42px; }
 .mz-touch .mz-levels, .mz-touch .mz-done { max-height: calc(82% - max(10px, var(--safe-bottom, env(safe-area-inset-bottom)))); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .mz-touch .stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 `;

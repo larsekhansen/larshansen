@@ -747,9 +747,22 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
     return /underline/.test(w.getComputedStyle(el).textDecorationLine) ? "underlined" : "text";
   };
   const els = [...d.querySelectorAll("a[href], button, input, select, textarea, [role=button], .pad .move")].filter(shown);
+  /** The visible box of a list or card that scrolls round it (what lies past its fold is scrolled away, not off the screen), or null. */
+  const scrollerOf = (el: Element) => {
+    for (let e = el.parentElement; e; e = e.parentElement) {
+      const cs = w.getComputedStyle(e);
+      if (!/auto|scroll/.test(cs.overflowY) || e.scrollHeight <= e.clientHeight + 1) continue;
+      // Its padding box to the fraction of a pixel (the client sizes are whole pixels), less a scroll bar across.
+      const q = e.getBoundingClientRect();
+      return [q.left + parseFloat(cs.borderLeftWidth), q.top + parseFloat(cs.borderTopWidth), q.left + e.clientLeft + e.clientWidth, q.bottom - parseFloat(cs.borderBottomWidth)];
+    }
+    return null;
+  };
   const recs = els.map((el) => {
     const r = el.getBoundingClientRect();
     const shape = shapeOf(el, r);
+    const clip = scrollerOf(el);
+    let scrolled = 0;
     let hit = 0;
     let off = 0;
     let all = 0;
@@ -758,6 +771,9 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
     let hx1 = -Infinity;
     let hy1 = -Infinity;
     const under: Record<string, number> = {};
+    /** Where it answers, column by column and row by row (from its region's corner): how tall and wide it is where a thumb aims. */
+    const cols = new Map<number, number>();
+    const rows = new Map<number, number>();
     /** A few of the places something else answers, with what: for the pictures. */
     const underAt: [number, number, string][] = [];
     const [rx0, ry0, rx1, ry1] = shape.region;
@@ -766,6 +782,10 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
         const px = x + 0.5;
         const py = y + 0.5;
         const mine = shape.inside(px, py);
+        if (clip && (px < clip[0] || px > clip[2] || py < clip[1] || py > clip[3])) {
+          if (mine) scrolled++;
+          continue;
+        }
         if (px < 0 || py < 0 || px >= W || py >= H) {
           if (mine) (all++, off++);
           continue;
@@ -778,10 +798,13 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
           if (y < hy0) hy0 = y;
           if (x + 1 > hx1) hx1 = x + 1;
           if (y + 1 > hy1) hy1 = y + 1;
+          cols.set(x, (cols.get(x) ?? 0) + 1);
+          rows.set(y, (rows.get(y) ?? 0) + 1);
         } else if (mine) {
-          // Inside its shape, and something else answers there: what lies over it. Where that is one of its own boxes round it (its
-          // row, the bar) on the shape's last pixel, it is the edge's rounding, not something over it.
-          if (at && at.contains(el) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ex, ey]) => { const n = d.elementFromPoint(px + ex, py + ey); return !!n && (n === el || el.contains(n)); }) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ex, ey]) => !shape.inside(px + ex, py + ey))) continue;
+          // Inside its shape, and something else answers there: what lies over it. On the shape's last pixel, where the pixel inward
+          // answers it, it is the edge's rounding (a box at a fraction of a pixel), not something over it.
+          const edge = (qx: number, qy: number) => !shape.inside(qx, qy) || (!!clip && (qx < clip[0] || qx > clip[2] || qy < clip[1] || qy > clip[3]));
+          if (at && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([ex, ey]) => { const n = d.elementFromPoint(px + ex, py + ey); return !!n && (n === el || el.contains(n)); }) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ex, ey]) => edge(px + ex, py + ey))) continue;
           all++;
           const t = at?.closest("a[href], button, [role=button], .pad .move");
           const k = at ? (t ? nameOf(t) : at.closest(".card") ? "a card" : at.closest(".bar") ? "the bar" : at.tagName.toLowerCase()) : "nothing";
@@ -789,7 +812,16 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
           if (underAt.length < 6 || (underAt.length < 12 && !underAt.some((u) => u[2] === k))) underAt.push([x, y, `${k} (${at ? at.tagName.toLowerCase() + (at.className && typeof at.className === "string" ? "." + at.className.split(" ").join(".") : "") : ""})`]);
         }
       }
-    // Its extent off the screen: its border box and any pseudo-element that widens it.
+    // How tall it answers across the middle third of its width, and how wide across the middle third of its height: a target whose
+    // corner or edge something covers (the row under it, a card over it) is as small as it is there, whatever its box says.
+    const third = (m: Map<number, number>, a: number, z: number) => {
+      const lo = a + (z - a) / 3;
+      const hi = z - (z - a) / 3;
+      let least = Infinity;
+      for (let k = Math.floor(lo); k < Math.ceil(hi); k++) least = Math.min(least, m.get(k) ?? 0);
+      return least === Infinity ? 0 : least;
+    };
+    const across = hit ? { tall: third(cols, hx0, hx1), wide: third(rows, hy0, hy1) } : null;
     return {
       name: nameOf(el),
       where: whereOf(el),
@@ -800,8 +832,10 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
       region: shape.region.map(r1),
       widened: shape.pseudo,
       hit: hit ? [hx0, hy0, hx1, hy1] : null,
+      across,
       share: all ? r1((100 * hit) / all) : 0,
       off,
+      scrolled,
       under,
       underAt
     };
@@ -813,7 +847,7 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
     const beyond = t.off ? Math.max(-x0, x1 - W, -y0, y1 - H) : 0;
     if (beyond > 0.5) faults.push(`off ${r1(beyond)}: ${t.name} (${t.where}; ${x0} to ${x1} of ${W}, ${y0} to ${y1} of ${H})`);
     if (!t.hit) {
-      if (!t.disabled) faults.push(`answers nowhere: ${t.name} (${t.where})`);
+      if (!t.disabled && !t.scrolled) faults.push(`answers nowhere: ${t.name} (${t.where})`);
       continue;
     }
     const [hx0, hy0, hx1, hy1] = t.hit;
@@ -821,7 +855,9 @@ async function targets(w: any, visit: Visit): Promise<unknown[]> {
     for (const [side, by] of Object.entries(into)) if (by > 0.5 && (side === "top" ? st : side === "right" ? sr : side === "bottom" ? sb : sl) > 0) faults.push(`notch ${side} ${r1(by)}: ${t.name} (${t.where})`);
     const ww = hx1 - hx0;
     const hh = hy1 - hy0;
-    if ((ww < 44 - 0.5 || hh < 44 - 0.5) && !t.disabled) faults.push(`small ${ww} x ${hh}: ${t.name} (${t.where})`);
+    if ((ww < 44 - 0.5 || hh < 44 - 0.5) && !t.disabled && !t.scrolled) faults.push(`small ${ww} x ${hh}: ${t.name} (${t.where})`);
+    else if (t.across && (t.across.tall < 44 - 0.5 || t.across.wide < 44 - 0.5) && !t.disabled && !t.scrolled)
+      faults.push(`small ${Math.min(ww, t.across.wide)} x ${Math.min(hh, t.across.tall)}: ${t.name} (${t.where}; where it is covered)`);
     const others = Object.entries(t.under).filter(([k]) => k !== "nothing");
     if (others.length) faults.push(`covered ${r1(100 - t.share)}%: ${t.name} (${t.where}) under ${others.map(([k, n]) => `${k} ${n}`).join(", ")}`);
   }
