@@ -103,14 +103,15 @@ body.mz-touch .mz-done {
  * Every target in the bar on the screen and out of a notch (order 62, `tools/words.ts --what=targets` in the viking app). Each 56 px
  * target began 14 px over its row (the link, the level) or 12 (the sound): over the screen's top by 4 to 6 px, into the notch with one
  * upright. Now each begins at the bar's padding, 8 px over its row, and reaches under it as far as before (50 and 52 px tall); the pill,
- * the words and the sound's disc are where they were (the pill and the disc placed from the target's new top, the level's words
- * centred over 6 px more under them). On its side with a notch the sound's target reached 8 px into the right notch (its margin); it
+ * the words and the sound's disc are where they were (the pill and the disc placed from the target's new top, the link's and the
+ * level's words centred over 6 px more under them). On its side with a notch the sound's target reached 8 px into the right notch (its margin); it
  * now stops at the notch's edge, the sound and the run 8 px further in. Without a notch nothing a thumb sees moves. To undo, take this
  * out.
  */
 .mz-touch .apps a {
   height: 50px;
   margin: -8px 0 -14px;
+  padding-bottom: 6px;
   /* Its whole box answers: the kit's round ends (99 px) made it a pill to the touch; its pill is its `::before`. */
   border-radius: 0;
 }

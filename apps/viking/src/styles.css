@@ -365,13 +365,15 @@ body.touch .mazehud .back:focus-visible::before {
  * In the mound on a touch screen (order 62, `tools/words.ts --what=targets`): the way out's target reached 10 px over the screen's top
  * (into the notch with one), and the level ("3 / 7", which opens the list of levels) was a target of 35 x 18 px that wrapped under the
  * way out's target at 360 px wide (levels 4, 5 and 7: a tap on its top half left the mound). The way out's target now starts at the
- * bar's padding, 4 px over its row, and reaches 14 px under it as before (46 px tall; its pill where it was). The level follows the way
+ * bar's padding, 4 px over its row, and reaches 14 px under it as before (46 px tall; its pill and its words where they were, 10 px
+ * of padding under the words). The level follows the way
  * out, before the mound's name, so it never wraps under it, and answers a square of 56 px from its left edge down (a pseudo-element:
  * its look is as it was), with 12 px more before the name so the name's words are not under it. To undo, take this out.
  */
 body.touch .mazehud .back {
   height: 46px;
   margin: -4px 0 -14px;
+  padding-bottom: 10px;
 }
 
 body.touch .mazehud .back::before {
