@@ -271,7 +271,7 @@ async function census(w: any, visit: Visit): Promise<unknown[]> {
       return keep.fill.apply(this, a);
     };
     try {
-      if (visit.kind === "maze") g.maze?.render(1, 16);
+      if (visit.kind === "maze" || visit.kind === "lines") g.maze?.render(1, 16);
       else g.still();
     } finally {
       delete u.fillText;
@@ -362,7 +362,9 @@ async function census(w: any, visit: Visit): Promise<unknown[]> {
     const seen = new Set<string>();
     const m = g.maze;
     const level = m.state.level;
-    let said = ann?.textContent ?? "";
+    // A line said while the page was stepped (a curse in its first steps) counts as new: its panel slides in over eight steps, so it is
+    // measured ten steps on, as every other.
+    let said = "";
     let clearedAt = -1;
     const step = () => {
       m.step();
@@ -387,6 +389,7 @@ async function census(w: any, visit: Visit): Promise<unknown[]> {
       if (m.state.phase === "cleared" && clearedAt < 0) clearedAt = n;
       if (clearedAt >= 0 && n - clearedAt > 120) break;
     }
+    frames.push({ tag: "end", steps: m.state.steps, phase: m.state.phase, deaths: m.state.deaths, him: [Math.round(m.state.x), Math.round(m.state.y), 0], words: [], faults: [], notes: [] });
     return frames;
   }
   g.layout();
