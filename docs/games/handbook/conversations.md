@@ -433,6 +433,41 @@ target was the planner's to decide on Lars's behalf, as a change that is easy to
   rules under order 61's comment in `apps/iron-maze/src/styles.css` (and `barEnds` in its `main.ts`).
 - For him to judge: whether the sound and the links are where a thumb looks for them on the map, upright and on its side.
 
+### Order 62: everything a thumb can press (the planner's call)
+
+Not something Lars said: order 61 left three things about what is pressed, and order 62 measured every target in both pages as the
+browser hits it (`tools/words.ts --what=targets`: every pixel of each target asked which element answers there), at five phone sizes, in
+both languages, with and without a notch. It found more than the three: in the mound the level ("3 / 7") wrapped under the way out's
+target at 360 px (a tap on its top half left the mound); on the maze's own page the link's target lay over the level's at every level
+upright; the level list's Close lay over its first row; and two of order 61's own layouts let a row of the bar lie over a target (the
+rune slots over the sound on the map under 390 px, the run's row over the links on its side). Moving a touch target was the planner's
+to decide on Lars's behalf, as changes that are easy to undo (`apps/viking/tools/review/o62/after.md`):
+
+- **On its side, on the map and on a card, where the bar wraps** (667 x 375 always; 844 x 390 with a notch and gold): the run's row (the
+  runes, the lives, the sound) on top, where it stands during a level, and the links under it (order 61 had them the other way round;
+  the run's row covered the links' lower half, so a link answered 35 px tall). The links move 34 px down, the run's row 30 px up; the
+  bar is as tall as before. Undo: `flex-wrap: wrap-reverse` back to `wrap` in the `@media (orientation: landscape) and (max-height:
+  599px)` block with order 61's and order 62's comments in `apps/viking/src/styles.css`.
+- **On the map upright under 390 px**: the runes 8 px lower, and the links under them (the slots covered the sound's target; it answered
+  36 px tall over them). The bar 175 to 183 px (222 to 230 with a notch). Undo: the `margin-top: 8px` rule with order 62's comment in the
+  `@media (max-width: 389px)` block.
+- **In the mound inside this page**: the level ("3 / 7") stands beside the way out, before the mound's name (it stood after the name,
+  and at 360 px wrapped under the way out at levels 4, 5 and 7), and answers a 56 px square from its left edge down (it was 35 x 18);
+  the name 12 px further on. The way out's target starts at the bar's padding (it reached 10 px over the screen's top), its pill where
+  it was. Undo: the rules under order 62's comment after `body.touch .mazehud .back:focus-visible::before`.
+- **On the maze's own page, upright**: the sound at the bar's top right, beside the link, at the height of the link's pill (it was the
+  run's last item, and at 360 px the run was wider than the screen at the fifth and seventh levels: the sound ran 21 and 5 px off it);
+  the level first in the run, at the left under the site's name (the link's target lay over it). On its side with a notch, the sound
+  and the run 8 px further in (the sound's target reached into the right notch). Undo: the two blocks under order 62's comments in
+  `apps/iron-maze/src/styles.css`.
+- **The level list, in both pages**: the rows 8 px apart (6 before) and the first 8 px under Close's target (Close lay 12 px over it):
+  the rows 20 px lower, each next row 2 px more. Undo: the two rules under order 62's note in `packages/maze/src/panel.ts`.
+- **Unseen**: the targets that reached over the screen's top (the mound's way out, the own page's link, level and sound) now start at
+  the bar's padding and reach under their row as far as before, and the links' and the way out's boxes answer their whole rectangle
+  (the kit's round ends made them pills to the touch); nothing a thumb sees moves.
+- For him to judge: whether the run's row on top of the links on its side, the level beside the way out in the mound, and the sound at
+  the top right of the maze's own page are where a thumb looks for them.
+
 ## Questions waiting for Lars
 
 1. ~~Edge forgiveness: 10, 6, or the rule (above).~~ Answered 22 November: "planner's call"; 10 until he has played.

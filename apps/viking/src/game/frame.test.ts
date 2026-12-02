@@ -11,7 +11,8 @@ import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import { MARKS, type LevelDef } from "../levels/types";
 import { padLayout, type Insets, type Rect } from "../render/pad";
-import { barModel, type BarState } from "../render/barmodel";
+import { barModel, mazeBarModel, type BarState, type Target } from "../render/barmodel";
+import { LEVELS as MAZE_LEVELS } from "@larshansen/maze/levels";
 import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
 import { widest } from "../render/widest";
 
@@ -32,6 +33,14 @@ import { widest } from "../render/widest";
 // none), no longer an assumed 80 px upright and 40 on its side (it is 85 upright at a first visit). Held: no row of it wraps, and it
 // is as tall as the browser measured it (`tools/words.ts --what=bars`). `PLANT=wrap` widens line 2's slots in the stylesheet so the
 // runes' row is wider than an upright phone: the test must fail.
+//
+// Every target a thumb can press (order 62): at 360 and 390 wide upright and 667 on its side, without a notch, with one and with one
+// side's, every target in the bar (the sound; on the map the site's links; in the mound the way out, the level and the sound; on the
+// maze's own page the link, the level and the sound, at each of its seven levels, the clock and the curses at their widest) as the
+// bar's model places it from the stylesheets, and in a level and on the map every control of the pad (`padLayout`): wholly on the
+// screen, out of the notch's and the home bar's strips, at least 44 px each way, and 8 px or more from every other. Where they stand
+// is the browser's to the pixel (`tools/words.ts --what=targets`, `apps/viking/tools/review/o62/after.md`). `PLANT=push` pushes the
+// sound 21 px right in both pages' stylesheets (as the maze's own page had it at its fifth level at 360 wide): the test must fail.
 
 const SCREENS: [number, number][] = [
   [360, 640],
@@ -50,7 +59,13 @@ const PLANT = process.env.PLANT ?? "";
 /** The stylesheets the bar is laid out by; `PLANT=wrap` widens line 2's rune slots upright (18 px to 24), a row too wide. */
 const STYLES = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 const CHROME = readFileSync(new URL("../../../../packages/pixelkit/src/chrome.css", import.meta.url), "utf8");
-const barLayout = barModel(PLANT === "wrap" ? STYLES.replace(/(body\.touch \.run\.sixteen \.runes li \{\s*width:) 18px/, "$1 24px") : STYLES, CHROME);
+/** The maze's own page's stylesheet; `PLANT=push` pushes its sound 21 px right too (upright at the bar's top right, and on its side). */
+const MAZE_STYLES = readFileSync(new URL("../../../iron-maze/src/styles.css", import.meta.url), "utf8");
+const pushed = (css: string) => css.replace(/(body\.touch #mute \{\s*margin-left: auto;)/, "$1 margin-right: -21px;");
+const mazePushed = (css: string) =>
+  css.replace(/(\.mz-touch #mute \{\s*position: absolute;)/, "$1 margin-right: -21px;").replace(/max\(-8px, min\(0px, calc\(var\(--safe-right, env\(safe-area-inset-right\)\) - 16px\)\)\)/, "-29px");
+const barLayout = barModel(PLANT === "wrap" ? STYLES.replace(/(body\.touch \.run\.sixteen \.runes li \{\s*width:) 18px/, "$1 24px") : PLANT === "push" ? pushed(STYLES) : STYLES, CHROME);
+const mazeBarLayout = mazeBarModel(PLANT === "push" ? mazePushed(MAZE_STYLES) : MAZE_STYLES, CHROME);
 /** What the bar holds during a level: line 1's ten slots or all sixteen, skilling in the level or none. */
 const LEVEL_BARS: BarState[] = [false, true].flatMap((sixteen) => [true, false].map((coins) => ({ playing: true, sixteen, coins })));
 /** The bar's height during a level on a phone (CSS pixels): the tallest a player meets it in, two rows upright, one thin row on its side. */
@@ -255,6 +270,50 @@ describe("the bar during a level keeps its height (order 61)", () => {
           for (const r of b.wraps) bad.push(`${what}: a row wider than its room (${r})`);
           if (Math.abs(b.height - HELD_BAR(w, h, safe, st)) > 0.05) bad.push(`${what}: the bar ${b.height} px, held at ${HELD_BAR(w, h, safe, st)}`);
         }
+      }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe("every target a thumb can press (order 62)", () => {
+  test("in both pages, at 360 and 390 upright and 667 on its side, with a notch and without: on the screen, out of the safe strips, at least 44 px each way and 8 px apart", () => {
+    const bad: string[] = [];
+    const FLOOR = 44;
+    const GAP = 8;
+    // A planted fault must change the stylesheets the model reads, or it proves nothing.
+    if (PLANT === "push" && (pushed(STYLES) === STYLES || mazePushed(MAZE_STYLES) === MAZE_STYLES)) bad.push("PLANT=push found nothing to push in the stylesheets");
+    const check = (what: string, w: number, h: number, safe: Insets, targets: Target[]) => {
+      for (const t of targets) {
+        const [x0, y0, x1, y1] = t.box;
+        if (x0 < -0.5 || y0 < -0.5 || x1 > w + 0.5 || y1 > h + 0.5) bad.push(`${what}: ${t.name} off the screen (${t.box.join(", ")} of ${w} x ${h})`);
+        else if (x0 < safe.left - 0.5 || x1 > w - safe.right + 0.5 || y0 < safe.top - 0.5 || y1 > h - safe.bottom + 0.5) bad.push(`${what}: ${t.name} in a safe strip (${t.box.join(", ")})`);
+        if (x1 - x0 < FLOOR - 0.05 || y1 - y0 < FLOOR - 0.05) bad.push(`${what}: ${t.name} under ${FLOOR} px (${Math.round(x1 - x0)} x ${Math.round(y1 - y0)})`);
+      }
+      for (let i = 0; i < targets.length; i++)
+        for (let j = i + 1; j < targets.length; j++) {
+          const [a, b] = [targets[i].box, targets[j].box];
+          const gap = Math.hypot(Math.max(a[0] - b[2], b[0] - a[2], 0), Math.max(a[1] - b[3], b[1] - a[3], 0));
+          if (gap < GAP - 0.05) bad.push(`${what}: ${targets[i].name} and ${targets[j].name} ${Math.round(gap * 10) / 10} px apart`);
+        }
+    };
+    const pad = (w: number, h: number, safe: Insets, playing: boolean): Target[] => {
+      const p = padLayout(w, h, safe);
+      const shown: [string, Rect][] = playing ? [["move", p.move], ["way in or shield", p.enter], ["dash", p.dash], ["jump", p.jump]] : [["move", p.move], ["way in", p.enter], ["jump", p.jump]];
+      return shown.map(([name, r]) => ({ name, box: [r.x, r.y, r.x + r.w, r.y + r.h] }));
+    };
+    for (const [w, h] of [[360, 640], [390, 844], [667, 375]] as const)
+      for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
+        if (!safe) continue;
+        const at = `${w}x${h}${label}`;
+        for (const st of LEVEL_BARS) check(`${at}, a level (${st.sixteen ? "sixteen" : "ten"} slots${st.coins ? ", skilling" : ""})`, w, h, safe, [...barLayout(w, h, safe, st).targets, ...pad(w, h, safe, true)]);
+        for (const sixteen of [false, true])
+          for (const gold of [false, true]) check(`${at}, the map${sixteen ? ", line 2 open" : ""}${gold ? ", gold" : ""}`, w, h, safe, [...barLayout(w, h, safe, { playing: false, sixteen, gold }).targets, ...pad(w, h, safe, false)]);
+        MAZE_LEVELS.forEach((l, i) => {
+          check(`${at}, the mound in this page at its level ${i + 1}`, w, h, safe, barLayout(w, h, safe, { playing: false, sixteen: false, maze: { name: l.name, level: i + 1 } }).targets);
+          const own = mazeBarLayout(w, h, safe, { name: l.name, level: i + 1 });
+          for (const r of own.wraps) if (h > w) bad.push(`${at}, the maze's own page at its level ${i + 1}: a row wider than its room (${r})`);
+          check(`${at}, the maze's own page at its level ${i + 1}`, w, h, safe, own.targets);
+        });
       }
     expect(bad).toEqual([]);
   });

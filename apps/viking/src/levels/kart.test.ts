@@ -90,18 +90,19 @@ const notches = (w: number, h: number): [string, Insets][] =>
 /**
  * The header over the map on a phone, the site's links whole (CSS pixels), as the stylesheets lay it out (`render/barmodel.ts`, order
  * 61; order 42 measured it in pictures): upright under 390 px the name with the lives and the sound, the runes, the links two by two
- * (175); from 390 px the name, the links in a row, the runes, the lives and the sound (140, 134 with line 2's runes); on its side at
- * 844 one row (39); at 667 the links a row and the run a row (69). Under the notch.
+ * (183 since order 62, the runes 8 px lower, clear of the sound's target; 175 before); from 390 px the name, the links in a row, the
+ * runes, the lives and the sound (140, 134 with line 2's runes); on its side at 844 one row (39); at 667 the run a row and the links a
+ * row (69; since order 62 the run's on top). Under the notch.
  */
 const barLayout = barModel(readFileSync(new URL("../styles.css", import.meta.url), "utf8"), readFileSync(new URL("../../../../packages/pixelkit/src/chrome.css", import.meta.url), "utf8"));
 const mapBar = (w: number, h: number, safe: Insets, lineTwo: boolean) => barLayout(w, h, safe, { playing: false, sixteen: lineTwo }).height;
 /**
- * The map's bar as the browser measured it (order 61, `tools/words.ts --what=bars`; a visit's three lives), without a notch and with one
- * both sides: upright under 390 px 175; from 390 px 140.3, 134.3 with line 2's runes; on its side 69 where the run has no room beside the
- * links (667 x 375 always; 844 x 390 with a notch and gold found), else one row, 39.
+ * The map's bar as the browser measured it (orders 61 and 62, `tools/words.ts --what=bars`; a visit's three lives), without a notch and
+ * with one both sides: upright under 390 px 183 (175 before order 62); from 390 px 140.3, 134.3 with line 2's runes; on its side 69
+ * where the run has no room beside the links (667 x 375 always; 844 x 390 with a notch and gold found), else one row, 39.
  */
 const HELD_MAP_BAR = (w: number, h: number, safe: Insets, lineTwo: boolean, gold: boolean) =>
-  safe.top + (h > w ? (w < 390 ? 175 : lineTwo ? 134.3 : 140.3) : w < 760 || (gold && safe.left > 0 && safe.right > 0) ? 69 : 39);
+  safe.top + (h > w ? (w < 390 ? 183 : lineTwo ? 134.3 : 140.3) : w < 760 || (gold && safe.left > 0 && safe.right > 0) ? 69 : 39);
 
 describe("the line map's bar (order 61)", () => {
   test("at the four phone sizes, line 2 open or not, gold found or not: as tall as the browser measured it, and no row wider than its room at two-digit lives", () => {

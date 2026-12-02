@@ -582,7 +582,10 @@ async function screens(w: any, visit: Visit): Promise<unknown[]> {
     const parts = [...bar.querySelectorAll(".me, .apps a, .run > *, .mazehud > *")].filter((el) => shown(el) && !el.classList.contains("mazehud") && el.getBoundingClientRect().width > 0.5);
     const items = parts.map((el) => {
       const ecs = w.getComputedStyle(el);
-      return { name: nameOf(el), box: boxOf(el), flow: flowOf(el), font: parseFloat(ecs.fontSize), target: el.tagName === "A" || el.tagName === "BUTTON" };
+      // A pseudo-element placed absolutely that widens a target (order 62: the mound's level), as `--what=targets` counts it.
+      const ps = w.getComputedStyle(el, "::before");
+      const widened = ps.position === "absolute" && ps.content !== "none" && ps.content !== "normal" ? [parseFloat(ps.width) || 0, parseFloat(ps.height) || 0] : [0, 0];
+      return { name: nameOf(el), box: boxOf(el), flow: flowOf(el), font: parseFloat(ecs.fontSize), target: el.tagName === "A" || el.tagName === "BUTTON", widened };
     });
     // Rows: things whose flow boxes overlap in height (a target's reach over the next row is not a row).
     const rows: { y0: number; y1: number; items: string[] }[] = [];
@@ -595,7 +598,7 @@ async function screens(w: any, visit: Visit): Promise<unknown[]> {
     rec = { box, h: r1(box[3] - box[1]), padTop: parseFloat(cs.paddingTop), padBottom: parseFloat(cs.paddingBottom), border: parseFloat(cs.borderBottomWidth), safeTop: st, rowGap: cs.rowGap, items, rows, body: d.body.className };
     for (const it of items) {
       if (it.box[0] < sl - 0.5 || it.box[2] > W - sr + 0.5) faults.push(`bar: ${it.name} off its safe sides (${it.box[0]} to ${it.box[2]} of ${W})`);
-      if (it.target && (it.box[2] - it.box[0] < 44 - 0.5 || it.box[3] - it.box[1] < 44 - 0.5)) faults.push(`bar: ${it.name} a target under 44 px (${r1(it.box[2] - it.box[0])} x ${r1(it.box[3] - it.box[1])})`);
+      if (it.target && (Math.max(it.box[2] - it.box[0], it.widened[0]) < 44 - 0.5 || Math.max(it.box[3] - it.box[1], it.widened[1]) < 44 - 0.5)) faults.push(`bar: ${it.name} a target under 44 px (${r1(it.box[2] - it.box[0])} x ${r1(it.box[3] - it.box[1])})`);
     }
   }
   const barBottom = rec ? rec.box[3] : 0;
