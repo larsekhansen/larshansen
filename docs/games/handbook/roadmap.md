@@ -1,22 +1,22 @@
 # Roadmap
 
-As of 2 December 2026: order 61 built on branch `small-phone-bar`, waiting for review; order 60 reviewed and merged (PR #108). Change this file in the same change that makes it wrong.
+As of 2 December 2026: order 61 reviewed and merged (PR #109); nothing in flight. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 2 December 2026 |
-| Last live | Order 60, every word on the screen, PR #108 (reviewed and merged on 1 December); before it orders 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 61, the bar on small phones (branch `small-phone-bar`; `apps/viking/tools/review/o61/after.md`) |
+| Last live | Order 61, the bar on small phones, PR #109 (reviewed and merged on 2 December); before it orders 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 63 % used when order 60 was reviewed on 1 December (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 65 % used when order 61 was reviewed on 2 December (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
 **Order 61, the bar on small phones, and the words order 60 did not reach** (`orders/61-the-bar-on-small-phones.md`; ADR 0043 amended),
-built on branch `small-phone-bar`, waiting for review. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement,
+reviewed and merged on 2 December (PR #109); nothing else is in flight. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement,
 enemy behaviour or word. The top bar measured in every state a player meets it, at five phone sizes and 932 x 430, in both languages,
 with and without a notch (`apps/viking/tools/words.ts --what=bars`; the table in `o61/before.md`): during a level it is within a fifth of
 an upright screen and a quarter of one on its side but for the notch's own height (132 px at 360 x 640 with a notch); on the line map and
