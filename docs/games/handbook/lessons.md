@@ -655,6 +655,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A relative path is relative to whoever writes it** (order 60): Firefox's `--screenshot` with a relative path wrote nothing, and a
   script that changed directory first put its folders inside the repository. *Hand tools absolute paths.*
 
+- **A number a test assumes goes stale without failing** (order 61): the frame test held every word under a bar it took to be 80 px tall
+  upright; the browser lays a first visit's bar out at 85 (ten slots of 34 px, and the run's row break, an empty line, gives two gaps
+  of 6). Nothing failed because nothing measured it. *Where a test stands for the page's layout, take the number from what lays it out
+  (a model of the stylesheet, checked against the browser), and hold it.*
+- **A model checked against the browser finds states the census did not try** (order 61): the bar's model, given a returning player's
+  two-digit lives and the gold count, said the map's one row on its side has no room at 844 x 390 with a notch, line 2 open and gold
+  found; the census had measured that size only without gold. *Run a model at the worst counts, not only the measured ones.*
+- **Let a row wrap where it must, not at a width** (order 61): a media query under 760 px mended the map's bar at 667 x 375 and missed
+  844 x 390 with a notch; letting the bar wrap on its side changes nothing where its one row fits, and puts the run under the links
+  wherever it does not, notch or font or count. *Where the cause is room, let the layout decide, not a breakpoint.*
+- **A grid stretches its targets** (order 61): two by two, the map's links were each half the bar wide (181 px at 390); in a row each is
+  its words' width (59 to 106 px), still 56 tall. "At least its present size" can be read as either; say which reading was taken.
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

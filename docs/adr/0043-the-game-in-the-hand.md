@@ -246,3 +246,37 @@ does with its words, in feel's file (`render/say.ts`); the kit's bubble and the 
 
 Undoing them: `settle` and `besideBoss` in feel's file (and their two calls in `main.ts`), the place's name's `keep`, the last rule of
 `styles.css`.
+
+## Amended by order 61 (2 December 2026): the bar on small phones
+
+Order 60 found that on the line map at 360 x 640 with a notch the bar was 251 px tall, two fifths of the screen, so the mound's words
+stood beside him in a narrow column. Order 61 measured the bar in every state a player meets it, at five phone sizes and 932 x 430, in
+both languages, with and without a notch (`apps/viking/tools/words.ts --what=bars`, `apps/viking/tools/review/o61/before.md`): during a
+level it is within a fifth of an upright screen and a quarter of one on its side everywhere but upright at 360 x 640 with a notch (132 px,
+the notch's 47 of it); the maze's is too; but on the map and on a card, where the site's links are whole again (point 1 above), the four
+links wrapped into two rows under 420 px upright and on a short phone on its side, and the bar took 24 to 42 % of the screen. Decided by
+the planner on Lars's behalf, as changes that are easy to undo (`handbook/conversations.md`); no target smaller in height, none under
+56 px wide, none nearer another than 8 px, nothing dropped or reworded, no text resized:
+
+- **Upright from 390 px the links share one row**, as from 420 px before (they fit at 390 in the widest font the game is seen in): the
+  map's bar 204 to 140 px at 390 x 844, 251 to 187 with a notch. The two-by-two grid had stretched each link to half the bar's width; in
+  a row each is as wide as its words with their padding, as on a wider phone.
+- **Upright under 390 px, on the map**, the links still two by two: the lives, the gold and the sound beside the name, the runes, then the
+  links (their targets 8 px from the sound's): 204 to 175 px, 251 to 222 with a notch. On a card as before (its run's row has no room
+  beside the name).
+- **On its side, on the map and on a card**, the bar wraps where the run has no room beside the links: the links one row, the run the
+  row under it, 69 px (it was 97, or 159 with line 2 open and a notch, and a level's card then put its button off the screen). Where the
+  one row fits nothing moves.
+- **During a level nothing changed**, and the camera is as it was: the play area gained on the map is the camera's (`bounds.top` is the
+  bar's height, as always). The safe area's top was counted once already.
+- **The maze's own page** keeps its level list and its card after a level below its bar (with a notch the bar is taller than the 18 % and
+  16 % they stood at: it covered the list's top and the card's title).
+- **Held**: `render/barmodel.ts` lays the bar out from the stylesheets (each size read from the rule a phone of that size applies, the
+  rows packed as the browser packs them, the words in the widest font) and agrees with the browser to the pixel at every size and state
+  measured; `game/frame.test.ts` holds the bar during a level at every size it walks (no row wraps; its height as measured, and the words
+  kept under it: 85 px upright at a first visit, where the test had assumed 80) and fails on a planted fault (`PLANT=wrap`, line 2's rune
+  slots made too wide for an upright phone); `levels/kart.test.ts` holds the map's bar the same way, at its four sizes.
+
+Undoing them: `max-width: 389px` back to `419px` over the two-by-two rule; the `@media (max-width: 389px)` block for `body.touch.on-map`
+and the `@media (orientation: landscape) and (max-height: 599px)` block for `body.touch:not(.playing):not(.in-maze)`, each with order
+61's comment, in `apps/viking/src/styles.css`; the rules under order 61's comment in `apps/iron-maze/src/styles.css`.

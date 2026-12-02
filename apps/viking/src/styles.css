@@ -1120,9 +1120,9 @@ body.touch.playing .stage {
  * wrapped into two rows inside it, and three with line 2's runes (at 667 x 375: 97 or 159 of 375 px, a quarter of the screen or two
  * fifths, and on a card the level's end put its button under its fold and off the screen with a notch; at 844 x 390 with a notch,
  * line 2 open and gold found). Now the links keep one row, each the same 56 px target, and where the run has no room beside them it
- * takes the row under them: 69 px. The sound button stays at the bar's right end, a few pixels from where it stood (as far as 30 px
- * higher with line 2's runes); Jernhaugen and GitHub move up beside the other two links. Where the one row fits (844 x 390 without a
- * notch) nothing moves. To undo, take this out.
+ * takes the row under them: 69 px. The sound button stays at the bar's right end, a pixel from where it stood (30 to 61 px higher
+ * where the links had made three or four rows); Jernhaugen and GitHub move up beside the other two links. Where the one row fits
+ * (844 x 390 without a notch) nothing moves. To undo, take this out.
  */
 @media (orientation: landscape) and (max-height: 599px) {
   body.touch:not(.playing):not(.in-maze) .bar {
