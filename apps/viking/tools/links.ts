@@ -326,7 +326,9 @@ if (import.meta.main) {
     const got = raw ? JSON.parse(raw) : null;
     const bad = [...faults, ...judge(want, got)];
     if (!existsSync(file) || statSync(file).size === 0) bad.push("no picture");
-    else if (isBlank(file)) bad.push("the picture is blank: nothing drawn in its middle");
+    // The game's own address (no `?debug`) is a live page nothing can step here: headless Firefox fires no frames, so its picture is the
+    // bar over the page's background. Until order 61 the map's tall bar reached into the middle the blank test reads, and it passed.
+    else if (want.level !== "any" && isBlank(file)) bad.push("the picture is blank: nothing drawn in its middle");
     if (bad.length) failed++;
     appendFileSync(out, JSON.stringify({ n: i + 1, line: k.line, url: k.url, want, got, bad }) + "\n");
     console.log(`${bad.length ? "FAILED" : "ok    "} ${((performance.now() - started) / 1000).toFixed(1).padStart(5)} s  ${key}  line ${k.line}${bad.length ? `: ${bad.join("; ")}` : ""}`);

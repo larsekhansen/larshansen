@@ -242,4 +242,5 @@ player's: sixteen slots, an empty one as wide as a lit one, 79 px upright (126 w
 Line 2's six levels at a first visit, every word on the screen as order 60 put it there (`census/line2-first/`, 2,600 frames at the five
 sizes, both languages, with and without a notch): no word off the screen, in a notch, under the bar, under a control or another plate, no
 bubble over him; the same 108 notes of a sign's words standing beside him on its side (order 60's design) as order 60's census with every
-rune lit, frame for frame. A first visit's bar changes nothing in line 2.
+rune lit, and 2,594 of the 2,600 frames the same to the pixel (the other six a level's first frame at 667 x 375 with the place's name plate
+in one census and not yet in the other). A first visit's bar changes nothing in line 2.

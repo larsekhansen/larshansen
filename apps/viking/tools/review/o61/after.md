@@ -126,8 +126,10 @@ has the 56 frames of 932 x 430 too).
 
 **A first visit's bar in line 2's levels** (the words census with `--progress=line1`, `census/line2-first/`): the bar is the same as a
 returning player's (sixteen slots, six of them empty: 79 px upright, 126 with a notch, 39 on its side; an empty slot is as wide as a lit
-one), and every word of line 2's six levels stands where order 60's census put it with every rune lit: 2,600 frames, the same 108 notes
-of words beside him on its side (order 60's design), no fault.
+one), and line 2's six levels' words stand where order 60's census (`o60/census/final/`, every rune lit) put them: of 2,600 frames
+2,594 the same to the pixel, the same 108 notes of words beside him on its side (order 60's design), no fault. The six others are a
+level's first frame at 667 x 375 where the place's name plate stood in one census and not yet in the other (Vigelandsparken's,
+Bjørvika's; on its side the bar is 39 px in both); no sign's words differ.
 
 **The maze's later lines** (`--what=lines`, `census/lines-before/`; `before.md`): nineteen of the raven's lines in both languages, in both
 pages, at five sizes with and without a notch, 4,160 frames: none cut, covered, under the bar or over him once its panel is in. Nothing was
@@ -205,7 +207,12 @@ notes of words beside him on a short phone on its side 10 before, 8 after.
   **255.59 and 255.20 s**, in turn the same hour, 580 tests against 578 (the bar's test in `game/frame.test.ts` and the map's in
   `levels/kart.test.ts` are new): on the means **+3.5 s** (the order allows 5). By file alone: `game/frame.test.ts` 9.8 s on origin/main, 10.3 and 10.9 s here (its
   words now kept under the model's bar and the bar's own test), `levels/kart.test.ts` 0.4 s as before.
-- **The page for Lars**: `tools/links.ts --form`: 70 addresses, no fault (two new: the map's bar, the maze's level list with a notch).
+- **The page for Lars**: `tools/links.ts --form`: 70 addresses, no fault (two new: the map's bar, the maze's level list with a notch);
+  every address opened against the branch's build: **70 of 70 came up as named** (`o61/links/`, `work/links.log`). The first, the game's
+  own address with no `?debug`, came up "blank" at first: headless Firefox fires no frames and nothing can step a page without `?debug`,
+  so its picture is the bar over the page's background, on origin/main too; there the map's tall bar reached into the middle three fifths
+  the blank test reads and it passed, here the lower bar does not. `tools/links.ts` no longer judges that address blank (a departure,
+  below).
 
 ## What only a person can judge, as a list for Lars
 
@@ -228,7 +235,7 @@ notes of words beside him on a short phone on its side 10 before, 8 after.
   padding (59 to 106 px), as on every phone 420 px or wider and on its side. If that reading is wrong, undo item 1 alone (`389px` back to
   `419px`): the map's bar at 390 x 844 goes back to 204 px. The maze's own page was mended for its cards (item 3's), not for its bar's
   height, which is within the limits but for the notch. `tools/links.ts` learnt the maze's `levels` option (for the new question's
-  address). The order's sizes were measured and the frame test's sixth (932 x 430) too.
+  address), and no longer judges the game's own address (no `?debug`, a live page headless Firefox cannot draw) blank. The order's sizes were measured and the frame test's sixth (932 x 430) too.
 - **Doubts**: the census and the model measure in DejaVu Sans Bold, the widest font the game is seen in here; in a phone's narrower font the
   links may fit one row below 390 px (not measured), but the rule waits for 390, where they fit here. A real notch's insets differ from the pretended 47 / 34 / 21 px.
   The scrollbars in the pictures (a scrolling card or list) take width in headless Firefox; a phone's do not.
