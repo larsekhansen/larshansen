@@ -189,6 +189,10 @@ side by side in `pairs/` (40 files: the 20 cases in place and at four times). Un
 - **Tests and tsc** (`work/checks.txt`): `tsc --noEmit` clean inside `packages/pixelkit`, `packages/maze`, `apps/landing`,
   `apps/iron-maze` and `apps/viking` and from the root with `-p` on each; `bun test` `packages/pixelkit` 157 pass, `packages/maze` 268
   pass, `apps/landing` 18 pass, `apps/viking` below; `bun run build` at the root clean, every app.
+- **`bun test`, the viking suite, alone** (`work/suite.txt`, each log beside it): the branch **255.72 and 251.98 s**, origin/main's archive
+  **254.59 and 258.52 s**, in turn the same hour, 581 tests against 580 (the targets test in `game/frame.test.ts` is new): on the means
+  **2.7 s less** (the order allows 5 more). The new test alone takes under half a second to a second and a half (`bun test src/game/frame.test.ts
+  -t "every target"`: the model's layout, no browser).
 - **The page for Lars**: `tools/links.ts --form`: 74 addresses, no fault (four new: the map on its side, the mound's level, the maze's
   own sound, the level list); every address opened against the branch's build: **74 of 74 came up as named** once `tools/links.ts`
   learnt to wait for the mound inside the viking page and draw it (73 of 74 before: its picture was the page's background).
