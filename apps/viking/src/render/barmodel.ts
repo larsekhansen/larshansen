@@ -33,8 +33,8 @@ export interface BarState {
   coins?: boolean;
   gold?: boolean;
   lives?: number;
-  /** In the mound inside the page (order 62): its level's name and number; the clock and the curses at their widest. */
-  maze?: { name: string; level: number };
+  /** In the mound inside the page (order 62): its level's name and number; the clock and the curses as shown (at their widest by default). */
+  maze?: { name: string; level: number; clock?: string; curses?: string };
 }
 
 /** A target in the bar: its name and its box as the browser hits it, CSS px from the screen's top left (x0, y0, x1, y1). */
@@ -319,8 +319,8 @@ export function barModel(styles: string, chrome: string) {
         { what: "way out", w: backW, h: backFlow },
         { what: "level", w: lvlW + lvlMr, h: lvlH },
         { what: "name", w: widest(st.maze.name, 14), h: LINE14 },
-        { what: "clock", w: widest("9:59.9", 14), h: LINE14 },
-        { what: "curses", w: plain("× 99", 14), h: LINE14 }
+        { what: "clock", w: widest(st.maze.clock ?? "9:59.9", 14), h: LINE14 },
+        { what: "curses", w: plain(st.maze.curses ?? "× 99", 14), h: LINE14 }
       ];
       const hudW = room - tool - runCol;
       const lines: { what: string[]; wide: number; high: number }[] = [];
