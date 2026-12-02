@@ -171,9 +171,18 @@ function hud() {
   set("deaths", deathsEl, t.deaths(h.deaths));
   set("best", bestEl, h.best === null ? "" : t.best(formatTime(h.best)));
   if (maze.state.started && !help.hidden) help.hidden = true;
+  barEnds();
+}
+
+/** Where the bar ends, for the cards, which keep below it (`--bar`, order 61: with a notch the bar was taller than where they stood). */
+let barAt = -1;
+function barEnds() {
+  const at = Math.round(header.getBoundingClientRect().bottom);
+  if (at !== barAt) document.body.style.setProperty("--bar", `${(barAt = at)}px`);
 }
 
 function layout() {
+  barEnds();
   kit.resize();
   maze.resize();
   // Resizing a canvas clears it: draw again at once rather than wait for the next frame (which a

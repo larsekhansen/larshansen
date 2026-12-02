@@ -403,6 +403,36 @@ the planner decided on his behalf, in order 50 (`apps/viking/tools/review/o50/af
   only button (Close) is at its top, its rows are the targets.
 - For him to judge: whether a button standing over the card's last words reads as "there is more above, or tap to go on".
 
+### Order 61: the bar on small phones (the planner's call)
+
+Not something Lars said: orders 42 and 60 left it. On the line map (and on a card, where the site's links are whole again) the bar on a
+small phone took a quarter to two fifths of the screen: upright at 360 x 640 it was 204 px (251 with a notch), at 390 x 844 the same,
+on its side at 667 x 375 97 px, 159 with line 2 open and a notch, because the four links wrapped into two rows (three on its side). The
+order made it lower without making any target smaller, dropping or rewording anything, or changing any text's size; moving a touch
+target was the planner's to decide on Lars's behalf, as a change that is easy to undo (`apps/viking/tools/review/o61/after.md`):
+
+- **Upright from 390 px wide the four links share one row** (each the same 56 px target, 8 px apart; they fit at 390 in the widest font
+  the game is seen in), as they always did from 420 px: the map's bar 204 to 140 px at 390 x 844 (251 to 187 with a notch). Gamle Oslo
+  and QR-verkstedet keep their row; Jernhaugen and GitHub move up beside them; the runes and the sound move up with the bar's foot (the
+  sound 64 px). Each link is as wide as its words with their padding (59 to 106 px), as on a wider phone, where the two-by-two grid had
+  stretched it to half the bar (181 px): still 56 px tall and at least 56 wide, 8 px apart. Undo: `max-width: 389px` back to `419px`
+  over the two-by-two rule in `apps/viking/src/styles.css`.
+- **Upright under 390 px, on the map**, where the links do not fit one row: the lives, the gold and the sound go up beside the name, the
+  runes under them, the links two by two under the runes: 204 to 175 px (251 to 222 with a notch). The sound moves from the bar's foot
+  to its top right (165 px up); the links move 51 px down, under the runes (their targets keep 8 px from the sound's). On a card it is as it was (the card's
+  row of the clock, the hearts and the skilling has no room beside the name). Undo: the `@media (max-width: 389px)` block with
+  `body.touch.on-map .run { display: contents }`, order 61's comment over it, at the end of `styles.css`.
+- **On its side, on the map and on a card, where the run has no room beside the links** (667 x 375 always; 844 x 390 with a notch, line 2
+  open and gold found): the links keep one row and the run takes the row under it: 97 or 159 to 69 px. The sound stays at the bar's right
+  end, a pixel from where it was (30 px higher where line 2's runes had made three rows, 61 where the gold count made four); Jernhaugen
+  and GitHub move up beside the others. Where the one row fits, nothing moves. Undo: the `@media (orientation: landscape) and (max-height: 599px)` block with
+  `flex-wrap: wrap`, order 61's comment over it.
+- **The maze's own page**: with a notch its bar covered the top of its level list (15 px: its edge and the top of Close's target) and of its
+  card after a level (23 to 28 px: its title); they keep below it now, so with a notch they and their buttons stand 15 to 28 px lower (the
+  list then scrolls a little inside itself, as it does on its side). Without a notch nothing moves. Undo: the
+  rules under order 61's comment in `apps/iron-maze/src/styles.css` (and `barEnds` in its `main.ts`).
+- For him to judge: whether the sound and the links are where a thumb looks for them on the map, upright and on its side.
+
 ## Questions waiting for Lars
 
 1. ~~Edge forgiveness: 10, 6, or the rule (above).~~ Answered 22 November: "planner's call"; 10 until he has played.

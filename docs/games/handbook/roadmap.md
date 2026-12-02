@@ -1,19 +1,34 @@
 # Roadmap
 
-As of 1 December 2026: order 60 reviewed and merged (PR #108); nothing in flight. Change this file in the same change that makes it wrong.
+As of 2 December 2026: order 61 reviewed and merged (PR #109); nothing in flight. Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
-| Date | 1 December 2026 |
-| Last live | Order 60, every word on the screen, PR #108 (reviewed and merged on 1 December); before it orders 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Date | 2 December 2026 |
+| Last live | Order 61, the bar on small phones, PR #109 (reviewed and merged on 2 December); before it orders 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 63 % used when order 60 was reviewed on 1 December (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 65 % used when order 61 was reviewed on 2 December (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
+
+**Order 61, the bar on small phones, and the words order 60 did not reach** (`orders/61-the-bar-on-small-phones.md`; ADR 0043 amended),
+reviewed and merged on 2 December (PR #109); nothing else is in flight. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement,
+enemy behaviour or word. The top bar measured in every state a player meets it, at five phone sizes and 932 x 430, in both languages,
+with and without a notch (`apps/viking/tools/words.ts --what=bars`; the table in `o61/before.md`): during a level it is within a fifth of
+an upright screen and a quarter of one on its side but for the notch's own height (132 px at 360 x 640 with a notch); on the line map and
+on a card, where the site's links are whole, the links wrapped into two rows (three on its side) and the bar took 24 to 42 % of the
+screen. Lower, by the planner's call for the targets that move (`conversations.md`): upright from 390 px the links share one row
+(204 to 140 px at 390 x 844, 251 to 187 with a notch); under 390 px on the map the lives, the gold and the sound beside the name and the
+links under the runes (204 to 175, 251 to 222); on its side the run under the links where it has no room beside them (97 or 159 to 69).
+During a level nothing moved. A model of the bar from the stylesheets (`render/barmodel.ts`) agrees with the browser at every size and
+state, and the frame test and the map's test hold the bar's height by it (`PLANT=wrap` fails). Every card in both pages and the maze's
+later lines measured, and line 2's levels at a first visit: a level's card, line 2's ending and the encore's put their button under the
+fold at 667 x 375 with a notch (mended with the bar); the maze's own page's level list and card stood under its bar with a notch
+(mended). Each item, done or not, with its measures: `apps/viking/tools/review/o61/after.md`.
 
 **Order 60, every word on the screen** (`orders/60-every-word-on-the-screen.md`; ADRs 0043 and 0052 amended), reviewed and merged on 1 December (PR #108);
 nothing else is in flight. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. Every word
@@ -315,6 +330,15 @@ whether figures stand out there on a phone is still for Lars.
 
 ## Next
 
+Order 61 left (`apps/viking/tools/review/o61/after.md`): none of it seen on a real phone or with a real notch; whether the sound and the
+links are where a thumb looks for them on the map, upright under 390 px and on its side, is for Lars ([`for-lars.md`](for-lars.md)); the
+map's bar at 360 x 640 is still 27 % of the screen (34 % with a notch: the links do not fit one row there in the widest font, and their
+targets keep 8 px from the sound's); a card's bar upright under 390 px as it was (its run's row has no room beside the name); the run's
+row break during a level gives the runes' row two gaps (12 px where 6 was meant), left (mending it moves every upright level's picture);
+the mound's level button in this page's bar is a 35 x 18 px target (the maze's own page's is 56); the maze's own page's sound button runs
+21 px off the screen at its fifth level upright at 360 wide (a third of its disc), 5 px at its seventh, and 8 px into a notch on its side
+(the run's row has no room; mending it moves that bar where it is within the limits: the planner's choice of two, `o61/after.md`).
+
 Order 60 left (`apps/viking/tools/review/o60/after.md`): none of it seen at speed or on a real phone (a phone's font is narrower than the
 Pi's, so it breaks fewer lines); whether a long sign's two lines read well where they break, whether a sign's words beside him on a short
 phone on its side still read as the sign's, whether a boss's words moved off him still read as its own, and whether the encore's crowd now
@@ -508,7 +532,7 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   (`~/.cache/claude-scratch-larshansen/front-reference/`), `/tmp`'s only when it is missing; how to take them again: `resources.md`.
 - ~~`review.sh` and `frontgate.sh` have this session's scratch paths written into them.~~ Since order 59 their folder is an argument or
   `S`, by default under `~/.cache/claude-scratch-larshansen/review/`, and they say in a sentence what is missing.
-- The viking suite: under 300 s alone since order 35, about (253.3 and 252.0 s after order 60, 247.7, 247.4 and 250.0 s for `origin/main` the same hour, 578 tests: 4.4 s more, `apps/viking/tools/review/o60/after.md`; 256.7 and 252.4 s after order 59, 249.8 and 254.4 s for `origin/main` the same hour, 570 tests: 2.4 s more, `apps/viking/tools/review/o59/after.md`; 254.1, 254.2 and 254.4 s after order 58, 254.6, 247.9 and 249.1 s for `origin/main` the same hour, 564 tests: 3.7 s more, `apps/viking/tools/review/o58/after.md`; 247.8, 249.2 and 249.2 s after order 56, 265.2, 257.4 and 261.9 s for `origin/main` the same hour, 563 tests: 12.8 s less, the light census in workers of its own, `apps/viking/tools/review/o56/after.md`; 265.9, 269.6, 269.2 and 267.0 s after order 55, 259.8, 263.8, 261.9 and 263.4 s for `origin/main` the same hour, 562 tests: 5.7 s more, over the 5 its order allowed, `apps/viking/tools/review/o55/after.md`; 264.9 and 260.8 s after order 54, 262.6 and 265.0 s for `origin/main` the same hour, 562 tests; 253.5 and 258.7 s after order 53, 271.4 and 275.9 s for `origin/main` the same hour, 557 tests: a prop's runs joined into rectangles where there is no page; 271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
+- The viking suite: under 300 s alone since order 35, about (256.35 and 261.37 s after order 61, 255.59 and 255.20 s for `origin/main` the same hour, 580 tests: 3.5 s more, `apps/viking/tools/review/o61/after.md`; 253.3 and 252.0 s after order 60, 247.7, 247.4 and 250.0 s for `origin/main` the same hour, 578 tests: 4.4 s more, `apps/viking/tools/review/o60/after.md`; 256.7 and 252.4 s after order 59, 249.8 and 254.4 s for `origin/main` the same hour, 570 tests: 2.4 s more, `apps/viking/tools/review/o59/after.md`; 254.1, 254.2 and 254.4 s after order 58, 254.6, 247.9 and 249.1 s for `origin/main` the same hour, 564 tests: 3.7 s more, `apps/viking/tools/review/o58/after.md`; 247.8, 249.2 and 249.2 s after order 56, 265.2, 257.4 and 261.9 s for `origin/main` the same hour, 563 tests: 12.8 s less, the light census in workers of its own, `apps/viking/tools/review/o56/after.md`; 265.9, 269.6, 269.2 and 267.0 s after order 55, 259.8, 263.8, 261.9 and 263.4 s for `origin/main` the same hour, 562 tests: 5.7 s more, over the 5 its order allowed, `apps/viking/tools/review/o55/after.md`; 264.9 and 260.8 s after order 54, 262.6 and 265.0 s for `origin/main` the same hour, 562 tests; 253.5 and 258.7 s after order 53, 271.4 and 275.9 s for `origin/main` the same hour, 557 tests: a prop's runs joined into rectangles where there is no page; 271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
   it was 362.7 s that morning, 370.5 s after order 34). The reach searches are about 100 s of it and CPU-bound on four cores (Akershus's
   alone 52 s, in the kit's physics); the reduced-motion test about 48 s in company since order 56 (56 before: the light census drawn on the suite's thread made every file after it slower). A new test that draws every level should share a
   walk or a recorder already made (`render/fields.ts`: `areaRecorder`, `ANY_METHOD`).

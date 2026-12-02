@@ -83,6 +83,22 @@ body {
   box-shadow: inset 0 0 0 1px #1f1a17, inset 2px 2px 0 1px #ffffff, inset -2px -2px 0 1px #e2d5bd, 0 6px 24px rgba(31, 26, 23, 0.22);
 }
 
+/* The level list and the card after a level keep below the bar (order 61): they stand at 18 % and 16 % of the screen, and with a
+   notch the bar is taller than that (130 px of 640 upright, 83 of 375 on its side), so their titles and the list's Close stood under
+   it, cut. Where the bar is shorter nothing moves (`--bar` is where it ends, set by the page). To undo, take this out. */
+body.mz-touch .mz-levels,
+body.mz-touch .mz-done {
+  max-height: calc(100% - max(18%, calc(var(--bar, 0px) + 10px)) - max(10px, var(--safe-bottom, env(safe-area-inset-bottom))));
+}
+
+body.mz-touch .mz-levels {
+  top: max(18%, calc(var(--bar, 0px) + 10px));
+}
+
+body.mz-touch .mz-done {
+  top: max(16%, calc(var(--bar, 0px) + 10px));
+}
+
 /* The level, in the header bar: its name, how far, the clock, the curses, and the mute button. */
 .run .name {
   font-weight: 700;

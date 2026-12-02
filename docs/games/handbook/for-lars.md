@@ -339,6 +339,20 @@ soft cream card).
   rule (57).
   https://larshansen.dev/viking/?debug&level=akershus&card
 
+The bar over the map since 61 (a quarter of a small
+phone, two fifths with a notch): on a phone under
+390 wide your lives and the sound stand beside your
+name, the runes under them, the links last; from 390
+wide, and on its side, the four links in one row.
+- Are the sound and the links where your thumb looks
+  for them, upright and on its side? Undo is one rule
+  each (61).
+  https://larshansen.dev/viking/?debug&told#kart
+- On a phone with a notch the maze's level list and
+  its card after a level open below the bar now (the
+  bar covered their tops) (61).
+  https://maze.larshansen.dev/?debug&level=3&steps=30&levels
+
 ### Upright, since 58
 
 Hold the phone upright. Big fair-weather clouds high

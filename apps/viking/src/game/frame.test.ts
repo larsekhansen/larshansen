@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { PLAYER } from "@larshansen/pixelkit/config";
 import { viewFor } from "@larshansen/pixelkit/stage";
 import { footOf } from "@larshansen/pixelkit/tilemap";
@@ -10,6 +11,7 @@ import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import { MARKS, type LevelDef } from "../levels/types";
 import { padLayout, type Insets, type Rect } from "../render/pad";
+import { barModel, type BarState } from "../render/barmodel";
 import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
 import { widest } from "../render/widest";
 
@@ -24,6 +26,12 @@ import { widest } from "../render/widest";
 // fitted (`render/say.ts`), placed by the kit's rule (`stack`) and the page's (`bossSpots`, `clearest`, `lowered`), measured in the
 // widest font they are seen in here (`render/widest.ts`). `PLANT=edge` plants a fault (a sign's words pushed to the screen's edge
 // without the kit's sliding them back), `PLANT=unfit` the page before order 60 (no line broken): the test must fail on each.
+//
+// The bar during a level (order 61): its height at every size the walk frames is the stylesheets' (`render/barmodel.ts`, which reads
+// them and packs the bar's rows as the browser does), the tallest a player meets it in (line 1's ten slots or all sixteen, skilling or
+// none), no longer an assumed 80 px upright and 40 on its side (it is 85 upright at a first visit). Held: no row of it wraps, and it
+// is as tall as the browser measured it (`tools/words.ts --what=bars`). `PLANT=wrap` widens line 2's slots in the stylesheet so the
+// runes' row is wider than an upright phone: the test must fail.
 
 const SCREENS: [number, number][] = [
   [360, 640],
@@ -38,8 +46,17 @@ const notched = (w: number, h: number): Insets => (h > w ? { top: 47, right: 0, 
 /** A notch on one side only, on its side (order 37: as many Android phones report it), left or right. */
 const oneSide = (w: number, h: number, side: "left" | "right"): Insets | null => (h > w ? null : { top: 0, right: side === "right" ? 47 : 0, bottom: 21, left: side === "left" ? 47 : 0 });
 const NONE: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
-/** The bar's height during a level on a phone (CSS pixels): two rows upright, one thin row on its side. */
-const barOf = (w: number, h: number, safe: Insets) => safe.top + (h > w ? 80 : 40);
+const PLANT = process.env.PLANT ?? "";
+/** The stylesheets the bar is laid out by; `PLANT=wrap` widens line 2's rune slots upright (18 px to 24), a row too wide. */
+const STYLES = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+const CHROME = readFileSync(new URL("../../../../packages/pixelkit/src/chrome.css", import.meta.url), "utf8");
+const barLayout = barModel(PLANT === "wrap" ? STYLES.replace(/(body\.touch \.run\.sixteen \.runes li \{\s*width:) 18px/, "$1 24px") : STYLES, CHROME);
+/** What the bar holds during a level: line 1's ten slots or all sixteen, skilling in the level or none. */
+const LEVEL_BARS: BarState[] = [false, true].flatMap((sixteen) => [true, false].map((coins) => ({ playing: true, sixteen, coins })));
+/** The bar's height during a level on a phone (CSS pixels): the tallest a player meets it in, two rows upright, one thin row on its side. */
+const barOf = (w: number, h: number, safe: Insets) => Math.max(...LEVEL_BARS.map((st) => barLayout(w, h, safe, st).height));
+/** The bar's height as the browser measured it (order 61, `tools/words.ts --what=bars`): upright 85 with ten slots and 79 with sixteen, on its side 39; under the notch. */
+const HELD_BAR = (w: number, h: number, safe: Insets, st: BarState) => safe.top + (h > w ? (st.sixteen ? 79 : 85) : 39);
 
 interface Shot {
   name: string;
@@ -105,7 +122,6 @@ function look(s: Shot, p: Play): { clear: boolean; lift: number } {
 /** The sizes the words are held at (order 60): 360 and 390 wide upright at a pixel ratio of 3, 667 on its side at its phones' 2. */
 const WORDS_AT = new Set(["360x640@3", "390x844@3", "667x375@2"]);
 const LANGS = ["en", "nb"] as const;
-const PLANT = process.env.PLANT ?? "";
 
 /** A bubble as the page hands it to the kit: its anchor in world pixels (its middle, and 8 CSS pixels under its last line's foot). */
 interface Said {
@@ -226,6 +242,23 @@ function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }):
   const bounds = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor, top: s.bar };
   return frame({ x: 0, y: 0 }, focus, bounds, v, 1000 / 60, true, { buttons: buttons(s, p), unit: s.unit, him: b, facing: b.facing, vy: 0 });
 }
+
+describe("the bar during a level keeps its height (order 61)", () => {
+  test("at every size the walk frames, with a notch and without: no row of it wraps, and it is as tall as the browser measured it", () => {
+    const bad: string[] = [];
+    for (const [w, h] of SCREENS)
+      for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
+        if (!safe) continue;
+        for (const st of LEVEL_BARS) {
+          const b = barLayout(w, h, safe, st);
+          const what = `${w}x${h}${label}, ${st.sixteen ? "sixteen slots" : "ten slots"}${st.coins ? ", skilling" : ""}`;
+          for (const r of b.wraps) bad.push(`${what}: a row wider than its room (${r})`);
+          if (Math.abs(b.height - HELD_BAR(w, h, safe, st)) > 0.05) bad.push(`${what}: the bar ${b.height} px, held at ${HELD_BAR(w, h, safe, st)}`);
+        }
+      }
+    expect(bad).toEqual([]);
+  });
+});
 
 describe("the pad does not hide the game", () => {
   for (const st of BUILT)
