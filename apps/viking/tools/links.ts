@@ -1,6 +1,7 @@
 // Every address in Lars's page (`docs/games/handbook/for-lars.md`, order 59) opened against a local build, as his phone would
-// open it, and held to what it names: the level (or the map, or the maze's level), the place (`x`), the sky, and the state it
-// stages (a card, a line said, a moment reached, reduced motion, his natural selves). A picture of each at a phone's size.
+// open it, and held to what it names: the level (or the map, or the maze's level, on its own page or, since order 62, inside this one,
+// `#jernhaugen`), the place (`x`), the sky, and the state it stages (a card, a line said, a moment reached, reduced motion, his
+// natural selves). A picture of each at a phone's size.
 //
 //   bun tools/links.ts [--doc=<page>] [--viking=http://localhost:5184] [--maze=http://localhost:5185] [--port=5196]
 //                      [--size=390x844] [--dpr=3] [--lang=nb-NO] [--only=3,7] <outDir>
@@ -59,6 +60,8 @@ export interface Expect {
   states: string[];
   /** He is moved before the picture (`on`, `keys`, `auto`, or more than 20 steps): his place is where that leaves him, not `x`. */
   moves: boolean;
+  /** The mound inside the viking page (`#jernhaugen`, order 62): `level` is the maze's level, held as the maze's own page's is. */
+  mound?: boolean;
 }
 
 /** Every address to the live sites in the page, with the line it is on. */
@@ -104,6 +107,13 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
   if (page === "maze") {
     level = Math.max(1, Number(p.get("level") ?? 1));
     if (!(level >= 1 && level <= 7)) faults.push(`no maze level ${p.get("level")}`);
+  } else if (u.hash === "#jernhaugen") {
+    // The mound inside this page (order 62): `level` is the maze's (1 to 7), as `?debug&told&level=3&steps=30#jernhaugen` opens it.
+    level = Math.max(1, Number(p.get("level") ?? 1));
+    if (!(level >= 1 && level <= 7)) faults.push(`no maze level ${p.get("level")}`);
+    if (!p.has("told") && !p.has("untold")) faults.push("the mound without told or untold: the opening card may cover it");
+    const steps = p.has("steps") ? Number(p.get("steps")) : undefined;
+    return { want: { page, level, steps, states, moves: false, mound: true }, faults };
   } else {
     const hash = u.hash.slice(1);
     level = p.get("level") ?? (p.get("from") === "maze" ? "kart" : hash || "kart");
@@ -139,6 +149,8 @@ function measure(w: any, page: string) {
   const base = { help: help && shown(help) ? (help.textContent ?? "").slice(0, 160) : "", cards: [...d.querySelectorAll(".card")].filter(shown).map((c) => c.id || c.className) };
   if (!g) return { ...base, error: "no window.__game" };
   if (page === "maze") return { ...base, level: g.state.level, phase: g.state.phase, x: Math.round(g.state.x), y: Math.round(g.state.y) };
+  // The mound inside this page (order 62): the maze's level and where he is in it.
+  if (page === "mound") return g.maze?.state ? { ...base, level: g.maze.state.level, phase: g.maze.state.phase } : { ...base, error: "no mound in the page" };
   const v = g.view;
   const unit = v.k / v.dpr;
   const s = g.shown;
@@ -170,7 +182,7 @@ export function judge(want: Expect, got: any): string[] {
   if (got.error) return [got.error];
   if (/^(Error|on:|say:|note:|strip:|grain:)/.test(got.help ?? "")) bad.push(`the help line says "${got.help}"`);
   if (got.level !== want.level) bad.push(`level ${got.level}, not ${want.level}`);
-  if (want.page === "maze") return bad;
+  if (want.page === "maze" || want.mound) return bad;
   if (want.x !== undefined && !want.moves && Math.abs(got.hx - want.x) > 32) bad.push(`he is at x ${got.hx}, not by ${want.x}`);
   if (!got.onScreen) bad.push(`he is off the screen (${got.him})`);
   for (const s of want.states) {
@@ -197,8 +209,10 @@ const f = document.querySelector("iframe");
 let drawn = false;
 addEventListener("message", (e) => { if (e.data === "viking:drawn") drawn = true; });
 const t0 = Date.now();
+// The mound inside the viking page comes in a file of its own after the page has drawn (order 62): wait for it too.
+const ready = () => drawn && (${page === "mound"} ? !!(f.contentWindow.__game && f.contentWindow.__game.maze && f.contentWindow.__game.maze.state) : true);
 (function poll() {
-  if (!drawn && Date.now() - t0 < 30000) return setTimeout(poll, 150);
+  if (!ready() && Date.now() - t0 < 30000) return setTimeout(poll, 150);
   setTimeout(() => {
     const w = f.contentWindow;
     let err = null;
@@ -208,6 +222,8 @@ const t0 = Date.now();
       // A stepped one framed its camera before the touch pad was up, and a phone lays it out again as the pad comes (its resize
       // observation, which this browser never delivers): so here too, and the camera makes room for the pad (order 60).
       else if (w.__game && w.__game.layout && w.document.body.classList.contains("touch")) w.__game.layout();
+      // Laid out again, the mound inside the page waits for its next frame to draw (order 62): drawn here, as the census draws it.
+      if (${page === "mound"} && w.__game && w.__game.maze) w.__game.maze.render(1, 16);
     } catch (e) { err = String(e); }
     let m;
     try { m = measure(w, "${page}"); } catch (e) { m = { error: String(e) }; }
@@ -305,7 +321,7 @@ if (import.meta.main) {
     if (only && !only.includes(i + 1)) continue;
     n++;
     const { want, faults } = expectOf(k.url);
-    const key = `${num}-${want.page === "maze" ? `maze${want.level}` : want.level}`;
+    const key = `${num}-${want.page === "maze" ? `maze${want.level}` : want.mound ? `mound${want.level}` : want.level}`;
     const file = join(outDir, `${key}.png`);
     rmSync(file, { force: true });
     const local = k.url.replace(VIKING, "/viking/").replace(MAZE, "/");
@@ -313,7 +329,7 @@ if (import.meta.main) {
     const prof = profile(DPR, LANG);
     const started = performance.now();
     try {
-      const opened = `http://localhost:${PORT}/links?key=${encodeURIComponent(key)}&page=${want.page}&live=${live ? 1 : 0}&u=${encodeURIComponent(local)}`;
+      const opened = `http://localhost:${PORT}/links?key=${encodeURIComponent(key)}&page=${want.mound ? "mound" : want.page}&live=${live ? 1 : 0}&u=${encodeURIComponent(local)}`;
       const proc = Bun.spawn(["firefox", "--headless", "--no-remote", "--profile", prof, `--window-size=${W},${H}`, "--screenshot", file, opened], { stdout: "ignore", stderr: "ignore" });
       const timer = setTimeout(() => proc.kill(), 100_000);
       await proc.exited;

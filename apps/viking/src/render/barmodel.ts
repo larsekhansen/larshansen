@@ -7,8 +7,14 @@
 // widest font the game is seen in here (`widest.ts`, DejaVu Sans Bold). Its heights are the census's (`tools/words.ts --what=bars`,
 // the browser's layout) to the pixel at every size and state it was asked, `apps/viking/tools/review/o61/after.md`. What it cannot
 // see: a rule it does not read (a new one changes nothing here until the model is told), and fonts other than the widest.
+//
+// Since order 62 it also says where each target in the bar is (`targets`: the sound; on the map the site's links; in the mound the way
+// out, the level and the sound), as the browser hits it (a pseudo-element that widens a target counted), and `mazeBarModel` lays out
+// the maze's own page's bar the same way from its own stylesheet; `game/frame.test.ts` holds every target on the screen, out of the
+// safe strips, at least 44 px each way and 8 px from the next. Their places are the census's (`tools/words.ts --what=targets`) to the
+// pixel (`apps/viking/tools/review/o62/after.md`).
 
-import { widest } from "./widest";
+import { plain, widest } from "./widest";
 
 export interface Insets {
   top: number;
@@ -27,6 +33,14 @@ export interface BarState {
   coins?: boolean;
   gold?: boolean;
   lives?: number;
+  /** In the mound inside the page (order 62): its level's name and number; the clock and the curses as shown (at their widest by default). */
+  maze?: { name: string; level: number; clock?: string; curses?: string };
+}
+
+/** A target in the bar: its name and its box as the browser hits it, CSS px from the screen's top left (x0, y0, x1, y1). */
+export interface Target {
+  name: string;
+  box: [number, number, number, number];
 }
 
 export interface BarRow {
@@ -45,6 +59,8 @@ export interface Bar {
   rows: BarRow[];
   /** Rows wider than their room: each would wrap (upright) or run off the screen's side (on its side). */
   wraps: string[];
+  /** Every target in it (order 62). */
+  targets: Target[];
 }
 
 interface Rule {
@@ -87,6 +103,79 @@ export function parseRules(css: string): Rule[] {
   return out;
 }
 
+/**
+ * A length as written, in CSS px, with the safe area's insets (`var(--safe-*, env(safe-area-inset-*))`, as every stylesheet here reads
+ * them) put in: px and em (16 px), `calc`, `min`, `max`, `+`, `-`. Anything else is an error, not a guess.
+ */
+export function lengthOf(v: string, safe: Insets = { top: 0, right: 0, bottom: 0, left: 0 }): number {
+  const text = v.replace(/var\(--safe-(top|right|bottom|left),\s*env\(safe-area-inset-\1\)\)/g, (_, side: keyof Insets) => `${safe[side]}px`).trim();
+  let i = 0;
+  const fail = (): never => {
+    throw new Error(`the bar's model cannot read "${v}" as a length`);
+  };
+  const ws = () => {
+    while (text[i] === " ") i++;
+  };
+  const term = (): number => {
+    ws();
+    const fn = /^(calc|min|max)\(/.exec(text.slice(i));
+    if (fn) {
+      i += fn[0].length;
+      const args = [sum()];
+      while (text[i] === ",") (i++, args.push(sum()));
+      ws();
+      if (text[i++] !== ")") fail();
+      return fn[1] === "min" ? Math.min(...args) : fn[1] === "max" ? Math.max(...args) : args[0];
+    }
+    if (text[i] === "(") {
+      i++;
+      const v2 = sum();
+      ws();
+      if (text[i++] !== ")") fail();
+      return v2;
+    }
+    const m = /^(-?[\d.]+)(px|em)?/.exec(text.slice(i));
+    if (!m) fail();
+    i += m![0].length;
+    return Number(m![1]) * (m![2] === "em" ? 16 : 1);
+  };
+  const sum = (): number => {
+    let a = term();
+    for (;;) {
+      ws();
+      const op = text[i];
+      if (op !== "+" && op !== "-") return a;
+      i++;
+      const b = term();
+      a = op === "+" ? a + b : a - b;
+    }
+  };
+  const out = sum();
+  ws();
+  if (i < text.length) fail();
+  return out;
+}
+
+/** A shorthand's four sides (top, right, bottom, left), each a length as written, at this safe area. */
+export function sidesOf(v: string, safe?: Insets): [number, number, number, number] {
+  // Split at the spaces outside brackets.
+  const parts: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const c of v.trim()) {
+    if (c === "(") depth++;
+    if (c === ")") depth--;
+    if (c === " " && depth === 0) {
+      if (cur) parts.push(cur);
+      cur = "";
+    } else cur += c;
+  }
+  if (cur) parts.push(cur);
+  const n = parts.map((p) => (p === "auto" ? NaN : lengthOf(p, safe)));
+  const [t, r = t, b = t, l = r] = n;
+  return [t, r, b, l];
+}
+
 /** The bar's model over these stylesheets: `layout` for a screen and a state. */
 export function barModel(styles: string, chrome: string) {
   const rules = [...parseRules(chrome), ...parseRules(styles)];
@@ -96,6 +185,14 @@ export function barModel(styles: string, chrome: string) {
     for (const r of rules) if (r.media === media && r.selectors.includes(selector) && r.decls[prop] !== undefined) v = r.decls[prop];
     if (v === undefined) throw new Error(`the bar's model reads ${selector} { ${prop} }${media ? ` in @media ${media}` : ""}, which the stylesheets no longer have`);
     return v;
+  };
+  /** The same, where the declaration may be missing (a planted fault's, or one only some sizes have). */
+  const maybe = (media: string | null, selector: string, prop: string): string | undefined => {
+    try {
+      return decl(media, selector, prop);
+    } catch {
+      return undefined;
+    }
   };
   const px = (v: string) => {
     const m = /^(-?[\d.]+)(px|em)?$/.exec(v.trim());
@@ -127,7 +224,13 @@ export function barModel(styles: string, chrome: string) {
     // The sound: a 56 px target, its look at its top, taking `height + margins` of its row.
     const tool = px(decl(PHONE, "body.touch .tool", "width"));
     const [mt, , mb] = decl(PHONE, "body.touch .tool", "margin").split(/\s+/).map(px);
-    const toolFlow = px(decl(PHONE, "body.touch .tool", "height")) + mt + mb;
+    const toolH = px(decl(PHONE, "body.touch .tool", "height"));
+    const toolFlow = toolH + mt + mb;
+    // The sound's right margin: none, so its target ends at the bar's padding (a planted fault's pushes it on, `PLANT=push`).
+    if (decl(PHONE, "body.touch #mute", "margin-left") !== "auto") throw new Error("the bar's model knows the sound as pushed to its row's end (margin-left: auto)");
+    const toolRight = lengthOf(maybe(PHONE, "body.touch #mute", "margin-right") ?? "0", safe);
+    const padL = Math.max(10, safe.left);
+    const padR = Math.max(10, safe.right);
 
     // The rune slots: their sizes by the rule that wins at this size and in this state.
     const slot = (() => {
@@ -178,26 +281,98 @@ export function barModel(styles: string, chrome: string) {
 
     const rows: BarRow[] = [];
     const row = (what: string, wide: number, high: number, inRoom = room) => rows.push({ what, wide, room: inRoom, high });
+    const targets: Target[] = [];
     let stack: number[] = [];
-    if (st.playing) {
+    /** The sound at its row's end (`margin-left: auto`): its flow box ends at the bar's padding, or past it where the row is wider. */
+    const sound = (rowTop: number, rowH: number, before: number) => {
+      const x1 = Math.max(w - padR, padL + before + tool) - toolRight;
+      const y0 = rowTop + (rowH - toolFlow) / 2 + mt;
+      targets.push({ name: "sound", box: [x1 - tool, y0, x1, y0 + toolH] });
+    };
+    /** The site's links in a row from `x0`, each a target `linkH` tall from `mTop` over its flow box. */
+    const linkRow = (x0: number, rowTop: number, rowH: number, mTop: number, flowH: number) => {
+      let x = x0;
+      for (const l of links) {
+        const y0 = rowTop + (rowH - flowH) / 2 + mTop;
+        targets.push({ name: `link ${l.what}`, box: [x, y0, x + l.w, y0 + linkH] });
+        x += l.w + linkGap.col;
+      }
+    };
+    if (st.maze) {
+      // In the mound inside the page (order 62): the run is the mound's header (the way out, the level, then the mound's name, the
+      // clock and the curses, wrapping inside it) and the sound at the end.
+      const LINE14 = 16.67;
+      const runCol = gap(upright ? decl(null, ".in-maze .run", "gap") : decl(SIDE, "body.touch .run", "gap")).col;
+      const hudCol = gap(decl(null, ".in-maze .mazehud", "gap")).col;
+      if (decl(null, "body.touch.in-maze .mazehud", "row-gap") !== "0") throw new Error("the bar's model knows the mound's header with no gap between its lines");
+      const [, bpR, , bpL] = sidesOf(decl(null, "body.touch .mazehud .back", "padding"));
+      const backH = px(decl(null, "body.touch .mazehud .back", "height"));
+      const [bmt, , bmb] = sidesOf(decl(null, "body.touch .mazehud .back", "margin"));
+      const backW = Math.max(px(decl(null, "body.touch .mazehud .back", "min-width")), widest("Vikingfjorden", 13) + bpL + bpR);
+      const backFlow = backH + bmt + bmb;
+      const [, lpR, , lpL] = sidesOf(decl(null, ".mazehud button.lvl", "padding"));
+      const lvlW = plain(`${st.maze.level} / 7`, 14) + lpL + lpR;
+      const lvlH = LINE14 + 1;
+      const lvlMr = px(decl(null, "body.touch .mazehud button.lvl", "margin-right"));
+      const [pl, pt, pw, ph] = ["left", "top", "width", "height"].map((k) => px(decl(null, "body.touch .mazehud button.lvl::before", k)));
+      const items = [
+        { what: "way out", w: backW, h: backFlow },
+        { what: "level", w: lvlW + lvlMr, h: lvlH },
+        { what: "name", w: widest(st.maze.name, 14), h: LINE14 },
+        { what: "clock", w: widest(st.maze.clock ?? "9:59.9", 14), h: LINE14 },
+        { what: "curses", w: plain(st.maze.curses ?? "× 99", 14), h: LINE14 }
+      ];
+      const hudW = room - tool - runCol;
+      const lines: { what: string[]; wide: number; high: number }[] = [];
+      for (const it of items) {
+        const last = lines[lines.length - 1];
+        if (last && last.wide + hudCol + it.w <= hudW + 0.5) (last.what.push(it.what), (last.wide += hudCol + it.w), (last.high = Math.max(last.high, it.h)));
+        else lines.push({ what: [it.what], wide: it.w, high: it.h });
+      }
+      for (const l of lines) row(l.what.join(" "), l.wide, l.high, hudW);
+      const hudH = lines.reduce((a, l) => a + l.high, 0);
+      const runH = Math.max(hudH, toolFlow);
+      const hudTop = top + (runH - hudH) / 2;
+      const by = hudTop + (lines[0].high - backFlow) / 2 + bmt;
+      targets.push({ name: "way out", box: [padL, by, padL + backW, by + backH] });
+      // The level follows the way out in its first line; its target is the square its pseudo-element makes from its left edge down.
+      if (lines[0].what[1] !== "level") throw new Error("the bar's model knows the level beside the way out (order 62)");
+      const lx = padL + backW + hudCol;
+      const ly = hudTop + (lines[0].high - lvlH) / 2;
+      targets.push({ name: "level", box: [Math.min(lx, lx + pl), Math.min(ly, ly + pt), Math.max(lx + lvlW, lx + pl + pw), Math.max(ly + lvlH, ly + pt + ph)] });
+      sound(top, runH, hudW + runCol);
+      stack = [runH];
+    } else if (st.playing) {
       if (upright) {
         // Two rows: the runes, then the rest with the sound at its end; an empty line between (the run's break) gives two gaps.
         row(runes.map((r) => r.what).join(" "), sum(runes, runGap.col), slot.h);
         row(rest.map((r) => r.what).join(" ") + " sound", sum([...rest, { w: tool }], runGap.col), Math.max(LINE, toolFlow));
         stack = [rows[0].high, runGap.row, 0, runGap.row, rows[1].high];
+        sound(top + rows[0].high + 2 * runGap.row, rows[1].high, sum(rest, runGap.col) + runGap.col);
       } else {
         row(runes.map((r) => r.what).join(" ") + " " + rest.map((r) => r.what).join(" ") + " sound", sum([...runes, ...rest, { w: tool }], runGap.col), Math.max(slot.h, toolFlow));
         stack = [rows[0].high];
+        sound(top, rows[0].high, sum([...runes, ...rest], runGap.col) + runGap.col);
       }
     } else if (upright && w <= 389) {
-      // The map under 390 px (order 61): the name with the lives, the gold and the sound; the runes; the links two by two. The links
-      // start where their targets keep 8 px from the sound's (the 2 px over them, `margin-top`).
-      const runeRow = Math.max(slot.h, px(decl("(max-width: 389px)", "body.touch.on-map .run > .runes", "min-height")));
+      // The map under 390 px (order 61): the name with the lives, the gold and the sound; the runes (8 px lower since order 62, clear of
+      // the sound's target); the links two by two. The links start where their targets keep 8 px from the sound's (`margin-top`).
+      const UNDER = "(max-width: 389px)";
+      const runeRow = Math.max(slot.h, px(decl(UNDER, "body.touch.on-map .run > .runes", "min-height")));
+      const runesDown = lengthOf(maybe(UNDER, "body.touch.on-map .run > .runes", "margin-top") ?? "0");
+      const appsDown = px(decl(UNDER, "body.touch.on-map .apps", "margin-top"));
       const cell = (room - linkGap.col) / 2;
       row(["name", ...rest.map((r) => r.what), "sound"].join(" "), sum([name, ...rest, { w: tool }], barGap.col), Math.max(LINE, toolFlow));
       row(runes.map((r) => r.what).join(" "), sum(runes, runGap.col), runeRow);
       for (const pair of [links.slice(0, 2), links.slice(2)]) row(pair.map((l) => l.what).join(", "), Math.max(...pair.map((l) => l.w)), linkFlow, cell);
-      stack = [rows[0].high, barGap.row, rows[1].high, barGap.row + px(decl("(max-width: 389px)", "body.touch.on-map .apps", "margin-top")), linkFlow, linkGap.row, linkFlow];
+      stack = [rows[0].high, barGap.row, runesDown + rows[1].high, barGap.row + appsDown, linkFlow, linkGap.row, linkFlow];
+      sound(top, rows[0].high, sum([name, ...rest], barGap.col) + barGap.col);
+      const first = top + rows[0].high + barGap.row + runesDown + rows[1].high + barGap.row + appsDown;
+      links.forEach((l, i) => {
+        const x0 = padL + (i % 2) * (cell + linkGap.col);
+        const y0 = first + Math.floor(i / 2) * (linkFlow + linkGap.row) + lt;
+        targets.push({ name: `link ${l.what}`, box: [x0, y0, x0 + cell, y0 + linkH] });
+      });
     } else if (upright) {
       // From 390 px: the name, the links in one row, the runes, then the lives (and gold) with the sound.
       row("name", name.w, LINE);
@@ -205,28 +380,176 @@ export function barModel(styles: string, chrome: string) {
       row(runes.map((r) => r.what).join(" "), sum(runes, runGap.col), slot.h);
       row(rest.map((r) => r.what).join(" ") + " sound", sum([...rest, { w: tool }], runGap.col), Math.max(LINE, toolFlow));
       stack = [rows[0].high, barGap.row, rows[1].high, barGap.row, rows[2].high, runGap.row, 0, runGap.row, rows[3].high];
+      const linksTop = top + rows[0].high + barGap.row;
+      linkRow(padL, linksTop, linkFlow, lt, linkFlow);
+      sound(linksTop + linkFlow + barGap.row + rows[2].high + 2 * runGap.row, rows[3].high, sum(rest, runGap.col) + runGap.col);
     } else {
       // On its side: the links, then the run, in one row where it has the room; else (order 61, the bar wraps there) the links one row
-      // and the run a row under it.
+      // and the run another: since order 62 the run's on top (`wrap-reverse`), as it stands during a level, the links under it.
       const [sideTop, , sideBottom] = decl(SIDE, "body.touch .apps a", "margin").split(/\s+/).map(px);
-      if (decl(SIDE, "body.touch:not(.playing):not(.in-maze) .bar", "flex-wrap") !== "wrap") throw new Error("the bar's model knows the map's bar on its side as one that wraps (order 61)");
+      const wrap = decl(SIDE, "body.touch:not(.playing):not(.in-maze) .bar", "flex-wrap");
+      if (wrap !== "wrap" && wrap !== "wrap-reverse") throw new Error("the bar's model knows the map's bar on its side as one that wraps (order 61)");
       const linksW = sum(links, linkGap.col);
       const runW = sum([...runes, ...rest, { w: tool }], runGap.col);
-      const linkRow = linkH + sideTop + sideBottom;
+      const linkFlowSide = linkH + sideTop + sideBottom;
       const runRow = Math.max(slot.h, toolFlow);
       const what = links.map((l) => l.what).join(", ") + " | " + runes.map((r) => r.what).join(" ") + " " + rest.map((r) => r.what).join(" ") + " sound";
+      const before = sum([...runes, ...rest], runGap.col) + runGap.col;
       if (linksW + barGap.col + runW <= room + 0.5) {
-        row(what, linksW + barGap.col + runW, Math.max(linkRow, runRow));
+        row(what, linksW + barGap.col + runW, Math.max(linkFlowSide, runRow));
         stack = [rows[0].high];
+        linkRow(padL, top, rows[0].high, sideTop, linkFlowSide);
+        sound(top, rows[0].high, linksW + barGap.col + before);
+      } else if (wrap === "wrap-reverse") {
+        row(what.split(" | ")[1], runW, runRow);
+        row(links.map((l) => l.what).join(", "), linksW, linkFlowSide);
+        stack = [rows[0].high, barGap.row, rows[1].high];
+        sound(top, runRow, before);
+        linkRow(padL, top + runRow + barGap.row, linkFlowSide, sideTop, linkFlowSide);
       } else {
-        row(links.map((l) => l.what).join(", "), linksW, linkRow);
+        row(links.map((l) => l.what).join(", "), linksW, linkFlowSide);
         row(what.split(" | ")[1], runW, runRow);
         stack = [rows[0].high, barGap.row, rows[1].high];
+        linkRow(padL, top, linkFlowSide, sideTop, linkFlowSide);
+        sound(top + linkFlowSide + barGap.row, runRow, before);
       }
     }
     // Half a pixel's grace: the widest counts (two-digit lives and skilling) are summed glyph by glyph, a little wider than laid out.
     const wraps = rows.filter((r) => r.wide > r.room + 0.5).map((r) => `${r.what}: ${Math.round(r.wide)} px in ${Math.round(r.room)}`);
     const height = top + stack.reduce((a, b) => a + b, 0) + bottom + border;
-    return { height: Math.round(height * 10) / 10, rows, wraps };
+    const r1 = (v: number) => Math.round(v * 10) / 10;
+    return { height: r1(height), rows, wraps, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })) };
+  };
+}
+
+/** What the maze's own page's bar holds: the level's name and number, and the clock and the curses as wide as they come. */
+export interface MazeBarState {
+  name: string;
+  level: number;
+  /** The clock and the curses as shown (at their widest by default: "9:59.9", "× 99"). */
+  clock?: string;
+  curses?: string;
+}
+
+/**
+ * The maze's own page's bar (order 62), as its stylesheet (`apps/iron-maze/src/styles.css`) and the kit's lay it out on a touch screen:
+ * the site's name and the link to Vikingfjorden, then the run (the mound's name, the level, the clock, the curses, the sound); upright
+ * the level first in the run and the sound at the bar's top right. `layout` gives its height, its rows, the rows wider than their
+ * room, and every target's box as the browser hits it (the link, the level, the sound), from each declaration as written.
+ */
+export function mazeBarModel(styles: string, chrome: string) {
+  const rules = [...parseRules(chrome), ...parseRules(styles)];
+  const decl = (media: string | null, selector: string, prop: string): string => {
+    let v: string | undefined;
+    for (const r of rules) if (r.media === media && r.selectors.includes(selector) && r.decls[prop] !== undefined) v = r.decls[prop];
+    if (v === undefined) throw new Error(`the maze bar's model reads ${selector} { ${prop} }${media ? ` in @media ${media}` : ""}, which the stylesheets no longer have`);
+    return v;
+  };
+  const maybe = (media: string | null, selector: string, prop: string): string | undefined => {
+    try {
+      return decl(media, selector, prop);
+    } catch {
+      return undefined;
+    }
+  };
+  const WIDE = "(min-width: 760px)";
+  const UP = "(orientation: portrait)";
+  /** A line of words at 16 px: the census's height for it. */
+  const LINE = 19.3;
+
+  return function layout(w: number, h: number, safe: Insets, st: MazeBarState): Bar {
+    const upright = h > w;
+    const wide = w >= 760;
+    const [pt, pr, pb, pl] = sidesOf(decl(null, ".bar", "padding"), safe);
+    const border = lengthOf(decl(null, ".bar", "border-bottom").split(/\s+/)[0]);
+    const room = w - pl - pr;
+    const barGap = (wide ? decl(WIDE, ".bar", "gap") : decl(null, ".bar", "gap")).split(/\s+/).map((v) => lengthOf(v));
+    const [gapRow, gapCol] = [barGap[0], barGap[1] ?? barGap[0]];
+    const wraps = wide ? decl(WIDE, ".bar", "flex-wrap") !== "nowrap" : decl(null, ".bar", "flex-wrap") === "wrap";
+    // The site's name, and the link (one link under 900 px: the other's item is hidden there).
+    // The site's name, its letters a little closer (the kit's `letter-spacing`, in em of its 16 px).
+    const meW = widest("Lars Hansen", 16) + "Lars Hansen".length * lengthOf(decl(null, ".me", "letter-spacing"));
+    const linkFont = lengthOf(wide ? decl(WIDE, ".apps", "font-size") : decl(null, ".apps", "font-size"));
+    const [, lpR, , lpL] = sidesOf(decl(null, ".mz-touch .apps a", "padding"));
+    const linkW = Math.max(lengthOf(decl(null, ".mz-touch .apps a", "min-width")), widest("Vikingfjorden", linkFont) + lpL + lpR);
+    const linkH = lengthOf(decl(null, ".mz-touch .apps a", "height"));
+    const [lmt, , lmb] = sidesOf(decl(null, ".mz-touch .apps a", "margin"));
+    const linkFlow = linkH + lmt + lmb;
+    // The run.
+    const runGap = decl(null, ".run", "gap").split(/\s+/).map((v) => lengthOf(v));
+    const runCol = runGap[1] ?? runGap[0];
+    const nameW = widest(st.name, 16);
+    const [, vpR, , vpL] = sidesOf(decl(null, ".mz-touch .run button.level", "padding"));
+    const lvlW = Math.max(lengthOf(decl(null, ".mz-touch .run button.level", "min-width")), plain(`${st.level} / 7`, 14) + vpL + vpR);
+    const lvlH = lengthOf(decl(null, ".mz-touch .run button.level", "height"));
+    const [vmt, , vmb] = sidesOf(decl(null, ".mz-touch .run button.level", "margin"));
+    const lvlFlow = lvlH + vmt + vmb;
+    const clockW = widest(st.clock ?? "9:59.9", 16);
+    const cursesW = plain(st.curses ?? "× 99", 14);
+    const toolW = lengthOf(decl(null, ".mz-touch .tool", "width"));
+    const toolH = lengthOf(decl(null, ".mz-touch .tool", "height"));
+    const [tmt, tmr, tmb, tml] = sidesOf(decl(null, ".mz-touch .tool", "margin"), safe);
+    const toolFlowW = toolW + tmr + tml;
+    const toolFlow = toolH + tmt + tmb;
+    const top = pt;
+    const rows: BarRow[] = [];
+    const targets: Target[] = [];
+    let stack: number[] = [];
+    const sum = (ws: number[], g: number) => ws.reduce((a, b) => a + b, 0) + Math.max(0, ws.length - 1) * g;
+    const row1W = meW + gapCol + linkW;
+    const row1H = Math.max(LINE, linkFlow);
+    const link = (rowTop: number, rowH: number) => {
+      const y0 = rowTop + (rowH - linkFlow) / 2 + lmt;
+      targets.push({ name: "link", box: [pl + meW + gapCol, y0, pl + meW + gapCol + linkW, y0 + linkH] });
+    };
+    if (upright) {
+      // Upright (order 62): the level first in the run, the run from the left, held 32 px tall; the sound at the bar's top right.
+      if (decl(UP, ".mz-touch .run button.level", "order") !== "-1" || decl(UP, ".mz-touch #mute", "position") !== "absolute") throw new Error("the maze bar's model knows the level first and the sound at the top right upright (order 62)");
+      const runMin = lengthOf(decl(UP, ".mz-touch .run", "min-height"));
+      const runW = sum([lvlW, nameW, clockW, cursesW], runCol);
+      const runH = Math.max(runMin, lvlFlow, LINE);
+      rows.push({ what: "name link", wide: row1W, room, high: row1H }, { what: "level name clock curses", wide: runW, room, high: runH });
+      stack = [row1H, gapRow, runH];
+      link(top, row1H);
+      const runTop = top + row1H + gapRow;
+      const ly = runTop + (runH - lvlFlow) / 2 + vmt;
+      targets.push({ name: "level", box: [pl, ly, pl + lvlW, ly + lvlH] });
+      const sx1 = w - lengthOf(decl(UP, ".mz-touch #mute", "right"), safe) - lengthOf(maybe(UP, ".mz-touch #mute", "margin-right") ?? "0", safe);
+      const sy0 = lengthOf(decl(UP, ".mz-touch #mute", "top"), safe);
+      targets.push({ name: "sound", box: [sx1 - toolW, sy0, sx1, sy0 + lengthOf(decl(UP, ".mz-touch #mute", "height"))] });
+    } else {
+      // On its side: one row where it fits (from 760 px always, overflowing if it must), else the run under the name and the link;
+      // the run at the row's right end (`margin-left: auto`), the sound last.
+      const runWs = [nameW, lvlW, clockW, cursesW, toolFlowW];
+      const runW = sum(runWs, runCol);
+      const runH = Math.max(LINE, lvlFlow, toolFlow);
+      const one = !wraps || row1W + gapCol + runW <= room + 0.5;
+      let runTop = top;
+      let runX1: number;
+      if (one) {
+        const high = Math.max(row1H, runH);
+        rows.push({ what: "name link | name level clock curses sound", wide: row1W + gapCol + runW, room, high });
+        stack = [high];
+        link(top, high);
+        runX1 = Math.max(w - pr, pl + row1W + gapCol + runW);
+        runTop = top + (high - runH) / 2;
+      } else {
+        rows.push({ what: "name link", wide: row1W, room, high: row1H }, { what: "name level clock curses sound", wide: runW, room, high: runH });
+        stack = [row1H, gapRow, runH];
+        link(top, row1H);
+        runTop = top + row1H + gapRow;
+        runX1 = Math.max(w - pr, pl + runW);
+      }
+      const sx1 = runX1 - tmr;
+      const sy0 = runTop + (runH - toolFlow) / 2 + tmt;
+      targets.push({ name: "sound", box: [sx1 - toolW, sy0, sx1, sy0 + toolH] });
+      const lx1 = runX1 - toolFlowW - runCol - cursesW - runCol - clockW - runCol;
+      const ly = runTop + (runH - lvlFlow) / 2 + vmt;
+      targets.push({ name: "level", box: [lx1 - lvlW, ly, lx1, ly + lvlH] });
+    }
+    const height = top + stack.reduce((a, b) => a + b, 0) + pb + border;
+    const r1 = (v: number) => Math.round(v * 10) / 10;
+    const wrapsOut = rows.filter((r) => r.wide > r.room + 0.5).map((r) => `${r.what}: ${Math.round(r.wide)} px in ${Math.round(r.room)}`);
+    return { height: r1(height), rows, wraps: wrapsOut, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })) };
   };
 }

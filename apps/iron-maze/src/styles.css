@@ -99,6 +99,69 @@ body.mz-touch .mz-done {
   top: max(16%, calc(var(--bar, 0px) + 10px));
 }
 
+/*
+ * Every target in the bar on the screen and out of a notch (order 62, `tools/words.ts --what=targets` in the viking app). Each 56 px
+ * target began 14 px over its row (the link, the level) or 12 (the sound): over the screen's top by 4 to 6 px, into the notch with one
+ * upright. Now each begins at the bar's padding, 8 px over its row, and reaches under it as far as before (50 and 52 px tall); the pill,
+ * the words and the sound's disc are where they were (the pill and the disc placed from the target's new top, the link's and the
+ * level's words centred over 6 px more under them). On its side with a notch the sound's target reached 8 px into the right notch (its margin); it
+ * now stops at the notch's edge, the sound and the run 8 px further in. Without a notch nothing a thumb sees moves. To undo, take this
+ * out.
+ */
+.mz-touch .apps a {
+  height: 50px;
+  margin: -8px 0 -14px;
+  padding-bottom: 6px;
+  /* Its whole box answers: the kit's round ends (99 px) made it a pill to the touch; its pill is its `::before`. */
+  border-radius: 0;
+}
+
+.mz-touch .apps a::before {
+  top: 8px;
+  bottom: 14px;
+}
+
+.mz-touch .run button.level {
+  height: 50px;
+  margin: -8px 0 -14px;
+  padding-bottom: 6px;
+}
+
+.mz-touch .tool {
+  height: 52px;
+  margin: -8px max(-8px, min(0px, calc(var(--safe-right, env(safe-area-inset-right)) - 16px))) -12px -8px;
+  background: radial-gradient(circle at 50% 24px, #fff 0 14px, rgba(31, 26, 23, 0.16) 14.5px 15.5px, transparent 16px);
+}
+
+/*
+ * Upright (order 62): the link to Vikingfjorden stood over the level (its target and the level's overlapped in every level: a tap on the
+ * link's lower half opened the list of levels), and at 360 px wide the run was wider than the screen at the fifth and seventh levels,
+ * so the sound's target ran 21 and 5 px off its right edge (a third of the disc at the fifth); at 390 px it filled the row to the pixel,
+ * so a tenth curse would have pushed it off. The sound now stands at the bar's top right, beside the link, at the height of the link's
+ * pill and as far in as before; the level comes first in the run, at the left under the site's name, then the mound's name, the clock and
+ * the curses. The sound's target, like the link's, reaches 14 px under the first row, as the link's always did. The run keeps its
+ * height, so the maze below does not move. To undo, take this out.
+ */
+@media (orientation: portrait) {
+  .mz-touch .run {
+    min-height: 32px;
+    margin-left: 0;
+  }
+
+  .mz-touch .run button.level {
+    order: -1;
+  }
+
+  .mz-touch #mute {
+    position: absolute;
+    top: var(--safe-top, env(safe-area-inset-top));
+    right: calc(max(16px, var(--safe-right, env(safe-area-inset-right))) - 8px);
+    height: 50px;
+    margin: 0;
+    background: radial-gradient(circle at 50% 22px, #fff 0 14px, rgba(31, 26, 23, 0.16) 14.5px 15.5px, transparent 16px);
+  }
+}
+
 /* The level, in the header bar: its name, how far, the clock, the curses, and the mute button. */
 .run .name {
   font-weight: 700;

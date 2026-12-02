@@ -668,6 +668,23 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A grid stretches its targets** (order 61): two by two, the map's links were each half the bar wide (181 px at 390); in a row each is
   its words' width (59 to 106 px), still 56 tall. "At least its present size" can be read as either; say which reading was taken.
 
+- **A target is where the browser answers, not its box** (order 62): asking `elementFromPoint` at every pixel of each target found what
+  measuring boxes had not in 41 orders: a row laid out after a target lies over its reach (order 61's own wrap put the run's row over
+  the links on its side, so a link answered 35 px tall; the rune slots under the map's sound did the same), a 56 px target with the
+  kit's round ends answers as a pill, and a target that wraps under another's reach loses half of itself to it (the mound's level under
+  its way out). *Measure what a tap reaches, and how tall it is across the middle, not the bounding box.*
+- **A census's measure needs its noise taken out before it is believed** (order 62): the first run called every disc "covered" (its
+  corners fall through), every pill's end, a box's last fractional pixel and a scrolling list's rows past its fold; each was a rule of
+  the measure, not of the page. The "before" census was run again when the measure changed, so before and after are one measure.
+  *When the measure changes, measure the old state again.*
+- **Move a box down off the screen's top by its top alone** (order 62): first shifting the way out's and the link's whole 56 px boxes
+  down kept them 56 tall but let them reach 10 px further over the row under them, and brought the maze's level 2 px from the list's
+  Close; cutting only the part over the top (46 and 50 px, still over 44) reaches as far as before. *Mend the fault, and nothing that
+  was not one.*
+- **A word centred in its box moves when the box does** (order 62): the pill (a `::before` from the box's top) stayed put when the box
+  was shortened, the word in it went 3 to 5 px down; padding under it put it back, byte for byte. *Look at a crop at four times before
+  calling a box change invisible.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

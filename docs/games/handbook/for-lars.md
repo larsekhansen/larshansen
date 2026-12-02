@@ -353,6 +353,28 @@ wide, and on its side, the four links in one row.
   bar covered their tops) (61).
   https://maze.larshansen.dev/?debug&level=3&steps=30&levels
 
+What a thumb presses, since 62: every button and
+link a whole target, on the screen, clear of a notch
+and of the next one. Four moved:
+- On its side, on the map and on a card: the runes
+  and the sound stay on top, as in a level, and the
+  links come under them (61 had it the other way, and
+  the runes lay over half of each link). Right? (62)
+  https://larshansen.dev/viking/?debug&told&cleared=all&seen#kart
+- In the mound, "5 / 7" (the list of levels) stands
+  beside the way out now, and a whole thumb opens it
+  (it was a small word, and on a small phone it sat
+  under the way out). (62)
+  https://larshansen.dev/viking/?debug&told&level=5&steps=30#jernhaugen
+- On the maze's own page, upright: the sound at the
+  top right beside the link, the level first under
+  your name (the sound ran off the screen in two
+  levels). Where your thumb looks for it? (62)
+  https://maze.larshansen.dev/?debug&level=5&steps=30
+- The list of levels: its rows a little further
+  apart, the first clear of the close cross. (62)
+  https://maze.larshansen.dev/?debug&level=3&steps=30&levels&records=demo
+
 ### Upright, since 58
 
 Hold the phone upright. Big fair-weather clouds high

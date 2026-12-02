@@ -10,8 +10,9 @@ import type { Maze, Steer } from "./scene";
 // stepped harness of its own; the maze's own page had these in its main script). The viking page fetches this file
 // only under `?debug`; the maze's own page imports it, as it imported the scripted player before.
 //
-// `records=demo` or `records=all` fills in made-up records, `ghost` records the scripted player's clear of the level as
-// its ghost, `bot=keys` or `bot=pointer` (with `portals` to use teleport stones) or `walk=dx,dy` steers him while
+// `records=demo` or `records=all` fills in made-up records (`records=gold`, order 62: as `all`, and the gold feather already held, so
+// clearing the last level wins nothing and the raven says the mound-dweller sleeps on), `ghost` records the scripted player's clear of
+// the level as its ghost, `bot=keys` or `bot=pointer` (with `portals` to use teleport stones) or `walk=dx,dy` steers him while
 // stepping, `at=c,r` puts him on a tile, `steps=N` runs N steps and draws one frame at once, `levels` opens the level list.
 
 /**
@@ -23,13 +24,15 @@ export function debugSteer(params: URLSearchParams, level: number, ghosts: { cre
   // localStorage by its keys (`records.ts`'s), so this file shares no module with the scene but the rules and the ghost.
   const store = typeof localStorage === "undefined" ? null : localStorage;
   const records = params.get("records");
-  if (records === "demo" || records === "all") {
-    // "demo": the first four levels cleared, with some marks; "all": the first six, so clearing the last turns the feather gold.
+  if (records === "demo" || records === "all" || records === "gold") {
+    // "demo": the first four levels cleared, with some marks; "all": the first six, so clearing the last turns the feather gold;
+    // "gold": the first six and the gold feather held already, so clearing the last wins nothing ("sleeps on", `endAgain`).
     const demo: Record<number, { ms: number; deaths: number; par?: true }> = { 1: { ms: 21000, deaths: 0, par: true }, 2: { ms: 44000, deaths: 2 }, 3: { ms: 52000, deaths: 0 }, 4: { ms: 19000, deaths: 3 } };
-    if (records === "all") Object.assign(demo, { 5: { ms: 40000, deaths: 1 }, 6: { ms: 30000, deaths: 0 } });
+    if (records !== "demo") Object.assign(demo, { 5: { ms: 40000, deaths: 1 }, 6: { ms: 30000, deaths: 0 } });
     store?.setItem("maze.records", JSON.stringify(demo));
-    store?.setItem("maze.reached", records === "all" ? "7" : "5");
+    store?.setItem("maze.reached", records === "demo" ? "5" : "7");
     store?.setItem("viking.feather", "1");
+    if (records === "gold") store?.setItem("viking.featherGold", "1");
   }
   const portals = params.has("portals");
   if (params.has("ghost")) {
