@@ -209,8 +209,10 @@ const f = document.querySelector("iframe");
 let drawn = false;
 addEventListener("message", (e) => { if (e.data === "viking:drawn") drawn = true; });
 const t0 = Date.now();
+// The mound inside the viking page comes in a file of its own after the page has drawn (order 62): wait for it too.
+const ready = () => drawn && (${page === "mound"} ? !!(f.contentWindow.__game && f.contentWindow.__game.maze && f.contentWindow.__game.maze.state) : true);
 (function poll() {
-  if (!drawn && Date.now() - t0 < 30000) return setTimeout(poll, 150);
+  if (!ready() && Date.now() - t0 < 30000) return setTimeout(poll, 150);
   setTimeout(() => {
     const w = f.contentWindow;
     let err = null;
@@ -220,6 +222,8 @@ const t0 = Date.now();
       // A stepped one framed its camera before the touch pad was up, and a phone lays it out again as the pad comes (its resize
       // observation, which this browser never delivers): so here too, and the camera makes room for the pad (order 60).
       else if (w.__game && w.__game.layout && w.document.body.classList.contains("touch")) w.__game.layout();
+      // Laid out again, the mound inside the page waits for its next frame to draw (order 62): drawn here, as the census draws it.
+      if (${page === "mound"} && w.__game && w.__game.maze) w.__game.maze.render(1, 16);
     } catch (e) { err = String(e); }
     let m;
     try { m = measure(w, "${page}"); } catch (e) { m = { error: String(e) }; }

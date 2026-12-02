@@ -24,7 +24,7 @@ in the notch on its side, the mound's level a 35 x 18 target, the run's row gaps
 the mound's level under its way out at 360 px, the own page's link over its level, the level list's Close over its first row, the rune
 slots over the map's sound under 390 px and the run's row over the links on its side (both from order 61's layouts). Mended in both
 pages' stylesheets and the maze's panel, the planner's call for what moves (`conversations.md`): on its side the run over the links; the
-runes 8 px lower under 390 px; the mound's level beside its way out, a 56 px square to the touch; the own page's sound at the top right
+runes 8 px lower under 390 px; the mound's level beside its way out, 56 x 46 px to the touch; the own page's sound at the top right
 upright and its level first; the list's rows clear of Close; boxes square to the touch. The run's row gaps kept (closing them moves every
 upright level's sky). Held by the bar's model (every target's place) and the frame test (`PLANT=push` fails). The maze's three unreached
 lines staged and measured: no fault. Each item, done or not, with its measures: `apps/viking/tools/review/o62/after.md`.

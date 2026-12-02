@@ -296,7 +296,7 @@ on Lars's behalf, as changes that are easy to undo (`handbook/conversations.md`)
 
 - **A target is what the browser hits**, not its box: wholly on the screen and out of the notch's and the home bar's strips, at least
   44 px each way where a thumb aims (across the middle third of it, whatever lies over its edges), and nothing over another target; a
-  target's look may be smaller than where it answers (the mound's level answers a 56 px square from its left edge down).
+  target's look may be smaller than where it answers (the mound's level answers 56 x 46 px from its left edge down).
 - **On its side, on the map and on a card, where the bar wraps**, the run's row stands on top, where it stands during a level, and the
   links under it, their targets whole (order 61 had them the other way). The bar is as tall as before.
 - **On the map under 390 px** the runes stand 8 px lower, clear of the sound's target (the bar 183 px, 230 with a notch).

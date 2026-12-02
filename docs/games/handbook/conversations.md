@@ -452,7 +452,7 @@ to decide on Lars's behalf, as changes that are easy to undo (`apps/viking/tools
   36 px tall over them). The bar 175 to 183 px (222 to 230 with a notch). Undo: the `margin-top: 8px` rule with order 62's comment in the
   `@media (max-width: 389px)` block.
 - **In the mound inside this page**: the level ("3 / 7") stands beside the way out, before the mound's name (it stood after the name,
-  and at 360 px wrapped under the way out at levels 4, 5 and 7), and answers a 56 px square from its left edge down (it was 35 x 18);
+  and at 360 px wrapped under the way out at levels 4, 5 and 7), and answers 56 x 46 px from its left edge down (it was 35 x 18);
   the name 12 px further on. The way out's target starts at the bar's padding (it reached 10 px over the screen's top), its pill where
   it was. Undo: the rules under order 62's comment after `body.touch .mazehud .back:focus-visible::before`.
 - **On the maze's own page, upright**: the sound at the bar's top right, beside the link, at the height of the link's pill (it was the
