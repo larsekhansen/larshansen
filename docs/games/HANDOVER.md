@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, and by order 61's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, and by order 62's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -117,6 +117,7 @@ page is published as a private artifact on Lars's claude.ai account.
 | 2026-12-01 | Order 59: ready for Lars. Holmenkollen's and Gamle Oslo's kids never throw along the scripted routes because each route meets them between beats (only the routes; for a player they throw); Holmenkollen's kid under the jump is a fault since order 10 (its throws vanish in its hand under the inrun's slope), kept as it is until Lars says, held by `game/faults.test.ts` with its one-line mend beside it; an address under every question in `handbook/for-lars.md`, each opened against a build and checked by `tools/links.ts` (`?debug&untold` added); the tools' debts paid (the review scripts read no session's scratch, the front page's references from disk, `handbook/from-a-phone.md`); the encore by order 51's method: a still crowd of Oslo under the stage, the stage in velvet, sequins and chrome, the park's trees, the ruin's wall and Bjørvika's towers as kept pieces (ADR 0052 amended). Drawing, docs and tools only | `orders/59-ready-for-lars.md`, branch `ready-for-lars` |
 | 2026-12-01 | Order 60: every word on the screen. Every word the game shows in play put on the screen one after another and measured (`apps/viking/tools/words.ts`, `o60/before.md`: every level's signs four ways and along its route, the bosses' lines, his own, the notes, the place's name, the bar, the pad's labels, the map's stations and the mound's and a shut station's words, the maze's start lines; five phone sizes, both languages, with and without a notch: 10,520 frames); from the worst: a line too wide for the screen broken in two or more, never inside a word, at a sentence's end where it can (22 sign lines ran off the right edge upright, Gamle Oslo's first among them); words whose top line stood under the bar (on the map's tall bar, on a short phone on its side where the pad lifts him) lowered over his head or put beside him; a boss's words that the screen's edge slid over him or under the pad put where they are clear; the place's name off a bubble; the bar's sound button out of a notch at 667 x 375; held by a test on the walk the pad's test makes. The encore's crowd on a low jetty; `?debug&x=` over water puts him on the nearest ground (Nordmarka's pools). No word changed | `orders/60-every-word-on-the-screen.md`, branch `every-word` |
 | 2026-12-02 | Order 61: the bar on small phones, and the words order 60 did not reach. The top bar measured in every state a player meets it (a level of each line at a first visit and returning, the map's states, the maze in both pages, a card; five phone sizes and 932 x 430, both languages, with and without a notch: `tools/words.ts --what=bars`, `o61/before.md`): during a level within a fifth upright and a quarter on its side but for the notch's own 47 px; on the map and on a card the four links wrapped (24 to 42 % of the screen). The links one row upright from 390 px and, where the run has no room beside them, on its side; under 390 px on the map the lives and the sound beside the name; the maze's own cards below its bar with a notch; a model of the bar held by the frame test and the map's test. The maze's later lines, every card and a first visit's bar in line 2 measured: no word cut. No word changed | `orders/61-the-bar-on-small-phones.md`, branch `small-phone-bar` |
+| 2026-12-02 | Order 62: everything a thumb can press. Every target in both pages measured as the browser hits it (`tools/words.ts --what=targets`: each pixel asked which element answers there), at five phone sizes, both languages, with and without a notch (`o62/before.md`): beside order 61's three (the maze's own sound off the screen, the mound's level 35 x 18, the run's row gaps), targets over the screen's top or into the notch, the mound's level under its way out, the own page's link over its level, the level list's Close over its first row, and two of order 61's rows over targets (the runes over the map's sound under 390 px, the run over the links on its side). Mended in both pages' stylesheets: on its side the run over the links; the runes 8 px lower; the mound's level beside its way out, a 56 px square; the own page's sound at the top right upright and its level first; the list's rows clear of Close; boxes square to the touch. The run's row gaps kept (closing them moves every upright level's sky). Held by the bar's model and the frame test; the maze's three unreached lines staged and measured. No word changed | `orders/62-everything-a-thumb-can-press.md`, branch `thumb-targets` |
 | 2026-11-21 | Order 31: loose ends and a second look. The cards keep under the header with a mouse too; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline over the dark; reduced motion held by drawing every path, not by reading the source; Stortinget's escalator shafts kept and copied; every word in both languages, held by a test; a second walk for flat things, and the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn | `orders/31-loose-ends-and-a-second-look.md`, branch `loose-ends` |
 | 2026-11-15 | Order 20: the places at their best. Nordmarka, Bygdøy and Korketrekkeren drawn at a quarter or less of the rectangles, the pictures byte-identical (ADR 0041); every level walked at both sizes and the flat places given what they have (ADR 0042); what order 19 left (a closing wall's tremble, the sledgers' lean, one sound for two statues, the hooks' sounds, the dawn picture's address, a crop) | `orders/20-places-at-their-best.md`, branch `places-at-their-best` |
 
@@ -201,7 +202,7 @@ frames. So everything is checked by other means ([ADR 0005](../adr/0005-checking
   `?debug&card` puts the level's card at its end over it, as its rune would (order 30), as `&told` and `&seen` set the story's
   card read and the encore seen. `?debug&natural` (order 38) draws every invader as its natural self, as the rune's ring leaves it.
 - **The maze's harness** (order 36): `packages/maze/src/debug.ts`, the same in both pages (both fetch it only under `?debug`, the
-  maze's own page since order 37): `?debug&level=N&steps=S` with `bot=keys|pointer|finger` (`portals`), `walk=dx,dy`, `at=c,r`, `records=demo|all`, `ghost`,
+  maze's own page since order 37): `?debug&level=N&steps=S` with `bot=keys|pointer|finger` (`portals`), `walk=dx,dy`, `at=c,r`, `records=demo|all|gold` (`gold` since order 62: the gold feather held, so the seventh level cleared says "sleeps on"), `ghost`,
   `levels`, `touch`, `reduced`, `perf[&post=<port>]`; inside the viking page `/viking/?debug&told&…#jernhaugen` (`told`, or the story's
   card covers it), and `walkin=N` (through a door once the page has loaded), `out` (out by the maze's own way, Esc) and `after=N` (steps
   of what he comes back to). A picture at step 0 is black (the level fades in for 24 steps): take it at 30. Addresses in
@@ -1577,6 +1578,39 @@ coin, door, enemy placement, enemy behaviour or word. What to know:
   (the tall bar; mended with it); the maze's own page's level list and card after a level stood under its bar with a notch (it sets
   `--bar` now and they keep below it). What was found and left: `o61/after.md`.
 - **Unplayed**: none of it has been seen at speed or on a real phone; no headless browser here has a notch.
+
+## Order 62: everything a thumb can press
+
+Order 62 (`orders/62-everything-a-thumb-can-press.md`; ADR 0043 amended; the look-first list in `apps/viking/tools/review/o62/before.md`,
+every item done or not with its measures in `o62/after.md`). Lars has not played; nothing was retuned: no route, box, speed, timing, heart,
+coin, door, enemy placement, enemy behaviour or word. What to know:
+- **The census** (`tools/words.ts --what=targets`, kept): every element that answers a tap or a press in both pages (a level at a first
+  visit and returning, the encore, the map, the mound at each of its seven levels, its level list and card, every card; the maze's own
+  page at each level, its list and cards), at 360 x 640, 390 x 844, 430 x 932, 667 x 375 and 844 x 390, both languages, with and without
+  the pretended notch: each CSS pixel of a target asked of `elementFromPoint`, so a target is where the browser answers (its rounded
+  corners, a pseudo-element that widens it, the screen's edges and whatever lies over it count), and "how tall" is the least across its
+  middle third. About 25 minutes for the twenty runs; the summary script is in the o62 scratch folder (`tsummary.py`).
+- **What it found** (worst first in `before.md`): the mound's way out 10 px over the screen's top (into the notch with one), the maze's
+  own page's link, level and sound 4 to 6 px over it, and its sound 21 and 5 px off the screen at its fifth and seventh levels at 360 px
+  and 8 px into the right notch on its side; the mound's level a target of 35 x 18, and at 360 px under the way out's target at levels
+  4, 5 and 7; on the maze's own page the link's target over the level's upright at every level; the level list's Close over its first
+  row and its rows 6 px apart; on the map under 390 px the rune slots over the sound's target (36 px tall where a thumb aims) and on its
+  side the run's row over the links' (35 px: order 61's own wrap); the links answering as pills (the kit's round ends).
+- **Mended** (the stylesheets of both pages and the maze's panel; the planner's call for what moves, `handbook/conversations.md`, each with
+  its undo): on its side the map's and a card's run on top of the links (`wrap-reverse`), as during a level; the runes under 390 px 8 px
+  lower (the map's bar 183 px, 230 with a notch); in the mound the level beside the way out, a 56 px square to the touch, the way out
+  from the bar's padding; on the maze's own page upright the sound at the top right and the level first in the run, every target from
+  the bar's padding, the sound out of the notch on its side; the level list's rows 8 px apart and clear of Close; the links' and the
+  way out's boxes square to the touch. Every pill, word and disc that did not move is byte for byte where it was.
+- **Kept**: the run's row break during a level upright (two gaps of 6 px): closing it moves the sound 6 px and the tall sky drawn under
+  the bar in sixteen of seventeen upright levels (`o62/after.md`).
+- **Held** (`game/frame.test.ts`, by `render/barmodel.ts`'s targets and `mazeBarModel`): every target in the bar and every control of the
+  pad on the screen, out of the safe strips, at least 44 px, 8 px apart, both pages, at 360 and 390 upright and 667 on its side;
+  `PLANT=push` (the sound 21 px right) fails it. The census's own measure beyond that (what lies over a target) is not in the suite.
+- **The maze's three unreached lines** (the snake's curse, the pit's, "sleeps on"): staged (`--what=lines`, and the maze's debug
+  `records=gold`, the gold feather held) and measured at five sizes, both languages, with and without a notch: none cut, covered, under
+  the bar or over him. Nothing mended.
+- **Unplayed**: none of it has been touched on a real phone; the census is headless Firefox's hit testing with a pretended notch.
 
 ## Known weak spots, as of order 16
 

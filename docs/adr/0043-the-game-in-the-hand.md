@@ -280,3 +280,37 @@ the planner on Lars's behalf, as changes that are easy to undo (`handbook/conver
 Undoing them: `max-width: 389px` back to `419px` over the two-by-two rule; the `@media (max-width: 389px)` block for `body.touch.on-map`
 and the `@media (orientation: landscape) and (max-height: 599px)` block for `body.touch:not(.playing):not(.in-maze)`, each with order
 61's comment, in `apps/viking/src/styles.css`; the rules under order 61's comment in `apps/iron-maze/src/styles.css`.
+
+## Amended by order 62 (2 December 2026): everything a thumb can press
+
+Point 4 above says every target is 56 x 56 or more and 8 or more apart, and order 21 measured each target's box. Order 62 measured every
+target in both pages as the browser hits it (`apps/viking/tools/words.ts --what=targets`: every CSS pixel of each target asked which
+element answers there, so a target's rounded corners, a pseudo-element that widens it, the screen's edges and whatever lies over it
+count), in a level, on the map, in the mound, on every card, on the maze's own page at each of its levels, at five phone sizes, in both
+languages, with and without a notch (`apps/viking/tools/review/o62/before.md`). What it found, beside order 61's three: in the mound at
+360 px the level ("3 / 7", a target of 35 x 18) wrapped under the way out's target; on the maze's own page the link's target lay over the
+level's upright at every level; the level list's Close lay over its first row; on the map under 390 px the rune slots lay over the
+sound's target (36 px tall where a thumb aims), and on its side the run's row over the links' (35 px); and the targets that reached over
+the screen's top (the way out by 10 px, the own page's link, level and sound by 4 to 6), into the notch with one. Decided by the planner
+on Lars's behalf, as changes that are easy to undo (`handbook/conversations.md`):
+
+- **A target is what the browser hits**, not its box: wholly on the screen and out of the notch's and the home bar's strips, at least
+  44 px each way where a thumb aims (across the middle third of it, whatever lies over its edges), and nothing over another target; a
+  target's look may be smaller than where it answers (the mound's level answers a 56 px square from its left edge down).
+- **On its side, on the map and on a card, where the bar wraps**, the run's row stands on top, where it stands during a level, and the
+  links under it, their targets whole (order 61 had them the other way). The bar is as tall as before.
+- **On the map under 390 px** the runes stand 8 px lower, clear of the sound's target (the bar 183 px, 230 with a notch).
+- **In the mound** the level stands beside the way out; the way out's target starts at the bar's padding.
+- **On the maze's own page, upright**, the sound stands at the bar's top right beside the link and the level first in the run; on its
+  side with a notch the sound's target stops at the notch.
+- **The level list** in both pages: rows 8 px apart, the first 8 px under Close.
+- **The run's row break during a level upright** (two gaps of 6 px where one was meant) is kept: closing it moves the sound 6 px and the
+  tall sky drawn under the bar in sixteen of the seventeen upright levels.
+- **Held**: `render/barmodel.ts` places every target in the bar (and `mazeBarModel` the maze's own page's) from the stylesheets as
+  written, where the census put them; `game/frame.test.ts` holds every target in the bar and every control of the pad on the screen,
+  out of the safe strips, at least 44 px and 8 px apart, in both pages at 360 and 390 upright and 667 on its side, and fails on a
+  planted fault (`PLANT=push`, the sound 21 px right).
+
+Undoing them: the rules under order 62's comments in `apps/viking/src/styles.css` (after `.mazehud .back:focus-visible::before`; before
+the two-by-two rule; in order 61's landscape block, `wrap-reverse` back to `wrap`; in order 61's block under 390 px), in
+`apps/iron-maze/src/styles.css`, and the two rules under order 62's note in `packages/maze/src/panel.ts`.

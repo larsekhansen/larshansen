@@ -82,6 +82,12 @@ body {
   box-shadow: 0 0 0 1.5px rgb(255, 252, 246);
 }
 
+/* The tick takes no tap (order 62): it stands 5 px over its slot, into the reach of the links over the runes, and on line 1's ending
+   card (ten lit) it left them 43 px tall where a thumb aims. A tap there goes to what is under it, as round any other slot. */
+.runes li.lit::after {
+  pointer-events: none;
+}
+
 /* The level he is in now: ringed. */
 .runes li.here {
   outline: 2px solid #541321;
