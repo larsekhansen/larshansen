@@ -13,6 +13,10 @@
 // the maze's own page's bar the same way from its own stylesheet; `game/frame.test.ts` holds every target on the screen, out of the
 // safe strips, at least 44 px each way and 8 px from the next. Their places are the census's (`tools/words.ts --what=targets`) to the
 // pixel (`apps/viking/tools/review/o62/after.md`).
+//
+// Since order 65 it says what lies over a target (`over`: the rune slots, painted over the links and the sound), so the frame test holds
+// how tall each answers where a thumb aims as the census did (`apps/viking/tools/review/o65/after.md`); and `cardModel` lays out the
+// cards (where one stands under the bar, how far down it reaches, its buttons), which order 62 left to the census.
 
 import { plain, widest } from "./widest";
 
@@ -61,6 +65,11 @@ export interface Bar {
   wraps: string[];
   /** Every target in it (order 62). */
   targets: Target[];
+  /**
+   * What lies over a target where they meet (order 65; order 62's census measured it, the suite did not): the rune slots, which the page
+   * places (`position: relative`, for their ticks) after the site's links and over the sound (a static button) in its paint.
+   */
+  over: Target[];
 }
 
 interface Rule {
@@ -105,7 +114,7 @@ export function parseRules(css: string): Rule[] {
 
 /**
  * A length as written, in CSS px, with the safe area's insets (`var(--safe-*, env(safe-area-inset-*))`, as every stylesheet here reads
- * them) put in: px and em (16 px), `calc`, `min`, `max`, `+`, `-`. Anything else is an error, not a guess.
+ * them) put in: px and em (16 px), `calc`, `min`, `max`, `+`, `-`, and since order 65 `*` and `/`. Anything else is an error, not a guess.
  */
 export function lengthOf(v: string, safe: Insets = { top: 0, right: 0, bottom: 0, left: 0 }): number {
   const text = v.replace(/var\(--safe-(top|right|bottom|left),\s*env\(safe-area-inset-\1\)\)/g, (_, side: keyof Insets) => `${safe[side]}px`).trim();
@@ -139,14 +148,26 @@ export function lengthOf(v: string, safe: Insets = { top: 0, right: 0, bottom: 0
     i += m![0].length;
     return Number(m![1]) * (m![2] === "em" ? 16 : 1);
   };
-  const sum = (): number => {
+  // A product (since order 65, for the opening card's width on a short screen: `2 * max(...)`); a number alone is a factor.
+  const product = (): number => {
     let a = term();
+    for (;;) {
+      ws();
+      const op = text[i];
+      if (op !== "*" && op !== "/") return a;
+      i++;
+      const b = term();
+      a = op === "*" ? a * b : a / b;
+    }
+  };
+  const sum = (): number => {
+    let a = product();
     for (;;) {
       ws();
       const op = text[i];
       if (op !== "+" && op !== "-") return a;
       i++;
-      const b = term();
+      const b = product();
       a = op === "+" ? a + b : a - b;
     }
   };
@@ -248,6 +269,16 @@ export function barModel(styles: string, chrome: string) {
     })();
     const runGap = upright ? gap(decl(UP, ".run", "gap")) : short && st.playing ? gap(decl(SIDE_SHORT, "body.touch.playing .run", "gap")) : gap(decl(SIDE, "body.touch .run", "gap"));
     const group = (n: number) => n * slot.w + (n - 1) * slot.gap;
+    /** The rune slots of a runes' row from `x0`, centred in a row `rowH` tall from `rowTop` (order 65: what lies over a target). */
+    const slots: Target[] = [];
+    const slotsAt = (x0: number, rowTop: number, rowH: number) => {
+      const y0 = rowTop + (rowH - slot.h) / 2;
+      let x = x0;
+      for (let i = 0; i < 10; i++) slots.push({ name: `rune ${i + 1}`, box: [x + i * (slot.w + slot.gap), y0, x + i * (slot.w + slot.gap) + slot.w, y0 + slot.h] });
+      if (!st.sixteen) return;
+      x += group(10) + runGap.col + px(decl(null, ".runes.two", "margin-left"));
+      for (let i = 0; i < 6; i++) slots.push({ name: `rune ${i + 11}`, box: [x + i * (slot.w + slot.gap), y0, x + i * (slot.w + slot.gap) + slot.w, y0 + slot.h] });
+    };
     // Line 1's ten, and line 2's six a little apart (its margin), with the run's gap between.
     const runes = st.sixteen ? [{ what: "runes", w: group(10) }, { what: "runes2", w: px(decl(null, ".runes.two", "margin-left")) + group(6) }] : [{ what: "runes", w: group(10) }];
     const digits = (s: string, size = 16) => widest(s, size);
@@ -349,10 +380,12 @@ export function barModel(styles: string, chrome: string) {
         row(rest.map((r) => r.what).join(" ") + " sound", sum([...rest, { w: tool }], runGap.col), Math.max(LINE, toolFlow));
         stack = [rows[0].high, runGap.row, 0, runGap.row, rows[1].high];
         sound(top + rows[0].high + 2 * runGap.row, rows[1].high, sum(rest, runGap.col) + runGap.col);
+        slotsAt(padL, top, rows[0].high);
       } else {
         row(runes.map((r) => r.what).join(" ") + " " + rest.map((r) => r.what).join(" ") + " sound", sum([...runes, ...rest, { w: tool }], runGap.col), Math.max(slot.h, toolFlow));
         stack = [rows[0].high];
         sound(top, rows[0].high, sum([...runes, ...rest], runGap.col) + runGap.col);
+        slotsAt(padL, top, rows[0].high);
       }
     } else if (upright && w <= 389) {
       // The map under 390 px (order 61): the name with the lives, the gold and the sound; the runes (8 px lower since order 62, clear of
@@ -367,6 +400,7 @@ export function barModel(styles: string, chrome: string) {
       for (const pair of [links.slice(0, 2), links.slice(2)]) row(pair.map((l) => l.what).join(", "), Math.max(...pair.map((l) => l.w)), linkFlow, cell);
       stack = [rows[0].high, barGap.row, runesDown + rows[1].high, barGap.row + appsDown, linkFlow, linkGap.row, linkFlow];
       sound(top, rows[0].high, sum([name, ...rest], barGap.col) + barGap.col);
+      slotsAt(padL, top + rows[0].high + barGap.row + runesDown, runeRow);
       const first = top + rows[0].high + barGap.row + runesDown + rows[1].high + barGap.row + appsDown;
       links.forEach((l, i) => {
         const x0 = padL + (i % 2) * (cell + linkGap.col);
@@ -383,6 +417,7 @@ export function barModel(styles: string, chrome: string) {
       const linksTop = top + rows[0].high + barGap.row;
       linkRow(padL, linksTop, linkFlow, lt, linkFlow);
       sound(linksTop + linkFlow + barGap.row + rows[2].high + 2 * runGap.row, rows[3].high, sum(rest, runGap.col) + runGap.col);
+      slotsAt(padL, linksTop + linkFlow + barGap.row, rows[2].high);
     } else {
       // On its side: the links, then the run, in one row where it has the room; else (order 61, the bar wraps there) the links one row
       // and the run another: since order 62 the run's on top (`wrap-reverse`), as it stands during a level, the links under it.
@@ -400,25 +435,28 @@ export function barModel(styles: string, chrome: string) {
         stack = [rows[0].high];
         linkRow(padL, top, rows[0].high, sideTop, linkFlowSide);
         sound(top, rows[0].high, linksW + barGap.col + before);
+        slotsAt(padL + linksW + barGap.col, top, rows[0].high);
       } else if (wrap === "wrap-reverse") {
         row(what.split(" | ")[1], runW, runRow);
         row(links.map((l) => l.what).join(", "), linksW, linkFlowSide);
         stack = [rows[0].high, barGap.row, rows[1].high];
         sound(top, runRow, before);
         linkRow(padL, top + runRow + barGap.row, linkFlowSide, sideTop, linkFlowSide);
+        slotsAt(padL, top, runRow);
       } else {
         row(links.map((l) => l.what).join(", "), linksW, linkFlowSide);
         row(what.split(" | ")[1], runW, runRow);
         stack = [rows[0].high, barGap.row, rows[1].high];
         linkRow(padL, top, linkFlowSide, sideTop, linkFlowSide);
         sound(top + linkFlowSide + barGap.row, runRow, before);
+        slotsAt(padL, top + linkFlowSide + barGap.row, runRow);
       }
     }
     // Half a pixel's grace: the widest counts (two-digit lives and skilling) are summed glyph by glyph, a little wider than laid out.
     const wraps = rows.filter((r) => r.wide > r.room + 0.5).map((r) => `${r.what}: ${Math.round(r.wide)} px in ${Math.round(r.room)}`);
     const height = top + stack.reduce((a, b) => a + b, 0) + bottom + border;
     const r1 = (v: number) => Math.round(v * 10) / 10;
-    return { height: r1(height), rows, wraps, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })) };
+    return { height: r1(height), rows, wraps, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })), over: slots.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })) };
   };
 }
 
@@ -550,6 +588,84 @@ export function mazeBarModel(styles: string, chrome: string) {
     const height = top + stack.reduce((a, b) => a + b, 0) + pb + border;
     const r1 = (v: number) => Math.round(v * 10) / 10;
     const wrapsOut = rows.filter((r) => r.wide > r.room + 0.5).map((r) => `${r.what}: ${Math.round(r.wide)} px in ${Math.round(r.room)}`);
-    return { height: r1(height), rows, wraps: wrapsOut, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })) };
+    return { height: r1(height), rows, wraps: wrapsOut, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })), over: [] };
+  };
+}
+
+/** A card over the page (order 65): a level's end and the endings and Game over (`#finish`), or the opening card (`.card.story`), and its buttons' words. */
+export interface CardState {
+  kind: "finish" | "story";
+  buttons: readonly string[];
+}
+
+/** Where a card stands and where its buttons are (CSS px from the screen's top left). */
+export interface CardLayout {
+  /** Its top, and the foot of the most of it the screen shows (its `max-height`: taller, it scrolls). */
+  top: number;
+  foot: number;
+  /** The most it may be across, its padding inside that, and its buttons. */
+  width: number;
+  pad: [number, number, number, number];
+  /** Each button's box, its row at the card's foot as the card shows it scrolled to its end (or, the opening card, its sticky row there). */
+  buttons: Target[];
+  /** Buttons wider than the card's inside: a button does not wrap its words (`white-space: nowrap`), so it would run past the card's edge. */
+  wider: string[];
+}
+
+/**
+ * The cards on a phone (order 65; order 62 held them only by the census): where a card stands under the bar and how far down the screen
+ * it reaches, and its buttons, as `styles.css` and the kit's `chrome.css` lay them out on a touch screen. Each read from its rule as written:
+ * the card's `top` and `max-height` (the bar's foot, `--bar`, put in: the bar's model's height), its padding, the opening card's width
+ * and a level's card's `max-width`, the buttons' least size and padding, their row's gap and margin. A card is centred across the
+ * screen (`left: 50%` and its own half back), its buttons' row centred in it (they wrap where a row is wider than the card's inside).
+ * What it cannot see: a card's words (how tall it is): its buttons' row is placed where it stands with the card scrolled to its end,
+ * the lowest it can be.
+ */
+export function cardModel(styles: string, chrome: string) {
+  const rules = [...parseRules(chrome), ...parseRules(styles)];
+  const decl = (media: string | null, selector: string, prop: string): string => {
+    let v: string | undefined;
+    for (const r of rules) if (r.media === media && r.selectors.includes(selector) && r.decls[prop] !== undefined) v = r.decls[prop];
+    if (v === undefined) throw new Error(`the card's model reads ${selector} { ${prop} }${media ? ` in @media ${media}` : ""}, which the stylesheets no longer have`);
+    return v;
+  };
+  /** A length with the bar's foot and percentages of `of` put in. */
+  const len = (v: string, safe: Insets, bar: number, of: number) => lengthOf(v.replace(/var\(--bar,\s*0px\)/g, `${bar}px`).replace(/(-?[\d.]+)%/g, (_, n: string) => `${(Number(n) * of) / 100}px`), safe);
+  return function layout(w: number, h: number, safe: Insets, bar: number, card: CardState): CardLayout {
+    const top = len(decl(null, "body.touch .card", "top"), safe, bar, h);
+    const foot = top + len(decl(null, "body.touch .card", "max-height"), safe, bar, h);
+    const pad = sidesOf(decl(null, ".card", "padding"), safe);
+    // How wide it may be: a level's card as wide as its lines up to its `max-width`; the opening card its `width` (wider on a short screen).
+    const width =
+      card.kind === "finish"
+        ? len(decl(null, "#finish", "max-width"), safe, bar, w)
+        : len(h <= 500 ? decl("(max-height: 500px)", ".card.story", "width") : decl(null, ".card.story", "width"), safe, bar, w);
+    const inside = width - pad[1] - pad[3];
+    const minW = lengthOf(decl(null, "body.touch .card .actions button", "min-width"));
+    const minH = lengthOf(decl(null, "body.touch .card .actions button", "min-height"));
+    const [, bpR, , bpL] = sidesOf(decl(null, "body.touch .card .actions button", "padding"));
+    const border = lengthOf(decl(null, ".card .actions button", "border").split(/\s+/)[0]);
+    const font = lengthOf(/(\d+)px/.exec(decl(null, ".card .actions button", "font"))![0]);
+    const gap = lengthOf(decl(null, ".card .actions", "gap"));
+    const sized = card.buttons.map((t) => ({ t, w: Math.max(minW, widest(t, font) + bpL + bpR + 2 * border) }));
+    const wider = sized.filter((b) => b.w > inside + 0.5).map((b) => `"${b.t}" ${Math.round(b.w)} px in ${Math.round(inside)}`);
+    // Rows as the flex row wraps them, each centred on the screen's middle; the last row at the card's foot, the others over it.
+    const rows: (typeof sized)[] = [];
+    for (const b of sized) {
+      const last = rows[rows.length - 1];
+      if (last && last.reduce((a, x) => a + x.w + gap, 0) + b.w <= inside + 0.5) last.push(b);
+      else rows.push([b]);
+    }
+    const buttons: Target[] = [];
+    const r1 = (v: number) => Math.round(v * 10) / 10;
+    rows.forEach((row, i) => {
+      const y1 = foot - pad[2] - (rows.length - 1 - i) * (minH + gap);
+      let x = w / 2 - (row.reduce((a, b) => a + b.w, 0) + gap * (row.length - 1)) / 2;
+      for (const b of row) {
+        buttons.push({ name: `"${b.t}"`, box: [r1(x), r1(y1 - minH), r1(x + b.w), r1(y1)] });
+        x += b.w + gap;
+      }
+    });
+    return { top, foot, width, pad, buttons, wider };
   };
 }
