@@ -197,6 +197,8 @@ went from the screen as the fall passed under it).
   https://larshansen.dev/viking/?debug&level=akerselva&x=176&y=184
 - The trees behind the river: on the ground now? (63)
   https://larshansen.dev/viking/?debug&level=akerselva&x=2756&y=416
+- Over the first fall, is the bank too bare now? (64)
+  https://larshansen.dev/viking/?debug&level=akerselva&x=1300&y=176
 
 **Nordmarka** (night)
 Look at: the moose (51); the troll's spruce and stone

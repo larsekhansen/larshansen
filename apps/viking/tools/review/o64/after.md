@@ -68,8 +68,11 @@ of this width, come over a street a terrace lower than its own stands on that lo
 trunk, worked out once for a view's width from where the camera is furthest on with the tree still drawn). While it is over its own,
 higher terrace, that terrace's ground in front hides it whole (a tree is at most 77 pixels tall, a terrace step 112); the fall's face
 uncovers it as he passes, a few pixels a frame, as depth has it. No tree comes or goes on the screen, none stands on nothing, and none
-moves up or down. What it looks like: the birches that stood over the top of the first fall and the trees over the cliff at Aamodt bru
-stand on the bank below each, and come out from behind the fall's edge and the cliff as he goes down past them
+moves up or down. Of the 56 bank trees, 8 stand on the lower terrace on an upright phone (the seven that went, and one that was never
+drawn), 11 on its side, 8 at 1280 x 800. What it looks like: the birches that stood over the top of the first fall and the trees over the cliff at Aamodt bru
+stand on the bank below each, and come out from behind the fall's edge and the cliff as he goes down past them; and for about a screen
+before each fall the upper bank has those few trees fewer (`3-akerselva-trees-along-the-route-inplace-390x844.png`, `-844x390.png`: six
+places along the route from both builds, the same at the start and at the end, the trees fewer by the silo and over the first fall)
 (`shots/handback/3-akerselva-trees-up-step-1260-x4.png`, `-up-step-2124-inplace.png`, `-x4.png`, `-up-live-*`, `-side-*`). Each tree is a
 piece drawn once and copied (the kit's `stamp`, ADR 0036): pixel for pixel the rows it was drawn in, so every tree that did not move is
 where it was.
@@ -105,9 +108,10 @@ handbook or the ADRs pointed at an anchor in the roadmap (`roadmap.md#` nowhere)
 Start-here ("What to do first"), the playbook (its step "Docs"), the handbook's README and from-a-phone say where history lives and that
 a round adds its paragraphs there.
 
-`for-lars.md`: a line in Akerselva's block (the trees by a fall) and three in "The maze" (the raven's words and the frame, and the
-repeated line, a question), its ten things ten, its form clean (`tools/links.ts --form`: 85 addresses, no fault), and every address opened against this branch's build as a phone
-opens it: 85 of 85 came up as named (`o64/work/links.log`, `shots/links/`).
+`for-lars.md`: in Akerselva's block a line (the trees by a fall) and a question with its address (is the bank over the first fall
+too bare now?), and five lines in "The maze" (the raven's words and the frame, and the repeated line, a question); its ten things ten,
+its form clean (`tools/links.ts --form`: 86 addresses, no fault); every address opened against this branch's build as a phone opens
+it: 85 of 85 came up as named before the new one (`o64/work/links.log`, `shots/links/`), and the new one 1 of 1 (`shots/links-new/`).
 
 ## Measures
 
@@ -125,16 +129,17 @@ opens it: 85 of 85 came up as named (`o64/work/links.log`, `shots/links/`).
 | The maze's runs | `packages/maze/tools/runs.ts` on both checkouts: every level, both speeds, both ways, 18 runs, each fingerprint the same; the ghosts byte-identical; origin/main's ghosts replayed on the branch, each ends where it did, in its finish (`o64/runs/`) |
 | Words (order 60's census) | `tools/words.ts` against this branch's build, five sizes, both languages, with and without a notch (10,520 frames, `o64/census/words/`): 319 noted frames, order 60's two kinds only (313 `slid`, a sign's words beside him on a short phone on its side with a notch and on the map's tall bar; 6 the encore's talk panel over him), the same 144 groups by kind, place and words as order 63's census, line for line (`o64/work/words-summary.txt`) |
 | Targets (order 62) | No stylesheet, markup or bar touched; `game/frame.test.ts` (the bar's model and the pad, every target in both pages) green in the suite |
-| Lars's addresses | `tools/links.ts` against this branch's build: 85 of 85 came up as named; `--form`: 85 addresses, no fault |
+| Lars's addresses | `tools/links.ts` against this branch's build: 85 of 85 came up as named, and the one added since 1 of 1; `--form`: 86 addresses, no fault |
 | Cost a frame | Akerselva (`tools/glance/perf.ts`, 25 places along the route through both falls): 306 to 501 rectangles fewer upright and 338 to 531 on its side, 14 to 20 copies more; the mound (`?debug&perf` of the maze's harness, four places in each page, both builds): the same rectangles to one, a copy fewer where the raven waits under a card |
-| Pictures of every level against origin/main | Akerselva's differ where the bank trees by the two falls stand (the strips, `shots/trees/`); LEVELS.html's 23 pictures byte-identical from both builds (one race retaken, above); the mound's pictures differ where the raven's panel was under a card and at a curse's frame (`shots/pairs/mends-*`) |
+| Pictures of every level against origin/main | Akerselva's differ where the bank trees by the two falls stand, from about a screen before each fall to past it (the strips, `shots/trees/`; six places along the route, `3-akerselva-trees-along-the-route-*`), and are byte-identical elsewhere (its start, its end, LEVELS.html's picture of it: drawn once and copied, a tree is the same pixels); no other level's file changed; LEVELS.html's 23 pictures byte-identical from both builds (one race retaken, above); the mound's pictures differ where the raven's panel was under a card and at a curse's frame (`shots/pairs/mends-*`) |
 | LEVELS.html | None of its pictures changed (none shows a fall at Akerselva at 1280 x 800); its words name nothing this order changed |
 | The page of every figure | 183 files from each build, all byte-identical: none changed, none new |
 
 ## What only a person can judge
 
 - Akerselva: whether a tree coming out from behind a fall's edge as he goes down past it reads as a tree on the bank below, and is not
-  noticed as a thing appearing; and whether the top of the first fall is bare without its two birches. Seen only in stepped strips.
+  noticed as a thing appearing; and whether the upper bank a screen before each fall, and the top of the first fall without its two
+  birches, are too bare. Seen only in stepped strips and stills.
 - The maze: whether the raven waiting while a card is up (on its side, and on the own page under a feather's card) loses anything; and
   whether the card after a level should keep the raven's line or the raven should (both say it now).
 - A curse's frame on all four sides: whether it reads as the curse's flash round the screen, or too much (it was a stripe).
@@ -142,6 +147,9 @@ opens it: 85 of 85 came up as named (`o64/work/links.log`, `shots/links/`).
 
 ## Departures, doubts, found and not fixed
 
+- **Does it read better than the pop?** I judged so: a tree that vanishes between two frames is what a player sees at speed; a bank a
+  few trees barer for a screen before each fall is not a fault. But the upper bank near the falls is barer than it was (8 of 56 trees
+  upright stand below instead), and that is a change a person may not like: for Lars (`for-lars.md`).
 - **The trees by the falls moved, they did not stay**: the two birches over the top of the first fall and the trees over the cliff at
   Aamodt bru stood there (until the fall's edge passed under them, and those at Aamodt bru already a little above the cliff, whose rock
   is lower than the terrace the trees were given); now they stand on the bank below, behind the fall's edge. Trees that were never drawn

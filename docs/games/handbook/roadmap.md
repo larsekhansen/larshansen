@@ -50,7 +50,7 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Lars: every far place, drawn from the planner's memory of Oslo: `o44/after.md`, `conversations.md`
 - Lars: Nordmarka's dark in bands upright, order 46's call: `for-lars.md`, ADR 0043
 - Lars: Korketrekkeren's dusk, its top edge a slanted line upright: `for-lars.md`
-- Lars: Akerselva's trees behind a fall, seen only in stepped strips: `o64/after.md`, `for-lars.md`
+- Lars: Akerselva's trees by a fall (out from behind its edge; the bank above barer): `o64/after.md`
 - Lars: the card after a level repeats the raven's line beside it; one to go?: `o64/walk.md`
 - Nobody: the run's row break upright during a level, two gaps of 6 px, kept: `o62/after.md`
 - Nobody: what lies over a target only the census measures, not the suite: `o62/after.md`
