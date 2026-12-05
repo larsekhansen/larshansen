@@ -21,7 +21,7 @@ in `handbook/resources.md`), `sloppy/`, `runs/` (the run files and the maze's ru
 | 2. Mend what clashes there | Done for the two that are drawing: the raven's words under a card, a curse's frame. Left with why: the card repeating the raven's line (words: for Lars), the panel over corridors on its side (order 48's place), a wall's groove (order 57's call), the help line's ends round the level list (the page's chrome) |
 | 3. Akerselva's tree at a fall's edge | Reproduced (it pops, and some flicker) and mended by drawing; a test on the frame test's walk, shown to fail on the old rule |
 | 4. A roadmap one can read | Done: `roadmap.md` (status, this order in flight, "Next" one list), `history.md` (every past round's paragraphs as they were, newest first, the suite's times a table), start-here and the playbook say where history lives |
-| Docs | HANDOVER, the handbook (start-here, roadmap, history, lessons, resources, playbook, README, from-a-phone, for-lars), ADRs 0047, 0056 and 0057 amended (and their lines in the index), ADR 0051's pointer into the moved text, `walk.md`, this file |
+| Docs | HANDOVER, the handbook (start-here, roadmap, history, lessons, resources, playbook, README, from-a-phone, for-lars), ADRs 0047, 0056 and 0057 amended (and their lines in the index), ADR 0051's pointer into the moved text, the maze's README (its first script's size), `walk.md`, this file |
 
 ## 1. The walk
 
@@ -80,7 +80,11 @@ on the screen it is drawn in both or in neither, and no tree drawn stands on not
 tree over a street a terrace lower not drawn, standing on its own): it fails, "390x844@3, step 1273: tree 30 goes at x 86" and seven more
 lines. The pure `bankTrees` is what the page draws from, so the test reads what is drawn.
 
-**Cost**: MEASURE_PERF
+**Cost** (`tools/glance/perf.ts`, rectangles and copies a frame; 25 places along Akerselva's route through both falls, both builds,
+`work/perf-compare.txt`): at 390 x 844 306 to 501 rectangles fewer at every place and 14 to 18 copies more; at 844 x 390 338 to 531
+fewer and 16 to 20 more (6,734 to 6,290 rectangles at step 1262 upright, the first fall). Within the order's +20 rectangles everywhere:
+no place draws more. Akerselva's own file 485 bytes more gzipped (15,360 to 15,845 by GNU gzip), and it now fetches the kit's `kept`,
+as the levels that keep or stamp their drawing do (`vite.config.ts`).
 
 ## 4. The roadmap
 
@@ -90,7 +94,7 @@ branch `the-mound-walked`; "In flight" is this order alone (it says "Nothing" on
 who it waits for (Lars, 16; nobody, 28: the planner may take it up) and where it is written, each checked against the later orders and
 dropped where a later order did it (orders 40 to 43's and 45's leftovers, most of 48's, 49's, 51's and 52's, 61's two sounds and level
 target, 59's sign); "After that", the questions and the tools' debts as they were, but the suite's times, a pointer and the last numbers.
-Every line written is 100 columns or fewer.
+Every line written is 100 columns or fewer (the rows of the status table not rewritten and the debts' old lines are as they were).
 
 `docs/games/handbook/history.md`: every paragraph of the old "In flight" (38, orders 63 to 26) and "Next" (26) moved as it was under its
 order's heading, newest first (what it did, then what it left; orders 34 to 37's shared paragraph under a heading of its own); the
@@ -102,7 +106,8 @@ Start-here ("What to do first"), the playbook (its step "Docs"), the handbook's 
 a round adds its paragraphs there.
 
 `for-lars.md`: a line in Akerselva's block (the trees by a fall) and three in "The maze" (the raven's words and the frame, and the
-repeated line, a question), its ten things ten, its form clean (`tools/links.ts --form`: 85 addresses, no fault), LINKS_RESULT.
+repeated line, a question), its ten things ten, its form clean (`tools/links.ts --form`: 85 addresses, no fault), and every address opened against this branch's build as a phone
+opens it: 85 of 85 came up as named (`o64/work/links.log`, `shots/links/`).
 
 ## Measures
 
@@ -119,4 +124,33 @@ MEASURES_TABLE
 
 ## Departures, doubts, found and not fixed
 
-DEPARTURES
+- **The trees by the falls moved, they did not stay**: the two birches over the top of the first fall and the trees over the cliff at
+  Aamodt bru stood there (until the fall's edge passed under them, and those at Aamodt bru already a little above the cliff, whose rock
+  is lower than the terrace the trees were given); now they stand on the bank below, behind the fall's edge. Trees that were never drawn
+  (over a lower street from the moment they came on the screen) are drawn too, on the lower bank: a few more trees there than before.
+  Hiding the popping trees altogether was the other way that adds nothing a frame; it leaves the banks by the falls bare. A bank of the
+  upper terrace drawn behind the lower street (what parallax would show) was not tried: a new block of ground over the town.
+- **A tree's terrace is worked out for the view's width**: on a phone of another width, or turned, a tree near a fall may stand on the
+  other terrace. Within one view nothing changes; a turn lays everything out again.
+- **The terraces are the level's three, by column** (`terrace`, as order 63 had them): where the ground under the trees is not its
+  terrace's (Aamodt bru's cliff, lower than the middle terrace), a tree can still stand a little above the ground it is drawn over;
+  none was seen to after the mend, in the strips and the 25 places measured.
+- **The raven waits while a card is up**: on its side in both pages, and wherever neither place is clear, the panel with the feather's or
+  the end's line is not drawn while the card after a level is up (the card says the same line); its bubble is not drawn while any card
+  is up either. The screen reader hears the line as before. `cardsOver` reads every `.card` the document shows; in the viking page the
+  fjord's cards are hidden while he is in the mound.
+- **Left for the planner**: the help line's ends round the level list on its side (the page's chrome); the card's line and the raven's
+  the same words (for Lars).
+- **LEVELS.html**: its 23 pictures from both builds the same but one, Bjørvika's, whose bar showed no skilling's coin in the work build's
+  picture: taken again twice from each build, all four byte-identical with origin/main's first (a race of the picture with the bar's
+  coin, not this order's). None retaken; its words name nothing this order changed.
+- **The page of every figure**: `tools/figures.ts` into `o64/figures/` and origin/main's into `o64/figures-main/`: 183 files each, all
+  byte-identical; none changed, none new (Akerselva's bank trees are scenery, not a figure).
+- **`tools/links.ts` reads only the maze options `for-lars.md` uses**: the walk's pages of other addresses (`bot`, `walk`, `at`,
+  `records`, `ghost`, `levels`, `end`, `safe`, `touch`) were called faults of form by it, and their pictures taken all the same: its
+  "came up as named" counts in the walk's logs are not a measure of the walk.
+- **The maze's own page's first script** 33,013 to 33,171 bytes by GNU gzip (158 more: `cardsOver` and the curse's frame are in the
+  scene, which that page carries in its first script); no budget holds it (ADR 0056: 34.4 after order 36, 31.9 after order 37).
+- **ADR 0051** (an old record) had one sentence pointed at the moved text; no other record changed but by amendment.
+- **Not walked**: sound (headless Firefox plays none, the sound button's pressed state not staged: a fresh profile has the site's mute
+  off); a real notch; the own page's way back to the live site, not followed (it leaves for larshansen.dev).
