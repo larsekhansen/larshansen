@@ -111,7 +111,25 @@ opens it: 85 of 85 came up as named (`o64/work/links.log`, `shots/links/`).
 
 ## Measures
 
-MEASURES_TABLE
+| Measure | Result |
+|---|---|
+| Tests | `packages/pixelkit` 157 pass, `packages/maze` 269 pass (one more: the panel never under a card), `apps/landing` 18 pass, `apps/viking` SUITE_COUNT pass (the frame test holds the bank trees on its walk); 0 fail anywhere |
+| The new tests shown to fail | `game/frame.test.ts -t akerselva` with `PLANT=pop` (the trees read by origin/main's rule): fails, "390x844@3, step 1273: tree 30 goes at x 86" and seven more; `packages/maze/src/talk.test.ts`'s new test against the layout without `cards` puts the panel at the top under the card and fails |
+| tsc | Exit 0 inside each of `packages/pixelkit`, `packages/maze`, `apps/landing`, `apps/iron-maze`, `apps/viking`, and from the root with the workspace's own TypeScript (`apps/viking/node_modules/.bin/tsc -p <each>`) |
+| `bun run build` | BUILD_RESULT |
+| First script | FIRST_SCRIPT |
+| Files that grew (gzipped, GNU gzip) | `akerselva` 15,360 to 15,845 (485: the trees' plan and pieces; it now also imports the kit's `kept` chunk, as other levels do); the maze's scene file inside this page 20,530 to 20,708 (178) and its talk panel 3,222 to 3,264 (42); the maze's own page's first script 33,013 to 33,171 (158) and its talk panel 3,165 to 3,207 (42); every other chunk within 5 bytes (its imports' hashed names), the stylesheets byte for byte |
+| The viking suite's time | SUITE_TIME |
+| Front page | FRONT_RESULT |
+| Sloppy run files | Seeds 201 to 260 at ±2 and ±4, all sixteen levels and the encore, on origin/main's archive and the branch: the 17 files' md5 sums the same (`o64/sloppy/{main,branch}/md5.txt`) |
+| The maze's runs | `packages/maze/tools/runs.ts` on both checkouts: every level, both speeds, both ways, 18 runs, each fingerprint the same; the ghosts byte-identical; origin/main's ghosts replayed on the branch, each ends where it did, in its finish (`o64/runs/`) |
+| Words (order 60's census) | WORDS_RESULT |
+| Targets (order 62) | No stylesheet, markup or bar touched; `game/frame.test.ts` (the bar's model and the pad, every target in both pages) green in the suite |
+| Lars's addresses | `tools/links.ts` against this branch's build: 85 of 85 came up as named; `--form`: 85 addresses, no fault |
+| Cost a frame | Akerselva (`tools/glance/perf.ts`, 25 places along the route through both falls): 306 to 501 rectangles fewer upright and 338 to 531 on its side, 14 to 20 copies more; the mound (`?debug&perf` of the maze's harness, four places in each page, both builds): the same rectangles to one, a copy fewer where the raven waits under a card |
+| Pictures of every level against origin/main | Akerselva's differ where the bank trees by the two falls stand (the strips, `shots/trees/`); LEVELS.html's 23 pictures byte-identical from both builds (one race retaken, above); the mound's pictures differ where the raven's panel was under a card and at a curse's frame (`shots/pairs/mends-*`) |
+| LEVELS.html | None of its pictures changed (none shows a fall at Akerselva at 1280 x 800); its words name nothing this order changed |
+| The page of every figure | 183 files from each build, all byte-identical: none changed, none new |
 
 ## What only a person can judge
 
