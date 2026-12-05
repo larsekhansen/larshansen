@@ -79,6 +79,7 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Nobody: a lean of the glamour per level, not per kind: `history.md` (order 27)
 - Nobody: the first script's next candidates (the maze's glue, the bubbles' placing): `o42/after.md`
 - Nobody: the page of every figure and LEVELS.html, not republished: `resources.md`
+- Nobody: on its side the help line's ends peep out round the mound's level list: `o64/walk.md`
 
 ## After that: ideas in rough order of value
 

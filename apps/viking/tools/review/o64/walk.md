@@ -51,8 +51,8 @@ and the own page's finish card are the page's (HTML over the scene's canvases); 
 words at the top left under the bar, else at the foot, clear of him) was drawn under them, so its portrait and the ends of its words
 peeped out round a card's edges and a sentence was cut in the middle. It happens whenever the raven is speaking as a card comes up: at
 every clear that wins a feather or ends the mound (those lines stay while the card is up), within three seconds of lighting a stone or
-taking a teleport stone before a clear (level 2 and 5 by their stones), and whenever the level list is opened while a line is up (at
-every level's start). Upright in this page the panel is smaller (the view is the whole mound, ADR 0019) and stood clear of the card at
+taking a teleport stone before a clear (levels 2 and 5 by their teleport stones), and whenever the level list is opened while a line is
+up (at every level's start). Upright in this page the panel is smaller (the view is the whole mound, ADR 0019) and stood clear of the card at
 390 x 844; on the maze's own page, where the portrait is three CSS pixels an art pixel, it did not.
 
 ### 2. A curse's red frame, one stripe down the left (orders 9, 36, 37)
@@ -87,8 +87,11 @@ read as wall across a corridor he may cross). Left, as order 57 decided.
   this page, where the view is the whole mound, it is seen pale beside him (`maze-own-full-plain-360x640/81`, `walk-main-m/.../80`).
 - **The help line** ("Drag a finger anywhere to steer. Let go and he stands.") at every start, both languages, wrapped on a small phone,
   over the floor clear of him; gone at his first move.
-- **The level list and the records**: rows clear of Close (order 62), every level's time and curses, "Not reached yet" greyed; at
-  360 x 640 its last row stands over the help line, which goes at his first move (order 42 found it; a dialog over it).
+- **The level list and the records**: rows clear of Close (order 62), every level's time and curses, "Not reached yet" greyed.
+  Opened before his first move, it stands over the help line at 360 x 640 and on its side in both pages, and on its side the help
+  line's two ends peep out round it ("Dra" and "ds.", `walk-main/maze-own-full-plain-844x390/78`, `79`; order 42 found the list over
+  the line on a short phone). The help line is the page's own words (order 36), not drawing; it goes at his first move. Left, for the
+  planner: hiding the line while the list is up is a change to the page's chrome, which this order was not to make.
 - **The adders, the pit, the rotten floor, the torches, the key, the gate, the stones, the teleport stones, the dark of level 6 and the
   mound-dweller's chamber**: as orders 36 to 39 and 57 drew them, in place at every size; the pit's black and its rim, the cracks first on
   the soft slabs, the flames three pixels with a white heart.
