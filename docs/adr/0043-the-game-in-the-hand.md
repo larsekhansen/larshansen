@@ -314,3 +314,14 @@ on Lars's behalf, as changes that are easy to undo (`handbook/conversations.md`)
 Undoing them: the rules under order 62's comments in `apps/viking/src/styles.css` (after `.mazehud .back:focus-visible::before`; before
 the two-by-two rule; in order 61's landscape block, `wrap-reverse` back to `wrap`; in order 61's block under 390 px), in
 `apps/iron-maze/src/styles.css`, and the two rules under order 62's note in `packages/maze/src/panel.ts`.
+
+## Amended by order 63 (5 December 2026): what a level drew over the view's whole height
+
+Order 63 walked the whole game once as a first-time player on a phone meets it (`apps/viking/tools/review/o63/walk.md`). Two levels drew
+a see-through column from the view's top to its foot: Korketrekkeren's dusk under the trees (orders 15 and 16) and Østensjøvannet's mist
+over the water (order 15). On a wide screen the view is short and the column covered about what it meant; upright (orders 45, 46, 58) it
+was a curtain from the top of the tall sky down through the ground under the map, its edges seams through both. Each is drawn now only
+over what it means, with a soft edge where it stops: the dusk from over the tallest spruce behind the run down to the view's foot, the
+mist from 88 pixels over the water down to the water's top. On its side the mist is a bank on the water where it was a curtain to the
+view's top. What a level draws across the view's height is drawn over what it covers, not the view: the upright view shows all of it.
+Nordmarka's dark (by world x, through its sky) was looked at and left, as order 46 left it: the forest's dark is its idea.

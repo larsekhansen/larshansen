@@ -69,3 +69,13 @@ the table (`apps/viking/tools/review/o44/after.md`), by order 43's method and br
 - **Langkaia's own far view** is in `feel`'s file (`alive/langkaiafar.ts`), asked for through the props kit's hook, as Langkaia's props are
   (ADR 0053): its level is the first script's, whose shared far layers stay as they are.
 - **No invented landmark**: Østensjøvannet's far view is its reed beds, the ridge's blocks and Østmarka's line.
+
+## Amended by order 63 (5 December 2026): a thing in a layer stands where the layer shows it
+
+Akerselva's trees on the bank behind the path (the near layer, every other one farther since order 23) stood each on the terrace of its
+own world column; but the farther ones are drawn at 0.3 of the camera at a third further on, so on screen they were the trees of columns
+a quarter of the level behind him, and from the middle terrace on they stood a terrace or two up, their trunks ending in the air (a row of
+trees in the sky on an upright phone, over the town's roofs on its side; `apps/viking/tools/review/o63/walk.md`). Now each stands on the
+terrace of the column where its layer shows it at the screen's middle (`u`), and none is drawn where the street under it on the screen is
+a terrace lower than its own: it would stand on nothing, so it goes behind the fall's edge as the edge passes under it. A thing a layer
+places by a world column takes the column of its own place in that layer.
