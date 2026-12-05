@@ -815,7 +815,12 @@ function diveArt(s: Shot, t: number) {
   paint(DIVE[k], Math.round(s.x) - 8, Math.round(s.y) - 3, d, 15);
 }
 
-/** The mist over the water past the first swan: it hides the far bank, but never what is close to him. */
+/**
+ * The mist over the water past the first swan: it hides the far bank, but never what is close to him. Order 63: it lies on the water,
+ * from `MIST_TOP` over it (its top edge soft) to the water's top (its foot soft); it hung from the view's top to its foot, and on an
+ * upright phone (order 45) it was a curtain from the stars down through the water and the lake's mud (order 58), its edge a seam.
+ */
+const MIST_TOP = 88;
 function mist(v: View) {
   const x0 = 80 * TILE;
   const x1 = 104 * TILE;
@@ -824,7 +829,10 @@ function mist(v: View) {
     const a = Math.max(0, Math.min(0.78, (Math.abs(x - v.him.x) - 56) / 110)) * edge;
     if (a <= 0) continue;
     const drift = view.reduced ? 0 : Math.round(Math.sin(v.t * 0.01 + x * 0.05) * 3);
-    R(x, view.camY, 4, view.h, `rgba(${L.mist}, ${(a * 0.85).toFixed(3)})`);
+    const top = FLOOR - MIST_TOP;
+    for (let j = 0; j < 3; j++) R(x, top - 24 + j * 8, 4, 8, `rgba(${L.mist}, ${((a * 0.85 * (j + 1)) / 4).toFixed(3)})`);
+    R(x, top, 4, FLOOR + 2 - top, `rgba(${L.mist}, ${(a * 0.85).toFixed(3)})`);
+    for (let j = 0; j < 2; j++) R(x, FLOOR + 2 + j * 4, 4, 4, `rgba(${L.mist}, ${((a * 0.85 * (2 - j)) / 3).toFixed(3)})`);
     R(x, FLOOR - 26 + drift, 4, 30, `rgba(${L.mist}, ${(a * 0.25).toFixed(3)})`);
   }
 }
