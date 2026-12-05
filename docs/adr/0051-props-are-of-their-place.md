@@ -241,3 +241,14 @@ the line map, and the cards round play (`apps/viking/tools/review/o57/before.md`
   round shields with a boss, its sail set and drawing, the stays, the dragon's head and the stern's spiral. Where it lies, its bob, lantern
   and reflection as they were.
 - **The gate across line 2** is a hoarding of plywood sheets with screws between timber posts, its stripe where it was.
+
+## One walk through all of it (order 63, 5 December 2026)
+Order 63 walked the whole game once where orders 51 to 62's work meets (`apps/viking/tools/review/o63/walk.md`). Two things of this
+record's were mended where another order's work hid or undid them:
+- **An answer drawn behind a front layer is placed where that layer lets it be seen.** Slottet's pigeons on the palace square (order 55)
+  are drawn behind the crowd at the near kerb, and the crowd's held flags (order 25) stood across two of the three: at a phone's size
+  they were not seen. The crowd holds no flag up over them now, by its own rule (`FLAGLESS`, orders 31 and 48, as over the first pigeon and
+  the balloon carts). Order 56's rule keeps a lifted flag off a coin; it says nothing of a held one.
+- **A building's piece stands on what its neighbours stand on.** Akershus castle's round stair tower (order 51) was plaster from its cap
+  to the water's line beside blocks that turn to the fortress's stone under their plaster; upright, and from the ward on its side, it
+  stood as a white shaft from the grass past the walks. Its plaster ends where theirs does now, and the stone goes on under it.

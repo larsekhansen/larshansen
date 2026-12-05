@@ -1,5 +1,37 @@
 # For Lars, when you are back
 
+## If you have ten minutes
+
+Ten things, the ones that most need your eye and are cheapest
+to change now (order 63). Answer with a word in any session
+("1 mend", "3 too loud"), or a note under the question.
+
+1. Holmenkollen: the kid under the jump throws nothing. Mend or leave? (59)
+https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
+2. Gamle Oslo: its first sign, which of three wordings? (47, below)
+https://larshansen.dev/viking/?debug&level=nabolaget&x=120
+3. Langkaia, the first level: LOKI's billboard and saunas, too loud? (49)
+https://larshansen.dev/viking/?debug&level=langkaia&sky=day
+4. The cards after a level: the game's own panels, or too heavy? (57)
+https://larshansen.dev/viking/?debug&level=akershus&card
+5. Upright: the big clouds high over you, weather or clutter? (58)
+https://larshansen.dev/viking/?debug&level=slottet
+6. Slottet: does the palace read as Slottet? (52)
+https://larshansen.dev/viking/?debug&level=slottet&x=3460&y=256
+7. Holmenkollen: the mountain hare, a hare that says "hurts"? (47)
+https://larshansen.dev/viking/?debug&level=holmenkollen&x=3500&y=380
+8. On its side: the map's runes on top, the links under them? (62)
+https://larshansen.dev/viking/?debug&told&cleared=all&seen#kart
+9. The encore: Loki's faces, over the top enough? (47)
+https://larshansen.dev/viking/?debug&level=encore&say=wake&steps=1
+10. Østensjøvannet: the mist lies on the water now. Better? (63)
+https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1296&y=264
+
+The rest of the page: what only you can answer, then the
+whole game a place at a time ("If you have an hour").
+
+## The page
+
 One page, for the game in your hand. Open
 https://larshansen.dev/viking/
 on the phone and go through it from the top, or
@@ -13,7 +45,8 @@ thing; "undo 52" is all a later planner needs.
 
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
-in conversations.md and the roadmap. Nobody has
+in conversations.md and the roadmap; kept true since
+by each order (last: 63, 5 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 ## While you were away
@@ -83,9 +116,10 @@ https://larshansen.dev/viking/?debug&level=nabolaget&x=120
 To see 4, Loki mid-song:
 https://larshansen.dev/viking/?debug&level=encore&auto&steps=330
 
-## A walk through the game
+## If you have an hour
 
-Each place: what to look at, then a yes or no or two.
+The whole game a place at a time, in play order. Each
+place: what to look at, then a yes or no or two.
 
 ### Line 1
 
@@ -101,10 +135,11 @@ the saunas in neon (49); gulls on two bollards (55,
   https://larshansen.dev/viking/?debug&level=langkaia&x=1800&sky=day
 
 **Akershus**
-Look at: the castle, its stair tower and the hoist
-(51); jackdaws on the walls, grass on the walks (54,
-55, 56); the Opera, the Barcode and MUNCH far off to
-the east, Rådhuset to the west (43).
+Look at: the castle, its stair tower (its foot stone
+since 63) and the hoist (51); jackdaws on the walls,
+grass on the walks (54, 55, 56); the Opera, the
+Barcode and MUNCH far off to the east, Rådhuset to
+the west (43).
 - From the walls, does the far view at your eye read
   as height? (43, 45)
   https://larshansen.dev/viking/?debug&level=akershus&x=3900
@@ -127,7 +162,8 @@ roof (52); the town houses and the hotel (52);
 Stortinget, the theatre with two statues of nobody,
 the University (53); the balloon cart (48); the crowd
 lifting its flags as you pass (55, 56); pigeons on
-the square (55).
+the square (55; seen since 63, the crowd keeps its
+flags down by them).
 - Does the palace read as Slottet? (52)
   https://larshansen.dev/viking/?debug&level=slottet&x=3460&y=256
 - The crowd's flags: people cheering you on, or
@@ -150,16 +186,21 @@ the snow (54, 55, 56); Rådhuset far below (43).
 Look at: the mills, the sawtooth roof, the silo, the
 dam, Aamodt bru (53); plants on the banks, pigeons on
 Hjula's sills (55, 56); Grefsenkollen up the river
-(44); the salmon's swell before it leaps (38).
+(44); the salmon's swell before it leaps (38); the
+trees behind the river on its banks (63: upright,
+lower down, they hung in the sky).
 - The river's old industry, calm? (53)
   https://larshansen.dev/viking/?debug&level=akerselva&x=640&y=176
 - Is the salmon's swell seen before it leaps? (38)
   https://larshansen.dev/viking/?debug&level=akerselva&x=176&y=184
+- The trees behind the river: on the ground now? (63)
+  https://larshansen.dev/viking/?debug&level=akerselva&x=2756&y=416
 
 **Nordmarka** (night)
 Look at: the moose (51); the troll's spruce and stone
 (48); ferns in your headlamp (54); the invaders' red
-outline and glow in the dark (31, 32).
+outline and glow in the dark (31, 32). Upright the
+dark over the forest is in bands, its own (46, 63).
 - Does the dark still feel dark with the red outlines
   in it? (31)
   https://larshansen.dev/viking/?debug&level=nordmarka&x=1650
@@ -237,17 +278,21 @@ off the rose beds (55); sparrows on the hedge (54,
 Look at: the dragon heads and skis (48, 50); the lit
 trail at dusk (31, 32); powder off the bank, coal tits
 on the fence (54); the TV tower, the town far below
-(44).
+(44); the dusk under the trees from the treetops down
+(63: upright it was a curtain through the sky).
 - Carved dragons, or birds on poles? (50)
   https://larshansen.dev/viking/?debug&level=korketrekkeren
 - Does the trail read as lit? (32)
-  https://larshansen.dev/viking/?debug&level=korketrekkeren&x=3050&y=430&steps=150
+https://larshansen.dev/viking/?debug&level=korketrekkeren&x=3050&y=430&steps=150
+- The dusk's top edge shows as a slanted line in the
+  sky above the spruces, upright: fine, or soften it? (63)
 
 **Østensjøvannet** (dawn)
 Look at: the reeds parting round you, the mallards
 paddling off from under the second hide (55); the
 coot (39); the reed beds, the blocks, Østmarka (44);
-the geese in the sky (46).
+the geese in the sky (46); the mist on the water (63:
+it hung from the stars to the mud upright).
 - Do the reeds part, and the mallards paddle off? (55)
   https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1250&y=280
 - The coot's white face, glammed and plain? (39)
@@ -339,8 +384,8 @@ soft cream card).
   rule (57).
   https://larshansen.dev/viking/?debug&level=akershus&card
 
-The bar over the map since 61 (a quarter of a small
-phone, two fifths with a notch): on a phone under
+The bar over the map since 61 (a little over a quarter
+of a small phone, a third with a notch): on a phone under
 390 wide your lives and the sound stand beside your
 name, the runes under them, the links last; from 390
 wide, and on its side, the four links in one row.
@@ -421,7 +466,7 @@ Everywhere (23 to 25, 38, 40 to 50):
   https://larshansen.dev/viking/?debug&level=nabolaget&x=1600&y=240
   https://larshansen.dev/viking/?debug&level=akerselva&x=700
 - the "!" three pixels wide over a thrower (42);
-  https://larshansen.dev/viking/?debug&level=holmenkollen&x=480&steps=0&on=windup&skip=30
+  https://larshansen.dev/viking/?debug&level=holmenkollen&x=480
 - upright: the sky as weather, not clutter; the ground
   going down, not a black band (45, 46).
 Words on the screen (60):
