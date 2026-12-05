@@ -937,8 +937,8 @@ function rockTile(c: number, r: number, x: number, y: number, m: TileMap) {
 
 /**
  * What answers him (order 55, `alive/answers.ts`): the hill's long grass bends aside as he walks through it and springs back (none in a
- * gust's reach, where leaves flying are the gust's warning); and a blackbird sitting in the polished steel ring flies off as he comes by,
- * and is back once he has long gone. The blackbird is the park's own; the glammed magpies and crows here are larger, outlined, and come at
+ * gust's reach, where leaves flying are the gust's warning); and a blackbird sitting by the polished steel ring (in it until order 65) flies
+ * off as he comes by, and is back once he has long gone. The blackbird is the park's own; the glammed magpies and crows here are larger, outlined, and come at
  * him.
  */
 const LONG_GRASS = plant("long grass on the hill", [{ dx: -3, h: 6 }, { dx: -1, h: 9 }, { dx: 0, h: 7 }, { dx: 2, h: 10 }, { dx: 4, h: 6 }], [HILL.grassDark, HILL.grass, mix(HILL.grass, HILL.soil, 0.45)]);
@@ -957,9 +957,10 @@ const ANSWERS = answers("ekeberg", [
   tufts("long grass by the street", LONG_GRASS, longGrass(5, 17)),
   tufts("long grass in the sculpture park", LONG_GRASS, longGrass(49, 141)),
   tufts("long grass over the quarry and up the bank", LONG_GRASS, longGrass(158, 232)),
-  // Sitting on the inside of the steel ring's lower curve (its tube's top there, 19 pixels under its middle): every slab over a sculpture
-  // has its coins over it, and a bird beside a coin could be taken for something to take.
-  flock("a blackbird in the steel ring", BLACKBIRD, [{ x: 86 * TILE + 8, y: 8 * TILE + 24 + 20, facing: -1 }])
+  // Every slab over a sculpture has its coins over it, and a bird beside a coin could be taken for something to take. Since order 65 on
+  // the ring's plinth, at its top right beside the ring's foot: it sat inside the ring's lower curve, which on a phone is behind the
+  // sign's board ("Skulpturparken" is twice as wide in art pixels there as on a desktop), and could not be seen.
+  flock("a blackbird by the steel ring", BLACKBIRD, [{ x: 86 * TILE + 8 + 13, y: G1 * TILE - 16, facing: -1 }])
 ]);
 
 /** The flourish: his own light comes on at the end of the railing, and the lights of the places he has been flare one after another, out across the city. */

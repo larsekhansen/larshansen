@@ -583,7 +583,8 @@ function rebarArt() {
  * along the quay (order 55 gave Bjørvika none). On the quay, no gust's dust or a welder's sparks to be taken for (the site's warnings are up
  * on its floors); a tile and more from the coins by the gate and from the rat under the fence's other end (`alive/answers.test.ts`).
  */
-const ANSWERS = answers("bjorvika", [flock("a gull on the site fence", GULL, [{ x: 540, y: G * TILE - 28, facing: -1 }], { reach: 40, height: 4 * TILE })]);
+// Order 65: a pixel further along, so no pixel of it is behind the board's corner on a phone (where the board is widest).
+const ANSWERS = answers("bjorvika", [flock("a gull on the site fence", GULL, [{ x: 541, y: G * TILE - 28, facing: -1 }], { reach: 40, height: 4 * TILE })]);
 
 /** The fence round the site at the quay, the gate open in it, its sign. */
 function siteFence() {

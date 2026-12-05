@@ -469,7 +469,8 @@ const tuftsAlong = (c0: number, c1: number, row: number) => {
   return out;
 };
 const ANSWERS = answers("akershus", [
-  flock("jackdaws on the outer wall", JACKDAW, perch(30, RAMP, [12, 14, 17], [-1, 1, -1])),
+  // Order 65: the third a merlon further from the cannon at the wall's end (it stood 9 pixels from it; a tile since, as from a coin).
+  flock("jackdaws on the outer wall", JACKDAW, perch(30, RAMP, [12, 14, 16], [-1, 1, -1])),
   // Order 56: each flock a tile or more from a coin and a guard where he starts (`alive/answers.test.ts`): the gate wall's on its first
   // merlons, before the guards' stretch; the inner wall's on its first stretch (its last, under two coins, ends in the cannon, which
   // would hide a bird); the long wall's where he lands, short of the flag's pole and the coin past it.
