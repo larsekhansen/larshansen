@@ -18,7 +18,7 @@ import { widest } from "../render/widest";
 import { bankTrees, type BankTree } from "../levels/akerselva";
 import { PLAY_TALL, SAID } from "../levels/encore";
 import { ENCORE_FACES } from "./story";
-import { clearOfHim, panelPlaces, placePanel, type Kept, type Screen } from "../render/talk";
+import { clearOfHim, panelPlaces, placePanel, roomOf, type Kept, type Screen } from "../render/talk";
 
 // The pad does not hide the game (order 21, rule 6): at every phone size, upright and on its side, at a phone's
 // pixel ratios, with and without a notch, he, the two tiles under him and six ahead are never under a button,
@@ -303,7 +303,7 @@ interface PanelWatch {
 /**
  * Where the encore's talk panel stands this step on this screen, as the page places it (`lokiTalk` in `levels/encore.ts`, `placePanel`
  * in `render/talk.ts`): the screen as `screenNow` has it, the line's words in the widest font, him where he is. What is wrong: it lies
- * over him while some place clear of him was there and it had not moved for him yet; or it moved for him twice in one line.
+ * over him while some place clear of him was there and it had not moved for him yet; or it moved to another room twice in one line.
  * `PLANT=stay` places it by the rule before order 65 (him not asked): the test must fail.
  */
 function panelFaults(s: Shot, cam: { x: number; y: number }, p: Play, lines: string[], w: PanelWatch): string[] {
@@ -318,9 +318,10 @@ function panelFaults(s: Shot, cam: { x: number; y: number }, p: Play, lines: str
   if (!l) return [];
   const out: string[] = [];
   const places = () => [...panelPlaces(screen, lines, measure)];
-  // A move while the place it had still fits is a move for him (one that no longer fits is no choice).
-  if (was >= 0 && l.spot !== was && places().some((q) => q.spot === was) && ++w.moves > 1) out.push(`"${lines[0]}" moved ${w.moves} times in one line`);
-  if (meets(l.box, him) && w.moves === 0 && places().some((q) => clearOfHim(q, him)))
+  // A move to another room, or to another end of it, while the room it had still has a place that fits is a move for him (one whose
+  // room no longer fits is no choice; its portraits as large as fit there is order 47's keeping, no move).
+  if (was >= 0 && roomOf(l.spot) !== roomOf(was) && places().some((q) => roomOf(q.spot) === roomOf(was)) && ++w.moves > 1) out.push(`"${lines[0]}" moved ${w.moves} times in one line`);
+  if (meets(l.box, him) && !w.kept.moved && places().some((q) => clearOfHim(q, him)))
     out.push(`"${lines[0]}" over him (panel ${[l.box.x, l.box.y, l.box.x + l.box.w, l.box.y + l.box.h].map(Math.round).join(", ")}, him ${[hb.x0, hb.y0, hb.x1, hb.y1].map(Math.round).join(", ")})`);
   return out;
 }

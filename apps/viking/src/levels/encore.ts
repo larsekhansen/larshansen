@@ -754,7 +754,7 @@ function lokiTalk(): Talk {
   // The line the panel shows and the step it came up; the place it found, kept while the line is up, it still fits and the screen's
   // own room is the same (the bar, the pad's controls: they come up a frame after a level starts on a touch screen), and whether it has
   // moved once for him already (order 65).
-  const kept = { key: "", since: 0, spot: -1, moved: false, room: "" };
+  const kept = { key: "", since: 0, spot: -1, moved: false, exact: false, room: "" };
   return (line, shout, sung, room, boss, steps) => {
     const s = boss as Loki | null;
     // A shout came in when the music brought it in (a stepped picture sees it first well after that), else when the panel first saw it.
@@ -763,7 +763,7 @@ function lokiTalk(): Talk {
     const said = line?.key && ENCORE_FACES[SAID[line.key]] ? { key: line.key, lines: line.lines, since: line.since ?? steps, left: line.until - steps } : shout && sung && ENCORE_FACES[SAID[shout]] ? { key: shout, lines: sung, since: sungFrom(), left: null } : null;
     if (!said || !s) return (kept.key = ""), null;
     const here = `${room.bar} ${room.pad.map((r) => `${r.x},${r.y}`).join(" ")}`;
-    if (said.key !== kept.key || here !== kept.room) Object.assign(kept, { key: said.key, spot: -1, moved: false, room: here });
+    if (said.key !== kept.key || here !== kept.room) Object.assign(kept, { key: said.key, spot: -1, moved: false, exact: false, room: here });
     kept.since = said.since;
     // Clear of him (order 65): where he is this frame, from the view the page handed the art (`back`) before it asks for the panel.
     const l = placePanel(screenNow(room.bar, room.pad, s.def.floor, PLAY_TALL), said.lines, measured, show.him ? himOnScreen(show.him) : null, kept);

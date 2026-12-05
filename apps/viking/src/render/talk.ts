@@ -187,6 +187,8 @@ export function panelLayout(s: Screen, text: readonly string[], measure: (t: str
 export interface Kept {
   spot: number;
   moved: boolean;
+  /** It keeps this very place, its portraits' size too: it was put there for him (order 65). */
+  exact?: boolean;
 }
 
 /** His box on the screen grown by the gap the panel keeps from what it keeps off. */
@@ -195,33 +197,51 @@ const grown = (r: Rect): Rect => ({ x: r.x - GAP, y: r.y - GAP, w: r.w + 2 * GAP
 /** Whether a panel's place keeps clear of him (his box on the screen) by the gap it keeps from the pad and the bar. */
 export const clearOfHim = (p: PanelLayout, him: Rect) => !overlaps(p.box, grown(him));
 
+/** A place's room and where across it (centred, at its left end, at its right end), whatever its portraits' size. */
+export const roomOf = (spot: number) => Math.floor(spot / (3 * SIZES.length)) * 3 + (spot % 3);
+
 /**
  * Where the panel stands this frame (order 65, order 60's rule for bubbles): clear of him (`him`, his box on the screen; null where the
  * page does not say), the bar, the pad and the play over the floor. A line's first frame takes the first place clear of him, else the
- * first place; then it keeps that place while it still fits. If he comes into it while the line shows, it moves once to the first other
- * place clear of him (never back and forth: one move a line, `kept.moved`); where there is none, or it has moved already, it stays and
- * he is drawn over it (the page draws him after the panel). `kept` is the line's, and is changed here.
+ * first place. Then it keeps that room with its portraits as large as fit there, as order 47 kept it (so a stepped page's first frame,
+ * framed before the pad's room, leaves nothing small); where it was put somewhere for him, it keeps that very place (`kept.exact`). If he
+ * comes into it while the line shows, it moves once to the first other place clear of him and keeps that very place (never back and
+ * forth: one move a line, `kept.moved`); where there is none, or it has moved already, it stays and he is drawn over it (the page draws
+ * him after the panel). `kept` is the line's, and is changed here.
  */
 export function placePanel(s: Screen, text: readonly string[], measure: (t: string, font: number) => number, him: Rect | null, kept: Kept, both = true): PanelLayout | null {
   const clear = (p: PanelLayout) => !him || clearOfHim(p, him);
+  const room = kept.spot >= 0 ? roomOf(kept.spot) : -1;
   let first: PanelLayout | null = null;
-  let firstClear: PanelLayout | null = null;
-  let here: PanelLayout | null = null;
-  // The places, in order, until each that is wanted is found: the kept one, the first, the first clear of him.
+  let inRoom: PanelLayout | null = null;
+  let exact: PanelLayout | null = null;
+  const clears: PanelLayout[] = [];
+  /** The first place of each room, as the places come: its portraits as large as fit there. */
+  const largest = new Map<number, PanelLayout>();
+  // The places, in order, until each that is wanted is found: the first, the place it keeps, the first two clear of him.
   for (const p of panelPlaces(s, text, measure, both)) {
-    if (p.spot === kept.spot) here = p;
     first ??= p;
-    if (!firstClear && clear(p) && p.spot !== kept.spot) firstClear = p;
-    if (kept.spot < 0 ? firstClear : here && (clear(here) || kept.moved || firstClear)) break;
+    if (!largest.has(roomOf(p.spot))) largest.set(roomOf(p.spot), p);
+    if (room >= 0 && !inRoom && roomOf(p.spot) === room) inRoom = p;
+    if (p.spot === kept.spot) exact = p;
+    if (clears.length < 2 && clear(p)) clears.push(p);
+    const had = kept.exact ? exact : inRoom;
+    if (room < 0 ? clears.length : had && (clear(had) || kept.moved || clears.some((c) => c !== had))) break;
   }
+  const here = kept.exact ? (exact ?? inRoom) : inRoom;
+  const other = clears.find((c) => c !== here) ?? null;
   let chosen: PanelLayout | null;
   if (here && clear(here)) chosen = here;
-  else if (here && !kept.moved && firstClear) {
-    chosen = firstClear;
-    kept.moved = true;
+  else if (here && !kept.moved && other) {
+    chosen = other;
+    kept.moved = kept.exact = true;
   } else if (here) chosen = here;
-  // A line's first frame, or the place it had no longer fits: the first clear of him, else the first.
-  else chosen = firstClear ?? first;
+  else {
+    // A line's first frame, or the room it had no longer fits: the first clear of him, else the first; kept as it is where a larger one
+    // in its room is not clear of him.
+    chosen = clears[0] ?? first;
+    if (chosen && largest.get(roomOf(chosen.spot)) !== chosen) kept.exact = true;
+  }
   kept.spot = chosen ? chosen.spot : -1;
   return chosen;
 }
