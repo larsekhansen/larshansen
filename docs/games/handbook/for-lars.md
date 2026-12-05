@@ -136,9 +136,10 @@ the saunas in neon (49); gulls on two bollards (55,
 
 **Akershus**
 Look at: the castle, its stair tower (its foot stone
-since 63) and the hoist (51); jackdaws on the walls, grass on the walks (54,
-55, 56); the Opera, the Barcode and MUNCH far off to
-the east, Rådhuset to the west (43).
+since 63) and the hoist (51); jackdaws on the walls,
+grass on the walks (54, 55, 56); the Opera, the
+Barcode and MUNCH far off to the east, Rådhuset to
+the west (43).
 - From the walls, does the far view at your eye read
   as height? (43, 45)
   https://larshansen.dev/viking/?debug&level=akershus&x=3900
