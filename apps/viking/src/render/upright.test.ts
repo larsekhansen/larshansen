@@ -6,6 +6,7 @@ import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { ANY_METHOD, deltaE, tinted, type Rgb } from "./fields";
 import { DPR, SKIES, framed, places, raster, rgbaOf, scenes, seedPlaces, viewOf, type Flats, type Place } from "./uprightframe";
 import { snowBehind } from "../alive/upright";
+import { FEW_FAR, farFaults } from "./farrule";
 import { loadLevel } from "../levels/index";
 
 // The upright phone (order 45): on a screen taller than it is wide the sky over the far view and the ground under him are tall
@@ -13,7 +14,8 @@ import { loadLevel } from "../levels/index";
 // of each level's scripted route, framed by the page's own camera rule with the pad's buttons at 390 x 844 and 360 x 640 at a phone's
 // pixel ratio: (1) no band of one flat colour taller than a stated share of the screen under the bar, in the sky (the kit's sky and the
 // level's) or under his feet (the level's tiles and what it draws under them), under every sky, but by name; (2) nothing the two
-// hooks add comes within 10 of the warning red, the paint or any role's colours under any sky.
+// hooks add comes within 10 of the warning red, the paint or any role's colours under any sky; (3, order 65) the far, mid and near layers as
+// drawn upright keep off what means something by `render/warning.test.ts`'s rule (`render/farrule.ts`).
 
 /** The most of the screen under the bar a band of one flat colour may take, in the sky or under him. */
 const FLAT = 0.2;
@@ -75,13 +77,16 @@ async function measured(ids: string[]): Promise<Map<string, Flats>> {
   return out;
 }
 
+/** Every scene measured in the workers once, for every test that reads it (order 65: the far rule upright reads what the bands' test drew). */
+let MEASURED: Promise<{ all: { id: string; def: import("../levels/types").LevelDef }[]; got: Map<string, Flats> }> | null = null;
+const measuredAll = () => (MEASURED ??= scenes().then(async (all) => ({ all, got: await measured(all.map((s) => s.id)) })));
+
 describe("the upright phone's tall bands are filled (order 45)", () => {
   test(`upright, no band of one flat colour takes more than ${FLAT * 100} % of the screen under the bar, in the sky or under him, in any level under any sky, but by name`, async () => {
     const wrong: string[] = [];
     const table: string[] = [];
     const used = new Set<string>();
-    const all = await scenes();
-    const got = await measured(all.map((s) => s.id));
+    const { all, got } = await measuredAll();
     for (const { id } of all) {
       const f = got.get(id)!;
       const most = Math.max(f.sky, f.under);
@@ -254,5 +259,17 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
     }
     console.log(`What the upright bands add, its least distances from each role's colours:\n  ${Object.entries(least).map(([r, l]) => `${r}: ${l.d.toFixed(1)} at ${l.at}`).join("\n  ")}`);
     expect([...wrong]).toEqual([]);
+  }, 300_000);
+
+  // Order 65 (order 46 found it held by none): the far view keeps off what means something upright too, by `render/warning.test.ts`'s
+  // rule and names (`render/farrule.ts`), on the frames the test above drew (its five places at both sizes, the far layers as the page
+  // draws them upright): what a far layer draws only on a tall screen, Ekeberg's fjord below its viewpoint, is held as the rest is.
+  test(`every colour of the far, mid and near layers upright over ${FEW_FAR} pixels of a frame, as seen under every sky, stands 10 or more off the warning red, the paint and every role's colours, but by name`, async () => {
+    const wrong: string[] = [];
+    const least: Record<string, { d: number; at: string }> = {};
+    const { all, got } = await measuredAll();
+    for (const { id, def } of all) farFaults(id, def, got.get(id)!.far, wrong, new Set(), least);
+    console.log(`The far view upright, its least distances from each role's colours:\n  ${Object.entries(least).map(([r, l]) => `${r}: ${l.d.toFixed(1)} at ${l.at}`).join("\n  ")}`);
+    expect([...new Set(wrong)]).toEqual([]);
   }, 300_000);
 });

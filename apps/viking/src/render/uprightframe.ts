@@ -57,7 +57,7 @@ function parse(c: string): [number, number, number, number] | null {
 }
 /** Buffers kept by size and slot, cleared for each use: a frame is six canvases, and there are a few hundred frames. */
 const BUFFERS = new Map<string, { px: Float32Array; al: Float32Array }>();
-export function raster(w: number, h: number, seen?: (c: string, grad: boolean) => void, slot = "") {
+export function raster(w: number, h: number, seen?: (c: string, grad: boolean) => void, slot = "", tally?: Map<string, number>) {
   let b = slot ? BUFFERS.get(`${w}x${h}${slot}`) : undefined;
   if (!b) {
     b = { px: new Float32Array(w * h * 3), al: new Float32Array(w * h) };
@@ -95,6 +95,8 @@ export function raster(w: number, h: number, seen?: (c: string, grad: boolean) =
       const y1 = Math.min(h, Math.round(y + dy + rh));
       if (x1 <= x0 || y1 <= y0) return;
       const solid = typeof style === "string" ? rgbaOf(style) : null;
+      // The area each colour fills, as `render/warning.test.ts` tallies the far layers (order 65): a fill all but solid, drawn as it is.
+      if (tally && solid && solid[3] >= 0.6 && this.globalAlpha >= 0.6) tally.set(style as string, (tally.get(style as string) ?? 0) + (x1 - x0) * (y1 - y0));
       const grad = typeof style === "object" && style && "stops" in (style as object) ? (style as Grad) : null;
       let st = grad ? sorted.get(grad) : undefined;
       if (grad && !st) sorted.set(grad, (st = [...grad.stops].sort((a, b) => a.at - b.at)));
@@ -292,15 +294,15 @@ export async function scenes(): Promise<{ id: string; def: LevelDef }[]> {
  * haze, the water, the tiles and what the level draws under them, the street tinted. What moves and he are not drawn. The passes are
  * drawn once a place (none draws differently under another sky: `render/warning.test.ts` holds it) and washed and tinted for each sky.
  */
-function passes(def: LevelDef, play: Play, t: number, him: { x: number; y: number }) {
+function passes(def: LevelDef, play: Play, t: number, him: { x: number; y: number }, far?: Map<string, number>) {
   const v = viewOf(skyFor(new Date(2026, 5, 15, 12), "day"), t, him);
   const art = def.art;
   const himRow = him.y - view.camYf;
   const dy = view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(himRow - FAR_VIEW_H / 2)) : 0;
   const haze = hazeOf(def);
   const out: { px: Float32Array; al: Float32Array; haze: number }[] = [];
-  const pass = (draw: () => void, k: number, shift = 0) => {
-    const l = raster(view.w, view.h, undefined, `pass${out.length}`);
+  const pass = (draw: () => void, k: number, shift = 0, tally?: Map<string, number>) => {
+    const l = raster(view.w, view.h, undefined, `pass${out.length}`, tally);
     // The lights a pass registers are the kit's to draw after dusk; the page empties the list each pass, and so does this.
     lights.length = 0;
     target(l.ctx);
@@ -312,8 +314,10 @@ function passes(def: LevelDef, play: Play, t: number, him: { x: number; y: numbe
     view.camY -= shift;
     view.camYf -= shift;
     out.push({ px: l.px, al: l.al, haze: k });
+    // Each colour of a far layer once, its pixels in this frame under the haze it is drawn with (order 65).
+    if (tally && far) for (const [c, n] of tally) far.set(`${k} ${c}`, (far.get(`${k} ${c}`) ?? 0) + n);
   };
-  [art.far, art.mid, art.near].forEach((draw, i) => draw && pass(() => draw(v), haze[i], dy));
+  [art.far, art.mid, art.near].forEach((draw, i) => draw && pass(() => draw(v), haze[i], dy, far ? new Map() : undefined));
   pass(() => art.back(v), backHazeOf(def));
   pass(() => {
     drawWater(play.map, t);
@@ -352,12 +356,18 @@ export interface Flats {
   all: { sky: number; under: number; skyAt: string; underAt: string };
   /** At each of `HELD_AT`'s places, the most of the same four over its sizes and skies. */
   held: Record<string, { sky: number; under: number; allSky: number; allUnder: number }>;
+  /**
+   * The far, mid and near layers' colours as drawn upright, each its most pixels in one frame, keyed `<haze> <colour>` (order 65, for the
+   * far rule of `render/farrule.ts`: what a far layer draws only upright, Ekeberg's fjord, was held by no test).
+   */
+  far: [string, number][];
 }
 const FLATS = new Map<string, Flats>();
 export async function flats(id: string, def: LevelDef): Promise<Flats> {
   let f = FLATS.get(id);
   if (f) return f;
-  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, held: {} };
+  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, held: {}, far: [] };
+  const farMost = new Map<string, number>();
   const { play, at } = await places(id, def);
   const was = { ...view };
   // By day, and under its own sky where that is not a day's (a winter's day or 17 May draws its passes as any day does).
@@ -370,7 +380,9 @@ export async function flats(id: string, def: LevelDef): Promise<Flats> {
         const him = { x: body.x + PLAYER.w / 2, y: body.y + PLAYER.h / 2 };
         const feet = Math.round(body.y + PLAYER.h - cam.y);
         const share = (n: number) => n / (v.h - top);
-        const drawn = passes(def, play, pl.t, him);
+        const far = new Map<string, number>();
+        const drawn = passes(def, play, pl.t, him, far);
+        for (const [k, n] of far) farMost.set(k, Math.max(farMost.get(k) ?? 0, n));
         for (const s of skies) {
           const r = composed(def, play, drawn, s.sky(def), pl.t, him, top);
           const over = r.rows(top, feet - PLAYER.h);
@@ -395,6 +407,7 @@ export async function flats(id: string, def: LevelDef): Promise<Flats> {
   } finally {
     Object.assign(view, was);
   }
+  f.far = [...farMost];
   FLATS.set(id, f);
   return f;
 }

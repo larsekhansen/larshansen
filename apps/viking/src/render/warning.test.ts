@@ -3,7 +3,7 @@ import { carrierDrawn, carrierShown, drawCarrier } from "@larshansen/pixelkit/ca
 import { TILE } from "@larshansen/pixelkit/config";
 import { drawCheckpoint } from "@larshansen/pixelkit/checkpoint";
 import { ctx, lights, target, view } from "@larshansen/pixelkit/paint";
-import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
+import { ENEMY, ROLES } from "@larshansen/pixelkit/palette";
 import { drawSky } from "@larshansen/pixelkit/sky";
 import { drawTimed, timedPhase } from "@larshansen/pixelkit/timed";
 import { NATURAL } from "../alive/natural";
@@ -13,7 +13,8 @@ import { BUILT, ORDER, loadLevel } from "../levels/index";
 import { kartDef } from "../levels/kart";
 import { kartArt } from "../levels/kartArt";
 import type { LevelDef, View } from "../levels/types";
-import { ANY_METHOD, deltaE, mixRgb, parseColour, skyOf, tinted, type Rgb } from "./fields";
+import { ANY_METHOD, deltaE, mixRgb, parseColour, skyOf, type Rgb } from "./fields";
+import { FEW_FAR, NAMED_FAR, PHASES, farFaults, type Phase } from "./farrule";
 import { airOf, backHazeOf, hazeOf } from "./haze";
 import { STAND_LEDGE, standTop } from "./stand";
 import { drawTiles, drawWater } from "./tiles";
@@ -380,42 +381,7 @@ describe("harmless things keep off the warning red (order 33)", () => {
 // (both keep their light after dark), off what he takes, a boss's "now", the mark of things to use and the calm outline under
 // every sky as each is seen then, and off his tunic's blue by day: the palette test's rule for a level's fields, held here for
 // every far colour from a few pixels up, so a landmark drawn small cannot slip under it. Shares the walk above.
-/** A few pixels of a far colour in a view: a window, a spire's tip. */
-const FEW_FAR = 6;
-type Phase = "day" | "evening" | "twilight" | "night";
-const PHASES: Phase[] = ["day", "evening", "twilight", "night"];
-const rgbOf = (c: string) => parseColour(c)!.rgb;
-/** Each role's colours, the skies it is held under, and how much of its own light it keeps under a tint (null: all of it). */
-const FAR_ROLES: { role: string; colours: readonly string[]; phases: Phase[]; own: number | null }[] = [
-  { role: "the warning red", colours: [ENEMY.red], phases: PHASES, own: null },
-  { role: "the paint", colours: [STAND.top], phases: PHASES, own: null },
-  { role: "his tunic", colours: [ROLES.him.tunic, ROLES.him.tunicLit, ROLES.him.tunicShade], phases: ["day"], own: null },
-  { role: "what he takes", colours: [ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark], phases: PHASES, own: 0.8 },
-  { role: "a boss's now", colours: ROLES.COLOURS.now, phases: PHASES, own: 0.25 },
-  { role: "things to use", colours: ROLES.COLOURS.use, phases: PHASES, own: null },
-  { role: "the calm outline", colours: ROLES.COLOURS.calm, phases: PHASES, own: null }
-];
-/** Far colours that may come within 10 of a role's, by level, colour as drawn and role, and why. */
-const FAR_OCHRE = "the far shore's ochre houses over the fjord (the kit's `drawFjord`, the front page's colours), six pixels by five a house, near a coin's copper only under an evening sky";
-const NAMED_FAR: Record<string, string> = {
-  "langkaia #c9a14a what he takes": FAR_OCHRE,
-  "akershus #c9a14a what he takes": FAR_OCHRE,
-  "radhuset #c9a14a what he takes": FAR_OCHRE,
-  "bygdoy #c9a14a what he takes": FAR_OCHRE,
-  "kart #c9a14a what he takes": `${FAR_OCHRE}; on the line map, which has no haze (ADR 0044), 9.5 off it (order 44 brought the map under this test)`,
-  "kart (every rune) #c9a14a what he takes": `${FAR_OCHRE}; on the line map, which has no haze (ADR 0044), 9.5 off it`,
-  "stortinget #a1864b what he takes": "a lamp far off in the rock, faded into the vault's dark",
-  "stortinget #7e693f what he takes": "the lamps along the far platforms and in their trains' windows, faded into the vault's dark",
-  "stortinget #24457e his tunic": "the T-bane's own blue on the roundels of the cavern's far columns (the line's colour), under the ground",
-  "stortinget #1e335a his tunic": "the T-bane's blue band along the far platforms' walls, faded into the vault's dark",
-  "nabolaget #917b4f what he takes": "Kampen's ochre houses far off; near a coin's copper only under an evening sky, which the winter night's level has only when a player asks for it (the T key)",
-  "bjorvika #5f79a3 the calm outline": "the fjord's far strips by day, which the evening's level has only when a player asks for it (the T key)",
-  "bjorvika #5e78a2 the calm outline": "the fjord's far strips by day (the T key)",
-  "bjorvika #5d77a1 the calm outline": "the fjord's far strips by day (the T key)",
-  "bjorvika #969eb5 the calm outline": "the fjord's first far strip by day (the T key), a few pixels",
-  "bjorvika #93a9cf the calm outline": "the fjord's glints and the far ferry's wake by day (the T key), a few pixels"
-};
-
+// The rule, its roles and its names are `render/farrule.ts`'s since order 65 (the upright frames hold it too, `render/upright.test.ts`).
 describe("the far view keeps off what means something (order 43)", () => {
   test(`every colour of the far, mid and near layers over ${FEW_FAR} pixels of a view, as seen under every sky, stands ${NEAR} or more off the warning red, the paint and every role's colours, but by name`, async () => {
     const wrong: string[] = [];
@@ -423,32 +389,7 @@ describe("the far view keeps off what means something (order 43)", () => {
     const least: Record<string, { d: number; at: string }> = {};
     const scenes: { id: string; def: LevelDef }[] = [];
     for (const st of [...BUILT, { id: "encore" }]) scenes.push({ id: st.id, def: await loadLevel(st.id) });
-    for (const st of [...scenes, ...maps()]) {
-      const def = st.def;
-      for (const [key, n] of (await walked(st.id, def)).far) {
-        if (n < FEW_FAR) continue;
-        const at = key.indexOf(" ");
-        const k = Number(key.slice(0, at));
-        const p = parseColour(key.slice(at + 1));
-        if (!p) continue;
-        const hex = `#${p.rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
-        for (const phase of PHASES) {
-          const seen = tinted(mixRgb(p.rgb, rgbOf(airOf(def, phase)), k), phase);
-          for (const r of FAR_ROLES) {
-            if (!r.phases.includes(phase)) continue;
-            for (const c of r.colours) {
-              const shown = r.own === null || phase === "day" ? rgbOf(c) : mixRgb(tinted(rgbOf(c), phase), rgbOf(c), r.own);
-              const d = deltaE(seen, shown);
-              if (d < (least[r.role]?.d ?? Infinity)) least[r.role] = { d, at: `${st.id} ${hex} (${phase})` };
-              if (d >= NEAR) continue;
-              const name = `${st.id} ${hex} ${r.role}`;
-              if (NAMED_FAR[name]) used.add(name);
-              else wrong.push(`${name} (${phase}): ${d.toFixed(1)}, ${n} pixels at the most in a view`);
-            }
-          }
-        }
-      }
-    }
+    for (const st of [...scenes, ...maps()]) farFaults(st.id, st.def, (await walked(st.id, st.def)).far, wrong, used, least);
     console.log(`The far view's least distances from each role's colours:\n  ${Object.entries(least).map(([r, l]) => `${r}: ${l.d.toFixed(1)} at ${l.at}`).join("\n  ")}`);
     expect([...new Set(wrong)]).toEqual([]);
     expect(Object.keys(NAMED_FAR).filter((k) => !used.has(k))).toEqual([]);
