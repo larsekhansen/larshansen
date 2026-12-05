@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { BUILT, ENCORE_STOP, LINE, loadLevel } from "../levels/index";
 import { lookName } from "./census";
-import { CARRIER_WORDS, ENEMY_STATES, FIGURE_NAMES, HIM_ROWS, LOKI_MOVES, LOKI_PLAIN, LOKI_STAGES, MAZE_STATES, STATE_WORDS, THROWN_STATE, figureKinds, stateOfFrame, stateWords, thingState } from "./figures";
+import { CARRIER_WORDS, ENEMY_STATES, FIGURE_NAMES, HIM_ROWS, LOKI_MOVES, LOKI_PLAIN, LOKI_STAGES, MAP_STATES, MAZE_STATES, STATE_WORDS, THROWN_STATE, figureKinds, stateOfFrame, stateWords, thingState } from "./figures";
 
 // Order 35: every figure on one page. `tools/figures.ts` draws a sheet of every figure the game draws and writes `figures.json`
 // from `figureKinds` (`alive/figures.ts`). Every kind any level uses is in that list, met where the level meets it, and every
@@ -69,6 +69,7 @@ describe("every state on the page of every figure in both languages (order 37)",
     for (const stage of LOKI_STAGES) want(`${stage}: ${LOKI_MOVES.join("; ")}`);
     want(LOKI_PLAIN);
     for (const rows of Object.values(MAZE_STATES)) rows.forEach(want);
+    for (const rows of Object.values(MAP_STATES)) rows.forEach(want);
     for (const st of [...BUILT, { id: "encore" }]) {
       const def = await loadLevel(st.id);
       def.carriers.forEach((d, i) => want(`${d.kind} ${i + 1}`));

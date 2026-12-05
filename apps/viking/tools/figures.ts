@@ -19,7 +19,9 @@
 // - the pickups and the things every level has, the sheep and the heron;
 // - every prop kind of the props kit (ADR 0051), each piece it is drawn as, from every level;
 // - what answers him (order 54): each bird sitting and pecking and flying off, each plant's tuft upright and bending aside either
-//   way (a row a level's colours), the rope hanging and swinging.
+//   way (a row a level's colours), the rope hanging and swinging;
+// - (order 65) the mound's earth and a slab of its rotten floor, and the line map's own pieces (the barrow, the longship at anchor, the
+//   hoarding across line 2, the embankment), as order 57 drew them.
 // Nothing it writes belongs in the repository.
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -32,7 +34,7 @@ import { ENEMY, PAINT, ROLES } from "@larshansen/pixelkit/palette";
 import { writePng } from "../../../tools/png";
 import { census } from "../src/alive/census";
 import { pixels, type Frame } from "../src/alive/frames";
-import { ENEMY_STATES, FIGURE_NAMES, HIM_ROWS, LOKI_MOVES, LOKI_PLAIN, LOKI_STAGES, MAZE_STATES, THROWN_STATE, figureKinds, stateOfFrame, stateWords, thingState, type FigureKind } from "../src/alive/figures";
+import { ENEMY_STATES, FIGURE_NAMES, HIM_ROWS, LOKI_MOVES, LOKI_PLAIN, LOKI_STAGES, MAP_STATES, MAZE_STATES, THROWN_STATE, figureKinds, stateOfFrame, stateWords, thingState, type FigureKind } from "../src/alive/figures";
 import { HIM, MARGIN } from "../src/alive/him";
 import { PROPS, panelDoor } from "../src/alive/props";
 import { newPlay } from "../src/game/play";
@@ -40,7 +42,11 @@ import { createLoki, type Loki, type LokiPhase } from "../src/game/loki";
 import { BUILT, loadLevel } from "../src/levels/index";
 import { ENCORE, LOKI_DEF } from "../src/levels/encore";
 import type { LevelDef, View } from "../src/levels/types";
-import { levelPaint } from "../src/render/fields";
+import { levelPaint, parseColour, tinted } from "../src/render/fields";
+import { KART_PIECES } from "../src/levels/kartArt";
+import { hillBlock } from "@larshansen/maze/look";
+import { FALL_STEPS } from "@larshansen/maze/rules";
+import type { Door } from "@larshansen/pixelkit/doors";
 import { drawShot } from "../src/render/pickups";
 import { HERO_FACES, LOKI_FACES, heroPortrait, lokiPortrait } from "../src/render/faces";
 import * as mazeFigures from "@larshansen/maze/figures";
@@ -537,6 +543,36 @@ function maze(): Map<string, Row[]> {
   return out;
 }
 
+/**
+ * The mound's own ground and floor as order 57 drew them, and the line map's own pieces (order 65; order 57 drew them and the page of every
+ * figure had none): the hill's earth round the corridors at four places, through the night's tint as the mound shows its still layer; a
+ * slab of the rotten floor whole, in its three stages of cracks and fallen (still, as with reduced motion: no shake); the map's barrow over
+ * a door of the kit's size by day and under snow, its longship at anchor, its hoarding across line 2, its embankment by day and under snow.
+ */
+function groundPieces(): Map<string, Row[]> {
+  const out = new Map<string, Row[]>();
+  const hex = (rgb: number[]) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+  const piece = (p: { w: number; h: number; at: (x: number, y: number) => string | null }): Grid => pad(Array.from({ length: p.h }, (_, y) => Array.from({ length: p.w }, (_, x) => p.at(x, y) ?? "")));
+  const night = (c: string) => hex(tinted(parseColour(c)!.rgb, "night"));
+  const hill = (c: number, r: number): Grid => {
+    const n = 3;
+    const px = hillBlock(c, r, n);
+    const w = n * TILE;
+    return pad(Array.from({ length: w }, (_, y) => Array.from({ length: w }, (_, x) => (px[y * w + x] ? night(px[y * w + x]) : ""))));
+  };
+  out.set("maze-hill", [{ state: MAZE_STATES["maze-hill"][0], frames: [hill(0, 0), hill(7, 3), hill(13, 9), hill(22, 1)] }]);
+  wide();
+  Object.assign(view, { k: 1, dpr: 1, reduced: true });
+  out.set("maze-slab", [{ state: MAZE_STATES["maze-slab"][0], frames: grids([-1, 20, 60, 100, FALL_STEPS].map((age) => record(() => mazeArt.drawCrumble(3, 2, age)))).map(pad) }]);
+  view.reduced = false;
+  const door = { w: TILE, h: 2 * TILE } as Door;
+  out.set("map-barrow", [{ state: MAP_STATES["map-barrow"][0], frames: [piece(KART_PIECES.barrow(door, false)), piece(KART_PIECES.barrow(door, true))] }]);
+  out.set("map-longship", [{ state: MAP_STATES["map-longship"][0], frames: [piece(KART_PIECES.longship())] }]);
+  out.set("map-hoarding", [{ state: MAP_STATES["map-hoarding"][0], frames: [piece(KART_PIECES.hoarding())] }]);
+  out.set("map-embankment", [{ state: MAP_STATES["map-embankment"][0], frames: [piece(KART_PIECES.embankment(false)), piece(KART_PIECES.embankment(true))] }]);
+  return out;
+}
+
 /** What answers him (order 54, `alive/answers.ts`): its birds, its plants a row a level's tuft, its rope; flakes, prints and rings are not figures. */
 async function answerSheets(): Promise<Map<string, Row[]>> {
   const out = new Map<string, Row[]>();
@@ -568,6 +604,7 @@ for (const [look, rows] of await enemies()) sheets.set(`enemy-${look}`, rows);
 for (const [boss, rows] of bosses()) sheets.set(`boss-${boss}`, rows);
 sheets.set("boss-loki", loki());
 for (const [file, rows] of maze()) sheets.set(file, rows);
+for (const [file, rows] of groundPieces()) sheets.set(file, rows);
 // The portraits in the talk panel (order 47): Loki's six expressions a row, a row a stage of the fight; the hero's four.
 const portraitRow = (state: string, fs: Frame[]): Row => ({ state, frames: fs.map((f) => frameGrid(f, f.x1, f.y1)) });
 sheets.set("portrait-loki", ["glammed", "the wig knocked off", "the shades knocked off", "plain"].map((st, i) => portraitRow(`his face, ${st}`, LOKI_FACES.map((f) => lokiPortrait(f, i)))));

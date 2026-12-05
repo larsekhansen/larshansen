@@ -11,7 +11,7 @@ import { answersOf, figureOf } from "./answers";
 // listed by itself; only its name has to be written here (the tests say which is missing).
 
 /** What a figure is: him, an enemy's look, a boss, what carries him in a level, what a thrower throws, a pickup or a thing, a harmless mover, a prop, the maze's, a portrait in the talk panel (order 47), what answers him (order 54: a bird, a plant, a rope). */
-export type FigureGroup = "him" | "enemy" | "boss" | "carrier" | "thrown" | "pickup" | "harmless" | "prop" | "maze" | "portrait" | "answer";
+export type FigureGroup = "him" | "enemy" | "boss" | "carrier" | "thrown" | "pickup" | "harmless" | "prop" | "maze" | "portrait" | "answer" | "map";
 
 export interface FigureKind {
   /** The sheet's file, without `.png`: the group and the kind. */
@@ -38,6 +38,14 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "maze-key": n("the rune key", "runenøkkelen"),
   "maze-portal": n("a teleport stone", "en flyttestein"),
   "maze-dweller": n("the mound-dweller", "haugbonden"),
+  // Order 65: the mound's own ground and floor as order 57 drew them, on the page with its figures.
+  "maze-hill": n("the mound's earth round its corridors", "haugens jord rundt gangene"),
+  "maze-slab": n("a slab of the rotten floor", "en helle i det råtne gulvet"),
+  // Order 65: the line map's own pieces (order 57), met on the map (`kart`).
+  "map-barrow": n("the mound on the line map, an old barrow", "haugen på linjekartet, en gammel gravhaug"),
+  "map-longship": n("the longship at anchor at the end of the line", "langskipet for anker ved enden av linja"),
+  "map-hoarding": n("the hoarding across line 2", "byggegjerdet over linje 2"),
+  "map-embankment": n("the embankment under the branch to the mound", "fyllingen under sidesporet til haugen"),
   // What answers him (order 54): birds that lift off, plants that bend aside, a rope that swings.
   "answer-jackdaw": n("jackdaw", "kaie"),
   "answer-sparrow": n("house sparrow", "gråspurv"),
@@ -245,7 +253,9 @@ const ALWAYS: [FigureGroup, string, (def: LevelDef) => boolean][] = [
 ];
 
 /** What the maze draws (order 36), met in the mound: drawn by `@larshansen/maze`, listed here so the page of every figure has it. */
-export const MAZE_FIGURES = ["him", "ghost", "adder", "raven", "stone", "key", "portal", "dweller"] as const;
+export const MAZE_FIGURES = ["him", "ghost", "adder", "raven", "stone", "key", "portal", "dweller", "hill", "slab"] as const;
+/** The line map's own pieces on the page of every figure (order 65; order 57 drew them). */
+export const MAP_FIGURES = ["barrow", "longship", "hoarding", "embankment"] as const;
 
 /** The boss of a level: its troll, or the boss its boss slot runs, by the level. */
 const BOSS_OF: Record<string, string> = { nordmarka: "troll", nabolaget: "plough", gamlebyen: "serpent", encore: "loki" };
@@ -282,6 +292,7 @@ export async function figureKinds(props: Record<string, Iterable<string>> = {}):
     }
   }
   for (const kind of MAZE_FIGURES) add("maze", kind, "jernhaugen");
+  for (const kind of MAP_FIGURES) add("map", kind, "kart");
   // The raven speaks in the mound with its face beside its words (order 48).
   add("portrait", "raven", "jernhaugen");
   return [...out.values()];
@@ -416,7 +427,12 @@ export const STATE_WORDS: Record<string, Words> = {
   "its head toward him, the other way, blinking": n("its head toward him, the other way, blinking", "hodet mot ham, den andre veien, blunker"),
   "unlit, lit, lighting": n("unlit, lit, lighting", "slukt, tent, tennes"),
   "ready, cooling, sending him": n("ready, cooling, sending him", "klar, kjøles, sender ham"),
-  "seated, its eyes following him": n("seated, its eyes following him", "sitter, øynene følger ham")
+  "seated, its eyes following him": n("seated, its eyes following him", "sitter, øynene følger ham"),
+  "four places of it, under the night's tint": n("four places of it, under the night's tint", "fire steder av den, under nattens tone"),
+  "whole, cracking, cracking wider, about to fall, fallen": n("whole, cracking, cracking wider, about to fall, fallen", "hel, sprekker, sprekker mer, faller snart, falt"),
+  "by day, and under snow": n("by day, and under snow", "om dagen, og under snø"),
+  "at anchor": n("at anchor", "for anker"),
+  "shut": n("shut", "stengt")
 };
 
 /** His rows on his sheet: a state and the frames of his table in it. */
@@ -446,7 +462,16 @@ export const MAZE_STATES: Record<string, readonly string[]> = {
   "maze-stone": ["unlit, lit, lighting"],
   "maze-key": ["lying"],
   "maze-portal": ["ready, cooling, sending him"],
-  "maze-dweller": ["seated, its eyes following him"]
+  "maze-dweller": ["seated, its eyes following him"],
+  "maze-hill": ["four places of it, under the night's tint"],
+  "maze-slab": ["whole, cracking, cracking wider, about to fall, fallen"]
+};
+/** The line map's pieces' rows, in order (order 65). */
+export const MAP_STATES: Record<string, readonly string[]> = {
+  "map-barrow": ["by day, and under snow"],
+  "map-longship": ["at anchor"],
+  "map-hoarding": ["shut"],
+  "map-embankment": ["by day, and under snow"]
 };
 /** A carrier's kind (the kit's), as its row is named with its number. */
 export const CARRIER_WORDS: Record<string, Words> = { path: n("path", "bane"), lift: n("lift", "heis"), orbit: n("orbit", "sirkel"), travel: n("travel", "pendel"), bob: n("bob", "duver") };

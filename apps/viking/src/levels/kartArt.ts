@@ -1092,3 +1092,21 @@ export const KART_WORDS = {
     featherLine: "The mound-dweller yields. The raven's feather is yours: jump once more in mid-air."
   }
 };
+
+/**
+ * The map's own pieces (order 57), each its size and its colour at a pixel, for the page of every figure (order 65, `tools/figures.ts`):
+ * the barrow over a door of the kit's size by day and under snow, the longship at anchor, the hoarding across line 2, the embankment under
+ * the branch by day and under snow. The page draws them as it did; nothing on it reads this.
+ */
+export const KART_PIECES = {
+  barrow(door: Door, snow: boolean) {
+    const px = moundPixels(door, snow);
+    return { w: MOUND_W, h: MOUND_H, at: (x: number, y: number) => px[y * MOUND_W + x] };
+  },
+  longship() {
+    const px = shipPixels();
+    return { w: SHIP_PW, h: SHIP_PH, at: (x: number, y: number) => px[y * SHIP_PW + x] };
+  },
+  hoarding: () => ({ w: GATE_W, h: LINE_Y, at: gateCell }),
+  embankment: (snow: boolean) => ({ w: BANK_W, h: BANK_H, at: bankCell(snow) })
+};
