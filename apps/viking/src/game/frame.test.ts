@@ -15,6 +15,7 @@ import { barModel, mazeBarModel, type BarState, type Target } from "../render/ba
 import { LEVELS as MAZE_LEVELS } from "@larshansen/maze/levels";
 import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
 import { widest } from "../render/widest";
+import { bankTrees, type BankTree } from "../levels/akerselva";
 
 // The pad does not hide the game (order 21, rule 6): at every phone size, upright and on its side, at a phone's
 // pixel ratios, with and without a notch, he, the two tiles under him and six ahead are never under a button,
@@ -41,6 +42,13 @@ import { widest } from "../render/widest";
 // screen, out of the notch's and the home bar's strips, at least 44 px each way, and 8 px or more from every other. Where they stand
 // is the browser's to the pixel (`tools/words.ts --what=targets`, `apps/viking/tools/review/o62/after.md`). `PLANT=push` pushes the
 // sound 21 px right in both pages' stylesheets (as the maze's own page had it at its fifth level at 360 wide): the test must fail.
+//
+// Akerselva's bank trees (order 64), on the same walk, the camera easing as the page's does, at every view's width: between two
+// steps in which a tree's place (its crown's extent) is on the screen, it is drawn in both or in neither, and no tree drawn stands on
+// nothing (its foot on a terrace higher than the street under its trunk). Up a fall, the street goes under a far layer's tree faster
+// than the tree goes, and until order 64 a tree whose ground the fall's edge passed under went from the screen between one step and the
+// next (`apps/viking/tools/review/o64/after.md`). `PLANT=pop` reads the trees by the rule before order 64 (one over a street a terrace
+// lower than its own not drawn): the test must fail.
 
 const SCREENS: [number, number][] = [
   [360, 640],
@@ -88,6 +96,30 @@ interface Shot {
   /** The most it moved in a frame beyond what it moves without the buttons (a jolt), in CSS pixels; and where it was. */
   jolt: number;
   last: { a: number; p: number } | null;
+}
+
+/** Akerselva's bank trees this step as the near layer draws them (order 64), each with whether it is drawn; `PLANT=pop` the rule before. */
+function banksOf(s: Shot): Map<number, BankTree & { drawn: boolean }> {
+  const m = new Map<number, BankTree & { drawn: boolean }>();
+  for (const t of bankTrees(s.cam!.x, s.view.w, false) as (BankTree & { drawn: boolean })[]) {
+    t.drawn = PLANT !== "pop" || t.own >= t.under;
+    if (PLANT === "pop") t.foot = t.own;
+    m.set(t.i, t);
+  }
+  return m;
+}
+
+/** What is wrong with Akerselva's bank trees from one step to the next on one screen: one comes or goes on it, or stands on nothing. */
+function bankFaults(s: Shot, was: Map<number, BankTree & { drawn: boolean }> | undefined, now: Map<number, BankTree & { drawn: boolean }>, at: string): string[] {
+  const out: string[] = [];
+  const on = (t: BankTree | undefined) => !!t && t.hi > 0 && t.lo < s.view.w;
+  if (was)
+    for (const [i, b] of now) {
+      const a = was.get(i);
+      if (on(a) && on(b) && a!.drawn !== b.drawn) out.push(`${s.name}, ${at}: tree ${i} ${b.drawn ? "comes" : "goes"} at x ${b.x}`);
+    }
+  for (const [i, b] of now) if (b.drawn && on(b) && b.foot < b.under) out.push(`${s.name}, ${at}: tree ${i} stands on nothing (its terrace ${b.foot}, the street's ${b.under})`);
+  return out;
 }
 
 const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -349,6 +381,11 @@ describe("the pad does not hide the game", () => {
       let line: { key: string; lines: string[][]; until: number } | null = null;
       let gift = -Infinity;
       let every = false;
+      // Akerselva's bank trees (order 64), once a view's width without a notch: the notch moves the camera's top, not where it is across.
+      const banks = st.id === "akerselva" ? new Map<string, Map<number, BankTree & { drawn: boolean }>>() : null;
+      const wide = new Set<number>();
+      const treeShots = new Set(all.filter((s) => !s.name.includes(" ") && !wide.has(s.view.w) && wide.add(s.view.w)).map((s) => s.name));
+      const trees: string[] = [];
       for (let n = 0; n < 60 * 400 && p.runeAt === null; n++) {
         const k = pilot(p);
         if (!k) break;
@@ -357,6 +394,11 @@ describe("the pad does not hide the game", () => {
           const r = look(s, p);
           s.lift = Math.max(s.lift, r.lift);
           if (!r.clear && bad.length < 5) bad.push(`${s.name} at step ${n}, x ${Math.round(p.body.x)}`);
+          if (banks && treeShots.has(s.name)) {
+            const now = banksOf(s);
+            if (trees.length < 8) trees.push(...bankFaults(s, banks.get(s.name), now, `step ${n}`).slice(0, 8 - trees.length));
+            banks.set(s.name, now);
+          }
         }
         const said = bossLine(p, ev);
         if (said) line = { ...said, until: n + (/^miss|^rest/.test(said.key) ? 300 : 180) };
@@ -389,6 +431,7 @@ describe("the pad does not hide the game", () => {
       expect(p.runeAt).not.toBeNull();
       expect(bad).toEqual([]);
       expect([...words]).toEqual([]);
+      expect(trees).toEqual([]);
       // He is never pushed up so far that he is near the bar: at most half the view's height. And the camera eases there:
       // in no frame does it move more than 24 CSS pixels beyond where it would have gone without the buttons, with a notch
       // too (order 37: on its side with a notch, where the pad stands further in, a turn beside a button jumped it up to

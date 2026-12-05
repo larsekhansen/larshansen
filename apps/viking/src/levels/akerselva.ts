@@ -1,6 +1,7 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { carrierShown, orbitAngle, type CarrierDef, type Orbit, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
+import { stamp } from "@larshansen/pixelkit/kept";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, FACADE, FIRE, GLASS, INK, LAND, LAMP, METAL, PAINT, PALETTE, PLANTS, RIVER, ROOF, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { STOVE_SMOKE, smoke } from "@larshansen/pixelkit/props";
@@ -500,39 +501,124 @@ function midTown(t: number) {
   }
 }
 
+/** One of the trees on the banks behind the path, as the near layer shows it for one camera (`bankTrees`). */
+export interface BankTree {
+  i: number;
+  /** One of the farther half, at 0.3 of the camera (order 23); the others at 0.4. */
+  far: boolean;
+  /** Its trunk's left on the layer's canvas, and its crown's extent across it (`lo` to `hi`, the right one past). */
+  x: number;
+  lo: number;
+  hi: number;
+  /** The terrace (its ground's row) of the column where its layer shows it (order 63), and the street's under its trunk now. */
+  own: number;
+  under: number;
+  /** The terrace it stands on: its own, or a lower one it stands behind the fall on (order 64). */
+  foot: number;
+}
+
+const TREE_SPEED = { far: 0.3, near: 0.4 } as const;
+/** The near layer's canvas goes at 0.4; a tree is drawn while its trunk is within this of the screen's edges. */
+const TREE_CULL = 24;
+
+/** A bank tree's size: its trunk's height, its crown's radius down and across, and whether it is a birch. */
+const treeSize = (i: number) => {
+  const birch = i % 3 === 0;
+  const r = (birch ? 7 : 10) + ((i * 13) % 4);
+  return { h: 22 + ((i * 37) % 34), r, rx: r + ((i * 7) % 3), birch };
+};
+
+/** Where `spedX` puts world x `u` drawn at `f` on the 0.4 layer's canvas, for a camera at `camXf` on a view `w` wide (pure, the same sum). */
+function treeX(u: number, f: number, camXf: number, w: number, reduced: boolean) {
+  const origin = (k: number) => (camXf + w / 2) * (reduced ? 1 : k) - w / 2;
+  const o = origin(TREE_SPEED.near);
+  return Math.round(u * (reduced ? 1 : f) - origin(f) + (o - Math.floor(o)));
+}
+
+/** A bank tree's place in its layer: the world x it is drawn for, and its speed (`i` past 90 is no tree). */
+const TREES = Array.from({ length: 90 }, (_, i) => {
+  const far = i % 2 === 1;
+  const wx = i * 46 + ((i * 23) % 30) + (Math.floor(i / 5) % 2) * 20;
+  return { far, f: far ? TREE_SPEED.far : TREE_SPEED.near, u: far ? (wx * 0.4) / 0.3 : wx, own: terrace(Math.max(0, Math.min(COLS - 1, Math.floor((far ? (wx * 0.4) / 0.3 : wx) / TILE)))) };
+});
+
 /**
- * Trees along the banks just behind the path, in clumps: birch and alder in summer leaf, their feet on the terrace behind.
- * Order 63: each on the terrace where its layer shows it (the farther ones, at 0.3, stand at `u`, a third further on than their `wx`:
- * they took the terrace of a column far behind, and on the lower terraces stood one or two terraces up, their trunks ending in the
- * air, a whole row of them on an upright phone); and none where the street under it on the screen is a terrace lower than its own:
- * up the fall he has come down, it would stand on nothing, so it goes behind the fall's edge as the edge passes under it.
+ * For each bank tree, the lowest terrace the street under its trunk reaches while the tree is drawn at all, on a view `w` wide: the
+ * camera as far on as it can be with the tree still drawn, where the street under it has come furthest down the river (the street goes
+ * under a far layer's thing the way he walks, faster than the thing does), looked at over its last few pixels (the sums round). Worked
+ * out once a view's width.
  */
-function nearTrees() {
+const lowestOf = new Map<string, number[]>();
+function lowestUnder(w: number, reduced: boolean): number[] {
+  const key = `${w} ${reduced}`;
+  let rows = lowestOf.get(key);
+  if (rows) return rows;
+  rows = TREES.map(({ u, f }) => {
+    const fo = reduced ? 1 : f;
+    const last = Math.min(COLS * TILE - w, u - w / 2 + (w / 2 + TREE_CULL + 2) / fo);
+    let row = 0;
+    for (let k = 0; k <= 96; k++) {
+      const camXf = last - k / 8;
+      if (camXf < 0) break;
+      const x = treeX(u, f, camXf, w, reduced);
+      if (x < -TREE_CULL || x > w + TREE_CULL) continue;
+      row = Math.max(row, terrace(Math.max(0, Math.min(COLS - 1, Math.floor((Math.floor(camXf) + x) / TILE)))));
+    }
+    return row;
+  });
+  lowestOf.set(key, rows);
+  return rows;
+}
+
+/**
+ * The bank trees the near layer draws for a camera at `camXf` on a view `w` wide (order 64; pure, for the page and the frame test). Each
+ * stands on the terrace where its layer shows it (order 63); but a tree that, while it is drawn, would come over a street a terrace lower
+ * than its own (up the fall he has come down, where it stood on nothing and so was not drawn, and went from the screen between one frame
+ * and the next as the fall's edge passed under it) stands on that lower terrace all the while instead: behind the fall's edge, the higher
+ * terrace in front of it hides it until the edge has passed it, as depth has it (ADR 0047). So no tree comes or goes on the screen and
+ * none stands on nothing.
+ */
+export function bankTrees(camXf: number, w: number, reduced: boolean): BankTree[] {
+  const out: BankTree[] = [];
+  const lowest = lowestUnder(w, reduced);
   for (const far of [true, false]) for (let i = 0; i < 90; i++) {
+    const { u, f, own } = TREES[i];
     // Every other one a little farther, slower, and drawn first (order 23: more speeds, split from what the layer has).
-    if ((i % 2 === 1) !== far) continue;
+    if (TREES[i].far !== far) continue;
     // Clumps of two or three, with clear gaps between them.
     if (i % 5 === 3 || i % 7 === 5) continue;
-    const wx = i * 46 + ((i * 23) % 30) + (Math.floor(i / 5) % 2) * 20;
-    const u = far ? (wx * 0.4) / 0.3 : wx;
-    const x = spedX(u, far ? 0.3 : 0.4, 0.4);
-    if (x < -24 || x > view.w + 24) continue;
-    const c = Math.max(0, Math.min(COLS - 1, Math.floor(u / TILE)));
-    const under = Math.max(0, Math.min(COLS - 1, Math.floor((view.camX + x) / TILE)));
-    if (terrace(c) < terrace(under)) continue;
-    const foot = terrace(c) * TILE - 2;
-    const h = 22 + ((i * 37) % 34);
-    const birch = i % 3 === 0;
-    box(x, foot - h, 2, h, birch ? mix(PLANTS.birchBark, LAND.farHills, 0.2) : mix(PLANTS.bark, LAND.farHills, 0.2));
-    if (birch) for (let y = foot - h + 3; y < foot; y += 6) box(x, y, 1, 1, mix(PLANTS.birchMark, LAND.farHills, 0.3));
-    const r = (birch ? 7 : 10) + ((i * 13) % 4);
-    const rx = r + ((i * 7) % 3);
-    for (let yy = -r; yy <= r; yy++) {
-      const half = Math.floor(rx * Math.sqrt(1 - (yy * yy) / (r * r)));
-      const leaf = birch ? (yy < -r / 3 ? PLANTS.birchShine : PLANTS.birchLeaves) : yy < -r / 3 ? PLANTS.leavesShine : PLANTS.leaves;
-      box(x + 1 - half, foot - h - r + 4 + yy, half * 2, 1, mix(leaf, LAND.farHills, 0.18));
-      if (yy > r / 2 && (yy + i) % 2 === 0) box(x + 1 - half, foot - h - r + 4 + yy, 2, 1, mix(PLANTS.hedgeDark, LAND.farHills, 0.2));
-    }
+    const x = treeX(u, f, camXf, w, reduced);
+    if (x < -TREE_CULL || x > w + TREE_CULL) continue;
+    const under = terrace(Math.max(0, Math.min(COLS - 1, Math.floor((Math.floor(camXf) + x) / TILE))));
+    const { rx } = treeSize(i);
+    out.push({ i, far, x, lo: x + 1 - rx, hi: x + 1 + rx, own, under, foot: Math.max(own, lowest[i]) });
+  }
+  return out;
+}
+
+/**
+ * Trees along the banks just behind the path, in clumps: birch and alder in summer leaf, their feet on the terrace behind (`bankTrees`
+ * says where). Each a piece drawn once and copied (ADR 0036; order 64: drawn a row at a time, a tree was some thirty rectangles a frame).
+ */
+function nearTrees() {
+  for (const t of bankTrees(view.camXf, view.w, view.reduced)) {
+    const { i, x } = t;
+    const foot = t.foot * TILE - 2;
+    const { h, r, rx, birch } = treeSize(i);
+    // The piece: its crown's extent across, from its crown's top to its foot.
+    const x0 = x + 1 - rx;
+    const y0 = foot - h - 2 * r + 4;
+    stamp(`ae-bank ${i}`, x0, y0 - view.camY, 2 * rx, foot - y0, () => {
+      const at = (px: number, py: number, pw: number, ph: number, colour: string) => R(px - x0, py - y0, pw, ph, colour);
+      at(x, foot - h, 2, h, birch ? mix(PLANTS.birchBark, LAND.farHills, 0.2) : mix(PLANTS.bark, LAND.farHills, 0.2));
+      if (birch) for (let y = foot - h + 3; y < foot; y += 6) at(x, y, 1, 1, mix(PLANTS.birchMark, LAND.farHills, 0.3));
+      for (let yy = -r; yy <= r; yy++) {
+        const half = Math.floor(rx * Math.sqrt(1 - (yy * yy) / (r * r)));
+        const leaf = birch ? (yy < -r / 3 ? PLANTS.birchShine : PLANTS.birchLeaves) : yy < -r / 3 ? PLANTS.leavesShine : PLANTS.leaves;
+        at(x + 1 - half, foot - h - r + 4 + yy, half * 2, 1, mix(leaf, LAND.farHills, 0.18));
+        if (yy > r / 2 && (yy + i) % 2 === 0) at(x + 1 - half, foot - h - r + 4 + yy, 2, 1, mix(PLANTS.hedgeDark, LAND.farHills, 0.2));
+      }
+    });
   }
 }
 
