@@ -23,7 +23,7 @@ them and every sign in reach is speaking.
 | `shots/walk-mainC/reduced390` | 390 x 844 | 35 | with reduced motion, two places a level, the map |
 | `shots/walk-mainC/nb390` | 390 x 844 | 51 | in Norwegian: everything between the levels and every level's first signs |
 | `shots/birds-main` | 1280 x 850 (four times) | 49 | every bird, water bird and duck at rest, cropped where `?debug&where` says it stands, him put aside |
-| `shots/strips/main` | four times | 4 | stepped strips (13 frames, six steps apart) where a mend would move something |
+| `shots/strips/main`, `shots/strips2` | two and four times | 4 + 3 | stepped strips (13 frames, six steps apart): where a mend would move something (Akerselva's first fall, Slottet's square, Korketrekkeren's dusk, Østensjøvannet's mist), and Holmenkollen's snow by a sign, Vigelandsparken's petals, Slottet's crowd lifting its flags |
 
 Looked at as sheets a level at a time (`o63/bin/sheets.py`, `work/sheets/`), then each place that caught the eye at one, two or four
 times. The birds were also listed in Bun beside the three things order 56's resting rule leaves to the eye, a sign's board, a

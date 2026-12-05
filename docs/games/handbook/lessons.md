@@ -685,6 +685,26 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   was shortened, the word in it went 3 to 5 px down; padding under it put it back, byte for byte. *Look at a crop at four times before
   calling a box change invisible.*
 
+- **What is drawn over the view's whole height lies on a taller screen** (order 63): Korketrekkeren's dusk under the trees and
+  Østensjøvannet's mist were see-through columns from the view's top to its foot, written for a wide screen whose view is short; upright
+  they were curtains from the top of the sky down through the ground under the map, their edges seams through both, for 18 orders after
+  the upright view came (order 45). A census of plain rows cannot see them (a tint adds no detail). *Draw an overlay over what it covers
+  (the trees, the water), with a soft edge where it stops, never over "the view".*
+- **A layer's thing takes the ground of the column where the layer shows it** (order 63): Akerselva's farther bank trees (at 0.3 of the
+  camera since order 23, at a third further on) took the terrace of their nominal column, a quarter of the level behind where they stood
+  on screen, so from the middle terrace on they stood a terrace or two up with nothing under them. *Place a parallax thing by its own
+  position in its layer, and look at it where the ground under it changes (a fall, a slope) on the tallest screen.*
+- **Something drawn behind a front layer can be lost behind what that layer holds up** (order 63): Slottet's pigeons on the palace square
+  were placed by order 55 and checked by order 56's rule against what he takes and fears, but they are drawn behind the crowd, whose
+  held flags stood over two of the three. *After placing a thing behind a front layer, look at it in place with that layer drawn.*
+- **A stepped address cannot show what needs the camera while it steps** (order 63): `?debug&level=holmenkollen&x=480&steps=0&on=windup`
+  stages the kid's wind-up, and `tools/links.ts` called it right, but the "!" never shows in it: feel raises the mark only for a thrower
+  on the screen, and a stepped page frames its camera after its steps. The live address shows it each time the kid winds up. *Look at
+  the picture of every address for the thing its question names, not only at the checker's verdict.*
+- **One walk through all of it finds what each order's own check could not** (order 63): twelve orders had each looked at its own work
+  in place; walking every level's route once, both sizes, found five places where two orders' work met badly, the worst of them older
+  than all twelve and shown only by the upright view. *Every few orders, walk the whole game once as a player meets it.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what
