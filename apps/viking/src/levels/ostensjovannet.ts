@@ -824,16 +824,21 @@ const MIST_TOP = 88;
 function mist(v: View) {
   const x0 = 80 * TILE;
   const x1 = 104 * TILE;
+  const alpha = (x: number) => Math.max(0, Math.min(0.78, (Math.abs(x - v.him.x) - 56) / 110)) * Math.min(1, (x - x0) / 48, (x1 - x) / 48);
+  const top = FLOOR - MIST_TOP;
   for (let x = Math.max(x0, view.camX - 4); x < Math.min(x1, view.camX + view.w + 4); x += 4) {
-    const edge = Math.min(1, (x - x0) / 48, (x1 - x) / 48);
-    const a = Math.max(0, Math.min(0.78, (Math.abs(x - v.him.x) - 56) / 110)) * edge;
+    const a = alpha(x);
     if (a <= 0) continue;
     const drift = view.reduced ? 0 : Math.round(Math.sin(v.t * 0.01 + x * 0.05) * 3);
-    const top = FLOOR - MIST_TOP;
-    for (let j = 0; j < 3; j++) R(x, top - 24 + j * 8, 4, 8, `rgba(${L.mist}, ${((a * 0.85 * (j + 1)) / 4).toFixed(3)})`);
     R(x, top, 4, FLOOR + 2 - top, `rgba(${L.mist}, ${(a * 0.85).toFixed(3)})`);
-    for (let j = 0; j < 2; j++) R(x, FLOOR + 2 + j * 4, 4, 4, `rgba(${L.mist}, ${((a * 0.85 * (2 - j)) / 3).toFixed(3)})`);
     R(x, FLOOR - 26 + drift, 4, 30, `rgba(${L.mist}, ${(a * 0.25).toFixed(3)})`);
+  }
+  // Its soft top in two steps and its soft foot in one, eight pixels at a time (order 63).
+  for (let x = Math.floor(Math.max(x0, view.camX - 8) / 8) * 8; x < Math.min(x1, view.camX + view.w + 8); x += 8) {
+    const a = alpha(x + 4);
+    if (a <= 0) continue;
+    for (let j = 0; j < 2; j++) R(x, top - 24 + j * 12, 8, 12, `rgba(${L.mist}, ${((a * 0.85 * (j + 1)) / 3).toFixed(3)})`);
+    R(x, FLOOR + 2, 8, 6, `rgba(${L.mist}, ${((a * 0.85) / 2).toFixed(3)})`);
   }
 }
 

@@ -952,7 +952,8 @@ export const KORKETREKKEREN: LevelDef = {
         if (!seen(x, x + 4)) continue;
         const k = Math.min(1, (x - 192 * TILE) / 64, (240 * TILE - x) / 64);
         const top = behind(x) - DUSK_TOP;
-        for (let j = 0; j < 3; j++) R(x, top - 24 + j * 8, 4, 8, `rgba(20, 28, 60, ${((0.32 * k * (j + 1)) / 4).toFixed(3)})`);
+        // Its top edge soft: twelve rows at half of it.
+        R(x, top - 12, 4, 12, `rgba(20, 28, 60, ${(0.16 * k).toFixed(3)})`);
         R(x, top, 4, view.camY + view.h - top, `rgba(20, 28, 60, ${(0.32 * k).toFixed(3)})`);
       }
       trailLights();
