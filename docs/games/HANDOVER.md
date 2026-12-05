@@ -1657,7 +1657,8 @@ coin, door, enemy placement, enemy behaviour or word, in the levels or in the ma
   art pixel larger than the screen, so its right and bottom sides were off the screen.
 - **Akerselva's bank trees** (`bankTrees` in `levels/akerselva.ts`, pure): a tree that would, while it is drawn, come over a street a
   terrace lower than its own stands on that lower terrace all the while (worked out once for a view's width), hidden behind the higher
-  terrace until the fall's face uncovers it; no tree comes or goes on the screen and none stands on nothing. Each tree a piece drawn once
+  terrace until the fall's face uncovers it; no tree comes or goes on the screen and none stands on nothing. The cost: 8 of the 56 trees
+  upright (11 on its side) stand below, so the upper bank is barer for about a screen before each fall (a question in `for-lars.md`). Each tree a piece drawn once
   and copied. `game/frame.test.ts` holds both on its walk at every view's width (`PLANT=pop` fails). Reproduced first with stepped strips
   as a phone shows them, while he walks and while the camera eases (`o64/bin/phonestrip.ts`).
 - **The roadmap** (`handbook/roadmap.md`): "In flight" this order only, "Next" one list of what is open with who it waits for and where
