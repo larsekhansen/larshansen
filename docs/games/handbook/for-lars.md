@@ -25,7 +25,7 @@ https://larshansen.dev/viking/?debug&told&cleared=all&seen#kart
 9. The encore: Loki's faces, over the top enough? (47)
 https://larshansen.dev/viking/?debug&level=encore&say=wake&steps=1
 10. Østensjøvannet: the mist lies on the water now. Better? (63)
-https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1720
+https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1296&y=264
 
 The rest of the page: what only you can answer, then the
 whole game a place at a time ("If you have an hour").
