@@ -559,6 +559,22 @@ export function createMaze(host: MazeHost, opts?: { level?: number; steer?: Stee
     }
   }
 
+  /**
+   * The cards over the scene now, in CSS pixels of the stage (order 64): the card after a level, the level list, and a page's own (the
+   * maze's own page's finish card). The raven's words were drawn under them, cut at their edges.
+   */
+  function cardsOver(): { x: number; y: number; w: number; h: number }[] {
+    if (typeof document === "undefined" || !document.querySelectorAll) return [];
+    const at = el.getBoundingClientRect();
+    const out: { x: number; y: number; w: number; h: number }[] = [];
+    for (const c of document.querySelectorAll<HTMLElement>(".card")) {
+      if (c.hidden) continue;
+      const r = c.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.push({ x: r.left - at.left, y: r.top - at.top, w: r.width, h: r.height });
+    }
+    return out;
+  }
+
   /** Steps since a moment began, while it is still within `steps`; null otherwise. */
   const since = (at: number | null, steps: number) => (at !== null && tick - at < steps ? tick - at : null);
 
@@ -646,9 +662,12 @@ export function createMaze(host: MazeHost, opts?: { level?: number; steer?: Stee
       // The raven's face beside its words (order 48): at the top left under the header, or at the foot, clear of him; it keeps the
       // place it found for the line while the line is up. Where it has no room, the bubble.
       const until = words.start && movedAt !== null ? Math.max(words.until, movedAt + AFTER_MOVE_STEPS) : words.until;
-      const region = talk ? talk.panel(words.line, words.text, tick - words.since, Number.isFinite(until) ? until - tick : null, words.region, x, y, inset(), safe) : -1;
+      // Order 64: never under a card (the card after a level, the level list, a page's own card): the panel keeps clear of them, and
+      // where it has no room clear of one it waits until the card goes (the card after a level says the raven's last line itself).
+      const over = cardsOver();
+      const region = talk ? talk.panel(words.line, words.text, tick - words.since, Number.isFinite(until) ? until - tick : null, words.region, x, y, inset(), safe, over) : -1;
       if (region >= 0) words.region = region;
-      else {
+      else if (!over.length) {
         // On a narrow screen a long line is two or more bubbles, one over another, as the fjord's lines are (order 36: they ran
         // off the screen's edge at 390 wide), clear of a notch on its side.
         const lines = wrapped(words.text, view.cssW - 12 - safe.left - safe.right);
@@ -661,13 +680,18 @@ export function createMaze(host: MazeHost, opts?: { level?: number; steer?: Stee
       }
     } else if (!wordsShown()) words = null;
     if (state.phase === "cursed" && !view.reduced) {
-      // A rust-red frame round the whole view that fades as the curse runs out.
+      // A rust-red frame round the whole view that fades as the curse runs out. Order 64: round what the screen shows of it, its top
+      // at the bar's foot (the sharp canvas is up to an art pixel wider and taller than the screen, so its right and bottom edges were
+      // drawn past the screen's, and its top under the bar: on a phone the frame was one stripe down the left).
       const n = unit();
+      const seen = (v: unknown, most: number) => (typeof v === "number" && v > 0 ? Math.min(most, v) : most);
+      const w = seen(el.clientWidth, view.cssW);
+      const h = seen(el.clientHeight, view.cssH);
       u.fillStyle = `rgba(200, 64, 43, ${(0.85 * (1 - state.phaseSteps / CURSE_STEPS)).toFixed(3)})`;
-      u.fillRect(0, 0, view.cssW, n);
-      u.fillRect(0, view.cssH - n, view.cssW, n);
-      u.fillRect(0, 0, n, view.cssH);
-      u.fillRect(view.cssW - n, 0, n, view.cssH);
+      u.fillRect(0, Math.max(0, Math.round(inset() * n)), w, n);
+      u.fillRect(0, h - n, w, n);
+      u.fillRect(0, 0, n, h);
+      u.fillRect(w - n, 0, n, h);
     }
     if (fade > 0) {
       u.fillStyle = `rgba(5, 5, 12, ${Math.min(1, fade).toFixed(3)})`;

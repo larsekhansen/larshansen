@@ -277,6 +277,8 @@ export interface MazeScreen {
   safe: { left: number; right: number; bottom: number };
   /** Him on the screen, with room round him: the panel keeps off it. */
   him: Rect;
+  /** The cards over the scene (order 64: the card after a level, the level list, a page's own): the panel keeps off them too. */
+  cards?: readonly Rect[];
 }
 
 export interface RavenLayout {
@@ -338,7 +340,7 @@ export function ravenLayout(s: MazeScreen, text: string, measure: (t: string, fo
       const y = region === 0 ? s.top + EDGE : s.h - s.safe.bottom - EDGE - h;
       if (y < s.top + EDGE) continue;
       const box = { x: left, y, w: face + GAP + wordsW, h };
-      if (overlaps(box, s.him)) continue;
+      if (overlaps(box, s.him) || s.cards?.some((c) => overlaps(box, c))) continue;
       return { box, face: { x: left, y: y + Math.floor((h - face) / 2), w: face, h: face }, words: { x: left + face + GAP, y: y + Math.floor((h - wordsH) / 2), w: wordsW, h: wordsH }, lines, size, font, lineH, region };
     }
   }
@@ -421,13 +423,13 @@ export function measured(t: string, font: number) {
  * The panel for the raven's line up now, drawn where it has room clear of him (he is kept clear with a tile and a half round him, the
  * corridors he is about to take): the region it found, for the scene to keep while the line is up, or -1 where it has none and the
  * scene hangs its bubble. `age` steps since the line came up, `left` steps until it goes (null: it stays); `x`, `y` where he is in the
- * world, `bar` the header's height in art pixels, `safe` the screen's safe areas.
+ * world, `bar` the header's height in art pixels, `safe` the screen's safe areas, `cards` the cards over the scene (order 64).
  */
-export function panel(line: RavenLine, text: string, age: number, left: number | null, prefer: number, x: number, y: number, bar: number, safe: { left: number; right: number; bottom: number }): number {
+export function panel(line: RavenLine, text: string, age: number, left: number | null, prefer: number, x: number, y: number, bar: number, safe: { left: number; right: number; bottom: number }, cards: readonly Rect[] = []): number {
   const u = unit();
   const room = 24;
   const him = { x: sx(x - room), y: sy(y - room - 8), w: 2 * room * u, h: (2 * room + 8) * u };
-  const l = ravenLayout({ w: view.cssW, h: view.cssH, u, top: bar * u, safe, him }, text, measured, prefer);
+  const l = ravenLayout({ w: view.cssW, h: view.cssH, u, top: bar * u, safe, him, cards }, text, measured, prefer);
   if (!l) return -1;
   drawRavenPanel(l, line, age, left);
   return l.region;
