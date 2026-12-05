@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 64: the mound walked, a tree that pops, and a shorter roadmap
+
+**Order 64, the mound walked, a tree that pops, and a shorter roadmap**
+(`orders/64-the-mound-walked.md`), reviewed, merged and live (PR #112). No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy
+behaviour or word. The maze's own page walked once as a first-time player on a phone meets it, and
+the mound inside this page at the same places (`apps/viking/tools/review/o64/walk.md`); mended by
+drawing: the raven's words were drawn under the card after a level, the level list and the own
+page's finish card, cut at their edges (they keep clear of a card now); a curse's rust-red frame
+was drawn past the screen's right and bottom edges and under the bar (round what the screen shows
+now). Akerselva's bank trees up a fall no longer go from the screen as the fall's edge passes under
+them: such a tree stands on the lower terrace behind the fall's edge (ADR 0047 amended), held by the
+frame test's walk. This roadmap made short; the past rounds moved to [`history.md`](history.md).
+Each item with its measures: `apps/viking/tools/review/o64/after.md`.
+
+What it left: `apps/viking/tools/review/o64/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 63: one walk through all of it, and a short page for Lars
 
 **Order 63, one walk through all of it, and a short page for Lars** (`orders/63-one-walk.md`; ADRs 0043, 0047 and 0051 amended), reviewed,
