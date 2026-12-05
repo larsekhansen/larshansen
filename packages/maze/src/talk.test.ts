@@ -122,6 +122,22 @@ describe("where the panel stands", () => {
     expect(ravenLayout(s, text, measure)!.region).toBe(0);
     expect(ravenLayout(s, text, measure, 1)!.region).toBe(1);
   });
+
+  test("never under a card (order 64): with the card after a level or the level list over the scene it takes the place clear of it, or none", () => {
+    for (const [w, h] of SIZES)
+      for (const safe of SAFES) {
+        const him = { x: w / 2 - 40, y: h / 2 - 45, w: 80, h: 90 };
+        // A card as the maze's stylesheets place one: across the middle, from 16 % of the screen down.
+        for (const card of [{ x: w / 2 - 100, y: h * 0.16, w: 200, h: 230 }, { x: 18, y: h * 0.18, w: w - 36, h: h * 0.6 }])
+          for (const line of LINES) {
+            const l = ravenLayout({ ...screen(w, h, safe, him), cards: [card] }, strings("en")[line], measure);
+            if (l) expect(overlaps(l.box, card)).toBe(false);
+          }
+      }
+    // Upright, a card under the bar sends the panel to the foot.
+    const s = screen(390, 844, SAFES[0], { x: 155, y: 400, w: 80, h: 90 });
+    expect(ravenLayout({ ...s, cards: [{ x: 31, y: 105, w: 198, h: 230 }] }, strings("en").feather, measure)!.region).toBe(1);
+  });
 });
 
 describe("with reduced motion", () => {

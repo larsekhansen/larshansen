@@ -124,3 +124,14 @@ its head, in both pages that host the maze (`packages/maze/src/talk.ts`; order 4
   bubble again.
 - **Cost**: the maze page's first script 31.86 to 32.08 kB gzipped (as vite measures it) (the scene's lazy import, its readiness and the lines by key); the
   portraits and the panel 3.2 kB gzipped in their own file in both pages; the viking page's first script is unchanged by it.
+
+## Amended 5 December 2026 by order 64: the raven's panel keeps clear of a card
+
+Walking the maze's own page as a phone meets it (`apps/viking/tools/review/o64/walk.md`): the card after a level, the level list and the
+own page's finish card are the page's, over the scene, and the raven's panel (or its bubble) was drawn under them, its portrait and the
+end of its words peeping out round a card's edges, a sentence cut in the middle (on its side in both pages, upright on the maze's own
+page, where the portrait is larger). Now the panel keeps clear of every card over the scene as it keeps clear of him (`ravenLayout`'s
+`cards`, read from the page's `.card` elements each frame the raven speaks): the place it found while it still fits, else the other;
+where neither is clear it is not drawn until the card goes (the card after a level says the raven's last line itself; the level list
+holds the game still, so the line is there again when it closes). No word changed and none is said at another time. Held by
+`packages/maze/src/talk.test.ts` (never under a card at four sizes and every notch).

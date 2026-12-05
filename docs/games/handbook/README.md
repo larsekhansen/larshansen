@@ -17,7 +17,8 @@ This folder holds what the handover does not: what the planner knew and never wr
 | [`start-here.md`](start-here.md) | Ten minutes: what the project is, how it is run, what state it is in, what to do first |
 | [`from-a-phone.md`](from-a-phone.md) | Carrying on from a terminal over ssh (order 59): what to read, the checks and how long they take, the live build's name, looking at a picture with no screen, what is safe to delete |
 | [`conversations.md`](conversations.md) | What Lars said, in his words, and what came of each thing: chosen, not chosen, still open |
-| [`roadmap.md`](roadmap.md) | What is being built, what is planned next, the backlog, and the questions waiting for Lars |
+| [`roadmap.md`](roadmap.md) | What is being built, what is still open (one list), the backlog, and the questions waiting for Lars |
+| [`history.md`](history.md) | What each round since order 26 did and what it left, newest first, and the viking suite's time order by order (order 64: moved from the roadmap) |
 | [`playbook.md`](playbook.md) | How to run one round from order to live site, with the commands |
 | [`lessons.md`](lessons.md) | What went wrong, what the planner got wrong, and what to do differently |
 | [`resources.md`](resources.md) | Tools, debug addresses, pages published for Lars, reference games, where files live on the Pi |
@@ -28,5 +29,5 @@ Reading order for a new session: `CLAUDE.md` at the root, then `start-here.md`, 
 [`../../adr/`](../../adr/README.md); the orders in [`../orders/`](../orders/).
 
 Keep it true. `roadmap.md` and `conversations.md` go stale fastest: change them in the same
-change that makes them wrong. Privacy (ADR 0014) holds here as everywhere: no street addresses,
+change that makes them wrong. A merged round's paragraphs go to the top of `history.md`. Privacy (ADR 0014) holds here as everywhere: no street addresses,
 nothing about a wedding.

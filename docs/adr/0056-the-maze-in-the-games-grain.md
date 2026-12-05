@@ -115,3 +115,13 @@ looked at the mound, the map and the cards by order 51's method (`apps/viking/to
 
 The rules did not change: the maze's 18 runs' fingerprints and its ghosts are identical with `origin/main`'s
 (`apps/viking/tools/review/o57/after.md`).
+
+## Amended by order 64 (5 December 2026): the curse's frame round what the screen shows
+
+The rust-red frame round the view while the curse has him was drawn at the sharp canvas's edges, which reach up to an art pixel past
+the screen's right and bottom (the view is a whole number of art pixels, one more than fills the screen) and under the header at the
+top: on a phone it was one stripe down the left edge, in both pages. Now it goes round what the screen shows of the stage, its top at
+the header's foot. Not drawn with reduced motion, as before. Order 64 walked the maze's own page once as a first-time player on a phone
+and the mound inside the viking page at the same places (`apps/viking/tools/review/o64/walk.md`); where the two pages differ, each
+difference is one this record and its amendments chose (the view's width, the bar, the lines for the page without the fjord, the
+finish card). The rules did not change: the maze's runs and ghosts are identical with `origin/main`'s.

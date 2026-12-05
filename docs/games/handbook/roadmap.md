@@ -1,520 +1,73 @@
 # Roadmap
 
-As of 5 December 2026: order 63 reviewed, merged and live (PR #111). Change this file in the same change that makes it wrong.
+As of 5 December 2026: order 64 reviewed, merged and live (PR #112).
+Change this file in the same change that makes it wrong. What each round did and what it left,
+newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 5 December 2026 |
-| Last live | Order 63, one walk through all of it, PR #111 (reviewed and merged on 5 December); before it orders 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 64, the mound walked, PR #112 (reviewed and merged on 6 December); before it orders 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 3 % used when order 63 was reviewed on 5 December, just after the reset (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 7 % used when order 64 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 63, one walk through all of it, and a short page for Lars** (`orders/63-one-walk.md`; ADRs 0043, 0047 and 0051 amended), reviewed,
-merged and live (PR #111). No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or
-word. The whole game walked once as a first-time player on a phone meets it (every level's route at 390 x 844 and 844 x 390 under its own
-sky and by day, the encore to its end at four sizes, the opening card, the map, every card and ending, the mound, reduced motion, Norwegian,
-every bird at rest at four times: `apps/viking/tools/review/o63/walk.md`), looking for where two orders' work meets; five places mended by
-drawing, each by the rule of the order that made it: Akerselva's bank trees on the lower terraces stood in the sky (each on the terrace
-where its layer shows it now); Korketrekkeren's dusk under the trees and Østensjøvannet's mist were curtains through the tall sky and the
-ground upright (drawn over what they cover now); Slottet's pigeons on the palace square were behind the crowd's held flags (the crowd's
-`FLAGLESS` rule); Akershus's stair tower was a white shaft in the ward (its foot stone, as its neighbours'). `for-lars.md` opens with ten
-things for ten minutes; the walk through the game is "If you have an hour"; every block checked against the game; HANDOVER and start-here
-read once and corrected. Each item, done or not, with its measures: `apps/viking/tools/review/o63/after.md`.
-
-**Order 62, everything a thumb can press** (`orders/62-everything-a-thumb-can-press.md`; ADR 0043 amended), reviewed and merged on 2 December
-(PR #110); nothing else is in flight. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. Every
-element that answers a tap or a press, in both pages, measured as the browser hits it (`apps/viking/tools/words.ts --what=targets`: each
-pixel of a target asked which element answers there) at five phone sizes, both languages, with and without a notch (`o62/before.md`,
-worst first with a picture of each): order 61's three (the maze's own sound off the screen at its fifth and seventh levels at 360 px and
-in the notch on its side, the mound's level a 35 x 18 target, the run's row gaps), and targets over the screen's top or into the notch,
-the mound's level under its way out at 360 px, the own page's link over its level, the level list's Close over its first row, the rune
-slots over the map's sound under 390 px and the run's row over the links on its side (both from order 61's layouts). Mended in both
-pages' stylesheets and the maze's panel, the planner's call for what moves (`conversations.md`): on its side the run over the links; the
-runes 8 px lower under 390 px; the mound's level beside its way out, 56 x 46 px to the touch; the own page's sound at the top right
-upright and its level first; the list's rows clear of Close; boxes square to the touch. The run's row gaps kept (closing them moves every
-upright level's sky). Held by the bar's model (every target's place) and the frame test (`PLANT=push` fails). The maze's three unreached
-lines staged and measured: no fault. Each item, done or not, with its measures: `apps/viking/tools/review/o62/after.md`.
-
-**Order 61, the bar on small phones, and the words order 60 did not reach** (`orders/61-the-bar-on-small-phones.md`; ADR 0043 amended),
-reviewed and merged on 2 December (PR #109); nothing else is in flight. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement,
-enemy behaviour or word. The top bar measured in every state a player meets it, at five phone sizes and 932 x 430, in both languages,
-with and without a notch (`apps/viking/tools/words.ts --what=bars`; the table in `o61/before.md`): during a level it is within a fifth of
-an upright screen and a quarter of one on its side but for the notch's own height (132 px at 360 x 640 with a notch); on the line map and
-on a card, where the site's links are whole, the links wrapped into two rows (three on its side) and the bar took 24 to 42 % of the
-screen. Lower, by the planner's call for the targets that move (`conversations.md`): upright from 390 px the links share one row
-(204 to 140 px at 390 x 844, 251 to 187 with a notch); under 390 px on the map the lives, the gold and the sound beside the name and the
-links under the runes (204 to 175, 251 to 222); on its side the run under the links where it has no room beside them (97 or 159 to 69).
-During a level nothing moved. A model of the bar from the stylesheets (`render/barmodel.ts`) agrees with the browser at every size and
-state, and the frame test and the map's test hold the bar's height by it (`PLANT=wrap` fails). Every card in both pages and the maze's
-later lines measured, and line 2's levels at a first visit: a level's card, line 2's ending and the encore's put their button under the
-fold at 667 x 375 with a notch (mended with the bar); the maze's own page's level list and card stood under its bar with a notch
-(mended). Each item, done or not, with its measures: `apps/viking/tools/review/o61/after.md`.
-
-**Order 60, every word on the screen** (`orders/60-every-word-on-the-screen.md`; ADRs 0043 and 0052 amended), reviewed and merged on 1 December (PR #108);
-nothing else is in flight. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. Every word
-the game shows in play put on the screen at five phone sizes, in both languages, with and without a notch, and measured
-(`apps/viking/tools/words.ts`; the list in `o60/before.md`); from the worst: a line too wide for the screen broken into lines that fit,
-never inside a word, at a sentence's end where it can (22 sign lines ran off the right edge upright, Gamle Oslo's first, found in order 59,
-among them); words whose top line stood under the bar (the map's mound and shut stations under its tall bar; every level's signs on a
-short phone on its side, where the pad lifts him) lowered over his head or put beside him; a boss's words the screen's edge slid over him
-or under the pad put where they are clear; the place's name off a bubble; the bar's sound button out of the notch at 667 x 375; all of it
-held by the pad's test's walk (`game/frame.test.ts`) and `render/say.test.ts`. The encore's crowd on a low jetty; `?debug&x` over water
-(Nordmarka's pools) puts him on the nearest ground. Each item, done or not, with its measures: `apps/viking/tools/review/o60/after.md`.
-
-**Order 59, ready for Lars** (`orders/59-ready-for-lars.md`; ADR 0052 amended), reviewed and merged on 1 December (PR #107); nothing else is in flight.
-No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. The kids who never throw along
-Holmenkollen's and Gamle Oslo's routes: only the routes (each meets its kid between beats); for a player they throw, but Holmenkollen's kid
-under the jump throws nothing that leaves its hand (since order 10), a fault kept until Lars says (`game/faults.test.ts`, its one-line mend
-beside it; question 9 in `for-lars.md`). An address under every question in `for-lars.md`, each opened against a build as a phone opens it
-and checked (`apps/viking/tools/links.ts`; `?debug&untold`). The tools' debts: the review scripts read no session's scratch path, the front
-page's references from disk, `handbook/from-a-phone.md`. The encore by order 51's method (`o59/before.md`): a still crowd of Oslo under the
-stage, velvet, sequins and chrome on the stage, the park's trees, the ruin's wall and Bjørvika's towers redrawn. Each item, done or not,
-with its measures: `apps/viking/tools/review/o59/after.md`.
-
-**Order 58, the upright leftovers** (`orders/58-the-upright-leftovers.md`; ADR 0043 amended), reviewed and merged on 1 December (PR #106);
-nothing else is in flight. Drawing only: no route, box, speed, timing, heart, coin, door, enemy placement or word changed. Order 46's upright table marked
-again as the game stood after order 57 (`apps/viking/tools/review/o58/before.md`), counting every plain row over his head and under his feet
-as well as the longest run, and from the worst: under Østensjøvannet's lake its old mud in the island's own bands past the map's foot (the
-kit's repeated bed tile read as deep water); under Gamlebyen's old town the medieval town's layer (a buried course of fieldstones, a pile);
-fair-weather clouds high over him by day (Slottet, Langkaia from feel's file, Vigelandsparken, Akerselva, Akershus, Rådhuset, Bygdøy) and lit
-from below at evening (Korketrekkeren, Bjørvika); snow falling behind the lane upright wherever the sky snows, still with reduced motion; a
-few stars under Nordmarka's dark; Akershus's hoist on a frame of oak in the moat. The upright test holds each place filled. Each item, done or
-not, with its measures: `apps/viking/tools/review/o58/after.md`.
-
-**Order 57, the mound, the map and the cards** (`orders/57-the-mound-the-map-the-cards.md`; ADRs 0015, 0051 and 0056 amended), reviewed and
-merged on 1 December (PR #105); nothing else is in flight. Drawing only: no route, wall, box, speed, timing, heart, coin, door, key, enemy placement or
-word changed, in the levels or in the maze. The three places orders 51 to 56 had not looked at, on one table by order 51's method
-(`apps/viking/tools/review/o57/before.md`), and from the top: the mound's hill its own dark earth with stones and roots, running on past the
-map's edge to the screen's (it was the kit's near-black, which the night's tint made a navy field, round a band of the void's flat black);
-the mound on the map an old barrow (turf lit on its left flank, a passage of slabs held by iron cramps, standing stones, a rune), the
-branch's embankments turf and earth, the dip's ground going down upright; the rotten floor's slabs soft old stone with their cracks first
-(rotten boards tried: they hid the cracks); the longship at anchor drawn as Gamlebyen's; the gate to line 2 a plywood hoarding; the torches as
-fire; every card in the viking page and on the maze's own a panel in the game's grain, drawn inside its own box so nothing in it moved (every
-target and card measured the same). A sliding wall's groove redrawn as its own stone and kept as it was: it read as wall where he may walk.
-Each item, done or not, with its measures: `apps/viking/tools/review/o57/after.md`.
-
-**Order 56, loose ends, and one page for Lars** (`orders/56-loose-ends.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #104);
-nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, coin, door, enemy placement or word changed. What orders 54 and 55
-left: a test that no answer rests within a tile of a coin, a thing to take, a door's or a bench's mark or an enemy where it starts
-(`alive/answers.test.ts`; ten birds moved, among them order 55's own, and Slottet's crowd lifts no flag there, `clearOf`); Holmenkollen's
-prints a staggered trail that fades after four seconds, looked at upright and on its side; a gull on Bjørvika's site fence (Stortinget's
-newspaper page built, looked at and left out: a sliver at a phone's size); the suite's company cost found (the light census, drawing every
-scene through its stand-in canvases on the suite's thread, made every file after it slower, the reduced-motion test by about 10 s) and
-mended at the root (the census in workers of its own); and [`for-lars.md`](for-lars.md), the one page Lars reads when he is back. Each item,
-done or not, with its measures: `apps/viking/tools/review/o56/after.md`.
-
-**Order 55, a second look, and the rest of the answers** (`orders/55-a-second-look.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #103);
-nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything orders 51 to 54
-drew looked at again in place at 390 x 844 and 844 x 390, by day and under each level's sky (`apps/viking/tools/review/o55/second-look.md`):
-Holmenkollen's prints (a dent in the snow's shadow blue), Vigelandsparken's petals (two pixels, four a bed, in the bed's mid pink), the stall's
-stockfish (pale fish with a head) and Rådhuset's bells (a shine of worn bronze) mended; Nordmarka's rings on the bog taken out (not seen at
-all); with reduced motion a flock drawn once in the air, then gone. The rest of the answers, by order 54's rules: Akershus's walls to the keep
-(a fourth flock of jackdaws, grass on three wall walks), Østensjøvannet (its reeds part as he walks through them; a mallard drake and duck
-paddle off from under the second bird hide), Ekeberg (long grass on the hill; a blackbird in the steel ring), Akerselva (plants on its banks;
-pigeons on Hjula veveri's sills), Slottet (the crowd lifts its flags as he passes; pigeons on the palace square), Langkaia (gulls on two of the
-quay's bollards, wholly in feel's file); Bjørvika, Stortinget and the encore given none, with why. Each item, done or not, with its measures:
-`apps/viking/tools/review/o55/after.md`.
-
-**Order 54, what answers him** (`orders/54-what-answers-him.md`; ADR 0051 amended), reviewed and merged on 30 November (PR #102);
-nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Lars's standing word, its
-other half ("interaction, fit"): what in each level answers him and what lives by itself, looked at by drawing every path along each route with
-the clock running and him moved (`apps/viking/tools/review/o54/before.md`); the poorest given small answers of their own from the props kit
-(`alive/answers.ts`), worked out every step from the play by feel's step and never writing it: snow off Holmenkollen's spruces and the old
-spruce's branches and his footprints in its path's snow; jackdaws off Akershus's merlons and grass in its joints and ward; powder off
-Korketrekkeren's bank and coal tits on its old fence; petals off Vigelandsparken's roses and sparrows on its hedge; Nordmarka's ferns in his
-headlamp and rings on its bog; Rådhuset's sparrows on its lamps and promenade (rings on its harbour tried and taken out: they did not read); Bygdøy's rope barriers round the ship;
-Gamlebyen's weeds. Still or a single change with reduced motion; no sound. Each item, done or not, with its measures:
-`apps/viking/tools/review/o54/after.md`.
-
-**Order 53, the places still drawn in rectangles** (`orders/53-the-places-in-rectangles.md`; ADR 0051 amended), reviewed and merged on
-30 November (PR #101); nothing else is in flight. Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or
-word changed. What order 52's table still marked 2 for being rectangles beside neighbours drawn per pixel, redrawn as pieces kept and copied while
-on the screen from the props kit's new building parts (`alive/building.ts`: walls of plaster, brick, cut stone and concrete; framed, round-headed and
-iron windows; arches, hoods, cornices, columns, a pediment, a balustrade; a mill chimney; a statue, a plain bronze figure on a plinth): Slottet's
-Stortinget (the round hall under its dome), the theatre (paired columns, a pediment, two statues of nobody) and the University (an Ionic portico
-between its wings); all of Akerselva but the wheel and the logs (Nydalen's glass hall, Myrens verksted, the chimneys, the dam, the silo and mill
-house, Hjula veveri, Runesmia, the footbridges, the flume, Aamodt bru, Vaterland's houses, whose roofs and the mill house's had been drawn upside
-down); Bygdøy's halls and boathouses; Rådhuset's ferry terminal; Ekeberg's trestle and stone gate; Korketrekkeren's gap and Midtstuen's shelter;
-Vigelandsparken's rose beds and hedge. Each item, done or not, with its measures: `apps/viking/tools/review/o53/after.md`.
-
-**Order 52, the palace, and the rest of the plain things** (`orders/52-the-palace-and-the-rest.md`; ADR 0051 and 0044 amended), reviewed and merged
-on 29 November (PR #100). Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed.
-What order 51 left at 2, redrawn as pieces kept and copied while on the screen: Slottet's palace as the building it is (pale yellow plaster lit
-from the top left, pavilions and the middle standing forward, a rusticated ground floor, framed windows, the cornices, the portico's columns and
-great door, the giant order over the balcony and the pediment with the flagpole on its apex, a low slate roof; every ledge where it was), the
-square in front gravel with two lamp posts, the eight town houses and the hotel on the corner each its own house (no two neighbours alike, no
-names); Holmenkollen's tower (a steel frame with a glazed room on top and snow on its girders), the start hut, the inrun on its braced truss and a
-judges' box; Rådhuset's bells in bronze, sized by their notes, with their yokes and clappers; Stortinget's trains in a livery of the game's own,
-one piece each under a clip, with a destination board (DEPOT, EKEBERG) and no line's number; the riveter's bolt, the slinger's stone, the
-squirrel's cone and the brown cheese. Each item, done or not, with its measures: `apps/viking/tools/review/o52/after.md`.
-
-**Order 51, the plainest things** (`orders/51-the-plainest-things.md`; ADR 0051 and 0043 amended), reviewed, merged and live (PR #99, 29 November). Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. Everything drawn looked
-at once on one table (`apps/viking/tools/review/o51/before.md`: the figures' 129 sheets, and every level's own set pieces in place at 390 x 844
-by day and under its sky), marked and ranked; from the top, as pieces kept and copied or a figure's own frames: Gamlebyen's stave-built
-market hall and stall (the props kit's dragon heads on its ridge) and its two longships at the quay, Vigeland's fountain's six giants,
-Nordmarka's moose, the snow plough parked under its snow (its fleet number now the right way round facing left), Ekeberg's eight
-sculptures and Ekebergrestauranten, Akershus castle's buildings, stair tower and hoist, Østensjøvannet's nest rocks. The props kit has
-`silhouette` and `sculpt` (a figure or a boulder lit from the top left by its own outline). The opening card's button keeps to its foot
-upright on a short phone with a notch (ADR 0043 amended). Each item, done or not, with its measures: `apps/viking/tools/review/o51/after.md`.
-
-**Order 50, steady glows, and small things found** (`orders/50-steady-glows.md`; ADR 0050 and 0043 amended), reviewed, merged and live (PR #98, 29 November). Drawing only: no route, box, frame count, speed, timing, heart, enemy placement or word changed. After dark
-every invader's glow keeps one colour through its beat (it was each frame's commonest neon, so the gulls', the crows', the salmon's,
-Nordmarka's squirrel's, the sledgers', the braziers', the nesting gull's, the plough's and Loki's jaws' glows changed with the frame, with
-reduced motion too): a drawing asks for its glow, its glamour colour or its own light, held by `alive/natural.test.ts`, the palette test's
-walk and `levels/encore.test.ts`; `tools/glance/glows.ts` lists every glow and every light. `render/night.test.ts`'s neighbour mended at its
-root (the palette test left its stand-in's outlines noted for the glow). Frognerseteren's dragon heads redrawn: they read as birds on poles.
-The opening card's button always in reach on a phone on its side (the planner's call, `conversations.md`). Each item, done or not, with its
-measures: `apps/viking/tools/review/o50/after.md`.
-
-**Order 49, the tame glamours** (`orders/49-the-tame-glamours.md`; ADR 0058 amended), reviewed, merged and live (PR #97, 29 November). Drawing only:
-no route, box, frame count, speed, timing, heart, enemy placement or word changed. The four looks order 48's test named given a glamour of
-Loki's own: the fox his wig (teased magenta, his lime streak, a pink mullet), a dyed tail tip and lime leg warmers; the cat a leopard in his
-jacket's print; the wasp, still amber and black, lit lime wings, deely boppers, a neon sting and lime leg warmers; the
-ring-throwers a lime feather boa flung as they wind up. The test counts a look's own pixels (the ring-throwers' 14 % was their pedestal) in
-every level and names no look. Langkaia's glamour louder from feel's file, the first script unchanged: LOKI in neon on a billboard on stilts
-on the Opera's roof, the saunas' cabins in neon. Order 48's drawing looked at again on a phone: all holds. Each item, done or not, with its
-measures: `apps/viking/tools/review/o49/after.md`.
-
-**Order 48, the dichotomy, seen** (`orders/48-the-dichotomy.md`; ADR 0058 and 0057 amended), reviewed, merged and live (PR #96, 28 November). Nothing else is in flight. Lars's sentence of 28 November made visible in the levels by drawing (no difficulty, route, box, timing or word
-changed): every level looked at against it, glammed and natural, marked and ranked (`apps/viking/tools/review/o48/before.md`); from the top,
-Stortinget quietened (fewer signs, muted colour), Frognerseteren's dragon style and skis, the encore's stage in sequins and a marquee of
-bulbs while the glamour is on, Holmenkollen's enamel name board and skis; Slottet's balloon cart redrawn and the crowd's flags kept off it;
-the maze's raven with its face beside its words; the characters' marks (his knit band and rivets, the troll's stone and spruce, the plough's
-fleet number and marker rod, the serpent's barnacles and kelp); glammed and natural held apart by a test. Each item, done or not, with its
-measures: `o48/after.md`.
-
-**Order 47, what Lars said the second time** (`orders/47-what-lars-said-second.md`; ADR 0057 and 0058, 0052 and 0055 amended), reviewed, merged and live (PR #95, 28 November). Nothing else is in flight. Lars's answers of 28 November (`conversations.md`, word for word, with the planner's
-reading): the plough beaten at Gamle Oslo as he wrote it; Holmenkollen's mountain hare and enemies of the place's own (a balloon seller's cart
-at Slottet, a forklift at Bjørvika, a commuter's bicycle at Stortinget), each in its look's box and behaviour (`drawAs`, so the run files are
-byte-identical); Sagene kirke's spire copper and Paulus kirke's slate; faces when they talk (ADR 0057): Loki's portrait in six expressions at
-four stages and the hero's in four beside his words at the encore, under the stage's floor or under the bar, never over the pad, a notch or
-the play; two marks from the portrait on his figure; the theme written down (ADR 0058, DESIGN's "Calm Oslo, loud glamour"). Each item, done
-or not, with its measures: `apps/viking/tools/review/o47/after.md`. **The planner has written plans (not builds) for** the city along Oslo's
-real streets and station names, the front page as a home with a door for each project, and the runes: [`plans-28-nov.md`](plans-28-nov.md). Nothing of those is decided and nothing of them is built until Lars says so; the walks in it are from memory and wait for his corrections and a check on a map.
-
-**Order 46, the rest of the upright phone, and a second look at the dark below** (`orders/46-the-rest-upright.md`, ADR 0043 amended), reviewed, merged and live (PR #94, 25 November). Nothing else is in flight. The ground under him upright goes down in its own material's tones, not into a near-black: of three
-tries shown side by side for each material (what stood, the band ending at its material's darkest ramp step, the darkening lower in broader layers)
-the first, for all (the planner's call, `conversations.md`): snow to packed blue-grey snow and rock, earth to dark wet earth, stone to its shaded
-courses, marble to its shadowed grey, water to a deep teal with its depth strips; the pad's buttons hold order 41's measures over it. Upright the sky
-reaches its horizon's colour at his row (the kit takes the row, its default unchanged; the front page 28 of 28). Rådhuset, Bygdøy, Østensjøvannet,
-Bjørvika and the encore filled; Nordmarka, Stortinget and the maps right as they are. Ekeberg's fjord far below the viewpoint (islands, a ferry's
-wake held still, the far shore's point), Gamlebyen's harbour at the prow (depth strips, a mooring; its dawn sky carried up the tall screen, where
-the night stood over it with an edge) and the encore's water mirror (the stage upside down, faintly) given what is there; `render/upright.test.ts`
-names no place. Each item, done or not, with its measures: `o46/after.md`.
-
-**Order 45, the upright phone** (`orders/45-the-upright-phone.md`, ADR 0043 and 0042 amended), reviewed, merged and live (PR #93, 25 November). Nothing else is in flight.
-Every level, the encore and both maps looked at on a phone held upright as a phone shows it (a pixel ratio of 3: 293 x 634 art pixels at 390 x 844,
-where earlier pictures at a ratio of 1 showed a third more), at five places and swept along each route with the canvases read row by row
-(`apps/viking/tools/review/o45/before.md`): about 40 % plain sky over a strip of far view and street, 45 % ground of one material. The planner's call
-(`conversations.md`): where he stands kept; the far layers rise with him upright as on a wide screen (`climbed`), so Akershus's and Rådhuset's
-landmarks stand at his eye from the walls and towers. Upright only, by drawing (`alive/upright.ts`): ten levels' tall sky (the air thick toward the
-horizon, high streaks, far clouds, a winter's cover, stars thinning, the northern lights' curtains, far birds, a plane's trail) and the ground under
-him going down in layers into its own dark with stones, roots or an old pipe; a pit's foot dark. Held by `render/upright.test.ts`. Each item, done or
-not, with its measures: `o45/after.md`.
-
-**Order 44, the rest of the far view** (`orders/44-the-rest-of-the-far-view.md`, ADR 0044 and 0047 amended), reviewed, merged and live (PR #92, 24 November). Nothing else is in flight. The places order 43 could not look up were given by the planner from his own knowledge of Oslo (not looked up; they wait for Lars,
-`conversations.md`) and order 43's table finished, drawing only: the jump seen from the town with the TV tower above and behind it, a little to its
-right (Vigelandsparken mended, Bygdøy's added, Slottet's floating line made the ridge); Akerselva (Grefsenkollen without its tower, Sagene kirke and
-Paulus kirke once each); Gamle Oslo (Kampen kirke once, the Barcode and the slab by the station, Ekeberg's hillside, as the line map has them);
-Østensjøvannet (reed beds, the ridge's blocks lit, Østmarka's line); Korketrekkeren (the TV tower at the top, one opening onto the town's lights and
-the fjord's islands); Langkaia (Hovedøya, Lindøya, Ekeberg, in `feel`'s file); the encore (Ekeberg behind the towers). The far-colour test walks the
-map and holds that no far layer draws differently under another sky. Each item, done or not, with its measures: `apps/viking/tools/review/o44/after.md`.
-
-**Order 43, the far view, an ode to Oslo** (`orders/43-the-far-view.md`, ADR 0044 and 0047 amended), reviewed, merged and live (PR #91, 24 November).
-Lars, 22 November: "It's more of an ode to Oslo." Every level's far view, the encore's and the line map's on one table (`apps/viking/tools/review/o43/before.md`:
-what stands in it, what a person who knows Oslo looks for from there and whether it is there, repeats, the sky, its colours against every role, a mark);
-the four 3s and the first 2 redrawn with a brush for the far view (`alive/far.ts`: a silhouette painted once in its material's tones, copied, its windows
-lit after dusk): Rådhuset (Akershus to the east, Aker Brygge and Tjuvholmen to the west, Hovedøya, the far layers rising up the towers), Akershus (the
-Opera, the Barcode and MUNCH to the east, Rådhuset to the west, Hovedøya), Bygdøy (the woods open by the water onto Holmenkollen's jump, Rådhuset and
-Akershus), Vigelandsparken (the trees stand back round the Monolith's plateau onto the ridge with the jump and the TV tower) and Holmenkollen (Rådhuset
-once, islands); every far colour held off the warning red, the paint and every role under every sky (`render/warning.test.ts`). Drawing only. Each item,
-done or not, with its measures: `o43/after.md`.
-
-**Order 42, room, and the edges of the screen** (`orders/42-room-and-edges.md`, ADR 0035, 0043 and 0053 amended), reviewed, merged and live
-(PR #90, 24 November). Nothing else is in flight. The first script from 58.65 to 55.80 kB gzipped (item 1 alone 55.70) with nothing a player sees changed: what only later files use
-moved into files that already existed (`o42/before.md` has the first script's modules on a table, each with what needs it), the dead plain carrier and
-ledge out; a card's foot off the home bar's strip, the maze's list kept on the screen on its own page, the opening card holding the map's plate back and
-the pad hidden under it, the map's boards kept clear of the pad's bottom row and of a notch at the line's start; every screen kind looked at again at the four
-phone sizes with a notch; a thin line of the game's dark round the page's speech bubbles; the "!" three pixels wide with a two-pixel dot. Each item, done or not, with its measures:
-`o42/after.md`.
-
-**Order 41, the screens between, and the last weak tells** (`orders/41-the-screens-between.md`, ADR 0044 amended), reviewed, merged and live
-(PR #89, 24 November). Nothing else is in flight. Every screen that is not a level on one table (`apps/viking/tools/review/o41/before.md`: the line map, every card, what is drawn
-over a level, the maze's own screens, at both sizes, in both languages, with touch and a pretended notch and with a mouse) and from the top of its
-ranking redrawn: a pressed pad control darker with a white ring (it went white and vanished over snow or white marble), a heart lost hollow, a dimmed
-control with its edge in dashes, the boards under the map's stations in rows so none meets another, a padlock on a shut station, the "!" clear of the
-head it stands over, the edge arrow off a notch, the bar's skilling and gold and a level's card's counts drawn as the game draws them; the four tells
-order 40 left (the welder's sparks, Bjørvika's gust, Gamlebyen's sinking stone, the heron); the rune's stone a pale rim on its lit side after dusk (the
-planner's call). Each item, done or not, with its measures: `o41/after.md`.
-
-**Order 40, what he takes, and what warns** (`orders/40-what-he-takes-and-what-warns.md`, ADR 0044 amended), reviewed, merged and live
-(PR #88, 23 November). Nothing else is in flight. What order 39 left: after dusk a line of the level's dark round what he takes (the planner's call; the maze's rule; every
-skilling, cheese and bracteate met after dusk 31.6 or more off what is round it); every tell in order 39's table ranked in place by size,
-contrast and how long it stands (`apps/viking/tools/review/o40/tells.tsv`), and the four weakest made to read by drawing only (the track rat's
-snout over the third rail's cover, a closing wall's stones at Gamlebyen, the water stirring round a lily pad or a bundle about to sink, a gust's
-streaks at Ekeberg), held to a size by `render/tells.test.ts`; of the eight figures left at mark 2, five redrawn (the stove pipe, the pontoons,
-the post, Slottet's balusters, Akershus's fire baskets) and the track rat by its tell, the ski pole and the tube railing left with reasons. Each
-item, done or not, with its measures: `o40/after.md`.
-
-**Order 39, the rest of the table** (`orders/39-the-rest-of-the-table.md`, ADR 0040 amended), reviewed, merged and live
-(PR #87, 23 November). Nothing else is in flight. What order 38 left: the bishop's guard (a kettle hat, the halberd's blade), the coot (its white in the pale, which the glamour does not
-touch), the squirrel (a plume of a tail, tufted ears, the cone it throws in its paws) and the mound-dweller (folds, a hand) redrawn; with reduced
-motion the jumpers' tells held still (they showed nothing), every other tell checked with motion and without (the table in
-`apps/viking/tools/review/o39/after.md`); every boss state, carrier, thrown thing and pickup photographed in place and measured against what is
-round it (`o39/before.md`, `rim.tsv`, `props.tsv`), what is thrown given a pixel of the dark between its outline and its own glow after dusk;
-order 38's marks kept honest (no 3s, each 2 named). Drawing only. Each item, done or not, with its measures: `o39/after.md`.
-
-**Order 38, a third look, with every figure on one table** (`orders/38-a-third-look.md`, ADR 0046 amended), live (PR #86). Lars's standing wish ("keep looking for more assets that should have increased details"): every one of the 119 figures
-looked at on its sheet and every enemy in place at phone size, glammed and natural (`?debug&natural`), marked 1 to 3 and ranked
-(`apps/viking/tools/review/o38/before.md`); the worst redrawn (the e-scooter as a hire scooter; the gull, the crow and Stortinget's pigeon on
-the wing, each beating through shapes; the salmon's water breaking; the maze's raven and mound-dweller with faces), the wasp's beat touched
-up; the flyers' beat and every level's silhouettes held by a test; the figures' sheets leave what a look draws plain without an outline.
-Drawing only: no box, speed, timing, route or word changed. Each item, done or not, with its measures: `apps/viking/tools/review/o38/after.md`.
-
-**Order 37, up and down in the mound, and the phone's notch** (`orders/37-up-and-down-in-the-mound.md`, ADR 0056 and 0043 amended), live
-(PR #85). What order 36 left and idea 4: in the maze his back going up a corridor and his face coming down one
-(the kit's `himviews.ts`, four run frames at the side run's rhythm), which drawing shows a little sticky (`maze/heading.ts`), his ghost's run by
-distance; the maze's reduced-motion test draws the scene itself through a curse, a level's end and its card; the maze page's checking aids and
-synth out of its first script (34.40 to 31.93 kB, the aim of 31 missed by 0.9 with his views in it); a pretended notch (`?debug&safe`) and live
-frames (`?debug&live`) in the harness, the camera's jump on a turn reproduced (85 px in a frame) and gone (it eases for the ground ahead either way),
-every screen kind looked at with a notch left, right and upright (the raven's words ran under a left notch: bubbles keep off the safe sides now);
-the maze's way out inside the page falls back where Back has nowhere to go; `figures.json`'s states in both languages. Each item, done or not, with
-its measures: `apps/viking/tools/review/o37/after.md`.
-
-**Order 36, the maze catches up** (`orders/36-the-maze-catches-up.md`, ADR 0056), live (PR #84).
-Idea 8: the maze in the game's grain and in the hand, its rules unchanged step for step. Looked at first (`apps/viking/tools/review/o36/before.md`);
-one stepped harness for both pages; him from the fjord's own sheet (moved into the kit) standing on the mound's floor with a torch; the mound
-redrawn as its own iron-bound place (lining with an iron band on every face, packed earth, the dark hill, the pad, the doorways, the stones,
-the raven, the mound-dweller), adders outlined in the warning red, the key in the take-gold, the door's corners in the use cyan; on a phone
-the help line says what a finger does and goes at his first move, the raven's words wrap, thumb-sized targets, the viking page's touch styles
-kept in the mound; nothing blinks with reduced motion; the joins held by a test and stepped pictures; the figures' bosses and Loki outlined
-as the page outlines them and the maze on the page of every figure; the reduced-motion test's dead watch removed. Each item, done or not,
-with its measures: `apps/viking/tools/review/o36/after.md`.
-
-**Order 35, housekeeping, and every figure on one page** (`orders/35-housekeeping-and-the-figures.md`), live (PR #83). It retunes nothing (Lars has not played). The viking suite under 300 s on the Pi with nothing it held lost, every changed
-test shown to fail on a planted fault; `apps/viking/tools/figures.ts`, a sheet of every figure the game draws at four times and
-`figures.json` naming each in both languages (the page of every figure, unpublished since order 27, can be rebuilt from it); the encore's
-shouts in a still picture without `&say`; the blank harness pictures found (taken before the page had drawn) and named by `tools/shots.ts`;
-perf at all 275 places in one browser; Bjørvika's crane lights held by name in the warning test; Holmenkollen's hedgehog drawn as a
-mountain hare in its winter coat, which the planner took out again in review (it read worse than the hedgehog; the hedgehog stands). Each item, done or
-not, with its measures: `apps/viking/tools/review/o35/after.md`.
-
-**Order 34, what Lars said** (`orders/34-what-lars-said.md`, ADR 0055), live (PR #82): his answers
-recorded (`conversations.md`); the tenth station shown as Gamle Oslo, its words an ode to Oslo with no "home"; scenery and ground off the
-warning red (ADR 0044 amended); the encore's original glam-rock tune in the game's own synth, following the fight, with an audition
-(`?debug&music=`), Loki at the far end of late-1980s glam in general, four shouted lines in time with it; the rule that difficulty and
-enemies follow the place, and a table of every level against it with proposals only (`apps/viking/tools/review/o34/thematic.md`). Each item,
-done or not, with its measures: `apps/viking/tools/review/o34/after.md`. Waiting for Lars in person, not built: a new line for the opening
-card, anything nearer one real band's look than the general style, deleting `landing-game-polish`.
-
-**Order 33, the lane behind the church, and room to breathe** (`orders/33-the-lane-behind-the-church.md`), live (PR #81): Vålerenga's lane behind the church dark again after dusk (missing since order 15), drawn by `drawNightKept`, the same pixels
-as `drawNight` at path fills where drawing it so cost about 1,580 rectangles a frame; harmless things held off the warning red (ADR 0044
-amended; the chairlift's chairs, the ferries' bands, the trains' stripe, Holmenkollen's lift cage, a balloon, a shirt recoloured, and the
-scenery in the kit's red listed for a decision); the first script from 59.60 to 57.94 kB gzipped (ADR 0053 amended); `main.ts`'s drawing
-after dusk, of the rune's flight and of the banner's fade held by the reduced-motion test; debug ways to the pole's note and the encore's
-bite hint, both photographed at 360 wide. Each item, done or not, with its measures: `apps/viking/tools/review/o33/after.md`. Nothing in
-it waits on Lars.
-
-**Order 32, lights after dark** (`orders/32-lights-after-dark.md`, ADR 0054), live (PR #80):
-every light in every level, the encore and the map asked after dusk (the table and its decisions: `apps/viking/tools/review/o32/before.md`),
-one rule held by `render/lights.test.ts`; Vålerenga's Pi and paper cranes drawn again (missing since order 15; the lane's dark, missing too, left for a decision); then order 31's leftovers (the logs and
-the chairs, the outline against its glow in the dark, the reduced-motion test's blind spots, the last Norwegian words at 360). Each item,
-done or not, with its measures: `apps/viking/tools/review/o32/after.md`. Nothing in it waits on Lars.
-
-**Order 31, loose ends and a second look** (`orders/31-loose-ends-and-a-second-look.md`), live (PR #79):
-what order 30 found and left (the cards under the header with a mouse, Slottet's first pigeon, Nordmarka's invaders in the dark, the
-reduced-motion test that read the source), Stortinget's shafts (idea 5), the Norwegian (idea 11), and a second walk for flat things
-(the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn). Each item, done or not, with its measures:
-`apps/viking/tools/review/o31/after.md`. Nothing in it waits on Lars: no story words, no change to the encore's fight, no difficulty.
-
-**Order 30, small debts** (`orders/30-small-debts.md`, ADR 0053), is live (PR #78).
-Each debt, paid or not, with its measures: `apps/viking/tools/review/o30/after.md`.
-
-**Order 29, the encore** (ADR 0052) is live (PR #77). Loki met once, at a stage
-on the water in Middelalderparken that appears past the longship only with every rune of both lines. Measures and what was left:
-`apps/viking/tools/review/o29/after.md`. Unplayed and unheard: the fight at speed, the four new stings, his frames on a phone.
-
-**Order 28, the last flat things** (ADR 0051) is live (PR #76).
-What it did and left: `apps/viking/tools/review/o28/after.md`. Left alone, with reasons: the trains and trams (drawn a column at a
-time and clipped), the bells, logs, buckets, chairlift and hoist (lit and detailed already), windows, the lanterns and torches that
-flicker, the Opera's door, line 2's low track on the map. The worktree's larger first script was not reproduced (`lessons.md`).
-Unplayed: none of it has been seen at speed or on a phone.
-
-Order 27 (the glamour, ADR 0050) is live. What it left that order 28 did not take up: the lean is per level, not per kind; a kind met in
-several levels was looked at in place only in its first; line 2's ending card was checked in code only; the four stings are unheard.
-
-Order 26 (the ground, ADR 0049) is live; what it left (lamp posts, railings, panel doors, the sauna rafts, sheds' plank walls, the rowing
-boat, the band test) order 28 did. It reported the stone at Gamlebyen, Ekeberg and Akershus as busier than before: the ground's band now
-holds every material to a sixth of the figures' contrast, and Akershus's fortress and Gamlebyen's quay planks were quietened for it;
-whether figures stand out there on a phone is still for Lars.
+Nothing.
 
 ## Next
 
-Order 63 left (`apps/viking/tools/review/o63/after.md`): none of it seen at speed or on a real phone; whether Akerselva's trees now read as
-on the banks, the dusk at Korketrekkeren as under the trees, Østensjøvannet's mist as lying on the water, and Slottet's pigeons as pigeons
-on the square, are for Lars ([`for-lars.md`](for-lars.md)); a tree of the terrace up a fall goes as the fall's edge passes under it on the
-screen (a pop, seen only in stills); Nordmarka's dark in bands upright and the gull by "The quay" looked at and left; the "!" over a
-thrower cannot show in a stepped address (its question's address is live now).
+What is still open, one thing a line: who it waits for (Lars, or nobody: the planner may take it up
+in a round), and where it is written. What a later round did is not here; `history.md` has it all.
 
-Order 62 left (`apps/viking/tools/review/o62/after.md`): none of it touched on a real phone or with a real notch; whether the run's row on
-top of the links on its side, the mound's level beside its way out and the maze's own sound at the top right are where a thumb looks
-for them, is for Lars ([`for-lars.md`](for-lars.md)); the run's row break during a level upright (two gaps of 6 px) kept, with what
-closing it would move; what only the census holds (what lies over a target) is not in the suite; the cards are measured by the census,
-not by the bar's model.
-
-Order 61 left (`apps/viking/tools/review/o61/after.md`): none of it seen on a real phone or with a real notch; whether the sound and the
-links are where a thumb looks for them on the map, upright under 390 px and on its side, is for Lars ([`for-lars.md`](for-lars.md)); the
-map's bar at 360 x 640 is still 27 % of the screen (34 % with a notch: the links do not fit one row there in the widest font, and their
-targets keep 8 px from the sound's); a card's bar upright under 390 px as it was (its run's row has no room beside the name); the run's
-row break during a level gives the runes' row two gaps (12 px where 6 was meant), left (mending it moves every upright level's picture);
-the mound's level button in this page's bar is a 35 x 18 px target (the maze's own page's is 56); the maze's own page's sound button runs
-21 px off the screen at its fifth level upright at 360 wide (a third of its disc), 5 px at its seventh, and 8 px into a notch on its side
-(the run's row has no room; mending it moves that bar where it is within the limits: the planner's choice of two, `o61/after.md`).
-
-Order 60 left (`apps/viking/tools/review/o60/after.md`): none of it seen at speed or on a real phone (a phone's font is narrower than the
-Pi's, so it breaks fewer lines); whether a long sign's two lines read well where they break, whether a sign's words beside him on a short
-phone on its side still read as the sign's, whether a boss's words moved off him still read as its own, and whether the encore's crowd now
-stands on something, are for Lars ([`for-lars.md`](for-lars.md)); the encore's talk panel keeps the room it found for a line while the line
-shows, so on a phone on its side he can jump into it (order 47's panel: not mended).
-
-Order 59 left (`apps/viking/tools/review/o59/after.md`): Holmenkollen's kid under the jump waits for Lars (mend it or leave it); the
-addresses in `for-lars.md` have been opened only in headless Firefox (on his phone the live page runs: what moves is his to see); Gamle Oslo's
-first sign's first line runs off the right of an upright phone at 390 wide (the kit's bubble, shared with the front page: mended in order 60, in the viking page's own words);
-whether the encore's crowd reads as people standing still under a loud stage, and the velvet and sequins as the loud side at its loudest, is
-for Lars. The page of every figure can be published again (`prop-speaker stack` changed).
-
-Order 58 left (`apps/viking/tools/review/o58/after.md`): none of it seen at speed or on a real phone (the snow's fall and the clouds' drift
-only stepped); whether the clouds read as weather or clutter, the snow behind the street as a thicker fall, and Gamlebyen's buried wall as
-the old town under the ground and never as something to reach, are for Lars ([`for-lars.md`](for-lars.md)); left at 2, with why: the night
-skies (Gamle Oslo, Gamlebyen: stars, by their idea), Ekeberg's Scream sky, Korketrekkeren's run (its own scenery), Holmenkollen's grey cover
-(its snow is its fill), Akerselva's Grefsenkollen behind the hall at the start; the snow behind is faint at night under the street's tint.
-
-Order 57 left (`apps/viking/tools/review/o57/after.md`): none of it seen at speed or on a real phone; whether the hill reads as earth in
-the dark with the tunnels standing out, the cracks first on the soft stone, the barrow as a way into somewhere old, and the cards as the
-game's own panels (or too heavy), are for Lars ([`for-lars.md`](for-lars.md)); left at 2, with why: a sliding wall's groove (its redraw read
-as wall), the mound-dweller's seat (hidden behind him), the lanterns, the entrance's daylight, the pit, the rotten floor's slabs (a small
-change in place); the map's pieces are not on the page of every figure.
-
-Order 56 left (`apps/viking/tools/review/o56/after.md`): none of it seen at speed or on a real phone; whether the prints read as a trail
-of footprints, the gull at Bjørvika as the harbour's gull, and Slottet's crowd still cheering where fewer flags lift, are for Lars
-([`for-lars.md`](for-lars.md) has them with everything else he is asked); signs' boards, checkpoints' flags and cannons are not in the
-resting rule (looked at by eye); the reduced-motion test is still about a second slower in the suite than alone (the palette and warning
-walks draw through stand-in canvases on the thread, as the census did) and the frame test 7 s (not looked into); Stortinget has no answer (its page did not
-read).
-
-Order 55 left (`apps/viking/tools/review/o55/after.md`): none of it seen at speed or on a real phone (the motion only in stepped strips); whether
-the prints now read as footprints, the petals as petals, the stockfish as fish, the bells' shine as a sparkle, the reeds as parting, the
-mallards as ducks paddling off, the crowd's lifted flags as people cheering him on, and the new birds as birds of their places (pigeons,
-a blackbird, gulls) and never as something to stomp or take, are for Lars; Bjørvika, Stortinget (a newspaper's page) and the encore (a bulb
-that dims) were given no answer, with why; Østensjøvannet's quiet stretch (the island, 37 columns) is where it was. The page of every
-figure can be published again (five new sheets, four changed).
-
-Order 54 left (`apps/viking/tools/review/o54/after.md`): none of it seen at speed or on a real phone (the motion only in stepped strips), and
-nobody has heard that it makes no sound; whether the birds read as birds and not as something to stomp, whether the prints read as
-footprints, whether the petals on the path and the rings on the bog are seen at all at a phone's size, are for Lars; Bygdøy and Gamlebyen
-got one answer each (the museum hall has little that could; Gamlebyen's warnings look like dust and rings), Langkaia none (the first script);
-the levels at 1 and the lively 2s (Akerselva, Slottet, Stortinget, Ekeberg, Bjørvika, Gamle Oslo, Østensjøvannet, the encore) were left.
-The page of every figure can be published again (six new sheets).
-
-Order 53 left (`apps/viking/tools/review/o53/after.md`): none of it seen on a real phone or at speed; whether Stortinget, the theatre and the
-University read as themselves on Karl Johan, the statues as statues of nobody, Akerselva's mills and bridges as the river's old industry (and
-the paler ochre house at Vaterland), Bygdøy's halls as wood and plaster, the kiosk, the trestle, the gully and the shelter, and the roses and
-hedge, are for Lars; the 2s that remain (what is thrown, Akershus's hoist, Gamle Oslo's houses and block) are named with why in its table. The
-page of every figure can be published again (24 new sheets).
-
-Order 52 left (`apps/viking/tools/review/o52/after.md`): none of it seen on a real phone or at speed; whether the palace reads as Slottet, the
-town houses as Karl Johan's, the bronze bells as better than the gold ones (they were the brightest things in the level), the trains' livery
-and boards, and the shots at a glance, are for Lars; Stortinget, the theatre and the University at Slottet left at 2 (public buildings, their
-windows' grids repeat); the slinger's stone and the squirrel's cone at the limit of their size; the other 2s of the table as order 51 named
-them. The page of every figure can be published again (seven new sheets, eight changed).
-
-Order 51 left (`apps/viking/tools/review/o51/after.md`): none of it seen on a real phone or at speed; whether the market hall reads as a
-stave-built hall and its stall's stockfish as fish, whether the fountain's giants read as Vigeland's, the moose as a moose, the plough
-parked as the same machine under its snow, and Ekeberg's sculptures as sculptures, are for Lars; the 2s of its table not redrawn (Slottet's
-palace and town houses, the jump's tower, the carillon's bells, Stortinget's trains, the brown cheese, the slinger's, the riveter's and the
-squirrel's shots); Langkaia's own drawing and Gamle Oslo's houses left on purpose (the first script; ADR 0014). The page of every figure
-can be published again (the carriers' sheets of Akershus, Gamlebyen and Nordmarka, the plough's, and nine props' changed).
-
-Order 50 left (`apps/viking/tools/review/o50/after.md`): none of it seen on a real phone or at speed; whether each look's one glow is the
-right colour (the gulls and crows plum, the brazier its fire's magenta, the nesting gull on its nest green where it was blue), whether the
-dragon heads read as carved dragons on his phone, and whether the opening card's button over its scrolling words reads as the way on, are for
-Lars; upright at 360 x 640 with a notch the opening card's button stood 2 px under its foot (mended in order 51); on a phone on
-its side in front of Frognerseteren the dragon heads stand behind the bar (the camera's); Bjørvika's welder's torch flickers at rest with
-motion (a welding arc; still with reduced motion). Order 49's other leftovers stand (below).
-
-Order 49 left (`apps/viking/tools/review/o49/after.md`): none of its drawing seen on a real phone or at speed; whether the fox in Loki's
-wig and the cat as a leopard still read as a fox and a cat, the wasp's lit wings as Lars's amber and black wasp, and Langkaia's billboard as
-too loud or right for the first level, are for Lars; Frognerseteren's dragon heads are thin and could be taken for a bird's head (for
-Lars); the wasp now glows lime after dark, in every frame; on origin/main already the gulls', crows' and a few others' glows change colour
-between frames of their beat (order 50 mended it); `render/night.test.ts` failed when run in one process after the palette test (order 50
-mended it).
-Vigelandsparken's statues and Ekeberg's Scream sky are still left by their ideas; the raven still has no listener in its panel.
-
-Order 48 left (`apps/viking/tools/review/o48/after.md`): the fox's and the cat's glamour reads tame (their own orange is near the
-glamour's; a neon of their own would change four levels: held by name in `alive/natural.test.ts`, a decision); Langkaia's glamour reads
-small (it is the first script's level); Vigelandsparken's statues and Ekeberg's Scream sky are left by their ideas; the raven has no listener
-in its panel (the hero's portraits are the viking app's); none of it seen on a phone. The plans of 28 November are still the planner's,
-undecided.
-
-Order 47 left (`apps/viking/tools/review/o47/after.md`): Gamle Oslo's first sign waits for Lars to pick a wording (three in `after.md`); the
-quote on the opening card and deleting `landing-game-polish` wait for his word in the planner's own session; the bosses' portraits (none of the
-three speaks in its own voice: their lines are a narrator's) and the maze's raven, who does speak, have no talk panel; the portraits and the
-panel have been seen only in stepped pictures. The plans for the real-Oslo rebuild, the front page as a home and the runes are the planner's.
-
-Order 46 left (`apps/viking/tools/review/o46/after.md`): the 2s of its table (Langkaia's sky is 43 % of the screen at the quay; Slottet's 17 May sky is
-plain blue between its clouds; Akerselva's Grefsenkollen behind the hall at the start; Nordmarka's dark, which is its idea); the far-layer drawing
-made only upright (Ekeberg's fjord) is held by no test (checked by hand); falling snow is still as sparse upright as the kit draws it (order 45's
-note). Whether any of it reads on a real phone, and whether the lighter ground is too light, is for Lars.
-
-Order 45 left (`apps/viking/tools/review/o45/after.md`): the levels it did not fill upright (Rådhuset, Bygdøy, Østensjøvannet, Bjørvika, the encore,
-Nordmarka, Stortinget, the maps: 2s and 1s of its table, each named with why); three flat places the test names (Ekeberg's fjord far below the
-viewpoint, Gamlebyen's harbour at the prow, the encore's water mirror); the kit's sky gradient runs to the screen's foot upright, so its horizon colour
-lies under the ground (the haze toward the horizon stands in for it); falling snow is as sparse upright as the kit draws it. Whether any of it reads
-on a real phone is for Lars.
-
-Order 44 left (`apps/viking/tools/review/o44/after.md`): every place it drew is the planner's knowledge, not looked up, and waits for Lars's word
-(the list in `after.md`); Sagene kirke and Kampen kirke are glimpsed more than seen (the level's own lane stands in front of them most of the way);
-Bygdøy's far view still shows only through the gap between Fram's hall and the Kon-Tiki museum; the far hills Langkaia shares with four levels and the
-map stay as they were (Nesodden is the shared far shore). The page of every figure and LEVELS.html can be published again.
-
-Order 43 left (`apps/viking/tools/review/o43/after.md`): the 2s of its table not redrawn: Akerselva (a tower on Grefsenkollen three or four to a screen,
-and whether one stands there at all), Gamle Oslo (Kampen kirke's spire two to a screen), the encore (Ekeberg over the park, which its slim towers would
-have to make room for), Østensjøvannet, Korketrekkeren, Slottet, and Langkaia (the fjord's islands: its far layers are the first script's, shared with
-four levels and the map). For Lars: whether each landmark drawn is the place he knows, and where it stands. Order 44 took up all seven.
-
-Order 42 left (`apps/viking/tools/review/o42/after.md`): on a short phone on its side (667 x 375) the map's bar is two rows of links, and with line 2 open
-a third of runes (97 or 159 of 375 px), so the map's stations stand just under it and its rune stones under it; laying the bar out again for that size
-moves the links (thumb targets), which order 42 was not to do; there the map's lowest boards may reach the pad. Upright on a short phone
-(360 x 640) the map's bar is 204 px, 251 with a notch: the stations' rune stones stand at its foot and the plate over the stations. The maze's level list inside the page lies
-over the maze's help line on a short phone (a dialog over it; the help line goes at his first move). The first script's next candidates (ADR 0035
-amended): the maze's glue in `main.ts` (about 1.2 kB), the bosses' bubbles' placing.
-
-Order 41 left (`apps/viking/tools/review/o41/after.md`): on a phone on its side with a notch, the story's opening card and the maze's level list reach
-into the home bar's strip (their buttons are 56 tall; mending it moves a touch target, which order 41 did not allow: start a card under the bar on a
-short screen, or keep a card's height off the safe bottom so it scrolls); the cards are the site's chrome, plain, shared with the front page and the
-maze; a bubble on white snow or a cloud has no edge (the kit's, shared with the front page); the "!" is two art pixels wide standing. Order 42 took up
-all of it but the cards being plain.
-
-Order 40 left (`apps/viking/tools/review/o40/after.md`): the fifth weakest tell, the welder's sparks at Bjørvika (18 pixels), and Bjørvika's own gust,
-the sinking stone at Gamlebyen and the heron, which share the giving-way tell order 40 mended for the pads and bundles; the rune's stone at night
-and twilight (its dark edge on the night's dark ground, 6.7 to 19.3; its rune is lit), which a dark line cannot help: a pale rim would be a
-decision about the look. The page of every figure is worth publishing again: five props and the track rat changed.
-
-Order 39 finished order 38's table (`apps/viking/tools/review/o39/`). What it left for a decision (what he takes against an evening sky, warm on warm; the track rat's small tell) order 40 took up: the maze's dark line round a thing to take after dusk, and the track rat's snout over the cover.
-
-Order 36 brought the maze up to the rest (idea 8) and order 37 gave him his back and his face there; the page of every figure can be published
-again with the maze's figures on it, in either language (`apps/viking/tools/figures.ts`: `figures.json` names every state in both since order 37). Order 34 answered what Lars had said. What is still his: a line for the opening card (he suggested one; who speaks it is unclear), the
-deletion of `landing-game-polish` (in the planner's own session), and his play notes. When he has played, the proposals in
-`apps/viking/tools/review/o34/thematic.md` (difficulty and enemies by place) become an order; until then idea 2 below (tune by play) is the
-biggest gap, and idea 3's checklist now has the tune on it: nobody has heard it. Order 35 carried out one proposal of that table that is a
-drawing only (a mountain hare for Holmenkollen's hedgehog) and it was taken out again in review; all of the table waits. The page of every figure (resources.md) can
-be published again from `apps/viking/tools/figures.ts`'s sheets: one sheet a figure, named in both languages, for Lars to comment on.
+- Lars: none of it played at speed or on a real phone, no sound heard: [`for-lars.md`](for-lars.md)
+- Lars: every "for Lars to judge" of orders 21 to 64, a place at a time: `for-lars.md`
+- Lars: Holmenkollen's kid under the jump, mend or leave: `for-lars.md` 9, `game/faults.test.ts`
+- Lars: Gamle Oslo's first sign, one of three wordings: `o47/after.md`, `for-lars.md`
+- Lars: a line for the opening card (who speaks it): `conversations.md`, `o47/after.md`
+- Lars: deleting `landing-game-polish`, in the planner's own session: `conversations.md`
+- Lars: his play notes; then difficulty and enemies by place become an order: `o34/thematic.md`
+- Lars: the encore's tune, its look and shouts, the four stings: `o29/after.md`, `o34/after.md`
+- Lars: anything nearer one real band's look than late-80s glam in general: `o34/after.md`
+- Lars: the upright view's 240 pixels (ADR 0019); his face and a beard: `conversations.md`
+- Lars: the plans of 28 November (real Oslo, the front page as a home, runes): `plans-28-nov.md`
+- Lars: every far place, drawn from the planner's memory of Oslo: `o44/after.md`, `conversations.md`
+- Lars: Nordmarka's dark in bands upright, order 46's call: `for-lars.md`, ADR 0043
+- Lars: Korketrekkeren's dusk, its top edge a slanted line upright: `for-lars.md`
+- Lars: Akerselva's trees by a fall (out from behind its edge; the bank above barer): `o64/after.md`
+- Lars: the card after a level repeats the raven's line beside it; one to go?: `o64/walk.md`
+- Nobody: the run's row break upright during a level, two gaps of 6 px, kept: `o62/after.md`
+- Nobody: what lies over a target only the census measures, not the suite: `o62/after.md`
+- Nobody: the cards measured by the census only, not by the bar's model: `o62/after.md`
+- Nobody: the map's bar at 360 x 640 is 27 % of the screen, 34 % with a notch: `o61/after.md`
+- Nobody: a card's bar upright under 390 px as it was (no room beside the name): `o61/after.md`
+- Nobody: on its side the encore's talk panel keeps its room; he can jump into it: `o60/after.md`
+- Nobody: at 2, the night skies, the Scream sky, Korketrekkeren's run, a grey cover: `o58/after.md`
+- Nobody: at 2, Akerselva's Grefsenkollen behind the hall at the start: `o58/after.md`
+- Nobody: at 2 in the mound, a wall's groove, the seat, the entrance, the pit: `o57/after.md`
+- Nobody: the map's pieces are not on the page of every figure: `o57/after.md`
+- Nobody: signs, checkpoints' flags and cannons not in the resting rule (by eye): `o56/after.md`
+- Nobody: the reduced-motion test a second slower in the suite, the frame test 7 s: `o56/after.md`
+- Nobody: no answer at Stortinget, Bjørvika or the encore, each with why: `o55/after.md`
+- Nobody: Østensjøvannet's quiet stretch (the island, 37 columns): `o55/after.md`
+- Nobody: one answer each at Bygdøy and Gamlebyen: `o54/after.md`
+- Nobody: at 2, what is thrown, Gamle Oslo's houses and block: `o53/after.md`
+- Nobody: the slinger's stone and the squirrel's cone at the limit of their size: `o52/after.md`
+- Nobody: Langkaia's own drawing, Gamle Oslo's houses left on purpose (ADR 0014): `o51/after.md`
+- Nobody: Frognerseteren's dragon heads behind the bar on its side (the camera's): `o50/after.md`
+- Nobody: Vigelandsparken's statues and the Scream sky left by their ideas: `o49/after.md`
+- Nobody: the bosses' words a narrator's, no talk panel; the raven's has no listener: `o47/after.md`
+- Nobody: Ekeberg's fjord, drawn only upright, held by no test: `o46/after.md`
+- Nobody: Sagene and Kampen kirke glimpsed; Bygdøy's far view through one gap: `o44/after.md`
+- Nobody: the far hills and shore Langkaia shares with four levels and the map: `o44/after.md`
+- Nobody: a lean of the glamour per level, not per kind: `history.md` (order 27)
+- Nobody: the first script's next candidates (the maze's glue, the bubbles' placing): `o42/after.md`
+- Nobody: the page of every figure and LEVELS.html, not republished: `resources.md`
+- Nobody: on its side the help line's ends peep out round the mound's level list: `o64/walk.md`
 
 ## After that: ideas in rough order of value
 
@@ -570,8 +123,14 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   (`~/.cache/claude-scratch-larshansen/front-reference/`), `/tmp`'s only when it is missing; how to take them again: `resources.md`.
 - ~~`review.sh` and `frontgate.sh` have this session's scratch paths written into them.~~ Since order 59 their folder is an argument or
   `S`, by default under `~/.cache/claude-scratch-larshansen/review/`, and they say in a sentence what is missing.
-- The viking suite: under 300 s alone since order 35, about (255.29 and 247.56 s after order 63, 255.21 and 257.08 s for `origin/main` the same hour, 581 tests: 4.7 s less, `apps/viking/tools/review/o63/after.md`; 255.72 and 251.98 s after order 62, 254.59 and 258.52 s for `origin/main` the same hour, 581 tests: 2.7 s less, `apps/viking/tools/review/o62/after.md`; 256.35 and 261.37 s after order 61, 255.59 and 255.20 s for `origin/main` the same hour, 580 tests: 3.5 s more, `apps/viking/tools/review/o61/after.md`; 253.3 and 252.0 s after order 60, 247.7, 247.4 and 250.0 s for `origin/main` the same hour, 578 tests: 4.4 s more, `apps/viking/tools/review/o60/after.md`; 256.7 and 252.4 s after order 59, 249.8 and 254.4 s for `origin/main` the same hour, 570 tests: 2.4 s more, `apps/viking/tools/review/o59/after.md`; 254.1, 254.2 and 254.4 s after order 58, 254.6, 247.9 and 249.1 s for `origin/main` the same hour, 564 tests: 3.7 s more, `apps/viking/tools/review/o58/after.md`; 247.8, 249.2 and 249.2 s after order 56, 265.2, 257.4 and 261.9 s for `origin/main` the same hour, 563 tests: 12.8 s less, the light census in workers of its own, `apps/viking/tools/review/o56/after.md`; 265.9, 269.6, 269.2 and 267.0 s after order 55, 259.8, 263.8, 261.9 and 263.4 s for `origin/main` the same hour, 562 tests: 5.7 s more, over the 5 its order allowed, `apps/viking/tools/review/o55/after.md`; 264.9 and 260.8 s after order 54, 262.6 and 265.0 s for `origin/main` the same hour, 562 tests; 253.5 and 258.7 s after order 53, 271.4 and 275.9 s for `origin/main` the same hour, 557 tests: a prop's runs joined into rectangles where there is no page; 271.5, 277.7 and 275.7 s after order 51, 277.8, 271.1 and 278.6 s for `origin/main` the same hour, 557 tests; 277.3, 279.3 and 276.4 s after order 50, 269.5, 283.4 and 279.7 s for `origin/main` the same hour, 557 tests; 280.9, 305.0 and 282.7 s after order 49, 291.4, 290.0 and 287.0 s for `origin/main` the same hour, 554 tests; 273.0 and 289.4 s after order 48, 278.5 and 288.1 s for `origin/main` the same hour, 554 tests; 289.2 and 290.8 s after order 47, 277.1 and 290.0 s for `origin/main` the same hour, 553 tests; 286.3 and 287.1 s after order 46, 287.3 and 285.9 s for `origin/main` the same hour, 542 tests; 286.6 and 285.6 s after order 45, 276.1 and 278.0 s for `origin/main` the same hour, 542 tests; 283.6 and 279.9 s after order 44, 281.4 and 282.4 s for `origin/main` the same hour, 539 tests; 277.9 and 272.7 s after order 43, 270.5 and 268.2 s for `origin/main` the same hour, 538 tests; 275.6 and 276.1 s after order 42, 280.5 and 269.6 s for `origin/main` the same hour, 537 tests; 263.1 and 273.6 s after order 41, 273.3 and 275.1 s for `origin/main` the same hour; 272.6 to 277.0 s after order 40, 262.2 and 270.9 s for `origin/main` the same hour; 271.5 s after order 39, 270.0 s for `origin/main` the same hour; 265.6 s after order 38, 265.8 s for `origin/main` the same hour; 268.0 s after order 37, 263.1 s for `origin/main` the same hour; `apps/viking/tools/review/o35/after.md` has the three runs and every file's time;
-  it was 362.7 s that morning, 370.5 s after order 34). The reach searches are about 100 s of it and CPU-bound on four cores (Akershus's
-  alone 52 s, in the kit's physics); the reduced-motion test about 48 s in company since order 56 (56 before: the light census drawn on the suite's thread made every file after it slower). A new test that draws every level should share a
-  walk or a recorder already made (`render/fields.ts`: `areaRecorder`, `ANY_METHOD`).
+- The viking suite: under 300 s alone since order 35. Every order's runs against `origin/main` the
+  same hour since order 37 are a table in [`history.md`](history.md); the last, order 64's: 252.58
+  and 251.38 s, `origin/main` 253.22 and 256.48 s, 581 tests.
+  The reach searches are about 100 s of it and CPU-bound on four cores (Akershus's alone 52 s, in
+  the kit's physics); the reduced-motion test about 48 s in company since order 56 (56 before: the
+  light census drawn on the suite's thread made every file after it slower). A new test that draws
+  every level should share a walk or a recorder already made (`render/fields.ts`: `areaRecorder`,
+  `ANY_METHOD`).
+- A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
+  only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).

@@ -46,7 +46,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 63, 5 December). Nobody has
+by each order (last: 64, 5 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 ## While you were away
@@ -188,13 +188,17 @@ dam, Aamodt bru (53); plants on the banks, pigeons on
 Hjula's sills (55, 56); Grefsenkollen up the river
 (44); the salmon's swell before it leaps (38); the
 trees behind the river on its banks (63: upright,
-lower down, they hung in the sky).
+lower down, they hung in the sky); by a fall, trees
+come out from behind its edge as you pass (64: one
+went from the screen as the fall passed under it).
 - The river's old industry, calm? (53)
   https://larshansen.dev/viking/?debug&level=akerselva&x=640&y=176
 - Is the salmon's swell seen before it leaps? (38)
   https://larshansen.dev/viking/?debug&level=akerselva&x=176&y=184
 - The trees behind the river: on the ground now? (63)
   https://larshansen.dev/viking/?debug&level=akerselva&x=2756&y=416
+- Over the first fall, is the bank too bare now? (64)
+  https://larshansen.dev/viking/?debug&level=akerselva&x=1300&y=176
 
 **Nordmarka** (night)
 Look at: the moose (51); the troll's spruce and stone
@@ -357,6 +361,12 @@ floor (level 4) is soft old stone; the torches burn.
   https://maze.larshansen.dev/?debug&level=3
 - On level 4, do you still see the cracks first? (57)
   https://maze.larshansen.dev/?debug&level=4
+
+Since 64 the raven's words never stand under a card
+(they were cut at its edges) and a curse's red frame
+goes round the whole screen (it was one stripe). The
+card after a level says what the raven says beside
+it: say if one of the two should go.
 
 ### Between levels
 
