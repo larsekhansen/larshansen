@@ -500,7 +500,13 @@ function midTown(t: number) {
   }
 }
 
-/** Trees along the banks just behind the path, in clumps: birch and alder in summer leaf, their feet on the terrace behind. */
+/**
+ * Trees along the banks just behind the path, in clumps: birch and alder in summer leaf, their feet on the terrace behind.
+ * Order 63: each on the terrace where its layer shows it (the farther ones, at 0.3, stand at `u`, a third further on than their `wx`:
+ * they took the terrace of a column far behind, and on the lower terraces stood one or two terraces up, their trunks ending in the
+ * air, a whole row of them on an upright phone); and none where the street under it on the screen is a terrace lower than its own:
+ * up the fall he has come down, it would stand on nothing, so it goes behind the fall's edge as the edge passes under it.
+ */
 function nearTrees() {
   for (const far of [true, false]) for (let i = 0; i < 90; i++) {
     // Every other one a little farther, slower, and drawn first (order 23: more speeds, split from what the layer has).
@@ -508,9 +514,12 @@ function nearTrees() {
     // Clumps of two or three, with clear gaps between them.
     if (i % 5 === 3 || i % 7 === 5) continue;
     const wx = i * 46 + ((i * 23) % 30) + (Math.floor(i / 5) % 2) * 20;
-    const x = spedX(far ? (wx * 0.4) / 0.3 : wx, far ? 0.3 : 0.4, 0.4);
+    const u = far ? (wx * 0.4) / 0.3 : wx;
+    const x = spedX(u, far ? 0.3 : 0.4, 0.4);
     if (x < -24 || x > view.w + 24) continue;
-    const c = Math.max(0, Math.min(COLS - 1, Math.floor(wx / TILE)));
+    const c = Math.max(0, Math.min(COLS - 1, Math.floor(u / TILE)));
+    const under = Math.max(0, Math.min(COLS - 1, Math.floor((view.camX + x) / TILE)));
+    if (terrace(c) < terrace(under)) continue;
     const foot = terrace(c) * TILE - 2;
     const h = 22 + ((i * 37) % 34);
     const birch = i % 3 === 0;
