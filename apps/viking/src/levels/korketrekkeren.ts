@@ -255,6 +255,8 @@ const floorAt = (x: number) => Math.min(ROWS * TILE, (trackY(Math.max(X0, Math.m
 
 /** The ground behind the run at a street x: the run's height there, or the flat at either end. */
 const behind = (sx: number) => trackY(Math.max(X0, Math.min(RIDE.to - 1, sx))) ?? (sx < X0 ? TOP_ROW * TILE : END_ROW * TILE);
+/** How far over the run the tallest spruce behind it reaches (its foot 31 over the run at most, 16 more in the farther row, 45 tall and its spire): where the dusk under them begins (order 63). */
+const DUSK_TOP = 96;
 
 /**
  * Where the forest opens (order 44), in world x: once, over the crossing of the line and the gap where the old bridge over the
@@ -943,11 +945,15 @@ export const KORKETREKKEREN: LevelDef = {
       midtstuen(v);
     },
     front(v) {
-      // The trees at dusk: the light goes there, under the spruce, but for the lanterns.
+      // The trees at dusk: the light goes there, under the spruce, but for the lanterns. Order 63: under the spruce only, from over
+      // the tallest of them behind the run (`DUSK_TOP`, its top edge soft) down to the view's foot; it hung from the view's top, and on
+      // an upright phone (order 45) it was a dark curtain through the evening sky.
       for (let x = 192 * TILE; x < 240 * TILE; x += 4) {
         if (!seen(x, x + 4)) continue;
         const k = Math.min(1, (x - 192 * TILE) / 64, (240 * TILE - x) / 64);
-        R(x, view.camY, 4, view.h, `rgba(20, 28, 60, ${(0.32 * k).toFixed(3)})`);
+        const top = behind(x) - DUSK_TOP;
+        for (let j = 0; j < 3; j++) R(x, top - 24 + j * 8, 4, 8, `rgba(20, 28, 60, ${((0.32 * k * (j + 1)) / 4).toFixed(3)})`);
+        R(x, top, 4, view.camY + view.h - top, `rgba(20, 28, 60, ${(0.32 * k).toFixed(3)})`);
       }
       trailLights();
       crossing(v.t);
