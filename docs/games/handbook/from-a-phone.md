@@ -8,7 +8,7 @@ here needs a session's scratch folder.
 
 1. CLAUDE.md at the root (pushing to main deploys; Bun only).
 2. docs/games/handbook/start-here.md, then roadmap.md ("In flight",
-   "Next").
+   "Next"); what each past round did and left: history.md.
 3. docs/games/handbook/for-lars.md: what Lars is asked, with an address
    for each place.
 4. The last order in docs/games/orders/ and its after.md under

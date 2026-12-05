@@ -8,9 +8,9 @@ etc. ... remember to write docs too btw." Carried out by the order 28 implemente
 
 ## Context
 Orders 23 to 27 redrew everything that moves, everything picked up, the ground and the invaders. What was left in rectangles was
-listed in the roadmap: lamp posts, railings, panel doors, the sauna rafts, the sheds' plank walls, the rowing boat, carriers'
-bodies, and the line map, which is the first thing a visitor sees after the card. The order asked that each be judged against
-the whole game, not only drawn better.
+listed in the roadmap (since order 64 in `docs/games/handbook/history.md`, under order 26): lamp posts, railings, panel doors, the
+sauna rafts, the sheds' plank walls, the rowing boat, carriers' bodies, and the line map, which is the first thing a visitor sees
+after the card. The order asked that each be judged against the whole game, not only drawn better.
 
 ## Decision
 - **Three questions of every thing**, answered in a table before drawing (`apps/viking/tools/review/o28/before.md`):

@@ -79,3 +79,16 @@ trees in the sky on an upright phone, over the town's roofs on its side; `apps/v
 terrace of the column where its layer shows it at the screen's middle (`u`), and none is drawn where the street under it on the screen is
 a terrace lower than its own: it would stand on nothing, so it goes behind the fall's edge as the edge passes under it. A thing a layer
 places by a world column takes the column of its own place in that layer.
+
+## Amended by order 64 (5 December 2026): a thing a layer cannot stand on its own ground stands behind what hides it
+
+Order 63 drew no bank tree at Akerselva where the street under it on the screen was a terrace lower than its own (it would stand on
+nothing). But the street goes under a far layer's thing faster than the thing goes, so up a fall a tree that stood on its terrace a
+moment before went from the screen between one frame and the next as the fall's edge passed under it, and some went, came and went
+again within half a pixel of the camera (seven trees on an upright phone along the route, ten on its side; stepped strips while he
+walks and while the camera eases: `apps/viking/tools/review/o64/after.md`). Now a tree that would, at any moment it is drawn, come over
+a street a terrace lower than its own stands on that lower terrace all the while (`bankTrees` in `levels/akerselva.ts`, worked out once
+for a view's width): while it is over its own terrace the terrace in front hides it, and the fall's face uncovers it as he passes. No tree
+comes or goes on the screen and none stands on nothing; the frame test's walk holds both (`game/frame.test.ts`, `PLANT=pop` fails). The
+trees that stood by the top of a fall stand on the bank below it. Each tree is a piece drawn once and copied (ADR 0036): the near layer
+draws about thirty rectangles a tree fewer. A thing a layer places on a terrace takes a terrace it can stand on everywhere it is drawn.

@@ -89,7 +89,9 @@ phone before going live. The Pi cannot run the game in a headless browser (HANDO
 ## What to do first
 
 1. `git fetch origin && git status -sb && git log --oneline HEAD..origin/main` (CLAUDE.md).
-2. Read [`roadmap.md`](roadmap.md): is a round in flight? Is a hand-back waiting?
+2. Read [`roadmap.md`](roadmap.md): is a round in flight? Is a hand-back waiting? What is still open?
+   What each past round did and left is in [`history.md`](history.md), newest first (since order 64;
+   a round adds its paragraphs there when it is merged).
 3. Check the Pi is tidy: [`playbook.md`](playbook.md), "Housekeeping".
 4. Read [`conversations.md`](conversations.md) for what Lars has asked that is not yet live,
    and the open questions he has not answered.

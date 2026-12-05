@@ -19,7 +19,10 @@ everything. The shape that worked, every time:
 3. **Look first**: measure or picture the present state into `apps/viking/tools/review/oNN/`
    before changing anything. Orders without this produced claims that could not be checked.
 4. **Numbered items**, each with what "done" means in a way a picture or a number can show.
-5. **Docs**: which of DESIGN, HANDOVER, ADRs, LEVELS.html.
+5. **Docs**: which of DESIGN, HANDOVER, ADRs, LEVELS.html. The roadmap keeps only the round in flight
+   and the list of what is open ("Next"); when a round is merged, its paragraphs (what it did, then
+   what it left) go to the top of [`history.md`](history.md) and its suite's times into its table,
+   and "Next" gains what it left and loses what it did (order 64).
 6. **Measures that must hold**: tests, tsc, build, size, front page, run files, perf.
 7. **Hand back**: per item done / partly / not done and why; pictures in `/tmp/shots-name/`;
    tables; "what only a person can judge, as a list for Lars"; departures, doubts, found and
