@@ -705,6 +705,20 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   in place; walking every level's route once, both sizes, found five places where two orders' work met badly, the worst of them older
   than all twelve and shown only by the upright view. *Every few orders, walk the whole game once as a player meets it.*
 
+- **Hiding a thing where it would be wrong makes it pop where the wrong begins** (order 64): order 63 drew no Akerselva bank tree
+  over a street a terrace lower than its own (it would stand on nothing), and so, up a fall, a tree on the screen went between one frame
+  and the next as the fall's edge passed under it, and some went, came and went again within half a pixel of the camera. Stills cannot
+  show it; seven trees upright and ten on its side did it along the route. *Decide a thing's place from everywhere it will be while it is
+  on the screen, not from this frame, and look at it in consecutive frames as a phone draws them (`o64/bin/phonestrip.ts`: stepped while
+  he walks, and live while the camera eases).*
+- **HTML over a canvas hides only part of what the canvas draws under it** (order 64): the maze's cards and level list are the page's,
+  over the scene; the raven's panel, placed clear of him and of the bar, was drawn under them, its portrait and the ends of its words
+  peeping out round a card's edges. Each order had measured the cards and the panel apart. *When a page lays something over a canvas,
+  give the canvas's own placing what the page lays over it.*
+- **A canvas's edge is not the screen's** (order 64): the view is a whole number of art pixels, one more than fills the screen, so the
+  sharp canvas reaches up to an art pixel past its right and bottom, and its top is under the bar. A curse's frame "round the whole view"
+  showed only its left side for 28 orders. *Draw what belongs at the screen's edges at the stage's own size, and look at the edges.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

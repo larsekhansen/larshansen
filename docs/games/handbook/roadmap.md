@@ -51,6 +51,7 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Lars: Nordmarka's dark in bands upright, order 46's call: `for-lars.md`, ADR 0043
 - Lars: Korketrekkeren's dusk, its top edge a slanted line upright: `for-lars.md`
 - Lars: Akerselva's trees behind a fall, seen only in stepped strips: `o64/after.md`, `for-lars.md`
+- Lars: the card after a level repeats the raven's line beside it; one to go?: `o64/walk.md`
 - Nobody: the run's row break upright during a level, two gaps of 6 px, kept: `o62/after.md`
 - Nobody: what lies over a target only the census measures, not the suite: `o62/after.md`
 - Nobody: the cards measured by the census only, not by the bar's model: `o62/after.md`
@@ -78,7 +79,6 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Nobody: a lean of the glamour per level, not per kind: `history.md` (order 27)
 - Nobody: the first script's next candidates (the maze's glue, the bubbles' placing): `o42/after.md`
 - Nobody: the page of every figure and LEVELS.html, not republished: `resources.md`
-- Nobody: on the maze's own page two cards' lines (a level's, the raven's) repeat: `o64/walk.md`
 
 ## After that: ideas in rough order of value
 
