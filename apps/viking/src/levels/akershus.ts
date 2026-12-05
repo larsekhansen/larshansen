@@ -366,9 +366,11 @@ function block(x: number, w: number, top: number, roof: number, plaster: number,
 /**
  * The castle's round stair tower (order 51: a white bar with lines under a copper wedge): its plaster lit down its left third and
  * turning into shade on its right, the stair's small windows climbing it, its copper cap a cone in courses lit on its left, the finial.
+ * Order 63: its plaster ends where its neighbours' does (`plaster`), and under it the fortress's stone goes on down, as theirs does; it
+ * was plaster to the water, and on an upright phone (order 45) it stood in the ward as a white shaft from the grass past the walks.
  */
-function stairTower(tx: number, top: number) {
-  const h = WATER - top;
+function stairTower(tx: number, top: number, plaster: number) {
+  const h = plaster - top;
   if (seen(tx, tx + 24)) prop("castle", [PLASTER, CAP], `stair ${h}`, 24, h + 24, tx, top - 24, (g) => {
     for (let y = 0; y < 18; y++) {
       const half = Math.max(1, Math.round(y * 0.72));
@@ -391,6 +393,7 @@ function stairTower(tx: number, top: number) {
       for (let i = -1; i < 6; i++) dot(g, wx + i, 24 + wy + 8, tone(PLASTER, 0));
     }
   });
+  stoneWall(tx, plaster, 24, WATER, STONE_BACK);
   light(tx + 9, top + 12, 5, 8);
 }
 /** The stair tower's copper cap, gone green and grey (the copper's own green came within 8 of the paint's teal). */
@@ -404,7 +407,7 @@ function castle(v: View) {
   block(69 * TILE + 8, 9 * TILE, walk - 60, 20, walk + 20, v.sky.snow);
   block(97 * TILE, 12 * TILE, WALL * TILE - 70, 22, WALL * TILE + 16, v.sky.snow);
   block(112 * TILE, 9 * TILE, WALL * TILE - 54, 18, WALL * TILE + 16, v.sky.snow);
-  stairTower(79 * TILE + 6, walk - 112);
+  stairTower(79 * TILE + 6, walk - 112, walk + 20);
 }
 
 /** The wall-walk stands on stone pillars over the ward; where it has fallen in, so have they. */
