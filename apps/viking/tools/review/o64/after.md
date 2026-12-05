@@ -113,13 +113,13 @@ opens it: 85 of 85 came up as named (`o64/work/links.log`, `shots/links/`).
 
 | Measure | Result |
 |---|---|
-| Tests | `packages/pixelkit` 157 pass, `packages/maze` 269 pass (one more: the panel never under a card), `apps/landing` 18 pass, `apps/viking` SUITE_COUNT pass (the frame test holds the bank trees on its walk); 0 fail anywhere |
+| Tests | `packages/pixelkit` 157 pass, `packages/maze` 269 pass (one more: the panel never under a card), `apps/landing` 18 pass, `apps/viking` 581 pass (the frame test holds the bank trees on its walk); 0 fail anywhere |
 | The new tests shown to fail | `game/frame.test.ts -t akerselva` with `PLANT=pop` (the trees read by origin/main's rule): fails, "390x844@3, step 1273: tree 30 goes at x 86" and seven more; `packages/maze/src/talk.test.ts`'s new test against the layout without `cards` puts the panel at the top under the card and fails |
 | tsc | Exit 0 inside each of `packages/pixelkit`, `packages/maze`, `apps/landing`, `apps/iron-maze`, `apps/viking`, and from the root with the workspace's own TypeScript (`apps/viking/node_modules/.bin/tsc -p <each>`) |
 | `bun run build` | Exit 0 at the root |
 | First script | 56,054 bytes by GNU gzip (origin/main 56,045: 9 more, the chunks' hashed names; raw 138,580, origin/main 138,578; under 60 kB, under 56,045 + 200). Nothing of order 64 is in it |
 | Files that grew (gzipped, GNU gzip) | `akerselva` 15,360 to 15,845 (485: the trees' plan and pieces; it now also imports the kit's `kept` chunk, as other levels do); the maze's scene file inside this page 20,530 to 20,708 (178) and its talk panel 3,222 to 3,264 (42); the maze's own page's first script 33,013 to 33,171 (158) and its talk panel 3,165 to 3,207 (42); every other chunk within 5 bytes (its imports' hashed names), the stylesheets byte for byte |
-| The viking suite's time | SUITE_TIME |
+| The viking suite's time | Alone, in turn, the same hour (19:29 to 19:45): the branch 252.58 and 251.38 s, origin/main 253.22 and 256.48 s; 581 tests each, 0 fail; 2.9 s less on average (`o64/work/suite-*.log`). Akerselva's case of the frame test alone (`-t akerselva`), on a quiet Pi: 1.78 and 1.84 s on the branch, 1.25 and 1.22 s on origin/main: the tree check costs about 0.6 s, within the whole suite's spread run to run |
 | Front page | 28 of 28 byte-identical (`handbook/scripts/frontgate.sh` against the references on disk, from this branch's root build served on 5180; nothing in `packages/pixelkit` or `apps/landing` touched) |
 | Sloppy run files | Seeds 201 to 260 at ±2 and ±4, all sixteen levels and the encore, on origin/main's archive and the branch: the 17 files' md5 sums the same (`o64/sloppy/{main,branch}/md5.txt`) |
 | The maze's runs | `packages/maze/tools/runs.ts` on both checkouts: every level, both speeds, both ways, 18 runs, each fingerprint the same; the ghosts byte-identical; origin/main's ghosts replayed on the branch, each ends where it did, in its finish (`o64/runs/`) |

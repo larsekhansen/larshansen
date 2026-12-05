@@ -136,8 +136,8 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
 - ~~`review.sh` and `frontgate.sh` have this session's scratch paths written into them.~~ Since order 59 their folder is an argument or
   `S`, by default under `~/.cache/claude-scratch-larshansen/review/`, and they say in a sentence what is missing.
 - The viking suite: under 300 s alone since order 35. Every order's runs against `origin/main` the
-  same hour since order 37 are a table in [`history.md`](history.md); the last, order 63's: 255.29
-  and 247.56 s, `origin/main` 255.21 and 257.08 s.
+  same hour since order 37 are a table in [`history.md`](history.md); the last, order 64's: 252.58
+  and 251.38 s, `origin/main` 253.22 and 256.48 s, 581 tests.
   The reach searches are about 100 s of it and CPU-bound on four cores (Akershus's alone 52 s, in
   the kit's physics); the reduced-motion test about 48 s in company since order 56 (56 before: the
   light census drawn on the suite's thread made every file after it slower). A new test that draws
