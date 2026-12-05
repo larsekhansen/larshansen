@@ -1,7 +1,8 @@
 import { layerWorldX } from "@larshansen/pixelkit/backdrop";
-import { TILE } from "@larshansen/pixelkit/config";
+import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, LAND, METAL, PALETTE, STONE, WHITE } from "@larshansen/pixelkit/palette";
+import { sx, sy, unit } from "@larshansen/pixelkit/text";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { DECK, custom, drawProp, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
@@ -15,7 +16,7 @@ import { encoreMusic, shoutFrom } from "../game/tune";
 import { drawOsloHills } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawLoki, drawRing, drawWave } from "../render/loki";
-import { drawPanel, measured, panelLayout, screenNow } from "../render/talk";
+import { drawPanel, measured, placePanel, screenNow } from "../render/talk";
 import { mapBuilder } from "./build";
 import type { LevelDef, Talk, View } from "./types";
 
@@ -70,8 +71,8 @@ const TRUSS = STEEL;
 
 // --- Is the show on? --------------------------------------------------------------------------------------------------
 
-/** The state the art reads: Loki (null before the first frame), and the step. */
-const show = { loki: null as Loki | null, t: 0 };
+/** The state the art reads: Loki (null before the first frame), and the step; and his middle (world pixels), for the talk panel (order 65). */
+const show = { loki: null as Loki | null, t: 0, him: null as { x: number; y: number } | null };
 /** The glamour is on the stage: the neon, the sweeping lights, the turning ball. Off once he stands there plain. */
 const glammed = () => plainness() < 0.5;
 /** How far the stage has gone plain (0 to 1): over the second after he stands there plain. */
@@ -735,9 +736,9 @@ function mirrored() {
 
 
 /** The stage's words his own (order 47): the encore's line of `bossWords` by its key in the story's block (he says `leaving` as the boss's `beaten`). */
-const SAID: Record<string, keyof typeof ENCORE_FACES> = { wake: "wake", piece1: "piece1", piece2: "piece2", piece3: "piece3", beaten: "leaving", shout1: "shout1", shout2: "shout2", shout3: "shout3", shout4: "shout4" };
+export const SAID: Record<string, keyof typeof ENCORE_FACES> = { wake: "wake", piece1: "piece1", piece2: "piece2", piece3: "piece3", beaten: "leaving", shout1: "shout1", shout2: "shout2", shout3: "shout3", shout4: "shout4" };
 /** How high over the stage's floor the play he must see reaches: Loki with his club raised and the stars over his pose, him on a speaker. */
-const PLAY_TALL = 80;
+export const PLAY_TALL = 80;
 
 /**
  * Loki's talk panel (order 47, ADR 0057): his portrait and the hero's beside his words, as `game/story.ts` tags each line; a line he
@@ -746,10 +747,14 @@ const PLAY_TALL = 80;
 /** His tune, which also says when a shouted line came in. */
 const MUSIC = encoreMusic();
 
+/** His box on the screen (CSS pixels), from his middle as the page hands the art its view: as the page keeps words off him (order 60). */
+const himOnScreen = (m: { x: number; y: number }) => ({ x: sx(m.x - PLAYER.w / 2 - 2), y: sy(m.y - PLAYER.h / 2 - 4), w: (PLAYER.w + 4) * unit(), h: (PLAYER.h + 4) * unit() });
+
 function lokiTalk(): Talk {
-  // The line the panel shows and the step it came up; the room it found, kept while the line is up, it still fits and the screen's
-  // own room is the same (the bar, the pad's controls: they come up a frame after a level starts on a touch screen).
-  const kept = { key: "", since: 0, region: -1, room: "" };
+  // The line the panel shows and the step it came up; the place it found, kept while the line is up, it still fits and the screen's
+  // own room is the same (the bar, the pad's controls: they come up a frame after a level starts on a touch screen), and whether it has
+  // moved once for him already (order 65).
+  const kept = { key: "", since: 0, spot: -1, moved: false, room: "" };
   return (line, shout, sung, room, boss, steps) => {
     const s = boss as Loki | null;
     // A shout came in when the music brought it in (a stepped picture sees it first well after that), else when the panel first saw it.
@@ -758,11 +763,11 @@ function lokiTalk(): Talk {
     const said = line?.key && ENCORE_FACES[SAID[line.key]] ? { key: line.key, lines: line.lines, since: line.since ?? steps, left: line.until - steps } : shout && sung && ENCORE_FACES[SAID[shout]] ? { key: shout, lines: sung, since: sungFrom(), left: null } : null;
     if (!said || !s) return (kept.key = ""), null;
     const here = `${room.bar} ${room.pad.map((r) => `${r.x},${r.y}`).join(" ")}`;
-    if (said.key !== kept.key || here !== kept.room) Object.assign(kept, { key: said.key, region: -1, room: here });
+    if (said.key !== kept.key || here !== kept.room) Object.assign(kept, { key: said.key, spot: -1, moved: false, room: here });
     kept.since = said.since;
-    const l = panelLayout(screenNow(room.bar, room.pad, s.def.floor, PLAY_TALL), said.lines, measured, true, kept.region);
+    // Clear of him (order 65): where he is this frame, from the view the page handed the art (`back`) before it asks for the panel.
+    const l = placePanel(screenNow(room.bar, room.pad, s.def.floor, PLAY_TALL), said.lines, measured, show.him ? himOnScreen(show.him) : null, kept);
     if (!l) return null;
-    kept.region = l.region;
     const faces = ENCORE_FACES[SAID[said.key]]!;
     // His portrait as he is now: the wig gone with the first hit, the shades with the second, plain after the third.
     const stage = Math.min(3, s.hits);
@@ -815,6 +820,7 @@ export const ENCORE: LevelDef = {
     back(v) {
       show.loki = v.boss as Loki | null;
       show.t = v.t;
+      show.him = v.him;
       tbaneDoor(v.doors.get("tbane"));
       park();
       stageBack(v);

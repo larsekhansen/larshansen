@@ -8,7 +8,7 @@ import { ENCORE, ENCORE_FACES, type EncoreWords } from "../game/story";
 import { ENCORE as ENCORE_LEVEL } from "../levels/encore";
 import { padLayout, type Insets } from "./pad";
 import { FACE, HERO_FACES, LOKI_FACES, allPortraits, heroPortrait, lokiPortrait } from "./faces";
-import { drawPanel, flashOf, panelLayout, slid, type PanelLayout, type Rect, type Screen } from "./talk";
+import { drawPanel, flashOf, panelLayout, placePanel, slid, type Kept, type PanelLayout, type Rect, type Screen } from "./talk";
 
 // The talk panel (order 47, ADR 0057): when Loki speaks in his own voice, his portrait and the hero's stand beside his words.
 // Held here: every line tagged with an expression has it for its speaker, in both languages; the panel overlaps no control of the
@@ -125,6 +125,45 @@ describe("where the panel stands (order 47)", () => {
         }
       }
     expect(missing).toEqual([]);
+  });
+});
+
+describe("clear of him (order 65)", () => {
+  // On a phone on its side, with the floor low enough that the panel stands under the bar (as at the encore's step 1075 on the frame
+  // test's walk), he jumps up into it.
+  const text = ["Careful. That jacket was rented."];
+  const floor = [...Array(60).keys()].map((i) => 160 + 4 * i).find((f) => panelLayout(screen(844, 390, NOTCHES.none, f), text, measure)?.region === 2)!;
+  const s = screen(844, 390, NOTCHES.none, floor);
+  const first = panelLayout(s, text, measure) as PanelLayout;
+  const inIt = { x: first.box.x + first.box.w / 2 - 14, y: first.box.y + 10, w: 28, h: 36 };
+
+  test("away from him it stands where order 47 put it; with him in that place on a line's first frame, it takes a place clear of him", () => {
+    const k: Kept = { spot: -1, moved: false };
+    expect(placePanel(s, text, measure, { x: 20, y: 300, w: 28, h: 36 }, k)!.box).toEqual(first.box);
+    const k2: Kept = { spot: -1, moved: false };
+    const p = placePanel(s, text, measure, inIt, k2)!;
+    expect(overlaps(p.box, inIt)).toBe(false);
+    expect(k2.moved).toBe(false);
+  });
+
+  test("he comes into it while the line shows: it moves once, and never back, however he moves after", () => {
+    const k: Kept = { spot: -1, moved: false };
+    const at = placePanel(s, text, measure, { x: 20, y: 300, w: 28, h: 36 }, k)!.spot;
+    const moved = placePanel(s, text, measure, inIt, k)!;
+    expect(moved.spot).not.toBe(at);
+    expect(k.moved).toBe(true);
+    // Into the new place too: it stays (he is drawn over it); away again: it stays where it went.
+    const there = { x: moved.box.x + 4, y: moved.box.y + 4, w: 28, h: 36 };
+    expect(placePanel(s, text, measure, there, k)!.spot).toBe(moved.spot);
+    expect(placePanel(s, text, measure, { x: 20, y: 300, w: 28, h: 36 }, k)!.spot).toBe(moved.spot);
+  });
+
+  test("with no place clear of him it stays where it was, and he is drawn over it", () => {
+    const k: Kept = { spot: -1, moved: false };
+    const at = placePanel(s, text, measure, null, k)!.spot;
+    const everywhere = { x: 0, y: 0, w: 844, h: 390 };
+    expect(placePanel(s, text, measure, everywhere, k)!.spot).toBe(at);
+    expect(k.moved).toBe(false);
   });
 });
 

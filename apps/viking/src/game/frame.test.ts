@@ -7,7 +7,7 @@ import { autopilot, type Move } from "./bot";
 import { aheadOf, frame } from "./frame";
 import { leftToRight, newPlay, stepPlay, type Events, type Play } from "./play";
 import { SHIELD_RULES, SHIELD_WORDS } from "./shield";
-import { BUILT, ORDER, loadLevel } from "../levels/index";
+import { BUILT, ENCORE_STOP, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import { MARKS, type LevelDef } from "../levels/types";
 import { padLayout, type Insets, type Rect } from "../render/pad";
@@ -16,6 +16,9 @@ import { LEVELS as MAZE_LEVELS } from "@larshansen/maze/levels";
 import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
 import { widest } from "../render/widest";
 import { bankTrees, type BankTree } from "../levels/akerselva";
+import { PLAY_TALL, SAID } from "../levels/encore";
+import { ENCORE_FACES } from "./story";
+import { clearOfHim, panelPlaces, placePanel, type Kept, type Screen } from "../render/talk";
 
 // The pad does not hide the game (order 21, rule 6): at every phone size, upright and on its side, at a phone's
 // pixel ratios, with and without a notch, he, the two tiles under him and six ahead are never under a button,
@@ -49,6 +52,12 @@ import { bankTrees, type BankTree } from "../levels/akerselva";
 // than the tree goes, and until order 64 a tree whose ground the fall's edge passed under went from the screen between one step and the
 // next (`apps/viking/tools/review/o64/after.md`). `PLANT=pop` reads the trees by the rule before order 64 (one over a street a terrace
 // lower than its own not drawn): the test must fail.
+//
+// The encore (order 65) walks too, every rune held, its fight to its end, under every check above; and its talk panel (Loki's portrait
+// and the hero's beside his words, `render/talk.ts`) at 360 and 390 upright and 667 and 844 on its side, with a notch and without, both
+// languages, at every step a line in his own voice is up: it lies over him only where it has moved for him once already in that line or
+// no place clear of him was there, and it moves for him at most once a line (order 60's census found him jumping into it on its side).
+// `PLANT=stay` places it by the rule before order 65 (the room kept, him not asked): the test must fail.
 
 const SCREENS: [number, number][] = [
   [360, 640],
@@ -281,6 +290,41 @@ function bossLine(p: Play, ev: Events): { key: string; lines: string[][] } | nul
   return key && w ? { key, lines: LANGS.map((l) => w[l].split("\n")) } : null;
 }
 
+/** The sizes the encore's talk panel is held at (order 65): the words' three, and 844 on its side, where order 60's census found him in it. */
+const PANEL_AT = new Set(["360x640@3", "390x844@3", "667x375@2", "844x390@3"]);
+
+/** A line's talk panel on one screen as the walk goes: its line, what it keeps (`placePanel`'s), and how often it moved for him. */
+interface PanelWatch {
+  key: string;
+  kept: Kept;
+  moves: number;
+}
+
+/**
+ * Where the encore's talk panel stands this step on this screen, as the page places it (`lokiTalk` in `levels/encore.ts`, `placePanel`
+ * in `render/talk.ts`): the screen as `screenNow` has it, the line's words in the widest font, him where he is. What is wrong: it lies
+ * over him while some place clear of him was there and it had not moved for him yet; or it moved for him twice in one line.
+ * `PLANT=stay` places it by the rule before order 65 (him not asked): the test must fail.
+ */
+function panelFaults(s: Shot, cam: { x: number; y: number }, p: Play, lines: string[], w: PanelWatch): string[] {
+  const floor = (p.boss?.state as { def: { floor: number } } | undefined)?.def.floor;
+  if (floor === undefined) return [];
+  const screen: Screen = { w: s.css.w, h: s.css.h, u: s.unit, bar: s.bar * s.unit, pad: buttons(s, p), safe: { left: s.safe.left, right: s.safe.right, bottom: s.safe.bottom }, floor: screenY(s, cam, floor), playTop: screenY(s, cam, floor - PLAY_TALL) };
+  const measure = (t: string, px: number) => widestOf(t, px);
+  const hb = himBox(s, cam, p.body);
+  const him = { x: hb.x0, y: hb.y0, w: hb.x1 - hb.x0, h: hb.y1 - hb.y0 };
+  const was = w.kept.spot;
+  const l = placePanel(screen, lines, measure, PLANT === "stay" ? null : him, w.kept);
+  if (!l) return [];
+  const out: string[] = [];
+  const places = () => [...panelPlaces(screen, lines, measure)];
+  // A move while the place it had still fits is a move for him (one that no longer fits is no choice).
+  if (was >= 0 && l.spot !== was && places().some((q) => q.spot === was) && ++w.moves > 1) out.push(`"${lines[0]}" moved ${w.moves} times in one line`);
+  if (meets(l.box, him) && w.moves === 0 && places().some((q) => clearOfHim(q, him)))
+    out.push(`"${lines[0]}" over him (panel ${[l.box.x, l.box.y, l.box.x + l.box.w, l.box.y + l.box.h].map(Math.round).join(", ")}, him ${[hb.x0, hb.y0, hb.x1, hb.y1].map(Math.round).join(", ")})`);
+  return out;
+}
+
 /** The camera on him at once (a stepped page's, `still`), with room for the buttons: for him put where a sign speaks. */
 function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }): { x: number; y: number } {
   const v = s.view;
@@ -352,10 +396,11 @@ describe("every target a thumb can press (order 62)", () => {
 });
 
 describe("the pad does not hide the game", () => {
-  for (const st of BUILT)
+  // The encore too since order 65 (every rune held: the pole and the shield), its fight to its end, for its talk panel.
+  for (const st of [...BUILT, ENCORE_STOP])
     test(st.id, async () => {
       const def = await loadLevel(st.id);
-      const i0 = ORDER.indexOf(st.id);
+      const i0 = st.id === "encore" ? ORDER.length : ORDER.indexOf(st.id);
       const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy") });
       const pilot = autopilot((ROUTES as unknown as Record<string, Move[]>)[`${st.id.toUpperCase()}_ROUTE`]);
       const all = shots();
@@ -386,7 +431,11 @@ describe("the pad does not hide the game", () => {
       const wide = new Set<number>();
       const treeShots = new Set(all.filter((s) => !s.name.includes(" ") && !wide.has(s.view.w) && wide.add(s.view.w)).map((s) => s.name));
       const trees: string[] = [];
-      for (let n = 0; n < 60 * 400 && p.runeAt === null; n++) {
+      // The encore's talk panel (order 65), at its sizes, with a notch and without.
+      const panelShots = st.id === "encore" ? all.filter((s) => PANEL_AT.has(s.name.split(" ")[0])) : [];
+      const panels = new Map<string, PanelWatch>();
+      const talk: string[] = [];
+      for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
         const k = pilot(p);
         if (!k) break;
         const ev = stepPlay(p, k);
@@ -404,6 +453,16 @@ describe("the pad does not hide the game", () => {
         if (said) line = { ...said, until: n + (/^miss|^rest/.test(said.key) ? 300 : 180) };
         if (line && n > line.until) line = null;
         if (ev.gift) gift = n;
+        // The encore's talk panel (order 65): a line in Loki's own voice, its panel where the page places it at every step it is up.
+        const spoken = line && ENCORE_FACES[SAID[line.key]] ? line : null;
+        for (const s of panelShots)
+          LANGS.forEach((lang, li) => {
+            const id = `${s.name} ${lang}`;
+            if (!spoken) return void panels.delete(id);
+            let w = panels.get(id);
+            if (!w || w.key !== spoken.key) panels.set(id, (w = { key: spoken.key, kept: { spot: -1, moved: false }, moves: 0 }));
+            if (talk.length < 8) talk.push(...panelFaults(s, s.cam!, p, spoken.lines[li], w).map((f) => `${id}, step ${n}: ${f}`).slice(0, 8 - talk.length));
+          });
         // What speaks now, as the page picks it: a sign he stands at, else a boss's line; his own words as the shield is given.
         const sign = signs.find((sg) => atSign(p.body, sg));
         // Where a boss first speaks with no sign speaking, every line of its words (but the encore's shouts, which are its music's).
@@ -428,10 +487,12 @@ describe("the pad does not hide the game", () => {
             for (const l of LANGS) for (const lines of [SHIELD_WORDS[l].givenTouch, SHIELD_WORDS[l].given]) check(s, "the shield given", cam, { x: p.body.x + PLAYER.w / 2, y: p.body.y - 4, lines }, p.body);
         }
       }
-      expect(p.runeAt).not.toBeNull();
+      if (st.id === "encore") expect(p.run.state).toBe("done");
+      else expect(p.runeAt).not.toBeNull();
       expect(bad).toEqual([]);
       expect([...words]).toEqual([]);
       expect(trees).toEqual([]);
+      expect(talk).toEqual([]);
       // He is never pushed up so far that he is near the bar: at most half the view's height. And the camera eases there:
       // in no frame does it move more than 24 CSS pixels beyond where it would have gone without the buttons, with a notch
       // too (order 37: on its side with a notch, where the pad stands further in, a turn beside a button jumped it up to
