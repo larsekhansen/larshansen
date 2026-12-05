@@ -14,11 +14,11 @@ from pages of addresses written by `o64/bin/mkmaze64.py`. The places, the same f
 - **Each of the seven levels from its start along its route to its way out**: the start (step 30, after the level's fade, the help line
   and the raven's first line up); the scripted player's route at a finger's speed (`bot=pointer`, the player the maze's kept runs play:
   `packages/maze/tools/runs.ts`) stepped every 150 steps, and eight steps after each stone lit, the key taken and a teleport (levels 2
-  and 5 by their stones too); the card after the level, 40 steps after the clear (`o64/bin/mazeplaces.ts`, `work/mazeplaces.jsonl`).
+  and 5 also along the route through their teleport stones); the card after the level, 40 steps after the clear (`o64/bin/mazeplaces.ts`, `work/mazeplaces.jsonl`).
 - **A curse (a death, in the maze) on every level**: walking into the wall from the start pad (`walk=-1,0`), twelve steps into the
   curse; and each level's own: an adder (levels 2 and 7), the pit when a slab of the rotten floor falls under him (levels 4 and 7),
-  standing on a slab while it cracks (level 4, 70 and 110 steps), a sliding wall's warning and its rise (level 5)
-  (`o64/bin/curses64.ts`, `work/curses.jsonl`).
+  standing on a slab while it cracks (level 4, 70 and 110 steps); and at level 5's start a sliding wall's warning and its
+  rise (`o64/bin/curses64.ts`, `work/curses.jsonl`).
 - **Between the levels**: the level list on a first visit and with every level's record (`records=all`, the records panel); the ghost
   replay (`ghost`, the pointer run's ghost, him at key speed so the two part); the feather's line at level 3, the gold feather's and
   "sleeps on" at level 7 (`records=all`, `records=gold`); the maze's own page's finish card (`end`) and the page as it opens (live, 200
