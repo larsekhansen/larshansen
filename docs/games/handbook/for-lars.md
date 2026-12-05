@@ -284,6 +284,8 @@ on the fence (54); the TV tower, the town far below
   https://larshansen.dev/viking/?debug&level=korketrekkeren
 - Does the trail read as lit? (32)
 https://larshansen.dev/viking/?debug&level=korketrekkeren&x=3050&y=430&steps=150
+- The dusk's top edge shows as a slanted line in the
+  sky above the spruces, upright: fine, or soften it? (63)
 
 **Østensjøvannet** (dawn)
 Look at: the reeds parting round you, the mallards

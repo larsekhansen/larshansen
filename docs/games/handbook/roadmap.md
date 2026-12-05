@@ -1,22 +1,22 @@
 # Roadmap
 
-As of 5 December 2026: order 63 built on branch `one-walk`, waiting for the planner's review; order 62 is the last live (PR #110). Change this file in the same change that makes it wrong.
+As of 5 December 2026: order 63 reviewed, merged and live (PR #111). Change this file in the same change that makes it wrong.
 
 ## Status
 
 | | |
 |---|---|
 | Date | 5 December 2026 |
-| Last live | Order 62, everything a thumb can press, PR #110 (reviewed and merged on 2 December); before it orders 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 63, one walk through all of it (`orders/63-one-walk.md`, branch `one-walk`) |
+| Last live | Order 63, one walk through all of it, PR #111 (reviewed and merged on 5 December); before it orders 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 71 % used when order 62 was reviewed on 2 December (no new round is likely before the reset) (a round now costs 4 to 6 points); next reset Saturday 5 December 11:00. No new round above 75 %, nothing heavy at 80 % |
+| Weekly allowance | About 3 % used when order 63 was reviewed on 5 December, just after the reset (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 63, one walk through all of it, and a short page for Lars** (`orders/63-one-walk.md`; ADRs 0043, 0047 and 0051 amended), built on
-branch `one-walk`, waiting for review. No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or
+**Order 63, one walk through all of it, and a short page for Lars** (`orders/63-one-walk.md`; ADRs 0043, 0047 and 0051 amended), reviewed,
+merged and live (PR #111). No play changed: no route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or
 word. The whole game walked once as a first-time player on a phone meets it (every level's route at 390 x 844 and 844 x 390 under its own
 sky and by day, the encore to its end at four sizes, the opening card, the map, every card and ending, the mound, reduced motion, Norwegian,
 every bird at rest at four times: `apps/viking/tools/review/o63/walk.md`), looking for where two orders' work meets; five places mended by
