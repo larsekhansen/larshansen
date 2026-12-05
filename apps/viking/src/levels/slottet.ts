@@ -1537,10 +1537,18 @@ const FIRST_FOE = [9 * TILE, 18 * TILE] as const;
  * Where no flag is held up out of the crowd (order 48): over the first pigeon's stretch (order 31), and where each balloon cart walks,
  * a few pixels either side, so no flag at the near kerb stands across a cart (they did at columns 112 and 172: "a muddle of red").
  * The flags' places, not the carts': the carts walk where the pigeons walked.
+ * Order 63: and where the pigeons peck on the palace square's gravel (order 55's answer, drawn behind the crowd): the flags held up
+ * at the near kerb stood across two of the three, so at a phone's size they were not seen at all.
  */
+const SQUARE_PIGEONS = [
+  { x: 205 * TILE + 4, y: 19 * TILE, facing: -1 },
+  { x: 206 * TILE + 9, y: 19 * TILE, facing: 1 },
+  { x: 208 * TILE + 2, y: 19 * TILE, facing: -1 }
+] as const;
 const FLAGLESS: readonly (readonly [number, number])[] = [
   FIRST_FOE,
-  ...ENEMIES.filter((e) => e.drawAs === "balloons").map((e) => [(e.c - (e.range ?? 0)) * TILE - 6, (e.c + (e.range ?? 0) + 1) * TILE + 6] as const)
+  ...ENEMIES.filter((e) => e.drawAs === "balloons").map((e) => [(e.c - (e.range ?? 0)) * TILE - 6, (e.c + (e.range ?? 0) + 1) * TILE + 6] as const),
+  [SQUARE_PIGEONS[0].x - 6, SQUARE_PIGEONS[2].x + 8]
 ];
 
 /**
@@ -1719,11 +1727,7 @@ const CHEER = cheer(
 );
 const ANSWERS = answers("slottet", [
   CHEER,
-  flock("pigeons on the palace square", PIGEON, [
-    { x: 205 * TILE + 4, y: 19 * TILE, facing: -1 },
-    { x: 206 * TILE + 9, y: 19 * TILE, facing: 1 },
-    { x: 208 * TILE + 2, y: 19 * TILE, facing: -1 }
-  ])
+  flock("pigeons on the palace square", PIGEON, SQUARE_PIGEONS)
 ]);
 
 /** The crowd along the near kerb: heads, hats and little flags, in front of the street; not solid. A flag lifted as he passes is drawn by `CHEER`. */
