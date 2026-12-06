@@ -24,7 +24,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { shiver } from "../render/stand";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, View } from "./types";
-import { answers, drawAnswers, ropes } from "../alive/answers";
+import { FIELDFARE, answers, drawAnswers, flock, ropes } from "../alive/answers";
 
 // Level 11, rune V: Bygdøy, the museum peninsula, by day. The first level of line 2, and a warm-up for
 // a returning player. Its one idea is ground that rocks and drifts and goes under: the polar ship's
@@ -862,7 +862,14 @@ function deepWindow(x: number, y: number, w: number, h: number, F: Fill = R) {
  * sine four pixels deep), in the hall's red, now drawn over the hall's wall piece rather than in it.
  */
 const BARRIER_POSTS = Array.from({ length: Math.ceil((205 * TILE - 10 - (157 * TILE + 40)) / 36) }, (_, k) => 157 * TILE + 40 + k * 36);
-const ROPES = answers("bygdoy", [ropes("the rope barriers round the ship", BARRIER_POSTS.map((x) => ({ x0: x + 1, x1: x + 36, y: FLOOR - 12 })), 4, PALETTE.sailStripe)]);
+/**
+ * Order 66: two fieldfares, the farmyard's thrush, on the yard's grass past the last storehouse, short of the museum's stepped gable
+ * and its flag; they lift off as he comes out from under the storehouse and are back once he has long gone.
+ */
+const ROPES = answers("bygdoy", [
+  ropes("the rope barriers round the ship", BARRIER_POSTS.map((x) => ({ x0: x + 1, x1: x + 36, y: FLOOR - 12 })), 4, PALETTE.sailStripe),
+  flock("fieldfares in the yard", FIELDFARE, [{ x: 236 * TILE + 2, y: FLOOR, facing: -1 }, { x: 237 * TILE + 4, y: FLOOR, facing: 1 }])
+]);
 function shipHall(F: Fill = R) {
   const x0 = 157 * TILE;
   const x1 = 205 * TILE;

@@ -59,6 +59,11 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "answer-gull": n("gull on a bollard", "måke på en pullert"),
   "answer-mallard drake": n("mallards, a drake and a duck, that paddle off", "stokkender, andrik og and, som padler unna"),
   "answer-bank plants": n("plants on a river bank that bend aside", "planter på elvebredden som bøyer seg til side"),
+  // Order 66: the quiet places.
+  "answer-dipper": n("dipper", "fossekall"),
+  "answer-white wagtail": n("white wagtail", "linerle"),
+  "answer-fieldfare": n("fieldfare", "gråtrost"),
+  "answer-eider drake": n("eiders, a drake and a duck, that paddle off", "ærfugler, ærfuglstegg og ærfugl, som padler unna"),
   // The enemies, by look (as the census names them).
   "enemy-pigeon": n("pigeon", "due"),
   "enemy-pigeonfly": n("pigeon in flight", "flygende due"),

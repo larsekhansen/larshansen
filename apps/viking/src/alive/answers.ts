@@ -80,6 +80,9 @@ export interface Bird {
   down: Frame;
   /** The same facing left. */
   left: { perched: Frame; pecking: Frame; up: Frame; down: Frame };
+  /** Where its frames' top left is from its feet: half its width to the left, its height up (3 and 4 for the kit's 7 x 4). */
+  ox: number;
+  oy: number;
 }
 
 /** Small birds sitting along a wall's top, a ridge or a hedge, who lift off when he comes near or lands near and come back once he has long gone. */
@@ -399,19 +402,28 @@ export function surfaces(rows: readonly string[], letters: string, c0 = 0, c1 = 
   return out;
 }
 
+/** A bird's four letter maps, facing right: perched, pecking (or what it does now and then where it sits), and its wings up and down. */
+export interface BirdRows {
+  perched: string[];
+  pecking: string[];
+  up: string[];
+  down: string[];
+}
+
 /**
  * A small bird, 7 x 4, facing right: perched (its tail down behind, its head up), pecking (its head down), and in flight with
  * its wings up and down. `ink`: b its body, B its back lit, h its head, n its nape or crown, e its eye, k its beak, t its tail,
- * f its feet, w its wings.
+ * f its feet, w its wings. A bird of another shape (order 66: a dipper, a wagtail, a fieldfare) brings its own letter maps, its feet
+ * on the perched map's last row.
  */
-export function bird(name: string, ink: Record<string, string>): Bird {
-  const rows = {
+export function bird(name: string, ink: Record<string, string>, own?: BirdRows): Bird {
+  const rows: BirdRows = own ?? {
     perched: ["....nh.", "t.bBhek", ".tbbbb.", "...f..."],
     pecking: [".......", "t.bBnh.", ".tbbbhe", "...f.k."],
     up: ["w....w.", ".w..w..", "tbBbhek", "......."],
     down: [".......", "tbBbhek", ".w..w..", "w....w."]
   };
-  const make = (r: Record<string, string[]>, side: string) => ({
+  const make = (r: BirdRows, side: string) => ({
     perched: frame(`${name} ${side}, perched`, ink, [r.perched]),
     pecking: frame(`${name} ${side}, pecking`, ink, [r.pecking]),
     up: frame(`${name} ${side}, wings up`, ink, [r.up]),
@@ -420,7 +432,7 @@ export function bird(name: string, ink: Record<string, string>): Bird {
   const flip = (r: string[]) => r.map((row) => [...row].reverse().join(""));
   const right = make(rows, "facing right");
   const left = make({ perched: flip(rows.perched), pecking: flip(rows.pecking), up: flip(rows.up), down: flip(rows.down) }, "facing left");
-  return { name, ...right, left };
+  return { name, ...right, left, ox: rows.perched[0].length >> 1, oy: rows.perched.length };
 }
 
 /**
@@ -500,6 +512,71 @@ export const BLACKBIRD = bird("a blackbird", { b: "#2b2724", B: "#3a3531", h: "#
  * wings grey, black wing tips, a beak dulled to a pale olive (a gull's yellow is a coin's gold at night).
  */
 export const GULL = bird("a gull", { b: "#dde6f0", B: "#e4ecf4", h: "#dde6f0", n: "#d0dce8", e: "#2a2a2e", k: "#a09a6a", t: "#2a2a2e", f: "#8c96a0", w: "#a0a8b0" });
+
+/**
+ * A dipper (order 66, Korketrekkeren's gap): the country's own bird (fossekall), of fast streams, which it keeps through the winter;
+ * plump and near-black, its head and nape a dark brown, a white bib, its short tail cocked. It bobs where it sits (its legs bending:
+ * `pecking`). 7 x 5. Its brown is held off a coin's copper and its bib off the calm pale and a coin's glint (`alive/answers.test.ts`).
+ */
+export const DIPPER = bird(
+  "a dipper",
+  { b: "#3b3632", B: "#57504a", h: "#5a4434", H: "#6b5649", W: "#e3e8ea", w: "#47413c", e: "#16130f", k: "#26221e", f: "#6b625a", t: "#2c2825" },
+  {
+    perched: ["...HHh.", "t..hhek", "tbBbWW.", ".bbbWb.", "..f.f.."],
+    pecking: [".......", "t..HHh.", "tbBhhek", ".bbbWW.", "..fbWf."],
+    up: ["w...w..", ".w.w.Hh", "tbBbhek", "..bWW..", "......."],
+    down: [".......", "..bBHHh", "tbBbhek", ".w.wWW.", "w...w.."]
+  }
+);
+/**
+ * A white wagtail (order 66, Langkaia's quay): the bird that runs ahead along a quay's edge (linerle), slim and grey, a black crown and
+ * bib round a white face, its long black tail held level and wagged (`pecking`). 9 x 4.
+ */
+export const WAGTAIL = bird(
+  "a white wagtail",
+  { N: "#1f2024", W: "#dde5ee", g: "#8c8f92", G: "#a3a7ab", K: "#24252a", T: "#2a2b30", e: "#141416", k: "#2c2c30", f: "#3c3c40", w: "#4a4e54", b: "#d6dde5" },
+  {
+    perched: [".....NN..", "TTTgGgWek", "....bbKK.", ".....f.f."],
+    pecking: ["T....NN..", ".TTgGgWek", "....bbKK.", ".....f.f."],
+    up: ["...w...w.", "....w.wN.", "TTTgGgWek", ".....bK.."],
+    down: ["......NN.", "TTTgGgWek", "....wbwK.", "...w...w."]
+  }
+);
+/**
+ * A fieldfare (order 66, Bygdøy's yard): the farmyard's and the lawn's thrush (gråtrost), a grey head and rump, a brown back, a black
+ * tail, a buff breast speckled dark over a pale belly, upright as a thrush stands; its beak dulled to the blackbird's olive. 8 x 5.
+ */
+export const FIELDFARE = bird(
+  "a fieldfare",
+  { h: "#8a9096", H: "#a0a6ab", r: "#8d949a", B: "#7a604c", b: "#634d3d", t: "#26231f", e: "#141210", k: "#9a9466", s: "#4a3b2e", S: "#c4b495", w: "#dcd6c8", f: "#6a5a4a", n: "#3a3530" },
+  {
+    perched: [".....hH.", "t.rBbhek", ".tbbbSs.", "...wSsw.", "...f.f.."],
+    pecking: ["........", "t.rBbH..", ".tbbbhhe", "...wSSsk", "...f.f.."],
+    up: ["n....n..", ".n..n.hH", "trBbbhek", "...Ss...", "........"],
+    down: ["......hH", "trBbbhek", ".n..nSs.", "n....n..", "........"]
+  }
+);
+
+/**
+ * Eiders afloat (order 66, Akershus's harbour): the fjord's own duck round the fortress and the islands (ærfugl), the drake white over a
+ * black belly, a black cap and a dull green nape, the long sloping bill; the duck brown, barred darker. 11 x 6, their foot (the darker
+ * water where the body sits) on the water line; with their heads down to the water now and then. A wake of the water's light.
+ */
+const EIDER_INK = { K: "#1f2023", W: "#e9ebe8", w: "#e8e1d4", n: "#93a88e", k: "#8c9583", e: "#111214", t: "#1f2023", d: "#3b6684", h: "#6a5442", H: "#7d6651", m: "#4b3b2f" };
+export const EIDER_DRAKE = swimmer(
+  "an eider drake",
+  EIDER_INK,
+  ["......KK...", "......nwekk", ".......ww..", "tt.WWWWWww.", ".tKKKKKKKw.", "..dddddddd."],
+  ["...........", "...........", "tt.........", ".tWWWWWWw..", "..KKKKKKKwK", "..ddddddddn"],
+  "#d4e3ec"
+);
+export const EIDER_DUCK = swimmer(
+  "an eider duck",
+  EIDER_INK,
+  ["......Hh...", "......hhekk", ".......hm..", "hh.HmHmhmm.", ".hhmhmhmmm.", "..dddddddd."],
+  ["...........", "...........", "hh.........", ".hHmHmHhm..", "..hmhmhmhmH", "..ddddddddh"],
+  "#d4e3ec"
+);
 
 // --- Where one may rest (order 56) --------------------------------------------------------------------------------------
 
@@ -912,13 +989,15 @@ export function flight(f: Flock, i: number, a: number): { x: number; y: number; 
 
 function drawFlock(f: Flock, t: number) {
   const a = f.lifted < 0 ? -1 : t - f.lifted;
+  const { ox, oy } = f.bird;
+  const near = (x: number, y: number) => onScreen(x - ox - 1, x + ox + 1, y - oy, y);
   if (a >= 0 && view.reduced) {
     // Still: each bird drawn once in the air a little off its perch, wings up, for a second, then gone (order 55).
     if (a >= AIR_STEPS) return;
     const wings = f.dir > 0 ? f.bird : f.bird.left;
     for (let i = 0; i < f.at.length; i++) {
       const fl = flight(f, i, i * 4 + 16);
-      if (fl && onScreen(fl.x - 4, fl.x + 4, fl.y - 4, fl.y)) stamp(wings.up, fl.x - 3, fl.y - 4);
+      if (fl && near(fl.x, fl.y)) stamp(wings.up, fl.x - ox, fl.y - oy);
     }
     return;
   }
@@ -927,15 +1006,15 @@ function drawFlock(f: Flock, t: number) {
     const looks = b.facing > 0 ? f.bird : f.bird.left;
     const fl = a >= 0 ? flight(f, i, a) : null;
     if (a < 0 || (!fl && a < i * 4)) {
-      if (!onScreen(b.x - 4, b.x + 4, b.y - 4, b.y)) continue;
+      if (!near(b.x, b.y)) continue;
       // Sitting: now and then it pecks (with reduced motion it sits still).
       const peck = !view.reduced && Math.floor((t + i * 97 + b.x) / 50) % 5 === 4;
-      stamp(peck ? looks.pecking : looks.perched, b.x - 3, b.y - 4);
+      stamp(peck ? looks.pecking : looks.perched, b.x - ox, b.y - oy);
       continue;
     }
-    if (!fl || !onScreen(fl.x - 4, fl.x + 4, fl.y - 4, fl.y)) continue;
+    if (!fl || !near(fl.x, fl.y)) continue;
     const wings = f.dir > 0 ? f.bird : f.bird.left;
-    stamp(fl.up ? wings.up : wings.down, fl.x - 3, fl.y - 4);
+    stamp(fl.up ? wings.up : wings.down, fl.x - ox, fl.y - oy);
   }
 }
 

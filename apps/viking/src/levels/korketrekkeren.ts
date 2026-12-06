@@ -23,7 +23,7 @@ import { custom, drawProp, hash as hash4, tile as textured, type Grain } from ".
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, poolAlong, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
-import { answers, COAL_TIT, drawAnswers, flock, shed } from "../alive/answers";
+import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
 
 // Level 13, rune K: Korketrekkeren, the sledge run from Frognerseteren down to Midtstuen, on a winter
 // afternoon. The breather of line 2, and its one idea: a sledge he cannot stop. At the top he walks
@@ -532,7 +532,11 @@ const ANSWERS = answers("korketrekkeren", [
     const y = trackY(x) as number;
     return shed(`powder off the bank at ${c}`, x, y - 3, 12, y + 2, POWDER, { n: 12, reach: 4, kick: 1.3, sway: 0.2 });
   }),
-  ...FENCES.map((at, k) => flock(`coal tits on the old fence ${k + 1}`, COAL_TIT, at, { reach: 48, height: 6 * TILE }))
+  ...FENCES.map((at, k) => flock(`coal tits on the old fence ${k + 1}`, COAL_TIT, at, { reach: 48, height: 6 * TILE })),
+  // Order 66: a dipper on the old bridge's stump at the gap's far lip (the stream under it), facing the gap; it flies off ahead of the
+  // sledge while he is still on the steep bit (a sledge at speed would catch up with a bird set off nearer), its feet on the stump's
+  // snow-capped top where its two middle splinters are level.
+  flock("a dipper on the old bridge's stump", DIPPER, [{ x: GAP.to + 1, y: (trackY(GAP.from - 2) as number) - 2, facing: -1 }], { reach: 112, height: 6 * TILE })
 ]);
 
 /** Under the flats (the top and Midtstuen): the snow in packed layers, a stone, a root, a lens of ice. Each tile is drawn once and copied. */

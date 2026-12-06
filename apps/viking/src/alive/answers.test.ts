@@ -204,7 +204,7 @@ function restsOf(a: Answer): { what: string; box: Box }[] {
   if (a.kind === "flock")
     return a.at.map((b, i) => {
       const looks = b.facing > 0 ? a.bird : a.bird.left;
-      return { what: `${a.name}, bird ${i + 1}`, box: union(frameBox(looks.perched, b.x - 3, b.y - 4), frameBox(looks.pecking, b.x - 3, b.y - 4)) };
+      return { what: `${a.name}, bird ${i + 1}`, box: union(frameBox(looks.perched, b.x - a.bird.ox, b.y - a.bird.oy), frameBox(looks.pecking, b.x - a.bird.ox, b.y - a.bird.oy)) };
     });
   if (a.kind === "paddle")
     return a.at.map((b, i) => {

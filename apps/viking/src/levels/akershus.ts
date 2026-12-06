@@ -12,7 +12,7 @@ import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
 import { CAST, dot, prop, tone, type Stuff } from "../alive/props";
 import { hash } from "../alive/ground";
-import { JACKDAW, answers, drawAnswers, flock, grass, tufts } from "../alive/answers";
+import { EIDER_DRAKE, EIDER_DUCK, JACKDAW, answers, drawAnswers, flock, grass, paddle, tufts } from "../alive/answers";
 import { tbaneDoor } from "../render/furniture";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
@@ -486,7 +486,12 @@ const ANSWERS = answers("akershus", [
   flock("jackdaws on the wall before the keep", JACKDAW, perch(190, WALL, [1, 2, 4], [-1, 1, -1])),
   tufts("grass on the wall past the turret", WALK_GRASS, tuftsAlong(157, 165, WALL)),
   tufts("grass on the wall before the keep", WALK_GRASS, tuftsAlong(190, 203, WALL)),
-  tufts("grass on the wall by the keep", WALK_GRASS, tuftsAlong(205, 216, WALL))
+  tufts("grass on the wall by the keep", WALK_GRASS, tuftsAlong(205, 216, WALL)),
+  // Order 66: the harbour between the battery's two piers, which he crosses in the cannons' shots (order 66's quietest stretch here):
+  // an eider drake and duck on the harbour's water between them, a little under the level of the piers' caps (the far water's line
+  // comes down nearly to them at the shots' highest), who paddle off away from him as he comes by over them, never as far as a pier,
+  // and back once he has long gone.
+  paddle("eiders between the piers", [EIDER_DRAKE, EIDER_DUCK], [{ x: 176 * TILE + 6, y: WALL * TILE + 12, facing: -1, bird: 0 }, { x: 178 * TILE + 4, y: WALL * TILE + 12, facing: 1, bird: 1 }], { reach: 48, height: 8 * TILE, dist: 22 })
 ]);
 
 /** Arrow slits, the old gate's arch in the outer wall, and ivy trailing down from its ledge. */
