@@ -740,8 +740,10 @@ answers of their own:
 - **Held by a test now**: where it rests, every bird, water bird and lifted flag stands a tile (16 pixels between the boxes) or more from a
   coin, the cheese, the bracteate, the rune, the shield, a door's or a bench's mark and an enemy where it starts (`alive/answers.test.ts`,
   `CLEAR`, which says why a tile). Eleven birds were moved and Slottet's crowd lifts no flag where a lifted one would stand near them
-  (`clearOf` in `alive/answers.ts`: a level that places many by a rule asks it). A sign's board, a checkpoint's flag and a cannon are not
-  in the rule: look at a bird beside them in place (a cannon hid Akershus's inner wall's jackdaws).
+  (`clearOf` in `alive/answers.ts`: a level that places many by a rule asks it). Since order 65 also a tile from a checkpoint's flag and a
+  cannon, and no pixel behind a sign's board (drawn after what rests by it; on a phone a board is about twice as wide as on a desktop, its
+  words measured in the widest font): Akershus's outer wall's jackdaw, Ekeberg's blackbird (by the ring now, on its plinth) and Bjørvika's
+  gull moved, and Slottet's crowd lifts no flag by a checkpoint's (`clearOf` reads `f`).
 - **His prints** at Holmenkollen are a staggered trail: each a dent five pixels long under a lip of the snow's white, the far foot's and
   the near foot's two rows apart, a print every eight pixels (`STRIDE`), fresh four seconds and gone at five (`PRINT_FRESH`,
   `PRINT_GONE`; with reduced motion they stay), the last sixty-four kept.

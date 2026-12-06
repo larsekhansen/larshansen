@@ -513,8 +513,8 @@ type Box = { x: number; y: number; w: number; h: number };
 export const gapOf = (a: Box, b: Box) => Math.hypot(Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w)), Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h)));
 /**
  * For a level that places many resting figures by a rule (a crowd along a street): whether a box stands `CLEAR` or more from every coin
- * ($), the cheese (&), the bracteate (o), the rune (r), every door's (its letters) and bench's (b) mark of the use cyan, and every enemy
- * where it starts, as the play places them from the map's rows (an enemy's feet on its tile's floor: a pixel or two of a slope is in
+ * ($), the cheese (&), the bracteate (o), the rune (r), every door's (its letters) and bench's (b) mark of the use cyan, every checkpoint's
+ * flag (f, since order 65) and every enemy where it starts, as the play places them from the map's rows (an enemy's feet on its tile's floor: a pixel or two of a slope is in
  * the margin). The test holds the result as the play has it.
  */
 export function clearOf(rows: readonly string[], doors: string, enemies: readonly { c: number; r: number; w: number; h: number }[], margin = 2): (b: Box) => boolean {
@@ -526,6 +526,8 @@ export function clearOf(rows: readonly string[], doors: string, enemies: readonl
       else if (ch === "&") near.push({ x: c * TILE + 2, y: r * TILE + 4, w: 12, h: 10 });
       else if (ch === "o" || ch === "r") near.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });
       else if (ch === "b") near.push({ x: c * TILE + TILE / 2 - 12, y: (r + 1) * TILE - 15, w: 24, h: 15 });
+      // A checkpoint's flag (order 65): its pole and its cloth flying (the kit's `drawCheckpoint`), a tile from a lifted flag too.
+      else if (ch === "f") near.push({ x: c * TILE + TILE / 2 - 2, y: (r + 1) * TILE - 34, w: 18, h: 34 });
       else if (doors.includes(ch)) near.push({ x: c * TILE - 1, y: (r - 1) * TILE - 1, w: TILE + 2, h: 2 * TILE + 1 });
     }
   });

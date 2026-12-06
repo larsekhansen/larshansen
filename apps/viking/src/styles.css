@@ -438,6 +438,13 @@ body.touch.in-maze .help {
   bottom: calc(14px + var(--safe-bottom, env(safe-area-inset-bottom)));
 }
 
+/* In the mound, while a card is up (its level list, its card after a level) the help line does not show (order 65: on its side and at
+   360 x 640 its two ends peeped out round the level list, which stands over it before his first move); it is back as it was when the
+   card goes. Nothing moves and no word changes; outside the mound nothing changes. To undo, take this out. */
+body.in-maze .stage:has(> .card:not([hidden])) > .help {
+  visibility: hidden;
+}
+
 /* In the mound the run's row break has nothing to break. */
 .in-maze .run::before {
   display: none;

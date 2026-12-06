@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 65: loose ends nobody is waiting for
+
+Order 65, loose ends nobody is waiting for (`orders/65-loose-ends.md`; reviewed, merged and live, PR #113; every item with its measures in `apps/viking/tools/review/o65/after.md`): in the mound the
+help line does not show while a card or the level list is up, in both pages (its ends peeped out
+round the list on its side); the encore's talk panel keeps clear of him by order 60's rule for
+bubbles, moving once a line, else he is drawn over it (ADR 0057 amended); held by the suite now,
+each shown to fail on a planted fault: what lies over a target and every card's buttons (the bar's
+model and a card's model), Ekeberg's fjord upright (the far rule on the upright frames), signs'
+boards, checkpoints' flags and cannons in the resting rule (ADR 0051 amended; three birds and
+Slottet's crowd moved by drawing); the map's pieces and the mound's ground on the page of every
+figure (six new sheets); the mound's four things left at 2 looked at again in place and kept, each
+with why; the frame test's seconds in company found and the reduced-motion test's second looked at
+(`after.md`, item 5). Lars has not played: no route, box, speed, timing, heart, coin, door, enemy or
+word changed.
+
+What it left: `apps/viking/tools/review/o65/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 64: the mound walked, a tree that pops, and a shorter roadmap
 
 **Order 64, the mound walked, a tree that pops, and a shorter roadmap**

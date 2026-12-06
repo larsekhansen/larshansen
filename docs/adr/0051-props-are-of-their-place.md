@@ -252,3 +252,20 @@ record's were mended where another order's work hid or undid them:
 - **A building's piece stands on what its neighbours stand on.** Akershus castle's round stair tower (order 51) was plaster from its cap
   to the water's line beside blocks that turn to the fortress's stone under their plaster; upright, and from the ward on its side, it
   stood as a white shaft from the grass past the walks. Its plaster ends where theirs does now, and the stone goes on under it.
+
+## Signs, flags and cannons (order 65, 6 December 2026)
+Order 65 (`docs/games/orders/65-loose-ends.md`, `apps/viking/tools/review/o65/after.md`) brought into order 56's rule for where an answer
+rests what order 56 looked at by eye:
+- **A tile from a checkpoint's flag and from a cannon**, as from a coin: both are things of play (the place he comes back to, a thing
+  that throws him), and a bird or a lifted flag beside one reads with it. Akershus's third jackdaw on the outer wall moved a merlon from
+  the cannon at the wall's end (it stood 9 pixels off it); Slottet's crowd lifts no flag within a tile of a checkpoint's flag (`clearOf`
+  reads the flag's letter, its pole and its cloth flying): twelve lifted flags stood 0 to 11 pixels from the five flags' poles and cloth.
+- **Nothing behind a sign's board.** A board is drawn after what rests by it, so a bird behind it is hidden; a bird beside or under it
+  reads as a bird by a sign, which is no fault (Langkaia's gull on its bollard under "The quay", order 56's place and order 63's "reads as
+  meant", stands 9 pixels under it). A board is as wide as its words, measured now in the widest font the game is seen in here
+  (`render/widest.ts`) at a phone's sizes: on a phone a board is about twice as wide in art pixels as on a desktop (its words are 11 CSS
+  pixels at about a third more CSS pixels to an art pixel), which no one had measured. Ekeberg's blackbird sat inside the steel ring's lower
+  curve, wholly behind the "Skulpturparken" board on a phone; it sits on the ring's plinth beside the ring's foot now. Bjørvika's gull stood
+  two pixels behind the board's corner and is a pixel further along the fence.
+- Held by `alive/answers.test.ts` ("where it rests"); on origin/main's placements it names fifteen.
+

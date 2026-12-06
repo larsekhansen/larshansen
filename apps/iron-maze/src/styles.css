@@ -23,6 +23,13 @@ body {
   box-sizing: border-box;
 }
 
+/* While a card is up (the level list, the card after a level, the finish card) the help line does not show (order 65: on its side and
+   at 360 x 640 its two ends peeped out round the level list, which stands over it before his first move); it is back as it was when the
+   card goes. Nothing moves and no word changes. To undo, take this out. */
+.stage:has(> .card:not([hidden])) > .help {
+  visibility: hidden;
+}
+
 /* On a touch screen (the maze marks the page, order 36): every target in the bar 56 x 56 with its look in the middle, as
    Vikingfjorden's bar has them since order 21; the finish card's link a thumb's target. */
 .mz-touch .apps a,

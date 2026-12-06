@@ -584,8 +584,11 @@ export function slabAt(c: number, r: number, px: number, py: number): string {
   return patch < 0.28 ? SLAB_ROT[2] : patch > 0.85 ? SLAB_ROT[4] : SLAB_ROT[3];
 }
 
-/** One crumbling tile: a soft old slab with cracks that widen in three stages, shaking from the first step on it, and a pit after it falls. */
-function drawCrumble(c: number, r: number, age: number) {
+/**
+ * One crumbling tile: a soft old slab with cracks that widen in three stages, shaking from the first step on it, and a pit after it falls.
+ * Exported for the page of every figure (order 65, `apps/viking/tools/figures.ts`).
+ */
+export function drawCrumble(c: number, r: number, age: number) {
   const x = c * TILE;
   const y = r * TILE;
   if (age >= FALL_STEPS) {

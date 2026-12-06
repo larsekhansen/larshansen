@@ -6,11 +6,15 @@ import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { skyFor, type Phase } from "@larshansen/pixelkit/oslo";
 import { autopilot, type Move } from "../game/bot";
 import { createEnemies } from "../game/enemies";
-import { newPlay, stepPlay, type Play } from "../game/play";
+import { leftToRight, newPlay, stepPlay, type Play } from "../game/play";
 import { SHIELD_RULES } from "../game/shield";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
-import type { LevelDef, View } from "../levels/types";
+import { MARKS, type LevelDef, type View } from "../levels/types";
+import { widest } from "../render/widest";
+import { POLE } from "@larshansen/pixelkit/checkpoint";
+import { viewFor } from "@larshansen/pixelkit/stage";
+import { footOf } from "@larshansen/pixelkit/tilemap";
 import { ANY_METHOD, areaRecorder, deltaE, parseColour, skyOf, tinted, type Rgb } from "../render/fields";
 import { drawTiles } from "../render/tiles";
 import "./langkaiaanswers";
@@ -161,9 +165,21 @@ const union = (a: Box, b: Box): Box => {
   return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
 };
 
-/** What a player must tell an answer from, where the level begins: every coin, the cheese, the bracteate, the rune, the shield's gift, every door's and bench's mark of the use cyan (as `render/feel.ts` draws them), every enemy where it starts. */
-function mattersIn(def: LevelDef, p: Play): { what: string; box: Box }[] {
-  const out: { what: string; box: Box }[] = [];
+/**
+ * A sign's board as the page lays it out (`layoutBoards` in main.ts, the board drawn 11 pixels tall from 30 over the sign's foot): as wide
+ * as its words, in either language, in the widest font the game is seen in here (`render/widest.ts`), at the phone's sizes the frame test
+ * walks and a desktop's (the kit's `boardWidth`: the words' width in art pixels and 8, even), the widest of them.
+ */
+const UNITS = [[390, 844, 3], [360, 640, 3], [844, 390, 3], [667, 375, 2], [1280, 800, 1]].map(([w, h, d]) => viewFor(w, h, d, 240).k / d);
+const boardOf = (label: string) => Math.max(...UNITS.map((u) => Math.ceil((widest(label, Math.max(11, Math.round(4.3 * u))) / u + 8) / 2) * 2));
+
+/**
+ * What a player must tell an answer from, where the level begins: every coin, the cheese, the bracteate, the rune, the shield's gift, every
+ * door's and bench's mark of the use cyan (as `render/feel.ts` draws them), every enemy where it starts; and since order 65 (looked at by eye
+ * in order 56) every sign's board, every checkpoint's flag (its pole and its cloth flying, `drawCheckpoint`) and every cannon (its box).
+ */
+function mattersIn(def: LevelDef, p: Play): { what: string; box: Box; board?: true }[] {
+  const out: { what: string; box: Box; board?: true }[] = [];
   p.skilling.forEach((s, i) => out.push({ what: `coin ${i}`, box: s.box }));
   if (p.cheese) out.push({ what: "the cheese", box: p.cheese.box });
   if (p.bracteate) out.push({ what: "the bracteate", box: p.bracteate });
@@ -172,6 +188,14 @@ function mattersIn(def: LevelDef, p: Play): { what: string; box: Box }[] {
   for (const d of def.doors) for (const at of p.map.find(d.tile)) out.push({ what: `the door ${d.id}'s mark`, box: { x: at.c * TILE - 1, y: (at.r - 1) * TILE - 1, w: TILE + 2, h: 2 * TILE + 1 } });
   p.benches.forEach((s, i) => out.push({ what: `bench ${i}'s mark`, box: { x: s.x - 12, y: s.bottom - 15, w: 24, h: 15 } }));
   createEnemies(def.enemies ?? [], p.map).forEach((e, i) => out.push({ what: `enemy ${i} (${e.def.drawAs ?? e.def.look}) where it starts`, box: { x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h } }));
+  leftToRight(p.map.find(MARKS.sign)).forEach((t, i) => {
+    const sg = footOf(t);
+    const label = def.signs[i]?.label;
+    const w = Math.max(...(label ? [label.en, label.nb] : [""]).map(boardOf));
+    out.push({ what: `sign ${i}'s board`, box: { x: sg.x - w / 2, y: sg.bottom - 30, w, h: 11 }, board: true });
+  });
+  p.flags.forEach((f, i) => out.push({ what: `flag ${i}`, box: { x: f.x - 2, y: f.bottom - POLE.h - 2, w: 18, h: POLE.h + 2 } }));
+  p.cannons.forEach((c, i) => out.push({ what: `cannon ${i}`, box: { x: c.x, y: c.y, w: c.w, h: c.h } }));
   return out;
 }
 
@@ -402,7 +426,7 @@ describe("what answers him (order 54)", () => {
     expect(checked).toBeGreaterThan(60);
   }, 60_000);
 
-  test("where it rests, no bird, water bird or lifted flag is within a tile of a coin, a thing to take, a door's or a bench's mark, or an enemy where it starts (order 56)", async () => {
+  test("where it rests, no bird, water bird or lifted flag is within a tile of a coin, a thing to take, a door's or a bench's mark, an enemy where it starts (order 56), a checkpoint's flag or a cannon, nor behind a sign's board (order 65)", async () => {
     const found: string[] = [];
     let rests = 0;
     for (const { def, p } of await every()) {
@@ -411,6 +435,12 @@ describe("what answers him (order 54)", () => {
         for (const r of restsOf(a)) {
           rests++;
           for (const m of matters) {
+            // A sign's board (order 65): drawn after what rests by it, so nothing of it may stand behind the board, where the board hides it.
+            if (m.board) {
+              const behind = Math.max(0, Math.min(r.box.x + r.box.w, m.box.x + m.box.w) - Math.max(r.box.x, m.box.x)) * Math.max(0, Math.min(r.box.y + r.box.h, m.box.y + m.box.h) - Math.max(r.box.y, m.box.y));
+              if (behind > 0) found.push(`${def.id}: ${r.what} is ${behind} pixels behind ${m.what}`);
+              continue;
+            }
             const d = gap(r.box, m.box);
             if (d < CLEAR) found.push(`${def.id}: ${r.what} is ${d.toFixed(1)} from ${m.what}`);
           }
