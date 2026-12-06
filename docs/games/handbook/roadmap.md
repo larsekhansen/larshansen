@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 6 December 2026: order 65 reviewed, merged and live (PR #113).
+As of 6 December 2026: order 65 reviewed, merged and live (PR #113); order 66 (the quiet places) built on branch `quiet-places`, waiting for the planner's review.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -10,14 +10,23 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 6 December 2026 |
 | Last live | Order 65, loose ends nobody is waiting for, PR #113 (reviewed and merged on 6 December); before it orders 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 66, the quiet places, on branch `quiet-places` (not pushed), waiting for the planner's review |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 10 % used when order 65 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Order 66, the quiet places (`orders/66-quiet-places.md`; branch `quiet-places`, not pushed; built on 6 December, waiting for the
+planner's review; `apps/viking/tools/review/o66/before.md`, `after.md`). Every level's quietest stretch counted along its route, with
+the order's enemies, play and weather counted as alive (`alive/quiet.ts`), and held by the answers test (`QUIET`, a number a level, in
+two workers; shown to fail when an answer is taken out). The top eight by the count, a row a level: Korketrekkeren 40 columns (a dipper
+on the old bridge's stump at the gap: 33 after, the low branches), Akershus 25 (eiders between the battery's piers: 24, the keep's top),
+Langkaia 23 (two white wagtails on the quay under the Opera, from feel's file: 13), Bygdøy 12 (two fieldfares in the yard: 11);
+Vigelandsparken's steps, Rådhuset's passage, Nordmarka's forest floor and Bjørvika's floor kept with why, and Stortinget's ticket hall
+again. Østensjøvannet's island is not quiet with its nesting gulls and coot counted. Akerselva's Grefsenkollen reads as a wooded hill
+where it shows and is kept. Five new birds of the props kit, of no kind the invaders glam; four new figure sheets; three lines in
+`for-lars.md`. No word, route, box or timing changed; LEVELS.html's pictures byte-identical. SUITE
 
 ## Next
 
@@ -25,7 +34,7 @@ What is still open, one thing a line: who it waits for (Lars, or nobody: the pla
 in a round), and where it is written. What a later round did is not here; `history.md` has it all.
 
 - Lars: none of it played at speed or on a real phone, no sound heard: [`for-lars.md`](for-lars.md)
-- Lars: every "for Lars to judge" of orders 21 to 64, a place at a time: `for-lars.md`
+- Lars: every "for Lars to judge" of orders 21 to 66, a place at a time: `for-lars.md`
 - Lars: Holmenkollen's kid under the jump, mend or leave: `for-lars.md` 9, `game/faults.test.ts`
 - Lars: Gamle Oslo's first sign, one of three wordings: `o47/after.md`, `for-lars.md`
 - Lars: a line for the opening card (who speaks it): `conversations.md`, `o47/after.md`
@@ -44,10 +53,8 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Nobody: the map's bar at 360 x 640 is 27 % of the screen, 34 % with a notch: `o61/after.md`
 - Nobody: a card's bar upright under 390 px as it was (no room beside the name): `o61/after.md`
 - Nobody: at 2, the night skies, the Scream sky, Korketrekkeren's run, a grey cover: `o58/after.md`
-- Nobody: at 2, Akerselva's Grefsenkollen behind the hall at the start: `o58/after.md`
-- Nobody: no answer at Stortinget, Bjørvika or the encore, each with why: `o55/after.md`
-- Nobody: Østensjøvannet's quiet stretch (the island, 37 columns): `o55/after.md`
-- Nobody: one answer each at Bygdøy and Gamlebyen: `o54/after.md`
+- Nobody: no answer at the encore (the show answers him), with why: `o55/after.md`
+- Nobody: the quiet stretches order 66 kept (Vigelandsparken, Rådhuset, Nordmarka, Bjørvika, Stortinget), with why: `o66/after.md`
 - Nobody: at 2, what is thrown, Gamle Oslo's houses and block: `o53/after.md`
 - Nobody: the slinger's stone and the squirrel's cone at the limit of their size: `o52/after.md`
 - Nobody: Langkaia's own drawing, Gamle Oslo's houses left on purpose (ADR 0014): `o51/after.md`

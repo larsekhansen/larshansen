@@ -269,3 +269,22 @@ rests what order 56 looked at by eye:
   two pixels behind the board's corner and is a pixel further along the fence.
 - Held by `alive/answers.test.ts` ("where it rests"); on origin/main's placements it names fifteen.
 
+## The quiet places (order 66, 6 December 2026)
+Order 66 (`docs/games/orders/66-quiet-places.md`, `apps/viking/tools/review/o66/before.md`, `after.md`) counted, for every level and the
+encore, the longest stretch of the route on which nothing answers him and nothing else is alive, and filled the quietest where an answer
+of the place fits. What was decided with it:
+- **Quiet is counted, and the count is held.** A stretch is quiet where no answer stands, nothing on the street lives by itself or
+  changes with where he is, no light is lit after dark, and no enemy, sheep, troll, boss or thing thrown comes at any step of the route,
+  and the level's own sky does not snow (`apps/viking/src/alive/quiet.ts`, order 54's census as a module). Each level's longest is held
+  by `alive/answers.test.ts` and may not grow. Counted so, on the screen nothing is quiet for long anywhere (with nothing alive within
+  half an upright screen of him, the longest run is 22 columns, at Korketrekkeren's gap); the island at Østensjøvannet, 37 columns at the
+  street, is not quiet with its nesting gulls and coot counted.
+- **A new bird is of no kind the invaders glam** anywhere in the game: a dipper, an eider, a white wagtail and a fieldfare, where the
+  kit's pigeon and gull of orders 55 and 56 share a kind with glammed ones (placed then only away from a glammed bird of their kind). A
+  bird may bring its own letter maps (`bird(name, ink, rows)`), placed by its own size (`ox`, `oy`).
+- **Of the place, or nothing.** Korketrekkeren's gap has a dipper on the old bridge's stump (a bird of streams in winter), Akershus's
+  harbour eiders between the piers, Langkaia's quay two wagtails, Bygdøy's yard two fieldfares. Where nothing of the place fits it is
+  kept with why: Vigelandsparken's plateau steps, Rådhuset's passage through the tower, Nordmarka's forest floor, Bjørvika's floor,
+  Stortinget's ticket hall.
+- **A bird a sledge comes at is set off from further** (the dipper at 112 pixels where a flock's is 48): a bird set off nearer would be
+  overtaken by the sledge and fly through him.

@@ -750,6 +750,29 @@ answers of their own:
 - **Bjørvika** has a gull on the site fence past the gate. Stortinget's newspaper page was tried and left out (a sliver two pixels high
   lying flat, it did not read).
 
+**The quiet places** (order 66; `tools/review/o66/before.md`, `o66/after.md`):
+- **Counted, and held**: a level's quietest stretch is the longest run of its route's tile columns where nothing answers him and nothing
+  else is alive: no answer of the kit where it stands, nothing on the street that lives by itself or changes with where he is, no light
+  after dark there, no enemy, sheep, troll, boss or thing thrown at any step of the route, no snow falling from the level's own sky
+  (`src/alive/quiet.ts`, for the tests and tools only: order 54's census made into a module, drawing the street as a browser does at
+  views along the route). `alive/answers.test.ts` holds every level's number (`QUIET`): it may not grow, and taking an answer out makes
+  it fail. The count runs in two workers (`alive/quiet.worker.ts`); a level whose own sky snows is alive all along and is not drawn.
+- **What filled the quietest**: a dipper on the old bridge's stump at Korketrekkeren's gap (the country's own bird of a stream in winter;
+  set off from further, so it flies up ahead of the sledge and he passes under it), an eider drake and duck on Akershus's harbour between
+  the battery's piers (they paddle off as he comes over them, never as far as a pier), two white wagtails on Langkaia's quay under the
+  Opera (from feel's file, as its gulls are), two fieldfares on Bygdøy's yard past the last storehouse. Each rests by the resting rule,
+  keeps off every role's colour, and is still or a single change with reduced motion, as its kind is.
+- **A bird of another shape** brings its own letter maps (`bird(name, ink, rows)`): its frames' top left is half its width left of its
+  feet and its height up (`ox`, `oy`; the kit's 7 x 4 birds keep 3 and 4, so nothing drawn before moved by a pixel). The dipper is 7 x 5
+  and bobs where it sits (its `pecking`), the wagtail 9 x 4 and wags its tail, the fieldfare 8 x 5; the eiders are swimmers, 11 x 6.
+- **No likeness of an enemy**: a new bird is of none of the kinds the invaders glam somewhere (pigeons, gulls, crows, owls, magpies,
+  ducks, geese, swans, coots; the `look:` of every level's enemies), so it can never be taken for one met elsewhere. The kit's pigeon and
+  gull (orders 55 and 56) were placed under the older rule, not under a glammed bird of their kind; this is the stricter one.
+- **Where nothing fits it is kept, with why** (order 66's after.md): Vigelandsparken's plateau steps (a skilling on every step, the
+  ring-throwers over them), Rådhuset's passage through the tower (two tiles tall: nothing could fly off), Nordmarka's forest floor before
+  the clearing (its owls are the invaders'; in the dark only his lamp shows), Bjørvika's floor (the site's own life); Stortinget's ticket
+  hall again (its pigeons are glammed; underground; nothing small reads on the pale tiles).
+
 ## In the hand
 
 Order 21 (ADR 0043). On a touch screen (`(pointer: coarse)`; `?debug&touch` to look at one without it) the phone's
