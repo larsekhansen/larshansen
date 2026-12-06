@@ -897,12 +897,48 @@ const UNDER = {
   pipe: { depth: 3, tones: [mix(PALETTE.ironDark, MASONRY.gatePost, 0.3), mix(PALETTE.iron, MASONRY.gatePost, 0.2), PALETTE.ironDark] as const }
 };
 
-/** The passage through the west tower: dark, with a lamp on its wall. */
+/**
+ * The passage through the west tower (order 68; it was one dark fill with three lamps of three by four pixels): its back wall in brick in
+ * the passage's shade, the courses and the joints a shade apart, the soffit over it darkest where the tower's face throws its shadow in,
+ * a granite kerb along its floor; three wall lanterns, each a small iron lantern on its bracket, its glass lit as before (drawn over the
+ * piece in the lamps' own yellow, and its light after dark). One piece, kept and copied; he walks through it where he did.
+ */
+const PASSAGE_BRICK: Stuff = { name: "passage brick", ramp: [mix(BRICK.red, INK, 0.78), mix(BRICK.red, INK, 0.7), mix(BRICK.red, INK, 0.62), mix(BRICK.red, INK, 0.52)] };
+const PASSAGE_LAMPS = [0, 1, 2].map((k) => 163 * TILE + 48 * k);
+function passagePiece(g: Grid) {
+  const B = (i: number) => tone(PASSAGE_BRICK, i);
+  const w = 12 * TILE;
+  const h = 2 * TILE;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const course = Math.floor(y / 4);
+      const joint = y % 4 === 3 || (x + (course % 2) * 4) % 8 === 0;
+      let c = joint ? B(0) : (x * 7 + course * 3) % 23 === 0 ? B(3) : B(2);
+      // The soffit and the shadow the tower's face throws in at each end.
+      if (y < 3 || x < 3 || x >= w - 2) c = y < 2 || x < 2 ? B(0) : B(1);
+      // The kerb along the floor.
+      if (y >= h - 2) c = y === h - 2 ? TOWER_STONE.ramp[2] : TOWER_STONE.ramp[0];
+      dot(g, x, y, c);
+    }
+  // The lanterns: a bracket out of the wall, the iron frame, the lit glass, a cap.
+  for (const lx of PASSAGE_LAMPS) {
+    const x = lx - 161 * TILE;
+    for (const [dx, dy, c] of [
+      [-1, 3, METAL.chain], [0, 3, METAL.chain], [1, 3, METAL.chain], [2, 3, METAL.chain], [3, 3, METAL.chain],
+      [-1, 4, METAL.keyhole], [3, 4, METAL.keyhole], [-1, 5, METAL.keyhole], [3, 5, METAL.keyhole], [-1, 6, METAL.keyhole], [3, 6, METAL.keyhole],
+      [-1, 7, METAL.keyhole], [3, 7, METAL.keyhole], [-1, 10, METAL.chain], [0, 10, METAL.chain], [1, 10, METAL.chain], [2, 10, METAL.chain], [3, 10, METAL.chain], [1, 11, METAL.keyhole]
+    ] as const)
+      dot(g, x + dx, dy, c);
+    dot(g, x + 1, 2, METAL.keyhole);
+  }
+}
 function passage() {
-  R(161 * TILE, (ROOF_ROW - 2) * TILE, 12 * TILE, 2 * TILE, mix(BRICK.red, INK, 0.65));
-  for (let x = 163 * TILE; x < 172 * TILE; x += 48) {
-    R(x, (ROOF_ROW - 2) * TILE + 6, 3, 4, LAMP);
-    light(x, (ROOF_ROW - 2) * TILE + 6, 3, 4, "soft");
+  const y = (ROOF_ROW - 2) * TILE;
+  if (onScreen(161 * TILE, y, 12 * TILE, 2 * TILE)) prop("town hall passage", [PASSAGE_BRICK, TOWER_STONE], "", 12 * TILE, 2 * TILE, 161 * TILE, y, passagePiece);
+  // The lanterns' glass in the lamps' own light, over the piece as before (a lamp's yellow is no prop's: it comes near the paint).
+  for (const x of PASSAGE_LAMPS) {
+    R(x, y + 6, 3, 4, LAMP);
+    light(x, y + 6, 3, 4, "soft");
   }
 }
 

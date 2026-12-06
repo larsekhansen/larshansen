@@ -229,6 +229,7 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "prop-tower window": n("a window in the City Hall's brick", "et vindu i Rådhusets tegl"),
   "prop-town hall relief": n("the granite relief over the passage", "granittrelieffet over portrommet"),
   "prop-town hall frieze": n("the painted wooden frieze", "den malte trefrisen"),
+  "prop-town hall passage": n("the passage through the west tower", "portrommet gjennom vesttårnet"),
   "prop-monolith": n("the Monolith", "Monolitten"),
   "prop-lift shaft": n("the lift's shaft up the ski jump's tower", "heissjakten opp hoppets tårn"),
   "prop-lift cage": n("the lift up the ski jump's tower", "heisen opp hoppets tårn"),

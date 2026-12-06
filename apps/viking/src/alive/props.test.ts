@@ -28,7 +28,7 @@ const P = PALETTE;
 const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
   akershus: ["fire basket", "castle", "hoist", "copper spire", "well"],
-  radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell", "harbour kiosk", "tower window", "town hall relief", "town hall frieze"],
+  radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell", "harbour kiosk", "tower window", "town hall relief", "town hall frieze", "town hall passage"],
   slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand", "storting", "theatre", "university", "statue"],
   holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box", "lift shaft", "lift cage", "station shelter", "snow cave"],
   akerselva: ["log", "station hall", "workshop", "chimney", "dam", "silo", "weaving mill", "smithy", "anvil", "footbridge", "arch bridge", "flume", "chain bridge", "wooden house"],
