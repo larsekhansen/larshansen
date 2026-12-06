@@ -466,7 +466,7 @@ function handTip(i: number, at: { x: number; y: number }) {
  */
 const TOWER_BRICK: Stuff = { name: "town hall brick", ramp: [mix(BRICK.red, INK, 0.5), mix(BRICK.red, INK, 0.3), BRICK.red, mix(BRICK.red, WHITE, 0.15)] };
 const TOWER_STONE: Stuff = { name: "town hall granite", ramp: [mix(MASONRY.lintel, INK, 0.15), MASONRY.lintel, mix(MASONRY.lintel, MASONRY.worn, 0.55), MASONRY.worn] };
-const TOWER_GLASS: Stuff = { name: "town hall glass", ramp: [mix(GLASS.farWindow, INK, 0.4), GLASS.farWindow, mix(GLASS.farWindow, GLASS.pane, 0.35)] };
+const TOWER_GLASS: Stuff = { name: "town hall glass", ramp: [mix(GLASS.farWindow, INK, 0.4), GLASS.farWindow, mix(GLASS.farWindow, GLASS.pane, 0.35), mix(GLASS.farWindow, GLASS.pane, 0.58)] };
 /** A window's piece, 10 x 16, the glass's top left at (2, 3): `h` its glass's height (11 on the faces, 5 under the west tower's cornice). */
 function towerWindowPiece(g: Grid, h: number) {
   const B = (i: number) => tone(TOWER_BRICK, i);
@@ -485,7 +485,12 @@ function towerWindowPiece(g: Grid, h: number) {
       const frame = i === 5 || transoms.includes(r);
       const shade = r === 3 || (i === 2 && r < 3 + h - 1);
       const sky = i > 5 && r > transoms[0] && (i + r) % 3 === 0;
-      dot(g, i, r, frame || shade ? G(0) : sky ? G(2) : G(1));
+      // Order 69: by day the glass takes a little of the sky (at a phone's size the dark glass read as holes in the brick): a glint
+      // at the top left of the glass, the right-hand pane under the first transom pale with the sky, a streak of it across the left.
+      const glint = r === 4 && i === 3;
+      const pale = i > 5 && r > transoms[0] && r < (transoms[1] ?? 3 + h);
+      const streak = i < 5 && r > transoms[0] && i + r === transoms[0] + 5;
+      dot(g, i, r, frame || shade ? G(0) : glint || pale ? G(3) : sky || streak ? G(2) : G(1));
     }
   // The sill: granite lit along its top, its end in shade, its shadow on the brick under it.
   const s = 3 + h;
