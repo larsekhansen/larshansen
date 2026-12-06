@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 6 December 2026: order 65 built on branch `loose-ends`, waiting for the planner's review; order 64 live (PR #112).
+As of 6 December 2026: order 65 built on branch `loose-ends`, waiting for the planner's review.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -10,23 +10,26 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 6 December 2026 |
 | Last live | Order 64, the mound walked, PR #112 (reviewed and merged on 5 December); before it orders 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 65, loose ends nobody is waiting for, on branch `loose-ends` (built 5 and 6 December), for the planner's review |
+| Built, waiting for review | Order 65, loose ends nobody is waiting for, on branch `loose-ends` |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 7 % used when order 64 was reviewed on 5 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Order 65, loose ends nobody is waiting for (`orders/65-loose-ends.md`; branch `loose-ends`, not pushed; every item with its
-measures in `apps/viking/tools/review/o65/after.md`): in the mound the help line does not show while a card or the level list is
-up, in both pages (its ends peeped out round the list on its side); the encore's talk panel keeps clear of him by order 60's rule
-for bubbles, moving once a line, else he is drawn over it (ADR 0057 amended); held by the suite now, each shown to fail on a
-planted fault: what lies over a target and every card's buttons (the bar's model and a card's model), Ekeberg's fjord upright (the
-far rule on the upright frames), signs' boards, checkpoints' flags and cannons in the resting rule (ADR 0051 amended; three birds
-and Slottet's crowd moved by drawing); the map's pieces and the mound's ground on the page of every figure (six new sheets); the
-mound's four things left at 2 looked at again in place and kept, each with why; the frame test's seconds in company found and
-the reduced-motion test's second looked at (`after.md`, item 5). Lars has not played: no route, box, speed, timing, heart, coin,
-door, enemy or word changed.
+Order 65, loose ends nobody is waiting for (`orders/65-loose-ends.md`; branch `loose-ends`, not
+pushed; every item with its measures in `apps/viking/tools/review/o65/after.md`): in the mound the
+help line does not show while a card or the level list is up, in both pages (its ends peeped out
+round the list on its side); the encore's talk panel keeps clear of him by order 60's rule for
+bubbles, moving once a line, else he is drawn over it (ADR 0057 amended); held by the suite now,
+each shown to fail on a planted fault: what lies over a target and every card's buttons (the bar's
+model and a card's model), Ekeberg's fjord upright (the far rule on the upright frames), signs'
+boards, checkpoints' flags and cannons in the resting rule (ADR 0051 amended; three birds and
+Slottet's crowd moved by drawing); the map's pieces and the mound's ground on the page of every
+figure (six new sheets); the mound's four things left at 2 looked at again in place and kept, each
+with why; the frame test's seconds in company found and the reduced-motion test's second looked at
+(`after.md`, item 5). Lars has not played: no route, box, speed, timing, heart, coin, door, enemy or
+word changed.
 
 ## Next
 
@@ -54,7 +57,6 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Nobody: a card's bar upright under 390 px as it was (no room beside the name): `o61/after.md`
 - Nobody: at 2, the night skies, the Scream sky, Korketrekkeren's run, a grey cover: `o58/after.md`
 - Nobody: at 2, Akerselva's Grefsenkollen behind the hall at the start: `o58/after.md`
-- Nobody: the reduced-motion test a second slower in the suite, the frame test 7 s: `o56/after.md`
 - Nobody: no answer at Stortinget, Bjørvika or the encore, each with why: `o55/after.md`
 - Nobody: Østensjøvannet's quiet stretch (the island, 37 columns): `o55/after.md`
 - Nobody: one answer each at Bygdøy and Gamlebyen: `o54/after.md`
@@ -131,7 +133,9 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   the kit's physics); the reduced-motion test about 48 s in company since order 56 (56 before: the
   light census drawn on the suite's thread made every file after it slower). A new test that draws
   every level should share a walk or a recorder already made (`render/fields.ts`: `areaRecorder`,
-  `ANY_METHOD`).
+  `ANY_METHOD`). Since order 65 the frame test's walk runs in workers (after the reduced-motion
+  test it took twice as long on the suite's thread: 18.4 s in the suite, 10.0 now); order 65's
+  runs: the branch 247.29 and 246.00 s, `origin/main` 255.88 and 254.82 s, 587 tests.
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).
