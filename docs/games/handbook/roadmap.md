@@ -131,7 +131,7 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   `ANY_METHOD`). Since order 65 the frame test's walk runs in workers (after the reduced-motion
   test it took twice as long on the suite's thread: 18.4 s in the suite, 10.0 now); order 65's
   runs: the branch 247.29 and 246.00 s, `origin/main` 255.88 and 254.82 s, 587 tests. Order 66's, with the quiet count in two workers: the
-  branch 244.55 and 249.95 s, `origin/main` 246.87 and 246.42 s, 588 tests.
+  branch 244.55 and 249.95 s, `origin/main` 246.87 and 246.42 s, 588 tests. Order 67's (on its branch, not merged): the branch 241.99 and 245.19 s, `origin/main` 244.51 and 246.22 s, 588 tests.
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).
