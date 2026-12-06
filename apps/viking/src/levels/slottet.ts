@@ -1763,6 +1763,36 @@ function barriers(c0: number, c1: number) {
 }
 
 /**
+ * The chamber under the street (order 69: its back was the sky, a pale hole under Karl Johan at a phone's size, on every pass): an old
+ * brick chamber in deep shade, its courses darker, the street's slab throwing its shadow along the top; the daylight down the manhole
+ * and through the grate on its back wall; an iron pipe along it and rungs under the manhole. Rectangles, drawn only on the screen.
+ */
+const CHAMBER = { c0: 131, c1: 138, r0: 24, r1: 26, hole: 133, grate: [136, 137] } as const;
+function chamber() {
+  const x = CHAMBER.c0 * TILE;
+  const w = (CHAMBER.c1 - CHAMBER.c0 + 1) * TILE;
+  const y = CHAMBER.r0 * TILE;
+  const h = (CHAMBER.r1 - CHAMBER.r0 + 1) * TILE;
+  if (x + w < view.camX || x > view.camX + view.w) return;
+  const wall = mix(BRICK.red, INK, 0.72);
+  const joint = mix(BRICK.red, INK, 0.84);
+  const lit = mix(BRICK.red, INK, 0.5);
+  R(x, y, w, h, wall);
+  for (let yy = y + 7; yy < y + h; yy += 5) R(x, yy, w, 1, joint);
+  // The street's slab over it: its shadow along the chamber's top.
+  R(x, y, w, 5, mix(INK, BRICK.red, 0.12));
+  // The daylight down the manhole, on the wall under it, and through the grate's bars.
+  const hx = CHAMBER.hole * TILE;
+  R(hx + 1, y, TILE - 2, 14, lit);
+  R(hx + 3, y + 14, TILE - 6, 8, mix(BRICK.red, INK, 0.6));
+  for (let gx = CHAMBER.grate[0] * TILE + 2; gx < (CHAMBER.grate[1] + 1) * TILE - 2; gx += 6) R(gx, y, 3, 12, mix(BRICK.red, INK, 0.58));
+  // Iron rungs down from the manhole, and the old pipe along the wall.
+  for (let k = 0; k < 4; k++) R(hx + 4, y + 2 + k * 6, TILE - 8, 1, PALETTE.ironDark);
+  R(x, y + h - 14, w, 3, mix(PALETTE.ironDark, INK, 0.3));
+  R(x, y + h - 14, w, 1, PALETTE.ironDark);
+}
+
+/**
  * Behind the pond and the digs the street goes on: a strip of its far side, where the parade walks.
  * Behind a dig only a thin far edge of it shows, dim, with the hole's shadow under it: the dig is a
  * dark hole with broken edges, not a slab to step on.
@@ -2042,6 +2072,7 @@ export const SLOTTET: LevelDef = {
       tbaneDoor(v.doors.get("tbane"));
       slopes();
       farKerbs();
+      chamber();
       parade(v.t);
       drawAnswers(ANSWERS, v, "back");
     },
