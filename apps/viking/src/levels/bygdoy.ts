@@ -1231,8 +1231,9 @@ function osebergPiece(g: Grid) {
       else if (strake(i + 1) !== k) c = (x + k * 3) % 8 === 0 ? O(2) : O(0);
       else if (i === 2 || strake(i - 1) !== k) c = k < 2 ? O(4) : O(3);
       else {
-        // The face: the lower strakes in the hall's shadow, a grain streak now and then, a scarf where two planks meet.
-        const base = k >= 7 ? 1 : 2;
+        // The face: the top strake (the thick one under the gunwale) lit, the lower strakes in the hall's shadow, a grain streak now and
+        // then, a scarf where two planks meet.
+        const base = k === 0 ? 3 : k >= 7 ? 1 : 2;
         const scarf = (x - OSEBERG_X0 + k * 37) % 71 === 0;
         c = scarf || hash(x >> 2, i, k, 67) < 0.025 ? O(base - 1) : O(base);
       }

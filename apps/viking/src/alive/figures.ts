@@ -225,6 +225,7 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "prop-wheel of life": n("the Wheel of Life", "Livshjulet"),
   "prop-frognerseteren": n("Frognerseteren's log house and the sledge shed", "tømmerhuset på Frognerseteren og akebua"),
   "prop-church ruin": n("St. Clement's ruin", "ruinen av Clemenskirken"),
+  "prop-bird hide": n("a birdwatchers' hide by the lake", "et fugletårn ved vannet"),
   "prop-hut door": n("plank door", "plankedør"),
   "prop-panel door": n("panel door", "fyllingsdør"),
   "prop-ladder": n("ladder", "stige"),

@@ -754,6 +754,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A bird a sledge comes at is overtaken** (order 66): a flock flies off at about a pixel a step and gathers speed; the sledge does two.
   Set off at the flock's usual 48 pixels the dipper would have flown into him; at 112 it is up and ahead and he passes under it.
 
+- **A texture drawn on every row draws in the sky over a ragged top** (found in order 67): St. Clement's ruin's joints and paler blocks
+  were drawn for every row from its highest point down, so over its broken top they stood in the sky as a dashed lattice, for 51 orders;
+  every look since read it as a fence or a scaffold behind the ruin. *Draw a material's marks inside the outline, and look at the sky
+  round a ragged thing.*
+- **Round discs along a rail read as coins** (order 67): the Oseberg ship's shields, first redrawn round with a boss in their old yellow and
+  cream, read at a phone's size as a row of skillings along its gunwale, the thing he walks; a round red sun on the raft's sail beside the
+  coins over the water did the same. *Ask of any small round thing whether a player could take it for something to take.*
+- **A mark drawn across a narrow thing's width is a rung** (order 67): the stems' carving, light marks across a post five pixels wide,
+  read as a ladder up the stem. *Carve along a narrow thing, not across it.*
+- **A drawing moved into the kit verbatim keeps its pictures** (order 67): Vaterland's houses became the kit's `woodenHouse` with the
+  level's materials passed in; Akerselva's pictures stayed byte-identical, and Ekeberg's houses got the same drawing. *Move first, then
+  reuse; compare the old level's pictures before drawing anything new with it.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

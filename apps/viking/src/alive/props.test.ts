@@ -40,7 +40,7 @@ const EXPECTED: Record<string, string[]> = {
   bjorvika: ["site fence", "container"],
   stortinget: ["train"],
   gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship", "church ruin"],
-  ostensjovannet: ["nest rock"]
+  ostensjovannet: ["nest rock", "bird hide"]
 };
 
 /**

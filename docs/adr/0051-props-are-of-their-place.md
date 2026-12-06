@@ -288,3 +288,24 @@ of the place fits. What was decided with it:
   Stortinget's ticket hall.
 - **A bird a sledge comes at is set off from further** (the dipper at 112 pixels where a flock's is 48): a bird set off nearer would be
   overtaken by the sledge and fly through him.
+
+## The plainest things again (order 67, 6 December 2026)
+Order 67 (`docs/games/orders/67-the-plainest-again.md`, `apps/viking/tools/review/o67/before.md`, `after.md`) marked everything drawn
+again by order 51's method, fifteen rounds after it, against the neighbours as they are now, and redrew from the top of its ranking by
+these rules, as pieces kept and copied while on the screen: Bygdøy's Oseberg ship on its cradle, Fram and Gjøa, the loft over the passage
+and the two storehouses, the Bygdøy ferry, the ticket kiosk at Rådhusbrygga and its bollards, the balsa raft and the reed boat;
+Gamlebyen's St. Clement's ruin; Korketrekkeren's Frognerseteren and the sledge shed; Ekeberg's three wooden houses at the hill's foot;
+Vigelandsparken's Wheel of Life; Østensjøvannet's hides. Every top he stands on, every box, beat and route where it was. What was decided
+with it:
+- **The props kit has Oslo's old timber, for any level that has it**: `logWall` (round logs laid one on another, each lit along its top
+  and shaded under, the chinking between, checks and knots, the logs' ends standing out at the corners) and `shingles` (courses of
+  round-ended shingles, set half a shingle over, the verges lit and shaded) in `alive/props.ts`; and the old wooden house (`woodenHouse`
+  in `alive/building.ts`): Vaterland's at Akerselva moved there verbatim, its pictures byte-identical, and Ekeberg's drawn with it.
+- **Round yellow discs along a rail read as coins.** At a phone's size the Oseberg ship's shields, drawn round with a boss, were a row of
+  skillings; the ship stands in its hall without shields, and is drawn so now. The raft's sun stays a square for the same reason.
+- **Scenery drawn flat that becomes a prop gives the props test its old colours where its new drawing needs the old bound** (order 52's
+  rule, kept strict as order 53 kept it): Bygdøy's ships, rafts, storehouses, ferry and kiosk (the balsa, the reed and Fram's yellow were
+  always 6.7 to 9.5 from his skin), Frognerseteren's warm glass (5.7 from a coin's gold, as it always was). Ekeberg's ochre house went
+  paler instead, as Vaterland's did in order 53 (its old paint is 2.2 from a coin's gold).
+- **A texture is drawn inside its outline.** St. Clement's ruin's joints and blocks were drawn on every row from its highest point, so
+  over its broken top they stood in the sky as a lattice, since the level was built; its stones keep inside its outline now.

@@ -9,7 +9,7 @@ import { SINK, padState, padY, padsEverywhere, padsGround, stepPads, type PadSta
 import * as L from "@larshansen/pixelkit/swatches/lake";
 import { EDGE, custom, drawProp, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
 import { answers, drawAnswers, leanOf, paddle, plant, swimmer, tufts, type Tufts } from "../alive/answers";
-import { dot, prop, sculpt, silhouette, type Stuff } from "../alive/props";
+import { dot, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import { skyBand } from "../alive/upright";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
@@ -460,21 +460,64 @@ const ANSWERS = answers("ostensjovannet", [
 ]);
 
 /** A bird hide: a hut of weathered boards on legs, a slot to look out of, steps up; its deck and roof the map's ledges. */
+/**
+ * The birdwatchers' hides at the start and the end, and the platform over the shallows (order 67: they were a box of boards in one brown
+ * with a line every five pixels, a black slit, legs as bars, a rail of bars). Each one piece of the props kit, kept and copied while on the
+ * screen: weathered boards upright with their joints and grain, the left edge lit and the eaves' shade under the roof's ledge; the
+ * viewing slit with its flap hinged up over it, its sill lit; the legs as posts lit down their left, braced in an X, wet and darker at the
+ * water; the platform's rail on its posts, lit along its top. The deck and the roof he stands on are the map's, where they were.
+ */
+const HIDE_BOARDS: Stuff = { name: "hide boards", ramp: [mix(L.boardDark, INK, 0.3), L.boardDark, L.board, L.boardLight] };
+function hidePiece(g: Grid, w: number, deck: number, roof: number | null) {
+  const B = (i: number) => tone(HIDE_BOARDS, i);
+  const top = roof ?? deck - 10;
+  const at = (x: number, y: number, c: string | null) => dot(g, x, y - top, c);
+  // The legs: posts lit down their left, wet and darker toward the water, an X of braces between them.
+  for (const lx of [4, w - 8])
+    for (let y = deck; y < FLOOR + 8; y++)
+      for (let i = 0; i < 4; i++) {
+        const wet = y > FLOOR - 4;
+        at(lx + i, y, i === 0 ? (wet ? B(1) : B(3)) : i === 3 ? B(0) : wet ? B(0) : B(1));
+      }
+  const brace = (y0: number, y1: number) => {
+    for (let x = 8; x < w - 8; x++) {
+      const k = (x - 8) / (w - 17);
+      at(x, Math.round(y0 + (y1 - y0) * k), B(1));
+      at(x, Math.round(y1 + (y0 - y1) * k), B(0));
+    }
+  };
+  if (FLOOR - deck > 12) brace(deck + 3, FLOOR - 4);
+  if (roof !== null) {
+    // The walls: boards upright, four pixels wide, their joints, a streak of grain now and then; the eaves' shade under the roof.
+    for (let y = roof + 4; y < deck; y++)
+      for (let x = 2; x < w - 2; x++) {
+        let c = (x - 2) % 5 === 4 ? B(0) : hash(x >> 2, (y - roof) >> 2, 3, 74) < 0.1 ? B(1) : x === 2 ? B(3) : B(2);
+        if (y < roof + 7) c = y === roof + 4 ? B(0) : B(1);
+        if (x === w - 3) c = B(0);
+        at(x, y, c);
+      }
+    // The viewing slit: dark, the flap hinged up over it, its sill lit.
+    for (let x = 8; x < w - 8; x++) {
+      at(x, roof + 8, B(3));
+      at(x, roof + 9, B(1));
+      for (let y = roof + 10; y < roof + 13; y++) at(x, y, x === 8 ? mix(INK, L.boardDark, 0.4) : INK);
+      at(x, roof + 13, B(3));
+      at(x, roof + 14, B(0));
+    }
+  } else {
+    // A rail round the platform: posts lit down their left, the rail lit along its top.
+    for (let x = 0; x < w; x++) at(x, deck - 10, B(3)), at(x, deck - 9, B(0));
+    for (let x = 0; x < w; x += 8) for (let y = deck - 8; y < deck; y++) at(x, y, B(3)), at(x + 1, y, B(1));
+  }
+}
 function hide(c0: number, c1: number, deckRow: number, roofRow: number | null) {
   const x0 = c0 * TILE;
   const x1 = (c1 + 1) * TILE;
+  if (!seen(x0 - 2, x1 + 2)) return;
   const deck = deckRow * TILE;
-  for (const lx of [x0 + 4, x1 - 8]) R(lx, deck, 4, FLOOR + 8 - deck, L.boardDark);
-  if (roofRow !== null) {
-    const roof = roofRow * TILE;
-    R(x0 + 2, roof + 4, x1 - x0 - 4, deck - roof - 4, L.board);
-    for (let x = x0 + 2; x < x1 - 2; x += 5) R(x, roof + 4, 1, deck - roof - 4, L.boardDark);
-    R(x0 + 8, roof + 10, x1 - x0 - 16, 3, INK);
-  } else {
-    // A rail round the deck.
-    R(x0, deck - 10, x1 - x0, 2, L.boardDark);
-    for (let x = x0; x < x1; x += 8) R(x, deck - 10, 2, 10, L.boardDark);
-  }
+  const roof = roofRow === null ? null : roofRow * TILE;
+  const top = roof ?? deck - 10;
+  prop("bird hide", [HIDE_BOARDS], String(c0), x1 - x0, FLOOR + 8 - top, x0, top, (g) => hidePiece(g, x1 - x0, deck, roof));
 }
 
 /** The boardwalk's planks over the shallows, on posts (order 26: planks with their grain and nails). */
