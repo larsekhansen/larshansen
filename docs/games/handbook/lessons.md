@@ -737,6 +737,23 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   lowered them, but 46 for the sound at 360 x 640 where the census had 44: the sound is hit as a disc, and counting its chord gave 44.3.
   *Check a model against the measure it stands for at the faults that measure found, not only where all is well.*
 
+- **A quiet count that leaves out what moves of play calls a busy place quiet** (order 66): orders 54 to 56's census counted what lives
+  on the street and what answers him, and the roadmap carried Østensjøvannet's island as its quiet stretch, 37 columns; counted with the
+  enemies the route meets there (three nesting gulls diving from their rocks, a coot) it is not quiet, and nothing on the screen is quiet
+  for long anywhere. *Count what a player sees move, not only what the scenery does.*
+- **Four workers can be slower than two** (order 66): the quiet count drew every level in about 6 s on one thread, 5.3 s in four
+  workers (each loads the whole game, and they share the memory; three times the CPU of one thread) and 4.1 s in two. *Time the pool's
+  size; do not assume four cores make four times.*
+- **Ask a drawing whether it read where he is** (order 66): the view's `him` as a getter that notes being read told the count which paths
+  can answer him at all, so only those are drawn again with him moved; with that and a snowing level not drawn, the drawing took 3.3 s
+  where it took 4.9. *Let the code say what it depends on.*
+- **Far water rises with the camera; the street does not** (order 66): Akershus's harbour between the piers is the far fjord's plane, its
+  line tied to the camera's climb, and eiders placed on the street at the piers' caps came within six pixels of the far shore at the
+  cannon shot's highest. A strip of the whole shot found it; twelve pixels lower they stay on the water. *A thing on a far layer's water
+  is placed for the camera's whole range, looked at through the move that ranges it.*
+- **A bird a sledge comes at is overtaken** (order 66): a flock flies off at about a pixel a step and gathers speed; the sledge does two.
+  Set off at the flock's usual 48 pixels the dipper would have flown into him; at 112 it is up and ahead and he passes under it.
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

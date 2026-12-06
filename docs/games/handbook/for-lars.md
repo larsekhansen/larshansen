@@ -46,7 +46,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 64, 5 December). Nobody has
+by each order (last: 66, 6 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 ## While you were away
@@ -126,7 +126,8 @@ place: what to look at, then a yes or no or two.
 **Langkaia** (the Opera's quay)
 Look at: LOKI on a billboard on the Opera's roof and
 the saunas in neon (49); gulls on two bollards (55,
-56); Hovedøya and Lindøya out on the fjord (44).
+56), wagtails on the quay (66); Hovedøya and Lindøya
+out on the fjord (44).
 - Loud as it should be, or too loud for the first
   level? (49)
   https://larshansen.dev/viking/?debug&level=langkaia&sky=day
@@ -137,9 +138,9 @@ the saunas in neon (49); gulls on two bollards (55,
 **Akershus**
 Look at: the castle, its stair tower (its foot stone
 since 63) and the hoist (51); jackdaws on the walls,
-grass on the walks (54, 55, 56); the Opera, the
-Barcode and MUNCH far off to the east, Rådhuset to
-the west (43).
+grass on the walks (54, 55, 56), eiders between the
+piers (66); the Opera, the Barcode and MUNCH far off
+to the east, Rådhuset to the west (43).
 - From the walls, does the far view at your eye read
   as height? (43, 45)
   https://larshansen.dev/viking/?debug&level=akershus&x=3900
@@ -262,8 +263,9 @@ headlamp (33); Kampen kirke, the Barcode, Ekeberg (44).
 
 **Bygdøy**
 Look at: the halls behind the ships (53); the rope
-barriers round the ship (54); the jump and the TV
-tower through the gap by the water (44).
+barriers round the ship (54); fieldfares in the yard
+(66); the jump and the TV tower through the gap by
+the water (44).
 - The halls quiet behind the ships, or too busy? (53)
   https://larshansen.dev/viking/?debug&level=bygdoy&x=1520&y=288
 - The ropes: a museum's rope, noticed at all? (54)
@@ -281,7 +283,8 @@ off the rose beds (55); sparrows on the hedge (54,
 **Korketrekkeren** (Frognerseteren)
 Look at: the dragon heads and skis (48, 50); the lit
 trail at dusk (31, 32); powder off the bank, coal tits
-on the fence (54); the TV tower, the town far below
+on the fence (54), a dipper on the old bridge's stump
+(66); the TV tower, the town far below
 (44); the dusk under the trees from the treetops down
 (63: upright it was a curtain through the sky).
 - Carved dragons, or birds on poles? (50)

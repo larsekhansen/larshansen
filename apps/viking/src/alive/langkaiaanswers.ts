@@ -1,6 +1,6 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import type { View } from "../levels/types";
-import { GULL, answers, drawAnswers, flock } from "./answers";
+import { GULL, WAGTAIL, answers, drawAnswers, flock } from "./answers";
 
 // What answers him at Langkaia (order 55), wholly in feel's file: Langkaia is the first script's level, and what it draws itself
 // costs every visitor, so its own file is not touched. Gulls sit on the iron bollards of the quay's kerb (the kit's quay draws one
@@ -17,10 +17,17 @@ import { GULL, answers, drawAnswers, flock } from "./answers";
 const KERB = 16;
 const BOLLARDS = [13, 40];
 
-const LIST = answers(
-  "langkaia",
-  BOLLARDS.map((c, i) => flock(`a gull on the bollard at ${c}`, GULL, [{ x: c * TILE + 8, y: KERB * TILE - 6, facing: i % 2 ? 1 : -1 }]))
-);
+/**
+ * Order 66: a pair of white wagtails on the quay, each on its own: one short of the post of the sign "The Opera", one in front of
+ * Runesmia's right-hand corner by the crates (Runesmia's door, the coins over the quay and the crates a tile and more off); each flies
+ * off along the quay ahead of him as he comes to it, and is back once he has long gone.
+ */
+const WAGTAILS = [19 * TILE + 12, 28 * TILE + 12];
+
+const LIST = answers("langkaia", [
+  ...BOLLARDS.map((c, i) => flock(`a gull on the bollard at ${c}`, GULL, [{ x: c * TILE + 8, y: KERB * TILE - 6, facing: i % 2 ? 1 : -1 }])),
+  ...WAGTAILS.map((x, i) => flock(`a white wagtail on the quay ${i + 1}`, WAGTAIL, [{ x, y: KERB * TILE, facing: i ? 1 : -1 }]))
+]);
 
 /** Langkaia's answers, those on the screen (the flock needs only the clock of the view). */
 export function drawLangkaiaAnswers(t: number) {

@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 6 December 2026: order 65 reviewed, merged and live (PR #113).
+As of 6 December 2026: order 66 reviewed, merged and live (PR #114).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,10 +9,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 6 December 2026 |
-| Last live | Order 65, loose ends nobody is waiting for, PR #113 (reviewed and merged on 6 December); before it orders 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 66, the quiet places, PR #114 (reviewed and merged on 6 December); before it orders 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 10 % used when order 65 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 14 % used when order 66 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
@@ -25,7 +25,7 @@ What is still open, one thing a line: who it waits for (Lars, or nobody: the pla
 in a round), and where it is written. What a later round did is not here; `history.md` has it all.
 
 - Lars: none of it played at speed or on a real phone, no sound heard: [`for-lars.md`](for-lars.md)
-- Lars: every "for Lars to judge" of orders 21 to 64, a place at a time: `for-lars.md`
+- Lars: every "for Lars to judge" of orders 21 to 66, a place at a time: `for-lars.md`
 - Lars: Holmenkollen's kid under the jump, mend or leave: `for-lars.md` 9, `game/faults.test.ts`
 - Lars: Gamle Oslo's first sign, one of three wordings: `o47/after.md`, `for-lars.md`
 - Lars: a line for the opening card (who speaks it): `conversations.md`, `o47/after.md`
@@ -44,10 +44,8 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Nobody: the map's bar at 360 x 640 is 27 % of the screen, 34 % with a notch: `o61/after.md`
 - Nobody: a card's bar upright under 390 px as it was (no room beside the name): `o61/after.md`
 - Nobody: at 2, the night skies, the Scream sky, Korketrekkeren's run, a grey cover: `o58/after.md`
-- Nobody: at 2, Akerselva's Grefsenkollen behind the hall at the start: `o58/after.md`
-- Nobody: no answer at Stortinget, Bjørvika or the encore, each with why: `o55/after.md`
-- Nobody: Østensjøvannet's quiet stretch (the island, 37 columns): `o55/after.md`
-- Nobody: one answer each at Bygdøy and Gamlebyen: `o54/after.md`
+- Nobody: no answer at the encore (the show answers him), with why: `o55/after.md`
+- Nobody: the quiet stretches order 66 kept (Vigelandsparken, Rådhuset, Nordmarka, Bjørvika, Stortinget), with why: `o66/after.md`
 - Nobody: at 2, what is thrown, Gamle Oslo's houses and block: `o53/after.md`
 - Nobody: the slinger's stone and the squirrel's cone at the limit of their size: `o52/after.md`
 - Nobody: Langkaia's own drawing, Gamle Oslo's houses left on purpose (ADR 0014): `o51/after.md`
@@ -123,7 +121,8 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   every level should share a walk or a recorder already made (`render/fields.ts`: `areaRecorder`,
   `ANY_METHOD`). Since order 65 the frame test's walk runs in workers (after the reduced-motion
   test it took twice as long on the suite's thread: 18.4 s in the suite, 10.0 now); order 65's
-  runs: the branch 247.29 and 246.00 s, `origin/main` 255.88 and 254.82 s, 587 tests.
+  runs: the branch 247.29 and 246.00 s, `origin/main` 255.88 and 254.82 s, 587 tests. Order 66's, with the quiet count in two workers: the
+  branch 244.55 and 249.95 s, `origin/main` 246.87 and 246.42 s, 588 tests.
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).
