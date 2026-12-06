@@ -10,6 +10,20 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 67: the plainest things, again
+
+Order 67, the plainest things again (`orders/67-the-plainest-again.md`; reviewed, merged and live, PR #115): everything drawn marked again by order 51's method, fifteen rounds after it (`apps/viking/tools/review/o67/before.md`),
+and from the top of the ranking the nine 3s redrawn with one of the worst 2s, as pieces of the props kit (`o67/after.md`): Bygdøy's Oseberg
+ship (no shields: round, they read as coins), Fram and Gjøa, the loft and storehouses, the ferry, the kiosk at Rådhusbrygga and its
+bollards, the balsa raft and the reed boat; Gamlebyen's St. Clement's ruin (its joints had stood in the sky over its broken top since the
+level was built); Frognerseteren; Ekeberg's wooden houses at the start; the Wheel of Life; Østensjøvannet's hides. The props kit has
+`logWall`, `shingles` and `woodenHouse`; ADR 0051 amended; `for-lars.md` three lines. Left at 2, each with why in `o67/after.md`:
+Rådhuset's ferry, tower windows and reliefs; Holmenkollen's lift, shelter, big spruce and cave; Nordmarka's house, mound and shelter in the
+dark; Akershus's spire and well; Stortinget's kiosk; Ekeberg's quarry; the Monolith; Gamlebyen's guard towers' posts. No line of "Next"
+is closed by it.
+
+What it left: `apps/viking/tools/review/o67/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 66: the quiet places
 
 Order 66, the quiet places (`orders/66-quiet-places.md`; reviewed, merged and live, PR #114; `apps/viking/tools/review/o66/before.md`, `after.md`). Every level's quietest stretch counted along its route, with

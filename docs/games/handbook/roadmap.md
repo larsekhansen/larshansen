@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 6 December 2026: order 67 (the plainest things again) built on branch `plainest-again`, waiting for the planner's review; order 66 reviewed, merged and live (PR #114).
+As of 6 December 2026: order 67 reviewed, merged and live (PR #115).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,24 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 6 December 2026 |
-| Last live | Order 66, the quiet places, PR #114 (reviewed and merged on 6 December); before it orders 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 67, the plainest things again, on branch `plainest-again` |
+| Last live | Order 67, the plainest things again, PR #115 (reviewed and merged on 6 December); before it orders 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 14 % used when order 66 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 17 % used when order 67 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Order 67, the plainest things again (`orders/67-the-plainest-again.md`; branch `plainest-again`, not pushed; built on 6 December, waiting
-for the planner's review): everything drawn marked again by order 51's method, fifteen rounds after it (`apps/viking/tools/review/o67/before.md`),
-and from the top of the ranking the nine 3s redrawn with one of the worst 2s, as pieces of the props kit (`o67/after.md`): Bygdøy's Oseberg
-ship (no shields: round, they read as coins), Fram and Gjøa, the loft and storehouses, the ferry, the kiosk at Rådhusbrygga and its
-bollards, the balsa raft and the reed boat; Gamlebyen's St. Clement's ruin (its joints had stood in the sky over its broken top since the
-level was built); Frognerseteren; Ekeberg's wooden houses at the start; the Wheel of Life; Østensjøvannet's hides. The props kit has
-`logWall`, `shingles` and `woodenHouse`; ADR 0051 amended; `for-lars.md` three lines. Left at 2, each with why in `o67/after.md`:
-Rådhuset's ferry, tower windows and reliefs; Holmenkollen's lift, shelter, big spruce and cave; Nordmarka's house, mound and shelter in the
-dark; Akershus's spire and well; Stortinget's kiosk; Ekeberg's quarry; the Monolith; Gamlebyen's guard towers' posts. No line of "Next"
-is closed by it.
+Nothing.
 
 ## Next
 
