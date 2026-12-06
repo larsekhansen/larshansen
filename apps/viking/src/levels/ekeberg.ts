@@ -758,41 +758,82 @@ function plinth(x: number, y: number, w: number, h: number) {
 }
 
 
-/** The old quarry: its faces cut back in benches behind, lighter on each bench's top, drill marks down them; the pond in it, the sheep's knolls. */
+/**
+ * The old quarry: its faces cut back in benches behind; the pond in it, the sheep's knolls. Order 68: its faces were bands of one grey with
+ * a paler patch where a slab came away; now each face is cut rock in its beds, a bedding plane every few rows lit along the bed's top and
+ * dark in the parting under it, the joints running down through the beds a little aslant, each block between them its own shade and lit
+ * along its top and left, the fresher rock paler where a slab came away; each bench's top lit; and as before the drill holes the blasters
+ * left in twos and threes, some only half down, a crack running down each face and the rust stain from the water that comes down it.
+ * One piece, kept and copied.
+ */
+const QUARRY_ROCK: Stuff = { name: "quarry rock", ramp: [mix(HILL.quarryDark, INK, 0.2), HILL.quarryDark, HILL.quarry, HILL.quarryLight, mix(HILL.quarryLight, WHITE, 0.15)] };
+const QUARRY_BOX = { x: 142 * TILE, y: G1 * TILE, w: 16 * TILE, h: 96 };
+const QUARRY_BENCHES = [
+  { y: 0, h: 22, inset: 0 },
+  { y: 22, h: 26, inset: 10 },
+  { y: 48, h: 48, inset: 22 }
+];
+function quarryPiece(g: Grid) {
+  const Q = (i: number) => tone(QUARRY_ROCK, i);
+  const w = QUARRY_BOX.w;
+  // A small number from a place, so the face is cut the same way on every visit (as before).
+  const n = (a: number, b: number) => {
+    const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  QUARRY_BENCHES.forEach((bn, b) => {
+    // The beds: a parting every eight to twelve rows, a little uneven along its length.
+    const beds: number[] = [];
+    for (let y = bn.y + 7; y < bn.y + bn.h - 4; y += 8 + Math.floor(n(b, y) * 5)) beds.push(y);
+    const bedAt = (x: number, k: number) => beds[k] + Math.round(Math.sin(x / 23 + b + k) * 1.2);
+    // The joints: every 26 to 60 pixels, each bed's stepped a few pixels from the one over it, as jointed rock breaks.
+    const joints: number[] = [];
+    for (let x = 10 + Math.floor(n(b, 1) * 14); x < w - 8; x += 26 + Math.floor(n(b, x) * 34)) joints.push(x);
+    for (let y = bn.y; y < bn.y + bn.h; y++)
+      for (let x = 0; x < w; x++) {
+        const k = beds.filter((_, j) => bedAt(x, j) < y).length;
+        const step = (j: number) => Math.round(j + (n(j, k + b * 9) - 0.5) * 6);
+        const onBed = beds.some((_, j) => bedAt(x, j) === y);
+        const underBed = beds.some((_, j) => bedAt(x, j) === y - 1);
+        const onJoint = joints.some((j) => step(j) === x);
+        const pastJoint = joints.some((j) => step(j) === x - 1);
+        const block = joints.filter((j) => step(j) < x).length * 7 + k;
+        // Where a slab came away, the face is fresher, and paler (as before: two patches a face).
+        const fresh = [[30 + b * 47, 34], [150 - b * 23, 22]].some(([dx, fw]) => x >= dx && x < dx + fw && y >= bn.y + 3 && y < bn.y + bn.h - 3);
+        let i = fresh ? 3 : n(block, b + 9) < 0.12 ? 1 : 2;
+        if (onBed) i = 1;
+        else if (underBed || pastJoint) i = Math.min(4, i + 1);
+        if (onJoint && !onBed) i = 0;
+        // Each bench's top lit; its foot in shade.
+        if (y === bn.y || y === bn.y + 1) i = x >= bn.inset && x < w - bn.inset ? 4 : 3;
+        if (y === bn.y + bn.h - 1) i = 0;
+        dot(g, x, y, Q(i));
+      }
+    // The drill holes the blasters left: in twos and threes, not evenly, some only half down (as before).
+    for (let x = 4 + bn.inset, k = 0; x < w - bn.inset - 2; k++) {
+      const len = n(b, k) < 0.3 ? Math.floor((bn.h - 5) / 2) : bn.h - 5;
+      for (let y = bn.y + 3; y < bn.y + 3 + len; y++) dot(g, x, y, Q(0)), dot(g, x + 1, y, Q(3));
+      x += n(k, b) < 0.5 ? 5 : 13 + Math.floor(n(b + 3, k) * 18);
+    }
+    // A crack running down across it, and the rust stain from water that comes down it (as before).
+    let cx = 60 + b * 70;
+    for (let y = bn.y + 2; y < bn.y + bn.h - 1; y++) {
+      cx += n(y + QUARRY_BOX.y, b) < 0.5 ? 1 : 0;
+      dot(g, cx, y, mix(HILL.quarryDark, INK, 0.2));
+      if (y > bn.y + 4) dot(g, cx + 1, y, mix(HILL.quarry, HILL.bronze, 0.35)), dot(g, cx + 2, y, mix(HILL.quarry, HILL.bronze, 0.35));
+    }
+  });
+}
 function quarry() {
   const x0 = 142 * TILE;
   const x1 = 158 * TILE;
-  const benches = [
-    { y: G1 * TILE, h: 22, inset: 0 },
-    { y: G1 * TILE + 22, h: 26, inset: 10 },
-    { y: G1 * TILE + 48, h: 48, inset: 22 }
-  ];
+  const benches = QUARRY_BENCHES.map((bn) => ({ ...bn, y: G1 * TILE + bn.y }));
   // A small number from a place, so the face is cut the same way on every visit.
   const n = (a: number, b: number) => {
     const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
     return v - Math.floor(v);
   };
-  benches.forEach((bn, b) => {
-    R(x0, bn.y, x1 - x0, bn.h, HILL.quarry);
-    // Where a slab came away, the face is fresher, and paler.
-    for (const [dx, w] of [[30 + b * 47, 34], [150 - b * 23, 22]] as const) R(x0 + dx, bn.y + 3, w, bn.h - 6, mix(HILL.quarry, HILL.quarryLight, 0.45));
-    R(x0 + bn.inset, bn.y, x1 - x0 - bn.inset * 2, 2, HILL.quarryLight);
-    // The drill holes the blasters left: in twos and threes, not evenly, some only half down.
-    for (let x = x0 + 4 + bn.inset, k = 0; x < x1 - bn.inset - 2; k++) {
-      const len = n(b, k) < 0.3 ? Math.floor((bn.h - 5) / 2) : bn.h - 5;
-      R(x, bn.y + 3, 1, len, HILL.quarryDark);
-      R(x + 1, bn.y + 3, 1, len, mix(HILL.quarry, HILL.quarryLight, 0.6));
-      x += n(k, b) < 0.5 ? 5 : 13 + Math.floor(n(b + 3, k) * 18);
-    }
-    // A crack running down across it, and the rust stain from water that comes down it.
-    let cx = x0 + 60 + b * 70;
-    for (let y = bn.y + 2; y < bn.y + bn.h - 1; y++) {
-      cx += n(y, b) < 0.5 ? 1 : 0;
-      R(cx, y, 1, 1, mix(HILL.quarryDark, INK, 0.2));
-      if (y > bn.y + 4) R(cx + 1, y, 2, 1, mix(HILL.quarry, HILL.bronze, 0.35));
-    }
-    R(x0, bn.y + bn.h - 1, x1 - x0, 1, HILL.quarryDark);
-  });
+  if (seen(x0, x1)) prop("quarry face", [QUARRY_ROCK], "", QUARRY_BOX.w, QUARRY_BOX.h, QUARRY_BOX.x, QUARRY_BOX.y, quarryPiece);
   // A birch that has taken root on the second bench, and grass along the benches' tops.
   const bx = x0 + 196;
   const by = benches[1].y;
