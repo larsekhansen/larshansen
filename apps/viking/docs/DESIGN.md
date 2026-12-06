@@ -576,6 +576,20 @@ Wheel of Life; Østensjøvannet's hides. For Oslo's old timber the props kit has
 Two things learnt: round discs along a rail read at a phone's size as coins (the ship lost its shields, the raft's sun stays square), and
 a texture is drawn inside its outline (the ruin's joints had stood in the sky over its broken top since the level was built).
 
+Order 68 took the next 2s order 67 named (`tools/review/o68/before.md`, `after.md`), each a piece of the props kit kept and copied: Rådhuset
+as one place (its island ferry, its towers' 104 windows, the granite relief over the passage, the painted wooden frieze along the middle
+building, the passage itself), Vigelandsparken's Monolith, Holmenkollen's lift shaft and cage, station shelter and snow cave, Akershus's
+copper spire and well, Ekeberg's quarry faces, the rocking decks at Bygdøy; and the fortress guard's coat in his own frames. Ways it used:
+- **A column of many figures** (the Monolith): each body laid into a map of which body every pixel belongs to, back to front, and each
+  pixel lit where the pixel above or to its left is not its own body and in shade where the one below or to its right is not, the mass
+  behind in shade; `sculpt` lights a shape by its outline alone, which inside a solid column draws nothing.
+- **Figures in a relief**: the figures sculpted on a sunk ground, each throwing its shadow on the ground at its lower right (`sculptOver`
+  in `levels/radhuset.ts`), in a moulded frame lit at its top left; a painted frieze is the same in several painted materials, laid back to
+  front, each its own ramp.
+- **A thing that moves a segment at a time** (a rocking deck): a small piece for each kind of segment (its planks, a post, a butt), copied
+  where the deck has each segment this step: its box and its rocking are the deck's, and it is copies where it was rectangles.
+- **A lamp's glass stays the lamps' yellow, drawn over a piece**, not in it: as a prop's colour it comes near the paint (the props test).
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours

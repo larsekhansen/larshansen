@@ -309,3 +309,25 @@ with it:
   paler instead, as Vaterland's did in order 53 (its old paint is 2.2 from a coin's gold).
 - **A texture is drawn inside its outline.** St. Clement's ruin's joints and blocks were drawn on every row from its highest point, so
   over its broken top they stood in the sky as a lattice, since the level was built; its stones keep inside its outline now.
+
+## The next look (order 68, 6 December 2026)
+Order 68 (`docs/games/orders/68-the-next-look.md`, `apps/viking/tools/review/o68/before.md`, `after.md`) took the 2s order 67 named for
+the next look, by these rules, as pieces kept and copied while on the screen: Rådhuset looked at as one place (its island ferry, its
+towers' windows, the granite relief over the passage and the painted wooden frieze along the middle building, all invented, of the kind and
+not the ones on the building; the passage itself); Vigelandsparken's Monolith; Holmenkollen's lift by the tower, its station's shelter
+roof and the snow cave; Akershus's well and copper spire; Ekeberg's quarry faces; Fram's, Gjøa's and the yard boat's rocking decks; and
+the fortress guard's coat in his own frames (his box, frames, beat and outline as they were). Every top he stands on, every box, beat and
+route where it was. What was decided with it:
+- **Two ferries, two boats.** Rådhuset's island ferry is not Bygdøy's: a longer harbour boat, its saloon the length of the main deck under
+  the roof he rides and its wheelhouse at the bow end under the same roof behind raked windows, where Bygdøy's is a short boat with its
+  wheelhouse at one end over an open deck. Each its own kind (`ferry`, `bygdoy ferry`).
+- **A figure in a relief throws its shadow on the ground it stands proud of**, and a column of many figures is lit body by body (each pixel
+  by whether the pixels above, left, below and right are its own body), where `sculpt` lights a shape only by its outline.
+- **The Monolith's tip is joined to its column.** Its rounded tip had stood two rows clear of the column, a cap in the air, since the level
+  was built; the two rows are filled at the tip's own width (its height, the column's outline and every ledge as they were).
+- **A thing that moves a segment at a time is a small piece a segment**, copied where the thing has it this step (the rocking decks): the
+  deck's box, its rocking and its timing stay the deck's.
+- **A lamp's glass is drawn over a piece in the lamps' own yellow**, not in the piece: as a prop's colour it is 7.7 from the paint (the
+  props test). The passage's lanterns are so.
+- **Scenery drawn flat that becomes a prop gives the props test its old colours where its new drawing needs the old bound** (order 52's
+  rule): Akershus's copper spire (its patina 7.3 from the platforms' teal, as it always was).

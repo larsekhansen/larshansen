@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, and by order 67's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, and by order 68's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -1744,6 +1744,34 @@ route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour o
 - **The props test** names the thirteen new kinds and holds Bygdøy's ships, rafts, storehouses, ferry and kiosk and Frognerseteren's glass
   to their old flat colours as its bound (order 52's rule); Ekeberg's ochre went paler instead.
 - **The page of every figure**: thirteen new sheets, four changed (`o67/after.md` names them).
+- **Unplayed**: none of it has been seen at speed or on a real phone.
+
+## Order 68: the next look
+
+Order 68 (`orders/68-the-next-look.md`; ADR 0051 amended; DESIGN's "Props at arm's length"; Rådhuset looked at first in
+`apps/viking/tools/review/o68/before.md`, what was done and its measures in `o68/after.md`). Lars has not played; nothing was retuned: no
+route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. Drawing and tests only. What to know:
+- **Rådhuset as one place**: nine places along it photographed as a phone opens them before anything changed, and its plainest beside its
+  neighbours redrawn as pieces of the props kit, kept and copied: the island ferry (a harbour boat of its own, not Bygdøy's: its saloon
+  the length of the deck under the roof he rides, its wheelhouse at the bow behind raked windows, plates, the band lit, a boot-top, the
+  rail on stanchions, the funnel aft, a lifebuoy), the towers' 104 windows (each in its reveal under a lintel of bricks on end, steel
+  glazing, a granite sill; lit after dark as before), the granite relief over the passage (six invented figures at work, sculpted, each
+  throwing its shadow on the sunk ground) and the painted wooden frieze along the middle building (the sea, a serpent, a longship, an ash
+  with an eagle, a rider, a horn-blower, in painted wood in an oak frame), and the passage itself (brick in shade, three lanterns on their
+  brackets, the glass in the lamps' yellow over the piece). The clock, the lantern, the merlons and the upper brick were looked at and kept.
+- **The Monolith** is a column of bodies climbing, each lit body by body (a map of which body every pixel is, `sculpt` lighting only an
+  outline), smaller toward the top, a figure lying under each ledge; its plinth and steps dressed. Its tip had floated two rows over the
+  column since the level was built: joined (its height, outline and ledges otherwise to the pixel).
+- **The small things order 67 named**: Holmenkollen's lift shaft (a lattice with its sheave) and cage, the station's shelter roof under its
+  snow, the snow cave's layered back wall with the hole's light; Akershus's well (curb, posts, windlass, roof, bucket) and copper spire
+  (standing seams, cross seams, the dormer, the finial); the fortress guard's coat (its front's edge, two buttons, the strap's buckle,
+  folds, the hem in pleats; his box, frames, beat and outline as they were); Ekeberg's quarry faces in their beds and joints, the drill
+  holes, crack and rust as before; Fram's, Gjøa's and the yard boat's rocking decks planked as their hulls, a small piece a segment.
+- **Three tests draw in workers now**: the palette, warning and reduced-motion tests' drawing moved verbatim into `render/palette.walk.ts`,
+  `warning.walk.ts` and `reduced.walk.ts`, answered in workers (`render/workers.ts`: a pool kept for a file's tests, so the game loads once
+  in each); names, counts and assertions as they were, and each fails on a planted fault (`o68/after.md`). A worker loads feel's file as
+  the suite's thread had it: without it Langkaia's invaders drew plain and had no eyes.
+- **The page of every figure**: new and changed sheets named in `o68/after.md`.
 - **Unplayed**: none of it has been seen at speed or on a real phone.
 
 ## Known weak spots, as of order 16
