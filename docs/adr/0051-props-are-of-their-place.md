@@ -331,3 +331,17 @@ route where it was. What was decided with it:
   props test). The passage's lanterns are so.
 - **Scenery drawn flat that becomes a prop gives the props test its old colours where its new drawing needs the old bound** (order 52's
   rule): Akershus's copper spire (its patina 7.3 from the platforms' teal, as it always was).
+
+## One walk, ready for him (order 69, 7 December 2026)
+Order 69 (`docs/games/orders/69-ready-for-him.md`, `apps/viking/tools/review/o69/walk.md`, `after.md`) walked the whole game once more as
+a player meets it on a phone and settled by looking the two doubts order 68 left about its own drawing. What was decided with it:
+- **Glass by day takes a little of the sky.** Rådhuset's tower windows, in their deep reveals, were glass of one dark slate in a dark steel
+  frame: at a phone's size, at eight by fifteen screen pixels each, they read as holes in the brick. By day the pane under the first
+  transom on the right is pale with the sky, a glint sits at the glass's top left and a streak crosses the left; the reveal, the sill and
+  the lintel as they were, and after dark the glass is lit as before (the lights are drawn over it). The glass keeps within its material's
+  band (order 26's: 36.6 from its darkest to its lightest, the figures' 38.7), so the glint is the pale pane's tone, not a white.
+- **A quarry face is beds and joints, not courses.** Ekeberg's quarry, cut in beds of one depth with a joint in each, read as a wall of
+  blocks. Its beds are of uneven depth now (three to fourteen rows), wander along their length and some pinch out; its joints are few,
+  each running aslant through one to three beds; each bed is its own shade of the rock with the rock's grain in it, so no bed is one flat
+  fill; on the middle face one block has slipped, and each face has rubble at its foot. Its drill holes, crack and rust stain, its
+  benches' lit tops, its box and its one copy are as they were; its colours are the same five.

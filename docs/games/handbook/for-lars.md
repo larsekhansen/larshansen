@@ -46,22 +46,11 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 68, 6 December). Nobody has
+by each order (last: 69, 7 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
-## While you were away
-
-- More detail everywhere: the palace, the jump, the
-  mills, the bells, the trains, statues, sculptures.
-- An ode to Oslo: from each place the city stands far
-  off where it is (the jump, the TV tower, Akershus,
-  the Opera, the islands).
-- On an upright phone the sky and the ground under
-  you are filled in, not plain bands.
-- The dichotomy: calm Oslo, loud glamour, and bigger
-  face panels when Loki talks.
-- Interaction: birds fly off, grass bends, snow falls,
-  your prints in the snow, the crowd lifts its flags.
+What changed while you were away, place by place:
+while-you-were-away.md, beside this page.
 
 ## Only you can answer these
 
@@ -143,9 +132,8 @@ grass on the walks (54, 55, 56), eiders between the
 piers (66); the Opera, the Barcode and MUNCH far off
 to the east, Rådhuset to the west (43).
 - From the walls, does the far view at your eye read
-  as height? (43, 45)
+  as height, each landmark where it should be? (43, 45)
   https://larshansen.dev/viking/?debug&level=akershus&x=3900
-- Is each landmark there, and where it should be? (43)
   https://larshansen.dev/viking/?debug&level=akershus&x=4180
 
 **Rådhuset**
@@ -198,9 +186,9 @@ went from the screen as the fall passed under it).
   https://larshansen.dev/viking/?debug&level=akerselva&x=640&y=176
 - Is the salmon's swell seen before it leaps? (38)
   https://larshansen.dev/viking/?debug&level=akerselva&x=176&y=184
-- The trees behind the river: on the ground now? (63)
+- The trees behind the river: on the ground now, and
+  over the first fall, is the bank too bare? (63, 64)
   https://larshansen.dev/viking/?debug&level=akerselva&x=2756&y=416
-- Over the first fall, is the bank too bare now? (64)
   https://larshansen.dev/viking/?debug&level=akerselva&x=1300&y=176
 
 **Nordmarka** (night)
@@ -253,9 +241,6 @@ headlamp (33); Kampen kirke, the Barcode, Ekeberg (44).
   "The roofs are slippery. The washing lines are not
   for hanging on." / "The warm air from the chimneys
   goes straight up.")
-  Mended in order 60: on a narrow phone its first line
-  ran off the screen's right edge (found in 59); now it
-  breaks after "slippery." The words are as they were.
   https://larshansen.dev/viking/?debug&level=nabolaget&x=120
 - The lane: a dark lane with two lanterns, and is
   your headlamp enough? (33)
@@ -373,11 +358,9 @@ floor (level 4) is soft old stone; the torches burn.
 - On level 4, do you still see the cracks first? (57)
   https://maze.larshansen.dev/?debug&level=4
 
-Since 64 the raven's words never stand under a card
-(they were cut at its edges) and a curse's red frame
-goes round the whole screen (it was one stripe). The
-card after a level says what the raven says beside
-it: say if one of the two should go.
+Since 64 the raven's words never stand under a card.
+The card after a level says what the raven says
+beside it: say if one of the two should go.
 
 ### Between levels
 
@@ -386,8 +369,9 @@ station (41); the opening card on its side (50);
 a heart lost hollow, a pressed button's ring (41).
 - On its side, is "To the line" found? (50)
   https://larshansen.dev/viking/?debug&untold#kart
-- Does a pressed button read as pressed under your
-  thumb, on snow and in the dark? (41)
+- Do the see-through buttons read on snow and in the
+  dark, and a pressed one as pressed under your
+  thumb? (21, 41)
   https://larshansen.dev/viking/?debug&level=holmenkollen&x=1200
   https://larshansen.dev/viking/?debug&level=nordmarka&x=1700
 
@@ -410,22 +394,14 @@ of a small phone, a third with a notch): on a phone under
 390 wide your lives and the sound stand beside your
 name, the runes under them, the links last; from 390
 wide, and on its side, the four links in one row.
-- Are the sound and the links where your thumb looks
-  for them, upright and on its side? Undo is one rule
-  each (61).
-  https://larshansen.dev/viking/?debug&told#kart
-- On a phone with a notch the maze's level list and
-  its card after a level open below the bar now (the
-  bar covered their tops) (61).
-  https://maze.larshansen.dev/?debug&level=3&steps=30&levels
-
 What a thumb presses, since 62: every button and
 link a whole target, on the screen, clear of a notch
-and of the next one. Four moved:
-- On its side, on the map and on a card: the runes
-  and the sound stay on top, as in a level, and the
-  links come under them (61 had it the other way, and
-  the runes lay over half of each link). Right? (62)
+and of the next one.
+- Are the sound and the links where your thumb looks
+  for them, upright (61), and on its side with the
+  runes and the sound on top, as in a level, the links
+  under them (62)? Undo is one rule each.
+  https://larshansen.dev/viking/?debug&told#kart
   https://larshansen.dev/viking/?debug&told&cleared=all&seen#kart
 - In the mound, "5 / 7" (the list of levels) stands
   beside the way out now, and a whole thumb opens it
@@ -437,8 +413,11 @@ and of the next one. Four moved:
   your name (the sound ran off the screen in two
   levels). Where your thumb looks for it? (62)
   https://maze.larshansen.dev/?debug&level=5&steps=30
-- The list of levels: its rows a little further
-  apart, the first clear of the close cross. (62)
+- The maze's list of levels and its card after a
+  level open below the bar on a phone with a notch
+  (61); the list's rows a little further apart, the
+  first clear of the close cross (62).
+  https://maze.larshansen.dev/?debug&level=3&steps=30&levels
   https://maze.larshansen.dev/?debug&level=3&steps=30&levels&records=demo
 
 ### Upright, since 58
@@ -453,7 +432,8 @@ stars over Nordmarka's dark; under Østensjøvannet's
 lake its mud, under Gamlebyen's old town the
 medieval town's layer with a buried wall; Akershus's
 hoist on a frame of oak.
-- The clouds: weather, or clutter? (58)
+- The sky and its clouds: weather, or clutter; the
+  ground going down, not a black band? (45, 46, 58)
   https://larshansen.dev/viking/?debug&level=slottet
 - The snow behind the street: a thicker fall, or
   dust? (58)
@@ -469,8 +449,7 @@ On a real phone (21, 37, 45):
   a pull-down doing nothing, "Go in" at a door, any
   missed tap;
 - turning the phone in a level; a notch on its side,
-  a turn beside a button (the camera should not jump);
-- the see-through buttons on snow and in the dark.
+  a turn beside a button (the camera should not jump).
 Everywhere (23 to 25, 38, 40 to 50):
 - his run reads as running, the landing is felt, the
   idle not fidgety; the edge arrow helps (23);
@@ -488,8 +467,6 @@ Everywhere (23 to 25, 38, 40 to 50):
   https://larshansen.dev/viking/?debug&level=akerselva&x=700
 - the "!" three pixels wide over a thrower (42);
   https://larshansen.dev/viking/?debug&level=holmenkollen&x=480
-- upright: the sky as weather, not clutter; the ground
-  going down, not a black band (45, 46).
 Words on the screen (60):
 - a sign's long line now breaks in two on a narrow
   phone, at a sentence's end where it can: reads

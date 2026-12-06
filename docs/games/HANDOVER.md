@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, and by order 68's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, and by order 69's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -1807,10 +1807,12 @@ reorder this list.
    Against the troll, three naive strategies still reach Game over in 72 to 80 s.
 6. **The look**, order 13: flat areas broken with placed things, trams on their rails, a plated
    banner, enemies with a rim at night, the yellow house lit by its door lamp, digs that read as
-   holes, upright phones that put him two thirds down (ADR 0021). Still plain: the stone under
-   Akershus's quay and walls below the first courses, the Scream bands are loud, the moose and the
-   troll are small, Karl Johan's window grids repeat. A tram leaving into Nabolaget's last slot is
-   cut flat at the street, since the slot is narrower than the tram.
+   holes, upright phones that put him two thirds down (ADR 0021). Still plain then: the stone under
+   Akershus's quay and walls below the first courses (textured since order 26), the Scream bands are loud
+   (kept by their idea, order 49), the moose and the troll are small (the moose redrawn in order 51, the
+   troll marked in order 48, both at their size), Karl Johan's window grids repeat (its houses each their
+   own since order 52). A tram leaving into Nabolaget's last slot is cut flat at the street, since the
+   slot is narrower than the tram.
 7. **Untested paths.** The ending from a real stored save; the touch dash button and the Sit button; the loading
    board on a slow line (seen only with `?debug&fetch=hang`); upright phones on a real phone. Since order 36 the way into the maze from
    the map and back, from Nordmarka and back into it, and the feather moment after the maze are stepped pictures (`?debug&walkin`, `&out`,

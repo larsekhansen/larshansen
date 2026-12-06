@@ -590,6 +590,14 @@ copper spire and well, Ekeberg's quarry faces, the rocking decks at Bygdøy; and
   where the deck has each segment this step: its box and its rocking are the deck's, and it is copies where it was rectangles.
 - **A lamp's glass stays the lamps' yellow, drawn over a piece**, not in it: as a prop's colour it comes near the paint (the props test).
 
+Order 69 walked the whole game again as a phone shows it (`tools/review/o69/walk.md`) and settled two of order 68's doubts by looking:
+- **Glass by day takes a little of the sky**: a window of one dark tone in a dark frame reads at a phone's size as a hole in the wall.
+  Rådhuset's tower windows have a pane pale with the sky, a glint at the glass's top left and a streak; the pale tone stays in the glass's
+  band (darkest to lightest under the figures'), and after dark the lights are drawn over the glass as before.
+- **Rock is beds and joints, not courses**: beds of one depth with a joint in each read as a wall of blocks. Ekeberg's quarry has beds of
+  uneven depth that wander and pinch out, a few joints aslant through several beds, a shade a bed with the rock's grain in it, a slipped
+  block and rubble at each face's foot.
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours

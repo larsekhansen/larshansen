@@ -1,8 +1,9 @@
 # Start here
 
-State as of 6 December 2026: order 64 (the mound walked, a tree that pops, and a shorter roadmap) reviewed, merged and live (PR #112); order 65 (loose ends nobody is waiting for) reviewed, merged and live (PR #113); order 66 (the quiet places) reviewed, merged and live (PR #114); order 67 (the plainest things again) reviewed, merged and live (PR #115); order 68 (the next look) reviewed, merged and live (PR #116). Check `git log` and [`roadmap.md`](roadmap.md)
+State as of 7 December 2026: order 64 (the mound walked, a tree that pops, and a shorter roadmap) reviewed, merged and live (PR #112); order 65 (loose ends nobody is waiting for) reviewed, merged and live (PR #113); order 66 (the quiet places) reviewed, merged and live (PR #114); order 67 (the plainest things again) reviewed, merged and live (PR #115); order 68 (the next look) reviewed, merged and live (PR #116); order 69 (ready for him) built on branch `ready-for-him`, waiting for the planner's review. Check `git log` and [`roadmap.md`](roadmap.md)
 before trusting any of it. **When Lars is back, give him [`for-lars.md`](for-lars.md)**: one page with everything he is asked, an address under each question
-(order 59), opening since order 63 with ten things for ten minutes. From a terminal on a phone: [`from-a-phone.md`](from-a-phone.md).
+(order 59), opening since order 63 with ten things for ten minutes; what changed while he was away, place by place in play order, is
+[`while-you-were-away.md`](while-you-were-away.md) (order 69). From a terminal on a phone: [`from-a-phone.md`](from-a-phone.md).
 
 ## What this is
 
