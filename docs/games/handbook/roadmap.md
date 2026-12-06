@@ -134,7 +134,8 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   branch 244.55 and 249.95 s, `origin/main` 246.87 and 246.42 s, 588 tests. Order 67's (on its branch, not merged): the branch 241.99 and 245.19 s, `origin/main` 244.51 and 246.22 s, 588 tests. Since order 68
   (on its branch, not merged) the palette, warning and reduced-motion tests draw in workers too (`render/workers.ts`, a pool kept for a
   file's tests; their drawing in `render/palette.walk.ts`, `warning.walk.ts`, `reduced.walk.ts`): alone 25.7 to 13.1 s, 10.0 to 5.4 s and
-  42.6 to 23.5 s; order 68's suite times in `o68/after.md`.
+  42.6 to 23.5 s. Order 68's runs, alone the same hour: the branch 218.13 and 211.44 s, `origin/main` 244.61 and 243.28 s, 588 tests
+  (29.2 s less on the means).
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).

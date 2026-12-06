@@ -776,7 +776,8 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   "the gull has no eyes": without feel's file (which the test file and the suite's thread had loaded) Langkaia's invaders drew plain. *A
   worker imports what the thread it replaces had loaded; compare the moved test's printed tables with the old one's on the same drawing.*
 - **A worker started for every test loads the game every time** (order 68): the reduced-motion test with four new workers a test took
-  34.8 s alone; a pool kept for the file's tests and closed after them, 23.5 s (on the thread, 42.6). *Keep the workers a file needs.*
+  34.8 s alone; a pool kept for the file's tests and closed after them, 23.5 s (on the thread, 42.6). With the palette and warning tests
+  moved the same way the whole suite took 29 s less alone (215 s against 244 on the means). *Keep the workers a file needs.*
 - **A stack read for who drew a fill sees the file it is in** (order 68): the warning test names who drew a near-red fill from the stack,
   skipping its own file because `warning.test.ts` has a dot in its name; its walk moved to `warning.walk.ts`, a dotted name, so its tables
   name the same drawers. *When code that reads the stack moves, check what it reads.*
