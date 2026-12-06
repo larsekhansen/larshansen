@@ -491,7 +491,7 @@ function hidePiece(g: Grid, w: number, deck: number, roof: number | null) {
     // The walls: boards upright, four pixels wide, their joints, a streak of grain now and then; the eaves' shade under the roof.
     for (let y = roof + 4; y < deck; y++)
       for (let x = 2; x < w - 2; x++) {
-        let c = (x - 2) % 5 === 4 ? B(0) : hash(x >> 2, (y - roof) >> 2, 3, 74) < 0.1 ? B(1) : x === 2 ? B(3) : B(2);
+        let c = (x - 2) % 5 === 4 ? B(0) : (x - 2) % 5 > 0 && hash(x, (y - roof) >> 3, 3, 74) < 0.08 ? B(1) : x === 2 || (x - 2) % 5 === 0 ? B(3) : B(2);
         if (y < roof + 7) c = y === roof + 4 ? B(0) : B(1);
         if (x === w - 3) c = B(0);
         at(x, y, c);
