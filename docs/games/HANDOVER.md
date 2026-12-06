@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, and by order 66's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, and by order 67's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -1724,6 +1724,27 @@ coin, door, enemy placement, enemy behaviour or word. What to know:
 - **The page of every figure**: four new sheets (`answer-dipper`, `answer-white wagtail`, `answer-fieldfare`, `answer-eider drake`); none
   changed.
 - **Unplayed**: none of it has been seen at speed or on a real phone; the motion only in stepped strips.
+
+## Order 67: the plainest things, again
+
+Order 67 (`orders/67-the-plainest-again.md`; ADR 0051 amended; DESIGN's "Props at arm's length"; the table in
+`apps/viking/tools/review/o67/before.md`, what was done and its measures in `o67/after.md`). Lars has not played; nothing was retuned: no
+route, box, speed, timing, heart, coin, door, enemy placement, enemy behaviour or word. Drawing only. What to know:
+- **Everything marked again** by order 51's method, fifteen rounds after it, against the neighbours as they are now: the figures' sheets,
+  every level every 22 columns by day and under its sky, the screens between, the candidates at four times. Nine 3s, all old drawing that
+  the orders since had left beside newly drawn neighbours: Bygdøy's Oseberg ship, Fram and Gjøa, its yard's loft and storehouses, its
+  ferry and kiosk, its raft and reed boat; Gamlebyen's St. Clement's ruin; Frognerseteren; Ekeberg's wooden houses at the start; the
+  Wheel of Life.
+- **Redrawn, all nine and Østensjøvannet's hides**, each a piece of the props kit kept and copied while on the screen (the carriers
+  copied where they go), every top he stands on where it was. The props kit has Oslo's old timber now: `logWall` and `shingles`
+  (`alive/props.ts`), and `woodenHouse` (`alive/building.ts`, Vaterland's moved there verbatim and Ekeberg's drawn with it).
+- **The Oseberg ship has no shields**: drawn round in their old cream and yellow they read as a row of coins along the gunwale he walks,
+  and the ship stands in its hall without them. **St. Clement's ruin's joints stood in the sky** over its broken top since the level was
+  built (a lattice every walk had shown); its stones keep inside its outline now.
+- **The props test** names the thirteen new kinds and holds Bygdøy's ships, rafts, storehouses, ferry and kiosk and Frognerseteren's glass
+  to their old flat colours as its bound (order 52's rule); Ekeberg's ochre went paler instead.
+- **The page of every figure**: thirteen new sheets, four changed (`o67/after.md` names them).
+- **Unplayed**: none of it has been seen at speed or on a real phone.
 
 ## Known weak spots, as of order 16
 

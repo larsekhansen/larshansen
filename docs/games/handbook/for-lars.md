@@ -46,7 +46,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 66, 6 December). Nobody has
+by each order (last: 67, 6 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 ## While you were away
@@ -262,7 +262,8 @@ headlamp (33); Kampen kirke, the Barcode, Ekeberg (44).
 ### Line 2
 
 **Bygdøy**
-Look at: the halls behind the ships (53); the rope
+Look at: the Oseberg ship, Fram, the storehouses, the
+rafts (67); the halls behind the ships (53); the rope
 barriers round the ship (54); fieldfares in the yard
 (66); the jump and the TV tower through the gap by
 the water (44).
@@ -281,7 +282,8 @@ off the rose beds (55); sparrows on the hedge (54,
   https://larshansen.dev/viking/?debug&level=vigelandsparken&x=1850&y=304
 
 **Korketrekkeren** (Frognerseteren)
-Look at: the dragon heads and skis (48, 50); the lit
+Look at: Frognerseteren's round logs and windows (67);
+the dragon heads and skis (48, 50); the lit
 trail at dusk (31, 32); powder off the bank, coal tits
 on the fence (54), a dipper on the old bridge's stump
 (66); the TV tower, the town far below
@@ -317,7 +319,8 @@ sparks, the dust before a gust (41).
   https://larshansen.dev/viking/?debug&level=bjorvika&x=2150&y=200
 
 **Gamlebyen** (the old town, the serpent)
-Look at: the market hall, its stall's stockfish (51,
+Look at: St. Clement's ruin in its rubble stone (67);
+the market hall, its stall's stockfish (51,
 55); the serpent's barnacles and kelp (48); a wall
 about to close, the stone about to sink (40, 41); the
 chain at the prow, the dawn (46); pools of light on
