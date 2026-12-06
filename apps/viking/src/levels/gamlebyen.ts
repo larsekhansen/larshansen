@@ -9,7 +9,7 @@ import type { LedgeLook } from "@larshansen/pixelkit/props";
 import * as G from "@larshansen/pixelkit/swatches/ruins";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { EDGE, custom, drawProp, hash, tile as textured, type Grain, type Piece as GroundPiece } from "../alive/ground";
-import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, tone, type Stuff } from "../alive/props";
+import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, tone, type Grid, type Stuff } from "../alive/props";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { keepBoxes, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { RUNE_CHARS } from "../game/runes";
@@ -519,35 +519,104 @@ function pools() {
 }
 
 /**
- * St. Clement's ruin behind its stones: what is left of its walls, broken off at different heights, in
- * older, darker stone, blocks of several shades, two arched windows with the night through them.
+ * St. Clement's ruin behind its stones (order 67: it was a mass of one dark grey in two-pixel columns with a ragged top, a joint line
+ * every ten pixels and a paler block now and then; beside the tower's and the town wall's textured stone the plainest thing in the
+ * level). Now one piece of the props kit, kept and copied while on the screen: what is left of its walls, broken off at different
+ * heights, of rubble laid in rough courses, each stone its own size and shade, lit along its top and left and in shade at its foot and
+ * right, the lime mortar dark between them in the night; the broken top lit along its stones with weeds and grass growing out of it;
+ * two arched windows of dressed stone, their voussoirs lit on the left of the arch, the night through them, a sill; the gable's window
+ * high up the same. Its outline is the old one; its top is no ledge, as before.
  */
+/** The ruin's old stone, darker than the risen stones: the mortar's dark, the shade, the face, the lit edge, a highlight. */
+const RUIN_BACK = mix(G.stoneDark, INK, 0.3);
+const RUIN: Stuff = { name: "ruin stone", ramp: [mix(RUIN_BACK, INK, 0.38), mix(RUIN_BACK, INK, 0.12), RUIN_BACK, mix(RUIN_BACK, G.stone, 0.3), mix(RUIN_BACK, G.stone, 0.55)] };
+/** Its dressed stone round the windows, a little paler. */
+const DRESSED: Stuff = { name: "ruin dressed", ramp: [mix(RUIN_BACK, INK, 0.3), RUIN_BACK, mix(RUIN_BACK, G.stone, 0.4), mix(RUIN_BACK, G.stoneLight, 0.6)] };
+/** The weeds on its broken top. */
+const RUIN_WEED: Stuff = { name: "ruin weeds", ramp: [mix(G.grassDark, INK, 0.3), G.grassDark, mix(G.grassDark, G.grass, 0.6)] };
+const CHURCH_X0 = 34 * TILE;
+const CHURCH_X1 = 48 * TILE;
+const CHURCH_TOP = 9 * TILE - 6;
+/** The ruin's broken top at x (as the old drawing had it, a column every two pixels). */
+const churchTop = (x: number) => {
+  const xx = x - ((x - CHURCH_X0) % 2);
+  const k = (xx - CHURCH_X0) / (CHURCH_X1 - CHURCH_X0);
+  return Math.round(9 * TILE + 70 * (1 - k) * (1 - k) + 10 * Math.abs(Math.sin(xx * 0.11)) + (Math.floor(xx / 6) % 3) * 3);
+};
+function churchPiece(gr: Grid) {
+  const g = STREET * TILE;
+  const at = (x: number, y: number, c: string | null) => dot(gr, x - CHURCH_X0, y - CHURCH_TOP, c);
+  const S = (i: number) => tone(RUIN, i);
+  const D = (i: number) => tone(DRESSED, i);
+  const Wd = (i: number) => tone(RUIN_WEED, i);
+  // The rubble: courses three to five pixels deep, each stone in a course four to eleven wide, a stone's shade its own.
+  const course: { y: number; h: number }[] = [];
+  for (let y = g, n = 0; y > CHURCH_TOP; n++) {
+    const h = 3 + Math.floor(hash(n, 1, 2, 72) * 3);
+    course.push({ y: y - h, h });
+    y -= h;
+  }
+  for (const [n, c] of course.entries()) {
+    let x = CHURCH_X0 - Math.floor(hash(n, 3, 4, 72) * 8);
+    let k = 0;
+    while (x < CHURCH_X1) {
+      const w = 4 + Math.floor(hash(n, k, 5, 72) * 8);
+      const shade = hash(n, k, 6, 72);
+      for (let i = 0; i < w; i++)
+        for (let r = 0; r < c.h; r++) {
+          const px = x + i;
+          const py = c.y + r;
+          if (px < CHURCH_X0 || px >= CHURCH_X1 || py < churchTop(px)) continue;
+          let t: number;
+          if (i === w - 1 || r === c.h - 1) t = 0;
+          else if (r === 0 || i === 0) t = shade < 0.3 ? 2 : 3;
+          else if (r === c.h - 2 || i === w - 2) t = 1;
+          else t = shade < 0.3 ? 1 : shade > 0.85 ? 3 : 2;
+          if (t === 3 && shade > 0.9 && r === 0 && i === 1) t = 4;
+          at(px, py, S(t));
+        }
+      x += w;
+      k++;
+    }
+  }
+  // The broken top: its edge stones lit, weeds and grass growing out of it here and there.
+  for (let x = CHURCH_X0; x < CHURCH_X1; x++) {
+    const top = churchTop(x);
+    at(x, top, hash(x >> 1, 7, 8, 72) < 0.5 ? S(4) : S(3));
+    const tuft = hash(x >> 2, 9, 10, 72);
+    if (tuft < 0.22) {
+      const h = 1 + Math.floor(hash(x, 11, 12, 72) * 3);
+      for (let r = 1; r <= h; r++) at(x + (r === h && x % 2 ? 1 : 0), top - r, r === h ? Wd(2) : Wd(1));
+    } else if (tuft < 0.3) at(x, top - 1, Wd(0));
+  }
+  // The arched windows in dressed stone, the night through them, a sill.
+  const arch = (wx: number, wy: number, w: number, h: number) => {
+    const r0 = w / 2;
+    for (let y = wy - r0 - 3; y < wy + h + 3; y++)
+      for (let x = wx - 3; x < wx + w + 3; x++) {
+        const cx = x - (wx + r0 - 0.5);
+        const inArch = y < wy ? Math.hypot(cx, y - wy) <= r0 : x >= wx && x < wx + w && y < wy + h;
+        const inFrame = y < wy ? Math.hypot(cx, y - wy) <= r0 + 3 : x >= wx - 3 && x < wx + w + 3 && y < wy + h;
+        if (inArch) at(x, y, mix(INK, RUIN_BACK, 0.25));
+        else if (inFrame && y < wy + h) {
+          // The voussoirs round the head, each a wedge: lit on the arch's left, shaded on its right; the jambs' stones in courses.
+          const ang = y < wy ? Math.atan2(y - wy, cx) : 0;
+          const wedge = y < wy ? Math.floor(((ang + Math.PI) / Math.PI) * 7) : Math.floor((y - wy) / 5);
+          const edge = y < wy ? Math.abs(((ang + Math.PI) / Math.PI) * 7 - Math.round(((ang + Math.PI) / Math.PI) * 7)) < 0.12 : (y - wy) % 5 === 4;
+          at(x, y, edge ? D(0) : cx < 0 ? (wedge % 2 ? D(3) : D(2)) : wedge % 2 ? D(2) : D(1));
+        }
+      }
+    for (let x = wx - 2; x < wx + w + 2; x++) at(x, wy + h, D(3)), at(x, wy + h + 1, D(0));
+  };
+  arch(38 * TILE + 4, 13 * TILE, 10, 22);
+  arch(43 * TILE + 4, 13 * TILE, 10, 22);
+}
+/** The ruin, while it is on the screen; and the gable's window high up past its end, by the tower, as before. */
 function church() {
   const g = STREET * TILE;
-  const x0 = 34 * TILE;
-  const x1 = 48 * TILE;
-  // Off the screen it is not drawn (ADR 0041): a thousand rectangles, and it pays for the windows lit on the far slope.
-  if (!seen(x0, 48 * TILE + 18)) return;
-  const back = mix(G.stoneDark, INK, 0.3);
-  for (let x = x0; x < x1; x += 2) {
-    const k = (x - x0) / (x1 - x0);
-    const top = Math.round(9 * TILE + 70 * (1 - k) * (1 - k) + 10 * Math.abs(Math.sin(x * 0.11)) + (Math.floor(x / 6) % 3) * 3);
-    R(x, top, 2, g - top, back);
-    R(x, top, 2, 1, mix(G.stone, INK, 0.2));
-  }
-  for (let y = 9 * TILE; y < g; y += 6)
-    for (let x = x0 + ((y / 6) % 2) * 5; x < x1; x += 10) {
-      const n = (x * 7 + y * 3) % 5;
-      R(x, y, 1, 6, mix(back, INK, 0.35));
-      if (n === 0) R(x + 1, y + 1, 8, 4, mix(back, G.stone, 0.18));
-    }
-  // Two arched windows, the night through them.
-  for (const wx of [38 * TILE + 4, 43 * TILE + 4]) {
-    R(wx, 13 * TILE, 10, 22, mix(INK, back, 0.25));
-    for (let k = 0; k < 5; k++) R(wx + k, 13 * TILE - k, 10 - k * 2, 1, mix(INK, back, 0.25));
-    R(wx - 1, 13 * TILE + 22, 12, 2, mix(G.stone, INK, 0.25));
-  }
-  // The gable's window, high up.
+  // Off the screen it is not drawn (ADR 0041).
+  if (!seen(CHURCH_X0, 48 * TILE + 18)) return;
+  prop("church ruin", [RUIN, DRESSED, RUIN_WEED], "", CHURCH_X1 - CHURCH_X0, g - CHURCH_TOP, CHURCH_X0, CHURCH_TOP, churchPiece);
   R(48 * TILE + 8, 12 * TILE, 10, 20, mix(INK, G.stoneDark, 0.2));
   for (let k = 0; k < 5; k++) R(48 * TILE + 8 + k, 12 * TILE - k, 10 - k * 2, 1, mix(INK, G.stoneDark, 0.2));
 }

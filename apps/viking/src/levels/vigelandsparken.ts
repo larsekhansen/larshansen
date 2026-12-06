@@ -827,22 +827,57 @@ function step(t: number) {
   if (phase === "warn" && view.reduced) R(STEP.x, STEP.y + 2, STEP.w, 1, V.graniteShade);
 }
 
-/** The Wheel of Life: a ring of figures holding one another, on its plinth, the rune inside it. */
+/**
+ * The Wheel of Life, round the rune at the level's end (order 67: it was eighteen squares of five pixels in two greys round a circle and
+ * a dotted ring inside them, the plainest thing in a park whose fountain's giants, gate and bridge are drawn per pixel). Now one piece of
+ * the props kit, sculpted (`silhouette`, `sculpt`) in the park's granite and lit from the top left by its own outline: a wreath of figures
+ * holding on to one another head to foot round the ring, each head bulging out of it with the body bent along it, arms reaching to the
+ * next, the creases between them in the granite's dark. Nothing on it is stood on; the rune stands inside it, as before. Still.
+ */
+const WHEEL_GRANITE: Stuff = { name: "wheel granite", ramp: [V.graniteDark, V.graniteShade, V.granite, V.graniteLight, mix(V.graniteLight, WHITE, 0.25)] };
+const WHEEL_R = 30;
+const WHEEL_BOX = 2 * WHEEL_R + 14;
+function wheelPiece(g: Grid) {
+  const s = silhouette(WHEEL_BOX, WHEEL_BOX);
+  const c = WHEEL_BOX / 2 - 0.5;
+  const P2 = (a: number, r: number): [number, number] => [c + Math.cos(a) * r, c + Math.sin(a) * r];
+  const arc = (a0: number, a1: number, r: number, w0: number, w1: number, ch = "o") => {
+    const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) * r));
+    for (let i = 0; i < n; i++) {
+      const [x0, y0] = P2(a0 + ((a1 - a0) * i) / n, r);
+      const [x1, y1] = P2(a0 + ((a1 - a0) * (i + 1)) / n, r);
+      const w = Math.round(w0 + ((w1 - w0) * i) / n);
+      s.limb(x0, y0, x1, y1, w, ch);
+      s.limb(x0 - 0.5, y0, x1 - 0.5, y1, w, ch);
+    }
+  };
+  // Seven figures round the ring, each lying along it head to foot: its legs at its start, its body thickening to the hips and the
+  // shoulders, its head at the end; an arm reaching across the gap to the next one's feet; the sky through the gaps.
+  const N = 7;
+  const step = (Math.PI * 2) / N;
+  for (let k = 0; k < N; k++) {
+    const a0 = k * step - Math.PI / 2 + 0.15;
+    // The legs, two, a little apart.
+    arc(a0, a0 + step * 0.2, WHEEL_R - 1.5, 2, 3);
+    arc(a0 + 0.02, a0 + step * 0.2, WHEEL_R + 1.5, 2, 3);
+    // The body: hips to shoulders.
+    arc(a0 + step * 0.18, a0 + step * 0.62, WHEEL_R, 5, 6);
+    // The head, round, at the end.
+    const [hx, hy] = P2(a0 + step * 0.72, WHEEL_R + 0.5);
+    s.oval(hx, hy, 2.6, 2.6);
+    // An arm reaching on, across the gap, to the next one's feet.
+    arc(a0 + step * 0.6, a0 + step * 1.02, WHEEL_R + 3, 2, 2);
+    // The crease at the hips and a fold of shade along the belly.
+    s.mark(...P2(a0 + step * 0.3, WHEEL_R - 2), "s");
+    s.mark(...P2(a0 + step * 0.45, WHEEL_R - 2.5), "s");
+  }
+  sculpt(g, s.rows(), WHEEL_GRANITE);
+}
 function wheel(t: number) {
   const cx = 240 * TILE + 8;
   const cy = FLOOR - 4 * TILE - 2;
-  const r = 30;
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2 + (view.reduced ? 0 : 0);
-    const x = Math.round(cx + Math.cos(a) * r);
-    const y = Math.round(cy + Math.sin(a) * r);
-    R(x - 2, y - 2, 5, 5, i % 2 ? V.granite : V.graniteShade);
-    R(x - 1, y - 2, 2, 1, V.graniteLight);
-  }
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
-    R(Math.round(cx + Math.cos(a) * (r - 4)), Math.round(cy + Math.sin(a) * (r - 4)), 1, 1, V.graniteShade);
-  }
+  if (!seen(cx - WHEEL_BOX, cx + WHEEL_BOX)) return;
+  prop("wheel of life", [WHEEL_GRANITE], "", WHEEL_BOX, WHEEL_BOX, Math.round(cx - WHEEL_BOX / 2), Math.round(cy - WHEEL_BOX / 2), wheelPiece);
   void t;
 }
 

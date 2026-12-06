@@ -21,7 +21,7 @@ import { NEON_B, glam } from "../alive/glamour";
 import { EDGE, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
 import { PIGEON, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
 import { CONCRETE, WOOD, dot, painted, prop, tone, type Grid, type Stuff } from "../alive/props";
-import { ashlar, brickwork, chimneyStack, pen, sash, voussoirs, type Sash } from "../alive/building";
+import { ashlar, brickwork, chimneyStack, pen, sash, voussoirs, woodenHouse, type Sash } from "../alive/building";
 
 // Level 6, rune A: Akerselva. A summer's day, down the river from Nydalen to Vaterland, the only
 // level that goes downhill all the way: three terraces, each a stretch of river with a fall at its
@@ -1464,36 +1464,7 @@ const TRIM_PAINT: Stuff = { name: "white trim", ramp: [mix(PAINT.trim, INK, 0.3)
 const HOUSE_GLASS: Stuff = { name: "house glass", ramp: [mix(GLASS.farWindow, INK, 0.3), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.3)] };
 const VAT_ROOF = 15;
 function vaterlandHouse(g: Grid, w: number, h: number, boards: Stuff, n: number) {
-  const p = pen(g, -3, -VAT_ROOF - 7);
-  const B = (i: number) => tone(boards, i);
-  const T = (i: number) => tone(TRIM_PAINT, i);
-  // The walls: boards four pixels wide, their joints, a streak of grain now and then; the frieze under the eaves; the corner boards;
-  // a footing of stone.
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      let c = (x - 2) % 4 === 3 ? B(1) : hash(n * 50 + (x >> 2), (x - 2) % 4, y >> 2, 76) < 0.12 ? B(3) : B(2);
-      if (y < 3) c = y === 2 ? T(0) : T(2);
-      if (x < 2) c = x === 0 ? T(3) : T(2);
-      else if (x >= w - 2) c = x === w - 1 ? T(1) : T(2);
-      if (y >= h - 3) c = y === h - 3 ? tone(CUT_STONE, 3) : x === w - 1 ? tone(CUT_STONE, 0) : tone(CUT_STONE, 2);
-      p.at(x, y, c);
-    }
-  // Its windows: white frames, six panes, a sill.
-  for (const wx of [7, w - 15]) sash(p, { frame: TRIM_PAINT, glass: HOUSE_GLASS, wall: boards }, wx - 1, 9, 9, 11, { transom: 4 });
-  // The roof: a gable of red tiles in courses, its barge boards white along both slopes (lit on the left), the ridge's end; a chimney.
-  const cx = (w - 1) / 2;
-  const half = (w + 6) / 2;
-  for (let r = 0; r < VAT_ROOF; r++) {
-    const hw = ((r + 1) / VAT_ROOF) * half;
-    for (let x = Math.ceil(cx - hw); x <= Math.floor(cx + hw); x++) {
-      const edge = x < cx - hw + 2 || x > cx + hw - 2;
-      const left = x < cx;
-      p.at(x, r - VAT_ROOF, edge ? (left ? T(3) : T(1)) : r % 2 === 1 ? tone(AK_TILES, 1) : (x + (r >> 1) * 2) % 4 === 0 ? tone(AK_TILES, 0) : left ? tone(AK_TILES, 3) : tone(AK_TILES, 2));
-    }
-  }
-  const chx = Math.round(cx + half * 0.45);
-  for (let y = -VAT_ROOF - 6; y < -VAT_ROOF * 0.45 + 1; y++) for (let i = 0; i < 5; i++) p.at(chx + i, y, i === 0 ? tone(MILL_BRICK, 3) : i === 4 ? tone(MILL_BRICK, 0) : y % 3 === 0 ? tone(MILL_BRICK, 1) : tone(MILL_BRICK, 2));
-  p.run(chx - 1, -VAT_ROOF - 7, 7, 1, tone(CUT_STONE, 2));
+  woodenHouse(g, w, h, boards, n, { trim: TRIM_PAINT, glass: HOUSE_GLASS, tiles: AK_TILES, brick: MILL_BRICK, stone: CUT_STONE }, VAT_ROOF);
 }
 function vaterland() {
   VATERLAND.forEach(([c, h, wall, line], n) => {

@@ -1,8 +1,8 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { carrierShown, pathPeriod, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
-import { R, ctx, gable, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
-import { GLASS, INK, LAMP, METAL, PAINT, PALETTE, PLANTS, ROOF, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
+import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { FACADE, GLASS, INK, LAMP, METAL, PAINT, PALETTE, PLANTS, ROOF, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
 import { pulseAge, pulsePhase } from "@larshansen/pixelkit/timed";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
@@ -17,7 +17,8 @@ import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { hash, tile as textured, type Grain } from "../alive/ground";
-import { dot, lamp, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Grid, type Stuff } from "../alive/props";
+import { dot, lamp, painted, pool, prop, railing as rail, sculpt, silhouette, tone, tramSide, type Grid, type Stuff } from "../alive/props";
+import { woodenHouse } from "../alive/building";
 import { drawFar, farPiece, type Brush } from "../alive/far";
 import { BLACKBIRD, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
 
@@ -464,28 +465,40 @@ function nearPark() {
 }
 
 /** Gamlebyen at the foot of the hill: old wooden houses and a brick one, the tram stop's shelter, the way down to the T-bane. */
+/**
+ * The old wooden houses at the hill's foot by the T-bane and the tram stop (order 67: each was a wall of one paint with a line every
+ * four pixels, a white bar at each end, a gable of one red and two windows as white squares; Vaterland's at Akerselva were drawn the
+ * same way until order 53). Now the props kit's old wooden house, as Vaterland's: boards with their joints and grain, white corner
+ * boards and frieze, windows of six panes framed in white with sills, a gable of red tiles with white barge boards, a brick chimney, a
+ * footing of stone; each a piece kept and copied while on the screen, on the same ground and under the same roofline as before. The
+ * ochre house is Vaterland's paler ochre (the old paint is 2.2 from a coin's gold).
+ */
+const EK_TRIM: Stuff = { name: "white trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
+const EK_GLASS: Stuff = { name: "house glass", ramp: [mix(GLASS.farWindow, INK, 0.3), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.3)] };
+const EK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)] };
+const EK_BRICK: Stuff = { name: "chimney brick", ramp: [mix(ROOF.red, INK, 0.45), mix(ROOF.red, STONE.dark, 0.45), mix(ROOF.red, STONE.dark, 0.25), mix(ROOF.red, WHITE, 0.1)] };
+const EK_STONE: Stuff = { name: "footing stone", ramp: [mix(STONE.dark, INK, 0.25), STONE.dark, STONE.base, mix(STONE.light, WHITE, 0.2)] };
+const EK_HOUSES: [number, number, number, string, string][] = [
+  [0, 5, 46, mix(PAINT.ochre, FACADE.blocks[4], 0.55), mix(PAINT.ochreLine, FACADE.blocks[4], 0.45)],
+  [5.5, 4, 40, PAINT.red, PAINT.redLine],
+  [9.8, 4.5, 50, PAINT.mint, PAINT.mintLine]
+];
 function gamlebyen(v: View) {
   const g = G0 * TILE;
-  const houses: [number, number, number, string, string][] = [
-    [0, 5, 46, PAINT.ochre, PAINT.ochreLine],
-    [5.5, 4, 40, PAINT.red, PAINT.redLine],
-    [9.8, 4.5, 50, PAINT.mint, PAINT.mintLine]
-  ];
-  for (const [c, w, h, wall, line] of houses) {
+  EK_HOUSES.forEach(([c, w, h, wall, line], n) => {
     const x = c * TILE;
     const ww = w * TILE;
-    R(x, g - h, ww, h, wall);
-    for (let k = x + 3; k < x + ww - 2; k += 4) R(k, g - h, 1, h, line);
-    R(x, g - h, 2, h, PAINT.trim);
-    R(x + ww - 2, g - h, 2, h, PAINT.trim);
-    gable(x - 3, g - h, ww + 6, 16, ROOF.red);
-    for (const wx of [x + 8, x + ww - 18]) {
-      R(wx - 1, g - h + 9, 12, 12, PAINT.trim);
-      R(wx, g - h + 10, 10, 10, GLASS.farWindow);
-      light(wx, g - h + 10, 4, 4);
-      light(wx + 5, g - h + 10, 5, 4);
+    if (!seen(x - 4, x + ww + 4)) return;
+    const boards = painted(wall, line);
+    prop("wooden house", [boards, EK_TRIM, EK_GLASS, EK_TILES, EK_BRICK, EK_STONE], `ekeberg ${n}`, ww + 6, h + 16 + 7, x - 3, g - h - 16 - 7, (gr) =>
+      woodenHouse(gr, ww, h, boards, n + 10, { trim: EK_TRIM, glass: EK_GLASS, tiles: EK_TILES, brick: EK_BRICK, stone: EK_STONE }, 16)
+    );
+    // Their windows lit after dark, as Vaterland's.
+    for (const wx of [x + 7, x + ww - 15]) {
+      light(wx, g - h + 10, 3, 9);
+      light(wx + 4, g - h + 10, 3, 9);
     }
-  }
+  });
   tbaneDoor(v.doors.get("tbane"));
   // The tram stop: a glass shelter and its sign.
   const sx = 14 * TILE;
