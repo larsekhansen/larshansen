@@ -379,3 +379,53 @@ export function statue(bronze: Stuff, stone: Stuff, cx: number, ground: number, 
     sculpt(g, rows, bronze, 0, 0);
   });
 }
+
+// --- An old wooden house (order 67) --------------------------------------------------------------------------------------------
+
+/** The materials of an old wooden house: its trim's white paint, its glass, its roof's tiles, its chimney's brick, its footing's stone. */
+export interface WoodenHouse {
+  trim: Stuff;
+  glass: Stuff;
+  tiles: Stuff;
+  brick: Stuff;
+  stone: Stuff;
+}
+/**
+ * An old wooden house (order 53 drew Vaterland's so at Akerselva; order 67 made it the kit's, for Ekeberg's at the hill's foot): boards
+ * four pixels wide in their paint with their joints and a streak of grain now and then, the frieze under the eaves, white corner boards,
+ * a footing of stone; two windows framed in white, six panes, a sill; a gable of tiles in courses the right way up, its barge boards white
+ * along both slopes (lit on the left), the ridge's end; a brick chimney. Painted into a piece `w + 6` wide and `h + roof + 7` high, the
+ * wall's top left at (3, roof + 7); `n` keeps one house's grain apart from another's.
+ */
+export function woodenHouse(g: Grid, w: number, h: number, boards: Stuff, n: number, m: WoodenHouse, roof = 15) {
+  const p = pen(g, -3, -roof - 7);
+  const B = (i: number) => tone(boards, i);
+  const Tr = (i: number) => tone(m.trim, i);
+  // The walls: boards four pixels wide, their joints, a streak of grain now and then; the frieze under the eaves; the corner boards;
+  // a footing of stone.
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let c = (x - 2) % 4 === 3 ? B(1) : hash(n * 50 + (x >> 2), (x - 2) % 4, y >> 2, 76) < 0.12 ? B(3) : B(2);
+      if (y < 3) c = y === 2 ? Tr(0) : Tr(2);
+      if (x < 2) c = x === 0 ? Tr(3) : Tr(2);
+      else if (x >= w - 2) c = x === w - 1 ? Tr(1) : Tr(2);
+      if (y >= h - 3) c = y === h - 3 ? tone(m.stone, 3) : x === w - 1 ? tone(m.stone, 0) : tone(m.stone, 2);
+      p.at(x, y, c);
+    }
+  // Its windows: white frames, six panes, a sill.
+  for (const wx of [7, w - 15]) sash(p, { frame: m.trim, glass: m.glass, wall: boards }, wx - 1, 9, 9, 11, { transom: 4 });
+  // The roof: a gable of tiles in courses, its barge boards white along both slopes (lit on the left), the ridge's end; a chimney.
+  const cx = (w - 1) / 2;
+  const half = (w + 6) / 2;
+  for (let r = 0; r < roof; r++) {
+    const hw = ((r + 1) / roof) * half;
+    for (let x = Math.ceil(cx - hw); x <= Math.floor(cx + hw); x++) {
+      const edge = x < cx - hw + 2 || x > cx + hw - 2;
+      const left = x < cx;
+      p.at(x, r - roof, edge ? (left ? Tr(3) : Tr(1)) : r % 2 === 1 ? tone(m.tiles, 1) : (x + (r >> 1) * 2) % 4 === 0 ? tone(m.tiles, 0) : left ? tone(m.tiles, 3) : tone(m.tiles, 2));
+    }
+  }
+  const chx = Math.round(cx + half * 0.45);
+  for (let y = -roof - 6; y < -roof * 0.45 + 1; y++) for (let i = 0; i < 5; i++) p.at(chx + i, y, i === 0 ? tone(m.brick, 3) : i === 4 ? tone(m.brick, 0) : y % 3 === 0 ? tone(m.brick, 1) : tone(m.brick, 2));
+  p.run(chx - 1, -roof - 7, 7, 1, tone(m.stone, 2));
+}

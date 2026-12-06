@@ -561,6 +561,21 @@ Three ways that are now the kit's practice:
 - **A roof is drawn from its ridge down, widest at its eaves**: Vaterland's houses and Bjølsen's mill house had theirs upside down since the
   level was built (as Akershus castle's had until order 51).
 
+Order 67 marked everything again by order 51's method (`tools/review/o67/before.md`) and redrew what had become the plainest beside its
+neighbours (`tools/review/o67/after.md`): Bygdøy's Oseberg ship, Fram and Gjøa, the loft and the storehouses, the ferry, the kiosk at
+Rådhusbrygga, the balsa raft and the reed boat; Gamlebyen's St. Clement's ruin; Frognerseteren; Ekeberg's wooden houses at the start; the
+Wheel of Life; Østensjøvannet's hides. For Oslo's old timber the props kit has:
+- **`logWall(g, stuff, x, y, w, h, log, ends, seed)`**: round logs laid one on another (laft), each `log` pixels deep, lit along its top and
+  shaded toward its underside, the chinking dark between, a check or a knot now and then, the logs' ends standing out `ends` pixels at the
+  corners, round and lit at their top left. Bygdøy's storehouses and loft, Frognerseteren and its shed are drawn with it.
+- **`shingles(g, stuff, left, right, eaves, rows, slope, under)`**: a roof of round-ended shingles from its eaves up, courses three rows
+  deep set half a shingle over, each row in by `slope` a side, the left verge lit and the right in shade.
+- **`woodenHouse(g, w, h, boards, n, materials, roof)`** in `alive/building.ts`: an old wooden house in painted boards with its corner
+  boards, frieze, two windows of six panes, a gable of tiles with white barge boards, a brick chimney and a footing of stone (Vaterland's
+  of order 53, moved there verbatim; Ekeberg's houses at the hill's foot drawn with it).
+Two things learnt: round discs along a rail read at a phone's size as coins (the ship lost its shields, the raft's sun stays square), and
+a texture is drawn inside its outline (the ruin's joints had stood in the sky over its broken top since the level was built).
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours

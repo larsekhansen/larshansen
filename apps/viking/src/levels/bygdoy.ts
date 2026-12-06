@@ -3,9 +3,9 @@ import type { CarrierDef, Path } from "@larshansen/pixelkit/carrier";
 import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { deckEverywhere, deckGround, deckTops, type Deck } from "@larshansen/pixelkit/deck";
-import { keptStrips, seen } from "@larshansen/pixelkit/kept";
+import { seen } from "@larshansen/pixelkit/kept";
 import { drawOar, oarBank, type Oar } from "@larshansen/pixelkit/oars";
-import { R, gable, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { BRICK, ENEMY, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import { SINK, padState, padY, padsEverywhere, padsGround, stepPads, type PadState, type SinkPad } from "@larshansen/pixelkit/sink";
@@ -18,7 +18,7 @@ import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/f
 import { frame, paint, turned, type Piece } from "../alive/frames";
 import { QUAY, custom, drawProp, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
-import { pool, prop, tone, type Grid, type Stuff } from "../alive/props";
+import { CAST, box as pbox, carvedWood, dot, dragonHead, logWall, painted, pool, prop, shingles, tone, type Grid, type Stuff } from "../alive/props";
 import { pen, sash } from "../alive/building";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { shiver } from "../render/stand";
@@ -367,52 +367,133 @@ function stave(x: number, foot: number) {
 }
 
 /** Rådhusbrygga: the ferry's ticket kiosk, bollards along the quay's edge, a sign for Bygdøy. */
+/**
+ * Rådhusbrygga at the start (order 67: the kiosk was a green box with dark lines, a white band and a window; the bollards boxes under a
+ * bar). The ticket kiosk where the Bygdøy ferry leaves: painted boards in a dark green with their joints and grain, white corner boards
+ * and a frieze under its roof's eave, the eave lit along its front with its shade under it, a window of four panes framed in white with
+ * its sill (lit after dark as before), the sign on its roof a white board in a dark frame with the ferry's red band and a line of type as
+ * blocks (no words); two cast-iron bollards on the quay, lit at their top left. Pieces of the props kit, kept and copied.
+ */
+const KIOSK_GREEN: Stuff = painted(mix(P.grassDark, INK, 0.2), mix(P.grassDark, INK, 0.35));
+const BYG_TRIM: Stuff = { name: "kiosk trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
+const BYG_GLASS: Stuff = { name: "kiosk glass", ramp: [mix(GLASS.pane, INK, 0.35), mix(GLASS.pane, INK, 0.15), mix(GLASS.pane, WHITE, 0.3)] };
+function kioskPiece(g: Grid) {
+  const B = (i: number) => tone(KIOSK_GREEN, i);
+  const Tr = (i: number) => tone(BYG_TRIM, i);
+  const ox = 3;
+  const oy = 16;
+  // The sign on the roof: a white board in a dark frame, the ferry's band, a line of type as blocks.
+  for (let r = 0; r < 11; r++)
+    for (let i = 0; i < 28; i++) {
+      const frame = r === 0 || r === 10 || i === 0 || i === 27;
+      dot(g, ox + 1 + i, r + 1, frame ? (r === 0 || i === 0 ? mix(INK, PAINT.trim, 0.3) : INK) : r === 3 || r === 4 ? (r === 3 ? mix(FERRY_BAND, WHITE, 0.2) : FERRY_BAND) : Tr(3));
+    }
+  for (let i = 0; i < 5; i++) pbox(g, ox + 4 + i * 4, 7, 3, 2, INK);
+  for (const sx of [ox + 6, ox + 22]) pbox(g, sx, 12, 1, 4, mix(INK, PAINT.trim, 0.2));
+  // The eave: its front lit, its shade under it.
+  for (let i = -2; i < 36; i++) {
+    dot(g, ox + i, oy - 4, Tr(3));
+    dot(g, ox + i, oy - 3, Tr(2));
+    dot(g, ox + i, oy - 2, Tr(1));
+    dot(g, ox + i, oy - 1, Tr(0));
+  }
+  // The walls: boards four pixels wide with their joints and grain, the frieze, the corner boards, a footing of the quay's granite.
+  for (let r = 0; r < 34; r++)
+    for (let i = 0; i < 34; i++) {
+      let c = (i - 2) % 4 === 3 ? B(1) : hash(i >> 2, (i - 2) % 4, r >> 2, 82) < 0.12 ? B(3) : B(2);
+      if (r < 3) c = r === 2 ? B(0) : Tr(2);
+      if (i < 2) c = i === 0 ? Tr(3) : Tr(2);
+      else if (i >= 32) c = i === 33 ? Tr(1) : Tr(2);
+      if (r >= 31) c = r === 31 ? STONE.light : i === 33 ? STONE.dark : STONE.base;
+      dot(g, ox + i, oy + r, c);
+    }
+  // The window: four panes framed in white, the glass dark under its head, a glint, a sill.
+  sash(pen(g, -ox - 6, -oy - 8), { frame: BYG_TRIM, glass: BYG_GLASS, wall: KIOSK_GREEN }, -1, -1, 22, 12, { transom: 5 });
+}
+/** A cast-iron bollard on the quay, 6 x 8, lit at its top left. */
+function bollardPiece(g: Grid) {
+  const C = (i: number) => tone(CAST, i);
+  const rows = ["..22..", ".2110.", "211110", ".2110.", ".2110.", ".2110.", "211110", "000000"];
+  rows.forEach((row, r) => [...row].forEach((ch, i) => ch !== "." && dot(g, i, r, C(Number(ch)))));
+}
 function radhusbrygga(v: View) {
   tbaneDoor(v.doors.get("tbane"));
-  // The ticket kiosk: green boards, a white band, a window with its light.
   const x = 7 * TILE;
   const top = FLOOR - 34;
-  R(x, top, 34, 34, mix(P.grassDark, INK, 0.2));
-  for (let xx = x + 3; xx < x + 34; xx += 4) R(xx, top, 1, 34, mix(P.grassDark, INK, 0.35));
-  R(x - 2, top - 4, 38, 4, PAINT.trim);
-  R(x + 6, top + 8, 20, 10, GLASS.pane);
-  R(x + 15, top + 8, 1, 10, PAINT.trim);
+  if (seen(x - 4, x + 40)) prop("harbour kiosk", [KIOSK_GREEN, BYG_TRIM, BYG_GLASS], "bygdoy", 40, 50, x - 3, top - 16, kioskPiece);
   light(x + 6, top + 8, 20, 10);
-  R(x + 4, top - 14, 26, 9, PAINT.ferryWhite);
-  // Its sign's band in the ferry's own red, the shade of order 33's band (order 34: it was the kit's, 6.1 from the warning red).
-  R(x + 6, top - 12, 22, 2, FERRY_BAND);
-  R(x + 6, top - 9, 14, 2, INK);
-  for (const bx of [5 * TILE + 6, 11 * TILE + 8]) {
-    R(bx, FLOOR - 7, 6, 7, METAL.lampPost);
-    R(bx - 1, FLOOR - 8, 8, 2, METAL.lampHat);
-  }
+  for (const bx of [5 * TILE + 6, 11 * TILE + 8]) prop("bollard", [CAST], "", 6, 8, bx, FLOOR - 8, bollardPiece);
 }
 
 /** The ferry's red band and funnel (order 33): a shade darker than the kit's ferry red, 12.3 off the warning red (it was 6.1: ADR 0044, `render/warning.test.ts`). */
 const FERRY_BAND = mix(PAINT.ferryRed, INK, 0.18);
-/** The ferry: a white hull with a red band, the wheelhouse aft, its wake. Its deck (the carrier) is level with the quay. */
+/** The ferry's white paint: the seam's, the shade's, the face's, the light's. */
+const BYG_WHITE: Stuff = { name: "ferry white", ramp: [mix(PAINT.ferryShade, INK, 0.25), PAINT.ferryShade, PAINT.ferryWhite, mix(PAINT.ferryWhite, WHITE, 0.6)] };
+/** Its red band and funnel: the band's shade, the band, its lit top. */
+const BYG_RED: Stuff = { name: "ferry red", ramp: [mix(FERRY_BAND, INK, 0.3), FERRY_BAND, mix(PAINT.ferryRed, WHITE, 0.3)] };
+/**
+ * The Bygdøy ferry (order 67: nine rows of white, red and shade stepping in at the bow, a white box for a wheelhouse with three square
+ * windows, a red funnel, a rail of two lines): one piece of the props kit, copied where it goes. Its hull of welded plates, their seams
+ * a shade darker, the bow and stern raked, the red band lit along its top, the waterline in shade; the deck he rides at the top (the
+ * page paints it, where it was); the wheelhouse at the end that faces the pier, its three windows framed and lit after dark as before,
+ * its roof lit along its front, its door; the funnel red under a black top with a white band; a lifebuoy on the wheelhouse's side; the
+ * rail on stanchions at the other end. The wake as before.
+ */
+function ferryPiece(g: Grid) {
+  const w = 4 * TILE;
+  const Wt = (i: number) => tone(BYG_WHITE, i);
+  const Rd = (i: number) => tone(BYG_RED, i);
+  const oy = 24;
+  // The hull: plates in rows, raked in at both ends, a seam every sixteen pixels, the red band lit on its top, the waterline's shade.
+  for (let i = 0; i < 9; i++) {
+    const a = Math.round(i * 0.6);
+    const b = w - Math.round(i * 0.6);
+    for (let x = a; x < b; x++) {
+      let c = i === 0 ? Wt(3) : i === 1 ? Wt(2) : i === 2 ? Rd(2) : i === 3 ? Rd(1) : i < 7 ? Wt(1) : mix(PAINT.ferryShade, P.waterDeep, 0.4);
+      if (x === a) c = i < 2 ? Wt(3) : i === 2 || i === 3 ? Rd(2) : Wt(2);
+      else if (x === b - 1) c = i < 2 ? Wt(1) : i === 2 || i === 3 ? Rd(0) : Wt(0);
+      else if ((x - a) % 16 === 15 && i > 3 && i < 7) c = Wt(0);
+      if (i === 4) c = x === a ? Wt(1) : Wt(0);
+      dot(g, x, oy + i, c);
+    }
+  }
+  // The wheelhouse at the pier's end: its walls, three windows framed, the door, the roof lit along its front, a lifebuoy.
+  const wh = w - 26;
+  for (let r = 0; r < 18; r++)
+    for (let i = 0; i < 22; i++) {
+      let c = r === 0 ? Wt(1) : r === 1 ? Wt(3) : i === 0 ? Wt(3) : i === 21 ? Wt(1) : r === 17 ? Wt(1) : Wt(2);
+      dot(g, wh + i, oy - 18 + r, c);
+    }
+  for (let k = 0; k < 3; k++) {
+    pbox(g, wh + 1 + k * 7, oy - 16, 7, 7, Wt(1));
+    pbox(g, wh + 2 + k * 7, oy - 15, 5, 5, GLASS.pane);
+    pbox(g, wh + 2 + k * 7, oy - 15, 5, 1, mix(GLASS.pane, INK, 0.2));
+    dot(g, wh + 2 + k * 7, oy - 14, mix(GLASS.pane, WHITE, 0.45));
+  }
+  for (let r = oy - 8; r < oy - 1; r++) for (let i = 0; i < 2; i++) dot(g, wh - 3 + i, r, i === 0 ? Rd(2) : Rd(0));
+  // A lifebuoy on its side: a ring, red and white in quarters.
+  for (const [i, r, red] of [[1, 0, 1], [2, 0, 0], [3, 0, 1], [0, 1, 0], [4, 1, 1], [0, 2, 1], [4, 2, 0], [0, 3, 0], [4, 3, 1], [1, 4, 1], [2, 4, 0], [3, 4, 1]] as const)
+    dot(g, wh + 15 + i, oy - 7 + r, red ? (r < 2 ? Rd(2) : Rd(1)) : r < 2 ? Wt(3) : Wt(1));
+  // The funnel: red, its top black, a white band, lit on its left.
+  for (let r = 0; r < 8; r++)
+    for (let i = 0; i < 6; i++) dot(g, wh + 6 + i, oy - 26 + r, r < 2 ? (i === 0 ? mix(INK, WHITE, 0.25) : INK) : r === 4 ? Wt(2) : i === 0 ? Rd(2) : i === 5 ? Rd(0) : Rd(1));
+  // The rail at the other end, on stanchions.
+  for (let x = 2; x < 32; x++) dot(g, x, oy - 6, x === 2 ? Wt(3) : Wt(1));
+  for (let x = 2; x < 32; x += 6) for (let r = -5; r < 0; r++) dot(g, x, oy + r, Wt(1));
+}
+/** The ferry: one piece copied where it goes, its wake behind it whichever way it goes. Its deck (the carrier) is level with the quay. */
 function ferry(at: { x: number; y: number }, t: number) {
   const { x, y } = at;
   const w = 4 * TILE;
-  // The wake, foam trailing behind whichever way it goes.
   const moving = carrierAt(FERRY, t).x !== carrierAt(FERRY, t - 1).x;
   if (moving && !view.reduced) {
     const back = carrierAt(FERRY, t).x > carrierAt(FERRY, t - 1).x ? -1 : 1;
     for (let k = 0; k < 6; k++) R(back < 0 ? x - 6 - k * 5 : x + w + 2 + k * 5, y + 4 + (k % 2), 4, 1, P.foam);
   }
-  for (let i = 0; i < 9; i++) R(x + Math.round(i * 0.6), y + i, w - Math.round(i * 1.2), 1, i < 2 ? PAINT.ferryWhite : i < 4 ? FERRY_BAND : i < 7 ? PAINT.ferryShade : mix(PAINT.ferryShade, P.waterDeep, 0.4));
-  R(x, y, w, 1, mix(PAINT.ferryWhite, WHITE, 0.6));
-  // The wheelhouse, at the end that faces the pier: windows, a little funnel.
-  const wh = x + w - 26;
-  R(wh, y - 18, 22, 18, PAINT.ferryWhite);
-  R(wh, y - 18, 22, 1, PAINT.ferryShade);
-  for (let k = 0; k < 3; k++) R(wh + 2 + k * 7, y - 15, 5, 5, GLASS.pane);
+  prop("bygdoy ferry", [BYG_WHITE, BYG_RED], "", w, 33, x, y - 24, ferryPiece);
   // After dark its wheelhouse is lit, as the ferry at Rådhuset's saloon is (order 32, ADR 0054).
+  const wh = x + w - 26;
   for (let k = 0; k < 3; k++) light(wh + 2 + k * 7, y - 15, 5, 5);
-  R(wh + 6, y - 24, 6, 6, FERRY_BAND);
-  R(wh + 6, y - 24, 6, 1, INK);
-  R(x + 2, y - 6, 1, 6, METAL.rail);
-  R(x + 2, y - 6, 30, 1, METAL.rail);
 }
 
 /** The pier: piles under its planks, a lamp. */
@@ -565,55 +646,116 @@ function framHall(F: Fill = R) {
   F(118 * TILE, FLOOR - 26, 2 * TILE, 1, mix(M.hallBeam, WHITE, 0.18));
 }
 
-/** Fram: her black hull on the cradle under the main deck and the foredeck, the yellow rail, three masts and their rigging. */
-function fram() {
-  const x0 = 77 * TILE - 8;
-  const x1 = 98 * TILE + 4;
-  // The hull below the decks: black, a yellow band, sitting on its cradle of timbers.
-  for (let x = x0; x < x1; x++) {
-    const k = (x - x0) / (x1 - x0);
-    const keel = FLOOR - 26 + Math.round(Math.pow(Math.abs(k - 0.55) * 1.6, 3) * 18);
-    const top = x < 89 * TILE ? 244 : 11 * TILE + 8;
-    // Her strakes, black and a little less black in turn, a cream band under the rail, the bottom tarred brown.
-    for (let y = top; y < keel; y += 5) R(x, y, 1, Math.min(5, keel - y), ((y - top) / 5) % 2 ? M.framHull : M.framHullLight);
-    R(x, top, 1, 2, M.framTrim);
-    R(x, top + 5, 1, 2, mix(M.framTrim, WHITE, 0.5));
-    R(x, keel - 6, 1, 6, mix(P.woodDark, M.framHull, 0.4));
-    if (k < 0.02 || k > 0.98) R(x, top, 1, keel - top, M.framHullLight);
-  }
-  // Portholes along her side, lit from inside (their light: `framLights`).
-  for (let x = x0 + 30; x < x1 - 30; x += 34) {
-    const y = (x < 89 * TILE ? 244 : 11 * TILE + 8) + 14;
-    R(x, y, 5, 5, M.framTrim);
-    R(x + 1, y + 1, 3, 3, mix(GLASS.pane, P.sail, 0.4));
-  }
-  for (const c of [79, 85, 92]) {
-    R(c * TILE, FLOOR - 26, 10, 26, P.woodDark);
-    R(c * TILE - 3, FLOOR - 4, 16, 4, STONE.base);
-  }
-  // FRAM in yellow on her bow.
-  for (let i = 0; i < 4; i++) R(94 * TILE + i * 6, 13 * TILE, 4, 6, M.framTrim);
-  // Three masts, the shrouds down to the rail.
-  for (const [c, top] of [[82, 2 * TILE], [94, 2 * TILE + 8], [87, 4 * TILE]] as const) {
+/**
+ * Fram and Gjøa in their hall (order 67: Fram's hull was rows of two blacks a column at a time, square portholes, masts and yards of
+ * lines, a bowsprit of blocks; Gjøa white rows over a black band). Each one piece of the props kit, kept and copied while on the screen,
+ * the rocking decks drawn over them as before. Fram: her hull carvel-built, its planks four pixels deep with the caulked seam between,
+ * a butt joint now and then, lit along the topsides where the hull faces the light and turning into shade down the round of her belly
+ * (she was built round so the ice would lift her), her bottom tarred brown; the yellow rail and the pale moulding under it; her portholes
+ * round in brass rims with the glass and a glint (lit after dark as before); her name on the bow as four blocks, as before; her three
+ * masts lit down their left with their yards and tops, the shrouds; the bowsprit a spar lit along its top; the cradle's posts on their
+ * stones. Gjøa the same: white planks with their seams over a black band and keel, her mast and stays, the posts down into her hold.
+ * Every top he stands on (the foredeck, the crow's nest, the galleries, the decks that rock) is where it was.
+ */
+const FRAM_X0 = 77 * TILE - 8;
+const FRAM_X1 = 98 * TILE + 4;
+/** Fram's black: the seam's, the shade's, the face's, the lit topsides', a highlight. */
+const FRAM_BLACK: Stuff = { name: "fram black", ramp: [mix(M.framHull, INK, 0.45), M.framHull, mix(M.framHull, M.framHullLight, 0.5), M.framHullLight, mix(M.framHullLight, WHITE, 0.14)] };
+/** Her yellow rail and the brass of her portholes. */
+const FRAM_BRASS: Stuff = { name: "fram brass", ramp: [mix(M.framTrim, M.framHull, 0.5), mix(M.framTrim, M.framHull, 0.25), M.framTrim, mix(M.framTrim, WHITE, 0.5)] };
+/** The spars' and the cradle's wood. */
+const SPAR: Stuff = { name: "spar", ramp: [mix(P.woodDark, INK, 0.35), P.woodDark, mix(P.woodDark, P.wood, 0.5), P.wood] };
+const FRAM_GLASS = mix(GLASS.pane, P.sail, 0.4);
+const framTop = (x: number) => (x < 89 * TILE ? 244 : 11 * TILE + 8);
+const framKeel = (x: number) => FLOOR - 26 + Math.round(Math.pow(Math.abs((x - FRAM_X0) / (FRAM_X1 - FRAM_X0) - 0.55) * 1.6, 3) * 18);
+const FRAM_MASTS = [[82, 2 * TILE], [94, 2 * TILE + 8], [87, 4 * TILE]] as const;
+const FRAM_LEFT = FRAM_X0 - 12;
+const FRAM_W = 98 * TILE + 8 + 34 - FRAM_LEFT;
+function framPiece(g: Grid) {
+  const at = (x: number, y: number, c: string | null) => dot(g, Math.round(x) - FRAM_LEFT, Math.round(y) - 2 * TILE, c);
+  const B = (i: number) => tone(FRAM_BLACK, i);
+  const Y = (i: number) => tone(FRAM_BRASS, i);
+  const S = (i: number) => tone(SPAR, i);
+  // The masts first (the hull goes over their feet), lit down their left, their tops and yards lit along their tops, the shrouds.
+  for (const [c, top] of FRAM_MASTS) {
     const x = c * TILE + 6;
-    R(x, top, 3, 11 * TILE - top, P.woodDark);
-    R(x + 1, top, 1, 11 * TILE - top, P.wood);
-    for (let k = 1; k < 4; k++) R(x - 10, top + k * 22, 23, 2, P.woodDark);
-    for (let i = 0; i < 40; i++) {
-      R(x - 2 - Math.round(i * 0.5), top + 10 + i * 4, 1, 4, mix(P.woodDark, INK, 0.3));
-      R(x + 4 + Math.round(i * 0.5), top + 10 + i * 4, 1, 4, mix(P.woodDark, INK, 0.3));
+    for (let y = top; y < 11 * TILE; y++) {
+      at(x, y, S(3));
+      at(x + 1, y, S(2));
+      at(x + 2, y, S(1));
+    }
+    at(x, top - 1, S(2)), at(x + 1, top - 1, S(2)), at(x + 2, top - 1, S(1));
+    for (let k = 1; k < 4; k++) {
+      const yy = top + k * 22;
+      const half = 11 - k;
+      for (let i = -half; i <= half + 2; i++) {
+        at(x + i, yy, i < 1 ? S(3) : S(2));
+        at(x + i, yy + 1, S(0));
+      }
+    }
+    // The top: a platform on the crosstrees under the topmast.
+    for (let i = -4; i <= 6; i++) at(x + i, top + 16, S(1));
+    for (let i = 0; i < 40; i++)
+      for (let j = 0; j < 4; j++) {
+        at(x - 2 - Math.round(i * 0.5), top + 10 + i * 4 + j, mix(P.woodDark, INK, 0.3));
+        at(x + 4 + Math.round(i * 0.5), top + 10 + i * 4 + j, mix(P.woodDark, INK, 0.3));
+      }
+  }
+  // The hull: carvel planks four pixels deep, the seam between dark, lit on the topsides and shaded down the round of the belly; a butt
+  // joint now and then; the rail and the moulding under it; the bottom tarred; the stem and stern posts lit.
+  for (let x = FRAM_X0; x < FRAM_X1; x++) {
+    const top = framTop(x);
+    const keel = framKeel(x);
+    const k = (x - FRAM_X0) / (FRAM_X1 - FRAM_X0);
+    for (let y = top; y < keel; y++) {
+      const d = y - top;
+      const f = (y - top) / (keel - top);
+      let c: string;
+      if (d < 2) c = d === 0 ? Y(3) : Y(2);
+      else if (d === 2) c = B(0);
+      else if (d === 5 || d === 6) c = d === 5 ? mix(M.framTrim, WHITE, 0.5) : Y(1);
+      else if (y >= keel - 6) c = y === keel - 1 ? mix(P.woodDark, INK, 0.35) : (y - keel) % 3 === 0 ? mix(P.woodDark, M.framHull, 0.55) : mix(P.woodDark, M.framHull, 0.4);
+      else if ((d - 7) % 4 === 3) c = B(0);
+      else {
+        const plank = Math.floor((d - 7) / 4);
+        const butt = (x - FRAM_X0 + plank * 29) % 53 === 0;
+        c = butt ? B(0) : f < 0.28 ? ((d - 7) % 4 === 0 ? B(4) : B(3)) : f < 0.6 ? ((d - 7) % 4 === 0 ? B(3) : B(2)) : (d - 7) % 4 === 0 ? B(2) : B(1);
+      }
+      if (k < 0.02) c = d < 2 ? Y(3) : B(3);
+      else if (k > 0.98) c = d < 2 ? Y(2) : B(1);
+      at(x, y, c);
     }
   }
-  // The foredeck's planks, where he stands, and its rail.
-  for (let x = 89 * TILE; x < 98 * TILE; x++) {
-    R(x, 11 * TILE, 1, 1, mix(M.deck, WHITE, 0.3));
-    R(x, 11 * TILE + 1, 1, 5, x % 16 ? M.deck : mix(M.deck, INK, 0.25));
-    R(x, 11 * TILE + 6, 1, 2, mix(M.deck, INK, 0.35));
-    if (x % 12 === 0) R(x, 11 * TILE - 8, 1, 8, M.framTrim);
+  // Portholes along her side, round in brass rims, the glass and a glint (their light after dark: framLights in halls()).
+  const RIM = [".yyy.", "yggGy", "ygggy", "ygggy", ".yyy."];
+  for (let x = FRAM_X0 + 30; x < FRAM_X1 - 30; x += 34) {
+    const y = framTop(x) + 14;
+    RIM.forEach((row, r) =>
+      [...row].forEach((ch, q) => {
+        if (ch === ".") return;
+        at(x + q, y + r, ch === "y" ? (q + r <= 2 ? Y(3) : q + r >= 6 ? Y(1) : Y(2)) : ch === "G" ? mix(FRAM_GLASS, WHITE, 0.5) : FRAM_GLASS);
+      })
+    );
   }
-  R(89 * TILE, 11 * TILE - 8, 9 * TILE, 1, M.framTrim);
-  // The bowsprit, out over the foredeck's end.
-  for (let i = 0; i < 30; i++) R(97 * TILE + 8 + i, 11 * TILE + 2 - Math.round(i * 0.4), 2, 2, P.woodDark);
+  // Her name on the bow, as four blocks (no letters, as before).
+  for (let i = 0; i < 4; i++) for (let r = 0; r < 6; r++) for (let q = 0; q < 4; q++) at(94 * TILE + i * 6 + q, 13 * TILE + r, r === 0 ? Y(3) : Y(2));
+  // The cradle's posts on their stones.
+  for (const c of [79, 85, 92]) {
+    for (let y = FLOOR - 26; y < FLOOR - 4; y++) for (let q = 0; q < 10; q++) at(c * TILE + q, y, q === 0 ? S(3) : q === 9 ? S(0) : hash(c, q, y >> 2, 68) < 0.12 ? S(1) : S(2));
+    for (let y = FLOOR - 4; y < FLOOR; y++) for (let q = -3; q < 13; q++) at(c * TILE + q, y, y === FLOOR - 4 ? (q < 5 ? mix(STONE.light, WHITE, 0.3) : STONE.light) : q === 12 ? STONE.dark : STONE.base);
+  }
+  // The bowsprit, out over the foredeck's end: a spar lit along its top, its shade under it.
+  for (let i = 0; i < 30; i++) {
+    const x = 97 * TILE + 8 + i;
+    const y = 11 * TILE + 2 - Math.round(i * 0.4);
+    at(x, y, S(3));
+    at(x, y + 1, S(1));
+    at(x + 1, y + 1, S(1));
+  }
+}
+function fram() {
+  if (!seen(FRAM_LEFT, FRAM_LEFT + FRAM_W)) return;
+  prop("fram", [FRAM_BLACK, FRAM_BRASS, SPAR], "", FRAM_W, FLOOR - 2 * TILE, FRAM_LEFT, 2 * TILE, framPiece);
 }
 
 /** The dark hold under Gjøa, down past the floor. */
@@ -623,22 +765,40 @@ function hold() {
   for (let x = 98 * TILE; x < 109 * TILE; x += 6) R(x, FLOOR + 4 + ((x * 3) % 7), 2, 1, mix(M.hold, P.woodDark, 0.5));
 }
 
-/** Gjøa beside her: a small white-hulled sloop with a dark rail; its deck rocks too. The hold under it is dark (`hold`). */
-function gjoa() {
-  // Her hull: white strakes over a black band, narrowing to the keel, on two posts down into the hold.
-  const x0 = 99 * TILE - 4;
-  const x1 = 109 * TILE + 4;
-  const white = mix(PAINT.ferryWhite, STONE.base, 0.15);
-  for (let x = x0; x < x1; x++) {
-    const k = (x - x0) / (x1 - x0);
-    const keel = 262 - Math.round(Math.pow(Math.abs(k - 0.5) * 2, 2.4) * 30);
-    for (let y = 214; y < keel; y += 4) R(x, y, 1, Math.min(4, keel - y), ((y - 214) / 4) % 2 ? white : mix(white, STONE.base, 0.3));
-    R(x, 214, 1, 3, M.framHull);
-    R(x, keel - 3, 1, 3, M.framHull);
+/** Gjøa's white planks: the seam's, the shade's, the face's, the light's. */
+const GJOA_WHITE: Stuff = { name: "gjoa white", ramp: [mix(PAINT.ferryWhite, STONE.dark, 0.45), mix(PAINT.ferryWhite, STONE.base, 0.4), mix(PAINT.ferryWhite, STONE.base, 0.15), PAINT.ferryWhite] };
+const GJOA_X0 = 99 * TILE - 4;
+const GJOA_X1 = 109 * TILE + 4;
+const gjoaKeel = (x: number) => 262 - Math.round(Math.pow(Math.abs((x - GJOA_X0) / (GJOA_X1 - GJOA_X0) - 0.5) * 2, 2.4) * 30);
+function gjoaPiece(g: Grid) {
+  const at = (x: number, y: number, c: string | null) => dot(g, Math.round(x) - (GJOA_X0 - 34), Math.round(y) - 4 * TILE, c);
+  const Wt = (i: number) => tone(GJOA_WHITE, i);
+  const B = (i: number) => tone(FRAM_BLACK, i);
+  const S = (i: number) => tone(SPAR, i);
+  // Her mast, lit down its left, and its stay down to the stern.
+  for (let y = 4 * TILE; y < 214; y++) at(103 * TILE, y, S(3)), at(103 * TILE + 1, y, S(2)), at(103 * TILE + 2, y, S(1));
+  for (let i = 0; i < 30; i++) for (let j = 0; j < 5; j++) at(103 * TILE - 2 - i, 4 * TILE + 8 + i * 5 + j, mix(P.woodDark, INK, 0.3));
+  // The posts down into the hold.
+  for (const c of [101, 106]) for (let y = 258; y < FLOOR; y++) for (let q = 0; q < 6; q++) at(c * TILE + q, y, q === 0 ? S(2) : q === 5 ? S(0) : S(1));
+  // The hull: white planks four pixels deep with their seams, lit on the topsides and shaded down the round, a black rail band and keel.
+  for (let x = GJOA_X0; x < GJOA_X1; x++) {
+    const keel = gjoaKeel(x);
+    for (let y = 214; y < keel; y++) {
+      const d = y - 214;
+      const f = d / (keel - 214);
+      let c: string;
+      if (d < 3) c = d === 0 ? B(3) : B(2);
+      else if (y >= keel - 3) c = y === keel - 1 ? B(0) : B(1);
+      else if ((d - 3) % 4 === 3) c = Wt(0);
+      else c = f < 0.35 ? ((d - 3) % 4 === 0 ? Wt(3) : Wt(2)) : f < 0.7 ? Wt(2) : Wt(1);
+      if ((x - GJOA_X0 + Math.floor(d / 4) * 31) % 47 === 0 && d > 3 && y < keel - 3) c = Wt(0);
+      at(x, y, c);
+    }
   }
-  for (const c of [101, 106]) R(c * TILE, 258, 6, FLOOR - 258, mix(P.woodDark, M.hold, 0.3));
-  R(103 * TILE, 4 * TILE, 3, 214 - 4 * TILE, P.woodDark);
-  for (let i = 0; i < 30; i++) R(103 * TILE - 2 - i, 4 * TILE + 8 + i * 5, 1, 5, mix(P.woodDark, INK, 0.3));
+}
+function gjoa() {
+  if (!seen(GJOA_X0 - 34, GJOA_X1 + 2)) return;
+  prop("gjoa", [GJOA_WHITE, FRAM_BLACK, SPAR], "", GJOA_X1 - GJOA_X0 + 36, FLOOR - 4 * TILE, GJOA_X0 - 34, 4 * TILE, gjoaPiece);
 }
 
 /** The rock in the fjord between the bundles and the reed boat (order 26): wet grey facets, weed at the water line, darker under it. */
@@ -701,39 +861,109 @@ function deckArt(d: Deck, t: number) {
   });
 }
 
-/** The balsa raft outside the hall: logs lashed side by side, a bamboo cabin, a square sail with a sun on it. */
-function balsaRaft(at: { x: number; y: number }) {
-  const { x, y } = at;
+/**
+ * The balsa raft and the reed boat outside the Kon-Tiki museum (order 67: the raft was blocks of balsa in two tones, a bamboo box under a
+ * gable, a sail of one cream with a red square; the reed boat columns of two tones, a box, a striped sail). Each one piece of the props
+ * kit, copied where it drifts. The raft: its balsa logs side by side, each round end lit at its top left with its rings, the lashings of
+ * rope across them, wet and darker at the water; a cabin of bamboo canes with their nodes under a thatch of leaves, its doorway dark; an
+ * A-shaped mast of two poles, the yard and the square sail in its cloths with a sun on it, as before. The reed boat: bundles of reed in
+ * their lashings, rising to its curled ends, a small reed hut, its mast and its striped sail. The deck he rides is where it was.
+ */
+const BALSA: Stuff = { name: "balsa", ramp: [mix(M.balsaDark, INK, 0.3), M.balsaDark, mix(M.balsa, M.balsaDark, 0.4), M.balsa, mix(M.balsa, WHITE, 0.35)] };
+const BAMBOO: Stuff = { name: "bamboo", ramp: [mix(M.bamboo, INK, 0.35), mix(M.bamboo, INK, 0.15), M.bamboo, mix(M.bamboo, WHITE, 0.3)] };
+const REEDS: Stuff = { name: "reed", ramp: [mix(M.reedDark, INK, 0.3), M.reedDark, mix(M.reed, M.reedDark, 0.4), M.reed, mix(M.reed, WHITE, 0.3)] };
+const SAILCLOTH: Stuff = { name: "sailcloth", ramp: [mix(PAINT.trim, M.balsaDark, 0.7), mix(PAINT.trim, M.balsaDark, 0.48), mix(PAINT.trim, M.balsa, 0.45)] };
+const RAFT_ROPE: Stuff = { name: "raft rope", ramp: [mix(M.rope, INK, 0.3), M.rope, mix(M.rope, WHITE, 0.25)] };
+/** A raft's or a boat's piece is 76 x 64: its deck's left end at (6, 54). */
+const RAFT_OX = 6;
+const RAFT_OY = 54;
+function raftPiece(g: Grid) {
   const w = 4 * TILE;
-  for (let k = 0; k < w; k += 8) {
-    R(x + k, y, 8, 5, k % 16 ? M.balsa : mix(M.balsa, WHITE, 0.15));
-    R(x + k + 7, y + 1, 1, 4, M.balsaDark);
-    R(x + k, y + 5, 8, 2, mix(M.balsaDark, P.water, 0.4));
+  const B = (i: number) => tone(BALSA, i);
+  const Bm = (i: number) => tone(BAMBOO, i);
+  const Rp = (i: number) => tone(RAFT_ROPE, i);
+  const S = (i: number) => tone(SAILCLOTH, i);
+  const at = (x: number, y: number, c: string | null) => dot(g, RAFT_OX + x, RAFT_OY + y, c);
+  // The logs side by side, their round ends toward us: each eight wide, lit at its top left, its rings, darker and wet at the water.
+  for (let k = 0; k < w; k += 8)
+    for (let r = 0; r < 7; r++)
+      for (let i = 0; i < 8; i++) {
+        const d = Math.hypot(i - 3.5, r - 3);
+        let c: string | null = d > 4.3 ? null : d > 3.4 ? (i + r < 6 ? B(3) : B(1)) : d > 2 ? B(3) : d > 1 ? B(4) : B(2);
+        if (r >= 5 && c) c = mix(c, P.water, 0.45);
+        if (r === 0 && i > 0 && i < 7) c = B(4);
+        at(k + i, r, c);
+      }
+  // The lashings across the deck, rope over the logs.
+  for (let k = 3; k < w; k += 16) for (let r = 0; r < 5; r++) at(k, r, r === 0 ? Rp(2) : Rp(1)), at(k + 1, r, Rp(0));
+  // The cabin of bamboo canes, their nodes, under a thatch of leaves; its doorway dark.
+  for (let r = -18; r < 0; r++)
+    for (let i = 12; i < 34; i++) {
+      const cane = (i - 12) % 3;
+      let c = cane === 0 ? Bm(3) : cane === 1 ? Bm(2) : Bm(1);
+      if ((r + (i - 12) * 2) % 7 === 0) c = Bm(0);
+      if (i === 12) c = Bm(3);
+      at(i, r, c);
+    }
+  for (let r = -13; r < 0; r++) for (let i = 18; i < 24; i++) at(i, r, i === 18 ? Bm(0) : mix(INK, M.bamboo, 0.3));
+  for (let r = 0; r < 9; r++) {
+    const half = 3 + r * 1.6;
+    for (let i = Math.round(23 - half); i <= Math.round(23 + half); i++) {
+      const lit = i < 23;
+      at(i, -27 + r, r === 8 ? tone(REEDS, 0) : (i + r * 2) % 4 === 0 ? tone(REEDS, 1) : lit ? tone(REEDS, 4) : tone(REEDS, 2));
+    }
   }
-  R(x, y, w, 1, mix(M.balsa, WHITE, 0.4));
-  R(x + 12, y - 18, 22, 18, M.bamboo);
-  for (let k = 0; k < 22; k += 3) R(x + 12 + k, y - 18, 1, 18, mix(M.bamboo, INK, 0.2));
-  gable(x + 10, y - 17, 26, 8, mix(M.reed, M.bamboo, 0.5));
-  R(x + 44, y - 50, 2, 50, P.woodDark);
-  R(x + 36, y - 48, 20, 22, mix(PAINT.trim, M.balsa, 0.4));
-  R(x + 43, y - 41, 6, 6, P.sailStripe);
-  R(x + 36, y - 48, 20, 1, P.woodDark);
+  // The A-shaped mast of two poles, its yard, the square sail in its cloths with the sun on it.
+  for (let r = -52; r < 0; r++) {
+    const spread = Math.round(((r + 52) / 52) * 6);
+    at(44 - spread, r, mix(P.woodDark, WHITE, 0.12));
+    at(45 + spread, r, P.woodDark);
+  }
+  for (let i = 34; i < 58; i++) at(i, -49, i === 34 ? B(3) : B(1));
+  for (let r = -48; r < -25; r++)
+    for (let i = 36; i < 56; i++) {
+      const seam = (i - 36) % 5 === 4;
+      at(i, r, i === 36 ? S(2) : i === 55 ? S(0) : seam ? S(1) : S(2));
+    }
+  // The sun on it, a square of the old red as before (round, it read at a phone's size as a coin beside the coins over the water).
+  for (let r = 0; r < 6; r++) for (let i = 0; i < 6; i++) at(43 + i, -41 + r, r === 0 || i === 0 ? mix(P.sailStripe, WHITE, 0.15) : r === 5 || i === 5 ? mix(P.sailStripe, INK, 0.2) : P.sailStripe);
 }
-
-/** The reed boat: bundles of reed, its ends curving up, a hut of reed, a striped sail. */
-function reedBoat(at: { x: number; y: number }) {
-  const { x, y } = at;
+function reedPiece(g: Grid) {
   const w = 4 * TILE;
+  const Rd = (i: number) => tone(REEDS, i);
+  const Rp = (i: number) => tone(RAFT_ROPE, i);
+  const at = (x: number, y: number, c: string | null) => dot(g, RAFT_OX + x, RAFT_OY + y, c);
+  // The bundles of reed, rising toward the ends and curling up, lit along their top, the reeds' lines, the lashings every few pixels.
   for (let k = -6; k < w + 6; k++) {
     const end = k < 0 ? -k : k >= w ? k - w + 1 : 0;
-    R(x + k, y - end * 2, 1, 6, (k >> 2) % 2 ? M.reed : M.reedDark);
+    const top = -end * 2;
+    for (let r = 0; r < 6; r++) {
+      let c = r === 0 ? Rd(4) : r === 5 ? Rd(0) : (k + r) % 3 === 0 ? Rd(1) : r < 3 ? Rd(3) : Rd(2);
+      if ((k - 2) % 9 === 0 && end === 0) c = r === 0 ? Rp(2) : Rp(1);
+      at(k, top + r, c);
+    }
   }
-  R(x, y, w, 1, mix(M.reed, WHITE, 0.3));
-  for (let k = 6; k < w - 6; k += 9) R(x + k, y, 1, 6, M.rope);
-  R(x + 16, y - 14, 18, 14, M.reed);
-  gable(x + 14, y - 13, 22, 6, M.reedDark);
-  R(x + 44, y - 46, 2, 46, P.woodDark);
-  for (let k = 0; k < 20; k++) R(x + 36 + k, y - 44, 1, 18, (k >> 2) % 2 ? P.sailStripe : PAINT.trim);
+  // The small hut of reed under its gable.
+  for (let r = -14; r < 0; r++) for (let i = 16; i < 34; i++) at(i, r, i === 16 ? Rd(4) : (i - 16) % 3 === 2 ? Rd(1) : Rd(3));
+  for (let r = 0; r < 6; r++) {
+    const half = 3 + r * 1.6;
+    for (let i = Math.round(25 - half); i <= Math.round(25 + half); i++) at(i, -19 + r, r === 5 ? Rd(0) : i < 25 ? Rd(3) : Rd(1));
+  }
+  for (let r = -9; r < 0; r++) for (let i = 22; i < 27; i++) at(i, r, mix(INK, M.reed, 0.3));
+  // The mast and the striped sail, its yard.
+  for (let r = -46; r < 0; r++) at(44, r, mix(P.woodDark, WHITE, 0.08)), at(45, r, P.woodDark);
+  for (let i = 34; i < 58; i++) at(i, -45, P.woodDark);
+  for (let k = 0; k < 20; k++)
+    for (let r = -44; r < -26; r++) {
+      const red = (k >> 2) % 2 === 1;
+      at(36 + k, r, red ? (k % 4 === 0 ? mix(P.sailStripe, WHITE, 0.15) : P.sailStripe) : k % 4 === 0 ? tone(SAILCLOTH, 2) : tone(SAILCLOTH, 1));
+    }
+}
+function balsaRaft(at: { x: number; y: number }) {
+  prop("balsa raft", [BALSA, BAMBOO, REEDS, SAILCLOTH, RAFT_ROPE], "", 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, raftPiece);
+}
+function reedBoat(at: { x: number; y: number }) {
+  prop("reed boat", [REEDS, RAFT_ROPE, SAILCLOTH], "", 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, reedPiece);
 }
 
 /** A bundle of balsa logs between the rafts: it bobs a little, then goes under as it sinks. */
@@ -923,117 +1153,295 @@ function shipHall(F: Fill = R) {
 }
 
 
-/** The longship on its cradle: dark oak, its strakes, the spiral at stern and prow, the mast and yard, shields along the rail. */
-function longship() {
-  const x0 = 172 * TILE;
-  const x1 = 200 * TILE;
-  const top = 14 * TILE;
-  for (let i = 0; i < W * TILE - top - 6; i++) {
-    const inset = Math.round(Math.pow(i / (W * TILE - top - 6), 1.6) * 40);
-    R(x0 + inset, top + i, x1 - x0 - inset * 2, 1, Math.floor(i / 4) % 2 ? M.oak : M.oakLight);
+/**
+ * The Oseberg ship on its cradle in the hall (order 67: it was rows of two browns in bands, square shields, its stems strings of
+ * 3 x 3 blocks; beside the hall's vaults and windows of order 53 and Gamlebyen's longships of order 51 it was the plainest thing in
+ * the level). Now one piece of the props kit, kept and copied while on the screen: a clinker hull of oak, eleven strakes a side that
+ * run level along its middle and sweep up into the stems at its ends, each lit along its top and shaded at its lap, rivets along the
+ * laps, a scarf where two planks meet, the lower strakes in the hall's shadow and the keel darkest; the gunwale he walks lit along its
+ * top, where it was; the oar ports along its side, the four the oars come out of first; the stems rising high and curling in on
+ * themselves into a spiral, carved down their faces, the prow's spiral ending in a snake's head (the ship's own: its stem ends so); the
+ * mast lit down its left on its step, the stays; the cradle's timbers. No shields: the Oseberg ship stands in its hall without them, and
+ * round discs of yellow along a rail read at a phone's size as a row of coins. What he stands on (the gunwale's top, the yard's ledge,
+ * the oars) is where it was, to the pixel.
+ */
+const OSEBERG_X0 = 172 * TILE;
+const OSEBERG_X1 = 200 * TILE;
+const OSEBERG_TOP = 14 * TILE;
+/** The piece's box: from the stern's curl to the prow's, from the masthead to the floor. */
+const OSE_LEFT = OSEBERG_X0 - 24;
+const OSE_TOP = 2 * TILE;
+const OSE_W = OSEBERG_X1 - OSEBERG_X0 + 48;
+const OSE_H = FLOOR - OSE_TOP;
+/** The ship's oak, darkened by eleven hundred years: its lap's shadow, its shade, its face, its light, a lit edge. */
+const SHIP_OAK: Stuff = { name: "ship oak", ramp: [mix(M.oakDark, INK, 0.35), M.oakDark, M.oak, M.oakLight, mix(M.oakLight, STONE.light, 0.3)] };
+/** The cradle's timbers, the hall's own dark wood. */
+const CRADLE: Stuff = { name: "cradle", ramp: [mix(P.woodDark, INK, 0.35), P.woodDark, mix(P.woodDark, P.wood, 0.35), mix(P.woodDark, P.wood, 0.6)] };
+/** The stays' tarred rope. */
+const STAY = mix(M.oakDark, INK, 0.3);
+/** How far in from each end the hull's side is at row `i` below the gunwale (as the old drawing had its outline). */
+const oseInset = (i: number) => Math.round(Math.pow(i / (FLOOR - OSEBERG_TOP - 6), 1.6) * 40);
+/** The stem's line, `k` of `n` along it from the gunwale's end: out and up, then curling back in over the hull (the old drawing's). */
+function stemAt(k: number, n: number): [number, number] {
+  const a = (k / n) * Math.PI * 1.3;
+  return [Math.sin(a) * 10 + k * 0.25, (1 - Math.cos(a)) * 18 + k];
+}
+/** A stem's centre line in world pixels, a point every quarter pixel: the old curve, then a spiral turning on in from its end. */
+function stemLine(ex: number, dir: 1 | -1): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let k = 0; k <= 44 * 6; k++) {
+    const [ox, oy] = stemAt(k / 6, 44);
+    pts.push([ex + dir * ox, OSEBERG_TOP + 4 - oy]);
   }
-  R(x0, top, x1 - x0, 2, M.oakDark);
-  // The cradle it rests on.
-  for (const c of [178, 186, 194]) R(c * TILE, FLOOR - 8, 12, 8, P.woodDark);
-  // Stem and stern rising in spirals.
-  for (const [ex, dir] of [[x0, -1], [x1, 1]] as const) {
-    for (let i = 0; i < 40; i++) {
-      const a = (i / 40) * Math.PI * 1.3;
-      R(ex + dir * Math.round(Math.sin(a) * 10 + i * 0.25), top - Math.round((1 - Math.cos(a)) * 18) - i, 3, 3, M.oakDark);
+  // The curl: on from the end the way it turns, each quarter pixel turning a little more, tighter and tighter, a turn and a half.
+  let [x, y] = pts[pts.length - 1];
+  const [px, py] = pts[pts.length - 2];
+  let ang = Math.atan2(y - py, x - px);
+  const [qx, qy] = pts[pts.length - 12];
+  const turn = Math.sign(Math.atan2(y - py, x - px) - Math.atan2(py - qy, px - qx)) || -dir;
+  for (let s = 0; s < 34; s += 0.25) {
+    const r = 6.5 - s * 0.14;
+    ang += (turn * 0.25) / Math.max(1.6, r);
+    x += Math.cos(ang) * 0.25;
+    y += Math.sin(ang) * 0.25;
+    pts.push([x, y]);
+  }
+  return pts;
+}
+function osebergPiece(g: Grid) {
+  const O = (i: number) => tone(SHIP_OAK, i);
+  // Grid coordinates from world ones.
+  const at = (x: number, y: number, c: string | null) => dot(g, Math.round(x) - OSE_LEFT, Math.round(y) - OSE_TOP, c);
+  const depth = FLOOR - OSEBERG_TOP - 6;
+  const deepest = (m: number) => {
+    let i = 0;
+    while (i + 1 < depth && oseInset(i + 1) <= m) i++;
+    return i;
+  };
+  const N = 11;
+  // The hull, column by column: each strake a share of the side's depth there, so they run level amidships and sweep up into the stems.
+  for (let x = OSEBERG_X0; x < OSEBERG_X1; x++) {
+    const m = Math.min(x - OSEBERG_X0, OSEBERG_X1 - 1 - x);
+    const low = deepest(m);
+    for (let i = 2; i <= low; i++) {
+      const strake = (j: number) => Math.min(N - 1, Math.floor(((j - 2) / (low - 1)) * N));
+      const k = strake(i);
+      let c: string;
+      if (i === low) c = O(0);
+      else if (strake(i + 1) !== k) c = (x + k * 3) % 8 === 0 ? O(2) : O(0);
+      else if (i === 2 || strake(i - 1) !== k) c = k < 2 ? O(4) : O(3);
+      else {
+        // The face: the top strake (the thick one under the gunwale) lit, the lower strakes in the hall's shadow, a grain streak now and
+        // then, a scarf where two planks meet.
+        const base = k === 0 ? 3 : k >= 7 ? 1 : 2;
+        const scarf = (x - OSEBERG_X0 + k * 37) % 71 === 0;
+        c = scarf || hash(x >> 2, i, k, 67) < 0.025 ? O(base - 1) : O(base);
+      }
+      at(x, OSEBERG_TOP + i, c);
+    }
+    // The gunwale he walks: lit along its top, its face under it.
+    at(x, OSEBERG_TOP, O(4));
+    at(x, OSEBERG_TOP + 1, O(1));
+  }
+  // The oar ports along the side, dark, a lit lip under each: the four the oars come out of at the stern, then one every 28 pixels.
+  const ports = [0, 1, 2, 3].map((k) => OSEBERG_X0 + 6 + k * 7);
+  for (let x = OSEBERG_X0 + 6 + 3 * 7 + 28; x < OSEBERG_X1 - 34; x += 28) ports.push(x);
+  for (const x of ports) {
+    at(x, 15 * TILE + 1, O(0));
+    at(x + 1, 15 * TILE + 1, O(0));
+    at(x, 15 * TILE + 2, O(0));
+    at(x + 1, 15 * TILE + 2, O(1));
+    at(x, 15 * TILE + 3, O(3));
+    at(x + 1, 15 * TILE + 3, O(3));
+  }
+  // The stems: a carved post from each end of the gunwale, rising, curling back in and on into a spiral, five pixels thick tapering to
+  // two, lit on the side that faces the top left and shaded on the other, a row of knots carved down its middle.
+  for (const [ex, dir] of [[OSEBERG_X0, -1], [OSEBERG_X1 - 1, 1]] as const) {
+    const pts = stemLine(ex, dir);
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      len += Math.hypot(x1 - x0, y1 - y0);
+      const tx = (x1 - x0) / (Math.hypot(x1 - x0, y1 - y0) || 1);
+      const ty = (y1 - y0) / (Math.hypot(x1 - x0, y1 - y0) || 1);
+      const nx = -ty;
+      const ny = tx;
+      const f = i / pts.length;
+      const half = f < 0.55 ? 2.5 : Math.max(0.8, 2.5 - (f - 0.55) * 4);
+      for (let o = -half; o <= half + 0.01; o += 0.5) {
+        const side = Math.abs(o) >= half - 0.5 ? Math.sign(o) : 0;
+        // The side whose outward normal points up and to the left is lit.
+        const lit = side !== 0 && side * (nx + ny) < 0;
+        let c = side === 0 ? O(2) : lit ? O(4) : O(1);
+        if (side === 0 && Math.abs(o) < 0.6 && len > 8 && f < 0.8) c = Math.floor(len / 2.5) % 3 === 0 ? O(1) : Math.floor(len / 2.5) % 3 === 1 ? O(3) : O(2);
+        at(x1 + nx * o, y1 + ny * o, c);
+      }
+    }
+    if (dir > 0) {
+      // The snake's head at the centre of the prow's spiral: a small head, lit on top, its eye dark.
+      const [hx, hy] = pts[pts.length - 1];
+      for (const [qx, qy, t] of [[-1, -1, 4], [0, -1, 3], [1, -1, 3], [-1, 0, 2], [0, 0, 2], [1, 0, 2], [2, 0, 1], [0, 1, 1], [1, 1, 1]] as const) at(hx + qx, hy + qy, O(t));
+      at(hx, hy, O(0));
     }
   }
-  // The mast and its yard (the map's ledge), the stays.
+  // The cradle's timbers under it: each lit along its top and left, its grain, its foot in shade.
+  for (const c of [178, 186, 194]) {
+    const x0 = c * TILE;
+    for (let y = FLOOR - 8; y < FLOOR; y++)
+      for (let x = 0; x < 12; x++) {
+        const t = y === FLOOR - 8 ? 3 : x === 0 ? 3 : x === 11 ? 0 : y === FLOOR - 1 ? 0 : hash(x0 + x, y >> 1, 5, 67) < 0.15 ? 1 : 2;
+        at(x0 + x, y, tone(CRADLE, t));
+      }
+  }
+  // The mast on its step, lit down its left, a cap at its head; the stays down to the stems.
   const mx = 186 * TILE + 6;
-  R(mx, 2 * TILE, 4, top - 2 * TILE, M.oakDark);
-  R(mx + 1, 2 * TILE, 1, top - 2 * TILE, M.oakLight);
+  for (let y = OSE_TOP; y < OSEBERG_TOP; y++) {
+    at(mx, y, O(4));
+    at(mx + 1, y, O(3));
+    at(mx + 2, y, O(2));
+    at(mx + 3, y, O(1));
+  }
+  for (let x = mx - 1; x < mx + 5; x++) at(x, OSE_TOP + 1, x === mx - 1 ? O(3) : O(1));
+  for (let x = mx - 3; x < mx + 7; x++) at(x, OSEBERG_TOP - 2, x < mx ? O(3) : O(1)), at(x, OSEBERG_TOP - 1, O(0));
   for (let i = 0; i <= 200; i++) {
     const k = i / 200;
-    R(Math.round(mx + 2 + (x1 - 6 - mx) * k), Math.round(2 * TILE + (top - 6 - 2 * TILE) * k), 1, 1, mix(M.oakDark, INK, 0.3));
-    R(Math.round(mx + 2 - (mx - x0 - 6) * k), Math.round(2 * TILE + (top - 6 - 2 * TILE) * k), 1, 1, mix(M.oakDark, INK, 0.3));
-  }
-  // Shields along the rail, yellow and black, as they hung at the ship's burial.
-  for (let i = 0, sx = x0 + 18; sx < x1 - 20; i++, sx += 10) {
-    R(sx, top + 3, 8, 8, i % 2 ? P.sail : M.framTrim);
-    R(sx + 3, top + 6, 2, 2, M.oakDark);
+    at(Math.round(mx + 2 + (OSEBERG_X1 - 6 - mx) * k), Math.round(OSE_TOP + (OSEBERG_TOP - 6 - OSE_TOP) * k), STAY);
+    at(Math.round(mx + 2 - (mx - OSEBERG_X0 - 6) * k), Math.round(OSE_TOP + (OSEBERG_TOP - 6 - OSE_TOP) * k), STAY);
   }
 }
+function longship() {
+  if (!seen(OSE_LEFT, OSE_LEFT + OSE_W)) return;
+  prop("oseberg ship", [SHIP_OAK, CRADLE], "", OSE_W, OSE_H, OSE_LEFT, OSE_TOP, osebergPiece);
+}
 
-/** One of the yard's old storehouses, behind the path: tarred logs on stilts, a turf roof whose ridge is a slinger's perch. */
+/**
+ * The yard's old timber (order 67: its logs were bands of two tars five pixels high with a dark line, their ends squares, the turf a
+ * band with dots, the loft's shingles rows of one tar and its dragon heads blocks of two and three pixels). Now from the props kit's log
+ * wall: round tarred logs lit along their tops and shaded under, the chinking between, checks and knots, the ends standing out at the
+ * corners; each a piece kept and copied while on the screen. Their ridges and eaves, where he and the slingers stand, are where they were.
+ */
+/** Tarred logs: the chinking's dark, the underside's shade, the face, the lit top, a weathered highlight. */
+const TAR_LOGS: Stuff = { name: "tarred logs", ramp: [mix(M.tar, INK, 0.4), M.tar, mix(M.tar, M.tarLight, 0.6), M.tarLight, mix(M.tarLight, STONE.light, 0.25)] };
+/** The turf on the roofs: its shadow, its shade, the grass, the lit blades. */
+const TURF: Stuff = { name: "turf", ramp: [mix(M.turf, INK, 0.45), mix(M.turf, INK, 0.22), M.turf, mix(M.turf, P.grass, 0.5)] };
+/** The oak of the doors, posts, galleries and stilts. */
+const YARD_OAK: Stuff = { name: "yard oak", ramp: [mix(M.oakDark, INK, 0.3), M.oakDark, M.oak, M.oakLight] };
+/** The flat stones the stilts stand on. */
+const STILT_STONE: Stuff = { name: "stilt stone", ramp: [STONE.dark, STONE.base, STONE.light, mix(STONE.light, WHITE, 0.3)] };
+/** The loft's shingles: tarred pine. */
+const LOFT_SHINGLE: Stuff = { name: "loft shingle", ramp: [mix(M.tar, INK, 0.5), mix(M.tar, INK, 0.25), M.tar, mix(M.tarLight, STONE.light, 0.15)] };
+/** The loft's carving: weathered, on its own tarred logs (the props kit's dragon heads in it). */
+const LOFT_CARVED: Stuff = carvedWood("#6a5a48", M.tar);
+/** A small carved door: planks in a frame whose posts are carved in a twist, an iron lock plate. */
+function carvedDoor(g: Grid, x: number, y: number, w: number, h: number) {
+  const O = (i: number) => tone(YARD_OAK, i);
+  for (let r = 0; r < h; r++)
+    for (let i = 0; i < w; i++) {
+      const post = i < 2 || i >= w - 2;
+      let c = post ? (i === 0 ? O(3) : i === w - 1 ? O(0) : (r + (i < 2 ? 0 : 1)) % 3 === 0 ? O(1) : O(2)) : (i - 2) % 3 === 2 ? O(2) : r < 2 ? O(1) : O(3);
+      if (r === 0) c = O(3);
+      dot(g, x + i, y + r, c);
+    }
+  pbox(g, x + w - 5, y + Math.floor(h / 2), 2, 3, mix(P.ironDark, INK, 0.2));
+  dot(g, x + w - 5, y + Math.floor(h / 2) + 1, mix(P.ironDark, INK, 0.5));
+}
+/** A turf roof's edge from `x0` to `x1` (exclusive), its top at `y`: grass lit along its top, tufts over it, the turf's body, the bark and the boards under it. */
+function turfRoof(g: Grid, x0: number, x1: number, y: number, seed: number) {
+  const T = (i: number) => tone(TURF, i);
+  const O = (i: number) => tone(YARD_OAK, i);
+  for (let i = x0; i < x1; i++) {
+    if (hash(seed, i, 0, 69) < 0.35) dot(g, i, y - 1, i - x0 < (x1 - x0) / 2 ? T(3) : T(2));
+    if (hash(seed, i, 1, 69) < 0.1) dot(g, i, y - 2, T(2));
+    dot(g, i, y, T(3));
+    for (let r = 1; r < 5; r++) dot(g, i, y + r, r === 4 || hash(seed, i, r, 70) < 0.18 ? T(1) : T(2));
+    dot(g, i, y + 5, i === x0 ? O(3) : O(0));
+    dot(g, i, y + 6, i === x0 ? O(3) : O(1));
+  }
+}
+/** One of the yard's old storehouses on its stilts behind the path, a turf roof whose ridge is a slinger's perch (the map's ledge). */
 function storehouse(c: number) {
   const x = c * TILE;
   const w = 5 * TILE;
   const top = 13 * TILE;
-  // The log walls, tarred: courses with their ends showing at the corners.
-  for (let y = top + 6; y < 18 * TILE; y += 5) {
-    R(x, y, w, 5, (y >> 2) % 2 ? M.tar : M.tarLight);
-    R(x, y + 4, w, 1, mix(M.tar, INK, 0.3));
-    R(x - 3, y + 1, 4, 3, M.tarLight);
-    R(x + w - 1, y + 1, 4, 3, M.tarLight);
-  }
-  // The turf roof: grass on top, the boards under it, a low gable.
-  R(x - 6, top, w + 12, 6, M.turf);
-  R(x - 6, top, w + 12, 1, mix(M.turf, WHITE, 0.25));
-  for (let k = 0; k < w + 12; k += 3) R(x - 6 + k, top - 1 - (k % 2), 1, 1, P.grassDark);
-  R(x - 6, top + 5, w + 12, 2, M.oakDark);
-  // A small carved door, a step.
-  R(x + w / 2 - 6, top + 14, 12, 24, P.woodDark);
-  R(x + w / 2 - 5, top + 15, 10, 22, P.wood);
-  // The stilts on their flat stones.
-  for (const sx of [x + 3, x + w / 2 - 2, x + w - 7]) {
-    R(sx, 18 * TILE, 4, 10, M.oakDark);
-    R(sx - 3, FLOOR - 6, 10, 6, STONE.light);
-    R(sx - 3, FLOOR - 6, 10, 1, mix(STONE.light, WHITE, 0.3));
-  }
+  prop("storehouse", [TAR_LOGS, TURF, YARD_OAK, STILT_STONE], String(c), w + 12, FLOOR - top + 2, x - 6, top - 2, (g) => {
+    const ox = 6;
+    const oy = 2;
+    // The log walls, round tarred logs with their ends at the corners.
+    logWall(g, TAR_LOGS, ox, oy + 7, w, 18 * TILE - top - 7, 5, 3, c);
+    // The turf roof over them, overhanging.
+    turfRoof(g, 0, w + 12, oy, c);
+    // The small carved door.
+    carvedDoor(g, ox + w / 2 - 6, oy + 14, 12, 24);
+    // The stilts on their flat stones, a flat stone capping each under the house, against the mice.
+    const O = (i: number) => tone(YARD_OAK, i);
+    const S = (i: number) => tone(STILT_STONE, i);
+    for (const sx of [3, w / 2 - 2, w - 7]) {
+      for (let y = 18 * TILE - top; y < FLOOR - top - 6; y++) for (let i = 0; i < 4; i++) dot(g, ox + sx + i, oy + y, i === 0 ? O(3) : i === 3 ? O(0) : O(1));
+      pbox(g, ox + sx - 2, oy + 18 * TILE - top, 8, 1, S(2));
+      for (let y = FLOOR - top - 6; y < FLOOR - top; y++)
+        for (let i = -3; i < 7; i++) dot(g, ox + sx + i, oy + y, y === FLOOR - top - 6 ? (i < 2 ? S(3) : S(2)) : i === -3 ? S(2) : i === 6 ? S(0) : S(1));
+    }
+  });
 }
 
 /**
- * The loft over the passage out of the hall: a two-storey storehouse of tarred logs on corner posts,
- * a shingle roof, a gallery with carved posts; under it the passage he walks through, a row high,
- * planked at the back and lit at both ends.
+ * The loft over the passage out of the hall: a two-storey storehouse of tarred logs, a gallery round the upper storey on carved posts,
+ * a shingle roof with the props kit's dragon heads at its ridge's ends; under it the passage he walks through, a row high, planked at
+ * the back and lit at both ends; the corner posts and the beam over it.
  */
-function loft() {
-  const x = LOFT[0] * TILE;
-  const w = (LOFT[1] - LOFT[0] + 1) * TILE;
+function loftPiece(g: Grid, w: number) {
   const top = 11 * TILE;
   const floor = (W - 1) * TILE;
-  // The passage: planks at the back, darker in the middle, light from either end.
-  for (let xx = x; xx < x + w; xx++) {
-    const k = Math.min(xx - x, x + w - 1 - xx) / (w / 2);
-    R(xx, floor, 1, TILE, mix(M.tarLight, P.wood, 0.55 - 0.25 * k));
-    if ((xx - x) % 6 === 0) R(xx, floor, 1, TILE, mix(M.tar, P.wood, 0.4));
+  const ox = 12;
+  const oy = 14;
+  const O = (i: number) => tone(YARD_OAK, i);
+  // The passage: planks at the back, darker in the middle, the light from either end.
+  for (let i = 0; i < w; i++) {
+    const k = Math.min(i, w - 1 - i) / (w / 2);
+    for (let r = 0; r < TILE; r++) dot(g, ox + i, oy + floor - top + r, i % 6 === 0 ? mix(M.tar, P.wood, 0.4) : mix(M.tarLight, P.wood, 0.55 - 0.25 * k));
+    for (let r = TILE - 2; r < TILE; r++) dot(g, ox + i, oy + floor - top + r, mix(STONE.base, M.tar, 0.3));
   }
-  R(x, floor + TILE - 2, w, 2, mix(STONE.base, M.tar, 0.3));
-  // The log walls over it: courses, the ends of the logs at the corners.
-  for (let y = top; y < floor; y += 5) {
-    R(x, y, w, Math.min(5, floor - y), (y >> 2) % 2 ? M.tar : M.tarLight);
-    R(x, y + 4, w, 1, mix(M.tar, INK, 0.3));
-    R(x - 3, y + 1, 4, 3, M.tarLight);
-    R(x + w - 1, y + 1, 4, 3, M.tarLight);
+  // The log walls over it.
+  logWall(g, TAR_LOGS, ox, oy, w, floor - top, 5, 3, 7);
+  // The gallery round the upper storey: its beam, the rail on carved posts.
+  for (let i = -6; i < w + 6; i++) {
+    for (let r = 34; r < 37; r++) dot(g, ox + i, oy + r, r === 34 ? O(3) : r === 35 ? O(1) : O(0));
+    dot(g, ox + i, oy + 17, O(3));
+    dot(g, ox + i, oy + 18, O(1));
   }
-  // The gallery round the upper storey: a rail on carved posts, the beam it stands on.
-  R(x - 6, top + 34, w + 12, 3, M.oakDark);
-  for (let xx = x - 4; xx < x + w + 4; xx += 9) {
-    R(xx, top + 18, 3, 16, M.oakLight);
-    R(xx + 1, top + 24, 1, 4, M.oakDark);
-  }
-  R(x - 6, top + 17, w + 12, 2, M.oakLight);
-  // Two small windows, lit, in the storey below the gallery.
-  for (const wx of [x + 24, x + w - 36]) {
-    R(wx, top + 46, 12, 10, GLASS.pane);
-    R(wx + 5, top + 46, 1, 10, M.oakDark);
+  for (let i = -4; i < w + 4; i += 9)
+    for (let r = 19; r < 34; r++) {
+      const bulge = r % 5 === 2;
+      dot(g, ox + i, oy + r, O(3));
+      dot(g, ox + i + 1, oy + r, bulge ? O(3) : O(2));
+      dot(g, ox + i + 2, oy + r, bulge ? O(2) : O(1));
+      if (bulge) dot(g, ox + i - 1, oy + r, O(2)), dot(g, ox + i + 3, oy + r, O(0));
+    }
+  // Two small windows, lit, in the storey below the gallery: framed, two panes, a sill.
+  for (const wx of [24, w - 36]) {
+    pbox(g, ox + wx - 1, oy + 45, 14, 12, O(1));
+    pbox(g, ox + wx - 1, oy + 45, 14, 1, O(3));
+    pbox(g, ox + wx, oy + 46, 12, 10, GLASS.pane);
+    pbox(g, ox + wx, oy + 46, 12, 2, mix(GLASS.pane, INK, 0.15));
+    pbox(g, ox + wx + 5, oy + 46, 1, 10, O(1));
+    dot(g, ox + wx + 1, oy + 48, mix(GLASS.pane, WHITE, 0.45));
+    pbox(g, ox + wx - 2, oy + 56, 16, 1, O(3));
   }
   // The beam over the passage and the corner posts at either end of it.
-  R(x, floor - 3, w, 3, M.oakDark);
-  for (const px of [x, x + w - 4]) {
-    R(px, floor, 4, TILE, M.oakDark);
-    R(px + 1, floor, 1, TILE, M.oakLight);
-  }
-  // The roof: shingle in rows, rising to its ridge, a carved dragon's head at each end.
-  for (let k = 0; k < 14; k++) R(x - 10 + k * 2, top - 1 - k, w + 20 - k * 4, 1, k % 3 === 0 ? mix(M.tar, INK, 0.35) : M.tar);
-  for (const [ex, d] of [[x - 10, -1], [x + w + 9, 1]] as const) {
-    R(ex, top - 6, 2, 6, M.oakDark);
-    R(ex + d * 2, top - 9, 3, 3, M.oakDark);
-  }
+  for (let i = 0; i < w; i++) for (let r = -3; r < 0; r++) dot(g, ox + i, oy + floor - top + r, r === -3 ? O(2) : O(0));
+  for (const px of [0, w - 4]) for (let r = 0; r < TILE; r++) for (let i = 0; i < 4; i++) dot(g, ox + px + i, oy + floor - top + r, i === 0 ? O(3) : i === 3 ? O(0) : O(1));
+  // The roof: shingles from the eaves up to the ridge, its verge in the carving's tone.
+  shingles(g, LOFT_SHINGLE, ox - 10, ox + w + 9, oy - 1, 14, 2, tone(LOFT_CARVED, 2));
+}
+function loft() {
+  const lx = LOFT[0] * TILE;
+  const lw = (LOFT[1] - LOFT[0] + 1) * TILE;
+  if (!seen(lx - 30, lx + lw + 30)) return;
+  prop("loft", [TAR_LOGS, YARD_OAK, LOFT_SHINGLE], "", lw + 24, (W - 1) * TILE + TILE - (11 * TILE - 14), lx - 12, 11 * TILE - 14, (g) => loftPiece(g, lw));
+  // The props kit's dragon heads at the ridge's ends, looking out.
+  dragonHead(LOFT_CARVED, lx + 18, 11 * TILE - 13, -1);
+  dragonHead(LOFT_CARVED, lx + lw - 19, 11 * TILE - 13, 1);
 }
 
 /** The yard's ground and its fence; the museum's stepped gable at the far end, plaster over dressed stone as in the hall, its steps capped, its windows round-headed and deep in the wall (order 53). */
@@ -1101,10 +1509,8 @@ function halls(v: View) {
   if (seen(40 * TILE - 2, 45 * TILE + 2)) boathouse(40, 44);
   if (seen(56 * TILE - 2, 62 * TILE + 2)) boathouse(56, 61);
   wallPiece("fram hall", 68 * TILE, 0, 53 * TILE, FLOOR, framHall);
-  keptStrips("by-fram", 68 * TILE, 0, 53 * TILE, FLOOR, () => {
-    fram();
-    gjoa();
-  });
+  fram();
+  gjoa();
   hold();
   for (let x = 77 * TILE - 8 + 30; x < 98 * TILE + 4 - 30; x += 34) light(x + 1, (x < 89 * TILE ? 244 : 11 * TILE + 8) + 15, 3, 3);
   const g = FLOOR - 18;
@@ -1112,11 +1518,11 @@ function halls(v: View) {
   for (let xx = 124 * TILE + 20; xx < 124 * TILE + 30 * TILE - 20; xx += 28) light(xx, g - 44, 14, 20);
   wallPiece("ship hall", 157 * TILE - 2, TILE, 48 * TILE + 2, FLOOR - TILE, shipHall);
   drawAnswers(ROPES, v, "back");
-  keptStrips("by-ship", 157 * TILE - 2, TILE, 48 * TILE + 2, FLOOR - TILE, longship);
+  longship();
   for (let x = 157 * TILE + 30; x < 205 * TILE - 20; x += 96) light(x, 5 * TILE, 18, 40, "soft");
   const lx = LOFT[0] * TILE;
   const lw = (LOFT[1] - LOFT[0] + 1) * TILE;
-  keptStrips("by-loft", lx - 12, 11 * TILE - 14, lw + 26, (W - 1) * TILE + TILE - (11 * TILE - 14), loft);
+  loft();
   for (const wx of [lx + 24, lx + lw - 36]) light(wx, 11 * TILE + 46, 12, 10);
   for (const c of [221, 230]) if (seen(c * TILE - 6, c * TILE + 5 * TILE + 6)) storehouse(c);
   wallPiece("gable", 237 * TILE, 9 * TILE, (COLS - 237) * TILE, FLOOR - 9 * TILE, gableEnd);

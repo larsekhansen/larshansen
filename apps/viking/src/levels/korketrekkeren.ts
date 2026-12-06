@@ -20,7 +20,7 @@ import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
-import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, poolAlong, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
+import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
@@ -367,39 +367,102 @@ function spruces(factor: number, n: number, fade: number) {
 }
 
 /** Frognerseteren: the T-bane's last stop, the dark log restaurant with its carved dragon heads, the porch. */
+/**
+ * Frognerseteren at the top of the run (order 67: its log walls were bands four pixels high of two browns with a dark line, its warm
+ * windows squares with a bar, its roof eighteen rows of one shingle with a pale row every fourth, its balcony's rail bars; the carving
+ * orders 48 and 50 put on it stood on the plainest walls on the screen). Now one piece of the props kit, kept and copied while on the
+ * screen: the props kit's log wall, round tarred logs lit along their tops with the chinking between and the ends standing out at the
+ * corners; the windows framed in the carving's weathered wood, small panes warm with the afternoon inside, a sill; the roof in courses of
+ * round-ended shingles with snow lying along the ridge and caught on the courses, the eaves' snow as before; the balcony's floor and its
+ * rail of turned balusters in the carving's wood, its posts; the shed where the sledges are hired in lighter logs. The carved dragon
+ * heads, the barge board and the skis are the props kit's, over it, as before. Every top he and the kids stand on is where it was.
+ */
+/** Frognerseteren's tarred logs: the chinking, the underside, the face, the lit top, a weathered highlight. */
+const FROGNER_LOGS: Stuff = { name: "frognerseteren logs", ramp: [mix(K.logs, INK, 0.4), K.logs, mix(K.logs, K.logsLight, 0.6), K.logsLight, mix(K.logsLight, STONE.light, 0.22)] };
+/** The shed's lighter logs. */
+const SHED_LOGS: Stuff = { name: "shed logs", ramp: [mix(K.logs, INK, 0.25), mix(K.logs, K.logsLight, 0.5), K.logsLight, mix(K.logsLight, STONE.light, 0.3)] };
+/** Its shingles, dark. */
+const FROGNER_SHINGLE: Stuff = { name: "frognerseteren shingle", ramp: [mix(K.shingle, INK, 0.4), K.shingle, mix(K.shingle, STONE.light, 0.14), mix(K.shingle, STONE.light, 0.26)] };
+/** Its windows' glass, warm with the afternoon inside: the frame's shadow on it, the pane, a glint. */
+const FROGNER_GLASS: Stuff = { name: "frognerseteren glass", ramp: [mix(mix(P.sail, K.lantern, 0.5), K.logs, 0.35), mix(mix(P.sail, K.lantern, 0.5), K.logs, 0.15), mix(P.sail, K.lantern, 0.5)] };
+const FROGNER_X0 = 11 * TILE;
+const FROGNER_X1 = 28 * TILE;
+const FROGNER_TOP = TOP_ROW * TILE - 4 * TILE - 22;
+function frognerPiece(g: Grid) {
+  const gr = TOP_ROW * TILE;
+  const at = (x: number, y: number, c: string | null) => dot(g, x - (FROGNER_X0 - 10), y - FROGNER_TOP, c);
+  const C = (i: number) => tone(CARVED, i);
+  const S = (i: number) => tone(FROGNER_SHINGLE, i);
+  const ox = 10;
+  const oy = gr - 4 * TILE - FROGNER_TOP;
+  // The log walls, up to the roof.
+  logWall(g, FROGNER_LOGS, ox, oy, FROGNER_X1 - FROGNER_X0, 4 * TILE, 4, 3, 12);
+  // The windows: framed in the carving's wood, small panes of warm glass, a mullion and a transom, a sill, the shade under the head.
+  for (let x = FROGNER_X0 + 14; x < FROGNER_X1 - 14; x += 34) {
+    const y = gr - 54;
+    for (let r = -1; r < 13; r++)
+      for (let i = -1; i < 13; i++) {
+        const frame = r === -1 || r === 12 || i === -1 || i === 12 || i === 5 || r === 5;
+        const c = frame ? (r === -1 || i === -1 ? C(3) : i === 12 || r === 12 ? C(1) : C(2)) : r === 0 || i === 6 ? tone(FROGNER_GLASS, 0) : r === 1 || i === 7 ? tone(FROGNER_GLASS, 1) : tone(FROGNER_GLASS, 2);
+        at(x + i, y + r, c);
+      }
+    for (let i = -2; i < 14; i++) at(x + i, y + 13, C(3)), at(x + i, y + 14, C(0));
+  }
+  // The roof: courses of round-ended shingles from the eaves up, each row in by two pixels a side; snow along the ridge and caught on
+  // the courses; the eaves' snow.
+  const eaves = gr - 4 * TILE - 4;
+  shingles(g, FROGNER_SHINGLE, ox - 8, ox + FROGNER_X1 - FROGNER_X0 + 7, eaves - FROGNER_TOP, 18, 2, S(3));
+  for (let k = 0; k < 18; k++) {
+    const y = eaves - k;
+    const a = FROGNER_X0 - 8 + k * 2;
+    const b = FROGNER_X1 + 8 - k * 2;
+    for (let x = a; x < b; x++) {
+      if (k >= 16) at(x, y, k === 17 ? K.bank : mix(K.bank, K.slopeShade, 0.4));
+      else if (k % 4 === 0 && k > 0 && hash4(x >> 2, k, 3, 71) < 0.55) at(x, y, x - a < 3 ? K.bank : mix(K.bank, K.slopeShade, 0.25));
+    }
+  }
+  for (let k = 0; k < FROGNER_X1 - FROGNER_X0 + 16; k += 3) {
+    at(FROGNER_X0 - 8 + k, gr - 4 * TILE - 5, K.bank);
+    at(FROGNER_X0 - 7 + k, gr - 4 * TILE - 5, K.bank);
+    at(FROGNER_X0 - 8 + k, gr - 4 * TILE - 4, K.bank);
+    at(FROGNER_X0 - 7 + k, gr - 4 * TILE - 4, K.bank);
+  }
+  // The balcony along the first floor, where the boys stand: its floor lit along its edge, a rail of turned balusters on its posts.
+  const bal = gr - 2 * TILE;
+  for (let x = FROGNER_X0 + 8; x < FROGNER_X1 - 8; x++) {
+    at(x, bal - 3, C(3));
+    at(x, bal - 2, C(2));
+    at(x, bal - 1, C(0));
+    at(x, bal - 13, C(3));
+    at(x, bal - 12, C(1));
+  }
+  for (let x = FROGNER_X0 + 10; x < FROGNER_X1 - 10; x += 6)
+    for (let r = bal - 11; r < bal - 3; r++) {
+      const bulge = r === bal - 8 || r === bal - 7;
+      at(x, r, C(3));
+      at(x + 1, r, C(1));
+      if (bulge) at(x - 1, r, C(2)), at(x + 2, r, C(0));
+    }
+  for (let x = FROGNER_X0 + 12; x < FROGNER_X1 - 8; x += 40) for (let r = bal; r < gr; r++) at(x, r, C(3)), at(x + 1, r, C(2)), at(x + 2, r, C(0));
+  // The shed where the sledges are hired (its roof he can stand on), in lighter logs.
+  logWall(g, SHED_LOGS, 29 * TILE - (FROGNER_X0 - 10), gr - 2 * TILE - FROGNER_TOP, 3 * TILE, 2 * TILE, 4, 0, 13);
+}
 function frognerseteren(v: View) {
   tbaneDoor(v.doors.get("tbane"));
   const g = TOP_ROW * TILE;
-  const x0 = 11 * TILE;
-  const x1 = 28 * TILE;
+  const x0 = FROGNER_X0;
+  const x1 = FROGNER_X1;
   if (!seen(x0 - 12, 32 * TILE)) return;
-  // The log walls, up to the roof.
-  for (let y = g - 4 * TILE; y < g; y += 4) {
-    R(x0, y, x1 - x0, 4, (y >> 2) % 2 ? K.logs : K.logsLight);
-    R(x0, y + 3, x1 - x0, 1, mix(K.logs, INK, 0.3));
-  }
-  // Warm windows.
-  for (let x = x0 + 14; x < x1 - 14; x += 34) {
-    R(x, g - 54, 12, 12, mix(P.sail, K.lantern, 0.5));
-    R(x + 5, g - 54, 1, 12, K.logs);
-    light(x, g - 54, 12, 12);
-  }
-  // The roof: dark shingle over the top ledge, its ridge; a carved barge board along its eaves, and a dragon head at each end of the
-  // ridge (order 48: the dragon style that makes it Frognerseteren, where three rectangles a head were not seen).
-  for (let k = 0; k < 18; k++) R(x0 - 8 + k * 2, g - 4 * TILE - 4 - k, x1 - x0 + 16 - k * 4, 1, k % 4 === 0 ? mix(K.shingle, WHITE, 0.6) : K.shingle);
-  for (let k = 0; k < x1 - x0 + 16; k += 3) R(x0 - 8 + k, g - 4 * TILE - 5, 2, 2, K.bank);
+  prop("frognerseteren", [FROGNER_LOGS, SHED_LOGS, FROGNER_SHINGLE, FROGNER_GLASS, CARVED], "", 32 * TILE - (x0 - 10), g - FROGNER_TOP, x0 - 10, FROGNER_TOP, frognerPiece);
+  // Its warm windows' light after dark, as before.
+  for (let x = x0 + 14; x < x1 - 14; x += 34) light(x, g - 54, 12, 12);
+  // The carved barge board along its eaves, and a dragon head at each end of the ridge (order 48: the dragon style that makes it
+  // Frognerseteren); skis against the wall.
   bargeBoard(CARVED, x0 - 8, x1 + 8, g - 4 * TILE - 3);
   dragonHead(CARVED, x0 + 26, g - 4 * TILE - 21, -1);
   dragonHead(CARVED, x1 - 26, g - 4 * TILE - 21, 1);
   skis(SKI, x0 + 3, g);
-  // The balcony along the first floor, where the boys stand: its floor and its carved rail.
-  R(x0 + 8, g - 2 * TILE - 3, x1 - x0 - 16, 3, K.carved);
-  for (let x = x0 + 10; x < x1 - 10; x += 6) R(x, g - 2 * TILE - 12, 2, 9, mix(K.carved, INK, 0.2));
-  R(x0 + 8, g - 2 * TILE - 13, x1 - x0 - 16, 2, K.carved);
-  for (let x = x0 + 12; x < x1 - 8; x += 40) R(x, g - 2 * TILE, 3, 2 * TILE, K.carved);
-  // The shed where the sledges are hired (its roof he can stand on), sledges leaning on it.
-  R(29 * TILE, g - 2 * TILE, 3 * TILE, 2 * TILE, K.logsLight);
-  for (let y = g - 2 * TILE; y < g; y += 4) R(29 * TILE, y + 3, 3 * TILE, 1, K.logs);
+  // The hire sledges leaning on the shed.
   for (let k = 0; k < 3; k++) R(29 * TILE + 4 + k * 12, g - 18, 4, 18, k % 2 ? SLEDGE_WINE : K.sledgeWood);
 }
 

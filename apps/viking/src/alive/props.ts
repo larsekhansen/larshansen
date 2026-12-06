@@ -875,3 +875,64 @@ export function skis(s: Stuff, x: number, ground: number) {
     box(g, 8, 26, 3, 1, T(CAST, 1));
   });
 }
+
+// --- Log walls and shingles (order 67) ---------------------------------------------------------------------------------------------
+// Oslo's old timber, for any level that has it: the yard's storehouses at Bygdøy, Frognerseteren up the hill. Each paints into the
+// level's own piece (`prop`), in the level's own material.
+
+/**
+ * A wall of round logs laid one on another, as the old timber houses are built: each log `log` pixels deep, lit along its top and turning
+ * into shade toward its underside, the dark chinking between it and the next; a check along a log now and then, a knot; at each corner
+ * the logs' ends standing out `ends` pixels past the wall, each round end lit at its top left. Painted into a grid at (x, y), `w` wide
+ * between the corners, `h` high; `seed` keeps one wall's checks and knots apart from another's.
+ */
+export function logWall(g: Grid, s: Stuff, x: number, y: number, w: number, h: number, log = 5, ends = 3, seed = 0) {
+  const top = s.ramp.length - 1;
+  for (let r = 0; r < h; r++) {
+    const j = r % log;
+    const L = Math.floor(r / log);
+    for (let i = -ends; i < w + ends; i++) {
+      const end = i < 0 || i >= w;
+      if (end) {
+        // A log's end: round, its top corner cut, lit at its top left, its end grain in the face's tone, in shade at its foot.
+        const out = i < 0 ? -i - 1 : i - w;
+        if (j === log - 1) continue;
+        if (out === ends - 1 && (j === 0 || j === log - 2)) continue;
+        dot(g, x + i, y + r, j === 0 || out === ends - 1 ? T(s, top) : j === log - 2 ? T(s, 1) : T(s, 2));
+        continue;
+      }
+      let c = j === log - 1 ? T(s, 0) : j === 0 ? T(s, top) : j === log - 2 ? T(s, 1) : T(s, 2);
+      if (j > 0 && j < log - 2) {
+        // A check along the log, a short dark line; a knot, dark with a lit rim over it.
+        if (hash(seed, L, i >> 3, 167) < 0.14 && i % 8 > 1 && i % 8 < 7) c = T(s, 1);
+        if (hash(seed, L, i >> 4, 168) < 0.08 && i % 16 === 9) c = T(s, 0);
+      }
+      dot(g, x + i, y + r, c);
+    }
+  }
+}
+
+/**
+ * A roof of shingles from its eaves at row `eaves` up `rows` rows, its eaves running from `left` to `right` and each row in from the one
+ * under it by `slope` pixels a side (0 for a wall of shingles): courses of round-ended shingles three rows deep, each overlapping the one
+ * under it and set half a shingle over, the left verge lit and the right in shade. `under` is drawn at the verges' edge (a barge board's
+ * tone) if given.
+ */
+export function shingles(g: Grid, s: Stuff, left: number, right: number, eaves: number, rows: number, slope = 1, under?: string) {
+  for (let k = 0; k < rows; k++) {
+    const a = left + Math.floor(k * slope);
+    const b = right - Math.floor(k * slope);
+    const course = Math.floor(k / 3);
+    const within = k % 3;
+    for (let i = a; i <= b; i++) {
+      const sx = (i + (course % 2) * 2) % 4;
+      let n = within === 0 ? (sx === 0 ? 0 : sx === 2 ? 2 : 1) : within === 1 ? (sx === 0 ? 1 : 2) : sx === 0 ? 0 : 1;
+      if (i - a < 6 && n > 0) n++;
+      else if (b - i < 6 && n > 0) n--;
+      let c = T(s, Math.max(0, Math.min(s.ramp.length - 1, n)));
+      if (i === a) c = under ?? T(s, s.ramp.length - 1);
+      else if (i === b) c = T(s, 0);
+      dot(g, i, eaves - k, c);
+    }
+  }
+}

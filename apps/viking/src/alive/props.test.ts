@@ -9,6 +9,7 @@ import * as V from "@larshansen/pixelkit/swatches/park";
 import * as METRO from "@larshansen/pixelkit/swatches/metro";
 import * as SITE from "@larshansen/pixelkit/swatches/site";
 import * as K from "@larshansen/pixelkit/swatches/sledge";
+import * as M from "@larshansen/pixelkit/swatches/museum";
 import { BUILT, loadLevel } from "../levels/index";
 import { areaRecorder, deltaE, levelPaint, parseColour } from "../render/fields";
 import { target } from "@larshansen/pixelkit/paint";
@@ -31,15 +32,15 @@ const EXPECTED: Record<string, string[]> = {
   slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand", "storting", "theatre", "university", "statue"],
   holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box"],
   akerselva: ["log", "station hall", "workshop", "chimney", "dam", "silo", "weaving mill", "smithy", "anvil", "footbridge", "arch bridge", "flume", "chain bridge", "wooden house"],
-  ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant", "trestle", "gate leg"],
+  ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant", "trestle", "gate leg", "wooden house"],
   nabolaget: ["lamp old", "plank wall", "rail bars", "post", "tram"],
-  vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant", "rose bed", "hedge"],
-  bygdoy: ["boathouse"],
-  korketrekkeren: ["light pole", "shelter"],
+  vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant", "rose bed", "hedge", "wheel of life"],
+  bygdoy: ["boathouse", "harbour kiosk", "bollard", "bygdoy ferry", "fram", "gjoa", "balsa raft", "reed boat", "oseberg ship", "loft", "storehouse"],
+  korketrekkeren: ["light pole", "shelter", "frognerseteren"],
   bjorvika: ["site fence", "container"],
   stortinget: ["train"],
-  gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship"],
-  ostensjovannet: ["nest rock"]
+  gamlebyen: ["lamp old", "market hall", "market stall", "dragon head", "longship", "church ruin"],
+  ostensjovannet: ["nest rock", "bird hide"]
 };
 
 /**
@@ -52,6 +53,8 @@ const tar = [PAINT.tar, mix(PAINT.tar, INK, 0.35), mix(PAINT.tar, INK, 0.5), mix
 const lamp = [METAL.lampPost, METAL.lampHat, METAL.lampGlass];
 /** The blue tram as it was drawn a column at a time before order 31 (Ekeberg's and Vålerenga's): its body, skirt, roof's edge and lamp-yellow windows. */
 const tram = [TRAM.body, TRAM.skirt, mix(TRAM.body, WHITE, 0.3), LAMP];
+/** Bygdøy's ships, rafts, storehouses, ferry and kiosk as order 67 found them, drawn flat. */
+const OLD_BYGDOY = [M.oak, M.oakLight, M.oakDark, P.sail, M.framTrim, P.woodDark, P.wood, M.framHull, M.framHullLight, mix(M.framTrim, WHITE, 0.5), mix(GLASS.pane, P.sail, 0.4), M.balsa, M.balsaDark, mix(M.balsa, WHITE, 0.4), M.bamboo, M.reed, M.reedDark, mix(M.reed, WHITE, 0.3), M.rope, P.sailStripe, M.tar, M.tarLight, M.turf, PAINT.ferryWhite, PAINT.ferryShade, mix(P.grassDark, INK, 0.2), METAL.lampPost, METAL.lampHat];
 const OLD: Record<string, string[]> = {
   langkaia: [PAINT.red, PAINT.redLine, PAINT.ochre, PAINT.ochreLine, PAINT.trim, ...tar, mix(P.woodDark, WHITE, 0.15), FACADE.marbleWall, WHITE, FACADE.marbleSeam, METAL.rail, P.wood, mix(P.wood, WHITE, 0.3)],
   akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3)],
@@ -77,8 +80,12 @@ const OLD: Record<string, string[]> = {
   vigelandsparken: [V.iron, mix(P.sail, WHITE, 0.3), P.sailStripe, V.granite, V.graniteLight, V.graniteShade],
   // Bygdøy's boathouses as they were drawn flat before order 53: red boards, their joints, the white trim, the dark door and the boat's
   // bow in it, the gable's red and the window's glass.
-  bygdoy: [PAINT.red, PAINT.redLine, PAINT.trim, mix(P.woodDark, INK, 0.3), mix(P.wood, INK, 0.2), ROOF.red, GLASS.pane],
-  korketrekkeren: [METAL.lampPost, INK, K.lantern],
+  // Since order 67 with its ships, rafts, storehouses, ferry and kiosk as they were drawn flat before (the ship's oak and its shields'
+  // cream and yellow, Fram's black, her yellow rail and its pale moulding, the balsa, bamboo and reed, the sail's cream, the tar, the
+  // ferry's white and band, the kiosk's green): the balsa, the reed and Fram's yellow were always 6.7 to 9.5 from his skin.
+  bygdoy: [PAINT.red, PAINT.redLine, PAINT.trim, mix(P.woodDark, INK, 0.3), mix(P.wood, INK, 0.2), ROOF.red, GLASS.pane, ...OLD_BYGDOY],
+  // Since order 67 with Frognerseteren as it was drawn flat before: its windows' warm glass (5.7 from a coin's gold, as it always was).
+  korketrekkeren: [METAL.lampPost, INK, K.lantern, mix(P.sail, K.lantern, 0.5)],
   bjorvika: [SITE.fence, WHITE, mix(SITE.fence, SITE.shore, 0.25), SITE.graniteDark, SITE.hut, SITE.hutDark, SITE.hutLight],
   gamlebyen: [METAL.lampPost],
   // The nest rocks as they were before order 51: three grey trapezoids, a darker line every nine rows, a pale band on top.
