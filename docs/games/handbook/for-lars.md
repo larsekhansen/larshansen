@@ -224,7 +224,7 @@ before it leaps (40).
 
 **Ekeberg** (evening)
 Look at: the eight sculptures and the restaurant
-(51); long grass, a blackbird in the steel ring (55);
+(51); long grass, a blackbird by the steel ring (55, 65);
 a gust's streaks and leaves (40); the fjord below the
 viewpoint (46).
 - Sculptures in a park, none a real artwork? (51)
@@ -339,6 +339,8 @@ water mirror (46); the stop's glow on the map (30).
   (60; it read as standing in the water upright):
   standing on something now? (60)
   https://larshansen.dev/viking/?debug&level=encore&x=320
+- On its side, the faces step aside once if you jump into them: better than you over them? (65)
+  https://larshansen.dev/viking/?debug&level=encore&auto&steps=1081
 To hear the tune at once:
 https://larshansen.dev/viking/?debug&told&level=encore&music=band#encore
 

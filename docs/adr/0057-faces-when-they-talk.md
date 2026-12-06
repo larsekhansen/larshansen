@@ -135,3 +135,27 @@ page, where the portrait is larger). Now the panel keeps clear of every card ove
 where neither is clear it is not drawn until the card goes (the card after a level says the raven's last line itself; the level list
 holds the game still, so the line is there again when it closes). No word changed and none is said at another time. Held by
 `packages/maze/src/talk.test.ts` (never under a card at four sizes and every notch).
+
+## Amended 6 December 2026 by order 65: the encore's panel keeps clear of him, moving once a line
+
+Order 60's census of every word on the screen found that on a phone on its side he could jump into the room under the bar the panel kept
+for a line ("Careful. That jacket was rented.", at 667 x 375 and 844 x 390); this record had chosen that the panel keeps the room it found,
+"so it does not jump when he does". Now it takes order 60's rule for bubbles (`render/say.ts`), within this record's other rules
+(`placePanel` in `apps/viking/src/render/talk.ts`):
+- **A line's first frame** takes the first place clear of him (a gap of six pixels round his box, as from the pad and the bar), in this
+  record's order: under the floor across or between the pad's controls, under the bar, each with both portraits at 56 art pixels, at 48,
+  the speaker's alone; and since this order the same at the room's left end and at its right end. Where none is clear of him, the first.
+- **While the line shows** it keeps that room with its portraits as large as fit there, as before; where it was put somewhere for him it
+  keeps that very place.
+- **If he comes into it**, it moves once to the first other place clear of him and keeps that place to the line's end: never back and
+  forth, one move a line. Where there is none, or it has moved already, it stays and he is drawn over it (the page draws him after the
+  panel on the words' canvas, as it always did).
+- The page hands the encore's art its view each frame; the panel reads where he is from it (`show.him` in `levels/encore.ts`), so the first
+  script is unchanged by it. No word changed and none is said at another time; upright nothing moves (the panel is under the floor, where he
+  never is).
+- **Held by** `apps/viking/src/game/frame.test.ts`, whose walk now plays the encore to its end (every rune held): at every step a line in
+  his own voice is up, at 360 x 640 and 390 x 844 upright and 667 x 375 and 844 x 390 on its side, with a notch and without, both
+  languages, the panel lies over him only where it has moved once already in that line or no place clear of him was there, and it moves to
+  another room at most once a line. `PLANT=stay` (the room kept, him not asked, the rule before) fails at step 1075 on its side, where the
+  census found it. `render/talk.test.ts` holds the rule on a made-up screen (once, never back, he drawn over it where there is nowhere).
+- **Off**: `placePanel` handed no box for him (`null`) is this record's rule before order 65.

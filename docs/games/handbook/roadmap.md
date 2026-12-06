@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 5 December 2026: order 64 reviewed, merged and live (PR #112).
+As of 6 December 2026: order 65 built on branch `loose-ends`, waiting for the planner's review; order 64 live (PR #112).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -8,16 +8,25 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 | | |
 |---|---|
-| Date | 5 December 2026 |
+| Date | 6 December 2026 |
 | Last live | Order 64, the mound walked, PR #112 (reviewed and merged on 5 December); before it orders 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 65, loose ends nobody is waiting for, on branch `loose-ends` (built 5 and 6 December), for the planner's review |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 7 % used when order 64 was reviewed on 5 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Order 65, loose ends nobody is waiting for (`orders/65-loose-ends.md`; branch `loose-ends`, not pushed; every item with its
+measures in `apps/viking/tools/review/o65/after.md`): in the mound the help line does not show while a card or the level list is
+up, in both pages (its ends peeped out round the list on its side); the encore's talk panel keeps clear of him by order 60's rule
+for bubbles, moving once a line, else he is drawn over it (ADR 0057 amended); held by the suite now, each shown to fail on a
+planted fault: what lies over a target and every card's buttons (the bar's model and a card's model), Ekeberg's fjord upright (the
+far rule on the upright frames), signs' boards, checkpoints' flags and cannons in the resting rule (ADR 0051 amended; three birds
+and Slottet's crowd moved by drawing); the map's pieces and the mound's ground on the page of every figure (six new sheets); the
+mound's four things left at 2 looked at again in place and kept, each with why; the frame test's seconds in company found and
+the reduced-motion test's second looked at (`after.md`, item 5). Lars has not played: no route, box, speed, timing, heart, coin,
+door, enemy or word changed.
 
 ## Next
 
@@ -41,16 +50,10 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Lars: Akerselva's trees by a fall (out from behind its edge; the bank above barer): `o64/after.md`
 - Lars: the card after a level repeats the raven's line beside it; one to go?: `o64/walk.md`
 - Nobody: the run's row break upright during a level, two gaps of 6 px, kept: `o62/after.md`
-- Nobody: what lies over a target only the census measures, not the suite: `o62/after.md`
-- Nobody: the cards measured by the census only, not by the bar's model: `o62/after.md`
 - Nobody: the map's bar at 360 x 640 is 27 % of the screen, 34 % with a notch: `o61/after.md`
 - Nobody: a card's bar upright under 390 px as it was (no room beside the name): `o61/after.md`
-- Nobody: on its side the encore's talk panel keeps its room; he can jump into it: `o60/after.md`
 - Nobody: at 2, the night skies, the Scream sky, Korketrekkeren's run, a grey cover: `o58/after.md`
 - Nobody: at 2, Akerselva's Grefsenkollen behind the hall at the start: `o58/after.md`
-- Nobody: at 2 in the mound, a wall's groove, the seat, the entrance, the pit: `o57/after.md`
-- Nobody: the map's pieces are not on the page of every figure: `o57/after.md`
-- Nobody: signs, checkpoints' flags and cannons not in the resting rule (by eye): `o56/after.md`
 - Nobody: the reduced-motion test a second slower in the suite, the frame test 7 s: `o56/after.md`
 - Nobody: no answer at Stortinget, Bjørvika or the encore, each with why: `o55/after.md`
 - Nobody: Østensjøvannet's quiet stretch (the island, 37 columns): `o55/after.md`
@@ -61,13 +64,11 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Nobody: Frognerseteren's dragon heads behind the bar on its side (the camera's): `o50/after.md`
 - Nobody: Vigelandsparken's statues and the Scream sky left by their ideas: `o49/after.md`
 - Nobody: the bosses' words a narrator's, no talk panel; the raven's has no listener: `o47/after.md`
-- Nobody: Ekeberg's fjord, drawn only upright, held by no test: `o46/after.md`
 - Nobody: Sagene and Kampen kirke glimpsed; Bygdøy's far view through one gap: `o44/after.md`
 - Nobody: the far hills and shore Langkaia shares with four levels and the map: `o44/after.md`
 - Nobody: a lean of the glamour per level, not per kind: `history.md` (order 27)
 - Nobody: the first script's next candidates (the maze's glue, the bubbles' placing): `o42/after.md`
 - Nobody: the page of every figure and LEVELS.html, not republished: `resources.md`
-- Nobody: on its side the help line's ends peep out round the mound's level list: `o64/walk.md`
 
 ## After that: ideas in rough order of value
 

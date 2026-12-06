@@ -719,6 +719,24 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   sharp canvas reaches up to an art pixel past its right and bottom, and its top is under the bar. A curse's frame "round the whole view"
   showed only its left side for 28 orders. *Draw what belongs at the screen's edges at the stage's own size, and look at the edges.*
 
+- **A board sized by its words is twice as wide on a phone** (order 65): a sign's board is its words' width in art pixels and 8, and on a
+  phone the words are 11 CSS pixels at about a third more CSS pixels to an art pixel, where a desktop draws them at 17 at four: the same
+  board is about twice as wide in the level on a phone. Birds placed beside boards by eye in desktop pictures (orders 55, 56) sat behind
+  them on a phone: Ekeberg's blackbird wholly. *Measure what is sized by its words at the phone's own scale, in the widest font.*
+- **A test slow in company may be no one part of what came before and no heap it left** (order 65): the frame test's walk took twice as
+  long after the reduced-motion test as alone; after each of that test's parts alone it took no longer, and after a probe that kept a
+  heap as large as the test leaves it took no longer either. What the two share (the play, the bot, the camera's rule) had been through
+  all of it. In a worker the walk is as fast as alone. *Time a slow test after each part of the one before it and after a probe of its
+  heap; when neither does it, give it a worker.*
+- **A stepped page's first frame decides what a phone's never would** (order 65): the talk panel kept the very place it found, and a
+  stepped page draws once with its camera framed before the pad's room, then again with it: the first frame's short room left the
+  portraits at 48 where a phone shows 56. Keeping the room and letting the portraits be as large as fit there, as order 47 did, until a
+  place is chosen for a reason (him), took it out. *Keep what a frame decides only where it decided it for a reason.*
+- **A model is believed once it gives the census's own numbers back** (order 65): the bar's model, taught the rune slots that lie over
+  the links and the sound, gave order 62's census its 35 px for order 61's wrap on its side and its 36 px for the runes before order 62
+  lowered them, but 46 for the sound at 360 x 640 where the census had 44: the sound is hit as a disc, and counting its chord gave 44.3.
+  *Check a model against the measure it stands for at the faults that measure found, not only where all is well.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

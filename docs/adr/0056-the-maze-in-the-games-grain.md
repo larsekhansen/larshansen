@@ -125,3 +125,12 @@ the header's foot. Not drawn with reduced motion, as before. Order 64 walked the
 and the mound inside the viking page at the same places (`apps/viking/tools/review/o64/walk.md`); where the two pages differ, each
 difference is one this record and its amendments chose (the view's width, the bar, the lines for the page without the fjord, the
 finish card). The rules did not change: the maze's runs and ghosts are identical with `origin/main`'s.
+
+## Amended 6 December 2026 by order 65: no help line under a card
+
+Order 64's walk found that before his first move the level list stands over the help line, and on a phone on its side the line's two ends
+peeped out round the list ("Dra" and "ds."), in both pages. While a card is up (the level list, the card after a level, the maze's own
+page's finish card) the help line does not show; it is back as it was when the card goes. One rule in each page's stylesheet (`:has`, the
+stage holding a card that is not hidden; in the viking page only in the mound): no control moves, no word changes, the line still goes at
+his first move. A browser without `:has` shows the line as before.
+
