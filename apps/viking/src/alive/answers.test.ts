@@ -450,4 +450,72 @@ describe("what answers him (order 54)", () => {
     // Every bird and water bird and every flag the crowd can lift: none was missed.
     expect(rests).toBeGreaterThan(100);
   });
+
+  test("no level's quietest stretch is longer than it is held, nothing answering him and nothing else alive there (order 66)", async () => {
+    const found: string[] = [];
+    for (const [name, q] of await quiet()) {
+      const held = QUIET[name];
+      if (held === undefined) found.push(`${name}: its quietest stretch is not held (${q.longest.len} columns, ${q.longest.from} to ${q.longest.to})`);
+      else if (q.longest.len > held) found.push(`${name}: its quietest stretch is ${q.longest.len} columns (${q.longest.from} to ${q.longest.to}), held at ${held}`);
+    }
+    expect(found).toEqual([]);
+    expect([...(await quiet()).keys()].sort()).toEqual(Object.keys(QUIET).sort());
+  }, 60_000);
 });
+
+/**
+ * Each level's and the encore's quietest stretch along its route (order 66, `alive/quiet.ts`), in tile columns: the longest run of the
+ * route's columns where nothing answers him and nothing else is alive (no answer, nothing on the street that lives by itself or is lit
+ * after dark, no enemy, sheep, troll, boss or thing thrown at any step of the route, no snow falling). It may not grow: an answer taken
+ * out, or anything alive, lengthens a stretch. `apps/viking/tools/review/o66/before.md` has the count before order 66, `after.md` after.
+ */
+const QUIET: Record<string, number> = {
+  langkaia: 23,
+  akershus: 25,
+  radhuset: 14,
+  slottet: 10,
+  holmenkollen: 0,
+  akerselva: 6,
+  nordmarka: 12,
+  stortinget: 8,
+  ekeberg: 11,
+  nabolaget: 0,
+  bygdoy: 12,
+  vigelandsparken: 18,
+  korketrekkeren: 40,
+  ostensjovannet: 11,
+  bjorvika: 12,
+  gamlebyen: 10,
+  encore: 4
+};
+
+/**
+ * Every level's count, in workers side by side (`quiet.worker.ts`): it draws each level whole through stand-in canvases, which on this
+ * thread would leave the files after it slower (orders 56 and 65). The costliest first.
+ */
+const quietFound = new Map<string, { walk: [number, number]; longest: { from: number; to: number; len: number } }>();
+async function quiet() {
+  if (quietFound.size) return quietFound;
+  const first = ["slottet", "akerselva", "langkaia", "bygdoy", "bjorvika", "akershus"];
+  const queue = [...first, ...Object.keys(QUIET).filter((id) => !first.includes(id))];
+  // Two side by side: four were slower on the Pi's four cores than two (each worker loads the game, and they share the memory's bandwidth).
+  const n = Math.min(2, navigator.hardwareConcurrency || 2, queue.length);
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      const w = new Worker(new URL("./quiet.worker.ts", import.meta.url).href);
+      try {
+        for (let name = queue.shift(); name; name = queue.shift()) {
+          const got = await new Promise<{ walk: [number, number]; longest: { from: number; to: number; len: number } }>((done, fail) => {
+            w.onmessage = (e: MessageEvent<{ walk: [number, number]; longest: { from: number; to: number; len: number } }>) => done(e.data);
+            w.onerror = (e) => fail(e);
+            w.postMessage({ name });
+          });
+          quietFound.set(name, got);
+        }
+      } finally {
+        w.terminate();
+      }
+    })
+  );
+  return quietFound;
+}
