@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 66: the quiet places
+
+Order 66, the quiet places (`orders/66-quiet-places.md`; reviewed, merged and live, PR #114; `apps/viking/tools/review/o66/before.md`, `after.md`). Every level's quietest stretch counted along its route, with
+the order's enemies, play and weather counted as alive (`alive/quiet.ts`), and held by the answers test (`QUIET`, a number a level, in
+two workers; shown to fail when an answer is taken out). The top eight by the count, a row a level: Korketrekkeren 40 columns (a dipper
+on the old bridge's stump at the gap: 33 after, the low branches), Akershus 25 (eiders between the battery's piers: 24, the keep's top),
+Langkaia 23 (two white wagtails on the quay under the Opera, from feel's file: 13), Bygdøy 12 (two fieldfares in the yard: 11);
+Vigelandsparken's steps, Rådhuset's passage, Nordmarka's forest floor and Bjørvika's floor kept with why, and Stortinget's ticket hall
+again. Østensjøvannet's island is not quiet with its nesting gulls and coot counted. Akerselva's Grefsenkollen reads as a wooded hill
+where it shows and is kept. Five new birds of the props kit, of no kind the invaders glam; four new figure sheets; three lines in
+`for-lars.md`. No word, route, box or timing changed; LEVELS.html's pictures byte-identical. Run files 17 of 17 and the maze's runs identical, the front
+page 28 of 28, the first script 56,050 bytes (3 more: hashed names), the viking suite 244.55 and 249.95 s against `origin/main`'s 246.87
+and 246.42 s the same hour, 588 tests.
+
+What it left: `apps/viking/tools/review/o66/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 65: loose ends nobody is waiting for
 
 Order 65, loose ends nobody is waiting for (`orders/65-loose-ends.md`; reviewed, merged and live, PR #113; every item with its measures in `apps/viking/tools/review/o65/after.md`): in the mound the
