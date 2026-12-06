@@ -26,7 +26,9 @@ Langkaia 23 (two white wagtails on the quay under the Opera, from feel's file: 1
 Vigelandsparken's steps, Rådhuset's passage, Nordmarka's forest floor and Bjørvika's floor kept with why, and Stortinget's ticket hall
 again. Østensjøvannet's island is not quiet with its nesting gulls and coot counted. Akerselva's Grefsenkollen reads as a wooded hill
 where it shows and is kept. Five new birds of the props kit, of no kind the invaders glam; four new figure sheets; three lines in
-`for-lars.md`. No word, route, box or timing changed; LEVELS.html's pictures byte-identical. SUITE
+`for-lars.md`. No word, route, box or timing changed; LEVELS.html's pictures byte-identical. Run files 17 of 17 and the maze's runs identical, the front
+page 28 of 28, the first script 56,050 bytes (3 more: hashed names), the viking suite 244.55 and 249.95 s against `origin/main`'s 246.87
+and 246.42 s the same hour, 588 tests.
 
 ## Next
 
@@ -130,7 +132,8 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   every level should share a walk or a recorder already made (`render/fields.ts`: `areaRecorder`,
   `ANY_METHOD`). Since order 65 the frame test's walk runs in workers (after the reduced-motion
   test it took twice as long on the suite's thread: 18.4 s in the suite, 10.0 now); order 65's
-  runs: the branch 247.29 and 246.00 s, `origin/main` 255.88 and 254.82 s, 587 tests.
+  runs: the branch 247.29 and 246.00 s, `origin/main` 255.88 and 254.82 s, 587 tests. Order 66's, with the quiet count in two workers: the
+  branch 244.55 and 249.95 s, `origin/main` 246.87 and 246.42 s, 588 tests.
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).
