@@ -118,7 +118,8 @@ and hares are glammed somewhere (`look:` in the levels), so a new bird is one of
   stump of the old bridge at the gap's far lip, that flies off ahead of the sledge.
 - **Akershus's harbour**: a pair of eiders (ærfugl, the fjord's own duck round the fortress and the islands) on the water between the
   piers, that paddle off as he flies over.
-- **Langkaia's quay**: a white wagtail (linerle, the bird that runs ahead along a quay's edge), that flies off as he comes down the quay.
+- **Langkaia's quay**: white wagtails (linerle, the bird that runs ahead along a quay's edge), that fly off as he comes down the quay;
+  from feel's file, as its gulls are (the first script's level).
 - **Bygdøy's yard**: a pair of fieldfares (gråtrost, the farmyard's and the lawn's thrush) on the grass by the storehouse.
 - **Vigelandsparken's steps**: none fits: a skilling on every step and the ring-throwers over them; a bird there would stand by a coin or
   under a throw.

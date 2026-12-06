@@ -470,19 +470,24 @@ describe("what answers him (order 54)", () => {
  * out, or anything alive, lengthens a stretch. `apps/viking/tools/review/o66/before.md` has the count before order 66, `after.md` after.
  */
 const QUIET: Record<string, number> = {
-  langkaia: 23,
-  akershus: 25,
+  // Order 66: two wagtails on the quay under the Opera (23 before, 14 to 36); the quay by the bench past the pontoons.
+  langkaia: 13,
+  // Order 66: eiders between the battery's piers (25 before, 165 to 189); the keep's top.
+  akershus: 24,
   radhuset: 14,
   slottet: 10,
+  // Its own sky snows all along.
   holmenkollen: 0,
   akerselva: 6,
   nordmarka: 12,
   stortinget: 8,
   ekeberg: 11,
   nabolaget: 0,
-  bygdoy: 12,
+  // Order 66: fieldfares in the yard (12 before, 232 to 243); the beach's end into Fram's hall.
+  bygdoy: 11,
   vigelandsparken: 18,
-  korketrekkeren: 40,
+  // Order 66: a dipper on the old bridge's stump at the gap (40 before, 157 to 196); the low branches, where nothing may answer.
+  korketrekkeren: 33,
   ostensjovannet: 11,
   bjorvika: 12,
   gamlebyen: 10,
