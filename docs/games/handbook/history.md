@@ -10,6 +10,21 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 68: the next look
+
+Order 68, the next look (`orders/68-the-next-look.md`; branch `next-look`, not pushed; built on 6 December 2026 and waiting for the
+planner's review; what was done and its measures in `apps/viking/tools/review/o68/after.md`, Rådhuset's look first in `o68/before.md`).
+Drawing and tests only; no route, box, speed, timing, heart, coin, door, enemy placement or word changed. Rådhuset looked at as one place
+and its five plainest redrawn as pieces of the props kit: the island ferry (its own boat, not Bygdøy's), the towers' 104 windows in their
+reveals, the granite relief over the passage and the painted wooden frieze along the middle building (invented figures, sculpted), the
+passage itself. Vigelandsparken's Monolith a column of bodies climbing (its floating tip joined). Holmenkollen's lift shaft and cage, its
+station's shelter roof and the snow cave; Akershus's copper spire and well; the fortress guard's coat (buttons, folds, buckle, hem; his
+box, frames and beat as they were); Ekeberg's quarry faces in their beds and joints; the rocking decks planked as their hulls. The
+palette, warning and reduced-motion tests' drawing in workers, what each asserts unchanged (each fails on a planted fault). Nothing in
+"Next" was this order's to close; what it leaves is in `o68/after.md`, item 5.
+
+What it left: `apps/viking/tools/review/o68/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 67: the plainest things, again
 
 Order 67, the plainest things again (`orders/67-the-plainest-again.md`; reviewed, merged and live, PR #115): everything drawn marked again by order 51's method, fifteen rounds after it (`apps/viking/tools/review/o67/before.md`),
