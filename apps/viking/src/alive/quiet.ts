@@ -218,6 +218,9 @@ export function quietOf(def: LevelDef, route: Move[], whole = false): Quiet {
       const d = a.length >= 8 ? 4 : 0;
       const w = a.length >= 8 ? a[6] : a.length >= 4 ? a[2] : ((src as { width?: number })?.width ?? 1);
       add(a[d], w, mix(2, canvases.get(src) ?? -1, this.globalAlpha, ...a));
+    },
+    fillText(this: { globalAlpha: number }, text: string, x: number, y: number) {
+      add(x, 8, mix(3, styleId(text), styleId(style), this.globalAlpha, x, y));
     }
   };
   Object.setPrototypeOf(rec, ANY_METHOD);
