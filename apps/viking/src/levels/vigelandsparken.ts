@@ -770,39 +770,154 @@ const ANSWERS = answers("vigelandsparken", [
   )
 ]);
 
-/** The Monolith: one column of granite, a hundred and twenty-one figures climbing it, on its steps. */
-function monolith() {
-  const cx = 175 * TILE + 8;
-  const top = FLOOR - 9 * TILE;
-  const w = 26;
-  // Its steps.
-  for (let k = 0; k < 3; k++) R(cx - 36 + k * 6, FLOOR - 4 - k * 4, 72 - k * 12, 4, k % 2 ? V.graniteShade : V.granite);
-  // The column, narrowing a little, its tip rounded.
-  for (let y = top; y < FLOOR - 12; y++) {
-    const half = Math.round(w / 2 - (FLOOR - y) / 60);
-    R(cx - half, y, half * 2, 1, V.granite);
-    R(cx - half, y, 2, 1, V.graniteLight);
-    R(cx + half - 2, y, 2, 1, V.graniteShade);
-  }
-  for (let k = 0; k < 6; k++) R(cx - 8 + k, top - 6 + Math.abs(k - 3), 16 - k * 2, 1, V.graniteLight);
-  // Under each of the figures he climbs, the body it belongs to: lying out from the column, head out.
-  for (const [c0, c1, r] of [[171, 174, W - 2], [176, 179, W - 4], [171, 174, W - 6], [176, 180, W - 8]] as const) {
-    const y = r * TILE + 4;
-    const left = c0 < 175;
-    const x0 = c0 * TILE;
-    const x1 = (c1 + 1) * TILE;
-    R(x0 + 2, y, x1 - x0 - 4, 4, V.graniteShade);
-    R(left ? x0 + 1 : x1 - 6, y - 1, 5, 5, V.granite);
-    R(left ? x0 + 2 : x1 - 5, y, 2, 2, V.graniteDark);
-    for (let k = 6; k < x1 - x0 - 8; k += 7) R(x0 + k, y + 4, 2, 4, V.graniteShade);
-  }
-  // The figures in it: bodies over bodies, heads and limbs in shade.
-  for (let y = top + 4, i = 0; y < FLOOR - 16; y += 9, i++)
-    for (let k = 0; k < 4; k++) {
-      const fx = cx - 11 + k * 6 + (i % 2) * 3;
-      R(fx, y, 3, 3, V.graniteShade);
-      R(fx + 1, y + 3, 2, 5, mix(V.granite, V.graniteShade, 0.5));
+/**
+ * The Monolith (order 68; it was a column of granite in rows lit at its left, its figures 3 x 3 squares with a stroke under each, and under
+ * each of the ledges up its side a bar with a square for a head). One piece of the props kit, copied: the column's outline, its height and
+ * every ledge he stands on to the pixel, and in it a column of bodies climbing and holding on to one another, each with its head, its back,
+ * its arms reaching up to the one above and its legs braced on the one below, rounded, lit from the top left where it stands proud of the
+ * mass behind it and in shade where it turns away, the crevices between them dark; the bodies smaller toward the top, children at the tip;
+ * under each ledge a figure lying out from the column with its head at the ledge's end and an arm hanging; its plinth and its three steps in
+ * dressed granite, each step's tread lit and its riser jointed. In the park's granite (as the Wheel of Life, order 67). Still.
+ */
+const MONO_GRANITE: Stuff = { name: "monolith granite", ramp: [V.graniteDark, V.graniteShade, V.granite, V.graniteLight, mix(V.graniteLight, WHITE, 0.25)] };
+/** The piece's box: from the first ledge's column to past the last, from the column's tip to the floor. */
+const MONO = { x: 171 * TILE, y: FLOOR - 9 * TILE - 6, w: 10 * TILE, h: 9 * TILE + 6 };
+/** The ledges up its side (the map's `=`), each with the figure lying under it. */
+const MONO_LEDGES = [
+  [171, 174, W - 2],
+  [176, 179, W - 4],
+  [171, 174, W - 6],
+  [176, 180, W - 8]
+] as const;
+function monolithPiece(g: Grid) {
+  const { w, h } = MONO;
+  const cx = 175 * TILE + 8 - MONO.x;
+  const top = 6;
+  const floor = h;
+  const T = (i: number) => tone(MONO_GRANITE, i);
+  // The outline as it was drawn: the column, narrowing a little to its top; its rounded tip over it (which stood two rows clear of
+  // the column, a cap in the air, since the level was built: joined now, the same width a row as the rows round it); the steps.
+  const colHalf = (y: number) => Math.round(13 - (floor - y) / 60);
+  const TIP = [5, 6, 7, 8, 9, 10];
+  const inColumn = (x: number, y: number) => {
+    if (y >= top && y < floor - 12) return x >= cx - colHalf(y) && x < cx + colHalf(y);
+    if (y >= 0 && y < top) return x >= cx - TIP[y] && x < cx + TIP[y];
+    return false;
+  };
+  // Each pixel's body: 0 the mass behind, a body's number, -1 outside. Bodies are laid back to front; a later one is in front.
+  const id = new Int16Array(w * h).fill(-1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inColumn(x, y)) id[y * w + x] = 0;
+  let next = 1;
+  /** A stroke from (x0, y0) to (x1, y1), `t` pixels thick across it. */
+  const stroke = (s: ReturnType<typeof silhouette>, x0: number, y0: number, x1: number, y1: number, t: number) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let k = 0; k <= n; k++) {
+      const x = x0 + ((x1 - x0) * k) / n;
+      const y = y0 + ((y1 - y0) * k) / n;
+      for (let a = 0; a < t; a++) for (let b = 0; b < t; b++) s.set(x - (t - 1) / 2 + a, y - (t - 1) / 2 + b);
     }
+  };
+  const lay = (draw: (s: ReturnType<typeof silhouette>) => void, within: (x: number, y: number) => boolean) => {
+    const s = silhouette(w, h);
+    draw(s);
+    const n = next++;
+    s.rows().forEach((row, y) => [...row].forEach((ch, x) => ch !== "." && within(x, y) && (id[y * w + x] = n)));
+  };
+  const heads: [number, number][] = [];
+  /** A body climbing: its hips at (hx, hy), leaning `lean` (1 up to the right), `k` its size (1 a grown body), reaching up to the one above. */
+  const climber = (hx: number, hy: number, lean: number, k: number) => {
+    const sx = hx + lean * 3 * k;
+    const sy = hy - 7 * k;
+    lay((s) => {
+      stroke(s, sx - lean, sy + 1, sx - lean * 6 * k, sy - 2 * k, 2);
+      stroke(s, hx + lean, hy + 1, hx + lean * 3 * k, hy + 7 * k, 2);
+    }, inColumn);
+    lay((s) => {
+      stroke(s, hx, hy, sx, sy, Math.max(3, Math.round(5.5 * k)));
+      stroke(s, sx + lean, sy, sx + lean * 5 * k, sy - 6 * k, 2);
+      stroke(s, hx, hy, hx - lean * 5 * k, hy + 4 * k, 3);
+      stroke(s, hx - lean * 5 * k, hy + 4 * k, hx - lean * 4 * k, hy + 8 * k, 2);
+    }, inColumn);
+    // The head, its own round, over the shoulders.
+    lay((s) => s.oval(sx + lean, sy - 3.4 * k, 2.1 * k + 0.4, 2.2 * k + 0.4), inColumn);
+    heads.push([Math.round(sx + lean - 1.2 * k), Math.round(sy - 4.8 * k)]);
+  };
+  // The figures from the plinth up, two a tier on alternate sides, each a little smaller than the one below; children at the tip.
+  for (let t = 0, hy = floor - 28; hy > 4; t++) {
+    const k = Math.max(0.65, 1.45 - t * 0.08);
+    const half = colHalf(Math.max(top, hy));
+    const flip = t % 2 ? 1 : -1;
+    climber(cx + flip * half * 0.45, hy, -flip, k);
+    climber(cx - flip * half * 0.45, hy - 7 * k, flip, k);
+    hy -= Math.round(12 * k);
+  }
+  // Under each ledge, a figure lying out from the column: its back under the ledge, its head at the ledge's end, an arm hanging.
+  for (const [c0, c1, r] of MONO_LEDGES) {
+    const left = c0 < 175;
+    const y = r * TILE + 4 - MONO.y;
+    const x0 = c0 * TILE - MONO.x;
+    const x1 = (c1 + 1) * TILE - MONO.x;
+    const end = left ? x0 + 4 : x1 - 5;
+    const root = left ? cx - colHalf(y) + 3 : cx + colHalf(y) - 4;
+    const d = left ? 1 : -1;
+    const inBox = (x: number, yy: number) => yy >= y - 3 && yy < y + 12 && x >= Math.min(x0, root) - 1 && x <= Math.max(x1, root) + 1;
+    lay((s) => {
+      // Its back and hips along under the ledge, thickest at the shoulders; its head; an arm hanging over the end; a knee drawn up.
+      for (let x = root; x !== end + d; x -= d) {
+        const u = Math.abs(x - root) / Math.abs(end + d - root);
+        const th = 3 + Math.round(Math.sin(u * Math.PI * 0.9) * 2);
+        for (let j = 0; j < th; j++) s.set(x, y + 1 + j);
+      }
+      s.oval(end, y + 2.5, 2.6, 2.4);
+      heads.push([end - 1, y + 1]);
+      stroke(s, end + d * 6, y + 4, end + d * 7, y + 10, 2);
+      stroke(s, root - d * 6, y + 5, root - d * 9, y + 9, 2);
+      stroke(s, root - d * 9, y + 9, root - d * 13, y + 7, 2);
+    }, inBox);
+  }
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? -1 : id[y * w + x]);
+  // The tones: a body lit where the pixel above or to its left is not its own, in shade where the one below or to its right is not; the
+  // mass behind in shade, dark in the crevice under and to the right of a body; the column's right edge in shade, its left lit.
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = at(x, y);
+      if (i < 0) continue;
+      let c: number;
+      if (i > 0) {
+        const lit = at(x - 1, y) !== i || at(x, y - 1) !== i;
+        const shade = at(x + 1, y) !== i || at(x, y + 1) !== i;
+        c = lit && !shade ? 3 : shade && !lit ? 1 : lit && shade ? 2 : 2;
+        if (at(x + 1, y) < 0) c = Math.min(c, 1);
+      } else {
+        // The mass behind: in deep shade between the bodies, a shade lighter down the column's lit side.
+        c = at(x - 1, y) < 0 ? 2 : at(x - 2, y) < 0 ? 1 : 0;
+      }
+      dot(g, x, y, T(c));
+    }
+  for (const [hx, hy] of heads) if (at(hx, hy) > 0) dot(g, hx, hy, T(4));
+  // The plinth: a dressed block under the bodies, lit along its top, a joint down it.
+  for (let y = floor - 18; y < floor - 12; y++)
+    for (let x = cx - colHalf(y); x < cx + colHalf(y); x++) {
+      const l = x - (cx - colHalf(y));
+      dot(g, x, y, y === floor - 18 ? T(4) : l === 0 ? T(3) : x === cx + colHalf(y) - 1 || y === floor - 13 ? T(1) : (l + 3) % 9 === 0 ? T(1) : T(2));
+    }
+  // The three steps, dressed: each tread lit, its riser jointed, its end in shade.
+  for (let k = 0; k < 3; k++) {
+    const sx = cx - 36 + k * 6;
+    const sw = 72 - k * 12;
+    const sy = floor - 4 - k * 4;
+    for (let y = sy; y < sy + 4; y++)
+      for (let x = sx; x < sx + sw; x++) {
+        const l = x - sx;
+        let c = y === sy ? T(4) : l === 0 ? T(3) : l === sw - 1 ? T(1) : y === sy + 3 ? T(1) : (l + k * 5) % 12 === 0 ? T(1) : T(2);
+        if (y === sy && l === sw - 1) c = T(3);
+        dot(g, x, y, c);
+      }
+  }
+}
+function monolith() {
+  if (!seen(MONO.x, MONO.x + MONO.w)) return;
+  prop("monolith", [MONO_GRANITE], "", MONO.w, MONO.h, MONO.x, MONO.y, monolithPiece);
 }
 
 /** The plateau: its granite groups on plinths along the back, and the steps' shading. */
