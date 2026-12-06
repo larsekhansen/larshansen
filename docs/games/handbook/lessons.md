@@ -767,6 +767,24 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   level's materials passed in; Akerselva's pictures stayed byte-identical, and Ekeberg's houses got the same drawing. *Move first, then
   reuse; compare the old level's pictures before drawing anything new with it.*
 
+- **`sculpt` lights a shape by its outline, so inside a solid shape it draws nothing** (order 68): the Monolith's bodies drawn as one
+  silhouette came out as a flat column with a lit edge; each body laid into a map of which body every pixel is, back to front, and lit where
+  the pixel above or to its left is not its own body, gave each its own rim. *Light many things by their own edges, not by the whole's.*
+- **The silhouette's `limb` is thick across, not down** (order 68): a level limb `wide` pixels wide is one pixel tall, and the Monolith's
+  first figures under the ledges were lines with a knob. *For a thing lying down, stroke it with a square brush.*
+- **A test's drawing in a worker meets the game as the worker loads it** (order 68): the palette test's walk, moved into a worker, found
+  "the gull has no eyes": without feel's file (which the test file and the suite's thread had loaded) Langkaia's invaders drew plain. *A
+  worker imports what the thread it replaces had loaded; compare the moved test's printed tables with the old one's on the same drawing.*
+- **A worker started for every test loads the game every time** (order 68): the reduced-motion test with four new workers a test took
+  34.8 s alone; a pool kept for the file's tests and closed after them, 23.5 s (on the thread, 42.6). With the palette and warning tests
+  moved the same way the whole suite took 29 s less alone (215 s against 244 on the means). *Keep the workers a file needs.*
+- **A stack read for who drew a fill sees the file it is in** (order 68): the warning test names who drew a near-red fill from the stack,
+  skipping its own file because `warning.test.ts` has a dot in its name; its walk moved to `warning.walk.ts`, a dotted name, so its tables
+  name the same drawers. *When code that reads the stack moves, check what it reads.*
+- **An outline can be wrong where nobody looks** (found in order 68, after order 51's roofs): the Monolith's rounded tip had stood two rows
+  over its column since the level was built, under the place's name on its first screen. *Look at the top of a tall thing with the plate
+  gone (a stepped picture a few seconds in).*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

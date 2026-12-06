@@ -10,7 +10,7 @@ import { skyBand } from "../alive/upright";
 import { FOE_INK, SHADES, drawFoe, foeFrame, glamFire, mark, type Looks } from "../alive/foes";
 import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
-import { CAST, dot, prop, tone, type Stuff } from "../alive/props";
+import { CAST, dot, prop, tone, type Grid, type Stuff } from "../alive/props";
 import { hash } from "../alive/ground";
 import { EIDER_DRAKE, EIDER_DUCK, JACKDAW, answers, drawAnswers, flock, grass, paddle, tufts } from "../alive/answers";
 import { tbaneDoor } from "../render/furniture";
@@ -424,23 +424,66 @@ function pillars() {
       stoneWall(x, (row + 1) * TILE, 6, WATER, STONE_BACK);
 }
 
-/** The copper spire on the keep's corner, from its top floor up to the tip, where it carries a little walk (the map's ledge). */
+/**
+ * The copper spire on the keep's corner, from its top floor up to the tip, where it carries a little walk (the map's ledge). Order 68: it was
+ * rows of copper lit at their left and shaded at their right, a paler row every ninth. Now one piece of the props kit: sheets of old copper
+ * in their standing seams running up the cone to the tip, their cross seams staggered between the seams, the patina lit down the cone's left
+ * and in shade down its right, darker streaks where the rain runs off each cross seam; a dormer with its window (lit after dark as before)
+ * under a little cap of its own; the finial's rod and its ball over the tip. In snow (a sky that snows) the snow lies on the cross seams
+ * of its lit side, as before. Its outline is the old one.
+ */
+const SPIRE_COPPER: Stuff = { name: "spire copper", ramp: ["#2c5a4f", METAL.copperDark, "#3e7565", METAL.copper, METAL.copperLight] };
+const SPIRE_BOX = { x: SPIRE * TILE - 26, y: 2, w: 52, h: TOP * TILE - 2 };
+function spirePiece(g: Grid, snow: boolean) {
+  const C = (i: number) => tone(SPIRE_COPPER, i);
+  const cx = SPIRE * TILE - SPIRE_BOX.x;
+  const tip = 2 * TILE + 5 - SPIRE_BOX.y;
+  const base = TOP * TILE - SPIRE_BOX.y;
+  const SEAMS = [-0.72, -0.36, 0, 0.36, 0.72];
+  for (let y = tip; y < base; y++) {
+    const half = Math.round(2 + ((y - tip) / (base - tip)) * 22);
+    const seams = SEAMS.map((u) => cx + Math.round(u * half));
+    for (let x = cx - half; x < cx + half; x++) {
+      const u = (x - cx + 0.5) / half;
+      // The cone lit down its left, in shade down its right.
+      let i = u < -0.55 ? 4 : u < -0.1 ? 3 : u < 0.5 ? 3 : 1;
+      if (u >= 0.1 && u < 0.5) i = 2;
+      // Which panel between the seams, and its cross seams, staggered.
+      const panel = seams.filter((sx) => sx <= x).length;
+      const cross = (y - tip + (panel % 2) * 3) % 7 === 0 && y - tip > 3;
+      if (seams.includes(x)) i = u < 0 ? 4 : 2;
+      else if (seams.includes(x - 1)) i = Math.max(0, i - 2);
+      else if (cross) i = Math.max(0, i - 2);
+      // Rain's streaks under a cross seam.
+      else if (hash(x, panel, 5, 211) < 0.18 && (y - tip + (panel % 2) * 3) % 7 < 4) i = Math.max(1, i - 1);
+      if (x === cx - half) i = 4;
+      if (x === cx + half - 1) i = 0;
+      if (snow && cross && u < 0) {
+        dot(g, x, y, SNOW.lying);
+        continue;
+      }
+      dot(g, x, y, C(i));
+    }
+  }
+  // The dormer: its cheeks, its window's frame and glass, its cap.
+  for (let y = base - 22; y < base - 11; y++)
+    for (let x = cx - 5; x < cx + 5; x++) {
+      const inGlass = x >= cx - 3 && x < cx + 3 && y >= base - 20 && y < base - 12;
+      let c = inGlass ? (y === base - 20 || x === cx - 3 ? mix(GLASS.farWindow, INK, 0.3) : x === cx ? C(1) : GLASS.farWindow) : x === cx - 5 ? C(4) : x === cx + 4 ? C(0) : C(2);
+      if (y === base - 12) c = x < cx - 3 || x >= cx + 3 ? C(2) : C(4);
+      dot(g, x, y, c);
+    }
+  for (let k = 0; k < 4; k++) for (let x = cx - 6 + k; x < cx + 6 - k; x++) dot(g, x, base - 23 - k, x === cx - 6 + k ? C(4) : x >= cx + 4 - k ? C(0) : C(3));
+  // The finial: its rod, a collar, the ball lit at its top left, a spike over it.
+  for (let y = 4 - SPIRE_BOX.y; y < tip + 1; y++) dot(g, cx - 1, y, C(3)), dot(g, cx, y, C(1));
+  for (const [x, y, i] of [[-2, 0, 4], [-1, 0, 4], [0, 0, 3], [1, 0, 2], [-2, 1, 3], [-1, 1, 3], [0, 1, 2], [1, 1, 1], [-1, 2, 2], [0, 2, 1]] as const) dot(g, cx + x, y, C(i));
+  for (let x = cx - 2; x < cx + 2; x++) dot(g, x, tip - 4, C(x < cx ? 4 : 1));
+}
 function spire(v: View) {
   const cx = SPIRE * TILE;
   const base = TOP * TILE;
-  const tip = 2 * TILE + 5;
-  for (let y = tip; y < base; y++) {
-    const half = Math.round(2 + ((y - tip) / (base - tip)) * 22);
-    R(cx - half, y, half * 2, 1, (y - tip) % 9 === 0 ? METAL.copperLight : METAL.copper);
-    R(cx - half, y, 2, 1, METAL.copperLight);
-    R(cx + half - 2, y, 2, 1, METAL.copperDark);
-    if (v.sky.snow && (y - tip) % 9 === 0) R(cx - half, y, half, 1, SNOW.lying);
-  }
-  R(cx - 3, base - 20, 6, 8, GLASS.farWindow);
-  R(cx - 4, base - 21, 8, 1, METAL.copperDark);
+  if (seen(SPIRE_BOX.x, SPIRE_BOX.x + SPIRE_BOX.w)) prop("copper spire", [SPIRE_COPPER], v.sky.snow ? "snow" : "", SPIRE_BOX.w, SPIRE_BOX.h, SPIRE_BOX.x, SPIRE_BOX.y, (g) => spirePiece(g, v.sky.snow));
   light(cx - 3, base - 20, 6, 8);
-  R(cx - 1, 4, 2, 2 * TILE + 1, METAL.copperDark);
-  R(cx - 2, 2, 4, 3, METAL.copperLight);
 }
 
 /** Merlons along every wall top, so the walls read as a fortress; drawn behind him. */
@@ -593,19 +636,56 @@ function outerWall() {
   R(px - 1, WATER - 4, 4, 4, mix(STONE.dark, STONE.moss, 0.35));
 }
 
-/** The well in the ward: a stone ring round the shaft, a little roof on posts, the chain down. */
-function well() {
-  const x = 67 * TILE - 4;
-  const g = WATER;
-  for (const wx of [x, x + 2 * TILE + 2]) {
-    R(wx, g - 9, 6, 9, STONE.base);
-    R(wx, g - 9, 6, 2, STONE.light);
-    R(wx + 5, g - 7, 1, 7, STONE.dark);
+/**
+ * The well in the ward (order 68; it was two blocks of stone, two bars for posts, a roof of stepped lines and a chain): the curb's dressed
+ * stones each side of the shaft he drops through, a coping lit along its top; two oak posts lit down their left with their grain; the
+ * windlass between them, its roller with the rope wound on it and the iron crank outside the right post; a little roof of slate over it,
+ * its ridge and its barge boards; the rope down from the roller to a bucket hanging in the shaft's mouth. One piece, copied. The shaft and
+ * the cellar's ledge are where they were; nothing on it is stood on.
+ */
+const WELL_STONE: Stuff = { name: "well stone", ramp: [STONE.mortar, STONE.dark, STONE.base, STONE.light] };
+const WELL_OAK: Stuff = { name: "well oak", ramp: ["#45311f", P.woodDark, "#6e5c4c", "#8a7a68"] };
+const WELL_SLATE: Stuff = { name: "well slate", ramp: [mix(ROOF.slate, INK, 0.3), ROOF.slate, mix(ROOF.slate, WHITE, 0.15), mix(ROOF.slate, WHITE, 0.3)] };
+const WELL = { x: 67 * TILE - 8, w: 48, h: 44 };
+function wellPiece(g: Grid) {
+  const S = (i: number) => tone(WELL_STONE, i);
+  const O = (i: number) => tone(WELL_OAK, i);
+  const L = (i: number) => tone(WELL_SLATE, i);
+  const h = WELL.h;
+  // The curb each side of the shaft: two courses of dressed stones under a coping.
+  for (const x0 of [3, 37]) {
+    for (let y = h - 10; y < h; y++)
+      for (let x = x0; x < x0 + 8; x++) {
+        const c0 = y < h - 8;
+        const course = Math.floor((y - (h - 8)) / 4);
+        const joint = !c0 && ((y - (h - 8)) % 4 === 3 || (x - x0 + course * 3) % 6 === 5);
+        dot(g, x, y, c0 ? (y === h - 10 ? S(3) : S(2)) : joint ? S(0) : x === x0 ? S(3) : x === x0 + 7 ? S(1) : S(2));
+      }
   }
-  R(x + 2, g - 30, 2, 21, P.woodDark);
-  R(x + 2 * TILE + 4, g - 30, 2, 21, P.woodDark);
-  for (let i = 0; i < 6; i++) R(x - 2 + i, g - 36 + i, 2 * TILE + 12 - i * 2, 1, ROOF.slate);
-  R(x + TILE + 3, g - 26, 2, 30, METAL.chain);
+  // The posts: oak, lit down the left, a check in the grain, a peg near the top.
+  for (const x0 of [6, 39]) for (let y = 12; y < h - 10; y++) dot(g, x0, y, O(3)), dot(g, x0 + 1, y, (y * 7 + x0) % 11 === 0 ? O(1) : O(2)), dot(g, x0 + 2, y, O(1));
+  // The windlass: the roller between the posts, the rope wound on its middle, the crank outside the right post.
+  for (let x = 9; x < 39; x++) {
+    const rope = x >= 19 && x < 29;
+    dot(g, x, 17, rope ? ((x + 0) % 2 ? O(3) : O(2)) : O(3));
+    dot(g, x, 18, rope ? ((x + 1) % 2 ? O(3) : O(2)) : O(2));
+    dot(g, x, 19, O(1));
+  }
+  for (const [x, y] of [[42, 18], [43, 18], [44, 18], [44, 19], [44, 20], [44, 21], [45, 21]] as const) dot(g, x, y, METAL.chain);
+  // The rope down into the shaft's mouth, and the bucket on it: staves lit at the left, two iron hoops.
+  for (let y = 20; y < h - 9; y++) dot(g, 24, y, O(2));
+  for (let y = h - 9; y < h - 4; y++) for (let x = 21; x < 28; x++) dot(g, x, y, y === h - 8 || y === h - 5 ? METAL.chain : x === 21 ? O(3) : x === 27 ? O(1) : O(2));
+  for (let x = 22; x < 27; x++) dot(g, x, h - 10, METAL.chain);
+  // The roof: slate in courses from the eaves up to the ridge, lit down its left, a barge board along each verge.
+  for (let k = 0; k < 10; k++) {
+    const a = 2 + k * 2;
+    const b = 45 - k * 2;
+    if (a > b) break;
+    for (let x = a; x <= b; x++) dot(g, x, 11 - k, k === 0 ? L(0) : x <= a + 1 ? L(3) : x >= b - 1 ? L(0) : (x + k * 2) % 5 === 0 ? L(1) : k % 2 ? L(2) : L(1));
+  }
+}
+function well() {
+  if (seen(WELL.x, WELL.x + WELL.w)) prop("well", [WELL_STONE, WELL_OAK, WELL_SLATE], "", WELL.w, WELL.h, WELL.x, WATER - WELL.h, wellPiece);
 }
 
 /** The cellar under the well: dark old stone round it, a barrel, and the shaft's light falling in. */
@@ -652,6 +732,9 @@ function pier(c: number) {
 
 // The fortress's guard and brazier, drawn as frames (order 23; `src/alive/foes.ts`): a ramp to each material, an idle
 // of two frames, a cycle of four; the brazier's flames are its cycle.
+// Order 68: his coat was a block of one plum with a strap; now its front's edge down the middle, two buttons on it, its folds lit on the
+// left and in shade under the arm, the strap's buckle, the skirt's hem in pleats. His box, his frames' count, his beat and his outline
+// are as they were: only the coat's own pixels changed, glammed and natural (where the plum is the navy of his natural self).
 const GUARD_TOP = [
   ".a...........",
   ".m.....GGGG..",
@@ -663,12 +746,12 @@ const GUARD_TOP = [
   ".m.oOOOOOO...",
   ".m..oOOOO....",
   ".mMMmmmmmmM..",
-  ".mMmmmmmmmmm.",
-  ".mdmmmMmmmmd.",
-  ".mdmmmMmmmmd.",
-  ".mdlllllllld.",
-  ".mdmmmmmmmmd.",
-  "...dmmmmmmd.."
+  ".mMmmmmdWmmm.",
+  ".mdmMmmdmmmd.",
+  ".mdmMmmdWmmd.",
+  ".mdllllWllld.",
+  ".mdmMmmdmmmd.",
+  "...ddmmddmd.."
 ];
 const GUARD_LEGS = {
   stand: ["...ll..ll....", "...ll..ll....", "..mmm.mmm....", "..ddd.ddd...."],

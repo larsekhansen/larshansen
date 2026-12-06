@@ -5,7 +5,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { BRICK, GLASS, GROUND, INK, LAMP, LAND, MASONRY, METAL, PAINT, PALETTE, ROOF, SHIMMER, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { WOOD_LEDGE, lampPool, type LedgeLook } from "@larshansen/pixelkit/props";
-import { STEEL, box as pbox, dot, lamp, prop, railing, tone, type Grid, type Stuff } from "../alive/props";
+import { STEEL, box as pbox, dot, lamp, prop, railing, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import { pen, sash } from "../alive/building";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { keepBoxes, type EnemyDef } from "../game/enemies";
@@ -206,45 +206,108 @@ export const ENEMIES: EnemyDef[] = [
 /** A ledge of brick or stone on the towers. */
 const BRICK_LEDGE: LedgeLook = { body: MASONRY.lintel, top: MASONRY.worn, edge: mix(MASONRY.lintel, INK, 0.4), joint: BRICK.course };
 
-/** The ferry: a white hull with a red band, a row of lit windows, the wheelhouse, its funnel; the roof he rides. */
+/**
+ * The island ferry (order 68; order 28's was a white hull in one tone with a seam every sixteen pixels, a red band, a saloon of seven
+ * framed windows and a rail of posts on its roof). One piece of the props kit, copied where it crosses. Not the Bygdøy ferry (a short boat
+ * with its wheelhouse at one end over an open deck): a longer harbour boat whose saloon runs the length of the main deck under the roof
+ * he rides, its wheelhouse at the bow end under the same roof behind raked windows, an open deck aft. The hull of welded plates in two
+ * strakes, their butts staggered, the sheer lit along the rubbing strake, the bow raked and the stern near square, the hull turning into
+ * shade toward the water, the red band lit along its top, a dark boot-top at the waterline; the saloon's windows in rounded frames with
+ * their glass, the eave's shade over them and a glint, lit after dark as before; the roof where it was (the page paints it), its rail on
+ * stanchions with a mid rail; a short mast at the bow; the funnel aft, red under a black top with a white band, lit down its left; the aft
+ * deck's rail with a lifebuoy on it; the bow's rail and a bollard. 100 x 41; the roof's top at (18, 12), 64 wide, as before.
+ */
+const FERRY_SALOON = [36, 45, 54, 63, 72];
+function ferryPiece(g: Grid) {
+  const F = (i: number) => tone(FERRY_WHITE, i);
+  const pane = mix(GLASS.pane, INK, 0.22);
+  const paneShade = mix(GLASS.pane, INK, 0.4);
+  const glint = GLASS.pane;
+  const boot = mix(PAINT.ferryShade, INK, 0.6);
+  // The hull, rows 24 to 39 (the water at 40): its ends by the row, the bow raked and flared, the stern near square.
+  for (let r = 24; r < 40; r++) {
+    const k = r - 24;
+    const a = 2 + Math.round(k * 0.62 + (k > 12 ? (k - 12) * 0.6 : 0));
+    const b = 97 - Math.round(k * 0.28);
+    for (let i = a; i <= b; i++) {
+      let c: string;
+      if (r === 24) c = F(3);
+      else if (r === 25) c = F(2);
+      else if (r === 26) c = F(1);
+      else if (r <= 29) c = (i + (r === 27 ? 0 : 1)) % 16 === 15 ? F(1) : F(2);
+      else if (r === 30) c = BAND_LIT;
+      else if (r === 31) c = BAND;
+      else if (r === 32) c = mix(PAINT.ferryRed, INK, 0.3);
+      else if (r <= 34) c = (i + 8) % 16 === 15 ? F(0) : F(2);
+      else if (r <= 36) c = (i + 8) % 16 === 15 ? F(0) : F(1);
+      else if (r === 37) c = F(0);
+      else c = r === 38 ? boot : mix(boot, PALETTE.waterDeep, 0.35);
+      // The bow's edge catches the light; the stern's is in shade.
+      if (i === a && r > 24 && r < 37 && r !== 31 && r !== 32) c = r === 30 ? BAND_LIT : F(3);
+      if (i === b && r > 24) c = r === 30 || r === 31 ? mix(PAINT.ferryRed, INK, 0.3) : r < 38 ? F(0) : c;
+      dot(g, i, r, c);
+    }
+  }
+  // The hawse pipe at the bow, the anchor's pocket.
+  dot(g, 7, 27, F(0)), dot(g, 8, 27, F(0)), dot(g, 7, 28, F(1));
+  // The deckhouse, rows 15 to 23, from 20 to 79: the eave's shade along its top, its walls, the deck's shadow at its foot.
+  for (let r = 15; r < 24; r++)
+    for (let i = 20; i < 80; i++) {
+      // The wheelhouse's front rakes back toward the roof.
+      const front = 20 + Math.round(((23 - r) * 3) / 8);
+      if (i < front) continue;
+      let c = r === 15 || r === 23 ? F(1) : F(2);
+      if (i === front) c = r === 15 ? F(2) : F(3);
+      if (i === 79) c = F(1);
+      if (i === 34) c = F(1);
+      dot(g, i, r, c);
+    }
+  // The wheelhouse's windows, raked with its front: three panes, the mullions, the glass in the eave's shade at their top.
+  for (let r = 17; r < 21; r++) {
+    const front = 20 + Math.round(((23 - r) * 3) / 8);
+    for (let i = front + 1; i < 33; i++) dot(g, i, r, i === 26 || i === 30 ? F(1) : r === 17 ? paneShade : i === front + 1 && r === 19 ? glint : pane);
+  }
+  for (let i = 23; i < 33; i++) dot(g, i, 16, F(1)), dot(g, i, 21, F(3));
+  // The saloon's windows in their rounded frames: the eave's shade over the glass, a glint at its lower left, the sill lit.
+  for (const wx of FERRY_SALOON) {
+    for (let i = wx - 1; i <= wx + 6; i++) {
+      const corner = i === wx - 1 || i === wx + 6;
+      if (!corner) dot(g, i, 16, F(1)), dot(g, i, 21, F(3));
+      for (let r = 17; r < 21; r++) dot(g, i, r, corner ? F(1) : r === 17 ? paneShade : pane);
+    }
+    dot(g, wx, 19, glint);
+    dot(g, wx + 1, 20, glint);
+  }
+  // The roof he rides (the page paints its top): its lit top, its face, the eave's lip a shade darker.
+  for (let i = 18; i < 82; i++) dot(g, i, 12, F(3)), dot(g, i, 13, F(2)), dot(g, i, 14, i === 18 ? F(2) : F(1));
+  // Its rail on stanchions, a mid rail between.
+  for (let i = 18; i < 82; i++) dot(g, i, 7, i === 18 ? F(3) : F(2)), dot(g, i, 9, F(1));
+  for (let rx = 18; rx < 82; rx += 7) for (let r = 8; r < 12; r++) dot(g, rx, r, r === 8 ? F(3) : F(2));
+  // A short mast at the bow end of the roof: its lamp, a yard.
+  for (let r = 1; r < 12; r++) dot(g, 23, r, F(2));
+  dot(g, 23, 0, F(3)), dot(g, 22, 3, F(1)), dot(g, 24, 3, F(1));
+  // The funnel aft: black top, red, a white band, lit down its left, shaded down its right.
+  for (let r = 0; r < 9; r++)
+    for (let i = 70; i < 77; i++) {
+      let c = r < 2 ? (i === 70 ? mix(INK, WHITE, 0.25) : INK) : r === 4 ? (i === 70 ? F(3) : i === 76 ? F(1) : F(2)) : i === 70 ? BAND_LIT : i === 76 ? mix(PAINT.ferryRed, INK, 0.3) : BAND;
+      if (r === 8) c = mix(PAINT.ferryRed, INK, 0.3);
+      dot(g, i, r, c);
+    }
+  // The bow's rail on stanchions and a bollard; the aft deck's rail, a lifebuoy hung on it.
+  for (const [a, b] of [[6, 20], [80, 94]] as const) {
+    for (let i = a; i < b; i++) dot(g, i, 19, i === a ? F(3) : F(2)), dot(g, i, 21, F(1));
+    for (let i = a; i < b; i += 5) for (let r = 20; r < 24; r++) dot(g, i, r, F(2));
+  }
+  dot(g, 11, 22, F(0)), dot(g, 12, 22, F(0)), dot(g, 11, 23, F(0)), dot(g, 12, 23, mix(F(0), INK, 0.4)), dot(g, 10, 21, F(1)), dot(g, 13, 21, F(1)), dot(g, 11, 21, F(0)), dot(g, 12, 21, F(0));
+  for (const [i, r, red] of [[1, 0, 1], [2, 0, 0], [3, 0, 1], [0, 1, 0], [4, 1, 1], [0, 2, 1], [4, 2, 0], [0, 3, 0], [4, 3, 1], [1, 4, 1], [2, 4, 0], [3, 4, 1]] as const)
+    dot(g, 86 + i, 19 + r, red ? (r < 2 ? BAND_LIT : BAND) : r < 2 ? F(3) : F(1));
+}
+/** The ferry where it is, its saloon's and wheelhouse's glass lit after dark as before. */
 function ferry(at: { x: number; y: number }) {
   const { x, y } = at;
-  // Drawn once, plate by plate (order 28): the hull's plates and their seams, its raked bow and stern, the red band lit on
-  // its top, the waterline's shade; the saloon's windows in their frames; the roof he rides (the page paints it); the
-  // rail round it; the funnel lit on its left.
-  prop("ferry", [FERRY_WHITE], "", 100, 41, x - 18, y - 12, (g) => {
-    const F = (i: number) => tone(FERRY_WHITE, i);
-    for (let r = 0; r < 14; r++) {
-      const rake = Math.max(0, 6 - r);
-      for (let i = 2 + rake; i < 98 - rake; i++) {
-        let c = r === 0 ? F(3) : r === 6 || r === 7 ? (r === 6 ? BAND_LIT : BAND) : r >= 12 ? F(1) : F(2);
-        if (r > 0 && r < 12 && r !== 6 && r !== 7 && (i - 2) % 16 === 0) c = F(1);
-        if (r === 8) c = mix(PAINT.ferryRed, INK, 0.3);
-        dot(g, i, 24 + r, c);
-      }
-    }
-    for (let i = 4; i < 96; i++) pbox(g, i, 38, 1, 2, F(0));
-    // The saloon, its windows framed.
-    pbox(g, 20, 15, 60, 9, F(2));
-    pbox(g, 20, 15, 1, 9, F(3));
-    pbox(g, 79, 15, 1, 9, F(1));
-    for (let wx = 24; wx < 76; wx += 8) {
-      pbox(g, wx - 1, 16, 7, 6, F(1));
-      pbox(g, wx, 17, 5, 4, GLASS.pane);
-      dot(g, wx, 17, mix(GLASS.pane, WHITE, 0.4));
-    }
-    // The roof and the rail round it.
-    pbox(g, 18, 12, 64, 3, F(1));
-    pbox(g, 18, 12, 64, 1, F(3));
-    pbox(g, 18, 7, 64, 1, F(1));
-    for (let rx = 20; rx < 80; rx += 6) pbox(g, rx, 8, 1, 4, F(1));
-    // The funnel: red, its top black, lit on its left, a white band.
-    pbox(g, 70, 0, 6, 8, BAND);
-    pbox(g, 70, 0, 6, 2, INK);
-    pbox(g, 70, 2, 1, 6, mix(PAINT.ferryRed, WHITE, 0.25));
-    pbox(g, 70, 4, 6, 1, F(2));
-  });
-  for (let wx = x + 6; wx < x + 58; wx += 8) light(wx, y + 5, 5, 4);
+  prop("ferry", [FERRY_WHITE], "", 100, 41, x - 18, y - 12, ferryPiece);
+  light(x + 5, y + 5, 8, 4);
+  for (const wx of FERRY_SALOON) light(x - 18 + wx, y + 5, 6, 4);
 }
 /** The ferry's red band and funnel (order 33): a shade darker than the kit's ferry red, with a lighter lit top, so they stand 12 and
  * more off the warning red, which is what hurts (the kit's was 6.1 from it: ADR 0044, `render/warning.test.ts`). */
@@ -394,41 +457,289 @@ function handTip(i: number, at: { x: number; y: number }) {
   R(at.x + 2, at.y + 4, 2 * TILE - 4, 1, METAL.goldDark);
 }
 
+/**
+ * The towers' windows (order 68; they were grey slits in a frame of paler brick, three rectangles each, in rows): each set into the brick
+ * under a lintel of bricks on end, the opening's head and its left side in the shade of the reveal and its right side lit, the glass in
+ * its steel frame of a mullion and two transoms, the upper panes darker under the head and a pale streak of sky in the lower right ones;
+ * a granite sill lit along its top and its shadow on the brick under it. One piece of the props kit, copied where it is on the screen.
+ * Lit after dark as before: the glass either side of the mullion. The glass is where it was (6 x 11 at x, y).
+ */
+const TOWER_BRICK: Stuff = { name: "town hall brick", ramp: [mix(BRICK.red, INK, 0.5), mix(BRICK.red, INK, 0.3), BRICK.red, mix(BRICK.red, WHITE, 0.15)] };
+const TOWER_STONE: Stuff = { name: "town hall granite", ramp: [mix(MASONRY.lintel, INK, 0.15), MASONRY.lintel, mix(MASONRY.lintel, MASONRY.worn, 0.55), MASONRY.worn] };
+const TOWER_GLASS: Stuff = { name: "town hall glass", ramp: [mix(GLASS.farWindow, INK, 0.4), GLASS.farWindow, mix(GLASS.farWindow, GLASS.pane, 0.35)] };
+/** A window's piece, 10 x 16, the glass's top left at (2, 3): `h` its glass's height (11 on the faces, 5 under the west tower's cornice). */
+function towerWindowPiece(g: Grid, h: number) {
+  const B = (i: number) => tone(TOWER_BRICK, i);
+  const S = (i: number) => tone(TOWER_STONE, i);
+  const G = (i: number) => tone(TOWER_GLASS, i);
+  // The lintel: bricks on end over the opening, lit along their top, a joint between each.
+  for (let i = 1; i < 9; i++) dot(g, i, 0, i % 2 ? B(3) : B(2)), dot(g, i, 1, i % 2 ? B(2) : B(1));
+  // The head of the reveal, in shade; its left side in shade, its right lit.
+  for (let i = 1; i < 9; i++) dot(g, i, 2, B(0));
+  for (let r = 3; r < 3 + h; r++) dot(g, 1, r, B(0)), dot(g, 8, r, B(3));
+  // The glass in its steel frame: a mullion, two transoms (one where it is short), the panes under the head darker, sky in the lower right.
+  const transoms = h > 6 ? [3 + 3, 3 + 7] : [3 + 2];
+  for (let r = 3; r < 3 + h; r++)
+    for (let i = 2; i < 8; i++) {
+      // The frame; the reveal's shade on the glass under the head and down its left; the sky's streak in the lower right panes.
+      const frame = i === 5 || transoms.includes(r);
+      const shade = r === 3 || (i === 2 && r < 3 + h - 1);
+      const sky = i > 5 && r > transoms[0] && (i + r) % 3 === 0;
+      dot(g, i, r, frame || shade ? G(0) : sky ? G(2) : G(1));
+    }
+  // The sill: granite lit along its top, its end in shade, its shadow on the brick under it.
+  const s = 3 + h;
+  for (let i = 0; i < 10; i++) dot(g, i, s, i === 9 ? S(1) : i === 0 ? S(3) : S(2)), dot(g, i, s + 1, i === 0 || i === 9 ? null : B(0));
+  dot(g, 0, s, S(3));
+}
+/** Whether a box is on the screen. */
+const onScreen = (x: number, y: number, w: number, h: number) => x + w > view.camX && x < view.camX + view.w && y + h > view.camY && y < view.camY + view.h;
+function towerWindow(x: number, y: number, h = 11) {
+  if (onScreen(x - 2, y - 3, 10, h + 5)) prop("tower window", [TOWER_BRICK, TOWER_STONE, TOWER_GLASS], String(h), 10, h + 5, x - 2, y - 3, (g) => towerWindowPiece(g, h));
+}
 /** Tall windows in the brick, in rows, lit after dark. */
 function windows(c0: number, c1: number, r0: number, r1: number, every = 2) {
   for (let r = r0; r <= r1; r += 3)
     for (let c = c0; c <= c1; c += every) {
       const x = c * TILE + 5;
       const y = r * TILE + 3;
-      R(x - 1, y - 1, 8, 13, mix(BRICK.red, WHITE, 0.25));
-      R(x, y, 6, 11, GLASS.farWindow);
-      R(x + 3, y, 1, 11, mix(BRICK.red, WHITE, 0.25));
+      towerWindow(x, y);
       light(x, y, 3, 11);
       light(x + 4, y, 2, 11);
     }
 }
 
 /**
- * A relief in pale granite set into the brick, as the town hall has on its walls: a row of figures at
- * work, cut shallow, their lit edges on the left.
+ * The reliefs (order 68; they were a pale band with figures of strokes, a head, a body and two arms of rectangles each, cut in turn). Two
+ * pieces of the props kit, invented, of the kind the town hall has and not the ones on it: over the passage through the west tower a
+ * granite relief of the city at work, cut shallow in a moulded frame, six figures sculpted from their outlines (`silhouette`, `sculpt`), lit
+ * from the top left, each throwing its shadow on the sunk ground to its lower right: a smith at the anvil, a fisherman hauling his net, a
+ * builder with a block on his shoulder, a woman with a sheaf, a carpenter with his axe up over a log, a mother leading a child. Along the
+ * middle building a frieze of carved and painted wood in an oak frame of rope moulding: the sea's waves and a serpent in them, a longship
+ * under a striped sail, a great ash with an eagle in its crown, a rider, one blowing a horn. Nothing on either is stood on.
  */
-function relief(x: number, y: number, w: number, h: number) {
-  const stone = MASONRY.worn;
-  const cut = mix(stone, INK, 0.22);
-  R(x - 2, y - 2, w + 4, h + 4, mix(BRICK.red, INK, 0.35));
-  R(x - 1, y - 1, w + 2, h + 2, MASONRY.lintel);
-  R(x, y, w, h, stone);
-  for (let fx = x + 3, k = 0; fx + 9 < x + w; fx += 13, k++) {
-    // Each figure: a head, a body, arms raised or down by turn, something held.
-    R(fx + 3, y + 2, 3, 3, cut);
-    R(fx + 2, y + 5, 5, h - 7, cut);
-    R(fx + 2, y + 5, 1, h - 7, mix(stone, WHITE, 0.35));
-    const up = k % 3 === 1;
-    R(fx, up ? y + 2 : y + 6, 2, 4, cut);
-    R(fx + 7, up ? y + 2 : y + 6, 2, 4, cut);
-    if (k % 2 === 0) R(fx + 9, y + 4, 2, h - 6, cut);
+type Sil = ReturnType<typeof silhouette>;
+const RELIEF_GRANITE: Stuff = { name: "relief granite", ramp: [mix(MASONRY.lintel, INK, 0.3), mix(MASONRY.lintel, INK, 0.15), MASONRY.lintel, mix(MASONRY.lintel, MASONRY.worn, 0.55), MASONRY.worn] };
+/** Its figures, standing proud of the sunk ground: their crease, shade, face and light. */
+const RELIEF_FIGURES: Stuff = { name: "relief figures", ramp: [MASONRY.lintel, mix(MASONRY.lintel, MASONRY.worn, 0.55), MASONRY.worn, mix(MASONRY.worn, WHITE, 0.3)] };
+/** A figure at work, seventeen high, its feet's middle at (x, foot), facing right. Invented: nobody's likeness. */
+function worker(s: Sil, x: number, foot: number, pose: number) {
+  const top = foot - 17;
+  const body = (lean: number, head = 0) => {
+    s.oval(x + lean + head, top + 2, 1.9, 2);
+    s.limb(x + lean, top + 5, x, top + 10, 4);
+  };
+  const legs = (a: number, b: number) => {
+    s.limb(x - 1, top + 11, x + a, foot, 2);
+    s.limb(x + 1, top + 11, x + b, foot, 2);
+  };
+  const skirt = () => {
+    for (let r = 0; r <= 7; r++) s.rect(x - 2 - Math.floor(r / 3), top + 10 + r, 4 + 2 * Math.floor(r / 3), 1);
+  };
+  switch (pose) {
+    case 0: // A smith: the hammer up, the tongs on the anvil.
+      body(0);
+      legs(-3, 2);
+      s.limb(x + 1, top + 6, x + 3, top + 2, 2);
+      s.limb(x + 3, top + 2, x + 4, top - 0, 1);
+      s.rect(x + 3, top - 2, 4, 2);
+      s.limb(x + 1, top + 7, x + 6, top + 10, 1);
+      s.rect(x + 5, top + 10, 8, 2);
+      s.rect(x + 7, top + 12, 4, 3);
+      s.rect(x + 6, foot - 1, 6, 2);
+      s.mark(x + 6, top + 10, "h"), s.mark(x + 7, top + 10, "h"), s.mark(x + 8, top + 10, "h");
+      break;
+    case 1: // A fisherman hauling his net out of the water, leaning back.
+      body(-1);
+      legs(-4, 3);
+      s.limb(x, top + 6, x + 5, top + 8, 2);
+      s.limb(x + 5, top + 8, x + 9, foot - 5, 1);
+      s.oval(x + 11, foot - 2, 3.4, 2.4);
+      for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) if ((i + j) % 2 === 0) s.mark(x + 11 + i, foot - 2 + j, "s");
+      break;
+    case 2: // A builder, a block of stone on his shoulder.
+      body(0, -0.5);
+      legs(-3, 2);
+      s.rect(x + 1, top + 0, 6, 4);
+      s.mark(x + 1, top + 0, "h"), s.mark(x + 6, top + 3, "s");
+      s.limb(x + 2, top + 6, x + 3, top + 4, 2);
+      s.limb(x - 1, top + 6, x - 2, top + 11, 2);
+      break;
+    case 3: // A woman with a sheaf in her arms.
+      body(0);
+      skirt();
+      s.oval(x - 2, top + 1, 1, 1);
+      s.rect(x + 2, top + 2, 4, 11);
+      for (let r = 3; r < 12; r += 2) s.mark(x + 3, top + r, "s"), s.mark(x + 5, top + r + 1, "s");
+      for (let i = 2; i < 6; i++) s.mark(x + i, top + 8, "x");
+      s.limb(x + 1, top + 6, x + 3, top + 8, 2);
+      break;
+    case 4: // A carpenter, his axe up over a log.
+      body(1);
+      legs(-3, 2);
+      s.limb(x + 1, top + 6, x - 1, top + 2, 2);
+      s.limb(x - 1, top + 2, x + 3, top - 1, 1);
+      s.rect(x + 3, top - 2, 2, 4);
+      s.rect(x + 4, foot - 3, 10, 4);
+      s.mark(x + 13, foot - 3, "h"), s.mark(x + 13, foot - 2, "h"), s.mark(x + 13, foot - 1, "h");
+      for (const k of [6, 9]) s.mark(x + k, foot - 2, "s");
+      break;
+    case 5: // A mother leading a child by the hand.
+      body(0);
+      skirt();
+      s.limb(x + 1, top + 6, x + 5, top + 11, 2);
+      s.oval(x + 7, foot - 10, 1.5, 1.6);
+      s.limb(x + 7, foot - 8, x + 7, foot - 3, 3);
+      s.limb(x + 6, foot - 3, x + 5.5, foot, 1);
+      s.limb(x + 8, foot - 3, x + 8.5, foot, 1);
+      break;
   }
-  R(x, y + h - 2, w, 2, mix(stone, INK, 0.12));
+}
+/** The moulded frame of a relief `w` x `h` (with its rings, `w + 4` x `h + 4`): its shadow on the brick to the lower right, its moulding lit at its top left, the sunk ground's shadow under its top and inside its left. */
+function reliefFrame(g: Grid, w: number, h: number, frame: Stuff, ground: (i: number, r: number) => string | null, shadowOnBrick: string) {
+  const W = w + 4;
+  const H = h + 4;
+  const F = (i: number) => tone(frame, i);
+  for (let r = 0; r < H; r++)
+    for (let i = 0; i < W; i++) {
+      const ring = Math.min(i, r, W - 1 - i, H - 1 - r);
+      const lowRight = i === W - 1 - ring || r === H - 1 - ring;
+      let c: string | null;
+      if (ring === 0) c = lowRight ? shadowOnBrick : null;
+      else if (ring === 1) c = lowRight ? F(1) : F(3);
+      else if (ring === 2) c = lowRight ? F(3) : F(2);
+      else c = ground(i, r);
+      dot(g, i, r, c);
+    }
+}
+/** Sculpts a silhouette's figures into `g` over a sunk ground, each throwing its shadow on the ground to its lower right. */
+function sculptOver(g: Grid, s: Sil, stuff: Stuff, shadow: string, x0: number, y0: number) {
+  const rows = s.rows();
+  const at = (r: number, c: number) => (rows[r]?.[c] ?? ".") !== ".";
+  rows.forEach((row, r) => [...row].forEach((ch, c) => ch === "." && at(r - 1, c - 1) && dot(g, x0 + c, y0 + r, shadow)));
+  sculpt(g, rows, stuff, x0, y0);
+}
+/** The granite relief over the passage, `w` x `h` inside its frame. */
+function reliefPiece(g: Grid, w: number, h: number) {
+  const S = (i: number) => tone(RELIEF_GRANITE, i);
+  reliefFrame(g, w, h, RELIEF_GRANITE, (i, r) => (i === 3 || r === 3 ? S(0) : S(1)), TOWER_BRICK.ramp[0]);
+  const s = silhouette(w, h);
+  const foot = h - 2;
+  [0, 1, 2, 3, 4, 5].forEach((pose, k) => worker(s, 7 + k * 24 + (pose === 1 ? 2 : 0), foot, pose));
+  sculptOver(g, s, RELIEF_FIGURES, S(0), 2, 2);
+}
+
+// The frieze's painted wood, each colour from its crease to its light (no ochre lighter or warmer: it comes near a coin's gold).
+const FRIEZE_OAK: Stuff = { name: "frieze oak", ramp: ["#2a1e16", "#3a2a1e", "#4a3626", "#5e4a3a"] };
+const FRIEZE_GROUND: Stuff = { name: "frieze ground", ramp: ["#1c2e28", "#243a32", "#2f4b40", "#3a5a4c"] };
+const FRIEZE_RED: Stuff = { name: "frieze red", ramp: ["#4a2420", "#5e2a24", "#7e3a30", "#9a4a3c"] };
+const FRIEZE_OCHRE: Stuff = { name: "frieze ochre", ramp: ["#5a4a2c", "#6e5c36", "#8f7a48", "#b39e68"] };
+const FRIEZE_CREAM: Stuff = { name: "frieze cream", ramp: ["#8c897e", "#b8b4a8", "#c8c4b6", "#d4d0c4"] };
+const FRIEZE_BLUE: Stuff = { name: "frieze blue", ramp: ["#2e4458", "#3c566e", "#4f6f8f", "#6a88a4"] };
+const FRIEZE_GREEN: Stuff = { name: "frieze green", ramp: ["#3a4e2c", "#4a6238", "#5f7d4c", "#78965e"] };
+/** The painted frieze along the middle building, `w` x `h` inside its frame. */
+function friezePiece(g: Grid, w: number, h: number) {
+  const O = (i: number) => tone(FRIEZE_OAK, i);
+  const Gd = (i: number) => tone(FRIEZE_GROUND, i);
+  // Its oak frame, the rope moulding twisting along it; the painted ground, its shadow under the frame.
+  reliefFrame(g, w, h, FRIEZE_OAK, (i, r) => (i === 3 || r === 3 ? Gd(0) : Gd(2)), TOWER_BRICK.ramp[0]);
+  for (let i = 1; i < w + 3; i++) {
+    if ((i % 3) === 0) dot(g, i, 1, O(1)), dot(g, i, h + 2, O(2));
+    if ((i % 3) === 1) dot(g, i, 2, O(3));
+  }
+  const layer = (stuff: Stuff, draw: (s: Sil) => void) => {
+    const s = silhouette(w, h);
+    draw(s);
+    sculptOver(g, s, stuff, Gd(0), 2, 2);
+  };
+  const foot = h - 2;
+  // The sea along its foot, in rolling waves, at both ends and under the ship.
+  layer(FRIEZE_BLUE, (s) => {
+    for (const [a, b] of [[0, 96], [228, w]] as const)
+      for (let x = a; x < b; x++) {
+        const k = (x - a) % 8;
+        const crest = k < 4 ? foot - 3 - Math.round(Math.sin((k / 4) * Math.PI) * 2) : foot - 3;
+        for (let y = crest; y <= foot; y++) s.set(x, y);
+        if (k === 3) s.mark(x, crest + 1, "s");
+      }
+  });
+  // A serpent in the waves at the right end, coiling, its head raised.
+  layer(FRIEZE_GREEN, (s) => {
+    for (let x = 236; x < w - 6; x++) s.limb(x, foot - 4 - Math.round(Math.sin((x - 236) / 5) * 3), x + 1, foot - 4 - Math.round(Math.sin((x - 235) / 5) * 3), 2);
+    s.oval(w - 6, foot - 9, 2, 1.5);
+    s.limb(w - 7, foot - 8, w - 8, foot - 5, 2);
+    s.mark(w - 5, foot - 10, "x");
+  });
+  // A longship under a striped sail, its stems curling, oars into the sea.
+  layer(FRIEZE_OCHRE, (s) => {
+    for (let x = 24; x < 82; x++) {
+      const t = (x - 53) / 29;
+      const lift = Math.round(Math.pow(Math.abs(t), 3) * 6);
+      s.rect(x, foot - 7 - lift, 1, 3);
+    }
+    s.limb(23, foot - 14, 24, foot - 10, 1), s.set(22, foot - 15), s.set(21, foot - 14);
+    s.limb(83, foot - 14, 82, foot - 10, 1), s.set(84, foot - 15), s.set(85, foot - 14);
+    s.limb(52, foot - 8, 52, 2, 1);
+    for (const ox of [32, 42, 62, 72]) s.limb(ox, foot - 5, ox - 3, foot, 1);
+  });
+  layer(FRIEZE_RED, (s) => {
+    for (let y = 3; y < foot - 9; y++) for (let x = 44; x < 61; x++) if (Math.floor((x - 44) / 3) % 2 === 0) s.set(x, y);
+  });
+  layer(FRIEZE_CREAM, (s) => {
+    for (let y = 3; y < foot - 9; y++) for (let x = 44; x < 61; x++) if (Math.floor((x - 44) / 3) % 2 === 1) s.set(x, y);
+  });
+  // The great ash: its trunk and roots, its crown spreading the frieze's height, an eagle in it.
+  layer(FRIEZE_OCHRE, (s) => {
+    s.limb(124, foot, 124, 6, 3);
+    s.limb(124, foot - 1, 116, foot, 1), s.limb(124, foot - 1, 132, foot, 1);
+    s.limb(124, 9, 115, 5, 1), s.limb(124, 8, 134, 4, 1);
+  });
+  layer(FRIEZE_GREEN, (s) => {
+    for (const [cx, cy, rx] of [[110, 6, 6], [124, 4, 7], [138, 6, 6], [117, 10, 5], [131, 10, 5]] as const) s.oval(cx, cy, rx, 3);
+    for (let k = 0; k < 9; k++) s.mark(106 + k * 4, 5 + (k % 3), "s");
+  });
+  layer(FRIEZE_CREAM, (s) => {
+    s.oval(124, 1.5, 2, 1.2);
+    s.limb(120, 1, 128, 1, 1);
+    s.mark(125, 1, "x");
+  });
+  // A rider on a horse: the horse in ochre, the rider's cloak red, his face and hands cream.
+  layer(FRIEZE_OCHRE, (s) => {
+    s.oval(172, foot - 8, 8, 2.6);
+    s.limb(178, foot - 9, 182, foot - 14, 3);
+    s.limb(182, foot - 14, 186, foot - 11, 2);
+    s.set(181, foot - 16), s.set(182, foot - 16);
+    for (const [a, b] of [[166, 163], [168, 168], [176, 177], [178, 181]] as const) s.limb(a, foot - 6, b, foot, 1);
+    s.limb(164, foot - 9, 161, foot - 4, 1);
+    s.mark(184, foot - 12, "x");
+  });
+  layer(FRIEZE_RED, (s) => {
+    s.limb(172, foot - 11, 172, foot - 15, 3);
+    s.limb(171, foot - 14, 167, foot - 10, 2);
+    s.limb(172, foot - 10, 173, foot - 6, 1);
+  });
+  layer(FRIEZE_CREAM, (s) => {
+    s.oval(172.5, foot - 17, 1.4, 1.5);
+    s.limb(174, foot - 13, 179, foot - 12, 1);
+  });
+  // One blowing a long horn toward the serpent.
+  layer(FRIEZE_RED, (s) => {
+    s.limb(205, 6, 205, foot - 6, 3);
+    for (let r = 0; r <= 6; r++) s.rect(203 - Math.floor(r / 3), foot - 6 + r, 4 + 2 * Math.floor(r / 3), 1);
+  });
+  layer(FRIEZE_CREAM, (s) => {
+    s.oval(206, 4, 1.5, 1.6);
+    s.limb(206, 8, 209, 5, 1);
+  });
+  layer(FRIEZE_OCHRE, (s) => {
+    s.limb(208, 4, 221, 1, 1);
+    s.limb(220, 1, 223, 3, 2);
+  });
+}
+function relief(x: number, y: number, w: number, h: number, kind: "relief" | "frieze") {
+  if (!onScreen(x - 2, y - 2, w + 4, h + 4)) return;
+  if (kind === "relief") prop("town hall relief", [RELIEF_GRANITE, RELIEF_FIGURES, TOWER_BRICK], String(w), w + 4, h + 4, x - 2, y - 2, (g) => reliefPiece(g, w, h));
+  else prop("town hall frieze", [FRIEZE_OAK, FRIEZE_GROUND, FRIEZE_RED, FRIEZE_OCHRE, FRIEZE_CREAM, FRIEZE_BLUE, FRIEZE_GREEN, TOWER_BRICK], String(w), w + 4, h + 4, x - 2, y - 2, (g) => friezePiece(g, w, h));
 }
 
 /** The towers' faces between the windows: lighter brick down their corners, and the reliefs over the passage and the middle building. */
@@ -441,16 +752,16 @@ function townHallFaces() {
     R(x, 14 * TILE + 2, w, (ROOF_ROW - 2) * TILE - 14 * TILE - 2, c);
     R(x, ROOF_ROW * TILE, w, G * TILE - ROOF_ROW * TILE, c);
   }
-  relief(162 * TILE + 4, 28 * TILE - 6, 10 * TILE - 8, 22);
-  relief(175 * TILE + 6, 33 * TILE + 4, 19 * TILE - 12, 22);
+  relief(162 * TILE + 4, 28 * TILE - 6, 10 * TILE - 8, 22, "relief");
+  relief(175 * TILE + 6, 33 * TILE + 4, 19 * TILE - 12, 22, "frieze");
   // Under the west tower's roof: a cornice of pale stone, and a row of small square windows, lit at night.
   const top = 14 * TILE;
   R(161 * TILE, top + 2, 12 * TILE, 3, MASONRY.worn);
   R(161 * TILE, top + 5, 12 * TILE, 1, mix(BRICK.red, INK, 0.4));
   for (let x = 162 * TILE + 6; x < 172 * TILE; x += 12) {
-    R(x - 1, top + 8, 7, 7, MASONRY.worn);
-    R(x, top + 9, 5, 5, GLASS.farWindow);
-    light(x, top + 9, 5, 5);
+    towerWindow(x, top + 9, 5);
+    light(x, top + 9, 3, 5);
+    light(x + 4, top + 9, 2, 5);
   }
 }
 
@@ -586,12 +897,48 @@ const UNDER = {
   pipe: { depth: 3, tones: [mix(PALETTE.ironDark, MASONRY.gatePost, 0.3), mix(PALETTE.iron, MASONRY.gatePost, 0.2), PALETTE.ironDark] as const }
 };
 
-/** The passage through the west tower: dark, with a lamp on its wall. */
+/**
+ * The passage through the west tower (order 68; it was one dark fill with three lamps of three by four pixels): its back wall in brick in
+ * the passage's shade, the courses and the joints a shade apart, the soffit over it darkest where the tower's face throws its shadow in,
+ * a granite kerb along its floor; three wall lanterns, each a small iron lantern on its bracket, its glass lit as before (drawn over the
+ * piece in the lamps' own yellow, and its light after dark). One piece, kept and copied; he walks through it where he did.
+ */
+const PASSAGE_BRICK: Stuff = { name: "passage brick", ramp: [mix(BRICK.red, INK, 0.78), mix(BRICK.red, INK, 0.7), mix(BRICK.red, INK, 0.62), mix(BRICK.red, INK, 0.52)] };
+const PASSAGE_LAMPS = [0, 1, 2].map((k) => 163 * TILE + 48 * k);
+function passagePiece(g: Grid) {
+  const B = (i: number) => tone(PASSAGE_BRICK, i);
+  const w = 12 * TILE;
+  const h = 2 * TILE;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const course = Math.floor(y / 4);
+      const joint = y % 4 === 3 || (x + (course % 2) * 4) % 8 === 0;
+      let c = joint ? B(0) : (x * 7 + course * 3) % 23 === 0 ? B(3) : B(2);
+      // The soffit and the shadow the tower's face throws in at each end.
+      if (y < 3 || x < 3 || x >= w - 2) c = y < 2 || x < 2 ? B(0) : B(1);
+      // The kerb along the floor.
+      if (y >= h - 2) c = y === h - 2 ? TOWER_STONE.ramp[2] : TOWER_STONE.ramp[0];
+      dot(g, x, y, c);
+    }
+  // The lanterns: a bracket out of the wall, the iron frame, the lit glass, a cap.
+  for (const lx of PASSAGE_LAMPS) {
+    const x = lx - 161 * TILE;
+    for (const [dx, dy, c] of [
+      [-1, 3, METAL.chain], [0, 3, METAL.chain], [1, 3, METAL.chain], [2, 3, METAL.chain], [3, 3, METAL.chain],
+      [-1, 4, METAL.keyhole], [3, 4, METAL.keyhole], [-1, 5, METAL.keyhole], [3, 5, METAL.keyhole], [-1, 6, METAL.keyhole], [3, 6, METAL.keyhole],
+      [-1, 7, METAL.keyhole], [3, 7, METAL.keyhole], [-1, 10, METAL.chain], [0, 10, METAL.chain], [1, 10, METAL.chain], [2, 10, METAL.chain], [3, 10, METAL.chain], [1, 11, METAL.keyhole]
+    ] as const)
+      dot(g, x + dx, dy, c);
+    dot(g, x + 1, 2, METAL.keyhole);
+  }
+}
 function passage() {
-  R(161 * TILE, (ROOF_ROW - 2) * TILE, 12 * TILE, 2 * TILE, mix(BRICK.red, INK, 0.65));
-  for (let x = 163 * TILE; x < 172 * TILE; x += 48) {
-    R(x, (ROOF_ROW - 2) * TILE + 6, 3, 4, LAMP);
-    light(x, (ROOF_ROW - 2) * TILE + 6, 3, 4, "soft");
+  const y = (ROOF_ROW - 2) * TILE;
+  if (onScreen(161 * TILE, y, 12 * TILE, 2 * TILE)) prop("town hall passage", [PASSAGE_BRICK, TOWER_STONE], "", 12 * TILE, 2 * TILE, 161 * TILE, y, passagePiece);
+  // The lanterns' glass in the lamps' own light, over the piece as before (a lamp's yellow is no prop's: it comes near the paint).
+  for (const x of PASSAGE_LAMPS) {
+    R(x, y + 6, 3, 4, LAMP);
+    light(x, y + 6, 3, 4, "soft");
   }
 }
 

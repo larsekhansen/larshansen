@@ -46,7 +46,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 67, 6 December). Nobody has
+by each order (last: 68, 6 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 ## While you were away
@@ -137,7 +137,8 @@ out on the fjord (44).
 
 **Akershus**
 Look at: the castle, its stair tower (its foot stone
-since 63) and the hoist (51); jackdaws on the walls,
+since 63) and the hoist (51); the copper spire, the
+well and the guard's coat (68); jackdaws on the walls,
 grass on the walks (54, 55, 56), eiders between the
 piers (66); the Opera, the Barcode and MUNCH far off
 to the east, Rådhuset to the west (43).
@@ -150,7 +151,8 @@ to the east, Rådhuset to the west (43).
 **Rådhuset**
 Look at: the bells in bronze with a shine (52, 55);
 sparrows on the lamps and the promenade (54, 56); the
-ferry terminal (53); Akershus to the east, Aker Brygge
+ferry terminal (53); the ferry, the windows, the relief
+and the frieze (68); Akershus to the east, Aker Brygge
 and Tjuvholmen to the west, Hovedøya (43).
 - Do the bells still sparkle? (55)
   https://larshansen.dev/viking/?debug&level=radhuset&x=2900&y=488
@@ -275,7 +277,8 @@ the water (44).
 **Vigelandsparken**
 Look at: the fountain's six bronze giants (51); petals
 off the rose beds (55); sparrows on the hedge (54,
-56); the jump and the TV tower from the plateau (44).
+56); the Monolith's climbing bodies (68); the jump
+and the TV tower from the plateau (44).
 - The giants holding the bowl? (51)
   https://larshansen.dev/viking/?debug&level=vigelandsparken&x=1408&y=232
 - Are the petals seen on the path? (55)

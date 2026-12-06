@@ -1,37 +1,25 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { ctx, target, view } from "@larshansen/pixelkit/paint";
-import { TILE } from "@larshansen/pixelkit/config";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { TINT } from "@larshansen/pixelkit/paint";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { skyFor } from "@larshansen/pixelkit/oslo";
-import { drawSky } from "@larshansen/pixelkit/sky";
-import { KIND, leap, windingUp, type Enemy } from "../game/enemies";
-import { newPlay, type Play } from "../game/play";
-import { playMoves, type Move } from "../game/bot";
-import { SHIELD_RULES } from "../game/shield";
+import { TILE } from "@larshansen/pixelkit/config";
 import { BUILT, loadLevel } from "../levels/index";
-import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { FIELD_SHARE, areaRecorder, backdropBand, colourBlind, deltaE, levelFields, levelPaint, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
+import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
 import { airOf, hazeOf } from "./haze";
-import { drawEnemy, drawShot } from "./pickups";
-import { eyes, forgetShapes, freshRings, invaders, lastShape, outlined, type Sprite } from "./sprite";
-import { LEANS, hueOf, leanFor } from "../alive/glamour";
-import { clock, moving } from "../alive/parts";
-import { drawnLook } from "../alive/natural";
+import { LEANS } from "../alive/glamour";
 import { RIM as HIM_RIM, RIM_ALPHA } from "./feel";
+import type { EnemyWalk, PaintWalk, PaletteJob } from "./palette.walk";
+import { workerPool } from "./workers";
 
 // Order 18 (ADR 0039), order 22 (ADR 0044): colour says what a thing is. What can hurt him is drawn from the enemy
 // palette (`packages/pixelkit/src/swatches/enemy.ts`) and nothing else, outlined in its warning red, a quarter larger,
 // its head where he lands on it; what moves and cannot hurt him just now is outlined in the calm pale; and no
 // colour of the enemy palette is near a colour any level paints as a field.
 
-const POLE = new Set(["akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"]);
-const routeOf = (id: string) => (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`];
 const rgb = (c: string) => parseColour(c)!.rgb;
-const viewOf = (p: Play): View => ({ sky: skyFor(new Date(2026, 5, 15, 12), "day"), t: p.t, alpha: 1, doors: new Map(), now: new Date(2026, 5, 15, 12), him: { x: p.body.x, y: p.body.y }, flourish: null, facing: p.body.facing, troll: p.troll, flags: [], enemies: p.enemies, boss: p.boss?.state ?? null, cleared: [], runeAt: p.runeAt, grounds: p.grounds?.state ?? null });
 
 /** The enemy palette's colours, and the ones a body is drawn in (not the outline's red, the near-black, the eyes, or the pale of teeth and claws). */
 const PALETTE_COLOURS = new Set<string>(Object.values(ENEMY));
@@ -50,58 +38,20 @@ const OFF_OUTLINE = 20;
 const OFF_OUTLINE_BLIND = 10;
 
 /**
- * This file leaves things as it found them (order 50). The enemy palette's walk draws every enemy through `outlined` on a stand-in
- * document, and each outline is noted for the frame's glow after dark (`invaders` in `./sprite`) and its shape kept. Until order 50
- * the stand-in went when that walk's tests ended and the outlines stayed noted: `night.test.ts`, run after this file in one process,
- * drew the lane's dark, whose glow over the dark walks the noted outlines, and made their glow with no document ("document is not
- * defined"); alone and in the full suite another file had forgotten them first. Now what was noted and kept goes with the stand-in
- * (`standInGone`), and at the end the view and the drawing target the file's tests set are put back as they were.
+ * Since order 68 every drawing this file reads is drawn in workers (`palette.worker.ts`, the drawing in `palette.walk.ts`), a level a job,
+ * four side by side: each level's enemies along its route (until order 68 the walk drew them here, on a stand-in document, and order 50
+ * made it leave things as it found them), what each level paints by layer by day, and the skies. On the suite's thread such a walk left
+ * every file after it slower (orders 56, 65). What is drawn, and what this file asserts, are as they were.
  */
-const before = { document: (globalThis as { document?: unknown }).document, view: { ...view }, target: ctx(), clock: clock.t };
-function standInGone() {
-  freshRings();
-  forgetShapes();
-  clock.t = before.clock;
-  const g = globalThis as { document?: unknown };
-  if (before.document === undefined) delete g.document;
-  else g.document = before.document;
-  leanFor("");
-}
-afterAll(() => {
-  Object.assign(view, before.view);
-  target(before.target);
-});
-
-/** A canvas context that draws nothing: `outlined` paints its sprites on these, and the test reads what it noted. */
-const fakeCtx = () => ({ fillStyle: "", globalCompositeOperation: "source-over", globalAlpha: 1, fillRect() {}, drawImage() {} });
-
-/** Every shape `outlined` makes while drawing: its body rectangles (world pixels) and colours, and its outline's colour. */
-interface Shape {
-  rim: string;
-  rects: { x: number; y: number; w: number; h: number; c: string }[];
-}
-
-/** Each sprite's glow after dark, as `glows` works it out (order 50), worked out once a sprite. */
-const HUES = new WeakMap<Sprite, string>();
-const hueOfSprite = (s: Sprite) => HUES.get(s) ?? (HUES.set(s, hueOf(s)), HUES.get(s)!);
-/** The glow of the largest shape outlined since `freshRings` that glows (one in the warning red), or null. */
-function glowDrawn(): string | null {
-  let best: Sprite | null = null;
-  invaders((s) => {
-    if (!best || s.shape.width * s.shape.height > best.shape.width * best.shape.height) best = s;
-  });
-  return best ? hueOfSprite(best) : null;
-}
-
-/** Draws one enemy (or a shot) through `outlined`, as the page does (with the outline the page gives it), and returns the shape it made. */
-function drawn(draw: () => void, who?: object, rim?: string): Shape | null {
-  target(fakeCtx() as unknown as CanvasRenderingContext2D);
-  freshRings();
-  outlined(draw, who, rim);
-  const s = lastShape();
-  if (!s.colours.length) return null;
-  return { rim: s.rim, rects: s.colours.map((c, i) => ({ x: s.rects[i * 4] + view.camX, y: s.rects[i * 4 + 1] + view.camY, w: s.rects[i * 4 + 2], h: s.rects[i * 4 + 3], c })) };
-}
+/** The workers, kept for this file's tests (each loads the game once) and ended after them. */
+const POOL = workerPool(new URL("./palette.worker.ts", import.meta.url).href);
+afterAll(() => POOL.close());
+let PAINTS: Promise<PaintWalk[]> | null = null;
+/** Every level's paint by day and its materials, drawn in the workers once, for every test that reads them. */
+const paints = () => (PAINTS ??= POOL.run<PaletteJob, PaintWalk>(BUILT.map((st) => ({ part: "paint", id: st.id }))));
+/** The skies of every phase, as `drawSky` paints them (`palette.walk.ts`, `skyAreas`): every colour and the area it covers. */
+let SKIES: Promise<Record<Phase, [string, number][]>> | null = null;
+const skies = () => (SKIES ??= POOL.run<PaletteJob, Record<Phase, [string, number][]>>([{ part: "skies", id: "" }]).then(([s]) => s));
 
 describe("what can hurt him: the enemy palette", () => {
   const seen = new Map<string, { colours: Set<string>; tops: { top: number; box: number; level: string; t: number }[] }>();
@@ -110,9 +60,8 @@ describe("what can hurt him: the enemy palette", () => {
   /** Outlines that were not what the thing's state says: red round what is calm, the calm pale round what is not. */
   const wrongRim: string[] = [];
   const calmSeen = new Set<string>();
-  /** The largest share of a look's pixels in a neon near a role (the purple, its dark, the electric blue, the magenta). */
+  /** The largest share of a look's pixels in a neon near a role (the purple, its dark, the electric blue, the magenta: `palette.walk.ts`). */
   const accentShare = new Map<string, number>();
-  const NEAR_ROLE_COLOURS = new Set<string>([ENEMY.purple, ENEMY.purpleDark, ENEMY.blue, ENEMY.magenta]);
   /** Order 50: each enemy's and boss's glow after dark in each of its states as the route finds it (thing -> state -> glows). */
   const glowsSeen = new Map<string, Map<string, Set<string>>>();
   const glowSeen = (thing: string, state: string, hue: string | null) => {
@@ -122,91 +71,27 @@ describe("what can hurt him: the enemy palette", () => {
   };
 
   beforeAll(async () => {
-    // A document whose canvases draw nothing.
-    (globalThis as Record<string, unknown>).document = {
-      createElement() {
-        const c = { width: 0, height: 0, ctx: fakeCtx(), getContext: () => c.ctx };
-        return c;
-      }
-    };
-    Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, w: 4000, h: 4000, reduced: false });
-    for (const st of BUILT) {
-      const def = await loadLevel(st.id);
-      const p = newPlay(def, { pole: POLE.has(def.id), shield: SHIELD_RULES, hasShield: def.rune > 10 });
-      // As the page draws it: in its level's lean (order 27).
-      leanFor(def.id);
-      const look = (e: Enemy) => {
-        if (!e.alive) return;
-        // As the page draws it (`foe` in main.ts): the calm pale while it cannot hurt him, the warning red while it can.
-        const shape = drawn(() => void (def.art.enemy?.(e, viewOf(p)) || drawEnemy(e, p.t)), e, e.calm ? ROLES.calm : ENEMY.warning);
-        // As it is drawn: a figure of its place's own under its own name (order 47, `drawAs`).
-        const name = `${drawnLook(e.def)}${e.def.kind === "thrower" && e.def.look === "gull" ? " (thrower)" : ""}`;
+    // Each level's walk, drawn in the workers (`palette.walk.ts`, `enemyWalk`), put together in the levels' order as the walk here did.
+    const walks = await POOL.run<PaletteJob, EnemyWalk>(BUILT.map((st) => ({ part: "enemies", id: st.id })));
+    for (const w of walks) {
+      for (const [name, colours, tops] of w.seen) {
         const s = seen.get(name) ?? { colours: new Set<string>(), tops: [] };
         seen.set(name, s);
-        if (!shape) return;
-        // Calm: as the rules say, or (a guard still a statue before the first step) as its drawing says.
-        const isCalm = !!e.calm || (def.id === "gamlebyen" && e.def.look === "guard" && !e.n);
-        if (shape.rim !== (isCalm ? ROLES.calm : ENEMY.warning)) wrongRim.push(`${name} in ${def.id} at step ${p.t}: ${shape.rim} while ${isCalm ? "calm" : "not calm"}`);
-        // What is calm (a statue as stone, a guard still a statue, a sledger pulled off) is drawn in its own colours.
-        if (isCalm) {
-          calmSeen.add(name);
-          return;
-        }
-        for (const r of shape.rects) s.colours.add(r.c);
-        // Its glow after dark in the state it is in (order 50): winding up, in its leap or under the water, moving or still.
-        const state = windingUp(e, p.t) ? "winding up" : e.def.kind === "jumper" ? (leap(e, p.t).up > 0 ? "leaping" : "under") : moving(e) ? "moving" : "still";
-        glowSeen(`${name} #${p.enemies.indexOf(e)} in ${def.id}`, state, glowDrawn());
-        // How much of it is a neon that sits near a role (order 27): an accent only.
-        let near = 0;
-        let all = 0;
-        for (const r of shape.rects) {
-          all += r.w * r.h;
-          if (NEAR_ROLE_COLOURS.has(r.c)) near += r.w * r.h;
-        }
-        if (all) accentShare.set(`${name} (${def.id})`, Math.max(accentShare.get(`${name} (${def.id})`) ?? 0, near / all));
-        if (eyes(e).length) withEyes.add(name);
-        // Where the picture's head is, over the box, against the box's top (where he lands): not while a
-        // thrower's arm is up (its arm and what it throws are over its head then).
-        const box = { x: e.x - e.w / 2, y: e.y - e.h, w: e.w };
-        const over = shape.rects.filter((r) => r.x < box.x + box.w && r.x + r.w > box.x);
-        if (KIND[e.def.kind].stomp && !windingUp(e, p.t) && over.length) s.tops.push({ top: Math.min(...over.map((r) => r.y)), box: box.y, level: def.id, t: p.t });
-      };
-      playMoves(p, routeOf(def.id), {
-        max: 60 * 300,
-        until: (q) => {
-          if (q.t % 7 === 0) {
-            // The frames' clock as the page sets it each frame (`shadows` in `render/feel.ts`): a flyer beats its wings by it.
-            clock.t = q.t;
-            q.enemies.forEach(look);
-            // The troll and the bosses (order 50: their glow after dark in each phase, the largest shape they outline).
-            target(fakeCtx() as unknown as CanvasRenderingContext2D);
-            if (q.troll) {
-              freshRings();
-              def.art.troll?.(q.troll, viewOf(q));
-              glowSeen(`the troll in ${def.id}`, `${q.troll.phase}, ${q.troll.hits} hits`, glowDrawn());
-            }
-            if (q.boss) {
-              freshRings();
-              def.art.boss?.(q.boss.state, viewOf(q));
-              const b = q.boss.state as { phase?: string; hits?: number };
-              glowSeen(`the boss of ${def.id}`, `${b.phase}, ${b.hits} hits`, glowDrawn());
-            }
-            for (const sh of q.shots) {
-              const name = q.enemies[sh.by]?.def.look ?? "?";
-              const shape = drawn(() => void (def.art.shot?.(sh, viewOf(q)) || drawShot(sh)));
-              const set = shotColours.get(name) ?? new Set<string>();
-              shotColours.set(name, set);
-              for (const r of shape?.rects ?? []) set.add(r.c);
-              if (shape && shape.rim !== ENEMY.warning) wrongRim.push(`${name}'s shot in ${def.id}: ${shape.rim}`);
-            }
-          }
-          return false;
-        }
-      });
+        for (const c of colours) s.colours.add(c);
+        s.tops.push(...tops);
+      }
+      for (const [name, colours] of w.shots) {
+        const set = shotColours.get(name) ?? new Set<string>();
+        shotColours.set(name, set);
+        for (const c of colours) set.add(c);
+      }
+      for (const n of w.withEyes) withEyes.add(n);
+      wrongRim.push(...w.wrongRim);
+      for (const n of w.calmSeen) calmSeen.add(n);
+      for (const [k, v] of w.accent) accentShare.set(k, Math.max(accentShare.get(k) ?? 0, v));
+      for (const [thing, states] of w.glows) for (const [state, hues] of states) for (const h of hues) glowSeen(thing, state, h);
     }
   }, 120_000);
-
-  afterAll(standInGone);
 
   // Order 50: a glow keeps one colour through a state. `alive/natural.test.ts` holds it on the census (every look's still and moving
   // frames in every level); here, as the route finds them with the frames' clock running, what the census does not draw: a wind-up of
@@ -314,12 +199,17 @@ const TOP_AND_BODIES = [STAND.top, STAND.body, STAND.bodyLight, STAND.bodyDark];
 /** The sun by day and in the evening, and the moon (the kit's `sky.ts`): things in the sky, not fields. */
 const SKY_BODIES = ["#fff3b8", "#ffb26b", "#e9eefb"];
 
-/** What every level paints, by layer, by day: walked once, for the fields, the paint and the haze (order 22). */
+/** What every level paints, by layer, by day: walked once (in the workers since order 68), for the fields, the paint and the haze (order 22). */
 const PAINTED = new Map<string, Painted>();
 async function paintedOf(id: string): Promise<Painted> {
-  let p = PAINTED.get(id);
-  if (!p) PAINTED.set(id, (p = levelPaint(await loadLevel(id), "day")));
-  return p;
+  if (!PAINTED.size) {
+    const got = await paints();
+    BUILT.forEach((st, i) => {
+      const p = got[i].painted;
+      PAINTED.set(st.id, { sky: new Map(p.sky), far: new Map(p.far), mid: new Map(p.mid), near: new Map(p.near), lane: new Map(p.lane), ground: new Map(p.ground), things: new Map(p.things) });
+    });
+  }
+  return PAINTED.get(id)!;
 }
 
 /** The field colours of every level, by day, and the skies of every phase. */
@@ -332,13 +222,10 @@ describe("what can hurt him stands off every level's fields", () => {
       const def: LevelDef = await loadLevel(st.id);
       fields.set(st.id, levelFields(def, "day", FIELD_SHARE, await paintedOf(st.id)));
     }
+    const sky = await skies();
     for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
-      const rec = areaRecorder();
-      target(rec.ctx);
-      Object.assign(view, { w: 320, h: 200, camX: 0, camY: 0 });
-      drawSky(skyFor(new Date(2026, 5, 15, 12), phase), 0);
       // The sky's own colours and its clouds, but not the sun or the moon: a disc, not a field.
-      SKY_FIELDS.set(phase, [...rec.area.keys()].filter((c) => !SKY_BODIES.includes(c)));
+      SKY_FIELDS.set(phase, sky[phase].map(([c]) => c).filter((c) => !SKY_BODIES.includes(c)));
     }
   }, 120_000);
 
@@ -660,46 +547,18 @@ describe("the lane's ground keeps a band of its own (order 28)", () => {
   }, 60_000);
 
   test("every material of the textured set is quiet in itself: its neighbouring pixels a sixth of the figures' contrast apart, at most", async () => {
-    const { DRAWN, EDGE, piece } = await import("../alive/ground");
     const figures = Math.min(...[ENEMY.plum, ENEMY.orange, ENEMY.poison, ENEMY.pink, ENEMY.white].map((b) => deltaE(rgb(b), rgb(ENEMY.line))), deltaE(rgb(ROLES.him.tunic), rgb(ROLES.him.skin)));
     const BUSY = figures / 6;
-    for (const st of BUILT) await paintedOf(st.id);
-    // Every material any level's tiles drew (`paintedOf` draws them all), its four variants as a tile under the sky and as one inside.
-    DRAWN.grains ??= new Set();
-    if (DRAWN.grains.size < 30) {
-      for (const st of BUILT) levelPaint(await loadLevel(st.id), "day");
-    }
-    const L = (c: string) => {
-      const [r, g, b] = rgb(c).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-      const Y = r * 0.2126 + g * 0.7152 + b * 0.0722;
-      return 116 * (Y > 216 / 24389 ? Math.cbrt(Y) : ((24389 / 27) * Y + 16) / 116) - 16;
-    };
+    // Every material any level's tiles drew, its four variants as a tile under the sky and as one inside, measured where it was drawn (in
+    // the workers since order 68: `palette.walk.ts`, `paintWalk`).
+    const measured = new Map<string, number>();
+    for (const w of await paints()) for (const [name, d] of w.materials) measured.set(`${name}|${d}`, d);
     const busy: string[] = [];
     const table: string[] = [];
-    for (const g of DRAWN.grains) {
-      let sum = 0;
-      let n = 0;
-      for (let v = 0; v < 4; v++)
-        for (const m of [0, EDGE.TOP]) {
-          const p = piece(g, v * 37 + 1, v * 11 + 3, m);
-          const W = 16;
-          const px: (number | null)[] = new Array(W * p.h).fill(null);
-          for (let i = 0; i < p.runs.length; i += 4) for (let k = 0; k < p.runs[i + 2]; k++) px[p.runs[i + 1] * W + p.runs[i] + k] = L(p.ink[p.runs[i + 3]]);
-          // The tile itself, not the tufts over its top.
-          for (let y = 3; y < p.h; y++)
-            for (let x = 0; x < W; x++) {
-              const a = px[y * W + x];
-              if (a === null) continue;
-              for (const b of [x + 1 < W ? px[y * W + x + 1] : null, y + 1 < p.h ? px[(y + 1) * W + x] : null]) {
-                if (b === null) continue;
-                sum += Math.abs(a - b);
-                n++;
-              }
-            }
-        }
-      const d = sum / n;
-      table.push(`${d.toFixed(2)} ${g.name}`);
-      if (d > BUSY) busy.push(`${g.name}: ${d.toFixed(2)} (at most ${BUSY.toFixed(2)})`);
+    for (const [key, d] of measured) {
+      const name = key.slice(0, key.lastIndexOf("|"));
+      table.push(`${d.toFixed(2)} ${name}`);
+      if (d > BUSY) busy.push(`${name}: ${d.toFixed(2)} (at most ${BUSY.toFixed(2)})`);
     }
     console.log(`The materials' local contrast (mean L* between neighbours; at most a sixth of the figures' ${figures.toFixed(1)}):\n  ${table.sort().reverse().slice(0, 12).join("\n  ")}`);
     expect(busy).toEqual([]);
@@ -851,13 +710,8 @@ describe("what is drawn over a level stands off every level's ground (order 41)"
       const f = levelFields(await loadLevel(st.id), "day", FIELD_SHARE, await paintedOf(st.id));
       for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) for (const c of f.keys()) grounds.push(tinted(rgb(c), phase));
     }
-    for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
-      const rec = areaRecorder();
-      target(rec.ctx);
-      Object.assign(view, { w: 320, h: 200, camX: 0, camY: 0 });
-      drawSky(skyFor(new Date(2026, 5, 15, 12), phase), 0);
-      for (const c of rec.area.keys()) if (c.startsWith("#")) grounds.push(rgb(c));
-    }
+    const sky = await skies();
+    for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) for (const [c] of sky[phase]) if (c.startsWith("#")) grounds.push(rgb(c));
   }, 120_000);
   /** The least of `f` over every ground, and where. */
   const least = (f: (g: Rgb) => number) => grounds.reduce((m, g) => (f(g) < m.v ? { v: f(g), at: g } : m), { v: Infinity, at: [0, 0, 0] as Rgb });

@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 6 December 2026: order 67 reviewed, merged and live (PR #115).
+As of 6 December 2026: order 68 reviewed, merged and live (PR #116).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,10 +9,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 6 December 2026 |
-| Last live | Order 67, the plainest things again, PR #115 (reviewed and merged on 6 December); before it orders 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 68, the next look, PR #116 (reviewed and merged on 6 December); before it orders 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 17 % used when order 67 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 22 % used when order 68 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
@@ -122,7 +122,11 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   `ANY_METHOD`). Since order 65 the frame test's walk runs in workers (after the reduced-motion
   test it took twice as long on the suite's thread: 18.4 s in the suite, 10.0 now); order 65's
   runs: the branch 247.29 and 246.00 s, `origin/main` 255.88 and 254.82 s, 587 tests. Order 66's, with the quiet count in two workers: the
-  branch 244.55 and 249.95 s, `origin/main` 246.87 and 246.42 s, 588 tests. Order 67's (on its branch, not merged): the branch 241.99 and 245.19 s, `origin/main` 244.51 and 246.22 s, 588 tests.
+  branch 244.55 and 249.95 s, `origin/main` 246.87 and 246.42 s, 588 tests. Order 67's (on its branch, not merged): the branch 241.99 and 245.19 s, `origin/main` 244.51 and 246.22 s, 588 tests. Since order 68
+  (on its branch, not merged) the palette, warning and reduced-motion tests draw in workers too (`render/workers.ts`, a pool kept for a
+  file's tests; their drawing in `render/palette.walk.ts`, `warning.walk.ts`, `reduced.walk.ts`): alone 25.7 to 13.1 s, 10.0 to 5.4 s and
+  42.6 to 23.5 s. Order 68's runs, alone the same hour: the branch 218.13 and 211.44 s, `origin/main` 244.61 and 243.28 s, 588 tests
+  (29.2 s less on the means).
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).

@@ -845,19 +845,53 @@ function hallFloor(c: number, r: number, x: number, y: number, map: TileMap) {
   textured(r === W ? HALL_TOP : HALL_UNDER, c, r, x, y, map, null);
 }
 
-/** A rocking deck: its planks as they stand, and the rail. */
+/**
+ * A rocking deck: its planks as they stand, and the rail. Order 68: a segment was a lit line, the deck in one tone, its shade and a band of
+ * Fram's black under it, the rail in her yellow on every deck. Now each deck is planked as the hull it stands on: the scrubbed deck lit
+ * along its top, the covering board's edge and its shade; under it Fram's yellow rail and her black carvel planks with their caulked seams,
+ * Gjøa's black rail band over her white planks, the yard's boat in tarred clinker strakes, each lapped over the one under it; the rail on its
+ * stanchions in the ship's own colour. A segment is one piece of the props kit for each kind of plank and post, copied where the deck has it
+ * at its tilt this step: its box, its rocking and its timing are the deck's, to the frame.
+ */
+const DECK_WOOD: Stuff = { name: "deck wood", ramp: [mix(M.deck, INK, 0.35), mix(M.deck, INK, 0.18), M.deck, mix(M.deck, WHITE, 0.3)] };
+const YARD_TAR: Stuff = { name: "yard boat tar", ramp: [mix(M.tar, INK, 0.4), M.tar, M.tarLight, mix(M.tarLight, WHITE, 0.15)] };
+type DeckKind = "fram" | "gjoa" | "yard";
+function deckSegment(g: Grid, kind: DeckKind, post: boolean, butt: boolean) {
+  const D = (i: number) => tone(DECK_WOOD, i);
+  const B = (i: number) => tone(FRAM_BLACK, i);
+  const Y = (i: number) => tone(FRAM_BRASS, i);
+  const Wt = (i: number) => tone(GJOA_WHITE, i);
+  const Tr = (i: number) => tone(YARD_TAR, i);
+  const rail = kind === "fram" ? [Y(3), Y(1)] : kind === "gjoa" ? [Wt(3), Wt(1)] : [D(3), D(1)];
+  // The rail on its stanchions, eight over the deck.
+  for (let x = 0; x < 4; x++) dot(g, x, 0, rail[0]);
+  if (post) for (let y = 1; y < 8; y++) dot(g, 0, y, rail[1]);
+  // The deck: its scrubbed top lit (the page paints it), the covering board, its shade; a plank's butt now and then.
+  for (let x = 0; x < 4; x++) {
+    dot(g, x, 8, D(3));
+    dot(g, x, 9, butt && x === 0 ? D(1) : D(2));
+    dot(g, x, 10, butt && x === 0 ? D(1) : D(2));
+    dot(g, x, 11, D(0));
+  }
+  // The hull's top strakes under it.
+  for (let y = 12; y < 22; y++)
+    for (let x = 0; x < 4; x++) {
+      const d = y - 12;
+      let c: string;
+      if (kind === "fram") c = d === 0 ? Y(3) : d === 1 ? Y(1) : d === 2 || d === 6 ? B(0) : d === 3 || d === 7 ? B(4) : B(3);
+      else if (kind === "gjoa") c = d === 0 ? B(3) : d < 3 ? B(2) : d === 6 ? Wt(0) : d === 3 || d === 7 ? Wt(3) : Wt(2);
+      else c = d % 4 === 3 ? Tr(0) : d % 4 === 0 ? Tr(3) : Tr(d % 4 === 1 ? 2 : 1);
+      if (butt && x === 0 && d > 2 && kind !== "yard") c = kind === "gjoa" ? Wt(0) : B(0);
+      dot(g, x, y, c);
+    }
+}
 function deckArt(d: Deck, t: number) {
-  const tops = deckTops(d, t);
-  tops.forEach((y, i) => {
-    const x = d.x + i * d.seg;
-    R(x, y, d.seg, 1, mix(M.deck, WHITE, 0.3));
-    R(x, y + 1, d.seg, 3, M.deck);
-    R(x, y + 4, d.seg, 2, mix(M.deck, INK, 0.35));
-    R(x, y + 6, d.seg, 8, M.framHull);
-    if (i % 4 === 0) R(x, y + 1, 1, 3, mix(M.deck, INK, 0.25));
-    // The rail along its far side, on posts.
-    if (i % 3 === 0) R(x, y - 8, 1, 8, M.framTrim);
-    R(x, y - 8, d.seg, 1, M.framTrim);
+  const kind: DeckKind = d === FRAM_DECK ? "fram" : d === GJOA_DECK ? "gjoa" : "yard";
+  if (!seen(d.x, d.x + d.w)) return;
+  deckTops(d, t).forEach((y, i) => {
+    const post = i % 3 === 0;
+    const butt = i % 4 === 0;
+    prop("rocking deck", [DECK_WOOD, FRAM_BLACK, FRAM_BRASS, GJOA_WHITE, YARD_TAR], `${kind}|${post ? "p" : ""}|${butt ? "b" : ""}`, d.seg, 22, d.x + i * d.seg, y - 8, (g) => deckSegment(g, kind, post, butt));
   });
 }
 

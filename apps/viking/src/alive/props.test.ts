@@ -27,15 +27,15 @@ const P = PALETTE;
 /** The kinds each level must draw from the kit (its lamp posts, railings, walls, doors, boats: what the old flat drawing was). */
 const EXPECTED: Record<string, string[]> = {
   langkaia: ["plank wall", "pontoons", "sauna cabin", "post", "leg", "ladder", "rail tube", "rowboat", "hut door"],
-  akershus: ["fire basket", "castle", "hoist"],
-  radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell", "harbour kiosk"],
+  akershus: ["fire basket", "castle", "hoist", "copper spire", "well"],
+  radhuset: ["lamp square", "rail bars", "ferry", "gondola", "bell", "harbour kiosk", "tower window", "town hall relief", "town hall frieze", "town hall passage"],
   slottet: ["barrier", "baluster", "rail tube", "palace", "lamp old", "town house", "grand", "storting", "theatre", "university", "statue"],
-  holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box"],
+  holmenkollen: ["post", "chair", "jump tower", "inrun", "judges box", "lift shaft", "lift cage", "station shelter", "snow cave"],
   akerselva: ["log", "station hall", "workshop", "chimney", "dam", "silo", "weaving mill", "smithy", "anvil", "footbridge", "arch bridge", "flume", "chain bridge", "wooden house"],
-  ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant", "trestle", "gate leg", "wooden house"],
+  ekeberg: ["rail tube", "lamp old", "tram", "sculpture", "restaurant", "trestle", "gate leg", "wooden house", "quarry face"],
   nabolaget: ["lamp old", "plank wall", "rail bars", "post", "tram"],
-  vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant", "rose bed", "hedge", "wheel of life"],
-  bygdoy: ["boathouse", "harbour kiosk", "bollard", "bygdoy ferry", "fram", "gjoa", "balsa raft", "reed boat", "oseberg ship", "loft", "storehouse"],
+  vigelandsparken: ["lamp park", "gate pillar", "gate lantern", "fountain giant", "rose bed", "hedge", "wheel of life", "monolith"],
+  bygdoy: ["boathouse", "harbour kiosk", "bollard", "bygdoy ferry", "fram", "gjoa", "balsa raft", "reed boat", "oseberg ship", "loft", "storehouse", "rocking deck"],
   korketrekkeren: ["light pole", "shelter", "frognerseteren"],
   bjorvika: ["site fence", "container"],
   stortinget: ["train"],
@@ -57,7 +57,8 @@ const tram = [TRAM.body, TRAM.skirt, mix(TRAM.body, WHITE, 0.3), LAMP];
 const OLD_BYGDOY = [M.oak, M.oakLight, M.oakDark, P.sail, M.framTrim, P.woodDark, P.wood, M.framHull, M.framHullLight, mix(M.framTrim, WHITE, 0.5), mix(GLASS.pane, P.sail, 0.4), M.balsa, M.balsaDark, mix(M.balsa, WHITE, 0.4), M.bamboo, M.reed, M.reedDark, mix(M.reed, WHITE, 0.3), M.rope, P.sailStripe, M.tar, M.tarLight, M.turf, PAINT.ferryWhite, PAINT.ferryShade, mix(P.grassDark, INK, 0.2), METAL.lampPost, METAL.lampHat];
 const OLD: Record<string, string[]> = {
   langkaia: [PAINT.red, PAINT.redLine, PAINT.ochre, PAINT.ochreLine, PAINT.trim, ...tar, mix(P.woodDark, WHITE, 0.15), FACADE.marbleWall, WHITE, FACADE.marbleSeam, METAL.rail, P.wood, mix(P.wood, WHITE, 0.3)],
-  akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3)],
+  // Order 68: the copper spire, drawn flat in old copper until then (its patina is 7.3 from the platforms' teal, as it always was).
+  akershus: [METAL.lampPost, mix(METAL.lampPost, WHITE, 0.3), METAL.copper, METAL.copperLight, METAL.copperDark],
   radhuset: [...lamp, METAL.castIron, PAINT.ferryWhite, PAINT.ferryShade, PAINT.ferryRed, GLASS.pane, WHITE, INK, METAL.pipe, mix(METAL.pipe, WHITE, 0.35), METAL.rail, PAINT.tbane, mix(PAINT.tbane, WHITE, 0.4)],
   // Since order 52 with the palace as it was drawn flat before (its plaster, the light of its window cornices, its trim, glass, slate,
   // door and brass): its pale yellow is 5 from a coin's glint, as Slottet's palace has always been. (Order 53's Stortinget, theatre and

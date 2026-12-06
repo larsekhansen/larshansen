@@ -17,7 +17,7 @@ import { mapBuilder } from "./build";
 import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece } from "../alive/far";
 import { crowdFlag, flagFlying, person } from "../alive/things";
-import { tile as textured, type Grain } from "../alive/ground";
+import { hash, tile as textured, type Grain } from "../alive/ground";
 import { CAST, box as pbox, dot, post, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { answers, drawAnswers, prints, shed } from "../alive/answers";
@@ -305,14 +305,32 @@ function railTile(x: number, y: number) {
   R(x + 12, y + 15, 2, 1, ICY.steelDark);
 }
 
-/** Inside the snow cave: its back wall in blue shadow, so it reads as a hollow and not as sky. */
+/**
+ * Inside the snow cave: its back wall in blue shadow, so it reads as a hollow and not as sky (order 68; it was one flat blue-grey with a
+ * fleck here and there). Packed snow in its layers, each winter's band with a wavy line between them a shade darker, the vault's underside
+ * darkest along the top, the daylight falling in through the hole he drops through lighting the wall under it and fading off to both
+ * sides, a few glints of ice. One piece, kept and copied. Nothing in it is stood on; the hole and the cave's opening are where they were.
+ */
+const CAVE_SNOW: Stuff = { name: "cave snow", ramp: [mix(ICY.groove, ICY.steelDark, 0.62), mix(ICY.groove, ICY.steelDark, 0.48), mix(ICY.groove, ICY.steelDark, 0.34), mix(ICY.groove, ICY.steelDark, 0.18)] };
+const CAVE = { x: 29 * TILE, y: 9 * TILE, w: 11 * TILE, h: 4 * TILE };
+function cavePiece(g: Grid) {
+  const C = (i: number) => tone(CAVE_SNOW, i);
+  const hole = 31 * TILE + 8 - CAVE.x;
+  for (let y = 0; y < CAVE.h; y++)
+    for (let x = 0; x < CAVE.w; x++) {
+      // Only the cave's own rows, and the hole over it.
+      if (y < TILE && (x < hole - 8 || x >= hole + 8)) continue;
+      const light = y < TILE ? 1 : Math.max(0, 1 - Math.abs(x - hole) / (14 + (y - TILE) * 1.2)) * Math.max(0.35, 1 - (y - TILE) / 50);
+      const line = (y + Math.round(Math.sin(x / 9 + y / 31) * 2)) % 7 === 0;
+      let i = 1 + Math.round(light * 2);
+      if (line) i = Math.max(0, i - 1);
+      if (y >= TILE && y < TILE + 3) i = Math.min(i, y === TILE ? 0 : 1);
+      if (hash(x, y, 7, 91) < 0.012 && !line) i = 3;
+      dot(g, x, y, C(i));
+    }
+}
 function cave() {
-  for (let x = 29 * TILE; x < 40 * TILE; x++) {
-    const top = 10 * TILE - (x === 31 * TILE + 8 ? 0 : 0);
-    R(x, top, 1, 3 * TILE, mix(ICY.groove, ICY.steelDark, 0.45));
-    if ((x * 7) % 13 === 0) R(x, top + 4 + ((x * 3) % 30), 1, 3, mix(ICY.groove, ICY.steelDark, 0.2));
-  }
-  for (let x = 31 * TILE; x < 32 * TILE; x++) R(x, 9 * TILE, 1, TILE, mix(ICY.groove, ICY.steelDark, 0.3));
+  if (seen(CAVE.x, CAVE.x + CAVE.w)) prop("snow cave", [CAVE_SNOW], "", CAVE.w, CAVE.h, CAVE.x, CAVE.y, cavePiece);
 }
 
 /** The old spruce whose snowy branches (the map's ledges) are the way up to the nook over the steps: a tall trunk, its tiers of needles behind. */
@@ -396,11 +414,32 @@ const CAPS: Record<string, string[]> = {
   N: ["#..#", "##.#", "#.##", "#..#", "#..#"],
   K: ["#.#", "#.#", "##.", "#.#", "#.#"]
 };
+/**
+ * The platform's shelter roof (order 68; it was a bar of slate with two rows of snow on it): its roof edge a fascia board of slate lit along
+ * its top over the shade of its soffit, a bracket under it at each post, and the snow lying on it a hand deep, its top heaped and rounded,
+ * lit along the top, its lip curling over the edge in shade. One piece, kept and copied. Nothing on it is stood on.
+ */
+const SHELTER_SNOW: Stuff = { name: "shelter snow", ramp: [mix(SNOW.shade, ICY.steelDark, 0.35), SNOW.shade, mix(SNOW.lying, SNOW.shade, 0.4), SNOW.lying] };
+const SHELTER_ROOF: Stuff = { name: "shelter roof", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.15)] };
+function shelterPiece(g: Grid) {
+  const S = (i: number) => tone(SHELTER_SNOW, i);
+  const R0 = (i: number) => tone(SHELTER_ROOF, i);
+  const w = 14 * TILE;
+  for (let x = 0; x < w; x++) {
+    // The snow: heaped a little higher here and there, its top lit, its lip over the edge.
+    const heap = Math.round(1.5 + Math.sin(x / 11) * 0.8 + Math.sin(x / 4.3) * 0.5);
+    for (let y = 4 - heap; y < 6; y++) dot(g, x, y, y === 4 - heap ? S(3) : y === 5 ? S(1) : S(2));
+    if (x > 0 && x < w - 1 && Math.sin(x / 6.1) > 0.3) dot(g, x, 6, S(0));
+    // The fascia board: slate lit along its top, its face, the soffit in shade under it.
+    dot(g, x, 7, R0(3)), dot(g, x, 8, R0(2)), dot(g, x, 9, R0(1)), dot(g, x, 10, R0(0));
+  }
+  // A bracket under the roof at each post.
+  for (const px of [8, 100, 200]) for (let k = 0; k < 2; k++) dot(g, px + 1 - k, 11 + k, R0(1)), dot(g, px + 2 + k, 11 + k, R0(1)), dot(g, px + 1, 11 + k, R0(2));
+}
 /** Holmenkollen station at the top of the line: a platform roof, the T sign, the name; skis against the shelter's post. */
 function station(v: View) {
   const y = 9 * TILE;
-  R(0, y - 34, 14 * TILE, 4, ROOF.slate);
-  R(0, y - 34, 14 * TILE, 2, SNOW.lying);
+  if (seen(0, 14 * TILE)) prop("station shelter", [SHELTER_SNOW, SHELTER_ROOF], "", 14 * TILE, 13, 0, y - 41, shelterPiece);
   // The platform roof's posts, steel painted dark (order 28).
   for (const x of [8, 100, 200]) post(CAST, x, y - 30, y, 3);
   // Drawn once and copied (ADR 0036): its letters are a hundred rectangles.
@@ -588,11 +627,8 @@ function jump(v: View) {
   R(tx + 6 * TILE / 2, 2 * TILE, 1, TOWER_TOP - 2 * TILE, METAL.flagpole);
   // The flag on the tower: the game's own, in the mountain's wind (order 26, section 3b).
   flagFlying(tx + 6 * TILE / 2 + 1, 2 * TILE - 1, v.t, 5);
-  // The lift's shaft: a steel frame from the hollow up to the hut, beside it.
-  const lx = LIFT.x;
-  for (const x of [lx - 2, lx + LIFT.w]) R(x, 14 * TILE, 2, 11 * TILE, ICY.steelDark);
-  for (let y = 14 * TILE + 8; y < 25 * TILE; y += 12) for (let k = 0; k < LIFT.w; k += 2) R(lx + k, y + Math.floor(k / 4), 1, 1, ICY.steelShade);
-  R(lx - 4, 14 * TILE - 2, LIFT.w + 8, 3, ICY.steelDark);
+  // The lift's shaft: a steel frame from the hollow up to the hut, beside it (order 68: one piece).
+  if (seen(LIFT.x - 4, LIFT.x + LIFT.w + 4)) prop("lift shaft", [JUMP_STEEL], "", LIFT.w + 8, 25 * TILE - SHAFT_TOP, LIFT.x - 4, SHAFT_TOP, shaftPiece);
   // The inrun: its deck of packed snow with two grooves, on its truss and braced legs down to the ground (order 52: one piece each,
   // the jump's and the kids').
   for (const [ramp, lip, foot, key] of [
@@ -701,15 +737,59 @@ function chair(at: { x: number; y: number }) {
   });
 }
 
-/** The lift's cage: a steel floor he stands on, a rail round it, the cable up to the top of the shaft. */
+/**
+ * The lift up the tower (order 68; the shaft was two grey bars with dots between them and a bar across their top, the cage a grey floor
+ * under a rail of lines). The shaft: a lattice of the jump's white steel from the hollow up to the hut, its two columns lit down their left,
+ * braced in an X in every bay and strutted between, its head frame over the hut's floor carrying the sheave the cable runs over, its feet
+ * on a concrete footing. The cage: a floor of tread plate (what he stands on, where it was; the page paints it), its side bars and a mid
+ * rail, a hanger over it where the cable takes it, its top rail the darker red of order 33. Each one piece, copied where it is.
+ */
+const SHAFT_TOP = 14 * TILE - 6;
+function shaftPiece(g: Grid) {
+  const S = (i: number) => tone(JUMP_STEEL, i);
+  const w = LIFT.w + 8;
+  const h = 25 * TILE - SHAFT_TOP;
+  // The columns: three pixels each, lit, face, shade; the bays between them every 24 rows, braced in an X behind the cage.
+  for (let y = 7; y < h; y++) for (const [x, k] of [[1, 3], [2, 2], [3, 1], [w - 4, 3], [w - 3, 2], [w - 2, 1]] as const) dot(g, x, y, S(k));
+  for (let b = 10; b < h - 4; b += 24) {
+    for (let x = 4; x < w - 4; x++) dot(g, x, b, S(2)), dot(g, x, b + 1, S(0));
+    for (let k = 0; k < 22 && b + 2 + k < h - 4; k++) {
+      const u = Math.round((k / 21) * (w - 9));
+      dot(g, 4 + u, b + 2 + k, S(0));
+      dot(g, w - 5 - u, b + 2 + k, S(0));
+    }
+  }
+  // The head frame: a beam over the columns, lit along its top, the sheave on its axle in the middle, its spokes.
+  for (let x = 0; x < w; x++) dot(g, x, 4, S(3)), dot(g, x, 5, S(2)), dot(g, x, 6, S(0));
+  // The sheave: a wheel standing on the beam, its rim lit at its top left, its hub, the cable over it.
+  const cx = w / 2 - 0.5;
+  for (let y = 0; y < 7; y++)
+    for (let x = -4; x <= 4; x++) {
+      const d = Math.hypot(x + 0.5 - 0.5, y - 3);
+      if (d > 3.6) continue;
+      const rim = d > 2.4;
+      dot(g, Math.round(cx + x), y, rim ? (x < 0 && y < 3 ? S(3) : x > 0 && y > 3 ? S(0) : S(1)) : d < 1 ? S(0) : S(2));
+    }
+  // The footing: concrete, lit along its top.
+  for (let x = 0; x < w; x++) for (let y = h - 3; y < h; y++) dot(g, x, y, y === h - 3 ? S(3) : x === w - 1 ? S(0) : S(1));
+}
+function cagePiece(g: Grid) {
+  const S = (i: number) => tone(JUMP_STEEL, i);
+  const w = LIFT.w;
+  const red = mix(ICY.rail, INK, 0.18);
+  // The hanger: a yoke over the cage where the cable takes it.
+  for (let x = 10; x < w - 10; x++) dot(g, x, 0, S(2));
+  for (const x of [10, w - 11]) for (let y = 1; y < 4; y++) dot(g, x, y, S(1));
+  // The top rail, the darker red; the mid rail; the side bars, lit on their left.
+  for (let x = 4; x < w - 4; x++) dot(g, x, 4, red), dot(g, x, 5, mix(red, INK, 0.3));
+  for (let x = 1; x < w - 1; x++) dot(g, x, 11, S(1));
+  for (const x of [0, 7, 15, 23, w - 1]) for (let y = 4; y < 16; y++) dot(g, x, y, x === 0 ? S(3) : x === w - 1 ? S(0) : S(1));
+  // The floor of tread plate: its lit top (under the paint), the plate's studs, its edge in shade.
+  for (let x = 0; x < w; x++) dot(g, x, 16, S(3)), dot(g, x, 17, x % 3 === 1 ? S(3) : S(2)), dot(g, x, 18, S(1)), dot(g, x, 19, S(0));
+}
 function liftCage(at: { x: number; y: number }) {
-  R(at.x + LIFT.w / 2, 14 * TILE, 1, at.y - 14 * TILE - 12, METAL.wire);
-  R(at.x, at.y, LIFT.w, 4, ICY.steelDark);
-  R(at.x, at.y, LIFT.w, 1, ICY.steel);
-  R(at.x, at.y - 12, LIFT.w, 1, ICY.steelDark);
-  for (const x of [at.x, at.x + LIFT.w - 1]) R(x, at.y - 12, 1, 12, ICY.steelDark);
-  // Its top rail a darker red than the arena's (order 33: the arena's is 6.1 from the warning red, which is what hurts).
-  R(at.x + 4, at.y - 14, LIFT.w - 8, 2, mix(ICY.rail, INK, 0.18));
+  R(at.x + LIFT.w / 2, 14 * TILE, 1, at.y - 14 * TILE - 16, METAL.wire);
+  prop("lift cage", [JUMP_STEEL], "", LIFT.w, 20, at.x, at.y - 16, cagePiece);
 }
 
 /** A slab of ice over the gully: clear blue; cracking (lines across it, blinking) a second before it sinks; a faint ring of foam where it went down. */
