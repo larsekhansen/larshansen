@@ -1,4 +1,4 @@
-import { carrierDrawn, carrierShown, type CarrierDef } from "@larshansen/pixelkit/carrier";
+import { carrierDrawn, carrierShown, liftPeriod, untilStop, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
@@ -201,6 +201,20 @@ const psize = new Uint8Array(PARTICLES);
 const pcol: string[] = Array.from({ length: PARTICLES }, () => "");
 
 /** A particle: the slot of one burnt out, or of the one with least life left. */
+/**
+ * True while a carrier that stops on its way stands at one of its stops by its own timetable: a lift waiting at either end,
+ * a train or a raft at one of its `stops` (order 71: never from its drawn place's rounding; a raft bobs while it waits).
+ */
+export function resting(d: CarrierDef, t: number): boolean {
+  if (d.kind === "lift") {
+    const travel = Math.ceil((d.bottom - d.top) / d.speed);
+    const period = liftPeriod(d);
+    const k = (((t + (d.offset ?? 0)) % period) + period) % period;
+    return k < d.wait || (k >= d.wait + travel && k < 2 * d.wait + travel);
+  }
+  return d.kind === "path" && !!d.stops?.some((_, i) => untilStop(d, i, t) === 0);
+}
+
 function spark(x: number, y: number, vx: number, vy: number, life: number, c: string, size = 1, g = 0.03) {
   let k = 0;
   let least = 1e9;
@@ -419,8 +433,7 @@ export function createFeel(host: Host) {
   let calm: boolean[] = [];
   /** A step has been taken in this scene: what is stone from the start is not heard turning to stone. */
   let primed = false;
-  /** Carriers near him: stopped a step ago; the step a "leaving" sound was last played for each. */
-  let stopped: boolean[] = [];
+  /** Carriers near him: the step a "leaving" sound was last played for each. */
   let told: number[] = [];
   /** The header: hearts shown while they fill one by one after a bench or a lost life; the step a pop began on each part. */
   let fill: { from: number; at: number } | null = null;
@@ -489,7 +502,6 @@ export function createFeel(host: Host) {
       shapes.clear();
       calm = p.enemies.map((e) => !!e.calm);
       primed = false;
-      stopped = p.def.carriers.map(() => false);
       told = p.def.carriers.map(() => -999);
       fill = null;
       pop.broken = -1;
@@ -836,27 +848,23 @@ export function createFeel(host: Host) {
           if (half(t) !== half(t - 1)) voice("leave");
           continue;
         }
-        // Only what stops on its way: a lift at its ends, a train at its platforms.
+        // Only what stops on its way: a lift at its ends, a train at its platforms. Whether it stands is asked of its own
+        // timetable, not of its drawn place: a carrier slower than a pixel a step stands still in that rounding on every
+        // second or third step, and a raft bobs while it waits (order 70 heard the clunk 33 times a second by Akerselva's
+        // logs; order 71). So the clunk comes once, on the step it comes to rest, and the ding-dong once, two thirds of a
+        // second before it goes on (at once, for a stop shorter than that).
         if (!(d.kind === "lift" || (d.kind === "path" && d.stops?.length)) || !carrierShown(d, t)) continue;
         const a = carrierDrawn(d, t, 1);
-        if (!near(p, a.x + d.w / 2, 8) || Math.abs(a.y - b.y) > 6 * TILE) {
-          stopped[i] = false;
-          continue;
-        }
-        const prev = carrierDrawn(d, t - 1, 1);
-        const still = a.x === prev.x && a.y === prev.y;
-        if (still && !stopped[i]) {
+        if (!near(p, a.x + d.w / 2, 8) || Math.abs(a.y - b.y) > 6 * TILE) continue;
+        if (!resting(d, t)) continue;
+        if (!resting(d, t - 1)) {
           voice("arrive");
           spark(a.x + 1, a.y + 2, 0, -0.2, 12, DUST);
           spark(a.x + d.w - 2, a.y + 2, 0, -0.2, 12, DUST);
         }
-        stopped[i] = still;
-        if (still && t - told[i] > 60) {
-          const soon = carrierDrawn(d, t + 40, 1);
-          if (soon.x !== a.x || soon.y !== a.y) {
-            told[i] = t;
-            voice("leave");
-          }
+        if (t - told[i] > 60 && !resting(d, t + 40)) {
+          told[i] = t;
+          voice("leave");
         }
       }
     },
