@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 7 December 2026: order 70 reviewed, merged and live (PR #118).
+As of 7 December 2026: order 70 reviewed, merged and live (PR #118); order 71 (snappy) built on branch `snappy`, waiting for the planner's review.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -10,14 +10,21 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 7 December 2026 |
 | Last live | Order 70, the sound measured, PR #118 (reviewed and merged on 7 December); before it orders 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 71, snappy, on branch `snappy` |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 28 % used when order 70 was reviewed on 7 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Order 71, snappy (`orders/71-snappy.md`; branch `snappy`, not pushed; ADR 0059; `apps/viking/tools/review/o71/`): Lars's relayed
+words of 7 December, the clunk mended and the controls made "more snappy". A carrier's arrive and leave asked of its timetable, once an
+arrival (Akerselva's 1,990 a minute to 23; the loudest moment of the game 0.149 to 0.105, the encore's). Two bodies in the kit: the
+classic one to the bit (the front page 28 of 28, every classic sloppy run file and the maze's runs byte-identical) and the snappy one
+(`K` 1.25, `SNAP` 0.7: a full run in 2 steps, a turn in 3, the same arcs in four fifths of the time), the viking game's by default, the
+classic one on the line map's control and `?feel=classic`; the world's throws and bounces fly as before; times kept by body. Reach and
+dead-end proofs green for both bodies; four classic-timed scripted routes named where they go another way with the snappy body. The
+levels not retuned: what the faster body does to each, `o71/levels.md`. Waiting for the planner's review.
 
 ## Next
 
@@ -26,7 +33,6 @@ in a round), and where it is written. What a later round did is not here; `histo
 
 - Lars: none of it played at speed or on a real phone, no sound heard: [`for-lars.md`](for-lars.md)
 - Lars: how loud the game is (its loudest moment 16.5 dB under full scale), the quiet steps and landings, the band over Loki's stings: `o70/sounds.md`, `for-lars.md`
-- Nobody: a carrier's "arrive" clunk sounds about 33 times a second by Akerselva's logs and four at once by Langkaia's rafts (`render/feel.ts`): `o70/after.md`
 - Lars: every "for Lars to judge" of orders 21 to 69, a place at a time: `for-lars.md`
 - Lars: Holmenkollen's kid under the jump, mend or leave: `for-lars.md` 9, `game/faults.test.ts`
 - Lars: Gamle Oslo's first sign, one of three wordings: `o47/after.md`, `for-lars.md`

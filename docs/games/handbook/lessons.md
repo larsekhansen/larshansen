@@ -817,6 +817,18 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **Noise of one visit** (order 70): the synth fills its half second of noise once a visit from `Math.random`, and every burst plays it
   from its start, so a 40 ms footstep's peak differs by up to 9 dB from one visit to the next. *Measure a noise sound on several seeds and
   give the spread.*
+- **A body that is faster against a world that is not breaks the world's set pieces first** (order 71): with his gravity a quarter
+  steeper squared and nothing else changed, a cannon's throw fell short, a sheep's bounce did not clear its pond, the inrun's flight missed
+  the rune hanging in it, the sledge's jump fell into Korketrekkeren's gap. What the world throws must fly by the world's numbers: the
+  smallest mend was to let a thrown flight fall as the old body fell. *When the body changes, run every set piece's route before anything
+  else (`o71/bin/routes.ts`), and the reach search for what must stay out of reach (a stronger hand in the air took Nabolaget's bracteate
+  within reach by a bounce in the warm air).*
+- **A first script's last bytes are found in what only one screen needs** (order 71): the body's choice, its times and the map's control
+  came to 700 bytes; the snappy table moved to the file the first scene already waits for, the control to the map's own look, and the
+  number came back to 396. gzip does not shrink when code does, byte for byte (a shorter line once made it 9 bytes longer): *measure every
+  change with the build, not by eye.*
+- **Lending a test a page** (order 71): `input.ts` listens on `window` and `document`; a test that defines them for good makes every
+  later test file in the same run think it has a page. *Define them only while the code listens or hears, and take them back.*
 
 ## What worked and should be kept
 

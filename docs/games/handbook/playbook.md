@@ -79,6 +79,15 @@ browsers. It writes `~/.cache/claude-scratch-larshansen/review/oNN-check.txt` (a
 Wanted: exit 0 everywhere, 0 fail, under 60,000 bytes, "28 of 28 byte-identical", "N of N
 addresses came up as named".
 
+**The sloppy run files** (seeds 201 to 260 at ±2 and ±4, every level and the encore), when an order says they must stay or be taken
+again: in `apps/viking/tools/review`, for each level, `bun --no-install fresh.ts levels=<id> ks=2,4 seeds=60 first=201
+out=<dir>/fs-<id>.jsonl`, then `md5sum <dir>/fs-*.jsonl` (order 59's `runs.sh` in `~/.cache/claude-scratch-larshansen/o71/bin/` does all
+seventeen and the maze's runs on any checkout, about 20 minutes alone). Since order 71 (ADR 0059) there are two bodies: the tools play the
+classic body unless told otherwise, and its files are order 70's, byte for byte (Langkaia `dd2406a1c3c0` ... the list in
+`apps/viking/tools/review/o71/levels.md`); `FEEL=snappy` before the command plays the viking page's snappy body, whose seventeen files
+are the new reference (their md5 sums in the same `levels.md`). A change to the kit's physics, `play.ts` or a level must say which of
+the two sets it changes.
+
 Then **look at the pictures** (Read the PNGs): a frame sheet or two, one place per changed
 thing at 390 x 844, anything the hand-back calls a doubt. Things found only by looking, on
 16 November: a foreground mast that read as a tear in the picture; shield crops that were
