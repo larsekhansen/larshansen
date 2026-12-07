@@ -479,3 +479,70 @@ describe("what answers him keeps the snappy body's pace (order 72)", () => {
     expect(flashes).toBeGreaterThan(100);
   });
 });
+
+// Order 73, item 3: footsteps sound by his own walking. None while he sits on Korketrekkeren's sledge or slides down Holmenkollen's
+// inrun (where his keys have no grip, or he is carried), with either body; on a belt, by what he walks on it. The rest as order 72 left it.
+describe("footsteps by his own walking (order 73)", () => {
+  const ownRoute = (id: string, feel: typeof SNAPPY) => (feel === SNAPPY ? ROUTES.SNAPPY_OWN[id] : undefined) ?? routeOf(id);
+  /** A level's scripted route with feel's answers and the page's footsteps: each footstep, with whether he rode, slid, stood on a belt. */
+  async function walk(id: string, feel: typeof SNAPPY) {
+    const def = await loadLevel(id);
+    const p = newPlay(def, { feel, ...optsFor(def) });
+    const pilot = autopilot(ownRoute(id, feel));
+    const { feel: fe } = quiet();
+    fe.reset(p);
+    const state = { moved: false, walk: 0, stride: 0 };
+    const steps: { riding: boolean; grip: number | null; belt: number; vx: number }[] = [];
+    for (let s = 1; s < 60 * 400 && p.runeAt === null; s++) {
+      const keys = pilot(p);
+      if (!keys) break;
+      fe.before(p, s);
+      const ev = stepPlay(p, keys);
+      fe.react(p, ev);
+      fe.step(p, s);
+      const b = p.body;
+      const sf = b.onGround && def.surfaceAt ? def.surfaceAt(b.x + 5, b.y + 14, p.t) : null;
+      afterStep(state as never, b, keys, ev.step, { play: (n: string) => n === "step" && steps.push({ riding: p.riding, grip: sf?.grip ?? null, belt: sf?.belt ?? 0, vx: b.vx }) } as never, strideSteps as never);
+    }
+    return steps;
+  }
+
+  test("none on the sledge or the inrun, with either body; the route's other footsteps go on", async () => {
+    for (const feel of [CLASSIC, SNAPPY]) {
+      const sledge = await walk("korketrekkeren", feel);
+      expect(sledge.filter((f) => f.riding)).toEqual([]);
+      expect(sledge.length).toBeGreaterThan(0);
+      const inrun = await walk("holmenkollen", feel);
+      expect(inrun.filter((f) => f.grip === 0)).toEqual([]);
+      expect(inrun.length).toBeGreaterThan(10);
+    }
+  });
+
+  test("standing on a belt he makes none: his own speed over it is what he walks", async () => {
+    const { feel } = quiet();
+    const def = await loadLevel("stortinget");
+    // The walkway (its belt -0.5 px a step), standing on it with no key: carried, his feet still. A step's settling first.
+    for (const body of [CLASSIC, SNAPPY]) {
+      const p = newPlay(def, { feel: body, ...optsFor(def) });
+      placeBody(p.body, 148 * 16, 0);
+      for (let y = 0; y < def.map.length * 16 && !def.surfaceAt!(p.body.x + 5, y, 0); y++) p.body.y = y - 14;
+      // (No rat comes along the walkway to knock him off it.)
+      p.enemies.length = 0;
+      feel.reset(p);
+      const state = { moved: false, walk: 0, stride: 0 };
+      const heard: number[] = [];
+      let carried = 0;
+      for (let s = 1; s <= 120; s++) {
+        feel.before(p, s);
+        const ev = stepPlay(p, IDLE);
+        feel.react(p, ev);
+        feel.step(p, s);
+        afterStep(state as never, p.body, IDLE, ev.step, { play: (n: string) => n === "step" && heard.push(s) } as never, strideSteps as never);
+        const sf = p.body.onGround ? def.surfaceAt!(p.body.x + 5, p.body.y + 14, p.t) : null;
+        if (s > 30 && sf?.belt && Math.abs(p.body.vx - sf.belt) < 1e-9) carried++;
+      }
+      expect(carried).toBeGreaterThanOrEqual(80);
+      expect(heard.filter((s) => s > 30)).toEqual([]);
+    }
+  });
+});
