@@ -12,7 +12,32 @@ Every level's reach and dead-end search (`game/reach.ts` through `reach.worker.t
 everywhere at once and every enemy a trampoline), with each body; the bracteate searched without the feather (with the pole), the rune
 and the dead ends with what he is sure to have:
 
-<!-- REACH -->
+| Level | Rune reached, classic / snappy | Bracteate without the feather, classic / snappy | Spots he can stand on, classic / snappy | Dead ends, classic / snappy |
+|---|---|---|---|---|
+| Langkaia | yes / yes | no / no | 2927 / 2960 | 0 / 0 |
+| Akershus festning | yes / yes | no / no | 6549 / 6701 | 0 / 0 |
+| Rådhuset | yes / yes | no / no | 4924 / 4924 | 0 / 0 |
+| Slottet | yes / yes | no / no | 5042 / 5157 | 0 / 0 |
+| Holmenkollen | (the inrun's speed: the scripted route) | no / no | 2713 / 2713 | 0 / 0 |
+| Akerselva | yes / yes | no / no | 4388 / 4388 | 0 / 0 |
+| Nordmarka | yes / yes | no / no | 1069 / 1069 | 0 / 0 |
+| Stortinget | yes / yes | no / no | 5053 / 5053 | 0 / 0 |
+| Ekeberg | yes / yes | no / no | 4050 / 4058 | 0 / 0 |
+| Gamle Oslo | yes / yes | no / no | 3259 / 3326 | 0 / 0 |
+| Bygdøy | yes / yes | no / no | 2809 / 2828 | 0 / 0 |
+| Vigelandsparken | yes / yes | no / no | 3085 / 3085 | 0 / 0 |
+| Korketrekkeren | yes / yes | no / no | 1955 / 1963 | 0 / 0 |
+| Østensjøvannet | yes / yes | no / no | 1468 / 1501 | 0 / 0 |
+| Bjørvika | yes / yes | no / no | 2440 / 2413 | 0 / 0 |
+| Gamlebyen | yes / yes | no / no | 2341 / 2341 | 0 / 0 |
+
+Every proof holds for both bodies: no bracteate within reach without the feather, every rune reached (Holmenkollen's needs the inrun's
+speed, which the search does not model; the scripted route takes it with either body), no dead end (no spot he can get to from which
+neither the rune nor a fall that puts him back can be reached). The snappy body's search stands in a few more places (152 more spots of
+6,701 at Akershus, the most; 27 fewer at Bjørvika; the search counts spots 4 px apart, and a body that stops in 2 steps and turns in 3
+stops in other places along the same floors); none of them reaches what it must not. In the suite (`levels/levels.test.ts`) the snappy body's proofs run every time;
+the classic body's are a check of their own (`REACH=classic bun test src/levels/levels.test.ts -t "classic:"`, 32 tests, all pass, 111 s
+alone), named in the playbook.
 
 **Without the mends to the body it would not have been so** (ADR 0059's three rules for the world's flights; found in this order and
 made before anything else was measured): with the snappy gravity on what the world throws, the scripted routes of Akershus, Slottet,

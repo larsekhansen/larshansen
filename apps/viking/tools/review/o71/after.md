@@ -94,7 +94,17 @@ by the map's look, `levels/kartArt.ts` `feelControl`, its words in `KART_WORDS`:
 "Følelse: klassisk"; styled in `styles.css`): a panel in the cards' grain, 44 px tall at least, in the top left under the bar (upright under
 the place's name, whose plate is as wide as the screen there), hidden off the map, in the mound and under any card. A press changes the
 body **at once on the map** (safe: it is pressed between two steps and on the map nothing throws him) and for every level started after.
-<!-- TARGETS -->
+Where it stands, as the browser hits it (`tools/words.ts --what=targets --only=map-first,map-all,card-story`, five sizes, both
+languages, with and without a pretended notch and home bar; CSS pixels, left, top, right, bottom): upright under the place's name,
+at 360 x 640 (12, 249, 138, 293) in English and to 146 in Norwegian ("Følelse: kvikk" is 8 px wider), 296 to 340 with a notch; at
+390 x 844 and 430 x 932 (12, 200 to 206, 138, 244 to 250), 247 to 297 with a notch; in every one 44 px tall and 126 or 134 wide,
+nothing over it, nothing within 8 px, inside the safe area, and it is not there under the story's opening card. On its side, as first
+placed (10 px under the bar) the bar's links, whose targets answer 56 px tall and so reach about 20 px under the bar, lay over its
+top 9 to 11 px (at 667 x 375 and 844 x 390: "covered", "near" and "small" in the census); it now stands 30 px under the bar:
+<!-- SIDES -->. Never over a station: the line walked at seven places from Hjem to the encore at the four sizes (and in Norwegian at
+360 x 640), `~/.cache/claude-scratch-larshansen/o71/shots/mapwalk-*.png`: the stations, their rune boards and the line's signs stand
+below it everywhere (upright 150 px and more below it; on its side at 844 x 390 the rune boards' tops about 20 px below its foot, the
+nearest).
 
 **Best times** kept by level and body: `timeKey(id, body)` in `game/progress.ts` (the classic body's under the id, the snappy one's as
 `snappy:<id>`); `clearLevel` takes the key; the map's boards and the bar show the times of the body chosen; the encore's too. Every time
@@ -130,4 +140,21 @@ sheet changed and none is new (his frames are as they were).
 
 ## Measures
 
-<!-- MEASURES -->
+| Measure | Result |
+|---|---|
+| `bun test` | `packages/pixelkit` 166 pass (19 files; 157 before, the new `snappy.test.ts` 9); `packages/maze` 269 pass; `apps/landing` 18 pass; `apps/viking` 635 pass (38 files; 597 on origin/main: the new tests are the snappy body's reach proofs 32 in place of the classic body's, the snappy scripted clears 16 and feather ways 16, `hand.test.ts` 3, a clunk 1, times 1, run files 1). The classic body's proofs, the playbook's check: 32 pass in 111 s. None of the kit's, the landing's or the maze's tests was edited |
+| tsc | clean inside each of `packages/pixelkit`, `packages/maze`, `apps/landing`, `apps/iron-maze`, `apps/viking`, and from the root (`-p` each) |
+| `bun run build` | <!-- BUILD --> |
+| First script | 56,439 bytes by GNU gzip (56,043 on origin/main: 396 more, under the 400 allowed and the 60,000 limit). The files that grew: the first script 138.58 to 139.35 kB (the kit's `config.ts`, `physics.ts`, `surface.ts`; `play.ts`, `progress.ts`, `main.ts`); feel's file 159.06 to 159.56 kB (64.17 to 64.50 gzipped: the snappy table, the clunk's timetable); the map's look 20.95 to 21.22 kB (the control and its words); the stylesheet 23.20 to 23.87 kB (the control). It was 56,740 at first: the snappy table moved into the kit's own `snappy.ts`, named into feel's file (which every first scene waits for), and the control into the map's look |
+| Front page | 28 of 28 byte-identical (`handbook/scripts/frontgate.sh`, the branch's `apps/landing` build on 5180, against the references on disk) |
+| Sloppy run files, classic body | Seeds 201 to 260 at ±2 and ±4, all sixteen levels and the encore, on origin/main's archive and the branch: the 17 files' md5 sums the same, as orders 66 to 70 listed (`levels.md`) |
+| Sloppy run files, snappy body | Recorded as the new reference (`FEEL=snappy`; md5 sums in `levels.md`); how to take them in the playbook |
+| The maze's runs | `packages/maze/tools/runs.ts` on both checkouts: every level, both speeds, 18 runs, each fingerprint the same; the ghosts byte-identical; origin/main's seven ghosts replayed on the branch, each ends in its finish |
+| Order 51's walk | <!-- WALK --> |
+| Cost a frame | <!-- PERF --> |
+| The viking suite's time | Alone, the same hour: origin/main 219.1 and 218.7 s (597 tests); the branch as handed back 243.4 s (635 tests): 24.5 s more on the means (the snappy body's scripted clears and feather ways, and the three levels' run files: <!-- RUNFILES -->). With both bodies' proofs in it the branch took 357.2 s (667 tests), 138 s more: so the classic body's proofs are a check of their own (the playbook) and the suite keeps three levels' classic run files byte for byte (`game/runfiles.test.ts`) |
+| Reach and dead ends | Both bodies, every level: `levels.md`, section 1 |
+| The page of every figure | 219 files from each checkout, every one byte-identical |
+| LEVELS.html | <!-- PICTURES2 --> |
+| for-lars.md's addresses | <!-- LINKS --> |
+| Tests changed, and why | Added: `packages/pixelkit/src/snappy.test.ts` (new), `apps/viking/src/game/hand.test.ts` (new), `game/runfiles.test.ts` (new), a test each in `render/feel.test.ts` (the clunk; it fails on the old code), `game/progress.test.ts` (times by body) and `tools/links.test.ts` (the `feel` parameter). Changed: `levels/levels.test.ts`'s reach tests take a body (`REACH`; their names begin with it, `snappy:` or `classic:`), and the suite proves the snappy body's (the classic body's moved to the playbook's check, for the suite's time); its scripted clear and feather tests have a snappy twin each, with the four classic-timed routes named (`SNAPPY_ROUTES`, `SNAPPY_GOLD`); `opts` takes a body. No test of the kit, the landing or the maze was touched, and none reads `MOVE` or `JUMP` that had to be given the classic body |
