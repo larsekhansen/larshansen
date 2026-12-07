@@ -1,0 +1,926 @@
+// Every sound the games make, rendered without a speaker and measured (order 70). Nobody has heard the game: headless Firefox on
+// the Pi plays nothing. The sounds are synthesised (the kit's `packages/pixelkit/src/sfx.ts`; the page's own `VOICES` in
+// `src/render/feel.ts`; the encore's tune in `src/game/tune.ts`), so what they do in a speaker can be worked out by arithmetic. This
+// gives the real code a pretended Web Audio, renders what it asks for (`hear/audio.ts`, which says what is modelled and what is
+// not), measures it (`hear/measure.ts`) and writes files to listen to. It does not judge whether a sound is good.
+//
+// Run from apps/viking (nothing of it is in any page: no page imports it):
+//   bun tools/hear.ts --wav <dir>                 each sound and each state of the tune as a 16-bit mono WAV at 44.1 kHz, and
+//                                                 tour.wav (every sound in the order he meets them, a second apart, the tune last)
+//   bun tools/hear.ts --runs <dir> [levels=a,b] [seeds=201-210] [ks=2,4]
+//                                                 the sloppy player's runs, each with its record of what sounded when (`hear/runs.ts`)
+//   bun tools/hear.ts --table <file> [--logs <dir>]
+//                                                 the table of every sound; with the runs' records, how often each repeated and
+//                                                 the loudest moment of each level (sounds.md in `tools/review/o70/`)
+//   bun tools/hear.ts --shots <dir>               a sheet a family: each sound's waveform and spectrogram (PNG)
+//   bun tools/hear.ts --check                     the worst cases (`hear/worst.json`) rendered again, none over 1.0 (`hear.test.ts`)
+// The WAVs are at the game's own level, not raised: turn the volume up as for the game. None of them is committed.
+
+import { readFileSync } from "node:fs";
+import type { Voice } from "@larshansen/pixelkit/sfx";
+import { Biquad, BufferSrc, Ctx, Gain, Node, Osc, SR, pitchRange, render, renderNode, span, synth, voices, type Synth } from "./hear/audio.ts";
+import { db, edges, measure, stepAt, type Measures } from "./hear/measure.ts";
+import { Sheet, spectrogram, waveform } from "./hear/picture.ts";
+import type { Call, Log } from "./hear/runs.ts";
+
+const HERE = import.meta.dir;
+const KIT = `${HERE}/../../../packages/pixelkit/src`;
+const { VOICES } = await import(`${HERE}/../src/render/feel.ts`);
+const TUNE = await import(`${HERE}/../src/game/tune.ts`);
+
+/** Every name of the kit's `SfxName`, read from its source, so a new one is in the table without being added here. */
+export const SFX_NAMES: string[] = [...readFileSync(`${KIT}/sfx.ts`, "utf8").match(/export type SfxName =([^;]*);/)![1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+
+export type Family = "he does" | "done to him" | "world" | "stings" | "tune";
+export const FAMILIES: Family[] = ["he does", "done to him", "world", "stings", "tune"];
+
+export interface Sound {
+  id: string;
+  family: Family;
+  /** Where it is asked for: the file, and what he does to cause it. */
+  where: string;
+  /** How often it can repeat, by the code. */
+  repeat: string;
+  /** Asks the real code for it, at the synth's time 0. */
+  make: (s: Synth) => void;
+}
+
+// --- The catalogue: what asks for each sound, read from the code ------------------------------------------------------------
+
+/** The kit's named sounds: who asks for each (`sfx.play`), and how often it can come. Families as he meets them. */
+const KIT_ROWS: Record<string, [Family, string, string]> = {
+  step: ["he does", "every 14th step he walks on the ground: viking levels (the kit's `afterStep` from `main.ts`), the front page, the maze (`packages/maze/src/scene.ts`)", "every 14 steps (0.23 s) while he walks"],
+  jump: ["he does", "each jump: viking levels (`afterStep`), the front page", "each jump"],
+  land: ["he does", "viking: his helmet landing as he arrives in a level (`main.ts`, `stepArrival`); the front page: a hard landing (`hardLanding`); the maze: he falls", "once a level (viking); each hard landing"],
+  door: ["he does", "viking: through a door, and into a cannon (`ev.loaded`, `main.ts`); the front page's doors; the maze: a level cleared", "each door or cannon"],
+  pickup: ["he does", "viking: the rune, its note the rune's place (`main.ts`); the maze: the key", "once a level"],
+  splash: ["done to him", "asked for by no page: the viking page's fall into water is `feel`'s `splash`, the same parts", "never"],
+  bleat: ["world", "viking: he lands on a sheep (`ev.bleat`, `main.ts`)", "each landing on a sheep"],
+  fanfare: ["world", "viking: the shield given at Bygdøy's prow, the troll turned to stone, a boss beaten (`main.ts`); the maze: the mound's prize", "a few times a game"],
+  curse: ["done to him", "the maze: a curse (`packages/maze/src/scene.ts`)", "each curse"],
+  stone: ["world", "the maze: a stone lit", "each stone"],
+  gate: ["world", "viking: the troll or a boss wakes (`main.ts`); the maze: its gate opens, 14 steps after the key", "once a fight; once a maze level"],
+  hiss: ["world", "the maze: a snake within 40 px of him", "at most every 90 steps (1.5 s)"],
+  teleport: ["he does", "the maze: a teleport stone", "each stone"],
+  flag: ["world", "viking: a flag raised as he passes it (`main.ts`)", "each flag, once"],
+  cannon: ["world", "viking: a cannon fires him (`ev.fired`); the troll's or a boss's slam (`main.ts`)", "each cannon; each slam"],
+  bell: ["world", "viking: a ledge on a beat with a note that he lands on (Rådhuset's bells), and Rådhuset's chime after its rune (`main.ts`)", "each landing on a bell; the chime every 14 steps"],
+  clear: ["world", "viking: the card at a level's end (`showCard`, `main.ts`)", "once a level"],
+  gold: ["he does", "viking: the bracteate, the first time (`main.ts`)", "once a level"],
+  coin: ["he does", "viking: a skilling taken (`main.ts`); its note climbs the pentatonic set with each taken close together", "each skilling"],
+  stomp: ["he does", "viking: a drum he bounces on (`ev.drum`), the plough's clothesline (`main.ts`)", "each bounce"],
+  hurt: ["done to him", "asked for by no page: the viking page's heart lost is `feel`'s `hurt`, the same parts", "never"],
+  life: ["he does", "viking: the cheese, a life (`main.ts`)", "once a level"],
+  dash: ["he does", "viking: the ski pole's dash (`main.ts`)", "each dash"],
+  bench: ["he does", "viking: he sits on a bench (`main.ts`)", "each sitting"],
+  over: ["done to him", "viking: Game over (`showOver`, `main.ts`)", "once a game over"],
+  hurra: ["world", "viking: the rune in a level with a flourish and no chime (Langkaia, Akershus, Slottet, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamle Oslo; `main.ts`)", "once a level"]
+};
+
+/** The page's own sounds (`VOICES`, `src/render/feel.ts`): what asks for each. */
+const VOICE_ROWS: Record<string, [Family, string, string]> = {
+  hurt: ["done to him", "a heart lost to a touch or a fall (`react`)", "each heart lost"],
+  stomp: ["he does", "an enemy stomped, with `unglam` at once (`react`)", "each stomp"],
+  block: ["he does", "the shield stops a throw, an enemy or a boss (`react`)", "each block"],
+  dud: ["he does", "a stomp on a boss that cannot be hurt just then (`react`)", "each dud"],
+  bossHit: ["he does", "the troll or a boss hit (`react`)", "three a fight"],
+  throw: ["world", "a thrower throws (`react`; one sound a step however many throw)", "each throw"],
+  land: ["he does", "a landing from a fall under three tiles, 4 steps in the air or more, not on a sheep, drum or enemy (`react`)", "each such landing"],
+  thud: ["he does", "a landing from more than three tiles (`react`)", "each such landing"],
+  splash: ["done to him", "a fall into water (`react`)", "each fall"],
+  pit: ["done to him", "a fall into a pit (`react`)", "each fall"],
+  lifeLost: ["done to him", "a life lost, not the last (`react`)", "each life lost"],
+  heart: ["he does", "the header's hearts filling one by one after a bench or a lost life (`hud`)", "one a heart"],
+  rise: ["world", "the map: line 2 opens, 60 steps after he arrives from the level that opened it (`arrive`)", "once a game"],
+  tick: ["world", "a flag's tick as it reaches the top of its pole (`step`)", "each flag, once"],
+  pole: ["he does", "the ski pole given with Holmenkollen's rune (`react`)", "once a game"],
+  feather: ["he does", "the raven's feather falling to him after the mound (`feather`)", "once a game"],
+  rattle: ["world", "a ledge on a beat near him starting its warning (`step`)", "each ledge's beat"],
+  crumble: ["world", "a ledge on a beat near him going, one with a note (`step`)", "each ledge's beat"],
+  glug: ["world", "a pad or bundle starting to sink (`step`)", "each pad"],
+  arrive: ["world", "a lift or a train near him coming to a stop; a crane's hook within 4 px of a landing (`step`)", "each stop (but see the runs)"],
+  leave: ["world", "two thirds of a second before a carrier near him leaves; a hook turning at a landing (`step`)", "at most once a second a carrier"],
+  wake: ["world", "a statue or guard near him waking (one sound for a pair turned between; `step`)", "each turn"],
+  freeze: ["world", "a statue or guard freezing (`step`)", "each turn"],
+  hiss: ["world", "a swan turning on him, at its step 180 (`step`)", "each swan's beat"],
+  rear: ["world", "the serpent's tell, and Loki's ring (`react`)", "each tell"],
+  honk: ["world", "a swan coming, at its step 240 (`step`)", "each swan's beat"],
+  growl: ["world", "the troll's tell, and Loki's club (`react`)", "each tell"],
+  rev: ["world", "the plough's tell, and Loki's rev (`react`)", "each tell"],
+  open: ["world", "the map: a station opens, 30 steps after he arrives (`arrive`)", "once a station"],
+  stone: ["world", "the map: the rune's stone into its slot as he arrives (`arrive`)", "once a level cleared"],
+  neon: ["stings", "an invader turning on him (`step`; one a step)", "each turn"],
+  unglam: ["stings", "an enemy stomped: its glamour breaks (`react`, with `stomp`)", "each stomp"],
+  headliner: ["stings", "the troll or a boss wakes, Loki too (`react`)", "once a fight"],
+  lifted: ["stings", "the card after a line's last rune: its glamour lifted (`card`)", "twice a game"],
+  stab: ["stings", "Loki poses (`react`)", "each pose"],
+  snap: ["stings", "the jaws come up, Loki's bite (`react`)", "each bite"],
+  piece: ["stings", "a piece of Loki's glamour knocked off (`react`)", "three a fight"],
+  houselights: ["stings", "the encore's stage going plain, 10 steps after he is beaten (`react`, later)", "once"]
+};
+
+/**
+ * The sounds whose note climbs, at their lowest and their highest in the game: a skilling's place in a run of them (7, the highest in
+ * the 340 runs; the code goes on climbing), a bell's note (Rådhuset's ledges and chime use 0 to 4), the rune's place (9, Gamle Oslo's,
+ * the highest of the sixteen in the pentatonic set).
+ */
+const CLIMB: Record<string, number[]> = { coin: [0, 7], bell: [0, 4], pickup: [0, 9] };
+
+/** Every single sound: the kit's by name (the climbing ones at their lowest and highest note), then the page's own. */
+export function catalogue(): Sound[] {
+  const out: Sound[] = [];
+  for (const name of SFX_NAMES) {
+    const [family, where, repeat] = KIT_ROWS[name] ?? (["world", "not read yet: a name added to `SfxName` since order 70", "?"] as const);
+    const notes = CLIMB[name] ?? [0];
+    for (const n of notes) out.push({ id: notes.length > 1 ? `kit ${name} ${n}` : `kit ${name}`, family, where, repeat, make: (s) => s.sfx.play(name as never, n) });
+  }
+  for (const name of Object.keys(VOICES)) {
+    const [family, where, repeat] = VOICE_ROWS[name] ?? (["world", "not read yet: a voice added since order 70", "?"] as const);
+    out.push({ id: `page ${name}`, family, where: `\`render/feel.ts\`: ${where}`, repeat, make: (s) => s.sfx.voice(VOICES[name]) });
+  }
+  return out;
+}
+
+// --- Rendering ------------------------------------------------------------------------------------------------------------
+
+/** The end of everything a context will sound, in seconds. */
+const endOf = (ctx: Ctx) => {
+  let b = 0;
+  for (const d of ctx.destination.inputs) b = Math.max(b, span(d)[1]);
+  return b / SR;
+};
+
+/** A single sound rendered on a fresh synth with its noise from `seed`. */
+export async function one(sound: Sound, seed = 1) {
+  const s = await synth(seed);
+  s.ctx.currentTime = 0;
+  sound.make(s);
+  return { ctx: s.ctx, x: render(s.ctx, 0, endOf(s.ctx) + 0.02) };
+}
+
+/** Whether a context made any noise (whose numbers then depend on the seed). */
+const noisy = (ctx: Ctx) => ctx.nodes.some((n) => n instanceof BufferSrc);
+
+/** The state the encore's music hears: Loki's phase, when it began, his hits. */
+interface Performer {
+  phase: string;
+  since: number;
+  hits: number;
+}
+
+export interface Piece {
+  id: string;
+  family: Family;
+  where: string;
+  repeat: string;
+  x: Float32Array;
+  ctx: Ctx;
+  /** The stretch of the context's time it is, seconds. */
+  from: number;
+  to: number;
+}
+
+const ENCORE_WHERE = "`game/tune.ts`, asked once a frame by `main.ts` (`LevelDef.music`) while the encore is played";
+
+/**
+ * The encore's tune in each of its states, from the real music (`encoreMusic`) as the page asks it once a frame, with a pretended
+ * Loki: asleep, waking (the intro), glammed (the band), one hit (the lead gone), two (the riff gone), three (the band gone), plain (the
+ * plain notes). Then the audition's parts (`?debug&music=`), each alone.
+ */
+export async function tunePieces(seed = 1): Promise<Piece[]> {
+  const { encoreMusic, INTRO, LOOP, BEAT, PLAIN_STEPS, BAR } = TUNE;
+  const s = await synth(seed);
+  const music = encoreMusic();
+  const woke = 10;
+  const marks = { intro: woke, band: woke + INTRO, one: woke + INTRO + LOOP, two: woke + INTRO + 2 * LOOP, three: woke + INTRO + 3 * LOOP };
+  const plainAt = marks.three + BAR;
+  const end = plainAt + BEAT + PLAIN_STEPS + 120;
+  const boss: Performer = { phase: "asleep", since: 0, hits: 0 };
+  for (let step = 0; step < end; step++) {
+    if (step === woke) Object.assign(boss, { phase: "waking", since: woke });
+    if (step === marks.band) Object.assign(boss, { phase: "strut", since: step });
+    for (const [at, hits] of [[marks.one, 1], [marks.two, 2], [marks.three, 3]] as const) if (step === at) boss.hits = hits;
+    if (step === plainAt) Object.assign(boss, { phase: "plain", since: plainAt });
+    s.ctx.currentTime = step / 60;
+    music(s.sfx, boss, step);
+  }
+  const whole = render(s.ctx, 0, end / 60 + 1.5);
+  const cut = (id: string, a: number, b: number, where: string): Piece => ({
+    id,
+    family: "tune",
+    where,
+    repeat: "",
+    x: whole.slice(Math.round((a / 60) * SR), Math.round((b / 60) * SR)),
+    ctx: s.ctx,
+    from: a / 60,
+    to: b / 60
+  });
+  const out = [
+    cut("tune intro", marks.intro, marks.band, `${ENCORE_WHERE}: as Loki wakes, one bar`),
+    cut("tune band", marks.band, marks.one, `${ENCORE_WHERE}: glammed, all four (drums, bass, riff, lead), one loop`),
+    cut("tune one hit", marks.one, marks.two, `${ENCORE_WHERE}: after the first hit (the wig): drums, bass, riff, one loop`),
+    cut("tune two hits", marks.two, marks.three, `${ENCORE_WHERE}: after the second (the shades): drums and bass, one loop`),
+    cut("tune plain", plainAt, end, `${ENCORE_WHERE}: after the third, a beat after the stage goes plain: the plain notes, once`)
+  ];
+  out[0].repeat = "once a fight";
+  out[1].repeat = out[2].repeat = out[3].repeat = "over and over until the next hit (a loop is 29.9 s)";
+  out[4].repeat = "once a fight";
+  // The audition: the loop at once, a part at a time, as `?debug&music=<part>` plays it.
+  for (const part of ["drums", "bass", "riff", "lead", "band", "intro", "plain"]) {
+    const a = await synth(seed);
+    const m = encoreMusic();
+    m.audition = part;
+    const len = part === "intro" ? 2 * BAR : part === "plain" ? PLAIN_STEPS + 2 * BEAT : LOOP;
+    for (let step = 0; step < len; step++) {
+      a.ctx.currentTime = step / 60;
+      m(a.sfx, null, step);
+    }
+    const x = render(a.ctx, 0, len / 60 + 1.5);
+    out.push({ id: `audition ${part}`, family: "tune", where: `\`?debug&music=${part}\` (\`game/tune.ts\`, the audition)`, repeat: "over and over", x, ctx: a.ctx, from: 0, to: len / 60 + 1.5 });
+  }
+  return out;
+}
+
+// --- Measuring --------------------------------------------------------------------------------------------------------------
+
+export interface Row {
+  id: string;
+  family: Family;
+  where: string;
+  repeat: string;
+  m: Measures;
+  /** The peak and the Fast maximum over the seeds, when it has noise: [lowest, highest]. */
+  spread: { peak: [number, number]; laf: [number, number] } | null;
+  tone: [number, number] | null;
+  noise: [number, number] | null;
+  /** The largest step at a voice's start or end (after the master), the largest inside that voice, and whether it is a click. */
+  edge: { step: number; inside: number; click: boolean; voice: string };
+  /** A noise burst cut short by the end of the synth's half-second of noise: when, and its gain then against its start. */
+  cut: { at: number; under: number; step: number; before: number } | null;
+}
+
+/** What a voice is, for the table: its kind and pitch. */
+function voiceName(v: Node): string {
+  const walk = (m: Node): string => {
+    if (m instanceof Osc) return m.type;
+    if (m instanceof Biquad) return "noise";
+    for (const i of m.inputs) {
+      const r = walk(i);
+      if (r) return r;
+    }
+    return "";
+  };
+  return walk(v);
+}
+
+/** The edges of every voice in a context, and any noise cut short by the buffer's end. */
+function edgesOf(ctx: Ctx, from = 0, to = Infinity): { edge: Row["edge"]; cut: Row["cut"] } {
+  let edge: Row["edge"] = { step: 0, inside: 0, click: false, voice: "" };
+  let cut: Row["cut"] = null;
+  for (const v of voices(ctx, from, to)) {
+    const e = edges(v.x);
+    const step = Math.max(e.start, e.end);
+    // A click: an edge larger than every step inside the voice, and larger than a 16-bit step.
+    const click = step > e.body && step > 1 / 32768;
+    if (click || (!edge.click && step > edge.step)) edge = { step, inside: e.body, click: edge.click || click, voice: voiceName(v.node) };
+    // A burst of noise asked for longer than the noise there is.
+    const src = findBuffer(v.node);
+    if (src && src.stopT !== null && src.startT !== null) {
+      const ends = Math.round(src.startT * SR) + src.buffer!.length;
+      const asked = Math.round(src.stopT * SR);
+      if (ends < asked) {
+        const g = (v.node as Gain).gain;
+        const at = ends - v.from;
+        const gEnd = g.frames(ends, 1)[0];
+        const gStart = g.frames(v.from, 1)[0];
+        const s = stepAt(v.x, at);
+        cut = { at: (ends - v.from) / SR, under: db(gEnd / gStart), step: s.step, before: s.before };
+      }
+    }
+  }
+  return { edge, cut };
+}
+
+function findBuffer(n: Node): BufferSrc | null {
+  if (n instanceof BufferSrc) return n;
+  for (const i of n.inputs) {
+    const b = findBuffer(i);
+    if (b) return b;
+  }
+  return null;
+}
+
+/** The pitches of every voice in a context (or between two times). */
+function pitches(ctx: Ctx, from = 0, to = Infinity) {
+  let tone: [number, number] | null = null;
+  let noise: [number, number] | null = null;
+  for (const d of ctx.destination.inputs)
+    for (const v of d.inputs) {
+      const t0 = span(v)[0] / SR;
+      if (t0 < from || t0 >= to) continue;
+      const p = pitchRange(v);
+      if (p.tone) tone = tone ? [Math.min(tone[0], p.tone[0]), Math.max(tone[1], p.tone[1])] : p.tone;
+      if (p.noise) noise = noise ? [Math.min(noise[0], p.noise[0]), Math.max(noise[1], p.noise[1])] : p.noise;
+    }
+  return { tone, noise };
+}
+
+/** Every single sound measured; one with noise over `seeds` seeds (its row the first seed's, with the spread). */
+export async function rows(seeds = 8): Promise<Row[]> {
+  const out: Row[] = [];
+  for (const sound of catalogue()) {
+    const first = await one(sound, 1);
+    const m = measure(first.x);
+    let spread: Row["spread"] = null;
+    if (noisy(first.ctx)) {
+      const peaks = [m.peak];
+      const lafs = [m.lafmax];
+      for (let s = 2; s <= seeds; s++) {
+        const r = measure((await one(sound, s)).x);
+        peaks.push(r.peak);
+        lafs.push(r.lafmax);
+      }
+      spread = { peak: [Math.min(...peaks), Math.max(...peaks)], laf: [Math.min(...lafs), Math.max(...lafs)] };
+    }
+    const { tone, noise } = pitches(first.ctx);
+    out.push({ id: sound.id, family: sound.family, where: sound.where, repeat: sound.repeat, m, spread, tone, noise, ...edgesOf(first.ctx) });
+  }
+  return out;
+}
+
+/** The tune's states measured. */
+export async function tuneRows(): Promise<Row[]> {
+  const out: Row[] = [];
+  for (const p of await tunePieces(1)) {
+    const m = measure(p.x);
+    const { tone, noise } = pitches(p.ctx, p.from, p.to);
+    out.push({ id: p.id, family: "tune", where: p.where, repeat: p.repeat, m, spread: null, tone, noise, ...edgesOf(p.ctx, p.from, p.to) });
+  }
+  return out;
+}
+
+// --- The runs: what sounded when, and the loudest moments ------------------------------------------------------------------
+
+/** A run's record played into the real synth: each sound asked for at its step's time. Which call made which voice is kept. */
+export async function replay(log: { calls: Call[] }, seed: number, from = 0, to = Infinity) {
+  const s = await synth(seed);
+  const owner = new Map<Node, number>();
+  log.calls.forEach((c, i) => {
+    const t = c.n / 60;
+    if (t < from || t > to) return;
+    s.ctx.currentTime = t;
+    const before = new Set(master(s.ctx)?.inputs ?? []);
+    if (c.kit) s.sfx.play(c.kit as never, c.note ?? 0);
+    else if (c.voice) s.sfx.voice(VOICES[c.voice] as Voice[]);
+    else if (c.parts) s.sfx.voice(c.parts);
+    for (const v of master(s.ctx)?.inputs ?? []) if (!before.has(v)) owner.set(v, i);
+  });
+  return { ctx: s.ctx, owner };
+}
+const master = (ctx: Ctx) => ctx.destination.inputs[0] as Gain | undefined;
+
+/** A call's name, for the tables. */
+export const callName = (c: Call) => (c.kit ? `kit ${c.kit}${c.note !== undefined && ["coin", "bell", "pickup"].includes(c.kit) ? ` ${c.note}` : ""}` : c.voice ? `page ${c.voice}` : `tune`);
+
+export interface Moment {
+  level: string;
+  seed: number;
+  k: number;
+  /** Seconds into the run. */
+  at: number;
+  peak: number;
+  /** What sounds at that sample: each call's name and its share of the sample there. */
+  parts: { name: string; at: number; value: number; peak: number }[];
+  /** The sum of the peaks of everything sounding then, each alone: no phase can make the moment louder. */
+  bound: number;
+}
+
+/** The loudest moment of a run, as rendered with its noise from `seed`. */
+export async function loudest(log: Log, seed = log.seed): Promise<Moment> {
+  const { ctx, owner } = await replay(log, seed);
+  const x = render(ctx, 0, endOf(ctx) + 0.05);
+  let at = 0;
+  for (let i = 1; i < x.length; i++) if (Math.abs(x[i]) > Math.abs(x[at])) at = i;
+  const parts: Moment["parts"] = [];
+  const g = master(ctx)!.gain;
+  const sum = new Map<number, { value: number; peak: number }>();
+  for (const v of master(ctx)?.inputs ?? []) {
+    const [s0, s1] = span(v);
+    if (at < s0 || at >= s1) continue;
+    const y = renderNode(v, s0, s1 - s0);
+    const k = g.frames(s0, 1)[0];
+    const i = owner.get(v)!;
+    const e = sum.get(i) ?? { value: 0, peak: 0 };
+    e.value += y[at - s0] * k;
+    let p = 0;
+    for (const q of y) p = Math.max(p, Math.abs(q));
+    e.peak += p * k;
+    sum.set(i, e);
+  }
+  for (const [i, e] of sum) parts.push({ name: callName(log.calls[i]), at: log.calls[i].n / 60, value: e.value, peak: e.peak });
+  parts.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  return { level: log.level, seed: log.seed, k: log.k, at: at / SR, peak: Math.abs(x[at]), parts, bound: parts.reduce((a, p) => a + p.peak, 0) };
+}
+
+// --- The worst cases --------------------------------------------------------------------------------------------------------
+
+/** How long before the loudest moment a window of the record reaches back: past the longest sound (the plain notes, 1.2 s). */
+const BACK = 150;
+
+export interface Worst {
+  level: string;
+  /** Runs looked at. */
+  runs: number;
+  moment: Moment;
+  /** The moment's peak with the synth's noise from seeds 1 to 8: the lowest and the highest. */
+  seeds: [number, number];
+  /** The record from `BACK` steps before the moment to it, steps counted from the window's start. */
+  window: Call[];
+  /** Seconds into the window the moment is. */
+  inWindow: number;
+}
+
+/** The calls of a record from `BACK` steps before step `n` to it, counted from the window's start. */
+function windowOf(calls: Call[], n: number): Call[] {
+  return calls.filter((c) => c.n >= n - BACK && c.n <= n).map((c) => ({ ...c, n: c.n - (n - BACK) }));
+}
+
+/** The highest sample of a record's window, its noise from `seed`; `plant` makes the master eight times louder (a planted fault). */
+export async function windowPeak(calls: Call[], seed: number, plant = false): Promise<number> {
+  const { ctx } = await replay({ calls }, seed);
+  if (plant) master(ctx)!.gain.base *= 8;
+  const x = render(ctx, 0, endOf(ctx) + 0.02);
+  let p = 0;
+  for (const v of x) p = Math.max(p, Math.abs(v));
+  return p;
+}
+
+/** A level's loudest moment over its runs, and its spread over noise seeds. */
+export async function worstOf(logs: Log[]): Promise<Worst> {
+  let best: { m: Moment; log: Log } | null = null;
+  for (const log of logs) {
+    const m = await loudest(log);
+    if (!best || m.peak > best.m.peak) best = { m, log };
+  }
+  const { m, log } = best!;
+  const step = Math.round(m.at * 60 - 0.5);
+  const window = windowOf(log.calls, step);
+  const peaks: number[] = [];
+  for (let s = 1; s <= 8; s++) peaks.push(await windowPeak(window, s));
+  return { level: m.level, runs: logs.length, moment: m, seeds: [Math.min(...peaks), Math.max(...peaks)], window, inWindow: m.at - (step - BACK) / 60 };
+}
+
+/** The encore's effects (not the tune) at their loudest together in the runs: the calls sounding then, from the first of them. */
+export async function loudestEffects(logs: Log[]): Promise<{ group: Call[]; peak: number; level: string; seed: number; k: number }> {
+  let best: { group: Call[]; peak: number; seed: number; k: number } | null = null;
+  for (const log of logs) {
+    const fx = { ...log, calls: log.calls.filter((c) => c.by !== "tune") };
+    const m = await loudest(fx);
+    if (best && m.peak <= best.peak) continue;
+    const step = Math.round(m.at * 60 - 0.5);
+    const near = fx.calls.filter((c) => c.n >= step - BACK && c.n <= step);
+    // Only those sounding at the moment: what `loudest` named.
+    const names = new Set(m.parts.map((p) => `${p.name}@${p.at.toFixed(4)}`));
+    const group = near.filter((c) => names.has(`${callName(c)}@${(c.n / 60).toFixed(4)}`));
+    const first = Math.min(...group.map((c) => c.n));
+    best = { group: group.map((c) => ({ ...c, n: c.n - first })), peak: m.peak, seed: log.seed, k: log.k };
+  }
+  return { ...best!, level: "encore" };
+}
+
+/**
+ * The encore's tune with the loudest effects over it: the band (all four, the real music's audition of the whole loop, or only bar
+ * `bar`) and `group` laid over it starting at every step in turn; the highest sum, and where.
+ */
+export async function tuneWithEffects(group: Call[], seed: number, bar: number | null = null, plant = false): Promise<{ peak: number; bar: number; step: number; tune: number }> {
+  const { encoreMusic, LOOP, BAR } = TUNE;
+  const s = await synth(seed);
+  const m = encoreMusic();
+  m.audition = "band";
+  const from = bar === null ? 0 : bar * BAR;
+  const to = bar === null ? LOOP : (bar + 1) * BAR;
+  for (let step = 0; step < to + 16; step++) {
+    s.ctx.currentTime = step / 60;
+    m(s.sfx, null, step);
+  }
+  if (plant) master(s.ctx)!.gain.base *= 8;
+  const band = render(s.ctx, from / 60, to / 60 + 1.5);
+  const fx = await replay({ calls: group }, seed);
+  if (plant) master(fx.ctx)!.gain.base *= 8;
+  const y = render(fx.ctx, 0, endOf(fx.ctx) + 0.02);
+  let tune = 0;
+  for (const v of band) tune = Math.max(tune, Math.abs(v));
+  let best = { peak: 0, bar: 0, step: 0, tune };
+  const per = SR / 60;
+  for (let o = 0; o < to - from; o++) {
+    const a = Math.round(o * per);
+    let p = 0;
+    for (let i = 0; i < y.length && a + i < band.length; i++) p = Math.max(p, Math.abs(band[a + i] + y[i]));
+    if (p > best.peak) best = { peak: p, bar: Math.floor((from + o) / BAR), step: from + o, tune };
+  }
+  return best;
+}
+
+/** What `--check` and the test hold: the worst cases found, written down by `--table`. */
+export interface WorstFile {
+  /** Written by, from what. */
+  note: string;
+  levels: { level: string; window: Call[]; peak: number }[];
+  encore: { group: Call[]; bar: number; peak: number; effects?: number; tune?: number; seed?: number; k?: number };
+}
+export const WORST_FILE = `${HERE}/hear/worst.json`;
+
+/** Every worst case rendered again from the real code, on noise seeds 1 to 4: the highest of each. */
+export async function check(file: WorstFile, plant = false, seeds = [1, 2, 3, 4]): Promise<{ name: string; peak: number }[]> {
+  const out: { name: string; peak: number }[] = [];
+  for (const l of file.levels) {
+    let p = 0;
+    for (const s of seeds) p = Math.max(p, await windowPeak(l.window, s, plant));
+    out.push({ name: l.level, peak: p });
+  }
+  let p = 0;
+  for (const s of seeds) p = Math.max(p, (await tuneWithEffects(file.encore.group, s, file.encore.bar, plant)).peak);
+  out.push({ name: "the encore's tune with its loudest effects over it", peak: p });
+  return out;
+}
+
+// --- Files to listen to -----------------------------------------------------------------------------------------------------
+
+/** A 16-bit mono WAV at 44.1 kHz of `x` (clipped at 1.0, as a converter would). */
+export function wav(x: Float32Array): Uint8Array {
+  const bytes = new Uint8Array(44 + x.length * 2);
+  const dv = new DataView(bytes.buffer);
+  const str = (at: number, s: string) => [...s].forEach((ch, i) => dv.setUint8(at + i, ch.charCodeAt(0)));
+  str(0, "RIFF");
+  dv.setUint32(4, 36 + x.length * 2, true);
+  str(8, "WAVE");
+  str(12, "fmt ");
+  dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true);
+  dv.setUint16(22, 1, true);
+  dv.setUint32(24, SR, true);
+  dv.setUint32(28, SR * 2, true);
+  dv.setUint16(32, 2, true);
+  dv.setUint16(34, 16, true);
+  str(36, "data");
+  dv.setUint32(40, x.length * 2, true);
+  for (let i = 0; i < x.length; i++) dv.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, x[i])) * 32767), true);
+  return bytes;
+}
+
+/**
+ * The order he meets them in: the first sounds of each level in the sloppy runs (seeds 201 to 210, in play order), with the map's,
+ * Game over, the mound's and the bracteate's (which the runs do not reach) where he meets them. A sound not named here comes last,
+ * before the tune; the two kit sounds no page asks for (`hurt`, `splash`) are not in it.
+ */
+export const TOUR = [
+  // The line map, into Langkaia: his steps, a jump, the door, his helmet landing.
+  "kit step", "kit jump", "kit door", "kit land",
+  // Langkaia.
+  "kit coin 0", "kit coin 7", "page land", "page stomp", "page unglam", "kit bench", "page heart", "kit flag", "page tick", "page hurt", "page splash", "page thud", "page arrive", "page leave", "kit life", "kit pickup 0", "kit hurra", "kit clear",
+  // Back on the map: the stone in its slot, the next station open.
+  "page stone", "page open",
+  // Akershus, Rådhuset, Slottet, Holmenkollen, Akerselva.
+  "kit cannon", "kit bell 0", "kit bell 4", "page rattle", "page crumble", "kit stomp", "page throw", "page neon", "page pole", "kit dash",
+  // Nordmarka's troll, Stortinget, Game over.
+  "page pit", "page headliner", "kit gate", "page growl", "page bossHit", "kit fanfare", "page lifeLost", "kit over",
+  // Ekeberg's sheep, Gamle Oslo's plough, line 1 lifted, line 2 open.
+  "kit bleat", "page rev", "page dud", "page lifted", "page rise", "kit pickup 9",
+  // Line 2: Bygdøy's shield, Vigelandsparken's statues, Østensjøvannet's swans and pads, Gamlebyen's serpent.
+  "page block", "page wake", "page freeze", "page hiss", "page honk", "page glug", "page rear",
+  // The mound, and what it gives.
+  "kit curse", "kit hiss", "kit stone", "kit teleport", "page feather", "kit gold",
+  // The encore's stings.
+  "page stab", "page snap", "page piece", "page houselights"
+];
+
+/** Writes each sound and each state of the tune as a WAV, `tour.wav` and `tour.txt` (what plays when). */
+export async function writeWavs(dir: string) {
+  const { mkdirSync } = await import("node:fs");
+  mkdirSync(dir, { recursive: true });
+  const name = (id: string) => `${id.replace(/\s+/g, "-")}.wav`;
+  const made = new Map<string, Float32Array>();
+  for (const s of catalogue()) {
+    const { x } = await one(s, 1);
+    made.set(s.id, x);
+    await Bun.write(`${dir}/${name(s.id)}`, wav(x));
+  }
+  const tune = await tunePieces(1);
+  for (const p of tune) await Bun.write(`${dir}/${name(p.id)}`, wav(p.x));
+  const quiet = new Float32Array(SR);
+  const order = [...TOUR.filter((id) => made.has(id)), ...[...made.keys()].filter((id) => !TOUR.includes(id) && !["kit hurt", "kit splash"].includes(id))];
+  const parts: Float32Array[] = [];
+  const lines: string[] = [];
+  let t = 0;
+  const add = (id: string, x: Float32Array) => {
+    lines.push(`${String(Math.floor(t / 60)).padStart(2, "0")}:${(t % 60).toFixed(1).padStart(4, "0")}  ${id}`);
+    parts.push(x, quiet);
+    t += x.length / SR + 1;
+  };
+  for (const id of order) add(id, made.get(id)!);
+  for (const p of tune.filter((p) => p.id.startsWith("tune "))) add(p.id, p.x);
+  const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) all.set(p, (at += p.length) - p.length);
+  await Bun.write(`${dir}/tour.wav`, wav(all));
+  await Bun.write(`${dir}/tour.txt`, `tour.wav, ${(all.length / SR / 60).toFixed(1)} minutes: every sound in the order he meets them, a second apart, the tune last.\nAt the game's own level (not raised).\n\n${lines.join("\n")}\n`);
+  return { files: made.size + tune.length + 1, minutes: all.length / SR / 60 };
+}
+
+// --- Pictures ---------------------------------------------------------------------------------------------------------------
+
+/** A sheet a family: each sound's waveform (an envelope in dB) and spectrogram, single sounds on one scale (1.2 s across). */
+export async function writeSheets(dir: string) {
+  const { mkdirSync } = await import("node:fs");
+  mkdirSync(dir, { recursive: true });
+  const W = 720;
+  const ROW = 16 + 44 + 72 + 10;
+  const written: string[] = [];
+  for (const fam of FAMILIES) {
+    const items: { id: string; x: Float32Array; note: string }[] = [];
+    const note = (x: Float32Array) => {
+      const m = measure(x);
+      return `peak ${db(m.peak).toFixed(1)} laf ${m.lafmax.toFixed(1)}`;
+    };
+    if (fam === "tune") for (const p of await tunePieces(1)) items.push({ id: p.id, x: p.x, note: note(p.x) });
+    else
+      for (const s of catalogue().filter((s) => s.family === fam)) {
+        const { x } = await one(s, 1);
+        items.push({ id: s.id, x, note: note(x) });
+      }
+    const secs = fam === "tune" ? 32 : 1.2;
+    const sheet = new Sheet(W + 20, 44 + items.length * ROW);
+    sheet.text(10, 6, `${fam}: ${secs} s across. envelope in db: -90 middle, -10 edge`, [255, 220, 120]);
+    sheet.text(10, 20, `(dots -70 -50 -30). spectrogram 40 hz to 20 khz, lines 250, 2000 hz`, [255, 220, 120]);
+    items.forEach((it, i) => {
+      const y = 44 + i * ROW;
+      sheet.text(10, y, `${it.id}   ${it.note}`);
+      waveform(sheet, 10, y + 14, W, 44, it.x, secs);
+      spectrogram(sheet, 10, y + 60, W, 72, it.x, secs);
+    });
+    const file = `${dir}/sounds-${fam.replace(/\s+/g, "-")}.png`;
+    await Bun.write(file, sheet.png());
+    written.push(file);
+  }
+  return written;
+}
+
+// --- The table --------------------------------------------------------------------------------------------------------------
+
+const f1 = (v: number) => (Number.isFinite(v) ? v.toFixed(1) : "-inf");
+const hzs = (r: [number, number] | null) => (r ? (Math.round(r[0]) === Math.round(r[1]) ? `${Math.round(r[0])}` : `${Math.round(r[0])} to ${Math.round(r[1])}`) : "");
+
+/** In how many runs each sound was asked for, and the shortest gap between two of it (steps). */
+export function runStats(logs: Log[]) {
+  const runs = new Map<string, number>();
+  const gap = new Map<string, number>();
+  for (const log of logs) {
+    const last = new Map<string, number>();
+    const here = new Set<string>();
+    for (const c of log.calls) {
+      if (c.by === "tune") continue;
+      const id = c.kit ? `kit ${c.kit}` : `page ${c.voice}`;
+      here.add(id);
+      if (last.has(id)) gap.set(id, Math.min(gap.get(id) ?? Infinity, c.n - last.get(id)!));
+      last.set(id, c.n);
+    }
+    for (const id of here) runs.set(id, (runs.get(id) ?? 0) + 1);
+  }
+  return { runs, gap, total: logs.length };
+}
+
+const median = (v: number[]) => {
+  const s = [...v].sort((a, b) => a - b);
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+};
+
+/** Every single sound measured with naive waves against band-limited ones: the largest difference in peak and in LAFmax. */
+export async function naiveDifference() {
+  const { mode } = await import("./hear/audio.ts");
+  let peak = { d: 0, id: "" };
+  let laf = { d: 0, id: "" };
+  let rms = { d: 0, id: "" };
+  for (const s of catalogue()) {
+    mode.naive = false;
+    const a = measure((await one(s, 1)).x);
+    mode.naive = true;
+    const b = measure((await one(s, 1)).x);
+    mode.naive = false;
+    const dp = db(b.peak) - db(a.peak);
+    const dl = b.lafmax - a.lafmax;
+    const dr = db(b.rms) - db(a.rms);
+    if (Math.abs(dp) > Math.abs(peak.d)) peak = { d: dp, id: s.id };
+    if (Math.abs(dl) > Math.abs(laf.d)) laf = { d: dl, id: s.id };
+    if (Math.abs(dr) > Math.abs(rms.d)) rms = { d: dr, id: s.id };
+  }
+  return { peak, laf, rms };
+}
+
+/** sounds.md: every sound a row, the tune's states, the families, a phone, edges, the mean, and the worst cases. */
+export async function table(file: string, logsDir: string | null) {
+  const single = await rows(8);
+  const tune = await tuneRows();
+  const logs: Log[] = [];
+  if (logsDir) {
+    const { readdirSync } = await import("node:fs");
+    for (const f of readdirSync(logsDir).filter((f) => f.endsWith(".json")).sort()) logs.push(await Bun.file(`${logsDir}/${f}`).json());
+  }
+  const stats = runStats(logs);
+  const worst: (WorstFile & { detail?: unknown }) | null = (await Bun.file(WORST_FILE).exists()) ? await Bun.file(WORST_FILE).json() : null;
+  const naive = await naiveDifference();
+  const { execSync } = await import("node:child_process");
+  // The last commit to touch what makes a sound: the page's code, the kit and the maze (the tool itself aside).
+  const rev = execSync("git log -1 --format=%h -- ../src ../../../packages/pixelkit/src ../../../packages/maze/src", { cwd: HERE }).toString().trim();
+  const L: string[] = [];
+  L.push("# Order 70: every sound, measured");
+  L.push("");
+  L.push(`Written by \`bun tools/hear.ts --table <this file> --logs <runs>\` (in \`apps/viking\`), of the sound code as at \`${rev}\`. Nobody has heard`);
+  L.push("these sounds: they are worked out by arithmetic from what the code asks of Web Audio (`tools/hear/audio.ts` says what is");
+  L.push("modelled and what is not). The numbers say how loud, how long, how high and where; not whether a sound is good.");
+  L.push("");
+  L.push("How to read it:");
+  L.push("");
+  L.push("- **dB**: of the sample value at the speaker, 0 dB being 1.0, where a converter clips. A full-scale sine's RMS is -3.0 dB on");
+  L.push("  this scale. Everything is after the synth's master gain (0.14). A 16-bit file's smallest step is -90.3 dB.");
+  L.push("- **Peak**: the largest sample. **RMS**: over its length (from its first sample to the last within 60 dB of its peak).");
+  L.push("- **LAeq**: the A-weighted RMS over its length (IEC 61672's A-weighting, applied to its spectrum). **LAF**: its highest");
+  L.push("  A-weighted level with the Fast time weighting (125 ms), what a sound level meter shows for a short sound. The families are");
+  L.push("  compared by LAF. Both in dB(A) on the scale above.");
+  L.push("- **Pitch**: the lowest to the highest fundamental of its tones (with the bleat's vibrato), Hz; **noise**: the range its");
+  L.push("  noise's lowpass sweeps.");
+  L.push("- **Energy**: its share under 250 Hz, 250 to 2,000 Hz, over 2,000 Hz, in per cent. **Phone**: a sound with most of its energy");
+  L.push("  under 250 Hz (a phone's speaker gives almost nothing there), and how much quieter what is left above 250 Hz is.");
+  L.push("- **Edge**: the largest step at a voice's start or end, against the largest step inside that voice. A click is an edge larger");
+  L.push("  than every step inside and larger than a 16-bit step.");
+  L.push("- **Mean**: its mean over everything rendered (what is left over DC).");
+  L.push("- **Noise**: the synth fills its half second of noise with `Math.random` once a visit (not seeded); a sound with noise is");
+  L.push("  measured on 8 seeds: its row is seed 1, the brackets the lowest and highest of the 8.");
+  L.push(`- **Repeats**: the code's rule; then, in the sloppy player's runs (${stats.total} runs: seeds 201 to 210 at +-2 and +-4 steps, all`);
+  L.push("  sixteen levels and the encore), in how many it sounded and the shortest gap between two of it, in steps of 1/60 s (0: two");
+  L.push("  at once). A sound the runs never reach (the map's, the mound's, the bracteate's) says so.");
+  L.push("");
+  const fams: Record<string, number> = {};
+  for (const fam of FAMILIES.filter((f) => f !== "tune")) fams[fam] = median(single.filter((r) => r.family === fam && r.repeat !== "never").map((r) => r.m.lafmax));
+  for (const fam of FAMILIES.filter((f) => f !== "tune")) {
+    L.push(`## ${fam[0].toUpperCase()}${fam.slice(1)} (the middle of the family: LAF ${f1(fams[fam])} dB(A))`);
+    L.push("");
+    L.push("| Sound | Where it is asked for | Repeats | Length s | Peak | RMS | LAeq | LAF | Pitch Hz | Energy % | Phone | Edge (inside) | Mean |");
+    L.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    for (const r of single.filter((r) => r.family === fam)) {
+      const base = r.id.replace(/ \d+$/, "");
+      const ran = stats.total ? (stats.runs.get(base) ? `; in ${stats.runs.get(base)} of ${stats.total} runs, shortest gap ${stats.gap.get(base) ?? "-"}` : "; not in the runs") : "";
+      const peak = r.spread ? `${f1(db(r.m.peak))} (${f1(db(r.spread.peak[0]))} to ${f1(db(r.spread.peak[1]))})` : f1(db(r.m.peak));
+      const laf = r.spread ? `${f1(r.m.lafmax)} (${f1(r.spread.laf[0])} to ${f1(r.spread.laf[1])})` : f1(r.m.lafmax);
+      const pitch = [r.tone ? hzs(r.tone) : "", r.noise ? `noise ${hzs(r.noise)}` : ""].filter(Boolean).join("; ");
+      const phone = r.m.bands[0] > 0.5 ? `low: ${f1(10 * Math.log10(Math.max(1e-12, 1 - r.m.bands[0])))} dB left` : "";
+      const edge = `${f1(db(r.edge.step))} (${f1(db(r.edge.inside))})${r.edge.click ? " CLICK" : ""}${r.cut ? `; cut at ${r.cut.at.toFixed(2)} s, ${f1(r.cut.under)} dB under its start` : ""}`;
+      L.push(`| ${r.id} | ${r.where} | ${r.repeat}${ran} | ${r.m.length.toFixed(3)} | ${peak} | ${f1(db(r.m.rms))} | ${f1(r.m.laeq)} | ${laf} | ${pitch} | ${r.m.bands.map((b) => Math.round(b * 100)).join(" / ")} | ${phone} | ${edge} | ${r.m.mean.toExponential(1)} |`);
+    }
+    L.push("");
+  }
+  L.push("## The encore's tune, in each of its states");
+  L.push("");
+  L.push("From the real music (`encoreMusic`), asked once a step as the page asks it once a frame, with a pretended Loki: waking, glammed,");
+  L.push("one hit, two, three and plain; then the audition's parts (`?debug&music=`), each alone. A state's length is its stretch of the");
+  L.push("fight (a loop is 29.9 s); its numbers are over that stretch.");
+  L.push("");
+  L.push("| State | Where | Repeats | Length s | Peak | RMS | LAeq | LAF | Pitch Hz | Energy % | Phone | Edge (inside) | Mean |");
+  L.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+  for (const r of tune) {
+    const pitch = [r.tone ? hzs(r.tone) : "", r.noise ? `noise ${hzs(r.noise)}` : ""].filter(Boolean).join("; ");
+    const phone = r.m.bands[0] > 0.5 ? `low: ${f1(10 * Math.log10(Math.max(1e-12, 1 - r.m.bands[0])))} dB left` : "";
+    const edge = `${f1(db(r.edge.step))} (${f1(db(r.edge.inside))})${r.edge.click ? " CLICK" : ""}${r.cut ? `; the crash cut at ${r.cut.at.toFixed(2)} s, ${f1(r.cut.under)} dB under its start` : ""}`;
+    L.push(`| ${r.id} | ${r.where} | ${r.repeat} | ${r.m.length.toFixed(2)} | ${f1(db(r.m.peak))} | ${f1(db(r.m.rms))} | ${f1(r.m.laeq)} | ${f1(r.m.lafmax)} | ${pitch} | ${r.m.bands.map((b) => Math.round(b * 100)).join(" / ")} | ${phone} | ${edge} | ${r.m.mean.toExponential(1)} |`);
+  }
+  L.push("");
+  L.push("## More than 12 dB from the middle of its family (by LAF; listed for Lars, not mended)");
+  L.push("");
+  const far = single.filter((r) => r.family !== "tune" && r.repeat !== "never" && Math.abs(r.m.lafmax - fams[r.family]) > 12);
+  if (!far.length) L.push("None.");
+  for (const r of far) L.push(`- ${r.id} (${r.family}): LAF ${f1(r.m.lafmax)} dB(A), ${f1(r.m.lafmax - fams[r.family])} dB from the middle (${f1(fams[r.family])})${r.spread ? `; over 8 noise seeds ${f1(r.spread.laf[0])} to ${f1(r.spread.laf[1])}` : ""}`);
+  L.push("");
+  L.push("## A phone's speaker: the sounds that live under 250 Hz");
+  L.push("");
+  for (const r of [...single, ...tune].filter((r) => r.m.bands[0] > 0.5 && r.repeat !== "never"))
+    L.push(`- ${r.id}: ${Math.round(r.m.bands[0] * 100)} % of its energy under 250 Hz; above it, ${f1(10 * Math.log10(Math.max(1e-12, 1 - r.m.bands[0])))} dB under the whole${r.tone ? ` (tones ${hzs(r.tone)} Hz)` : ""}`);
+  L.push("");
+  L.push("## Edges, cuts and the mean");
+  L.push("");
+  const clicks = [...single, ...tune].filter((r) => r.edge.click);
+  L.push(`- Clicks (an edge larger than every step inside its voice): ${clicks.length ? clicks.map((r) => r.id).join(", ") : "none"}.`);
+  const worstEdge = [...single, ...tune].reduce((a, r) => (r.edge.step > a.edge.step ? r : a));
+  L.push(`- The largest edge of any voice: ${worstEdge.id}'s ${worstEdge.edge.voice}, ${f1(db(worstEdge.edge.step))} dB against ${f1(db(worstEdge.edge.inside))} dB inside.`);
+  for (const r of [...single, ...tune.slice(0, 1)].filter((r) => r.cut))
+    L.push(`- Cut short: ${r.id}'s noise is asked for longer than the synth's half second of noise and ends at ${r.cut!.at.toFixed(2)} s, its gain then ${f1(r.cut!.under)} dB under its start; the step there ${f1(db(r.cut!.step))} dB against ${f1(db(r.cut!.before))} dB in the 10 ms before (the lowpass smooths it): not a click.`);
+  const meanMax = [...single, ...tune].reduce((a, r) => (Math.abs(r.m.mean) > Math.abs(a.m.mean) ? r : a));
+  L.push(`- The mean: the largest is ${meanMax.id}'s, ${meanMax.m.mean.toExponential(1)} (${f1(db(Math.abs(meanMax.m.mean)))} dB); nothing is left over DC that a speaker would show.`);
+  L.push("");
+  L.push("## Band-limited or naive waves");
+  L.push("");
+  L.push(`Rendered with naive waves (an ideal +-1 square, sawtooth and triangle, every harmonic folding back) instead of band-limited ones,`);
+  L.push(`no single sound's peak moves by more than ${Math.abs(naive.peak.d).toFixed(2)} dB (${naive.peak.id}), its LAF by more than ${Math.abs(naive.laf.d).toFixed(2)} dB (${naive.laf.id}), its`);
+  L.push(`RMS by more than ${Math.abs(naive.rms.d).toFixed(2)} dB (${naive.rms.id}). The renderer is band-limited, as the browsers are.`);
+  L.push("");
+  if (worst) {
+    L.push("## The loudest moments");
+    L.push("");
+    L.push("By the game's own rules of what sounds together: the synth has no limit of voices and nothing cuts a sound short (every");
+    L.push("call makes new nodes; nothing is stopped early), so everything asked for sums at the master. Each level's loudest sample in");
+    L.push(`its runs (the run's record played into the real synth, its noise seeded by the run's seed), what sounded there, the sum of`);
+    L.push("their peaks each alone (no phase can make the moment louder than that), and the moment again on noise seeds 1 to 8.");
+    L.push("Over 1.0 (0 dB) is clipping.");
+    L.push("");
+    L.push("| Level | Run | At s | Peak | dB | Sum of peaks | Noise seeds 1 to 8 | What sounded (its share of the sample) |");
+    L.push("|---|---|---|---|---|---|---|---|");
+    const detail = (worst as unknown as { detail: Worst[] }).detail ?? [];
+    for (const w of detail) {
+      const what = w.moment.parts.slice(0, 6).map((p) => `${p.name} ${p.value >= 0 ? "+" : ""}${p.value.toFixed(4)}`).join(", ") + (w.moment.parts.length > 6 ? `, and ${w.moment.parts.length - 6} more` : "");
+      L.push(`| ${w.level} | +-${w.moment.k}, seed ${w.moment.seed} | ${w.moment.at.toFixed(2)} | ${w.moment.peak.toFixed(4)} | ${f1(db(w.moment.peak))} | ${w.moment.bound.toFixed(4)} | ${w.seeds[0].toFixed(4)} to ${w.seeds[1].toFixed(4)} | ${what} |`);
+    }
+    const e = worst.encore;
+    L.push("");
+    L.push(`The encore's tune with the loudest effects over it: the effects' loudest moment in the encore's runs (${e.group.map(callName).join(", ")};`);
+    L.push(`${(e.effects ?? 0).toFixed(4)} alone) laid over the band (all four, the real music's whole loop, ${(e.tune ?? 0).toFixed(4)} alone) at every step of the`);
+    L.push(`loop: the highest sum is ${e.peak.toFixed(4)} (${f1(db(e.peak))} dB), in bar ${e.bar + 1}.`);
+    L.push("");
+    const top = Math.max(...detail.map((w) => Math.max(w.moment.peak, w.seeds[1])), e.peak);
+    L.push(`Nothing clips: the loudest moment of all is ${top.toFixed(4)} (${f1(db(top))} dB), ${f1(-db(top))} dB under clipping.`);
+    L.push("");
+  }
+  await Bun.write(file, L.join("\n"));
+  return { single, tune, fams, far, worst };
+}
+
+/** The worst cases from the runs' records, written to `hear/worst.json` for `--check` and the test. */
+export async function findWorst(logsDir: string) {
+  const { readdirSync } = await import("node:fs");
+  const files = readdirSync(logsDir).filter((f) => f.endsWith(".json")).sort();
+  const byLevel = new Map<string, Log[]>();
+  for (const f of files) {
+    const log: Log = await Bun.file(`${logsDir}/${f}`).json();
+    byLevel.set(log.level, [...(byLevel.get(log.level) ?? []), log]);
+  }
+  const detail: Worst[] = [];
+  for (const [level, logs] of byLevel) {
+    const w = await worstOf(logs);
+    detail.push(w);
+    console.error(`${level}: ${w.moment.peak.toFixed(4)} at ${w.moment.at.toFixed(2)} s (+-${w.moment.k}, seed ${w.moment.seed}); seeds ${w.seeds.map((v) => v.toFixed(4)).join(" to ")}`);
+  }
+  const fx = await loudestEffects(byLevel.get("encore") ?? []);
+  const all = await tuneWithEffects(fx.group, 1);
+  const out: WorstFile & { detail: Worst[] } = {
+    note: "Written by `bun tools/hear.ts --worst <runs>` (order 70): each level's loudest moment in the sloppy runs (the record from 2.5 s before it to it), and the encore's loudest effects laid over the band; `--check` and `hear.test.ts` render them again from the real code.",
+    levels: detail.map((w) => ({ level: w.level, window: w.window, peak: Math.max(w.moment.peak, w.seeds[1]) })),
+    encore: { group: fx.group, bar: all.bar, peak: all.peak, effects: fx.peak, tune: all.tune, seed: fx.seed, k: fx.k },
+    detail: detail.map(({ window: _w, ...rest }) => (void _w, rest)) as Worst[]
+  };
+  await Bun.write(WORST_FILE, JSON.stringify(out, null, 1) + "\n");
+  return out;
+}
+
+// --- The command line -------------------------------------------------------------------------------------------------------
+
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const arg = (name: string) => {
+    const i = args.indexOf(name);
+    return i >= 0 ? args[i + 1] : null;
+  };
+  const kv = Object.fromEntries(args.filter((a) => a.includes("=")).map((a) => a.split("=") as [string, string]));
+  if (arg("--wav")) {
+    const r = await writeWavs(arg("--wav")!);
+    console.log(`${r.files} files in ${arg("--wav")}; tour.wav ${r.minutes.toFixed(1)} minutes`);
+  } else if (arg("--shots")) {
+    for (const f of await writeSheets(arg("--shots")!)) console.log(f);
+  } else if (arg("--runs")) {
+    const { sloppyLog } = await import("./hear/runs.ts");
+    const { ORDER } = await import(`${HERE}/../src/levels/index.ts`);
+    const levels: string[] = kv.levels ? kv.levels.split(",") : [...ORDER, "encore"];
+    const [a, b] = (kv.seeds ?? "201-210").split("-").map(Number);
+    const ks = (kv.ks ?? "2,4").split(",").map(Number);
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(arg("--runs")!, { recursive: true });
+    for (const id of levels)
+      for (const k of ks)
+        for (let s = a; s <= (b ?? a); s++) {
+          const log = await sloppyLog(id, s, k);
+          await Bun.write(`${arg("--runs")}/${id}-k${k}-${s}.json`, JSON.stringify(log));
+          console.log(id, `+-${k}`, s, log.outcome, log.steps, "steps", log.calls.length, "sounds");
+        }
+  } else if (arg("--worst")) {
+    await findWorst(arg("--worst")!);
+    console.log(WORST_FILE);
+  } else if (arg("--table")) {
+    const r = await table(arg("--table")!, arg("--logs"));
+    console.log(`${r.single.length} sounds, ${r.tune.length} states of the tune; ${r.far.length} more than 12 dB from their family's middle`);
+  } else if (args.includes("--check")) {
+    const file: WorstFile = await Bun.file(WORST_FILE).json();
+    const res = await check(file, process.env.PLANT === "loud");
+    for (const r of res) console.log(`${r.peak.toFixed(4)}  ${db(r.peak).toFixed(1)} dB  ${r.name}`);
+    const over = res.filter((r) => r.peak >= 1);
+    console.log(over.length ? `${over.length} over 1.0: it clips` : "none over 1.0");
+    process.exit(over.length ? 1 : 0);
+  } else {
+    console.log("bun tools/hear.ts --wav <dir> | --shots <dir> | --runs <dir> [levels=a,b] [seeds=201-210] [ks=2,4] | --worst <runs> | --table <file> [--logs <runs>] | --check");
+  }
+}

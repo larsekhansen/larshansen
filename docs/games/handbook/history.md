@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 70: the sound, measured
+
+Order 70, the sound measured (`orders/70-the-sound-measured.md`; branch `sound-measured`, not pushed; built on 7 December 2026 and
+waiting for the planner's review; the table of every sound in `apps/viking/tools/review/o70/sounds.md`, what was done and its measures in
+`o70/after.md`). The tool, its test and docs only: no change to play, pictures, words or the game's code. Every sound rendered without a
+speaker by `apps/viking/tools/hear.ts` (a pretended Web Audio given to the real synth, the page's own voices and the encore's real music,
+rendered by the specification's arithmetic) and measured a row a sound: peak, RMS, A-weighted level, pitch, where its energy is, edges,
+mean; each level's loudest moment from a record of what sounded when in 340 sloppy runs; WAVs and a tour to listen to (`resources.md`,
+`from-a-phone.md`; not committed). Nothing clips (the loudest moment, Langkaia's, 0.149, 16.5 dB under clipping) and nothing clicks, so
+nothing was mended; `hear.test.ts` holds the worst cases under 1.0. Left: his steps, the landings and a ledge's rattle 16 to 20 dB under
+their family's middle, for Lars; the band louder than the encore's stings, against ADR 0055's words, for the planner; and found, not mended
+(not one of the order's three faults): `feel`'s "arrive" asked for every second or third step near a slow carrier (Akerselva's logs about
+33 times a second; Langkaia four at once), a small change to `feel.ts` for a later order. No line of "Next" closes: nobody has heard a sound yet.
+
+What it left: `apps/viking/tools/review/o70/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 69: ready for him
 
 Order 69, ready for him (`orders/69-ready-for-him.md`; branch `ready-for-him`, not pushed; built on 7 December 2026 and waiting for the

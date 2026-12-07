@@ -93,6 +93,36 @@ A picture of the game: build, serve on 5184, then
 
 (--wait=30000 for ?debug&auto; resources.md lists the debug options.)
 
+## Hearing the sounds
+
+Nothing on the Pi has played the game's sounds (headless Firefox
+plays none), but since order 70 they can be made into files: every
+sound and every state of the encore's tune as a WAV, and tour.wav,
+all of them in the order he meets them, a second apart, the tune
+last (about three minutes; tour.txt says what plays when). One
+command, from the checkout, about a minute:
+
+    cd apps/viking && bun tools/hear.ts --wav ~/.cache/claude-scratch-larshansen/o70/wav
+
+They are at the game's own level, not raised: turn the volume up
+as for the game. What each one measures:
+apps/viking/tools/review/o70/sounds.md.
+
+On the Pi (aplay, pw-play, ffplay and vlc are installed; its only
+outputs are its two HDMI ports, so a screen or speaker on HDMI; not
+tried by order 70, which had nothing to listen with):
+
+    aplay ~/.cache/claude-scratch-larshansen/o70/wav/tour.wav
+
+To a phone over ssh, from the phone's terminal (Termux, say):
+
+    scp -r lars@rpi.local:.cache/claude-scratch-larshansen/o70/wav .
+
+Or play them in the phone's browser on the same wifi:
+
+    python3 -m http.server 8000 --bind 0.0.0.0 --directory ~/.cache/claude-scratch-larshansen/o70/wav
+    # then http://rpi.local:8000/tour.wav on the phone; Ctrl-C to stop
+
 ## Housekeeping
 
     ps -eo pid,etimes,rss,args | grep "firefox --headless" | grep -v grep

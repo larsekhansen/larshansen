@@ -797,6 +797,26 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   figures' contrast (38.7); a near-white glint in the glass's ramp took it to 58.8. *Put a glint in the band's lightest tone.*
 - **Three streams of Firefox, a perf run and the sloppy player at once** (order 69): load 11 to 14 on the Pi, about five pictures a minute
   a stream, so a walk of about 1,750 pictures took some two hours. *Size a walk by that, and start the runs and perf when a stream ends.*
+- **A sound can be measured with no ears** (order 70): every sound is the kit's synth, so a pretended AudioContext that records what the
+  real code asks for, rendered by the specification's arithmetic, gives every number a meter would (`tools/hear.ts`). *Prove such a
+  renderer on what is known exactly (a sine's peak and RMS, a ramp at half time, two voices adding, a lowpass at its frequency) before
+  believing its table, and let it throw on anything it does not model rather than render it wrong.*
+- **A sound asked for when a rounded position stands still sounds every other step** (found in order 70): `feel`'s "arrive", a clunk for
+  a carrier coming to a stop, compares a carrier's drawn place (whole pixels) with the step before; a raft or a log moving 0.4 to 0.6 px
+  a step stands still in it every second or third step, so near Akerselva's logs the clunk was asked for about 33 times a second for up to
+  48 s, four at once in step at Langkaia. Nobody could hear it, and its test counted hooks, not slow carriers. *Count what a rule fires
+  along the runs before trusting its idea; a whole-pixel position is not a stop.*
+- **Two floats for one instant** (order 70): a note scheduled at `0 + 3 * 0.1` (0.30000000000000004 s) and its sample at `13230 / 44100`
+  (just under 0.3) disagreed by a part in 10^16, so the renderer started the oscillator a sample before its gain's first event and
+  that sample played at the gain's default of 1. *Decide a source's first sample by the same arithmetic as a sample's time.*
+- **Headless Firefox plays no sound, but it renders Web Audio offline** (order 70): an `OfflineAudioContext` put in place of the
+  synth's AudioContext renders the real synth's sounds in a second or two and the page can post the samples to a local server; it
+  checked the tool's renderer (63 of 67 sounds within 0.5 dB). It also showed a browser's own way: Firefox seems to take a filter's
+  frequency once per 128-sample block, so a burst starting between blocks begins through the filter's default. *A browser can still
+  be a witness for numbers it cannot play.*
+- **Noise of one visit** (order 70): the synth fills its half second of noise once a visit from `Math.random`, and every burst plays it
+  from its start, so a 40 ms footstep's peak differs by up to 9 dB from one visit to the next. *Measure a noise sound on several seeds and
+  give the spread.*
 
 ## What worked and should be kept
 

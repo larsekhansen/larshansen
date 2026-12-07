@@ -64,10 +64,23 @@ against `bun run preview` of the built app (ports 5184 to 5189; 5180 for the fro
 `?debug` page says it has drawn (`--wait` is the most it waits), and a picture with nothing drawn in its middle is named BLANK (the run ends
 with 3). The encore mid-fight with a shouted line: `?debug&told&level=encore&auto&steps=330#encore` (or 440, 760, 1030), `--wait=30000`.
 
-## Hearing the encore's tune (order 34)
+## Hearing the sounds (orders 34 and 70)
 
-Nobody can hear anything on the Pi: headless Firefox plays no sound. For Lars, on a phone or a computer with sound on (the header's
-speaker button), after a first tap or key (browsers allow sound only then):
+Nobody can hear anything on the Pi in a browser: headless Firefox plays no sound. Since order 70 every sound is rendered without one
+(`apps/viking/tools/hear.ts`, which drives the real synth with a pretended Web Audio) and measured in
+`apps/viking/tools/review/o70/sounds.md`. To listen to them without the game, the files (not committed: the repository has no sound file):
+
+- **Make them**, from the checkout, about a minute: `cd apps/viking && bun tools/hear.ts --wav ~/.cache/claude-scratch-larshansen/o70/wav`.
+  Each sound and each state of the encore's tune as a 16-bit mono WAV at 44.1 kHz, and `tour.wav` (every sound in the order he meets them,
+  a second apart, the tune last; about three minutes; `tour.txt` says what plays when). At the game's own level, not raised.
+- **On the Pi**: `aplay ~/.cache/claude-scratch-larshansen/o70/wav/tour.wav` (`aplay`, `pw-play`, `ffplay` and `vlc` are installed;
+  nothing to install). Its only outputs are its two HDMI ports: a screen or a speaker on HDMI. Not tried by order 70.
+- **To a phone over ssh**, from the phone's terminal: `scp -r lars@rpi.local:.cache/claude-scratch-larshansen/o70/wav .`; or serve the
+  folder on the wifi (`python3 -m http.server 8000 --bind 0.0.0.0 --directory ~/.cache/claude-scratch-larshansen/o70/wav`) and open
+  `http://rpi.local:8000/tour.wav` in the phone's browser, then stop it with Ctrl-C (`from-a-phone.md`).
+
+In the game, for Lars, on a phone or a computer with sound on (the header's speaker button), after a first tap or key (browsers allow
+sound only then):
 
 - The encore as it plays, with every rune pretended: https://larshansen.dev/viking/?debug&told&cleared=all#encore (walk onto the stage:
   the intro as Loki wakes, the band, a layer fewer with each hit, the plain notes at the end).
@@ -81,6 +94,7 @@ The notes are written out in `apps/viking/src/game/tune.ts` and in `apps/viking/
 | Where | What |
 |---|---|
 | `tools/shots.ts` | Headless Firefox screenshots; names blank ones (order 35) |
+| `apps/viking/tools/hear.ts`, `hear/`, `hear.test.ts` | Every sound rendered without a speaker and measured (order 70): a pretended Web Audio (`hear/audio.ts`) given to the real synth (`createSfx`), the page's own voices and the encore's real music, its record rendered at 44.1 kHz by the specification's arithmetic (oscillators band-limited and scaled as Chromium's, the gain and frequency ramps, the noise through its lowpass, the master); anything it cannot render (a compressor, a curve, a loop) throws. `--wav <dir>` the files to listen to; `--shots <dir>` a sheet a family (waveform as an envelope in dB, spectrogram); `--runs <dir>` the sloppy player's runs with a record of what sounded when (`hear/runs.ts`, through `sloppy.ts`'s own step hook); `--worst <runs>` each level's loudest moment into `hear/worst.json`; `--table <file> --logs <runs>` writes `o70/sounds.md`; `--check` renders the worst cases again (the test does too, `PLANT=loud` fails it). Nothing of it is in any page |
 | `tools/png.ts` | Reads and writes PNGs without a browser (order 35: `shots.ts` looks for blank pictures with it, `figures.ts` writes its sheets) |
 | `apps/viking/tools/figures.ts` | Every figure the game draws (order 35): a PNG sheet each at four times size, states in rows, no words in the pictures, and `figures.json` (each one's name in English and Norwegian, its levels, its states in row order, since order 37 each `{ en, nb }`, and a prop's pieces' keys in `pieces`), from the game's tables (`src/alive/figures.ts`; `alive/figures.test.ts` holds that every kind a level uses is listed and named). Since order 36 the bosses and Loki have the outline the page gives them in each state, and the maze's figures are on it (`maze-*.png`, met in `jernhaugen`). Since order 38 what a look draws plain (a ripple, a splash, ballast) is left without an outline, as the page leaves it, and the maze's raven is drawn whole. `bun tools/figures.ts <dir>`, about half a minute; nothing it writes is committed |
 | `packages/maze/tools/runs.ts` | The maze's rules held step for step (order 36): the scripted player on every level of any checkout, both speeds, both ways where there are teleport stones, each run fingerprinted; `--ghosts=<file>` writes the ghosts, `--replay=<file>` reads another checkout's back. `bun packages/maze/tools/runs.ts [<checkout>]` |

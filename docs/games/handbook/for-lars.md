@@ -483,9 +483,11 @@ Words on the screen (60):
   stand elsewhere (on your side, over it, higher).
   Still read as the plough speaking?
   https://larshansen.dev/viking/?debug&level=nabolaget&auto&steps=3325
-With sound on (19, 27, 29, 34):
-- every event has a sound; nobody has heard one. Too
-  loud, too quiet, too many?
+With sound on (19, 27, 29, 34, 70):
+- every event has a sound; all measured, none heard (70:
+  apps/viking/tools/review/o70/sounds.md); all of them in
+  a row: tour.wav, from-a-phone.md says how. Too loud,
+  too quiet (your steps, a landing), too many?
 - should the birds and the snow make a sound? (54)
 With reduced motion on (the phone's setting) (30, 39,
 55):
