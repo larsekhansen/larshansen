@@ -333,7 +333,7 @@ const loadKart = () =>
       kartArt = m.kartArt;
       kartWords = m.KART_WORDS[lang];
       stationBoards = m.stationBoards;
-      m.feelControl($<HTMLButtonElement>("feel"), kartWords, classic, flipFeel);
+      m.feelControl(kartWords, classic, flipFeel);
     },
     (e) => {
       kartLoading = null;

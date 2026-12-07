@@ -1256,7 +1256,9 @@ body.touch.playing .stage {
 
 /*
  * The map's control for the body (order 71, ADR 0059): which body he plays, snappy or classic, and a press changes it. A small panel
- * in the cards' grain (square corners, the ink's edge, the bevel lit from the top left), a thumb's size, shown only on the line map.
+ * in the cards' grain (square corners, the ink's edge, the bevel lit from the top left), a thumb's size, shown only on the line map,
+ * in its top left corner under the bar, in the sky over the line: on its side beside the place's name, upright (where the name's
+ * plate is as wide as the screen) under it. Never under a card.
  */
 .feel {
   position: absolute;
@@ -1278,7 +1280,14 @@ body.touch.playing .stage {
   -webkit-tap-highlight-color: transparent;
 }
 
+@media (orientation: portrait) {
+  .feel {
+    top: calc(var(--bar, 0px) + 66px);
+  }
+}
+
 .feel[hidden],
-body:not(.on-map) .feel {
+body:not(.on-map) .feel,
+.stage:has(> .card:not([hidden])) .feel {
   display: none;
 }

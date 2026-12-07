@@ -160,11 +160,14 @@ describe("every event has a sound, and neighbours are told apart", () => {
   // Order 71 (order 70 found it): the clunk asked whether the carrier's drawn place, in whole pixels, stood still since the step
   // before. A log drifting at 0.45 px a step stands still in that rounding every second or third step, so by Akerselva's logs it
   // sounded about 33 times a second, and a raft bobs while it waits. Now it is asked of the timetable: once an arrival.
-  test("a slow carrier clunks once as it comes to rest at a stop, and its ding-dong once before it goes on", async () => {
-    for (const [id, stops] of [["akerselva", 1], ["langkaia", 2]] as const) {
+  test("a slow carrier clunks once as it comes to rest at a stop, and its ding-dong once before it goes on; a raft's deck and roof are one", async () => {
+    for (const [id, stops, parts] of [["akerselva", 1, 1], ["langkaia", 2, 2]] as const) {
       const def = await loadLevel(id);
-      const slow = def.carriers.find((d) => d.kind === "path" && !!d.stops?.length && d.speed < 1 && (id !== "langkaia" || !!d.bob))! as Extract<LevelDef["carriers"][number], { kind: "path" }>;
-      const p = newPlay({ ...def, carriers: [slow] }, optsFor(def));
+      const at = def.carriers.findIndex((d) => d.kind === "path" && !!d.stops?.length && d.speed < 1 && (id !== "langkaia" || !!d.bob));
+      // Langkaia's drifting raft: its deck and its cabin's roof, two carriers that stop and go together.
+      const together = def.carriers.slice(at, at + parts);
+      const slow = together[0] as Extract<LevelDef["carriers"][number], { kind: "path" }>;
+      const p = newPlay({ ...def, carriers: together }, optsFor(def));
       const x = (Math.min(...slow.points.map((q) => q.x)) + Math.max(...slow.points.map((q) => q.x))) / 2 + slow.w / 2;
       placeBody(p.body, x, slow.points[1].y - 4);
       const heard: Voice[][] = [];

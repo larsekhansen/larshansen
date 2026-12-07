@@ -151,7 +151,7 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   if (b.buffer > 0 && b.coyote > 0) {
     // Where the world holds his speed (ground his keys have no grip on, an inrun; or carried along, the sledge), the jump is
     // the world's too: the classic one, so its arc over that ground is where the level put it (order 71).
-    b.thrown = b.launched || surface?.grip === 0;
+    b.thrown = b.launched || (!!surface && surface.grip === 0);
     b.vy = -(b.thrown ? CLASSIC.jump : JUMP).speed;
     b.buffer = 0;
     b.coyote = 0;
@@ -188,7 +188,8 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
     b.vx = surfaceSpeed(b.vx, dir, surface, MOVE);
   } else {
     const target = dir * run;
-    const accel = b.onGround ? (dir ? MOVE.accel : MOVE.decel) : MOVE.airAccel;
+    // The step of a jump the world holds (off an inrun) is steered as the classic body's was: its arc is the classic one's.
+    const accel = b.onGround ? (dir ? MOVE.accel : MOVE.decel) : (result.jumped ? fly : feel).move.airAccel;
     b.vx = b.vx < target ? Math.min(target, b.vx + accel) : Math.max(target, b.vx - accel);
   }
   const fall = fly.jump;

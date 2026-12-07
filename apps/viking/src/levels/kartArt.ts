@@ -1097,11 +1097,12 @@ export const KART_WORDS = {
 };
 
 /**
- * The map's control for the body he plays (order 71, ADR 0059), a button the page shows on the line map alone (`body.on-map`): it says
+ * The map's control for the body he plays (order 71, ADR 0059), the page's button `#feel`, shown on the line map alone (`body.on-map`): it says
  * which body is chosen in the map's words (`classic`, or the snappy one), and a press asks the page for the other (`flip`, which
  * says whether the classic one is chosen now).
  */
-export function feelControl(el: HTMLButtonElement, words: (typeof KART_WORDS)["en"], classic: boolean, flip: () => boolean) {
+export function feelControl(words: (typeof KART_WORDS)["en"], classic: boolean, flip: () => boolean) {
+  const el = document.getElementById("feel")!;
   el.textContent = words.feel[+classic];
   el.hidden = false;
   el.addEventListener("click", () => {

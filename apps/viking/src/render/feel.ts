@@ -830,7 +830,11 @@ export function createFeel(host: Host) {
       else if (froze) voice("freeze");
       if (turned) voice("neon");
       primed = true;
-      // Carriers near him: a clunk as one comes to a stop; a ding-dong two thirds of a second before it leaves.
+      // Carriers near him: a clunk as one comes to a stop; a ding-dong two thirds of a second before it leaves. One of each a step
+      // for what stops on its way (order 71): a raft is two carriers, its deck and its cabin's roof, and two rafts that meet stand
+      // still in the same step; the parts sounded together, in step, each as loud as the one.
+      let clunk = false;
+      let dingDong = false;
       for (let i = 0; i < p.def.carriers.length; i++) {
         const d = p.def.carriers[i];
         // A hook swinging between two landings never stops: a clunk as it comes within four pixels of one,
@@ -860,15 +864,17 @@ export function createFeel(host: Host) {
         if (!near(p, a.x + d.w / 2, 8) || Math.abs(a.y - b.y) > 6 * TILE) continue;
         if (!resting(d, t)) continue;
         if (!resting(d, t - 1)) {
-          voice("arrive");
+          clunk = true;
           spark(a.x + 1, a.y + 2, 0, -0.2, 12, DUST);
           spark(a.x + d.w - 2, a.y + 2, 0, -0.2, 12, DUST);
         }
         if (t - told[i] > 60 && !resting(d, t + 40)) {
           told[i] = t;
-          voice("leave");
+          dingDong = true;
         }
       }
+      if (clunk) voice("arrive");
+      if (dingDong) voice("leave");
     },
 
     /** A shadow under everything that moves (order 23), drawn on the street under it: `body` is where he is drawn. Sets the frames' clock. */
