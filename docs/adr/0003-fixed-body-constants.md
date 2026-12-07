@@ -23,3 +23,14 @@ ski pole (a dash: 3 tiles in 10 steps, level, once per time in the air).
 ## Not chosen
 - A faster, floatier body for the platformer. Would have split the feel of the two games.
 - Per-level constants. Would have made the reach proofs and the muscle memory worthless.
+
+## Amended by 0059 (7 December 2026, order 71)
+
+Lars asked for the controls and movement to feel "more snappy ... super snappy and responsive and fast". [0059](0059-two-bodies-snappy-by-default.md)
+keeps this record's body as the classic one (`CLASSIC`: `MOVE`, `JUMP`, `LAUNCH` and `DASH` unchanged, the front page's and the
+maze's, and the kit's default) and adds a second, the snappy one (`SNAPPY`, `packages/pixelkit/src/snappy.ts`), which the viking game
+plays by default, the classic one a switch away. A body now carries the numbers it plays. This record's rule holds for each body:
+neither is retuned per level, and the world's behaviour still comes from the world (its throws, bounces and pushes move him as they
+did, in px a step, whichever body he has). Its "He feels the same on the front page and in level 10" no longer holds while the viking
+game plays the snappy body.
+

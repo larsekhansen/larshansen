@@ -4,18 +4,23 @@
 
 Ten things, the ones that most need your eye and are cheapest
 to change now (order 63). Answer with a word in any session
-("1 mend", "3 too loud"), or a note under the question.
+("1 more", "4 too loud"), or a note under the question.
 
-1. Holmenkollen: the kid under the jump throws nothing. Mend or leave? (59)
+1. Snappy, as you asked: play Langkaia and Akerselva with
+   both bodies (the map's "Feel" button switches) and
+   say more, less or back. Snappy, then classic: (71)
+https://larshansen.dev/viking/?debug&level=langkaia&feel=snappy
+https://larshansen.dev/viking/?debug&level=langkaia&feel=classic
+https://larshansen.dev/viking/?debug&level=akerselva&feel=snappy
+https://larshansen.dev/viking/?debug&level=akerselva&feel=classic
+2. Holmenkollen: the kid under the jump throws nothing. Mend or leave? (59)
 https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
-2. Gamle Oslo: its first sign, which of three wordings? (47, below)
+3. Gamle Oslo: its first sign, which of three wordings? (47, below)
 https://larshansen.dev/viking/?debug&level=nabolaget&x=120
-3. Langkaia, the first level: LOKI's billboard and saunas, too loud? (49)
+4. Langkaia, the first level: LOKI's billboard and saunas, too loud? (49)
 https://larshansen.dev/viking/?debug&level=langkaia&sky=day
-4. The cards after a level: the game's own panels, or too heavy? (57)
+5. The cards after a level: the game's own panels, or too heavy? (57)
 https://larshansen.dev/viking/?debug&level=akershus&card
-5. Upright: the big clouds high over you, weather or clutter? (58)
-https://larshansen.dev/viking/?debug&level=slottet
 6. Slottet: does the palace read as Slottet? (52)
 https://larshansen.dev/viking/?debug&level=slottet&x=3460&y=256
 7. Holmenkollen: the mountain hare, a hare that says "hurts"? (47)
@@ -46,7 +51,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 69, 7 December). Nobody has
+by each order (last: 71, 7 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 What changed while you were away, place by place:

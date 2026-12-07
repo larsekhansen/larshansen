@@ -468,6 +468,35 @@ to decide on Lars's behalf, as changes that are easy to undo (`apps/viking/tools
 - For him to judge: whether the run's row on top of the links on its side, the level beside the way out in the mound, and the sound at
   the top right of the maze's own page are where a thumb looks for them.
 
+## Lars's words, 7 December 2026 (relayed by his other session): snappy
+
+He read the status of the work on 7 December and answered through his other session, relayed word for word (order 71,
+[`../orders/71-snappy.md`](../orders/71-snappy.md), built it; ADR 0059):
+
+> "tell it to go ahead and fix the clunk. can you also ask it to tighten up controls and movement to it feels more snappy.
+> inspiration is silksong for this, which is super snappy and responsive and fast."
+
+The game he names was taken as a feel only (an instant answer to the keys, strong control in the air, speed): no move, name, look or
+sound of it, and it is named here and in the order alone. Decided for him by the planner and the order 71 implementer, each easy to
+undo:
+
+- **The clunk**: a carrier's "arrive" sounds once, when it comes to rest at a stop by its own timetable, and its ding-dong once before it
+  leaves; one of each a step however many parts stop together (a raft is two). By Akerselva's logs it sounded about 33 times a second;
+  now about once in three seconds. Undo: `resting` and its two uses in `apps/viking/src/render/feel.ts`'s `step`.
+- **Two bodies**: the old one kept to the bit as the classic body (the front page's and the maze's, and the kit's default), and a snappy
+  one (time a quarter faster, so the same jumps in four fifths of the time; a full run in two steps, a turn in three, a turn in the air
+  in six; the jump remembered eight steps before landing, not six). Undo for good: delete `packages/pixelkit/src/snappy.ts` and its
+  imports.
+- **Snappy by default in the viking game**, the classic body one press away: the line map's control, "Feel: snappy" / "Feel: classic"
+  ("Følelse: kvikk" / "Følelse: klassisk"), in the top left under the bar (upright, under the place's name), and the address
+  `?feel=classic`; remembered. Undo: one line in `apps/viking/src/main.ts` (`classic`'s first value).
+- **The world is the world's**: what throws or bounces him (cannons, drums, sheep, an enemy's back, a hit's knock, the inrun, the sledge's
+  jump) flies as before, at the old pace, so every level's set pieces still land where they did. Undo: `thrown` in
+  `packages/pixelkit/src/physics.ts` (then four levels' set pieces break with the snappy body, ADR 0059).
+- **Best times kept apart by body**; every time kept before is the classic body's. Undo: `timeKey` in `apps/viking/src/game/progress.ts`.
+- **Not retuned**: no level, enemy or carrier changed. The levels play easier with the snappy body
+  (`apps/viking/tools/review/o71/levels.md`); retuning waits for his word.
+
 ## Questions waiting for Lars
 
 1. ~~Edge forgiveness: 10, 6, or the rule (above).~~ Answered 22 November: "planner's call"; 10 until he has played.
@@ -520,3 +549,6 @@ to decide on Lars's behalf, as changes that are easy to undo (`apps/viking/tools
    over it stops every throw in its hand, since the level was built (order 10; found in order 59, `apps/viking/tools/review/o59/kids.md`).
    Mend it (one line in `game/enemies.ts`, written beside `game/faults.test.ts`; it then throws and hurts as the other kids do, and
    no run file changes: the sloppy player is never in its reach), or leave it as it plays now? Until he says, it stays as it is.
+15. The snappy body (order 71, ADR 0059): play Langkaia and Akerselva with both bodies (the map's control, or `?feel=classic` and
+   `?feel=snappy`) and say more, less or back. Then: the front page snappy too, or classic; and whether the world should be retuned to
+   it (its speeds, or only the bounces' flights). Until he says, the viking game plays the snappy body and nothing else changes.

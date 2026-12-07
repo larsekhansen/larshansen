@@ -7,7 +7,8 @@ one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md)
 
 ## Everywhere
 
-- The sixteen levels play as they did: the same routes, jumps, enemies, timing and hearts.
+- You are quicker, as you asked: a quarter faster, the same jumps sooner, keys answered at once. (71)
+- The levels are as they were; the old feel is one press away on the map ("Feel: classic"). (71)
 - More detail on what you pass: buildings, boats, bridges, statues, trains. (51 to 53, 67, 68)
 - Calm Oslo, loud glamour: the city quieter and older, the invaders louder. (48, 49)
 - After dark lamps, windows and signs are lit and nothing else glows. (32, 50)
