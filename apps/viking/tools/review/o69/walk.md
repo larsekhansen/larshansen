@@ -50,7 +50,8 @@ Each marked **drawing** (this order may mend it, and did where it says so), **pl
 | 7 | Bygdøy, the pit under Gjøa (`ip844/27`) | Gjøa on her cradle, the hall | the pit in the hall's floor is a flat dark hole | nobody's: a pit, drawn as the level's pits are; he must see it as a hole | kept |
 | 8 | Holmenkollen, the snow cave (`ip844/15`, `16`) | its layers and the light through its hole read at four times | at a phone's size on its side it reads as a recess of paler grey, its layers not seen | nobody's: it reads as a hollow under the snow, which it is | kept |
 | 9 | The encore from its far side (`encore-main/667x375/13`, `14`) | the stage, the crowd | placed by `x` at step 1 he stands under the move pad at 667 x 375 | nobody's: a harness placement, not a route; on every route he is clear of the pad (`game/frame.test.ts`) | kept |
-| 10 | The front door (`front390/01`, `front844/01`) | from the front page's door he steps out at Langkaia, the door closing behind him | on a first visit no opening card there: it comes on the line map | nobody's: as designed (order 42, ADR 0043) | kept |
+| 10 | The front page at the Opera's door (`shots/frontdoor/`, the front page's own build at both sizes, by day and at night, taken with a mouse) | the door at the top of the Opera, "You made it all the way up the Opera!" over it | with a mouse at a phone's width its help line ("Arrow keys to walk ...") runs off both edges | nobody's: on a touch screen the kit hides the help line and shows the pad (`wirePad` in `packages/pixelkit/src/scene.ts`); the front page is frozen by its 28 pictures in any case | kept |
+| 11 | The front door (`front390/01`, `front844/01`) | from the front page's door he steps out at Langkaia, the door closing behind him | on a first visit no opening card there: it comes on the line map | nobody's: as designed (order 42, ADR 0043) | kept |
 
 ### Looked at, and nothing to mend
 

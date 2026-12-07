@@ -44,7 +44,7 @@ reference pictures, no install).
 
 One at a time, from the app's folder:
 
-    cd apps/viking && bun test             # about 250 s; 4 cores, all busy
+    cd apps/viking && bun test             # about 214 s; 4 cores, all busy
     cd packages/maze && bun test           # about 6 s
     cd packages/pixelkit && bun test       # under a second
     cd apps/viking && bun test src/game/faults.test.ts   # one file
