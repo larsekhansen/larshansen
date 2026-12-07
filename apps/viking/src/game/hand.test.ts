@@ -176,9 +176,8 @@ describe("from the hand to the body (order 72)", () => {
   /** The page holding him for `wait` steps (a door's walk in and the next scene opening), a jump pressed `before` steps before its end, then his own steps in a new scene. */
   const afterWait = (feel: typeof SNAPPY, before: number, released = false) => {
     const keeper = createKeeper();
-    const steps = feel === CLASSIC ? 0 : feel.jump.bufferSteps;
     const wait = 44 + 6;
-    for (let s = wait; s > 0; s--) keeper.held(s === before + 1, steps);
+    for (let s = wait; s > 0; s--) keeper.held(s === before + 1, feel);
     const p = newPlay(LANGKAIA, { start: HERE, feel });
     const kept = keeper.take();
     const ev = stepPlay(p, { left: false, right: false, jumpHeld: !released, jumpPressed: kept });
@@ -188,8 +187,8 @@ describe("from the hand to the body (order 72)", () => {
   };
 
   test("the map's door, or a level's: a jump pressed in a door's wait is taken on the first step in the next scene as the snappy body's buffer takes one; the classic body's, as before, not", () => {
-    // `main.ts`: while the page holds him (`state.mode` "enter" for the walk in, 44 steps; "away" until the next scene opens; the
-    // arrival's 70 steps at the start) the keeper is told each step, and his first step of his own asks it (`game/hand.ts`).
+    // `main.ts`: while the page holds him at a door (`state.mode` "enter" for the walk in, 44 steps; "away" until the next scene opens)
+    // the keeper is told each step, and his first step of his own asks it (`game/hand.ts`, through feel's file).
     expect([0, 1, 6].map((b) => afterWait(SNAPPY, b).jumped)).toEqual([true, true, true]);
     expect([7, 8, 30].map((b) => afterWait(SNAPPY, b).jumped)).toEqual([false, false, false]);
     // Once only: the step after it keeps nothing.

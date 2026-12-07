@@ -13,7 +13,7 @@ import { autopilot, type Move } from "../game/bot";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { HOLD, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting } from "./feel";
+import { HOLD, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, strideSteps } from "./feel";
 import { CLASSIC } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { afterStep } from "@larshansen/pixelkit/scene";
@@ -386,7 +386,7 @@ describe("what answers him keeps the snappy body's pace (order 72)", () => {
       for (let n = 1; n <= 300; n++) {
         const intent = { ...RIGHT, jumpPressed: n === 150, jumpHeld: n >= 150 && n < 160 };
         const r = stepBody(b, intent, flat);
-        for (const how of ["kit", "stride"] as const) afterStep(state[how] as never, b, intent, r, { play: (name: string) => name === "step" && at[how].push(n) } as never, how === "stride");
+        for (const how of ["kit", "stride"] as const) afterStep(state[how] as never, b, intent, r, { play: (name: string) => name === "step" && at[how].push(n) } as never, how === "stride" ? (strideSteps as never) : undefined);
       }
       expect(b.vx).toBeCloseTo(feel.move.run, 9);
       if (feel === CLASSIC) expect(at.stride).toEqual(at.kit);

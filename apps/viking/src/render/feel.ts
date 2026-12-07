@@ -46,6 +46,12 @@ import { drawFore } from "../alive/fore";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
 export { createSfx } from "@larshansen/pixelkit/sfx";
+// The page's hand (order 72, `game/hand.ts`) and footsteps by his stride (the kit's `strideSteps`), here for the first script's room
+// (ADR 0035): every first scene waits for this file, and without it he plays the classic body with the kit's own intent and footsteps.
+export { handIntent } from "../game/hand";
+import { createKeeper } from "../game/hand";
+/** A jump pressed while the page holds him, for his first step of his own: the snappy body's (`game/hand.ts`). */
+export const keeper = createKeeper();
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
 export { afterDark, runeFlight } from "./dusk";
 
@@ -229,6 +235,25 @@ export const paceOf = (b: Body) => feelOf(b).move.run / MOVE.run;
 /** His speed at landing (px a step) over which a landing sounds and kicks up dust: from a drop of about 11 px with either body. */
 export const SOFT_LANDING = 3;
 
+/**
+ * Footsteps by his stride (order 72; the page hands it to the kit's `afterStep` as its `steps`): the walk counted as the kit's
+ * `footsteps` counts it, the first footstep as there, seven steps into a walk, and then one every 22.4 px he walks (fourteen steps of the
+ * classic body's full run). With the classic body at a full run that is every fourteen steps still, on the same steps; the snappy body's
+ * fall with his feet, every 11.2 of its steps; a slower walk's further apart.
+ */
+export function strideSteps(state: { walk: number; stride?: number }, b: Body, sfx: Pick<Sfx, "play">) {
+  const walking = b.onGround && Math.abs(b.vx) > 0.2;
+  const stride = 14 * MOVE.run;
+  state.walk = walking ? state.walk + 1 : 0;
+  if (state.walk < 7) state.stride = 0;
+  else if (state.walk === 7) sfx.play("step");
+  // (A hair under the stride, so a sum of fourteen steps of 1.6 px is a stride whichever way its last bit rounds.)
+  else if ((state.stride = (state.stride ?? 0) + Math.abs(b.vx)) > stride - 1e-6) {
+    state.stride -= stride;
+    sfx.play("step");
+  }
+}
+
 function spark(x: number, y: number, vx: number, vy: number, life: number, c: string, size = 1, g = 0.03) {
   let k = 0;
   let least = 1e9;
@@ -358,7 +383,8 @@ const lVoice: (VoiceName | null)[] = Array.from({ length: LATER }, () => null);
 
 /** What the page gives: its synth, and the header's hearts, lives, skilling and gold, when there is a page. */
 export interface Host {
-  sfx: Pick<Sfx, "voice">;
+  /** The synth: the page's own voices, and the kit's named sounds where feel asks for one (the dash's, order 72). */
+  sfx: Pick<Sfx, "voice"> & Partial<Pick<Sfx, "play">>;
   hearts?: SVGSVGElement[];
   lives?: HTMLElement;
   coins?: HTMLElement;
@@ -562,8 +588,8 @@ export function createFeel(host: Host) {
         if (p.dash) for (let k = 0; k < 3; k++) spark(cx - p.dash.dir * (6 + k * 2), b.y + 3 + k * 4, -p.dash.dir * 0.4, 0, Math.round(12 / pace), k === 1 ? SWEATER : STREAK, 1, 0);
         if (ev.step.jumped && b.airJumps < was.air) for (let i = 0; i < 3; i++) spark(cx + (i - 1) * 3, b.y + PLAYER.h - 2 + i, (i - 1) * 0.12, 0.02, 70 + i * 12, gold ? METAL.gold : FEATHER.vane, 1, 0);
       }
-      // The ski pole's rush (the classic body's is the kit's, the page plays it): the snappy body's in its own eight steps.
-      if (ev.dash && pace > 1) voice("quickDash");
+      // The ski pole's rush (order 72: here since, for the first script's room): the kit's, or the snappy body's in its own eight steps.
+      if (ev.dash) pace > 1 ? voice("quickDash") : host.sfx.play?.("dash");
       if (ev.zap) burst(cx, b.y + PLAYER.h - 2, 8, 1.1, 20, ENEMY.warning, ENEMY.pale);
       // The flourish's fireworks (Slottet), within the forty: thirteen to a burst.
       const bursts = ev.rune ? p.def.fireworks : undefined;

@@ -71,7 +71,7 @@ const KIT_ROWS: Record<string, [Family, string, string]> = {
   stomp: ["he does", "viking: a drum he bounces on (`ev.drum`), the plough's clothesline (`main.ts`)", "each bounce"],
   hurt: ["done to him", "asked for by no page: the viking page's heart lost is `feel`'s `hurt`, the same parts", "never"],
   life: ["he does", "viking: the cheese, a life (`main.ts`)", "once a level"],
-  dash: ["he does", "viking: the ski pole's dash with the classic body (`main.ts`; the snappy body's is `feel`'s `quickDash`, order 72)", "each dash"],
+  dash: ["he does", "viking: the ski pole's dash with the classic body (`feel`'s `react` since order 72, `main.ts` before; the snappy body's is `feel`'s `quickDash`)", "each dash"],
   bench: ["he does", "viking: he sits on a bench (`main.ts`)", "each sitting"],
   over: ["done to him", "viking: Game over (`showOver`, `main.ts`)", "once a game over"],
   hurra: ["world", "viking: the rune in a level with a flourish and no chime (Langkaia, Akershus, Slottet, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamle Oslo; `main.ts`)", "once a level"]

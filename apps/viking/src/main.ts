@@ -25,6 +25,7 @@ import {
   dropParam,
   followGoal,
   followReducedMotion,
+  intentFrom,
   isTouch,
   launch,
   onKey,
@@ -54,7 +55,6 @@ import { walkTo } from "@larshansen/pixelkit/walkto";
 import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
 import { arriveAfterClear, cardGoes, cardKey } from "./game/card";
-import { createKeeper, handIntent } from "./game/hand";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
@@ -264,12 +264,6 @@ let scene!: Scene;
 
 const ARRIVE_STEPS = 70;
 const frozen = () => !!state.arrive && state.arrive.t < ARRIVE_STEPS;
-/**
- * A jump pressed while the page holds him (the arrival, a door's walk in, the next scene opening), for his first step of his own:
- * the snappy body's, as its buffer would take one (order 72, `game/hand.ts`); the classic body keeps none, as before.
- */
-const keeper = createKeeper();
-const keepSteps = () => (body() === CLASSIC ? 0 : body().jump.bufferSteps);
 const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false };
 const FLIGHT_STEPS = 50;
 const FEATHER_FALL = 100;
@@ -665,7 +659,7 @@ function leaveMazeNow() {
   if (back) resumeScene(back);
   else openScene("kart", "maze");
   reopen(state, scene.doors, input);
-  keeper.take();
+  feelFile?.keeper.take();
   if (featherPending) {
     state.feather = { since: state.steps, gold: featherPending === "gold" };
     featherPending = null;
@@ -1148,8 +1142,6 @@ function react(ev: Events) {
     sfx.play("bench");
     say(t.benchSat);
   }
-  // The ski pole's rush: the snappy body's, in its own eight steps, is feel's (order 72).
-  if (ev.dash && p.body.feel?.name !== "snappy") sfx.play("dash");
   // The shield given (ADR 0024).
   if (ev.gift) {
     sfx.play("fanfare");
@@ -1221,14 +1213,15 @@ function play() {
   // Walking to a clicked spot or door. Any input of the visitor's own takes over again.
   if (state.goal && held) state.goal = null;
   // The hand: what is held, a jump or a direction pressed since the last step though let go before it (order 72, `game/hand.ts`).
-  const walked = followGoal(state, b, held ? STILL : handIntent(input, !!door || bench !== null), door);
+  const walked = followGoal(state, b, held ? STILL : (feelFile?.handIntent ?? intentFrom)(input, !!door || bench !== null), door);
   if (walked.enter) return tryEnter(walked.enter);
   // In a level, walking to a click never jumps, and stops at an edge or before an enemy.
   const keys = state.goal && !scene.map ? carefully(p, walked.intent) : walked.intent;
   // The scripted route (under ?debug&auto) is asked every step, held or not, as the tests ask it.
   const scripted = auto?.(p) ?? null;
-  if (frozen()) keeper.held(input.pressed("jump"), keepSteps());
-  const kept = !held && keeper.take();
+  // A jump pressed in a door's wait (the walk in, the next scene opening): the snappy body's first step of its own takes it, as its
+  // buffer would (order 72, `game/hand.ts`).
+  const kept = !held && !!feelFile?.keeper.take();
   const intent: PlayIntent = (!held && scripted) || { ...keys, jumpPressed: keys.jumpPressed || kept, sit: bench !== null && (input.pressed("up") || input.pressed("enter")), dash: !held && input.pressed("dash"), shield: !held && input.held.down };
   feel?.before(p, state.steps);
   const ev = stepPlay(p, intent);
@@ -1242,7 +1235,7 @@ function play() {
   if (ev.coin !== null || ev.stomp !== null) session.paid.set(p.def.id, [...p.paid]);
   state.lastEvents = ev;
   // Footsteps by his stride (order 72): with the classic body at a full run on the same steps as ever, with the snappy body with his feet.
-  afterStep(state, b, intent, ev.step, sfx, true);
+  afterStep(state, b, intent, ev.step, sfx, feelFile?.strideSteps);
   react(ev);
   // A level whose flourish is a peal of bells rings them one after another.
   const chime = p.def.chime;
@@ -1269,7 +1262,7 @@ function stepOnce() {
   // The rules step every step: what holds after a hit is the picture only (order 19, ADR 0040).
   if (state.mode === "play") play();
   else {
-    keeper.held(input.pressed("jump"), keepSteps());
+    feelFile?.keeper.held(input.pressed("jump"), body());
     if (state.mode === "enter") goThrough();
     else if (!loading && !fetching && ++state.modeSteps > 300) reopen(state, scene.doors, input); // the place never opened
   }

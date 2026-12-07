@@ -49,7 +49,6 @@ export function kitSounds(ev: Record<string, any>, p: any, play: (name: string, 
   if (ev.coin !== null) play("coin", ev.coin);
   if (ev.life) play("life");
   if (ev.bench !== null) play("bench");
-  if (ev.dash && p.body.feel?.name !== "snappy") play("dash");
   if (ev.gift) play("fanfare");
   if (ev.troll) {
     const sound: Record<string, string> = { wake: "gate", slam: "cannon", stone: "fanfare" };
@@ -131,7 +130,7 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
     view.camY = Math.round(p.body.y + config.PLAYER.h - view.h / 2);
     fe.react(p, ev, id === "holmenkollen" && ev.rune, false, false);
     fe.step(p, n);
-    scene.afterStep(footState, p.body, intent, ev.step, steps, true);
+    scene.afterStep(footState, p.body, intent, ev.step, steps, feel.strideSteps);
     kitSounds(ev, p, kit.play);
     if (ev.over) calls.push({ n, kit: "over", by: "card" });
     if (ev.boss === "gone") calls.push({ n, kit: "clear", by: "card" });
