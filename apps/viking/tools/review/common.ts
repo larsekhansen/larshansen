@@ -5,7 +5,14 @@ const _play = await imp("game/play.ts");
 const _phys = await import(`${PK}/physics.ts`);
 /** The shield's rules go into every play: in line 1 he does not have it, Bygdøy gives it at its prow, and after Bygdøy it is his. */
 const _shield = (await imp("game/shield.ts")).SHIELD_RULES;
-export const play = { ..._play, newPlay: (def: any, opts: any = {}) => _play.newPlay(def, { shield: _shield, hasShield: def.rune > 10 || def.id === "encore", ...opts }), placeBodyAt: (p: any, x: number, bottom: number) => _phys.placeBody(p.body, x, bottom) };
+/**
+ * The body the players play (order 71, ADR 0059): `FEEL=snappy` in the environment for the viking page's body; the classic one
+ * otherwise, as every run file before order 71 was played (then no play is given a body, and the runs are as they were, byte for byte).
+ */
+export const FEEL: string = process.env.FEEL ?? "classic";
+const _feel = FEEL === "classic" ? {} : { feel: (await import(`${PK}/config.ts`)).FEELS[FEEL] };
+if (FEEL !== "classic" && !_feel.feel) throw new Error(`FEEL=${FEEL}: no such body`);
+export const play = { ..._play, newPlay: (def: any, opts: any = {}) => _play.newPlay(def, { shield: _shield, hasShield: def.rune > 10 || def.id === "encore", ..._feel, ...opts }), placeBodyAt: (p: any, x: number, bottom: number) => _phys.placeBody(p.body, x, bottom) };
 export const physics = _phys;
 export const bot = await imp("game/bot.ts");
 export const R = await imp("levels/routes.ts");

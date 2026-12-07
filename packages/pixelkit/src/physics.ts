@@ -1,4 +1,4 @@
-import { JUMP, LAUNCH, MOVE, PLAYER, TILE } from "./config";
+import { CLASSIC, PLAYER, TILE, type Feel } from "./config";
 import { keepsSpeed, surfaceSpeed, type Surface } from "./surface";
 
 /** What the body moves through. The scene supplies it; the kit knows nothing about any one map. */
@@ -24,7 +24,22 @@ export interface Body {
   airJumps: number;
   /** Thrown sideways by a launcher and not landed yet: keeps its speed, steered only gently. Absent on a body never launched. */
   launched?: boolean;
+  /**
+   * The numbers it plays (order 71, ADR 0059): absent on the classic body, so a body made without one is, field for field and
+   * step for step, the body there always was. The page and the searches give it the snappy body; nothing else does.
+   */
+  feel?: Feel;
+  /**
+   * Sent up by the world and not landed yet (order 71): thrown by a launcher, bounced off a sheep or an enemy, knocked back by a
+   * hit, or off the inrun's lip faster than he runs. Such a flight is the world's and goes as it always went, in px a step: it
+   * falls by the classic body's gravity whatever body he has, until he lands, jumps himself or dashes. Only a body that carries
+   * a feel is ever marked, so the classic body never has it.
+   */
+  thrown?: boolean;
 }
+
+/** The numbers a body plays: its own, or the classic body's. */
+export const feelOf = (b: { feel?: Feel }): Feel => b.feel ?? CLASSIC;
 
 /** What the player wants this step. `jumpPressed` is true only on the step the key went down. */
 export interface Intent {
@@ -40,8 +55,9 @@ export interface StepResult {
   landed: number;
 }
 
-export function createBody(centerX: number, bottom: number): Body {
-  return {
+/** A body standing at (centerX, bottom). With a feel other than the classic body, it carries it; without, it is the classic body. */
+export function createBody(centerX: number, bottom: number, feel?: Feel): Body {
+  const b: Body = {
     x: centerX - PLAYER.w / 2,
     y: bottom - PLAYER.h,
     vx: 0,
@@ -53,6 +69,15 @@ export function createBody(centerX: number, bottom: number): Body {
     cutReady: false,
     airJumps: 0
   };
+  if (feel && feel !== CLASSIC) b.feel = feel;
+  return b;
+}
+
+/** Gives a body another feel between two steps (order 71: the viking map's control): the classic one carries none. */
+export function setFeel(b: Body, feel: Feel) {
+  if (feel === CLASSIC) delete b.feel;
+  else b.feel = feel;
+  delete b.thrown;
 }
 
 /** Puts the body standing still with its feet at (centerX, bottom). */
@@ -72,6 +97,7 @@ export function bounce(b: Body, speed: number) {
   b.coyote = 0;
   b.airJumps = 1;
   b.cutReady = false;
+  if (b.feel) b.thrown = true;
 }
 
 /**
@@ -111,10 +137,12 @@ export function launch(b: Body, vx: number, vy: number) {
   b.cutReady = false;
   b.airJumps = 1;
   b.launched = vx !== 0;
+  if (b.feel) b.thrown = true;
 }
 
 /** One physics step at 60 steps per second. `extra` adds moving ground; without it nothing changes. */
 export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abilities, extra?: Extra): StepResult {
+  const { move: MOVE, jump: JUMP, launch: LAUNCH } = feelOf(b);
   const result: StepResult = { jumped: false, landed: 0 };
   const carriers = extra?.carriers;
   // Standing on moving ground: it takes him along before anything else happens.
@@ -127,12 +155,17 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   b.buffer = intent.jumpPressed ? JUMP.bufferSteps : Math.max(0, b.buffer - 1);
   b.coyote = b.onGround ? JUMP.coyoteSteps : Math.max(0, b.coyote - 1);
   if (b.buffer > 0 && b.coyote > 0) {
-    b.vy = -JUMP.speed;
+    // Where the world holds his speed (ground his keys have no grip on, an inrun; or carried along, the sledge), the jump is
+    // the world's too: the classic one, so its arc over that ground is where the level put it (order 71).
+    const held = !!b.feel && (b.launched || surface?.grip === 0);
+    b.vy = -(held ? CLASSIC.jump.speed : JUMP.speed);
     b.buffer = 0;
     b.coyote = 0;
     b.onGround = false;
     b.cutReady = true;
     result.jumped = true;
+    if (held) b.thrown = true;
+    else if (b.thrown) b.thrown = false;
   } else if (abilities?.doubleJump && intent.jumpPressed && !b.onGround && b.coyote === 0 && b.airJumps > 0) {
     // The extra jump in the air, the same height as the first.
     b.vy = -JUMP.speed;
@@ -140,6 +173,7 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
     b.buffer = 0;
     b.cutReady = true;
     result.jumped = true;
+    if (b.thrown) b.thrown = false;
   }
   // Letting go early gives a short hop.
   if (b.cutReady && b.vy < 0 && !intent.jumpHeld) {
@@ -150,27 +184,36 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
 
   const dir = (intent.right ? 1 : 0) - (intent.left ? 1 : 0);
   if (dir !== 0) b.facing = dir > 0 ? 1 : -1;
+  // Sent up by the world, he goes across no faster than the classic body could: the flight covers what it always covered.
+  const run = b.thrown ? CLASSIC.move.run : MOVE.run;
   if (b.launched) {
     // Thrown: the keys lean on the flight, but never speed it past what it has, or a run.
     const v = b.vx + dir * LAUNCH.steer;
-    if (Math.abs(v) <= Math.max(Math.abs(b.vx), MOVE.run)) b.vx = v;
+    if (Math.abs(v) <= Math.max(Math.abs(b.vx), run)) b.vx = v;
   } else if (surface && b.onGround) {
-    b.vx = surfaceSpeed(b.vx, dir, surface);
+    b.vx = surfaceSpeed(b.vx, dir, surface, MOVE);
   } else {
-    const target = dir * MOVE.run;
+    const target = dir * run;
     const accel = b.onGround ? (dir ? MOVE.accel : MOVE.decel) : MOVE.airAccel;
     b.vx = b.vx < target ? Math.min(target, b.vx + accel) : Math.max(target, b.vx - accel);
   }
-  b.vy = Math.min(JUMP.maxFall, b.vy + (b.vy < 0 ? JUMP.gravityUp : JUMP.gravityDown));
+  // Gravity: the body's own, or (sent up by the world) the classic body's, so the world's throws fly as they always did.
+  const fall = b.thrown ? CLASSIC.jump : JUMP;
+  b.vy = Math.min(fall.maxFall, b.vy + (b.vy < 0 ? fall.gravityUp : fall.gravityDown));
   const push = extra?.push;
-  if (push && push.y) b.vy = Math.max(-JUMP.speed, Math.min(JUMP.maxFall, b.vy + push.y));
+  if (push && push.y) b.vy = Math.max(-fall.speed, Math.min(fall.maxFall, b.vy + push.y));
 
   moveX(b, b.vx, world);
   if (push && push.x) moveX(b, push.x, world, true);
   result.landed = moveY(b, b.vy, world, carriers);
   // Off the ground faster than he can run (the lip of an inrun): the speed is kept in the air, as after a throw.
-  if (wasOnGround && !b.onGround && keepsSpeed(b.vx)) b.launched = true;
+  if (wasOnGround && !b.onGround && keepsSpeed(b.vx, MOVE.run)) {
+    b.launched = true;
+    // Carried off it by the ground's speed, the flight is the world's (a jump there is the world's already, above).
+    if (b.feel) b.thrown = true;
+  }
   if (b.launched && b.onGround) b.launched = false;
+  if (b.thrown && b.onGround) b.thrown = false;
   return result;
 }
 
@@ -187,6 +230,7 @@ export function dashStep(b: Body, dir: 1 | -1, speed: number, world: World): boo
   b.coyote = 0;
   b.cutReady = false;
   b.launched = false;
+  if (b.thrown) b.thrown = false;
   moveX(b, b.vx, world);
   const ramp = world.rampAt(b.x + PLAYER.w / 2);
   if (ramp !== null && ramp < b.y + PLAYER.h && b.y + PLAYER.h - ramp <= speed * 2 + 1) {

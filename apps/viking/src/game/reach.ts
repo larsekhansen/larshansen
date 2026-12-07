@@ -1,8 +1,8 @@
 import { carrierAt, carrierPeriod, carrierShown } from "@larshansen/pixelkit/carrier";
 import { fellOut } from "@larshansen/pixelkit/checkpoint";
-import { DASH, MOVE, PLAYER, TILE } from "@larshansen/pixelkit/config";
+import { PLAYER, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { fire, launcherHit } from "@larshansen/pixelkit/launcher";
-import { bounce, createBody, dashStep, stepBody, type Body, type Carrier, type World } from "@larshansen/pixelkit/physics";
+import { bounce, createBody, dashStep, feelOf, stepBody, type Body, type Carrier, type World } from "@larshansen/pixelkit/physics";
 import { zonePush } from "@larshansen/pixelkit/zone";
 import { MARKS, type LevelDef } from "../levels/types";
 import { KIND, sizeOf } from "./enemies";
@@ -198,8 +198,11 @@ export interface Graph {
  * checked while searching (the bracteate, the rune), so a touch in mid-air counts. With `graph`,
  * also the graph of which spot leads to which (see `Graph`); `spots[0]` is the start.
  */
-export function search(def: LevelDef, start: Spot, feather: boolean, boxes: Box[], opts: { pole?: boolean; calm?: boolean; graph?: boolean; edge?: readonly number[] } = {}): { spots: Spot[]; hit: boolean[]; graph?: Graph } {
+export function search(def: LevelDef, start: Spot, feather: boolean, boxes: Box[], opts: { pole?: boolean; calm?: boolean; graph?: boolean; edge?: readonly number[]; feel?: Feel } = {}): { spots: Spot[]; hit: boolean[]; graph?: Graph } {
   const world = fastWorld(def);
+  // The body searched (order 71): the classic one unless given; every body below is made with it, and plays its numbers.
+  const feel = opts.feel;
+  const { dash: DASH, move: MOVE } = feelOf({ feel });
   const map = levelMap(def);
   // The moving ground, everywhere at once, in buckets of 64 px so each step only sees what is near.
   const buckets = new Map<number, Carrier[]>();
@@ -296,13 +299,13 @@ export function search(def: LevelDef, start: Spot, feather: boolean, boxes: Box[
   while (queue.length) {
     from = queue.pop()!;
     const s = all[from];
-    const held = map.supports(createBody(s.x + PLAYER.w / 2, s.feet));
+    const held = map.supports(createBody(s.x + PLAYER.w / 2, s.feet, feel));
     // Carried (on the sledge) he cannot dash: the sledge's rules take the key away.
     const carried = !!carry?.(s.x + PLAYER.w / 2);
     for (const m of held ? list : [...list, ...DROPS]) {
       if (carried && m.dash > 0) continue;
       bit = m.dash > 0 ? 2 : 1;
-      const b = createBody(s.x + PLAYER.w / 2, s.feet);
+      const b = createBody(s.x + PLAYER.w / 2, s.feet, feel);
       if (m.running) b.vx = m.dir * MOVE.run;
       let air = 0;
       let dashing = 0;

@@ -17,7 +17,7 @@ import { BJORVIKA } from "../levels/bjorvika";
 import { GAMLEBYEN } from "../levels/gamlebyen";
 import type { LevelDef } from "../levels/types";
 import { bracteateOf, flagsOf, levelMap, runeOf } from "./play";
-import { TILE } from "@larshansen/pixelkit/config";
+import { TILE, type Feel } from "@larshansen/pixelkit/config";
 import { deadEnds, describeSpots, search } from "./reach";
 
 // One level's reach search (run in a worker of its own, `reach.worker.ts`, so the tests can search the levels side by side).
@@ -35,15 +35,15 @@ export const LEVELS: Record<string, LevelDef> = { langkaia: LANGKAIA, akershus: 
  * none (`risen`): the rune and the dead ends as everywhere in the first, and in the second, no spot he can
  * get to from which neither the rune nor a fall can be reached (before the stones rise, he is not stuck).
  */
-function searchWorld(def: LevelDef, pole: boolean, from?: { x: number; bottom: number }) {
+function searchWorld(def: LevelDef, pole: boolean, from?: { x: number; bottom: number }, feel?: Feel) {
   const map = levelMap(def);
   const s = from ?? map.spawn();
   const t0 = performance.now();
   const boxes = [runeOf(map)!, bracteateOf(map)!, ...(def.id === "holmenkollen" ? [HUT] : [])];
-  const r = search(def, { x: s.x - PLAYER.w / 2, feet: s.bottom }, false, boxes, { pole: true, graph: true });
+  const r = search(def, { x: s.x - PLAYER.w / 2, feet: s.bottom }, false, boxes, { pole: true, graph: true, feel });
   const d = deadEnds(r.graph!, pole, def.id === "holmenkollen" ? [0, 2] : [0]);
   // Gusts on a beat: searched blowing all the time, and again with none at all.
-  const calm = def.zones?.some((z) => z.beat) ? search(def, { x: s.x - PLAYER.w / 2, feet: s.bottom }, false, boxes, { pole: true, calm: true }) : null;
+  const calm = def.zones?.some((z) => z.beat) ? search(def, { x: s.x - PLAYER.w / 2, feet: s.bottom }, false, boxes, { pole: true, calm: true, feel }) : null;
   const hit = (i: number) => r.hit[i] || !!calm?.hit[i];
   return {
     rune: hit(0),
@@ -69,10 +69,10 @@ const risenOf = (def: LevelDef): LevelDef => ({ ...def, legend: { ...def.legend,
  */
 export const partsOf = (def: LevelDef) => (def.risen ? 2 + flagsOf(levelMap(def)).length : 1);
 
-/** One of a level's searches (`partsOf`): 0 the level as it is (or with every stone risen); 1, 2, ... with none risen, from the start and from each flag. */
-export function searchPart(def: LevelDef, pole: boolean, part: number): Found {
-  if (!def.risen) return searchWorld(def, pole);
-  return part === 0 ? searchWorld(risenOf(def), pole) : searchWorld(def, pole, [undefined, ...flagsOf(levelMap(def))][part - 1]);
+/** One of a level's searches (`partsOf`): 0 the level as it is (or with every stone risen); 1, 2, ... with none risen, from the start and from each flag. With `feel`, for that body (order 71); the classic one otherwise. */
+export function searchPart(def: LevelDef, pole: boolean, part: number, feel?: Feel): Found {
+  if (!def.risen) return searchWorld(def, pole, undefined, feel);
+  return part === 0 ? searchWorld(risenOf(def), pole, undefined, feel) : searchWorld(def, pole, [undefined, ...flagsOf(levelMap(def))][part - 1], feel);
 }
 
 /** A level's searches put together: the rune, the spots and the dead ends of the first; the bracteate if any reached it; the dead ends before the stones rise. */
@@ -87,4 +87,4 @@ export function joinParts(id: string, [first, ...rest]: Found[]) {
 }
 
 /** A whole level's searches, one after another. */
-export const searchLevel = (id: string, pole: boolean) => joinParts(id, Array.from({ length: partsOf(LEVELS[id]) }, (_, k) => searchPart(LEVELS[id], pole, k)));
+export const searchLevel = (id: string, pole: boolean, feel?: Feel) => joinParts(id, Array.from({ length: partsOf(LEVELS[id]) }, (_, k) => searchPart(LEVELS[id], pole, k, feel)));
