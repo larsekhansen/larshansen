@@ -76,5 +76,20 @@ every level, over two of its periods, with reduced motion (the flash steady, so 
 
 ## The footsteps, heard
 
-See `after.md`, "Measures": the record of every sound in the sloppy player's runs (`tools/hear.ts --runs`, seeds 201 to 210 at both
-settings, every level and the encore) with the classic body on origin/main and on the branch, footstep by footstep.
+`tools/hear.ts --runs` (the sloppy player's 340 runs: seeds 201 to 210 at ±2 and ±4, every level and the encore, the classic body, with
+every sound asked for written down) on origin/main and on the branch, compared sound by sound
+(`~/.cache/claude-scratch-larshansen/o72/bin/footcmp.py`): the runs the same, step for step (their outcomes and lengths), and every sound
+but the footsteps asked for on the same step, the classic dash's rush included (it is played from feel's file now, the same sound).
+Footsteps: 45,537 before, 43,666 after, 38,614 on the same step. Which ones, through `sloppy.ts`'s own step hook on the same runs with
+his speed at every step (`footfull2.ts`): every footstep of a walk at the classic body's full run from its eighth step on, 21,824 of
+21,824, falls on the step it did; the first of every walk, seven steps in, too. The rest are walks slower than a full run somewhere after
+their seventh step (setting off, stopping at a mark, walking slowly on ice, a slope, the tram or a belt): there they come by the ground he
+covers, further apart, and a walk that was slower for a while and then runs on keeps its stride's beat, a few steps off the old count
+(188 such footsteps at a full run). Where he is carried faster than he walks they come closer together: the inrun (Holmenkollen, 2,062 to
+2,241) and the sledge (Korketrekkeren, where the kit's count and the stride agree on 1,002 of 3,841: the sledge carries him at 2.2 px a
+step and more). That footsteps sound at all while he sits on the sledge is as it was, with either rule (the kit counts a walk by his speed
+on the ground; the page draws him seated): found, not mended. `tools/hear.ts --check` (each level's loudest moment, rendered again) gives the same eighteen peaks on both checkouts to the
+digit; nothing over 1.0.
+
+With the snappy body the footsteps come every 11.2 of its steps at its run, every 22.4 px, by his feet's stride as the classic body's do at
+its run (a test: `render/feel.test.ts`, "footsteps by his stride").

@@ -58,4 +58,41 @@ row and state, the roadmap's status, "In flight" and line 3, the playbook's run 
 
 ## Measures
 
-(filled below)
+| Measure | Result |
+|---|---|
+| `bun test` | TESTS |
+| tsc | TSC |
+| `bun run build` | BUILD |
+| First script | 56,612 bytes by GNU gzip (56,434 on origin/main: 178 more, under the 200 allowed and the 60,000 limit; the chunks' hashed names in it move it by a few bytes from build to build). What grew: the first script 139,337 to 139,796 bytes raw (the page's calls into feel's file for the hand, the keeper and the footsteps; the kit's `afterStep` takes a page's footsteps); it was 56,744 at worst on the way, while the footsteps by stride lived in the kit's `scene.ts` (a module of the first script: `lessons.md`), then 56,622 with a keeper at the arrival too (taken out, 10 bytes). Feel's file 159,555 to 160,250 bytes (64,503 to 64,826 gzipped: `strideSteps`, `paceOf`, the turn's puff, `quickDash`, the hand and the keeper re-exported, the stripe by timetable). The routes' own chunks: Akerselva's 2,416 to 2,877, Stortinget's 1,813 to 2,182, Holmenkollen's 1,341 to 1,549, Rådhuset's 1,970 to 2,148, Gamlebyen's 3,296 to 3,417, Ekeberg's 1,776 to 1,883, the routes' table 4,491 to 4,508. Every other file the same length (a byte or two in gzip from the hashed names) |
+| Front page | 28 of 28 byte-identical (`handbook/scripts/frontgate.sh`, the branch's `apps/landing` build on 5180, the references on disk; the kit's `scene.ts` changed only in `afterStep`'s new, defaulted parameter) |
+| Sloppy run files, classic body | Seeds 201 to 260 at ±2 and ±4, all sixteen levels and the encore, on an archive of the branch (254b8ea; nothing the players read changed after it): the seventeen md5 sums the same as origin/main's, run the same hour, and as order 71 listed them |
+| Sloppy run files, snappy body, classic routes (`FEEL=snappy`) | The seventeen the same as origin/main's and as order 71 listed (order 71's reference for "the body did not change") |
+| Sloppy run files, snappy body, its own routes (`FEEL=snappy ROUTES=snappy`) | The second reference, `levels.md` section 3; the eleven that share a route are order 71's snappy files byte for byte |
+| The maze's runs | `packages/maze/tools/runs.ts` on origin/main's archive and the branch's: 18 runs, each fingerprint the same; the ghosts byte-identical; origin/main's seven ghosts replayed on the branch, each ends in its finish |
+| Sounds (`tools/hear.ts`) | `--check` (each level's loudest moment and the encore's tune, rendered again): the same eighteen peaks on both checkouts, none over 1.0. `--runs` (340 sloppy runs, the classic body) on both: every sound but the footsteps asked for on the same step; footsteps 45,537 before and 43,666 after, every one of a walk at a full run from its eighth step on (21,824) on the step it was; the rest: `answers.md`, "The footsteps, heard" |
+| Order 51's walk | WALK |
+| LEVELS.html | Its 23 pictures retaken (`tools/pictures.ts` against the branch's build): all 23 byte-identical with the committed ones, so none changed; its words true as they stand (the physics row says the snappy body is the viking game's since order 71) |
+| The page of every figure | `tools/figures.ts` on both checkouts into `~/.cache/claude-scratch-larshansen/o72/figures/` and `figures-main/`: 219 files each, every one byte-identical; no sheet changed and none is new |
+| Cost a frame | PERF |
+| The viking suite's time | SUITE |
+| for-lars.md's addresses | LINKS |
+
+## What only a person can judge
+
+- Whether the snappy routes' timings are what a person does (the clock's hand half a second after the bottom; the steps of Stortinget's
+  siding; the aim across Ekeberg's sheep): they are plans that clear and fit the sloppy player, not a person's hands.
+- Whether footsteps by his stride sound like his feet at a run, and whether the snappy body's quicker footsteps (every 11.2 steps, 0.19 s)
+  are too busy; whether the quicker dash's rush (0.112 s) still reads as the pole's.
+- Whether the puff of dust at his heel as the snappy body turns at a run is seen at speed on a phone, and whether it helps or is noise.
+- Whether a tap shorter than a frame now moving him a step's worth (1.4 px with the snappy body) is welcome or a twitch; whether a jump
+  pressed as he walks through a door should jump him in the next scene (the snappy body does now).
+- `retune.md`: which of the four ways, once he has played.
+
+## Found, not fixed
+
+- Footsteps sound while he sits on Korketrekkeren's sledge (and slide down the inrun), with either rule: the kit counts a walk by his
+  speed on the ground. A sound's matter for either body, not the snappy body's pace; left.
+- A stripe's flash is asked of the timetable now, but a carrier's arrive and leave sounds were already (order 71); nothing else in feel's
+  file asks a rounded place.
+- The arrival from the front page swallows a jump in its 70 steps with either body (the keeper was taken out of it for the first script's
+  room: 10 bytes).

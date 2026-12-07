@@ -41,6 +41,14 @@ at its end.
 So nothing between the hand and the body costs a step, but for the door and the arrival, which are waits by design (a walk in, a scene
 opening, the helmet coming down); across a door's the snappy body now keeps a jump as its buffer would.
 
+**How many steps the keeper keeps.** The order asks that a jump pressed in the last 8 steps of a wait be taken, "the body's own buffer
+says 8". The buffer counts so (`stepBody`): set to 8 on the press's step, one fewer at the start of each step after it, and taken on a
+step that begins with any left; so a jump pressed on the step he lands or on any of the six before it is taken on the step after the
+landing, and one pressed seven before is not (its eighth step is the landing's). The keeper counts the same way, so a door's wait, a
+respawn and a landing all take a press from the same seven steps with the snappy body. (The classic body's buffer of 6 takes one from
+the landing's or the respawn's step and the four before; the classic body keeps nothing across a door, as before.) Read as "the press's
+step and the seven after it", that is the order's eight.
+
 ## What the browser could make wait: looked for, nothing to mend
 
 - **Clicks where a pointer down would do.** The pad's controls answer `pointerdown`. What answers a `click` in the viking page: the card's
