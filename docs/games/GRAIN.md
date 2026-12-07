@@ -8,7 +8,10 @@ three levels, the skilling and the cheese that way; order 24 the rest of line 1 
 entrance, doors, bollards) from one textured set of per-pixel pieces ([ADR 0049](../adr/0049-the-ground-is-textured.md)).
 Everything that moves or is picked up, and what he stands on and walks past, is drawn so now; what is not is the far
 scenery behind the lane, kept quiet on purpose (ADR 0044's band), and the few things `apps/viking/tools/review/o26/before.md`
-lists as not done. The study below is kept as it was written, before the choice.
+lists as not done. Since order 73 his frames in motion are the viking page's own beside the kit's (`apps/viking/src/alive/him.ts`):
+the snappy body leaning into its run with the cape streaming, a skid, a stretch going up, the fall with arms and cape up, the feather's
+jump, a landing at a run on the run's own legs, the dash low and long, a crouch on the inrun; the same grain, his box and colours.
+The study below is kept as it was written, before the choice.
 
 Written 16 November 2026 for Lars, after you said: "i just fear i made a blunder with the pixel design. or rather
 that the pixels are too big. they need more detail. espeiclally small items." This page says what is true, shows

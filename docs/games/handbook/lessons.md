@@ -838,6 +838,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   came down a step higher than a few steps' error often puts him (on the far edge of a step, a crate, a ledge), and the sloppy player,
   finding itself lower than the route ever went, stops ("offroute"). *Plan a route to come down where the timing's error lands too: on the
   lowest of the places it can (`o72/levels.md`); and read the sloppy table's other ends before its hearts.*
+- **A pose picked from the facing alone lies in a turn** (order 73): his facing turns on the key's step while his speed still goes the
+  old way for 1 to 15 steps, so a run picked by his place ran its legs backwards and an idle came up where the speed crossed nought.
+  *Pick a pose from the motion (his own speed against his facing), and draw a skid from the side he slides toward: mirrored in a turn.*
+- **A tap is not a stop** (order 73): the scripted players walk to a mark by pressing a key every other step, so a skid on any slowing
+  flickered skid, run, skid a step at a time, and a lean picked by speed came and went. *Show a pose of a moment only after the motion it
+  answers has lasted (a stop from four steps at a run), and keep a body's look for the whole of a state (the snappy body leans whenever it
+  runs).*
+- **Count what the player did apart from what the drawing did** (order 73): "poses under three steps" doubled at first, nearly all a
+  landing or a skid cut by the route's own next jump, which reads as a crouch before it. *A census of short poses must say what cut each.*
 
 ## What worked and should be kept
 
