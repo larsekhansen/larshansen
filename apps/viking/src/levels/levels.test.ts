@@ -16,7 +16,7 @@ import { carrierAt, carrierPeriod } from "@larshansen/pixelkit/carrier";
 import { ICE } from "@larshansen/pixelkit/surface";
 import { HOLMENKOLLEN, LIFT as TOWER_LIFT, LIP } from "./holmenkollen";
 import { BANNERS } from "./slottet";
-import { AKERSELVA_ROUTE, AKERSHUS_ROUTE, BYGDOY_ROUTE, EKEBERG_ROUTE, HOLMENKOLLEN_ROUTE, LANGKAIA_ROUTE, NABOLAGET_ROUTE, NORDMARKA_ROUTE, RADHUSET_ROUTE, SLOTTET_ROUTE, STORTINGET_ROUTE, VIGELANDSPARKEN_ROUTE, KORKETREKKEREN_ROUTE, OSTENSJOVANNET_ROUTE, BJORVIKA_ROUTE, GAMLEBYEN_ROUTE } from "./routes";
+import { AKERSELVA_ROUTE, AKERSHUS_ROUTE, BYGDOY_ROUTE, EKEBERG_ROUTE, HOLMENKOLLEN_ROUTE, LANGKAIA_ROUTE, NABOLAGET_ROUTE, NORDMARKA_ROUTE, RADHUSET_ROUTE, SLOTTET_ROUTE, STORTINGET_ROUTE, VIGELANDSPARKEN_ROUTE, KORKETREKKEREN_ROUTE, OSTENSJOVANNET_ROUTE, BJORVIKA_ROUTE, GAMLEBYEN_ROUTE, SNAPPY_OWN } from "./routes";
 import { BARRIER, GAP, HAZARDS as RUN_HAZARDS, KORKETREKKEREN, RIDE, speedAt, trackY } from "./korketrekkeren";
 import { follow } from "@larshansen/pixelkit/camera";
 import { HERON, OSTENSJOVANNET, PADS as LILY_PADS, SWAN, W as LW, inStretch } from "./ostensjovannet";
@@ -74,34 +74,37 @@ const ROUTE: Record<string, Move[]> = {
   gamlebyen: GAMLEBYEN_ROUTE
 };
 
-/** The way to each level's bracteate with the feather, from the start. */
-const GOLD: Record<string, Move[]> = {
+/**
+ * The way to each level's bracteate with the feather, from the start, along a table of routes (`ROUTE`; since order 72 also the snappy
+ * body's, `SNAPPY_ROUTE`, where a level's way begins with its route).
+ */
+const goldWays = (R: Record<string, Move[]>): Record<string, Move[]> => ({
   langkaia: [walk(mid(2)), jump(0, { second: 18 })],
   // From the last stretch of the battlements, beside the brazier, two jumps up the spire to its tip.
-  akershus: [...AKERSHUS_ROUTE.slice(0, -2), walk(mid(261) + 6, { careless: true }), jump(0, { second: 18 })],
+  akershus: [...R.akershus.slice(0, -2), walk(mid(261) + 6, { careless: true }), jump(0, { second: 18 })],
   // From the parapet, under the lantern, two jumps up past its roof.
-  radhuset: [...RADHUSET_ROUTE.slice(0, -2), walk(mid(205)), jump(1, { second: 18 })],
+  radhuset: [...R.radhuset.slice(0, -2), walk(mid(205)), jump(1, { second: 18 })],
   // From the balcony's left end, two jumps up past the rune to the eaves; along to the flagpole and up.
-  slottet: [...SLOTTET_ROUTE.slice(0, -2), walk(tile(227) + 6), jump(0, { second: 18 }), walk(mid(229)), jump(0)],
+  slottet: [...R.slottet.slice(0, -2), walk(tile(227) + 6), jump(0, { second: 18 }), walk(mid(229)), jump(0)],
   // In the hut, up through its roof, then two jumps up the tower.
-  holmenkollen: [...HOLMENKOLLEN_ROUTE.slice(0, -1), walk(mid(210)), jump(0), jump(0, { second: 18 })],
+  holmenkollen: [...R.holmenkollen.slice(0, -1), walk(mid(210)), jump(0), jump(0, { second: 18 })],
   // Up the wheel, off it to the left onto the mill's roof as the bucket starts down, two jumps up the chimney.
   akerselva: [
-    ...AKERSELVA_ROUTE.slice(0, AKERSELVA_ROUTE.findIndex((m) => m.name === "a bucket scoops him up") + 1),
+    ...R.akerselva.slice(0, R.akerselva.findIndex((m) => m.name === "a bucket scoops him up") + 1),
     wait("the bucket going down over the roof", (q) => BUCKETS.some((d) => rides(d, q.t, q.body) && carrierAt(d, q.t).x < WHEEL.cx - 52)),
     jump(-1, { release: 30 }),
     walk(mid(103)),
     jump(0, { second: 18 })
   ],
   // On the moose's back, two jumps up where it crosses under the bracteate.
-  nordmarka: [...NORDMARKA_ROUTE.slice(0, NORDMARKA_ROUTE.findIndex((m) => m.name === "across on the moose")), wait("on the moose under the bracteate", (q) => riding(q) && cx(q) >= tile(95) + 2), jump(0, { second: 18 })],
+  nordmarka: [...R.nordmarka.slice(0, R.nordmarka.findIndex((m) => m.name === "across on the moose")), wait("on the moose under the bracteate", (q) => riding(q) && cx(q) >= tile(95) + 2), jump(0, { second: 18 })],
   // On the express, a jump and a second one up into the cavern's vault.
-  stortinget: [...STORTINGET_ROUTE.slice(0, STORTINGET_ROUTE.findIndex((m) => m.name === "the express comes over him") + 2), jump(1, { second: 14 })],
+  stortinget: [...R.stortinget.slice(0, R.stortinget.findIndex((m) => m.name === "the express comes over him") + 2), jump(1, { second: 14 })],
   // Up the head to the ring, and two jumps up from the ring.
-  ekeberg: [...EKEBERG_ROUTE.slice(0, EKEBERG_ROUTE.findIndex((m) => m.name === `walk to ${tile(88) + 4}`)), walk(mid(86)), jump(0, { second: 18 })],
+  ekeberg: [...R.ekeberg.slice(0, R.ekeberg.findIndex((m) => m.name === `walk to ${tile(88) + 4}`)), walk(mid(86)), jump(0, { second: 18 })],
   // Up in the chimney's warm air, and the second jump at the top of it.
   nabolaget: [
-    ...NABOLAGET_ROUTE.slice(0, NABOLAGET_ROUTE.findIndex((m) => m.name === "up in the chimney's air to the block")),
+    ...R.nabolaget.slice(0, R.nabolaget.findIndex((m) => m.name === "up in the chimney's air to the block")),
     {
       name: "up the warm air, and once more at its top",
       keys: (q, s) => {
@@ -113,22 +116,22 @@ const GOLD: Record<string, Move[]> = {
     }
   ],
   // On the longship's deck under its mast: two jumps up onto the yard, and two more up off it.
-  bygdoy: [...BYGDOY_ROUTE.slice(0, BYGDOY_ROUTE.findIndex((m) => m.name === `walk to ${mid(198)}`)), walk(mid(184)), jump(0, { second: 18 }), walk(mid(186)), jump(0, { second: 18 })],
+  bygdoy: [...R.bygdoy.slice(0, R.bygdoy.findIndex((m) => m.name === `walk to ${mid(198)}`)), walk(mid(184)), jump(0, { second: 18 }), walk(mid(186)), jump(0, { second: 18 })],
   // On the Monolith's top figure: two jumps up over its tip.
-  vigelandsparken: [...VIGELANDSPARKEN_ROUTE.slice(0, VIGELANDSPARKEN_ROUTE.findIndex((m) => m.name === `walk to ${mid(179)}`)), walk(mid(178)), jump(0, { second: 18 })],
+  vigelandsparken: [...R.vigelandsparken.slice(0, R.vigelandsparken.findIndex((m) => m.name === `walk to ${mid(179)}`)), walk(mid(178)), jump(0, { second: 18 })],
   // On the sledge over the gap: the jump at its edge, and the second at the top of it.
   // On the stone in the middle of the long crossing: two jumps up.
-  ostensjovannet: [...OSTENSJOVANNET_ROUTE.slice(0, OSTENSJOVANNET_ROUTE.findIndex((m) => m.name === "on the stone") + 1), walk(mid(187)), jump(0, { second: 18 })],
+  ostensjovannet: [...R.ostensjovannet.slice(0, R.ostensjovannet.findIndex((m) => m.name === "on the stone") + 1), walk(mid(187)), jump(0, { second: 18 })],
   // From the market's stall up onto the hall's eaves, and two jumps up over its dragon heads.
-  gamlebyen: [...GAMLEBYEN_ROUTE.slice(0, GAMLEBYEN_ROUTE.findIndex((m) => m.name === "stomp enemy 9") + 1), walk(mid(187)), jumpTo(mid(189)), walk(mid(190)), jumpTo(mid(192)), walk(mid(195)), jump(0, { second: 18 })],
+  gamlebyen: [...R.gamlebyen.slice(0, R.gamlebyen.findIndex((m) => m.name === "stomp enemy 9") + 1), walk(mid(187)), jumpTo(mid(189)), walk(mid(190)), jumpTo(mid(192)), walk(mid(195)), jump(0, { second: 18 })],
   // On the second hook of the traverse, under the top crane's jib: two jumps up as it passes under the bracteate.
   bjorvika: [
-    ...BJORVIKA_ROUTE.slice(0, BJORVIKA_ROUTE.findIndex((m) => m.name === "hop onto the second hook of the traverse") + 1),
+    ...R.bjorvika.slice(0, R.bjorvika.findIndex((m) => m.name === "hop onto the second hook of the traverse") + 1),
     wait("on the hook under the bracteate", (q) => Math.abs(cx(q) - (tile(BJ_BRACTEATE) + 8)) < 6),
     jump(0, { second: 18 })
   ],
   korketrekkeren: [
-    ...KORKETREKKEREN_ROUTE.slice(0, KORKETREKKEREN_ROUTE.findIndex((m) => m.name === "jump the gap")),
+    ...R.korketrekkeren.slice(0, R.korketrekkeren.findIndex((m) => m.name === "jump the gap")),
     {
       name: "over the gap, and once more at the top",
       keys(q, s) {
@@ -141,31 +144,31 @@ const GOLD: Record<string, Move[]> = {
       }
     }
   ]
-};
+});
+const GOLD = goldWays(ROUTE);
 
 /**
- * The scripted players with the snappy body (order 71, ADR 0059). The routes were made for the classic body and are not changed
- * (its run files must stay as they were), so where their timing is the classic body's they may go another way with the snappy one:
- * each such level is named here with what its route does, and held to it, so a change shows. Every other level is held to all the
- * classic body's clear asks. What the faster body does to a level: `apps/viking/tools/review/o71/levels.md`.
+ * The scripted players with the snappy body (orders 71 and 72, ADR 0059). Order 71 played the classic body's routes with it, and four went
+ * another way; since order 72 the snappy body has a route of its own where the classic one's timing does not fit it (`SNAPPY_OWN` in
+ * `./routes`: Rådhuset, Holmenkollen, Akerselva, Gamlebyen, each the classic route with a move or two changed, beside it in the level's
+ * route file), and the classic routes are as they were (its run files must not move). Every level is held to all the classic route's
+ * asks with the snappy body. A level whose snappy route could not be would be named here with what it does, and held to it: none.
  */
-const SNAPPY_ROUTES: Record<string, { done?: false; flags?: number; hurt?: number }> = {
-  // Its leap onto the clock's hand waits for the tip at the bottom and goes then, timed for the classic jump: the snappy one comes
-  // down before the tip comes round, beside it, and the script ends under the rune (the search reaches it).
-  radhuset: { done: false },
-  // A hop of its walk to the snow cannon passes over the third flag's pole, 43 px up: the flag is not raised.
-  holmenkollen: { flags: 6 },
-  // Its walks are a quarter faster and the world is not: it jumps into the first wasp's wave and comes down on the hedgehog.
-  akerselva: { hurt: 2 },
-  // Its stomps on the first two guards (aimed for the classic body's air) come down at a guard's side, not on its head.
-  gamlebyen: { hurt: 2 }
-};
+const SNAPPY_ROUTES: Record<string, { done?: false; flags?: number; hurt?: number }> = {};
+const SNAPPY_ROUTE: Record<string, Move[]> = { ...ROUTE, ...SNAPPY_OWN };
+/**
+ * The order's floor for a scripted clear (`SHORTEST`, `LONGEST`) is a measure of the level as built for the classic body. With the
+ * snappy body (a quarter faster against the same world) two levels clear under it: Østensjøvannet in 38.4 s and Gamle Oslo in 60.4 s
+ * (order 72's finding: no route is slowed to meet it, and the levels are not retuned). Held at these, so a change shows.
+ */
+const SNAPPY_FLOOR: Record<string, number> = { ostensjovannet: 37, nabolaget: 58 };
 
 /**
- * Levels whose way to the bracteate with the feather (`GOLD`, made for the classic body) does not reach it with the snappy body:
- * Rådhuset's is its route up to the parapet, and misses the clock's hand as the route does (`SNAPPY_ROUTES`).
+ * The feather's ways with the snappy body, along its routes; a level whose way could not reach the bracteate would be named here: none
+ * (order 71 named Rådhuset's, which began with its classic route).
  */
-const SNAPPY_GOLD = new Set<string>(["radhuset"]);
+const SNAPPY_GOLD = new Set<string>();
+const GOLD_SNAPPY = goldWays(SNAPPY_ROUTE);
 
 /** Every level is held to the order's measure: at least a minute for the scripted player, and the size of a level. */
 const NEW = new Set(["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"]);
@@ -347,15 +350,22 @@ for (const def of LEVELS) {
       console.log(`${def.name}: scripted clear ${r.seconds.toFixed(1)} s, ${p.found} of ${p.skilling.length} skilling on the way`);
     });
 
-    test("with the snappy body (order 71) the scripted player clears it as with the classic body, or as named", () => {
+    test("with the snappy body (orders 71 and 72) its scripted player clears it as the classic body's does: every flag in turn, no heart, no fall", () => {
       const p = newPlay(def, opts(def, { feel: SNAPPY }));
-      const r = playMoves(p, ROUTE[def.id], { max: 60 * 300 });
+      const r = playMoves(p, SNAPPY_ROUTE[def.id], { max: 60 * 300 });
       const named = SNAPPY_ROUTES[def.id] ?? {};
       expect({ id: def.id, done: r.done, rune: p.runeAt !== null }).toEqual({ id: def.id, done: named.done ?? true, rune: named.done ?? true });
+      if (named.done === undefined) expect(r.stuck).toBeNull();
       expect(r.events.filter((e) => e.splash).length).toBe(0);
-      expect(r.events.filter((e) => e.flag !== null).length).toBe(named.flags ?? flagsOf(map).length);
+      const raised = r.events.filter((e) => e.flag !== null).map((e) => e.flag);
+      if (named.flags === undefined) expect(raised).toEqual(flagsOf(map).map((_, i) => i));
+      else expect(raised.length).toBe(named.flags);
       expect(r.hurt.length).toBe(named.hurt ?? 0);
-      if (r.done) console.log(`${def.name}: scripted clear with the snappy body ${r.seconds.toFixed(1)} s`);
+      if (r.done) {
+        expect(r.seconds).toBeGreaterThanOrEqual(SNAPPY_FLOOR[def.id] ?? LONGEST[def.id] ?? SHORTEST);
+        expect(r.seconds).toBeLessThan(150);
+        console.log(`${def.name}: scripted clear with the snappy body ${r.seconds.toFixed(1)} s`);
+      }
     });
 
     test("with the feather the bracteate can be reached", () => {
@@ -365,9 +375,9 @@ for (const def of LEVELS) {
       expect(p.bracteateAt).not.toBeNull();
     });
 
-    test("with the snappy body and the feather the bracteate can be reached by the same way, or as named", () => {
+    test("with the snappy body and the feather the bracteate can be reached by the same way along its route, or as named", () => {
       const p = newPlay(def, opts(def, { feather: true, feel: SNAPPY }));
-      const r = playMoves(p, GOLD[def.id], { until: (q) => q.bracteateAt !== null });
+      const r = playMoves(p, GOLD_SNAPPY[def.id], { until: (q) => q.bracteateAt !== null });
       expect({ id: def.id, bracteate: p.bracteateAt !== null }).toEqual({ id: def.id, bracteate: !SNAPPY_GOLD.has(def.id) });
       expect(r.stuck === null).toBe(!SNAPPY_GOLD.has(def.id));
     });

@@ -20,3 +20,21 @@ export { OSTENSJOVANNET_ROUTE } from "./routes/ostensjovannet";
 export { BJORVIKA_ROUTE } from "./routes/bjorvika";
 export { GAMLEBYEN_ROUTE } from "./routes/gamlebyen";
 export { ENCORE_ROUTE } from "./routes/encore";
+
+import type { Move } from "../game/bot";
+import { AKERSELVA_SNAPPY_ROUTE } from "./routes/akerselva";
+import { GAMLEBYEN_SNAPPY_ROUTE } from "./routes/gamlebyen";
+import { HOLMENKOLLEN_SNAPPY_ROUTE } from "./routes/holmenkollen";
+import { RADHUSET_SNAPPY_ROUTE } from "./routes/radhuset";
+
+/**
+ * The routes the snappy body plays where the classic body's go another way with it (order 72, ADR 0059): each a copy of the classic
+ * route with the few moves its timing needs changed, beside it in the level's route file. Every other level and the encore play one
+ * route with both bodies.
+ */
+export const SNAPPY_OWN: Record<string, Move[]> = {
+  radhuset: RADHUSET_SNAPPY_ROUTE,
+  holmenkollen: HOLMENKOLLEN_SNAPPY_ROUTE,
+  akerselva: AKERSELVA_SNAPPY_ROUTE,
+  gamlebyen: GAMLEBYEN_SNAPPY_ROUTE
+};

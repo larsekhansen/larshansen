@@ -123,8 +123,11 @@ export const cannonRide = (dir: -1 | 1): Move => ({
   }
 });
 
-/** Walks up to enemy `i` and comes down on it from above, keeping over it while he falls. */
-export const stomp = (i: number): Move => ({
+/**
+ * Walks up to enemy `i` and comes down on it from above, keeping over it while he falls. In the air he steers for where his speed
+ * would carry him in `lead` steps (7: the classic body's air is slow to turn; order 72 gave the snappy body's routes a shorter one).
+ */
+export const stomp = (i: number, opts: { lead?: number } = {}): Move => ({
   name: `stomp enemy ${i}`,
   keys(p, s) {
     const e = p.enemies[i];
@@ -139,7 +142,7 @@ export const stomp = (i: number): Move => ({
     // Landed and it is still there: go again.
     if (k > 2 && p.body.onGround) s.took = undefined;
     // In the air: steer to come down on it, braking ahead of it since the air is slow to turn.
-    const aim = e.x - p.body.vx * 7 - cx(p);
+    const aim = e.x - p.body.vx * (opts.lead ?? 7) - cx(p);
     const steer = Math.abs(aim) > 2 ? Math.sign(aim) : 0;
     return keys(steer, k < 30, k === 0);
   }

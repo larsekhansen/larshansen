@@ -1,6 +1,6 @@
 import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { timedPhase } from "@larshansen/pixelkit/timed";
-import { cannonRide, carrier, cx, jump, leap, tile, wait, walk, type Move } from "../../game/bot";
+import { cannonRide, carrier, cx, jump, jumpTo, leap, mid, tile, wait, walk, type Move } from "../../game/bot";
 import { CHAIRS, KIDS_LIP, LIFT, LIP, SLABS } from "../holmenkollen";
 import { rides } from "./common";
 
@@ -50,3 +50,9 @@ export const HOLMENKOLLEN_ROUTE: Move[] = [
   { name: "down the inrun, and the jump at the lip", keys: lipJump(LIP.x, tile(214)) }
 ];
 
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but over the snow block before the snow cannon by a jump aimed at
+ * the flag behind it. The classic route walks into the block and hops it, and the hop comes down through the third flag's pole; the
+ * snappy body, which steers four times as hard in the air, carried that hop over the pole, 40 px up, and the flag was not raised.
+ */
+export const HOLMENKOLLEN_SNAPPY_ROUTE: Move[] = HOLMENKOLLEN_ROUTE.flatMap((m) => (m.name === `walk to ${tile(115)}` ? [walk(tile(111) - 6), jumpTo(mid(112)), m] : [m]));

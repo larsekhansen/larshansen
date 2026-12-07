@@ -1,6 +1,7 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import { carrierAt, carrierShown, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { cx, jump, leap, mid, tile, wait, walk, type Move } from "../../game/bot";
+import { enemyBox } from "../../game/enemies";
 import type { Play } from "../../game/play";
 import { BUCKETS, LOGS_BJOLSEN, LOGS_POOL, POOL, T1, WHEEL } from "../akerselva";
 import { riding, rides } from "./common";
@@ -112,3 +113,30 @@ export const AKERSELVA_ROUTE: Move[] = [
   walk(mid(245)),
   jump(0)
 ];
+
+/**
+ * Over enemy `i` (a walker or a spiky thing on the path) by a jump from a full run, taken as his front comes 14 px from it, so he
+ * comes down past it without touching it (the jump's reach is 54 px); done when he lands.
+ */
+const overFoe = (name: string, i: number): Move => ({
+  ...leap((q) => {
+    const b = enemyBox(q.enemies[i], q.t);
+    return b && q.enemies[i].alive ? b.x - 14 : cx(q);
+  }, 1),
+  name
+});
+
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but over the first rat and over the hedgehog by a jump of their own.
+ * The classic route's walks hop each as it comes close; with the snappy body he comes to them a quarter sooner, the rat walking away
+ * from him and the hedgehog toward him, and the hop came down on them: on the rat, whose bounce threw him up into the first wasp, and
+ * on the hedgehog's spines. Taken from 14 px off, each jump clears its walker wherever it is on its walk (8 to 20 px off clear the
+ * rat, 4 to 24 the hedgehog).
+ */
+export const AKERSELVA_SNAPPY_ROUTE: Move[] = AKERSELVA_ROUTE.flatMap((m) =>
+  m.name === `walk to ${tile(60) + 2}`
+    ? [walk(tile(41)), overFoe("over the rat on the bank", 2), m]
+    : m.name === `walk to ${tile(193) + 8}`
+      ? [overFoe("over the hedgehog by the path", 8), m]
+      : [m]
+);
