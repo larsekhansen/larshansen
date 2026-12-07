@@ -41,6 +41,8 @@ const STRINGS = {
     benchSat: "Du hviler. Hjertene er fulle, og benken husker deg.",
     dash: "Rykk",
     locked: "kommer snart",
+    /** The map's control for the body (order 71): which one is on. */
+    feel: (snappy: boolean): string => (snappy ? "Følelse: kvikk" : "Følelse: klassisk"),
   },
   en: {
     ...SCENE_WORDS.en,
@@ -75,6 +77,7 @@ const STRINGS = {
     benchSat: "You rest. The hearts are full, and the bench will remember you.",
     dash: "Dash",
     locked: "coming soon",
+    feel: (snappy: boolean): string => (snappy ? "Feel: snappy" : "Feel: classic"),
   }
 };
 

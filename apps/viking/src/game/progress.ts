@@ -72,17 +72,25 @@ function forgetShortLevels(p: Progress): Progress {
 export const writeProgress = (p: Progress): string => JSON.stringify({ v: PROGRESS_VERSION, ...p });
 
 /**
- * A level cleared in `ms`, with or without its bracteate, with `skilling` found and `clean` when no
- * heart was lost. Returns the new progress and whether the time is a new best.
+ * Where a level's best time is kept for a body (order 71, ADR 0059): with the classic body under the level's id, as every time kept
+ * before order 71 was; with another under its name and the id ("snappy:langkaia"), so a run of one is never set against the other's.
  */
-export function clearLevel(p: Progress, id: string, ms: number, bracteate: boolean, run: { skilling?: number; clean?: boolean } = {}): { progress: Progress; newBest: boolean } {
-  const old = p.best[id];
+export const timeKey = (id: string, feel: string) => (feel === "classic" ? id : `${feel}:${id}`);
+
+/**
+ * A level cleared in `ms`, with or without its bracteate, with `skilling` found and `clean` when no
+ * heart was lost, its time kept under `time` (`timeKey`; the level's id unless given). Returns the new progress and whether the
+ * time is a new best.
+ */
+export function clearLevel(p: Progress, id: string, ms: number, bracteate: boolean, run: { skilling?: number; clean?: boolean; time?: string } = {}): { progress: Progress; newBest: boolean } {
+  const key = run.time ?? id;
+  const old = p.best[key];
   const newBest = old === undefined || ms < old;
   const found = run.skilling ?? 0;
   return {
     progress: {
       cleared: p.cleared.includes(id) ? p.cleared : [...p.cleared, id],
-      best: newBest ? { ...p.best, [id]: ms } : p.best,
+      best: newBest ? { ...p.best, [key]: ms } : p.best,
       bracteates: bracteate && !p.bracteates.includes(id) ? [...p.bracteates, id] : p.bracteates,
       skilling: found > (p.skilling[id] ?? 0) ? { ...p.skilling, [id]: found } : p.skilling,
       clean: run.clean && !p.clean.includes(id) ? [...p.clean, id] : p.clean

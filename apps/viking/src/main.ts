@@ -4,7 +4,7 @@ import { aim, follow } from "@larshansen/pixelkit/camera";
 import { carrierDrawn, rideShown, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { HOIST_STEPS, POLE, drawCheckpoint } from "@larshansen/pixelkit/checkpoint";
 import { wireMute } from "@larshansen/pixelkit/chrome";
-import { PLAYER, TILE } from "@larshansen/pixelkit/config";
+import { FEELS, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { buildDoors, doorAt, readAppLinks, type Door, type DoorSpot } from "@larshansen/pixelkit/doors";
 import type { Harness } from "@larshansen/pixelkit/harness";
 import { browserLang, soundWords } from "@larshansen/pixelkit/i18n";
@@ -12,7 +12,7 @@ import { createInput } from "@larshansen/pixelkit/input";
 import { R, ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import { DUST, ENEMY, FOOD, INK, METAL, PALETTE, ROLES, SHIMMER, WHITE } from "@larshansen/pixelkit/palette";
 import type { Look } from "@larshansen/pixelkit/person";
-import { placeBody, type Body, type Intent } from "@larshansen/pixelkit/physics";
+import { feelOf, placeBody, setFeel, type Body, type Intent } from "@larshansen/pixelkit/physics";
 import { drawBoards } from "@larshansen/pixelkit/props";
 import {
   afterStep,
@@ -58,7 +58,7 @@ import { arriveAfterClear, cardGoes, cardKey } from "./game/card";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
-import { PROGRESS_KEY, allRunes, clearLevel, findBracteate, fresh, furthestOpen, hasPole, hasProgress, hasShield, isOpen, readProgress, writeProgress, type Progress } from "./game/progress";
+import { PROGRESS_KEY, allRunes, clearLevel, findBracteate, fresh, furthestOpen, hasPole, hasProgress, hasShield, isOpen, readProgress, timeKey, writeProgress, type Progress } from "./game/progress";
 import { RUNE_CHARS, RUNE_STROKES, type RuneChar } from "./game/runes";
 import { BUILT, ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER, loadLevel, loadedLevel } from "./levels/index";
 import { BARE, ahead, kartDef, lineTwoOpen, type KartArt } from "./levels/kart";
@@ -111,6 +111,16 @@ const store = {
 
 const params = new URLSearchParams(location.search);
 const debug = params.has("debug");
+/**
+ * The body he plays (order 71, ADR 0059): the snappy one, unless the classic one is chosen on the map's control or by the address
+ * (`?feel=classic`, `?feel=snappy`), and remembered. On the map it takes hold at once; in a level, from the next one started.
+ */
+const FEEL_KEY = "viking.feel";
+const feelAsked = params.get("feel");
+if (feelAsked === "classic" || feelAsked === "snappy") store.set(FEEL_KEY, feelAsked);
+let body = FEELS[(feelAsked ?? store.get(FEEL_KEY)) === "classic" ? "classic" : "snappy"];
+/** Where a level's best time is kept for the body chosen now (the map's boards), or the body of a run (its own time). */
+const bestOf = (id: string, name = body.name) => progress.best[timeKey(id, name)];
 /** `?debug`'s own code (errors on the help line, pretended progress, `window.__game`), fetched only under `?debug`. */
 const debugging = debug ? import("./debug") : null;
 void debugging?.then((d) => d.showErrors(help));
@@ -272,7 +282,7 @@ function layoutBoards(s: Scene): Board[] {
   const stations: Board[] = [];
   for (const d of s.doors) {
     if (s.map && (ORDER.includes(d.id) || d.id === ENCORE_STOP.id)) {
-      const best = progress.best[d.id];
+      const best = bestOf(d.id);
       const text = best !== undefined ? `${d.sign} ${formatTime(best)}` : d.sign;
       stations.push({ text, cx: d.x + d.w / 2, y: d.bottom + 10, w: boardWidth(text) });
     } else boards.push(doorBoard(d, 13));
@@ -282,8 +292,8 @@ function layoutBoards(s: Scene): Board[] {
   if (s.map)
     [LINE_1, LINE_2].forEach((ids, n) => {
       const end = s.doors.find((d) => d.id === ids[ids.length - 1]);
-      if (!end || ids.some((id) => progress.best[id] === undefined)) return;
-      const text = kartWords?.lineTime(n + 1, formatTime(ids.reduce((a, id) => a + progress.best[id], 0))) ?? "";
+      if (!end || ids.some((id) => bestOf(id) === undefined)) return;
+      const text = kartWords?.lineTime(n + 1, formatTime(ids.reduce((a, id) => a + bestOf(id), 0))) ?? "";
       lines.push({ text, cx: end.x + end.w / 2, y: end.bottom + 26, w: boardWidth(text) });
     });
   // The map's look lays the stations' boards in rows so none meets another (order 41, `stationBoards`), and every board clear of a notch where the line starts (order 42).
@@ -341,7 +351,7 @@ function openScene(id: string, at?: string) {
   if (session.lives <= 0) session.lives = LIVES;
   // From the level after Bygdøy on he always has the shield, as the pole from Akerselva on.
   const shield = abilities.shield || ORDER.indexOf(def.id) > shieldFrom();
-  const play = newPlay(def, { feather: abilities.doubleJump, pole, lives: session.lives, purse: session.purse, cheeseTaken: session.cheese.has(def.id), paid: session.paid.get(def.id), shield: shieldKit?.SHIELD_RULES, hasShield: shield });
+  const play = newPlay(def, { feather: abilities.doubleJump, pole, lives: session.lives, purse: session.purse, cheeseTaken: session.cheese.has(def.id), paid: session.paid.get(def.id), shield: shieldKit?.SHIELD_RULES, hasShield: shield, feel: body });
   // `?debug&hearts=1&lives=1`: start a level with fewer, to look at a hit, a lost life or the game over.
   if (debug && params.has("hearts")) play.hearts = Math.max(1, Math.min(HEARTS, Number(params.get("hearts")) || HEARTS));
   const doors = buildDoors(doorSpots(def, play), links);
@@ -359,6 +369,7 @@ function openScene(id: string, at?: string) {
   document.body.classList.remove("cleared");
   finishEl.hidden = true;
   dashButton.hidden = !pole || scene.map;
+  feelButton.hidden = !scene.map;
   showShieldButton(!!play.shield?.has && !scene.map);
   // On a touch screen the help line is only ever a note of what just changed (order 21): never the keys.
   if (touch) help.hidden = true;
@@ -779,6 +790,20 @@ if (touch) {
 }
 const restartButton = $<HTMLButtonElement>("restart");
 const finishEl = $<HTMLElement>("finish");
+/** The map's control for the body (order 71): it says which is on, and a press changes it, at once on the map. */
+const feelButton = $<HTMLButtonElement>("feel");
+const feelWords = () => (feelButton.textContent = t.feel(body.name === "snappy"));
+feelWords();
+feelButton.addEventListener("click", () => {
+  body = FEELS[body.name === "snappy" ? "classic" : "snappy"];
+  store.set(FEEL_KEY, body.name);
+  feelWords();
+  if (scene?.map) {
+    setFeel(scene.play.body, body);
+    scene.boards = layoutBoards(scene);
+  }
+  feelButton.blur();
+});
 
 const SVG = "http://www.w3.org/2000/svg";
 runeSlots.forEach((li, i) => {
@@ -844,7 +869,7 @@ function hud() {
   if (!scene.map) {
     const clock = formatTime(elapsedMs(scene.play));
     if (clock !== shownHud.clock) clockEl.textContent = shownHud.clock = clock;
-    const best = progress.best[scene.def.id];
+    const best = bestOf(scene.def.id, feelOf(scene.play.body).name);
     const bestText = best !== undefined ? `${t.best} ${formatTime(best)}` : "";
     if (bestText !== shownHud.best) bestEl.textContent = shownHud.best = bestText;
   }
@@ -1147,8 +1172,9 @@ function react(ev: Events) {
   // The encore over (order 29): he has gone. No rune and nothing counted: its best time, and its card.
   if (ev.boss === "gone") {
     const ms = elapsedMs(p);
-    const newBest = !(progress.best[p.def.id] <= ms);
-    if (newBest) saveProgress({ ...progress, best: { ...progress.best, [p.def.id]: ms } });
+    const key = timeKey(p.def.id, feelOf(p.body).name);
+    const newBest = !(progress.best[key] <= ms);
+    if (newBest) saveProgress({ ...progress, best: { ...progress.best, [key]: ms } });
     showCard({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
   }
   if (ev.bracteate && p.bracteate && !known) {
@@ -1166,7 +1192,7 @@ function react(ev: Events) {
     const had = allRunes(progress, LINE_1);
     const wasOpen = lineTwoOpen(progress);
     if (!progress.cleared.includes(p.def.id)) firstClear = p.def.id;
-    const r = clearLevel(progress, p.def.id, ms, p.bracteateAt !== null, { skilling: p.found, clean: !p.hurt });
+    const r = clearLevel(progress, p.def.id, ms, p.bracteateAt !== null, { skilling: p.found, clean: !p.hurt, time: timeKey(p.def.id, feelOf(p.body).name) });
     saveProgress(r.progress);
     // The tenth rune: the helmet turns gold, and stays gold.
     const home = !had && allRunes(progress, LINE_1);
