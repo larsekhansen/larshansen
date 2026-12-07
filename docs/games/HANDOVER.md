@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, and by order 69's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, and by order 70's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -125,6 +125,7 @@ page is published as a private artifact on Lars's claude.ai account.
 | 2026-12-06 | Order 67: the plainest things, again. Everything drawn marked again by order 51's method, and the nine 3s redrawn with one 2, as pieces of the props kit: Bygdøy's Oseberg ship (no shields: round, they read as coins), Fram and Gjøa, the loft and storehouses, the ferry, the kiosk and bollards, the balsa raft and reed boat; Gamlebyen's St. Clement's ruin; Frognerseteren; Ekeberg's wooden houses; the Wheel of Life; Østensjøvannet's hides; `logWall`, `shingles` and `woodenHouse` in the kit (ADR 0051 amended). Drawing only | `orders/67-the-plainest-again.md`, branch `plainest-again` |
 | 2026-12-06 | Order 68: the next look. Rådhuset looked at as one place and its plainest redrawn (the island ferry, the towers' 104 windows, the granite relief, the painted frieze, the passage); the Monolith a column of bodies climbing; Holmenkollen's lift, shelter roof and snow cave; Akershus's copper spire and well; the fortress guard's coat; Ekeberg's quarry; the rocking decks planked; the palette, warning and reduced-motion tests' drawing in workers (ADR 0051 amended). Drawing and tests only | `orders/68-the-next-look.md`, branch `next-look` |
 | 2026-12-07 | Order 69: ready for him. The whole game walked once more as a player meets it on a phone (`apps/viking/tools/review/o69/walk.md`), every place orders 65 to 68 changed among it; mended by drawing: Rådhuset's tower windows take a little of the sky by day (they read as holes), Ekeberg's quarry in beds and joints (it read as a wall of blocks), the chamber under Karl Johan given its back wall (it showed the sky); the cost a frame at the walk's heaviest places against order 63's; `handbook/while-you-were-away.md`, and `for-lars.md` made shorter (ADR 0051 amended). Drawing and docs only | `orders/69-ready-for-him.md`, branch `ready-for-him` |
+| 2026-12-07 | Order 70: the sound, measured. Every sound the games make rendered without a speaker by `apps/viking/tools/hear.ts` (a pretended Web Audio given to the real synth, the page's own voices and the encore's real music, rendered by the specification's arithmetic) and measured, a row a sound (`apps/viking/tools/review/o70/sounds.md`): peak, RMS, A-weighted level, pitch, where its energy is, edges, mean; each level's loudest moment from the sloppy runs' record of what sounded when; WAVs and a tour to listen to (not committed); nothing clips (the loudest moment 16.5 dB under clipping) and nothing clicks, so nothing was mended; four more than 12 dB under their family's middle (his steps, the two landings, a ledge's rattle) listed for Lars; found, not mended: `feel`'s "arrive" asked for every second or third step near a slow carrier. No change to play, pictures, words or the game's code | `orders/70-the-sound-measured.md`, branch `sound-measured` |
 | 2026-11-21 | Order 31: loose ends and a second look. The cards keep under the header with a mouse too; Slottet's first pigeon on plain street; Nordmarka's invaders keep their red outline over the dark; reduced motion held by drawing every path, not by reading the source; Stortinget's escalator shafts kept and copied; every word in both languages, held by a test; a second walk for flat things, and the tram, Vigelandsparken's gate and Korketrekkeren's lit trail redrawn | `orders/31-loose-ends-and-a-second-look.md`, branch `loose-ends` |
 | 2026-11-15 | Order 20: the places at their best. Nordmarka, Bygdøy and Korketrekkeren drawn at a quarter or less of the rectangles, the pictures byte-identical (ADR 0041); every level walked at both sizes and the flat places given what they have (ADR 0042); what order 19 left (a closing wall's tremble, the sledgers' lean, one sound for two statues, the hooks' sounds, the dawn picture's address, a crop) | `orders/20-places-at-their-best.md`, branch `places-at-their-best` |
 
@@ -223,6 +224,9 @@ frames. So everything is checked by other means ([ADR 0005](../adr/0005-checking
   once, before the pad is up (it is "off" until the first frame says it is up), so it has made no room for the pad; a browser's resize observation lays
   the page out again with the pad up, headless Firefox delivers none: call `__game.layout()` before taking the picture (order 42's scratch copy of
   `hand.ts` does) to see the camera as in play.
+- **The sounds, without a speaker** (order 70): `apps/viking/tools/hear.ts` renders what the real sound code asks of Web Audio and
+  measures it (`o70/sounds.md`); `hear.test.ts` holds the loudest moments under clipping. It says how loud, long and high, not how it
+  sounds.
 - **The front page gate**: 28 reference screenshots of the front page, taken after order 12 (at `0c23c09`). After every kit change they
   must be byte-identical (`cmp`). Since order 59 `handbook/scripts/frontgate.sh` reads them from the copy on disk,
   `~/.cache/claude-scratch-larshansen/front-reference/shots-before-jernhaugen/` (`REF` to point elsewhere), or from
@@ -1800,6 +1804,43 @@ retuned: no route, box, speed, timing, heart, coin, door, enemy placement or beh
   him and how to undo each, what waits for his word; start-here's first screen points to it. **`for-lars.md`** shorter (`o69/after.md`
   says which lines went and why); its ten things ten, every address kept.
 - **Unplayed**: none of it has been seen at speed or on a real phone.
+
+## Order 70: the sound, measured
+
+Order 70 (`orders/70-the-sound-measured.md`; every item done or not with its measures in `apps/viking/tools/review/o70/after.md`, the
+table of every sound in `o70/sounds.md`). Lars has not played or heard anything; nothing was retuned and no sound changed: no change to
+play, pictures, words or any of the game's code (the tool, its test and docs only). What to know:
+- **`apps/viking/tools/hear.ts`** renders every sound without a speaker. It gives the real code (the kit's `createSfx`, the page's
+  `VOICES` through `voice`, the encore's `encoreMusic`) a pretended `window` and AudioContext (`tools/hear/audio.ts`) that records every
+  node, connection, start, stop and scheduled value, and renders that record at 44,100 Hz by the Web Audio specification's arithmetic:
+  the four basic oscillators band-limited and scaled as Chromium scales them, the gain and frequency ramps sample by sample, the noise
+  buffer through its lowpass (Q in decibels), the master (0.14); there is nothing after the master (no compressor or limiter). Anything
+  it does not model throws. Its noise is the page's `Math.random` (not seeded): every noise sound is measured on eight seeds.
+- **`tools/hear/runs.ts`**: the sloppy player's runs (unchanged; through its own `__onStep` hook) with `feel`'s real `react` and `step`,
+  the kit's `afterStep` and the encore's music attached, writing down every sound asked for and when; the page's `react` in `main.ts`
+  needs a browser, so its kit sounds are copied (`kitSounds`; `hear.test.ts` holds that every `sfx.play` in `main.ts` is named there).
+- **What was measured**: 67 single sounds (the kit's 26 names, the climbing ones at their lowest and highest note, the page's 38 voices)
+  and the tune's 12 states. The loudest single sound by its peak is the cannon (-25.8 dB, 0.051 of full scale); by the A-weighted
+  Fast level the rune's highest note (-42.7 dB(A)); the quietest his footstep (-72.7) and a ledge's rattle (-73.6). Nothing clicks;
+  nothing is left over DC. The crash's and the plough's rev's noise are asked for longer than the synth's half second of noise and stop
+  there, 25 and 32 dB under their start (the lowpass smooths it; not a click).
+- **Nothing clips**: each level's loudest moment over 340 runs (seeds 201 to 210 at +-2 and +-4) is at most 0.149 (Langkaia, -16.5 dB);
+  the encore's tune with its loudest effects laid over it at every step of the loop 0.105. So nothing was mended; `hear.test.ts` renders
+  each level's worst moment again from the real code (`tools/hear/worst.json`) and fails over 1.0 (`PLANT=loud`, a master eight times
+  louder, fails it on Langkaia).
+- **Listed for Lars, not mended**: his steps (-19.8 dB from the middle of the things he does), the landings (-15.9) and a ledge's rattle
+  (-18.7 from the things of the world). The band (-50.2 dB(A)) is louder than every one of the encore's stings and tells (-52.8 to -63.9),
+  where ADR 0055 says it sits under the game's own sounds: a reading for the planner, not changed (ADR 0055 stands). Seventeen of the 67
+  sounds, and the tune's drums and bass, live mostly under 250 Hz, which a phone's speaker barely plays (the door, the gate, the cannon,
+  the thud, the arrive among them).
+- **Found and not mended (not one of the order's three faults)**: `feel`'s "arrive" (a carrier coming to a stop) compares the carrier's
+  drawn, whole-pixel place with the step before, so a raft or a log moving 0.4 to 0.8 px a step "arrives" every second or third step:
+  near Akerselva's sixteen logs about 33 times a second for up to 48 s, at Langkaia four at once in step (they make its and Akerselva's
+  loudest moments, 0.149 and 0.132, where without them they would be 0.055 and 0.069). One line of `feel.ts` for a later order.
+- **Files to listen to** (not committed): `bun tools/hear.ts --wav <dir>` writes each sound and state as a WAV and `tour.wav`; how to play
+  them on the Pi or copy them to a phone is in `handbook/resources.md` and `from-a-phone.md`.
+- **Unheard**: still nobody has listened. What arithmetic cannot say (whether it sounds good; a phone's speaker and its limiter; each
+  browser's own oscillators) is in `o70/after.md`.
 
 ## Known weak spots, as of order 16
 

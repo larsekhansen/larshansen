@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 7 December 2026: order 69 reviewed, merged and live (PR #117).
+As of 7 December 2026: order 69 reviewed, merged and live (PR #117); order 70 built on branch `sound-measured`, waiting for the planner's review.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -10,14 +10,24 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 7 December 2026 |
 | Last live | Order 69, ready for him, PR #117 (reviewed and merged on 7 December); before it orders 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 70, the sound measured, on branch `sound-measured` |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 25 % used when order 69 was reviewed on 7 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Order 70, the sound measured (`orders/70-the-sound-measured.md`; branch `sound-measured`, not pushed; built on 7 December 2026 and
+waiting for the planner's review; the table of every sound in `apps/viking/tools/review/o70/sounds.md`, what was done and its measures in
+`o70/after.md`). The tool, its test and docs only: no change to play, pictures, words or the game's code. Every sound rendered without a
+speaker by `apps/viking/tools/hear.ts` (a pretended Web Audio given to the real synth, the page's own voices and the encore's real music,
+rendered by the specification's arithmetic) and measured a row a sound: peak, RMS, A-weighted level, pitch, where its energy is, edges,
+mean; each level's loudest moment from a record of what sounded when in 340 sloppy runs; WAVs and a tour to listen to (`resources.md`,
+`from-a-phone.md`; not committed). Nothing clips (the loudest moment, Langkaia's, 0.149, 16.5 dB under clipping) and nothing clicks, so
+nothing was mended; `hear.test.ts` holds the worst cases under 1.0. Left: his steps, the landings and a ledge's rattle 16 to 20 dB under
+their family's middle, for Lars; the band louder than the encore's stings, against ADR 0055's words, for the planner; and found, not mended
+(not one of the order's three faults): `feel`'s "arrive" asked for every second or third step near a slow carrier (Akerselva's logs about
+33 times a second; Langkaia four at once), one line of `feel.ts` for a later order. No line of "Next" closes: nobody has heard a sound yet.
 
 ## Next
 
@@ -77,7 +87,8 @@ None of these is decided. Each has a reason.
    - Motion (orders 23 to 25): does his run read as running; is the idle fidgety; is the
      landing felt; do the strips of water read as depth or shimmer; are things in front a
      distraction; is the "!" on every thrower too much; does the edge arrow help.
-   - Sound: nobody has heard any of it, the encore's tune included (order 34; how to hear it: [`resources.md`](resources.md)).
+   - Sound: nobody has heard any of it, the encore's tune included (order 34); measured since order 70 (`o70/sounds.md`), and a tour of
+     every sound to listen to without the game: [`resources.md`](resources.md).
 4. ~~**The camera's jump on notched phones** (order 21's one "partly").~~ Done in order 37: reproduced with a pretended notch and live frames
    (85 px in a frame at a turn) and gone (the camera eases for the ground ahead either way; ADR 0043 amended). Left: a real notched phone.
 5. ~~**Stortinget's escalator shafts**: 3,600 of its 9,950 rectangles a frame.~~ Done in order 31: kept and copied, the shafts' places
