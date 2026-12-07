@@ -27,7 +27,7 @@ mean; each level's loudest moment from a record of what sounded when in 340 slop
 nothing was mended; `hear.test.ts` holds the worst cases under 1.0. Left: his steps, the landings and a ledge's rattle 16 to 20 dB under
 their family's middle, for Lars; the band louder than the encore's stings, against ADR 0055's words, for the planner; and found, not mended
 (not one of the order's three faults): `feel`'s "arrive" asked for every second or third step near a slow carrier (Akerselva's logs about
-33 times a second; Langkaia four at once), one line of `feel.ts` for a later order. No line of "Next" closes: nobody has heard a sound yet.
+33 times a second; Langkaia four at once), a small change to `feel.ts` for a later order. No line of "Next" closes: nobody has heard a sound yet.
 
 ## Next
 
@@ -138,7 +138,8 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   file's tests; their drawing in `render/palette.walk.ts`, `warning.walk.ts`, `reduced.walk.ts`): alone 25.7 to 13.1 s, 10.0 to 5.4 s and
   42.6 to 23.5 s. Order 68's runs, alone the same hour: the branch 218.13 and 211.44 s, `origin/main` 244.61 and 243.28 s, 588 tests
   (29.2 s less on the means). Order 69's, alone the same hour: the branch 213.10 and 214.56 s, `origin/main` 212.14 and 213.39 s, 588
-  tests (1.1 s more on the means).
+  tests (1.1 s more on the means). Order 70's (on its branch, not merged), alone the same hour: the branch 215.16 and 214.76 s, `origin/main` 211.92
+  and 214.20 s, 597 and 588 tests (1.9 s more on the means: the nine of `tools/hear.test.ts`).
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).

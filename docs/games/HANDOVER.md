@@ -1815,7 +1815,9 @@ play, pictures, words or any of the game's code (the tool, its test and docs onl
   node, connection, start, stop and scheduled value, and renders that record at 44,100 Hz by the Web Audio specification's arithmetic:
   the four basic oscillators band-limited and scaled as Chromium scales them, the gain and frequency ramps sample by sample, the noise
   buffer through its lowpass (Q in decibels), the master (0.14); there is nothing after the master (no compressor or limiter). Anything
-  it does not model throws. Its noise is the page's `Math.random` (not seeded): every noise sound is measured on eight seeds.
+  it does not model throws. Its noise is the page's `Math.random` (not seeded): every noise sound is measured on eight seeds. Checked
+  against headless Firefox's own Web Audio rendering the same synth offline (an `OfflineAudioContext`, the same seeded noise): 63 of the
+  67 sounds within 0.5 dB in peak, RMS and A-weighted level (`o70/after.md`, item 1).
 - **`tools/hear/runs.ts`**: the sloppy player's runs (unchanged; through its own `__onStep` hook) with `feel`'s real `react` and `step`,
   the kit's `afterStep` and the encore's music attached, writing down every sound asked for and when; the page's `react` in `main.ts`
   needs a browser, so its kit sounds are copied (`kitSounds`; `hear.test.ts` holds that every `sfx.play` in `main.ts` is named there).
@@ -1825,7 +1827,7 @@ play, pictures, words or any of the game's code (the tool, its test and docs onl
   nothing is left over DC. The crash's and the plough's rev's noise are asked for longer than the synth's half second of noise and stop
   there, 25 and 32 dB under their start (the lowpass smooths it; not a click).
 - **Nothing clips**: each level's loudest moment over 340 runs (seeds 201 to 210 at +-2 and +-4) is at most 0.149 (Langkaia, -16.5 dB);
-  the encore's tune with its loudest effects laid over it at every step of the loop 0.105. So nothing was mended; `hear.test.ts` renders
+  the encore's tune with its loudest effects laid over it at every step of the loop 0.105 (0.113 on other noise). So nothing was mended; `hear.test.ts` renders
   each level's worst moment again from the real code (`tools/hear/worst.json`) and fails over 1.0 (`PLANT=loud`, a master eight times
   louder, fails it on Langkaia).
 - **Listed for Lars, not mended**: his steps (-19.8 dB from the middle of the things he does), the landings (-15.9) and a ledge's rattle
@@ -1834,9 +1836,10 @@ play, pictures, words or any of the game's code (the tool, its test and docs onl
   sounds, and the tune's drums and bass, live mostly under 250 Hz, which a phone's speaker barely plays (the door, the gate, the cannon,
   the thud, the arrive among them).
 - **Found and not mended (not one of the order's three faults)**: `feel`'s "arrive" (a carrier coming to a stop) compares the carrier's
-  drawn, whole-pixel place with the step before, so a raft or a log moving 0.4 to 0.8 px a step "arrives" every second or third step:
+  drawn, whole-pixel place with the step before, so a raft or a log moving under a pixel a step "arrives" whenever its drawn place stands still a step, every second or
+  third step at 0.4 to 0.6 px a step:
   near Akerselva's sixteen logs about 33 times a second for up to 48 s, at Langkaia four at once in step (they make its and Akerselva's
-  loudest moments, 0.149 and 0.132, where without them they would be 0.055 and 0.069). One line of `feel.ts` for a later order.
+  loudest moments, 0.149 and 0.132, where without them they would be 0.055 and 0.069). A small change to `feel.ts` for a later order.
 - **Files to listen to** (not committed): `bun tools/hear.ts --wav <dir>` writes each sound and state as a WAV and `tour.wav`; how to play
   them on the Pi or copy them to a phone is in `handbook/resources.md` and `from-a-phone.md`.
 - **Unheard**: still nobody has listened. What arithmetic cannot say (whether it sounds good; a phone's speaker and its limiter; each

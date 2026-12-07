@@ -32,6 +32,8 @@ Run everything from this folder.
 `bun sloppy.ts ks=0` must print `clear 1/1` for all sixteen levels: at k = 0 the harness reproduces the
 scripted clear exactly. If it does not, a route or the harness has drifted from the rules.
 
+`o70/` holds order 70's (the sound, measured): every sound a row with its measures and each level's loudest moment (`sounds.md`, written by `../hear.ts --table`), and each item done or not with the measures (`after.md`). The tool is `../hear.ts` with `../hear/`; it plays the sloppy player through `sloppy.ts`'s own step hook (`__onStep`), which it leaves as it was.
+
 `o47/` holds order 47's (what Lars said, the second time): the figures of their place's own, the spires, the talk panel and the portraits, every place where someone speaks, three wordings for Gamle Oslo's first sign, and the measures (`after.md`).
 
 `o46/` holds order 46's (the rest of the upright phone, and a second look at the dark below): the three tries for the ground under him and the choice, the pad's numbers over the band, the levels filled, the three flat places, order 45's table with new marks, and the measures (`after.md`). Orders 40 to 45 keep theirs in `o40/` to `o45/` likewise.
