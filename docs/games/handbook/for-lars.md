@@ -140,7 +140,8 @@ to the east, Rådhuset to the west (43).
 Look at: the bells in bronze with a shine (52, 55);
 sparrows on the lamps and the promenade (54, 56); the
 ferry terminal (53); the ferry, the windows, the relief
-and the frieze (68); Akershus to the east, Aker Brygge
+and the frieze (68), the windows' glass catching the
+sky by day (69); Akershus to the east, Aker Brygge
 and Tjuvholmen to the west, Hovedøya (43).
 - Do the bells still sparkle? (55)
   https://larshansen.dev/viking/?debug&level=radhuset&x=2900&y=488
@@ -154,7 +155,8 @@ Stortinget, the theatre with two statues of nobody,
 the University (53); the balloon cart (48); the crowd
 lifting its flags as you pass (55, 56); pigeons on
 the square (55; seen since 63, the crowd keeps its
-flags down by them).
+flags down by them); the chamber under the street,
+old brick, where the sky showed (69).
 - Does the palace read as Slottet? (52)
   https://larshansen.dev/viking/?debug&level=slottet&x=3460&y=256
 - The crowd's flags: people cheering you on, or
@@ -215,7 +217,8 @@ before it leaps (40).
 
 **Ekeberg** (evening)
 Look at: the eight sculptures and the restaurant
-(51); long grass, a blackbird by the steel ring (55, 65);
+(51); the quarry, cut rock in beds (68, 69); long
+grass, a blackbird by the steel ring (55, 65);
 a gust's streaks and leaves (40); the fjord below the
 viewpoint (46).
 - Sculptures in a park, none a real artwork? (51)
