@@ -189,16 +189,16 @@ describe("times kept by body (order 71, ADR 0059)", () => {
     expect(p.best[timeKey("langkaia", "classic")]).toBe(61000);
     expect(p.best[timeKey("langkaia", "snappy")]).toBeUndefined();
     // Faster with the snappy body: its own first best, and the classic one stands.
-    let r = clearLevel(p, "langkaia", 50000, false, { time: timeKey("langkaia", "snappy") });
+    let r = clearLevel(p, "langkaia", 50000, false, {}, timeKey("langkaia", "snappy"));
     expect(r.newBest).toBe(true);
     p = readProgress(writeProgress(r.progress));
     expect(p.best).toEqual({ langkaia: 61000, "snappy:langkaia": 50000 });
     // Slower with the classic body than the snappy best, faster than its own: a new classic best.
-    r = clearLevel(p, "langkaia", 60000, false, { time: timeKey("langkaia", "classic") });
+    r = clearLevel(p, "langkaia", 60000, false, {}, timeKey("langkaia", "classic"));
     expect(r.newBest).toBe(true);
     expect(r.progress.best).toEqual({ langkaia: 60000, "snappy:langkaia": 50000 });
     // Slower with the snappy body than its own best: none.
-    expect(clearLevel(r.progress, "langkaia", 55000, false, { time: timeKey("langkaia", "snappy") }).newBest).toBe(false);
+    expect(clearLevel(r.progress, "langkaia", 55000, false, {}, timeKey("langkaia", "snappy")).newBest).toBe(false);
     expect(r.progress.cleared).toEqual(["langkaia"]);
   });
 });

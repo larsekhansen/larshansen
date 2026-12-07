@@ -33,5 +33,5 @@ export function surfaceSpeed(vx: number, dir: number, s: Surface, MOVE: { run: n
   return s.cap === undefined ? v : Math.max(-s.cap, Math.min(s.cap, v));
 }
 
-/** True when leaving this ground at this speed keeps the speed in the air, as a throw does: he goes faster than he can run (`run`, the classic body's unless given). */
-export const keepsSpeed = (vx: number, run = CLASSIC_MOVE.run) => Math.abs(vx) > run + 1e-9;
+/** True when leaving this ground at this speed keeps the speed in the air, as a throw does: he goes faster than he can run (`run`, his body's). */
+export const keepsSpeed = (vx: number, run: number) => Math.abs(vx) > run + 1e-9;

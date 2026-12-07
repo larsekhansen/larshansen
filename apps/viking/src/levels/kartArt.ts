@@ -1081,7 +1081,9 @@ export const KART_WORDS = {
     lineTime: (n: number, time: string) => `Linje ${n} ${time}`,
     closed: (before: string) => `Stengt til du har klart ${before}.`,
     moundNoFeather: ["Det sies at haugbonden har en ravnefjær.", "Gullet henger høyt uten den."],
-    featherLine: "Haugbonden gir seg. Ravnefjæra er din: hopp en gang til i lufta."
+    featherLine: "Haugbonden gir seg. Ravnefjæra er din: hopp en gang til i lufta.",
+    /** The map's control for the body he plays (order 71, ADR 0059): which one is on, the snappy one or the classic one. */
+    feel: ["Følelse: kvikk", "Følelse: klassisk"]
   },
   en: {
     lineSub: "Line 1, ten stops",
@@ -1089,9 +1091,25 @@ export const KART_WORDS = {
     lineTime: (n: number, time: string) => `Line ${n} ${time}`,
     closed: (before: string) => `Closed until ${before} is done.`,
     moundNoFeather: ["They say the mound-dweller keeps a raven's feather.", "The gold hangs high without it."],
-    featherLine: "The mound-dweller yields. The raven's feather is yours: jump once more in mid-air."
+    featherLine: "The mound-dweller yields. The raven's feather is yours: jump once more in mid-air.",
+    feel: ["Feel: snappy", "Feel: classic"]
   }
 };
+
+/**
+ * The map's control for the body he plays (order 71, ADR 0059), a button the page shows on the line map alone (`body.on-map`): it says
+ * which body is chosen in the map's words (`classic`, or the snappy one), and a press asks the page for the other (`flip`, which
+ * says whether the classic one is chosen now).
+ */
+export function feelControl(el: HTMLButtonElement, words: (typeof KART_WORDS)["en"], classic: boolean, flip: () => boolean) {
+  el.textContent = words.feel[+classic];
+  el.hidden = false;
+  el.addEventListener("click", () => {
+    el.textContent = words.feel[+flip()];
+    // A key pressed next is the game's, not the button's (Space would press it again).
+    el.blur();
+  });
+}
 
 /**
  * The map's own pieces (order 57), each its size and its colour at a pixel, for the page of every figure (order 65, `tools/figures.ts`):

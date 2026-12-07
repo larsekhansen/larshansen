@@ -1,4 +1,6 @@
 import { carrierDrawn, carrierShown, liftPeriod, untilStop, type CarrierDef } from "@larshansen/pixelkit/carrier";
+/** The snappy body (order 71): the page has it from here, with the rest of feel's file, before its first scene opens. */
+export { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";

@@ -1253,3 +1253,32 @@ body.touch.playing .stage {
     margin-top: 2px;
   }
 }
+
+/*
+ * The map's control for the body (order 71, ADR 0059): which body he plays, snappy or classic, and a press changes it. A small panel
+ * in the cards' grain (square corners, the ink's edge, the bevel lit from the top left), a thumb's size, shown only on the line map.
+ */
+.feel {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--bar, 0px) + 10px);
+  left: calc(12px + var(--safe-left, env(safe-area-inset-left)));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #1f1a17;
+  border-radius: 0;
+  background: #fffcf6;
+  box-shadow: inset 0 0 0 1px #1f1a17, inset 2px 2px 0 1px #ffffff, inset -2px -2px 0 1px #e2d5bd;
+  color: var(--ink);
+  font: 600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.feel[hidden],
+body:not(.on-map) .feel {
+  display: none;
+}

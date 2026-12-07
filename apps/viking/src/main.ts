@@ -4,7 +4,7 @@ import { aim, follow } from "@larshansen/pixelkit/camera";
 import { carrierDrawn, rideShown, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { HOIST_STEPS, POLE, drawCheckpoint } from "@larshansen/pixelkit/checkpoint";
 import { wireMute } from "@larshansen/pixelkit/chrome";
-import { FEELS, PLAYER, TILE } from "@larshansen/pixelkit/config";
+import { CLASSIC, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { buildDoors, doorAt, readAppLinks, type Door, type DoorSpot } from "@larshansen/pixelkit/doors";
 import type { Harness } from "@larshansen/pixelkit/harness";
 import { browserLang, soundWords } from "@larshansen/pixelkit/i18n";
@@ -12,7 +12,7 @@ import { createInput } from "@larshansen/pixelkit/input";
 import { R, ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import { DUST, ENEMY, FOOD, INK, METAL, PALETTE, ROLES, SHIMMER, WHITE } from "@larshansen/pixelkit/palette";
 import type { Look } from "@larshansen/pixelkit/person";
-import { feelOf, placeBody, setFeel, type Body, type Intent } from "@larshansen/pixelkit/physics";
+import { placeBody, type Body, type Intent } from "@larshansen/pixelkit/physics";
 import { drawBoards } from "@larshansen/pixelkit/props";
 import {
   afterStep,
@@ -113,14 +113,16 @@ const params = new URLSearchParams(location.search);
 const debug = params.has("debug");
 /**
  * The body he plays (order 71, ADR 0059): the snappy one, unless the classic one is chosen on the map's control or by the address
- * (`?feel=classic`, `?feel=snappy`), and remembered. On the map it takes hold at once; in a level, from the next one started.
+ * (`?feel=classic`, `?feel=snappy`), and remembered. The snappy body comes with feel's file, which every first scene waits for;
+ * without it he plays the classic one. On the map a choice takes hold at once; in a level, from the next one started.
  */
 const FEEL_KEY = "viking.feel";
 const feelAsked = params.get("feel");
-if (feelAsked === "classic" || feelAsked === "snappy") store.set(FEEL_KEY, feelAsked);
-let body = FEELS[(feelAsked ?? store.get(FEEL_KEY)) === "classic" ? "classic" : "snappy"];
-/** Where a level's best time is kept for the body chosen now (the map's boards), or the body of a run (its own time). */
-const bestOf = (id: string, name = body.name) => progress.best[timeKey(id, name)];
+if (feelAsked) store.set(FEEL_KEY, feelAsked);
+let classic = (feelAsked ?? store.get(FEEL_KEY)) === "classic";
+const body = () => (feelFile && !classic ? feelFile.SNAPPY : CLASSIC);
+/** Where a level's best time is kept for the body chosen now: in a level, the body he plays it with (it changes on the map alone). */
+const bestOf = (id: string) => progress.best[timeKey(id, body().name)];
 /** `?debug`'s own code (errors on the help line, pretended progress, `window.__game`), fetched only under `?debug`. */
 const debugging = debug ? import("./debug") : null;
 void debugging?.then((d) => d.showErrors(help));
@@ -331,6 +333,7 @@ const loadKart = () =>
       kartArt = m.kartArt;
       kartWords = m.KART_WORDS[lang];
       stationBoards = m.stationBoards;
+      m.feelControl($<HTMLButtonElement>("feel"), kartWords, classic, flipFeel);
     },
     (e) => {
       kartLoading = null;
@@ -351,7 +354,7 @@ function openScene(id: string, at?: string) {
   if (session.lives <= 0) session.lives = LIVES;
   // From the level after Bygdøy on he always has the shield, as the pole from Akerselva on.
   const shield = abilities.shield || ORDER.indexOf(def.id) > shieldFrom();
-  const play = newPlay(def, { feather: abilities.doubleJump, pole, lives: session.lives, purse: session.purse, cheeseTaken: session.cheese.has(def.id), paid: session.paid.get(def.id), shield: shieldKit?.SHIELD_RULES, hasShield: shield, feel: body });
+  const play = newPlay(def, { feather: abilities.doubleJump, pole, lives: session.lives, purse: session.purse, cheeseTaken: session.cheese.has(def.id), paid: session.paid.get(def.id), shield: shieldKit?.SHIELD_RULES, hasShield: shield, feel: body() });
   // `?debug&hearts=1&lives=1`: start a level with fewer, to look at a hit, a lost life or the game over.
   if (debug && params.has("hearts")) play.hearts = Math.max(1, Math.min(HEARTS, Number(params.get("hearts")) || HEARTS));
   const doors = buildDoors(doorSpots(def, play), links);
@@ -369,7 +372,6 @@ function openScene(id: string, at?: string) {
   document.body.classList.remove("cleared");
   finishEl.hidden = true;
   dashButton.hidden = !pole || scene.map;
-  feelButton.hidden = !scene.map;
   showShieldButton(!!play.shield?.has && !scene.map);
   // On a touch screen the help line is only ever a note of what just changed (order 21): never the keys.
   if (touch) help.hidden = true;
@@ -790,20 +792,16 @@ if (touch) {
 }
 const restartButton = $<HTMLButtonElement>("restart");
 const finishEl = $<HTMLElement>("finish");
-/** The map's control for the body (order 71): it says which is on, and a press changes it, at once on the map. */
-const feelButton = $<HTMLButtonElement>("feel");
-const feelWords = () => (feelButton.textContent = t.feel(body.name === "snappy"));
-feelWords();
-feelButton.addEventListener("click", () => {
-  body = FEELS[body.name === "snappy" ? "classic" : "snappy"];
-  store.set(FEEL_KEY, body.name);
-  feelWords();
-  if (scene?.map) {
-    setFeel(scene.play.body, body);
-    scene.boards = layoutBoards(scene);
-  }
-  feelButton.blur();
-});
+/** A press of the map's control for the body (order 71; the control is the map's look's, `levels/kartArt.ts`): the other body, at once. */
+function flipFeel() {
+  classic = !classic;
+  const f = body();
+  store.set(FEEL_KEY, f.name);
+  // At once: the control is pressed between two steps, and on the map nothing throws him.
+  scene.play.body.feel = f;
+  scene.boards = layoutBoards(scene);
+  return classic;
+}
 
 const SVG = "http://www.w3.org/2000/svg";
 runeSlots.forEach((li, i) => {
@@ -869,7 +867,7 @@ function hud() {
   if (!scene.map) {
     const clock = formatTime(elapsedMs(scene.play));
     if (clock !== shownHud.clock) clockEl.textContent = shownHud.clock = clock;
-    const best = bestOf(scene.def.id, feelOf(scene.play.body).name);
+    const best = bestOf(scene.def.id);
     const bestText = best !== undefined ? `${t.best} ${formatTime(best)}` : "";
     if (bestText !== shownHud.best) bestEl.textContent = shownHud.best = bestText;
   }
@@ -1172,7 +1170,7 @@ function react(ev: Events) {
   // The encore over (order 29): he has gone. No rune and nothing counted: its best time, and its card.
   if (ev.boss === "gone") {
     const ms = elapsedMs(p);
-    const key = timeKey(p.def.id, feelOf(p.body).name);
+    const key = timeKey(p.def.id, body().name);
     const newBest = !(progress.best[key] <= ms);
     if (newBest) saveProgress({ ...progress, best: { ...progress.best, [key]: ms } });
     showCard({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
@@ -1192,7 +1190,7 @@ function react(ev: Events) {
     const had = allRunes(progress, LINE_1);
     const wasOpen = lineTwoOpen(progress);
     if (!progress.cleared.includes(p.def.id)) firstClear = p.def.id;
-    const r = clearLevel(progress, p.def.id, ms, p.bracteateAt !== null, { skilling: p.found, clean: !p.hurt, time: timeKey(p.def.id, feelOf(p.body).name) });
+    const r = clearLevel(progress, p.def.id, ms, p.bracteateAt !== null, { skilling: p.found, clean: !p.hurt }, timeKey(p.def.id, body().name));
     saveProgress(r.progress);
     // The tenth rune: the helmet turns gold, and stays gold.
     const home = !had && allRunes(progress, LINE_1);

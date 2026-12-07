@@ -79,11 +79,10 @@ export const timeKey = (id: string, feel: string) => (feel === "classic" ? id : 
 
 /**
  * A level cleared in `ms`, with or without its bracteate, with `skilling` found and `clean` when no
- * heart was lost, its time kept under `time` (`timeKey`; the level's id unless given). Returns the new progress and whether the
+ * heart was lost, its time kept under `key` (`timeKey`; the level's id unless given). Returns the new progress and whether the
  * time is a new best.
  */
-export function clearLevel(p: Progress, id: string, ms: number, bracteate: boolean, run: { skilling?: number; clean?: boolean; time?: string } = {}): { progress: Progress; newBest: boolean } {
-  const key = run.time ?? id;
+export function clearLevel(p: Progress, id: string, ms: number, bracteate: boolean, run: { skilling?: number; clean?: boolean } = {}, key = id): { progress: Progress; newBest: boolean } {
   const old = p.best[key];
   const newBest = old === undefined || ms < old;
   const found = run.skilling ?? 0;

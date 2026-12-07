@@ -1,4 +1,5 @@
-import { FEELS, type Feel } from "@larshansen/pixelkit/config";
+import type { Feel } from "@larshansen/pixelkit/config";
+import { FEELS } from "@larshansen/pixelkit/snappy";
 import { LEVELS, searchLevel, searchPart } from "./reachlevel";
 
 // A level's reach search in a worker of its own, so the tests can search the levels side by side (`reachlevel.ts` says what

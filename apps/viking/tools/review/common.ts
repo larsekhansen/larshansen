@@ -10,7 +10,7 @@ const _shield = (await imp("game/shield.ts")).SHIELD_RULES;
  * otherwise, as every run file before order 71 was played (then no play is given a body, and the runs are as they were, byte for byte).
  */
 export const FEEL: string = process.env.FEEL ?? "classic";
-const _feel = FEEL === "classic" ? {} : { feel: (await import(`${PK}/config.ts`)).FEELS[FEEL] };
+const _feel = FEEL === "classic" ? {} : { feel: (await import(`${PK}/snappy.ts`)).FEELS[FEEL] };
 if (FEEL !== "classic" && !_feel.feel) throw new Error(`FEEL=${FEEL}: no such body`);
 export const play = { ..._play, newPlay: (def: any, opts: any = {}) => _play.newPlay(def, { shield: _shield, hasShield: def.rune > 10 || def.id === "encore", ..._feel, ...opts }), placeBodyAt: (p: any, x: number, bottom: number) => _phys.placeBody(p.body, x, bottom) };
 export const physics = _phys;
