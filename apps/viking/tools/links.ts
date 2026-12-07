@@ -36,7 +36,7 @@ export const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkol
 /** The skies `?sky=` names (the kit's `OVERRIDES` in `packages/pixelkit/src/oslo.ts`, and the ski jump's winter day). */
 export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterday", "17mai"];
 /** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "cleared", "gold", "seen", "pole", "shield", "feather", "from"];
+export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:`. */
@@ -125,6 +125,11 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
     if (p.has("say")) states.push(`say:${p.get("say")}`);
     if (p.has("music")) states.push(`music:${p.get("music")}`);
     if (p.has("hearts")) states.push(`hearts:${p.get("hearts")}`);
+    // The body he plays (order 71): `feel=classic` or `feel=snappy`, which the page also remembers.
+    if (p.has("feel")) {
+      if (!["classic", "snappy"].includes(p.get("feel")!)) faults.push(`no body "${p.get("feel")}" for feel=`);
+      states.push(`feel:${p.get("feel")}`);
+    }
     if (p.has("on")) {
       for (const e of (p.get("on") ?? "").split(",")) if (!EVENTS.includes(e.split(":")[0])) faults.push(`no event "${e}" for on=`);
       states.push(`on:${p.get("on")}`);
@@ -164,6 +169,7 @@ function measure(w: any, page: string) {
     steps: g.state.steps,
     mode: g.state.mode,
     hearts: g.play.hearts,
+    feel: g.body.feel?.name ?? "classic",
     reduced: !!v.reduced,
     said: g.state.bossLine?.key ?? null,
     music: g.play.def.music?.audition ?? null,
@@ -192,6 +198,7 @@ export function judge(want: Expect, got: any): string[] {
     if (k === "say" && got.said !== v) bad.push(`said ${got.said}, not ${v}`);
     if (k === "music" && got.music !== v) bad.push(`music ${got.music}, not ${v}`);
     if (k === "hearts" && got.hearts !== Number(v)) bad.push(`${got.hearts} hearts, not ${v}`);
+    if (k === "feel" && got.feel !== v) bad.push(`he plays the ${got.feel} body, not the ${v} one`);
     if (k === "untold" && !got.cards.some((c: string) => /story|opening/.test(c))) bad.push(`no opening card (cards: ${got.cards.join(", ") || "none"})`);
     if ((k === "natural" || k === "on") && !got.staged.some((x: string) => x.startsWith(k))) bad.push(`${k} not staged (${got.staged.join(", ") || "nothing"})`);
   }
