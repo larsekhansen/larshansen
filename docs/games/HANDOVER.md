@@ -178,7 +178,8 @@ frames. So everything is checked by other means ([ADR 0005](../adr/0005-checking
   jump (levels 6 to 11 with the pole, Bygdøy with the shield it gives), raises every flag, loses no
   heart, and takes at least 40 s (Nabolaget 80 s; ADR 0020).
 - **Reach search** (`game/reach.ts`): proves each bracteate cannot be reached without the
-  feather, for each body (order 71: `search(..., { feel })`, the suite runs both). It is approximate: 4 px buckets, a fixed set of moves, enemies as trampolines along
+  feather, for each body (order 71: `search(..., { feel })`; the suite proves the snappy body's, the classic body's are a check of
+  their own in the playbook: `REACH=classic bun test src/levels/levels.test.ts -t "classic:"`). It is approximate: 4 px buckets, a fixed set of moves, enemies as trampolines along
   their whole patrol. It does not try a dash straight after a stomp. The same search keeps its
   graph, and the tests look in it for **dead ends**: no spot he can get to with what he is sure to
   have from which neither the rune nor a fall that puts him back can be reached (this found
@@ -1869,8 +1870,9 @@ and movement "more snappy ... super snappy and responsive and fast". The first o
 - **The clunk** (`render/feel.ts`, `resting`): a carrier's arrive and leave are asked of its timetable, once a stop, one of each a step
   (Akerselva's 1,990 a minute to 23; each level's loudest moment taken again, `tools/hear/worst.json`: Langkaia 0.149 to 0.055).
 - **Tests**: `packages/pixelkit/src/snappy.test.ts` (both bodies), `apps/viking/src/game/hand.test.ts` (no step lost from a key or a
-  touch), `levels/levels.test.ts` (the reach proofs for both bodies, `REACH=snappy,classic`; the scripted routes and the feather's ways with
-  the snappy body, four routes named in `SNAPPY_ROUTES` where their classic timing goes another way), `render/feel.test.ts` (one clunk an
+  touch), `levels/levels.test.ts` (the reach proofs for the snappy body; `REACH=classic` or `REACH=snappy,classic` for the classic body's, the
+  playbook's check; the scripted routes and the feather's ways with the snappy body, four routes named in `SNAPPY_ROUTES` where their
+  classic timing goes another way), `game/runfiles.test.ts` (three levels' classic run files byte for byte), `render/feel.test.ts` (one clunk an
   arrival), `game/progress.test.ts` (times apart). The review's tools play the classic body unless `FEEL=snappy` (`tools/review/common.ts`).
 - **Not retuned**: no level, enemy, carrier or timing. With the snappy body the levels are easier (he is a quarter faster against the same
   world); what Lars might want retuned is listed in `o71/levels.md`. Nobody has felt either body.

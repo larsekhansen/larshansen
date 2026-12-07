@@ -79,6 +79,17 @@ browsers. It writes `~/.cache/claude-scratch-larshansen/review/oNN-check.txt` (a
 Wanted: exit 0 everywhere, 0 fail, under 60,000 bytes, "28 of 28 byte-identical", "N of N
 addresses came up as named".
 
+Since order 71 (ADR 0059) the suite proves every level's reach and dead ends for the snappy body, the page's; **the classic body's
+proofs are a check of their own**, run beside `review.sh` when a change touches the kit's physics, `play.ts`, `reach.ts` or a level
+(about two minutes alone; 32 tests, all passing):
+
+```bash
+cd apps/viking && REACH=classic bun test src/levels/levels.test.ts -t "classic:"
+```
+
+The suite keeps the classic body's sloppy run files for three levels byte for byte (`src/game/runfiles.test.ts`); all seventeen are taken
+as "The sloppy run files" below says.
+
 **The sloppy run files** (seeds 201 to 260 at ±2 and ±4, every level and the encore), when an order says they must stay or be taken
 again: in `apps/viking/tools/review`, for each level, `bun --no-install fresh.ts levels=<id> ks=2,4 seeds=60 first=201
 out=<dir>/fs-<id>.jsonl`, then `md5sum <dir>/fs-*.jsonl` (order 59's `runs.sh` in `~/.cache/claude-scratch-larshansen/o71/bin/` does all

@@ -459,11 +459,14 @@ for (const def of LEVELS) {
  */
 type Reach = ReturnType<typeof joinParts>;
 /**
- * The bodies the searches prove each level for (order 71, ADR 0059): `REACH=snappy,classic` in the environment, both by default.
+ * The bodies the searches prove each level for (order 71, ADR 0059): the snappy one, the page's, in the suite. The classic body's
+ * proofs (its levels and searches are order 70's, unchanged) are a check of their own, in the playbook's list of what a reviewer runs:
+ * `REACH=classic bun test src/levels/levels.test.ts -t "classic:"` (about two minutes; `REACH=snappy,classic` runs both). Both bodies
+ * in the suite took it from 219 to 357 s; the suite keeps the classic body's run files for three levels instead (`game/runfiles.test.ts`).
  * Each body's searches are their own jobs, `${body}:${level}` in `reach`.
  */
 type Body = keyof typeof FEELS;
-const REACH_FEELS = (process.env.REACH ?? "snappy,classic").split(",").filter((f): f is Body => f in FEELS);
+const REACH_FEELS = (process.env.REACH ?? "snappy").split(",").filter((f): f is Body => f in FEELS);
 const reach = new Map<string, Promise<Reach>>();
 /** About how long each level's search takes, for the order they are started in (the costliest first, so none is left alone at the end). */
 const COST: Record<string, number> = { akershus: 16, slottet: 14, gamlebyen: 14, ekeberg: 12, nabolaget: 12, bjorvika: 11, radhuset: 11, akerselva: 11, stortinget: 10, holmenkollen: 9, langkaia: 8, bygdoy: 8, vigelandsparken: 6, korketrekkeren: 6, ostensjovannet: 5, nordmarka: 4 };

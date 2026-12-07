@@ -1,6 +1,7 @@
 # The pictures in docs/games/LEVELS.html (docs/games/shots/<name>.png), each with the address it is taken from,
 # at 1280 x 800, against a built page: `bun tools/pictures.ts http://localhost:5181 [name ...]` takes them again.
-# A third column `wait` takes it with --wait=30000 (a page under ?debug&auto fetches its route after the load event; since order 35 the picture is taken as soon as the page says it has drawn, the wait the most it waits).
+# The two that step the scripted route (`auto`) ask for the classic body (order 71: the route and its moment were made with it; the page
+# plays the snappy body unless told). A third column `wait` takes it with --wait=30000 (a page under ?debug&auto fetches its route after the load event; since order 35 the picture is taken as soon as the page says it has drawn, the wait the most it waits).
 01-langkaia	/viking/?debug&steps=2&level=langkaia&x=2046#langkaia
 02-akershus	/viking/?debug&steps=2&level=akershus&x=1006#akershus
 03-radhuset	/viking/?debug&steps=2&level=radhuset&x=782#radhuset
@@ -17,10 +18,10 @@
 14-ostensjovannet	/viking/?debug&steps=2&level=ostensjovannet&x=1078#ostensjovannet
 15-bjorvika	/viking/?debug&steps=2&level=bjorvika&x=382#bjorvika
 16-gamlebyen	/viking/?debug&steps=2&level=gamlebyen&x=1070#gamlebyen
-16-gamlebyen-dawn	/viking/?debug&auto&steps=6126&level=gamlebyen#gamlebyen	wait
+16-gamlebyen-dawn	/viking/?debug&auto&steps=6126&level=gamlebyen&feel=classic#gamlebyen	wait
 kart	/viking/?debug&told&steps=30&sky=day&cleared=langkaia,akershus,radhuset&x=392#kart
 kart-line2	/viking/?debug&told&steps=30&sky=day&cleared=langkaia,akershus,radhuset,slottet,holmenkollen,akerselva,nordmarka,stortinget,ekeberg,nabolaget&x=792#kart
 kart-end	/viking/?debug&told&steps=30&sky=day&cleared=all&x=1528#kart
-17-encore	/viking/?debug&told&level=encore&auto&steps=450#encore	wait
+17-encore	/viking/?debug&told&level=encore&auto&steps=450&feel=classic#encore	wait
 kart-encore	/viking/?debug&told&steps=30&sky=day&cleared=all&x=1744#kart
 18-jernhaugen	/viking/?debug&told&level=2&bot=keys&steps=620#jernhaugen	wait
