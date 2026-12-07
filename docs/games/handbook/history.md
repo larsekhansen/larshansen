@@ -10,6 +10,20 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 69: ready for him
+
+Order 69, ready for him (`orders/69-ready-for-him.md`; branch `ready-for-him`, not pushed; built on 7 December 2026 and waiting for the
+planner's review; the walk in `apps/viking/tools/review/o69/walk.md`, what was done and its measures in `o69/after.md`). Drawing and docs
+only; no route, box, speed, timing, heart, coin, door, enemy placement or word changed. The whole game walked once more as he will meet it
+on a phone, every place orders 65 to 68 changed among it, each fault marked drawing, play or words, or nobody's; mended by drawing:
+Slottet's chamber under Karl Johan given its back wall (it showed the sky, since before order 63's walk), Rådhuset's tower windows take a
+little of the sky by day (they read as holes), Ekeberg's quarry in beds and joints (it read as a wall of blocks), the two last settling
+order 68's doubts by looking. The cost a frame at every place of the walk against order 63's build (`o69/after.md`, item 4).
+`handbook/while-you-were-away.md` for Lars, start-here pointing to it, `for-lars.md` 530 to 510 lines with no question or decision lost.
+No line of "Next" was this order's to close (its two doubts were order 68's, in `o68/after.md`); the count of orders in the second is now 69.
+
+What it left: `apps/viking/tools/review/o69/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 68: the next look
 
 Order 68, the next look (`orders/68-the-next-look.md`; branch `next-look`, not pushed; built on 6 December 2026 and waiting for the

@@ -785,6 +785,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   over its column since the level was built, under the place's name on its first screen. *Look at the top of a tall thing with the plate
   gone (a stepped picture a few seconds in).*
 
+- **A hole in the map with nothing drawn behind it shows the sky** (found in order 69): Slottet's chamber under the street, down the
+  manhole and out by the grate, had no back since the level was built, so at a phone's size it was a pale hole of sky under Karl Johan;
+  every walk since had passed it on its way. *List the pockets of air under solid ground (`o69/bin/pockets.ts`) and ask what stands
+  behind each.*
+- **A window of one dark tone reads as a hole** (order 69): Rådhuset's tower windows, dark slate glass in a dark frame, were windows at four
+  times and holes at a phone's size. *By day glass takes a little of the sky: a paler pane, a glint.*
+- **Courses of one depth with a joint in each read as a wall** (order 69): Ekeberg's quarry, cut in even beds with a joint in every one,
+  read as masonry on its side. *Rock is beds of uneven depth that wander and pinch out, and a few long joints.*
+- **A glint can be brighter than its material may be** (order 69): the props test holds a material's darkest to lightest under the
+  figures' contrast (38.7); a near-white glint in the glass's ramp took it to 58.8. *Put a glint in the band's lightest tone.*
+- **Three streams of Firefox, a perf run and the sloppy player at once** (order 69): load 11 to 14 on the Pi, about five pictures a minute
+  a stream, so a walk of about 1,750 pictures took some two hours. *Size a walk by that, and start the runs and perf when a stream ends.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

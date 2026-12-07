@@ -14,6 +14,7 @@ This folder holds what the handover does not: what the planner knew and never wr
 | File | What it is for |
 |---|---|
 | [`for-lars.md`](for-lars.md) | The one page for Lars when he is back (order 56): what changed, the questions only he can answer, a walk through the game with a yes or no for each place |
+| [`while-you-were-away.md`](while-you-were-away.md) | What changed in the games from 17 November, as he would see it playing, place by place; what was decided for him and how to undo each; what waits for his word (order 69) |
 | [`start-here.md`](start-here.md) | Ten minutes: what the project is, how it is run, what state it is in, what to do first |
 | [`from-a-phone.md`](from-a-phone.md) | Carrying on from a terminal over ssh (order 59): what to read, the checks and how long they take, the live build's name, looking at a picture with no screen, what is safe to delete |
 | [`conversations.md`](conversations.md) | What Lars said, in his words, and what came of each thing: chosen, not chosen, still open |

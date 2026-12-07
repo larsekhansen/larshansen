@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 6 December 2026: order 68 reviewed, merged and live (PR #116).
+As of 7 December 2026: order 69 reviewed, merged and live (PR #117).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -8,11 +8,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 | | |
 |---|---|
-| Date | 6 December 2026 |
-| Last live | Order 68, the next look, PR #116 (reviewed and merged on 6 December); before it orders 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Date | 7 December 2026 |
+| Last live | Order 69, ready for him, PR #117 (reviewed and merged on 7 December); before it orders 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 22 % used when order 68 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 25 % used when order 69 was reviewed on 7 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
@@ -25,7 +25,7 @@ What is still open, one thing a line: who it waits for (Lars, or nobody: the pla
 in a round), and where it is written. What a later round did is not here; `history.md` has it all.
 
 - Lars: none of it played at speed or on a real phone, no sound heard: [`for-lars.md`](for-lars.md)
-- Lars: every "for Lars to judge" of orders 21 to 66, a place at a time: `for-lars.md`
+- Lars: every "for Lars to judge" of orders 21 to 69, a place at a time: `for-lars.md`
 - Lars: Holmenkollen's kid under the jump, mend or leave: `for-lars.md` 9, `game/faults.test.ts`
 - Lars: Gamle Oslo's first sign, one of three wordings: `o47/after.md`, `for-lars.md`
 - Lars: a line for the opening card (who speaks it): `conversations.md`, `o47/after.md`
@@ -126,7 +126,8 @@ block work: pick the reading that is cheapest to undo, say which you picked, car
   (on its branch, not merged) the palette, warning and reduced-motion tests draw in workers too (`render/workers.ts`, a pool kept for a
   file's tests; their drawing in `render/palette.walk.ts`, `warning.walk.ts`, `reduced.walk.ts`): alone 25.7 to 13.1 s, 10.0 to 5.4 s and
   42.6 to 23.5 s. Order 68's runs, alone the same hour: the branch 218.13 and 211.44 s, `origin/main` 244.61 and 243.28 s, 588 tests
-  (29.2 s less on the means).
+  (29.2 s less on the means). Order 69's, alone the same hour: the branch 213.10 and 214.56 s, `origin/main` 212.14 and 213.39 s, 588
+  tests (1.1 s more on the means).
 - A stepped address cannot show what needs the camera while it steps: the "!" over a thrower, raised
   only for one on the screen (order 63, `lessons.md`); its address in `for-lars.md` is live.
 - `tools/pictures.ts` retakes LEVELS.html's pictures; since order 35 it takes none that comes out blank (`tools/shots.ts` names them).
