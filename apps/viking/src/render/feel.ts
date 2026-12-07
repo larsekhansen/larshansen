@@ -509,7 +509,7 @@ export function createFeel(host: Host) {
    * since when, his fastest since he set off and his speed a step ago; the step of the feather's jump and of a dash's end.
    */
   function still() {
-    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, ran: 0 };
+    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, ran: 0, braked: -99 };
   }
 
   /** The hearts the header shows: while they fill one by one, fewer than he has. */
@@ -576,10 +576,14 @@ export function createFeel(host: Host) {
       if (b.facing !== was.facing && was.vx * was.facing > 0.4 * run) {
         his.skid = "turn";
         his.skidAt = t;
-      } else if (!his.skid && same && along && a < his.lastA - 0.005 && ((his.ran >= LEAST_STEPS + 1 && (a < 0.85 * run || a > run)) || (his.grip ?? 1) < 1)) {
-        // Slowing from a run, or from faster than he runs (a cannon's or the inrun's speed) with no key to keep it; on ice, sliding to a stop.
+      } else if (!his.skid && same && his.braked === t - 1 && (along ? a < his.lastA - 0.005 : a <= 0.2)) {
+        // The second step he slows (or he has stopped): a stop, so a skid. On the first he holds his stride (below): a key let go for a
+        // single step and pressed again (a tap, the scripted players' way to a mark) is no stop, and shows none.
         his.skid = "stop";
         his.skidAt = t;
+      } else if (!his.skid && same && along && a < his.lastA - 0.005 && ((his.ran >= LEAST_STEPS + 1 && (a < 0.85 * run || a > run)) || (his.grip ?? 1) < 1)) {
+        // Slowing from a run, or from faster than he runs (a cannon's or the inrun's speed) with no key to keep it; on ice, sliding to a stop.
+        his.braked = t;
       } else if (his.skid === "stop" && along && a >= his.lastA && a >= 0.85 * run) his.skid = "";
       // (Running on again the way he went: the stop is over at once, or the skid would hold his feet at a run.)
       else if (his.skid && t - his.skidAt >= LEAST_STEPS && (his.skid === "turn" ? along && a > 0.2 : a <= 0.2 || a >= his.lastA)) his.skid = "";
@@ -623,7 +627,8 @@ export function createFeel(host: Host) {
       rose: his.rose,
       feather: now - his.featherAt,
       dashEnd: now - his.dashEnd,
-      jumped: now - his.jumpAt
+      jumped: now - his.jumpAt,
+      braking: his.braked === now && !his.skid
     });
   }
 

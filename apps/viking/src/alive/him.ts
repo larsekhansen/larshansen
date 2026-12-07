@@ -109,6 +109,8 @@ export interface Motion extends HimState {
   feather: number;
   dashEnd: number;
   jumped: number;
+  /** The first step he slows from a run: he holds his stride (a skid follows if he slows on). */
+  braking: boolean;
 }
 
 /** A landing from this high or more shows (the short hop, a stair or a dash's end show none); from `DEEP` it is a deep one. */
@@ -148,7 +150,8 @@ export function motionFrame(b: Body, s: Motion): Frame {
   }
   if (s.skid) return s.skid === "turn" ? MOTION.skidBack : MOTION.skid;
   if (s.grip === 0 && Math.abs(b.vx) > 0.2) return MOTION.crouch;
-  const k = strideFrame(s.trod);
+  // His stride, both feet down, on the first step he slows from a run: a skid comes on the next if it is a stop.
+  const k = s.braking ? 0 : strideFrame(s.trod);
   // Walking is going the way he faces: slid back the other way (a knock), his feet do not run.
   const walking = s.walking && s.own * b.facing > 0;
   if (!s.reduced && s.drop >= LAND.least) {

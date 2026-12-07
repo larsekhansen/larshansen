@@ -120,17 +120,20 @@ describe("his frames in motion (order 73)", () => {
     }
   });
 
-  test(`a stop at a run skids from the first step he slows, ${LEAST_STEPS} steps or more, and never runs his legs while he slows; then he stands`, () => {
+  test(`a stop at a run: his stride on the step he slows, a skid from the next, ${LEAST_STEPS} steps or more, no legs running; then he stands. A tap is no stop`, () => {
     for (const feel of BODIES) {
+      const stride = feel === SNAPPY ? MOTION.lean[0] : HIM.run[0];
       const s = steps(on(feel, 20 * TILE + 5), 50, (i) => (i < 24 ? I({ right: true }) : IDLE));
-      const k = s.findIndex((x, i) => i >= 24 && x.f === MOTION.skid);
-      expect(k).toBe(24);
+      expect(s[24].f).toBe(stride);
+      expect(s[25].f).toBe(MOTION.skid);
       let n = 0;
-      while (s[k + n].f === MOTION.skid) n++;
+      while (s[25 + n].f === MOTION.skid) n++;
       expect(n).toBeGreaterThanOrEqual(LEAST_STEPS);
-      // Slowing, no run frame; after, standing (no pop back into a run).
-      for (let i = 24; i < s.length; i++) expect(isRun(s[i].f)).toBe(false);
-      expect([HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink]).toContain(s[k + n].f);
+      for (let i = 25; i < s.length; i++) expect(isRun(s[i].f)).toBe(false);
+      expect([HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink]).toContain(s[25 + n].f);
+      // The key let go for one step and pressed again: no skid, his run goes on.
+      const tap = steps(on(feel, 20 * TILE + 5), 40, (i) => (i === 24 ? IDLE : I({ right: true })));
+      expect(tap.some((x) => x.f === MOTION.skid)).toBe(false);
     }
   });
 
