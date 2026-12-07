@@ -111,6 +111,8 @@ export interface Motion extends HimState {
   jumped: number;
   /** The first step he slows from a run: he holds his stride (a skid follows if he slows on). */
   braking: boolean;
+  /** He has walked since he landed (his landing is a dip then, never the squash that stands his feet still). */
+  walked: boolean;
 }
 
 /** A landing from this high or more shows (the short hop, a stair or a dash's end show none); from `DEEP` it is a deep one. */
@@ -158,7 +160,7 @@ export function motionFrame(b: Body, s: Motion): Frame {
     const deep = s.drop >= LAND.deep;
     if (walking) {
       if (s.landed < (deep ? DIP_STEPS.high : DIP_STEPS.low)) return (deep && s.landed < 2 ? MOTION.dipDeep : MOTION.dip)[k];
-    } else if (s.landed < (deep ? LAND_STEPS.high : LAND_STEPS.low)) return deep ? HIM.landDeep : HIM.land;
+    } else if (!s.walked && s.landed < (deep ? LAND_STEPS.high : LAND_STEPS.low)) return deep ? HIM.landDeep : HIM.land;
   }
   // The snappy body runs leaning, from its first step (a full run in two): no walk-up it has no time for, and no lean that comes and goes.
   if (walking) return s.pace > 1 ? MOTION.lean[k] : HIM.run[k];
