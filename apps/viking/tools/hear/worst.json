@@ -1,0 +1,4225 @@
+{
+ "note": "Written by `bun tools/hear.ts --worst <runs>` (order 70): each level's loudest moment in the sloppy runs (the record from 2.5 s before it to it), and the encore's loudest effects laid over the band; `--check` and `hear.test.ts` render them again from the real code.",
+ "levels": [
+  {
+   "level": "akerselva",
+   "window": [
+    {
+     "n": 1,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 1,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 3,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 4,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 5,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 6,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 8,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 8,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 12,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 13,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 14,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 14,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 15,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 17,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 19,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 21,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 24,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 26,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 28,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 30,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 33,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 33,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 37,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 38,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 39,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 40,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 41,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 42,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 44,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 44,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 46,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 47,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 48,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 48,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 48,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 49,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 50,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 50,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 51,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 52,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 53,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 54,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 55,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 56,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 57,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 59,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 59,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 61,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 61,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 62,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 62,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 62,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 62,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 63,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 64,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 64,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 65,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 66,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 66,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 67,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 68,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 68,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 69,
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
+    },
+    {
+     "n": 70,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 70,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 70,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 71,
+     "kit": "dash",
+     "by": "kit"
+    },
+    {
+     "n": 72,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 73,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 73,
+     "kit": "coin",
+     "note": 2,
+     "by": "kit"
+    },
+    {
+     "n": 74,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 74,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 75,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 76,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 77,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 78,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 79,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 81,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 81,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 83,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 84,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 86,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 88,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 89,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 90,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 90,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 92,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 95,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 96,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 96,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 97,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 99,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 101,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 104,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 106,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 108,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 108,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 110,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 110,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 110,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 112,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 112,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 114,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 115,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 116,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 117,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 118,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 119,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 121,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 121,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 122,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 123,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 124,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 124,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 125,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 126,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 127,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 128,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 130,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 130,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 130,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 132,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 132,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 132,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 133,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 134,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 134,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 135,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 135,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 136,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 138,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 139,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 139,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 139,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 141,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 141,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 141,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 141,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 143,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 143,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 144,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 144,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 145,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 146,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 146,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 146,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 147,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 148,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 148,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 148,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "leave",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.1324463039636612
+  },
+  {
+   "level": "akershus",
+   "window": [
+    {
+     "n": 6,
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
+    },
+    {
+     "n": 18,
+     "kit": "coin",
+     "note": 2,
+     "by": "kit"
+    },
+    {
+     "n": 57,
+     "kit": "flag",
+     "by": "kit"
+    },
+    {
+     "n": 61,
+     "voice": "thud",
+     "by": "feel"
+    },
+    {
+     "n": 67,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 81,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 86,
+     "kit": "door",
+     "by": "kit"
+    },
+    {
+     "n": 93,
+     "voice": "tick",
+     "by": "feel"
+    },
+    {
+     "n": 106,
+     "kit": "cannon",
+     "by": "kit"
+    },
+    {
+     "n": 121,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 131,
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
+    },
+    {
+     "n": 150,
+     "voice": "thud",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "kit": "door",
+     "by": "kit"
+    }
+   ],
+   "peak": 0.08700475841760635
+  },
+  {
+   "level": "bjorvika",
+   "window": [
+    {
+     "n": 54,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 61,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 63,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 71,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 71,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 91,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 150,
+     "voice": "hurt",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "splash",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.06846414506435394
+  },
+  {
+   "level": "bygdoy",
+   "window": [
+    {
+     "n": 0,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 5,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 15,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 20,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 25,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 30,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 40,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 45,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 50,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 55,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 60,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 65,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 70,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 75,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 75,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 80,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 85,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 88,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 94,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 108,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 122,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 126,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 136,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "leave",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.07427599281072617
+  },
+  {
+   "level": "ekeberg",
+   "window": [
+    {
+     "n": 4,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 17,
+     "kit": "coin",
+     "note": 3,
+     "by": "kit"
+    },
+    {
+     "n": 18,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 32,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 46,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 60,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 69,
+     "kit": "flag",
+     "by": "kit"
+    },
+    {
+     "n": 74,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 88,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 102,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 105,
+     "voice": "tick",
+     "by": "feel"
+    },
+    {
+     "n": 111,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 150,
+     "voice": "thud",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    }
+   ],
+   "peak": 0.05877546966075897
+  },
+  {
+   "level": "encore",
+   "window": [
+    {
+     "n": 9,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 9,
+     "parts": [
+      [
+       "t",
+       "square",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 9,
+     "parts": [
+      [
+       "t",
+       "square",
+       739.9888454232688,
+       739.9888454232688,
+       0.22166666666666665,
+       0.045,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 23,
+     "parts": [
+      [
+       "t",
+       "sine",
+       130,
+       45,
+       0.16,
+       0.22,
+       0.25
+      ],
+      [
+       "n",
+       1500,
+       200,
+       0.02,
+       0.06,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 23,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 23,
+     "parts": [
+      [
+       "t",
+       "square",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 23,
+     "parts": [
+      [
+       "t",
+       "sawtooth",
+       146.8323839587038,
+       146.8323839587038,
+       0.32,
+       0.035,
+       0.25
+      ],
+      [
+       "t",
+       "sawtooth",
+       220.2485759380557,
+       220.2485759380557,
+       0.32,
+       0.03,
+       0.25
+      ],
+      [
+       "t",
+       "square",
+       293.6647679174076,
+       293.6647679174076,
+       0.32,
+       0.015,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 23,
+     "parts": [
+      [
+       "t",
+       "square",
+       659.2551138257398,
+       659.2551138257398,
+       0.4433333333333333,
+       0.045,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 37,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 37,
+     "parts": [
+      [
+       "t",
+       "square",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 51,
+     "parts": [
+      [
+       "t",
+       "sine",
+       130,
+       45,
+       0.16,
+       0.22,
+       0.25
+      ],
+      [
+       "n",
+       1500,
+       200,
+       0.02,
+       0.06,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 51,
+     "parts": [
+      [
+       "n",
+       3200,
+       1400,
+       0.1,
+       0.1,
+       0.25
+      ],
+      [
+       "n",
+       3200,
+       1400,
+       0.08,
+       0.07,
+       0.262
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 51,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 51,
+     "parts": [
+      [
+       "t",
+       "square",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 51,
+     "parts": [
+      [
+       "t",
+       "sawtooth",
+       146.8323839587038,
+       146.8323839587038,
+       0.32,
+       0.035,
+       0.25
+      ],
+      [
+       "t",
+       "sawtooth",
+       220.2485759380557,
+       220.2485759380557,
+       0.32,
+       0.03,
+       0.25
+      ],
+      [
+       "t",
+       "square",
+       293.6647679174076,
+       293.6647679174076,
+       0.32,
+       0.015,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 51,
+     "parts": [
+      [
+       "t",
+       "square",
+       554.3652619537442,
+       554.3652619537442,
+       0.4433333333333333,
+       0.045,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 65,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 65,
+     "parts": [
+      [
+       "t",
+       "square",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       73.4161919793519,
+       73.4161919793519,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 65,
+     "parts": [
+      [
+       "t",
+       "sawtooth",
+       146.8323839587038,
+       146.8323839587038,
+       0.11,
+       0.035,
+       0.25
+      ],
+      [
+       "t",
+       "sawtooth",
+       220.2485759380557,
+       220.2485759380557,
+       0.11,
+       0.03,
+       0.25
+      ],
+      [
+       "t",
+       "square",
+       293.6647679174076,
+       293.6647679174076,
+       0.11,
+       0.015,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 79,
+     "parts": [
+      [
+       "t",
+       "sine",
+       130,
+       45,
+       0.16,
+       0.22,
+       0.25
+      ],
+      [
+       "n",
+       1500,
+       200,
+       0.02,
+       0.06,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 79,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 79,
+     "parts": [
+      [
+       "t",
+       "square",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 79,
+     "parts": [
+      [
+       "t",
+       "sawtooth",
+       164.81377845643496,
+       164.81377845643496,
+       0.32,
+       0.035,
+       0.25
+      ],
+      [
+       "t",
+       "sawtooth",
+       247.22066768465243,
+       247.22066768465243,
+       0.32,
+       0.03,
+       0.25
+      ],
+      [
+       "t",
+       "square",
+       329.6275569128699,
+       329.6275569128699,
+       0.32,
+       0.015,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 79,
+     "parts": [
+      [
+       "t",
+       "square",
+       493.8833012561241,
+       493.8833012561241,
+       0.4433333333333333,
+       0.045,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 90,
+     "voice": "growl",
+     "by": "feel"
+    },
+    {
+     "n": 93,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 93,
+     "parts": [
+      [
+       "t",
+       "square",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 107,
+     "parts": [
+      [
+       "t",
+       "sine",
+       130,
+       45,
+       0.16,
+       0.22,
+       0.25
+      ],
+      [
+       "n",
+       1500,
+       200,
+       0.02,
+       0.06,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 107,
+     "parts": [
+      [
+       "n",
+       3200,
+       1400,
+       0.1,
+       0.1,
+       0.25
+      ],
+      [
+       "n",
+       3200,
+       1400,
+       0.08,
+       0.07,
+       0.262
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 107,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 107,
+     "parts": [
+      [
+       "t",
+       "square",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 107,
+     "parts": [
+      [
+       "t",
+       "sawtooth",
+       164.81377845643496,
+       164.81377845643496,
+       0.32,
+       0.035,
+       0.25
+      ],
+      [
+       "t",
+       "sawtooth",
+       247.22066768465243,
+       247.22066768465243,
+       0.32,
+       0.03,
+       0.25
+      ],
+      [
+       "t",
+       "square",
+       329.6275569128699,
+       329.6275569128699,
+       0.32,
+       0.015,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 107,
+     "parts": [
+      [
+       "t",
+       "square",
+       554.3652619537442,
+       554.3652619537442,
+       0.22166666666666665,
+       0.045,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 121,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 121,
+     "parts": [
+      [
+       "t",
+       "square",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 121,
+     "parts": [
+      [
+       "t",
+       "square",
+       493.8833012561241,
+       493.8833012561241,
+       0.22166666666666665,
+       0.045,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 135,
+     "parts": [
+      [
+       "t",
+       "sine",
+       130,
+       45,
+       0.16,
+       0.22,
+       0.25
+      ],
+      [
+       "n",
+       1500,
+       200,
+       0.02,
+       0.06,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 135,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 135,
+     "parts": [
+      [
+       "t",
+       "square",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 135,
+     "parts": [
+      [
+       "t",
+       "sawtooth",
+       164.81377845643496,
+       164.81377845643496,
+       0.32,
+       0.035,
+       0.25
+      ],
+      [
+       "t",
+       "sawtooth",
+       247.22066768465243,
+       247.22066768465243,
+       0.32,
+       0.03,
+       0.25
+      ],
+      [
+       "t",
+       "square",
+       329.6275569128699,
+       329.6275569128699,
+       0.32,
+       0.015,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 135,
+     "parts": [
+      [
+       "t",
+       "square",
+       415.3046975799451,
+       415.3046975799451,
+       0.8866666666666666,
+       0.045,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 141,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 149,
+     "parts": [
+      [
+       "n",
+       11000,
+       7000,
+       0.03,
+       0.04,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 149,
+     "parts": [
+      [
+       "t",
+       "square",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.04,
+       0.25
+      ],
+      [
+       "t",
+       "triangle",
+       82.40688922821748,
+       82.40688922821748,
+       0.12,
+       0.07,
+       0.25
+      ]
+     ],
+     "by": "tune"
+    },
+    {
+     "n": 150,
+     "kit": "cannon",
+     "by": "kit"
+    }
+   ],
+   "peak": 0.07817265391349792
+  },
+  {
+   "level": "gamlebyen",
+   "window": [
+    {
+     "n": 12,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 18,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 32,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 33,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 64,
+     "voice": "bossHit",
+     "by": "feel"
+    },
+    {
+     "n": 106,
+     "voice": "dud",
+     "by": "feel"
+    },
+    {
+     "n": 114,
+     "kit": "fanfare",
+     "by": "kit"
+    },
+    {
+     "n": 150,
+     "voice": "thud",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.05932770296931267
+  },
+  {
+   "level": "holmenkollen",
+   "window": [
+    {
+     "n": 10,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 24,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 38,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 56,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 83,
+     "kit": "flag",
+     "by": "kit"
+    },
+    {
+     "n": 89,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 95,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 109,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 119,
+     "voice": "tick",
+     "by": "feel"
+    },
+    {
+     "n": 120,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 130,
+     "kit": "door",
+     "by": "kit"
+    },
+    {
+     "n": 150,
+     "kit": "cannon",
+     "by": "kit"
+    }
+   ],
+   "peak": 0.060682158917188644
+  },
+  {
+   "level": "korketrekkeren",
+   "window": [
+    {
+     "n": 9,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 15,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 29,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 43,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 57,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 71,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 76,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 150,
+     "voice": "hurt",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "lifeLost",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "pit",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.060652799904346466
+  },
+  {
+   "level": "langkaia",
+   "window": [
+    {
+     "n": 0,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 0,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 0,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 0,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 2,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 2,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 2,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 2,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 5,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 5,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 5,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 5,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 7,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 7,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 7,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 7,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 10,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 12,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 12,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 12,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 12,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 15,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 15,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 15,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 15,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 17,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 17,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 17,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 17,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 20,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 20,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 20,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 20,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 22,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 22,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 22,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 22,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 27,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 27,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 27,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 27,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 27,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 27,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 30,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 30,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 30,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 30,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 32,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 32,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 32,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 32,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 41,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 41,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 41,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 41,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 43,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 46,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 52,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 52,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 52,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 52,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 52,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 52,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 63,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 63,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 63,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 63,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 66,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 74,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 74,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 74,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 74,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 79,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 89,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 89,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 89,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 89,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 89,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 89,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 104,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 113,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 127,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 127,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 127,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 127,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 130,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 130,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 130,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 130,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 132,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 132,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 132,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 132,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 135,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 135,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 135,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 135,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 142,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 142,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 142,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 142,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 145,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 145,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 145,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 145,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 147,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 147,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 147,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 147,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.1489909142255783
+  },
+  {
+   "level": "nabolaget",
+   "window": [
+    {
+     "n": 4,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 8,
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
+    },
+    {
+     "n": 18,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 24,
+     "kit": "coin",
+     "note": 2,
+     "by": "kit"
+    },
+    {
+     "n": 32,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 48,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 62,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 75,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 91,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 130,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 144,
+     "kit": "flag",
+     "by": "kit"
+    },
+    {
+     "n": 150,
+     "voice": "thud",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
+    }
+   ],
+   "peak": 0.067625030875206
+  },
+  {
+   "level": "nordmarka",
+   "window": [
+    {
+     "n": 90,
+     "voice": "growl",
+     "by": "feel"
+    },
+    {
+     "n": 94,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 149,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 150,
+     "voice": "hurt",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "lifeLost",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "kit": "cannon",
+     "by": "kit"
+    }
+   ],
+   "peak": 0.08032942563295364
+  },
+  {
+   "level": "ostensjovannet",
+   "window": [
+    {
+     "n": 11,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 15,
+     "voice": "tick",
+     "by": "feel"
+    },
+    {
+     "n": 25,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 39,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 47,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 48,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 63,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 74,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 90,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 96,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 112,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 116,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 150,
+     "voice": "hurt",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "splash",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.06846414506435394
+  },
+  {
+   "level": "radhuset",
+   "window": [
+    {
+     "n": 11,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 32,
+     "voice": "rattle",
+     "by": "feel"
+    },
+    {
+     "n": 43,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 43,
+     "kit": "bell",
+     "note": 2,
+     "by": "kit"
+    },
+    {
+     "n": 48,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 49,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 92,
+     "voice": "crumble",
+     "by": "feel"
+    },
+    {
+     "n": 115,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 118,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 132,
+     "voice": "rattle",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "thud",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "kit": "bell",
+     "note": 3,
+     "by": "kit"
+    }
+   ],
+   "peak": 0.0699080377817154
+  },
+  {
+   "level": "slottet",
+   "window": [
+    {
+     "n": 24,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 38,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 54,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 54,
+     "kit": "bell",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 64,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 76,
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
+    },
+    {
+     "n": 95,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 95,
+     "kit": "bell",
+     "note": 1,
+     "by": "kit"
+    },
+    {
+     "n": 113,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 149,
+     "voice": "thud",
+     "by": "feel"
+    },
+    {
+     "n": 149,
+     "kit": "bell",
+     "note": 2,
+     "by": "kit"
+    },
+    {
+     "n": 150,
+     "kit": "jump",
+     "by": "scene"
+    }
+   ],
+   "peak": 0.06570050865411758
+  },
+  {
+   "level": "stortinget",
+   "window": [
+    {
+     "n": 10,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 17,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 33,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 34,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 49,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 82,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 102,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 105,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 150,
+     "voice": "thud",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "leave",
+     "by": "feel"
+    }
+   ],
+   "peak": 0.05609646439552307
+  },
+  {
+   "level": "vigelandsparken",
+   "window": [
+    {
+     "n": 26,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 37,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 42,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 46,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 70,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 72,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 102,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 108,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 114,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
+    },
+    {
+     "n": 122,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 134,
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
+    },
+    {
+     "n": 136,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 150,
+     "kit": "step",
+     "by": "scene"
+    }
+   ],
+   "peak": 0.0598040372133255
+  }
+ ],
+ "encore": {
+  "group": [
+   {
+    "n": 0,
+    "kit": "jump",
+    "by": "scene"
+   },
+   {
+    "n": 2,
+    "voice": "hurt",
+    "by": "feel"
+   },
+   {
+    "n": 2,
+    "kit": "cannon",
+    "by": "kit"
+   }
+  ],
+  "bar": 7,
+  "peak": 0.10521924123167992,
+  "effects": 0.06798667460680008,
+  "tune": 0.044969167560338974,
+  "seed": 203,
+  "k": 4
+ },
+ "detail": [
+  {
+   "level": "akerselva",
+   "runs": 20,
+   "moment": {
+    "level": "akerselva",
+    "seed": 206,
+    "k": 4,
+    "at": 78.49265306122449,
+    "peak": 0.1324463039636612,
+    "parts": [
+     {
+      "name": "page arrive",
+      "at": 78.48333333333333,
+      "value": 0.02949348666508047,
+      "peak": 0.03204637169347983
+     },
+     {
+      "name": "page arrive",
+      "at": 78.48333333333333,
+      "value": 0.02949348666508047,
+      "peak": 0.03204637169347983
+     },
+     {
+      "name": "page arrive",
+      "at": 78.48333333333333,
+      "value": 0.02949348666508047,
+      "peak": 0.03204637169347983
+     },
+     {
+      "name": "page arrive",
+      "at": 78.48333333333333,
+      "value": 0.02949348666508047,
+      "peak": 0.03204637169347983
+     },
+     {
+      "name": "page leave",
+      "at": 78.48333333333333,
+      "value": 0.014925157535258646,
+      "peak": 0.016578901703395925
+     },
+     {
+      "name": "page arrive",
+      "at": 78.45,
+      "value": -0.0004831100214519865,
+      "peak": 0.032046371693486266
+     },
+     {
+      "name": "page arrive",
+      "at": 78.45,
+      "value": -0.0004831100214519865,
+      "peak": 0.032046371693486266
+     },
+     {
+      "name": "page arrive",
+      "at": 78.45,
+      "value": -0.0004831100214519865,
+      "peak": 0.032046371693486266
+     },
+     {
+      "name": "page arrive",
+      "at": 78.41666666666667,
+      "value": 0.0002663781667277158,
+      "peak": 0.032046371693486266
+     },
+     {
+      "name": "page arrive",
+      "at": 78.41666666666667,
+      "value": 0.0002663781667277158,
+      "peak": 0.032046371693486266
+     },
+     {
+      "name": "page arrive",
+      "at": 78.41666666666667,
+      "value": 0.0002663781667277158,
+      "peak": 0.032046371693486266
+     },
+     {
+      "name": "page arrive",
+      "at": 78.43333333333334,
+      "value": 0.00021348974398843006,
+      "peak": 0.03204637169348629
+     },
+     {
+      "name": "page arrive",
+      "at": 78.38333333333334,
+      "value": -0.000016983981316122627,
+      "peak": 0.0320463716934867
+     },
+     {
+      "name": "page arrive",
+      "at": 78.38333333333334,
+      "value": -0.000016983981316122627,
+      "peak": 0.0320463716934867
+     },
+     {
+      "name": "page arrive",
+      "at": 78.36666666666666,
+      "value": 0.000009528469044079685,
+      "peak": 0.032046371693478945
+     },
+     {
+      "name": "page arrive",
+      "at": 78.36666666666666,
+      "value": 0.000009528469044079685,
+      "peak": 0.032046371693478945
+     },
+     {
+      "name": "page arrive",
+      "at": 78.4,
+      "value": -0.000001182837907657785,
+      "peak": 0.03204637169348632
+     },
+     {
+      "name": "page arrive",
+      "at": 78.33333333333333,
+      "value": -2.9757335722569073e-21,
+      "peak": 0.005939548199996099
+     },
+     {
+      "name": "page arrive",
+      "at": 78.33333333333333,
+      "value": -2.9757335722569073e-21,
+      "peak": 0.005939548199996099
+     },
+     {
+      "name": "page arrive",
+      "at": 78.33333333333333,
+      "value": -2.9757335722569073e-21,
+      "peak": 0.005939548199996099
+     },
+     {
+      "name": "page arrive",
+      "at": 78.33333333333333,
+      "value": -2.9757335722569073e-21,
+      "peak": 0.005939548199996099
+     },
+     {
+      "name": "page arrive",
+      "at": 78.3,
+      "value": -2.4539085912621464e-29,
+      "peak": 0.0059395481999963565
+     },
+     {
+      "name": "page arrive",
+      "at": 78.3,
+      "value": -2.4539085912621464e-29,
+      "peak": 0.0059395481999963565
+     },
+     {
+      "name": "page arrive",
+      "at": 78.3,
+      "value": -2.4539085912621464e-29,
+      "peak": 0.0059395481999963565
+     }
+    ],
+    "bound": 0.5708976861991101
+   },
+   "seeds": [
+    0.11238974332809448,
+    0.1280587911605835
+   ],
+   "inWindow": 2.509319727891153
+  },
+  {
+   "level": "akershus",
+   "runs": 20,
+   "moment": {
+    "level": "akershus",
+    "seed": 203,
+    "k": 2,
+    "at": 39.14498866213152,
+    "peak": 0.0870034322142601,
+    "parts": [
+     {
+      "name": "page thud",
+      "at": 39.13333333333333,
+      "value": 0.04485481624782978,
+      "peak": 0.05516019215063384
+     },
+     {
+      "name": "kit door",
+      "at": 39.13333333333333,
+      "value": 0.04214861772922132,
+      "peak": 0.048112980141166134
+     }
+    ],
+    "bound": 0.10327317229179997
+   },
+   "seeds": [
+    0.07520607858896255,
+    0.08700475841760635
+   ],
+   "inWindow": 2.5116553287981844
+  },
+  {
+   "level": "bjorvika",
+   "runs": 20,
+   "moment": {
+    "level": "bjorvika",
+    "seed": 207,
+    "k": 2,
+    "at": 90.4854648526077,
+    "peak": 0.056467726826667786,
+    "parts": [
+     {
+      "name": "page splash",
+      "at": 90.48333333333333,
+      "value": 0.041910675935882075,
+      "peak": 0.041910675935882075
+     },
+     {
+      "name": "page hurt",
+      "at": 90.48333333333333,
+      "value": 0.014557049507794892,
+      "peak": 0.029419501562480112
+     }
+    ],
+    "bound": 0.07133017749836218
+   },
+   "seeds": [
+    0.041906699538230896,
+    0.06846414506435394
+   ],
+   "inWindow": 2.5021315192743714
+  },
+  {
+   "level": "bygdoy",
+   "runs": 20,
+   "moment": {
+    "level": "bygdoy",
+    "seed": 206,
+    "k": 4,
+    "at": 56.70934240362812,
+    "peak": 0.07427599281072617,
+    "parts": [
+     {
+      "name": "page arrive",
+      "at": 56.7,
+      "value": 0.029359208180220767,
+      "peak": 0.03204637169349561
+     },
+     {
+      "name": "page arrive",
+      "at": 56.7,
+      "value": 0.029359208180220767,
+      "peak": 0.03204637169349561
+     },
+     {
+      "name": "page leave",
+      "at": 56.7,
+      "value": 0.01537809782465519,
+      "peak": 0.01657890170340857
+     },
+     {
+      "name": "page leave",
+      "at": 56.46666666666667,
+      "value": 0.00017947787334918815,
+      "peak": 0.01659105166805702
+     }
+    ],
+    "bound": 0.09726269675845682
+   },
+   "seeds": [
+    0.06409165263175964,
+    0.07246135175228119
+   ],
+   "inWindow": 2.509342403628118
+  },
+  {
+   "level": "ekeberg",
+   "runs": 20,
+   "moment": {
+    "level": "ekeberg",
+    "seed": 203,
+    "k": 2,
+    "at": 21.395283446712018,
+    "peak": 0.05877546966075897,
+    "parts": [
+     {
+      "name": "page thud",
+      "at": 21.383333333333333,
+      "value": 0.04329177381988791,
+      "peak": 0.055160192150630824
+     },
+     {
+      "name": "kit coin 0",
+      "at": 21.383333333333333,
+      "value": 0.015483693816494039,
+      "peak": 0.024457348077276123
+     }
+    ],
+    "bound": 0.07961754022790694
+   },
+   "seeds": [
+    0.055286284536123276,
+    0.05850306898355484
+   ],
+   "inWindow": 2.511950113378685
+  },
+  {
+   "level": "encore",
+   "runs": 20,
+   "moment": {
+    "level": "encore",
+    "seed": 206,
+    "k": 4,
+    "at": 7.543424036281179,
+    "peak": 0.07817098498344421,
+    "parts": [
+     {
+      "name": "kit cannon",
+      "at": 7.533333333333333,
+      "value": 0.052121687889659346,
+      "peak": 0.06760562281957905
+     },
+     {
+      "name": "tune",
+      "at": 7.283333333333333,
+      "value": 0.027546860303333823,
+      "peak": 0.030941490224221713
+     },
+     {
+      "name": "tune",
+      "at": 7.283333333333333,
+      "value": -0.010084692645183666,
+      "peak": 0.013918342455215529
+     },
+     {
+      "name": "tune",
+      "at": 7.283333333333333,
+      "value": 0.005286083846306755,
+      "peak": 0.006114080351700458
+     },
+     {
+      "name": "tune",
+      "at": 7.283333333333333,
+      "value": 0.0030515584346468,
+      "peak": 0.010318776001164529
+     },
+     {
+      "name": "tune",
+      "at": 7.283333333333333,
+      "value": 0.00024948649853425505,
+      "peak": 0.005293977131920171
+     }
+    ],
+    "bound": 0.13419228898380145
+   },
+   "seeds": [
+    0.06452486664056778,
+    0.07817265391349792
+   ],
+   "inWindow": 2.5100907029478456
+  },
+  {
+   "level": "gamlebyen",
+   "runs": 20,
+   "moment": {
+    "level": "gamlebyen",
+    "seed": 203,
+    "k": 2,
+    "at": 103.47827664399092,
+    "peak": 0.05907000973820686,
+    "parts": [
+     {
+      "name": "page thud",
+      "at": 103.46666666666667,
+      "value": 0.04474725655989309,
+      "peak": 0.05516019215062821
+     },
+     {
+      "name": "kit fanfare",
+      "at": 102.86666666666666,
+      "value": 0.014322752852742978,
+      "peak": 0.031576659663973605
+     }
+    ],
+    "bound": 0.0867368518146018
+   },
+   "seeds": [
+    0.05432085692882538,
+    0.05932770296931267
+   ],
+   "inWindow": 2.5116099773242553
+  },
+  {
+   "level": "holmenkollen",
+   "runs": 20,
+   "moment": {
+    "level": "holmenkollen",
+    "seed": 205,
+    "k": 2,
+    "at": 20.898072562358276,
+    "peak": 0.060682158917188644,
+    "parts": [
+     {
+      "name": "kit cannon",
+      "at": 20.883333333333333,
+      "value": -0.0606821582681404,
+      "peak": 0.07194907720889177
+     },
+     {
+      "name": "kit door",
+      "at": 20.55,
+      "value": -3.142645275953444e-149,
+      "peak": 0.0049246610069717655
+     }
+    ],
+    "bound": 0.07687373821586353
+   },
+   "seeds": [
+    0.04521804302930832,
+    0.05981609225273132
+   ],
+   "inWindow": 2.5147392290249435
+  },
+  {
+   "level": "korketrekkeren",
+   "runs": 20,
+   "moment": {
+    "level": "korketrekkeren",
+    "seed": 209,
+    "k": 4,
+    "at": 45.89265306122449,
+    "peak": 0.04495354741811752,
+    "parts": [
+     {
+      "name": "page lifeLost",
+      "at": 45.88333333333333,
+      "value": -0.02514328229996478,
+      "peak": 0.025882442571907006
+     },
+     {
+      "name": "page hurt",
+      "at": 45.88333333333333,
+      "value": -0.009965592702474997,
+      "peak": 0.02624109995639485
+     },
+     {
+      "name": "page pit",
+      "at": 45.88333333333333,
+      "value": -0.009844671204812874,
+      "peak": 0.03152413544115573
+     }
+    ],
+    "bound": 0.08364767796945759
+   },
+   "seeds": [
+    0.04545282572507858,
+    0.060652799904346466
+   ],
+   "inWindow": 2.5093197278911603
+  },
+  {
+   "level": "langkaia",
+   "runs": 20,
+   "moment": {
+    "level": "langkaia",
+    "seed": 206,
+    "k": 4,
+    "at": 53.226009070294786,
+    "peak": 0.1489909142255783,
+    "parts": [
+     {
+      "name": "page arrive",
+      "at": 53.21666666666667,
+      "value": 0.02935920818022097,
+      "peak": 0.032046371693495466
+     },
+     {
+      "name": "page arrive",
+      "at": 53.21666666666667,
+      "value": 0.02935920818022097,
+      "peak": 0.032046371693495466
+     },
+     {
+      "name": "page arrive",
+      "at": 53.21666666666667,
+      "value": 0.02935920818022097,
+      "peak": 0.032046371693495466
+     },
+     {
+      "name": "page arrive",
+      "at": 53.21666666666667,
+      "value": 0.02935920818022097,
+      "peak": 0.032046371693495466
+     },
+     {
+      "name": "page leave",
+      "at": 53.21666666666667,
+      "value": 0.01537809782465519,
+      "peak": 0.01657890170340857
+     },
+     {
+      "name": "page leave",
+      "at": 53.21666666666667,
+      "value": 0.01537809782465519,
+      "peak": 0.01657890170340857
+     },
+     {
+      "name": "page arrive",
+      "at": 53.166666666666664,
+      "value": 0.00019947845737454216,
+      "peak": 0.032046371693491865
+     },
+     {
+      "name": "page arrive",
+      "at": 53.166666666666664,
+      "value": 0.00019947845737454216,
+      "peak": 0.032046371693491865
+     },
+     {
+      "name": "page arrive",
+      "at": 53.166666666666664,
+      "value": 0.00019947845737454216,
+      "peak": 0.032046371693491865
+     },
+     {
+      "name": "page arrive",
+      "at": 53.166666666666664,
+      "value": 0.00019947845737454216,
+      "peak": 0.032046371693491865
+     },
+     {
+      "name": "page arrive",
+      "at": 53.13333333333333,
+      "value": -4.923272688281481e-9,
+      "peak": 0.032046371693495175
+     },
+     {
+      "name": "page arrive",
+      "at": 53.13333333333333,
+      "value": -4.923272688281481e-9,
+      "peak": 0.032046371693495175
+     },
+     {
+      "name": "page arrive",
+      "at": 53.13333333333333,
+      "value": -4.923272688281481e-9,
+      "peak": 0.032046371693495175
+     },
+     {
+      "name": "page arrive",
+      "at": 53.13333333333333,
+      "value": -4.923272688281481e-9,
+      "peak": 0.032046371693495175
+     },
+     {
+      "name": "page arrive",
+      "at": 53.083333333333336,
+      "value": -3.142535191110006e-17,
+      "peak": 0.005939548199999684
+     },
+     {
+      "name": "page arrive",
+      "at": 53.083333333333336,
+      "value": -3.142535191110006e-17,
+      "peak": 0.005939548199999684
+     },
+     {
+      "name": "page arrive",
+      "at": 53.083333333333336,
+      "value": -3.142535191110006e-17,
+      "peak": 0.005939548199999684
+     },
+     {
+      "name": "page arrive",
+      "at": 53.083333333333336,
+      "value": -3.142535191110006e-17,
+      "peak": 0.005939548199999684
+     }
+    ],
+    "bound": 0.4414724565287459
+   },
+   "seeds": [
+    0.1285323053598404,
+    0.14542871713638306
+   ],
+   "inWindow": 2.509342403628118
+  },
+  {
+   "level": "nabolaget",
+   "runs": 20,
+   "moment": {
+    "level": "nabolaget",
+    "seed": 210,
+    "k": 2,
+    "at": 29.49140589569161,
+    "peak": 0.067625030875206,
+    "parts": [
+     {
+      "name": "page thud",
+      "at": 29.483333333333334,
+      "value": -0.03859742399790032,
+      "peak": 0.048064641023576174
+     },
+     {
+      "name": "kit coin 1",
+      "at": 29.483333333333334,
+      "value": -0.023950682722337018,
+      "peak": 0.024611249266264998
+     },
+     {
+      "name": "kit flag",
+      "at": 29.383333333333333,
+      "value": -0.005076923592262085,
+      "peak": 0.026060776724132186
+     }
+    ],
+    "bound": 0.09873666701397335
+   },
+   "seeds": [
+    0.060158394277095795,
+    0.06735864281654358
+   ],
+   "inWindow": 2.508072562358276
+  },
+  {
+   "level": "nordmarka",
+   "runs": 20,
+   "moment": {
+    "level": "nordmarka",
+    "seed": 202,
+    "k": 4,
+    "at": 82.56070294784581,
+    "peak": 0.07690559327602386,
+    "parts": [
+     {
+      "name": "kit cannon",
+      "at": 82.55,
+      "value": 0.05152193812667178,
+      "peak": 0.06943944874246781
+     },
+     {
+      "name": "page lifeLost",
+      "at": 82.55,
+      "value": 0.01435042221280432,
+      "peak": 0.025882442571888698
+     },
+     {
+      "name": "page hurt",
+      "at": 82.55,
+      "value": 0.01422431497547508,
+      "peak": 0.025200861637026895
+     },
+     {
+      "name": "kit jump",
+      "at": 82.53333333333333,
+      "value": -0.003191081819124795,
+      "peak": 0.015154774612829257
+     }
+    ],
+    "bound": 0.13567752756421267
+   },
+   "seeds": [
+    0.0676630511879921,
+    0.08032942563295364
+   ],
+   "inWindow": 2.5107029478458145
+  },
+  {
+   "level": "ostensjovannet",
+   "runs": 20,
+   "moment": {
+    "level": "ostensjovannet",
+    "seed": 205,
+    "k": 4,
+    "at": 20.201043083900228,
+    "peak": 0.05525485426187515,
+    "parts": [
+     {
+      "name": "page splash",
+      "at": 20.2,
+      "value": 0.04166506121319239,
+      "peak": 0.04166506121319239
+     },
+     {
+      "name": "page hurt",
+      "at": 20.2,
+      "value": 0.01358979224983533,
+      "peak": 0.029015546823590928
+     }
+    ],
+    "bound": 0.07068060803678332
+   },
+   "seeds": [
+    0.041906699538230896,
+    0.06846414506435394
+   ],
+   "inWindow": 2.5010430839002282
+  },
+  {
+   "level": "radhuset",
+   "runs": 20,
+   "moment": {
+    "level": "radhuset",
+    "seed": 206,
+    "k": 2,
+    "at": 38.960839002267576,
+    "peak": 0.0699080377817154,
+    "parts": [
+     {
+      "name": "page thud",
+      "at": 38.95,
+      "value": 0.03811429527104781,
+      "peak": 0.04813634913753294
+     },
+     {
+      "name": "kit bell 3",
+      "at": 38.95,
+      "value": 0.03179374440423092,
+      "peak": 0.044297904721413685
+     }
+    ],
+    "bound": 0.09243425385894663
+   },
+   "seeds": [
+    0.06490917503833771,
+    0.06970307230949402
+   ],
+   "inWindow": 2.5108390022675735
+  },
+  {
+   "level": "slottet",
+   "runs": 20,
+   "moment": {
+    "level": "slottet",
+    "seed": 210,
+    "k": 2,
+    "at": 26.45981859410431,
+    "peak": 0.065516896545887,
+    "parts": [
+     {
+      "name": "kit bell 2",
+      "at": 26.433333333333334,
+      "value": -0.03217643210931199,
+      "peak": 0.04415239949927416
+     },
+     {
+      "name": "page thud",
+      "at": 26.433333333333334,
+      "value": -0.020820965017986626,
+      "peak": 0.048064641023576056
+     },
+     {
+      "name": "kit jump",
+      "at": 26.45,
+      "value": -0.01251949678192265,
+      "peak": 0.015154774612826093
+     }
+    ],
+    "bound": 0.1073718151356763
+   },
+   "seeds": [
+    0.06404617428779602,
+    0.06570050865411758
+   ],
+   "inWindow": 2.50981859410431
+  },
+  {
+   "level": "stortinget",
+   "runs": 20,
+   "moment": {
+    "level": "stortinget",
+    "seed": 209,
+    "k": 2,
+    "at": 24.26049886621315,
+    "peak": 0.05391055718064308,
+    "parts": [
+     {
+      "name": "page thud",
+      "at": 24.25,
+      "value": 0.03224296025999227,
+      "peak": 0.05382497787396863
+     },
+     {
+      "name": "page leave",
+      "at": 24.25,
+      "value": 0.014654810815353884,
+      "peak": 0.016578901703402246
+     },
+     {
+      "name": "page arrive",
+      "at": 24.25,
+      "value": 0.007012784729814927,
+      "peak": 0.03490933914964497
+     }
+    ],
+    "bound": 0.10531321872701585
+   },
+   "seeds": [
+    0.05012306571006775,
+    0.05609646439552307
+   ],
+   "inWindow": 2.510498866213151
+  },
+  {
+   "level": "vigelandsparken",
+   "runs": 20,
+   "moment": {
+    "level": "vigelandsparken",
+    "seed": 206,
+    "k": 4,
+    "at": 24.80925170068027,
+    "peak": 0.0598040372133255,
+    "parts": [
+     {
+      "name": "page arrive",
+      "at": 24.8,
+      "value": 0.029598595178845548,
+      "peak": 0.032046371693489145
+     },
+     {
+      "name": "page arrive",
+      "at": 24.8,
+      "value": 0.029598595178845548,
+      "peak": 0.032046371693489145
+     },
+     {
+      "name": "kit step",
+      "at": 24.8,
+      "value": 0.0006068461379087356,
+      "peak": 0.0033321314366086905
+     }
+    ],
+    "bound": 0.06742487482358699
+   },
+   "seeds": [
+    0.04818455129861832,
+    0.058618977665901184
+   ],
+   "inWindow": 2.50925170068027
+  }
+ ]
+}
