@@ -150,8 +150,9 @@ const GOLD = goldWays(ROUTE);
 /**
  * The scripted players with the snappy body (orders 71 and 72, ADR 0059). Order 71 played the classic body's routes with it, and four went
  * another way; since order 72 the snappy body has a route of its own where the classic one's timing does not fit it (`SNAPPY_OWN` in
- * `./routes`: Rådhuset, Holmenkollen, Akerselva, Gamlebyen, each the classic route with a move or two changed, beside it in the level's
- * route file), and the classic routes are as they were (its run files must not move). Every level is held to all the classic route's
+ * `./routes`: Rådhuset, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen, each the classic route with a move or a few changed,
+ * beside it in the level's route file; Stortinget's and Ekeberg's for the sloppy player, whose timing they did not fit), and the classic
+ * routes are as they were (its run files must not move). Every level is held to all the classic route's
  * asks with the snappy body. A level whose snappy route could not be would be named here with what it does, and held to it: none.
  */
 const SNAPPY_ROUTES: Record<string, { done?: false; flags?: number; hurt?: number }> = {};

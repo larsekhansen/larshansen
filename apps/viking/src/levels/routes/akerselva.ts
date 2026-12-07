@@ -49,6 +49,12 @@ const A = LOGS_BJOLSEN.slice(0, 2);
 const B = LOGS_BJOLSEN.slice(2, 4);
 const C = LOGS_BJOLSEN.slice(4, 6);
 const [P1, P2, P3, P4, P5] = [0, 2, 4, 6, 8].map((i) => LOGS_POOL.slice(i, i + 2));
+/** Off the end of the log he rides on the last pool's third stretch, the ski pole's dash `dash` steps into the jump. */
+const offTheThird = (dash: number) =>
+  leap((q) => {
+    const d = ridden(q, P3);
+    return d ? carrierAt(d, q.t).x + d.w - 1 : cx(q);
+  }, 1, { dash });
 
 export const AKERSELVA_ROUTE: Move[] = [
   walk(tile(30)),
@@ -94,10 +100,7 @@ export const AKERSELVA_ROUTE: Move[] = [
   walk(tile(215) + 10),
   ...ontoLog("a log past the big rock", P3, LOGP, 216 * TILE, 216 * TILE + 6),
   rideTo("to where the logs go under", P3, 220 * TILE - 6),
-  leap((q) => {
-    const d = ridden(q, P3);
-    return d ? carrierAt(d, q.t).x + d.w - 1 : cx(q);
-  }, 1, { dash: 12 }),
+  offTheThird(12),
   walk(mid(226)),
   ...ontoLog("a log past the small rock", P4, LOGP, 227 * TILE, 227 * TILE + 6),
   rideTo("to the last rock", P4, 230 * TILE),
@@ -134,9 +137,15 @@ const overFoe = (name: string, i: number): Move => ({
  * rat, 4 to 24 the hedgehog).
  */
 export const AKERSELVA_SNAPPY_ROUTE: Move[] = AKERSELVA_ROUTE.flatMap((m) =>
-  m.name === `walk to ${tile(60) + 2}`
-    ? [walk(tile(41)), overFoe("over the rat on the bank", 2), m]
-    : m.name === `walk to ${tile(193) + 8}`
-      ? [overFoe("over the hedgehog by the path", 8), m]
-      : [m]
+  m.name === `leap at ${tile(35)}`
+    ? [leap(tile(35), 1, { dash: 10 })]
+    : m.name === `leap at ${tile(142)}`
+      ? [leap(tile(142), 1, { dash: 6 })]
+      : m.name === "leap at a moving edge"
+        ? [offTheThird(10)]
+        : m.name === `walk to ${tile(60) + 2}`
+      ? [walk(tile(41)), overFoe("over the rat on the bank", 2), m]
+      : m.name === `walk to ${tile(193) + 8}`
+        ? [overFoe("over the hedgehog by the path", 8), m]
+        : [m]
 );

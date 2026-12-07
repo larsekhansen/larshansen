@@ -25,6 +25,31 @@ const calm = (i: number, after = 30) => (q: Play) => {
   return pulsePhase(q.t, b) === "rest" && pulseAge(q.t, b).age < after;
 };
 
+/**
+ * Off the quarry's rim onto the first sheep and on across all three, holding on: in the air he steers for where his speed carries him in
+ * `lead` steps (7: the classic body's air is slow to turn).
+ */
+function acrossOnTheSheep(lead: number): Move {
+  return {
+    name: "across on the sheep",
+    keys(q, s) {
+      if (q.body.onGround && cx(q) > tile(158) && q.body.y + PLAYER.h === QR * 16) return "done";
+      // Off the rim with a hop, then steering for the next sheep's back, and at last for the far rim.
+      if (q.body.onGround && cx(q) < tile(142)) return { left: false, right: true, jumpHeld: s.i > 0, jumpPressed: q.body.x + PLAYER.w >= tile(142) - 2 };
+      const next = q.sheep.find((sh) => sh.x > cx(q) + 2);
+      const target = next ? next.x : tile(160);
+      // Down on a knoll's rock beside a sheep (a bounce that missed): up onto the next sheep again.
+      if (q.body.onGround) {
+        const aim = target - cx(q);
+        return { left: aim < -2, right: aim > 2, jumpHeld: true, jumpPressed: true };
+      }
+      const aim = target - q.body.vx * lead - cx(q);
+      const dir = q.body.vy < 0 && next ? 1 : Math.abs(aim) > 2 ? Math.sign(aim) : 0;
+      return { left: dir < 0, right: dir > 0, jumpHeld: true, jumpPressed: false };
+    }
+  };
+}
+
 export const EKEBERG_ROUTE: Move[] = [
   stomp(0),
   walk(tile(15)),
@@ -63,24 +88,7 @@ export const EKEBERG_ROUTE: Move[] = [
   walk(tile(141) + 4),
   // The quarry: off the rim onto the first sheep in a calm, and on across all three, holding on.
   wait("the quarry's gust is still", calm(3, 20)),
-  {
-    name: "across on the sheep",
-    keys(q, s) {
-      if (q.body.onGround && cx(q) > tile(158) && q.body.y + PLAYER.h === QR * 16) return "done";
-      // Off the rim with a hop, then steering for the next sheep's back, and at last for the far rim.
-      if (q.body.onGround && cx(q) < tile(142)) return { left: false, right: true, jumpHeld: s.i > 0, jumpPressed: q.body.x + PLAYER.w >= tile(142) - 2 };
-      const next = q.sheep.find((sh) => sh.x > cx(q) + 2);
-      const target = next ? next.x : tile(160);
-      // Down on a knoll's rock beside a sheep (a bounce that missed): up onto the next sheep again.
-      if (q.body.onGround) {
-        const aim = target - cx(q);
-        return { left: aim < -2, right: aim > 2, jumpHeld: true, jumpPressed: true };
-      }
-      const aim = target - q.body.vx * 7 - cx(q);
-      const dir = q.body.vy < 0 && next ? 1 : Math.abs(aim) > 2 ? Math.sign(aim) : 0;
-      return { left: dir < 0, right: dir > 0, jumpHeld: true, jumpPressed: false };
-    }
-  },
+  acrossOnTheSheep(7),
   walk(tile(165) + 8),
   stomp(8),
   walk(tile(170) + 8),
@@ -96,3 +104,12 @@ export const EKEBERG_ROUTE: Move[] = [
   jump(1, { release: 14 }),
   walk(tile(251) + 8)
 ];
+
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but across the sheep he steers for where his speed carries him in 5
+ * steps, not 7. A bounce off a sheep is the world's flight (it flies as it did, ADR 0059), but his keys answer in it at the snappy body's
+ * rate, so with the classic aim he braked short and the sloppy player, whose timing made that likelier, came down on the rock beside a
+ * sheep and was somewhere its route never went in 78 of its 120 runs (the classic body on its own route, 49; with this aim, 26). An aim
+ * of 4 to 6 steps clears the level with no heart lost; 3 or less comes down short of the first sheep.
+ */
+export const EKEBERG_SNAPPY_ROUTE: Move[] = EKEBERG_ROUTE.map((m) => (m.name === "across on the sheep" ? acrossOnTheSheep(5) : m));

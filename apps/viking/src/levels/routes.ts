@@ -23,18 +23,24 @@ export { ENCORE_ROUTE } from "./routes/encore";
 
 import type { Move } from "../game/bot";
 import { AKERSELVA_SNAPPY_ROUTE } from "./routes/akerselva";
+import { EKEBERG_SNAPPY_ROUTE } from "./routes/ekeberg";
 import { GAMLEBYEN_SNAPPY_ROUTE } from "./routes/gamlebyen";
 import { HOLMENKOLLEN_SNAPPY_ROUTE } from "./routes/holmenkollen";
 import { RADHUSET_SNAPPY_ROUTE } from "./routes/radhuset";
+import { STORTINGET_SNAPPY_ROUTE } from "./routes/stortinget";
 
 /**
  * The routes the snappy body plays where the classic body's go another way with it (order 72, ADR 0059): each a copy of the classic
- * route with the few moves its timing needs changed, beside it in the level's route file. Every other level and the encore play one
+ * route with the few moves its timing needs changed, beside it in the level's route file. Rådhuset, Holmenkollen, Akerselva and Gamlebyen
+ * for the scripted player (its clear, a flag or a heart); Stortinget and Ekeberg, and more of Holmenkollen and Akerselva, for the sloppy
+ * player, which went somewhere the route never goes far more often than with the classic body. Every other level and the encore play one
  * route with both bodies.
  */
 export const SNAPPY_OWN: Record<string, Move[]> = {
   radhuset: RADHUSET_SNAPPY_ROUTE,
   holmenkollen: HOLMENKOLLEN_SNAPPY_ROUTE,
   akerselva: AKERSELVA_SNAPPY_ROUTE,
+  stortinget: STORTINGET_SNAPPY_ROUTE,
+  ekeberg: EKEBERG_SNAPPY_ROUTE,
   gamlebyen: GAMLEBYEN_SNAPPY_ROUTE
 };
