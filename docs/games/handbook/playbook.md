@@ -96,8 +96,12 @@ out=<dir>/fs-<id>.jsonl`, then `md5sum <dir>/fs-*.jsonl` (order 59's `runs.sh` i
 seventeen and the maze's runs on any checkout, about 20 minutes alone). Since order 71 (ADR 0059) there are two bodies: the tools play the
 classic body unless told otherwise, and its files are order 70's, byte for byte (Langkaia `dd2406a1c3c0` ... the list in
 `apps/viking/tools/review/o71/levels.md`); `FEEL=snappy` before the command plays the viking page's snappy body, whose seventeen files
-are the new reference (their md5 sums in the same `levels.md`). A change to the kit's physics, `play.ts` or a level must say which of
-the two sets it changes.
+are the new reference (their md5 sums in the same `levels.md`). Since order 72 the snappy body has routes of its own where the classic
+ones do not fit it (`SNAPPY_OWN` in `levels/routes.ts`), and `FEEL=snappy ROUTES=snappy` before the command plays them: a third set of
+seventeen files, the measure of the levels with the snappy body (`apps/viking/tools/review/o72/levels.md` has their md5 sums; the ten
+levels and the encore that share a route are order 71's snappy files byte for byte). `FEEL=snappy` alone stays order 71's reference for
+"the body did not change". `~/.cache/claude-scratch-larshansen/o72/bin/runs.sh <tag> <checkout> [classic|snappy] [snappy]` takes any of
+the three. A change to the kit's physics, `play.ts`, `bot.ts`, a route or a level must say which of the three sets it changes.
 
 Then **look at the pictures** (Read the PNGs): a frame sheet or two, one place per changed
 thing at 390 x 844, anything the hand-back calls a doubt. Things found only by looking, on

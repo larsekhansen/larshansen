@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 7 December 2026: order 71 reviewed, merged and live (PR #119).
+As of 7 December 2026: order 71 reviewed, merged and live (PR #119); order 72 (snappy, the rest) built on branch `snappy-rest`, waiting for the planner's review.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -10,14 +10,23 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 7 December 2026 |
 | Last live | Order 71, snappy, PR #119 (reviewed and merged on 7 December); before it orders 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 72, snappy, the rest, on branch `snappy-rest` |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 34 % used when order 71 was reviewed on 7 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Order 72, snappy, the rest (`orders/72-snappy-the-rest.md`; branch `snappy-rest`, not pushed; built, waiting for the planner's review):
+what was still inside Lars's words of 7 December and needed no decision of his. The snappy body has scripted routes of its own where the
+classic ones go another way with it or do not fit the sloppy player (Rådhuset, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen;
+`SNAPPY_ROUTES` empty), and the sloppy players on them beside the classic body are the first honest measure of how much easier the faster
+body makes each level (`apps/viking/tools/review/o72/levels.md`; their run files a second reference, `FEEL=snappy ROUTES=snappy`). What
+answers him keeps his pace (`o72/answers.md`: footsteps by his stride, a landing heard from the same drop, the dash's streak and rush in
+its eight steps, a puff of dust as the snappy body turns at a run, a carrier's stripe by its timetable). His hand measured from the finger
+to the body (`o72/hand.md`: a tap under a step counts, a jump kept across a door's wait). For Lars, a document, nothing built:
+`o72/retune.md`. No number of either body, none of ADR 0059's three rules, no level, no rule of play and no word changed; ADR 0059
+amended. Everything done or not, and the measures: `o72/after.md`.
 
 ## Next
 

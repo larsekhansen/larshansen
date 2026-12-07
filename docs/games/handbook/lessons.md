@@ -829,6 +829,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   change with the build, not by eye.*
 - **Lending a test a page** (order 71): `input.ts` listens on `window` and `document`; a test that defines them for good makes every
   later test file in the same run think it has a page. *Define them only while the code listens or hears, and take them back.*
+- **A chunk is made of modules, not functions** (order 72): footsteps by his stride written as a function in the kit's `scene.ts` and
+  imported only by feel's file still landed in the first script, with an export more, because `scene.ts` is the first script's module
+  (56,643 bytes, then 56,744 when the hand's module went with it); written in `render/feel.ts` they cost it nothing. *To move code out of
+  the first script, put it in a module the first script does not import.*
+- **A scripted route that clears is not yet a plan that fits** (order 72): with the snappy body ten of order 71's sixteen classic routes
+  cleared every ask, yet the sloppy player went off five of them two to five times as often as with the classic body: the perfect run
+  came down a step higher than a few steps' error often puts him (on the far edge of a step, a crate, a ledge), and the sloppy player,
+  finding itself lower than the route ever went, stops ("offroute"). *Plan a route to come down where the timing's error lands too: on the
+  lowest of the places it can (`o72/levels.md`); and read the sloppy table's other ends before its hearts.*
 
 ## What worked and should be kept
 

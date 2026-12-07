@@ -91,3 +91,27 @@ press away for him to judge by playing.
 - More or less `K` (and `SNAP`), or back to the classic body: he plays Langkaia and Akerselva with both (`for-lars.md`, the first thing).
 - The front page: classic, or snappy too.
 - Retuning the world to the snappy body (its speeds by K, or only some things: the bounces' flights first), once he has felt it.
+
+## Amended by order 72 (7 December 2026): the snappy body's own routes, its answers in its pace, and the hand
+
+Order 72 (`docs/games/orders/72-snappy-the-rest.md`) made three things of this record more exact; no decision of it changed. Neither body's
+numbers, none of the three rules for the world's flights, no level and no rule of play changed.
+
+- **The game's own players play the snappy body with routes of its own.** Where the classic route's timing does not fit the snappy body,
+  it has a route beside the classic one in the level's route file (`SNAPPY_OWN` in `apps/viking/src/levels/routes.ts`): Rådhuset (the leap
+  onto the clock's hand half a second later), Holmenkollen (a jump at the third flag over the snow block; off the hut's deck onto the
+  inrun), Akerselva (over the first rat and the hedgehog by a jump of their own; the dashes a fifth sooner), Stortinget (its last three
+  hops), Ekeberg (the aim across the sheep), Gamlebyen (the stomps' aim); every other level and the encore play one route with both
+  bodies. Every level's scripted route with the snappy body is held to all the classic route's asks (`SNAPPY_ROUTES` is empty), but the
+  floor of forty seconds a level (Gamle Oslo eighty), which Østensjøvannet (38.4 s) and Gamle Oslo (60.4 s) clear under: the floor measures
+  the level as built for the classic body. The sloppy player's run files on these routes (`FEEL=snappy ROUTES=snappy`) are a second
+  reference beside order 71's (`FEEL=snappy`, the classic routes, kept byte for byte): the first honest measure of how much easier the
+  faster body makes each level, `apps/viking/tools/review/o72/levels.md`. The consequence above, "four go another way with the snappy
+  body", no longer holds.
+- **What answers his own motion keeps his pace** (`apps/viking/tools/review/o72/answers.md`): footsteps by his stride with either body
+  (the classic body at a full run on the steps it always had them); with the snappy body a landing heard from the same drop as the
+  classic body's, the dash's streak and rush in its eight steps, and a puff of dust at his heel as he turns at a run. The camera's worst
+  case (a turn right after a dash at 360 x 640) never brings him within a tile and a half of the screen's edge: ADR 0043 unchanged.
+- **The hand** (`apps/viking/tools/review/o72/hand.md`): a direction tapped between two steps counts in the viking page (the kit's
+  `intentFrom`, the front page's, unchanged), and the snappy body keeps a jump pressed in a door's wait as its buffer would. A respawn
+  holds nothing (the body's buffer carries a press across it already). Both come with feel's file, as the snappy table does.
