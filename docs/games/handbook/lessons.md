@@ -825,7 +825,7 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   within reach by a bounce in the warm air).*
 - **A first script's last bytes are found in what only one screen needs** (order 71): the body's choice, its times and the map's control
   came to 700 bytes; the snappy table moved to the file the first scene already waits for, the control to the map's own look, and the
-  number came back to 389. gzip does not shrink when code does, byte for byte (a shorter line once made it 9 bytes longer): *measure every
+  number came back to 391. gzip does not shrink when code does, byte for byte (a shorter line once made it 9 bytes longer): *measure every
   change with the build, not by eye.*
 - **Lending a test a page** (order 71): `input.ts` listens on `window` and `document`; a test that defines them for good makes every
   later test file in the same run think it has a page. *Define them only while the code listens or hears, and take them back.*
