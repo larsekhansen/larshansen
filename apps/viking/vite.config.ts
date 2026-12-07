@@ -79,6 +79,8 @@ export default defineConfig({
           if (/\/packages\/pixelkit\/src\/launcherart\.ts$/.test(id)) return "feel";
           // The kit's synth (order 33): the page's sounds come with feel's file, which the first scene waits for.
           if (/\/packages\/pixelkit\/src\/sfx\.ts$/.test(id)) return "feel";
+          // The snappy body (order 71): the page plays it from the first scene, which waits for feel's file.
+          if (/\/packages\/pixelkit\/src\/snappy\.ts$/.test(id)) return "feel";
           // The touch pad and the camera's room for it (order 21): fetched on a touch screen only, with the first scene.
           if (/\/src\/(render\/pad|game\/frame)\.ts$/.test(id)) return "pad";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.

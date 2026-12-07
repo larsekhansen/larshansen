@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { PROGRESS_VERSION, allRunes, clearLevel, findBracteate, fresh, furthestOpen, hasPole, hasProgress, isOpen, readProgress, writeProgress } from "./progress";
+import { PROGRESS_VERSION, allRunes, clearLevel, findBracteate, fresh, furthestOpen, hasPole, hasProgress, isOpen, readProgress, timeKey, writeProgress } from "./progress";
 import { LINE_1, LINE_2, LINE_2_AT, ORDER as ORDER16 } from "../levels/index";
 
 const ORDER = ["langkaia", "akershus", "radhuset", "slottet"];
@@ -178,5 +178,27 @@ describe("line 2 beside a save from line 1", () => {
   test("with nine runes of line 1, line 2 stays closed", () => {
     const nine = readProgress(JSON.stringify({ ...JSON.parse(today), cleared: LINE_1.slice(0, 9) }));
     expect(isOpen(nine, ORDER16, LINE_2_AT)).toBe(false);
+  });
+});
+
+describe("times kept by body (order 71, ADR 0059)", () => {
+  test("a run with the snappy body is never set against the classic body's: each keeps its own best, and the times kept before are the classic body's", () => {
+    // A save from before order 71: its times were set with the classic body, under the level's id.
+    let p = readProgress(JSON.stringify({ v: 2, cleared: ["langkaia"], best: { langkaia: 61000 }, bracteates: [], skilling: {}, clean: [] }));
+    expect(timeKey("langkaia", "classic")).toBe("langkaia");
+    expect(p.best[timeKey("langkaia", "classic")]).toBe(61000);
+    expect(p.best[timeKey("langkaia", "snappy")]).toBeUndefined();
+    // Faster with the snappy body: its own first best, and the classic one stands.
+    let r = clearLevel(p, "langkaia", 50000, false, {}, timeKey("langkaia", "snappy"));
+    expect(r.newBest).toBe(true);
+    p = readProgress(writeProgress(r.progress));
+    expect(p.best).toEqual({ langkaia: 61000, "snappy:langkaia": 50000 });
+    // Slower with the classic body than the snappy best, faster than its own: a new classic best.
+    r = clearLevel(p, "langkaia", 60000, false, {}, timeKey("langkaia", "classic"));
+    expect(r.newBest).toBe(true);
+    expect(r.progress.best).toEqual({ langkaia: 60000, "snappy:langkaia": 50000 });
+    // Slower with the snappy body than its own best: none.
+    expect(clearLevel(r.progress, "langkaia", 55000, false, {}, timeKey("langkaia", "snappy")).newBest).toBe(false);
+    expect(r.progress.cleared).toEqual(["langkaia"]);
   });
 });

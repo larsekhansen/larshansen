@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { placeBody } from "@larshansen/pixelkit/physics";
+import { carrierPeriod } from "@larshansen/pixelkit/carrier";
 import { INK } from "@larshansen/pixelkit/palette";
 import { bubbleEdge } from "@larshansen/pixelkit/text";
 import type { Voice } from "@larshansen/pixelkit/sfx";
@@ -154,6 +155,32 @@ describe("every event has a sound, and neighbours are told apart", () => {
     }
     expect(count("arrive")).toBe(2);
     expect(count("leave")).toBe(2);
+  });
+
+  // Order 71 (order 70 found it): the clunk asked whether the carrier's drawn place, in whole pixels, stood still since the step
+  // before. A log drifting at 0.45 px a step stands still in that rounding every second or third step, so by Akerselva's logs it
+  // sounded about 33 times a second, and a raft bobs while it waits. Now it is asked of the timetable: once an arrival.
+  test("a slow carrier clunks once as it comes to rest at a stop, and its ding-dong once before it goes on; a raft's deck and roof are one", async () => {
+    for (const [id, stops, parts] of [["akerselva", 1, 1], ["langkaia", 2, 2]] as const) {
+      const def = await loadLevel(id);
+      const at = def.carriers.findIndex((d) => d.kind === "path" && !!d.stops?.length && d.speed < 1 && (id !== "langkaia" || !!d.bob));
+      // Langkaia's drifting raft: its deck and its cabin's roof, two carriers that stop and go together.
+      const together = def.carriers.slice(at, at + parts);
+      const slow = together[0] as Extract<LevelDef["carriers"][number], { kind: "path" }>;
+      const p = newPlay({ ...def, carriers: together }, optsFor(def));
+      const x = (Math.min(...slow.points.map((q) => q.x)) + Math.max(...slow.points.map((q) => q.x))) / 2 + slow.w / 2;
+      placeBody(p.body, x, slow.points[1].y - 4);
+      const heard: Voice[][] = [];
+      const feel = createFeel({ sfx: { voice: (v) => void heard.push([...v]) } });
+      feel.reset(p);
+      const count = (name: "arrive" | "leave") => heard.filter((v) => JSON.stringify(v) === JSON.stringify(VOICES[name])).length;
+      const period = carrierPeriod(slow);
+      for (let s = 1; s <= 2 * period; s++) {
+        p.t = s;
+        feel.step(p, s);
+      }
+      expect({ id, arrive: count("arrive"), leave: count("leave") }).toEqual({ id, arrive: 2 * stops, leave: 2 * stops });
+    }
   });
 
   test("turning between two statues makes one sound, not two", async () => {

@@ -5,825 +5,95 @@
    "level": "akerselva",
    "window": [
     {
-     "n": 1,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 1,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 3,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 4,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 5,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 6,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 8,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 8,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 12,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 13,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 14,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 14,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 15,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 17,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 19,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 21,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 24,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 26,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 28,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 30,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 33,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 33,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 37,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 38,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 39,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 40,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 41,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 42,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 44,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 44,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 46,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 47,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 48,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 48,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 48,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 49,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 50,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 50,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 51,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 52,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 53,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 54,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 55,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 56,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 57,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 59,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 59,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 61,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 61,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 62,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 62,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 62,
+     "n": 2,
      "kit": "jump",
      "by": "scene"
     },
     {
-     "n": 62,
+     "n": 14,
+     "voice": "arrive",
+     "by": "feel"
+    },
+    {
+     "n": 34,
+     "voice": "leave",
+     "by": "feel"
+    },
+    {
+     "n": 35,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 46,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 65,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 72,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 99,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 103,
      "kit": "coin",
      "note": 0,
      "by": "kit"
     },
     {
-     "n": 63,
-     "voice": "arrive",
-     "by": "feel"
+     "n": 105,
+     "kit": "step",
+     "by": "scene"
     },
     {
-     "n": 64,
-     "voice": "arrive",
-     "by": "feel"
+     "n": 125,
+     "kit": "step",
+     "by": "scene"
     },
     {
-     "n": 64,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 65,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 66,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 66,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 67,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 68,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 68,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 69,
+     "n": 131,
      "kit": "coin",
      "note": 1,
      "by": "kit"
     },
     {
-     "n": 70,
+     "n": 143,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 150,
      "voice": "arrive",
      "by": "feel"
     },
     {
-     "n": 70,
-     "voice": "arrive",
-     "by": "feel"
+     "n": 150,
+     "kit": "jump",
+     "by": "scene"
     },
     {
-     "n": 70,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 71,
-     "kit": "dash",
+     "n": 150,
+     "kit": "pickup",
+     "note": 5,
      "by": "kit"
     },
     {
-     "n": 72,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 73,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 73,
-     "kit": "coin",
-     "note": 2,
+     "n": 150,
+     "kit": "hurra",
      "by": "kit"
-    },
-    {
-     "n": 74,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 74,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 75,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 76,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 77,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 78,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 79,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 81,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 81,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 83,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 84,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 86,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 88,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 89,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 90,
-     "voice": "land",
-     "by": "feel"
-    },
-    {
-     "n": 90,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 92,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 95,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 96,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 96,
-     "kit": "step",
-     "by": "scene"
-    },
-    {
-     "n": 97,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 99,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 101,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 104,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 106,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 108,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 108,
-     "kit": "step",
-     "by": "scene"
-    },
-    {
-     "n": 110,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 110,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 110,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 112,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 112,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 114,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 115,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 116,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 117,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 118,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 119,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 121,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 121,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 122,
-     "kit": "step",
-     "by": "scene"
-    },
-    {
-     "n": 123,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 124,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 124,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 125,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 126,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 127,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 128,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 130,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 130,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 130,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 132,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 132,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 132,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 133,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 134,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 134,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 135,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 135,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 136,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 137,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 137,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 137,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 138,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 139,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 139,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 139,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 141,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 141,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 141,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 141,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 143,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 143,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 144,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 144,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 145,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 146,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 146,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 146,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 147,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 148,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 148,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 148,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "leave",
-     "by": "feel"
     }
    ],
-   "peak": 0.1324463039636612
+   "peak": 0.08243148773908615
   },
   {
    "level": "akershus",
@@ -952,157 +222,67 @@
    "window": [
     {
      "n": 0,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 5,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 15,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 20,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 25,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 30,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 40,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 45,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 50,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 55,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 60,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 65,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 70,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 75,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 75,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 80,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 85,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 88,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 94,
      "kit": "step",
      "by": "scene"
     },
     {
-     "n": 108,
-     "kit": "step",
-     "by": "scene"
-    },
-    {
-     "n": 122,
-     "kit": "step",
-     "by": "scene"
-    },
-    {
-     "n": 126,
+     "n": 19,
      "kit": "jump",
      "by": "scene"
     },
     {
-     "n": 136,
-     "voice": "leave",
+     "n": 35,
+     "voice": "land",
      "by": "feel"
     },
     {
-     "n": 137,
+     "n": 43,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 62,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 71,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 74,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 102,
      "kit": "coin",
      "note": 0,
      "by": "kit"
     },
     {
-     "n": 150,
-     "voice": "arrive",
+     "n": 106,
+     "voice": "stomp",
      "by": "feel"
     },
     {
-     "n": 150,
-     "voice": "arrive",
+     "n": 106,
+     "voice": "unglam",
      "by": "feel"
     },
     {
+     "n": 144,
+     "kit": "flag",
+     "by": "kit"
+    },
+    {
      "n": 150,
-     "voice": "leave",
+     "voice": "thud",
      "by": "feel"
     }
    ],
-   "peak": 0.07427599281072617
+   "peak": 0.04668373242020607
   },
   {
    "level": "ekeberg",
@@ -2255,637 +1435,70 @@
    "level": "langkaia",
    "window": [
     {
-     "n": 0,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 0,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 0,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 0,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 2,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 2,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 2,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 2,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 5,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 5,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 5,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 5,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 7,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 7,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 7,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 7,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 10,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 12,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 12,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 12,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 12,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 15,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 15,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 15,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 15,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 17,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 17,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 17,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 17,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 20,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 20,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 20,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 20,
-     "voice": "arrive",
-     "by": "feel"
+     "n": 4,
+     "kit": "step",
+     "by": "scene"
     },
     {
      "n": 22,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 22,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 22,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 22,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 27,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 27,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 27,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 27,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 27,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 27,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 30,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 30,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 30,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 30,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 32,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 32,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 32,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 32,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 35,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 41,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 41,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 41,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 41,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 43,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 46,
      "voice": "land",
      "by": "feel"
     },
     {
-     "n": 52,
-     "voice": "arrive",
+     "n": 27,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 31,
+     "kit": "coin",
+     "note": 3,
+     "by": "kit"
+    },
+    {
+     "n": 61,
+     "voice": "thud",
      "by": "feel"
     },
     {
-     "n": 52,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 52,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 52,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 52,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 52,
+     "n": 67,
      "kit": "step",
      "by": "scene"
     },
     {
-     "n": 63,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 63,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 63,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 63,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 66,
+     "n": 81,
      "kit": "step",
      "by": "scene"
     },
     {
-     "n": 74,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 74,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 74,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 74,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 79,
+     "n": 93,
      "kit": "step",
      "by": "scene"
     },
     {
-     "n": 89,
-     "voice": "arrive",
-     "by": "feel"
+     "n": 116,
+     "kit": "jump",
+     "by": "scene"
     },
     {
-     "n": 89,
-     "voice": "leave",
-     "by": "feel"
+     "n": 120,
+     "kit": "coin",
+     "note": 0,
+     "by": "kit"
     },
     {
-     "n": 89,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 89,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 89,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 89,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 104,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 113,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 127,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 127,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 127,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 127,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 130,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 130,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 130,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 130,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 132,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 132,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 132,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 132,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 135,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 135,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 135,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 135,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 137,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 137,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 137,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 137,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 142,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 142,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 142,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 142,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 145,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 145,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 145,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 145,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 147,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 147,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 147,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 147,
-     "voice": "arrive",
+     "n": 150,
+     "voice": "thud",
      "by": "feel"
     },
     {
      "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "leave",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "arrive",
-     "by": "feel"
+     "kit": "coin",
+     "note": 1,
+     "by": "kit"
     }
    ],
-   "peak": 0.1489909142255783
+   "peak": 0.06231106072664261
   },
   {
    "level": "nabolaget",
@@ -3220,146 +1833,189 @@
    "level": "stortinget",
    "window": [
     {
-     "n": 10,
-     "kit": "step",
-     "by": "scene"
-    },
-    {
-     "n": 17,
-     "kit": "jump",
-     "by": "scene"
-    },
-    {
-     "n": 33,
+     "n": 0,
      "voice": "land",
      "by": "feel"
+    },
+    {
+     "n": 1,
+     "kit": "jump",
+     "by": "scene"
     },
     {
      "n": 34,
-     "kit": "jump",
-     "by": "scene"
-    },
-    {
-     "n": 49,
-     "kit": "jump",
-     "by": "scene"
-    },
-    {
-     "n": 82,
      "voice": "land",
      "by": "feel"
     },
     {
-     "n": 102,
+     "n": 45,
      "kit": "step",
      "by": "scene"
     },
     {
-     "n": 105,
+     "n": 54,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 74,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 86,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 102,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 103,
+     "kit": "jump",
+     "by": "scene"
+    },
+    {
+     "n": 130,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 137,
+     "kit": "step",
+     "by": "scene"
+    },
+    {
+     "n": 150,
      "kit": "jump",
      "by": "scene"
     },
     {
      "n": 150,
-     "voice": "thud",
-     "by": "feel"
+     "kit": "pickup",
+     "note": 7,
+     "by": "kit"
     },
     {
      "n": 150,
-     "voice": "arrive",
-     "by": "feel"
-    },
-    {
-     "n": 150,
-     "voice": "leave",
-     "by": "feel"
+     "kit": "hurra",
+     "by": "kit"
     }
    ],
-   "peak": 0.05609646439552307
+   "peak": 0.05420605465769768
   },
   {
    "level": "vigelandsparken",
    "window": [
     {
-     "n": 26,
-     "voice": "arrive",
+     "n": 34,
+     "voice": "freeze",
      "by": "feel"
     },
     {
-     "n": 37,
+     "n": 36,
+     "voice": "wake",
+     "by": "feel"
+    },
+    {
+     "n": 36,
+     "voice": "neon",
+     "by": "feel"
+    },
+    {
+     "n": 36,
      "kit": "jump",
      "by": "scene"
     },
     {
-     "n": 42,
-     "kit": "coin",
-     "note": 0,
-     "by": "kit"
-    },
-    {
-     "n": 46,
-     "voice": "leave",
+     "n": 52,
+     "voice": "hurt",
      "by": "feel"
     },
     {
-     "n": 70,
-     "voice": "land",
+     "n": 54,
+     "voice": "freeze",
      "by": "feel"
     },
     {
-     "n": 72,
+     "n": 57,
+     "voice": "wake",
+     "by": "feel"
+    },
+    {
+     "n": 57,
+     "voice": "neon",
+     "by": "feel"
+    },
+    {
+     "n": 58,
+     "voice": "freeze",
+     "by": "feel"
+    },
+    {
+     "n": 58,
      "kit": "jump",
      "by": "scene"
     },
     {
-     "n": 102,
+     "n": 68,
      "voice": "land",
      "by": "feel"
     },
     {
-     "n": 108,
+     "n": 77,
      "kit": "step",
      "by": "scene"
     },
     {
-     "n": 114,
-     "kit": "coin",
-     "note": 0,
-     "by": "kit"
+     "n": 86,
+     "voice": "wake",
+     "by": "feel"
     },
     {
-     "n": 122,
+     "n": 86,
+     "voice": "neon",
+     "by": "feel"
+    },
+    {
+     "n": 90,
+     "voice": "freeze",
+     "by": "feel"
+    },
+    {
+     "n": 118,
+     "voice": "land",
+     "by": "feel"
+    },
+    {
+     "n": 127,
      "kit": "step",
      "by": "scene"
     },
     {
-     "n": 134,
-     "kit": "coin",
-     "note": 1,
-     "by": "kit"
-    },
-    {
-     "n": 136,
+     "n": 141,
      "kit": "step",
      "by": "scene"
     },
     {
      "n": 150,
-     "voice": "arrive",
+     "voice": "hurt",
      "by": "feel"
     },
     {
      "n": 150,
-     "voice": "arrive",
+     "voice": "lifeLost",
      "by": "feel"
     },
     {
      "n": 150,
-     "kit": "step",
-     "by": "scene"
+     "voice": "freeze",
+     "by": "feel"
     }
    ],
-   "peak": 0.0598040372133255
+   "peak": 0.06088826805353165
   }
  ],
  "encore": {
@@ -3393,163 +2049,49 @@
    "runs": 20,
    "moment": {
     "level": "akerselva",
-    "seed": 206,
+    "seed": 207,
     "k": 4,
-    "at": 78.49265306122449,
-    "peak": 0.1324463039636612,
+    "at": 99.3421768707483,
+    "peak": 0.07934040576219559,
     "parts": [
      {
-      "name": "page arrive",
-      "at": 78.48333333333333,
-      "value": 0.02949348666508047,
-      "peak": 0.03204637169347983
+      "name": "kit pickup 5",
+      "at": 99.33333333333333,
+      "value": 0.03831547295916099,
+      "peak": 0.03990153348134923
      },
      {
       "name": "page arrive",
-      "at": 78.48333333333333,
-      "value": 0.02949348666508047,
-      "peak": 0.03204637169347983
+      "at": 99.33333333333333,
+      "value": 0.02700780384679829,
+      "peak": 0.033864291105032515
      },
      {
-      "name": "page arrive",
-      "at": 78.48333333333333,
-      "value": 0.02949348666508047,
-      "peak": 0.03204637169347983
+      "name": "kit jump",
+      "at": 99.33333333333333,
+      "value": 0.013213596340568349,
+      "peak": 0.015154774612818674
      },
      {
-      "name": "page arrive",
-      "at": 78.48333333333333,
-      "value": 0.02949348666508047,
-      "peak": 0.03204637169347983
+      "name": "kit hurra",
+      "at": 99.33333333333333,
+      "value": 0.0008035314513977005,
+      "peak": 0.006643867194697443
      },
      {
-      "name": "page leave",
-      "at": 78.48333333333333,
-      "value": 0.014925157535258646,
-      "peak": 0.016578901703395925
-     },
-     {
-      "name": "page arrive",
-      "at": 78.45,
-      "value": -0.0004831100214519865,
-      "peak": 0.032046371693486266
-     },
-     {
-      "name": "page arrive",
-      "at": 78.45,
-      "value": -0.0004831100214519865,
-      "peak": 0.032046371693486266
-     },
-     {
-      "name": "page arrive",
-      "at": 78.45,
-      "value": -0.0004831100214519865,
-      "peak": 0.032046371693486266
-     },
-     {
-      "name": "page arrive",
-      "at": 78.41666666666667,
-      "value": 0.0002663781667277158,
-      "peak": 0.032046371693486266
-     },
-     {
-      "name": "page arrive",
-      "at": 78.41666666666667,
-      "value": 0.0002663781667277158,
-      "peak": 0.032046371693486266
-     },
-     {
-      "name": "page arrive",
-      "at": 78.41666666666667,
-      "value": 0.0002663781667277158,
-      "peak": 0.032046371693486266
-     },
-     {
-      "name": "page arrive",
-      "at": 78.43333333333334,
-      "value": 0.00021348974398843006,
-      "peak": 0.03204637169348629
-     },
-     {
-      "name": "page arrive",
-      "at": 78.38333333333334,
-      "value": -0.000016983981316122627,
-      "peak": 0.0320463716934867
-     },
-     {
-      "name": "page arrive",
-      "at": 78.38333333333334,
-      "value": -0.000016983981316122627,
-      "peak": 0.0320463716934867
-     },
-     {
-      "name": "page arrive",
-      "at": 78.36666666666666,
-      "value": 0.000009528469044079685,
-      "peak": 0.032046371693478945
-     },
-     {
-      "name": "page arrive",
-      "at": 78.36666666666666,
-      "value": 0.000009528469044079685,
-      "peak": 0.032046371693478945
-     },
-     {
-      "name": "page arrive",
-      "at": 78.4,
-      "value": -0.000001182837907657785,
-      "peak": 0.03204637169348632
-     },
-     {
-      "name": "page arrive",
-      "at": 78.33333333333333,
-      "value": -2.9757335722569073e-21,
-      "peak": 0.005939548199996099
-     },
-     {
-      "name": "page arrive",
-      "at": 78.33333333333333,
-      "value": -2.9757335722569073e-21,
-      "peak": 0.005939548199996099
-     },
-     {
-      "name": "page arrive",
-      "at": 78.33333333333333,
-      "value": -2.9757335722569073e-21,
-      "peak": 0.005939548199996099
-     },
-     {
-      "name": "page arrive",
-      "at": 78.33333333333333,
-      "value": -2.9757335722569073e-21,
-      "peak": 0.005939548199996099
-     },
-     {
-      "name": "page arrive",
-      "at": 78.3,
-      "value": -2.4539085912621464e-29,
-      "peak": 0.0059395481999963565
-     },
-     {
-      "name": "page arrive",
-      "at": 78.3,
-      "value": -2.4539085912621464e-29,
-      "peak": 0.0059395481999963565
-     },
-     {
-      "name": "page arrive",
-      "at": 78.3,
-      "value": -2.4539085912621464e-29,
-      "peak": 0.0059395481999963565
+      "name": "kit step",
+      "at": 99.21666666666667,
+      "value": 1.6405133822116447e-27,
+      "peak": 0.003799454388077235
      }
     ],
-    "bound": 0.5708976861991101
+    "bound": 0.0993639207819751
    },
    "seeds": [
-    0.11238974332809448,
-    0.1280587911605835
+    0.06751879304647446,
+    0.08243148773908615
    ],
-   "inWindow": 2.509319727891153
+   "inWindow": 2.5088435374149753
   },
   {
    "level": "akershus",
@@ -3618,43 +2160,31 @@
    "runs": 20,
    "moment": {
     "level": "bygdoy",
-    "seed": 206,
-    "k": 4,
-    "at": 56.70934240362812,
-    "peak": 0.07427599281072617,
+    "seed": 203,
+    "k": 2,
+    "at": 20.84455782312925,
+    "peak": 0.04668373242020607,
     "parts": [
      {
-      "name": "page arrive",
-      "at": 56.7,
-      "value": 0.029359208180220767,
-      "peak": 0.03204637169349561
+      "name": "page thud",
+      "at": 20.833333333333332,
+      "value": 0.042752169955733645,
+      "peak": 0.055160192150630914
      },
      {
-      "name": "page arrive",
-      "at": 56.7,
-      "value": 0.029359208180220767,
-      "peak": 0.03204637169349561
-     },
-     {
-      "name": "page leave",
-      "at": 56.7,
-      "value": 0.01537809782465519,
-      "peak": 0.01657890170340857
-     },
-     {
-      "name": "page leave",
-      "at": 56.46666666666667,
-      "value": 0.00017947787334918815,
-      "peak": 0.01659105166805702
+      "name": "kit flag",
+      "at": 20.733333333333334,
+      "value": 0.003931565079572207,
+      "peak": 0.013683033481653561
      }
     ],
-    "bound": 0.09726269675845682
+    "bound": 0.06884322563228448
    },
    "seeds": [
-    0.06409165263175964,
-    0.07246135175228119
+    0.04323102533817291,
+    0.04523054137825966
    ],
-   "inWindow": 2.509342403628118
+   "inWindow": 2.511224489795918
   },
   {
    "level": "ekeberg",
@@ -3846,127 +2376,31 @@
    "runs": 20,
    "moment": {
     "level": "langkaia",
-    "seed": 206,
-    "k": 4,
-    "at": 53.226009070294786,
-    "peak": 0.1489909142255783,
+    "seed": 208,
+    "k": 2,
+    "at": 17.474761904761905,
+    "peak": 0.055353131145238876,
     "parts": [
      {
-      "name": "page arrive",
-      "at": 53.21666666666667,
-      "value": 0.02935920818022097,
-      "peak": 0.032046371693495466
+      "name": "page thud",
+      "at": 17.466666666666665,
+      "value": -0.030741881226223212,
+      "peak": 0.04972777650394057
      },
      {
-      "name": "page arrive",
-      "at": 53.21666666666667,
-      "value": 0.02935920818022097,
-      "peak": 0.032046371693495466
-     },
-     {
-      "name": "page arrive",
-      "at": 53.21666666666667,
-      "value": 0.02935920818022097,
-      "peak": 0.032046371693495466
-     },
-     {
-      "name": "page arrive",
-      "at": 53.21666666666667,
-      "value": 0.02935920818022097,
-      "peak": 0.032046371693495466
-     },
-     {
-      "name": "page leave",
-      "at": 53.21666666666667,
-      "value": 0.01537809782465519,
-      "peak": 0.01657890170340857
-     },
-     {
-      "name": "page leave",
-      "at": 53.21666666666667,
-      "value": 0.01537809782465519,
-      "peak": 0.01657890170340857
-     },
-     {
-      "name": "page arrive",
-      "at": 53.166666666666664,
-      "value": 0.00019947845737454216,
-      "peak": 0.032046371693491865
-     },
-     {
-      "name": "page arrive",
-      "at": 53.166666666666664,
-      "value": 0.00019947845737454216,
-      "peak": 0.032046371693491865
-     },
-     {
-      "name": "page arrive",
-      "at": 53.166666666666664,
-      "value": 0.00019947845737454216,
-      "peak": 0.032046371693491865
-     },
-     {
-      "name": "page arrive",
-      "at": 53.166666666666664,
-      "value": 0.00019947845737454216,
-      "peak": 0.032046371693491865
-     },
-     {
-      "name": "page arrive",
-      "at": 53.13333333333333,
-      "value": -4.923272688281481e-9,
-      "peak": 0.032046371693495175
-     },
-     {
-      "name": "page arrive",
-      "at": 53.13333333333333,
-      "value": -4.923272688281481e-9,
-      "peak": 0.032046371693495175
-     },
-     {
-      "name": "page arrive",
-      "at": 53.13333333333333,
-      "value": -4.923272688281481e-9,
-      "peak": 0.032046371693495175
-     },
-     {
-      "name": "page arrive",
-      "at": 53.13333333333333,
-      "value": -4.923272688281481e-9,
-      "peak": 0.032046371693495175
-     },
-     {
-      "name": "page arrive",
-      "at": 53.083333333333336,
-      "value": -4.487332157599004e-17,
-      "peak": 0.005939548199999684
-     },
-     {
-      "name": "page arrive",
-      "at": 53.083333333333336,
-      "value": -4.487332157599004e-17,
-      "peak": 0.005939548199999684
-     },
-     {
-      "name": "page arrive",
-      "at": 53.083333333333336,
-      "value": -4.487332157599004e-17,
-      "peak": 0.005939548199999684
-     },
-     {
-      "name": "page arrive",
-      "at": 53.083333333333336,
-      "value": -4.487332157599004e-17,
-      "peak": 0.005939548199999684
+      "name": "kit coin 1",
+      "at": 17.466666666666665,
+      "value": -0.024611249266254423,
+      "peak": 0.024611249266254423
      }
     ],
-    "bound": 0.4414724565287459
+    "bound": 0.074339025770195
    },
    "seeds": [
-    0.1285323053598404,
-    0.14542871713638306
+    0.055110808461904526,
+    0.06231106072664261
    ],
-   "inWindow": 2.509342403628118
+   "inWindow": 2.5080952380952386
   },
   {
    "level": "nabolaget",
@@ -4152,74 +2586,74 @@
    "runs": 20,
    "moment": {
     "level": "stortinget",
-    "seed": 209,
-    "k": 2,
-    "at": 24.26049886621315,
-    "peak": 0.05391055718064308,
+    "seed": 208,
+    "k": 4,
+    "at": 95.1592970521542,
+    "peak": 0.049886368215084076,
     "parts": [
      {
-      "name": "page thud",
-      "at": 24.25,
-      "value": 0.03224296025999227,
-      "peak": 0.05382497787396863
+      "name": "kit pickup 7",
+      "at": 95.15,
+      "value": 0.03654799085761107,
+      "peak": 0.04001946446992841
      },
      {
-      "name": "page leave",
-      "at": 24.25,
-      "value": 0.014654810815353884,
-      "peak": 0.016578901703402246
+      "name": "kit jump",
+      "at": 95.15,
+      "value": 0.011648461562535737,
+      "peak": 0.015154774612813065
      },
      {
-      "name": "page arrive",
-      "at": 24.25,
-      "value": 0.007012784729814927,
-      "peak": 0.03490933914964497
+      "name": "kit hurra",
+      "at": 95.15,
+      "value": 0.001689915891894457,
+      "peak": 0.005963547255674513
      }
     ],
-    "bound": 0.10531321872701585
+    "bound": 0.061137786338415996
    },
    "seeds": [
-    0.05012306571006775,
-    0.05609646439552307
+    0.04966692999005318,
+    0.05420605465769768
    ],
-   "inWindow": 2.510498866213151
+   "inWindow": 2.5092970521541957
   },
   {
    "level": "vigelandsparken",
    "runs": 20,
    "moment": {
     "level": "vigelandsparken",
-    "seed": 206,
-    "k": 4,
-    "at": 24.80925170068027,
-    "peak": 0.0598040372133255,
+    "seed": 201,
+    "k": 2,
+    "at": 39.37439909297052,
+    "peak": 0.058995284140110016,
     "parts": [
      {
-      "name": "page arrive",
-      "at": 24.8,
-      "value": 0.029598595178845548,
-      "peak": 0.032046371693489145
+      "name": "page freeze",
+      "at": 39.36666666666667,
+      "value": 0.02274185813462263,
+      "peak": 0.033055524808561235
      },
      {
-      "name": "page arrive",
-      "at": 24.8,
-      "value": 0.029598595178845548,
-      "peak": 0.032046371693489145
+      "name": "page lifeLost",
+      "at": 39.36666666666667,
+      "value": 0.019681572676022878,
+      "peak": 0.025882442571907006
      },
      {
-      "name": "kit step",
-      "at": 24.8,
-      "value": 0.0006068461379087356,
-      "peak": 0.0033321314366086905
+      "name": "page hurt",
+      "at": 39.36666666666667,
+      "value": 0.016571855706225637,
+      "peak": 0.023808579249053802
      }
     ],
-    "bound": 0.06742487482358699
+    "bound": 0.08274654662952205
    },
    "seeds": [
-    0.04818455129861832,
-    0.058618977665901184
+    0.04928229749202728,
+    0.06088826805353165
    ],
-   "inWindow": 2.50925170068027
+   "inWindow": 2.5077324263038534
   }
  ]
 }

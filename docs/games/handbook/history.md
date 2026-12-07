@@ -10,6 +10,19 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 71: snappy
+
+Order 71, snappy (`orders/71-snappy.md`; branch `snappy`, not pushed; ADR 0059; `apps/viking/tools/review/o71/`): Lars's relayed
+words of 7 December, the clunk mended and the controls made "more snappy". A carrier's arrive and leave asked of its timetable, once an
+arrival (Akerselva's 1,990 a minute to 23; the loudest moment of the game 0.149 to 0.105, the encore's). Two bodies in the kit: the
+classic one to the bit (the front page 28 of 28, every classic sloppy run file and the maze's runs byte-identical) and the snappy one
+(`K` 1.25, `SNAP` 0.7: a full run in 2 steps, a turn in 3, the same arcs in four fifths of the time), the viking game's by default, the
+classic one on the line map's control and `?feel=classic`; the world's throws and bounces fly as before; times kept by body. Reach and
+dead-end proofs green for both bodies; four classic-timed scripted routes named where they go another way with the snappy body. The
+levels not retuned: what the faster body does to each, `o71/levels.md`. Waiting for the planner's review.
+
+What it left: `apps/viking/tools/review/o71/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 70: the sound, measured
 
 Order 70, the sound measured (`orders/70-the-sound-measured.md`; branch `sound-measured`, not pushed; built on 7 December 2026 and

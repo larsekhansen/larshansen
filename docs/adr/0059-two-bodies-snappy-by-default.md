@@ -1,0 +1,93 @@
+# 0059. Two bodies, the snappy one the viking game's
+
+Decided 2026-12-07 by Lars, in words relayed by his other session (`docs/games/handbook/conversations.md`); how, by the planner in
+order 71 (`docs/games/orders/71-snappy.md`) and its implementer. Amends [0003](0003-fixed-body-constants.md).
+
+## Context
+
+Lars, 7 December, relayed:
+
+> "tell it to go ahead and fix the clunk. can you also ask it to tighten up controls and movement to it feels more snappy.
+> inspiration is silksong for this, which is super snappy and responsive and fast."
+
+[0003](0003-fixed-body-constants.md) fixed the body: `MOVE` and `JUMP` never retuned, new behaviour from the world (a surface, a zone,
+a carrier, a launcher) or from abilities on top (the feather, the pole); the front page and the viking game feel the same; every gap
+measured against two numbers. Nothing he has asked for since needed the body changed; this does. The inspiration is a feel (an instant
+answer to the keys, strong control in the air, speed), not a thing to copy: no move, name, look or sound of another game is taken.
+Nobody can feel anything on the Pi (its browsers run no live frames), so everything was done by measure, and the old body is kept one
+press away for him to judge by playing.
+
+## Decision
+
+- **Two bodies in the kit.** A body's numbers are a value, `Feel` (`packages/pixelkit/src/config.ts`): its run, its jump, a throw's
+  lean, its dash. A body carries the one it plays (`Body.feel`); one that carries none plays `CLASSIC`, today's numbers, the very
+  objects `MOVE`, `JUMP`, `LAUNCH` and `DASH`, which stay exported for what reads them outside play. The kit's default is `CLASSIC`:
+  the front page and the maze ask for nothing and are as they were, to the bit (the front page's 28 pictures byte-identical; every
+  sloppy run file with the classic body byte-identical with order 70's).
+- **The snappy body** (`SNAPPY`, `packages/pixelkit/src/snappy.ts`, one table under two knobs): `K` = 1.25 runs time faster, so his
+  arcs keep their shape in space and are run through in 1/K of the steps (run 2.0 px a step, jump speed 6.25, both gravities times
+  K squared, the fastest fall times K, the dash's three tiles in 8 steps); `SNAP` = 0.7 is the share of a full run his keys give or take
+  in a step on firm ground and half that in the air (a full run in 2 steps, a stop in 2, a turn in 3, a turn in the air in 6, where the
+  classic body takes 8, 5, 15 and 23). The jump's buffer 8 steps (6); coyote stays 10 ([0048](0048-the-edge.md)); the short hop's cut
+  stays 0.45; a throw's lean is the classic one times K. Measured: the held jump 45.0 px high (45.6), its running reach 54.0 px (54.4),
+  the feather's 90.0 (91.2), the short hop 13.1 (12.4), the dash 48 px; gravity was not adjusted.
+- **The world is the world's** (0003's two kit rules stand). Ice, belts, wind, the inrun, carriers and launchers move him as they did,
+  in px a step. On a surface his keys get the surface's grip of the snappy body's rates, as they got it of the classic body's (on ice
+  he stops in 12 steps and 11 px, where firm ground takes 2; the classic body 42 and 33). What the world sends up (a launcher's throw, a
+  drum, a bounce off a sheep or an enemy, a hit's knock, the inrun's lip, the sledge) flies as it always did: by the classic body's
+  gravity and fastest fall, and across no faster than the classic run, until he lands, jumps himself (the feather) or dashes; his keys
+  answer in it at the snappy body's rate. A jump where the world holds his speed (ground with no grip, an inrun; carried, the sledge) is
+  the classic jump, its first step steered as the classic body's was. These three rules were the smallest mends to the body that kept
+  every level as it is: without the first, the scripted routes of Akershus, Slottet, Holmenkollen and Ekeberg stuck or fell
+  (Holmenkollen into the water off its snow cannon, Ekeberg off the sheep); without the second, the inrun's flight missed the rune
+  hanging in it and Korketrekkeren's gap could not be jumped from the sledge; without the third (the run across a bounce's flight
+  capped), Nabolaget's bracteate came within reach of the search without the feather, by a bounce in the chimney's warm air.
+- **The viking game plays the snappy body by default**, from its first scene (the snappy table comes with feel's file, which every first
+  scene waits for; without that file, the classic body). The classic one is one switch away: the address (`?feel=classic`,
+  `?feel=snappy`), remembered in the page's store, and a control on the line map ("Feel: snappy" / "Feel: classic", "Følelse: kvikk" /
+  "Følelse: klassisk") that says which is on and changes it, at once on the map and from the next level started.
+- **Best times are kept by level and body**: the classic body's under the level's id as before, the snappy body's as `snappy:<id>`
+  (`timeKey` in `game/progress.ts`). Every time kept before order 71 is the classic body's; the map's boards show the times of the body
+  chosen.
+- **The world is not retuned yet.** No route, platform, box, coin, door, enemy placement or behaviour, carrier, launcher or timing of a
+  level changed, and no word but the control's. What the faster body does to each level is `apps/viking/tools/review/o71/levels.md`.
+
+## Consequences
+
+- The front page no longer feels the same as the viking game: it keeps the classic body (it was frozen by its 28 pictures; making it
+  snappy is a decision of its own).
+- Times of the two bodies are never compared; a player's old times stand beside new ones.
+- The levels play easier with the snappy body until the world is retuned: he is a quarter faster against a world that is not, steers
+  four times as hard in the air and stops at once (`o71/levels.md`). The scripted routes were made for the classic body and are kept
+  (its run files must stay as they were): four go another way with the snappy body and are named in `levels/levels.test.ts`
+  (`SNAPPY_ROUTES`); the reach and dead-end proofs hold for both bodies.
+- The world's flights (bounces, throws, knocks, the inrun, the sledge's jump) still fly at the classic body's pace, slower than his own
+  jump. That is the price of not retuning the world; it is the first thing to look at if a bounce feels floaty.
+- The sloppy run files under the snappy body are a new reference (`FEEL=snappy` for the review's tools); under the classic body they are
+  order 70's, byte for byte.
+
+## How to undo
+
+- The default: one line in `apps/viking/src/main.ts`, `classic`'s first value (`=== "classic"` made `!== "snappy"`), makes the classic
+  body the default again; nothing else need change.
+- For one player: the map's control, or `?feel=classic`.
+- The bodies themselves: `SNAPPY`'s knobs in `packages/pixelkit/src/snappy.ts` ("faster still" is `K`; "a little less sharp" is `SNAP`).
+- The three rules for the world's flights: `thrown` in `packages/pixelkit/src/physics.ts` (with the classic body they change nothing).
+
+## Not chosen
+
+- **Retuning the constants in place** (`MOVE`, `JUMP` themselves): the front page and the maze would have changed with the viking game,
+  every classic run file would have moved, and there would be no old body to go back to for comparison while nobody has felt either.
+- **Changing gravity's shape** (a faster fall than rise beyond the classic ratio, a hang at the top): it changes the arcs in space, so
+  every gap in every level would have to be measured again, and the levels are not retuned in this order.
+- **Per-level bodies**: 0003's reason stands; a body that changes under him from level to level makes his hands' memory worthless.
+- **A third body** (between the two, or faster still): one switch between two is what can be judged by playing; a third waits until he
+  has said more or less.
+- **Time-scaling the world's throws too** (a cannon's speed times K, with the snappy gravity): it keeps the throw's path in space but
+  moves him faster than the world moved him, against the order's rule that a launcher moves him as it did, in px a step.
+
+## What waits for Lars
+
+- More or less `K` (and `SNAP`), or back to the classic body: he plays Langkaia and Akerselva with both (`for-lars.md`, the first thing).
+- The front page: classic, or snappy too.
+- Retuning the world to the snappy body (its speeds by K, or only some things: the bounces' flights first), once he has felt it.

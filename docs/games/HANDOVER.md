@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, and by order 70's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, and by order 71's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -56,7 +56,8 @@ page is published as a private artifact on Lars's claude.ai account.
   make it gold. The feather is what reaches the bracteates. Since order 36 (ADR 0056) it is drawn in the viking game's grain:
   him from the fjord's own sheet, the mound its own iron-bound place, the maze in the hand on a phone. Since order 37 he shows his back
   going up a corridor and his face coming down one.
-- **The kit** (`packages/pixelkit`): everything the scenes share. Physics, person, sky, palette,
+- **The kit** (`packages/pixelkit`): everything the scenes share. Physics (two bodies since order 71: the classic one, the
+  default, and the snappy one the viking game plays; ADR 0059), person, sky, palette,
   tile maps, doors, camera, carriers, flags, launchers, ledges on a beat, surfaces, zones,
   hazards, the dark, sounds, the debug harness.
 
@@ -177,7 +178,8 @@ frames. So everything is checked by other means ([ADR 0005](../adr/0005-checking
   jump (levels 6 to 11 with the pole, Bygdøy with the shield it gives), raises every flag, loses no
   heart, and takes at least 40 s (Nabolaget 80 s; ADR 0020).
 - **Reach search** (`game/reach.ts`): proves each bracteate cannot be reached without the
-  feather. It is approximate: 4 px buckets, a fixed set of moves, enemies as trampolines along
+  feather, for each body (order 71: `search(..., { feel })`; the suite proves the snappy body's, the classic body's are a check of
+  their own in the playbook: `REACH=classic bun test src/levels/levels.test.ts -t "classic:"`). It is approximate: 4 px buckets, a fixed set of moves, enemies as trampolines along
   their whole patrol. It does not try a dash straight after a stomp. The same search keeps its
   graph, and the tests look in it for **dead ends**: no spot he can get to with what he is sure to
   have from which neither the rune nor a fall that puts him back can be reached (this found
@@ -1839,11 +1841,41 @@ play, pictures, words or any of the game's code (the tool, its test and docs onl
   drawn, whole-pixel place with the step before, so a raft or a log moving under a pixel a step "arrives" whenever its drawn place stands still a step, every second or
   third step at 0.4 to 0.6 px a step:
   near Akerselva's sixteen logs about 33 times a second for up to 48 s, at Langkaia four at once in step (they make its and Akerselva's
-  loudest moments, 0.149 and 0.132, where without them they would be 0.055 and 0.069). A small change to `feel.ts` for a later order.
+  loudest moments, 0.149 and 0.132, where without them they would be 0.055 and 0.069). Mended in order 71 (below).
 - **Files to listen to** (not committed): `bun tools/hear.ts --wav <dir>` writes each sound and state as a WAV and `tour.wav`; how to play
   them on the Pi or copy them to a phone is in `handbook/resources.md` and `from-a-phone.md`.
 - **Unheard**: still nobody has listened. What arithmetic cannot say (whether it sounds good; a phone's speaker and its limiter; each
   browser's own oscillators) is in `o70/after.md`.
+
+## Order 71: snappy
+
+Order 71 (`orders/71-snappy.md`; the measures in `apps/viking/tools/review/o71/feel.md`, what the faster body does to each level in
+`o71/levels.md`, every item done or not in `o71/after.md`; ADR 0059). Lars asked, by relay, for the clunk mended and for the controls
+and movement "more snappy ... super snappy and responsive and fast". The first order since he left that changes play. What to know:
+- **Two bodies** (`packages/pixelkit/src/config.ts`, `snappy.ts`). A body carries the numbers it plays (`Body.feel`, a `Feel`); one that
+  carries none plays `CLASSIC`, which is `MOVE`, `JUMP`, `LAUNCH` and `DASH` themselves, unchanged. The front page and the maze give none
+  and are as they were (28 of 28; their runs and ghosts byte-identical). `SNAPPY`: `K` = 1.25 (time: run 2.0, jump 6.25, gravities times
+  K squared, fastest fall 6.875, the dash 6 px for 8 steps) and `SNAP` = 0.7 (a full run in 2 steps, a stop in 2, a turn in 3, in the air
+  6); buffer 8. Read a body's numbers with `feelOf(b)`, never the constants, in anything that steps him (`play.ts`, `reach.ts` do).
+- **The world's flights** (`thrown` in `physics.ts`): a throw, a drum, a bounce off a sheep or an enemy, a hit's knock, the inrun's lip,
+  and a jump where the world holds his speed (an inrun, the sledge) fly by the classic body's gravity and across no faster than the
+  classic run, whichever body he has, until he lands, jumps himself or dashes. Without it the snappy body broke Holmenkollen's cannon and
+  inrun, Korketrekkeren's gap, Ekeberg's sheep, Akershus's and Slottet's routes, and Nabolaget's bracteate came within the search's reach
+  without the feather. With the classic body it changes nothing (every classic run file byte-identical).
+- **The page** plays the snappy body by default (`main.ts`: `classic`, `body()`), the snappy table coming with feel's file (named in
+  `vite.config.ts`; the first scene waits for it). `?feel=classic|snappy` sets it and the page remembers it (`viking.feel`); the line map
+  has a control that says which and changes it (`#feel` in `index.html`, wired by the map's look, `levels/kartArt.ts` `feelControl`, its
+  words in `KART_WORDS`; styled in `styles.css` under order 71's comment; hidden off the map and under a card). Best times are kept by
+  level and body (`timeKey` in `game/progress.ts`: the snappy body's as `snappy:<id>`; every older time is the classic body's).
+- **The clunk** (`render/feel.ts`, `resting`): a carrier's arrive and leave are asked of its timetable, once a stop, one of each a step
+  (Akerselva's 1,990 a minute to 23; each level's loudest moment taken again, `tools/hear/worst.json`: Langkaia 0.149 to 0.055).
+- **Tests**: `packages/pixelkit/src/snappy.test.ts` (both bodies), `apps/viking/src/game/hand.test.ts` (no step lost from a key or a
+  touch), `levels/levels.test.ts` (the reach proofs for the snappy body; `REACH=classic` or `REACH=snappy,classic` for the classic body's, the
+  playbook's check; the scripted routes and the feather's ways with the snappy body, four routes named in `SNAPPY_ROUTES` where their
+  classic timing goes another way), `game/runfiles.test.ts` (three levels' classic run files byte for byte), `render/feel.test.ts` (one clunk an
+  arrival), `game/progress.test.ts` (times apart). The review's tools play the classic body unless `FEEL=snappy` (`tools/review/common.ts`).
+- **Not retuned**: no level, enemy, carrier or timing. With the snappy body the levels are easier (he is a quarter faster against the same
+  world); what Lars might want retuned is listed in `o71/levels.md`. Nobody has felt either body.
 
 ## Known weak spots, as of order 16
 

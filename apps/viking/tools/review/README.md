@@ -32,6 +32,8 @@ Run everything from this folder.
 `bun sloppy.ts ks=0` must print `clear 1/1` for all sixteen levels: at k = 0 the harness reproduces the
 scripted clear exactly. If it does not, a route or the harness has drifted from the rules.
 
+`o71/` holds order 71's (snappy, ADR 0059): the two bodies measured in steps and milliseconds, the surfaces, from a key or a touch to the body, the camera (`feel.md`); what the faster body does to each level, the sloppy player with each body and both sets of run files' md5 sums (`levels.md`); each item done or not with the measures (`after.md`). Since order 71 the tools play the classic body unless `FEEL=snappy` is set (`common.ts`), so a run file taken without it is the classic body's, as every run file before order 71 was.
+
 `o70/` holds order 70's (the sound, measured): every sound a row with its measures and each level's loudest moment (`sounds.md`, written by `../hear.ts --table`), and each item done or not with the measures (`after.md`). The tool is `../hear.ts` with `../hear/`; it plays the sloppy player through `sloppy.ts`'s own step hook (`__onStep`), which it leaves as it was.
 
 `o47/` holds order 47's (what Lars said, the second time): the figures of their place's own, the spires, the talk panel and the portraits, every place where someone speaks, three wordings for Gamle Oslo's first sign, and the measures (`after.md`).

@@ -11,6 +11,7 @@ import { neckX, type Serpent } from "../game/serpent";
 import { joinParts, partsOf, type Found } from "../game/reachlevel";
 import { fresh } from "../game/progress";
 import { MOVE } from "@larshansen/pixelkit/config";
+import { FEELS, SNAPPY } from "@larshansen/pixelkit/snappy";
 import { carrierAt, carrierPeriod } from "@larshansen/pixelkit/carrier";
 import { ICE } from "@larshansen/pixelkit/surface";
 import { HOLMENKOLLEN, LIFT as TOWER_LIFT, LIP } from "./holmenkollen";
@@ -142,12 +143,36 @@ const GOLD: Record<string, Move[]> = {
   ]
 };
 
+/**
+ * The scripted players with the snappy body (order 71, ADR 0059). The routes were made for the classic body and are not changed
+ * (its run files must stay as they were), so where their timing is the classic body's they may go another way with the snappy one:
+ * each such level is named here with what its route does, and held to it, so a change shows. Every other level is held to all the
+ * classic body's clear asks. What the faster body does to a level: `apps/viking/tools/review/o71/levels.md`.
+ */
+const SNAPPY_ROUTES: Record<string, { done?: false; flags?: number; hurt?: number }> = {
+  // Its leap onto the clock's hand waits for the tip at the bottom and goes then, timed for the classic jump: the snappy one comes
+  // down before the tip comes round, beside it, and the script ends under the rune (the search reaches it).
+  radhuset: { done: false },
+  // A hop of its walk to the snow cannon passes over the third flag's pole, 43 px up: the flag is not raised.
+  holmenkollen: { flags: 6 },
+  // Its walks are a quarter faster and the world is not: it jumps into the first wasp's wave and comes down on the hedgehog.
+  akerselva: { hurt: 2 },
+  // Its stomps on the first two guards (aimed for the classic body's air) come down at a guard's side, not on its head.
+  gamlebyen: { hurt: 2 }
+};
+
+/**
+ * Levels whose way to the bracteate with the feather (`GOLD`, made for the classic body) does not reach it with the snappy body:
+ * Rådhuset's is its route up to the parapet, and misses the clock's hand as the route does (`SNAPPY_ROUTES`).
+ */
+const SNAPPY_GOLD = new Set<string>(["radhuset"]);
+
 /** Every level is held to the order's measure: at least a minute for the scripted player, and the size of a level. */
 const NEW = new Set(["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"]);
 /** From level 6 on he has the ski pole: it is given for clearing Holmenkollen, the level before. */
 const POLE = new Set(["akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"]);
 /** How each level is played in the tests: with the pole from level 6 on, and the shield's rules (Bygdøy gives the shield at its prow; in line 1 he does not have it; after Bygdøy it is his). */
-const opts = (def: LevelDef, more: { feather?: boolean } = {}) => ({ pole: POLE.has(def.id), shield: SHIELD_RULES, hasShield: def.rune > 10, ...more });
+const opts = (def: LevelDef, more: { feather?: boolean; feel?: typeof SNAPPY } = {}) => ({ pole: POLE.has(def.id), shield: SHIELD_RULES, hasShield: def.rune > 10, ...more });
 /**
  * The scripted clear's floor: forty seconds, the last level eighty. (It was sixty and ninety; order 12
  * cut the long waits on rides and bosses, which took ten to eighteen seconds off some levels without
@@ -322,6 +347,17 @@ for (const def of LEVELS) {
       console.log(`${def.name}: scripted clear ${r.seconds.toFixed(1)} s, ${p.found} of ${p.skilling.length} skilling on the way`);
     });
 
+    test("with the snappy body (order 71) the scripted player clears it as with the classic body, or as named", () => {
+      const p = newPlay(def, opts(def, { feel: SNAPPY }));
+      const r = playMoves(p, ROUTE[def.id], { max: 60 * 300 });
+      const named = SNAPPY_ROUTES[def.id] ?? {};
+      expect({ id: def.id, done: r.done, rune: p.runeAt !== null }).toEqual({ id: def.id, done: named.done ?? true, rune: named.done ?? true });
+      expect(r.events.filter((e) => e.splash).length).toBe(0);
+      expect(r.events.filter((e) => e.flag !== null).length).toBe(named.flags ?? flagsOf(map).length);
+      expect(r.hurt.length).toBe(named.hurt ?? 0);
+      if (r.done) console.log(`${def.name}: scripted clear with the snappy body ${r.seconds.toFixed(1)} s`);
+    });
+
     test("with the feather the bracteate can be reached", () => {
       const p = newPlay(def, opts(def, { feather: true }));
       const r = playMoves(p, GOLD[def.id], { until: (q) => q.bracteateAt !== null });
@@ -329,20 +365,29 @@ for (const def of LEVELS) {
       expect(p.bracteateAt).not.toBeNull();
     });
 
-    test("without it the bracteate cannot be reached at all, with the ski pole or not (a search with every moving thing everywhere at once and every enemy a trampoline)", async () => {
-      const r = await reach.get(def.id)!;
-      expect(r.bracteate).toBe(false);
-      // The search plays from where he can stand, at walking speed: it finds the rune where no speed
-      // is needed to get there. Holmenkollen's needs the inrun's speed, which the scripted player shows.
-      if (def.id !== "holmenkollen") expect(r.rune).toBe(true);
-    }, 600_000);
+    test("with the snappy body and the feather the bracteate can be reached by the same way, or as named", () => {
+      const p = newPlay(def, opts(def, { feather: true, feel: SNAPPY }));
+      const r = playMoves(p, GOLD[def.id], { until: (q) => q.bracteateAt !== null });
+      expect({ id: def.id, bracteate: p.bracteateAt !== null }).toEqual({ id: def.id, bracteate: !SNAPPY_GOLD.has(def.id) });
+      expect(r.stuck === null).toBe(!SNAPPY_GOLD.has(def.id));
+    });
 
-    test("no dead ends: from everywhere he can get to with what he is sure to have, the rune can be reached without a fall, and a fall at least puts him back", async () => {
-      const r = await reach.get(def.id)!;
-      expect(r.reached).toBeGreaterThan(100);
-      expect(r.dead).toEqual([]);
-      expect(r.onlyByFalling).toEqual([]);
-    }, 600_000);
+    for (const feel of REACH_FEELS) {
+      test(`${feel}: without it the bracteate cannot be reached at all, with the ski pole or not (a search with every moving thing everywhere at once and every enemy a trampoline)`, async () => {
+        const r = await reach.get(`${feel}:${def.id}`)!;
+        expect(r.bracteate).toBe(false);
+        // The search plays from where he can stand, at walking speed: it finds the rune where no speed
+        // is needed to get there. Holmenkollen's needs the inrun's speed, which the scripted player shows.
+        if (def.id !== "holmenkollen") expect(r.rune).toBe(true);
+      }, 600_000);
+
+      test(`${feel}: no dead ends: from everywhere he can get to with what he is sure to have, the rune can be reached without a fall, and a fall at least puts him back`, async () => {
+        const r = await reach.get(`${feel}:${def.id}`)!;
+        expect(r.reached).toBeGreaterThan(100);
+        expect(r.dead).toEqual([]);
+        expect(r.onlyByFalling).toEqual([]);
+      }, 600_000);
+    }
 
     test("no enemy's patrol comes within three tiles of where a route's jump over a pit or water takes off or lands, and no flyer's wave crosses its arc", () => {
       const near = jumpsOverGaps(def, ROUTE[def.id]).flatMap((j) =>
@@ -413,36 +458,46 @@ for (const def of LEVELS) {
  * sixteen levels were sixteen workers at once and every test waited for the slowest.
  */
 type Reach = ReturnType<typeof joinParts>;
+/**
+ * The bodies the searches prove each level for (order 71, ADR 0059): the snappy one, the page's, in the suite. The classic body's
+ * proofs (its levels and searches are order 70's, unchanged) are a check of their own, in the playbook's list of what a reviewer runs:
+ * `REACH=classic bun test src/levels/levels.test.ts -t "classic:"` (about two minutes; `REACH=snappy,classic` runs both). Both bodies
+ * in the suite took it from 219 to 357 s; the suite keeps the classic body's run files for three levels instead (`game/runfiles.test.ts`).
+ * Each body's searches are their own jobs, `${body}:${level}` in `reach`.
+ */
+type Body = keyof typeof FEELS;
+const REACH_FEELS = (process.env.REACH ?? "snappy").split(",").filter((f): f is Body => f in FEELS);
 const reach = new Map<string, Promise<Reach>>();
 /** About how long each level's search takes, for the order they are started in (the costliest first, so none is left alone at the end). */
 const COST: Record<string, number> = { akershus: 16, slottet: 14, gamlebyen: 14, ekeberg: 12, nabolaget: 12, bjorvika: 11, radhuset: 11, akerselva: 11, stortinget: 10, holmenkollen: 9, langkaia: 8, bygdoy: 8, vigelandsparken: 6, korketrekkeren: 6, ostensjovannet: 5, nordmarka: 4 };
 beforeAll(() => {
-  const jobs = LEVELS.flatMap((def) => Array.from({ length: partsOf(def) }, (_, part) => ({ def, part, cost: (COST[def.id] ?? 12) / partsOf(def) + (part === 0 ? 1 : 0) })));
+  const jobs = REACH_FEELS.flatMap((feel) => LEVELS.flatMap((def) => Array.from({ length: partsOf(def) }, (_, part) => ({ feel, def, part, cost: (COST[def.id] ?? 12) / partsOf(def) + (part === 0 ? 1 : 0) }))));
   jobs.sort((a, b) => b.cost - a.cost);
   const found = new Map<string, { parts: Found[]; done: (r: Reach) => void; failed: (e: unknown) => void }>();
-  for (const def of LEVELS) {
-    let done: (r: Reach) => void = () => undefined;
-    let failed: (e: unknown) => void = () => undefined;
-    const searched = new Promise<Reach>((resolve, reject) => ((done = resolve), (failed = reject)));
-    // A failed search fails its level's tests when they ask for it, not the run before them.
-    searched.catch(() => undefined);
-    reach.set(def.id, searched);
-    found.set(def.id, { parts: [], done, failed });
-  }
+  for (const feel of REACH_FEELS)
+    for (const def of LEVELS) {
+      let done: (r: Reach) => void = () => undefined;
+      let failed: (e: unknown) => void = () => undefined;
+      const searched = new Promise<Reach>((resolve, reject) => ((done = resolve), (failed = reject)));
+      // A failed search fails its level's tests when they ask for it, not the run before them.
+      searched.catch(() => undefined);
+      reach.set(`${feel}:${def.id}`, searched);
+      found.set(`${feel}:${def.id}`, { parts: [], done, failed });
+    }
   // A worker takes the next job when it has done one, and goes when there are none left.
   const work = () => {
     const w = new Worker(new URL("../game/reach.worker.ts", import.meta.url).href);
     let job = jobs.shift();
-    const ask = () => (job ? w.postMessage({ id: job.def.id, pole: POLE.has(job.def.id), part: job.part }) : w.terminate());
+    const ask = () => (job ? w.postMessage({ id: job.def.id, pole: POLE.has(job.def.id), part: job.part, feel: job.feel }) : w.terminate());
     w.onmessage = (e) => {
-      const f = found.get(job!.def.id)!;
+      const f = found.get(`${job!.feel}:${job!.def.id}`)!;
       f.parts[job!.part] = e.data;
       if (f.parts.filter(Boolean).length === partsOf(job!.def)) f.done(joinParts(job!.def.id, f.parts));
       job = jobs.shift();
       ask();
     };
     w.onerror = (e) => {
-      found.get(job!.def.id)!.failed(e);
+      found.get(`${job!.feel}:${job!.def.id}`)!.failed(e);
       job = jobs.shift();
       ask();
     };

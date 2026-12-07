@@ -1,9 +1,9 @@
 import { carriersNear, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { fellOut, respawnAt, touchFlags, type Checkpoints, type Flag } from "@larshansen/pixelkit/checkpoint";
-import { DASH, MOVE, PLAYER, STEP_MS, TILE } from "@larshansen/pixelkit/config";
+import { PLAYER, STEP_MS, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { hazardTouched } from "@larshansen/pixelkit/hazard";
 import { LOAD_STEPS, cannon, drum, fire, launcherHit, type Launcher } from "@larshansen/pixelkit/launcher";
-import { bounce, createBody, dashStep, launch, placeBody, stepBody, type Body, type Carrier, type Intent, type StepResult } from "@larshansen/pixelkit/physics";
+import { bounce, createBody, dashStep, feelOf, launch, placeBody, stepBody, type Body, type Carrier, type Intent, type StepResult } from "@larshansen/pixelkit/physics";
 import { timedCarriers, timedPhase } from "@larshansen/pixelkit/timed";
 import { footOf, tileMap, type TileMap } from "@larshansen/pixelkit/tilemap";
 import { zonePush } from "@larshansen/pixelkit/zone";
@@ -272,6 +272,8 @@ export interface PlayOptions {
   /** The shield's rules, when they are here, and whether he has it already. */
   shield?: ShieldRules;
   hasShield?: boolean;
+  /** The body he plays (order 71, ADR 0059): the classic one unless given. The page gives the one chosen, snappy by default. */
+  feel?: Feel;
 }
 
 export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
@@ -285,7 +287,7 @@ export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
   return {
     def,
     map,
-    body: createBody(start.x, start.bottom),
+    body: createBody(start.x, start.bottom, opts.feel),
     t: 0,
     run: { steps: 0, state: "idle" },
     feather: !!opts.feather,
@@ -630,6 +632,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
   if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent);
 
   // The ski pole: a dash, level, the way he faces or steers, once each time he is off the ground.
+  const { dash: DASH, move: MOVE } = feelOf(b);
   if (p.pole && intent.dash && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST) {
     p.dash = { left: DASH.steps, dir: intent.left ? -1 : intent.right ? 1 : b.facing };
     p.dashSpent = true;
@@ -795,7 +798,7 @@ export function formatTime(ms: number): string {
 
 /** Where a cannon will throw him: his centre every few steps for a second, over the level's tiles. */
 export function cannonArc(p: Play, i: number, steps = 60, every = 3): { x: number; y: number }[] {
-  const b = createBody(0, 0);
+  const b = createBody(0, 0, p.body.feel);
   fire(p.cannons[i], b);
   const out: { x: number; y: number }[] = [];
   for (let s = 1; s <= steps; s++) {

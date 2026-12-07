@@ -7,6 +7,10 @@ export const STEP_MS = 1000 / STEPS_PER_SECOND;
 
 export const PLAYER = { w: 10, h: 14 };
 
+// The body's numbers (ADR 0003; two bodies since order 71, ADR 0059). `MOVE`, `JUMP`, `LAUNCH` and `DASH` are the classic body,
+// the front page's and the maze's, exactly as they always were; a body plays the numbers it carries (`Body.feel` in physics.ts),
+// and one that carries none plays these. They stay exported for what reads them outside play (docs, tools).
+
 export const MOVE = {
   run: 1.6, // top speed
   accel: 0.22, // on the ground, pressing a direction
@@ -34,3 +38,15 @@ export const DASH = {
   speed: 4.8,
   steps: 10
 };
+
+/** A body's numbers: its run, its jump, its lean when thrown, its dash. */
+export interface Feel {
+  name: "classic" | "snappy";
+  move: { run: number; accel: number; decel: number; airAccel: number };
+  jump: { speed: number; gravityUp: number; gravityDown: number; cut: number; maxFall: number; coyoteSteps: number; bufferSteps: number };
+  launch: { steer: number };
+  dash: { speed: number; steps: number };
+}
+
+/** The classic body: today's numbers, the very objects above, so a tool that changes one (the edge's studies) changes it here too. The snappy body is `snappy.ts`. */
+export const CLASSIC: Feel = { name: "classic", move: MOVE, jump: JUMP, launch: LAUNCH, dash: DASH };
