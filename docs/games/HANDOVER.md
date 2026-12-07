@@ -1877,6 +1877,32 @@ and movement "more snappy ... super snappy and responsive and fast". The first o
 - **Not retuned**: no level, enemy, carrier or timing. With the snappy body the levels are easier (he is a quarter faster against the same
   world); what Lars might want retuned is listed in `o71/levels.md`. Nobody has felt either body.
 
+## Order 72: snappy, the rest
+
+Order 72 (`orders/72-snappy-the-rest.md`; ADR 0059 amended; the measures in `apps/viking/tools/review/o72/`: `levels.md`, `answers.md`,
+`hand.md`, `retune.md` and `after.md`). What was still inside Lars's words of 7 December and needed no decision of his. Neither body's
+numbers, none of ADR 0059's three rules for the world's flights, no level, no rule of play and no word changed. What to know:
+- **The snappy body's own routes** (`SNAPPY_OWN` in `levels/routes.ts`, each beside the classic route in its level's file): Rådhuset,
+  Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen; the other ten levels and the encore share one route. The levels test holds every
+  level's snappy route to all the classic route's asks (`SNAPPY_ROUTES` and `SNAPPY_GOLD` empty) but the time floor, which Østensjøvannet and
+  Gamle Oslo clear under with the snappy body (`SNAPPY_FLOOR`, the levels left alone); the encore's test wins with the snappy body too.
+  `?debug&auto` plays the route of the body he plays (`debug.ts`). The review's tools take `ROUTES=snappy` (`tools/review/common.ts`):
+  `FEEL=snappy ROUTES=snappy` is the second reference of run files, order 71's `FEEL=snappy` (the classic routes) stays the first. A route
+  for the snappy body is made for the sloppy player as well as the scripted one: where the sloppy player goes "offroute" far more often
+  than with the classic body, the plan does not fit the body (`o72/levels.md` says where and how each was fitted). `bot.ts`'s `stomp`
+  takes a `lead` (7 by default, as before).
+- **What answers him in his pace** (`render/feel.ts`, `o72/answers.md`): footsteps by his stride with either body (`strideSteps`, handed to
+  the kit's `afterStep` as its `steps`; the front page and the maze keep the kit's every fourteenth step); with the snappy body (`paceOf`,
+  1 for the classic body) a landing heard from about the same drop, the dash's streak and rush (`quickDash`) in its eight steps, a puff
+  at his heel as he turns at a run; a carrier's stripe about to leave asked of its timetable (`leaving()`, both bodies: drawing). The dash's
+  rush is played from feel's file for both bodies now.
+- **His hand** (`game/hand.ts`, handed to the page by feel's file for the first script's room; `o72/hand.md`): `handIntent` (a direction
+  tapped between two steps counts; the kit's `intentFrom` is the front page's and unchanged) and the keeper (a jump pressed in a door's
+  wait taken on his first step, the snappy body only, as its buffer would). A respawn holds nothing; nothing in the page's listeners makes
+  the browser wait.
+- **For Lars, a document, nothing built**: `o72/retune.md`, the ways the world could follow the faster body, what each costs.
+- **Unplayed**: nobody has felt either body, heard a footstep or seen the puff at speed.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
@@ -1975,8 +2001,8 @@ reorder this list.
 - Bun only.
 - Pushing to `main` deploys. Work on a branch.
 - A change to a level: edit its file in `apps/viking/src/levels/`, then its route in
-  `levels/routes/` if the path changed, run `bun test` in `apps/viking`, and look at it with the
-  harness. The tests hold every level to the same measure (columns, skilling, enemies, benches,
+  `levels/routes/` if the path changed (and the snappy body's, where the level has its own: `SNAPPY_OWN`, order 72), run `bun test` in
+  `apps/viking`, and look at it with the harness. The tests hold every level to the same measure (columns, skilling, enemies, benches,
   signs, clear time); if Lars asks for something outside it, change the measure on purpose.
 - A change to how he moves: do not touch `MOVE` or `JUMP`
   ([ADR 0003](../adr/0003-fixed-body-constants.md)). Add to the world or add an ability. The one change since: the edge's

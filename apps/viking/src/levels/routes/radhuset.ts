@@ -27,8 +27,8 @@ const toBell = (i: number, from: number): Move[] => [
 /** Onto a gull that throws, just after it has thrown, with nothing in the air. */
 const stompThrower = (i: number): Move[] => [wait(`gull ${i} has thrown`, (q) => untilThrow(q.enemies[i], q.t) > 120 && q.shots.length === 0), stomp(i)];
 
-/** A tip of the clock's hand at the bottom of its round, about to come up the left side. */
-const tipAtBottom = (q: Play) => HANDS.some((d) => carrierAt(d, q.t).y >= CLOCK.cy + CLOCK.r - 1);
+/** A tip of the clock's hand at the bottom of its round, about to come up the left side (`ago` steps ago). */
+const tipAtBottom = (q: Play, ago = 0) => HANDS.some((d) => carrierAt(d, q.t - ago).y >= CLOCK.cy + CLOCK.r - 1);
 
 export const RADHUSET_ROUTE: Move[] = [
   walk(tile(7)),
@@ -94,7 +94,7 @@ export const RADHUSET_ROUTE: Move[] = [
   ...toBell(14, tile(187) - 6),
   ...toBell(15, tile(190) - 6),
   walk(tile(195)),
-  wait("a tip of the clock's hand at the bottom", tipAtBottom),
+  wait("a tip of the clock's hand at the bottom", (q) => tipAtBottom(q)),
   leap(tile(197) - 1, 1),
   wait("the tip he rides at the top", (q) => !riding(q) || HANDS.some((d) => rides(d, q.t, q.body) && carrierAt(d, q.t).y <= CLOCK.cy - CLOCK.r + 3)),
   jump(0),
@@ -103,3 +103,12 @@ export const RADHUSET_ROUTE: Move[] = [
   walk(mid(203)),
   jump(0)
 ];
+
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but the leap onto the clock's hand goes half a second after a
+ * tip has come to the bottom. His jump is the same arc in four fifths of the time, so leaving as the tip reaches the bottom he
+ * came down beside it before it had come round to meet him; leaving 4 to 119 steps later he lands on it (30: well inside).
+ */
+export const RADHUSET_SNAPPY_ROUTE: Move[] = RADHUSET_ROUTE.map((m) =>
+  m.name === "a tip of the clock's hand at the bottom" ? wait("a tip of the clock's hand half a second past the bottom", (q) => tipAtBottom(q, 30)) : m
+);

@@ -90,3 +90,24 @@ export const STORTINGET_ROUTE: Move[] = [
   jump(1, { release: 14 }),
   walk(mid(270))
 ];
+
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but its last three hops, up the steps at the end of the siding, made for
+ * it: the first two let go of the direction sooner (after 9 and 6 steps where the classic route lets go after 12 and 12), so each comes
+ * down where the classic one does (the snappy body runs a quarter faster and stops in the air at once, where the classic body carries
+ * on); the third, up off the crate, is a jump straight up steered right from its sixth step, as the snappy body, at a full run from
+ * rest in two steps, walked off the crate's edge whenever its keys came a few steps before the jump. With the classic hops the sloppy
+ * player was somewhere its route never went in 56 of its 120 runs (now 17; the classic body's on its own route, 21).
+ */
+const LAST_HOPS = STORTINGET_ROUTE.findIndex((m) => m.name === `walk to ${tile(262) + 8}`);
+/** Up off the crate: a jump straight up, steered right from its sixth step (the snappy body is at a full run in the air in three). */
+const offTheCrate: Move = {
+  name: "up off the crate, then right",
+  keys(q, s) {
+    if (s.air && q.body.onGround) return "done";
+    if (!q.body.onGround) s.air = true;
+    return { left: false, right: s.i >= 6 && s.i < 20, jumpHeld: s.i < 40, jumpPressed: s.i === 0 };
+  }
+};
+const HOPS = [jump(1, { release: 9 }), jump(1, { release: 6 }), offTheCrate];
+export const STORTINGET_SNAPPY_ROUTE: Move[] = [...STORTINGET_ROUTE.slice(0, LAST_HOPS + 1), ...STORTINGET_ROUTE.slice(LAST_HOPS + 1).map((m) => (m.name === "jump 1" ? HOPS.shift()! : m))];

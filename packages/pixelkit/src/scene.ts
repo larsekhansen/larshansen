@@ -264,6 +264,8 @@ export interface SceneState<D extends Door> {
   alpha: number;
   /** Steps he has been walking, for the legs and the footsteps. */
   walk: number;
+  /** Pixels walked since the last footstep, for a page that sounds them by his stride (`afterStep`'s `steps`; the viking game's, order 72). */
+  stride?: number;
   steps: number;
   /** He has moved, so the help line can go. */
   moved: boolean;
@@ -365,12 +367,12 @@ export function followGoal<D extends Door>(state: SceneState<D>, b: Body, intent
   return { intent: w.intent, enter: w.enter };
 }
 
-/** After the body's step: the jump and the footsteps sound, and the help line may go. True when he moved himself. */
-export function afterStep<D extends Door>(state: SceneState<D>, b: Body, intent: Intent, r: StepResult, sfx: Sfx): boolean {
+/** After the body's step: the jump and the footsteps sound (`steps`: every fourteenth step, or a page's own), and the help line may go. True when he moved himself. */
+export function afterStep<D extends Door>(state: SceneState<D>, b: Body, intent: Intent, r: StepResult, sfx: Sfx, steps: typeof footsteps = footsteps): boolean {
   const moved = intent.left || intent.right || r.jumped;
   if (moved) state.moved = true;
   if (r.jumped) sfx.play("jump");
-  footsteps(state, b, sfx);
+  steps(state, b, sfx);
   return moved;
 }
 

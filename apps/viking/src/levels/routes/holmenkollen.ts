@@ -1,6 +1,6 @@
 import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { timedPhase } from "@larshansen/pixelkit/timed";
-import { cannonRide, carrier, cx, jump, leap, tile, wait, walk, type Move } from "../../game/bot";
+import { cannonRide, carrier, cx, jump, jumpTo, leap, mid, tile, wait, walk, type Move } from "../../game/bot";
 import { CHAIRS, KIDS_LIP, LIFT, LIP, SLABS } from "../holmenkollen";
 import { rides } from "./common";
 
@@ -50,3 +50,19 @@ export const HOLMENKOLLEN_ROUTE: Move[] = [
   { name: "down the inrun, and the jump at the lip", keys: lipJump(LIP.x, tile(214)) }
 ];
 
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but over the snow block before the snow cannon by a jump aimed at the
+ * flag behind it, and onto the inrun by walking on past the hut's deck before letting go. The classic route walks into the block and hops
+ * it, and the hop comes down through the third flag's pole; the snappy body, which steers four times as hard in the air, carried that hop
+ * over the pole, 40 px up, and the flag was not raised. At the top of the inrun the classic route lets go of the keys at the deck's end,
+ * and the classic body slides on off it onto the inrun, which draws him down; the snappy body, which stops at once, stood on the deck's
+ * last two pixels, where the inrun does not reach, and the sloppy player, letting go a step or two early, stood there until its time ran
+ * out (25 of its 120 runs; the classic body on its own route, 4).
+ */
+export const HOLMENKOLLEN_SNAPPY_ROUTE: Move[] = HOLMENKOLLEN_ROUTE.flatMap((m) =>
+  m.name === `walk to ${tile(115)}`
+    ? [walk(tile(111) - 6), jumpTo(mid(112)), m]
+    : m.name === "down the inrun, and the jump at the lip"
+      ? [{ name: m.name, keys: lipJump(LIP.x, tile(214) + 8) }]
+      : [m]
+);

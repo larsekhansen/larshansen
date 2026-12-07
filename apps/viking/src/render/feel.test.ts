@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { target, view } from "@larshansen/pixelkit/paint";
-import { placeBody } from "@larshansen/pixelkit/physics";
+import { createBody, placeBody, stepBody } from "@larshansen/pixelkit/physics";
 import { carrierPeriod } from "@larshansen/pixelkit/carrier";
 import { INK } from "@larshansen/pixelkit/palette";
 import { bubbleEdge } from "@larshansen/pixelkit/text";
@@ -13,7 +13,10 @@ import { autopilot, type Move } from "../game/bot";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { HOLD, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools } from "./feel";
+import { HOLD, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, strideSteps } from "./feel";
+import { CLASSIC } from "@larshansen/pixelkit/config";
+import { SNAPPY } from "@larshansen/pixelkit/snappy";
+import { afterStep } from "@larshansen/pixelkit/scene";
 import { drawEnemy } from "./pickups";
 
 // Order 19 (ADR 0040): every event answers at once, where it happened, with a sound, and a still answer
@@ -349,5 +352,130 @@ describe("what is about to happen is seen before it happens", () => {
 describe("a bubble's edge (order 42)", () => {
   test("feel's file gives the page's bubbles a line in the ink", () => {
     expect(bubbleEdge.color).toBe(INK);
+  });
+});
+
+// Order 72: what answers him keeps his pace (`apps/viking/tools/review/o72/answers.md`). With the classic body nothing here changes.
+describe("what answers him keeps the snappy body's pace (order 72)", () => {
+  const BODIES = [CLASSIC, SNAPPY];
+  /** Langkaia's quay at x 700, a body standing there, and a feel listening. */
+  const onQuay = async (feel: typeof SNAPPY, extra: Record<string, unknown> = {}) => {
+    const def = await loadLevel("langkaia");
+    const p = newPlay(def, { feel, ...extra });
+    placeBody(p.body, 700, 256);
+    const q = quiet();
+    q.feel.reset(p);
+    let s = 0;
+    const go = (intent: PlayIntent) => {
+      q.feel.before(p, ++s);
+      const ev = stepPlay(p, intent);
+      q.feel.react(p, ev);
+      q.feel.step(p, s);
+      return ev;
+    };
+    return { p, ...q, go };
+  };
+
+  test("footsteps by his stride: with the classic body at a full run on the very steps the kit's count gives; with the snappy body every 22.4 px", () => {
+    // A long flat floor, the kit's own body and step: a walk from rest, a hop, and a run on from where he lands.
+    const flat = { width: 40000, isSolid: (_c: number, r: number) => r >= 40, isOneWay: () => false, rampAt: () => null };
+    for (const feel of BODIES) {
+      const b = createBody(20000, 40 * 16, feel);
+      const at: Record<string, number[]> = { kit: [], stride: [] };
+      const state = { kit: { moved: false, walk: 0 }, stride: { moved: false, walk: 0, stride: 0 } };
+      for (let n = 1; n <= 300; n++) {
+        const intent = { ...RIGHT, jumpPressed: n === 150, jumpHeld: n >= 150 && n < 160 };
+        const r = stepBody(b, intent, flat);
+        for (const how of ["kit", "stride"] as const) afterStep(state[how] as never, b, intent, r, { play: (name: string) => name === "step" && at[how].push(n) } as never, how === "stride" ? (strideSteps as never) : undefined);
+      }
+      expect(b.vx).toBeCloseTo(feel.move.run, 9);
+      if (feel === CLASSIC) expect(at.stride).toEqual(at.kit);
+      else {
+        // The first as the kit's, seven steps into a walk; then one every 22.4 px (11.2 of its steps at 2.0 px a step).
+        expect(at.stride[0]).toBe(7);
+        const gaps = at.stride.slice(1).map((n, i) => n - at.stride[i]).filter((g) => g < 20);
+        expect(new Set(gaps)).toEqual(new Set([11, 12]));
+      }
+    }
+  });
+
+  test("a turn at a run: with the snappy body a small puff of dust at his heel on the step he turns, none with the classic body or with reduced motion", async () => {
+    for (const feel of BODIES)
+      for (const reduced of [false, true]) {
+        view.reduced = reduced;
+        try {
+          const { go } = await onQuay(feel);
+          for (let i = 0; i < 10; i++) go(RIGHT);
+          for (let i = 0; i < 40; i++) go(IDLE);
+          for (let i = 0; i < 10; i++) go(RIGHT);
+          const before = particlesAlive();
+          go({ ...IDLE, left: true });
+          expect({ body: feel.name, reduced, puff: particlesAlive() - before }).toEqual({ body: feel.name, reduced, puff: feel === SNAPPY && !reduced ? 3 : 0 });
+        } finally {
+          view.reduced = false;
+        }
+      }
+  });
+
+  test("the dash: its streak for every step of it, each mark 12 steps (the snappy body's, a fifth fewer: 10), and the snappy body's rush its own", async () => {
+    for (const feel of BODIES) {
+      const { p, heard, go } = await onQuay(feel, { pole: true });
+      for (let i = 0; i < 10; i++) go(IDLE);
+      heard.length = 0;
+      const marks: number[] = [];
+      let steps = 0;
+      const ev = go({ ...IDLE, right: true, dash: true });
+      expect(ev.dash).toBe(true);
+      while (p.dash) {
+        marks.push(Math.max(...pools.plife));
+        go({ ...IDLE, right: true });
+        steps++;
+      }
+      // (A mark is a step old when the step's frame is drawn.)
+      expect({ body: feel.name, steps, mark: marks[0] + 1 }).toEqual({ body: feel.name, steps: feel.dash.steps - 1, mark: feel === SNAPPY ? 10 : 12 });
+      // The classic body's rush is the kit's, which the page plays (`main.ts`); the snappy body's is feel's, a fifth shorter.
+      const quick = heard.filter((v) => JSON.stringify(v) === JSON.stringify(VOICES.quickDash)).length;
+      expect({ body: feel.name, quick }).toEqual({ body: feel.name, quick: feel === SNAPPY ? 1 : 0 });
+    }
+    expect(VOICES.quickDash[0][3]).toBeCloseTo(0.14 / 1.25, 9);
+  });
+
+  test("a landing sounds and kicks up dust from about the same drop with either body (12 px, the snappy body's 10), though it comes down faster", async () => {
+    const least: number[] = [];
+    for (const feel of BODIES) {
+      let found = -1;
+      for (let h = 1; h <= 20 && found < 0; h++) {
+        const { p, heard, go } = await onQuay(feel);
+        p.body.y -= h;
+        p.body.onGround = false;
+        p.body.coyote = 0;
+        for (let i = 0; i < 40; i++) go(IDLE);
+        if (heard.some((v) => JSON.stringify(v) === JSON.stringify(VOICES.land))) found = h;
+      }
+      least.push(found);
+    }
+    // The classic body's least drop is as it was, 12 px. The snappy body's is 10: it falls in fewer, longer steps and lands at the same
+    // speed from any drop of 10 to 13 px, so 10 is as near as its steps allow; asked the classic body's speed at landing, it was 7.
+    expect(least).toEqual([12, 10]);
+  });
+
+  test("a lift's or a train's stripe flashes by its timetable: only while it stands at a stop and sets off within 40 steps, never while it moves", async () => {
+    let flashes = 0;
+    for (const id of ["akerselva", "langkaia", "radhuset", "stortinget", "bygdoy"]) {
+      const def = await loadLevel(id);
+      const { feel } = quiet();
+      for (const d of def.carriers) {
+        if (!(d.kind === "lift" || (d.kind === "path" && d.stops?.length))) continue;
+        for (let t = 0; t < 2 * carrierPeriod(d); t++) {
+          const on = feel.leaving(d, t);
+          if (on) flashes++;
+          if (on) expect(resting(d, t) && !resting(d, t + 40)).toBe(true);
+          view.reduced = true;
+          expect(feel.leaving(d, t)).toBe(resting(d, t) && !resting(d, t + 40));
+          view.reduced = false;
+        }
+      }
+    }
+    expect(flashes).toBeGreaterThan(100);
   });
 });

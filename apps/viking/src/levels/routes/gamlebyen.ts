@@ -182,3 +182,14 @@ export const GAMLEBYEN_ROUTE: Move[] = [
   jumpTo(mid(269)),
   walk(mid(270))
 ];
+
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but every stomp aimed for where his speed carries him in 3 steps, not
+ * 7. The classic body's air is slow to turn, so its stomps brake well ahead of the guard; the snappy body stops in the air in about 3
+ * steps, and with the classic aim came down short, at the side of the first and third guards on the bishop's wall (two hearts). Any aim
+ * from 0 to 6 steps clears the level with no heart lost; 3 is the middle.
+ */
+export const GAMLEBYEN_SNAPPY_ROUTE: Move[] = GAMLEBYEN_ROUTE.map((m) => {
+  const i = /^stomp enemy (\d+)$/.exec(m.name);
+  return i ? stomp(Number(i[1]), { lead: 3 }) : m;
+});

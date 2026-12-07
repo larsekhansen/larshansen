@@ -25,13 +25,14 @@ import { ENCORE_COL, ENCORE_COLS, KART_COLS, ahead, kartDef, kartMap, lineTwoOpe
 import { kartArt } from "./kartArt";
 import type { View } from "./types";
 import { ENCORE_ROUTE } from "./routes/encore";
+import { SNAPPY } from "@larshansen/pixelkit/snappy";
 
 // The encore (order 29, ADR 0052): a stop that is there only once every rune of both lines is held, and that changes
 // nothing else; Loki's tells as long as the bosses' he borrows them from; the fight won by the scripted player and by the
 // sloppy one; the story's existing lines untouched.
 
 const all = (): Progress => ({ ...fresh(), cleared: [...ORDER], best: Object.fromEntries(ORDER.map((id) => [id, 60000])) });
-const play = () => newPlay(ENCORE, { pole: true, shield: SHIELD_RULES, hasShield: true });
+const play = (feel?: typeof SNAPPY) => newPlay(ENCORE, { pole: true, shield: SHIELD_RULES, hasShield: true, ...(feel ? { feel } : {}) });
 
 describe("the stop", () => {
   test("is not on the map with any rune missing: the map and its doors are exactly as before", () => {
@@ -162,6 +163,21 @@ describe("Loki", () => {
     expect(p.runeAt).toBeNull();
     expect(r.seconds).toBeGreaterThan(15);
     expect(r.seconds).toBeLessThan(60);
+  });
+
+  test("with the snappy body (order 72) the same route wins it the same way: three stomps as he poses, no heart lost, and he leaves", () => {
+    // One route for both bodies: the fight waits for Loki's poses, so the snappy body's quicker feet change only the walk to the stage.
+    const p = play(SNAPPY);
+    const r = playMoves(p, ENCORE_ROUTE, { max: 60 * 120 });
+    expect(r.done).toBe(true);
+    expect(r.hurt).toEqual([]);
+    const s = p.boss!.state as Loki;
+    expect([s.hits, s.phase, p.run.state]).toEqual([3, "gone", "done"]);
+    expect(r.events.filter((e) => e.boss === "hit").length).toBe(3);
+    expect(p.runeAt).toBeNull();
+    expect(r.seconds).toBeGreaterThan(15);
+    expect(r.seconds).toBeLessThan(60);
+    console.log(`the encore: scripted win with the snappy body ${r.seconds.toFixed(1)} s`);
   });
 
   test("a stomp hits only while he poses; standing still on the stage, he is hit by the club, and the hint says so", () => {

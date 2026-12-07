@@ -13,6 +13,7 @@ https://larshansen.dev/viking/?debug&level=langkaia&feel=snappy
 https://larshansen.dev/viking/?debug&level=langkaia&feel=classic
 https://larshansen.dev/viking/?debug&level=akerselva&feel=snappy
 https://larshansen.dev/viking/?debug&level=akerselva&feel=classic
+   If he is quick and the world feels slow: apps/viking/tools/review/o72/retune.md (72)
 2. Holmenkollen: the kid under the jump throws nothing. Mend or leave? (59)
 https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
 3. Gamle Oslo: its first sign, which of three wordings? (47, below)

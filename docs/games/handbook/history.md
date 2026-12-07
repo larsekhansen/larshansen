@@ -10,6 +10,21 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 72: snappy, the rest
+
+Order 72, snappy, the rest (`orders/72-snappy-the-rest.md`; branch `snappy-rest`, not pushed; built, waiting for the planner's review):
+what was still inside Lars's words of 7 December and needed no decision of his. The snappy body has scripted routes of its own where the
+classic ones go another way with it or do not fit the sloppy player (Rådhuset, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamlebyen;
+`SNAPPY_ROUTES` empty), and the sloppy players on them beside the classic body are the first honest measure of how much easier the faster
+body makes each level (`apps/viking/tools/review/o72/levels.md`; their run files a second reference, `FEEL=snappy ROUTES=snappy`). What
+answers him keeps his pace (`o72/answers.md`: footsteps by his stride, a landing heard from the same drop, the dash's streak and rush in
+its eight steps, a puff of dust as the snappy body turns at a run, a carrier's stripe by its timetable). His hand measured from the finger
+to the body (`o72/hand.md`: a tap under a step counts, a jump kept across a door's wait). For Lars, a document, nothing built:
+`o72/retune.md`. No number of either body, none of ADR 0059's three rules, no level, no rule of play and no word changed; ADR 0059
+amended. Everything done or not, and the measures: `o72/after.md`.
+
+What it left: `apps/viking/tools/review/o72/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 71: snappy
 
 Order 71, snappy (`orders/71-snappy.md`; branch `snappy`, not pushed; ADR 0059; `apps/viking/tools/review/o71/`): Lars's relayed

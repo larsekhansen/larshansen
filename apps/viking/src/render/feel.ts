@@ -2,11 +2,11 @@ import { carrierDrawn, carrierShown, liftPeriod, untilStop, type CarrierDef } fr
 /** The snappy body (order 71): the page has it from here, with the rest of feel's file, before its first scene opens. */
 export { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
-import { PLAYER, TILE } from "@larshansen/pixelkit/config";
+import { MOVE, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
 import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLES, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
-import type { Body } from "@larshansen/pixelkit/physics";
+import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import type { Sfx, Voice } from "@larshansen/pixelkit/sfx";
 import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
@@ -46,6 +46,12 @@ import { drawFore } from "../alive/fore";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
 export { createSfx } from "@larshansen/pixelkit/sfx";
+// The page's hand (order 72, `game/hand.ts`) and footsteps by his stride (the kit's `strideSteps`), here for the first script's room
+// (ADR 0035): every first scene waits for this file, and without it he plays the classic body with the kit's own intent and footsteps.
+export { handIntent } from "../game/hand";
+import { createKeeper } from "../game/hand";
+/** A jump pressed while the page holds him, for his first step of his own: the snappy body's (`game/hand.ts`). */
+export const keeper = createKeeper();
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
 export { afterDark, runeFlight } from "./dusk";
 
@@ -92,6 +98,9 @@ export const VOICES = {
   land: [["n", 500, 100, 0.07, 0.25]],
   thud: [["t", "sine", 110, 45, 0.18, 0.35], ["n", 400, 70, 0.12, 0.32]],
   splash: [["n", 2200, 200, 0.28, 0.45]],
+  // The ski pole's rush with the snappy body (order 72): the kit's dash (a hiss from 6 kHz down to 1.2 kHz, 0.14 s, made for the
+  // classic body's dash of ten steps) in four fifths of the time, as his dash is: eight steps.
+  quickDash: [["n", 6000, 1200, 0.112, 0.18]],
   pit: [["n", 1800, 120, 0.45, 0.2], ["t", "sine", 523, 131, 0.45, 0.12]],
   lifeLost: [["t", "triangle", 294, 294, 0.16, 0.2], ["t", "triangle", 220, 220, 0.16, 0.2, 0.16], ["t", "triangle", 147, 140, 0.4, 0.22, 0.32]],
   heart: [["t", "triangle", 784, 784, 0.07, 0.14]],
@@ -147,6 +156,7 @@ export const SOUND_OF: Record<string, VoiceName | `kit:${string}`> = {
   pole: "pole",
   "shield given": "kit:fanfare",
   "shield blocks": "block",
+  "dash, the snappy body's": "quickDash",
   "flag up": "kit:flag",
   "flag's tick": "tick",
   bench: "kit:bench",
@@ -215,6 +225,33 @@ export function resting(d: CarrierDef, t: number): boolean {
     return k < d.wait || (k >= d.wait + travel && k < 2 * d.wait + travel);
   }
   return d.kind === "path" && !!d.stops?.some((_, i) => untilStop(d, i, t) === 0);
+}
+
+/**
+ * How much faster than the classic body's his own time runs (order 72): 1 for the classic body, `K` (1.25) for the snappy one, whose
+ * arcs are the classic ones run through in four fifths of the steps (ADR 0059). What answers his own motion keeps his pace by it.
+ */
+export const paceOf = (b: Body) => feelOf(b).move.run / MOVE.run;
+/** His speed at landing (px a step) over which a landing sounds and kicks up dust: from a drop of about 11 px with either body. */
+export const SOFT_LANDING = 3;
+
+/**
+ * Footsteps by his stride (order 72; the page hands it to the kit's `afterStep` as its `steps`): the walk counted as the kit's
+ * `footsteps` counts it, the first footstep as there, seven steps into a walk, and then one every 22.4 px he walks (fourteen steps of the
+ * classic body's full run). With the classic body at a full run that is every fourteen steps still, on the same steps; the snappy body's
+ * fall with his feet, every 11.2 of its steps; a slower walk's further apart.
+ */
+export function strideSteps(state: { walk: number; stride?: number }, b: Body, sfx: Pick<Sfx, "play">) {
+  const walking = b.onGround && Math.abs(b.vx) > 0.2;
+  const stride = 14 * MOVE.run;
+  state.walk = walking ? state.walk + 1 : 0;
+  if (state.walk < 7) state.stride = 0;
+  else if (state.walk === 7) sfx.play("step");
+  // (A hair under the stride, so a sum of fourteen steps of 1.6 px is a stride whichever way its last bit rounds.)
+  else if ((state.stride = (state.stride ?? 0) + Math.abs(b.vx)) > stride - 1e-6) {
+    state.stride -= stride;
+    sfx.play("step");
+  }
 }
 
 function spark(x: number, y: number, vx: number, vy: number, life: number, c: string, size = 1, g = 0.03) {
@@ -346,7 +383,8 @@ const lVoice: (VoiceName | null)[] = Array.from({ length: LATER }, () => null);
 
 /** What the page gives: its synth, and the header's hearts, lives, skilling and gold, when there is a page. */
 export interface Host {
-  sfx: Pick<Sfx, "voice">;
+  /** The synth: the page's own voices, and the kit's named sounds where feel asks for one (the dash's, order 72). */
+  sfx: Pick<Sfx, "voice"> & Partial<Pick<Sfx, "play">>;
   hearts?: SVGSVGElement[];
   lives?: HTMLElement;
   coins?: HTMLElement;
@@ -388,7 +426,7 @@ export function createFeel(host: Host) {
   };
 
   /** His place, hearts and lives before the step; the top of his flight. */
-  const was = { x: 0, y: 0, hearts: HEARTS, lives: 0, apex: Infinity, vx: 0, vy: 0, air: 0 };
+  const was = { x: 0, y: 0, hearts: HEARTS, lives: 0, apex: Infinity, vx: 0, vy: 0, air: 0, facing: 1, thrown: false };
   /** The page's step count now. */
   let now = 0;
   /** The picture holds from this step until `holdUntil`, once a frame has been drawn in it. */
@@ -523,6 +561,8 @@ export function createFeel(host: Host) {
       was.vx = p.body.vx;
       was.vy = p.body.vy;
       was.air = p.body.airJumps;
+      was.facing = p.body.facing;
+      was.thrown = !!p.body.thrown;
       was.hearts = p.hearts;
       was.lives = p.lives;
     },
@@ -535,12 +575,21 @@ export function createFeel(host: Host) {
       const b = p.body;
       const cx = b.x + PLAYER.w / 2;
       const t = now;
+      /** His own time against the classic body's (order 72): what answers his own motion keeps his pace. */
+      const pace = paceOf(b);
       // Dust when he turns at speed, a streak behind a dash, the feather's trail on a second jump.
       if (!view.reduced) {
         if (b.onGround && Math.abs(was.vx) > 1.2 && Math.sign(b.vx) !== Math.sign(was.vx)) spark(cx, b.y + PLAYER.h - 1, -was.vx * 0.2, -0.3, 14, DUST, 1, 0);
-        if (p.dash) for (let k = 0; k < 3; k++) spark(cx - p.dash.dir * (6 + k * 2), b.y + 3 + k * 4, -p.dash.dir * 0.4, 0, 12, k === 1 ? SWEATER : STREAK, 1, 0);
+        // The snappy body turns at a run in three steps, and nothing else shows it (order 72): a small puff of dust at his heel on the
+        // step he turns, thrown the way he was running. The classic body's turn takes fifteen steps and is left as it was.
+        if (pace > 1 && b.onGround && b.facing !== was.facing && was.vx * was.facing > 0.75 * MOVE.run * pace)
+          for (let k = 0; k < 3; k++) spark(cx + was.facing * (2 + k), b.y + PLAYER.h - 1, was.facing * (0.25 + k * 0.1), -0.2 - k * 0.08, 10, DUST, 1, 0.02);
+        // The dash's streak, every step of the dash (ten steps, or the snappy body's eight), each mark fading in its pace.
+        if (p.dash) for (let k = 0; k < 3; k++) spark(cx - p.dash.dir * (6 + k * 2), b.y + 3 + k * 4, -p.dash.dir * 0.4, 0, Math.round(12 / pace), k === 1 ? SWEATER : STREAK, 1, 0);
         if (ev.step.jumped && b.airJumps < was.air) for (let i = 0; i < 3; i++) spark(cx + (i - 1) * 3, b.y + PLAYER.h - 2 + i, (i - 1) * 0.12, 0.02, 70 + i * 12, gold ? METAL.gold : FEATHER.vane, 1, 0);
       }
+      // The ski pole's rush (order 72: here since, for the first script's room): the kit's, or the snappy body's in its own eight steps.
+      if (ev.dash) pace > 1 ? voice("quickDash") : host.sfx.play?.("dash");
       if (ev.zap) burst(cx, b.y + PLAYER.h - 2, 8, 1.1, 20, ENEMY.warning, ENEMY.pale);
       // The flourish's fireworks (Slottet), within the forty: thirteen to a burst.
       const bursts = ev.rune ? p.def.fireworks : undefined;
@@ -564,7 +613,9 @@ export function createFeel(host: Host) {
           voice("thud");
           jolt(0, 1);
           for (let k = 0; k < 8; k++) spark(cx + (k - 3.5) * 1.6, b.y + PLAYER.h - 1, (k - 3.5) * 0.22, -0.35 - (k % 3) * 0.15, 20, k % 2 ? DUST : PALETTE.earth);
-        } else if (ev.step.landed > 3 && !ev.bleat && ev.drum === null && ev.stomp === null) {
+        } else if (ev.step.landed > SOFT_LANDING * (was.thrown ? 1 : pace) && !ev.bleat && ev.drum === null && ev.stomp === null) {
+          // (His speed at landing grows by his pace for the same drop: the snappy body falls K times faster. What the world threw
+          // falls as the classic body fell, ADR 0059.)
           voice("land");
           if (!view.reduced) for (const dx of [-2, 2]) spark(cx + dx, b.y + PLAYER.h - 1, dx * 0.15, -0.25, 14, DUST);
         }
@@ -1175,14 +1226,14 @@ export function createFeel(host: Host) {
       u.stroke();
     },
 
-    /** A lift or a train that stands and will set off within two thirds of a second: its stripe flashes (steady with reduced motion). */
+    /**
+     * A lift or a train that stands and will set off within two thirds of a second: its stripe flashes (steady with reduced motion).
+     * Asked of its own timetable, as the ding-dong is (`resting`; order 72): its drawn place in whole pixels stood still on every
+     * second or third step of a carrier slower than a pixel a step, and a raft bobs while it waits.
+     */
     leaving(d: CarrierDef, t: number): boolean {
       if (!(d.kind === "lift" || (d.kind === "path" && d.stops?.length))) return false;
-      const a = carrierDrawn(d, t, 1);
-      const b = carrierDrawn(d, t - 1, 1);
-      if (a.x !== b.x || a.y !== b.y) return false;
-      const c = carrierDrawn(d, t + 40, 1);
-      return (c.x !== a.x || c.y !== a.y) && (view.reduced || (t >> 3) % 2 === 0);
+      return resting(d, t) && !resting(d, t + 40) && (view.reduced || (t >> 3) % 2 === 0);
     },
 
     /** How strongly he is drawn: blinking after a hit, he is drawn half there every other fifth of a step. */

@@ -1,6 +1,7 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import { carrierAt, carrierShown, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { cx, jump, leap, mid, tile, wait, walk, type Move } from "../../game/bot";
+import { enemyBox } from "../../game/enemies";
 import type { Play } from "../../game/play";
 import { BUCKETS, LOGS_BJOLSEN, LOGS_POOL, POOL, T1, WHEEL } from "../akerselva";
 import { riding, rides } from "./common";
@@ -48,6 +49,12 @@ const A = LOGS_BJOLSEN.slice(0, 2);
 const B = LOGS_BJOLSEN.slice(2, 4);
 const C = LOGS_BJOLSEN.slice(4, 6);
 const [P1, P2, P3, P4, P5] = [0, 2, 4, 6, 8].map((i) => LOGS_POOL.slice(i, i + 2));
+/** Off the end of the log he rides on the last pool's third stretch, the ski pole's dash `dash` steps into the jump. */
+const offTheThird = (dash: number) =>
+  leap((q) => {
+    const d = ridden(q, P3);
+    return d ? carrierAt(d, q.t).x + d.w - 1 : cx(q);
+  }, 1, { dash });
 
 export const AKERSELVA_ROUTE: Move[] = [
   walk(tile(30)),
@@ -93,10 +100,7 @@ export const AKERSELVA_ROUTE: Move[] = [
   walk(tile(215) + 10),
   ...ontoLog("a log past the big rock", P3, LOGP, 216 * TILE, 216 * TILE + 6),
   rideTo("to where the logs go under", P3, 220 * TILE - 6),
-  leap((q) => {
-    const d = ridden(q, P3);
-    return d ? carrierAt(d, q.t).x + d.w - 1 : cx(q);
-  }, 1, { dash: 12 }),
+  offTheThird(12),
   walk(mid(226)),
   ...ontoLog("a log past the small rock", P4, LOGP, 227 * TILE, 227 * TILE + 6),
   rideTo("to the last rock", P4, 230 * TILE),
@@ -112,3 +116,36 @@ export const AKERSELVA_ROUTE: Move[] = [
   walk(mid(245)),
   jump(0)
 ];
+
+/**
+ * Over enemy `i` (a walker or a spiky thing on the path) by a jump from a full run, taken as his front comes 14 px from it, so he
+ * comes down past it without touching it (the jump's reach is 54 px); done when he lands.
+ */
+const overFoe = (name: string, i: number): Move => ({
+  ...leap((q) => {
+    const b = enemyBox(q.enemies[i], q.t);
+    return b && q.enemies[i].alive ? b.x - 14 : cx(q);
+  }, 1),
+  name
+});
+
+/**
+ * The route for the snappy body (order 72, ADR 0059): the same, but over the first rat and over the hedgehog by a jump of their own.
+ * The classic route's walks hop each as it comes close; with the snappy body he comes to them a quarter sooner, the rat walking away
+ * from him and the hedgehog toward him, and the hop came down on them: on the rat, whose bounce threw him up into the first wasp, and
+ * on the hedgehog's spines. Taken from 14 px off, each jump clears its walker wherever it is on its walk (8 to 20 px off clear the
+ * rat, 4 to 24 the hedgehog).
+ */
+export const AKERSELVA_SNAPPY_ROUTE: Move[] = AKERSELVA_ROUTE.flatMap((m) =>
+  m.name === `leap at ${tile(35)}`
+    ? [leap(tile(35), 1, { dash: 10 })]
+    : m.name === `leap at ${tile(142)}`
+      ? [leap(tile(142), 1, { dash: 6 })]
+      : m.name === "leap at a moving edge"
+        ? [offTheThird(10)]
+        : m.name === `walk to ${tile(60) + 2}`
+      ? [walk(tile(41)), overFoe("over the rat on the bank", 2), m]
+      : m.name === `walk to ${tile(193) + 8}`
+        ? [overFoe("over the hedgehog by the path", 8), m]
+        : [m]
+);

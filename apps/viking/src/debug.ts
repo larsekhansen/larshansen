@@ -144,34 +144,43 @@ export function expose(game: object) {
   Object.assign(window, { __game: game, __staged: staged });
 }
 
-/** The scripted routes, each its own file, fetched only under `?debug&auto`. */
-const AUTO: Record<string, () => Promise<Move[]>> = {
-  langkaia: () => import("./levels/routes/langkaia").then((m) => m.LANGKAIA_ROUTE),
-  akershus: () => import("./levels/routes/akershus").then((m) => m.AKERSHUS_ROUTE),
-  radhuset: () => import("./levels/routes/radhuset").then((m) => m.RADHUSET_ROUTE),
-  slottet: () => import("./levels/routes/slottet").then((m) => m.SLOTTET_ROUTE),
-  holmenkollen: () => import("./levels/routes/holmenkollen").then((m) => m.HOLMENKOLLEN_ROUTE),
-  akerselva: () => import("./levels/routes/akerselva").then((m) => m.AKERSELVA_ROUTE),
-  nordmarka: () => import("./levels/routes/nordmarka").then((m) => m.NORDMARKA_ROUTE),
-  stortinget: () => import("./levels/routes/stortinget").then((m) => m.STORTINGET_ROUTE),
-  ekeberg: () => import("./levels/routes/ekeberg").then((m) => m.EKEBERG_ROUTE),
-  nabolaget: () => import("./levels/routes/nabolaget").then((m) => m.NABOLAGET_ROUTE),
-  bygdoy: () => import("./levels/routes/bygdoy").then((m) => m.BYGDOY_ROUTE),
-  vigelandsparken: () => import("./levels/routes/vigelandsparken").then((m) => m.VIGELANDSPARKEN_ROUTE),
-  korketrekkeren: () => import("./levels/routes/korketrekkeren").then((m) => m.KORKETREKKEREN_ROUTE),
-  ostensjovannet: () => import("./levels/routes/ostensjovannet").then((m) => m.OSTENSJOVANNET_ROUTE),
-  bjorvika: () => import("./levels/routes/bjorvika").then((m) => m.BJORVIKA_ROUTE),
-  gamlebyen: () => import("./levels/routes/gamlebyen").then((m) => m.GAMLEBYEN_ROUTE),
-  encore: () => import("./levels/routes/encore").then((m) => m.ENCORE_ROUTE)
+/**
+ * The scripted routes, each its own file, fetched only under `?debug&auto`; with the snappy body's own beside the classic one where a
+ * level has one (order 72: Rådhuset, Holmenkollen, Akerselva, Gamlebyen; every other level plays one route with both bodies).
+ */
+const AUTO: Record<string, () => Promise<[Move[], Move[]?]>> = {
+  langkaia: () => import("./levels/routes/langkaia").then((m) => [m.LANGKAIA_ROUTE]),
+  akershus: () => import("./levels/routes/akershus").then((m) => [m.AKERSHUS_ROUTE]),
+  radhuset: () => import("./levels/routes/radhuset").then((m) => [m.RADHUSET_ROUTE, m.RADHUSET_SNAPPY_ROUTE]),
+  slottet: () => import("./levels/routes/slottet").then((m) => [m.SLOTTET_ROUTE]),
+  holmenkollen: () => import("./levels/routes/holmenkollen").then((m) => [m.HOLMENKOLLEN_ROUTE, m.HOLMENKOLLEN_SNAPPY_ROUTE]),
+  akerselva: () => import("./levels/routes/akerselva").then((m) => [m.AKERSELVA_ROUTE, m.AKERSELVA_SNAPPY_ROUTE]),
+  nordmarka: () => import("./levels/routes/nordmarka").then((m) => [m.NORDMARKA_ROUTE]),
+  stortinget: () => import("./levels/routes/stortinget").then((m) => [m.STORTINGET_ROUTE, m.STORTINGET_SNAPPY_ROUTE]),
+  ekeberg: () => import("./levels/routes/ekeberg").then((m) => [m.EKEBERG_ROUTE, m.EKEBERG_SNAPPY_ROUTE]),
+  nabolaget: () => import("./levels/routes/nabolaget").then((m) => [m.NABOLAGET_ROUTE]),
+  bygdoy: () => import("./levels/routes/bygdoy").then((m) => [m.BYGDOY_ROUTE]),
+  vigelandsparken: () => import("./levels/routes/vigelandsparken").then((m) => [m.VIGELANDSPARKEN_ROUTE]),
+  korketrekkeren: () => import("./levels/routes/korketrekkeren").then((m) => [m.KORKETREKKEREN_ROUTE]),
+  ostensjovannet: () => import("./levels/routes/ostensjovannet").then((m) => [m.OSTENSJOVANNET_ROUTE]),
+  bjorvika: () => import("./levels/routes/bjorvika").then((m) => [m.BJORVIKA_ROUTE]),
+  gamlebyen: () => import("./levels/routes/gamlebyen").then((m) => [m.GAMLEBYEN_ROUTE, m.GAMLEBYEN_SNAPPY_ROUTE]),
+  encore: () => import("./levels/routes/encore").then((m) => [m.ENCORE_ROUTE])
 };
 
-/** `?debug&auto`: the level's scripted route as a step-by-step autopilot, or null for a level with none. */
+/**
+ * `?debug&auto`: the level's scripted route as a step-by-step autopilot, or null for a level with none. The route is the one for the
+ * body he plays, chosen at the first step (the snappy body's own where the level has one).
+ */
 export async function autoRoute(id: string): Promise<((p: Play) => PlayIntent | null) | null> {
-  const [moves, bot] = await Promise.all([AUTO[id]?.(), import("./game/bot")]);
-  if (!moves) return null;
-  const pilot = bot.autopilot(moves);
+  const [routes, bot] = await Promise.all([AUTO[id]?.(), import("./game/bot")]);
+  if (!routes) return null;
+  let pilot: ((p: Play) => PlayIntent | null) | null = null;
   // A strip may take the keys back from the route partway (`manual`): then the page's own keys count.
-  return (p) => (manual ? null : pilot(p));
+  return (p) => {
+    pilot ??= bot.autopilot(p.body.feel?.name === "snappy" && routes[1] ? routes[1] : routes[0]);
+    return manual ? null : pilot(p);
+  };
 }
 /** The strip has taken the keys back from the scripted route. */
 let manual = false;
