@@ -99,8 +99,13 @@ export function debugProgress(params: URLSearchParams): Progress | null {
     }
   if (!params.has("cleared") && !params.has("gold") && !params.has("clean")) return null;
   const list = (k: string) => (params.get(k) === "all" ? [...ORDER] : (params.get(k) ?? "").split(",").filter((id) => ORDER.includes(id)));
-  const best = Object.fromEntries(list("cleared").map((id, i) => [id, 41300 + i * 23700]));
-  if (params.has("seen")) best.encore = 31400;
+  // The same pretended times for both bodies (order 71: kept by body, the snappy one's as `snappy:<id>`, `timeKey` in
+  // game/progress.ts, written out here so the first script need not hand it to this file), so a picture shows them whichever is on.
+  const best: Record<string, number> = {};
+  for (const prefix of ["", "snappy:"]) {
+    list("cleared").forEach((id, i) => (best[prefix + id] = 41300 + i * 23700));
+    if (params.has("seen")) best[prefix + "encore"] = 31400;
+  }
   return { cleared: list("cleared"), best, bracteates: list("gold"), skilling: {}, clean: list("clean") };
 }
 

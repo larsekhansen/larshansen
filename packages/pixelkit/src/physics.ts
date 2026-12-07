@@ -1,5 +1,5 @@
 import { CLASSIC, PLAYER, TILE, type Feel } from "./config";
-import { keepsSpeed, surfaceSpeed, type Surface } from "./surface";
+import { surfaceSpeed, type Surface } from "./surface";
 
 /** What the body moves through. The scene supplies it; the kit knows nothing about any one map. */
 export interface World {
@@ -200,8 +200,8 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   moveX(b, b.vx, world);
   if (push && push.x) moveX(b, push.x, world, true);
   result.landed = moveY(b, b.vy, world, carriers);
-  // Off the ground faster than he can run (the lip of an inrun): the speed is kept in the air, as after a throw.
-  if (wasOnGround && !b.onGround && keepsSpeed(b.vx, MOVE.run)) {
+  // Off the ground faster than he can run (the lip of an inrun; `keepsSpeed` in surface.ts): the speed is kept in the air, as after a throw.
+  if (wasOnGround && !b.onGround && Math.abs(b.vx) > MOVE.run + 1e-9) {
     b.launched = true;
     // Carried off it by the ground's speed, the flight is the world's (a jump there is the world's already, above).
     b.thrown = true;
