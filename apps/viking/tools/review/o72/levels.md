@@ -41,3 +41,88 @@ test holds the snappy body's win as the classic one's (three stomps as he poses,
 more (Gamle Oslo eighty), the order's measure of a level as it was built. With the snappy body Østensjøvannet clears in 38.4 s and Gamle
 Oslo in 60.4 s, under it (and under it in the snappy body's own time too: 80 s run a quarter faster is 64). No route is slowed to meet it
 and no level was touched: the snappy test holds those two at 37 and 58 s (`SNAPPY_FLOOR`), so a change shows. It is item 4's matter.
+
+## 2. The sloppy players on their own body's routes: the first honest measure
+
+`fresh.ts`, seeds 201 to 260 at ±2 and ±4 (120 runs a level), every level and the encore: the classic body on the classic routes (order
+70's and 71's run files, byte for byte) beside the snappy body on its own routes (`FEEL=snappy ROUTES=snappy`). Order 71's table set the
+snappy body on the classic routes, and said how well old plans fit: the other ends below are now about as many with either body (snappy
+185 of 2,040 runs end other than clear, classic 232), so the two columns compare levels, not plans. The scratch script
+`~/.cache/claude-scratch-larshansen/o72/bin/compare72.py` writes the table; "where the scripted route gains its time" is `where.ts` (the
+step each body's scripted route first reaches every 20th column: the two stretches where the snappy body gains most, and the one where it
+gains least, a wait for the world it reaches sooner and waits out). The same runs a setting at a time, with the three places that took most
+hearts with each body: `~/.cache/claude-scratch-larshansen/o72/out/compare-k.md` (order 71's `compare.py`).
+
+| Level | Clears of 120, classic / snappy | Other ends, classic; snappy | Hearts a run, classic / snappy | Median clear, classic / snappy | Where the hearts changed most (snappy less classic, of 120 runs) | Where the scripted route gains its time |
+|---|---|---|---|---|---|---|
+| Langkaia | 114 / 116 | offroute 5, gaveup 1; offroute 2, gaveup 2 | 0.46 / 1.02 | 85.2 s / 72.3 s | cols 100-109 walker:pigeon@107 +14; cols 200-209 walker:pigeon@206 +11 | gains 10.6 s in all; most: cols 80-99 3.7 s, cols 200-219 1.6 s; least: cols 120-139 -1.7 s |
+| Akershus festning | 67 / 63 | offroute 53; offroute 57 | 0.74 / 1.12 | 71.4 s / 69.4 s | cols 60-69 flyer:crow@66 +14; cols 190-199 walker:guard@198 +12 | gains 1.8 s in all; most: cols 200-219 1.0 s, cols 20-39 0.9 s; least: cols 140-159 -2.8 s |
+| Rådhuset | 100 / 119 | offroute 18, gaveup 2; offroute 1 | 1.00 / 1.07 | 97.1 s / 84.8 s | cols 140-149 thrower:gull@146 +21; cols 70-79 fall -20 | gains 4.3 s in all; most: cols 120-139 3.3 s, cols 140-159 1.5 s; least: cols 180-199 -2.5 s |
+| Slottet | 120 / 120 | none; none | 0.18 / 0.78 | 67.5 s / 60.2 s | cols 120-129 walker:hotdog@128 +22; cols 170-179 flyer:gull@175 +21 | gains 4.0 s in all; most: cols 80-99 3.7 s, cols 60-79 1.1 s; least: cols 180-199 -1.9 s |
+| Holmenkollen | 113 / 105 | offroute 3, timeout 4; offroute 14, timeout 1 | 0.18 / 0.39 | 50.3 s / 43.9 s | cols 200-209 spiky:grill@200 +13; cols 100-109 fall +10 | gains 0.5 s in all; most: cols 80-99 0.9 s, cols 160-179 0.9 s; least: cols 140-159 -4.0 s |
+| Akerselva | 118 / 114 | offroute 2; offroute 6 | 1.67 / 1.64 | 79.3 s / 72.3 s | cols 220-229 jumper:salmon@229 +42; cols 150-159 spiky:hedgehog@151 -37 | gains 7.6 s in all; most: cols 200-219 1.0 s, cols 180-199 0.8 s; least: cols 100-119 0.0 s |
+| Nordmarka | 115 / 111 | over 5; over 9 | 1.32 / 2.31 | 67.8 s / 58.3 s | cols 170-179 flyer:bat@178 +44; cols 180-189 spiky:anthill@183 +26 | gains 3.6 s in all; most: cols 60-79 1.0 s, cols 180-199 0.8 s; least: cols 80-99 -2.9 s |
+| Stortinget | 99 / 103 | offroute 21; offroute 17 | 1.53 / 1.23 | 77.2 s / 66.2 s | cols 140-149 spiky:umbrella@145 -34; cols 20-29 flyer:pigeonfly@26 -29 | gains 9.6 s in all; most: cols 160-179 5.2 s, cols 240-259 2.1 s; least: cols 80-99 -3.5 s |
+| Ekeberg | 65 / 94 | offroute 55; offroute 26 | 1.55 / 1.87 | 77.8 s / 73.8 s | cols 100-109 shot:squirrel@107 -35; cols 10-19 walker:magpie@10 +17 | gains 3.9 s in all; most: cols 180-199 1.0 s, cols 100-119 0.9 s; least: cols 140-159 -1.4 s |
+| Gamle Oslo | 59 / 70 | offroute 39, timeout 22; offroute 43, gaveup 1, timeout 6 | 1.35 / 1.62 | 103.6 s / 109.1 s | cols 50-59 thrower:kid@52 +18; cols 170-179 boss:charge -17 | gains 22.8 s in all; most: cols 120-139 5.9 s, cols 0-19 4.5 s; least: cols 180-199 0.1 s |
+| Bygdøy | 120 / 120 | none; none | 0.60 / 0.85 | 95.7 s / 84.9 s | cols 40-49 flyer:gull@42 +19; cols 50-59 flyer:gull@58 -15 | gains 12.0 s in all; most: cols 220-239 6.7 s, cols 80-99 4.1 s; least: cols 200-219 -0.9 s |
+| Vigelandsparken | 119 / 120 | offroute 1; none | 2.11 / 1.33 | 73.1 s / 55.8 s | cols 220-229 spiky:statue@227 -30; cols 140-149 spiky:statue@146 -19 | gains 11.4 s in all; most: cols 180-199 2.0 s, cols 220-239 1.8 s; least: cols 200-219 -0.3 s |
+| Korketrekkeren | 120 / 120 | none; none | 0.12 / 0.07 | 50.3 s / 48.0 s | cols 150-159 rail -4; cols 180-189 fall -2 | gains -1.2 s in all; most: cols 20-39 0.6 s, cols 240-259 0.3 s; least: cols 0-19 -2.2 s |
+| Østensjøvannet | 120 / 120 | none; none | 0.46 / 0.52 | 56.6 s / 45.9 s | cols 110-119 shot:nester@117 -8; cols 180-189 fall +4 | gains 11.5 s in all; most: cols 120-139 1.5 s, cols 100-119 1.4 s; least: cols 220-239 0.4 s |
+| Bjørvika | 120 / 120 | none; none | 1.06 / 1.33 | 98.3 s / 86.8 s | cols 250-259 fall -18; cols 240-249 fall -18 | gains 0.7 s in all; most: cols 200-219 0.7 s, cols 0-19 0.6 s; least: cols 220-239 -1.5 s |
+| Gamlebyen | 119 / 120 | offroute 1; none | 0.77 / 1.26 | 114.3 s / 103.4 s | cols 80-89 walker:guard@86 +22; cols 70-79 walker:guard@70 +12 | gains 9.9 s in all; most: cols 240-259 1.7 s, cols 40-59 1.1 s; least: cols 260-279 0.3 s |
+| The encore | 120 / 120 | none; none | 0.37 / 0.33 | 24.5 s / 23.4 s | cols 10-19 boss:slam -9; cols 20-29 boss:strut +5 | gains 1.0 s in all; most: cols 0-19 0.6 s, cols 20-39 0.5 s; least: cols 20-39 0.5 s |
+
+classic, its routes: 1,808 of 2,040 runs clear, 0.91 hearts a run. Snappy, its routes: 1,855 of 2,040 clear, 1.10 hearts a run.
+
+**What it says, a level at a time** (the places from the last two columns and `compare-k.md`):
+
+- **Langkaia**: a quarter quicker (85 to 72 s), half a heart more a run: the pigeons by the first harbour stretch and by the boathouse
+  (cols 100 to 109 and 200 to 209); the time gained along the quay (cols 80 to 99), lost waiting for the second raft (cols 120 to 139).
+- **Akershus festning**: the same clears (67 and 63: the off-route at the guards' wall, col 125, is the classic plan's too, 34 and 28 runs),
+  a third of a heart more: the crow over the gate (cols 60 to 69) and the guard at cols 190 to 199; time gained on the walls, lost at
+  the hoist's wait (cols 140 to 159).
+- **Rådhuset**: more clears (100 to 119: at the classic plan's leap onto the clock's hand its sloppy player went off route 18 times, at the
+  snappy route's once), the hearts the same: more from the second gull's throws (cols 140 to 149), fewer falls at
+  the low bells (cols 70 to 79); time gained over the fountain's pool (cols 120 to 159).
+- **Slottet**: clears all, 0.6 hearts more: the hot-dog cart (cols 120 to 129) and the gull over the balcony (cols 170 to 179); time
+  gained along Karl Johan (cols 60 to 99).
+- **Holmenkollen**: 113 to 105 clears (more off route at the very end, after the jump at the lip, col 246: 6 runs), the grill on the
+  outrun twice as often (col 200) and falls at the icy steps (cols 100 to 109, 10 more); time the same (the inrun and the chair set it;
+  the chair's wait, cols 140 to 159, loses 4 s of what the walk gained).
+- **Akerselva**: the same clears and hearts, moved: the hedgehog jumped clear (37 fewer), the last pool's salmon met (42 more, col 229);
+  time gained on the way to the last pool and over it (cols 180 to 219), the logs' waits as they were.
+- **Nordmarka**: a heart more a run, the most of any level: the bat over the bog (cols 170 to 179, 44 more) and the anthill (cols 180
+  to 189); four Game overs more in the troll's third round; time gained before the bog, lost at the moose's crossing (cols 80 to 99).
+- **Stortinget**: a little better (99 to 103 clears, hearts 1.5 to 1.2): the umbrellas and the pigeons on the wing pass him sooner (34 and
+  29 fewer); 11 s quicker, most of it on the express (cols 160 to 179).
+- **Ekeberg**: far more clears (65 to 94: the classic plan's crossing on the sheep is the sloppy player's worst; the snappy aim misses less),
+  a third of a heart more: fewer of the squirrel's cones (35 fewer), the magpie at the start more (17); time gained at the viewpoint.
+- **Gamle Oslo**: more clears (59 to 70), a quarter heart more: the kid on the block's roof (cols 50 to 59, 18 more), the plough's charge
+  less (17 fewer: he outruns it); the only level whose sloppy median clear is longer (104 to 109 s), though its scripted clear is 23 s
+  shorter: more of the slow runs clear now (6 run out of time, where 22 did), and the plough's fight takes about as long with either body
+  (its stretch, cols 180 to 199, gains 0.1 s).
+- **Bygdøy**: the same, a quarter heart more: the gull over the first deck (cols 40 to 49); 11 s quicker, most on the ships (cols 220
+  to 239) and the jetty (cols 80 to 99).
+- **Vigelandsparken**: easier and quicker in every measure (hearts 2.1 to 1.3, 73 to 56 s): the statues turn on him less (30 and 19
+  fewer): he is past them in fewer steps.
+- **Korketrekkeren**, **Østensjøvannet**, **Bjørvika**, **the encore**: about the same in hearts; Østensjøvannet 11 s quicker (the swans'
+  stretches crossed sooner), Bjørvika 11 s (the hooks' waits, and falls at the end fewer), the sledge and Loki set the other two.
+- **Gamlebyen**: clears all, half a heart more: the first two guards on the bishop's wall (cols 70 to 89, 34 more); 11 s quicker.
+
+In one line: with routes made for it, the snappy body clears as often or more (1,855 to 1,808 of 2,040), a fifth of a heart more a run
+(0.91 to 1.10), and a level takes 3 % to 24 % less time by the sloppy median (Gamle Oslo alone longer). A step's error carries it a quarter
+further, so walkers, flyers and the edges of things take more hearts than they did (Nordmarka, Langkaia, Slottet, Gamlebyen), and what it
+outruns takes fewer (Vigelandsparken's statues, Stortinget's umbrellas, Gamle Oslo's plough). Item 4's `retune.md` reads it for Lars.
+
+## 3. The run files
+
+- **The classic body** (no `FEEL`), all seventeen on the branch byte-identical with origin/main's: order 71's list (akerselva
+  `40b9c2ab91b0` ... vigelandsparken `ac65016a97f9`, `o71/levels.md`).
+- **The snappy body on the classic routes** (`FEEL=snappy`, order 71's reference for "the body did not change"), all seventeen on the
+  branch byte-identical with origin/main's: order 71's list (akerselva `455fd35cbfb6` ... vigelandsparken `fff9f3fd7b00`).
+- **The snappy body on its own routes** (`FEEL=snappy ROUTES=snappy`), the second reference: akerselva `48cf2d3e3b3b`, akershus
+  `dc39fc64ac96`, bjorvika `fb25dfbcee55`, bygdoy `3b3b5cad1786`, ekeberg `d2e448929cfc`, encore `dab1183f0b3e`, gamlebyen `4ebffc492cd1`,
+  holmenkollen `ce6e91b1db1e`, korketrekkeren `5e06d3a60a8d`, langkaia `ada68d925eaf`, nabolaget `8ecf55189924`, nordmarka `ffd69da85b6d`,
+  ostensjovannet `499ada1bbebc`, radhuset `832112228c17`, slottet `3df915e28e72`, stortinget `1b77f8adfbc0`, vigelandsparken
+  `fff9f3fd7b00`. The eleven that share a route are order 71's snappy files byte for byte. How to take them: `handbook/playbook.md`.
