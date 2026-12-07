@@ -488,7 +488,7 @@ undo:
   in six; the jump remembered eight steps before landing, not six). Undo for good: delete `packages/pixelkit/src/snappy.ts` and its
   imports.
 - **Snappy by default in the viking game**, the classic body one press away: the line map's control, "Feel: snappy" / "Feel: classic"
-  ("Følelse: kvikk" / "Følelse: klassisk"), in the top left under the bar (upright, under the place's name), and the address
+  ("Følelse: kvikk" / "Følelse: klassisk"), under the bar (upright at the left, under the place's name; on its side at the right), and the address
   `?feel=classic`; remembered. Undo: one line in `apps/viking/src/main.ts` (`classic`'s first value).
 - **The world is the world's**: what throws or bounces him (cannons, drums, sheep, an enemy's back, a hit's knock, the inrun, the sledge's
   jump) flies as before, at the old pace, so every level's set pieces still land where they did. Undo: `thrown` in

@@ -98,15 +98,20 @@ Where it stands, as the browser hits it (`tools/words.ts --what=targets --only=m
 languages, with and without a pretended notch and home bar; CSS pixels, left, top, right, bottom): upright under the place's name,
 at 360 x 640 (12, 249, 138, 293) in English and to 146 in Norwegian ("Følelse: kvikk" is 8 px wider), 296 to 340 with a notch; at
 390 x 844 and 430 x 932 (12, 200 to 206, 138, 244 to 250), 247 to 297 with a notch; in every one 44 px tall and 126 or 134 wide,
-nothing over it, nothing within 8 px, inside the safe area, and it is not there under the story's opening card. On its side, as first
-placed (10 px under the bar) the bar's links, whose targets answer 56 px tall and so reach about 20 px under the bar, lay over its
-top 9 to 11 px (at 667 x 375 and 844 x 390: "covered", "near" and "small" in the census); it now stands 30 px under the bar:
-at 844 x 390 (12, 69, 138, 113), with a notch at the side from 59, and (59, 99) where the bar wraps to two rows; at 667 x 375 (12,
-99, 138, 143); in English and Norwegian 44 px tall and 126 or 134 wide, nothing over it, nothing within 8 px, in the safe area (the census
-again at those two sizes: no fault of the control's). Never over a station: the line walked at seven places from Hjem to the encore at the four sizes (and in Norwegian at
-360 x 640), `~/.cache/claude-scratch-larshansen/o71/shots/mapwalk-*.png`: the stations, their rune boards and the line's signs stand
-below it everywhere (upright 150 px and more below it; on its side at 844 x 390 the rune boards' tops about 20 px below its foot, the
-nearest).
+nothing over it, nothing within 8 px, inside the safe area, and it is not there under the story's opening card. On its side it went through three places: 10 px
+under the bar at the left, where the bar's links, whose targets answer 56 px tall and so reach about 20 px under the bar, lay over its top
+9 to 11 px ("covered", "near" and "small" in the census at 667 x 375 and 844 x 390); 30 px under the bar at the left, clear of them, but
+where the bar wraps to two rows (844 x 390 with a notch and every rune) its foot came 3 px over a station's rune board and its tick; at the
+foot of the screen between the move pad and the jump, where at 667 x 375 it lay over the stations' name boards (the camera keeps them low
+there). It stands now, on a touch screen on its side, at the top right, 10 px under the bar and never higher than 66 px (10 px under the
+sound's target): at 844 x 390 (706, 66, 832, 110), with a notch (659, 66, 785, 110) and (659, 79, 785, 123) where the bar wraps; at 667 x
+375 (529, 79, 655, 123), with a notch from 482; in Norwegian 8 px wider to the left; 44 px tall, nothing over it, nothing within 8 px, in
+the safe area (the census again at those two sizes: no fault of the control's). With a mouse it stays at the top left, 30 px under the
+bar (`docs/games/shots/kart.png`). Never over a station: the line walked at seven places from Hjem to the encore at the four sizes upright and on its side (and in
+Norwegian at 360 x 640; on its side again with a notch and every rune, where the bar wraps), `~/.cache/claude-scratch-larshansen/o71/
+shots/mapwalk-*.png`, `mapwalk3-*.png` and `topright.png`: the stations, their rune boards and the line's signs stand below it
+everywhere (upright 150 px and more below it; on its side with the bar wrapped at 844 x 390 the rune boards' tops about 15 px below its
+foot, the nearest).
 
 **Best times** kept by level and body: `timeKey(id, body)` in `game/progress.ts` (the classic body's under the id, the snappy one's as
 `snappy:<id>`); `clearLevel` takes the key; the map's boards and the bar show the times of the body chosen; the encore's too. Every time
