@@ -1,6 +1,6 @@
 # Order 70: every sound, measured
 
-Written by `bun tools/hear.ts --table <this file> --logs <runs>` (in `apps/viking`), of the sound code as at `0c58c98`. Nobody has heard
+Written by `bun tools/hear.ts --table <this file> --logs <runs>` (in `apps/viking`), of the sound code as at `c582045`. Nobody has heard
 these sounds: they are worked out by arithmetic from what the code asks of Web Audio (`tools/hear/audio.ts` says what is
 modelled and what is not). The numbers say how loud, how long, how high and where; not whether a sound is good.
 
@@ -87,7 +87,7 @@ How to read it:
 | page rattle | `render/feel.ts`: a ledge on a beat near him starting its warning (`step`) | each ledge's beat; in 86 of 340 runs, shortest gap 45 | 0.168 | -52.4 (-60.1 to -50.1) | -70.2 | -72.7 | -73.6 (-80.3 to -71.7) | noise 500 to 600 | 12 / 87 / 0 |  | -104.1 (-70.6) | -1.7e-5 |
 | page crumble | `render/feel.ts`: a ledge on a beat near him going, one with a note (`step`) | each ledge's beat; in 46 of 340 runs, shortest gap 100 | 0.146 | -36.3 (-36.3 to -33.5) | -51.0 | -56.2 | -56.5 (-58.0 to -55.9) | 90 to 180; noise 150 to 1400 | 70 / 29 / 1 | low: -5.2 dB left | -83.8 (-52.1) | -3.3e-5 |
 | page glug | `render/feel.ts`: a pad or bundle starting to sink (`step`) | each pad; not in the runs | 0.210 | -31.4 | -45.8 | -56.3 | -56.5 | 100 to 240 | 92 / 8 / 0 | low: -10.8 dB left | -97.3 (-60.4) | -5.9e-5 |
-| page arrive | `render/feel.ts`: a lift or a train near him coming to a stop; a crane's hook within 4 px of a landing (`step`) | each stop (but see the runs); in 195 of 340 runs, shortest gap 0 | 0.111 | -32.3 (-32.3 to -30.8) | -45.4 | -59.0 | -60.2 (-60.7 to -59.9) | 90 to 140; noise 200 to 900 | 97 / 3 / 0 | low: -15.9 dB left | -93.1 (-60.1) | 9.0e-5 |
+| page arrive | `render/feel.ts`: a lift or a train near him coming to a stop; a crane's hook within 4 px of a landing (`step`) | each stop (but see the runs); in 195 of 340 runs, shortest gap 1 | 0.111 | -32.3 (-32.3 to -30.8) | -45.4 | -59.0 | -60.2 (-60.7 to -59.9) | 90 to 140; noise 200 to 900 | 97 / 3 / 0 | low: -15.9 dB left | -93.1 (-60.1) | 9.0e-5 |
 | page leave | `render/feel.ts`: two thirds of a second before a carrier near him leaves; a hook turning at a landing (`step`) | at most once a second a carrier; in 195 of 340 runs, shortest gap 0 | 0.394 | -35.6 | -50.2 | -51.4 | -49.3 | 659 to 880 | 0 / 100 / 0 |  | -97.2 (-53.6) | 2.3e-6 |
 | page wake | `render/feel.ts`: a statue or guard near him waking (one sound for a pair turned between; `step`) | each turn; in 40 of 340 runs, shortest gap 1 | 0.334 | -40.0 (-42.2 to -37.6) | -56.7 | -66.7 | -63.9 (-64.2 to -63.0) | 60 to 70; noise 120 to 300 | 86 / 13 / 1 | low: -8.5 dB left | -109.1 (-73.5) | -6.1e-5 |
 | page freeze | `render/feel.ts`: a statue or guard freezing (`step`) | each turn; in 20 of 340 runs, shortest gap 2 | 0.046 | -31.8 (-32.1 to -31.7) | -46.2 | -50.1 | -54.8 (-55.2 to -54.8) | 400 to 420; noise 901 to 2400 | 1 / 97 / 1 |  | -78.0 (-51.1) | 5.2e-7 |
@@ -193,26 +193,26 @@ Over 1.0 (0 dB) is clipping.
 
 | Level | Run | At s | Peak | dB | Sum of peaks | Noise seeds 1 to 8 | What sounded (its share of the sample) |
 |---|---|---|---|---|---|---|---|
-| akerselva | +-4, seed 206 | 78.49 | 0.1324 | -17.6 | 0.5709 | 0.1124 to 0.1281 | page arrive +0.0295, page arrive +0.0295, page arrive +0.0295, page arrive +0.0295, page leave +0.0149, page arrive -0.0005, and 18 more |
+| akerselva | +-4, seed 207 | 99.34 | 0.0793 | -22.0 | 0.0994 | 0.0675 to 0.0824 | kit pickup 5 +0.0383, page arrive +0.0270, kit jump +0.0132, kit hurra +0.0008, kit step +0.0000 |
 | akershus | +-2, seed 203 | 39.14 | 0.0870 | -21.2 | 0.1033 | 0.0752 to 0.0870 | page thud +0.0449, kit door +0.0421 |
 | bjorvika | +-2, seed 207 | 90.49 | 0.0565 | -25.0 | 0.0713 | 0.0419 to 0.0685 | page splash +0.0419, page hurt +0.0146 |
-| bygdoy | +-4, seed 206 | 56.71 | 0.0743 | -22.6 | 0.0973 | 0.0641 to 0.0725 | page arrive +0.0294, page arrive +0.0294, page leave +0.0154, page leave +0.0002 |
+| bygdoy | +-2, seed 203 | 20.84 | 0.0467 | -26.6 | 0.0688 | 0.0432 to 0.0452 | page thud +0.0428, kit flag +0.0039 |
 | ekeberg | +-2, seed 203 | 21.40 | 0.0588 | -24.6 | 0.0796 | 0.0553 to 0.0585 | page thud +0.0433, kit coin 0 +0.0155 |
 | encore | +-4, seed 206 | 7.54 | 0.0782 | -22.1 | 0.1342 | 0.0645 to 0.0782 | kit cannon +0.0521, tune +0.0275, tune -0.0101, tune +0.0053, tune +0.0031, tune +0.0002 |
 | gamlebyen | +-2, seed 203 | 103.48 | 0.0591 | -24.6 | 0.0867 | 0.0543 to 0.0593 | page thud +0.0447, kit fanfare +0.0143 |
 | holmenkollen | +-2, seed 205 | 20.90 | 0.0607 | -24.3 | 0.0769 | 0.0452 to 0.0598 | kit cannon -0.0607, kit door -0.0000 |
 | korketrekkeren | +-4, seed 209 | 45.89 | 0.0450 | -26.9 | 0.0836 | 0.0455 to 0.0607 | page lifeLost -0.0251, page hurt -0.0100, page pit -0.0098 |
-| langkaia | +-4, seed 206 | 53.23 | 0.1490 | -16.5 | 0.4415 | 0.1285 to 0.1454 | page arrive +0.0294, page arrive +0.0294, page arrive +0.0294, page arrive +0.0294, page leave +0.0154, page leave +0.0154, and 12 more |
+| langkaia | +-2, seed 208 | 17.47 | 0.0554 | -25.1 | 0.0743 | 0.0551 to 0.0623 | page thud -0.0307, kit coin 1 -0.0246 |
 | nabolaget | +-2, seed 210 | 29.49 | 0.0676 | -23.4 | 0.0987 | 0.0602 to 0.0674 | page thud -0.0386, kit coin 1 -0.0240, kit flag -0.0051 |
 | nordmarka | +-4, seed 202 | 82.56 | 0.0769 | -22.3 | 0.1357 | 0.0677 to 0.0803 | kit cannon +0.0515, page lifeLost +0.0144, page hurt +0.0142, kit jump -0.0032 |
 | ostensjovannet | +-4, seed 205 | 20.20 | 0.0553 | -25.2 | 0.0707 | 0.0419 to 0.0685 | page splash +0.0417, page hurt +0.0136 |
 | radhuset | +-2, seed 206 | 38.96 | 0.0699 | -23.1 | 0.0924 | 0.0649 to 0.0697 | page thud +0.0381, kit bell 3 +0.0318 |
 | slottet | +-2, seed 210 | 26.46 | 0.0653 | -23.7 | 0.1074 | 0.0640 to 0.0657 | kit bell 2 -0.0320, page thud -0.0208, kit jump -0.0125 |
-| stortinget | +-2, seed 209 | 24.26 | 0.0539 | -25.4 | 0.1053 | 0.0501 to 0.0561 | page thud +0.0322, page leave +0.0147, page arrive +0.0070 |
-| vigelandsparken | +-4, seed 206 | 24.81 | 0.0598 | -24.5 | 0.0674 | 0.0482 to 0.0586 | page arrive +0.0296, page arrive +0.0296, kit step +0.0006 |
+| stortinget | +-4, seed 208 | 95.16 | 0.0499 | -26.0 | 0.0611 | 0.0497 to 0.0542 | kit pickup 7 +0.0365, kit jump +0.0116, kit hurra +0.0017 |
+| vigelandsparken | +-2, seed 201 | 39.37 | 0.0590 | -24.6 | 0.0827 | 0.0493 to 0.0609 | page freeze +0.0227, page lifeLost +0.0197, page hurt +0.0166 |
 
 The encore's tune with the loudest effects over it: the effects' loudest moment in the encore's runs (kit jump, page hurt, kit cannon;
 0.0680 alone) laid over the band (all four, the real music's whole loop, 0.0450 alone) at every step of the
 loop: the highest sum is 0.1052 (-19.6 dB), in bar 8.
 
-Nothing clips: the loudest moment of all is 0.1490 (-16.5 dB), 16.5 dB under clipping.
+Nothing clips: the loudest moment of all is 0.1052 (-19.6 dB), 19.6 dB under clipping.
