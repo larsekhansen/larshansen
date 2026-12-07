@@ -49,7 +49,7 @@ export interface Sound {
 
 /** The kit's named sounds: who asks for each (`sfx.play`), and how often it can come. Families as he meets them. */
 const KIT_ROWS: Record<string, [Family, string, string]> = {
-  step: ["he does", "every 14th step he walks on the ground: viking levels (the kit's `afterStep` from `main.ts`), the front page, the maze (`packages/maze/src/scene.ts`)", "every 14 steps (0.23 s) while he walks"],
+  step: ["he does", "viking levels: seven steps into a walk, then every 22.4 px he walks (by his stride, order 72: the kit's `afterStep` from `main.ts`); the front page and the maze (`packages/maze/src/scene.ts`): every 14th step he walks on the ground", "every 14 steps (0.23 s) at the classic body's run, every 11.2 at the snappy body's"],
   jump: ["he does", "each jump: viking levels (`afterStep`), the front page", "each jump"],
   land: ["he does", "viking: his helmet landing as he arrives in a level (`main.ts`, `stepArrival`); the front page: a hard landing (`hardLanding`); the maze: he falls", "once a level (viking); each hard landing"],
   door: ["he does", "viking: through a door, and into a cannon (`ev.loaded`, `main.ts`); the front page's doors; the maze: a level cleared", "each door or cannon"],
@@ -71,7 +71,7 @@ const KIT_ROWS: Record<string, [Family, string, string]> = {
   stomp: ["he does", "viking: a drum he bounces on (`ev.drum`), the plough's clothesline (`main.ts`)", "each bounce"],
   hurt: ["done to him", "asked for by no page: the viking page's heart lost is `feel`'s `hurt`, the same parts", "never"],
   life: ["he does", "viking: the cheese, a life (`main.ts`)", "once a level"],
-  dash: ["he does", "viking: the ski pole's dash (`main.ts`)", "each dash"],
+  dash: ["he does", "viking: the ski pole's dash with the classic body (`main.ts`; the snappy body's is `feel`'s `quickDash`, order 72)", "each dash"],
   bench: ["he does", "viking: he sits on a bench (`main.ts`)", "each sitting"],
   over: ["done to him", "viking: Game over (`showOver`, `main.ts`)", "once a game over"],
   hurra: ["world", "viking: the rune in a level with a flourish and no chime (Langkaia, Akershus, Slottet, Holmenkollen, Akerselva, Stortinget, Ekeberg, Gamle Oslo; `main.ts`)", "once a level"]
@@ -88,6 +88,7 @@ const VOICE_ROWS: Record<string, [Family, string, string]> = {
   land: ["he does", "a landing from a fall under three tiles, 4 steps in the air or more, not on a sheep, drum or enemy (`react`)", "each such landing"],
   thud: ["he does", "a landing from more than three tiles (`react`)", "each such landing"],
   splash: ["done to him", "a fall into water (`react`)", "each fall"],
+  quickDash: ["he does", "the ski pole's dash with the snappy body, in its eight steps (`react`, order 72)", "each dash"],
   pit: ["done to him", "a fall into a pit (`react`)", "each fall"],
   lifeLost: ["done to him", "a life lost, not the last (`react`)", "each life lost"],
   heart: ["he does", "the header's hearts filling one by one after a bench or a lost life (`hud`)", "one a heart"],

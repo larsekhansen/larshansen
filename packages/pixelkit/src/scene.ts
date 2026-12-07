@@ -1,4 +1,4 @@
-import { PLAYER } from "./config";
+import { MOVE, PLAYER } from "./config";
 import { doorNear, walkIn, type AppLink, type Door } from "./doors";
 import type { Harness } from "./harness";
 import type { Lang } from "./i18n";
@@ -264,6 +264,8 @@ export interface SceneState<D extends Door> {
   alpha: number;
   /** Steps he has been walking, for the legs and the footsteps. */
   walk: number;
+  /** Pixels walked since the last footstep, for a page that sounds them by his stride (`afterStep`'s `byStride`, order 72). */
+  stride?: number;
   steps: number;
   /** He has moved, so the help line can go. */
   moved: boolean;
@@ -319,10 +321,28 @@ export function stepThrough<D extends Door>(state: SceneState<D>, b: Body): bool
   return true;
 }
 
-/** Counts his walking steps, and plays a footstep every fourteen. */
-export function footsteps<D extends Door>(state: SceneState<D>, b: Body, sfx: Sfx) {
-  state.walk = b.onGround && Math.abs(b.vx) > 0.2 ? state.walk + 1 : 0;
-  if (state.walk > 0 && state.walk % 14 === 7) sfx.play("step");
+/** The ground between two footsteps by his stride: fourteen steps of the classic body's full run (22.4 px). */
+export const STRIDE_STEP = 14 * MOVE.run;
+
+/**
+ * Counts his walking steps, and plays a footstep every fourteen. With `byStride` (the viking game, order 72) the first is the same, seven
+ * steps into a walk, and then one every `STRIDE_STEP` pixels he walks: with the classic body at a full run that is every fourteen steps
+ * still, on the same steps; a faster body's fall with his feet (the snappy body's every 11.2 steps), a slower walk's further apart.
+ */
+export function footsteps<D extends Door>(state: SceneState<D>, b: Body, sfx: Sfx, byStride = false) {
+  const walking = b.onGround && Math.abs(b.vx) > 0.2;
+  state.walk = walking ? state.walk + 1 : 0;
+  if (!byStride) {
+    if (state.walk > 0 && state.walk % 14 === 7) sfx.play("step");
+    return;
+  }
+  if (state.walk < 7) state.stride = 0;
+  else if (state.walk === 7) sfx.play("step");
+  // (A hair under the stride, so a sum of fourteen steps of 1.6 px is a stride whichever way its last bit rounds.)
+  else if ((state.stride = (state.stride ?? 0) + Math.abs(b.vx)) > STRIDE_STEP - 1e-6) {
+    state.stride -= STRIDE_STEP;
+    sfx.play("step");
+  }
 }
 
 /** A new district under him puts its name up in the banner. */
@@ -365,12 +385,12 @@ export function followGoal<D extends Door>(state: SceneState<D>, b: Body, intent
   return { intent: w.intent, enter: w.enter };
 }
 
-/** After the body's step: the jump and the footsteps sound, and the help line may go. True when he moved himself. */
-export function afterStep<D extends Door>(state: SceneState<D>, b: Body, intent: Intent, r: StepResult, sfx: Sfx): boolean {
+/** After the body's step: the jump and the footsteps sound (`byStride`: see `footsteps`), and the help line may go. True when he moved himself. */
+export function afterStep<D extends Door>(state: SceneState<D>, b: Body, intent: Intent, r: StepResult, sfx: Sfx, byStride = false): boolean {
   const moved = intent.left || intent.right || r.jumped;
   if (moved) state.moved = true;
   if (r.jumped) sfx.play("jump");
-  footsteps(state, b, sfx);
+  footsteps(state, b, sfx, byStride);
   return moved;
 }
 

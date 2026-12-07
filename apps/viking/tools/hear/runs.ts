@@ -7,7 +7,7 @@
 // What is the page's and is copied here, because the page itself (`src/main.ts`) needs a browser: its `react`, which plays the
 // kit's named sounds for the rules' events (`kitSounds` below, line for line; `hear.test.ts` holds that every `sfx.play` in
 // `main.ts` is named here), the bells of a chime after a rune, and the card's sounds a flight after the rune. The answers' own
-// sounds are `feel`'s real `react` and `step`, the footsteps and the jump the kit's real `afterStep`, the tune the encore's real music.
+// sounds are `feel`'s real `react` and `step`, the footsteps (by his stride, as the page asks since order 72) and the jump the kit's real `afterStep`, the tune the encore's real music.
 // Not in the record: the arrival's thud and the door he came in by (the first second of a level, alone), the map's sounds, the sound
 // switch (always on), and a slow frame (the page asks the music once a frame, here once a step: on a phone that keeps up, the same).
 
@@ -49,7 +49,7 @@ export function kitSounds(ev: Record<string, any>, p: any, play: (name: string, 
   if (ev.coin !== null) play("coin", ev.coin);
   if (ev.life) play("life");
   if (ev.bench !== null) play("bench");
-  if (ev.dash) play("dash");
+  if (ev.dash && p.body.feel?.name !== "snappy") play("dash");
   if (ev.gift) play("fanfare");
   if (ev.troll) {
     const sound: Record<string, string> = { wake: "gate", slam: "cannon", stone: "fanfare" };
@@ -114,7 +114,7 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
   const view = paint.view;
   view.w = 385;
   view.h = 207;
-  const footState = { moved: false, walk: 0 };
+  const footState = { moved: false, walk: 0, stride: 0 };
   let intent: any = null;
   let cur: any = null;
   let runeAt: number | null = null;
@@ -131,7 +131,7 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
     view.camY = Math.round(p.body.y + config.PLAYER.h - view.h / 2);
     fe.react(p, ev, id === "holmenkollen" && ev.rune, false, false);
     fe.step(p, n);
-    scene.afterStep(footState, p.body, intent, ev.step, steps);
+    scene.afterStep(footState, p.body, intent, ev.step, steps, true);
     kitSounds(ev, p, kit.play);
     if (ev.over) calls.push({ n, kit: "over", by: "card" });
     if (ev.boss === "gone") calls.push({ n, kit: "clear", by: "card" });

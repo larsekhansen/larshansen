@@ -3,8 +3,14 @@ import { CLASSIC, PLAYER, type Feel } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import type { Input } from "@larshansen/pixelkit/input";
 import { LANGKAIA } from "../levels/langkaia";
+import { ENCORE } from "../levels/encore";
+import { ENCORE_ROUTE } from "../levels/routes/encore";
 import { createThumbs, padLayout } from "../render/pad";
+import { playMoves } from "./bot";
+import { CARD_GRACE, cardKey } from "./card";
+import { createKeeper } from "./hand";
 import { newPlay, stepPlay, type Play } from "./play";
+import { SHIELD_RULES } from "./shield";
 
 // Order 71: no step lost between the hand and the body. The page reads what the keys and the touch pad hold once a step, at its
 // start (`intentFrom` in the kit's scene.ts, as `main.ts`'s `play` asks it), and a key's or a button's press is kept until the
@@ -29,13 +35,17 @@ function lent<T>(f: () => T): T {
 }
 const { createInput: create } = await import("@larshansen/pixelkit/input");
 const { intentFrom } = await import("@larshansen/pixelkit/scene");
+const { handIntent } = await import("./hand");
 const createInput = () => lent(create);
 
 const key = (type: "keydown" | "keyup", code: string) => lent(() => win.dispatchEvent(Object.assign(new Event(type), { code, repeat: false, metaKey: false, ctrlKey: false, altKey: false })));
 
-/** The page's step, as `main.ts` runs it: what the hand holds now, one step of the rules, the presses spent. */
-function step(p: Play, input: Input) {
-  const ev = stepPlay(p, { ...intentFrom(input, false) });
+/**
+ * The page's step, as `main.ts` runs it: what the hand asks now (since order 72 the page's own `handIntent`, `game/hand.ts`; `kit`: the
+ * kit's `intentFrom`, which the front page reads), one step of the rules, the presses spent.
+ */
+function step(p: Play, input: Input, kit = false) {
+  const ev = stepPlay(p, { ...(kit ? intentFrom : handIntent)(input, false) });
   input.endStep();
   return ev;
 }
@@ -90,5 +100,138 @@ describe("no step lost between the hand and the body (order 71)", () => {
     };
     expect([full(CLASSIC), full(SNAPPY)]).toEqual([8, 2]);
     expect(PLAYER.w).toBe(10);
+  });
+});
+
+// Order 72: the hand measured from the event to the body's first changed number (a row of `apps/viking/tools/review/o72/hand.md` each),
+// a direction tapped between two steps, and a jump pressed while the page holds him.
+
+/** The pad at 390 x 844, as `render/pad.ts` lays it out, its fingers feeding `input`. */
+const RECTS = padLayout(390, 844, { top: 0, right: 0, bottom: 0, left: 0 });
+const thumbsOn = (input: Input) => createThumbs(() => RECTS, (a, on) => input.hold(a, on));
+const midY = (r: { y: number; h: number }) => r.y + r.h / 2;
+
+describe("from the hand to the body (order 72)", () => {
+  for (const feel of [CLASSIC, SNAPPY])
+    test(`${feel.name}: a direction tapped and let go between two steps moves him in the next step, a key or the move pad; the kit's intent alone missed it`, () => {
+      for (const kit of [false, true]) {
+        const tap = (how: "key" | "pad") => {
+          const input = createInput();
+          const p = newPlay(LANGKAIA, { start: HERE, feel });
+          for (let i = 0; i < 5; i++) step(p, input, kit);
+          const x0 = p.body.x;
+          if (how === "key") (key("keydown", "ArrowRight"), key("keyup", "ArrowRight"));
+          else {
+            const t = thumbsOn(input);
+            t.down(1, RECTS.move.x + RECTS.move.w * 0.75, midY(RECTS.move));
+            t.up(1);
+          }
+          step(p, input, kit);
+          input.clear();
+          return p.body.x - x0;
+        };
+        // The page's own intent: a step's worth of his first acceleration (0.22 px, or the snappy body's 1.4). The kit's: nothing.
+        expect([tap("key"), tap("pad")].map((d) => +d.toFixed(2))).toEqual(kit ? [0, 0] : [feel.move.accel, feel.move.accel].map((d) => +d.toFixed(2)));
+      }
+    });
+
+  for (const feel of [CLASSIC, SNAPPY])
+    test(`${feel.name}: a slide across the move pad, a second finger on the jump, the jump let go: each in the first step after it`, () => {
+      const input = createInput();
+      const t = thumbsOn(input);
+      const p = newPlay(LANGKAIA, { start: HERE, feel });
+      for (let i = 0; i < 3; i++) step(p, input);
+      // Down on the left half: he runs left.
+      t.down(1, RECTS.move.x + RECTS.move.w * 0.25, midY(RECTS.move));
+      for (let i = 0; i < 20; i++) step(p, input);
+      expect(p.body.vx).toBeCloseTo(-feel.move.run, 6);
+      // The finger slides to the right half: the very next step his speed turns right.
+      t.move(1, RECTS.move.x + RECTS.move.w * 0.75, midY(RECTS.move));
+      step(p, input);
+      expect(p.body.vx).toBeCloseTo(-feel.move.run + feel.move.accel, 6);
+      for (let i = 0; i < 20; i++) step(p, input);
+      // A second finger on the jump while the first holds right: off the ground the next step, still running right.
+      t.down(2, RECTS.jump.x + RECTS.jump.w / 2, midY(RECTS.jump));
+      const ev = step(p, input);
+      expect([ev.step.jumped, p.body.onGround, p.body.vx > 0]).toEqual([true, false, true]);
+      step(p, input);
+      // Let go of the jump two steps up: the next step his rise is cut (the short hop's 0.45).
+      const vy = p.body.vy;
+      t.up(2);
+      step(p, input);
+      expect(p.body.vy).toBeCloseTo(vy * feel.jump.cut + feel.jump.gravityUp, 6);
+      t.clear();
+      input.clear();
+    });
+
+  test("a press during the card after a rune: the card's, not his; a key in its first 24 steps (0.4 s) is no answer to it", () => {
+    // While a card is up the page holds him (`held` in `main.ts`'s `play`: `state.finished`), so no key reaches the rules: what a key
+    // does there is the card's (`game/card.ts`). A key in its first 24 steps was likely pressed for the rune and is swallowed; after
+    // that any key takes him to the map, where the next press is his again (the map is a new scene: its first step reads the hand).
+    expect(CARD_GRACE).toBe(24);
+    expect([0, 23, 24, 60].map((age) => cardKey("clear", " ", false, age))).toEqual([false, false, true, true]);
+    expect(cardKey("clear", " ", true, 60)).toBe(false);
+  });
+
+  /** The page holding him for `wait` steps (a door's walk in and the next scene opening), a jump pressed `before` steps before its end, then his own steps in a new scene. */
+  const afterWait = (feel: typeof SNAPPY, before: number, released = false) => {
+    const keeper = createKeeper();
+    const steps = feel === CLASSIC ? 0 : feel.jump.bufferSteps;
+    const wait = 44 + 6;
+    for (let s = wait; s > 0; s--) keeper.held(s === before + 1, steps);
+    const p = newPlay(LANGKAIA, { start: HERE, feel });
+    const kept = keeper.take();
+    const ev = stepPlay(p, { left: false, right: false, jumpHeld: !released, jumpPressed: kept });
+    const vy = p.body.vy;
+    const again = stepPlay(p, { left: false, right: false, jumpHeld: false, jumpPressed: keeper.take() });
+    return { jumped: ev.step.jumped, later: again.step.jumped, vy };
+  };
+
+  test("the map's door, or a level's: a jump pressed in a door's wait is taken on the first step in the next scene as the snappy body's buffer takes one; the classic body's, as before, not", () => {
+    // `main.ts`: while the page holds him (`state.mode` "enter" for the walk in, 44 steps; "away" until the next scene opens; the
+    // arrival's 70 steps at the start) the keeper is told each step, and his first step of his own asks it (`game/hand.ts`).
+    expect([0, 1, 6].map((b) => afterWait(SNAPPY, b).jumped)).toEqual([true, true, true]);
+    expect([7, 8, 30].map((b) => afterWait(SNAPPY, b).jumped)).toEqual([false, false, false]);
+    // Once only: the step after it keeps nothing.
+    expect(afterWait(SNAPPY, 0).later).toBe(false);
+    // Let go before the wait ended: a short hop, as a buffered tap is.
+    expect(afterWait(SNAPPY, 2, true).vy).toBeCloseTo(-SNAPPY.jump.speed * SNAPPY.jump.cut + SNAPPY.jump.gravityUp, 6);
+    expect([0, 1, 6].map((b) => afterWait(CLASSIC, b).jumped)).toEqual([false, false, false]);
+  });
+
+  for (const feel of [CLASSIC, SNAPPY])
+    test(`${feel.name}: a respawn holds nothing: a jump pressed as he falls in is taken on his first step back, as on a landing`, () => {
+      // The rules put him back within the step he falls in (`putBack` in `play.ts`, which leaves the body's buffer as it was), and the
+      // next step is his: a jump pressed on that step or up to its buffer less two before it (6 with the snappy body, 4 with the classic)
+      // is taken there, as one pressed before a landing is.
+      // Off the end of Langkaia's pier by a jump of his own (so no edge's grace is left to jump with in the air), into the harbour.
+      const fall = (before: number | null) => {
+        const p = newPlay(LANGKAIA, { start: { x: 66 * 16 + 8, bottom: 256 }, feel });
+        let splash = -1;
+        for (let n = 0; n < 200 && splash < 0; n++) {
+          const press = n === 0 || (before !== null && n === SPLASH[feel.name] - before);
+          const ev = stepPlay(p, { left: false, right: true, jumpHeld: press, jumpPressed: press });
+          if (ev.splash) splash = n;
+        }
+        return { splash, jumped: stepPlay(p, { left: false, right: false, jumpHeld: true, jumpPressed: false }).step.jumped };
+      };
+      const SPLASH: Record<string, number> = {};
+      SPLASH[feel.name] = fall(null).splash;
+      expect(SPLASH[feel.name]).toBeGreaterThan(10);
+      const window = feel.jump.bufferSteps - 2;
+      expect(fall(0).jumped).toBe(true);
+      expect(fall(window).jumped).toBe(true);
+      expect(fall(window + 1).jumped).toBe(false);
+    });
+
+  test("a talk panel holds nothing: while Loki speaks in his panel a key moves him in the next step", () => {
+    const p = newPlay(ENCORE, { pole: true, shield: SHIELD_RULES, hasShield: true, feel: SNAPPY });
+    // Along the route to the first line Loki says (his panel comes with it, `levels/encore.ts`'s `talk`), then a key.
+    const r = playMoves(p, ENCORE_ROUTE, { max: 60 * 60, until: (q) => q.t > 60 && !!q.boss && (q.boss.state as { phase: string }).phase === "strut" });
+    expect(r.done).toBe(true);
+    const x0 = p.body.x;
+    const ev = stepPlay(p, { left: true, right: false, jumpHeld: false, jumpPressed: false });
+    expect(p.body.x).toBeLessThan(x0);
+    void ev;
   });
 });
