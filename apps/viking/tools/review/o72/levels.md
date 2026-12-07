@@ -106,8 +106,10 @@ classic, its routes: 1,808 of 2,040 runs clear, 0.91 hearts a run. Snappy, its r
   to 239) and the jetty (cols 80 to 99).
 - **Vigelandsparken**: easier and quicker in every measure (hearts 2.1 to 1.3, 73 to 56 s): the statues turn on him less (30 and 19
   fewer): he is past them in fewer steps.
-- **Korketrekkeren**, **Østensjøvannet**, **Bjørvika**, **the encore**: about the same in hearts; Østensjøvannet 11 s quicker (the swans'
-  stretches crossed sooner), Bjørvika 11 s (the hooks' waits, and falls at the end fewer), the sledge and Loki set the other two.
+- **Korketrekkeren**, **Østensjøvannet**, **the encore**: about the same in hearts; Østensjøvannet 11 s quicker (the swans' stretches
+  crossed sooner); the sledge and Loki set the other two.
+- **Bjørvika**: 11 s quicker (the hooks' waits shorter to reach), a quarter heart more: the pigeons in the site (cols 170 to 189) and the
+  third rail more often, the falls at the far end far fewer (36 fewer).
 - **Gamlebyen**: clears all, half a heart more: the first two guards on the bishop's wall (cols 70 to 89, 34 more); 11 s quicker.
 
 In one line: with routes made for it, the snappy body clears as often or more (1,855 to 1,808 of 2,040), a fifth of a heart more a run
