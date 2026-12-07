@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 7 December 2026: order 68 reviewed, merged and live (PR #116); order 69 built on branch `ready-for-him`, waiting for the planner's review.
+As of 7 December 2026: order 69 reviewed, merged and live (PR #117).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,23 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 7 December 2026 |
-| Last live | Order 68, the next look, PR #116 (reviewed and merged on 6 December); before it orders 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 69, ready for him, on branch `ready-for-him` |
+| Last live | Order 69, ready for him, PR #117 (reviewed and merged on 7 December); before it orders 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 22 % used when order 68 was reviewed on 6 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 25 % used when order 69 was reviewed on 7 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Order 69, ready for him (`orders/69-ready-for-him.md`; branch `ready-for-him`, not pushed; built on 7 December 2026 and waiting for the
-planner's review; the walk in `apps/viking/tools/review/o69/walk.md`, what was done and its measures in `o69/after.md`). Drawing and docs
-only; no route, box, speed, timing, heart, coin, door, enemy placement or word changed. The whole game walked once more as he will meet it
-on a phone, every place orders 65 to 68 changed among it, each fault marked drawing, play or words, or nobody's; mended by drawing:
-Slottet's chamber under Karl Johan given its back wall (it showed the sky, since before order 63's walk), Rådhuset's tower windows take a
-little of the sky by day (they read as holes), Ekeberg's quarry in beds and joints (it read as a wall of blocks), the two last settling
-order 68's doubts by looking. The cost a frame at every place of the walk against order 63's build (`o69/after.md`, item 4).
-`handbook/while-you-were-away.md` for Lars, start-here pointing to it, `for-lars.md` 530 to 510 lines with no question or decision lost.
-No line of "Next" was this order's to close (its two doubts were order 68's, in `o68/after.md`); the count of orders in the second is now 69.
+Nothing.
 
 ## Next
 
