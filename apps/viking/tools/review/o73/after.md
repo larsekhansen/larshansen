@@ -154,8 +154,9 @@ tables (`HIM_ROWS`, `SHEET`, the new rows' words in both languages in `STATE_WOR
   ink a frame has, the pompom's, or give the knit its own white); it changes his look with the gold feather, so it waits.
 - **Found, not mended**: the sledge's lean changes with its slope pose to pose in a step or two now and then (as before).
 
-Branch `in-motion`, not pushed, twelve commits on origin/main (28dd925): the order (9995196); his poses and when each shows, and the
-footsteps (4f17eb0); `before.md` (1adf428); the docs (3c938e3); LEVELS.html's Gamlebyen dawn (e813d72); a stop's skid from its second step
+Branch `in-motion`, not pushed, on origin/main (28dd925): the order (9995196); his poses and when each shows, and the footsteps
+(4f17eb0); `before.md` (1adf428); the docs (3c938e3); LEVELS.html's Gamlebyen dawn (e813d72); a stop's skid from its second step
 (b1208c0), after a fast landing, not at a creep on ice, no squash after a landing walked on from (8ded1f5), only after four steps at a run
-(581ae1d); comments (0408e18), DESIGN (64a8c89), his run's frame between two steps (adaca8e); and this file. Nothing of mine is left
-running: no preview server, no headless Firefox, no scratch loop.
+(581ae1d); comments (0408e18), DESIGN (64a8c89), his run's frame between two steps (adaca8e); this file (9274572 and the commit after
+it) and the first script's record in start-here (1894ee1). Nothing of mine is left running: no preview server, no headless Firefox, no
+scratch loop.
