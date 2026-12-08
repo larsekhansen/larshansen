@@ -13,6 +13,9 @@ the snappy body leaning into its run with the cape streaming, a skid, a stretch 
 jump, a landing at a run on the run's own legs, the dash low and long, a crouch on the inrun; the same grain, his box and colours.
 Since order 74 what reaches out of his box stops at a wall, the sledge's lean holds three steps, and the gold feather's knit stays white;
 since order 75 the shield on his back stops at a wall too, and a landing shows its squash or its dip, never the one and then the other.
+Since order 76 the enemies move in the same grain: one turning is drawn narrowed for two steps, its old facing then its new; one he
+stomps is squashed under his feet in the calm outline on the hit's two steps (a bird loses feathers, a machine is dented), where it was a
+pale ghost; and what is thrown at him is drawn where it strikes him (`apps/viking/tools/review/o76/`).
 The study below is kept as it was written, before the choice.
 
 Written 16 November 2026 for Lars, after you said: "i just fear i made a blunder with the pixel design. or rather

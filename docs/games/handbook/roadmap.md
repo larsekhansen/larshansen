@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 8 December 2026: order 75 reviewed, merged and live (PR #123).
+As of 8 December 2026: order 76 (them in motion) built and waiting for review on branch `them-in-motion`; order 75 reviewed, merged and live (PR #123).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -10,14 +10,22 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 8 December 2026 |
 | Last live | Order 75, what the walk left, PR #123 (reviewed and merged on 8 December); before it orders 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 76, them in motion, on branch `them-in-motion` |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 48 % used when order 75 was reviewed on 8 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Order 76, them in motion (`orders/76-them-in-motion.md`; branch `them-in-motion`, not pushed; built on 8 December, waiting for the
+planner's review): every enemy and boss looked at moving, step by step with the snappy body (its cycle, idle, turn, tell, stomp and hit on
+him), marked and ranked (`o76/before.md`); every cycle, idle and tell held, and what all the small ones shared was redrawn once where every
+look goes through: a thrown thing that hits him drawn where it struck him on the hit's steps (the rules take it away on the step it hits,
+so the held picture of the hit showed him hurt by nothing), a stomp the kind's own (squashed under his feet in the calm outline, a bird
+losing five feathers, a machine dented with two bits jumping off; it was a pale ghost with no outline for two steps), a turn narrowed over
+two steps, its old facing then its new (it was a mirror in a step; face-on looks as before). Drawing only; the measures and how to undo
+each in `o76/after.md`. It left: the troll's and the plough's turns (their own drawings), the hot-dog cart's and the swan's (drawn by their
+level's own art), and for Lars whether the squash, the feathers, the dent, the narrowed turn and the struck snowball read at speed.
 
 ## Next
 
@@ -25,6 +33,7 @@ What is still open, one thing a line: who it waits for (Lars, or nobody: the pla
 in a round), and where it is written. What a later round did is not here; `history.md` has it all.
 
 - Lars: none of it played at speed or on a real phone, no sound heard: [`for-lars.md`](for-lars.md)
+- Lars: a stomp squashed in the calm outline (a bird's feathers, a machine's dent), a turn narrowed over two steps, a snowball drawn on him in the hit: read at speed, or a flicker? `o76/after.md`, `for-lars.md`
 - Lars: how loud the game is (its loudest moment 16.5 dB under full scale), the quiet steps and landings, the band over Loki's stings: `o70/sounds.md`, `for-lars.md`
 - Lars: every "for Lars to judge" of orders 21 to 69, a place at a time: `for-lars.md`
 - Lars: Holmenkollen's kid under the jump, mend or leave: `for-lars.md` 9, `game/faults.test.ts`
@@ -41,6 +50,7 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Lars: Korketrekkeren's dusk, its top edge a slanted line upright: `for-lars.md`
 - Lars: Akerselva's trees by a fall (out from behind its edge; the bank above barer): `o64/after.md`
 - Lars: the card after a level repeats the raven's line beside it; one to go?: `o64/walk.md`
+- Nobody: the troll's and the plough's turns in a step (their own drawings), the hot-dog cart's and the swan's (their level's art): `o76/after.md`
 - Nobody: the run's row break upright during a level, two gaps of 6 px, kept: `o62/after.md`
 - Nobody: the map's bar at 360 x 640 is 27 % of the screen, 34 % with a notch: `o61/after.md`
 - Nobody: a card's bar upright under 390 px as it was (no room beside the name): `o61/after.md`

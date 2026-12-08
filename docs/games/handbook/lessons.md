@@ -867,6 +867,18 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   what the page remembers from frame to frame with `&live=<frames>` (each frame drawn) or a strip with `every=1`, and count it in a
   census that asks the page's own function every step.*
 
+- **What every figure shares is drawn once, where every figure goes** (order 76): marking 46 enemies' motion one by one found their
+  cycles, idles and tells holding and the same three faults in all of them (a turn in a step, a stomp's two steps a pale ghost with no
+  outline, a thrown thing gone the step it hits him). Mended in the three places every look passes through (`parts`, `drawBreak`, the
+  page's shots), each kind still its own (a bird's feathers, a machine's dent, a face-on look left as it was). *Mark the kinds, then ask
+  what the marks share before redrawing any one of them.*
+- **A strip in the world's coordinates hides a frame lost to a shift** (order 76): a flyer's frames keyed by its place changed every
+  step by a sub-pixel rounding, so its cycle looked like a new frame a step. *Key a frame by its drawing relative to its own feet, and
+  say which steps a row's cells are.*
+- **A rule that takes a thing away takes its drawing with it** (order 76): the rules splice a thrown thing on the step it hits him, so the
+  picture of the hit, held four steps, never showed what hit him. *When a rule removes something on an event, ask what the picture of
+  that event shows, and keep the drawing a step or two where the rule does not need it (`struck` in `render/dusk.ts`).*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

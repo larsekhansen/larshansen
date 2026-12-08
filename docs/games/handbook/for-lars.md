@@ -477,6 +477,12 @@ Everywhere (23 to 25, 38, 40 to 50):
   https://larshansen.dev/viking/?debug&level=akerselva&x=700
 - the "!" three pixels wide over a thrower (42);
   https://larshansen.dev/viking/?debug&level=holmenkollen&x=480
+- what you stomp is squashed under you, a bird
+  losing feathers, a cart dented (76); what turns
+  narrows for a moment; a snowball that hits you
+  is still in the picture of the hit. A stomp and
+  a turn at speed, or a flicker?
+  https://larshansen.dev/viking/?debug&level=langkaia&x=740&y=232&keys=r6,j1,r40&steps=19
 Words on the screen (60):
 - a sign's long line now breaks in two on a narrow
   phone, at a sentence's end where it can: reads
