@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 8 December 2026: order 73 reviewed, merged and live (PR #121); order 74 (the snappy game walked) built on branch `snappy-walked`, waiting for the planner's review.
+As of 8 December 2026: order 74 reviewed, merged and live (PR #122).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,25 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 8 December 2026 |
-| Last live | Order 73, him in motion, PR #121 (reviewed and merged on 8 December); before it orders 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 74, the snappy game walked, on branch `snappy-walked` |
+| Last live | Order 74, the snappy game walked, PR #122 (reviewed and merged on 8 December); before it orders 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 41 % used when order 73 was reviewed on 8 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 45 % used when order 74 was reviewed on 8 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Order 74, the snappy game walked (`orders/74-the-snappy-game-walked.md`; branch `snappy-walked`, not pushed; waiting for the planner's
-review). Every level of both lines, the encore, the map and the mound's entrance walked with the snappy body on its own routes, at 390 x
-844 and 844 x 390, numbers for every step of every route with both bodies and strips one step a frame at every moment the pace could show
-a fault (`apps/viking/tools/review/o74/walk.md`); mended by drawing and a sound's count, nothing a run file reads: his shadow at a ledge's
-edge on the ledge under his feet (it fell on the ground below), what of him reaches out of his box into a wall not drawn (order 73's
-streaming cape as he drops by one), the sledge's lean held three steps (it flickered), the gold feather's pompom gold and the knit white
-(the kit recoloured both), one ding-dong for two of Bjørvika's hooks turning in step, and a jump pressed as the helmet comes down on
-arriving from the front page kept as at a door (10 bytes of the first script order 72 had saved; it costs 1). For Lars: signs speak only
-while he passes (28 steps, under half a second, at the snappy body's full run), the camera's first frame on Holmenkollen's jump upright,
-the landing's squash a step or two before the dip. `while-you-were-away.md` and `for-lars.md` brought up to 8 December; `from-a-phone.md`
-and HANDOVER say how to ask for each body. `o74/after.md` has every measure.
+Nothing.
 
 ## Next
 

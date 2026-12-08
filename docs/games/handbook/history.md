@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 74: the snappy game, walked
+
+Order 74, the snappy game walked (`orders/74-the-snappy-game-walked.md`; branch `snappy-walked`, not pushed; waiting for the planner's
+review). Every level of both lines, the encore, the map and the mound's entrance walked with the snappy body on its own routes, at 390 x
+844 and 844 x 390, numbers for every step of every route with both bodies and strips one step a frame at every moment the pace could show
+a fault (`apps/viking/tools/review/o74/walk.md`); mended by drawing and a sound's count, nothing a run file reads: his shadow at a ledge's
+edge on the ledge under his feet (it fell on the ground below), what of him reaches out of his box into a wall not drawn (order 73's
+streaming cape as he drops by one), the sledge's lean held three steps (it flickered), the gold feather's pompom gold and the knit white
+(the kit recoloured both), one ding-dong for two of Bjørvika's hooks turning in step, and a jump pressed as the helmet comes down on
+arriving from the front page kept as at a door (10 bytes of the first script order 72 had saved; it costs 1). For Lars: signs speak only
+while he passes (28 steps, under half a second, at the snappy body's full run), the camera's first frame on Holmenkollen's jump upright,
+the landing's squash a step or two before the dip. `while-you-were-away.md` and `for-lars.md` brought up to 8 December; `from-a-phone.md`
+and HANDOVER say how to ask for each body. `o74/after.md` has every measure.
+
+What it left: `apps/viking/tools/review/o74/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 73: him, in motion
 
 Order 73, him in motion (`orders/73-him-in-motion.md`; branch `in-motion`, not pushed; `apps/viking/tools/review/o73/before.md` and
