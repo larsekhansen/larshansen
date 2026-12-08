@@ -382,8 +382,8 @@ pixels"). For anyone drawing something new:
    serves both bodies: his run's frames go by the distance he walks himself from the stride he sets off in (`STRIDE` 3 px a frame; less a
    belt's speed, so he stands still on one), the snappy body's leaning (his head a pixel forward, the pompom swept back, the cape
    streaming two pixels further, the same in all four, his legs the kit's); a skid (crouched, heels in front, body back) from the step he
-   slows from a run or turns at one, three steps at least, seen from the side he slides toward, until he stands or goes the new way; on
-   ice whenever he slides to a stop; going up fast stretched (and the first three steps of any jump), the kit's rise and top by his speed
+   turns at a run, and from the second step he slows from one (his stride, both feet down, on the first: a tap of the keys is no stop),
+   three steps at least, seen from the side he slides toward, until he stands or goes the new way; on ice whenever he slides to a stop; going up fast stretched (and the first three steps of any jump), the kit's rise and top by his speed
    in his own pace (the classic pace in a flight the world sent him on), then falling with his arms and cape up, and the top only if he
    went up; the feather's jump its own pose, arms spread; a landing from 16 px or more (none after the short hop or a dash), standing the
    kit's squash (4 steps, 6 from three tiles), walking or running a dip on the run's own legs (3 steps, 4 from high: his feet never held
