@@ -115,3 +115,17 @@ numbers, none of the three rules for the world's flights, no level and no rule o
 - **The hand** (`apps/viking/tools/review/o72/hand.md`): a direction tapped between two steps counts in the viking page (the kit's
   `intentFrom`, the front page's, unchanged), and the snappy body keeps a jump pressed in a door's wait as its buffer would. A respawn
   holds nothing (the body's buffer carries a press across it already). Both come with feel's file, as the snappy table does.
+
+## Amended by order 73 (8 December 2026): his drawing in motion, and his footsteps
+
+Order 73 (`docs/games/orders/73-him-in-motion.md`; `apps/viking/tools/review/o73/`) made two things of this record more exact; no decision
+of it changed. Neither body's numbers, none of the three rules for the world's flights, no level, no rule of play and no word changed.
+
+- **His poses keep his pace, and the world's flights the classic one.** What answers his own motion (order 72's amendment) now includes
+  his frames: the jump's poses (a stretch going up fast, the kit's rise and top, the fall with his arms and cape up) are picked by his
+  speed up or down in his own pace (`TOP_SPEED` times `paceOf`), so each shows at the same height with either body; in a flight the
+  world sent him on (a bounce, a throw, a knock, the inrun's lip) by the classic pace, as that flight flies. The snappy body leans into
+  its run (`MOTION.lean` in `apps/viking/src/alive/him.ts`); the classic body runs on the kit's frames as before. A skid, a landing at a
+  run and the dash are picked by his body's own run (`feelOf(b).move.run`), so one drawing serves both.
+- **His footsteps are his own walking** with either body: by his speed less a belt's, none where his keys have no grip (the inrun) or he
+  is carried (the sledge); `ownSpeed` and `strideSteps` in `apps/viking/src/render/feel.ts`. The world still carries him as before.

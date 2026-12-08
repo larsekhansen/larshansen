@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 73: him, in motion
+
+Order 73, him in motion (`orders/73-him-in-motion.md`; branch `in-motion`, not pushed; `apps/viking/tools/review/o73/before.md` and
+`after.md`): built, waiting for the planner's review. How he looks while he moves, for the snappy body's pace (Lars, 7 December) and more
+detail on the character (28 November): the viking page's own poses beside the kit's table, which stays the maze's man (`alive/him.ts`:
+`MOTION`, `motionFrame`): the snappy body leaning into its run, a skid at a stop or a turn at a run, a stretch going up, the fall with arms
+and cape up, the feather's jump, a landing at a run on the run's own legs, the dash low and long, a crouch on the inrun, each picked by
+the body's own numbers so one drawing serves both bodies; footsteps by his own walking, none on the sledge or the inrun (item 3). No number
+of either body, no box, level, rule of play or word changed; the front page and the maze as they were. What it left: `o73/after.md`.
+
+What it left: `apps/viking/tools/review/o73/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 72: snappy, the rest
 
 Order 72, snappy, the rest (`orders/72-snappy-the-rest.md`; branch `snappy-rest`, not pushed; built, waiting for the planner's review):

@@ -1,2 +1,172 @@
 // Him, drawn as frames: the kit's since order 36 (`packages/pixelkit/src/him.ts`), so the maze draws the same man.
 export * from "@larshansen/pixelkit/him";
+import { frame, type Frame, type Piece } from "@larshansen/pixelkit/frames";
+import { HIM, HIM_INK, LAND_STEPS, STRIDE, type HimState } from "@larshansen/pixelkit/him";
+import type { Body } from "@larshansen/pixelkit/physics";
+
+// Him in motion (order 73): the poses the kit's sheet has no frame for, and when each shows, for the viking page alone. The kit's
+// table (`HIM`) is the maze's man and stays as it is (ADR 0056); the front page has its own person. His box (10 x 14), his hit box and
+// the room the page keeps round him (`MARGIN`) are as they were; only his cape, his pompom and an arm reach outside the box, as they did.
+// Every pose is picked from what the rules keep and the body's own numbers (its speed, its run, how far he has walked), so one drawing
+// serves both bodies where that is so (ADR 0059); the snappy body alone leans into its run.
+
+/** A piece of a frame: its rows, put `dx` right and `dy` down of his box's top left. */
+const at = (rows: readonly string[], dx = 0, dy = 0): Piece => [rows, dx, dy];
+const make = (name: string, ...pieces: Piece[]) => frame(name, HIM_INK, ...pieces);
+/** The same pieces mirrored about his box (a pose seen from his other side: the turn's skid). */
+const mirror = (pieces: Piece[]): Piece[] => pieces.map(([rows, dx = 0, dy = 0]) => [rows.map((r) => [...r].reverse().join("")), 10 - dx - rows[0].length, dy]);
+
+// The kit's pieces, as `packages/pixelkit/src/him.ts` lays them (his top: pompom, helmet, face; the tunic; the belt; the legs).
+const TOP = ["....Ww....", "...jiII...", "..rIrRRIr.", "..zsSSiS..", "..zsSeSe..", "..zssSSS..", ".cxPbPBP..", "cCxbPbPBb.", "cCxbbbBbB.", ".cxyynyy.."];
+const HIPS = ["..dDDDDd.."];
+const RUN = [
+  ["..dDDDDd..", "..qq..dD..", ".qq....dD.", ".kk....KL."],
+  ["...qdD....", "..qqdD....", "..kkdD....", "....KL...."],
+  ["..dDDDDd..", "..dD..qq..", ".dD....qq.", ".KL....kk."],
+  ["...dqq....", "..dDqq....", "..KLqq....", "....kk...."]
+];
+const FALL_LEGS = ["..dDDDDd..", ".qq....dD.", ".qq....dD.", ".kk....KL."];
+/** The helmet and face without the pompom, which a pose may put elsewhere. */
+const HELM = ["..........", ...TOP.slice(1, 6)];
+/** The tunic and belt with no cape over them, for a pose that puts the cape elsewhere (streaming, lifted, blown about). */
+const BARE = ["..xPbPBP..", "..xbPbPBb.", "..xbbbBbB.", "..xyynyy.."];
+/** Where a run frame's hand is: back behind him, swinging past, forward. */
+const RUN_HAND: Piece[] = [[["S"], 0, 9], [["S"], 8, 8], [["bS"], 8, 8], [["S"], 8, 8]];
+
+// --- The run, leaning (the snappy body's): his head a pixel forward, the pompom swept back off the crown, the cape streaming two
+// pixels further back than it hangs. The legs are the kit's run, foot for foot, so a planted foot holds as before; the cape is the same in
+// all four, so nothing moves in the cycle but his legs and arm.
+const CAPE_STREAM = ["..cCc.", "cCCCx.", ".ccC..", "...c.."];
+const lean = (k: number) => {
+  const up = k % 2 ? -1 : 0;
+  return make(`running, leaning ${k + 1}`, at(BARE, 0, 6 + up), at(CAPE_STREAM, -2, 6 + up), at(HELM, 1, up), at(["Ww"], 3, up), ...(up ? [at(HIPS, 0, 9)] : []), at(RUN[k], 0, 10), k % 2 ? [["S"], 9, 8] : RUN_HAND[k]);
+};
+
+// --- The skid: crouched a row, heels in front (the near leg straight out ahead, heel down), body back, an arm out for balance. Seen
+// from the side he slides toward; turning, it is mirrored, so his heel is planted toward where he is still going and he leans the new way.
+const SKID: Piece[] = [at(BARE, -1, 7), at(["cC", "Cc", ".c"], -2, 7), at(HELM, -1, 1), at(["Ww"], 3, 1), at([".dDDDDd...", ".qd...DD..", "kk.....DKL"], 0, 11), [["bS"], 6, 7], [["S"], -2, 10]];
+
+// --- The jump: stretched as he goes up fast, the kit's rise and top, then falling with his arms and cape up.
+const STRETCH: Piece[] = [at(TOP, 0, -1), at(["..dDDDDd..", "...qdD....", "...qdD....", "...qdD....", "...k.L...."], 0, 9), [["S", "b"], 9, 3], [["S"], 0, 5]];
+const FALL_UP: Piece[] = [at(BARE, 0, 6), at(["c..", "cC.", ".Cc", ".cC"], -2, 3), at(HELM), at(["Ww"], 4, -1), at(FALL_LEGS, 0, 10), [["S", "b"], 9, 4], [["S", "b"], 0, 3]];
+/** The feather's jump: arms spread like a raven's wings, knees up. */
+const FEATHER: Piece[] = [at(BARE, 0, 6), at(["cc", "c."], 0, 9), at(HELM), at(["Ww"], 4, 0), at(["..dDDDDd..", "..qqqDDD..", "...kk.KL.."], 0, 10), [["SbB"], -1, 6], [["bbS"], 8, 6]];
+
+// --- A landing while he walks or runs on: the run's own legs, by the distance as ever (they never hold), his body a row lower for a
+// drop, two for a long one: a dip, where the kit's landing squash stands his feet still.
+const dip = (k: number, d: number) => {
+  const up = k % 2 ? -1 : 0;
+  return make(`landing at a run ${k + 1}${d > 1 ? ", from high" : ""}`, at(RUN[k], 0, 10), at(TOP, 0, up + d), k % 2 ? [["S"], 9, 8 + d + up] : [RUN_HAND[k][0], RUN_HAND[k][1], (RUN_HAND[k][2] ?? 0) + d]);
+};
+
+// --- The dash: low and long. Two rows down, the head a pixel ahead, the far leg stretched out behind, the near foot planted in
+// front, the cape streaming out behind him to the edge of his room; the same in the air.
+const DASH_LOW: Piece[] = [at(BARE, 0, 8), at(["..cCC", "cCCCx", "..cc."], -3, 8), at(HELM, 1, 2), at(["Ww"], 2, 2), at(["qqqdDDDd..", "k.....dDKL"], 0, 12), [["Sb"], -1, 10], [["bS"], 8, 9]];
+
+// --- On ground his keys have no grip on (the inrun): crouched, riding it, his arms back.
+const CROUCH: Piece[] = [at(TOP.slice(6), 0, 8), at(HELM, 1, 2), at(["Ww"], 3, 2), at(["..dDDDDd..", "...qqDDd..", "..kkk.KL.."], 0, 11), [["Sb"], -1, 10]];
+
+/** His frames in motion, by name: the sheet, the tests and the page use this table (the kit's `HIM` has the rest). */
+export const MOTION = {
+  lean: [0, 1, 2, 3].map(lean),
+  skid: make("skidding", ...SKID),
+  skidBack: make("skidding, turning", ...mirror(SKID)),
+  stretch: make("rising, stretched", ...STRETCH),
+  fallUp: make("falling, arms and cape up", ...FALL_UP),
+  feather: make("the feather's jump", ...FEATHER),
+  dip: [0, 1, 2, 3].map((k) => dip(k, 1)),
+  dipDeep: [0, 1, 2, 3].map((k) => dip(k, 2)),
+  dashLow: make("dashing, low", ...DASH_LOW),
+  crouch: make("crouched, riding the inrun", ...CROUCH)
+} satisfies Record<string, Frame | Frame[]>;
+
+/** Every frame of the table, with its name (for the sheet and the tests). */
+export const MOTION_FRAMES: Frame[] = Object.values(MOTION).flat();
+/** Both tables as one, for his sheet on the page of every figure (`HIM_ROWS` names its rows). */
+export const SHEET = { ...HIM, ...MOTION };
+
+// --- Picking a frame ---------------------------------------------------------------------------------------------------------------
+
+/** What the page knows of him in motion, beyond the kit's `HimState`: all of it read from the rules and his body's own numbers. */
+export interface Motion extends HimState {
+  /** His body's own full run (px a step): `feelOf(b).move.run`. */
+  run: number;
+  /** His own time against the classic body's in this flight: his body's (1 or K), or 1 in a flight the world sent him on (ADR 0059). */
+  pace: number;
+  /** His own speed across the ground under him (px a step): his speed less a belt's. */
+  own: number;
+  /** The grip of the ground under him (1 plain, under 1 ice, 0 the inrun), or null in the air. */
+  grip: number | null;
+  /** Pixels he has walked by himself since he set off (the run's frames go by it, `STRIDE` a frame). */
+  trod: number;
+  /** A skid: none, a stop at a run (braking the way he faces), or a turn at one (sliding the way he no longer faces). */
+  skid: "" | "stop" | "turn";
+  /** How far his last landing dropped (px, from the top of his flight). */
+  drop: number;
+  /** He went up in this flight (a jump, a bounce, a throw): only then is the top of it a top. */
+  rose: boolean;
+  /** Steps since the feather's jump in the air; since a dash ended; since he jumped from the ground (or the feather's jump). */
+  feather: number;
+  dashEnd: number;
+  jumped: number;
+  /** The first step he slows from a run: he holds his stride (a skid follows if he slows on). */
+  braking: boolean;
+  /** He has walked since he landed (his landing is a dip then, never the squash that stands his feet still). */
+  walked: boolean;
+}
+
+/** A landing from this high or more shows (the short hop, a stair or a dash's end show none); from `deep` it is a deep one. */
+export const LAND = { least: 16, deep: 3 * 16 };
+/** Steps a landing's dip lasts at a run: about three of his strides at most, so it is over long before he is a tile on. */
+export const DIP_STEPS = { low: 3, high: 4 };
+/** The top of a jump, for the classic body's speed up or down (px a step); a stretch while it rises faster than this. Times his pace. */
+export const TOP_SPEED = 1;
+export const STRETCH_SPEED = 3.5;
+/** The fewest steps a pose of a moment (a skid, the stretch as a jump begins) shows: shorter, it is never seen. */
+export const LEAST_STEPS = 3;
+
+/** The run's frame by the distance he has walked himself: a frame every `STRIDE` pixels, from the stride he sets off in. */
+export const strideFrame = (trod: number) => Math.floor(Math.max(0, trod) / STRIDE) % 4;
+
+/**
+ * The frame for his body and state (order 73; the kit's `himFrame` before it). Reduced motion keeps every pose (they say what he is
+ * doing) but no squash or stretch: no landing's squash or dip, no stretch going up.
+ */
+export function motionFrame(b: Body, s: Motion): Frame {
+  if (s.entering) return HIM.push;
+  if (s.thrown) return HIM.hurt;
+  if (s.seated) return s.slope > 0.3 ? HIM.sitBack : s.slope < -0.3 ? HIM.sitForward : HIM.sit;
+  if (s.dashing) return MOTION.dashLow;
+  if (s.shield) return HIM.shield;
+  if (!b.onGround) {
+    const vy = b.vy / s.pace;
+    // The dash's last step (it ends inside it), and the step in the air a dash on the ground leaves him: still the dash.
+    if (s.dashEnd < 1 || (!s.rose && s.dashEnd < 2 && vy <= TOP_SPEED)) return MOTION.dashLow;
+    if (s.feather < 40 && vy < -TOP_SPEED) return MOTION.feather;
+    // Stretched going up fast, and for the first steps of any jump (a short hop's too), so it is seen.
+    if ((vy < -STRETCH_SPEED || (s.jumped < LEAST_STEPS && vy < -TOP_SPEED)) && !s.reduced) return MOTION.stretch;
+    if (vy < -TOP_SPEED) return HIM.rise;
+    // Off an edge, he never went up: no top, he falls.
+    if (vy <= TOP_SPEED && s.rose) return HIM.apex;
+    return MOTION.fallUp;
+  }
+  if (s.skid) return s.skid === "turn" ? MOTION.skidBack : MOTION.skid;
+  if (s.grip === 0 && Math.abs(b.vx) > 0.2) return MOTION.crouch;
+  // His stride, both feet down, on the first step he slows from a run: a skid comes on the next if it is a stop.
+  const k = s.braking ? 0 : strideFrame(s.trod);
+  // Walking is going the way he faces: slid back the other way (a knock), his feet do not run.
+  const walking = s.walking && s.own * b.facing > 0;
+  if (!s.reduced && s.drop >= LAND.least) {
+    const deep = s.drop >= LAND.deep;
+    if (walking) {
+      if (s.landed < (deep ? DIP_STEPS.high : DIP_STEPS.low)) return (deep && s.landed < 2 ? MOTION.dipDeep : MOTION.dip)[k];
+    } else if (!s.walked && s.landed < (deep ? LAND_STEPS.high : LAND_STEPS.low)) return deep ? HIM.landDeep : HIM.land;
+  }
+  // The snappy body runs leaning, from its first step (a full run in two): no walk-up it has no time for, and no lean that comes and goes.
+  if (walking) return s.pace > 1 ? MOTION.lean[k] : HIM.run[k];
+  const breath = Math.floor(s.t / 30) % 2 === 1;
+  const k2 = s.t % 360;
+  const blink = (k2 >= 205 && k2 < 211) || k2 >= 354;
+  return breath ? (blink ? HIM.breathBlink : HIM.breath) : blink ? HIM.blink : HIM.stand;
+}
+

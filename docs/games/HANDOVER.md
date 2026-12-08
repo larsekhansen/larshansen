@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, and by order 71's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, and by order 73's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -1903,6 +1903,37 @@ numbers, none of ADR 0059's three rules for the world's flights, no level, no ru
 - **For Lars, a document, nothing built**: `o72/retune.md`, the ways the world could follow the faster body, what each costs.
 - **Unplayed**: nobody has felt either body, heard a footstep or seen the puff at speed.
 
+## Order 73: him in motion
+
+Order 73 (`orders/73-him-in-motion.md`; ADR 0059 amended; DESIGN's "Frames, shadows and depth", item 6; the strips and the census in
+`apps/viking/tools/review/o73/`: `before.md`, `after.md`). Lars's words of 7 December ("tighten up controls and movement to it feels more
+snappy ... super snappy and responsive and fast") and of 28 November ("more detail on the character anyway"): what was left inside them was
+how he looks while he moves. Neither body's numbers, no box, no level, no rule of play and no word changed; the kit's table (the maze's man,
+ADR 0056) and the front page are as they were. What to know:
+- **His poses in motion are the viking page's own** (`apps/viking/src/alive/him.ts`: `MOTION` beside the kit's `HIM`, both on his sheet as
+  `SHEET`; `motionFrame` picks one, asked by `render/feel.ts`'s `pose`, which `him` draws and the strips and tests ask too). The snappy
+  body's run leaning (the kit's legs, his head a pixel forward, the pompom swept back, the cape streaming two pixels further); a skid at a
+  stop or a turn at a run (crouched, heels in front, body back; mirrored at a turn, so it is seen from the side he slides toward), on ice
+  whenever he slides to a stop; a stretch going up fast and for the first three steps of any jump; the kit's rise and top by his speed in
+  his own pace (the classic pace in a flight the world sent him on), the top only if he went up; the fall with arms and cape up; the
+  feather's jump, arms spread; a landing from 16 px or more, standing the kit's squash, walking a dip on the run's own legs; the dash low
+  and long on all its steps; a crouch on the inrun.
+- **What picks them** (`feel.ts`'s `moving`, after each step of the rules): his own speed over the ground (less a belt's), its grip, the
+  pixels he has walked himself (the run's frames by it, from the stride he sets off in: `strideFrame`), whether this flight went up, the
+  feather's jump, a dash's end, a skid (`LEAST_STEPS` 3 at least; a stop only from a run of four steps or more, so a tap of the keys is no
+  stop), the drop of his last landing (`LAND`). With reduced motion every pose stays and only the squash, the dip and the stretch go.
+- **State by state, which body changed** (`o73/after.md`): the classic body keeps the kit's run, rise, top, squash, sit, shield, hurt and
+  push; the skid, the stretch, the fall with the cape up, the feather's pose, the dip, the low dash, the crouch and the run's frames by his
+  own walking are both bodies' (each was wrong, or missing, at the classic pace too); the lean is the snappy body's alone.
+- **Footsteps are his own walking** (item 3, `ownSpeed`, `strideSteps`): none on the sledge or the inrun, on a belt by what he walks on
+  it, with either body; the classic body's full run on plain ground on the very steps as before.
+- **Tests**: `alive/him.test.ts` (his frames in the room the page keeps and in his colours, the lean's feet the kit's, every state above
+  with both bodies through the real rules and feel, reduced motion, no state more than 12 rectangles over before), `render/feel.test.ts`
+  ("footsteps by his own walking").
+- **Found, not mended**: with the gold feather the knit's white turns gold with the pompom (both are `#ffffff`; the kit's `dressed`
+  recolours by colour), since order 48 gave him the knit.
+- **Unplayed**: nobody has seen him move at speed or on a phone.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
@@ -2004,6 +2035,9 @@ reorder this list.
   `levels/routes/` if the path changed (and the snappy body's, where the level has its own: `SNAPPY_OWN`, order 72), run `bun test` in
   `apps/viking`, and look at it with the harness. The tests hold every level to the same measure (columns, skilling, enemies, benches,
   signs, clear time); if Lars asks for something outside it, change the measure on purpose.
+- Drawing him: the kit's table (`packages/pixelkit/src/him.ts`) is also the maze's man and is left as it is; the viking page's own poses
+  are `MOTION` in `apps/viking/src/alive/him.ts` and `motionFrame` picks them (order 73), each from what the rules keep and the body's own
+  numbers, within `MARGIN`, in his colours; `alive/him.test.ts` holds them, and the figures tool shows both tables on his sheet.
 - A change to how he moves: do not touch `MOVE` or `JUMP`
   ([ADR 0003](../adr/0003-fixed-body-constants.md)). Add to the world or add an ability. The one change since: the edge's
   forgiveness, 6 to 10 steps ([ADR 0048](../adr/0048-the-edge.md)).

@@ -348,6 +348,13 @@ export const STATE_WORDS: Record<string, Words> = {
   "upright, and bending aside either way": n("upright, and bending aside either way", "rett opp, og bøyd til side begge veier"),
   "hanging, and swinging": n("hanging, and swinging", "henger, og svinger"),
   running: n("running", "løper"),
+  // Him in motion (order 73).
+  "running, leaning (the snappy body)": n("running, leaning (the snappy body)", "løper, lener seg fram (den kvikke kroppen)"),
+  "skidding: a stop, a turn": n("skidding: a stop, a turn", "sklir: en stans, en vending"),
+  "the feather's jump": n("the feather's jump", "fjærens hopp"),
+  "landing at a run": n("landing at a run", "lander i fart"),
+  "riding the inrun": n("riding the inrun", "kjører unnarennet"),
+  "the old dash and fall, no longer drawn": n("the old dash and fall, no longer drawn", "det gamle rykket og fallet, ikke lenger tegnet"),
   "in the air": n("in the air", "i lufta"),
   landing: n("landing", "lander"),
   dashing: n("dashing", "rykker"),
@@ -466,17 +473,26 @@ export const STATE_WORDS: Record<string, Words> = {
   "shut": n("shut", "stengt")
 };
 
-/** His rows on his sheet: a state and the frames of his table in it. */
+/**
+ * His rows on his sheet: a state and the frames of his tables in it (`SHEET` in `alive/him.ts`: the kit's and, since order 73, the page's
+ * own in motion), in the order he meets them; last the two of the kit's the page no longer draws.
+ */
 export const HIM_ROWS: [string, string[]][] = [
   ["standing", ["stand", "breath", "blink", "breathBlink"]],
   ["running", ["run"]],
-  ["in the air", ["rise", "apex", "fall"]],
+  ["running, leaning (the snappy body)", ["lean"]],
+  ["skidding: a stop, a turn", ["skid", "skidBack"]],
+  ["in the air", ["stretch", "rise", "apex", "fallUp"]],
+  ["the feather's jump", ["feather"]],
   ["landing", ["land", "landDeep"]],
-  ["dashing", ["dash"]],
+  ["landing at a run", ["dip", "dipDeep"]],
+  ["dashing", ["dashLow"]],
+  ["riding the inrun", ["crouch"]],
   ["behind the shield", ["shield"]],
   ["sitting", ["sit", "sitBack", "sitForward"]],
   ["thrown back by a hit", ["hurt"]],
-  ["pushing into a door", ["push"]]
+  ["pushing into a door", ["push"]],
+  ["the old dash and fall, no longer drawn", ["dash", "fall"]]
 ];
 /** An enemy's rows: glammed (in each lean), then its natural self and its marks alone. */
 export const ENEMY_STATES = { still: "still", moving: "moving", windup: "winding up", breaking: "its glamour breaking", natural: "natural", marks: "its glam alone" } as const;

@@ -35,7 +35,7 @@ import { writePng } from "../../../tools/png";
 import { census } from "../src/alive/census";
 import { pixels, type Frame } from "../src/alive/frames";
 import { ENEMY_STATES, FIGURE_NAMES, HIM_ROWS, LOKI_MOVES, LOKI_PLAIN, LOKI_STAGES, MAP_STATES, MAZE_STATES, THROWN_STATE, figureKinds, stateOfFrame, stateWords, thingState, type FigureKind } from "../src/alive/figures";
-import { HIM, MARGIN } from "../src/alive/him";
+import { MARGIN, SHEET } from "../src/alive/him";
 import { PROPS, panelDoor } from "../src/alive/props";
 import { newPlay } from "../src/game/play";
 import { createLoki, type Loki, type LokiPhase } from "../src/game/loki";
@@ -252,15 +252,15 @@ function byName(frames: { name: string; px: Grid }[]): Row[] {
   return rows;
 }
 
-/** Him: every frame of his table, in the states his table keeps (still, running, in the air, landing ...). */
+/** Him: every frame of his tables (the kit's and the page's own in motion, order 73), in the states they keep (still, running, in the air ...). */
 function him(): Row[] {
   const w = 10 + 2 * MARGIN;
   const h = 16 + 2 * MARGIN;
-  const ROWS = HIM_ROWS.map(([state, keys]) => [state, keys as (keyof typeof HIM)[]] as [string, (keyof typeof HIM)[]]);
+  const ROWS = HIM_ROWS.map(([state, keys]) => [state, keys as (keyof typeof SHEET)[]] as [string, (keyof typeof SHEET)[]]);
   const listed = new Set(ROWS.flatMap(([, ks]) => ks));
-  // A frame his table gains comes in a row of its own.
-  for (const k of Object.keys(HIM) as (keyof typeof HIM)[]) if (!listed.has(k)) ROWS.push([k, [k]]);
-  return ROWS.map(([state, keys]) => ({ state, frames: keys.flatMap((k) => [HIM[k]].flat()).map((f) => frameGrid(f as Frame, w, h, MARGIN, MARGIN)) }));
+  // A frame his tables gain comes in a row of its own.
+  for (const k of Object.keys(SHEET) as (keyof typeof SHEET)[]) if (!listed.has(k)) ROWS.push([k, [k]]);
+  return ROWS.map(([state, keys]) => ({ state, frames: keys.flatMap((k) => [SHEET[k]].flat()).map((f) => frameGrid(f as Frame, w, h, MARGIN, MARGIN)) }));
 }
 
 /** Every enemy look in every level it is met in: its states glammed in each lean (alike leans once), its natural self, its marks. */

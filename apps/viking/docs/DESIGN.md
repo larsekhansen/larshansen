@@ -27,7 +27,7 @@ A side-view game built the way the front page is built. The reasons (one cloth f
 | `src/game/card.ts` | The card at a level's end as pure rules: one action after a rune, which keys answer it, six seconds and it goes, where he arrives (ADR 0037). |
 | `src/render/finish.ts` | The card after a rune filled in (order 42): the time, the best, the bracteate, the skilling, a clean run, the last line, and its words; in `feel`'s file. The page (`showCard` in `main.ts`) puts the card up with its title and its button, so without that file the card says where he was and takes him on (ADR 0053, amended). Game over and a load that failed are the page's. |
 | `src/game/runes.ts`, `runecells.ts` | The runes as strokes in a 1 x 1 box (`runes.ts`: the header draws them as lines) and as pixels (`runecells.ts`, order 42: in `feel`'s file, for the rune on its stone, its flight and the map's stones). |
-| `src/alive/` | Order 23 (ADR 0045 to 0047), fetched with `render/feel.ts` in its file: frames as data (`frames.ts`: rows of letters, a colour a letter, kept as runs); his frames and how one is picked (`him.ts`; both the kit's since order 36, `packages/pixelkit/src/frames.ts` and `him.ts`, re-exported here, so the maze draws the same man, and the raven's feather too, `pixelkit/feather.ts`; the build keeps them in `feel`'s file); the enemies drawn as frames and how a look's frame is picked (`foes.ts`); `parts` and `stride`, how every other look is drawn with a cycle, a breath and a bob (`parts.ts`); a beaten enemy's death in three frames (`death.ts`); the skilling and the cheese, and since order 24 the bench, the bracteate, the rune on its stone, the sheep, the flag the game flies (three frames in its level's wind), the ski pole, the feather, a flame and an oil lamp, and since order 25 the people in a crowd and the flags they wave (`things.ts`); a shadow under everything that moves (`shadows.ts`); the receding plane, pieces of a far layer at a speed of their own and the water lapping at a quay's wall (`depth.ts`); things in front of him (`fore.ts`). For the tests and tools only: every look in every state (`census.ts`), where a thing in front may pass (`forecheck.ts`). |
+| `src/alive/` | Order 23 (ADR 0045 to 0047), fetched with `render/feel.ts` in its file: frames as data (`frames.ts`: rows of letters, a colour a letter, kept as runs); his frames and how one is picked (`him.ts`; both the kit's since order 36, `packages/pixelkit/src/frames.ts` and `him.ts`, re-exported here, so the maze draws the same man; since order 73 the page's own poses in motion beside them, `MOTION`, and how one is picked, `motionFrame`, and the raven's feather too, `pixelkit/feather.ts`; the build keeps them in `feel`'s file); the enemies drawn as frames and how a look's frame is picked (`foes.ts`); `parts` and `stride`, how every other look is drawn with a cycle, a breath and a bob (`parts.ts`); a beaten enemy's death in three frames (`death.ts`); the skilling and the cheese, and since order 24 the bench, the bracteate, the rune on its stone, the sheep, the flag the game flies (three frames in its level's wind), the ski pole, the feather, a flame and an oil lamp, and since order 25 the people in a crowd and the flags they wave (`things.ts`); a shadow under everything that moves (`shadows.ts`); the receding plane, pieces of a far layer at a speed of their own and the water lapping at a quay's wall (`depth.ts`); things in front of him (`fore.ts`). For the tests and tools only: every look in every state (`census.ts`), where a thing in front may pass (`forecheck.ts`). |
 | `src/alive/glamour.ts`, `natural.ts`, `invasion.ts` | The glamour (order 27, ADR 0050), in `feel`'s file: how a look is drawn just now (glammed, bare, its marks alone: `glam`, `glamFrame`), each level's lean of the glamour's neons (`LEANS`, applied as the page records a shape: `lean` in `render/sprite.ts`), the two-neon sheen on a glammed frame's lit top (`sheened`), the glow after dark (`glows`); every invader's natural self (`NATURAL`: a ramp of its real colours and how it leaves); what the invaders left in each level and the map's mirror balls (`invasion.ts`, its places held by `invasion.test.ts`, chosen with `tools/glance/invasion.ts`). A broken glamour is drawn by `alive/death.ts` (`drawBreak`). |
 | `src/game/story.ts` | The story of the glamour (order 27): every line, in both languages, in one file, in `feel`'s file; with other openings and endings for Lars to choose from. |
 | `src/render/sprite.ts` | `outlined`: what moves (an enemy, a shot, a boss, a sheep, the heron) drawn into a recorder, painted once per shape with its outline (a near-black line and the warning red, or the calm pale: ADR 0044) and copied after; the eyes it drew, for the shine after dark; every outline of a frame, copied again over the night's tint (`rings`). |
@@ -375,7 +375,22 @@ pixels"). For anyone drawing something new:
    or a carrier; a level's own mover that is not one of these draws none.
 4. **Frames are picked from what the rules keep**, never the other way: no box, speed or timing changes for a picture.
 5. **Reduced motion** keeps idles and cycles (they say what a thing is doing), and drops squash, stretch and shaking.
-6. **Depth**: a band of water or snow behind the lane is a receding plane (`plane` in `alive/depth.ts`); a far layer's
+   Since order 73 a pose of his is kept with reduced motion (a skid, the lean, the dash, the fall, the feather's jump): poses change,
+   nothing extra moves; only the landing's squash or dip and the stretch going up are left out.
+6. **Him in motion** (order 73, `alive/him.ts`: `MOTION` and `motionFrame`, beside the kit's table, which stays the maze's man). Each
+   pose shows from the step of its key or event and is picked from what the rules keep and the body's own numbers, so one drawing
+   serves both bodies: his run's frames go by the distance he walks himself from the stride he sets off in (`STRIDE` 3 px a frame; less a
+   belt's speed, so he stands still on one), the snappy body's leaning (his head a pixel forward, the pompom swept back, the cape
+   streaming two pixels further, the same in all four, his legs the kit's); a skid (crouched, heels in front, body back) from the step he
+   turns at a run, and from the second step he slows from one (his stride, both feet down, on the first: a tap of the keys is no stop),
+   three steps at least, seen from the side he slides toward, until he stands or goes the new way; on ice whenever he slides to a stop; going up fast stretched (and the first three steps of any jump), the kit's rise and top by his speed
+   in his own pace (the classic pace in a flight the world sent him on), then falling with his arms and cape up, and the top only if he
+   went up; the feather's jump its own pose, arms spread; a landing from 16 px or more (none after the short hop or a dash), standing the
+   kit's squash (4 steps, 6 from three tiles), walking or running a dip on the run's own legs (3 steps, 4 from high: his feet never held
+   while he moves, over well within a tile); the dash low and long on every step of it, on the ground and in the air; on ground his keys
+   have no grip on (the inrun) a crouch. Each within the room the page keeps round him (`MARGIN`), in his colours, and no state draws him
+   in more than 12 rectangles more than before (`alive/him.test.ts`); `o73/before.md` and `after.md` have the strips.
+7. **Depth**: a band of water or snow behind the lane is a receding plane (`plane` in `alive/depth.ts`); a far layer's
    pieces may go at a speed of their own (`spedX`), the farther ones first; aim for five speeds between the sky and the lane
    by splitting what the layer has, not by drawing more. Something in front of him (`alive/fore.ts`) only where
    `fore.test.ts` allows it (nothing he must read in the six tiles ahead as it passes), at most four a level. Since order
@@ -383,12 +398,12 @@ pixels"). For anyone drawing something new:
    with bark and roots), drawn a half again larger than the street (it is nearer), in a dark tone of the level's own air,
    never over the banner (clipped out), and gone (faded in a sixth of a second) while a bubble is up or he sits, so it never
    stands over him or what he reads; its height is measured from under the page's bar, which the canvases run on up behind.
-7. **Things that live in a place** (order 24): water laps at a quay's wall in three frames (`lap`, drawn once and copied,
+8. **Things that live in a place** (order 24): water laps at a quay's wall in three frames (`lap`, drawn once and copied,
    through a hook in `drawWater`); a torch's or a fire basket's flame flickers in three (`flame`), an oil lamp gutters now
    and then (`lampFlicker`), all still with reduced motion; the flag the game flies is its own (the kit's is the front
    page's), three frames of a ripple at a pace set by its level's wind (`WIND` in `alive/things.ts`), hanging in still air
    under Stortinget. Smoke from chimneys and birds far off go where a sky was empty, quieter than everything he plays with.
-8. **A beat is shapes, and every figure its own shape** (order 38, a third look with every figure on one table). A flyer's wing
+9. **A beat is shapes, and every figure its own shape** (order 38, a third look with every figure on one table). A flyer's wing
    beat goes through shapes, never a bob: the near wing raised over its back, level, pressed down under its belly, half raised
    and bent at the wrist, its body sinking as the wing lifts; any two of its frames 8 pixels or more apart at their best overlay.
    In every level no two figures' still silhouettes come within 12 pixels of each other (`alive/frames.test.ts`). A look met in
@@ -397,7 +412,7 @@ pixels"). For anyone drawing something new:
    crow, Stortinget's pigeon), so a raised wing stands as far over the box's top as the stomp rule allows (two pixels). What a
    look draws plain inside its outline (a jumper's ripple and splash, the track rat's ballast) is the water's or the track's,
    not the figure's: the census notes it as plain and the figures' sheets leave it without an outline, as the page does.
-9. **The far view says where he is** (order 43, "an ode to Oslo"; ADR 0047 amended). What a person who knows Oslo looks for from a
+10. **The far view says where he is** (order 43, "an ode to Oslo"; ADR 0047 amended). What a person who knows Oslo looks for from a
    place stands in its far view, roughly where it is seen from (the side it stands on as seen from there): Rådhuset's two towers
    from Akershus and from across the water at Bygdøy, Akershus from Rådhuset's harbour front and from Bygdøy, the Opera, the Barcode
    and MUNCH from the fortress, Holmenkollen's jump and the TV tower on the ridge from Vigelandsparken's plateau and from Bygdøy. Each

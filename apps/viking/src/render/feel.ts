@@ -20,7 +20,7 @@ import { HEARTS, runeFree, type Events, type Play } from "../game/play";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
 import { LOOKS, drawCheese, drawSkilling } from "./pickups";
-import { DEEP_FALL, MARGIN, dressed, himFrame } from "../alive/him";
+import { DEEP_FALL, LEAST_STEPS, MARGIN, TOP_SPEED, dressed, motionFrame } from "../alive/him";
 import { pixels, type Frame } from "../alive/frames";
 import { shadows } from "../alive/shadows";
 import { BREAK, drawBreak, type Broken } from "../alive/death";
@@ -235,20 +235,37 @@ export const paceOf = (b: Body) => feelOf(b).move.run / MOVE.run;
 /** His speed at landing (px a step) over which a landing sounds and kicks up dust: from a drop of about 11 px with either body. */
 export const SOFT_LANDING = 3;
 
+/** The play feel's answers were last given (`reset`, `before`): where the footsteps ask what is under his feet (order 73). */
+const ground: { p: Play | null } = { p: null };
+
+/**
+ * His own speed over the ground (order 73), for his footsteps: his speed less a belt's where the ground carries him, and none where his
+ * keys have no grip (the inrun) or he is carried (on the sledge). Asked of the play feel was last given, when it is his body's.
+ */
+export function ownSpeed(b: Body): number {
+  const p = ground.p;
+  if (!p || p.body !== b) return b.vx;
+  if (p.riding) return 0;
+  const sf = b.onGround && p.def.surfaceAt ? p.def.surfaceAt(b.x + PLAYER.w / 2, b.y + PLAYER.h, p.t) : null;
+  return !sf ? b.vx : sf.grip > 0 ? b.vx - (sf.belt ?? 0) : 0;
+}
+
 /**
  * Footsteps by his stride (order 72; the page hands it to the kit's `afterStep` as its `steps`): the walk counted as the kit's
  * `footsteps` counts it, the first footstep as there, seven steps into a walk, and then one every 22.4 px he walks (fourteen steps of the
  * classic body's full run). With the classic body at a full run that is every fourteen steps still, on the same steps; the snappy body's
- * fall with his feet, every 11.2 of its steps; a slower walk's further apart.
+ * fall with his feet, every 11.2 of its steps; a slower walk's further apart. Since order 73 by his own speed (`ownSpeed`): none while
+ * he sits on the sledge or slides down the inrun, and on a belt by what he walks on it, with either body.
  */
 export function strideSteps(state: { walk: number; stride?: number }, b: Body, sfx: Pick<Sfx, "play">) {
-  const walking = b.onGround && Math.abs(b.vx) > 0.2;
+  const own = Math.abs(ownSpeed(b));
+  const walking = b.onGround && own > 0.2;
   const stride = 14 * MOVE.run;
   state.walk = walking ? state.walk + 1 : 0;
   if (state.walk < 7) state.stride = 0;
   else if (state.walk === 7) sfx.play("step");
   // (A hair under the stride, so a sum of fourteen steps of 1.6 px is a stride whichever way its last bit rounds.)
-  else if ((state.stride = (state.stride ?? 0) + Math.abs(b.vx)) > stride - 1e-6) {
+  else if ((state.stride = (state.stride ?? 0) + own) > stride - 1e-6) {
     state.stride -= stride;
     sfx.play("step");
   }
@@ -485,7 +502,16 @@ export function createFeel(host: Host) {
    * was last hit, the last step the rules stepped (walking into a door they do not), and how the ground under him has
    * sloped of late (on the sledge).
    */
-  const his = { landAt: -99, deep: false, hurtAt: -999, ruled: -1, ruledT: -1, x: 0, y: 0, moved: false, slope: 0 };
+  const his = { landAt: -99, deep: false, hurtAt: -999, ruled: -1, ruledT: -1, x: 0, y: 0, moved: false, slope: 0, ...still() };
+  /**
+   * Him in motion (order 73, `alive/him.ts`, kept by `moving`): how far his last landing dropped; whether he went up in this flight; the
+   * pixels he has walked by himself since he set off, his own speed over the ground (less a belt's) and its grip; a skid (a stop or a
+   * turn) and since when, his fastest since he set off, his steps at a run, the step he began to slow and his speed a step ago; the steps of
+   * the feather's jump, of a jump and of a dash's end; the belt under him; whether he walked since he landed.
+   */
+  function still() {
+    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, ran: 0, braked: -99 };
+  }
 
   /** The hearts the header shows: while they fill one by one, fewer than he has. */
   function heartsShown(p: Play): number {
@@ -513,6 +539,105 @@ export function createFeel(host: Host) {
   /** True when (x, y) is in view, or near it. */
   const seen = (x: number, y: number, margin = 2 * TILE) => x > view.camX - margin && x < view.camX + view.w + margin && y > view.camY - margin && y < view.camY + view.h + margin;
   const near = (p: Play, x: number, tiles: number) => Math.abs(x - (p.body.x + PLAYER.w / 2)) < tiles * TILE;
+
+  /**
+   * Him in motion, after each step of the rules (order 73): his own speed over the ground and its grip, the pixels he has walked by
+   * himself, whether this flight went up, the feather's jump, a dash's end, whether he walked since he landed, and a skid: a turn (his
+   * facing turned on the ground while he went the other way at 0.4 of his run or more; at a run the step of order 72's puff), or a stop
+   * (the second step he slows under 0.85 of his run, after four steps at it; or from faster than he runs; on ice any slide to a stop),
+   * shown at least `LEAST_STEPS` steps and until he goes the way he faces (a turn) or stands or runs on (a stop). Read from the play,
+   * never written.
+   */
+  function moving(p: Play, ev: Events, pace: number) {
+    const b = p.body;
+    const t = now;
+    const run = feelOf(b).move.run;
+    const sf = b.onGround && p.def.surfaceAt ? p.def.surfaceAt(b.x + PLAYER.w / 2, b.y + PLAYER.h, p.t) : null;
+    const own = b.vx - (sf && sf.grip > 0 ? (sf.belt ?? 0) : 0);
+    const a = Math.abs(own);
+    const seated = !!p.sitting || p.riding;
+    his.own = own;
+    his.grip = b.onGround ? (sf ? sf.grip : 1) : null;
+    his.trod = b.onGround && !seated && !p.dash && his.grip !== 0 && a > 0.2 ? his.trod + a : 0;
+    if (b.onGround) his.rose = false;
+    else if (b.vy / (b.thrown ? 1 : pace) < -TOP_SPEED) his.rose = true;
+    if (ev.step.jumped && b.airJumps < was.air) his.featherAt = t;
+    if (his.dashed && !p.dash) his.dashEnd = t;
+    his.dashed = !!p.dash;
+    if (!b.onGround || seated || p.dash || his.grip === 0) {
+      his.skid = "";
+      his.peak = 0;
+      his.walked = false;
+      his.ran = 0;
+      his.belt = null;
+    } else {
+      const along = own * b.facing > 0;
+      // The ground's own speed under him changed (onto a belt or off it): his speed over it jumped, not his doing.
+      const belt = sf && sf.grip > 0 ? (sf.belt ?? 0) : 0;
+      const same = his.belt === belt;
+      his.belt = belt;
+      if (b.facing !== was.facing && was.vx * was.facing > 0.4 * run) {
+        his.skid = "turn";
+        his.skidAt = t;
+      } else if (!his.skid && same && his.braked === t - 1 && (along ? a < his.lastA - 0.005 : a <= 0.2)) {
+        // The second step he slows (or he has stopped): a stop, so a skid. On the first he holds his stride (below): a key let go for a
+        // single step and pressed again (a tap, the scripted players' way to a mark) is no stop, and shows none.
+        his.skid = "stop";
+        his.skidAt = t;
+      } else if (!his.skid && same && along && a > 0.2 && a < his.lastA - 0.005 && ((his.ran > LEAST_STEPS && a < 0.85 * run) || (his.peak >= 0.95 * run && a > run) || (his.grip ?? 1) < 1)) {
+        // Slowing from a run, or from faster than he runs (a cannon's or the inrun's speed) with no key to keep it; on ice, sliding to a stop.
+        his.braked = t;
+      } else if (his.skid === "stop" && along && a >= his.lastA && a >= 0.85 * run) his.skid = "";
+      // (Running on again the way he went: the stop is over at once, or the skid would hold his feet at a run.)
+      else if (his.skid && t - his.skidAt >= LEAST_STEPS && (his.skid === "turn" ? along && a > 0.2 : a <= 0.2 || a >= his.lastA)) his.skid = "";
+      // A skid ends a landing: no squash comes back after it.
+      if (his.skid && his.skidAt === t) his.drop = 0;
+      his.peak = a <= 0.2 ? 0 : Math.max(his.peak, a);
+      // He walked since he last landed: the landing is a dip from then on, never the squash that stands his feet still.
+      if (a > 0.2 && along) his.walked = true;
+      // Steps he has run on at his run the way he faces: a stop is a stop from a run of four or more, not a pause in the keys' tapping.
+      his.ran = along && a >= 0.95 * run ? his.ran + 1 : 0;
+      his.lastA = a;
+    }
+    if (ev.step.jumped && b.airJumps >= was.air) his.jumpAt = t;
+  }
+
+  /**
+   * His frame (orders 23 and 73), undressed: picked from what the rules keep and his body's own numbers (`motionFrame`). The page draws
+   * it (`him`); order 73's strips and the tests ask it here, so what they show is what the page draws. `body`: his body as drawn (blended
+   * between two steps), `walk`: steps he has walked.
+   */
+  function pose(p: Play, body: Body, walk: number): Frame {
+    const b = p.body;
+    return motionFrame(body, {
+      t: p.t,
+      walking: walk > 0,
+      landed: now - his.landAt,
+      deep: his.deep,
+      dashing: !!p.dash,
+      shield: (p.shield?.raise ?? 0) > 0 && b.onGround,
+      seated: !!p.sitting || p.riding,
+      slope: his.slope,
+      thrown: !b.onGround && now - his.hurtAt < 60 && !!b.launched,
+      entering: now - his.ruled > 1 && his.moved,
+      reduced: view.reduced,
+      run: feelOf(b).move.run,
+      pace: b.thrown ? 1 : paceOf(b),
+      own: his.own,
+      grip: his.grip,
+      // Between two steps, by where he is drawn: the frame turns over where he is, as it did by his place before (never further back
+      // than his own step, whatever carries him).
+      trod: his.trod - (his.trod > 0 ? Math.min(Math.abs(b.x - body.x), Math.abs(his.own)) : 0),
+      skid: his.skid,
+      drop: his.drop,
+      rose: his.rose,
+      feather: now - his.featherAt,
+      dashEnd: now - his.dashEnd,
+      jumped: now - his.jumpAt,
+      braking: his.braked === now && !his.skid,
+      walked: his.walked
+    });
+  }
 
   /** Is the fall at x (just before it) into water, or into a pit with no floor? */
   function water(p: Play, x: number, y: number) {
@@ -551,11 +676,14 @@ export function createFeel(host: Host) {
       was.lives = p.lives;
       his.landAt = his.hurtAt = -999;
       his.slope = 0;
+      Object.assign(his, still());
+      ground.p = p;
     },
 
     /** Before the rules' step: where he is, what he has. */
     before(p: Play, steps: number) {
       now = steps;
+      ground.p = p;
       was.x = p.body.x;
       was.y = p.body.y;
       was.vx = p.body.vx;
@@ -577,6 +705,7 @@ export function createFeel(host: Host) {
       const t = now;
       /** His own time against the classic body's (order 72): what answers his own motion keeps his pace. */
       const pace = paceOf(b);
+      moving(p, ev, pace);
       // Dust when he turns at speed, a streak behind a dash, the feather's trail on a second jump.
       if (!view.reduced) {
         if (b.onGround && Math.abs(was.vx) > 1.2 && Math.sign(b.vx) !== Math.sign(was.vx)) spark(cx, b.y + PLAYER.h - 1, -was.vx * 0.2, -0.3, 14, DUST, 1, 0);
@@ -609,6 +738,7 @@ export function createFeel(host: Host) {
         was.apex = Infinity;
         his.landAt = t;
         his.deep = fell > DEEP_FALL;
+        his.drop = fell;
         if (fell > 3 * TILE) {
           voice("thud");
           jolt(0, 1);
@@ -1259,27 +1389,7 @@ export function createFeel(host: Host) {
       // His frame (order 23): picked from what the rules keep. While the helmet comes down onto him at a door the
       // front page's person is drawn, helmet and cape as they come.
       const arriving = look.helmetOffset !== undefined || look.capeRows !== undefined;
-      const b = p.body;
-      const f = arriving
-        ? null
-        : dressed(
-            himFrame(body, {
-              t: p.t,
-              walking: walk > 0,
-              landed: now - his.landAt,
-              deep: his.deep,
-              dashing: !!p.dash,
-              shield: (p.shield?.raise ?? 0) > 0 && b.onGround,
-              seated,
-              slope: his.slope,
-              thrown: !b.onGround && now - his.hurtAt < 60 && !!b.launched,
-              entering: now - his.ruled > 1 && his.moved,
-              reduced: view.reduced
-            }),
-            phase,
-            !!look.gold,
-            look.pompom
-          );
+      const f = arriving ? null : dressed(pose(p, body, walk), phase, !!look.gold, look.pompom);
       drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
       const blinking = blink(p);
@@ -1303,6 +1413,7 @@ export function createFeel(host: Host) {
     },
 
     heartsShown,
+    pose,
 
     /** The header, every frame: a heart breaking, the rest pulsing once, the last one's slow pulse, the counts ticking. */
     hud(p: Play, map: boolean) {
