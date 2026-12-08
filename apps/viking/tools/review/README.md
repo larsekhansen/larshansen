@@ -38,6 +38,10 @@ scripted clear exactly. If it does not, a route or the harness has drifted from 
 
 `o74/` holds order 74's (the snappy game walked): every level, the encore, the map and the mound's entrance walked with the snappy body on its own routes, a row a level with each fault, its picture and whether it was mended, left for Lars or left with why, and the numbers of every route with both bodies (`walk.md`); each item done or not, the mends before and after, and the measures (`after.md`). The census, the strips and the walk are scratch tools (`~/.cache/claude-scratch-larshansen/o74/bin/`, named in `handbook/resources.md`).
 
+`o76/` holds order 76's (them in motion): every enemy and boss marked for motion, its cycle, idle, turn, tell, stomp and hit on him a
+step at a time with the snappy body, and ranked (`before.md`); each item done or not with its measures, how to undo each change and what
+only a person can judge (`after.md`). The scratch tools that drew the strips are described in `before.md`.
+
 `o71/` holds order 71's (snappy, ADR 0059): the two bodies measured in steps and milliseconds, the surfaces, from a key or a touch to the body, the camera (`feel.md`); what the faster body does to each level, the sloppy player with each body and both sets of run files' md5 sums (`levels.md`); each item done or not with the measures (`after.md`). Since order 71 the tools play the classic body unless `FEEL=snappy` is set (`common.ts`), so a run file taken without it is the classic body's, as every run file before order 71 was.
 
 `o70/` holds order 70's (the sound, measured): every sound a row with its measures and each level's loudest moment (`sounds.md`, written by `../hear.ts --table`), and each item done or not with the measures (`after.md`). The tool is `../hear.ts` with `../hear/`; it plays the sloppy player through `sloppy.ts`'s own step hook (`__onStep`), which it leaves as it was.

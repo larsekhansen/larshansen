@@ -28,6 +28,19 @@ export interface PageDrawing {
 }
 
 /**
+ * Something thrown that has just struck him (order 76): the rules take it away on the step it hits him, so the picture of the hit
+ * (held four steps, ADR 0040) showed him hurt by nothing, the snowball or the bolt gone a step before it met him. It is drawn where
+ * it struck him on that step and the two after (feel's `react` notes it), and then is gone. Drawing only.
+ */
+export const struck: { s: Shot | null; at: number } = { s: null, at: -99 };
+/** How many steps it is drawn where it struck him. */
+export const STRUCK_STEPS = 3;
+/** What is thrown, as the page draws it: what is in flight, and what has just struck him. */
+export function shotsOf(p: Play): readonly Shot[] {
+  return struck.s && p.t - struck.at >= 0 && p.t - struck.at < STRUCK_STEPS ? [...p.shots, struck.s] : p.shots;
+}
+
+/**
  * After dusk the street layer has the night's tint over it, and a pigeon on dark planks is a dark shape on dark.
  * So what moves keeps the light of its outline (order 22: the warning red round what can hurt him, the calm pale
  * round what cannot), what can hurt him is a little lighter than its tinted self, with eye-shine where it has
@@ -41,7 +54,7 @@ export function afterDark(p: Play, v: View, page: PageDrawing) {
   street.globalAlpha = 0.25;
   const noted = ringCount();
   for (const e of p.enemies) if (e.alive) page.foe(e, v);
-  for (const s of p.shots) page.thrown(s, v);
+  for (const s of shotsOf(p)) page.thrown(s, v);
   ringsTo(noted);
   // What he takes keeps a line of the level's dark round it (order 40): against an evening sky it was warm on warm.
   street.globalAlpha = 1;

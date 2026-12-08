@@ -15,7 +15,7 @@ import type { LevelDef, View } from "../levels/types";
 import { airOf } from "./haze";
 import { besideBoss, fitLine, lingering, placed, platesOf, roomAcross, standsClear } from "./say";
 import type { Rect } from "../game/frame";
-import { WINDUP, untilThrow, type Enemy } from "../game/enemies";
+import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
 import { HEARTS, runeFree, type Events, type Play } from "../game/play";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
@@ -23,10 +23,10 @@ import { LOOKS, drawCheese, drawSkilling } from "./pickups";
 import { DEEP_FALL, LEAST_STEPS, MARGIN, TOP_SPEED, dressed, motionFrame, outOfWalls } from "../alive/him";
 import { pixels, type Frame } from "../alive/frames";
 import { shadows } from "../alive/shadows";
-import { BREAK, drawBreak, type Broken } from "../alive/death";
+import { BREAK, drawBreak, struckOf, type Broken } from "../alive/death";
 import { NEON_A, glam, glows, leanFor } from "../alive/glamour";
 import { NATURAL, drawnLook, naturalName } from "../alive/natural";
-import { forced } from "../alive/parts";
+import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
 import { ENCORE, STORY, type StoryWords } from "../game/story";
 import type { Progress } from "../game/progress";
@@ -54,6 +54,7 @@ import { createKeeper } from "../game/hand";
 export const keeper = createKeeper();
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
 export { afterDark, runeFlight } from "./dusk";
+import { shotsOf, struck } from "./dusk";
 
 // The frames (order 23): the shared enemies and the small things are drawn from them once this file is here; the
 // fjord's water is a plane that recedes.
@@ -462,6 +463,8 @@ export function createFeel(host: Host) {
   const room = { bar: 0, pad: [] as readonly Rect[] };
   /** Beaten enemies' broken glamours (order 27), and enemies' calm a step ago (statues, guards). */
   const shapes = new Map<Enemy, Broken>();
+  /** What was in flight before this step (order 76: for what struck him). */
+  const flying: Shot[] = [];
   /** The level's id (the names its looks go by), and the rune's ring of daylight (order 27): the step it set off, where from, and what it has lifted. */
   let level = "";
   const lift = { at: -1, x: 0, y: 0, done: new Set<Enemy>() };
@@ -673,6 +676,7 @@ export function createFeel(host: Host) {
       sat.fill(0);
       words = lingering();
       shapes.clear();
+      struck.s = null;
       calm = p.enemies.map((e) => !!e.calm);
       primed = false;
       told = p.def.carriers.map(() => -999);
@@ -701,6 +705,9 @@ export function createFeel(host: Host) {
       was.thrown = !!p.body.thrown;
       was.hearts = p.hearts;
       was.lives = p.lives;
+      // What is in flight before the step (order 76): one that is gone after it, having hit him, is drawn where it struck him.
+      flying.length = 0;
+      for (const s of p.shots) flying.push(s);
     },
 
     /**
@@ -788,6 +795,9 @@ export function createFeel(host: Host) {
       }
       if (ev.hurt) {
         his.hurtAt = t;
+        // What struck him, if something thrown did: the rules took it away on this step (order 76, `render/dusk.ts`).
+        const hit = flying.find((s) => s.spent === undefined && !p.shots.includes(s) && Math.abs(s.x - cx) < PLAYER.w && Math.abs(s.y - (b.y + PLAYER.h / 2)) < PLAYER.h);
+        if (hit) (struck.s = hit), (struck.at = p.t);
         const fell = ev.splash;
         voice("hurt");
         flashUntil = t + 3;
@@ -949,6 +959,8 @@ export function createFeel(host: Host) {
       his.y = bd.y;
       // What answers him in the level (order 54, `alive/answers.ts`): what this step did to each, read from the play, never written.
       stepAnswers(p);
+      // Which enemies have just turned (order 76: drawn narrowed for the turn's two steps, `alive/parts.ts`).
+      noteTurns(p.enemies, p.t);
       for (let i = 0; i < PARTICLES; i++)
         if (plife[i] > 0) {
           px[i] += pvx[i];
@@ -1135,6 +1147,9 @@ export function createFeel(host: Host) {
       if (!again && storyTold()) return null;
       return openingCard(STORY[lang], stage);
     },
+
+    /** What is thrown, as the page draws it: in flight, and what has just struck him (order 76, `render/dusk.ts`). */
+    shots: shotsOf,
 
     /** After dark, under the outlines: each invader's glow of its own neon (order 27). */
     glows(g: CanvasRenderingContext2D) {
@@ -1711,7 +1726,8 @@ function daylight(x: number, y: number, age: number) {
  * (bare of its marks, in its natural ramp) still and a step on in its cycle, and its marks alone.
  */
 function broken(e: Enemy, look: () => void, level: string, away: number): Broken {
-  const nat = NATURAL[naturalName(drawnLook(e.def), e.def.kind, level)];
+  const name = naturalName(drawnLook(e.def), e.def.kind, level);
+  const nat = NATURAL[name];
   const leaned = (c: string) => lean[c] ?? c;
   const ink = (c: string) => nat?.ink[c] ?? c;
   const glammed = record(e, look, leaned);
@@ -1727,7 +1743,7 @@ function broken(e: Enemy, look: () => void, level: string, away: number): Broken
     forced.state = was;
     glam.mode = "marks";
     const marks = record(e, look, leaned);
-    return { glammed, natural: [n0, n1], marks: marks.r.length ? marks : null, leave: nat?.leave ?? "run", away };
+    return { glammed, natural: [n0, n1], marks: marks.r.length ? marks : null, leave: nat?.leave ?? "run", away, struck: struckOf(name), feet: Math.round(e.y) };
   } finally {
     e.x = x;
     forced.state = was;

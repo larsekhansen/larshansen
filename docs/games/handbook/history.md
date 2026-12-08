@@ -10,6 +10,19 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 76: them, in motion
+
+Order 76, them in motion (`orders/76-them-in-motion.md`; branch `them-in-motion`, not pushed; built on 8 December, waiting for the
+planner's review): every enemy and boss looked at moving, step by step with the snappy body (its cycle, idle, turn, tell, stomp and hit on
+him), marked and ranked (`o76/before.md`); every cycle, idle and tell held, and what all the small ones shared was redrawn once where every
+look goes through: a thrown thing that hits him drawn where it struck him on the hit's steps (the rules take it away on the step it hits,
+so the held picture of the hit showed him hurt by nothing), a stomp the kind's own (squashed under his feet in the calm outline, a bird
+losing five feathers, a machine dented with two bits jumping off; it was a pale ghost with no outline for two steps), a turn narrowed over
+two steps, its old facing then its new (it was a mirror in a step; face-on looks as before). Drawing only; the measures and how to undo
+each in `o76/after.md`. It left: the troll's and the plough's turns (their own drawings), and for Lars whether the squash, the feathers, the dent, the narrowed turn and the struck snowball read at speed.
+
+What it left: `apps/viking/tools/review/o76/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 75: what the walk left
 
 Order 75, what the walk left (`orders/75-what-the-walk-left.md`; branch `walk-left`, not pushed; built on 8 December, waiting for the

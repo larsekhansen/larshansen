@@ -15,7 +15,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import type { Play } from "../game/play";
 import { tbaneDoor } from "../render/furniture";
-import { clock, forced, step4 } from "../alive/parts";
+import { clock, forced, step4, turnsAs } from "../alive/parts";
 import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame, paint, type Piece } from "../alive/frames";
 import { drawLook } from "../render/looks";
@@ -731,7 +731,7 @@ const SWAN_FRAMES = {
 };
 
 function swanArt(e: Enemy, t: number) {
-  const at = { ...e, y: waterOf(e) };
+  const at = turnsAs({ ...e, y: waterOf(e) }, e);
   const F = SWAN_FRAMES;
   // At peace it is always gliding (its still frames are for the census, which draws every look standing).
   const f = !e.calm ? (forced.state === "idle" ? F.wait[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2] : F.charge[step4(e)]) : telling(e) ? F.tell[view.reduced ? 0 : Math.floor(t / 3) % 2] : forced.state !== "idle" ? F.glide[step4(e)] : F.still[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2];

@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, and by order 74's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, by order 74's, and by order 76's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -1997,6 +1997,31 @@ number of either body, no box, no level, no rule of play and no word changed. Wh
   the ground under his feet is not cut, so the raised shield's foot rests in it as before. Where nothing reaches in it is drawn as before.
 - **Unplayed**: none of it seen at speed or on a phone.
 
+## Order 76: them in motion
+
+Order 76 (`orders/76-them-in-motion.md`; DESIGN's "Frames, shadows and depth", item 11, and "The glamour"; the strips and marks in
+`apps/viking/tools/review/o76/`: `before.md`, `after.md`). Order 73 gave him his poses for the snappy body's pace; nobody had looked at
+how the enemies and the bosses move beside a man a quarter faster. Drawing only: no box, speed, timing, step of a wind-up or a tell,
+placement, heart, rule, word or sound changed, and neither body's numbers. What to know:
+- **Looked at step by step** (`o76/before.md`): every enemy look in the first level it is met in (and the four drawn as another), its
+  cycle, idle, turn, tell, natural self, a stomp and its hit on him, played by the real rules with the snappy body, and the four bosses'
+  fights along their routes; marked 1 to 3 for motion (moves as itself; facing and tell in the snappy body's time; goes out as itself).
+  The cycles, idles and tells hold; what every small enemy shared did not.
+- **A stomp the kind's own** (`alive/death.ts`: `struckOf`, `squashed`, `drawStruck`): on the hit's two steps its glammed shape is
+  squashed under his feet in the calm outline (a pixel lower on the step he lands, then three fifths of its height), a bird losing five feathers, a machine
+  dented with two bits jumping off; it was a pale ghost with no outline, a third of its pixels, the same for every kind. With reduced
+  motion its glammed self is held in the calm outline (it had none). The death's steps are as they were (`DEATH`, `BREAK`).
+- **A turn** (`alive/parts.ts`: `TURN`, `noteTurns`, `turnAge`; noted by feel's `step`): on the step an enemy's facing changes and the
+  next, it is drawn narrowed to three fifths about its middle, its old facing then its new. Face-on looks and the umbrella as before
+  (`FACE_ON`); not with reduced motion. A look drawn from a copy of its enemy hands the copy the turn (`turnsAs`: the hot-dog cart, the
+  swan).
+- **What struck him** (`render/dusk.ts`: `struck`, `shotsOf`; feel's `react` notes it, `main.ts` draws shots through feel's `shots`): a
+  thrown thing the rules take away on the step it hits him is drawn where it struck him that step and the two after, so the frame of
+  the hit, held four steps, shows what hit him.
+- **Left**: the bosses' own turns (the troll and the plough mirror in a step as they back off; their drawings are their own and every
+  tell of theirs is timed); the mound's raven (the maze is not touched). For Lars: `o76/after.md`.
+- **Unplayed**: none of it seen at speed or on a phone.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
@@ -2140,7 +2165,10 @@ reorder this list.
   [ADR 0044](../adr/0044-paint-says-where-to-go.md)).
   `render/palette.test.ts` says which colour is too near which, and by how much.
 - Drawing a new enemy: give it one or two glam marks (`mark` pieces) and a natural self (`NATURAL`), and a new level a lean (`LEANS`) and
-  two to four pieces of the invaders' scenery (`PLACES`): DESIGN's "The glamour", ADR 0050. Harmless things stay natural: no neon.
+  two to four pieces of the invaders' scenery (`PLACES`): DESIGN's "The glamour", ADR 0050. Harmless things stay natural: no neon. Since
+  order 76: a bird goes in `BIRDS` and a machine in `MACHINES` (`alive/death.ts`) so his stomp knocks its feathers loose or dents it; a
+  look drawn face on goes in `FACE_ON` (`alive/parts.ts`) so it turns in a step, not narrowed; one a level draws from a copy of the
+  enemy is handed the enemy's turn with `turnsAs`.
 - Putting a figure of its place's own where an enemy stands (order 47): draw it as frames for its look's box (`fit` where the level keeps
   boxes), register it with `foeLooks` in the level's file and set `drawAs` on the enemy; give it a `NATURAL` entry and a name in
   `FIGURE_NAMES`. Its `look`, box, speed and behaviour stay, so the run files stay byte-identical; it must do honestly what the look
