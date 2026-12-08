@@ -81,15 +81,15 @@ his chest, a bolt at his side), where the frame showed him hurt with nothing nea
 
 | Measure | Result |
 |---|---|
-| `review.sh` | `handbook/scripts/review.sh o76` on the branch at a49a803: every tsc exit 0, the four suites 0 fail, the root build clean, the first script 56,695 bytes, the front page 28 of 28, 91 of 91 addresses as named (one new, the stomp's, in `for-lars.md`), no headless Firefox left (`~/.cache/claude-scratch-larshansen/review/o76-check.txt`) |
+| `review.sh` | `handbook/scripts/review.sh o76` on the branch at a49a803: every tsc exit 0, the four suites 0 fail, the root build clean, the first script 56,695 bytes, the front page 28 of 28, 91 of 91 addresses as named (one new, the stomp's, in `for-lars.md`), no headless Firefox left (`~/.cache/claude-scratch-larshansen/review/o76-check.txt`). After it, 1fb4dc1 (`turnsAs`: `alive/parts.ts` and two levels' drawing) was checked again: tsc inside `apps/viking` and from the root, the viking suite, the build, Slottet's and Østensjøvannet's run files with both bodies, LEVELS.html's pictures, the page of every figure |
 | `bun test` | `packages/pixelkit` 166 pass, `packages/maze` 269 pass, `apps/landing` 18 pass (none of their tests touched), `apps/viking` 699 pass (40 files; 693 on origin/main: 6 new in `alive/motion.test.ts`, each shown to fail on the old drawing: a planted `TURN` of none and the old flash); 0 fail anywhere |
 | tsc | clean inside each of `packages/pixelkit`, `packages/maze`, `apps/landing`, `apps/iron-maze`, `apps/viking`, and from the root (`-p` each), by `review.sh` |
 | `bun run build` | clean: every app built from the root (`review.sh`) |
-| First script | 56,695 bytes by GNU gzip on the branch's last build (56,691 on origin/main: 4 more; 56,700 and 56,702 on earlier builds of the branch, the chunks' hashed names); its raw length 139,925 to 139,953, 28 more: `main.ts` draws shots through feel's `shots` (`feel?.shots(p) ?? p.shots`). Everything else of the order is in feel's file |
-| Feel's file (where the order's drawing is) | 167,588 to 171,799 bytes raw, 67,696 to 69,457 gzipped (the stomp's shapes, the turn, what struck him); every other built file the same length |
+| First script | 56,707 bytes by GNU gzip on the branch's last build (1fb4dc1; 56,691 on origin/main: 16 more; 56,695 to 56,702 on earlier builds of the branch, the chunks' hashed names); its raw length 139,925 to 139,953, 28 more: `main.ts` draws shots through feel's `shots` (`feel?.shots(p) ?? p.shots`). Everything else of the order is in feel's file and two levels' |
+| Built files that grew | Feel's file (where the order's drawing is) 167,588 to 171,867 bytes raw, 67,696 to 69,483 by GNU gzip (the stomp's shapes, the turn, what struck him); Slottet's and Østensjøvannet's 15 bytes raw each (`turnsAs` for the hot-dog cart and the swan); every other built file the same length |
 | Front page | 28 of 28 byte-identical (`frontgate.sh` through `review.sh`, the references on disk); `apps/landing` and `packages/` untouched |
 | Sloppy run files, classic body | Seeds 201 to 260 at +-2 and +-4, all sixteen levels and the encore, on an archive of the branch (9754353: nothing the players read changed after it; `game/`, `levels/` and the kit are origin/main's): the seventeen md5 sums as order 71 listed them (`o71/levels.md`), every one |
-| Sloppy run files, snappy body (`FEEL=snappy`, order 71's reference) | The seventeen md5 sums as order 71 listed them, every one |
+| Sloppy run files, snappy body (`FEEL=snappy`, order 71's reference) | The seventeen md5 sums as order 71 listed them, every one. Slottet's and Østensjøvannet's taken again on 1fb4dc1 (their files' drawing changed), both bodies: the same four sums |
 | The maze's runs | `packages/maze/tools/runs.ts` on origin/main's archive and the branch's: 18 runs, each fingerprint the same; the ghosts byte-identical; origin/main's seven ghosts replayed on the branch, each ends in its finish |
 | Sounds (`tools/hear.ts --check`) | The same on origin/main's archive and the branch (byte for byte, the eighteen peaks, none over 1.0; the loudest the encore's tune, 0.1132) |
 | Order 51's walk | Every level every 22 columns at 390 x 844, by day and under its own sky (order 51's list, 190 places, 380 pictures), the page's own body, from origin/main's build and the branch's last: **all 380 byte-identical** (`walk/walkdiff.txt`), and byte-identical with order 75's pictures of the same walk. No figure this order redrew stands in them changed: a stepped picture at step 1 shows no turn (an enemy's facing is first noted after the first step), no stomp and nothing struck |
@@ -131,5 +131,6 @@ his chest, a bolt at his side), where the frame showed him hurt with nothing nea
 
 Branch `them-in-motion`, not pushed, on origin/main (ce5a2c8): the order (5c22d4a); the stomp the kind's own, the turn, what struck him
 (9754353); a pixel at the landing step and the turn's undo one line (2045949); `before.md` (0837f98); the docs (089ef8c); the test and the
-review README (a32b4d4); what stands under its feet not squashed (bb27145); `after.md` (a49a803 and the commit after it). Nothing of mine is
+review README (a32b4d4); what stands under its feet not squashed (bb27145); `after.md` (a49a803); a copy turns as its enemy, and
+`after.md`'s measures (1fb4dc1); `after.md` (the commit after it). Nothing of mine is
 left running: no preview server, no headless Firefox, no scratch loop.
