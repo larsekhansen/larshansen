@@ -1446,10 +1446,10 @@ function drawThings(v: View) {
   if (p.rune && runeFree(p)) drawRune(p.rune.x, p.rune.y, RUNE_CHARS[p.def.rune], p.runeAt === null ? "lit" : "ghost", p.t, p.def.rune);
   if (v.flourish !== null) art.flourish?.(v.flourish, v);
   if (p.pole && !p.loaded && !p.ducking) skiPole(v);
-  // The shield: where the level gives it, leaning; once his, on his back, or up in front of him.
+  // The shield: where the level gives it, leaning; once his, on his back, or up in front of him; never into a wall (order 75).
   if (shieldKit) {
     if (p.gift && p.giftAt === null) shieldKit.drawShieldFace(p.gift.x, p.gift.y + 1);
-    if (p.shield?.has && !p.loaded && !p.ducking) shieldKit.drawShieldOn(shown, p.shield.raise > 0 ? p.shield.facing : p.body.facing, shieldKit.shieldDrawn(p.shield.raise, view.reduced), !!p.sitting || p.riding);
+    if (p.shield?.has && !p.loaded && !p.ducking) shieldKit.drawShieldOn(shown, p.shield.raise > 0 ? p.shield.facing : p.body.facing, shieldKit.shieldDrawn(p.shield.raise, view.reduced), !!p.sitting || p.riding, p.map);
   }
 }
 
@@ -1551,11 +1551,12 @@ function render(alpha: number) {
   // A sign he is standing by speaks in a bubble; so does the mound's stop while he has no feather.
   const cx = shown.x + PLAYER.w / 2;
   let bubble: { x: number; y: number; lines: string[]; align?: "left" } | null = null;
+  let spoke: { x: number; y: number; lines: string[] } | null = null;
   if (state.mode === "play" && !door) {
     const sign = scene.signs.find((s) => Math.abs(cx - s.x) < 28 && Math.abs(shown.y + PLAYER.h - s.bottom) < 8);
     if (sign) {
       const def = scene.def.signs[sign.i];
-      bubble = { x: sign.x, y: sign.bottom - 30, lines: (touch && def?.touch ? def.touch[lang] : def?.lines[lang]) ?? [] };
+      bubble = spoke = { x: sign.x, y: sign.bottom - 30, lines: (touch && def?.touch ? def.touch[lang] : def?.lines[lang]) ?? [] };
     }
     const mound = scene.map ? doorsById.get("maze") : undefined;
     if (!bubble && mound && !abilities.doubleJump && Math.abs(cx - (mound.x + mound.w / 2)) < 3 * TILE && p.body.onGround && Math.abs(shown.y + PLAYER.h - mound.bottom) < 8)
@@ -1603,6 +1604,8 @@ function render(alpha: number) {
         : lesson && !touch && !bubble
           ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↓  ${shieldKit?.SHIELD_WORDS[lang].shield}` }
           : null;
+  // A sign's words stay up a while once it has spoken, though he runs on, while nothing else speaks (order 75, feel's file).
+  bubble = feel?.linger(bubble, spoke, state.steps, !!(panel || hint || door || state.finished) || state.mode != "play") ?? bubble;
   const shownBubble = door && !speaking && !state.bubble ? null : bubble;
   // Fitted to the screen and clear of the bar and the pad (order 60, feel's file); the place's name keeps off it.
   const said = shownBubble && feel ? feel.settle(shownBubble, shown, barRows, padKit?.rects() ?? []) : null;

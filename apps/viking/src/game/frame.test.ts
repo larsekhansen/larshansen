@@ -206,12 +206,14 @@ describe("every card's buttons (order 65)", () => {
 let WALKS: Map<string, Promise<Walked>> | null = null;
 function walked(id: string): Promise<Walked> {
   if (!WALKS) {
-    const ids = [...BUILT.map((s) => s.id), ENCORE_STOP.id];
+    const levels = [...BUILT.map((s) => s.id), ENCORE_STOP.id];
+    // Each level with the classic body (every check), then with the snappy body on its own route (the camera's, order 75).
+    const ids = [...levels, ...levels.map((id) => `${id}:snappy`)];
     WALKS = new Map();
     const waiting = new Map<string, { done: (w: Walked) => void; fail: (e: unknown) => void }>();
     for (const i of ids) WALKS.set(i, new Promise<Walked>((done, fail) => waiting.set(i, { done, fail })));
-    // The costliest first (Akerselva, Gamlebyen), so the four end near one another.
-    const queue = [...ids].sort((a, b) => (["akerselva", "gamlebyen", "nabolaget"].indexOf(b) - ["akerselva", "gamlebyen", "nabolaget"].indexOf(a)));
+    // The costliest first (Akerselva, Gamlebyen), so the four end near one another; the snappy body's walks, the camera's alone, after.
+    const queue = [...levels].sort((a, b) => (["akerselva", "gamlebyen", "nabolaget"].indexOf(b) - ["akerselva", "gamlebyen", "nabolaget"].indexOf(a))).concat(levels.map((id) => `${id}:snappy`));
     const n = Math.min(4, navigator.hardwareConcurrency || 4);
     for (let k = 0; k < n; k++) {
       const w = new Worker(new URL("./frame.worker.ts", import.meta.url).href);
@@ -245,6 +247,20 @@ describe("the pad does not hide the game", () => {
       expect(w.words).toEqual([]);
       expect(w.trees).toEqual([]);
       expect(w.talk).toEqual([]);
+      expect(w.lifts).toEqual([]);
+    }, 120_000);
+});
+
+// The snappy body, the viking page's own since order 71, on its own route where a level has one (order 75; order 74 measured it by hand
+// at these 46 screens): he and the ground ahead never under a button, the lift for the pad under half the screen, no jolt over 24 CSS
+// px and no move up or down over 24 in a frame. `MOST=Infinity` takes the camera's limit out (`MOST` in `game/frame.ts`): Holmenkollen
+// fails, upright (30 px).
+describe("the pad does not hide the game, with the snappy body", () => {
+  for (const st of [...BUILT, ENCORE_STOP])
+    test(st.id, async () => {
+      const w = await walked(`${st.id}:snappy`);
+      expect(w.ended).toBe(true);
+      expect(w.bad).toEqual([]);
       expect(w.lifts).toEqual([]);
     }, 120_000);
 });

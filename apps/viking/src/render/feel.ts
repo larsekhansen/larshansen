@@ -13,7 +13,7 @@ import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { LevelDef, View } from "../levels/types";
 import { airOf } from "./haze";
-import { besideBoss, fitLine, placed, platesOf, roomAcross } from "./say";
+import { besideBoss, fitLine, lingering, placed, platesOf, roomAcross, standsClear } from "./say";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy } from "../game/enemies";
 import { HEARTS, runeFree, type Events, type Play } from "../game/play";
@@ -456,6 +456,10 @@ export function createFeel(host: Host) {
   const nudge = { x: 0, y: 0, until: -1 };
   /** Benches he has sat on in this scene. */
   const sat = new Uint8Array(8);
+  /** The words of the sign he last stood at, kept up a while after he has passed it (order 75, `lingering` in `render/say.ts`). */
+  let words = lingering();
+  /** The bar's rows and the pad's controls as the page last placed a bubble (`settle`): what kept words must stand clear of. */
+  const room = { bar: 0, pad: [] as readonly Rect[] };
   /** Beaten enemies' broken glamours (order 27), and enemies' calm a step ago (statues, guards). */
   const shapes = new Map<Enemy, Broken>();
   /** The level's id (the names its looks go by), and the rune's ring of daylight (order 27): the step it set off, where from, and what it has lifted. */
@@ -507,10 +511,11 @@ export function createFeel(host: Host) {
    * Him in motion (order 73, `alive/him.ts`, kept by `moving`): how far his last landing dropped; whether he went up in this flight; the
    * pixels he has walked by himself since he set off, his own speed over the ground (less a belt's) and its grip; a skid (a stop or a
    * turn) and since when, his fastest since he set off, his steps at a run, the step he began to slow and his speed a step ago; the steps of
-   * the feather's jump, of a jump and of a dash's end; the belt under him; whether he walked since he landed.
+   * the feather's jump, of a jump and of a dash's end; the belt under him; whether he walked since he landed, and whether he was going
+   * the way he faces on its own step (order 75).
    */
   function still() {
-    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, ran: 0, braked: -99, lean: 0, leanTo: 0, leanFor: 0 };
+    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, across: false, ran: 0, braked: -99, lean: 0, leanTo: 0, leanFor: 0 };
   }
 
   /** The hearts the header shows: while they fill one by one, fewer than he has. */
@@ -636,7 +641,8 @@ export function createFeel(host: Host) {
       dashEnd: now - his.dashEnd,
       jumped: now - his.jumpAt,
       braking: his.braked === now && !his.skid,
-      walked: his.walked
+      walked: his.walked,
+      across: his.across
     });
   }
 
@@ -665,6 +671,7 @@ export function createFeel(host: Host) {
       lAt.fill(-1);
       holdUntil = flashUntil = nudge.until = -1;
       sat.fill(0);
+      words = lingering();
       shapes.clear();
       calm = p.enemies.map((e) => !!e.calm);
       primed = false;
@@ -740,6 +747,8 @@ export function createFeel(host: Host) {
         his.landAt = t;
         his.deep = fell > DEEP_FALL;
         his.drop = fell;
+        // Going the way he faces on the landing's own step (`moving` has just said so): the dip, not the squash (order 75).
+        his.across = his.walked;
         if (fell > 3 * TILE) {
           voice("thud");
           jolt(0, 1);
@@ -1325,12 +1334,26 @@ export function createFeel(host: Host) {
      * With the plates it stands in, for the place's name to keep off.
      */
     settle<B extends { x: number; y: number; lines: string[] }>(b: B, him: { x: number; y: number; facing: number }, bar: number, pad: readonly Rect[]): B & { plates: Rect[] } {
+      Object.assign(room, { bar, pad });
       const { measure, h, a } = plates(bar);
       const n = unit();
       const box = { x0: sx(him.x - 2), y0: sy(him.y - 4), x1: sx(him.x + PLAYER.w + 2), y1: sy(him.y + PLAYER.h) };
       const at = placed({ lines: this.fit(b.lines), cx: sx(b.x), foot: sy(b.y) - 8 }, measure, h, a, box, him.facing, pad.map(edges));
       const shown = platesOf(at, measure, h, a).map((q) => ({ x: q.x0, y: q.y0, w: q.x1 - q.x0, h: q.y1 - q.y0 }));
       return { ...b, lines: at.lines, x: b.x + (at.cx - sx(b.x)) / n, y: b.y + (at.foot - sy(b.y) + 8) / n, plates: shown };
+    },
+
+    /**
+     * A sign's words kept up after he has passed it, while nothing else speaks (order 75, `lingering` in `render/say.ts`): `said` is the
+     * bubble the page would show, `sign` the sign's bubble it made this frame (null if he stands at none), `other` true when a talk panel,
+     * a hint, a door or a card has the words. What the page shows: `said`, or the last sign's words while their time runs.
+     */
+    linger<B extends { x: number; y: number; lines: string[] }>(said: B | null, sign: B | null, steps: number, other: boolean): B | null {
+      return words(said, sign, steps, other, (b) => {
+        // Where they were said, as the kit stacks them, clear of the bar and of the pad (as `settle` last had them) and on the screen.
+        const { measure, h, a } = plates(room.bar);
+        return standsClear({ lines: this.fit(b.lines), cx: sx(b.x), foot: sy(b.y) - 8 }, measure, h, a, room.pad.map(edges));
+      });
     },
 
     /**

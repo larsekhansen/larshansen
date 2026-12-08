@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { PLAYER } from "@larshansen/pixelkit/config";
+import { CLASSIC, PLAYER, type Feel } from "@larshansen/pixelkit/config";
+import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
 import { footOf } from "@larshansen/pixelkit/tilemap";
 import { autopilot, type Move } from "./bot";
@@ -75,6 +76,8 @@ interface Shot {
   lift: number;
   /** The most it moved in a frame beyond what it moves without the buttons (a jolt), in CSS pixels; and where it was. */
   jolt: number;
+  /** The most it moved up or down in a frame, in CSS pixels (order 75). */
+  move: number;
   last: { a: number; p: number } | null;
 }
 
@@ -112,7 +115,7 @@ function shots(): Shot[] {
         if (!safe) continue;
         const v = viewFor(w, h, dpr, 240);
         const unit = v.k / dpr;
-        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, lift: 0, jolt: 0, last: null });
+        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, lift: 0, jolt: 0, move: 0, last: null });
       }
   return out;
 }
@@ -138,6 +141,7 @@ function look(s: Shot, p: Play): { clear: boolean; lift: number } {
   const plain = frame(cam, focus, bounds, v, 1000 / 60, snap);
   const btns = buttons(s, p);
   const at = frame(cam, focus, bounds, v, 1000 / 60, snap, { buttons: btns, unit: s.unit, him: b, facing: b.facing, vy: b.vy });
+  if (s.cam) s.move = Math.max(s.move, Math.abs(at.y - s.cam.y) * s.unit);
   s.cam = at;
   if (s.last) s.jolt = Math.max(s.jolt, (Math.abs(at.y - s.last.a) - Math.abs(plain.y - s.last.p)) * s.unit);
   s.last = { a: at.y, p: plain.y };
@@ -318,12 +322,17 @@ export interface Walked {
   lifts: string[];
 }
 
-/** One level's walk along its scripted route at every screen (order 21's, with what orders 60 to 65 added to it). */
-export async function walkLevel(id: string): Promise<Walked> {
+/**
+ * One level's walk along its scripted route at every screen (order 21's, with what orders 60 to 65 added to it), with the classic body
+ * on the classic route; `feel` the snappy body (order 75), on its own route where the level has one (`SNAPPY_OWN`), the camera's
+ * checks alone (the words, the trees and the talk panel are where they are whichever body walks; order 74 measured it so by hand).
+ */
+export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walked> {
   const def = await loadLevel(id);
   const i0 = id === "encore" ? ORDER.length : ORDER.indexOf(id);
-  const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy") });
-  const pilot = autopilot((ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
+  const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy"), feel });
+  const snappy = feel === SNAPPY;
+  const pilot = autopilot((snappy ? ROUTES.SNAPPY_OWN[id] : undefined) ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
   const all = shots();
   const bad: string[] = [];
   // The words (order 60): each fault once, by where and what.
@@ -334,7 +343,7 @@ export async function walkLevel(id: string): Promise<Walked> {
     const f = wordFaults(s, plates, buttons(s, p), himBox(s, cam, him));
     if (f.length && words.size < 8) words.add(`${s.name}, ${what}: "${b.lines[0]}" ${f[0]}${process.env.DBG ? ` ${JSON.stringify({ plates: plates.map((q) => [q.x0, q.y0, q.x1, q.y1].map(Math.round)), him: Object.values(himBox(s, cam, him)).map(Math.round) })}` : ""}`);
   };
-  const signs = signsOf(p);
+  const signs = snappy ? [] : signsOf(p);
   // Each sign with him at either end of where it speaks, facing it, and under it facing either way, the camera on him.
   for (const sg of signs)
     for (const [dx, facing] of [[-27, 1], [0, 1], [0, -1], [27, -1]]) {
@@ -348,12 +357,12 @@ export async function walkLevel(id: string): Promise<Walked> {
   let gift = -Infinity;
   let every = false;
   // Akerselva's bank trees (order 64), once a view's width without a notch: the notch moves the camera's top, not where it is across.
-  const banks = id === "akerselva" ? new Map<string, Map<number, BankTree & { drawn: boolean }>>() : null;
+  const banks = id === "akerselva" && !snappy ? new Map<string, Map<number, BankTree & { drawn: boolean }>>() : null;
   const wide = new Set<number>();
   const treeShots = new Set(all.filter((s) => !s.name.includes(" ") && !wide.has(s.view.w) && wide.add(s.view.w)).map((s) => s.name));
   const trees: string[] = [];
   // The encore's talk panel (order 65), at its sizes, with a notch and without.
-  const panelShots = id === "encore" ? all.filter((s) => PANEL_AT.has(s.name.split(" ")[0])) : [];
+  const panelShots = id === "encore" && !snappy ? all.filter((s) => PANEL_AT.has(s.name.split(" ")[0])) : [];
   const panels = new Map<string, PanelWatch>();
   const talk: string[] = [];
   for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
@@ -384,6 +393,7 @@ export async function walkLevel(id: string): Promise<Walked> {
         if (!w || w.key !== spoken.key) panels.set(id, (w = { key: spoken.key, kept: { spot: -1, moved: false }, moves: 0 }));
         if (talk.length < 8) talk.push(...panelFaults(s, s.cam!, p, spoken.lines[li], w).map((f) => `${id}, step ${n}: ${f}`).slice(0, 8 - talk.length));
       });
+    if (snappy) continue;
     // What speaks now, as the page picks it: a sign he stands at, else a boss's line; his own words as the shield is given.
     const sign = signs.find((sg) => atSign(p.body, sg));
     // Where a boss first speaks with no sign speaking, every line of its words (but the encore's shouts, which are its music's).
@@ -412,10 +422,13 @@ export async function walkLevel(id: string): Promise<Walked> {
   // in no frame does it move more than 24 CSS pixels beyond where it would have gone without the buttons, with a notch
   // too (order 37: on its side with a notch, where the pad stands further in, a turn beside a button jumped it up to
   // 76 px; the camera now makes room for the ground ahead either way before he turns, and the most is 12).
+  // Nor does it ease up or down more than 24 CSS pixels in a frame (order 75: upright at Holmenkollen the level's floor drops for a
+  // one-tile gap and rises past the gully the cannon throws him over, and the ease's first frame went 26 to 30 px).
   const lifts: string[] = [];
   for (const s of all) {
     if (!(s.lift < (s.view.h * s.unit) / 2)) lifts.push(`${s.name}: lifted ${s.lift.toFixed(1)} px`);
     if (!(s.jolt <= 24)) lifts.push(`${s.name}: a jolt of ${s.jolt.toFixed(1)} px`);
+    if (!(s.move <= 24 + 1e-9)) lifts.push(`${s.name}: a move of ${s.move.toFixed(1)} px up or down in a frame`);
   }
   return { id, ended: id === "encore" ? p.run.state === "done" : p.runeAt !== null, bad, words: [...words], trees, talk, lifts };
 }

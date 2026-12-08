@@ -214,3 +214,61 @@ export function besideBoss(lines: readonly string[], top: Top, him: { x: number;
   const i = clearest(spots.map((p) => ({ lines: p.lines, cx: m.x(p.x), foot: m.y(p.y) - 8 })), m.measure, m.plateH, [...keep, ...pad], m.a, prefer);
   return { ...spots[i], at: i };
 }
+
+// --- How long a sign's words stay (order 75) ----------------------------------------------------------------------------------------
+
+/**
+ * A sign speaks while he stands within 28 px of it (`render` in `main.ts`); at a full run that was 35 steps with the classic body and 28
+ * with the snappy one, under half a second (order 74's walk). Once it has begun to speak its words stay up, though he runs on, for a
+ * time that fits their length: 90 steps (a second and a half) at least, and 3.6 steps (60 ms) a character beyond 20, at most 240 (four
+ * seconds). Steps of the page (60 a second), counted from the step it began to speak.
+ */
+export const STAY = { least: 90, from: 20, each: 3.6, most: 240 };
+/** The steps a sign's words stay up from when it began to speak, by their characters (every line's, as shown). */
+export const stayOf = (lines: readonly string[]) => Math.round(Math.min(STAY.most, STAY.least + STAY.each * Math.max(0, lines.join("").length - STAY.from)));
+
+/** A bubble as the page hands it to the kit (world pixels: its anchor's middle and foot), for `lingering`. */
+interface Said {
+  x: number;
+  y: number;
+  lines: string[];
+}
+
+/**
+ * Whether a bubble's words stand clear where they were said (order 75: a sign's words kept up after he has passed it): its plates as
+ * the kit stacks them there, unmoved (`placed` would move them only to clear the bar), none under the bar, none over a control of the
+ * pad (`keepOff`), none past the screen's foot. (Over him they may be: he is drawn in front of a bubble's plates.)
+ */
+export function standsClear(at: Placed, measure: (t: string) => number, plateH: number, a: Across, keepOff: readonly Box[] = []): boolean {
+  return platesOf(at, measure, plateH, a).every((p) => p.y0 >= a.bar + 4 && p.y1 <= (a.h ?? Infinity) && !keepOff.some((k) => meet(p, k)));
+}
+
+/**
+ * The words of the sign he last stood at, kept up after he has passed it (order 75): `said` is what the page would show this frame,
+ * `sign` the sign's bubble it made this frame if he stands at one (null if not), `steps` the page's step, `other` true when something
+ * else has the words (a talk panel, a hint, a door, a card), and `clear` whether the kept words still stand clear where they were said
+ * (`standsClear`: of the bar, the pad and the screen's foot). While nothing else speaks and they stand clear, the sign's words stay where
+ * they were said (on the sign, not on him) until `stayOf` has run from the step it began to speak; then they go at once, as a sign's
+ * always went (no bubble fades). Anything else that speaks (the next sign, a boss, a talk panel, the shield given, a card) takes the
+ * words at once and the kept ones are forgotten, as they are once the bar or the pad would cover them or the screen's foot cut them:
+ * never two texts at once, never words under the bar or a button. If he jumps up into them he is drawn in front of them, as in front of
+ * any bubble. The same with reduced motion. Undo: the page's one line that asks it.
+ */
+export function lingering() {
+  let kept: { b: Said; until: number } | null = null;
+  return <B extends Said>(said: B | null, sign: B | null, steps: number, other: boolean, clear: (b: B) => boolean = () => true): B | null => {
+    if (other || (said && said !== sign)) {
+      kept = null;
+      return said;
+    }
+    if (said) {
+      // The same sign speaking on keeps the step it began; another starts its own time.
+      if (!kept || kept.b.x !== said.x || kept.b.y !== said.y) kept = { b: said, until: steps + stayOf(said.lines) };
+      else kept.b = said;
+      return said;
+    }
+    if (kept && steps < kept.until && clear(kept.b as B)) return kept.b as B;
+    kept = null;
+    return null;
+  };
+}
