@@ -78,6 +78,12 @@ export function noteTurns(enemies: readonly Enemy[], t: number) {
     else if (was.dir !== e.dir) (was.dir = e.dir), (was.at = t);
   }
 }
+/** A copy of an enemy a level draws (its y moved, its box kept) turns as the enemy does: its turn is the enemy's. */
+export function turnsAs(copy: Enemy, e: Enemy): Enemy {
+  const was = turned.get(e);
+  if (was) turned.set(copy, was);
+  return copy;
+}
 /** Steps since its facing changed (0 on the step it did), drawn now; Infinity when it has not of late or nobody keeps count. */
 export function turnAge(e: Enemy): number {
   const was = turned.get(e);

@@ -2013,7 +2013,8 @@ placement, heart, rule, word or sound changed, and neither body's numbers. What 
   motion its glammed self is held in the calm outline (it had none). The death's steps are as they were (`DEATH`, `BREAK`).
 - **A turn** (`alive/parts.ts`: `TURN`, `noteTurns`, `turnAge`; noted by feel's `step`): on the step an enemy's facing changes and the
   next, it is drawn narrowed to three fifths about its middle, its old facing then its new. Face-on looks and the umbrella as before
-  (`FACE_ON`); not with reduced motion.
+  (`FACE_ON`); not with reduced motion. A look drawn from a copy of its enemy hands the copy the turn (`turnsAs`: the hot-dog cart, the
+  swan).
 - **What struck him** (`render/dusk.ts`: `struck`, `shotsOf`; feel's `react` notes it, `main.ts` draws shots through feel's `shots`): a
   thrown thing the rules take away on the step it hits him is drawn where it struck him that step and the two after, so the frame of
   the hit, held four steps, shows what hit him.
@@ -2166,7 +2167,8 @@ reorder this list.
 - Drawing a new enemy: give it one or two glam marks (`mark` pieces) and a natural self (`NATURAL`), and a new level a lean (`LEANS`) and
   two to four pieces of the invaders' scenery (`PLACES`): DESIGN's "The glamour", ADR 0050. Harmless things stay natural: no neon. Since
   order 76: a bird goes in `BIRDS` and a machine in `MACHINES` (`alive/death.ts`) so his stomp knocks its feathers loose or dents it; a
-  look drawn face on goes in `FACE_ON` (`alive/parts.ts`) so it turns in a step, not narrowed.
+  look drawn face on goes in `FACE_ON` (`alive/parts.ts`) so it turns in a step, not narrowed; one a level draws from a copy of the
+  enemy is handed the enemy's turn with `turnsAs`.
 - Putting a figure of its place's own where an enemy stands (order 47): draw it as frames for its look's box (`fit` where the level keeps
   boxes), register it with `foeLooks` in the level's file and set `drawAs` on the enemy; give it a `NATURAL` entry and a name in
   `FIGURE_NAMES`. Its `look`, box, speed and behaviour stay, so the run files stay byte-identical; it must do honestly what the look

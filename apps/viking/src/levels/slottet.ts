@@ -17,6 +17,7 @@ const FAR_BIRD = "#4c5462";
 import { tbaneDoor } from "../render/furniture";
 import { hash, tile as textured, type Grain } from "../alive/ground";
 import { FOE_INK, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
+import { turnsAs } from "../alive/parts";
 import { frame, paint } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
 import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "../alive/answers";
@@ -336,7 +337,7 @@ const CART: Looks = {
 function hotdogCart(e: Enemy, t: number) {
   if (!e.alive) return;
   // Drawn for the box it keeps already: not squeezed again.
-  const at = { ...e, def: { ...e.def, small: false } };
+  const at = turnsAs({ ...e, def: { ...e.def, small: false } }, e);
   drawFoe(at, foeFrame(at, t, CART), CART.w, CART.h);
 }
 

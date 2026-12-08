@@ -24,8 +24,7 @@ look goes through: a thrown thing that hits him drawn where it struck him on the
 so the held picture of the hit showed him hurt by nothing), a stomp the kind's own (squashed under his feet in the calm outline, a bird
 losing five feathers, a machine dented with two bits jumping off; it was a pale ghost with no outline for two steps), a turn narrowed over
 two steps, its old facing then its new (it was a mirror in a step; face-on looks as before). Drawing only; the measures and how to undo
-each in `o76/after.md`. It left: the troll's and the plough's turns (their own drawings), the hot-dog cart's and the swan's (drawn by their
-level's own art), and for Lars whether the squash, the feathers, the dent, the narrowed turn and the struck snowball read at speed.
+each in `o76/after.md`. It left: the troll's and the plough's turns (their own drawings), and for Lars whether the squash, the feathers, the dent, the narrowed turn and the struck snowball read at speed.
 
 ## Next
 
@@ -50,7 +49,7 @@ in a round), and where it is written. What a later round did is not here; `histo
 - Lars: Korketrekkeren's dusk, its top edge a slanted line upright: `for-lars.md`
 - Lars: Akerselva's trees by a fall (out from behind its edge; the bank above barer): `o64/after.md`
 - Lars: the card after a level repeats the raven's line beside it; one to go?: `o64/walk.md`
-- Nobody: the troll's and the plough's turns in a step (their own drawings), the hot-dog cart's and the swan's (their level's art): `o76/after.md`
+- Nobody: the troll's and the plough's turns in a step (their own drawings, their tells timed by their rules): `o76/after.md`
 - Nobody: the run's row break upright during a level, two gaps of 6 px, kept: `o62/after.md`
 - Nobody: the map's bar at 360 x 640 is 27 % of the screen, 34 % with a notch: `o61/after.md`
 - Nobody: a card's bar upright under 390 px as it was (no room beside the name): `o61/after.md`

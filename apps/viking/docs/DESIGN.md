@@ -464,7 +464,8 @@ pixels"). For anyone drawing something new:
    - **A turn**: on the step an enemy's facing changes and the next it is drawn narrowed to three fifths of its width about its middle,
      its old facing then its new (`TURN`, `noteTurns`, `turnAge` in `alive/parts.ts`, noted by feel's `step` after each step of the
      rules): a walker at its range's end, a flyer at its own, a thrower as he passes. Face-on looks (the owl, the bat, the crab, the
-     trolley, the forklift, Akershus's guard) and the umbrella (it blows inside out) turn as before. Not with reduced motion.
+     trolley, the forklift, Akershus's guard) and the umbrella (it blows inside out) turn as before. Not with reduced motion. A look a
+     level draws from a copy of the enemy (the hot-dog cart, the swan) hands the copy its turn (`turnsAs`).
    - **A stomp the kind's own**, inside the death's three frames and their steps (`DEATH`): on the hit's two steps its glammed shape
      squashed under his feet (a pixel lower on the step he lands, his feet on its outline, three fifths of its height on the next as
      he rises off it), its colours lit a little, in the calm outline: a bird (`struckOf` in `alive/death.ts`) also loses five feathers in
