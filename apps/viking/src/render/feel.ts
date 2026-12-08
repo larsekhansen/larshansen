@@ -509,7 +509,7 @@ export function createFeel(host: Host) {
    * since when, his fastest since he set off and his speed a step ago; the step of the feather's jump and of a dash's end.
    */
   function still() {
-    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, braked: -99 };
+    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, ran: 0, braked: -99 };
   }
 
   /** The hearts the header shows: while they fill one by one, fewer than he has. */
@@ -566,6 +566,7 @@ export function createFeel(host: Host) {
       his.skid = "";
       his.peak = 0;
       his.walked = false;
+      his.ran = 0;
       his.belt = null;
     } else {
       const along = own * b.facing > 0;
@@ -581,7 +582,7 @@ export function createFeel(host: Host) {
         // single step and pressed again (a tap, the scripted players' way to a mark) is no stop, and shows none.
         his.skid = "stop";
         his.skidAt = t;
-      } else if (!his.skid && same && along && a > 0.2 && a < his.lastA - 0.005 && ((his.peak >= 0.95 * run && (a < 0.85 * run || a > run)) || (his.grip ?? 1) < 1)) {
+      } else if (!his.skid && same && along && a > 0.2 && a < his.lastA - 0.005 && ((his.ran > LEAST_STEPS && a < 0.85 * run) || (his.peak >= 0.95 * run && a > run) || (his.grip ?? 1) < 1)) {
         // Slowing from a run, or from faster than he runs (a cannon's or the inrun's speed) with no key to keep it; on ice, sliding to a stop.
         his.braked = t;
       } else if (his.skid === "stop" && along && a >= his.lastA && a >= 0.85 * run) his.skid = "";
@@ -592,6 +593,8 @@ export function createFeel(host: Host) {
       his.peak = a <= 0.2 ? 0 : Math.max(his.peak, a);
       // He walked since he last landed: the landing is a dip from then on, never the squash that stands his feet still.
       if (a > 0.2 && along) his.walked = true;
+      // Steps he has run on at his run the way he faces: a stop is a stop from a run of four or more, not a pause in the keys' tapping.
+      his.ran = along && a >= 0.95 * run ? his.ran + 1 : 0;
       his.lastA = a;
     }
     if (ev.step.jumped && b.airJumps >= was.air) his.jumpAt = t;
