@@ -57,8 +57,9 @@ export interface Broken {
 // its glammed shape squashed under his feet, its colours lit a little, in the calm outline (it can no longer hurt him: the outline
 // its natural self keeps from the next step). Each kind its own way:
 //
-//   body     flattened: its feet where they were, at four fifths of its height on the step he lands (his feet on its outline)
-//            and three fifths on the next (he is already rising off it), half again as wide as the height it lost
+//   body     flattened: its feet where they were, a pixel lower (four fifths of its height for a machine's top half) on the step
+//            he lands (his feet on its outline) and three fifths of its height on the next (he is already rising off it), half
+//            again as wide as the height it lost
 //   bird     flattened so, and its feathers knocked loose: five in its own colours, thrown up and out, drifting down, gone by step 24
 //   machine  dented: its top half pressed down (its wheels and base as they were), the middle third a pixel deeper, two bits
 //            (a nut, a spring) jumping off it and falling, gone by step 20
@@ -73,7 +74,7 @@ const BIRDS = new Set(["pigeon", "gull", "crow", "gull (thrower)", "pigeonfly", 
 const MACHINES = new Set(["scooter", "bicycle", "trolley", "hotdog", "balloons", "forklift"]);
 export const struckOf = (look: string): Struck => (BIRDS.has(look) ? "bird" : MACHINES.has(look) ? "machine" : "body");
 
-/** Its height on the step he lands, and on the next. */
+/** Its height on the step he lands (at most a pixel less: his feet are on its outline) and on the next. */
 export const SQUASH = [0.8, 0.6];
 
 /** A shape as a grid of its colours (the last drawn over), from its least x and y. */
@@ -154,7 +155,9 @@ function struckOfBroken(b: Broken) {
   let s = struckShapes.get(b);
   if (!s) {
     const how = b.struck ?? "body";
-    const shapes = SQUASH.map((k) => squashed(b.glammed, k, how));
+    // On the step he lands it gives no more than a pixel under his feet, so his feet stand on its outline.
+    const h = gridOf(b.glammed).h;
+    const shapes = SQUASH.map((k, i) => squashed(b.glammed, i === 0 && h > 0 ? Math.max(k, (h - 1) / h) : k, how));
     const { x0, y0, w } = gridOf(shapes[1]);
     // Its own colours, as its natural self has them: the commonest first, then the lightest and the darkest.
     const count = new Map<string, number>();

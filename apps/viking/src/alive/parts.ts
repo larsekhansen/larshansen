@@ -96,7 +96,7 @@ export function parts(e: Enemy, W: number, still = false, fit = false) {
   // Turning (order 76): narrowed about its middle, its old facing on the turn's first step.
   const turn = forced.state || view.reduced || !e.alive || faceOn(e) ? Infinity : turnAge(e);
   const narrow = turn < TURN.length ? TURN[turn] : 1;
-  const right = turn === 0 ? e.dir < 0 : e.dir > 0;
+  const right = narrow < 1 && turn === 0 ? e.dir < 0 : e.dir > 0;
   const mid = x + W / 2;
   // One that keeps its old box (`small`) is drawn as wide, but to the box's height: each row moved down
   // in proportion, none lost, so its head is where he lands on it.
