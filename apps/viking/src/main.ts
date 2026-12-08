@@ -1435,7 +1435,7 @@ function drawThings(v: View) {
   p.skilling.forEach((s, i) => s.at === null && drawSkilling(s.box.x + 1, s.box.y + 1, p.t, i));
   if (p.cheese && p.cheese.at === null) drawCheese(p.cheese.box.x, p.cheese.box.y - 2, p.t);
   for (const e of p.enemies) foe(e, v);
-  for (const s of p.shots) thrown(s, v);
+  for (const s of feel?.shots(p) ?? p.shots) thrown(s, v);
   for (const h of p.def.hazards ?? []) hazardEdge(h, p.t);
   if (p.troll) art.troll?.(p.troll, v);
   if (p.boss) art.boss?.(p.boss.state, v);

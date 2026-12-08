@@ -1,4 +1,4 @@
-import { R } from "@larshansen/pixelkit/paint";
+import { R, view } from "@larshansen/pixelkit/paint";
 import { KIND, sizeOf, type Enemy } from "../game/enemies";
 
 // How every enemy look is drawn (order 18), and its frames (order 23, section 1). A look is its own rectangles,
@@ -52,6 +52,38 @@ export function leanOf(e: Enemy): number {
   return step4(e) === 3 ? 1 : 0;
 }
 
+// --- A turn (order 76) ------------------------------------------------------------------------------------------------------
+// Every enemy turned in a step: a walker at its range's end, a flyer at its own, a thrower as he passed it, mirrored from one step
+// to the next, so at a phone's size and the snappy body's pace its new facing was a jump. Now, on the step its facing changes and
+// the next, it is drawn narrowed to three fifths of its width about its middle, its old facing on the first and its new on the
+// second, as a body turning shows its front for a moment. Drawing only: the step it turns and every step after are the rules' as
+// before. With reduced motion it turns in a step, as before (a squash is left out so).
+
+/** The steps its facing last changed on, by enemy: kept by feel's `step` after each step of the rules (`noteTurns`), read as it is drawn. */
+const turned = new WeakMap<Enemy, { dir: number; at: number }>();
+/** How narrow it is drawn on each step of a turn. */
+export const TURN = [0.6, 0.6];
+/**
+ * Looks drawn face on, or turning their own way, that turn in a step as before: the owl, the bat and the crab are drawn from the
+ * front, the trolley, the forklift and the fortress guard (Akershus's, the tall one: the bishop's at Gamlebyen is side on) nearly
+ * so, and the umbrella turns inside out.
+ */
+const FACE_ON = new Set(["owl", "bat", "crab", "trolley", "forklift", "umbrella"]);
+const faceOn = (e: Enemy) => FACE_ON.has(e.def.drawAs ?? e.def.look) || (e.def.look === "guard" && e.h > 10);
+/** After each step of the rules: which enemies' facing has just changed. */
+export function noteTurns(enemies: readonly Enemy[], t: number) {
+  for (const e of enemies) {
+    const was = turned.get(e);
+    if (!was) turned.set(e, { dir: e.dir, at: -99 });
+    else if (was.dir !== e.dir) (was.dir = e.dir), (was.at = t);
+  }
+}
+/** Steps since its facing changed (0 on the step it did), drawn now; Infinity when it has not of late or nobody keeps count. */
+export function turnAge(e: Enemy): number {
+  const was = turned.get(e);
+  return was && was.dir === e.dir ? clock.t - was.at : Infinity;
+}
+
 /**
  * A look's own rectangles, `W` pixels wide: `dx` from its back (its left while it faces right), mirrored
  * when it faces left; `dy` from its feet (up is negative). Every look is drawn this way (order 18), with the
@@ -61,7 +93,11 @@ export function leanOf(e: Enemy): number {
 export function parts(e: Enemy, W: number, still = false, fit = false) {
   const x = Math.round(e.x - W / 2);
   const y = Math.round(e.y);
-  const right = e.dir > 0;
+  // Turning (order 76): narrowed about its middle, its old facing on the turn's first step.
+  const turn = forced.state || view.reduced || !e.alive || faceOn(e) ? Infinity : turnAge(e);
+  const narrow = turn < TURN.length ? TURN[turn] : 1;
+  const right = turn === 0 ? e.dir < 0 : e.dir > 0;
+  const mid = x + W / 2;
   // One that keeps its old box (`small`) is drawn as wide, but to the box's height: each row moved down
   // in proportion, none lost, so its head is where he lands on it.
   const k = e.def.small && !fit ? e.h / sizeOf({ ...e.def, small: false }).h : 1;
@@ -78,6 +114,9 @@ export function parts(e: Enemy, W: number, still = false, fit = false) {
       bottom += bob;
       dx += lean;
     }
-    R(right ? x + dx : x + W - dx - w, y + top, w, Math.max(1, bottom - top), c);
+    const left = right ? x + dx : x + W - dx - w;
+    if (narrow === 1) return R(left, y + top, w, Math.max(1, bottom - top), c);
+    const a = Math.round(mid + (left - mid) * narrow);
+    R(a, y + top, Math.max(1, Math.round(mid + (left + w - mid) * narrow) - a), Math.max(1, bottom - top), c);
   };
 }

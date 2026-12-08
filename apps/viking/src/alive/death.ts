@@ -46,6 +46,158 @@ export interface Broken {
   leave: Leave;
   /** Away from him: right (1) or left (-1). */
   away: number;
+  /** What his stomp does to it in the hit's two steps (order 76): a body flattened, a bird flattened with its feathers knocked loose, a machine dented. */
+  struck?: Struck;
+}
+
+// --- The stomp, the kind's own (order 76) ----------------------------------------------------------------------------------
+//
+// The hit's two steps were its glammed shape flashed pale a pixel up, with no outline: at a phone's size a pale ghost a third the
+// pixels it had (its outline gone), so it read as gone two steps early, and every kind went out alike. Now, in the same two steps:
+// its glammed shape squashed under his feet, its colours lit a little, in the calm outline (it can no longer hurt him: the outline
+// its natural self keeps from the next step). Each kind its own way:
+//
+//   body     flattened: its feet where they were, at four fifths of its height on the step he lands (his feet on its outline)
+//            and three fifths on the next (he is already rising off it), half again as wide as the height it lost
+//   bird     flattened so, and its feathers knocked loose: five in its own colours, thrown up and out, drifting down, gone by step 24
+//   machine  dented: its top half pressed down (its wheels and base as they were), the middle third a pixel deeper, two bits
+//            (a nut, a spring) jumping off it and falling, gone by step 20
+//
+// With reduced motion as before, but its glammed self held in the calm outline (it was drawn with none). Nothing of it changes
+// what the rules do, nor a step of the death's time (`DEATH`, `BREAK`).
+
+export type Struck = "body" | "bird" | "machine";
+/** The looks that are birds (their natural names, `alive/natural.ts`). */
+const BIRDS = new Set(["pigeon", "gull", "crow", "gull (thrower)", "pigeonfly", "magpie", "nester", "owl", "duck", "goose", "coot", "penguin", "swan"]);
+/** The looks that are machines: wheels, a frame, a cart. */
+const MACHINES = new Set(["scooter", "bicycle", "trolley", "hotdog", "balloons", "forklift"]);
+export const struckOf = (look: string): Struck => (BIRDS.has(look) ? "bird" : MACHINES.has(look) ? "machine" : "body");
+
+/** Its height on the step he lands, and on the next. */
+export const SQUASH = [0.8, 0.6];
+
+/** A shape as a grid of its colours (the last drawn over), from its least x and y. */
+function gridOf(s: Shape) {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (let i = 0; i < s.r.length; i += 4) {
+    x0 = Math.min(x0, Math.round(s.r[i]));
+    y0 = Math.min(y0, Math.round(s.r[i + 1]));
+    x1 = Math.max(x1, Math.round(s.r[i] + s.r[i + 2]));
+    y1 = Math.max(y1, Math.round(s.r[i + 1] + s.r[i + 3]));
+  }
+  const w = Math.max(0, x1 - x0);
+  const h = Math.max(0, y1 - y0);
+  const g: string[] = new Array(w * h).fill("");
+  for (let i = 0; i < s.r.length; i += 4)
+    for (let y = Math.round(s.r[i + 1]); y < Math.round(s.r[i + 1] + s.r[i + 3]); y++)
+      for (let x = Math.round(s.r[i]); x < Math.round(s.r[i] + s.r[i + 2]); x++) g[(y - y0) * w + x - x0] = s.c[i / 4];
+  return { g, x0, y0, w, h };
+}
+
+/** Its pixels in rows of one colour, as a shape. */
+function runsOf(px: Map<number, Map<number, string>>): Shape {
+  const r: number[] = [];
+  const c: string[] = [];
+  for (const [y, row] of [...px].sort((a, b) => a[0] - b[0])) {
+    const xs = [...row.keys()].sort((a, b) => a - b);
+    for (let i = 0; i < xs.length; ) {
+      let j = i;
+      while (j + 1 < xs.length && xs[j + 1] === xs[j] + 1 && row.get(xs[j + 1]) === row.get(xs[i])) j++;
+      r.push(xs[i], y, j - i + 1, 1);
+      c.push(row.get(xs[i])!);
+      i = j + 1;
+    }
+  }
+  return { r, c };
+}
+
+/** A shape squashed (`k` of its height, its feet where they were) or, a machine, dented: nearest pixel for pixel (order 76). */
+export function squashed(s: Shape, k: number, how: Struck): Shape {
+  const { g, x0, y0, w, h } = gridOf(s);
+  const px = new Map<number, Map<number, string>>();
+  const put = (x: number, y: number, c: string) => {
+    if (!c) return;
+    let row = px.get(y);
+    if (!row) px.set(y, (row = new Map()));
+    row.set(x, c);
+  };
+  if (how === "machine") {
+    // Its top half pressed down into `k` of its height; the middle third a pixel deeper; below the half as it was.
+    const mid = Math.floor(h / 2);
+    const top = Math.max(1, Math.round(mid * k));
+    for (let y = mid; y < h; y++) for (let x = 0; x < w; x++) put(x0 + x, y0 + y, g[y * w + x]);
+    for (let r = 0; r < top; r++) {
+      const sy = Math.min(mid - 1, Math.floor(((r + 0.5) * mid) / top));
+      for (let x = 0; x < w; x++) {
+        const dent = x >= w / 3 && x < (2 * w) / 3 ? 1 : 0;
+        put(x0 + x, y0 + mid - top + r + dent, g[sy * w + x]);
+      }
+    }
+    return runsOf(px);
+  }
+  const h2 = Math.max(1, Math.round(h * k));
+  const w2 = Math.round(w * (1 + (1 - k) * 0.5));
+  const ox = x0 - Math.floor((w2 - w) / 2);
+  for (let r = 0; r < h2; r++) {
+    const sy = h - 1 - Math.min(h - 1, Math.floor(((r + 0.5) * h) / h2));
+    for (let x = 0; x < w2; x++) put(ox + x, y0 + h - 1 - r, g[sy * w + Math.min(w - 1, Math.floor(((x + 0.5) * w) / w2))]);
+  }
+  return runsOf(px);
+}
+
+/** What a stomp leaves of it, made once a beaten enemy: its two squashed shapes, and the colours its feathers or bits are in. */
+const struckShapes = new WeakMap<Broken, { shapes: Shape[]; top: number; cx: number; inks: string[] }>();
+function struckOfBroken(b: Broken) {
+  let s = struckShapes.get(b);
+  if (!s) {
+    const how = b.struck ?? "body";
+    const shapes = SQUASH.map((k) => squashed(b.glammed, k, how));
+    const { x0, y0, w } = gridOf(shapes[1]);
+    // Its own colours, as its natural self has them: the commonest first, then the lightest and the darkest.
+    const count = new Map<string, number>();
+    const n = b.natural[0];
+    for (let i = 0; i < n.c.length; i++) count.set(n.c[i], (count.get(n.c[i]) ?? 0) + n.r[i * 4 + 2]);
+    const byCount = [...count.keys()].sort((a, c) => count.get(c)! - count.get(a)!);
+    const light = (c: string) => parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5, 7), 16);
+    const byLight = [...count.keys()].filter((c) => c.startsWith("#") && c.length === 7).sort((a, c) => light(c) - light(a));
+    const inks = [byCount[0] ?? WHITE, byLight[0] ?? WHITE, byLight[byLight.length - 1] ?? WHITE];
+    struckShapes.set(b, (s = { shapes, top: y0, cx: x0 + w / 2, inks }));
+  }
+  return s;
+}
+/** A feather's way: across and up a step, as thrown. */
+const FEATHERS = [[-1.1, -1.4], [-0.55, -1.9], [0.1, -2.1], [0.7, -1.7], [1.25, -1.2]];
+/** A machine's bits: across and up a step, and which ink (0 its commonest, 1 its lightest, 2 its darkest), and its size. */
+const BITS = [[-0.9, -1.8, 2, 1, 1], [1.0, -2.2, 1, 1, 2], [0.4, -1.4, 0, 2, 1]];
+
+/** Draws what his stomp does to it at `age` (0 or 1, the hit's steps), and what it knocks loose until it is gone. */
+function drawStruck(b: Broken, age: number) {
+  const s = struckOfBroken(b);
+  const g = ctx();
+  if (age < DEATH.fold) outlined(() => shapeAt(s.shapes[Math.min(age, 1)], 0, 0, (c) => mix(c, WHITE, 0.3)), undefined, ROLES.calm);
+  if (b.struck === "bird" && age < 24) {
+    const a = g.globalAlpha;
+    g.globalAlpha = a * (age < 12 ? 1 : (24 - age) / 12);
+    FEATHERS.forEach(([vx, vy], i) => {
+      // Thrown out fast, slowed by the air in ten steps, then drifting down, swaying.
+      const t = Math.min(age, 10);
+      const x = Math.round(s.cx + vx * t * 1.5 + (age > 10 ? Math.sin(age * 0.45 + i * 2) * 1.2 : 0));
+      const y = Math.round(s.top - 1 + vy * t * 0.9 + Math.max(0, age - 10) * 0.3);
+      // Tumbling: lying flat, then on end, every four steps.
+      const flat = (Math.floor(age / 4) + i) % 2 === 0;
+      R(x, y, flat ? 2 : 1, flat ? 1 : 2, s.inks[i % 2]);
+    });
+    g.globalAlpha = a;
+  }
+  if (b.struck === "machine" && age < 20) {
+    const a = g.globalAlpha;
+    g.globalAlpha = a * (1 - age / 20);
+    for (const [vx, vy, ink, w, h] of BITS) R(Math.round(s.cx + vx * age), Math.round(s.top + vy * age + 0.11 * age * age), w, h, s.inks[ink]);
+    g.globalAlpha = a;
+  }
 }
 
 /** How long a broken glamour is drawn, in steps: its natural self fades from `fade` and is gone at `end`. */
@@ -85,20 +237,24 @@ export function drawBreak(b: Broken, age: number, reduced: boolean): boolean {
   const g = ctx();
   const fade = age >= BREAK.fade ? 1 - (age - BREAK.fade) / (BREAK.end - BREAK.fade) : 1;
   if (reduced) {
-    // A plain change of colour: its glammed self, then its natural self in the calm outline, where it was.
-    if (age < BREAK.reducedNatural) return shapeAt(b.glammed, 0, 0), true;
+    // A plain change of colour: its glammed self, then its natural self in the calm outline, where it was. Since order 76 its glammed
+    // self is held in the calm outline too (it was drawn with none, a pale shape on pale ground): beaten, it can no longer hurt him.
+    if (age < BREAK.reducedNatural) return outlined(() => shapeAt(b.glammed, 0, 0), undefined, ROLES.calm), true;
     g.globalAlpha *= fade;
     outlined(() => shapeAt(b.natural[0], 0, 0), undefined, ROLES.calm);
     g.globalAlpha /= fade;
     return true;
   }
-  if (age < DEATH.fold) shapeAt(b.glammed, 0, -1, (c) => mix(c, WHITE, 0.55));
+  // The hit's two steps (order 76): squashed under his feet, the kind's own way, in the calm outline (`drawStruck`).
+  if (age < DEATH.fold) drawStruck(b, age);
   else {
     const at = age < DEATH.gone ? { dx: 0, dy: age < 4 ? -1 : 0, frame: 0 } : leaving(b.leave, b.away, age);
     g.globalAlpha *= fade;
     outlined(() => shapeAt(b.natural[at.frame], at.dx, at.dy), undefined, ROLES.calm);
     g.globalAlpha /= fade;
   }
+  // A bird's feathers drift down, a machine's bits fall (order 76).
+  if (age >= DEATH.fold) drawStruck(b, age);
   // Its marks fly off up and back, and fall, fading.
   if (b.marks && age < 26) {
     const m = 1 - age / 26;

@@ -8,7 +8,7 @@ import type { View } from "../levels/types";
 import "../render/feel";
 import { drawEnemy } from "../render/pickups";
 import { noPage } from "../render/sprite";
-import { drawBreak, type Shape } from "./death";
+import { drawBreak, struckOf, type Shape } from "./death";
 import { clock, forced } from "./parts";
 import { LEANS, glam } from "./glamour";
 import { NATURAL, drawnLook, naturalName, naturalOf } from "./natural";
@@ -162,7 +162,7 @@ export async function census(everyLevel = false): Promise<Record<string, Census>
         const shapeOf = (d: Drawn): Shape => ({ r: d.rects.flatMap((r) => [r.x, r.y, r.w, r.h]), c: d.rects.map((r) => r.c) });
         const leave = NATURAL[name]?.leave ?? "run";
         const going: [Shape, Shape] = leave === "stay" ? [shapeOf(natural[0]), shapeOf(natural[0])] : [shapeOf(natural[1]), shapeOf(natural[2])];
-        const broken = { glammed: shapeOf(glammedStill), natural: going, marks: marked.rects.length ? shapeOf(marked) : null, leave, away: 1 };
+        const broken = { glammed: shapeOf(glammedStill), natural: going, marks: marked.rects.length ? shapeOf(marked) : null, leave, away: 1, struck: struckOf(name) };
         const death = [0, 3, 28].map((age, k) => {
           const rects: Drawn["rects"] = [];
           const rec = { fillStyle: "", globalAlpha: 1, fillRect(x: number, y: number, w: number, h: number) { rects.push({ x, y, w, h, c: rec.fillStyle }); } };
