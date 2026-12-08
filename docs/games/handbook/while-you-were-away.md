@@ -13,7 +13,7 @@ one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md)
 - A quick tap is never lost; a jump pressed in a door, or as you arrive, is kept. (72, 74)
 - You lean into your run, skid as you stop or turn, stretch up, fall arms up, dash low. (73)
 - All of it walked once more with the new feel: the sledge sits steady, your shadow stays at
-  your feet, your cape keeps out of walls, the gold feather leaves your sweater white. (74)
+  your feet, cape and shield keep out of walls, the gold feather leaves your sweater white. (74, 75)
 - More detail on what you pass: buildings, boats, bridges, statues, trains. (51 to 53, 67, 68)
 - Calm Oslo, loud glamour: the city quieter and older, the invaders louder. (48, 49)
 - After dark lamps, windows and signs are lit and nothing else glows. (32, 50)
@@ -21,7 +21,7 @@ one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md)
 - From each place the Oslo you would see from there, far off: an ode to Oslo. (43, 44)
 - Upright, the tall sky and the ground under you are drawn, not plain bands. (45, 46, 58)
 - Things answer you: birds fly off, grass bends, snow falls off spruces, prints in snow. (54 to 56)
-- A sign's long line breaks in two on a narrow phone, never inside a word. (60)
+- A sign's long line breaks in two on a narrow phone; its words stay a while as you run on. (60, 75)
 - The bar and every button measured for a thumb, upright, on its side, with a notch. (61, 62)
 
 ## Line 1

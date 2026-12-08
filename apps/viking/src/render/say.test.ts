@@ -4,7 +4,7 @@ import { BUILT, ENCORE_STOP, LINE, loadLevel } from "../levels/index";
 import { KART_WORDS } from "../levels/kartArt";
 import { SHIELD_WORDS } from "../game/shield";
 import { strings } from "../game/i18n";
-import { PLATE_EDGE, PLATE_PAD, besideBoss, fitLine, fitLines, placed, platesOf, roomAcross, type Across, type Box } from "./say";
+import { PLATE_EDGE, PLATE_PAD, STAY, besideBoss, fitLine, fitLines, lingering, placed, platesOf, roomAcross, standsClear, stayOf, type Across, type Box } from "./say";
 import { widest } from "./widest";
 
 // A bubble's words fitted to the screen and placed clear of the bar, him and the pad (order 60). The kit's bubble draws a line as one
@@ -115,5 +115,72 @@ describe("a bubble placed clear of the bar, him and the pad (order 60)", () => {
       { x0: m.x(edge.x - 20), y0: m.y(200), x1: m.x(edge.x + 20), y1: m.y(216) }
     ];
     expect(ok(plates, keep, m.a)).toBe(true);
+  });
+});
+
+describe("a sign's words stay up after he has passed it (order 75)", () => {
+  // A sign spoke only while he stood within 28 px of it: at a full run 35 steps with the classic body and 28 with the snappy one.
+  test("for a time that fits their length: a second and a half at least, 60 ms a character beyond 20, four seconds at most", () => {
+    expect(stayOf([])).toBe(STAY.least);
+    expect(stayOf(["Twenty characters, x"])).toBe(90);
+    expect(stayOf(["Twenty characters, x", "y"])).toBe(94);
+    expect(stayOf(["a".repeat(30), "b".repeat(20)])).toBe(Math.round(90 + 3.6 * 30));
+    expect(stayOf(["a".repeat(200)])).toBe(STAY.most);
+    // In seconds, at 60 steps a second.
+    expect(STAY.least / 60).toBe(1.5);
+    expect(STAY.each / 60).toBeCloseTo(0.06);
+    expect(STAY.most / 60).toBe(4);
+  });
+
+  test("from the step it began to speak, on the sign, until their time is up; given way at once to anything else that speaks", () => {
+    const sign = (x: number) => ({ x, y: 100, lines: ["The snow on the path has turned to ice."] });
+    /** He stands at the sign at x this step: the page's bubble is the sign's. */
+    const at = (x: number) => {
+      const b = sign(x);
+      return [b, b] as const;
+    };
+    const time = stayOf(sign(0).lines);
+    // He stands at it for ten steps and runs on: the words stay, where the sign said them, until `time` from its first step.
+    let words = lingering();
+    for (let s = 1; s <= 10; s++) {
+      const [b] = at(50);
+      expect(words(b, b, s, false)).toBe(b);
+    }
+    for (let s = 11; s < 1 + time; s++) expect(words(null, null, s, false)?.x, `step ${s}`).toBe(50);
+    expect(words(null, null, 1 + time, false)).toBeNull();
+    expect(words(null, null, 2 + time, false)).toBeNull();
+    // Standing at it longer than its time: its words show while he stands there, and go at once when he leaves.
+    words = lingering();
+    for (let s = 1; s <= time + 30; s++) words(...at(50), s, false);
+    expect(words(null, null, time + 31, false)).toBeNull();
+    // The next sign's words take them at once, with a time of their own.
+    words = lingering();
+    words(...at(50), 1, false);
+    expect(words(null, null, 20, false)?.x).toBe(50);
+    expect(words(...at(200), 21, false)?.x).toBe(200);
+    expect(words(null, null, 21 + time - 1, false)?.x).toBe(200);
+    // A boss's words, the shield given, a talk panel, a door or a card: at once, and the kept words do not come back after them.
+    const boss = { x: 0, y: 0, lines: ["A boss speaks."] };
+    for (const [said, other] of [[boss, false], [null, true]] as [typeof boss | null, boolean][]) {
+      words = lingering();
+      words(...at(50), 1, false);
+      expect(words(said, null, 5, other)).toBe(said);
+      expect(words(null, null, 6, false)).toBeNull();
+    }
+    // Where they no longer stand clear (the bar, the pad, the screen's foot), they go, and do not come back.
+    words = lingering();
+    words(...at(50), 1, false);
+    expect(words(null, null, 5, false, () => false)).toBeNull();
+    expect(words(null, null, 6, false, () => true)).toBeNull();
+  });
+
+  test("they stand clear where they were said: under the bar, over a control or past the screen's foot they do not; over him they may", () => {
+    const a: Across = { w: 390, left: 0, right: 0, bar: 85, h: 844 };
+    const measure = (t: string) => widest(t, 12);
+    const said = (foot: number) => ({ lines: ["The snow on the path has turned to ice."], cx: 195, foot });
+    expect(standsClear(said(400), measure, 24, a)).toBe(true);
+    expect(standsClear(said(100), measure, 24, a)).toBe(false);
+    expect(standsClear(said(900), measure, 24, a)).toBe(false);
+    expect(standsClear(said(400), measure, 24, a, [{ x0: 0, y0: 380, x1: 100, y1: 420 }])).toBe(false);
   });
 });

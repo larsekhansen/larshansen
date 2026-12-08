@@ -143,3 +143,18 @@ no level, no rule of play and no word changed.
 - **The camera with the snappy body**: `game/frame.test.ts` walks the classic body on the classic routes. With the snappy body on its own
   routes at the test's 46 screens he is never under a button either, and the camera's jolt for the pad is at most 15.1 CSS px (the classic
   body's 12.5) where the test allows 24 (`o74/walk.md`): the faster fall lifts the camera a little harder, inside ADR 0043's bound.
+
+## Amended by order 75 (8 December 2026): the frame test walks the snappy body, and a landing is picked on its own step
+
+Order 75 (`docs/games/orders/75-what-the-walk-left.md`; `apps/viking/tools/review/o75/`) mended what order 74's walk left and made two
+things of this record more exact; no decision of it changed. Neither body's numbers, none of the three rules for the world's flights, no
+level, no rule of play and no word changed.
+
+- **The camera with the snappy body** (order 74's amendment): `game/frame.test.ts` now walks the snappy body on its own routes as well as
+  the classic body on the classic ones, at its 46 screens (the camera's checks: never under a button, the lift under half the screen, no
+  jolt over 24 CSS px), in about four and a half seconds more. Both bodies are also held to a camera that eases up or down no more than 24
+  CSS px in a frame (`MOST` in `apps/viking/src/game/frame.ts`): upright at Holmenkollen, with either body, the level's floor dropping for a
+  one-tile gap and rising past the gully the cannon throws him over moved it 26 to 30 px in a frame.
+- **His landing** (order 73's amendment, his poses): which of the two shows, the squash or the dip on the run's own legs, is picked on the
+  landing's own step by his speed across then (going the way he faces), so one drawing serves both bodies and never both show; the snappy
+  body, which runs on sooner, showed a step of the squash and then the dip after 123 landings along its routes (the classic body 105).

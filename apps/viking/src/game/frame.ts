@@ -73,6 +73,14 @@ export interface Room {
   below?: number;
 }
 
+/**
+ * The most the camera eases up or down in a sixtieth of a second, CSS pixels (order 75): what the frame test allows a jolt. Upright at
+ * Holmenkollen the level's floor drops for its one-tile gap and rises again past the gully the snow cannon throws him over (`floor` in
+ * its file), so where the camera wants to be moved 150 art pixels at once and the ease's first frame went 26 CSS px, with either body.
+ * Undo: `Infinity` (as the planted fault does: `MOST=Infinity bun test src/game/frame.test.ts` fails).
+ */
+export const MOST = Number(process.env.MOST ?? 24);
+
 /** A tile and a half more each way: the camera starts to make room before a button is in the way, so it eases there. */
 const EARLY = Number(process.env.EARLY ?? 1.5) * TILE;
 
@@ -121,6 +129,9 @@ export function roomy(at: { x: number; y: number }, cam: { x: number; y: number 
     const top = Math.min(bounds.top ?? 0, -lifted);
     at.y = follow(cam, focus, { ...bounds, top, bottom: Math.max(bounds.bottom, lifted + size.h) }, size, elapsedMs, snap).y;
   }
+  // No faster up or down than `MOST` a sixtieth of a second, easing; then he and the ground ahead are never under a button, whatever.
+  const most = (MOST / room.unit) * (elapsedMs / (1000 / 60));
+  if (!snap) at.y = Math.max(cam.y - most, Math.min(cam.y + most, at.y));
   at.y = boards(roomFor(aheadOf(room.him, room.facing), at.x, at.y, room.unit, room.buttons));
   return at;
 }

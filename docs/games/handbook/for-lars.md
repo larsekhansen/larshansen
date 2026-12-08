@@ -15,7 +15,6 @@ https://larshansen.dev/viking/?debug&level=akerselva&feel=snappy
 https://larshansen.dev/viking/?debug&level=akerselva&feel=classic
    If he is quick and the world feels slow: apps/viking/tools/review/o72/retune.md (72)
    His poses: the lean, the skid, the low dash read quick, or flicker? (73)
-   A sign speaks only as you pass: under half a second at a run. Enough? (74)
 2. Holmenkollen: the kid under the jump throws nothing. Mend or leave? (59)
 https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
 3. Gamle Oslo: its first sign, which of three wordings? (47, below)
@@ -54,7 +53,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 74, 8 December). Nobody has
+by each order (last: 75, 8 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 What changed while you were away, place by place:

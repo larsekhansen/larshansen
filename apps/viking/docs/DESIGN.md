@@ -337,7 +337,10 @@ anyway."
 
 - **When**: a line said by a character in his own voice: Loki at the encore (his greeting, his three lines as the pieces come off,
   his leaving line, his four shouts). Narration keeps its bubble: the hints, the bosses' lines (a narrator's), the signs, the lines over
-  him when he is given the shield or the feather.
+  him when he is given the shield or the feather. A sign speaks while he stands within 28 px of it, and since order 75 its words stay up
+  once it has begun, though he runs on: a second and a half at least, 60 ms a character beyond 20, four seconds at most, on the sign,
+  going at once as before (no bubble fades); anything else that speaks takes the words at once, and they go where the bar, the pad or
+  the screen's foot would cover them (`lingering` and `standsClear` in `render/say.ts`; at a full run they were up under half a second).
 - **What**: two portraits 56 art pixels square (`render/faces.ts`), Loki's on the left facing right, the hero's on the right facing
   him, and the words between them in a box as a bubble's. Loki: six expressions (smug, delighted, outraged, wounded, scheming, a shout)
   at each stage of the fight (glammed, the wig gone, the shades gone, plain), big brows, eyes and mouth, his head forward for a shout or
@@ -396,7 +399,12 @@ pixels"). For anyone drawing something new:
    inside solid ground (`outOfWalls`, applied by `render/feel.ts`'s `him`: dropping down by a wall, the cape stops at it; his box itself
    never is); the sledge's lean (back down a slope, forward up one) changes only after the slope has asked for another three steps
    running (it flickered pose to pose); with the gold feather the pompom alone is gold, the knit keeps its white (`dressed` in
-   `alive/him.ts`; the kit's recolours by colour, and the two are one white).
+   `alive/him.ts`; the kit's recolours by colour, and the two are one white). Since order 75 (`o75/after.md`): which landing shows is
+   picked on the landing's own step by his speed across (`across` in `motionFrame`): going the way he faces, the dip while he runs on;
+   standing, the squash until he walks and then his run (it showed a step or two of the squash and then the dip, 105 landings along
+   the classic routes and 123 along the snappy ones, 20 and 57 of them from high); the shield he carries is cut at a wall as the cape is
+   (`drawShieldOn` with the map, in `game/shield.ts`: what of it lies beside him or over his head inside solid ground is not drawn; the
+   ground under his feet is not cut, so the raised shield's foot rests a pixel in it as it always has).
 7. **Depth**: a band of water or snow behind the lane is a receding plane (`plane` in `alive/depth.ts`); a far layer's
    pieces may go at a speed of their own (`spedX`), the farther ones first; aim for five speeds between the sky and the lane
    by splitting what the layer has, not by drawing more. Something in front of him (`alive/fore.ts`) only where
@@ -869,7 +877,9 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    they would be (near a level's ends) the camera eases up from a tile and a half before, for the ground ahead either way
    (order 37: so a turn does not jump it where a notch has pushed a button in) (`game/frame.ts`; `frame.test.ts` along every
    route at the five sizes, pixel ratios 2, 2.625 and 3, without a notch, with one on both sides and with one on either side:
-   the camera never moves more than 24 px in a frame beyond where it would go without the buttons). A speech bubble keeps off
+   the camera never moves more than 24 px in a frame beyond where it would go without the buttons; since order 75 it eases up or down
+   no more than 24 px in a frame at all, `MOST`: upright at Holmenkollen the level's floor drops for a one-tile gap and rises past the
+   gully the cannon throws him over, and the ease's first frame went 26 to 30 px; the test walks the snappy body too). A speech bubble keeps off
    the screen's safe sides as the buttons do (the kit's `safeSides`, set by the pad). On the line map the boards under the stations, as far
    down as the lowest hangs, are kept clear of the pad's bottom row (the move pad, the jump) across the whole view, the same lift everywhere on
    the flat deck (order 42: order 41's lower rows came close to them on a phone on its side), stopping where the stations' doors would go

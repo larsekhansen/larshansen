@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { CLASSIC, PLAYER, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
-import { view } from "@larshansen/pixelkit/paint";
+import { target, view } from "@larshansen/pixelkit/paint";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { ICE } from "@larshansen/pixelkit/surface";
 import { ALL_FRAMES, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAST_STEPS, MARGIN, MOTION, MOTION_FRAMES, STRIDE, dressed, outOfWalls, pompomInk, strideFrame } from "./him";
@@ -10,7 +10,7 @@ import { shadowOn } from "./shadows";
 import { pixels, type Frame } from "./frames";
 import { createFeel, strideSteps } from "../render/feel";
 import { newPlay, stepPlay, type Play, type PlayIntent } from "../game/play";
-import { SHIELD_RULES } from "../game/shield";
+import { SHIELD_RULES, drawShieldOn, shieldDrawn } from "../game/shield";
 import type { LevelDef } from "../levels/types";
 
 // Order 73: him in motion. His frames for the states the kit's sheet had none for (a lean into the snappy body's run, a skid, a stretch
@@ -369,6 +369,96 @@ describe("his shadow at a ledge's edge (order 74)", () => {
       }
       // The steps to the edge with his middle over the drop: one or two at a run (the classic body's 1.6 px a step, the snappy body's 2).
       expect(cut, feel.name).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("what the walk left (order 75)", () => {
+  test("a landing is the squash or the dip, picked on its own step by his speed across: standing, the squash and then his run, never the dip after it", () => {
+    for (const feel of BODIES) {
+      // Dropped straight down beside the tower onto the floor (eight tiles: a deep landing), standing; he walks on the step after.
+      const p = on(feel, 110 * TILE, 6 * TILE);
+      p.body.onGround = false;
+      let landed = -1;
+      const s = steps(p, 140, (i, q) => {
+        if (landed < 0 && q.body.onGround && i > 0) landed = i;
+        return landed >= 0 && i > landed ? I({ right: true }) : IDLE;
+      });
+      const land = s.findIndex((x, i) => i > 0 && x.g && !s[i - 1].g);
+      expect(land, feel.name).toBeGreaterThan(0);
+      expect(s[land].f, feel.name).toBe(HIM.landDeep);
+      // He walks on: the squash goes at once (it stands his feet still) and no dip comes after it, with either body.
+      const after = s.slice(land + 1, land + 12);
+      expect(after.some((x) => Math.abs(x.vx) > 0.2), feel.name).toBe(true);
+      for (const x of after) expect(isDip(x.f), `${feel.name} ${x.f.name}`).toBe(false);
+      expect(after.filter((x) => Math.abs(x.vx) > 0.2).every((x) => isRun(x.f)), feel.name).toBe(true);
+      // Landing at a run off the tower's edge: the dip, never the squash.
+      const run = steps(on(feel, 101 * TILE, 8 * TILE), 120, () => I({ right: true }));
+      const at = run.findIndex((x, i) => i > 0 && x.g && !run[i - 1].g);
+      expect(isDip(run[at].f), feel.name).toBe(true);
+      expect(run.slice(at).some((x) => x.f === HIM.land || x.f === HIM.landDeep), feel.name).toBe(false);
+    }
+  });
+
+  test("the shield he carries is not drawn into a wall: dropping down by one with it on his back, it stops at the wall as his cape does", () => {
+    const drawn: [number, number][] = [];
+    const record = {
+      fillStyle: "",
+      fillRect: (x: number, y: number, w: number, h: number) => {
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) drawn.push([x + i, y + j]);
+      },
+      drawImage: () => {
+        throw new Error("the shield copied whole where it is drawn pixel by pixel here");
+      }
+    };
+    const was = { camX: view.camX, camY: view.camY };
+    target(record as unknown as CanvasRenderingContext2D);
+    Object.assign(view, { camX: 0, camY: 0 });
+    const tower = (x: number, y: number) => Math.floor(x / TILE) >= 100 && Math.floor(x / TILE) < 105 && y >= 8 * TILE;
+    try {
+      for (const feel of BODIES) {
+        // His back to the tower's right wall, the shield on it, falling straight down beside it.
+        const p = on(feel, 105 * TILE + PLAYER.w / 2 + 0.3, 6 * TILE, { hasShield: true });
+        p.body.onGround = false;
+        let reached = 0;
+        let steps_ = 0;
+        for (let i = 0; i < 40 && !p.body.onGround; i++) {
+          stepPlay(p, IDLE);
+          const b = p.body;
+          const outOfBox = ([x, y]: [number, number]) => (x < Math.round(b.x) || x >= Math.round(b.x) + PLAYER.w || y < Math.round(b.y)) && y < Math.round(b.y) + PLAYER.h;
+          drawn.length = 0;
+          drawShieldOn(b, b.facing as 1 | -1, shieldDrawn(0, false), false);
+          const before = drawn.filter((q) => outOfBox(q) && tower(...q)).length;
+          const all = drawn.length;
+          drawn.length = 0;
+          drawShieldOn(b, b.facing as 1 | -1, shieldDrawn(0, false), false, p.map);
+          expect(drawn.filter((q) => outOfBox(q) && tower(...q)).length, `${feel.name} step ${i}`).toBe(0);
+          // Nothing else of it is lost.
+          expect(drawn.length).toBe(all - before);
+          reached += before;
+          steps_++;
+        }
+        // It did reach into the wall before (four pixels out of his box, behind his shoulder): the test is not empty.
+        expect(reached, feel.name).toBeGreaterThan(0);
+        expect(steps_).toBeGreaterThan(5);
+      }
+      // Raised in front of him against the wall, the same; and on open ground it is drawn as it always was, its foot a pixel into the
+      // ground under his feet.
+      const p = on(CLASSIC, 100 * TILE - PLAYER.w / 2 - 0.3, 14 * TILE, { hasShield: true });
+      drawn.length = 0;
+      drawShieldOn(p.body, 1, 1, false, p.map);
+      expect(drawn.some(([x, y]) => x >= 100 * TILE && y < 14 * TILE && y >= 8 * TILE)).toBe(false);
+      const open = on(CLASSIC, 30 * TILE, 14 * TILE, { hasShield: true });
+      for (const up of [0, 0.5, 1]) {
+        drawn.length = 0;
+        drawShieldOn(open.body, 1, up, false);
+        const plain = drawn.map((q) => q.join()).join(" ");
+        drawn.length = 0;
+        drawShieldOn(open.body, 1, up, false, open.map);
+        expect(drawn.map((q) => q.join()).join(" ")).toBe(plain);
+      }
+    } finally {
+      Object.assign(view, was);
     }
   });
 });

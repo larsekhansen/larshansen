@@ -231,9 +231,10 @@ frames. So everything is checked by other means ([ADR 0005](../adr/0005-checking
   remembered; the same under `?debug`), and `?debug&auto` plays the route of the body on (the snappy body's own where a level has one,
   `SNAPPY_OWN` in `levels/routes.ts`); in the review's tools `FEEL=snappy` (the classic body otherwise) and `ROUTES=snappy` (its own
   routes; the classic ones otherwise); in the suite the snappy body's reach and dead ends, `REACH=classic` for the classic body's (the
-  playbook's check). `game/frame.test.ts` walks the classic body on the classic routes; order 74 walked the snappy body on its own the
-  same way at the test's 46 screens (`apps/viking/tools/review/o74/walk.md`): never under a button, the camera's jolt for the pad at most
-  15.1 CSS px (the classic body's 12.5) where the test allows 24.
+  playbook's check). `game/frame.test.ts` walks the classic body on the classic routes, and since order 75 the snappy body on its own
+  (the camera's checks; order 74 had measured it by hand, `apps/viking/tools/review/o74/walk.md`): never under a button, the camera's
+  jolt for the pad at most 15.1 CSS px (the classic body's 12.5) where the test allows 24, and with either body no move up or down over
+  24 in a frame (`MOST` in `game/frame.ts`).
 - **The sounds, without a speaker** (order 70): `apps/viking/tools/hear.ts` renders what the real sound code asks of Web Audio and
   measures it (`o70/sounds.md`); `hear.test.ts` holds the loudest moments under clipping. It says how loud, long and high, not how it
   sounds.
@@ -1966,6 +1967,34 @@ no word in the game changed. What to know:
   floor drops under the jump, upright, 26 CSS px with either body (for Lars); the shield on his back drawn into a wall he drops beside
   (the shield's own drawing, line 2); the scripted players' taps at a mark turn the snappy body's facing step by step (theirs, not a
   person's).
+- **Unplayed**: none of it seen at speed or on a phone.
+
+## Order 75: what the walk left
+
+Order 75 (`orders/75-what-the-walk-left.md`; ADR 0059 amended; DESIGN's "Faces when they talk", "Frames, shadows and depth" item 6 and
+"In the hand" item 6; the signs a level in `apps/viking/tools/review/o75/signs.md`, every item done or not with its measures in
+`o75/after.md`). What order 74's walk named and could not mend within its rule, each small, for both bodies, each one line to undo. No
+number of either body, no box, no level, no rule of play and no word changed. What to know:
+- **A sign's words stay up** once it has begun to speak, though he runs on: 90 steps at least, 3.6 a character beyond 20, 240 at most
+  (`STAY`, `stayOf`, `lingering` and `standsClear` in `render/say.ts`; feel's `linger`; one line in `main.ts`'s `render`, after the
+  hint). They stay on the sign and go at once when their time is up; anything else that speaks takes the words at once (the next sign, a
+  boss, the shield given, a talk panel, a door, a card), and they go where the bar, the pad or the screen's foot would cover them (the
+  page never moves them for it). He is drawn in front of them if he jumps up into them. At a full run a sign's words were up under half a
+  second; along the snappy routes now 52 of 58 signs' words stay 1.5 s or more upright (the other six: a boss, the next sign or the card
+  took them, or the sign never spoke).
+- **The camera eases up or down no more than 24 CSS px a frame** (`MOST` in `game/frame.ts`, the pad's camera; `MOST=Infinity` undoes
+  it): upright at Holmenkollen the level's floor (its `floor`, which only the camera reads) drops for the one-tile gap at x 1296 and
+  rises past the gully the cannon throws him over, and the ease's first frame went 26 CSS px at 390 x 844 (30 at 430 x 932). Nowhere
+  else at 390 x 844 or 844 x 390 does the camera differ by a pixel; at the frame test's 46 screens also Akershus on its side with a notch
+  on the right (one frame of 24.9 with the snappy body). The camera still dips and comes back at that gap (the floor's own dip, a
+  level's, for Lars). `game/frame.test.ts` walks the snappy body too, on its own routes (the camera's checks), and holds both bodies to
+  24.
+- **A landing is the squash or the dip**, picked on its own step by his speed across (`across` in `motionFrame`, set in feel's `react`):
+  a standing landing showed a step of the squash and then the dip when he walked on (105 / 123 landings along the classic / snappy
+  routes); now the squash and then his run.
+- **The shield he carries is cut at a wall** as his cape is (`drawShieldOn` with the map, `inGround` and `shieldPixels` in
+  `game/shield.ts`): on his back dropping beside a wall it reached four pixels in (Vigelandsparken 17 / 18 steps, Bygdøy 28 snappy);
+  the ground under his feet is not cut, so the raised shield's foot rests in it as before. Where nothing reaches in it is drawn as before.
 - **Unplayed**: none of it seen at speed or on a phone.
 
 ## Known weak spots, as of order 16

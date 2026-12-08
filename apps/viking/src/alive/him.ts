@@ -190,6 +190,8 @@ export interface Motion extends HimState {
   braking: boolean;
   /** He has walked since he landed (his landing is a dip then, never the squash that stands his feet still). */
   walked: boolean;
+  /** On his landing's own step he was going the way he faces (order 75): that landing is the dip, else the squash, never both. */
+  across: boolean;
 }
 
 /** A landing from this high or more shows (the short hop, a stair or a dash's end show none); from `deep` it is a deep one. */
@@ -235,8 +237,10 @@ export function motionFrame(b: Body, s: Motion): Frame {
   const walking = s.walking && s.own * b.facing > 0;
   if (!s.reduced && s.drop >= LAND.least) {
     const deep = s.drop >= LAND.deep;
-    if (walking) {
-      if (s.landed < (deep ? DIP_STEPS.high : DIP_STEPS.low)) return (deep && s.landed < 2 ? MOTION.dipDeep : MOTION.dip)[k];
+    // Which of the two is picked on the landing's own step, by his speed across then (order 75): landing at a run, the dip while he runs
+    // on; landing standing, the squash until he walks, and then his run (it showed a step or two of the squash and then the dip).
+    if (s.across) {
+      if (walking && s.landed < (deep ? DIP_STEPS.high : DIP_STEPS.low)) return (deep && s.landed < 2 ? MOTION.dipDeep : MOTION.dip)[k];
     } else if (!s.walked && s.landed < (deep ? LAND_STEPS.high : LAND_STEPS.low)) return deep ? HIM.landDeep : HIM.land;
   }
   // The snappy body runs leaning, from its first step (a full run in two): no walk-up it has no time for, and no lean that comes and goes.

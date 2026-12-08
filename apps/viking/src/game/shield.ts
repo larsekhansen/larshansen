@@ -159,20 +159,38 @@ export function drawShieldFace(x: number, y: number, size = 12) {
 }
 
 /**
- * The shield on him: on his back while he walks; in front of him, edge on and tilted up, while he
- * raises it. `b` is where he is drawn, `facing` the way he faces, `up` from `shieldDrawn`.
+ * A world pixel inside solid ground: a solid tile of the map, not a ledge he jumps up through, nor a slope (as his cape asks it,
+ * `outOfWalls` in `alive/him.ts`, order 74).
  */
-export function drawShieldOn(b: { x: number; y: number }, facing: 1 | -1, up: number, sitting: boolean) {
+export function inGround(map: TileMap, x: number, y: number): boolean {
+  const c = Math.floor(x / TILE);
+  const r = Math.floor(y / TILE);
+  return c >= 0 && r >= 0 && c < map.cols && r < map.rows && map.isSolid(c, r) && !map.isOneWay(c, r) && map.rampAt(x) === null;
+}
+
+/**
+ * The shield's pixels as `drawShieldOn` draws them (world x, y and colour): on his back a disc eight across behind his shoulder; held up
+ * in front, edge on. For the cut at a wall (order 75) and for tools.
+ */
+export function shieldPixels(b: { x: number; y: number }, facing: 1 | -1, up: number, sitting: boolean): [number, number, string][] {
+  const out: [number, number, string][] = [];
   const x0 = Math.round(b.x);
   const y0 = Math.round(b.y) + (sitting ? 3 : 0);
+  const put = (x: number, y: number, w: number, h: number, c: string) => {
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push([x + i, y + j, c]);
+  };
   if (up <= 0) {
-    // On his back: a disc seen at a slant, behind his shoulder.
     const x = facing > 0 ? x0 - 4 : x0 + PLAYER.w - 4;
-    drawShieldFace(x, y0 + 2, 8);
-    return;
+    faceMap(8).forEach((row, yy) => [...row].forEach((ch, xx) => ch !== "." && out.push([x + xx, y0 + 2 + yy, INK_OF[ch]])));
+    return out;
   }
-  // Held up in front: the face seen edge on, five pixels thick, its top tilting out as it comes up; its boards lit at
-  // the top and shaded toward his feet, the rim's iron on its outer side lit along its upper half.
+  raised(x0, y0, facing, up, put);
+  return out;
+}
+
+/** The shield held up in front, edge on, five pixels thick, its top tilting out as it comes up (`drawShieldOn`), by rectangles. */
+function raised(x0: number, y0: number, facing: 1 | -1, up: number, put: (x: number, y: number, w: number, h: number, c: string) => void) {
+  // Its boards lit at the top and shaded toward his feet, the rim's iron on its outer side lit along its upper half.
   const h = Math.round(9 + 9 * up);
   const top = y0 + PLAYER.h - h + 1;
   const x = facing > 0 ? x0 + PLAYER.w - 1 : x0 - 4;
@@ -182,17 +200,45 @@ export function drawShieldOn(b: { x: number; y: number }, facing: 1 | -1, up: nu
     const band = Math.floor((i / h) * 4) % 2 === 0;
     const tone = i < h * 0.3 ? 2 : i > h * 0.75 ? 0 : 1;
     const face = band ? "qrR"[tone] : "kcC"[tone];
-    R(xx, top + i, 5, 1, INK_OF[face]);
-    R(facing > 0 ? xx + 4 : xx, top + i, 1, 1, INK_OF[i < h / 2 ? "I" : "i"]);
-    R(facing > 0 ? xx : xx + 4, top + i, 1, 1, INK_OF[band ? "q" : "k"]);
+    put(xx, top + i, 5, 1, INK_OF[face]);
+    put(facing > 0 ? xx + 4 : xx, top + i, 1, 1, INK_OF[i < h / 2 ? "I" : "i"]);
+    put(facing > 0 ? xx : xx + 4, top + i, 1, 1, INK_OF[band ? "q" : "k"]);
   }
   // The iron boss, in the middle of its face, its glint on the side the light comes from.
   const mid = top + Math.floor(h / 2);
   const bx = facing > 0 ? x + 4 + Math.round(up) : x - 1 - Math.round(up);
-  R(bx, mid - 1, 2, 3, METAL.lampPost);
-  R(bx, mid - 1, 1, 1, INK_OF.B);
+  put(bx, mid - 1, 2, 3, METAL.lampPost);
+  put(bx, mid - 1, 1, 1, INK_OF.B);
   // A glint along its rim once it is up.
-  if (up >= 1 && !view.reduced) R(facing > 0 ? x + 4 : x, top + 1, 1, 3, mix(PALETTE.iron, WHITE, 0.5));
+  if (up >= 1 && !view.reduced) put(facing > 0 ? x + 4 : x, top + 1, 1, 3, mix(PALETTE.iron, WHITE, 0.5));
+}
+
+/**
+ * The shield on him: on his back while he walks; in front of him, edge on and tilted up, while he
+ * raises it. `b` is where he is drawn, `facing` the way he faces, `up` from `shieldDrawn`. Given the map (order 75), what of it lies
+ * outside his box and inside solid ground is not drawn, as his cape is not (`outOfWalls`): dropping down beside a wall the shield on
+ * his back reached four pixels into it (order 74 found it). The ground under his feet is not cut: the raised shield's foot rests a pixel
+ * into it, as it always has. Where nothing reaches in, it is drawn as before.
+ */
+export function drawShieldOn(b: { x: number; y: number }, facing: 1 | -1, up: number, sitting: boolean, map?: TileMap) {
+  const x0 = Math.round(b.x);
+  const y0 = Math.round(b.y) + (sitting ? 3 : 0);
+  if (map) {
+    const by = Math.round(b.y);
+    const cut = (x: number, y: number) => (x < x0 || x >= x0 + PLAYER.w || y < by) && y < by + PLAYER.h && inGround(map, x, y);
+    const px = shieldPixels(b, facing, up, sitting);
+    if (px.some(([x, y]) => cut(x, y))) {
+      for (const [x, y, c] of px) if (!cut(x, y)) R(x, y, 1, 1, c);
+      return;
+    }
+  }
+  if (up <= 0) {
+    // On his back: a disc seen at a slant, behind his shoulder.
+    const x = facing > 0 ? x0 - 4 : x0 + PLAYER.w - 4;
+    drawShieldFace(x, y0 + 2, 8);
+    return;
+  }
+  raised(x0, y0, facing, up, R);
 }
 
 /**
