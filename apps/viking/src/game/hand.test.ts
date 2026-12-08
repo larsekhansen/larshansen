@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { CLASSIC, PLAYER, type Feel } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import type { Input } from "@larshansen/pixelkit/input";
@@ -196,6 +197,19 @@ describe("from the hand to the body (order 72)", () => {
     // Let go before the wait ended: a short hop, as a buffered tap is.
     expect(afterWait(SNAPPY, 2, true).vy).toBeCloseTo(-SNAPPY.jump.speed * SNAPPY.jump.cut + SNAPPY.jump.gravityUp, 6);
     expect([0, 1, 6].map((b) => afterWait(CLASSIC, b).jumped)).toEqual([false, false, false]);
+  });
+
+  test("the arrival from the front page (order 74): a jump pressed as the helmet comes down is kept for his first step, as at a door", () => {
+    // The page holds him 70 steps as the helmet drops onto him (`frozen` in `main.ts`); since order 74 the keeper is told on those steps
+    // as on a door's (order 72 had left it, for ten bytes of the first script), so the same seven steps before the end are kept. The
+    // keeper is the door's, held above; here the page's own wiring, read from its source (`main.ts` needs a browser).
+    const main = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
+    expect(main).toMatch(/if \(state\.mode !== "play" \|\| frozen\(\)\) feelFile\?\.keeper\.held\(input\.pressed\("jump"\), body\(\)\);/);
+    expect(main).toMatch(/const held = frozen\(\) \|\|/);
+    expect(main).toMatch(/const kept = !held && !!feelFile\?\.keeper\.take\(\);/);
+    const keeper = createKeeper();
+    for (let s = 70; s > 0; s--) keeper.held(s === 3, SNAPPY);
+    expect(keeper.take()).toBe(true);
   });
 
   for (const feel of [CLASSIC, SNAPPY])

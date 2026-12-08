@@ -1,8 +1,9 @@
 // Him, drawn as frames: the kit's since order 36 (`packages/pixelkit/src/him.ts`), so the maze draws the same man.
 export * from "@larshansen/pixelkit/him";
 import { frame, type Frame, type Piece } from "@larshansen/pixelkit/frames";
-import { HIM, HIM_INK, LAND_STEPS, STRIDE, type HimState } from "@larshansen/pixelkit/him";
+import { HIM, HIM_INK, LAND_STEPS, STRIDE, dressed as kitDressed, type HimState } from "@larshansen/pixelkit/him";
 import type { Body } from "@larshansen/pixelkit/physics";
+import { PLAYER } from "@larshansen/pixelkit/config";
 
 // Him in motion (order 73): the poses the kit's sheet has no frame for, and when each shows, for the viking page alone. The kit's
 // table (`HIM`) is the maze's man and stays as it is (ADR 0056); the front page has its own person. His box (10 x 14), his hit box and
@@ -82,6 +83,82 @@ export const MOTION = {
 
 /** Every frame of the table, with its name (for the sheet and the tests). */
 export const MOTION_FRAMES: Frame[] = Object.values(MOTION).flat();
+
+// --- What of him reaches into a wall (order 74) ------------------------------------------------------------------------------------
+
+/**
+ * His frame without what of it, outside his box, would be drawn inside solid ground (`solid`, world pixels): the cape streaming up
+ * behind him as he drops down a shaft by a wall, the pompom or a raised arm under a ceiling. His box is the rules' and is never in it
+ * (only a foot on a slope's last pixel, inside his box, which is left); what reaches out of it is drawn as far as the wall, as a cape
+ * pressed against it is. The frame drawn at world (`ox`, `oy`), its top left, facing `facing`. The same frame when nothing reaches in.
+ */
+export function outOfWalls(f: Frame, facing: number, ox: number, oy: number, solid: (x: number, y: number) => boolean): Frame {
+  const out = (c: number, r: number) => (c < 0 || c >= PLAYER.w || r < 0 || r >= PLAYER.h) && solid(ox + c, oy + r);
+  const r = f.runs;
+  let any = false;
+  for (let i = 0; i < r.length && !any; i += 4)
+    for (let k = 0; k < r[i + 2]; k++) {
+      const c = facing > 0 ? r[i] + k : PLAYER.w - 1 - r[i] - k;
+      if (out(c, r[i + 1])) {
+        any = true;
+        break;
+      }
+    }
+  if (!any) return f;
+  // Each run cut where it goes into the wall, as runs of the pixels left (drawn the same way, mirrored by the page as before).
+  const runs: number[] = [];
+  for (let i = 0; i < r.length; i += 4) {
+    let start = -1;
+    for (let k = 0; k <= r[i + 2]; k++) {
+      const keep = k < r[i + 2] && !out(facing > 0 ? r[i] + k : PLAYER.w - 1 - r[i] - k, r[i + 1]);
+      if (keep && start < 0) start = k;
+      else if (!keep && start >= 0) {
+        runs.push(r[i] + start, r[i + 1], k - start, r[i + 3]);
+        start = -1;
+      }
+    }
+  }
+  return { ...f, runs: Int16Array.from(runs) };
+}
+
+// --- His look with the gold feather (order 74) -------------------------------------------------------------------------------------
+
+/**
+ * The ink of a frame's pompom: of its white inks (the pompom's `W` and the knit's `P` are the same white, each its own ink), the one
+ * drawn highest, for the pompom sits on his helmet and the knit's band across his yoke under his face, in every pose.
+ */
+export function pompomInk(f: Frame): number {
+  let best = -1;
+  let top = Infinity;
+  for (let i = 0; i < f.runs.length; i += 4)
+    if (f.ink[f.runs[i + 3]] === HIM_INK.W && f.runs[i + 1] < top) {
+      top = f.runs[i + 1];
+      best = f.runs[i + 3];
+    }
+  return best;
+}
+
+const gilt = new Map<string, Map<Frame, Frame>>();
+/**
+ * A frame in his look (the kit's `dressed`: the helmet gold for a finished run, dimmed for the phase), with the gold feather's pompom
+ * gold and the knit's white kept. The kit recolours by colour, so its gold pompom turned his knit gold too (order 73 found it; the
+ * knit has been the pompom's white since order 48): here the pompom's ink alone takes the gold. Without the feather, the kit's own.
+ */
+export function dressed(f: Frame, phase: string, gold: boolean, pompom?: string): Frame {
+  if (!pompom) return kitDressed(f, phase, gold);
+  const key = `${phase}${gold ? "g" : ""}${pompom}`;
+  let m = gilt.get(key);
+  if (!m) gilt.set(key, (m = new Map()));
+  let d = m.get(f);
+  if (!d) {
+    const all = kitDressed(f, phase, gold, pompom);
+    const plain = kitDressed(f, phase, gold);
+    const top = pompomInk(f);
+    d = { ...all, ink: all.ink.map((c, i) => (f.ink[i] === HIM_INK.W && i !== top ? plain.ink[i] : c)) };
+    m.set(f, d);
+  }
+  return d;
+}
 /** Both tables as one, for his sheet on the page of every figure (`HIM_ROWS` names its rows). */
 export const SHEET = { ...HIM, ...MOTION };
 

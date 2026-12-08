@@ -14,6 +14,7 @@ import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
 import { HOLD, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, strideSteps } from "./feel";
+import { LEAST_STEPS } from "../alive/him";
 import { CLASSIC } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { afterStep } from "@larshansen/pixelkit/scene";
@@ -545,4 +546,57 @@ describe("footsteps by his own walking (order 73)", () => {
       expect(heard.filter((s) => s > 30)).toEqual([]);
     }
   });
+});
+
+describe("the snappy game walked (order 74)", () => {
+  const ownRoute = (id: string, feel: typeof SNAPPY) => (feel === SNAPPY ? ROUTES.SNAPPY_OWN[id] : undefined) ?? routeOf(id);
+  /** A level's route with feel attached as the page attaches it: each step's frame, whether he rode, and the voices asked. */
+  async function walk(id: string, feel: typeof SNAPPY) {
+    const def = await loadLevel(id);
+    const p = newPlay(def, { feel, ...optsFor(def) });
+    const pilot = autopilot(ownRoute(id, feel));
+    let voices: string[] = [];
+    const names = new Map<unknown, string>(Object.entries(VOICES).map(([n, v]) => [v, n]));
+    const fe = createFeel({ sfx: { voice: (v) => void voices.push(names.get(v) ?? "parts") } });
+    fe.reset(p);
+    const out: { pose: string; riding: boolean; voices: string[]; s: number }[] = [];
+    for (let s = 1; s < 60 * 400 && p.runeAt === null; s++) {
+      const keys = pilot(p);
+      if (!keys) break;
+      voices = [];
+      fe.before(p, s);
+      fe.react(p, stepPlay(p, keys));
+      fe.step(p, s);
+      out.push({ s, pose: fe.pose(p, p.riding ? { ...p.body, y: p.body.y + 3 } : p.body, 0).name, riding: p.riding, voices });
+    }
+    return out;
+  }
+
+  test(`the sledge's lean is held: a lean changes only after the slope has been another for ${LEAST_STEPS} steps, with either body`, async () => {
+    for (const feel of [CLASSIC, SNAPPY]) {
+      const steps = await walk("korketrekkeren", feel);
+      const ride = steps.filter((r) => r.riding);
+      expect(ride.length, feel.name).toBeGreaterThan(500);
+      // Every run of one lean while he rides, but the last (cut by his getting off), lasts LEAST_STEPS steps or more.
+      const runs: number[] = [];
+      for (let i = 0; i < ride.length; ) {
+        let k = i;
+        while (k < ride.length && ride[k].pose === ride[i].pose && ride[k].s - ride[i].s === k - i) k++;
+        if (k < ride.length) runs.push(k - i);
+        i = k;
+      }
+      expect(runs.length, feel.name).toBeGreaterThan(3);
+      expect(runs.filter((n) => n < LEAST_STEPS), feel.name).toEqual([]);
+    }
+  });
+
+  test("two of Bjørvika's hooks turning at their landings in step ding-dong once, and clunk once: no voice twice on one step of its route", async () => {
+    // (Order 74 found it along every route with `tools/hear.ts`: the hooks the only voice asked twice on one step.)
+    for (const feel of [CLASSIC, SNAPPY]) {
+      const steps = await walk("bjorvika", feel);
+      const twice = steps.filter((r) => new Set(r.voices).size < r.voices.length).map((r) => `${r.s}: ${r.voices.join(" ")}`);
+      expect(twice, feel.name).toEqual([]);
+      expect(steps.filter((r) => r.voices.includes("leave")).length, feel.name).toBeGreaterThan(10);
+    }
+  }, 20_000);
 });

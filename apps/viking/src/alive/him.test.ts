@@ -4,7 +4,9 @@ import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { view } from "@larshansen/pixelkit/paint";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { ICE } from "@larshansen/pixelkit/surface";
-import { HIM, HIM_INK, LAND, LEAST_STEPS, MARGIN, MOTION, MOTION_FRAMES, STRIDE, strideFrame } from "./him";
+import { ALL_FRAMES, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAST_STEPS, MARGIN, MOTION, MOTION_FRAMES, STRIDE, dressed, outOfWalls, pompomInk, strideFrame } from "./him";
+import { dressed as kitDressed } from "@larshansen/pixelkit/him";
+import { shadowOn } from "./shadows";
 import { pixels, type Frame } from "./frames";
 import { createFeel, strideSteps } from "../render/feel";
 import { newPlay, stepPlay, type Play, type PlayIntent } from "../game/play";
@@ -271,6 +273,102 @@ describe("his frames in motion (order 73)", () => {
     for (const [a, b] of was) {
       const [x, y] = [cost(a), cost(b)];
       for (let k = 0; k < 3; k++) expect(y[k] - x[k]).toBeLessThanOrEqual(12);
+    }
+  });
+});
+
+describe("him, walked with the snappy body (order 74)", () => {
+  const WHITE = HIM_INK.W;
+  test("with the gold feather the pompom is gold and the knit keeps its white, in every frame of both tables and every phase", () => {
+    for (const f of [...ALL_FRAMES, ...MOTION_FRAMES])
+      for (const phase of ["day", "evening", "twilight", "night"]) {
+        const plain = dressed(f, phase, false);
+        const gilt = dressed(f, phase, false, GOLD_POMPOM);
+        const top = pompomInk(f);
+        // The pompom is one pixel on his helmet, the knit a zigzag across his yoke under his face (two pixels to six): each its own ink.
+        let pompom = 0;
+        let knit = 0;
+        for (let i = 0; i < f.runs.length; i += 4) {
+          if (f.ink[f.runs[i + 3]] !== WHITE) continue;
+          if (f.runs[i + 3] === top) pompom += f.runs[i + 2];
+          else knit += f.runs[i + 2];
+        }
+        expect({ name: f.name, pompom }).toEqual({ name: f.name, pompom: 1 });
+        expect(knit, f.name).toBeGreaterThanOrEqual(2);
+        gilt.ink.forEach((c, i) => {
+          if (f.ink[i] === WHITE) expect(c, `${f.name} ${phase}`).toBe(i === top ? dressed(f, phase, false, GOLD_POMPOM).ink[top] : plain.ink[i]);
+        });
+        expect(gilt.ink[top], f.name).not.toBe(plain.ink[top]);
+        // Without the feather, the kit's own look, as before.
+        expect(plain).toBe(kitDressed(f, phase, false));
+      }
+  });
+
+  test("what of him reaches out of his box into a wall is not drawn: dropping down by a wall, the cape stops at it", () => {
+    // His back to the tower's right wall (cols 100 to 104, from row 8 down), in the air beside it, falling straight down.
+    const solid = (x: number, y: number) => {
+      const c = Math.floor(x / TILE);
+      const r = Math.floor(y / TILE);
+      return r >= 14 || (c >= 100 && c < 105 && r >= 8);
+    };
+    for (const feel of BODIES) {
+      const p = on(feel, 105 * TILE + PLAYER.w / 2 + 0.3, 6 * TILE);
+      p.body.onGround = false;
+      let reached = 0;
+      for (const s of steps(p, 40, () => IDLE)) {
+        if (s.g) break;
+        const ox = Math.round(s.x);
+        const oy = Math.round(s.y);
+        const inWall = (f: Frame) => {
+          let n = 0;
+          pixels(f, 1, PLAYER.w, (c, r) => void (solid(ox + c, oy + r) && n++));
+          return n;
+        };
+        reached += inWall(s.f);
+        const drawn = outOfWalls(s.f, 1, ox, oy, solid);
+        expect(inWall(drawn), s.f.name).toBe(0);
+        // Nothing else of him is lost: every pixel not in the wall is drawn.
+        let kept = 0;
+        pixels(s.f, 1, PLAYER.w, (c, r) => void (!solid(ox + c, oy + r) && kept++));
+        let left = 0;
+        pixels(drawn, 1, PLAYER.w, () => void left++);
+        expect(left).toBe(kept);
+      }
+      // The fall's cape and arm did reach into it (order 73's poses stream out of his box): the test is not empty.
+      expect(reached, feel.name).toBeGreaterThan(0);
+    }
+    // Facing left, the frame mirrored about his box, the same.
+    const f = MOTION.fallUp;
+    const right = (x: number) => x >= 20;
+    const drawn = outOfWalls(f, -1, 10, 0, (x) => right(x));
+    pixels(drawn, -1, PLAYER.w, (c) => expect(right(10 + c)).toBe(false));
+    expect(outOfWalls(f, 1, 50, 0, () => false)).toBe(f);
+  });
+});
+
+describe("his shadow at a ledge's edge (order 74)", () => {
+  test("on the ground with his middle past a ledge's edge, his shadow is on the ledge under his feet, cut at the edge; elsewhere under his middle", () => {
+    // Running right off the two-tile step (cols 60 to 69, its top at 192), with either body.
+    for (const feel of BODIES) {
+      const p = on(feel, 66 * TILE, 12 * TILE);
+      const edge = 70 * TILE;
+      let cut = 0;
+      const feelOf = createFeel({ sfx: { voice: () => undefined } });
+      feelOf.reset(p);
+      for (let s = 1; s <= 120; s++) {
+        feelOf.before(p, s);
+        feelOf.react(p, stepPlay(p, I({ right: true })));
+        feelOf.step(p, s);
+        const b = p.body;
+        const on = shadowOn(p, b, 1);
+        const past = b.onGround && b.y + PLAYER.h === 12 * TILE && b.x + PLAYER.w / 2 > edge;
+        if (past) {
+          cut++;
+          expect(on).toEqual({ y: 12 * TILE, x0: Math.floor(b.x), x1: edge });
+        } else expect(on, `${feel.name} step ${s}`).toBeNull();
+      }
+      // The steps to the edge with his middle over the drop: one or two at a run (the classic body's 1.6 px a step, the snappy body's 2).
+      expect(cut, feel.name).toBeGreaterThan(0);
     }
   });
 });
