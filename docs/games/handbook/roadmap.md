@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 8 December 2026: order 74 reviewed, merged and live (PR #122).
+As of 8 December 2026: order 74 reviewed, merged and live (PR #122); order 75 (what the walk left) built on branch `walk-left`, waiting for the planner's review.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -10,14 +10,23 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 8 December 2026 |
 | Last live | Order 74, the snappy game walked, PR #122 (reviewed and merged on 8 December); before it orders 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Nothing |
+| Built, waiting for review | Order 75, what the walk left, on branch `walk-left` |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 45 % used when order 74 was reviewed on 8 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Order 75, what the walk left (`orders/75-what-the-walk-left.md`; branch `walk-left`, not pushed; built on 8 December, waiting for the
+planner's review; `apps/viking/tools/review/o75/after.md` and `signs.md`). What order 74's walk named and could not mend within its rule,
+each for both bodies and one line to undo: a sign's words stay up once it has spoken, though he runs on (1.5 to 4 s by their length, on
+the sign; anything else that speaks takes them at once, and they go where the bar, the pad or the screen's foot would cover them); the
+camera eases up or down no more than 24 CSS px a frame (upright at Holmenkollen the level's floor drops for a one-tile gap and rises past
+the gully, 26 to 30 before; the camera's dip there is the level's floor and is left for Lars) and `game/frame.test.ts` walks the snappy
+body too; a landing is the squash or the dip, picked on its own step by his speed across; the shield he carries is cut at a wall as his
+cape is. No number of either body, no box, level, rule of play or word changed. Measures: the four suites green (693 viking tests), tsc and the
+build clean, the first script 56,691 bytes (72 more), the front page 28 of 28, every run file and the maze's runs as before with both
+bodies, the suite 4.6 s more. "Next" had no line this order closes. Commits: 8ffbb8f, 7d87e33, 0c80128 and the hand-back's last.
 
 ## Next
 
