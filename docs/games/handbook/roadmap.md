@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 8 December 2026: order 72 reviewed, merged and live (PR #120); order 73 built on branch `in-motion`, waiting for the planner's review.
+As of 8 December 2026: order 73 reviewed, merged and live (PR #121).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,21 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 8 December 2026 |
-| Last live | Order 72, snappy, the rest, PR #120 (reviewed and merged on 7 December); before it orders 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 73, him in motion, on branch `in-motion` |
+| Last live | Order 73, him in motion, PR #121 (reviewed and merged on 8 December); before it orders 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 38 % used when order 72 was reviewed on 7 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
+| Weekly allowance | About 41 % used when order 73 was reviewed on 8 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. No new round above 70 %, nothing heavy at 80 % |
 | Paused? | No |
 
 ## In flight
 
-Order 73, him in motion (`orders/73-him-in-motion.md`; branch `in-motion`, not pushed; `apps/viking/tools/review/o73/before.md` and
-`after.md`): built, waiting for the planner's review. How he looks while he moves, for the snappy body's pace (Lars, 7 December) and more
-detail on the character (28 November): the viking page's own poses beside the kit's table, which stays the maze's man (`alive/him.ts`:
-`MOTION`, `motionFrame`): the snappy body leaning into its run, a skid at a stop or a turn at a run, a stretch going up, the fall with arms
-and cape up, the feather's jump, a landing at a run on the run's own legs, the dash low and long, a crouch on the inrun, each picked by
-the body's own numbers so one drawing serves both bodies; footsteps by his own walking, none on the sledge or the inrun (item 3). No number
-of either body, no box, level, rule of play or word changed; the front page and the maze as they were. What it left: `o73/after.md`.
+Nothing.
 
 ## Next
 
