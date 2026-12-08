@@ -10,6 +10,21 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 75: what the walk left
+
+Order 75, what the walk left (`orders/75-what-the-walk-left.md`; branch `walk-left`, not pushed; built on 8 December, waiting for the
+planner's review; `apps/viking/tools/review/o75/after.md` and `signs.md`). What order 74's walk named and could not mend within its rule,
+each for both bodies and one line to undo: a sign's words stay up once it has spoken, though he runs on (1.5 to 4 s by their length, on
+the sign; anything else that speaks takes them at once, and they go where the bar, the pad or the screen's foot would cover them); the
+camera eases up or down no more than 24 CSS px a frame (upright at Holmenkollen the level's floor drops for a one-tile gap and rises past
+the gully, 26 to 30 before; the camera's dip there is the level's floor and is left for Lars) and `game/frame.test.ts` walks the snappy
+body too; a landing is the squash or the dip, picked on its own step by his speed across; the shield he carries is cut at a wall as his
+cape is. No number of either body, no box, level, rule of play or word changed. Measures: the four suites green (693 viking tests), tsc and the
+build clean, the first script 56,691 bytes (72 more), the front page 28 of 28, every run file and the maze's runs as before with both
+bodies, the suite 4.6 s more. "Next" had no line this order closes. Commits: 8ffbb8f, 7d87e33, 0c80128 and the hand-back's last.
+
+What it left: `apps/viking/tools/review/o75/after.md`; the open things are in the roadmap's "Next".
+
 ## Order 74: the snappy game, walked
 
 Order 74, the snappy game walked (`orders/74-the-snappy-game-walked.md`; branch `snappy-walked`, not pushed; waiting for the planner's
