@@ -1,0 +1,123 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { ctx, target, view } from "@larshansen/pixelkit/paint";
+import { ROLES } from "@larshansen/pixelkit/palette";
+import type { Enemy, Shot } from "../game/enemies";
+import type { Play } from "../game/play";
+import { noPage } from "../render/sprite";
+import { STRUCK_STEPS, shotsOf, struck } from "../render/dusk";
+import { DEATH, drawBreak, squashed, struckOf, type Broken, type Shape } from "./death";
+import { TURN, clock, noteTurns, parts } from "./parts";
+
+// Order 76: them in motion. A beaten enemy goes out its kind's own way in the hit's two steps, in the calm outline; an enemy turning
+// is drawn narrowed for two steps, its old facing then its new; a thrown thing that strikes him is drawn on the hit's steps. Drawing
+// only, and nothing new moves with reduced motion (`apps/viking/tools/review/o76/after.md`).
+
+type Rect = { x: number; y: number; w: number; h: number; c: string };
+/** What a drawing paints, and the rims it asked `outlined` for (no page: `noPage.outline` is told). */
+function drawn(draw: () => void): { rects: Rect[]; rims: string[] } {
+  const rects: Rect[] = [];
+  const rims: string[] = [];
+  const rec = { fillStyle: "", globalAlpha: 1, fillRect: (x: number, y: number, w: number, h: number) => void rects.push({ x, y, w, h, c: rec.fillStyle }) };
+  const was = ctx();
+  const outline = noPage.outline;
+  // With no page (another file's stand-in document put aside for the while), `outlined` hands each shape and its rim to `noPage`.
+  const g = globalThis as Record<string, unknown>;
+  const doc = g.document;
+  delete g.document;
+  noPage.outline = (d, rim) => (rims.push(rim), d());
+  target(rec as unknown as CanvasRenderingContext2D);
+  try {
+    draw();
+  } finally {
+    target(was);
+    noPage.outline = outline;
+    if (doc !== undefined) g.document = doc;
+  }
+  return { rects, rims };
+}
+const extent = (rs: Rect[]) => ({ x0: Math.min(...rs.map((r) => r.x)), x1: Math.max(...rs.map((r) => r.x + r.w)), y0: Math.min(...rs.map((r) => r.y)), y1: Math.max(...rs.map((r) => r.y + r.h)) });
+
+/** A body 10 wide and 8 tall, its feet at y 100: rows of one colour. */
+const BODY: Shape = { r: Array.from({ length: 8 }, (_, i) => [0, 92 + i, 10, 1]).flat(), c: Array(8).fill("#884466") };
+const broken = (struck: Broken["struck"]): Broken => ({ glammed: BODY, natural: [BODY, BODY], marks: null, leave: "run", away: 1, struck });
+
+afterEach(() => {
+  view.reduced = false;
+});
+
+describe("a stomp the kind's own (order 76)", () => {
+  test("squashed, its feet where they were: a pixel lower on the step he lands, three fifths of its height on the next, wider", () => {
+    const first = extent(drawn(() => drawBreak(broken("body"), 0, false)).rects);
+    const next = extent(drawn(() => drawBreak(broken("body"), 1, false)).rects);
+    expect([first.y0, first.y1]).toEqual([93, 100]);
+    expect([next.y0, next.y1]).toEqual([95, 100]);
+    expect(next.x1 - next.x0).toBeGreaterThan(10);
+  });
+
+  test("its hit's two steps are in the calm outline (they had none), with reduced motion too", () => {
+    for (const age of [0, 1]) expect(drawn(() => drawBreak(broken("body"), age, false)).rims).toEqual([ROLES.calm]);
+    expect(drawn(() => drawBreak(broken("body"), 0, true)).rims).toEqual([ROLES.calm]);
+    expect(DEATH.fold).toBe(2);
+  });
+
+  test("a bird loses five feathers, gone by step 24; a machine is dented, its wheels as they were, its bits gone by step 20; none with reduced motion", () => {
+    const loose = (b: Broken, age: number, reduced = false) => drawn(() => drawBreak(b, age, reduced)).rects.filter((r) => r.w * r.h <= 2 && r.y < 92).length;
+    expect(loose(broken("bird"), 6)).toBe(5);
+    expect(loose(broken("bird"), 24)).toBe(0);
+    expect(loose(broken("bird"), 6, true)).toBe(0);
+    expect(loose(broken("machine"), 6)).toBe(3);
+    expect(loose(broken("machine"), 20)).toBe(0);
+    // The dent: its top half pressed down, the middle third deeper; its bottom half as it was.
+    const dent = squashed(BODY, 0.6, "machine");
+    const rows = (x: number) => dent.r.filter((_, i) => i % 4 === 0).map((_, k) => dent.r.slice(k * 4, k * 4 + 4)).filter(([rx, , w]) => rx <= x && x < rx + w).map(([, y]) => y);
+    expect(Math.min(...rows(5))).toBe(Math.min(...rows(0)) + 1);
+    expect(Math.max(...rows(0))).toBe(99);
+    expect(struckOf("pigeon")).toBe("bird");
+    expect(struckOf("scooter")).toBe("machine");
+    expect(struckOf("fox")).toBe("body");
+  });
+});
+
+describe("a turn (order 76)", () => {
+  const enemy = (): Enemy => ({ def: { kind: "walker", look: "rat", c: 0, r: 0 }, home: 100, x: 100, y: 100, prevY: 100, dir: 1, w: 10, h: 8, alive: true, beatenAt: null, thrownAt: -999 });
+  const width = (e: Enemy) => {
+    const { rects } = drawn(() => parts(e, 12, true)(0, -4, 12, 4, "#000000"));
+    return extent(rects);
+  };
+  test("narrowed on the step its facing changes and the next, about its middle; as before from the third, and with reduced motion", () => {
+    const e = enemy();
+    noteTurns([e], 10);
+    clock.t = 11;
+    expect(width(e).x1 - width(e).x0).toBe(12);
+    e.dir = -1;
+    noteTurns([e], 11);
+    const at = (t: number) => ((clock.t = t), width(e));
+    expect(TURN).toEqual([0.6, 0.6]);
+    expect(at(11).x1 - at(11).x0).toBeLessThan(10);
+    expect(at(12).x1 - at(12).x0).toBeLessThan(10);
+    expect(at(13).x1 - at(13).x0).toBe(12);
+    view.reduced = true;
+    expect(at(11).x1 - at(11).x0).toBe(12);
+  });
+  test("a look drawn face on turns in a step, as before", () => {
+    const e = { ...enemy(), def: { kind: "flyer" as const, look: "owl", c: 0, r: 0 } };
+    noteTurns([e], 10);
+    e.dir = -1;
+    noteTurns([e], 11);
+    clock.t = 11;
+    expect(width(e).x1 - width(e).x0).toBe(12);
+  });
+});
+
+describe("what struck him (order 76)", () => {
+  test("is drawn on the hit's step and the two after, then gone", () => {
+    const shot: Shot = { x: 10, y: 10, vx: 1, vy: 0, born: 0, by: 0 };
+    const p = { t: 50, shots: [] as Shot[] } as unknown as Play;
+    struck.s = shot;
+    struck.at = 50;
+    expect(STRUCK_STEPS).toBe(3);
+    const seen = [50, 51, 52, 53].map((t) => ((p.t = t), shotsOf(p).length));
+    struck.s = null;
+    expect(seen).toEqual([1, 1, 1, 0]);
+  });
+});
