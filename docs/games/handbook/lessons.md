@@ -847,6 +847,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   runs).*
 - **Count what the player did apart from what the drawing did** (order 73): "poses under three steps" doubled at first, nearly all a
   landing or a skid cut by the route's own next jump, which reads as a crouch before it. *A census of short poses must say what cut each.*
+- **A pose that leaves his box must ask what is there** (order 74): order 73's fall streams the cape two pixels out of his box, and
+  dropping down a shaft by a wall it was drawn in the wall for seven steps; a shadow cast under his middle fell on the ground below him
+  while he stood at a ledge's edge (205 steps of Slottet's snappy route, which waits at one). Neither shows in a strip on a made-up level with
+  no walls. *Draw what reaches out of the box only where the world leaves room (`outOfWalls`), cast what stands on something on what it
+  stands on, and look for both along every route with the map's tiles (`o74/bin/walk74.ts`).*
+- **Count before looking** (order 74): a step-by-step census of every route with each body (his frame, every sound, his pixels against
+  the tiles, his shadow's ground, the camera at the phone's sizes, what answers him) named every fault of the walk in a minute, each with
+  its step; the strips then showed each at the step named. Hundreds of strips looked at by eye first would have missed a two-step shadow
+  and a doubled ding-dong. *A sound asked once a thing doubles where two things are in step (Bjørvika's hooks; order 71 had made a raft's
+  parts one): ask a voice once a step.*
 
 ## What worked and should be kept
 
