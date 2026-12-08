@@ -20,7 +20,7 @@ import { HEARTS, runeFree, type Events, type Play } from "../game/play";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
 import { LOOKS, drawCheese, drawSkilling } from "./pickups";
-import { DEEP_FALL, LEAST_STEPS, MARGIN, TOP_SPEED, dressed, motionFrame } from "../alive/him";
+import { DEEP_FALL, LEAST_STEPS, MARGIN, TOP_SPEED, dressed, motionFrame, outOfWalls } from "../alive/him";
 import { pixels, type Frame } from "../alive/frames";
 import { shadows } from "../alive/shadows";
 import { BREAK, drawBreak, type Broken } from "../alive/death";
@@ -510,7 +510,7 @@ export function createFeel(host: Host) {
    * the feather's jump, of a jump and of a dash's end; the belt under him; whether he walked since he landed.
    */
   function still() {
-    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, ran: 0, braked: -99 };
+    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, ran: 0, braked: -99, lean: 0, leanTo: 0, leanFor: 0 };
   }
 
   /** The hearts the header shows: while they fill one by one, fewer than he has. */
@@ -617,7 +617,8 @@ export function createFeel(host: Host) {
       dashing: !!p.dash,
       shield: (p.shield?.raise ?? 0) > 0 && b.onGround,
       seated: !!p.sitting || p.riding,
-      slope: his.slope,
+      // The sledge's lean, held steady (order 74): 1 back, -1 forward, 0 upright, as `motionFrame` reads a slope.
+      slope: his.lean,
       thrown: !b.onGround && now - his.hurtAt < 60 && !!b.launched,
       entering: now - his.ruled > 1 && his.moved,
       reduced: view.reduced,
@@ -929,6 +930,12 @@ export function createFeel(host: Host) {
       his.moved = Math.abs(bd.x - his.x) > 0.05;
       const dx = Math.abs(bd.x - his.x);
       if (dx > 0.2) his.slope = his.slope * 0.8 + 0.2 * ((bd.y - his.y) / dx);
+      // The lean the slope asks for on the sledge (back down a slope, forward up one, upright between), held until the slope has asked
+      // for another `LEAST_STEPS` steps running (order 74: where the run's slope changes for a step or two it flickered pose to pose).
+      const lean = his.slope > 0.3 ? 1 : his.slope < -0.3 ? -1 : 0;
+      if (lean === his.lean) his.leanFor = 0;
+      else if (lean !== his.leanTo) (his.leanTo = lean), (his.leanFor = 1);
+      else if (++his.leanFor >= LEAST_STEPS) (his.lean = lean), (his.leanFor = 0);
       his.x = bd.x;
       his.y = bd.y;
       // What answers him in the level (order 54, `alive/answers.ts`): what this step did to each, read from the play, never written.
@@ -1026,13 +1033,15 @@ export function createFeel(host: Host) {
           const span = Math.hypot(d.to.x - d.from.x, d.to.y - d.from.y);
           const k = (s: number) => (1 - Math.cos((2 * Math.PI * (s + (d.offset ?? 0))) / d.period)) / 2;
           const landed = (s: number) => Math.min(k(s), 1 - k(s)) * span <= 4;
+          // (Two hooks in step, at Bjørvika, turn at their landings on the same step: one sound for the pair, as for a raft's parts.
+          // Order 74: each asked its own, the ding-dong twice as loud.)
           if (landed(t) && !landed(t - 1)) {
-            voice("arrive");
+            clunk = true;
             spark(a.x + 1, a.y + 2, 0, -0.2, 12, DUST);
             spark(a.x + d.w - 2, a.y + 2, 0, -0.2, 12, DUST);
           }
           const half = (s: number) => Math.floor(((s + (d.offset ?? 0)) * 2) / d.period);
-          if (half(t) !== half(t - 1)) voice("leave");
+          if (half(t) !== half(t - 1)) dingDong = true;
           continue;
         }
         // Only what stops on its way: a lift at its ends, a train at its platforms. Whether it stands is asked of its own
@@ -1389,7 +1398,10 @@ export function createFeel(host: Host) {
       // His frame (order 23): picked from what the rules keep. While the helmet comes down onto him at a door the
       // front page's person is drawn, helmet and cape as they come.
       const arriving = look.helmetOffset !== undefined || look.capeRows !== undefined;
-      const f = arriving ? null : dressed(pose(p, body, walk), phase, !!look.gold, look.pompom);
+      // What of him reaches out of his box into a wall is not drawn (order 74: the cape streaming up by a wall as he drops).
+      const wx = Math.round(body.x);
+      const wy = Math.round(body.y - (seated ? 3 : 0));
+      const f = arriving ? null : outOfWalls(dressed(pose(p, body, walk), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
       drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
       const blinking = blink(p);
@@ -1524,6 +1536,13 @@ const STONY = new Set(["statue", "bronze", "guard"]);
 
 /** True while he blinks after a hit. */
 const blink = (p: Play) => p.t < p.safeUntil && p.run.state === "running";
+
+/** A world pixel inside solid ground: a solid tile of the map, not a ledge he jumps up through, nor a slope (order 74, `outOfWalls`). */
+function solidAt(p: Play, x: number, y: number): boolean {
+  const c = Math.floor(x / TILE);
+  const r = Math.floor(y / TILE);
+  return c >= 0 && r >= 0 && c < p.map.cols && r < p.map.rows && p.map.isSolid(c, r) && !p.map.isOneWay(c, r) && p.map.rampAt(x) === null;
+}
 
 /** His pixels this frame, on a grid a pixel bigger all round than his frames reach, made once. */
 const GM = MARGIN + 1;

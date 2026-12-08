@@ -82,20 +82,49 @@ export function groundUnder(p: Play, x: number, y: number, alpha: number, skipCa
   return best === null ? null : { y: best, water };
 }
 
-/** One shadow: under the middle `cx` of something `w` wide whose foot is at `feet`. */
-function cast(p: Play, cx: number, feet: number, w: number, alpha: number, skipCarrier = -1) {
+/**
+ * One shadow: under the middle `cx` of something `w` wide whose foot is at `feet`. `on`: the ground it stands on instead, from world x
+ * `on.x0` to `on.x1` (his shadow at a ledge's edge, cut there).
+ */
+function cast(p: Play, cx: number, feet: number, w: number, alpha: number, skipCarrier = -1, on?: { y: number; x0: number; x1: number }) {
   if (cx < view.camX - 48 || cx > view.camX + view.w + 48) return;
-  const under = groundUnder(p, cx, feet, alpha, skipCarrier);
+  const under = on ?? groundUnder(p, cx, feet, alpha, skipCarrier);
   // Over a pit, none; over water, none either (a faint one on the water came near his blue, and read as a dark patch, not a shadow).
-  if (!under || under.water) return;
+  if (!under || ("water" in under && under.water)) return;
   const h = Math.max(0, under.y - feet);
   const f = 1 - h / SHADOW_FADE;
   if (f <= 0) return;
   const size = Math.max(3, Math.round(1.2 * w * (1 - 0.5 * (h / SHADOW_FADE))));
   const g = ctx();
   g.globalAlpha = f;
-  g.drawImage(ellipse(size), Math.round(cx - size / 2) - view.camX, under.y - view.camY);
+  const left = Math.round(cx - size / 2);
+  const img = ellipse(size);
+  if (on) {
+    const a = Math.max(0, Math.round(on.x0) - left);
+    const b = Math.min(size, Math.round(on.x1) - left);
+    if (b > a) g.drawImage(img, a, 0, b - a, img.height, left + a - view.camX, under.y - view.camY, b - a, img.height);
+  } else g.drawImage(img, left - view.camX, under.y - view.camY);
   g.globalAlpha = 1;
+}
+
+/**
+ * Where his shadow falls when it is not under his middle (order 74): on the ground with his middle past a ledge's edge (his box still
+ * on it, on the steps to the edge or standing there) it fell on the ground below, a tile to six under his feet. Then it is on the
+ * ground he stands on, as much of it as lies under his box (world x `x0` to `x1`), cut at the edge as a shadow at an edge is; null when
+ * it is where every shadow is, under his middle.
+ */
+export function shadowOn(p: Play, body: { x: number; y: number }, alpha: number): { y: number; x0: number; x1: number } | null {
+  if (!p.body.onGround) return null;
+  const feet = body.y + PLAYER.h;
+  const under = groundUnder(p, body.x + PLAYER.w / 2, feet, alpha);
+  if (under && !under.water && under.y <= feet + 1) return null;
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  for (let x = Math.floor(body.x); x < body.x + PLAYER.w; x++) {
+    const g = groundUnder(p, x + 0.5, feet, alpha);
+    if (g && !g.water && Math.abs(g.y - feet) <= 1) (x0 = Math.min(x0, x)), (x1 = Math.max(x1, x + 1));
+  }
+  return x1 > x0 ? { y: Math.round(feet), x0, x1 } : null;
 }
 
 /**
@@ -117,5 +146,5 @@ export function shadows(p: Play, body: { x: number; y: number } | null, alpha: n
   // An enemy is drawn wider than its box and outlined two pixels all round: its shadow is as wide as what is seen.
   for (const e of p.enemies) if (e.alive && (e.def.kind !== "jumper" || leap(e, p.t).up > 0)) cast(p, e.x, e.y, e.w + 6, alpha);
   for (const s of p.shots) cast(p, s.x, s.y + SHOT.h / 2, SHOT.w, alpha);
-  if (body) cast(p, body.x + PLAYER.w / 2, body.y + PLAYER.h, PLAYER.w, alpha);
+  if (body) cast(p, body.x + PLAYER.w / 2, body.y + PLAYER.h, PLAYER.w, alpha, -1, shadowOn(p, body, alpha) ?? undefined);
 }

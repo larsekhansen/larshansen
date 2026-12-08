@@ -372,7 +372,9 @@ pixels"). For anyone drawing something new:
    page's (three frames from its own shape). A look still drawn in rectangles gets the cycle and the breath from `parts`
    and `stride`; `alive/frames.test.ts` holds every look of every level to it, and that no frame leaves its look's box.
 3. **What moves casts a shadow** on the ground under it (`alive/shadows.ts`): nothing to do for an enemy, a sheep, a shot
-   or a carrier; a level's own mover that is not one of these draws none.
+   or a carrier; a level's own mover that is not one of these draws none. His own, on the ground with his middle past a ledge's or a
+   carrier's edge (his box still on it), lies on what he stands on, as much of it as is under his box, cut at the edge (`shadowOn`,
+   order 74: it fell on the ground below him, a tile to six down, on the steps to an edge and as long as he stood at one).
 4. **Frames are picked from what the rules keep**, never the other way: no box, speed or timing changes for a picture.
 5. **Reduced motion** keeps idles and cycles (they say what a thing is doing), and drops squash, stretch and shaking.
    Since order 73 a pose of his is kept with reduced motion (a skid, the lean, the dash, the fall, the feather's jump): poses change,
@@ -389,7 +391,12 @@ pixels"). For anyone drawing something new:
    kit's squash (4 steps, 6 from three tiles), walking or running a dip on the run's own legs (3 steps, 4 from high: his feet never held
    while he moves, over well within a tile); the dash low and long on every step of it, on the ground and in the air; on ground his keys
    have no grip on (the inrun) a crouch. Each within the room the page keeps round him (`MARGIN`), in his colours, and no state draws him
-   in more than 12 rectangles more than before (`alive/him.test.ts`); `o73/before.md` and `after.md` have the strips.
+   in more than 12 rectangles more than before (`alive/him.test.ts`); `o73/before.md` and `after.md` have the strips. Since order 74
+   (`o74/walk.md`): what of a pose reaches out of his box (the streaming cape, the pompom, a raised arm) is not drawn where it would lie
+   inside solid ground (`outOfWalls`, applied by `render/feel.ts`'s `him`: dropping down by a wall, the cape stops at it; his box itself
+   never is); the sledge's lean (back down a slope, forward up one) changes only after the slope has asked for another three steps
+   running (it flickered pose to pose); with the gold feather the pompom alone is gold, the knit keeps its white (`dressed` in
+   `alive/him.ts`; the kit's recolours by colour, and the two are one white).
 7. **Depth**: a band of water or snow behind the lane is a receding plane (`plane` in `alive/depth.ts`); a far layer's
    pieces may go at a speed of their own (`spedX`), the farther ones first; aim for five speeds between the sky and the lane
    by splitting what the layer has, not by drawing more. Something in front of him (`alive/fore.ts`) only where

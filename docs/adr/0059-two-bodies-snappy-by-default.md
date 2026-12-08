@@ -129,3 +129,17 @@ of it changed. Neither body's numbers, none of the three rules for the world's f
   run and the dash are picked by his body's own run (`feelOf(b).move.run`), so one drawing serves both.
 - **His footsteps are his own walking** with either body: by his speed less a belt's, none where his keys have no grip (the inrun) or he
   is carried (the sledge); `ownSpeed` and `strideSteps` in `apps/viking/src/render/feel.ts`. The world still carries him as before.
+
+## Amended by order 74 (8 December 2026): the arrival keeps a jump too, and the frame test's walk with the snappy body
+
+Order 74 (`docs/games/orders/74-the-snappy-game-walked.md`; `apps/viking/tools/review/o74/`) walked the game with the snappy body and made
+two things of this record more exact; no decision of it changed. Neither body's numbers, none of the three rules for the world's flights,
+no level, no rule of play and no word changed.
+
+- **The hand** (order 72's amendment): the snappy body keeps a jump pressed in the page's waits as its buffer would, a door's and since
+  order 74 the arrival from the front page's (the helmet coming down, 70 steps; order 72 had left it to save the first script 10 bytes,
+  and it cost 1). The keeper is the same (`createKeeper` in `apps/viking/src/game/hand.ts`); `main.ts`'s `stepOnce` tells it on every
+  step the page holds him.
+- **The camera with the snappy body**: `game/frame.test.ts` walks the classic body on the classic routes. With the snappy body on its own
+  routes at the test's 46 screens he is never under a button either, and the camera's jolt for the pad is at most 15.1 CSS px (the classic
+  body's 12.5) where the test allows 24 (`o74/walk.md`): the faster fall lifts the camera a little harder, inside ADR 0043's bound.

@@ -1219,8 +1219,8 @@ function play() {
   const keys = state.goal && !scene.map ? carefully(p, walked.intent) : walked.intent;
   // The scripted route (under ?debug&auto) is asked every step, held or not, as the tests ask it.
   const scripted = auto?.(p) ?? null;
-  // A jump pressed in a door's wait (the walk in, the next scene opening): the snappy body's first step of its own takes it, as its
-  // buffer would (order 72, `game/hand.ts`).
+  // A jump pressed in a door's wait (the walk in, the next scene opening) or the arrival's (order 74): the snappy body's first step of
+  // its own takes it, as its buffer would (order 72, `game/hand.ts`).
   const kept = !held && !!feelFile?.keeper.take();
   const intent: PlayIntent = (!held && scripted) || { ...keys, jumpPressed: keys.jumpPressed || kept, sit: bench !== null && (input.pressed("up") || input.pressed("enter")), dash: !held && input.pressed("dash"), shield: !held && input.held.down };
   feel?.before(p, state.steps);
@@ -1259,10 +1259,12 @@ function stepOnce() {
   stepStart(state, scene.play.body, before);
   stepArrival();
   input.pollPad();
+  // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
+  // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).
+  if (state.mode !== "play" || frozen()) feelFile?.keeper.held(input.pressed("jump"), body());
   // The rules step every step: what holds after a hit is the picture only (order 19, ADR 0040).
   if (state.mode === "play") play();
   else {
-    feelFile?.keeper.held(input.pressed("jump"), body());
     if (state.mode === "enter") goThrough();
     else if (!loading && !fetching && ++state.modeSteps > 300) reopen(state, scene.doors, input); // the place never opened
   }

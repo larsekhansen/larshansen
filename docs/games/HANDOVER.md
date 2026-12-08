@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, and by order 73's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, and by order 74's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -226,6 +226,14 @@ frames. So everything is checked by other means ([ADR 0005](../adr/0005-checking
   once, before the pad is up (it is "off" until the first frame says it is up), so it has made no room for the pad; a browser's resize observation lays
   the page out again with the pad up, headless Firefox delivers none: call `__game.layout()` before taking the picture (order 42's scratch copy of
   `hand.ts` does) to see the camera as in play.
+- **The two bodies** (order 71, ADR 0059): the viking page plays the snappy body unless told, the classic one (the front page's and the
+  maze's) one switch away. To ask for each: in the page the line map's "Feel" control or the address (`?feel=classic`, `?feel=snappy`,
+  remembered; the same under `?debug`), and `?debug&auto` plays the route of the body on (the snappy body's own where a level has one,
+  `SNAPPY_OWN` in `levels/routes.ts`); in the review's tools `FEEL=snappy` (the classic body otherwise) and `ROUTES=snappy` (its own
+  routes; the classic ones otherwise); in the suite the snappy body's reach and dead ends, `REACH=classic` for the classic body's (the
+  playbook's check). `game/frame.test.ts` walks the classic body on the classic routes; order 74 walked the snappy body on its own the
+  same way at the test's 46 screens (`apps/viking/tools/review/o74/walk.md`): never under a button, the camera's jolt for the pad at most
+  15.1 CSS px (the classic body's 12.5) where the test allows 24.
 - **The sounds, without a speaker** (order 70): `apps/viking/tools/hear.ts` renders what the real sound code asks of Web Audio and
   measures it (`o70/sounds.md`); `hear.test.ts` holds the loudest moments under clipping. It says how loud, long and high, not how it
   sounds.
@@ -1934,6 +1942,32 @@ ADR 0056) and the front page are as they were. What to know:
   recolours by colour), since order 48 gave him the knit.
 - **Unplayed**: nobody has seen him move at speed or on a phone.
 
+## Order 74: the snappy game, walked
+
+Order 74 (`orders/74-the-snappy-game-walked.md`; ADR 0059 amended; DESIGN's "Frames, shadows and depth", items 3 and 6; the walk in
+`apps/viking/tools/review/o74/walk.md`, every item done or not with its measures in `o74/after.md`). Since order 71 the viking game plays
+the snappy body; nobody had looked at the whole game as it now plays. No number of either body, no box, no level, no rule of play and
+no word in the game changed. What to know:
+- **The walk**: every level of both lines, the encore, the map and the mound's entrance with the snappy body on its own routes
+  (`?debug&auto`, `ROUTES=snappy`), at 390 x 844 and 844 x 390: a census of every step of every route with each body on its own route
+  (his frame, every sound, his pixels against the tiles, his shadow's ground, dust, the camera at the phone's sizes with the pad, the
+  signs' words, what answers him), strips one step a frame at every moment of the list (boarding and leaving each carrier, the launchers,
+  drums and bounces beside his own jump, stomps, hits, dashes, doors, benches, flags, the rune, ice, belts, the inrun, the sledge, wind,
+  water), the whole walk as a phone opens it, `tools/hear.ts` on the snappy routes, and the frame test's camera checks at its 46 screens.
+- **Mended** (drawing and a sound's count; nothing a run file reads): his shadow on the ground at a ledge's or a carrier's edge with his
+  middle past it lies on what he stands on, cut at the edge (`shadowOn` in `alive/shadows.ts`; it fell on the ground below); what of a
+  pose reaches out of his box into solid ground is not drawn (`outOfWalls` in `alive/him.ts`, from `render/feel.ts`'s `him`; order
+  73's streaming cape dropping by a wall); the sledge's lean changes only after the slope has asked for another three steps (`his.lean`
+  in `render/feel.ts`); with the gold feather the pompom alone is gold (`dressed` in `alive/him.ts`; the kit's `dressed`, which only this
+  page uses, recolours by colour); two of Bjørvika's hooks turning in step ding-dong once (`clunk`, `dingDong` in feel's `step`); a jump
+  pressed as the helmet comes down on arriving from the front page is kept for his first step, as at a door (`main.ts`'s `stepOnce`).
+- **Named, not mended**: a sign speaks only while he stands within 28 px of it, so at a full run its words show 35 steps with the classic
+  body and 28 with the snappy one (under half a second; levels do not change, for Lars); the camera's first eased frame as Holmenkollen's
+  floor drops under the jump, upright, 26 CSS px with either body (for Lars); the shield on his back drawn into a wall he drops beside
+  (the shield's own drawing, line 2); the scripted players' taps at a mark turn the snappy body's facing step by step (theirs, not a
+  person's).
+- **Unplayed**: none of it seen at speed or on a phone.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
@@ -2040,7 +2074,11 @@ reorder this list.
   numbers, within `MARGIN`, in his colours; `alive/him.test.ts` holds them, and the figures tool shows both tables on his sheet.
 - A change to how he moves: do not touch `MOVE` or `JUMP`
   ([ADR 0003](../adr/0003-fixed-body-constants.md)). Add to the world or add an ability. The one change since: the edge's
-  forgiveness, 6 to 10 steps ([ADR 0048](../adr/0048-the-edge.md)).
+  forgiveness, 6 to 10 steps ([ADR 0048](../adr/0048-the-edge.md)). Since order 71 there are two bodies
+  ([ADR 0059](../adr/0059-two-bodies-snappy-by-default.md)): the classic one is `MOVE` and `JUMP` themselves (the front page's, the maze's,
+  `CLASSIC`), the snappy one the viking game's (`SNAPPY`, two knobs in `packages/pixelkit/src/snappy.ts`); neither's numbers change
+  without Lars, and anything that steps him reads a body's numbers with `feelOf(b)`. A change to either says which of the three sets of
+  run files it moves (the playbook).
 - A change to the kit: re-run the front page gate.
 - A new rule: pure, in `game/play.ts` or a small module beside it, with a test on a made-up
   level in `rules.test.ts`.
