@@ -99,7 +99,7 @@ export interface Motion extends HimState {
   grip: number | null;
   /** Pixels he has walked by himself since he set off (the run's frames go by it, `STRIDE` a frame). */
   trod: number;
-  /** A skid (a stop or a turn at a run, or a knock he slides back from): none, braking the way he faces, or sliding against it. */
+  /** A skid: none, a stop at a run (braking the way he faces), or a turn at one (sliding the way he no longer faces). */
   skid: "" | "stop" | "turn";
   /** How far his last landing dropped (px, from the top of his flight). */
   drop: number;
@@ -115,14 +115,14 @@ export interface Motion extends HimState {
   walked: boolean;
 }
 
-/** A landing from this high or more shows (the short hop, a stair or a dash's end show none); from `DEEP` it is a deep one. */
+/** A landing from this high or more shows (the short hop, a stair or a dash's end show none); from `deep` it is a deep one. */
 export const LAND = { least: 16, deep: 3 * 16 };
 /** Steps a landing's dip lasts at a run: about three of his strides at most, so it is over long before he is a tile on. */
 export const DIP_STEPS = { low: 3, high: 4 };
 /** The top of a jump, for the classic body's speed up or down (px a step); a stretch while it rises faster than this. Times his pace. */
 export const TOP_SPEED = 1;
 export const STRETCH_SPEED = 3.5;
-/** The fewest steps a pose of a moment (a skid) shows: shorter, it is never seen. */
+/** The fewest steps a pose of a moment (a skid, the stretch as a jump begins) shows: shorter, it is never seen. */
 export const LEAST_STEPS = 3;
 
 /** The run's frame by the distance he has walked himself: a frame every `STRIDE` pixels, from the stride he sets off in. */

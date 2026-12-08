@@ -541,10 +541,11 @@ export function createFeel(host: Host) {
 
   /**
    * Him in motion, after each step of the rules (order 73): his own speed over the ground and its grip, the pixels he has walked by
-   * himself, whether this flight went up, the feather's jump, a dash's end, and a skid: a turn at a run (his facing turned on the ground
-   * while he ran the other way, as order 72's puff asks) or a stop at a run (slowing under 0.85 of his run the way he faces, having run at
-   * 0.95 of it or more since he set off), shown at least `LEAST_STEPS` steps and until he moves the way he faces (a turn) or is still or
-   * speeds up again (a stop). Read from the play, never written.
+   * himself, whether this flight went up, the feather's jump, a dash's end, whether he walked since he landed, and a skid: a turn (his
+   * facing turned on the ground while he went the other way at 0.4 of his run or more; at a run the step of order 72's puff), or a stop
+   * (the second step he slows under 0.85 of his run, after four steps at it; or from faster than he runs; on ice any slide to a stop),
+   * shown at least `LEAST_STEPS` steps and until he goes the way he faces (a turn) or stands or runs on (a stop). Read from the play,
+   * never written.
    */
   function moving(p: Play, ev: Events, pace: number) {
     const b = p.body;
