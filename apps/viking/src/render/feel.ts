@@ -504,9 +504,10 @@ export function createFeel(host: Host) {
    */
   const his = { landAt: -99, deep: false, hurtAt: -999, ruled: -1, ruledT: -1, x: 0, y: 0, moved: false, slope: 0, ...still() };
   /**
-   * Him in motion (order 73, `alive/him.ts`): how far his last landing dropped; whether he went up in this flight; the pixels he has walked
-   * by himself since he set off and his own speed over the ground (less a belt's) and its grip; a skid (a stop or a turn at a run) and
-   * since when, his fastest since he set off and his speed a step ago; the step of the feather's jump and of a dash's end.
+   * Him in motion (order 73, `alive/him.ts`, kept by `moving`): how far his last landing dropped; whether he went up in this flight; the
+   * pixels he has walked by himself since he set off, his own speed over the ground (less a belt's) and its grip; a skid (a stop or a
+   * turn) and since when, his fastest since he set off, his steps at a run, the step he began to slow and his speed a step ago; the steps of
+   * the feather's jump, of a jump and of a dash's end; the belt under him; whether he walked since he landed.
    */
   function still() {
     return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, ran: 0, braked: -99 };
@@ -624,8 +625,9 @@ export function createFeel(host: Host) {
       pace: b.thrown ? 1 : paceOf(b),
       own: his.own,
       grip: his.grip,
-      // Between two steps, by where he is drawn: the frame turns over where he is, as it did by his place before.
-      trod: his.trod - (his.trod > 0 ? Math.abs(b.x - body.x) : 0),
+      // Between two steps, by where he is drawn: the frame turns over where he is, as it did by his place before (never further back
+      // than his own step, whatever carries him).
+      trod: his.trod - (his.trod > 0 ? Math.min(Math.abs(b.x - body.x), Math.abs(his.own)) : 0),
       skid: his.skid,
       drop: his.drop,
       rose: his.rose,
