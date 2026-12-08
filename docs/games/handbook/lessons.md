@@ -858,6 +858,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   and a doubled ding-dong. *A sound asked once a thing doubles where two things are in step (Bjørvika's hooks; order 71 had made a raft's
   parts one): ask a voice once a step.*
 
+- **A limit on a number is not a mend of its cause** (order 75): the camera's first eased frame at Holmenkollen went 26 CSS px because
+  the level's floor (what the camera may show below him) drops for a one-tile gap and rises again a tile on, so the camera dips about a
+  hundred pixels and comes back; capping the ease at 24 a frame made the number hold and left the dip. *Find the cause first, say which
+  you mended, and draw the frames as a chart before and after (`o75/bin/camchart.py`): a chart shows a dip a maximum hides.*
+- **Memory kept by the drawing is not seen by a stepped picture** (order 75): a sign's words kept up after he passes are remembered
+  where the page draws (`render`), which a stepped page calls once, after all its steps; `?debug&steps=N` never shows them. *Picture
+  what the page remembers from frame to frame with `&live=<frames>` (each frame drawn) or a strip with `every=1`, and count it in a
+  census that asks the page's own function every step.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what
