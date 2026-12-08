@@ -48,6 +48,8 @@ export interface Broken {
   away: number;
   /** What his stomp does to it in the hit's two steps (order 76): a body flattened, a bird flattened with its feathers knocked loose, a machine dented. */
   struck?: Struck;
+  /** The world row its feet stood on (order 76): what it draws under them, a pedestal or a nest, is not squashed. */
+  feet?: number;
 }
 
 // --- The stomp, the kind's own (order 76) ----------------------------------------------------------------------------------
@@ -115,8 +117,11 @@ function runsOf(px: Map<number, Map<number, string>>): Shape {
   return { r, c };
 }
 
-/** A shape squashed (`k` of its height, its feet where they were) or, a machine, dented: nearest pixel for pixel (order 76). */
-export function squashed(s: Shape, k: number, how: Struck): Shape {
+/**
+ * A shape squashed (`k` of its height, its feet where they were) or, a machine, dented: nearest pixel for pixel (order 76). `feet`: the
+ * world row its feet stand on; what it draws below them (a ring-thrower's pedestal, a nest, its water) is left as it is.
+ */
+export function squashed(s: Shape, k: number, how: Struck, feet?: number): Shape {
   const { g, x0, y0, w, h } = gridOf(s);
   const px = new Map<number, Map<number, string>>();
   const put = (x: number, y: number, c: string) => {
@@ -125,11 +130,14 @@ export function squashed(s: Shape, k: number, how: Struck): Shape {
     if (!row) px.set(y, (row = new Map()));
     row.set(x, c);
   };
+  // Its rows over its feet are squashed; those under them stay.
+  const fh = upper(h, y0, feet);
+  for (let y = fh; y < h; y++) for (let x = 0; x < w; x++) put(x0 + x, y0 + y, g[y * w + x]);
   if (how === "machine") {
     // Its top half pressed down into `k` of its height; the middle third a pixel deeper; below the half as it was.
-    const mid = Math.floor(h / 2);
+    const mid = Math.floor(fh / 2);
     const top = Math.max(1, Math.round(mid * k));
-    for (let y = mid; y < h; y++) for (let x = 0; x < w; x++) put(x0 + x, y0 + y, g[y * w + x]);
+    for (let y = mid; y < fh; y++) for (let x = 0; x < w; x++) put(x0 + x, y0 + y, g[y * w + x]);
     for (let r = 0; r < top; r++) {
       const sy = Math.min(mid - 1, Math.floor(((r + 0.5) * mid) / top));
       for (let x = 0; x < w; x++) {
@@ -139,15 +147,17 @@ export function squashed(s: Shape, k: number, how: Struck): Shape {
     }
     return runsOf(px);
   }
-  const h2 = Math.max(1, Math.round(h * k));
+  const h2 = Math.max(1, Math.round(fh * k));
   const w2 = Math.round(w * (1 + (1 - k) * 0.5));
   const ox = x0 - Math.floor((w2 - w) / 2);
   for (let r = 0; r < h2; r++) {
-    const sy = h - 1 - Math.min(h - 1, Math.floor(((r + 0.5) * h) / h2));
-    for (let x = 0; x < w2; x++) put(ox + x, y0 + h - 1 - r, g[sy * w + Math.min(w - 1, Math.floor(((x + 0.5) * w) / w2))]);
+    const sy = fh - 1 - Math.min(fh - 1, Math.floor(((r + 0.5) * fh) / h2));
+    for (let x = 0; x < w2; x++) put(ox + x, y0 + fh - 1 - r, g[sy * w + Math.min(w - 1, Math.floor(((x + 0.5) * w) / w2))]);
   }
   return runsOf(px);
 }
+/** How many of a shape's `h` rows (from `y0`) stand over its feet: all of them, unless something of it is drawn under them. */
+const upper = (h: number, y0: number, feet?: number) => (feet === undefined ? h : Math.max(1, Math.min(h, feet - y0)));
 
 /** What a stomp leaves of it, made once a beaten enemy: its two squashed shapes, and the colours its feathers or bits are in. */
 const struckShapes = new WeakMap<Broken, { shapes: Shape[]; top: number; cx: number; inks: string[] }>();
@@ -156,8 +166,9 @@ function struckOfBroken(b: Broken) {
   if (!s) {
     const how = b.struck ?? "body";
     // On the step he lands it gives no more than a pixel under his feet, so his feet stand on its outline.
-    const h = gridOf(b.glammed).h;
-    const shapes = SQUASH.map((k, i) => squashed(b.glammed, i === 0 && h > 0 ? Math.max(k, (h - 1) / h) : k, how));
+    const { h, y0: top } = gridOf(b.glammed);
+    const fh = upper(h, top, b.feet);
+    const shapes = SQUASH.map((k, i) => squashed(b.glammed, i === 0 && fh > 1 ? Math.max(k, (fh - 1) / fh) : k, how, b.feet));
     const { x0, y0, w } = gridOf(shapes[1]);
     // Its own colours, as its natural self has them: the commonest first, then the lightest and the darkest.
     const count = new Map<string, number>();

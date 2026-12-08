@@ -1743,7 +1743,7 @@ function broken(e: Enemy, look: () => void, level: string, away: number): Broken
     forced.state = was;
     glam.mode = "marks";
     const marks = record(e, look, leaned);
-    return { glammed, natural: [n0, n1], marks: marks.r.length ? marks : null, leave: nat?.leave ?? "run", away, struck: struckOf(name) };
+    return { glammed, natural: [n0, n1], marks: marks.r.length ? marks : null, leave: nat?.leave ?? "run", away, struck: struckOf(name), feet: Math.round(e.y) };
   } finally {
     e.x = x;
     forced.state = was;
