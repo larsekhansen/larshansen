@@ -65,6 +65,28 @@ Stop a preview by its port, never by name: fuser -k 5184/tcp. Run the
 whole viking suite alone, on a tree that holds still: beside a build
 or a picture batch it is slower and can time out.
 
+## The two bodies (ADR 0059)
+
+The viking game plays the snappy body unless told; the classic one
+(the front page's and the maze's) is one switch away. To ask for
+each:
+
+- In the game: the line map's "Feel" button, or the address:
+  https://larshansen.dev/viking/?feel=classic (or ?feel=snappy);
+  the page remembers it. With ?debug the same: &feel=classic.
+- ?debug&auto plays the route of the body on: the snappy body's
+  own where a level has one (SNAPPY_OWN in levels/routes.ts).
+- The review's tools, in apps/viking/tools/review: the classic
+  body unless FEEL=snappy, the classic routes unless ROUTES=snappy
+  (the sloppy player's whole command is in playbook.md):
+
+    FEEL=snappy ROUTES=snappy bun --no-install fresh.ts levels=langkaia
+
+- The suite proves the snappy body's reach and dead ends; the
+  classic body's alone (about two minutes, from apps/viking):
+
+    REACH=classic bun test src/levels/levels.test.ts -t "classic:"
+
 ## Pictures
 
 - Each round's pictures: ~/.cache/claude-scratch-larshansen/oNN/

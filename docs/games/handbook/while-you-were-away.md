@@ -1,6 +1,6 @@
 # While you were away
 
-What changed in the games from 17 November to 7 December 2026, as you would see it playing.
+What changed in the games from 17 November to 8 December 2026, as you would see it playing.
 A number at a line's end is the round that did it: `apps/viking/tools/review/oNN/after.md`
 says how, and how to undo it. Nobody has played any of it at speed or on a real phone, and no
 one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md).
@@ -9,6 +9,11 @@ one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md)
 
 - You are quicker, as you asked: a quarter faster, the same jumps sooner, keys answered at once. (71)
 - The levels are as they were; the old feel is one press away on the map ("Feel: classic"). (71)
+- Your footsteps fall with your feet, none on the sledge or the inrun. (72, 73)
+- A quick tap is never lost; a jump pressed in a door, or as you arrive, is kept. (72, 74)
+- You lean into your run, skid as you stop or turn, stretch up, fall arms up, dash low. (73)
+- All of it walked once more with the new feel: the sledge sits steady, your shadow stays at
+  your feet, your cape keeps out of walls, the gold feather leaves your sweater white. (74)
 - More detail on what you pass: buildings, boats, bridges, statues, trains. (51 to 53, 67, 68)
 - Calm Oslo, loud glamour: the city quieter and older, the invaders louder. (48, 49)
 - After dark lamps, windows and signs are lit and nothing else glows. (32, 50)
