@@ -15,7 +15,10 @@ Since order 74 what reaches out of his box stops at a wall, the sledge's lean ho
 since order 75 the shield on his back stops at a wall too, and a landing shows its squash or its dip, never the one and then the other.
 Since order 76 the enemies move in the same grain: one turning is drawn narrowed for two steps, its old facing then its new; one he
 stomps is squashed under his feet in the calm outline on the hit's two steps (a bird loses feathers, a machine is dented), where it was a
-pale ghost; and what is thrown at him is drawn where it strikes him (`apps/viking/tools/review/o76/`).
+pale ghost; and what is thrown at him is drawn where it strikes him (`apps/viking/tools/review/o76/`). Since order 77 the bosses do too:
+the troll and the plough come round with their weight over two steps, the troll's head and shoulders first, the plough's front and blade
+first with its snow thrown off; the serpent's tail is drawn over its neck along the quay, and beaten it sinks into the water; a stomped
+salmon goes back into the river head first, under its surface (`apps/viking/tools/review/o77/`).
 The study below is kept as it was written, before the choice.
 
 Written 16 November 2026 for Lars, after you said: "i just fear i made a blunder with the pixel design. or rather

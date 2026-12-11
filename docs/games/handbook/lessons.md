@@ -879,6 +879,26 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   picture of the hit, held four steps, never showed what hit him. *When a rule removes something on an event, ask what the picture of
   that event shows, and keep the drawing a step or two where the rule does not need it (`struck` in `render/dusk.ts`).*
 
+- **The Pi ran out of memory and restarted** (order 77, 11 December, at 13:34): a scratch script that drew a boss's whole fight kept every
+  step's pixel rectangles (thousands a step, for thousands of steps), and two copies of it ran at once (a stray `&` inside a command
+  already sent to the background, then a second start). This Pi has no memory cgroup and only zram for swap, so nothing was killed: the
+  whole machine thrashed until its hardware watchdog reset it, and everything in `/tmp` was lost. The first try at this order had died the
+  same way on 9 December at midnight. *One heavy job at a time (a build, the suite, a strip script, a browser batch), never two copies of
+  one and never a `&` inside a background command; a scratch script that draws step by step keeps only the steps it will show (a ring of
+  the last few and the windows asked for), stops at a hard cap of steps and takes one thing per process; watch `free -m` before and
+  during, and stop a bun past about 2 GB.* Since then `~/.local/bin/pi-guard` kills the largest bun, vite or headless Firefox when less
+  than 900 MB is free; a run that dies with no error (exit 137, "Killed") was likely it: its log is `~/.local/state/pi-guard/blackbox.log`
+  (the lines with KILLED name what it killed).
+- **A boss's drawing in parts is not one picture** (order 77): the serpent's tail was drawn before its neck, so standing at its neck he
+  was struck by a tail hidden behind it, and its beaten head was gone in a step while its words said it sinks. The step it hurt him and
+  the step it went, looked at whole, found the two; every step of its fight hashed as the pixels end up (not as they are drawn) showed
+  that the mends changed nothing else. *Look at the step a thing hurts him
+  and the step it goes, drawn whole, and read the words said on that step beside the picture.*
+- **Stage a moment as a person would play it** (order 77): order 76 dropped him onto the salmon over its pool, where he cannot stand; the
+  real moment, a jump from the log that drifts over it, was found by trying the moment and the keys with the rules (no drawing) and then
+  drawn, and the same keys taken in place by the page's own `keys` and `on=manual`. *A strip from a place he cannot be shows a moment
+  nobody will see.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

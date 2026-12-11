@@ -14,6 +14,8 @@ one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md)
 - You lean into your run, skid as you stop or turn, stretch up, fall arms up, dash low. (73)
 - All of it walked once more with the new feel: the sledge sits steady, your shadow stays at
   your feet, cape and shield keep out of walls, the gold feather leaves your sweater white. (74, 75)
+- What you stomp squashes under your feet (a bird's feathers fly, a cart dents); they turn
+  round, not flip; a snowball that hits you is drawn on you. (76)
 - More detail on what you pass: buildings, boats, bridges, statues, trains. (51 to 53, 67, 68)
 - Calm Oslo, loud glamour: the city quieter and older, the invaders louder. (48, 49)
 - After dark lamps, windows and signs are lit and nothing else glows. (32, 50)
@@ -38,12 +40,15 @@ one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md)
   The tower, inrun, judges' box, lift and snow cave; snow off spruces, your prints. (52, 54, 68)
 - Akerselva: the mills, the dam, the silo and the bridges as buildings. (53)
   Trees on the banks, plants, pigeons; Grefsenkollen and two churches up the river. (44, 63, 64)
+  A salmon you stomp from the log dives back into the river. (77)
 - Nordmarka: the moose; the troll's stone and spruce; ferns in your headlamp. (48, 51, 54)
+  The troll comes round head and shoulders first as it backs off. (77)
 - Stortinget: a quieter station, trains in the game's own livery, a commuter's bicycle. (47, 48, 52)
 - Ekeberg: eight sculptures and the restaurant, the wooden houses, the quarry. (51, 67 to 69)
   Long grass, a blackbird, the fjord far below the viewpoint upright. (46, 55)
 - Gamle Oslo: its name (it was Vålerenga), its words without "home". (34)
   The plough beaten says what you wrote; it parks under its snow; the lane dark again. (33, 47, 51)
+  The plough swings round front and blade first, its snow thrown off. (77)
 
 ## Line 2
 
@@ -58,6 +63,7 @@ one has heard a sound. The questions for you are in [`for-lars.md`](for-lars.md)
 - Bjørvika: forklifts on the site, a gull on the fence; the welder's flare. (41, 47, 56)
 - Gamlebyen: the market hall and stall, the longships, St. Clement's ruin. (51, 67)
   The serpent's barnacles and kelp; the harbour and dawn upright; pools of light. (32, 46, 48)
+  The serpent's tail sweeps the quay in front of it; beaten, it sinks. (77)
 
 ## Between the levels
 

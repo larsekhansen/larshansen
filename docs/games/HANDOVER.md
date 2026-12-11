@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, by order 74's, and by order 76's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, by order 74's, by order 76's, and by order 77's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -2020,6 +2020,30 @@ placement, heart, rule, word or sound changed, and neither body's numbers. What 
   the hit, held four steps, shows what hit him.
 - **Left**: the bosses' own turns (the troll and the plough mirror in a step as they back off; their drawings are their own and every
   tell of theirs is timed); the mound's raven (the maze is not touched). For Lars: `o76/after.md`.
+- **Unplayed**: none of it seen at speed or on a phone.
+
+## Order 77: the bosses in motion
+
+Order 77 (`orders/77-the-bosses-in-motion.md`; DESIGN's "Frames, shadows and depth", item 11; the strips and marks in
+`apps/viking/tools/review/o77/after.md`). Order 76 left the bosses as they were. Drawing only, in the levels' own files (Nordmarka,
+Gamle Oslo, Gamlebyen, Akerselva) and a few lines of feel's file, `alive/parts.ts` and `alive/death.ts`: no box, speed, timing, step of
+a tell or phase, placement, heart, rule, word or sound changed, and neither body's numbers. What to know:
+- **The troll's and the plough's turns** (`TROLL_TURN` in `levels/nordmarka.ts`, `PLOUGH_TURN` in `levels/nabolaget.ts`; a boss's facing
+  noted by feel's `step` with the enemies', `noteTurns(enemies, t, boss)` and `turnedAgo` in `alive/parts.ts`): on the step its facing
+  changes and the next it is drawn coming round with its weight, each part a share of its width on the new facing's side (the troll's
+  head and shoulders lead, its body follows; the plough's front and blade lead, its cab follows, the snow on its blade thrown off where
+  the blade was). Every other step draws as before, pixel for pixel (a hash of each step's pixels along the snappy routes); not with
+  reduced motion, nor the plough parked or beaten. Each undone by its table set to `[]`.
+- **Every boss hit and beaten, with him** (`o77/after.md`, item 2): looked at a step at a time. Mended by draw order and drawing, the
+  serpent's: its tail along the quay drawn over its neck (`TAIL_OVER_NECK`; it struck him unseen behind its neck), and beaten it sinks
+  (`SINKING`: its words said so and it was gone in a step). Written for Lars, not changed (boxes): the plough's box is the cab's height
+  over its whole length, so a stomp on its front half lands 17 px over the bonnet; its blade is drawn up to 19 px past its box, so a
+  charge runs into him for several steps before it hurts him.
+- **The salmon's stomp** staged as it is played (a jump from the log that drifts over it at Bjølsen): its natural self drawn nose down
+  (`levels/akerselva.ts`), its dive not drawn under its water's top (`under` in `alive/death.ts`, the water's top noted by feel's `react`
+  at the stomp, a jumper's only). The page's own `keys` and `on=manual` take the moment in place.
+- **Scratch tools** that draw a fight step by step keep only the steps they show (a ring and marked windows), stop at a cap and take one
+  boss a process: the first version of order 77's ran the Pi out of memory twice (`handbook/lessons.md`).
 - **Unplayed**: none of it seen at speed or on a phone.
 
 ## Known weak spots, as of order 16

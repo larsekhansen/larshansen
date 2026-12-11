@@ -53,7 +53,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 75, 8 December). Nobody has
+by each order (last: 77, 11 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 What changed while you were away, place by place:
@@ -181,6 +181,10 @@ the snow (54, 55, 56); Rådhuset far below (43).
 - The prints: a trail of prints behind you, gone
   after five seconds? (56)
   https://larshansen.dev/viking/?debug&level=holmenkollen&x=300
+- Upright, the view dips at the gap a tile wide and
+  comes back (the level's floor), its first frames
+  slower since 75. A jolt, or fine?
+  https://larshansen.dev/viking/?debug&level=holmenkollen&auto&steps=630
 
 **Akerselva**
 Look at: the mills, the sawtooth roof, the silo, the
@@ -255,6 +259,12 @@ headlamp (33); Kampen kirke, the Barcode, Ekeberg (44).
 - The lane: a dark lane with two lanterns, and is
   your headlamp enough? (33)
   https://larshansen.dev/viking/?debug&level=nabolaget&x=1500&y=240
+- The plough's box is its cab's height all along: a
+  stomp on its front lands in the air over the
+  bonnet, and its blade, drawn past the box, reaches
+  into you a moment before it hurts (77). Make the
+  box follow the drawing, or leave it?
+  https://larshansen.dev/viking/?debug&level=nabolaget&auto&steps=2644
 
 ### Line 2
 
@@ -483,10 +493,22 @@ Everywhere (23 to 25, 38, 40 to 50):
   is still in the picture of the hit. A stomp and
   a turn at speed, or a flicker?
   https://larshansen.dev/viking/?debug&level=langkaia&x=740&y=232&keys=r6,j1,r40&steps=19
+- the troll and the plough come round with their
+  weight as they back off, head or blade first
+  (77); the serpent's tail sweeps the quay, and
+  beaten it sinks; a salmon you stomp from the log
+  dives back into the river. At speed, or a
+  flicker? The troll, the plough, the serpent:
+  https://larshansen.dev/viking/?debug&level=nordmarka&auto&steps=2560
+  https://larshansen.dev/viking/?debug&level=nabolaget&auto&steps=2700
+  https://larshansen.dev/viking/?debug&level=gamlebyen&auto&steps=5050
+  On the log over the salmon's pool, yours to jump:
+  https://larshansen.dev/viking/?debug&level=akerselva&auto&steps=700&on=manual
 Words on the screen (60):
 - a sign's long line now breaks in two on a narrow
   phone, at a sentence's end where it can: reads
-  well, where it breaks?
+  well, where it breaks? Its words now stay 1.5 to
+  4 s as you run on (75): long enough, too long?
   https://larshansen.dev/viking/?debug&level=bygdoy&x=1144&y=230
 - on a small phone on its side a sign's two lines
   had no room over you under the bar: they stand
