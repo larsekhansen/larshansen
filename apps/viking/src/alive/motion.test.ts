@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { ctx, target, view } from "@larshansen/pixelkit/paint";
-import { ROLES } from "@larshansen/pixelkit/palette";
+import { ENEMY, ROLES } from "@larshansen/pixelkit/palette";
 import type { Enemy, Shot } from "../game/enemies";
 import type { Play } from "../game/play";
 import { noPage } from "../render/sprite";
@@ -11,9 +11,12 @@ import { createTroll, type Troll } from "../game/troll";
 import { createPlough, type Plough } from "../game/plough";
 import { NORDMARKA, TROLL_DEF } from "../levels/nordmarka";
 import { NABOLAGET, PLOUGH_DEF } from "../levels/nabolaget";
+import { GAMLEBYEN } from "../levels/gamlebyen";
+import { SERPENT_STEPS, neckX, type Serpent } from "../game/serpent";
 import type { View } from "../levels/types";
 import { FOREST } from "@larshansen/pixelkit/palette";
 import * as WINTER from "@larshansen/pixelkit/swatches/winter";
+import * as G from "@larshansen/pixelkit/swatches/ruins";
 
 // Order 76: them in motion. A beaten enemy goes out its kind's own way in the hit's two steps, in the calm outline; an enemy turning
 // is drawn narrowed for two steps, its old facing then its new; a thrown thing that strikes him is drawn on the hit's steps. Drawing
@@ -172,5 +175,33 @@ describe("the bosses' own turns (order 77)", () => {
       expect(look(paint, 101).keys).toBe(look(paint, 103).keys);
     });
   }
+});
+
+describe("the serpent, hit and beaten (order 77)", () => {
+  const at = (t: number) => ({ t, sky: { phase: "day" } }) as unknown as View;
+  const serpent = (o: Partial<Serpent>): Serpent => Object.assign(GAMLEBYEN.boss!.create() as Serpent, { dir: -1, hits: 3, ...o });
+  const look = (s: Serpent, t: number) => drawn(() => GAMLEBYEN.art.boss!(s, at(t)));
+  const keys = (d: { rects: Rect[] }) => d.rects.map((r) => `${r.x},${r.y},${r.w},${r.h},${r.c}`).join(";");
+
+  test("its tail along the quay is drawn over its neck (it struck him from behind it, unseen); its fin in the water under it, as before", () => {
+    const s = serpent({ phase: "lash", since: 0, hits: 1 });
+    s.tail = { x: neckX(s) - 6, dir: -1, at: 0, hit: false, said: false };
+    expect(look(s, SERPENT_STEPS.tailWarn + 1).rims).toEqual([ROLES.calm, ENEMY.warning]);
+    expect(look(s, 1).rims).toEqual([ROLES.calm]);
+  });
+
+  test("beaten, it sinks as its words say: as it reeled on the step, lower and back after, gone in its dive's steps, foam until 60; gone in a step with reduced motion", () => {
+    const reel = look(serpent({ phase: "reel", since: 0 }), 40);
+    const sunk = (age: number) => look(serpent({ phase: "beaten", since: 1000 }), 1000 + age);
+    expect(keys(sunk(0))).toBe(keys(reel));
+    const top = (age: number) => extent(sunk(age).rects.filter((r) => r.c !== G.foam)).y0;
+    expect(top(20)).toBeGreaterThan(top(0));
+    expect(sunk(20).rims).toEqual([ROLES.calm]);
+    expect(sunk(SERPENT_STEPS.dive).rims).toEqual([]);
+    expect(sunk(SERPENT_STEPS.dive).rects.length).toBeGreaterThan(0);
+    expect(sunk(60).rects).toEqual([]);
+    view.reduced = true;
+    expect(sunk(0).rects).toEqual([]);
+  });
 });
 

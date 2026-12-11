@@ -1517,21 +1517,84 @@ function tailArt(s: Serpent, v: View) {
   if (!view.reduced) for (let k = 0; k < 6; k++) R(x + d * 6 - d * k * 5, floor - 3 - ((v.t + k * 2) % 6), 2, 2, G.foam);
 }
 
+/**
+ * Its head on the quay, its jaw on the planks, the snout towards him, the eye shut, the tongue out, the spines flat; its neck arching up
+ * out of the water behind it and over the quay's edge. Beaten (order 77), `back` pixels slid back off the planks and `down` sunk, what is
+ * under the water's line not drawn.
+ */
+function lying(s: Serpent, open: number, rock: number, back = 0, down = 0) {
+  const floor = s.def.floor;
+  const base = floor + WATERLINE - 2;
+  const h = headBox(s);
+  const d = s.dir;
+  const hx = h.x + h.w / 2 - d * 2 - d * back;
+  const bx = h.x + h.w / 2 - d * 2 - d * 18;
+  const hy = h.y - 1 - Math.max(0, rock) + Math.max(0, -rock) + down;
+  outlined(() => {
+    for (let y = floor - 9; y + down < base; y++) {
+      const f = (y - floor + 9) / (base - floor + 9);
+      bodyRow(bx + Math.round(d * 6 * (1 - f) ** 2), y + down, Math.round(12 + 6 * f), d, y);
+    }
+    for (let i = 0; i < 10 - Math.min(10, back); i++) {
+      const y = floor - 9 + Math.round(i * 0.3) + (i > 6 ? Math.min(0, rock) : 0) + down;
+      if (y < base) bodyRow(hx - d * (14 - i - back), y, 9, d, i);
+    }
+    if (hy + 2 < base) serpentHead(hx, hy, d, open, true, s.hits < 3);
+    // Dazed it cannot hurt him: the calm pale round it, the "now" violet over it where to hit (order 22).
+  }, undefined, ROLES.calm);
+}
+
+/**
+ * Its tail along the quay is drawn over its neck (order 77): it sweeps over the planks he stands on, and his side of its neck, as he
+ * is; under its neck it struck him unseen, from behind it, when he stood at its neck. `false` undoes it.
+ */
+const TAIL_OVER_NECK = true;
+/**
+ * Beaten, it sinks (order 77: its words say so, and it was gone in a step): its head slides back off the planks in `slide` steps and goes
+ * down into the water with its neck by the end of its dive's steps, then the water settles in foam until `foam`. Gone in a step with reduced
+ * motion, as before. `steps: 0` undoes it.
+ */
+const SINKING = { slide: 12, steps: SERPENT_STEPS.dive, foam: 60 };
+
 /** The serpent: its ring of foam, rising, rearing, spitting, ducking its own ball, dazed on the quay, its tail, its coils. */
 function serpentArt(s: Serpent, v: View) {
+  if (s.phase === "asleep") return;
+  if (s.phase === "beaten") return sinkingArt(s, v);
+  // Outlined as every enemy is (order 18); its tail, which hurts, with its rim in the warning colour, since
+  // it is dark on the dark water; its fin breaking the water before it is not outlined.
+  const out = s.tail && tailBox(s, v.t);
+  if (s.tail && !(out && TAIL_OVER_NECK)) {
+    if (out) outlined(() => tailArt(s, v), undefined, ENEMY.warning);
+    else tailArt(s, v);
+  }
+  serpentBody(s, v);
+  if (out && TAIL_OVER_NECK) outlined(() => tailArt(s, v), undefined, ENEMY.warning);
+}
+
+/** Beaten: sinking (`SINKING`), then the foam settling where it went. */
+function sinkingArt(s: Serpent, v: View) {
+  const age = endingAge(s, v.t) ?? 0;
+  if (view.reduced || age >= SINKING.foam) return;
+  const floor = s.def.floor;
+  const base = floor + WATERLINE - 2;
+  const back = Math.round(14 * Math.min(1, age / SINKING.slide));
+  const k = Math.max(0, Math.min(1, (age - SINKING.slide / 2) / (SINKING.steps - SINKING.slide / 2)));
+  const down = Math.round(k * k * (base - floor + 14));
+  if (age < SINKING.steps) lying(s, 2, 0, back, down);
+  // Where it went under: foam thrown up, then less of it, lower, until the water is still.
+  const x = Math.round(headBox(s).x + headBox(s).w / 2 - s.dir * (2 + back));
+  const left = 1 - Math.max(0, age - SINKING.slide) / (SINKING.foam - SINKING.slide);
+  if (down > 0) for (let i = 0; i < 8; i++) R(x - 14 + i * 4, base + 1 - Math.round(left * ((age + i * 3) % 8)), 2, 1 + (i % 2), G.foam);
+}
+
+/** Its body when up, dazed or reeling: its ring of foam, rising, rearing, spitting, ducking its own ball, dazed on the quay, its coils. */
+function serpentBody(s: Serpent, v: View) {
   const t = v.t;
   const floor = s.def.floor;
   const age = t - s.since;
   const x = neckX(s);
   const base = floor + WATERLINE - 2;
   const sway = view.reduced ? 0 : Math.round(Math.sin(t * 0.07) * 2);
-  if (s.phase === "beaten" || s.phase === "asleep") return;
-  // Outlined as every enemy is (order 18); its tail, which hurts, with its rim in the warning colour, since
-  // it is dark on the dark water; its fin breaking the water before it is not outlined.
-  if (s.tail) {
-    if (tailBox(s, v.t)) outlined(() => tailArt(s, v), undefined, ENEMY.warning);
-    else tailArt(s, v);
-  }
   if (s.phase === "ring" || s.phase === "rest" || s.phase === "dive" || s.phase === "duck") coils(s, v);
   if (s.phase === "ring") {
     // A dark shape under the water, and a ring of foam over it.
@@ -1570,25 +1633,12 @@ function serpentArt(s: Serpent, v: View) {
     return;
   }
   if (s.phase === "dazed" || s.phase === "reel") {
-    // Its head on the quay, its jaw on the planks, the snout towards him, the eye shut, the tongue out, the
-    // spines flat; its neck arching up out of the water behind it and over the quay's edge; little stars
-    // of brine turning over it while it is dazed.
     const h = headBox(s);
-    const d = s.dir;
-    const hx = h.x + h.w / 2 - d * 2;
-    const bx = hx - d * 18;
+    const hx = h.x + h.w / 2 - s.dir * 2;
     // Dazed, its head rocks on the planks (order 24): lifted a pixel and back, groggily, its tongue in and out (held still
     // with reduced motion, as anything that shakes is: order 30).
     const rock = s.phase === "dazed" && !view.reduced ? [0, 0, 1, 0, 0, -1][Math.floor(t / 12) % 6] : 0;
-    outlined(() => {
-      for (let y = floor - 9; y < base; y++) {
-        const f = (y - floor + 9) / (base - floor + 9);
-        bodyRow(bx + Math.round(d * 6 * (1 - f) ** 2), y, Math.round(12 + 6 * f), d, y);
-      }
-      for (let i = 0; i < 10; i++) bodyRow(hx - d * (14 - i), floor - 9 + Math.round(i * 0.3) + (i > 6 ? Math.min(0, rock) : 0), 9, d, i);
-      serpentHead(hx, h.y - 1 - Math.max(0, rock) + Math.max(0, -rock), d, s.phase === "reel" ? 2 : rock > 0 ? 2 : 1, true, s.hits < 3);
-      // Dazed it cannot hurt him: the calm pale round it, the "now" violet over it where to hit (order 22).
-    }, undefined, ROLES.calm);
+    lying(s, s.phase === "reel" ? 2 : rock > 0 ? 2 : 1, rock);
     if (s.phase === "dazed") for (let k = 0; k < 3; k++) {
       const a = view.reduced ? k * 2.1 : t * 0.1 + k * 2.1;
       // Its dazed head is where to hit it: the stars over it in the bosses' "now" colour (order 18).
