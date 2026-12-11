@@ -11,6 +11,10 @@
 // Order 79 (ADR 0062): a music bus, opt-in (`music`, the viking page's): the page's music and its places' beds play through a gain of
 // their own, in layers that only ever move by ramps (no hard cuts), on the audio clock; a pause or the sound switch brings the bus
 // down over `FADE` before the context is held. The front page and the maze have no bus.
+//
+// Order 80 (ADR 0062): the bus can duck (`duck`, the viking page's): it dips a few decibels under a loud sound and comes back, so the
+// music can sit near its written level and a stomp still stands over it. A noise longer than the half second's buffer loops it (on
+// the viking page, the bus's long noise), where it went silent at half a second.
 
 import { readMuted, saveMuted } from "./mute";
 
@@ -62,8 +66,11 @@ export type Part = Voice | readonly ["h", OscillatorType, number, number, number
 
 /** One layer of the bus (a piece, a place's bed): its own gain, which only ever moves by ramps. */
 export interface Layer {
-  /** A note's parts at `at` on the audio clock (their delays from there); nothing while the sound is off. */
-  play(parts: readonly Part[], at: number): void;
+  /**
+   * A note's parts at `at` on the audio clock (their delays from there); nothing while the sound is off. `pan` (order 80, a place's
+   * sound to its side): -1 left to 1 right, through a panner of its own, where the browser has one.
+   */
+  play(parts: readonly Part[], at: number, pan?: number): void;
   /** A bed's floor: the long noise, looped without end, through a filter (`type`, Hz, Q) at a volume, from now until the layer ends. */
   floor(type: BiquadFilterType, hz: number, q: number, vol: number): void;
   /** To a level (1 as written) over `secs` (`FADE`), from where it is, or from where a move it is in ends. */
@@ -125,6 +132,22 @@ export const FADE = 0.3;
 /** The bus's own noise, in seconds (order 79): long enough that a bed's floor, looped, has no beat of its own to be heard. */
 const LONG = 4.3;
 
+/**
+ * The duck (order 80, ADR 0062): under a key sound (the kit's `DUCKS`; the page's own voices it names in `duck`), the bus goes `db`
+ * down over `attack` seconds, stays down while the sound sounds, and comes back to as written over `release`; under a coin
+ * (`LIGHT`), only `light` down. A gain of its own between the bus and the master, driven by the sounds, not a compressor: it only
+ * goes down as far as it is asked, and only while one plays.
+ */
+export const DUCK = { db: -6, light: -2, attack: 0.01, release: 0.25 };
+
+/**
+ * The kit's named sounds the bus ducks under (order 80): what happens to him and what he wins, not what he does all the time (a
+ * step, a jump, a landing, the dash).
+ */
+export const DUCKS: ReadonlySet<SfxName> = new Set<SfxName>(["stomp", "hurt", "life", "pickup", "fanfare", "over", "clear", "gold", "cannon", "gate", "curse", "stone", "splash", "door", "bench"]);
+/** The coin comes thirty or forty times a minute: the bus dips under it only `DUCK.light`, under the depth a pumping would be heard at. */
+export const LIGHT: ReadonlySet<SfxName> = new Set<SfxName>(["coin"]);
+
 /** The kit's sounds that repeat, which vary when a page asks (footsteps first): not the notes that climb, nor the fanfares. */
 const VARIES = new Set<SfxName>(["step", "jump", "land", "stomp", "coin", "dash", "bleat", "splash"]);
 
@@ -139,6 +162,11 @@ export interface SfxOptions {
   vary?: boolean;
   /** A music bus (order 79, ADR 0062): the viking page's music and beds. Undo: `music` out of the page's options. */
   music?: boolean;
+  /**
+   * The bus ducks under the key sounds (order 80, `DUCK`): the kit's `DUCKS`, and these of the page's own voices (the very lists it
+   * plays). The viking page's. Undo: `duck` out of the page's options.
+   */
+  duck?: ReadonlySet<readonly Voice[]>;
 }
 
 /** A gain that only ever moves by ramps (order 79): to a level over some seconds, from where it is, or from where a move it is in ends. */
@@ -184,6 +212,14 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   let onto: { out: AudioNode; at: number; kept: [AudioScheduledSourceNode, number][] } | null = null;
   /** The pause's wait before the context is held, while the bus comes down (order 79). */
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * The duck (order 80, `duck`): its gain between the bus and the master, made with the bus; its curve from its last change on, as
+   * [time, gain] corners joined by straight lines (so where it is now is known without asking the browser); and, while a sound is
+   * played, where it ends.
+   */
+  let duckGain: GainNode | null = null;
+  let dip: [number, number][] = [];
+  let loudTo = 0;
 
   /** Suspended, or (an iPhone's own state, after a call or another app's sound) "interrupted": either is woken by a person's event. */
   const asleep = (c: AudioContext) => c.state === "suspended" || (c.state as string) === "interrupted";
@@ -267,13 +303,18 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     osc.start(t);
     osc.stop(t + dur + 0.02);
     onto?.kept.push([osc, t + dur + 0.02]);
+    if (!onto) loudTo = Math.max(loudTo, t + dur);
   }
 
   function hiss(f0: number, f1: number, dur: number, vol: number, delay = 0) {
     if (!ctx || !master || !noise) return;
     const t = (onto ? onto.at : ctx.currentTime) + delay;
     const src = ctx.createBufferSource();
-    src.buffer = noise;
+    // Longer than the half second (order 80: the encore's crash, the plough's rev, a boss's fall): the bus's long noise where the page
+    // has one, looped; else the half second, looped. It went silent at half a second.
+    const far = dur > 0.5;
+    src.buffer = far && long ? long : noise;
+    src.loop = far;
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(f0 * spread.noise, t);
@@ -282,11 +323,14 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(filter).connect(gain).connect(onto ? onto.out : master);
-    // A sound that varies takes its noise from a random place in the half second (where it fits).
+    // A sound that varies takes its noise from a random place in the half second (where it fits); a long one from the long noise's
+    // place that moves with the time, as the bus's swells do.
     if (spread.jitter && dur < 0.5) src.start(t, Math.random() * (0.5 - dur));
+    else if (far && long) src.start(t, (t * 0.618) % LONG);
     else src.start(t);
     src.stop(t + dur);
     onto?.kept.push([src, t + dur]);
+    if (!onto) loudTo = Math.max(loudTo, t + dur);
   }
 
   /** A held tone on the bus (order 79, "h"): up over `rise`, held for its seconds, down over `fall`; through a lowpass where one is given. */
@@ -337,12 +381,15 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     o.kept.push([src, t + dur]);
   }
 
-  /** The bus, made with its first layer (order 79): its gain into the master, down while paused or muted; its long noise. */
+  /** The bus, made with its first layer (order 79): its gain into the master, down while paused or muted; its long noise; its duck. */
   function busOf(c: AudioContext, m: GainNode) {
     if (bus) return bus;
     bus = c.createGain();
     hush = fader(c, bus.gain, muted || holding ? 0 : 1);
-    bus.connect(m);
+    if (opts.duck) {
+      duckGain = c.createGain();
+      bus.connect(duckGain).connect(m);
+    } else bus.connect(m);
     const len = Math.floor(c.sampleRate * LONG);
     long = c.createBuffer(1, len, c.sampleRate);
     const data = long.getChannelData(0);
@@ -364,10 +411,17 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       for (let i = kept.length - 1; i >= 0; i--) if (kept[i][1] <= c.currentTime) kept.splice(i, 1);
     };
     return {
-      play(parts, at) {
+      play(parts, at, pan) {
         if (muted) return;
         tidy();
-        const o = { out: g, at: Math.max(at, c.currentTime), kept };
+        let out: AudioNode = g;
+        if (pan !== undefined && typeof c.createStereoPanner === "function") {
+          const p = c.createStereoPanner();
+          p.pan.value = Math.max(-1, Math.min(1, pan));
+          out = p;
+          p.connect(g);
+        }
+        const o = { out, at: Math.max(at, c.currentTime), kept };
         onto = o;
         try {
           for (const v of parts) {
@@ -410,6 +464,45 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     };
   }
 
+  /** Where the duck's curve is at `t` (1 before its first corner and after its last). */
+  function dipAt(t: number) {
+    for (let i = 1; i < dip.length; i++) {
+      const [t0, v0] = dip[i - 1];
+      const [t1, v1] = dip[i];
+      if (t < t0) return i === 1 ? 1 : v0;
+      if (t <= t1) return t1 > t0 ? v0 + ((v1 - v0) * (t - t0)) / (t1 - t0) : v1;
+    }
+    return 1;
+  }
+
+  /**
+   * The bus ducks `db` until `until` (order 80): from where it is now down (as quickly as `attack` takes the whole way to `DUCK.db`),
+   * held there until the later of `until` and a hold it is already in, then back to 1 over `release`. Never less deep than it is, or
+   * than a hold it is in. Only straight lines, from now on: what is scheduled after now is replaced, from the value it has now, so
+   * there is never a jump.
+   */
+  function duck(until: number, db: number) {
+    if (!ctx || !duckGain) return;
+    const g = duckGain.gain;
+    const now = ctx.currentTime;
+    const v = dipAt(now);
+    const hold = dip.length === 4 && dip[2][0] > now ? dip[2] : null;
+    const low = Math.min(10 ** (db / 20), v, hold ? hold[1] : 1);
+    const down = now + (DUCK.attack * (v - low)) / (1 - 10 ** (DUCK.db / 20));
+    const from = Math.max(until, hold ? hold[0] : 0, down);
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(v, now);
+    if (down > now) g.linearRampToValueAtTime(low, down);
+    g.setValueAtTime(low, from);
+    g.linearRampToValueAtTime(1, from + DUCK.release);
+    dip = [
+      [now, v],
+      [down, low],
+      [from, low],
+      [from + DUCK.release, 1]
+    ];
+  }
+
   /** A click for a phone's speaker (order 78, `bright`): a short, quiet tick of noise to 3 kHz over a low sound's start. */
   function click(vol: number, delay = 0) {
     if (opts.bright) hiss(3200, 1400, 0.018, vol, delay);
@@ -418,8 +511,10 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   function play(name: SfxName, n = 0) {
     if (muted || !ctx) return;
     varied(VARIES.has(name));
+    loudTo = 0;
     named(name, n);
     spread = still;
+    if (DUCKS.has(name) || LIGHT.has(name)) duck(loudTo, LIGHT.has(name) ? DUCK.light : DUCK.db);
   }
 
   function named(name: SfxName, n: number) {
@@ -530,8 +625,10 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     voice(parts, vary = false) {
       if (muted || !ctx) return;
       varied(vary);
+      loudTo = 0;
       for (const v of parts) v[0] === "t" ? tone(v[1], v[2], v[3], v[4], v[5], v[6]) : hiss(v[1], v[2], v[3], v[4], v[5]);
       spread = still;
+      if (opts.duck?.has(parts)) duck(loudTo, DUCK.db);
     },
     get muted() {
       return muted;

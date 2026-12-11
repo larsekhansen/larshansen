@@ -9,7 +9,8 @@
 // What it models, by the Web Audio specification (W3C, 2021):
 // - AudioParam automation: setValueAtTime, linearRampToValueAtTime and exponentialRampToValueAtTime, as the specification computes
 //   them, sample by sample (every parameter the code uses is a-rate); the value before any event is the parameter's default, or the
-//   one given to `.value`; anything connected to a parameter (the bleat's vibrato) is added to it.
+//   one given to `.value`; anything connected to a parameter (the bleat's vibrato) is added to it. Since order 80
+//   cancelScheduledValues (the kit's duck), with what was played before the clock kept as it was played.
 // - OscillatorNode: sine, square, sawtooth and triangle, from the specification's Fourier series, band-limited: only the harmonics
 //   under half the sample rate, chosen afresh each sample from the pitch it is at, and scaled as Chromium (and Firefox, which shares
 //   that code) scales its basic waves: by the peak of the series with 2,048 harmonics on a table of 4,096 points. So a square's and a
@@ -89,8 +90,34 @@ export class Param {
   setValueCurveAtTime(): never {
     throw new Error(`not modelled: setValueCurveAtTime on ${this.name}`);
   }
-  cancelScheduledValues(): never {
-    throw new Error(`not modelled: cancelScheduledValues on ${this.name}`);
+  /**
+   * As the specification (order 80, the kit's duck): every event at or after `t` removed. What a browser has already played stays as
+   * it was played: a ramp in progress at the clock (`currentTime`) and removed is kept up to the clock, as a ramp of its kind to the
+   * value it had reached there. (After the clock the specification puts the value back where it was before the ramp; the kit always
+   * sets it at once, at the clock, to where it was.)
+   */
+  cancelScheduledValues(t: number) {
+    const now = this.ctx.currentTime;
+    const cut = this.events.findIndex((e) => e.t >= t);
+    if (cut < 0) return this;
+    const gone = this.events[cut];
+    const kept = this.events.slice(0, cut);
+    if (gone.kind !== "set" && kept.length && kept[kept.length - 1].t < now && gone.t > now) kept.push({ kind: gone.kind, v: this.at(now), t: now });
+    this.events = kept;
+    return this;
+  }
+  /** Its own value at a time, by the same arithmetic as `frames`. */
+  at(t: number): number {
+    const ev = this.events;
+    let j = -1;
+    while (j + 1 < ev.length && ev[j + 1].t <= t) j++;
+    const next = ev[j + 1];
+    const v0 = j >= 0 ? ev[j].v : this.base;
+    if (next && next.kind !== "set" && j >= 0) {
+      const k = (t - ev[j].t) / (next.t - ev[j].t);
+      return next.kind === "lin" ? v0 + (next.v - v0) * k : v0 * next.v > 0 ? v0 * (next.v / v0) ** k : v0;
+    }
+    return v0;
   }
   cancelAndHoldAtTime(): never {
     throw new Error(`not modelled: cancelAndHoldAtTime on ${this.name}`);
@@ -148,6 +175,30 @@ export class Gain extends Node {
   constructor(ctx: Ctx) {
     super(ctx);
     this.gain = new Param(ctx, 1, "gain");
+  }
+}
+
+/**
+ * A stereo panner (order 80: a place's sound to its side) as one channel hears it: the louder side's gain, equal power as the
+ * specification has it for one input (1 at either edge, 0.71 in the middle). Only a pan set once, before it sounds, is modelled.
+ */
+export class Panner extends Gain {
+  readonly pan: { value: number };
+  constructor(ctx: Ctx) {
+    super(ctx);
+    const g = this.gain;
+    let at = 0;
+    g.value = Math.SQRT1_2;
+    this.pan = {
+      get value() {
+        return at;
+      },
+      set value(p: number) {
+        at = Math.max(-1, Math.min(1, p));
+        const x = ((at + 1) / 2) * (Math.PI / 2);
+        g.value = Math.max(Math.cos(x), Math.sin(x));
+      }
+    };
   }
 }
 
@@ -310,7 +361,9 @@ export class Ctx {
   createWaveShaper = notModelled("a wave shaper");
   createConvolver = notModelled("a convolver");
   createDelay = notModelled("a delay");
-  createStereoPanner = notModelled("a panner");
+  createStereoPanner() {
+    return new Panner(this);
+  }
   createPanner = notModelled("a panner");
   createIIRFilter = notModelled("an IIR filter");
   createPeriodicWave = notModelled("a periodic wave");

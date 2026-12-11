@@ -470,6 +470,7 @@ export const LANGKAIA: LevelDef = {
   place: { nb: "Bjørvika, på vannsida av Operaen", en: "Bjørvika, on the water side of the Opera" },
   sky: null,
   bed: "harbour",
+  places: [{ kind: "gull", x: 1064 }, { kind: "gull", x: 3860 }],
   map: MAP,
   legend: { solid: "MQPBH#", oneWay: "_-=", water: "~" },
   ramps: [RAMP],

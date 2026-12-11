@@ -2006,6 +2006,7 @@ export const SLOTTET: LevelDef = {
   place: { nb: "Karl Johan, opp til Slottet", en: "Karl Johan, uphill to the palace" },
   sky: "17mai",
   bed: "street",
+  places: [{ kind: "flag", x: 3681 }],
   map: MAP,
   legend: { solid: "#UP", oneWay: "=_:-", water: "~" },
   ramps: SLOPES,

@@ -1,24 +1,35 @@
-import type { Bus, Layer, Sfx } from "@larshansen/pixelkit/sfx";
+import type { Bus, Layer, Part, Sfx } from "@larshansen/pixelkit/sfx";
 import { BEDS, bedLoop, type BedKind } from "./beds";
+import { ENDING } from "./ending";
+import { FIGHTS, fightOf, type FightKind } from "./fights";
 import { LINE1 } from "./line1";
-import { notesOf, type Loop } from "./notes";
+import { LINE2, LINE2_LEVELS, MOODS, MOOD_OF, type Mood } from "./line2";
+import { notesOf, type Loop, type Piece } from "./notes";
+import { hearPlaces, type Place, type Placing } from "./places";
 import { MAP } from "./theme";
 
-// The score as the page plays it (order 79, ADR 0062): which music and which bed a scene has, how loud each is under a card, and
-// the playing itself, on the audio clock. The page asks once a frame (`heard`, from `render` in `main.ts`), the way it asks the
+// The score as the page plays it (orders 79 and 80, ADR 0062): which music and which bed a scene has, how loud each is under a card,
+// and the playing itself, on the audio clock. The page asks once a frame (`heard`, from `render` in `main.ts`), the way it asks the
 // encore's tune; this file comes in a chunk of its own as the page starts, never in the first script.
 //
 // What plays where (the ADR has the reasons):
 //   the line map            the theme (`theme.ts`), no bed
 //   line 1's ten levels     line 1's piece (`line1.ts`) over the level's bed
-//   line 2's six levels     line 1's piece too, until order 80 gives them their own, over the level's bed
+//   line 2's six levels     line 2's piece (`line2.ts`, order 80) in the level's mood (the sledge's run, Gamlebyen's night, else
+//                           the day's), over the level's bed
+//   the three bosses        a layer over the piece (`fights.ts`, order 80): in on the next bar as the boss wakes, out on the next
+//                           beat with a fall as it is beaten, down at once if it goes back to sleep (he lost a life)
+//   a line complete         the ending (`ending.ts`, order 80): the theme once, resolved, from the card that says so, across the map
+//                           it goes to; once for each line, ever (`ENDED` in the page's storage)
 //   the encore              its own glam tune (`game/tune.ts`), unchanged, through the same bus; under it its bed
-//   the maze                nothing (ADR 0007): the music and the bed go down as he goes in
+//   the maze                nothing (ADR 0007): the music and the bed go down as he goes in; coming out, the piece goes on from
+//                           where it was (order 80), not from its start
+//   every level             its sounds of place (`places.ts`, order 80) over the bed, on a layer that follows the bed's level
 // Under a card the music goes down rather than stopping: under the card after a rune (`UNDER`), out under Game over and a broken or
 // missing file (silence, the card's own notes alone); the bed goes under for the first two and out for the others; the pause holds
 // everything where it is (the kit's `hold`: down over `FADE`, then the context held). A lost life dips the music for `DIP` seconds.
-// A new scene starts its music from the beginning, coming up over `FADE`; the one it left goes down over `FADE`. Muted, nothing is
-// scheduled at all; the page hidden, everything goes down.
+// A new scene starts its music from the beginning, coming up over `FADE`; the one it left goes down over `FADE`. A layer at nothing is
+// not scheduled (order 80: under Game over). Muted, nothing is scheduled at all; the page hidden, everything goes down.
 //
 // Time is the audio clock's, scheduled `AHEAD` of it, not the game's steps: the hold after a stomp or a hit (ADR 0061) stops the game,
 // not the music, and stays on while it plays. (The encore's tune keeps its own clock, the level's steps; its hold rule is order 78's.)
@@ -26,10 +37,12 @@ import { MAP } from "./theme";
 /** How far ahead of the audio clock it schedules, seconds. */
 export const AHEAD = 0.5;
 /**
- * The music's level on the bus (the theme and line 1's piece; not the beds, not the encore's tune): 4 dB under the pieces as written, so
- * the game's sounds stand clearly over it while they sound (`o79/sounds.md`). The one number to raise for a louder minute of play.
+ * The music's level on the bus (the score's pieces and layers; not the beds, not the encore's tune). Order 79 put it 4 dB under the
+ * pieces as written, so the game's sounds stood over it; since order 80 the bus ducks under the key sounds (the kit's `DUCK`), and the
+ * music is at its written level (`o80/sounds.md`: a minute of play 2.3 to 2.6 LU louder, a stomp further over it than before).
+ * Undo: `10 ** (-4 / 20)`, order 79's.
  */
-export const MUSIC = 10 ** (-4 / 20);
+export const MUSIC = 1;
 /** The music under the card after a rune, and in a dip after a lost life. */
 export const UNDER = 0.25;
 /** The bed under the card after a rune or Game over. */
@@ -37,32 +50,58 @@ export const BED_UNDER = 0.5;
 /** How long a lost life dips the music, seconds. */
 export const DIP = 1.6;
 
-/** What the score reads of a scene: its definition's id, bed and music, its play's lives, and whether it is the map. */
+/** How the score reads a boss: its rules' own words, awake and beaten. */
+interface Boss {
+  rules: { awake(s: never): boolean; beaten(s: never): boolean };
+  state: unknown;
+}
+/** What the score reads of a scene: its definition's id, bed, boss's layer, places and music, its play's lives, boss and his x, and whether it is the map. */
 export interface Heard {
-  def: { id: string; bed?: BedKind; music?: { woke?: () => number | null } };
-  play: { lives: number };
+  def: { id: string; bed?: BedKind; fight?: FightKind; places?: readonly Place[]; music?: { woke?: () => number | null } };
+  play: { lives: number; troll?: { phase: string } | null; boss?: Boss | null; body?: { x: number } };
   map: boolean;
 }
-/** What it reads of the page's state. */
+/** What it reads of the page's state; `ending` (order 80): the card says line 1 (1) or line 2 (2) is complete. */
 export interface Seen {
   mode: string;
   finished: boolean;
   card: string | null;
+  ending?: number;
 }
 
-/** The pieces, as loops of notes: worked out once. */
+/** What the score plays: a piece (line 2's in a mood), a boss's layer over a piece (`line1+troll`), or a bed. */
+export type PieceId = "theme" | "line1" | "line2" | "line2-run" | "line2-night" | "ending";
+export type Scored = PieceId | `${"line1" | "line2"}+${FightKind}` | BedKind;
+
+const PIECES: Readonly<Record<string, Piece>> = { theme: MAP, line1: LINE1, line2: LINE2, ending: ENDING };
+/** The pieces and beds, as loops of notes: worked out once. */
 const LOOPS = new Map<string, Loop>();
-export function loopOf(id: "theme" | "line1" | BedKind): Loop {
+function made(id: Scored): Loop {
+  if (id in BEDS) return bedLoop(BEDS[id as BedKind]);
+  const [base, fight] = id.split("+");
+  if (fight) return notesOf(fightOf(PIECES[base], fight as FightKind));
+  const [name, mood] = base.split("-");
+  const loop = notesOf(PIECES[name]);
+  if (name !== "line2") return loop;
+  // Line 2's piece in a mood: only that mood's voices.
+  const voices = MOODS[(mood ?? "day") as Mood];
+  return { ...loop, id, notes: loop.notes.filter((n) => voices.includes(n.voice)) };
+}
+export function loopOf(id: Scored): Loop {
   let l = LOOPS.get(id);
-  if (!l) LOOPS.set(id, (l = id === "theme" ? notesOf(MAP) : id === "line1" ? notesOf(LINE1) : bedLoop(BEDS[id])));
+  if (!l) LOOPS.set(id, (l = made(id)));
   return l;
 }
+/** Whether a loop is music (at `MUSIC`) or a bed. */
+const isPiece = (id: Scored) => !(id in BEDS);
 
-/** The music a scene plays (null: none of the score's; the encore has its own). */
-export function pieceOf(def: Heard["def"], map: boolean): "theme" | "line1" | null {
+/** The music a scene plays (null: none of the score's; the encore has its own): the map's theme, line 1's piece, line 2's in its mood. */
+export function pieceOf(def: Heard["def"], map: boolean): PieceId | null {
   if (map) return "theme";
   if (def.music) return null;
-  return "line1";
+  if (!LINE2_LEVELS.includes(def.id)) return "line1";
+  const mood = MOOD_OF[def.id];
+  return mood ? (`line2-${mood}` as PieceId) : "line2";
 }
 
 /** How loud the music and the bed are under the page's card (1 as written). */
@@ -73,44 +112,98 @@ export function levelsUnder(card: string | null): { music: number; bed: number }
   return { music: 1, bed: 1 };
 }
 
-/** A loop being played on a layer: from `origin` on the audio clock, scheduled up to `until`. */
+/**
+ * A loop being played on a layer: from `origin` on the audio clock, scheduled up to `until`; nothing at or after `stop` (a boss's
+ * layer going); `once` (the ending) only its first time round.
+ */
 export interface Playing {
   loop: Loop;
   layer: Layer;
   origin: number;
   until: number;
-}
-
-/** Starts a loop on a new layer of the bus, coming up to `level` over the fade; a bed's floors with it. */
-export function start(bus: Bus, id: "theme" | "line1" | BedKind, level: number, now: number): Playing | null {
-  const layer = bus.layer(0);
-  if (!layer) return null;
-  const piece = id === "theme" || id === "line1";
-  if (!piece) for (const [type, hz, q, vol] of BEDS[id].floors) layer.floor(type, hz, q, vol * BEDS[id].level);
-  layer.fade(piece ? level * MUSIC : level);
-  // A little after now, so its first notes are not late.
-  const origin = now + 0.05;
-  return { loop: loopOf(id), layer, origin, until: origin };
+  stop?: number;
+  once?: boolean;
 }
 
 /**
- * Plays what is due of a loop up to `now + AHEAD`. Time it lost (a slow frame, a hidden page) is skipped, never played late in a burst:
- * it goes on from where the clock is.
+ * Starts a loop on a new layer of the bus, coming up to `level` over the fade; a bed's floors with it. `at`: from that far into the
+ * loop (order 80: the piece going on after the mound), else from its start.
+ */
+export function start(bus: Bus, id: Scored, level: number, now: number, at = 0): Playing | null {
+  const layer = bus.layer(0);
+  if (!layer) return null;
+  if (!isPiece(id)) for (const [type, hz, q, vol] of BEDS[id as BedKind].floors) layer.floor(type, hz, q, vol * BEDS[id as BedKind].level);
+  layer.fade(isPiece(id) ? level * MUSIC : level);
+  // A little after now, so its first notes are not late.
+  return { loop: loopOf(id), layer, origin: now + 0.05 - at, until: now + 0.05 };
+}
+
+/**
+ * Plays what is due of a loop up to `now + AHEAD` (and not past its `stop`). Time it lost (a slow frame, a hidden page) is skipped,
+ * never played late in a burst: it goes on from where the clock is.
  */
 export function schedule(p: Playing, now: number) {
   if (p.until < now) p.until = now;
-  const to = now + AHEAD;
+  const to = Math.min(now + AHEAD, p.stop ?? Infinity);
   if (p.until >= to) return;
   const { loop, notes } = p.loop;
   const a = p.until - p.origin;
   const b = to - p.origin;
-  for (let k = Math.floor(a / loop); k * loop < b; k++)
+  for (let k = Math.max(0, Math.floor(a / loop)); k * loop < b && !(p.once && k > 0); k++)
     for (const n of notes) {
       const t = k * loop + n.at;
       if (t >= a && t < b) p.layer.play(n.parts, p.origin + t);
     }
   p.until = to;
 }
+
+/** The time of the next bar (`beats` 4) or beat (1) of a piece playing, at least a twentieth of a second from now. */
+export function nextOf(p: Playing, bpm: number, now: number, beats: number) {
+  const len = (60 / bpm) * beats;
+  return p.origin + Math.ceil((now + 0.05 - p.origin) / len) * len;
+}
+
+/** A boss's layer over the piece playing, in from its next bar: one loop with the piece (the same origin, length and chords). */
+export function startFight(bus: Bus, piece: Playing, base: "line1" | "line2", kind: FightKind, level: number, now: number): Playing | null {
+  const layer = bus.layer(0);
+  if (!layer) return null;
+  const bar = nextOf(piece, PIECES[base].bpm, now, 4);
+  // Up as its first bar comes: nothing of it sounds before.
+  layer.fade(level * MUSIC, Math.max(0.01, bar - now));
+  return { loop: loopOf(`${base}+${kind}`), layer, origin: piece.origin, until: bar };
+}
+
+/**
+ * The boss beaten: the layer's fall on its next beat not yet given to the clock (what is scheduled cannot be taken back: 0.05 to
+ * `AHEAD` and a beat after the blow, under the beaten sting), nothing of its bars from then; returns when the fall has sounded.
+ */
+export function beatFight(p: Playing, bpm: number, kind: FightKind, now: number): number {
+  const beat = nextOf(p, bpm, Math.max(now, p.until) - 0.05, 1);
+  p.stop = beat;
+  p.layer.play(FIGHTS[kind].fall, beat);
+  return beat + FALL;
+}
+/** How long a fall is given before its layer ends, seconds: past the longest (the serpent's sea, 2.6 s). */
+export const FALL = 2.8;
+
+/** The page's storage of the endings heard (order 80): "1", "2" or "12". */
+export const ENDED = "viking.ended";
+const store = {
+  get: () => {
+    try {
+      return localStorage.getItem(ENDED) ?? "";
+    } catch {
+      return "";
+    }
+  },
+  add: (n: number) => {
+    try {
+      localStorage.setItem(ENDED, `${store.get()}${n}`);
+    } catch {
+      // Not kept: it may play again on a later visit.
+    }
+  }
+};
 
 // --- The page's hook ------------------------------------------------------------------------------------------------------------
 
@@ -119,6 +212,15 @@ let music: Playing | null = null;
 let bed: Playing | null = null;
 /** The encore's tune's own layer, while it plays (it starts at once: its intro is its entrance). */
 let tune: Layer | null = null;
+/** The boss's layer, while it plays; `ends` once it is beaten (when its fall has sounded). */
+let fight: { p: Playing; ends: number | null } | null = null;
+/** The ending, while it plays, and when it is over. */
+let ending: { p: Playing; ends: number } | null = null;
+/** The places' layer and their calls. */
+let places: Layer | null = null;
+let placing: Placing = { next: [], ends: [] };
+/** Where the level's piece was as he went into the mound (seconds into its loop), to go on from there. */
+let left: number | null = null;
 let lives = 0;
 let dipUntil = 0;
 /** The page's sound, as last given (for the listening page). */
@@ -126,19 +228,22 @@ export let given: Sfx | null = null;
 /** While the listening page plays (`?listen`), the game's own score is silent. */
 export const hush = { on: false };
 
-const end = (p: Playing | Layer | null) => (p ? ("layer" in p ? p.layer : p).end() : undefined);
-function endAll() {
+const end = (p: Playing | Layer | null | undefined) => (p ? ("layer" in p ? p.layer : p).end() : undefined);
+function endAll(keepEnding = false) {
   end(music);
   end(bed);
   end(tune);
-  music = bed = tune = null;
+  end(fight?.p);
+  end(places);
+  if (!keepEnding) end(ending?.p);
+  music = bed = tune = places = fight = null;
+  if (!keepEnding) ending = null;
 }
 // The page hidden (the map has no pause to hold it): everything goes down; the next frame after it is seen again brings it back.
 if (typeof document !== "undefined")
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
-    music?.layer.fade(0);
-    bed?.layer.fade(0);
+    for (const l of [music?.layer, bed?.layer, fight?.p.layer, places, ending?.p.layer]) l?.fade(0);
     end(tune);
     tune = null;
   });
@@ -156,9 +261,14 @@ const tuneSound = {
   }
 };
 
+/** A boss in its fight (awake, not beaten), and beaten for good: the troll's phases, or the boss's own rules. */
+const awake = (p: Heard["play"]) => (p.troll ? p.troll.phase !== "asleep" && p.troll.phase !== "stone" : !!p.boss && p.boss.rules.awake(p.boss.state as never) && !p.boss.rules.beaten(p.boss.state as never));
+const beaten = (p: Heard["play"]) => (p.troll ? p.troll.phase === "stone" : !!p.boss && p.boss.rules.beaten(p.boss.state as never));
+
 /**
- * Once a frame (order 79): the page's sound, its scene and its state. Plays the scene's music and bed as they should be now, and returns
- * the sound the level's own music (the encore's tune) is to be given while it plays.
+ * Once a frame (orders 79 and 80): the page's sound, its scene and its state. Plays the scene's music, its boss's layer, its bed and
+ * its places as they should be now, and the ending where a line is complete; returns the sound the level's own music (the encore's
+ * tune) is to be given while it plays.
  */
 export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "muted"> {
   given = sfx;
@@ -170,28 +280,72 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     return sfx;
   }
   if (s !== scene) {
-    endAll();
+    // The ending goes on to the map its card goes to; into a level, it goes too.
+    endAll(s.map);
     scene = s;
     lives = s.play.lives;
     dipUntil = 0;
+    left = null;
+    placing = { next: [], ends: [] };
   }
   const away = state.mode === "away";
   const playing = state.mode === "play" && !state.finished;
   if (s.play.lives < lives) dipUntil = now + DIP;
   lives = s.play.lives;
+  // The ending: where the card says a line is complete, once for that line, ever.
+  if (state.card === "clear" && state.ending && !ending && !store.get().includes(String(state.ending))) {
+    const p = start(bus, "ending", 1, now + 0.3);
+    if (p) {
+      p.once = true;
+      ending = { p, ends: p.origin + p.loop.loop };
+      store.add(state.ending);
+    }
+  }
+  if (ending) {
+    schedule(ending.p, now);
+    if (now >= ending.ends) (end(ending.p), (ending = null));
+  }
   const under = levelsUnder(state.card);
-  const want = { music: away ? 0 : now < dipUntil ? Math.min(UNDER, under.music) : under.music, bed: away ? 0 : under.bed };
+  // While the ending plays, the scene's music is out (the level's under the card, the map's theme until it is over).
+  const want = { music: away || ending ? 0 : now < dipUntil ? Math.min(UNDER, under.music) : under.music, bed: away ? 0 : under.bed };
   const piece = pieceOf(s.def, s.map);
-  // The music: started where it should sound and is not, faded where it should change, ended where it should go.
+  // The music: started where it should sound and is not, faded where it should change, ended where it should go. Into the mound it
+  // ends, and where it was is kept: coming out, it goes on from there.
+  if (piece && away && music) left = (now - music.origin) % music.loop.loop;
   if (!piece || (away && music)) (end(music), (music = null));
-  else if (!music && want.music > 0) music = start(bus, piece, want.music, now);
+  else if (!music && want.music > 0) (music = start(bus, piece, want.music, now, left ?? 0)), (left = null);
   else music?.layer.fade(want.music * MUSIC);
-  const kind = s.def.bed;
-  if (!kind || (away && bed)) (end(bed), (bed = null));
-  else if (!bed && want.bed > 0) bed = start(bus, kind, want.bed, now);
+  // The boss's layer, over the piece, while the piece plays.
+  const kind = s.def.fight;
+  const base = piece === "line1" ? "line1" : piece?.startsWith("line2") ? "line2" : null;
+  if (fight && (!music || !kind || !base)) (end(fight.p), (fight = null));
+  else if (music && kind && base) {
+    if (!fight && awake(s.play) && want.music > 0) {
+      const p = startFight(bus, music, base, kind, want.music, now);
+      if (p) fight = { p, ends: null };
+    } else if (fight && fight.ends === null) {
+      if (beaten(s.play)) fight.ends = beatFight(fight.p, PIECES[base].bpm, kind, now);
+      else if (!awake(s.play)) (end(fight.p), (fight = null));
+      else fight.p.layer.fade(want.music * MUSIC);
+    } else if (fight?.ends && now >= fight.ends) (end(fight.p), (fight = null));
+  }
+  const kindOfBed = s.def.bed;
+  if (!kindOfBed || (away && bed)) (end(bed), (bed = null));
+  else if (!bed && want.bed > 0) bed = start(bus, kindOfBed, want.bed, now);
   else bed?.layer.fade(want.bed);
-  if (music) schedule(music, now);
-  if (bed) schedule(bed, now);
+  // A layer at nothing is not scheduled (Game over's silence): it goes on from where the clock is when it comes back.
+  for (const p of [music, bed, fight?.p]) if (p && p.layer.level > 0) schedule(p, now);
+  // The places: over the bed and at its level, near him.
+  const where = s.def.places;
+  if (!where?.length || away) (end(places), (places = null));
+  else {
+    if (!places && want.bed > 0) places = bus.layer(0);
+    places?.fade(want.bed);
+    if (places && places.level > 0 && playing) {
+      const l = places;
+      hearPlaces(where, placing, s.play.body?.x ?? 0, now, (parts: readonly Part[], at: number, pan: number) => l.play(parts, at, pan));
+    }
+  }
   // The encore's tune stops when it is given no sound or he is back at his mark: its layer goes down, never cut.
   if (tune && (!playing || s.def.music?.woke?.() == null)) (end(tune), (tune = null));
   return tuneSound;

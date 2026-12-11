@@ -40,13 +40,61 @@ export const pluck =
     ["t", "sine", 2 * hz!, 2 * hz!, decay / 2, vol / 4]
   ];
 
-/** The bass: a soft triangle on the root, a quieter square for the partials a phone plays. */
+/**
+ * The bass: a soft triangle on the root, a quieter square for the partials a phone plays, and (order 80) a sine two octaves up, the
+ * root again where a phone's speaker plays it (C4 to A4 for C2 to A2): so the bass line carries on a phone, and as a chord's root it
+ * is never a note that rubs on the pluck's (a twelfth would be in the drone's place, a seventeenth not in the chord).
+ */
 export const bass =
   (vol: number): Sound =>
   (hz) => [
     ["t", "triangle", hz!, hz!, 0.5, vol],
-    ["t", "square", hz!, hz!, 0.4, vol * 0.35]
+    ["t", "square", hz!, hz!, 0.4, vol * 0.35],
+    ["t", "sine", 4 * hz!, 4 * hz!, 0.3, vol * 0.4]
   ];
+
+// Order 80: line 2's own voices, and the bosses' layers' (`fights.ts`).
+//   the low drone  D2 and A2   (line 2's: an octave under line 1's, a darker lowpass)
+//   the harp       C3 to Bb3   (line 2's pluck, under the call; the running figure on the sledge is in the same place)
+//   the call       D4 to A4    (a horn's voice: a sawtooth through a lowpass, slow to speak, a long fall)
+//   the echo       D5 to A5    (the call an octave up on the whistle)
+//   the answer     C5 to Bb5   (the soft voice)
+
+/** The call: a horn's voice, a sawtooth through a lowpass at `cut`, a slow start (a breath into the horn) and a long fall. */
+export const call =
+  (vol: number, cut: number): Sound =>
+  (hz, secs) => [
+    ["h", "sawtooth", hz!, secs, vol, 0, Math.min(0.12, secs * 0.3), Math.min(0.4, secs * 0.5), cut],
+    ["h", "square", 2 * hz!, secs, vol * 0.2, 0, Math.min(0.16, secs * 0.4), Math.min(0.3, secs * 0.4), cut * 1.5]
+  ];
+
+/** The running figure (line 2 on a sledge): a short pluck, a triangle with a little square for its edge. */
+export const run =
+  (vol: number): Sound =>
+  (hz) => [
+    ["t", "triangle", hz!, hz!, 0.22, vol],
+    ["t", "square", 2 * hz!, 2 * hz!, 0.08, vol * 0.25]
+  ];
+
+/**
+ * The frame drum's deep stroke (`X`; `x` softer): a skin struck in its middle, a sine falling from 160 to 70 Hz, its second partial
+ * for a phone, and the slap of the hand (noise through a falling lowpass).
+ */
+export const deep =
+  (vol: number): Sound =>
+  (_hz, _secs, accent) => {
+    const v = accent ? vol : vol * 0.6;
+    return [
+      ["t", "sine", 160, 70, 0.28, v],
+      ["t", "triangle", 320, 150, 0.12, v * 0.35],
+      ["n", 1400, 300, 0.05, v * 0.5]
+    ];
+  };
+
+/** The frame drum's edge: a short tap of brighter noise near the rim. */
+export const edge =
+  (vol: number): Sound =>
+  (_hz, _secs, accent) => [["n", 3200, 1500, 0.04, accent ? vol * 1.5 : vol]];
 
 /** The tick: a short burst of high noise; louder on the accented beats. */
 export const tick =

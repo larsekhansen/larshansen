@@ -968,6 +968,7 @@ export const HOLMENKOLLEN: LevelDef = {
   place: { nb: "Hoppbakken", en: "The ski jump" },
   sky: "winterday",
   bed: "snow",
+  places: [{ kind: "crowd", x: 4248 }, { kind: "flag", x: 3361 }],
   // The air in the snow: the far layers fade into a grey-white (order 22).
   air: "#e6ebef",
   map: MAP,

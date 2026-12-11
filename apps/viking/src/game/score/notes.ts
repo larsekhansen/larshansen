@@ -25,6 +25,8 @@ export interface Mode {
 
 /** D Dorian (D E F G A B C): a minor mode with a major sixth, wistful and a little proud; it leans on G# under A now and then. */
 export const D_DORIAN: Mode = { name: "D Dorian", tonic: 2, steps: [0, 2, 3, 5, 7, 9, 10], lean: 6 };
+/** D Aeolian (D E F G A Bb C, order 80: line 2's): the darker minor, older and sterner; it leans on G# under A as the Dorian does. */
+export const D_AEOLIAN: Mode = { name: "D Aeolian", tonic: 2, steps: [0, 2, 3, 5, 7, 8, 10], lean: 6 };
 
 /** How a voice sounds: a note of `hz` (null for a voice of noise) written `secs` long, struck (`accent`: louder, a tick's X). */
 export type Sound = (hz: number | null, secs: number, accent: boolean) => Part[];
@@ -39,6 +41,8 @@ export interface Piece {
   voices: Readonly<Record<string, Sound>>;
   /** The bars, each voice's eight eighths; a voice a bar does not name rests. */
   bars: readonly Readonly<Record<string, string>>[];
+  /** Each bar's chord (order 80): what a boss's layer plays its ostinato on (`fights.ts`). */
+  chords?: readonly string[];
 }
 
 /** A note as it is played: its voice, its time from the start of the loop and its written length (seconds), its pitch, its parts. */
@@ -73,6 +77,8 @@ export function midiOf(name: string): number {
   if (!m) throw new Error(`not a note: ${name}`);
   return 12 * (Number(m[3]) + 1) + LETTER[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
 }
+/** A MIDI note's name (order 80): flats for the black keys but F# and G#, as the modes here write them. */
+export const nameOf = (midi: number) => `${["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"][midi % 12]}${Math.floor(midi / 12) - 1}`;
 /** A MIDI note's pitch in Hz. */
 export const hzOf = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 

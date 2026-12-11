@@ -1597,6 +1597,7 @@ export const AKERSELVA: LevelDef = {
   place: { nb: "Nedover elva fra Nydalen til Vaterland", en: "Down the river from Nydalen to Vaterland" },
   sky: "day",
   bed: "river",
+  places: [{ kind: "fall", x: 448 }, { kind: "fall", x: 1440 }, { kind: "fall", x: 2296 }, { kind: "fall", x: 3120 }],
   map: MAP,
   legend: { solid: "#K", oneWay: "=-_^", water: "~" },
   ramps: [FOOTBRIDGE],

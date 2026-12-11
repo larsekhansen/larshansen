@@ -165,12 +165,21 @@ export type VoiceName = keyof typeof VOICES;
 export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "land", "thud", "splash", "quickDash", "pit", "rattle", "crumble", "glug", "arrive", "wake", "freeze", "hiss", "honk", "bossHit", "growl", "rev", "rear"]);
 
 /**
+ * The page's voices the music ducks under (order 80, ADR 0062; with the kit's `DUCKS`): what happens to him (a hit, a fall, a life
+ * lost), what he does that counts (a stomp, a block, a hard landing), the tells and arrivals of what turns on him (a statue, a swan,
+ * the bosses' growl, rev and rear, the encore's stings) and a station opening. Not what comes all the time: his steps, jumps,
+ * landings and dashes, the carriers coming and going, a flag's tick, a heart, the coins (the kit's).
+ */
+export const DUCKED: readonly VoiceName[] = ["hurt", "stomp", "bossHit", "block", "thud", "splash", "pit", "lifeLost", "crumble", "wake", "hiss", "honk", "growl", "rev", "rear", "headliner", "stab", "snap", "open", "lifted"];
+
+/**
  * The viking page's synth (order 78, ADR 0061): heard louder than the front page and the maze (`level`, toward a handheld level; the
  * kit's limiter holds what piles up), a click on the kit's low sounds for a phone's speaker (`bright`), and the repeated sounds varied.
- * Since order 79 (ADR 0062) a music bus for the score and the places' beds (`music`).
- * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`, `music: false` (no music, no beds).
+ * Since order 79 (ADR 0062) a music bus for the score and the places' beds (`music`); since order 80 the bus ducks under a key sound
+ * (`duck`: `DUCKED` and the kit's `DUCKS`; how far and how fast, the kit's `DUCK`).
+ * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`, `music: false` (no music, no beds), `duck: false`.
  */
-export const SFX_OPTS = { level: 0.14 * 10 ** (24 / 20), bright: true, vary: true, music: true };
+export const SFX_OPTS = { level: 0.14 * 10 ** (24 / 20), bright: true, vary: true, music: true, duck: new Set(DUCKED.map((n) => VOICES[n])) };
 
 /**
  * The page's events and the sound each one makes: its own voice here, or the kit's named sound (the page

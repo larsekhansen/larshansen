@@ -37,7 +37,18 @@ export const MOTIF = THEME.slice(0, 2);
 
 /** The theme's chords, a bar each. */
 export const CHORDS = ["Dm", "Dm", "Em", "C", "Dm", "G", "Am", "Dm"] as const;
-export type Chord = "Dm" | "Em" | "C" | "G" | "Am" | "F";
+export type Chord = "Dm" | "Em" | "C" | "G" | "Am" | "F" | "Bb" | "Gm";
+/** Each chord's notes as pitch classes (C = 0), root first (order 80: the bosses' layers play on them). */
+export const TRIADS: Readonly<Record<Chord, readonly [number, number, number]>> = {
+  Dm: [2, 5, 9],
+  Em: [4, 7, 11],
+  C: [0, 4, 7],
+  G: [7, 11, 2],
+  Am: [9, 0, 4],
+  F: [5, 9, 0],
+  Bb: [10, 2, 5],
+  Gm: [7, 10, 2]
+};
 
 /** The pluck under each chord, in quarters, within C4 to C5 (A minor ends low, on E4, so its C never rings into a D5 above it). */
 export const PLUCK_QUARTERS: Record<Chord, string> = {
@@ -46,7 +57,9 @@ export const PLUCK_QUARTERS: Record<Chord, string> = {
   C: "C4 - G4 - E4 - G4 -",
   G: "D4 - B4 - G4 - B4 -",
   Am: "A4 - C5 - A4 - E4 -",
-  F: "F4 - C5 - A4 - C5 -"
+  F: "F4 - C5 - A4 - C5 -",
+  Bb: "D4 - Bb4 - F4 - Bb4 -",
+  Gm: "D4 - Bb4 - G4 - Bb4 -"
 };
 /** The same, in eighths: the pattern twice. */
 export const PLUCK_EIGHTHS = Object.fromEntries(Object.entries(PLUCK_QUARTERS).map(([k, v]) => [k, `${v.replace(/ -/g, "")} ${v.replace(/ -/g, "")}`])) as Record<Chord, string>;

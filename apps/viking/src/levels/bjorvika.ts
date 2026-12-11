@@ -748,6 +748,7 @@ export const BJORVIKA: LevelDef = {
   place: { nb: "Bjørvika", en: "Bjørvika" },
   sky: "evening",
   bed: "harbour",
+  places: [{ kind: "gull", x: 541 }, { kind: "horn", x: 670 }],
   map: MAP,
   legend: { solid: "#UI", oneWay: "=N", water: "~" },
   ramps: [],

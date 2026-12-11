@@ -1,0 +1,208 @@
+import type { Part } from "@larshansen/pixelkit/sfx";
+import { louder } from "./beds";
+import { soundsFor } from "./notes";
+
+// A sound of place in every level (order 80, ADR 0062, G67): one or two things the player can see call now and then (gulls on the
+// jetty, a train in its tunnel, a fall's roar, a crowd, a ship's horn far out), louder as he comes near, panned to their side. Over
+// the bed, under the music; through a layer of the bus, so a card, the mound, the pause and the duck do to them what they do to the
+// bed. Each level names its own in its definition (`places`, with its x in the world); the kinds are here.
+//
+// Rules (held by `score.test.ts`):
+// - sparse: a call now and then (`every`, seconds, a random wait between the two), never a loop;
+// - bounded: at most `CAP` sound at once, in any level; a call that would make more waits for its next turn;
+// - stated: where each is, in its level's definition, as data;
+// - no meaning: nothing that sounds like what the rules do. No bell (the ledges on a beat ring bells), no quack where ducks are
+//   enemies, no splash (falling in), no cheer (the rune's hurra), no rattle of three low knocks (a ledge about to go), no rumble where
+//   a train is a carrier's arrival (the tunnel's sound is far down the tunnel, long and soft). Where a gull is an enemy (Langkaia,
+//   Rådhuset) the cries are placed more than a reach away from it.
+
+export type PlaceKind = "gull" | "eider" | "sparrow" | "flag" | "crowd" | "fall" | "loon" | "train" | "horn" | "tram" | "creak" | "fountain" | "brook" | "tit" | "reeds" | "torch";
+
+/** A thing in a level that is heard: its kind and its x in the world (pixels). */
+export interface Place {
+  kind: PlaceKind;
+  x: number;
+}
+
+export interface PlaceSound {
+  words: { nb: string; en: string };
+  /** The wait between two calls, seconds: the least and the most. */
+  every: readonly [number, number];
+  /** How far it is heard, pixels: at its x as loud as it is written, nothing at `reach`. */
+  reach: number;
+  /** One call, `r` a number in [0, 1) that varies it. */
+  make: (r: number) => Part[];
+}
+
+/** At most this many places' sounds at once, in any level. */
+export const CAP = 2;
+
+const k = (r: number, spread = 0.06) => 1 + (r * 2 - 1) * spread;
+
+export const SOUNDS: Readonly<Record<PlaceKind, PlaceSound>> = {
+  gull: {
+    words: { nb: "Måker", en: "Gulls" },
+    every: [7, 15],
+    reach: 520,
+    make: (r) => {
+      const f = k(r);
+      return [0, 0.32, ...(r > 0.5 ? [0.6] : [])].flatMap((d, i) => [
+        ["t", "sawtooth", 1650 * f * (1 - i * 0.04), 1200 * f, 0.24, 0.016, d] as Part,
+        ["t", "square", 1650 * f * (1 - i * 0.04), 1250 * f, 0.2, 0.005, d] as Part
+      ]);
+    }
+  },
+  eider: {
+    words: { nb: "Ærfugl på vannet", en: "Eiders on the water" },
+    every: [9, 18],
+    reach: 420,
+    make: (r) => {
+      const f = k(r);
+      return [
+        ["t", "sine", 330 * f, 300 * f, 0.14, 0.03],
+        ["t", "sine", 300 * f, 450 * f, 0.32, 0.03, 0.17],
+        ["t", "triangle", 300 * f, 450 * f, 0.32, 0.01, 0.17]
+      ];
+    }
+  },
+  sparrow: {
+    words: { nb: "Spurver", en: "Sparrows" },
+    every: [5, 11],
+    reach: 380,
+    make: (r) => [0, 0.09, 0.2, ...(r > 0.4 ? [0.29] : [])].map((d, i) => ["t", "sine", (4300 - i * 120) * k(r), 3700 * k(r), 0.05, 0.01, d] as Part)
+  },
+  flag: {
+    words: { nb: "Flagget i vinden", en: "The flag in the wind" },
+    every: [6, 12],
+    reach: 400,
+    make: (r) => [
+      ["s", 1500, 3500 * k(r, 0.15), 1.2, 0.014, 0, 0.35],
+      ["s", 1800, 4200 * k(r, 0.15), 0.8, 0.008, 0.5, 0.25]
+    ]
+  },
+  crowd: {
+    words: { nb: "Folk som prater", en: "A crowd talking" },
+    every: [6, 12],
+    reach: 560,
+    make: (r) => [
+      ["s", 400, 1300 * k(r, 0.1), 3, 0.022, 0, 1.2],
+      ["s", 700, 2000 * k(r, 0.1), 2.5, 0.012, 0.4, 1]
+    ]
+  },
+  fall: {
+    words: { nb: "Fossen", en: "The falls" },
+    every: [5, 9],
+    reach: 480,
+    make: (r) => [
+      ["s", 300, 2400 * k(r, 0.1), 4, 0.03, 0, 1.6],
+      ["s", 2000, 5000, 3, 0.012, 0.5, 1.2]
+    ]
+  },
+  loon: {
+    words: { nb: "En lom på Sognsvann", en: "A loon on Sognsvann" },
+    every: [14, 24],
+    reach: 700,
+    make: (r) => {
+      const f = k(r, 0.03);
+      return [
+        ["h", "sine", 680 * f, 0.5, 0.014, 0, 0.25, 0.3, 0],
+        ["h", "sine", 900 * f, 0.8, 0.016, 0.6, 0.2, 0.4, 0],
+        ["h", "sine", 800 * f, 0.6, 0.012, 1.55, 0.15, 0.5, 0]
+      ];
+    }
+  },
+  train: {
+    words: { nb: "T-banen langt inne i tunnelen", en: "The T-bane far down its tunnel" },
+    every: [12, 22],
+    reach: 640,
+    make: (r) => [
+      ["s", 90, 520 * k(r, 0.1), 6, 0.05, 0, 2.5],
+      ["s", 250, 950, 5, 0.016, 0.6, 2.2]
+    ]
+  },
+  horn: {
+    words: { nb: "Et skip langt ute på fjorden", en: "A ship far out on the fjord" },
+    every: [16, 28],
+    reach: 900,
+    make: () => [
+      ["h", "sawtooth", 110, 1.4, 0.012, 0, 0.15, 0.6, 500],
+      ["h", "sawtooth", 146.8, 1.4, 0.007, 0, 0.15, 0.6, 500]
+    ]
+  },
+  tram: {
+    words: { nb: "Trikken i svingen", en: "The tram in the curve" },
+    every: [12, 20],
+    reach: 520,
+    make: (r) => [
+      ["s", 150, 700, 2.5, 0.03, 0, 1],
+      ["h", "sine", 2950 * k(r, 0.03), 0.6, 0.005, 0.3, 0.15, 0.3, 0]
+    ]
+  },
+  creak: {
+    words: { nb: "Vikingskipet som knirker", en: "The Viking ship creaking" },
+    every: [8, 15],
+    reach: 520,
+    make: (r) => [
+      ["t", "triangle", 150 * k(r), 125 * k(r), 0.6, 0.012],
+      ...[0, 0.05, 0.09, 0.12, 0.14, 0.16, 0.18, 0.2].map((d) => ["n", 1500, 700, 0.025, 0.012, d * 2.5] as Part)
+    ]
+  },
+  fountain: {
+    words: { nb: "Fontenen", en: "The fountain" },
+    every: [6, 11],
+    reach: 420,
+    make: (r) => [["s", 2500, 6000 * k(r, 0.1), 2.5, 0.015, 0, 0.8]]
+  },
+  brook: {
+    words: { nb: "Bekken i juvet", en: "The brook in the gap" },
+    every: [4, 8],
+    reach: 420,
+    make: (r) => [["s", 800, 3000 * k(r, 0.1), 3, 0.025, 0, 1]]
+  },
+  tit: {
+    words: { nb: "Svartmeis", en: "Coal tits" },
+    every: [6, 12],
+    reach: 380,
+    make: (r) => [0, 0.12, 0.24].map((d) => ["t", "sine", 7000 * k(r, 0.03), 6700 * k(r, 0.03), 0.04, 0.006, d] as Part)
+  },
+  reeds: {
+    words: { nb: "Sivet som rasler", en: "The reeds rustling" },
+    every: [6, 12],
+    reach: 400,
+    make: (r) => [["s", 3000, 7000 * k(r, 0.1), 1.5, 0.012, 0, 0.5]]
+  },
+  torch: {
+    words: { nb: "Fakler som spraker", en: "Torches crackling" },
+    every: [4, 9],
+    reach: 360,
+    make: (r) => [0, 0.13, 0.31, 0.38, 0.62, 0.8].filter((_, i) => i < 4 + Math.floor(r * 3)).map((d) => ["n", 5000, 2500, 0.012, 0.03, d + r * 0.05] as Part)
+  }
+};
+
+/** A level's places as they are being heard: each one's next call (seconds on the audio clock), and when the calls sounding end. */
+export interface Placing {
+  next: number[];
+  ends: number[];
+}
+
+/**
+ * Once a frame (order 80): each place whose time has come calls, if he is within its reach and fewer than `CAP` are sounding: as loud
+ * as it is near him (the square of how near), panned to its side; then it waits again. `play` puts the parts on the clock.
+ */
+export function hearPlaces(places: readonly Place[], st: Placing, him: number, now: number, play: (parts: readonly Part[], at: number, pan: number) => void, rand = Math.random) {
+  st.ends = st.ends.filter((e) => e > now);
+  places.forEach((pl, i) => {
+    const s = SOUNDS[pl.kind];
+    // The first call some time after he comes: never all at once as a level opens.
+    if (st.next[i] === undefined) st.next[i] = now + s.every[0] * (0.3 + rand());
+    if (now < st.next[i]) return;
+    st.next[i] = now + s.every[0] + (s.every[1] - s.every[0]) * rand();
+    const d = pl.x - him;
+    if (Math.abs(d) >= s.reach || st.ends.length >= CAP) return;
+    const near = (1 - Math.abs(d) / s.reach) ** 2;
+    const parts = s.make(rand()).map((p) => louder(p, near));
+    const at = now + 0.05;
+    play(parts, at, Math.max(-1, Math.min(1, d / s.reach)) * 0.8);
+    st.ends.push(at + soundsFor(parts));
+  });
+}

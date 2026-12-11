@@ -1115,6 +1115,7 @@ export const VIGELANDSPARKEN: LevelDef = {
   place: { nb: "Frognerparken", en: "Frogner Park" },
   sky: "day",
   bed: "park",
+  places: [{ kind: "fountain", x: 1544 }, { kind: "sparrow", x: 2330 }],
   map: MAP,
   legend: { solid: "#G", oneWay: "=-", water: "~" },
   ramps: [],

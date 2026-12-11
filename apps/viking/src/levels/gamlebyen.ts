@@ -1833,6 +1833,8 @@ export const GAMLEBYEN: LevelDef = {
   place: { nb: "Gamlebyen", en: "Gamlebyen" },
   sky: "night",
   bed: "street",
+  fight: "serpent",
+  places: [{ kind: "torch", x: 2246 }, { kind: "torch", x: 2726 }, { kind: "torch", x: 3814 }],
   map: MAP,
   legend: { solid: "#RJ", oneWay: "=", water: "~" },
   risen: { solid: "Z", oneWay: "z" },

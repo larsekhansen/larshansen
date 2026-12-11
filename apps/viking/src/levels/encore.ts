@@ -783,6 +783,7 @@ export const ENCORE: LevelDef = {
   place: { nb: "Gamlebyen", en: "Gamlebyen" },
   sky: "evening",
   bed: "lake",
+  places: [{ kind: "crowd", x: 460 }],
   map: b.rows_(),
   legend: { solid: "#GD", oneWay: "=", water: "~" },
   ramps: [],

@@ -1724,6 +1724,7 @@ export const BYGDOY: LevelDef = {
   place: { nb: "Museene på Bygdøy", en: "The museums on Bygdøy" },
   sky: "day",
   bed: "harbour",
+  places: [{ kind: "creak", x: 2976 }],
   map: MAP,
   legend: { solid: "QPHK#BL", oneWay: "=_-^", water: "~" },
   ramps: [],

@@ -1177,6 +1177,7 @@ export const STORTINGET: LevelDef = {
   place: { nb: "T-banestasjonen under sentrum", en: "The T-bane station under the centre" },
   sky: "day",
   bed: "tunnel",
+  places: [{ kind: "train", x: 1832 }, { kind: "train", x: 2826 }],
   map: MAP,
   legend: { solid: "#WGZE", oneWay: "=-", water: "v" },
   ramps: [ESC1, ESC2],
