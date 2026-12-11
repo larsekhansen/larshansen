@@ -57,7 +57,8 @@ export const octaveUp = (line: string) => line.replace(/([A-G][#b]?)(\d)/g, (_m,
 const HOLD = "- - - - - - - -";
 
 /**
- * The line map's arrangement of the theme (`levels/kart.ts` plays it): slow, 72 beats a minute; a loop of twenty bars (66.7 s).
+ * The line map's arrangement of the theme (the map plays it: `pieceOf` in `heard.ts`): slow, 72 beats a minute; a loop of twenty
+ * bars (66.7 s).
  *   bars  1-2   the drone alone, then the pluck
  *   bars  3-10  the theme: the soft voice over the pluck in quarters and the drone
  *   bars 11-18  the theme again, changed: the melody an octave up on a whistle, a bowed counter-line where it was, the pluck in eighths,
