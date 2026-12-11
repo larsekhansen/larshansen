@@ -29,6 +29,7 @@ import {
   isTouch,
   launch,
   onKey,
+  plainKey,
   openPage,
   pageFollows,
   putWords,
@@ -372,6 +373,8 @@ function openScene(id: string, at?: string) {
   document.body.classList.toggle("on-map", scene.map);
   document.body.classList.remove("cleared");
   finishEl.hidden = true;
+  // A level opened over a pause or a broken step (the header's restart, Back): the stop is lifted with the card (order 78).
+  if (halt) (halt = null), sfx.hold?.(false);
   dashButton.hidden = !pole || scene.map;
   showShieldButton(!!play.shield?.has && !scene.map);
   // On a touch screen the help line is only ever a note of what just changed (order 21): never the keys.
@@ -941,7 +944,7 @@ function cardUp(kind: CardKind, title: string, line = "") {
   document.body.classList.toggle("cleared", kind === "clear");
   finishMap.hidden = kind === "clear";
   finishMap.textContent = t.toMap;
-  finishOn.textContent = kind === "clear" ? t.toMap : kind === "broken" ? t.brokenAgain : t.overAgain;
+  finishOn.textContent = kind === "clear" ? t.toMap : kind === "broken" ? t.brokenAgain : kind === "paused" ? t.resume : t.overAgain;
   finishEl.classList.toggle("auto", kind === "clear" && !view.reduced);
   $<HTMLElement>("finish-title").textContent = title;
   $<HTMLElement>("finish-line").textContent = line;
@@ -986,10 +989,42 @@ function showLoadFailed(id: string) {
 }
 
 /**
- * The page's own stop over the game (order 78): "broken" when a step or a draw threw (G83). While it stands the loop does not step
- * the game: time stops and the picture holds behind the card.
+ * The page's own stop over the game (order 78): "broken" when a step or a draw threw (G83), "paused" by the visitor or the page going
+ * out of sight (G77). While it stands the loop does not step the game: time stops and the picture holds behind the card, the sound is
+ * held and the music stops.
  */
-let halt: "broken" | null = null;
+let halt: "broken" | "paused" | null = null;
+
+/** A pause: in a level being played, with no card, flight or arrival up (so never over the map's opening card nor a level's end). */
+function pause(look = false) {
+  if (halt || (harness && !look) || mode !== "scene" || !scene || scene.map || state.mode !== "play" || state.finished || state.flight || frozen()) return;
+  halt = "paused";
+  input.clear();
+  sfx.hold?.(true);
+  cardUp("paused", t.pausedTitle, touch ? t.pausedTouch : t.pausedKeys);
+  say(t.pausedTitle);
+}
+/** On again from the pause, as it was. */
+function resume() {
+  if (halt !== "paused") return;
+  halt = null;
+  sfx.hold?.(false);
+  state.finished = false;
+  state.card = null;
+  finishEl.hidden = true;
+  finishOn.blur();
+  input.clear();
+}
+// Escape or P pauses and resumes (also with the card's button focused); the page going out of sight pauses (order 78).
+window.addEventListener("keydown", (e) => {
+  if ((e.code !== "Escape" && e.code !== "KeyP") || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (halt === "paused") (e.preventDefault(), resume());
+  else if (plainKey(e)) pause();
+});
+document.addEventListener("visibilitychange", () => document.hidden && pause());
+window.addEventListener("blur", () => pause());
+// A tap or a click on the pause's card, anywhere but its way to the map, resumes.
+finishEl.addEventListener("click", (e) => state.card === "paused" && e.target !== finishMap && resume());
 
 /** A step or a draw threw (the kit's loop caught it, wrote it to the console, and goes on): a card to start the level again. */
 function showBroken(_err?: unknown, look = false) {
@@ -1017,6 +1052,7 @@ finishOn.addEventListener("click", () => {
   // A level's file that would not come: the whole page again, at that level (a failed import is not retried in place).
   if (state.card === "failed") return reloadAt(failedLevel ?? "kart");
   if (state.card === "broken") return reloadAt(mode === "scene" && scene && !scene.map ? scene.def.id : "kart");
+  if (state.card === "paused") return resume();
   if (state.card === "over") {
     session.lives = LIVES;
     return restartLevel();
@@ -1025,6 +1061,7 @@ finishOn.addEventListener("click", () => {
 });
 finishMap.addEventListener("click", () => {
   if (state.card === "broken") return reloadAt("kart");
+  if (state.card === "paused") return resume(), go("kart", scene.def.id);
   if (state.card === "failed") {
     finishEl.hidden = true;
     state.finished = false;
@@ -1756,11 +1793,15 @@ function drawFlight() {
  */
 let stopped = 0;
 let holding = false;
+/** `?debug` on a running page: the frame time's readout (order 78, G51, in the debug file), and the steps given the game since the last frame. */
+let timed: ((ms: number, steps: number) => void) | null = null;
+let given = 0;
 
 const loop = createLoop(
   () => {
     if (halt) return;
     if (stopped > 0) return void stopped--;
+    given++;
     if (mode === "maze" && maze) {
       input.pollPad(0.35);
       maze.step();
@@ -1773,6 +1814,8 @@ const loop = createLoop(
     }
   },
   (a, elapsed) => {
+    timed?.(elapsed, given);
+    given = 0;
     if (mode === "maze" && maze) {
       maze.render(a, elapsed);
       showMazeHud();
@@ -1936,11 +1979,14 @@ async function start() {
   }
 
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
-  // `?debug&steps=N&broken`: the card a step or a draw that threw puts up (order 78), to look at; the stepped page has no loop to throw in.
+  // `?debug&steps=N&broken` / `&paused`: the card a step or a draw that threw puts up, or the pause's (order 78), to look at; the stepped
+  // page has no loop to throw in, nor a pause.
   if (harness && params.has("broken")) showBroken(null, true);
+  if (harness && params.has("paused")) pause(true);
   // `?debug&perf` (how much one frame draws) and `?debug&where` (where a world point is on the screen), once drawn.
   // In the mound the maze's own aids say when its picture is drawn (order 36).
   if (debugging && location.hash !== MAZE_HASH) void debugging.then((d) => d.afterStart(params, still, help));
+  if (debugging && !params.has("steps")) void debugging.then((d) => (timed = d.frameTimes(stage)));
   if (location.hash === MAZE_HASH) sync();
 }
 void start();
