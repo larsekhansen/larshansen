@@ -77,8 +77,15 @@ LAP.at = lap;
 /** Loki's borrowed tells (order 29) and whose voice each has: the troll's growl, the plough's rev, the serpent's rear. */
 const ENCORE_TELLS: Record<string, VoiceName> = { club: "growl", rev: "rev", ring: "rear" };
 
-/** The longest a picture holds after a hit or a boss hit (drawing only: the rules go on), in steps. */
-export const HOLD = 4;
+/**
+ * How long the game stops after a hit (his, a boss's, the troll's) and after a stomp, in steps of 1/60 s (order 78, ADR 0061; until
+ * then a hit held the picture only, four steps, and a stomp not at all). The page's loop does not step the game for these (time
+ * stops, the picture holds, presses wait): the rules, the bots, the routes and the run files never see it. Kept with reduced motion: a
+ * stillness, not a motion. Undo: `HOLDS = { hit: 0, stomp: 0 }` (no hold at all).
+ */
+export const HOLDS = { hit: 4, stomp: 3 };
+/** A hit's hold (the longest), as the tests name it. */
+export const HOLD = HOLDS.hit;
 /** Particles alive at once, at most. */
 export const PARTICLES = 40;
 
@@ -470,10 +477,8 @@ export function createFeel(host: Host) {
   const was = { x: 0, y: 0, hearts: HEARTS, lives: 0, apex: Infinity, vx: 0, vy: 0, air: 0, facing: 1, thrown: false };
   /** The page's step count now. */
   let now = 0;
-  /** The picture holds from this step until `holdUntil`, once a frame has been drawn in it. */
-  let holdFrom = -1;
-  let holdUntil = -1;
-  let drawn = -1;
+  /** Steps the page is asked to stop the game for, after this step's answers (`stop`). */
+  let stopFor = 0;
   /** He flashes the hurt red until this step. */
   let flashUntil = -1;
   /** The camera's nudge, and until when. */
@@ -557,9 +562,7 @@ export function createFeel(host: Host) {
   }
 
   const hold = (steps: number) => {
-    if (view.reduced) return;
-    holdFrom = now;
-    holdUntil = now + steps;
+    stopFor = Math.max(stopFor, steps);
   };
   const jolt = (dx: number, dy: number) => {
     if (view.reduced) return;
@@ -695,7 +698,8 @@ export function createFeel(host: Host) {
       rt.fill(-9999);
       alertAt.fill(-9999);
       lAt.fill(-1);
-      holdUntil = flashUntil = nudge.until = -1;
+      flashUntil = nudge.until = -1;
+      stopFor = 0;
       sat.fill(0);
       words = lingering();
       shapes.clear();
@@ -806,6 +810,7 @@ export function createFeel(host: Host) {
         voice("unglam");
         if (!view.reduced) burst(e.x, e.y - e.h / 2, 12, 1.3, 20, lean[ENEMY.hotPink] ?? ENEMY.hotPink, lean[ENEMY.blue] ?? ENEMY.blue, 0.04);
         jolt(0, 2);
+        hold(HOLDS.stomp);
         // His bounce: a little dust kicked off its back.
         if (!view.reduced) for (const dx of [-3, 3]) spark(cx + dx, b.y + PLAYER.h, dx * 0.2, 0.3, 10, WHITE, 1, 0);
         // A jumper out of water (the salmon): its water's top, which its going does not show under (order 77).
@@ -831,7 +836,7 @@ export function createFeel(host: Host) {
         voice("hurt");
         flashUntil = t + 3;
         if (!fell) {
-          hold(HOLD);
+          hold(HOLDS.hit);
           jolt(b.facing * -2, 0);
           burst(cx, b.y + PLAYER.h / 2, 6, 1, 12, ENEMY.warning, ENEMY.pale, 0.02);
         }
@@ -928,7 +933,7 @@ export function createFeel(host: Host) {
           if (box) ring(box.x + box.w / 2, box.y + 6, 6, 18, 16, ROLES.now, t);
         }
         if (ev.troll === "hit" && box) {
-          hold(HOLD);
+          hold(HOLDS.hit);
           voice("bossHit");
           burst(box.x + box.w / 2, box.y + 8, 10, 1.2, 16, ROLES.now, WHITE);
         }
@@ -942,7 +947,7 @@ export function createFeel(host: Host) {
           ring(top.x, top.y + 4, 6, 18, 16, ROLES.now, t);
         }
         if (ev.boss === "hit") {
-          hold(HOLD);
+          hold(HOLDS.hit);
           voice("bossHit");
           burst(top.x, top.y + 2, 10, 1.3, 14, ROLES.now, WHITE);
           ring(top.x, top.y + 2, 3, 14, 10, ROLES.now, t);
@@ -1185,13 +1190,11 @@ export function createFeel(host: Host) {
       glows(g);
     },
 
-    /** True while the picture holds after a hit (the rules go on stepping): the page draws nothing new. */
-    held(steps: number) {
-      return steps < holdUntil && drawn >= holdFrom;
-    },
-    /** A frame was drawn at this step. */
-    drew(steps: number) {
-      drawn = steps;
+    /** The steps the page should now stop the game for, after a stomp or a hit in this step's answers; asked once, then nought. */
+    stop() {
+      const n = stopFor;
+      stopFor = 0;
+      return n;
     },
     /** How far the camera is nudged now. */
     nudge(steps: number) {

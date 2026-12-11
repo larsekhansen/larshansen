@@ -13,7 +13,7 @@ import { autopilot, type Move } from "../game/bot";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { HOLD, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, strideSteps } from "./feel";
+import { HOLD, HOLDS, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, strideSteps } from "./feel";
 import { LEAST_STEPS } from "../alive/him";
 import { CLASSIC } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
@@ -42,7 +42,7 @@ function quiet() {
 const state = (p: Play) => JSON.stringify([p.t, p.body, p.hearts, p.lives, p.enemies.map((e) => [e.x, e.y, e.alive]), p.shots, p.skilling.map((s) => s.at), p.raisedAt, p.run]);
 
 describe("the answers are pictures and sounds only", () => {
-  test(`a hit holds the picture ${HOLD} steps and the rules step on as before: the same play, step for step, with and without the answers`, async () => {
+  test(`a hit asks the page to stop the game ${HOLD} steps (order 78), and the answers leave the rules as they were: the same play, step for step`, async () => {
     const def = await loadLevel("langkaia");
     const plain = newPlay(def, {});
     const felt = newPlay(def, {});
@@ -51,22 +51,26 @@ describe("the answers are pictures and sounds only", () => {
     feel.reset(felt);
     let held = 0;
     let hits = 0;
-    // As the page runs: a step of the rules every step, the answers around it, then a frame drawn unless the picture holds.
+    // As the page runs: a step of the rules, the answers around it, then the stop they ask for (the page's loop gives the game no
+    // step for it: here, the steps simply are not taken, and the rules are the same step for step).
     for (let s = 1; s <= 400; s++) {
       stepPlay(plain, RIGHT);
       feel.before(felt, s);
       const ev = stepPlay(felt, RIGHT);
       feel.react(felt, ev);
       feel.step(felt, s);
-      if (ev.hurt) hits++;
-      if (feel.held(s)) held++;
-      else feel.drew(s);
+      const stop = feel.stop();
+      // A hit that is not a fall into water (that has its splash and no hold).
+      if (ev.hurt && !ev.splash) {
+        hits++;
+        expect(stop).toBe(HOLD);
+      }
+      held += stop;
+      expect(feel.stop()).toBe(0);
       expect(state(felt)).toBe(state(plain));
     }
     expect(hits).toBeGreaterThan(0);
-    // The picture held, and only for a moment after each hit.
-    expect(held).toBeGreaterThan(0);
-    expect(held).toBeLessThanOrEqual(hits * HOLD);
+    expect(held).toBe(hits * HOLD);
     expect(heard.length).toBeGreaterThan(0);
   });
 
@@ -111,7 +115,25 @@ describe("the answers are pictures and sounds only", () => {
     for (const a of arrays) expect(a.length).toBe(PARTICLES);
   });
 
-  test("with reduced motion: no hold, no shake, nothing flying; a hit still answers with a still ring", async () => {
+  test("a stomp stops the game a little less than a hit (order 78); both at once, the longer", async () => {
+    const def = await loadLevel("slottet");
+    const p = newPlay(def, {});
+    const { feel } = quiet();
+    feel.reset(p);
+    const ev = stepPlay(p, IDLE);
+    feel.before(p, 1);
+    feel.react(p, { ...ev, stomp: 0 });
+    expect(feel.stop()).toBe(HOLDS.stomp);
+    expect(HOLDS.stomp).toBeGreaterThanOrEqual(2);
+    expect(HOLDS.stomp).toBeLessThanOrEqual(3);
+    feel.react(p, { ...ev, stomp: 0, hurt: true });
+    expect(feel.stop()).toBe(HOLDS.hit);
+    expect(HOLDS.hit).toBe(4);
+    feel.react(p, ev);
+    expect(feel.stop()).toBe(0);
+  });
+
+  test("with reduced motion: the hold stays, no shake, nothing flying; a hit still answers with a still ring", async () => {
     const def = await loadLevel("langkaia");
     const p = newPlay(def, {});
     placeBody(p.body, 700, 256);
@@ -127,7 +149,8 @@ describe("the answers are pictures and sounds only", () => {
         if (ev.hurt) hit = s;
       }
       expect(hit).toBeGreaterThan(0);
-      expect(feel.held(hit + 1)).toBe(false);
+      // The stop stays with reduced motion (order 78: a stillness, not a motion); the jolt does not.
+      expect(feel.stop()).toBe(HOLD);
       expect(feel.nudge(hit + 1)).toBeNull();
       expect(particlesAlive()).toBe(0);
       // The ring: drawn into a recorder, it has its twelve points.

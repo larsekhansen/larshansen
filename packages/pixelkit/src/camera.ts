@@ -57,3 +57,20 @@ export function aim(at: { x: number; y: number }) {
   view.camX = Math.floor(view.camXf);
   view.camY = Math.floor(view.camYf);
 }
+
+/**
+ * The height the camera follows, held while he is in the air (order 78, ADR 0061: the viking page's; the front page and the maze do not
+ * ask). On the ground it is his own. In the air it stays at the height he left the ground from while he is within a window over it,
+ * `up` art pixels tall (a plain jump stays in it, so the view no longer rises and falls with every jump): above the window it follows
+ * him with the window dragged along; below where he left the ground it follows him at once (a fall is never waited for). On landing it
+ * is his again, and the camera eases there as it always has. `snap` (a level's start, a door) takes his height at once.
+ * `keep` is the page's own: the height held, or null for none yet.
+ */
+export function steady(keep: { y: number | null }, y: number, grounded: boolean, up: number, snap = false): number {
+  if (grounded || snap || keep.y === null || y > keep.y) return (keep.y = y);
+  if (y < keep.y - up) keep.y = y + up;
+  return keep.y;
+}
+
+/** The camera's window over where he left the ground, as a share of the view's height (order 78): a third. Undo: 0 (it follows him up). */
+export const WINDOW = 1 / 3;

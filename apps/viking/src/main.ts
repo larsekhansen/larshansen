@@ -1,6 +1,6 @@
 import "@larshansen/pixelkit/chrome.css";
 import "./styles.css";
-import { aim, follow } from "@larshansen/pixelkit/camera";
+import { WINDOW, aim, follow, steady } from "@larshansen/pixelkit/camera";
 import { carrierDrawn, rideShown, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { HOIST_STEPS, POLE, drawCheckpoint } from "@larshansen/pixelkit/checkpoint";
 import { wireMute } from "@larshansen/pixelkit/chrome";
@@ -1288,7 +1288,7 @@ function stepOnce() {
   // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
   // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).
   if (state.mode !== "play" || frozen()) feelFile?.keeper.held(input.pressed("jump"), body());
-  // The rules step every step: what holds after a hit is the picture only (order 19, ADR 0040).
+  // The rules step every step they are given: a stomp or a hit stops the game in the loop, which gives none for a moment (order 78).
   if (state.mode === "play") play();
   else {
     if (state.mode === "enter") goThrough();
@@ -1344,6 +1344,8 @@ const look = (): Look => {
  * the top, and only sky is up there. On an upright screen he stands about two thirds of the way down,
  * with ground under him (the bottom of the map goes on down), not at the very bottom under a tall sky.
  */
+/** The height the camera holds while he is in the air (order 78). */
+const aloft: { y: number | null } = { y: null };
 function camera(elapsedMs: number, snap: boolean) {
   const hb = header.getBoundingClientRect();
   // Where the bar ends, for the cards, which keep below it with a mouse as on a touch screen (`--bar`, order 31).
@@ -1352,8 +1354,10 @@ function camera(elapsedMs: number, snap: boolean) {
   barRows = bar;
   const p = scene.play;
   const look = p.def.flourishLook && p.runeAt !== null ? Math.min(p.def.flourishLook, (p.t - p.runeAt) * 1.5) : 0;
-  // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes.
-  const focus = { x: shown.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(view.w) ?? 0 : 0), y: shown.y + PLAYER.h / 2, facing: p.body.facing, lookUp: look };
+  // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes. Its height is held while he is in
+  // the air, within a window a third of the view tall over where he left the ground (order 78, the kit's `steady`).
+  const y = steady(aloft, shown.y + PLAYER.h / 2, p.body.onGround, view.h * WINDOW, snap);
+  const focus = { x: shown.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(view.w) ?? 0 : 0), y, facing: p.body.facing, lookUp: look };
   // `?debug&look=<wx>,<wy>`: the camera on that point, not on him (a contact sheet's subject, order 19).
   if (lookAt) Object.assign(focus, { x: lookAt[0], y: lookAt[1], facing: 0, lookUp: 0 });
   const floor = scene.def.floor?.(focus.x) ?? scene.play.map.height;
@@ -1375,12 +1379,8 @@ let barAt = -1;
 let barRows = 0;
 const lookAt =debug ? params.get("look")?.split(",").map(Number) : null;
 
-/** The canvases were just laid out again, and so emptied: the next frame is drawn whatever holds (order 35). */
-let emptied = false;
-
 function layout() {
   kit.resize();
-  emptied = true;
   padKit?.layout();
   maze?.resize();
   if (!scene) return;
@@ -1516,11 +1516,7 @@ let shout: string | null = null;
 function render(alpha: number) {
   // The level's own music (order 34: the encore's), once a frame while it is played; given no sound on a card or hidden, it stops.
   shout = scene.def.music?.(state.mode === "play" && !state.finished && !document.hidden ? sfx : null, scene.play.boss?.state ?? null, scene.play.t) ?? null;
-  // A hit holds the picture a moment (not the rules, which go on stepping); not over canvases a resize has just emptied, which
-  // would stay empty (order 35: a stepped page hit in its last steps was photographed blank when the stage's first resize came).
   feel?.at(state.steps);
-  if (feel?.held(state.steps) && !emptied) return;
-  emptied = false;
   const sky = scene.skies.sky;
   const art = scene.def.art;
   const p = scene.play;
@@ -1661,7 +1657,6 @@ function render(alpha: number) {
   if (touch) inHand(p);
   hud();
   feel?.hud(p, scene.map);
-  feel?.drew(state.steps);
 }
 /** What the pad's enter button stands for at a bench. */
 const benchStop = { id: "bench" };
@@ -1753,14 +1748,29 @@ function drawFlight() {
   feelFile.runeFlight(textCtx(), Math.min(1, (state.steps - f.since) / FLIGHT_STEPS), from, to, scene.def.rune, unit());
 }
 
+/**
+ * The hold after a stomp or a hit (order 78, ADR 0061, amending 0040): the steps the loop still lets pass without stepping the game
+ * (time stops; presses wait, kept by the input until the game steps again), and whether the picture is the held step's, drawn whole
+ * and the camera still, until the game steps again. Not while the encore's band plays: its notes are scheduled ahead by the level's
+ * clock, and a stop would put the beat out (`game/tune.ts`).
+ */
+let stopped = 0;
+let holding = false;
+
 const loop = createLoop(
   () => {
     if (halt) return;
+    if (stopped > 0) return void stopped--;
     if (mode === "maze" && maze) {
       input.pollPad(0.35);
       maze.step();
       input.endStep();
-    } else if (scene) stepOnce();
+    } else if (scene) {
+      stepOnce();
+      stopped = feel?.stop() ?? 0;
+      if (scene.def.music?.woke?.() != null) stopped = 0;
+      holding = stopped > 0;
+    }
   },
   (a, elapsed) => {
     if (mode === "maze" && maze) {
@@ -1769,6 +1779,7 @@ const loop = createLoop(
       return;
     }
     const p = scene.play;
+    if (holding) (a = 1), (elapsed = 0);
     blend(shown, p.body, before, a);
     rideShown(p.def.carriers, p.t, a, p.body, shown);
     camera(elapsed, false);
@@ -1826,10 +1837,8 @@ if (levelParam && !debugLevel && location.hash !== MAZE_HASH) history.replaceSta
 let auto: ((p: Play) => PlayIntent | null) | null = null;
 
 /** One frame with nothing blended and the camera settled on him: what a stepped page shows. */
-function still(whole = false) {
+function still() {
   if (mode !== "scene" || !scene) return;
-  // `?debug&perf` measures a whole frame, also while a hit holds the picture (order 35: it measured nothing there).
-  if (whole) emptied = true;
   Object.assign(shown, scene.play.body);
   rideShown(scene.play.def.carriers, scene.play.t, 1, scene.play.body, shown);
   camera(0, true);

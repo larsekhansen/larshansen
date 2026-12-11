@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { WINDOW, steady } from "@larshansen/pixelkit/camera";
 import { CLASSIC, PLAYER, type Feel } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
@@ -72,6 +73,8 @@ interface Shot {
   bar: number;
   slots: ReturnType<typeof padLayout>;
   cam: { x: number; y: number } | null;
+  /** The height the camera holds while he is in the air (order 78, the kit's `steady`). */
+  keep: { y: number | null };
   /** The furthest the camera had to rise for the buttons, in CSS pixels. */
   lift: number;
   /** The most it moved in a frame beyond what it moves without the buttons (a jolt), in CSS pixels; and where it was. */
@@ -115,7 +118,7 @@ function shots(): Shot[] {
         if (!safe) continue;
         const v = viewFor(w, h, dpr, 240);
         const unit = v.k / dpr;
-        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, lift: 0, jolt: 0, move: 0, last: null });
+        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, lift: 0, jolt: 0, move: 0, last: null });
       }
   return out;
 }
@@ -132,12 +135,14 @@ function buttons(s: Shot, p: Play): Rect[] {
 function look(s: Shot, p: Play): { clear: boolean; lift: number } {
   const b = p.body;
   const v = s.view;
-  const focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y: b.y + PLAYER.h / 2, facing: b.facing };
+  const cam = s.cam ?? { x: 0, y: 0 };
+  const snap = s.cam === null;
+  // His height as the camera follows it: held while he is in the air, within its window (order 78).
+  const y = steady(s.keep, b.y + PLAYER.h / 2, b.onGround, v.h * WINDOW, snap);
+  const focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y, facing: b.facing };
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };
-  const cam = s.cam ?? { x: 0, y: 0 };
-  const snap = s.cam === null;
   const plain = frame(cam, focus, bounds, v, 1000 / 60, snap);
   const btns = buttons(s, p);
   const at = frame(cam, focus, bounds, v, 1000 / 60, snap, { buttons: btns, unit: s.unit, him: b, facing: b.facing, vy: b.vy });
