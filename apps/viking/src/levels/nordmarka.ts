@@ -1051,6 +1051,7 @@ export const NORDMARKA: LevelDef = {
   landmark: { nb: "Skogen om natta", en: "The forest at night" },
   place: { nb: "Skogen nord for byen", en: "The forest north of the city" },
   sky: "twilight",
+  bed: "forest",
   map: MAP,
   legend: { solid: "#K", oneWay: "_-", water: "w" },
   ramps: [],

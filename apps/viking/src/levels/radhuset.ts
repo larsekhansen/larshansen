@@ -1162,6 +1162,7 @@ export const RADHUSET: LevelDef = {
   landmark: { nb: "Klokkene mellom tårnene", en: "The bells between the towers" },
   place: { nb: "De to tårnene på Rådhusplassen", en: "The two towers on Rådhusplassen" },
   sky: "day",
+  bed: "harbour",
   map: MAP,
   legend: { solid: "QX#N", oneWay: "=_", water: "~" },
   ramps: [],

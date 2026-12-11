@@ -4,6 +4,7 @@ import type { Light } from "@larshansen/pixelkit/dark";
 import type { Launcher } from "@larshansen/pixelkit/launcher";
 import type { Surface as Footing } from "@larshansen/pixelkit/surface";
 import type { Enemy, EnemyDef, Shot } from "../game/enemies";
+import type { BedKind } from "../game/score/beds";
 import type { Music } from "../game/tune";
 import type { Door } from "@larshansen/pixelkit/doors";
 import type { Sky, SkyName } from "@larshansen/pixelkit/oslo";
@@ -319,6 +320,11 @@ export interface LevelDef {
    * played (null otherwise: it stops), the boss and the clock; it plays what is due and says which of `bossWords` is shouted now.
    */
   music?: Music;
+  /**
+   * The bed of sound under the level's music (order 79, ADR 0062): the place's own (`game/score/beds.ts`: the harbour, a street, the
+   * tunnels, snow, the forest at night, the river, a park, a lake). The page plays it from the score's file, fetched as it starts.
+   */
+  bed?: BedKind;
   /** The last line of its card, from the runes of its line he has and the bracteates left to find (Gamlebyen's, the end of line 2). */
   cardLine?: { nb: (runes: number, left: number) => string; en: (runes: number, left: number) => string };
   /** What a padlocked door says (Quintle's kiosk), when not the front page's "coming soon". */

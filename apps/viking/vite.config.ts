@@ -83,6 +83,10 @@ export default defineConfig({
           if (/\/packages\/pixelkit\/src\/snappy\.ts$/.test(id)) return "feel";
           // The touch pad and the camera's room for it (order 21): fetched on a touch screen only, with the first scene.
           if (/\/src\/(render\/pad|game\/frame)\.ts$/.test(id)) return "pad";
+          // The score (order 79, ADR 0062): the theme, line 1's piece, the beds and their player, fetched as the page starts.
+          if (/\/src\/game\/score\//.test(id)) return "score";
+          // The listening page (order 79): only under `?listen`.
+          if (/\/src\/listen\.ts$/.test(id)) return "listen";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";
           const level = LEVEL.exec(id);

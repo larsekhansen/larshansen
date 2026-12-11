@@ -469,6 +469,7 @@ export const LANGKAIA: LevelDef = {
   landmark: { nb: "Operaen og badstuene", en: "The Opera and the saunas" },
   place: { nb: "Bjørvika, på vannsida av Operaen", en: "Bjørvika, on the water side of the Opera" },
   sky: null,
+  bed: "harbour",
   map: MAP,
   legend: { solid: "MQPBH#", oneWay: "_-=", water: "~" },
   ramps: [RAMP],

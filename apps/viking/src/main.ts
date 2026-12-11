@@ -163,8 +163,14 @@ const sfx: Sfx = {
     return synth ? synth.muted : quiet;
   },
   toggleMute: () => (synth ? synth.toggleMute() : (saveMuted((quiet = !quiet)), quiet)),
-  hold: (on) => synth?.hold?.(on)
+  hold: (on) => synth?.hold?.(on),
+  get bus() {
+    return synth?.bus;
+  }
 };
+/** The score (order 79, ADR 0062): the music and the places' beds, in a file of their own fetched as the page starts; asked once a frame. */
+let scored: typeof import("./game/score/heard").heard | null = null;
+void import("./game/score/heard").then((m) => void (scored = m.heard), () => undefined);
 wireMute($<HTMLButtonElement>("mute"), sfx, soundWords(lang));
 followReducedMotion();
 // `?debug&reduced`: reduced motion, for looking at it in a browser that cannot be asked for it.
@@ -1551,8 +1557,10 @@ function skiPole(v: View) {
 let shout: string | null = null;
 
 function render(alpha: number) {
-  // The level's own music (order 34: the encore's), once a frame while it is played; given no sound on a card or hidden, it stops.
-  shout = scene.def.music?.(state.mode === "play" && !state.finished && !document.hidden ? sfx : null, scene.play.boss?.state ?? null, scene.play.t) ?? null;
+  // The score (order 79): the scene's music and bed; then the level's own music (order 34: the encore's), once a frame while it is
+  // played, through the score's bus; given no sound on a card or hidden, it stops.
+  const tuned = scored?.(sfx, scene, state) ?? sfx;
+  shout = scene.def.music?.(state.mode === "play" && !state.finished && !document.hidden ? tuned : null, scene.play.boss?.state ?? null, scene.play.t) ?? null;
   feel?.at(state.steps);
   const sky = scene.skies.sky;
   const art = scene.def.art;

@@ -782,6 +782,7 @@ export const ENCORE: LevelDef = {
   landmark: { nb: "Ekstranummer", en: "The encore" },
   place: { nb: "Gamlebyen", en: "Gamlebyen" },
   sky: "evening",
+  bed: "lake",
   map: b.rows_(),
   legend: { solid: "#GD", oneWay: "=", water: "~" },
   ramps: [],

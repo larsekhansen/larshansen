@@ -1395,6 +1395,7 @@ export const NABOLAGET: LevelDef = {
   landmark: { nb: "Vinternatt på østkanten", en: "A winter night on the east side" },
   place: { nb: "Fra trehusene på Vålerenga, over bakken", en: "From Vålerenga's wooden houses over the hill" },
   sky: "winter",
+  bed: "snow",
   // The air in the snow: after dusk the far layers fade into the night lightened by the snow's grey-white (order 22).
   air: "#e6ebef",
   map: MAP,

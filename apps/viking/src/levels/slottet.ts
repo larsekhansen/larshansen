@@ -2005,6 +2005,7 @@ export const SLOTTET: LevelDef = {
   landmark: { nb: "17. mai på Karl Johan", en: "17 May on Karl Johan" },
   place: { nb: "Karl Johan, opp til Slottet", en: "Karl Johan, uphill to the palace" },
   sky: "17mai",
+  bed: "street",
   map: MAP,
   legend: { solid: "#UP", oneWay: "=_:-", water: "~" },
   ramps: SLOPES,
