@@ -72,8 +72,16 @@ class FakeCtx {
     this.filters.push(f);
     return f;
   }
+  wakes = 0;
   createBufferSource() {
     const s = new FakeNode();
+    const ctx = this;
+    // A sample of silence straight to the speaker is the wake, not a sound: counted apart.
+    s.connect = (n: FakeNode) => {
+      s.to.push(n);
+      if (n === ctx.destination) (ctx.wakes++, ctx.sources.splice(ctx.sources.indexOf(s), 1));
+      return n;
+    };
     this.sources.push(s);
     return Object.assign(s, {
       buffer: null,
@@ -127,6 +135,8 @@ describe("the audio starts on a person's first event (order 78, G70)", () => {
     expect(FakeCtx.made.length).toBe(1);
     const ctx = FakeCtx.made[0];
     expect(ctx.resumes).toBe(1);
+    // With a sample of silence started in the event, as older iPhones need.
+    expect(ctx.wakes).toBe(1);
     // Each later event resumes it if the browser suspended it again (a phone's call, a lock), however it comes.
     for (const ev of UNLOCK_EVENTS) {
       ctx.state = "suspended";

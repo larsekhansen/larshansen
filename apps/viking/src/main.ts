@@ -1376,13 +1376,13 @@ const look = (): Look => {
 // ---------------------------------------------------------------------------------------------
 // The camera and drawing.
 
+/** The height the camera holds while he is in the air (order 78). */
+const aloft: { y: number | null } = { y: null };
 /**
  * The camera follows him, at the same pace on every screen, up and down as well; the header bar covers
  * the top, and only sky is up there. On an upright screen he stands about two thirds of the way down,
  * with ground under him (the bottom of the map goes on down), not at the very bottom under a tall sky.
  */
-/** The height the camera holds while he is in the air (order 78). */
-const aloft: { y: number | null } = { y: null };
 function camera(elapsedMs: number, snap: boolean) {
   const hb = header.getBoundingClientRect();
   // Where the bar ends, for the cards, which keep below it with a mouse as on a touch screen (`--bar`, order 31).

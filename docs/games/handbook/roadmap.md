@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing.
+- Order 78, heard and felt (round A below), on the branch `heard-and-felt`: built and handed back, not merged. What it leaves of round A:
+  a pause button for the touch bar (no room in it: ADR 0061), and what only a person with a phone can judge (`tools/review/o78/after.md`).
 
 ## Next
 

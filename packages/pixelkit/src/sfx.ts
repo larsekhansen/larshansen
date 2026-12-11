@@ -97,8 +97,7 @@ export interface SfxOptions {
   vary?: boolean;
 }
 
-/** `mutedUntilChosen`: the front page is silent until the visitor turns sound on; the games start with it on. */
-/** `mutedUntilChosen`: the front page is silent until the visitor turns sound on; the games start with it on. */
+/** The synth: silent until a person's first event, then every sound through the master and the limiter (`SfxOptions` for a page's own). */
 export function createSfx(opts: SfxOptions = {}): Sfx {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
@@ -110,10 +109,23 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   let spread = { tone: 1, noise: 1, jitter: false };
   const still = spread;
 
+  /** Resumes a suspended context in a person's event, with a sample of silence started in it (the way older iPhones are woken). */
+  function wake(c: AudioContext) {
+    void c.resume();
+    try {
+      const s = c.createBufferSource();
+      s.buffer = c.createBuffer(1, 1, c.sampleRate);
+      s.connect(c.destination);
+      s.start(0);
+    } catch {
+      // Nothing more to wake it with.
+    }
+  }
+
   function unlock() {
     if (!muted) playback();
     if (ctx) {
-      if (ctx.state === "suspended" && !holding) void ctx.resume();
+      if (ctx.state === "suspended" && !holding) wake(ctx);
       return;
     }
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -141,7 +153,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     const data = noise.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     // Made in a press that does not count as a person's (a touch's pointerdown), it waits suspended: resumed here, or by the next.
-    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state === "suspended") wake(ctx);
   }
   for (const ev of UNLOCK_EVENTS) window.addEventListener(ev, unlock, { passive: true });
 

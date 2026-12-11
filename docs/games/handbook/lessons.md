@@ -898,6 +898,20 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   real moment, a jump from the log that drifts over it, was found by trying the moment and the keys with the rules (no drawing) and then
   drawn, and the same keys taken in place by the page's own `keys` and `on=manual`. *A strip from a place he cannot be shows a moment
   nobody will see.*
+- **A loudness aim is not a gain** (order 78): the order asked for a session near -16 LUFS; the page's sounds measured -48 to -52 LUFS
+  over a minute, and the gap is mostly the silence between events, which no gain fills: raising the level until the loudest moments only
+  touch the limiter (24 dB) left the minute at -24 to -29. Measured first by BS.1770 on the real synth's record (`hear.ts --minute`),
+  then the level chosen by the worst case after a model of the browser's own limiter, not by the aim. *Measure the gap before closing
+  it, and say which part of it a change can reach; the rest is a bed of sound, not a louder master.*
+- **A hold in the loop meets everything driven by the level's clock** (order 78): the encore's band schedules its notes ahead by the
+  steps, so stopping the steps for a hit-stop would have put the beat out (or the beat would leave Loki); the hold is off while the
+  band plays. Drawing with the step's own blend during the hold would have shown him sliding back and forth between two steps, and the
+  first frame after it a step back: the picture is the held step's, whole, until the game steps again. *Before stopping time anywhere,
+  list what else counts it (music, carriers, blends, the camera's ease) and say what each does in the stop.*
+- **Room is measured before a button is promised** (order 78): a pause button in the touch bar was asked for; the bar's model said the
+  row during a level has 31 px left at 360 wide and 17 (none with line 2) at 667 on its side with a notch, where a tool takes 56 and its
+  gap. *Read the bar's model (`render/barmodel.ts`, its rows' `wide` and `room`) before adding to the bar, and hand the question back
+  when there is no room.*
 
 ## What worked and should be kept
 
