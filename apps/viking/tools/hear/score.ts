@@ -1,13 +1,19 @@
-// The score in the pretended Web Audio (order 79, ADR 0062): the page's own player (`src/game/score/heard.ts`: `start`, `schedule`)
-// driven by a clock stepped a sixtieth at a time, into the real synth with the page's options (its music bus), so the theme, line 1's
-// piece and the beds are rendered and measured as the page plays them. What it does not do: the dips and the cards (the music is at
-// its full level throughout, which is the loud case).
+// The score in the pretended Web Audio (orders 79 and 80, ADR 0062): the page's own player (`src/game/score/heard.ts`: `start`,
+// `schedule`, and since order 80 `heard` itself) driven by a clock stepped a sixtieth at a time, into the real synth with the page's
+// options (its music bus), so the pieces, the bosses' layers, the beds and the places are rendered and measured as the page plays them.
+// `scoreInto` plays loops throughout, the loud case (a boss's layer from the start, never beaten); `heardInto` plays a run as the page
+// would, from its record's track (since order 80): the layer in when the boss wakes and out when it is beaten, the places near him.
+// Neither plays the cards (the music is at its full level throughout) nor the dip after a lost life.
 
+import type { Sfx } from "@larshansen/pixelkit/sfx";
 import type { BedKind } from "../../src/game/score/beds";
-import { schedule, start, type Playing } from "../../src/game/score/heard";
+import type { FightKind } from "../../src/game/score/fights";
+import { beatFight, heard, pieceOf, schedule, start, startFight, type Heard, type Playing, type Scored } from "../../src/game/score/heard";
+import type { Place } from "../../src/game/score/places";
 import { BufferSrc, Osc, seeded, span, type Ctx, type Node, type Synth } from "./audio.ts";
+import type { Log } from "./runs.ts";
 
-export type Scored = "theme" | "line1" | BedKind;
+export type { Scored };
 
 /**
  * Plays `ids` into a synth as a scene that started at clock 0 would (their score time is the clock), scheduled from clock `from` to
@@ -38,17 +44,95 @@ export function scoreInto(s: Synth, ids: readonly Scored[], from: number, to: nu
   return ps;
 }
 
-/** A level's bed, read from its definition's source (`bed: "..."`), so the levels need not be loaded. */
-export async function bedOf(level: string): Promise<BedKind | null> {
+/** What the score reads of a level's definition, from its source (`bed`, `fight`, `places`), so the levels need not be loaded. */
+export async function defOf(level: string): Promise<Heard["def"]> {
+  if (level === "kart") return { id: level };
   const src = await Bun.file(`${import.meta.dir}/../../src/levels/${level}.ts`).text();
-  return (/\n {2}bed: "(\w+)",/.exec(src)?.[1] as BedKind | undefined) ?? null;
+  const bed = /\n {2}bed: "(\w+)",/.exec(src)?.[1] as BedKind | undefined;
+  const fight = /\n {2}fight: "(\w+)",/.exec(src)?.[1] as FightKind | undefined;
+  const list = /\n {2}places: \[(.*)\],/.exec(src)?.[1];
+  const places: Place[] = list ? [...list.matchAll(/\{ kind: "(\w+)", x: (\d+) \}/g)].map((m) => ({ kind: m[1] as Place["kind"], x: Number(m[2]) })) : [];
+  return { id: level, bed, fight, places, ...(level === "encore" ? { music: {} } : {}) };
 }
 
-/** What a level plays: its piece (the map the theme, the encore none of the score's) and its bed. */
+/** A level's bed, read from its definition's source. */
+export async function bedOf(level: string): Promise<BedKind | null> {
+  return (await defOf(level)).bed ?? null;
+}
+
+/** What a level plays, the loud case: its piece (the map the theme, the encore none of the score's), its boss's layer, its bed. */
 export async function scoreOf(level: string): Promise<Scored[]> {
-  if (level === "kart") return ["theme"];
-  const bed = await bedOf(level);
-  return [...(level === "encore" ? [] : (["line1"] as const)), ...(bed ? [bed] : [])];
+  const def = await defOf(level);
+  const piece = pieceOf(def, level === "kart");
+  const base = piece?.startsWith("line2") ? "line2" : piece === "line1" ? "line1" : null;
+  return [...(piece ? [piece] : []), ...(base && def.fight ? [`${base}+${def.fight}` as Scored] : []), ...(def.bed ? [def.bed] : [])];
+}
+
+/**
+ * A run as the page plays its score (order 80): the page's own `heard`, once a frame from clock 0 to `to`, given the level's
+ * definition and the run's track (his x, the boss awake and beaten; his lives held, so no dip, the loud case), its cards never shown.
+ * Everything it plays is ended at `to`. Its randomness (the bed's, the places') from `seed`.
+ */
+export async function heardInto(s: Synth, level: string, log: Log, to: number, seed = 1) {
+  if (!s.sfx.bus) throw new Error("the synth has no music bus (the page's `music` option)");
+  const def = await defOf(level);
+  const track = log.track ?? [];
+  let i = 0;
+  const cur = () => track[i] ?? [0, 0, 3, 0, 0];
+  const scene: Heard = {
+    def,
+    play: { lives: 3, boss: { rules: { awake: () => cur()[3] === 1, beaten: () => cur()[4] === 1 }, state: null }, body: { x: 0 } },
+    map: level === "kart"
+  };
+  const state = { mode: "play", finished: false, card: null };
+  const real = Math.random;
+  Math.random = seeded(seed);
+  try {
+    for (let n = 0; n < to * 60; n++) {
+      while (i + 1 < track.length && track[i + 1][0] <= n) i++;
+      scene.play.body!.x = cur()[1];
+      s.ctx.currentTime = n / 60;
+      heard(s.sfx as unknown as Sfx, scene, state);
+    }
+    s.ctx.currentTime = to;
+    heard({ ...(s.sfx as unknown as Sfx), muted: true }, scene, state);
+  } finally {
+    Math.random = real;
+  }
+}
+
+/**
+ * A boss's fight as the page plays it (order 80): its piece and its bed from clock 0, the layer in on the bar after `wake` and
+ * beaten at `beat` (its fall on the next beat), to `to`. The bed's noise from `seed`.
+ */
+export function fightInto(s: Synth, piece: "line1" | "line2-night" | "line2", bed: BedKind | null, kind: FightKind, wake: number, beat: number, to: number, seed = 1) {
+  const bus = s.sfx.bus!;
+  const real = Math.random;
+  Math.random = seeded(seed);
+  try {
+    s.ctx.currentTime = 0;
+    const ps = [start(bus, piece, 1, -0.05), ...(bed ? [start(bus, bed, 1, -0.05)] : [])].filter((p): p is Playing => !!p);
+    let f: Playing | null = null;
+    let ends = Infinity;
+    for (let n = 0; n < to * 60; n++) {
+      const t = (s.ctx.currentTime = n / 60);
+      if (!f && t >= wake) f = startFight(bus, ps[0], piece === "line1" ? "line1" : "line2", kind, 1, t);
+      if (f && t >= beat && ends === Infinity) ends = beatFight(f, piece === "line1" ? 100 : 96, kind, t);
+      if (f && t >= ends) (f.layer.end(), (f = null), (ends = -1));
+      for (const p of [...ps, ...(f ? [f] : [])]) schedule(p, t);
+    }
+    s.ctx.currentTime = to;
+    for (const p of [...ps, ...(f ? [f] : [])]) p.layer.end();
+  } finally {
+    Math.random = real;
+  }
+}
+
+/** When a run's boss woke first and was beaten, seconds (null: not in the run). */
+export function fightIn(log: Log): { woke: number | null; beaten: number | null } {
+  const w = log.track?.find((t) => t[3] === 1);
+  const b = log.track?.find((t) => t[4] === 1);
+  return { woke: w ? w[0] / 60 : null, beaten: b ? b[0] / 60 : null };
 }
 
 /** Every source that reaches a context's destination: the oscillators and the buffers. */

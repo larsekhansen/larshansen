@@ -262,8 +262,8 @@ const tuneSound = {
 };
 
 /** A boss in its fight (awake, not beaten), and beaten for good: the troll's phases, or the boss's own rules. */
-const awake = (p: Heard["play"]) => (p.troll ? p.troll.phase !== "asleep" && p.troll.phase !== "stone" : !!p.boss && p.boss.rules.awake(p.boss.state as never) && !p.boss.rules.beaten(p.boss.state as never));
-const beaten = (p: Heard["play"]) => (p.troll ? p.troll.phase === "stone" : !!p.boss && p.boss.rules.beaten(p.boss.state as never));
+export const awake = (p: Heard["play"]) => (p.troll ? p.troll.phase !== "asleep" && p.troll.phase !== "stone" : !!p.boss && p.boss.rules.awake(p.boss.state as never) && !p.boss.rules.beaten(p.boss.state as never));
+export const beaten = (p: Heard["play"]) => (p.troll ? p.troll.phase === "stone" : !!p.boss && p.boss.rules.beaten(p.boss.state as never));
 
 /**
  * Once a frame (orders 79 and 80): the page's sound, its scene and its state. Plays the scene's music, its boss's layer, its bed and

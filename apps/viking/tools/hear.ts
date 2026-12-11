@@ -30,7 +30,7 @@ import { Biquad, BufferSrc, Comp, Ctx, Gain, Node, Osc, SR, compress, masterOf, 
 import { db, edges, loudness, measure, shortLoudness, stepAt, truePeak, type Measures } from "./hear/measure.ts";
 import { Sheet, spectrogram, waveform } from "./hear/picture.ts";
 import type { Call, Log } from "./hear/runs.ts";
-import { scoreInto, scoreOf, voicesAtOnce, type Scored } from "./hear/score.ts";
+import { fightIn, fightInto, heardInto, scoreInto, scoreOf, voicesAtOnce, type Scored } from "./hear/score.ts";
 
 const HERE = import.meta.dir;
 const KIT = `${HERE}/../../../packages/pixelkit/src`;
@@ -1042,9 +1042,26 @@ export async function scoreFiles(dir: string, align: boolean) {
   const { loopOf } = await import("../src/game/score/heard.ts");
   mkdirSync(dir, { recursive: true });
   const beds = Object.keys(BEDS) as Scored[];
-  const items: { name: string; ids: Scored[]; secs: number }[] = [
+  const { SOUNDS } = await import("../src/game/score/places.ts");
+  type Item = { name: string; ids: Scored[]; secs: number; play?: (s: Synth) => void };
+  // Order 80: line 2's piece in its moods; each boss's layer over its piece and bed, in at 4 s and beaten at 40 (its fall, then the
+  // piece alone); the ending once; each place's call in turn, as near as can be, four seconds apart.
+  const FIGHT_AT = { troll: ["line1", "forest"], plough: ["line1", "snow"], serpent: ["line2-night", "street"] } as const;
+  const kinds = Object.keys(SOUNDS) as (keyof typeof SOUNDS)[];
+  const items: Item[] = [
     { name: "theme", ids: ["theme"], secs: 2 * loopOf("theme").loop },
     { name: "line1", ids: ["line1"], secs: 2 * loopOf("line1").loop },
+    { name: "line2", ids: ["line2"], secs: 2 * loopOf("line2").loop },
+    { name: "line2-run", ids: ["line2-run"], secs: 2 * loopOf("line2").loop },
+    { name: "line2-night", ids: ["line2-night"], secs: 2 * loopOf("line2").loop },
+    ...(Object.keys(FIGHT_AT) as (keyof typeof FIGHT_AT)[]).map((k) => ({ name: `fight-${k}`, ids: [] as Scored[], secs: 60, play: (s: Synth) => fightInto(s, FIGHT_AT[k][0], FIGHT_AT[k][1], k, 4, 40, 60, 1) })),
+    { name: "ending", ids: ["ending"], secs: loopOf("ending").loop },
+    {
+      name: "places",
+      ids: [],
+      secs: 4 * kinds.length,
+      play: (s: Synth) => kinds.forEach((k, i) => ((s.ctx.currentTime = 4 * i), s.sfx.bus!.layer(1)!.play(SOUNDS[k].make(0.5), 4 * i + 0.05, 0)))
+    },
     ...beds.map((b) => ({ name: `bed-${b}`, ids: [b], secs: 2 * loopOf(b).loop })),
     ...beds.map((b) => ({ name: `line1-over-${b}`, ids: ["line1", b] as Scored[], secs: 60 }))
   ];
@@ -1054,7 +1071,8 @@ export async function scoreFiles(dir: string, align: boolean) {
   const only = process.env.SCORE_ONLY?.split(",");
   for (const it of items.filter((i) => !only || only.includes(i.name))) {
     const s = await synth(1);
-    scoreInto(s, it.ids, 0, it.secs, 1);
+    if (it.play) it.play(s);
+    else scoreInto(s, it.ids, 0, it.secs, 1);
     const x = render(s.ctx, 0, it.secs);
     const l = loudness(x);
     const p = peakOf(x);
@@ -1093,6 +1111,26 @@ export async function scoreFiles(dir: string, align: boolean) {
     }
     console.log(lines.slice(-6).join("\n"));
   }
+  // Order 80: margins by loudness where each sound falls (`margins`): a stomp and a coin over Langkaia's music, ducked as the page
+  // ducks; each boss's own sound over its piece, its layer and its bed (the loud case: the layer throughout).
+  if (!process.env.SCORE_ONLY) {
+    const page = (id: string) => catalogue().find((c) => c.id === id)!;
+    const cases: [string, string, Scored[]][] = [
+      ["page stomp", "Langkaia", ["line1", "harbour"]],
+      ["kit coin 0", "Langkaia", ["line1", "harbour"]],
+      ["page stomp", "Bygdøy", ["line2", "park"]],
+      ["page growl", "the troll's fight", ["line1", "line1+troll", "forest"]],
+      ["page rev", "the plough's fight", ["line1", "line1+plough", "snow"]],
+      ["page rear", "the serpent's fight", ["line2-night", "line2+serpent", "street"]],
+      ["page hiss", "the serpent's fight", ["line2-night", "line2+serpent", "street"]]
+    ];
+    for (const [id, where, ids] of cases) {
+      if (!page(id)) continue;
+      const m = await margins(ids, page(id), 30, 1);
+      lines.push(`${id} over ${where} (${ids.join(", ")}): ${m.median.toFixed(1)} LU at the median, ${m.low.toFixed(1)} at the lowest tenth; the music ducked ${m.dip.toFixed(1)} LU under it`);
+      console.log(lines.at(-1));
+    }
+  }
   await Bun.write(`${dir}/measures.txt`, `${lines.join("\n")}\n`);
   if (!align) return;
   // Where each level's score is loudest before the limiter (seed 1, over one loop of its piece): `--check` lays its window there.
@@ -1102,7 +1140,7 @@ export async function scoreFiles(dir: string, align: boolean) {
     const ids = await scoreOf(l);
     const key = ids.join("+");
     if (!ids.length || key in score) continue;
-    const secs = ids.includes("line1") ? loopOf("line1").loop : 60;
+    const secs = ids.includes("line1") ? loopOf("line1").loop : ids.some((i) => i.startsWith("line2")) ? loopOf("line2").loop : 60;
     const s = await synth(1);
     scoreInto(s, ids, 0, secs, 1);
     const x = unlimited(s.ctx, 0, secs);
@@ -1159,7 +1197,7 @@ if (import.meta.main) {
     const secs = Number(kv.secs ?? 60);
     const withScore = kv.score !== "0";
     for (const id of levels) {
-      const rows: { name: string; lufs: number; mom: number; peak: number; tp: number; secs: number; most: number; duck: ReturnType<typeof duckOf>; deep: ReturnType<typeof duckOf> }[] = [];
+      const rows: { name: string; lufs: number; mom: number; peak: number; tp: number; from: number; secs: number; most: number; duck: ReturnType<typeof duckOf>; deep: ReturnType<typeof duckOf> }[] = [];
       // The line map has no runs: its theme alone (his steps and a station's sounds are seldom there).
       const logs: { f: string; log: Log }[] =
         id === "kart"
@@ -1170,15 +1208,20 @@ if (import.meta.main) {
               .slice(0, Number(kv.runs ?? Infinity))
               .map((f) => ({ f, log: JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as Log }));
       for (const { f, log } of logs) {
-        const end = Math.min(secs, log.steps / 60);
+        // Order 80: `at=fight`, the minute from a few seconds before the boss wakes (a run that never wakes it is left out).
+        const woke = fightIn(log).woke;
+        if (kv.at === "fight" && woke === null) continue;
+        const from = kv.at === "fight" ? Math.max(0, woke! - 6) : 0;
+        const end = Math.min(from + secs, log.steps / 60);
         const s = await synth(log.seed);
-        if (withScore) scoreInto(s, await scoreOf(id), 0, end, log.seed);
-        const { ctx } = await replay(log, log.seed, 0, secs, s);
-        const x = render(ctx, 0, end);
+        if (withScore && log.track) await heardInto(s, id, log, end, log.seed);
+        else if (withScore) scoreInto(s, await scoreOf(id), 0, end, log.seed);
+        const { ctx } = await replay(log, log.seed, from, end, s);
+        const x = render(ctx, from, end);
         const l = loudness(x);
         let peak = 0;
         for (const v of x) peak = Math.max(peak, Math.abs(v));
-        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), secs: end, most: voicesAtOnce(ctx, 0, end).most, duck: duckOf(ctx, 0, end), deep: duckOf(ctx, 0, end, 10 ** (-3 / 20)) });
+        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), from, secs: end - from, most: voicesAtOnce(ctx, from, end).most, duck: duckOf(ctx, from, end), deep: duckOf(ctx, from, end, 10 ** (-3 / 20)) });
       }
       const sorted = [...rows].sort((a, b) => a.lufs - b.lufs);
       const med = sorted[Math.floor(sorted.length / 2)];
@@ -1196,12 +1239,14 @@ if (import.meta.main) {
         const per = ducks.map((d, i) => (d.dips * 60) / rows[i].secs).sort((a, b) => a - b);
         console.log(`  the duck under ${words} dB: ${(100 * share[share.length >> 1]).toFixed(0)} % of the time (median; at most ${(100 * share.at(-1)!).toFixed(0)}); ${per[per.length >> 1].toFixed(0)} dips a minute (median; at most ${per.at(-1)!.toFixed(0)}); the longest train of dips each under half a second after the last ${Math.max(...ducks.map((d) => d.train)).toFixed(1)} s`);
       }
-      if (kv.wav) await Bun.write(`${kv.wav}/minute-${id}.wav`, wav(await (async () => {
+      if (kv.wav) await Bun.write(`${kv.wav}/minute-${id}${kv.at ? `-${kv.at}` : ""}.wav`, wav(await (async () => {
         const { f, log } = logs.find((l) => l.f.replace(".json", "") === med.name)!;
         void f;
         const s = await synth(log.seed);
-        if (withScore) scoreInto(s, await scoreOf(id), 0, med.secs, log.seed);
-        return render((await replay(log, log.seed, 0, secs, s)).ctx, 0, med.secs);
+        const end = med.from + med.secs;
+        if (withScore && log.track) await heardInto(s, id, log, end, log.seed);
+        else if (withScore) scoreInto(s, await scoreOf(id), 0, end, log.seed);
+        return render((await replay(log, log.seed, med.from, end, s)).ctx, med.from, end);
       })()));
     }
   } else if (arg("--score")) {

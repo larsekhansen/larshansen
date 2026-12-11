@@ -36,6 +36,11 @@ export interface PlaceSound {
 
 /** At most this many places' sounds at once, in any level. */
 export const CAP = 2;
+/**
+ * How loud a call is, near him, against its parts as written: 6 dB up, so a gull at arm's length reads about 7 LU under the music
+ * while it calls rather than 13 (`o80/sounds.md`); still under the bed's own swells at the edge of its reach.
+ */
+export const NEAR = 2;
 
 const k = (r: number, spread = 0.06) => 1 + (r * 2 - 1) * spread;
 
@@ -199,7 +204,7 @@ export function hearPlaces(places: readonly Place[], st: Placing, him: number, n
     st.next[i] = now + s.every[0] + (s.every[1] - s.every[0]) * rand();
     const d = pl.x - him;
     if (Math.abs(d) >= s.reach || st.ends.length >= CAP) return;
-    const near = (1 - Math.abs(d) / s.reach) ** 2;
+    const near = NEAR * (1 - Math.abs(d) / s.reach) ** 2;
     const parts = s.make(rand()).map((p) => louder(p, near));
     const at = now + 0.05;
     play(parts, at, Math.max(-1, Math.min(1, d / s.reach)) * 0.8);

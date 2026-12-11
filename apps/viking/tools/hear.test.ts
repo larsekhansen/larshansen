@@ -60,6 +60,31 @@ describe("the renderer, on what can be known exactly", () => {
     expect(t.frames(Math.round(0.004 * SR), 1)[0]).toBeCloseTo(Math.sqrt(0.0001 * 0.25), 4);
   });
 
+  test("a ramp cancelled half way has sounded as it did until then, and holds what is set after (order 80, the duck)", () => {
+    const ctx = new Ctx();
+    const g = ctx.createGain().gain;
+    g.setValueAtTime(1, 0).linearRampToValueAtTime(0, 1);
+    ctx.currentTime = 0.5;
+    g.cancelScheduledValues(0.5);
+    g.setValueAtTime(g.at(0.5), 0.5);
+    g.linearRampToValueAtTime(1, 1.5);
+    // The past is the past: at a quarter second the ramp's own value; at the cancel the value it had; then up to 1 by 1.5 s.
+    expect(g.frames(SR / 4, 1)[0]).toBeCloseTo(0.75, 6);
+    expect(g.frames(SR / 2, 1)[0]).toBeCloseTo(0.5, 6);
+    expect(g.frames(SR, 1)[0]).toBeCloseTo(0.75, 6);
+    expect(g.frames(2 * SR, 1)[0]).toBe(1);
+  });
+
+  test("a panner is heard as its louder side: whole at either edge, 3 dB down in the middle (order 80, the places)", () => {
+    const ctx = new Ctx();
+    const p = ctx.createStereoPanner();
+    expect(p.gain.frames(0, 1)[0]).toBeCloseTo(Math.SQRT1_2, 9);
+    p.pan.value = -1;
+    expect(p.gain.frames(0, 1)[0]).toBeCloseTo(1, 9);
+    p.pan.value = 0.5;
+    expect(p.gain.frames(0, 1)[0]).toBeCloseTo(Math.sin((0.75 * Math.PI) / 2), 9);
+  });
+
   test("two sounds at once add, sample by sample", async () => {
     const [a, b, both] = [await synth(3), await synth(3), await synth(3)];
     a.sfx.play("jump");
