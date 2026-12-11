@@ -5,6 +5,10 @@ before trusting any of it. **When Lars is back, give him [`for-lars.md`](for-lar
 (order 59), opening since order 63 with ten things for ten minutes; what changed while he was away, place by place in play order, is
 [`while-you-were-away.md`](while-you-were-away.md) (order 69). From a terminal on a phone: [`from-a-phone.md`](from-a-phone.md).
 
+**Since 11 December 2026 the work is chosen from the aspect map**: [`../aspects/README.md`](../aspects/README.md) (ADR 0060), Silksong
+as the bar, the game scored on 36 aspects and its gaps ranked. Read its README before planning a round. The lead session runs rounds
+continuously as the game's team lead until Lars says stop (`conversations.md`, standing instructions).
+
 ## What this is
 
 Lars's personal monorepo, self-hosted on a Raspberry Pi 5 (8 GB) at his home, public on GitHub
