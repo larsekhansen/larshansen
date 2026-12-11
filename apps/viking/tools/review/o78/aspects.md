@@ -68,7 +68,7 @@ On a phone it pauses by leaving the page.
   classic and 8 snappy (`KEEP`, `apps/viking/src/game/play.ts:45`; `wanted`, `play.ts:669`). **Cancels defined**: a jump pressed in a dash
   is made the step it ends (`p.jumpKept`, `play.ts:697`), and in its last 3 steps on the ground or with a jump in the air it ends the dash
   (`DASH_CANCEL`, `play.ts:46`; `standing`, `play.ts:56`). Held by `rules.test.ts` ("presses kept", both bodies). **Presses kept through
-  held moments**: during the hold the loop does not end the step, so a press waits for the next (`main.ts:1794`).
+  held moments**: during the hold the loop does not end the step, so a press waits for the next (`main.ts:1795`).
 - The shield needs nothing kept: it is held, and a held press carries through the air and a dash to the landing (the test holds it).
 - **What keeps it from 4**: no written cancel table with every lock in steps, nothing measured on a phone (touch to light), arcs at 90
   and 120 Hz unverified on devices.
@@ -76,7 +76,7 @@ On a phone it pauses by leaving the page.
 ## P5 Feedback and juice: 2.5 to 3
 
 - **A true hit-stop, scaled by event (anchor 3's "the freeze is picture-only or missing on common hits"): there.** A stomp stops the
-  game 3 steps, a hit 4 (`HOLDS`, `feel.ts:86`): the page's loop gives the game no step (`stopped`, `main.ts:1794`, `1811`), the picture
+  game 3 steps, a hit 4 (`HOLDS`, `feel.ts:86`): the page's loop gives the game no step (`stopped`, `main.ts:1795`, `1812`), the picture
   is the held step's, presses wait. Kept with reduced motion. Off while the encore's band plays (its beat is the level's clock).
   Held by `feel.test.ts` (a hit asks for 4, a stomp 3, both the longer; the rules the same step for step).
 - **What keeps it from 4**: shakes are still small fixed offsets, his body does not squash, no touch channel (vibration), and nobody
