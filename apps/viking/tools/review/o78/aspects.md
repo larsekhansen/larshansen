@@ -8,7 +8,7 @@ that, the score stops short of it.
 | Aspect | Was | I would give | In a line |
 |---|---|---|---|
 | A2 Sound effects, ambience and voice | 2.5 | 3 | Variation and a phone's click added; no bed, no voice, nobody has listened |
-| A2.3 Variation | 0 (absent) | 3 | Every repeated sound varies in pitch and noise; no alternates, no timing jitter |
+| A2.3 Variation | no sub-score (A2.3-1 absent) | 3 | Every repeated sound varies in pitch and noise; no alternates, no timing jitter |
 | A3 Mix and audio implementation | 1.5 | 2.5 | First tap and silent switch handled, a limiter, 24 dB louder; still well under -16 LUFS, no voice cap, one volume |
 | X1.8 Hearing safety | 1 | 3 | A limiter on every page: no peak over -1 dBFS in the worst cases; no master volume but the mute |
 | P1 Controls and input | 2.5 | 2.5 | Presses kept are P2's; the pause has no touch button |
@@ -26,7 +26,7 @@ that, the score stops short of it.
   take a random pitch within ±3 % for tones and ±5 % for noise (`VARY`, `sfx.ts:84`; `varied`, `sfx.ts:161`) and start their noise from
   a random place in the half second (`hiss`, the `jitter` branch), so the footstep, the most frequent sound, is never the same burst
   twice. Held by `sfx.test.ts` ("sounds that vary": 40 steps, more than 30 different filters and offsets, all within the spread; a
-  fanfare and an unmarked voice exact). Not the encore's tune, the stings, nor the notes that mean one thing. No alternate samples
+  page's voice exact unless marked; the front page never asked). Not the encore's tune, the stings, nor the notes that mean one thing. No alternate samples
   and no timing jitter: a 3, not a 4.
 - **A2.2-3 (energy a phone plays): better.** The low sounds have a quiet click of noise from 3.2 kHz over their start (`click`,
   `sfx.ts:212`; the page's `CLICK`, `feel.ts:105`; partials two octaves up on the glug and the serpent's rise). Their share above 250 Hz,

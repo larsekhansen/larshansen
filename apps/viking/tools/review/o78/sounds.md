@@ -12,7 +12,8 @@ turns it on), so they are exact.
    (threshold -6 dB, ratio 20, knee 0, attack 1 ms, release 150 ms) and then to the speaker. A browser's compressor adds a fixed
    makeup gain (Chromium's: 3.42 dB at these settings), so the master gain is divided by it: what is heard is the level asked for,
    and the limiting starts at -2.6 dBFS as heard. Under that it passes a sound unchanged but 6 ms later (its look-ahead): held by
-   `tools/hear.test.ts` ("a quiet sound passes the limiter as it was"; "a steady tone over the threshold is held near it").
+   `tools/hear.test.ts` ("under its threshold a sound passes as it was, 6 ms later, times the gain every browser's compressor adds";
+   "over it, a steady sound settles near where the curve puts it").
 2. **The viking page 24 dB louder** (`SFX_OPTS.level` in `apps/viking/src/render/feel.ts`: 0.14 × 10^(24/20) = 2.219 as heard). The
    front page and the maze ask for nothing (`createSfx({ mutedUntilChosen: true })`, `createSfx()`): their level is the kit's 0.14 as
    before, their loudest sound (the kit's cannon, -25.8 dBFS) is 23 dB under where the limiter starts, so they are as loud as they

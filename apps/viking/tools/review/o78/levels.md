@@ -19,9 +19,9 @@ All 51 files are byte for byte what they were:
   akerselva `48cf2d3e3b3b` ... vigelandsparken `fff9f3fd7b00`), which origin/main still makes (its rules unchanged since).
 
 Why nothing changed: the sloppy player shifts each of the route's presses by up to ±k steps (`tools/review/sloppy.ts`, its dash an
-event moved as the jump's edges are), and the routes press the dash only where it can happen and never press a jump during a dash. A
-dash moved two or four steps earlier is still on the ground or still in the air with the dash unspent, so it was never dropped, and so
-never kept; no jump lands in a dash. The kept presses change what a person's early or eager press does, which no bot does. Their
+event moved as the jump's edges are), and a dash is pressed in the routes only where one can happen: a dash moved two or four steps
+still falls where it can happen, and no shifted jump falls inside a dash, or the files would almost surely differ (each run's line has its length to the step and
+where every resync happened). That is what the identical bytes say; I did not count the presses one by one. The kept presses change what a person's early or eager press does, which no bot does. Their
 effect is held instead by `rules.test.ts` ("presses kept", both bodies): a dash pressed three steps before its rest ends is made the
 first step it can and once, pressed further back than the body keeps a jump it is gone; a jump pressed early in a dash along the
 ground is made the step after the dash, from the ground; pressed in its last three steps it ends the dash at once at a run's speed; in
@@ -32,7 +32,8 @@ No level is harder: hearts lost a run, clears and overs are the same numbers in 
 ## The reach search
 
 The reach search (`src/game/reach.ts`) moves the kit's body by `stepBody` and `dashStep` directly with its own moves (a dash at chosen
-air steps), not through `play.ts`, so the kept presses do not reach it. It is green for both bodies: REACH.
+air steps), not through `play.ts`, so the kept presses do not reach it. It is green for both bodies: the whole viking suite passes with the snappy body (the default, 723 pass) and with
+`REACH=classic` (723 pass).
 
 Could a kept press reach what the search does not? A cancel needs ground under his feet or a jump in the air left, and a kept jump at a
 dash's end needs the same: a jump from the ground he dashed along, or the feather's jump, both of which the search already tries from
