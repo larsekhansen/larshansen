@@ -1822,7 +1822,8 @@ const loop = createLoop(
       return;
     }
     const p = scene.play;
-    if (holding) (a = 1), (elapsed = 0);
+    // Held, paused or broken, the game takes no step: the picture is its last step whole, not between it and the one before.
+    if (holding || halt) (a = 1), (elapsed = 0);
     blend(shown, p.body, before, a);
     rideShown(p.def.carriers, p.t, a, p.body, shown);
     camera(elapsed, false);
