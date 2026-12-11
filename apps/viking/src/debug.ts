@@ -678,3 +678,35 @@ function where(at: string) {
     px.style.cssText = `position:fixed;z-index:99;left:${i}px;bottom:0;width:1px;height:1px;background:rgb(${v >> 8},${v & 255},0)`;
   });
 }
+
+/**
+ * `?debug` on a running page (not a stepped one, which has no frames): the frame time in a corner (order 78, G51). Over the last ten
+ * seconds, the 95th percentile and the worst time between two frames (the kit's loop counts at most 100 ms), and the steps a frame
+ * gave the game on average (1.00 on a 60 Hz screen, 0.50 at 120 Hz; more means it is catching up). Made at the first frame.
+ */
+export function frameTimes(stage: HTMLElement): (ms: number, steps: number) => void {
+  let el: HTMLElement | null = null;
+  const ms: number[] = [];
+  const st: number[] = [];
+  const at: number[] = [];
+  let now = 0;
+  let shown = -1000;
+  return (dt, steps) => {
+    if (!el) {
+      el = document.createElement("p");
+      el.setAttribute("aria-hidden", "true");
+      Object.assign(el.style, { position: "absolute", top: "calc(var(--bar, 0px) + 4px)", right: "max(4px, env(safe-area-inset-right))", margin: "0", padding: "2px 5px", font: "600 11px/1.3 monospace", color: "#fff", background: "rgba(20, 16, 14, 0.6)", pointerEvents: "none", zIndex: "6" });
+      stage.append(el);
+    }
+    now += dt;
+    ms.push(dt);
+    st.push(steps);
+    at.push(now);
+    while (now - at[0] > 10000) at.shift(), ms.shift(), st.shift();
+    if (now - shown < 500) return;
+    shown = now;
+    const sorted = [...ms].sort((a, b) => a - b);
+    const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    el.textContent = `p95 ${p95.toFixed(1)} ms · worst ${sorted[sorted.length - 1].toFixed(1)} ms · ${(st.reduce((a, b) => a + b, 0) / st.length).toFixed(2)} steps/frame`;
+  };
+}

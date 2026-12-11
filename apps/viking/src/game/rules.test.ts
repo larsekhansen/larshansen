@@ -3,9 +3,10 @@ import { DASH, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Boss, LevelDef } from "../levels/types";
 import { RAISE, SHIELD_RULES, shieldDrawn, shieldUp } from "./shield";
 import { WINDUP, leap, untilThrow, windingUp, type EnemyDef } from "./enemies";
-import { HEARTS, LIVES, PURSE_LIFE, SAFE_STEPS, STOMP, againAtBoss, extraGround, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./play";
+import { DASH_CANCEL, DASH_REST, HEARTS, KEEP, LIVES, PURSE_LIFE, SAFE_STEPS, STOMP, againAtBoss, extraGround, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./play";
 import { PLOUGH, PLOUGH_STEPS, lineHolds, ploughBoss, type Plough } from "./plough";
-import { placeBody } from "@larshansen/pixelkit/physics";
+import { feelOf, placeBody } from "@larshansen/pixelkit/physics";
+import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { ICE } from "@larshansen/pixelkit/surface";
 import { carefulStep } from "./careful";
 import { TROLL, TROLL_RULES, TROLL_STEPS, WAVE, trollHurts, type TrollDef } from "./troll";
@@ -418,6 +419,132 @@ describe("the ski pole", () => {
     steps(p, 80);
     expect(p.body.onGround).toBe(true);
     expect(stepPlay(p, { ...idle, dash: true }).dash).toBe(true);
+  });
+});
+
+describe("presses kept (order 78): a dash and a jump in a dash, both bodies; no body's number changes", () => {
+  const OPEN = level(["..............................................", "..............................................", "S.............................................", "##############################################"]);
+  const bodies = [["classic", undefined], ["snappy", SNAPPY]] as const;
+  const jump = { ...idle, jumpHeld: true, jumpPressed: true };
+
+  test("they are kept: the switch is on", () => expect(KEEP).toBe(true));
+
+  for (const [name, feel] of bodies) {
+    const keepFor = (p: Play) => feelOf(p.body).jump.bufferSteps;
+    /** He stands, dashes, and the dash's rest has `left` steps to run when the next dash is pressed. */
+    function resting(left: number) {
+      const p = newPlay(OPEN, { pole: true, feel });
+      steps(p, 20);
+      expect(stepPlay(p, { ...idle, dash: true }).dash).toBe(true);
+      while (p.dash) stepPlay(p, idle);
+      while (p.t - p.dashEnded < DASH_REST - left) stepPlay(p, idle);
+      return p;
+    }
+
+    test(`${name}: a dash pressed while it cannot happen is kept as long as the body keeps a jump, and made the first step it can`, () => {
+      const p = resting(3);
+      expect(stepPlay(p, { ...idle, dash: true }).dash).toBeFalsy();
+      const ev = steps(p, keepFor(p));
+      // The rest's last steps pass, and the dash comes on the first step it can: not before, once.
+      const at = ev.findIndex((e) => e.dash);
+      expect(at).toBeGreaterThanOrEqual(0);
+      expect(at).toBeLessThan(3);
+      expect(ev.filter((e) => e.dash).length).toBe(1);
+      const plain = resting(3);
+      expect(steps(plain, 3 + at).filter((e) => e.dash).length).toBe(0);
+      // Pressed further back than the body keeps a jump, it is gone, as before.
+      const q = resting(keepFor(p) + 2);
+      stepPlay(q, { ...idle, dash: true });
+      expect(steps(q, 2 * keepFor(q)).some((e) => e.dash)).toBe(false);
+    });
+
+    test(`${name}: a jump pressed in a dash along the ground is made the step the dash ends, from the ground`, () => {
+      const p = newPlay(OPEN, { pole: true, feel });
+      steps(p, 20);
+      const y0 = p.body.y;
+      stepPlay(p, { ...idle, dash: true });
+      // Early in the dash (more than its last steps to go): kept.
+      expect(p.dash!.left).toBeGreaterThan(DASH_CANCEL + 1);
+      expect(stepPlay(p, jump).step.jumped).toBe(false);
+      let after = -1;
+      for (let i = 0; i < 20 && after < 0; i++) {
+        const dashing = !!p.dash;
+        const e = stepPlay(p, { ...idle, jumpHeld: true });
+        if (!dashing && e.step.jumped) after = i;
+        else expect(e.step.jumped).toBe(false);
+      }
+      expect(p.dash).toBeNull();
+      expect(p.body.vy).toBeLessThan(0);
+      expect(p.body.y).toBeLessThan(y0);
+      expect(after).toBeGreaterThan(0);
+    });
+
+    test(`${name}: pressed in the dash's last ${DASH_CANCEL} steps on the ground, it ends the dash and he jumps at once`, () => {
+      const p = newPlay(OPEN, { pole: true, feel });
+      steps(p, 20);
+      stepPlay(p, { ...idle, dash: true });
+      while (p.dash!.left > DASH_CANCEL) stepPlay(p, idle);
+      const e = stepPlay(p, jump);
+      expect(e.step.jumped).toBe(true);
+      expect(p.dash).toBeNull();
+      // He leaves at a run, not at the dash's speed.
+      expect(Math.abs(p.body.vx)).toBeLessThanOrEqual(feelOf(p.body).move.run + 1e-9);
+    });
+
+    test(`${name}: in the air with no jump left, a jump pressed in a dash is kept into his landing as the body keeps a jump, no longer`, () => {
+      const p = newPlay(OPEN, { pole: true, feel });
+      steps(p, 20);
+      stepPlay(p, jump);
+      steps(p, 6, { ...idle, jumpHeld: true });
+      stepPlay(p, { ...idle, dash: true });
+      stepPlay(p, jump);
+      // No jump in the air: nothing now, nor when the dash ends in the air.
+      let jumped = 0;
+      for (let i = 0; i < 200 && !p.body.onGround; i++) jumped += stepPlay(p, idle).step.jumped ? 1 : 0;
+      // He lands long after the press: it was not kept that long.
+      expect(jumped).toBe(0);
+      expect(steps(p, 10).some((e) => e.step.jumped)).toBe(false);
+    });
+
+    test(`${name}: with the raven's feather, pressed in the dash's last steps in the air, it ends the dash with the jump in the air`, () => {
+      const p = newPlay(OPEN, { pole: true, feel, feather: true });
+      steps(p, 20);
+      stepPlay(p, jump);
+      steps(p, 6, { ...idle, jumpHeld: true });
+      stepPlay(p, { ...idle, dash: true });
+      while (p.dash!.left > DASH_CANCEL) stepPlay(p, idle);
+      const e = stepPlay(p, jump);
+      expect(e.step.jumped).toBe(true);
+      expect(p.dash).toBeNull();
+      expect(p.body.airJumps).toBe(0);
+    });
+  }
+
+  test("the shield is a held stance: held down through the air and a dash, it comes up the step he lands; let go before, nothing is kept", () => {
+    const LONG = level(["..............................................", "..............................................", "S.............................................", "##############################################"]);
+    const p = newPlay(LONG, { pole: true, shield: SHIELD_RULES, hasShield: true });
+    steps(p, 20);
+    stepPlay(p, jump);
+    steps(p, 4, { ...idle, jumpHeld: true });
+    stepPlay(p, { ...idle, dash: true, shield: true });
+    let raisedOnLanding = false;
+    for (let i = 0; i < 120; i++) {
+      const was = p.body.onGround;
+      stepPlay(p, { ...idle, shield: true });
+      if (!was && p.body.onGround) {
+        stepPlay(p, { ...idle, shield: true });
+        raisedOnLanding = p.shield!.raise > 0;
+        break;
+      }
+    }
+    expect(raisedOnLanding).toBe(true);
+    const q = newPlay(LONG, { pole: true, shield: SHIELD_RULES, hasShield: true });
+    steps(q, 20);
+    stepPlay(q, jump);
+    steps(q, 4, { ...idle, jumpHeld: true, shield: true });
+    for (let i = 0; i < 120 && !q.body.onGround; i++) stepPlay(q, idle);
+    stepPlay(q, idle);
+    expect(q.shield!.raise).toBe(0);
   });
 });
 

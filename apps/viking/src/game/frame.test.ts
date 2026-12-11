@@ -165,12 +165,15 @@ describe("every card's buttons (order 65)", () => {
     if (PLANT === "card" && carded(STYLES) === STYLES) bad.push("PLANT=card found nothing to plant in the stylesheets");
     const FLOOR = 44;
     // Every card a player meets with its buttons: a level's end and the endings (one, to the map), Game over and a failed load (again,
-    // and to the map), the opening card (on to the line).
+    // and to the map), the pause and a broken step (order 78), the opening card (on to the line).
     const cards = LANGS.flatMap((l) => {
       const t = strings(l);
       return [
         { name: `${l} a level's end`, kind: "finish" as const, buttons: [t.toMap] },
         { name: `${l} Game over`, kind: "finish" as const, buttons: [t.overAgain, t.toMap] },
+        // Order 78: the pause (resume, and to the map) and a game that broke (restart the level, and to the map).
+        { name: `${l} the pause`, kind: "finish" as const, buttons: [t.resume, t.toMap] },
+        { name: `${l} a broken step`, kind: "finish" as const, buttons: [t.brokenAgain, t.toMap] },
         { name: `${l} the opening card`, kind: "story" as const, buttons: [STORY[l].onward] }
       ];
     });

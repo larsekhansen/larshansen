@@ -3,8 +3,8 @@
 //
 // It drives the real code: `createSfx` (the kit's synth, `packages/pixelkit/src/sfx.ts`) is given this AudioContext through a
 // pretended `window`, and plays, voices and the encore's tune go through it unchanged; what it asks for is rendered from the record.
-// A change to a sound changes what is rendered. Anything the record does not know how to render (a compressor, a wave shaper, a
-// curve, a looping buffer) throws, naming itself, rather than being rendered wrong.
+// A change to a sound changes what is rendered. Anything the record does not know how to render (a wave shaper, a curve, a looping
+// buffer) throws, naming itself, rather than being rendered wrong.
 //
 // What it models, by the Web Audio specification (W3C, 2021):
 // - AudioParam automation: setValueAtTime, linearRampToValueAtTime and exponentialRampToValueAtTime, as the specification computes
@@ -17,7 +17,10 @@
 //   renders the ideal waves instead, for the comparison in `hear.test.ts` and the table's note.
 // - BiquadFilterNode: lowpass, highpass and bandpass by the specification's formulas (Q in decibels for lowpass and highpass, as the
 //   specification says), the coefficients computed each sample from the frequency's ramp; it rings on 0.1 s after its input stops.
-// - AudioBufferSourceNode: the buffer from its start, at rate 1, until its stop or the buffer's end (no loop: a loop throws).
+// - AudioBufferSourceNode: the buffer from its start (or the offset it is started at, order 78), at rate 1, until its stop or the
+//   buffer's end (no loop: a loop throws).
+// - DynamicsCompressorNode (order 78: the kit's limiter on the master): by Chromium's own kernel, its pre-delay, attack, adaptive
+//   release and makeup gain (`compress`, below); only where it is the destination's input, as the synth connects it.
 // - GainNode: its inputs summed, times its gain.
 // - The destination: the sum of what reaches it. Nothing after it: a sample over 1.0 is where a speaker's converter clips.
 // What it does not model: a start between two samples (a source starts at the first sample at or after its time, with its phase
@@ -229,9 +232,38 @@ export class BufferSrc extends Source {
     if (v) throw new Error("not modelled: a looping buffer");
     this.looped = v;
   }
+  /** Where in the buffer it starts (order 78: the synth's noise from a random place, `vary`), in frames. */
+  offset = 0;
   override start(t = 0, offset?: number, duration?: number) {
-    if (offset !== undefined || duration !== undefined) throw new Error("not modelled: a buffer started at an offset or for a duration");
+    if (duration !== undefined) throw new Error("not modelled: a buffer started for a duration");
+    if (offset !== undefined && !(offset >= 0)) throw new Error("not modelled: a negative offset");
+    this.offset = Math.round((offset ?? 0) * SR);
     super.start(t);
+  }
+}
+
+/**
+ * The limiter (order 78): a DynamicsCompressorNode, rendered by Chromium's own kernel (`dynamics_compressor_kernel.cc`, which Firefox's
+ * `dom/media/webaudio/blink` copies and WebKit's shares): the input's absolute value through the static curve (linear to the threshold,
+ * the knee, then the ratio), a detector with a 2.5 ms release, the gain's envelope by 32-frame divisions (attack from the largest
+ * difference met, release adaptive by a fourth-order curve over the release time), sine-warped, times the makeup gain
+ * ((1 / the curve at 1.0) ^ 0.6), read from a pre-delay of 6 ms (the output is that much later than the input). Mono only.
+ */
+export class Comp extends Node {
+  readonly kind = "compressor";
+  threshold: Param;
+  knee: Param;
+  ratio: Param;
+  attack: Param;
+  release: Param;
+  readonly reduction = 0;
+  constructor(ctx: Ctx) {
+    super(ctx);
+    this.threshold = new Param(ctx, -24, "threshold");
+    this.knee = new Param(ctx, 30, "knee");
+    this.ratio = new Param(ctx, 12, "ratio");
+    this.attack = new Param(ctx, 0.003, "attack");
+    this.release = new Param(ctx, 0.25, "release");
   }
 }
 
@@ -272,7 +304,9 @@ export class Ctx {
   createBuffer(channels: number, length: number, rate: number) {
     return new Buf(channels, length, rate);
   }
-  createDynamicsCompressor = notModelled("a compressor");
+  createDynamicsCompressor() {
+    return new Comp(this);
+  }
   createWaveShaper = notModelled("a wave shaper");
   createConvolver = notModelled("a convolver");
   createDelay = notModelled("a delay");
@@ -307,7 +341,7 @@ export function span(node: Node): [number, number] {
     let b = frameOf(node.stopT);
     if (node instanceof BufferSrc) {
       if (!node.buffer) return [0, 0];
-      b = Math.min(b, a + node.buffer.length);
+      b = Math.min(b, a + node.buffer.length - node.offset);
     }
     return [a, Math.max(a, b)];
   }
@@ -320,7 +354,7 @@ export function span(node: Node): [number, number] {
     b = Math.max(b, y);
   }
   if (!(b > a)) return [0, 0];
-  return [a, node instanceof Biquad ? b + TAIL : b];
+  return [a, node instanceof Biquad ? b + TAIL : node instanceof Comp ? b + PREDELAY : b];
 }
 
 /** A node's output at frames a .. a+n-1 (0 outside its span). Stateful nodes are rendered from their own start and cut. */
@@ -338,7 +372,7 @@ export function renderNode(node: Node, a: number, n: number): Float64Array {
   }
   if (node instanceof BufferSrc) {
     const d = node.buffer!.data;
-    for (let i = Math.max(a, s0); i < Math.min(a + n, s1); i++) out[i - a] = d[i - s0];
+    for (let i = Math.max(a, s0); i < Math.min(a + n, s1); i++) out[i - a] = d[i - s0 + node.offset];
     return out;
   }
   if (node instanceof Gain || node instanceof Dest) {
@@ -517,7 +551,16 @@ export function render(ctx: Ctx, from: number, to: number): Float32Array {
   };
   // The master (a gain straight into the destination) is applied to each voice in turn: one voice rendered at a time.
   for (const d of ctx.destination.inputs) {
-    if (d instanceof Gain && !d.gain.inputs.length) {
+    if (d instanceof Comp) {
+      // Since order 78 the master goes through the limiter: what reaches it, summed as above, then the limiter over the whole.
+      const pre = new Float32Array(n);
+      for (const m of d.inputs) {
+        const part = render({ destination: { inputs: [m] } } as unknown as Ctx, from, to);
+        for (let i = 0; i < n; i++) pre[i] += part[i];
+      }
+      const post = compress(pre, d);
+      for (let i = 0; i < n; i++) out[i] += post[i];
+    } else if (d instanceof Gain && !d.gain.inputs.length) {
       const g = d.gain.frames(a, n);
       for (const v of d.inputs) add(v, g);
     } else add(d, null);
@@ -525,10 +568,104 @@ export function render(ctx: Ctx, from: number, to: number): Float32Array {
   return out;
 }
 
+/** The limiter's pre-delay in frames (Chromium's 6 ms, `kDefaultPreDelayFrames` at this rate). */
+export const PREDELAY = Math.round(0.006 * SR);
+const dbOf = (v: number) => 20 * Math.log10(v);
+const linOf = (d: number) => 10 ** (d / 20);
+
+/** The limiter's static curve and its makeup gain, as Chromium computes them from the threshold, knee and ratio. */
+export function curveOf(c: Comp) {
+  const threshold = c.threshold.value;
+  const knee = c.knee.value;
+  const ratio = c.ratio.value;
+  const linT = linOf(threshold);
+  const kneeCurve = (x: number, k: number) => (x < linT ? x : linT + (1 - Math.exp(-k * (x - linT))) / k);
+  const slopeAt = (x: number, k: number) => {
+    if (x < linT) return 1;
+    const x2 = x * 1.001;
+    return (dbOf(kneeCurve(x2, k)) - dbOf(kneeCurve(x, k))) / (dbOf(x2) - dbOf(x));
+  };
+  // kAtSlope: the knee's k, by a geometric bisection of fifteen steps.
+  const xk = linOf(threshold + knee);
+  let lo = 0.1;
+  let hi = 10000;
+  let k = 5;
+  for (let i = 0; i < 15; i++) {
+    if (slopeAt(xk, k) < 1 / ratio) hi = k;
+    else lo = k;
+    k = Math.sqrt(lo * hi);
+  }
+  const kneeT = linOf(threshold + knee);
+  const yKneeDb = dbOf(kneeCurve(kneeT, k));
+  const saturate = (x: number) => (x < kneeT ? kneeCurve(x, k) : linOf(yKneeDb + (dbOf(x) - (threshold + knee)) / ratio));
+  return { saturate, makeup: (1 / saturate(1)) ** 0.6 };
+}
+
+/** `pre` (what reaches the limiter, from its first frame, silence before) through the limiter: Chromium's kernel, mono. */
+export function compress(pre: Float32Array, c: Comp): Float32Array {
+  const { saturate, makeup } = curveOf(c);
+  const attackFrames = Math.max(0.001, c.attack.value) * SR;
+  const releaseFrames = c.release.value * SR;
+  const satReleaseFrames = 0.0025 * SR;
+  const [y1, y2, y3, y4] = [0.09, 0.16, 0.42, 0.98].map((z) => releaseFrames * z);
+  const kA = 0.9999999999999998 * y1 + 1.8432219684323923e-16 * y2 - 1.9373394351676423e-16 * y3 + 8.824516011816245e-18 * y4;
+  const kB = -1.5788320352845888 * y1 + 2.3305837032074286 * y2 - 0.9141194204840429 * y3 + 0.1623677525612032 * y4;
+  const kC = 0.5334142869106424 * y1 - 1.272736789213631 * y2 + 0.9258856042207512 * y3 - 0.18656310191776226 * y4;
+  const kD = 0.08783463138207234 * y1 - 0.1694162967925622 * y2 + 0.08588057951595272 * y3 - 0.00429891410546283 * y4;
+  const kE = -0.042416883008123074 * y1 + 0.1115693827987602 * y2 - 0.09764676325265872 * y3 + 0.028494263462021576 * y4;
+  const out = new Float32Array(pre.length);
+  // As the kernel stands after a moment of silence (a browser's starts at 0 and comes up to 1 in its first 50 ms or so: the first
+  // sound of a context made in the same press as it is a little lower than modelled).
+  let detector = 1;
+  let gain = 1;
+  let maxAttackDiff = -1;
+  for (let d0 = 0; d0 < pre.length; d0 += 32) {
+    if (!Number.isFinite(detector)) detector = 1;
+    const desired = detector;
+    const scaled = Math.asin(desired) / (Math.PI / 2);
+    const releasing = scaled > gain;
+    let diff = dbOf(gain / scaled);
+    let rate: number;
+    if (releasing) {
+      maxAttackDiff = -1;
+      if (!Number.isFinite(diff)) diff = -1;
+      let x = Math.min(0, Math.max(-12, diff));
+      x = 0.25 * (x + 12);
+      const frames = kA + kB * x + kC * x * x + kD * x ** 3 + kE * x ** 4;
+      rate = linOf(5 / frames);
+    } else {
+      if (!Number.isFinite(diff)) diff = 1;
+      if (maxAttackDiff === -1 || maxAttackDiff < diff) maxAttackDiff = diff;
+      const eff = Math.max(0.5, maxAttackDiff);
+      rate = 1 - (0.25 / eff) ** (1 / attackFrames);
+    }
+    for (let i = d0; i < Math.min(pre.length, d0 + 32); i++) {
+      const input = Math.abs(pre[i]);
+      const shaped = saturate(input);
+      const attenuation = input <= 0.0001 ? 1 : shaped / input;
+      const attDb = Math.max(2, -dbOf(attenuation));
+      const satRelease = linOf(attDb / satReleaseFrames) - 1;
+      detector += (attenuation - detector) * (attenuation > detector ? satRelease : 1);
+      detector = Math.min(1, detector);
+      if (!Number.isFinite(detector)) detector = 1;
+      if (rate < 1) gain += (scaled - gain) * rate;
+      else gain = Math.min(1, gain * rate);
+      const total = makeup * Math.sin((Math.PI / 2) * gain);
+      // The pre-delay: what comes out now went in PREDELAY frames ago.
+      out[i] = (i >= PREDELAY ? pre[i - PREDELAY] : 0) * total;
+    }
+  }
+  return out;
+}
+
 /** Each voice (what goes into the master) rendered alone over its own span, after the master: for its edges. */
 export function voices(ctx: Ctx, from = 0, to = Infinity): { node: Node; from: number; x: Float32Array }[] {
   const out: { node: Node; from: number; x: Float32Array }[] = [];
-  for (const d of ctx.destination.inputs) {
+  for (const top of ctx.destination.inputs) {
+    // Through the limiter (order 78), a voice alone is under its threshold: only its makeup gain (and its pre-delay, left out here).
+    const lim = top instanceof Comp ? top : null;
+    const after = lim ? curveOf(lim).makeup : 1;
+    const d = lim ? lim.inputs[0] : top;
     const list = d instanceof Gain && !d.gain.inputs.length ? d.inputs : [d];
     for (const v of list) {
       const [s0, s1] = span(v);
@@ -536,11 +673,17 @@ export function voices(ctx: Ctx, from = 0, to = Infinity): { node: Node; from: n
       const x = renderNode(v, s0, s1 - s0);
       const g = d instanceof Gain && v !== d ? d.gain.frames(s0, s1 - s0) : null;
       const y = new Float32Array(s1 - s0);
-      for (let i = 0; i < y.length; i++) y[i] = x[i] * (g ? g[i] : 1);
+      for (let i = 0; i < y.length; i++) y[i] = x[i] * (g ? g[i] : 1) * after;
       out.push({ node: v, from: s0, x: y });
     }
   }
   return out;
+}
+
+/** The synth's master gain: straight into the destination, or (since order 78) into the limiter there. */
+export function masterOf(ctx: Ctx): Gain | undefined {
+  const d = ctx.destination.inputs[0];
+  return (d instanceof Comp ? d.inputs[0] : d) as Gain | undefined;
 }
 
 /** The pitches an oscillator sounds (its fundamental, with what is connected to its frequency), lowest and highest. */
@@ -613,6 +756,9 @@ function install() {
   }
 }
 
+/** The options a page gives the synth (order 78: the viking page's level and its voices that vary); none is the front page's and the maze's. */
+export type SynthOpts = Parameters<typeof import("../../../../packages/pixelkit/src/sfx.ts").createSfx>[0];
+
 export interface Synth {
   ctx: Ctx;
   /** The real synth (`createSfx`), unlocked, its noise made with `seed`. */
@@ -623,11 +769,11 @@ export interface Synth {
  * The kit's real synth on a fresh pretended context. Its noise buffer is filled by `Math.random` as the page fills it; here the
  * numbers come from `seed` (the page's are not seeded: each visit has its own noise).
  */
-export async function synth(seed = 1): Promise<Synth> {
+export async function synth(seed = 1, opts?: SynthOpts): Promise<Synth> {
   install();
   const { createSfx } = await import("../../../../packages/pixelkit/src/sfx.ts");
   listeners.length = 0;
-  const sfx = createSfx();
+  const sfx = createSfx(opts ?? {});
   let made: Ctx | null = null;
   const real = Math.random;
   const R = (window as unknown as { AudioContext: typeof Ctx }).AudioContext;

@@ -112,3 +112,94 @@ export function stepAt(x: Float32Array, at: number, around = Math.round(0.01 * S
   for (let i = Math.max(1, at); i < Math.min(x.length, at + 3); i++) step = Math.max(step, Math.abs(x[i] - x[i - 1]));
   return { step, before };
 }
+
+// --- Loudness (order 78) -------------------------------------------------------------------------------------------------------
+
+/** A biquad (normalised) run over `x`. */
+function biquadRun(x: Float64Array, [b0, b1, b2]: number[], [a1, a2]: number[]): Float64Array {
+  const y = new Float64Array(x.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x[i];
+    y2 = y1;
+    y1 = v;
+    y[i] = v;
+  }
+  return y;
+}
+
+/**
+ * ITU-R BS.1770's K-weighting at this rate, from the analogue prototype that gives the standard's 48 kHz coefficients exactly
+ * (libebur128's): a high shelf of +4 dB from about 1.7 kHz (the head), then a high pass at 38 Hz.
+ */
+function kWeight(x: Float64Array): Float64Array {
+  {
+    const f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;
+    const K = Math.tan((Math.PI * f0) / SR);
+    const Vh = 10 ** (G / 20);
+    const Vb = Vh ** 0.4996667741545416;
+    const a0 = 1 + K / Q + K * K;
+    x = biquadRun(x, [(Vh + (Vb * K) / Q + K * K) / a0, (2 * (K * K - Vh)) / a0, (Vh - (Vb * K) / Q + K * K) / a0], [(2 * (K * K - 1)) / a0, (1 - K / Q + K * K) / a0]);
+  }
+  const f0 = 38.13547087602444, Q = 0.5003270373238773;
+  const K = Math.tan((Math.PI * f0) / SR);
+  const a0 = 1 + K / Q + K * K;
+  return biquadRun(x, [1, -2, 1], [(2 * (K * K - 1)) / a0, (1 - K / Q + K * K) / a0]);
+}
+
+/**
+ * Integrated loudness in LUFS by ITU-R BS.1770-4 (EBU R 128): the K-weighting (a high shelf of +4 dB from about 1.7 kHz, a high pass at
+ * 38 Hz), 400 ms blocks overlapping by 75 %, the absolute gate at -70 LUFS and the relative gate 10 LU under the gated mean. `x` is one
+ * channel, counted as one channel (a phone playing it on two speakers would read 3 dB more). Also the loudest 400 ms block (momentary)
+ * and the share of blocks over the absolute gate. -Infinity when nothing passes the gate.
+ */
+export function loudness(x: Float32Array): { integrated: number; momentary: number; gated: number; blocks: number } {
+  const k = kWeight(Float64Array.from(x));
+  const block = Math.round(0.4 * SR);
+  const hop = Math.round(0.1 * SR);
+  const z: number[] = [];
+  // A running sum of the squares, for the blocks.
+  const sq = new Float64Array(k.length + 1);
+  for (let i = 0; i < k.length; i++) sq[i + 1] = sq[i] + k[i] * k[i];
+  for (let a = 0; a + block <= k.length; a += hop) z.push((sq[a + block] - sq[a]) / block);
+  const L = (m: number) => -0.691 + 10 * Math.log10(m);
+  const mean = (xs: number[]) => xs.reduce((s, v) => s + v, 0) / xs.length;
+  const abs = z.filter((m) => L(m) > -70);
+  const momentary = z.length ? L(Math.max(...z)) : -Infinity;
+  if (!abs.length) return { integrated: -Infinity, momentary, gated: 0, blocks: z.length };
+  const rel = L(mean(abs)) - 10;
+  const both = abs.filter((m) => L(m) > rel);
+  return { integrated: L(mean(both)), momentary, gated: both.length / z.length, blocks: z.length };
+}
+
+/** The highest sample after 4x oversampling (a windowed sinc of 32 taps a phase): an estimate of the true peak a converter makes. */
+export function truePeak(x: Float32Array): number {
+  const TAPS = 32;
+  const P = 4;
+  const h: Float64Array[] = [];
+  for (let p = 0; p < P; p++) {
+    const f = new Float64Array(TAPS);
+    for (let t = 0; t < TAPS; t++) {
+      const n = t - TAPS / 2 + 1 - p / P;
+      const sinc = n === 0 ? 1 : Math.sin(Math.PI * n) / (Math.PI * n);
+      const w = 0.5 + 0.5 * Math.cos((Math.PI * n) / (TAPS / 2));
+      f[t] = sinc * w;
+    }
+    h.push(f);
+  }
+  let peak = 0;
+  for (let i = 0; i < x.length; i++) {
+    peak = Math.max(peak, Math.abs(x[i]));
+    for (let p = 1; p < P; p++) {
+      let v = 0;
+      for (let t = 0; t < TAPS; t++) {
+        const j = i + t - TAPS / 2 + 1;
+        if (j >= 0 && j < x.length) v += x[j] * h[p][t];
+      }
+      peak = Math.max(peak, Math.abs(v));
+    }
+  }
+  return peak;
+}

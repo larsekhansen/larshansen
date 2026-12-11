@@ -2,6 +2,11 @@
 // Short and quiet, from one family: soft square and triangle blips for the person, noise bursts for
 // water and wind, and a pentatonic set for pickups. Nothing plays before the first key or pointer
 // event (browsers refuse it anyway), and the mute is shared by all the games.
+//
+// Order 78 (ADR 0061): the audio starts on every event a browser counts as a person's (a lifted finger, a tap's click, a key) and
+// resumes in each; where sound is on, an iPhone is told it is playback (so its silent switch does not mute it); and every page's
+// master goes through a limiter. The viking page's level, its low sounds' click for a phone's speaker and its voices' variation are
+// its own options (`SfxOptions`): the front page and the maze sound as they did.
 
 import { readMuted, saveMuted } from "./mute";
 
@@ -46,23 +51,84 @@ export type Voice = readonly ["t", OscillatorType, number, number, number, numbe
 export interface Sfx {
   /** `n` picks the note of the pentatonic set for "pickup" and "bell", so they can climb. */
   play(name: SfxName, n?: number): void;
-  /** A sound of the page's own, from its parts. */
-  voice(parts: readonly Voice[]): void;
+  /** A sound of the page's own, from its parts; `vary`: a little different each time, where the page asked for variation. */
+  voice(parts: readonly Voice[], vary?: boolean): void;
   readonly muted: boolean;
   /** Flips the mute, remembers it, and returns the new state. */
   toggleMute(): boolean;
+  /** Holds every sound still (a paused game, order 78) and lets it go on: the context suspended and resumed. Optional: a page's own stand-in need not. */
+  hold?(on: boolean): void;
 }
 
-/** `mutedUntilChosen`: the front page is silent until the visitor turns sound on; the games start with it on. */
-export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
+/** The events a browser counts as a person's activation (a lifted finger, a tap's click, a key), and the press that starts them. */
+export const UNLOCK_EVENTS = ["keydown", "pointerdown", "pointerup", "touchend", "click"] as const;
+
+/**
+ * The limiter on every page's master (order 78): a DynamicsCompressorNode with no knee, the highest ratio it has and its fastest
+ * attack. Its threshold is of what comes in; a browser's compressor adds its own gain after it (`makeupOf`), so as heard it starts
+ * at -6 + 3.4 = -2.6 dBFS. The front page and the maze never reach it; on the viking page what piles up is held under it, and its
+ * loudest sounds alone touch it. Undo: `LIMIT = null` (the master straight to the speaker, as before).
+ */
+export const LIMIT: { threshold: number; ratio: number; attack: number; release: number } | null = { threshold: -6, ratio: 20, attack: 0.001, release: 0.15 };
+
+/**
+ * The gain a compressor adds by itself (every browser's, the same code: `(1 / its curve at full scale) ^ 0.6`), which the master gives
+ * back so a level below the threshold is heard as asked: with no knee the curve at 1.0 is `threshold * (1 - 1 / ratio)` dB.
+ */
+export const makeupOf = (l: { threshold: number; ratio: number } | null) => (l ? 10 ** ((-0.6 * l.threshold * (1 - 1 / l.ratio)) / 20) : 1);
+
+/** The master's gain as heard below the limiter: the front page's and the maze's, and every page's before order 78. */
+export const LEVEL = 0.14;
+
+/** How far a sound that varies goes up or down (order 78): its tones by up to 3 %, its noise's filter by up to 5 %. */
+export const VARY = { tone: 0.03, noise: 0.05 };
+
+/** The kit's sounds that repeat, which vary when a page asks (footsteps first): not the notes that climb, nor the fanfares. */
+const VARIES = new Set<SfxName>(["step", "jump", "land", "stomp", "coin", "dash", "bleat", "splash"]);
+
+export interface SfxOptions {
+  /** The front page: silent until the visitor turns sound on; the games start with it on. */
+  mutedUntilChosen?: boolean;
+  /** The master's gain as heard (below the limiter): `LEVEL` unless a page asks for its own (the viking page, order 78). */
+  level?: number;
+  /** A quiet click at 1 to 3 kHz on the kit's low sounds (steps, landings, the door, the gate, the cannon, a stone), for a phone's speaker. */
+  bright?: boolean;
+  /** The kit's repeating sounds, and a page's voices it marks, a little different each time: pitch and the noise's place. */
+  vary?: boolean;
+}
+
+/** The synth: silent until a person's first event, then every sound through the master and the limiter (`SfxOptions` for a page's own). */
+export function createSfx(opts: SfxOptions = {}): Sfx {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
   let noise: AudioBuffer | null = null;
   let muted = readMuted(!!opts.mutedUntilChosen);
+  /** A paused game's hold on the sound (order 78): no resume while it holds. */
+  let holding = false;
+  /** The sound being played now: its tones' and its noise's factor, and whether its noise starts from a random place (order 78). */
+  let spread = { tone: 1, noise: 1, jitter: false };
+  const still = spread;
+
+  /** Suspended, or (an iPhone's own state, after a call or another app's sound) "interrupted": either is woken by a person's event. */
+  const asleep = (c: AudioContext) => c.state === "suspended" || (c.state as string) === "interrupted";
+
+  /** Resumes a suspended context in a person's event, with a sample of silence started in it (the way older iPhones are woken). */
+  function wake(c: AudioContext) {
+    void c.resume();
+    try {
+      const s = c.createBufferSource();
+      s.buffer = c.createBuffer(1, 1, c.sampleRate);
+      s.connect(c.destination);
+      s.start(0);
+    } catch {
+      // Nothing more to wake it with.
+    }
+  }
 
   function unlock() {
+    if (!muted) playback();
     if (ctx) {
-      if (ctx.state === "suspended") void ctx.resume();
+      if (asleep(ctx) && !holding) wake(ctx);
       return;
     }
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -73,14 +139,31 @@ export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
       return;
     }
     master = ctx.createGain();
-    master.gain.value = 0.14;
-    master.connect(ctx.destination);
+    // (A browser without a compressor, none known, plays the master straight, as before.)
+    const lim = typeof ctx.createDynamicsCompressor === "function" ? LIMIT : null;
+    master.gain.value = (opts.level ?? LEVEL) / makeupOf(lim);
+    if (lim) {
+      const limit = ctx.createDynamicsCompressor();
+      limit.threshold.value = lim.threshold;
+      limit.knee.value = 0;
+      limit.ratio.value = lim.ratio;
+      limit.attack.value = lim.attack;
+      limit.release.value = lim.release;
+      master.connect(limit).connect(ctx.destination);
+    } else master.connect(ctx.destination);
     const len = Math.floor(ctx.sampleRate * 0.5);
     noise = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    // Made in a press that does not count as a person's (a touch's pointerdown), it waits suspended: resumed here, or by the next.
+    if (ctx.state === "suspended") wake(ctx);
   }
-  for (const ev of ["keydown", "pointerdown"] as const) window.addEventListener(ev, unlock, { passive: true });
+  for (const ev of UNLOCK_EVENTS) window.addEventListener(ev, unlock, { passive: true });
+
+  /** A sound now: a little different if it varies (`vary`), else exactly as written. */
+  function varied(on: boolean) {
+    spread = on && opts.vary ? { tone: 1 + (Math.random() * 2 - 1) * VARY.tone, noise: 1 + (Math.random() * 2 - 1) * VARY.noise, jitter: true } : still;
+  }
 
   function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol: number, delay = 0, vibrato = 0) {
     if (!ctx || !master) return;
@@ -88,6 +171,8 @@ export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
+    f0 *= spread.tone;
+    f1 *= spread.tone;
     osc.frequency.setValueAtTime(f0, t);
     osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
     if (vibrato) {
@@ -114,26 +199,42 @@ export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
     src.buffer = noise;
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(f0, t);
-    filter.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    filter.frequency.setValueAtTime(f0 * spread.noise, t);
+    filter.frequency.exponentialRampToValueAtTime(f1 * spread.noise, t + dur);
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(filter).connect(gain).connect(master);
-    src.start(t);
+    // A sound that varies takes its noise from a random place in the half second (where it fits).
+    if (spread.jitter && dur < 0.5) src.start(t, Math.random() * (0.5 - dur));
+    else src.start(t);
     src.stop(t + dur);
+  }
+
+  /** A click for a phone's speaker (order 78, `bright`): a short, quiet tick of noise to 3 kHz over a low sound's start. */
+  function click(vol: number, delay = 0) {
+    if (opts.bright) hiss(3200, 1400, 0.018, vol, delay);
   }
 
   function play(name: SfxName, n = 0) {
     if (muted || !ctx) return;
+    varied(VARIES.has(name));
+    named(name, n);
+    spread = still;
+  }
+
+  function named(name: SfxName, n: number) {
     switch (name) {
       case "step":
+        click(0.05);
         return hiss(700, 200, 0.04, 0.12);
       case "jump":
         return tone("square", 260, 480, 0.1, 0.12);
       case "land":
+        click(0.08);
         return hiss(500, 100, 0.07, 0.25);
       case "door":
+        click(0.1);
         hiss(300, 1200, 0.25, 0.25);
         return tone("sine", 110, 60, 0.3, 0.3);
       case "coin": {
@@ -184,12 +285,14 @@ export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
         tone("sawtooth", 150, 55, 0.25, 0.16);
         return hiss(900, 120, 0.2, 0.2);
       case "stone":
+        click(0.1);
         tone("triangle", 220, 130, 0.14, 0.3);
         return hiss(600, 150, 0.06, 0.15);
       case "hiss":
         // A snake: 120 ms of filtered noise.
         return hiss(5200, 2400, 0.12, 0.1);
       case "gate":
+        click(0.1);
         hiss(300, 900, 0.3, 0.25);
         return tone("sine", 90, 50, 0.3, 0.3);
       case "teleport":
@@ -203,6 +306,7 @@ export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
         return;
       case "cannon":
         // A thump of low noise and a falling sine under it.
+        click(0.14);
         hiss(900, 60, 0.35, 0.5);
         return tone("sine", 120, 40, 0.3, 0.35);
       case "bell": {
@@ -224,9 +328,11 @@ export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
 
   return {
     play,
-    voice(parts) {
+    voice(parts, vary = false) {
       if (muted || !ctx) return;
+      varied(vary);
       for (const v of parts) v[0] === "t" ? tone(v[1], v[2], v[3], v[4], v[5], v[6]) : hiss(v[1], v[2], v[3], v[4], v[5]);
+      spread = still;
     },
     get muted() {
       return muted;
@@ -234,7 +340,28 @@ export function createSfx(opts: { mutedUntilChosen?: boolean } = {}): Sfx {
     toggleMute() {
       muted = !muted;
       saveMuted(muted);
+      if (!muted) playback();
       return muted;
+    },
+    hold(on) {
+      holding = on;
+      if (!ctx) return;
+      if (on && ctx.state === "running") void ctx.suspend();
+      else if (!on && asleep(ctx)) void ctx.resume();
     }
   };
+}
+
+/**
+ * On an iPhone (Safari 16.4 and later) Web Audio is "ambient" unless the page says otherwise, and the ring/silent switch mutes it: as
+ * "playback" it sounds whatever the switch, as a video does. Set where sound is on, before the first sound; a browser without it
+ * keeps its own rule (order 78; the fallback, a hint on the first card, was not needed where this is there).
+ */
+function playback() {
+  try {
+    const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (s && s.type !== "playback") s.type = "playback";
+  } catch {
+    // An older browser, or one that refuses: its own rule stands.
+  }
 }

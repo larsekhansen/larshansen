@@ -1,6 +1,6 @@
 import "@larshansen/pixelkit/chrome.css";
 import "./styles.css";
-import { aim, follow } from "@larshansen/pixelkit/camera";
+import { WINDOW, aim, follow, steady } from "@larshansen/pixelkit/camera";
 import { carrierDrawn, rideShown, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { HOIST_STEPS, POLE, drawCheckpoint } from "@larshansen/pixelkit/checkpoint";
 import { wireMute } from "@larshansen/pixelkit/chrome";
@@ -29,6 +29,7 @@ import {
   isTouch,
   launch,
   onKey,
+  plainKey,
   openPage,
   pageFollows,
   putWords,
@@ -54,7 +55,7 @@ import { footOf } from "@larshansen/pixelkit/tilemap";
 import { walkTo } from "@larshansen/pixelkit/walkto";
 import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
-import { arriveAfterClear, cardGoes, cardKey } from "./game/card";
+import { arriveAfterClear, cardGoes, cardKey, type CardKind } from "./game/card";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
@@ -157,11 +158,12 @@ let synth: Sfx | null = null;
 let quiet = readMuted(false);
 const sfx: Sfx = {
   play: (name, n) => synth?.play(name, n),
-  voice: (parts) => synth?.voice(parts),
+  voice: (parts, vary) => synth?.voice(parts, vary),
   get muted() {
     return synth ? synth.muted : quiet;
   },
-  toggleMute: () => (synth ? synth.toggleMute() : (saveMuted((quiet = !quiet)), quiet))
+  toggleMute: () => (synth ? synth.toggleMute() : (saveMuted((quiet = !quiet)), quiet)),
+  hold: (on) => synth?.hold?.(on)
 };
 wireMute($<HTMLButtonElement>("mute"), sfx, soundWords(lang));
 followReducedMotion();
@@ -247,7 +249,7 @@ function extraState() {
     /** Steps the dotted arc has been shown while he sits in a cannon. */
     lastEvents: null as Events | null,
     /** The card shown: a level cleared, the game over, or a level's file that would not come. */
-    card: null as "clear" | "over" | "failed" | null,
+    card: null as CardKind | null,
     /** The step the card came. */
     cardAt: 0,
     /** What a boss says, shown over it in a bubble for a while: the troll's and the plough's lines, and the hint after a round with no hit. */
@@ -371,6 +373,8 @@ function openScene(id: string, at?: string) {
   document.body.classList.toggle("on-map", scene.map);
   document.body.classList.remove("cleared");
   finishEl.hidden = true;
+  // A level opened over a pause or a broken step (the header's restart, Back): the stop is lifted with the card (order 78).
+  if (halt) (halt = null), sfx.hold?.(false);
   dashButton.hidden = !pole || scene.map;
   showShieldButton(!!play.shield?.has && !scene.map);
   // On a touch screen the help line is only ever a note of what just changed (order 21): never the keys.
@@ -761,7 +765,7 @@ let feelFile: typeof import("./render/feel") | null = null;
 let feelLoading: Promise<void> | null = null;
 function loadFeel() {
   return (feelLoading ??= import("./render/feel").then(
-    (m) => void ((feelFile = m), (synth ??= m.createSfx()), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl }))),
+    (m) => void ((feelFile = m), (synth ??= m.createSfx(m.SFX_OPTS)), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl }))),
     (e) => {
       feelLoading = null;
       throw e;
@@ -933,14 +937,14 @@ const finishMap = $<HTMLButtonElement>("finish-map");
  * A card comes: which, and from when, for the card after a rune going by itself; the header's restart is not for it. Its title and first
  * line, its other lines hidden (the card after a rune has them filled by feel's file), and the keyboard on its button.
  */
-function cardUp(kind: "clear" | "over" | "failed", title: string, line = "") {
+function cardUp(kind: CardKind, title: string, line = "") {
   state.finished = true;
   state.card = kind;
   state.cardAt = state.steps;
   document.body.classList.toggle("cleared", kind === "clear");
   finishMap.hidden = kind === "clear";
   finishMap.textContent = t.toMap;
-  finishOn.textContent = kind === "clear" ? t.toMap : t.overAgain;
+  finishOn.textContent = kind === "clear" ? t.toMap : kind === "broken" ? t.brokenAgain : kind === "paused" ? t.resume : t.overAgain;
   finishEl.classList.toggle("auto", kind === "clear" && !view.reduced);
   $<HTMLElement>("finish-title").textContent = title;
   $<HTMLElement>("finish-line").textContent = line;
@@ -984,14 +988,71 @@ function showLoadFailed(id: string) {
   say(`${t.loadFailedTitle}. ${line}`);
 }
 
+/**
+ * The page's own stop over the game (order 78): "broken" when a step or a draw threw (G83), "paused" by the visitor or the page going
+ * out of sight (G77). While it stands the loop does not step the game: time stops and the picture holds behind the card, the sound is
+ * held and the music stops.
+ */
+let halt: "broken" | "paused" | null = null;
+
+/** A pause: in a level being played, with no card, flight or arrival up (so never over the map's opening card nor a level's end). */
+function pause(look = false) {
+  if (halt || (harness && !look) || mode !== "scene" || !scene || scene.map || state.mode !== "play" || state.finished || state.flight || frozen()) return;
+  halt = "paused";
+  input.clear();
+  sfx.hold?.(true);
+  cardUp("paused", t.pausedTitle, touch ? t.pausedTouch : t.pausedKeys);
+  say(t.pausedTitle);
+}
+/** On again from the pause, as it was. */
+function resume() {
+  if (halt !== "paused") return;
+  halt = null;
+  sfx.hold?.(false);
+  state.finished = false;
+  state.card = null;
+  finishEl.hidden = true;
+  finishOn.blur();
+  input.clear();
+}
+// Escape or P pauses and resumes (also with the card's button focused); the page going out of sight pauses (order 78).
+window.addEventListener("keydown", (e) => {
+  if ((e.code !== "Escape" && e.code !== "KeyP") || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (halt === "paused") (e.preventDefault(), resume());
+  else if (plainKey(e)) pause();
+});
+document.addEventListener("visibilitychange", () => document.hidden && pause());
+window.addEventListener("blur", () => pause());
+// A tap or a click on the pause's card, anywhere but its way to the map, resumes.
+finishEl.addEventListener("click", (e) => state.card === "paused" && e.target !== finishMap && resume());
+
+/** A step or a draw threw (the kit's loop caught it, wrote it to the console, and goes on): a card to start the level again. */
+function showBroken(_err?: unknown, look = false) {
+  if (halt === "broken" || (harness && !look)) return;
+  halt = "broken";
+  sfx.hold?.(true);
+  try {
+    cardUp("broken", t.brokenTitle, t.brokenLine);
+    say(`${t.brokenTitle} ${t.brokenLine}`);
+  } catch {
+    // The card's own parts may be what broke: the page again, at the same place, is the way on.
+    finishEl.hidden = false;
+  }
+}
+
+/** The whole page again, at a level or the map: after a file that would not come, or a game that broke (its state is not trusted). */
+function reloadAt(id: string) {
+  history.replaceState(null, "", location.pathname + location.search + `#${id}`);
+  location.reload();
+}
+
 let cardResult: CardResult | null = null;
 
 finishOn.addEventListener("click", () => {
   // A level's file that would not come: the whole page again, at that level (a failed import is not retried in place).
-  if (state.card === "failed") {
-    history.replaceState(null, "", location.pathname + location.search + `#${failedLevel ?? "kart"}`);
-    return location.reload();
-  }
+  if (state.card === "failed") return reloadAt(failedLevel ?? "kart");
+  if (state.card === "broken") return reloadAt(mode === "scene" && scene && !scene.map ? scene.def.id : "kart");
+  if (state.card === "paused") return resume();
   if (state.card === "over") {
     session.lives = LIVES;
     return restartLevel();
@@ -999,6 +1060,8 @@ finishOn.addEventListener("click", () => {
   outToMap();
 });
 finishMap.addEventListener("click", () => {
+  if (state.card === "broken") return reloadAt("kart");
+  if (state.card === "paused") return resume(), go("kart", scene.def.id);
   if (state.card === "failed") {
     finishEl.hidden = true;
     state.finished = false;
@@ -1262,7 +1325,7 @@ function stepOnce() {
   // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
   // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).
   if (state.mode !== "play" || frozen()) feelFile?.keeper.held(input.pressed("jump"), body());
-  // The rules step every step: what holds after a hit is the picture only (order 19, ADR 0040).
+  // The rules step every step they are given: a stomp or a hit stops the game in the loop, which gives none for a moment (order 78).
   if (state.mode === "play") play();
   else {
     if (state.mode === "enter") goThrough();
@@ -1313,6 +1376,8 @@ const look = (): Look => {
 // ---------------------------------------------------------------------------------------------
 // The camera and drawing.
 
+/** The height the camera holds while he is in the air (order 78). */
+const aloft: { y: number | null } = { y: null };
 /**
  * The camera follows him, at the same pace on every screen, up and down as well; the header bar covers
  * the top, and only sky is up there. On an upright screen he stands about two thirds of the way down,
@@ -1326,8 +1391,10 @@ function camera(elapsedMs: number, snap: boolean) {
   barRows = bar;
   const p = scene.play;
   const look = p.def.flourishLook && p.runeAt !== null ? Math.min(p.def.flourishLook, (p.t - p.runeAt) * 1.5) : 0;
-  // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes.
-  const focus = { x: shown.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(view.w) ?? 0 : 0), y: shown.y + PLAYER.h / 2, facing: p.body.facing, lookUp: look };
+  // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes. Its height is held while he is in
+  // the air, within a window a third of the view tall over where he left the ground (order 78, the kit's `steady`).
+  const y = steady(aloft, shown.y + PLAYER.h / 2, p.body.onGround, view.h * WINDOW, snap);
+  const focus = { x: shown.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(view.w) ?? 0 : 0), y, facing: p.body.facing, lookUp: look };
   // `?debug&look=<wx>,<wy>`: the camera on that point, not on him (a contact sheet's subject, order 19).
   if (lookAt) Object.assign(focus, { x: lookAt[0], y: lookAt[1], facing: 0, lookUp: 0 });
   const floor = scene.def.floor?.(focus.x) ?? scene.play.map.height;
@@ -1349,12 +1416,8 @@ let barAt = -1;
 let barRows = 0;
 const lookAt =debug ? params.get("look")?.split(",").map(Number) : null;
 
-/** The canvases were just laid out again, and so emptied: the next frame is drawn whatever holds (order 35). */
-let emptied = false;
-
 function layout() {
   kit.resize();
-  emptied = true;
   padKit?.layout();
   maze?.resize();
   if (!scene) return;
@@ -1490,11 +1553,7 @@ let shout: string | null = null;
 function render(alpha: number) {
   // The level's own music (order 34: the encore's), once a frame while it is played; given no sound on a card or hidden, it stops.
   shout = scene.def.music?.(state.mode === "play" && !state.finished && !document.hidden ? sfx : null, scene.play.boss?.state ?? null, scene.play.t) ?? null;
-  // A hit holds the picture a moment (not the rules, which go on stepping); not over canvases a resize has just emptied, which
-  // would stay empty (order 35: a stepped page hit in its last steps was photographed blank when the stage's first resize came).
   feel?.at(state.steps);
-  if (feel?.held(state.steps) && !emptied) return;
-  emptied = false;
   const sky = scene.skies.sky;
   const art = scene.def.art;
   const p = scene.play;
@@ -1635,7 +1694,6 @@ function render(alpha: number) {
   if (touch) inHand(p);
   hud();
   feel?.hud(p, scene.map);
-  feel?.drew(state.steps);
 }
 /** What the pad's enter button stands for at a bench. */
 const benchStop = { id: "bench" };
@@ -1648,7 +1706,8 @@ const benchStop = { id: "bench" };
  */
 function plated(b: typeof state.banner, keep?: Rect[]) {
   drawn.banner = null;
-  if (!b) return null;
+  // Not behind the pause's card or the broken one (order 78): its age is in steps, so it comes back as it was.
+  if (!b || halt) return null;
   // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42).
   if (story?.isConnected) {
     b.since = state.steps;
@@ -1727,26 +1786,51 @@ function drawFlight() {
   feelFile.runeFlight(textCtx(), Math.min(1, (state.steps - f.since) / FLIGHT_STEPS), from, to, scene.def.rune, unit());
 }
 
+/**
+ * The hold after a stomp or a hit (order 78, ADR 0061, amending 0040): the steps the loop still lets pass without stepping the game
+ * (time stops; presses wait, kept by the input until the game steps again), and whether the picture is the held step's, drawn whole
+ * and the camera still, until the game steps again. Not while the encore's band plays: its notes are scheduled ahead by the level's
+ * clock, and a stop would put the beat out (`game/tune.ts`).
+ */
+let stopped = 0;
+let holding = false;
+/** `?debug` on a running page: the frame time's readout (order 78, G51, in the debug file), and the steps given the game since the last frame. */
+let timed: ((ms: number, steps: number) => void) | null = null;
+let given = 0;
+
 const loop = createLoop(
   () => {
+    if (halt) return;
+    if (stopped > 0) return void stopped--;
+    given++;
     if (mode === "maze" && maze) {
       input.pollPad(0.35);
       maze.step();
       input.endStep();
-    } else if (scene) stepOnce();
+    } else if (scene) {
+      stepOnce();
+      stopped = feel?.stop() ?? 0;
+      if (scene.def.music?.woke?.() != null) stopped = 0;
+      holding = stopped > 0;
+    }
   },
   (a, elapsed) => {
+    timed?.(elapsed, given);
+    given = 0;
     if (mode === "maze" && maze) {
       maze.render(a, elapsed);
       showMazeHud();
       return;
     }
     const p = scene.play;
+    // Held, paused or broken, the game takes no step: the picture is its last step whole, not between it and the one before.
+    if (holding || halt) (a = 1), (elapsed = 0);
     blend(shown, p.body, before, a);
     rideShown(p.def.carriers, p.t, a, p.body, shown);
     camera(elapsed, false);
     render(a);
-  }
+  },
+  showBroken
 );
 
 // Pointing at a plain link lights up its door in the game.
@@ -1798,10 +1882,8 @@ if (levelParam && !debugLevel && location.hash !== MAZE_HASH) history.replaceSta
 let auto: ((p: Play) => PlayIntent | null) | null = null;
 
 /** One frame with nothing blended and the camera settled on him: what a stepped page shows. */
-function still(whole = false) {
+function still() {
   if (mode !== "scene" || !scene) return;
-  // `?debug&perf` measures a whole frame, also while a hit holds the picture (order 35: it measured nothing there).
-  if (whole) emptied = true;
   Object.assign(shown, scene.play.body);
   rideShown(scene.play.def.carriers, scene.play.t, 1, scene.play.body, shown);
   camera(0, true);
@@ -1899,9 +1981,14 @@ async function start() {
   }
 
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
+  // `?debug&steps=N&broken` / `&paused`: the card a step or a draw that threw puts up, or the pause's (order 78), to look at; the stepped
+  // page has no loop to throw in, nor a pause.
+  if (harness && params.has("broken")) (showBroken(null, true), still());
+  if (harness && params.has("paused")) (pause(true), still());
   // `?debug&perf` (how much one frame draws) and `?debug&where` (where a world point is on the screen), once drawn.
   // In the mound the maze's own aids say when its picture is drawn (order 36).
   if (debugging && location.hash !== MAZE_HASH) void debugging.then((d) => d.afterStart(params, still, help));
+  if (debugging && !params.has("steps")) void debugging.then((d) => (timed = d.frameTimes(stage)));
   if (location.hash === MAZE_HASH) sync();
 }
 void start();

@@ -5,8 +5,11 @@
 // for him). Playing a level again is what the map is for. A Game over and a level's file that did not
 // come keep two actions: try again, and the map.
 
-export type CardKind = "clear" | "over" | "failed";
-export type CardAction = "map" | "again";
+// Order 78 (ADR 0061): two more, over the game rather than at its end. "broken": a step or a draw threw (G83), and the level can be
+// started again (the page again, at that level) or left for the map. "paused": the visitor paused (G77): resume, or the map.
+
+export type CardKind = "clear" | "over" | "failed" | "broken" | "paused";
+export type CardAction = "map" | "again" | "resume";
 
 /** Steps the card after a rune stays before it goes by itself: six seconds. */
 export const CARD_AUTO = 360;
@@ -14,7 +17,7 @@ export const CARD_AUTO = 360;
 export const CARD_GRACE = 24;
 
 /** The card's actions, the first the main one. */
-export const cardActions = (kind: CardKind): CardAction[] => (kind === "clear" ? ["map"] : ["again", "map"]);
+export const cardActions = (kind: CardKind): CardAction[] => (kind === "clear" ? ["map"] : kind === "paused" ? ["resume", "map"] : ["again", "map"]);
 
 /** Keys that never answer the card: moving the focus, and the modifiers alone. */
 const NOT_AN_ANSWER = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock"]);

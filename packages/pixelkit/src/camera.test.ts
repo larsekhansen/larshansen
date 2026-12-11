@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { EASE_MS, LOOK_AHEAD, follow } from "./camera";
+import { EASE_MS, LOOK_AHEAD, WINDOW, follow, steady } from "./camera";
 
 const size = { w: 320, h: 200 };
 const bounds = { width: 2000, bottom: 400 };
@@ -54,5 +54,36 @@ describe("the camera", () => {
   test("does not move in no time, and snaps when told", () => {
     expect(follow({ x: 5, y: 7 }, at(1000, 100), bounds, size, 0)).toEqual({ x: 5, y: 7 });
     expect(follow({ x: 5, y: 7 }, at(1000, 150), bounds, size, 0, true)).toEqual({ x: 1000 + LOOK_AHEAD - size.w / 2, y: 50 });
+  });
+});
+
+describe("the height held while he is in the air (order 78, the viking page's)", () => {
+  test("a plain jump leaves the camera's height where he left the ground; landing higher, it is his again", () => {
+    const keep: { y: number | null } = { y: null };
+    expect(steady(keep, 200, true, 60)).toBe(200);
+    // Up through a jump of 45 pixels, and down again: held.
+    for (const y of [190, 170, 155, 170, 190]) expect(steady(keep, y, false, 60)).toBe(200);
+    // Down on a ledge 30 pixels higher: his own height at once (the camera eases there as before).
+    expect(steady(keep, 170, true, 60)).toBe(170);
+  });
+
+  test("above the window it follows him, the window dragged along; below where he left the ground it follows at once", () => {
+    const keep: { y: number | null } = { y: null };
+    steady(keep, 200, true, 60);
+    expect(steady(keep, 150, false, 60)).toBe(200);
+    expect(steady(keep, 120, false, 60)).toBe(180);
+    expect(steady(keep, 100, false, 60)).toBe(160);
+    // Coming down again inside the dragged window: held where it was dragged to.
+    expect(steady(keep, 140, false, 60)).toBe(160);
+    // Falling past where it holds: his own height, every step.
+    expect(steady(keep, 170, false, 60)).toBe(170);
+    expect(steady(keep, 230, false, 60)).toBe(230);
+  });
+
+  test("a snap (a level's start, a door, a resize) takes his height at once, in the air too", () => {
+    const keep: { y: number | null } = { y: 300 };
+    expect(steady(keep, 120, false, 60, true)).toBe(120);
+    expect(steady({ y: null }, 80, false, 60)).toBe(80);
+    expect(WINDOW).toBeCloseTo(1 / 3, 9);
   });
 });

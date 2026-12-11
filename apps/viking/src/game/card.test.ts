@@ -18,6 +18,13 @@ describe("the card after a rune", () => {
     expect(cardActions("failed")).toEqual(["again", "map"]);
   });
 
+  test("a game that broke (order 78, G83) starts the level again or goes to the map; a pause resumes or goes to the map", () => {
+    expect(cardActions("broken")).toEqual(["again", "map"]);
+    expect(cardActions("paused")).toEqual(["resume", "map"]);
+    // Only the card after a rune is answered by any key: not these.
+    for (const kind of ["broken", "paused"] as const) expect(cardKey(kind, "x", false, CARD_GRACE * 10)).toBe(false);
+  });
+
   test("any key newly pressed takes him out, once the card has been up a moment", () => {
     for (const key of [" ", "ArrowRight", "ArrowUp", "Enter", "Escape", "r", "x", "m"]) expect(cardKey("clear", key, false, CARD_GRACE)).toBe(true);
     // A key still held from the run, repeating, or pressed as he took the rune, is no answer.

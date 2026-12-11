@@ -10,6 +10,27 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 78: heard and felt
+
+Order 78, heard and felt (`orders/78-heard-and-felt.md`; branch `heard-and-felt`; built on 11 December, reviewed and merged the same
+evening, PR #198), the aspect map's round A (ADR 0060; ADR 0061): the audio starts on any first tap, click or key, wakes an iPhone's
+suspended or interrupted context with a sample of silence and tells an iPhone the game is playback, so its silent switch does not mute
+it; a limiter on every page and the viking page 24 dB louder (a minute of play from about -50 to about -28 LUFS, no peak over -1.6 dBFS
+in the worst cases found) with a click a phone's speaker plays on the low sounds; every repeated sound varies a little; a real hold, the
+page's loop not stepping the game for 3 steps on a stomp and 4 on a hit (it was the picture only, and a stomp had none), so the rules and
+every run file stay as they were; the camera holds its height through a jump on the viking page (a plain jump moved the view 39 px, now
+none upright); a dash pressed early and a jump pressed in a dash are kept, both bodies; an error in a step or a draw no longer freezes
+the game silently (the kit's loop catches it, the page offers to restart the level); a pause (Esc or P, or leaving the page; no button
+on touch, the bar has no room); a frame-time readout under `?debug`. Measures: viking 723 tests (also `REACH=classic`), the kit 177; the
+51 run files, the maze's runs, order 51's walk (380) and the front page (28) identical; the first script 57,835 bytes (+1,136); the suite
+246.4 s against `origin/main`'s 242.5 s. The lead moved the map's scores on it (`aspects/state.md`): A3 1.5 to 2 (not the 2.5 proposed:
+unheard, still far under the handheld loudness), P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, X1.8 1 to 3; A2 stays 2.5.
+
+What it left: for Lars, everything heard or held (the first tap on an iPhone set to silent, the loudness, whether the hold is weight or a
+stutter, the camera, the pause, the frame time at the plough), and whether the game may stop his own music (`playback`) or should mix
+with it and obey the silent switch; for nobody, a pause button on touch (#181), the loudness the beds of round B must bring (G47), and
+sixteen smaller things in `o78/after.md`, filed as GitHub issues on 11 December.
+
 ## Order 77: the bosses, in motion
 
 Order 77, the bosses in motion (`orders/77-the-bosses-in-motion.md`; branch `bosses-in-motion`; built on 11 December, reviewed and merged

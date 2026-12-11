@@ -35,12 +35,32 @@ export const STOMP = { held: 6, plain: 4.2 };
 export const PURSE_LIFE = 100;
 /** Steps between two dashes, so the pole is a move, not a way to fly. */
 export const DASH_REST = 24;
+/**
+ * Presses kept (order 78, ADR 0061, amending 0059: no body's number changes). A dash pressed while it cannot happen (resting after the
+ * last, spent in the air, the shield coming up) is kept as long as the body keeps a jump (`jump.bufferSteps`: 6 classic, 8 snappy) and
+ * made on the first step it can. A jump pressed during a dash is kept and made on the step the dash ends (from the ground if he dashed
+ * along it, in the air if he has a jump there, or kept on into his landing as the body keeps a jump). Pressed in the dash's last
+ * `DASH_CANCEL` steps with ground under him, or a jump in the air left, it ends the dash and he jumps at once. Undo: `KEEP = false`.
+ */
+export const KEEP = true;
+export const DASH_CANCEL = 3;
 
 export interface Box {
   x: number;
   y: number;
   w: number;
   h: number;
+}
+
+/** Whether his feet are on ground (a tile's top, solid or one-way, or a ramp): a dash leaves him level there, with his footing taken away. */
+function standing(b: Body, map: TileMap): boolean {
+  const feet = b.y + PLAYER.h;
+  const ramp = map.rampAt(b.x + PLAYER.w / 2);
+  if (ramp !== null && Math.abs(ramp - feet) < 0.5) return true;
+  const r = Math.round(feet / TILE);
+  if (Math.abs(feet - r * TILE) > 0.01) return false;
+  for (const c of [Math.floor(b.x / TILE), Math.floor((b.x + PLAYER.w - 0.01) / TILE)]) if (map.isSolid(c, r) || map.isOneWay(c, r)) return true;
+  return false;
 }
 
 /** What the player asks for this step: the keys, plus sitting down (up at a bench), the dash, and the shield (down, held). */
@@ -131,10 +151,13 @@ export interface Play {
   /** For the chime that climbs: how many were taken close together, and when the last was. */
   chain: { n: number; at: number };
   cheese: { box: Box; at: number | null } | null;
-  /** Dashing: steps left and the way; whether the dash is spent until he lands; when the last one ended. */
-  dash: { left: number; dir: 1 | -1 } | null;
+  /** Dashing: steps left and the way (and a jump pressed in it, kept: order 78); whether the dash is spent until he lands; when the last one ended. */
+  dash: { left: number; dir: 1 | -1; jump?: boolean } | null;
   dashSpent: boolean;
   dashEnded: number;
+  /** A dash pressed and kept, the steps it is kept yet; a jump kept from a dash, for the step after it (order 78, `KEEP`). */
+  dashKept: number;
+  jumpKept: boolean;
   /** The troll, in the level that has one. */
   troll: Troll | null;
   /** The last boss, in the level that has one: its rules (from the level's own module) and its state. */
@@ -325,6 +348,8 @@ export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
     dash: null,
     dashSpent: false,
     dashEnded: -999,
+    dashKept: 0,
+    jumpKept: false,
     troll: def.troll && def.trollRules ? def.trollRules.create(def.troll) : null,
     boss: def.boss ? { rules: def.boss, state: def.boss.create() } : null,
     overAtBoss: false,
@@ -629,23 +654,49 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
   // The level's own rules first (on the sledge down is a duck, not the shield); then the shield: down
   // on the ground raises it, and while it comes up and is up he stands.
   if (p.def.rules?.intent) intent = p.def.rules.intent(p, intent);
+  // A jump kept from the dash that has just ended (order 78): pressed now, as far as the shield and the body are concerned.
+  if (p.jumpKept) {
+    p.jumpKept = false;
+    if (!p.dash) intent = { ...intent, jumpPressed: true };
+  }
+  // A dash pressed is kept whatever the shield makes of this step (order 78); the shield, up or coming up, still holds it off.
+  const dashPressed = !!intent.dash;
   if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent);
 
   // The ski pole: a dash, level, the way he faces or steers, once each time he is off the ground.
-  const { dash: DASH, move: MOVE } = feelOf(b);
-  if (p.pole && intent.dash && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST) {
+  const { dash: DASH, move: MOVE, jump: JUMP } = feelOf(b);
+  if (KEEP) p.dashKept = dashPressed ? JUMP.bufferSteps : Math.max(0, p.dashKept - 1);
+  const wanted = intent.dash || (KEEP && p.dashKept > 0 && !(p.shield && p.shield.raise > 0));
+  if (p.pole && wanted && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST) {
     p.dash = { left: DASH.steps, dir: intent.left ? -1 : intent.right ? 1 : b.facing };
     p.dashSpent = true;
+    p.dashKept = 0;
     b.facing = p.dash.dir;
     ev.dash = true;
     ev.moved = true;
   }
 
   const prevBottom = b.y + PLAYER.h;
+  // A jump pressed during a dash (order 78): in its last steps, from the ground or with a jump in the air left, the dash ends and he
+  // jumps now; otherwise it is kept for the step the dash ends.
+  if (KEEP && p.dash && intent.jumpPressed) {
+    const ground = standing(b, p.map);
+    if (p.dash.left <= DASH_CANCEL && (ground || (p.feather && b.airJumps > 0))) {
+      if (ground) (b.onGround = true), (p.dashSpent = false);
+      b.vx = p.dash.dir * MOVE.run;
+      p.dash = null;
+      p.dashEnded = p.t;
+    } else p.dash.jump = true;
+  }
   if (p.dash) {
     const going = dashStep(b, p.dash.dir, DASH.speed, p.map);
     if (--p.dash.left <= 0 || !going) {
       b.vx = p.dash.dir * MOVE.run;
+      // The jump kept: on the ground he dashed along, he stands there for it (the dash took his footing away).
+      if (p.dash.jump) {
+        p.jumpKept = true;
+        if (standing(b, p.map)) (b.onGround = true), (p.dashSpent = false);
+      }
       p.dash = null;
       p.dashEnded = p.t;
     }

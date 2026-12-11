@@ -708,13 +708,15 @@ never wait for them. For anyone adding an event or a level:
 1. **Answer within two frames, where it happened.** Nothing that changes the game's state is silent or unseen. Draw
    the answer at the thing (not at him, unless it is his), in its role's colour: a hit in the hurt red, a pickup in
    copper and gold, a boss in the "now" violet, a thing done with the tick, a thing to use in the use cyan.
-2. **A hit is unmistakable.** He flashes the hurt red; the picture holds four steps (drawing only: the page draws
-   nothing new while the rules step on, and the tests hold the two the same); the lost heart breaks in two in the
+2. **A hit is unmistakable.** He flashes the hurt red; the game holds four steps (since order 78, ADR 0061, the page's loop gives the
+   game no step for them: time stops, the picture holds and presses wait, and the rules, the bots and the run files never see it; until
+   then it held the picture only, the rules stepping on under it); the lost heart breaks in two in the
    header and stays hollow, its edge alone (order 41), and the rest swell once; while he cannot be hurt he blinks a pale figure that reads after dark; at one
    heart left the last keeps a slow pulse (with reduced motion a still red ring).
 3. **A stomp pays.** The enemy's glamour breaks (order 27): its glammed self flashes, its marks fly off in a burst of
    glitter in its level's neons, and it turns to its natural self in the calm outline and leaves; its skilling
-   rises; his bounce kicks up a little dust. A stomp that does not kill says so: a hard white spark and two dry
+   rises; his bounce kicks up a little dust, and the game holds three steps (order 78, as a hit's; with reduced motion too, a stillness;
+   not while the encore's band plays). A stomp that does not kill says so: a hard white spark and two dry
    ticks, never a squash (a boss hit: a violet spark, the boss's sound, the hold).
 4. **What he takes goes somewhere.** A skilling pops in a copper ring and the header's count swells; the cheese
    rises from where it lay and the lives count turns green and swells (the cheese is a life, not hearts: the
@@ -765,6 +767,12 @@ never wait for them. For anyone adding an event or a level:
 10. **A sound for every event**, from the kit's synth (`VOICES`, `SOUND_OF` in `feel.ts`), each its own; a hit, a
     stomp, a block and a dud stomp told apart with eyes shut (the test holds them apart by register, direction
     and noise). The front page's sounds do not change.
+11. **Heard on a phone** (order 78, ADR 0061). The sound starts on the first touch however a browser counts it (a lifted finger, a tap's
+    click, a key), and an iPhone is told it is playback, so its silent switch does not mute the game. The page is heard 24 dB louder
+    than the front page (`SFX_OPTS`), its loudest moments held under -1 dBFS by the kit's limiter on every page (`LIMIT`; the front page
+    and the maze never reach it); its low sounds (a landing, a thud, a door, a boss hit) have a quiet click from 3 kHz for a phone's
+    speaker, and what repeats (footsteps first) is a little different each time in pitch and noise, never the encore's tune nor a
+    sting. Measured by `tools/hear.ts` (`--check`, `--minute`): `tools/review/o78/sounds.md`.
 
 The events and what answers each, before and after, are in `tools/review/o19/` (`before.md`, `after.md`), with
 frame strips made by `tools/glance/strips.ts` from `tools/glance/events.tsv`.
@@ -958,6 +966,18 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    stars under Nordmarka's dark (the dark as dark as before); under Østensjøvannet's lake its old mud past the map's foot, where the kit's
    repeated bed read as deep water; under Gamlebyen's old town the medieval town's layer (a buried course of fieldstones, a pile); and the
    test holds each place filled at what is now true, counting every plain row there, not only the longest run (`HELD`, `HELD_AT`).
+
+11. **The camera holds its height over a jump** (order 78, ADR 0043 amended). In the air the camera keeps the height he left the ground
+   from while he is within a window a third of the view tall over it (the kit's `steady`): a plain jump moves the view not at all
+   upright and 5 px on its side (39 before), where the pad's room asks for the ground ahead of a falling man; above the window it
+   follows him, the window dragged along; below his take-off at once; on landing it eases to him as it always did. Upright and on its
+   side, both bodies; the pad's room (item 6) is made after it, and `frame.test.ts` walks it so.
+12. **A press is not lost** (order 78, ADR 0059 amended; no body's number changes). A dash pressed while it cannot happen (its rest,
+   spent in the air, the shield coming up) is kept as long as the body keeps a jump (6 steps classic, 8 snappy); a jump pressed in a
+   dash is made on the step it ends, and pressed in its last three steps on the ground (or with a jump in the air) ends it and jumps at
+   once. The shield is held, and keeps itself. **Paused** by Escape or P, or the page going out of sight: the game stops, its sound is
+   held, the music stops, a card says so (Resume, To the map). No pause button in the touch bar yet: it has no room for one (ADR 0061).
+   **An error does not freeze the page**: the loop goes on, and a card offers the level again or the map.
 
 ## Jernhaugen, the maze
 
