@@ -111,10 +111,10 @@ The line map has no bed: it is a diagram, and the theme is its place.
 | Chunks that grew | `feel` 70,424 to 71,299 (+875: the kit's music bus, which comes with the synth); `encore` 21,726 to 21,990 (+264: the listening page imports the tune, so its module's names are kept); `score` new, 4,774; `listen` new, 2,251 (only under `?listen`); each level's chunk +2 to +9 (its `bed`); the rest within 9 bytes either way (names) |
 | The front page | 28 of 28 pictures byte-identical (`frontgate.sh`) |
 | `apps/landing` | untouched (no file under it in the diff) |
-| Run files | RUNS |
-| The maze's runs and ghosts | MAZE |
+| Run files | the three sets (classic; snappy; snappy on its own routes: seeds 201 to 260 at ±2 and ±4, every level and the encore), 51 of 51 files byte-identical with order 78's |
+| The maze's runs and ghosts | 18 runs' fingerprints identical with origin/main's, the ghosts byte-identical, main's 7 ghosts replayed on the branch each ending in its finish |
 | Order 51's walk | 380 of 380 pictures byte-identical with order 78's walk (every level every 22 columns at 390 x 844, by day and under its own sky), from the branch's build |
-| `LEVELS.html` | LEVELS |
+| `LEVELS.html` | `bun tools/facts.ts` leaves it unchanged |
 | `hear.ts --check` | none at -1 dBFS; the highest the encore's tune with its loudest effects over the lake, -1.6 dBFS (as before); each level over its music and bed: `sounds.md` |
 | Voices at once | the theme 13 sources, line 1's piece 12, with a bed 15, a minute of play with everything 19 at most |
 | The viking suite's time | origin/main 247.1 and 248.5 s, the branch 251.2 and 253.6 s, run in turn in the same quarter hour: +4.6 s (the worst cases now with the music under them, 8.5 s alone) |
