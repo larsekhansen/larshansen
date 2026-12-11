@@ -3,8 +3,8 @@
 //
 // It drives the real code: `createSfx` (the kit's synth, `packages/pixelkit/src/sfx.ts`) is given this AudioContext through a
 // pretended `window`, and plays, voices and the encore's tune go through it unchanged; what it asks for is rendered from the record.
-// A change to a sound changes what is rendered. Anything the record does not know how to render (a compressor, a wave shaper, a
-// curve, a looping buffer) throws, naming itself, rather than being rendered wrong.
+// A change to a sound changes what is rendered. Anything the record does not know how to render (a wave shaper, a curve, a looping
+// buffer) throws, naming itself, rather than being rendered wrong.
 //
 // What it models, by the Web Audio specification (W3C, 2021):
 // - AudioParam automation: setValueAtTime, linearRampToValueAtTime and exponentialRampToValueAtTime, as the specification computes
@@ -17,7 +17,10 @@
 //   renders the ideal waves instead, for the comparison in `hear.test.ts` and the table's note.
 // - BiquadFilterNode: lowpass, highpass and bandpass by the specification's formulas (Q in decibels for lowpass and highpass, as the
 //   specification says), the coefficients computed each sample from the frequency's ramp; it rings on 0.1 s after its input stops.
-// - AudioBufferSourceNode: the buffer from its start, at rate 1, until its stop or the buffer's end (no loop: a loop throws).
+// - AudioBufferSourceNode: the buffer from its start (or the offset it is started at, order 78), at rate 1, until its stop or the
+//   buffer's end (no loop: a loop throws).
+// - DynamicsCompressorNode (order 78: the kit's limiter on the master): by Chromium's own kernel, its pre-delay, attack, adaptive
+//   release and makeup gain (`compress`, below); only where it is the destination's input, as the synth connects it.
 // - GainNode: its inputs summed, times its gain.
 // - The destination: the sum of what reaches it. Nothing after it: a sample over 1.0 is where a speaker's converter clips.
 // What it does not model: a start between two samples (a source starts at the first sample at or after its time, with its phase

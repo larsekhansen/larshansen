@@ -781,7 +781,8 @@ export async function table(file: string, logsDir: string | null) {
   L.push("How to read it:");
   L.push("");
   L.push("- **dB**: of the sample value at the speaker, 0 dB being 1.0, where a converter clips. A full-scale sine's RMS is -3.0 dB on");
-  L.push("  this scale. Everything is after the synth's master gain (0.14). A 16-bit file's smallest step is -90.3 dB.");
+  L.push(`  this scale. Everything is after the synth's master${PAGE.level ? ` (the viking page's level, ${PAGE.level.toFixed(3)} as heard)` : " gain (0.14)"} and, since order 78, its`);
+  L.push("  limiter (`LIMIT` in the kit's synth, modelled by Chromium's kernel). A 16-bit file's smallest step is -90.3 dB.");
   L.push("- **Peak**: the largest sample. **RMS**: over its length (from its first sample to the last within 60 dB of its peak).");
   L.push("- **LAeq**: the A-weighted RMS over its length (IEC 61672's A-weighting, applied to its spectrum). **LAF**: its highest");
   L.push("  A-weighted level with the Fast time weighting (125 ms), what a sound level meter shows for a short sound. The families are");
@@ -868,7 +869,7 @@ export async function table(file: string, logsDir: string | null) {
     L.push("call makes new nodes; nothing is stopped early), so everything asked for sums at the master. Each level's loudest sample in");
     L.push(`its runs (the run's record played into the real synth, its noise seeded by the run's seed), what sounded there, the sum of`);
     L.push("their peaks each alone (no phase can make the moment louder than that), and the moment again on noise seeds 1 to 8.");
-    L.push("Over 1.0 (0 dB) is clipping.");
+    L.push("Over 1.0 (0 dB) is clipping; since order 78 the line is -1 dBFS, after the limiter.");
     L.push("");
     L.push("| Level | Run | At s | Peak | dB | Sum of peaks | Noise seeds 1 to 8 | What sounded (its share of the sample) |");
     L.push("|---|---|---|---|---|---|---|---|");
@@ -884,7 +885,7 @@ export async function table(file: string, logsDir: string | null) {
     L.push(`loop: the highest sum is ${e.peak.toFixed(4)} (${f1(db(e.peak))} dB), in bar ${e.bar + 1}.`);
     L.push("");
     const top = Math.max(...detail.map((w) => Math.max(w.moment.peak, w.seeds[1])), e.peak);
-    L.push(`Nothing clips: the loudest moment of all is ${top.toFixed(4)} (${f1(db(top))} dB), ${f1(-db(top))} dB under clipping.`);
+    L.push(`${top < 10 ** (-1 / 20) ? "Nothing reaches -1 dBFS" : top < 1 ? "Something reaches -1 dBFS" : "Something clips"}: the loudest moment of all is ${top.toFixed(4)} (${f1(db(top))} dB), ${f1(-db(top))} dB under clipping.`);
     L.push("");
   }
   await Bun.write(file, L.join("\n"));
