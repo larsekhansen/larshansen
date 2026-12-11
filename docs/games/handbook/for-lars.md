@@ -43,7 +43,7 @@ The game has music now, and a sound for every place
 (ADR 0062). Nobody has heard it: the Pi plays
 nothing. With the phone's sound on (not headphones
 first: as you would play), open
-https://larshansen.dev/viking/?listen
+https://larshansen.dev/viking/?debug&told&listen#kart
 Each thing has its own Play. Listen for:
 
 1. The theme (the map's): calm and a little proud,
@@ -62,7 +62,7 @@ Each thing has its own Play. Listen for:
 5. Loki's glam rock: as before, through the new bus.
 
 Then a level as you would play it, sound on:
-https://larshansen.dev/viking/?level=langkaia
+https://larshansen.dev/viking/?debug&level=langkaia
 Are the jumps, stomps and coins clearly over the
 music? Too loud, too quiet, or right? Pause and
 resume: does it come back where it was? Undo: all of
