@@ -1706,7 +1706,8 @@ const benchStop = { id: "bench" };
  */
 function plated(b: typeof state.banner, keep?: Rect[]) {
   drawn.banner = null;
-  if (!b) return null;
+  // Not behind the pause's card or the broken one (order 78): its age is in steps, so it comes back as it was.
+  if (!b || halt) return null;
   // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42).
   if (story?.isConnected) {
     b.since = state.steps;
@@ -1982,8 +1983,8 @@ async function start() {
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
   // `?debug&steps=N&broken` / `&paused`: the card a step or a draw that threw puts up, or the pause's (order 78), to look at; the stepped
   // page has no loop to throw in, nor a pause.
-  if (harness && params.has("broken")) showBroken(null, true);
-  if (harness && params.has("paused")) pause(true);
+  if (harness && params.has("broken")) (showBroken(null, true), still());
+  if (harness && params.has("paused")) (pause(true), still());
   // `?debug&perf` (how much one frame draws) and `?debug&where` (where a world point is on the screen), once drawn.
   // In the mound the maze's own aids say when its picture is drawn (order 36).
   if (debugging && location.hash !== MAZE_HASH) void debugging.then((d) => d.afterStart(params, still, help));
