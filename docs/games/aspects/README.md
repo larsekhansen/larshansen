@@ -25,40 +25,40 @@ The scale, for every aspect: 0 absent, 1 rudimentary, 2 functional, 3 solid, 4 e
 ## The scores
 
 Scored at commit `3bc0ec5` (origin/main on 11 December, order 76 live; order 77, the bosses' own motion,
-was built but not merged and is not counted).
+was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3.
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
 | 1 | A1 Music & score | 3 | 5 | 1 | high | 12 |
-| 2 | A3 Mix & audio implementation | 3 | 4 | 1.5 | medium | 7.5 |
-| 3 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
-| 4 | P2 Responsiveness & latency | 3 | 5 | 3 | medium | 6 |
-| 5 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
-| 6 | Q3 Playtesting & iteration | 2 | 4 | 1.5 | high | 5 |
-| 7 | A2 Sound effects, ambience & voice | 3 | 4 | 2.5 | low | 4.5 |
-| 8 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 2 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
+| 3 | A3 Mix & audio implementation | 3 | 4 | 2 | medium | 6 |
+| 4 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
+| 5 | Q3 Playtesting & iteration | 2 | 4 | 1.5 | high | 5 |
+| 6 | A2 Sound effects, ambience & voice | 3 | 4 | 2.5 | low | 4.5 |
+| 7 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 8 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
 | 9 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 10 | P5 Feedback & juice | 3 | 4 | 2.5 | low | 4.5 |
-| 11 | P6 Camera & framing | 3 | 4 | 2.5 | medium | 4.5 |
-| 12 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 13 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
-| 14 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
-| 15 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
+| 10 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 11 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 12 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
+| 13 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
+| 14 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
+| 15 | P6 Camera & framing | 3 | 4 | 3 | medium | 3 |
 | 16 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
 | 17 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
 | 18 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
-| 19 | I2 Menus, screens & flow | 2 | 4 | 2.5 | medium | 3 |
-| 20 | P4 Combat, enemies & bosses | 2 | 4 | 2.5 | medium | 3 |
-| 21 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 22 | V3 Colour, light & atmosphere | 2 | 4 | 2.5 | medium | 3 |
+| 19 | P4 Combat, enemies & bosses | 2 | 4 | 2.5 | medium | 3 |
+| 20 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 21 | V3 Colour, light & atmosphere | 2 | 4 | 2.5 | medium | 3 |
+| 22 | I2 Menus, screens & flow | 2 | 4 | 3 | medium | 2 |
 | 23 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
 | 24 | S4 Pacing, novelty & volume | 2 | 4 | 3 | low | 2 |
 | 25 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
 | 26 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
 | 27 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 28 | T4 Robustness, bugs & QA | 2 | 4 | 3 | medium | 2 |
-| 29 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 30 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 28 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 29 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 32 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
 | 33 | W1 Narrative & characters | 1 | 3 | 3 | medium | 0 |

@@ -7,35 +7,35 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
 | 1 | A1 Music & score | 3 | 5 | 1 | high | 12 |
-| 2 | A3 Mix & audio implementation | 3 | 4 | 1.5 | medium | 7.5 |
-| 3 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
-| 4 | P2 Responsiveness & latency | 3 | 5 | 3 | medium | 6 |
-| 5 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
-| 6 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
-| 7 | A2 Sound effects, ambience & voice | 3 | 4 | 2.5 | low | 4.5 |
-| 8 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 2 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
+| 3 | A3 Mix & audio implementation | 3 | 4 | 2 | medium | 6 |
+| 4 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
+| 5 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 6 | A2 Sound effects, ambience & voice | 3 | 4 | 2.5 | low | 4.5 |
+| 7 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 8 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
 | 9 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 10 | P5 Feedback & juice | 3 | 4 | 2.5 | low | 4.5 |
-| 11 | P6 Camera & framing | 3 | 4 | 2.5 | medium | 4.5 |
-| 12 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 13 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
-| 14 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
-| 15 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
+| 10 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 11 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 12 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
+| 13 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
+| 14 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
+| 15 | P6 Camera & framing | 3 | 4 | 3 | medium | 3 |
 | 16 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
 | 17 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
 | 18 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
-| 19 | I2 Menus, screens & flow | 2 | 4 | 2.5 | medium | 3 |
-| 20 | P4 Combat, enemies & bosses | 2 | 4 | 2.5 | medium | 3 |
-| 21 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 22 | V3 Colour, light & atmosphere | 2 | 4 | 2.5 | medium | 3 |
+| 19 | P4 Combat, enemies & bosses | 2 | 4 | 2.5 | medium | 3 |
+| 20 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 21 | V3 Colour, light & atmosphere | 2 | 4 | 2.5 | medium | 3 |
+| 22 | I2 Menus, screens & flow | 2 | 4 | 3 | medium | 2 |
 | 23 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
 | 24 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
 | 25 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
 | 26 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
 | 27 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 28 | T4 Robustness, bugs & QA | 2 | 4 | 3 | medium | 2 |
-| 29 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 30 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 28 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 29 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 32 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
 | 33 | W1 Narrative & characters | 1 | 3 | 3 | medium | 0 |
@@ -67,7 +67,9 @@ Decision: 2.5. RED: a fixed 72 px move pad that lets go when the thumb drifts, d
 **P1.9 Comfort over a session (added after the red team). Sub-score 2, confidence low.** Nobody has held the game for 10 to 30 minutes, so this is what the code implies. There: large targets (56 CSS px and up); a see-through pad; the game draws nothing that flashes over a large area under reduced motion. Strain points: the move pad is fixed and lets go when the thumb drifts off its 72 px height (`apps/viking/src/render/pad.ts:38,93-94`), so the left thumb must hold still for a whole level. Both thumbs are held in the bottom corners. The shield is a held stance. There is no pause to rest (I2.4). Idle screens (cards, the map) draw at the full display rate (`packages/pixelkit/src/scene.ts:423-432`), which costs battery and heat. The hurt blink is about 6 Hz. Some page text is 11 CSS px (`apps/viking/src/styles.css:168,1054`). **Parent:** P1 stays 3; its anchors do not name comfort, and the added line asks for low confidence without a person.
 - **G100** (P1.9; impact 2, effort S): Comfort over a session is unknown, and the code has strain points: a fixed pad that needs a steady thumb, a held shield, no pause, full-rate drawing on idle screens, a 6 Hz blink, 11 px text.
 
-## P2 Responsiveness & latency: 3 of 5 (target 5, weight 3, confidence medium)
+## P2 Responsiveness & latency: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Moved after order 78 (the lead, 11 December 2026): 3 to 3.5.** A dash pressed early is kept as long as a jump is (6 steps classic, 8 snappy), a jump pressed in a dash fires when the dash ends and in its last 3 steps cancels it; both bodies, held by `rules.test.ts` (order 78). Nothing measured on a phone.
 
 Red team: uphold (3 to 3). Fixed step, latched input and a jump buffer are verified in code; dash and shield unbuffered is a flaw few notice. Confidence should be low, not medium: no touch-to-light number exists, and target 5 makes it rank 3 on structure alone. The work is measuring (G03), not building.
 
@@ -138,7 +140,9 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 - **G58** (P4.2; impact 2, effort S): The hero's hurt area is his full body; contact with an edge pixel hurts.
 - **G59** (P4.5; impact 1, effort S): Tells are long and uniform (about 1 s) and do not tighten across the game.
 
-## P5 Feedback & juice: 2.5 of 5 (target 4, weight 3, confidence low)
+## P5 Feedback & juice: 3 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 78 (the lead, 11 December 2026): 2.5 to 3.** A real hit-stop: the page's loop does not step the game for 3 steps on a stomp and 4 on a hit, presses kept for the step after (order 78, ADR 0061; before, the picture held and the rules ran on, and stomps had none). Not yet felt by a person.
 
 Red team: lower (3 to 2). The only attack gets no hold (hold is picture-only and never on a stomp); shake is a fixed 2 px for 6 steps; no body squash; no vibration. Every event is answered, so not 1.
 Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, the only attack; a fixed 2 px shake; no squash, no vibration; feel.ts:79-80,541-546,787) both evidenced, a point apart: midpoint, low confidence.
@@ -159,7 +163,9 @@ Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, 
 - **G20** (P5.6; impact 2, effort S): No vibration on any device.
 - **G21** (P5.3; impact 2, effort M): The hero's body does not squash or stretch on take-off and landing.
 
-## P6 Camera & framing: 2.5 of 5 (target 4, weight 3, confidence medium)
+## P6 Camera & framing: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 78 (the lead, 11 December 2026): 2.5 to 3.** A vertical window on the viking page: a plain jump on flat ground no longer moves the view (39 px before, 0 upright); Langkaia's first minute from about 1,120 to 450 px of vertical travel (order 78, `o78/before.md`, `o78/after.md`).
 
 Red team: lower (3 to 2.5). View follows his y every frame, so the world bobs on each jump; upright, the hero is a speck in a thin band. Lead, fall look-ahead and pad clearance are real and tested.
 Decision: 2.5. RED: the view follows his y every frame so the world bobs on each jump (camera.ts:46-49); upright the hero is a speck in a thin band. Taken; lead, fall look-ahead and pad clearance are real.
@@ -497,7 +503,7 @@ Decision: 2.5. ASSESS 3 (full event coverage) and RED 2 (variation 0.5, ambience
 
 **Unknown without a person.** Everything about how it sounds; whether the set grates after an hour; whether the game can be read by ear.
 
-**Checklist (must items).** A2.1-1 met. A2.2-2 unknown (nobody has listened). A2.3-1 absent (verified). A2.7-1 (should) unknown: no listening test exists.
+**Checklist (must items).** A2.1-1 met. A2.2-2 unknown (nobody has listened). A2.3-1 absent (verified). **Since order 78, A2.3-1 met** (every repeated sound varies in pitch and noise; A2 itself stays 2.5 after order 78 (the lead, 11 December 2026): no bed, no voice, nobody has listened). A2.7-1 (should) unknown: no listening test exists.
 
 **Gaps.**
 - **G47** (A2.4; impact 3, effort M): No ambient bed in any place: levels are silence between event blips.
@@ -505,7 +511,9 @@ Decision: 2.5. ASSESS 3 (full event coverage) and RED 2 (variation 0.5, ambience
 - **G49** (A2.2; impact 3, effort S): Nobody has heard any sound, on any device.
 - **G50** (A2.5; impact 1, effort S): The hero has no voice and speech has no talk blips.
 
-## A3 Mix & audio implementation: 1.5 of 5 (target 4, weight 3, confidence medium)
+## A3 Mix & audio implementation: 2 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 78 (the lead, 11 December 2026): 1.5 to 2.** The first tap and the silent switch are handled, a limiter is on every page and the viking page is 24 dB louder (order 78, `o78/sounds.md`), but nobody has heard it on a phone and a minute of play is still 8 to 12 LU under the handheld range (the silence between events: round B's beds). The implementer proposed 2.5; the lead gives 2 until it is heard on an iPhone.
 
 Red team: lower (2 to 1.5). Every step of phone delivery is doubtful: unlock on pointerdown only; no audioSession, so the silent switch may mute it; peaks at -19.6 dBFS through a fixed 0.14 gain; much energy under 250 Hz, which a phone speaker cannot play. On the owner's device the sound may be faint or absent.
 Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on pointerdown only, no audio session, peaks at -19.6 dBFS through a fixed 0.14 gain, energy under 250 Hz; sfx.ts:63-83, o70/sounds.md). Concrete. Taken.
@@ -543,7 +551,9 @@ Red team: uphold (2.5 to 2.5). Web-style header, plates and help line beside pix
 - **G75** (I1.5; impact 1, effort S): Text contrast on its plates is never measured; some text is 11 CSS px.
 - **G76** (I1.1; impact 2, effort S): Whether hearts read in a glance on a phone is unjudged; they are a few pixels in the bar.
 
-## I2 Menus, screens & flow: 2.5 of 5 (target 4, weight 2, confidence medium)
+## I2 Menus, screens & flow: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 78 (the lead, 11 December 2026): 2.5 to 3.** A pause: Esc or P, and automatically when the page is hidden or loses focus; a card in both languages with Resume and To the map; sound held (order 78). No pause button on touch (no room in the bar), so a phone pauses only by leaving.
 
 Red team: lower (3 to 2.5). No pause by any input, and none when a banner covers the page; restart unguarded. The way in and Back are good.
 Decision: 2.5. RED: no pause by any input and none when a banner covers the page; restart unguarded (main.ts has no pause). Taken.
@@ -613,7 +623,9 @@ Red team: uphold (3 to 3). Versioned, tested, fault-tolerant saves; a killed tab
 - **G81** (T3.2; impact 2, effort S): A killed tab or a closed page mid-level loses the level so far; flags and hearts last a visit only.
 - **G82** (T3.4; impact 1, effort S): No way to reset progress on purpose.
 
-## T4 Robustness, bugs & QA: 3 of 5 (target 4, weight 2, confidence medium)
+## T4 Robustness, bugs & QA: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 78 (the lead, 11 December 2026): 3 to 3.5.** An error in a step or a draw no longer freezes the game silently: the kit's loop catches it, reports it once, and the viking page shows a card to restart the level (order 78, G83; held by `loop.test.ts`).
 
 Red team: uphold (3 to 3). About 590 tests that gate every deploy; one uncaught error freezes the loop silently, a real but rare flaw.
 
@@ -648,7 +660,7 @@ Red team: uphold (3 to 3). Large targets, colour checked for colour blindness an
 - **G95** (X1.7; impact 1, effort M): No settings place: no in-game motion switch, text size, toggle or one-hand option, and nothing says what access features exist.
 - **G96** (X1.5; impact 1, effort S): No flash analysis of the encore, the plough's beacons or the hurt blink.
 
-**X1.8 Hearing safety (added after the red team). Sub-score 1, confidence medium.** The added rubric line is explicit: "one master gain and no limiter is a 1". That is the game: one fixed master gain of 0.14 (`packages/pixelkit/src/sfx.ts:76`), no compressor or limiter node (grep for `DynamicsCompressor` in `sfx.ts`: none), and no master volume, only mute. It is safe today by accident: the modelled mix peaks at -19.6 dBFS and nothing sudden stands out (o70/sounds.md). Raising the loudness to a handheld level (G71) without a limiter would remove that margin. **Parent:** X1 stays 3; X1's own anchors do not name hearing safety (only separate volumes, already in its "but"), and the added line sets only this sub-score.
+**X1.8 Hearing safety: moved after order 78 (the lead, 11 December 2026), 1 to 3:** a limiter on every page, no peak over -1 dBFS in the worst cases found (`tools/hear.ts --check`; order 78); no master volume but the mute, nothing checked in earbuds. **Before:** **X1.8 Hearing safety (added after the red team). Sub-score 1, confidence medium.** The added rubric line is explicit: "one master gain and no limiter is a 1". That is the game: one fixed master gain of 0.14 (`packages/pixelkit/src/sfx.ts:76`), no compressor or limiter node (grep for `DynamicsCompressor` in `sfx.ts`: none), and no master volume, only mute. It is safe today by accident: the modelled mix peaks at -19.6 dBFS and nothing sudden stands out (o70/sounds.md). Raising the loudness to a handheld level (G71) without a limiter would remove that margin. **Parent:** X1 stays 3; X1's own anchors do not name hearing safety (only separate volumes, already in its "but"), and the added line sets only this sub-score.
 - **G103** (X1.8; impact 1, effort S): One fixed master gain with no limiter and no master volume; safe only because the mix is very quiet, which G71 would change.
 
 ## X2 Localisation & culturalisation: 3 of 5 (target 3, weight 1, confidence medium)
