@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { DUCK, FADE, LEVEL, LIMIT, UNLOCK_EVENTS, makeupOf, type Voice } from "./sfx";
+import { DUCK, FADE, LEVEL, LIMIT, UNLOCK_EVENTS, VOICES_CAP, makeupOf, type Voice } from "./sfx";
 
 // Order 78 (ADR 0061): the synth starts on every event a browser counts as a person's and resumes a suspended context in each; where
 // sound is on it tells an iPhone it is playback; every page's master goes through the limiter, its gain given back what the limiter
@@ -437,7 +437,7 @@ describe("the music bus (order 79, ADR 0062)", () => {
     const d = ctx.gains[2].gain;
     const deep = 10 ** (DUCK.db / 20);
     const curve = (from: number, to: number) => Array.from({ length: Math.round((to - from) * 1000) + 1 }, (_, i) => valueAt(d, from + i / 1000));
-    sfx.play("stomp");
+    sfx.play("hurt");
     const one = curve(10, 12);
     expect(Math.min(...one)).toBeCloseTo(deep, 6);
     expect(valueAt(d, 10 + DUCK.attack)).toBeCloseTo(deep, 6);
@@ -447,12 +447,12 @@ describe("the music bus (order 79, ADR 0062)", () => {
     expect(one.slice(0, turn + 1).every((v, i, a) => i === 0 || v <= a[i - 1] + 1e-12)).toBe(true);
     expect(one.slice(turn).every((v, i, a) => i === 0 || v >= a[i - 1] - 1e-12)).toBe(true);
     expect(one.at(-1)).toBe(1);
-    // A coin dips it less; a lighter sound in a deeper dip never lifts it.
+    // A coin (and the kit's stomp, a drum's throw) dips it less; a lighter sound in a deeper dip never lifts it.
     ctx.currentTime = 20;
     sfx.play("coin");
     expect(Math.min(...curve(20, 21))).toBeCloseTo(10 ** (DUCK.light / 20), 6);
     ctx.currentTime = 30;
-    sfx.play("stomp");
+    sfx.play("hurt");
     ctx.currentTime = 30.05;
     sfx.play("coin");
     expect(valueAt(d, 30.06)).toBeCloseTo(deep, 6);
@@ -464,6 +464,13 @@ describe("the music bus (order 79, ADR 0062)", () => {
     sfx.voice(thud);
     expect(valueAt(d, 50.05)).toBeCloseTo(deep, 6);
     expect(valueAt(d, 60)).toBe(1);
+    // A scene may turn it off (the encore): then nothing moves it.
+    sfx.bus!.ducks = false;
+    ctx.currentTime = 70;
+    const n = d.events.length;
+    sfx.play("hurt");
+    sfx.voice(thud);
+    expect(d.events.length).toBe(n);
   });
 
   test("the duck is only where a page asks for it: a bus without it is the bus it was, and the front page and the maze have neither", async () => {
@@ -473,5 +480,19 @@ describe("the music bus (order 79, ADR 0062)", () => {
     expect(ctx.gains.slice(0, 3).every((g) => g.gain.events.every(([kind]) => kind === "set" || kind === "lin"))).toBe(true);
     expect(ctx.gains[0].to[0]).toBe(ctx.limiters[0]);
     expect(ctx.gains[1].to[0]).toBe(ctx.gains[0]);
+  });
+  test("the cap (order 80): the bus's notes give way past it, the effects never; what has stopped no longer counts", async () => {
+    const { sfx, bus, ctx } = await withBus();
+    const layer = bus.layer(1)!;
+    for (let i = 0; i < 40; i++) layer.play([["t", "sine", 440 + i, 440, 1, 0.1]], 11);
+    expect(ctx.oscillators.length).toBe(VOICES_CAP.all - VOICES_CAP.room);
+    const before = ctx.oscillators.length + ctx.sources.length;
+    sfx.play("hurt");
+    expect(ctx.oscillators.length + ctx.sources.length).toBeGreaterThan(before);
+    // Later, when those have stopped: room again.
+    ctx.currentTime = 20;
+    const n = ctx.oscillators.length;
+    layer.play([["t", "sine", 440, 440, 1, 0.1]], 20.1);
+    expect(ctx.oscillators.length).toBe(n + 1);
   });
 });

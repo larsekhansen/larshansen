@@ -290,6 +290,9 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   }
   const away = state.mode === "away";
   const playing = state.mode === "play" && !state.finished;
+  // The duck: not where the scene's music is its own fight (the encore's band, mixed under its effects by order 55; ducked under each
+  // of Loki's blows it pumped: 41 dips of 3 dB a minute).
+  bus.ducks = !s.def.music;
   if (s.play.lives < lives) dipUntil = now + DIP;
   lives = s.play.lives;
   // The ending: where the card says a line is complete, once for that line, ever.

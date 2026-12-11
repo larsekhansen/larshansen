@@ -166,11 +166,12 @@ export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "la
 
 /**
  * The page's voices the music ducks under (order 80, ADR 0062; with the kit's `DUCKS`): what happens to him (a hit, a fall, a life
- * lost), what he does that counts (a stomp, a block, a hard landing), the tells and arrivals of what turns on him (a statue, a swan,
- * the bosses' growl, rev and rear, the encore's stings) and a station opening. Not what comes all the time: his steps, jumps,
- * landings and dashes, the carriers coming and going, a flag's tick, a heart, the coins (the kit's).
+ * lost), what he does that counts (a stomp, a block), the tells and arrivals of what turns on him (a statue, a swan, the bosses'
+ * growl, rev and rear, the encore's stings) and a station opening. Not what comes all the time: his steps, jumps, landings (a hard
+ * landing too: four to seven a minute, it made Gamlebyen's music pump) and dashes, the carriers coming and going, a flag's tick, a
+ * heart, the coins (the kit's). The encore's band is not ducked at all (`heard.ts`).
  */
-export const DUCKED: readonly VoiceName[] = ["hurt", "stomp", "bossHit", "block", "thud", "splash", "pit", "lifeLost", "crumble", "wake", "hiss", "honk", "growl", "rev", "rear", "headliner", "stab", "snap", "open", "lifted"];
+export const DUCKED: readonly VoiceName[] = ["hurt", "stomp", "bossHit", "block", "splash", "pit", "lifeLost", "crumble", "wake", "hiss", "honk", "growl", "rev", "rear", "headliner", "stab", "snap", "open", "lifted"];
 
 /**
  * The viking page's synth (order 78, ADR 0061): heard louder than the front page and the maze (`level`, toward a handheld level; the

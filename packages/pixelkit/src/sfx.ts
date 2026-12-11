@@ -85,6 +85,8 @@ export interface Layer {
 export interface Bus {
   /** The audio clock in seconds; null before the first person's event (no context yet). */
   readonly now: number | null;
+  /** Whether the key sounds duck it, where the page asked for the duck (order 80): a scene whose music is its own fight turns it off. */
+  ducks: boolean;
   /** A new layer at `level` (0 to start from nothing); null before the first person's event. */
   layer(level: number): Layer | null;
 }
@@ -144,9 +146,18 @@ export const DUCK = { db: -6, light: -2, attack: 0.01, release: 0.25 };
  * The kit's named sounds the bus ducks under (order 80): what happens to him and what he wins, not what he does all the time (a
  * step, a jump, a landing, the dash).
  */
-export const DUCKS: ReadonlySet<SfxName> = new Set<SfxName>(["stomp", "hurt", "life", "pickup", "fanfare", "over", "clear", "gold", "cannon", "gate", "curse", "stone", "splash", "door", "bench"]);
-/** The coin comes thirty or forty times a minute: the bus dips under it only `DUCK.light`, under the depth a pumping would be heard at. */
-export const LIGHT: ReadonlySet<SfxName> = new Set<SfxName>(["coin"]);
+export const DUCKS: ReadonlySet<SfxName> = new Set<SfxName>(["hurt", "life", "pickup", "fanfare", "over", "clear", "gold", "cannon", "gate", "curse", "stone", "splash", "door", "bench"]);
+/**
+ * The coin comes thirty or forty times a minute, the kit's stomp (a bass drum's throw, the plough's line) twenty where there are drums:
+ * the bus dips under them only `DUCK.light`, under the depth a pumping would be heard at.
+ */
+export const LIGHT: ReadonlySet<SfxName> = new Set<SfxName>(["coin", "stomp"]);
+/**
+ * At most this many sources (oscillators and noises) at once on a page with a music bus (order 80, A3.1-2): a note of the bus is not
+ * played if the sources sounding at its start and its own would pass `all` less `room`, the room kept for the effects that come
+ * after the music is scheduled (half a second ahead). The music gives way (the newest note), the effects never.
+ */
+export const VOICES_CAP = { all: 24, room: 6 };
 
 /** The kit's sounds that repeat, which vary when a page asks (footsteps first): not the notes that climb, nor the fanfares. */
 const VARIES = new Set<SfxName>(["step", "jump", "land", "stomp", "coin", "dash", "bleat", "splash"]);
@@ -277,6 +288,21 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     spread = on && opts.vary ? { tone: 1 + (Math.random() * 2 - 1) * VARY.tone, noise: 1 + (Math.random() * 2 - 1) * VARY.noise, jitter: true } : still;
   }
 
+  /** Every source made on a page with a bus, and when it sounds (order 80, the cap): forgotten once it has stopped. */
+  const sounding = new Map<AudioScheduledSourceNode, [number, number]>();
+  function counted(src: AudioScheduledSourceNode, from: number, to: number) {
+    if (opts.music) sounding.set(src, [from, to]);
+  }
+  /** How many sources sound at `t` (and the finished ones forgotten). */
+  function busyAt(t: number) {
+    const now = ctx?.currentTime ?? 0;
+    let n = 0;
+    for (const [src, [a, b]] of sounding)
+      if (b <= now) sounding.delete(src);
+      else if (a <= t && b > t) n++;
+    return n;
+  }
+
   function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol: number, delay = 0, vibrato = 0) {
     if (!ctx || !master) return;
     const t = (onto ? onto.at : ctx.currentTime) + delay;
@@ -295,6 +321,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       lfo.connect(depth).connect(osc.frequency);
       lfo.start(t);
       lfo.stop(t + dur);
+      counted(lfo, t, t + dur);
     }
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
@@ -303,6 +330,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     osc.start(t);
     osc.stop(t + dur + 0.02);
     onto?.kept.push([osc, t + dur + 0.02]);
+    counted(osc, t, t + dur + 0.02);
     if (!onto) loudTo = Math.max(loudTo, t + dur);
   }
 
@@ -330,6 +358,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     else src.start(t);
     src.stop(t + dur);
     onto?.kept.push([src, t + dur]);
+    counted(src, t, t + dur);
     if (!onto) loudTo = Math.max(loudTo, t + dur);
   }
 
@@ -356,6 +385,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     osc.start(t);
     osc.stop(top + fall + 0.02);
     o.kept.push([osc, top + fall + 0.02]);
+    counted(osc, t, top + fall + 0.02);
   }
 
   /** A swell of noise on the bus (order 79, "s"): the long noise, its lowpass from `f0` to `f1` as it rises over `rise`, back as it sinks. */
@@ -379,6 +409,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     src.start(t, (t * 0.618) % LONG);
     src.stop(t + dur);
     o.kept.push([src, t + dur]);
+    counted(src, t, t + dur);
   }
 
   /** The bus, made with its first layer (order 79): its gain into the master, down while paused or muted; its long noise; its duck. */
@@ -414,6 +445,8 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       play(parts, at, pan) {
         if (muted) return;
         tidy();
+        // The cap (order 80): a note that would pass it is not played; the music gives way, the effects never.
+        if (busyAt(Math.max(at, c.currentTime)) + parts.length > VOICES_CAP.all - VOICES_CAP.room) return;
         let out: AudioNode = g;
         if (pan !== undefined && typeof c.createStereoPanner === "function") {
           const p = c.createStereoPanner();
@@ -449,13 +482,19 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
         src.connect(filter).connect(gain).connect(g);
         src.start(t, (t * 0.618) % LONG);
         kept.push([src, Infinity]);
+        counted(src, t, Infinity);
       },
       fade(to, secs = FADE) {
         if (to !== f.to) f.move(to, secs);
       },
       end(secs = FADE) {
         const at = f.move(0, secs);
-        for (const [s, stop] of kept) if (stop > at) s.stop(at);
+        for (const [s, stop] of kept)
+          if (stop > at) {
+            s.stop(at);
+            const span = sounding.get(s);
+            if (span) span[1] = Math.min(span[1], at);
+          }
         kept.length = 0;
       },
       get level() {
@@ -482,7 +521,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
    * there is never a jump.
    */
   function duck(until: number, db: number) {
-    if (!ctx || !duckGain) return;
+    if (!ctx || !duckGain || !self.bus?.ducks) return;
     const g = duckGain.gain;
     const now = ctx.currentTime;
     const v = dipAt(now);
@@ -620,7 +659,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     }
   }
 
-  return {
+  const self: Sfx = {
     play,
     voice(parts, vary = false) {
       if (muted || !ctx) return;
@@ -659,11 +698,13 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
             get now() {
               return ctx ? ctx.currentTime : null;
             },
+            ducks: true,
             layer
           }
         }
       : {})
   };
+  return self;
 }
 
 /**
