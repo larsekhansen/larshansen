@@ -475,6 +475,19 @@ pixels"). For anyone drawing something new:
    - **What struck him is drawn on the hit**: the rules take a thrown thing away on the step it hits him, so the frame of the hit (held
      four steps) showed him hurt by nothing; it is drawn where it struck him on that step and the two after (`struck`, `shotsOf` in
      `render/dusk.ts`, noted by feel's `react`; the page draws its shots through feel's `shots`).
+   - **The bosses** (order 77, `tools/review/o77/`), drawn in their levels' files, every tell and phase as their rules time it:
+     - **The troll and the plough turn with their weight**: on the step a boss's facing changes and the next (noted by feel's `step` with
+       the enemies', `noteTurns` and `turnedAgo` in `alive/parts.ts`), the troll's head and shoulders come round first and its body after
+       (`TROLL_TURN` in `levels/nordmarka.ts`: each part's width as a share of its facing, the new facing's sign; its eyes over the dark
+       with its head), the plough's front and blade first and its cab after, the snow on its blade thrown off where the blade was
+       (`PLOUGH_TURN` in `levels/nabolaget.ts`). Every other step as before; not with reduced motion, nor parked or beaten.
+     - **The serpent's tail along the quay is drawn over its neck** (`TAIL_OVER_NECK` in `levels/gamlebyen.ts`): it sweeps over the
+       planks he stands on; drawn under the neck it struck him unseen when he stood at it. Its fin in the water before it stays under.
+     - **The serpent, beaten, sinks** as its words say (`SINKING`): its head slides back off the planks and goes down into the water with
+       its neck in its dive's thirty steps, foam settling where it went until step 60. Gone in a step with reduced motion.
+     - **The salmon, stomped, goes back into the river**: its natural self drawn nose down (`levels/akerselva.ts`), nothing of its dive
+       drawn under its water's top (`under` in `alive/death.ts`; the top noted by feel's `react` when a jumper that leaps from water is
+       stomped).
 
 ## The ground under him
 

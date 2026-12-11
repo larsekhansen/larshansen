@@ -785,7 +785,13 @@ export function createFeel(host: Host) {
         jolt(0, 2);
         // His bounce: a little dust kicked off its back.
         if (!view.reduced) for (const dx of [-3, 3]) spark(cx + dx, b.y + PLAYER.h, dx * 0.2, 0.3, 10, WHITE, 1, 0);
-        void e;
+        // A jumper out of water (the salmon): its water's top, which its going does not show under (order 77).
+        if (e.def.kind === "jumper")
+          for (let r = 0, c = Math.floor(e.x / TILE); r <= e.def.r; r++)
+            if (p.map.isWater(c, r)) {
+              waterOf.set(e, r * TILE);
+              break;
+            }
       }
       if (ev.dud) {
         // A stomp that does nothing: a hard white spark and two dry ticks, no squash.
@@ -959,8 +965,8 @@ export function createFeel(host: Host) {
       his.y = bd.y;
       // What answers him in the level (order 54, `alive/answers.ts`): what this step did to each, read from the play, never written.
       stepAnswers(p);
-      // Which enemies have just turned (order 76: drawn narrowed for the turn's two steps, `alive/parts.ts`).
-      noteTurns(p.enemies, p.t);
+      // Which enemies have just turned (order 76: drawn narrowed for the turn's two steps, `alive/parts.ts`), and the boss (order 77).
+      noteTurns(p.enemies, p.t, (p.troll ?? p.boss?.state) as { dir?: number } | null);
       for (let i = 0; i < PARTICLES; i++)
         if (plife[i] > 0) {
           px[i] += pvx[i];
@@ -1725,6 +1731,8 @@ function daylight(x: number, y: number, age: number) {
  * An invader's broken glamour (order 27): its look drawn a step before, glammed (in its level's lean), its natural self
  * (bare of its marks, in its natural ramp) still and a step on in its cycle, and its marks alone.
  */
+/** The top of the water a stomped jumper leapt from (order 77), noted on the step it is stomped. */
+const waterOf = new WeakMap<Enemy, number>();
 function broken(e: Enemy, look: () => void, level: string, away: number): Broken {
   const name = naturalName(drawnLook(e.def), e.def.kind, level);
   const nat = NATURAL[name];
@@ -1743,7 +1751,7 @@ function broken(e: Enemy, look: () => void, level: string, away: number): Broken
     forced.state = was;
     glam.mode = "marks";
     const marks = record(e, look, leaned);
-    return { glammed, natural: [n0, n1], marks: marks.r.length ? marks : null, leave: nat?.leave ?? "run", away, struck: struckOf(name), feet: Math.round(e.y) };
+    return { glammed, natural: [n0, n1], marks: marks.r.length ? marks : null, leave: nat?.leave ?? "run", away, struck: struckOf(name), feet: Math.round(e.y), under: waterOf.get(e) };
   } finally {
     e.x = x;
     forced.state = was;

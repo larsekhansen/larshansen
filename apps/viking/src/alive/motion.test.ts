@@ -1,12 +1,25 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { ctx, target, view } from "@larshansen/pixelkit/paint";
-import { ROLES } from "@larshansen/pixelkit/palette";
+import { ENEMY, ROLES } from "@larshansen/pixelkit/palette";
 import type { Enemy, Shot } from "../game/enemies";
 import type { Play } from "../game/play";
 import { noPage } from "../render/sprite";
 import { STRUCK_STEPS, shotsOf, struck } from "../render/dusk";
 import { DEATH, drawBreak, squashed, struckOf, type Broken, type Shape } from "./death";
 import { TURN, clock, noteTurns, parts } from "./parts";
+import { createTroll, type Troll } from "../game/troll";
+import { createPlough, type Plough } from "../game/plough";
+import { NORDMARKA, TROLL_DEF } from "../levels/nordmarka";
+import { NABOLAGET, PLOUGH_DEF } from "../levels/nabolaget";
+import { GAMLEBYEN } from "../levels/gamlebyen";
+import { SERPENT_STEPS, neckX, type Serpent } from "../game/serpent";
+import { AKERSELVA } from "../levels/akerselva";
+import { leap, type EnemyDef } from "../game/enemies";
+import { glam } from "./glamour";
+import type { View } from "../levels/types";
+import { FOREST } from "@larshansen/pixelkit/palette";
+import * as WINTER from "@larshansen/pixelkit/swatches/winter";
+import * as G from "@larshansen/pixelkit/swatches/ruins";
 
 // Order 76: them in motion. A beaten enemy goes out its kind's own way in the hit's two steps, in the calm outline; an enemy turning
 // is drawn narrowed for two steps, its old facing then its new; a thrown thing that strikes him is drawn on the hit's steps. Drawing
@@ -121,3 +134,110 @@ describe("what struck him (order 76)", () => {
     expect(seen).toEqual([1, 1, 1, 0]);
   });
 });
+
+describe("the bosses' own turns (order 77)", () => {
+  const at = (t: number) => ({ t, sky: { phase: "day" } }) as unknown as View;
+  /** Drawn at step t: its rectangles' keys (to compare two drawings) and where a colour is, left and right of its middle. */
+  const look = (draw: (v: View) => void, t: number) => {
+    const { rects } = drawn(() => draw(at(t)));
+    return { keys: rects.map((r) => `${r.x},${r.y},${r.w},${r.h},${r.c}`).sort().join(";"), rects };
+  };
+  const side = (rects: Rect[], c: string, mid: number) => {
+    const xs = rects.filter((r) => r.c === c).map((r) => r.x + r.w / 2 - mid);
+    return xs.length ? Math.sign(xs.reduce((a, b) => a + b, 0)) : 0;
+  };
+  const troll = (): Troll => Object.assign(createTroll(TROLL_DEF), { phase: "walk" as const, x: 3400, dir: -1 as const, hits: 1 });
+  const plough = (): Plough => Object.assign(createPlough(PLOUGH_DEF), { phase: "drive" as const, x: 3000, dir: -1 as const, hits: 1 });
+  const drawTroll = (t: Troll) => (v: View) => NORDMARKA.art.troll!(t, v);
+  const drawPlough = (p: Plough) => (v: View) => NABOLAGET.art.boss!(p, v);
+
+  for (const [name, make, draw, lead, follow] of [
+    ["the troll: its head leads (its nose), its body follows (its club)", troll, drawTroll, FOREST.trollNose, FOREST.club],
+    ["the plough: its blade leads, its cab follows (its glass)", plough, drawPlough, WINTER.blade, WINTER.cab]
+  ] as const) {
+    test(`${name}; as before but on the turn's two steps, and in a step with reduced motion`, () => {
+      const it = (make as () => Troll & Plough)();
+      const paint = (draw as (b: Troll & Plough) => (v: View) => void)(it);
+      noteTurns([], 100, it);
+      const before = look(paint, 100);
+      it.dir = 1;
+      noteTurns([], 101, it);
+      const [a, b, c] = [101, 102, 103].map((t) => look(paint, t));
+      // A mirror of it that never turned is what it is from the third step.
+      const still = (make as () => Troll & Plough)();
+      still.dir = 1;
+      expect(c.keys).toBe(look((draw as (b: Troll & Plough) => (v: View) => void)(still), 103).keys);
+      expect(a.keys).not.toBe(c.keys);
+      expect(b.keys).not.toBe(c.keys);
+      expect(before.keys).not.toBe(a.keys);
+      const mid = Math.round(it.x);
+      // On the first step what leads already faces the new way (right of its middle) and what follows the old (left); on the second both the new.
+      expect([side(a.rects, lead, mid), side(a.rects, follow, mid)]).toEqual(name.startsWith("the troll") ? [1, -1] : [-1, 1]);
+      expect(side(b.rects, lead, mid)).toBe(1);
+      view.reduced = true;
+      expect(look(paint, 101).keys).toBe(look(paint, 103).keys);
+    });
+  }
+});
+
+describe("the serpent, hit and beaten (order 77)", () => {
+  const at = (t: number) => ({ t, sky: { phase: "day" } }) as unknown as View;
+  const serpent = (o: Partial<Serpent>): Serpent => Object.assign(GAMLEBYEN.boss!.create() as Serpent, { dir: -1, hits: 3, ...o });
+  const look = (s: Serpent, t: number) => drawn(() => GAMLEBYEN.art.boss!(s, at(t)));
+  const keys = (d: { rects: Rect[] }) => d.rects.map((r) => `${r.x},${r.y},${r.w},${r.h},${r.c}`).join(";");
+
+  test("its tail along the quay is drawn over its neck (it struck him from behind it, unseen); its fin in the water under it, as before", () => {
+    const s = serpent({ phase: "lash", since: 0, hits: 1 });
+    s.tail = { x: neckX(s) - 6, dir: -1, at: 0, hit: false, said: false };
+    expect(look(s, SERPENT_STEPS.tailWarn + 1).rims).toEqual([ROLES.calm, ENEMY.warning]);
+    expect(look(s, 1).rims).toEqual([ROLES.calm]);
+  });
+
+  test("beaten, it sinks as its words say: as it reeled on the step, lower and back after, gone in its dive's steps, foam until 60; gone in a step with reduced motion", () => {
+    const reel = look(serpent({ phase: "reel", since: 0 }), 40);
+    const sunk = (age: number) => look(serpent({ phase: "beaten", since: 1000 }), 1000 + age);
+    expect(keys(sunk(0))).toBe(keys(reel));
+    const top = (age: number) => extent(sunk(age).rects.filter((r) => r.c !== G.foam)).y0;
+    expect(top(20)).toBeGreaterThan(top(0));
+    expect(sunk(20).rims).toEqual([ROLES.calm]);
+    expect(sunk(SERPENT_STEPS.dive).rims).toEqual([]);
+    expect(sunk(SERPENT_STEPS.dive).rects.length).toBeGreaterThan(0);
+    expect(sunk(60).rects).toEqual([]);
+    view.reduced = true;
+    expect(sunk(0).rects).toEqual([]);
+  });
+});
+
+describe("the salmon's stomp (order 77)", () => {
+  test("its dive goes under its water: nothing of it drawn at or below the water's top; with no water, as before", () => {
+    const dive = (under?: number) => ({ ...broken("body"), leave: "dive" as const, under });
+    const low = (b: Broken, age: number) => {
+      const { rects } = drawn(() => drawBreak(b, age, false));
+      return rects.length ? extent(rects).y1 : null;
+    };
+    expect(low(dive(96), 6)).toBe(96);
+    expect(low(dive(96), 30)).toBeNull();
+    expect(low(dive(), 30)).toBeGreaterThan(100);
+    expect(low(dive(96), 0)).toBe(100);
+  });
+
+  test("stomped, its natural self is drawn nose down (it went back tail first); alive, as before", () => {
+    const def: EnemyDef = { kind: "jumper", look: "salmon", c: 5, r: 11, rise: 56, period: 283 };
+    const e: Enemy = { def, home: 88, x: 88, y: 0, prevY: 0, dir: 1, w: 10, h: 12, alive: true, beatenAt: null, thrownAt: -999 };
+    const t = 10;
+    e.y = (def.r + 1) * 16 - leap(e, t).up;
+    const nose = () => {
+      const pale = drawn(() => AKERSELVA.art.enemy!(e, { t, sky: { phase: "day" } } as unknown as View)).rects.filter((r) => r.c === ENEMY.pale);
+      return pale.reduce((a, r) => a + r.y, 0) / pale.length - (e.y - e.h / 2);
+    };
+    glam.mode = "bare";
+    try {
+      expect(nose()).toBeLessThan(0);
+      e.beatenAt = 5;
+      expect(nose()).toBeGreaterThan(0);
+    } finally {
+      glam.mode = "glam";
+    }
+  });
+});
+

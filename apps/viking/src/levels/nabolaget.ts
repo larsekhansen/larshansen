@@ -30,6 +30,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { EDGE, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
+import { turnedAgo } from "../alive/parts";
 
 // Level 10, rune N: Gamle Oslo (its id and file are still `nabolaget`: ADR 0038, 0055). A winter night
 // over Vålerenga and Kampen, the northern lights up, snow falling. Nothing new: everything from the nine levels before, once each. Up onto the roofs of
@@ -1047,21 +1048,48 @@ const FLEET_WHITE = "#eeeee6";
 /** Its stage lights under the glamour (order 27): the glamour's neons, never the "now" violet its tell is in. */
 const STAGE = [ENEMY.hotPink, ENEMY.lime, ENEMY.magenta, ENEMY.white];
 
+/**
+ * Its turn (order 77). It turned in a step, mirrored from one to the next, as it drove off after a hit and came again, and as he got
+ * behind it: sixty-four pixels of machine jumping round. Now, on the step its facing changes and the next, it is drawn coming round with
+ * its weight: the front leads, the cab follows. On the first its bonnet and blade have swung in close over its middle while its cab still
+ * faces the old way; on the second it faces the new way, its front nearly home and its cab still narrowed; and the snow on the blade is
+ * thrown off where the blade was, falling as it comes round. Each frame: [its cab's half, its front half], how far each is turned toward
+ * its new facing (1 all the way, -1 its old facing) and so how narrow it is drawn about its middle. The steps are the rules' as before;
+ * with reduced motion it turns in a step, as before. `[]` turns it in a step again.
+ */
+const PLOUGH_TURN: readonly (readonly [number, number])[] = [
+  [-0.8, -0.3],
+  [0.45, 0.85]
+];
+/** How far round its two halves are this step, times its facing (its own facing, all the way round, but for the two steps of a turn). */
+function ploughTurn(p: Plough, t: number) {
+  const age = view.reduced || p.phase === "parked" || p.phase === "beaten" ? Infinity : turnedAgo(p, t);
+  const k = age < PLOUGH_TURN.length ? PLOUGH_TURN[age] : null;
+  return k ? { back: k[0] * p.dir, front: k[1] * p.dir, age } : { back: p.dir, front: p.dir, age };
+}
+
 /** The plough: orange, its cab high and dark-windowed, beacons on the roof, the blade in front; snow thrown up as it charges; reeling when hit; its beacon out when beaten. */
 function ploughBody(p: Plough, v: View) {
   const x = Math.round(p.x);
   const g = p.def.floor;
+  const turn = ploughTurn(p, v.t);
   const f = p.dir;
   const age = v.t - p.since;
-  const at = (dx: number) => (f > 0 ? x + dx : x - dx);
-  const span = (dx0: number, dx1: number, y: number, h: number, c: string) => R(Math.min(at(dx0), at(dx1)), y, Math.abs(dx1 - dx0), h, c);
+  /** Its own frame (dx forward from its middle) on the screen: its cab's half and its front half each as far round as they are (order 77). */
+  const at = (dx: number) => {
+    const s = dx < 0 ? turn.back : turn.front;
+    return s === 1 || s === -1 ? (s > 0 ? x + dx : x - dx) : Math.round(x + s * dx);
+  };
+  /** The front's facing (its sign). */
+  const ff = Math.sign(turn.front);
+  const span = (dx0: number, dx1: number, y: number, h: number, c: string) => R(Math.min(at(dx0), at(dx1)), y, Math.abs(at(dx1) - at(dx0)), h, c);
   /**
    * A panel from dx0 to dx1 (its own frame), `h` rows from y, in a ramp: its top row lit, its bottom rows shaded, its
    * left edge on the screen lit and its right edge shaded (the light comes from the top left whichever way it faces).
    */
   const panel = (dx0: number, dx1: number, y: number, h: number, ramp: readonly string[], base = 2) => {
     const x0 = Math.min(at(dx0), at(dx1));
-    const w = Math.abs(dx1 - dx0);
+    const w = Math.abs(at(dx1) - at(dx0));
     for (let k = 0; k < h; k++) {
       const tone = Math.max(0, Math.min(ramp.length - 1, base + (k === 0 ? 1 : k >= h - 2 && h > 4 ? -1 : 0)));
       R(x0, y + k, w, 1, ramp[tone]);
@@ -1071,8 +1099,9 @@ function ploughBody(p: Plough, v: View) {
       }
     }
   };
-  /** A wheel: the tyre with its tread round the rim, the hub lit at its top left, a nut. */
-  const wheel = (cx: number, cy: number, r: number, hub: boolean) => {
+  /** A wheel: the tyre with its tread round the rim, the hub lit at its top left, a nut; `n`: seen from nearer its front in a turn, that much as wide. */
+  const wheel = (cx: number, cy: number, r: number, hub: boolean, n = 1) => {
+    if (n !== 1) return wheelTurning(cx, cy, r, n);
     wdisc(cx, cy, r, WINTER.tyre);
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2 + (hub ? (((Math.floor((f > 0 ? p.x : -p.x) / 3) % 4) + 4) % 4) * 0.4 : 0);
@@ -1083,6 +1112,22 @@ function ploughBody(p: Plough, v: View) {
     R(cx - 2, cy - 2, 2, 1, mix(P.iron, WHITE, 0.35));
     R(cx - 2, cy - 1, 1, 1, mix(P.iron, WHITE, 0.35));
   };
+  /** A wheel narrowed to `n` of its width (order 77: in a turn), its tread and its hub with it. */
+  const wheelTurning = (cx: number, cy: number, r: number, n: number) => {
+    const oval = (rr: number, c: string) => {
+      for (let dy = -rr; dy <= rr; dy++) {
+        const w = Math.floor(Math.sqrt(rr * rr - dy * dy) * n);
+        R(cx - w, cy + dy, 2 * w + 1, 1, c);
+      }
+    };
+    oval(r, WINTER.tyre);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      R(Math.round(cx + Math.cos(a) * (r - 0.5) * n), Math.round(cy + Math.sin(a) * (r - 0.5)), 1, 1, mix(WINTER.tyre, WHITE, 0.18));
+    }
+    oval(3, P.iron);
+    R(cx - Math.max(1, Math.round(2 * n)), cy - 2, 1, 1, mix(P.iron, WHITE, 0.35));
+  };
   const shake = (p.phase === "windup" || p.phase === "stuck") && !view.reduced ? (v.t % 4 < 2 ? 1 : 0) : 0;
   const y0 = g - PLOUGH.h + shake;
   /**
@@ -1090,9 +1135,11 @@ function ploughBody(p: Plough, v: View) {
    * as it does when parked and on every round's way back, the digits were drawn mirrored).
    */
   const fleet = (colour: string) => {
-    const left = f > 0 ? x - 28 : x + 21;
+    // (Order 77: in a turn, its columns drawn as close as the door is narrowed.)
+    const left = Math.min(at(-28), at(-21));
+    const n = Math.abs(at(-21) - at(-28)) / 7;
     for (const [i, d] of [[0, 1], [4, 2]] as const)
-      for (let k = 0; k < 15; k++) if (FLEET[d][k] === "1") R(left + i + (k % 3), y0 + 21 + Math.floor(k / 3), 1, 1, colour);
+      for (let k = 0; k < 15; k++) if (FLEET[d][k] === "1") R(n === 1 ? left + i + (k % 3) : left + Math.round((i + (k % 3)) * n), y0 + 21 + Math.floor(k / 3), 1, 1, colour);
   };
   if (p.phase === "parked" && p.hits === 0) {
     // Parked, dark, snow on it, its glass dull (order 51: it was a slab of its darkened orange under two strips of snow; now it is the
@@ -1178,30 +1225,38 @@ function ploughBody(p: Plough, v: View) {
   const roll = ((Math.floor((f > 0 ? p.x : -p.x) / 3) % 4) + 4) % 4;
   const [nx, ny] = [[0, -5], [4, -1], [0, 3], [-4, -1]][roll];
   for (const wx of [-22, 18]) {
-    wheel(at(wx), g - 7, 7, true);
-    R(at(wx) - 1 + f * nx, g - 8 + ny, 2, 2, P.iron);
+    const s = wx < 0 ? turn.back : turn.front;
+    wheel(at(wx), g - 7, 7, true, Math.abs(s));
+    R(at(wx) - 1 + Math.round(s * nx), g - 8 + ny, 2, 2, P.iron);
   }
   // The blade: yellow, black stripes, angled out in front, its upper edge catching the light; raised off the snow
   // while it revs, a sign that holds still (for reduced motion too).
   const bx = at(32);
   const raised = p.phase === "windup" ? 5 : 0;
+  // (Order 77: in a turn the blade swings with the front, as wide as it is round, its stripes where they were; `ff` its facing.)
+  /** Its own frame from dx0 to dx1 on the screen: where it starts and how wide, at least a pixel. */
+  const run = (dx0: number, dx1: number): [number, number] => [Math.min(at(dx0), at(dx1)), Math.max(1, Math.abs(at(dx1) - at(dx0)))];
   for (let k = 0; k < 20; k++) {
     const yy = g - 20 + k - raised;
     const out = Math.round(k * 0.4) + 2;
     const stripe = ((k + Math.floor((bx + k) / 4)) >> 2) % 2;
     // Raised while it revs, its tell: then in the bosses' "now" colour (order 18).
     const face = stripe ? (raised ? ROLES.now : WINTER.blade) : INK;
-    R(f > 0 ? bx : bx - out - 4, yy, out + 4, 1, face);
+    const [ba, bw] = run(32, 36 + out);
+    R(ba, yy, bw, 1, face);
     if (!raised && stripe) {
       // The lit edge along its front, the shade where it curls back under.
-      R(f > 0 ? bx + out + 3 : bx - out - 4, yy, 1, 1, k < 10 ? mix(WINTER.blade, WHITE, 0.35) : WINTER.blade);
-      R(f > 0 ? bx : bx - 1, yy, 1, 1, WINTER.bladeDark);
+      R(ff > 0 ? ba + bw - 1 : ba, yy, 1, 1, k < 10 ? mix(WINTER.blade, WHITE, 0.35) : WINTER.blade);
+      R(ff > 0 ? ba : ba + bw - 1, yy, 1, 1, WINTER.bladeDark);
     }
   }
-  if (!raised) R(f > 0 ? bx : bx - 6, g - 21, 6, 1, mix(WINTER.blade, WHITE, 0.35));
+  if (!raised) {
+    const [ta, tw] = run(32, 38);
+    R(ta, g - 21, tw, 1, mix(WINTER.blade, WHITE, 0.35));
+  }
   // The marker rods on the blade's outer corner (order 48: every plough of the city's carries them, so the blade's edge is seen in
   // the snow): a thin rod, its tip in the plough's own lit orange; up with the blade while it revs.
-  const rx = f > 0 ? bx + 9 : bx - 10;
+  const rx = run(41, 42)[0];
   R(rx, g - 33 - raised, 1, 12, WINTER.ploughDark);
   R(rx, g - 35 - raised, 1, 3, ORANGE[4]);
   // The beacons on the cab's roof: slow while it drives, fast while it revs before a charge, out when
@@ -1215,7 +1270,7 @@ function ploughBody(p: Plough, v: View) {
     span(dx, dx + 6, y0 - 1, 1, mix(WINTER.beacon, INK, 0.7));
     if (hot) {
       if (!fast) span(dx + 1, dx + 3, y0 - 4, 1, WINTER.beaconHot);
-      light(Math.min(at(dx), at(dx + 6)), y0 - 4, 6, 4, "lamp");
+      light(Math.min(at(dx), at(dx + 6)), y0 - 4, Math.abs(at(dx + 6) - at(dx)), 4, "lamp");
       if (fast) plain(() => span(dx - 4, dx + 10, y0 - 7, 2, "rgba(255, 154, 26, 0.45)"));
     }
   }
@@ -1237,8 +1292,8 @@ function ploughBody(p: Plough, v: View) {
   // Headlights: lit, and a pool of light on the snow ahead of the blade.
   if (!beaten) {
     span(30, 33, y0 + 24, 3, LAMP);
-    light(Math.min(at(30), at(33)), y0 + 24, 3, 3, "lamp");
-    light(Math.min(at(36), at(76)), g - 4, 40, 4, "pool");
+    light(Math.min(at(30), at(33)), y0 + 24, Math.abs(at(33) - at(30)), 3, "lamp");
+    light(Math.min(at(36), at(76)), g - 4, Math.abs(at(76) - at(36)), 4, "pool");
   }
   // Revving: exhaust from the stack behind the cab.
   if (fast && !view.reduced) plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 2 + k * 2, y0 - 6 - k * 4 - (age % 6), 3, 3, `rgba(70, 66, 62, ${0.6 - k * 0.15})`)));
@@ -1247,6 +1302,12 @@ function ploughBody(p: Plough, v: View) {
   if (p.phase === "stuck") plain(() => span(34, 46, g - 16, 16, WINTER.bank));
   // Hit: it reels, white flashes on the cab.
   if (p.phase === "hit" && !view.reduced && Math.floor(age / 4) % 2 === 0) span(-30, -2, y0 + 1, 3, WHITE);
+  // Turning (order 77): the snow on its blade thrown off where the blade was as it swings, out and falling (its old facing is -dir).
+  if (turn.age < PLOUGH_TURN.length) {
+    const o = -p.dir;
+    const fall = turn.age * 6;
+    plain(() => [[40, 14, 2], [44, 18, 2], [47, 11, 1], [51, 16, 2], [43, 8, 1], [55, 12, 1]].forEach(([dx, up, w], i) => R(x + o * (dx + turn.age * (3 + (i % 3))) - (o < 0 ? w : 0), g - up + fall + (i % 2), w, w, i % 3 ? SNOW.lying : SNOW_TONES[2])));
+  }
 }
 
 /**
