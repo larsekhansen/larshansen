@@ -10,7 +10,7 @@ mirrors in a step as it backs off) and one strip it could not stage (the salmon'
   `bosses.ts` made lighter after the Pi ran out of memory, `handbook/lessons.md`): the boss's level played by its snappy route with the
   snappy body (the page's own) and feel's answers attached as the page attaches them, the boss drawn by its own art every step with him
   over it as feel draws him, the serpent's spit and Loki's club as the page draws them. One boss a process, a cap of 7000 steps; a step's
-  rectangles kept only in a ring of the last ten and for the windows a strip shows. Rows: every change of its drawing in order with its
+  rectangles kept only in a ring of the last forty and for the windows a strip shows. Rows: every change of its drawing in order with its
   phase and the steps held; a step a cell round each of its turns, each hit he lands, each hit on him and its going out. Each step's
   pixels hashed as they end up (`h=` in the `.txt`), so two builds can be compared step by step (`bin/hashcmp.py`). With `--reduced`,
   reduced motion. `strips/before2/boss-<name>.png` and `.txt`, `strips/before2-reduced/`.
