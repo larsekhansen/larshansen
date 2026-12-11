@@ -489,6 +489,11 @@ describe("the music bus (order 79, ADR 0062)", () => {
     const before = ctx.oscillators.length + ctx.sources.length;
     sfx.play("hurt");
     expect(ctx.oscillators.length + ctx.sources.length).toBeGreaterThan(before);
+    // On the bar line where they end, their 20 ms tails do not refuse the next bar's note.
+    ctx.currentTime = 11.6;
+    const k = ctx.oscillators.length;
+    layer.play([["t", "sine", 440, 440, 1, 0.1]], 12);
+    expect(ctx.oscillators.length).toBe(k + 1);
     // Later, when those have stopped: room again.
     ctx.currentTime = 20;
     const n = ctx.oscillators.length;

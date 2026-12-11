@@ -154,10 +154,10 @@ export const DUCKS: ReadonlySet<SfxName> = new Set<SfxName>(["hurt", "life", "pi
 export const LIGHT: ReadonlySet<SfxName> = new Set<SfxName>(["coin", "stomp"]);
 /**
  * At most this many sources (oscillators and noises) at once on a page with a music bus (order 80, A3.1-2): a note of the bus is not
- * played if the sources sounding at its start and its own would pass `all` less `room`, the room kept for the effects that come
- * after the music is scheduled (half a second ahead). The music gives way (the newest note), the effects never.
+ * played if the sources sounding just after its start (`overlap` s) and its own would pass `all` less `room`, the room kept for the
+ * effects that come after the music is scheduled (half a second ahead). The music gives way (the newest note), the effects never.
  */
-export const VOICES_CAP = { all: 24, room: 6 };
+export const VOICES_CAP = { all: 24, room: 6, overlap: 0.03 };
 
 /** The kit's sounds that repeat, which vary when a page asks (footsteps first): not the notes that climb, nor the fanfares. */
 const VARIES = new Set<SfxName>(["step", "jump", "land", "stomp", "coin", "dash", "bleat", "splash"]);
@@ -445,8 +445,9 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       play(parts, at, pan) {
         if (muted) return;
         tidy();
-        // The cap (order 80): a note that would pass it is not played; the music gives way, the effects never.
-        if (busyAt(Math.max(at, c.currentTime)) + parts.length > VOICES_CAP.all - VOICES_CAP.room) return;
+        // The cap (order 80): a note that would pass it is not played; the music gives way, the effects never. Counted just after
+        // the note's start, so the last bar's tails (ending on the bar line, their 20 ms after) do not refuse the next bar's notes.
+        if (busyAt(Math.max(at, c.currentTime) + VOICES_CAP.overlap) + parts.length > VOICES_CAP.all - VOICES_CAP.room) return;
         let out: AudioNode = g;
         if (pan !== undefined && typeof c.createStereoPanner === "function") {
           const p = c.createStereoPanner();
