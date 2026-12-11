@@ -3,8 +3,8 @@
 //
 // It drives the real code: `createSfx` (the kit's synth, `packages/pixelkit/src/sfx.ts`) is given this AudioContext through a
 // pretended `window`, and plays, voices and the encore's tune go through it unchanged; what it asks for is rendered from the record.
-// A change to a sound changes what is rendered. Anything the record does not know how to render (a wave shaper, a curve, a looping
-// buffer) throws, naming itself, rather than being rendered wrong.
+// A change to a sound changes what is rendered. Anything the record does not know how to render (a wave shaper, a curve, a delay
+// line) throws, naming itself, rather than being rendered wrong.
 //
 // What it models, by the Web Audio specification (W3C, 2021):
 // - AudioParam automation: setValueAtTime, linearRampToValueAtTime and exponentialRampToValueAtTime, as the specification computes
@@ -18,7 +18,8 @@
 // - BiquadFilterNode: lowpass, highpass and bandpass by the specification's formulas (Q in decibels for lowpass and highpass, as the
 //   specification says), the coefficients computed each sample from the frequency's ramp; it rings on 0.1 s after its input stops.
 // - AudioBufferSourceNode: the buffer from its start (or the offset it is started at, order 78), at rate 1, until its stop or the
-//   buffer's end (no loop: a loop throws).
+//   buffer's end; looped (order 79: the music bus's long noise, from loopStart 0 to loopEnd 0, the whole buffer) round again until its
+//   stop.
 // - DynamicsCompressorNode (order 78: the kit's limiter on the master): by Chromium's own kernel, its pre-delay, attack, adaptive
 //   release and makeup gain (`compress`, below); only where it is the destination's input, as the synth connects it.
 // - GainNode: its inputs summed, times its gain.
@@ -229,7 +230,6 @@ export class BufferSrc extends Source {
     return this.looped;
   }
   set loop(v: boolean) {
-    if (v) throw new Error("not modelled: a looping buffer");
     this.looped = v;
   }
   /** Where in the buffer it starts (order 78: the synth's noise from a random place, `vary`), in frames. */
@@ -341,7 +341,7 @@ export function span(node: Node): [number, number] {
     let b = frameOf(node.stopT);
     if (node instanceof BufferSrc) {
       if (!node.buffer) return [0, 0];
-      b = Math.min(b, a + node.buffer.length - node.offset);
+      if (!node.loop) b = Math.min(b, a + node.buffer.length - node.offset);
     }
     return [a, Math.max(a, b)];
   }
@@ -372,13 +372,20 @@ export function renderNode(node: Node, a: number, n: number): Float64Array {
   }
   if (node instanceof BufferSrc) {
     const d = node.buffer!.data;
-    for (let i = Math.max(a, s0); i < Math.min(a + n, s1); i++) out[i - a] = d[i - s0 + node.offset];
+    const len = d.length;
+    if (node.loop) for (let i = Math.max(a, s0); i < Math.min(a + n, s1); i++) out[i - a] = d[(i - s0 + node.offset) % len];
+    else for (let i = Math.max(a, s0); i < Math.min(a + n, s1); i++) out[i - a] = d[i - s0 + node.offset];
     return out;
   }
   if (node instanceof Gain || node instanceof Dest) {
+    // Each input over its own span only (order 79: a bus of layers of many notes; the same sum, without rendering silence).
     for (const src of node.inputs) {
-      const x = renderNode(src, a, n);
-      for (let i = 0; i < n; i++) out[i] += x[i];
+      const [x0, x1] = span(src);
+      const lo = Math.max(a, x0);
+      const hi = Math.min(a + n, x1);
+      if (hi <= lo) continue;
+      const x = renderNode(src, lo, hi - lo);
+      for (let i = lo; i < hi; i++) out[i - a] += x[i - lo];
     }
     if (node instanceof Gain) {
       const g = node.gain.full(a, n);

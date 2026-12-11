@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { LEVEL, LIMIT, UNLOCK_EVENTS, makeupOf } from "./sfx";
+import { FADE, LEVEL, LIMIT, UNLOCK_EVENTS, makeupOf } from "./sfx";
 
 // Order 78 (ADR 0061): the synth starts on every event a browser counts as a person's and resumes a suspended context in each; where
 // sound is on it tells an iPhone it is playback; every page's master goes through the limiter, its gain given back what the limiter
@@ -20,10 +20,14 @@ class Param {
   exponentialRampToValueAtTime(v: number, t: number) {
     this.events.push(["exp", v, t]);
   }
+  linearRampToValueAtTime(v: number, t: number) {
+    this.events.push(["lin", v, t]);
+  }
 }
 class FakeNode {
   to: FakeNode[] = [];
   started: [number, number?][] = [];
+  stopped: number[] = [];
   connect(n: FakeNode) {
     this.to.push(n);
     return n;
@@ -64,11 +68,14 @@ class FakeCtx {
     this.limiters.push(c);
     return c;
   }
+  oscillators: FakeNode[] = [];
   createOscillator() {
-    return Object.assign(new FakeNode(), { type: "sine", frequency: new Param(440), start() {}, stop() {} });
+    const o: FakeNode = Object.assign(new FakeNode(), { type: "sine", frequency: new Param(440), start() {}, stop: (t: number) => void o.stopped.push(t) });
+    this.oscillators.push(o);
+    return o;
   }
   createBiquadFilter() {
-    const f = Object.assign(new FakeNode(), { type: "lowpass", frequency: new Param(350) });
+    const f = Object.assign(new FakeNode(), { type: "lowpass", frequency: new Param(350), Q: new Param(1) });
     this.filters.push(f);
     return f;
   }
@@ -85,10 +92,11 @@ class FakeCtx {
     this.sources.push(s);
     return Object.assign(s, {
       buffer: null,
+      loop: false,
       start(t: number, offset?: number) {
         s.started.push(offset === undefined ? [t] : [t, offset]);
       },
-      stop() {}
+      stop: (t: number) => void s.stopped.push(t)
     });
   }
   createBuffer(_c: number, len: number) {
@@ -270,5 +278,133 @@ describe("sounds that vary (order 78, G48)", () => {
     expect(c.sources.length).toBe(2);
     // The click: a tick of noise from 3.2 kHz, under 20 ms.
     expect(filterOf(c, 0)).toBe(3200);
+  });
+});
+
+describe("the music bus (order 79, ADR 0062)", () => {
+  /** The viking page's synth with a bus, unlocked; its context running at `at` seconds. */
+  async function withBus(stored?: string, at = 10) {
+    lend({ stored });
+    const { createSfx } = await import("./sfx");
+    const sfx = createSfx({ music: true });
+    expect(sfx.bus!.now).toBeNull();
+    expect(sfx.bus!.layer(1)).toBeNull();
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    ctx.currentTime = at;
+    return { sfx, ctx, bus: sfx.bus! };
+  }
+  /** Every change of a gain after its first: a ramp, or a set to where it already is (a ramp's anchor), never a jump. */
+  function noJump(p: Param) {
+    let v = p.value;
+    for (const [kind, to] of p.events) {
+      if (kind === "set") expect(to).toBe(v);
+      else expect(kind).toBe("lin");
+      v = to;
+    }
+  }
+
+  test("only a page that asks has one: the front page and the maze do not", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    expect(createSfx().bus).toBeUndefined();
+    expect(createSfx({ mutedUntilChosen: true }).bus).toBeUndefined();
+    const { bus, ctx } = await withBus();
+    expect(bus.now).toBe(10);
+    expect(bus.layer(0)).not.toBeNull();
+    // Its gain into the master: the bus, then the layer, a gain each, made with the first layer.
+    expect(ctx.gains.length).toBe(3);
+  });
+
+  test("a layer comes up, goes under, and ends by ramps of FADE, never a cut; a move in a move follows it", async () => {
+    const { bus, ctx } = await withBus();
+    const l = bus.layer(0)!;
+    const g = ctx.gains[2].gain;
+    expect(g.value).toBe(0);
+    l.fade(1);
+    expect(g.events).toEqual([["set", 0, 10], ["lin", 1, 10 + FADE]]);
+    expect(l.level).toBe(1);
+    // Asked again for where it is going: nothing more.
+    l.fade(1);
+    expect(g.events.length).toBe(2);
+    // Under a card, asked while it still comes up: from where that ends.
+    ctx.currentTime = 10.1;
+    l.fade(0.25);
+    expect(g.events[2][0]).toBe("lin");
+    expect(g.events[2][1]).toBe(0.25);
+    expect(g.events[2][2]).toBeCloseTo(10 + 2 * FADE, 9);
+    ctx.currentTime = 12;
+    l.end();
+    expect(g.events.slice(3)).toEqual([["set", 0.25, 12], ["lin", 0, 12 + FADE]]);
+    noJump(g);
+  });
+
+  test("its notes start on the audio clock and its end stops what still sounds where the fade ends; a floor runs until then", async () => {
+    const { bus, ctx } = await withBus();
+    const l = bus.layer(1)!;
+    l.play([["h", "triangle", 587.3, 1, 0.05, 0, 0.03, 0.15, 0], ["t", "triangle", 293.7, 293.7, 0.6, 0.04], ["s", 300, 900, 4, 0.03, 0.5, 1.5]], 10.5);
+    l.floor("lowpass", 400, -3, 0.02);
+    expect(ctx.oscillators.length).toBe(2);
+    // The held note rises from nothing at its time, holds, and falls to nothing.
+    const held = ctx.gains[3].gain.events;
+    expect(held).toEqual([["set", 0, 10.5], ["lin", 0.05, 10.53], ["set", 0.05, 11.5], ["lin", 0, 11.65]]);
+    // The swell and the floor loop the long noise (the wake's sample of silence is not a source of the bus).
+    const noise = ctx.sources.filter((s) => (s as unknown as { loop: boolean }).loop);
+    expect(noise.length).toBe(2);
+    expect(noise[0].started[0][0]).toBe(11);
+    ctx.currentTime = 10.6;
+    l.end();
+    // Everything that would still sound where the fade ends is stopped there: the swell (to 15 s), the floor (no end), the held note
+    // (to 11.67 s) and the plucked one (to 11.12 s).
+    const at = 10.6 + FADE;
+    expect(noise[0].stopped.at(-1)).toBeCloseTo(at, 9);
+    expect(noise[1].stopped).toEqual([at]);
+    expect(ctx.oscillators[0].stopped.at(-1)).toBeCloseTo(at, 9);
+    expect(ctx.oscillators[1].stopped).toEqual([11.12, at]);
+    // A layer that has ended is not ended twice over what has stopped.
+    l.end();
+    expect(noise[1].stopped).toEqual([at]);
+  });
+
+  test("muted, nothing is scheduled on it, and the switch brings the bus down and up by FADE", async () => {
+    const { sfx, bus, ctx } = await withBus("1");
+    expect(sfx.muted).toBe(true);
+    const l = bus.layer(1)!;
+    l.play([["h", "triangle", 587.3, 1, 0.05, 0, 0.03, 0.15, 0]], 10.5);
+    l.floor("lowpass", 400, -3, 0.02);
+    expect(ctx.oscillators.length).toBe(0);
+    expect(ctx.sources.length).toBe(0);
+    // The bus was made down, and comes up with the switch.
+    const g = ctx.gains[1].gain;
+    expect(g.value).toBe(0);
+    expect(sfx.toggleMute()).toBe(false);
+    expect(g.events).toEqual([["set", 0, 10], ["lin", 1, 10 + FADE]]);
+    ctx.currentTime = 11;
+    expect(sfx.toggleMute()).toBe(true);
+    expect(g.events.slice(2)).toEqual([["set", 1, 11], ["lin", 0, 11 + FADE]]);
+    noJump(g);
+  });
+
+  test("a pause brings the bus down over FADE before the context is held; going on, it comes up as the context runs", async () => {
+    const { sfx, bus, ctx } = await withBus();
+    bus.layer(1);
+    const g = ctx.gains[1].gain;
+    sfx.hold!(true);
+    expect(g.events).toEqual([["set", 1, 10], ["lin", 0, 10 + FADE]]);
+    // Not held yet: the bus is on its way down.
+    expect(ctx.state).toBe("running");
+    await Bun.sleep(FADE * 1000 + 60);
+    expect(ctx.state).toBe("suspended");
+    // Its clock stood still where it was held.
+    ctx.currentTime = 10.35;
+    sfx.hold!(false);
+    expect(ctx.state).toBe("running");
+    expect(g.events.slice(2)).toEqual([["set", 0, 10.35], ["lin", 1, 10.35 + FADE]]);
+    // Let go before the wait is over, it is never held.
+    sfx.hold!(true);
+    sfx.hold!(false);
+    await Bun.sleep(FADE * 1000 + 60);
+    expect(ctx.state).toBe("running");
+    noJump(g);
   });
 });

@@ -174,6 +174,21 @@ export function loudness(x: Float32Array): { integrated: number; momentary: numb
   return { integrated: L(mean(both)), momentary, gated: both.length / z.length, blocks: z.length };
 }
 
+/**
+ * Loudness over short blocks (order 79): BS.1770's K-weighting and its formula over blocks of `secs` (50 ms by default), one every
+ * 10 ms, in LUFS: how loud a short sound is while it sounds, and the music around it, on one scale.
+ */
+export function shortLoudness(x: Float32Array, secs = 0.05): number[] {
+  const k = kWeight(Float64Array.from(x));
+  const block = Math.round(secs * SR);
+  const hop = Math.round(0.01 * SR);
+  const sq = new Float64Array(k.length + 1);
+  for (let i = 0; i < k.length; i++) sq[i + 1] = sq[i] + k[i] * k[i];
+  const out: number[] = [];
+  for (let a = 0; a + block <= k.length; a += hop) out.push(-0.691 + 10 * Math.log10((sq[a + block] - sq[a]) / block || 1e-20));
+  return out;
+}
+
 /** The highest sample after 4x oversampling (a windowed sinc of 32 taps a phase): an estimate of the true peak a converter makes. */
 export function truePeak(x: Float32Array): number {
   const TAPS = 32;

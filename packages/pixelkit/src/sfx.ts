@@ -7,6 +7,10 @@
 // resumes in each; where sound is on, an iPhone is told it is playback (so its silent switch does not mute it); and every page's
 // master goes through a limiter. The viking page's level, its low sounds' click for a phone's speaker and its voices' variation are
 // its own options (`SfxOptions`): the front page and the maze sound as they did.
+//
+// Order 79 (ADR 0062): a music bus, opt-in (`music`, the viking page's): the page's music and its places' beds play through a gain of
+// their own, in layers that only ever move by ramps (no hard cuts), on the audio clock; a pause or the sound switch brings the bus
+// down over `FADE` before the context is held. The front page and the maze have no bus.
 
 import { readMuted, saveMuted } from "./mute";
 
@@ -48,6 +52,36 @@ const note = (semitones: number, base = 523) => base * 2 ** (semitones / 12);
  */
 export type Voice = readonly ["t", OscillatorType, number, number, number, number, number?] | readonly ["n", number, number, number, number, number?];
 
+/**
+ * A part of a note on the music bus (order 79, ADR 0062): a voice's part, or one of two the bus alone plays. A held tone ("h": wave,
+ * Hz, seconds held, volume, delay, its rise and its fall in seconds, a lowpass in Hz or 0) rises, holds and falls as a bowed or sung
+ * note does, where the kit's tone only dies away. A swell of noise ("s": its filter from, at its height, seconds, volume, delay, its
+ * rise) comes up to its height and sinks to nothing by its end, as a wave or a gust does, from the bus's own long noise.
+ */
+export type Part = Voice | readonly ["h", OscillatorType, number, number, number, number, number, number, number] | readonly ["s", number, number, number, number, number, number];
+
+/** One layer of the bus (a piece, a place's bed): its own gain, which only ever moves by ramps. */
+export interface Layer {
+  /** A note's parts at `at` on the audio clock (their delays from there); nothing while the sound is off. */
+  play(parts: readonly Part[], at: number): void;
+  /** A bed's floor: the long noise, looped without end, through a filter (`type`, Hz, Q) at a volume, from now until the layer ends. */
+  floor(type: BiquadFilterType, hz: number, q: number, vol: number): void;
+  /** To a level (1 as written) over `secs` (`FADE`), from where it is, or from where a move it is in ends. */
+  fade(to: number, secs?: number): void;
+  /** Down to nothing over `secs`, and every sound of it stopped there. */
+  end(secs?: number): void;
+  /** The level it is at or moving to. */
+  readonly level: number;
+}
+
+/** The music bus (order 79): the audio clock, and layers on it. */
+export interface Bus {
+  /** The audio clock in seconds; null before the first person's event (no context yet). */
+  readonly now: number | null;
+  /** A new layer at `level` (0 to start from nothing); null before the first person's event. */
+  layer(level: number): Layer | null;
+}
+
 export interface Sfx {
   /** `n` picks the note of the pentatonic set for "pickup" and "bell", so they can climb. */
   play(name: SfxName, n?: number): void;
@@ -58,6 +92,8 @@ export interface Sfx {
   toggleMute(): boolean;
   /** Holds every sound still (a paused game, order 78) and lets it go on: the context suspended and resumed. Optional: a page's own stand-in need not. */
   hold?(on: boolean): void;
+  /** The music bus, where the page asked for one (`music`, order 79). */
+  readonly bus?: Bus;
 }
 
 /** The events a browser counts as a person's activation (a lifted finger, a tap's click, a key), and the press that starts them. */
@@ -83,6 +119,12 @@ export const LEVEL = 0.14;
 /** How far a sound that varies goes up or down (order 78): its tones by up to 3 %, its noise's filter by up to 5 %. */
 export const VARY = { tone: 0.03, noise: 0.05 };
 
+/** How long the music bus takes to come up or go down (order 79): a level starting, a card, a pause, the sound switch. No hard cuts. */
+export const FADE = 0.3;
+
+/** The bus's own noise, in seconds (order 79): long enough that a bed's floor, looped, has no beat of its own to be heard. */
+const LONG = 4.3;
+
 /** The kit's sounds that repeat, which vary when a page asks (footsteps first): not the notes that climb, nor the fanfares. */
 const VARIES = new Set<SfxName>(["step", "jump", "land", "stomp", "coin", "dash", "bleat", "splash"]);
 
@@ -95,6 +137,29 @@ export interface SfxOptions {
   bright?: boolean;
   /** The kit's repeating sounds, and a page's voices it marks, a little different each time: pitch and the noise's place. */
   vary?: boolean;
+  /** A music bus (order 79, ADR 0062): the viking page's music and beds. Undo: `music` out of the page's options. */
+  music?: boolean;
+}
+
+/** A gain that only ever moves by ramps (order 79): to a level over some seconds, from where it is, or from where a move it is in ends. */
+function fader(c: AudioContext, g: AudioParam, v: number) {
+  let end = 0;
+  let at = v;
+  g.value = v;
+  return {
+    get to() {
+      return at;
+    },
+    /** Moves to `to` over `secs`; returns when it is there, on the audio clock. */
+    move(to: number, secs: number) {
+      const now = c.currentTime;
+      if (now >= end) g.setValueAtTime(at, now);
+      end = Math.max(now, end) + secs;
+      at = to;
+      g.linearRampToValueAtTime(to, end);
+      return end;
+    }
+  };
 }
 
 /** The synth: silent until a person's first event, then every sound through the master and the limiter (`SfxOptions` for a page's own). */
@@ -108,6 +173,17 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   /** The sound being played now: its tones' and its noise's factor, and whether its noise starts from a random place (order 78). */
   let spread = { tone: 1, noise: 1, jitter: false };
   const still = spread;
+  /**
+   * The music bus (order 79, `music`): its gain, which a pause and the sound switch bring down (`hush`), and its long noise; made with
+   * the first layer. Where a note is being played onto it: the layer's gain, the note's time on the audio clock, and the layer's list of
+   * what it started (each with its stop), so the layer can stop them when it ends.
+   */
+  let bus: GainNode | null = null;
+  let hush: ReturnType<typeof fader> | null = null;
+  let long: AudioBuffer | null = null;
+  let onto: { out: AudioNode; at: number; kept: [AudioScheduledSourceNode, number][] } | null = null;
+  /** The pause's wait before the context is held, while the bus comes down (order 79). */
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** Suspended, or (an iPhone's own state, after a call or another app's sound) "interrupted": either is woken by a person's event. */
   const asleep = (c: AudioContext) => c.state === "suspended" || (c.state as string) === "interrupted";
@@ -167,7 +243,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
 
   function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol: number, delay = 0, vibrato = 0) {
     if (!ctx || !master) return;
-    const t = ctx.currentTime + delay;
+    const t = (onto ? onto.at : ctx.currentTime) + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
@@ -187,14 +263,15 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(master);
+    osc.connect(gain).connect(onto ? onto.out : master);
     osc.start(t);
     osc.stop(t + dur + 0.02);
+    onto?.kept.push([osc, t + dur + 0.02]);
   }
 
   function hiss(f0: number, f1: number, dur: number, vol: number, delay = 0) {
     if (!ctx || !master || !noise) return;
-    const t = ctx.currentTime + delay;
+    const t = (onto ? onto.at : ctx.currentTime) + delay;
     const src = ctx.createBufferSource();
     src.buffer = noise;
     const filter = ctx.createBiquadFilter();
@@ -204,11 +281,133 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter).connect(gain).connect(master);
+    src.connect(filter).connect(gain).connect(onto ? onto.out : master);
     // A sound that varies takes its noise from a random place in the half second (where it fits).
     if (spread.jitter && dur < 0.5) src.start(t, Math.random() * (0.5 - dur));
     else src.start(t);
     src.stop(t + dur);
+    onto?.kept.push([src, t + dur]);
+  }
+
+  /** A held tone on the bus (order 79, "h"): up over `rise`, held for its seconds, down over `fall`; through a lowpass where one is given. */
+  function held(c: AudioContext, o: NonNullable<typeof onto>, type: OscillatorType, f: number, dur: number, vol: number, delay: number, rise: number, fall: number, cut: number) {
+    const t = o.at + delay;
+    const top = t + Math.max(rise, dur);
+    const osc = c.createOscillator();
+    osc.type = type;
+    osc.frequency.value = f;
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t + rise);
+    gain.gain.setValueAtTime(vol, top);
+    gain.gain.linearRampToValueAtTime(0, top + fall);
+    let from: AudioNode = osc;
+    if (cut) {
+      const lp = c.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = cut;
+      from = osc.connect(lp);
+    }
+    from.connect(gain).connect(o.out);
+    osc.start(t);
+    osc.stop(top + fall + 0.02);
+    o.kept.push([osc, top + fall + 0.02]);
+  }
+
+  /** A swell of noise on the bus (order 79, "s"): the long noise, its lowpass from `f0` to `f1` as it rises over `rise`, back as it sinks. */
+  function swell(c: AudioContext, o: NonNullable<typeof onto>, f0: number, f1: number, dur: number, vol: number, delay: number, rise: number) {
+    const t = o.at + delay;
+    const up = Math.min(rise, dur / 2);
+    const src = c.createBufferSource();
+    src.buffer = long;
+    src.loop = true;
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(f0, t);
+    lp.frequency.exponentialRampToValueAtTime(f1, t + up);
+    lp.frequency.exponentialRampToValueAtTime(f0, t + dur);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t + up);
+    gain.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(lp).connect(gain).connect(o.out);
+    // From a place in the long noise that moves with the time, so two swells are never the same noise.
+    src.start(t, (t * 0.618) % LONG);
+    src.stop(t + dur);
+    o.kept.push([src, t + dur]);
+  }
+
+  /** The bus, made with its first layer (order 79): its gain into the master, down while paused or muted; its long noise. */
+  function busOf(c: AudioContext, m: GainNode) {
+    if (bus) return bus;
+    bus = c.createGain();
+    hush = fader(c, bus.gain, muted || holding ? 0 : 1);
+    bus.connect(m);
+    const len = Math.floor(c.sampleRate * LONG);
+    long = c.createBuffer(1, len, c.sampleRate);
+    const data = long.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return bus;
+  }
+
+  /** A new layer on the bus at `level` (order 79). */
+  function layer(level: number): Layer | null {
+    if (!ctx || !master) return null;
+    const c = ctx;
+    const b = busOf(c, master);
+    const g = c.createGain();
+    g.connect(b);
+    const f = fader(c, g.gain, level);
+    const kept: [AudioScheduledSourceNode, number][] = [];
+    /** Forgets what has stopped. */
+    const tidy = () => {
+      for (let i = kept.length - 1; i >= 0; i--) if (kept[i][1] <= c.currentTime) kept.splice(i, 1);
+    };
+    return {
+      play(parts, at) {
+        if (muted) return;
+        tidy();
+        const o = { out: g, at: Math.max(at, c.currentTime), kept };
+        onto = o;
+        try {
+          for (const v of parts) {
+            if (v[0] === "t") tone(v[1], v[2], v[3], v[4], v[5], v[6]);
+            else if (v[0] === "n") hiss(v[1], v[2], v[3], v[4], v[5]);
+            else if (v[0] === "h") held(c, o, v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+            else swell(c, o, v[1], v[2], v[3], v[4], v[5], v[6]);
+          }
+        } finally {
+          onto = null;
+        }
+      },
+      floor(type, hz, q, vol) {
+        if (muted || !long) return;
+        const t = c.currentTime;
+        const src = c.createBufferSource();
+        src.buffer = long;
+        src.loop = true;
+        const filter = c.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.value = hz;
+        filter.Q.value = q;
+        const gain = c.createGain();
+        gain.gain.value = vol;
+        src.connect(filter).connect(gain).connect(g);
+        src.start(t, (t * 0.618) % LONG);
+        kept.push([src, Infinity]);
+      },
+      fade(to, secs = FADE) {
+        if (to !== f.to) f.move(to, secs);
+      },
+      end(secs = FADE) {
+        const at = f.move(0, secs);
+        for (const [s, stop] of kept) if (stop > at) s.stop(at);
+        kept.length = 0;
+      },
+      get level() {
+        return f.to;
+      }
+    };
   }
 
   /** A click for a phone's speaker (order 78, `bright`): a short, quiet tick of noise to 3 kHz over a low sound's start. */
@@ -341,14 +540,32 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       muted = !muted;
       saveMuted(muted);
       if (!muted) playback();
+      // The bus comes down with the switch, and up again with it (order 79): what was scheduled on it is not heard.
+      hush?.move(muted || holding ? 0 : 1, FADE);
       return muted;
     },
     hold(on) {
       holding = on;
       if (!ctx) return;
-      if (on && ctx.state === "running") void ctx.suspend();
-      else if (!on && asleep(ctx)) void ctx.resume();
-    }
+      const c = ctx;
+      clearTimeout(holdTimer);
+      // With a bus (order 79) it comes down over `FADE` first, and the context is held after it; it comes up again as the context goes on.
+      hush?.move(on || muted ? 0 : 1, FADE);
+      if (on && c.state === "running") {
+        if (hush) holdTimer = setTimeout(() => holding && c.state === "running" && void c.suspend(), FADE * 1000);
+        else void c.suspend();
+      } else if (!on && asleep(c)) void c.resume();
+    },
+    ...(opts.music
+      ? {
+          bus: {
+            get now() {
+              return ctx ? ctx.currentTime : null;
+            },
+            layer
+          }
+        }
+      : {})
   };
 }
 

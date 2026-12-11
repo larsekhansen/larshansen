@@ -190,14 +190,17 @@ describe("what it renders is the code's", () => {
   });
 });
 
-describe("the worst cases (orders 70 and 78)", () => {
-  test("no level's loudest moment in the sloppy runs, and not the encore's tune with its loudest effects, reaches -1 dBFS after the limiter", async () => {
+describe("the worst cases (orders 70, 78 and 79)", () => {
+  test("no level's loudest moment in the sloppy runs, and not the encore's tune with its loudest effects, reaches -1 dBFS after the limiter, with the music and the bed under each", async () => {
     const file: WorstFile = JSON.parse(readFileSync(WORST_FILE, "utf8"));
     expect(file.levels.length).toBe(17);
+    // Since order 79 each level's music and bed are under its window, at their loudest (`--score --align`): every level's is there.
+    expect(Object.keys(file.score ?? {}).sort()).toEqual(["lake", "line1+forest", "line1+harbour", "line1+lake", "line1+park", "line1+river", "line1+snow", "line1+street", "line1+tunnel"]);
     // On one noise seed here (`bun tools/hear.ts --check` renders four): the suite's time.
     const res = await check(file, process.env.PLANT === "loud", [1]);
     expect(res.length).toBe(18);
     // No limit of voices: everything asked for sums at the master, as the synth does; then the limiter (order 78), at the page's level.
     expect(res.filter((r) => r.peak >= 10 ** (-1 / 20))).toEqual([]);
-  });
+    expect(res.filter((r) => r.name.includes(" over ")).length).toBe(18);
+  }, 30_000);
 });

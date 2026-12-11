@@ -1832,6 +1832,7 @@ export const GAMLEBYEN: LevelDef = {
   landmark: { nb: "Ruinene", en: "The ruins" },
   place: { nb: "Gamlebyen", en: "Gamlebyen" },
   sky: "night",
+  bed: "street",
   map: MAP,
   legend: { solid: "#RJ", oneWay: "=", water: "~" },
   risen: { solid: "Z", oneWay: "z" },

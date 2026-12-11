@@ -2637,5 +2637,16 @@
    ],
    "inWindow": 2.513741496598641
   }
- ]
+ ],
+ "score": {
+  "line1+river": 63.616,
+  "line1+harbour": 68.437,
+  "line1+park": 30.014,
+  "lake": 51.491,
+  "line1+street": 26.437,
+  "line1+snow": 30.009,
+  "line1+forest": 26.409,
+  "line1+lake": 30.014,
+  "line1+tunnel": 30.014
+ }
 }

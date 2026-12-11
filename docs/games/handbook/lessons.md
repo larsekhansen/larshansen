@@ -912,6 +912,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   row during a level has 31 px left at 360 wide and 17 (none with line 2) at 667 on its side with a notch, where a tool takes 56 and its
   gap. *Read the bar's model (`render/barmodel.ts`, its rows' `wide` and `room`) before adding to the bar, and hand the question back
   when there is no room.*
+- **Music written blind is held by what can be counted** (order 79): nobody on the Pi can hear a note, so the score was written to be
+  safe by rule (one mode, a stepwise melody, consonant harmony over an open fifth, no two voices in one register, phrases of two and
+  four bars, a loop that ends on a chord leading home with nothing across its seam) and each rule became a test (`score.test.ts`). The
+  tests found real faults before anyone could have heard them: a pluck's C ringing into the melody's D a tone above it (twice), and
+  leaps of a minor seventh and then a minor sixth into the B section. *Where the ear is missing, write the rules down as tests first;
+  then only taste is left for the person.*
+- **Two aims that share a number cannot both be met by moving it** (order 79): the minute's loudness (-18 to -16 LUFS as a phone plays
+  it) and the effects clearly over the music both turn on the music's level; with the effects where ADR 0061 put them, one comes at
+  the other's cost (`o79/sounds.md` has the curve). *Measure both against the one number, choose, and hand the rest back as a
+  decision (a duck, or louder effects), not as a missed target.*
+- **A short sound and a long one are compared while the short one sounds** (order 79): a stomp reads -34 LUFS over 400 ms beside music
+  at -25, though it is plainly heard over it; its peak is a sample, the music's a chord. The fair comparison is the effect's loudest
+  50 ms against the music's 50 ms blocks (`shortLoudness` in `hear/measure.ts`). *Choose the window by the shorter sound.*
 
 ## What worked and should be kept
 

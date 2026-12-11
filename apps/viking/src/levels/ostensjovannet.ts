@@ -914,6 +914,7 @@ export const OSTENSJOVANNET: LevelDef = {
   landmark: { nb: "Fuglevannet", en: "The bird lake" },
   place: { nb: "Østensjø", en: "Østensjø" },
   sky: "twilight",
+  bed: "lake",
   // The mist over the lake: the far layers fade into a grey-white (order 22).
   air: "#dde4e8",
   map: MAP,

@@ -1114,6 +1114,7 @@ export const VIGELANDSPARKEN: LevelDef = {
   landmark: { nb: "Skulpturene", en: "The sculptures" },
   place: { nb: "Frognerparken", en: "Frogner Park" },
   sky: "day",
+  bed: "park",
   map: MAP,
   legend: { solid: "#G", oneWay: "=-", water: "~" },
   ramps: [],

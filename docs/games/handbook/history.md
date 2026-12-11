@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 79: a theme, and the sound of places
+
+Order 79, a theme, and the sound of places (`orders/79-a-theme-and-the-sound-of-places.md`; branch `a-theme`; built on 11 December,
+reviewed and merged the same night, PR #215), the first half of the aspect map's round B, the score; ADR 0062 says where music plays
+and where silence is meant. An original theme in D Dorian on the line map (eight bars, a two-bar motif, D A G A | F E D, that
+returns; a drone on open fifths, a pluck and a soft voice; 72 beats a minute, a 67 s loop that changes the second time round); line
+1's piece made from it in every level (100 beats a minute, 77 s; line 2 borrows it until order 80); a bed of sound for every place,
+in eight kinds (harbour, street, tunnel, snow, forest, river, park, lake); music and beds on a bus of their own with 0.3 s fades
+instead of hard cuts, keeping time by the audio clock so order 78's hold stays on; a listening page, `?listen`, for Lars's phone.
+A minute of play from -25 or -26 to -23 or -24 LUFS on a phone, short of -18: the music sits 4 dB under so a stomp stands over it,
+and a duck is order 80's. Measures: viking 735 tests, the kit 182; the run files, the maze, order 51's walk and the front page
+identical; the first script 57,925 bytes (+90); the suite +4.6 s. The lead moved the map's scores: A1 1 to 2.5 (not the 3 proposed:
+unheard, no bosses' music, no ending, line 2 borrowing), confidence low; A2 2.5 to 3; A3 stays 2.
+
+What it left: for Lars, every note (`?listen`: is the theme memorable, does the piece tire, do the beds sound like their places, does
+anything recall a tune he knows); for order 80, line 2's piece, the bosses' layers, the ending and the duck; for nobody, ten smaller
+things in `o79/after.md`, filed as GitHub issues on 11 December.
+
 ## Order 78: heard and felt
 
 Order 78, heard and felt (`orders/78-heard-and-felt.md`; branch `heard-and-felt`; built on 11 December, reviewed and merged the same

@@ -970,6 +970,7 @@ export const KORKETREKKEREN: LevelDef = {
   landmark: { nb: "Akebakken", en: "The sledge run" },
   place: { nb: "Frognerseteren", en: "Frognerseteren" },
   sky: "evening",
+  bed: "snow",
   // The air in the snow: the far layers fade into a grey-white (order 22).
   air: "#e6ebef",
   map: MAP,

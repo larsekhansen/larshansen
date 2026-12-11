@@ -6,19 +6,19 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
-| 1 | A1 Music & score | 3 | 5 | 1 | high | 12 |
+| 1 | A1 Music & score | 3 | 5 | 2.5 | low | 7.5 |
 | 2 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2 | medium | 6 |
 | 4 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
 | 5 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
-| 6 | A2 Sound effects, ambience & voice | 3 | 4 | 2.5 | low | 4.5 |
-| 7 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
-| 8 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 9 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 10 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 11 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
-| 12 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
-| 13 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
+| 6 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 7 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
+| 8 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
+| 9 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 10 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 11 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
+| 12 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
+| 13 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
 | 14 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
 | 15 | P6 Camera & framing | 3 | 4 | 3 | medium | 3 |
 | 16 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
@@ -468,7 +468,9 @@ Decision: 2.5. RED: the hero runs on 4 frames, takes off and lands in one pose, 
 - **G45** (V6.4; impact 2, effort M): Bosses are animated with the enemies' machinery (order 77 pending addresses turns and the serpent).
 - **G46** (V6.1; impact 2, effort S): The hero has no death or lost-life animation; he reappears at the flag in a step.
 
-## A1 Music & score: 1 of 5 (target 5, weight 3, confidence high)
+## A1 Music & score: 2.5 of 5 (target 5, weight 3, confidence low: nobody has heard it)
+
+**Moved after order 79 (the lead, 11 December 2026): 1 to 2.5.** Since order 79 (ADR 0062) every level and the line map have music and the maze a written silence: an original theme in D Dorian on the map, line 1's piece made from it in all sixteen levels (line 2 borrows it until order 80), its two-bar motif returning, every loop without a seam by test, fades instead of cuts. The implementer proposed 3; the lead gives 2.5 until a person has heard it, and while the bosses have no layer, the ending no music and line 2 no piece of its own.
 
 Red team: uphold (1 to 1). One adaptive piece at the encore; none in sixteen levels, the bosses or the map. The 1-anchor fits exactly.
 
@@ -488,7 +490,9 @@ Red team: uphold (1 to 1). One adaptive piece at the encore; none in sixteen lev
 - **G12** (A1.3; impact 2, effort L): The three boss fights have no music.
 - **G13** (A1.5; impact 1, effort S): Music stops by a hard cut on cards, deaths and page hide.
 
-## A2 Sound effects, ambience & voice: 2.5 of 5 (target 4, weight 3, confidence low)
+## A2 Sound effects, ambience & voice: 3 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 79 (the lead, 11 December 2026): 2.5 to 3.** A bed of sound for every place since order 79 (eight kinds: harbour, street, tunnel, snow, forest, river, park, lake), so the 3-anchor's "no ambient beds" no longer holds, and order 78's variation. No voice for him, a silent pad, nobody has listened.
 
 Red team: lower (3 to 2). The 3 rests on coverage (A2.1 4); ASSESS's own sub-scores are variation 0.5, ambience 0, voice 1, quality unknown. Nobody has heard a sound. On touch the first tap cannot start audio; iPhone's silent switch may mute everything.
 Decision: 2.5. ASSESS 3 (full event coverage) and RED 2 (variation 0.5, ambience 0, voice 1, never heard; sfx.ts:63-83) both evidenced, a point apart: midpoint, low confidence.

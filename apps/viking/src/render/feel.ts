@@ -167,9 +167,10 @@ export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "la
 /**
  * The viking page's synth (order 78, ADR 0061): heard louder than the front page and the maze (`level`, toward a handheld level; the
  * kit's limiter holds what piles up), a click on the kit's low sounds for a phone's speaker (`bright`), and the repeated sounds varied.
- * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`.
+ * Since order 79 (ADR 0062) a music bus for the score and the places' beds (`music`).
+ * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`, `music: false` (no music, no beds).
  */
-export const SFX_OPTS = { level: 0.14 * 10 ** (24 / 20), bright: true, vary: true };
+export const SFX_OPTS = { level: 0.14 * 10 ** (24 / 20), bright: true, vary: true, music: true };
 
 /**
  * The page's events and the sound each one makes: its own voice here, or the kit's named sound (the page

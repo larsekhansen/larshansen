@@ -1723,6 +1723,7 @@ export const BYGDOY: LevelDef = {
   landmark: { nb: "Museumsskipene", en: "The museum ships" },
   place: { nb: "Museene på Bygdøy", en: "The museums on Bygdøy" },
   sky: "day",
+  bed: "harbour",
   map: MAP,
   legend: { solid: "QPHK#BL", oneWay: "=_-^", water: "~" },
   ramps: [],

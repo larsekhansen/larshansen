@@ -35,8 +35,8 @@ export const MAZE = "https://maze.larshansen.dev/";
 export const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen", "encore"];
 /** The skies `?sky=` names (the kit's `OVERRIDES` in `packages/pixelkit/src/oslo.ts`, and the ski jump's winter day). */
 export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterday", "17mai"];
-/** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel"];
+/** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness; `listen`: `game/score/heard.ts`). */
+export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "listen"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */

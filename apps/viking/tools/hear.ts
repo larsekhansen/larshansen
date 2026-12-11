@@ -14,8 +14,12 @@
 //                                                 the loudest moment of each level (sounds.md in `tools/review/o70/`)
 //   bun tools/hear.ts --shots <dir>               a sheet a family: each sound's waveform and spectrogram (PNG)
 //   bun tools/hear.ts --check                     the worst cases (`hear/worst.json`) rendered again, none at -1 dBFS or over (`hear.test.ts`)
-//   bun tools/hear.ts --minute <runs> [levels=a,b] [secs=60] [runs=N]
-//                                                 the loudness of a minute of play (BS.1770, LUFS) from the runs' records (order 78)
+//   bun tools/hear.ts --minute <runs> [levels=a,b] [secs=60] [runs=N] [score=0]
+//                                                 the loudness of a minute of play (BS.1770, LUFS) from the runs' records (order 78),
+//                                                 since order 79 with the level's music and bed under it (`score=0`: without); `kart`
+//                                                 is the line map's theme alone (the runs have no map)
+//   bun tools/hear.ts --score <dir> [--align]     the score (order 79): the theme, line 1's piece, each bed, and line 1's piece over
+//                                                 each bed, as WAVs and measured; `--align` writes where each is loudest into worst.json
 // Since order 78 the synth is measured as the viking page makes it (its level, its clicks; `--front` as the front page and the maze
 // make it), its variation off unless `--vary`; `HEAR_LEVEL=<dB>` tries the page's level that many dB over the kit's 0.14.
 // The WAVs are at the game's own level, not raised: turn the volume up as for the game. None of them is committed.
@@ -23,9 +27,10 @@
 import { readFileSync } from "node:fs";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import { Biquad, BufferSrc, Comp, Ctx, Gain, Node, Osc, SR, compress, masterOf, pitchRange, render, renderNode, span, synth as kitSynth, voices, type Synth, type SynthOpts } from "./hear/audio.ts";
-import { db, edges, loudness, measure, stepAt, truePeak, type Measures } from "./hear/measure.ts";
+import { db, edges, loudness, measure, shortLoudness, stepAt, truePeak, type Measures } from "./hear/measure.ts";
 import { Sheet, spectrogram, waveform } from "./hear/picture.ts";
 import type { Call, Log } from "./hear/runs.ts";
+import { scoreInto, scoreOf, voicesAtOnce, type Scored } from "./hear/score.ts";
 
 const HERE = import.meta.dir;
 const KIT = `${HERE}/../../../packages/pixelkit/src`;
@@ -379,8 +384,8 @@ export async function tuneRows(): Promise<Row[]> {
 // --- The runs: what sounded when, and the loudest moments ------------------------------------------------------------------
 
 /** A run's record played into the real synth: each sound asked for at its step's time. Which call made which voice is kept. */
-export async function replay(log: { calls: Call[] }, seed: number, from = 0, to = Infinity) {
-  const s = await synth(seed);
+export async function replay(log: { calls: Call[] }, seed: number, from = 0, to = Infinity, into?: Synth) {
+  const s = into ?? (await synth(seed));
   const owner = new Map<Node, number>();
   log.calls.forEach((c, i) => {
     const t = c.n / 60;
@@ -462,11 +467,29 @@ function windowOf(calls: Call[], n: number): Call[] {
   return calls.filter((c) => c.n >= n - BACK && c.n <= n).map((c) => ({ ...c, n: c.n - (n - BACK) }));
 }
 
+/**
+ * The music and the bed under a window (order 79): `ids` played so that their score time `at` falls at the window's `inWindow`, the
+ * window's moment: the score's loudest sample under the effects' loudest.
+ */
+export interface Under {
+  ids: Scored[];
+  at: number;
+  inWindow: number;
+}
+/** How far back of a window the score is played from, seconds: past the longest note that can still sound in it (a drone, 10.6 s). */
+const SCORE_BACK = 12;
+
 /** The highest sample of a record's window, its noise from `seed`; `plant` makes the master eight times louder (a planted fault). */
-export async function windowPeak(calls: Call[], seed: number, plant = false): Promise<number> {
-  const { ctx } = await replay({ calls }, seed);
+export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null): Promise<number> {
+  // With the score under it, the window is moved to where the score's moment falls (its calls `shift` steps later).
+  const shift = under ? Math.max(0, Math.round((under.at - under.inWindow) * 60)) : 0;
+  const s = await synth(seed);
+  const first = shift / 60;
+  const last = (Math.max(...calls.map((c) => c.n)) + shift) / 60;
+  if (under) scoreInto(s, under.ids, Math.max(0, first - SCORE_BACK), last + 0.1, seed);
+  const { ctx } = await replay({ calls: calls.map((c) => ({ ...c, n: c.n + shift })) }, seed, 0, Infinity, s);
   if (plant) master(ctx)!.gain.base *= 8;
-  const x = render(ctx, 0, endOf(ctx) + 0.02);
+  const x = render(ctx, first, (under ? last + 1.3 : endOf(ctx)) + 0.02);
   let p = 0;
   for (const v of x) p = Math.max(p, Math.abs(v));
   return p;
@@ -509,13 +532,15 @@ export async function loudestEffects(logs: Log[]): Promise<{ group: Call[]; peak
  * The encore's tune with the loudest effects over it: the band (all four, the real music's audition of the whole loop, or only bar
  * `bar`) and `group` laid over it starting at every step in turn; the highest sum, and where.
  */
-export async function tuneWithEffects(group: Call[], seed: number, bar: number | null = null, plant = false): Promise<{ peak: number; bar: number; step: number; tune: number }> {
+export async function tuneWithEffects(group: Call[], seed: number, bar: number | null = null, plant = false, bed: Scored[] = []): Promise<{ peak: number; bar: number; step: number; tune: number }> {
   const { encoreMusic, LOOP, BAR } = TUNE;
   const s = await synth(seed);
   const m = encoreMusic();
   m.audition = "band";
   const from = bar === null ? 0 : bar * BAR;
   const to = bar === null ? LOOP : (bar + 1) * BAR;
+  // Since order 79 its bed under it (the lake), from the start of the loop.
+  if (bed.length) scoreInto(s, bed, Math.max(0, from / 60 - SCORE_BACK), (to + 16) / 60 + 1.5, seed);
   for (let step = 0; step < to + 16; step++) {
     s.ctx.currentTime = step / 60;
     m(s.sfx, null, step);
@@ -565,8 +590,10 @@ function unlimited(ctx: Ctx, from: number, to: number): Float32Array {
 export interface WorstFile {
   /** Written by, from what. */
   note: string;
-  levels: { level: string; window: Call[]; peak: number }[];
+  levels: { level: string; window: Call[]; peak: number; inWindow?: number }[];
   encore: { group: Call[]; bar: number; peak: number; effects?: number; tune?: number; seed?: number; k?: number };
+  /** Since order 79: where each level's score (its piece and bed, `ids` joined by +) is loudest, seconds into it (`--score --align`). */
+  score?: Record<string, number>;
 }
 export const WORST_FILE = `${HERE}/hear/worst.json`;
 
@@ -574,13 +601,18 @@ export const WORST_FILE = `${HERE}/hear/worst.json`;
 export async function check(file: WorstFile, plant = false, seeds = [1, 2, 3, 4]): Promise<{ name: string; peak: number }[]> {
   const out: { name: string; peak: number }[] = [];
   for (const l of file.levels) {
+    // Since order 79 the level's music and bed under it, their loudest moment under the window's (where `--score --align` found it).
+    const ids = await scoreOf(l.level);
+    const at = file.score?.[ids.join("+")];
+    const under = at !== undefined && ids.length ? { ids, at, inWindow: l.inWindow ?? BACK / 60 } : null;
     let p = 0;
-    for (const s of seeds) p = Math.max(p, await windowPeak(l.window, s, plant));
-    out.push({ name: l.level, peak: p });
+    for (const s of seeds) p = Math.max(p, await windowPeak(l.window, s, plant, under));
+    out.push({ name: under ? `${l.level}, over ${ids.join(" and ")}` : l.level, peak: p });
   }
   let p = 0;
-  for (const s of seeds) p = Math.max(p, (await tuneWithEffects(file.encore.group, s, file.encore.bar, plant)).peak);
-  out.push({ name: "the encore's tune with its loudest effects over it", peak: p });
+  const bed = file.score ? await scoreOf("encore") : [];
+  for (const s of seeds) p = Math.max(p, (await tuneWithEffects(file.encore.group, s, file.encore.bar, plant, bed)).peak);
+  out.push({ name: `the encore's tune with its loudest effects over it${bed.length ? `, over ${bed.join(" and ")}` : ""}`, peak: p });
   return out;
 }
 
@@ -919,6 +951,92 @@ export async function findWorst(logsDir: string) {
   return out;
 }
 
+// --- The score (order 79) ----------------------------------------------------------------------------------------------------
+
+/**
+ * The score's files and measures: the theme's loop and line 1's (each twice round, to hear the seam), each bed's cycle twice, line 1's
+ * piece over each bed for a minute; each one's peak, loudness and sources at once; how far a stomp's and a coin's peaks stand over the
+ * music; with `align`, where each level's score is loudest, written into worst.json for `--check`.
+ */
+export async function scoreFiles(dir: string, align: boolean) {
+  const { mkdirSync } = await import("node:fs");
+  const { BEDS } = await import("../src/game/score/beds.ts");
+  const { loopOf } = await import("../src/game/score/heard.ts");
+  mkdirSync(dir, { recursive: true });
+  const beds = Object.keys(BEDS) as Scored[];
+  const items: { name: string; ids: Scored[]; secs: number }[] = [
+    { name: "theme", ids: ["theme"], secs: 2 * loopOf("theme").loop },
+    { name: "line1", ids: ["line1"], secs: 2 * loopOf("line1").loop },
+    ...beds.map((b) => ({ name: `bed-${b}`, ids: [b], secs: 2 * loopOf(b).loop })),
+    ...beds.map((b) => ({ name: `line1-over-${b}`, ids: ["line1", b] as Scored[], secs: 60 }))
+  ];
+  const fx = Object.fromEntries(await Promise.all(["page stomp", "kit coin 0"].map(async (id) => [id, (await one(catalogue().find((c) => c.id === id)!, 1)).x] as const)));
+  const peakOf = (x: Float32Array) => x.reduce((p, v) => Math.max(p, Math.abs(v)), 0);
+  const lines: string[] = [];
+  const only = process.env.SCORE_ONLY?.split(",");
+  for (const it of items.filter((i) => !only || only.includes(i.name))) {
+    const s = await synth(1);
+    scoreInto(s, it.ids, 0, it.secs, 1);
+    const x = render(s.ctx, 0, it.secs);
+    const l = loudness(x);
+    const p = peakOf(x);
+    const most = voicesAtOnce(s.ctx, 0, it.secs).most;
+    await Bun.write(`${dir}/${it.name}.wav`, wav(x));
+    lines.push(`${it.name}: ${it.secs.toFixed(1)} s; integrated ${l.integrated.toFixed(1)} LUFS, momentary at most ${l.momentary.toFixed(1)}; peak ${db(p).toFixed(1)} dBFS; at most ${most} sources at once`);
+    console.log(lines.at(-1));
+  }
+  // The effects over the music: a stomp's and a coin's peak alone, against the peak of line 1's piece over the harbour (Langkaia's)
+  // in the 150 ms an effect sounds loudest in, wherever it falls (every 50 ms of a minute): at the median, and where the music is
+  // loudest (its highest tenth, and its very peak).
+  {
+    const s = await synth(1);
+    scoreInto(s, ["line1", "harbour"], 0, 60, 1);
+    const x = render(s.ctx, 0, 60);
+    const w = Math.round(0.15 * SR);
+    const near: number[] = [];
+    for (let a = 0; a + w < x.length; a += Math.round(0.05 * SR)) near.push(peakOf(x.subarray(a, a + w)));
+    near.sort((a, b) => a - b);
+    const med = near[near.length >> 1];
+    const p90 = near[Math.floor(near.length * 0.9)];
+    const top = near[near.length - 1];
+    lines.push(`line 1's piece over the harbour, its peak in 150 ms: median ${db(med).toFixed(1)} dBFS, highest tenth ${db(p90).toFixed(1)}, highest ${db(top).toFixed(1)}`);
+    for (const [id, fxx] of Object.entries(fx)) {
+      const e = db(peakOf(fxx));
+      lines.push(`${id}: peak ${e.toFixed(1)} dBFS: ${(e - db(med)).toFixed(1)} dB over the music around it at the median, ${(e - db(p90)).toFixed(1)} at its highest tenth, ${(e - db(top)).toFixed(1)} at its very peak`);
+    }
+    // And by loudness while it sounds (K-weighted, 50 ms): the effect's loudest 50 ms against the music's 50 ms blocks.
+    const m50 = shortLoudness(x).sort((a, b) => a - b);
+    const mMed = m50[m50.length >> 1];
+    const m90 = m50[Math.floor(m50.length * 0.9)];
+    lines.push(`line 1's piece over the harbour, its loudness in 50 ms: median ${mMed.toFixed(1)} LUFS, highest tenth ${m90.toFixed(1)}, highest ${m50.at(-1)!.toFixed(1)}`);
+    for (const [id, fxx] of Object.entries(fx)) {
+      const e = Math.max(...shortLoudness(fxx));
+      lines.push(`${id}: loudest 50 ms ${e.toFixed(1)} LUFS: ${(e - mMed).toFixed(1)} LU over the music at the median, ${(e - m90).toFixed(1)} at its highest tenth`);
+    }
+    console.log(lines.slice(-6).join("\n"));
+  }
+  await Bun.write(`${dir}/measures.txt`, `${lines.join("\n")}\n`);
+  if (!align) return;
+  // Where each level's score is loudest before the limiter (seed 1, over one loop of its piece): `--check` lays its window there.
+  const file: WorstFile = await Bun.file(WORST_FILE).json();
+  const score: Record<string, number> = {};
+  for (const l of [...file.levels.map((l) => l.level)]) {
+    const ids = await scoreOf(l);
+    const key = ids.join("+");
+    if (!ids.length || key in score) continue;
+    const secs = ids.includes("line1") ? loopOf("line1").loop : 60;
+    const s = await synth(1);
+    scoreInto(s, ids, 0, secs, 1);
+    const x = unlimited(s.ctx, 0, secs);
+    let at = 0;
+    for (let i = 1; i < x.length; i++) if (Math.abs(x[i]) > Math.abs(x[at])) at = i;
+    score[key] = Math.round((at / SR) * 1000) / 1000;
+    console.log(`${key}: loudest at ${score[key]} s (${db(Math.abs(x[at])).toFixed(1)} dBFS before the limiter)`);
+  }
+  file.score = score;
+  await Bun.write(WORST_FILE, `${JSON.stringify(file, null, 1)}\n`);
+}
+
 // --- The command line -------------------------------------------------------------------------------------------------------
 
 if (import.meta.main) {
@@ -961,17 +1079,28 @@ if (import.meta.main) {
     const dir = arg("--minute")!;
     const levels = (kv.levels ?? "langkaia,nordmarka,encore").split(",");
     const secs = Number(kv.secs ?? 60);
+    const withScore = kv.score !== "0";
     for (const id of levels) {
-      const rows: { name: string; lufs: number; mom: number; peak: number; tp: number; secs: number }[] = [];
-      for (const f of readdirSync(dir).filter((f) => f.startsWith(`${id}-k`) && f.endsWith(".json")).sort().slice(0, Number(kv.runs ?? Infinity))) {
-        const log: Log = JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
-        const { ctx } = await replay(log, log.seed, 0, secs);
+      const rows: { name: string; lufs: number; mom: number; peak: number; tp: number; secs: number; most: number }[] = [];
+      // The line map has no runs: its theme alone (his steps and a station's sounds are seldom there).
+      const logs: { f: string; log: Log }[] =
+        id === "kart"
+          ? [{ f: "kart", log: { level: "kart", seed: 1, k: 0, steps: secs * 60, calls: [] } as unknown as Log }]
+          : readdirSync(dir)
+              .filter((f) => f.startsWith(`${id}-k`) && f.endsWith(".json"))
+              .sort()
+              .slice(0, Number(kv.runs ?? Infinity))
+              .map((f) => ({ f, log: JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as Log }));
+      for (const { f, log } of logs) {
         const end = Math.min(secs, log.steps / 60);
+        const s = await synth(log.seed);
+        if (withScore) scoreInto(s, await scoreOf(id), 0, end, log.seed);
+        const { ctx } = await replay(log, log.seed, 0, secs, s);
         const x = render(ctx, 0, end);
         const l = loudness(x);
         let peak = 0;
         for (const v of x) peak = Math.max(peak, Math.abs(v));
-        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), secs: end });
+        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), secs: end, most: voicesAtOnce(ctx, 0, end).most });
       }
       const sorted = [...rows].sort((a, b) => a.lufs - b.lufs);
       const med = sorted[Math.floor(sorted.length / 2)];
@@ -980,8 +1109,17 @@ if (import.meta.main) {
       const loudest = Math.max(...rows.map((r) => r.peak));
       const tp = Math.max(...rows.map((r) => r.tp));
       const mom = Math.max(...rows.map((r) => r.mom));
-      console.log(`${id}: ${rows.length} runs, ${secs} s each: integrated ${med.lufs.toFixed(1)} LUFS (median; ${lo.lufs.toFixed(1)} to ${hi.lufs.toFixed(1)}); momentary at most ${mom.toFixed(1)} LUFS; peak at most ${db(loudest).toFixed(1)} dBFS (true peak ${db(tp).toFixed(1)})`);
+      console.log(`${id}: ${rows.length} runs, ${secs} s each: integrated ${med.lufs.toFixed(1)} LUFS (median; ${lo.lufs.toFixed(1)} to ${hi.lufs.toFixed(1)}); momentary at most ${mom.toFixed(1)} LUFS; peak at most ${db(loudest).toFixed(1)} dBFS (true peak ${db(tp).toFixed(1)}); at most ${Math.max(...rows.map((r) => r.most))} sources at once`);
+      if (kv.wav) await Bun.write(`${kv.wav}/minute-${id}.wav`, wav(await (async () => {
+        const { f, log } = logs.find((l) => l.f.replace(".json", "") === med.name)!;
+        void f;
+        const s = await synth(log.seed);
+        if (withScore) scoreInto(s, await scoreOf(id), 0, med.secs, log.seed);
+        return render((await replay(log, log.seed, 0, secs, s)).ctx, 0, med.secs);
+      })()));
     }
+  } else if (arg("--score")) {
+    await scoreFiles(arg("--score")!, args.includes("--align"));
   } else if (args.includes("--check")) {
     const file: WorstFile = await Bun.file(WORST_FILE).json();
     const res = await check(file, process.env.PLANT === "loud");

@@ -1088,6 +1088,7 @@ export const EKEBERG: LevelDef = {
   landmark: { nb: "Lia over Gamle Oslo", en: "The hillside above Gamle Oslo" },
   place: { nb: "Lia over Gamle Oslo", en: "The hillside above Gamle Oslo" },
   sky: "evening",
+  bed: "park",
   map: MAP,
   legend: { solid: "#KAD", oneWay: "u=", water: "~v" },
   ramps: [],
