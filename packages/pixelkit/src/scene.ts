@@ -413,21 +413,48 @@ export function blend(shown: Body, body: Body, before: { x: number; y: number },
   Object.assign(shown, body, { x: before.x + (body.x - before.x) * a, y: before.y + (body.y - before.y) * a });
 }
 
+/** Whether the loop catches an error in a step or a draw and goes on (order 78, G83): `false` lets it stop the loop, as before. */
+export const GUARD = true;
+
 export interface Loop {
   /** One screen frame: the steps that are due, then the drawing. Exposed under ?debug. */
   frame(now: number): void;
   start(): void;
 }
 
-/** Physics in fixed steps, drawing on every screen frame with how far the clock is between two steps. */
-export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number) => void): Loop {
-  const stepper = createStepper(step);
+/**
+ * Physics in fixed steps, drawing on every screen frame with how far the clock is between two steps.
+ *
+ * Order 78 (G83, ADR 0061): an error in a step or a draw no longer stops the loop (before, the next frame was never asked for and the
+ * game froze without a word). It is caught, written to the console (each error once, however often it comes), handed to `failed`
+ * if the page has one (the viking page shows a card to restart the level), and the loop goes on: the step's time is used, the next
+ * frame comes. Undo: `GUARD = false`.
+ */
+export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number) => void, failed?: (err: unknown) => void): Loop {
+  const told = new Set<string>();
+  const caught = (err: unknown) => {
+    const key = err instanceof Error ? `${err.message}\n${err.stack ?? ""}` : String(err);
+    if (!told.has(key)) told.add(key), console.error(err);
+    failed?.(err);
+  };
+  const guarded = <A extends unknown[]>(f: (...a: A) => void) =>
+    GUARD
+      ? (...a: A) => {
+          try {
+            f(...a);
+          } catch (err) {
+            caught(err);
+          }
+        }
+      : f;
+  const stepper = createStepper(guarded(step));
+  const drawn = guarded(draw);
   let last = performance.now();
   function frame(now: number) {
     const elapsed = Math.min(100, Math.max(0, now - last));
     last = now;
     stepper.advance(elapsed);
-    draw(stepper.alpha(), elapsed);
+    drawn(stepper.alpha(), elapsed);
     requestAnimationFrame(frame);
   }
   return {

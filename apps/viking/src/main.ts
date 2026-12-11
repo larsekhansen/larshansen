@@ -54,7 +54,7 @@ import { footOf } from "@larshansen/pixelkit/tilemap";
 import { walkTo } from "@larshansen/pixelkit/walkto";
 import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
-import { arriveAfterClear, cardGoes, cardKey } from "./game/card";
+import { arriveAfterClear, cardGoes, cardKey, type CardKind } from "./game/card";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
@@ -248,7 +248,7 @@ function extraState() {
     /** Steps the dotted arc has been shown while he sits in a cannon. */
     lastEvents: null as Events | null,
     /** The card shown: a level cleared, the game over, or a level's file that would not come. */
-    card: null as "clear" | "over" | "failed" | null,
+    card: null as CardKind | null,
     /** The step the card came. */
     cardAt: 0,
     /** What a boss says, shown over it in a bubble for a while: the troll's and the plough's lines, and the hint after a round with no hit. */
@@ -934,14 +934,14 @@ const finishMap = $<HTMLButtonElement>("finish-map");
  * A card comes: which, and from when, for the card after a rune going by itself; the header's restart is not for it. Its title and first
  * line, its other lines hidden (the card after a rune has them filled by feel's file), and the keyboard on its button.
  */
-function cardUp(kind: "clear" | "over" | "failed", title: string, line = "") {
+function cardUp(kind: CardKind, title: string, line = "") {
   state.finished = true;
   state.card = kind;
   state.cardAt = state.steps;
   document.body.classList.toggle("cleared", kind === "clear");
   finishMap.hidden = kind === "clear";
   finishMap.textContent = t.toMap;
-  finishOn.textContent = kind === "clear" ? t.toMap : t.overAgain;
+  finishOn.textContent = kind === "clear" ? t.toMap : kind === "broken" ? t.brokenAgain : t.overAgain;
   finishEl.classList.toggle("auto", kind === "clear" && !view.reduced);
   $<HTMLElement>("finish-title").textContent = title;
   $<HTMLElement>("finish-line").textContent = line;
@@ -985,14 +985,38 @@ function showLoadFailed(id: string) {
   say(`${t.loadFailedTitle}. ${line}`);
 }
 
+/**
+ * The page's own stop over the game (order 78): "broken" when a step or a draw threw (G83). While it stands the loop does not step
+ * the game: time stops and the picture holds behind the card.
+ */
+let halt: "broken" | null = null;
+
+/** A step or a draw threw (the kit's loop caught it, wrote it to the console, and goes on): a card to start the level again. */
+function showBroken(_err?: unknown, look = false) {
+  if (halt === "broken" || (harness && !look)) return;
+  halt = "broken";
+  sfx.hold?.(true);
+  try {
+    cardUp("broken", t.brokenTitle, t.brokenLine);
+    say(`${t.brokenTitle} ${t.brokenLine}`);
+  } catch {
+    // The card's own parts may be what broke: the page again, at the same place, is the way on.
+    finishEl.hidden = false;
+  }
+}
+
+/** The whole page again, at a level or the map: after a file that would not come, or a game that broke (its state is not trusted). */
+function reloadAt(id: string) {
+  history.replaceState(null, "", location.pathname + location.search + `#${id}`);
+  location.reload();
+}
+
 let cardResult: CardResult | null = null;
 
 finishOn.addEventListener("click", () => {
   // A level's file that would not come: the whole page again, at that level (a failed import is not retried in place).
-  if (state.card === "failed") {
-    history.replaceState(null, "", location.pathname + location.search + `#${failedLevel ?? "kart"}`);
-    return location.reload();
-  }
+  if (state.card === "failed") return reloadAt(failedLevel ?? "kart");
+  if (state.card === "broken") return reloadAt(mode === "scene" && scene && !scene.map ? scene.def.id : "kart");
   if (state.card === "over") {
     session.lives = LIVES;
     return restartLevel();
@@ -1000,6 +1024,7 @@ finishOn.addEventListener("click", () => {
   outToMap();
 });
 finishMap.addEventListener("click", () => {
+  if (state.card === "broken") return reloadAt("kart");
   if (state.card === "failed") {
     finishEl.hidden = true;
     state.finished = false;
@@ -1730,6 +1755,7 @@ function drawFlight() {
 
 const loop = createLoop(
   () => {
+    if (halt) return;
     if (mode === "maze" && maze) {
       input.pollPad(0.35);
       maze.step();
@@ -1747,7 +1773,8 @@ const loop = createLoop(
     rideShown(p.def.carriers, p.t, a, p.body, shown);
     camera(elapsed, false);
     render(a);
-  }
+  },
+  showBroken
 );
 
 // Pointing at a plain link lights up its door in the game.
@@ -1900,6 +1927,8 @@ async function start() {
   }
 
   launch({ stage, layout, still, loop, harness, input, step: () => (mode === "maze" && maze ? maze.step() : stepOnce()) });
+  // `?debug&steps=N&broken`: the card a step or a draw that threw puts up (order 78), to look at; the stepped page has no loop to throw in.
+  if (harness && params.has("broken")) showBroken(null, true);
   // `?debug&perf` (how much one frame draws) and `?debug&where` (where a world point is on the screen), once drawn.
   // In the mound the maze's own aids say when its picture is drawn (order 36).
   if (debugging && location.hash !== MAZE_HASH) void debugging.then((d) => d.afterStart(params, still, help));
