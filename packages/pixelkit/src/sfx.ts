@@ -109,6 +109,9 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   let spread = { tone: 1, noise: 1, jitter: false };
   const still = spread;
 
+  /** Suspended, or (an iPhone's own state, after a call or another app's sound) "interrupted": either is woken by a person's event. */
+  const asleep = (c: AudioContext) => c.state === "suspended" || (c.state as string) === "interrupted";
+
   /** Resumes a suspended context in a person's event, with a sample of silence started in it (the way older iPhones are woken). */
   function wake(c: AudioContext) {
     void c.resume();
@@ -125,7 +128,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   function unlock() {
     if (!muted) playback();
     if (ctx) {
-      if (ctx.state === "suspended" && !holding) wake(ctx);
+      if (asleep(ctx) && !holding) wake(ctx);
       return;
     }
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -344,7 +347,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       holding = on;
       if (!ctx) return;
       if (on && ctx.state === "running") void ctx.suspend();
-      else if (!on && ctx.state === "suspended") void ctx.resume();
+      else if (!on && asleep(ctx)) void ctx.resume();
     }
   };
 }

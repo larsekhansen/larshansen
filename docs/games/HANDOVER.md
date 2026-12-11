@@ -2068,7 +2068,7 @@ a tell or phase, placement, heart, rule, word or sound changed, and neither body
 Order 78 (`orders/78-heard-and-felt.md`; ADR 0061; the first round chosen by the aspect map, ADR 0060: round A of the roadmap; before and
 after in `apps/viking/tools/review/o78/`). It changes how the game sounds and answers the hand, not how it is drawn. What to know:
 - **The sound on a phone** (`packages/pixelkit/src/sfx.ts`): the synth starts on `pointerup`, `touchend`, `click` and `keydown` as well as
-  `pointerdown` (`UNLOCK_EVENTS`), resuming a suspended context with a sample of silence in each; where sound is on it sets
+  `pointerdown` (`UNLOCK_EVENTS`), resuming a suspended (or an iPhone's "interrupted") context with a sample of silence in each; where sound is on it sets
   `navigator.audioSession.type = "playback"`, so an iPhone's silent switch does not mute it (the front page only once the visitor turns
   sound on). Every page's master goes through `LIMIT` (a DynamicsCompressorNode), the master given back the gain the compressor adds
   (`makeupOf`), so the front page and the maze are heard at 0.14 as before and never reach it. A paused game holds the context (`hold`).

@@ -144,6 +144,11 @@ describe("the audio starts on a person's first event (order 78, G70)", () => {
       fire(ev);
       expect({ ev, resumed: ctx.resumes - was }).toEqual({ ev, resumed: 1 });
     }
+    // An iPhone's own "interrupted" (after a call, or another app's sound) is woken the same way.
+    (ctx as { state: string }).state = "interrupted";
+    const before = ctx.resumes;
+    fire("touchend");
+    expect(ctx.resumes).toBe(before + 1);
     // A running context is left alone, and no second context is made.
     const was = ctx.resumes;
     fire("touchend");

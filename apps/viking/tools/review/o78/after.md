@@ -9,7 +9,7 @@ check is the last section.
 
 | Item | Done? | Before | After |
 |---|---|---|---|
-| 1. The first tap and the silent switch | done | The synth started on `keydown` and `pointerdown` only; on an iPhone a tap's `pointerdown` does not count, so the first tap was silent; nothing told the iPhone the page is playback, so the ring switch muted it | It starts and resumes on `keydown`, `pointerdown`, `pointerup`, `touchend` and `click`, each with a sample of silence (older iPhones); `navigator.audioSession.type = "playback"` where sound is on; the sound button as it was; the front page silent until the visitor turns sound on, as before (its session not touched until then). Held by `packages/pixelkit/src/sfx.test.ts` with a stand-in context |
+| 1. The first tap and the silent switch | done | The synth started on `keydown` and `pointerdown` only; on an iPhone a tap's `pointerdown` does not count, so the first tap was silent; nothing told the iPhone the page is playback, so the ring switch muted it | It starts and resumes on `keydown`, `pointerdown`, `pointerup`, `touchend` and `click`, each with a sample of silence (older iPhones), from suspended or an iPhone's "interrupted" (after a call or another app); `navigator.audioSession.type = "playback"` where sound is on; the sound button as it was; the front page silent until the visitor turns sound on, as before (its session not touched until then). Held by `packages/pixelkit/src/sfx.test.ts` with a stand-in context |
 | 2. Loud enough, and never too loud | done, short of -16 LUFS | One master gain of 0.14, no limiter; a minute of play -52.5 (Langkaia), -52.0 (Nordmarka), -48.0 LUFS (the encore); loudest moment -19.6 dBFS | A limiter on every page (heard from -2.6 dBFS); the viking page 24 dB louder: -28.5, -28.1, -24.0 LUFS on one channel (3.0 more on two); the loudest moment of all -1.6 dBFS, none at -1 or over (`--check`, `hear.test.ts`); the front page and the maze as loud as before; a click at 3.2 to 1.4 kHz on the low sounds. Why not -16: `sounds.md` |
 | 3. Variation | done | Every sound the same each time; a footstep the same burst of noise within a visit | The repeated sounds within ±3 % in pitch, ±5 % in their noise's filter, their noise from a random place; not the tune, the stings or the notes that mean something; off in every measure (`--vary` turns it on) |
 | 4a. The hold | done | 4 steps of the picture only on a hurt, a troll's or a boss's hit, the game stepping under it; none on a stomp; none with reduced motion | A stop of the game in the page's loop: a stomp 3 steps, a hit 4 (the longer wins); presses wait; kept with reduced motion (it is stillness, not motion); not while the encore's band plays (the band's clock is the level's) |
@@ -31,12 +31,12 @@ menu, or the sound button made a menu), not a squeeze: listed below.
   18, the viking app 723 (40 files; origin/main 705: 18 new), and 723 with `REACH=classic`. 0 fail anywhere.
 - **tsc.** Clean inside and from the root for `packages/pixelkit`, `packages/maze`, `apps/landing`, `apps/iron-maze`, `apps/viking`.
 - **Build.** `bun run build` at the root: every app exit 0.
-- **Size.** The first script 56,699 to 57,833 bytes (GNU gzip), +1,134: the pause and its card, the broken card, the camera's window,
+- **Size.** The first script 56,699 to 57,835 bytes (GNU gzip), +1,136: the pause and its card, the broken card, the camera's window,
   the presses kept, the loop's guard and the hold in the loop, and their words in both languages. Under 58,000. Every file that
-  grew (raw; gzip -9): the viking page's first script 139,953 to 143,115 (+3,162; 56,728 to 57,830); `feel` 172,209 to 173,964
+  grew (raw; gzip -9): the viking page's first script 139,953 to 143,115 (+3,162; 56,728 to 57,831); `feel` 172,209 to 173,964
   (+1,755; 69,441 to 70,232: the clicks, the variation's marks, the holds); `debug` 18,451 to 19,220 (+769; 7,371 to 7,752: the
-  frame time); the maze's `sfx` 3,666 to 4,998 (+1,332; 1,542 to 2,159: the unlock, the limiter, and the variation and clicks it
-  does not ask for); the front page's script 59,534 to 61,032 (+1,498; 24,732 to 25,434: the same synth code, inline, and the
+  frame time); the maze's `sfx` 3,666 to 5,016 (+1,350; 1,542 to 2,180: the unlock, the limiter, and the variation and clicks it
+  does not ask for); the front page's script 59,534 to 61,061 (+1,527; 24,732 to 25,448: the same synth code, inline, and the
   loop's guard). Every other file the same bytes but the hashes of the files it names.
 - **The front page.** 28 of 28 pictures byte-identical (`frontgate.sh`); `apps/landing` untouched; its tests 18 pass.
 - **The maze.** The scripted runs' 18 fingerprints identical on origin/main and the branch; the ghosts byte-identical; origin/main's
