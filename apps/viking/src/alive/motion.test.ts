@@ -13,6 +13,9 @@ import { NORDMARKA, TROLL_DEF } from "../levels/nordmarka";
 import { NABOLAGET, PLOUGH_DEF } from "../levels/nabolaget";
 import { GAMLEBYEN } from "../levels/gamlebyen";
 import { SERPENT_STEPS, neckX, type Serpent } from "../game/serpent";
+import { AKERSELVA } from "../levels/akerselva";
+import { leap, type EnemyDef } from "../game/enemies";
+import { glam } from "./glamour";
 import type { View } from "../levels/types";
 import { FOREST } from "@larshansen/pixelkit/palette";
 import * as WINTER from "@larshansen/pixelkit/swatches/winter";
@@ -202,6 +205,39 @@ describe("the serpent, hit and beaten (order 77)", () => {
     expect(sunk(60).rects).toEqual([]);
     view.reduced = true;
     expect(sunk(0).rects).toEqual([]);
+  });
+});
+
+describe("the salmon's stomp (order 77)", () => {
+  test("its dive goes under its water: nothing of it drawn at or below the water's top; with no water, as before", () => {
+    const dive = (under?: number) => ({ ...broken("body"), leave: "dive" as const, under });
+    const low = (b: Broken, age: number) => {
+      const { rects } = drawn(() => drawBreak(b, age, false));
+      return rects.length ? extent(rects).y1 : null;
+    };
+    expect(low(dive(96), 6)).toBe(96);
+    expect(low(dive(96), 30)).toBeNull();
+    expect(low(dive(), 30)).toBeGreaterThan(100);
+    expect(low(dive(96), 0)).toBe(100);
+  });
+
+  test("stomped, its natural self is drawn nose down (it went back tail first); alive, as before", () => {
+    const def: EnemyDef = { kind: "jumper", look: "salmon", c: 5, r: 11, rise: 56, period: 283 };
+    const e: Enemy = { def, home: 88, x: 88, y: 0, prevY: 0, dir: 1, w: 10, h: 12, alive: true, beatenAt: null, thrownAt: -999 };
+    const t = 10;
+    e.y = (def.r + 1) * 16 - leap(e, t).up;
+    const nose = () => {
+      const pale = drawn(() => AKERSELVA.art.enemy!(e, { t, sky: { phase: "day" } } as unknown as View)).rects.filter((r) => r.c === ENEMY.pale);
+      return pale.reduce((a, r) => a + r.y, 0) / pale.length - (e.y - e.h / 2);
+    };
+    glam.mode = "bare";
+    try {
+      expect(nose()).toBeLessThan(0);
+      e.beatenAt = 5;
+      expect(nose()).toBeGreaterThan(0);
+    } finally {
+      glam.mode = "glam";
+    }
   });
 });
 

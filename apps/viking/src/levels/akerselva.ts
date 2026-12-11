@@ -282,15 +282,17 @@ function drawSalmon(e: Enemy, t: number, water = Infinity) {
   // After dark it glows in its back's plum (order 50): coming up out of the water, its pink flanks first, it glowed in the level's
   // first neon until its back showed.
   glowing(ENEMY.plum);
-  // Past the top of its leap it turns over; at the top it lies level a moment, its nose the way it faces (order 23).
-  const falling = leap(e, t + 1).up < l.up;
+  // Past the top of its leap it turns over; at the top it lies level a moment, its nose the way it faces (order 23). Stomped, its
+  // natural self is drawn nose down (order 77): it goes back into the river head first (it went tail first). `false &&` undoes it.
+  const diving = e.beatenAt !== null && glam.mode === "bare";
+  const falling = diving || leap(e, t + 1).up < l.up;
   // Its tail flicks on its own clock (reduced motion keeps it: it is how a leap reads); glammed, bare, or its marks alone.
   const k = Math.floor(t / 5) % 2;
   const glammed = SALMON_GLAM[k];
   const bare = SALMON[k];
   const map = glam.mode === "bare" ? bare : glam.mode === "glam" ? glammed : glammed.map((row, r) => [...row].map((ch, c) => (ch === bare[r][c] ? "." : ch)).join(""));
   const colors = SALMON_INK;
-  if (Math.abs(leap(e, t + 3).up - leap(e, t - 3).up) <= 1)
+  if (!diving && Math.abs(leap(e, t + 3).up - leap(e, t - 3).up) <= 1)
     return map.forEach((row, r) =>
       [...row].forEach((ch, c) => {
         if (ch === ".") return;

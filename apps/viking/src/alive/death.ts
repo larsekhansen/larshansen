@@ -50,6 +50,11 @@ export interface Broken {
   struck?: Struck;
   /** The world row its feet stood on (order 76): what it draws under them, a pedestal or a nest, is not squashed. */
   feet?: number;
+  /**
+   * The top of the water it leaps from, a jumper's (order 77): nothing of it is drawn below it, so a salmon's dive goes under the river (it
+   * was drawn sinking over it for forty steps).
+   */
+  under?: number;
 }
 
 // --- The stomp, the kind's own (order 76) ----------------------------------------------------------------------------------
@@ -240,9 +245,13 @@ export function leaving(leave: Leave, away: number, age: number): { dx: number; 
   }
 }
 
-/** Draws a recorded shape moved by (dx, dy), each rectangle's colour through `ink`. */
-function shapeAt(s: Shape, dx: number, dy: number, ink?: (c: string) => string) {
-  for (let i = 0; i < s.r.length; i += 4) R(s.r[i] + dx, s.r[i + 1] + dy, s.r[i + 2], s.r[i + 3], ink ? ink(s.c[i / 4]) : s.c[i / 4]);
+/** Draws a recorded shape moved by (dx, dy), each rectangle's colour through `ink`; nothing of it at or below `under` (order 77). */
+function shapeAt(s: Shape, dx: number, dy: number, ink?: (c: string) => string, under = Infinity) {
+  for (let i = 0; i < s.r.length; i += 4) {
+    const y = s.r[i + 1] + dy;
+    const h = Math.min(s.r[i + 3], under - y);
+    if (h > 0) R(s.r[i] + dx, y, s.r[i + 2], h, ink ? ink(s.c[i / 4]) : s.c[i / 4]);
+  }
 }
 
 /** Draws a broken glamour `age` steps after the stomp; false once it is gone. */
@@ -264,7 +273,7 @@ export function drawBreak(b: Broken, age: number, reduced: boolean): boolean {
   else {
     const at = age < DEATH.gone ? { dx: 0, dy: age < 4 ? -1 : 0, frame: 0 } : leaving(b.leave, b.away, age);
     g.globalAlpha *= fade;
-    outlined(() => shapeAt(b.natural[at.frame], at.dx, at.dy), undefined, ROLES.calm);
+    outlined(() => shapeAt(b.natural[at.frame], at.dx, at.dy, undefined, b.under), undefined, ROLES.calm);
     g.globalAlpha /= fade;
   }
   // A bird's feathers drift down, a machine's bits fall (order 76).
