@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 77: the bosses, in motion
+
+Order 77, the bosses in motion (`orders/77-the-bosses-in-motion.md`; branch `bosses-in-motion`; built on 11 December, reviewed and merged
+the same day, PR #158): the troll and the plough come round with their weight over the two steps a turn takes (the troll's head and
+shoulders first, the plough's front and blade first with its snow thrown off; they mirrored in a step); every boss looked at a step at a
+time as he hits it, as it hurts him and as it goes: the serpent's tail drawn over its neck (it struck him unseen behind it) and the serpent
+sinking when beaten (its words said so; it was gone in a step); the salmon's stomp staged as it is played and its dive drawn going under
+the river nose first (it sank over the water, tail first, for forty steps). Drawing only; the measures and how to undo each in
+`o77/after.md`. One measure over, accepted by the lead: while the serpent sinks a frame costs up to +73 rectangles for about 25 steps (its
+night lights, a rectangle per row) against the order's +10, no heavier than main's frame a step before with the serpent dazed in the same
+place. The viking suite, two runs each the same afternoon: the branch 255.0 and 240.2 s, `origin/main` 247.3 and 245.4 s, 705 tests.
+The Pi froze twice while the round's first scratch script kept every step's rectangles (9 and 11 December); `lessons.md` has it, and
+`~/.local/bin/pi-guard` (memory guard and black box, started at boot) guards it since.
+
+What it left: for Lars, the plough's two boxes (a stomp on its front half lands over its bonnet; its blade is drawn past its box) and whether
+the turns, the sinking and the dive read at speed; for nobody, the serpent's gold burst at its reared height, the troll's club gone in a step
+at stone, the serpent's ball gone a step sooner than order 76's thrown things, the salmon's rim under the water line, the figures page
+without these moments: `o77/after.md`, and as GitHub issues since 11 December.
+
 ## Order 76: them, in motion
 
 Order 76, them in motion (`orders/76-them-in-motion.md`; branch `them-in-motion`, not pushed; built on 8 December, waiting for the
