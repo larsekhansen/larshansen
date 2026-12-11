@@ -43,11 +43,11 @@ export const LINE1: Piece = {
   bpm: 100,
   mode: D_DORIAN,
   voices: {
-    melody: soft(0.06),
-    pluck: pluck(0.045, 0.55),
-    drone: drone(0.018, 700),
-    bass: bass(0.085),
-    tick: tick(0.012)
+    melody: soft(0.042),
+    pluck: pluck(0.05, 0.55),
+    drone: drone(0.02, 700),
+    bass: bass(0.038),
+    tick: tick(0.019)
   },
   bars: [
     // P

@@ -21,6 +21,7 @@ A side-view game built the way the front page is built. The reasons (one cloth f
 | `src/game/progress.ts` | `localStorage["viking.progress"]`: levels cleared, best time per level, bracteates found, most skilling per level, levels cleared without losing a heart, and a version mark (`v`). Forgiving of missing, old or broken data. A save without the mark (from before the first three levels were lengthened) keeps its runes and bracteates but loses the first three levels' best times, skilling and clean marks, once. Line 2's levels are stored by id beside line 1's; `hasShield` is Bygdøy cleared. |
 | `src/game/shield.ts` | The shield (ADR 0024): its rules (`ShieldRules`, run by `play.ts` through `Play.shield`) and its drawing, a chunk of its own fetched when he has the shield or goes to Bygdøy or beyond. |
 | `src/main.ts` | The page: which scene the address shows, the header, the card, the kit's sounds, the camera, drawing, the maze. |
+| `src/game/score/` | The score (order 79, ADR 0062): the theme and the line map's arrangement (`theme.ts`), line 1's piece (`line1.ts`), the places' beds (`beds.ts`), the voices (`voices.ts`), the notation (`notes.ts`), and the player the page asks once a frame (`heard.ts`), on the audio clock, through the kit's music bus. A chunk of its own, fetched as the page starts; `src/listen.ts` (`?listen`) another. |
 | `src/render/feel.ts` | What answers what just happened (order 19, ADR 0040): every event's picture where it happened and its sound, the hold after a hit, the header's hearts breaking and filling, what gives way trembling, the marks of things done and things to use, his rim after dusk. A chunk of its own, fetched with the first scene; it reads the play and never writes to it. |
 | `src/render/pad.ts` | The touch pad (order 21, ADR 0043): where each control goes on a screen (`padLayout`), each finger followed on its own (`createThumbs`, `wireThumbs`), what each control says and whether it has anything to do now, the bar's folding during a level, and the help line's notes in the pad's words. A chunk of its own, fetched on a touch screen only. |
 | `src/game/frame.ts` | Where the camera goes with room left under him for the pad's buttons (`roomy`, `roomFor`, `aheadOf`): pure, so the tests frame every route at every phone size as the page does. |
@@ -164,7 +165,8 @@ it is seen its stop's neon keeps its light after dark, with a glow of its first 
   sixteen-bar glam-rock loop of the game's own (chorus, verse, solo) by the whole band while he is glammed; the wig takes the lead with it,
   the shades the riff, the jacket the drums and the bass; a beat after the stage goes plain six plain notes, once. It is the page's
   sound: the sound switch, the first key or touch, silent on a card, gone with him, still while the page is hidden; muted it schedules
-  nothing (`LevelDef.music`, asked once a frame). **He shouts** while he struts or poses, in time with it, one of four lines of the
+  nothing (`LevelDef.music`, asked once a frame). Since order 79 it plays through the score's music bus and goes down over 0.3 s where
+  it stopped dead, its notes, layers and clock unchanged, over the encore's bed (the lake). **He shouts** while he struts or poses, in time with it, one of four lines of the
   game's own in a bubble beside him (`shout1` to `shout4` in the encore's block of `game/story.ts`), never during a tell and never over
   a line or hint of his. `?debug&music=band|drums|bass|riff|lead|intro|plain` plays the loop at once, a part at a time.
 - **The gold bracteate**: one per level, only reachable with the feather. Kept once found, counted in the header.
@@ -773,6 +775,16 @@ never wait for them. For anyone adding an event or a level:
     and the maze never reach it); its low sounds (a landing, a thud, a door, a boss hit) have a quiet click from 3 kHz for a phone's
     speaker, and what repeats (footsteps first) is a little different each time in pitch and noise, never the encore's tune nor a
     sting. Measured by `tools/hear.ts` (`--check`, `--minute`): `tools/review/o78/sounds.md`.
+12. **The score** (order 79, ADR 0062). Music where it plays and silence where it is meant: the line map plays the theme (D Dorian, 72
+    a minute, a drone on the open fifth, a soft voice over a pluck; the second time round a whistle an octave up, a bowed counter-line
+    and the drone opening up), every level plays line 1's piece (the theme at a walk, 100 a minute, with a light pulse; line 2 has its
+    own in order 80), the encore its glam tune, the maze nothing (ADR 0007). Every level has a bed of sound for its place under the
+    music (`bed` in its definition: the harbour, a street, the tunnels, snow, the forest at night, the river, a park, a lake). The music
+    goes down under a card rather than stopping (under the rune's card, out under Game over, held by the pause), dips for a lost
+    life, and comes up and goes down over 0.3 s: never a cut. It keeps the audio clock's time, so the hold after a stomp stops the
+    game and not the music. Loudest the game's sounds, then the music, then the bed. All of it written as data in `game/score/` for
+    the kit's synth, through its music bus (opt-in: `music` in `SFX_OPTS`); `?listen` plays each piece and bed alone. Measured by
+    `tools/hear.ts --score` and `--minute`: `tools/review/o79/sounds.md`.
 
 The events and what answers each, before and after, are in `tools/review/o19/` (`before.md`, `after.md`), with
 frame strips made by `tools/glance/strips.ts` from `tools/glance/events.tsv`.
@@ -976,7 +988,8 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    spent in the air, the shield coming up) is kept as long as the body keeps a jump (6 steps classic, 8 snappy); a jump pressed in a
    dash is made on the step it ends, and pressed in its last three steps on the ground (or with a jump in the air) ends it and jumps at
    once. The shield is held, and keeps itself. **Paused** by Escape or P, or the page going out of sight: the game stops, its sound is
-   held, the music stops, a card says so (Resume, To the map). No pause button in the touch bar yet: it has no room for one (ADR 0061).
+   held (since order 79 the music and the bed go down over 0.3 s first, and Resume brings them back where they were), a card says so
+   (Resume, To the map). No pause button in the touch bar yet: it has no room for one (ADR 0061).
    **An error does not freeze the page**: the loop goes on, and a card offers the level again or the map.
 
 ## Jernhaugen, the maze

@@ -31,7 +31,8 @@ the silence between sounds, which no master gain fills (ADR 0061, lessons). Befo
 four falling notes are heard alone over the place. A broken step or a level's file that would not come: both go out. The page hidden or
 the sound switched off: everything goes down. The waiting encore (Loki asleep at his mark): its bed only, as before the band.
 
-**Under a card.** The card after a rune: the music under (`UNDER`, a quarter), the bed at half, while the card's climbing notes play; then
+**Under a card.** The story's opening card on the map: the theme as on the map (on a first visit the sound starts with the tap that
+takes the card away, so the theme is what comes with the map). The card after a rune: the music under (`UNDER`, a quarter), the bed at half, while the card's climbing notes play; then
 the map's theme takes over. A lost life: the music dips under for 1.6 s and comes back (the level does not restart its piece). The pause
 (order 78): held where it is (the bus goes down over 0.3 s, then the context is held; on Resume it comes up and goes on from there). A
 level starting, or the map again: its music from its beginning, coming up over 0.3 s, the one it left going down over 0.3 s.
@@ -42,9 +43,13 @@ Order 80 brings it back in the bosses' layer and, resolved, at the ending. The l
 
 - **The motif**: `D5 A5 G5 A5 F5 E5 D5` (quarter, dotted quarter, eighth, quarter | dotted quarter, eighth, half), D Dorian.
 
-**How loud.** The order of loudness is the game's sounds, then the music, then the bed. Measured in `o79/sounds.md`: the music and the
-bed sit well under an effect's peak (by how much at a stomp and a coin is there), a minute of play comes up toward the handheld range,
-and nothing reaches -1 dBFS in any worst case with the music and the bed under it (`tools/hear.ts --check`).
+**How loud.** The order of loudness is the game's sounds, then the music, then the bed. The game's sounds are short and quiet for their
+peaks (a stomp's loudest 50 ms is about -25 LUFS on one channel), so the music sits 4 dB under its pieces as written (`MUSIC` in
+`game/score/heard.ts`), where a stomp and a coin stand a few LU over it while they sound, and the beds sit under the music. That
+leaves a minute of play under the handheld -18 to -16 LUFS the order aimed at (`o79/sounds.md` has both numbers against the one
+level): the two aims meet only with the effects louder, which the limiter's worst case does not allow at ADR 0061's level, or with the
+music ducked under them; both are left to a later order. Nothing reaches -1 dBFS in any worst case with the music and the bed under
+it (`tools/hear.ts --check`).
 
 **Time.** The score keeps time by the audio clock, scheduled half a second ahead, not by the game's steps: order 78's hold (3 or 4
 steps on a stomp or a hit) stops the game and not the music, and stays on while it plays. The encore's tune keeps its own clock (the
@@ -77,6 +82,7 @@ front page and the maze have no bus.
 - The score alone: the line `const tuned = scored?.(...)` in `main.ts` back to `sfx` (the encore's tune straight to the synth again).
 - A level's bed: its `bed:` line out of its definition; all beds: `bed` read as undefined in `heard.ts`.
 - The map's theme or line 1's piece: `pieceOf` returning null for it (`game/score/heard.ts`).
+- The music's level: `MUSIC` in `heard.ts` (4 dB under the pieces as written; 1 is as written).
 - The pause's fade before the hold: `hush` null in the kit's `hold` (it holds at once, as order 78 did).
 
 ## Not chosen

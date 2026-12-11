@@ -69,9 +69,9 @@ export const MAP: Piece = {
   bpm: 72,
   mode: D_DORIAN,
   voices: {
-    melody: soft(0.065),
-    whistle: whistle(0.03),
-    bow: bow(0.022, 1600),
+    melody: soft(0.041),
+    whistle: whistle(0.027),
+    bow: bow(0.028, 1600),
     pluck: pluck(0.05, 0.9),
     drone: drone(0.02, 650),
     open: drone(0.02, 1300)

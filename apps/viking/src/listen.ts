@@ -34,14 +34,15 @@ export const ITEMS: readonly Item[] = [
   { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } }
 ];
 
-export const WORDS: Record<Lang, { title: string; intro: string; play: string; stop: string; close: string; muted: string }> = {
+export const WORDS: Record<Lang, { title: string; intro: string; play: string; stop: string; close: string; muted: string; sound: string }> = {
   nb: {
     title: "Lytt",
     intro: "Musikken og stedenes lyder i spillet, én om gangen, så høyt som i spillet. Skru på lyden og trykk Spill.",
     play: "Spill",
     stop: "Stopp",
     close: "Lukk",
-    muted: "Lyden er av: skru den på med høyttalerknappen øverst."
+    muted: "Lyden er av: skru den på med knappen over.",
+    sound: "Lyd av / på"
   },
   en: {
     title: "Listen",
@@ -49,7 +50,8 @@ export const WORDS: Record<Lang, { title: string; intro: string; play: string; s
     play: "Play",
     stop: "Stop",
     close: "Close",
-    muted: "The sound is off: turn it on with the speaker button at the top."
+    muted: "The sound is off: turn it on with the button above.",
+    sound: "Sound off / on"
   }
 };
 
@@ -66,11 +68,13 @@ function stop(words: (typeof WORDS)[Lang]) {
   hush.on = false;
 }
 
-async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)[Lang], note: HTMLElement) {
+async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)[Lang], note: HTMLElement, again = false): Promise<void> {
   stop(words);
   const sfx = given;
   const bus = sfx?.bus;
   note.textContent = "";
+  // The first press is what starts the sound (the kit's unlock, on the same event): once more a moment later.
+  if (!again && (!bus || bus.now === null)) return void setTimeout(() => void play(item, button, words, note, true), 80);
   if (!sfx || !bus || bus.now === null) return void (note.textContent = "…");
   if (sfx.muted) return void (note.textContent = words.muted);
   hush.on = true;
@@ -115,6 +119,8 @@ export function listen(lang: Lang = browserLang()) {
   const intro = panel.appendChild(document.createElement("p"));
   intro.textContent = words.intro;
   intro.style.cssText = "margin:0 0 8px";
+  // The page's own sound switch (the header's, under this panel), pressed from here: not a switch of its own.
+  const sound = panel.appendChild(document.createElement("button"));
   const note = panel.appendChild(document.createElement("p"));
   note.setAttribute("role", "status");
   note.style.cssText = "margin:0 0 12px;min-height:1.4em;color:#ffd34d";
@@ -127,6 +133,14 @@ export function listen(lang: Lang = browserLang()) {
     b.style.cssText = "min-width:88px;min-height:44px;font:inherit;border:2px solid #f2efe6;border-radius:6px;background:#26324a;color:#f2efe6";
     return b;
   };
+  sound.type = "button";
+  sound.textContent = words.sound;
+  sound.style.cssText = "min-height:44px;font:inherit;border:2px solid #f2efe6;border-radius:6px;background:#26324a;color:#f2efe6;padding:0 12px;margin:0 0 4px";
+  sound.addEventListener("click", () => {
+    document.getElementById("mute")?.click();
+    if (given?.muted) stop(words);
+    note.textContent = given?.muted ? words.muted : "";
+  });
   for (const item of ITEMS) {
     const li = list.appendChild(document.createElement("li"));
     li.style.cssText = "display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #2c3446";

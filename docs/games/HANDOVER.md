@@ -2091,6 +2091,29 @@ after in `apps/viking/tools/review/o78/`). It changes how the game sounds and an
 - **Not done**: a pause button in the touch bar (no room: ADR 0061). **Unplayed and unheard**: everything here wants a person with a
   phone and sound on (`o78/after.md`, "For Lars").
 
+## Order 79: a theme, and the sound of places
+
+Order 79 (`orders/79-a-theme-and-the-sound-of-places.md`; ADR 0062; round B's first half by the aspect map, ADR 0060; before and after
+in `apps/viking/tools/review/o79/`). It changes how the game sounds, nothing else. What to know:
+- **The plan is ADR 0062**: where music plays and where silence is meant, scene by scene (the map the theme, every level line 1's piece
+  until order 80 gives line 2 its own, the bosses' layer and the ending order 80's, the encore its glam tune, the maze silent), how
+  the music sits under a card, the order of loudness (effects, music, bed) and the motif the tests hold.
+- **The kit's music bus** (`packages/pixelkit/src/sfx.ts`: `Bus`, `Layer`, `Part`, `FADE`; opt-in by `music` in `SfxOptions`, the viking
+  page's `SFX_OPTS` only; the front page and the maze have none): layers of their own gain that only move by linear ramps (0.3 s),
+  ended by a fade that stops what still sounds; held tones (`"h"`) and noise swells (`"s"`) besides the voices' `"t"` and `"n"`; a
+  looped noise floor (`floor`). Muted, nothing is scheduled. The pause brings the bus down over `FADE` before it holds the context.
+- **The score** (`apps/viking/src/game/score/`, a chunk of its own fetched as the page starts): `notes.ts` (bars as strings of note
+  names, `-` held, `.` rest, `~` a mordent; `notesOf` makes a loop of notes), `voices.ts` (the timbres and their registers),
+  `theme.ts` (the theme, its motif and the map's arrangement), `line1.ts` (line 1's piece), `beds.ts` (eight beds; a level names its
+  own in `bed`, `levels/types.ts`), `heard.ts` (the player: asked once a frame from `render` in `main.ts`, on the audio clock, half a
+  second ahead; what a card, a lost life, the maze and a hidden page do to it). The encore's tune is given the score's sound, through
+  a layer of the bus. `score.test.ts` holds the notes (mode, loops, seams, registers, the motif against the ADR) and the player.
+- **`?listen`** (`src/listen.ts`, its own chunk, fetched only then): a plain list to play and stop each piece, bed and both together,
+  through the real bus; the game's own score is silent while it plays. For Lars: `docs/games/handbook/for-lars.md`, "The music".
+- **Measured, not heard** (`tools/hear.ts --score`, `--minute` with the score, `--check` with the music and the bed under every worst
+  window; `tools/hear/score.ts` drives the page's player on a stepped clock): `o79/sounds.md`. Nobody has heard a note: the Pi plays
+  nothing. Undo all of it in one line: `music: false` in `SFX_OPTS`.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

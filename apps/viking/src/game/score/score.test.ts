@@ -4,7 +4,7 @@ import type { Bus, Layer, Part, Sfx } from "@larshansen/pixelkit/sfx";
 import { ENCORE_STOP, LINE } from "../../levels/index";
 import { ITEMS, WORDS } from "../../listen";
 import { BEDS, bedLoop, type BedKind } from "./beds";
-import { AHEAD, BED_UNDER, UNDER, heard, loopOf, pieceOf, schedule, start, type Heard, type Seen } from "./heard";
+import { AHEAD, BED_UNDER, MUSIC, UNDER, heard, loopOf, pieceOf, schedule, start, type Heard, type Seen } from "./heard";
 import { LINE1 } from "./line1";
 import { D_DORIAN, namesOf, notesOf, soundsFor, type Loop, type Note, type Piece } from "./notes";
 import { MAP, MOTIF, REGISTERS, THEME } from "./theme";
@@ -194,30 +194,30 @@ describe("the player (order 79, G13)", () => {
     heard(sfx, map, playing);
     expect(made.length).toBe(1);
     expect(made[0].start).toBe(0);
-    expect(made[0].moves).toEqual([[0, 1]]);
+    expect(made[0].moves).toEqual([[0, MUSIC]]);
     const langkaia = level("langkaia", "harbour");
     bus.now = 2;
     heard(sfx, langkaia, playing);
     expect(made[0].ended).toBe(true);
     // The level's music and its bed: each from nothing, the bed with its floors.
     expect(made.slice(1).map((l) => [l.start, l.moves, l.floors])).toEqual([
-      [0, [[0, 1]], 0],
+      [0, [[0, MUSIC]], 0],
       [0, [[0, 1]], 2]
     ]);
     // The card after a rune: the music under, the bed at half; Game over: the music out, the bed under; nothing ends.
     heard(sfx, langkaia, { ...playing, finished: true, card: "clear" });
-    expect([made[1].level, made[2].level]).toEqual([UNDER, BED_UNDER]);
+    expect([made[1].level, made[2].level]).toEqual([UNDER * MUSIC, BED_UNDER]);
     heard(sfx, langkaia, { ...playing, finished: true, card: "over" });
     expect([made[1].level, made[2].level, made[1].ended]).toEqual([0, BED_UNDER, false]);
     // A lost life: a dip under, and back.
     heard(sfx, langkaia, playing);
-    expect(made[1].level).toBe(1);
+    expect(made[1].level).toBe(MUSIC);
     langkaia.play.lives = 2;
     heard(sfx, langkaia, playing);
-    expect(made[1].level).toBe(UNDER);
+    expect(made[1].level).toBe(UNDER * MUSIC);
     bus.now = 10;
     heard(sfx, langkaia, playing);
-    expect(made[1].level).toBe(1);
+    expect(made[1].level).toBe(MUSIC);
     // Going into the mound: both go down and end.
     heard(sfx, langkaia, { ...playing, mode: "away" });
     expect([made[1].ended, made[2].ended]).toEqual([true, true]);

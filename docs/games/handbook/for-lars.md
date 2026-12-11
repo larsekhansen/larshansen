@@ -37,6 +37,37 @@ https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1296&y=264
 The rest of the page: what only you can answer, then the
 whole game a place at a time ("If you have an hour").
 
+## The music, with sound on (79)
+
+The game has music now, and a sound for every place
+(ADR 0062). Nobody has heard it: the Pi plays
+nothing. With the phone's sound on (not headphones
+first: as you would play), open
+https://larshansen.dev/viking/?listen
+Each thing has its own Play. Listen for:
+
+1. The theme (the map's): calm and a little proud,
+   or sad, or dull? Can you hum its first two bars
+   after hearing it twice?
+2. Line 1's music: something to walk Oslo to, or in
+   the way? Does it tire after three times round
+   (about four minutes)? Can you hear where it
+   starts again?
+3. The places' sounds, one by one: does the harbour
+   sound like sea, the river like a river, the
+   forest like a forest at night? Anything that
+   sounds like a fault (a hiss, a hum)?
+4. Line 1's music over each place: is the place
+   still heard under it, and the music over it?
+5. Loki's glam rock: as before, through the new bus.
+
+Then a level as you would play it, sound on:
+https://larshansen.dev/viking/?level=langkaia
+Are the jumps, stomps and coins clearly over the
+music? Too loud, too quiet, or right? Pause and
+resume: does it come back where it was? Undo: all of
+it is one line (`music: false`, ADR 0062).
+
 ## The page
 
 One page, for the game in your hand. Open
@@ -53,7 +84,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 77, 11 December). Nobody has
+by each order (last: 79, 11 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 What changed while you were away, place by place:

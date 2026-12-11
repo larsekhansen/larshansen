@@ -562,6 +562,8 @@ async function enterMaze() {
   state.mode = "away";
   state.fade = 1;
   state.alpha = 0;
+  // The mound is silent (ADR 0007): the score's music and bed go down now, not at the next frame (there may be none before it opens).
+  scored?.(sfx, scene, state);
   try {
     const [mod, words, rules] = await Promise.all([import("@larshansen/maze/scene"), import("@larshansen/maze/i18n"), import("@larshansen/maze/rules")]);
     const mt = words.strings(lang);

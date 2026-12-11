@@ -25,6 +25,11 @@ import { MAP } from "./theme";
 
 /** How far ahead of the audio clock it schedules, seconds. */
 export const AHEAD = 0.5;
+/**
+ * The music's level on the bus (the theme and line 1's piece; not the beds, not the encore's tune): 4 dB under the pieces as written, so
+ * the game's sounds stand clearly over it while they sound (`o79/sounds.md`). The one number to raise for a louder minute of play.
+ */
+export const MUSIC = 10 ** (-4 / 20);
 /** The music under the card after a rune, and in a dip after a lost life. */
 export const UNDER = 0.25;
 /** The bed under the card after a rune or Game over. */
@@ -80,8 +85,9 @@ export interface Playing {
 export function start(bus: Bus, id: "theme" | "line1" | BedKind, level: number, now: number): Playing | null {
   const layer = bus.layer(0);
   if (!layer) return null;
-  if (id !== "theme" && id !== "line1") for (const [type, hz, q, vol] of BEDS[id].floors) layer.floor(type, hz, q, vol * BEDS[id].level);
-  layer.fade(level);
+  const piece = id === "theme" || id === "line1";
+  if (!piece) for (const [type, hz, q, vol] of BEDS[id].floors) layer.floor(type, hz, q, vol * BEDS[id].level);
+  layer.fade(piece ? level * MUSIC : level);
   // A little after now, so its first notes are not late.
   const origin = now + 0.05;
   return { loop: loopOf(id), layer, origin, until: origin };
@@ -179,7 +185,7 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   // The music: started where it should sound and is not, faded where it should change, ended where it should go.
   if (!piece || (away && music)) (end(music), (music = null));
   else if (!music && want.music > 0) music = start(bus, piece, want.music, now);
-  else music?.layer.fade(want.music);
+  else music?.layer.fade(want.music * MUSIC);
   const kind = s.def.bed;
   if (!kind || (away && bed)) (end(bed), (bed = null));
   else if (!bed && want.bed > 0) bed = start(bus, kind, want.bed, now);
