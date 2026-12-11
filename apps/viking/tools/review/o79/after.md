@@ -62,7 +62,7 @@ folk fiddle's high fourth, the only note outside the mode, and only there.
 sawtooth through a lowpass at 650 Hz, a second's swell); bar 2 the pluck joins (a triangle with a quiet sine an octave up, decaying
 in 0.9 s; root, fifth, third, fifth in quarters, C4 to C5); bars 3 to 10 the theme in a soft voice (a triangle, a gentle 30 ms
 attack, D5 to D6) over the pluck and the drone. **The second time round** (bars 11 to 18) it changes three ways: the melody an octave
-up on a whistle (a sine, D6 to D7), a bowed counter-line where it was (a sawtooth through 1.6 kHz, half and whole notes from A5 to C6,
+up on a whistle (a sine, D6 to D7), a bowed counter-line where it was (a sawtooth through 1.6 kHz, half and whole notes between E5 and C6,
 moving against the tune), the pluck in eighths, and the drone opening up (its lowpass at 1.3 kHz: brighter, the same notes). Bars 19
 and 20 a coda of drone and pluck over G and then A minor, which leads back to the D minor the loop starts on; its last half bar is
 silent, so nothing sounds across the seam.
@@ -103,8 +103,8 @@ The line map has no bed: it is a diagram, and the theme is its place.
 
 | Measure | Result |
 |---|---|
-| `bun test`, four packages | KIT_TESTS |
-| `REACH=classic` | REACH_TESTS |
+| `bun test`, four packages | viking 735 pass (723 on main: +12, the score's and the hear test's), the kit 182 (177: +5, the bus), the maze 269, the front page 18; 0 fail |
+| `REACH=classic` | viking 735 pass, 0 fail (263 s) |
 | `tsc` | clean inside every app and package and from the root (`-p` each; TypeScript 5.9.3) |
 | `bun run build` | clean, every app (landing, portfolio, iron-maze, qr, viking) |
 | The first script | 57,835 to 57,925 bytes gzipped (+90: the score's hook and the bus's getter in `main.ts`), under 58,500 |
@@ -113,11 +113,11 @@ The line map has no bed: it is a diagram, and the theme is its place.
 | `apps/landing` | untouched (no file under it in the diff) |
 | Run files | RUNS |
 | The maze's runs and ghosts | MAZE |
-| Order 51's walk | WALK |
+| Order 51's walk | 380 of 380 pictures byte-identical with order 78's walk (every level every 22 columns at 390 x 844, by day and under its own sky), from the branch's build |
 | `LEVELS.html` | LEVELS |
 | `hear.ts --check` | none at -1 dBFS; the highest the encore's tune with its loudest effects over the lake, -1.6 dBFS (as before); each level over its music and bed: `sounds.md` |
 | Voices at once | the theme 13 sources, line 1's piece 12, with a bed 15, a minute of play with everything 19 at most |
-| The viking suite's time | SUITE |
+| The viking suite's time | origin/main 247.1 and 248.5 s, the branch 251.2 and 253.6 s, run in turn in the same quarter hour: +4.6 s (the worst cases now with the music under them, 8.5 s alone) |
 
 ## Every undo, in one line
 
