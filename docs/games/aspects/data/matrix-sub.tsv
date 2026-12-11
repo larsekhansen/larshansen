@@ -1,0 +1,230 @@
+id	name	holistic	specific	HOL-ADAMS	HOL-CEGE	HOL-CONSALVO	HOL-COSTIKYAN	HOL-DDE	HOL-FEDEROFF	HOL-FERNANDEZ	HOL-FULLERTON	HOL-GAMEFLOW	HOL-GEQ	HOL-GOP	HOL-HEP	HOL-HODENT	HOL-JARVINEN	HOL-KOEFFEL	HOL-KORHONEN	HOL-KOSTER	HOL-LAZZARO	HOL-LIBRANDE	HOL-MALONE	HOL-MDA	HOL-PATTERNS	HOL-PENS	HOL-PINELLE	HOL-PLAY	HOL-POLISH	HOL-PXI	HOL-ROGERS	HOL-RUBRIC	HOL-RULES	HOL-RYAN	HOL-SCHELL	FEEL-BALDAUF	FEEL-CELESTE	FEEL-FRAMEDATA	FEEL-HAIGH	FEEL-HAPTIC	FEEL-HICKS	FEEL-HIG	FEEL-HOOBER	FEEL-JUICE	FEEL-KEREN	FEEL-LATENCY	FEEL-NESKY	FEEL-PICHLMAIR	FEEL-PITTMAN	FEEL-PLATTK	FEEL-SAKURAI	FEEL-SHAKE	FEEL-STOUT	FEEL-SWINK	FEEL-THORSON	HOL-BARTLE	HOL-BROWN	HOL-CHEN	HOL-FLOW	HOL-JENNETT	HOL-QUANTIC	HOL-SCI	HOL-YEE	LOOK-AZZI	LOOK-BTH	LOOK-COOPER	LOOK-CSCRIPT	LOOK-CV95	LOOK-GESTALT	LOOK-GUIDB	LOOK-GURNEY	LOOK-HIG	LOOK-MEDEIROS	LOOK-NORMAN	LOOK-PARALLAX	LOOK-SILBER	LOOK-SILKSONG	LOOK-SLYNYRD	LOOK-STEAMDECK	LOOK-TF2	LOOK-TJ12	LOOK-WCAG	LOOK-WILLIAMS	LOOK-XAG	LOOK-YU	PLAY-ADAMS	PLAY-ASSIST	PLAY-BALANCE	PLAY-COOK	PLAY-DAVIES	PLAY-DDA	PLAY-FLOW	PLAY-FOURSTEP	PLAY-GUR	PLAY-HIWILLER	PLAY-JUUL	PLAY-MARIO11	PLAY-RHYTHM	PLAY-RITE	PLAY-SCW	PLAY-SDT	PLAY-TAYLOR	PLAY-TOTTEN	PLAY-TUTORIALS	SOUND-ADAPTIVE	SOUND-BRIDGETT	SOUND-CARSON	SOUND-CHANDLER	SOUND-COLLINS	SOUND-DORMANN	SOUND-DORMANNPAT	SOUND-EDWARDS	SOUND-FARNELL	SOUND-HOCKING	SOUND-IEZA	SOUND-IGDALOC	SOUND-JENKINS	SOUND-JORGENSEN	SOUND-LOUD	SOUND-MURCH	SOUND-OHAGAN	SOUND-SFXR	SOUND-SKCHIP	SOUND-SMITHWORCH	SOUND-STEVENS	SOUND-SUMMERS	SOUND-WEBAUDIO	SOUND-WOLF	SOUND-ZZFX	TECH-APX	TECH-BUTT	TECH-CANVAS	TECH-CERT	TECH-CIPT	TECH-CRAZY	TECH-DECK	TECH-FIEDLER	TECH-GAG	TECH-GAMETEST	TECH-GPLAY	TECH-HIG	TECH-INP	TECH-LEWIS	TECH-NYSTROM	TECH-PACING	TECH-PHOTO	TECH-RAIL	TECH-SESSION	TECH-SILK	TECH-TRUELOVE	TECH-WCAG	TECH-WEBPLAT	TECH-XAG	TECH-YTP
+P1.1	Control scheme & mapping	3	3													1											1								0.5	1						1												1																																																																																																				
+P1.2	Keyboard & desktop play	0	1																																							1																																																																																																																
+P1.3	Touch controls: layout & reach	1	6															0.5																		1				1		1	1																																																																																															1													1			
+P1.4	Gamepad support	0	2																																							1																																																																																														0.5																		
+P1.5	Customisation & remapping	2	3						0.5																		1															1																																																																																								1								1																
+P1.6	Input reliability	0	1																																																																																																																												1																											
+P1.7	Prompts & discoverability	1	2		0.5																																					1																																																																																														0.5																		
+P1.8	Thumb anchoring & drift	0	0																																																																																																																																																							
+P1.9	Comfort over a session	0	0																																																																																																																																																							
+P2.1	Input-to-action latency	0	3																																											1								1																																																																																													1							
+P2.2	Loop order & input sampling	0	2																																																																																																																																						1							1										
+P2.3	Action priority & cancels	0	1																																																															0.5																																																																																								
+P2.4	Input buffering	0	2																																													1							1																																																																																																			
+P2.5	Timing consistency	1	2																								1																											1																																																																																			1																	
+P2.6	Platform & touch input latency	0	3																																											1																																																																																									1							1												
+P3.1	Ground movement	0	4																																		1											1		1				1																																																																																																				
+P3.2	Jump	0	5																																		1											1	1						1																																										1																																																									
+P3.3	Air control & momentum	0	2																																		1																		1																																																																																																			
+P3.4	Special moves & traversal	0	2																																		1																		1																																																																																																			
+P3.5	Timing forgiveness & safe recovery	0	4																																		1											1		1					1																																																																																																			
+P3.6	Collision & surfaces	1	2						0.5																																													1	1																																																																																																			
+P3.7	Expressiveness & skill ceiling	2	1								0.5																								1																			1																																																																																																				
+P3.8	Spatial forgiveness & intent assists	0	0																																																																																																																																																							
+P4.1	Player verbs against threats	3	2								1			1											1													1													1																																																																																																							
+P4.2	Hitboxes & fairness	0	2																																			1													1																																																																																																							
+P4.3	Damage, recovery & health	0	1																																																	0.5																																																																																																						
+P4.4	Enemy design & behaviour	5	1	1					0.5					1	1																1																						1																																																																																																					
+P4.5	Telegraphs & attack anatomy	0	2																																			1													1																																																																																																							
+P4.6	Boss design	1	1																												1																						1																																																																																																					
+P4.7	Encounter composition	0	0																																																																																																																																																							
+P5.1	Every action acknowledged	6	7			1						1			1	1																	1		1							1		1										1					1															0.5							1																																					0.5																																				
+P5.2	Impact	0	4																																													1			1	1		1																																																																																																				
+P5.3	Movement feedback	0	0																																																																																																																																																							
+P5.4	State feedback	2	1																								1			1																																			1																																																																																									
+P5.5	Proportion & restraint	2	3																										1						0.5						0.5			0.5										0.5																																																																																																				
+P5.6	Haptics	0	2																																					1		1																																																																																																																
+P6.1	Follow model	0	2																																										1							0.5																																																																																																						
+P6.2	Look-ahead & threat visibility	1	2																								1																		1									0.5																																																																																																				
+P6.3	Vertical behaviour	0	1																																										1																																																																																																													
+P6.4	Zones, cues & locks	0	1																																				1																																																																																																																			
+P6.5	Smoothness	0	4																																										1		1					1																																																																																					1																	
+P6.6	Field of view & on-screen scale	0	1																																																			0.5																																																																																																				
+P6.7	Camera vs interface	0	0																																																																																																																																																							
+S1.1	Core loop	7	2	1	1			0.5		1												1		0.5										1																																																							1							1																																																										
+S1.2	Mechanics set & depth	8	4			1				1				1			1							1	1								1		1																																																			0.5			1						1							0.5																																																				
+S1.3	Level rules & gimmicks	0	4																																																																																			1							1							1		1																																																				
+S1.4	Resources & economy	6	3	1		0.5	0.5				1														1										1																																																			1		0.5							0.5																																																											
+S1.5	Rules clarity & predictability	15	2		1		0.5		0.5	1	1			1	1		1								1		1	0.5		1			1	1	1																			0.5																																										1																																																										
+S1.6	Systemic interplay	5	2					0.5			1													0.5	1										1																																																			1																															0.5																																					
+S2.1	Layout & critical path	1	4																			1																											1					0.5																																1																	1																																																			
+S2.2	Rhythm, rests & intensity	2	6									0.5			1																																						1																																					1								1		1		1	0.5																																																			
+S2.3	Mechanic introduction & development	0	2																																																																																			1							1																																																													
+S2.4	Wayfinding & landmarks	0	3																																																																																							1												1	0.5																																																			
+S2.5	Optional paths & secrets	1	2																					1																																0.5																															0.5																																																																			
+S2.6	Spatial variety & set pieces	1	3																																0.5																																																										1									0.5	1																																																			
+S2.7	Checkpoints & respawn points	0	1																																																																																															1																																																								
+S2.8	Length & density	0	1																																																																																																			0.5																																																				
+S3.1	Difficulty curve	13	8	1							1	1	1			1				1			1	0.5	1			1		1	1				1																								1	0.5		1																								1	0.5	1				1								1																																																						
+S3.2	Fairness, spikes & failure ownership	4	3								1		0.5							0.5															1																				1																																			1						1																																																										
+S3.3	Cost of failure & retry	2	5												0.5																				1																			1																																			0.5							1														0.5																				1																								
+S3.4	Difficulty options & assists	1	10																								1																															1																													1				1	0.5				0.5																																		1								1											0.5		0.5		0.5	
+S3.6	Kinds of challenge	2	3									1																							1																										0.5																																		0.5			1																																																								
+S4.2	Pacing across the game	1	2																																0.5																																																																				0.5																																													1						
+S4.3	Novelty cadence	2	2									0.5			1																																																																										0.5				1																																																													
+S4.4	Content volume & value for time	1	0																													1																																																																																																																										
+S4.5	Downtime & waits	2	0									0.5							1																																																																																																																																							
+S4.7	Staging of key moments	0	0																																																																																																																																																							
+S5.1	First minute & time to fun	4	4									0.5			1	0.5												1																										1			1																																								1																																									0.5																
+S5.2	Teaching the controls	1	1																							1																																																																														1																																																		
+S5.3	Teaching mechanics in context	3	5									1								0.5								1																									1																																				1				1				1							1																																																		
+S5.4	Hints & help	4	2		0.5							1			1												1																																																																					1								1																																																		
+S5.5	Re-teaching & return	1	1													0.5																																																																																								1																																																		
+S5.6	Approachability	3	0													1												1							0.5																																																																																																																							
+S5.7	Order of lessons	0	0																																																																																																																																																							
+S6.1	Goals at every scale	10	1				1				1	1		1	0.5				0.5									1		1			1		1																								1																																																																																															
+S6.2	Rewards & collectibles	2	2																									0.5							1																					0.5							0.5																																																																																											
+S6.3	Ability progression	3	4									1								0.5						1																																			0.5																									1		1	1																																																																	
+S6.4	Completion & ending	1	1								0.5																																																		0.5																																																																																													
+S6.5	Replay value	3	1													0.5									0.5							1																																																							0.5																																																																			
+S7.1	Play with others	0	0																																																																																																																																																							
+S7.2	Sharing & showing	1	1									0.25												0.25									0.5																																																																				0.5																																																					
+S7.3	Belonging & community	0	0																																																																																																																																																							
+W1.1	Premise & stakes	1	1								1																																																																																																																					0.5																										
+W1.2	Structure & ending	3	0								1													1											0.5																																																																																																																							
+W1.3	Delivery	1	1																								1																																																																																										1																																					
+W1.4	Protagonist	4	1	1	0.25						1																				1				1																																																																												1																																											
+W1.5	Antagonists & others	4	0	1							1																				1				1																																																																																																																							
+W1.6	Ludonarrative fit	1	3																																1																			0.5																																																												1			1																																					
+W2.1	Setting identity	3	4								1						1																		1																																																																								1								1		1											1																										
+W2.2	Environmental storytelling & optional lore	0	3																																																																																																								1										1							1																														
+W2.3	World logic & consistency	1	1																														0.5																																																																																															1																										
+W2.5	Living world	0	1																																																																																																																									0.5																														
+W3.1	Tone & consistency	0	1																																																																																																													1																																										
+W3.2	Humour	0	2																																																																																																											1	1																																											
+W3.3	Writing quality	0	2																																																																																																																						0.5																	0.5																
+W3.4	Voice in every language	0	1																																																																																																																						1																																	
+W3.5	Emotional range & arc	1	2																							1																																																																																				0.5					1																																							
+V1.1	Style definition & its upkeep	0	1																																																																										1																																																																													
+V1.2	Coherence across assets	1	3																										0.5																																				1		1							1																																																																																
+V1.3	Colour script	0	1																																																																1																																																																																							
+V1.4	Shape language & silhouettes	0	2																																																																													1	1																																																																									
+V1.5	Originality & memorability	0	0																																																																																																																																																							
+V2.1	Grid integrity & scaling	0	4																																																													1		1							1																																																											1																						
+V2.2	Ramps, shading & materials	0	5																																																													1									1					1		1					1																																																																					
+V2.3	Lines & clusters	0	3																																																													1									1												1																																																																					
+V2.4	Detail density & noise	0	2																																																													1														1																																																																												
+V2.5	Character & creature sprites	0	4																																																																									1		0.5			1				1																																																																					
+V2.6	Environment & props	1	2			0.5																																																																								0.5							1																																																																					
+V2.7	Motion on the pixel grid	0	0																																																																																																																																																							
+V3.1	Value structure	0	3																																																																				1									1	1																																																																									
+V3.2	Palette harmony	0	4																																																													1							1							1							1																																																																					
+V3.3	Lighting	0	2																																																																				1									1																																																																										
+V3.4	Atmosphere	0	1																																																																				1																																																																																			
+V3.5	Mood per place	0	1																																																																1																																																																																							
+V4.1	Figure-ground separation	1	4												1																																																						1											1	1																																																	1																								
+V4.2	Role coding	2	5												1	1																																																					1					1						1					1																																																					1																
+V4.3	Silhouettes at screen size	0	4																																																													1									1			1				1																																																																										
+V4.4	Noise in the play space	2	3									0.5				1																																																					1						1					1																																																																										
+V4.5	Readability in motion	0	2																																																															1			0.5																																																																																					
+V5.1	Layers & speeds	0	5																																																																	1	0.5				1		1		1																																																																													
+V5.2	Atmospheric perspective	0	4																																																																	1			1		1		1																																																																															
+V5.3	Foreground layers & focus	0	2																																																																	1							1																																																																															
+V5.5	Parallax quality	0	1																																																																	1																																																																																						
+V5.6	Other depth cues	0	2																																																																	1							1																																																																															
+V6.1	Hero animation set	0	6																																																															1							1			0.5	1	0.5					0.5																																																																							
+V6.2	Animation principles	0	5																																																													1		0.5							1								1		1																																																																							
+V6.3	Transitions & blending	0	1																																																															1																																																																																								
+V6.4	Enemy & boss animation	0	2																																																															1							1																																																																																	
+V6.5	Secondary motion	0	1																																																																														1																																																																									
+V6.6	Visual effects	0	3																																						1																																1	0.5																																																																																
+V6.7	Environmental & ambient animation	0	2																																																																						1		1																																																																															
+A1.1	Coverage	0	2																																																																																																																1											0.5																												
+A1.2	Composition & identity	0	5																																																																																																						1				0.5														1			0.5			0.5																									
+A1.3	Variety	0	1																																																																																																						1																																																	
+A1.4	Adaptivity	0	4																																																																																																						1				1						1								1																															
+A1.5	Transitions & loops	0	2																																																																																																						1																								0.5																									
+A1.6	Fit with art and theme	0	3																																																																																																										0.5									0.5								0.5																												
+A2.1	Event coverage	1	4												1																																																																																										1				0.5						1			0.5																																				
+A2.2	Quality, character & sonic palette	0	4																																																																																																														1					0.5				1							1																									
+A2.3	Variation	0	6																																																			0.5																																																							0.5				1									1			1				1																									
+A2.4	Ambience & soundscapes	0	3																																																																																																																1			0.5							1																													
+A2.5	Voice & vocalisation	0	0																																																																																																																																																							
+A2.6	Interface sounds	0	2																																																																																																										0.5						1																																							
+A2.7	Sound as information	0	0																																																																																																																																																							
+A3.1	Mix balance, priority & voice budget	0	5																																																																																																							0.5			1											1			1		1																													
+A3.2	Loudness & dynamics	0	1																																																																																																																				1																																			
+A3.3	Sync & latency	0	0																																																																																																																																																							
+A3.4	Spatialisation	0	3																																																																																																																1			0.5							1																													
+A3.5	Audio controls	2	0																1								1																																																																																																																															
+A3.6	Platform audio behaviour	0	1																																																																																																																												1																											
+A3.7	Phone speaker fit	0	0																																																																																																																																																							
+I1.1	HUD content	2	2									1															1																																						1					0.5																																																																																				
+I1.2	HUD placement	0	4																																																														1					0.5																																																												1											1													
+I1.3	In-world information	2	3													1																			0.5																														1									1										1																																																																						
+I1.4	Typography	0	5																																																														1							0.5							1					1																																														0.5																								
+I1.5	Legibility & contrast	0	7																																																																					0.5							1			1		1																																																				1		1													1			
+I1.6	Iconography	1	2																								1															1																												0.5																																																																																				
+I1.7	Interface coherence	0	0																																																																																																																																																							
+I2.1	Entry & title	0	1																																																																																																																																					0.5																		
+I2.2	Map & level select	0	0																																																																																																																																																							
+I2.3	Screens between play	0	0																																																																																																																																																							
+I2.4	Pause, restart & quit	2	4						1						1																																																																																																																						0.5								1										1			0.5
+I2.5	Navigation & taps to play	0	2																																																																																																																																							1		1														
+I2.6	Transitions & loading presentation	0	0																																																																																																																																																							
+I2.7	Error states	0	1																																																																																																																																					0.5																		
+T1.1	Frame rate & budget	0	8																																																																																																																																	1				1	1					1		0.5			1		0.5					1
+T1.2	Frame pacing	0	3																																																																																																																																						1							1	1									
+T1.3	Hitches & allocation	0	2																																																																																																																																	1								1														
+T1.4	Startup & time to interactive	0	4																																																																																																																																				1						1						1							1
+T1.5	Footprint & caching	0	2																																																																																																																																				1																			1
+T1.6	Battery & heat	0	2																																																																																																																																									1												1		
+T1.7	Measurement & budgets	0	0																																																																																																																																																							
+T1.8	Scaling to weak devices	0	0																																																																																																																																																							
+T2.1	Compatibility	0	2																																																																																																																																				1				1															
+T2.2	Orientation & resize	0	2																																																																																																																																																				1	1		
+T2.3	Safe areas & browser chrome	0	4																																							1																																																																																													1						1											1		
+T2.4	Fullscreen & installed modes	0	1																																																																																																																																																					1		
+T2.5	Interruptions & lifecycle	1	8																1																																																																																																												1						0.5		1					1	1								0.5			1		0.5
+T2.6	Display & scaling	0	1																																																																																																																																	1																						
+T2.7	Privacy, fairness & licensing	0	0								0.25																							0.25																																																																																																																								
+T3.1	Persistence	3	5						1			0.5			1																																																																																																																			1			0.5								1							1						1
+T3.2	Resume after interruption	1	3																1																																																																																																																									1								1				1		
+T3.3	Session fit	2	1										0.25				0.25		1					0.25											0.5																																																																																																																	1						
+T3.4	Progress view & reset	1	0																																1																																																																																																																							
+T3.5	Save versioning	0	0																																																																																																																																																							
+T4.1	Crashes & softlocks	0	5																																																																																																																																		0.5							1			1	0.5										1
+T4.2	Collision & physics defects	0	1																																																																																																																																												1											
+T4.3	Visual defects	0	1																																																																																																																																												1											
+T4.4	Audio defects	0	2																																																																																																																																0.5												1											
+T4.5	Text defects	0	1																																																																																																									1																																														
+T4.6	Automated checks	0	2																																																																																																																																0.5								1															
+T4.7	Bug intake & triage	0	3																																																																																																																																								1										0.5	0.5				
+T4.8	Error containment & recovery	0	0																																																																																																																																																							
+T4.9	Release discipline & regressions	0	0																																																																																																																																																							
+X1.1	Motor	0	5																																								1																																																																																							1								1													1		0.5	
+X1.2	Vision	0	7																																																																																	0.5																																														1						1		1		1											1		0.5	
+X1.3	Hearing & second channel	1	3																1																																																																																																															1								1															0.5	
+X1.4	Cognition	1	3													1																																																																																																																		1								0.5													0.5			
+X1.5	Photosensitivity & motion	0	3																																																																																																																																							1								1					1			
+X1.7	Settings & access information	1	3																								1																																																																																																															1			1								0.5					
+X1.8	Hearing safety	0	0																																																																																																																																																							
+X2.1	Coverage & switching	0	2																																																																																																									0.5													1																																	
+X2.2	Translation quality & parity	0	2																																																																																																																	1					1																																	
+X2.3	Text fit	0	2																																																																																																									1								1																																						
+X2.4	Characters & fonts	0	2																																																																																	1																																1																																						
+X2.5	Cultural adaptation & outsiders	2	6							0.5																							0.5																																																																															1				1	1				1					0.5		0.5																										
+X2.6	Formats	0	0																																																																																																																																																							
+X2.7	Real people, politics & content risk	0	0																																																																																																																																																							
+Q1.1	Experience goals & pillars	5	0								1													0.5							1			1	1																																																																																																																							
+Q1.2	Cross-aspect consistency	7	0								0.5				1							0.5		0.5					1	0.5					1																																																																																																																							
+Q1.3	Identity & hook	6	0	1						0.5										0.25											1		0.5	1	0.5																																																																																																																							
+Q1.4	First impression & presentation	7	0	0.5								0.5				0.5												1				0.5	0.5		0.5																																																																																																																							
+Q1.5	Scope & finish	3	0																			0.5							1						0.5																																																																																																																							
+Q1.6	Audience & context of play	1	0	0.5				0.25			0.25						0.25																		0.25																																																																																																																							
+Q2.1	Competence & mastery	10	3									1	1			1				1	1			0.5	1	1				1					1																										0.5																																								1	0.5																																																				
+Q2.2	Autonomy, agency & ownership	10	4		0.5		1					1			0.5	1							1	0.25		1				1			0.5		1																								1		0.5																																		1						1																																																					
+Q2.3	Absorption: immersion, flow & presence	14	10						0.5		0.5	1	1			1				0.5	1		1	0.5	1	1				1			0.5		1																						1	1	1	1	0.5	1	0.5																												1	1																										0.5																																				
+Q2.4	Curiosity & discovery	8	4					0.25								1					1		1	1		0.5		0.5		1					1																					0.5					0.5		0.5																																						1																																																					
+Q2.5	Tension	8	5				1				1		1			1					1		1	0.5									0.5																											1	0.5																													1						1						0.5																																																				
+Q2.6	Delight	5	0										0.5			1					0.5												1		1																																																																																																																							
+Q2.7	Meaning & value	1	0				0.5													0.25	0.25									0.25																													0.25																																																																																															
+Q2.8	Release, rest & relaxation	0	0																		0.25			0.25																																																																																																																																		
+Q2.9	After-play feeling	0	0										0.25																																																																																																																																													
+Q3.1	Human playtests on target devices	7	3			0.5				0.5	1		0.5			1															1				1																									0.25																																		1	1				1																																																							
+Q3.2	Measured play: telemetry and simulated players	1	2																					0.5																																																																1						1																																																												
+Q3.3	Player feedback loop	1	2								1																																																																																								1																																							1																
+Q3.4	Polish passes	7	5	0.5							1					1								0.5					1		1			0.25	1																															0.5																												1					1							0.5																																															0.5	
+Q3.5	Tools for iteration	4	2	0.5							1																		1		0.5				0.25																																																																			0.5	0.5																																																			
+Q3.6	Design record	0	0																																																																																																																																																							

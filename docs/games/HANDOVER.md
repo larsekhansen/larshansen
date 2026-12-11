@@ -21,6 +21,7 @@ change it in the same commit.
 | The plan for line 2 (six more levels, VIKING) | [`PLAN-LINE-2.md`](PLAN-LINE-2.md) |
 | The levels as built, with a screenshot of each | [`LEVELS.html`](LEVELS.html) (see the note below) |
 | What the planner knew: what Lars said and chose, what is next, how to run a round, lessons, resources | [`handbook/`](handbook/README.md) |
+| Where the game lags, aspect by aspect, against Silksong; what to work on next | [`aspects/`](aspects/README.md) (ADR 0060) |
 | Hosting and deploy | [`../../infra/README.md`](../../infra/README.md), [`../../CLAUDE.md`](../../CLAUDE.md) |
 
 **About `LEVELS.html`.** It began as the plan (13 November) and was rewritten on 14 November to
@@ -30,6 +31,22 @@ The plan's hand-drawn sketches are in the file's git history. Its numbers (colum
 enemies, skilling, flags, benches) are written into the page's FACTS block by
 `bun tools/facts.ts` in `apps/viking`: run it when a level changes. The words are by hand. The same
 page is published as a private artifact on Lars's claude.ai account.
+
+## Polish by aspects (since 11 December 2026)
+
+Lars asked on 11 December for the game to be made polished on purpose, with Hollow Knight: Silksong as the bar, by first mapping
+"aspects of a game" from established frameworks and finding where Vikingfjorden lags. The map is [`aspects/`](aspects/README.md):
+36 aspects and 229 sub-aspects built from 146 frameworks, each with what excellent looks like and a rubric; the game scored on every
+one with evidence, challenged by a red team; 103 gaps ranked. ADR 0060 makes it the way work is chosen.
+
+- **Choose work from it.** Lars's own requests first; then the ranked gaps, impact over effort (the README groups them into rounds:
+  heard and felt, the score, depth). A drawing round is measured against the look aspects (depth, a colour script, the hero's
+  readability upright, animation), not "the plainest thing next".
+- **Keep it true.** A round that changes an aspect says so in its hand-back with evidence; the lead moves the score in
+  `aspects/state.md` and the README's table and re-ranks. The model changes only by a record amending ADR 0060.
+- **What it found, short.** Drawing solid (nothing under 2.5); sound the weakest part (music 1, the mix 1.5: music in one scene of
+  seventeen, audio unlocked only on pointerdown so an iPhone may stay silent); feel functional, not polished (no hold on the stomp,
+  the camera bobs with every jump, a dash swallows a jump); depth thin (2.5); nobody has watched anyone play (playtesting 1.5).
 
 ## What exists
 

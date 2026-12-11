@@ -1,0 +1,544 @@
+aspect	item_id	item	measure	priority	source	file
+P1.1	P1.1-1	Every action the game needs is reachable with a small, consistent set of inputs on each device.	count of inputs per device; same action on same input in every level	must	S18	p1-feel.md
+P1.1	P1.1-2	A context button states what it does now and is dimmed, not removed, when idle.	yes/no per context (door, bench, shield, duck)	should	S18	p1-feel.md
+P1.1	P1.1-3	No two verbs that must be used together share one thumb on touch.	list verb pairs used together and their thumbs	must	S19;S20	p1-feel.md
+P1.2	P1.2-1	Keyboard offers two or more key sets for move and jump.	count of alternative keys per action	should	S18	p1-feel.md
+P1.2	P1.2-2	Key repeat and focused buttons do not cause double actions or page scroll.	yes/no	must	S18	p1-feel.md
+P1.2	P1.2-3	The keys are named to the player when they matter.	where the help line appears and for how long	should	S18	p1-feel.md
+P1.3	P1.3-1	Every touch target is at least the platform's thumb size.	at least 44 x 44 pt (Apple) for frequent controls	must	S18	p1-feel.md
+P1.3	P1.3-2	Fingers are tracked independently: a second finger never cancels the first.	yes/no from the pad's logic	must	S20	p1-feel.md
+P1.3	P1.3-3	The pad is see-through and the camera keeps the hero and the ground ahead clear of it.	yes/no; tiles kept clear	must	S18	p1-feel.md
+P1.3	P1.3-4	A pressed control shows a visible pressed state at once.	yes/no; delay in frames	must	S18	p1-feel.md
+P1.3	P1.3-5	The movement control tolerates thumb drift: it follows the thumb or forgives sliding off.	yes/no; slack in px	must	S19;S20;S18	p1-feel.md
+P1.4	P1.4-1	A connected gamepad plays the whole game with a standard mapping.	yes/no; mapping listed	should	S18	p1-feel.md
+P1.4	P1.4-2	Connecting and disconnecting a pad mid-play never leaves a stuck input.	yes/no	should	S18	p1-feel.md
+P1.4	P1.4-3	Prompts show the connected pad's own glyphs.	yes/no	nice	S18	p1-feel.md
+P1.5	P1.5-1	Keys can be rebound.	yes/no	should	S18	p1-feel.md
+P1.5	P1.5-2	Touch controls can be moved, resized or mirrored for left-handed play.	yes/no	should	S18;S32	p1-feel.md
+P1.5	P1.5-3	The player can tune how sharp the body feels.	yes/no; options offered	nice	S11	p1-feel.md
+P1.6	P1.6-1	Focus loss, page hiding and rotation release every held input.	yes/no per event	must	S18	p1-feel.md
+P1.6	P1.6-2	Pointer cancel, lost capture and sliding off a control release cleanly.	yes/no	must	S20	p1-feel.md
+P1.6	P1.6-3	A tap shorter than one physics step still counts.	yes/no	should	S08	p1-feel.md
+P1.7	P1.7-1	On touch the words on controls and notes are the pad's own, never key names.	yes/no	must	S18	p1-feel.md
+P1.7	P1.7-2	The prompt set switches with the device actually in use (touch, keys, pad).	yes/no; hybrid devices handled	should	S18	p1-feel.md
+P2.1	P2.1-1	A press changes the body's state within one physics step.	steps from event to first changed number	must	S21	p1-feel.md
+P2.1	P2.1-2	The first drawn frame shows the response at once, not one step late.	frames; interpolation lag in ms	should	S21;S22	p1-feel.md
+P2.1	P2.1-3	End-to-end latency from finger to light has been measured on a real phone.	yes/no; ms	should	S22	p1-feel.md
+P2.2	P2.2-1	Input is sampled at the start of the step, before the simulation.	yes/no from the loop	must	S02	p1-feel.md
+P2.2	P2.2-2	The simulation runs at a fixed step with an accumulator; drawing interpolates.	yes/no; step rate	must	S02	p1-feel.md
+P2.2	P2.2-3	A press between two steps is latched and not lost.	yes/no	must	S08	p1-feel.md
+P2.2	P2.2-4	A long frame cannot cause a spiral of steps.	max steps per frame; time clamp	should	S02	p1-feel.md
+P2.3	P2.3-1	Animation never blocks control unless designed to; each designed lock is short.	list of locks with duration in steps	must	S02	p1-feel.md
+P2.3	P2.3-2	It is clear which actions interrupt which (dash, shield, jump, hurt).	table of cancels	should	S15	p1-feel.md
+P2.4	P2.4-1	A jump pressed shortly before landing is kept and taken.	window in steps at 60 Hz; Celeste coyote 0.1 s as a benchmark for the sibling window	must	S08;S09	p1-feel.md
+P2.4	P2.4-2	Other actions (dash, shield, enter) are buffered too.	yes/no; windows	should	S08	p1-feel.md
+P2.4	P2.4-3	A jump pressed during a held moment (door, respawn, dash) is kept.	yes/no per moment	should	S08	p1-feel.md
+P2.5	P2.5-1	The same input gives the same arc at 60, 90 and 120 Hz screens.	yes/no; verified on a device	must	S02	p1-feel.md
+P2.5	P2.5-2	The camera and effects use elapsed time, not frame counts.	yes/no	should	S12	p1-feel.md
+P2.5	P2.5-3	A slow frame gives a slow game, not a changed jump.	yes/no	should	S02	p1-feel.md
+P2.6	P2.6-1	Touch controls act on pointer-down, not on click.	yes/no	must	S21	p1-feel.md
+P2.6	P2.6-2	The page suppresses double-tap zoom, long-press and scrolling over the play area.	yes/no; CSS touch-action	must	S18	p1-feel.md
+P2.6	P2.6-3	The first press's sound is not lost to audio unlocking.	yes/no	should	S02	p1-feel.md
+P3.1	P3.1-1	The body reaches full speed, stops and turns in a few steps.	steps to full run / to stop / to turn at 60 Hz	must	S09	p1-feel.md
+P3.1	P3.1-2	Ground speed is graded (analog or by hold time), not only on or off.	yes/no	should	S09;S20	p1-feel.md
+P3.1	P3.1-3	The skid, start and stop are shown in the pose and in dust.	yes/no	should	S05	p1-feel.md
+P3.1	P3.1-4	Top speed relative to body width and to screen width is in a good range.	body widths per second; screen crossing time; Celeste about 90 px/s with 8 px body	nice	S09	p1-feel.md
+P3.2	P3.2-1	Releasing jump early gives a shorter jump.	yes/no; shortest hop in px	must	S09	p1-feel.md
+P3.2	P3.2-2	Falling is faster than rising and capped.	gravity ratio; max fall	must	S10	p1-feel.md
+P3.2	P3.2-3	Gravity eases at the apex so the player can aim a landing.	yes/no; Celeste halves under 40 px/s	should	S08;S09;S10	p1-feel.md
+P3.2	P3.2-4	Landing has a short visible cost or cue, without losing control.	yes/no	should	S05	p1-feel.md
+P3.3	P3.3-1	Steering in the air is strong enough to correct a jump.	air accel vs ground accel; Celeste 0.65	must	S09	p1-feel.md
+P3.3	P3.3-2	Speed from carriers, launches and slopes carries into the air.	yes/no	should	S08	p1-feel.md
+P3.3	P3.3-3	One consistent gravity governs every flight the player is in.	yes/no; list of exceptions	should	S10	p1-feel.md
+P3.4	P3.4-1	A dash is fast, short, committed and its rules are consistent.	speed, steps, uses per air	should	S09	p1-feel.md
+P3.4	P3.4-2	A dash can chain into or be cancelled by a jump.	yes/no	should	S08;S15	p1-feel.md
+P3.4	P3.4-3	Stance moves (shield) are quick to enter and leave.	steps to raise	nice	S15	p1-feel.md
+P3.5	P3.5-1	A jump still works a short time after walking off a ledge.	steps at 60 Hz; Celeste 0.1 s (6 steps)	must	S08;S09	p1-feel.md
+P3.5	P3.5-2	A jump pressed early is kept.	steps; see P2.4-1	must	S08	p1-feel.md
+P3.5	P3.5-3	A head bump or a dash into a corner is nudged round it.	yes/no; px; Celeste 4	should	S08;S09	p1-feel.md
+P3.5	P3.5-4	Stomps and landings on a small target are generous in what counts as from above.	px of leniency	should	S08	p1-feel.md
+P3.5	P3.5-5	A fall or hit puts the player back safely, with no cheap second punishment.	yes/no	must	S08	p1-feel.md
+P3.6	P3.6-1	Collision is exact, deterministic and per axis, with no tunnelling at top speed.	max px per step against tile size	must	S10	p1-feel.md
+P3.6	P3.6-2	Slopes, one-way ledges, moving platforms and slippery ground are handled.	list	should	S08	p1-feel.md
+P3.6	P3.6-3	A wall touch while moving gives no sticky or jittery stop.	yes/no	should	S08	p1-feel.md
+P3.7	P3.7-1	There is room for skill: variable jump, dash, tech beyond the plain route.	list of techniques	should	S02	p1-feel.md
+P3.7	P3.7-2	Movement is fun in an open space, apart from the level.	yes/no; needs a person	should	S02;S11	p1-feel.md
+P3.7	P3.7-3	Best times or other records invite mastery.	yes/no	nice	S02	p1-feel.md
+P4.1	P4.1-1	The player has an offensive verb whose use has risk and reward.	list of verbs	must	S15	p1-feel.md
+P4.1	P4.1-2	The player has a defensive verb (block, dodge, shield) with a cost.	list of verbs; cost	should	S15	p1-feel.md
+P4.1	P4.1-3	Using the verb well pays more (a higher bounce, a stagger, a bonus).	yes/no	nice	S15	p1-feel.md
+P4.2	P4.2-1	The body's hurt area is the same as, or smaller than, its drawing.	px of hurtbox against sprite	must	S14	p1-feel.md
+P4.2	P4.2-2	Stomp and hurt rules are consistent: what hurts from above is marked.	yes/no	must	S08	p1-feel.md
+P4.2	P4.2-3	Enemy and attack hit areas match what is drawn at every phase.	tested at steps; needs a person	should	S14	p1-feel.md
+P4.3	P4.3-1	A hit costs a small, known amount and grants a clear period of safety.	hearts; invulnerable steps	must	S15	p1-feel.md
+P4.3	P4.3-2	Knockback is brief and control returns quickly.	steps to control	should	S05	p1-feel.md
+P4.3	P4.3-3	Health is shown clearly and can be restored in a fair way.	yes/no; heal sources	must	S25	p1-feel.md
+P4.4	P4.4-1	Enemies come in several roles that ask for different answers.	count of kinds	should	S17	p1-feel.md
+P4.4	P4.4-2	Enemies react to the player (aim, turn, wake, retreat).	list	should	S27	p1-feel.md
+P4.4	P4.4-3	Enemy speed and threat are well matched to the player's speed.	px per step vs the player's	should	S27	p1-feel.md
+P4.5	P4.5-1	Every attack that hurts has a visible wind-up before it.	wind-up in steps per attack	must	S16	p1-feel.md
+P4.5	P4.5-2	The wind-up is long enough to react and short enough to feel sharp.	steps; about 0.3 to 0.6 s for fast play (impression)	should	S16;S15	p1-feel.md
+P4.5	P4.5-3	The tell is also in sound and has a still form under reduced motion.	yes/no	should	S18	p1-feel.md
+P4.5	P4.5-4	After an attack there is a recovery window in which the player may strike.	steps	must	S16	p1-feel.md
+P4.6	P4.6-1	Each boss tests skills the game has taught.	yes/no per boss	must	S17	p1-feel.md
+P4.6	P4.6-2	The fight escalates with phases or hits.	yes/no per boss	should	S17	p1-feel.md
+P4.6	P4.6-3	Retry is quick: a checkpoint near the boss and no long runback.	distance or seconds of runback	must	S25	p1-feel.md
+P4.6	P4.6-4	The arena, camera and sound give spectacle.	yes/no; needs a person	should	S17	p1-feel.md
+P4.7	P4.7-1	Threats are combined with terrain and with each other.	yes/no; examples	should	S17	p1-feel.md
+P4.7	P4.7-2	Pressure escalates through a level without spikes.	yes/no	should	S17	p1-feel.md
+P5.1	P5.1-1	Every event in the game is answered within two frames at the place it happened.	yes/no; the event table	must	S04	p1-feel.md
+P5.1	P5.1-2	A touch press is answered by sight (and sound and haptic where possible).	yes/no per channel	must	S18	p1-feel.md
+P5.1	P5.1-3	An action that does nothing (a dud, a blocked move) is also answered.	yes/no	should	S04	p1-feel.md
+P5.2	P5.2-1	A hit freezes the action briefly (true hit-stop) so it feels heavy.	frames; whether the simulation also stops	must	S05;S14	p1-feel.md
+P5.2	P5.2-2	Hits, stomps and deaths shake the view briefly with fast decay.	px; steps; decay curve	should	S05	p1-feel.md
+P5.2	P5.2-3	Impacts use flash and particles in the role's colour.	yes/no	should	S05	p1-feel.md
+P5.2	P5.2-4	Impact sounds are layered and distinct per type.	yes/no; needs headphones	should	S05	p1-feel.md
+P5.3	P5.3-1	Dust, steps and landing cues accompany movement.	list of cues	should	S05	p1-feel.md
+P5.3	P5.3-2	The dash leaves a visible trail or streak.	yes/no	nice	S05	p1-feel.md
+P5.3	P5.3-3	The body changes shape (squash, dip, stretch) on landing and jump.	yes/no	should	S11	p1-feel.md
+P5.4	P5.4-1	Low health and invulnerability are shown on the body and the bar.	yes/no	must	S04	p1-feel.md
+P5.4	P5.4-2	An ability that is ready or spent is shown on the control.	yes/no	should	S18	p1-feel.md
+P5.4	P5.4-3	Pickups and checkpoints answer where they are and in the bar.	yes/no	should	S04	p1-feel.md
+P5.5	P5.5-1	Bigger events answer bigger.	ranking of events by size	should	S04;S06	p1-feel.md
+P5.5	P5.5-2	Effects are budgeted so the screen never fills with noise.	particle cap	should	S06	p1-feel.md
+P5.5	P5.5-3	Effects do not tire over a long session.	needs a person	nice	S06	p1-feel.md
+P5.6	P5.6-1	Phones that can vibrate do so on hits, stomps and hard landings.	yes/no; where the API is present	should	S23;S18	p1-feel.md
+P5.6	P5.6-2	There is a switch for vibration.	yes/no	should	S18	p1-feel.md
+P5.6	P5.6-3	The gap on platforms with no API (iPhone Safari) is acknowledged and covered by sight and sound.	yes/no	nice	S23	p1-feel.md
+X1.5	P5.7-2	Every event and tell still has a still answer.	yes/no; tests	must	S03	p1-feel.md
+P6.1	P6.1-1	The camera leads the hero in the way he faces.	px of look-ahead against view width	must	S12	p1-feel.md
+P6.1	P6.1-2	Easing uses time, not frames, and its time constant is suited to the player's speed.	ms; steady-state lag in px at top speed	must	S12	p1-feel.md
+P6.1	P6.1-3	Turning does not whip the camera.	largest camera speed change on a turn	should	S12	p1-feel.md
+P6.2	P6.2-1	The player sees what is coming at least as far as threats can reach.	tiles of view ahead against reach	must	S02;S13	p1-feel.md
+P6.2	P6.2-2	At top speed the view ahead is still more than behind.	px ahead minus px behind	must	S12	p1-feel.md
+P6.2	P6.2-3	On a phone upright and on its side the visible range is checked.	yes/no	should	S02	p1-feel.md
+P6.3	P6.3-1	The camera is steady in jumps (platform snapping or a vertical window).	yes/no; px moved in a jump	must	S12	p1-feel.md
+P6.3	P6.3-2	A fall shows the landing before the hero gets there.	yes/no; px	must	S13	p1-feel.md
+P6.3	P6.3-3	The player can look up or down where needed.	yes/no	nice	S12	p1-feel.md
+P6.4	P6.4-1	Boss arenas and set pieces have framing cues or locks.	yes/no per boss	should	S24;S12	p1-feel.md
+P6.4	P6.4-2	Transitions between camera modes are blended.	yes/no	should	S24	p1-feel.md
+P6.5	P6.5-1	There is no jitter or judder at 60 and 120 Hz.	needs a device	must	S13	p1-feel.md
+P6.5	P6.5-2	Camera easing, shake and the pixel grid do not fight each other.	yes/no	should	S05;S13	p1-feel.md
+P6.5	P6.5-3	The most the camera moves per frame is bounded.	px per frame	should	S13	p1-feel.md
+P6.6	P6.6-1	The hero is large enough on the smallest target screen to read pose and tell.	CSS px of hero height at 390 x 844	must	S02;S18	p1-feel.md
+P6.6	P6.6-2	The visible world is wide enough in every orientation.	art px wide and high	must	S02	p1-feel.md
+P6.7	P6.7-1	The camera keeps the hero and the ground ahead out from under the touch controls.	tiles kept clear; tested sizes	must	S18	p1-feel.md
+P6.7	P6.7-2	The cost of that room is bounded and smooth.	max lift in px; max jolt per frame	should	S13	p1-feel.md
+P6.7	P6.7-3	Interface and banners stay off the play.	yes/no	should	S18	p1-feel.md
+Q1.1	Q1.1-1	The game has a written statement of what the player should feel (an experience goal or pillars) that design decisions are checked against.	yes/no; find it in a design or decision document	must	S07;S08	p1-hol.md
+Q1.1	Q1.1-2	The experience goal is specific enough to refuse some work (it says what the game is not).	yes/no; name one thing it ruled out	should	S07	p1-hol.md
+Q1.1	Q1.1-3	The audience (who it is for, on what device, in what kind of session) is stated.	yes/no	should	S13;S28	p1-hol.md
+Q1.2	Q1.2-1	The look, sound, words, controls and rules express the same tone.	judgment from a walk-through; list any part that clashes	must	S07 Lens of Unification;S03	p1-hol.md
+Q1.2	Q1.2-2	No aspect is more than two score points below the best aspect.	spread of final aspect scores	should	S20	p1-hol.md
+Q1.2	Q1.2-3	A decision in one aspect (say a new enemy) is shown to bring matching work in the others (art, sound, words, rules).	yes/no; trace one example	should	S07 Lens of Holographic Design	p1-hol.md
+Q1.3	Q1.3-2	The game can be described in one sentence that makes someone want to play.	yes/no; write it	should	S14;S15	p1-hol.md
+Q1.3	Q1.3-3	The title, the hero and one repeating motif are memorable and kept the same everywhere.	yes/no	should	S07	p1-hol.md
+Q1.4	Q1.4-2	The first ten seconds already show the identity (look, sound, voice).	judgment by a first-time player	must	S07	p1-hol.md
+Q1.4	Q1.4-3	Whatever surrounds play (title, menus, cards) is at the same level of finish as play.	yes/no; compare	should	S19	p1-hol.md
+Q1.5	Q1.5-1	Everything in the game is finished to the same level; no part looks or plays like a placeholder.	list parts below the common level	must	S20	p1-hol.md
+Q1.5	Q1.5-2	Scope matches capacity: features exist because the vision wants them, not because they were possible.	yes/no; trace each major feature to a goal	should	S07 Lens of Elegance	p1-hol.md
+Q2.1	Q2.1-1	Players feel they are getting better in the first hour and the hour after.	PXI mastery item; PENS competence scale; 5-point or 7-point rating	must	S03;S04	p1-hol.md
+Q2.1	Q2.1-2	Skill is visibly used: a skilled player does something a novice cannot, and it shows.	observe two players of different skill	should	S07 Lens of Skill	p1-hol.md
+Q2.2	Q2.2-1	The player makes choices that change what happens (route, tool, order, risk).	yes/no; list the real choices	must	S07 Lens of Meaningful Choices;S04	p1-hol.md
+Q2.2	Q2.2-2	Players report feeling free to play their own way.	PXI autonomy item; PENS autonomy scale	should	S03;S04	p1-hol.md
+Q2.3	Q2.3-1	Players lose track of time and surroundings during play.	GEQ flow items; Jennett's questionnaire	must	S22;S34	p1-hol.md
+Q2.3	Q2.3-2	Nothing in play pulls the player out: no unclear controls, glitches, or unexplained screens.	count of breaks seen in a session	must	S32 barriers	p1-hol.md
+Q2.4	Q2.4-1	There is always something just out of sight that the player wants to see next.	PXI curiosity item; observe questions players ask	should	S36;S03	p1-hol.md
+Q2.4	Q2.4-2	Secrets and new things appear at a steady rate and are not all spent early.	list reveals by minute	should	S07 Lens of Curiosity	p1-hol.md
+Q2.5	Q2.5-1	Challenge produces tension and the result produces relief or triumph; both are felt.	observe faces at a hard moment; GEQ tension item	must	S35;S22	p1-hol.md
+Q2.5	Q2.5-2	Tension is followed by rest; a player is not kept tense for long stretches.	longest stretch without a rest, in minutes	should	S07 Lens of Burnout	p1-hol.md
+Q2.6	Q2.6-1	Players smile, laugh or point at something unplanned by them in a session.	count in a watched session	should	S07 Lens of Surprise;S35	p1-hol.md
+Q2.6	Q2.6-2	Small touches (reactions, animations, words) show care beyond what is needed.	list five; judgment	should	S21	p1-hol.md
+V1.1	V1.1-1	A written style definition exists (pixels, colour, words, motion).	yes/no; where it lives	must	S15	p1-look.md
+V1.1	V1.1-2	The definition is enforced by checks a new asset must pass.	count of automated checks that hold it	should	S15	p1-look.md
+V1.2	V1.2-1	Figures, places, interface and effects read as one hand on a screenshot.	judge on 5 screenshots; list the pieces that do not belong	must	S16	p1-look.md
+V1.3	V1.3-1	Each level has a planned palette, time of day and mood, written down.	yes/no per level	must	S15	p1-look.md
+V1.3	V1.3-2	The order of levels has a planned arc of colour and light.	yes/no; a colour strip exists	should	S15	p1-look.md
+V1.4	V1.4-1	Each threat class has a silhouette unlike the others.	minimum distance between silhouettes, in art pixels	must	S09	p1-look.md
+V1.4	V1.4-2	Shape tells friend from foe, not colour alone.	yes/no with examples	should	S09	p1-look.md
+V1.5	V1.5-1	A single screenshot is recognisably this game.	blind ID by 3 people	should	S14	p1-look.md
+V1.5	V1.5-2	One distinctive visual idea runs through the whole game.	name it; count levels that carry it	should	S15	p1-look.md
+V2.1	V2.1-1	The art is scaled by a whole number of device pixels and drawn crisp.	yes/no; scale factor on 3 phone sizes	must	S04	p1-look.md
+V2.1	V2.1-2	Nothing drawn in the world breaks the single pixel size (rotation, blur, half-pixels, a second grid).	list exceptions	must	S04	p1-look.md
+V2.2	V2.2-1	Each material is a ramp of 3 to 5 tones with a shift of hue from light to shade.	count tones; hue step in degrees (reference 20)	must	S06	p1-look.md
+V2.2	V2.2-2	One light direction holds across figures, ground and props.	yes/no	should	S09	p1-look.md
+V2.3	V2.3-1	There is one outline policy and it is applied everywhere.	yes/no; list exceptions	must	S05	p1-look.md
+V2.3	V2.3-2	The sprites are free of pillow shading, banding, stray pixels and one-pixel limbs.	inspect each sheet at 4x	should	S07	p1-look.md
+V2.4	V2.4-1	Detail is concentrated on the play lane; backgrounds are calmer.	compare detail near and far on 5 shots	must	S13	p1-look.md
+V2.4	V2.4-2	Background saturation and brightness bands sit below those of the lane things.	measured bands (reference: calm far, strong near)	must	S13	p1-look.md
+V2.5	V2.5-1	The hero has appeal and a recognisable face or head shape at phone size.	judge at the phone scale	must	S01	p1-look.md
+V2.5	V2.5-2	Every enemy has an idle, a move cycle and a death built from its own shape.	count frames per kind	must	S02	p1-look.md
+V2.6	V2.6-1	Surfaces are textured, tile without visible seams and vary.	inspect ground sheets	should	S06	p1-look.md
+V2.6	V2.6-2	Props belong to their place and are not reused wrongly.	count unique props per level	should	S06	p1-look.md
+V3.1	V3.1-1	The play plane has the strongest value contrast in the scene; far layers are compressed.	brightness and saturation bands, lane versus backdrop	must	S14	p1-look.md
+V3.1	V3.1-2	The hero is separated by value from every ground in the game.	minimum colour difference (CIEDE2000) versus a stated threshold	must	S09	p1-look.md
+V3.2	V3.2-1	The colours in one scene are few and related.	count colours; hue spread	should	S06	p1-look.md
+V3.2	V3.2-2	New colours go through a shared palette and are not written ad hoc.	count of inline colours	should	S07	p1-look.md
+V3.3	V3.3-1	Each level has a stated time of day and its light follows it (tint, lamps, windows).	yes/no per level	must	S14	p1-look.md
+V3.3	V3.3-2	Figures and props cast shadows that agree with the light.	yes/no; the direction	should	S14	p1-look.md
+V3.4	V3.4-2	Weather or particles in the air exist where the place calls for them.	list levels	nice	S14	p1-look.md
+V3.5	V3.5-1	Each place feels different in colour and light from its neighbours.	count distinct sky and palette families across 16 levels	must	S15	p1-look.md
+V3.5	V3.5-2	The mood intended for a place can be named from a screenshot.	3 observers name it	should	S15	p1-look.md
+V4.1	V4.1-1	The hero is found at once on every background, at phone size.	time to find in a screenshot at 390 x 844 (reference: under 1 s)	must	S10	p1-look.md
+V4.1	V4.1-2	Every threat is found at once on every background.	same test	must	S10	p1-look.md
+V4.2	V4.2-1	A fixed colour or mark means hurts, stand here, take, use.	the table; consistency across 16 levels	must	S11	p1-look.md
+V4.2	V4.2-2	Role colours are not used by scenery.	automated check yes/no	should	S11	p1-look.md
+V4.3	V4.3-2	The bosses and small enemies are legible at phone size.	size in CSS px at 390 x 844	should	S08	p1-look.md
+V4.4	V4.4-1	Nothing in front hides what must be read.	automated check yes/no	must	S13	p1-look.md
+V4.4	V4.4-2	Effects and decoration do not compete with the lane.	judge on the busiest 3 shots	should	S09	p1-look.md
+V4.5	V4.5-1	Threats stay readable at night and in dark places.	judge night shots	must	S09	p1-look.md
+V4.5	V4.5-2	Readability holds at speed and during effects (flash, shake, dash).	play test on a phone	should	S02	p1-look.md
+V5.1	V5.1-1	The scene has many distinct scroll speeds between sky and lane.	count (reference: 5 minimum, Open Surge up to 15)	must	S13	p1-look.md
+V5.1	V5.1-2	Some layers move on their own.	count	should	S13	p1-look.md
+V5.2	V5.2-1	Value and saturation fall off with distance.	fade fraction per layer	must	S14	p1-look.md
+V5.2	V5.2-2	Detail falls off with distance.	judge on 3 shots	should	S14	p1-look.md
+V5.3	V5.3-1	There are things in front of the play plane, often enough to be felt.	count per level; share of levels	must	S13	p1-look.md
+V6.7	V5.4-1	Water, clouds, birds, smoke and flames move without the player.	list	should	S13	p1-look.md
+V5.5	V5.5-1	Parallax is smooth and snapped to the device pixel, with no seams.	code review; felt smoothness needs a phone	must	S12	p1-look.md
+V5.5	V5.5-2	Vertical parallax exists on tall levels and upright screens.	yes/no	should	S12	p1-look.md
+V5.6	V5.6-1	Occlusion, scale and receding planes are used.	list	should	S12	p1-look.md
+V5.6	V5.6-2	Figures are tied to the ground by shadows.	yes/no	should	S13	p1-look.md
+V6.1	V6.1-1	Every state the hero can be in has its own pose.	list states without a pose	must	S02	p1-look.md
+V6.1	V6.1-2	Run, idle and landing have enough frames.	frames per cycle (reference: run 5 to 8, idle 2 or more)	should	S13	p1-look.md
+V6.2	V6.2-1	Anticipation, follow-through and squash appear where they should and are cut to few frames.	list moves with and without	should	S01	p1-look.md
+V6.2	V6.2-2	Timing and spacing are chosen, not uniform.	frame spacing of 3 moves	should	S03	p1-look.md
+V6.3	V6.3-1	No pops between states.	list known flicker or pose-pop faults	must	S02	p1-look.md
+V6.3	V6.3-2	Turning has its own motion.	yes/no for hero and enemies	should	S02	p1-look.md
+V6.4	V6.4-1	Each enemy has idle, move, tell, hit and death.	count per kind	must	S02	p1-look.md
+V6.4	V6.4-2	Bosses are animated richer than enemies.	frame counts, states	must	S01	p1-look.md
+V6.5	V6.5-1	Cloth and hair lag the body.	yes/no	should	S01	p1-look.md
+V6.5	V6.5-2	Props and plants react to the player.	list	nice	S01	p1-look.md
+V6.6	V6.6-1	Dust, impacts and trails exist and match the style.	list	should	S05	p1-look.md
+V6.6	V6.6-2	Effects stay inside the style (no blur, gradient, rotation where the bible forbids it).	list exceptions	should	S05	p1-look.md
+V6.7	V6.7-1	Props, crowds, machines and nature move.	list per level	should	S05	p1-look.md
+V6.7	V6.7-2	Loops are varied and seamless.	judge	nice	S05	p1-look.md
+I1.1	I1.1-1	Every HUD item earns its place during play.	list items; mark each used or not	must	S16	p1-look.md
+I1.1	I1.1-2	The state that matters (health, lives, ability) is readable in a glance.	judge at phone size	must	S16	p1-look.md
+I1.2	I1.2-1	During play the HUD takes little of the screen and avoids notches.	share of height on 390 x 844 and 844 x 390	must	S17	p1-look.md
+I1.2	I1.2-2	The controls and the HUD do not cover play.	yes/no on 3 shapes	must	S17	p1-look.md
+I1.3	I1.3-1	Information is carried in the world (signs, bubbles, marks) as well as on the HUD.	classify displays by the four kinds	should	S16	p1-look.md
+I1.3	I1.3-2	Hints appear near what they are about.	yes/no	should	S11	p1-look.md
+I1.4	I1.4-1	Type fits the art.	judge: same hand yes/no	should	S16	p1-look.md
+I1.4	I1.4-2	Text is at least the platform minimum size on the target phone.	CSS px and device px versus S18, S20, S21	must	S18	p1-look.md
+I1.5	I1.5-1	Text meets contrast on every background it appears on.	ratio 4.5 to 1 normal, 3 to 1 large	must	S19	p1-look.md
+I1.5	I1.5-2	Text in the world has a plate or outline.	yes/no	should	S18	p1-look.md
+I1.6	I1.6-1	Icons are clear and in one style.	judge	should	S17	p1-look.md
+I1.6	I1.6-2	Icons are large enough at phone size.	CSS px	should	S17	p1-look.md
+S1.1	S1.1-1	The second-to-second loop (move, jump, stomp or avoid) is satisfying on its own, before any level rule.	playtest: do testers repeat it for fun; code: verbs and their feedback	must	S11	p1-play.md
+S1.1	S1.1-2	The minute-to-minute and session loops are clear (level, card, map, next station) and each step has a goal.	count steps from card to next level start	should	S11	p1-play.md
+S1.2	S1.2-1	Each verb has more than one use (the stomp attacks, bounces and reaches).	list uses per verb; at least 2 for the main verbs	should	S14	p1-play.md
+S1.2	S1.2-2	The verbs combine with level rules into situations that differ per level.	count distinct verb by rule pairings in the levels	should	S14;S17	p1-play.md
+S1.3	S1.3-1	Every level has its own rule, introduced before it is tested.	one new rule per level; introduction before the first test	must	S04;S14	p1-play.md
+S1.3	S1.3-2	A level's rule comes back later, combined with others (the twist).	count rules reused in later levels	should	S04;S02	p1-play.md
+S1.3	S1.3-3	A level rule shows its state before it bites (a warning, a tell).	each timed or moving rule has a visible or audible warning of 0.5 s or more	must	S02	p1-play.md
+S1.4	S1.4-1	Each resource (hearts, lives, skilling, cheese) changes what the player decides.	per resource: a decision it changes	should	S14	p1-play.md
+S1.4	S1.4-2	The currency has a use or sink beyond one purpose; it cannot be farmed.	list sinks; check farming loops are closed	should	S14;S09	p1-play.md
+S1.5	S1.5-2	The same situation always gives the same result (no hidden randomness).	levels step by fixed beats; no random in rules	should	S06	p1-play.md
+S1.6	S1.6-1	Systems combine into unscripted situations the designers did not place.	list emergent cases (throw, shield, bounce, flight)	nice	S14	p1-play.md
+S1.6	S1.6-2	A challenge has more than one valid solution.	compare scripted route and sloppy-player routes	nice	S17	p1-play.md
+S2.1	S2.1-1	A level reads as one clear path from start to goal, with side paths optional.	levels are one scrolling map with a rune at the end	must	S05	p1-play.md
+S2.1	S2.1-2	No spot the player can reach has no way on or back; no softlock.	dead-end test over the reach graph	must	S01	p1-play.md
+S2.2	S2.2-1	Challenge comes in groups with a rest between them.	per level: count groups and rests; no enemy at a flag or bench	must	S03	p1-play.md
+S2.2	S2.2-2	Beats are regular where timed rules are used (same on every visit).	timed ledges keyed to the step count	should	S02	p1-play.md
+S2.3	S2.3-1	Each level follows teach, practise, twist, set piece.	check a level against four parts; a test that holds it	must	S04	p1-play.md
+S2.3	S2.3-2	The first meeting with a new rule is where failure is cheap.	no enemy near a take-off; nothing deadly beside the new rule	must	S04;S13	p1-play.md
+S2.4	S2.4-1	The player always knows which way to go.	direction left to right; playtest: stalls over 10 s	must	S05	p1-play.md
+S2.4	S2.4-2	The goal is easy to see and what to stand on is marked.	the rune; colour code for ground	should	S05	p1-play.md
+S2.5	S2.5-1	Each level has optional finds reached by a choice.	secrets per level	should	S08	p1-play.md
+S2.5	S2.5-2	A secret can be found by a player without a guide.	cue visible; playtest	should	S08	p1-play.md
+S2.6	S2.6-1	Levels differ in kind of space (vertical, interior, vehicle, water).	list spaces across 16 levels	should	S01	p1-play.md
+S2.6	S2.6-2	Each level ends in a set piece or boss.	list endings	should	S04	p1-play.md
+S2.7	S2.7-1	Checkpoints are close enough that a death never costs more than about a minute of replay.	longest stretch between flags or benches in seconds	must	S03;S06	p1-play.md
+S2.7	S2.7-2	A respawn point is safe: nothing can hit him as he arrives.	no enemy or thrower reach at flags and benches	must	S06	p1-play.md
+S2.8	S2.8-1	Levels are of a stated length and none is far out of line.	columns and scripted clear time per level	should	S05	p1-play.md
+S3.1	S3.1-1	Difficulty rises across the game as intended (or its shape is chosen).	hearts lost per run per level, plotted	must	S09	p1-play.md
+S3.1	S3.1-2	Difficulty was re-measured after the body or rules changed.	a table per body	should	S09	p1-play.md
+S3.2	S3.2-1	A first-time player is never hit by a hazard they could not see.	hazard visible 1 s ahead on every screen shape	must	S06	p1-play.md
+S3.2	S3.2-2	The known spike spots are listed and each has a cause and a decision.	list of levels with give-ups over 10 percent	must	S09	p1-play.md
+S3.3	S3.3-1	After a death the player is back in play within a few seconds, near the cause.	respawn delay; distance back	must	S06;S16	p1-play.md
+S3.3	S3.3-2	The cost of a Game over is bounded and told in advance.	time to replay; text on the card	should	S06	p1-play.md
+S3.4	S3.4-1	There are assist options that change the rules (speed, hearts, invincibility).	list of options	must	S08;S22	p1-play.md
+S3.4	S3.4-2	Options are offered without judgement or a mark.	wording; any penalty	should	S08	p1-play.md
+Q3.2	S3.5-2	Difficulty was tuned with measurement where people were not available.	scripted-player tables	should	S09	p1-play.md
+S3.6	S3.6-1	The game mixes kinds of challenge: reaction, timing, precision, knowledge.	list per level	should	S17	p1-play.md
+S3.6	S3.6-2	Knowledge challenges (bosses) teach their answer in play.	hints when the move is true	should	S06	p1-play.md
+S2.2	S4.1-1	Each level builds, peaks and rests.	intensity over distance; peak near the end	should	S05;S10	p1-play.md
+S2.2	S4.1-2	There are real rests (a bench, a quiet stretch) within each level.	benches and flags per level	should	S03	p1-play.md
+S4.2	S4.2-1	The whole game has a shape: openings, bosses at fixed places, a finale.	list of boss positions	should	S05	p1-play.md
+S4.2	S4.2-2	The map between levels gives a breath, not a chore.	steps between levels	should	S10	p1-play.md
+S4.3	S4.3-1	Something new arrives at a steady rate (about one idea a level).	new rules per level	must	S04;S11	p1-play.md
+S4.3	S4.3-2	Repetition is broken by changes of cast, place and rule.	enemy kit per level	should	S11	p1-play.md
+S4.4	S4.4-1	The amount of content is stated and enough for the promise (levels, hours).	levels, bosses, minutes of play	should	S09	p1-play.md
+S4.4	S4.4-2	There is variety in what the player fights (kinds of enemy and boss).	enemy kinds, bosses	nice	S09	p1-play.md
+S4.5	S4.5-1	Forced waits are short (about 5 s or less).	longest forced wait	must	S10	p1-play.md
+S4.5	S4.5-2	Little of a run is standing still.	share of the route still	should	S10	p1-play.md
+Q2.3	S4.6-1	Every level has a clear goal and answers the player at once.	goal visible; feedback per action	must	S07	p1-play.md
+S5.1	S5.1-2	The first level is safe to fail in and has few threats.	enemies and hazards in the first level	must	S13	p1-play.md
+S5.2	S5.2-1	The touch pad is understood without a manual.	the help line in the pad's words; playtest	must	S12	p1-play.md
+S5.2	S5.2-2	Each new control is shown when first needed (dash, shield, duck).	key or button shown at first use	must	S11	p1-play.md
+S5.3	S5.3-1	New rules are shown in a safe spot, then tested.	check teach spot per rule	must	S04;S11	p1-play.md
+S5.3	S5.3-2	Teaching is by seeing, with little text.	words read before first play; show-not-tell	should	S13;S12	p1-play.md
+S5.4	S5.4-1	Hints come after failure and say only what is true.	hint rules by boss	should	S06;S11	p1-play.md
+S5.4	S5.4-2	Help sits where it can be read safely (no sign under fire).	no thrower reaches a sign	should	S12	p1-play.md
+S5.5	S5.5-1	A returning player is reminded of controls when something changes.	help line returns; map shows progress	should	S12	p1-play.md
+S5.5	S5.5-2	Progress is restored on return.	what is saved	should	S12	p1-play.md
+S5.6	S5.6-1	Reading load is low and the voice is the same in each language.	lines per sign; words per card	should	S12	p1-play.md
+S5.6	S5.6-2	The first failures are gentle.	hearts, blink, free fall after a hit	must	S06	p1-play.md
+S6.1	S6.1-1	There are goals at level, line and whole-game scale.	list the goals	must	S14	p1-play.md
+S6.1	S6.1-2	The goals are always visible to the player.	header or map shows them	should	S14	p1-play.md
+S6.2	S6.2-1	Each pickup answers at once with sight and sound.	per pickup: feedback	must	S07	p1-play.md
+S6.2	S6.2-2	Each collectible changes something the player cares about.	per collectible: its effect	should	S14;S09	p1-play.md
+S6.3	S6.3-1	An ability is given at a marked moment and used soon after.	unlock events	must	S14	p1-play.md
+S6.3	S6.3-2	Earlier levels never need an ability the player does not yet have.	gating rule and its test	must	S14	p1-play.md
+S6.4	S6.4-1	There is an ending and it shows what the player did.	ending states	should	S14	p1-play.md
+S6.4	S6.4-2	Completion beyond the ending is marked (clean runs, all finds).	marks kept	should	S08	p1-play.md
+S6.5	S6.5-1	There are reasons to replay (times, records, clean runs).	list	should	S08	p1-play.md
+S6.5	S6.5-2	There are replay reasons beyond a number (modes, secrets, extras).	list	nice	S08	p1-play.md
+Q2.4	S6.6-2	The game gives reasons for curiosity (places and secrets to see).	list	should	S19	p1-play.md
+S7.2	S6.7-1	A player can share a time or a picture, or their absence is a choice written down.	share feature or decision	nice	S19	p1-play.md
+S7.2	S6.7-2	A best time or a record can be compared with others, or the absence is chosen.	feature or decision	nice	S19	p1-play.md
+Q3.1	Q3.1-1	A person has played on a real target phone, at speed, with sound, and been observed.	number of observed sessions	must	S15;S16	p1-play.md
+Q3.1	Q3.1-2	People other than the maker have played.	number and kind of testers	must	S17;S15	p1-play.md
+Q3.1	Q3.1-3	Each round's change was judged by a person, not only by scripts.	share of rounds with a human check	should	S16	p1-play.md
+Q3.2	Q3.2-1	Play is measured (deaths, quits, times) where privacy allows.	telemetry present; privacy choice stated	should	S15;S09	p1-play.md
+Q3.2	Q3.2-2	If no telemetry, a stand-in produces comparable numbers.	scripted-player data	should	S09	p1-play.md
+Q3.3	Q3.3-1	A player can tell the maker something is wrong.	a channel exists	should	S15	p1-play.md
+Q3.3	Q3.3-2	Feedback that arrives is recorded and answered.	a log and the actions taken	should	S16	p1-play.md
+Q3.4	Q3.4-1	There are planned passes over feel, sound and look.	passes named with goals	should	S15	p1-play.md
+Q3.4	Q3.4-2	A pass ends with a person judging the result, then a retest.	the last judgement by a person	must	S16	p1-play.md
+Q3.5	Q3.5-1	Any place in the game can be opened directly for review.	links to a level and position	should	S02	p1-play.md
+Q3.5	Q3.5-2	A number can be changed and tried without a rebuild.	live switches; config	nice	S16	p1-play.md
+A1.1	A1.1-1	Every level scene has its own music, or a recorded decision that it is silent.	count scenes with music or a decision, of all scenes	must	S26	p1-sound.md
+A1.1	A1.1-2	The line map and the cards between levels have music or a designed ambience.	yes/no per screen	should	S02	p1-sound.md
+A1.1	A1.1-3	Where music is absent by choice, the choice is written down and tested.	yes/no	nice	S15	p1-sound.md
+A1.2	A1.2-1	A theme or motif returns in at least two pieces, so the score has an identity.	count of shared motifs	must	S05	p1-sound.md
+A1.2	A1.2-2	The timbres are chosen to say something about the place or the side (calm or loud).	design question	should	S26	p1-sound.md
+A1.2	A1.2-3	The music is original and carries no real song, riff or melody.	yes/no	must	S15	p1-sound.md
+A1.3	A1.3-1	Distinct pieces exist for places, bosses, the map and the ending.	count of distinct pieces	must	S05	p1-sound.md
+A1.3	A1.3-2	The two lines of the game and the three bosses sound different from each other.	yes/no per group	should	S26	p1-sound.md
+A1.4	A1.4-1	Music layers add or drop with the play state.	number of layers; what drives them	should	S04	p1-sound.md
+A1.4	A1.4-2	Events are marked by stingers or musical transitions, not only by effects.	yes/no	should	S04	p1-sound.md
+A1.4	A1.4-3	A lost life or a restart is handled musically.	design question	nice	S04	p1-sound.md
+A1.5	A1.5-1	Loops start and end on a bar line with no audible seam.	yes/no; unknown without listening	must	S05	p1-sound.md
+A1.5	A1.5-2	The music ends or changes with a fade or a bridge, not a hard cut.	yes/no	should	S04	p1-sound.md
+A1.5	A1.5-3	Loop length is long enough for the time a player spends in the scene.	loop seconds against scene seconds	should	S05	p1-sound.md
+A1.6	A1.6-1	The music's world matches the picture and the stated theme on both sides of it.	design question	must	S01	p1-sound.md
+A1.6	A1.6-2	The score treats the quiet side of the theme (calm Oslo) as seriously as the loud one.	yes/no	should	S01	p1-sound.md
+A2.1	A2.1-1	Every action and event the player can cause has its own sound.	events without a sound, count	must	S02	p1-sound.md
+A2.1	A2.1-2	Neighbouring events can be told apart with the eyes shut.	pairs tested	should	S03	p1-sound.md
+A2.1	A2.1-3	Dangers and tells are announced in sound as well as sight.	yes/no per boss and hazard	should	S03	p1-sound.md
+A2.2	A2.2-1	The effects share one sonic family, with a stated palette.	yes/no	should	S14	p1-sound.md
+A2.2	A2.2-2	The sounds have been listened to by a person on a phone speaker.	yes/no	must	S31	p1-sound.md
+A2.2	A2.2-3	The important sounds have energy in the range a phone speaker plays.	share of energy under 250 Hz per sound	should	S31	p1-sound.md
+A2.3	A2.3-1	A repeated sound varies in pitch, timing or alternates.	randomisation present, yes/no	must	S06	p1-sound.md
+A2.3	A2.3-2	The most frequent sound (the step) does not repeat identically.	yes/no	should	S06	p1-sound.md
+A2.3	A2.3-3	Chains of rewards rise or change so they do not feel the same each time.	yes/no	nice	S14	p1-sound.md
+A2.4	A2.4-1	Each place has a continuous ambient bed.	places with a bed, count	should	S06	p1-sound.md
+A2.4	A2.4-2	Weather, water or wind are heard, not only seen.	yes/no	nice	S02	p1-sound.md
+A2.5	A2.5-1	The hero has a voice: effort, hurt, landing.	yes/no	should	S03	p1-sound.md
+A2.5	A2.5-2	Bosses and creatures have voices.	count of creatures with a voice	should	S03	p1-sound.md
+A2.5	A2.5-3	Spoken words have a talk sound or a voice.	yes/no	nice	S03	p1-sound.md
+A2.6	A2.6-1	Buttons, the map, cards and the touch pad answer with a sound.	yes/no per control	should	S02	p1-sound.md
+A2.6	A2.6-2	Interface sounds are in the same family as the world's.	yes/no	nice	S02	p1-sound.md
+A3.1	A3.1-1	Music sits under effects by design, and effects never cut music voices.	yes/no	must	S26	p1-sound.md
+A3.1	A3.1-2	There is a cap on simultaneous voices with a stealing rule.	yes/no; the cap	should	S06	p1-sound.md
+A3.1	A3.1-3	Music or minor effects duck under key sounds.	yes/no	nice	S06	p1-sound.md
+A3.2	A3.2-1	Typical session loudness is near the handheld target.	integrated LUFS against -18 plus or minus 2	must	S08	p1-sound.md
+A3.2	A3.2-2	Nothing clips at the loudest moment.	peak below 0 dBFS; true peak -1 dBTP	must	S09	p1-sound.md
+A3.2	A3.2-3	A limiter or compressor on the master bus protects against stacking.	yes/no	should	S06	p1-sound.md
+A3.2	A3.2-4	The loudness range suits noisy, small-speaker play.	LU	should	S31	p1-sound.md
+A3.3	A3.3-1	Each sound starts on the step of its event.	yes/no	must	S06	p1-sound.md
+A3.3	A3.3-2	The audio output latency is known or set.	ms measured, or latencyHint set	should	S06	p1-sound.md
+A3.3	A3.3-3	Timed lines and visuals agree with the music's beat.	yes/no	nice	S04	p1-sound.md
+A3.4	A3.4-1	Sounds are panned to where they happen.	yes/no	nice	S06	p1-sound.md
+A3.4	A3.4-2	Distance changes level or tone.	yes/no	nice	S06	p1-sound.md
+A3.5	A3.5-1	There is a mute reachable in play on every device.	yes/no	must	S10	p1-sound.md
+A3.5	A3.5-2	Music and effects can be set apart.	yes/no	should	S06	p1-sound.md
+A3.5	A3.5-3	The setting is remembered between visits.	yes/no	must	S10	p1-sound.md
+A3.6	A3.6-1	The audio context is unlocked by an input that counts as activation on touch.	first tap works on iOS and Android	must	S11	p1-sound.md
+A3.6	A3.6-2	The game is heard with the iOS ringer switch on silent, or tells the player.	yes/no	should	S12	p1-sound.md
+A3.6	A3.6-3	Hiding the page, locking the phone and calls are handled: music stops, the context resumes.	yes/no	should	S12	p1-sound.md
+W1.1	W1.1-1	The premise can be said in a few lines at the start.	lines	must	S16	p1-sound.md
+W1.1	W1.1-2	The stakes are felt in play, not only stated.	design question	should	S20	p1-sound.md
+W1.2	W1.2-1	The game has a beginning, middle and end with a payoff.	yes/no	must	S16	p1-sound.md
+W1.2	W1.2-2	The ending pays off the opening in tone and content.	yes/no	should	S16	p1-sound.md
+W1.3	W1.3-1	Story arrives by several routes: card, sign, bubble, panel, place.	count of routes	should	S16	p1-sound.md
+W1.3	W1.3-2	The story can be read again after the opening.	yes/no	nice	S16	p1-sound.md
+W1.3	W1.3-3	Story text per screen is short enough not to stop play.	lines per sign	should	S24	p1-sound.md
+W1.4	W1.4-1	The hero has a personality shown by lines, poses or reactions.	yes/no; where	should	S30	p1-sound.md
+W1.4	W1.4-2	The hero's personality is shown outside the one scene that talks.	yes/no	nice	S30	p1-sound.md
+W1.5	W1.5-1	The villain appears early enough to build up before the fight.	levels before first appearance	should	S16	p1-sound.md
+W1.5	W1.5-2	Each boss has a voice or a line of its own.	count with lines	should	S30	p1-sound.md
+W1.5	W1.5-3	Ordinary enemies belong to their place.	yes/no	should	S19	p1-sound.md
+W1.6	W1.6-1	The rules express the story (stomping breaks the spell).	yes/no	should	S20	p1-sound.md
+W1.6	W1.6-2	Level rules fit the place they happen in.	yes/no	should	S20	p1-sound.md
+W2.1	W2.1-1	Each level is a recognisable place that is itself.	levels with a named real place	must	S16	p1-sound.md
+W2.1	W2.1-2	A frame ties the places together (a line, a map, a vehicle).	yes/no	should	S19	p1-sound.md
+W2.2	W2.2-1	Places carry evidence of what happened or goes on, in signs and props.	signs per level	should	S18	p1-sound.md
+W2.2	W2.2-2	A player can say what happened in at least some places.	playtest question	nice	S18	p1-sound.md
+W2.3	W2.3-1	The world has stated rules: what belongs where, what the invaders look like.	yes/no	should	S19	p1-sound.md
+W2.3	W2.3-2	Colour and sound obey the same rules as the story does.	yes/no	should	S19	p1-sound.md
+X2.5	W2.4-2	Place names are kept in the local form in both languages.	yes/no	nice	S22	p1-sound.md
+W2.5	W2.5-1	Places have ambient life that shows without the player.	yes/no	should	S18	p1-sound.md
+W2.5	W2.5-2	The sound of a place changes with time of day or weather.	yes/no	nice	S02	p1-sound.md
+W3.1	W3.1-1	The intended tone is written down and the text holds to it.	rule found; deviations, count	must	S21	p1-sound.md
+W3.1	W3.1-2	Rules about voice (exclamation marks, puns) are kept in all text.	deviations, count	should	S24	p1-sound.md
+W3.2	W3.2-1	The jokes land with a player; none misfires or offends.	playtest question	must	S21	p1-sound.md
+W3.2	W3.2-2	Humour is rooted in the place and its manners.	examples	should	S32	p1-sound.md
+W3.3	W3.3-1	Signs and cards are short and clear.	lines per sign; words per line	must	S24	p1-sound.md
+W3.3	W3.3-2	Hints appear when the player needs them and no sooner.	yes/no	should	S24	p1-sound.md
+W3.3	W3.3-3	One word means one thing (glamour, rune, bracteate).	yes/no	should	S19	p1-sound.md
+W3.4	W3.4-1	Both languages are complete and in step.	automated test, yes/no	must	S22	p1-sound.md
+W3.4	W3.4-2	Each language reads as native and keeps the joke.	native review, yes/no	must	S22	p1-sound.md
+W3.5	W3.5-1	The game shows more than one feeling: calm, tension, triumph, warmth.	list	should	S21	p1-sound.md
+W3.5	W3.5-2	The feelings change over the game in a planned shape.	yes/no	nice	S21	p1-sound.md
+X2.1	X2.1-1	The languages offered cover the real audience.	languages offered	must	S22	p1-sound.md
+X2.1	X2.1-2	A player can switch language by hand.	yes/no	should	S24	p1-sound.md
+X2.1	X2.1-3	The default when nothing matches is sensible.	yes/no	should	S23	p1-sound.md
+X2.2	X2.2-2	A native speaker has reviewed each language.	yes/no	should	S24	p1-sound.md
+X2.3	X2.3-1	Both languages fit the screen at every phone size.	faults at tested sizes	must	S23	p1-sound.md
+X2.3	X2.3-2	Lines break well in both languages.	faults	should	S23	p1-sound.md
+X2.4	X2.4-1	The letters a, o with a stroke and a with a ring show correctly everywhere.	yes/no	must	S24	p1-sound.md
+X2.5	X2.5-1	References that need local knowledge are explained or optional.	examples	should	S25	p1-sound.md
+X2.5	X2.5-2	Content naming real people or politics is reviewed for risk.	yes/no	should	S25	p1-sound.md
+X2.6	X2.6-1	Times, dates and numbers follow the language.	yes/no	nice	S22	p1-sound.md
+I2.1	I2.1-1	A first-time visitor reaches play with one clear action and no title or loading wall.	taps and seconds from open to first control; reference: input within 5 s	must	S07	p1-tech.md
+I2.1	I2.1-2	A visitor arriving from a link or another page lands somewhere sensible (map with progress, first level without).	yes/no per arrival route	should	S09	p1-tech.md
+I2.2	I2.2-1	The map shows which stops are open, cleared, best time and bonus found.	yes/no; what is shown	must	S11	p1-tech.md
+I2.2	I2.2-2	Map targets can be hit by a thumb without mistakes.	CSS px of each target; reference 24 px minimum (WCAG), 44 to 56 px comfortable	should	S04	p1-tech.md
+I2.3	I2.3-1	The card after a level shows the result and one obvious next action; a tap anywhere advances.	yes/no	must	S09	p1-tech.md
+I2.3	I2.3-2	After a game over, play resumes in one tap with progress kept.	taps; what is lost	must	S03	p1-tech.md
+I2.3	I2.3-3	Cards do not hold a player longer than needed (a timer, a skip, a reduced-motion form).	seconds on a card; skip exists	should	S01	p1-tech.md
+I2.4	I2.4-1	A pause is reachable in play by one input on every device.	yes/no per device	must	S09	p1-tech.md
+I2.4	I2.4-2	The game pauses by itself when it is hidden or interrupted, and resumes without loss.	yes/no; what the player sees on return	must	S09	p1-tech.md
+I2.4	I2.4-3	Restart and leaving are reachable but not hit by accident.	yes/no; confirm or distance	should	S11	p1-tech.md
+I2.5	I2.5-1	A returning player is in play within two taps of opening.	taps	should	S01	p1-tech.md
+I2.5	I2.5-2	The browser's Back and the phone's back gesture move between screens as a player expects.	yes/no per screen	must	S11	p1-tech.md
+I2.5	I2.5-3	Every screen can be operated with the same input as play (touch, keys).	yes/no	should	S01	p1-tech.md
+I2.6	I2.6-1	Screen changes show what is happening (a name, a bar) and do not pop.	yes/no	should	S09	p1-tech.md
+I2.6	I2.6-2	A level that has to be fetched shows a loading state before play stops responding.	yes/no; seconds	should	S07	p1-tech.md
+I2.7	I2.7-1	A failed level load has a visible message and a way to retry.	yes/no	must	S11	p1-tech.md
+I2.7	I2.7-2	No JavaScript, offline and unsupported browsers each get an honest message.	yes/no for each	should	S10	p1-tech.md
+T1.1	T1.1-1	The slowest level keeps its frame inside the display's frame time on a mid-range phone.	ms per frame at the 95th percentile on a real device; 16.7 ms at 60 Hz; 10 ms of own work (RAIL)	must	S16	p1-tech.md
+T1.1	T1.1-2	Draw cost is measured per level against a budget.	yes/no; the unit and number	should	S18	p1-tech.md
+T1.1	T1.1-3	The heaviest view (largest phone, highest pixel ratio, darkest level) keeps headroom.	ms and share of budget	should	S10	p1-tech.md
+T1.2	T1.2-2	What is drawn is interpolated between steps, the camera and layers too.	yes/no per moving thing	must	S13	p1-tech.md
+T1.2	T1.2-4	Display jitter (uneven rAF intervals) does not show in motion.	frame-time spread on a device	should	S15	p1-tech.md
+T1.3	T1.3-1	The per-frame code allocates little, so garbage-collection pauses stay unseen.	allocations per frame; longest pause in a run	should	S18	p1-tech.md
+T1.3	T1.3-2	The first draw of a level or effect (cache building) does not hitch.	ms for the first frame of each level	should	S18	p1-tech.md
+T1.3	T1.3-3	Fetching the next level never stalls play.	yes/no; where it is prefetched	must	S16	p1-tech.md
+T1.4	T1.4-1	A size budget for the first script is enforced by the build.	yes/no; kB gzipped	must	S07	p1-tech.md
+T1.4	T1.4-2	The game takes input within five seconds on a mid-range phone on a mobile connection.	seconds on a throttled device	must	S07	p1-tech.md
+T1.4	T1.4-3	Few requests lie between the page and the first frame.	number of requests	should	S16	p1-tech.md
+T1.5	T1.5-1	Built files are cached for long and pages are revalidated.	headers	must	S18	p1-tech.md
+T1.5	T1.5-2	Total downloaded in a full session is small.	MB; reference caps 20 MB mobile, 30 MiB initial (S07, S08)	should	S08	p1-tech.md
+T1.5	T1.5-3	The game can be played offline after one visit.	yes/no	nice	S19	p1-tech.md
+T1.6	T1.6-1	Frame rate holds through ten minutes of play on a phone.	fps at minute 1 and minute 10	should	S11	p1-tech.md
+T1.6	T1.6-2	Screens that do nothing (cards, map idle) do not burn full power.	draw rate on idle screens	nice	S11	p1-tech.md
+T1.6	T1.6-3	The screen does not sleep during a long stretch without touch.	yes/no; wake lock used	should	S19	p1-tech.md
+T1.7	T1.7-1	A way to read frame times on a device exists.	yes/no	should	S16	p1-tech.md
+T1.7	T1.7-2	Draw cost and size are checked in the build or a test, so regressions fail loudly.	yes/no; what is checked	should	S16	p1-tech.md
+T1.7	T1.7-3	Any measured numbers come from a real phone.	yes/no	must	S11	p1-tech.md
+T2.1	T2.1-1	The game has been run on a real iPhone, a real Android phone and desktop browsers.	list of devices actually tested	must	S08	p1-tech.md
+T2.1	T2.1-2	Features that Safari or older browsers lack are detected and have a fallback.	yes/no per feature	should	S08	p1-tech.md
+T2.1	T2.1-3	An older or budget phone has been tried.	yes/no; device	should	S10	p1-tech.md
+T2.2	T2.2-1	Play works upright and on its side; turning mid-play keeps state and releases held inputs.	yes/no both ways	must	S04	p1-tech.md
+T2.2	T2.2-2	The game does not lock orientation without need.	yes/no	should	S04	p1-tech.md
+T2.2	T2.2-3	Resizing the window re-lays out without blur or stale canvas.	yes/no	should	S18	p1-tech.md
+T2.3	T2.3-1	Controls and key content stay clear of a notch and the home bar.	insets read from the device; pictures with insets	must	S09	p1-tech.md
+T2.3	T2.3-2	The address bar showing and hiding does not make the game jump or resize badly.	yes/no on a real phone	should	S19	p1-tech.md
+T2.3	T2.3-3	Edge gestures (system back swipe) do not collide with controls at the edge.	distance of controls from the edge	should	S09	p1-tech.md
+T2.4	T2.4-1	A fullscreen option exists where the browser has one.	yes/no	should	S19	p1-tech.md
+T2.4	T2.4-2	The game can be installed to the home screen and runs standalone.	manifest and icons present	should	S19	p1-tech.md
+T2.4	T2.4-3	The browser's colours (theme colour, status bar) match the game.	yes/no	nice	S19	p1-tech.md
+T2.5	T2.5-1	When the page is hidden or loses focus, held inputs are released and the simulation does not run away.	yes/no; the events handled	must	S09	p1-tech.md
+T2.5	T2.5-2	On return the game resumes without a time jump and with sound back.	yes/no; the elapsed-time limit	must	S08	p1-tech.md
+T2.5	T2.5-3	A call banner or notification shade (page still visible) pauses play.	yes/no	should	S09	p1-tech.md
+T2.6	T2.6-2	The canvas follows the layout on resize and pixel-ratio change.	yes/no	must	S18	p1-tech.md
+T2.6	T2.6-3	Extreme screens (tablet, foldable, very wide, very tall) are handled.	view in art pixels at each shape	should	S11	p1-tech.md
+T2.7	T2.7-1	There is no tracking, analytics or cookies, and the page says nothing it does not do.	yes/no	must	S07	p1-tech.md
+T2.7	T2.7-2	Dependencies and assets have licences that allow public hosting.	list	should	S07	p1-tech.md
+T2.7	T2.7-3	Real people, brands and bands are not used in ways that need review.	list of references checked	should	S07	p1-tech.md
+T3.1	T3.1-1	Progress is written at the moment it is earned, not only on exit.	the events that write	must	S03	p1-tech.md
+T3.1	T3.1-2	Refused or full storage (private window) does not break play.	yes/no	must	S11	p1-tech.md
+T3.1	T3.1-3	Settings are saved.	yes/no; which	should	S01	p1-tech.md
+T3.1	T3.1-4	The save is small.	bytes; reference 500 KiB	nice	S07	p1-tech.md
+T3.2	T3.2-1	After a reload or a killed tab the player returns to the same level or place.	yes/no	must	S11	p1-tech.md
+T3.2	T3.2-2	Mid-level state (hearts, position, checkpoint) survives a reload.	what is kept	should	S09	p1-tech.md
+T3.3	T3.3-1	One unit of play is short with a clean stop.	minutes per level	should	S03	p1-tech.md
+T3.3	T3.3-2	Stopping at any moment costs only a small, stated amount.	seconds or segment lost	should	S03	p1-tech.md
+T3.4	T3.4-1	The player can see progress (done of total, times, bonuses).	yes/no	should	S03	p1-tech.md
+T3.4	T3.4-2	The player can reset progress on purpose.	yes/no	nice	S01	p1-tech.md
+T3.5	T3.5-1	The save carries a version mark.	yes/no	must	S11	p1-tech.md
+T3.5	T3.5-2	Old saves are tested after each change of format.	yes/no; tests	should	S11	p1-tech.md
+T3.5	T3.5-3	A broken save falls back to fresh without harming other keys.	yes/no	must	S11	p1-tech.md
+T4.1	T4.1-1	No known soft-lock: each level can be finished from any reachable state.	reach search or test per level	must	S21	p1-tech.md
+T4.1	T4.1-2	A runtime error does not silently freeze the frame loop.	error handling around the loop	must	S07	p1-tech.md
+T4.1	T4.1-3	A stuck player always has a way out.	yes/no	must	S20	p1-tech.md
+T4.2	T4.2-1	Clipping, sticking and falling through are tested across levels.	tests per level	should	S20	p1-tech.md
+T4.2	T4.2-2	Collision results do not depend on refresh rate.	fixed step	should	S13	p1-tech.md
+T4.3	T4.3-1	Draw order, flicker and seams are checked across screen sizes and pixel ratios.	sizes covered	should	S21	p1-tech.md
+T4.3	T4.3-2	Drawing is checked on real phone GPUs, not only a software renderer.	yes/no	should	S08	p1-tech.md
+T4.4	T4.4-1	Sounds are checked for doubling and stacking.	measure per step	should	S21	p1-tech.md
+T4.4	T4.4-2	Sound faults are tested on a device.	yes/no	should	S21	p1-tech.md
+T4.5	T4.5-1	No text overflows at narrow widths in either language.	widths tested	should	S21	p1-tech.md
+T4.5	T4.5-2	No missing translations.	parity test	should	S21	p1-tech.md
+T4.6	T4.6-1	Rules have automated tests run on every change.	count; run time	must	S23	p1-tech.md
+T4.6	T4.6-2	Scripted players and reach searches run on the real rules.	yes/no; what they prove	should	S23	p1-tech.md
+T4.6	T4.6-3	A human playtest on a target device is part of the release routine.	yes/no	must	S23	p1-tech.md
+T4.7	T4.7-1	Found problems go to one place and are ranked.	where; how	should	S22	p1-tech.md
+T4.7	T4.7-2	A player can report a problem.	yes/no; channel	should	S01	p1-tech.md
+T4.7	T4.7-3	Errors in the field are seen by the maker.	yes/no	nice	S11	p1-tech.md
+X1.1	X1.1-1	Every control target is at least 24 CSS px and ideally 44 to 56.	px	must	S04	p1-tech.md
+X1.1	X1.1-2	Held inputs (a stance, a move) have a toggle option.	yes/no	should	S03	p1-tech.md
+X1.1	X1.1-3	The game can be played one-handed, or offers another layout.	yes/no	should	S01	p1-tech.md
+X1.2	X1.2-1	Text and interface keep 4.5 to 1 contrast and meaningful graphics 3 to 1.	measured ratios	must	S04	p1-tech.md
+X1.2	X1.2-2	Colour is never the only carrier of information; shape or position backs it up.	yes/no; the test	must	S01	p1-tech.md
+X1.2	X1.2-3	Text size can be raised, or is at least 12 px equivalent on the smallest screen.	px; control	should	S10	p1-tech.md
+X1.2	X1.2-4	The browser's own zoom and text size are honoured where the layout allows.	yes/no	nice	S04	p1-tech.md
+X1.3	X1.3-1	Every sound that carries information has a visual form.	list of sounds without one	must	S03	p1-tech.md
+X1.3	X1.3-3	Any speech has captions.	yes/no or n/a	should	S01	p1-tech.md
+X1.4	X1.4-1	The player can stop to think without penalty.	pause exists; no timer pressure	should	S03	p1-tech.md
+X1.4	X1.4-2	Goals and controls are restated when needed.	yes/no	should	S01	p1-tech.md
+X1.4	X1.4-3	Reading load is low and in plain words.	words per card	should	S01	p1-tech.md
+X1.5	X1.5-1	Nothing flashes more than three times a second over a large area; red flashes are limited.	measured with an analyser	must	S05	p1-tech.md
+X1.5	X1.5-2	The operating system's reduced-motion setting is honoured throughout.	yes/no; tests	must	S04	p1-tech.md
+X1.5	X1.5-3	Motion can be turned down inside the game too.	yes/no	should	S04	p1-tech.md
+X1.5	X1.5-4	Pause or stop is possible for moving or blinking content that starts by itself.	yes/no	should	S04	p1-tech.md
+S3.4	X1.6-3	Game speed can be changed.	yes/no	nice	S01	p1-tech.md
+X1.7	X1.7-1	A settings place exists and can be found in two taps.	yes/no; taps	must	S09	p1-tech.md
+X1.7	X1.7-2	Choices are remembered.	yes/no	must	S01	p1-tech.md
+X1.7	X1.7-3	Options are explained in the game.	yes/no	nice	S01	p1-tech.md
+P1.8	P1.8-1	The movement control can be placed where the thumb lands (floating or recentring), at least as an option.	yes/no; offered by default or as a setting	should	p1-feel:S18	p2-model.md
+P1.8	P1.8-2	The slack before a drifting thumb lets go of the movement control is stated in px and tested.	px of slack; test present yes/no	should	p1-feel:S20	p2-model.md
+P3.8	P3.8-1	A jump that ends a pixel or two below a ledge's top, or inside a one-way platform's top, lifts the hero onto it.	yes/no; px of help	should	p1-feel:S08	p2-model.md
+P3.8	P3.8-2	Pickup, goal and checkpoint areas are a little larger than their drawings.	px of margin per kind	nice	p1-feel:S08	p2-model.md
+P4.5	P4.5-5	Every enemy and boss attack has a stated startup, active and recovery time, kept in one table.	table present; steps per phase per attack	should	p1-feel:S16	p2-model.md
+S4.2	S4.2-3	The whole game's intensity is drawn as a curve and compared with an intended shape.	curve present yes/no; levels off the intended shape	should	p1-play:S05	p2-model.md
+S5.1	S5.1-3	A first-time player reaches a first satisfying moment (a stomp, a clean jump, a find) within the first minute.	seconds to the first moment a watched player enjoys	should	p1-play:S13	p2-model.md
+S5.7	S5.7-1	Skills are taught in an order in which each needs only skills already taught, written as a chain or table.	chain present yes/no; lessons that need an untaught skill	should	p1-play:S11	p2-model.md
+S7.1	S7.1-1	The game supports some play with others (a shared device, ghosts, boards), or their absence is a written decision.	feature or decision	nice	p1-hol:S01	p2-model.md
+S7.3	S7.3-1	Players can reach the makers or each other (a link, a credits page), or the absence is a stated choice.	channel or decision	nice	p1-hol:S04	p2-model.md
+V2.7	V2.7-1	One stated rule governs how everything that moves by less than one art pixel is drawn (camera, layers, figures, shake).	rule found yes/no; exceptions listed	should	p1-look:S04	p2-model.md
+V2.7	V2.7-2	Slow movers (clouds, far layers, a slow camera ease) neither step visibly nor shimmer at 60 Hz on a phone.	judged on a device; needs a person	should	p1-look:S05	p2-model.md
+I1.7	I1.7-1	The HUD, cards, map and menus are drawn in the art's hand, or their contrast with the art is a stated and consistent choice.	pieces outside the hand, count; a written reason	must	p1-look:S16	p2-model.md
+I1.7	I1.7-2	The on-screen touch controls belong to the art's hand and the game's fiction.	judge on phone pictures	should	p1-look:S16	p2-model.md
+A2.7	A2.7-1	With the screen covered, a listener can tell apart a hurt, a stomp, a pickup, a tell and a checkpoint.	pairs confused by a listener; needs a person	should	p1-sound:S02	p2-model.md
+A3.7	A3.7-1	The music and the whole mix, not only single sounds, are checked against a phone speaker's range (a band-limited render or a device).	share of mix energy above about 300 Hz; device check yes/no	should	p1-sound:S31	p2-model.md
+T1.8	T1.8-1	On a slow device the game lowers its cost by itself or by a setting (pixel ratio, effects, layers).	yes/no; what is lowered	should	p1-tech:S08	p2-model.md
+T4.8	T4.8-1	After a caught runtime error the player keeps progress and is back in play within one tap.	taps; progress kept yes/no	should	p1-tech:S07	p2-model.md
+X1.3	X1.3-4	Every important state or warning reaches the player through at least two senses (sight and sound; touch where the device allows).	list of states with one channel only	should	p1-tech:S03	p2-model.md
+X1.7	X1.7-4	The game says which access features it has and how to report a barrier.	yes/no; where	should	p1-tech:S01	p2-model.md
+X2.7	X2.7-1	Every real person, party, band or brand named or evoked in the game is listed with the reason it is there.	list present; names without a reason	must	p1-sound:S25	p2-model.md
+X2.7	X2.7-2	Someone outside the team has read that content for risk (legal, reputational, ageing) and tone in each language.	yes/no; who and when	should	p1-sound:S25	p2-model.md
+X2.7	X2.7-3	Content naming real people does not sit on the way in (title, first card) unless that place was chosen and reviewed.	yes/no	should	p1-sound:S25	p2-model.md
+Q1.6	Q1.6-1	Decisions name the audience and context (device, session length, who plays) when they choose between options.	share of recent decision records that cite it	should	p1-hol:S07	p2-model.md
+Q2.7	Q2.7-1	Players say the game meant something to them beyond the play (a place they know, a shared laugh, a memory).	interview after a session; PXI meaning item	nice	p1-hol:S03	p2-model.md
+Q2.8	Q2.8-1	There are low-demand stretches a player enjoys for themselves, and relief follows each hard moment.	list of rests per level; observed relief	should	p1-hol:S35	p2-model.md
+Q2.9	Q2.9-1	After a session players feel glad to come back rather than drained.	GEQ post-game items or one question after play	should	p1-hol:S22	p2-model.md
+Q3.6	Q3.6-1	The design record (rules as built, decisions) matches the game as it is and is used when deciding.	two rules spot-checked against code; decisions citing it	should	p1-hol:S16	p2-model.md
+P6.6	P6.6-3	The size of the hero and of the smallest threat is stated in CSS px for the smallest target phone and checked against the smallest tell the player must read.	CSS px; the tell's size	must	p1-look:S04	p2-model.md
+S2.2	S2.2-3	Each level's rhythm groups and rests are written down or drawn, and checked against the level as built.	groups and rests per level	should	p1-play:S03	p2-model.md
+A1.1	A1.1-4	Each place without music has a designed sound instead (an ambient bed, a stinger) or a written reason for silence.	places with neither	should	p1-sound:S33	p2-model.md
+V5.1	V5.1-3	Distinct scroll speeds between sky and lane are counted per level (speeds, not canvases).	speeds per level; Open Surge up to 15	should	p1-look:S13	p2-model.md
+T2.1	T2.1-4	Every release is run on at least one real iPhone and one real Android phone before it ships.	yes/no per release; devices	must	p1-tech:S11	p2-model.md

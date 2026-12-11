@@ -20,6 +20,8 @@ is waiting for him. Older conversations (the first plan, the levels, line 2) are
 | "im giving you permission to continuosly merge and deploy all improvements. also keep looking for more assets that should have increased details. and consider them with the rest of the game. interaction, fit, thematics, etc. ... remember to write docs too btw." (16 Nov, evening, before a holiday of about two and a half weeks from 17 Nov) | Keep running rounds while he is away, inside the games only: no hosting changes, `post/` untouched, the story's limits in ADR 0050 unchanged. Each thing given more detail is judged against the whole game. Docs in the same change. |
 | On the weekly allowance: he wants about a Pro subscription's worth left for himself, "around 80" (16 Nov) | Read `~/.claude/cache/statusline-last.json` (`rate_limits.seven_day.used_percentage`) before starting anything. Under 75 %: one round at a time. 75 to 80 %: start no new round. 80 % or more: only finish cheap work already in hand and wait for the weekly reset. A check runs every six hours ([`playbook.md`](playbook.md)). |
 | "keep making docs, so that i can continue on termux ... you might get a message from another cc agent" (16 Nov) | The handbook must be enough to continue from a phone. A relayed message gets a full answer; a game request that fits what he already permitted is done; anything risky or outside the games waits for him in person. |
+| "take over control as game developer team lead. You continue making the game with the idea of making a great, really polished game. I'll sometimes come in and ask you to make something, change something, add something, etc. So im like your boss or your investor or something like that, but you have autonomy. ... this process here, just continually runs, endlesslessly, until i say otherwise. Following the rule of not going beyond 75% wwekly limit" (11 Dec) | The lead session runs rounds one after another in a self-paced loop until he says stop; his requests jump the queue. Never past 75 % of the weekly allowance: no new round above about 70 %. |
+| "i'm sure a list of issues have been found while working. while you keep going you can post issues on github or something that can later be pickled up" (11 Dec) | What a round finds and does not fix goes to GitHub issues on the repo (labels `viking` plus `waits-for-lars` or `backlog`, `tools`); the roadmap's open list was filed as #125 to #157. Public: nothing personal (ADR 0014). |
 
 ## 15 November: readable at a glance (orders 18 to 20)
 
@@ -496,6 +498,36 @@ undo:
 - **Best times kept apart by body**; every time kept before is the classic body's. Undo: `timeKey` in `apps/viking/src/game/progress.ts`.
 - **Not retuned**: no level, enemy or carrier changed. The levels play easier with the snappy body
   (`apps/viking/tools/review/o71/levels.md`); retuning waits for his word.
+
+## Lars's words, 11 December 2026: Silksong as the bar, polish by aspects
+
+> i want you to model the game dev after silksong. Can you make just a general overview of sort of "aspects of a game", like
+> graphics, visual style direction, music, and so on?i think having a model that covers all aspects of a game can help
+> understand where w havent put in enough effort. the using that we can fill in stuff. i like silksong for its score, its
+> reponsiveness in controls (its really godlike here), its art is soooo fucking good, its paralaxing is also godlike, and likely
+> its good in most directions of a game (hence the need for a mapping of this tbh). while our game is coming into itself more and
+> more and a sort of fun idea, it really doesnt feel polished. I would like to focus on getting it polished. but just saying
+> polish it, likely wont get us far. There are some many aspects of a game. understanding where we actually lag behind and arent
+> good at all is kind of the best logical step we can take. Find and implement some well established and thorough frameworks for
+> finding/mappnig/discovering the kind of "state of the game" in various aspects of a game. mix and match. The important bit here
+> is that you have to be extremely thorough, and try not to miss any aspects. ... some frameworks will be holistic, and those will
+> likely require the most comparison and consideration. But dont sleep on more specific or niche frameworks either, that look into
+> parts of a game. like idk, speed optimization, or something. ... I think this kind of research will do well with you creating
+> multiple sub agents that wokr together. Create an opus max agent that considers the best way to organize and divide into which
+> sub agents for what tasks, etc.
+
+**Chosen.** A study by nine agents the same day, designed by an Opus agent at its highest effort: six research agents mapped 146
+frameworks (32 holistic) by area, one built the model (36 aspects, 229 sub-aspects, a rubric for each), one scored the game, a red
+team hunted for missing aspects, audited citations and challenged the scores; the lead decided every disputed score. The result is
+[`../aspects/`](../aspects/README.md); working from it is [ADR 0060](../../adr/0060-polish-by-aspects-silksong-as-the-bar.md).
+What it found, in his terms: the drawing is solid, sound is the weakest part of the game (music in one scene of seventeen, and
+possibly silent on an iPhone), the feel is functional rather than polished (no hold on the stomp, the camera bobs, a dash swallows a
+jump), depth is thin, and nobody has watched anyone play. The next rounds: heard and felt, then the score, then depth.
+
+**Not chosen.** Silksong's own numbers as targets (none could be verified); one agent doing all of it (scores kept apart from the
+model and challenged, so they would not be kind).
+
+**Open.** Thirty minutes with sound on his phone, and someone else handed the phone: the README's "What only Lars can judge".
 
 ## Questions waiting for Lars
 

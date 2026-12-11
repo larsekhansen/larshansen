@@ -1,0 +1,152 @@
+fw_id	name	kind	authors	year	method	verified	file	elements	breadth	aspects
+HOL-ADAMS	Fundamentals of Game Design (3rd ed.)	holistic	Ernest Adams	2014	practice	memory	p1-hol.md	13	12	P1 P4 P6 S1 S2 S3 W1 W2 I1 I2 Q1 Q3
+HOL-CEGE	Core Elements of the Gaming Experience	holistic	Calvillo-Gámez; Cairns; Cox	2010	model	memory	p1-hol.md	8	8	P1 P2 S1 S2 S5 W2 V1 Q2
+HOL-CONSALVO	Game analysis: developing a methodological toolkit	holistic	Mia Consalvo; Nathan Dutton	2006	analysis method	memory	p1-hol.md	4	6	P1 P5 S1 V2 I1 Q3
+HOL-COSTIKYAN	I Have No Words and I Must Design	holistic	Greg Costikyan	1994	essay	memory	p1-hol.md	5	4	S1 S3 S6 Q2
+HOL-DDE	Design, Dynamics, Experience	holistic	Walk; Görlich; Barrett	2017	model	secondary	p1-hol.md	5	6	S1 W1 W2 I1 Q1 Q2
+HOL-FEDEROFF	Heuristics and usability guidelines for game development	holistic	Melissa Federoff	2002	heuristics	secondary	p1-hol.md	5	12	P1 P3 P4 S1 S3 S5 S6 W1 I1 I2 T3 Q2
+HOL-FERNANDEZ	Introduction to Game Analysis (2nd ed.)	holistic	Clara Fernández-Vara	2019	analysis method	memory	p1-hol.md	8	11	P1 S1 W1 W2 V1 A1 A2 I1 X2 Q1 Q3
+HOL-FULLERTON	Game Design Workshop (4th ed.)	holistic	Tracy Fullerton	2018	taxonomy + practice	secondary	p1-hol.md	23	15	P1 P3 P4 S1 S3 S6 W1 W2 V1 A1 I1 T1 Q1 Q2 Q3
+HOL-GAMEFLOW	GameFlow	holistic	Penelope Sweetser; Peta Wyeth	2005	heuristics	secondary	p1-hol.md	15	15	P1 P2 P5 S2 S3 S4 S5 S6 V1 V4 A1 I1 T3 Q1 Q2
+HOL-GEQ	Game Experience Questionnaire	holistic	IJsselsteijn; de Kort; Poels	2013	questionnaire	secondary	p1-hol.md	11	3	S3 Q2 Q3
+HOL-GOP	Game Ontology Project	holistic	Zagal; Mateas; Fernández-Vara; Hochhalter; Lichti	2005	taxonomy	secondary	p1-hol.md	5	7	P1 P3 P4 P6 S1 S6 I1
+HOL-HEP	Heuristic Evaluation of Playability	holistic	Desurvire; Caplan; Toth	2004	heuristics	primary	p1-hol.md	11	17	P1 P4 P5 S1 S2 S3 S4 S5 S6 W1 V4 A2 I1 I2 T3 Q1 Q2
+HOL-HODENT	The Gamer's Brain	holistic	Celia Hodent	2017	practice + model	secondary	p1-hol.md	12	11	P1 P5 S3 S5 S6 V4 I1 X1 Q1 Q2 Q3
+HOL-JARVINEN	Games without Frontiers	holistic	Aki Järvinen	2008	taxonomy	memory	p1-hol.md	9	6	P1 S1 S2 W2 V1 I1
+HOL-KOEFFEL	Heuristics for the overall experience of video games and advanced interaction games	holistic	Koeffel et al.	2010	heuristics	memory	p1-hol.md	2	2	P1 Q2
+HOL-KORHONEN	Playability heuristics for mobile games	holistic	Korhonen; Koivisto	2006	heuristics	secondary	p1-hol.md	5	10	P1 S3 S4 S6 A3 I1 I2 T2 T3 X1
+HOL-KOSTER	A Theory of Fun for Game Design	holistic	Raph Koster	2004	essay + model	memory	p1-hol.md	4	4	S3 S5 S6 Q2
+HOL-LAZZARO	The Four Keys to Fun	holistic	Nicole Lazzaro	2004	model	secondary	p1-hol.md	5	2	S3 Q2
+HOL-LIBRANDE	One-page designs	holistic	Stone Librande	2010	template	memory	p1-hol.md	4	5	P1 P6 S1 S2 Q1
+HOL-MALONE	Toward a theory of intrinsically motivating instruction	holistic	Thomas Malone	1981	model	memory	p1-hol.md	4	4	P1 S3 W2 Q2
+HOL-MDA	MDA: a formal approach to game design and game research	holistic	Hunicke; LeBlanc; Zubek	2004	model + taxonomy	primary	p1-hol.md	14	12	P5 S1 S2 S3 W1 W2 V1 A1 A2 Q1 Q2 Q3
+HOL-PATTERNS	Patterns in Game Design	holistic	Staffan Björk; Jussi Holopainen	2005	taxonomy	memory	p1-hol.md	9	8	P4 S1 S3 S5 S6 W1 I1 Q2
+HOL-PENS	Player Experience of Need Satisfaction	holistic	Ryan; Rigby; Przybylski	2006	questionnaire	secondary	p1-hol.md	8	7	P1 P2 S5 S6 W1 W3 Q2
+HOL-PINELLE	Heuristic evaluation for games: usability principles for video game design	holistic	Pinelle; Wong; Stach	2008	heuristics	secondary	p1-hol.md	10	13	P1 P2 P5 P6 S1 S3 S5 W1 V4 A3 I1 I2 X1
+HOL-PLAY	PLAY heuristics and Game Approachability Principles	holistic	Desurvire; Wiberg	2009	heuristics	secondary	p1-hol.md	6	9	P1 S1 S3 S4 S5 S6 I1 Q1 Q2
+HOL-POLISH	What practitioners mean by polish	holistic	Swink; Jonasson and Purho	2008; 2012	practice	memory	p1-hol.md	5	8	P2 P3 P5 V1 I2 T4 Q1 Q3
+HOL-PXI	Player Experience Inventory	holistic	Vanden Abeele et al.	2020	questionnaire	secondary	p1-hol.md	12	11	P1 P2 P5 S1 S3 S6 V1 A1 A2 Q1 Q2
+HOL-ROGERS	Level Up! The Guide to Great Video Game Design (2nd ed.)	holistic	Scott Rogers	2014	practice	memory	p1-hol.md	11	13	P1 P3 P4 P6 S1 S2 S3 W1 W2 I1 I2 Q1 Q3
+HOL-RUBRIC	Review-site sub-scores (presentation, graphics, sound, gameplay, lasting appeal)	holistic	IGN and GameSpot reviews, as practised in the 2000s	2000s	scoring rubric	memory	p1-hol.md	7	16	P1 P3 S1 S3 S4 S6 V1 V2 V3 V6 A1 A2 A3 I2 Q1 Q2
+HOL-RULES	Rules of Play	holistic	Katie Salen; Eric Zimmerman	2003	schemas	memory	p1-hol.md	14	10	P1 P5 S1 S6 S7 W1 W2 X2 Q1 Q2
+HOL-RYAN	The Anatomy of a Design Document	holistic	Tim Ryan	1999	template	memory	p1-hol.md	8	13	P1 S1 S2 W1 W2 V1 A1 A2 I1 I2 T1 T2 Q1
+HOL-SCHELL	The Art of Game Design: A Book of Lenses (3rd ed.)	holistic	Jesse Schell	2019	lenses + model	secondary	p1-hol.md	57	24	P1 P3 P5 P6 S1 S2 S3 S4 S5 S6 W1 W2 V1 V3 A1 A2 I1 I2 T1 T2 T3 Q1 Q2 Q3
+FEEL-BALDAUF	Investigating On-Screen Gamepad Designs for Smartphone-Controlled Video Games	specific	Matthias Baldauf; Peter Frohlich; Fabian Adegeye; Stefan Suette	2015	lab study	secondary	p1-feel.md	1	1	P1
+FEEL-CELESTE	Celeste player controller source	specific	Maddy Thorson; Noel Berry; team	2018	source code	primary	p1-feel.md	6	1	P3
+FEEL-FRAMEDATA	Startup / active / recovery frame data	specific	fighting-game community	2023	convention	secondary	p1-feel.md	3	1	P4
+FEEL-HAIGH	Real-Time Cameras	specific	Mark Haigh-Hutchinson	2009	reference book	memory	p1-feel.md	2	1	P6
+FEEL-HAPTIC	Vibration API and platform haptics guidance	specific	MDN; Apple	2024	reference	primary	p1-feel.md	2	2	P1 P5
+FEEL-HICKS	Juicy Game Design (and Good Game Feel framework)	specific	Kieran Hicks; Kathrin Gerling; Patrick Dickinson; Vero Vanden Abeele	2019	experiment + framework	secondary	p1-feel.md	2	2	P5 V6
+FEEL-HIG	Apple Human Interface Guidelines: Game controls	specific	Apple	2024	guidelines	primary	p1-feel.md	7	4	P1 P5 I1 T2
+FEEL-HOOBER	How Do Users Really Hold Mobile Devices?	specific	Steven Hoober	2013	observation study	secondary	p1-feel.md	2	2	P1 X1
+FEEL-JUICE	Juice it or lose it	specific	Martin Jonasson; Petri Purho	2012	practice	secondary	p1-feel.md	2	1	P5
+FEEL-KEREN	Scroll Back: Cameras in Side-Scrollers	specific	Itay Keren	2015	taxonomy	primary	p1-feel.md	7	1	P6
+FEEL-LATENCY	Touch latency perception (Jota 2013; Deber 2015)	specific	Ricardo Jota; Albert Ng; Paul Dietz; Daniel Wigdor; Jonathan Deber; Clifton Forlines	2013	experiments	secondary	p1-feel.md	3	1	P2
+FEEL-NESKY	50 Game Camera Mistakes	specific	John Nesky	2014	checklist	secondary	p1-feel.md	1	1	P6
+FEEL-PICHLMAIR	Designing Game Feel: A Survey	specific	Martin Pichlmair; Mads Johansen	2020	taxonomy	primary	p1-feel.md	3	3	P2 P3 P5
+FEEL-PITTMAN	Math for Game Programmers: Building a Better Jump	specific	Kyle Pittman	2016	practice	secondary	p1-feel.md	3	2	P3 S2
+FEEL-PLATTK	Platformer Toolkit	specific	Mark Brown	2022	interactive tool	primary	p1-feel.md	1	1	P3
+FEEL-SAKURAI	Creating Games (video series) and hitstop column	specific	Masahiro Sakurai	2015	practice	secondary	p1-feel.md	2	2	P4 P5
+FEEL-SHAKE	The Art of Screenshake	specific	Jan Willem Nijman	2013	practice	secondary	p1-feel.md	4	3	P4 P5 P6
+FEEL-STOUT	Boss Battle Design and Structure	specific	Mike Stout	2013	analysis method	primary	p1-feel.md	4	3	P4 S2 S5
+FEEL-SWINK	Game Feel	specific	Steve Swink	2008	model + metrics	secondary	p1-feel.md	13	11	P1 P2 P3 P5 P6 S1 S2 S3 S5 W1 A2
+FEEL-THORSON	Celeste and Forgiveness	specific	Maddy Thorson	2020	practice	primary	p1-feel.md	9	3	P2 P3 S3
+HOL-BARTLE	Hearts, clubs, diamonds, spades: players who suit MUDs	specific	Richard Bartle	1996	taxonomy	memory	p1-hol.md	4	3	S2 S6 Q2
+HOL-BROWN	A grounded investigation of game immersion	specific	Brown; Cairns	2004	model	memory	p1-hol.md	4	4	P1 S5 T4 Q2
+HOL-CHEN	Flow in games (and everything else)	specific	Jenova Chen	2007	essay	memory	p1-hol.md	2	2	S3 Q2
+HOL-FLOW	Flow: the psychology of optimal experience	specific	Mihaly Csikszentmihalyi	1990	model	memory	p1-hol.md	7	5	P1 P5 S3 S6 Q2
+HOL-JENNETT	Measuring and defining the experience of immersion in games	specific	Jennett et al.	2008	questionnaire	memory	p1-hol.md	5	3	P1 S3 Q2
+HOL-QUANTIC	Gamer Motivation Model	specific	Nick Yee; Quantic Foundry	2015-2019	survey model	memory	p1-hol.md	6	6	P4 S3 S6 W1 W2 Q2
+HOL-SCI	SCI model of immersion	specific	Ermi; Mäyrä	2005	model	memory	p1-hol.md	3	6	S3 W1 W2 V1 A1 Q2
+HOL-YEE	Motivations for play in online games	specific	Nick Yee	2006	factor model	memory	p1-hol.md	3	2	S6 Q2
+LOOK-AZZI	Pixel Logic	specific	Michael Azzi	2019	practice	secondary	p1-look.md	8	4	V2 V3 V4 V6
+LOOK-BTH	Beyond the HUD	specific	Erik Fagerholt and Magnus Lorentzon	2009	taxonomy + guidelines	primary	p1-look.md	6	3	P5 V1 I1
+LOOK-COOPER	Game Anim: five fundamentals of game animation	specific	Jonathan Cooper	2021	practice	secondary	p1-look.md	6	5	P2 V2 V4 V6 Q3
+LOOK-CSCRIPT	The colour script	specific	Lou Romano and Pixar practice; Beast Breaker postmortem	2009	practice	secondary	p1-look.md	3	2	V1 V3
+LOOK-CV95	Sources of information about depth, by distance	specific	James Cutting and Peter Vishton	1995	model + thresholds	secondary	p1-look.md	6	1	V5
+LOOK-GESTALT	Gestalt grouping principles	specific	Max Wertheimer and others	1923	principles	memory	p1-look.md	3	2	V4 V5
+LOOK-GUIDB	Game UI Database	specific	Edd Coates	2020	corpus	memory	p1-look.md	1	1	I1
+LOOK-GURNEY	Color and Light	specific	James Gurney	2010	practice	secondary	p1-look.md	4	2	V3 V5
+LOOK-HIG	Apple Human Interface Guidelines, Typography	specific	Apple	2023	guidelines	memory	p1-look.md	1	1	I1
+LOOK-MEDEIROS	Pixel art tutorials (Celeste's art director)	specific	Pedro Medeiros	2016	practice	secondary	p1-look.md	8	4	V2 V4 V5 V6
+LOOK-NORMAN	Signifiers, affordances, feedback	specific	Don Norman	2013	principles	memory	p1-look.md	3	5	P5 V1 V4 V6 I1
+LOOK-PARALLAX	2D parallax in practice (Open Surge background files)	specific	Open Surge project; measured by this repo's study	2026	analysis method	secondary	p1-look.md	5	3	V4 V5 V6
+LOOK-SILBER	Pixel Art for Game Developers	specific	Daniel Silber	2015	practice	memory	p1-look.md	2	3	V2 V4 V6
+LOOK-SILKSONG	Silksong as a reference (layers, animation)	specific	Team Cherry; fan and press analyses	2025	analysis	secondary	p1-look.md	1	3	V1 V5 V6
+LOOK-SLYNYRD	Pixelblog	specific	Raymond Schlitter (Slynyrd)	2018	practice	primary	p1-look.md	4	3	V2 V3 V6
+LOOK-STEAMDECK	Steam Deck compatibility review, text legibility	specific	Valve	2022	measurable threshold	primary	p1-look.md	1	1	I1
+LOOK-TF2	Illustrative Rendering in Team Fortress 2	specific	Jason Mitchell, Moby Francke, Dhabih Eng	2007	design principles	primary	p1-look.md	6	4	V1 V2 V3 V4
+LOOK-TJ12	The twelve principles of animation	specific	Frank Thomas and Ollie Johnston	1981	practice	secondary	p1-look.md	12	6	P5 V1 V2 V3 V4 V6
+LOOK-WCAG	WCAG 2.2 success criterion 1.4.3 contrast	specific	W3C	2023	measurable thresholds	primary	p1-look.md	1	1	I1
+LOOK-WILLIAMS	The Animators Survival Kit: timing and spacing	specific	Richard Williams	2001	practice	memory	p1-look.md	2	1	V6
+LOOK-XAG	Xbox Accessibility Guideline 101 (text display)	specific	Microsoft	2020	guidelines	primary	p1-look.md	5	3	I1 X1 X2
+LOOK-YU	Pixel Art Tutorial	specific	Derek Yu	2010	practice	primary	p1-look.md	5	3	V2 V3 V4
+PLAY-ADAMS	Game Mechanics: Advanced Game Design	specific	Ernest Adams; Joris Dormans	2012	model + simulation	secondary	p1-play.md	6	4	S1 S2 S3 S6
+PLAY-ASSIST	Celeste Assist Mode as a designed answer	specific	Maddy Thorson and the Celeste team (statements)	2018	practice	secondary	p1-play.md	3	3	S2 S3 S6
+PLAY-BALANCE	Game Balance	specific	Ian Schreiber; Brenda Romero	2021	metrics + spreadsheets	secondary	p1-play.md	4	4	S1 S3 S6 Q3
+PLAY-COOK	The Chemistry of Game Design	specific	Daniel Cook	2007	model	secondary	p1-play.md	4	5	S1 S3 S4 S5 S6
+PLAY-DAVIES	Examining Game Pace: How Single-Player Levels Tick	specific	Davies (first name not verified)	2009	model	secondary	p1-play.md	3	3	S2 S3 Q2
+PLAY-DDA	Dynamic difficulty adjustment (Hamlet)	specific	Robin Hunicke; Vernell Chapman	2004-2005	method	secondary	p1-play.md	2	2	S3 Q2
+PLAY-FLOW	Flow in Games (and Everything Else)	specific	Jenova Chen	2007	model	memory	p1-play.md	3	3	P5 S3 Q2
+PLAY-FOURSTEP	Four-step level structure (introduce, develop, twist, conclude) as described around Super Mario 3D Land and 3D World	specific	Koichi Hayashida (as reported); Mark Brown (analysis)	2012	practice	secondary	p1-play.md	5	4	S1 S2 S4 S5
+PLAY-GUR	Games User Research	specific	Anders Drachen; Pejman Mirza-Babaei; Lennart Nacke (eds.)	2018	practice + methods	secondary	p1-play.md	5	2	Q1 Q3
+PLAY-HIWILLER	Players Making Decisions	specific	Zack Hiwiller	2015	model	secondary	p1-play.md	3	4	S1 S3 Q2 Q3
+PLAY-JUUL	The Art of Failure	specific	Jesper Juul	2013	analysis (essay with survey)	secondary	p1-play.md	4	4	S1 S3 S5 Q2
+PLAY-MARIO11	World 1-1 as teaching through level design (Nintendo's "learning through play")	specific	Shigeru Miyamoto (as reported); analysts	1985	analysis of one level	secondary	p1-play.md	3	2	P3 S5
+PLAY-RHYTHM	Rhythm-Based Level Generation for 2D Platformers	specific	Gillian Smith; Mike Treanor; Jim Whitehead; Michael Mateas	2009	analysis method + generator	secondary	p1-play.md	3	2	S2 S3
+PLAY-RITE	The RITE method (Rapid Iterative Testing and Evaluation)	specific	Michael Medlock; Dennis Wixon; Mark Terrano; Ramon Romero; Bill Fulton	2002	practice	secondary	p1-play.md	2	1	Q3
+PLAY-SCW	A Framework for Analysis of 2D Platformer Levels	specific	Gillian Smith; Mee Cha; Jim Whitehead	2008	analysis method	secondary	p1-play.md	4	3	S1 S2 S3
+PLAY-SDT	Self-determination theory applied to games (competence, autonomy, relatedness)	specific	Richard Ryan; C. Scott Rigby; Andrew Przybylski	2006	questionnaire + model	memory	p1-play.md	3	2	S7 Q2
+PLAY-TAYLOR	Ten Principles for Good Level Design	specific	Dan Taylor	2013	heuristics	secondary	p1-play.md	6	4	S1 S2 Q2 Q3
+PLAY-TOTTEN	An Architectural Approach to Level Design (2nd ed.)	specific	Christopher W. Totten	2019	taxonomy + practice	secondary	p1-play.md	5	5	S2 S4 V4 A1 Q3
+PLAY-TUTORIALS	The Impact of Tutorials on Games of Varying Complexity	specific	Erik Andersen et al.	2012	controlled experiment	secondary	p1-play.md	3	1	S5
+SOUND-ADAPTIVE	Adaptive music practice	specific	Michael Sweet; Winifred Phillips	2014	practice	secondary	p1-sound.md	6	2	A1 A2
+SOUND-BRIDGETT	Leading with Sound	specific	Rob Bridgett	2021	practice	memory	p1-sound.md	2	2	A3 Q3
+SOUND-CARSON	Environmental storytelling	specific	Don Carson	2000	practice	memory	p1-sound.md	1	1	W2
+SOUND-CHANDLER	The Game Localization Handbook	specific	Heather Chandler; Stephanie Deming	2011	practice	memory	p1-sound.md	2	2	T4 X2
+SOUND-COLLINS	Game Sound: dynamic audio, diegesis, functions	specific	Karen Collins	2008	taxonomy + analysis	secondary	p1-sound.md	4	3	A1 A2 A3
+SOUND-DORMANN	A Review of Humor for Computer Games	specific	Claire Dormann; Robert Biddle	2009	literature review	secondary	p1-sound.md	2	2	S3 W3
+SOUND-DORMANNPAT	Design Patterns for Comical Game Characters	specific	Claire Dormann	2012	pattern catalogue	secondary	p1-sound.md	1	2	W1 W3
+SOUND-EDWARDS	Culturalization	specific	Kate Edwards	2012	practice	secondary	p1-sound.md	2	2	W3 X2
+SOUND-FARNELL	Designing Sound	specific	Andy Farnell	2010	practice	memory	p1-sound.md	2	1	A2
+SOUND-HOCKING	Ludonarrative dissonance	specific	Clint Hocking	2007	critique lens	secondary	p1-sound.md	1	1	W1
+SOUND-IEZA	IEZA framework	specific	Sander Huiberts; Richard van Tol	2008	taxonomy (two axes, four domains)	secondary	p1-sound.md	5	5	W2 W3 A1 A2 A3
+SOUND-IGDALOC	Best Practices for Game Localization	specific	IGDA Localization SIG	2021	guidelines	secondary	p1-sound.md	3	1	X2
+SOUND-JENKINS	Game Design as Narrative Architecture	specific	Henry Jenkins	2004	taxonomy	primary	p1-sound.md	4	4	S1 W1 W2 X2
+SOUND-JORGENSEN	A Comprehensive Study of Sound in Computer Games	specific	Kristine Jorgensen	2009	analysis method	memory	p1-sound.md	3	5	P5 A1 A2 A3 Q2
+SOUND-LOUD	Game loudness recommendations	specific	Sony ASWG; GANG IESD	2012	measurables	secondary	p1-sound.md	4	1	A3
+SOUND-MURCH	Foreground, midground, background sound levels	specific	Walter Murch (as cited by the IEZA article)	2000	model	secondary	p1-sound.md	1	1	A3
+SOUND-OHAGAN	Game Localization	specific	Minako O'Hagan; Carmen Mangiron	2013	analysis + practice	secondary	p1-sound.md	4	2	W3 X2
+SOUND-SFXR	sfxr-style generator parameter model	specific	Tomas Pettersson (sfxr) and ports	2007	parameter model	secondary	p1-sound.md	4	1	A2
+SOUND-SKCHIP	Breaking the NES for Shovel Knight	specific	Yacht Club Games (Jake Kaufman wrote the score)	2014	practice	primary	p1-sound.md	3	2	A1 A3
+SOUND-SMITHWORCH	What Happened Here? Environmental Storytelling	specific	Harvey Smith; Matthias Worch	2010	practice	secondary	p1-sound.md	2	1	W2
+SOUND-STEVENS	Game audio implementation practice	specific	Richard Stevens; Dave Raybould	2011	practice + tutorials	memory	p1-sound.md	5	2	A2 A3
+SOUND-SUMMERS	Understanding Video Game Music	specific	Tim Summers	2016	analysis method	memory	p1-sound.md	2	2	A1 X2
+SOUND-WEBAUDIO	Web audio platform behaviour	specific	Chrome team; WHATWG; WebKit	2018	platform rules	primary	p1-sound.md	4	3	P1 A3 T2
+SOUND-WOLF	Building Imaginary Worlds	specific	Mark J. P. Wolf	2012	taxonomy	secondary	p1-sound.md	3	3	W1 W2 X2
+SOUND-ZZFX	ZzFX and ZzFXM tiny synth and tracker	specific	Frank Force; Keith Clark	2019	practice	secondary	p1-sound.md	2	2	A1 A2
+TECH-APX	Accessible Player Experiences	specific	AbleGamers	2018	pattern language	primary	p1-tech.md	7	6	P1 S3 V4 I1 T3 X1
+TECH-BUTT	Deriving and Evaluating a Detailed Taxonomy of Game Bugs	specific	Butt, Sherin, Khan, Jilani, Iqbal	2023	taxonomy	primary	p1-tech.md	2	1	T4
+TECH-CANVAS	MDN: Optimizing canvas	specific	MDN contributors	2024	practice	primary	p1-tech.md	2	3	V2 T1 T2
+TECH-CERT	Console certification (Sony TRC, Xbox XR, Nintendo Lotcheck) as far as public	specific	platform holders	n/a	requirements	memory	p1-tech.md	2	4	I2 T2 T3 T4
+TECH-CIPT	Can I Play That? accessibility review practice	specific	Can I Play That? editors	2018	review rubric	memory	p1-tech.md	1	1	X1
+TECH-CRAZY	CrazyGames technical requirements	specific	CrazyGames	2025	requirements	primary	p1-tech.md	3	3	P2 T1 T2
+TECH-DECK	Steam Deck compatibility review	specific	Valve	2022	review criteria	primary	p1-tech.md	4	5	P1 I1 I2 T1 X1
+TECH-FIEDLER	Fix Your Timestep	specific	Glenn Fiedler	2004	practice	primary	p1-tech.md	3	3	P2 P6 T1
+TECH-GAG	Game Accessibility Guidelines	specific	Ellis, Westbrook, Thorpe and others (a practitioner group)	2012	guidelines	primary	p1-tech.md	12	10	P1 S3 S5 W3 V4 A3 I1 I2 X1 Q3
+TECH-GAMETEST	Game Testing: All in One	specific	Schultz and Bryant	2016	practice	memory	p1-tech.md	2	2	T2 T4
+TECH-GPLAY	Google Play core app quality	specific	Google	2025	test-backed checklist	primary	p1-tech.md	6	6	I2 T1 T2 T3 T4 X1
+TECH-HIG	Apple Human Interface Guidelines: Designing for games	specific	Apple	2023	guidelines	memory	p1-tech.md	3	6	I1 I2 T1 T2 T3 X1
+TECH-INP	Interaction to Next Paint	specific	Google web team	2024	metric with thresholds	primary	p1-tech.md	1	2	P2 T1
+TECH-LEWIS	What Went Wrong: A Taxonomy of Video Game Bugs	specific	Lewis, Whitehead, Wardrip-Fruin	2010	taxonomy	memory	p1-tech.md	1	1	T4
+TECH-NYSTROM	Game Programming Patterns: Game Loop and Update Method	specific	Robert Nystrom	2014	patterns	primary	p1-tech.md	2	3	P2 T1 T4
+TECH-PACING	Frame pacing (Android Frame Pacing library; Croteam GDC 2018 talk)	specific	Google; Croteam	2018	practice	memory	p1-tech.md	1	1	T1
+TECH-PHOTO	Photosensitivity guidance (Ofcom, ITU-R BT.1702, Harding-style tests)	specific	Ofcom; ITU	2013	measurable thresholds	memory	p1-tech.md	2	2	V3 X1
+TECH-RAIL	RAIL performance model	specific	Google web team	2015	time budgets	primary	p1-tech.md	1	2	P2 T1
+TECH-SESSION	Session and save design for mobile games (practitioner sources; APX Save Early, Save Often)	specific	various	n/a	practice	secondary	p1-tech.md	2	2	S4 T3
+TECH-SILK	Silksong's own settings, patches and platform (as the bar)	specific	press summaries	2025	observation	secondary	p1-tech.md	2	5	S3 T1 T2 T4 X1
+TECH-TRUELOVE	An empirical study of bug fixes in game update notes	specific	Truelove and others	2021	empirical study	memory	p1-tech.md	1	1	T4
+TECH-WCAG	WCAG 2.2 (criteria that bear on a web game)	specific	W3C	2023	guidelines	primary	p1-tech.md	9	6	P1 S3 I1 I2 T2 X1
+TECH-WEBPLAT	The mobile web platform: Page Lifecycle, Wake Lock, Fullscreen, manifest, safe areas	specific	W3C and browser vendors	2024	platform documentation	secondary	p1-tech.md	5	3	T1 T2 T3
+TECH-XAG	Xbox Accessibility Guidelines	specific	Microsoft Gaming and disability community	2023	guidelines	primary	p1-tech.md	2	3	S3 X1 Q3
+TECH-YTP	YouTube Playables certification requirements	specific	Google	2025	MUST/SHOULD requirements	primary	p1-tech.md	4	6	I2 T1 T2 T3 T4 X1

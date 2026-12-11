@@ -21,6 +21,20 @@ Nothing.
 
 ## Next
 
+**Since 11 December the open list is led by the aspect map** ([`../aspects/README.md`](../aspects/README.md), ADR 0060): its gaps are
+GitHub issues labelled `aspects`, and its rounds come first, in this order (each an order of its own; Lars's requests before any):
+
+- Round A, heard and felt: audio unlocked on a tap (G70), louder behind a limiter (G71, G103), the silent-switch hint (G72), varied
+  sounds (G48), a hold on the stomp (G18), a vertical camera window (G22), a buffered dash (G01, G08), the frame loop guarded (G83), a
+  frame-time readout (G51), a pause (G77)
+- Round B, the score: which scenes have music, in an ADR (G10); a calm motif first on the line map (G11); ambience per line and a sound
+  of place per level (G47, G67); boss layers (G12); fades (G13)
+- Round C, depth: a near foreground in every level (G41), more layers and a filled upright sky (G42), vertical parallax (G43), a colour
+  script (G33, G68)
+- Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
+
+The list below is what was open before the map; much of it is folded into the map's gaps.
+
 What is still open, one thing a line: who it waits for (Lars, or nobody: the planner may take it up
 in a round), and where it is written. What a later round did is not here; `history.md` has it all.
 

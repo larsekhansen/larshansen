@@ -1,0 +1,185 @@
+# The aspects of a game, and where Vikingfjorden stands
+
+Made 11 December 2026 because Lars asked for a map of "aspects of a game" (graphics, visual style, music
+and the rest), built by comparing established frameworks and finding their holes, with Hollow Knight:
+Silksong as the bar, "understanding where we actually lag behind and arent good at all" so that the
+game can be made polished on purpose rather than by "just saying polish it". His words, whole, are in
+[`../handbook/conversations.md`](../handbook/conversations.md); the decision to work from this map is
+[ADR 0060](../../adr/0060-polish-by-aspects-silksong-as-the-bar.md).
+
+## How to read it
+
+| File | What it holds |
+|---|---|
+| this page | The summary: the scores, the gaps grouped into rounds, what only Lars can judge, how it was made |
+| [`model.md`](model.md) | The model: 36 aspects in nine families, 229 sub-aspects, and for each what excellent looks like (Silksong first, the better reference where Silksong is not the best), a 1/3/5 rubric and a checklist |
+| [`state.md`](state.md) | Vikingfjorden on every aspect: the score, the evidence (file and line), the red team's challenge and the final decision |
+| [`gaps.md`](gaps.md) | Every gap found (103), ranked, each with a first step written so it can open a work order |
+| [`frameworks.md`](frameworks.md) | The 146 frameworks, the crosswalk of frameworks against aspects, the holes in the frameworks, and the citation audit |
+| [`data/`](data/) | The same as tables (TSV). A source written `p1-feel:S31` is the row with file `p1-feel.md` and id `S31` in [`data/sources.tsv`](data/sources.tsv) (the research agents' files are kept on the Pi, not here) |
+
+The scale, for every aspect: 0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 reference
+(Silksong's level, or the better reference's). Each aspect has a weight (3: felt every second of play,
+2: every session, 1: now and then) and a target. **Priority = weight x (target - score).**
+
+## The scores
+
+Scored at commit `3bc0ec5` (origin/main on 11 December, order 76 live; order 77, the bosses' own motion,
+was built but not merged and is not counted).
+
+| # | Aspect | Weight | Target | Score | Confidence | Priority |
+|---|---|---|---|---|---|---|
+| 1 | A1 Music & score | 3 | 5 | 1 | high | 12 |
+| 2 | A3 Mix & audio implementation | 3 | 4 | 1.5 | medium | 7.5 |
+| 3 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
+| 4 | P2 Responsiveness & latency | 3 | 5 | 3 | medium | 6 |
+| 5 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
+| 6 | Q3 Playtesting & iteration | 2 | 4 | 1.5 | high | 5 |
+| 7 | A2 Sound effects, ambience & voice | 3 | 4 | 2.5 | low | 4.5 |
+| 8 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 9 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
+| 10 | P5 Feedback & juice | 3 | 4 | 2.5 | low | 4.5 |
+| 11 | P6 Camera & framing | 3 | 4 | 2.5 | medium | 4.5 |
+| 12 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 13 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 14 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
+| 15 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
+| 16 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 17 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 18 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
+| 19 | I2 Menus, screens & flow | 2 | 4 | 2.5 | medium | 3 |
+| 20 | P4 Combat, enemies & bosses | 2 | 4 | 2.5 | medium | 3 |
+| 21 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 22 | V3 Colour, light & atmosphere | 2 | 4 | 2.5 | medium | 3 |
+| 23 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 24 | S4 Pacing, novelty & volume | 2 | 4 | 3 | low | 2 |
+| 25 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 26 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 27 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 28 | T4 Robustness, bugs & QA | 2 | 4 | 3 | medium | 2 |
+| 29 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 30 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
+| 32 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
+| 33 | W1 Narrative & characters | 1 | 3 | 3 | medium | 0 |
+| 34 | W3 Tone, humour & writing | 1 | 3 | 3 | medium | 0 |
+| 35 | X1 Accessibility & options | 1 | 3 | 3 | high | 0 |
+| 36 | X2 Localisation & culturalisation | 1 | 3 | 3 | medium | 0 |
+
+**In one paragraph.** Seventy-seven rounds went almost all into drawing, and it shows: the figures,
+places, light and words are solid, nothing scores below 2.5 there, and the pixel grid, the colour roles
+and the words are held by tests. What lags is everything a player hears, much of what a player feels in
+the thumb, and the depth Lars loves in Silksong. **Sound is the weakest part of the game**: music in one
+scene of seventeen, no ambience, no variation, a quiet mix, and an audio unlock that may leave an iPhone
+silent. **Feel is functional, not polished**: the input is sound (latched, buffered jump, generous edge
+forgiveness), but the stomp has no hold, the camera bobs with every jump, a dash swallows a jump, and
+nobody has tuned either body by playing. **Depth is thin**: four scroll speeds, fifteen foreground pieces
+in the whole game, an empty sky on an upright phone. And **nobody has watched anyone play it**: fifteen
+scores are low-confidence for that reason alone.
+
+## First: one person, a phone, sound on, thirty minutes
+
+Not a ranked row but a precondition (the red team's change 3): fifteen scores wait on it, and every
+round built since 17 November is unjudged by a person. What to do and what to write down is under "What
+only Lars can judge" below. Until it happens, the rounds below still go ahead (they are the cheapest to
+undo), and each ends with a short list for Lars to check on his phone.
+
+## The gaps, grouped into rounds
+
+Priority says where the game lags most; it does not count effort. The red team (change 5) asked that
+work be ordered by impact over effort, so the day-sized fixes that change the feel soonest come first.
+Gap numbers are from [`gaps.md`](gaps.md) and [`data/gaps.tsv`](data/gaps.tsv).
+
+### Round A: heard and felt (mostly small, large in effect)
+
+| Gap | What | Effort |
+|---|---|---|
+| G70 | Unlock audio on the events a finger tap counts as (pointerup, touchend, click), so the first tap on a phone starts the sound | S |
+| G71 + G103 | Raise the mix toward a handheld loudness behind a limiter on the master, with some energy above 1 kHz so a phone speaker plays it; the limiter is the hearing safety | S |
+| G72 | A hint when the iPhone silent switch is muting the game | S |
+| G48 | Every voice varies a little (pitch and noise), footsteps first | S |
+| G18 | A real hold on a stomp: the rules pause 2 to 3 steps, not only the picture (off with reduced motion) | S |
+| G22 | A vertical camera window: the view stops bobbing with every jump and re-centres on landing | S |
+| G01 + G08 | Buffer the dash; a jump pressed during a dash is kept, and the dash's last steps can jump | S |
+| G83 | One error in a step or a draw no longer freezes the game silently | S |
+| G51 | A frame-time readout in `?debug` for Lars to read on his phone in the heaviest level | S |
+| G77 | A pause: a button, Escape or P, and automatically when the page is hidden | M |
+
+### Round B: the score (Lars's first love in Silksong; the largest gap)
+
+| Gap | What | Effort |
+|---|---|---|
+| G10 | Decide, in an ADR, which scenes get music and which are silent on purpose (the calm Oslo / loud glamour theme of ADR 0058 suggests calm, sparse themes for the levels and the loud glam only where Loki is) | S |
+| G11 | A short calm Nordic motif, first on the line map, so it can return in the levels and, bent out of shape, at the encore | L |
+| G47 + G67 | An ambient bed per line (sea and wind on the quay, city hum in the streets) and one sound of place per level tied to something seen | M |
+| G12 | A boss layer over the line's theme that drops when the boss is beaten, reusing the encore's layer mechanism | L |
+| G13 | Music fades instead of cutting on cards, deaths and a hidden page | S |
+
+### Round C: depth (Lars's "godlike" parallax)
+
+| Gap | What | Effort |
+|---|---|---|
+| G41 | A near-foreground band in every level, below the lane so it never hides what he reads | M |
+| G42 | Two more layers per line (a mid-ground and a far skyline band) and a filled sky on an upright phone | L |
+| G43 | Vertical parallax on tall screens and climbing levels | S |
+| G33 + G68 | A colour script for the sixteen levels with an arc toward the encore; each day level its own sky | M |
+
+After these, in priority order: the hero's death animation (G46), boss arenas framed and staged (G25,
+G57, G101), readability of the hero on an upright phone (V4), the screens between (I2), and the rest of
+[`gaps.md`](gaps.md).
+
+## What averages hide (the red team's change 4)
+
+Sub-aspects near zero inside aspects that score 2.5 or 3: **ambience 0** (A2.4), **sound variation 0.5**
+(A2.3), **hearing safety 1** (X1.8: one fixed gain, no limiter, no volume), **no pause** (I2.4), **no
+death animation** (V6.1), **foreground in nine levels of sixteen, fifteen pieces in all** (V5.3), **boss
+entrances staged with a sting but never with the camera, music, silence or a name** (S4.7, 2.5), **no
+way for a player to tell the maker anything** (Q3.3).
+
+## What only Lars can judge
+
+One session on his own phone, sound on, about thirty minutes (the gaps it answers in brackets):
+
+1. Is there sound at all from the first tap? Too quiet? (G70, G71)
+2. Langkaia and Akerselva in both bodies, five minutes each: one line per body. (P3, G09)
+3. The three worst and the three best sounds. (G49)
+4. Does the camera's bob on a jump bother you? Does the hero read as a figure or a speck upright? (G22, V4)
+5. Film one jump in slow motion (240 fps) with the screen in view: how many frames from thumb to hero? (G03)
+6. Then hand the phone to someone who has never seen the game, say nothing, and note the first ten
+   seconds, where they die and where they smile. (G55, G64)
+
+## How it was made, and how far to trust it
+
+- **Phases.** A planner (Opus, maximum effort) designed the study. Six research agents (Sonnet) mapped
+  frameworks by area: holistic, feel, look, sound and words, play, technical. One agent (Opus) built
+  the model, the crosswalk and the rubric. One (Opus) scored the game. A red team (Opus) hunted for
+  missing aspects blind, audited citations and challenged every score of 3 or more. The lead session
+  decided every disputed score in writing ([`state.md`](state.md), "decision").
+- **Frameworks.** 146 distinct frameworks (32 holistic), 746 elements mapped, 543 checklist items. By
+  how they were read: 32 primary, 69 secondary (abstracts, summaries, reviews), 45 from memory. Half
+  the holistic frameworks' item lists rest on memory; where that matters, `frameworks.md` says so.
+- **Holes in the frameworks.** No holistic framework covers depth and parallax or localisation; none at
+  all covers the screens between play, sound as heard on a phone, or measuring against budgets; every
+  experience framework assumes a person playing on the device.
+- **The citation audit.** 24 sources checked by the red team: 19 hold, 5 have a wrong detail, none
+  invented; all 8 Silksong claims the rubric relies on hold. The wrong details: Costikyan's 1994
+  definition (the "struggle" and "endogenous meaning" parts are his 2002 revision); Hoober's 2013
+  percentages (of 780 people, not of 1,333 touches; the 75 % thumb figure is not in the article);
+  a 1 to 64 ms touch figure that comes from a stylus study (Annett et al. 2014), not Jota et al. 2013;
+  Davies's pacing model has four parts, tempo among them (tempo added to the rubric); Lewis et al.'s
+  failure types were overstated (Truelove et al. 2021). The controls research (FEEL) had 2 of its 4
+  audited sources wrong in a detail: its memory-marked sources should be read as unverified.
+- **The scores.** Every fact that moved a score was opened in the code at `3bc0ec5` or seen in a
+  picture. Nothing about feel, motion or sound has been checked by a person; those scores are low
+  confidence. The red team lowered 12 of 39 scores it challenged and raised none; the lead took 9 of
+  its lowerings and split 2 (P5, A2); the weight of A3 went from 2 to 3 and of Q2 from 3 to 1.
+- **Cost.** The weekly allowance went from 57 % to about 61 % over the whole study (planner 54 to 57).
+- **Kept.** The working files (each agent's file, the crosswalk, the prompts and `crosswalk.py`) are
+  on the Pi under `~/.cache/claude-scratch-larshansen/aspects/`; `crosswalk.py` can rebuild the
+  ranking when a round changes a score.
+
+## Keeping it true
+
+A round that changes an aspect says so in its hand-back; the lead moves that aspect's score in
+[`state.md`](state.md)'s table here only with evidence (file and line, or a person's judgement), and
+re-ranks. The model itself changes only by an ADR.
