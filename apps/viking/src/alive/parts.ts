@@ -59,8 +59,8 @@ export function leanOf(e: Enemy): number {
 // second, as a body turning shows its front for a moment. Drawing only: the step it turns and every step after are the rules' as
 // before. With reduced motion it turns in a step, as before (a squash is left out so).
 
-/** The steps its facing last changed on, by enemy: kept by feel's `step` after each step of the rules (`noteTurns`), read as it is drawn. */
-const turned = new WeakMap<Enemy, { dir: number; at: number }>();
+/** The steps its facing last changed on, by enemy (and boss): kept by feel's `step` after each step of the rules (`noteTurns`), read as it is drawn. */
+const turned = new WeakMap<{ dir: number }, { dir: number; at: number }>();
 /** How narrow it is drawn on each step of a turn. */
 export const TURN = [0.6, 0.6];
 /**
@@ -70,13 +70,20 @@ export const TURN = [0.6, 0.6];
  */
 const FACE_ON = new Set(["owl", "bat", "crab", "trolley", "forklift", "umbrella"]);
 const faceOn = (e: Enemy) => FACE_ON.has(e.def.drawAs ?? e.def.look) || (e.def.look === "guard" && e.h > 10);
-/** After each step of the rules: which enemies' facing has just changed. */
-export function noteTurns(enemies: readonly Enemy[], t: number) {
-  for (const e of enemies) {
-    const was = turned.get(e);
-    if (!was) turned.set(e, { dir: e.dir, at: -99 });
-    else if (was.dir !== e.dir) (was.dir = e.dir), (was.at = t);
-  }
+/** After each step of the rules: which enemies' facing has just changed, and the boss's (order 77: the troll and the plough turn in drawings of their own). */
+export function noteTurns(enemies: readonly Enemy[], t: number, boss?: { dir?: number } | null) {
+  for (const e of enemies) note(e, t);
+  if (boss?.dir !== undefined) note(boss as { dir: number }, t);
+}
+function note(e: { dir: number }, t: number) {
+  const was = turned.get(e);
+  if (!was) turned.set(e, { dir: e.dir, at: -99 });
+  else if (was.dir !== e.dir) (was.dir = e.dir), (was.at = t);
+}
+/** Steps since its facing changed, at step `t` (0 on the step it did); Infinity when it has not of late or nobody keeps count (the census, the sheets). */
+export function turnedAgo(o: { dir: number }, t: number): number {
+  const was = turned.get(o);
+  return was && was.dir === o.dir ? t - was.at : Infinity;
 }
 /** A copy of an enemy a level draws (its y moved, its box kept) turns as the enemy does: its turn is the enemy's. */
 export function turnsAs(copy: Enemy, e: Enemy): Enemy {
@@ -85,10 +92,7 @@ export function turnsAs(copy: Enemy, e: Enemy): Enemy {
   return copy;
 }
 /** Steps since its facing changed (0 on the step it did), drawn now; Infinity when it has not of late or nobody keeps count. */
-export function turnAge(e: Enemy): number {
-  const was = turned.get(e);
-  return was && was.dir === e.dir ? clock.t - was.at : Infinity;
-}
+export const turnAge = (e: Enemy): number => turnedAgo(e, clock.t);
 
 /**
  * A look's own rectangles, `W` pixels wide: `dx` from its back (its left while it faces right), mirrored

@@ -959,8 +959,8 @@ export function createFeel(host: Host) {
       his.y = bd.y;
       // What answers him in the level (order 54, `alive/answers.ts`): what this step did to each, read from the play, never written.
       stepAnswers(p);
-      // Which enemies have just turned (order 76: drawn narrowed for the turn's two steps, `alive/parts.ts`).
-      noteTurns(p.enemies, p.t);
+      // Which enemies have just turned (order 76: drawn narrowed for the turn's two steps, `alive/parts.ts`), and the boss (order 77).
+      noteTurns(p.enemies, p.t, (p.troll ?? p.boss?.state) as { dir?: number } | null);
       for (let i = 0; i < PARTICLES; i++)
         if (plife[i] > 0) {
           px[i] += pvx[i];

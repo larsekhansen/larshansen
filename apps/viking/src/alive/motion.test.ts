@@ -7,6 +7,13 @@ import { noPage } from "../render/sprite";
 import { STRUCK_STEPS, shotsOf, struck } from "../render/dusk";
 import { DEATH, drawBreak, squashed, struckOf, type Broken, type Shape } from "./death";
 import { TURN, clock, noteTurns, parts } from "./parts";
+import { createTroll, type Troll } from "../game/troll";
+import { createPlough, type Plough } from "../game/plough";
+import { NORDMARKA, TROLL_DEF } from "../levels/nordmarka";
+import { NABOLAGET, PLOUGH_DEF } from "../levels/nabolaget";
+import type { View } from "../levels/types";
+import { FOREST } from "@larshansen/pixelkit/palette";
+import * as WINTER from "@larshansen/pixelkit/swatches/winter";
 
 // Order 76: them in motion. A beaten enemy goes out its kind's own way in the hit's two steps, in the calm outline; an enemy turning
 // is drawn narrowed for two steps, its old facing then its new; a thrown thing that strikes him is drawn on the hit's steps. Drawing
@@ -121,3 +128,49 @@ describe("what struck him (order 76)", () => {
     expect(seen).toEqual([1, 1, 1, 0]);
   });
 });
+
+describe("the bosses' own turns (order 77)", () => {
+  const at = (t: number) => ({ t, sky: { phase: "day" } }) as unknown as View;
+  /** Drawn at step t: its rectangles' keys (to compare two drawings) and where a colour is, left and right of its middle. */
+  const look = (draw: (v: View) => void, t: number) => {
+    const { rects } = drawn(() => draw(at(t)));
+    return { keys: rects.map((r) => `${r.x},${r.y},${r.w},${r.h},${r.c}`).sort().join(";"), rects };
+  };
+  const side = (rects: Rect[], c: string, mid: number) => {
+    const xs = rects.filter((r) => r.c === c).map((r) => r.x + r.w / 2 - mid);
+    return xs.length ? Math.sign(xs.reduce((a, b) => a + b, 0)) : 0;
+  };
+  const troll = (): Troll => Object.assign(createTroll(TROLL_DEF), { phase: "walk" as const, x: 3400, dir: -1 as const, hits: 1 });
+  const plough = (): Plough => Object.assign(createPlough(PLOUGH_DEF), { phase: "drive" as const, x: 3000, dir: -1 as const, hits: 1 });
+  const drawTroll = (t: Troll) => (v: View) => NORDMARKA.art.troll!(t, v);
+  const drawPlough = (p: Plough) => (v: View) => NABOLAGET.art.boss!(p, v);
+
+  for (const [name, make, draw, lead, follow] of [
+    ["the troll: its head leads (its nose), its body follows (its club)", troll, drawTroll, FOREST.trollNose, FOREST.club],
+    ["the plough: its blade leads, its cab follows (its glass)", plough, drawPlough, WINTER.blade, WINTER.cab]
+  ] as const) {
+    test(`${name}; as before but on the turn's two steps, and in a step with reduced motion`, () => {
+      const it = (make as () => Troll & Plough)();
+      const paint = (draw as (b: Troll & Plough) => (v: View) => void)(it);
+      noteTurns([], 100, it);
+      const before = look(paint, 100);
+      it.dir = 1;
+      noteTurns([], 101, it);
+      const [a, b, c] = [101, 102, 103].map((t) => look(paint, t));
+      // A mirror of it that never turned is what it is from the third step.
+      const still = (make as () => Troll & Plough)();
+      still.dir = 1;
+      expect(c.keys).toBe(look((draw as (b: Troll & Plough) => (v: View) => void)(still), 103).keys);
+      expect(a.keys).not.toBe(c.keys);
+      expect(b.keys).not.toBe(c.keys);
+      expect(before.keys).not.toBe(a.keys);
+      const mid = Math.round(it.x);
+      // On the first step what leads already faces the new way (right of its middle) and what follows the old (left); on the second both the new.
+      expect([side(a.rects, lead, mid), side(a.rects, follow, mid)]).toEqual(name.startsWith("the troll") ? [1, -1] : [-1, 1]);
+      expect(side(b.rects, lead, mid)).toBe(1);
+      view.reduced = true;
+      expect(look(paint, 101).keys).toBe(look(paint, 103).keys);
+    });
+  }
+});
+
