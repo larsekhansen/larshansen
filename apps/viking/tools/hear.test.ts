@@ -1,14 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { Ctx, SR, mode, render, synth, waveScale } from "./hear/audio";
-import { db, measure } from "./hear/measure";
+import { Ctx, PREDELAY, SR, compress, curveOf, mode, render, synth, waveScale } from "./hear/audio";
+import { db, loudness, measure } from "./hear/measure";
 import { KIT_IN_REACT } from "./hear/runs";
 import { SFX_NAMES, WORST_FILE, catalogue, check, one, type WorstFile } from "./hear";
 
 // Order 70: the sounds rendered without a speaker (`tools/hear.ts`). First the renderer proved on what can be known exactly; then
 // that what it renders is the code's; then the worst cases found in the sloppy runs, rendered again from the real code, none over 1.0
 // (clipping). `PLANT=loud` plants a fault (the synth's master eight times louder, as if the page set 1.12 for 0.14): the last test
-// must fail on it.
+// must fail on it. Since order 78 the master goes through a limiter (`LIMIT` in the kit's `sfx.ts`), which the renderer models by
+// Chromium's own kernel, and the worst cases must stay under -1 dBFS after it; the loudness of a stretch is BS.1770's.
 
 const rms = (x: Float32Array, a: number, b: number) => {
   let e = 0;
@@ -107,6 +108,65 @@ describe("the renderer, on what can be known exactly", () => {
   });
 });
 
+describe("the limiter and the loudness, on what can be known exactly (order 78)", () => {
+  /** A sine of amplitude `a` at `f` Hz for `secs`, through a limiter set as the kit sets it (no knee). */
+  const limited = (a: number, f: number, secs: number, threshold = -4, ratio = 20) => {
+    const ctx = new Ctx();
+    const c = ctx.createDynamicsCompressor();
+    c.threshold.value = threshold;
+    c.knee.value = 0;
+    c.ratio.value = ratio;
+    c.attack.value = 0.002;
+    c.release.value = 0.15;
+    const x = new Float32Array(Math.round(secs * SR));
+    for (let i = 0; i < x.length; i++) x[i] = a * Math.sin((2 * Math.PI * f * i) / SR);
+    return { x, y: compress(x, c), makeup: curveOf(c).makeup };
+  };
+
+  test("under its threshold a sound passes as it was, 6 ms later, times the gain every browser's compressor adds", () => {
+    const { x, y, makeup } = limited(0.3, 440, 0.5);
+    expect(20 * Math.log10(makeup)).toBeCloseTo(2.28, 2);
+    let worst = 0;
+    for (let i = PREDELAY; i < x.length; i++) worst = Math.max(worst, Math.abs(y[i] - x[i - PREDELAY] * makeup));
+    expect(worst).toBeLessThan(1e-6);
+  });
+
+  test("over it, a steady sound settles near where the curve puts it: the threshold, plus a twentieth of the rest, plus the makeup", () => {
+    // A sine at +6 dBFS (amplitude 2): -4 + 10/20 = -3.5 dB, then +2.28: -1.22 dBFS, once the attack has come down.
+    const { y } = limited(2, 440, 1);
+    let p = 0;
+    for (let i = Math.round(0.5 * SR); i < y.length; i++) p = Math.max(p, Math.abs(y[i]));
+    // Within half a decibel: the detector lets go a little between a sine's peaks (2.5 ms), so a steady tone sits a little over the curve.
+    expect(Math.abs(db(p) - (-4 + 10 / 20 + 2.28))).toBeLessThan(0.5);
+  });
+
+  test("a full-scale 997 Hz sine reads -3.01 LUFS on one channel, and a tenth of it 20 LU less (BS.1770)", () => {
+    const sine = (a: number) => {
+      const x = new Float32Array(5 * SR);
+      for (let i = 0; i < x.length; i++) x[i] = a * Math.sin((2 * Math.PI * 997 * i) / SR);
+      return x;
+    };
+    expect(loudness(sine(1)).integrated).toBeCloseTo(-3.01, 1);
+    expect(loudness(sine(0.1)).integrated).toBeCloseTo(-23.01, 1);
+    expect(loudness(new Float32Array(SR)).integrated).toBe(-Infinity);
+  });
+
+  test("a noise buffer started at an offset plays from there", () => {
+    const ctx = new Ctx();
+    const buf = ctx.createBuffer(1, SR, SR);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = i / SR;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0, 0.25);
+    src.stop(0.5);
+    const x = render(ctx, 0, 0.5);
+    expect(x[0]).toBeCloseTo(0.25, 6);
+    expect(x[SR / 10]).toBeCloseTo(0.35, 6);
+  });
+});
+
 describe("what it renders is the code's", () => {
   test("every name of the kit's SfxName and every voice of the page is in the table", async () => {
     const { VOICES } = await import("../src/render/feel");
@@ -130,14 +190,14 @@ describe("what it renders is the code's", () => {
   });
 });
 
-describe("the worst cases (order 70)", () => {
-  test("no level's loudest moment in the sloppy runs, and not the encore's tune with its loudest effects, reaches 1.0", async () => {
+describe("the worst cases (orders 70 and 78)", () => {
+  test("no level's loudest moment in the sloppy runs, and not the encore's tune with its loudest effects, reaches -1 dBFS after the limiter", async () => {
     const file: WorstFile = JSON.parse(readFileSync(WORST_FILE, "utf8"));
     expect(file.levels.length).toBe(17);
     // On one noise seed here (`bun tools/hear.ts --check` renders four): the suite's time.
     const res = await check(file, process.env.PLANT === "loud", [1]);
     expect(res.length).toBe(18);
-    // No limit of voices: everything asked for sums at the master, as the synth does.
-    expect(res.filter((r) => r.peak >= 1)).toEqual([]);
+    // No limit of voices: everything asked for sums at the master, as the synth does; then the limiter (order 78), at the page's level.
+    expect(res.filter((r) => r.peak >= 10 ** (-1 / 20))).toEqual([]);
   });
 });

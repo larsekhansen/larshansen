@@ -13,19 +13,35 @@
 //                                                 the table of every sound; with the runs' records, how often each repeated and
 //                                                 the loudest moment of each level (sounds.md in `tools/review/o70/`)
 //   bun tools/hear.ts --shots <dir>               a sheet a family: each sound's waveform and spectrogram (PNG)
-//   bun tools/hear.ts --check                     the worst cases (`hear/worst.json`) rendered again, none over 1.0 (`hear.test.ts`)
+//   bun tools/hear.ts --check                     the worst cases (`hear/worst.json`) rendered again, none at -1 dBFS or over (`hear.test.ts`)
+//   bun tools/hear.ts --minute <runs> [levels=a,b] [secs=60] [runs=N]
+//                                                 the loudness of a minute of play (BS.1770, LUFS) from the runs' records (order 78)
+// Since order 78 the synth is measured as the viking page makes it (its level, its clicks; `--front` as the front page and the maze
+// make it), its variation off unless `--vary`; `HEAR_LEVEL=<dB>` tries the page's level that many dB over the kit's 0.14.
 // The WAVs are at the game's own level, not raised: turn the volume up as for the game. None of them is committed.
 
 import { readFileSync } from "node:fs";
 import type { Voice } from "@larshansen/pixelkit/sfx";
-import { Biquad, BufferSrc, Ctx, Gain, Node, Osc, SR, pitchRange, render, renderNode, span, synth, voices, type Synth } from "./hear/audio.ts";
-import { db, edges, measure, stepAt, type Measures } from "./hear/measure.ts";
+import { Biquad, BufferSrc, Comp, Ctx, Gain, Node, Osc, SR, compress, masterOf, pitchRange, render, renderNode, span, synth as kitSynth, voices, type Synth, type SynthOpts } from "./hear/audio.ts";
+import { db, edges, loudness, measure, stepAt, truePeak, type Measures } from "./hear/measure.ts";
 import { Sheet, spectrogram, waveform } from "./hear/picture.ts";
 import type { Call, Log } from "./hear/runs.ts";
 
 const HERE = import.meta.dir;
 const KIT = `${HERE}/../../../packages/pixelkit/src`;
-const { VOICES } = await import(`${HERE}/../src/render/feel.ts`);
+const FEEL = await import(`${HERE}/../src/render/feel.ts`);
+const { VOICES } = FEEL;
+
+/**
+ * The synth as a page makes it (order 78): the viking page's options (`SFX_OPTS` in `render/feel.ts`: its level and its brighter low
+ * sounds), with its voices' variation off so every number is exact (`--vary` leaves it on); `--front` measures the synth as the front
+ * page and the maze make it (no options). Before order 78 every page made it alike.
+ */
+const ARGS = process.argv.slice(2);
+export const PAGE: SynthOpts = ARGS.includes("--front") ? {} : { ...(FEEL.SFX_OPTS ?? {}), vary: ARGS.includes("--vary") && (FEEL.SFX_OPTS?.vary ?? false) };
+// `HEAR_LEVEL=<dB>`: the page's level tried at that many dB over the kit's 0.14 (for choosing one; order 78).
+if (process.env.HEAR_LEVEL && PAGE) PAGE.level = 0.14 * 10 ** (Number(process.env.HEAR_LEVEL) / 20);
+const synth = (seed = 1, opts: SynthOpts = PAGE) => kitSynth(seed, opts);
 const TUNE = await import(`${HERE}/../src/game/tune.ts`);
 
 /** Every name of the kit's `SfxName`, read from its source, so a new one is in the table without being added here. */
@@ -378,7 +394,7 @@ export async function replay(log: { calls: Call[] }, seed: number, from = 0, to 
   });
   return { ctx: s.ctx, owner };
 }
-const master = (ctx: Ctx) => ctx.destination.inputs[0] as Gain | undefined;
+const master = masterOf;
 
 /** A call's name, for the tables. */
 export const callName = (c: Call) => (c.kit ? `kit ${c.kit}${c.note !== undefined && ["coin", "bell", "pickup"].includes(c.kit) ? ` ${c.note}` : ""}` : c.voice ? `page ${c.voice}` : `tune`);
@@ -505,21 +521,44 @@ export async function tuneWithEffects(group: Call[], seed: number, bar: number |
     m(s.sfx, null, step);
   }
   if (plant) master(s.ctx)!.gain.base *= 8;
-  const band = render(s.ctx, from / 60, to / 60 + 1.5);
+  // Since order 78 the two meet at the limiter: summed before it (`unlimited`), at every step; the worst steps then through it, whole.
+  const band = unlimited(s.ctx, from / 60, to / 60 + 1.5);
   const fx = await replay({ calls: group }, seed);
   if (plant) master(fx.ctx)!.gain.base *= 8;
-  const y = render(fx.ctx, 0, endOf(fx.ctx) + 0.02);
+  const y = unlimited(fx.ctx, 0, endOf(fx.ctx) + 0.02);
+  const lim = limiterOf(s.ctx);
   let tune = 0;
-  for (const v of band) tune = Math.max(tune, Math.abs(v));
-  let best = { peak: 0, bar: 0, step: 0, tune };
+  for (const v of lim ? compress(band, lim) : band) tune = Math.max(tune, Math.abs(v));
   const per = SR / 60;
+  const sums: { o: number; p: number }[] = [];
   for (let o = 0; o < to - from; o++) {
     const a = Math.round(o * per);
     let p = 0;
     for (let i = 0; i < y.length && a + i < band.length; i++) p = Math.max(p, Math.abs(band[a + i] + y[i]));
-    if (p > best.peak) best = { peak: p, bar: Math.floor((from + o) / BAR), step: from + o, tune };
+    sums.push({ o, p });
+  }
+  let best = { peak: 0, bar: 0, step: 0, tune };
+  // Without a limiter the sum is the answer; with one, the eight loudest sums before it, each through it from the band's start.
+  for (const { o, p } of lim ? sums.sort((a, b) => b.p - a.p).slice(0, 8) : sums) {
+    let q = p;
+    if (lim) {
+      const a = Math.round(o * per);
+      const x = Float32Array.from(band);
+      for (let i = 0; i < y.length && a + i < x.length; i++) x[a + i] += y[i];
+      q = 0;
+      for (const v of compress(x, lim)) q = Math.max(q, Math.abs(v));
+    }
+    if (q > best.peak) best = { peak: q, bar: Math.floor((from + o) / BAR), step: from + o, tune };
   }
   return best;
+}
+
+/** The limiter at a context's destination, if the synth made one (order 78). */
+const limiterOf = (ctx: Ctx) => (ctx.destination.inputs[0] instanceof Comp ? (ctx.destination.inputs[0] as Comp) : null);
+/** What reaches the limiter (or the speaker, where there is none), summed: the master's voices, before the limiter. */
+function unlimited(ctx: Ctx, from: number, to: number): Float32Array {
+  const lim = limiterOf(ctx);
+  return render(lim ? ({ destination: { inputs: lim.inputs } } as unknown as Ctx) : ctx, from, to);
 }
 
 /** What `--check` and the test hold: the worst cases found, written down by `--table`. */
@@ -914,12 +953,41 @@ if (import.meta.main) {
   } else if (arg("--table")) {
     const r = await table(arg("--table")!, arg("--logs"));
     console.log(`${r.single.length} sounds, ${r.tune.length} states of the tune; ${r.far.length} more than 12 dB from their family's middle`);
+  } else if (arg("--minute")) {
+    // Order 78: the loudness of a minute of play (BS.1770's integrated LUFS, one channel), from the sloppy runs' records of what sounded
+    // when, played into the real synth as the page makes it: each run's first `secs` seconds (or the whole run), every run of a level.
+    const { readdirSync } = await import("node:fs");
+    const dir = arg("--minute")!;
+    const levels = (kv.levels ?? "langkaia,nordmarka,encore").split(",");
+    const secs = Number(kv.secs ?? 60);
+    for (const id of levels) {
+      const rows: { name: string; lufs: number; mom: number; peak: number; tp: number; secs: number }[] = [];
+      for (const f of readdirSync(dir).filter((f) => f.startsWith(`${id}-k`) && f.endsWith(".json")).sort().slice(0, Number(kv.runs ?? Infinity))) {
+        const log: Log = JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
+        const { ctx } = await replay(log, log.seed, 0, secs);
+        const end = Math.min(secs, log.steps / 60);
+        const x = render(ctx, 0, end);
+        const l = loudness(x);
+        let peak = 0;
+        for (const v of x) peak = Math.max(peak, Math.abs(v));
+        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), secs: end });
+      }
+      const sorted = [...rows].sort((a, b) => a.lufs - b.lufs);
+      const med = sorted[Math.floor(sorted.length / 2)];
+      const lo = sorted[0];
+      const hi = sorted[sorted.length - 1];
+      const loudest = Math.max(...rows.map((r) => r.peak));
+      const tp = Math.max(...rows.map((r) => r.tp));
+      const mom = Math.max(...rows.map((r) => r.mom));
+      console.log(`${id}: ${rows.length} runs, ${secs} s each: integrated ${med.lufs.toFixed(1)} LUFS (median; ${lo.lufs.toFixed(1)} to ${hi.lufs.toFixed(1)}); momentary at most ${mom.toFixed(1)} LUFS; peak at most ${db(loudest).toFixed(1)} dBFS (true peak ${db(tp).toFixed(1)})`);
+    }
   } else if (args.includes("--check")) {
     const file: WorstFile = await Bun.file(WORST_FILE).json();
     const res = await check(file, process.env.PLANT === "loud");
     for (const r of res) console.log(`${r.peak.toFixed(4)}  ${db(r.peak).toFixed(1)} dB  ${r.name}`);
-    const over = res.filter((r) => r.peak >= 1);
-    console.log(over.length ? `${over.length} over 1.0: it clips` : "none over 1.0");
+    // Since order 78: after the limiter, none at -1 dBFS or over (a converter's true peak has a decibel's room).
+    const over = res.filter((r) => r.peak >= 10 ** (-1 / 20));
+    console.log(over.length ? `${over.length} at -1 dBFS or over` : "none at -1 dBFS or over");
     process.exit(over.length ? 1 : 0);
   } else {
     console.log("bun tools/hear.ts --wav <dir> | --shots <dir> | --runs <dir> [levels=a,b] [seeds=201-210] [ks=2,4] | --worst <runs> | --table <file> [--logs <runs>] | --check");

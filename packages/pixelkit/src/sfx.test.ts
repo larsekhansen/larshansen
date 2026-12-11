@@ -1,0 +1,259 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { LEVEL, LIMIT, UNLOCK_EVENTS, makeupOf } from "./sfx";
+
+// Order 78 (ADR 0061): the synth starts on every event a browser counts as a person's and resumes a suspended context in each; where
+// sound is on it tells an iPhone it is playback; every page's master goes through the limiter, its gain given back what the limiter
+// adds, so a sound below the threshold is heard at the page's level; and a page that asks for it hears its repeated sounds vary.
+// The page, the context and the navigator are stand-ins, lent only while a test runs and taken back after (lessons, order 71).
+
+type Listener = () => void;
+
+class Param {
+  value: number;
+  events: [string, number, number][] = [];
+  constructor(v: number) {
+    this.value = v;
+  }
+  setValueAtTime(v: number, t: number) {
+    this.events.push(["set", v, t]);
+  }
+  exponentialRampToValueAtTime(v: number, t: number) {
+    this.events.push(["exp", v, t]);
+  }
+}
+class FakeNode {
+  to: FakeNode[] = [];
+  started: [number, number?][] = [];
+  connect(n: FakeNode) {
+    this.to.push(n);
+    return n;
+  }
+}
+class FakeCtx {
+  static made: FakeCtx[] = [];
+  state: "suspended" | "running" = "suspended";
+  resumes = 0;
+  suspends = 0;
+  currentTime = 0;
+  sampleRate = 48000;
+  destination = new FakeNode();
+  gains: (FakeNode & { gain: Param })[] = [];
+  limiters: (FakeNode & Record<"threshold" | "knee" | "ratio" | "attack" | "release", Param>)[] = [];
+  filters: (FakeNode & { frequency: Param })[] = [];
+  sources: FakeNode[] = [];
+  constructor() {
+    FakeCtx.made.push(this);
+  }
+  resume() {
+    this.resumes++;
+    this.state = "running";
+    return Promise.resolve();
+  }
+  suspend() {
+    this.suspends++;
+    this.state = "suspended";
+    return Promise.resolve();
+  }
+  createGain() {
+    const g = Object.assign(new FakeNode(), { gain: new Param(1) });
+    this.gains.push(g);
+    return g;
+  }
+  createDynamicsCompressor() {
+    const c = Object.assign(new FakeNode(), { threshold: new Param(-24), knee: new Param(30), ratio: new Param(12), attack: new Param(0.003), release: new Param(0.25) });
+    this.limiters.push(c);
+    return c;
+  }
+  createOscillator() {
+    return Object.assign(new FakeNode(), { type: "sine", frequency: new Param(440), start() {}, stop() {} });
+  }
+  createBiquadFilter() {
+    const f = Object.assign(new FakeNode(), { type: "lowpass", frequency: new Param(350) });
+    this.filters.push(f);
+    return f;
+  }
+  createBufferSource() {
+    const s = new FakeNode();
+    this.sources.push(s);
+    return Object.assign(s, {
+      buffer: null,
+      start(t: number, offset?: number) {
+        s.started.push(offset === undefined ? [t] : [t, offset]);
+      },
+      stop() {}
+    });
+  }
+  createBuffer(_c: number, len: number) {
+    const data = new Float32Array(len);
+    return { getChannelData: () => data };
+  }
+}
+
+const g = globalThis as Record<string, unknown>;
+const lent: Record<string, unknown> = {};
+let listeners: Map<string, Listener[]>;
+let session: { type: string } | undefined;
+
+/** Lends the synth a page: a window with this AudioContext, a navigator with (or without) an audio session, a localStorage. */
+function lend(opts: { session?: boolean; stored?: string } = {}) {
+  // What the page had, kept once a test (a second lending in one test keeps the first's).
+  if (!Object.keys(lent).length) for (const k of ["window", "navigator", "localStorage"]) lent[k] = g[k];
+  listeners = new Map();
+  FakeCtx.made = [];
+  session = opts.session ? { type: "auto" } : undefined;
+  const store = new Map<string, string>(opts.stored ? [["larshansen.muted", opts.stored]] : []);
+  g.window = { AudioContext: FakeCtx, addEventListener: (ev: string, f: Listener) => listeners.set(ev, [...(listeners.get(ev) ?? []), f]) };
+  g.navigator = session ? { audioSession: session } : {};
+  g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+}
+afterEach(() => {
+  for (const k of Object.keys(lent)) {
+    if (lent[k] === undefined) delete g[k];
+    else g[k] = lent[k];
+    delete lent[k];
+  }
+});
+const fire = (ev: string) => listeners.get(ev)?.forEach((f) => f());
+
+describe("the audio starts on a person's first event (order 78, G70)", () => {
+  test("it listens to the press and every event a browser counts as activation, and each resumes a suspended context", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    createSfx();
+    expect([...listeners.keys()].sort()).toEqual([...UNLOCK_EVENTS].sort());
+    expect([...UNLOCK_EVENTS].sort()).toEqual(["click", "keydown", "pointerdown", "pointerup", "touchend"]);
+    // The first event makes the context; a stand-in context starts suspended (as one made in a touch's pointerdown does): resumed.
+    fire("pointerdown");
+    expect(FakeCtx.made.length).toBe(1);
+    const ctx = FakeCtx.made[0];
+    expect(ctx.resumes).toBe(1);
+    // Each later event resumes it if the browser suspended it again (a phone's call, a lock), however it comes.
+    for (const ev of UNLOCK_EVENTS) {
+      ctx.state = "suspended";
+      const was = ctx.resumes;
+      fire(ev);
+      expect({ ev, resumed: ctx.resumes - was }).toEqual({ ev, resumed: 1 });
+    }
+    // A running context is left alone, and no second context is made.
+    const was = ctx.resumes;
+    fire("touchend");
+    expect(ctx.resumes).toBe(was);
+    expect(FakeCtx.made.length).toBe(1);
+  });
+
+  test("an iPhone is told it is playback where sound is on, before the first sound; not while the front page waits for its visitor", async () => {
+    lend({ session: true });
+    const { createSfx } = await import("./sfx");
+    createSfx();
+    fire("pointerup");
+    expect(session!.type).toBe("playback");
+    // The front page: silent until chosen, the session left as the browser had it; the visitor's choice sets it.
+    lend({ session: true });
+    const front = createSfx({ mutedUntilChosen: true });
+    fire("pointerup");
+    expect(session!.type).toBe("auto");
+    expect(front.toggleMute()).toBe(false);
+    expect(session!.type).toBe("playback");
+    // Without an audio session (most browsers) nothing is asked of it and the synth works as before.
+    lend();
+    createSfx();
+    fire("click");
+    expect(FakeCtx.made.length).toBe(1);
+  });
+
+  test("a paused game holds the sound still: suspended, and no press resumes it until the hold is let go", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const sfx = createSfx();
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    sfx.hold!(true);
+    expect(ctx.state).toBe("suspended");
+    fire("pointerup");
+    expect(ctx.state).toBe("suspended");
+    sfx.hold!(false);
+    expect(ctx.state).toBe("running");
+  });
+});
+
+describe("the limiter, and the level as heard (order 78, G71, G103)", () => {
+  test("every page's master goes through a limiter to the speaker, given back the gain the limiter adds", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    createSfx();
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    const [master] = ctx.gains;
+    const [lim] = ctx.limiters;
+    expect(LIMIT).not.toBeNull();
+    expect(master.to).toEqual([lim]);
+    expect(lim.to).toEqual([ctx.destination]);
+    expect({ threshold: lim.threshold.value, knee: lim.knee.value, ratio: lim.ratio.value }).toEqual({ threshold: LIMIT!.threshold, knee: 0, ratio: LIMIT!.ratio });
+    // As heard it starts near -3 dBFS: its threshold plus the gain a browser's compressor adds after it.
+    const heard = LIMIT!.threshold + 20 * Math.log10(makeupOf(LIMIT));
+    expect(heard).toBeGreaterThanOrEqual(-3.5);
+    expect(heard).toBeLessThanOrEqual(-2);
+    expect(LIMIT!.attack).toBeLessThanOrEqual(0.003);
+    // The front page's and the maze's level: 0.14 as heard, as before (the master 0.14 over the limiter's own gain).
+    expect(master.gain.value * makeupOf(LIMIT)).toBeCloseTo(LEVEL, 9);
+    expect(LEVEL).toBe(0.14);
+    // Every browser's compressor adds (1 / its curve at full scale) ^ 0.6: with no knee, -0.6 x threshold x (1 - 1/ratio) dB.
+    expect(20 * Math.log10(makeupOf({ threshold: -4, ratio: 20 }))).toBeCloseTo(2.28, 6);
+    // A page's own level (the viking page's) is heard at that level.
+    lend();
+    createSfx({ level: 1.1 });
+    fire("keydown");
+    expect(FakeCtx.made[0].gains[0].gain.value * makeupOf(LIMIT)).toBeCloseTo(1.1, 9);
+  });
+});
+
+describe("sounds that vary (order 78, G48)", () => {
+  const filterOf = (ctx: FakeCtx, i: number) => (ctx.filters[i].frequency.events[0] ?? [])[1];
+  test("asked to, a repeated sound is a little different each time; else exactly as before; the front page is never asked", async () => {
+    lend();
+    const { createSfx, VARY } = await import("./sfx");
+    const plain = createSfx();
+    fire("keydown");
+    plain.play("step");
+    plain.play("step");
+    const p = FakeCtx.made[0];
+    expect(filterOf(p, 0)).toBe(700);
+    expect(filterOf(p, 1)).toBe(700);
+    expect(p.sources.map((s) => s.started[0].length)).toEqual([1, 1]);
+    lend();
+    const varied = createSfx({ vary: true });
+    fire("keydown");
+    for (let i = 0; i < 40; i++) varied.play("step");
+    const v = FakeCtx.made[0];
+    const fs = v.filters.map((_, i) => filterOf(v, i));
+    expect(new Set(fs).size).toBeGreaterThan(30);
+    for (const f of fs) expect(Math.abs(f / 700 - 1)).toBeLessThanOrEqual(VARY.noise + 1e-9);
+    // Its noise from a random place in the half second, so the burst itself is not the same either.
+    const offsets = v.sources.map((s) => s.started[0][1]!);
+    expect(new Set(offsets).size).toBeGreaterThan(30);
+    for (const o of offsets) expect(o + 0.04).toBeLessThanOrEqual(0.5);
+    // A fanfare does not vary; a page's voice varies only when it is marked.
+    v.filters.length = 0;
+    varied.voice([["n", 1000, 500, 0.1, 0.1]]);
+    varied.voice([["n", 1000, 500, 0.1, 0.1]], true);
+    expect(filterOf(v, 0)).toBe(1000);
+    expect(filterOf(v, 1)).not.toBe(1000);
+  });
+
+  test("the low sounds' click for a phone's speaker is the viking page's: the front page's door is the door it was", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const front = createSfx();
+    fire("keydown");
+    front.play("door");
+    expect(FakeCtx.made[0].sources.length).toBe(1);
+    lend();
+    const bright = createSfx({ bright: true });
+    fire("keydown");
+    bright.play("door");
+    const c = FakeCtx.made[0];
+    expect(c.sources.length).toBe(2);
+    // The click: a tick of noise from 3.2 kHz, under 20 ms.
+    expect(filterOf(c, 0)).toBe(3200);
+  });
+});

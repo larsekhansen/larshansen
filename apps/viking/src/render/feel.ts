@@ -89,15 +89,23 @@ export const PARTICLES = 40;
  * shut: a hit falls (a square and a burst of noise), a stomp is a thump with a squeak up, a block is a high
  * metallic clang, a dud stomp two dry ticks with no noise at all. The test holds them apart.
  */
+/**
+ * A click for a phone's speaker (order 78): the low voices (a thud, a landing, a boss hit, a carrier's stop, a statue's grind) had
+ * nearly all their energy under 250 Hz (`tools/review/o70/sounds.md`), which a phone's speaker hardly plays. A short, quiet tick of
+ * noise to 3 kHz over their start is heard there; the sine bubbles and the serpent's rise have a quiet partial two octaves up instead.
+ * Undo: the `CLICK(...)` parts and those partials out of `VOICES` (the kit's own, `bright` in `SFX_OPTS`).
+ */
+const CLICK = (vol: number, delay = 0): Voice => ["n", 3200, 1400, 0.018, vol, delay];
+
 export const VOICES = {
   hurt: [["t", "square", 330, 110, 0.18, 0.12], ["n", 1500, 200, 0.12, 0.2]],
   stomp: [["n", 800, 150, 0.06, 0.25], ["t", "square", 220, 440, 0.07, 0.1]],
   block: [["t", "square", 1320, 1180, 0.05, 0.08], ["t", "triangle", 990, 960, 0.2, 0.16, 0.01], ["n", 7000, 4000, 0.05, 0.1]],
   dud: [["t", "triangle", 1760, 1760, 0.035, 0.14], ["t", "triangle", 1760, 1760, 0.035, 0.1, 0.07]],
-  bossHit: [["t", "triangle", 220, 130, 0.14, 0.3], ["n", 600, 150, 0.06, 0.15], ["t", "square", 660, 330, 0.12, 0.06]],
+  bossHit: [["t", "triangle", 220, 130, 0.14, 0.3], ["n", 600, 150, 0.06, 0.15], ["t", "square", 660, 330, 0.12, 0.06], CLICK(0.12)],
   throw: [["n", 900, 4000, 0.13, 0.12]],
-  land: [["n", 500, 100, 0.07, 0.25]],
-  thud: [["t", "sine", 110, 45, 0.18, 0.35], ["n", 400, 70, 0.12, 0.32]],
+  land: [["n", 500, 100, 0.07, 0.25], CLICK(0.08)],
+  thud: [["t", "sine", 110, 45, 0.18, 0.35], ["n", 400, 70, 0.12, 0.32], CLICK(0.14)],
   splash: [["n", 2200, 200, 0.28, 0.45]],
   // The ski pole's rush with the snappy body (order 72): the kit's dash (a hiss from 6 kHz down to 1.2 kHz, 0.14 s, made for the
   // classic body's dash of ten steps) in four fifths of the time, as his dash is: eight steps.
@@ -111,13 +119,13 @@ export const VOICES = {
   feather: [["t", "sine", 2093, 2093, 0.08, 0.08], ["t", "sine", 2637, 2637, 0.08, 0.08, 0.08], ["t", "sine", 3136, 3136, 0.2, 0.08, 0.16]],
   rattle: [["n", 600, 500, 0.03, 0.1], ["n", 600, 500, 0.03, 0.1, 0.07], ["n", 600, 500, 0.03, 0.1, 0.14]],
   crumble: [["n", 1400, 150, 0.2, 0.2], ["t", "triangle", 180, 90, 0.12, 0.12]],
-  glug: [["t", "sine", 240, 120, 0.1, 0.22], ["t", "sine", 200, 100, 0.12, 0.18, 0.1]],
-  arrive: [["n", 900, 200, 0.1, 0.16], ["t", "sine", 140, 90, 0.12, 0.2]],
+  glug: [["t", "sine", 240, 120, 0.1, 0.22], ["t", "sine", 200, 100, 0.12, 0.18, 0.1], ["t", "sine", 960, 480, 0.1, 0.04], ["t", "sine", 800, 400, 0.12, 0.035, 0.1]],
+  arrive: [["n", 900, 200, 0.1, 0.16], ["t", "sine", 140, 90, 0.12, 0.2], CLICK(0.08)],
   leave: [["t", "sine", 880, 880, 0.14, 0.12], ["t", "sine", 659, 659, 0.24, 0.12, 0.16]],
-  wake: [["n", 300, 120, 0.32, 0.22], ["t", "sawtooth", 70, 60, 0.32, 0.07]],
+  wake: [["n", 300, 120, 0.32, 0.22], ["t", "sawtooth", 70, 60, 0.32, 0.07], CLICK(0.08)],
   freeze: [["t", "triangle", 420, 400, 0.05, 0.22], ["n", 2400, 900, 0.03, 0.14]],
   hiss: [["n", 5200, 2400, 0.3, 0.1]],
-  rear: [["n", 1500, 6000, 0.5, 0.1], ["t", "sine", 160, 330, 0.5, 0.1]],
+  rear: [["n", 1500, 6000, 0.5, 0.1], ["t", "sine", 160, 330, 0.5, 0.1], ["t", "sine", 640, 1320, 0.5, 0.025]],
   honk: [["t", "square", 392, 330, 0.1, 0.1], ["t", "square", 392, 330, 0.16, 0.1, 0.13]],
   growl: [["t", "sawtooth", 70, 130, 0.7, 0.12]],
   rev: [["t", "sawtooth", 90, 240, 0.9, 0.09], ["n", 300, 1200, 0.9, 0.08]],
@@ -140,6 +148,21 @@ export const VOICES = {
   houselights: [["t", "sine", 523, 262, 0.7, 0.07], ["n", 900, 300, 0.5, 0.04, 0.1]]
 } satisfies Record<string, readonly Voice[]>;
 export type VoiceName = keyof typeof VOICES;
+
+/**
+ * The voices that repeat and so vary a little each time (order 78, ADR 0061): a hit, a stomp, a block, a throw, the landings, water and
+ * pits, the dash's rush, the ledges, the pads, the carriers' stops, the statues, the swans, the bosses' hits and tells. Not the stings
+ * (the glamour's and the encore's), not the encore's tune, not the chimes and notes that mean one thing (a station opening, a flag's
+ * tick, a heart filled). Undo: an empty set (or `vary: false` in `SFX_OPTS`).
+ */
+export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "land", "thud", "splash", "quickDash", "pit", "rattle", "crumble", "glug", "arrive", "wake", "freeze", "hiss", "honk", "bossHit", "growl", "rev", "rear"]);
+
+/**
+ * The viking page's synth (order 78, ADR 0061): heard louder than the front page and the maze (`level`, toward a handheld level; the
+ * kit's limiter holds what piles up), a click on the kit's low sounds for a phone's speaker (`bright`), and the repeated sounds varied.
+ * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`.
+ */
+export const SFX_OPTS = { level: 0.14 * 10 ** (24 / 20), bright: true, vary: true };
 
 /**
  * The page's events and the sound each one makes: its own voice here, or the kit's named sound (the page
@@ -433,7 +456,7 @@ const stood = { key: "", at: -1 };
 const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
 
 export function createFeel(host: Host) {
-  const voice = (name: VoiceName) => host.sfx.voice(VOICES[name]);
+  const voice = (name: VoiceName) => host.sfx.voice(VOICES[name], VARIED.has(name));
   const later = (name: VoiceName, at: number) => {
     for (let k = 0; k < LATER; k++)
       if (lAt[k] < 0) {

@@ -157,11 +157,12 @@ let synth: Sfx | null = null;
 let quiet = readMuted(false);
 const sfx: Sfx = {
   play: (name, n) => synth?.play(name, n),
-  voice: (parts) => synth?.voice(parts),
+  voice: (parts, vary) => synth?.voice(parts, vary),
   get muted() {
     return synth ? synth.muted : quiet;
   },
-  toggleMute: () => (synth ? synth.toggleMute() : (saveMuted((quiet = !quiet)), quiet))
+  toggleMute: () => (synth ? synth.toggleMute() : (saveMuted((quiet = !quiet)), quiet)),
+  hold: (on) => synth?.hold?.(on)
 };
 wireMute($<HTMLButtonElement>("mute"), sfx, soundWords(lang));
 followReducedMotion();
@@ -761,7 +762,7 @@ let feelFile: typeof import("./render/feel") | null = null;
 let feelLoading: Promise<void> | null = null;
 function loadFeel() {
   return (feelLoading ??= import("./render/feel").then(
-    (m) => void ((feelFile = m), (synth ??= m.createSfx()), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl }))),
+    (m) => void ((feelFile = m), (synth ??= m.createSfx(m.SFX_OPTS)), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl }))),
     (e) => {
       feelLoading = null;
       throw e;
