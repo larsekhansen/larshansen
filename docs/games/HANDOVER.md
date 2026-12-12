@@ -2163,14 +2163,16 @@ Order 81 (`orders/81-depth.md`; ADR 0063; round C's first half by the aspect map
   walk (`band` in `game/framewalk.ts`: nothing he must read under it at any screen) and `alive/fore.test.ts` (sparse, low, its speeds).
 - **The mid-ground** (`alive/midground.ts`; each level's `art.midground`, Langkaia's `LANGKAIA_MID`): a row of the place's own buildings,
   trees, ships, towers or pillars (`MidKind`), standing on the street's line a few pixels behind it on a bank (the ground's top colour
-  shaded toward grey, run down to the view's foot), hazed between the near layer and the street (`midHaze`), windows lit after dusk.
+  shaded toward grey, run down to the view's foot; none over a footless pit, `openAt`), hazed between the near layer and the street
+  (`midHaze`), windows lit after dusk.
   Gamlebyen has a near layer (`near` in `levels/gamlebyen.ts`).
 - **The tall sky** (`skyBand` in `alive/upright.ts`, upright only): three bands of cloudlets at 0.05, 0.04 and 0.03 of the camera's speed
   and a far ridge at 0.06 (`ridge`), pale with the air, dark at night. `ridge: 0` or `bands: 0` in a level's `weather` takes them out.
 - **Vertical parallax** (`alive/rise.ts`, feel's `rise` and `skirt`, `farPass` in `main.ts`): `rise` is how far the view stands over where
   it would rest for him on the street's line here (the lowest top within 80 pixels, averaged over 80 more; where the map has nothing,
-  the level's own ground, `grounds.everywhere()`, as it is: Korketrekkeren's run), eased toward 32 pixels (`soften`); each layer of
-  factor f is drawn `(1 - f) * rise` higher, the band sinks half as much again; under each layer moved up its own foot is copied down
+  a ramp's surface or the level's own ground, `grounds.everywhere()`, as it is: Korketrekkeren's run), eased toward 32 pixels
+  (`soften`); each layer of factor f is drawn `(1 - f) * rise` higher, the band sinks half as much again; under each layer moved up its
+  own foot is copied down
   (the skirt, `skirtSpans`: from 24 pixels over the street's line less the shift down to the mid-ground's bank, so nothing floating is
   doubled and the copy is small). Off with reduced motion. The band keeps under a level's carriers, ledges on a beat and own ground
   too (`groundTop`). Held by the frame walk: at each level's highest, lowest and furthest-from-rest camera, upright and on its side, no gap

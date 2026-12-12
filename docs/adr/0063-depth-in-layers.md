@@ -48,7 +48,8 @@ the lane.
 0.6** (`alive/midground.ts`), the street at 1, the band at 1.5; the speeds a level adds inside a layer come on top (seven to ten by
 level: `o81/after.md`). The mid-ground is a row of buildings, trees, ships, towers or pillars that fits each level (`Art.midground`, data
 in its file), standing on the street's line a little behind it on a bank of land run down under it (the level's ground drawn toward its
-shade and a grey), so a view above the street shows the land it stands on, never a gap; hazed toward the air between the near layer and
+shade and a grey), so a view above the street shows the land it stands on, never a gap; over a pit with nothing at its foot neither
+bank nor piece (a bank there read as ground: Holmenkollen's pit looked filled), so the view through it stays as it was; hazed toward the air between the near layer and
 the street (60 % of the near layer's haze), its windows lit after dusk as the far pieces' are, each piece painted once. Gamlebyen, which
 had no near layer, has one (its nearer roofs, `near` in `levels/gamlebyen.ts`). The palette test holds every level painting on all six.
 
@@ -60,8 +61,9 @@ upright only.
 
 **4. Each layer its share of the vertical** (G43). The page works out, each frame, how far the view stands above where it would rest for
 him on the street here (`rise`): the camera against where the same camera, with the pad's room, puts him standing on the street's line
-(`alive/rise.ts`: the lowest top he could stand on in each column, solid, one-way or water; where the map has nothing, the level's own
-ground that does not move (Korketrekkeren's run is a stair of ledges, not tiles), taken as it is; over a footless pit the nearer edge;
+(`alive/rise.ts`: the lowest top he could stand on in each column, solid, one-way or water; where the map has nothing, a ramp's
+surface or the level's own ground that does not move (Korketrekkeren's run is a stair of ledges, not tiles), taken as it is; over a
+footless pit the nearer edge;
 the lowest of these within 80 pixels either way, so crates or a wall beside the street do not lift it, then averaged over 80 more). Each far layer and the mid-ground is drawn `(1 - f) * rise` higher than the ground would put it
 (lower while the view is below its rest): the far hills barely move as he climbs a ledge, the near layer more, the mid-ground more, the
 ground fully; the band sinks half as much again as the ground (`BAND_RISE` 1.5) and never rises over where it rests. The rise is eased
