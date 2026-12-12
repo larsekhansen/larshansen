@@ -317,13 +317,14 @@ function bank(map: TileMap, sink: number, ground: string) {
   // Quiet, as what is behind the lane is (`render/palette.test.ts`): the ground's colour shaded and drawn toward a grey.
   const body = mix(darker(ground, 0.3), "#7d8184", 0.45);
   const rim = mix(ground, body, 0.55);
-  // Its top in steps of two pixels of the world (a slope of the street's line drawn pixel by pixel cost Rådhuset's heaviest frame 15 %
-  // more rectangles; in steps of the world, not of the screen, so the steps do not crawl as the view moves).
-  const top = (x: number) => 2 * Math.round((streetAt(map, view.camX + x) + sink) / 2) - view.camY;
-  for (let x = 0; x < view.w; ) {
+  // Its top in steps of the world, two pixels high and four wide (a slope of the street's line drawn pixel by pixel cost Rådhuset's
+  // heaviest frame 15 % more rectangles); of the world, not of the screen, so the steps do not crawl as the view moves.
+  const STEP = 4;
+  const top = (x: number) => 2 * Math.round((streetAt(map, view.camX + x + STEP / 2) + sink) / 2) - view.camY;
+  for (let x = -(((view.camX % STEP) + STEP) % STEP); x < view.w; ) {
     const y = top(x);
-    let n = 1;
-    while (x + n < view.w && top(x + n) === y) n++;
+    let n = STEP;
+    while (x + n < view.w && top(x + n) === y) n += STEP;
     if (y < view.h) {
       g.fillStyle = rim;
       g.fillRect(x, y, n, 1);
