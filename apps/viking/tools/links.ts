@@ -247,7 +247,7 @@ const ready = () => drawn && (${page === "mound"} ? !!(f.contentWindow.__game &&
  */
 export function profile(dpr: number, lang?: string): string {
   const dir = mkdtempSync(join(tmpdir(), "links-"));
-  const prefs = [`user_pref("layout.css.devPixelsPerPx", "${dpr.toFixed(1)}");`, `user_pref("ui.primaryPointerCapabilities", 1);`, `user_pref("ui.allPointerCapabilities", 1);`];
+  const prefs = [`user_pref("layout.css.devPixelsPerPx", "${dpr}");`, `user_pref("ui.primaryPointerCapabilities", 1);`, `user_pref("ui.allPointerCapabilities", 1);`];
   if (lang) prefs.push(`user_pref("intl.accept_languages", "${lang}");`, `user_pref("intl.locale.requested", "${lang}");`);
   writeFileSync(join(dir, "user.js"), prefs.join("\n") + "\n");
   return dir;
