@@ -404,7 +404,7 @@ export function skyBand(v: View, w: Weather, top: number) {
   const dark = phase === "night" || phase === "twilight";
   // Stars, thinning toward the horizon: over the kit's (which stand evenly over the upper three fifths). After dark every sky has them
   // (order 82, #243), in two sheets each at its own speed with the camera, the brighter few nearer.
-  const stars = w.stars ?? (phase === "night" ? 60 : phase === "twilight" ? 24 : 0);
+  const stars = w.stars ?? (dark ? (phase === "night" ? 60 : 24) : 0);
   if (stars && phase !== "day") {
     const sh = 20 * Math.max(2, Math.min(15, Math.floor((span - 40) / 20)));
     if (!dark) put(starSheet(stars, phase, sh), (view.w - 300) / 2, top, 300);
