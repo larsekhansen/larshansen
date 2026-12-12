@@ -6,7 +6,7 @@ import { ANY_METHOD, parseColour, skyOf } from "./fields";
 import { drawTiles, drawWater } from "./tiles";
 import { FAR_VIEW_H } from "./backdrop";
 import { LANGKAIA_MID, MID, drawMidground } from "../alive/midground";
-import { skirtTop } from "../alive/rise";
+import { STRIP, skirtSpans } from "../alive/rise";
 import "../alive/ground";
 import "../alive/props";
 
@@ -142,21 +142,17 @@ export function coverOf(def: LevelDef, map: TileMap, size: { w: number; h: numbe
     draw();
     c.ctx.setTransform(1, 0, 0, 1, 0, 0);
     lights.length = 0;
-    // Its foot copied down under it (`farPass`): where it had nothing, what it had `s` rows up.
-    // Its skirt (`skirt` in `alive/rise.ts`): its foot copied `|s|` down under the street's line less the shift; under the ground, up too.
-    if (s) {
+    // Its skirt (`skirt` in `alive/rise.ts`, as feel's `skirt` calls it): moved up, its foot copied `s` down within its spans (none for
+    // the mid-ground with a bank, which runs to the view's foot); moved down under the ground, its top copied up.
+    const banked = !!mids && !mids.spans;
+    if (s && !(f === MID && banked)) {
       const px = c.px.slice();
-      const by = Math.abs(s);
-      const top = Array.from({ length: size.w }, (_, x) => {
-        const x0 = Math.floor(x / 8) * 8;
-        const a = skirtTop(map, def, Math.floor(cam.x) + x0, Math.floor(cam.y), by, size.h);
-        const b = skirtTop(map, def, Math.floor(cam.x) + x0 + 8, Math.floor(cam.y), by, size.h);
-        return a + ((b - a) * (x - x0)) / 8;
-      });
-      for (let y = 0; y < size.h; y++) {
-        const from = y - by;
-        if (from < 0) continue;
-        for (let x = 0; x < size.w; x++) if (y >= top[x] && !px[y * size.w + x] && c.px[from * size.w + x]) px[y * size.w + x] = 1;
+      if (s > 0) {
+        const spans = skirtSpans(map, def, Math.floor(cam.x), Math.floor(cam.y), s, size.w, size.h, banked ? (mids!.sink ?? 4) - Math.round((1 - MID) * cam.rise) : null);
+        for (let x = 0; x < size.w; x++) {
+          const [t, b] = spans[Math.floor(x / STRIP)];
+          for (let y = Math.max(t, s); y < b; y++) if (!px[y * size.w + x] && c.px[(y - s) * size.w + x]) px[y * size.w + x] = 1;
+        }
       }
       if (s < 0 && def.underground) {
         const was = px.slice();

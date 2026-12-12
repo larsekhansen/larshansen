@@ -1467,7 +1467,7 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number,
       // The haze and the night's tint go over the whole layer; its windows come on where they were drawn.
       g.setTransform(1, 0, 0, 1, 0, 0);
       for (const l of lights) l.y += dy;
-      if (s) feel?.skirt(g, s, scene.def, scene.play.map);
+      if (s) feel?.skirt(g, s, view.camY - dy - s, f, rise, scene.def, scene.play.map);
     },
     haze
   );

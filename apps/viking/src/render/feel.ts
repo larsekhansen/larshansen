@@ -44,8 +44,8 @@ import "../alive/ground";
 import "../alive/props";
 import { drawFore } from "../alive/fore";
 import { LANGKAIA_BAND, drawBand } from "../alive/band";
-import { LANGKAIA_MID, drawMidground, midHaze } from "../alive/midground";
-import { skirt, soften, streetAt } from "../alive/rise";
+import { LANGKAIA_MID, MID, drawMidground, midHaze } from "../alive/midground";
+import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
 import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
@@ -1171,8 +1171,13 @@ export function createFeel(host: Host) {
     },
 
     /** A far layer's skirt under its share of the vertical (order 81, `alive/rise.ts`), on the layer's pass. */
-    skirt(g: CanvasRenderingContext2D, s: number, def: LevelDef, map: TileMap) {
-      skirt(g, s, map, def, !!def.underground, view.camX, view.camY, view.w, view.h);
+    skirt(g: CanvasRenderingContext2D, s: number, camY: number, f: number, rise: number, def: LevelDef, map: TileMap) {
+      // The mid-ground's bank runs down to the view's foot: it needs no skirt, and hides what is behind it.
+      const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
+      const banked = !!m && !m.spans;
+      if (f === MID && banked) return;
+      const bank = banked ? (m!.sink ?? 4) - Math.round((1 - MID) * rise) : null;
+      skirt(g, s, skirtSpans(map, def, view.camX, camY, Math.abs(s), view.w, view.h, bank), !!def.underground, view.w, view.h);
     },
 
     /** The mid-ground's haze in a level (order 81): between its near layer's and the street's. */

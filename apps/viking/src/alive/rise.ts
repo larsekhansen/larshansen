@@ -93,33 +93,50 @@ export function streetAt(map: TileMap, def: Grounded, x: number): number {
   return line[c] + (line[Math.min(map.cols - 1, c + 1)] - line[c]) * d;
 }
 
+/** How wide each strip of a skirt is (art pixels): its top and its foot are the street's line at the strip's middle. */
+export const STRIP = 8;
+
 /**
- * A far layer's skirt (order 81): the layer moved `s` up from where the ground would put it (down when `s` is negative), its foot is
- * copied `|s|` further down onto what it does not cover, so no gap opens under it or between it and the layer in front. Only under the
- * street's line on the screen (or the view's foot) less the shift and a margin, where its foot is: what floats higher in it (a cable, a
- * gull, a crane's jib) is not doubled. Under the ground the layer's top is copied up too where it moved down.
+ * Where a layer's skirt copies on the screen, strip by strip (`STRIP` wide, from the view's left): from the street's line less the shift
+ * and 24 (`top`; never under the view's foot less as much: where the street lies deep, in a pit beside a plateau, a layer's foot that
+ * ran past the view's foot is what shows) down to `bottom`: the mid-ground's bank's top and 3, under which nothing behind it shows
+ * (`bank`: the bank's sink less its own shift; null where the level has no bank: the view's foot). `camY` is the camera's own, not the
+ * layer's. The gap test measures the same spans.
  */
-export function skirt(g: CanvasRenderingContext2D, s: number, map: TileMap, def: Grounded, underground: boolean, camX: number, camY: number, w: number, h: number) {
-  const by = Math.abs(s);
-  g.save();
-  g.beginPath();
-  g.moveTo(0, h);
-  for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, skirtTop(map, def, camX + x, camY, by, h));
-  g.lineTo(w + 8, h);
-  g.closePath();
-  g.clip();
-  g.globalCompositeOperation = "destination-over";
-  g.drawImage(g.canvas, 0, by);
-  g.restore();
+export function skirtSpans(map: TileMap, def: Grounded, camX: number, camY: number, by: number, w: number, h: number, bank: number | null): [number, number][] {
+  const spans: [number, number][] = [];
+  for (let x = 0; x < w; x += STRIP) {
+    const street = streetAt(map, def, camX + x + STRIP / 2) - camY;
+    const top = Math.max(by, Math.round(Math.min(street, h) - by - 24));
+    spans.push([top, bank === null ? h : Math.min(h, Math.round(street + bank + 3))]);
+  }
+  return spans;
+}
+
+/**
+ * A far layer's skirt (order 81): the layer moved `s` up from where the ground would put it, its foot is copied `s` further down onto
+ * what it does not cover, so no gap opens under it or between it and the layer in front: only within `spans` (`skirtSpans`), where its
+ * foot is: what floats higher in it (a cable, a gull, a crane's jib) is not doubled, and nothing is copied where the mid-ground's bank
+ * hides it. A layer moved down needs none; under the ground its top is copied up instead.
+ */
+export function skirt(g: CanvasRenderingContext2D, s: number, spans: readonly [number, number][], underground: boolean, w: number, h: number) {
+  if (s > 0) {
+    let y0 = h;
+    let y1 = 0;
+    for (const [t, b] of spans) if (b > t) (y0 = Math.min(y0, t)), (y1 = Math.max(y1, b));
+    if (y1 > y0) {
+      g.save();
+      g.beginPath();
+      spans.forEach(([t, b], i) => b > t && g.rect(i * STRIP, t, STRIP, b - t));
+      g.clip();
+      g.globalCompositeOperation = "destination-over";
+      g.drawImage(g.canvas, 0, y0 - s, w, y1 - y0, 0, y0, w, y1 - y0);
+      g.restore();
+    }
+  }
   if (s < 0 && underground) {
     g.globalCompositeOperation = "destination-over";
     g.drawImage(g.canvas, 0, s);
     g.globalCompositeOperation = "source-over";
   }
 }
-
-/**
- * Where a skirt starts on the screen at world x: the street's line, less the shift and a margin; and never under the view's foot less as
- * much (where the street lies deep, in a pit beside a plateau, a layer's foot that ran past the view's foot is what shows).
- */
-export const skirtTop = (map: TileMap, def: Grounded, wx: number, camY: number, by: number, h: number) => Math.round(Math.min(streetAt(map, def, wx) - camY, h) - by - 24);
