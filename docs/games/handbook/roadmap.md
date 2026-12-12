@@ -18,7 +18,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 ## In flight
 
 Order 82 (a colour script, and a sky for each place: round C's second half (G33, G68), with the upright sky after dark (#243) and
-three of order 81's loose ends (#246, #244, #247)) is written and given to an implementer on the branch `colour-script`.
+three of order 81's loose ends (#246, #244, #247)) is written and given to an implementer on the branch `colour-script`; built there and
+handed back for review (`apps/viking/tools/review/o82/after.md`): the colour script is `../COLOUR.md`, ADR 0064, ten levels with a
+sky of their own, him in the colour test, the upright sky after dark, #246, #244 and #247 mended.
 
 ## Next
 

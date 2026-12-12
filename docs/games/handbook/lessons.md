@@ -966,6 +966,18 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   cheap once and dear forty times: every coin of the level tried against every piece, the map's tiles scanned afresh, the carriers
   placed again for each screen. Worked out once a map or once a step, and only for what is on the screen, the band's answers came
   the same at about a seventh of the cost. *Time a walk's check on its own before adding it to every screen.*
+- **A rule that cannot fail is not a rule** (order 82): the first rule for him in the colour test ("his blue or his white, whichever
+  stands further, 20 off") passed, and a planted colour beside him passed it too: his navy and his white are about 60 apart, so no
+  colour comes near both. A second ("half his pixels 10 off any one colour") could not fail either: a search of the colour grid found
+  none that takes more than 34 % of him. *Plant a colour that should fail before trusting a new rule; if none can, drop the rule and
+  say so.*
+- **The eye sees a sky's middle, not its data** (order 82): Akershus's first own sky had its own horizon, its own sun and its own
+  clouds, and the colour strip still put it 2.1 from Langkaia's plain day (the visible sky is mostly the gradient's upper half, and
+  that was the same blue). A wide band of morning gold in the upper third made it 13 apart. *Judge a sky by the strip and the picture,
+  not by how many of its fields differ.*
+- **A new horizon moves every far colour** (order 82): the haze washes the far layers toward the sky's horizon, so warming Akershus's
+  horizon brought a far roof's brown within 9.6 of a coin's copper, and a sunset's orange horizon brought Bjørvika's sky within 7 of
+  the enemies' orange. The palette tests found both before a picture did. *Run the palette tests after every new sky, not at the end.*
 
 ## What worked and should be kept
 

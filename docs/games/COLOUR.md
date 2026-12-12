@@ -22,7 +22,7 @@ winter night.
 | # | Level | Hour and weather | Sky (own, or the kit's) | Mood |
 |---|---|---|---|---|
 | 1 | Langkaia | the player's own (`sky: null`): Oslo's real hour | the kit's of that hour | the harbour as it is right now |
-| 2 | Akershus | day: a clear cold morning | own: a clean blue going to a gold-white horizon, the sun low in the east (left), four high streaks | a cold clear morning on the walls |
+| 2 | Akershus | day: a clear morning | own: a blue top going to a wide band of pale gold, the sun low in the east (left), four high streaks | a clear gold morning on the walls |
 | 3 | Rådhuset | day: rain | own: a grey sky, a low grey deck of cloud, rain falling far off, no sun | a grey wet forenoon by the harbour |
 | 4 | Slottet | day: 17 May, the flags out | own: a deep clear blue, the sun high, big white fair-weather clouds | a bright holiday noon |
 | 5 | Holmenkollen | day: winter, snow | own: a pale cold blue going to near white, the winter sun low, thin streaks | a white still winter day on the hill |
@@ -78,7 +78,7 @@ No two neighbouring levels on a line share a sky family. How each differs from t
 CIEDE2000, before and after, is in `after.md`):
 
 Line 1:
-- Langkaia and Akershus: the kit's plain sky of the player's hour against Akershus's own morning (gold-white horizon, the sun in the east).
+- Langkaia and Akershus: the kit's plain sky of the player's hour against Akershus's own morning (a wide pale gold band, the sun in the east).
 - Akershus and Rådhuset: a clear morning against a grey rain.
 - Rådhuset and Slottet: grey rain against the brightest blue with big white clouds.
 - Slottet and Holmenkollen: a deep summer blue with a high sun against a pale cold winter sky with the sun low.
@@ -95,6 +95,30 @@ Line 2:
 - Østensjøvannet and Bjørvika: the blue twilight against an orange sunset.
 - Bjørvika and Gamlebyen: evening against night.
 - Gamlebyen and the encore (past the end): night against the loud glam evening.
+
+## The upright sky after dark
+
+On a phone held upright the sky over the far view is tall, and after dark it was a plain gradient. Since order 82 (#243) every upright
+sky at night and at twilight holds stars in two sheets at their own speeds, nine thin clouds lit on top by the moon (at twilight by the
+last light low in the north) and from under by a city's glow where one lies under them, and the far ridge standing dark against the
+sky's glow (where the northern lights are, as on every night of the kit's, they are its glow, and nothing is drawn over them). Where a town lies on the ridge its windows are lit, warm and dim (Gamlebyen, Gamle Oslo, Bjørvika, Ekeberg, Rådhuset and
+Langkaia; a few across the lake at Østensjøvannet). A rainy look's rain falls over the whole tall sky (Rådhuset). By day the tall sky
+takes each place's own colours: its cloud bands and its ridge are lit and shaded in the look's light.
+
+## Where the game and the plan differed
+
+The plan was written first; where the game came out otherwise, the plan was changed (above) or the game was:
+- **Akershus** was planned as a clean blue to a gold-white horizon, a cold clear morning. Built so, its sky stood 2.1 from Langkaia's
+  plain day in the strip: what the eye sees of a sky is mostly its upper half, and that was the same blue. A wide band of pale gold
+  in its upper third made it a gold morning, 13 apart. The plan now says so.
+- **The colour test moved four colours**, the moods kept: Korketrekkeren's horizon from salmon to pink (the salmon stood 8.5 from an
+  enemy's coral); Bjørvika's band from crimson to a dull rose and its horizon from orange to a pale apricot (within 9 and 8 of the
+  enemies' magenta and orange); Holmenkollen's top from a winter blue to a grey-blue (within 10 of the calm blue); Akershus's horizon
+  from warm cream to a cool cream (it drew a far roof within 10 of a coin's copper). The evening ridges fade toward the clouds' violet,
+  not the low sun's orange (between the two lie a coin's browns).
+- **Rådhuset's** grey deck alone left 26 % of the upright sky over his head plain, against the 24 % order 81 held; rain falling over
+  the whole tall sky met it.
+- **Stortinget** has no look: no sky shows under the ground.
 
 ## The colour strip
 
