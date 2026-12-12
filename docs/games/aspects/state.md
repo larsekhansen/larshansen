@@ -17,23 +17,23 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 9 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
 | 10 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
 | 11 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
-| 12 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
-| 13 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 14 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
-| 15 | P6 Camera & framing | 3 | 4 | 3 | medium | 3 |
-| 16 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 17 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 18 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
-| 19 | P4 Combat, enemies & bosses | 2 | 4 | 2.5 | medium | 3 |
-| 20 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 21 | I2 Menus, screens & flow | 2 | 4 | 3 | medium | 2 |
-| 22 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 23 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 24 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 25 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 26 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 27 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 28 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 12 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 13 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
+| 14 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 15 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
+| 17 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
+| 18 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 19 | I2 Menus, screens & flow | 2 | 4 | 3 | medium | 2 |
+| 20 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 21 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 22 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 23 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 24 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 25 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 26 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 27 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 28 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
 | 29 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
@@ -120,7 +120,9 @@ Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person,
 - **G08** (P3.4; impact 1, effort S): The dash cannot chain into a jump and swallows a jump pressed during it.
 - **G09** (P3; impact 3, effort S): Neither body has been tuned by a person; the default changed without a side-by-side play.
 
-## P4 Combat, enemies & bosses: 2.5 of 5 (target 4, weight 2, confidence medium)
+## P4 Combat, enemies & bosses: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 83 (the lead, 13 December 2026): 2.5 to 3.** Since order 83, with order 80's boss layers, G57's three parts are closed: each boss's first waking in a visit is a held second (the sound falls to silence, the headliner's chord, its name on a plate, the camera on its arena), then its music. Kept quick to retry: after a lost life no plate and no hold. Confidence stays low: spectacle is a person's word, and one attack and uniform tells still hold the rest of P4 down.
 
 Red team: lower (3 to 2.5). Five roles and tested tells are good design. But the hero's hurt area is his whole body (an edge pixel hurts), the stomp is the only verb, and bosses have no framing, no music and no name; at the snapshot they move on enemy machinery (order 77 not merged). Silksong's strongest ground.
 Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb, bosses have no framing, music or name. Taken; order 77 (built, not merged at the snapshot) gives the bosses their own motion but none of these.
@@ -163,7 +165,9 @@ Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, 
 - **G20** (P5.6; impact 2, effort S): No vibration on any device.
 - **G21** (P5.3; impact 2, effort M): The hero's body does not squash or stretch on take-off and landing.
 
-## P6 Camera & framing: 3 of 5 (target 4, weight 3, confidence medium)
+## P6 Camera & framing: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 83 (the lead, 13 December 2026): 3 to 3.5.** Since order 83: each boss's arena is data in its level file and the camera frames it through the fight, easing in and out. The share of the fight with the boss wholly in view rose for all four: the troll 63 to 83 % upright and 76 to 98 % on its side, the plough 44 to 72 % and 61 to 88 %, the serpent 68 and 92 to 100 %, Loki 87 to 98 %. Not more: the plough upright is still out of view in more than a quarter of its fight, on its side it stands under the pad's buttons in a third of it, and G23 and G24 stand.
 
 **Moved after order 78 (the lead, 11 December 2026): 2.5 to 3.** A vertical window on the viking page: a plain jump on flat ground no longer moves the view (39 px before, 0 upright); Langkaia's first minute from about 1,120 to 450 px of vertical travel (order 78, `o78/before.md`, `o78/after.md`).
 
@@ -454,7 +458,9 @@ Red team: uphold (2.5 to 2.5). Four layers with aerial fade are visible (Vigelan
 - **G42** (V5.1; impact 3, effort L): Four scroll speeds; no layered mid-ground; the upright sky is empty.
 - **G43** (V5.5; impact 2, effort S): No vertical parallax on tall screens and climbing levels.
 
-## V6 Animation & effects: 2.5 of 5 (target 4, weight 3, confidence low)
+## V6 Animation & effects: 3 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 83 (the lead, 13 December 2026): 2.5 to 3.** Since order 83 (ADR 0065): a lost life is seen. A half-second beat where he was hit: the blow held in the hurt red, thrown up and back bareheaded while his helmet tumbles away (new per-pixel frames in his sheet), flat on his back with dust, the dark, then the flag; a still beat with reduced motion; Game over shown over him lying there. One of the three faults behind 2.5 is gone; the 4-frame run and the take-off without anticipation (G44) stand.
 
 Red team: lower (3 to 2.5). Enemies are well animated (crab 8/6/12 frames). The hero runs on 4 frames, takes off and lands in one pose (stomp strip), has no death animation (he reappears at the flag in the same step), and bosses use enemy machinery at the snapshot. Players notice the missing death.
 Decision: 2.5. RED: the hero runs on 4 frames, takes off and lands in one pose, has no death animation (him.ts:71-85; o73 stomp strip). Taken at the snapshot; order 77 would move the bosses' part, not the hero's.

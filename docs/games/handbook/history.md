@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 83: the moments
+
+Order 83, the moments (`orders/83-the-moments.md`; branch `moments`; built on 12 December, reviewed and merged in the night to 13
+December, PR #263), the first of the aspect map's list after its rounds A to C (ADR 0065; ADR 0061 amended): a lost life seen, a beat
+of 30 steps held by the page where he was hit (the blow held in the hurt red, thrown up and back bareheaded while his helmet tumbles
+away, flat on his back with dust, the dark, the cut to the flag; new per-pixel frames in his sheet; a still beat with reduced motion;
+Game over shown over him lying there); each boss's arena as data in its level file and framed by the camera through the fight, easing
+in and out (the boss wholly in view: the troll 63 to 83 % upright, the plough 44 to 72 %, the serpent 68 to 100 %); the first waking of
+the troll, the plough and the serpent in a visit a held second (the music, bed and places falling to silence, the headliner's chord,
+its name on a plate in both languages, the boss shown where he and it do not fit one view); any key or touch cuts a moment short and the
+press is kept; Loki's stage framed but not held (his band runs on the level's clock), and a stuck moment there fixed. Measures: viking
+774 tests, the kit 185; the run files, the maze and the front page identical; order 51's walk 8 of 380 frames changed (arenas); the
+first script 58,359 bytes (+154); no level's heaviest frame heavier; the suite +1.6 s. The lead moved the map's scores as proposed: V6
+and P4 2.5 to 3, P6 3 to 3.5 (S4 held).
+
+What it left: for Lars, whether the moments feel like events or delays on a phone (#267); for nobody, upright pictures taken at pixel
+ratio 1 that show a third more than a phone (#264), the plough under the pad's buttons on its side (#265), the moments' rough edges
+(#266).
+
 ## Order 82: a colour script
 
 Order 82, a colour script (`orders/82-a-colour-script.md`; branch `colour-script`; built and reviewed on 12 December, PR #251), round
