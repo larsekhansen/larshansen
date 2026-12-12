@@ -944,6 +944,10 @@ export const OSTENSJOVANNET: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): birches, trees and houses round the lake.
+    midground: { kinds: ["birch", "tree", "house", "birch", "spruce"], seed: 63 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): reeds at the lake, its grass and stones.
+    band: { kinds: ["reeds", "reeds", "grass", "rock"], seed: 27 },
     far: (v) => farShore(v),
     mid: () => bankTrees(0.2, FLOOR - 16, 110, 0.35),
     near: () => bankTrees(0.4, FLOOR - 6, 90, 0.12),

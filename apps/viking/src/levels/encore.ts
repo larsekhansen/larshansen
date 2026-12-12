@@ -816,6 +816,10 @@ export const ENCORE: LevelDef = {
   // The ending card's line (order 29): no runes to count here.
   cardLine: { nb: () => WORDS.nb.ending, en: () => WORDS.en.ending },
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the festival's tents and the park's trees.
+    midground: { kinds: ["tent", "tree", "tent", "tree"], seed: 66 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): the festival's crowd barriers, the park's grass and stones.
+    band: { kinds: ["barrier", "grass", "rock", "barrier"], seed: 36 },
     far: (v) => far(v),
     mid: () => mid(),
     near: () => near(),

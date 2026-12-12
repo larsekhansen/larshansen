@@ -1755,6 +1755,10 @@ export const BYGDOY: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the peninsula's villas and trees, a ship off the shore.
+    midground: { kinds: ["tree", "house", "birch", "ship", "tree"], seed: 60 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): rocks and kelp at the shore, posts of the jetty, the beach's grass.
+    band: { kinds: ["rock", "kelp", "post", "grass"], seed: 31 },
     far: (v) => {
       drawOsloHills(v.sky, FLOOR);
       farCity();

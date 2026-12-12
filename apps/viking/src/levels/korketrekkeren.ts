@@ -1002,6 +1002,10 @@ export const KORKETREKKEREN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): spruces and cabins in the snow.
+    midground: { kinds: ["spruce", "spruce", "cabin", "spruce"], seed: 62, snow: true },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): snow-laden spruce boughs, stumps and banks of snow.
+    band: { kinds: ["branch", "snowbank", "stump", "branch"], seed: 33, snow: true },
     far: (v) => farHills(v),
     mid: () => spruces(0.2, 160, 0.4),
     near: () => spruces(0.4, 140, 0.15),

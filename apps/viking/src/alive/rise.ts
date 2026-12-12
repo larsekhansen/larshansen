@@ -1,0 +1,96 @@
+import { TILE } from "@larshansen/pixelkit/config";
+import type { TileMap } from "@larshansen/pixelkit/tilemap";
+
+// Order 81 (G43, ADR 0063): where the view rests for him on the street, so each layer can take its own share of how far it stands
+// above or below that. The street at a place is the lowest top he could stand on there (solid or one-way, or water's surface, with
+// open air over it; over a pit with no foot, the nearer of its edges),
+// taken column by column over the map and averaged over `REACH` pixels either way, so a ledge, a step or a pit eases in and out
+// instead of jumping. What stands higher than it (a ledge, a roof, the walls, a tower, the jump's top) is what the layers part for.
+
+/** How far either way the street is averaged (art pixels). */
+export const REACH = 160;
+
+/**
+ * How far the layers part at most (art pixels of rise): the far layers are drawn to stand on the street's line with feet of their own
+ * depth, so the view's rise is eased in toward this (`soften`), and a tower or a long climb moves them as before, with the ground.
+ */
+export const PART = 32;
+/** The view's rise as the layers take it: itself while small, easing toward `PART` either way. */
+export const soften = (rise: number) => PART * Math.tanh(rise / PART);
+
+const LINES = new WeakMap<TileMap, Float32Array>();
+
+/** The street's top (world y) under each column of a map, averaged over `REACH` either way: made once a map. */
+export function streetLine(map: TileMap): Float32Array {
+  let line = LINES.get(map);
+  if (line) return line;
+  const low = new Float32Array(map.cols).fill(NaN);
+  for (let c = 0; c < map.cols; c++)
+    for (let r = map.rows - 1; r >= 1; r--) {
+      const top = map.isSolid(c, r) || map.isOneWay(c, r) || map.isWater(c, r);
+      if (top && !map.isSolid(c, r - 1) && !map.isWater(c, r - 1)) {
+        low[c] = r * TILE;
+        break;
+      }
+    }
+  // A pit with nothing at its foot: the street goes on at the nearer of its two edges.
+  for (let c = 0; c < map.cols; c++) {
+    if (!Number.isNaN(low[c])) continue;
+    let l = c;
+    let r = c;
+    while (l >= 0 && Number.isNaN(low[l])) l--;
+    while (r < map.cols && Number.isNaN(low[r])) r++;
+    const near = l < 0 ? r : r >= map.cols ? l : c - l <= r - c ? l : r;
+    if (near >= 0 && near < map.cols) low[c] = low[near];
+  }
+  const n = Math.round(REACH / TILE);
+  line = new Float32Array(map.cols);
+  for (let c = 0; c < map.cols; c++) {
+    let sum = 0;
+    let k = 0;
+    for (let d = -n; d <= n; d++) {
+      const y = low[Math.max(0, Math.min(map.cols - 1, c + d))];
+      if (!Number.isNaN(y)) (sum += y), k++;
+    }
+    line[c] = k ? sum / k : map.height;
+  }
+  LINES.set(map, line);
+  return line;
+}
+
+/** The street's top at world x, between its columns' tops. */
+export function streetAt(map: TileMap, x: number): number {
+  const line = streetLine(map);
+  const f = Math.max(0, Math.min(map.cols - 1, x / TILE - 0.5));
+  const c = Math.floor(f);
+  const d = f - c;
+  return line[c] + (line[Math.min(map.cols - 1, c + 1)] - line[c]) * d;
+}
+
+/**
+ * A far layer's skirt (order 81): the layer moved `s` up from where the ground would put it (down when `s` is negative), its foot is
+ * copied `|s|` further down onto what it does not cover, so no gap opens under it or between it and the layer in front. Only under the
+ * street's line on the screen less the shift and a margin, where its foot is: what floats higher in it (a cable, a gull, a crane's
+ * jib) is not doubled. Under the ground the layer's top is copied up too where it moved down.
+ */
+export function skirt(g: CanvasRenderingContext2D, s: number, map: TileMap, underground: boolean, camX: number, camY: number, w: number, h: number) {
+  const by = Math.abs(s);
+  g.save();
+  g.beginPath();
+  g.moveTo(0, h);
+  for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, skirtTop(map, camX + x, camY, by));
+  g.lineTo(w + 8, h);
+  g.closePath();
+  g.clip();
+  g.globalCompositeOperation = "destination-over";
+  g.drawImage(g.canvas, 0, by);
+  g.restore();
+  if (s < 0 && underground) {
+    g.globalCompositeOperation = "destination-over";
+    g.drawImage(g.canvas, 0, s);
+    g.globalCompositeOperation = "source-over";
+  }
+}
+
+/** Where a skirt starts on the screen at world x: the street's line, less the shift and a margin. */
+export const skirtTop = (map: TileMap, wx: number, camY: number, by: number) => Math.round(streetAt(map, wx) - camY - by - 12);

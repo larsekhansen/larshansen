@@ -938,6 +938,10 @@ export const AKERSHUS: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the fortress's towers and walls, and trees on its banks.
+    midground: { kinds: ["tower", "wall", "tree", "wall", "tree"], seed: 51 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): the fortress's fallen stones and the grass on its banks.
+    band: { kinds: ["rock", "grass", "rock", "post"], seed: 22 },
     // The saluting battery's iron cannons, the kit's (order 42: the first script steps them and leaves their drawing here).
     cannon: (_i, l, loadedAt, firedAt, v) => drawCannon(l, v.t, loadedAt, firedAt),
     // On the walls and the battery the hills stay on the horizon and the fjord spreads under them (order 20).

@@ -236,7 +236,7 @@ export async function paintWalk(id: string): Promise<PaintWalk> {
   }
   DRAWN.grains = undefined;
   const list = (m: Map<string, number>) => [...m];
-  return { painted: { sky: list(p.sky), far: list(p.far), mid: list(p.mid), near: list(p.near), lane: list(p.lane), ground: list(p.ground), things: list(p.things) }, materials };
+  return { painted: { sky: list(p.sky), far: list(p.far), mid: list(p.mid), near: list(p.near), lane: list(p.lane), ground: list(p.ground), things: list(p.things), midground: list(p.midground), band: list(p.band) }, materials };
 }
 
 /** Every phase's sky as `drawSky` paints it at 320 x 200: every colour and the area it covers (its sun or moon too). */

@@ -448,6 +448,28 @@ function mid() {
 }
 
 /** A street lamp of the town (its light on the cobbles is in `pools`). */
+/**
+ * The near layer (order 81: it had none, so three speeds where every level now has six): the nearer roofs of the town at 0.4 of the
+ * camera, in twos and threes with the sky between them, gabled in the medieval town and flat in the modern one, a window lit here
+ * and there after dusk.
+ */
+function near() {
+  const base = STREET * TILE - 4;
+  const o = Math.floor(layerOrigin(0.4));
+  for (let i = Math.floor((o - 60) / 26); ; i++) {
+    const x = i * 26 + Math.floor(slopeHash(i + 500, 5) * 8) - o;
+    if (x > view.w) break;
+    const w = 16 + (((i % 3) + 3) % 3) * 4;
+    if (x + w < 0 || slopeHash(i + 500, 3) < 0.4) continue;
+    const h = 30 + Math.floor(slopeHash(i + 500, 7) * 14);
+    const old = (i * 26) / 0.4 > 150 * TILE;
+    const wall = old ? mix(G.timberDark, INK, 0.35) : mix(G.stoneDark, INK, 0.42);
+    for (let k = 0; k < w; k++) column(x + k, base - h + (old ? Math.abs(k - w / 2) : 0), base + 220, wall);
+    for (let y = base - h + (old ? w / 2 + 6 : 6), f = 0; y < base - 6; y += 8, f++)
+      for (let k = 3; k + 3 < w; k += 6) if (slopeHash(i * 5 + f + 500, k + 1) < 0.25) light(x + k + view.camX, y, 2, 2, old ? "soft" : "window");
+  }
+}
+
 function streetLamp(x: number, ground: number) {
   // The old town's cast iron (order 28): a lantern on a fluted post.
   lamp("old", x, ground, 26);
@@ -1889,8 +1911,13 @@ export const GAMLEBYEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the old town's houses, a church, trees.
+    midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): the churchyard's stones and grave rails, its grass.
+    band: { kinds: ["headstone", "graverail", "grass", "headstone"], seed: 35 },
     far: (v) => far(v),
     mid: () => mid(),
+    near: () => near(),
     back(v) {
       shown = v.grounds as Ruins | null;
       shownT = v.t;

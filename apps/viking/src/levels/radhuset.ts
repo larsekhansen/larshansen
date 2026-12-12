@@ -1195,6 +1195,10 @@ export const RADHUSET: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's blocks and houses, ships at the quay, a tree.
+    midground: { kinds: ["block", "house", "ship", "tree", "house"], seed: 52 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): the quay's bollards and railing, rocks at its edge.
+    band: { kinds: ["bollard", "railing", "rock", "post"], seed: 23 },
     far: (v) => drawOsloHills(v.sky, WATER, up()),
     mid(v) {
       drawFjord(v.t, WATER, up());

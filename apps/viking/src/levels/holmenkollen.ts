@@ -1001,6 +1001,10 @@ export const HOLMENKOLLEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): spruces and cabins in the snow, a birch.
+    midground: { kinds: ["spruce", "cabin", "spruce", "birch", "spruce"], seed: 54, snow: true },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): snow-laden spruce boughs, stumps and banks of snow.
+    band: { kinds: ["branch", "stump", "snowbank", "branch"], seed: 25, snow: true },
     far: () => farCity(),
     mid: (v) => ridges(v.t),
     near: () => nearSpruces(),
