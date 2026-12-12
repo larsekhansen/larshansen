@@ -370,12 +370,12 @@ describe("the music bus (order 79, ADR 0062)", () => {
     ctx.currentTime = 10.6;
     l.end();
     // Everything that would still sound where the fade ends is stopped there: the swell (to 15 s), the floor (no end), the held note
-    // (to 11.67 s) and the plucked one (to 11.12 s).
+    // (to 11.65 s) and the plucked one (to 11.1 s: a bus note stops where its sound ends, order 80).
     const at = 10.6 + FADE;
     expect(noise[0].stopped.at(-1)).toBeCloseTo(at, 9);
     expect(noise[1].stopped).toEqual([at]);
     expect(ctx.oscillators[0].stopped.at(-1)).toBeCloseTo(at, 9);
-    expect(ctx.oscillators[1].stopped).toEqual([11.12, at]);
+    expect(ctx.oscillators[1].stopped).toEqual([11.1, at]);
     // A layer that has ended is not ended twice over what has stopped.
     l.end();
     expect(noise[1].stopped).toEqual([at]);
@@ -489,7 +489,14 @@ describe("the music bus (order 79, ADR 0062)", () => {
     const before = ctx.oscillators.length + ctx.sources.length;
     sfx.play("hurt");
     expect(ctx.oscillators.length + ctx.sources.length).toBeGreaterThan(before);
-    // On the bar line where they end, their 20 ms tails do not refuse the next bar's note.
+    // A note of two parts where one fits plays its first (its body), not its doubling.
+    const { bus: bus2, ctx: ctx2 } = await withBus();
+    const l2 = bus2.layer(1)!;
+    for (let i = 0; i < VOICES_CAP.all - VOICES_CAP.room - 1; i++) l2.play([["t", "sine", 440 + i, 440, 1, 0.1]], 11);
+    l2.play([["t", "square", 73, 73, 1, 0.1], ["t", "triangle", 147, 147, 1, 0.1]], 11);
+    expect(ctx2.oscillators.length).toBe(VOICES_CAP.all - VOICES_CAP.room);
+    expect((ctx2.oscillators.at(-1) as unknown as { type: string }).type).toBe("square");
+    // On the bar line where they end, the next bar's note plays: a bus note stops where its sound ends.
     ctx.currentTime = 11.6;
     const k = ctx.oscillators.length;
     layer.play([["t", "sine", 440, 440, 1, 0.1]], 12);

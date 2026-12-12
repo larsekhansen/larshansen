@@ -154,10 +154,12 @@ export const DUCKS: ReadonlySet<SfxName> = new Set<SfxName>(["hurt", "life", "pi
 export const LIGHT: ReadonlySet<SfxName> = new Set<SfxName>(["coin", "stomp"]);
 /**
  * At most this many sources (oscillators and noises) at once on a page with a music bus (order 80, A3.1-2): a note of the bus is not
- * played if the sources sounding just after its start (`overlap` s) and its own would pass `all` less `room`, the room kept for the
- * effects that come after the music is scheduled (half a second ahead). The music gives way (the newest note), the effects never.
+ * played past `all` less `room` sources sounding at its start (the room kept for the effects that come after the music is scheduled,
+ * half a second ahead): a note plays the parts that fit, its first (its body) first, so a doubling an octave up goes before a note
+ * does. The music gives way (the newest note), the effects never. A bus note's sources
+ * stop where its sound ends, so a bar's last notes are not counted under the next bar's first.
  */
-export const VOICES_CAP = { all: 24, room: 6, overlap: 0.03 };
+export const VOICES_CAP = { all: 24, room: 6 };
 
 /** The kit's sounds that repeat, which vary when a page asks (footsteps first): not the notes that climb, nor the fanfares. */
 const VARIES = new Set<SfxName>(["step", "jump", "land", "stomp", "coin", "dash", "bleat", "splash"]);
@@ -328,9 +330,12 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(gain).connect(onto ? onto.out : master);
     osc.start(t);
-    osc.stop(t + dur + 0.02);
-    onto?.kept.push([osc, t + dur + 0.02]);
-    counted(osc, t, t + dur + 0.02);
+    // A note of the bus stops where its sound ends (its gain is at -80 dB there), not 20 ms after: else every bar line had the last
+    // bar's sources alive under the next bar's, and the cap counted them (order 80). An effect as before.
+    const end = onto ? t + dur : t + dur + 0.02;
+    osc.stop(end);
+    onto?.kept.push([osc, end]);
+    counted(osc, t, end);
     if (!onto) loudTo = Math.max(loudTo, t + dur);
   }
 
@@ -383,9 +388,10 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     }
     from.connect(gain).connect(o.out);
     osc.start(t);
-    osc.stop(top + fall + 0.02);
-    o.kept.push([osc, top + fall + 0.02]);
-    counted(osc, t, top + fall + 0.02);
+    // Its gain is at nothing at the end of its fall: it stops there (order 80; 20 ms later before).
+    osc.stop(top + fall);
+    o.kept.push([osc, top + fall]);
+    counted(osc, t, top + fall);
   }
 
   /** A swell of noise on the bus (order 79, "s"): the long noise, its lowpass from `f0` to `f1` as it rises over `rise`, back as it sinks. */
@@ -445,9 +451,11 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       play(parts, at, pan) {
         if (muted) return;
         tidy();
-        // The cap (order 80): a note that would pass it is not played; the music gives way, the effects never. Counted just after
-        // the note's start, so the last bar's tails (ending on the bar line, their 20 ms after) do not refuse the next bar's notes.
-        if (busyAt(Math.max(at, c.currentTime) + VOICES_CAP.overlap) + parts.length > VOICES_CAP.all - VOICES_CAP.room) return;
+        // The cap (order 80): a note plays only the parts that fit under it, its first (its body) first; none, it is not played. The
+        // music gives way, the effects never.
+        const fits = VOICES_CAP.all - VOICES_CAP.room - busyAt(Math.max(at, c.currentTime));
+        if (fits <= 0) return;
+        if (fits < parts.length) parts = parts.slice(0, fits);
         let out: AudioNode = g;
         if (pan !== undefined && typeof c.createStereoPanner === "function") {
           const p = c.createStereoPanner();
