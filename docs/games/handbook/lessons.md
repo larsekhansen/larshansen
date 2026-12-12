@@ -983,6 +983,14 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   tall upright sky, where a look has more of them, they stood in one column at the screen's edge. Four clouds on a screen on its side
   had hidden it (the camera's speed for each pulled them apart). Hashing the seed first spread them. *Hash a seed built from an index;
   look at a picture with more of a thing than the first design had.*
+- **A stepped picture cannot show a hold** (order 83): the stepped harness steps the rules and puts the camera where it should be at
+  once, so in every picture before order 83 a lost life looked like a clean put-back. Stepping the page by its own loop and drawing a
+  frame a sixtieth of a second (`?debug&film`) showed what a player sees: four frames of the empty place he was hit, then a pan away
+  from it. *Picture anything about time (a hold, an ease, a cut) with the page's own loop, frame by frame.*
+- **A hold that can be refused must say so** (order 83): while the encore's band plays the loop sets every stop to nothing. A lost
+  life's beat begun there would never have been counted down: he would have stayed drawn where he was hit and the Game over card,
+  waiting for the beat, would never have come. Found by reading the loop's line, before any picture; now the loop tells feel's file
+  (`unheld`) and a test holds it. *Where a request can be refused, give the refusal a way back to what asked.*
 
 ## What worked and should be kept
 

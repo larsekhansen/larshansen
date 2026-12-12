@@ -1,6 +1,6 @@
 // Him, drawn as frames: the kit's since order 36 (`packages/pixelkit/src/him.ts`), so the maze draws the same man.
 export * from "@larshansen/pixelkit/him";
-import { frame, type Frame, type Piece } from "@larshansen/pixelkit/frames";
+import { frame, turned, type Frame, type Piece } from "@larshansen/pixelkit/frames";
 import { HIM, HIM_INK, LAND_STEPS, STRIDE, dressed as kitDressed, type HimState } from "@larshansen/pixelkit/him";
 import type { Body } from "@larshansen/pixelkit/physics";
 import { PLAYER } from "@larshansen/pixelkit/config";
@@ -84,6 +84,36 @@ export const MOTION = {
 /** Every frame of the table, with its name (for the sheet and the tests). */
 export const MOTION_FRAMES: Frame[] = Object.values(MOTION).flat();
 
+// --- A life lost (order 83): the blow knocks his helmet off, he goes up and back, and lands flat on his back --------------------------
+
+/** His hair, fair, as his portrait has it under the helmet (`render/faces.ts`): lit and shaded. Seen only when the helmet is off. */
+export const HAIR = { H: "#b08a52", h: "#8a6a3c" };
+const BARE_INK = { ...HIM_INK, ...HAIR };
+/** His head with the helmet off: fair hair on the crown and at the back, his face as ever. */
+const BARE_HEAD = ["..........", "...hHHh...", "..hHHHHh..", "..hsSSSS..", "..zsSeSe..", "..zssSSS.."];
+const STAND_LEGS = ["..dDDDDd..", "..qd..dD..", "..qd..dD..", "..kk..KL.."];
+const bare = (name: string, ...pieces: Piece[]) => frame(name, BARE_INK, ...pieces);
+/** Thrown up and back, the helmet gone: the kit's "thrown back" (`HIM.hurt`) bareheaded, his eyes shut. */
+const KNOCKED = bare("knocked off his feet", at(TOP.slice(6), 0, 6), at(BARE_HEAD, -1, 0), at(FALL_LEGS, 0, 10), [["S", "b"], 9, 5], [["S", "b"], -1, 4], [["z.z"], 4, 4]);
+/** Standing bareheaded with his eyes shut: what is turned a quarter onto his back for him lying flat. */
+const LAID = bare("bareheaded, eyes shut", at(TOP.slice(6), 0, 6), at(BARE_HEAD), at(STAND_LEGS, 0, 10), [["S"], 8, 9], [["z.z"], 5, 4]);
+/** His helmet alone, its pompom on top (the kit's top rows): flying off him, turning over. */
+const HELMET = frame("his helmet", HIM_INK, at(["..Ww...", ".jiII..", "rIrRRIr"]));
+
+/**
+ * His frames as a life is lost (order 83, ADR 0065): knocked up and back with the helmet off, lying flat on his back (the bareheaded
+ * stand turned a quarter, his head the way he was thrown), and the helmet turning over in four quarters as it flies. His box and the
+ * rules are untouched: the page draws these where he was the step before, while it holds the game (`alive/moments.ts`).
+ */
+export const DOWN = {
+  knocked: KNOCKED,
+  flat: turned(LAID, "lying flat on his back", "up"),
+  helmet: [HELMET, turned(HELMET, "his helmet, a quarter over", "down"), turned(HELMET, "his helmet, upside down", "over"), turned(HELMET, "his helmet, three quarters over", "up")]
+} satisfies Record<string, Frame | Frame[]>;
+/** Where the flat frame lies in his box: across it, its foot on his box's foot. */
+export const FLAT_AT = { x: -2, y: PLAYER.h - DOWN.flat.y1 };
+export const DOWN_FRAMES: Frame[] = Object.values(DOWN).flat();
+
 // --- What of him reaches into a wall (order 74) ------------------------------------------------------------------------------------
 
 /**
@@ -160,7 +190,7 @@ export function dressed(f: Frame, phase: string, gold: boolean, pompom?: string)
   return d;
 }
 /** Both tables as one, for his sheet on the page of every figure (`HIM_ROWS` names its rows). */
-export const SHEET = { ...HIM, ...MOTION };
+export const SHEET = { ...HIM, ...MOTION, ...DOWN };
 
 // --- Picking a frame ---------------------------------------------------------------------------------------------------------------
 

@@ -1874,6 +1874,9 @@ export const GAMLEBYEN: LevelDef = {
   grounds: GROUNDS,
   rules: RULES,
   boss: serpentBoss(SERPENT_DEF),
+  // Order 83 (ADR 0065): the serpent's quay framed while it is up; its name on a plate.
+  arena: { x0: SERPENT_DEF.x0, x1: SERPENT_DEF.x1, from: SERPENT_DEF.x0 },
+  plate: { name: { nb: "Sjøormen", en: "The sea serpent" }, line: { nb: "Fjordens egen, med neonkam", en: "The fjord's own, neon crest" }, glam: ENEMY.hotPink },
   bossWords: {
     // Its arrival (order 27): the story's line for it (`game/story.ts`).
     wake: { nb: `Vannet ved kaia rører seg.\nDet er noe stort der nede.\n${STORY.nb.boss.serpent}`, en: `The water by the quay stirs.\nSomething large is down there.\n${STORY.en.boss.serpent}` },

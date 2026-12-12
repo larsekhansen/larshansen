@@ -22,6 +22,7 @@ import { clearOfHim, panelPlaces, placePanel, roomOf, type Kept, type Screen } f
 import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, type Band } from "../alive/band";
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
+import { createZone, frameArena, type Zone } from "../alive/arena";
 
 // The walk of `game/frame.test.ts` (orders 21 to 65; what it holds is said there), in a module of its own since order 65 so each level's
 // walk runs in a worker (`game/frame.worker.ts`), four side by side. On the suite's thread, after the reduced-motion test, the same walk
@@ -78,6 +79,8 @@ interface Shot {
   cam: { x: number; y: number } | null;
   /** The height the camera holds while he is in the air (order 78, the kit's `steady`). */
   keep: { y: number | null };
+  /** A boss's arena framed (order 83, `alive/arena.ts`), as the page frames it. */
+  zone: Zone;
   /** The furthest the camera had to rise for the buttons, in CSS pixels. */
   lift: number;
   /** The most it moved in a frame beyond what it moves without the buttons (a jolt), in CSS pixels; and where it was. */
@@ -121,7 +124,7 @@ function shots(): Shot[] {
         if (!safe) continue;
         const v = viewFor(w, h, dpr, 240);
         const unit = v.k / dpr;
-        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, lift: 0, jolt: 0, move: 0, last: null });
+        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, zone: createZone(), lift: 0, jolt: 0, move: 0, last: null });
       }
   return out;
 }
@@ -143,6 +146,8 @@ function look(s: Shot, p: Play): { clear: boolean; lift: number } {
   // His height as the camera follows it: held while he is in the air, within its window (order 78).
   const y = steady(s.keep, b.y + PLAYER.h / 2, b.onGround, v.h * WINDOW, snap);
   const focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y, facing: b.facing };
+  // A boss's arena framed while he is in it and it is awake (order 83), as `camera()` in main.ts asks feel's file.
+  frameArena(s.zone, p, focus, v.w, 1000 / 60, snap);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };

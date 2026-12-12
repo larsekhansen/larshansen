@@ -49,6 +49,9 @@ import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
 import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
+import { createMoments, threatNear, type Pose } from "../alive/moments";
+import { createZone, frameArena } from "../alive/arena";
+import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
 export { createSfx } from "@larshansen/pixelkit/sfx";
 // The page's hand (order 72, `game/hand.ts`) and footsteps by his stride (the kit's `strideSteps`), here for the first script's room
@@ -482,6 +485,9 @@ const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
 
 export function createFeel(host: Host) {
   const voice = (name: VoiceName) => host.sfx.voice(VOICES[name], VARIED.has(name));
+  /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
+  const moments = createMoments(() => voice("headliner"));
+  const zone = createZone();
   const later = (name: VoiceName, at: number) => {
     for (let k = 0; k < LATER; k++)
       if (lAt[k] < 0) {
@@ -706,6 +712,8 @@ export function createFeel(host: Host) {
   return {
     /** A new scene: nothing in the air, nothing held, nothing remembered. */
     reset(p: Play) {
+      moments.reset();
+      zone.w = 0;
       leanFor(p.def.id);
       level = p.def.id;
       // What answers him in the level (order 54): every branch, flock, tuft and print at rest.
@@ -740,6 +748,7 @@ export function createFeel(host: Host) {
     /** Before the rules' step: where he is, what he has. */
     before(p: Play, steps: number) {
       now = steps;
+      moments.before(p, steps);
       ground.p = p;
       was.x = p.body.x;
       was.y = p.body.y;
@@ -766,6 +775,8 @@ export function createFeel(host: Host) {
       /** His own time against the classic body's (order 72): what answers his own motion keeps his pace. */
       const pace = paceOf(b);
       moving(p, ev, pace);
+      // A life lost: its beat, where he was, thrown away from what struck him; a boss's first waking in the visit: its entrance (order 83).
+      const staged = moments.react(p, ev, was, ev.lifeLost ? threatNear(p, was.x + PLAYER.w / 2, was.y + PLAYER.h / 2, flying) : null);
       // Dust when he turns at speed, a streak behind a dash, the feather's trail on a second jump.
       if (!view.reduced) {
         if (b.onGround && Math.abs(was.vx) > 1.2 && Math.sign(b.vx) !== Math.sign(was.vx)) spark(cx, b.y + PLAYER.h - 1, -was.vx * 0.2, -0.3, 14, DUST, 1, 0);
@@ -852,11 +863,13 @@ export function createFeel(host: Host) {
         if (hit) (struck.s = hit), (struck.at = p.t);
         const fell = ev.splash;
         voice("hurt");
-        flashUntil = t + 3;
+        // A life's beat flashes him itself, on its own clock (order 83): none after it, at the flag.
+        flashUntil = moments.moment?.kind === "fall" ? -1 : t + 3;
         if (!fell) {
           hold(HOLDS.hit);
           jolt(b.facing * -2, 0);
-          burst(cx, b.y + PLAYER.h / 2, 6, 1, 12, ENEMY.warning, ENEMY.pale, 0.02);
+          // Where he was struck: a lost life has already put him back at the flag (order 83: the burst was drawn there).
+          burst(ev.lifeLost ? was.x + PLAYER.w / 2 : cx, (ev.lifeLost ? was.y : b.y) + PLAYER.h / 2, 6, 1, 12, ENEMY.warning, ENEMY.pale, 0.02);
         }
         if (view.reduced) ring(cx, b.y + PLAYER.h / 2, 11, 11, 30, ENEMY.warning, t);
         pop.broke = t;
@@ -941,8 +954,8 @@ export function createFeel(host: Host) {
       // The troll rising, the plough starting up, the serpent's first rise: a "!" over it (order 23).
       if (ev.troll === "wake") alert(1, 0, t);
       if (ev.boss === "wake") alert(2, 0, t);
-      // The headliner arrives (order 27).
-      if (ev.troll === "wake" || ev.boss === "wake") voice("headliner");
+      // The headliner arrives (order 27): at once, unless its entrance plays it after the sound has fallen away (order 83).
+      if ((ev.troll === "wake" || ev.boss === "wake") && !staged) voice("headliner");
       if (ev.troll) {
         const tr = p.troll;
         const box = tr && p.def.trollRules?.box(tr);
@@ -1156,6 +1169,8 @@ export function createFeel(host: Host) {
       // Where the picture is seen from: under the page's bar, which the canvases run on up behind.
       const bar = Math.max(0, (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) - stageTop);
       drawFore(def.id, pad && !pad.hidden ? pad.getBoundingClientRect().top - stageTop : null, airOf(def, phase), banner, quiet, bar);
+      // A life's beat going dark, a boss's plate (order 83).
+      moments.draw(bar);
     },
 
     /**
@@ -1208,6 +1223,7 @@ export function createFeel(host: Host) {
     /** The page's step count, for a frame drawn without a step (a stepped page's still frame). */
     at(steps: number) {
       now = steps;
+      moments.at(steps);
     },
 
     /** Behind the lane: what the Neon Invaders left in this level (order 27, `alive/invasion.ts`). */
@@ -1232,6 +1248,8 @@ export function createFeel(host: Host) {
      * been read, the first level's until it is cleared (`first`), Rådhuset's always. Null: the place's own.
      */
     arrival(id: string, lang: "nb" | "en", first: boolean): string | null {
+      // A new visit (order 83): its bosses not met yet.
+      moments.visit(lang);
       const s = STORY[lang];
       if (id === "kart") return storyTold() ? null : s.mapSub;
       if (id === "langkaia") return first ? s.arrival.langkaia : null;
@@ -1257,9 +1275,43 @@ export function createFeel(host: Host) {
 
     /** The steps the page should now stop the game for, after a stomp or a hit in this step's answers; asked once, then nought. */
     stop() {
-      const n = stopFor;
+      const n = Math.max(stopFor, moments.hold());
       stopFor = 0;
       return n;
+    },
+    /**
+     * One held step of the page's loop (order 83), `left` steps having been left: a stop's steps count down; a moment's go by its own
+     * clock and a key or a touch cuts it short once its first steps are over. The steps left now.
+     */
+    wait(left: number, input: Pick<Input, "pressed">): number {
+      return moments.wait(left, input);
+    },
+    /** The moments of this page (order 83): what is going on, for the tests and `?debug`. */
+    moments,
+    /** The loop gave no hold for what has just begun (the encore's band plays): no beat, no entrance (order 83). Nought, the steps to hold. */
+    unheld(): number {
+      return moments.unheld();
+    },
+    /** Run `f` when the beat now beginning is over (the Game over card waits for it): true, so the page does not run it itself. */
+    after(f: () => void): true {
+      return moments.after(f);
+    },
+    /** As the page draws a held step: him where a beat has him, and how far the camera may ease (none but in an entrance). */
+    held(shown: Body, elapsed: number, halt: boolean): number {
+      return moments.held(shown, elapsed, halt);
+    },
+    /**
+     * Where the camera looks (order 83): `focus` moved to frame a boss's arena while he is in it and it is awake (`alive/arena.ts`).
+     * True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
+     */
+    framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean): boolean {
+      const jump = moments.jumps();
+      frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing());
+      return jump;
+    },
+    /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */
+    was<S>(s: S, troll: boolean): S {
+      return moments.was(s, troll);
     },
     /** How far the camera is nudged now. */
     nudge(steps: number) {
@@ -1447,6 +1499,8 @@ export function createFeel(host: Host) {
      */
     settle<B extends { x: number; y: number; lines: string[] }>(b: B, him: { x: number; y: number; facing: number }, bar: number, pad: readonly Rect[]): B & { plates: Rect[] } {
       Object.assign(room, { bar, pad });
+      // A boss's plate up (order 83): its words come after it.
+      if (moments.quiet()) return { ...b, lines: [], plates: [] };
       const { measure, h, a } = plates(bar);
       const n = unit();
       const box = { x0: sx(him.x - 2), y0: sy(him.y - 4), x1: sx(him.x + PLAYER.w + 2), y1: sy(him.y + PLAYER.h) };
@@ -1526,6 +1580,11 @@ export function createFeel(host: Host) {
       if (alpha <= 0) return;
       const g = textCtx();
       const n = unit();
+      // A life's beat (order 83): him as it has him, his helmet flying; and lying there under the Game over card.
+      const beat = moments.pose();
+      if (beat) return void drawBeat(g, beat, phase, look, n);
+      // Nothing blinks or flashes while the beat holds the game (the clock it goes by is stopped).
+      const still = moments.moment?.kind === "fall";
       const seated = !!p.sitting || p.riding;
       // Seated the page lowers him three pixels, as the front page's person sits; his frames sit by themselves.
       const ox = snap(sx(body.x));
@@ -1537,7 +1596,7 @@ export function createFeel(host: Host) {
       const wx = Math.round(body.x);
       const wy = Math.round(body.y - (seated ? 3 : 0));
       const f = arriving ? null : outOfWalls(dressed(pose(p, body, walk), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
-      drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
+      drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && !still && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
       const blinking = blink(p);
       if (phase !== "day" || (blinking && view.reduced)) {
@@ -1549,8 +1608,8 @@ export function createFeel(host: Host) {
             if (grid[r * GW + c - 1] || grid[r * GW + c + 1] || grid[(r - 1) * GW + c] || grid[(r + 1) * GW + c]) g.fillRect(ox + (c - GM) * n, oy + (r - GM) * n, n, n);
           }
       }
-      const flash = now < flashUntil && !view.reduced;
-      const pale = blinking && !view.reduced && Math.floor(p.t / 5) % 2 === 1;
+      const flash = now < flashUntil && !view.reduced && !still;
+      const pale = blinking && !view.reduced && !still && Math.floor(p.t / 5) % 2 === 1;
       if (flash || pale) {
         g.globalAlpha = flash ? 0.85 : 0.7 * alpha;
         g.fillStyle = flash ? ENEMY.warning : PALE;
@@ -1697,6 +1756,41 @@ const setCell = (c: number, r: number) => {
  * Him, on the text canvas over everything: a faint glow behind him (as the front page's person has), then his frame,
  * a rectangle a run; while the helmet comes down onto him, the front page's person.
  */
+/**
+ * Him in a life's beat (order 83, `alive/moments.ts`): his frame where the beat has him (in the hurt red on the blow's own steps), his
+ * helmet turning over as it flies, a little dust where he lands. Never blinking.
+ */
+function drawBeat(g: CanvasRenderingContext2D, b: Pose, phase: string, look: Look, n: number) {
+  const ox = snap(sx(b.x));
+  const oy = snap(sy(b.y));
+  const body = { facing: b.facing } as Body;
+  if (b.frame) drawHim(g, dressed(b.frame, phase, !!look.gold, look.pompom), body, 0, phase, look, ox, oy, n, 1);
+  if (b.frame && b.flash) {
+    g.globalAlpha = 0.85;
+    g.fillStyle = ENEMY.warning;
+    pixels(b.frame, b.facing, PLAYER.w, (c, r) => g.fillRect(ox + c * n, oy + r * n, n, n));
+    g.globalAlpha = 1;
+  }
+  if (b.helmet) {
+    const h = dressed(b.helmet.frame, phase, !!look.gold, look.pompom);
+    const hx = snap(sx(b.helmet.x));
+    const hy = snap(sy(b.helmet.y));
+    pixels(h, b.facing, h.x1, (c, r, colour) => {
+      g.fillStyle = colour;
+      g.fillRect(hx + c * n, hy + r * n, n, n);
+    });
+  }
+  if (b.dust >= 0 && b.dust < 8) {
+    // Dust off the ground on each side of him as he lands, spreading and settling.
+    const cx = sx(b.x + PLAYER.w / 2);
+    const gy = sy(b.y + (b.frame?.y1 ?? PLAYER.h)) - n;
+    g.globalAlpha = 1 - b.dust / 8;
+    g.fillStyle = DUST;
+    for (const k of [-1, 1]) for (let j = 0; j < 3; j++) g.fillRect(snap(cx + k * (6 + j * 3 + b.dust) * n), snap(gy - (j + Math.min(2, b.dust / 3)) * n), n, n);
+    g.globalAlpha = 1;
+  }
+}
+
 function drawHim(g: CanvasRenderingContext2D, f: Frame | null, body: Body, walk: number, phase: string, look: Look, ox: number, oy: number, n: number, alpha: number) {
   const cx = ox + (PLAYER.w / 2) * n;
   const cy = oy + (PLAYER.h / 2) * n;

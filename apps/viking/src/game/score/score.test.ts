@@ -6,7 +6,7 @@ import { ITEMS, WORDS } from "../../listen";
 import { BEDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AHEAD, BED_UNDER, ENDED, FALL, MUSIC, UNDER, heard, loopOf, pieceOf, schedule, start, type Heard, type Scored, type Seen } from "./heard";
+import { AHEAD, BED_UNDER, ENDED, FALL, MUSIC, UNDER, heard, hushed, loopOf, pieceOf, schedule, start, type Heard, type Scored, type Seen } from "./heard";
 import { LINE1 } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
 import { D_AEOLIAN, D_DORIAN, nameOf, namesOf, notesOf, soundsFor, type Loop, type Note, type Piece } from "./notes";
@@ -485,6 +485,37 @@ describe("the bosses' layers (order 80, G12)", () => {
     heard(sfx, s, playing);
     expect(made.length).toBe(3);
     expect(made[2].start).toBe(0);
+  });
+});
+
+describe("a boss met (order 83, ADR 0065)", () => {
+  test("the sound falls away while the page holds a boss's entrance and comes back after it; the boss's layer waits for the bar after", () => {
+    for (const [kind, id] of [["troll", "nordmarka"], ["plough", "nabolaget"]] as const) {
+      const { bus, made } = fakeBus();
+      const sfx = sfxOf(bus);
+      const phase = { phase: "asleep" };
+      const s: Heard = { def: { id, fight: kind, bed: "forest" }, play: { lives: 3, troll: phase }, map: false };
+      if (kind === "plough") (s.play as { troll?: unknown }).troll = undefined;
+      const rules = { awake: false };
+      if (kind === "plough") (s.play as { boss?: unknown }).boss = { rules: { awake: () => rules.awake, beaten: () => false }, state: null };
+      bus.now = 1;
+      heard(sfx, s, playing);
+      const [music, bed] = made;
+      expect([music.level, bed.level]).toEqual([MUSIC, 1]);
+      // It wakes; the page holds a second and asks for the quiet each step of it.
+      if (kind === "troll") phase.phase = "walk";
+      else rules.awake = true;
+      hushed(0.3);
+      let t = 1.02;
+      for (; t < 2; t += 1 / 60) ((bus.now = t), hushed(0.2), heard(sfx, s, playing));
+      expect([music.level, bed.level]).toEqual([0, 0]);
+      expect(made.length).toBe(2);
+      // Over: back up as ever; the layer comes in on a bar after it, never during the quiet.
+      for (; t < 8; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
+      expect([music.level, bed.level, music.ended]).toEqual([MUSIC, 1, false]);
+      expect(made.length).toBe(3);
+      expect(Math.min(...made[2].notes.map(([, at]) => at))).toBeGreaterThan(2);
+    }
   });
 });
 

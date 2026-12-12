@@ -269,6 +269,7 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
       else window.addEventListener("load", () => setTimeout(go, 0), { once: true });
     });
   if (params.has("strip")) return strip(params, help).catch((e) => (help.textContent = `strip: ${e}`));
+  if (params.has("film")) return film(params, help).catch((e) => ((help.textContent = `film: ${e}`), (help.hidden = false)));
   if (params.has("layers")) return layers(params, help);
   // `?debug&live=<frames>` (order 37): after the stepped start, that many frames as the page draws them when it runs, a sixtieth
   // of a second each (the camera easing, as a stepped page's does not: it snaps), so what shows only from frame to frame can be
@@ -383,6 +384,12 @@ interface Game {
   still(): void;
   /** The page's frame as it runs (`loop.frame`): steps by the time since the last and draws, the camera easing. */
   frame(now: number): void;
+  /** The loop's own step (order 83): the game stepped as the running page steps it, a stop or a moment held as it holds them. */
+  tick(): void;
+  /** What the loop does as it draws, without the drawing (order 83): him between his steps, the camera easing `elapsed` ms. */
+  aim(a: number, elapsed: number): number;
+  /** The loop's drawing (order 83): `aim`, then the picture. */
+  draw(a: number, elapsed: number): void;
   sfx?: { play(name: string, n?: number): void; voice?(v: unknown): void };
   feel?: { sounds?: string[] };
   progress(): Progress;
@@ -542,6 +549,56 @@ function layers(params: URLSearchParams, help: HTMLElement) {
  * Steps the page on from the harness's steps, with the rest of `keys`, until `on` happens (and `skip` steps
  * more): for a strip, and for `perf` with something in the air. `heard` collects the sounds of each step.
  */
+/**
+ * `?debug&steps=0&film=<frames>[&on=<event>][&skip=N][&press=<frame>,...][&keys=...]` (order 83): the page as it runs, a frame a
+ * sixtieth of a second, where a stepped page steps the rules alone and snaps the camera. The game goes by the loop's own step (`tick`:
+ * a stop after a hit, a lost life's beat and a boss's entrance held as the running page holds them) and the camera eases after him as
+ * it does when the page runs; until the event nothing is drawn (the drawing is what costs), then the event's frame and `film` frames
+ * more, each drawn; the picture is the last. `press=<f>` presses the jump in frame f of the film (a moment cut short, a press kept);
+ * `keys` go on as ever, a list a step. A run of pictures is the same address with `film` 0, 2, 4...
+ */
+async function film(params: URLSearchParams, help: HTMLElement) {
+  const g = (window as unknown as { __game: Game }).__game;
+  const keys = parseKeys(params.get("keys") ?? "");
+  let k = Math.max(0, Number(params.get("steps")) || 0);
+  const max = Number(params.get("max") ?? 6000);
+  const presses = (params.get("press") ?? "").split(",").filter(Boolean).map(Number);
+  const STEP = 1000 / 60;
+  const hold = (jump = false) => {
+    const held = keys[k++] ?? [];
+    for (const a of ["left", "right", "jump", "up", "dash", "down"]) g.input.hold(a, held.includes(a as never) || (jump && a === "jump"));
+  };
+  const chain = (params.get("on") ?? "now").split(",").map((s) => trigger(s, g));
+  let link = 0;
+  const on = () => {
+    while (link < chain.length && chain[link]()) link++;
+    return link >= chain.length;
+  };
+  let n = 0;
+  if (!on())
+    for (; n < max; n++) {
+      hold();
+      g.tick();
+      if (on()) break;
+      g.aim(1, STEP);
+    }
+  if (n >= max) throw new Error(`no ${params.get("on")} in ${max} steps`);
+  for (let s = Number(params.get("skip") ?? 0); s > 0; s--) {
+    g.aim(1, STEP);
+    hold();
+    g.tick();
+  }
+  g.draw(1, STEP);
+  const frames = Number(params.get("film")) || 0;
+  for (let f = 1; f <= frames; f++) {
+    hold(presses.includes(f));
+    g.tick();
+    g.draw(1, STEP);
+  }
+  staged.push(`film:${frames}`);
+  void help;
+}
+
 async function reach(params: URLSearchParams, g: Game, heard: string[] = []) {
   // (parseKeys and view are imported at the top: a dynamic import of a module in the first script would make it keep the whole module as an object.)
   const keys = parseKeys(params.get("keys") ?? "");
