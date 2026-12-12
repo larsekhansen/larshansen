@@ -70,7 +70,10 @@ export function drawLook(look: SkyLook, sky: Sky, t: number, horizonY = HORIZON,
   if (!c) return;
   const tone = toneOf(sky.phase, look);
   const room = Math.max(20, horizon - 64);
-  for (let k = 0; k < c.n; k++) {
+  // As many to the height of sky as on a screen on its side (about 120 rows of room there): the tall sky of a phone held upright
+  // holds more, not the same few spread thinner (order 81's fill kept).
+  const n = Math.round(c.n * Math.max(1, room / 120));
+  for (let k = 0; k < n; k++) {
     const r = seeded(c.seed * 31 + k * 7);
     const x0 = r() * (view.w + 120);
     const y = 12 + r() * room * (c.kind === "deck" ? 0.55 : 1);
