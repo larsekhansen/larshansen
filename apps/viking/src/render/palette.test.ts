@@ -783,3 +783,55 @@ describe("what is drawn over a level stands off every level's ground (order 41)"
     expect(seen.v).toBeGreaterThanOrEqual(30);
   });
 });
+
+// Order 82 (the aspect map's V3.1-2, G69): him, against every ground and sky he is seen before. Until order 82 his tunic's blue was held
+// by day ("every role has its colours", above) and his warm rim after dusk; on a phone he is a small blue and white figure, and nothing
+// held him as a figure, nor his white, nor him under the sky of each hour. Measured first (`tools/review/o82/before.md`): of his 82 pixels
+// standing, a fifth are his tunic's three blues, a fifth his skin, a fourteenth the white of his knit's band and his pompom; the rest is the
+// dark of his legs, belt and cape and his helmet's iron. By day his blue is his alone and his white is the clouds', the snow's and the
+// marble's; after dusk it turns round: the tint brings the water and the evening's sky within 3 to 7 of his blue, and his white, dimmed as
+// the page dims him, stands 10.4 or more off everything. So, by the fields' rule: by day his blue, after dusk his white, each the set
+// distance or more off every colour every level paints as a field (tinted as the street is) and off every colour of the sky he stands under
+// (as drawn: the sky's canvas is not tinted), in every hour every level can show (its own sky and every one the T key can show). Shown to
+// fail on a sky colour planted near his blue (by day) and one near his dimmed white (after dusk). A rule on his whole figure (a share of
+// his pixels off any one colour) was measured and not set: his colours are so many that no one colour can take more than a third of him
+// by day or two fifths at night, so it could not fail; nor one on his blue or his white, whichever stands further off (they are some 60
+// apart, so no colour comes near both).
+describe("him, against every ground and sky (order 82)", () => {
+  const BLUE = ["b", "B", "x"];
+  const WHITE = ["W", "P"];
+  /** Each level's fields under each hour, tinted, and the colours of the sky it is drawn under then, by name. */
+  async function backgrounds(phase: Phase): Promise<[string, [string, Rgb][]][]> {
+    const sky = await skies();
+    const out: [string, [string, Rgb][]][] = [];
+    for (const st of BUILT) {
+      const level = levelFields(await loadLevel(st.id), "day", FIELD_SHARE, await paintedOf(st.id));
+      const grounds: [string, Rgb][] = [...level.keys()].map((c) => [c, tinted(rgb(c), phase)]);
+      const heavens: [string, Rgb][] = sky[phase].map(([c]) => c).filter((c) => !SKY_BODIES.includes(c)).map((c) => [`the sky's ${c}`, rgb(c)]);
+      out.push([st.id, [...grounds, ...heavens]]);
+    }
+    return out;
+  }
+
+  test(`by day his blue, after dusk his white (as the page dims him), each ${MIN_DELTA} or more off every field and every colour of the sky, in every hour every level can show`, async () => {
+    const { HIM, HIM_INK, dressed } = await import("@larshansen/pixelkit/him");
+    const least: string[] = [];
+    const near: string[] = [];
+    for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
+      const f = dressed(HIM.stand, phase, false);
+      const seen = (letter: string) => rgb(f.ink[HIM.stand.ink.indexOf(HIM_INK[letter])]);
+      const his = phase === "day" ? BLUE : WHITE;
+      let worst = { d: Infinity, at: "" };
+      for (const [id, all] of await backgrounds(phase))
+        for (const [name, bg] of all) {
+          const d = Math.min(...his.map((l) => deltaE(seen(l), bg)));
+          if (d < worst.d) worst = { d, at: `${name} in ${id}` };
+          if (d < MIN_DELTA) near.push(`his ${phase === "day" ? "blue" : "white"} near ${name} in ${id} (${phase}): ${d.toFixed(1)}`);
+        }
+      least.push(`${phase}, his ${phase === "day" ? "blue" : "white"}: ${worst.d.toFixed(1)} (${worst.at})`);
+    }
+    console.log(`Him, at the least:\n  ${least.join("\n  ")}`);
+    expect(BLUE.every((l) => ROLES.COLOURS.him.includes(HIM_INK[l]))).toBe(true);
+    expect([...new Set(near)]).toEqual([]);
+  }, 120_000);
+});
