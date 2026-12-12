@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, by order 74's, by order 76's, and by order 77's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, by order 74's, by order 76's, by order 77's, and by order 83's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -2221,6 +2221,46 @@ Order 82 (`orders/82-a-colour-script.md`; ADR 0064; round C's second half by the
   the ridge's fade, `d < 9 ? body : fade[...]` to `body`.
 - **Open**: whether each place's mood can be named, whether the arc reads as planned and whether anything pulls the eye from him, on a
   phone, need a person (`o82/after.md`, the pictures to show first).
+
+
+## Order 83: the moments
+
+Order 83 (`orders/83-the-moments.md`; ADR 0065; the aspect map's V6, P6, P4 and S4: G46, G25, G57, G101; before and after in
+`apps/viking/tools/review/o83/`). Page-side only: the rules, the put-back place, the run files and the maze are as they were. What to know:
+- **A moment is a hold with its own clock** (`alive/moments.ts`, held by feel's file as `moments`). The loop's `tick` in `main.ts` asks
+  `feel?.wait(stopped, input)` each held step: a stop counts down as before, a moment counts its own age and ends early on any key or
+  touch once its `least` steps are over (a key's repeats are not presses). `feel.stop()` returns the steps of a moment just begun
+  (`moments.hold()`); while the encore's band plays the loop calls `feel?.unheld()` instead, which drops it. The camera in a hold is
+  `feel?.held(...)` (none in a beat, easing in an entrance); a cut is `feel.framing` returning true (the camera snaps).
+  **Moments are staged only where the loop holds** (`looped`, set by the first `hold()`): a stepped page (`?debug&steps`, strips, the
+  tests that step the rules alone) sees none, so every picture tool and walk is as it was. To picture them use **`?debug&film`**
+  (`debug.ts`): the page stepped by its own `tick` and drawn by its own `draw` a sixtieth of a second at a time, `film=N` frames after
+  the event in `on=`; `press=f` presses the jump in frame f.
+- **The lost life's beat** (`BEAT`, `STILL_BEAT`, `poseOf`, `darkness`): 30 steps; the blow held, thrown back (`THROW`, short of a
+  wall by `clear`), the flat frame on the ground under where he was hit, dark from 16, the cut at 22. He is drawn by `drawBeat` in
+  feel's file from `moments.pose()`; the troll and the boss from the step before (`feel.was`, kept in `moments.before`). His new frames
+  are `DOWN` in `alive/him.ts` (`knocked`, `flat`, the helmet's four turns), in `SHEET`. The Game over card waits through
+  `feel?.after(showOver)`; then he lies there under `OVER_DIM` until the scene is reset.
+- **A boss met** (`ENTRANCE`): the level's `plate` (`LevelDef.plate`: name, line, glamour colour) on its boss's first wake in a visit
+  (`met`, cleared by `moments.visit` from feel's `arrival`). The sound falls away through `hushed(secs)` in `game/score/heard.ts`
+  (the music, bed and places to 0 with `FALL_AWAY`; the fight layer waits as it waits for any quiet). The sting is the old `headliner`
+  voice, played by the moment at step 18 instead of at the wake. The boss's words are kept back while the plate shows (`settle`
+  returns no lines while `moments.quiet()`). The plate is laid out by `plateBox` (pure; the words test of the plate is in
+  `alive/moments.test.ts`) and drawn on the text canvas by `drawPlate`.
+- **Arenas** (`LevelDef.arena`: `x0`, `x1`, `from`; `alive/arena.ts`): framed across while he is in one and the boss is awake
+  (`frameArena`, from main.ts's `camera()` through `feel.framing`, and in `game/framewalk.ts`'s `look()` so the frame test checks
+  the same camera). Nordmarka, Gamle Oslo (the plough), Gamlebyen (the serpent) and the encore have one. During an entrance's first
+  36 steps (`moments.revealing()`, `ENTRANCE.reveal`; the zone all there at once, the camera's own ease alone) the camera shows the boss wholly where it is not in the framed view (`revealX`).
+- **Loki has no plate**: his band's intro and his talk-panel line are his entrance, and nothing may be held against the band.
+- **Tests**: `alive/moments.test.ts` (the beat's length and the rules step for step, a press kept and cutting short, a held direction,
+  reduced motion, Game over after the beat, a stepped page stages nothing, a boss met once a visit, the plate on every phone, the arena
+  framed and eased); `game/score/score.test.ts` ("a boss met": the quiet and the layer after it).
+- **Measures**: `o83/bin/fight.ts` (in the scratch folder; its method in `o83/after.md`) counts the fight's steps with the boss wholly in view.
+- **Undo in one line each**: the beat, `if (ev.lifeLost) {` in `moments.react` to `if (false) {`; every moment,
+  `Math.max(stopFor, moments.hold())` in feel's `stop` to `stopFor`; a boss's plate, its level's `plate:` line; an arena, its level's
+  `arena:` line; every arena, `frameArena(...)` in feel's `framing` removed; the quiet, `hushed(...)` in `moments.ts` (two calls).
+- **Open**: whether a lost life feels like a beat or a delay, whether each boss feels like an event, and whether the framing ever loses
+  him, need a person with a phone (`o83/after.md`).
 
 ## Known weak spots, as of order 16
 

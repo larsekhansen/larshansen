@@ -30,7 +30,7 @@ export const STILL_BEAT = { steps: 18, least: 6, flash: 0, impact: 18, land: 18,
  * A boss met: the steps held, the fewest before a press cuts it, when the plate begins to come and how long it takes, the sting, the
  * plate going after, and how long the camera shows the boss where it and he do not fit one view (`alive/arena.ts`).
  */
-export const ENTRANCE = { steps: 60, least: 12, plate: 6, in: 10, sting: 18, out: 24, reveal: 30 };
+export const ENTRANCE = { steps: 60, least: 12, plate: 6, in: 10, sting: 18, out: 24, reveal: 36 };
 /** How far the blow throws him (art pixels back and up), and his helmet. */
 export const THROW = { back: 12, up: 10, helmetBack: 22, helmetUp: 20, helmetAt: 5, helmetLands: 21 };
 /** The Game over's dim, under its card, over him lying there. */
@@ -370,7 +370,7 @@ export function createMoments(sting: () => void) {
     was<S>(s: S, troll: boolean): S {
       return m?.kind === "fall" && !m.cut && (troll ? before.troll : before.boss) ? ((troll ? before.troll : before.boss) as S) : s;
     },
-    /** The boss's entrance is held and the camera is to show it (the first half of the held second). */
+    /** The boss's entrance is held and the camera is to show it (its first 36 steps). */
     revealing(): boolean {
       return m?.kind === "entrance" && m.age < ENTRANCE.reveal;
     },

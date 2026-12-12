@@ -43,6 +43,9 @@ frame time (G51). Measures: `apps/viking/tools/review/o78/before.md` and `after.
   time stops, the picture holds, presses wait in the input. The rules, the bots, the routes and the run files never see it. Kept with
   reduced motion (a stillness, not a motion); not while the encore's band plays (its notes are scheduled ahead by the level's clock,
   and a stop would put the beat out). Undo: `HOLDS = { hit: 0, stomp: 0 }`.
+  *Amended by [0065](0065-the-moments.md) (order 83):* a hold may also be a moment (a lost life's beat, a boss's entrance), drawn as
+  it goes on its own count of the held steps and cut short by any key or touch after its first few; the press is kept as ever. While
+  the encore's band plays the loop refuses it and a moment just begun is dropped.
 - **The camera holds its height in the air** (amends 0043, whose room for the pad is kept: it is applied after): the viking page's
   camera follows his height on the ground; in the air it holds the height he left from while he stays within a window a third of the
   view tall over it (`steady` and `WINDOW` in `packages/pixelkit/src/camera.ts`, opt-in); above the window it follows with the window

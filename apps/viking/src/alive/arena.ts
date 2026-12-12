@@ -9,7 +9,7 @@ import type { Arena } from "../levels/types";
 // tenths of a second and back to him after the fight; it never jumps. Only across: up and down the camera is his as ever (his height,
 // held in the air, and the pad's room), which keeps the boss's top and its floor in view in every arena (measured, `o83/after.md`).
 // While its entrance holds the game (`alive/moments.ts`), where him and the boss do not fit one view (the troll upright, the plough on
-// a phone on its side), the camera shows the boss for the first half of the held second and comes back to him in the second.
+// a phone on its side), the camera shows the boss for the first 0.6 s of the held second and comes back to him in the rest.
 // The page's: no box, timing or move of the rules changes, and the front page's camera (the kit's) is not touched.
 
 /** The zone's ease, ms: its time constant (the camera's own ease, the kit's 130 ms, comes on top of it). In about 0.4 s it is all there. */
@@ -80,7 +80,9 @@ export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs
     if (reveal && !wholly(box, z.x, vw)) z.x = revealX(hx, box, vw);
   }
   const to = box ? 1 : 0;
-  z.w = snap ? to : z.w + (to - z.w) * (1 - Math.exp(-Math.max(0, elapsedMs) / ZONE_MS));
+  // Showing the boss at its entrance, the zone is all there at once: the camera's own ease (the kit's 130 ms) is the only one, so it has
+  // the boss in view within its first 36 steps and is back on him by the end of the held second.
+  z.w = snap || reveal ? to : z.w + (to - z.w) * (1 - Math.exp(-Math.max(0, elapsedMs) / ZONE_MS));
   if (z.w < 0.002) return (z.w = 0), false;
   const his = focus.x + focus.facing * LOOK_AHEAD;
   focus.x = his + (z.x - his) * z.w;
