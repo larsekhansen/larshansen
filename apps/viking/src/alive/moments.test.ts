@@ -13,7 +13,7 @@ import { createFeel } from "../render/feel";
 import { padLayout, type Insets } from "../render/pad";
 import { widest } from "../render/widest";
 import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
-import { ROOM, ZONE_MS, createZone, framedX, frameArena } from "./arena";
+import { ROOM, ZONE_MS, createZone, framedX, frameArena, revealX } from "./arena";
 import { DOWN, HAIR, HIM_INK, MARGIN } from "./him";
 
 // Order 83 (ADR 0065): the moments are the page's. These hold that the rules step as they did, step for step, with a life's beat and a
@@ -386,6 +386,33 @@ describe("a boss's arena framed (order 83, G25)", () => {
       expect(hx - ROOM.him).toBeGreaterThanOrEqual(m - 147 - 1e-9);
       expect(hx + ROOM.him).toBeLessThanOrEqual(m + 147 + 1e-9);
     }
+  });
+
+  test("held at its entrance, the boss is shown where it and he do not fit one view, then the camera comes back to him", async () => {
+    const def = await loadLevel("nordmarka");
+    const p = newPlay(def, optsFor(def));
+    p.troll!.phase = "waking";
+    placeBody(p.body, def.troll!.wakeAt, p.body.y);
+    const box = def.trollRules!.box(p.troll!);
+    const at = (reveal: boolean) => {
+      const focus = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
+      frameArena(createZone(), p, focus, 294, 1000 / 60, true, reveal);
+      return focus.x;
+    };
+    // Upright the troll's boulder is off the framed view; shown, all of it is in view.
+    expect(box.x + box.w).toBeGreaterThan(at(false) + 147);
+    const shown = at(true);
+    expect(shown).toBe(revealX(p.body.x + PLAYER.w / 2, box, 294));
+    expect(box.x - ROOM.boss).toBeGreaterThanOrEqual(shown - 147);
+    expect(box.x + box.w + ROOM.boss).toBeLessThanOrEqual(shown + 147);
+    const side = createZone();
+    const f1 = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
+    const f2 = { ...f1 };
+    frameArena(side, p, f1, 423, 1000 / 60, true, false);
+    frameArena(createZone(), p, f2, 423, 1000 / 60, true, true);
+    // On its side the whole arena is framed: the boss is shown with its room, a few pixels at most, and he stays in view.
+    expect(Math.abs(f2.x - f1.x)).toBeLessThan(8);
+    expect(p.body.x).toBeGreaterThanOrEqual(f2.x - 211.5);
   });
 
   test(`it eases in and out over a few tenths of a second (${ZONE_MS} ms), a frame never moving the view more than an ease would`, async () => {

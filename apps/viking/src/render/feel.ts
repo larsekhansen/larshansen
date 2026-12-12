@@ -1306,7 +1306,7 @@ export function createFeel(host: Host) {
      */
     framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean): boolean {
       const jump = moments.jumps();
-      frameArena(zone, p, focus, vw, elapsedMs, snap || jump);
+      frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing());
       return jump;
     },
     /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */

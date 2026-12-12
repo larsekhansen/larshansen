@@ -8,6 +8,8 @@ import type { Arena } from "../levels/types";
 // the boss together, the boss's whole body in view; upright the same, as far as the narrower view allows. It eases there over a few
 // tenths of a second and back to him after the fight; it never jumps. Only across: up and down the camera is his as ever (his height,
 // held in the air, and the pad's room), which keeps the boss's top and its floor in view in every arena (measured, `o83/after.md`).
+// While its entrance holds the game (`alive/moments.ts`), where him and the boss do not fit one view (the troll upright, the plough on
+// a phone on its side), the camera shows the boss for the first half of the held second and comes back to him in the second.
 // The page's: no box, timing or move of the rules changes, and the front page's camera (the kit's) is not touched.
 
 /** The zone's ease, ms: its time constant (the camera's own ease, the kit's 130 ms, comes on top of it). In about 0.4 s it is all there. */
@@ -54,16 +56,29 @@ export function framedX(a: Arena, hx: number, box: { x: number; w: number }, vw:
   return Math.max(hx + ROOM.him - vw / 2, Math.min(hx - ROOM.him + vw / 2, mid));
 }
 
+/** The boss's whole body, with its room, in a view `vw` wide round `x`. */
+const wholly = (box: { x: number; w: number }, x: number, vw: number) => box.x - ROOM.boss >= x - vw / 2 && box.x + box.w + ROOM.boss <= x + vw / 2;
+
+/** Where the view's middle goes to show the boss wholly, as near him as it can: its far side at the view's edge. */
+export function revealX(hx: number, box: { x: number; w: number }, vw: number): number {
+  return box.x + box.w / 2 > hx ? box.x + box.w + ROOM.boss - vw / 2 : box.x - ROOM.boss + vw / 2;
+}
+
 /**
  * The camera's focus with the arena framed, for `camera()` in main.ts (and the frame test's walk): `focus` (his, as the page made it)
  * moved across toward `framedX` by how far the zone has eased in, his look ahead with it. `snap` (a level's start, a door, a stepped
- * picture) puts the zone where it should be at once. True while the zone frames anything.
+ * picture) puts the zone where it should be at once. `reveal`: the boss's entrance is held and the boss is to be shown (`revealX`)
+ * where it is not in the framed view. True while the zone frames anything.
  */
-export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean): boolean {
+export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, reveal = false): boolean {
   const a = p.def.arena;
   const on = !!a && inArena(a, p);
   const box = on ? bossBody(p) : null;
-  if (a && box) z.x = framedX(a, p.body.x + PLAYER.w / 2, box, vw);
+  if (a && box) {
+    const hx = p.body.x + PLAYER.w / 2;
+    z.x = framedX(a, hx, box, vw);
+    if (reveal && !wholly(box, z.x, vw)) z.x = revealX(hx, box, vw);
+  }
   const to = box ? 1 : 0;
   z.w = snap ? to : z.w + (to - z.w) * (1 - Math.exp(-Math.max(0, elapsedMs) / ZONE_MS));
   if (z.w < 0.002) return (z.w = 0), false;

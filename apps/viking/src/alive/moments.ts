@@ -26,8 +26,11 @@ import { DOWN, FLAT_AT, HIM } from "./him";
 export const BEAT = { steps: 30, least: 8, flash: 3, impact: 5, land: 15, dark: 16, cut: 22 };
 /** With reduced motion: a still beat (no flash, nothing thrown), the fade, the cut, the fade back. */
 export const STILL_BEAT = { steps: 18, least: 6, flash: 0, impact: 18, land: 18, dark: 6, cut: 12 };
-/** A boss met: the steps held, the fewest before a press cuts it, when the plate begins to come and how long it takes, the sting, the plate going after. */
-export const ENTRANCE = { steps: 60, least: 12, plate: 6, in: 10, sting: 18, out: 24 };
+/**
+ * A boss met: the steps held, the fewest before a press cuts it, when the plate begins to come and how long it takes, the sting, the
+ * plate going after, and how long the camera shows the boss where it and he do not fit one view (`alive/arena.ts`).
+ */
+export const ENTRANCE = { steps: 60, least: 12, plate: 6, in: 10, sting: 18, out: 24, reveal: 30 };
 /** How far the blow throws him (art pixels back and up), and his helmet. */
 export const THROW = { back: 12, up: 10, helmetBack: 22, helmetUp: 20, helmetAt: 5, helmetLands: 21 };
 /** The Game over's dim, under its card, over him lying there. */
@@ -366,6 +369,10 @@ export function createMoments(sting: () => void) {
     /** A boss's state as the page draws it: in a beat, as it was before the blow (the rules have sent it back already). */
     was<S>(s: S, troll: boolean): S {
       return m?.kind === "fall" && !m.cut && (troll ? before.troll : before.boss) ? ((troll ? before.troll : before.boss) as S) : s;
+    },
+    /** The boss's entrance is held and the camera is to show it (the first half of the held second). */
+    revealing(): boolean {
+      return m?.kind === "entrance" && m.age < ENTRANCE.reveal;
     },
     /** Him in the beat now (null: as the rules have him). */
     pose(): Pose | null {
