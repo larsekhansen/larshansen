@@ -137,8 +137,8 @@ https://larshansen.dev/viking/?debug&level=langkaia&hearts=1&lives=1
    Oslos siste hinder", "Sjøormen / Fjordens egen,
    med neonkam". Better ones?
 https://larshansen.dev/viking/?debug&level=nordmarka&x=3000
-https://larshansen.dev/viking/?debug&level=nabolaget&x=2500
-https://larshansen.dev/viking/?debug&level=gamlebyen&x=3700
+https://larshansen.dev/viking/?debug&level=nabolaget&x=2600
+https://larshansen.dev/viking/?debug&level=gamlebyen&x=3500
 4. In each fight the camera frames the arena,
    not him alone. Does it ever lose him, or
    swing when it should not? Upright and on its
