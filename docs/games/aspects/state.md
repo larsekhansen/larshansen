@@ -7,14 +7,14 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
-| 2 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
-| 3 | V5 Depth, parallax & layering | 3 | 5 | 3 | medium | 6 |
-| 4 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
-| 5 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 6 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
-| 7 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 8 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 9 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 2 | V5 Depth, parallax & layering | 3 | 5 | 3 | medium | 6 |
+| 3 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 4 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
+| 5 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 6 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
+| 7 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
+| 8 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 9 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
 | 10 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
 | 11 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
 | 12 | V6 Animation & effects | 3 | 4 | 2.5 | low | 4.5 |
@@ -26,13 +26,13 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 18 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
 | 19 | P4 Combat, enemies & bosses | 2 | 4 | 2.5 | medium | 3 |
 | 20 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 21 | V3 Colour, light & atmosphere | 2 | 4 | 2.5 | medium | 3 |
-| 22 | I2 Menus, screens & flow | 2 | 4 | 3 | medium | 2 |
-| 23 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 24 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 25 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 26 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 27 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 21 | I2 Menus, screens & flow | 2 | 4 | 3 | medium | 2 |
+| 22 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 23 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 24 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 25 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 26 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 27 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
 | 28 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
 | 29 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
@@ -357,7 +357,9 @@ Red team: uphold (3 to 3). Short, dry, parallel in two languages. Nobody is on r
 **Gaps.**
 - **G93** (W3.4; impact 1, effort S): No native review of either language; nobody is on record as having laughed.
 
-## V1 Art direction & visual identity: 3 of 5 (target 5, weight 3, confidence medium)
+## V1 Art direction & visual identity: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Moved after order 82 (the lead, 12 December 2026): 3 to 3.5.** Since order 82 (ADR 0064): a written colour script, `docs/games/COLOUR.md`, gives each level its hour, weather, sky and mood, and each line a planned arc of light with its reasons; a colour strip tool shows it, and the plan was changed where the game differed. Ten levels that shared a sky with a neighbour now have their own; sky families across the game went from 4 to 14. Both faults the 3-anchor named for this (no colour script, several levels under one sky) are gone. Held at 3.5, not more: the interface's second, smoother hand (G34, G74) stands, and whether one screenshot names the game is a person's call that nobody has made.
 
 Red team: uphold (3 to 3). One strong idea (calm Oslo, loud glam) and recognisable landmarks; the web chrome beside the pixel world is plain in both pictures (header of site links, smooth plates). 3 holds; 5 is far.
 
@@ -394,7 +396,9 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 - **G36** (V2.4; impact 2, effort M): Backdrops right behind the lane compete in detail and saturation with the enemies.
 - **G37** (V2.7; impact 1, effort S): No single rule for sub-pixel motion (camera floors to art px, layers glide at device px).
 
-## V3 Colour, light & atmosphere: 2.5 of 5 (target 4, weight 2, confidence medium)
+## V3 Colour, light & atmosphere: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 82 (the lead, 12 December 2026): 2.5 to 3.** Since order 82: him separated from every ground and sky by a colour test (10 or more CIEDE2000 in every hour each level can show; least 10.2 by day); neighbours' skies 11.5 to 40.6 apart where six pairs stood 0.3 to 1.3; the far layers fade toward each place's own horizon; Rådhuset's rain as weather. The implementer proposed 3 and the lead agrees. Not more while nobody has named a mood from a picture, the far views of five neighbour pairs stay under 10 apart, and lamps still light no figures.
 
 Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to the lane are visible in the landscape sheet.
 

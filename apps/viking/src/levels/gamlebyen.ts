@@ -1963,7 +1963,7 @@ export const GAMLEBYEN: LevelDef = {
     // On an upright screen (order 45): the night: stars thinning toward the horizon, the northern lights' curtains rising, a
     // cloud or two; under the old town, its stones and roots, darkening.
     sky: (v, top) => {
-      skyBand(v, { stars: 80, curtains: ROWS * TILE - 4 * TILE - 34, streaks: 1, far: 2, haze: 80 }, top);
+      skyBand(v, { stars: 80, curtains: ROWS * TILE - 4 * TILE - 34, streaks: 1, far: 2, haze: 80, windows: 30, glow: "#5a4868" }, top);
       dawnAbove(v);
     },
     under: (_v, m) => {

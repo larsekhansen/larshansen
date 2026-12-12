@@ -24,6 +24,8 @@ export const soften = (rise: number) => PART * Math.tanh(rise / PART);
 const LINES = new WeakMap<TileMap, Float32Array>();
 /** The columns of each map with nothing at their foot: no top, no ramp, no ground of the level's own (a pit he falls out of). */
 const OPEN = new WeakMap<TileMap, Uint8Array>();
+/** The columns of each map whose street is water's surface (order 82, #246: no house of the mid-ground stands on a lake). */
+const WET = new WeakMap<TileMap, Uint8Array>();
 
 /** What of a level the street's line reads besides its map: its own ground (`grounds`, every place it ever is). */
 export type Grounded = Pick<LevelDef, "grounds">;
@@ -38,14 +40,17 @@ export function streetLine(map: TileMap, def: Grounded): Float32Array {
   for (const g of def.grounds?.everywhere() ?? [])
     for (let c = Math.max(0, Math.floor(g.x / TILE)); c < Math.min(map.cols, Math.ceil((g.x + g.w) / TILE)); c++) if (!(own[c] >= g.y)) own[c] = g.y;
   const low = new Float32Array(map.cols).fill(NaN);
+  const wet = new Uint8Array(map.cols);
   for (let c = 0; c < map.cols; c++)
     for (let r = map.rows - 1; r >= 1; r--) {
       const top = map.isSolid(c, r) || map.isOneWay(c, r) || map.isWater(c, r);
       if (top && !map.isSolid(c, r - 1) && !map.isWater(c, r - 1)) {
         low[c] = r * TILE;
+        wet[c] = map.isWater(c, r) ? 1 : 0;
         break;
       }
     }
+  WET.set(map, wet);
   // Where the map has nothing, a ramp's surface or the level's own ground; there the street is that ground itself, not the lowest of
   // it nearby (a run down a slope would otherwise lie under him by its fall over the reach).
   const mine = new Uint8Array(map.cols);
@@ -99,6 +104,13 @@ export function openAt(map: TileMap, def: Grounded, x: number): boolean {
   streetLine(map, def);
   const c = Math.floor(x / TILE);
   return c >= 0 && c < map.cols && OPEN.get(map)![c] === 1;
+}
+
+/** Whether the street at world x is water's surface (order 82, #246). */
+export function wetAt(map: TileMap, def: Grounded, x: number): boolean {
+  streetLine(map, def);
+  const c = Math.floor(x / TILE);
+  return c >= 0 && c < map.cols && WET.get(map)![c] === 1;
 }
 
 /** The street's top at world x, between its columns' tops. */

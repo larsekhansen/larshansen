@@ -333,6 +333,23 @@ stations, the front page as a home, the runes) are the planner's to write; none 
   older than the town); the plough its fleet number on its door and the marker rod on its blade (the municipality's own); the serpent
   barnacles on its back and kelp off its chin (the fjord's).
 
+## The colour script: each place its sky
+
+Since order 82 (ADR 0064) colour is planned across the game, not level by level: `docs/games/COLOUR.md` gives each level its hour and
+weather, its sky, its key colours (sky, far, street, light) and its mood in one plain phrase, and each line a shape. Line 1 is one day
+in the city: it rises from the harbour's own hour through a clear gold morning (Akershus), a grey rain (Rådhuset) and the deep blue of
+17 May (Slottet) to a pale winter day on the hill (Holmenkollen) and a green-gold afternoon by the river (Akerselva), then falls through a
+blue summer night in the forest (Nordmarka), the station under the city, the Scream's burning evening (Ekeberg) to a snowy night walking
+home (Gamle Oslo). Line 2 goes down from a bright sea noon (Bygdøy) and a soft peach afternoon in the park (Vigelandsparken) through a
+pink winter evening on the sledge run, the blue hour at the lake and the harbour's last light to night over the ruins; past its end the
+encore's purple and magenta evening is the loudest sky of the game (ADR 0058: calm Oslo, loud glamour). No two neighbours on a line
+stand under one sky.
+
+A place's own sky is a variant of its hour (`LevelDef.looks`): its colours top to horizon, a band of light, where its sun stands, its
+clouds and their number, rain far off. The hour still gives the tint over the world, the dark line after dusk and the lights; the far
+layers fade toward the place's own horizon, so the whole picture takes its light. Upright after dark the tall sky has stars at their
+own speeds, thin clouds lit by the moon or the city, and the far ridge against the sky's glow with a town's windows lit along it.
+
 ## Faces when they talk
 
 Order 47 (ADR 0057). Lars: "Maybe when he talks you can make a more detailed version of his face, like they do in many pixel games.

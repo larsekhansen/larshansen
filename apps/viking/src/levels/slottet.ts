@@ -1998,6 +1998,9 @@ function nearTrees() {
   }
 }
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a bright holiday noon: a deep clear blue, the sun high, big white clouds. */
+const LOOKS: LevelDef["looks"] = { day: { top: "#3f8fe6", low: "#dff0fa", sun: { x: 0.62, up: 120, colour: "#fff8dc" }, clouds: { kind: "puffs", n: 4, lit: "#ffffff", shade: "#c9d6e4", seed: 11 } } };
+
 export const SLOTTET: LevelDef = {
   id: "slottet",
   rune: 3,
@@ -2005,6 +2008,7 @@ export const SLOTTET: LevelDef = {
   landmark: { nb: "17. mai på Karl Johan", en: "17 May on Karl Johan" },
   place: { nb: "Karl Johan, opp til Slottet", en: "Karl Johan, uphill to the palace" },
   sky: "17mai",
+  looks: LOOKS,
   bed: "street",
   places: [{ kind: "flag", x: 3681 }],
   map: MAP,
@@ -2096,7 +2100,7 @@ export const SLOTTET: LevelDef = {
     // On an upright screen (order 45): 17 May's sky: high streaks, small clouds far off over the town, the air thick toward the
     // horizon, a few birds; under Karl Johan, stones and the old water main, darkening.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 2, far: 4, birds: "few", haze: 100, near: 3, seed: 4 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 2, far: 4, birds: "few", haze: 100, near: 3, seed: 4, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#17150f", most: 0.85, deep: { "#": [UNDERS[3].ramp[0]] }, pipe: { depth: 3, tones: [mix(PALETTE.ironDark, UNDER, 0.3), PALETTE.iron, PALETTE.ironDark] }, things: inTheGround({ stone: mix(STONE.base, UNDER, 0.3), every: 64 }) }),
     tile(t, c, r, x, y, map: TileMap) {
       if (t === "U") {

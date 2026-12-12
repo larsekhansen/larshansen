@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 82: a colour script
+
+Order 82, a colour script (`orders/82-a-colour-script.md`; branch `colour-script`; built and reviewed on 12 December, PR #251), round
+C's second half (ADR 0064): one page plans colour across the game (`../COLOUR.md`: each level's hour, weather, sky and mood, each line's
+arc of light and why, how neighbours differ, how a new level gets its colours) with a colour strip and the tool that makes it; ten
+levels that shared a sky with a neighbour have their own, as data (`looks`), drawn by feel's file through an opt-in painter in the
+kit's `beginLayers` (the front page passes none), the far layers fading toward each place's horizon; neighbours' skies 11.5 to 40.6
+apart (CIEDE2000) where six pairs stood 0.3 to 1.3; him in the colour test, 10 or more off every ground and sky in every hour (least
+10.2); the upright sky after dark (two sheets of stars, nine thin clouds lit by the moon or the city, the ridge against the twilight's
+glow, lit windows), plain sky at night 41 % to 35 %; the mid-ground kept off water and from behind edge markers (#246), the band's snow
+and boughs (#244), Holmenkollen's stripe (#247). Measures: viking 759 tests, the kit 185; the run files, the maze and the front page
+identical; the first script 58,205 bytes (+48); no level's heaviest frame heavier; the suite +6.3 s. The lead moved the map's scores:
+V1 3 to 3.5 and V3 2.5 to 3, as proposed (V4 and V5 held).
+
+What it left: for Lars, whether each place's mood can be named on a phone (#258); for nobody, mid-ground pieces that pop at water's
+edges (#252), the kit's seeded random bunching near seeds (#253), the kit's sky under the place's haze in the first frames (#254), five
+neighbours' far views of nearly one colour (#255), the upright sky still more than half plain in places (#256), the review tools' sky
+count and picture wait (#257).
+
 ## Order 81: depth
 
 Order 81, depth (`orders/81-depth.md`; branch `depth`; built and reviewed on 12 December, PR #242), round C's first half (ADR 0063;

@@ -2,7 +2,6 @@ import { carrierDrawn, drawCarrier } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Sky } from "@larshansen/pixelkit/oslo";
 import { ctx, lights, target, view } from "@larshansen/pixelkit/paint";
-import { drawSky } from "@larshansen/pixelkit/sky";
 import { drawTimed } from "@larshansen/pixelkit/timed";
 import { buildDoors, type Door } from "@larshansen/pixelkit/doors";
 import { invasion } from "../alive/invasion";
@@ -10,7 +9,7 @@ import { newPlay } from "../game/play";
 import { SHIELD_RULES } from "../game/shield";
 import { ORDER } from "../levels/index";
 import type { LevelDef, View } from "../levels/types";
-import { ANY_METHOD, NO_METHOD } from "./fields";
+import { ANY_METHOD, NO_METHOD, skyPainter } from "./fields";
 import { STAND_LEDGE } from "./stand";
 import { drawTiles, drawWater } from "./tiles";
 
@@ -138,7 +137,7 @@ export function census(name: string, def: LevelDef, sky: Sky): Lit[] {
     const art = def.art;
     const horizon = map.height - 4 * TILE - 34;
     const paths: [Path, () => void][] = [
-      ["sky", () => drawSky(sky, v.t, horizon)],
+      ["sky", () => skyPainter(def, sky.phase)(sky, v.t, horizon)],
       ["far", () => art.far?.(v)],
       ["mid", () => art.mid?.(v)],
       ["near", () => art.near?.(v)],

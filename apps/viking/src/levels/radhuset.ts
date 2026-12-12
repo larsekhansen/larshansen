@@ -891,7 +891,7 @@ const QUAY_STONE: Grain = {
  * toward the horizon, a few gulls; under the square and the quay, the granite going down to its shaded courses and an old water main.
  */
 // Order 58: and by day fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-const UPRIGHT_SKY = { streaks: 2, far: 4, birds: "few", haze: 100, near: 2, seed: 3 } as const;
+const UPRIGHT_SKY = { streaks: 2, far: 4, birds: "few", haze: 100, near: 2, seed: 3, windows: 30, glow: "#5a4868" } as const;
 const UNDER = {
   letters: "#Q",
   from: 2,
@@ -1155,6 +1155,9 @@ function flourish(age: number) {
   }
 }
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a grey wet forenoon by the harbour: a low grey deck, rain falling far off, no sun. */
+const LOOKS: LevelDef["looks"] = { day: { top: "#8592a0", band: ["#a5afb9", 0.5], low: "#c9d0d6", clouds: { kind: "deck", n: 8, lit: "#b9c2ca", shade: "#6b7682", seed: 5 }, rain: "#8e9aa6" } };
+
 export const RADHUSET: LevelDef = {
   id: "radhuset",
   rune: 2,
@@ -1162,6 +1165,7 @@ export const RADHUSET: LevelDef = {
   landmark: { nb: "Klokkene mellom tårnene", en: "The bells between the towers" },
   place: { nb: "De to tårnene på Rådhusplassen", en: "The two towers on Rådhusplassen" },
   sky: "day",
+  looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "sparrow", x: 743 }, { kind: "sparrow", x: 1063 }],
   map: MAP,
@@ -1231,7 +1235,7 @@ export const RADHUSET: LevelDef = {
       for (const x of LAMPS) lampPool(x, SQUARE);
     },
     ground: () => ({ top: GROUND.paving, dot: GROUND.pavingDot, fill: MASONRY.gatePost, kind: "paving" }),
-    sky: (v, top) => skyBand(v, UPRIGHT_SKY, top),
+    sky: (v, top) => skyBand(v, { ...UPRIGHT_SKY, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, UNDER),
     tile(t, c, r, x, y, map, sky) {
       // Under the promenade's paving, the quay's granite in courses (order 20: it was one plain fill).

@@ -16,6 +16,7 @@ import { drawProp } from "../alive/ground";
 import { LANGKAIA_BAND, bandLayout, bandPiece, bandTones } from "../alive/band";
 import { LANGKAIA_MID, drawMidground, midHaze } from "../alive/midground";
 import { airOf } from "./haze";
+import { heaven } from "../alive/heavens";
 
 // For the tests only (order 18, ADR 0039), never imported by the page: what a level paints as fields,
 // the colours that cover its ground, walls, sky, water and far layers. Each level is drawn (sky, far
@@ -106,6 +107,9 @@ export function areaRecorder() {
   return { ctx: base as unknown as CanvasRenderingContext2D, area };
 }
 
+/** What paints a level's sky in a phase, as the page has it (order 82): its own (`alive/heavens.ts`) where it has one, the kit's otherwise. */
+export const skyPainter = (def: Pick<LevelDef, "looks">, phase: Phase) => heaven(def, phase) ?? drawSky;
+
 /** The sky a level is drawn under for a phase: its own pinned sky when it has one, at that phase. */
 export function skyOf(def: LevelDef, phase: Phase): Sky {
   const named = def.sky === "winterday" ? "day" : def.sky;
@@ -155,7 +159,7 @@ export function levelPaint(def: LevelDef, phase: Phase): Painted {
       view.camY = view.camYf = y;
       v.him = { x: x + view.w / 2, y: y + view.h / 2 };
       target(recs.sky.ctx);
-      drawSky(sky, 0, horizon);
+      skyPainter(def, sky.phase)(sky, 0, horizon);
       target(recs.far.ctx);
       art.far?.(v);
       target(recs.mid.ctx);

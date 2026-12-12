@@ -3,7 +3,6 @@ import { TILE } from "@larshansen/pixelkit/config";
 import { drawCheckpoint } from "@larshansen/pixelkit/checkpoint";
 import { ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
-import { drawSky } from "@larshansen/pixelkit/sky";
 import { drawTimed, timedPhase } from "@larshansen/pixelkit/timed";
 import { newPlay } from "../game/play";
 import { fresh, type Progress } from "../game/progress";
@@ -11,7 +10,7 @@ import { ORDER, loadLevel } from "../levels/index";
 import { kartDef } from "../levels/kart";
 import { kartArt } from "../levels/kartArt";
 import type { LevelDef, View } from "../levels/types";
-import { ANY_METHOD, deltaE, mixRgb, parseColour, skyOf, type Rgb } from "./fields";
+import { ANY_METHOD, deltaE, mixRgb, parseColour, skyOf, skyPainter, type Rgb } from "./fields";
 import { PHASES, type Phase } from "./farrule";
 import { airOf, backHazeOf, hazeOf } from "./haze";
 import { STAND_LEDGE, standTop } from "./stand";
@@ -200,7 +199,7 @@ function nearRed(def: LevelDef): { things: Most; scenery: Most; lights: Lit; far
         // (`main.ts`, `render/haze.ts`): each washed toward the air by its haze.
         target(behind.ctx);
         behind.counting(false);
-        drawSky(sky, 0, horizon);
+        skyPainter(def, sky.phase)(sky, 0, horizon);
         behind.counting(true);
         const far = new Map<string, number>();
         behind.tallying(far);

@@ -1,7 +1,6 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { skyFor, type Sky } from "@larshansen/pixelkit/oslo";
 import { TINT, lights, target, view } from "@larshansen/pixelkit/paint";
-import { drawSky } from "@larshansen/pixelkit/sky";
 import { viewFor } from "@larshansen/pixelkit/stage";
 import { autopilot, type Move } from "../game/bot";
 import { frame } from "../game/frame";
@@ -11,7 +10,7 @@ import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
 import { FAR_VIEW_H } from "./backdrop";
-import { ANY_METHOD } from "./fields";
+import { ANY_METHOD, skyPainter } from "./fields";
 import { airOf, backHazeOf, hazeOf } from "./haze";
 import { padLayout } from "./pad";
 import { drawTiles, drawWater } from "./tiles";
@@ -330,7 +329,7 @@ function composed(def: LevelDef, play: Play, drawn: ReturnType<typeof passes>, s
   const out = raster(view.w, view.h, undefined, "out");
   target(out.ctx);
   // The sky reaches its horizon's colour at his row, as the page hands the kit upright (order 46).
-  drawSky(sky, t, play.map.height - 4 * TILE - 34, him.y - view.camYf);
+  skyPainter(def, sky.phase)(sky, t, play.map.height - 4 * TILE - 34, him.y - view.camYf);
   def.art.sky?.(viewOf(sky, t, him), top);
   const tint = TINT[sky.phase];
   const air = airOf(def, sky.phase);

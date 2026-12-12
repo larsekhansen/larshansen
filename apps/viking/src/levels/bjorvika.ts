@@ -740,6 +740,9 @@ function boltArt(s: Shot, t: number) {
 
 const BOARDS: LedgeLook = { body: S.formwork, top: mix(S.formwork, WHITE, 0.3), edge: S.formworkDark, joint: S.formworkDark };
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): the harbour's last orange light: the sun on the water, a red band, long dark streaks. */
+const LOOKS: LevelDef["looks"] = { evening: { top: "#26305c", band: ["#9c4f62", 0.55], low: "#f4c48e", sun: { x: 0.7, up: 10, colour: "#ffb35e" }, clouds: { kind: "streaks", n: 4, lit: "#f8c8a2", shade: "#504a6c", seed: 9 } } };
+
 export const BJORVIKA: LevelDef = {
   id: "bjorvika",
   rune: 14,
@@ -747,6 +750,7 @@ export const BJORVIKA: LevelDef = {
   landmark: { nb: "Kranene", en: "The cranes" },
   place: { nb: "Bjørvika", en: "Bjørvika" },
   sky: "evening",
+  looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "gull", x: 541 }, { kind: "horn", x: 670 }],
   map: MAP,
@@ -814,7 +818,7 @@ export const BJORVIKA: LevelDef = {
     // clouds far off over the fjord, the air thick toward the horizon, a few crows. Under him the new blocks' façades fill the
     // screen with their windows (order 45): left as they are.
     // Order 58: fair-weather clouds high over him, nearer than the far ones, lit from below by the low sun (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 9 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 9, looks: LOOKS, windows: 34, glow: "#5a4868" }, top),
     tile(t, c, r, x, y, map) {
       if (t === "#") granite(c, r, x, y, map);
       else if (t === "U") concrete(c, r, x, y, map);

@@ -9,7 +9,7 @@ import { SHIELD_RULES } from "../game/shield";
 import { loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { View } from "../levels/types";
-import { areaRecorder, levelPaint, parseColour, type Painted } from "./fields";
+import { areaRecorder, levelPaint, parseColour, skyPainter, type Painted } from "./fields";
 import { drawEnemy, drawShot } from "./pickups";
 import { eyes, forgetShapes, freshRings, invaders, lastShape, outlined, type Sprite } from "./sprite";
 import { hueOf, leanFor } from "../alive/glamour";
@@ -239,8 +239,12 @@ export async function paintWalk(id: string): Promise<PaintWalk> {
   return { painted: { sky: list(p.sky), far: list(p.far), mid: list(p.mid), near: list(p.near), lane: list(p.lane), ground: list(p.ground), things: list(p.things), midground: list(p.midground), band: list(p.band) }, materials };
 }
 
-/** Every phase's sky as `drawSky` paints it at 320 x 200: every colour and the area it covers (its sun or moon too). */
-export function skyAreas(): Record<Phase, [string, number][]> {
+/**
+ * Every phase's sky as `drawSky` paints it at 320 x 200: every colour and the area it covers (its sun or moon too); with a level's id, as
+ * that level's sky is painted in each phase (order 82: its own, `alive/heavens.ts`, where it has one).
+ */
+export async function skyAreas(id = ""): Promise<Record<Phase, [string, number][]>> {
+  const def = id ? await loadLevel(id) : null;
   const out = {} as Record<Phase, [string, number][]>;
   const was = { ...view, g: ctx() };
   try {
@@ -248,7 +252,7 @@ export function skyAreas(): Record<Phase, [string, number][]> {
       const rec = areaRecorder();
       target(rec.ctx);
       Object.assign(view, { w: 320, h: 200, camX: 0, camY: 0 });
-      drawSky(skyFor(new Date(2026, 5, 15, 12), phase), 0);
+      (def ? skyPainter(def, phase) : drawSky)(skyFor(new Date(2026, 5, 15, 12), phase), 0);
       out[phase] = [...rec.area];
     }
   } finally {
@@ -260,4 +264,4 @@ export function skyAreas(): Record<Phase, [string, number][]> {
 
 export type PaletteJob = { part: "enemies" | "paint" | "skies"; id: string };
 export const paletteJob = async (job: PaletteJob): Promise<EnemyWalk | PaintWalk | Record<Phase, [string, number][]>> =>
-  job.part === "enemies" ? enemyWalk(job.id) : job.part === "paint" ? paintWalk(job.id) : skyAreas();
+  job.part === "enemies" ? enemyWalk(job.id) : job.part === "paint" ? paintWalk(job.id) : skyAreas(job.id);

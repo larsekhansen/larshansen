@@ -15,6 +15,7 @@ import type { EnemyWalk, PaintWalk, PaletteJob } from "./palette.walk";
 import { workerPool } from "./workers";
 import { BAND_SPEED } from "../alive/band";
 import { MID } from "../alive/midground";
+import { sunGlow } from "../alive/heavens";
 
 // Order 18 (ADR 0039), order 22 (ADR 0044): colour says what a thing is. What can hurt him is drawn from the enemy
 // palette (`packages/pixelkit/src/swatches/enemy.ts`) and nothing else, outlined in its warning red, a quarter larger,
@@ -51,9 +52,13 @@ afterAll(() => POOL.close());
 let PAINTS: Promise<PaintWalk[]> | null = null;
 /** Every level's paint by day and its materials, drawn in the workers once, for every test that reads them. */
 const paints = () => (PAINTS ??= POOL.run<PaletteJob, PaintWalk>(BUILT.map((st) => ({ part: "paint", id: st.id }))));
-/** The skies of every phase, as `drawSky` paints them (`palette.walk.ts`, `skyAreas`): every colour and the area it covers. */
-let SKIES: Promise<Record<Phase, [string, number][]>> | null = null;
-const skies = () => (SKIES ??= POOL.run<PaletteJob, Record<Phase, [string, number][]>>([{ part: "skies", id: "" }]).then(([s]) => s));
+/**
+ * Each level's sky in every phase, as the page paints it (`palette.walk.ts`, `skyAreas`): every colour and the area it covers. Since order 82
+ * a level's own sky in an hour it has one for (`alive/heavens.ts`), the kit's (`drawSky`) in the others.
+ */
+let SKIES: Promise<Map<string, Record<Phase, [string, number][]>>> | null = null;
+const skies = () =>
+  (SKIES ??= POOL.run<PaletteJob, Record<Phase, [string, number][]>>(BUILT.map((st) => ({ part: "skies", id: st.id }))).then((got) => new Map(BUILT.map((st, i) => [st.id, got[i]]))));
 
 describe("what can hurt him: the enemy palette", () => {
   const seen = new Map<string, { colours: Set<string>; tops: { top: number; box: number; level: string; t: number }[] }>();
@@ -200,6 +205,13 @@ const TOP_AND_BODIES = [STAND.top, STAND.body, STAND.bodyLight, STAND.bodyDark];
 
 /** The sun by day and in the evening, and the moon (the kit's `sky.ts`): things in the sky, not fields. */
 const SKY_BODIES = ["#fff3b8", "#ffb26b", "#e9eefb"];
+/** Those, and a place's own sun and its glow (order 82, `alive/heavens.ts`). */
+const bodiesOf = (def: LevelDef) => [...SKY_BODIES, ...Object.values(def.looks ?? {}).flatMap((l) => (l.sun ? [l.sun.colour, sunGlow(l.sun.colour)] : []))];
+/** A level's sky in a phase as fields: its colours and its clouds', not its sun's or its moon's. */
+async function skyFields(id: string, phase: Phase): Promise<string[]> {
+  const bodies = bodiesOf(await loadLevel(id));
+  return (await skies()).get(id)![phase].map(([c]) => c).filter((c) => !bodies.includes(c));
+}
 
 /** What every level paints, by layer, by day: walked once (in the workers since order 68), for the fields, the paint and the haze (order 22). */
 const PAINTED = new Map<string, Painted>();
@@ -214,9 +226,9 @@ async function paintedOf(id: string): Promise<Painted> {
   return PAINTED.get(id)!;
 }
 
-/** The field colours of every level, by day, and the skies of every phase. */
+/** The field colours of every level, by day, and its sky's in every phase (order 82: each level's own). */
 const fields = new Map<string, Map<string, number>>();
-const SKY_FIELDS = new Map<Phase, string[]>();
+const SKY_FIELDS = new Map<string, Map<Phase, string[]>>();
 
 describe("what can hurt him stands off every level's fields", () => {
   beforeAll(async () => {
@@ -224,10 +236,11 @@ describe("what can hurt him stands off every level's fields", () => {
       const def: LevelDef = await loadLevel(st.id);
       fields.set(st.id, levelFields(def, "day", FIELD_SHARE, await paintedOf(st.id)));
     }
-    const sky = await skies();
-    for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
+    for (const st of BUILT) {
+      const by = new Map<Phase, string[]>();
       // The sky's own colours and its clouds, but not the sun or the moon: a disc, not a field.
-      SKY_FIELDS.set(phase, sky[phase].map(([c]) => c).filter((c) => !SKY_BODIES.includes(c)));
+      for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) by.set(phase, await skyFields(st.id, phase));
+      SKY_FIELDS.set(st.id, by);
     }
   }, 120_000);
 
@@ -235,7 +248,7 @@ describe("what can hurt him stands off every level's fields", () => {
     const near: string[] = [];
     for (const phase of ["day", "evening", "twilight", "night"] as Phase[])
       for (const [id, f] of fields)
-        for (const field of [...f.keys(), ...(SKY_FIELDS.get(phase) ?? [])]) {
+        for (const field of [...f.keys(), ...(SKY_FIELDS.get(id)?.get(phase) ?? [])]) {
           const bg = tinted(rgb(field), phase);
           for (const c of BODY) {
             const fg: Rgb = phase === "day" ? rgb(c) : mixRgb(tinted(rgb(c), phase), rgb(c), 0.25);
@@ -260,7 +273,7 @@ describe("what can hurt him stands off every level's fields", () => {
     const near: string[] = [];
     for (const phase of ["day", "evening", "twilight", "night"] as Phase[])
       for (const [id, f] of fields)
-        for (const field of [...f.keys(), ...(SKY_FIELDS.get(phase) ?? [])]) {
+        for (const field of [...f.keys(), ...(SKY_FIELDS.get(id)?.get(phase) ?? [])]) {
           const bg = tinted(rgb(field), phase);
           for (const c of TOPS) {
             const fg: Rgb = phase === "day" ? rgb(c) : mixRgb(tinted(rgb(c), phase), rgb(c), 0.8);
@@ -316,7 +329,7 @@ describe("every role has its colours", () => {
     for (const role of ["him", "take", "now", "use", "calm"])
       for (const phase of FIELDS_OF[role].phases)
         for (const [id, f] of fields)
-          for (const field of [...f.keys(), ...(SKY_FIELDS.get(phase) ?? [])])
+          for (const field of [...f.keys(), ...(SKY_FIELDS.get(id)?.get(phase) ?? [])])
             for (const c of FIELDS_OF[role].colours) {
               const d = deltaE(shown(role, c, phase), tinted(rgb(field), phase));
               if (d < MIN_DELTA) near.push(`${role} ${c} near ${field} in ${id} (${phase}): ${d.toFixed(1)}`);
@@ -335,7 +348,7 @@ describe("every role has its colours", () => {
     const worst: Record<string, number> = {};
     for (const phase of ["evening", "twilight", "night"] as const)
       for (const [id, f] of fields)
-        for (const field of [...f.keys(), ...(SKY_FIELDS.get(phase) ?? [])]) {
+        for (const field of [...f.keys(), ...(SKY_FIELDS.get(id)?.get(phase) ?? [])]) {
           const bg = tinted(rgb(field), phase);
           const d = deltaE(mixRgb(bg, rgb(HIM_RIM), RIM_ALPHA[phase]), bg);
           worst[phase] = Math.min(worst[phase] ?? Infinity, d);
@@ -729,8 +742,7 @@ describe("what is drawn over a level stands off every level's ground (order 41)"
       const f = levelFields(await loadLevel(st.id), "day", FIELD_SHARE, await paintedOf(st.id));
       for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) for (const c of f.keys()) grounds.push(tinted(rgb(c), phase));
     }
-    const sky = await skies();
-    for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) for (const [c] of sky[phase]) if (c.startsWith("#")) grounds.push(rgb(c));
+    for (const sky of (await skies()).values()) for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) for (const [c] of sky[phase]) if (c.startsWith("#")) grounds.push(rgb(c));
   }, 120_000);
   /** The least of `f` over every ground, and where. */
   const least = (f: (g: Rgb) => number) => grounds.reduce((m, g) => (f(g) < m.v ? { v: f(g), at: g } : m), { v: Infinity, at: [0, 0, 0] as Rgb });
@@ -782,4 +794,56 @@ describe("what is drawn over a level stands off every level's ground (order 41)"
     console.log(`A bubble against ${grounds.length} grounds, at the least ${seen.v.toFixed(1)} (its white alone: ${least((g) => deltaE(mixRgb(g, WHITE, 0.96), g)).v.toFixed(1)})`);
     expect(seen.v).toBeGreaterThanOrEqual(30);
   });
+});
+
+// Order 82 (the aspect map's V3.1-2, G69): him, against every ground and sky he is seen before. Until order 82 his tunic's blue was held
+// by day ("every role has its colours", above) and his warm rim after dusk; on a phone he is a small blue and white figure, and nothing
+// held him as a figure, nor his white, nor him under the sky of each hour. Measured first (`tools/review/o82/before.md`): of his 82 pixels
+// standing, a fifth are his tunic's three blues, a fifth his skin, a fourteenth the white of his knit's band and his pompom; the rest is the
+// dark of his legs, belt and cape and his helmet's iron. By day his blue is his alone and his white is the clouds', the snow's and the
+// marble's; after dusk it turns round: the tint brings the water and the evening's sky within 3 to 7 of his blue, and his white, dimmed as
+// the page dims him, stands 10.4 or more off everything. So, by the fields' rule: by day his blue, after dusk his white, each the set
+// distance or more off every colour every level paints as a field (tinted as the street is) and off every colour of the sky he stands under
+// (as drawn: the sky's canvas is not tinted), in every hour every level can show (its own sky and every one the T key can show). Shown to
+// fail on a sky colour planted near his blue (by day) and one near his dimmed white (after dusk). A rule on his whole figure (a share of
+// his pixels off any one colour) was measured and not set: his colours are so many that no one colour can take more than a third of him
+// by day or two fifths at night, so it could not fail; nor one on his blue or his white, whichever stands further off (they are some 60
+// apart, so no colour comes near both).
+describe("him, against every ground and sky (order 82)", () => {
+  const BLUE = ["b", "B", "x"];
+  const WHITE = ["W", "P"];
+  /** Each level's fields under each hour, tinted, and the colours of the sky it is drawn under then, by name. */
+  async function backgrounds(phase: Phase): Promise<[string, [string, Rgb][]][]> {
+    const out: [string, [string, Rgb][]][] = [];
+    for (const st of BUILT) {
+      const level = levelFields(await loadLevel(st.id), "day", FIELD_SHARE, await paintedOf(st.id));
+      const grounds: [string, Rgb][] = [...level.keys()].map((c) => [c, tinted(rgb(c), phase)]);
+      // Its own sky in that hour where it has one (order 82), the kit's otherwise.
+      const heavens: [string, Rgb][] = (await skyFields(st.id, phase)).map((c) => [`the sky's ${c}`, rgb(c)]);
+      out.push([st.id, [...grounds, ...heavens]]);
+    }
+    return out;
+  }
+
+  test(`by day his blue, after dusk his white (as the page dims him), each ${MIN_DELTA} or more off every field and every colour of the sky, in every hour every level can show`, async () => {
+    const { HIM, HIM_INK, dressed } = await import("@larshansen/pixelkit/him");
+    const least: string[] = [];
+    const near: string[] = [];
+    for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
+      const f = dressed(HIM.stand, phase, false);
+      const seen = (letter: string) => rgb(f.ink[HIM.stand.ink.indexOf(HIM_INK[letter])]);
+      const his = phase === "day" ? BLUE : WHITE;
+      let worst = { d: Infinity, at: "" };
+      for (const [id, all] of await backgrounds(phase))
+        for (const [name, bg] of all) {
+          const d = Math.min(...his.map((l) => deltaE(seen(l), bg)));
+          if (d < worst.d) worst = { d, at: `${name} in ${id}` };
+          if (d < MIN_DELTA) near.push(`his ${phase === "day" ? "blue" : "white"} near ${name} in ${id} (${phase}): ${d.toFixed(1)}`);
+        }
+      least.push(`${phase}, his ${phase === "day" ? "blue" : "white"}: ${worst.d.toFixed(1)} (${worst.at})`);
+    }
+    console.log(`Him, at the least:\n  ${least.join("\n  ")}`);
+    expect(BLUE.every((l) => ROLES.COLOURS.him.includes(HIM_INK[l]))).toBe(true);
+    expect([...new Set(near)]).toEqual([]);
+  }, 120_000);
 });

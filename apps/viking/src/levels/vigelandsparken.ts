@@ -1106,6 +1106,9 @@ function ringer(e: Enemy, t: number) {
 const LIMBS: LedgeLook = { body: V.granite, top: V.graniteLight, edge: V.graniteShade, joint: V.graniteShade };
 const BOWL: LedgeLook = { body: V.granite, top: V.graniteLight, edge: V.graniteDark, joint: V.graniteShade };
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a soft warm summer afternoon in the park: a soft blue going to a peach haze, many soft clouds. */
+const LOOKS: LevelDef["looks"] = { day: { top: "#7cabd9", band: ["#c5d8e4", 0.55], low: "#f4e4cf", sun: { x: 0.78, up: 72, colour: "#fff0c8" }, clouds: { kind: "puffs", n: 5, lit: "#fdf7ef", shade: "#e0d6d6", seed: 17 } } };
+
 export const VIGELANDSPARKEN: LevelDef = {
   id: "vigelandsparken",
   rune: 11,
@@ -1114,6 +1117,7 @@ export const VIGELANDSPARKEN: LevelDef = {
   landmark: { nb: "Skulpturene", en: "The sculptures" },
   place: { nb: "Frognerparken", en: "Frogner Park" },
   sky: "day",
+  looks: LOOKS,
   bed: "park",
   places: [{ kind: "fountain", x: 1544 }, { kind: "sparrow", x: 2330 }],
   map: MAP,
@@ -1174,7 +1178,7 @@ export const VIGELANDSPARKEN: LevelDef = {
     // On an upright screen (order 45): a summer day over Frogner: high streaks, a plane's trail, small clouds far off, the air
     // thick toward the horizon, a few birds; under the park the trees' roots, stones, the fountain's old pipe, darkening.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 3, far: 4, trail: true, birds: "few", haze: 100, near: 3, seed: 5 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 3, far: 4, trail: true, birds: "few", haze: 100, near: 3, seed: 5, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#1a1510", most: 0.85, deep: { "#": [SOILS[3].ramp[0]] }, pipe: { depth: 3, tones: [mix(P.ironDark, P.earth, 0.3), mix(P.iron, P.earth, 0.2), P.ironDark] }, things: inTheGround({ stone: mix(STONE.base, P.earth, 0.3), root: mix(P.woodDark, INK, 0.25), every: 64 }) }),
     tile(t, c, r, x, y, map) {
       if (t === "#" && !map.isWater(c, r - 1) && !map.isWater(c, r - 2)) lawn(c, r, x, y, map);

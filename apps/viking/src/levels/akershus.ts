@@ -898,6 +898,9 @@ const hovedoya = () =>
     }
   });
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a cold clear morning on the walls: the sun low in the east, a gold-white horizon, a few high streaks. */
+const LOOKS: LevelDef["looks"] = { day: { top: "#6b9fd8", band: ["#f0dcc0", 0.34], low: "#eceee6", sun: { x: 0.18, up: 46, colour: "#fff4d2" }, clouds: { kind: "streaks", n: 4, lit: "#fbf4e6", shade: "#d3dbe6", seed: 3 } } };
+
 export const AKERSHUS: LevelDef = {
   id: "akershus",
   rune: 1,
@@ -906,6 +909,7 @@ export const AKERSHUS: LevelDef = {
   landmark: { nb: "Festningen over havna", en: "The fortress above the harbour" },
   place: { nb: "Festningen over havna", en: "The fortress above the harbour" },
   sky: "day",
+  looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "eider", x: 2837 }],
   map: MAP,
@@ -995,7 +999,7 @@ export const AKERSHUS: LevelDef = {
     // On an upright screen (order 45): a fair day over the fjord: high streaks, small clouds far off, the air thick toward the
     // horizon, a few gulls. Under him the walls he climbs, which are the level's own.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 2, far: 2, birds: "few", haze: 100, near: 2, seed: 7 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 2, far: 2, birds: "few", haze: 100, near: 2, seed: 7, looks: LOOKS }, top),
     ledges: { _: STONE_LEDGE, "=": IVY, "-": COPPER, "^": SLATE },
     carrier: (_i, at) => hoist(at),
     enemy(e, v) {

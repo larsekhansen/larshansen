@@ -984,7 +984,7 @@ export const OSTENSJOVANNET: LevelDef = {
     // high streak, small clouds far off over Østmarka, the air thick toward the horizon, a skein of geese. Order 58: under the lake the
     // bed had only its one tile, repeated down past the map's foot to the screen's (a dim blue that read as deep water); now the
     // lake's old mud goes on down under it, darker deeper (`lakeMud`).
-    sky: (v, top) => skyBand(v, { stars: 40, streaks: 1, far: 3, birds: "skein", haze: 90 }, top),
+    sky: (v, top) => skyBand(v, { stars: 40, streaks: 1, far: 3, birds: "skein", haze: 90, windows: 18 }, top),
     under: () => lakeMud(),
     tile(t, c, r, x, y, map) {
       if (t === "P") boardwalk(c, r, x, y, map);

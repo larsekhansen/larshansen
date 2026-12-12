@@ -775,6 +775,9 @@ function lokiTalk(): Talk {
   };
 }
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a loud glam evening: deep purple over magenta and pink, a big low sun, pink streaks. */
+const LOOKS: LevelDef["looks"] = { evening: { top: "#2a1b4c", band: ["#9a3480", 0.6], low: "#ef7a92", sun: { x: 0.5, up: 22, colour: "#ffa27a" }, clouds: { kind: "streaks", n: 3, lit: "#f590b4", shade: "#5c2c6c", seed: 12 } } };
+
 export const ENCORE: LevelDef = {
   id: "encore",
   rune: -1,
@@ -782,6 +785,7 @@ export const ENCORE: LevelDef = {
   landmark: { nb: "Ekstranummer", en: "The encore" },
   place: { nb: "Gamlebyen", en: "Gamlebyen" },
   sky: "evening",
+  looks: LOOKS,
   bed: "lake",
   places: [{ kind: "crowd", x: 460 }],
   map: b.rows_(),
@@ -837,7 +841,7 @@ export const ENCORE: LevelDef = {
       stageFront();
     },
     ground: () => ({ top: mix(PALETTE.grass, "#b8a888", 0.6), dot: PALETTE.grassDark, fill: PALETTE.earth, kind: "gravel" }),
-    sky: (v, top) => skyBand(v, UPRIGHT_SKY, top),
+    sky: (v, top) => skyBand(v, { ...UPRIGHT_SKY, looks: LOOKS }, top),
     under: (_v, m) => {
       mirrored();
       underBand(m, UNDER);

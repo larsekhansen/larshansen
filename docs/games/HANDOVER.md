@@ -2185,6 +2185,43 @@ Order 81 (`orders/81-depth.md`; ADR 0063; round C's first half by the aspect map
   line; the two canvases, the factors in `openPage`.
 - **Open**: whether it reads as deep at phone size and calm, not busy, needs a person (`o81/after.md`, the pictures to show first).
 
+## Order 82: a colour script
+
+Order 82 (`orders/82-a-colour-script.md`; ADR 0064; round C's second half by the aspect map, V1; before and after in
+`apps/viking/tools/review/o82/`). It changes colour and light, nothing else. What to know:
+- **The colour script** is `docs/games/COLOUR.md`: each level's hour and weather, its sky, its key colours and its mood; each line's shape;
+  how each level differs from its neighbours; the colour strip before and after. Change it in the same change as any level's sky, and
+  give a new level its row (the page's last section says how).
+- **A sky for each place** (`LevelDef.looks`, the `SkyLook` type in `levels/types.ts`; drawn by `alive/heavens.ts`, feel's file): a
+  level's own sky in an hour as data in its own file (`const LOOKS`): `top`, `low`, a `band`, its `sun`, its `clouds` (`puffs`,
+  `streaks` or `deck`), `rain`. A variant of the hour: the tint, the dark line and the lights follow the hour as before. The page hands
+  `beginLayers` the painter (`feelFile?.heaven(scene.def, sky.phase)`; the kit's `paint` option, which the front page does not use);
+  `airOf` (`render/haze.ts`) takes the look's `low` as the horizon; the upright sky takes its colours through `toneOf` (pass `looks: LOOKS`
+  in the level's `skyBand` weather). On a phone held upright its clouds are as many to the height of sky as on its side (`drawLook`:
+  `n` grows with the room over the horizon past 120 rows). In an hour a level has no look for (the T key), the kit's sky. Ten levels have one (ADR 0064);
+  Langkaia keeps the real sky.
+- **The tests read each level's own sky**: `skyPainter(def, phase)` in `render/fields.ts` is what every walk draws the sky with
+  (`levelPaint`, `lightcensus`, `warning.walk`, `uprightframe`, `palette.walk`'s `skyAreas(id)`); `palette.test.ts`'s `SKY_FIELDS` and
+  `skyFields` are by level and phase, a look's sun and its glow left out as the kit's are (`bodiesOf`, `sunGlow`).
+- **Him in the colour test** (`palette.test.ts`, "him, against every ground and sky"): by day his blue, after dusk his white as the page
+  dims him, 10 or more off every field and sky colour of every level in every hour. A new sky that comes near him fails it.
+- **The upright sky after dark** (`skyBand`, `dark`): stars in two sheets at their own speeds (`w.stars`, else 60 at night and 24 at
+  twilight), nine thin lens clouds (`wisp`) lit by the moon or the twilight's last light (`MOONLIT`) and from under by `w.glow`, the
+  ridge against a glow (none where the northern lights are: they are its glow, and nothing is drawn over them), lit windows on it (`w.windows`, `WINDOW`, kept off the coins' colours by the upright test). The ridge's foot fades
+  into the air in steps (`fade` in `ridge`), and `w.ridgeDown` sets it lower (Holmenkollen, #247). Rain on a rainy look's tall sky.
+- **The mid-ground** (`midClear`, `midPlaced` in `alive/midground.ts`; `wetAt` in `alive/rise.ts`): no piece but a ship over water, none
+  over a pit, none behind a one-way ledge within a tile over the street's line, every column under it looked at; held by
+  `alive/fore.test.ts` (#246). The band's snowbanks are plain snow and its boughs one mass of needles (#244).
+- **The colour strip** (`tools/glance/colours.ts` and `strip.py`; the page's `?debug&layers`): the dominant colours of each layer as a
+  player sees them at each level's start and middle, the strip in line order, and how far apart each level's sky and far colours stand
+  from its neighbours'. Take it again when a sky changes.
+- **Undo in one line each**: a level's look, its `looks: LOOKS,` line; every look, `feelFile?.heaven(...)` in `main.ts`'s
+  `beginLayers` call; the after-dark sky (its stars, thin clouds and glow), `const dark = ...` in `skyBand` to `false`; the moon on the cloud bands, `const moon = MOONLIT[...]` in `cloudlet` to `undefined`; a ridge's windows, its level's `windows:`; the mid-ground's
+  rule, `midClear(...)` in `midPlaced` back to the three `openAt`s; the band, `kind === "snowbank"` and the bough's mass in `band.ts`;
+  the ridge's fade, `d < 9 ? body : fade[...]` to `body`.
+- **Open**: whether each place's mood can be named, whether the arc reads as planned and whether anything pulls the eye from him, on a
+  phone, need a person (`o82/after.md`, the pictures to show first).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

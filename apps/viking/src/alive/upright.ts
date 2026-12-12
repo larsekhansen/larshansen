@@ -4,7 +4,7 @@ import { horizonColor } from "@larshansen/pixelkit/sky";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { TILE } from "@larshansen/pixelkit/config";
 import { INK, WHITE } from "@larshansen/pixelkit/palette";
-import type { View } from "../levels/types";
+import type { SkyLook, View } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 
 // The upright phone (order 45). On a screen taller than it is wide the view is 240 art pixels wide or more and two and a half
@@ -27,6 +27,58 @@ import { custom, drawProp, type Piece } from "./ground";
 /** The sky's own colours at its top and at the horizon (the kit's gradient, `pixelkit/sky.ts`). */
 const TOP: Record<Phase, string> = { day: "#4f96d8", evening: "#2b3466", night: "#050a1d", twilight: "#1d2a5e" };
 const LOW: Record<Phase, string> = { day: horizonColor("day"), evening: horizonColor("evening"), night: horizonColor("night"), twilight: horizonColor("twilight") };
+
+/**
+ * The colours the tall sky's pieces are painted in: the hour's (the kit's sky's), or a place's own sky's (order 82, `SkyLook`), its
+ * clouds' lit colour and shade and its own top and horizon in place of the hour's. `id` names them in the pieces' keys.
+ */
+export interface Tone {
+  id: string;
+  phase: Phase;
+  top: string;
+  low: string;
+  streak: string;
+  far: string;
+  cumulus: readonly [string, string, string, string, string];
+  cover: readonly [string, string];
+  /** What the far ridge's crest is lit toward. */
+  rim: string;
+}
+const HOUR_TONES = new Map<Phase, Tone>();
+const LOOK_TONES = new Map<SkyLook, Tone>();
+/** The tone of the tall sky in an hour, under a place's own sky where it has one for that hour. */
+export function toneOf(phase: Phase, look?: SkyLook): Tone {
+  if (!look) {
+    let t = HOUR_TONES.get(phase);
+    if (!t)
+      HOUR_TONES.set(
+        phase,
+        (t = { id: phase, phase, top: TOP[phase], low: LOW[phase], streak: streakColour(phase), far: farColour(phase), cumulus: cumulusTones(phase), cover: [coverColour(phase, 0), coverColour(phase, 1)], rim: phase === "day" ? WHITE : phase === "evening" ? "#c9a0a8" : LOW[phase] })
+      );
+    return t;
+  }
+  let t = LOOK_TONES.get(look);
+  if (!t) {
+    const lit = look.clouds?.lit ?? farColour(phase);
+    const shade = look.clouds?.shade ?? mix(lit, look.top, 0.3);
+    const id = `${phase} ${look.top} ${look.low} ${lit} ${shade}`;
+    LOOK_TONES.set(
+      look,
+      (t = {
+        id,
+        phase,
+        top: look.top,
+        low: look.low,
+        streak: mix(lit, look.top, 0.12),
+        far: mix(lit, look.low, 0.15),
+        cumulus: [lit, mix(lit, shade, 0.18), mix(lit, shade, 0.45), mix(lit, shade, 0.75), mix(shade, look.low, 0.3)],
+        cover: [shade, mix(shade, lit, 0.3)],
+        rim: lit
+      })
+    );
+  }
+  return t;
+}
 
 /** What a level's tall sky holds (each optional). */
 export interface Weather {
@@ -62,6 +114,17 @@ export interface Weather {
   ridge?: number;
   /** Order 81 (G42): bands of small clouds between the high streaks and the far row, each at its own speed: how many (3 unless said; at night faint). */
   bands?: number;
+  /** Order 82: the place's own skies (`LevelDef.looks`): in an hour it has one for, the tall sky takes its colours. */
+  looks?: Partial<Record<Phase, SkyLook>>;
+  /**
+   * Order 82 (#247): how far lower the far ridge stands (art pixels), where the level's far view stands lower than most, so the ridge's
+   * flat foot does not show as a stripe between its crest and the far view's hills.
+   */
+  ridgeDown?: number;
+  /** Order 82 (#243): lit windows along the far ridge after dark, where a town lies on it: how many in the ridge's width. */
+  windows?: number;
+  /** Order 82 (#243): the glow over the ridge after dark and under the thin clouds: the city's (warm) where a town lies under it; the moon's unless said. */
+  glow?: string;
 }
 
 /** Where the sky band runs: from the top of the canvas to the row of his eyes, less a margin. */
@@ -70,7 +133,7 @@ function eyeRow(v: View) {
 }
 
 /** A far thing's x on the screen: `x0` in a span a little wider than the view, moving with the camera at `f` of its speed and drifting by `drift` a step. */
-function across(x0: number, f: number, t: number, drift: number, w: number) {
+export function across(x0: number, f: number, t: number, drift: number, w: number) {
   const span = view.w + w + 40;
   const tt = view.reduced ? 0 : t;
   return ((((x0 - view.camXf * f + tt * drift) % span) + span) % span) - w - 20;
@@ -82,11 +145,11 @@ const put = (p: Piece, x: number, y: number, w: number) => drawProp(p, Math.roun
 // --- The pieces of the sky, painted once a sky ------------------------------------------------------------------------
 
 /** A thin high streak: rows of one or two pixels drawn out, thinner at the ends, its upper edge a shade lighter. */
-function streak(phase: Phase, k: number): Piece {
+function streak(tone: Tone, k: number): Piece {
   const w = 46 + ((k * 23) % 30);
-  const body = streakColour(phase);
-  const lit = phase === "night" ? body : mix(body, WHITE, 0.3);
-  return custom(`sky streak ${phase} ${k}`, w, 4, (x, y) => {
+  const body = tone.streak;
+  const lit = tone.phase === "night" ? body : mix(body, WHITE, 0.3);
+  return custom(`sky streak ${tone.id} ${k}`, w, 4, (x, y) => {
     const r = seeded(31 + k * 7 + y * 3);
     const a = 2 + Math.floor(r() * 10) + y * 3;
     const b = w - 2 - Math.floor(r() * 10) - (3 - y) * 2;
@@ -100,12 +163,12 @@ function streakColour(phase: Phase) {
 }
 
 /** A small far cloud low over the horizon: a flat foot, a rounded top, its underside a shade toward the horizon's air. */
-function farCloud(phase: Phase, k: number): Piece {
+function farCloud(tone: Tone, k: number): Piece {
   const w = 12 + ((k * 7) % 10);
   const h = 4 + (k % 3);
-  const lit = farColour(phase);
-  const under = mix(lit, LOW[phase], 0.45);
-  return custom(`sky far ${phase} ${k}`, w, h, (x, y) => {
+  const lit = tone.far;
+  const under = mix(lit, tone.low, 0.45);
+  return custom(`sky far ${tone.id} ${k}`, w, h, (x, y) => {
     const mid = (w - 1) / 2;
     const top = Math.round(Math.abs(x - mid) * (h / mid) * 0.8 - ((x * 3 + k) % 2));
     if (y < top) return null;
@@ -121,9 +184,9 @@ function farColour(phase: Phase) {
  * tallest; lit along its top, a seam of shade where a lower lobe's rim lies in front of a higher one's, and shaded in rows over its
  * base toward the sky's own colour under it. Its shape by `k`.
  */
-function cumulus(phase: Phase, w: number, k: number): Piece {
+export function cumulus(tone: Tone, w: number, k: number): Piece {
   const h = Math.round(w * 0.42);
-  const [light, body, seam, shade, foot] = cumulusTones(phase);
+  const [light, body, seam, shade, foot] = tone.cumulus;
   const r = seeded(211 + k * 13 + w);
   const n = 4 + (k % 3);
   // Lobes standing on the base, the middle ones the largest; the end ones smaller, so its sides round in to a base narrower than it.
@@ -147,7 +210,7 @@ function cumulus(phase: Phase, w: number, k: number): Piece {
     if (best < 0 && x >= left && x <= right && y >= h - lobes[0].r) return n;
     return best;
   };
-  return custom(`sky cumulus ${phase} ${w} ${k}`, w, h, (x, y) => {
+  return custom(`sky cumulus ${tone.id} ${w} ${k}`, w, h, (x, y) => {
     const me = lobe(x, y);
     if (me < 0) return null;
     // The flat base, ragged by a pixel, and the rows over it in shade.
@@ -177,13 +240,13 @@ function cumulusTones(phase: Phase): [string, string, string, string, string] {
 }
 
 /** A long flat cloud of a grey cover (stratus): its foot ragged and darker, its top uneven and lit, broken at its ends. */
-function stratus(phase: Phase, k: number): Piece {
+export function stratus(tone: Tone, k: number): Piece {
   const w = 110 + ((k * 41) % 60);
   const h = 9;
-  const grey = coverColour(phase, k);
+  const grey = tone.cover[k % 2];
   const shade = mix(grey, INK, 0.14);
   const light = mix(grey, WHITE, 0.22);
-  return custom(`sky stratus ${phase} ${k}`, w, h, (x, y) => {
+  return custom(`sky stratus ${tone.id} ${k}`, w, h, (x, y) => {
     const end = Math.min(x, w - 1 - x);
     const head = Math.round(3 - Math.min(3, end / 6) + 1.5 * Math.sin(x * 0.09 + k * 3) + 1.5);
     const foot = h - 1 - Math.round(1.5 + 1.5 * Math.sin(x * 0.13 + k * 2));
@@ -195,10 +258,10 @@ function coverColour(phase: Phase, k: number) {
   return phase === "day" ? (k % 2 ? "#aebac7" : "#bec8d3") : phase === "evening" ? "#5d5676" : phase === "twilight" ? "#34406a" : "#0d1530";
 }
 
-/** The stars over the upper sky, thinning toward the horizon: a sheet as wide as any view, kept, its top at the canvas's top. */
-function starSheet(n: number, phase: Phase, h: number): Piece {
+/** The stars over the upper sky, thinning toward the horizon: a sheet as wide as any view, kept, its top at the canvas's top; `seed` its own. */
+function starSheet(n: number, phase: Phase, h: number, seed = 97): Piece {
   const w = 300;
-  const r = seeded(97);
+  const r = seeded(seed);
   const at = new Map<number, string>();
   const bright = phase === "twilight" ? "#e9e4d8" : "#e4e9f7";
   const dim = phase === "twilight" ? "#6f7cad" : "#8f9cc4";
@@ -208,16 +271,55 @@ function starSheet(n: number, phase: Phase, h: number): Piece {
     const y = Math.floor(Math.pow(r(), 1.8) * (h - 2));
     at.set(y * w + x, r() < 0.25 ? bright : dim);
   }
-  return custom(`sky stars ${n} ${phase} ${h}`, w, h, (x, y) => at.get(y * w + x) ?? null);
+  return custom(`sky stars ${n} ${phase} ${h}${seed === 97 ? "" : ` ${seed}`}`, w, h, (x, y) => at.get(y * w + x) ?? null);
+}
+
+/** Rain falling far off: thin slanting strokes under a cloud, a view's width of them, kept. */
+export function rainPiece(colour: string): Piece {
+  const w = 120;
+  const h = 48;
+  const r = seeded(83);
+  const at = new Set<number>();
+  for (let i = 0; i < 46; i++) {
+    const x0 = Math.floor(r() * w);
+    const y0 = Math.floor(r() * (h - 8));
+    const n = 4 + Math.floor(r() * 5);
+    for (let k = 0; k < n; k++) at.add((y0 + k) * w + ((x0 - (k >> 1) + w) % w));
+  }
+  return custom(`look rain ${colour}`, w, h, (x, y) => (at.has(y * w + x) ? colour : null));
+}
+
+/** The moon's light after dark, and the twilight's last light low in the north (order 82, #243): what thin clouds are lit by. */
+const MOONLIT: Partial<Record<Phase, string>> = { night: "#7d8bb8", twilight: "#c3b4d2" };
+
+/**
+ * A thin cloud after dark (order 82, #243): a long lens of cloud eight rows high at most, thinning to its ragged ends, its body a little
+ * lighter than the sky round it, its top lit by the moon (or the twilight's last light), its foot by `glow` where a city lies under it.
+ */
+function wisp(tone: Tone, k: number, glow: string | undefined): Piece {
+  const w = 70 + ((k * 37) % 60);
+  const h = 6 + (k % 3);
+  const moon = MOONLIT[tone.phase] ?? tone.rim;
+  const body = mix(tone.top, moon, 0.3);
+  const lit = mix(body, moon, 0.5);
+  const foot = glow ? mix(body, glow, 0.45) : mix(body, tone.top, 0.3);
+  return custom(`sky wisp ${tone.id} ${k} ${glow ?? ""}`, w, h, (x, y) => {
+    // Its thickness along it: a lens, ragged by a slow wave and a pixel here and there.
+    const f = Math.sin((Math.PI * x) / (w - 1));
+    const thick = Math.round(h * Math.pow(Math.max(0, f), 0.6) * (0.7 + 0.3 * Math.sin(x * 0.13 + k)) + ((x * 7 + k) % 5 === 0 ? -1 : 0));
+    const from = h - thick;
+    if (y < from) return null;
+    return y === from ? lit : y === h - 1 ? foot : body;
+  });
 }
 
 /** A plane's trail: a line a pixel wide drawn out and sloping a little, wider and fainter behind it, the plane a lit point at its head. */
-function trail(phase: Phase): Piece {
+function trail(tone: Tone): Piece {
   const w = 120;
   const h = 14;
-  const line = phase === "day" ? "#f4f7fa" : "#e3b6a6";
-  const old = mix(line, TOP[phase], 0.22);
-  return custom(`sky trail ${phase}`, w, h, (x, y) => {
+  const line = tone.phase === "day" ? "#f4f7fa" : "#e3b6a6";
+  const old = mix(line, tone.top, 0.22);
+  return custom(`sky trail ${tone.id}`, w, h, (x, y) => {
     const at = Math.round(h - 2 - x * 0.1);
     if (x > w - 3 && y === at) return x === w - 1 ? WHITE : line;
     if (y === at) return x < 40 ? old : line;
@@ -232,12 +334,20 @@ function trail(phase: Phase): Piece {
  * its body in one tone, a lighter rim along its crest where the sky's light falls, and its foot run down `RIDGE_FOOT` under it.
  */
 const RIDGE_W = 480;
+/** A far window lit after dark (order 82, #243): warm and dim, so it reads as far and never as a coin. */
+const WINDOW = "#d9d0b4";
 const RIDGE_FOOT = 112;
-function ridge(phase: Phase, air: string, k: number, h: number): Piece {
-  const body = ridgeColour(phase, air);
+function ridge(tone: Tone, air: string, k: number, h: number, windows = 0): Piece {
+  const body = ridgeColour(tone.phase, air);
+  // After dark, a town's windows along it (order 82, #243): a pixel each, warm and dim, a few rows under its crest.
+  const lit = new Set<number>();
+  if (windows && (tone.phase === "night" || tone.phase === "twilight")) {
+    const r = seeded(733 + k * 7);
+    for (let i = 0; i < windows; i++) lit.add(Math.floor(r() * RIDGE_W) * 64 + 3 + Math.floor(r() * 9));
+  }
   // Its crest lit by the sky: by day toward white, at evening toward the clouds' violet light (toward the low sun's orange it came within
-  // 9 of the coins' copper), after dark toward the horizon's glow.
-  const rim = mix(body, phase === "day" ? WHITE : phase === "evening" ? "#c9a0a8" : LOW[phase], 0.25);
+  // 9 of the coins' copper), after dark toward the horizon's glow; under a place's own sky toward its clouds' light.
+  const rim = mix(body, tone.rim, 0.25);
   const r = seeded(401 + k * 19);
   const waves = [0, 1, 2, 3].map((i) => ({ n: [2, 3, 5, 9][i], a: [0.45, 0.28, 0.17, 0.1][i], p: r() * Math.PI * 2 }));
   const crest = (x: number) => {
@@ -245,10 +355,18 @@ function ridge(phase: Phase, air: string, k: number, h: number): Piece {
     for (const w of waves) y += w.a * (0.5 + 0.5 * Math.sin((x / RIDGE_W) * Math.PI * 2 * w.n + w.p));
     return Math.round(h - y * h);
   };
-  return custom(`sky ridge ${phase} ${air} ${k} ${h}`, RIDGE_W, h + RIDGE_FOOT, (x, y) => {
+  // At evening toward the clouds' violet light, not the low sun's orange (between the ridge's dark and the orange lie a coin's browns).
+  const into = tone.phase === "evening" ? mix(air, "#c9a0a8", 0.6) : air;
+  const fade = Array.from({ length: 14 }, (_, i) => mix(body, into, Math.min(0.7, (i + 1) * 0.05)));
+  return custom(`sky ridge ${tone.id} ${air} ${k} ${h}${lit.size ? ` w${windows}` : ""} f`, RIDGE_W, h + RIDGE_FOOT, (x, y) => {
     const c = crest(x);
     if (y < c) return null;
-    return y === c || (y === c + 1 && crest(x - 1) > c) ? rim : body;
+    if (lit.size && lit.has(x * 64 + y - c)) return WINDOW;
+    if (y === c || (y === c + 1 && crest(x - 1) > c)) return rim;
+    // Order 82 (#247): its foot fades into the air in steps, as far land does into the haze over a valley, so where the far view
+    // stands low under it (Holmenkollen) its body is not a flat stripe.
+    const d = Math.floor((y - c) / 3) * 3;
+    return d < 9 ? body : fade[Math.min(fade.length - 1, (d - 9) / 3)];
   });
 }
 /** The ridge's tone: the sky low down drawn a little toward the game's dark, so it reads as land far off in the air. */
@@ -257,12 +375,14 @@ function ridgeColour(phase: Phase, air: string) {
 }
 
 /** A cloudlet of a band (order 81): 10 to 21 pixels wide, a flat foot, a rounded top lit, its foot a shade toward the horizon's air. */
-function cloudlet(phase: Phase, k: number): Piece {
+function cloudlet(tone: Tone, k: number): Piece {
   const w = 10 + ((k * 5) % 12);
   const h = 3 + (k % 2);
-  const lit = mix(farColour(phase), TOP[phase], 0.18);
-  const foot = mix(lit, LOW[phase], 0.4);
-  return custom(`sky cloudlet ${phase} ${k}`, w, h, (x, y) => {
+  // After dark lit a little by the moon (order 82, #243), so the bands are seen at all.
+  const moon = MOONLIT[tone.phase];
+  const lit = moon ? mix(mix(tone.far, tone.top, 0.18), moon, 0.2) : mix(tone.far, tone.top, 0.18);
+  const foot = mix(lit, tone.low, 0.4);
+  return custom(`sky cloudlet ${tone.id} ${k}${moon ? " m" : ""}`, w, h, (x, y) => {
     const mid = (w - 1) / 2;
     if (y === 0 && Math.abs(x - mid) > w * 0.3) return null;
     if (y > 0 && (x === 0 || x === w - 1) && y < h - 1) return null;
@@ -275,40 +395,65 @@ function cloudlet(phase: Phase, k: number): Piece {
 /** What the level's tall sky holds over the far view, on an upright screen, under the bar's `top` rows; `w` says what (`Weather`). */
 export function skyBand(v: View, w: Weather, top: number) {
   const phase = v.sky.phase;
+  const tone = toneOf(phase, w.looks?.[phase]);
   const eye = eyeRow(v);
   const span = eye - top;
   if (span < 60) return;
   const t = v.t;
   const g = ctx();
-  // Stars, thinning toward the horizon: over the kit's (which stand evenly over the upper three fifths).
-  if (w.stars && phase !== "day") put(starSheet(w.stars, phase, 20 * Math.max(2, Math.min(15, Math.floor((span - 40) / 20)))), (view.w - 300) / 2, top, 300);
+  const dark = phase === "night" || phase === "twilight";
+  // Stars, thinning toward the horizon: over the kit's (which stand evenly over the upper three fifths). After dark every sky has them
+  // (order 82, #243), in two sheets each at its own speed with the camera, the brighter few nearer.
+  const stars = w.stars ?? (dark ? (phase === "night" ? 60 : 24) : 0);
+  if (stars && phase !== "day") {
+    const sh = 20 * Math.max(2, Math.min(15, Math.floor((span - 40) / 20)));
+    if (!dark) put(starSheet(stars, phase, sh), (view.w - 300) / 2, top, 300);
+    else
+      for (const [n, f, seed] of [
+        [stars, 0.004, 97],
+        [Math.ceil(stars / 3), 0.009, 151]
+      ])
+        for (let x = -((((view.camXf * f) % 300) + 300) % 300); x < view.w; x += 300) put(starSheet(n, phase, sh, seed), x, top, 300);
+  }
+  // Order 82 (#243): after dark, the sky's glow low over the far ridge (the city's where it has one), so the ridge stands dark against
+  // a lighter sky; where the northern lights are, they are its glow, and nothing is drawn over them.
+  const ridgeH = 26 + (((w.seed ?? 0) * 7) % 12);
+  const ridgeY = eye - 56 - ridgeH + (w.ridgeDown ?? 0);
+  if (dark && w.ridge !== 0 && !v.sky.aurora) {
+    const glow = w.glow ?? mix(tone.low, MOONLIT[phase]!, 0.3);
+    const grad = g.createLinearGradient(0, ridgeY - 36, 0, ridgeY + ridgeH);
+    grad.addColorStop(0, `${glow}00`);
+    grad.addColorStop(1, `${glow}b3`);
+    g.fillStyle = grad;
+    g.fillRect(0, ridgeY - 36, view.w, ridgeH + 36);
+  }
   if (w.curtains !== undefined) curtains(v, w.curtains);
   // A winter's grey cover: the upper sky drawn toward its grey, and long flat clouds under it, the nearer lower and darker.
   if (w.cover) {
-    const grey = coverColour(phase, 0);
+    const grey = tone.cover[0];
     const wash = g.createLinearGradient(0, top, 0, top + span * 0.7);
     wash.addColorStop(0, `${grey}d9`);
     wash.addColorStop(1, `${grey}00`);
     g.fillStyle = wash;
     g.fillRect(0, top - 8, view.w, Math.round(span * 0.7) + 8);
     for (let k = 0; k < w.cover; k++) {
-      const p = stratus(phase, k);
+      const p = stratus(tone, k);
       put(p, across(40 + k * 157, 0.02 + k * 0.012, t, 0.01 + k * 0.006, 170), Math.round(top + 8 + k * span * 0.16 + (k % 2) * 6), 170);
     }
   }
   // Thin high streaks, in the upper third.
   for (let k = 0; k < (w.streaks ?? 0); k++) {
-    const p = streak(phase, k);
+    const p = streak(tone, k);
     const y = Math.round(top + 14 + ((k * 37) % 30) + k * span * 0.09);
     put(p, across(30 + k * 113, 0.015 + k * 0.004, t, 0.004 + k * 0.002, 80), y, 80);
   }
   // A plane's trail, high and still.
-  if (w.trail && (phase === "day" || phase === "evening")) put(trail(phase), across(160, 0.01, 0, 0, 120), top + 26, 120);
+  if (w.trail && (phase === "day" || phase === "evening")) put(trail(tone), across(160, 0.01, 0, 0, 120), top + 26, 120);
   // Fair-weather clouds high over him (order 58): the largest near the top of the band, the nearest moving most with the camera.
   for (let k = 0; k < (phase === "night" ? 0 : (w.near ?? 0)); k++) {
     const s = w.seed ?? 0;
     const cw = 84 - k * 20 + ((s * 7 + k * 5) % 9);
-    const p = cumulus(phase, cw, s + k);
+    const p = cumulus(tone, cw, s + k);
     const y = Math.round(top + 12 + k * span * 0.15 + ((s * 11 + k * 13) % 14));
     put(p, across(70 + k * 131 + s * 47, 0.07 - k * 0.015, t, 0.012 - k * 0.003, cw), y, cw);
   }
@@ -336,27 +481,38 @@ export function skyBand(v: View, w: Weather, top: number) {
     const f = 0.05 - b * 0.01;
     for (let i = 0; i < 5; i++) {
       const k = (w.seed ?? 0) * 3 + b * 7 + i;
-      put(cloudlet(phase, k), across(17 + i * 61 + b * 29 + ((k * 31) % 23), f, t, 0.006 - b * 0.0015, 22), y0 + ((k * 13) % 11) - 5, 22);
+      put(cloudlet(tone, k), across(17 + i * 61 + b * 29 + ((k * 31) % 23), f, t, 0.006 - b * 0.0015, 22), y0 + ((k * 13) % 11) - 5, 22);
     }
   }
+  // Order 82: a rainy place's rain falling far off over the whole tall sky, down to the far ridge, moving a little with the camera.
+  const rain = w.looks?.[phase]?.rain;
+  if (rain)
+    for (let y = top + 24, row = 0; y < eye - 90; y += 44, row++)
+      for (let x = -((((view.camXf * 0.03 + row * 37) % 120) + 120) % 120); x < view.w; x += 120) put(rainPiece(rain), x, y, 120);
+  // Order 82 (#243): after dark, thin clouds across the upper sky, lit on top by the moon (or the twilight's last light) and from under
+  // by a city's glow where one lies under them, each at its own speed.
+  if (dark)
+    for (let k = 0; k < 9; k++) {
+      const s = (w.seed ?? 0) + k;
+      const y = Math.round(top + 10 + span * (0.04 + k * 0.075) + ((s * 11) % 9));
+      put(wisp(tone, s, w.glow), across(40 + k * 89 + s * 37, 0.01 + k * 0.004, t, 0.003 + k * 0.0008, 144), y, 144);
+    }
   // Order 81: the far skyline lifted into the sky, its foot behind the far view (which stands round him, `FAR_VIEW_H`).
   if (w.ridge !== 0) {
-    const hh = 26 + (((w.seed ?? 0) * 7) % 12);
-    const p = ridge(phase, w.air ?? LOW[phase], w.seed ?? 0, hh);
+    const p = ridge(tone, w.air ?? tone.low, w.seed ?? 0, ridgeH, w.windows);
     const o = Math.floor(view.camXf * 0.06);
     const x = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
-    const y = eye - 56 - hh;
-    for (let k = x; k < view.w; k += RIDGE_W) put(p, k, y, RIDGE_W);
+    for (let k = x; k < view.w; k += RIDGE_W) put(p, k, ridgeY, RIDGE_W);
   }
   // Small far clouds low over the horizon, smaller and paler the nearer it.
   for (let k = 0; k < (w.far ?? 0); k++) {
-    const p = farCloud(phase, k);
+    const p = farCloud(tone, k);
     const y = Math.round(eye - 70 + ((k * 17) % 34));
     put(p, across(20 + k * 61, 0.03, t, 0.006, 24), y, 24);
   }
   // The air thickening toward the horizon: the sky's own colour there, over the lower part of the band.
   if (w.haze) {
-    const low = w.air ?? LOW[phase];
+    const low = w.air ?? tone.low;
     const top = eye - w.haze;
     const grad = g.createLinearGradient(0, top, 0, eye + 20);
     grad.addColorStop(0, `${low}00`);
