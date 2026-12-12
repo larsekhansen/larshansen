@@ -2114,6 +2114,39 @@ in `apps/viking/tools/review/o79/`). It changes how the game sounds, nothing els
   window; `tools/hear/score.ts` drives the page's player on a stepped clock): `o79/sounds.md`. Nobody has heard a note: the Pi plays
   nothing. Undo all of it in one line: `music: false` in `SFX_OPTS`.
 
+## Order 80: the score, completed
+
+Order 80 (`orders/80-the-score-completed.md`; ADR 0062, amended; round B's second half by the aspect map; before and after in
+`apps/viking/tools/review/o80/`). It changes how the game sounds, nothing else. What to know:
+- **Line 2's piece** (`game/score/line2.ts`): D Aeolian, 96 a minute, 32 bars, 80 s; the motif as a slow call on a horn's voice and its
+  echo an octave up, over a drone on D2 and A2 and a frame drum (`deep`, `edge` in `voices.ts`). One piece, three moods by which voices
+  play (`MOODS`, `MOOD_OF`): the day's (a harp), the sledge run's (a running figure, Korketrekkeren), the night's (drone, drum, call:
+  Gamlebyen). `LINE2_LEVELS` is the score's own list of line 2 (a test holds it to `LINE_2`).
+- **The bosses' layers** (`game/score/fights.ts`, one mechanism, each boss as data: drums and an ostinato on the piece's chords, the
+  motif changed in the bars where the piece is the drone alone, a fall). A level names its boss's layer in `fight` (`levels/types.ts`:
+  Nordmarka's troll, Gamle Oslo's plough, Gamlebyen's serpent). `heard.ts` reads awake and beaten from the play (the troll's phase, a
+  boss's own rules): in on the piece's next bar, out with the fall on the first beat not yet scheduled, down at once if the boss goes
+  back to sleep (a lost life). The bosses' growl, rev, rear and hiss duck the music.
+- **The ending** (`game/score/ending.ts`): the theme's eight bars on the map's voices at 60, the last bar D major (a Picardy third, the
+  only F# in the score). `main.ts` sets `state.ending` in `showCard` (1 with the tenth rune, 2 at Gamlebyen with all of line 2); the
+  score plays it once ever per line (`viking.ended` in localStorage), across the card's way to the map, the map's theme waiting for it.
+- **The duck** (the kit's `DUCK`, `DUCKS`, `LIGHT`; the page's `DUCKED` voices in `render/feel.ts`, opt-in by `duck` in `SfxOptions`): a
+  gain between the bus and the master, -6 dB under the key sounds (-2 under a coin and the kit's stomp) in 10 ms, held while the sound
+  lasts, back over 250 ms; by automation from a curve kept in JavaScript (Firefox has no cancel-and-hold); off in the encore
+  (`bus.ducks`). The music at its written level (`MUSIC = 1`). A cap: at most 24 sources at once on a page with a bus
+  (`VOICES_CAP`), the bus's notes giving way past 18 (a doubling before a note), the effects never; a bus note's source stops
+  where its sound ends.
+- **Places' sounds** (`game/score/places.ts`; each level's `places`, kinds and x in the world): sparse calls, louder as he comes near,
+  panned to their side (a layer's note may take a `pan`), at most `CAP` (2) at once, on a layer that follows the bed.
+- **Fixed from order 79**: noise parts over 0.5 s (on the bus's long noise, looped); line 1's bass has a harmonic at four times its note;
+  nothing is scheduled while a layer is at zero; after the mound the piece goes on from where it was.
+- **Measured, not heard** (`o80/sounds.md`): `hear.ts` models the duck (`cancelScheduledValues`) and the panner (the louder side); runs
+  recorded since order 80 carry a `track` (his x, lives, the boss awake and beaten) so `--minute` plays the score through the page's
+  own `heard` (`heardInto`), and `at=fight` measures the minute around a fight. Undo all of it in one line: `music: false`.
+- **Open**: a minute of play is about 3 LU under the handheld -18 as a phone plays it (stopped short: more pumps); in a boss fight the
+  duck dips 16 to 22 times a minute, over the rule in `o80/sounds.md` (left, for Lars's ear: `bus.ducks = !s.def.music && !fight`
+  takes it out of fights); the serpent's hiss stands only 0.4 LU over its layer at the lowest tenth.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

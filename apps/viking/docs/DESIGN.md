@@ -21,7 +21,7 @@ A side-view game built the way the front page is built. The reasons (one cloth f
 | `src/game/progress.ts` | `localStorage["viking.progress"]`: levels cleared, best time per level, bracteates found, most skilling per level, levels cleared without losing a heart, and a version mark (`v`). Forgiving of missing, old or broken data. A save without the mark (from before the first three levels were lengthened) keeps its runes and bracteates but loses the first three levels' best times, skilling and clean marks, once. Line 2's levels are stored by id beside line 1's; `hasShield` is Bygdøy cleared. |
 | `src/game/shield.ts` | The shield (ADR 0024): its rules (`ShieldRules`, run by `play.ts` through `Play.shield`) and its drawing, a chunk of its own fetched when he has the shield or goes to Bygdøy or beyond. |
 | `src/main.ts` | The page: which scene the address shows, the header, the card, the kit's sounds, the camera, drawing, the maze. |
-| `src/game/score/` | The score (order 79, ADR 0062): the theme and the line map's arrangement (`theme.ts`), line 1's piece (`line1.ts`), the places' beds (`beds.ts`), the voices (`voices.ts`), the notation (`notes.ts`), and the player the page asks once a frame (`heard.ts`), on the audio clock, through the kit's music bus. A chunk of its own, fetched as the page starts; `src/listen.ts` (`?listen`) another. |
+| `src/game/score/` | The score (orders 79 and 80, ADR 0062): the theme and the line map's arrangement (`theme.ts`), line 1's piece (`line1.ts`), line 2's (`line2.ts`), the bosses' layers (`fights.ts`), the ending (`ending.ts`), the places' sounds (`places.ts`), the places' beds (`beds.ts`), the voices (`voices.ts`), the notation (`notes.ts`), and the player the page asks once a frame (`heard.ts`), on the audio clock, through the kit's music bus. A chunk of its own, fetched as the page starts; `src/listen.ts` (`?listen`) another. |
 | `src/render/feel.ts` | What answers what just happened (order 19, ADR 0040): every event's picture where it happened and its sound, the hold after a hit, the header's hearts breaking and filling, what gives way trembling, the marks of things done and things to use, his rim after dusk. A chunk of its own, fetched with the first scene; it reads the play and never writes to it. |
 | `src/render/pad.ts` | The touch pad (order 21, ADR 0043): where each control goes on a screen (`padLayout`), each finger followed on its own (`createThumbs`, `wireThumbs`), what each control says and whether it has anything to do now, the bar's folding during a level, and the help line's notes in the pad's words. A chunk of its own, fetched on a touch screen only. |
 | `src/game/frame.ts` | Where the camera goes with room left under him for the pad's buttons (`roomy`, `roomFor`, `aheadOf`): pure, so the tests frame every route at every phone size as the page does. |
@@ -785,6 +785,17 @@ never wait for them. For anyone adding an event or a level:
     game and not the music. Loudest the game's sounds, then the music, then the bed. All of it written as data in `game/score/` for
     the kit's synth, through its music bus (opt-in: `music` in `SFX_OPTS`); `?listen` plays each piece and bed alone. Measured by
     `tools/hear.ts --score` and `--minute`: `tools/review/o79/sounds.md`.
+13. **The score, completed** (order 80, ADR 0062). Line 2's six levels play their own piece (`line2.ts`): the theme older and
+    further north, D Aeolian at 96, its motif as a slow horn call and its echo an octave up over a drone on D2 and A2 and a frame drum;
+    by day with a harp, on Korketrekkeren's sledge run with a running figure, at night in Gamlebyen with the drone, the drum and the
+    call alone. Each boss has a layer over its piece (`fights.ts`, `fight` in the level: the troll's stamping bass and low drums, the
+    plough's ticking ostinato and engine, the serpent's rolling sea), in on the next bar as it wakes and out on a beat with a fall or a
+    cymbal as it is beaten; the motif comes back in it, changed. Where the card says a line is complete, the theme plays once, slowly,
+    ending in D major (`ending.ts`), never again on that phone. The music is at its written level and dips 6 dB under the key sounds
+    (a stomp, a hit, the bosses' growl, rev, rear and hiss; a coin 2 dB) for as long as they sound, back in a quarter of a second: the
+    duck, the kit's, opt-in; not in the encore, whose band is its own fight. At most 24 sounds at once; the music gives way. Every level has one or two sounds of place (`places` in its definition, `places.ts`): gulls, the T-bane
+    far down its tunnel, the falls, a crowd, a tram, the ship's creak and more, now and then, louder as he comes near and to their
+    side, never more than two at once, none like an enemy or a pickup. Measured: `tools/review/o80/sounds.md`.
 
 The events and what answers each, before and after, are in `tools/review/o19/` (`before.md`, `after.md`), with
 frame strips made by `tools/glance/strips.ts` from `tools/glance/events.tsv`.

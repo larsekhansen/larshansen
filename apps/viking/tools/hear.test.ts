@@ -215,12 +215,28 @@ describe("what it renders is the code's", () => {
   });
 });
 
-describe("the worst cases (orders 70, 78 and 79)", () => {
+describe("the worst cases (orders 70, 78, 79 and 80)", () => {
   test("no level's loudest moment in the sloppy runs, and not the encore's tune with its loudest effects, reaches -1 dBFS after the limiter, with the music and the bed under each", async () => {
     const file: WorstFile = JSON.parse(readFileSync(WORST_FILE, "utf8"));
     expect(file.levels.length).toBe(17);
     // Since order 79 each level's music and bed are under its window, at their loudest (`--score --align`): every level's is there.
-    expect(Object.keys(file.score ?? {}).sort()).toEqual(["lake", "line1+forest", "line1+harbour", "line1+lake", "line1+park", "line1+river", "line1+snow", "line1+street", "line1+tunnel"]);
+    // Since order 80 line 2's piece in its moods, and a boss's layer with its level's piece.
+    expect(Object.keys(file.score ?? {}).sort()).toEqual([
+      "lake",
+      "line1+harbour",
+      "line1+line1+plough+snow",
+      "line1+line1+troll+forest",
+      "line1+park",
+      "line1+river",
+      "line1+snow",
+      "line1+street",
+      "line1+tunnel",
+      "line2+harbour",
+      "line2+lake",
+      "line2+park",
+      "line2-night+line2+serpent+street",
+      "line2-run+snow"
+    ]);
     // On one noise seed here (`bun tools/hear.ts --check` renders four): the suite's time.
     const res = await check(file, process.env.PLANT === "loud", [1]);
     expect(res.length).toBe(18);
