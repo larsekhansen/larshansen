@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 81 (depth: a near foreground in every level, more layers and a filled upright sky, vertical parallax; round C's first half) is written and starts after the weekly reset on 12 December at 11:00.
+Order 81 (depth: a near band along the foot of the view in every level, a mid-ground and six layers, a far ridge and cloud bands in the
+upright sky, each layer its own share of the vertical; round C's first half; ADR 0063) is built on the branch `depth` and waits for the
+lead's review: `apps/viking/tools/review/o81/after.md`.
 
 ## Next
 

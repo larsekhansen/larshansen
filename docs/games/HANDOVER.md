@@ -2147,6 +2147,40 @@ Order 80 (`orders/80-the-score-completed.md`; ADR 0062, amended; round B's secon
   duck dips 16 to 22 times a minute, over the rule in `o80/sounds.md` (left, for Lars's ear: `bus.ducks = !s.def.music && !fight`
   takes it out of fights); the serpent's hiss stands only 0.4 LU over its layer at the lowest tenth.
 
+## Order 81: depth
+
+Order 81 (`orders/81-depth.md`; ADR 0063; round C's first half by the aspect map, V5; before and after in
+`apps/viking/tools/review/o81/`). It changes how the game is drawn, nothing else. What to know:
+- **Six depth canvases** (`openPage([0.12, 0.2, 0.4, 0.6, 1, 1.5])` in `main.ts`; the kit's canvases are the page's own, the front page
+  keeps its four): the far, middle and near layers as before, the **mid-ground** at 0.6, the street at 1, the **near band** at 1.5. The
+  speeds a level adds inside a layer (`spedX`, the planes, the fore) come on top.
+- **The near band** (`alive/band.ts`; each level's `art.band`, Langkaia's `LANGKAIA_BAND` in feel's file): dark plain shapes along the
+  foot of the view (rocks, kelp, bollards, railings, boughs, reeds, stones, barriers: `BandKind`), painted once and copied (`custom`), in
+  the level's air drawn toward near-black (`bandTones`). Never over the lane: it sinks under his feet's line and six pixels
+  (`BAND_CLEAR`), the lowest top anything can stand on, and the foot of anything he must read, and comes back a pixel a frame
+  (`bandLayout`, `drawBand`); clipped out of the pad's buttons; with reduced motion at the ground's speed. Order 23's things in front
+  (`alive/fore.ts`) stand as they were; the band is not one of them (ADR 0063 amends order 23's rule to name it). Held by the frame
+  walk (`band` in `game/framewalk.ts`: nothing he must read under it at any screen) and `alive/fore.test.ts` (sparse, low, its speeds).
+- **The mid-ground** (`alive/midground.ts`; each level's `art.midground`, Langkaia's `LANGKAIA_MID`): a row of the place's own buildings,
+  trees, ships, towers or pillars (`MidKind`), standing on the street's line a few pixels behind it on a bank (the ground's top colour
+  shaded toward grey, run down to the view's foot), hazed between the near layer and the street (`midHaze`), windows lit after dusk.
+  Gamlebyen has a near layer (`near` in `levels/gamlebyen.ts`).
+- **The tall sky** (`skyBand` in `alive/upright.ts`, upright only): three bands of cloudlets at 0.05, 0.04 and 0.03 of the camera's speed
+  and a far ridge at 0.06 (`ridge`), pale with the air, dark at night. `ridge: 0` or `bands: 0` in a level's `weather` takes them out.
+- **Vertical parallax** (`alive/rise.ts`, feel's `rise` and `skirt`, `farPass` in `main.ts`): `rise` is how far the view stands over where
+  it would rest for him on the street's line here (the lowest top within 80 pixels, averaged over 80 more), eased toward 32 pixels
+  (`soften`); each layer of factor f is drawn `(1 - f) * rise` higher, the band sinks half as much again; under each moved layer its own
+  foot is copied down (the skirt, from 24 pixels under the street's line or the view's foot, so nothing floating is doubled). Off with
+  reduced motion. Held by the frame walk: at each level's highest, lowest and furthest-from-rest camera, upright and on its side, no gap
+  the share opens (`render/depthcheck.ts`, `gaps`). Run `DEPTH=1 bun test game/frame.test.ts -t "the pad does not hide the game [a-z]"`
+  to print where each level's camera went.
+- **The palette test** holds six depths in every level and takes the band and the mid-ground as fields (`render/fields.ts`).
+- **Undo in one line each**: the band, `feel.band(...)` in `main.ts`'s render (or a level's `band:` line); the mid-ground, the
+  `farPass(kit.depth(0.6), ...)` before it (or a level's `midground:` line); the vertical share, `const s = view.reduced ? 0 : ...` in
+  `farPass` to `const s = 0`; the sky, `w.bands ?? 3` and the ridge's `w.ridge !== 0` in `skyBand`; Gamlebyen's near layer, its `near:`
+  line; the two canvases, the factors in `openPage`.
+- **Open**: whether it reads as deep at phone size and calm, not busy, needs a person (`o81/after.md`, the pictures to show first).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

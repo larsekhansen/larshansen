@@ -941,6 +941,17 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **An offline model of a live call keeps the past** (order 80): `cancelScheduledValues` in a browser cannot undo what has already
   played, but a renderer that draws after every call would rewrite it; the model keeps a cancelled ramp's history up to the moment of
   the call. *When modelling a real-time API offline, ask what the call can no longer change by the time it is made.*
+- **A gap test counts what the change opened, not what the picture has** (order 81): the first test of vertical parallax counted
+  holes in the drawn layers and failed every level, because the levels' far views already had sky between their hills and towers; a
+  second counted holes that grew and failed on edges that merely moved. What held was asking, of each run of uncovered pixels with the
+  share drawn, whether any pixel of it was open without the share; only runs wholly new, shut off from the sky and wider than 32
+  pixels count. And it was checked to catch a real gap (Vigelandsparken's plateau at 81 by 33 with the share uncapped) before it was
+  trusted. *Compare a drawing with itself without the change, and prove the test fails before believing it passes.*
+- **Where the street is depends on what you take for the street** (order 81): averaging the lowest top he could stand on over 160
+  pixels let the crates and the fortress's steps beside Akershus's quay lift it, and the mid-ground's bank rose as a green slope where
+  the street ran flat; over Østensjøvannet's
+  lake the first line had no top at all and fell to the map's foot (a gap 29 rows high). The lowest top within 80 pixels, water's
+  surface included, then averaged, held at every camera. *Take a smoothed minimum for a floor, not a mean.*
 
 ## What worked and should be kept
 
