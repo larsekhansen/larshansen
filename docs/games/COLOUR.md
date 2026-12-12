@@ -1,0 +1,115 @@
+# The colour script
+
+What colour and light each place of Vikingfjorden has, and how they move along each line toward its end and the encore, planned the
+way a film's colour script is: each place against its neighbours, each line as one shape (order 82, G33, ADR 0064). The levels were
+coloured one by one until order 82; this page is the plan they are now held to. When a level changes its sky, or a new level comes,
+change this page in the same change (the last section says how).
+
+The words: a level's **hour** is the kit's phase it is drawn under (`day`, `evening`, `twilight`, `night`: the tint over everything but
+the sky, the dark line after dusk and the lights, ADR 0054, follow from it and nothing else). Its **sky** is what is drawn over the hour:
+the kit's (`pixelkit/sky.ts`) or, since order 82, its own (`LevelDef.looks`, `alive/heavens.ts`): the same hour in the place's colours
+and weather. A **sky family** is one sky as seen: the kit's sky of an hour is one family; each place's own sky is a family of its own.
+Its **key colours** are the dominant colours a player sees in a picture of its start and its middle, by layer (`tools/glance/strip.py`):
+the sky, what is far (the far layers and the mid-ground), the street (what he runs on and what stands right behind it), and the light
+(the brightest twentieth of the picture).
+
+## Each level
+
+Line 1, LARS HANSEN: one day in the city, from the harbour's own hour through a morning, a wet forenoon, a holiday noon, a winter day
+on the hill and an afternoon by the river, into a summer night in the forest, under the city, a burning evening, and home through a
+winter night.
+
+| # | Level | Hour and weather | Sky (own, or the kit's) | Mood |
+|---|---|---|---|---|
+| 1 | Langkaia | the player's own (`sky: null`): Oslo's real hour | the kit's of that hour | the harbour as it is right now |
+| 2 | Akershus | day: a clear cold morning | own: a clean blue going to a gold-white horizon, the sun low in the east (left), four high streaks | a cold clear morning on the walls |
+| 3 | Rådhuset | day: rain | own: a grey sky, a low grey deck of cloud, rain falling far off, no sun | a grey wet forenoon by the harbour |
+| 4 | Slottet | day: 17 May, the flags out | own: a deep clear blue, the sun high, big white fair-weather clouds | a bright holiday noon |
+| 5 | Holmenkollen | day: winter, snow | own: a pale cold blue going to near white, the winter sun low, thin streaks | a white still winter day on the hill |
+| 6 | Akerselva | day: afternoon | own: blue going to a green-gold horizon, the sun in the west (right), soft clouds | a warm green afternoon by the falls |
+| 7 | Nordmarka | twilight: a summer night | the kit's twilight, the forest's own dark and his headlamp | a blue summer night under the spruce |
+| 8 | Stortinget | day, under the ground: no sky shows | none seen (`underground`): its light is the tiles' white and the lamps' warm yellow | under the city, bright tile and lamplight |
+| 9 | Ekeberg | evening | the kit's evening under the Scream's five waving bands | a burning evening over the city |
+| 10 | Gamle Oslo (`nabolaget`) | night: winter, snow, the northern lights | the kit's winter night | a snowy winter night, walking home |
+
+Line 2, VIKING: one long summer day from noon at the sea to night in the old town, with a winter evening on the sledge run in it, then
+the encore's loud glam evening on the water.
+
+| # | Level | Hour and weather | Sky (own, or the kit's) | Mood |
+|---|---|---|---|---|
+| 11 | Bygdøy | day: noon | own: a strong blue going to a bright sea-pale horizon, the sun overhead, two small clouds | a bright salt noon by the sea |
+| 12 | Vigelandsparken | day: afternoon | own: a soft blue going to a warm peach haze, the sun in the west, many soft clouds | a soft warm summer afternoon in the park |
+| 13 | Korketrekkeren | evening: winter, snow | own: violet over pink, the sun low behind the hill (left), pink streaks | a pink cold evening on the sledge run |
+| 14 | Østensjøvannet | twilight: a summer night at the lake, mist | the kit's twilight, a skein of geese | a blue hour at the lake |
+| 15 | Bjørvika | evening | own: deep blue over a red band and an orange horizon, the sun on the water (right), long dark streaks | the harbour's last orange light |
+| 16 | Gamlebyen | night | the kit's night, the moon, the northern lights in winter | night over the ruins |
+| | The encore | evening | own: deep purple over magenta and pink, a big low sun, pink streaks | a loud glam evening on the water |
+
+The key colours each level shows, measured, are in the strips below and in `apps/viking/tools/review/o82/after.md`.
+
+## The arc
+
+**Line 1: a day that turns to night.** The line is a journey across Oslo in one day: it starts at the harbour in the player's own
+hour, climbs through the morning (Akershus) to the brightest noon (Slottet), stays bright and goes white and cold on the mountain
+(Holmenkollen), warms in the afternoon by the river (Akerselva), and then goes down: a blue summer night in the forest (Nordmarka, the
+first boss), the closed light of the station under the city (Stortinget), the burning evening seen from the hill (Ekeberg) and a
+winter night walking home (Gamle Oslo, the last boss). The shape: **light rising to noon, then falling, with one flare (Ekeberg)
+before the dark**. Why this one: the levels already were this (Slottet's 17 May noon, Nordmarka's night, Ekeberg's Scream, Gamle
+Oslo's night walk home); the plan gives the first half the same care, so the line reads as one day and not as six days alike and then
+four different ones. The cold line warming to a glam close fits line 2's end better.
+
+**Line 2: a long summer day going down to a glam close.** The line starts in the full light of noon by the sea (Bygdøy), softens in
+the park's afternoon (Vigelandsparken), goes to pink and violet on the winter evening of the sledge run (Korketrekkeren), to the blue
+hour at the lake (Østensjøvannet), to the last orange light in the harbour (Bjørvika) and to night over the old town (Gamlebyen). The
+encore, past its end, is the loudest sky of the game: a glam stage evening in purple and pink. The shape: **light falling steadily from
+noon to night, its warmth rising to the harbour's sunset, and the encore's loud evening after the dark**. Why: line 2 is the harder
+line and goes into the glamour's heart (ADR 0058: calm Oslo, loud glamour); its colour going down into the dark and then bursting at
+the festival says that without a word.
+
+**Langkaia and the real sky.** Langkaia follows Oslo's real hour (`sky: null`), so the first level of line 1 is whatever hour the
+player plays in: by day the kit's plain day sky, at evening, twilight or night the kit's. Its neighbour Akershus has its own morning sky
+in any of them, so the neighbour rule holds in every hour. The arc's first step changes with it: by day the line opens in the plain
+light of the harbour and rises into the morning; at night it opens in the dark and the morning comes as daybreak. Both read; neither
+breaks the shape.
+
+## Neighbours
+
+No two neighbouring levels on a line share a sky family. How each differs from the next (the distance of their skies' key colours,
+CIEDE2000, before and after, is in `after.md`):
+
+Line 1:
+- Langkaia and Akershus: the kit's plain sky of the player's hour against Akershus's own morning (gold-white horizon, the sun in the east).
+- Akershus and Rådhuset: a clear morning against a grey rain.
+- Rådhuset and Slottet: grey rain against the brightest blue with big white clouds.
+- Slottet and Holmenkollen: a deep summer blue with a high sun against a pale cold winter sky with the sun low.
+- Holmenkollen and Akerselva: cold white against warm green-gold, the sun on the other side.
+- Akerselva and Nordmarka: day against twilight.
+- Nordmarka and Stortinget: a night sky against none (under the ground).
+- Stortinget and Ekeberg: none against the Scream's evening.
+- Ekeberg and Gamle Oslo: evening against a winter night.
+
+Line 2:
+- Bygdøy and Vigelandsparken: a strong blue noon with the sun overhead against a soft blue going to peach, the sun in the west, many clouds.
+- Vigelandsparken and Korketrekkeren: day against evening.
+- Korketrekkeren and Østensjøvannet: a pink evening against the blue twilight.
+- Østensjøvannet and Bjørvika: the blue twilight against an orange sunset.
+- Bjørvika and Gamlebyen: evening against night.
+- Gamlebyen and the encore (past the end): night against the loud glam evening.
+
+## The colour strip
+
+As it was, before order 82, and as it is after (each level's start and middle, line 1, line 2 and the encore; above each a small picture
+of its middle; made by `apps/viking/tools/glance/colours.ts` and `strip.py`):
+
+![The colour strip before and after order 82](shots/colour-strip.png)
+
+## How a new level gets its colours
+
+1. Choose its hour and weather from its place and from where it stands on its line (the arc above): what hour the line is at there.
+2. If its hour's kit sky is free on both sides (neither neighbour on its line shows the same family), it may use it. Otherwise give it
+   its own (`looks` in its file: `top`, `low`, a `band` if the light has one, its `sun`, its `clouds`, `rain`): data, a variant of its
+   hour, never a new hour.
+3. Write its row in the tables here, its mood in one plain phrase, and how it differs from its neighbours.
+4. Run `palette.test.ts`: every role, enemy, platform and he himself (by day his blue, after dusk his white, ADR 0064) stand 10 or more
+   off its sky and its fields in every hour.
+5. Take the strip again (`tools/glance/colours.ts`, then `strip.py`) and look: its sky and far colours stand apart from its neighbours'.

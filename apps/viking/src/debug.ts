@@ -269,6 +269,7 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
       else window.addEventListener("load", () => setTimeout(go, 0), { once: true });
     });
   if (params.has("strip")) return strip(params, help).catch((e) => (help.textContent = `strip: ${e}`));
+  if (params.has("layers")) return layers(params, help);
   // `?debug&live=<frames>` (order 37): after the stepped start, that many frames as the page draws them when it runs, a sixtieth
   // of a second each (the camera easing, as a stepped page's does not: it snaps), so what shows only from frame to frame can be
   // photographed: the camera's jump on a phone on its side with a notch (`&touch&safe=right`). The help line lists how far the
@@ -491,6 +492,50 @@ async function strip(params: URLSearchParams, help: HTMLElement) {
   }
   await fetch(`http://localhost:${port}/strip?name=${encodeURIComponent(name)}`, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain" }, body: out.toDataURL("image/png") });
   help.textContent = `strip ${name} sent`;
+}
+
+/** The depth canvases' layers, in the order the page opens them (`openPage` in `main.ts`), by what the colour strip calls them. */
+const LAYER_OF = ["far", "far", "far", "mid", "street", "band"];
+
+/**
+ * `?debug&layers&post=<port>&name=<name>` (order 82, the colour script): the colours each layer of the picture shows, as a player sees
+ * them: at every art pixel under the bar, the nearest canvas that covers it (half see-through or more), the sky's where none does. Counted
+ * by colour for the sky, the far layers (0.12, 0.2, 0.4), the mid-ground (0.6), the street (1), the near band (1.5) and the whole, and
+ * sent to `localhost:<port>` (`tools/glance/colours.ts`), which `tools/glance/strip.py` makes the colour strip of. Him and the words are
+ * on the text layer and are not counted.
+ */
+function layers(params: URLSearchParams, help: HTMLElement) {
+  const stage = document.getElementById("stage")!;
+  const sky = document.getElementById("px") as HTMLCanvasElement;
+  const depths = [...stage.querySelectorAll<HTMLCanvasElement>("canvas.depth")];
+  const read = (c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+  const back = read(sky);
+  const near = depths.map(read).reverse();
+  const names = [...LAYER_OF].reverse();
+  const { width: w, height: h } = sky;
+  const bar = document.querySelector("header.bar")!.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+  const top = Math.max(0, Math.ceil((bar * view.dpr) / view.k));
+  const counts: Record<string, Record<string, number>> = { sky: {}, far: {}, mid: {}, street: {}, band: {}, whole: {} };
+  const hex = (d: Uint8ClampedArray, i: number) => "#" + [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, "0")).join("");
+  for (let y = top; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      let layer = "sky";
+      let c = hex(back, i);
+      for (let k = 0; k < near.length; k++)
+        if (near[k][i + 3] >= 128) {
+          layer = names[k];
+          c = hex(near[k], i);
+          break;
+        }
+      counts[layer][c] = (counts[layer][c] ?? 0) + 1;
+      counts.whole[c] = (counts.whole[c] ?? 0) + 1;
+    }
+  const port = params.get("post");
+  const name = params.get("name") ?? location.search;
+  const body = JSON.stringify({ name, w, h: h - top, counts });
+  help.textContent = `layers: ${w} x ${h - top} art pixels counted`;
+  if (port) return fetch(`http://localhost:${port}/layers?name=${encodeURIComponent(name)}`, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain" }, body });
 }
 
 /**
