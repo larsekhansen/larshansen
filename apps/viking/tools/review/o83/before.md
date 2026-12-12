@@ -15,7 +15,9 @@ is from `origin/main`'s own files.
   a life lost to an enemy (Langkaia's quay, one heart, running right into the first one), to the troll, to the serpent (the bot to
   the wake, then the keys); the last life lost (Game over); each boss waking (the troll, the plough, the serpent, Loki). Frames 0 to 50
   after a lost life, 0 to 120 after a wake (the serpent to 210). `~/.cache/claude-scratch-larshansen/o83/shots/before/`, a contact
-  sheet a sequence in `sheets/`.
+  sheet a sequence in `sheets/`. At a pixel ratio of 1 an upright 390 x 844 screen is 391 art pixels across (`viewFor`); a phone at
+  3 shows 294 and at 2 shows 261. So the upright pictures show about a third more of the level across than a phone does (noticed
+  after this page was first written); on its side every ratio shows 423. The camera's share below is measured at the phone's 294.
 - **The camera's share.** `o83/bin/fight.ts` walks each boss level's own route (the snappy body's and the classic's) with the page's
   camera as the frame test mirrors it (`game/framewalk.ts`), at 390 x 844 and 844 x 390 with the bar and the touch pad, and counts the
   steps of each fight, from the wake to the boss beaten, on which the boss's whole body is in view, clear of the pad.

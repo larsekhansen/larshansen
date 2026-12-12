@@ -115,6 +115,35 @@ the map's theme. Only the first time: it never
 plays again on that phone. Too quiet, too long,
 too sweet?
 
+## A lost life, and the bosses (83)
+
+Losing a life is a moment now, and each boss has
+an entrance (ADR 0065). Nobody has seen either at
+speed: the Pi cannot play the game. On the phone:
+
+1. Lose a life on the quay (one heart, walk into
+   the first enemy). Does it read as a beat, or a
+   delay? Is he found at once at the flag after?
+   Any tap after the first moment cuts it short.
+https://larshansen.dev/viking/?debug&level=langkaia&hearts=1
+2. The same with one life left: Game over over him
+   lying there. Too much, or right?
+https://larshansen.dev/viking/?debug&level=langkaia&hearts=1&lives=1
+3. Each boss, the first time: a second's quiet,
+   a chord, its name on a plate, the camera on its
+   arena. Does each feel like an event? Is the name
+   read before it starts? The words: "Trollet /
+   Nordmarkas headliner", "Brøytebilen / Gamle
+   Oslos siste hinder", "Sjøormen / Fjordens egen,
+   med neonkam". Better ones?
+https://larshansen.dev/viking/?debug&level=nordmarka&x=3000
+https://larshansen.dev/viking/?debug&level=nabolaget&x=2500
+https://larshansen.dev/viking/?debug&level=gamlebyen&x=3700
+4. In each fight the camera frames the arena,
+   not him alone. Does it ever lose him, or
+   swing when it should not? Upright and on its
+   side. (undo 83, one line a boss)
+
 ## The page
 
 One page, for the game in your hand. Open
@@ -131,7 +160,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 79, 11 December). Nobody has
+by each order (last: 83, 12 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 What changed while you were away, place by place:

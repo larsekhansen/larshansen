@@ -744,7 +744,7 @@ never wait for them. For anyone adding an event or a level:
 1. **Answer within two frames, where it happened.** Nothing that changes the game's state is silent or unseen. Draw
    the answer at the thing (not at him, unless it is his), in its role's colour: a hit in the hurt red, a pickup in
    copper and gold, a boss in the "now" violet, a thing done with the tick, a thing to use in the use cyan.
-2. **A hit is unmistakable.** He flashes the hurt red; the game holds four steps (since order 78, ADR 0061, the page's loop gives the
+2. **A hit is unmistakable.** (A hit that takes his last heart has its own beat since order 83: "A life lost, a boss met" below.) He flashes the hurt red; the game holds four steps (since order 78, ADR 0061, the page's loop gives the
    game no step for them: time stops, the picture holds and presses wait, and the rules, the bots and the run files never see it; until
    then it held the picture only, the rules stepping on under it); the lost heart breaks in two in the
    header and stays hollow, its edge alone (order 41), and the rest swell once; while he cannot be hurt he blinks a pale figure that reads after dark; at one
@@ -833,6 +833,33 @@ never wait for them. For anyone adding an event or a level:
 
 The events and what answers each, before and after, are in `tools/review/o19/` (`before.md`, `after.md`), with
 frame strips made by `tools/glance/strips.ts` from `tools/glance/events.tsv`.
+
+## A life lost, a boss met
+
+Order 83 (ADR 0065). Two moments the page stages by holding its loop (ADR 0061's hold, on the moment's own clock). The rules do not
+wait for them: a stepped page, the bots and the run files never see them. Any key or touch cuts one short after its first few steps,
+and the press reaches the game on its first step after.
+
+**How a life is lost.** When his last heart goes the rules take the life and put him back at the flag (or the boss's bench) in that
+step, as always. The page then plays a beat of half a second where he was hit, the boss drawn as it was: the blow held in the hurt red,
+then he is thrown up and back away from what hit him, his helmet flying off and turning, and he lands flat on his back with a little
+dust. The view darkens; under the dark the camera cuts to him at the flag; the view comes back with the ring closing on him. The lost
+life's three falling notes and the music's dip are as they were. On the last life the beat plays and the Game over card comes up over
+him lying there. A fall into water or a pit that costs a heart only is not staged (a splash and a ring, as before); one that costs the
+last heart has the dark and the cut, with nothing of him drawn. With reduced motion: a still beat, him held where he was hit, the fade,
+the cut.
+
+**How a boss is met.** The first time a boss wakes in a visit, the game holds a second. The music, the bed and the places' sounds
+fall away; the headliner's chord sounds; the boss's name comes up on a plate under the bar (the name large and white, a line under it
+in the boss's glamour: "Trollet / Nordmarkas headliner", "Brøytebilen / Gamle Oslos siste hinder", "Sjøormen / Fjordens egen, med
+neonkam"), while the camera eases on to its arena (where he and the boss do not fit one view, it shows the boss first and comes
+back to him before the fight starts). Then the fight: the sound comes back, the boss's layer comes in on the next bar,
+and its own words come up in their bubbles once the plate has gone. After a lost life it wakes again with no plate and no hold. Loki
+has none: his band's intro and his line in the talk panel are his entrance, and the band keeps the level's clock.
+
+**The arena framed.** Through each fight (the troll's, the plough's, the serpent's, Loki's stage) the camera frames the arena across
+rather than him alone: on a phone on its side the whole arena where it fits, else him and the boss's whole body, each with room; it
+eases in and out and never jumps. Up and down it is his. Measured with each body's route at both sizes: `tools/review/o83/after.md`.
 
 ## What answers him
 
