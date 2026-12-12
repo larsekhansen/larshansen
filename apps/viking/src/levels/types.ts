@@ -20,6 +20,8 @@ import type { Zone } from "@larshansen/pixelkit/zone";
 import type { Troll, TrollDef, TrollEvent } from "../game/troll";
 import type { Play, PlayIntent } from "../game/play";
 import type { Standing } from "../render/stand";
+import type { Band } from "../alive/band";
+import type { Midground } from "../alive/midground";
 
 // What a level is, as data: its map and legend, the things in it, its words, and how it is drawn.
 // One runner (game/play.ts for the rules, main.ts and render/ for the page) plays any of them.
@@ -167,6 +169,10 @@ export interface Art {
   under?(v: View, map: TileMap): void;
   /** Draws bass drum `i`: the kit's drum (`launcherart.ts`) or its own (a clothesline). A level with drums draws them (order 42). */
   drum?(i: number, l: Launcher, firedAt: number, v: View): void;
+  /** The near band along the foot of the view, in front of the ground (order 81, `alive/band.ts`): what it is made of. */
+  band?: Band;
+  /** The mid-ground between the near layer and the street, at 0.6 of the camera's speed (order 81, `alive/midground.ts`). */
+  midground?: Midground;
 }
 
 /**

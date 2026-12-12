@@ -1215,6 +1215,10 @@ export const STORTINGET: LevelDef = {
   ],
   soon: { nb: "Quintle flytter inn når det er ute på Google Play", en: "Quintle moves in once it is out on Google Play" },
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the station's tiled pillars.
+    midground: { kinds: ["pillar"], seed: 57, gap: 90, walls: ["#d8cfb8"] },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): the city's railings, bollards and benches.
+    band: { kinds: ["railing", "bollard", "bench", "post"], seed: 28 },
     far: () => farDark(),
     mid: () => farPlatforms(),
     near: () => nearColumns(),

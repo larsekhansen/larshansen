@@ -4,6 +4,8 @@ import { BUILT, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import { FORE, FORE_SPEED, FORE_WIDTH } from "./fore";
 import { clearAt, featuresOf } from "./forecheck";
+import { BAND_CLEAR, BAND_RISE, BAND_SCALE, BAND_SPEED, LANGKAIA_BAND, bandLayout, bandPieces, type Band } from "./band";
+import { ENCORE_STOP } from "../levels/index";
 
 // Order 23, section 3.4: something in front of him now and then, never where he must read what is coming. Held from the
 // level's own data and its route: a thing passing him crosses the six tiles ahead of him with no jump, no pit or
@@ -28,4 +30,61 @@ describe("what passes in front of him (order 23)", () => {
     }
     expect(bad).toEqual([]);
   }, 120_000);
+});
+
+// Order 81 (G41, ADR 0063): the near band along the foot of the view, below the lane. What it may never cover (him, what he must read,
+// the room under his feet and under the lowest top on the screen) is held along every route at every screen by the frame walk
+// (`game/frame.test.ts`, `band`); its colours stand off what hurts and what he takes as every field does (`render/palette.test.ts`).
+// Here, its own data: in every level, at its speed, sparse and low, and flat with reduced motion.
+describe("the near band (order 81)", () => {
+  const bandOf = async (id: string): Promise<Band | undefined> => (await loadLevel(id)).art.band ?? (id === "langkaia" ? LANGKAIA_BAND : undefined);
+  test("every level has one, going at 1.3 to 1.75 times the camera's speed and sinking faster than the ground as the view rises", async () => {
+    expect(BAND_SPEED).toBeGreaterThanOrEqual(1.3);
+    expect(BAND_SPEED).toBeLessThanOrEqual(1.75);
+    expect(BAND_RISE).toBeGreaterThan(1);
+    const none: string[] = [];
+    for (const st of [...BUILT, ENCORE_STOP]) if (!(await bandOf(st.id))) none.push(st.id);
+    expect(none).toEqual([]);
+  });
+
+  test("sparse and low: over any view 240 wide its pieces cover at most half the width, none taller than 30 art pixels", async () => {
+    const bad: string[] = [];
+    for (const st of [...BUILT, ENCORE_STOP]) {
+      const def = await loadLevel(st.id);
+      const band = (await bandOf(st.id))!;
+      const list = bandPieces(st.id, band, def.map[0].length * 16);
+      for (const p of list) if (p.h * BAND_SCALE > 30) bad.push(`${st.id}: a ${p.kind} ${p.h * BAND_SCALE} tall`);
+      for (let x0 = list[0].x; x0 < list.at(-1)!.x; x0 += 40) {
+        let covered = 0;
+        for (const p of list) covered += Math.max(0, Math.min(x0 + 240, p.x + p.w * BAND_SCALE) - Math.max(x0, p.x));
+        if (covered > 120) {
+          bad.push(`${st.id}: ${covered} of 240 at ${x0}`);
+          break;
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test("at rest, upright and on its side, it lies under his feet's line and the lowest top; with reduced motion it goes with the ground", () => {
+    const band: Band = { kinds: ["rock", "reeds", "railing"], seed: 3 };
+    for (const [w, h] of [[293, 634], [423, 196]]) {
+      const cam = { x: 1200, w, h, reduced: false };
+      // He stands two thirds of the way down; the lowest top is the street under him.
+      const feet = Math.round(h * 0.66);
+      const { placed } = bandLayout("test", band, 6000, cam, feet, feet, 0);
+      for (const q of placed) expect(q.y).toBeGreaterThanOrEqual(feet + BAND_CLEAR);
+      // With no room under him it sinks out of the view.
+      for (const q of bandLayout("test", band, 6000, cam, h, h, 0).placed) expect(q.y).toBeGreaterThanOrEqual(h);
+      // Reduced motion: as the camera moves one pixel, every piece moves one pixel.
+      const a = bandLayout("test", band, 6000, { ...cam, reduced: true }, feet, feet, 0).placed;
+      const b = bandLayout("test", band, 6000, { ...cam, x: cam.x + 1, reduced: true }, feet, feet, 0).placed;
+      const at = new Map(a.map((q) => [q.piece, q.x]));
+      for (const q of b) if (at.has(q.piece)) expect(at.get(q.piece)! - q.x).toBe(1);
+      // And with the view risen 20 over its rest it sinks, never rises.
+      const risen = bandLayout("test", band, 6000, cam, feet, feet, 20).placed;
+      const still = bandLayout("test", band, 6000, cam, feet, feet, 0).placed;
+      for (let i = 0; i < risen.length; i++) expect(risen[i].y).toBeGreaterThanOrEqual(still[i].y);
+    }
+  });
 });

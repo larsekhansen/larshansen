@@ -178,6 +178,7 @@ const LIT: Record<string, Record<string, string>> = {
     "tbane alive/ground": "the T sign",
     "far levels/gamlebyen": "the town's lights on the far slope",
     "mid levels/gamlebyen": "the roofs' windows",
+    "near levels/gamlebyen": "the nearer roofs' windows (order 81's near layer)",
     "lamp alive/props": "the street's lamps",
     "torch levels/gamlebyen": "the torches",
     "pools levels/gamlebyen": "the lamps', the torches' and the hall door's light on the ground",

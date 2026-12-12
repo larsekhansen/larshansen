@@ -6,9 +6,9 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
-| 1 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
-| 2 | A1 Music & score | 3 | 5 | 3 | low | 6 |
-| 3 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
+| 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
+| 2 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
+| 3 | V5 Depth, parallax & layering | 3 | 5 | 3 | medium | 6 |
 | 4 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 5 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
 | 6 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
@@ -429,7 +429,9 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 - **G39** (V4.4; impact 2, effort S): The encore's glitter and cones bury the hero and the stage's threats.
 - **G40** (V4.3; impact 1, effort S): Boss and enemy sizes at phone scale are unmeasured; two are listed as small.
 
-## V5 Depth, parallax & layering: 2.5 of 5 (target 5, weight 3, confidence medium)
+## V5 Depth, parallax & layering: 3 of 5 (target 5, weight 3, confidence medium)
+
+**Moved after order 81 (the lead, 12 December 2026): 2.5 to 3.** Since order 81 (ADR 0063): six depth canvases every level (0.12, 0.2, 0.4, a hazed mid-ground at 0.6, the street, a near band at 1.5), 6 to 9 scroll speeds by level (were 3 to 7) and four more in the upright sky; a near band of dark shapes fitting each place along the foot of the view in all sixteen levels and the encore, held under the lane by the frame walk; each layer its own share of the vertical, eased toward 32 px, with a gap test at every level's camera extremes; three cloudlet bands and a far ridge in the upright day sky. The implementer proposed 4; the lead gives 3 while nobody has scrolled it on a phone: the band sits far below the lane upright and frames little there, the night and twilight skies are still about as plain as before, and a few band pieces read as dark blocks cut by the view's foot.
 
 Red team: uphold (2.5 to 2.5). Four layers with aerial fade are visible (Vigeland's three tree bands); no foreground in seven levels; Akershus is walls, not layers. Competent but thin, at target 5.
 

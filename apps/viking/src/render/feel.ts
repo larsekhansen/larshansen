@@ -12,7 +12,7 @@ import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx,
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { LevelDef, View } from "../levels/types";
-import { airOf } from "./haze";
+import { airOf, hazeOf } from "./haze";
 import { besideBoss, fitLine, lingering, placed, platesOf, roomAcross, standsClear } from "./say";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
@@ -43,6 +43,11 @@ import { LAP } from "./tiles";
 import "../alive/ground";
 import "../alive/props";
 import { drawFore } from "../alive/fore";
+import { LANGKAIA_BAND, drawBand } from "../alive/band";
+import { LANGKAIA_MID, MID, drawMidground, midHaze } from "../alive/midground";
+import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
+import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
+import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
 export { createSfx } from "@larshansen/pixelkit/sfx";
@@ -1149,6 +1154,53 @@ export function createFeel(host: Host) {
       // Where the picture is seen from: under the page's bar, which the canvases run on up behind.
       const bar = Math.max(0, (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) - stageTop);
       drawFore(def.id, pad && !pad.hidden ? pad.getBoundingClientRect().top - stageTop : null, airOf(def, phase), banner, quiet, bar);
+    },
+
+    /**
+     * How far the view stands above where it rests for him on the street here (order 81, ADR 0063), art pixels: the camera's place
+     * (`at`, as `camera()` in main.ts has it) against where the same camera puts him standing on the street (`alive/rise.ts`), eased in
+     * toward the most the layers part (`PART`).
+     * `room`: the pad's room, on a touch screen. Every layer's share of the vertical goes by it; on the line map nothing rises.
+     */
+    rise(at: { x: number; y: number }, focus: Focus, bounds: Bounds, def: LevelDef, map: TileMap, room: (a: { x: number; y: number }, f: Focus, b: Bounds) => { x: number; y: number }): number {
+      if (def.id === "kart") return 0;
+      const rf = { x: focus.x, y: streetAt(map, def, focus.x) - PLAYER.h / 2, facing: focus.facing };
+      const floor = def.floor?.(focus.x) ?? map.height;
+      const rb = { ...bounds, bottom: view.h > view.w ? Math.max(floor, Math.round(rf.y + view.h / 3)) : floor };
+      return soften(room(follow(at, rf, rb, view, 0, true), rf, rb).y - at.y);
+    },
+
+    /** A far layer's skirt under its share of the vertical (order 81, `alive/rise.ts`), on the layer's pass. */
+    skirt(g: CanvasRenderingContext2D, s: number, camY: number, f: number, rise: number, def: LevelDef, map: TileMap) {
+      // The mid-ground's bank runs down to the view's foot: it needs no skirt, and hides what is behind it.
+      const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
+      const banked = !!m && !m.spans;
+      if (f === MID && banked) return;
+      const bank = banked ? (m!.sink ?? 4) - Math.round((1 - MID) * rise) : null;
+      skirt(g, s, skirtSpans(map, def, view.camX, camY, Math.abs(s), view.w, view.h, bank), !!def.underground, view.w, view.h);
+    },
+
+    /** The mid-ground's haze in a level (order 81): between its near layer's and the street's. */
+    midHaze: (def: LevelDef) => midHaze(hazeOf(def)[2]),
+
+    /** The mid-ground (order 81, `alive/midground.ts`), on its own canvas at 0.6 of the camera's speed, in its pass. */
+    midground(def: LevelDef, map: TileMap) {
+      const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
+      if (m) drawMidground(def, m, map, def.art.ground(0).top);
+    },
+
+    /**
+     * The near band (order 81, `alive/band.ts`) on its own canvas: `play`, what he must read on the screen, which it keeps under; `feet`,
+     * his feet's row on the screen; `rise`, how far the view stands above where it rests; `pad`, the touch pad's buttons as shown (CSS
+     * pixels of the window), which nothing of it lies under.
+     */
+    band(g: CanvasRenderingContext2D, def: LevelDef, play: Play, phase: Phase, feet: number, rise: number, pad: readonly Rect[]) {
+      const band = def.art.band ?? (def.id === "langkaia" ? LANGKAIA_BAND : undefined);
+      if (!band) return;
+      // In art pixels, as the pad's room counts them (`roomy` in `game/frame.ts`), with two to spare round each.
+      const k = view.dpr / view.k;
+      const keep = pad.map((r) => ({ x: Math.floor(r.x * k) - 2, y: Math.floor(r.y * k) - 2, w: Math.ceil(r.w * k) + 4, h: Math.ceil(r.h * k) + 4 }));
+      drawBand(g, def.id, band, play.map, play, airOf(def, phase), feet, rise, keep);
     },
 
     /** The page's step count, for a frame drawn without a step (a stepped page's still frame). */

@@ -941,6 +941,31 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **An offline model of a live call keeps the past** (order 80): `cancelScheduledValues` in a browser cannot undo what has already
   played, but a renderer that draws after every call would rewrite it; the model keeps a cancelled ramp's history up to the moment of
   the call. *When modelling a real-time API offline, ask what the call can no longer change by the time it is made.*
+- **A gap test counts what the change opened, not what the picture has** (order 81): the first test of vertical parallax counted
+  holes in the drawn layers and failed every level, because the levels' far views already had sky between their hills and towers; a
+  second counted holes that grew and failed on edges that merely moved. What held was asking, of each run of uncovered pixels with the
+  share drawn, whether any pixel of it was open without the share; only runs wholly new, shut off from the sky and wider than 32
+  pixels count. And it was checked to catch a real gap (Vigelandsparken's plateau at 109 by 83 with the share uncapped) before it was
+  trusted. *Compare a drawing with itself without the change, and prove the test fails before believing it passes.*
+- **Where the street is depends on what you take for the street** (order 81): averaging the lowest top he could stand on over 160
+  pixels let the crates and the fortress's steps beside Akershus's quay lift it, and the mid-ground's bank rose as a green slope where
+  the street ran flat; over Østensjøvannet's
+  lake the first line had no top at all and fell to the map's foot (a gap 29 rows high). The lowest top within 80 pixels, water's
+  surface included, then averaged, held at every camera. *Take a smoothed minimum for a floor, not a mean.*
+  And the street is not always in the map: Korketrekkeren's run is a stair of ledges the level adds, so the line stayed at the top of
+  the run all the way down and the mid-ground's bank stood there as a wall over the far view; no test saw it, since nothing opened a
+  gap (a picture did). Holmenkollen's pit was found the same way: the line did not read its ramps, and over a pit with nothing at
+  its foot the bank stood as a grey wall where the far view had shown. *Ask what the level stands on, not only what the map holds;
+  look at every level's picture.*
+- **Self-copies are not free** (order 81): copying a layer's canvas onto itself under a clip, four layers a frame, cost an upright
+  frame about 6 ms on the Pi (its frame time 40 to 50); bounded to the rows where it can show (between the street's line and the
+  mid-ground's bank) it cost nothing measurable, and drawn back in strips instead it cost more. The draw counts did not show it
+  (one image a layer): the frame time did. *Time a change that copies large areas, by turning it off, before believing the counts.*
+- **A check in the frame walk runs forty times a step** (order 81): the band's check, at every screen every third step, cost more
+  than the walk itself and put the suite 16 s over origin/main's. Timed with each check turned off in turn, the cost was in what is
+  cheap once and dear forty times: every coin of the level tried against every piece, the map's tiles scanned afresh, the carriers
+  placed again for each screen. Worked out once a map or once a step, and only for what is on the screen, the band's answers came
+  the same at about a seventh of the cost. *Time a walk's check on its own before adding it to every screen.*
 
 ## What worked and should be kept
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 12 December 2026: order 80 (the score, completed: round B's second half) reviewed, merged and live (PR #227).
+As of 12 December 2026: order 81 (depth: round C's first half) reviewed, merged and live (PR #242).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -8,16 +8,17 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 | | |
 |---|---|
-| Date | 11 December 2026 |
-| Last live | Order 80, the score completed, PR #227 (reviewed and merged in the night to 12 December); before it orders 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 80, the score completed (branch `the-score`) |
+| Date | 12 December 2026 |
+| Last live | Order 81, depth, PR #242 (reviewed and merged on 12 December); before it orders 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | None |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 68 % used when order 80 was reviewed in the night to 12 December (no new round until the reset) (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 4 % used when order 81 was reviewed on 12 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 81 (depth: a near foreground in every level, more layers and a filled upright sky, vertical parallax; round C's first half) is written and starts after the weekly reset on 12 December at 11:00.
+Order 82 (a colour script, and a sky for each place: round C's second half (G33, G68), with the upright sky after dark (#243) and
+three of order 81's loose ends (#246, #244, #247)) is written and given to an implementer on the branch `colour-script`.
 
 ## Next
 
@@ -28,8 +29,9 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   with a phone can judge
 - Round B, the score: done by orders 79 (PR #215) and 80 (PR #227); what it leaves is Lars's ear (#226 and order 80's issue) and the
   last 3 LU of loudness
-- Round C, depth: order 81 (a near foreground in every level (G41), more layers and a filled upright sky (G42), vertical parallax
-  (G43)), then order 82 (a colour script and a sky of its own for each day level (G33, G68))
+- Round C, depth: order 81 (PR #242: a near band in every level (G41), a mid-ground and six layers, the upright day sky filled (G42),
+  vertical parallax (G43)); then order 82 (a colour script and a sky of its own for each day level (G33, G68), the upright sky after
+  dark (#243)); what order 81 left is GitHub issues #243 to #250, #250 for Lars's phone
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

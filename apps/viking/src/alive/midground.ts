@@ -1,0 +1,357 @@
+import { ctx, layerOrigin, mix, seeded, view } from "@larshansen/pixelkit/paint";
+import { WHITE } from "@larshansen/pixelkit/palette";
+import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
+import { openAt, streetAt, type Grounded } from "./rise";
+
+// The mid-ground (order 81, G42, ADR 0063): a row of buildings, trees, ships and towers between the near layer (0.4) and the street,
+// on a canvas of its own at `MID` of the camera's speed, so the picture has a step between the near hills and the lane. Each level
+// says what stands in it (`Art.midground`, data in its own file; Langkaia's, the first script's level, here). Its pieces stand on the
+// street's line (`alive/rise.ts`) a little behind it, on a bank of land run down under them, so a view that stands above the street
+// (the layer then moves down less than the ground, ADR 0063's vertical share) shows the land they stand on, never a gap. Hazed
+// toward the air between the near layer and the street (`midHaze`), with its windows lit after dusk as the far pieces' are. Each
+// piece is painted once and copied (ADR 0036).
+
+/** How fast it goes, as a share of the camera's speed. */
+export const MID = 0.6;
+/** How far a piece's foot runs down under it into the bank (art pixels), so it stands in it, not on its rim. */
+const PLINTH = 3;
+
+export type MidKind = "house" | "block" | "church" | "tree" | "spruce" | "birch" | "ship" | "crane" | "warehouse" | "cabin" | "tower" | "wall" | "hedge" | "tent" | "pillar";
+
+export interface Midground {
+  kinds: readonly MidKind[];
+  /** Its own random numbers: the same row every visit. */
+  seed: number;
+  /** The mean gap between pieces (art pixels of the layer): 60 unless said. */
+  gap?: number;
+  /** Snow on roofs and boughs. */
+  snow?: boolean;
+  /** The walls its houses are painted in (Oslo's ochre, brick, cream and pale grey unless said). */
+  walls?: readonly string[];
+  /** How far under the street's line its feet stand (art pixels): 4 unless said. */
+  sink?: number;
+  /** Where along the level (world x, art pixels) it stands, when not all of it: a tunnel has none. */
+  spans?: readonly (readonly [number, number])[];
+  /** The colour of the bank it stands on (the level's ground's top where it starts unless said). */
+  bank?: string;
+}
+
+/** Langkaia's (the first script's level, so its mid-ground is here, in feel's file): warehouses and ships along the quays. */
+export const LANGKAIA_MID: Midground = { kinds: ["warehouse", "ship", "crane", "warehouse", "ship"], seed: 41, gap: 70 };
+
+/** The mid-ground's haze in a level: between the near layer's and the street's, none where the level has none. */
+export const midHaze = (near: number) => near * 0.6;
+
+const WALLS = ["#c2a46a", "#a46a5c", "#d8cbb0", "#9aa7ad", "#b48a68"];
+const ROOF = "#4a4446";
+const GLASS = "#3b4d5c";
+const LEAF = ["#4a5f48", "#5b7354", "#71876a"];
+const NEEDLE = ["#33473d", "#40574b", "#536a5d"];
+const STONE = ["#8d8a80", "#a29f94", "#6f6c65"];
+const SNOW = "#e4ebf1";
+const HULL = ["#2f3b4a", "#7a2f2a", "#24303b"];
+
+/** Each kind's size range (width, height) in art pixels. */
+const SIZE: Record<MidKind, { w: [number, number]; h: [number, number] }> = {
+  house: { w: [18, 28], h: [24, 34] },
+  block: { w: [24, 34], h: [34, 48] },
+  church: { w: [20, 26], h: [44, 58] },
+  tree: { w: [16, 24], h: [22, 32] },
+  spruce: { w: [12, 18], h: [24, 38] },
+  birch: { w: [12, 16], h: [24, 34] },
+  ship: { w: [40, 60], h: [22, 30] },
+  crane: { w: [28, 36], h: [44, 56] },
+  warehouse: { w: [34, 48], h: [18, 24] },
+  cabin: { w: [16, 22], h: [12, 16] },
+  tower: { w: [14, 18], h: [32, 42] },
+  wall: { w: [30, 42], h: [14, 18] },
+  hedge: { w: [20, 32], h: [6, 9] },
+  tent: { w: [20, 28], h: [14, 18] },
+  pillar: { w: [8, 12], h: [70, 90] }
+};
+
+export interface MidPiece {
+  /** Its left, in the layer's own pixels. */
+  x: number;
+  kind: MidKind;
+  w: number;
+  h: number;
+  v: number;
+}
+
+const ROWS = new Map<string, MidPiece[]>();
+
+/** The row's pieces along a level `width` art pixels wide, made once. */
+export function midPieces(id: string, m: Midground, width: number): MidPiece[] {
+  const key = `${id} ${width}`;
+  let list = ROWS.get(key);
+  if (list) return list;
+  const r = seeded(m.seed * 104729 + 7);
+  const gap = m.gap ?? 60;
+  list = [];
+  for (let x = -400 + Math.floor(r() * gap); x < width * MID + 400; ) {
+    const kind = m.kinds[Math.floor(r() * m.kinds.length)];
+    const s = SIZE[kind];
+    const w = Math.round(s.w[0] + r() * (s.w[1] - s.w[0]));
+    const h = Math.round(s.h[0] + r() * (s.h[1] - s.h[0]));
+    list.push({ x, kind, w, h, v: Math.floor(r() * 1000) });
+    x += w + Math.round(gap * (0.3 + r() * 1.2));
+  }
+  ROWS.set(key, list);
+  return list;
+}
+
+/** A piece as painted: its shape over a plinth `PLINTH` deep, in its own tones. */
+export function midPiece(p: MidPiece, m: Midground): Far {
+  const snow = !!m.snow;
+  const walls = m.walls ?? WALLS;
+  return farPiece(`mid ${p.kind} ${p.w}x${p.h} ${p.v} ${snow ? "s" : ""} ${walls.join(",")}`, p.w, p.h + PLINTH, (b) => {
+    const r = seeded(p.v * 13 + p.w * 7 + p.h);
+    const wall = walls[p.v % walls.length];
+    // Its foot, sunk into the bank: a house's wall and a tower's stone go on down; a tree's trunk is in the bank.
+    if (p.kind !== "tree" && p.kind !== "spruce" && p.kind !== "birch" && p.kind !== "hedge" && p.kind !== "ship") b.fill(0, p.w, 1, PLINTH, darker(p.kind === "tower" || p.kind === "wall" ? STONE[2] : wall, 0.45));
+    paintKind(b, p.kind, p.w, p.h, PLINTH, wall, snow, r);
+  });
+}
+
+/** Windows in rows and columns over a face from `from` to `to` (rows up from the piece's foot `f`). */
+function windows(b: Brush, x0: number, x1: number, f: number, from: number, to: number, step: number, wall: string) {
+  for (let u = from; u + 2 <= to; u += step)
+    for (let x = x0; x + 2 <= x1; x += 4) {
+      b.fill(x - 1, 4, f + u - 1, f + u - 1, darker(wall, 0.12));
+      b.pane(x, 2, f + u, f + u + 2, GLASS);
+    }
+}
+
+function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wall: string, snow: boolean, r: () => number) {
+  const top = f + h;
+  switch (kind) {
+    case "house": {
+      // A town house: its wall, a pitched roof, windows in rows, a door.
+      const roof = Math.max(5, Math.round(h * 0.25));
+      b.block(0, w, f + 1, top - roof, wall);
+      for (let k = 0; k < roof; k++) b.fill(k, w - 2 * k, top - roof + k + 1, top - roof + k + 1, k === roof - 1 || snow ? (snow ? SNOW : lighter(ROOF, 0.15)) : ROOF);
+      windows(b, 3, w - 2, f, 4, h - roof - 2, 6, wall);
+      b.fill(Math.floor(w / 2) - 1, 3, f + 1, f + 4, darker(wall, 0.5));
+      return;
+    }
+    case "block": {
+      // A block of flats: a flat roof with its edge, windows in a grid, a stair's window running up it.
+      b.block(0, w, f + 1, top - 1, wall);
+      b.fill(0, w, top, top, snow ? SNOW : darker(wall, 0.35));
+      windows(b, 3, w - 2, f, 4, h - 3, 5, wall);
+      return;
+    }
+    case "church": {
+      // A church: its nave, a tower and a spire, a round window.
+      const nave = Math.round(h * 0.38);
+      const tw = Math.max(6, Math.round(w * 0.35));
+      const tx = Math.round((w - tw) / 2);
+      const tt = Math.round(h * 0.7);
+      b.block(0, w, f + 1, f + nave, wall);
+      for (let k = 0; k < 4; k++) b.fill(k, w - 2 * k, f + nave + k + 1, f + nave + k + 1, k === 3 && snow ? SNOW : ROOF);
+      b.block(tx, tw, f + 1, f + tt, wall);
+      const spire = h - tt;
+      for (let k = 0; k < spire; k++) {
+        const half = Math.max(0, Math.round((tw / 2) * (1 - k / spire)));
+        b.fill(tx + Math.floor(tw / 2) - half, Math.max(1, half * 2), f + tt + k + 1, f + tt + k + 1, k % 5 === 0 ? lighter("#5a7a6a", 0.1) : "#5a7a6a");
+      }
+      b.pane(tx + Math.floor(tw / 2) - 1, 2, f + tt - 6, f + tt - 3, GLASS);
+      return;
+    }
+    case "tree":
+    case "birch": {
+      // A broad-leafed tree (or a birch, its trunk white): its crown in clumps, lit on its upper left.
+      const birch = kind === "birch";
+      const trunk = Math.round(h * 0.35);
+      const cx = Math.floor(w / 2);
+      b.fill(cx - 1, 2, f + 1, f + trunk + 2, birch ? "#d9d6cc" : "#4a3a2e");
+      if (birch) for (let u = 2; u < trunk; u += 3) b.dot(cx - (u % 2), f + u, "#3a3632");
+      const cy = f + trunk + (h - trunk) / 2;
+      const rx = w / 2;
+      const ry = (h - trunk) / 2;
+      const leaf = birch ? ["#5f7d45", "#7c9a52", "#98b366"] : LEAF;
+      for (let u = f + trunk - 1; u <= top; u++)
+        for (let x = 0; x < w; x++) {
+          const d = ((x - cx) / rx) ** 2 + ((u - cy) / ry) ** 2;
+          const edge = 0.85 + 0.25 * Math.sin(x * 1.7 + u * 1.3 + r());
+          if (d > edge) continue;
+          const lit = x - cx + (u - cy) * 1.2;
+          b.dot(x, u, snow && u > cy + ry * 0.4 && d > 0.4 ? SNOW : lit > rx * 0.3 ? leaf[2] : lit > -rx * 0.4 ? leaf[1] : leaf[0]);
+        }
+      return;
+    }
+    case "spruce": {
+      // A spruce: tiers of boughs narrowing to its tip, snow on each tier where it has snow.
+      const cx = Math.floor(w / 2);
+      b.fill(cx, 1, f + 1, f + 4, "#3a2e26");
+      const tiers = 4 + (h > 30 ? 1 : 0);
+      for (let u = f + 3; u <= top; u++) {
+        const k = (u - f - 3) / (h - 3);
+        const tier = ((u - f - 3) % Math.max(3, Math.round((h - 3) / tiers))) / Math.max(3, Math.round((h - 3) / tiers));
+        const half = Math.max(0, Math.round((w / 2) * (1 - k) * (0.65 + 0.35 * (1 - tier))));
+        b.fill(cx - half, half * 2 + 1, u, u, NEEDLE[1]);
+        b.dot(cx - half, u, NEEDLE[2]);
+        b.dot(cx + half, u, NEEDLE[0]);
+        if (snow && tier > 0.75 && half > 1) b.fill(cx - half + 1, half, u, u, SNOW);
+      }
+      return;
+    }
+    case "ship": {
+      // A ship at the quay: its hull and its waterline, a house on deck with portholes, a funnel or a mast.
+      const hull = Math.round(h * 0.32);
+      const colour = HULL[Math.floor(r() * 3)];
+      for (let u = 1; u <= hull; u++) {
+        const inset = Math.max(0, Math.round((hull - u) * 0.6 - 1));
+        b.fill(inset, w - inset * 2 + (u > hull - 2 ? 2 : 0) - 1, f + u, f + u, u === hull ? lighter(colour, 0.25) : colour);
+      }
+      b.fill(0, w, f + 2, f + 2, mix(colour, WHITE, 0.6));
+      const hx = Math.round(w * 0.3);
+      const hw = Math.round(w * 0.45);
+      const hh = Math.round(h * 0.28);
+      b.block(hx, hw, f + hull + 1, f + hull + hh, "#dcdcd4");
+      for (let x = hx + 2; x + 2 < hx + hw; x += 4) b.pane(x, 2, f + hull + hh - 3, f + hull + hh - 2, GLASS);
+      if (r() < 0.5) b.block(hx + hw - 6, 4, f + hull + hh + 1, top - 2, "#b0473a");
+      else {
+        b.fill(Math.round(w * 0.2), 1, f + hull + 1, top, "#3b3b3b");
+        b.fill(Math.round(w * 0.2) - 4, 9, top - 6, top - 6, "#3b3b3b");
+      }
+      return;
+    }
+    case "crane": {
+      // A harbour crane: its legs, its cab and its jib reaching out over the water, its lattice in dark steel.
+      const steel = "#5b6670";
+      const legs = Math.round(h * 0.5);
+      b.fill(2, 2, f + 1, f + legs, steel);
+      b.fill(w - 12, 2, f + 1, f + legs, steel);
+      for (let u = 2; u < legs; u += 4) b.fill(3, w - 14, f + u, f + u, darker(steel, 0.2));
+      b.block(Math.round(w / 2) - 6, 9, f + legs + 1, f + legs + 8, "#c9a03a");
+      for (let x = 0; x < w; x++) {
+        const u = f + legs + 9 + Math.round((x / w) * 4);
+        b.dot(x, u, steel);
+        if (x % 3 === 0) b.dot(x, u + 1, steel);
+      }
+      b.fill(w - 3, 1, f + legs + 2, f + legs + 12, darker(steel, 0.3));
+      return;
+    }
+    case "warehouse": {
+      // A warehouse on the quay: a long wall, a low pitched roof, wide doors and a row of small windows.
+      const roof = Math.max(4, Math.round(h * 0.28));
+      b.block(0, w, f + 1, top - roof, wall);
+      for (let k = 0; k < roof; k++) b.fill(Math.round(k * 1.5), w - Math.round(k * 3), top - roof + k + 1, top - roof + k + 1, snow && k === roof - 1 ? SNOW : k === roof - 1 ? lighter(ROOF, 0.2) : ROOF);
+      for (let x = 4; x + 8 < w; x += 13) b.fill(x, 7, f + 1, f + 9, darker(wall, 0.4));
+      windows(b, 3, w - 2, f, h - roof - 4, h - roof - 1, 8, wall);
+      return;
+    }
+    case "cabin": {
+      // A red cabin with white corners, a turf or snow roof, a window.
+      const red = "#8a3b2f";
+      const roof = 4;
+      b.block(0, w, f + 1, top - roof, red);
+      b.fill(0, 1, f + 1, top - roof, "#e6e0d2");
+      b.fill(w - 1, 1, f + 1, top - roof, "#e6e0d2");
+      for (let k = 0; k < roof; k++) b.fill(k - 1, w - 2 * k + 2, top - roof + k + 1, top - roof + k + 1, snow ? SNOW : k === roof - 1 ? "#6b7f4a" : "#4f5f3a");
+      b.pane(Math.round(w / 2) - 2, 3, f + 4, f + 6, GLASS);
+      return;
+    }
+    case "tower": {
+      // A fortress tower: stone in courses, a slit window or two, a cone of a roof.
+      const roof = Math.round(h * 0.3);
+      for (let u = 1; u <= h - roof; u++) b.fill(0, w, f + u, f + u, u % 3 === 0 ? STONE[2] : (u >> 1) % 2 ? STONE[0] : STONE[1]);
+      b.fill(0, 1, f + 1, top - roof, lighter(STONE[1], 0.2));
+      for (let u = 6; u < h - roof - 4; u += 9) b.pane(Math.floor(w / 2), 1, f + u, f + u + 3, GLASS);
+      for (let k = 0; k < roof; k++) {
+        const half = Math.max(0, Math.round((w / 2 + 1) * (1 - k / roof)));
+        b.fill(Math.floor(w / 2) - half, half * 2, top - roof + k + 1, top - roof + k + 1, snow && k < 2 ? SNOW : "#4e6a5e");
+      }
+      return;
+    }
+    case "wall": {
+      // A stretch of fortress wall: stone in courses and its battlements.
+      for (let u = 1; u <= h - 3; u++) b.fill(0, w, f + u, f + u, u % 3 === 0 ? STONE[2] : (u + 1) % 4 ? STONE[0] : STONE[1]);
+      for (let x = 0; x < w; x += 5) b.fill(x, 3, top - 2, top, snow ? SNOW : STONE[1]);
+      return;
+    }
+    case "hedge": {
+      // A clipped hedge: its flat top lit, its face in leaf.
+      b.fill(0, w, f + 1, top - 1, LEAF[0]);
+      for (let x = 0; x < w; x++) if ((x * 7) % 5 < 2) b.dot(x, top - 2, LEAF[1]);
+      b.fill(0, w, top, top, snow ? SNOW : LEAF[2]);
+      return;
+    }
+    case "pillar": {
+      // A station's pillar, tiled: pale tiles in courses with their joints, a dark band at a man's height, a lamp's glow under its head.
+      const tile = wall;
+      for (let u = 1; u <= h; u++) b.fill(0, w, f + u, f + u, u % 4 === 0 ? darker(tile, 0.18) : tile);
+      for (let u = 1; u <= h; u += 8) for (let x = (u >> 3) % 2 ? 2 : 0; x < w; x += 4) b.dot(x, f + u, darker(tile, 0.18));
+      b.fill(0, 1, f + 1, f + h, lighter(tile, 0.2));
+      b.fill(w - 1, 1, f + 1, f + h, darker(tile, 0.25));
+      b.fill(0, w, f + 14, f + 17, "#3b4a5a");
+      b.pane(1, w - 2, f + h - 6, f + h - 5, "#f2e3a8");
+      return;
+    }
+    case "tent": {
+      // A festival tent: its peaked roof in stripes, its open front dark.
+      const roof = Math.round(h * 0.45);
+      b.block(1, w - 2, f + 1, top - roof, "#e9e4d8");
+      b.fill(4, w - 8, f + 1, f + Math.round((h - roof) * 0.8), "#2f2a33");
+      for (let k = 0; k < roof; k++) {
+        const half = Math.round((w / 2) * (1 - k / roof));
+        b.fill(Math.floor(w / 2) - half, half * 2, top - roof + k + 1, top - roof + k + 1, k % 2 ? "#b4433e" : "#e9e4d8");
+      }
+      return;
+    }
+  }
+}
+
+/**
+ * The bank the row stands on: the land between the street and what is far, from the street's line (`alive/rise.ts`, `sink` under it)
+ * down past the view's foot, in the level's own ground drawn toward its shade, a lighter rim along its top. It is what shows under the
+ * row when the view stands above the street and the row rises less than the ground (ADR 0063), so no piece stands on air. Drawn in
+ * runs of one height: the line is smooth, so a view is a few dozen rectangles.
+ */
+function bank(map: TileMap, def: Grounded, sink: number, ground: string) {
+  const g = ctx();
+  // Quiet, as what is behind the lane is (`render/palette.test.ts`): the ground's colour shaded and drawn toward a grey.
+  const body = mix(darker(ground, 0.3), "#7d8184", 0.45);
+  const rim = mix(ground, body, 0.55);
+  // Its top in steps of the world, two pixels high and four wide (a slope of the street's line drawn pixel by pixel cost Rådhuset's
+  // heaviest frame 15 % more rectangles); of the world, not of the screen, so the steps do not crawl as the view moves.
+  const STEP = 4;
+  const top = (x: number) => 2 * Math.round((streetAt(map, def, view.camX + x + STEP / 2) + sink) / 2) - view.camY;
+  // Over a pit with nothing at its foot it leaves the view open, as it was (a bank there read as ground).
+  const pit = (x: number) => openAt(map, def, view.camX + x + STEP / 2);
+  for (let x = -(((view.camX % STEP) + STEP) % STEP); x < view.w; ) {
+    const y = top(x);
+    const open = pit(x);
+    let n = STEP;
+    while (x + n < view.w && top(x + n) === y && pit(x + n) === open) n += STEP;
+    if (y < view.h && !open) {
+      g.fillStyle = rim;
+      g.fillRect(x, y, n, 1);
+      g.fillStyle = body;
+      g.fillRect(x, y + 1, n, view.h - y);
+    }
+    x += n;
+  }
+}
+
+/** Draws the mid-ground in its pass, the canvas being the page's `MID` depth: its bank, then each piece shown, standing on the street's line. */
+export function drawMidground(def: Grounded & { id: string }, m: Midground, map: TileMap, ground: string) {
+  const id = def.id;
+  const o = Math.floor(layerOrigin(MID));
+  const sink = m.sink ?? 4;
+  if (!m.spans) bank(map, def, sink, m.bank ?? ground);
+  for (const p of midPieces(id, m, map.width)) {
+    const x = p.x - o;
+    if (x + p.w < 0) continue;
+    if (x > view.w) break;
+    // Where the street is behind it: the world under its middle, as the street's canvas has it now.
+    const wx = view.camX + x + p.w / 2;
+    if (m.spans && !m.spans.some(([a, b]) => wx >= a && wx < b)) continue;
+    // None over a pit with nothing at its foot: it would stand on nothing there.
+    if (openAt(map, def, wx - p.w / 2) || openAt(map, def, wx) || openAt(map, def, wx + p.w / 2)) continue;
+    drawFar(midPiece(p, m), x, Math.round(streetAt(map, def, wx)) + sink + PLINTH);
+  }
+}

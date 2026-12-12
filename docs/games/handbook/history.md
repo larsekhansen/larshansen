@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 81: depth
+
+Order 81, depth (`orders/81-depth.md`; branch `depth`; built and reviewed on 12 December, PR #242), round C's first half (ADR 0063;
+ADR 0047 amended): a near band of dark shapes that fit each place along the foot of the view in all sixteen levels and the encore, at
+1.5 times the camera, held under the lane and off the pad by the frame walk (order 23's rule amended to name it); six depth canvases
+(0.12, 0.2, 0.4, a hazed mid-ground of houses, trees or ships at 0.6, the street, the band), 6 to 9 scroll speeds a level (were 3 to
+7); Gamlebyen a near layer; upright, three cloudlet bands and a far ridge in the day sky; each layer its own share of the vertical,
+eased toward 32 px, with a gap test at every level's camera extremes shown to fail uncapped. Measures: viking 757 tests, the kit 185;
+the run files, the maze and the front page identical; order 51's walk all 380 frames changed (the layers), what lies over a target
+green; the first script 58,157 bytes (+157); the heaviest frame's draws at most +3.9 %, an upright frame on the Pi +11 % in time; the
+suite +10.7 s. The lead moved the map's score: V5 2.5 to 3 (not the 4 proposed: nobody has scrolled it on a phone; the band frames
+little upright; the night skies are still plain).
+
+What it left: for Lars, whether it feels deep on a phone (#250); for nobody, the upright sky at night and twilight (#243, taken by order
+82), band pieces that read as dark blocks (#244), the band far below the lane upright (#245), a mid-ground house by Østensjøvannet's
+ledge marker (#246), Holmenkollen's stripe under the ridge (#247), the upright frame's cost (#248), the gap test's three cameras (#249).
+
 ## Order 80: the score, completed
 
 Order 80, the score completed (`orders/80-the-score-completed.md`; branch `the-score`; built in the night of 11 to 12 December, reviewed

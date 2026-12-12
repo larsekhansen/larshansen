@@ -12,6 +12,10 @@ import { drawTiles, drawWater } from "./tiles";
 // The textured set (order 26) draws the tiles, as it does in the page once feel's file has come.
 import "../alive/ground";
 import "../alive/props";
+import { drawProp } from "../alive/ground";
+import { LANGKAIA_BAND, bandLayout, bandPiece, bandTones } from "../alive/band";
+import { LANGKAIA_MID, drawMidground, midHaze } from "../alive/midground";
+import { airOf } from "./haze";
 
 // For the tests only (order 18, ADR 0039), never imported by the page: what a level paints as fields,
 // the colours that cover its ground, walls, sky, water and far layers. Each level is drawn (sky, far
@@ -121,6 +125,10 @@ export interface Painted {
   ground: Map<string, number>;
   /** What moves and is used (carriers, ledges on a beat, cannons, drums, flags) and what the level draws in front. */
   things: Map<string, number>;
+  /** The mid-ground at 0.6 (order 81, `alive/midground.ts`): its bank and its row. */
+  midground: Map<string, number>;
+  /** The near band in front of the ground (order 81, `alive/band.ts`), in the day's air. */
+  band: Map<string, number>;
 }
 
 /**
@@ -131,7 +139,11 @@ export function levelPaint(def: LevelDef, phase: Phase): Painted {
   const play = newPlay(def, {});
   const map = play.map;
   const sky = skyOf(def, phase);
-  const recs = { sky: areaRecorder(), far: areaRecorder(), mid: areaRecorder(), near: areaRecorder(), lane: areaRecorder(), ground: areaRecorder(), things: areaRecorder() };
+  const recs = { sky: areaRecorder(), far: areaRecorder(), mid: areaRecorder(), near: areaRecorder(), lane: areaRecorder(), ground: areaRecorder(), things: areaRecorder(), midground: areaRecorder(), band: areaRecorder() };
+  // Order 81: the mid-ground and the band as the page draws them (Langkaia's from feel's file), the band in the phase's air.
+  const mids = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
+  const band = def.art.band ?? (def.id === "langkaia" ? LANGKAIA_BAND : undefined);
+  const tones = bandTones(airOf(def, phase));
   const was = { ...view, g: ctx() };
   Object.assign(view, { w: 320, h: 200, k: 1, reduced: true });
   const v: View = { sky, t: 0, alpha: 1, doors: new Map(), now: new Date(2026, 5, 15, 12), him: { x: 0, y: 0 }, flourish: null, facing: 1, troll: null, flags: [], enemies: [], boss: null, cleared: [], runeAt: null, grounds: null };
@@ -150,6 +162,12 @@ export function levelPaint(def: LevelDef, phase: Phase): Painted {
       art.mid?.(v);
       target(recs.near.ctx);
       art.near?.(v);
+      target(recs.midground.ctx);
+      if (mids) drawMidground(def, mids, map, art.ground(0).top);
+      target(recs.band.ctx);
+      if (band)
+        for (const q of bandLayout(def.id, band, map.width, { x: x, w: view.w, h: view.h, reduced: false }, -Infinity, -Infinity, 0).placed)
+          drawProp(bandPiece(q.piece, !!band.snow, tones), q.x + view.camX, q.y + view.camY, q.w);
       target(recs.lane.ctx);
       art.back(v);
       drawWater(map, 0);
@@ -173,7 +191,7 @@ export function levelPaint(def: LevelDef, phase: Phase): Painted {
     }
   target(was.g);
   Object.assign(view, { w: was.w, h: was.h, k: was.k, camX: was.camX, camY: was.camY, camXf: was.camXf, camYf: was.camYf, reduced: was.reduced });
-  return { sky: recs.sky.area, far: recs.far.area, mid: recs.mid.area, near: recs.near.area, lane: recs.lane.area, ground: recs.ground.area, things: recs.things.area };
+  return { sky: recs.sky.area, far: recs.far.area, mid: recs.mid.area, near: recs.near.area, lane: recs.lane.area, ground: recs.ground.area, things: recs.things.area, midground: recs.midground.area, band: recs.band.area };
 }
 
 /** Areas added together, as shares of their sum, keeping those of `share` or more. */
@@ -193,7 +211,7 @@ export function shares(maps: Map<string, number>[], share = 0): Map<string, numb
  */
 export function levelFields(def: LevelDef, phase: Phase, share = FIELD_SHARE, painted?: Painted): Map<string, number> {
   const p = painted ?? levelPaint(def, phase);
-  return shares([p.sky, p.far, p.mid, p.near, p.lane], share);
+  return shares([p.sky, p.far, p.mid, p.near, p.lane, p.midground, p.band], share);
 }
 
 /** A colour's saturation and value (HSV, 0 to 1). */
@@ -228,6 +246,8 @@ export function backdropBand(def: LevelDef, haze: readonly [number, number, numb
   [p.far, p.mid, p.near].forEach((layer, i) => {
     for (const [c, a] of layer) back.push({ ...satVal(mixRgb(parseColour(c)!.rgb, airRgb, haze[i])), w: a });
   });
+  // The mid-ground (order 81) behind the lane too, at its own haze.
+  for (const [c, a] of p.midground) back.push({ ...satVal(mixRgb(parseColour(c)!.rgb, airRgb, midHaze(haze[2]))), w: a });
   const lane = [...p.lane].map(([c, a]) => ({ ...satVal(parseColour(c)!.rgb), w: a }));
   const stats = (xs: { s: number; v: number; w: number }[]) => ({
     s50: percentile(xs.map((a) => ({ x: a.s, w: a.w })), 0.5),

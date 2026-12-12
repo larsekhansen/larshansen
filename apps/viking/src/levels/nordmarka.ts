@@ -1096,6 +1096,10 @@ export const NORDMARKA: LevelDef = {
     { id: "maze", tile: "j", sign: "Jernhaugen", href: "#jernhaugen" }
   ],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): spruces, a birch and a cabin in the forest.
+    midground: { kinds: ["spruce", "spruce", "birch", "cabin", "spruce"], seed: 56 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): spruce boughs, stumps, ferns and mossy rocks.
+    band: { kinds: ["branch", "stump", "fern", "rock"], seed: 26 },
     far: (v) => farRidges(v),
     mid: () => midSpruces(),
     near: () => nearTrunks(),

@@ -418,6 +418,8 @@ pixels"). For anyone drawing something new:
    with bark and roots), drawn a half again larger than the street (it is nearer), in a dark tone of the level's own air,
    never over the banner (clipped out), and gone (faded in a sixth of a second) while a bubble is up or he sits, so it never
    stands over him or what he reads; its height is measured from under the page's bar, which the canvases run on up behind.
+   Since order 81 (ADR 0063) that is *what passes between him and the screen*; the near band along the foot of the view (item 12) is
+   not one of them: it never crosses the lane.
 8. **Things that live in a place** (order 24): water laps at a quay's wall in three frames (`lap`, drawn once and copied,
    through a hook in `drawWater`); a torch's or a fire basket's flame flickers in three (`flame`), an oil lamp gutters now
    and then (`lampFlicker`), all still with reduced motion; the flag the game flies is its own (the kit's is the front
@@ -490,6 +492,21 @@ pixels"). For anyone drawing something new:
      - **The salmon, stomped, goes back into the river**: its natural self drawn nose down (`levels/akerselva.ts`), nothing of its dive
        drawn under its water's top (`under` in `alive/death.ts`; the top noted by feel's `react` when a jumper that leaps from water is
        stomped).
+
+12. **Depth in layers** (order 81, ADR 0063, `tools/review/o81/`). Every level is six layers deep, each at its own speed, and more where a
+   layer splits: the far, middle and near layers (0.12, 0.2, 0.4), a **mid-ground** (0.6: a row of the place's own buildings, trees,
+   ships or towers on a bank of land behind the street, hazed, `alive/midground.ts`), the street (1), and a **near band** (1.5: dark
+   plain shapes along the foot of the view, `alive/band.ts`). For anyone drawing a level:
+   - **Name its band and its mid-ground as data** in its `art` (`band: { kinds, seed }`, `midground: { kinds, seed }`), kinds that fit
+     the place: rocks and kelp at a quay, railings in the city, boughs in the woods, reeds at a lake. The band is a silhouette (the
+     level's air toward near-black) and sparse (half of any view at most, 30 art pixels high at most); it sinks under anything he must
+     read, so place nothing to rely on it showing. The mid-ground is quiet (the palette test holds its colours), its windows lit after
+     dusk.
+   - **Each layer moves up and down by its own share** as the view rises over the street (`(1 - f) * rise`, eased toward 32 pixels):
+     draw a far layer to stand on the street's line with some foot under it; the skirt copies its foot down where it moves, and the frame
+     walk finds any gap at a level's highest and lowest camera.
+   - **Upright the sky is never empty**: three bands of small clouds and a far ridge under the far row (`skyBand`), on top of orders 45
+     and 58's sky.
 
 ## The ground under him
 

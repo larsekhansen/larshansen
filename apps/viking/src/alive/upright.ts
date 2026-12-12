@@ -55,6 +55,13 @@ export interface Weather {
   near?: number;
   /** Where a level's near clouds stand and which shapes they take, so no two levels share one sky (order 58). */
   seed?: number;
+  /**
+   * Order 81 (G42): the far skyline lifted into the tall sky, a range of hills farther than the far layer's, pale with the air, its foot
+   * behind the far view (none with 0; the hills' shape by the seed). On unless a level says no.
+   */
+  ridge?: number;
+  /** Order 81 (G42): bands of small clouds between the high streaks and the far row, each at its own speed: how many (3 unless said; at night faint). */
+  bands?: number;
 }
 
 /** Where the sky band runs: from the top of the canvas to the row of his eyes, less a margin. */
@@ -220,6 +227,49 @@ function trail(phase: Phase): Piece {
   });
 }
 
+/**
+ * The far ridge (order 81): a range of hills as wide as `RIDGE_W`, its two ends meeting so it runs on without a seam, `h` high at most;
+ * its body in one tone, a lighter rim along its crest where the sky's light falls, and its foot run down `RIDGE_FOOT` under it.
+ */
+const RIDGE_W = 480;
+const RIDGE_FOOT = 112;
+function ridge(phase: Phase, air: string, k: number, h: number): Piece {
+  const body = ridgeColour(phase, air);
+  // Its crest lit by the sky: by day toward white, at evening toward the clouds' violet light (toward the low sun's orange it came within
+  // 9 of the coins' copper), after dark toward the horizon's glow.
+  const rim = mix(body, phase === "day" ? WHITE : phase === "evening" ? "#c9a0a8" : LOW[phase], 0.25);
+  const r = seeded(401 + k * 19);
+  const waves = [0, 1, 2, 3].map((i) => ({ n: [2, 3, 5, 9][i], a: [0.45, 0.28, 0.17, 0.1][i], p: r() * Math.PI * 2 }));
+  const crest = (x: number) => {
+    let y = 0;
+    for (const w of waves) y += w.a * (0.5 + 0.5 * Math.sin((x / RIDGE_W) * Math.PI * 2 * w.n + w.p));
+    return Math.round(h - y * h);
+  };
+  return custom(`sky ridge ${phase} ${air} ${k} ${h}`, RIDGE_W, h + RIDGE_FOOT, (x, y) => {
+    const c = crest(x);
+    if (y < c) return null;
+    return y === c || (y === c + 1 && crest(x - 1) > c) ? rim : body;
+  });
+}
+/** The ridge's tone: the sky low down drawn a little toward the game's dark, so it reads as land far off in the air. */
+function ridgeColour(phase: Phase, air: string) {
+  return phase === "day" ? mix(air, "#5d7590", 0.32) : phase === "evening" ? mix(air, "#3a2f55", 0.45) : phase === "twilight" ? mix(air, "#1a2245", 0.5) : mix(air, "#03050d", 0.5);
+}
+
+/** A cloudlet of a band (order 81): 10 to 21 pixels wide, a flat foot, a rounded top lit, its foot a shade toward the horizon's air. */
+function cloudlet(phase: Phase, k: number): Piece {
+  const w = 10 + ((k * 5) % 12);
+  const h = 3 + (k % 2);
+  const lit = mix(farColour(phase), TOP[phase], 0.18);
+  const foot = mix(lit, LOW[phase], 0.4);
+  return custom(`sky cloudlet ${phase} ${k}`, w, h, (x, y) => {
+    const mid = (w - 1) / 2;
+    if (y === 0 && Math.abs(x - mid) > w * 0.3) return null;
+    if (y > 0 && (x === 0 || x === w - 1) && y < h - 1) return null;
+    return y === h - 1 ? foot : lit;
+  });
+}
+
 // --- The sky band ------------------------------------------------------------------------------------------------------
 
 /** What the level's tall sky holds over the far view, on an upright screen, under the bar's `top` rows; `w` says what (`Weather`). */
@@ -279,6 +329,24 @@ export function skyBand(v: View, w: Weather, top: number) {
       g.fillRect(bx - 1, by - 1 + ((flap + i) % 2), 1, 1);
       g.fillRect(bx + 1, by - 1 + ((flap + i) % 2), 1, 1);
     }
+  }
+  // Order 81: bands of cloudlets between the streaks and the far row, each at its own speed, the lower slower and smaller.
+  for (let b = 0; b < (w.bands ?? 3); b++) {
+    const y0 = Math.round(top + span * (0.36 + b * 0.13));
+    const f = 0.05 - b * 0.01;
+    for (let i = 0; i < 5; i++) {
+      const k = (w.seed ?? 0) * 3 + b * 7 + i;
+      put(cloudlet(phase, k), across(17 + i * 61 + b * 29 + ((k * 31) % 23), f, t, 0.006 - b * 0.0015, 22), y0 + ((k * 13) % 11) - 5, 22);
+    }
+  }
+  // Order 81: the far skyline lifted into the sky, its foot behind the far view (which stands round him, `FAR_VIEW_H`).
+  if (w.ridge !== 0) {
+    const hh = 26 + (((w.seed ?? 0) * 7) % 12);
+    const p = ridge(phase, w.air ?? LOW[phase], w.seed ?? 0, hh);
+    const o = Math.floor(view.camXf * 0.06);
+    const x = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
+    const y = eye - 56 - hh;
+    for (let k = x; k < view.w; k += RIDGE_W) put(p, k, y, RIDGE_W);
   }
   // Small far clouds low over the horizon, smaller and paler the nearer it.
   for (let k = 0; k < (w.far ?? 0); k++) {

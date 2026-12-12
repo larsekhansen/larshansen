@@ -19,6 +19,9 @@ import { barModel, cardModel, mazeBarModel, type BarState } from "../render/barm
 import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
 import { widest } from "../render/widest";
 import { clearOfHim, panelPlaces, placePanel, roomOf, type Kept, type Screen } from "../render/talk";
+import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, type Band } from "../alive/band";
+import { soften, streetAt } from "../alive/rise";
+import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 
 // The walk of `game/frame.test.ts` (orders 21 to 65; what it holds is said there), in a module of its own since order 65 so each level's
 // walk runs in a worker (`game/frame.worker.ts`), four side by side. On the suite's thread, after the reduced-motion test, the same walk
@@ -315,6 +318,64 @@ function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }):
   return frame({ x: 0, y: 0 }, focus, bounds, v, 1000 / 60, true, { buttons: buttons(s, p), unit: s.unit, him: b, facing: b.facing, vy: 0 });
 }
 
+/**
+ * Order 81 (ADR 0063): the near band at this screen and step, where the page puts it (with the view at rest, its highest), against
+ * what he must read: no piece of it over him, an enemy still up, a pickup still there, the rune or the bracteate; and none over the
+ * room it keeps (under his feet's line and the lowest top on the screen). A piece is its whole rectangle here, the clear pixels too.
+ */
+function bandFaults(s: Shot, p: Play, band: Band): string[] {
+  const v = s.view;
+  const cam = s.cam!;
+  const feet = p.body.y + PLAYER.h - cam.y;
+  const low = Math.max(lowestTop(p.map, cam.x, cam.y, v.w, v.h, groundTop(p, cam.x, cam.y, v.w, v.h)), readFoot(p, cam.x, cam.y, v.w, v.h) + 2);
+  const { placed } = bandLayout(p.def.id, band, p.map.width, { x: cam.x, w: v.w, h: v.h, reduced: false }, feet, low, 0);
+  const out: string[] = [];
+  const room = Math.max(feet + BAND_CLEAR, low);
+  // What he must read that is on the screen (only there can a piece lie over it).
+  const boxes: [string, { x: number; y: number; w: number; h: number }][] = [];
+  const add = (what: string, b: { x: number; y: number; w: number; h: number }) => {
+    if (b.x + b.w > cam.x && b.x < cam.x + v.w && b.y + b.h > cam.y && b.y < cam.y + v.h) boxes.push([what, b]);
+  };
+  add("him", { x: p.body.x, y: p.body.y, w: PLAYER.w, h: PLAYER.h });
+  for (const e of p.enemies) if (e.alive) add("an enemy", e);
+  for (const k of p.skilling) if (k.at === null) add("a skilling", k.box);
+  if (p.rune && p.runeAt === null) add("the rune", p.rune);
+  if (p.bracteate && p.bracteateAt === null) add("the bracteate", p.bracteate);
+  if (p.cheese && p.cheese.at === null) add("the cheese", p.cheese.box);
+  for (const q of placed) {
+    if (q.y < room - 1e-9) out.push(`a ${q.piece.kind} at ${q.y} over the room it keeps (${room})`);
+    for (const [what, b] of boxes) {
+      const x = b.x - cam.x;
+      const y = b.y - cam.y;
+      // Where both are on the screen.
+      const x0 = Math.max(x, q.x, 0);
+      const x1 = Math.min(x + b.w, q.x + q.w, v.w);
+      const y0 = Math.max(y, q.y, 0);
+      const y1 = Math.min(y + b.h, q.y + q.h, v.h);
+      if (x1 > x0 && y1 > y0) out.push(`a ${q.piece.kind} over ${what} (at ${Math.round(b.x)}, ${Math.round(b.y)})`);
+    }
+  }
+  return out;
+}
+
+/**
+ * Order 81 (ADR 0063): how far the view stands above where it rests for him on the street, as the page has it (`rise` in feel's file):
+ * the camera against where the same camera puts him standing on the street's line (`alive/rise.ts`), with room for the buttons.
+ */
+function riseOf(s: Shot, p: Play): number {
+  const v = s.view;
+  const at = s.cam!;
+  const b = p.body;
+  const fx = b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0);
+  const rf = { x: fx, y: streetAt(p.map, p.def, fx) - PLAYER.h / 2, facing: b.facing };
+  const floor = p.def.floor?.(fx) ?? p.map.height;
+  const rb = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(rf.y + v.h / 3)) : floor, top: s.bar };
+  return soften(frame(at, rf, rb, v, 0, true, { buttons: buttons(s, p), unit: s.unit, him: { x: b.x, y: rf.y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y - at.y);
+}
+
+/** The screens the layers' share of the vertical is checked at (order 81): a phone upright and on its side. */
+const DEPTH_AT = new Set(["390x844@3", "844x390@3"]);
+
 /** What one level's walk found: whether the route got to its end, and each kind of fault (none wanted). */
 export interface Walked {
   id: string;
@@ -325,6 +386,12 @@ export interface Walked {
   talk: string[];
   /** Screens on which the camera rose too far for the buttons, or jolted. */
   lifts: string[];
+  /** Where the near band (order 81) lay over something he must read, or over its room. */
+  band: string[];
+  /** Where a layer's share of the vertical (order 81) opened a hole the view had not had, at the camera's highest and lowest. */
+  gaps: string[];
+  /** The camera's highest and lowest, and how far it rose over the street at most, at those screens (for the record). */
+  depth: string[];
 }
 
 /**
@@ -370,12 +437,34 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const panelShots = id === "encore" && !snappy ? all.filter((s) => PANEL_AT.has(s.name.split(" ")[0])) : [];
   const panels = new Map<string, PanelWatch>();
   const talk: string[] = [];
+  // The near band (order 81), on the classic walk; and the camera's highest and lowest at two screens, and where it rose most.
+  const band = snappy ? undefined : def.art.band ?? (id === "langkaia" ? LANGKAIA_BAND : undefined);
+  const extremes = new Map<string, { s: Shot; high: Camera; low: Camera; most: Camera }>();
+  const bands: string[] = [];
   for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
     const k = pilot(p);
     if (!k) break;
     const ev = stepPlay(p, k);
+    const banded = band && n % 3 === 0;
+    // Views of one size at one camera find the same (the notched and the plain often stand alike): once a step each.
+    const met = new Map<string, string[]>();
     for (const s of all) {
       const r = look(s, p);
+      if (!snappy && DEPTH_AT.has(s.name) && n % 2 === 0) {
+        const rise = riseOf(s, p);
+        const c: Camera = { x: s.cam!.x, y: s.cam!.y, rise, him: { x: p.body.x + PLAYER.w / 2, y: p.body.y + PLAYER.h / 2 } };
+        const e = extremes.get(s.name) ?? { s, high: c, low: c, most: c };
+        if (c.y < e.high.y) e.high = c;
+        if (c.y > e.low.y) e.low = c;
+        if (Math.abs(c.rise) > Math.abs(e.most.rise)) e.most = c;
+        extremes.set(s.name, e);
+      }
+      if (banded && bands.length < 8) {
+        const key = `${s.cam!.x} ${s.cam!.y} ${s.view.w} ${s.view.h}`;
+        let found = met.get(key);
+        if (!found) met.set(key, (found = bandFaults(s, p, band)));
+        for (const f of found) if (bands.length < 8 && !bands.some((b) => b.endsWith(f))) bands.push(`${s.name}, step ${n}: ${f}`);
+      }
       s.lift = Math.max(s.lift, r.lift);
       if (!r.clear && bad.length < 5) bad.push(`${s.name} at step ${n}, x ${Math.round(p.body.x)}`);
       if (banks && treeShots.has(s.name)) {
@@ -435,5 +524,20 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
     if (!(s.jolt <= 24)) lifts.push(`${s.name}: a jolt of ${s.jolt.toFixed(1)} px`);
     if (!(s.move <= 24 + 1e-9)) lifts.push(`${s.name}: a move of ${s.move.toFixed(1)} px up or down in a frame`);
   }
-  return { id, ended: id === "encore" ? p.run.state === "done" : p.runeAt !== null, bad, words: [...words], trees, talk, lifts };
+  // Order 81: at the camera's highest, its lowest and where it stood furthest from its rest, the layers' share of the vertical opens no
+  // hole the view had not had without it.
+  const gaps: string[] = [];
+  const depth: string[] = [];
+  for (const [name, e] of extremes) {
+    depth.push(`${name}: camera y ${Math.round(e.high.y)} to ${Math.round(e.low.y)}, rise ${Math.round(e.high.rise)} at the highest, ${Math.round(e.low.rise)} at the lowest, ${Math.round(e.most.rise)} at most`);
+    const done = new Set<Camera>();
+    for (const [what, c] of [["highest", e.high], ["lowest", e.low], ["furthest from rest", e.most]] as const) {
+      // A camera that is two of them (its highest where it rose most) once.
+      if (done.has(c)) continue;
+      done.add(c);
+      const found = gapsAt(def, p.map, e.s.view, c);
+      if (found.length) gaps.push(`${name}, the camera at its ${what} (${Math.round(c.x)}, ${Math.round(c.y)}, rise ${Math.round(c.rise)}): ${found.slice(0, 3).join("; ")}`);
+    }
+  }
+  return { id, ended: id === "encore" ? p.run.state === "done" : p.runeAt !== null, bad, words: [...words], trees, talk, lifts, band: bands, gaps, depth };
 }

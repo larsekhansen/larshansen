@@ -1141,6 +1141,10 @@ export const VIGELANDSPARKEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the park's trees and hedges.
+    midground: { kinds: ["tree", "hedge", "tree", "birch", "hedge"], seed: 61 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): the park's grass, railings and benches.
+    band: { kinds: ["grass", "railing", "bench", "grass"], seed: 32 },
     far: (v) => {
       // From the plateau and the Monolith's figures the far layer rises with the view (order 43, `climbed`): the ridge stays on
       // the horizon over the park's crowns, which do not rise.

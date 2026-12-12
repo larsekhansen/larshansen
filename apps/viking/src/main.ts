@@ -81,10 +81,10 @@ import { FAR_VIEW_H } from "./render/backdrop";
 // (#jernhaugen) as before. The rules of a level are in game/play.ts, the levels in levels/.
 
 const $ = byId;
-// Four depths: hills, the far water, a near layer, and the ground he walks on. On an upright phone
-// the view stays at least 240 art pixels wide, wider than a thrower's reach either side of him, so
-// what comes at him is seen in time (ADR 0019); there is more sky over it.
-const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 1], { minWidth: 240 });
+// Six depths: hills, the far water, a near layer, the mid-ground (order 81), the ground he walks on, and the near band in front of
+// it (order 81, `alive/band.ts`, at its `BAND_SPEED`). On an upright phone the view stays at least 240 art pixels wide, wider than a
+// thrower's reach either side of him, so what comes at him is seen in time (ADR 0019); there is more sky over it.
+const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 0.6, 1, 1.5], { minWidth: 240 });
 const header = document.querySelector<HTMLElement>(".bar")!;
 
 // Language: Norwegian for Norwegian browsers, English for everyone else.
@@ -1416,12 +1416,16 @@ function camera(elapsedMs: number, snap: boolean) {
   let at = follow(cam, focus, bounds, view, elapsedMs, snap);
   // On the map the boards under the stations keep clear of the pad's bottom row too (order 42): the foot of the lowest.
   if (padKit && !lookAt) at = padKit.room(at, cam, focus, bounds, elapsedMs, snap, shown, p.body.facing, p.body.vy, scene.map ? Math.max(...scene.boards.map((b) => b.y)) + 11 : undefined);
+  // How far the view stands above where it rests for him on the street here (order 81): each layer's share of the vertical goes by it.
+  rise = feel?.rise(at, focus, bounds, scene.def, scene.play.map, (a, f, b) => (padKit && !lookAt ? padKit.room(a, cam, f, b, 0, true, { x: shown.x, y: f.y - PLAYER.h / 2 }, f.facing, 0) : a)) ?? 0;
   const nudge = feel?.nudge(state.steps);
   shake.x = nudge?.x ?? 0;
   shake.y = nudge?.y ?? 0;
   aim({ x: at.x + shake.x, y: at.y + shake.y });
 }
 const shake = { x: 0, y: 0 };
+/** How far the view stands above where it rests for him on the street (art pixels, order 81). */
+let rise = 0;
 let barAt = -1;
 /** How many rows of the picture the bar covers (art pixels). */
 let barRows = 0;
@@ -1445,12 +1449,15 @@ const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0) => kit
  * drawn as for a view of the usual height round him and moved down to where he stands; what is
  * placed in the world (the far shore at the water line) stays where it is.
  */
-function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number) {
+function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number, f: number) {
   const him = shown.y + PLAYER.h / 2 - view.camYf;
   const dy = view.h > view.w && view.h > FAR_VIEW_H && !scene.def.underground ? Math.max(0, Math.round(him - FAR_VIEW_H / 2)) : 0;
-  if (!dy) return pass(onto, draw, haze);
-  view.camY += dy;
-  view.camYf += dy;
+  // Its own share of the vertical (order 81, ADR 0063): `s` higher than the ground puts it while the view stands above where it rests
+  // (lower while below), its foot copied down under it so no gap opens under it or between it and the next (feel's `skirt`).
+  const s = view.reduced ? 0 : Math.round((1 - f) * rise);
+  if (!dy && !s) return pass(onto, draw, haze);
+  view.camY += dy + s;
+  view.camYf += dy + s;
   pass(
     onto,
     () => {
@@ -1460,11 +1467,12 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number)
       // The haze and the night's tint go over the whole layer; its windows come on where they were drawn.
       g.setTransform(1, 0, 0, 1, 0, 0);
       for (const l of lights) l.y += dy;
+      if (s) feel?.skirt(g, s, view.camY - dy - s, f, rise, scene.def, scene.play.map);
     },
     haze
   );
-  view.camY -= dy;
-  view.camYf -= dy;
+  view.camY -= dy + s;
+  view.camYf -= dy + s;
 }
 const follows = pageFollows(enterButton, links, help);
 
@@ -1580,9 +1588,11 @@ function render(alpha: number) {
   // On an upright screen the sky over the far view is tall, and so is the ground under him: the level fills them (order 45).
   if (upright) art.sky?.(v, barRows);
   const haze = hazeOf(scene.def);
-  if (art.far) farPass(kit.depth(0.12), () => art.far!(v), haze[0]);
-  if (art.mid) farPass(kit.depth(0.2), () => art.mid!(v), haze[1]);
-  if (art.near) farPass(kit.depth(0.4), () => art.near!(v), haze[2]);
+  if (art.far) farPass(kit.depth(0.12), () => art.far!(v), haze[0], 0.12);
+  if (art.mid) farPass(kit.depth(0.2), () => art.mid!(v), haze[1], 0.2);
+  if (art.near) farPass(kit.depth(0.4), () => art.near!(v), haze[2], 0.4);
+  // The mid-ground (order 81) and the near band in front of the ground (order 81), from feel's file.
+  if (feel) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p.map), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
   pass(street, () => (art.back(v), feel?.invasion(scene.def.id, v)), backHazeOf(scene.def));

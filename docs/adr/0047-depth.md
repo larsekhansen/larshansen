@@ -92,3 +92,12 @@ for a view's width): while it is over its own terrace the terrace in front hides
 comes or goes on the screen and none stands on nothing; the frame test's walk holds both (`game/frame.test.ts`, `PLANT=pop` fails). The
 trees that stood by the top of a fall stand on the bank below it. Each tree is a piece drawn once and copied (ADR 0036): the near layer
 draws about thirty rectangles a tree fewer. A thing a layer places on a terrace takes a terrace it can stand on everywhere it is drawn.
+
+## Amended by order 81 (12 December 2026): the near band is not a thing in front
+Order 81 (ADR [0063](0063-depth-in-layers.md)) added a near band along the foot of the view at 1.5 times the camera, every level. The
+rule above ("something in front of him only where nothing he must read is ahead") now names what it covers: what passes *between him
+and the screen* (the masts, posts, trunks and reeds of `alive/fore.ts`), at most four a level, as before. The near band never crosses
+the lane: it sinks under his feet's line, under what he can stand on and under the foot of anything he must read on the screen, and
+never lies under the pad's buttons; the frame test's walk holds that at every screen. Order 23's view that a canvas per speed costs a
+composition each frame was weighed again: the band and the mid-ground have canvases of their own (six), within the cost rule of ADR
+0063 (a level's heaviest frame at most 10 % more).

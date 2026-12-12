@@ -2044,6 +2044,10 @@ export const SLOTTET: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the park's trees and the town houses past them.
+    midground: { kinds: ["tree", "house", "tree", "block", "birch"], seed: 53 },
+    // The near band along the foot of the view (order 81, `alive/band.ts`): the park's railings, benches and long grass.
+    band: { kinds: ["railing", "grass", "bench", "grass"], seed: 24 },
     // The bass drums in the parade, the kit's (order 42: the first script steps them and leaves their drawing here).
     drum: (_i, l, firedAt, v) => drawDrum(l, v.t, firedAt),
     // Far off over the city, a few birds where the sky was empty (order 24, ADR 0039's scenery: quiet, small, never near the lane).
