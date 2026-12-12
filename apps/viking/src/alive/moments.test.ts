@@ -13,7 +13,7 @@ import { createFeel } from "../render/feel";
 import { padLayout, type Insets } from "../render/pad";
 import { widest } from "../render/widest";
 import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
-import { ROOM, ZONE_MS, createZone, framedX, frameArena, revealX } from "./arena";
+import { ROOM, ZONE_MS, createZone, framedX, frameArena, revealX, SHOWN } from "./arena";
 import { DOWN, HAIR, HIM_INK, MARGIN } from "./him";
 
 // Order 83 (ADR 0065): the moments are the page's. These hold that the rules step as they did, step for step, with a life's beat and a
@@ -303,10 +303,16 @@ describe("a boss met (order 83, G57, G101)", () => {
       // Again (he lost a life and it woke again): no plate, no hold.
       pg.feel.react(p, ev);
       expect(pg.feel.stop()).toBe(0);
-      // A new visit: met again.
+      // A new visit: met again. A press in its first steps waits for them, then cuts it short, and is kept.
       pg.feel.arrival(def.id, "en", true);
       pg.feel.react(p, ev);
       expect(pg.feel.stop()).toBe(ENTRANCE.steps);
+      left = ENTRANCE.steps;
+      n = 0;
+      input.press("jump");
+      while (left > 0) (left = pg.feel.wait(left, input)), n++;
+      expect(n).toBe(ENTRANCE.least);
+      expect(input.pressed("jump")).toBe(true);
     }
   });
 
@@ -403,15 +409,15 @@ describe("a boss's arena framed (order 83, G25)", () => {
     expect(box.x + box.w).toBeGreaterThan(at(false) + 147);
     const shown = at(true);
     expect(shown).toBe(revealX(p.body.x + PLAYER.w / 2, box, 294));
-    expect(box.x - ROOM.boss).toBeGreaterThanOrEqual(shown - 147);
-    expect(box.x + box.w + ROOM.boss).toBeLessThanOrEqual(shown + 147);
+    expect(box.x - SHOWN).toBeGreaterThanOrEqual(shown - 147);
+    expect(box.x + box.w + SHOWN).toBeLessThanOrEqual(shown + 147);
     const side = createZone();
     const f1 = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
     const f2 = { ...f1 };
     frameArena(side, p, f1, 423, 1000 / 60, true, false);
     frameArena(createZone(), p, f2, 423, 1000 / 60, true, true);
-    // On its side the whole arena is framed: the boss is shown with its room, a few pixels at most, and he stays in view.
-    expect(Math.abs(f2.x - f1.x)).toBeLessThan(8);
+    // On its side its body is in the framed view already: nothing moves, and he stays in view.
+    expect(f2.x).toBe(f1.x);
     expect(p.body.x).toBeGreaterThanOrEqual(f2.x - 211.5);
   });
 

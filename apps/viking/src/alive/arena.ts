@@ -56,12 +56,18 @@ export function framedX(a: Arena, hx: number, box: { x: number; w: number }, vw:
   return Math.max(hx + ROOM.him - vw / 2, Math.min(hx - ROOM.him + vw / 2, mid));
 }
 
-/** The boss's whole body, with its room, in a view `vw` wide round `x`. */
-const wholly = (box: { x: number; w: number }, x: number, vw: number) => box.x - ROOM.boss >= x - vw / 2 && box.x + box.w + ROOM.boss <= x + vw / 2;
+/** The boss's whole body, with `room` each side, in a view `vw` wide round `x`. */
+const wholly = (box: { x: number; w: number }, x: number, vw: number, room = ROOM.boss) => box.x - room >= x - vw / 2 && box.x + box.w + room <= x + vw / 2;
 
-/** Where the view's middle goes to show the boss wholly, as near him as it can: its far side at the view's edge. */
+/**
+ * The room past the boss's far side when it is shown at its entrance (art pixels). Three times its room in a fight: a boss is drawn a
+ * little wider than its body (the troll's boulder 2 px each side), and the camera is still easing in when the plate is read.
+ */
+export const SHOWN = 3 * ROOM.boss;
+
+/** Where the view's middle goes to show the boss wholly, as near him as it can: its far side `SHOWN` in from the view's edge. */
 export function revealX(hx: number, box: { x: number; w: number }, vw: number): number {
-  return box.x + box.w / 2 > hx ? box.x + box.w + ROOM.boss - vw / 2 : box.x - ROOM.boss + vw / 2;
+  return box.x + box.w / 2 > hx ? box.x + box.w + SHOWN - vw / 2 : box.x - SHOWN + vw / 2;
 }
 
 /**
@@ -77,7 +83,8 @@ export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs
   if (a && box) {
     const hx = p.body.x + PLAYER.w / 2;
     z.x = framedX(a, hx, box, vw);
-    if (reveal && !wholly(box, z.x, vw)) z.x = revealX(hx, box, vw);
+    // Shown only where its body is not all in the framed view (on its side it is, a few pixels inside the edge: he stays in view).
+    if (reveal && !wholly(box, z.x, vw, 0)) z.x = revealX(hx, box, vw);
   }
   const to = box ? 1 : 0;
   // Showing the boss at its entrance, the zone is all there at once: the camera's own ease (the kit's 130 ms) is the only one, so it has

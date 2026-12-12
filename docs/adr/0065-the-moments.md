@@ -43,8 +43,10 @@ and a beat every time would be a delay.
 second); the music, the bed and the places' sounds fall away to nothing in about a tenth of a second (`hushed` in `game/score/heard.ts`,
 asked each held step) and come back after as ever; the headliner's chord at step 18 (once; no new sound); its name on a plate from
 step 6, coming in over 10 steps and going over 24 after the hold; the camera eases on to its arena, and where him and the boss do not
-fit one view (the troll upright, the plough on a phone on its side) it shows the boss for the first 36 steps of the held second (the zone
-there at once, the camera's own ease alone) and comes back to him in the rest (`revealX`). The boss's layer comes in on the piece's next bar after the quiet, as
+fit one view (the troll and the plough upright, the plough on a phone on its side: wherever its body is not all in the framed view)
+it shows the boss for the first 36 steps of the held second, its far side 24 px in from the view's edge (`SHOWN`: a boss is drawn a
+little wider than its body, and the camera is still easing in), the zone there at once and the camera's own ease alone, and comes
+back to him in the rest (`revealX`). The boss's layer comes in on the piece's next bar after the quiet, as
 before. Its wake words come after the plate (they are kept back while it shows; their own time starts when the game does): not folded
 into it. After a lost life it wakes again with no plate and no hold. Cut short from step 12.
 
@@ -81,6 +83,7 @@ the level's clock, so nothing may be held against it. His stage is framed (5).
 - A moment is a second place where presses wait; a press during one is kept for the first step after it, as for any hold (tested:
   `alive/moments.test.ts`).
 - Holding a direction through a hold moves him no further on the first step after than on any other (tested).
-- The first script grew by 146 bytes (58,205 to 58,351: the loop split into its step and its drawing, its hooks for the moments, the debug film mode's name); the moments, the plates, the arenas and the frames are in feel's file.
+- The first script grew by 154 bytes (58,205 to 58,359, gzipped: the loop split into its step and its drawing, its hooks for the moments, the debug film mode's name); the moments, the plates, the arenas and the frames are in feel's file (+3,870 bytes gzipped).
 - Undo: the beat, `if (ev.lifeLost) {` in `moments.react` to `if (false) {`; the entrances, a level's `plate:` line; an
-  arena, its level's `arena:` line; every moment, `Math.max(stopFor, moments.hold())` in feel's `stop` back to `stopFor`.
+  arena, its level's `arena:` line; every moment, `Math.max(stopFor, moments.hold())` in feel's `stop` back to `stopFor`; the boss
+  shown at its entrance, `moments.revealing()` in feel's `framing` to `false`.

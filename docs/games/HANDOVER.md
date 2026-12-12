@@ -2250,7 +2250,7 @@ Order 83 (`orders/83-the-moments.md`; ADR 0065; the aspect map's V6, P6, P4 and 
 - **Arenas** (`LevelDef.arena`: `x0`, `x1`, `from`; `alive/arena.ts`): framed across while he is in one and the boss is awake
   (`frameArena`, from main.ts's `camera()` through `feel.framing`, and in `game/framewalk.ts`'s `look()` so the frame test checks
   the same camera). Nordmarka, Gamle Oslo (the plough), Gamlebyen (the serpent) and the encore have one. During an entrance's first
-  36 steps (`moments.revealing()`, `ENTRANCE.reveal`; the zone all there at once, the camera's own ease alone) the camera shows the boss wholly where it is not in the framed view (`revealX`).
+  36 steps (`moments.revealing()`, `ENTRANCE.reveal`; the zone all there at once, the camera's own ease alone) the camera shows the boss wholly, its far side `SHOWN` (24 px) in from the edge, where its body is not all in the framed view (`revealX`; on its side the troll's is, 8 px inside the edge, and nothing moves).
 - **Loki has no plate**: his band's intro and his talk-panel line are his entrance, and nothing may be held against the band.
 - **Tests**: `alive/moments.test.ts` (the beat's length and the rules step for step, a press kept and cutting short, a held direction,
   reduced motion, Game over after the beat, a stepped page stages nothing, a boss met once a visit, the plate on every phone, the arena
