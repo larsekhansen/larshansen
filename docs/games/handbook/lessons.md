@@ -952,6 +952,13 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   the street ran flat; over Østensjøvannet's
   lake the first line had no top at all and fell to the map's foot (a gap 29 rows high). The lowest top within 80 pixels, water's
   surface included, then averaged, held at every camera. *Take a smoothed minimum for a floor, not a mean.*
+  And the street is not always in the map: Korketrekkeren's run is a stair of ledges the level adds, so the line stayed at the top of
+  the run all the way down and the mid-ground's bank stood there as a wall over the far view; no test saw it, since nothing opened a
+  gap (a picture did). *Ask what the level stands on, not only what the map holds; look at every level's picture.*
+- **Self-copies are not free** (order 81): copying a layer's canvas onto itself under a clip, four layers a frame, cost an upright
+  frame about 6 ms on the Pi (its frame time 40 to 50); bounded to the rows where it can show (between the street's line and the
+  mid-ground's bank) it cost nothing measurable, and drawn back in strips instead it cost more. The draw counts did not show it
+  (one image a layer): the frame time did. *Time a change that copies large areas, by turning it off, before believing the counts.*
 
 ## What worked and should be kept
 

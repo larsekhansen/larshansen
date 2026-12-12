@@ -60,15 +60,17 @@ upright only.
 
 **4. Each layer its share of the vertical** (G43). The page works out, each frame, how far the view stands above where it would rest for
 him on the street here (`rise`): the camera against where the same camera, with the pad's room, puts him standing on the street's line
-(`alive/rise.ts`: the lowest top he could stand on in each column, solid, one-way or water, over a footless pit the nearer edge; the
-lowest of these within 80 pixels either way, so crates or a wall beside the street do not lift it, then averaged over 80 more). Each far layer and the mid-ground is drawn `(1 - f) * rise` higher than the ground would put it
+(`alive/rise.ts`: the lowest top he could stand on in each column, solid, one-way or water; where the map has nothing, the level's own
+ground that does not move (Korketrekkeren's run is a stair of ledges, not tiles), taken as it is; over a footless pit the nearer edge;
+the lowest of these within 80 pixels either way, so crates or a wall beside the street do not lift it, then averaged over 80 more). Each far layer and the mid-ground is drawn `(1 - f) * rise` higher than the ground would put it
 (lower while the view is below its rest): the far hills barely move as he climbs a ledge, the near layer more, the mid-ground more, the
 ground fully; the band sinks half as much again as the ground (`BAND_RISE` 1.5) and never rises over where it rests. The rise is eased
 in toward 32 pixels (`soften`: 32 tanh(rise / 32)): the far layers were drawn to stand on the street's line with feet of their own depth,
 and a tower or a long climb moves them past 32 as before, with the ground, as `climbed` already lifts them where a level climbs. Under
-each moved layer its own foot is copied down by as much (`skirt`), only under the street's line (or the view's foot, where the street
-lies deeper) less the shift and 24 pixels, so what
-floats higher in it (a cable, a gull, a crane's jib) is not doubled; under the ground its top is copied up too. Upright the far view's
+each layer moved up its own foot is copied down by as much (`skirt`), only from the street's line (or the view's foot, where the street
+lies deeper) less the shift and 24 pixels down to the mid-ground's bank, which hides what is behind it: so what floats higher in it (a
+cable, a gull, a crane's jib) is not doubled, and the copy is a band a few dozen rows high (over the whole view's foot it cost an upright
+frame about 6 ms on the Pi). A layer moved down needs none; under the ground its top is copied up. Upright the far view's
 lift round him (order 45) stands. Held from the levels' data: the frame test's walk records each level's camera at its highest, its
 lowest and furthest from its rest, upright and on its side, draws every layer there as the page does into a record of what is covered,
 and finds no gap the share opens (`render/depthcheck.ts`: a run of sky under land wider than 32 pixels, not beside any sky that was there
