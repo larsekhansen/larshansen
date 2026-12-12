@@ -41,7 +41,7 @@ the encore's loud glam evening on the water.
 | 12 | Vigelandsparken | day: afternoon | own: a soft blue going to a warm peach haze, the sun in the west, many soft clouds | a soft warm summer afternoon in the park |
 | 13 | Korketrekkeren | evening: winter, snow | own: violet over pink, the sun low behind the hill (left), pink streaks | a pink cold evening on the sledge run |
 | 14 | Østensjøvannet | twilight: a summer night at the lake, mist | the kit's twilight, a skein of geese | a blue hour at the lake |
-| 15 | Bjørvika | evening | own: deep blue over a red band and an orange horizon, the sun on the water (right), long dark streaks | the harbour's last orange light |
+| 15 | Bjørvika | evening | own: deep blue over a dull rose band and a pale apricot horizon, the low orange sun on the water (right), long streaks lit apricot | the harbour's last warm light |
 | 16 | Gamlebyen | night | the kit's night, the moon, the northern lights in winter | night over the ruins |
 | | The encore | evening | own: deep purple over magenta and pink, a big low sun, pink streaks | a loud glam evening on the water |
 
@@ -60,7 +60,7 @@ four different ones. The cold line warming to a glam close fits line 2's end bet
 
 **Line 2: a long summer day going down to a glam close.** The line starts in the full light of noon by the sea (Bygdøy), softens in
 the park's afternoon (Vigelandsparken), goes to pink and violet on the winter evening of the sledge run (Korketrekkeren), to the blue
-hour at the lake (Østensjøvannet), to the last orange light in the harbour (Bjørvika) and to night over the old town (Gamlebyen). The
+hour at the lake (Østensjøvannet), to the last warm light in the harbour (Bjørvika) and to night over the old town (Gamlebyen). The
 encore, past its end, is the loudest sky of the game: a glam stage evening in purple and pink. The shape: **light falling steadily from
 noon to night, its warmth rising to the harbour's sunset, and the encore's loud evening after the dark**. Why: line 2 is the harder
 line and goes into the glamour's heart (ADR 0058: calm Oslo, loud glamour); its colour going down into the dark and then bursting at
@@ -92,7 +92,7 @@ Line 2:
 - Bygdøy and Vigelandsparken: a strong blue noon with the sun overhead against a soft blue going to peach, the sun in the west, many clouds.
 - Vigelandsparken and Korketrekkeren: day against evening.
 - Korketrekkeren and Østensjøvannet: a pink evening against the blue twilight.
-- Østensjøvannet and Bjørvika: the blue twilight against an orange sunset.
+- Østensjøvannet and Bjørvika: the blue twilight against a rose and apricot sunset.
 - Bjørvika and Gamlebyen: evening against night.
 - Gamlebyen and the encore (past the end): night against the loud glam evening.
 
@@ -111,9 +111,10 @@ The plan was written first; where the game came out otherwise, the plan was chan
 - **Akershus** was planned as a clean blue to a gold-white horizon, a cold clear morning. Built so, its sky stood 2.1 from Langkaia's
   plain day in the strip: what the eye sees of a sky is mostly its upper half, and that was the same blue. A wide band of pale gold
   in its upper third made it a gold morning, 13 apart. The plan now says so.
-- **The colour test moved four colours**, the moods kept: Korketrekkeren's horizon from salmon to pink (the salmon stood 8.5 from an
-  enemy's coral); Bjørvika's band from crimson to a dull rose and its horizon from orange to a pale apricot (within 9 and 8 of the
-  enemies' magenta and orange); Holmenkollen's top from a winter blue to a grey-blue (within 10 of the calm blue); Akershus's horizon
+- **The colour test moved five colours**, the moods kept: Korketrekkeren's horizon from salmon to pink (the salmon stood 8.5 from an
+  enemy's coral); Bjørvika's band from crimson to a dull rose, its horizon from orange to a pale apricot (within 9 and 8 of the
+  enemies' magenta and orange) and its streaks from orange and plum to apricot and a dark blue-violet (within 10 of the coral and the
+  plum, once the clouds were spread over the sky); Holmenkollen's top from a winter blue to a grey-blue (within 10 of the calm blue); Akershus's horizon
   from warm cream to a cool cream (it drew a far roof within 10 of a coin's copper). The evening ridges fade toward the clouds' violet,
   not the low sun's orange (between the two lie a coin's browns).
 - **Rådhuset's** grey deck alone left 26 % of the upright sky over his head plain, against the 24 % order 81 held; rain falling over

@@ -741,7 +741,7 @@ function boltArt(s: Shot, t: number) {
 const BOARDS: LedgeLook = { body: S.formwork, top: mix(S.formwork, WHITE, 0.3), edge: S.formworkDark, joint: S.formworkDark };
 
 /** Its own sky (order 82, `docs/games/COLOUR.md`): the harbour's last orange light: the sun on the water, a red band, long dark streaks. */
-const LOOKS: LevelDef["looks"] = { evening: { top: "#26305c", band: ["#9c4f62", 0.55], low: "#f4c48e", sun: { x: 0.7, up: 10, colour: "#ffb35e" }, clouds: { kind: "streaks", n: 4, lit: "#f0a070", shade: "#6c4c70", seed: 9 } } };
+const LOOKS: LevelDef["looks"] = { evening: { top: "#26305c", band: ["#9c4f62", 0.55], low: "#f4c48e", sun: { x: 0.7, up: 10, colour: "#ffb35e" }, clouds: { kind: "streaks", n: 4, lit: "#f8c8a2", shade: "#504a6c", seed: 9 } } };
 
 export const BJORVIKA: LevelDef = {
   id: "bjorvika",
