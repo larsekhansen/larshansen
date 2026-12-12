@@ -978,6 +978,11 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A new horizon moves every far colour** (order 82): the haze washes the far layers toward the sky's horizon, so warming Akershus's
   horizon brought a far roof's brown within 9.6 of a coin's copper, and a sunset's orange horizon brought Bjørvika's sky within 7 of
   the enemies' orange. The palette tests found both before a picture did. *Run the palette tests after every new sky, not at the end.*
+- **Near seeds give near numbers** (order 82): the kit's `seeded` is a Lehmer generator, whose first number is the seed times a
+  constant, so seeds a few apart (a look's seed times 31 plus 7 a cloud) gave every cloud of a look almost the same place, and on the
+  tall upright sky, where a look has more of them, they stood in one column at the screen's edge. Four clouds on a screen on its side
+  had hidden it (the camera's speed for each pulled them apart). Hashing the seed first spread them. *Hash a seed built from an index;
+  look at a picture with more of a thing than the first design had.*
 
 ## What worked and should be kept
 
