@@ -74,7 +74,9 @@ export function drawLook(look: SkyLook, sky: Sky, t: number, horizonY = HORIZON,
   // holds more, not the same few spread thinner (order 81's fill kept).
   const n = Math.round(c.n * Math.max(1, room / 120));
   for (let k = 0; k < n; k++) {
-    const r = seeded(c.seed * 31 + k * 7);
+    // Hashed first: the kit's generator gives near seeds near first numbers, and every cloud stood in one column.
+    const h = Math.sin(c.seed * 12.9898 + k * 78.233) * 43758.5453;
+    const r = seeded(1 + Math.floor((h - Math.floor(h)) * 2147483645));
     const x0 = r() * (view.w + 120);
     const y = 12 + r() * room * (c.kind === "deck" ? 0.55 : 1);
     if (c.kind === "puffs") {
