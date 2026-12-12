@@ -185,9 +185,9 @@ In `~/.cache/claude-scratch-larshansen/o80/wav/` (mono, 44.1 kHz, as the page's 
 - After the mound the piece goes on from where it was, but a note that began before that point (a held drone, a call's long note) is
   not heard until its next attack: `start` with `at` in `heard.ts`.
 - After the mound the bed starts again from its first event (it has no tune to lose): `heard.ts`.
-- In the fights the duck dips 3 dB or more about 20 times a minute (`sounds.md`): by my own rule that pumps; left, because the dips are
-  the fight's own sounds (the boss's voice, its blows, the cannon) and a lighter duck there costs their margins over the layer 3 to 4
-  LU. A per-sound depth (a map of voices to depths in `SfxOptions.duck`) would let the boss's own voice keep -6 and the rest go light.
+- In the fights the duck dips 3 dB or more 16 to 22 times a minute (`sounds.md`): by my own rule that pumps; left, because the dips
+  are the fight's own sounds (the boss's voice, its blows, the cannon) and a lighter duck there would cost their margins over the
+  layer about 4 dB (by the arithmetic, not measured). A per-sound depth (a map of voices to depths in `SfxOptions.duck`) would let the boss's own voice keep -6 and the rest go light.
 - The serpent's hiss stands only 0.4 LU over its fight at the loudest tenth (apart by pitch): `hiss` in `render/feel.ts`, `serpent` in
   `game/score/fights.ts`.
 - The coin stands 2.1 LU over the music at the median (4.4 before): `MUSIC` in `heard.ts`, `LIGHT` in the kit's `sfx.ts`.
