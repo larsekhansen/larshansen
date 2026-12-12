@@ -331,12 +331,17 @@ function bandFaults(s: Shot, p: Play, band: Band): string[] {
   const { placed } = bandLayout(p.def.id, band, p.map.width, { x: cam.x, w: v.w, h: v.h, reduced: false }, feet, low, 0);
   const out: string[] = [];
   const room = Math.max(feet + BAND_CLEAR, low);
-  const boxes: [string, { x: number; y: number; w: number; h: number }][] = [["him", { x: p.body.x, y: p.body.y, w: PLAYER.w, h: PLAYER.h }]];
-  for (const e of p.enemies) if (e.alive) boxes.push(["an enemy", e]);
-  for (const k of p.skilling) if (k.at === null) boxes.push(["a skilling", k.box]);
-  if (p.rune && p.runeAt === null) boxes.push(["the rune", p.rune]);
-  if (p.bracteate && p.bracteateAt === null) boxes.push(["the bracteate", p.bracteate]);
-  if (p.cheese && p.cheese.at === null) boxes.push(["the cheese", p.cheese.box]);
+  // What he must read that is on the screen (only there can a piece lie over it).
+  const boxes: [string, { x: number; y: number; w: number; h: number }][] = [];
+  const add = (what: string, b: { x: number; y: number; w: number; h: number }) => {
+    if (b.x + b.w > cam.x && b.x < cam.x + v.w && b.y + b.h > cam.y && b.y < cam.y + v.h) boxes.push([what, b]);
+  };
+  add("him", { x: p.body.x, y: p.body.y, w: PLAYER.w, h: PLAYER.h });
+  for (const e of p.enemies) if (e.alive) add("an enemy", e);
+  for (const k of p.skilling) if (k.at === null) add("a skilling", k.box);
+  if (p.rune && p.runeAt === null) add("the rune", p.rune);
+  if (p.bracteate && p.bracteateAt === null) add("the bracteate", p.bracteate);
+  if (p.cheese && p.cheese.at === null) add("the cheese", p.cheese.box);
   for (const q of placed) {
     if (q.y < room - 1e-9) out.push(`a ${q.piece.kind} at ${q.y} over the room it keeps (${room})`);
     for (const [what, b] of boxes) {
@@ -441,6 +446,8 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
     if (!k) break;
     const ev = stepPlay(p, k);
     const banded = band && n % 3 === 0;
+    // Views of one size at one camera find the same (the notched and the plain often stand alike): once a step each.
+    const met = new Map<string, string[]>();
     for (const s of all) {
       const r = look(s, p);
       if (!snappy && DEPTH_AT.has(s.name) && n % 2 === 0) {
@@ -452,7 +459,12 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
         if (Math.abs(c.rise) > Math.abs(e.most.rise)) e.most = c;
         extremes.set(s.name, e);
       }
-      if (banded && bands.length < 8) for (const f of bandFaults(s, p, band)) if (bands.length < 8 && !bands.some((b) => b.endsWith(f))) bands.push(`${s.name}, step ${n}: ${f}`);
+      if (banded && bands.length < 8) {
+        const key = `${s.cam!.x} ${s.cam!.y} ${s.view.w} ${s.view.h}`;
+        let found = met.get(key);
+        if (!found) met.set(key, (found = bandFaults(s, p, band)));
+        for (const f of found) if (bands.length < 8 && !bands.some((b) => b.endsWith(f))) bands.push(`${s.name}, step ${n}: ${f}`);
+      }
       s.lift = Math.max(s.lift, r.lift);
       if (!r.clear && bad.length < 5) bad.push(`${s.name} at step ${n}, x ${Math.round(p.body.x)}`);
       if (banks && treeShots.has(s.name)) {
@@ -518,7 +530,11 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const depth: string[] = [];
   for (const [name, e] of extremes) {
     depth.push(`${name}: camera y ${Math.round(e.high.y)} to ${Math.round(e.low.y)}, rise ${Math.round(e.high.rise)} at the highest, ${Math.round(e.low.rise)} at the lowest, ${Math.round(e.most.rise)} at most`);
+    const done = new Set<Camera>();
     for (const [what, c] of [["highest", e.high], ["lowest", e.low], ["furthest from rest", e.most]] as const) {
+      // A camera that is two of them (its highest where it rose most) once.
+      if (done.has(c)) continue;
+      done.add(c);
       const found = gapsAt(def, p.map, e.s.view, c);
       if (found.length) gaps.push(`${name}, the camera at its ${what} (${Math.round(c.x)}, ${Math.round(c.y)}, rise ${Math.round(c.rise)}): ${found.slice(0, 3).join("; ")}`);
     }

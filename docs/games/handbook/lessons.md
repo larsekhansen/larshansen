@@ -945,7 +945,7 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   holes in the drawn layers and failed every level, because the levels' far views already had sky between their hills and towers; a
   second counted holes that grew and failed on edges that merely moved. What held was asking, of each run of uncovered pixels with the
   share drawn, whether any pixel of it was open without the share; only runs wholly new, shut off from the sky and wider than 32
-  pixels count. And it was checked to catch a real gap (Vigelandsparken's plateau at 81 by 33 with the share uncapped) before it was
+  pixels count. And it was checked to catch a real gap (Vigelandsparken's plateau at 109 by 83 with the share uncapped) before it was
   trusted. *Compare a drawing with itself without the change, and prove the test fails before believing it passes.*
 - **Where the street is depends on what you take for the street** (order 81): averaging the lowest top he could stand on over 160
   pixels let the crates and the fortress's steps beside Akershus's quay lift it, and the mid-ground's bank rose as a green slope where
@@ -954,7 +954,9 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   surface included, then averaged, held at every camera. *Take a smoothed minimum for a floor, not a mean.*
   And the street is not always in the map: Korketrekkeren's run is a stair of ledges the level adds, so the line stayed at the top of
   the run all the way down and the mid-ground's bank stood there as a wall over the far view; no test saw it, since nothing opened a
-  gap (a picture did). *Ask what the level stands on, not only what the map holds; look at every level's picture.*
+  gap (a picture did). Holmenkollen's pit was found the same way: the line did not read its ramps, and over a pit with nothing at
+  its foot the bank stood as a grey wall where the far view had shown. *Ask what the level stands on, not only what the map holds;
+  look at every level's picture.*
 - **Self-copies are not free** (order 81): copying a layer's canvas onto itself under a clip, four layers a frame, cost an upright
   frame about 6 ms on the Pi (its frame time 40 to 50); bounded to the rows where it can show (between the street's line and the
   mid-ground's bank) it cost nothing measurable, and drawn back in strips instead it cost more. The draw counts did not show it

@@ -135,22 +135,41 @@ export interface Placed {
  */
 export function lowestTop(map: TileMap, camX: number, camY: number, w: number, h: number, ground = -Infinity): number {
   let low = ground;
+  const tops = topsOf(map);
   const c0 = Math.max(0, Math.floor(camX / TILE));
   const c1 = Math.min(map.cols - 1, Math.floor((camX + w) / TILE));
-  for (let c = c0; c <= c1; c++) {
+  const r0 = Math.min(map.rows - 1, Math.floor((camY + h) / TILE));
+  const r1 = Math.max(1, Math.floor(camY / TILE) + 1);
+  for (let c = c0; c <= c1; c++)
     // From the view's foot up: the first top with open air over it that is on the screen.
-    const r0 = Math.min(map.rows - 1, Math.floor((camY + h) / TILE));
-    const r1 = Math.max(1, Math.floor(camY / TILE) + 1);
-    for (let r = r0; r >= r1; r--) {
-      const top = map.isSolid(c, r) || map.isOneWay(c, r) || map.isWater(c, r);
-      if (top && !map.isSolid(c, r - 1) && !map.isWater(c, r - 1)) {
+    for (const r of tops[c]) {
+      if (r > r0) continue;
+      if (r >= r1) {
         const y = r * TILE - camY;
         if (y < h && y > low) low = y;
-        break;
       }
+      break;
     }
-  }
   return low === -Infinity ? h : low;
+}
+
+const TOPS = new WeakMap<TileMap, number[][]>();
+
+/** Each column's rows with a top he could stand on and open air over it (solid, one-way or water), the lowest first: once a map. */
+function topsOf(map: TileMap): number[][] {
+  let tops = TOPS.get(map);
+  if (tops) return tops;
+  tops = [];
+  for (let c = 0; c < map.cols; c++) {
+    const rows: number[] = [];
+    for (let r = map.rows - 1; r >= 1; r--) {
+      const top = map.isSolid(c, r) || map.isOneWay(c, r) || map.isWater(c, r);
+      if (top && !map.isSolid(c, r - 1) && !map.isWater(c, r - 1)) rows.push(r);
+    }
+    tops.push(rows);
+  }
+  TOPS.set(map, tops);
+  return tops;
 }
 
 /** What he must read, as the band keeps clear of it (order 81): each a box in world pixels. */
@@ -168,7 +187,24 @@ export interface Readable {
   t: number;
 }
 
-const OWN = new WeakMap<object, readonly { x: number; y: number; w: number }[]>();
+/** A level's own ground everywhere it ever is, left to right, and the widest piece of it: once a level. */
+const OWN = new WeakMap<object, { at: readonly { x: number; y: number; w: number }[]; widest: number }>();
+const STANDING = new WeakMap<object, { t: number; at: { x: number; y: number; w: number }[] }>();
+
+/** A level's carriers where they are at step `t` and its ledges on a beat that are there: once a step, however many views ask. */
+function standing(r: Readable): readonly { x: number; y: number; w: number }[] {
+  const had = STANDING.get(r.def);
+  if (had && had.t === r.t) return had.at;
+  const at: { x: number; y: number; w: number }[] = [];
+  for (const d of r.def.carriers)
+    if (carrierShown(d, r.t)) {
+      const p = carrierAt(d, r.t);
+      at.push({ x: p.x, y: p.y, w: d.w });
+    }
+  for (const c of timedCarriers(r.def.timed, r.t)) at.push(c);
+  STANDING.set(r.def, { t: r.t, at });
+  return at;
+}
 
 /**
  * The lowest top on the screen of what he can stand on that the map does not hold (art pixels from the view's top; -Infinity when none):
@@ -181,16 +217,23 @@ export function groundTop(r: Readable, camX: number, camY: number, w: number, h:
     const sy = y - camY;
     if (x + cw > camX && x < camX + w && sy > 0 && sy < h && sy > low) low = sy;
   };
-  for (const d of r.def.carriers) if (carrierShown(d, r.t)) {
-    const at = carrierAt(d, r.t);
-    see(at.x, at.y, d.w);
-  }
-  for (const c of timedCarriers(r.def.timed, r.t)) see(c.x, c.y, c.w);
+  for (const c of standing(r)) see(c.x, c.y, c.w);
   const g = r.def.grounds;
   if (g) {
     let own = OWN.get(g);
-    if (!own) OWN.set(g, (own = g.everywhere()));
-    for (const c of own) see(c.x, c.y, c.w);
+    if (!own) {
+      const at = [...g.everywhere()].sort((a, b) => a.x - b.x);
+      OWN.set(g, (own = { at, widest: at.reduce((m, c) => Math.max(m, c.w), 0) }));
+    }
+    // From the first that could reach into the view to the last that starts left of its right edge.
+    const { at, widest } = own;
+    let i = 0;
+    for (let j = at.length; i < j; ) {
+      const m = (i + j) >> 1;
+      if (at[m].x + widest <= camX) i = m + 1;
+      else j = m;
+    }
+    for (; i < at.length && at[i].x < camX + w; i++) see(at[i].x, at[i].y, at[i].w);
   }
   return low;
 }

@@ -17,6 +17,17 @@ import "../alive/props";
 // a layer's foot, between it and the layer in front), and in a level under the ground anything nothing covers. The same view with no
 // share of the vertical is the measure: the parallax may open no hole the level did not have.
 
+/** How opaque a fill style is (a gradient or a pattern counts as paint): worked out once a style. */
+const ALPHA = new Map<unknown, number>();
+function alphaOf(style: unknown): number {
+  let a = ALPHA.get(style);
+  if (a === undefined) {
+    a = typeof style === "string" ? parseColour(style)?.a ?? 0 : 1;
+    if (typeof style === "string") ALPHA.set(style, a);
+  }
+  return a;
+}
+
 /** A context that draws nothing and keeps which pixels of the view are covered (by any paint not clear). */
 function coverage(w: number, h: number) {
   const px = new Uint8Array(w * h);
@@ -39,8 +50,7 @@ function coverage(w: number, h: number) {
     fillRect(x: number, y: number, rw: number, rh: number) {
       // Any paint over the sky is something seen there (a gradient, a wash): only a clear colour leaves it open.
       if (this.globalAlpha <= 0 || (this.globalCompositeOperation !== "source-over" && this.globalCompositeOperation !== "destination-over")) return;
-      const c = typeof style === "string" ? parseColour(style) : { a: 1 };
-      if (!c || c.a <= 0) return;
+      if (alphaOf(style) <= 0) return;
       const x0 = Math.max(0, Math.floor(x));
       const y0 = Math.max(0, Math.floor(y + ty));
       const x1 = Math.min(w, Math.ceil(x + rw));
@@ -78,10 +88,13 @@ export function gaps(def: LevelDef, map: TileMap, size: { w: number; h: number }
     const x = i % w;
     return [i - w, i + w, x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1].filter((j) => j >= 0 && j < last);
   };
-  const flood = (seeds: number[], ok: (j: number) => boolean, mark: Uint8Array) => {
+  // Marks what is joined to the seeds and passes `ok`, and gives it back.
+  const flood = (seeds: number[], ok: (j: number) => boolean, mark: Uint8Array): number[] => {
     const todo = seeds.slice();
+    const got = seeds.slice();
     for (const i of seeds) mark[i] = 1;
-    while (todo.length) for (const j of near(todo.pop()!)) if (ok(j) && !mark[j]) (mark[j] = 1), todo.push(j);
+    while (todo.length) for (const j of near(todo.pop()!)) if (ok(j) && !mark[j]) (mark[j] = 1), todo.push(j), got.push(j);
+    return got;
   };
   const open = new Uint8Array(w * h);
   if (!def.underground) flood([...Array(w).keys()].filter((x) => !all[x]), (j) => !all[j], open);
@@ -91,19 +104,16 @@ export function gaps(def: LevelDef, map: TileMap, size: { w: number; h: number }
   const out: string[] = [];
   for (let i = 0; i < last; i++) {
     if (!fresh(i) || seen[i]) continue;
-    const part = new Uint8Array(w * h);
-    flood([i], fresh, part);
+    // One run of them (every pixel of it was covered before, so what was open before beside it is outside it).
     let x0 = w, x1 = -1, y0 = h, y1 = -1, beside = false;
-    for (let j = 0; j < last; j++) {
-      if (!part[j]) continue;
-      seen[j] = 1;
+    for (const j of flood([i], fresh, seen)) {
       const x = j % w;
       const y = (j - x) / w;
       x0 = Math.min(x0, x);
       x1 = Math.max(x1, x);
       y0 = Math.min(y0, y);
       y1 = Math.max(y1, y);
-      if (!beside) for (const k of near(j)) if (!part[k] && !base[k]) beside = true;
+      if (!beside) for (const k of near(j)) if (!base[k]) beside = true;
     }
     if (!beside && x1 - x0 + 1 > GAP) out.push(`${x0}, ${y0}, ${x1 - x0 + 1} x ${y1 - y0 + 1}`);
   }
