@@ -415,6 +415,18 @@ export function skyBand(v: View, w: Weather, top: number) {
       ])
         for (let x = -((((view.camXf * f) % 300) + 300) % 300); x < view.w; x += 300) put(starSheet(n, phase, sh, seed), x, top, 300);
   }
+  // Order 82 (#243): after dark, the sky's glow low over the far ridge (the city's where it has one), so the ridge stands dark against
+  // a lighter sky; where the northern lights are, they are its glow, and nothing is drawn over them.
+  const ridgeH = 26 + (((w.seed ?? 0) * 7) % 12);
+  const ridgeY = eye - 56 - ridgeH + (w.ridgeDown ?? 0);
+  if (dark && w.ridge !== 0 && !v.sky.aurora) {
+    const glow = w.glow ?? mix(tone.low, MOONLIT[phase]!, 0.3);
+    const grad = g.createLinearGradient(0, ridgeY - 36, 0, ridgeY + ridgeH);
+    grad.addColorStop(0, `${glow}00`);
+    grad.addColorStop(1, `${glow}b3`);
+    g.fillStyle = grad;
+    g.fillRect(0, ridgeY - 36, view.w, ridgeH + 36);
+  }
   if (w.curtains !== undefined) curtains(v, w.curtains);
   // A winter's grey cover: the upper sky drawn toward its grey, and long flat clouds under it, the nearer lower and darker.
   if (w.cover) {
@@ -487,21 +499,10 @@ export function skyBand(v: View, w: Weather, top: number) {
     }
   // Order 81: the far skyline lifted into the sky, its foot behind the far view (which stands round him, `FAR_VIEW_H`).
   if (w.ridge !== 0) {
-    const hh = 26 + (((w.seed ?? 0) * 7) % 12);
-    const p = ridge(tone, w.air ?? tone.low, w.seed ?? 0, hh, w.windows);
+    const p = ridge(tone, w.air ?? tone.low, w.seed ?? 0, ridgeH, w.windows);
     const o = Math.floor(view.camXf * 0.06);
     const x = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
-    const y = eye - 56 - hh + (w.ridgeDown ?? 0);
-    // Order 82 (#243): after dark, the sky's glow over it, so it stands dark against a lighter sky (the city's where it has one).
-    if (dark) {
-      const glow = w.glow ?? mix(tone.low, MOONLIT[phase]!, 0.3);
-      const grad = g.createLinearGradient(0, y - 36, 0, y + hh);
-      grad.addColorStop(0, `${glow}00`);
-      grad.addColorStop(1, `${glow}b3`);
-      g.fillStyle = grad;
-      g.fillRect(0, y - 36, view.w, hh + 36);
-    }
-    for (let k = x; k < view.w; k += RIDGE_W) put(p, k, y, RIDGE_W);
+    for (let k = x; k < view.w; k += RIDGE_W) put(p, k, ridgeY, RIDGE_W);
   }
   // Small far clouds low over the horizon, smaller and paler the nearer it.
   for (let k = 0; k < (w.far ?? 0); k++) {
