@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 80: the score, completed
+
+Order 80, the score completed (`orders/80-the-score-completed.md`; branch `the-score`; built in the night of 11 to 12 December, reviewed
+and merged at night, PR #227), round B's second half (ADR 0062 amended): line 2's own piece (a processional in D Aeolian, 96 beats a
+minute, 80 s; the theme's motif slowed on a horn over a frame drum and a low open fifth; a day, a sledge and a night mood); a layer for
+each boss that comes in on the next bar and falls when it is beaten (the troll's stamp, the plough's ticking engine, the serpent's
+rolling tom and swells); the ending, the theme once at 60 with a Picardy D major when a line is complete, once ever; a duck (the bus
+-6 dB under the key sounds, -2 under a coin, back over 250 ms) and the music at its written level, a minute of play 2 to 3 LU louder
+(-21 to -22 LUFS on a phone, about 3 short of -18); a sound of place in every level (gulls, the T-bane, the falls, the crowd, a tram, the
+ship's creak and more), panned and near, two at most; order 79's fixes (long noises ring out, a bass a phone plays, nothing scheduled
+at zero, the piece on after the mound); a cap of 24 voices. Measures: viking 753 tests, the kit 185; the run files, the maze, order
+51's walk, LEVELS.html and the front page identical; the first script 58,000 bytes (+75); the suite +0.6 s. Accepted: the duck dips
+16 to 22 times a minute in the fights (pumping by the implementer's rule; the dips are the blows), a coin about 2 LU over the music.
+The lead moved the map's scores: A1 2.5 to 3 (not the 3.5 proposed: unheard), A3 2 to 2.5.
+
+What it left: for Lars, every note of it (line 2's horn, the bosses' layers and falls, the ending, whether a fight pumps, whether a coin
+is heard: GitHub issue, and `for-lars.md`); for nobody, thirteen smaller things in `o80/after.md`, filed as GitHub issues on 12 December.
+
 ## Order 79: a theme, and the sound of places
 
 Order 79, a theme, and the sound of places (`orders/79-a-theme-and-the-sound-of-places.md`; branch `a-theme`; built on 11 December,
