@@ -1822,40 +1822,43 @@ let holding = false;
 let timed: ((ms: number, steps: number) => void) | null = null;
 let given = 0;
 
-const loop = createLoop(
-  () => {
-    if (halt) return;
-    if (stopped > 0) return void stopped--;
-    given++;
-    if (mode === "maze" && maze) {
-      input.pollPad(0.35);
-      maze.step();
-      input.endStep();
-    } else if (scene) {
-      stepOnce();
-      stopped = feel?.stop() ?? 0;
-      if (scene.def.music?.woke?.() != null) stopped = 0;
-      holding = stopped > 0;
-    }
-  },
-  (a, elapsed) => {
-    timed?.(elapsed, given);
-    given = 0;
-    if (mode === "maze" && maze) {
-      maze.render(a, elapsed);
-      showMazeHud();
-      return;
-    }
-    const p = scene.play;
-    // Held, paused or broken, the game takes no step: the picture is its last step whole, not between it and the one before.
-    if (holding || halt) (a = 1), (elapsed = 0);
-    blend(shown, p.body, before, a);
-    rideShown(p.def.carriers, p.t, a, p.body, shown);
-    camera(elapsed, false);
-    render(a);
-  },
-  showBroken
-);
+/** The loop's step (`?debug&film` steps by it too, order 83). */
+const tick = () => {
+  if (halt) return;
+  if (stopped > 0) return void stopped--;
+  given++;
+  if (mode === "maze" && maze) {
+    input.pollPad(0.35);
+    maze.step();
+    input.endStep();
+  } else if (scene) {
+    stepOnce();
+    stopped = feel?.stop() ?? 0;
+    if (scene.def.music?.woke?.() != null) stopped = 0;
+    holding = stopped > 0;
+  }
+};
+/** Him between his last two steps and the camera easing after him: what the loop does before it draws (and `?debug&film` without the drawing). */
+function aimed(a: number, elapsed: number) {
+  const p = scene.play;
+  // Held, paused or broken, the game takes no step: the picture is its last step whole, not between it and the one before.
+  if (holding || halt) (a = 1), (elapsed = 0);
+  blend(shown, p.body, before, a);
+  rideShown(p.def.carriers, p.t, a, p.body, shown);
+  camera(elapsed, false);
+  return a;
+}
+const draw = (a: number, elapsed: number) => {
+  timed?.(elapsed, given);
+  given = 0;
+  if (mode === "maze" && maze) {
+    maze.render(a, elapsed);
+    showMazeHud();
+    return;
+  }
+  render(aimed(a, elapsed));
+};
+const loop = createLoop(tick, draw, showBroken);
 
 // Pointing at a plain link lights up its door in the game.
 for (const link of links) {
@@ -2039,6 +2042,9 @@ if (debugging)
       sfx,
       step: stepOnce,
       frame: loop.frame,
+      tick,
+      aim: aimed,
+      draw,
       still,
       /** What a resize does (the stage's observer), for a headless browser that delivers none: lays out and, stepped, draws again. */
       layout: () => {
