@@ -149,8 +149,8 @@ export function coverOf(def: LevelDef, map: TileMap, size: { w: number; h: numbe
       const by = Math.abs(s);
       const top = Array.from({ length: size.w }, (_, x) => {
         const x0 = Math.floor(x / 8) * 8;
-        const a = skirtTop(map, Math.floor(cam.x) + x0, Math.floor(cam.y), by);
-        const b = skirtTop(map, Math.floor(cam.x) + x0 + 8, Math.floor(cam.y), by);
+        const a = skirtTop(map, Math.floor(cam.x) + x0, Math.floor(cam.y), by, size.h);
+        const b = skirtTop(map, Math.floor(cam.x) + x0 + 8, Math.floor(cam.y), by, size.h);
         return a + ((b - a) * (x - x0)) / 8;
       });
       for (let y = 0; y < size.h; y++) {

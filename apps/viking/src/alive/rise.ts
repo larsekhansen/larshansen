@@ -4,10 +4,11 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 // Order 81 (G43, ADR 0063): where the view rests for him on the street, so each layer can take its own share of how far it stands
 // above or below that. The street at a place is the lowest top he could stand on there (solid or one-way, or water's surface, with
 // open air over it; over a pit with no foot, the nearer of its edges),
-// taken column by column over the map and averaged over `REACH` pixels either way, so a ledge, a step or a pit eases in and out
-// instead of jumping. What stands higher than it (a ledge, a roof, the walls, a tower, the jump's top) is what the layers part for.
+// taken column by column over the map, the lowest of them within half of `REACH` either way (a wall or a tower beside the street does
+// not lift it), averaged over as much again, so a ledge, a step or a pit eases in and out instead of jumping. What stands higher than
+// it (a ledge, a roof, the walls, a tower, the jump's top) is what the layers part for.
 
-/** How far either way the street is averaged (art pixels). */
+/** How far either way the street is looked for: its lowest within half of it, averaged over the other half (art pixels). */
 export const REACH = 160;
 
 /**
@@ -43,16 +44,23 @@ export function streetLine(map: TileMap): Float32Array {
     const near = l < 0 ? r : r >= map.cols ? l : c - l <= r - c ? l : r;
     if (near >= 0 && near < map.cols) low[c] = low[near];
   }
-  const n = Math.round(REACH / TILE);
+  // The lowest of them within half the reach either way (so a wall, a stack of crates or a tower beside the street does not lift it),
+  // then averaged over half the reach either way (so a step or a pit eases).
+  const n = Math.round(REACH / 2 / TILE);
+  const deep = new Float32Array(map.cols);
+  for (let c = 0; c < map.cols; c++) {
+    let m = -Infinity;
+    for (let d = -n; d <= n; d++) {
+      const y = low[Math.max(0, Math.min(map.cols - 1, c + d))];
+      if (!Number.isNaN(y) && y > m) m = y;
+    }
+    deep[c] = m === -Infinity ? map.height : m;
+  }
   line = new Float32Array(map.cols);
   for (let c = 0; c < map.cols; c++) {
     let sum = 0;
-    let k = 0;
-    for (let d = -n; d <= n; d++) {
-      const y = low[Math.max(0, Math.min(map.cols - 1, c + d))];
-      if (!Number.isNaN(y)) (sum += y), k++;
-    }
-    line[c] = k ? sum / k : map.height;
+    for (let d = -n; d <= n; d++) sum += deep[Math.max(0, Math.min(map.cols - 1, c + d))];
+    line[c] = sum / (2 * n + 1);
   }
   LINES.set(map, line);
   return line;
@@ -70,15 +78,15 @@ export function streetAt(map: TileMap, x: number): number {
 /**
  * A far layer's skirt (order 81): the layer moved `s` up from where the ground would put it (down when `s` is negative), its foot is
  * copied `|s|` further down onto what it does not cover, so no gap opens under it or between it and the layer in front. Only under the
- * street's line on the screen less the shift and a margin, where its foot is: what floats higher in it (a cable, a gull, a crane's
- * jib) is not doubled. Under the ground the layer's top is copied up too where it moved down.
+ * street's line on the screen (or the view's foot) less the shift and a margin, where its foot is: what floats higher in it (a cable, a
+ * gull, a crane's jib) is not doubled. Under the ground the layer's top is copied up too where it moved down.
  */
 export function skirt(g: CanvasRenderingContext2D, s: number, map: TileMap, underground: boolean, camX: number, camY: number, w: number, h: number) {
   const by = Math.abs(s);
   g.save();
   g.beginPath();
   g.moveTo(0, h);
-  for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, skirtTop(map, camX + x, camY, by));
+  for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, skirtTop(map, camX + x, camY, by, h));
   g.lineTo(w + 8, h);
   g.closePath();
   g.clip();
@@ -92,5 +100,8 @@ export function skirt(g: CanvasRenderingContext2D, s: number, map: TileMap, unde
   }
 }
 
-/** Where a skirt starts on the screen at world x: the street's line, less the shift and a margin. */
-export const skirtTop = (map: TileMap, wx: number, camY: number, by: number) => Math.round(streetAt(map, wx) - camY - by - 12);
+/**
+ * Where a skirt starts on the screen at world x: the street's line, less the shift and a margin; and never under the view's foot less as
+ * much (where the street lies deep, in a pit beside a plateau, a layer's foot that ran past the view's foot is what shows).
+ */
+export const skirtTop = (map: TileMap, wx: number, camY: number, by: number, h: number) => Math.round(Math.min(streetAt(map, wx) - camY, h) - by - 24);

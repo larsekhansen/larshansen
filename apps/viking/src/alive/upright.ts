@@ -60,7 +60,7 @@ export interface Weather {
    * behind the far view (none with 0; the hills' shape by the seed). On unless a level says no.
    */
   ridge?: number;
-  /** Order 81 (G42): bands of small clouds between the high streaks and the far row, each at its own speed: how many (2 unless said; at night faint). */
+  /** Order 81 (G42): bands of small clouds between the high streaks and the far row, each at its own speed: how many (3 unless said; at night faint). */
   bands?: number;
 }
 
@@ -232,7 +232,7 @@ function trail(phase: Phase): Piece {
  * its body in one tone, a lighter rim along its crest where the sky's light falls, and its foot run down `RIDGE_FOOT` under it.
  */
 const RIDGE_W = 480;
-const RIDGE_FOOT = 90;
+const RIDGE_FOOT = 112;
 function ridge(phase: Phase, air: string, k: number, h: number): Piece {
   const body = ridgeColour(phase, air);
   // Its crest lit by the sky: by day toward white, at evening toward the clouds' violet light (toward the low sun's orange it came within
@@ -256,10 +256,10 @@ function ridgeColour(phase: Phase, air: string) {
   return phase === "day" ? mix(air, "#5d7590", 0.32) : phase === "evening" ? mix(air, "#3a2f55", 0.45) : phase === "twilight" ? mix(air, "#1a2245", 0.5) : mix(air, "#03050d", 0.5);
 }
 
-/** A cloudlet of a band (order 81): a few pixels wide, a flat foot, a rounded top lit, its foot a shade toward the horizon's air. */
+/** A cloudlet of a band (order 81): 10 to 21 pixels wide, a flat foot, a rounded top lit, its foot a shade toward the horizon's air. */
 function cloudlet(phase: Phase, k: number): Piece {
-  const w = 6 + ((k * 5) % 7);
-  const h = 2 + (k % 2);
+  const w = 10 + ((k * 5) % 12);
+  const h = 3 + (k % 2);
   const lit = mix(farColour(phase), TOP[phase], 0.18);
   const foot = mix(lit, LOW[phase], 0.4);
   return custom(`sky cloudlet ${phase} ${k}`, w, h, (x, y) => {
@@ -331,12 +331,12 @@ export function skyBand(v: View, w: Weather, top: number) {
     }
   }
   // Order 81: bands of cloudlets between the streaks and the far row, each at its own speed, the lower slower and smaller.
-  for (let b = 0; b < (w.bands ?? 2); b++) {
-    const y0 = Math.round(top + span * (0.5 + b * 0.13));
-    const f = 0.045 - b * 0.012;
-    for (let i = 0; i < 6; i++) {
+  for (let b = 0; b < (w.bands ?? 3); b++) {
+    const y0 = Math.round(top + span * (0.36 + b * 0.13));
+    const f = 0.05 - b * 0.01;
+    for (let i = 0; i < 5; i++) {
       const k = (w.seed ?? 0) * 3 + b * 7 + i;
-      put(cloudlet(phase, k), across(17 + i * 53 + b * 29 + ((k * 31) % 23), f, t, 0.006 - b * 0.002, 14), y0 + ((k * 13) % 9) - 4, 14);
+      put(cloudlet(phase, k), across(17 + i * 61 + b * 29 + ((k * 31) % 23), f, t, 0.006 - b * 0.0015, 22), y0 + ((k * 13) % 11) - 5, 22);
     }
   }
   // Order 81: the far skyline lifted into the sky, its foot behind the far view (which stands round him, `FAR_VIEW_H`).
@@ -345,7 +345,7 @@ export function skyBand(v: View, w: Weather, top: number) {
     const p = ridge(phase, w.air ?? LOW[phase], w.seed ?? 0, hh);
     const o = Math.floor(view.camXf * 0.06);
     const x = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
-    const y = eye - 34 - hh;
+    const y = eye - 56 - hh;
     for (let k = x; k < view.w; k += RIDGE_W) put(p, k, y, RIDGE_W);
   }
   // Small far clouds low over the horizon, smaller and paler the nearer it.
