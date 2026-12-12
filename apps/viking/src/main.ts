@@ -1592,7 +1592,7 @@ function render(alpha: number) {
   if (art.mid) farPass(kit.depth(0.2), () => art.mid!(v), haze[1], 0.2);
   if (art.near) farPass(kit.depth(0.4), () => art.near!(v), haze[2], 0.4);
   // The mid-ground (order 81) and the near band in front of the ground (order 81), from feel's file.
-  if (feel) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p.map, v), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
+  if (feel) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p.map), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
   pass(street, () => (art.back(v), feel?.invasion(scene.def.id, v)), backHazeOf(scene.def));

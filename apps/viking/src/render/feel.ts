@@ -1164,7 +1164,7 @@ export function createFeel(host: Host) {
      */
     rise(at: { x: number; y: number }, focus: Focus, bounds: Bounds, def: LevelDef, map: TileMap, room: (a: { x: number; y: number }, f: Focus, b: Bounds) => { x: number; y: number }): number {
       if (def.id === "kart") return 0;
-      const rf = { x: focus.x, y: streetAt(map, focus.x) - PLAYER.h / 2, facing: focus.facing };
+      const rf = { x: focus.x, y: streetAt(map, def, focus.x) - PLAYER.h / 2, facing: focus.facing };
       const floor = def.floor?.(focus.x) ?? map.height;
       const rb = { ...bounds, bottom: view.h > view.w ? Math.max(floor, Math.round(rf.y + view.h / 3)) : floor };
       return soften(room(follow(at, rf, rb, view, 0, true), rf, rb).y - at.y);
@@ -1172,16 +1172,16 @@ export function createFeel(host: Host) {
 
     /** A far layer's skirt under its share of the vertical (order 81, `alive/rise.ts`), on the layer's pass. */
     skirt(g: CanvasRenderingContext2D, s: number, def: LevelDef, map: TileMap) {
-      skirt(g, s, map, !!def.underground, view.camX, view.camY, view.w, view.h);
+      skirt(g, s, map, def, !!def.underground, view.camX, view.camY, view.w, view.h);
     },
 
     /** The mid-ground's haze in a level (order 81): between its near layer's and the street's. */
     midHaze: (def: LevelDef) => midHaze(hazeOf(def)[2]),
 
     /** The mid-ground (order 81, `alive/midground.ts`), on its own canvas at 0.6 of the camera's speed, in its pass. */
-    midground(def: LevelDef, map: TileMap, v: View) {
+    midground(def: LevelDef, map: TileMap) {
       const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
-      if (m) drawMidground(def.id, m, map, def.art.ground(0).top, v);
+      if (m) drawMidground(def, m, map, def.art.ground(0).top);
     },
 
     /**

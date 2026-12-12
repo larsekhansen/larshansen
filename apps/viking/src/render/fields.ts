@@ -163,7 +163,7 @@ export function levelPaint(def: LevelDef, phase: Phase): Painted {
       target(recs.near.ctx);
       art.near?.(v);
       target(recs.midground.ctx);
-      if (mids) drawMidground(def.id, mids, map, art.ground(0).top, v);
+      if (mids) drawMidground(def, mids, map, art.ground(0).top);
       target(recs.band.ctx);
       if (band)
         for (const q of bandLayout(def.id, band, map.width, { x: x, w: view.w, h: view.h, reduced: false }, -Infinity, -Infinity, 0).placed)

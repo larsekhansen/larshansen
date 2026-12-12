@@ -1,9 +1,8 @@
 import { ctx, layerOrigin, mix, seeded, view } from "@larshansen/pixelkit/paint";
 import { WHITE } from "@larshansen/pixelkit/palette";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import type { View } from "../levels/types";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
-import { streetAt } from "./rise";
+import { streetAt, type Grounded } from "./rise";
 
 // The mid-ground (order 81, G42, ADR 0063): a row of buildings, trees, ships and towers between the near layer (0.4) and the street,
 // on a canvas of its own at `MID` of the camera's speed, so the picture has a step between the near hills and the lane. Each level
@@ -312,7 +311,7 @@ function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wal
  * row when the view stands above the street and the row rises less than the ground (ADR 0063), so no piece stands on air. Drawn in
  * runs of one height: the line is smooth, so a view is a few dozen rectangles.
  */
-function bank(map: TileMap, sink: number, ground: string) {
+function bank(map: TileMap, def: Grounded, sink: number, ground: string) {
   const g = ctx();
   // Quiet, as what is behind the lane is (`render/palette.test.ts`): the ground's colour shaded and drawn toward a grey.
   const body = mix(darker(ground, 0.3), "#7d8184", 0.45);
@@ -320,7 +319,7 @@ function bank(map: TileMap, sink: number, ground: string) {
   // Its top in steps of the world, two pixels high and four wide (a slope of the street's line drawn pixel by pixel cost Rådhuset's
   // heaviest frame 15 % more rectangles); of the world, not of the screen, so the steps do not crawl as the view moves.
   const STEP = 4;
-  const top = (x: number) => 2 * Math.round((streetAt(map, view.camX + x + STEP / 2) + sink) / 2) - view.camY;
+  const top = (x: number) => 2 * Math.round((streetAt(map, def, view.camX + x + STEP / 2) + sink) / 2) - view.camY;
   for (let x = -(((view.camX % STEP) + STEP) % STEP); x < view.w; ) {
     const y = top(x);
     let n = STEP;
@@ -336,10 +335,11 @@ function bank(map: TileMap, sink: number, ground: string) {
 }
 
 /** Draws the mid-ground in its pass, the canvas being the page's `MID` depth: its bank, then each piece shown, standing on the street's line. */
-export function drawMidground(id: string, m: Midground, map: TileMap, ground: string, _v: View) {
+export function drawMidground(def: Grounded & { id: string }, m: Midground, map: TileMap, ground: string) {
+  const id = def.id;
   const o = Math.floor(layerOrigin(MID));
   const sink = m.sink ?? 4;
-  if (!m.spans) bank(map, sink, m.bank ?? ground);
+  if (!m.spans) bank(map, def, sink, m.bank ?? ground);
   for (const p of midPieces(id, m, map.width)) {
     const x = p.x - o;
     if (x + p.w < 0) continue;
@@ -347,6 +347,6 @@ export function drawMidground(id: string, m: Midground, map: TileMap, ground: st
     // Where the street is behind it: the world under its middle, as the street's canvas has it now.
     const wx = view.camX + x + p.w / 2;
     if (m.spans && !m.spans.some(([a, b]) => wx >= a && wx < b)) continue;
-    drawFar(midPiece(p, m), x, Math.round(streetAt(map, wx)) + sink + PLINTH);
+    drawFar(midPiece(p, m), x, Math.round(streetAt(map, def, wx)) + sink + PLINTH);
   }
 }

@@ -1,6 +1,9 @@
+import { carrierAt, carrierShown } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { ctx, mix, seeded, target, view } from "@larshansen/pixelkit/paint";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import { timedCarriers } from "@larshansen/pixelkit/timed";
+import type { LevelDef } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 
 // The near band (order 81, G41, ADR 0063): dark, plain shapes along the foot of the view, in front of the ground's fill and under
@@ -127,10 +130,11 @@ export interface Placed {
 
 /**
  * The lowest top anything stands on that the view shows, as a row of the screen (art pixels), or the view's foot: over the columns
- * in view, the lowest solid, one-way or water top with open air over it. What stands, walks or floats in the view stands on or over it.
+ * in view, the lowest solid, one-way or water top with open air over it, or `ground` (`groundTop`: what he can stand on that the map
+ * does not hold) where that is lower. What stands, walks or floats in the view stands on or over it.
  */
-export function lowestTop(map: TileMap, camX: number, camY: number, w: number, h: number): number {
-  let low = -Infinity;
+export function lowestTop(map: TileMap, camX: number, camY: number, w: number, h: number, ground = -Infinity): number {
+  let low = ground;
   const c0 = Math.max(0, Math.floor(camX / TILE));
   const c1 = Math.min(map.cols - 1, Math.floor((camX + w) / TILE));
   for (let c = c0; c <= c1; c++) {
@@ -159,6 +163,36 @@ export interface Readable {
   bracteateAt: number | null;
   cheese: { box: { x: number; y: number; w: number; h: number }; at: number | null } | null;
   shots: readonly { x: number; y: number }[];
+  /** The level, for what else he can stand on (its carriers, its ledges on a beat, its own ground), at step `t`. */
+  def: Pick<LevelDef, "carriers" | "timed" | "grounds">;
+  t: number;
+}
+
+const OWN = new WeakMap<object, readonly { x: number; y: number; w: number }[]>();
+
+/**
+ * The lowest top on the screen of what he can stand on that the map does not hold (art pixels from the view's top; -Infinity when none):
+ * the level's carriers where they are at step `t`, its ledges on a beat that are there, and its own ground everywhere it ever is
+ * (Korketrekkeren's run, a stair of ledges over columns the map leaves empty).
+ */
+export function groundTop(r: Readable, camX: number, camY: number, w: number, h: number): number {
+  let low = -Infinity;
+  const see = (x: number, y: number, cw: number) => {
+    const sy = y - camY;
+    if (x + cw > camX && x < camX + w && sy > 0 && sy < h && sy > low) low = sy;
+  };
+  for (const d of r.def.carriers) if (carrierShown(d, r.t)) {
+    const at = carrierAt(d, r.t);
+    see(at.x, at.y, d.w);
+  }
+  for (const c of timedCarriers(r.def.timed, r.t)) see(c.x, c.y, c.w);
+  const g = r.def.grounds;
+  if (g) {
+    let own = OWN.get(g);
+    if (!own) OWN.set(g, (own = g.everywhere()));
+    for (const c of own) see(c.x, c.y, c.w);
+  }
+  return low;
 }
 
 /**
@@ -437,7 +471,7 @@ const SUNK = new Map<string, number>();
  * screen; `rise`, how far the view stands above where it rests; `keep`, what it keeps out of (the pad's buttons).
  */
 export function drawBand(g: CanvasRenderingContext2D, id: string, band: Band, map: TileMap, read: Readable, air: string, feet: number, rise: number, keep: Keep) {
-  const low = Math.max(lowestTop(map, view.camX, view.camY, view.w, view.h), readFoot(read, view.camX, view.camY, view.w, view.h) + 2);
+  const low = Math.max(lowestTop(map, view.camX, view.camY, view.w, view.h, groundTop(read, view.camX, view.camY, view.w, view.h)), readFoot(read, view.camX, view.camY, view.w, view.h) + 2);
   const { placed, sink } = bandLayout(id, band, map.width, { x: view.camXf, w: view.w, h: view.h, reduced: view.reduced }, feet, low, rise, SUNK.get(id) ?? 0);
   SUNK.set(id, sink);
   if (!placed.length) return;

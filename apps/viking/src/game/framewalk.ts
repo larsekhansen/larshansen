@@ -19,7 +19,7 @@ import { barModel, cardModel, mazeBarModel, type BarState } from "../render/barm
 import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
 import { widest } from "../render/widest";
 import { clearOfHim, panelPlaces, placePanel, roomOf, type Kept, type Screen } from "../render/talk";
-import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, lowestTop, readFoot, type Band } from "../alive/band";
+import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, type Band } from "../alive/band";
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 
@@ -327,7 +327,7 @@ function bandFaults(s: Shot, p: Play, band: Band): string[] {
   const v = s.view;
   const cam = s.cam!;
   const feet = p.body.y + PLAYER.h - cam.y;
-  const low = Math.max(lowestTop(p.map, cam.x, cam.y, v.w, v.h), readFoot(p, cam.x, cam.y, v.w, v.h) + 2);
+  const low = Math.max(lowestTop(p.map, cam.x, cam.y, v.w, v.h, groundTop(p, cam.x, cam.y, v.w, v.h)), readFoot(p, cam.x, cam.y, v.w, v.h) + 2);
   const { placed } = bandLayout(p.def.id, band, p.map.width, { x: cam.x, w: v.w, h: v.h, reduced: false }, feet, low, 0);
   const out: string[] = [];
   const room = Math.max(feet + BAND_CLEAR, low);
@@ -362,7 +362,7 @@ function riseOf(s: Shot, p: Play): number {
   const at = s.cam!;
   const b = p.body;
   const fx = b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0);
-  const rf = { x: fx, y: streetAt(p.map, fx) - PLAYER.h / 2, facing: b.facing };
+  const rf = { x: fx, y: streetAt(p.map, p.def, fx) - PLAYER.h / 2, facing: b.facing };
   const floor = p.def.floor?.(fx) ?? p.map.height;
   const rb = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(rf.y + v.h / 3)) : floor, top: s.bar };
   return soften(frame(at, rf, rb, v, 0, true, { buttons: buttons(s, p), unit: s.unit, him: { x: b.x, y: rf.y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y - at.y);

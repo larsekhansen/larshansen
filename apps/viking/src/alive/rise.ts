@@ -1,9 +1,11 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import type { LevelDef } from "../levels/types";
 
 // Order 81 (G43, ADR 0063): where the view rests for him on the street, so each layer can take its own share of how far it stands
 // above or below that. The street at a place is the lowest top he could stand on there (solid or one-way, or water's surface, with
-// open air over it; over a pit with no foot, the nearer of its edges),
+// open air over it; where the map has nothing, a level's own ground that does not move, as Korketrekkeren's run of ledges; over a pit
+// with no foot, the nearer of its edges),
 // taken column by column over the map, the lowest of them within half of `REACH` either way (a wall or a tower beside the street does
 // not lift it), averaged over as much again, so a ledge, a step or a pit eases in and out instead of jumping. What stands higher than
 // it (a ledge, a roof, the walls, a tower, the jump's top) is what the layers part for.
@@ -21,10 +23,18 @@ export const soften = (rise: number) => PART * Math.tanh(rise / PART);
 
 const LINES = new WeakMap<TileMap, Float32Array>();
 
-/** The street's top (world y) under each column of a map, averaged over `REACH` either way: made once a map. */
-export function streetLine(map: TileMap): Float32Array {
+/** What of a level the street's line reads besides its map: its own ground (`grounds`, every place it ever is). */
+export type Grounded = Pick<LevelDef, "grounds">;
+
+/** The street's top (world y) under each column of a level's map, averaged over `REACH` either way: made once a map. */
+export function streetLine(map: TileMap, def: Grounded): Float32Array {
   let line = LINES.get(map);
   if (line) return line;
+  // The level's own ground (Korketrekkeren's run is a stair of ledges four pixels wide over columns the map leaves empty): the lowest
+  // of it over each column, for the columns where the map has nothing to stand on.
+  const own = new Float32Array(map.cols).fill(NaN);
+  for (const g of def.grounds?.everywhere() ?? [])
+    for (let c = Math.max(0, Math.floor(g.x / TILE)); c < Math.min(map.cols, Math.ceil((g.x + g.w) / TILE)); c++) if (!(own[c] >= g.y)) own[c] = g.y;
   const low = new Float32Array(map.cols).fill(NaN);
   for (let c = 0; c < map.cols; c++)
     for (let r = map.rows - 1; r >= 1; r--) {
@@ -34,6 +44,10 @@ export function streetLine(map: TileMap): Float32Array {
         break;
       }
     }
+  // Where the map has nothing, the level's own ground; there the street is that ground itself, not the lowest of it nearby (a run
+  // down a slope would otherwise lie under him by its fall over the reach).
+  const mine = new Uint8Array(map.cols);
+  for (let c = 0; c < map.cols; c++) if (Number.isNaN(low[c]) && !Number.isNaN(own[c])) (low[c] = own[c]), (mine[c] = 1);
   // A pit with nothing at its foot: the street goes on at the nearer of its two edges.
   for (let c = 0; c < map.cols; c++) {
     if (!Number.isNaN(low[c])) continue;
@@ -49,6 +63,10 @@ export function streetLine(map: TileMap): Float32Array {
   const n = Math.round(REACH / 2 / TILE);
   const deep = new Float32Array(map.cols);
   for (let c = 0; c < map.cols; c++) {
+    if (mine[c]) {
+      deep[c] = low[c];
+      continue;
+    }
     let m = -Infinity;
     for (let d = -n; d <= n; d++) {
       const y = low[Math.max(0, Math.min(map.cols - 1, c + d))];
@@ -67,8 +85,8 @@ export function streetLine(map: TileMap): Float32Array {
 }
 
 /** The street's top at world x, between its columns' tops. */
-export function streetAt(map: TileMap, x: number): number {
-  const line = streetLine(map);
+export function streetAt(map: TileMap, def: Grounded, x: number): number {
+  const line = streetLine(map, def);
   const f = Math.max(0, Math.min(map.cols - 1, x / TILE - 0.5));
   const c = Math.floor(f);
   const d = f - c;
@@ -81,12 +99,12 @@ export function streetAt(map: TileMap, x: number): number {
  * street's line on the screen (or the view's foot) less the shift and a margin, where its foot is: what floats higher in it (a cable, a
  * gull, a crane's jib) is not doubled. Under the ground the layer's top is copied up too where it moved down.
  */
-export function skirt(g: CanvasRenderingContext2D, s: number, map: TileMap, underground: boolean, camX: number, camY: number, w: number, h: number) {
+export function skirt(g: CanvasRenderingContext2D, s: number, map: TileMap, def: Grounded, underground: boolean, camX: number, camY: number, w: number, h: number) {
   const by = Math.abs(s);
   g.save();
   g.beginPath();
   g.moveTo(0, h);
-  for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, skirtTop(map, camX + x, camY, by, h));
+  for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, skirtTop(map, def, camX + x, camY, by, h));
   g.lineTo(w + 8, h);
   g.closePath();
   g.clip();
@@ -104,4 +122,4 @@ export function skirt(g: CanvasRenderingContext2D, s: number, map: TileMap, unde
  * Where a skirt starts on the screen at world x: the street's line, less the shift and a margin; and never under the view's foot less as
  * much (where the street lies deep, in a pit beside a plateau, a layer's foot that ran past the view's foot is what shows).
  */
-export const skirtTop = (map: TileMap, wx: number, camY: number, by: number, h: number) => Math.round(Math.min(streetAt(map, wx) - camY, h) - by - 24);
+export const skirtTop = (map: TileMap, def: Grounded, wx: number, camY: number, by: number, h: number) => Math.round(Math.min(streetAt(map, def, wx) - camY, h) - by - 24);
