@@ -65,7 +65,7 @@ hour's kit sky is free on both sides on its line, it may use it; otherwise it ge
 ## Consequences
 
 - Every level's sky stands apart from its neighbours' on its line; the strip shows the arcs (`COLOUR.md`).
-- The page's first script grew by 47 bytes (the painter's opt-in, the look's horizon in `airOf`); the looks themselves are in each
+- The page's first script grew by 48 bytes, 58,157 to 58,205 by GNU gzip (the painter's opt-in, the look's horizon in `airOf`); the looks themselves are in each
   level's file and feel's file.
 - Langkaia's real sky stays the kit's: by day it opens the line in the kit's plain day, beside Akershus's own morning.
 - Undo, each in one line: a level's `looks: LOOKS,` (its sky goes back to the kit's); `feelFile?.heaven(...)` in `main.ts` (every level
