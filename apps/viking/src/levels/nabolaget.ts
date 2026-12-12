@@ -1410,6 +1410,9 @@ export const NABOLAGET: LevelDef = {
   zones: [SMOKE],
   drum: 7,
   boss: ploughBoss(PLOUGH_DEF),
+  // Order 83 (ADR 0065): the street from the washing line to where the plough is parked, framed while it is awake; its name on a plate.
+  arena: { x0: PLOUGH_DEF.line.x0, x1: PLOUGH_DEF.x + PLOUGH.w / 2, from: PLOUGH_DEF.wakeAt },
+  plate: { name: { nb: "Brøytebilen", en: "The snow plough" }, line: { nb: "Gamle Oslos siste hinder", en: "Gamle Oslo's last hurdle" }, glam: ENEMY.lime },
   bossWords: {
     // Its arrival (order 27): the story's line for it (`game/story.ts`).
     wake: { nb: `Brøytebilen våkner.\nDet siste mellom deg og en rolig kveld.\n${STORY.nb.boss.plough}`, en: `The snow plough wakes.\nThe last thing between you and a quiet evening.\n${STORY.en.boss.plough}` },

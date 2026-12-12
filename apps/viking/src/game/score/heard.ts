@@ -227,6 +227,19 @@ let dipUntil = 0;
 export let given: Sfx | null = null;
 /** While the listening page plays (`?listen`), the game's own score is silent. */
 export const hush = { on: false };
+/** Until when the sound has fallen away for a boss coming on (order 83), on the audio clock. */
+let quietUntil = 0;
+/** How fast it falls away, seconds (the score's own fade, `FADE` of the kit, brings it back). */
+export const FALL_AWAY = 0.12;
+/**
+ * Order 83 (ADR 0065): the sound falls away as a boss comes on. The music, the bed and the places go down to nothing for `secs` from now
+ * (or longer, if already asked), and come back up after; the boss's layer comes in on its next bar after that, as ever. The page's moment
+ * asks it again each step its entrance is held (`alive/moments.ts`), so it lasts as long as the entrance and no longer.
+ */
+export function hushed(secs: number) {
+  const now = given?.bus?.now;
+  if (now != null) quietUntil = Math.max(quietUntil, now + secs);
+}
 
 const end = (p: Playing | Layer | null | undefined) => (p ? ("layer" in p ? p.layer : p).end() : undefined);
 function endAll(keepEnding = false) {
@@ -285,6 +298,7 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     scene = s;
     lives = s.play.lives;
     dipUntil = 0;
+    quietUntil = 0;
     left = null;
     placing = { next: [], ends: [] };
   }
@@ -310,14 +324,17 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   }
   const under = levelsUnder(state.card);
   // While the ending plays, the scene's music is out (the level's under the card, the map's theme until it is over).
-  const want = { music: away || ending ? 0 : now < dipUntil ? Math.min(UNDER, under.music) : under.music, bed: away ? 0 : under.bed };
+  const quiet = now < quietUntil;
+  const want = { music: away || ending || quiet ? 0 : now < dipUntil ? Math.min(UNDER, under.music) : under.music, bed: away || quiet ? 0 : under.bed };
+  /** How fast the layers go where they should: the score's own fade, or quickly as the sound falls away for a boss (order 83). */
+  const fade = quiet ? FALL_AWAY : undefined;
   const piece = pieceOf(s.def, s.map);
   // The music: started where it should sound and is not, faded where it should change, ended where it should go. Into the mound it
   // ends, and where it was is kept: coming out, it goes on from there.
   if (piece && away && music) left = (now - music.origin) % music.loop.loop;
   if (!piece || (away && music)) (end(music), (music = null));
   else if (!music && want.music > 0) (music = start(bus, piece, want.music, now, left ?? 0)), (left = null);
-  else music?.layer.fade(want.music * MUSIC);
+  else music?.layer.fade(want.music * MUSIC, fade);
   // The boss's layer, over the piece, while the piece plays.
   const kind = s.def.fight;
   const base = piece === "line1" ? "line1" : piece?.startsWith("line2") ? "line2" : null;
@@ -329,13 +346,13 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     } else if (fight && fight.ends === null) {
       if (beaten(s.play)) fight.ends = beatFight(fight.p, PIECES[base].bpm, kind, now);
       else if (!awake(s.play)) (end(fight.p), (fight = null));
-      else fight.p.layer.fade(want.music * MUSIC);
+      else fight.p.layer.fade(want.music * MUSIC, fade);
     } else if (fight?.ends && now >= fight.ends) (end(fight.p), (fight = null));
   }
   const kindOfBed = s.def.bed;
   if (!kindOfBed || (away && bed)) (end(bed), (bed = null));
   else if (!bed && want.bed > 0) bed = start(bus, kindOfBed, want.bed, now);
-  else bed?.layer.fade(want.bed);
+  else bed?.layer.fade(want.bed, fade);
   // A layer at nothing is not scheduled (Game over's silence): it goes on from where the clock is when it comes back.
   for (const p of [music, bed, fight?.p]) if (p && p.layer.level > 0) schedule(p, now);
   // The places: over the bed and at its level, near him.
@@ -343,7 +360,7 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   if (!where?.length || away) (end(places), (places = null));
   else {
     if (!places && want.bed > 0) places = bus.layer(0);
-    places?.fade(want.bed);
+    places?.fade(want.bed, fade);
     if (places && places.level > 0 && playing) {
       const l = places;
       hearPlaces(where, placing, s.play.body?.x ?? 0, now, (parts: readonly Part[], at: number, pan: number) => l.play(parts, at, pan));

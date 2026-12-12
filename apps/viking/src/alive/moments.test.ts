@@ -1,0 +1,416 @@
+import { describe, expect, test } from "bun:test";
+import { PLAYER } from "@larshansen/pixelkit/config";
+import { view } from "@larshansen/pixelkit/paint";
+import { viewFor } from "@larshansen/pixelkit/stage";
+import { LOOK_AHEAD } from "@larshansen/pixelkit/camera";
+import type { Action, Input } from "@larshansen/pixelkit/input";
+import { placeBody } from "@larshansen/pixelkit/physics";
+import { newPlay, stepPlay, type Events, type Play, type PlayIntent } from "../game/play";
+import { SHIELD_RULES } from "../game/shield";
+import { ORDER, loadLevel } from "../levels/index";
+import type { LevelDef } from "../levels/types";
+import { createFeel } from "../render/feel";
+import { padLayout, type Insets } from "../render/pad";
+import { widest } from "../render/widest";
+import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
+import { ROOM, ZONE_MS, createZone, framedX, frameArena } from "./arena";
+import { DOWN, HAIR, HIM_INK, MARGIN } from "./him";
+
+// Order 83 (ADR 0065): the moments are the page's. These hold that the rules step as they did, step for step, with a life's beat and a
+// boss's entrance held by the loop; that a press is never lost and cuts a moment short only once its first steps are over; that holding a
+// direction through a hold moves him no further on the first step after than on any other; that reduced motion has the still beat; that
+// the Game over card waits for the beat; that a boss is met once a visit; that its plate fits every phone in both languages; and that the
+// camera frames the arena, easing, never jumping, with him always in view.
+
+const IDLE: PlayIntent = { left: false, right: false, jumpHeld: false, jumpPressed: false };
+const RIGHT: PlayIntent = { ...IDLE, right: true };
+const optsFor = (def: LevelDef) => ({ pole: ORDER.indexOf(def.id) > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: def.rune > 10 });
+const state = (p: Play) => JSON.stringify([p.t, p.body, p.hearts, p.lives, p.enemies.map((e) => [e.x, e.y, e.alive]), p.shots, p.troll, p.boss?.state, p.run]);
+
+/** The kit's input without a window: keys held, presses kept until the game's step ends (`createInput`'s own rules). */
+function createInput(): Input {
+  const held: Record<Action, boolean> = { left: false, right: false, jump: false, up: false, down: false, enter: false, dash: false };
+  const started = new Set<Action>();
+  return {
+    held,
+    pressed: (a) => started.has(a),
+    press: (a) => void started.add(a),
+    hold: (a, down) => {
+      if (down && !held[a]) started.add(a);
+      held[a] = down;
+    },
+    endStep: () => started.clear(),
+    clear: () => started.clear(),
+    pollPad: () => undefined
+  } as Input;
+}
+
+/**
+ * The page's loop as main.ts has it (`tick`): held, a step goes by on the moment's clock (`wait`, the input as it is: nothing clears it);
+ * else the game steps with what the input says, the answers round it, then the hold they ask for. The input's presses are cleared only
+ * when the game steps (`stepEnd`), as on the page.
+ */
+function page(p: Play, def: LevelDef) {
+  const feel = createFeel({ sfx: { voice: () => undefined } });
+  const input = createInput();
+  feel.reset(p);
+  let stopped = 0;
+  let steps = 0;
+  const intent = (): PlayIntent => ({ left: input.held.left, right: input.held.right, jumpHeld: input.held.jump, jumpPressed: input.pressed("jump") });
+  return {
+    feel,
+    input,
+    get stopped() {
+      return stopped;
+    },
+    /** One tick of the loop: the game's events if it stepped, null if it was held. */
+    tick(): Events | null {
+      if (stopped > 0) return void (stopped = feel.wait(stopped, input)), null;
+      steps++;
+      feel.before(p, steps);
+      const ev = stepPlay(p, intent());
+      feel.react(p, ev);
+      feel.step(p, steps);
+      input.endStep();
+      stopped = feel.stop();
+      if (def.music && p.boss && p.boss.state && (p.boss.state as { phase?: string }).phase !== "asleep") stopped = feel.unheld();
+      return ev;
+    }
+  };
+}
+
+/** Langkaia's quay with one heart left, walking into the first enemy: a life is lost within a few hundred steps. */
+async function quay(lives = 3) {
+  const def = await loadLevel("langkaia");
+  const p = newPlay(def, {});
+  placeBody(p.body, 700, 256);
+  p.hearts = 1;
+  p.lives = lives;
+  return { def, p };
+}
+
+describe("a lost life seen (order 83, G46)", () => {
+  test(`the beat holds the game ${BEAT.steps} steps where he was hit; the rules step as without it, step for step; then the camera cuts to the flag`, async () => {
+    const a = await quay();
+    const plain = (await quay()).p;
+    const pg = page(a.p, a.def);
+    pg.input.hold("right", true);
+    let lost = -1;
+    let held = 0;
+    let stepped = 0;
+    for (let k = 0; k < 600 && held < BEAT.steps + 5; k++) {
+      const ev = pg.tick();
+      if (ev === null) {
+        if (lost > 0) held++;
+        continue;
+      }
+      stepped++;
+      stepPlay(plain, RIGHT);
+      expect(state(a.p)).toBe(state(plain));
+      if (ev.lifeLost && lost < 0) {
+        lost = stepped;
+        const m = pg.feel.moments.moment;
+        expect(m?.kind).toBe("fall");
+        // Drawn where he was the step before (the rules have put him back at the flag already).
+        expect(Math.abs((m as Fall).x - plain.body.x)).toBeGreaterThan(16);
+      }
+      if (lost > 0 && held > 0) break;
+    }
+    expect(lost).toBeGreaterThan(0);
+    // The whole beat went by without a step of the game, then it stepped again.
+    expect(held).toBe(BEAT.steps);
+    expect(pg.feel.moments.moment).toBeNull();
+  });
+
+  test(`a press is never lost: before ${BEAT.least} steps it waits, after them it cuts the beat short, and it is there for his first step`, async () => {
+    for (const at of [2, BEAT.least, BEAT.least + 7]) {
+      const a = await quay();
+      const pg = page(a.p, a.def);
+      pg.input.hold("right", true);
+      for (let k = 0; k < 600 && !pg.feel.moments.moment; k++) pg.tick();
+      expect(pg.feel.moments.moment?.kind).toBe("fall");
+      let held = 0;
+      for (; held < at; held++) expect(pg.tick()).toBeNull();
+      pg.input.press("jump");
+      let more = 0;
+      while (pg.tick() === null) more++;
+      // Cut short at once once the first steps are over; else it waited for them, and no longer.
+      expect(held + more).toBe(Math.max(at + 1, BEAT.least));
+      // The step the game took after it had the jump pressed (it is cleared only when the game steps).
+      expect(pg.input.pressed("jump")).toBe(false);
+    }
+    // And the press reached the rules: a beat cut short by a jump, and the next step jumps.
+    const a = await quay();
+    const pg = page(a.p, a.def);
+    pg.input.hold("right", true);
+    for (let k = 0; k < 600 && !pg.feel.moments.moment; k++) pg.tick();
+    for (let k = 0; k < BEAT.least; k++) pg.tick();
+    pg.input.press("jump");
+    pg.input.hold("jump", true);
+    while (pg.tick() === null);
+    expect(a.p.body.vy).toBeLessThan(0);
+  });
+
+  test("holding a direction through a beat moves him on the first step after it just as far as on any other: no ledge is run off", async () => {
+    const a = await quay();
+    const plain = (await quay()).p;
+    const pg = page(a.p, a.def);
+    pg.input.hold("right", true);
+    let after = false;
+    const dxs: number[] = [];
+    let last = a.p.body.x;
+    for (let k = 0; k < 900; k++) {
+      const ev = pg.tick();
+      if (ev === null) {
+        after = true;
+        continue;
+      }
+      stepPlay(plain, RIGHT);
+      expect(state(a.p)).toBe(state(plain));
+      const dx = Math.abs(a.p.body.x - last);
+      last = a.p.body.x;
+      if (after && !ev.lifeLost) dxs.push(dx), (after = false);
+    }
+    expect(dxs.length).toBeGreaterThan(0);
+    // The first step after a hold: at most a step's run (the body's top speed across), never a held run's worth.
+    for (const dx of dxs) expect(dx).toBeLessThanOrEqual(3);
+  });
+
+  test(`with reduced motion: a still beat of ${STILL_BEAT.steps} steps, no flash, nothing thrown, a fade, the cut`, async () => {
+    view.reduced = true;
+    try {
+      const a = await quay();
+      const pg = page(a.p, a.def);
+      pg.input.hold("right", true);
+      for (let k = 0; k < 600 && !pg.feel.moments.moment; k++) pg.tick();
+      const m = pg.feel.moments.moment as Fall;
+      expect(m.beat).toBe(STILL_BEAT);
+      const poses = [];
+      let held = 0;
+      while (pg.tick() === null) held++, poses.push(pg.feel.moments.moment ? poseOf(pg.feel.moments.moment as Fall) : null);
+      expect(held).toBe(STILL_BEAT.steps);
+      for (const q of poses.filter((q) => q !== null)) {
+        expect(q!.flash).toBe(false);
+        expect(q!.helmet).toBeNull();
+        expect([q!.x, q!.y]).toEqual([m.x, m.y]);
+      }
+    } finally {
+      view.reduced = false;
+    }
+    // The fade: dark coming, all dark at the cut, lifting; never a blink.
+    const m = { kind: "fall", age: 0, beat: STILL_BEAT, x: 0, y: 0, ground: 16, facing: 1, dir: -1, back: 0, helmetBack: 0, fell: false, over: false, cut: false } as Fall;
+    const dark = Array.from({ length: STILL_BEAT.steps + 1 }, (_, age) => darkness({ ...m, age }));
+    expect(dark[STILL_BEAT.cut]).toBe(1);
+    for (let k = 1; k <= STILL_BEAT.cut; k++) expect(dark[k]).toBeGreaterThanOrEqual(dark[k - 1]);
+    for (let k = STILL_BEAT.cut + 1; k < dark.length; k++) expect(dark[k]).toBeLessThanOrEqual(dark[k - 1]);
+  });
+
+  test("the beat: the blow held, then thrown up and back, flat on his back on the ground where he was hit, his helmet beside him", () => {
+    const m = { kind: "fall", age: 0, beat: BEAT, x: 100, y: 200, ground: 216, facing: 1, dir: -1, back: 12, helmetBack: 22, fell: false, over: false, cut: false } as Fall;
+    const at = (age: number) => poseOf({ ...m, age });
+    expect(at(0).flash).toBe(true);
+    expect(at(BEAT.flash).flash).toBe(false);
+    expect([at(BEAT.impact - 1).x, at(BEAT.impact - 1).y]).toEqual([100, 200]);
+    // In the air between: above the line from where he was to where he lands.
+    const mid = at(Math.round((BEAT.impact + BEAT.land) / 2));
+    expect(mid.y).toBeLessThan(200);
+    expect(mid.x).toBeLessThan(100);
+    // Landed: the flat frame, its lowest row on the ground; the dust from that step.
+    const flat = at(BEAT.land);
+    expect(flat.frame).toBe(DOWN.flat);
+    expect(flat.y + DOWN.flat.y1).toBe(216);
+    expect(flat.dust).toBe(0);
+    const h = at(BEAT.steps).helmet!;
+    expect(h.y + 3).toBeCloseTo(216 - 0, 0);
+    // Fell in: nothing of him, the dark only.
+    expect(poseOf({ ...m, fell: true, age: 20 }).frame).toBeNull();
+  });
+
+  test("his frames lying down and knocked back are in his colours, inside the room kept round his box", () => {
+    const colours = new Set([...Object.values(HIM_INK), ...Object.values(HAIR)]);
+    for (const f of [DOWN.knocked, DOWN.flat, ...DOWN.helmet]) for (const c of f.ink) expect(colours.has(c), `${f.name} ${c}`).toBe(true);
+    const k = DOWN.knocked;
+    expect(k.x0 >= -MARGIN && k.y0 >= -MARGIN && k.x1 <= PLAYER.w + MARGIN && k.y1 <= PLAYER.h + MARGIN).toBe(true);
+    // Lying, he is longer than tall.
+    expect(DOWN.flat.x1 - DOWN.flat.x0).toBeGreaterThan(DOWN.flat.y1 - DOWN.flat.y0);
+  });
+
+  test("the last life: the Game over card waits for the beat, and he lies there under its dim", async () => {
+    const a = await quay(1);
+    const pg = page(a.p, a.def);
+    pg.input.hold("right", true);
+    let shown = 0;
+    let over = false;
+    for (let k = 0; k < 600 && !over; k++) {
+      const ev = pg.tick();
+      if (ev?.over) (over = true), pg.feel.after(() => shown++);
+    }
+    expect(over).toBe(true);
+    // The hold asked after the step that ended it: the beat.
+    let held = 0;
+    while (pg.tick() === null) {
+      held++;
+      if (held < BEAT.steps) expect(shown).toBe(0);
+    }
+    expect(held).toBe(BEAT.steps);
+    expect(shown).toBe(1);
+    expect(pg.feel.moments.moment).toBeNull();
+    // He lies there, flat, under the card's dim.
+    expect(pg.feel.moments.pose()?.frame).toBe(DOWN.flat);
+    expect(OVER_DIM).toBeLessThan(0.6);
+  });
+
+  test("a stepped page (the tests', the pictures') stages nothing: the hit's stop is as before, the Game over at once", async () => {
+    const a = await quay(1);
+    const feel = createFeel({ sfx: { voice: () => undefined } });
+    feel.reset(a.p);
+    let shown = 0;
+    for (let s = 1; s < 600 && !shown; s++) {
+      feel.before(a.p, s);
+      const ev = stepPlay(a.p, RIGHT);
+      feel.react(a.p, ev);
+      if (ev.over) feel.after(() => shown++);
+      expect(feel.moments.moment).toBeNull();
+    }
+    expect(shown).toBe(1);
+  });
+});
+
+describe("a boss met (order 83, G57, G101)", () => {
+  test(`the first waking in a visit holds the game ${ENTRANCE.steps} steps with its plate; it wakes again with neither`, async () => {
+    for (const id of ["nordmarka", "nabolaget", "gamlebyen"]) {
+      const def = await loadLevel(id);
+      expect(def.plate, id).toBeDefined();
+      expect(def.arena, id).toBeDefined();
+      const p = newPlay(def, optsFor(def));
+      const pg = page(p, def);
+      pg.feel.arrival(def.id, "en", true);
+      // A page whose loop holds the game (it asks after every step).
+      pg.feel.stop();
+      // Wake it as the rules would say it woke (the plate's words and the hold are the page's; the rules' step is not needed for them).
+      const ev = { ...stepPlay(p, IDLE), ...(def.troll ? { troll: "wake" } : { boss: "wake" }) } as Events;
+      pg.feel.react(p, ev);
+      expect(pg.feel.stop(), id).toBe(ENTRANCE.steps);
+      expect(pg.feel.moments.moment?.kind).toBe("entrance");
+      expect(pg.feel.moments.quiet()).toBe(true);
+      // Held: its own clock; a press in its first steps waits.
+      const input = createInput();
+      let left = ENTRANCE.steps;
+      let n = 0;
+      while (left > 0) (left = pg.feel.wait(left, input)), n++;
+      expect(n).toBe(ENTRANCE.steps);
+      expect(pg.feel.moments.moment).toBeNull();
+      // Again (he lost a life and it woke again): no plate, no hold.
+      pg.feel.react(p, ev);
+      expect(pg.feel.stop()).toBe(0);
+      // A new visit: met again.
+      pg.feel.arrival(def.id, "en", true);
+      pg.feel.react(p, ev);
+      expect(pg.feel.stop()).toBe(ENTRANCE.steps);
+    }
+  });
+
+  test("the encore's Loki: nothing held while his band plays; a life lost there is the cut as it was, the Game over at once", async () => {
+    const def = await loadLevel("encore");
+    expect(def.plate).toBeUndefined();
+    const p = newPlay(def, optsFor(def));
+    const feel = createFeel({ sfx: { voice: () => undefined } });
+    feel.reset(p);
+    feel.stop();
+    feel.before(p, 1);
+    const ev = stepPlay(p, IDLE);
+    feel.react(p, { ...ev, lifeLost: true, over: true });
+    let shown = 0;
+    feel.after(() => shown++);
+    expect(feel.moments.moment?.kind).toBe("fall");
+    feel.stop();
+    // The loop refuses the hold while the band plays.
+    expect(feel.unheld()).toBe(0);
+    expect(feel.moments.moment).toBeNull();
+    expect(shown).toBe(1);
+  });
+
+  const SIZES: [number, number][] = [[360, 640], [390, 844], [430, 932], [844, 390], [932, 430], [667, 375]];
+  const NOTCHES: Insets[] = [
+    { top: 0, right: 0, bottom: 0, left: 0 },
+    { top: 47, right: 0, bottom: 34, left: 0 },
+    { top: 0, right: 47, bottom: 21, left: 47 },
+    { top: 0, right: 47, bottom: 21, left: 0 }
+  ];
+
+  test("its plate, in both languages, fits every phone: between the notches, under the bar, off the pad, its name large", async () => {
+    const wrong: string[] = [];
+    let laid = 0;
+    for (const id of ["nordmarka", "nabolaget", "gamlebyen"]) {
+      const plate = (await loadLevel(id)).plate!;
+      for (const lang of ["en", "nb"] as const) {
+        const words = { name: plate.name[lang], line: plate.line[lang] };
+        for (const [w, h] of SIZES)
+          for (const safe of NOTCHES) {
+            if ((safe.top > 0) !== h > w && (safe.top > 0 || safe.left > 0 || safe.right > 0)) continue;
+            const v = viewFor(w, h, 3, 240);
+            const px = Math.max(11, Math.round(4.3 * (v.k / 3)));
+            const bar = safe.top + (h > w ? 85 : 39);
+            const pad = Object.values(padLayout(w, h, safe));
+            const measure = (t: string, size: number) => widest(t, size);
+            const b = plateBox(words, w, bar, safe, px, measure);
+            laid++;
+            const where = `${id} ${lang} ${w}x${h} ${JSON.stringify(safe)}`;
+            if (b.x < safe.left || b.x + b.w > w - safe.right) wrong.push(`${where}: under a notch`);
+            if (b.y < bar) wrong.push(`${where}: under the bar`);
+            for (const r of pad) if (b.x < r.x + r.w && r.x < b.x + b.w && b.y < r.y + r.h && r.y < b.y + b.h) wrong.push(`${where}: over the pad`);
+            if (measure(words.name, b.namePx) > b.w || measure(words.line, b.linePx) > b.w) wrong.push(`${where}: words wider than the plate`);
+            if (b.namePx < 1.6 * px) wrong.push(`${where}: the name ${b.namePx} px, not large`);
+            if (b.h > (h - bar) / 3) wrong.push(`${where}: ${Math.round(b.h)} px tall, more than a third of the view`);
+          }
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(laid).toBeGreaterThan(50);
+  });
+});
+
+describe("a boss's arena framed (order 83, G25)", () => {
+  const a = { x0: 3200, x1: 3600, from: 3072 };
+
+  test("the whole arena where it fits; else him and the boss; else toward the boss with him in view, never out of it", () => {
+    // On its side, 423 wide: the troll's 400.
+    expect(framedX(a, 3250, { x: 3500, w: 30 }, 423)).toBe(3400);
+    // Upright, 294 wide: him and the troll both, with their room.
+    const x = framedX(a, 3300, { x: 3450, w: 30 }, 294);
+    expect(3300 - ROOM.him).toBeGreaterThanOrEqual(x - 147);
+    expect(3480 + ROOM.boss).toBeLessThanOrEqual(x + 147);
+    // Too far apart: he stays in view with his room, the view toward the boss.
+    for (const hx of [3100, 3200, 3300]) {
+      const m = framedX(a, hx, { x: 3590, w: 30 }, 294);
+      expect(hx - ROOM.him).toBeGreaterThanOrEqual(m - 147 - 1e-9);
+      expect(hx + ROOM.him).toBeLessThanOrEqual(m + 147 + 1e-9);
+    }
+  });
+
+  test(`it eases in and out over a few tenths of a second (${ZONE_MS} ms), a frame never moving the view more than an ease would`, async () => {
+    const def = await loadLevel("nordmarka");
+    const p = newPlay(def, optsFor(def));
+    p.troll!.phase = "walk";
+    placeBody(p.body, def.arena!.from + 40, p.body.y);
+    const z = createZone();
+    const xs: number[] = [];
+    for (let f = 0; f < 60; f++) {
+      const focus = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
+      frameArena(z, p, focus, 294, 1000 / 60, false);
+      xs.push(focus.x);
+    }
+    const his = p.body.x + PLAYER.w / 2 + LOOK_AHEAD;
+    const to = xs[xs.length - 1];
+    expect(Math.abs(xs[0] - his)).toBeLessThan(Math.abs(to - his) * 0.15);
+    // Two thirds of the way in under 0.3 s, and no frame a jump.
+    const third = xs.findIndex((x) => Math.abs(x - his) >= Math.abs(to - his) * 0.66);
+    expect(third).toBeLessThanOrEqual(18);
+    for (let k = 1; k < xs.length; k++) expect(Math.abs(xs[k] - xs[k - 1])).toBeLessThanOrEqual(Math.abs(to - his) * 0.15);
+    // A snap (a level's start, a stepped picture) is there at once.
+    const s = createZone();
+    const focus = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
+    frameArena(s, p, focus, 294, 1000 / 60, true);
+    expect(Math.abs(focus.x - to)).toBeLessThan(0.5);
+  });
+});

@@ -1062,6 +1062,9 @@ export const NORDMARKA: LevelDef = {
   cannons: [],
   enemies: ENEMIES,
   troll: TROLL_DEF,
+  // Order 83 (ADR 0065): the clearing framed while the troll is awake, from a little before where he wakes it; and its name on a plate.
+  arena: { x0: TROLL_DEF.x0, x1: TROLL_DEF.x1, from: TROLL_DEF.wakeAt - 6 * TILE },
+  plate: { name: { nb: "Trollet", en: "The troll" }, line: { nb: "Nordmarkas headliner", en: "Nordmarka's headliner" }, glam: ENEMY.magenta },
   // The troll's lines, in a bubble beside it: as it wakes, at each hit, when a round goes by with no hit (or
   // it gives up waiting under him), and at the end.
   bossWords: {

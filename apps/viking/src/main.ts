@@ -1237,10 +1237,8 @@ function react(ev: Events) {
     const words = p.def.bossWords?.[ev.boss];
     if (words) bossSays(words[lang].split("\n"), /^miss|^rest/.test(ev.boss) ? BOSS_HINT_STEPS : BOSS_LINE_STEPS, ev.boss);
   }
-  if (ev.over) {
-    session.lives = 0;
-    showOver();
-  }
+  // Game over's card once the last life's beat is over (order 83, feel's file).
+  if (ev.over) (session.lives = 0), feel?.after(showOver) ?? showOver();
   // The encore over (order 29): he has gone. No rune and nothing counted: its best time, and its card.
   if (ev.boss === "gone") {
     const ms = elapsedMs(p);
@@ -1406,8 +1404,10 @@ function camera(elapsedMs: number, snap: boolean) {
   // the air, within a window a third of the view tall over where he left the ground (order 78, the kit's `steady`).
   const y = steady(aloft, shown.y + PLAYER.h / 2, p.body.onGround, view.h * WINDOW, snap);
   const focus = { x: shown.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(view.w) ?? 0 : 0), y, facing: p.body.facing, lookUp: look };
-  // `?debug&look=<wx>,<wy>`: the camera on that point, not on him (a contact sheet's subject, order 19).
+  // `?debug&look=<wx>,<wy>`: the camera on that point, not on him (a contact sheet's subject, order 19). Else a boss's arena framed while
+  // he is in it, and the cut to him under a life's beat (order 83, feel's file).
   if (lookAt) Object.assign(focus, { x: lookAt[0], y: lookAt[1], facing: 0, lookUp: 0 });
+  else snap = !!feel?.framing(p, focus, view.w, elapsedMs, snap) || snap;
   const floor = scene.def.floor?.(focus.x) ?? scene.play.map.height;
   const bottom = view.h > view.w ? Math.max(floor, Math.round(focus.y + view.h / 3)) : floor;
   // On a touch screen the buttons lie over the picture: he, two tiles under him and six ahead are kept clear of them (order 21).
@@ -1519,8 +1519,9 @@ function drawThings(v: View) {
   for (const e of p.enemies) foe(e, v);
   for (const s of feel?.shots(p) ?? p.shots) thrown(s, v);
   for (const h of p.def.hazards ?? []) hazardEdge(h, p.t);
-  if (p.troll) art.troll?.(p.troll, v);
-  if (p.boss) art.boss?.(p.boss.state, v);
+  // In a life's beat as they were before the blow (order 83): the rules have already sent them back.
+  if (p.troll) art.troll?.(feel?.was(p.troll, true) ?? p.troll, v);
+  if (p.boss) art.boss?.(feel?.was(p.boss.state, false) ?? p.boss.state, v);
   if (p.bracteate && p.bracteateAt === null) {
     if (owned(p)) drawBracteateOutline(p.bracteate.x, p.bracteate.y);
     else drawBracteate(p.bracteate.x, p.bracteate.y, p.t);
@@ -1825,7 +1826,8 @@ let given = 0;
 /** The loop's step (`?debug&film` steps by it too, order 83). */
 const tick = () => {
   if (halt) return;
-  if (stopped > 0) return void stopped--;
+  // Held: a stop's steps count down; a moment's go by its own clock, and a press cuts it short (order 83, feel's file).
+  if (stopped > 0) return void (stopped = feel?.wait(stopped, input) ?? stopped - 1);
   given++;
   if (mode === "maze" && maze) {
     input.pollPad(0.35);
@@ -1834,18 +1836,21 @@ const tick = () => {
   } else if (scene) {
     stepOnce();
     stopped = feel?.stop() ?? 0;
-    if (scene.def.music?.woke?.() != null) stopped = 0;
+    // Not while the encore's band plays: no stop, and a life's beat just begun is dropped (order 83), the cut as it was.
+    if (scene.def.music?.woke?.() != null) stopped = feel?.unheld() ?? 0;
     holding = stopped > 0;
   }
 };
 /** Him between his last two steps and the camera easing after him: what the loop does before it draws (and `?debug&film` without the drawing). */
 function aimed(a: number, elapsed: number) {
   const p = scene.play;
-  // Held, paused or broken, the game takes no step: the picture is its last step whole, not between it and the one before.
-  if (holding || halt) (a = 1), (elapsed = 0);
+  // Held, paused or broken, the game takes no step: the picture is its last step whole, not between it and the one before, and the
+  // camera still, but in a moment (order 83): a life's beat draws him where he was hit, a boss's entrance eases on to its arena.
+  const held = holding || !!halt;
+  if (held) a = 1;
   blend(shown, p.body, before, a);
   rideShown(p.def.carriers, p.t, a, p.body, shown);
-  camera(elapsed, false);
+  camera(held ? feel?.held(shown, elapsed, !!halt) ?? 0 : elapsed, false);
   return a;
 }
 const draw = (a: number, elapsed: number) => {

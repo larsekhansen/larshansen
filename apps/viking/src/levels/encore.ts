@@ -797,6 +797,8 @@ export const ENCORE: LevelDef = {
   signs: [],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   boss: lokiBoss(LOKI_DEF),
+  // Order 83 (ADR 0065): the stage framed while Loki is on (his entrance is his band's and his own line, never held: no plate).
+  arena: { x0: LOKI_DEF.x0, x1: LOKI_DEF.x1, from: LOKI_DEF.wakeAt },
   bossWords: {
     wake: { nb: WORDS.nb.wake, en: WORDS.en.wake },
     piece1: { nb: WORDS.nb.piece1, en: WORDS.en.piece1 },

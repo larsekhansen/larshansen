@@ -26,6 +26,13 @@ import type { Midground } from "../alive/midground";
 // What a level is, as data: its map and legend, the things in it, its words, and how it is drawn.
 // One runner (game/play.ts for the rules, main.ts and render/ for the page) plays any of them.
 
+/** A boss's arena, for the camera (order 83): its ends, and where he is in it from (world x). */
+export interface Arena {
+  x0: number;
+  x1: number;
+  from: number;
+}
+
 export interface Words {
   nb: string;
   en: string;
@@ -347,6 +354,16 @@ export interface LevelDef {
   bossWords?: Record<string, Words>;
   /** A line of `bossWords` spoken in a character's own voice, as a talk panel instead of a bubble (order 47, ADR 0057). */
   talk?: Talk;
+  /**
+   * The boss's arena (order 83, ADR 0065): while he is in it and the boss is awake, the camera frames it (`alive/arena.ts`). World x:
+   * its two ends, and where he is in it from (where he wakes the boss, or a little before).
+   */
+  arena?: Arena;
+  /**
+   * The boss's name on a plate as it first wakes in a visit (order 83, ADR 0065, `alive/moments.ts`): the name in the calm Oslo hand,
+   * a short line under it in the colour of its glamour.
+   */
+  plate?: { name: Words; line: Words; glam: string };
   /**
    * The level's own music (order 34: the encore's tune, `game/tune.ts`), asked once a frame with the page's sound while the level is
    * played (null otherwise: it stops), the boss and the clock; it plays what is due and says which of `bossWords` is shouted now.
