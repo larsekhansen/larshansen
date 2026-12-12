@@ -1,5 +1,5 @@
 import { TILE } from "@larshansen/pixelkit/config";
-import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import type { LevelDef } from "../levels/types";
 
 // Order 81 (G43, ADR 0063): where the view rests for him on the street, so each layer can take its own share of how far it stands
@@ -22,6 +22,8 @@ export const PART = 32;
 export const soften = (rise: number) => PART * Math.tanh(rise / PART);
 
 const LINES = new WeakMap<TileMap, Float32Array>();
+/** The columns of each map with nothing at their foot: no top, no ramp, no ground of the level's own (a pit he falls out of). */
+const OPEN = new WeakMap<TileMap, Uint8Array>();
 
 /** What of a level the street's line reads besides its map: its own ground (`grounds`, every place it ever is). */
 export type Grounded = Pick<LevelDef, "grounds">;
@@ -44,10 +46,18 @@ export function streetLine(map: TileMap, def: Grounded): Float32Array {
         break;
       }
     }
-  // Where the map has nothing, the level's own ground; there the street is that ground itself, not the lowest of it nearby (a run
-  // down a slope would otherwise lie under him by its fall over the reach).
+  // Where the map has nothing, a ramp's surface or the level's own ground; there the street is that ground itself, not the lowest of
+  // it nearby (a run down a slope would otherwise lie under him by its fall over the reach).
   const mine = new Uint8Array(map.cols);
-  for (let c = 0; c < map.cols; c++) if (Number.isNaN(low[c]) && !Number.isNaN(own[c])) (low[c] = own[c]), (mine[c] = 1);
+  for (let c = 0; c < map.cols; c++) {
+    if (!Number.isNaN(low[c])) continue;
+    const ramp = rampHeight(map.ramps, c * TILE + TILE / 2);
+    const y = ramp ?? own[c];
+    if (!Number.isNaN(y)) (low[c] = y), (mine[c] = 1);
+  }
+  const open = new Uint8Array(map.cols);
+  for (let c = 0; c < map.cols; c++) if (Number.isNaN(low[c])) open[c] = 1;
+  OPEN.set(map, open);
   // A pit with nothing at its foot: the street goes on at the nearer of its two edges.
   for (let c = 0; c < map.cols; c++) {
     if (!Number.isNaN(low[c])) continue;
@@ -84,6 +94,13 @@ export function streetLine(map: TileMap, def: Grounded): Float32Array {
   return line;
 }
 
+/** Whether the column at world x has nothing at its foot (a pit he falls out of): the mid-ground's bank leaves it open. */
+export function openAt(map: TileMap, def: Grounded, x: number): boolean {
+  streetLine(map, def);
+  const c = Math.floor(x / TILE);
+  return c >= 0 && c < map.cols && OPEN.get(map)![c] === 1;
+}
+
 /** The street's top at world x, between its columns' tops. */
 export function streetAt(map: TileMap, def: Grounded, x: number): number {
   const line = streetLine(map, def);
@@ -108,7 +125,7 @@ export function skirtSpans(map: TileMap, def: Grounded, camX: number, camY: numb
   for (let x = 0; x < w; x += STRIP) {
     const street = streetAt(map, def, camX + x + STRIP / 2) - camY;
     const top = Math.max(by, Math.round(Math.min(street, h) - by - 24));
-    spans.push([top, bank === null ? h : Math.min(h, Math.round(street + bank + 3))]);
+    spans.push([top, bank === null || openAt(map, def, camX + x + STRIP / 2) ? h : Math.min(h, Math.round(street + bank + 3))]);
   }
   return spans;
 }
