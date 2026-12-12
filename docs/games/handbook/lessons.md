@@ -961,6 +961,11 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   frame about 6 ms on the Pi (its frame time 40 to 50); bounded to the rows where it can show (between the street's line and the
   mid-ground's bank) it cost nothing measurable, and drawn back in strips instead it cost more. The draw counts did not show it
   (one image a layer): the frame time did. *Time a change that copies large areas, by turning it off, before believing the counts.*
+- **A check in the frame walk runs forty times a step** (order 81): the band's check, at every screen every third step, cost more
+  than the walk itself and put the suite 16 s over origin/main's. Timed with each check turned off in turn, the cost was in what is
+  cheap once and dear forty times: every coin of the level tried against every piece, the map's tiles scanned afresh, the carriers
+  placed again for each screen. Worked out once a map or once a step, and only for what is on the screen, the band's answers came
+  the same at about a seventh of the cost. *Time a walk's check on its own before adding it to every screen.*
 
 ## What worked and should be kept
 
