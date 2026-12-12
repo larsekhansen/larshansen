@@ -6,11 +6,11 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
-| 1 | A1 Music & score | 3 | 5 | 2.5 | low | 7.5 |
-| 2 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
-| 3 | A3 Mix & audio implementation | 3 | 4 | 2 | medium | 6 |
-| 4 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
-| 5 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 1 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
+| 2 | A1 Music & score | 3 | 5 | 3 | low | 6 |
+| 3 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
+| 4 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 5 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
 | 6 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
 | 7 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
 | 8 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
@@ -468,7 +468,9 @@ Decision: 2.5. RED: the hero runs on 4 frames, takes off and lands in one pose, 
 - **G45** (V6.4; impact 2, effort M): Bosses are animated with the enemies' machinery (order 77 pending addresses turns and the serpent).
 - **G46** (V6.1; impact 2, effort S): The hero has no death or lost-life animation; he reappears at the flag in a step.
 
-## A1 Music & score: 2.5 of 5 (target 5, weight 3, confidence low: nobody has heard it)
+## A1 Music & score: 3 of 5 (target 5, weight 3, confidence low: nobody has heard it)
+
+**Moved after order 80 (the lead, 12 December 2026): 2.5 to 3.** Since order 80 the score covers the game (ADR 0062): line 2's own piece in three moods (D Aeolian, the motif augmented on a horn), a layer for each boss that comes in on a bar and falls when it is beaten, the theme once at a line's end with a Picardy third, a sound of place in every level. The implementer proposed 3.5; the lead gives 3 while nobody has heard a note.
 
 **Moved after order 79 (the lead, 11 December 2026): 1 to 2.5.** Since order 79 (ADR 0062) every level and the line map have music and the maze a written silence: an original theme in D Dorian on the map, line 1's piece made from it in all sixteen levels (line 2 borrows it until order 80), its two-bar motif returning, every loop without a seam by test, fades instead of cuts. The implementer proposed 3; the lead gives 2.5 until a person has heard it, and while the bosses have no layer, the ending no music and line 2 no piece of its own.
 
@@ -515,7 +517,9 @@ Decision: 2.5. ASSESS 3 (full event coverage) and RED 2 (variation 0.5, ambience
 - **G49** (A2.2; impact 3, effort S): Nobody has heard any sound, on any device.
 - **G50** (A2.5; impact 1, effort S): The hero has no voice and speech has no talk blips.
 
-## A3 Mix & audio implementation: 2 of 5 (target 4, weight 3, confidence medium)
+## A3 Mix & audio implementation: 2.5 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 80 (the lead, 12 December 2026): 2 to 2.5.** A duck since order 80 (the bus -6 dB under the key sounds, -2 under a coin, back over 250 ms), the music at its written level, a cap of 24 voices: a minute of play -21 to -22 LUFS as a phone plays it (from about -50 before order 78), no peak over -1.8 dBFS. Short of -18 by about 3 LU, the duck pumps by its own numbers in the fights, a coin is only about 2 LU over the music, and nobody has heard it: 2.5, and 3 once heard on an iPhone.
 
 **Moved after order 78 (the lead, 11 December 2026): 1.5 to 2.** The first tap and the silent switch are handled, a limiter is on every page and the viking page is 24 dB louder (order 78, `o78/sounds.md`), but nobody has heard it on a phone and a minute of play is still 8 to 12 LU under the handheld range (the silence between events: round B's beds). The implementer proposed 2.5; the lead gives 2 until it is heard on an iPhone.
 

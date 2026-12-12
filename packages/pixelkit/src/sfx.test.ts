@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { FADE, LEVEL, LIMIT, UNLOCK_EVENTS, makeupOf } from "./sfx";
+import { DUCK, FADE, LEVEL, LIMIT, UNLOCK_EVENTS, VOICES_CAP, makeupOf, type Voice } from "./sfx";
 
 // Order 78 (ADR 0061): the synth starts on every event a browser counts as a person's and resumes a suspended context in each; where
 // sound is on it tells an iPhone it is playback; every page's master goes through the limiter, its gain given back what the limiter
@@ -23,6 +23,21 @@ class Param {
   linearRampToValueAtTime(v: number, t: number) {
     this.events.push(["lin", v, t]);
   }
+  /** As the specification: every event at or after `t` is gone (order 80, the duck). */
+  cancelScheduledValues(t: number) {
+    this.events = this.events.filter(([, , at]) => at < t);
+  }
+}
+/** A gain's value at `t` from its events: held after a set, along a line toward a ramp's end. */
+function valueAt(p: Param, t: number) {
+  let v = p.value;
+  let at = -Infinity;
+  for (const [kind, to, when] of p.events) {
+    if (when > t) return kind === "lin" && at > -Infinity ? v + ((to - v) * (t - at)) / (when - at) : v;
+    v = to;
+    at = when;
+  }
+  return v;
 }
 class FakeNode {
   to: FakeNode[] = [];
@@ -355,12 +370,12 @@ describe("the music bus (order 79, ADR 0062)", () => {
     ctx.currentTime = 10.6;
     l.end();
     // Everything that would still sound where the fade ends is stopped there: the swell (to 15 s), the floor (no end), the held note
-    // (to 11.67 s) and the plucked one (to 11.12 s).
+    // (to 11.65 s) and the plucked one (to 11.1 s: a bus note stops where its sound ends, order 80).
     const at = 10.6 + FADE;
     expect(noise[0].stopped.at(-1)).toBeCloseTo(at, 9);
     expect(noise[1].stopped).toEqual([at]);
     expect(ctx.oscillators[0].stopped.at(-1)).toBeCloseTo(at, 9);
-    expect(ctx.oscillators[1].stopped).toEqual([11.12, at]);
+    expect(ctx.oscillators[1].stopped).toEqual([11.1, at]);
     // A layer that has ended is not ended twice over what has stopped.
     l.end();
     expect(noise[1].stopped).toEqual([at]);
@@ -406,5 +421,90 @@ describe("the music bus (order 79, ADR 0062)", () => {
     await Bun.sleep(FADE * 1000 + 60);
     expect(ctx.state).toBe("running");
     noJump(g);
+  });
+  test("the duck (order 80): a key sound takes the bus down a few dB in its attack, holds while it sounds, and is back at unity after its release", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const thud: readonly Voice[] = [["t", "sine", 90, 45, 0.2, 0.3]];
+    const tap: readonly Voice[] = [["t", "sine", 900, 450, 0.05, 0.3]];
+    const sfx = createSfx({ music: true, duck: new Set([thud]) });
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    ctx.currentTime = 10;
+    sfx.bus!.layer(1);
+    // The master, the bus, the duck, the layer: the duck a gain between the bus and the master.
+    expect(ctx.gains.length).toBe(4);
+    const d = ctx.gains[2].gain;
+    const deep = 10 ** (DUCK.db / 20);
+    const curve = (from: number, to: number) => Array.from({ length: Math.round((to - from) * 1000) + 1 }, (_, i) => valueAt(d, from + i / 1000));
+    sfx.play("hurt");
+    const one = curve(10, 12);
+    expect(Math.min(...one)).toBeCloseTo(deep, 6);
+    expect(valueAt(d, 10 + DUCK.attack)).toBeCloseTo(deep, 6);
+    expect(Math.max(...one)).toBeLessThanOrEqual(1);
+    // Down, held, up: never up and down again in one dip; at unity once its release is over, exactly.
+    const turn = one.indexOf(Math.min(...one));
+    expect(one.slice(0, turn + 1).every((v, i, a) => i === 0 || v <= a[i - 1] + 1e-12)).toBe(true);
+    expect(one.slice(turn).every((v, i, a) => i === 0 || v >= a[i - 1] - 1e-12)).toBe(true);
+    expect(one.at(-1)).toBe(1);
+    // A coin (and the kit's stomp, a drum's throw) dips it less; a lighter sound in a deeper dip never lifts it.
+    ctx.currentTime = 20;
+    sfx.play("coin");
+    expect(Math.min(...curve(20, 21))).toBeCloseTo(10 ** (DUCK.light / 20), 6);
+    ctx.currentTime = 30;
+    sfx.play("hurt");
+    ctx.currentTime = 30.05;
+    sfx.play("coin");
+    expect(valueAt(d, 30.06)).toBeCloseTo(deep, 6);
+    expect(valueAt(d, 40)).toBe(1);
+    // The page's own voices: those it names duck the bus, the others do not.
+    ctx.currentTime = 50;
+    sfx.voice(tap);
+    expect(valueAt(d, 50.05)).toBe(1);
+    sfx.voice(thud);
+    expect(valueAt(d, 50.05)).toBeCloseTo(deep, 6);
+    expect(valueAt(d, 60)).toBe(1);
+    // A scene may turn it off (the encore): then nothing moves it.
+    sfx.bus!.ducks = false;
+    ctx.currentTime = 70;
+    const n = d.events.length;
+    sfx.play("hurt");
+    sfx.voice(thud);
+    expect(d.events.length).toBe(n);
+  });
+
+  test("the duck is only where a page asks for it: a bus without it is the bus it was, and the front page and the maze have neither", async () => {
+    const { sfx, ctx } = await withBus();
+    sfx.bus!.layer(1);
+    sfx.play("stomp");
+    expect(ctx.gains.slice(0, 3).every((g) => g.gain.events.every(([kind]) => kind === "set" || kind === "lin"))).toBe(true);
+    expect(ctx.gains[0].to[0]).toBe(ctx.limiters[0]);
+    expect(ctx.gains[1].to[0]).toBe(ctx.gains[0]);
+  });
+  test("the cap (order 80): the bus's notes give way past it, the effects never; what has stopped no longer counts", async () => {
+    const { sfx, bus, ctx } = await withBus();
+    const layer = bus.layer(1)!;
+    for (let i = 0; i < 40; i++) layer.play([["t", "sine", 440 + i, 440, 1, 0.1]], 11);
+    expect(ctx.oscillators.length).toBe(VOICES_CAP.all - VOICES_CAP.room);
+    const before = ctx.oscillators.length + ctx.sources.length;
+    sfx.play("hurt");
+    expect(ctx.oscillators.length + ctx.sources.length).toBeGreaterThan(before);
+    // A note of two parts where one fits plays its first (its body), not its doubling.
+    const { bus: bus2, ctx: ctx2 } = await withBus();
+    const l2 = bus2.layer(1)!;
+    for (let i = 0; i < VOICES_CAP.all - VOICES_CAP.room - 1; i++) l2.play([["t", "sine", 440 + i, 440, 1, 0.1]], 11);
+    l2.play([["t", "square", 73, 73, 1, 0.1], ["t", "triangle", 147, 147, 1, 0.1]], 11);
+    expect(ctx2.oscillators.length).toBe(VOICES_CAP.all - VOICES_CAP.room);
+    expect((ctx2.oscillators.at(-1) as unknown as { type: string }).type).toBe("square");
+    // On the bar line where they end, the next bar's note plays: a bus note stops where its sound ends.
+    ctx.currentTime = 11.6;
+    const k = ctx.oscillators.length;
+    layer.play([["t", "sine", 440, 440, 1, 0.1]], 12);
+    expect(ctx.oscillators.length).toBe(k + 1);
+    // Later, when those have stopped: room again.
+    ctx.currentTime = 20;
+    const n = ctx.oscillators.length;
+    layer.play([["t", "sine", 440, 440, 1, 0.1]], 20.1);
+    expect(ctx.oscillators.length).toBe(n + 1);
   });
 });

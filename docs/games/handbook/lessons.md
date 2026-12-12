@@ -925,6 +925,22 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A short sound and a long one are compared while the short one sounds** (order 79): a stomp reads -34 LUFS over 400 ms beside music
   at -25, though it is plainly heard over it; its peak is a sample, the music's a chord. The fair comparison is the effect's loudest
   50 ms against the music's 50 ms blocks (`shortLoudness` in `hear/measure.ts`). *Choose the window by the shorter sound.*
+- **A duck pumps by how often, not by how deep** (order 80): the first duck ducked every sound over a volume, and Langkaia's minute had
+  the music down 35 % of the time in 63 dips a minute (every landing, coin and jump); the same -6 dB on the key sounds only (a stomp, a
+  hit, the bosses) was down 2 % of the time in 5 dips. But in a boss fight every sound is a key sound: 16 to 22 dips a minute there.
+  The loudness the order asked for needed about 3 dB more duck under the coin (20 to 40 a minute). *Count the dips a minute and the longest train before choosing a depth; the music's level is then what the rare dips
+  allow, and the rest of a loudness target is handed back.*
+- **What is scheduled ahead cannot be taken back** (order 80): the player gives the audio clock half a second of notes at a time, so a
+  layer told to stop "on the next beat" still played the notes already given past it. The fall goes on the first beat not yet given
+  (up to half a second and a beat after the blow, under the beaten sting). *When a change must land on the music's grid, count from
+  what is already scheduled, not from now; or keep each layer's look-ahead short.*
+- **A bar line looks busier than it sounds** (order 80): every note's source stopped 20 ms after its sound ended, so at each bar line
+  the last bar's notes were alive under the next bar's. A cap on sources at once refused the troll's and the plough's downbeats for
+  those 20 ms. Counting 30 ms after the start hid them from the cap but not from the phone (the fights measured 26 again); stopping a
+  bus note where its sound ends removed them. *Make what is alive match what sounds, then count it.*
+- **An offline model of a live call keeps the past** (order 80): `cancelScheduledValues` in a browser cannot undo what has already
+  played, but a renderer that draws after every call would rewrite it; the model keeps a cancelled ramp's history up to the moment of
+  the call. *When modelling a real-time API offline, ask what the call can no longer change by the time it is made.*
 
 ## What worked and should be kept
 

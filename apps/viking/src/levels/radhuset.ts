@@ -1163,6 +1163,7 @@ export const RADHUSET: LevelDef = {
   place: { nb: "De to tårnene på Rådhusplassen", en: "The two towers on Rådhusplassen" },
   sky: "day",
   bed: "harbour",
+  places: [{ kind: "sparrow", x: 743 }, { kind: "sparrow", x: 1063 }],
   map: MAP,
   legend: { solid: "QX#N", oneWay: "=_", water: "~" },
   ramps: [],

@@ -37,7 +37,7 @@ https://larshansen.dev/viking/?debug&level=ostensjovannet&x=1296&y=264
 The rest of the page: what only you can answer, then the
 whole game a place at a time ("If you have an hour").
 
-## The music, with sound on (79)
+## The music, with sound on (79, 80)
 
 The game has music now, and a sound for every place
 (ADR 0062). Nobody has heard it: the Pi plays
@@ -60,6 +60,27 @@ Each thing has its own Play. Listen for:
 4. Line 1's music over each place: is the place
    still heard under it, and the music over it?
 5. Loki's glam rock: as before, through the new bus.
+6. Line 2's music (80), three times: by day, on
+   the sledge run, at night. Older and further
+   north than line 1's: a low drone, a frame drum,
+   the theme's first notes as a slow horn call and
+   its echo. Does it belong to the Viking line? Does
+   the night one leave room for the serpent?
+7. The three bosses (80): each plays its own layer
+   over the music, then is "beaten" after half a
+   minute. The troll: heavy, stamping. The plough:
+   a ticking machine. The serpent: rolling like the
+   sea. Does each sound like its boss? Is the fall
+   at the end (a cymbal, a sweep) satisfying, or
+   too much?
+8. The ending (80): the theme once, slow, ending in
+   a major chord. Does it sound like coming home?
+9. The places (80): gulls, the T-bane far down its
+   tunnel, the falls, a crowd, a tram, the ship's
+   creak and more, one after another, left and
+   right. Does any sound like something in the game
+   you should react to (an enemy, a coin)? Then it
+   is wrong: say which.
 
 Then a level as you would play it, sound on:
 https://larshansen.dev/viking/?debug&level=langkaia
@@ -67,6 +88,32 @@ Are the jumps, stomps and coins clearly over the
 music? Too loud, too quiet, or right? Pause and
 resume: does it come back where it was? Undo: all of
 it is one line (`music: false`, ADR 0062).
+
+Since 80 the music is louder (as written) and dips
+a little under a stomp, a hit and the bosses'
+sounds, then comes back in a quarter of a second.
+Listen for the dip: if you notice the music
+"breathing" or pumping, say so (it is one line:
+`duck: false`). Gulls call now and then at the
+harbour, louder as you come near, from their side.
+
+At a boss (80): the troll in Nordmarka
+https://larshansen.dev/viking/?debug&level=nordmarka
+When it wakes, a drum and a stamping bass come in
+on the next bar. Can you still hear its growl over
+them? When it turns to stone, the layer stops with
+a cymbal on the beat and the music goes on: does
+that feel like winning? In a fight the music dips
+most (every blow, every growl): if it pumps there,
+say so (one line takes the dip out of fights).
+
+At the end of a line (80): take the tenth rune (or
+all six of line 2, last Gamlebyen). Under the card
+the theme plays once, slowly, and ends in a major
+chord, the only one in the game; then silence and
+the map's theme. Only the first time: it never
+plays again on that phone. Too quiet, too long,
+too sweet?
 
 ## The page
 

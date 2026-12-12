@@ -18,7 +18,7 @@ import { bass, drone, pluck, soft, tick } from "./voices";
 // Under it all, the drone's open fifth (D3 and A3), bowed anew every four bars.
 
 const HOLD = "- - - - - - - -";
-const ROOT: Record<Chord, string> = { Dm: "D2", Em: "E2", C: "C2", G: "G2", Am: "A2", F: "F2" };
+const ROOT: Partial<Record<Chord, string>> = { Dm: "D2", Em: "E2", C: "C2", G: "G2", Am: "A2", F: "F2" };
 /** The pulse: the bass on the root on one and three, the tick on every beat. */
 const pulse = (c: Chord) => ({ bass: `${ROOT[c]} - - - ${ROOT[c]} - - -`, tick: "x . X . x . X ." });
 /** A new bow of the drone every four bars. */
@@ -38,10 +38,14 @@ const B: readonly [string, Chord][] = [
 /** A' : the theme with its ornaments, and a turn at its end. */
 const A2: readonly [string, Chord][] = [...THEME.slice(0, 6).map((l, i) => [l, CHORDS[i]] as [string, Chord]), ["A5~ - - G5 F5 - D5 -", "Dm"], ["E5 - - - . . . .", "C"]];
 
+/** Each bar's chord (order 80, for the bosses' layers): P, A, B, P, A'. */
+const CHORDS_OF: readonly Chord[] = [...Array(4).fill("Dm"), ...CHORDS, ...B.map(([, c]) => c), ...Array(4).fill("Dm"), ...A2.map(([, c]) => c)];
+
 export const LINE1: Piece = {
   id: "line1",
   bpm: 100,
   mode: D_DORIAN,
+  chords: CHORDS_OF,
   voices: {
     melody: soft(0.042),
     pluck: pluck(0.05, 0.55),

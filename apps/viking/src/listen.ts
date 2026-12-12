@@ -1,14 +1,18 @@
 import { browserLang, type Lang } from "@larshansen/pixelkit/i18n";
 import type { Layer } from "@larshansen/pixelkit/sfx";
 import { BEDS, type BedKind } from "./game/score/beds";
-import { given, hush, schedule, start, type Playing } from "./game/score/heard";
+import { FIGHTS, type FightKind } from "./game/score/fights";
+import { beatFight, given, hush, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
+import { SOUNDS, type PlaceKind } from "./game/score/places";
 
-// The listening page (order 79, ADR 0062): `?listen` on the viking page, for Lars to judge the score on his phone. A plain list, each
-// thing with a button to play it and stop it: the theme, line 1's piece, each place's bed, the encore's tune, and each piece with its
-// bed under it. It plays through the page's own synth and music bus (so as loud as in the game, and the sound button mutes it), and
-// while it plays the game's own score is silent. Its own file, fetched only under `?listen` (by the score's file, not the first script).
+// The listening page (orders 79 and 80, ADR 0062): `?listen` on the viking page, for Lars to judge the score on his phone. A plain
+// list, each thing with a button to play it and stop it: the theme, line 1's piece, line 2's in its three moods, each boss's layer over
+// its piece (beaten after half a minute, so its fall is heard), the ending, each place's bed, the places' sounds one after another,
+// the encore's tune, and each piece with its bed under it. It plays through the page's own synth and music bus (so as loud as in the
+// game, ducked as in the game, and the sound button mutes it), and while it plays the game's own score is silent. Its own file,
+// fetched only under `?listen` (by the score's file, not the first script).
 
-type Item = { id: string; words: Record<Lang, string>; piece?: "theme" | "line1" | "encore"; bed?: BedKind };
+type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind; fight?: FightKind; places?: boolean };
 
 /** Each bed's short name, for "line 1's music over ...". */
 const OVER: Record<BedKind, Record<Lang, string>> = {
@@ -23,12 +27,26 @@ const OVER: Record<BedKind, Record<Lang, string>> = {
 };
 
 const KINDS = Object.keys(BEDS) as BedKind[];
+/** Where each boss fights: its piece and its bed. */
+const FIGHT_AT: Record<FightKind, { piece: PieceId; bed: BedKind }> = {
+  troll: { piece: "line1", bed: "forest" },
+  plough: { piece: "line1", bed: "snow" },
+  serpent: { piece: "line2-night", bed: "street" }
+};
+/** A boss's layer is beaten this long after it comes in, seconds: its fall is heard, and the piece goes on. */
+const BEAT_AFTER = 32;
 
 /** What can be listened to, in this order. */
 export const ITEMS: readonly Item[] = [
   { id: "theme", piece: "theme", words: { nb: "Temaet, slik linjekartet spiller det", en: "The theme, as the line map plays it" } },
-  { id: "line1", piece: "line1", words: { nb: "Linje 1 sin musikk (også linje 2 inntil videre)", en: "Line 1's music (line 2's too, for now)" } },
+  { id: "line1", piece: "line1", words: { nb: "Linje 1 sin musikk", en: "Line 1's music" } },
+  { id: "line2", piece: "line2", words: { nb: "Linje 2 sin musikk, om dagen (Bygdøy, Vigelandsparken, Østensjøvannet, Bjørvika)", en: "Line 2's music, by day (Bygdøy, Vigelandsparken, Østensjøvannet, Bjørvika)" } },
+  { id: "line2-run", piece: "line2-run", words: { nb: "Linje 2 sin musikk i akebakken (Korketrekkeren)", en: "Line 2's music on the sledge run (Korketrekkeren)" } },
+  { id: "line2-night", piece: "line2-night", words: { nb: "Linje 2 sin musikk om natta (Gamlebyen)", en: "Line 2's music at night (Gamlebyen)" } },
+  ...(Object.keys(FIGHTS) as FightKind[]).map((f) => ({ id: `fight-${f}`, ...FIGHT_AT[f], fight: f, words: { nb: `${FIGHTS[f].words.nb}; slått etter et halvt minutt`, en: `${FIGHTS[f].words.en}; beaten after half a minute` } })),
+  { id: "ending", piece: "ending", words: { nb: "Slutten: temaet én gang, når en linje er fullført", en: "The ending: the theme once, when a line is complete" } },
   ...KINDS.map((k) => ({ id: `bed-${k}`, bed: k, words: BEDS[k].words })),
+  { id: "places", places: true, words: { nb: "Stedenes lyder, én etter én, annenhver fra venstre og høyre", en: "The places' sounds, one after another, from the left and the right in turn" } },
   { id: "encore", piece: "encore", words: { nb: "Lokis glamrock i ekstranummeret", en: "Loki's glam rock in the encore" } },
   ...KINDS.map((k) => ({ id: `line1-${k}`, piece: "line1" as const, bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),
   { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } }
@@ -55,7 +73,7 @@ export const WORDS: Record<Lang, { title: string; intro: string; play: string; s
   }
 };
 
-/** What is playing: the loops, the encore's tune and its layer, the timer that schedules them. */
+/** What is playing: the loops, the encore's tune and its layer (or the places' layer), the timer that schedules them. */
 let now: { loops: Playing[]; tune: Layer | null; timer: ReturnType<typeof setInterval>; button: HTMLButtonElement } | null = null;
 
 function stop(words: (typeof WORDS)[Lang]) {
@@ -85,6 +103,39 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
   }
   let tick: (() => void) | null = null;
   const state = { loops, tune: null as Layer | null, timer: 0 as unknown as ReturnType<typeof setInterval>, button };
+  // The ending once; a boss's layer over its piece, beaten after a while (its fall, then the piece alone).
+  if (item.piece === "ending" && loops[0]) loops[0].once = true;
+  if (item.fight && loops[0]) {
+    const kind = item.fight;
+    const base = item.piece === "line1" ? "line1" : "line2";
+    const bpm = base === "line1" ? 100 : 96;
+    const f = startFight(bus, loops[0], base, kind, 1, bus.now);
+    let ends: number | null = null;
+    const t0 = bus.now;
+    if (f) {
+      loops.push(f);
+      tick = () => {
+        const t = bus.now ?? t0;
+        if (ends === null && t - t0 > BEAT_AFTER) ends = beatFight(f, bpm, kind, t);
+        else if (ends !== null && t >= ends && loops.includes(f)) (f.layer.end(), loops.splice(loops.indexOf(f), 1));
+      };
+    }
+  }
+  if (item.places) {
+    // Each place's call in turn, every four seconds, from the left and the right by turns, as near as can be.
+    const layer = bus.layer(1);
+    state.tune = layer;
+    const kinds = Object.keys(SOUNDS) as PlaceKind[];
+    let n = 0;
+    let next = bus.now;
+    tick = () => {
+      const t = bus.now ?? next;
+      if (t < next) return;
+      layer?.play(SOUNDS[kinds[n % kinds.length]].make(Math.random()), t + 0.05, n % 2 ? 0.6 : -0.6);
+      n++;
+      next = t + 4;
+    };
+  }
   if (item.piece === "encore") {
     // The encore's tune, the whole band as `?debug&music=band` plays it, by its own clock (steps of a sixtieth), through its own layer.
     const { encoreMusic } = await import("./game/tune");

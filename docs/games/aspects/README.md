@@ -25,15 +25,15 @@ The scale, for every aspect: 0 absent, 1 rudimentary, 2 functional, 3 solid, 4 e
 ## The scores
 
 Scored at commit `3bc0ec5` (origin/main on 11 December, order 76 live; order 77, the bosses' own motion,
-was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3.
+was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5.
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
-| 1 | A1 Music & score | 3 | 5 | 2.5 | low | 7.5 |
-| 2 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
-| 3 | A3 Mix & audio implementation | 3 | 4 | 2 | medium | 6 |
-| 4 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
-| 5 | Q3 Playtesting & iteration | 2 | 4 | 1.5 | high | 5 |
+| 1 | V5 Depth, parallax & layering | 3 | 5 | 2.5 | medium | 7.5 |
+| 2 | A1 Music & score | 3 | 5 | 3 | low | 6 |
+| 3 | V1 Art direction & visual identity | 3 | 5 | 3 | medium | 6 |
+| 4 | Q3 Playtesting & iteration | 2 | 4 | 1.5 | high | 5 |
+| 5 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
 | 6 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
 | 7 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
 | 8 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |

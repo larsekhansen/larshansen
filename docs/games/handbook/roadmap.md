@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 11 December 2026: order 79 (a theme, and the sound of places: round B's first half) reviewed, merged and live (PR #215).
+As of 12 December 2026: order 80 (the score, completed: round B's second half) reviewed, merged and live (PR #227).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 11 December 2026 |
-| Last live | Order 79, a theme and the sound of places, PR #215 (reviewed and merged on 11 December); before it orders 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 79, a theme and the sound of places (branch `a-theme`) |
+| Last live | Order 80, the score completed, PR #227 (reviewed and merged in the night to 12 December); before it orders 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Order 80, the score completed (branch `the-score`) |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 65 % used when order 79 was reviewed on 11 December (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 68 % used when order 80 was reviewed in the night to 12 December (no new round until the reset) (a round costs 4 to 6 points); next reset Saturday 12 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing.
+Nothing. Order 81 (depth: a near foreground in every level, more layers and a filled upright sky, vertical parallax; round C's first half) is written and starts after the weekly reset on 12 December at 11:00.
 
 ## Next
 
@@ -26,10 +26,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
 
 - Round A, heard and felt: done by order 78 (PR #198), but for a pause button on touch (#181, no room in the bar) and what only a person
   with a phone can judge
-- Round B, the score: first half done by order 79 (PR #215: ADR 0062, the theme, line 1's piece, the beds, fades); the second half is
-  order 80 (line 2's piece, the bosses' layers (G12), the ending, a duck so the mix reaches a phone, a sound of place per level (G67))
-- Round C, depth: a near foreground in every level (G41), more layers and a filled upright sky (G42), vertical parallax (G43), a colour
-  script (G33, G68)
+- Round B, the score: done by orders 79 (PR #215) and 80 (PR #227); what it leaves is Lars's ear (#226 and order 80's issue) and the
+  last 3 LU of loudness
+- Round C, depth: order 81 (a near foreground in every level (G41), more layers and a filled upright sky (G42), vertical parallax
+  (G43)), then order 82 (a colour script and a sky of its own for each day level (G33, G68))
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

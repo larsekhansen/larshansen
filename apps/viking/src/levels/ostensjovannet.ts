@@ -915,6 +915,7 @@ export const OSTENSJOVANNET: LevelDef = {
   place: { nb: "Østensjø", en: "Østensjø" },
   sky: "twilight",
   bed: "lake",
+  places: [{ kind: "reeds", x: 930 }, { kind: "reeds", x: 3500 }],
   // The mist over the lake: the far layers fade into a grey-white (order 22).
   air: "#dde4e8",
   map: MAP,

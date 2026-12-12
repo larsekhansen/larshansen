@@ -31,6 +31,11 @@ export interface Log {
   outcome: string;
   steps: number;
   calls: Call[];
+  /**
+   * Since order 80, what the score reads of the play: at a step, his x (world pixels), his lives, and whether the level's boss is in
+   * its fight (1) and beaten (1); every tenth of a second and wherever one of them changes. Records before it have none.
+   */
+  track?: [n: number, x: number, lives: number, awake: number, beaten: number][];
 }
 
 const HERE = import.meta.dir;
@@ -76,24 +81,26 @@ const LIFTS = new Set(["nabolaget", "gamlebyen"]);
 let loaded: any = null;
 async function load() {
   if (loaded) return loaded;
+  const score = await import(`${SRC}/game/score/heard.ts`);
   const common = await import(`${REVIEW}/common.ts`);
   const sloppy = await import(`${REVIEW}/sloppy.ts`);
   const feel = await import(`${SRC}/render/feel.ts`);
   const paint = await import(`${KIT}/paint.ts`);
   const scene = await import(`${KIT}/scene.ts`);
   const config = await import(`${KIT}/config.ts`);
-  return (loaded = { common, sloppy, feel, paint, scene, config });
+  return (loaded = { common, sloppy, feel, paint, scene, config, score });
 }
 
 /** The sloppy player's run of `id` on `seed` with timing errors of +-k steps, and every sound asked for in it. */
 export async function sloppyLog(id: string, seed: number, k: number): Promise<Log> {
-  const { common, sloppy, feel, paint, scene, config } = await load();
+  const { common, sloppy, feel, paint, scene, config, score } = await load();
   const entry = common.LEVELS.find((l: any) => l[0] === id);
   if (!entry) throw new Error(`no level ${id}`);
   const [, def, moves] = entry;
   const pole = common.POLE.has(id);
   const ref = sloppy.reference(def, moves, pole);
   const calls: Call[] = [];
+  const track: NonNullable<Log["track"]> = [];
   let n = 0;
   const parts = new Map<unknown, string>(Object.entries(feel.VOICES).map(([name, v]) => [v, name]));
   const sound = (by: Call["by"]) => ({
@@ -136,6 +143,9 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
     if (ev.boss === "gone") calls.push({ n, kit: "clear", by: "card" });
     if (ev.rune && p.rune) runeAt = n;
     if (p.def.music) p.def.music(tune, p.boss?.state ?? null, p.t);
+    const now: [number, number, number, number, number] = [n, Math.round(p.body.x), p.lives, score.awake(p) ? 1 : 0, score.beaten(p) ? 1 : 0];
+    const last = track.at(-1);
+    if (!last || n % 6 === 0 || now[2] !== last[2] || now[3] !== last[3] || now[4] !== last[4]) track.push(now);
     n++;
     fe.before(p, n);
   };
@@ -154,5 +164,5 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
     calls.push({ n: card, kit: "clear", by: "card" });
     if (LIFTS.has(id)) calls.push({ n: card, voice: "lifted", by: "card" });
   }
-  return { level: id, seed, k, outcome: res.outcome, steps: res.steps, calls };
+  return { level: id, seed, k, outcome: res.outcome, steps: res.steps, calls, track };
 }

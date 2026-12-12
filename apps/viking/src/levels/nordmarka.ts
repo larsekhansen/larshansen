@@ -1052,6 +1052,8 @@ export const NORDMARKA: LevelDef = {
   place: { nb: "Skogen nord for byen", en: "The forest north of the city" },
   sky: "twilight",
   bed: "forest",
+  fight: "troll",
+  places: [{ kind: "loon", x: 144 }],
   map: MAP,
   legend: { solid: "#K", oneWay: "_-", water: "w" },
   ramps: [],

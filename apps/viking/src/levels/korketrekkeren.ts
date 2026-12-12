@@ -971,6 +971,7 @@ export const KORKETREKKEREN: LevelDef = {
   place: { nb: "Frognerseteren", en: "Frognerseteren" },
   sky: "evening",
   bed: "snow",
+  places: [{ kind: "brook", x: 2886 }, { kind: "tit", x: 1526 }],
   // The air in the snow: the far layers fade into a grey-white (order 22).
   air: "#e6ebef",
   map: MAP,

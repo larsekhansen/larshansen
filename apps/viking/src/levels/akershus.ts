@@ -907,6 +907,7 @@ export const AKERSHUS: LevelDef = {
   place: { nb: "Festningen over havna", en: "The fortress above the harbour" },
   sky: "day",
   bed: "harbour",
+  places: [{ kind: "eider", x: 2837 }],
   map: MAP,
   legend: { solid: "QWBK#", oneWay: "_=-^", water: "~" },
   ramps: [],

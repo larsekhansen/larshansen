@@ -258,6 +258,8 @@ function extraState() {
     card: null as CardKind | null,
     /** The step the card came. */
     cardAt: 0,
+    /** The card after a rune says a line is complete (order 80, the score's ending): line 1, 2, or 0. */
+    ending: 0,
     /** What a boss says, shown over it in a bubble for a while: the troll's and the plough's lines, and the hint after a round with no hit. */
     bossLine: null as { lines: string[]; until: number; key?: string; since?: number } | null,
     /** The moment he is given the shield: his own words over him for a while. */
@@ -974,6 +976,7 @@ function outToMap() {
  * (`render/finish.ts`, order 42), and without it the card is that alone.
  */
 function showCard(r: CardResult) {
+  state.ending = r.home ? 1 : scene.def.id === ORDER.at(-1) && allRunes(progress, LINE_2) ? 2 : 0;
   cardUp("clear", `${scene.def.rune < 0 ? scene.def.landmark[lang] : RUNE_CHARS[scene.def.rune]} · ${scene.def.name}`);
   say(feel?.card(r, scene.def, progress, lang, touch, !!scene.play.bracteate, t.toMap) ?? scene.def.name);
   sfx.play("clear");
