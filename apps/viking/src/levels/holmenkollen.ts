@@ -271,7 +271,7 @@ function surfaceRow(c: number) {
 }
 
 /** The upright phone's sky (order 45): a winter's day, snowing: grey cover high up, small clouds far off over the city, thick air at the horizon, a few crows. */
-const UPRIGHT_SKY = { cover: 3, far: 3, haze: 110, birds: "few" } as const;
+const UPRIGHT_SKY = { cover: 3, far: 3, haze: 110, birds: "few", ridgeDown: 18 } as const;
 /** Under the snow, on an upright screen (order 45): boulders in the packed snow, darkening into the mountain's rock. */
 const BOULDER = mix(STONE.base, ICY.steelShade, 0.35);
 const UNDER = {
@@ -960,6 +960,9 @@ function flourish(age: number, v: View) {
   void v;
 }
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a white still winter day on the hill: a pale cold sky, the low winter sun, thin streaks. */
+const LOOKS: LevelDef["looks"] = { day: { top: "#a3b9cb", low: "#eef3f6", sun: { x: 0.3, up: 26, colour: "#fdf3dc" }, clouds: { kind: "streaks", n: 3, lit: "#f6f9fb", shade: "#c9d6e2", seed: 4 } } };
+
 export const HOLMENKOLLEN: LevelDef = {
   id: "holmenkollen",
   rune: 4,
@@ -967,6 +970,7 @@ export const HOLMENKOLLEN: LevelDef = {
   landmark: { nb: "Hoppbakken over byen", en: "The ski jump over the city" },
   place: { nb: "Hoppbakken", en: "The ski jump" },
   sky: "winterday",
+  looks: LOOKS,
   bed: "snow",
   places: [{ kind: "crowd", x: 4248 }, { kind: "flag", x: 3361 }],
   // The air in the snow: the far layers fade into a grey-white (order 22).
@@ -1024,7 +1028,7 @@ export const HOLMENKOLLEN: LevelDef = {
     ground: () => ({ top: SNOW.lying, dot: SNOW.shade, fill: SNOW.shade, kind: "snow" }),
     // On an upright screen (order 45): a winter's grey cover over the snow falling, far clouds low over the city, the air thick
     // toward the horizon, crows; and under the snow the mountain's rock, darkening.
-    sky: (v, top) => skyBand(v, UPRIGHT_SKY, top),
+    sky: (v, top) => skyBand(v, { ...UPRIGHT_SKY, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, UNDER),
     tile(t, c, r, x, y, m: TileMap) {
       if (t === "#") {

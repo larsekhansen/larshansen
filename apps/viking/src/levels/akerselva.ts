@@ -1589,6 +1589,9 @@ function flourish(age: number) {
 }
 const CREATURE_SALMON = "#d98b7a";
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a warm green afternoon by the falls: the sun in the west, the horizon green-gold, soft clouds. */
+const LOOKS: LevelDef["looks"] = { day: { top: "#5f9fcf", band: ["#a8cdd0", 0.62], low: "#e6ebcd", sun: { x: 0.86, up: 64, colour: "#fff0b4" }, clouds: { kind: "puffs", n: 3, lit: "#fbf8e9", shade: "#d2d8c2", seed: 21 } } };
+
 export const AKERSELVA: LevelDef = {
   id: "akerselva",
   rune: 5,
@@ -1596,6 +1599,7 @@ export const AKERSELVA: LevelDef = {
   landmark: { nb: "Nedover elva til Vaterland", en: "Down the river to Vaterland" },
   place: { nb: "Nedover elva fra Nydalen til Vaterland", en: "Down the river from Nydalen to Vaterland" },
   sky: "day",
+  looks: LOOKS,
   bed: "river",
   places: [{ kind: "fall", x: 448 }, { kind: "fall", x: 1440 }, { kind: "fall", x: 2296 }, { kind: "fall", x: 3120 }],
   map: MAP,
@@ -1687,7 +1691,7 @@ export const AKERSELVA: LevelDef = {
     // On an upright screen (order 45): a summer day up the river: high streaks, small clouds far off over the town, the air thick
     // toward the horizon, a few birds; under the banks the birches' roots, stones, an old pipe from the mills, darkening.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 2, far: 4, birds: "few", haze: 100, near: 2, seed: 2 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 2, far: 4, birds: "few", haze: 100, near: 2, seed: 2, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#1a1410", most: 0.85, deep: { "#": [mix(P.earth, INK, 0.38)] }, pipe: { depth: 4, tones: [mix(P.ironDark, P.earth, 0.3), mix(P.iron, P.earth, 0.2), P.ironDark] }, things: inTheGround({ stone: mix(P.rock, P.earth, 0.3), root: mix(P.woodDark, INK, 0.25), every: 64 }) }),
     tile(t, c, r, x, y, m) {
       if (t === "K") {

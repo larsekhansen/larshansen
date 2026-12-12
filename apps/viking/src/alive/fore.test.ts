@@ -88,3 +88,56 @@ describe("the near band (order 81)", () => {
     }
   });
 });
+
+describe("the mid-ground keeps off water and from behind edge markers (order 82, #246)", () => {
+  test("walking the view across every level, no piece but a ship stands over water, none over a pit, none behind a ledge's paint at the street's height", async () => {
+    const { view } = await import("@larshansen/pixelkit/paint");
+    const { TILE } = await import("@larshansen/pixelkit/config");
+    const { newPlay } = await import("../game/play");
+    const { LANGKAIA_MID, midPlaced } = await import("./midground");
+    const { streetAt } = await import("./rise");
+    const was = { ...view };
+    const wrong: string[] = [];
+    let seen = 0;
+    try {
+      for (const st of BUILT) {
+        const def = await loadLevel(st.id);
+        const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
+        if (!m) continue;
+        const map = newPlay(def, {}).map;
+        for (const w of [240, 420]) {
+          Object.assign(view, { w, h: 200 });
+          for (let cx = 0; cx < map.width - w; cx += 6) {
+            Object.assign(view, { camX: cx, camXf: cx });
+            for (const q of midPlaced(def, m, map)) {
+              seen++;
+              // Read from the map itself, column by column under the whole piece: what the street is there.
+              const x0 = cx + q.x;
+              const street = Math.round(streetAt(map, def, x0 + q.p.w / 2));
+              for (let x = x0; x <= x0 + q.p.w; x++) {
+                const c = Math.floor(x / TILE);
+                if (c < 0 || c >= map.cols) continue;
+                let top = -1;
+                for (let r = map.rows - 1; r >= 1; r--)
+                  if ((map.isSolid(c, r) || map.isOneWay(c, r) || map.isWater(c, r)) && !map.isSolid(c, r - 1) && !map.isWater(c, r - 1)) {
+                    top = r;
+                    break;
+                  }
+                const what = top < 0 && !def.grounds && !map.ramps.length ? "a pit" : top >= 0 && map.isWater(c, top) && q.p.kind !== "ship" ? "water" : null;
+                const ledge = [Math.floor((street - TILE) / TILE), Math.floor(street / TILE)].some((r) => r >= 0 && r < map.rows && map.isOneWay(c, r));
+                if (what || ledge) {
+                  wrong.push(`${st.id}: a ${q.p.kind} at x ${Math.round(x)} over ${what ?? "a ledge's paint"}`);
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+    } finally {
+      Object.assign(view, was);
+    }
+    expect(seen).toBeGreaterThan(1000);
+    expect(wrong.slice(0, 12)).toEqual([]);
+  }, 60_000);
+});

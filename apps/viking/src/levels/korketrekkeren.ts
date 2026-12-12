@@ -963,6 +963,9 @@ function sledgerArt(e: Enemy, v: View) {
 
 const PORCH: LedgeLook = { body: K.logs, top: mix(K.carved, WHITE, 0.2), edge: mix(K.logs, INK, 0.3), joint: K.logs };
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a pink cold evening on the sledge run: violet over pink, the sun low behind the hill. */
+const LOOKS: LevelDef["looks"] = { evening: { top: "#343a72", band: ["#a97aa6", 0.58], low: "#e6bcc6", sun: { x: 0.28, up: 18, colour: "#ffc6a2" }, clouds: { kind: "streaks", n: 3, lit: "#e9b2b6", shade: "#8b6c93", seed: 6 } } };
+
 export const KORKETREKKEREN: LevelDef = {
   id: "korketrekkeren",
   rune: 12,
@@ -970,6 +973,7 @@ export const KORKETREKKEREN: LevelDef = {
   landmark: { nb: "Akebakken", en: "The sledge run" },
   place: { nb: "Frognerseteren", en: "Frognerseteren" },
   sky: "evening",
+  looks: LOOKS,
   bed: "snow",
   places: [{ kind: "brook", x: 2886 }, { kind: "tit", x: 1526 }],
   // The air in the snow: the far layers fade into a grey-white (order 22).
@@ -1049,7 +1053,7 @@ export const KORKETREKKEREN: LevelDef = {
     // On an upright screen (order 45): the evening's high streaks lit from below, a plane's trail, small clouds far off over
     // the town, the air thick toward the horizon, crows; under the run's snow, stones, darkening into the hill.
     // Order 58: fair-weather clouds high over him, nearer than the far ones, lit from below by the low sun (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 8 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 8, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, UNDER),
     tile(t, c, r, x, y, map) {
       if (t !== "#") return false;

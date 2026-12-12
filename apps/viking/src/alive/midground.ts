@@ -1,8 +1,9 @@
 import { ctx, layerOrigin, mix, seeded, view } from "@larshansen/pixelkit/paint";
 import { WHITE } from "@larshansen/pixelkit/palette";
+import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
-import { openAt, streetAt, type Grounded } from "./rise";
+import { openAt, streetAt, wetAt, type Grounded } from "./rise";
 
 // The mid-ground (order 81, G42, ADR 0063): a row of buildings, trees, ships and towers between the near layer (0.4) and the street,
 // on a canvas of its own at `MID` of the camera's speed, so the picture has a step between the near hills and the lane. Each level
@@ -337,21 +338,45 @@ function bank(map: TileMap, def: Grounded, sink: number, ground: string) {
   }
 }
 
-/** Draws the mid-ground in its pass, the canvas being the page's `MID` depth: its bank, then each piece shown, standing on the street's line. */
-export function drawMidground(def: Grounded & { id: string }, m: Midground, map: TileMap, ground: string) {
-  const id = def.id;
+/**
+ * Whether a piece may stand where it is now, over the world from `x0` to `x1`, the street's line at `street` (world y): never over a pit
+ * with nothing at its foot (it would stand on nothing), and since order 82 (#246) never on water unless it is a ship, nor behind a
+ * ledge's yellow paint at the street's own height (an edge marker, as by the drop to Østensjøvannet's lake: a one-way ledge within a
+ * tile over the street's line in front of it): depth must not cost a read. Each column under it is looked at (until order 82 three).
+ */
+export function midClear(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number, street: number): boolean {
+  const top = street - TILE;
+  const foot = street;
+  for (let wx = x0; wx < x1 + TILE; wx += TILE) {
+    const x = Math.min(wx, x1);
+    if (openAt(map, def, x) || (kind !== "ship" && wetAt(map, def, x))) return false;
+    const c = Math.floor(x / TILE);
+    for (let r = Math.max(0, Math.floor(top / TILE)); r <= Math.min(map.rows - 1, Math.floor(foot / TILE)); r++) if (map.isOneWay(c, r)) return false;
+  }
+  return true;
+}
+
+/** Each piece of the row the view shows now, where it stands: its left on the screen and its foot (screen y), by `midClear`. */
+export function midPlaced(def: Grounded & { id: string }, m: Midground, map: TileMap): { p: MidPiece; x: number; foot: number }[] {
   const o = Math.floor(layerOrigin(MID));
   const sink = m.sink ?? 4;
-  if (!m.spans) bank(map, def, sink, m.bank ?? ground);
-  for (const p of midPieces(id, m, map.width)) {
+  const out: { p: MidPiece; x: number; foot: number }[] = [];
+  for (const p of midPieces(def.id, m, map.width)) {
     const x = p.x - o;
     if (x + p.w < 0) continue;
     if (x > view.w) break;
     // Where the street is behind it: the world under its middle, as the street's canvas has it now.
     const wx = view.camX + x + p.w / 2;
     if (m.spans && !m.spans.some(([a, b]) => wx >= a && wx < b)) continue;
-    // None over a pit with nothing at its foot: it would stand on nothing there.
-    if (openAt(map, def, wx - p.w / 2) || openAt(map, def, wx) || openAt(map, def, wx + p.w / 2)) continue;
-    drawFar(midPiece(p, m), x, Math.round(streetAt(map, def, wx)) + sink + PLINTH);
+    const street = Math.round(streetAt(map, def, wx));
+    if (!midClear(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street)) continue;
+    out.push({ p, x, foot: street + sink + PLINTH });
   }
+  return out;
+}
+
+/** Draws the mid-ground in its pass, the canvas being the page's `MID` depth: its bank, then each piece shown, standing on the street's line. */
+export function drawMidground(def: Grounded & { id: string }, m: Midground, map: TileMap, ground: string) {
+  if (!m.spans) bank(map, def, m.sink ?? 4, m.bank ?? ground);
+  for (const q of midPlaced(def, m, map)) drawFar(midPiece(q.p, m), q.x, q.foot);
 }

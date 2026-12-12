@@ -1714,6 +1714,9 @@ const ROOFING: LedgeLook = { body: ROOF.red, top: mix(ROOF.red, WHITE, 0.25), ed
 const RIDGE: LedgeLook = { body: M.turf, top: mix(M.turf, WHITE, 0.25), edge: M.oakDark, joint: mix(M.turf, INK, 0.2) };
 const STEPS: LedgeLook = { body: M.plasterShade, top: M.plaster, edge: mix(M.plasterShade, INK, 0.35), joint: M.plasterShade };
 
+/** Its own sky (order 82, `docs/games/COLOUR.md`): a bright salt noon by the sea: a strong blue, a bright sea-pale horizon, the sun overhead, two small clouds. */
+const LOOKS: LevelDef["looks"] = { day: { top: "#3a8ddc", low: "#d4f1f3", sun: { x: 0.5, up: 128, colour: "#fffbe2" }, clouds: { kind: "puffs", n: 2, lit: "#ffffff", shade: "#cde3ea", seed: 13 } } };
+
 export const BYGDOY: LevelDef = {
   id: "bygdoy",
   rune: 10,
@@ -1723,6 +1726,7 @@ export const BYGDOY: LevelDef = {
   landmark: { nb: "Museumsskipene", en: "The museum ships" },
   place: { nb: "Museene på Bygdøy", en: "The museums on Bygdøy" },
   sky: "day",
+  looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "creak", x: 2976 }],
   map: MAP,
@@ -1780,7 +1784,7 @@ export const BYGDOY: LevelDef = {
       if (s) PADS.forEach((p, i) => bundle(p, s.pads[i], v.t));
     },
     ground: groundAt,
-    sky: (v, top) => skyBand(v, UPRIGHT_SKY, top),
+    sky: (v, top) => skyBand(v, { ...UPRIGHT_SKY, looks: LOOKS }, top),
     under: (_v, m) => underBand(m, UNDER),
     tile(t, c, r, x, y, map) {
       if (t === "B") {

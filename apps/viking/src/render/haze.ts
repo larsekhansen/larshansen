@@ -24,8 +24,9 @@ export const backHazeOf = (def: Pick<LevelDef, "id" | "haze" | "underground">): 
  * deep blue at night), or, in snow and mist (`LevelDef.air`), a grey-white by day and the night's blue a little
  * lightened by it after dusk.
  */
-export function airOf(def: Pick<LevelDef, "air">, phase: Phase): string {
-  const sky = horizonColor(phase);
+export function airOf(def: Pick<LevelDef, "air" | "looks">, phase: Phase): string {
+  // A place's own sky (order 82): its horizon.
+  const sky = def.looks?.[phase]?.low ?? horizonColor(phase);
   if (!def.air) return sky;
   return phase === "day" ? def.air : mix(sky, def.air, 0.25);
 }

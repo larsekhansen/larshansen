@@ -324,7 +324,10 @@ function shapeOf(kind: BandKind, w: number, h: number, v: number, snow: boolean)
       return (x, u) => {
         const t = top(x);
         if (u >= t) return T.none;
-        if (u === t - 1) return snow || kind === "snowbank" ? T.light : x <= c ? T.rim : T.body;
+        // Order 82 (#244): a bank of snow is snow, plain: lit along its top, its body the rim's tone, in shade down its right only
+        // (it was the boulder's dark body under a line of light, and read as a dark bar with pale tufts on it).
+        if (kind === "snowbank") return u >= t - 2 ? T.light : x > c + w * 0.25 ? T.body : T.rim;
+        if (u === t - 1) return snow ? T.light : x <= c ? T.rim : T.body;
         if (x > c + w * 0.22 && u < t - 2) return T.deep;
         return (x * 5 + u * 3 + v) % 11 === 0 ? T.deep : T.body;
       };
@@ -391,9 +394,12 @@ function shapeOf(kind: BandKind, w: number, h: number, v: number, snow: boolean)
         const over = u - (b + th);
         if (snow && over >= 0 && over < 1 + ((x * 7 + v) % 3 === 0 ? 1 : 0)) return T.light;
         if (!snow && over === 0 && (x + v) % 3 === 0) return T.rim;
-        const len = 2 + ((x * 5 + v) % 4);
+        // Order 82 (#244): its needles one mass hanging under the limb, deepest where it comes from and ragged along its lower edge (they
+        // were slanting tufts a pixel wide, and read as dark scraps), so it reads as a near bough.
+        const reach = Math.abs(x - from) / (w - 1);
+        const len = Math.max(1, Math.round((h * 0.45) * (1 - reach * 0.6)) - ((x * 5 + v) % 3 === 0 ? 1 : 0));
         const down = b - 1 - u;
-        if (down >= 0 && down < len && (((x - down * side) % 3) + 3) % 3 === 0) return down === len - 1 ? T.deep : T.body;
+        if (down >= 0 && down < len) return down === len - 1 ? T.deep : T.body;
         return T.none;
       };
     }

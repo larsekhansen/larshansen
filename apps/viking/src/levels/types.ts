@@ -9,7 +9,7 @@ import type { FightKind } from "../game/score/fights";
 import type { Place } from "../game/score/places";
 import type { Music } from "../game/tune";
 import type { Door } from "@larshansen/pixelkit/doors";
-import type { Sky, SkyName } from "@larshansen/pixelkit/oslo";
+import type { Phase, Sky, SkyName } from "@larshansen/pixelkit/oslo";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import type { TimedLedge } from "@larshansen/pixelkit/timed";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
@@ -264,6 +264,25 @@ export interface LevelRules {
   lead?(w: number): number;
 }
 
+/**
+ * A place's own sky in an hour (order 82, ADR 0064): the kit's hour (`pixelkit/sky.ts`) in this place's colours and weather. It is a
+ * variant of that hour, not a new one: the night's tint, the dark line after dusk and the lights still come from the hour. The far
+ * layers' haze, the band's tones and the upright sky's clouds and ridge go toward its `low` and take its clouds' colours.
+ */
+export interface SkyLook {
+  /** The sky's colour at its top and at its horizon. */
+  top: string;
+  low: string;
+  /** A colour between them, and where (0 the top, 1 the horizon): a morning's or a sunset's band. */
+  band?: readonly [string, number];
+  /** The sun (the moon after dusk): across the view (0 its left, 1 its right), how far over the horizon (art pixels), its colour; none under a cover. */
+  sun?: { x: number; up: number; colour: string };
+  /** Its clouds: their kind, how many, their lit colour and their shade, and their seed (where they stand, their shapes). */
+  clouds?: { kind: "puffs" | "streaks" | "deck"; n: number; lit: string; shade: string; seed: number };
+  /** Rain falling far off, under its clouds, in the sky only: its colour. */
+  rain?: string;
+}
+
 export interface LevelDef {
   id: string;
   /** Which of the ten runes of LARS HANSEN it ends at, 0 to 9. */
@@ -276,6 +295,11 @@ export interface LevelDef {
   place: Words;
   /** A sky it always has, or null for Oslo's real one. */
   sky: SkyName | "winterday" | null;
+  /**
+   * Its own sky in an hour (order 82, the colour script, `docs/games/COLOUR.md`, ADR 0064): the kit's hour in this place's colours and
+   * weather, drawn instead of the kit's sky (`alive/heavens.ts`); in an hour it does not name, the kit's.
+   */
+  looks?: Partial<Record<Phase, SkyLook>>;
   map: readonly string[];
   /** Solid, one-way and water letters. Everything else on the map is open, or a mark from MARKS or a door. */
   legend: { solid: string; oneWay: string; water: string };

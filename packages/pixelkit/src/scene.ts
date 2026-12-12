@@ -396,10 +396,13 @@ export function sceneOverlay<D extends Door>(state: SceneState<D>, shown: Body, 
 
 // --- Drawing and running ---------------------------------------------------------------------------
 
-/** The start of a frame: the sky on the back canvas, and every depth layer cleared and moved by its fraction. */
-export function beginLayers(kit: Stage, sky: Sky, steps: number, horizonY?: number, low?: number) {
+/**
+ * The start of a frame: the sky on the back canvas, and every depth layer cleared and moved by its fraction. `paint` draws the sky: the
+ * kit's (`drawSky`) unless a page gives its own (the viking page's places' own skies, order 82); the front page gives none.
+ */
+export function beginLayers(kit: Stage, sky: Sky, steps: number, horizonY?: number, low?: number, paint = drawSky) {
   target(kit.g);
-  drawSky(sky, steps, horizonY, low);
+  paint(sky, steps, horizonY, low);
   kit.nudge(kit.px, 0);
   for (const d of kit.depths) {
     d.g.clearRect(0, 0, view.w, view.h);
