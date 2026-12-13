@@ -10,7 +10,14 @@ const _shield = (await imp("game/shield.ts")).SHIELD_RULES;
  * otherwise, as every run file before order 71 was played (then no play is given a body, and the runs are as they were, byte for byte).
  */
 export const FEEL: string = process.env.FEEL ?? "classic";
-const _feel = FEEL === "classic" ? {} : { feel: (await import(`${PK}/snappy.ts`)).FEELS[FEEL] };
+/**
+ * Order 89's rules turned off by name (`OFF=corner,ledge,apex,clock`, or `OFF=all`): with all four off the snappy body is the one before
+ * order 89, and its run files are order 72's (`o89/levels.md`). The classic body has none of them, so `OFF` changes nothing for it.
+ */
+const _kit = await import(`${PK}/snappy.ts`);
+export const OFF: string[] = process.env.OFF === "all" ? [..._kit.RULES] : (process.env.OFF ?? "").split(",").filter(Boolean);
+for (const r of OFF) if (!_kit.RULES.includes(r)) throw new Error(`OFF=${r}: no such rule (${_kit.RULES.join(", ")})`);
+const _feel = FEEL === "classic" ? {} : { feel: OFF.length ? _kit.without(_kit.FEELS[FEEL], OFF) : _kit.FEELS[FEEL] };
 if (FEEL !== "classic" && !_feel.feel) throw new Error(`FEEL=${FEEL}: no such body`);
 export const play = { ..._play, newPlay: (def: any, opts: any = {}) => _play.newPlay(def, { shield: _shield, hasShield: def.rune > 10 || def.id === "encore", ..._feel, ...opts }), placeBodyAt: (p: any, x: number, bottom: number) => _phys.placeBody(p.body, x, bottom) };
 export const physics = _phys;

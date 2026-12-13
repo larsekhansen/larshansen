@@ -8,6 +8,8 @@ export interface World {
   isSolid(c: number, r: number): boolean;
   isOneWay(c: number, r: number): boolean;
   rampAt(x: number): number | null;
+  /** Whether a body's box with its top left at (x, y) would touch something that hurts (a level's hazards, live or resting): order 89's rules never move him there. */
+  hurts?(x: number, y: number): boolean;
 }
 
 export interface Body {
@@ -34,9 +36,17 @@ export interface Body {
    * Sent up by the world and not landed yet (order 71): thrown by a launcher, bounced off a sheep or an enemy, knocked back by a
    * hit, or off the inrun's lip faster than he runs. Such a flight is the world's and goes as it always went, in px a step: it
    * falls by the classic body's gravity whatever body he has, until he lands, jumps himself or dashes. The classic body is marked
-   * too, and falls by its own numbers either way.
+   * too, and falls by its own numbers either way. `"own"` (order 89): thrown by a body with a `clock`, its speeds were multiplied
+   * by it and it falls by the body's own numbers, the same arc in space; where the world holds his speed (the inrun, the sledge) it
+   * stays `true`.
    */
-  thrown?: boolean;
+  thrown?: boolean | "own";
+  /**
+   * The highest his feet have been (the least `y`) since he was last on the ground (order 89): kept only by a body with a `corner` or
+   * `ledge` rule, which never lifts him over it. So no rule takes him higher than his jump did, and a ledge out of a jump's reach (with
+   * the pole's dash too) stays out of it.
+   */
+  peak?: number;
 }
 
 /** The numbers a body plays: its own, or the classic body's. */
@@ -83,14 +93,21 @@ export interface Abilities {
   doubleJump?: boolean;
 }
 
+/**
+ * A throw's speed up or down on a body's own clock (order 89): `k` times the world's, less the share of a step's gravity a step at the
+ * world's pace put in, so that his steps trace the very arc the world's steps traced, in space (within hundredths of a pixel).
+ */
+const clocked = (f: Feel, k: number, vy: number) => vy * k - ((k - 1) * (vy < 0 ? f.jump.gravityUp : f.jump.gravityDown)) / (2 * k);
+
 /** Throws the body up at `speed` (a trampoline, a sheep) and refills the jump in the air. */
 export function bounce(b: Body, speed: number) {
-  b.vy = -speed;
+  const k = feelOf(b).clock;
+  b.vy = k ? clocked(feelOf(b), k, -speed) : -speed;
   b.onGround = false;
   b.coyote = 0;
   b.airJumps = 1;
   b.cutReady = false;
-  b.thrown = true;
+  b.thrown = k ? "own" : true;
 }
 
 /**
@@ -122,15 +139,17 @@ export interface Extra {
  * speed until it lands, even past a run, and the keys only lean on it.
  */
 export function launch(b: Body, vx: number, vy: number) {
-  b.vx = vx;
-  b.vy = vy;
+  // On his own clock (order 89), the throw's speeds times the clock: the same arc, sooner run through.
+  const k = feelOf(b).clock;
+  b.vx = k ? vx * k : vx;
+  b.vy = k ? clocked(feelOf(b), k, vy) : vy;
   b.onGround = false;
   b.coyote = 0;
   b.buffer = 0;
   b.cutReady = false;
   b.airJumps = 1;
   b.launched = vx !== 0;
-  b.thrown = true;
+  b.thrown = k ? "own" : true;
 }
 
 /** One physics step at 60 steps per second. `extra` adds moving ground; without it nothing changes. */
@@ -177,8 +196,8 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   const dir = (intent.right ? 1 : 0) - (intent.left ? 1 : 0);
   if (dir !== 0) b.facing = dir > 0 ? 1 : -1;
   // Sent up by the world, he falls as the classic body fell and goes across no faster than it could: the flight covers what it
-  // always covered; his keys still answer as his own body's do.
-  const fly = b.thrown ? CLASSIC : feel;
+  // always covered; his keys still answer as his own body's do. On his own clock (order 89, `"own"`), by his own numbers.
+  const fly = b.thrown === true ? CLASSIC : feel;
   const run = fly.move.run;
   if (b.launched) {
     // Thrown: the keys lean on the flight, but never speed it past what it has, or a run.
@@ -193,13 +212,20 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
     b.vx = b.vx < target ? Math.min(target, b.vx + accel) : Math.max(target, b.vx - accel);
   }
   const fall = fly.jump;
-  b.vy = Math.min(fall.maxFall, b.vy + (b.vy < 0 ? fall.gravityUp : fall.gravityDown));
+  const g = b.vy < 0 ? fall.gravityUp : fall.gravityDown;
+  // Near the top of a jump of his own with the jump held, a hang to aim the landing by (order 89): not in a throw, nor off an edge.
+  const apex = feel.apex;
+  b.vy = Math.min(fall.maxFall, b.vy + (apex && !b.thrown && !b.coyote && intent.jumpHeld && Math.abs(b.vy) < apex.below ? g * apex.gravity : g));
   const push = extra?.push;
   if (push && push.y) b.vy = Math.max(-fall.speed, Math.min(fall.maxFall, b.vy + push.y));
 
-  moveX(b, b.vx, world);
+  const x0 = b.x;
+  const dx = b.vx;
+  moveX(b, dx, world);
+  // Falling past a ledge he moves toward, his feet a pixel or two under its top: onto it (order 89), if he has been as high as its top.
+  if (feel.ledge && !b.onGround && b.vy >= 0 && dx) round(b, x0, dx, world, feel.ledge, 0);
   if (push && push.x) moveX(b, push.x, world, true);
-  result.landed = moveY(b, b.vy, world, carriers);
+  result.landed = moveY(b, b.vy, world, carriers, feel.corner);
   // Off the ground faster than he can run (the lip of an inrun; `keepsSpeed` in surface.ts): the speed is kept in the air, as after a throw.
   if (wasOnGround && !b.onGround && Math.abs(b.vx) > MOVE.run + 1e-9) {
     b.launched = true;
@@ -208,6 +234,7 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   }
   if (b.launched && b.onGround) b.launched = false;
   if (b.onGround) b.thrown = false;
+  if (feel.ledge || feel.corner) b.peak = b.onGround ? b.y : Math.min(b.peak ?? b.y, b.y);
   return result;
 }
 
@@ -226,6 +253,9 @@ export function dashStep(b: Body, dir: 1 | -1, speed: number, world: World): boo
   b.launched = false;
   b.thrown = false;
   moveX(b, b.vx, world);
+  // A corner clipped at his feet or his head: over it or under it, and the dash goes on (order 89).
+  const corner = feelOf(b).corner;
+  if (corner) round(b, x0, dir * speed, world, corner, corner);
   const ramp = world.rampAt(b.x + PLAYER.w / 2);
   if (ramp !== null && ramp < b.y + PLAYER.h && b.y + PLAYER.h - ramp <= speed * 2 + 1) {
     b.y = ramp - PLAYER.h;
@@ -316,8 +346,38 @@ function moveX(b: Body, dx: number, world: World, carried = false) {
   }
 }
 
-/** Moves vertically and returns the landing speed, or 0 when the body did not land. */
-function moveY(b: Body, dy: number, world: World, carriers?: readonly Carrier[]): number {
+/** True when a body at (x, y) would stand in no solid tile, inside the world, touching nothing that hurts. */
+function clear(world: World, x: number, y: number): boolean {
+  if (x < 0 || x + PLAYER.w > world.width || world.hurts?.(x, y)) return false;
+  for (let r = Math.floor(y / TILE); r <= Math.floor((y + PLAYER.h - 0.01) / TILE); r++)
+    for (let c = Math.floor(x / TILE); c <= Math.floor((x + PLAYER.w - 0.01) / TILE); c++) if (world.isSolid(c, r)) return false;
+  return true;
+}
+
+/**
+ * Order 89 (ADR 0071): moved `dx` across from `x0`, his front went into a new column where a tile's corner stands no more than `up`
+ * px over his feet (a ledge, solid or one-way) or `down` px under his head (solid): he goes over it or under it, if there is room
+ * there, and on across. A one-way ledge counts only from the side: one he is under or in already is no ledge to him. Over a ledge
+ * only if his feet have been as high as its top since he left the ground (`peak`): never higher than he went.
+ */
+function round(b: Body, x0: number, dx: number, world: World, up: number, down: number) {
+  const front = (x: number) => Math.floor((dx > 0 ? x + PLAYER.w - 0.01 : x) / TILE);
+  const c = front(x0 + dx);
+  if (c === front(x0)) return;
+  const r = Math.floor((b.y + PLAYER.h - 0.01) / TILE);
+  const top = Math.floor(b.y / TILE);
+  const ledge = world.isSolid(c, r) || (world.isOneWay(c, r) && !world.isOneWay(front(x0), r));
+  const over = b.y + PLAYER.h - r * TILE <= up && ledge && r * TILE - PLAYER.h >= (b.peak ?? b.y) - 1e-6;
+  const y = over ? r * TILE - PLAYER.h : (top + 1) * TILE - b.y <= down && world.isSolid(c, top) ? (top + 1) * TILE : null;
+  if (y === null || !clear(world, x0, y) || !clear(world, x0 + dx, y)) return;
+  b.x = x0;
+  b.y = y;
+  b.vx = dx;
+  moveX(b, dx, world);
+}
+
+/** Moves vertically and returns the landing speed, or 0 when the body did not land. `corner`: the snappy body's head-bump correction (order 89). */
+function moveY(b: Body, dy: number, world: World, carriers?: readonly Carrier[], corner?: number): number {
   const prevBottom = b.y + PLAYER.h;
   const prevFoot = b.x + PLAYER.w / 2 - b.vx;
   const wasOnGround = b.onGround;
@@ -340,7 +400,12 @@ function moveY(b: Body, dy: number, world: World, carriers?: readonly Carrier[])
     }
   } else if (dy < 0) {
     const r = Math.floor(b.y / TILE);
-    for (let c = left; c <= right; c++)
+    // Only the outer few pixels of his head under a ceiling's corner (order 89): slid clear of it, the rise kept, if there is room.
+    if (corner && left !== right && world.isSolid(left, r) !== world.isSolid(right, r)) {
+      const x = world.isSolid(left, r) ? right * TILE : right * TILE - PLAYER.w;
+      if (Math.abs(x - b.x) <= corner && clear(world, x, b.y)) b.x = x;
+    }
+    for (let c = Math.floor(b.x / TILE); c <= Math.floor((b.x + PLAYER.w - 0.01) / TILE); c++)
       if (world.isSolid(c, r)) {
         b.y = (r + 1) * TILE;
         b.vy = 0;

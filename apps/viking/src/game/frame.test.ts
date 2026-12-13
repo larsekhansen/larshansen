@@ -291,9 +291,10 @@ describe("the pad does not hide the game, with the snappy body", () => {
  * What the walk finds short of a second and is known (order 84), with the least it may be: Akershus's brazier after the cannon, which
  * shoots him at it at 3.5 px a step, faster than his run; on the two narrowest views (217 and 218 across) it is first in view 58 steps
  * before he is within a tile of it (39 at 271 across before order 84; 59 on the iPhone's 235). No view under 236 across can show it
- * sooner with him in his room.
+ * sooner with him in his room. Since order 89 (ADR 0071) the snappy body flies the cannon's arc on its own clock, the same arc in four
+ * fifths of the time (4.4 px a step across): 50 steps on the 360 and 412 phones, 52 on the 390. The classic body's walk is as it was.
  */
-const SHORT: Record<string, { what: string; least: number }> = { akershus: { what: "brazier (spiky, column 58)", least: 58 } };
+const SHORT: Record<string, { what: string; least: number }> = { akershus: { what: "brazier (spiky, column 58)", least: 50 } };
 
 describe("what can reach him is seen a second first, upright on three phones (ADR 0008)", () => {
   for (const st of [...BUILT, ENCORE_STOP])

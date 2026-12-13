@@ -46,6 +46,15 @@ export interface Feel {
   jump: { speed: number; gravityUp: number; gravityDown: number; cut: number; maxFall: number; coyoteSteps: number; bufferSteps: number };
   launch: { steer: number };
   dash: { speed: number; steps: number };
+  // Order 89 (ADR 0071): the rules a player never notices, only misses. The classic body has none of them, so it steps as it always did.
+  /** A rise that clips a ceiling's corner by no more than this many px is slid clear of it; a dash that clips a corner at its feet or head goes over or under it. */
+  corner?: number;
+  /** Falling past a ledge he moves toward, his feet no more than this many px under its top: he is put on it. */
+  ledge?: number;
+  /** Near the top of his own jump (his speed up or down under `below`), with the jump held, gravity times `gravity`. */
+  apex?: { below: number; gravity: number };
+  /** The world's throws on his own clock: their speeds times this, falling by his own gravity (the arc the same in space, sooner run through). */
+  clock?: number;
 }
 
 /** The classic body: today's numbers, the very objects above, so a tool that changes one (the edge's studies) changes it here too. The snappy body is `snappy.ts`. */

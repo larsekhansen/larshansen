@@ -3,7 +3,7 @@ import { fellOut, respawnAt, touchFlags, type Checkpoints, type Flag } from "@la
 import { PLAYER, STEP_MS, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { hazardTouched } from "@larshansen/pixelkit/hazard";
 import { LOAD_STEPS, cannon, drum, fire, launcherHit, type Launcher } from "@larshansen/pixelkit/launcher";
-import { bounce, createBody, dashStep, feelOf, launch, placeBody, stepBody, type Body, type Carrier, type Intent, type StepResult } from "@larshansen/pixelkit/physics";
+import { bounce, createBody, dashStep, feelOf, launch, placeBody, stepBody, type Body, type Carrier, type Intent, type StepResult, type World } from "@larshansen/pixelkit/physics";
 import { timedCarriers, timedPhase } from "@larshansen/pixelkit/timed";
 import { footOf, tileMap, type TileMap } from "@larshansen/pixelkit/tilemap";
 import { zonePush } from "@larshansen/pixelkit/zone";
@@ -224,8 +224,12 @@ export interface Events {
 /** The tiles marked with a letter, as boxes or feet. */
 const marks = (map: TileMap, letter: string) => map.find(letter);
 
-export function levelMap(def: LevelDef): TileMap {
-  return tileMap({ map: def.map, legend: def.legend, ramps: def.ramps });
+/** The level's map. With hazards, it tells the snappy body's rules where they are (`hurts`, order 89): none of them moves him into one. */
+export function levelMap(def: LevelDef): TileMap & Pick<World, "hurts"> {
+  const map = tileMap({ map: def.map, legend: def.legend, ramps: def.ramps });
+  const hazards = def.hazards;
+  if (!hazards?.length) return map;
+  return Object.assign(map, { hurts: (x: number, y: number) => hazards.some((h) => x < h.x + h.w && x + PLAYER.w > h.x && y < h.y + h.h && y + PLAYER.h > h.y) });
 }
 
 /** Map letters left to right (then top to bottom): the order the level's lists of cannons and signs follow. */

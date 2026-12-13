@@ -104,11 +104,22 @@ export const RADHUSET_ROUTE: Move[] = [
   jump(0)
 ];
 
+/** Stands a third of a second on the square before going for its pigeon (the snappy route, order 89). */
+const aMoment: Move = { name: "a moment on the square", keys: (_q, s) => (s.i >= 20 ? "done" : { left: false, right: false, jumpHeld: false, jumpPressed: false }) };
+
 /**
  * The route for the snappy body (order 72, ADR 0059): the same, but the leap onto the clock's hand goes half a second after a
  * tip has come to the bottom. His jump is the same arc in four fifths of the time, so leaving as the tip reaches the bottom he
  * came down beside it before it had come round to meet him; leaving 4 to 119 steps later he lands on it (30: well inside).
+ * Order 89 (ADR 0071): a third of a second on the square before the stomp on its pigeon (column 140). With the hang at the top of a held
+ * jump he came down on the pigeon after the stomp's 30 steps of holding the jump and bounced as from one let go, lower and sooner; then
+ * the camera came down to him in a lurch (25.6 CSS px in a frame on the 667 x 375 phone with its notch, where 24 is the most), and the
+ * gull at column 146 began its wind-up a step before it came into view on the three upright phones. Standing 20 steps first, neither.
  */
-export const RADHUSET_SNAPPY_ROUTE: Move[] = RADHUSET_ROUTE.map((m) =>
-  m.name === "a tip of the clock's hand at the bottom" ? wait("a tip of the clock's hand half a second past the bottom", (q) => tipAtBottom(q, 30)) : m
+export const RADHUSET_SNAPPY_ROUTE: Move[] = RADHUSET_ROUTE.flatMap((m) =>
+  m.name === "a tip of the clock's hand at the bottom"
+    ? [wait("a tip of the clock's hand half a second past the bottom", (q) => tipAtBottom(q, 30))]
+    : m.name === "stomp enemy 6"
+      ? [aMoment, m]
+      : [m]
 );

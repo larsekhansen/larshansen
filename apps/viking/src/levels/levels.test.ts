@@ -172,6 +172,9 @@ const SNAPPY_FLOOR: Record<string, number> = { ostensjovannet: 37, nabolaget: 58
  */
 const SNAPPY_GOLD = new Set<string>();
 const GOLD_SNAPPY = goldWays(SNAPPY_ROUTE);
+// Order 89 (ADR 0071): with the hang at the top of each held jump, the feather's second jump off Rådhuset's parapet carried him over the
+// bracteate and off the roof; letting go of the way 30 steps into the jump, he comes down on it.
+GOLD_SNAPPY.radhuset = [...SNAPPY_ROUTE.radhuset.slice(0, -2), walk(mid(205)), jump(1, { second: 18, release: 30 })];
 
 /** Every level is held to the order's measure: at least a minute for the scripted player, and the size of a level. */
 const NEW = new Set(["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen"]);
