@@ -1117,6 +1117,8 @@ export const VIGELANDSPARKEN: LevelDef = {
   landmark: { nb: "Skulpturene", en: "The sculptures" },
   place: { nb: "Frognerparken", en: "Frogner Park" },
   sky: "day",
+  // Order 86 (#255): its far view takes its own light, the warm gold of the afternoon.
+  farLight: { day: "#e9d49c" },
   looks: LOOKS,
   bed: "park",
   places: [{ kind: "fountain", x: 1544 }, { kind: "sparrow", x: 2330 }],
@@ -1149,6 +1151,8 @@ export const VIGELANDSPARKEN: LevelDef = {
     midground: { kinds: ["tree", "hedge", "tree", "birch", "hedge"], seed: 61 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the park's grass, railings and benches.
     band: { kinds: ["grass", "railing", "bench", "grass"], seed: 32 },
+    // Order 86 (`alive/air.ts`): pigeons over the park, seeds drifting in the warm afternoon.
+    air: { far: ["pigeons"], back: "seeds", near: "seeds", seed: 32, wind: 0.15 },
     far: (v) => {
       // From the plateau and the Monolith's figures the far layer rises with the view (order 43, `climbed`): the ridge stays on
       // the horizon over the park's crowns, which do not rise.

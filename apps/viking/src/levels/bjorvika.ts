@@ -786,6 +786,8 @@ export const BJORVIKA: LevelDef = {
     midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the harbour's bollards and rocks, the building site's fence.
     band: { kinds: ["bollard", "rock", "barrier", "kelp"], seed: 34 },
+    // Order 86 (`alive/air.ts`): gulls over the harbour, a ship's funnel smoking, the building site's dust in the last light.
+    air: { far: ["gulls"], mid: ["smoke"], back: "dust", near: "dust", seed: 35, wind: 0.3 },
     far: (v) => far(v),
     mid: () => mid(),
     near: () => near(),

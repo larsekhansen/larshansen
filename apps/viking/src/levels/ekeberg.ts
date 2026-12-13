@@ -1130,6 +1130,8 @@ export const EKEBERG: LevelDef = {
     midground: { kinds: ["tree", "spruce", "house", "birch", "tree"], seed: 58 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the wood's ferns, stumps, rocks and a bough hanging in.
     band: { kinds: ["fern", "stump", "rock", "branch", "grass"], seed: 29 },
+    // Order 86 (`alive/air.ts`): smoke over the city in the burning evening, crows going home, leaves off the hill.
+    air: { far: ["smoke", "crows"], mid: ["smoke"], back: "leaves", near: "leaves", seed: 29, wind: 0.3 },
     far: (v) => {
       screamSky(v.t);
       city(v);

@@ -909,6 +909,9 @@ export const AKERSHUS: LevelDef = {
   landmark: { nb: "Festningen over havna", en: "The fortress above the harbour" },
   place: { nb: "Festningen over havna", en: "The fortress above the harbour" },
   sky: "day",
+  // Order 86 (#255): its far view takes its own light, the morning's lilac shade under the gold sky (a warmer gold drew its brick roofs
+  // within 10 of a coin's copper).
+  farLight: { day: "#c8b8d8" },
   looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "eider", x: 2837 }],
@@ -946,6 +949,8 @@ export const AKERSHUS: LevelDef = {
     midground: { kinds: ["tower", "wall", "tree", "wall", "tree"], seed: 51 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the fortress's fallen stones and the grass on its banks.
     band: { kinds: ["rock", "grass", "rock", "post"], seed: 22 },
+    // Order 86 (`alive/air.ts`): a gold morning mist along the fjord, jackdaws round the tower, dust in the low sun.
+    air: { far: ["mist"], mid: ["crows"], back: "dust", near: "dust", seed: 22, wind: 0.15 },
     // The saluting battery's iron cannons, the kit's (order 42: the first script steps them and leaves their drawing here).
     cannon: (_i, l, loadedAt, firedAt, v) => drawCannon(l, v.t, loadedAt, firedAt),
     // On the walls and the battery the hills stay on the horizon and the fjord spreads under them (order 20).

@@ -260,6 +260,8 @@ describe("the pad does not hide the game", () => {
       // Order 81: the near band never over him or what he must read, nor over the room it keeps, at any of these screens; and each
       // layer's share of the vertical opens no hole at the camera's highest, its lowest, and where it stands furthest from its rest.
       expect(w.band).toEqual([]);
+      // Order 86: no mote of the air in front of the lane over him, the stretch he reads, or anything he must read.
+      expect(w.air).toEqual([]);
       if (process.env.DEPTH) console.log(w.depth.join("\n"));
       expect(w.gaps).toEqual([]);
     }, 120_000);

@@ -1918,6 +1918,8 @@ export const GAMLEBYEN: LevelDef = {
     midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the churchyard's stones and grave rails, its grass.
     band: { kinds: ["headstone", "graverail", "grass", "headstone"], seed: 35 },
+    // Order 86 (`alive/air.ts`): mist over the ruins, bats and chimney smoke, moths.
+    air: { far: ["mist"], mid: ["bats", "smoke"], back: "moths", near: "moths", seed: 36, wind: 0.05 },
     far: (v) => far(v),
     mid: () => mid(),
     near: () => near(),
@@ -1966,7 +1968,7 @@ export const GAMLEBYEN: LevelDef = {
     // On an upright screen (order 45): the night: stars thinning toward the horizon, the northern lights' curtains rising, a
     // cloud or two; under the old town, its stones and roots, darkening.
     sky: (v, top) => {
-      skyBand(v, { stars: 80, curtains: ROWS * TILE - 4 * TILE - 34, streaks: 1, far: 2, haze: 80, windows: 30, glow: "#5a4868" }, top);
+      skyBand(v, { stars: 80, curtains: ROWS * TILE - 4 * TILE - 34, streaks: 3, far: 2, haze: 80, windows: 30, glow: "#5a4868", bands: 5, plane: true }, top);
       dawnAbove(v);
     },
     under: (_v, m) => {

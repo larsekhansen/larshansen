@@ -1022,6 +1022,22 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   over a real card (the sound alone on a row of its own, 30 px more) showed only in the broken step's picture, which is staged with a
   frame, and in the level's banner standing 30 px lower at a level's first step. `&card` now draws the frame. *Say which parts of a
   staged picture are the staging's before reading them as the game's, and stage with the frame the game would draw.*
+- **A script that hides a failed build shows you the last good one** (order 86): the scratch rebuild ran the build under a memory
+  guard that always exited 0 and copied `dist` whatever happened; a build that failed its typecheck left the previous `dist` in place,
+  and pictures of "the loud test" (mist drawn magenta to find where it fell) were pictures of the build before it. Seen only because
+  the loud colour was missing and the feel chunk's hash had not changed. *A build step's exit code must stop what comes after it;
+  check that a test build carries its change (a hash, a string) before reading its pictures.*
+- **Paint what you cannot find in a colour you cannot miss** (order 86): mist at a third of an alpha over the far hills was invisible
+  in the first pictures; drawn magenta it showed at once that it lay behind the lane's own backdrop, where nothing could show it. *When
+  an effect does not show, draw it loud before tuning its colour: first where, then how much.*
+- **A small seed's first number is near nought** (order 86, #253): the kit's `seeded` multiplies by 16807 modulo 2^31 - 1, so for any
+  seed under 1278 the first number is under a hundredth: every streak's left end the same, every ridge's largest wave at the same
+  phase, every mid-ground ship's hull the first of its three colours. Hashing the parts first (`alive/seeds.ts`) spreads them. *Look
+  at what the first draw of a generator does with your seeds before trusting it, not only at how near seeds compare.*
+- **A measure written for one picture may count the next change wrongly** (order 86): order 85's plain-sky count took the sky to end
+  at the first ten rows of land; on an upright view where the far view is dark and uneven it found none until the foot, so the new
+  dark bank at the foot counted as empty sky (Østensjøvannet "worse" by 8 points). Capped at the far view's height it read 23 % to
+  8 %. *When a change moves a measure the wrong way, look at which rows it counted before believing it.*
 
 ## What worked and should be kept
 

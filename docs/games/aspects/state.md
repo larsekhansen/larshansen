@@ -7,15 +7,15 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
-| 2 | V5 Depth, parallax & layering | 3 | 5 | 3 | medium | 6 |
-| 3 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
-| 4 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 5 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
-| 6 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 7 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 8 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 9 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 10 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
+| 4 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
+| 5 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
+| 6 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
+| 7 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 8 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
+| 9 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 10 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
 | 11 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
 | 12 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
 | 13 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
@@ -439,7 +439,9 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 - **G39** (V4.4; impact 2, effort S): The encore's glitter and cones bury the hero and the stage's threats.
 - **G40** (V4.3; impact 1, effort S): Boss and enemy sizes at phone scale are unmeasured; two are listed as small.
 
-## V5 Depth, parallax & layering: 3 of 5 (target 5, weight 3, confidence medium)
+## V5 Depth, parallax & layering: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Moved after order 86 (the lead, 13 December 2026): 3 to 3.5.** Since order 86 (ADR 0068, amending 0063): the air moves on its own in every level, chosen for its place, hour and mood, at up to four depths (far mist, smoke and flocks at 0.3; chimneys and funnels smoking and birds wheeling in the mid-ground at 0.6; motes just behind the lane at 0.85; two to four motes in front at 1.5), sparse and slow, still under reduced motion, and held off the stretch he reads by the frame walk on every route. Layers moving on their own rose from 2 to 5 a level to 4 to 9 (V5.1-2 met). Upright the band rests on a near bank 60 to 68 art px under his feet (about 155 before); five far views take their own light, every pair of neighbours now 11 or more apart; mid-ground pieces sink at water instead of popping (489 pops to 19). Not more: nobody has scrolled it on a phone, Gamlebyen's night sky is as plain as before, and the kit's snow still falls over the read zone.
 
 **Moved after order 81 (the lead, 12 December 2026): 2.5 to 3.** Since order 81 (ADR 0063): six depth canvases every level (0.12, 0.2, 0.4, a hazed mid-ground at 0.6, the street, a near band at 1.5), 6 to 9 scroll speeds by level (were 3 to 7) and four more in the upright sky; a near band of dark shapes fitting each place along the foot of the view in all sixteen levels and the encore, held under the lane by the frame walk; each layer its own share of the vertical, eased toward 32 px, with a gap test at every level's camera extremes; three cloudlet bands and a far ridge in the upright day sky. The implementer proposed 4; the lead gives 3 while nobody has scrolled it on a phone: the band sits far below the lane upright and frames little there, the night and twilight skies are still about as plain as before, and a few band pieces read as dark blocks cut by the view's foot.
 

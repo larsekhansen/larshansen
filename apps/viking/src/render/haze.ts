@@ -24,9 +24,15 @@ export const backHazeOf = (def: Pick<LevelDef, "id" | "haze" | "underground">): 
  * deep blue at night), or, in snow and mist (`LevelDef.air`), a grey-white by day and the night's blue a little
  * lightened by it after dusk.
  */
-export function airOf(def: Pick<LevelDef, "air" | "looks">, phase: Phase): string {
-  // A place's own sky (order 82): its horizon.
-  const sky = def.looks?.[phase]?.low ?? horizonColor(phase);
+export function airOf(def: Pick<LevelDef, "air" | "looks">, phase: Phase, looked = true): string {
+  // A place's own sky (order 82): its horizon; only while it can be drawn (order 86, #254: without feel's file the kit's sky is).
+  const sky = (looked ? def.looks?.[phase]?.low : undefined) ?? horizonColor(phase);
   if (!def.air) return sky;
   return phase === "day" ? def.air : mix(sky, def.air, 0.25);
 }
+
+/**
+ * Order 86 (#255): the light a level's far layers and mid-ground are washed toward: its own far light in an hour it names one for
+ * (`LevelDef.farLight`: a morning's lilac shade, rain's green slate, a spring day's green), else its air. So neighbours' far views stand apart.
+ */
+export const farAirOf = (def: Pick<LevelDef, "air" | "looks" | "farLight">, phase: Phase, looked = true): string => def.farLight?.[phase] ?? airOf(def, phase, looked);

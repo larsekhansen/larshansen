@@ -626,6 +626,30 @@ hoist on a frame of oak.
   ground, or something to reach? (58)
   https://larshansen.dev/viking/?debug&level=gamlebyen&x=3050
 
+### The air, since 86
+
+Stand still and watch, then run. Mist drifts across the
+far hills, smoke rises from chimneys and ships' funnels,
+gulls and crows cross far off, and dust, seeds, rain,
+blossom, leaves or moths drift behind the lane, a few
+in front of it (never where you are about to go).
+- Alive, or busy? Does anything in front catch your
+  eye while you play? (86)
+  https://larshansen.dev/viking/?debug&level=akershus
+  https://larshansen.dev/viking/?debug&level=nordmarka
+  https://larshansen.dev/viking/?debug&level=stortinget
+  https://larshansen.dev/viking/?debug&level=ekeberg
+  https://larshansen.dev/viking/?debug&level=ostensjovannet
+- Upright: the dark at the foot of the screen with the
+  rocks and rails on it, near ground, or a black band? (86)
+  https://larshansen.dev/viking/?debug&level=langkaia
+  https://larshansen.dev/viking/?debug&level=holmenkollen
+- The far land's own light: Akershus's lilac morning
+  shade, Rådhuset's green-grey rain, Bygdøy's sea,
+  Vigeland's warm afternoon. Each its own place? (86)
+  https://larshansen.dev/viking/?debug&level=radhuset
+  https://larshansen.dev/viking/?debug&level=vigelandsparken
+
 ## Check once, anywhere
 
 On a real phone (21, 37, 45):

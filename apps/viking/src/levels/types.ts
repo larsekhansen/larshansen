@@ -22,6 +22,7 @@ import type { Play, PlayIntent } from "../game/play";
 import type { Standing } from "../render/stand";
 import type { Band } from "../alive/band";
 import type { Midground } from "../alive/midground";
+import type { Air } from "../alive/air";
 
 // What a level is, as data: its map and legend, the things in it, its words, and how it is drawn.
 // One runner (game/play.ts for the rules, main.ts and render/ for the page) plays any of them.
@@ -180,6 +181,8 @@ export interface Art {
   band?: Band;
   /** The mid-ground between the near layer and the street, at 0.6 of the camera's speed (order 81, `alive/midground.ts`). */
   midground?: Midground;
+  /** The air that moves (order 86, `alive/air.ts`): what drifts far, in the mid-ground, behind the lane and in front of it. */
+  air?: Air;
 }
 
 /**
@@ -396,6 +399,11 @@ export interface LevelDef {
   haze?: [number, number, number];
   /** The air the far layers fade into by day when it is not the sky's at the horizon: a grey-white in snow and mist (order 22). */
   air?: string;
+  /**
+   * Order 86 (#255): the far view's own light in an hour: where said, the far layers and the mid-ground fade toward it instead of the
+   * air (`farAirOf` in `render/haze.ts`), so a place's far view takes its light (a morning's lilac shade, rain's green slate) and stands off its neighbours'..
+   */
+  farLight?: Partial<Record<Phase, string>>;
   /** Under the ground, with no sky: its far layers fill the whole view, however tall, and are not moved down on an upright screen. */
   underground?: boolean;
   /** Its own moving ground: rocking decks, sinking pads. */

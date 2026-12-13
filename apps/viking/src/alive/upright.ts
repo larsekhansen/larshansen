@@ -6,6 +6,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import type { SkyLook, View } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
+import { hashed } from "./seeds";
 
 // The upright phone (order 45). On a screen taller than it is wide the view is 216 art pixels wide or more (240 until order 84) and two and a half
 // times as tall (ADR 0019); he stands two thirds of the way down above the pad (ADR 0021, 0043), so a tall sky stands over the far
@@ -96,6 +97,8 @@ export interface Weather {
   birds?: "few" | "skein";
   /** A plane's trail across the high sky. */
   trail?: boolean;
+  /** Order 86 (#256): after dusk a plane's light crossing the high sky slowly, blinking. */
+  plane?: boolean;
   /** How far up the air thickens toward the horizon, in art pixels (0: none). */
   haze?: number;
   /** The level's own air at the horizon, where it has one (the haze goes toward it). */
@@ -150,7 +153,7 @@ function streak(tone: Tone, k: number): Piece {
   const body = tone.streak;
   const lit = tone.phase === "night" ? body : mix(body, WHITE, 0.3);
   return custom(`sky streak ${tone.id} ${k}`, w, 4, (x, y) => {
-    const r = seeded(31 + k * 7 + y * 3);
+    const r = seeded(hashed(31, k, y));
     const a = 2 + Math.floor(r() * 10) + y * 3;
     const b = w - 2 - Math.floor(r() * 10) - (3 - y) * 2;
     if (x < a || x > b) return null;
@@ -187,7 +190,7 @@ function farColour(phase: Phase) {
 export function cumulus(tone: Tone, w: number, k: number): Piece {
   const h = Math.round(w * 0.42);
   const [light, body, seam, shade, foot] = tone.cumulus;
-  const r = seeded(211 + k * 13 + w);
+  const r = seeded(hashed(211, k, w));
   const n = 4 + (k % 3);
   // Lobes standing on the base, the middle ones the largest; the end ones smaller, so its sides round in to a base narrower than it.
   const lobes: { x: number; y: number; r: number }[] = [];
@@ -342,13 +345,13 @@ function ridge(tone: Tone, air: string, k: number, h: number, windows = 0): Piec
   // After dark, a town's windows along it (order 82, #243): a pixel each, warm and dim, a few rows under its crest.
   const lit = new Set<number>();
   if (windows && (tone.phase === "night" || tone.phase === "twilight")) {
-    const r = seeded(733 + k * 7);
+    const r = seeded(hashed(733, k));
     for (let i = 0; i < windows; i++) lit.add(Math.floor(r() * RIDGE_W) * 64 + 3 + Math.floor(r() * 9));
   }
   // Its crest lit by the sky: by day toward white, at evening toward the clouds' violet light (toward the low sun's orange it came within
   // 9 of the coins' copper), after dark toward the horizon's glow; under a place's own sky toward its clouds' light.
   const rim = mix(body, tone.rim, 0.25);
-  const r = seeded(401 + k * 19);
+  const r = seeded(hashed(401, k));
   const waves = [0, 1, 2, 3].map((i) => ({ n: [2, 3, 5, 9][i], a: [0.45, 0.28, 0.17, 0.1][i], p: r() * Math.PI * 2 }));
   const crest = (x: number) => {
     let y = 0;
@@ -449,6 +452,13 @@ export function skyBand(v: View, w: Weather, top: number) {
   }
   // A plane's trail, high and still.
   if (w.trail && (phase === "day" || phase === "evening")) put(trail(tone), across(160, 0.01, 0, 0, 120), top + 26, 120);
+  // Order 86 (#256): after dusk a plane's light crossing high and slowly, a pale light blinking brighter now and then (never red: red hurts).
+  if (w.plane && phase !== "day" && !view.reduced) {
+    const x = Math.round(across(90, 0.004, t, 0.05, 4));
+    const y = Math.round(top + 20 + span * 0.08 + ((w.seed ?? 0) % 7));
+    g.fillStyle = Math.floor(t / 40) % 3 === 0 ? "#f4f2ea" : "#9a9caa";
+    g.fillRect(x, y, 1, 1);
+  }
   // Fair-weather clouds high over him (order 58): the largest near the top of the band, the nearest moving most with the camera.
   for (let k = 0; k < (phase === "night" ? 0 : (w.near ?? 0)); k++) {
     const s = w.seed ?? 0;

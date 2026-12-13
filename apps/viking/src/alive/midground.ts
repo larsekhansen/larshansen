@@ -4,6 +4,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
 import { openAt, streetAt, wetAt, type Grounded } from "./rise";
+import { hashed } from "./seeds";
 
 // The mid-ground (order 81, G42, ADR 0063): a row of buildings, trees, ships and towers between the near layer (0.4) and the street,
 // on a canvas of its own at `MID` of the camera's speed, so the picture has a step between the near hills and the lane. Each level
@@ -108,12 +109,55 @@ export function midPiece(p: MidPiece, m: Midground): Far {
   const snow = !!m.snow;
   const walls = m.walls ?? WALLS;
   return farPiece(`mid ${p.kind} ${p.w}x${p.h} ${p.v} ${snow ? "s" : ""} ${walls.join(",")}`, p.w, p.h + PLINTH, (b) => {
-    const r = seeded(p.v * 13 + p.w * 7 + p.h);
+    const r = seeded(hashed(p.v, p.w, p.h));
     const wall = walls[p.v % walls.length];
     // Its foot, sunk into the bank: a house's wall and a tower's stone go on down; a tree's trunk is in the bank.
     if (p.kind !== "tree" && p.kind !== "spruce" && p.kind !== "birch" && p.kind !== "hedge" && p.kind !== "ship") b.fill(0, p.w, 1, PLINTH, darker(p.kind === "tower" || p.kind === "wall" ? STONE[2] : wall, 0.45));
-    paintKind(b, p.kind, p.w, p.h, PLINTH, wall, snow, r);
+    paintKind(b, p.kind, p.w, p.h, PLINTH, wall, snow, r, chimneyOf(p));
   });
+}
+
+/** A chimney's brick. */
+const CHIMNEY = "#6b4a42";
+/** A chimney on a piece's roof: its left column, its foot and top rows counted up from the piece's foot (plinth included). */
+interface Chimney {
+  x: number;
+  from: number;
+  to: number;
+}
+
+/**
+ * Order 86: the chimney of a house (every other one, by its shape's number) or a cabin, which smokes; none on anything else. A house's
+ * stands on its roof's slope at seven tenths of its width and rises three rows over it; a cabin's stands in its turf.
+ */
+function chimneyOf(p: MidPiece): Chimney | null {
+  const top = PLINTH + p.h;
+  if (p.kind === "house" && p.v % 2 === 0) {
+    const roof = Math.max(5, Math.round(p.h * 0.25));
+    const x = Math.round(p.w * 0.72);
+    const k = Math.min(x, p.w - 1 - x - 1);
+    const surface = top - roof + k + 1;
+    return { x, from: surface, to: Math.min(top, surface + 3) };
+  }
+  if (p.kind === "cabin") return { x: Math.round(p.w * 0.68), from: top - 3, to: top };
+  return null;
+}
+
+/**
+ * Order 86: where a piece of the row smokes from, if it does (`alive/air.ts`): its x from the piece's left and how far up from its foot
+ * (plinth included) the smoke starts. A house's or a cabin's chimney; a ship's funnel, where the ship has one (the painter's own second
+ * number, as `paintKind` draws it: a funnel or a mast).
+ */
+export function smokeFrom(p: MidPiece): { x: number; up: number } | null {
+  const c = chimneyOf(p);
+  if (c) return { x: c.x + 1, up: c.to + 1 };
+  if (p.kind !== "ship") return null;
+  const r = seeded(hashed(p.v, p.w, p.h));
+  r();
+  if (r() >= 0.5) return null;
+  const hx = Math.round(p.w * 0.3);
+  const hw = Math.round(p.w * 0.45);
+  return { x: hx + hw - 4, up: PLINTH + p.h - 1 };
 }
 
 /** Windows in rows and columns over a face from `from` to `to` (rows up from the piece's foot `f`). */
@@ -125,7 +169,7 @@ function windows(b: Brush, x0: number, x1: number, f: number, from: number, to: 
     }
 }
 
-function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wall: string, snow: boolean, r: () => number) {
+function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wall: string, snow: boolean, r: () => number, chimney: Chimney | null) {
   const top = f + h;
   switch (kind) {
     case "house": {
@@ -135,6 +179,8 @@ function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wal
       for (let k = 0; k < roof; k++) b.fill(k, w - 2 * k, top - roof + k + 1, top - roof + k + 1, k === roof - 1 || snow ? (snow ? SNOW : lighter(ROOF, 0.15)) : ROOF);
       windows(b, 3, w - 2, f, 4, h - roof - 2, 6, wall);
       b.fill(Math.floor(w / 2) - 1, 3, f + 1, f + 4, darker(wall, 0.5));
+      // Order 86: a chimney on the roof of every other house, which smokes (`smokeFrom`, `alive/air.ts`).
+      if (chimney) b.fill(chimney.x, 2, chimney.from, chimney.to, CHIMNEY);
       return;
     }
     case "block": {
@@ -254,6 +300,7 @@ function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wal
       b.fill(w - 1, 1, f + 1, top - roof, "#e6e0d2");
       for (let k = 0; k < roof; k++) b.fill(k - 1, w - 2 * k + 2, top - roof + k + 1, top - roof + k + 1, snow ? SNOW : k === roof - 1 ? "#6b7f4a" : "#4f5f3a");
       b.pane(Math.round(w / 2) - 2, 3, f + 4, f + 6, GLASS);
+      if (chimney) b.fill(chimney.x, 2, chimney.from, chimney.to, CHIMNEY);
       return;
     }
     case "tower": {
@@ -356,11 +403,44 @@ export function midClear(map: TileMap, def: Grounded, kind: MidKind, x0: number,
   return true;
 }
 
-/** Each piece of the row the view shows now, where it stands: its left on the screen and its foot (screen y), by `midClear`. */
-export function midPlaced(def: Grounded & { id: string }, m: Midground, map: TileMap): { p: MidPiece; x: number; foot: number }[] {
+/**
+ * How far (world pixels) the piece over `x0` to `x1` stands from the nearest column `midClear` would refuse it (a pit, water unless it is
+ * a ship, a ledge's paint at the street's height), looked for up to `EASE` either side: 0 where one is under it, `EASE` where none is near.
+ */
+export function clearance(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number, street: number): number {
+  let d = EASE;
+  for (let c = Math.floor((x0 - EASE) / TILE); c <= Math.floor((x1 + EASE) / TILE); c++) {
+    const a = c * TILE;
+    const gap = Math.max(a - x1, x0 - (a + TILE), 0);
+    if (gap >= d) continue;
+    if (!midClear(map, def, kind, a + TILE / 2, a + TILE / 2, street)) d = gap;
+  }
+  return d;
+}
+
+/**
+ * Order 86 (#252): over how much of the world (art pixels) a piece sinks into its bank as it comes toward what it may not stand over, and
+ * rises again past it. The layer moves 0.4 of the camera's speed against the street, so a piece sinks over about 60 pixels of his run;
+ * before, it vanished in a frame.
+ */
+export const EASE = 24;
+
+/** A piece of the row placed: its left on the screen, its foot (world y), and how far it is sunk into its bank (0: standing). */
+export interface MidPlaced {
+  p: MidPiece;
+  x: number;
+  foot: number;
+  sunk: number;
+}
+
+/**
+ * Each piece of the row the view shows now, where it stands: its left on the screen and its foot (world y). Where it comes within `EASE`
+ * of what `midClear` refuses, it sinks into its bank by as much as it is near (order 86, #252); over it, it is not there.
+ */
+export function midPlaced(def: Grounded & { id: string }, m: Midground, map: TileMap): MidPlaced[] {
   const o = Math.floor(layerOrigin(MID));
   const sink = m.sink ?? 4;
-  const out: { p: MidPiece; x: number; foot: number }[] = [];
+  const out: MidPlaced[] = [];
   for (const p of midPieces(def.id, m, map.width)) {
     const x = p.x - o;
     if (x + p.w < 0) continue;
@@ -369,14 +449,33 @@ export function midPlaced(def: Grounded & { id: string }, m: Midground, map: Til
     const wx = view.camX + x + p.w / 2;
     if (m.spans && !m.spans.some(([a, b]) => wx >= a && wx < b)) continue;
     const street = Math.round(streetAt(map, def, wx));
-    if (!midClear(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street)) continue;
-    out.push({ p, x, foot: street + sink + PLINTH });
+    const d = clearance(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street);
+    if (d <= 0) continue;
+    const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + PLINTH));
+    out.push({ p, x, foot: street + sink + PLINTH, sunk });
   }
   return out;
 }
 
-/** Draws the mid-ground in its pass, the canvas being the page's `MID` depth: its bank, then each piece shown, standing on the street's line. */
+/**
+ * Draws the mid-ground in its pass, the canvas being the page's `MID` depth: its bank, then each piece shown, standing on the street's
+ * line; a piece sinking (order 86, #252) is drawn lower and cut at its bank's top, its windows lit above it only.
+ */
 export function drawMidground(def: Grounded & { id: string }, m: Midground, map: TileMap, ground: string) {
   if (!m.spans) bank(map, def, m.sink ?? 4, m.bank ?? ground);
-  for (const q of midPlaced(def, m, map)) drawFar(midPiece(q.p, m), q.x, q.foot);
+  for (const q of midPlaced(def, m, map)) {
+    const f = midPiece(q.p, m);
+    if (!q.sunk) {
+      drawFar(f, q.x, q.foot);
+      continue;
+    }
+    const g = ctx();
+    const line = q.foot - PLINTH;
+    g.save();
+    g.beginPath();
+    g.rect(Math.round(q.x) - 1, 0, f.w + 2, line - view.camY);
+    g.clip();
+    drawFar(f, q.x, q.foot + q.sunk, line);
+    g.restore();
+  }
 }

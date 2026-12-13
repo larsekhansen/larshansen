@@ -12,7 +12,7 @@ import { kartArt } from "../levels/kartArt";
 import type { LevelDef, View } from "../levels/types";
 import { ANY_METHOD, deltaE, mixRgb, parseColour, skyOf, skyPainter, type Rgb } from "./fields";
 import { PHASES, type Phase } from "./farrule";
-import { airOf, backHazeOf, hazeOf } from "./haze";
+import { backHazeOf, farAirOf, hazeOf } from "./haze";
 import { STAND_LEDGE, standTop } from "./stand";
 import { drawTiles, drawWater } from "./tiles";
 // The textured set and the props kit draw the tiles and the props, as they do in the page once feel's file has come (feel's file too:
@@ -173,7 +173,7 @@ function nearRed(def: LevelDef): { things: Most; scenery: Most; lights: Lit; far
   const most = { things: new Map() as Most, scenery: new Map() as Most, lights: new Map() as Lit, far: new Map<string, number>() };
   const horizon = map.height - 4 * TILE - 34;
   const haze = hazeOf(def);
-  const air = parseColour(airOf(def, "day"))!.rgb;
+  const air = parseColour(farAirOf(def, "day"))!.rgb;
   const wash = (k: number) => {
     const key = k ? `${k}|${air.join()}` : "0";
     let inks = INKS.get(key);

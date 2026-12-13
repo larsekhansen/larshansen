@@ -1645,6 +1645,8 @@ export const AKERSELVA: LevelDef = {
     midground: { kinds: ["warehouse", "house", "tree", "birch", "warehouse"], seed: 55, walls: ["#9a4a3a", "#b0643f", "#c9a35a", "#8a5a48"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): rocks by the river, its ferns and long grass, the railing along the path.
     band: { kinds: ["rock", "fern", "grass", "railing", "rock"], seed: 21 },
+    // Order 86 (`alive/air.ts`): the spray of the falls lying low, gulls along the river, seeds in the afternoon.
+    air: { far: ["mist"], mid: ["gulls"], back: "seeds", near: "seeds", seed: 26, wind: 0.2 },
     // Gulls far up over the river, where the sky was empty (order 24; scenery, ADR 0039).
     far: (v) => {
       farHills();

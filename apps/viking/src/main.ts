@@ -74,7 +74,7 @@ import type { Feel } from "./render/feel";
 import type { CardResult } from "./render/finish";
 import type { Enemy, Shot } from "./game/enemies";
 import { TEXTURED, drawTiles, drawWater } from "./render/tiles";
-import { airOf, backHazeOf, hazeOf } from "./render/haze";
+import { airOf, backHazeOf, farAirOf, hazeOf } from "./render/haze";
 import { FAR_VIEW_H } from "./render/backdrop";
 import { MIN_WIDTH, padSides } from "./view";
 
@@ -1439,7 +1439,7 @@ function layout() {
   camera(0, true);
 }
 
-const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0) => kit.pass(onto, draw, scene.skies.sky.phase, haze, haze > 0 ? airOf(scene.def, scene.skies.sky.phase) : undefined);
+const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0, air = airOf) => kit.pass(onto, draw, scene.skies.sky.phase, haze, haze > 0 ? air(scene.def, scene.skies.sky.phase, !!feelFile) : undefined);
 
 /**
  * A far layer's pass. The far layers are placed for a view of the usual height, with him about in its
@@ -1454,7 +1454,7 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number,
   // Its own share of the vertical (order 81, ADR 0063): `s` higher than the ground puts it while the view stands above where it rests
   // (lower while below), its foot copied down under it so no gap opens under it or between it and the next (feel's `skirt`).
   const s = view.reduced ? 0 : Math.round((1 - f) * rise);
-  if (!dy && !s) return pass(onto, draw, haze);
+  if (!dy && !s) return pass(onto, draw, haze, farAirOf);
   view.camY += dy + s;
   view.camYf += dy + s;
   pass(
@@ -1468,7 +1468,8 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number,
       for (const l of lights) l.y += dy;
       if (s) feel?.skirt(g, s, view.camY - dy - s, f, rise, scene.def, scene.play.map);
     },
-    haze
+    haze,
+    farAirOf
   );
   view.camY -= dy + s;
   view.camYf -= dy + s;
@@ -1593,10 +1594,10 @@ function render(alpha: number) {
   if (art.mid) farPass(kit.depth(0.2), () => art.mid!(v), haze[1], 0.2);
   if (art.near) farPass(kit.depth(0.4), () => art.near!(v), haze[2], 0.4);
   // The mid-ground (order 81) and the near band in front of the ground (order 81), from feel's file.
-  if (feel) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p.map), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
+  if (feel) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p, sky.phase), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
-  pass(street, () => (art.back(v), feel?.invasion(scene.def.id, v)), backHazeOf(scene.def));
+  pass(street, () => (art.back(v), feel?.invasion(scene.def, v)), backHazeOf(scene.def));
   pass(street, () => {
     TEXTURED.boards ? TEXTURED.boards(scene.boards) : drawBoards(scene.boards);
     drawWater(p.map, p.t);

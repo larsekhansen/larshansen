@@ -948,6 +948,8 @@ export const OSTENSJOVANNET: LevelDef = {
     midground: { kinds: ["birch", "tree", "house", "birch", "spruce"], seed: 63 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): reeds at the lake, its grass and stones.
     band: { kinds: ["reeds", "reeds", "grass", "rock"], seed: 27 },
+    // Order 86 (`alive/air.ts`): mist over the lake, a chimney smoking, moths in the blue hour.
+    air: { far: ["mist"], mid: ["smoke"], back: "moths", near: "moths", seed: 34, wind: 0.05 },
     far: (v) => farShore(v),
     mid: () => bankTrees(0.2, FLOOR - 16, 110, 0.35),
     near: () => bankTrees(0.4, FLOOR - 6, 90, 0.12),
@@ -984,7 +986,7 @@ export const OSTENSJOVANNET: LevelDef = {
     // high streak, small clouds far off over Østmarka, the air thick toward the horizon, a skein of geese. Order 58: under the lake the
     // bed had only its one tile, repeated down past the map's foot to the screen's (a dim blue that read as deep water); now the
     // lake's old mud goes on down under it, darker deeper (`lakeMud`).
-    sky: (v, top) => skyBand(v, { stars: 40, streaks: 1, far: 3, birds: "skein", haze: 90, windows: 18 }, top),
+    sky: (v, top) => skyBand(v, { stars: 40, streaks: 3, far: 3, birds: "skein", haze: 90, windows: 18, bands: 5, plane: true, near: 2, seed: 12 }, top),
     under: () => lakeMud(),
     tile(t, c, r, x, y, map) {
       if (t === "P") boardwalk(c, r, x, y, map);

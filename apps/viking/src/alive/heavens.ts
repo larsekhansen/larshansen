@@ -4,6 +4,7 @@ import { HORIZON } from "@larshansen/pixelkit/sky";
 import type { LevelDef, SkyLook } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 import { across, cumulus, rainPiece, stratus, toneOf } from "./upright";
+import { hashed } from "./seeds";
 
 // A sky for each place (order 82, the colour script, `docs/games/COLOUR.md`, ADR 0064). Each level whose sky the kit's hour gave it
 // alike with its neighbours has its own (`LevelDef.looks`): the same hour in its own colours and weather, drawn here in place of the
@@ -39,7 +40,7 @@ function sunPiece(colour: string, r: number): Piece {
 function streakPiece(lit: string, shade: string, k: number): Piece {
   const w = 40 + ((k * 29) % 46);
   return custom(`look streak ${lit} ${shade} ${k}`, w, 3, (x, y) => {
-    const r = seeded(17 + k * 11 + y * 5);
+    const r = seeded(hashed(17, k, y));
     const a = 1 + Math.floor(r() * 9) + y * 4;
     const b = w - 2 - Math.floor(r() * 9) - (2 - y) * 3;
     if (x < a || x > b || (x + y * 3 + k) % 11 === 0) return null;

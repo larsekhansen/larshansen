@@ -105,6 +105,39 @@ sky's glow (where the northern lights are, as on every night of the kit's, they 
 Langkaia; a few across the lake at Østensjøvannet). A rainy look's rain falls over the whole tall sky (Rådhuset). By day the tall sky
 takes each place's own colours: its cloud bands and its ridge are lit and shaded in the look's light.
 
+## The air that moves and the far view's light (order 86)
+
+Each level's air moves at its own depths, from its place, hour and mood (ADR 0068, `apps/viking/src/alive/air.ts`; data in each level's
+file as `air`): far (0.3 of the camera's speed, over the far land), mid (the mid-ground's 0.6), just behind the lane (0.85), and a few in
+front of it (the band's 1.5), never over what he reads.
+
+| Level | Far | Mid-ground | Behind the lane | In front | Far view's light |
+|---|---|---|---|---|---|
+| Langkaia | gulls over the fjord | the ships' funnels smoking | salt spray | spray | the air (the kit's sky of the hour) |
+| Akershus | a gold morning mist along the fjord | jackdaws round the tower | dust in the low sun | dust | the morning's lilac shade |
+| Rådhuset | rain veiling the far shore | gulls over the quay | rain | rain | rain's green slate over the fjord |
+| Slottet | pigeons over the park | (the row stands still) | blossom on 17 May | blossom | a spring day's green |
+| Holmenkollen | cloud drifting over the far hills | the cabins smoking | (the kit's snow falls in front) | snow | the air (a winter's white) |
+| Akerselva | the falls' spray lying low | gulls along the river | seeds | seeds | the air |
+| Nordmarka | mist in the forest | the cabin smoking | moths in the summer night | moths | the air |
+| Stortinget | (no sky) | (the pillars stand still) | dust in the lamplight | dust | (under the ground) |
+| Ekeberg | smoke over the city, crows going home | chimneys smoking | leaves off the hill | leaves | the air (the Scream's evening) |
+| Gamle Oslo | chimneys smoking far off | chimneys smoking | (the kit's snow falls in front) | snow | the air |
+| Bygdøy | gulls over the fjord | a ship's funnel smoking | salt spray | spray | the summer sea's |
+| Vigelandsparken | pigeons over the park | (the hedges stand still) | seeds in the warm afternoon | seeds | the afternoon's warm gold |
+| Korketrekkeren | pink mist in the valley | the cabins smoking | a few flakes | flakes | the air |
+| Østensjøvannet | mist over the lake | a chimney smoking | moths in the blue hour | moths | the air |
+| Bjørvika | gulls over the harbour | a ship's funnel smoking | the building site's dust | dust | the air |
+| Gamlebyen | mist over the ruins | bats, chimney smoke | moths | moths | the air |
+| The encore | the stage's smoke over the water | (the tents stand still) | dust in the stage's lights | (its glitter) | the air |
+
+**The far view's light.** By day the far layers were washed toward the sky's horizon, so every day level's far view came out one pale
+blue-grey and five pairs of neighbours stood under 10 apart in the strip. Where a level names its far light for its hour (`farLight`),
+its far layers and mid-ground are washed toward it instead: now every pair of neighbours on a line stands 10 or more apart in the far
+colours (the least, Bygdøy and Vigelandsparken, 11.1; numbers in `apps/viking/tools/review/o86/after.md`). A far light must keep
+the far colours off the roles under every tint (`warning.test.ts`, `upright.test.ts`): Akershus's gold drew its brick roofs toward a
+coin's copper, so its morning light on the far land is the lilac of the shade under its gold sky.
+
 ## Where the game and the plan differed
 
 The plan was written first; where the game came out otherwise, the plan was changed (above) or the game was:
@@ -138,3 +171,5 @@ of its middle; made by `apps/viking/tools/glance/colours.ts` and `strip.py`):
 4. Run `palette.test.ts`: every role, enemy, platform and he himself (by day his blue, after dusk his white, ADR 0064) stand 10 or more
    off its sky and its fields in every hour.
 5. Take the strip again (`tools/glance/colours.ts`, then `strip.py`) and look: its sky and far colours stand apart from its neighbours'.
+6. Give it its moving air (`air:` in its `art`: what is far, in the mid-ground, behind the lane and in front, from its place and hour;
+   order 86's table above) and, if its far colours stand within 10 of a neighbour's, its far view's own light (`farLight`).
