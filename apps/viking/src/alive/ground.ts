@@ -1,7 +1,7 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Sky } from "@larshansen/pixelkit/oslo";
 import { R, ctx, light, mix, view } from "@larshansen/pixelkit/paint";
-import { BRICK, DOORWAY, FACADE, INK, MASONRY, PAINT, PALETTE, SNOW, STAND, STONE, WHITE } from "@larshansen/pixelkit/palette";
+import { BRICK, DOORWAY, ENEMY, FACADE, INK, MASONRY, PAINT, PALETTE, ROLES, SNOW, STAND, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { Door } from "@larshansen/pixelkit/doors";
 import type { Board } from "@larshansen/pixelkit/text";
 import { wdisc } from "@larshansen/pixelkit/paint";
@@ -9,6 +9,7 @@ import { shakeX } from "@larshansen/pixelkit/doors";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Art, Surface } from "../levels/types";
 import { TEXTURED } from "../render/tiles";
+import { guarded, kept, lch, step } from "./ramp";
 
 // The ground under him (order 26, ADR 0049): every surface of the lane drawn pixel by pixel as a small set of pieces,
 // each drawn once and copied. A material (`Grain`) is three to five tones of one hue (its ramp, darkest first: the
@@ -36,7 +37,7 @@ export interface Grain {
   band?: readonly string[];
   top?: "grass" | "sand" | "paving" | "gravel" | "moss" | "setts" | "snow" | "reed";
   /** Small things in another colour, each on a few pixels. */
-  accent?: { moss?: string; salt?: string; tuft?: string; flower?: string; rivet?: string; sparkle?: string; snow?: string; snowShade?: string; weed?: string; pebble?: string };
+  accent?: { moss?: string; salt?: string; tuft?: string; flower?: string; rivet?: string; sparkle?: string; snow?: string; snowShade?: string; weed?: string; pebble?: string; stone?: readonly [string, string] };
   /** Blocks: a course's height and a block's width with its joint, how far every other course is moved, a block split in two now and then, its corners rounded (setts), fine joints (marble). */
   h?: number;
   w?: number;
@@ -58,6 +59,42 @@ export interface Grain {
   cols?: readonly [number, number];
   /** No speckle, crack or vein (glass). */
   smooth?: boolean;
+  /** Its ramp and its band drawn as given, not hue-shifted (order 88): set on a material already shifted (`toned`). */
+  even?: boolean;
+  /** A shifted material's ramp as it was given (for the test). */
+  given?: readonly string[];
+}
+
+// Order 88 (G35, ADR 0070): every material of the set is drawn hue-shifted. Its ramp keeps each tone's lightness, and each step from its
+// face (the third tone) into shade turns cooler and each toward the light warmer (`alive/ramp.ts`): a stone's joints go blue-violet and
+// its lit edges warm, an earth's shade goes toward red-brown, a lawn's light toward yellow and its shade toward teal. Snow, ice, steel
+// and girders were drawn cool and lit already (their own ramps, order 26), and glass is smooth: they stay as they are.
+//
+// The ground may come no nearer what he plays with than it did (order 26: `render/palette.test.ts`), so each shifted tone is drawn back
+// toward the tone it was, as little as it must be, until it is no nearer any role's colours than that tone stood, or as far as the
+// farthest any level's ground stood from that role before order 26 (`alive/ground-before.json`'s greatest least distance a role, when
+// order 88 was made: past it, no level's ground was nearer). Where a role's colour is near (a grey's cool shade and his helmet's
+// blue-grey; an earth's warm light and a coin's copper) the shift is less; where none is, it is whole.
+const TONED = new WeakMap<Grain, Grain>();
+const AS_GIVEN = new Set<Kind>(["snow", "ice", "steel", "girder"]);
+const NEONS = [ENEMY.hotPink, ENEMY.magenta, ENEMY.purple, ENEMY.purpleDark, ENEMY.blue, ENEMY.lime];
+const FAR: Record<string, number> = { him: 20.7, enemy: 27.7, calm: 34.4, take: 20.4, now: 40.3, use: 36.8 };
+// And a new tone never nearer than these, whatever it was: a tone painted before order 26 may stand nearer a role than the level's
+// ground did (it was no field then), and its shifted tone is a new colour, measured as one (Slottet's ground nearest his helmet, 12.0;
+// a coin's copper and the earth, 9.5; Vigelandsparken's lawn and an enemy's green, 19.3).
+const LEAST: Record<string, number> = { him: 12.1, enemy: 19.4, take: 9.6 };
+export const ROLE_GUARD = Object.entries(ROLES.COLOURS)
+  .filter(([r]) => r in FAR)
+  .map(([r, all]) => ({ colours: r === "enemy" ? all.filter((c) => !NEONS.includes(c)) : all, far: FAR[r], least: LEAST[r] }));
+const tonedRamp = (ramp: readonly string[], o?: Parameters<typeof guarded>[3]) => guarded(ramp, Math.min(2, ramp.length - 1), ROLE_GUARD, o);
+/** A top band (grass, moss, sand) turns less, and its shade loses more of its colour: a bright lawn's dark went a loud teal. */
+const BAND = { turnBy: 9, shade: 0.75 };
+/** A material as it is drawn: its ramp and band hue-shifted (as far as the roles let them), worked out once. */
+export function toned(g: Grain): Grain {
+  if (g.even || g.smooth || AS_GIVEN.has(g.kind)) return g;
+  let t = TONED.get(g);
+  if (!t) TONED.set(g, (t = { ...g, even: true, ramp: tonedRamp(g.ramp), band: g.band && tonedRamp(g.band, BAND), given: g.ramp }));
+  return t;
 }
 
 // Edges, as bits of a piece's key.
@@ -92,6 +129,8 @@ interface Work {
   v: number;
   m: number;
   depth: number;
+  /** Earth's stone (order 88): none (0), or one of three, each at its own height, so that a wide wall's do not stand in rows. */
+  stone: number;
   rows: number;
   n: number;
   tone: Int8Array;
@@ -145,8 +184,15 @@ function blocks(k: Work, c: number) {
       const xx = x + phase + (course % 2 ? off : 0);
       const bx = Math.floor(xx / w);
       let wx = xx % w;
+      // The block's own width: a split block's halves each their own.
+      let wide = w;
       const half = Math.floor(w / 2) + (hash(v, course, bx, 9) < 0.5 ? -1 : 1);
-      if (g.split && hash(v, course, bx, 8) < g.split && wx >= half) wx -= half;
+      if (g.split && hash(v, course, bx, 8) < g.split) {
+        if (wx >= half) {
+          wx -= half;
+          wide = w - half;
+        } else wide = half;
+      }
       if (wy === h - 1 || wx === 0) {
         set(k, x, y, joint);
         if (g.accent?.moss && wy === h - 1 && y >= k.rows / 2 && hash(v, x, y, 1) < 0.14) put(k, x, y, g.accent.moss);
@@ -155,13 +201,26 @@ function blocks(k: Work, c: number) {
       // Each block its own shade now and then (marble's slabs barely: a big wall of them would read as a board).
       const hb = hash(v, course, bx, 2);
       let t = hb < (g.fine ? 0 : 0.15) ? 1 : hb > (g.fine ? 0.93 : 0.88) ? L(k) : F(k);
-      if (!g.flat && h >= 6) {
-        if (wy === 0) t++;
-        else if (wy === h - 2) t--;
+      // Order 88: a block bevelled, its top and left edge lit and its bottom and right edge in shade (the light from the upper left), so
+      // each reads as a stone with a face and not as a field between lines.
+      if (!g.flat && h < 6) {
+        // A small stone (the fortress's): its top lit, its right end in shade.
+        if (wy === 0 && wx < wide - 1 && hb > 0.4) t++;
+        else if (wx === wide - 1) t--;
+      } else if (!g.flat) {
+        if (wy === 0 || (wx === 1 && wy < h - 2)) t++;
+        else if (wy === h - 2 || wx === wide - 1) t--;
+        // Now and then a pit in its face: shaded on its upper left, lit on its lower right.
+        const px = 2 + Math.floor(hash(v, course, bx, 10) * Math.max(1, wide - 5));
+        const py = 1 + Math.floor(hash(v, course, bx, 11) * Math.max(1, h - 4));
+        if (!g.fine && !g.smooth && hash(v, course, bx, 12) < 0.4) {
+          if (wx === px && wy === py) t--;
+          else if (wx === px + 1 && wy === py + 1) t++;
+        }
       }
       if (g.round && (wy === 0 || wy === h - 2) && (wx === 1 || wx === w - 1)) t = 1;
       const hp = hash(v, x, y, 3);
-      const speck = g.smooth ? 0 : g.fine ? 0.015 : 0.05;
+      const speck = g.smooth ? 0 : g.fine || (!g.flat && h < 6) ? 0.015 : !g.flat ? 0.025 : 0.05;
       if (hp < speck) t--;
       else if (hp > 1 - speck * 0.6) t++;
       if (wy === 0 && wx === 1 && hash(v, course, bx, 4) < 0.3) t = 0;
@@ -258,13 +317,27 @@ function earth(k: Work) {
         set(k, x, y, t);
         continue;
       }
+      // Order 88: strata a pixel up and down that meet at the tiles' seams, broken now and then; and the earth darker the deeper it lies
+      // (the top tile's its face, the next with clods of shade, then more), so it is lightest where its top meets it.
       const hp = hash(v, x, y, 21);
-      if ((y + k.depth * 5 + v * 4) % 11 === 0 && hash(v, x >> 2, y, 22) < 0.5) t = 1;
-      if (hp < 0.015) t = 0;
-      else if (hp > 0.98) t = L(k);
+      const deep = k.depth * TILE + y;
+      if ((deep + Math.round(Math.sin((x * Math.PI) / 8))) % 9 === 0 && hash(v, x >> 3, y, 22) < 0.45) t = 1;
+      else if (deep > 12 && hash(v, x >> 1, y, 28) < Math.min(0.06, (deep - 12) / 200)) t = 1;
+      if (hp < 0.012) t = 0;
+      else if (hp > 0.985) t = L(k);
       set(k, x, y, t);
     }
-  for (let i = 0; i < (g.under ? 0 : 2); i++) {
+  // A stone now and then (rounded, lit on its upper left, its shadow under it), at one of three heights; a pebble in two variants.
+  if (k.stone && g.accent?.stone) {
+    const [body, lit] = g.accent.stone;
+    const px = 2 + Math.floor(hash(v, k.stone, k.depth, 23) * 10);
+    const py = Math.max(b0 + 2, (k.stone - 1) * 4 + 1 + Math.floor(hash(v, k.stone, k.depth, 24) * 3));
+    if (py + 3 < k.rows) {
+      for (let yy = 0; yy < 2; yy++) for (let xx = 0; xx < 4; xx++) if (!((xx === 0 || xx === 3) && yy === 0)) put(k, px + xx, py + yy, (yy === 0 && xx < 3) || (xx === 0 && yy === 1) ? lit : body);
+      for (let xx = 1; xx < 4; xx++) set(k, px + xx, py + 2, 0);
+    }
+  }
+  for (let i = 0; i < (g.under ? 0 : g.accent?.stone ? (v === 1 || v === 3 ? 1 : 0) : 2); i++) {
     const px = 1 + Math.floor(hash(v, i, k.depth, 23) * 12);
     const py = Math.max(b0 + 1, 3 + Math.floor(hash(v, i, k.depth, 24) * 11));
     if (py + 1 >= k.rows) continue;
@@ -602,9 +675,9 @@ export interface Piece {
   rects?: Int16Array;
 }
 
-function work(g: Grain, v: number, m: number, depth: number, c: number): Piece {
+function work(g: Grain, v: number, m: number, depth: number, c: number, stone = 0): Piece {
   const rows = g.rows ?? TILE;
-  const k: Work = { g, v, m, depth, rows, n: g.ramp.length, tone: new Int8Array(W * (rows + LIFT)).fill(-1), acc: Array<string | null>(W * (rows + LIFT)).fill(null) };
+  const k: Work = { g, v, m, depth, stone, rows, n: g.ramp.length, tone: new Int8Array(W * (rows + LIFT)).fill(-1), acc: Array<string | null>(W * (rows + LIFT)).fill(null) };
   KINDS[g.kind](k, c);
   edges(k);
   if (g.cols) for (let y = -LIFT; y < rows; y++) for (let x = 0; x < W; x++) if (x < g.cols[0] || x > g.cols[1]) put(k, x, y, null);
@@ -670,12 +743,15 @@ function draw(p: Piece, x: number, y: number) {
 }
 
 /** The piece of `g` for a tile with edges `m` (bits), a variant from its place, at a depth (0 to 3) under its top. */
-export function piece(g: Grain, c: number, r: number, m: number, depth = 0): Piece {
+export function piece(given: Grain, c: number, r: number, m: number, depth = 0): Piece {
+  const g = toned(given);
   const v = Math.floor(hash(c, r, 7) * 4);
   const phase = (g.w ?? 0) > W ? ((c * W) % g.w!) / W : g.kind === "girder" ? c % 2 : 0;
-  const key = `${g.name}|${v}|${m}|${depth}|${phase}`;
+  // Earth's stone, in about one tile in six (order 88).
+  const stone = g.kind === "earth" && g.accent?.stone && !g.under && hash(c, r, 31) < 0.16 ? 1 + Math.floor(hash(c, r, 32) * 3) : 0;
+  const key = `${g.name}|${v}|${m}|${depth}|${phase}|${stone}`;
   let p = pieces.get(key);
-  if (!p) pieces.set(key, (p = work(g, v, m, depth, c)));
+  if (!p) pieces.set(key, (p = work(g, v, m, depth, c, stone)));
   return p;
 }
 
@@ -705,7 +781,7 @@ export const DRAWN: { tiles?: Set<number>; grains?: Set<Grain> } = {};
 export function tile(g: Grain, c: number, r: number, x: number, y: number, map: TileMap, sky: Sky | null, m = edgesAt(map, c, r, sky), depth = 0) {
   draw(piece(g, c, r, m, depth), x, y);
   DRAWN.tiles?.add(r * 4096 + c);
-  DRAWN.grains?.add(g);
+  DRAWN.grains?.add(toned(g));
   return true;
 }
 
@@ -731,7 +807,7 @@ export const MARBLE: Grain = { name: "marble", kind: "blocks", ramp: [FACADE.mar
 /** The fortress: rough stone in small courses, moss in its shadowed joints, worn on top. */
 // Order 28: its joints quietened to halfway between the mortar and the dark stone (the busiest material of order 26, 8.3 of
 // lightness between neighbours against a band of 6.4: `render/palette.test.ts`, "the lane's ground keeps a band of its own").
-export const FORTRESS: Grain = { name: "fortress", kind: "blocks", ramp: [mix(STONE.mortar, STONE.dark, 0.5), STONE.dark, STONE.base, STONE.light], h: 4, w: 8, off: 4, split: 0.3, flat: true, kerb: [MASONRY.edge, MASONRY.worn], end: MASONRY.edge, accent: { moss: STONE.moss, tuft: STONE.moss } };
+export const FORTRESS: Grain = { name: "fortress", kind: "blocks", ramp: [mix(STONE.mortar, STONE.dark, 0.5), STONE.dark, STONE.base, STONE.light], h: 4, w: 8, off: 4, split: 0.3, kerb: [MASONRY.edge, MASONRY.worn], end: MASONRY.edge, accent: { moss: STONE.moss, tuft: STONE.moss } };
 /** Brick: courses of bricks, a few darker, chipped corners. */
 export const BRICKS: Grain = { name: "brick", kind: "blocks", ramp: [mix(BRICK.red, INK, 0.45), BRICK.course, BRICK.red, BRICK.red], h: 4, w: 8, off: 4, flat: true, kerb: [mix(BRICK.red, INK, 0.45), mix(BRICK.red, WHITE, 0.3)] };
 /** Planks: a jetty's deck, five rows. */
@@ -753,9 +829,12 @@ export function earthOf(s: Surface): Grain {
     // The pebble the kit draws in earth (a quarter black over it) is the earth's shade here.
     // No lighter earth (a lighter brown comes near the copper of a coin and the enemies' orange): its pebbles are lit
     // in its top's own dark (the grass's, the sand's, the paving's), a colour the level already paints.
-    const body = [mix(s.fill, INK, 0.38), mix(s.fill, "#000000", 0.25), s.fill];
+    // Order 88: its two shades a step of lightness apart (they were both 8 under the face), hue-shifted as every material is (`toned`).
+    const L = lch(s.fill).L;
+    // (Its shade is not lightened: a lighter brown would come toward a coin's copper; its deepest goes deeper.)
+    const body = [kept(mix(s.fill, INK, 0.38), step(s.fill, 0, { L: L - 15 }), ROLE_GUARD), mix(s.fill, "#000000", 0.25), s.fill];
     const band = s.kind === "snow" ? [SNOW.shade, mix(SNOW.shade, SNOW.lying, 0.5), SNOW.lying] : [s.dot, mix(s.top, s.dot, 0.5), s.top, mix(s.top, WHITE, 0.18)];
-    earths.set(key, (g = { name: `earth ${key}`, kind: "earth", ramp: body, band, top: s.kind ?? "grass", accent: { pebble: s.dot } }));
+    earths.set(key, (g = { name: `earth ${key}`, kind: "earth", ramp: body, band, top: s.kind ?? "grass", accent: { pebble: s.dot, stone: [STONE.dark, STONE.base] } }));
   }
   return g;
 }
@@ -786,7 +865,10 @@ function shared(t: string, c: number, r: number, x: number, y: number, map: Tile
       if (underWater(map, c, r)) return tile(BED, c, r, x, y, map, sky, map.tileAt(c, r - 1) === "~" ? TOP : 0);
       const top = !map.isSolid(c, r - 1);
       const s = art.ground(c);
-      return tile(earthOf(sky.snow && top ? { ...s, kind: "snow" } : s), c, r, x, y, map, sky);
+      // How deep under its top it lies (0 to 3, order 88): the earth darker the deeper, its stones not in rows.
+      let depth = 0;
+      while (depth < 3 && map.tileAt(c, r - depth - 1) === "#") depth++;
+      return tile(earthOf(sky.snow && top ? { ...s, kind: "snow" } : s), c, r, x, y, map, sky, undefined, depth);
     }
     case "Q": {
       tile(QUAY, c, r, x, y, map, sky);

@@ -25,6 +25,7 @@ import { shiver } from "../render/stand";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, View } from "./types";
 import { FIELDFARE, answers, drawAnswers, flock, ropes } from "../alive/answers";
+import { quiet } from "../alive/ramp";
 
 // Level 11, rune V: Bygdøy, the museum peninsula, by day. The first level of line 2, and a warm-up for
 // a returning player. Its one idea is ground that rocks and drifts and goes under: the polar ship's
@@ -505,7 +506,8 @@ function pier() {
 }
 
 /** A boathouse (order 53): red boards with their joints and grain on a footing of stone, white corner boards, the wide door to the water in its white frame with a boat's bow inside, the gable over the roof's ledge in boards with its barge boards and a window of four panes. One piece of the props kit, kept by its width. */
-const BOAT_RED: Stuff = { name: "boathouse red", ramp: [mix(PAINT.redLine, INK, 0.3), PAINT.redLine, PAINT.red, mix(PAINT.red, PAINT.redLine, 0.45)] };
+// Order 88 (G36): the boathouses' red quietened behind the lane (it stood within a tenth of the figures' saturation).
+const BOAT_RED: Stuff = { name: "boathouse red", ramp: [mix(PAINT.redLine, INK, 0.3), PAINT.redLine, PAINT.red, mix(PAINT.red, PAINT.redLine, 0.45)].map((c) => quiet(c)) };
 const BOAT_TRIM: Stuff = { name: "boathouse trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
 const BOAT_GLASS: Stuff = { name: "boathouse glass", ramp: [mix(GLASS.pane, INK, 0.35), mix(GLASS.pane, INK, 0.15), mix(GLASS.pane, WHITE, 0.3)] };
 const BOAT_STONE: Stuff = { name: "boathouse footing", ramp: [mix(STONE.dark, INK, 0.2), STONE.dark, STONE.base, STONE.light] };

@@ -5,6 +5,7 @@ import type { LevelDef, SkyLook } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 import { across, cumulus, rainPiece, stratus, toneOf } from "./upright";
 import { hashed } from "./seeds";
+import { CLOUD } from "@larshansen/pixelkit/sky";
 
 // A sky for each place (order 82, the colour script, `docs/games/COLOUR.md`, ADR 0064). Each level whose sky the kit's hour gave it
 // alike with its neighbours has its own (`LevelDef.looks`): the same hour in its own colours and weather, drawn here in place of the
@@ -14,8 +15,23 @@ import { hashed } from "./seeds";
 // the far layers' haze goes toward its horizon (`render/haze.ts`), and the upright sky takes its colours (`alive/upright.ts`). The sun,
 // the clouds and the rain are painted once and copied (ADR 0036), so a place's sky draws fewer rectangles than the kit's.
 
+// Order 88 (G35, ADR 0070): where a place has no sky of its own by day (Langkaia, Ekeberg, Stortinget's street, Østensjøvannet), the
+// kit's sky is drawn, and its clouds were flat white discs. They are drawn by day as the places' clouds are: cumulus lit on its top and
+// shaded under, in the day's colours (`cumulus`, `toneOf`), at the kit's places and sizes. At evening (the cumulus's warm underside came
+// within 10 of an enemy's pink), at twilight and at night, and in a place that keeps an hour of its own (Nordmarka's dusk, Gamle Oslo's
+// and the neighbourhood's nights), the kit's own clouds stay. The front page never sets the hook.
+let kitClouds = false;
+CLOUD.draw = (x, y, s, phase, k) => {
+  if (phase !== "day" || kitClouds) return false;
+  const w = Math.round(25 * s);
+  const p = cumulus(toneOf(phase), w, 300 + k);
+  put(p, x - 5 * s, y + 5 * s - p.h, w);
+  return true;
+};
+
 /** The painter of a level's own sky in an hour, or nothing, and the kit's is drawn (`beginLayers`). */
-export function heaven(def: Pick<LevelDef, "looks">, phase: Phase) {
+export function heaven(def: Pick<LevelDef, "looks" | "sky">, phase: Phase) {
+  kitClouds = !!def.sky && def.sky !== "winterday";
   const look = def.looks?.[phase];
   return look && ((sky: Sky, t: number, horizonY?: number, low?: number) => drawLook(look, sky, t, horizonY, low));
 }

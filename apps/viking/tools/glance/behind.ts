@@ -15,6 +15,7 @@ import type { View } from "../../src/levels/types";
 import { areaRecorder, mixRgb, parseColour, percentile, satVal, skyOf } from "../../src/render/fields";
 import { airOf, backHazeOf, hazeOf } from "../../src/render/haze";
 import { LANGKAIA_MID, drawMidground, midHaze } from "../../src/alive/midground";
+import { skyFor } from "@larshansen/pixelkit/oslo";
 import { streetAt } from "../../src/alive/rise";
 import "../../src/render/feel";
 import "../../src/alive/props";
@@ -55,8 +56,10 @@ for (const id of ids) {
   const def = await loadLevel(id);
   const play = newPlay(def, {});
   const map = play.map;
-  const sky = skyOf(def, "day");
-  const air = parseColour(airOf(def, "day"))!.rgb;
+  // Under its own hour where it has one (Gamle Oslo's night, the neighbourhood's winter night), else by day.
+  const phase = def.sky && def.sky !== "winterday" ? skyFor(new Date(2026, 0, 15, 12), def.sky).phase : "day";
+  const sky = { ...skyOf(def, "day"), phase };
+  const air = parseColour(airOf(def, phase))!.rgb;
   const back = backHazeOf(def);
   const mh = midHaze(hazeOf(def)[2]);
   const mids = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);

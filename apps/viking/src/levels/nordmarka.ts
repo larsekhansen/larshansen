@@ -27,6 +27,7 @@ import { signBoards } from "../alive/invasion";
 import { answers, drawAnswers, plant, tufts } from "../alive/answers";
 import { turnedAgo } from "../alive/parts";
 import { skyBand } from "../alive/upright";
+import { quiet, step } from "../alive/ramp";
 
 // Level 7, rune N: Nordmarka. A summer night in the forest north of the city, from the end of line
 // 5 at Sognsvann. Under the spruces the dark shows only what his headlamp lights; lit windows, the
@@ -412,11 +413,15 @@ const ANSWERS = answers("nordmarka", [
   ...[0, 1, 2, 3].map((s) => tufts(`ferns at the trees' feet ${s + 1}`, FERNS[s], TREES.filter((tr) => tr.i % 4 === s).map((tr) => ({ x: tr.x - 14 + 4, y: tr.foot }))))
 ]);
 
+const LAKE = [step(quiet(P.water, 0.3), -1, { L: 42 }), quiet(P.water, 0.3), step(quiet(P.water, 0.3), 1, { L: 56 }), quiet(mix(P.water, P.foam, 0.4), 0.3)];
 /** Sognsvann: the lake at the end of the line, its far shore of spruce, and the station's shelter. */
 function sognsvann(v: View) {
   const g = G * TILE;
-  R(0, g - 22, 18 * TILE, 18, P.water);
-  for (let k = 0; k < 18 * TILE; k += 9) R(k + ((k * 7) % 5), g - 20 + (k % 4) * 4, 4, 1, mix(P.water, P.foam, 0.4));
+  // Order 88 (G35, G36): the lake quietened behind the lane, lighter far off where it takes the sky's light and deeper near.
+  R(0, g - 22, 18 * TILE, 18, LAKE[1]);
+  R(0, g - 22, 18 * TILE, 4, LAKE[2]);
+  R(0, g - 10, 18 * TILE, 6, LAKE[0]);
+  for (let k = 0; k < 18 * TILE; k += 9) R(k + ((k * 7) % 5), g - 20 + (k % 4) * 4, 4, 1, LAKE[3]);
   R(0, g - 28, 18 * TILE, 6, LAND.headland);
   for (let x = 4; x < 18 * TILE; x += 11) for (let k = 0; k < 14; k++) R(x - Math.floor(k / 3), g - 42 + k, Math.floor(k / 3) * 2 + 1, 1, LAND.headlandDark);
   // The shelter at the end of the line.

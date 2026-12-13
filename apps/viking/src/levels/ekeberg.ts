@@ -21,6 +21,7 @@ import { dot, lamp, painted, pool, prop, railing as rail, sculpt, silhouette, to
 import { woodenHouse } from "../alive/building";
 import { drawFar, farPiece, type Brush } from "../alive/far";
 import { BLACKBIRD, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
+import { quiet } from "../alive/ramp";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
 const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
@@ -475,12 +476,14 @@ function nearPark() {
  */
 const EK_TRIM: Stuff = { name: "white trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
 const EK_GLASS: Stuff = { name: "house glass", ramp: [mix(GLASS.farWindow, INK, 0.3), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.3)] };
-const EK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)] };
+// Order 88 (G36): the red tiles quietened behind the lane.
+const EK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)].map((c) => quiet(c, 0.25)) };
 const EK_BRICK: Stuff = { name: "chimney brick", ramp: [mix(ROOF.red, INK, 0.45), mix(ROOF.red, STONE.dark, 0.45), mix(ROOF.red, STONE.dark, 0.25), mix(ROOF.red, WHITE, 0.1)] };
 const EK_STONE: Stuff = { name: "footing stone", ramp: [mix(STONE.dark, INK, 0.25), STONE.dark, STONE.base, mix(STONE.light, WHITE, 0.2)] };
 const EK_HOUSES: [number, number, number, string, string][] = [
   [0, 5, 46, mix(PAINT.ochre, FACADE.blocks[4], 0.55), mix(PAINT.ochreLine, FACADE.blocks[4], 0.45)],
-  [5.5, 4, 40, PAINT.red, PAINT.redLine],
+  // Order 88 (G36): the red house at the start quietened behind the lane.
+  [5.5, 4, 40, quiet(PAINT.red), quiet(PAINT.redLine)],
   [9.8, 4.5, 50, PAINT.mint, PAINT.mintLine]
 ];
 function gamlebyen(v: View) {

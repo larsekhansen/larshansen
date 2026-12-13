@@ -25,6 +25,9 @@ import { outlined } from "../render/sprite";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
+import { stamp } from "@larshansen/pixelkit/kept";
+import { crown } from "../alive/crown";
+import { ALDER, BIRCH_LEAF } from "../alive/craft";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 
@@ -1109,16 +1112,13 @@ function university() {
 /** A big leafy tree in Slottsparken, in May green. */
 function parkTree(x: number, ground: number, h: number) {
   R(x - 2, ground - h, 4, h, PLANTS.bark);
-  for (const [dx, dy, r] of [
-    [0, -h - 6, 14],
-    [-12, -h + 4, 11],
-    [12, -h + 2, 12],
-    [-4, -h - 16, 9]
-  ] as const)
-    for (let yy = -r; yy <= r; yy++) {
-      const half = Math.floor(Math.sqrt(r * r - yy * yy));
-      R(x + dx - half, ground + dy + yy, half * 2, 1, yy < -r / 3 ? PLANTS.leavesShine : PLANTS.leaves);
-    }
+  // Order 88 (ADR 0070): one broad crown in clumps of leaves lit on their upper left (`alive/crown.ts`), in a ramp that shifts hue, drawn
+  // once and copied (it was four discs, a hundred rectangles a frame).
+  const top = ground - h - 25;
+  stamp(`sl-park ${h}`, x - 24 - view.camX, top - view.camY, 48, 41, () => {
+    const g = crown(48, 41, h);
+    for (let yy = 0; yy < 41; yy++) for (let xx = 0; xx < 48; xx++) if (g[yy * 48 + xx] >= 0) R(xx, yy, 1, 1, ALDER[g[yy * 48 + xx]]);
+  });
 }
 
 // --- The palace (order 52) ---------------------------------------------------------------------------------------------
@@ -1991,10 +1991,11 @@ function nearTrees() {
     if (x < -20 || x > view.w + 20) continue;
     const g = streetY(wx) - 6;
     box(x, g - 30, 2, 30, PLANTS.bark);
-    for (let yy = -9; yy <= 9; yy++) {
-      const half = Math.floor(Math.sqrt(81 - yy * yy));
-      box(x + 1 - half, g - 38 + yy, half * 2, 1, yy < -3 ? PLANTS.birchShine : PLANTS.birchLeaves);
-    }
+    // Order 88: its crown in clumps (`alive/crown.ts`), drawn once and copied.
+    stamp(`sl-near ${i % 6}`, Math.round(x) - 8, g - 47 - view.camY, 18, 19, () => {
+      const c = crown(18, 19, i % 6, { clump: 0.85 });
+      for (let yy = 0; yy < 19; yy++) for (let xx = 0; xx < 18; xx++) if (c[yy * 18 + xx] >= 0) R(xx, yy, 1, 1, BIRCH_LEAF[c[yy * 18 + xx]]);
+    });
   }
 }
 

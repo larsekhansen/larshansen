@@ -55,7 +55,7 @@ const WEED_LIGHT = mix(P.grass, P.waterDeep, 0.5);
 
 /** The water: a surface band with foam and drifting glints where it meets the air, deep blue below, deeper over the bed, with weed. */
 /** Water lapping at a quay's wall (order 24): drawn by `alive/depth.ts`, which comes with `render/feel.ts`. */
-export const LAP: { at?(x: number, y: number, side: number, t: number): void } = {};
+export const LAP: { at?(x: number, y: number, side: number, t: number): void; top?(x: number, y: number, c: number, t: number): boolean } = {};
 
 export function drawWater(map: TileMap, t: number) {
   const { c0, c1, r0, r1 } = visibleTiles(map);
@@ -82,10 +82,13 @@ export function drawWater(map: TileMap, t: number) {
         }
         continue;
       }
-      R(x, y, TILE, 8, P.water);
-      R(x, y + 8, TILE, 8, mix(P.water, DEEP, 0.5));
-      R(x + ((c * 5 + Math.floor(tt / 40)) % 9), y, 4, 1, P.foam);
-      R(x + ((c * 7 + Math.floor(tt / 14)) % TILE), y + 3 + (c % 3) * 3, 2, 1, mix(P.water, P.foam, 0.6));
+      // The water's top: feel's file draws it (order 88) once it has come.
+      if (!LAP.top?.(x, y, c, tt)) {
+        R(x, y, TILE, 8, P.water);
+        R(x, y + 8, TILE, 8, mix(P.water, DEEP, 0.5));
+        R(x + ((c * 5 + Math.floor(tt / 40)) % 9), y, 4, 1, P.foam);
+        R(x + ((c * 7 + Math.floor(tt / 14)) % TILE), y + 3 + (c % 3) * 3, 2, 1, mix(P.water, P.foam, 0.6));
+      }
       if (map.isSolid(c - 1, r)) LAP.at?.(x, y, -1, tt + c * 5);
       if (map.isSolid(c + 1, r)) LAP.at?.(x + TILE, y, 1, tt + c * 5);
     }

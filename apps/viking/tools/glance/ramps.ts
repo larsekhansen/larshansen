@@ -10,7 +10,7 @@
 import { INK, PALETTE, PLANTS, RIVER, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import * as PARK from "@larshansen/pixelkit/swatches/park";
 import { mix } from "@larshansen/pixelkit/paint";
-import { BED, BRICKS, CRATE, DECK, FORTRESS, JETTY, MARBLE, QUAY, ROCK, earthOf } from "../../src/alive/ground";
+import { BED, BRICKS, CRATE, DECK, FORTRESS, JETTY, MARBLE, QUAY, ROCK, earthOf, type Grain } from "../../src/alive/ground";
 import { WOOD } from "../../src/alive/props";
 import { toneOf } from "../../src/alive/upright";
 import { lch } from "../../src/alive/ramp";
@@ -27,36 +27,41 @@ const CRAFT = ((await import("../../src/alive/craft" as string).catch(() => null
   MILL: [mix(RIVER.brick, INK, 0.38), RIVER.brickLine, RIVER.brick, mix(RIVER.brick, WHITE, 0.16)],
   WATER: ["#2a6384", "#2b6a8e", mix(P.water, "#2b6a8e", 0.5), P.water, mix(P.water, P.foam, 0.6), P.foam],
   CLOUD_DAY: ["#ffffff"]
-}) as Record<"LEAF" | "NEEDLE" | "LIME" | "MILL" | "WATER" | "CLOUD_DAY", readonly string[]>;
+}) as Record<"LEAF" | "NEEDLE" | "LIME" | "MILL" | "WATER" | "CLOUD_DAY" | "ALDER" | "BIRCH_LEAF", readonly string[]>;
+// Since order 88 the set draws every material hue-shifted (`toned`): the ramp drawn, where it is there.
+const GROUND = await import("../../src/alive/ground");
+const drawn = (g: Grain): Grain => ("toned" in GROUND ? (GROUND as unknown as { toned(g: Grain): Grain }).toned(g) : g);
 const rgb = (c: string) => parseColour(c)!.rgb;
 
 /** Each material: its family, its name, where it is seen, its ramp darkest first. */
 const list: { family: string; name: string; where: string; ramp: readonly string[] }[] = [];
 const add = (family: string, name: string, where: string, ramp: readonly string[]) => list.push({ family, name, where, ramp });
 
-add("stone", "quay granite", "Langkaia, Akershus, Rådhuset, Bjørvika's quays (`QUAY`)", QUAY.ramp);
-add("stone", "fortress", "Akershus's walls (`FORTRESS`)", FORTRESS.ramp);
-add("stone", "marble", "the Opera's ramp (`MARBLE`)", MARBLE.ramp);
-add("stone", "rock", "Akerselva, Holmenkollen, Nordmarka (`ROCK`)", ROCK.ramp);
+add("stone", "quay granite", "Langkaia, Akershus, Rådhuset, Bjørvika's quays (`QUAY`)", drawn(QUAY).ramp);
+add("stone", "fortress", "Akershus's walls (`FORTRESS`)", drawn(FORTRESS).ramp);
+add("stone", "marble", "the Opera's ramp (`MARBLE`)", drawn(MARBLE).ramp);
+add("stone", "rock", "Akerselva, Holmenkollen, Nordmarka (`ROCK`)", drawn(ROCK).ramp);
 // Earth: the ground under the lane in three levels, as each level's surface makes it.
 for (const id of ["langkaia", "akerselva", "vigelandsparken"]) {
   const def = await loadLevel(id);
-  const g = earthOf(def.art.ground(40));
+  const g = drawn(earthOf(def.art.ground(40)));
   add("earth", `earth (${id})`, `${id}'s ground under its top (\`earthOf\`)`, g.ramp);
   add("earth", `its top (${id})`, `${id}'s grass band (\`earthOf\`'s band)`, g.band ?? []);
 }
-add("earth", "the bed under water", "every harbour's and moat's bed (`BED`)", BED.ramp);
+add("earth", "the bed under water", "every harbour's and moat's bed (`BED`)", drawn(BED).ramp);
 add("foliage", "mid-ground tree", "every level's mid-ground (`alive/midground.ts`)", CRAFT.LEAF);
 add("foliage", "mid-ground spruce", "every level's mid-ground", CRAFT.NEEDLE);
-add("foliage", "park lime", "Vigelandsparken, Akerselva, Slottet's trees", CRAFT.LIME);
-add("brick", "brick", "Gamle Oslo, Gamlebyen's brick (`BRICKS`)", BRICKS.ramp);
-add("brick", "mill brick", "Akerselva's mills", CRAFT.MILL);
-add("wood", "jetty planks", "every jetty and deck (`JETTY`)", JETTY.ramp);
-add("wood", "deck", "the longship's stern (`DECK`)", DECK.ramp);
-add("wood", "crate", "every crate (`CRATE`)", CRATE.ramp);
+add("foliage", "park lime", "Vigelandsparken's limes", ((await import("../../src/levels/vigelandsparken")) as { LIME?: string[] }).LIME ?? CRAFT.LIME);
+if (CRAFT.ALDER) add("foliage", "bank alder", "Akerselva's bank, Slottet's park", CRAFT.ALDER);
+if (CRAFT.BIRCH_LEAF) add("foliage", "bank birch", "Akerselva's bank, Karl Johan's trees", CRAFT.BIRCH_LEAF);
+add("brick", "brick", "Gamle Oslo, Gamlebyen's brick (`BRICKS`)", drawn(BRICKS).ramp);
+add("brick", "mill brick", "Akerselva's mills", ((await import("../../src/levels/akerselva")) as { MILL_BRICK?: { ramp: string[] } }).MILL_BRICK?.ramp ?? CRAFT.MILL);
+add("wood", "jetty planks", "every jetty and deck (`JETTY`)", drawn(JETTY).ramp);
+add("wood", "deck", "the longship's stern (`DECK`)", drawn(DECK).ramp);
+add("wood", "crate", "every crate (`CRATE`)", drawn(CRATE).ramp);
 add("wood", "wood (props)", "the props kit's planks (`WOOD`)", WOOD.ramp);
 add("water", "lane water", "every level's water at the lane (`render/tiles.ts`)", CRAFT.WATER);
-add("cloud", "the kit's day cloud", "Langkaia, Nordmarka, Ekeberg ... where a level has no sky of its own", CRAFT.CLOUD_DAY);
+add("cloud", "the kit's day cloud", "Langkaia, Ekeberg, Stortinget, Østensjøvannet: where a level has no sky of its own", "cloudDay" in CRAFT ? (CRAFT as unknown as { cloudDay(): string[] }).cloudDay() : CRAFT.CLOUD_DAY);
 add("cloud", "a place's cumulus", "Slottet's own sky (`toneOf`)", toneOf("day", (await loadLevel("slottet")).looks?.day).cumulus.slice().reverse());
 void PALETTE;
 void PLANTS;

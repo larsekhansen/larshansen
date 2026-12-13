@@ -247,6 +247,12 @@ function opera(v: View) {
 }
 
 /** A harbour shed: painted plank walls under its flat roof (the ledge), and its door. */
+// `quiet(PAINT.red)`, `quiet(PAINT.redLine)`, `quiet(PAINT.ochre, 0.25)` and `quiet(PAINT.ochreLine, 0.25)` (`alive/ramp.ts`), written
+// out: this level is the first script's, and that file is feel's (held by `alive/craft.test.ts`).
+const SHED_RED = "#974f3f";
+const SHED_RED_LINE = "#844437";
+const SHED_OCHRE = "#cea562";
+const SHED_OCHRE_LINE = "#ba9152";
 function shed(x0: number, color: string, line: string, door: Door | undefined) {
   walls(x0, 14 * TILE + 5, 6 * TILE, color, line, WATER);
   R(x0 - 2, 14 * TILE + 5, 6 * TILE + 4, 1, INK);
@@ -522,8 +528,9 @@ export const LANGKAIA: LevelDef = {
     back(v) {
       opera(v);
       tbaneDoor(v.doors.get("tbane"));
-      shed(24 * TILE, PAINT.red, PAINT.redLine, v.doors.get("qr"));
-      shed(33 * TILE, PAINT.ochre, PAINT.ochreLine, v.doors.get("github"));
+      // Order 88 (G36): the sheds' paint quietened behind the lane (their doors are marked as every door is).
+      shed(24 * TILE, SHED_RED, SHED_RED_LINE, v.doors.get("qr"));
+      shed(33 * TILE, SHED_OCHRE, SHED_OCHRE_LINE, v.doors.get("github"));
       printer(33 * TILE + 58, 14 * TILE + 10, v.t);
       deckLegs();
       clubHut(v.t);

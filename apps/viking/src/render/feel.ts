@@ -40,6 +40,7 @@ import { bench, bracteate, bracteateOutline, cheese, feather, flag, runeStone, s
 import { DEPTH } from "./backdrop";
 import { fjord, lap } from "../alive/depth";
 import { LAP } from "./tiles";
+import { waterTop } from "../alive/water";
 import "../alive/ground";
 import "../alive/props";
 import { drawFore } from "../alive/fore";
@@ -77,6 +78,8 @@ Object.assign(LOOKS, { enemy: drawFoeLook, skilling, cheese, bench, bracteate, b
 bubbleEdge.color = INK;
 DEPTH.fjord = fjord;
 LAP.at = lap;
+// The water's top drawn as a material (order 88): lighter where it meets the air, ripples, deeper below.
+LAP.top = waterTop;
 
 // Felt at a glance (order 19, ADR 0040): every event answers at once, where it happened, in its role's
 // colour (ADR 0039), with a sound, and with a still answer under reduced motion. This file is the answers:
