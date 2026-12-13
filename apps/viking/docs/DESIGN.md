@@ -525,6 +525,18 @@ pixels"). For anyone drawing something new:
      walk finds any gap at a level's highest and lowest camera.
    - **Upright the sky is never empty**: three bands of small clouds and a far ridge under the far row (`skyBand`), on top of orders 45
      and 58's sky.
+13. **The air that moves** (order 86, ADR 0068, `tools/review/o86/`). Every level's air moves on its own at four depths: far (0.3: mist,
+   smoke, a flock), in the mid-ground (its chimneys and funnels smoking, birds wheeling), just behind the lane (0.85: motes) and a few in
+   front of it (1.5, on the band's canvas). For anyone drawing a level:
+   - **Name its air as data** in its `art` (`air: { far, mid, back, near, seed, wind }`, `alive/air.ts`), from its place, hour and mood
+     (`docs/games/COLOUR.md`); sparse and slow: a few things a depth, the near ones fewest.
+   - **Nothing that moves on its own lies over what he reads**: the near motes keep off the stretch from a tile behind him to six ahead,
+     three tiles over his head to two under his feet, every enemy with its tell, everything thrown, every pickup, the rune and a boss
+     (the frame walk holds it). A new thing he must read goes into `keepOff` and the walk's `airFaults`.
+   - **Never a role's colour** (held by `air.test.ts`), and with reduced motion what drifts stands still and nothing flies or falls.
+   - **Upright the band stands on a near bank** at 82 % of the view's height, still under the room it keeps; on its side as before.
+   - **A far view takes its own light** where it would stand near a neighbour's (`farLight`): a light that keeps the far colours off
+     every role under every tint.
 
 ## The ground under him
 
