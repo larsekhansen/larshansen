@@ -7,6 +7,9 @@ import { newPlay } from "../game/play";
 import { airFaults } from "../game/framewalk";
 import { recorder } from "../render/reduced.walk";
 import { airOf } from "../render/haze";
+import { horizonColor } from "@larshansen/pixelkit/sky";
+import { seeded } from "@larshansen/pixelkit/paint";
+import { hashed } from "./seeds";
 import { LANGKAIA_AIR, airColours, drawAirBack, drawAirFar, drawAirMid, moteKinds, motes, nearColour, nearMotes, type Air } from "./air";
 import { LANGKAIA_MID } from "./midground";
 import { deltaE, parseColour, tinted } from "../render/fields";
@@ -124,5 +127,22 @@ describe("the air that moves (order 86)", () => {
       expect(airFaults(s, p, air)).toEqual([]);
     }
     expect(found).toBeGreaterThan(0);
+  });
+
+  test("#254: until a place's own sky can be drawn (feel's file), the haze goes toward the kit's horizon", async () => {
+    const def = await loadLevel("akershus");
+    expect(def.looks?.day?.low).toBeDefined();
+    expect(airOf(def, "day")).toBe(def.looks!.day!.low);
+    expect(airOf(def, "day", false)).toBe(horizonColor("day"));
+  });
+
+  test("#253: hashed seeds give first numbers spread over the whole range, where near seeds give near ones", () => {
+    const first = (seed: number) => seeded(seed)();
+    const near = Array.from({ length: 50 }, (_, k) => first(31 + k * 7));
+    const hash = Array.from({ length: 50 }, (_, k) => first(hashed(31, k)));
+    // The kit's for near small seeds: all under a hundredth. Hashed: spread, a fifth or more of them in each half.
+    expect(Math.max(...near)).toBeLessThan(0.01);
+    expect(hash.filter((v) => v < 0.5).length).toBeGreaterThanOrEqual(10);
+    expect(hash.filter((v) => v >= 0.5).length).toBeGreaterThanOrEqual(10);
   });
 });

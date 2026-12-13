@@ -74,7 +74,7 @@ import type { Feel } from "./render/feel";
 import type { CardResult } from "./render/finish";
 import type { Enemy, Shot } from "./game/enemies";
 import { TEXTURED, drawTiles, drawWater } from "./render/tiles";
-import { airOf, backHazeOf, hazeOf } from "./render/haze";
+import { airOf, backHazeOf, farAirOf, hazeOf } from "./render/haze";
 import { FAR_VIEW_H } from "./render/backdrop";
 import { MIN_WIDTH, padSides } from "./view";
 
@@ -1439,7 +1439,7 @@ function layout() {
   camera(0, true);
 }
 
-const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0) => kit.pass(onto, draw, scene.skies.sky.phase, haze, haze > 0 ? airOf(scene.def, scene.skies.sky.phase) : undefined);
+const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0, air = airOf) => kit.pass(onto, draw, scene.skies.sky.phase, haze, haze > 0 ? air(scene.def, scene.skies.sky.phase, !!feelFile) : undefined);
 
 /**
  * A far layer's pass. The far layers are placed for a view of the usual height, with him about in its
@@ -1454,7 +1454,7 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number,
   // Its own share of the vertical (order 81, ADR 0063): `s` higher than the ground puts it while the view stands above where it rests
   // (lower while below), its foot copied down under it so no gap opens under it or between it and the next (feel's `skirt`).
   const s = view.reduced ? 0 : Math.round((1 - f) * rise);
-  if (!dy && !s) return pass(onto, draw, haze);
+  if (!dy && !s) return pass(onto, draw, haze, farAirOf);
   view.camY += dy + s;
   view.camYf += dy + s;
   pass(
@@ -1468,7 +1468,8 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number,
       for (const l of lights) l.y += dy;
       if (s) feel?.skirt(g, s, view.camY - dy - s, f, rise, scene.def, scene.play.map);
     },
-    haze
+    haze,
+    farAirOf
   );
   view.camY -= dy + s;
   view.camYf -= dy + s;

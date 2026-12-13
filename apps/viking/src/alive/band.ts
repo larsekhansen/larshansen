@@ -5,6 +5,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { timedCarriers } from "@larshansen/pixelkit/timed";
 import type { LevelDef } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
+import { hashed } from "./seeds";
 
 // The near band (order 81, G41, ADR 0063): dark, plain shapes along the foot of the view, in front of the ground's fill and under
 // where he stands, passing faster than the camera, as the foregrounds of the games Lars loves frame their play from below. Rocks and
@@ -32,6 +33,14 @@ export const BAND_SCALE = 2;
 export const BAND_CLEAR = 6;
 /** How far a piece's foot runs past the view's foot, so no gap shows under it when the canvas is nudged. */
 const FOOT = 2;
+/**
+ * Order 86 (#245, ADR 0068 amending 0063): on an upright screen the band rests with its foot this far down the view, not at its foot,
+ * standing on a near bank of its own darkest tone that runs on down to the view's foot: it frames the play, close under the lane, where
+ * before it stood under a tall slab of ground fill. It still never crosses the room it keeps under him (it sinks as before).
+ */
+export const BAND_UP = 0.82;
+/** A view this much taller than wide is upright (the band rises there). */
+const UPRIGHT = 1.3;
 
 export type BandKind =
   | "rock"
@@ -273,7 +282,7 @@ export interface BandView {
  * frame (it comes back from there a pixel a frame). The band's highest point is never over his feet's line and `BAND_CLEAR` under
  * it, nor over `low`.
  */
-export function bandLayout(id: string, band: Band, width: number, cam: BandView, feet: number, low: number, rise: number, sunk = 0): { placed: Placed[]; sink: number } {
+export function bandLayout(id: string, band: Band, width: number, cam: BandView, feet: number, low: number, rise: number, sunk = 0): { placed: Placed[]; sink: number; bank?: number } {
   const list = bandPieces(id, band, width);
   const f = cam.reduced ? 1 : BAND_SPEED;
   const o = Math.floor((cam.x + cam.w / 2) * f - cam.w / 2);
@@ -286,7 +295,8 @@ export function bandLayout(id: string, band: Band, width: number, cam: BandView,
   }
   // Its share of the vertical: below where it rests while the view is above it.
   const drop = cam.reduced ? 0 : Math.max(0, Math.round((BAND_RISE - 1) * rise));
-  const foot = cam.h + FOOT + drop;
+  const up = cam.h > cam.w * UPRIGHT ? Math.min(cam.h + FOOT, Math.round(cam.h * BAND_UP)) : cam.h + FOOT;
+  const foot = up + drop;
   const tallest = shown.reduce((m, p) => Math.max(m, p.h * BAND_SCALE), 0);
   // The row it keeps under: his feet's line and its clearance, the lowest top on the screen and the foot of what he must read there.
   const room = Math.max(feet + BAND_CLEAR, low);
@@ -294,7 +304,9 @@ export function bandLayout(id: string, band: Band, width: number, cam: BandView,
   // Sunk at once where the room needs it; back up a pixel a frame.
   const sink = Math.max(need, sunk - 1);
   const placed = shown.map((p) => ({ piece: p, x: p.x - o, y: foot + sink - p.h * BAND_SCALE, w: p.w * BAND_SCALE, h: p.h * BAND_SCALE }));
-  return { placed, sink };
+  // Upright, the near bank it stands on, from its foot down (its top is under the room it keeps, as every piece's is).
+  const bank = up < cam.h + FOOT && foot + sink < cam.h ? Math.max(foot + sink, Math.ceil(room)) : undefined;
+  return { placed, sink, bank };
 }
 
 // --- The pieces' shapes ---------------------------------------------------------------------------------------------
@@ -308,7 +320,7 @@ type T = (typeof T)[keyof typeof T];
  * among its forms; `snow` lays a lighter tone along what faces the sky.
  */
 function shapeOf(kind: BandKind, w: number, h: number, v: number, snow: boolean): (x: number, u: number) => T {
-  const r = seeded(v * 31 + w * 7 + h);
+  const r = seeded(hashed(v, w, h));
   const side = v % 2 ? 1 : -1;
   switch (kind) {
     case "rock":
@@ -521,11 +533,28 @@ const SUNK = new Map<string, number>();
  */
 export function drawBand(g: CanvasRenderingContext2D, id: string, band: Band, map: TileMap, read: Readable, air: string, feet: number, rise: number, keep: Keep) {
   const low = Math.max(lowestTop(map, view.camX, view.camY, view.w, view.h, groundTop(read, view.camX, view.camY, view.w, view.h)), readFoot(read, view.camX, view.camY, view.w, view.h) + 2);
-  const { placed, sink } = bandLayout(id, band, map.width, { x: view.camXf, w: view.w, h: view.h, reduced: view.reduced }, feet, low, rise, SUNK.get(id) ?? 0);
+  const { placed, sink, bank } = bandLayout(id, band, map.width, { x: view.camXf, w: view.w, h: view.h, reduced: view.reduced }, feet, low, rise, SUNK.get(id) ?? 0);
   SUNK.set(id, sink);
-  if (!placed.length) return;
+  if (!placed.length && bank === undefined) return;
   const tones = bandTones(air);
   const snow = !!band.snow;
+  if (bank !== undefined) {
+    // The near bank (order 86, upright): the band's darkest tone deepening in four steps down to the view's foot, a row of its body tone
+    // along its top. A darkening, not a shape, so it runs on under the pad's buttons (they read better over it, not worse).
+    const rows = view.h - bank;
+    const was = g.globalAlpha;
+    for (let k = 0; k < 4; k++) {
+      const y0 = bank + Math.round((rows * k) / 4);
+      const y1 = bank + Math.round((rows * (k + 1)) / 4);
+      g.globalAlpha = was * [0.45, 0.65, 0.8, 0.9][k];
+      g.fillStyle = tones[T.deep];
+      g.fillRect(0, y0, view.w, y1 - y0);
+    }
+    g.globalAlpha = was * 0.7;
+    g.fillStyle = tones[snow ? T.light : T.body];
+    g.fillRect(0, bank, view.w, 1);
+    g.globalAlpha = was;
+  }
   g.save();
   if (keep.length) {
     g.beginPath();

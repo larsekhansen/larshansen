@@ -4,6 +4,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
 import { openAt, streetAt, wetAt, type Grounded } from "./rise";
+import { hashed } from "./seeds";
 
 // The mid-ground (order 81, G42, ADR 0063): a row of buildings, trees, ships and towers between the near layer (0.4) and the street,
 // on a canvas of its own at `MID` of the camera's speed, so the picture has a step between the near hills and the lane. Each level
@@ -108,7 +109,7 @@ export function midPiece(p: MidPiece, m: Midground): Far {
   const snow = !!m.snow;
   const walls = m.walls ?? WALLS;
   return farPiece(`mid ${p.kind} ${p.w}x${p.h} ${p.v} ${snow ? "s" : ""} ${walls.join(",")}`, p.w, p.h + PLINTH, (b) => {
-    const r = seeded(p.v * 13 + p.w * 7 + p.h);
+    const r = seeded(hashed(p.v, p.w, p.h));
     const wall = walls[p.v % walls.length];
     // Its foot, sunk into the bank: a house's wall and a tower's stone go on down; a tree's trunk is in the bank.
     if (p.kind !== "tree" && p.kind !== "spruce" && p.kind !== "birch" && p.kind !== "hedge" && p.kind !== "ship") b.fill(0, p.w, 1, PLINTH, darker(p.kind === "tower" || p.kind === "wall" ? STONE[2] : wall, 0.45));
@@ -151,7 +152,7 @@ export function smokeFrom(p: MidPiece): { x: number; up: number } | null {
   const c = chimneyOf(p);
   if (c) return { x: c.x + 1, up: c.to + 1 };
   if (p.kind !== "ship") return null;
-  const r = seeded(p.v * 13 + p.w * 7 + p.h);
+  const r = seeded(hashed(p.v, p.w, p.h));
   r();
   if (r() >= 0.5) return null;
   const hx = Math.round(p.w * 0.3);

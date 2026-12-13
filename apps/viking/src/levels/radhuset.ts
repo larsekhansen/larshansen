@@ -1165,6 +1165,8 @@ export const RADHUSET: LevelDef = {
   landmark: { nb: "Klokkene mellom tårnene", en: "The bells between the towers" },
   place: { nb: "De to tårnene på Rådhusplassen", en: "The two towers on Rådhusplassen" },
   sky: "day",
+  // Order 86 (#255): its far view takes its own light, the green slate of rain over the fjord.
+  farLight: { day: "#748a88" },
   looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "sparrow", x: 743 }, { kind: "sparrow", x: 1063 }],

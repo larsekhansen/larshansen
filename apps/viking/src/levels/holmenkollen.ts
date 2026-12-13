@@ -271,7 +271,7 @@ function surfaceRow(c: number) {
 }
 
 /** The upright phone's sky (order 45): a winter's day, snowing: grey cover high up, small clouds far off over the city, thick air at the horizon, a few crows. */
-const UPRIGHT_SKY = { cover: 3, far: 3, haze: 110, birds: "few", ridgeDown: 18 } as const;
+const UPRIGHT_SKY = { cover: 3, far: 3, haze: 110, birds: "few", ridgeDown: 18, streaks: 2, bands: 5, near: 2, seed: 4 } as const;
 /** Under the snow, on an upright screen (order 45): boulders in the packed snow, darkening into the mountain's rock. */
 const BOULDER = mix(STONE.base, ICY.steelShade, 0.35);
 const UNDER = {

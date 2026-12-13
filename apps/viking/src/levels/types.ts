@@ -399,6 +399,11 @@ export interface LevelDef {
   haze?: [number, number, number];
   /** The air the far layers fade into by day when it is not the sky's at the horizon: a grey-white in snow and mist (order 22). */
   air?: string;
+  /**
+   * Order 86 (#255): the far view's own light in an hour: where said, the far layers and the mid-ground fade toward it instead of the
+   * air (`farAirOf` in `render/haze.ts`), so a place's far view takes its light (a morning's lilac shade, rain's green slate) and stands off its neighbours'..
+   */
+  farLight?: Partial<Record<Phase, string>>;
   /** Under the ground, with no sky: its far layers fill the whole view, however tall, and are not moved down on an upright screen. */
   underground?: boolean;
   /** Its own moving ground: rocking decks, sinking pads. */

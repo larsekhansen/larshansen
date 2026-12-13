@@ -909,6 +909,9 @@ export const AKERSHUS: LevelDef = {
   landmark: { nb: "Festningen over havna", en: "The fortress above the harbour" },
   place: { nb: "Festningen over havna", en: "The fortress above the harbour" },
   sky: "day",
+  // Order 86 (#255): its far view takes its own light, the morning's lilac shade under the gold sky (a warmer gold drew its brick roofs
+  // within 10 of a coin's copper).
+  farLight: { day: "#c8b8d8" },
   looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "eider", x: 2837 }],

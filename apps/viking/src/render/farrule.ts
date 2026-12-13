@@ -1,7 +1,7 @@
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import type { LevelDef } from "../levels/types";
 import { deltaE, mixRgb, parseColour, tinted } from "./fields";
-import { airOf } from "./haze";
+import { farAirOf } from "./haze";
 
 // For the tests only (order 65, from order 43's test in `render/warning.test.ts`): what stands behind the play is never mistaken for what
 // means something. A far, mid or near layer's colour that fills more than a few pixels of a view, washed toward the level's air by its
@@ -61,7 +61,7 @@ export function farFaults(id: string, def: LevelDef, far: Iterable<[string, numb
     if (!p) continue;
     const hex = `#${p.rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
     for (const phase of PHASES) {
-      const seen = tinted(mixRgb(p.rgb, rgbOf(airOf(def, phase)), k), phase);
+      const seen = tinted(mixRgb(p.rgb, rgbOf(farAirOf(def, phase)), k), phase);
       for (const r of FAR_ROLES) {
         if (!r.phases.includes(phase)) continue;
         for (const c of r.colours) {

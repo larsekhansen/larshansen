@@ -825,7 +825,7 @@ const groundAt = (c: number) => (c < 69 ? BEACH : c < 122 || (c >= 157 && c < 20
  * courses; where the fjord is over the ground, its water to its deep.
  */
 // Order 58: and by day fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-const UPRIGHT_SKY = { streaks: 3, far: 4, trail: true, birds: "few", haze: 100, near: 2, seed: 6 } as const;
+const UPRIGHT_SKY = { streaks: 3, far: 4, trail: true, birds: "few", haze: 100, near: 3, seed: 6, bands: 5 } as const;
 const DEEPS = [[earthOf(BEACH).ramp[0]], [HALL_UNDER.ramp[0]], [earthOf(LAWN).ramp[0]]] as const;
 const QUAY_DEEP = [QUAY.ramp[1], QUAY.ramp[0]];
 /** Columns with the fjord over their ground: there it goes down as water does. */
@@ -1726,6 +1726,8 @@ export const BYGDOY: LevelDef = {
   landmark: { nb: "Museumsskipene", en: "The museum ships" },
   place: { nb: "Museene på Bygdøy", en: "The museums on Bygdøy" },
   sky: "day",
+  // Order 86 (#255): its far view takes its own light, the summer sea's.
+  farLight: { day: "#a8d2d6" },
   looks: LOOKS,
   bed: "harbour",
   places: [{ kind: "creak", x: 2976 }],

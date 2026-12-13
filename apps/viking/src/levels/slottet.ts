@@ -2008,6 +2008,8 @@ export const SLOTTET: LevelDef = {
   landmark: { nb: "17. mai på Karl Johan", en: "17 May on Karl Johan" },
   place: { nb: "Karl Johan, opp til Slottet", en: "Karl Johan, uphill to the palace" },
   sky: "17mai",
+  // Order 86 (#255): its far view takes its own light, a spring day's green over the park.
+  farLight: { day: "#cde3b8" },
   looks: LOOKS,
   bed: "street",
   places: [{ kind: "flag", x: 3681 }],

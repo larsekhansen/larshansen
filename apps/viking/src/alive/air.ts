@@ -8,6 +8,7 @@ import { BAND_SCALE, BAND_SPEED } from "./band";
 import { custom, drawProp, type Piece } from "./ground";
 import { MID, midPlaced, smokeFrom, type Midground } from "./midground";
 import { streetAt, type Grounded } from "./rise";
+import { hashed } from "./seeds";
 
 // The air that moves (order 86, V5.1-2, ADR 0068). Silksong's air is never still and never busy: mist crosses the far layers, smoke
 // rises, dust and leaves drift at several depths, a few things pass in front. Each level's moving air comes from its place, its hour and
@@ -18,7 +19,7 @@ import { streetAt, type Grounded } from "./rise";
 // - **far** (`FAR`, 0.3): mist lying along the foot of the far hills, a flock crossing the far sky, smoke from far chimneys; drawn in the
 //   mid-ground's pass before its row, so it lies over the far layers and behind the row, hazed and tinted with it;
 // - **mid** (the mid-ground's own 0.6): smoke from the row's chimneys and funnels, birds wheeling over it; in the same pass, after the row;
-// - **back** (`BACK`, 0.85): motes in the air just behind the lane (rain, dust in the light, seeds, spray, petals, leaves, moths); drawn in
+// - **back** (`BACK`, 0.85): motes in the air just behind the lane (rain, dust in the light, seeds, spray, petals, leaves, moths, snow); in
 //   the street's backdrop pass, so the lane and everything on it stands in front of them;
 // - **near** (the band's 1.5): a few motes in front of the lane, behind him, on the band's canvas; never in the stretch he reads (from a
 //   tile behind him to six ahead, three over his head to two under his feet), never over an enemy and its tell, a thrown thing, a pickup,
@@ -39,7 +40,7 @@ export const NEAR = BAND_SPEED;
 
 export type FarAir = "mist" | "gulls" | "crows" | "pigeons" | "smoke";
 export type MidAir = "smoke" | "gulls" | "crows" | "bats";
-export type Mote = "rain" | "dust" | "seeds" | "spray" | "petals" | "leaves" | "moths";
+export type Mote = "rain" | "dust" | "seeds" | "spray" | "petals" | "leaves" | "moths" | "flakes";
 
 /** A level's moving air: what at each depth (any may be left out), its seed, and its wind. */
 export interface Air {
@@ -56,12 +57,6 @@ export interface Air {
 /** Langkaia's (the first script's level, so its air is here, in feel's file): gulls far over the fjord, the ships' funnels smoking, spray. */
 export const LANGKAIA_AIR: Air = { far: ["gulls"], mid: ["smoke"], back: "spray", near: "spray", seed: 11 };
 
-/** A seed made from parts, hashed (order 86, #253): the kit's `seeded` gives near first numbers for near seeds. */
-export function hashed(...parts: number[]): number {
-  let h = 0x811c9dc5;
-  for (const p of parts) h = Math.imul(h ^ Math.floor(p), 16777619);
-  return 1 + ((h >>> 0) % 2147483645);
-}
 
 /** `a` modulo `n`, never negative. */
 const mod = (a: number, n: number) => ((a % n) + n) % n;
@@ -249,7 +244,8 @@ const MOTES: Record<Mote, MoteKind> = {
   spray: { n: 8, near: 3, w: 1, h: 1, fall: -0.05, drift: 0.3, sway: 4, day: "#e9eff0", alpha: 0.9 },
   petals: { n: 7, near: 3, w: 2, h: 1, fall: 0.12, drift: 0.2, sway: 6, day: "#f2e8e6", tumble: true },
   leaves: { n: 7, near: 3, w: 2, h: 1, fall: 0.18, drift: 0.25, sway: 8, day: "#5e6e36", tumble: true },
-  moths: { n: 5, near: 2, w: 1, h: 1, fall: 0, drift: 0.04, sway: 9, day: "#d6d0bc" }
+  moths: { n: 5, near: 2, w: 1, h: 1, fall: 0, drift: 0.04, sway: 9, day: "#d6d0bc" },
+  flakes: { n: 12, near: 3, w: 1, h: 1, fall: 0.3, drift: 0.05, sway: 4, day: "#f2f5fa" }
 };
 export const moteKinds = (): Readonly<Record<Mote, MoteKind>> => MOTES;
 

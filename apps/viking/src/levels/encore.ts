@@ -693,7 +693,7 @@ function tileArt(t: string, c: number, r: number, x: number, y: number, map: Til
 // under the path and in the water mirror are filled, as order 45 filled the levels' (`alive/upright.ts`).
 
 /** The evening's tall sky over the park: high streaks lit from below, small clouds far off over the fjord, the air thick toward the horizon, a few gulls. */
-const UPRIGHT_SKY = { streaks: 3, far: 3, birds: "few", haze: 100 } as const;
+const UPRIGHT_SKY = { streaks: 3, far: 3, birds: "few", haze: 100, near: 3, seed: 9, bands: 5, plane: true } as const;
 /** What lies under the park's path: a stone now and then, the lime trees' roots (not in the water). */
 const STONES = inTheGround({ stone: mix("#8e8a84", PALETTE.earth, 0.3), root: mix(PALETTE.woodDark, INK, 0.25), every: 64 });
 /** Under the path, the earth to dark wet earth; under the water mirror, its water to its deep with its depth strips. */

@@ -2344,6 +2344,35 @@ maze are as they were; the front page's bar is the kit's and untouched. What to 
   whether a phone's visitor misses the site's links on the map, need a person with a phone (`o85/after.md`). Whether a notification
   banner or the pulled-down shade blurs the page on a phone is unknown here (ADR 0067, point 5).
 
+## Order 86: depth that lives
+
+Order 86 (`orders/86-depth-that-lives.md`; ADR 0068, amending 0063; the aspect map's V5.1-2 and V3; issues #245, #252 to #256; before
+and after in `apps/viking/tools/review/o86/`). Page-side only: the rules, the run files and the maze are as they were; the kit and the
+front page untouched. What to know:
+- **The air** (`alive/air.ts`, feel's chunk): each level's `art.air` (Langkaia's `LANGKAIA_AIR` in `air.ts`) says what moves far
+  (`far`: mist, smoke, a flock), in the mid-ground (`mid`: smoke from its chimneys and funnels, wheeling birds), just behind the lane
+  (`back`) and in front of it (`near`), with its `seed` and `wind`. Drawn inside passes that already run: far and mid air in the
+  mid-ground's pass (`feel.midground(def, play, phase)`), the back motes in the street's backdrop pass (`feel.invasion(def, v)`), the near
+  motes on the band's canvas after the band (`feel.band`). Do not give the air a pass or a canvas of its own: each pass is a full-canvas
+  copy on the Pi.
+- **Kept off what he reads**: `keepOff` and `nearMotes` in `air.ts`; the frame walk's `airFaults` (`game/framewalk.ts`) checks the
+  near motes every third step of every classic route and `frame.test.ts` wants none; `air.test.ts` plants the fault. A new kind of thing
+  he must read goes into both `keepOff` and `airFaults`.
+- **Colours**: `air.test.ts` holds every colour the air draws (tinted by each hour) off the roles, as the fields are held. The near motes
+  are dimmed toward `DUSK` after dusk, never toward the air (the twilight's air is within 10 of the calm outline).
+- **The mid-ground**: every other house (`v` even) and every cabin has a chimney (`chimneyOf`), and `smokeFrom` says where a piece
+  smokes; pieces near water, a pit or a ledge's paint sink into the bank over `EASE` (24 px) instead of vanishing (`clearance`,
+  `midPlaced`'s `sunk`).
+- **The band upright** rests with its foot at `BAND_UP` (82 %) of the view on a near bank that darkens to the foot (`bandLayout`'s
+  `bank`); on its side unchanged.
+- **Far light**: `LevelDef.farLight` and `farAirOf` (`render/haze.ts`, first script); the page's far passes use it, and so do the far
+  rule (`render/farrule.ts`) and the warning walk.
+- **The tall sky**: `plane` in `alive/upright.ts`'s `Weather`; more streaks and bands in five levels.
+- **Undo** (ADR 0068 lists each): the air, `air:` out of a level's `art` (or `airIn` returning nothing in `render/feel.ts`); the band
+  upright, `BAND_UP = 1`; the far light, `farLight` out of a level; the sinking, `midPlaced` back to `midClear` alone (`o86/after.md`, part 6).
+- **Open**: whether the air feels alive and never busy while scrolling, whether the near motes ever catch the eye in play, and whether
+  the band's bank upright reads as near ground, need a person with a phone (`o86/after.md`).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

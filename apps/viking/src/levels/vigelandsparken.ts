@@ -1117,6 +1117,8 @@ export const VIGELANDSPARKEN: LevelDef = {
   landmark: { nb: "Skulpturene", en: "The sculptures" },
   place: { nb: "Frognerparken", en: "Frogner Park" },
   sky: "day",
+  // Order 86 (#255): its far view takes its own light, the warm gold of the afternoon.
+  farLight: { day: "#e9d49c" },
   looks: LOOKS,
   bed: "park",
   places: [{ kind: "fountain", x: 1544 }, { kind: "sparrow", x: 2330 }],
