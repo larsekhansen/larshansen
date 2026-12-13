@@ -106,7 +106,8 @@ edge to edge (they stand three tiles apart).
 
 - On a phone the sound is a press further away during a level (the pause, then its card; or M on a keyboard).
 - On a phone on its side under 1024 px with a card up (a level's end), the bar wraps where it did not at 800 x 360 (39 to 69 px): the
-  larger lives and gold leave the run no room beside the links. The card stands under it, as order 31 has it.
+  larger lives and gold leave the run no room beside the links (seen with line 2's sixteen runes). The card stands under it, as order 31
+  has it; at a line 2 level's first step there, where the bar is unfolded for one frame, the level's banner stands 30 px lower.
 - On a phone over a level's card the bar no longer shows the clock, the hearts and the skilling upright (on its side it did not before
   either); the card says the time and the skilling.
 - The best time is no longer in the bar below 1400 px (it is on the level's card and on the map's boards).

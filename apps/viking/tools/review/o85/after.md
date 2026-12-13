@@ -94,11 +94,41 @@ figures 16 px bold as before (its box at least 68.8 px wide, 73.6 before; "0:00.
   the iPhone's own view upright and on its side): every place draws the same rectangles and images as before, 85 of 85 both ways (the
   bar is the page's, not the canvas's; what it costs the browser to lay out is not measured here).
 - **links.ts**: for-lars #27 to #30 came up as named, 4 of 4.
-- **The census in the browser** (`tools/words.ts`, the final build): (pending at this commit: taken next on the final build).
+- **The census in the browser** (`tools/words.ts` on the final build at five sizes, both languages, with and without a notch;
+  `o85/census/`):
+  - **Bars**: 0 frames with a fault. The bar's height, CSS px (360 x 640, 390 x 844, 430 x 932 upright; 667 x 375, 844 x 390 on the
+    side; the notch adds 47 upright): in a level 85 (79 with line 2's runes), 39 on its side, as before; **the map folded 85 (79 with
+    line 2's runes), 39 on its side**, as the model says (`levels/kart.test.ts`' `HELD_FOLDED`); the mound in this page 53.7 (39 on its
+    side); over a level's card 204.3 at 360 (198.3 with sixteen runes), 140.3 at 390 and 430 (134.3), 69 at 667 x 375, 39 at 844 x 390
+    (69 with a notch and gold). In the pictures over a broken step's card the bar is as high as before on all six phone ways (139, 203,
+    139 upright; 38 on its side); it was 233 on the Android at 428c8a4, before the late fix.
+  - **Cards**: 0 frames with a fault (the pause's card with its four buttons among them; the loading board notes "never said it had
+    drawn", as a hanging fetch never draws).
+  - **Targets**: 84 frames with a fault, all of one kind and **as before this order**: over every card upright (the opening card, a
+    level's end, the endings, the encore, Game over) the site's links' targets are partly answered by the bar itself, not the link:
+    Gamle Oslo 16.5 %, QR-verkstedet 15.7 %, Jernhaugen 16.3 %, GitHub 7.2 % at 390 x 844 (7 places at each of 3 upright sizes, both
+    languages, with and without a notch: 84). On origin/main's build the same places give the same fault: 15.3, 14.2, 15.1 and 6.8 %
+    (`census/targets-before.log`); origin/main's `&card` staging hid it on its level's ends (the bar in play), and at 360 x 640 its map
+    and opening card had the sound covered 11.3 % too (gone: the map's bar is folded). Found and not fixed (part 7).
 
 ## 4. Pictures
 
-(Pending at this commit: the after pictures again from the final build, `o85/shots/after2/`.)
+Under `~/.cache/claude-scratch-larshansen/o85/shots/`, each place on the three phones upright and on their side and a desktop at
+1280 x 800 (`bin/pics.sh`, the places in `work/places.tsv`): a level's start and middle, a night level's middle, a line 2 level's middle,
+the pause's card, a broken step's card, a level's end card, the map, the map with every station, the mound's bar.
+- `before/` from origin/main's build; `after2/` from the final build (13a087b; with a level's end with every rune and gold,
+  `finish-all`); `after/` from 428c8a4, before the late fix (part 7): its level's-end pictures are the staging's.
+- **Every pair looked at**: `sheets/all2-<phone>.png` (before beside after, ten places a phone). Under the bar the world is the same in
+  every pair of a level's start and middle, a night level and line 2 (pixel for pixel, but the help line's plate on a desktop); in
+  `after/` the Android's banner stood 30 px lower at a level's first step (the wrap of part 7), in `after2/` it is where it was.
+- **Contact sheets**: `sheets/bars.png` (the bar at a level's middle on every phone and the desktop, before over after, at 2x upright),
+  `sheets/cards-1.png` to `cards-3.png` (the pause, a level's end, a broken step; the iPhone, the Android on its side, the desktop),
+  `sheets/map.png` (the map's bar upright on the three phones).
+- **The first five to show Lars** (`first5/`, before beside after): 1. the bar in a level, iPhone; 2. the pause and its card, iPhone;
+  3. a level's end, iPhone (the before is staged under the bar in play); 4. the map's bar folded, Android; 5. a level on its side,
+  Android.
+- The cards with the bar over them, after the late fix, on the three phones: `work/after2-cards.png`; with all sixteen runes and gold:
+  `work/finish-all.png`.
 
 ## 5. What only a person can judge
 
@@ -145,12 +175,21 @@ Doubts:
   page over every card, and the map's doors are in the world. Lars may miss them (for-lars #30).
 - On the Pixel (2.625) an art pixel is 7.9 device px: the hearts are not whole device pixels there, as no picture on that phone is.
 - On a phone on its side with a card, the model's widest case (two-digit lives and gold, ten runes) wraps the bar at 800 x 360 (39 to
-  69 px); with the counts a player has (pictures, census) it is one row.
+  69 px); with ten runes and the counts a player has it is one row (pictures), with sixteen it wraps (found and not fixed, below).
 - Whether a banner or the shade blurs the page in a mobile browser: unknown here (ADR 0067 point 5).
 - The empty rune's faint glyph is 2.1 to 1 on its well: decoration (the slot's state is the well against the gold tile), not held by the
   contrast test.
 
 Found and not fixed:
+- The census's targets: over a card upright the site's links answer a press on 84 to 85 % of their 56 px targets; the rest (7 to 16 %)
+  answers the bar itself, not the link (part 3). As before this order (15.3 % on origin/main, 16.5 % now for Gamle Oslo at 390 x 844).
+  Where in the target the bar answers was not looked into.
+- On an 800 x 360 phone on its side (the Android) with line 2's runes, the bar over a level's card wraps to two rows (39 to 69 px):
+  the larger helmet and bracteate (21 and 24 px, 13 and 12 before) leave the links, sixteen runes, the lives, the gold and the sound no
+  room in one row (`work/finish-all.png`; the iPhone's 844 has room). The card stands under it. At a line 2 level's first step there,
+  where the bar is unfolded for one frame, the level's banner stands 30 px lower (Bygdøy, `shots/after2/android-side/line2-middle.png`).
+  A fix would be the helmet and the bracteate at their old sizes on a phone on its side while not in play (`styles.css` and the model's
+  `small()` in `render/barmodel.ts`); not made, for want of a run of the suite, the pictures and the census after it.
 - A count's tick (the skilling's or the gold's: `ticked` in `render/feel.ts`) swells it to 1.35 for a quarter second from its middle;
   at the skilling's larger size its left edge reaches 2 px over the lives' digit for that moment (1 px before this order).
 - The maze's own page and its cards are as order 57 left them (the order is the viking page's).
@@ -165,4 +204,13 @@ Found and fixed on the way:
 
 ## 8. The branch
 
-(Pending at this commit.)
+Branch `bar`, from `origin/main` 2ddaa82; not pushed, no pull request. Its commits:
+- 8f1fc18 the order;
+- 428c8a4 the pause on touch, the bar and the cards in the game's hand, the map's bar folded (the suite 832 of 832 before it);
+- 13a087b the bar over a level's card on a phone, and `?debug&card`'s frame (the late fix; the suite 832 of 832 on its tree);
+- 1fe90c2 ADR 0067, the handover, DESIGN, the handbook, before.md, aspects.md, after.md with the measures then taken;
+- the last: after.md with the census, the pictures and this part; ADR 0067's consequence for 800 x 360.
+
+Lars's `post/` untouched and uncommitted; `apps/landing`, `infra/`, `.github/` and `docs/games/aspects/` untouched. Nothing of this order
+is left running: the preview servers on 5184 to 5187 stopped by their PIDs, no headless Firefox, no `/tmp/tmp-*.xpi`. The scratch
+(pictures, logs, scripts) stays in `~/.cache/claude-scratch-larshansen/o85/`.
