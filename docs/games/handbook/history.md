@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 86: depth that lives
+
+Order 86, depth that lives (`orders/86-depth-that-lives.md`; branch `depth2`; built on 13 December, reviewed and merged the same day,
+PR #288), the aspect map's V5 (ADR 0068, amending 0063): the air moves on its own in every level, chosen for its place, hour and mood in
+`COLOUR.md`, at up to four depths (far mist, smoke and flocks at 0.3; chimneys and funnels smoking and birds wheeling in the mid-ground
+at 0.6; motes just behind the lane at 0.85; two to four motes in front at 1.5), sparse and slow, still under reduced motion, never in a
+role's colour, and held off the stretch he reads by the frame walk on every route (`airFaults`); layers moving on their own 2 to 5 a
+level before, 4 to 9 after; upright the band on a near bank 60 to 68 art px under his feet (about 155 before); five tall skies filled
+and a plane's light after dark; five far views with their own light, every pair of neighbours 11 or more apart; mid-ground pieces sinking
+at water (489 pops to 19); the first frames' haze waiting for the place's sky; seven bunching seeds hashed. Measures: viking 839 tests;
+the run files, the maze and the front page identical; the first script 58,524 bytes (+44); the average upright frame +0.3 %, but three
+heaviest frames over the 5 % rule by images (the encore upright +6.5, Holmenkollen upright +5.0, Gamle Oslo on its side +9.6) and six
+levels on their side 5 to 7 % slower by ms (against a noise of about 4); the suite +8.7 s. The lead moved V5 3 to 3.5 and held V3 at 3.
+
+What it left: for Lars, whether the air feels alive and never busy (#291); for nobody, the kit's snow over the read zone (#289), depth's
+loose ends (#290); the cost is on #248 and Gamlebyen's plain night on #256.
+
 ## Order 85: the bar and the pause
 
 Order 85, the bar and the pause in the game's own hand (`orders/85-the-bar-and-the-pause.md`; branch `bar`; built on 13 December,
