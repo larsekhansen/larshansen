@@ -10,6 +10,7 @@ import { padLayout, type Insets, type Rect } from "../render/pad";
 import { ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER } from "./index";
 import { ENCORE_COL, LINE_Y, kartDef, stationX } from "./kart";
 import { kartArt, stationBoards } from "./kartArt";
+import { MIN_WIDTH } from "../view";
 
 // Order 41: on the line map the boards under the stations ran into each other where stations stand three tiles apart (Stortinget,
 // Ekeberg, Gamle Oslo; Akershus and Rådhuset four), with best times on them and on a phone without (the look-first table,
@@ -159,7 +160,7 @@ describe("the line map's boards keep clear of the pad's bottom row and of a notc
   for (const [w, h] of PHONES)
     test(`${w} x ${h}`, () => {
       const dpr = 3;
-      const v = viewFor(w, h, dpr, 240);
+      const v = viewFor(w, h, dpr, MIN_WIDTH);
       const unit = v.k / dpr;
       const bad: string[] = [];
       const lifts: string[] = [];

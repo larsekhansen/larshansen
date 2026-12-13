@@ -10,7 +10,7 @@ import type { LevelDef, View } from "../levels/types";
 import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
 import { airOf, hazeOf } from "./haze";
 import { LEANS } from "../alive/glamour";
-import { RIM as HIM_RIM, RIM_ALPHA } from "./feel";
+import { DAY_RIM, HIM_RIM as HIM_RIM_BY, RIM as HIM_RIM, RIM_ALPHA } from "./feel";
 import type { EnemyWalk, PaintWalk, PaletteJob } from "./palette.walk";
 import { workerPool } from "./workers";
 import { BAND_SPEED } from "../alive/band";
@@ -357,6 +357,38 @@ describe("every role has its colours", () => {
     console.log(`His rim's smallest distances: ${Object.entries(worst).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(", ")}; from the enemies' rim ${deltaE(rgb(HIM_RIM), rgb("#c9d8ff")).toFixed(1)}`);
     expect([...new Set(near)]).toEqual([]);
     expect(deltaE(rgb(HIM_RIM), rgb("#c9d8ff"))).toBeGreaterThanOrEqual(MIN_DELTA);
+  });
+
+  /**
+   * By day on an upright phone the page draws his rim as well (order 84, G38, ADR 0066: him 23 CSS px tall, found by his shape and not
+   * only where he stands). Its colour is the dusk rim's warm pale, kept apart from every other role: each enemy body colour, the warning
+   * outline and its stripe, the enemies' cold rim, the calm outline, a boss's "now", things to use and what he takes (a coin's pale glint
+   * is a detail on it, as above, and as near the dusk rim as ever: 5.9). Drawn at its
+   * strength over each level's day fields, it stands the set distance off the field, or, where it does not (a pale cream wall or path:
+   * the rim melts into it), he is dark on that field: his tunic and his helmet both stand the distance off it.
+   */
+  test(`by day upright the rim round him is apart from every other role, and he stands ${MIN_DELTA} or more off every level's day fields with it`, () => {
+    const rim = DAY_RIM[HIM_RIM_BY.day];
+    expect(rim).not.toBeNull();
+    const [colour, alpha] = rim!;
+    const others = [...BODY, ...NEW_NEONS, ENEMY.line, ENEMY.warning, "#c9d8ff", ROLES.calm, ROLES.now, ROLES.use, ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark];
+    const close = others.map((c) => [c, deltaE(rgb(colour), rgb(c))] as const).sort((a, b) => a[1] - b[1]);
+    const near: string[] = [];
+    const melts: string[] = [];
+    let worst = Infinity;
+    for (const [id, f] of fields)
+      for (const field of [...f.keys(), ...(SKY_FIELDS.get(id)?.get("day") ?? [])]) {
+        const bg = rgb(field);
+        const d = deltaE(mixRgb(bg, rgb(colour), alpha), bg);
+        worst = Math.min(worst, d);
+        if (d >= MIN_DELTA) continue;
+        const dark = Math.min(deltaE(rgb(ROLES.him.tunic), bg), deltaE(rgb(ROLES.him.helmet), bg));
+        melts.push(`${field} in ${id} (rim ${d.toFixed(1)}, tunic or helmet ${dark.toFixed(1)})`);
+        if (dark < MIN_DELTA) near.push(`rim and him near ${field} in ${id}: ${d.toFixed(1)}, ${dark.toFixed(1)}`);
+      }
+    console.log(`His rim by day upright (${colour} at ${alpha}): the nearest other role ${close[0][1].toFixed(1)} (${close[0][0]}); the nearest field ${worst.toFixed(1)}; melts into ${[...new Set(melts)].join("; ") || "none"}`);
+    expect(close.filter(([, d]) => d < MIN_DELTA)).toEqual([]);
+    expect([...new Set(near)]).toEqual([]);
   });
 
   /** Where two roles may be near, by name, and why: none. */

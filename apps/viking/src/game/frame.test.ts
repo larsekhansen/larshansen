@@ -272,3 +272,30 @@ describe("the pad does not hide the game, with the snappy body", () => {
       expect(w.lifts).toEqual([]);
     }, 120_000);
 });
+
+// ADR 0008's promise on an upright phone (order 84, ADR 0066): with the view narrower than before (216 art px or more, `view.ts`), on
+// the three phones the pictures stand for (`PROMISE_PHONES`: 390 x 844 at 3, 360 x 800 at 3, 412 x 915 at 2.625), along every level's
+// route with the page's body and the page's camera (its lead, a boss's arena framed, what can reach him kept in view: `alive/lead.ts`):
+// anything that comes within a tile of him was in view a second (60 steps) or more before (or from his first step), and a thrower that
+// throws at him is wholly in view as it throws and was told of through its wind-up: in view, or its arrow at the screen's edge
+// (`arrowFor`). `PLANT=blind` keeps nothing in view but by the lead (`threats` not asked): the test must fail.
+/**
+ * What the walk finds short of a second and is known (order 84), with the least it may be: Akershus's brazier after the cannon, which
+ * shoots him at it at 3.5 px a step, faster than his run; on the two narrowest views (217 and 218 across) it is first in view 58 steps
+ * before he is within a tile of it (39 at 271 across before order 84; 59 on the iPhone's 235). No view under 236 across can show it
+ * sooner with him in his room.
+ */
+const SHORT: Record<string, { what: string; least: number }> = { akershus: { what: "brazier (spiky, column 58)", least: 58 } };
+
+describe("what can reach him is seen a second first, upright on three phones (ADR 0008)", () => {
+  for (const st of [...BUILT, ENCORE_STOP])
+    test(st.id, async () => {
+      const w = await walked(`${st.id}:snappy`);
+      if (process.env.MARGINS) console.log(`${st.id}:\n  ${w.margins.join("\n  ")}`);
+      const known = SHORT[st.id];
+      const short = known ? w.fair.filter((f) => f.includes(known.what)) : [];
+      expect(w.fair.filter((f) => !short.includes(f))).toEqual([]);
+      for (const f of short) expect(Number(/ (\d+) steps after/.exec(f)?.[1] ?? -1)).toBeGreaterThanOrEqual(known.least);
+    }, 120_000);
+});
+

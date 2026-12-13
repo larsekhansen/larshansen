@@ -16,6 +16,12 @@ import type { Arena } from "../levels/types";
 export const ZONE_MS = 150;
 /** Room kept round him and round the boss's body at the view's sides, art pixels. */
 export const ROOM = { him: 20, boss: 8 };
+/**
+ * The room on a view narrower than 240 across (order 84, ADR 0066: an upright phone at the page's new scale, 216 to 239 across): less,
+ * so him and the boss fit one view as often as they did at 271 to 294 (the serpent and Loki; the troll and the plough fit less often).
+ */
+export const NARROW = { below: 240, him: 6, boss: 2 };
+const roomFor = (vw: number) => (vw < NARROW.below ? NARROW : ROOM);
 
 /** The zone's own state: how far the camera is framing the arena (0 his, 1 the arena's), and where it last framed it. */
 export interface Zone {
@@ -46,14 +52,15 @@ export function inArena(a: Arena, p: Play): boolean {
  * boss as keeps him in view with his. Never so far that he leaves the view.
  */
 export function framedX(a: Arena, hx: number, box: { x: number; w: number }, vw: number): number {
+  const room = roomFor(vw);
   let mid: number;
   if (a.x1 - a.x0 <= vw) mid = (a.x0 + a.x1) / 2;
   else {
-    const lo = Math.min(hx - ROOM.him, box.x - ROOM.boss);
-    const hi = Math.max(hx + ROOM.him, box.x + box.w + ROOM.boss);
-    mid = hi - lo <= vw ? (lo + hi) / 2 : box.x + box.w / 2 > hx ? hx - ROOM.him + vw / 2 : hx + ROOM.him - vw / 2;
+    const lo = Math.min(hx - room.him, box.x - room.boss);
+    const hi = Math.max(hx + room.him, box.x + box.w + room.boss);
+    mid = hi - lo <= vw ? (lo + hi) / 2 : box.x + box.w / 2 > hx ? hx - room.him + vw / 2 : hx + room.him - vw / 2;
   }
-  return Math.max(hx + ROOM.him - vw / 2, Math.min(hx - ROOM.him + vw / 2, mid));
+  return Math.max(hx + room.him - vw / 2, Math.min(hx - room.him + vw / 2, mid));
 }
 
 /** The boss's whole body, with `room` each side, in a view `vw` wide round `x`. */

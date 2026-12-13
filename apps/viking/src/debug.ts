@@ -243,7 +243,16 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
   // In a frame (`tools/shots.ts --wait`, order 35), the page tells the frame round it once its picture is drawn, so the picture
   // is taken then, not after a guess of how long the level's files take to come (a guess too short gave blank pictures).
   // `?debug&natural` (order 38): every invader as its natural self, as the rune's ring of daylight leaves it, drawn again before the rest.
-  const natural = params.has("natural") ? import("./render/feel").then((m) => ((m.LIFT_ALL.on = true), staged.push("natural"), frame())) : undefined;
+  // `?debug&rim=<name>` (order 84): his rim by day upright as named (`none`, as before order 84; `dark`; `warm`, the page's).
+  const rim = params.get("rim");
+  const natural =
+    params.has("natural") || rim
+      ? import("./render/feel").then((m) => {
+          if (params.has("natural")) (m.LIFT_ALL.on = true), staged.push("natural");
+          if (rim && rim in m.DAY_RIM) (m.HIM_RIM.day = rim), staged.push(`rim:${rim}`);
+          frame();
+        })
+      : undefined;
   void (natural ? natural.then(() => begin(params, frame, help)) : Promise.resolve(begin(params, frame, help)))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));
@@ -771,7 +780,9 @@ function trigger(spec: string, g: Game): () => boolean {
  * of the canvases does not take them away; they are the only change to the picture.
  */
 function where(at: string) {
-  const [wx, wy] = at.split(",").map(Number);
+  // `where=him` (order 84): his middle as drawn, wherever the steps left him.
+  const g = (window as unknown as { __game?: Game }).__game;
+  const [wx, wy] = at === "him" && g ? [g.shown.x + 5, g.shown.y + 7] : at.split(",").map(Number);
   if (!Number.isFinite(wx) || !Number.isFinite(wy)) return;
   const x = Math.max(0, Math.round(sx(wx)));
   const y = Math.max(0, Math.round(sy(wy)));

@@ -51,6 +51,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 import { createMoments, threatNear, type Pose } from "../alive/moments";
 import { createZone, frameArena } from "../alive/arena";
+import { arrowFor, createLead, leadOf, threats } from "../alive/lead";
 import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
 export { createSfx } from "@larshansen/pixelkit/sfx";
@@ -488,6 +489,8 @@ export function createFeel(host: Host) {
   /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
   const moments = createMoments(() => voice("headliner"));
   const zone = createZone();
+  /** The camera's lead: his facing as it comes round, his speed as it follows it (order 84, `alive/lead.ts`). */
+  const lead = createLead();
   const later = (name: VoiceName, at: number) => {
     for (let k = 0; k < LATER; k++)
       if (lAt[k] < 0) {
@@ -1301,12 +1304,15 @@ export function createFeel(host: Host) {
       return moments.held(shown, elapsed, halt);
     },
     /**
-     * Where the camera looks (order 83): `focus` moved to frame a boss's arena while he is in it and it is awake (`alive/arena.ts`).
-     * True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
+     * Where the camera looks: his lead, a turn eased and growing with his speed (order 84, `alive/lead.ts`), folded into `focus`; then
+     * `focus` moved to frame a boss's arena while he is in it and it is awake (order 83, `alive/arena.ts`), or else to keep what can
+     * reach him in view with him (order 84). True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
      */
     framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean): boolean {
       const jump = moments.jumps();
-      frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing());
+      focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding);
+      focus.facing = 0;
+      if (!frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing())) threats(p, focus, vw, Math.sign(lead.face) || p.body.facing);
       return jump;
     },
     /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */
@@ -1392,20 +1398,13 @@ export function createFeel(host: Host) {
         }
         bang(Math.round(x), Math.round(y), alertSize(age, view.reduced));
       }
-      // An arrow at the screen's edge for a thrower or a flyer about to come into view: within a second of it (his run
-      // toward a thrower, a flyer's own flight toward the view), at its height, pointing where it is.
+      // An arrow at the screen's edge for a flyer about to come into view, or a thrower that could throw at him within a second (order
+      // 84), at its height, pointing where it is (`arrowFor`).
       if (EDGE_ARROWS.on && !p.def.underground)
         for (let i = 0; i < p.enemies.length; i++) {
           const e = p.enemies[i];
-          if (!e.alive || e.calm || (e.def.kind !== "thrower" && e.def.kind !== "flyer")) continue;
-          const left = view.camX - e.x;
-          const right = e.x - (view.camX + view.w);
-          const off = Math.max(left, right);
-          if (off <= 0 || e.y < view.camY + 8 || e.y > view.camY + view.h - 8) continue;
-          const dir = right > 0 ? 1 : -1;
-          // How fast the gap closes: his run toward it, and a flyer's own way.
-          const closing = Math.max(0, p.body.vx * dir) + (e.def.kind === "flyer" && e.dir === -dir ? e.def.speed ?? 0.5 : 0);
-          if (off > closing * 60 || off > 6 * TILE) continue;
+          const dir = arrowFor(e, view.camX, view.camY, view.w, view.h, lead.run, p.body.x + PLAYER.w / 2);
+          if (!dir) continue;
           // Clear of a notch on that side (order 41: with one on its side the arrow stood under it); the safe sides are CSS pixels.
           const notch = Math.ceil((dir > 0 ? safeSides.right : safeSides.left) / unit());
           arrow(dir > 0 ? view.camX + view.w - 3 - notch : view.camX + 2 + notch, Math.round(e.y - e.h / 2), dir);
@@ -1599,9 +1598,11 @@ export function createFeel(host: Host) {
       drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && !still && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
       const blinking = blink(p);
-      if (phase !== "day" || (blinking && view.reduced)) {
-        g.globalAlpha = alpha * (phase === "day" ? 0.75 : RIM_ALPHA[phase]);
-        g.fillStyle = blinking && view.reduced ? WHITE : RIM;
+      // By day on an upright screen (order 84, G38) a rim as well, so he is found by his shape where he is 23 CSS px tall.
+      const day = phase === "day" && view.h > view.w ? DAY_RIM[HIM_RIM.day] : null;
+      if (phase !== "day" || day || (blinking && view.reduced)) {
+        g.globalAlpha = alpha * (blinking && view.reduced && phase === "day" ? 0.75 : day ? day[1] : phase === "day" ? 0.75 : RIM_ALPHA[phase]);
+        g.fillStyle = blinking && view.reduced ? WHITE : day ? day[0] : RIM;
         for (let r = 0; r < GH; r++)
           for (let c = 0; c < GW; c++) {
             if (grid[r * GW + c]) continue;
@@ -1694,6 +1695,12 @@ export function createFeel(host: Host) {
 const PALE = "#fff6e0";
 export const RIM = "#ffe2a0";
 export const RIM_ALPHA = { evening: 0.75, twilight: 0.75, night: 0.9 };
+/**
+ * His rim by day on an upright screen (order 84, G38, ADR 0066): its colour and strength, by name; `HIM_RIM.day` is the one drawn
+ * (`?debug&rim=<name>` tries another; `none` is the page before order 84). With reduced motion his blinking is still the white rim.
+ */
+export const DAY_RIM: Record<string, [string, number] | null> = { warm: [RIM, 0.75], dark: ["#16131c", 0.7], none: null };
+export const HIM_RIM = { day: "warm" };
 /** The dash's streak beside his blue; the fireworks' colours, the flag's and a lamp's. */
 const STREAK = "#90a3c6";
 const FIRE = [FLAG.red, FLAG.white, FLAG.blue, LAMP];
