@@ -2295,7 +2295,8 @@ and the maze are as they were. What to know:
   that can reach him met at a full run on three views, a thrower at every tenth of its beat, and that without `threats` a riveter
   throws from off screen); `game/frame.test.ts`, "what can reach him is seen a second first, upright on three phones (ADR 0008)":
   every level's route on the three phones, with one place named (`SHORT`: Akershus's brazier after the cannon, 58 steps); with
-  `PLANT=blind` it must fail.
+  `PLANT=blind` it must fail. The tests that framed an upright phone at 240 frame it at `MIN_WIDTH`; `render/upright.test.ts`'s hold
+  on Østensjøvannet's plain rows over the lake moved from 15.5 to 17.5 % (the same rows a quarter larger).
 - **Measures**: `promiseWalk` in `game/framewalk.ts` (each phone's least margin, faults, and the pad's and his place in the view);
   `o84/bin/promise.ts` and `fight.ts` in the scratch folder.
 - **Undo in one line each**: the scale, `MIN_WIDTH = 240` in `src/view.ts`; the lead, the two lines `focus.x += leadOf(...)` and

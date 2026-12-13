@@ -3,7 +3,7 @@ import { LOOK_AHEAD, follow } from "@larshansen/pixelkit/camera";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
-import { AHEAD_STEPS, LAG, TURN_STEPS, arrowFor, createLead, leadOf, threats } from "./lead";
+import { AHEAD_STEPS, LAG, ROOM, TURN_STEPS, arrowFor, createLead, leadOf, threats } from "./lead";
 import { WINDUP, enemyBox, type EnemyDef } from "../game/enemies";
 import { newPlay, stepPlay, type Play, type PlayIntent } from "../game/play";
 import { PROMISE_PHONES } from "../game/framewalk";
@@ -223,6 +223,8 @@ describe("what can reach him is kept in view (ADR 0008, order 84)", () => {
   });
 
   test(`the narrowest view the page allows (${MIN_WIDTH}) has room for him at its edge and the longest reach (12 tiles) wholly in view`, () => {
-    expect(MIN_WIDTH).toBeGreaterThanOrEqual(12 + 12 * TILE + 6 + 2);
+    // His middle his room in from one side, the thrower's middle its reach from his, then half its body (the slinger, 13 wide), a pixel
+    // and its room to the other side: 211; what is over is the camera's ease.
+    expect(MIN_WIDTH).toBeGreaterThanOrEqual(ROOM.him + 12 * TILE + 7 + 1 + ROOM.it);
   });
 });

@@ -24,9 +24,9 @@ a full run its ease lags his speed by 7.8 steps (16 px), so the lead nearly vani
 The view, the camera and the drawing are the page's. The rules, every box, timing and move, the run files and the maze are as they were.
 
 **1. The view is at least 216 art pixels wide upright** (`MIN_WIDTH` in `apps/viking/src/view.ts`, passed to the kit's `openPage`).
-216 is where a 360-wide phone at 3 (1080 device pixels) steps to `k` 5, and it is wide enough for him at the view's edge (8 px to his
-middle) and the furthest-reaching thrower at its reach (12 tiles, 192 px) with its body (7 px), with 9 px over for the camera's ease;
-196 (`k` 6 on the iPhone) is not. Where the kit's `k` lands on the three phones:
+216 is where a 360-wide phone at 3 (1080 device pixels) steps to `k` 5, and it is wide enough for him at the view's side (his middle
+8 px in) and the furthest-reaching thrower at its reach (12 tiles, 192 px) with half its body, a pixel and its room (11 px): 211, with
+5 px over for the camera's ease; 196 (`k` 6 on the iPhone) is not. Where the kit's `k` lands on the three phones:
 
 | Phone | Upright before: `k`, view | Upright now | On its side (as before) |
 |---|---|---|---|
