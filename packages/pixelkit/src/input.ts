@@ -56,7 +56,12 @@ export function createInput(): Input {
     },
     pollPad: (stickY = 0.6) => {
       const pad = navigator.getGamepads?.().find((p) => p?.connected);
-      if (!pad) return;
+      if (!pad) {
+        // A pad pulled out (or gone to sleep) lets go of what it held (order 87, G17): a walk or a ski pole held as it went would go
+        // on by itself. Nothing happens on a page that never had one.
+        for (const a of Object.keys(padHeld) as Action[]) if (padHeld[a]) (input.hold(a, false), (padHeld[a] = false));
+        return;
+      }
       const axis = pad.axes[0] ?? 0;
       const axisY = pad.axes[1] ?? 0;
       const now: Partial<Record<Action, boolean>> = {
