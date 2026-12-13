@@ -39,6 +39,8 @@ export interface BarState {
   lives?: number;
   /** In the mound inside the page (order 62): its level's name and number; the clock and the curses as shown (at their widest by default). */
   maze?: { name: string; level: number; clock?: string; curses?: string };
+  /** The line map folded as in a level (order 85: on a phone, but under the opening card): no name, no links. */
+  folded?: boolean;
 }
 
 /** A target in the bar: its name and its box as the browser hits it, CSS px from the screen's top left (x0, y0, x1, y1). */
@@ -70,6 +72,8 @@ export interface Bar {
    * places (`position: relative`, for their ticks) after the site's links and over the sound (a static button) in its paint.
    */
   over: Target[];
+  /** The targets hit as the disc they are (the kit's round `.tool`; none since order 85 made this page's square, so all of it answers). */
+  discs: string[];
 }
 
 interface Rule {
@@ -114,9 +118,10 @@ export function parseRules(css: string): Rule[] {
 
 /**
  * A length as written, in CSS px, with the safe area's insets (`var(--safe-*, env(safe-area-inset-*))`, as every stylesheet here reads
- * them) put in: px and em (16 px), `calc`, `min`, `max`, `+`, `-`, and since order 65 `*` and `/`. Anything else is an error, not a guess.
+ * them) put in: px and em (16 px, or the `em` given), `calc`, `min`, `max`, `+`, `-`, and since order 65 `*` and `/`. Anything else is an error, not a guess.
  */
-export function lengthOf(v: string, safe: Insets = { top: 0, right: 0, bottom: 0, left: 0 }): number {
+/** `em`: the element's font size (16, the page's; a card's is 14, the kit's `.card`, read by `cardModel` since order 85). */
+export function lengthOf(v: string, safe: Insets = { top: 0, right: 0, bottom: 0, left: 0 }, em = 16): number {
   const text = v.replace(/var\(--safe-(top|right|bottom|left),\s*env\(safe-area-inset-\1\)\)/g, (_, side: keyof Insets) => `${safe[side]}px`).trim();
   let i = 0;
   const fail = (): never => {
@@ -146,7 +151,7 @@ export function lengthOf(v: string, safe: Insets = { top: 0, right: 0, bottom: 0
     const m = /^(-?[\d.]+)(px|em)?/.exec(text.slice(i));
     if (!m) fail();
     i += m![0].length;
-    return Number(m![1]) * (m![2] === "em" ? 16 : 1);
+    return Number(m![1]) * (m![2] === "em" ? em : 1);
   };
   // A product (since order 65, for the opening card's width on a short screen: `2 * max(...)`); a number alone is a factor.
   const product = (): number => {
@@ -242,14 +247,18 @@ export function barModel(styles: string, chrome: string) {
     const border = px(decl(null, ".bar", "border-bottom").split(/\s+/)[0]);
     const room = w - Math.max(10, safe.left) - Math.max(10, safe.right);
     const barGap = gap(decl(PHONE, "body.touch .bar", "gap"));
-    // The sound: a 56 px target, its look at its top, taking `height + margins` of its row.
+    // The button at the run's end: a 56 px target, its look at its top, taking `height + margins` of its row. In a level the pause, the
+    // sound gone from the bar (order 85: it is on the pause's card); on the map and in the mound the sound, no pause.
     const tool = px(decl(PHONE, "body.touch .tool", "width"));
     const [mt, , mb] = decl(PHONE, "body.touch .tool", "margin").split(/\s+/).map(px);
     const toolH = px(decl(PHONE, "body.touch .tool", "height"));
     const toolFlow = toolH + mt + mb;
-    // The sound's right margin: none, so its target ends at the bar's padding (a planted fault's pushes it on, `PLANT=push`).
-    if (decl(PHONE, "body.touch #mute", "margin-left") !== "auto") throw new Error("the bar's model knows the sound as pushed to its row's end (margin-left: auto)");
-    const toolRight = lengthOf(maybe(PHONE, "body.touch #mute", "margin-right") ?? "0", safe);
+    const end = st.playing && !st.maze ? { name: "pause", id: "#pause", gone: "body.touch.playing #mute" } : { name: "sound", id: "#mute", gone: "body.touch:not(.playing) #pause" };
+    if (decl(PHONE, end.gone, "display") !== "none") throw new Error(`the bar's model knows ${end.gone} as hidden (order 85: one button at the run's end)`);
+    // Its right margin: none, so its target ends at the bar's padding (a planted fault's pushes it on, `PLANT=push`).
+    if (decl(PHONE, `body.touch ${end.id}`, "margin-left") !== "auto") throw new Error(`the bar's model knows the ${end.name} as pushed to its row's end (margin-left: auto)`);
+    const toolRight = lengthOf(maybe(PHONE, `body.touch ${end.id}`, "margin-right") ?? "0", safe);
+    const discs = (maybe(PHONE, "body.touch .tool", "border-radius") ?? decl(null, ".tool", "border-radius")) === "0" ? [] : [end.name];
     const padL = Math.max(10, safe.left);
     const padR = Math.max(10, safe.right);
 
@@ -285,12 +294,14 @@ export function barModel(styles: string, chrome: string) {
     // The clock: its words or its least width (4.6 em, or none from 760 px).
     const clock = Math.max(w >= 760 ? 0 : px(decl(null, ".clock", "min-width")), digits("88:88.8"));
     // The hearts (three, a gap of 2) and the lives (a helmet, a gap of 2, two digits at most), the hearts not on the map.
-    const heart = px(decl(null, ".hearts svg", "width"));
-    const helmet = px(decl(null, ".lives svg", "width"));
+    // At three CSS px an art pixel since order 85, at two on a small phone on its side in a level (no room for three there).
+    const small = (sel: string, base: string) => px((short && st.playing ? maybe(SIDE_SHORT, `body.touch.playing ${sel}`, "width") : undefined) ?? decl(null, base, "width"));
+    const heart = small(".hearts svg", ".hearts svg");
+    const helmet = small(".lives svg", ".lives svg");
     const inner = px(decl(null, ".hearts", "gap"));
     const lives = helmet + inner + digits(String(st.lives ?? 99));
     const life = st.playing ? 3 * heart + 2 * inner + px(decl(null, ".life", "gap")) + lives : lives;
-    const coin = px(decl(null, ".coins i", "width")) + px(decl(null, ".coins", "gap")) + digits("88/88");
+    const coin = small(".coins i", ".coins i") + px(decl(null, ".coins", "gap")) + digits("88/88");
     const goldW = px(decl(null, ".goldcount i", "width")) + px(decl(null, ".goldcount", "gap")) + digits("88");
     // What the run holds besides the runes: in a level the clock, the hearts and lives, the skilling; on the map the lives and the gold.
     const rest = (st.playing ? [{ what: "clock", w: clock, h: LINE }, { what: "lives", w: life, h: LINE }] : [{ what: "lives", w: life, h: LINE }])
@@ -314,11 +325,11 @@ export function barModel(styles: string, chrome: string) {
     const row = (what: string, wide: number, high: number, inRoom = room) => rows.push({ what, wide, room: inRoom, high });
     const targets: Target[] = [];
     let stack: number[] = [];
-    /** The sound at its row's end (`margin-left: auto`): its flow box ends at the bar's padding, or past it where the row is wider. */
+    /** The sound or the pause at its row's end (`margin-left: auto`): its flow box ends at the bar's padding, or past it where the row is wider. */
     const sound = (rowTop: number, rowH: number, before: number) => {
       const x1 = Math.max(w - padR, padL + before + tool) - toolRight;
       const y0 = rowTop + (rowH - toolFlow) / 2 + mt;
-      targets.push({ name: "sound", box: [x1 - tool, y0, x1, y0 + toolH] });
+      targets.push({ name: end.name, box: [x1 - tool, y0, x1, y0 + toolH] });
     };
     /** The site's links in a row from `x0`, each a target `linkH` tall from `mTop` over its flow box. */
     const linkRow = (x0: number, rowTop: number, rowH: number, mTop: number, flowH: number) => {
@@ -373,7 +384,9 @@ export function barModel(styles: string, chrome: string) {
       targets.push({ name: "level", box: [Math.min(lx, lx + pl), Math.min(ly, ly + pt), Math.max(lx + lvlW, lx + pl + pw), Math.max(ly + lvlH, ly + pt + ph)] });
       sound(top, runH, hudW + runCol);
       stack = [runH];
-    } else if (st.playing) {
+    } else if (st.playing || st.folded) {
+      // In a level, and since order 85 the map folded as a level is (the lives, the gold and the sound where the clock, the hearts, the
+      // skilling and the pause are in a level).
       if (upright) {
         // Two rows: the runes, then the rest with the sound at its end; an empty line between (the run's break) gives two gaps.
         row(runes.map((r) => r.what).join(" "), sum(runes, runGap.col), slot.h);
@@ -391,9 +404,10 @@ export function barModel(styles: string, chrome: string) {
       // The map under 390 px (order 61): the name with the lives, the gold and the sound; the runes (8 px lower since order 62, clear of
       // the sound's target); the links two by two. The links start where their targets keep 8 px from the sound's (`margin-top`).
       const UNDER = "(max-width: 389px)";
-      const runeRow = Math.max(slot.h, px(decl(UNDER, "body.touch.on-map .run > .runes", "min-height")));
-      const runesDown = lengthOf(maybe(UNDER, "body.touch.on-map .run > .runes", "margin-top") ?? "0");
-      const appsDown = px(decl(UNDER, "body.touch.on-map .apps", "margin-top"));
+      const MAP = "body.touch.on-map:has(.card.story)";
+      const runeRow = Math.max(slot.h, px(decl(UNDER, `${MAP} .run > .runes`, "min-height")));
+      const runesDown = lengthOf(maybe(UNDER, `${MAP} .run > .runes`, "margin-top") ?? "0");
+      const appsDown = px(decl(UNDER, `${MAP} .apps`, "margin-top"));
       const cell = (room - linkGap.col) / 2;
       row(["name", ...rest.map((r) => r.what), "sound"].join(" "), sum([name, ...rest, { w: tool }], barGap.col), Math.max(LINE, toolFlow));
       row(runes.map((r) => r.what).join(" "), sum(runes, runGap.col), runeRow);
@@ -456,7 +470,7 @@ export function barModel(styles: string, chrome: string) {
     const wraps = rows.filter((r) => r.wide > r.room + 0.5).map((r) => `${r.what}: ${Math.round(r.wide)} px in ${Math.round(r.room)}`);
     const height = top + stack.reduce((a, b) => a + b, 0) + bottom + border;
     const r1 = (v: number) => Math.round(v * 10) / 10;
-    return { height: r1(height), rows, wraps, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })), over: slots.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })) };
+    return { height: r1(height), rows, wraps, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })), over: slots.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })), discs };
   };
 }
 
@@ -588,13 +602,16 @@ export function mazeBarModel(styles: string, chrome: string) {
     const height = top + stack.reduce((a, b) => a + b, 0) + pb + border;
     const r1 = (v: number) => Math.round(v * 10) / 10;
     const wrapsOut = rows.filter((r) => r.wide > r.room + 0.5).map((r) => `${r.what}: ${Math.round(r.wide)} px in ${Math.round(r.room)}`);
-    return { height: r1(height), rows, wraps: wrapsOut, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })), over: [] };
+    return { height: r1(height), rows, wraps: wrapsOut, targets: targets.map((t) => ({ name: t.name, box: t.box.map(r1) as Target["box"] })), over: [], discs: ["sound"] };
   };
 }
 
-/** A card over the page (order 65): a level's end and the endings and Game over (`#finish`), or the opening card (`.card.story`), and its buttons' words. */
+/**
+ * A card over the page (order 65): a level's end and the endings and Game over (`#finish`), the pause (`#finish.paused`, order 85: upright
+ * its buttons a column as wide as the card), or the opening card (`.card.story`), and its buttons' words.
+ */
 export interface CardState {
-  kind: "finish" | "story";
+  kind: "finish" | "paused" | "story";
   buttons: readonly string[];
 }
 
@@ -629,17 +646,24 @@ export function cardModel(styles: string, chrome: string) {
     if (v === undefined) throw new Error(`the card's model reads ${selector} { ${prop} }${media ? ` in @media ${media}` : ""}, which the stylesheets no longer have`);
     return v;
   };
+  // A card's em is its own font size (the kit's `.card`, 14 px; order 85: the model had read 16, so `36em` was 576 px, not 504).
+  const em = lengthOf(decl(null, ".card", "font-size"));
   /** A length with the bar's foot and percentages of `of` put in. */
-  const len = (v: string, safe: Insets, bar: number, of: number) => lengthOf(v.replace(/var\(--bar,\s*0px\)/g, `${bar}px`).replace(/(-?[\d.]+)%/g, (_, n: string) => `${(Number(n) * of) / 100}px`), safe);
+  const len = (v: string, safe: Insets, bar: number, of: number) => lengthOf(v.replace(/var\(--bar,\s*0px\)/g, `${bar}px`).replace(/(-?[\d.]+)%/g, (_, n: string) => `${(Number(n) * of) / 100}px`), safe, em);
   return function layout(w: number, h: number, safe: Insets, bar: number, card: CardState): CardLayout {
     const top = len(decl(null, "body.touch .card", "top"), safe, bar, h);
     const foot = top + len(decl(null, "body.touch .card", "max-height"), safe, bar, h);
     const pad = sidesOf(decl(null, ".card", "padding"), safe);
-    // How wide it may be: a level's card as wide as its lines up to its `max-width`; the opening card its `width` (wider on a short screen).
+    // How wide it may be: a level's card as wide as its lines up to its `max-width`; the opening card its `width` (wider on a short screen);
+    // the pause upright its `width`, its buttons a column (order 85), and otherwise as wide as its row up to its own `max-width`.
+    const PORTRAIT = "(orientation: portrait)";
+    const stacked = card.kind === "paused" && h > w && decl(PORTRAIT, "#finish.paused .actions", "flex-direction") === "column";
     const width =
       card.kind === "finish"
         ? len(decl(null, "#finish", "max-width"), safe, bar, w)
-        : len(h <= 500 ? decl("(max-height: 500px)", ".card.story", "width") : decl(null, ".card.story", "width"), safe, bar, w);
+        : card.kind === "paused"
+          ? len(stacked ? decl(PORTRAIT, "#finish.paused", "width") : decl(null, "#finish.paused", "max-width"), safe, bar, w)
+          : len(h <= 500 ? decl("(max-height: 500px)", ".card.story", "width") : decl(null, ".card.story", "width"), safe, bar, w);
     const inside = width - pad[1] - pad[3];
     const minW = lengthOf(decl(null, "body.touch .card .actions button", "min-width"));
     const minH = lengthOf(decl(null, "body.touch .card .actions button", "min-height"));
@@ -647,13 +671,13 @@ export function cardModel(styles: string, chrome: string) {
     const border = lengthOf(decl(null, ".card .actions button", "border").split(/\s+/)[0]);
     const font = lengthOf(/(\d+)px/.exec(decl(null, ".card .actions button", "font"))![0]);
     const gap = lengthOf(decl(null, ".card .actions", "gap"));
-    const sized = card.buttons.map((t) => ({ t, w: Math.max(minW, widest(t, font) + bpL + bpR + 2 * border) }));
+    const sized = card.buttons.map((t) => ({ t, w: stacked ? inside : Math.max(minW, widest(t, font) + bpL + bpR + 2 * border) }));
     const wider = sized.filter((b) => b.w > inside + 0.5).map((b) => `"${b.t}" ${Math.round(b.w)} px in ${Math.round(inside)}`);
     // Rows as the flex row wraps them, each centred on the screen's middle; the last row at the card's foot, the others over it.
     const rows: (typeof sized)[] = [];
     for (const b of sized) {
       const last = rows[rows.length - 1];
-      if (last && last.reduce((a, x) => a + x.w + gap, 0) + b.w <= inside + 0.5) last.push(b);
+      if (last && !stacked && last.reduce((a, x) => a + x.w + gap, 0) + b.w <= inside + 0.5) last.push(b);
       else rows.push([b]);
     }
     const buttons: Target[] = [];

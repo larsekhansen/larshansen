@@ -22,19 +22,19 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 14 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
 | 15 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
-| 17 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
-| 18 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 19 | I2 Menus, screens & flow | 2 | 4 | 3 | medium | 2 |
-| 20 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 21 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 22 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 23 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 24 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 25 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 26 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 27 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 28 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 29 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 17 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 18 | I1 HUD, text & legibility | 2 | 4 | 3 | medium | 2 |
+| 19 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 20 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 21 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 22 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 23 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 24 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 25 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 26 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 27 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 28 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 29 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
 | 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 32 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
@@ -556,7 +556,9 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G72** (A3.6; impact 1, effort S): The iPhone silent switch mutes the game with no message.
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
-## I1 HUD, text & legibility: 2.5 of 5 (target 4, weight 2, confidence medium)
+## I1 HUD, text & legibility: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 85 (the lead, 13 December 2026): 2.5 to 3.** Since order 85 (ADR 0067): the bar over the game and every card of the viking page are drawn in the art's hand, a night-blue board with pixel edges, pixel hearts, runes and icons, at whole device pixels; on a phone the site's header stays folded on the map too and shows only over a card. The hearts are 21 x 21 CSS px (14 x 12 before). Every text and plate pair in the bar and the cards is 4.5 to 1 or more (the lowest 6.1), held by a test; every word there is 13 px or more but the site's links on a phone (11, named in the test). Not more: the touch pad, the title plate and the maze's cards are still in the web's smooth style, and nobody has judged it on a phone.
 
 Red team: uphold (2.5 to 2.5). Web-style header, plates and help line beside pixel art are plain in every desktop shot; HUD folds to the run on phones.
 
@@ -573,7 +575,9 @@ Red team: uphold (2.5 to 2.5). Web-style header, plates and help line beside pix
 - **G75** (I1.5; impact 1, effort S): Text contrast on its plates is never measured; some text is 11 CSS px.
 - **G76** (I1.1; impact 2, effort S): Whether hearts read in a glance on a phone is unjudged; they are a few pixels in the bar.
 
-## I2 Menus, screens & flow: 3 of 5 (target 4, weight 2, confidence medium)
+## I2 Menus, screens & flow: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 85 (the lead, 13 December 2026): 3 to 3.5.** Since order 85: a pause on touch, a 56 x 56 button where the restart was, so every device pauses by one input; Start again moved into the pause card, so a stray tap no longer restarts a run (R still does at once); play resumes only on a press, after a third of a second with the world held still. The map's bar is folded on a phone (183 to 85 px on a 360 x 640 screen, 28.6 to 13.3 %), and every station's target is 80 x 96.7 CSS px. Not more: whether a banner or the shade pauses on a real phone is unknown, and the beat is unjudged.
 
 **Moved after order 78 (the lead, 11 December 2026): 2.5 to 3.** A pause: Esc or P, and automatically when the page is hidden or loses focus; a card in both languages with Resume and To the map; sound held (order 78). No pause button on touch (no room in the bar), so a phone pauses only by leaving.
 

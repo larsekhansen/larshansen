@@ -96,7 +96,8 @@ const notches = (w: number, h: number): [string, Insets][] =>
  * row (69; since order 62 the run's on top). Under the notch.
  */
 const barLayout = barModel(readFileSync(new URL("../styles.css", import.meta.url), "utf8"), readFileSync(new URL("../../../../packages/pixelkit/src/chrome.css", import.meta.url), "utf8"));
-const mapBar = (w: number, h: number, safe: Insets, lineTwo: boolean) => barLayout(w, h, safe, { playing: false, sixteen: lineTwo }).height;
+/** The map's bar as a player meets it walking the line: folded as in a level since order 85 (the links whole only under the opening card). */
+const mapBar = (w: number, h: number, safe: Insets, lineTwo: boolean) => barLayout(w, h, safe, { playing: false, sixteen: lineTwo, folded: true }).height;
 /**
  * The map's bar as the browser measured it (orders 61 and 62, `tools/words.ts --what=bars`; a visit's three lives), without a notch and
  * with one both sides: upright under 390 px 183 (175 before order 62); from 390 px 140.3, 134.3 with line 2's runes; on its side 69
@@ -105,8 +106,30 @@ const mapBar = (w: number, h: number, safe: Insets, lineTwo: boolean) => barLayo
 const HELD_MAP_BAR = (w: number, h: number, safe: Insets, lineTwo: boolean, gold: boolean) =>
   safe.top + (h > w ? (w < 390 ? 183 : lineTwo ? 134.3 : 140.3) : w < 760 || (gold && safe.left > 0 && safe.right > 0) ? 69 : 39);
 
-describe("the line map's bar (order 61)", () => {
-  test("at the four phone sizes, line 2 open or not, gold found or not: as tall as the browser measured it, and no row wider than its room at two-digit lives", () => {
+/**
+ * The map's bar folded (order 85, G78: it took 183 px of 640 at 360 x 640, 28 %): as tall as in a level, upright 85 (79 with line 2's
+ * runes), on its side 39, under the notch. Measured in the browser (`tools/words.ts --what=bars`, `apps/viking/tools/review/o85/after.md`).
+ */
+const HELD_FOLDED = (w: number, h: number, safe: Insets, lineTwo: boolean) => safe.top + (h > w ? (lineTwo ? 79 : 85) : 39);
+
+describe("the line map's bar (order 61), folded as in a level since order 85", () => {
+  test("at the four phone sizes, line 2 open or not, gold found or not: folded, as tall as in a level, its rows in their room at two-digit lives", () => {
+    const bad: string[] = [];
+    for (const [w, h] of PHONES)
+      for (const [notch, safe] of notches(w, h))
+        for (const lineTwo of [false, true])
+          for (const gold of [false, true]) {
+            const what = `${w} x ${h}, ${notch}${lineTwo ? ", line 2 open" : ""}${gold ? ", gold" : ""}`;
+            const b = barLayout(w, h, safe, { playing: false, sixteen: lineTwo, gold, folded: true });
+            for (const r of b.wraps) bad.push(`${what}: a row wider than its room (${r})`);
+            if (Math.abs(b.height - HELD_FOLDED(w, h, safe, lineTwo)) > 0.05) bad.push(`${what}: the bar ${b.height} px, held at ${HELD_FOLDED(w, h, safe, lineTwo)}`);
+            // A fifth of the screen at most (order 85: 28 % before at 360 x 640).
+            if (b.height - safe.top > 0.2 * h) bad.push(`${what}: the bar ${Math.round(((b.height - safe.top) / h) * 100)} % of the screen`);
+          }
+    expect(bad).toEqual([]);
+  });
+
+  test("under the opening card, the links whole, at the four phone sizes, line 2 open or not, gold found or not: as tall as the browser measured it, and no row wider than its room at two-digit lives", () => {
     const bad: string[] = [];
     for (const [w, h] of PHONES)
       for (const [notch, safe] of notches(w, h))

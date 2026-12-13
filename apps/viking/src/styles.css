@@ -7,7 +7,8 @@ body {
 /*
  * The header bar is the kit's, but not see-through here: over a night sky or a level's dark (the
  * forest in Nordmarka, the lane in Nabolaget) the front page's frosted bar shows the dark through
- * and turns grey. In the game it is the bar's own cream in every level and every sky.
+ * and turns grey. In the game it is the bar's own cream in every level and every sky (since order 85 the board's night-blue: the
+ * section at the end of this file).
  */
 .bar {
   background: rgb(255, 252, 246);
@@ -17,7 +18,8 @@ body {
  * The run, in the header bar: the rune slots, the clock, and two small buttons (their base is in the kit).
  * A rune he has is a solid gold tile with the rune dark on it and a tick at its corner; one he has not is
  * an empty slot, a faint dashed outline with the rune barely there: so they can be counted at a glance,
- * and without telling gold from grey. The level he is in is ringed. (Order 18.)
+ * and without telling gold from grey. The level he is in is ringed. (Order 18; since order 85 the empty slot a well in the board,
+ * the rune in pixels: the section at the end of this file.)
  */
 .runes {
   display: flex;
@@ -47,14 +49,13 @@ body {
   background: transparent;
 }
 
+/* Each rune in pixels since order 85 (`barRunes`, with feel's file): a path of cells, 7 by 11, two CSS pixels a cell where the slot holds
+   it and one where it does not (the narrow slots of all sixteen), so every cell is whole device pixels at a ratio of 1, 2 or 3. */
 .runes svg {
   width: 14px;
-  height: 20px;
-  fill: none;
-  stroke: rgba(31, 26, 23, 0.14);
-  stroke-width: 1.6;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  height: 22px;
+  fill: #454a66;
+  shape-rendering: crispEdges;
   overflow: visible;
 }
 
@@ -65,8 +66,7 @@ body {
 }
 
 .runes li.lit svg {
-  stroke: var(--ink);
-  stroke-width: 2.2;
+  fill: var(--ink);
 }
 
 /* The tick: a dark disc with a pale check, over the tile's top right corner. */
@@ -111,8 +111,8 @@ body {
 }
 
 .run.sixteen .runes svg {
-  width: 11px;
-  height: 17px;
+  width: 14px;
+  height: 22px;
 }
 
 .run.sixteen .runes li.lit::after {
@@ -122,8 +122,16 @@ body {
   height: 10px;
 }
 
-/* With sixteen of the larger slots the bar's one row has no room for the best time below 1400 px: it is on the card. */
+/* With sixteen of the larger slots the bar's one row has no room for the best time below 1400 px: it is on the card. Since order 85
+   with ten too (the larger hearts; at 1280 x 800 with the best time and gold the sound already stood about 5 px past the screen's edge). */
 @media (max-width: 1399px) {
+  .run .clock small {
+    display: none;
+  }
+}
+
+/* With sixteen, below 1500 px (order 85: at 1400 the sound stood off the edge with the larger hearts). */
+@media (max-width: 1499px) {
   .run.sixteen .clock small {
     display: none;
   }
@@ -137,8 +145,8 @@ body {
   }
 
   .runes svg {
-    width: 11px;
-    height: 16px;
+    width: 14px;
+    height: 22px;
   }
 
   .run.sixteen .runes li {
@@ -148,8 +156,8 @@ body {
   }
 
   .run.sixteen .runes svg {
-    width: 8px;
-    height: 13px;
+    width: 7px;
+    height: 11px;
   }
 
   .run.sixteen .runes li.lit::after {
@@ -204,8 +212,8 @@ body {
   }
 
   .runes svg {
-    width: 15px;
-    height: 21px;
+    width: 14px;
+    height: 22px;
   }
 
   .run.sixteen .runes li {
@@ -214,8 +222,8 @@ body {
   }
 
   .run.sixteen .runes svg {
-    width: 10px;
-    height: 16px;
+    width: 14px;
+    height: 22px;
   }
 
   .clock {
@@ -227,6 +235,8 @@ body {
   }
 }
 
+/* At least as wide as its widest time ("88:88.8" in the widest font it is seen in, 68 px), so the row never moves as it runs: 4.3 em since
+   order 85 (4.6 before), the room the larger hearts took. */
 .clock {
   display: flex;
   align-items: baseline;
@@ -234,12 +244,12 @@ body {
   margin: 0;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  min-width: 4.6em;
+  min-width: 4.3em;
 }
 
 .clock small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -269,8 +279,7 @@ body {
 }
 
 .in-maze .runes,
-.in-maze .clock,
-.in-maze #restart {
+.in-maze .clock {
   display: none;
 }
 
@@ -286,7 +295,7 @@ body {
 }
 
 .mazehud #mz-best {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .mazehud #mz-best:empty {
@@ -544,9 +553,8 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='4' y='0' width='4' height='1' fill='%23dbb775'/%3E%3Crect x='2' y='1' width='2' height='1' fill='%23dbb775'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23c8902a'/%3E%3Crect x='5' y='1' width='2' height='1' fill='%23dbb775'/%3E%3Crect x='7' y='1' width='1' height='1' fill='%23c8902a'/%3E%3Crect x='8' y='1' width='1' height='1' fill='%23dbb775'/%3E%3Crect x='9' y='1' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='1' y='2' width='5' height='1' fill='%23dbb775'/%3E%3Crect x='6' y='2' width='2' height='1' fill='%23c8902a'/%3E%3Crect x='8' y='2' width='1' height='1' fill='%23dbb775'/%3E%3Crect x='9' y='2' width='2' height='1' fill='%238a5f14'/%3E%3Crect x='1' y='3' width='4' height='1' fill='%23dbb775'/%3E%3Crect x='5' y='3' width='2' height='1' fill='%238a5f14'/%3E%3Crect x='7' y='3' width='2' height='1' fill='%23c8902a'/%3E%3Crect x='9' y='3' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='10' y='3' width='1' height='1' fill='%23614315'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%23dbb775'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23c8902a'/%3E%3Crect x='2' y='4' width='2' height='1' fill='%23dbb775'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='5' y='4' width='2' height='1' fill='%23c8902a'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='8' y='4' width='1' height='1' fill='%23dbb775'/%3E%3Crect x='9' y='4' width='2' height='1' fill='%23c8902a'/%3E%3Crect x='11' y='4' width='1' height='1' fill='%23614315'/%3E%3Crect x='0' y='5' width='3' height='1' fill='%23dbb775'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23c8902a'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23dbb775'/%3E%3Crect x='6' y='5' width='4' height='1' fill='%23c8902a'/%3E%3Crect x='10' y='5' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='11' y='5' width='1' height='1' fill='%23614315'/%3E%3Crect x='0' y='6' width='2' height='1' fill='%23dbb775'/%3E%3Crect x='2' y='6' width='3' height='1' fill='%23c8902a'/%3E%3Crect x='5' y='6' width='2' height='1' fill='%238a5f14'/%3E%3Crect x='7' y='6' width='3' height='1' fill='%23c8902a'/%3E%3Crect x='10' y='6' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='11' y='6' width='1' height='1' fill='%23614315'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%23dbb775'/%3E%3Crect x='1' y='7' width='6' height='1' fill='%23c8902a'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='8' y='7' width='3' height='1' fill='%23c8902a'/%3E%3Crect x='11' y='7' width='1' height='1' fill='%23614315'/%3E%3Crect x='1' y='8' width='2' height='1' fill='%23dbb775'/%3E%3Crect x='3' y='8' width='1' height='1' fill='%23c8902a'/%3E%3Crect x='4' y='8' width='3' height='1' fill='%238a5f14'/%3E%3Crect x='7' y='8' width='2' height='1' fill='%23c8902a'/%3E%3Crect x='9' y='8' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='10' y='8' width='1' height='1' fill='%23614315'/%3E%3Crect x='1' y='9' width='3' height='1' fill='%238a5f14'/%3E%3Crect x='4' y='9' width='4' height='1' fill='%23c8902a'/%3E%3Crect x='8' y='9' width='2' height='1' fill='%238a5f14'/%3E%3Crect x='10' y='9' width='1' height='1' fill='%23614315'/%3E%3Crect x='2' y='10' width='1' height='1' fill='%238a5f14'/%3E%3Crect x='3' y='10' width='1' height='1' fill='%23614315'/%3E%3Crect x='4' y='10' width='1' height='1' fill='%23c8902a'/%3E%3Crect x='5' y='10' width='2' height='1' fill='%238a5f14'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%23c8902a'/%3E%3Crect x='8' y='10' width='2' height='1' fill='%23614315'/%3E%3Crect x='4' y='11' width='4' height='1' fill='%23614315'/%3E%3C/svg%3E") center / 100% no-repeat;
 }
 
-/* On the line map there is no clock to run, and no level to start again. */
-.on-map .clock,
-.on-map #restart {
+/* On the line map there is no clock to run. */
+.on-map .clock {
   display: none;
 }
 
@@ -567,9 +575,10 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
   gap: 2px;
 }
 
+/* Three CSS pixels to an art pixel since order 85 (G76): 21 x 21 (14 x 12 before, squashed), whole device pixels at a ratio of 1, 2 or 3. */
 .hearts svg {
-  width: 14px;
-  height: 12px;
+  width: 21px;
+  height: 21px;
   shape-rendering: crispEdges;
 }
 
@@ -580,8 +589,8 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
 }
 
 .lives svg {
-  width: 13px;
-  height: 12px;
+  width: 21px;
+  height: 18px;
   shape-rendering: crispEdges;
 }
 
@@ -726,10 +735,6 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
   to {
     transform: scaleX(1);
   }
-}
-
-.cleared #restart {
-  display: none;
 }
 
 /*
@@ -985,11 +990,11 @@ body.touch.playing .stage {
 
 /*
  * The bar on a phone (a touch screen under 1024 x 600; order 21, ADR 0043). While a level is on it is the run
- * alone, the runes, the clock, the hearts, the lives, the skilling and the sound: the name, the site's links,
- * the gold count and the restart fold away (the Game over card starts a level again). On the map and on a card
- * the links are whole again. Upright it is two rows in a level (the runes, then the rest); on its side one
- * thin row. Every button in it is a 56 x 56 target whose look (a disc, a pill) is at its top, and what of it
- * reaches below the bar lies over the picture, see-through.
+ * alone, the runes, the clock, the hearts, the lives, the skilling and the pause (the sound until order 85, which
+ * put the sound on the pause's card): the name, the site's links and the gold count fold away. On the map and on a
+ * card the links are whole again. Upright it is two rows in a level (the runes, then the rest); on its side one
+ * thin row. Every button in it is a 56 x 56 target whose look (a plate since order 85, a disc or a pill before) is
+ * at its top, and what of it reaches below the bar lies over the picture, see-through.
  */
 @media (max-width: 1023px), (max-height: 599px) {
   body.touch .bar {
@@ -997,7 +1002,6 @@ body.touch.playing .stage {
     padding: calc(4px + var(--safe-top, env(safe-area-inset-top))) max(10px, var(--safe-right, env(safe-area-inset-right))) 4px max(10px, var(--safe-left, env(safe-area-inset-left)));
   }
 
-  body.touch #restart,
   body.touch.playing .me,
   body.touch.playing .apps,
   body.touch.playing .goldcount {
@@ -1126,8 +1130,8 @@ body.touch.playing .stage {
   }
 
   body.touch .runes svg {
-    width: 11px;
-    height: 16px;
+    width: 14px;
+    height: 22px;
   }
 
   body.touch .run.sixteen .runes li {
@@ -1136,8 +1140,8 @@ body.touch.playing .stage {
   }
 
   body.touch .run.sixteen .runes svg {
-    width: 9px;
-    height: 14px;
+    width: 7px;
+    height: 11px;
   }
 
   body.touch .apps a {
@@ -1162,8 +1166,8 @@ body.touch.playing .stage {
   }
 
   body.touch:not(.playing) .run.sixteen .runes svg {
-    width: 8px;
-    height: 12px;
+    width: 7px;
+    height: 11px;
   }
 }
 
@@ -1212,30 +1216,30 @@ body.touch.playing .stage {
  * the gold and the sound go up beside the name, the runes under them, the links under the runes: four rows, 175 px (222 with a
  * notch). The links' targets keep 8 px from the sound's (the 2 px over the links) and reach 9 px under the bar, over the picture, as
  * the sound's do. Only on the map: on a card the run's row (the clock, the hearts, the lives, the skilling) has no room beside the
- * name. To undo, take this out.
+ * name. Since order 85 only under the opening card: elsewhere on the map the bar is folded as in a level. To undo, take this out.
  */
 @media (max-width: 389px) {
-  body.touch.on-map .run {
+  body.touch.on-map:has(.card.story) .run {
     display: contents;
   }
 
-  body.touch.on-map .run::before {
+  body.touch.on-map:has(.card.story) .run::before {
     display: none;
   }
 
-  body.touch.on-map .run > * {
+  body.touch.on-map:has(.card.story) .run > * {
     order: 1;
   }
 
-  body.touch.on-map .life {
+  body.touch.on-map:has(.card.story) .life {
     margin-left: auto;
   }
 
-  body.touch.on-map #mute {
+  body.touch.on-map:has(.card.story) #mute {
     margin-left: 0;
   }
 
-  body.touch.on-map .run > .runes {
+  body.touch.on-map:has(.card.story) .run > .runes {
     order: 2;
     min-height: 34px;
     align-items: center;
@@ -1244,11 +1248,11 @@ body.touch.playing .stage {
   /* Order 62: the rune slots lay over the sound's target (it answered 36 px tall over the ninth and tenth, where it is 56): the runes'
      row 8 px lower, so the sound answers 44 px or more across its middle, and the links with it (175 to 183 px, 222 to 230 with a
      notch). To undo, take this out. */
-  body.touch.on-map .run > .runes {
+  body.touch.on-map:has(.card.story) .run > .runes {
     margin-top: 8px;
   }
 
-  body.touch.on-map .apps {
+  body.touch.on-map:has(.card.story) .apps {
     order: 3;
     margin-top: 2px;
   }
@@ -1303,4 +1307,362 @@ body.touch.playing .stage {
 body:not(.on-map) .feel,
 .stage:has(> .card:not([hidden])) .feel {
   display: none;
+}
+
+/*
+ * Order 85 (ADR 0067): the bar, its buttons and the game's cards in the game's own hand. The bar was the site's cream strip with web
+ * words, round pills and smooth stroked icons over a world drawn per pixel (G74); now it is a board of the game's own, the night-blue
+ * of the plates the game draws its place names and bosses' names on, its edges in pixels (an ink line along its foot, a shade inside
+ * it, a lit line along its top, a hard shadow under it), and on it the runes in pixels in square slots (a well when empty, a gold tile
+ * when lit), the waffle hearts at three CSS pixels an art pixel, the counts in the cards' cream, and square buttons with pixel icons
+ * (the pause, the sound) lit from the top left as the game lights everything. Nothing in it moves or changes size but the hearts, the
+ * helmet, the skilling and the bracteate (larger) and the glyphs (in pixels): the rows are as tall as before (`render/barmodel.ts`).
+ * The cards (a level's end, the endings, Game over, the pause, a broken step, the loading board, the opening card) are boards of the
+ * same hand with the same buttons: a plate for each, the main one in cream. The maze's own cards in this page keep their cream (its
+ * own hand, order 57). The front page's bar is the kit's and is untouched. To undo, take this section out (and the sizes it names).
+ */
+:root {
+  --board: #1d2030;
+  --board-lit: #3a3f58;
+  --board-dark: #0c0d14;
+  --board-shade: #14161f;
+  --plate: #2a2e43;
+  --cream: #fffcf6;
+  --dim: #bdb8cc;
+}
+
+.bar {
+  border-bottom: 1px solid var(--board-dark);
+  background: var(--board);
+  box-shadow: inset 0 1px 0 var(--board-lit), inset 0 -2px 0 var(--board-shade), 0 2px 0 rgba(12, 13, 20, 0.3);
+  color: var(--cream);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The site's links and the mound's way out: plates, square, lit from the top left. */
+.apps a,
+.apps li > span,
+.mazehud .back {
+  border: 1px solid var(--board-dark);
+  border-radius: 0;
+  background: var(--plate);
+  box-shadow: inset 1px 1px 0 var(--board-lit), inset -1px -1px 0 var(--board-shade);
+  color: var(--cream);
+}
+
+.apps a:hover,
+.apps a:focus-visible,
+.apps .here,
+.mazehud .back:hover,
+.mazehud .back:focus-visible {
+  border-color: var(--cream);
+  color: var(--cream);
+}
+
+.clock small,
+.mazehud #mz-level,
+.mazehud #mz-deaths,
+.mazehud #mz-best {
+  color: var(--dim);
+}
+
+.mazehud button.lvl:hover,
+.mazehud button.lvl:focus-visible {
+  color: #ffd36b;
+}
+
+/* A rune slot: an empty one a well cut into the board, its rune faint in it; a lit one a gold tile, its rune in the ink. */
+.runes li {
+  border: 1px solid var(--board-dark);
+  border-radius: 0;
+  background: #151723;
+  box-shadow: inset 1px 1px 0 var(--board-dark), inset -1px -1px 0 #2e3247;
+}
+
+.runes li.lit {
+  border: 2px solid #8a5f14;
+  background: #c8902a;
+  box-shadow: inset 1px 1px 0 #e3b45a, inset -1px -1px 0 #a5711c;
+}
+
+/* The tick: a square of the ink with a check in pixels in the cream, over the tile's top right corner. */
+.runes li.lit::after {
+  border-radius: 0;
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6' shape-rendering='crispEdges' fill='%23fffcf6'%3E%3Cpath d='M5 1h1v1H5zM0 2h1v1H0zM4 2h1v1H4zM1 3h1v1H1zM3 3h1v1H3zM2 4h1v1H2z'/%3E%3C/svg%3E") center / 100% no-repeat;
+  box-shadow: 0 0 0 1px var(--board);
+}
+
+.runes li.here {
+  outline-color: var(--cream);
+}
+
+/* All ten (or all six): the tiles' edges lit, where they glowed. */
+.runes.all li.lit {
+  border-color: #f0c050;
+  box-shadow: inset 1px 1px 0 #e3b45a, inset -1px -1px 0 #a5711c;
+}
+
+.run.sixteen .runes li,
+.run.sixteen .runes li.lit::after {
+  border-radius: 0;
+}
+
+/* The skilling and the bracteate in the bar at whole CSS pixels an art pixel (three and two). */
+.coins i {
+  width: 15px;
+  height: 15px;
+}
+
+.goldcount i {
+  width: 24px;
+  height: 24px;
+}
+
+/* On a small phone on its side (667 x 375) the run's one row has no room for them at three: the hearts, the helmet and the skilling at
+   two CSS pixels an art pixel there (14 x 14, 14 x 12, 10 x 10; the hearts were 14 x 12, squashed), the row as wide as before. */
+@media (orientation: landscape) and (max-height: 599px) and (max-width: 759px) {
+  body.touch.playing .hearts svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  body.touch.playing .lives svg {
+    width: 14px;
+    height: 12px;
+  }
+
+  body.touch.playing .coins i {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* The bar's buttons: square plates, the icon in pixels in the cream. */
+.tool {
+  position: relative;
+  border: 1px solid var(--board-dark);
+  border-radius: 0;
+  background: var(--plate);
+  box-shadow: inset 1px 1px 0 var(--board-lit), inset -1px -1px 0 var(--board-shade);
+  color: var(--cream);
+}
+
+.tool:hover,
+.tool:focus-visible {
+  border-color: var(--cream);
+  color: var(--cream);
+}
+
+.tool svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
+  shape-rendering: crispEdges;
+}
+
+/* The pause (order 85): in a level being played, where the restart button stood; paused, it shows the way on. */
+#pause .go {
+  display: none;
+}
+
+body:has(#finish.paused:not([hidden])) #pause .bars {
+  display: none;
+}
+
+body:has(#finish.paused:not([hidden])) #pause .go {
+  display: inline;
+}
+
+.on-map #pause,
+.in-maze #pause,
+.cleared #pause,
+body:has(#finish:not([hidden]):not(.paused)) #pause {
+  display: none;
+}
+
+@media (max-width: 1023px), (max-height: 599px) {
+  /* On a phone the bar's buttons are 56 px targets whose plate is at their top (as their disc was), square, so the whole target answers. */
+  body.touch .tool {
+    z-index: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  body.touch .tool::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 13px;
+    top: 4px;
+    width: 30px;
+    height: 30px;
+    box-sizing: border-box;
+    border: 1px solid var(--board-dark);
+    background: var(--plate);
+    box-shadow: inset 1px 1px 0 var(--board-lit), inset -1px -1px 0 var(--board-shade);
+  }
+
+  body.touch .tool:hover,
+  body.touch .tool:focus-visible {
+    background: none;
+  }
+
+  body.touch .tool:hover::before,
+  body.touch .tool:focus-visible::before {
+    border-color: var(--cream);
+  }
+
+  /* During a level the pause stands at the run's end where the sound stood; the sound is on the pause's card (and M). */
+  body.touch #pause {
+    margin-left: auto;
+  }
+
+  body.touch:not(.playing) #pause,
+  body.touch.playing #mute {
+    display: none;
+  }
+
+  /* The line map on a phone (order 85, G78): the bar folded as in a level, the name and the site's links away (183 px of 640 were the
+     bar at 360 x 640, 28 %; now 85, as in a level): the runes, then the lives, the gold and the sound. The links are doors on the map
+     (home and Jernhaugen; QR-verkstedet and GitHub at Langkaia), and come back over the opening card and every card in a level, as
+     the kit's list in the page, which the game reads, never leaves it. To undo, take this out. */
+  body.touch.on-map:not(:has(.card.story)) .me,
+  body.touch.on-map:not(:has(.card.story)) .apps {
+    display: none;
+  }
+
+  /* Over a level's card on a phone (its end, Game over, a broken step, the loading board), upright as on its side: the runes, then the
+     lives, the gold and the sound, as on the map. The card says the time and the skilling. With the larger hearts and counts the run's
+     row had no room for all of them at 360 px: the sound took a row of its own, 30 px more. */
+  body.touch:not(.playing) .clock,
+  body.touch:not(.playing) .hearts,
+  body.touch:not(.playing) .coins {
+    display: none;
+  }
+
+  body.touch .apps a::before,
+  body.touch .mazehud .back::before {
+    border: 1px solid var(--board-dark);
+    border-radius: 0;
+    background: var(--plate);
+    box-shadow: inset 1px 1px 0 var(--board-lit), inset -1px -1px 0 var(--board-shade);
+  }
+
+  body.touch .apps a.here::before,
+  body.touch .apps a:focus-visible::before,
+  body.touch .mazehud .back:focus-visible::before {
+    border-color: var(--cream);
+  }
+
+  body.touch .apps a,
+  body.touch .mazehud .back {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* The game's cards: boards of the bar's hand, their edge two pixels of the ink, a bevel lit along the top and left and shaded along the
+   foot and right, a hard shadow under them; the words in the cream. */
+#finish,
+#loading,
+.card.story,
+.noscript {
+  border: 1px solid var(--board-dark);
+  border-radius: 0;
+  background: var(--board);
+  box-shadow: inset 0 0 0 1px var(--board-dark), inset 2px 2px 0 1px var(--board-lit), inset -2px -2px 0 1px var(--board-shade), 4px 4px 0 rgba(12, 13, 20, 0.35);
+  color: var(--cream);
+}
+
+#finish-more.home span + span {
+  color: var(--dim);
+}
+
+/* One set of buttons: a plate each, square, lit from the top left; the main one in the cream, the ink on it. */
+#finish .actions button,
+.card.story .actions button {
+  border: 1px solid var(--board-dark);
+  border-radius: 0;
+  background: var(--plate);
+  box-shadow: inset 1px 1px 0 var(--board-lit), inset -1px -1px 0 var(--board-shade);
+  color: var(--cream);
+}
+
+#finish .actions .primary,
+.card.story .actions .primary {
+  background: var(--cream);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -2px -2px 0 #d8cbb0;
+  color: var(--ink);
+}
+
+#finish .actions button:hover,
+#finish .actions button:focus-visible,
+.card.story .actions button:hover,
+.card.story .actions button:focus-visible {
+  border-color: var(--cream);
+  outline-color: #ffd36b;
+}
+
+/* The line filling under the button of the card after a rune: the gold's dark on the cream. */
+.card.auto .primary::after {
+  background: #8a5f14;
+}
+
+/* The pause's card (order 85): Resume first, then Start again, To the map and the sound, a press each. Upright a column as wide as the
+   card, so the way on is the first and largest thing on it; on its side and on a desktop a row, the card as wide as the row wants. */
+#finish.paused {
+  max-width: calc(100% - 32px);
+}
+
+@media (orientation: portrait) {
+  #finish.paused {
+    width: min(18em, calc(100% - 48px));
+  }
+
+  #finish.paused .actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+}
+
+/* The opening card on a short screen keeps its button at its foot on a row of the board (order 50, 51). */
+@media (max-height: 500px) {
+  .card.story .actions {
+    border-top-color: rgba(255, 252, 246, 0.14);
+    background: var(--board);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  .card.story .actions {
+    background: var(--board);
+  }
+}
+
+/* The keyboard's ring on the board: the kit's dark blue is lost on it; a light gold reads (11.4 to 1 on the board, 9.4 on a plate). */
+.bar :focus-visible,
+#finish :focus-visible,
+#loading:focus-visible,
+.card.story :focus-visible,
+.feel:focus-visible {
+  outline-color: #ffd36b;
+}
+
+/* The help line and the map's control for the body in the same hand: square, the board's blue. */
+.help {
+  border-radius: 0;
+  background: rgba(29, 32, 48, 0.9);
+  box-shadow: 0 0 0 1px var(--board-dark);
+}
+
+.feel {
+  border-color: var(--board-dark);
+  background: var(--board);
+  box-shadow: inset 0 0 0 1px var(--board-dark), inset 2px 2px 0 1px var(--board-lit), inset -2px -2px 0 1px var(--board-shade);
+  color: var(--cream);
 }

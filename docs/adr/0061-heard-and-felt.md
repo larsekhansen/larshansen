@@ -70,6 +70,9 @@ frame time (G51). Measures: `apps/viking/tools/review/o78/before.md` and `after.
   390 x 844 and 16.8 (none with line 2's runes) at 667 x 375 with a notch, where a tool takes 56 and its gap (the bar's model,
   `render/barmodel.ts`). On a phone a pause comes by leaving the page (a call, the home screen, the lock), which pauses it. A place
   for the button is a design question of its own (the clock as the target, or a row more).
+  *Done by [0067](0067-the-bar-and-the-pause-in-the-games-hand.md) (order 85):* the pause button stands where the restart button
+  stood (on a phone at the run's end in a level, where the sound was; the sound and Start again are on the pause's card), and
+  resuming shows the world still for a third of a second first.
 
 ## Consequences
 

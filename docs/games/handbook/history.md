@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 85: the bar and the pause
+
+Order 85, the bar and the pause in the game's own hand (`orders/85-the-bar-and-the-pause.md`; branch `bar`; built on 13 December,
+reviewed and merged the same day, PR #283), the aspect map's I2 with I1 (ADR 0067, amending 0015, 0043 and 0061): a pause button on
+touch where the restart stood (a 56 x 56 target at the run's end on a phone), its card holding Resume (first), Start again, To the map
+and the sound, so a stray tap no longer restarts a run (R still restarts at once); play resumes only on a press, after a beat of 20 steps
+with the world held still; the bar over the game and every card of the viking page on a night-blue board with pixel edges, pixel hearts
+(21 x 21 CSS px, 14 x 12 before), pixel runes and icons, drawn in CSS and inline pixel SVG; the site's header folded on a phone's map
+too, shown only over a card; every text and plate pair 4.5 to 1 or more, held by `render/contrast.test.ts`; a phone's map bar 183 to 85
+px at 360 x 640; every station's target 80 x 96.7 CSS px. Measures: viking 832 tests, the kit 185; the run files, the maze and the front
+page identical; the first script 58,480 bytes (+17); the heaviest frames unchanged; order 51's walk changed in the bar only (and two help
+plates); the suite 1.2 s faster. The lead moved I1 2.5 to 3 and I2 3 to 3.5.
+
+What it left: for Lars, whether the bar looks like the game's own and whether the pause and its beat are right (#287); for nobody, the
+touch pad, the title plate and the maze's cards still in the web's style (#284), the bar wrapping over a card on an 800 x 360 phone on
+its side with line 2 (#285), the bar's small rough edges (#286).
+
 ## Order 84: him on an upright phone
 
 Order 84, him on an upright phone (`orders/84-him-on-an-upright-phone.md`; branch `upright`; built in the night to 13 December,

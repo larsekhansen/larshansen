@@ -82,6 +82,22 @@ export function afterDark(p: Play, v: View, page: PageDrawing) {
 }
 
 /**
+ * The bar's runes in pixels (order 85, ADR 0067; they were strokes): each slot's rune as one path of cells, 7 by 11, as `runeCells` draws
+ * it on its stone. With feel's file, which the first scene waits for; without it the slots are drawn plain, lit or not (ADR 0053).
+ */
+export function barRunes(slots: Element[]) {
+  const SVG = "http://www.w3.org/2000/svg";
+  slots.forEach((li, i) => {
+    if (li.querySelector("svg")) return;
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 7 11");
+    svg.setAttribute("aria-hidden", "true");
+    svg.appendChild(document.createElementNS(SVG, "path")).setAttribute("d", runeCells(RUNE_CHARS[i] as RuneChar, 7, 11).flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ""))).join(""));
+    li.appendChild(svg);
+  });
+}
+
+/**
  * The rune on its way from the level to its slot in the header, on the text canvas `u`: `k` of the way (0 to 1) from `from` to
  * `to` (CSS pixels of the stage), eased, in an arc, shrinking to half its size; `unit` CSS pixels an art pixel.
  */

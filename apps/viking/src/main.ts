@@ -56,11 +56,12 @@ import { walkTo } from "@larshansen/pixelkit/walkto";
 import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
 import { arriveAfterClear, cardGoes, cardKey, type CardKind } from "./game/card";
+import { createHalt, wirePause } from "./game/pause";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
 import { PROGRESS_KEY, allRunes, clearLevel, findBracteate, fresh, furthestOpen, hasPole, hasProgress, hasShield, isOpen, readProgress, timeKey, writeProgress, type Progress } from "./game/progress";
-import { RUNE_CHARS, RUNE_STROKES, type RuneChar } from "./game/runes";
+import { RUNE_CHARS } from "./game/runes";
 import { BUILT, ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER, loadLevel, loadedLevel } from "./levels/index";
 import { BARE, ahead, kartDef, lineTwoOpen, type KartArt } from "./levels/kart";
 import { MARKS, type LevelDef, type View } from "./levels/types";
@@ -361,7 +362,7 @@ function openScene(id: string, at?: string) {
   // Past Holmenkollen he has the ski pole whatever the progress says: the levels there are only open to those who cleared it.
   const pole = abilities.pole || ORDER.indexOf(def.id) > ORDER.indexOf("holmenkollen");
   // After a Game over (lives at nought) any way back into a level starts with three lives: the card's
-  // buttons, R, the header's restart, Back, a header link.
+  // buttons, R, the pause card's Start again (the header's restart until order 85), Back, a header link.
   if (session.lives <= 0) session.lives = LIVES;
   // From the level after Bygdøy on he always has the shield, as the pole from Akerselva on.
   const shield = abilities.shield || ORDER.indexOf(def.id) > shieldFrom();
@@ -382,8 +383,8 @@ function openScene(id: string, at?: string) {
   document.body.classList.toggle("on-map", scene.map);
   document.body.classList.remove("cleared");
   finishEl.hidden = true;
-  // A level opened over a pause or a broken step (the header's restart, Back): the stop is lifted with the card (order 78).
-  if (halt) (halt = null), sfx.hold?.(false);
+  // A level opened over a pause or a broken step (the pause's Start again, Back): the stop is lifted with the card (order 78).
+  if (halting.lift()) sfx.hold?.(false);
   dashButton.hidden = !pole || scene.map;
   showShieldButton(!!play.shield?.has && !scene.map);
   // On a touch screen the help line is only ever a note of what just changed (order 21): never the keys.
@@ -713,7 +714,7 @@ mazeUi.back.addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// The header: ten rune slots, the clock, the gold, restart and mute; and the card at a level's end.
+// The header: ten rune slots, the clock, the gold, the pause and the sound; and the card at a level's end.
 
 const runeSlots = [...document.querySelectorAll<HTMLElement>(".runes li")];
 const runesEl = $<HTMLElement>("runes");
@@ -776,7 +777,7 @@ let feelFile: typeof import("./render/feel") | null = null;
 let feelLoading: Promise<void> | null = null;
 function loadFeel() {
   return (feelLoading ??= import("./render/feel").then(
-    (m) => void ((feelFile = m), (synth ??= m.createSfx(m.SFX_OPTS)), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl }))),
+    (m) => void ((feelFile = m), (synth ??= m.createSfx(m.SFX_OPTS)), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl })), m.barRunes(runeSlots)),
     (e) => {
       feelLoading = null;
       throw e;
@@ -806,7 +807,7 @@ if (touch) {
   help.hidden = true;
   void loadPad().catch(() => undefined);
 }
-const restartButton = $<HTMLButtonElement>("restart");
+const pauseButton = $<HTMLButtonElement>("pause");
 const finishEl = $<HTMLElement>("finish");
 /** A press of the map's control for the body (order 71; the control is the map's look's, `levels/kartArt.ts`): the other body, at once. */
 function flipFeel() {
@@ -820,17 +821,6 @@ function flipFeel() {
 }
 
 const SVG = "http://www.w3.org/2000/svg";
-runeSlots.forEach((li, i) => {
-  const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("viewBox", "-1 -1 12 17");
-  svg.setAttribute("aria-hidden", "true");
-  for (const stroke of RUNE_STROKES[RUNE_CHARS[i] as RuneChar]) {
-    const line = document.createElementNS(SVG, "polyline");
-    line.setAttribute("points", stroke.map(([x, y]) => `${x * 10},${y * 15}`).join(" "));
-    svg.appendChild(line);
-  }
-  li.appendChild(svg);
-});
 $<HTMLElement>("run").hidden = false;
 
 /** A small picture in pixels for the header: rows of letters, a colour for each letter. */
@@ -916,9 +906,6 @@ function hud() {
   }
 }
 
-restartButton.setAttribute("aria-label", t.restart);
-restartButton.title = `${t.restart} (R)`;
-
 /** The level again from its start, the clock at zero. Lives stay as they are. On the card after a Game over in a boss's fight: on again from the bench before it. */
 function restartLevel() {
   if (scene.map || state.card === "clear") return;
@@ -944,8 +931,13 @@ function tryAgainAtBoss() {
 
 const finishOn = $<HTMLButtonElement>("finish-on");
 const finishMap = $<HTMLButtonElement>("finish-map");
+/** On the pause's card only (order 85): starting again, and the sound (the bar's own sound button pressed, its name copied). */
+const finishAgain = $<HTMLButtonElement>("finish-again");
+const finishSound = $<HTMLButtonElement>("finish-sound");
+const muteButton = $<HTMLButtonElement>("mute");
+const soundNamed = () => (finishSound.textContent = muteButton.getAttribute("aria-label"));
 /**
- * A card comes: which, and from when, for the card after a rune going by itself; the header's restart is not for it. Its title and first
+ * A card comes: which, and from when, for the card after a rune going by itself; the pause's button is not for it. Its title and first
  * line, its other lines hidden (the card after a rune has them filled by feel's file), and the keyboard on its button.
  */
 function cardUp(kind: CardKind, title: string, line = "") {
@@ -953,6 +945,10 @@ function cardUp(kind: CardKind, title: string, line = "") {
   state.card = kind;
   state.cardAt = state.steps;
   document.body.classList.toggle("cleared", kind === "clear");
+  finishEl.classList.toggle("paused", kind === "paused");
+  finishAgain.hidden = finishSound.hidden = kind !== "paused";
+  finishAgain.textContent = t.startAgain;
+  soundNamed();
   finishMap.hidden = kind === "clear";
   finishMap.textContent = t.toMap;
   finishOn.textContent = kind === "clear" ? t.toMap : kind === "broken" ? t.brokenAgain : kind === "paused" ? t.resume : t.overAgain;
@@ -1001,47 +997,53 @@ function showLoadFailed(id: string) {
 }
 
 /**
- * The page's own stop over the game (order 78): "broken" when a step or a draw threw (G83), "paused" by the visitor or the page going
- * out of sight (G77). While it stands the loop does not step the game: time stops and the picture holds behind the card, the sound is
- * held and the music stops.
+ * The page's own stop over the game (order 78; `game/pause.ts`): "broken" when a step or a draw threw (G83), "paused" by the visitor or
+ * the page going out of sight (G77). While it stands the loop does not step the game: time stops and the picture holds behind the card,
+ * the sound is held and the music stops. A pause only in a level being played, with no card, flight or arrival up (so never over the
+ * map's opening card nor a level's end); going on, the world shown still for a beat first (order 85).
  */
-let halt: "broken" | "paused" | null = null;
-
-/** A pause: in a level being played, with no card, flight or arrival up (so never over the map's opening card nor a level's end). */
-function pause(look = false) {
-  if (halt || (harness && !look) || mode !== "scene" || !scene || scene.map || state.mode !== "play" || state.finished || state.flight || frozen()) return;
-  halt = "paused";
-  input.clear();
-  sfx.hold?.(true);
-  cardUp("paused", t.pausedTitle, touch ? t.pausedTouch : t.pausedKeys);
-  say(t.pausedTitle);
-}
-/** On again from the pause, as it was. */
-function resume() {
-  if (halt !== "paused") return;
-  halt = null;
-  sfx.hold?.(false);
-  state.finished = false;
-  state.card = null;
-  finishEl.hidden = true;
-  finishOn.blur();
-  input.clear();
-}
+let labelPause = () => {};
+const halting = createHalt({
+  may: (look) => !((harness && !look) || mode !== "scene" || !scene || scene.map || state.mode !== "play" || state.finished || state.flight || frozen()),
+  up() {
+    input.clear();
+    sfx.hold?.(true);
+    cardUp("paused", t.pausedTitle, touch ? "" : t.pausedKeys);
+    say(t.pausedTitle);
+    labelPause();
+  },
+  down() {
+    sfx.hold?.(false);
+    state.finished = false;
+    state.card = null;
+    finishEl.hidden = true;
+    finishOn.blur();
+    input.clear();
+    labelPause();
+  },
+  band: () => scene.def.music?.woke?.() != null
+});
+const pause = halting.pause;
+const resume = halting.resume;
+// The bar's button (order 85): Pause in play, Resume while paused, where the thumb that paused still is.
+labelPause = wirePause(pauseButton, halting, { pause: t.pause, resume: t.resume });
+pauseButton.addEventListener("click", () => pauseButton.blur()); // give the keyboard back to the game
 // Escape or P pauses and resumes (also with the card's button focused); the page going out of sight pauses (order 78).
 window.addEventListener("keydown", (e) => {
   if ((e.code !== "Escape" && e.code !== "KeyP") || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (halt === "paused") (e.preventDefault(), resume());
+  if (halting.halt === "paused") (e.preventDefault(), resume());
   else if (plainKey(e)) pause();
 });
 document.addEventListener("visibilitychange", () => document.hidden && pause());
 window.addEventListener("blur", () => pause());
-// A tap or a click on the pause's card, anywhere but its way to the map, resumes.
-finishEl.addEventListener("click", (e) => state.card === "paused" && e.target !== finishMap && resume());
+// A tap or a click on the pause's card, anywhere but its other buttons, resumes.
+finishEl.addEventListener("click", (e) => state.card === "paused" && ![finishMap, finishAgain, finishSound].includes(e.target as HTMLButtonElement) && resume());
+finishAgain.addEventListener("click", () => restartLevel());
+finishSound.addEventListener("click", () => (muteButton.click(), soundNamed()));
 
 /** A step or a draw threw (the kit's loop caught it, wrote it to the console, and goes on): a card to start the level again. */
 function showBroken(_err?: unknown, look = false) {
-  if (halt === "broken" || (harness && !look)) return;
-  halt = "broken";
+  if ((harness && !look) || !halting.broke()) return;
   sfx.hold?.(true);
   try {
     cardUp("broken", t.brokenTitle, t.brokenLine);
@@ -1093,10 +1095,6 @@ window.addEventListener("keydown", (e) => {
   }
 });
 for (const el of [stage, pad]) el.addEventListener("pointerdown", () => state.card === "clear" && outToMap());
-restartButton.addEventListener("click", () => {
-  restartLevel();
-  restartButton.blur(); // give the keyboard back to the game
-});
 
 // ---------------------------------------------------------------------------------------------
 // Rules on the page: doors, signs, sounds and sparks around the level's own rules.
@@ -1733,7 +1731,7 @@ const benchStop = { id: "bench" };
 function plated(b: typeof state.banner, keep?: Rect[]) {
   drawn.banner = null;
   // Not behind the pause's card or the broken one (order 78): its age is in steps, so it comes back as it was.
-  if (!b || halt) return null;
+  if (!b || halting.halt) return null;
   // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42).
   if (story?.isConnected) {
     b.since = state.steps;
@@ -1791,7 +1789,8 @@ function covers(r: Rect): boolean {
 /** On a touch screen, once a frame: the bar, the pad and the help line's note (`render/pad.ts`, order 21). */
 function inHand(p: Play) {
   padKit?.frame(p, {
-    level: mode === "scene" && !scene.map && !state.card && !fetching,
+    // The bar stays as in play while paused (order 85): the pause's button under the thumb that pressed it, nothing unfolding.
+    level: mode === "scene" && !scene.map && (!state.card || state.card === "paused") && !fetching,
     on: mode === "scene" && !state.card && !fetching,
     still: frozen() || state.finished || !!state.flight || !!p.loaded || state.mode !== "play",
     shown,
@@ -1826,7 +1825,7 @@ let given = 0;
 
 /** The loop's step (`?debug&film` steps by it too, order 83). */
 const tick = () => {
-  if (halt) return;
+  if (!halting.go()) return;
   // Held: a stop's steps count down; a moment's go by its own clock, and a press cuts it short (order 83, feel's file).
   if (stopped > 0) return void (stopped = feel?.wait(stopped, input) ?? stopped - 1);
   given++;
@@ -1847,11 +1846,11 @@ function aimed(a: number, elapsed: number) {
   const p = scene.play;
   // Held, paused or broken, the game takes no step: the picture is its last step whole, not between it and the one before, and the
   // camera still, but in a moment (order 83): a life's beat draws him where he was hit, a boss's entrance eases on to its arena.
-  const held = holding || !!halt;
+  const held = holding || halting.held;
   if (held) a = 1;
   blend(shown, p.body, before, a);
   rideShown(p.def.carriers, p.t, a, p.body, shown);
-  camera(held ? feel?.held(shown, elapsed, !!halt) ?? 0 : elapsed, false);
+  camera(held ? feel?.held(shown, elapsed, !!halting.halt) ?? 0 : elapsed, false);
   return a;
 }
 const draw = (a: number, elapsed: number) => {
@@ -1890,7 +1889,7 @@ wirePointer(stage, () => scene?.doors ?? [], state, {
 
 // T steps through every sky and back to the real one; R starts the level again (M, the sound, is wired by the kit).
 wireSkyKey(() => scene.skies, state, t.skies, () => mode === "scene");
-onKey("KeyR", () => mode === "scene" && !scene.map && (state.card === "over" || !state.finished) && restartLevel());
+onKey("KeyR", () => mode === "scene" && !scene.map && (state.card === "over" || state.card === "paused" || !state.finished) && restartLevel());
 
 // The header link to the maze keeps its address for visitors without JavaScript; with it, a click goes in.
 links.find((l) => l.id === "maze")?.el.addEventListener("click", (e) => {

@@ -6,7 +6,7 @@ Read this first if you are about to work on the front page game (`apps/landing`)
 what is known to be weak, and how to work here without breaking things.
 
 Written 2026-11-14 by Claude (the planning and reviewing session), for whoever comes next; brought up to
-date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, by order 74's, by order 76's, by order 77's, and by order 83's. Keep it current: when something here stops being true,
+date by order 15's implementer on 15 November, by order 16's the same night, by order 17's the next day, by order 18's after that, by order 19's, by order 20's, by order 21's, by order 22's, by order 23's, by order 24's, by order 25's, by order 26's, by order 27's, by order 28's, by order 29's, by order 30's, by order 31's, by order 32's, by order 33's, by order 34's, by order 35's, by order 36's, by order 37's, by order 38's, by order 39's, by order 40's, by order 41's, by order 42's, by order 43's, by order 44's, by order 45's, by order 46's, by order 47's, by order 48's, by order 49's, by order 50's, by order 51's, by order 52's, by order 53's, by order 54's, by order 55's, by order 56's, by order 57's, by order 58's, by order 59's, by order 60's, by order 61's, by order 62's, by order 63's, by order 64's, by order 65's, by order 66's, by order 67's, by order 68's, by order 69's, by order 70's, by order 71's, by order 72's, by order 73's, by order 74's, by order 76's, by order 77's, by order 83's, and by order 85's. Keep it current: when something here stops being true,
 change it in the same commit.
 
 ## Where to look for what
@@ -2305,6 +2305,44 @@ and the maze are as they were. What to know:
 - **Open**: whether he is found at a glance on a phone, whether the camera's lean toward what can reach him reads as care or
   fidgeting (his middle is within 16 art px of the view's side in 5 to 9 % of the steps along the routes, 0.1 % before), and whether
   the encore reads as glamour with half its glitter, need a person with a phone (`o84/after.md`).
+
+## Order 85: the bar and the pause, in the game's own hand
+
+Order 85 (`orders/85-the-bar-and-the-pause.md`; ADR 0067, amending 0015, 0043 and 0061; the aspect map's I1 and I2: G74 to G78;
+issues #181 and #279 to #282; before and after in `apps/viking/tools/review/o85/`). Page-side only: the rules, the run files and the
+maze are as they were; the front page's bar is the kit's and untouched. What to know:
+- **Drawn in CSS and inline pixel SVG**, not on the canvas: the bar and the cards stay HTML (words a screen reader reads, the doors the
+  game reads, nothing drawn per frame, headless Firefox shows them). The whole look is one section at the end of
+  `apps/viking/src/styles.css`, headed "Order 85 (ADR 0067)", with its colours in `:root` (`--board` `#1d2030`, `--plate`, `--cream`,
+  `--dim`); `index.html`'s `theme-color` is the board's. The maze's own cards in this page keep the cream (their stylesheet is the
+  maze's, for both its pages).
+- **The runes in the bar are pixels** (`barRunes` in `render/dusk.ts`, run when feel's file comes: 7 by 11 cells from `runeCells`;
+  `RUNE_STROKES` moved into `game/runecells.ts`, both in feel's chunk). Without feel's file the slots are plain, lit or not (ADR 0053).
+- **Sizes**: the hearts 21 x 21 CSS px (three an art pixel; 14 x 12 before), the helmet 21 x 18, the skilling 15, the bracteate 24; on a
+  small phone on its side in a level (under 760 wide) two an art pixel. The clock's least width 4.3 em. The best time beside the clock
+  from 1400 px only (1500 with sixteen runes). The counts' lit colours are for the board (`ticked` in `render/feel.ts`).
+- **The pause** (`game/pause.ts`: `createHalt`, the page's stop, and `wirePause`, the bar's button): the button `#pause` stands where
+  the restart did; on a phone it is at the run's end in a level and the sound (`#mute`) is not in the bar there (`body.touch.playing
+  #mute`); on the map, in the mound and over a level's other cards the sound is and the pause is not. A press pauses; the same button
+  (a play arrow, "Resume") or the card's Resume goes on after `RESUME_BEAT` (20 steps, drawn as a hold; none while the encore's band
+  plays). The pause's card (`#finish.paused`): Resume (focused), Start again (`#finish-again`, the level again as R does), To the map,
+  the sound (`#finish-sound`, which presses `#mute` and copies its name); upright a column. R starts again at once also while paused.
+  While paused a phone's bar stays as in play (`inHand`'s `level`).
+- **The map's bar on a phone is folded as in a level** (`body.touch.on-map:not(:has(.card.story))` hides the name and the links): 85 px
+  upright, 39 on its side. Under the opening card it unfolds as order 61 laid it out (those rules now say `:has(.card.story)`). Over a
+  level's card a phone's bar holds what the map's does with the links (no clock, hearts or skilling, upright as on its side): with the
+  larger counts the sound had no room in the row at 360 px. `?debug&card` now draws a frame after it puts the card up, so a staged
+  level's end shows the bar as a player sees it there (before, the bar in play).
+- **Held**: `game/pause.test.ts` (a press on the pause button holds the steps, Resume lets them go after the beat; the page hidden
+  pauses and coming back does not go on), `render/contrast.test.ts` (every word on its plate at 4.5 to 1 or more, read from both
+  stylesheets; no word under 13 px in the bar or a card but the phone's site links, 11 px, named), and the bar's model
+  (`render/barmodel.ts`: the pause at the run's end in a level, square targets, the counts' sizes from their rules, the pause's card,
+  the map folded; a card's em is 14 px) through `game/frame.test.ts` and `levels/kart.test.ts`.
+- **Undo** (ADR 0067 lists each): the look, the section at the end of `styles.css`; the beat, `RESUME_BEAT = 0`; the map folded, the
+  rule under "The line map on a phone (order 85, G78)".
+- **Open**: whether the bar looks like the game's own, whether the pause is where the thumb finds it, whether the beat is right, and
+  whether a phone's visitor misses the site's links on the map, need a person with a phone (`o85/after.md`). Whether a notification
+  banner or the pulled-down shade blurs the page on a phone is unknown here (ADR 0067, point 5).
 
 ## Known weak spots, as of order 16
 
