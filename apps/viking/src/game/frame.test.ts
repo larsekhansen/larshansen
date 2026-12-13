@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { LEVELS as MAZE_LEVELS } from "@larshansen/maze/levels";
+import { soundWords } from "@larshansen/pixelkit/i18n";
 import { strings } from "./i18n";
 import { STORY } from "./story";
 import { BUILT, ENCORE_STOP } from "../levels/index";
@@ -80,14 +81,15 @@ describe("the bar during a level keeps its height (order 61)", () => {
  * Against the census: the map's sound at 360 x 640 44.3 (the census 44), the links over the runes at 390 with a notch 46 (46); order 61's
  * wrap on its side (`PLANT=over`) 35 (35 to 36), the runes' 8 px of order 62 taken out 36.3 (36).
  */
-function answersTall(t: Target, over: readonly Target[]): number {
+function answersTall(t: Target, over: readonly Target[], discs: readonly string[]): number {
   const [x0, top, x1, foot] = t.box;
   const third = (x1 - x0) / 3;
   let least = Infinity;
   for (let x = Math.floor(x0 + third) + 0.5; x < x1 - third; x++) {
-    // The sound is hit as the disc it is (the kit's round `.tool`, 56 px): its chord at this column, as the census asks it.
+    // A round button is hit as the disc it is (the kit's round `.tool`, 56 px): its chord at this column, as the census asks it. Since
+    // order 85 this page's are square (`discs` empty): all of the target answers.
     const r = (x1 - x0) / 2;
-    const half = t.name === "sound" ? Math.sqrt(Math.max(0, r * r - (x - (x0 + r)) ** 2)) : Infinity;
+    const half = discs.includes(t.name) ? Math.sqrt(Math.max(0, r * r - (x - (x0 + r)) ** 2)) : Infinity;
     const y0 = Math.max(top, (top + foot) / 2 - half);
     const y1 = Math.min(foot, (top + foot) / 2 + half);
     const cut = over
@@ -110,11 +112,11 @@ describe("every target a thumb can press (order 62)", () => {
     // A planted fault must change the stylesheets the model reads, or it proves nothing.
     if (PLANT === "push" && (pushed(STYLES) === STYLES || mazePushed(MAZE_STYLES) === MAZE_STYLES)) bad.push("PLANT=push found nothing to push in the stylesheets");
     if (PLANT === "over" && overed(STYLES) === STYLES) bad.push("PLANT=over found nothing to wrap in the stylesheets");
-    const check = (what: string, w: number, h: number, safe: Insets, targets: Target[], over: readonly Target[] = []) => {
+    const check = (what: string, w: number, h: number, safe: Insets, targets: Target[], over: readonly Target[] = [], discs: readonly string[] = []) => {
       // What lies over a target (order 65): where it still answers, as tall as a thumb needs across its middle third.
       if (over.length)
         for (const t of targets) {
-          const tall = answersTall(t, over);
+          const tall = answersTall(t, over, discs);
           if (tall < FLOOR - 0.05) bad.push(`${what}: ${t.name} answers ${Math.round(tall * 10) / 10} px tall where a thumb aims, the rune slots over the rest`);
         }
       for (const t of targets) {
@@ -141,12 +143,15 @@ describe("every target a thumb can press (order 62)", () => {
         const at = `${w}x${h}${label}`;
         for (const st of LEVEL_BARS) {
           const b = barLayout(w, h, safe, st);
-          check(`${at}, a level (${st.sixteen ? "sixteen" : "ten"} slots${st.coins ? ", skilling" : ""})`, w, h, safe, [...b.targets, ...pad(w, h, safe, true)], b.over);
+          check(`${at}, a level (${st.sixteen ? "sixteen" : "ten"} slots${st.coins ? ", skilling" : ""})`, w, h, safe, [...b.targets, ...pad(w, h, safe, true)], b.over, b.discs);
         }
         for (const sixteen of [false, true])
           for (const gold of [false, true]) {
             const b = barLayout(w, h, safe, { playing: false, sixteen, gold });
-            check(`${at}, the map${sixteen ? ", line 2 open" : ""}${gold ? ", gold" : ""}`, w, h, safe, [...b.targets, ...pad(w, h, safe, false)], b.over);
+            check(`${at}, the map under the opening card${sixteen ? ", line 2 open" : ""}${gold ? ", gold" : ""}`, w, h, safe, [...b.targets, ...pad(w, h, safe, false)], b.over, b.discs);
+            // Order 85: the map as it is walked, its bar folded as in a level.
+            const f = barLayout(w, h, safe, { playing: false, sixteen, gold, folded: true });
+            check(`${at}, the map${sixteen ? ", line 2 open" : ""}${gold ? ", gold" : ""}`, w, h, safe, [...f.targets, ...pad(w, h, safe, false)], f.over, f.discs);
           }
         MAZE_LEVELS.forEach((l, i) => {
           check(`${at}, the mound in this page at its level ${i + 1}`, w, h, safe, barLayout(w, h, safe, { playing: false, sixteen: false, maze: { name: l.name, level: i + 1 } }).targets);
@@ -171,8 +176,9 @@ describe("every card's buttons (order 65)", () => {
       return [
         { name: `${l} a level's end`, kind: "finish" as const, buttons: [t.toMap] },
         { name: `${l} Game over`, kind: "finish" as const, buttons: [t.overAgain, t.toMap] },
-        // Order 78: the pause (resume, and to the map) and a game that broke (restart the level, and to the map).
-        { name: `${l} the pause`, kind: "finish" as const, buttons: [t.resume, t.toMap] },
+        // Order 78: the pause and a game that broke (restart the level, and to the map). Since order 85 the pause's card has four
+        // (resume, start again, to the map, the sound by its longer name), upright in a column.
+        { name: `${l} the pause`, kind: "paused" as const, buttons: [t.resume, t.startAgain, t.toMap, soundWords(l).off.length >= soundWords(l).on.length ? soundWords(l).off : soundWords(l).on] },
         { name: `${l} a broken step`, kind: "finish" as const, buttons: [t.brokenAgain, t.toMap] },
         { name: `${l} the opening card`, kind: "story" as const, buttons: [STORY[l].onward] }
       ];

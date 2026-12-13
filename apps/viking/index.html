@@ -8,7 +8,7 @@
       name="description"
       content="A small viking platform game hidden behind the secret door on larshansen.dev: two T-bane lines through Oslo, a level at each stop, runes to find, and a city under a neon 80s glamour (rats in shades, gulls in crests, a troll with a mullet) that a stomp breaks; doors back to everything else."
     />
-    <meta name="theme-color" content="#fffcf6" />
+    <meta name="theme-color" content="#1d2030" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lars Hansen" />
     <meta property="og:url" content="https://larshansen.dev/viking/" />
@@ -50,11 +50,12 @@
           <small id="mz-best"></small>
           <span id="mz-deaths"></span>
         </div>
-        <button type="button" id="restart" class="tool">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" /></svg>
+        <!-- The pause (order 85, ADR 0067): where the restart button stood; starting again is in the pause's card. Drawn in pixels, as the game draws. -->
+        <button type="button" id="pause" class="tool">
+          <svg viewBox="0 0 9 9" aria-hidden="true"><path class="bars" d="M1 1h2v7H1zM6 1h2v7H6z" /><path class="go" d="M3 1h1v7H3zM4 2h1v5H4zM5 3h1v3H5zM6 4h1v1H6z" /></svg>
         </button>
         <button type="button" id="mute" class="tool" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /><path class="cross" d="M16 9l5 6m0-6-5 6" /></svg>
+          <svg viewBox="0 0 9 9" aria-hidden="true"><path d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4z" /><path class="waves" d="M6 3h1v3H6zM7 1h1v1H7zM8 2h1v5H8zM7 7h1v1H7z" /><path class="cross" d="M6 3h1v1H6zM8 3h1v1H8zM7 4h1v1H7zM6 5h1v1H6zM8 5h1v1H8z" /></svg>
         </button>
       </div>
     </header>
@@ -77,7 +78,10 @@
         <p id="finish-more" hidden></p>
         <span class="actions">
           <button type="button" class="primary" id="finish-on">To the map</button>
+          <!-- The pause's card (order 85): starting again, and the sound, are here, a press away from play and never one stray tap. -->
+          <button type="button" id="finish-again" hidden>Start again</button>
           <button type="button" id="finish-map" hidden>To the map</button>
+          <button type="button" id="finish-sound" hidden>Sound off</button>
         </span>
       </div>
       <noscript>

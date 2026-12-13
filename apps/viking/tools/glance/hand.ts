@@ -66,7 +66,7 @@ function measure(w: any) {
   };
   const bar = d.querySelector(".bar")!;
   const parts: Record<string, unknown> = {};
-  for (const [name, sel] of [["name", ".me"], ["links", ".apps"], ["runes", "#runes"], ["runes2", "#runes2"], ["clock", ".clock"], ["life", "#life"], ["coins", "#coins"], ["gold", "#goldcount"], ["restart", "#restart"], ["mute", "#mute"]] as const) {
+  for (const [name, sel] of [["name", ".me"], ["links", ".apps"], ["runes", "#runes"], ["runes2", "#runes2"], ["clock", ".clock"], ["life", "#life"], ["coins", "#coins"], ["gold", "#goldcount"], ["pause", "#pause"], ["mute", "#mute"]] as const) {
     const el = d.querySelector(sel);
     if (shown(el)) parts[name] = rect(el);
   }

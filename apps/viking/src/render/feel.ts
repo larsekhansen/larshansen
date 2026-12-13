@@ -63,7 +63,7 @@ import { createKeeper } from "../game/hand";
 /** A jump pressed while the page holds him, for his first step of his own: the snappy body's (`game/hand.ts`). */
 export const keeper = createKeeper();
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
-export { afterDark, runeFlight } from "./dusk";
+export { afterDark, barRunes, runeFlight } from "./dusk";
 // A sky for each place (order 82, ADR 0064): the painter of a level's own sky in an hour, which the page gives `beginLayers`.
 export { heaven } from "../alive/heavens";
 import { shotsOf, struck } from "./dusk";
@@ -1660,9 +1660,10 @@ export function createFeel(host: Host) {
         bh.right.setAttribute("transform", `translate(${(1.5 * k).toFixed(2)} ${(3 * k * k).toFixed(2)}) rotate(${(25 * k).toFixed(1)} 4 6)`);
         bh.svg.style.opacity = reduced ? "1" : (1 - Math.max(0, broke - 12) / 18).toFixed(2);
       } else if (bh0) bh0.svg.style.display = "none";
-      ticked(host.coins, now - pop.coins, "#8f5326");
-      ticked(host.lives, now - pop.lives, pop.livesDown ? ENEMY.warning : "#2e7d32");
-      ticked(host.gold, now - pop.gold, COIN.goldDark);
+      // Lit colours, read on the bar's board (order 85: they were dark, for its cream).
+      ticked(host.coins, now - pop.coins, "#e8a46a");
+      ticked(host.lives, now - pop.lives, pop.livesDown ? ENEMY.warning : "#86d993");
+      ticked(host.gold, now - pop.gold, "#ffd36b");
     },
 
     /** The maze's feather comes to rest on his shoulder: a glint and three high notes. */
