@@ -66,8 +66,8 @@ export interface Grain {
 }
 
 // Order 88 (G35, ADR 0070): every material of the set is drawn hue-shifted. Its ramp keeps each tone's lightness, and each step from its
-// face (the third tone) into shade turns cooler and each toward the light warmer (`alive/ramp.ts`): a stone's joints go blue-violet and
-// its lit edges warm, an earth's shade goes toward red-brown, a lawn's light toward yellow and its shade toward teal. Snow, ice, steel
+// face (the third tone) into shade turns cooler and each toward the light warmer (`alive/ramp.ts`): a stone's joints go a cool grey-green
+// (blue would come near his helmet), an earth's shade toward red-brown, a lawn's shade toward teal. Snow, ice, steel
 // and girders were drawn cool and lit already (their own ramps, order 26), and glass is smooth: they stay as they are.
 //
 // The ground may come no nearer what he plays with than it did (order 26: `render/palette.test.ts`), so each shifted tone is drawn back

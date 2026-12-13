@@ -232,6 +232,35 @@ https://larshansen.dev/viking/?debug&level=langkaia&x=884&y=200
    styles.css)
 https://larshansen.dev/viking/?debug&level=holmenkollen
 
+## The craft of the pixels (88)
+
+Each material now has a ramp that turns: warmer
+toward the light, cooler into shade. Stone has a
+lit top edge and a shaded joint, earth layers and
+a stone now and then, trees are clumps of leaves
+lit from the upper left instead of flat discs,
+the river's surface is lit, and the day's clouds
+have shaded undersides. What stands right behind
+him was made quieter (ADR 0070).
+
+1. Walk along the river. Do the trees read as
+   leaves, the earth as earth, the water as
+   water, on your phone? Anything too busy?
+   (undo 88, one function a material)
+https://larshansen.dev/viking/?debug&level=akerselva
+2. The fortress wall: does it read as stone
+   blocks lit from above? Are its joints too
+   green?
+https://larshansen.dev/viking/?debug&level=akershus
+3. The park: do the trees behind the path stay
+   behind, with him and the enemies first?
+https://larshansen.dev/viking/?debug&level=vigelandsparken
+4. Run the quay and watch the clouds and the
+   ground while the camera follows him. Does
+   anything step, shimmer, or does he rock
+   against the ground?
+https://larshansen.dev/viking/?debug&level=langkaia
+
 ## The page
 
 One page, for the game in your hand. Open

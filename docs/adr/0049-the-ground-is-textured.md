@@ -31,7 +31,8 @@ figures harder to see.
   stern) are drawn through a hook in `render/tiles.ts` that `feel`'s file fills (until it has come, as before); a
   level's own surfaces through the set in its own file (`tile`, `edgesAt`, `EDGE`). The front page is untouched.
 - **The band.** Every material: three to five tones; of the tones with colour enough to have a hue, none more than 40
-  degrees (CIELAB hue) from another; its darkest to its lightest at most 40 (CIEDE2000) and below the figures' own
+  degrees (CIELAB hue) from another (72 since [0070](0070-the-craft-of-the-pixels.md), order 88: a ramp turns warmer toward its
+  light and cooler into its shade); its darkest to its lightest at most 40 (CIEDE2000) and below the figures' own
   contrast (the least of an enemy's body against its dark line, and his tunic against his skin: 38.7). And no tone
   the set added to a level's ground (a field, 0.4 % or more of what its tiles paint) comes nearer any role's colours
   than that level's ground came before order 26. Where a new tone did, it was replaced by one the level already

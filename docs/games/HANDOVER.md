@@ -2400,6 +2400,32 @@ only in `input.ts` (a gamepad pulled out lets go); the front page's 28 pictures 
 - **Open**: whether the thumb stays on the move pad at speed, whether dash-then-jump flows, whether the pad looks like the game's own,
   and whether anything pressed that he did not mean, need Lars's thumbs (`o87/after.md`, `handbook/for-lars.md`).
 
+## Order 88: the craft of the pixels
+
+Order 88 (`orders/88-the-craft-of-the-pixels.md`; ADR 0070, amending 0049's hue band; the aspect map's V2 and V1, G35 to G37; issues
+#299 to #301; before and after in `apps/viking/tools/review/o88/`). The rules, the run files and the maze as they were; the kit changed
+only by an opt-in hook in `sky.ts` (`CLOUD.draw`, never set by the front page); the front page's 28 pictures byte-identical. What to
+know:
+- **Ramps that turn** are worked out once per material by `toned` (`alive/ground.ts`) with `alive/ramp.ts`: each step toward the light
+  warmer (CIELAB hue 80), into shade cooler (285; a grey toward 200), about 16 degrees a step, then each tone kept back toward its given
+  colour until no role's colour is nearer than the order-26 ratchet allows (`kept`, `ROLE_GUARD`). A material that cannot turn does not
+  (marble, brick). Snow, ice, steel and the girder are as given. A new material gets this for nothing; `even: true` opts out.
+- **Ramps of a level's own swatches** (the park's limes, the mills' brick) are worked out in that level's file, never in `alive/`:
+  feel's file importing a level's swatches made the chunks import each other and no level loaded (`alive/craft.test.ts` holds it).
+- **Crowns** are `crown(w, h, seed)` (`alive/crown.ts`): a tone a pixel (-1 none, 0 deepest shade to 4 shining leaf); draw it once in a
+  five-tone ramp from `alive/craft.ts` and copy it (`stamp`). **Earth** knows its depth under its top (0 to 3, `shared` in
+  `alive/ground.ts`); its stone is part of a piece's key, so a wide wall's stones never stand in rows. **The lane's water top** is
+  `waterTop` (`alive/water.ts`, through `LAP.top` in `render/tiles.ts`; without feel's file the plain water as before).
+- **Quiet behind the play**: `tools/glance/behind.ts` measures every backdrop right behind the lane under the level's own hour against
+  the figures; a backdrop's saturation (90th percentile) should stay 0.1 or more below the figures' median. Quieten with `quiet(hex, k)`
+  (chroma down, light and hue kept). In a file of the first script write the colour out and add it to `alive/craft.test.ts`.
+- **Less than a pixel**: one rule, now written (`apps/viking/docs/DESIGN.md`, "How things move by less than a pixel"): a canvas glides
+  by device pixels, what is on a canvas stands on whole art pixels, him included.
+- **Undo** (ADR 0070 lists each): `toned` returns its grain; the painters back to `96ec02b`'s; `LAP.top` and `CLOUD.draw` unset; each
+  `quiet(...)` back to its colour.
+- **Open**: whether the materials read as stone, earth, leaves, wood and water on a phone in a hand, whether he still comes first, and
+  whether anything steps or shimmers, need Lars's eyes (`o88/after.md`, `handbook/for-lars.md`).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
