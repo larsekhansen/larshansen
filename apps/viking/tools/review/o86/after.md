@@ -16,9 +16,9 @@ Written as the work went; the measures that ran last are in part 3.
    with hashed seeds, in the place's air, at whole art pixels. With reduced motion what drifts stands still and nothing flies or falls.
 2. **The upright frame (#245, #256): done for the band, partly for the sky.** Upright the band rests at 82 % of the view's height on a
    near bank that darkens to the foot: its highest top stands 60 to 68 art px under his feet where it stood 153 to 161 (part 2). The
-   plainest tall skies have fair-weather clouds high over him, more streaks and bands, and after dusk a plane's light: the encore 31 %
-   empty to 20, Holmenkollen 37 to 16, Østensjøvannet 23 to 8, Bygdøy 21 to 19; Gamlebyen's night not (16 to 20 on its middle's
-   picture: near clouds are not drawn at night and a grey cover made it plainer; part 7).
+   plainest tall skies have fair-weather clouds high over him, more streaks and bands, and after dusk a plane's light: empty sky over
+   the view (start, middle and the frames a second apart) the encore 31 % to 20, Holmenkollen 37 to 23, Østensjøvannet 23 to 17,
+   Bygdøy 21 to 19; Gamlebyen's night not (16 to 16: near clouds are not drawn at night and a grey cover made it plainer; part 7).
 3. **Far views with their own light (#255): done.** Five day levels' far layers and mid-ground fade toward a light of their own
    (Akershus the morning's lilac shade, Rådhuset rain's green slate, Slottet a spring green, Bygdøy the summer sea, Vigelandsparken the
    warm afternoon). Every pair of neighbours on a line stands 10 or more apart in the strip's far colours: the least 11.1 (Bygdøy and
@@ -36,28 +36,29 @@ Written as the work went; the measures that ran last are in part 3.
 What moves on its own (`moving.ts`: each layer drawn at clocks 600 to 660 with the camera held, at three cameras, wide and upright; a
 layer counts when its drawing changes with the clock alone; "sky-tall" is the upright sky band); the band's highest top under his feet
 upright (`depthnums.ts`, a model: him on the street two thirds down a 235 x 508 view, every 48 px along the level; the median, art px);
-the empty share of the upright view's sky (`skyshare86.py`: order 85's count, its sky capped at 55 % of the view under the bar so the
-near bank at the foot is not counted as sky; start and middle at the level's own hour, part 3 gives the after column).
+the empty share of the upright view (`skyshare86.py`: order 85's count, empty rows over the far view, the sky capped at 55 % of the
+view under the bar so the near bank at the foot is not counted as sky; start and middle at the level's own hour, and at Langkaia,
+Holmenkollen and Østensjøvannet the three frames a second apart; the iPhone's pictures).
 
-| Level | Far (0.3) | Mid-ground (0.6) | Behind the lane (0.85) | In front (1.5) | Moving layers before, after | Band under his feet upright, before, after |
-|---|---|---|---|---|---|---|
-| Langkaia | gulls | the ships' funnels smoking | spray | spray | 5, 9 | 155, 62 |
-| Akershus | mist | jackdaws round the tower | dust | dust | 4, 8 | 157, 64 |
-| Rådhuset | mist (rain on the far shore) | gulls | rain | rain | 4, 8 | 159, 66 |
-| Slottet | pigeons | (still) | blossom | blossom | 5, 8 | 161, 68 |
-| Holmenkollen | mist | the cabins smoking | (the kit's snow in front) | the kit's snow | 4, 6 | 157, 64 |
-| Akerselva | mist (the falls' spray) | gulls | seeds | seeds | 5, 9 | 159, 66 |
-| Nordmarka | mist | the cabin smoking | moths | moths | 3, 7 | 159, 66 |
-| Stortinget | (no sky) | (the pillars) | dust in the lamplight | dust | 2, 4 | 159, 66 |
-| Ekeberg | smoke over the city, crows | chimneys smoking | leaves | leaves | 4, 8 | 161, 68 |
-| Gamle Oslo | far chimneys smoking | chimneys smoking | (the kit's snow in front) | the kit's snow | 5, 7 | 159, 66 |
-| Bygdøy | gulls | a funnel smoking | spray | spray | 4, 8 | 157, 64 |
-| Vigelandsparken | pigeons | (the hedges) | seeds | seeds | 3, 6 | 161, 68 |
-| Korketrekkeren | pink mist | the cabins smoking | flakes | flakes | 4, 8 | 155, 62 |
-| Østensjøvannet | mist over the lake | a chimney smoking | moths | moths | 4, 8 | 153, 60 |
-| Bjørvika | gulls | a funnel smoking | dust | dust | 4, 8 | 159, 66 |
-| Gamlebyen | mist over the ruins | bats, chimney smoke | moths | moths | 3, 7 | 161, 68 |
-| The encore | the stage's smoke | (the tents) | dust in the lights | (its glitter, as before) | 2, 4 | 157, 64 |
+| Level | Far (0.3) | Mid-ground (0.6) | Behind the lane (0.85) | In front (1.5) | Moving layers | Band under his feet upright | Empty sky upright |
+|---|---|---|---|---|---|---|---|
+| Langkaia | gulls | the ships' funnels smoking | spray | spray | 5 to 9 | 155 to 62 | 26 % to 25 |
+| Akershus | mist | jackdaws round the tower | dust | dust | 4 to 8 | 157 to 64 | 18 to 17 |
+| Rådhuset | mist (rain on the far shore) | gulls | rain | rain | 4 to 8 | 159 to 66 | 2 to 2 |
+| Slottet | pigeons | (still) | blossom | blossom | 5 to 8 | 161 to 68 | 11 to 11 |
+| Holmenkollen | mist | the cabins smoking | (the kit's snow in front) | the kit's snow | 4 to 6 | 157 to 64 | 37 to 23 |
+| Akerselva | mist (the falls' spray) | gulls | seeds | seeds | 5 to 9 | 159 to 66 | 15 to 15 |
+| Nordmarka | mist | the cabin smoking | moths | moths | 3 to 7 | 159 to 66 | 9 to 9 |
+| Stortinget | (no sky) | (the pillars) | dust in the lamplight | dust | 2 to 4 | 159 to 66 | 7 to 7 |
+| Ekeberg | smoke over the city, crows | chimneys smoking | leaves | leaves | 4 to 8 | 161 to 68 | 21 to 21 |
+| Gamle Oslo | far chimneys smoking | chimneys smoking | (the kit's snow in front) | the kit's snow | 5 to 7 | 159 to 66 | 9 to 9 |
+| Bygdøy | gulls | a funnel smoking | spray | spray | 4 to 8 | 157 to 64 | 21 to 19 |
+| Vigelandsparken | pigeons | (the hedges) | seeds | seeds | 3 to 6 | 161 to 68 | 16 to 16 |
+| Korketrekkeren | pink mist | the cabins smoking | flakes | flakes | 4 to 8 | 155 to 62 | 15 to 15 |
+| Østensjøvannet | mist over the lake | a chimney smoking | moths | moths | 4 to 8 | 153 to 60 | 23 to 17 |
+| Bjørvika | gulls | a funnel smoking | dust | dust | 4 to 8 | 159 to 66 | 17 to 17 |
+| Gamlebyen | mist over the ruins | bats, chimney smoke | moths | moths | 3 to 7 | 161 to 68 | 16 to 16 |
+| The encore | the stage's smoke | (the tents) | dust in the lights | (its glitter, as before) | 2 to 4 | 157 to 64 | 31 to 20 |
 
 The new layers moving on their own are the far air (a depth of its own, 0.3), the mid-ground (which never moved on its own), the air
 behind the lane (0.85, a depth of its own) and the near air (1.5). Every level gains two to four. The least band distance over the walk
