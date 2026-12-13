@@ -20,6 +20,8 @@ import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/f
 import { frame, paint, type Piece } from "../alive/frames";
 import { drawLook } from "../render/looks";
 import { plane } from "../alive/depth";
+import { crown } from "../alive/crown";
+import { rampOf } from "../alive/ramp";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { outlined, plain } from "../render/sprite";
 import { shiver } from "../render/stand";
@@ -387,6 +389,8 @@ const reedBeds = () =>
       }
   });
 
+/** The far bank's leaves: the lily pads' green, five tones that shift hue (order 88). */
+const BANK_LEAF = rampOf(L.pad, 2, 2, 7, { turnBy: 14, chroma: 0.9 });
 /** Birches and willows along the far bank, low, in rows. */
 function bankTrees(factor: number, foot: number, n: number, fade: number) {
   for (let i = 0; i < n; i++) {
@@ -397,10 +401,12 @@ function bankTrees(factor: number, foot: number, n: number, fade: number) {
     if (x < -24 || x > view.w + 24) continue;
     const h = 14 + ((i * 11) % 12);
     const r = 7 + ((i * 5) % 4);
-    for (let yy = -r; yy <= r; yy++) {
-      const half = Math.floor(r * Math.sqrt(1 - (yy * yy) / (r * r)));
-      R(x + view.camX - half, foot - h - r + yy, half * 2 + 1, 1, mix(yy < 0 ? L.padLight : L.padDark, LAND.farHills, fade));
-    }
+    // Order 88 (ADR 0070): its crown in clumps lit on their upper left (`alive/crown.ts`), in a ramp that shifts hue, drawn once and copied.
+    stamp(`ov-bank ${fade} ${i}`, Math.round(x) - r, foot - h - 2 * r - view.camY, 2 * r + 1, 2 * r + 1, () => {
+      const leaf = BANK_LEAF.map((c) => mix(c, LAND.farHills, fade));
+      const g = crown(2 * r + 1, 2 * r + 1, i * 3 + 2, { clump: 0.85 });
+      for (let yy = 0; yy <= 2 * r; yy++) for (let xx = 0; xx <= 2 * r; xx++) if (g[yy * (2 * r + 1) + xx] >= 0) R(xx, yy, 1, 1, leaf[g[yy * (2 * r + 1) + xx]]);
+    });
     R(x + view.camX, foot - h, 1, h, mix(P.wool, LAND.farHills, fade));
   }
 }

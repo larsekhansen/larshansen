@@ -538,6 +538,30 @@ pixels"). For anyone drawing something new:
    - **A far view takes its own light** where it would stand near a neighbour's (`farLight`): a light that keeps the far colours off
      every role under every tint.
 
+### How things move by less than a pixel
+
+Order 88 (G37, ADR 0070). One rule: **a canvas glides, what is on it stands on whole art pixels.**
+
+- **The camera** is a point in art pixels with a fraction (`camXf`, `camYf`). Each layer is drawn for its whole part (`aim` in the
+  kit's `camera.ts` floors it to `camX`, `camY`; a far layer's own origin `layerOrigin` is floored the same way in `layerX`), so
+  everything on a layer's canvas (the ground, the backdrop, him, the enemies, what carries him, the mid-ground's pieces, the far
+  hills) is at whole art pixels, and nothing on one canvas ever drifts against another thing on it.
+- **Every depth's canvas** (the far layers, the mid-ground, the street, the band in front) is then moved by what is left of its own
+  origin, across and down, rounded to whole device pixels (`nudge` in the kit's `stage.ts`, called for every depth by `beginLayers`).
+  So a pan, a far layer's parallax and the camera's shake glide by device pixels, never by art pixels.
+- **The sky's canvas** does not scroll (`nudge(px, 0)` across: the sky is not in the world); what drifts in it (clouds, the sun's
+  place, stars) moves on its own clock a whole art pixel at a time.
+- **Why both:** art pixels on a canvas keep the art's grid (no pixel smeared between two, no shimmer in a texture); the device
+  pixels between canvases keep motion smooth at the scale a phone shows (`k` 5 upright on an iPhone: an art pixel is five device
+  pixels, and a pan that stepped by art pixels would step by five). The two are not two behaviours but the two halves of one.
+- **What a phone shows:** the world glides with the camera by a third of a CSS pixel on an iPhone (one device pixel). A thing that
+  moves through the world (him, an enemy, a raft) moves through it a whole art pixel at a time, so while the camera follows him at a
+  steady run he stands still on the screen to within half an art pixel (up to two or three device pixels on an iPhone), rocking
+  between the two pixels he is between as the camera glides on; a slow cloud steps five device pixels at a time. Neither is a fault
+  of the rule, but only a person on a phone can say whether either is seen (the aspect map's V2.7-2): if his rocking is, the cure is
+  to draw him on a canvas of his own moved by his own fraction, as the layers are.
+- **Reduced motion** moves every layer as the street (`layerOrigin` with the factor 1), so nothing glides against anything.
+
 ## The ground under him
 
 Order 26 (ADR 0049). Everything he stands on and walks past (ground, walls, platforms' bodies, crates, stairs, the props at
@@ -549,7 +573,9 @@ arm's length) is drawn from one textured set, `src/alive/ground.ts`. For anyone 
    to five tones of one hue, darkest first (the joint, the shade, the face, the light, a highlight), and what the kind
    takes (a course's height and a block's width, a kerb's rows for its top, a top band's ramp, accents: moss, salt, a
    tuft, a flower, rivets, a sparkle, a pebble's lit top). Take the tones from what the level already paints for that
-   surface; mix between them rather than toward white or black.
+   surface; mix between them rather than toward white or black. Since order 88 (ADR 0070) the set hue-shifts every ramp as
+   it draws it (`toned`): give the tones as lightnesses of the surface's colour, and the set turns each step into shade cooler
+   and each toward the light warmer (`alive/ramp.ts`), as far as the roles' colours let it.
 2. **Draw its tiles with `tile(grain, c, r, x, y, map, sky)`** from the level's `art.tile`. The edges come from the map
    (`edgesAt`: the sky over its top, open ends, a different thing below, an overhang, a step beside its top, snow, the
    water's line beside it); a level whose idea of "open" differs passes its own (`edgesAt(map, c, r, sky) & ~EDGE.WET`, or
@@ -561,14 +587,22 @@ arm's length) is drawn from one textured set, `src/alive/ground.ts`. For anyone 
    body under the paint.
 4. **The paint sits on top exactly as now** (ADR 0044): nothing in a material is the paint's yellow, and nothing in it looks
    standable where it is not.
-5. **The band.** Every material: three to five tones, of one hue (40 degrees at most between the hues of its coloured tones),
-   its darkest to its lightest at most 40 (CIEDE2000) and below the figures' own contrast (38.7); and no new tone of a level's
-   ground nearer any role than that level's ground was before order 26 (`render/palette.test.ts`). Where a tone fails, use one
-   the level already paints.
+5. **The band.** Every material: three to five tones, of one colour (72 degrees at most between the hues of its coloured tones
+   since order 88: two hue-shifted steps each way; 40 until then), its darkest to its lightest at most 40 (CIEDE2000) and below
+   the figures' own contrast (38.7); and no new tone of a level's ground nearer any role than that level's ground was before
+   order 26 (`render/palette.test.ts`). The shift is held back by that rule as it is worked out (`kept`): a grey's shade goes
+   toward a blue-green, not a blue (his helmet), and an earth's light toward copper only as far as a coin allows. Where a tone
+   fails, use one the level already paints.
 6. **Every solid tile is the set's**, or named with its reason in `alive/ground.test.ts` (a thing, not ground: a boat, a
    rail, a lantern; a house drawn by the back art; what is drawn from the play's state).
 7. **Cheap.** A piece is painted once and copied: a tile is one copy. A prop of its own size (a sign board, a door) is a
    piece of its own, kept by its size. Never draw a texture per frame in rectangles.
+8. **Crafted, not filled** (order 88, ADR 0070). A block is bevelled: its top and left edge lit, its bottom and right in shade,
+   a pit now and then (shaded on its upper left, lit on its lower right); earth has strata that wave a pixel and meet at the
+   seams, clods of shade the deeper it lies (lightest under its top; a tile of earth knows how deep it lies, 0 to 3), and a stone
+   in about one tile in six at one of three heights (part of a piece's key, so never in rows); a tree's crown is clumps
+   (`alive/crown.ts`), each lit on its upper left, a darker core, a few lit leaves, a ragged edge, never a disc; water is
+   lighter where it meets the air and deeper below, with ripples lit along their tops (`alive/water.ts`).
 
 `tools/glance/groundsheet.ts` draws every level's every surface outside the page (by day or under its own sky) and
 `groundsheet.py` lays them out before and after at any scale; `tools/glance/ground.ts` measures each level's ground against

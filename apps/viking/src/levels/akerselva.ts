@@ -22,6 +22,9 @@ import { EDGE, edgesAt, hash, tile as textured, type Grain } from "../alive/grou
 import { PIGEON, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
 import { CONCRETE, WOOD, dot, painted, prop, tone, type Grid, type Stuff } from "../alive/props";
 import { ashlar, brickwork, chimneyStack, pen, sash, voussoirs, woodenHouse, type Sash } from "../alive/building";
+import { crown } from "../alive/crown";
+import { ALDER, BIRCH_LEAF } from "../alive/craft";
+import { quiet } from "../alive/ramp";
 
 // Level 6, rune A: Akerselva. A summer's day, down the river from Nydalen to Vaterland, the only
 // level that goes downhill all the way: three terraces, each a stretch of river with a fall at its
@@ -614,12 +617,16 @@ function nearTrees() {
       const at = (px: number, py: number, pw: number, ph: number, colour: string) => R(px - x0, py - y0, pw, ph, colour);
       at(x, foot - h, 2, h, birch ? mix(PLANTS.birchBark, LAND.farHills, 0.2) : mix(PLANTS.bark, LAND.farHills, 0.2));
       if (birch) for (let y = foot - h + 3; y < foot; y += 6) at(x, y, 1, 1, mix(PLANTS.birchMark, LAND.farHills, 0.3));
-      for (let yy = -r; yy <= r; yy++) {
-        const half = Math.floor(rx * Math.sqrt(1 - (yy * yy) / (r * r)));
-        const leaf = birch ? (yy < -r / 3 ? PLANTS.birchShine : PLANTS.birchLeaves) : yy < -r / 3 ? PLANTS.leavesShine : PLANTS.leaves;
-        at(x + 1 - half, foot - h - r + 4 + yy, half * 2, 1, mix(leaf, LAND.farHills, 0.18));
-        if (yy > r / 2 && (yy + i) % 2 === 0) at(x + 1 - half, foot - h - r + 4 + yy, 2, 1, mix(PLANTS.hedgeDark, LAND.farHills, 0.2));
-      }
+      // Order 88 (ADR 0070): its crown in clumps of leaves lit on their upper left (`alive/crown.ts`), in a ramp that shifts hue.
+      const leaf = (birch ? BIRCH_LEAF : ALDER).map((c) => mix(c, LAND.farHills, 0.18));
+      const cw = 2 * rx;
+      const ch = 2 * r + 1;
+      const g = crown(cw, ch, i * 7 + 3, { clump: birch ? 0.8 : 1 });
+      for (let yy = 0; yy < ch; yy++)
+        for (let xx = 0; xx < cw; xx++) {
+          const t = g[yy * cw + xx];
+          if (t >= 0) at(x0 + xx, y0 + yy, 1, 1, leaf[t]);
+        }
     });
   }
 }
@@ -658,9 +665,11 @@ function riverBehind(c0: number, c1: number, row: number, t: number) {
 // T-bane's glass at Nydalen in its steel frame with the sky in it. Every ledge is the map's and where it was; nothing new moves.
 
 /** The mills' red brick: its deepest shade, the joints, the face, the light. */
-const MILL_BRICK: Stuff = { name: "mill brick", ramp: [mix(RIVER.brick, INK, 0.38), RIVER.brickLine, RIVER.brick, mix(RIVER.brick, WHITE, 0.16)] };
+// Order 88 (G36, ADR 0070): the mills stand right behind the lane, and their brick and tiles stood near the figures' saturation; they
+// are quietened (their chroma down by a quarter, their light and hue kept), and their brick's ramp shifts hue as the ground's does.
+export const MILL_BRICK: Stuff = { name: "mill brick", ramp: [mix(RIVER.brick, INK, 0.38), RIVER.brickLine, RIVER.brick, mix(RIVER.brick, WHITE, 0.16)].map((c) => quiet(c, 0.25)) };
 /** Brick laid later in an old opening, a shade darker. */
-const INFILL: Stuff = { name: "infill brick", ramp: [mix(RIVER.brickDark, INK, 0.35), mix(RIVER.brickDark, INK, 0.15), RIVER.brickDark, mix(RIVER.brickDark, RIVER.brick, 0.6)] };
+const INFILL: Stuff = { name: "infill brick", ramp: [mix(RIVER.brickDark, INK, 0.35), mix(RIVER.brickDark, INK, 0.15), RIVER.brickDark, mix(RIVER.brickDark, RIVER.brick, 0.6)].map((c) => quiet(c, 0.25)) };
 /** The sandstone of the arches, sills, bands and cornices. */
 const SANDSTONE: Stuff = { name: "sandstone", ramp: [mix(RIVER.sandstone, INK, 0.4), mix(RIVER.sandstone, INK, 0.2), RIVER.sandstone, mix(RIVER.sandstone, WHITE, 0.3)] };
 /** Cast iron: the windows' frames and bars, the chimneys' bands and soot, the sluice's posts, the chains. */
@@ -674,7 +683,7 @@ const SILO_CONCRETE: Stuff = { name: "silo concrete", ramp: [mix(mix(PAINT.trim,
 /** Wet timber, the wheel's own oak: the flume, the bridges, the sluice, the gate. */
 const TIMBER: Stuff = { name: "wet timber", ramp: [RIVER.wheelDark, RIVER.wheel, RIVER.wheelLight, mix(RIVER.wheelLight, WHITE, 0.12)] };
 /** Red clay tiles, and slate. */
-const AK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)] };
+const AK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)].map((c) => quiet(c, 0.25)) };
 const AK_SLATE: Stuff = { name: "slate", ramp: [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.12)] };
 /** The workshop's sawtooth roof, in zinc. */
 const ZINC: Stuff = { name: "zinc", ramp: [mix(ROOF.sawTooth, INK, 0.35), mix(ROOF.sawTooth, INK, 0.15), ROOF.sawTooth, mix(ROOF.sawTooth, WHITE, 0.2)] };
@@ -1457,7 +1466,8 @@ function fall3(t: number) {
 const VATERLAND: [number, number, string, string][] = [
   // The ochre a paler ochre (order 53): the old paint came within 2.2 of a coin's gold, and a coin stands in front of it.
   [239.5, 46, mix(PAINT.ochre, FACADE.blocks[4], 0.35), mix(PAINT.ochreLine, FACADE.blocks[4], 0.3)],
-  [243, 40, PAINT.red, PAINT.redLine],
+  // Order 88 (G36): the red house quietened behind the lane (it stood within a tenth of the figures' saturation).
+  [243, 40, quiet(PAINT.red), quiet(PAINT.redLine)],
   [247, 52, PAINT.mint, PAINT.mintLine]
 ];
 /** White paint on wood: corner boards, frieze, window frames. */

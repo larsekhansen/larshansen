@@ -1,4 +1,4 @@
-import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
+import { column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import type { CarrierDef, Lift } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
@@ -22,6 +22,10 @@ import { plain } from "../render/sprite";
 import { mapBuilder } from "./build";
 import type { BellLedge, LevelDef, LevelRules, View } from "./types";
 import { spedX } from "../alive/depth";
+import { stamp } from "@larshansen/pixelkit/kept";
+import { crown } from "../alive/crown";
+import { LEAVES } from "../alive/craft";
+import { rampOf } from "../alive/ramp";
 import { tile as textured, type Grain } from "../alive/ground";
 import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
@@ -286,6 +290,8 @@ const ridge = () =>
     b.fill(45, 1, 37, 42, darker(concrete, 0.25));
   });
 
+/** The limes' leaves (order 88, ADR 0070): five tones that shift hue round the park's lime. */
+export const LIME = rampOf(V.lime, 2, 2, 7, LEAVES);
 /** The park's tall trees behind the paths, round-crowned limes and maples in rows, now and then a lamp. */
 function parkTrees(factor: number, foot: number, n: number, fade: number) {
   for (const far of [true, false]) for (let i = 0; i < n; i++) {
@@ -300,11 +306,18 @@ function parkTrees(factor: number, foot: number, n: number, fade: number) {
     if (x < -30 || x > view.w + 30) continue;
     const h = 22 + ((i * 13) % 14);
     const r = 11 + ((i * 7) % 5);
-    box(x, foot - h, 3, h, mix(PLANTS.bark, LAND.farHills, fade));
-    for (let yy = -r; yy <= r; yy++) {
-      const half = Math.floor(r * Math.sqrt(1 - (yy * yy) / (r * r)) * 1.15);
-      box(x + 1 - half, foot - h - r + 5 + yy, half * 2, 1, mix(yy < -r / 3 ? V.limeShine : yy > r / 2 ? V.limeDark : V.lime, LAND.farHills, fade));
-    }
+    // Order 88 (ADR 0070): its crown in clumps of leaves lit on their upper left (`alive/crown.ts`) in a ramp that shifts hue, the tree
+    // drawn once and copied (it was some thirty rectangles a frame).
+    const half = Math.floor(r * 1.15);
+    const top = foot - h - 2 * r + 5;
+    // (The farther of the two rows with less in it, G36: no shining leaves and no darkest shade, so the nearer reads in front.)
+    stamp(`vg-lime ${fade} ${i}`, Math.round(x) + 1 - half, top - view.camY, 2 * half, foot - top, () => {
+      R(half - 1, foot - h - top, 3, h, mix(PLANTS.bark, LAND.farHills, fade));
+      const ramp = far ? [LIME[1], LIME[1], LIME[2], LIME[3], LIME[3]] : LIME;
+      const leaf = ramp.map((c) => mix(c, LAND.farHills, far ? fade + 0.08 : fade));
+      const g = crown(2 * half, 2 * r + 1, i * 5 + 1);
+      for (let yy = 0; yy <= 2 * r; yy++) for (let xx = 0; xx < 2 * half; xx++) if (g[yy * 2 * half + xx] >= 0) R(xx, yy, 1, 1, leaf[g[yy * 2 * half + xx]]);
+    });
   }
 }
 

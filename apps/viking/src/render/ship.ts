@@ -1,6 +1,11 @@
 import { R, mix } from "@larshansen/pixelkit/paint";
 import { INK, PALETTE } from "@larshansen/pixelkit/palette";
 
+/** The sail's red stripes, quietened (order 88, G36): the sail is the biggest thing behind him on the deck, and its red stood within a
+ * tenth of the figures' saturation. */
+// (`quiet(PALETTE.sailStripe, 0.3)`, `alive/ramp.ts`, written out: this file is the first script's, that one feel's.)
+const SAIL_RED = "#9e5645";
+
 // The longship, moored: a hull of planks narrowing to the keel, shields along the rail, a dragon
 // head at the prow, a striped sail hanging from the yard, and stays from the mast. Its deck, the
 // ledges on its mast and its yard are ledges in the level's map; this only draws round them.
@@ -58,8 +63,8 @@ export function drawLongship(s: Ship) {
   for (let i = 0; i < s.sailW; i++) {
     const belly = Math.round((s.belly ?? 3) * Math.sin((Math.PI * i) / s.sailW));
     const stripe = Math.floor(i / 12) % 2 === 0;
-    R(s.sail0 + i, sailTop, 1, sailH + belly, stripe ? P.sail : P.sailStripe);
-    if (i % 12 === 0) R(s.sail0 + i, sailTop, 1, sailH + belly, mix(stripe ? P.sail : P.sailStripe, INK, 0.25));
+    R(s.sail0 + i, sailTop, 1, sailH + belly, stripe ? P.sail : SAIL_RED);
+    if (i % 12 === 0) R(s.sail0 + i, sailTop, 1, sailH + belly, mix(stripe ? P.sail : SAIL_RED, INK, 0.25));
   }
   R(s.sail0, sailTop, s.sailW, 1, mix(P.sail, INK, 0.3));
   for (let y = sailTop + 12; y < sailTop + sailH - 1; y += 12) R(s.sail0, y, s.sailW, 1, mix(P.sail, INK, 0.12));

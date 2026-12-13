@@ -5,6 +5,8 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
 import { openAt, streetAt, wetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
+import { crown } from "./crown";
+import { BIRCH, LEAF, NEEDLE } from "./craft";
 
 // The mid-ground (order 81, G42, ADR 0063): a row of buildings, trees, ships and towers between the near layer (0.4) and the street,
 // on a canvas of its own at `MID` of the camera's speed, so the picture has a step between the near hills and the lane. Each level
@@ -48,8 +50,6 @@ export const midHaze = (near: number) => near * 0.6;
 const WALLS = ["#c2a46a", "#a46a5c", "#d8cbb0", "#9aa7ad", "#b48a68"];
 const ROOF = "#4a4446";
 const GLASS = "#3b4d5c";
-const LEAF = ["#4a5f48", "#5b7354", "#71876a"];
-const NEEDLE = ["#33473d", "#40574b", "#536a5d"];
 const STONE = ["#8d8a80", "#a29f94", "#6f6c65"];
 const SNOW = "#e4ebf1";
 const HULL = ["#2f3b4a", "#7a2f2a", "#24303b"];
@@ -215,17 +215,17 @@ function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wal
       const cx = Math.floor(w / 2);
       b.fill(cx - 1, 2, f + 1, f + trunk + 2, birch ? "#d9d6cc" : "#4a3a2e");
       if (birch) for (let u = 2; u < trunk; u += 3) b.dot(cx - (u % 2), f + u, "#3a3632");
-      const cy = f + trunk + (h - trunk) / 2;
-      const rx = w / 2;
-      const ry = (h - trunk) / 2;
-      const leaf = birch ? ["#5f7d45", "#7c9a52", "#98b366"] : LEAF;
-      for (let u = f + trunk - 1; u <= top; u++)
+      // Order 88: its crown in clumps of leaves, each lit on its upper left, a darker core, a few lit leaves, a ragged edge (`crown`).
+      const ch = top - (f + trunk - 1) + 1;
+      const leaf = birch ? BIRCH : LEAF;
+      const g = crown(w, ch, Math.floor(r() * 1e6), { clump: birch ? 0.8 : 1, open: birch ? 0.3 : 0.22 });
+      for (let y = 0; y < ch; y++)
         for (let x = 0; x < w; x++) {
-          const d = ((x - cx) / rx) ** 2 + ((u - cy) / ry) ** 2;
-          const edge = 0.85 + 0.25 * Math.sin(x * 1.7 + u * 1.3 + r());
-          if (d > edge) continue;
-          const lit = x - cx + (u - cy) * 1.2;
-          b.dot(x, u, snow && u > cy + ry * 0.4 && d > 0.4 ? SNOW : lit > rx * 0.3 ? leaf[2] : lit > -rx * 0.4 ? leaf[1] : leaf[0]);
+          const t = g[y * w + x];
+          if (t < 0) continue;
+          // Snow lies on what faces up: the lit tops of its clumps.
+          const up = y === 0 || g[(y - 1) * w + x] < 0;
+          b.dot(x, top - y, snow && up && t >= 2 ? SNOW : leaf[t]);
         }
       return;
     }
@@ -238,8 +238,10 @@ function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wal
         const k = (u - f - 3) / (h - 3);
         const tier = ((u - f - 3) % Math.max(3, Math.round((h - 3) / tiers))) / Math.max(3, Math.round((h - 3) / tiers));
         const half = Math.max(0, Math.round((w / 2) * (1 - k) * (0.65 + 0.35 * (1 - tier))));
-        b.fill(cx - half, half * 2 + 1, u, u, NEEDLE[1]);
-        b.dot(cx - half, u, NEEDLE[2]);
+        // Order 88: each tier lit along its upper left and shaded under, its tips catching the light (five tones that shift hue).
+        b.fill(cx - half, half * 2 + 1, u, u, tier > 0.66 ? NEEDLE[2] : tier < 0.3 ? NEEDLE[1] : NEEDLE[2]);
+        if (tier > 0.5) b.fill(cx - half, half + 1, u, u, NEEDLE[3]);
+        b.dot(cx - half, u, tier > 0.5 ? NEEDLE[4] : NEEDLE[3]);
         b.dot(cx + half, u, NEEDLE[0]);
         if (snow && tier > 0.75 && half > 1) b.fill(cx - half + 1, half, u, u, SNOW);
       }
@@ -323,9 +325,10 @@ function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wal
     }
     case "hedge": {
       // A clipped hedge: its flat top lit, its face in leaf.
-      b.fill(0, w, f + 1, top - 1, LEAF[0]);
-      for (let x = 0; x < w; x++) if ((x * 7) % 5 < 2) b.dot(x, top - 2, LEAF[1]);
-      b.fill(0, w, top, top, snow ? SNOW : LEAF[2]);
+      b.fill(0, w, f + 1, top - 1, LEAF[1]);
+      for (let x = 0; x < w; x++) if ((x * 7) % 5 < 2) b.dot(x, top - 2, LEAF[2]);
+      b.fill(0, w, top, top, snow ? SNOW : LEAF[3]);
+      if (!snow) for (let x = 1; x < w; x += 4) b.dot(x, top, LEAF[4]);
       return;
     }
     case "pillar": {

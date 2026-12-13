@@ -31,6 +31,7 @@ import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { EDGE, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
+import { quiet } from "../alive/ramp";
 
 // Level 10, rune N: Gamle Oslo (its id and file are still `nabolaget`: ADR 0038, 0055). A winter night
 // over Vålerenga and Kampen, the northern lights up, snow falling. Nothing new: everything from the nine levels before, once each. Up onto the roofs of
@@ -80,21 +81,28 @@ function house(c0: number, c1: number, eave: number, rise: number, wall: string,
   }
 }
 
+// Order 88 (G36, ADR 0070): the painted houses right behind the lane, quietened (their chroma down, their light and hue kept): their red
+// and ochre stood within a tenth of the figures' saturation, and the red outline read less well against the red than under the forest.
+const RED = quiet(PAINT.red);
+const RED_LINE = quiet(PAINT.redLine);
+const OCHRE = quiet(PAINT.ochre, 0.25);
+const OCHRE_LINE = quiet(PAINT.ochreLine, 0.25);
+
 // --- The street, and the first roofs --------------------------------------------------------------------
 b.ground(0, 11, S);
 b.fill(10, 11, S - 2, S - 1, "W");
 house(12, 17, 14, 2, PAINT.mint, PAINT.mintLine);
-house(20, 24, 14, 2, PAINT.red, PAINT.redLine);
+house(20, 24, 14, 2, RED, RED_LINE);
 b.run(25, 27, 15, "d");
 house(28, 33, 12, 2, BLUE_GREY.wall, BLUE_GREY.line);
-house(37, 42, 13, 3, PAINT.ochre, PAINT.ochreLine);
+house(37, 42, 13, 3, OCHRE, OCHRE_LINE);
 // A chimney on the fourth house: the warm air over it lifts him to the block's roof.
 b.fill(41, 41, 9, 10, "H");
 // The block: a flat roof, icy.
 b.ground(44, 52, 8, "R");
 
 // --- Roof to roof ------------------------------------------------------------------------------------------
-house(56, 61, 11, 2, PAINT.red, PAINT.redLine);
+house(56, 61, 11, 2, RED, RED_LINE);
 b.run(62, 64, 12, "d");
 house(65, 70, 10, 2, PAINT.mint, PAINT.mintLine);
 house(73, 78, 11, 2, BLUE_GREY.wall, BLUE_GREY.line);
@@ -891,13 +899,13 @@ function street(v: View, p: Plough | null) {
   const g = S * TILE;
   // The house he waits on: red, its terrace railing, a lit window.
   const hx = 168 * TILE;
-  plankWall(hx, TERRACE.top, 6 * TILE, PAINT.red, PAINT.redLine, g);
+  plankWall(hx, TERRACE.top, 6 * TILE, RED, RED_LINE, g);
   R(hx + 20, g - 30, 14, 14, PAINT.trim);
   R(hx + 21, g - 29, 12, 12, GLASS.farWindow);
   light(hx + 21, g - 29, 12, 12);
   railing("bars", hx, TERRACE.right, TERRACE.top - 10, 10, 24);
   // Its upper floor, set back, and the roof.
-  plankWall(hx + 8, TERRACE.top - 40, 6 * TILE - 16, PAINT.red, PAINT.redLine, TERRACE.top);
+  plankWall(hx + 8, TERRACE.top - 40, 6 * TILE - 16, RED, RED_LINE, TERRACE.top);
   gable(hx + 2, TERRACE.top - 40, 6 * TILE - 4, 18, SNOW.lying);
   light(hx + 30, TERRACE.top - 30, 10, 10);
   // The washing line: two poles, the line, the washing; down in the snow once the plough has had its pole.
@@ -948,7 +956,7 @@ function washing(x: number, y: number, t: number) {
 function yellowHouse(v: View) {
   const { x, w, top } = YELLOW;
   const g = S * TILE;
-  plankWall(x, top, w, PAINT.ochre, PAINT.ochreLine, g);
+  plankWall(x, top, w, OCHRE, OCHRE_LINE, g);
   // Its roof under snow, as the front page draws it in winter, the slate showing at the eaves.
   gable(x - 6, top, w + 12, 30, SNOW.lying);
   R(x - 6, top - 2, w + 12, 2, ROOF.slate);

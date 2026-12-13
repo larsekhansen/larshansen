@@ -21,6 +21,10 @@ import { dot, lamp, painted, pool, prop, railing as rail, sculpt, silhouette, to
 import { woodenHouse } from "../alive/building";
 import { drawFar, farPiece, type Brush } from "../alive/far";
 import { BLACKBIRD, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
+import { quiet, rampOf } from "../alive/ramp";
+import { crown as clumps } from "../alive/crown";
+import { LEAVES } from "../alive/craft";
+import { stamp } from "@larshansen/pixelkit/kept";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
 const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
@@ -441,6 +445,8 @@ function midOaks() {
   }
 }
 
+/** The park's birches' leaves (order 88, ADR 0070): five tones that turn round the hill's grass. */
+const PARK_BIRCH = rampOf(HILL.grass, 2, 2, 6, LEAVES);
 /** Nearer: birches and lamp posts along the park's paths. */
 function nearPark() {
   for (const far of [true, false]) for (let i = 0; i < 50; i++) {
@@ -460,7 +466,12 @@ function nearPark() {
     }
     box(x, foot - 34, 2, 34, mix(P.wool, HILL.ridge, 0.25));
     for (let y = foot - 30; y < foot; y += 6) box(x, y, 1, 1, mix(INK, HILL.ridge, 0.3));
-    for (let yy = -8; yy <= 8; yy++) box(x + 1 - Math.floor(7 * Math.sqrt(1 - (yy * yy) / 64)), foot - 44 + yy, Math.floor(7 * Math.sqrt(1 - (yy * yy) / 64)) * 2, 1, mix(yy < -3 ? HILL.oakLight : HILL.grass, HILL.ridge, 0.25));
+    // Order 88 (ADR 0070): the birch's crown in clumps lit on their upper left (`alive/crown.ts`), drawn once and copied (it was a disc).
+    stamp(`ek-birch ${i % 6}`, x - 6, foot - 52 - view.camY, 14, 17, () => {
+      const leaf = PARK_BIRCH.map((c) => mix(c, HILL.ridge, 0.25));
+      const g = clumps(14, 17, (i % 6) * 3 + 1, { clump: 0.8, open: 0.3 });
+      for (let yy = 0; yy < 17; yy++) for (let xx = 0; xx < 14; xx++) if (g[yy * 14 + xx] >= 0) R(xx, yy, 1, 1, leaf[g[yy * 14 + xx]]);
+    });
   }
 }
 
@@ -475,12 +486,14 @@ function nearPark() {
  */
 const EK_TRIM: Stuff = { name: "white trim", ramp: [mix(PAINT.trim, INK, 0.3), mix(PAINT.trim, INK, 0.16), mix(PAINT.trim, INK, 0.06), PAINT.trim] };
 const EK_GLASS: Stuff = { name: "house glass", ramp: [mix(GLASS.farWindow, INK, 0.3), GLASS.farWindow, mix(GLASS.farWindow, WHITE, 0.3)] };
-const EK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)] };
+// Order 88 (G36): the red tiles quietened behind the lane.
+const EK_TILES: Stuff = { name: "red tiles", ramp: [mix(ROOF.red, INK, 0.35), mix(ROOF.red, INK, 0.15), ROOF.red, mix(ROOF.red, WHITE, 0.12)].map((c) => quiet(c, 0.25)) };
 const EK_BRICK: Stuff = { name: "chimney brick", ramp: [mix(ROOF.red, INK, 0.45), mix(ROOF.red, STONE.dark, 0.45), mix(ROOF.red, STONE.dark, 0.25), mix(ROOF.red, WHITE, 0.1)] };
 const EK_STONE: Stuff = { name: "footing stone", ramp: [mix(STONE.dark, INK, 0.25), STONE.dark, STONE.base, mix(STONE.light, WHITE, 0.2)] };
 const EK_HOUSES: [number, number, number, string, string][] = [
   [0, 5, 46, mix(PAINT.ochre, FACADE.blocks[4], 0.55), mix(PAINT.ochreLine, FACADE.blocks[4], 0.45)],
-  [5.5, 4, 40, PAINT.red, PAINT.redLine],
+  // Order 88 (G36): the red house at the start quietened behind the lane.
+  [5.5, 4, 40, quiet(PAINT.red), quiet(PAINT.redLine)],
   [9.8, 4.5, 50, PAINT.mint, PAINT.mintLine]
 ];
 function gamlebyen(v: View) {

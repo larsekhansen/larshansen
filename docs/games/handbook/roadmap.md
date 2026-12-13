@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 13 December 2026: order 87 (the pad under the thumb: slack for a drifting thumb, Dash and Jump slide, the pad in the game's hand) reviewed, merged and live (PR #296).
+As of 13 December 2026: order 88 (the craft of the pixels: ramps that turn, stone, earth, crowns and water redrawn, quiet behind the lane) reviewed, merged and live (PR #302).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 87, the pad under the thumb, PR #296 (reviewed and merged on 13 December); before it orders 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 88, the craft of the pixels, PR #302 (reviewed and merged on 13 December); before it orders 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 21 % used when order 87 was reviewed on 13 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 24 % used when order 88 was reviewed on 13 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 88 is chosen from the aspect map's ranking after order 87 (`../aspects/README.md`).
+Nothing. Order 89 is chosen from the aspect map's ranking after order 88 (`../aspects/README.md`).
 
 ## Next
 
@@ -49,6 +49,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   stands, a 24 px catch round it (G14); Dash and Jump slide into each other (G16); the pad in the game's own hand (#284); a gamepad pulled
   out lets go (G17, half)); what it left is GitHub issues #297 to #298, #298 for Lars's phone, with #294 (help's words by device) and
   #295 (the mirrored pad) still open
+- The craft of the pixels (V2): order 88 (PR #302: every material's ramp turns warmer toward its light and cooler into shade,
+  about 16 degrees a step, as far as the role colours leave room; stone blocks with lit and shaded edges, earth in strata with stones,
+  crowns as lit clumps, the lane's water lit on top, the day's cumulus (G35); 23 loud views behind the lane down to 1 (G36); the rule
+  for less than a pixel written (G37)); what it left is GitHub issues #303 to #304, #304 for Lars's phone
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

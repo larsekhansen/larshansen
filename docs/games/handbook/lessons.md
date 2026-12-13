@@ -1053,6 +1053,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   Nordmarka by night the ink edge and the blue line were both lost and a plate showed only where pressed. The cream at 30 % draws it
   there and is no louder by day. *Choose an overlay's edge against the darkest and the brightest ground the game has, not the one at
   hand.*
+- **A chunk that imports a level's own file brings the level's file to it, and back** (order 88): `alive/craft.ts` worked out the
+  park's limes and the mills' brick from their swatches, which the build puts in Vigelandsparken's and Akerselva's files; feel's file
+  then imported those, they import feel's, and in the browser no level came ("Cancelled"), while every test passed under bun. *After a
+  change to what feel's file imports, build and load one level before trusting the tests; a level's own swatches stay in its file.*
+- **A painter's argument may never be given on the path that draws it** (order 88): the earth painter had a depth under its top (0 to
+  3) for darker clods deeper down, but the shared earth tile never passed it, so every tile was depth 0 and the "deeper" rows came out
+  as a band at the foot of every tile, in rows. *Before tuning what a parameter does, check that the real draw path sets it.*
+- **Turn a ramp by rule, then keep it off the roles by measure** (order 88): turning every material's shade cooler and light warmer by
+  hand brought tones within the order-26 ratchet of a coin's copper, his blue or an enemy's pink in a dozen places; a guard that blends
+  each tone back toward its given colour until the ratchet holds (`kept`) turned what could turn and left what could not.
 
 ## What worked and should be kept
 

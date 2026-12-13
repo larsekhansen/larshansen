@@ -52,6 +52,9 @@ function crescent(cx: number, cy: number) {
  * `horizonY` is where the scene's far hills end in world pixels; a taller world passes its own. `low` is the screen row the sky
  * reaches its horizon's colour at: the canvas's foot, unless a page knows its horizon stands higher (an upright phone's).
  */
+/** A page's own cloud in the kit's place (the viking page's, order 88; the front page sets none): true when it drew one. */
+export const CLOUD: { draw?(x: number, y: number, s: number, phase: Phase, k: number): boolean } = {};
+
 export function drawSky(sky: Sky, t: number, horizonY = HORIZON, low = view.h) {
   const g = ctx();
   const tt = view.reduced ? 0 : t;
@@ -107,6 +110,7 @@ export function drawSky(sky: Sky, t: number, horizonY = HORIZON, low = view.h) {
     const span = view.w + 80;
     const x = (((c.x * span - view.camX * 0.06 * c.s + tt * 0.03 * c.s) % span) + span) % span - 40;
     const y = 14 + c.y * Math.max(20, horizon - 64);
+    if (CLOUD.draw?.(x, y, c.s, sky.phase, CLOUDS.indexOf(c))) continue;
     const r = Math.round(5 * c.s);
     const color = CLOUD_COLOR[sky.phase];
     disc(x, y, r, color);

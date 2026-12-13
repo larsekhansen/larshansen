@@ -69,8 +69,9 @@ is very likely what you are seeing.
 canvas is the view's art pixels, scaled by a whole number of device pixels; what is drawn once and copied (the
 outlined enemies, stonework, kept and stamped pieces) is kept at art-pixel size; the night's tint and the haze fill
 whole canvases; hit boxes, the map's tiles (16) and his body (10 x 14) are in art pixels; the camera draws at a whole
-pixel and moves each canvas by the rest. He alone is drawn on the sharp text layer above the canvases, so he could be
-drawn finer without touching any of that. The front page shares all of it (its 28 reference pictures must stay
+pixel and moves each canvas by the rest. (This said once that he alone was drawn on the sharp text layer above the
+canvases; he is drawn on the street's canvas, with the ground, at a whole art pixel, and that canvas glides by the rest:
+order 88 wrote the rule down, `apps/viking/docs/DESIGN.md`, "How things move by less than a pixel", ADR 0070.) The front page shares all of it (its 28 reference pictures must stay
 byte-identical for any change to the kit).
 
 ## Three ways, each shown, none switched on
@@ -175,6 +176,22 @@ a fifth larger there (him 3.8 mm instead of 3.1), at the cost of seeing a throwe
 letters, each letter a colour from a named ramp, in the file of the level that has the thing (or a small shared file
 fetched with the first scene for what every level has: him, the pickups). Painted once into the kept canvas the
 enemies already use, so the page copies them and never reads the letters again.
+
+## Materials, drawn as a pixel artist would (order 88)
+
+Way 3 was taken for what moves (orders 23 to 25) and for the ground (order 26, ADR 0049). Order 88 (ADR 0070) took it further for the
+materials most seen, measured in `apps/viking/tools/review/o88/` (`tools/glance/ramps.ts`):
+
+- **Ramps that turn.** A material's tones were one hue, lighter or darker (stone 1 to 3 degrees a step, foliage 0 to 4). Each step
+  toward the light now turns warmer and each into shade cooler, about 16 degrees a step (`alive/ramp.ts`), as far as the roles'
+  colours leave room: stone's shade and joint turn 18 to 29 degrees; earth's three tones, once within 1 L* of each other, are 20, 26
+  and 34; the leaves' five tones turn 14 a step. Marble and brick have no room (the roles' colours lie where they would turn), and the
+  water's shade little (his blue).
+- **Stone** is blocks lit along their top edge with a shaded joint; **earth** strata, darker deeper, a stone now and then (never in
+  rows: one of three heights, in about one tile in six); **crowns** clumps of leaves lit on their upper left round a darker core,
+  with a ragged edge and a few shining leaves (`alive/crown.ts`), no longer discs; **the lane's water** a lit top row over deeper rows,
+  flecks of the light's colour; **the kit's day clouds** cumulus, lit on top and shaded under.
+- **Still drawn once and copied**: every piece, crown and tree is drawn the first time it is needed and copied after (ADR 0036).
 
 ## Depth (what Open Surge teaches)
 

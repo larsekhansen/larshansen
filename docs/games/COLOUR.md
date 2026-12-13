@@ -138,6 +138,21 @@ colours (the least, Bygdøy and Vigelandsparken, 11.1; numbers in `apps/viking/t
 the far colours off the roles under every tint (`warning.test.ts`, `upright.test.ts`): Akershus's gold drew its brick roofs toward a
 coin's copper, so its morning light on the far land is the lilac of the shade under its gold sky.
 
+## Ramps that turn, and quiet behind the lane (order 88)
+
+Every material's tones turn with the light (ADR 0070, `apps/viking/src/alive/ramp.ts`): each step toward the light warmer (toward
+CIELAB hue 80, a gold), each step into shade cooler (toward 285, a blue-violet; a grey toward 200, a blue-green), about 16 degrees a
+step, as far as the roles' colours leave room. The poles are the same in every level; a level's own hour and tint lie over them as
+before, so each level keeps its light. Where a turn would bring a tone within the order-26 ratchet of a role's colour (a coin's copper,
+an enemy's red or pink, his blue), it turns less or not at all: brick, marble, the props' wood, the sand and the water's shade.
+
+What stands right behind the lane is kept at least 0.1 below the figures' saturation (their middle 0.71; `tools/glance/behind.ts`,
+under each level's own hour). Oslo's painted red and ochre, its brick and the lakes, where they stood there, are quietened by `quiet`:
+their chroma down a quarter to 0.3, their lightness and hue kept, so a red house is still a red house. Numbers, level by level, in
+`apps/viking/tools/review/o88/after.md`.
+
+For a new level: its materials turn by themselves (`toned`); measure its backdrop with `behind.ts`; quieten what is loud with `quiet`.
+
 ## Where the game and the plan differed
 
 The plan was written first; where the game came out otherwise, the plan was changed (above) or the game was:

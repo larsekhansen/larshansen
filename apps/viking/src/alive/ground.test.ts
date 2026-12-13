@@ -7,10 +7,12 @@ import { BUILT, loadLevel } from "../levels/index";
 import { areaRecorder, deltaE, parseColour, skyOf } from "../render/fields";
 import { drawTiles } from "../render/tiles";
 import { DRAWN, type Grain } from "./ground";
+import { COOL, WARM, lch } from "./ramp";
 
 // Order 26 (ADR 0049): the ground under him. Every solid tile of every level is drawn from the textured set (a piece
 // drawn once pixel by pixel and copied), but the named few that are not ground; and every material of that set is three
-// to five tones of one hue in a narrow band, its contrast below the figures'.
+// to five tones of one hue in a narrow band, its contrast below the figures'. Order 88 (ADR 0070) widened the band: each step from a
+// material's face turns its hue (warmer toward the light, cooler into shade), so its tones span up to two steps each way.
 
 const rgb = (c: string) => parseColour(c)!.rgb;
 
@@ -107,9 +109,37 @@ describe("the ground under him (order 26)", () => {
     console.log(`The textured set (${grains.length} materials; the figures' contrast ${figures.toFixed(1)}):\n  ${table.sort().join("\n  ")}`);
     expect(wrong).toEqual([]);
   });
+
+  // Order 88 (G35, ADR 0070): a material's light is drawn warmer than it was given and its shade cooler, where a tone has colour enough to
+  // have a hue (chroma over 10): each tone toward the light no further from the warm light's hue (`WARM`) than it was, each into shade
+  // no further from the cool shade's (`COOL`). And the shift is there: the ramps of the most-seen materials turn.
+  test("every material is drawn warmer toward its light and cooler into its shade (order 88)", () => {
+    const grains = [...(DRAWN.grains ?? new Set<Grain>())].filter((g) => g.given);
+    expect(grains.length).toBeGreaterThan(30);
+    const off = (h: number, to: number) => Math.min(Math.abs(h - to), 360 - Math.abs(h - to));
+    const wrong: string[] = [];
+    let turned = 0;
+    for (const g of grains) {
+      const face = Math.min(2, g.ramp.length - 1);
+      g.ramp.forEach((c, i) => {
+        const was = lch(g.given![i]);
+        const now = lch(c);
+        if (c !== g.given![i]) turned++;
+        if (i === face || was.C <= 10 || now.C <= 10) return;
+        const pole = i > face ? WARM : COOL;
+        if (off(now.h, pole) > off(was.h, pole) + 0.5) wrong.push(`${g.name}: its tone ${i} turned away from ${pole}° (${was.h.toFixed(0)}° to ${now.h.toFixed(0)}°)`);
+      });
+    }
+    expect(wrong).toEqual([]);
+    expect(turned).toBeGreaterThan(grains.length);
+  });
 });
 
-/** A material's tones: their hues no further apart than this (degrees of CIELAB hue, of the tones with colour), and its darkest to its lightest no further than this (CIEDE2000). */
-const HUE_SPREAD = 40;
+/**
+ * A material's tones: their hues no further apart than this (degrees of CIELAB hue, of the tones with colour), and its darkest to its
+ * lightest no further than this (CIEDE2000). The hue's band was 40 until order 88; two steps each way of a ramp that shifts hue (16
+ * degrees a step, `alive/ramp.ts`) is 64, on a material whose own tones were a little apart already some more (ADR 0070).
+ */
+const HUE_SPREAD = 72;
 const SPAN = 40;
 void TILE;
