@@ -817,6 +817,13 @@ body:has(.card.story) .pad {
   justify-content: space-around;
 }
 
+/* Its catch (order 87, `CATCH` in `render/pad.ts`, which sets its inset): a thumb that lands just off the pad, on no other control, is
+   the pad's, not the stage's (where a tap walks him to where it landed). Nothing drawn; the controls after it lie over it. */
+.pad .move .catch {
+  position: absolute;
+  display: block;
+}
+
 .pad .move::after {
   content: "";
   position: absolute;

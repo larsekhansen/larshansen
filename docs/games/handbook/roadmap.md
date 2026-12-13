@@ -17,7 +17,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 87 is chosen from the aspect map's ranking after order 86 (`../aspects/README.md`).
+Order 87, the pad under the thumb (the aspect map's P1: G14 to G17, #284, #292 to #295): building on branch `pad` (not pushed).
+The move pad keeps a drifting thumb (128 px of slack, a 20 px middle where he stands, a 24 px catch round it), Dash and Jump slide into
+each other, the pad drawn in the game's own hand, then the gamepad's release and the mirror as time allows. ADR 0069;
+`apps/viking/tools/review/o87/`.
 
 ## Next
 

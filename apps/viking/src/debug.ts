@@ -325,6 +325,7 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
   if (params.has("where")) where(params.get("where") ?? "");
   // The frame after it (order 85): the bar as over a card, unfolded, where without it the staged card stood under the bar in play.
   if (params.has("card")) (card(), staged.push("card"), frame());
+  if (params.has("press")) press(params.get("press") ?? "");
   // `?debug&note=pole|shield|sledge` and `?debug&say=<key>` (order 33): words that come only at a moment the harness cannot reach
   // (the pole is given under Holmenkollen's card; the encore's bite needs two hits first), shown as the page shows them.
   const noted = params.has("note") ? note(params.get("note") ?? "", help).then(() => (staged.push(`note:${params.get("note")}`), frame()), (e) => (help.textContent = `note: ${e}`)) : undefined;
@@ -780,6 +781,22 @@ function trigger(spec: string, g: Game): () => boolean {
  * sheet round it from a headless screenshot. They are two one-pixel elements over the page, so a redraw
  * of the canvases does not take them away; they are the only change to the picture.
  */
+/**
+ * `?debug&touch&press=jump|dash|slot|left|right|both|rest` (order 87), several with commas: the pad's controls shown as a thumb on them
+ * shows them, for pictures of the pressed look (`slot` is whichever of the way in and the shield is shown; `rest`, a thumb in the move
+ * pad's middle, is order 87's). The look only: nothing is held, and the page draws nothing more (`render/pad.test.ts` holds the logic).
+ */
+function press(which: string) {
+  const pad = document.getElementById("pad");
+  if (!pad) return;
+  const shown = (el: HTMLElement) => !el.hidden && !el.classList.contains("aside");
+  for (const w of which.split(",").filter(Boolean)) {
+    const els = ["left", "right", "both", "rest"].includes(w) ? [pad.querySelector<HTMLElement>(".move")] : w === "slot" ? [...pad.querySelectorAll<HTMLElement>(".enter, .shield")] : [pad.querySelector<HTMLElement>(`.${w}`)];
+    for (const el of els) if (el && shown(el)) el.dataset.pressed = el.classList.contains("move") ? w : "down";
+  }
+  staged.push(`press:${which}`);
+}
+
 function where(at: string) {
   // `where=him` (order 84): his middle as drawn, wherever the steps left him.
   const g = (window as unknown as { __game?: Game }).__game;
