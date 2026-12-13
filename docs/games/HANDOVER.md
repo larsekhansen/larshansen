@@ -2426,6 +2426,30 @@ know:
 - **Open**: whether the materials read as stone, earth, leaves, wood and water on a phone in a hand, whether he still comes first, and
   whether anything steps or shimmers, need Lars's eyes (`o88/after.md`, `handbook/for-lars.md`).
 
+## Order 89: the arc in the hand
+
+Order 89 (`orders/89-the-arc-in-the-hand.md`; ADR 0071, amending 0003 and 0059; the aspect map's P3, G05 to G07; issues #305 to #307;
+before and after in `apps/viking/tools/review/o89/`). Four rules in the snappy body alone; the classic body, the front page and the maze
+as they were, to the bit. What to know:
+- **The rules are fields of `Feel`** (`packages/pixelkit/src/config.ts`) that `CLASSIC` leaves off and `SNAPPY` sets (`snappy.ts`):
+  `corner` 4 px (a rising head, or a dash, that clips a corner goes round it), `ledge` 3 px (falling past a ledge a pixel or two short,
+  onto it), `apex` (half gravity while the jump is held and his speed is under 1.083 px a step: Celeste's window in the snappy body's
+  gravity), `clock` 1.25 (what the world throws him into flies on his own clock, the same arc in space). Read in `physics.ts`: `moveY`,
+  `round`, `clear`, `stepBody`, `dashStep`, `launch`, `bounce`. A new body that leaves them off gets none of them.
+- **Never higher than he went, never into harm**: `Body.peak` (his feet's highest since he left the ground) bounds the corner and ledge
+  lifts, so a ledge out of a jump's reach (three tiles up) stays out of it with the pole's dash too; `World.hurts` (the viking map answers
+  it from the level's hazards; the reach search's world too) keeps the rules from moving him into a hazard. A new kind of thing that
+  hurts and is not in `def.hazards` is not seen by the rules (enemies are not: the rules move him 4 px at most).
+- **Flights on the world's clock**: where the world holds his speed in px a step (no grip, the inrun's lip, the sledge) `thrown` is
+  `true` and the flight is the classic body's, as 0059 has it; everything else the world throws is `"own"`, on his clock.
+- **Switches**: `?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0` (all four: the snappy body before order 89, byte for byte);
+  `OFF=...` (or `OFF=all`) for the review's tools (`tools/review/common.ts`).
+- **The snappy run files moved**: their new md5 sums are in `o89/levels.md` (the reference now); `FEEL=snappy OFF=all` gives order 71's
+  back, byte for byte. Two snappy routes changed (Vigelandsparken's plinth, Rådhuset's square), each with its reason in its file.
+- **Undo**: delete the field from `SNAPPY` (one line each).
+- **Open**: whether the top hangs enough or too much, whether anything feels like the game cheating for him, and whether a stomp's
+  bounce now feels like his own jump, need Lars's hands (`handbook/for-lars.md`, "The arc in the hand").
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

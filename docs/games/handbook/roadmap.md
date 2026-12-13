@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 89 is chosen from the aspect map's ranking after order 88 (`../aspects/README.md`).
+Order 89, the arc in the hand (the aspect map's P3: G05 to G07, issues #305 to #307; ADR 0071), being built on branch `arc`: four rules in
+the snappy body (a corner gone round, a ledge reached short stood on, a hang at the top of a held jump, the world's throws on his clock),
+each off by an address under `?debug`. What is done and measured so far: `apps/viking/tools/review/o89/after.md`.
 
 ## Next
 

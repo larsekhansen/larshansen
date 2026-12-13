@@ -34,3 +34,10 @@ neither is retuned per level, and the world's behaviour still comes from the wor
 did, in px a step, whichever body he has). Its "He feels the same on the front page and in level 10" no longer holds while the viking
 game plays the snappy body.
 
+
+## Amended by 0071 (13 December 2026, order 89)
+
+[0071](0071-the-arc-in-the-hand.md) gives the snappy body four rules the classic one does not have: a corner clipped by a rising head or
+a dash is gone round, a ledge reached a pixel or two short is stood on, gravity halves near the top of a held jump, and the world's
+throws fly on his own clock. The classic body (`MOVE`, `JUMP`, the front page's) is as this record has it. The snappy body's held jump is
+46.1 px high and 64 px far at a run; no rule lifts him higher than his feet have been, so the levels' "at most 2 up" holds for it too.
