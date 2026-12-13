@@ -16,11 +16,11 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 8 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
 | 9 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
 | 10 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
-| 11 | V4 Readability & visual hierarchy | 3 | 4 | 2.5 | medium | 4.5 |
-| 12 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 13 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
-| 14 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 15 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 11 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 12 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
+| 13 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 14 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 15 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
 | 17 | I1 HUD, text & legibility | 2 | 4 | 2.5 | medium | 3 |
 | 18 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
@@ -418,7 +418,9 @@ Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to 
 - **G68** (V3.5; impact 2, effort M): Five day levels share one sky and cloud set; places differ mainly in props.
 - **G69** (V3.1; impact 2, effort S): The hero's separation from grounds is not tested, and day backdrops sit close to the lane in value.
 
-## V4 Readability & visual hierarchy: 2.5 of 5 (target 4, weight 3, confidence medium)
+## V4 Readability & visual hierarchy: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 84 (the lead, 13 December 2026): 2.5 to 3.** Since order 84 (ADR 0066, amending 0019): the upright view is at least 216 art px wide (240 before), so on the three phones measured everything is drawn a quarter larger: him 15 x 23 CSS px on an iPhone (12 x 19 before), the smallest tell 8 x 15. Upright by day he carries a warm rim, held 16.6 or more off every other colour role by the colour test. The encore's glitter is halved and kept off the stage floor's band, so the half point the encore cost is given back. Sizes are now measured in CSS px on three phones (G40). Not more: he is still small against a tall screen of sky, the camera now puts him near the view's side in 5 to 9 % of steps, and nobody has looked for him at speed on a phone.
 
 Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright is a 2 (the hero a speck). The average holds if the owner plays both ways; if he plays upright, lower.
 
