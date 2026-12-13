@@ -1004,6 +1004,24 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A check that greps is not a check** (order 84): a commit was made after `bun test ... | grep -c pass && git commit`, and the
   frame test had one failure in the output. The grep found passes, so the commit went ahead; the next commit mended it. *Commit on a
   test's own exit code, not on a word found in its output.*
+- **A model of a stylesheet must read units as the browser does** (order 85): the cards' model read `36em` at the page's 16 px, 576
+  px; a card's em is its own 14 px, so the browser gave it 504, and the pause's card wrapped its four buttons on a phone on its side
+  where the model said they fit. Seen only in a picture. *When a model and a picture disagree, find which unit or rule the model
+  reads differently, and mend the model before the stylesheet.*
+- **A row full to the pixel holds nothing more** (order 85): at 667 x 375 with a notch both sides and sixteen runes the bar's one
+  row had 573 px of 573; the larger hearts took 34 more. The bar's model said so at once, where a picture would only have shown it on
+  the one phone that has that notch. *Before making anything in a full row larger, ask the model what room each size has, and give
+  the smallest screen its own size.*
+- **Look at the bar's far end at the widths between** (order 85): at 1280 x 800 with the best time and gold the sound button stood
+  about 5 px past the screen's edge before this order (cut by the window's edge, a button's cut edge looks like the window's own).
+  Pictures at 1280, 1360, 1400 and 1500 of the bar's right end, side by side, found it. *Crop to the edge where things
+  overflow, at each width where a rule changes.*
+- **A staged state may skip the frame that would change the page around it** (order 85): `?debug&card` put a level's card up and
+  drew no frame after it, so under the staged card the bar stayed as in play (on a phone no links, and not the row a player sees
+  there). The level's-end pictures and the census's three `card-*` bars showed the bar in play; the row that had no room at 360 px
+  over a real card (the sound alone on a row of its own, 30 px more) showed only in the broken step's picture, which is staged with a
+  frame, and in the level's banner standing 30 px lower at a level's first step. `&card` now draws the frame. *Say which parts of a
+  staged picture are the staging's before reading them as the game's, and stage with the frame the game would draw.*
 
 ## What worked and should be kept
 

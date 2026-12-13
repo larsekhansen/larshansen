@@ -173,6 +173,34 @@ https://larshansen.dev/viking/?debug&level=slottet&x=1760
    stage floor. Is he found on the stage now?
 https://larshansen.dev/viking/?debug&level=encore&x=230&sky=day
 
+## The bar and the pause (85)
+
+The bar and the cards are now drawn as the game
+is: a night-blue board, the runes and hearts in
+pixels, square buttons (ADR 0067). On a phone the
+pause is at the top right in a level, where the
+sound was; Start again and the sound are on its
+card. On the map the bar folds as in a level.
+
+1. Play the river. Does the bar look like the
+   game's own, or still like a website? Can you
+   read the hearts at a glance? (undo 85, one
+   section of styles.css)
+https://larshansen.dev/viking/?debug&level=akerselva
+2. Press the pause at the top right. Is it where
+   your thumb finds it? Press Resume: the world
+   stands still a third of a second, then goes.
+   Right, too long, or not needed? (undo 85, one
+   number)
+https://larshansen.dev/viking/?debug&level=langkaia
+3. A level's end card, in the same hand. Does its
+   button stand out?
+https://larshansen.dev/viking/?debug&level=akershus&card
+4. The map with the bar folded: the site's links
+   are not in it (they are doors on the map, and
+   come back over a card). Do you miss them?
+https://larshansen.dev/viking/?debug&told#kart
+
 ## The page
 
 One page, for the game in your hand. Open
@@ -189,7 +217,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 84, 13 December). Nobody has
+by each order (last: 85, 13 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 What changed while you were away, place by place:

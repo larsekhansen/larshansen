@@ -29,3 +29,9 @@ the top left. Drawn as inset shadows inside the card's own border box, so nothin
 pixel, `apps/viking/tools/review/o57/after.md`) and its words keep their cream; its edge now reads on white snow and sky, where the hairline
 was lost. The front page keeps the kit's card (the byte-identical gate, 0005). Undo: the `.card` rule in `apps/viking/src/styles.css` and in
 `apps/iron-maze/src/styles.css`.
+
+## Amended by order 85 (13 December 2026): the bar and the cards on the game's board
+The bar is no longer cream: it is solid still, in the night-blue of the plates the game draws place names and bosses' names on
+(`#1d2030`), with pixel edges, its runes, hearts, counts and buttons in pixels, and the viking page's cards (not the maze's) are boards of
+the same blue with the cream's words. Decided by order 85 (`docs/games/orders/85-the-bar-and-the-pause.md`); the reasons and the undo are in
+[0067](0067-the-bar-and-the-pause-in-the-games-hand.md). The front page keeps the kit's frosted bar and cream card.

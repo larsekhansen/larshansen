@@ -977,8 +977,10 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
 
 1. **The game gets the screen.** Upright the picture gets at least 62 % of the height, on its side at least 78 %:
    nothing solid lies under it, and while a level is on (under 1024 x 600) the bar is the run alone (runes, clock,
-   hearts, lives, skilling, sound), two rows upright, one thin row on its side. The name, the site's links, the gold
-   count and the restart fold away (body class `playing`) and are whole again on the map and on a card.
+   hearts, lives, skilling, and since order 85 the pause where the sound was), two rows upright, one thin row on its side. The name, the
+   site's links and the gold count fold away (body class `playing`) and are whole again on a card; since order 85 the map's bar is folded
+   too (the runes, the lives, the gold, the sound) but under the opening card, and over a level's card the bar holds what the map's does
+   with the links (no clock, hearts or skilling: the card says them), upright as on its side.
 2. **The help line is for keyboards.** On a touch screen it never names a key; it says only what changed (the pole,
    the shield, the sledge mounted or left) in the pad's words, for five seconds, in at most two lines at 360 wide,
    under the bar or just over the pad, wherever it covers neither him nor the ground ahead (`pad.test.ts`).
@@ -1062,7 +1064,7 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    dash is made on the step it ends, and pressed in its last three steps on the ground (or with a jump in the air) ends it and jumps at
    once. The shield is held, and keeps itself. **Paused** by Escape or P, or the page going out of sight: the game stops, its sound is
    held (since order 79 the music and the bed go down over 0.3 s first, and Resume brings them back where they were), a card says so
-   (Resume, To the map). No pause button in the touch bar yet: it has no room for one (ADR 0061).
+   (Resume, To the map). Since order 85 (ADR 0067) a pause button in the bar (item 14).
    **An error does not freeze the page**: the loop goes on, and a card offers the level again or the map.
 13. **The camera leads him, and keeps what can reach him in view** (order 84, ADR 0066; `alive/lead.ts`). The kit's camera aims 22 px
    ahead in the way he faces and eases with a time constant of 130 ms, so at a full run it lagged its own lead away (6 px ahead) and a
@@ -1072,6 +1074,18 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    A thrower the view cannot show (the longest reach and a second of his run is wider than an upright view) has its edge arrow while it
    could throw at him within a second. Held along every level's route on three phones upright (`game/frame.test.ts`). The kit's camera
    is unchanged: the front page and the maze lead as they did.
+14. **The bar, the cards and the pause in the game's own hand** (order 85, ADR 0067). The bar is a board in the night-blue of the plates
+   the game draws its place names on, with pixel edges (a lit line at its top, a shade and an ink line at its foot, a hard shadow); the
+   runes in it in pixels (a well when empty, a gold tile when lit, a pixel tick), the hearts 21 x 21 CSS px (three an art pixel; two on a
+   small phone on its side), the counts in the cream, its buttons square plates with pixel icons. **The pause**: in a level the bar's
+   button where the restart stood (on a phone at the run's end, where the sound stood), 56 x 56 on a phone. A press pauses and the
+   button turns to a play arrow ("Resume"); the card: Resume (first, focused), Start again, To the map, the sound; upright a column. A
+   press on Resume (the card's or the bar's) goes on after a beat of a third of a second, the world still; never at once when the page
+   comes back. R starts again at once on a keyboard, also while paused; M turns the sound. **The cards** (a level's end, the endings,
+   Game over, the pause, a broken step, the loading board, the opening card) are boards of the same hand with the same buttons, the
+   main one in the cream; the maze's own cards keep the cream. Every word on its plate reads at 4.5 to 1 or more and none in the bar or a
+   card is under 13 px but the phone's site links (11 px, shown over a card only) (`render/contrast.test.ts`). The whole look is one
+   section at the end of `styles.css`.
 
 ## Jernhaugen, the maze
 

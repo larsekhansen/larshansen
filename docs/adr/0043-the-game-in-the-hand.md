@@ -325,3 +325,11 @@ over what it means, with a soft edge where it stops: the dusk from over the tall
 mist from 88 pixels over the water down to the water's top. On its side the mist is a bank on the water where it was a curtain to the
 view's top. What a level draws across the view's height is drawn over what it covers, not the view: the upright view shows all of it.
 Nordmarka's dark (by world x, through its sky) was looked at and left, as order 46 left it: the forest's dark is its idea.
+
+## Amended by order 85 (13 December 2026): the pause in the bar, the map's bar folded
+
+Point 1 above, on a phone: during a level the bar's run ends in the pause button, not the sound (the sound and Start again are on the
+pause's card; the restart button is gone from the bar); on the line map the bar is folded as in a level (the runes, the lives, the gold,
+the sound; no name, no links: 183 to 85 px at 360 x 640), the links whole again over the opening card and over a level's cards. Every
+button's 56 x 56 target is square, so all of it answers. Decided by order 85; the reasons, the measures and the undo are in
+[0067](0067-the-bar-and-the-pause-in-the-games-hand.md).
