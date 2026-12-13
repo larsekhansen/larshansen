@@ -79,3 +79,15 @@ export const AKERSHUS_ROUTE: Move[] = [
   walk(mid(265)),
   jump(0)
 ];
+
+/**
+ * The snappy body's own (order 89, ADR 0071), for the sloppy player. The leap over the wall-walk's first gap lets go of the jump at the
+ * top (step 13), where the hang would start: held, the hang carried him past the crow at column 66 five to eight pixels higher than
+ * before as he came down, into its low swoop, and at ±2 he was hit there in 17 runs of 60 (8 before), knocked back into the gap and
+ * lost. And the cannon at the end of the wall above the ditch is walked into, without first walking to it: stopped short by a late key,
+ * the walk hops, and with the hang the hop came down in the cannon's mouth, which fired him while the walk still steered back for its
+ * mark, and he fell short into the ditch.
+ */
+export const AKERSHUS_SNAPPY_ROUTE: Move[] = AKERSHUS_ROUTE.filter((m) => m.name !== `walk to ${mid(120) + 12}`).map((m) =>
+  m.name === `leap at ${tile(62)}` ? leap(tile(62), 1, { hold: 13 }) : m
+);

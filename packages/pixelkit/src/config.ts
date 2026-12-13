@@ -1,3 +1,5 @@
+import type { Assist } from "./assist";
+
 // Tuning for the game. Distances are world pixels, speeds are per physics step,
 // and physics always runs at 60 steps per second, whatever the screen's refresh rate.
 
@@ -55,6 +57,8 @@ export interface Feel {
   apex?: { below: number; gravity: number };
   /** The world's throws on his own clock: their speeds times this, falling by his own gravity (the arc the same in space, sooner run through). */
   clock?: number;
+  /** The code of the corner and the ledge (`assist.ts`), carried by the body that has them, so the first script, the classic body's, does not. */
+  assist?: Assist;
 }
 
 /** The classic body: today's numbers, the very objects above, so a tool that changes one (the edge's studies) changes it here too. The snappy body is `snappy.ts`. */

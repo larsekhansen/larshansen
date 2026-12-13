@@ -224,12 +224,9 @@ export interface Events {
 /** The tiles marked with a letter, as boxes or feet. */
 const marks = (map: TileMap, letter: string) => map.find(letter);
 
-/** The level's map. With hazards, it tells the snappy body's rules where they are (`hurts`, order 89): none of them moves him into one. */
-export function levelMap(def: LevelDef): TileMap & Pick<World, "hurts"> {
-  const map = tileMap({ map: def.map, legend: def.legend, ramps: def.ramps });
-  const hazards = def.hazards;
-  if (!hazards?.length) return map;
-  return Object.assign(map, { hurts: (x: number, y: number) => hazards.some((h) => x < h.x + h.w && x + PLAYER.w > h.x && y < h.y + h.h && y + PLAYER.h > h.y) });
+/** The level's map, with its hazards for the snappy body's rules (order 89): none of them moves him into one. */
+export function levelMap(def: LevelDef): TileMap & Pick<World, "hazards"> {
+  return Object.assign(tileMap({ map: def.map, legend: def.legend, ramps: def.ramps }), { hazards: def.hazards });
 }
 
 /** Map letters left to right (then top to bottom): the order the level's lists of cannons and signs follow. */

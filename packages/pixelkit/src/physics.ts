@@ -8,8 +8,8 @@ export interface World {
   isSolid(c: number, r: number): boolean;
   isOneWay(c: number, r: number): boolean;
   rampAt(x: number): number | null;
-  /** Whether a body's box with its top left at (x, y) would touch something that hurts (a level's hazards, live or resting): order 89's rules never move him there. */
-  hurts?(x: number, y: number): boolean;
+  /** The boxes (px) of what hurts there (a level's hazards, live or resting): order 89's rules never move him into one. */
+  hazards?: readonly { x: number; y: number; w: number; h: number }[];
 }
 
 export interface Body {
@@ -79,7 +79,10 @@ export function createBody(centerX: number, bottom: number, feel?: Feel): Body {
     buffer: 0,
     cutReady: false,
     airJumps: 0,
-    feel
+    feel,
+    // Made with the body, not added at its first step (order 89): a field added later gives the engine a second shape of body, and
+    // the reach search's steps ran a third slower for it.
+    peak: undefined
   };
 }
 
@@ -95,19 +98,22 @@ export interface Abilities {
 
 /**
  * A throw's speed up or down on a body's own clock (order 89): `k` times the world's, less the share of a step's gravity a step at the
- * world's pace put in, so that his steps trace the very arc the world's steps traced, in space (within hundredths of a pixel).
+ * world's pace put in, so that his steps trace the very arc the world's steps traced, in space (within hundredths of a pixel). The
+ * world's speed for a body with no clock.
  */
-const clocked = (f: Feel, k: number, vy: number) => vy * k - ((k - 1) * (vy < 0 ? f.jump.gravityUp : f.jump.gravityDown)) / (2 * k);
+function clocked(b: Body, vy: number) {
+  const { clock: k, jump } = feelOf(b);
+  return k ? vy * k - ((k - 1) * (vy < 0 ? jump.gravityUp : jump.gravityDown)) / (2 * k) : vy;
+}
 
 /** Throws the body up at `speed` (a trampoline, a sheep) and refills the jump in the air. */
 export function bounce(b: Body, speed: number) {
-  const k = feelOf(b).clock;
-  b.vy = k ? clocked(feelOf(b), k, -speed) : -speed;
+  b.vy = clocked(b, -speed);
   b.onGround = false;
   b.coyote = 0;
   b.airJumps = 1;
   b.cutReady = false;
-  b.thrown = k ? "own" : true;
+  b.thrown = feelOf(b).clock ? "own" : true;
 }
 
 /**
@@ -142,7 +148,7 @@ export function launch(b: Body, vx: number, vy: number) {
   // On his own clock (order 89), the throw's speeds times the clock: the same arc, sooner run through.
   const k = feelOf(b).clock;
   b.vx = k ? vx * k : vx;
-  b.vy = k ? clocked(feelOf(b), k, vy) : vy;
+  b.vy = clocked(b, vy);
   b.onGround = false;
   b.coyote = 0;
   b.buffer = 0;
@@ -200,8 +206,9 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   const fly = b.thrown === true ? CLASSIC : feel;
   const run = fly.move.run;
   if (b.launched) {
-    // Thrown: the keys lean on the flight, but never speed it past what it has, or a run.
-    const v = b.vx + dir * LAUNCH.steer;
+    // Thrown: the keys lean on the flight, but never speed it past what it has, or a run. On his own clock (order 89) the lean is K²
+    // times: K times faster a step, over 1/K of the steps, so a flight leaned on comes down where it did.
+    const v = b.vx + dir * LAUNCH.steer * (b.thrown === "own" ? feel.clock! * feel.clock! : 1);
     if (Math.abs(v) <= Math.max(Math.abs(b.vx), run)) b.vx = v;
   } else if (surface && b.onGround) {
     b.vx = surfaceSpeed(b.vx, dir, surface, MOVE);
@@ -223,9 +230,9 @@ export function stepBody(b: Body, intent: Intent, world: World, abilities?: Abil
   const dx = b.vx;
   moveX(b, dx, world);
   // Falling past a ledge he moves toward, his feet a pixel or two under its top: onto it (order 89), if he has been as high as its top.
-  if (feel.ledge && !b.onGround && b.vy >= 0 && dx) round(b, x0, dx, world, feel.ledge, 0);
+  if (feel.ledge && !b.onGround && b.vy >= 0 && dx) feel.assist!.round(b, x0, dx, world, feel.ledge, 0);
   if (push && push.x) moveX(b, push.x, world, true);
-  result.landed = moveY(b, b.vy, world, carriers, feel.corner);
+  result.landed = moveY(b, b.vy, world, carriers, feel);
   // Off the ground faster than he can run (the lip of an inrun; `keepsSpeed` in surface.ts): the speed is kept in the air, as after a throw.
   if (wasOnGround && !b.onGround && Math.abs(b.vx) > MOVE.run + 1e-9) {
     b.launched = true;
@@ -254,8 +261,8 @@ export function dashStep(b: Body, dir: 1 | -1, speed: number, world: World): boo
   b.thrown = false;
   moveX(b, b.vx, world);
   // A corner clipped at his feet or his head: over it or under it, and the dash goes on (order 89).
-  const corner = feelOf(b).corner;
-  if (corner) round(b, x0, dir * speed, world, corner, corner);
+  const { corner, assist } = feelOf(b);
+  if (corner) assist!.round(b, x0, dir * speed, world, corner, corner);
   const ramp = world.rampAt(b.x + PLAYER.w / 2);
   if (ramp !== null && ramp < b.y + PLAYER.h && b.y + PLAYER.h - ramp <= speed * 2 + 1) {
     b.y = ramp - PLAYER.h;
@@ -315,7 +322,7 @@ function landOnCarrier(b: Body, prevBottom: number, carriers: readonly Carrier[]
 }
 
 /** Moves sideways, stopping at walls and the ends of the world. `carried`: moved by the ground, so his own speed is kept. */
-function moveX(b: Body, dx: number, world: World, carried = false) {
+export function moveX(b: Body, dx: number, world: World, carried = false) {
   b.x += dx;
   if (b.x < 0) {
     b.x = 0;
@@ -346,38 +353,8 @@ function moveX(b: Body, dx: number, world: World, carried = false) {
   }
 }
 
-/** True when a body at (x, y) would stand in no solid tile, inside the world, touching nothing that hurts. */
-function clear(world: World, x: number, y: number): boolean {
-  if (x < 0 || x + PLAYER.w > world.width || world.hurts?.(x, y)) return false;
-  for (let r = Math.floor(y / TILE); r <= Math.floor((y + PLAYER.h - 0.01) / TILE); r++)
-    for (let c = Math.floor(x / TILE); c <= Math.floor((x + PLAYER.w - 0.01) / TILE); c++) if (world.isSolid(c, r)) return false;
-  return true;
-}
-
-/**
- * Order 89 (ADR 0071): moved `dx` across from `x0`, his front went into a new column where a tile's corner stands no more than `up`
- * px over his feet (a ledge, solid or one-way) or `down` px under his head (solid): he goes over it or under it, if there is room
- * there, and on across. A one-way ledge counts only from the side: one he is under or in already is no ledge to him. Over a ledge
- * only if his feet have been as high as its top since he left the ground (`peak`): never higher than he went.
- */
-function round(b: Body, x0: number, dx: number, world: World, up: number, down: number) {
-  const front = (x: number) => Math.floor((dx > 0 ? x + PLAYER.w - 0.01 : x) / TILE);
-  const c = front(x0 + dx);
-  if (c === front(x0)) return;
-  const r = Math.floor((b.y + PLAYER.h - 0.01) / TILE);
-  const top = Math.floor(b.y / TILE);
-  const ledge = world.isSolid(c, r) || (world.isOneWay(c, r) && !world.isOneWay(front(x0), r));
-  const over = b.y + PLAYER.h - r * TILE <= up && ledge && r * TILE - PLAYER.h >= (b.peak ?? b.y) - 1e-6;
-  const y = over ? r * TILE - PLAYER.h : (top + 1) * TILE - b.y <= down && world.isSolid(c, top) ? (top + 1) * TILE : null;
-  if (y === null || !clear(world, x0, y) || !clear(world, x0 + dx, y)) return;
-  b.x = x0;
-  b.y = y;
-  b.vx = dx;
-  moveX(b, dx, world);
-}
-
-/** Moves vertically and returns the landing speed, or 0 when the body did not land. `corner`: the snappy body's head-bump correction (order 89). */
-function moveY(b: Body, dy: number, world: World, carriers?: readonly Carrier[], corner?: number): number {
+/** Moves vertically and returns the landing speed, or 0 when the body did not land. With `feel`, its head-bump correction (order 89). */
+function moveY(b: Body, dy: number, world: World, carriers?: readonly Carrier[], feel?: Feel): number {
   const prevBottom = b.y + PLAYER.h;
   const prevFoot = b.x + PLAYER.w / 2 - b.vx;
   const wasOnGround = b.onGround;
@@ -401,10 +378,7 @@ function moveY(b: Body, dy: number, world: World, carriers?: readonly Carrier[],
   } else if (dy < 0) {
     const r = Math.floor(b.y / TILE);
     // Only the outer few pixels of his head under a ceiling's corner (order 89): slid clear of it, the rise kept, if there is room.
-    if (corner && left !== right && world.isSolid(left, r) !== world.isSolid(right, r)) {
-      const x = world.isSolid(left, r) ? right * TILE : right * TILE - PLAYER.w;
-      if (Math.abs(x - b.x) <= corner && clear(world, x, b.y)) b.x = x;
-    }
+    if (feel && feel.corner) feel.assist!.slide(b, world, left, right, r, feel.corner);
     for (let c = Math.floor(b.x / TILE); c <= Math.floor((b.x + PLAYER.w - 0.01) / TILE); c++)
       if (world.isSolid(c, r)) {
         b.y = (r + 1) * TILE;

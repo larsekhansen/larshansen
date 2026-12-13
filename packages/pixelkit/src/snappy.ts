@@ -1,3 +1,4 @@
+import { ASSIST } from "./assist";
 import { CLASSIC, DASH, JUMP, LAUNCH, MOVE, type Feel } from "./config";
 
 // The snappy body (order 71, ADR 0059), the viking game's: the classic body (config.ts) with two knobs turned. In a file of its own
@@ -14,7 +15,7 @@ const RUN = MOVE.run * K;
 // Order 89 (ADR 0071): the rules a player never notices, only misses, in the snappy body alone. CORNER: a head (or a dash) that clips a
 // corner by up to 4 px goes round it (Celeste's 4 px). LEDGE: falling past a ledge with the feet up to 3 px under its top, onto it. Neither
 // lifts him higher than his feet have been since he left the ground (`Body.peak`: a ledge out of a jump's reach stays out of it, with the
-// pole's dash too), nor into anything that hurts (`World.hurts`), nor anywhere a solid tile is.
+// pole's dash too), nor into anything that hurts (`World.hazards`), nor anywhere a solid tile is.
 // APEX: Celeste halves gravity while |vy| < 40 px/s with the jump held, a window of 40 / 900 s (2.7 steps) of its gravity; the same
 // time of the snappy body's rising gravity is 1.08 px a step. The clock is K: what the world throws, run K times faster too.
 const CORNER = 4;
@@ -31,7 +32,8 @@ export const SNAPPY: Feel = {
   corner: CORNER,
   ledge: LEDGE,
   apex: APEX,
-  clock: K
+  clock: K,
+  assist: ASSIST
 };
 
 /** Order 89's rules, each one off by its name (`?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0`): with all four off, the snappy body as it was before. */

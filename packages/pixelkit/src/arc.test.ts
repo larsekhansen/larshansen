@@ -27,11 +27,12 @@ function at(feel: Feel, x: number, y: number, vx = 0, vy = 0, peak = y - TILE): 
 const rows = (n: number, fill: (r: number) => string) => Array.from({ length: n }, (_, r) => fill(r));
 
 describe("the classic body has none of order 89's rules", () => {
-  test("CLASSIC carries no corner, ledge, apex or clock, and the snappy body with all four off is the snappy body's numbers alone", () => {
-    for (const k of RULES) expect(k in CLASSIC).toBe(false);
+  test("CLASSIC carries no corner, ledge, apex or clock (nor their code), and the snappy body with all four off is its numbers alone", () => {
+    for (const k of [...RULES, "assist"]) expect(k in CLASSIC).toBe(false);
     expect(SNAPPY).toMatchObject({ corner: 4, ledge: 3, apex: { gravity: 0.5 }, clock: 1.25 });
     expect(SNAPPY.apex!.below).toBeCloseTo((40 / 900) * 60 * 0.26 * 1.25 * 1.25, 12);
-    expect(Object.keys(BEFORE).sort()).toEqual(["dash", "jump", "launch", "move", "name"]);
+    // The lifts' code (`assist`) stays with the body, used only where `corner` or `ledge` is set.
+    expect(Object.keys(BEFORE).sort()).toEqual(["assist", "dash", "jump", "launch", "move", "name"]);
     expect(BEFORE.move).toBe(SNAPPY.move);
   });
 });
@@ -162,10 +163,7 @@ describe("a ledge reached a pixel or two short (G05, P3.8-1)", () => {
 
 describe("never into something that hurts (a hazard, live or resting)", () => {
   /** The world with a hazard box (px) that the rules must keep him out of. */
-  const hurting = (w: World, h: { x: number; y: number; w: number; h: number }): World => ({
-    ...w,
-    hurts: (x, y) => x < h.x + h.w && x + PLAYER.w > h.x && y < h.y + h.h && y + PLAYER.h > h.y
-  });
+  const hurting = (w: World, h: { x: number; y: number; w: number; h: number }): World => ({ ...w, hazards: [h] });
   test("a head bump is not slid into spikes beside the ceiling's corner; without them it is", () => {
     const ceiling = grid(rows(20, (r) => (r === 17 ? "......#" : "")));
     const spikes = hurting(ceiling, { x: 6 * TILE - PLAYER.w - 2, y: 18 * TILE, w: 4, h: 2 * TILE }); // a strip under the ceiling, just left of him
@@ -339,6 +337,21 @@ describe("one clock for every flight (G07)", () => {
       expect({ name, apart: apart(was.arc, now.arc) < 1 }).toEqual({ name, apart: true });
       expect({ name, landed: Math.abs(was.land - now.land) <= Math.max(was.last, now.last) + 1e-9 }).toEqual({ name, landed: true });
       expect(Math.abs(now.steps - was.steps / 1.25)).toBeLessThanOrEqual(1.5);
+    }
+  });
+  test("a throw leaned on, with it or against it, flies as it did in space (the lean K² times a step)", () => {
+    const LEANED: [string, (b: Body) => void, Partial<Intent>][] = [
+      ["a cannon leaned against", (b) => launch(b, 4, -6), { left: true }],
+      ["a cannon leaned with", (b) => launch(b, 4, -6), { right: true }],
+      ["a cannon the other way, leaned against", (b) => launch(b, -3, -7), { right: true }],
+      ["a hit's knock leaned against", (b) => launch(b, -1.8, -3.2), { right: true }],
+      ["a spiky thing landed on, leaned against", (b) => launch(b, 1.8, -4.2), { left: true }]
+    ];
+    for (const [name, throwIt, k] of LEANED) {
+      const was = flight(BEFORE, throwIt, k);
+      const now = flight(SNAPPY, throwIt, k);
+      expect({ name, apart: apart(was.arc, now.arc) < 1.5 }).toEqual({ name, apart: true });
+      expect({ name, landed: Math.abs(was.land - now.land) <= Math.max(was.last, now.last) + 1 }).toEqual({ name, landed: true });
     }
   });
   test("the flight is his own: drawn and steered at his pace (`thrown` is \"own\"); the classic body's throws are as they were", () => {
