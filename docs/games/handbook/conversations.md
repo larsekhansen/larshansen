@@ -95,6 +95,18 @@ suggested. for the pixels".
 - **A lever not pulled**: the upright view is held at least 240 art pixels wide (ADR 0019); at
   200 everything would be a fifth larger and throwers seen later. Not offered to him as a
   question yet beyond the study page.
+  **Pulled in order 84** (13 December, ADR 0066): at least 216 wide. The three phones the
+  pictures stand for (an iPhone 390 x 844 at 3, an Android 360 x 800 at 3, a Pixel 412 x 915
+  at 2.625) step from 294, 271 and 272 across to 235, 217 and 218, and draw everything a
+  quarter larger: him 19 to 23 CSS px tall (21 to 27 on the Pixel). Why: he was found by where
+  he stands, not by his shape, and the promise the 240 kept was not kept anyway (43 places along
+  the routes where something came within a tile of him less than a second after it came into
+  view). With a camera that leads further at a run and keeps what can reach him in view, the
+  narrower view keeps it at all but one place (Akershus's brazier after the cannon, 58 steps of
+  60). What it costs: the troll's and the plough's fights show the boss whole a tenth less of
+  the time upright. 196 (`k` 6 on the iPhone) was not taken: the longest throw does not fit with
+  him. Undo in one line: `MIN_WIDTH = 240` in `apps/viking/src/view.ts`. A question for him in
+  `for-lars.md` (84).
 
 **The edge.** The planner told him longer edge forgiveness "only ever helps". The sloppy player
 said otherwise (ADR 0048, `apps/viking/tools/review/o24/sloppy-edge.md`): a press meant for the

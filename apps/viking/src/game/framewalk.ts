@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { WINDOW, steady } from "@larshansen/pixelkit/camera";
-import { CLASSIC, PLAYER, type Feel } from "@larshansen/pixelkit/config";
+import { WINDOW, steady, type Focus } from "@larshansen/pixelkit/camera";
+import { CLASSIC, PLAYER, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
 import { footOf } from "@larshansen/pixelkit/tilemap";
@@ -23,6 +23,9 @@ import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, 
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 import { createZone, frameArena, type Zone } from "../alive/arena";
+import { arrowFor, createLead, leadOf, threats, type Lead } from "../alive/lead";
+import { WINDUP, enemyBox, type Enemy } from "./enemies";
+import { MIN_WIDTH, padSides } from "../view";
 
 // The walk of `game/frame.test.ts` (orders 21 to 65; what it holds is said there), in a module of its own since order 65 so each level's
 // walk runs in a worker (`game/frame.worker.ts`), four side by side. On the suite's thread, after the reduced-motion test, the same walk
@@ -81,6 +84,8 @@ interface Shot {
   keep: { y: number | null };
   /** A boss's arena framed (order 83, `alive/arena.ts`), as the page frames it. */
   zone: Zone;
+  /** The camera's lead (order 84, `alive/lead.ts`), as the page has it. */
+  lead: Lead;
   /** The furthest the camera had to rise for the buttons, in CSS pixels. */
   lift: number;
   /** The most it moved in a frame beyond what it moves without the buttons (a jolt), in CSS pixels; and where it was. */
@@ -116,15 +121,20 @@ function bankFaults(s: Shot, was: Map<number, BankTree & { drawn: boolean }> | u
 
 const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+/** A screen `w` x `h` CSS px at `dpr` with its safe areas, its camera not yet placed. */
+function shotOf(w: number, h: number, dpr: number, label: string, safe: Insets, minWidth = MIN_WIDTH): Shot {
+  const v = viewFor(w, h, dpr, minWidth);
+  const unit = v.k / dpr;
+  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), lift: 0, jolt: 0, move: 0, last: null };
+}
+
 function shots(): Shot[] {
   const out: Shot[] = [];
   for (const [w, h] of SCREENS)
     for (const dpr of w === 667 ? [2] : DPRS)
       for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
         if (!safe) continue;
-        const v = viewFor(w, h, dpr, 240);
-        const unit = v.k / dpr;
-        out.push({ name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, zone: createZone(), lift: 0, jolt: 0, move: 0, last: null });
+        out.push(shotOf(w, h, dpr, label, safe));
       }
   return out;
 }
@@ -137,17 +147,29 @@ function buttons(s: Shot, p: Play): Rect[] {
   return r;
 }
 
+/** How the camera leads (order 84): the page's (`alive/lead.ts`), or, for a tool's before, as it was (the kit's lead alone). */
+export interface How {
+  lead: boolean;
+  threats: boolean;
+}
+const PAGE: How = { lead: true, threats: PLANT !== "blind" };
+
 /** One step of the camera at this size, as `camera()` in main.ts does it: true if he and the ground ahead are clear. */
-function look(s: Shot, p: Play): { clear: boolean; lift: number } {
+function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number } {
   const b = p.body;
   const v = s.view;
   const cam = s.cam ?? { x: 0, y: 0 };
   const snap = s.cam === null;
   // His height as the camera follows it: held while he is in the air, within its window (order 78).
   const y = steady(s.keep, b.y + PLAYER.h / 2, b.onGround, v.h * WINDOW, snap);
-  const focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y, facing: b.facing };
-  // A boss's arena framed while he is in it and it is awake (order 83), as `camera()` in main.ts asks feel's file.
-  frameArena(s.zone, p, focus, v.w, 1000 / 60, snap);
+  const focus: Focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y, facing: b.facing };
+  // His lead (order 84), then a boss's arena framed while he is in it and it is awake (order 83), or else what can reach him kept in
+  // view (order 84), as `camera()` in main.ts asks feel's file (`framing`).
+  if (how.lead) {
+    focus.x += leadOf(s.lead, focus.facing, b.vx, 1000 / 60, snap, p.riding);
+    focus.facing = 0;
+  }
+  if (!frameArena(s.zone, p, focus, v.w, 1000 / 60, snap, false, how.lead && v.w > v.h ? padSides(buttons(s, p), s.css.w, s.unit) : undefined) && how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };
@@ -381,6 +403,95 @@ function riseOf(s: Shot, p: Play): number {
 /** The screens the layers' share of the vertical is checked at (order 81): a phone upright and on its side. */
 const DEPTH_AT = new Set(["390x844@3", "844x390@3"]);
 
+/**
+ * The phones the pictures stand for (order 84, `tools/shots.ts`'s `PHONES`), upright, with no notch: where ADR 0008's promise is held on
+ * the snappy body's walk (`fair`). Each at the page's own view (`MIN_WIDTH`): 235, 217 and 218 art pixels across.
+ */
+export const PROMISE_PHONES: [number, number, number][] = [
+  [390, 844, 3],
+  [360, 800, 3],
+  [412, 915, 2.625]
+];
+
+/** One phone's watch of every enemy along the walk: when each was first in view, how long it has been in view, when it first came near him. */
+interface Watch {
+  s: Shot;
+  seen: Map<number, number>;
+  since: Map<number, number>;
+  near: Set<number>;
+  /** Where he and it were when it first came into view (art px, rounded), for the record. */
+  where: Map<number, string>;
+  /** What came near him within a second but was in view from his first step (the level's, not the view's). */
+  start: string[];
+  /** The least lead of anything that came near him (steps from first in view), and of a throw (steps in view before it), with where. */
+  least: { near: [number, string]; throw: [number, string] };
+}
+
+/** Its box wholly (or, `half`, at least its middle) in the view, below the bar. */
+function inView(s: Shot, b: { x: number; y: number; w: number; h: number }, half = false): boolean {
+  const c = s.cam!;
+  const top = c.y + s.bar;
+  if (half) {
+    const mx = b.x + b.w / 2;
+    const my = b.y + b.h / 2;
+    return mx >= c.x && mx <= c.x + s.view.w && my >= top && my <= c.y + s.view.h;
+  }
+  return b.x >= c.x && b.x + b.w <= c.x + s.view.w && b.y >= top && b.y + b.h <= c.y + s.view.h;
+}
+const boxOf = (e: Enemy) => ({ x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h });
+
+/**
+ * ADR 0008's promise on one phone, one step (order 84): anything that comes within a tile of him was in view (its middle) a second (60
+ * steps) or more before; a thrower that throws at him is wholly in view as it throws, and was in view through its wind-up (a second).
+ */
+/** True while feel's file draws an arrow at the screen's edge for `e` (`arrowFor`, order 23); `old`, as it did before order 84. */
+function arrowed(s: Shot, p: Play, e: Enemy, old = false): boolean {
+  if (p.def.underground) return false;
+  const [x, y] = [Math.floor(s.cam!.x), Math.floor(s.cam!.y)];
+  if (!old) return arrowFor(e, x, y, s.view.w, s.view.h, s.lead.run, p.body.x + PLAYER.w / 2) !== 0;
+  if (!e.alive || e.calm || (e.def.kind !== "thrower" && e.def.kind !== "flyer")) return false;
+  const off = Math.max(x - e.x, e.x - (x + s.view.w));
+  if (off <= 0 || e.y < y + 8 || e.y > y + s.view.h - 8) return false;
+  const dir = e.x > x + s.view.w ? 1 : -1;
+  const closing = Math.max(0, p.body.vx * dir) + (e.def.kind === "flyer" && e.dir === -dir ? e.def.speed ?? 0.5 : 0);
+  return off <= closing * 60 && off <= 6 * TILE;
+}
+
+function watchStep(w: Watch, p: Play, thrown: number[], n: number, faults: string[], old = false) {
+  const b = p.body;
+  p.enemies.forEach((e, i) => {
+    // A calm one (a guard still stone, a swan at peace) is drawn as it is and counts as seen; it cannot reach him or throw.
+    if (!e.alive) return w.since.delete(i);
+    const box = boxOf(e);
+    const shown = inView(w.s, box, true);
+    if (shown && !w.seen.has(i)) w.seen.set(i, n), w.where.set(i, `him ${Math.round(b.x)},${Math.round(b.y)} it ${Math.round(e.x)},${Math.round(e.y)}`);
+    // A thrower is told of from when it is in view or its arrow is at the screen's edge (order 23), as feel's file draws it.
+    if (shown || arrowed(w.s, p, e, old)) {
+      if (!w.since.has(i)) w.since.set(i, n);
+    } else w.since.delete(i);
+    const touch = enemyBox(e, p.t);
+    if (!touch || w.near.has(i)) return;
+    const gx = Math.max(touch.x - (b.x + PLAYER.w), b.x - (touch.x + touch.w));
+    const gy = Math.max(touch.y - (b.y + PLAYER.h), b.y - (touch.y + touch.h));
+    if (gx > TILE || gy > TILE) return;
+    w.near.add(i);
+    const lead = w.seen.has(i) ? n - w.seen.get(i)! : -1;
+    const at = `${e.def.look} (${e.def.kind}, column ${e.def.c}) at step ${n}`;
+    // In view from his first step: as early as any view could show it (where it stands is the level's, ADR 0008's rule for a start).
+    if (lead < 60 && w.seen.get(i) === 0) return void w.start.push(`${at}, in view from his first step`);
+    if (lead < w.least.near[0]) w.least.near = [lead, at];
+    if (lead < 60) faults.push(`${w.s.name}: ${at} came within a tile of him ${lead < 0 ? "never seen" : `${lead} steps after it was first in view (${w.where.get(i)})`}`);
+  });
+  for (const i of thrown) {
+    const e = p.enemies[i];
+    const at = `${e.def.look} (thrower, column ${e.def.c}) at step ${n}`;
+    const held = w.since.has(i) ? n - w.since.get(i)! : -1;
+    if (held < w.least.throw[0]) w.least.throw = [held, at];
+    if (!inView(w.s, boxOf(e))) faults.push(`${w.s.name}: ${at} threw from off screen`);
+    else if (held < WINDUP) faults.push(`${w.s.name}: ${at} threw ${held} steps after it came into view`);
+  }
+}
+
 /** What one level's walk found: whether the route got to its end, and each kind of fault (none wanted). */
 export interface Walked {
   id: string;
@@ -397,6 +508,9 @@ export interface Walked {
   gaps: string[];
   /** The camera's highest and lowest, and how far it rose over the street at most, at those screens (for the record). */
   depth: string[];
+  /** Where ADR 0008's promise did not hold on the three phones upright (order 84; the snappy walk only), and its least margins. */
+  fair: string[];
+  margins: string[];
 }
 
 /**
@@ -446,10 +560,17 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const band = snappy ? undefined : def.art.band ?? (id === "langkaia" ? LANGKAIA_BAND : undefined);
   const extremes = new Map<string, { s: Shot; high: Camera; low: Camera; most: Camera }>();
   const bands: string[] = [];
+  // ADR 0008's promise on the three phones upright (order 84), with the page's body.
+  const watches: Watch[] = snappy ? PROMISE_PHONES.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } })) : [];
+  const fair: string[] = [];
   for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
     const k = pilot(p);
     if (!k) break;
     const ev = stepPlay(p, k);
+    for (const w of watches) {
+      look(w.s, p);
+      watchStep(w, p, ev.thrown, n, fair);
+    }
     const banded = band && n % 3 === 0;
     // Views of one size at one camera find the same (the notched and the plain often stand alike): once a step each.
     const met = new Map<string, string[]>();
@@ -544,5 +665,44 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
       if (found.length) gaps.push(`${name}, the camera at its ${what} (${Math.round(c.x)}, ${Math.round(c.y)}, rise ${Math.round(c.rise)}): ${found.slice(0, 3).join("; ")}`);
     }
   }
-  return { id, ended: id === "encore" ? p.run.state === "done" : p.runeAt !== null, bad, words: [...words], trees, talk, lifts, band: bands, gaps, depth };
+  const margins = watches.map((w) => `${w.s.name} (${w.s.view.w} across): the least lead of what came near him ${w.least.near[0]} steps (${w.least.near[1] || "none"}); of a throw ${w.least.throw[0]} (${w.least.throw[1] || "none"})${w.start.length ? `; in view from the start: ${w.start.join("; ")}` : ""}`);
+  return { id, ended: id === "encore" ? p.run.state === "done" : p.runeAt !== null, bad, words: [...words], trees, talk, lifts, band: bands, gaps, depth, fair, margins };
 }
+
+/**
+ * ADR 0008's promise alone along a level's route with the snappy body (order 84's tools: `apps/viking/tools/review/o84/`): the faults and
+ * least margins on each phone (`[w, h, dpr]`, upright unless given otherwise), at a view at least `minWidth` wide and the camera leading as
+ * `how` says. The suite asks `walkLevel`; this is for a before and an after side by side.
+ */
+export async function promiseWalk(id: string, phones: [number, number, number][] = PROMISE_PHONES, minWidth = MIN_WIDTH, how: How = PAGE): Promise<{ fair: string[]; margins: string[]; pad: string[] }> {
+  const def = await loadLevel(id);
+  const i0 = id === "encore" ? ORDER.length : ORDER.indexOf(id);
+  const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy"), feel: SNAPPY });
+  const pilot = autopilot(ROUTES.SNAPPY_OWN[id] ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
+  const watches: Watch[] = phones.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE, minWidth), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } }));
+  const fair: string[] = [];
+  const pad = watches.map(() => ({ under: 0, lifted: 0, most: 0, steps: 0, edge: 0, near: 0, still: 0, stillEdge: 0 }));
+  for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
+    const k = pilot(p);
+    if (!k) break;
+    const ev = stepPlay(p, k);
+    watches.forEach((w, i) => {
+      const r = look(w.s, p, how);
+      watchStep(w, p, ev.thrown, n, fair, !how.lead);
+      pad[i].steps++;
+      if (!r.clear) pad[i].under++;
+      if (r.lift > 0.5) pad[i].lifted++;
+      pad[i].most = Math.max(pad[i].most, r.lift);
+      const hx = p.body.x + PLAYER.w / 2 - w.s.cam!.x;
+      const side = Math.min(hx, w.s.view.w - hx);
+      if (side < 16) pad[i].edge++;
+      if (side < 40) pad[i].near++;
+      if (Math.abs(p.body.vx) < 0.3 && p.body.onGround) {
+        pad[i].still++;
+        if (side < 16) pad[i].stillEdge++;
+      }
+    });
+  }
+  return { fair, pad: watches.map((w, i) => `${w.s.name}: him and the ground ahead under a button at ${pad[i].under} of ${pad[i].steps} steps; the view lifted for the pad at ${pad[i].lifted}, at most ${pad[i].most.toFixed(1)} CSS px; his middle under 16 art px from the view's side at ${pad[i].edge}, under 40 at ${pad[i].near}; still on the ground at ${pad[i].still}, of them under 16 from the side at ${pad[i].stillEdge}`), margins: watches.map((w) => `${w.s.name} (${w.s.view.w} across): the least lead of what came near him ${w.least.near[0]} steps (${w.least.near[1] || "none"}); of a throw ${w.least.throw[0]} (${w.least.throw[1] || "none"})${w.start.length ? `; in view from the start: ${w.start.join("; ")}` : ""}`) };
+}
+

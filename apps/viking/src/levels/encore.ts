@@ -527,12 +527,19 @@ const cloth = (key: string, w: number, h: number) =>
     if (y < 2 && x % 10 === 9) return VELVET[0];
     return VELVET[t];
   });
-/** While the glamour is on: sequins thick on the folds' crests where the light catches them, sparse in the troughs, and swags of them under the bulbs. */
+/**
+ * While the glamour is on: sequins on the folds' crests where the light catches them, sparse in the troughs, and swags of them under the
+ * bulbs. Order 84 (G39): half as many as order 48 sewed (0.055 and 0.0125 a pixel, were 0.11 and 0.025), and none in the band where he
+ * and the show's threats are (`CLEAR`: from the deck up past his head on a stack and Loki's crest), so the glitter stands over the
+ * play and not behind it.
+ */
+const CLEAR = 4 * TILE;
 const SPANGLES = custom("encore spangles", X1 - X0, ground - ROOF - 10, (x, y) => {
   const crest = FOLD[x % 10] >= 2;
   const n = hash(x, y, 31);
   const swag = y === 6 + Math.round(9 * Math.sin((Math.PI * (x % 64)) / 64)) && (x + y) % 2 === 0;
-  if (!swag && n > (crest ? 0.11 : 0.025)) return null;
+  if (ROOF + 8 + y >= ground - CLEAR) return null;
+  if (!swag && n > (crest ? 0.055 : 0.0125)) return null;
   const c = SEQUINS[Math.floor(hash(x, y, 33) * SEQUINS.length)];
   return c;
 });

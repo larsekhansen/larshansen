@@ -35,8 +35,8 @@ export const MAZE = "https://maze.larshansen.dev/";
 export const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen", "encore"];
 /** The skies `?sky=` names (the kit's `OVERRIDES` in `packages/pixelkit/src/oslo.ts`, and the ski jump's winter day). */
 export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterday", "17mai"];
-/** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness; `listen`: `game/score/heard.ts`). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "listen"];
+/** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness; `listen`: `game/score/heard.ts`; `rim`, his rim by day upright, order 84). */
+export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "listen", "rim"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -247,7 +247,7 @@ const ready = () => drawn && (${page === "mound"} ? !!(f.contentWindow.__game &&
  */
 export function profile(dpr: number, lang?: string): string {
   const dir = mkdtempSync(join(tmpdir(), "links-"));
-  const prefs = [`user_pref("layout.css.devPixelsPerPx", "${dpr.toFixed(1)}");`, `user_pref("ui.primaryPointerCapabilities", 1);`, `user_pref("ui.allPointerCapabilities", 1);`];
+  const prefs = [`user_pref("layout.css.devPixelsPerPx", "${dpr}");`, `user_pref("ui.primaryPointerCapabilities", 1);`, `user_pref("ui.allPointerCapabilities", 1);`];
   if (lang) prefs.push(`user_pref("intl.accept_languages", "${lang}");`, `user_pref("intl.locale.requested", "${lang}");`);
   writeFileSync(join(dir, "user.js"), prefs.join("\n") + "\n");
   return dir;

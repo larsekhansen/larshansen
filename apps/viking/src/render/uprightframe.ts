@@ -16,6 +16,7 @@ import { padLayout } from "./pad";
 import { drawTiles, drawWater } from "./tiles";
 import "../alive/ground";
 import "../alive/props";
+import { MIN_WIDTH } from "../view";
 
 // The upright frame drawn as the page draws it (order 45), for `upright.test.ts` and its workers (`upright.worker.ts`): places of a level's
 // scripted route framed by the page's own camera rule with the pad, and a canvas of its own in typed arrays that composites the passes.
@@ -257,7 +258,7 @@ async function placesOf(id: string, def: LevelDef): Promise<{ play: Play; at: Pl
 }
 
 export function framed(p: Play, at: Place, w: number, h: number) {
-  const v = viewFor(w, h, DPR, 240);
+  const v = viewFor(w, h, DPR, MIN_WIDTH);
   const unit = v.k / DPR;
   const slots = padLayout(w, h, { top: 0, right: 0, bottom: 0, left: 0 });
   const buttons = [slots.move, slots.enter, slots.jump, ...(p.pole ? [slots.dash] : [])];

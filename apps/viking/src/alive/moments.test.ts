@@ -15,6 +15,7 @@ import { widest } from "../render/widest";
 import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
 import { ROOM, ZONE_MS, createZone, framedX, frameArena, revealX, SHOWN } from "./arena";
 import { DOWN, HAIR, HIM_INK, MARGIN } from "./him";
+import { MIN_WIDTH } from "../view";
 
 // Order 83 (ADR 0065): the moments are the page's. These hold that the rules step as they did, step for step, with a life's beat and a
 // boss's entrance held by the loop; that a press is never lost and cuts a moment short only once its first steps are over; that holding a
@@ -354,7 +355,7 @@ describe("a boss met (order 83, G57, G101)", () => {
         for (const [w, h] of SIZES)
           for (const safe of NOTCHES) {
             if ((safe.top > 0) !== h > w && (safe.top > 0 || safe.left > 0 || safe.right > 0)) continue;
-            const v = viewFor(w, h, 3, 240);
+            const v = viewFor(w, h, 3, MIN_WIDTH);
             const px = Math.max(11, Math.round(4.3 * (v.k / 3)));
             const bar = safe.top + (h > w ? 85 : 39);
             const pad = Object.values(padLayout(w, h, safe));

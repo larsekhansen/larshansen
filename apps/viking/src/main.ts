@@ -75,6 +75,7 @@ import type { Enemy, Shot } from "./game/enemies";
 import { TEXTURED, drawTiles, drawWater } from "./render/tiles";
 import { airOf, backHazeOf, hazeOf } from "./render/haze";
 import { FAR_VIEW_H } from "./render/backdrop";
+import { MIN_WIDTH, padSides } from "./view";
 
 // Vikingfjorden: a T-bane line through Oslo with a level at each stop. The page shows one scene at
 // a time, the line map (#kart) or a level (#langkaia ...), and the maze in the burial mound
@@ -82,9 +83,9 @@ import { FAR_VIEW_H } from "./render/backdrop";
 
 const $ = byId;
 // Six depths: hills, the far water, a near layer, the mid-ground (order 81), the ground he walks on, and the near band in front of
-// it (order 81, `alive/band.ts`, at its `BAND_SPEED`). On an upright phone the view stays at least 240 art pixels wide, wider than a
-// thrower's reach either side of him, so what comes at him is seen in time (ADR 0019); there is more sky over it.
-const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 0.6, 1, 1.5], { minWidth: 240 });
+// it (order 81, `alive/band.ts`, at its `BAND_SPEED`). On an upright phone the view stays at least `MIN_WIDTH` (216) art pixels wide
+// (ADR 0019, amended by 0066): he and a thrower at its reach both fit in it, and the camera keeps what can reach him in view.
+const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 0.6, 1, 1.5], { minWidth: MIN_WIDTH });
 const header = document.querySelector<HTMLElement>(".bar")!;
 
 // Language: Norwegian for Norwegian browsers, English for everyone else.
@@ -1407,7 +1408,7 @@ function camera(elapsedMs: number, snap: boolean) {
   // `?debug&look=<wx>,<wy>`: the camera on that point, not on him (a contact sheet's subject, order 19). Else a boss's arena framed while
   // he is in it, and the cut to him under a life's beat (order 83, feel's file).
   if (lookAt) Object.assign(focus, { x: lookAt[0], y: lookAt[1], facing: 0, lookUp: 0 });
-  else snap = !!feel?.framing(p, focus, view.w, elapsedMs, snap) || snap;
+  else snap = !!feel?.framing(p, focus, view.w, elapsedMs, snap, padKit && view.w > view.h ? padSides(padKit.rects(), view.cssW, view.k / view.dpr) : undefined) || snap;
   const floor = scene.def.floor?.(focus.x) ?? scene.play.map.height;
   const bottom = view.h > view.w ? Math.max(floor, Math.round(focus.y + view.h / 3)) : floor;
   // On a touch screen the buttons lie over the picture: he, two tiles under him and six ahead are kept clear of them (order 21).

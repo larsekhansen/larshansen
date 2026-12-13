@@ -2,7 +2,9 @@
 
 Decided 2026-11-14 by the order 12 implementer, on the planner's order (order 12, item 21), after
 the adversarial review (D2). Adjusted by [0021](0021-the-upright-view-stands-him-two-thirds-down.md):
-where he stands in that tall view, and what goes on round him.
+where he stands in that tall view, and what goes on round him. Amended by
+[0066](0066-him-larger-on-an-upright-phone.md) (order 84): the least width is now 216 art pixels, and the
+camera keeps what can reach him in view where the narrower view would not.
 
 ## Context
 The kit zooms in on tall screens so the front page's street fills an upright phone. In the viking

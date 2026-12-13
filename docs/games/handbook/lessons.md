@@ -991,6 +991,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   life's beat begun there would never have been counted down: he would have stayed drawn where he was hit and the Game over card,
   waiting for the beat, would never have come. Found by reading the loop's line, before any picture; now the loop tells feel's file
   (`unheld`) and a test holds it. *Where a request can be refused, give the refusal a way back to what asked.*
+- **A picture at a pixel ratio of 1 is not a phone** (order 84): every upright picture since order 12 was taken at 390 x 844 with one
+  device pixel to a CSS pixel, where the kit's whole-number scale shows 391 art pixels across. A phone at 3 showed 294. Every contact
+  sheet, order 51's walk and every judgement of "him on a phone" since were of a third more of the level and a smaller him than any
+  player saw. `tools/shots.ts --phone=iphone` takes the picture as the phone does. *Take a device's picture at its own pixel ratio, and
+  write down which device each picture stands for.*
+- **A promise in an ADR is not held until it is walked** (order 84): ADR 0008 said every enemy is seen a second before it can reach him,
+  and 0019 kept the view 240 wide for it. Walked along every route on three phones it failed 43 times at 240, the least 39 steps: the
+  kit's camera lagged its own lead away at a run. A narrower view with that camera failed 117 times; with a lead that grows with his
+  speed and the threats kept in view, 2. *Turn a promise into a walk that can fail (and check that it does fail without the fix) before
+  arguing about the number that keeps it.*
+- **A check that greps is not a check** (order 84): a commit was made after `bun test ... | grep -c pass && git commit`, and the
+  frame test had one failure in the output. The grep found passes, so the commit went ahead; the next commit mended it. *Commit on a
+  test's own exit code, not on a word found in its output.*
 
 ## What worked and should be kept
 

@@ -9,6 +9,7 @@ import { ENCORE as ENCORE_LEVEL } from "../levels/encore";
 import { padLayout, type Insets } from "./pad";
 import { FACE, HERO_FACES, LOKI_FACES, allPortraits, heroPortrait, lokiPortrait } from "./faces";
 import { drawPanel, flashOf, panelLayout, placePanel, slid, type Kept, type PanelLayout, type Rect, type Screen } from "./talk";
+import { MIN_WIDTH } from "../view";
 
 // The talk panel (order 47, ADR 0057): when Loki speaks in his own voice, his portrait and the hero's stand beside his words.
 // Held here: every line tagged with an expression has it for its speaker, in both languages; the panel overlaps no control of the
@@ -60,7 +61,7 @@ describe("every line tagged with an expression (order 47)", () => {
 
 /** A phone's screen as the page lays it out on a touch screen: its art pixels' size, its bar, its pad's controls, a notch or none. */
 function screen(w: number, h: number, safe: Insets, floor: number): Screen {
-  const v = viewFor(w, h, 3, 240);
+  const v = viewFor(w, h, 3, MIN_WIDTH);
   const u = v.k / 3;
   const slots = padLayout(w, h, safe);
   // Every control at once (the way in and the shield share a slot): what the pad may show at the encore.

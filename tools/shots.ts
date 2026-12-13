@@ -2,10 +2,18 @@
 // a change. Chromium cannot render headless on the Pi; Firefox can draw Canvas 2D but fires no
 // animation frames, so the pages are opened with `?debug&steps=N` (see packages/pixelkit/src/harness.ts).
 //
-//   bun tools/shots.ts [--size=390x844] [--wait=<ms>] [--lang=nb-NO] <outDir> <url>...
+//   bun tools/shots.ts [--size=390x844] [--dpr=3] [--touch] [--phone=iphone] [--wait=<ms>] [--lang=nb-NO] <outDir> <url>...
 //
 // The window is 1280 x 800 unless `--size` says otherwise (an upright phone: 390x844); a shot at
-// another size has the size at the end of its name. Each file is named after the address's path and query. Every run gets a fresh Firefox profile,
+// another size has the size at the end of its name.
+//
+// A phone as it is (order 84, #264): `--dpr=<ratio>` gives the fresh profile that many device pixels to a CSS pixel, and
+// `--touch` a coarse pointer (the page then lays out its touch pad and its bar as on a phone). `--phone=<name>` is both and the
+// size, for the phones the tools stand for (`PHONES`): `iphone` (390 x 844 at 3), `android` (360 x 800 at 3), `pixel` (412 x 915
+// at 2.625), each upright or, with `-side` (`iphone-side`), on its side; or any `WxH@ratio`. Without them a picture is taken at
+// a pixel ratio of 1, where a page 390 wide shows 391 art pixels across and a phone at 3 showed 294 (235 since order 84; `viewFor` in the kit's
+// `stage.ts`): every upright picture before order 84 showed about a third more of a level than a phone does. The picture is
+// the screen in CSS pixels (390 x 844), as Firefox takes it; a ratio and a pointer end the name (`_390x844_r3_touch`). Each file is named after the address's path and query. Every run gets a fresh Firefox profile,
 // so nothing is remembered between pages (no stored best times, no lock on a shared profile).
 //
 // Firefox takes the picture at the page's load event. A page that still fetches after it (a built
@@ -31,6 +39,28 @@ import { join } from "node:path";
 import { readPng } from "./png";
 
 const TIMEOUT_MS = 90_000;
+
+/** The phones the pictures stand for (order 84): CSS size and pixel ratio, upright. `-side` turns one on its side. */
+export const PHONES: Record<string, { w: number; h: number; dpr: number; what: string }> = {
+  iphone: { w: 390, h: 844, dpr: 3, what: "most iPhones (12 to 16)" },
+  android: { w: 360, h: 800, dpr: 3, what: "a common Android" },
+  pixel: { w: 412, h: 915, dpr: 2.625, what: "a Pixel" }
+};
+
+/** A phone by name (`iphone`, `pixel-side`) or as `WxH@ratio`: its window, ratio and a coarse pointer; null when it is neither. */
+export function phoneOf(name: string): { w: number; h: number; dpr: number } | null {
+  const own = /^(\d+)x(\d+)@([\d.]+)$/.exec(name);
+  if (own) return { w: Number(own[1]), h: Number(own[2]), dpr: Number(own[3]) };
+  const side = name.endsWith("-side");
+  const p = PHONES[side ? name.slice(0, -5) : name];
+  return p ? (side ? { w: p.h, h: p.w, dpr: p.dpr } : { w: p.w, h: p.h, dpr: p.dpr }) : null;
+}
+
+/** A profile's lines for a pixel ratio (written whole: 2.625, not 2.6) and a coarse pointer, as a phone. */
+export const phonePrefs = (dpr?: number, touch?: boolean): string[] => [
+  ...(dpr ? [`user_pref("layout.css.devPixelsPerPx", "${dpr}");`] : []),
+  ...(touch ? [`user_pref("ui.primaryPointerCapabilities", 1);`, `user_pref("ui.allPointerCapabilities", 1);`] : [])
+];
 
 /** `http://localhost:5181/viking/?debug&steps=1&sky=day#kart` as `viking_debug_steps-1_sky-day_kart`. */
 export function nameFor(url: string): string {
@@ -114,9 +144,10 @@ function serveWrapper(wait: number) {
   });
 }
 
-async function shoot(url: string, file: string, size = "1280,800", lang?: string): Promise<boolean> {
+async function shoot(url: string, file: string, size = "1280,800", lang?: string, dpr?: number, touch?: boolean): Promise<boolean> {
   const profile = mkdtempSync(join(tmpdir(), "shots-"));
-  if (lang) writeFileSync(join(profile, "user.js"), `user_pref("intl.accept_languages", "${lang}");\nuser_pref("intl.locale.requested", "${lang}");\n`);
+  const prefs = [...(lang ? [`user_pref("intl.accept_languages", "${lang}");`, `user_pref("intl.locale.requested", "${lang}");`] : []), ...phonePrefs(dpr, touch)];
+  if (prefs.length) writeFileSync(join(profile, "user.js"), prefs.join("\n") + "\n");
   try {
     const proc = Bun.spawn(["firefox", "--headless", "--no-remote", "--profile", profile, `--window-size=${size}`, "--screenshot", file, url], {
       stdout: "ignore",
@@ -133,12 +164,25 @@ async function shoot(url: string, file: string, size = "1280,800", lang?: string
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
+  const phoneArg = args.find((a) => a.startsWith("--phone="));
+  const phone = phoneArg ? phoneOf(phoneArg.slice(8)) : null;
+  if (phoneArg && !phone) {
+    console.error(`--phone wants one of ${Object.keys(PHONES).join(", ")} (with -side on its side), or WxH@ratio, as --phone=390x844@3`);
+    process.exit(2);
+  }
   const sizeArg = args.find((a) => a.startsWith("--size="));
-  const size = sizeArg ? /^--size=(\d+)x(\d+)$/.exec(sizeArg) : null;
+  const size = sizeArg ? /^--size=(\d+)x(\d+)$/.exec(sizeArg) : phone ? ["", String(phone.w), String(phone.h)] : null;
   if (sizeArg && !size) {
     console.error("--size wants WIDTHxHEIGHT, as --size=390x844");
     process.exit(2);
   }
+  const dprArg = args.find((a) => a.startsWith("--dpr="));
+  const dpr = dprArg ? Number(dprArg.slice(6)) : phone?.dpr;
+  if (dprArg && !(dpr! > 0)) {
+    console.error("--dpr wants a pixel ratio, as --dpr=3 or --dpr=2.625");
+    process.exit(2);
+  }
+  const touch = args.includes("--touch") || !!phone;
   const waitArg = args.find((a) => a.startsWith("--wait="));
   const waitMatch = waitArg ? /^--wait=(\d+)$/.exec(waitArg) : null;
   if (waitArg && !waitMatch) {
@@ -148,9 +192,9 @@ if (import.meta.main) {
   const wait = waitMatch ? Number(waitMatch[1]) : 0;
   const langArg = args.find((a) => a.startsWith("--lang="));
   const lang = langArg?.slice(7) || undefined;
-  const [outDir, ...urls] = args.filter((a) => a !== sizeArg && a !== waitArg && a !== langArg);
+  const [outDir, ...urls] = args.filter((a) => a !== sizeArg && a !== waitArg && a !== langArg && a !== phoneArg && a !== dprArg && a !== "--touch");
   if (!outDir || urls.length === 0) {
-    console.error("usage: bun tools/shots.ts [--size=390x844] [--wait=<ms>] [--lang=nb-NO] <outDir> <url>...");
+    console.error("usage: bun tools/shots.ts [--size=390x844] [--dpr=3] [--touch] [--phone=iphone] [--wait=<ms>] [--lang=nb-NO] <outDir> <url>...");
     process.exit(2);
   }
   mkdirSync(outDir, { recursive: true });
@@ -158,11 +202,11 @@ if (import.meta.main) {
   let failed = 0;
   const blank: string[] = [];
   for (const url of urls) {
-    const file = join(outDir, `${nameFor(url)}${size ? `_${size[1]}x${size[2]}` : ""}${lang ? `_${lang}` : ""}.png`);
+    const file = join(outDir, `${nameFor(url)}${size ? `_${size[1]}x${size[2]}` : ""}${dpr ? `_r${dpr}` : ""}${touch ? "_touch" : ""}${lang ? `_${lang}` : ""}.png`);
     rmSync(file, { force: true });
     const started = performance.now();
     const opened = server ? `http://localhost:${server.port}/?u=${encodeURIComponent(url)}` : url;
-    const ok = await shoot(opened, file, size ? `${size[1]},${size[2]}` : undefined, lang);
+    const ok = await shoot(opened, file, size ? `${size[1]},${size[2]}` : undefined, lang, dpr, touch);
     const secs = ((performance.now() - started) / 1000).toFixed(1);
     const empty = ok && isBlank(file);
     console.log(`${!ok ? "FAILED" : empty ? "BLANK " : "ok    "} ${secs.padStart(5)} s  ${file}`);

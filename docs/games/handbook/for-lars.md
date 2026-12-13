@@ -144,6 +144,35 @@ https://larshansen.dev/viking/?debug&level=gamlebyen&x=3500
    swing when it should not? Upright and on its
    side. (undo 83, one line a boss)
 
+## Him larger, upright (84)
+
+Held upright, most phones now draw him a quarter
+larger: 23 CSS px tall on an iPhone, 19 before
+(ADR 0066). The view shows about 60 art pixels
+less across, so the camera leans toward what can
+reach him, and an arrow at the edge tells of a
+thrower it cannot show. Nobody has seen it move.
+Hold the phone upright:
+
+1. Play the quay, by day. Is he found at a
+   glance, and is a quarter larger worth a
+   narrower view? Or larger still? (undo 84,
+   one line)
+https://larshansen.dev/viking/?debug&level=langkaia&sky=day
+2. Run, then turn. The view leads him further at a
+   run and turns over a third of a second. Calm,
+   or does it swing? Near an enemy it leans to
+   show it: care, or fidgeting?
+https://larshansen.dev/viking/?debug&level=akerselva
+3. By day he has a thin pale rim upright. Does he
+   read better on the crowd? The first is without
+   it, the second with it:
+https://larshansen.dev/viking/?debug&level=slottet&x=1760&rim=none
+https://larshansen.dev/viking/?debug&level=slottet&x=1760
+4. The encore: half the glitter, none near the
+   stage floor. Is he found on the stage now?
+https://larshansen.dev/viking/?debug&level=encore&x=230&sky=day
+
 ## The page
 
 One page, for the game in your hand. Open
@@ -160,7 +189,7 @@ thing; "undo 52" is all a later planner needs.
 Gathered on 30 November 2026 (order 56) from every
 "for Lars to judge" of orders 21 to 56, the questions
 in conversations.md and the roadmap; kept true since
-by each order (last: 83, 12 December). Nobody has
+by each order (last: 84, 13 December). Nobody has
 played any of it at speed or seen it on a real phone.
 
 What changed while you were away, place by place:

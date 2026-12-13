@@ -9,11 +9,11 @@ P3	Movement & physics feel	3	4	3	2.5	2.5	low	4.5
 T1	Performance, frame pacing & loading	3	4	3	2.5	2.5	low	4.5
 V1	Art direction & visual identity	3	5	3	3	3.5	medium	4.5
 V2	Pixel art & rendering craft	3	4	2.5	2.5	2.5	medium	4.5
-V4	Readability & visual hierarchy	3	4	2.5	2.5	2.5	medium	4.5
 A2	Sound effects, ambience & voice	3	4	3	2	3	low	3
 P5	Feedback & juice	3	4	3	2	3	low	3
 S2	Level design & spaces	3	4	3	3	3	low	3
 S3	Challenge, difficulty & failure	3	4	3	3	3	low	3
+V4	Readability & visual hierarchy	3	4	2.5	2.5	3	medium	3
 V6	Animation & effects	3	4	3	2.5	3	low	3
 I1	HUD, text & legibility	2	4	2.5	2.5	2.5	medium	3
 Q1	Vision, coherence & identity	2	4	2.5	2.5	2.5	medium	3

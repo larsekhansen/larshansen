@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 84: him on an upright phone
+
+Order 84, him on an upright phone (`orders/84-him-on-an-upright-phone.md`; branch `upright`; built in the night to 13 December,
+reviewed and merged on 13 December, PR #273), the aspect map's V4 and P6 (ADR 0066, amending 0019): pictures taken as a phone shows
+them (`tools/shots.ts --phone=iphone|android|pixel`, each with `-side`; every upright picture before showed about a third more of a
+level than a phone); the upright view at least 216 art px wide (240 before), so the three phones measured step from 4 to 5 device
+pixels an art pixel and everything is drawn a quarter larger (him 15 x 23 CSS px on an iPhone, 12 x 19 before; the smallest tell 8 x 15);
+ADR 0008's promise walked on all three phones along every route (43 faults at 240 before, 2 now, one named exception: Akershus's
+brazier on the 217 and 218 views); a camera lead that grows with his speed (46 px at a full run, 22 standing) and turns over 18 steps,
+what can reach him kept in view with him (`threats`), a thrower's edge arrow by its reach; his warm rim by day upright, held by the
+colour test; the encore's glitter halved and kept off the stage floor; on its side the plough kept off the pad's columns where the view
+has room. Measures: viking 818 tests, the kit 185; the run files, the maze and the front page identical; the first script 58,463 bytes
+(+104); at the iPhone's view every level draws less; the suite +5.2 s. The lead moved V4 2.5 to 3 and held P6 at 3.5 (the camera's
+new lean is unjudged and costs the troll's and the plough's fights 8 to 12 points of the boss in view upright).
+
+What it left: for Lars, whether he is found at a glance and whether the lean reads as care (#278); for nobody, the lean putting him at
+the view's side in 5 to 9 % of steps (#274), the troll and the plough less in view upright (#275), the brazier's exception and the
+mast (#276), three rough edges in the review tools (#277); the plough under the pad on its side where nothing fits stays #265.
+
 ## Order 83: the moments
 
 Order 83, the moments (`orders/83-the-moments.md`; branch `moments`; built on 12 December, reviewed and merged in the night to 13
