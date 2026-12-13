@@ -61,7 +61,7 @@ add("wood", "deck", "the longship's stern (`DECK`)", drawn(DECK).ramp);
 add("wood", "crate", "every crate (`CRATE`)", drawn(CRATE).ramp);
 add("wood", "wood (props)", "the props kit's planks (`WOOD`)", WOOD.ramp);
 add("water", "lane water", "every level's water at the lane (`render/tiles.ts`)", CRAFT.WATER);
-add("cloud", "the kit's day cloud", "Langkaia, Ekeberg, Stortinget, Østensjøvannet: where a level has no sky of its own", "cloudDay" in CRAFT ? (CRAFT as unknown as { cloudDay(): string[] }).cloudDay() : CRAFT.CLOUD_DAY);
+add("cloud", "the kit's day cloud", "Langkaia by day: where a level keeps no hour of its own", "cloudDay" in CRAFT ? (CRAFT as unknown as { cloudDay(): string[] }).cloudDay() : CRAFT.CLOUD_DAY);
 add("cloud", "a place's cumulus", "Slottet's own sky (`toneOf`)", toneOf("day", (await loadLevel("slottet")).looks?.day).cumulus.slice().reverse());
 void PALETTE;
 void PLANTS;

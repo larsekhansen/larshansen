@@ -15,8 +15,8 @@ import { CLOUD } from "@larshansen/pixelkit/sky";
 // the far layers' haze goes toward its horizon (`render/haze.ts`), and the upright sky takes its colours (`alive/upright.ts`). The sun,
 // the clouds and the rain are painted once and copied (ADR 0036), so a place's sky draws fewer rectangles than the kit's.
 
-// Order 88 (G35, ADR 0070): where a place has no sky of its own by day (Langkaia, Ekeberg, Stortinget's street, Østensjøvannet), the
-// kit's sky is drawn, and its clouds were flat white discs. They are drawn by day as the places' clouds are: cumulus lit on its top and
+// Order 88 (G35, ADR 0070): where a place keeps no hour of its own (Langkaia, by the clock), the kit's sky is drawn by day, and its
+// clouds were flat white discs. They are drawn by day as the places' clouds are: cumulus lit on its top and
 // shaded under, in the day's colours (`cumulus`, `toneOf`), at the kit's places and sizes. At evening (the cumulus's warm underside came
 // within 10 of an enemy's pink), at twilight and at night, and in a place that keeps an hour of its own (Nordmarka's dusk, Gamle Oslo's
 // and the neighbourhood's nights), the kit's own clouds stay. The front page never sets the hook.

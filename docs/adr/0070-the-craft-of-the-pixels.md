@@ -36,13 +36,15 @@ local contrast as they were.
 - *Earth*: broken strata that meet at the seams, darker clods the deeper it lies (a tile of earth now knows its depth, 0 to 3, under
   its top), a stone (lit on its upper left, its shadow under it) in about one tile in six at one of three heights, so a wide wall's do
   not stand in rows.
-- *Foliage*: every crown (the mid-ground's trees and birches, the park's limes, the banks' alders and birches, Slottet's park) is
+- *Foliage*: every crown near the lane (the mid-ground's trees and birches, the park's limes, the banks' alders and birches, Slottet's
+  park, Østensjøvannet's bank, Bygdøy's woods, Ekeberg's park birches) is
   clumps of leaves lit on their upper left round a darker core, a ragged edge, a few shining leaves (`alive/crown.ts`), in five-tone
   ramps that turn (`alive/craft.ts`), each tree drawn once and copied (`stamp`). Spruces' tiers lit on their left.
 - *Water*: the lane's surface tile is a piece of its own (`alive/water.ts`): its top row the light, ripples and flecks of the light's
   colour in the face, deeper rows darker, drawn once and copied; the glints move as before. The plain drawing stays without feel's
   file (`LAP.top` in `render/tiles.ts`).
-- *Clouds*: where a level has no sky of its own by day, the kit's clouds are drawn as the places' cumulus (lit tops, shaded undersides
+- *Clouds*: where a level keeps no hour of its own (Langkaia, the first level, by the clock), the kit's clouds by day are drawn as the
+  places' cumulus (lit tops, shaded undersides
   in the day's colours) through an opt-in hook in the kit (`CLOUD.draw` in `packages/pixelkit/src/sky.ts`; the front page never sets
   it). Evening, twilight, night and a level's own hour keep the kit's clouds.
 - *Brick and wood*: the planks' and the crate's shade turned (about 20 degrees); brick has no room to turn (the enemies' reds).

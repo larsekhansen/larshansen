@@ -599,7 +599,8 @@ arm's length) is drawn from one textured set, `src/alive/ground.ts`. For anyone 
    piece of its own, kept by its size. Never draw a texture per frame in rectangles.
 8. **Crafted, not filled** (order 88, ADR 0070). A block is bevelled: its top and left edge lit, its bottom and right in shade,
    a pit now and then (shaded on its upper left, lit on its lower right); earth has strata that wave a pixel and meet at the
-   seams, clods of shade the deeper it lies (lightest under its top), and a stone in one variant; a tree's crown is clumps
+   seams, clods of shade the deeper it lies (lightest under its top; a tile of earth knows how deep it lies, 0 to 3), and a stone
+   in about one tile in six at one of three heights (part of a piece's key, so never in rows); a tree's crown is clumps
    (`alive/crown.ts`), each lit on its upper left, a darker core, a few lit leaves, a ragged edge, never a disc; water is
    lighter where it meets the air and deeper below, with ripples lit along their tops (`alive/water.ts`).
 
