@@ -256,7 +256,7 @@ export function wireThumbs(root: EventTarget, win: EventTarget & { innerWidth?: 
 // ---------------------------------------------------------------------------------------------
 // The pad in the game's own hand (order 87, #284, ADR 0069): the bar's and the cards' night-blue board (ADR 0067), see-through over
 // the play, its edges, arrows and words in pixels of whole device pixels. The frames are CSS (`styles.css`, "The pad in the game's own
-// hand"); the arrows and the words are drawn here as inline SVG of cells, each cell `cellFor` CSS px, outlined in the ink so they read
+// hand"); the arrows and the words are drawn here as inline SVG of cells (a word's cell from `wordFit`), outlined in the ink so they read
 // over snow and white stone (order 41's halo, in pixels). The words stay the buttons' own text (the page and the kit set it; a screen
 // reader reads it and the aria-label), hidden under their drawing.
 

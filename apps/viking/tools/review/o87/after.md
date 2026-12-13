@@ -55,11 +55,56 @@ a fifth of a CSS px off it). At ratios 2 and 3 every box is as before to the pix
 
 ## 3. Measures
 
-(Filled from the runs below.)
+One heavy job at a time on the Pi; logs in `~/.cache/claude-scratch-larshansen/o87/` (`tests/`, `timing/`, `work/`, `runs/`, `sloppy/`).
+
+- **Tests**: the viking suite 859 pass, 0 fail (origin/main's 839; 20 new or rewritten in `pad.test.ts`, 44 there in all, and order 41's
+  pad test in `palette.test.ts` rewritten); with `REACH=classic` 859 pass, 0 fail. The kit 189 pass (4 new: `input.test.ts`), the maze
+  269, the front page 18, the QR page 23, 0 fail in each.
+- **Typechecks**: `tsc --noEmit` inside each of viking, landing, iron-maze, portfolio, qr, pixelkit and maze, and each from the root:
+  14 of 14 clean.
+- **The suite's time**, the same hour, in turn: origin/main 286.4 s and 281.9 s, the branch 280.0 s and 282.6 s (283.6 s with
+  the last change): no slower (the budget was 15 s more).
+- **`bun run build`** from the root: clean (exit 0).
+- **The first script**: 58,544 bytes gzipped (GNU gzip, default level), origin/main's 58,513 measured the same way (the order's 58,524
+  was another tool's count): +31, all the kit's `input.ts`. Under 58,900. Each chunk (`chunks.py`, before against after): the pad's
+  3,384 to 5,259 (+1,875: the font, the drawing, the thumb's rules); feel's 89,740 to 89,706 (-34); every other within 5 either way
+  (the chunk names' hashes). The stylesheet 5,936 to 5,896 gzipped (-40: the round rings and the gradients gone).
+- **The front page**: 28 of 28 pictures byte-identical; `apps/landing` untouched.
+- **The rules**: every run file byte-identical: the sloppy player on seeds 201 to 260 at 2 and 4, every level of both lines and the
+  encore, classic (17 of 17), snappy (17 of 17) and snappy on its own routes (17 of 17), against order 86's (whose rules are
+  origin/main's). The maze: its runs the same, its ghosts byte-identical, and order 86's ghosts replayed the same (all seven end in the
+  finish).
+- **`hear.ts --check`**: nothing at -1 dBFS or over (exit 0).
+- **The frame tests** (`game/frame.test.ts`, the three phones upright and on their side, with and without a notch): pass; the pad's
+  rects are as before, so the camera's room for it is.
+- **The pad's tests**: slack (40, 80, 120 px in every direction on six phone sizes; `SLACK + 1`), dead zone, catch, the slide both
+  ways at four sizes and the graze, a button's hold, two thumbs, and every release path (`pointerup` on the pad and on the window,
+  `pointercancel` on both, `lostpointercapture`, blur, `pagehide`, a hidden page, a turn of the screen).
+- **Order 51's walk** (every level every 22 columns, by day and under its own sky, on the iPhone as it takes them): 380 of 380
+  pictures changed, every one only inside the pad's boxes (4 px round each; `walkwhy87.py`): the pad's new look; nothing else in any
+  frame.
+- **`links.ts`**: the page's form, 127 addresses, 0 faults; for-lars's new addresses 31 to 34 came up as named, 4 of 4.
 
 ## 4. Pictures
 
-(Filled below.)
+In `~/.cache/claude-scratch-larshansen/o87/shots/`: `before/` and `after/`, each with `iphone`, `android`, `pixel` and each `-side`,
+17 places a phone way (102 each, none blank): a level's start; pressed left and jump, right and dash, the slot, the middle (`rest`);
+the map at a door (Go in); a bench (Sit); Bygdøy with the shield (Shield); the sledge (Duck); Holmenkollen's snow and Nordmarka by
+night, pressed; and in Norwegian the start, the slot pressed, the door (Gå inn), the bench (Sett deg), the shield (Skjold), the sledge
+(Dukk). Every pair was looked at. `contact-pad.png`: the pad's corner of each, before over after, a column a place and two rows a
+phone way. The first to look at are in `shots/show/`:
+
+0. `0-contact-pad-before-over-after.png`: the whole pad, before over after, on six phone ways.
+1. `1-iphone-pressed-left-and-jump.png`: the new pad by day, the left half and the jump pressed.
+2. `2-iphone-nordmarka-night-right-and-jump.png`: by night, where the cream lit line draws the plates.
+3. `3-iphone-norwegian-sett-deg.png`: a two-line word in Norwegian at the bench.
+4. `4-pixel-side-right-and-dash.png`: on its side at a Pixel's 2.625, the right half and the dash pressed.
+5. `5-android-sledge-duck.png`: the slot's Duck on the sledge, with the help line's note.
+
+Seen in them: the words read at three CSS px a cell (Jump, Dash, Hopp, Rykk, Go in, Sit, Duck, Dukk) and at two (Shield, Skjold; Sett
+deg and Gå inn in two lines at three); dimmed Go in reads; over snow the ink line keeps each word; by night the cream lit line draws
+each plate where the ink edge is lost; pressed reads at once by its ring. The plates are a little darker than the old grey over the
+picture (the board's blue at 34 % over the grey at 36 %); whether that hides too much is Lars's to say.
 
 ## 5. What only a person can judge (for Lars)
 
@@ -105,4 +150,10 @@ a fifth of a CSS px off it). At ratios 2 and 3 every box is as before to the pix
 
 ## 8. The branch
 
-(Filled at the end.)
+`pad`, from origin/main 286e770, not pushed, no pull request, nothing merged. Its commits, oldest first: 57fee04 (the order);
+f520eb7 (the move pad keeps a drifting thumb, Dash and Jump slide into each other, the `&press=` aid, ADR 0069's first half,
+`before.md`); e7e55cb (the pad in the game's own hand); 582b36c (a gamepad pulled out lets go); 09ae9b4 (ADR 0069 whole, 0043 and
+0067's notes, the handover, DESIGN's rule 15, the handbook, for-lars, `aspects.md`); and this one (a comment in `pad.ts`, `after.md`
+whole). Lars's `post/` untouched and uncommitted; `apps/landing`, `infra/`, `.github/` and `docs/games/aspects/` untouched. Nothing
+of the order's is left running: the preview servers on 5184, 5185 and 5186 stopped by their PIDs, no headless Firefox, no
+`/tmp/tmp-*.xpi`.
