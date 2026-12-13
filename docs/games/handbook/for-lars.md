@@ -201,6 +201,37 @@ https://larshansen.dev/viking/?debug&level=akershus&card
    come back over a card). Do you miss them?
 https://larshansen.dev/viking/?debug&told#kart
 
+## The pad under your thumbs (87)
+
+The touch pad now keeps your thumb: the left
+pad walks him wherever your thumb drifts, up
+to about 2 cm off it, and its middle (the
+groove) stands still. Slide from Dash to Jump
+without lifting and both happen. The pad is
+drawn like the bar, see-through (ADR 0069).
+
+1. Run the quay holding right, and let your
+   thumb wander as it does at speed. Does he
+   ever stop when you did not lift? Lift: does
+   he stop at once? (undo 87, one number)
+https://larshansen.dev/viking/?debug&level=langkaia
+2. With the ski pole: press Dash, then slide up
+   and right onto Jump without lifting. Does
+   the jump come when you want it, or late, or
+   too early? Do you want the dash to stay held?
+https://larshansen.dev/viking/?debug&level=langkaia&pole
+3. Stand by the bench and walk past it with
+   your thumb drifting up over Sit. He should
+   walk on and never sit. Did anything press
+   that you did not mean, anywhere?
+https://larshansen.dev/viking/?debug&level=langkaia&x=884&y=200
+4. Does the pad look like the game's own now,
+   next to the bar? Can you read its words
+   (also in Norwegian)? Is it too faint over
+   snow or by night? (undo 87, one section of
+   styles.css)
+https://larshansen.dev/viking/?debug&level=holmenkollen
+
 ## The page
 
 One page, for the game in your hand. Open

@@ -25,21 +25,21 @@ The scale, for every aspect: 0 absent, 1 rudimentary, 2 functional, 3 solid, 4 e
 ## The scores
 
 Scored at commit `3bc0ec5` (origin/main on 11 December, order 76 live; order 77, the bosses' own motion,
-was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3).
+was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3). After order 87, P1 2.5 to 3.
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 4 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
-| 5 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 6 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 7 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 8 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 9 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
-| 10 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 11 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 4 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
+| 5 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
+| 6 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 7 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
+| 8 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 9 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
+| 10 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 11 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
 | 12 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
 | 13 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
 | 14 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |

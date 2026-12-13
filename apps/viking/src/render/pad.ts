@@ -64,7 +64,40 @@ export function padLayout(w: number, h: number, safe: Insets): Record<Control, R
 /** What each control holds. The move pad is two: left over its left half, right over its right. */
 const ACTION: Record<Exclude<Control, "move">, Action> = { enter: "enter", dash: "dash", shield: "down", jump: "jump" };
 
-const inside = (r: Rect, x: number, y: number) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+/*
+ * The thumb's rules (order 87, ADR 0069), in CSS pixels. Forgiving where the thumb drifts, strict where it only passes over:
+ *
+ * - A finger takes the control it goes down on. On no control but within `CATCH` of the move pad, it takes the move pad (a thumb
+ *   that misses the pad by a little walks, and does not send him off to where it landed).
+ * - The move pad: the side of its middle the finger is on is where he walks, as before; in the middle, `DEAD` either side of the line
+ *   between the arrows, he stands (a resting thumb does not walk him). The finger keeps the pad wherever it drifts until it lifts or
+ *   goes more than `SLACK` outside it, and then he stops; back on the pad (or within `CATCH` of it) it walks again.
+ * - A button keeps its finger until it lifts or goes more than `HOLD` outside it: a thumb that rolls off the jump at the top of a
+ *   jump does not cut it, nor does one that rolls off the shield drop it. Back on the button itself it holds again.
+ * - Dash and Jump are one pair under the right thumb: a finger on one that slides `DEEP` inside the other presses the other and lets
+ *   go of the first (dash, then jump, without lifting; and jump, then dash). Grazing the other's edge presses nothing. Nothing else
+ *   slides: the move pad and the slot (Go in, Sit, Shield, Duck) are pressed only by a finger that goes down on them, so a drifting
+ *   thumb never takes him through a door, sits him down or raises the shield.
+ * - Each finger is its own; a control is held while any finger holds it. Lifting, a cancel, lost capture, blur, a hidden page and a
+ *   turn let go, as before.
+ */
+/** Half the move pad's middle, in which a finger walks him neither way: a band `2 * DEAD` wide. */
+export const DEAD = 10;
+/** How far outside the move pad a finger that went down on it still steers. */
+export const SLACK = 128;
+/** How far outside the move pad a finger that lands on no control still takes it, and takes it again once it has let go. */
+export const CATCH = 24;
+/** How far outside a button a finger still holds it. */
+export const HOLD = 32;
+/** How far inside the other of Dash and Jump a finger must slide before it presses it. */
+export const DEEP = 16;
+
+/** Within `m` of the rectangle (inside it when `m` is 0). */
+const near = (r: Rect, x: number, y: number, m = 0) => x >= r.x - m && x < r.x + r.w + m && y >= r.y - m && y < r.y + r.h + m;
+/** At least `d` inside every edge of the rectangle. */
+const deep = (r: Rect, x: number, y: number, d: number) => r.w > 2 * d && r.h > 2 * d && near({ x: r.x + d, y: r.y + d, w: r.w - 2 * d, h: r.h - 2 * d }, x, y);
+/** The other of the pair a finger may slide between. */
+const PAIR: Partial<Record<Control, Control>> = { dash: "jump", jump: "dash" };
 
 export interface Thumbs {
   down(id: number, x: number, y: number): boolean;
@@ -76,7 +109,16 @@ export interface Thumbs {
   refresh(): void;
   /** Which actions are held now, and which controls look pressed. */
   held: Record<Action, boolean>;
-  pressed(c: Control): "" | "down" | "left" | "right" | "both";
+  /** How a control looks: pressed (`down`, a half of the move pad or both), a thumb in the move pad's middle (`rest`), or not. */
+  pressed(c: Control): "" | "down" | "left" | "right" | "both" | "rest";
+}
+
+/** One finger: the control it holds, where it is now, and whether it is close enough to it to press it (it may have let go). */
+interface Finger {
+  c: Control;
+  x: number;
+  y: number;
+  on: boolean;
 }
 
 /**
@@ -84,22 +126,30 @@ export interface Thumbs {
  * is told whenever an action is taken up or let go.
  */
 export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: (a: Action, on: boolean) => void): Thumbs {
-  /** Each finger: the control it went down on, and where it is now. */
-  const fingers = new Map<number, { c: Control; x: number; y: number }>();
+  const fingers = new Map<number, Finger>();
   const held: Record<Action, boolean> = { left: false, right: false, jump: false, up: false, down: false, enter: false, dash: false };
-  /** What one finger presses now: nothing once it is off its control. */
-  function presses(f: { c: Control; x: number; y: number }, r: Partial<Record<Control, Rect>>): Action | null {
+  /** A finger on the move pad in its middle (it holds nothing, and the pad shows it is there). */
+  let resting = false;
+  /** What one finger presses now: nothing once it has gone too far from its control; on the move pad's middle, "rest". */
+  function presses(f: Finger, r: Partial<Record<Control, Rect>>): Action | "rest" | null {
     const at = r[f.c];
-    if (!at || !inside(at, f.x, f.y)) return null;
-    if (f.c === "move") return f.x < at.x + at.w / 2 ? "left" : "right";
-    return ACTION[f.c];
+    if (!at) return null;
+    const move = f.c === "move";
+    // Kept within the slack; once let go, taken again only on the control (the move pad: within its catch).
+    f.on = near(at, f.x, f.y, f.on ? (move ? SLACK : HOLD) : move ? CATCH : 0);
+    if (!f.on) return null;
+    if (f.c !== "move") return ACTION[f.c];
+    const dx = f.x - (at.x + at.w / 2);
+    return Math.abs(dx) <= DEAD ? "rest" : dx < 0 ? "left" : "right";
   }
   function settle() {
     const r = rects();
     const now: Record<Action, boolean> = { left: false, right: false, jump: false, up: false, down: false, enter: false, dash: false };
+    resting = false;
     for (const f of fingers.values()) {
       const a = presses(f, r);
-      if (a) now[a] = true;
+      if (a === "rest") resting = true;
+      else if (a) now[a] = true;
     }
     for (const a of Object.keys(now) as Action[])
       if (now[a] !== held[a]) {
@@ -111,9 +161,9 @@ export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: 
     held,
     down(id, x, y) {
       const r = rects();
-      const c = (Object.keys(r) as Control[]).find((k) => inside(r[k]!, x, y));
+      const c = (Object.keys(r) as Control[]).find((k) => near(r[k]!, x, y)) ?? (r.move && near(r.move, x, y, CATCH) ? "move" : undefined);
       if (!c) return false;
-      fingers.set(id, { c, x, y });
+      fingers.set(id, { c, x, y, on: true });
       settle();
       return true;
     },
@@ -122,6 +172,13 @@ export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: 
       if (!f) return;
       f.x = x;
       f.y = y;
+      // Dash, then jump (or jump, then dash), without lifting: deep enough inside the other, the finger is the other's.
+      const other = PAIR[f.c];
+      const to = other && rects()[other];
+      if (other && to && deep(to, x, y, DEEP)) {
+        f.c = other;
+        f.on = true;
+      }
       settle();
     },
     up(id) {
@@ -134,7 +191,7 @@ export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: 
     },
     refresh: settle,
     pressed(c) {
-      if (c === "move") return held.left && held.right ? "both" : held.left ? "left" : held.right ? "right" : "";
+      if (c === "move") return held.left && held.right ? "both" : held.left ? "left" : held.right ? "right" : resting ? "rest" : "";
       return held[ACTION[c]] ? "down" : "";
     }
   };
@@ -159,20 +216,27 @@ export function wireThumbs(root: EventTarget, win: EventTarget & { innerWidth?: 
     const e = ev as unknown as PointerLike;
     if (!thumbs.down(e.pointerId, e.clientX, e.clientY)) return;
     e.preventDefault();
-    // Its moves and its lifting come here wherever the finger goes (a touch is captured so anyway).
-    (e.target as Element | null)?.setPointerCapture?.(e.pointerId);
+    // Its moves and its lifting come here wherever the finger goes (a touch is captured so anyway). Shown pressed first: a capture
+    // the browser refuses (a pointer already gone) must not leave the press unshown.
     changed();
+    try {
+      (e.target as Element | null)?.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Its lifting still reaches the window (below).
+    }
   });
   root.addEventListener("pointermove", (ev) => {
     const e = ev as unknown as PointerLike;
     thumbs.move(e.pointerId, e.clientX, e.clientY);
     changed();
   });
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
-    root.addEventListener(type, (ev) => {
-      thumbs.up((ev as unknown as PointerLike).pointerId);
-      changed();
-    });
+  const lift = (ev: Event) => {
+    thumbs.up((ev as unknown as PointerLike).pointerId);
+    changed();
+  };
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) root.addEventListener(type, lift);
+  // Since order 87 a finger keeps the move pad far off it: its lifting is heard wherever it lands, not only on the pad.
+  for (const type of ["pointerup", "pointercancel"]) win.addEventListener(type, lift);
   root.addEventListener("contextmenu", (ev) => ev.preventDefault());
   const all = () => {
     thumbs.clear();
@@ -187,6 +251,127 @@ export function wireThumbs(root: EventTarget, win: EventTarget & { innerWidth?: 
     all();
   });
   doc.addEventListener("visibilitychange", () => doc.hidden && all());
+}
+
+// ---------------------------------------------------------------------------------------------
+// The pad in the game's own hand (order 87, #284, ADR 0069): the bar's and the cards' night-blue board (ADR 0067), see-through over
+// the play, its edges, arrows and words in pixels of whole device pixels. The frames are CSS (`styles.css`, "The pad in the game's own
+// hand"); the arrows and the words are drawn here as inline SVG of cells (a word's cell from `wordFit`), outlined in the ink so they read
+// over snow and white stone (order 41's halo, in pixels). The words stay the buttons' own text (the page and the kit set it; a screen
+// reader reads it and the aria-label), hidden under their drawing.
+
+/** `css` CSS px rounded to a whole number of device pixels (at least one): the pad's pixel at a Pixel's 2.625 is 5 device px, 1.905 CSS. */
+export const whole = (css: number, dpr: number) => Math.max(1, Math.round(css * dpr)) / dpr;
+/** A place in CSS px on the nearest device pixel. */
+const onPixel = (v: number, dpr: number) => Math.round(v * dpr) / dpr;
+
+/** The capitals, three cells wide (M and W five, N four), five high, as the game's station letters; Å's ring two rows over them. */
+export const LETTERS: Record<string, string[]> = {
+  A: ["###", "#.#", "###", "#.#", "#.#"],
+  B: ["##.", "#.#", "##.", "#.#", "##."],
+  C: ["###", "#..", "#..", "#..", "###"],
+  D: ["##.", "#.#", "#.#", "#.#", "##."],
+  E: ["###", "#..", "##.", "#..", "###"],
+  F: ["###", "#..", "##.", "#..", "#.."],
+  G: ["###", "#..", "#.#", "#.#", "###"],
+  H: ["#.#", "#.#", "###", "#.#", "#.#"],
+  I: ["###", ".#.", ".#.", ".#.", "###"],
+  J: ["..#", "..#", "..#", "#.#", "###"],
+  K: ["#.#", "#.#", "##.", "#.#", "#.#"],
+  L: ["#..", "#..", "#..", "#..", "###"],
+  M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
+  N: ["#..#", "##.#", "#.##", "#..#", "#..#"],
+  O: ["###", "#.#", "#.#", "#.#", "###"],
+  P: ["###", "#.#", "###", "#..", "#.."],
+  R: ["###", "#.#", "##.", "#.#", "#.#"],
+  S: ["###", "#..", "###", "..#", "###"],
+  T: ["###", ".#.", ".#.", ".#.", ".#."],
+  U: ["#.#", "#.#", "#.#", "#.#", "###"],
+  V: ["#.#", "#.#", "#.#", "#.#", ".#."],
+  W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
+  Y: ["#.#", "#.#", "###", ".#.", ".#."],
+  Å: [".#.", "...", "###", "#.#", "###", "#.#", "#.#"],
+  Æ: ["####", "#.#.", "####", "#.#.", "#.##"],
+  Ø: ["###", "#.##", "###", "##.#", "###"],
+  " ": ["."]
+};
+
+/** The cells of a line of capitals, a column between letters, bottoms on one line (Å's ring rises over it). */
+function lineCells(text: string): string[] {
+  const gs = [...text.toUpperCase()].map((ch) => LETTERS[ch] ?? LETTERS[" "]);
+  const tall = Math.max(5, ...gs.map((g) => g.length));
+  const rows = Array.from({ length: tall }, () => "");
+  gs.forEach((g, i) => {
+    const w = g[0].length;
+    for (let r = 0; r < tall; r++) rows[r] += (g[r - (tall - g.length)] ?? ".".repeat(w)) + (i < gs.length - 1 ? "." : "");
+  });
+  return rows;
+}
+
+/** A word in one line or, broken at its space, two (a row between, each centred): rows of "#" and ".". */
+export function wordCells(word: string, lines: 1 | 2): string[] {
+  const parts = lines === 2 && word.includes(" ") ? [word.slice(0, word.indexOf(" ")), word.slice(word.indexOf(" ") + 1)] : [word];
+  const blocks = parts.map(lineCells);
+  const w = Math.max(...blocks.map((b) => b[0].length));
+  const out: string[] = [];
+  blocks.forEach((b, i) => {
+    if (i) out.push(".".repeat(w));
+    const pad = w - b[0].length;
+    for (const row of b) out.push(".".repeat(Math.floor(pad / 2)) + row + ".".repeat(Math.ceil(pad / 2)));
+  });
+  return out;
+}
+
+/** Left and right: a solid arrow five cells wide and nine high. */
+const ARROW_LEFT = ["....#", "...##", "..###", ".####", "#####", ".####", "..###", "...##", "....#"];
+const ARROW_RIGHT = ARROW_LEFT.map((r) => [...r].reverse().join(""));
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+/** Rows of cells as an SVG: the cells lit (the cream) over a line of the ink one cell round them, `cell` CSS px each. */
+function pixelSvg(rows: string[], cell: number): SVGSVGElement {
+  const h = rows.length + 2;
+  const w = rows[0].length + 2;
+  const on = (x: number, y: number) => rows[y - 1]?.[x - 1] === "#";
+  let lit = "";
+  let ink = "";
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (on(x, y)) lit += `M${x} ${y}h1v1h-1z`;
+      else if ([-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => on(x + dx, y + dy)))) ink += `M${x} ${y}h1v1h-1z`;
+    }
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("shape-rendering", "crispEdges");
+  svg.setAttribute("class", "px");
+  svg.style.width = `${w * cell}px`;
+  svg.style.height = `${h * cell}px`;
+  for (const [cls, d] of [
+    ["ink", ink],
+    ["lit", lit]
+  ]) {
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("class", cls);
+    p.setAttribute("d", d);
+    svg.appendChild(p);
+  }
+  return svg;
+}
+
+/**
+ * How a word is drawn in a box `w` x `h` CSS px (inside the control's edge) at a pixel ratio: three CSS px a cell (made whole device
+ * pixels) where it fits in one line, else in two (broken at its space), else two px a cell in one line or two; `margin` clear round
+ * it. Null if nothing fits (never for the pad's words, `pad.test.ts`).
+ */
+export function wordFit(word: string, w: number, h: number, margin: number, dpr: number): { rows: string[]; cell: number } | null {
+  for (const css of [3, 2])
+    for (const lines of [1, 2] as const) {
+      if (lines === 2 && !word.includes(" ")) continue;
+      const rows = wordCells(word, lines);
+      const cell = whole(css, dpr);
+      if ((rows[0].length + 2) * cell <= w - 2 * margin && (rows.length + 2) * cell <= h - 2 * margin) return { rows, cell };
+    }
+  return null;
 }
 
 /** The words the pad says, and the help line's notes on a touch screen: what just changed, in the pad's words. */
@@ -262,6 +447,66 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   controls.shield = el.querySelector<HTMLElement>('[data-action="down"]')!;
   controls.jump = el.querySelector<HTMLElement>('[data-action="jump"]')!;
   controls.move.setAttribute("aria-label", PAD_WORDS[lang].move);
+  // The move pad's catch (order 87): a thumb that lands within `CATCH` of the pad, on no other control, comes to the pad, not to the
+  // stage (where a tap walks him to where it landed). Drawn under the controls after it, so each of them keeps its own.
+  const catchEl = controls.move.appendChild(document.createElement("i"));
+  catchEl.className = "catch";
+  catchEl.setAttribute("aria-hidden", "true");
+  // The pad in the game's own hand (order 87): the move pad's halves (each lit when held) and its middle (lit when a thumb rests there),
+  // its arrows, and each button's word, drawn in pixels over the button's own text (which a screen reader still reads).
+  const part = (cls: string) => {
+    const i = controls.move.insertBefore(document.createElement("i"), catchEl);
+    i.className = cls;
+    i.setAttribute("aria-hidden", "true");
+    return i;
+  };
+  const halves = [part("half l"), part("half r")];
+  const band = part("band");
+  let arrows: SVGSVGElement[] = [];
+  const BUTTONS = ["enter", "dash", "shield", "jump"] as const;
+  const drawn = Object.fromEntries(BUTTONS.map((c) => [c, { word: "", svg: null as SVGSVGElement | null }])) as Record<(typeof BUTTONS)[number], { word: string; svg: SVGSVGElement | null }>;
+  /** The screen's pixel ratio, and the pad's pixel (two CSS px, a whole number of device pixels), as last laid out. */
+  let dpr = 1;
+  let P = 2;
+  /** A button's word in pixels, centred in it, when its text has changed (the page and the kit set it) or its drawing is gone. */
+  function drawWord(c: (typeof BUTTONS)[number], again: boolean) {
+    const b = controls[c];
+    const word = (b.textContent ?? "").trim();
+    const d = drawn[c];
+    if (!again && d.word === word && d.svg?.parentNode === b) return;
+    d.svg?.remove();
+    d.word = word;
+    d.svg = null;
+    const iw = onPixel(slots[c].w, dpr) - 2 * P;
+    const ih = onPixel(slots[c].h, dpr) - 2 * P;
+    const fit = word ? wordFit(word, iw, ih, P, dpr) : null;
+    if (!fit) return;
+    const svg = pixelSvg(fit.rows, fit.cell);
+    svg.style.left = `${onPixel((iw - (fit.rows[0].length + 2) * fit.cell) / 2, dpr)}px`;
+    svg.style.top = `${onPixel((ih - (fit.rows.length + 2) * fit.cell) / 2, dpr)}px`;
+    d.svg = b.appendChild(svg);
+  }
+  /** The move pad's halves and middle where its thumb rules have them (`DEAD` either side of the middle), and its arrows. */
+  function dressMove() {
+    const iw = onPixel(slots.move.w, dpr) - 2 * P;
+    const ih = onPixel(slots.move.h, dpr) - 2 * P;
+    const a = onPixel(iw / 2 - DEAD, dpr);
+    const b = onPixel(iw / 2 + DEAD, dpr);
+    Object.assign(halves[0].style, { left: "0px", width: `${a}px` });
+    Object.assign(halves[1].style, { left: `${b}px`, width: `${iw - b}px` });
+    Object.assign(band.style, { left: `${a}px`, width: `${b - a}px` });
+    for (const s of arrows) s.remove();
+    const cell = whole(3, dpr);
+    arrows = ([
+      [ARROW_LEFT, a / 2],
+      [ARROW_RIGHT, (b + iw) / 2]
+    ] as const).map(([rows, cx]) => {
+      const svg = pixelSvg([...rows], cell);
+      svg.style.left = `${onPixel(cx - ((rows[0].length + 2) * cell) / 2, dpr)}px`;
+      svg.style.top = `${onPixel((ih - (rows.length + 2) * cell) / 2, dpr)}px`;
+      return controls.move.insertBefore(svg, catchEl);
+    });
+  }
   // Off until the page's first frame says it is up (while the first level's file comes, it is not).
   el.classList.add("off");
   // The safe areas, read from CSS (`env(safe-area-inset-*)`) through an element that has them as its padding.
@@ -298,10 +543,18 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
     slots = padLayout(innerWidth, innerHeight, { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) });
     // The bubbles (a sign's words, a boss's lines) keep off a notch at the side too (order 37).
     Object.assign(safeSides, { left: px(s.paddingLeft), right: px(s.paddingRight) });
+    // Every edge on a whole device pixel (order 87): at a Pixel's 2.625 a CSS px is not one.
+    dpr = window.devicePixelRatio || 1;
+    P = whole(2, dpr);
+    el.style.setProperty("--px", `${P}px`);
     for (const c of Object.keys(controls) as Control[]) {
       const r = slots[c];
-      Object.assign(controls[c].style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+      Object.assign(controls[c].style, { left: `${onPixel(r.x, dpr)}px`, top: `${onPixel(r.y, dpr)}px`, width: `${onPixel(r.w, dpr)}px`, height: `${onPixel(r.h, dpr)}px` });
     }
+    // The catch reaches `CATCH` past the pad's outer edge (its inset is from inside the border, `P`).
+    catchEl.style.inset = `${-(CATCH + P)}px`;
+    dressMove();
+    for (const c of BUTTONS) drawWord(c, true);
     // A finger on a control that moved is looked at again where it now is (turning the screen let go of it already).
     thumbs.refresh();
     paint();
@@ -337,6 +590,8 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
         controls.shield.classList.toggle("aside", !shield);
         controls.enter.classList.toggle("aside", shield);
       }
+      // A word the page has just changed (Go in or Sit; Shield or Duck), drawn again.
+      for (const c of BUTTONS) drawWord(c, false);
       pad.show({
         on: h.on,
         dash: !h.still && p.pole && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST,

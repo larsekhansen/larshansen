@@ -2373,6 +2373,33 @@ front page untouched. What to know:
 - **Open**: whether the air feels alive and never busy while scrolling, whether the near motes ever catch the eye in play, and whether
   the band's bank upright reads as near ground, need a person with a phone (`o86/after.md`).
 
+## Order 87: the pad under the thumb
+
+Order 87 (`orders/87-the-pad-under-the-thumb.md`; ADR 0069, amending 0043 and 0067; the aspect map's P1, G14 to G17; issues #284 and
+#292 to #295; before and after in `apps/viking/tools/review/o87/`). The rules, the run files and the maze as they were; the kit changed
+only in `input.ts` (a gamepad pulled out lets go); the front page's 28 pictures byte-identical. What to know:
+- **The thumb's rules** are `createThumbs` in `render/pad.ts`, with its numbers exported: `CATCH` 24 (a landing that near the move pad,
+  on no other control, takes it; the catch is an element, `.move .catch`, under the other controls), `DEAD` 10 (half the move pad's
+  standing middle), `SLACK` 128 (the move pad keeps its thumb until it is that far outside), `HOLD` 32 (a button keeps its thumb within
+  it), `DEEP` 16 (a slide that deep into the other of Dash and Jump presses it; `PAIR` says which slide). A finger is `{ c, x, y, on }`;
+  `presses` says what it holds where it is now. Add a control: give it its own rect in `padLayout`, a row in `ACTION`, and decide
+  whether it slides (it should not if its action stops him).
+- **Tests with synthetic pointers** (`pad.test.ts`): drift, dead zone, catch, two thumbs, every release path, slide both ways and the
+  graze. The camera's room for the pad (`game/frame.ts`) and the frame walk use the same `padLayout` rects, unchanged by this order.
+- **The look** (`dressMove`, `drawWord` in `createPad`; "The pad in the game's own hand" in `styles.css`): the pad pixel `--px` is
+  `whole(2, dpr)`; boxes go through `onPixel`. The words stay the buttons' text (the page and the kit set it: `putWords`, `keysLine`,
+  the frame's Go in or Sit); `frame()` draws a word again when its text changed or the page's `textContent` wiped its drawing. The
+  letters are `LETTERS` (3 x 5 capitals, Å Æ Ø). Colours: the board's family only (`pad.test.ts`), and order 41's test in
+  `palette.test.ts` holds a word off what lies next to it over every ground.
+- **The debug aid** `&press=` (`debug.ts`): shows controls pressed for a picture (`left`, `right`, `both`, `rest`, `jump`, `dash`,
+  `enter`, `shield`, `slot`, comma-separated).
+- **Not done**: help's words following the last device used (G17's second half) and a mirrored pad (G15); ADR 0069 says what each
+  needs.
+- **Undo** (ADR 0069 lists each): `SLACK`, `CATCH`, `DEAD`, `HOLD` to 0, `PAIR = {}`; the look, the pad's section of `styles.css` and
+  `index.html`'s arrows back to `286e770`'s.
+- **Open**: whether the thumb stays on the move pad at speed, whether dash-then-jump flows, whether the pad looks like the game's own,
+  and whether anything pressed that he did not mean, need Lars's thumbs (`o87/after.md`, `handbook/for-lars.md`).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

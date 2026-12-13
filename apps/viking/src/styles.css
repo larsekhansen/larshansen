@@ -774,21 +774,33 @@ body:has(.card.story) .pad {
   padding: var(--safe-top, env(safe-area-inset-top)) var(--safe-right, env(safe-area-inset-right)) var(--safe-bottom, env(safe-area-inset-bottom)) var(--safe-left, env(safe-area-inset-left));
 }
 
+/*
+ * The pad in the game's own hand (order 87, #284, ADR 0069): the night-blue board of the bar and the cards (ADR 0067), see-through
+ * over the play. Each control a square plate of the board at 34 % (the grey before was 36 %), an edge of the ink one pad pixel wide (`--px`: two CSS px made a
+ * whole number of device pixels by `render/pad.ts`), lit along its top and left and shaded along its foot and right inside it; on it
+ * the arrows and the words in pixels of the cream with a line of the ink round them (`render/pad.ts` draws them as SVG of cells; the
+ * words stay the buttons' text, for a reader, unseen). Furniture: the board's blues, the ink, the cream, and none of the roles'
+ * colours (ADR 0039, `pad.test.ts`). Pressed, in the event that pressed it (order 41's rule, in pixels): the plate darker, a ring of
+ * the cream inside the ink, the bevel turned (lit along the foot). Nothing moves; no transition.
+ */
+.pad {
+  --px: 2px;
+}
+
 .pad .move,
 .pad button {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   min-width: 0;
   padding: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
-  border-radius: 22px;
-  background: rgba(24, 24, 30, 0.36);
-  color: #fff;
-  font: 700 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* A dark halo round each letter (order 41: over snow or white marble a word stood 9 or 10 off the button's fill). */
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.7);
+  border: var(--px) solid rgba(12, 13, 20, 0.85);
+  border-radius: 0;
+  background: rgba(29, 32, 48, 0.34);
+  /* Lit in the cream, not the bar's lit blue: over a level's dark the ink edge is lost and the lit line is what draws the plate. */
+  box-shadow: inset var(--px) var(--px) 0 rgba(255, 252, 246, 0.3), inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 rgba(12, 13, 20, 0.55);
+  color: #fffcf6;
+  font-size: 0;
+  line-height: 0;
   pointer-events: auto;
   touch-action: none;
   -webkit-user-select: none;
@@ -802,87 +814,68 @@ body:has(.card.story) .pad {
   display: none;
 }
 
-.pad .jump,
-.pad .dash,
-.pad .shield {
-  border-radius: 50%;
-}
-
-.pad .jump {
-  font-size: 17px;
-}
-
-/* Left and right: one pad, its halves parted by a line. */
-.pad .move {
-  justify-content: space-around;
-}
-
-.pad .move::after {
-  content: "";
+/* The arrows and the words: cells of the cream over a line of the ink (the kit's `.pad svg` is the front page's smooth arrow). */
+.pad svg.px {
   position: absolute;
-  left: 50%;
-  top: 14px;
-  bottom: 14px;
-  border-left: 1.5px solid rgba(255, 255, 255, 0.4);
-}
-
-.pad .move svg {
-  width: 30px;
-  height: 30px;
+  display: block;
   fill: none;
-  stroke: currentColor;
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+  stroke: none;
+  pointer-events: none;
 }
 
-/* Pressed (order 41): darker, with a white ring inside its edge, so it is told from one at rest by its shape and on any ground. It
-   went white, and over snow, white marble or a bright sky it vanished, its word with it. Nothing moves: the ring is inside the
-   control, which keeps its place and size. */
-.pad [data-pressed="down"],
-.pad .move[data-pressed="both"] {
-  border-color: #fff;
-  background: rgba(24, 24, 30, 0.62);
-  box-shadow: inset 0 0 0 3px #fff;
+.pad svg.px .lit {
+  fill: #fffcf6;
 }
 
-.pad .move[data-pressed="left"] {
-  background: linear-gradient(90deg, rgba(24, 24, 30, 0.62) 50%, rgba(24, 24, 30, 0.36) 50%);
+.pad svg.px .ink {
+  fill: rgba(12, 13, 20, 0.9);
 }
 
-.pad .move[data-pressed="right"] {
-  background: linear-gradient(90deg, rgba(24, 24, 30, 0.36) 50%, rgba(24, 24, 30, 0.62) 50%);
-}
-
-/* The half of the move pad held: its own ring. */
-.pad .move[data-pressed="left"]::before,
-.pad .move[data-pressed="right"]::before {
-  content: "";
+/* Left and right: one plate, its halves either side of the middle where he stands (`DEAD`, 10 px each side of the line), a groove. */
+.pad .move .half,
+.pad .move .band {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc(50% - 3px);
-  border: 3px solid #fff;
-  border-radius: 19px;
-  box-sizing: border-box;
+  top: 0;
+  bottom: 0;
+  display: block;
 }
 
-.pad .move[data-pressed="right"]::before {
-  left: auto;
-  right: 2px;
+.pad .move .band {
+  background: rgba(12, 13, 20, 0.3);
+  box-shadow: inset var(--px) 0 0 rgba(12, 13, 20, 0.55), inset calc(-1 * var(--px)) 0 0 rgba(255, 252, 246, 0.3);
 }
 
-/* The way in shares its slot with the shield: shown where there is a door or a bench, or where he has no shield;
-   lit at a door or a bench, dimmed where there is none. */
+/* Its catch (order 87, `CATCH` in `render/pad.ts`, which sets its inset): a thumb that lands just off the pad, on no other control, is
+   the pad's, not the stage's (where a tap walks him to where it landed). Nothing drawn; the controls after it lie over it. */
+.pad .move .catch {
+  position: absolute;
+  display: block;
+}
+
+/* Pressed: the plate darker, a ring of the cream inside the ink, lit along the foot (pressed in). On the move pad the half held, or
+   both, or the middle when a thumb rests there. */
+.pad [data-pressed="down"],
+.pad .move[data-pressed="left"] .half.l,
+.pad .move[data-pressed="right"] .half.r,
+.pad .move[data-pressed="both"] .half,
+.pad .move[data-pressed="rest"] .band {
+  background: rgba(12, 13, 20, 0.62);
+  box-shadow: inset 0 0 0 var(--px) #fffcf6, inset calc(-2 * var(--px)) calc(-2 * var(--px)) 0 rgba(255, 252, 246, 0.3);
+}
+
+/* The way in shares its slot with the shield: shown where there is a door or a bench, or where he has no shield; lit at a door or a
+   bench, dimmed where there is none (the kit's `.pad .enter` is the front page's red, hidden). */
 .pad .enter {
   visibility: visible;
-  background: rgba(24, 24, 30, 0.36);
+  background: rgba(29, 32, 48, 0.34);
 }
 
-/* A button with nothing to do now: the dash resting or spent, the shield in the air, the way in with nowhere to go. Its edge broken
-   in dashes too (order 41), as an empty rune slot's is: it was told by its faintness alone, and over white ground it was nearly gone. */
+.pad .enter[data-pressed="down"] {
+  background: rgba(12, 13, 20, 0.62);
+}
+
+/* A button with nothing to do now: the dash resting or spent, the shield in the air, the way in with nowhere to go. Fainter and its
+   edge broken in dashes (order 41), as an empty rune slot's is. */
 .pad .dim,
 .pad .enter:not(.show) {
   opacity: 0.55;

@@ -783,21 +783,27 @@ describe("what is drawn over a level stands off every level's ground (order 41)"
   const PRESSED = 35;
   const DIMMED = 9;
   const SEEN = 15;
-  test(`the pad's words: ${REST} or more off their button's fill at rest, ${PRESSED} or more pressed (with its white ring), ${DIMMED} or more dimmed (with its edge in dashes); each button ${SEEN} or more off the ground by its fill or its edge`, () => {
+  // Since order 87 (ADR 0069) the pad is drawn in the game's own hand: its words and arrows are cells of the cream with a line of the ink
+  // round them (`render/pad.ts`), on a plate of the board's blue, its edge the ink, lit along the top in the cream; pressed, a ring of the
+  // cream inside the edge. Held as before, the word now against what lies next to it, its own ink line over the fill over the ground.
+  test(`the pad's words: ${REST} or more off what lies next to them at rest, ${PRESSED} or more pressed (with its cream ring), ${DIMMED} or more dimmed (with its edge in dashes); each button ${SEEN} or more off the ground by its fill, its edge or its lit line`, () => {
     const base = rule(".pad button");
     const pressedRule = rule('.pad [data-pressed="down"]');
     const dimRule = rule(".pad .dim");
+    const lit = rgb(/fill: (#[0-9a-f]{6})/.exec(rule(".pad svg.px .lit"))![1]);
+    const ink = rgba(rule(".pad svg.px .ink"), "fill")!;
     const fill = rgba(base, "background")!;
     const edge = rgba(base, "border")!;
+    const shine = rgba(base, "box-shadow")!;
     const pressed = rgba(pressedRule, "background")!;
     const dim = Number(/opacity: ([\d.]+)/.exec(dimRule)?.[1]);
-    expect(pressedRule).toMatch(/box-shadow: inset 0 0 0 3px #fff/);
+    expect(pressedRule).toMatch(/box-shadow: inset 0 0 0 var\(--px\) #fffcf6/);
     expect(dimRule).toMatch(/border-style: dashed/);
     const over = (g: Rgb, c: { c: Rgb; a: number }, k = 1) => mixRgb(g, c.c, c.a * k);
-    const rest = least((g) => deltaE(WHITE, over(g, fill)));
-    const down = least((g) => deltaE(WHITE, over(g, pressed)));
-    const dimmed = least((g) => deltaE(mixRgb(g, WHITE, dim), over(g, fill, dim)));
-    const seen = least((g) => Math.max(deltaE(over(g, fill), g), deltaE(over(g, edge), g)));
+    const rest = least((g) => deltaE(lit, over(over(g, fill), ink)));
+    const down = least((g) => deltaE(lit, over(over(g, pressed), ink)));
+    const dimmed = least((g) => deltaE(mixRgb(g, lit, dim), over(over(g, fill, dim), ink, dim)));
+    const seen = least((g) => Math.max(deltaE(over(g, fill), g), deltaE(over(g, edge), g), deltaE(over(over(g, fill), shine), g)));
     console.log(`The pad over ${grounds.length} grounds, at the least: a word at rest ${rest.v.toFixed(1)}, pressed ${down.v.toFixed(1)}, dimmed ${dimmed.v.toFixed(1)}; a button against the ground ${seen.v.toFixed(1)}`);
     expect(rest.v).toBeGreaterThanOrEqual(REST);
     expect(down.v).toBeGreaterThanOrEqual(PRESSED);

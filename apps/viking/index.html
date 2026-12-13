@@ -94,10 +94,8 @@
 
     <!-- The touch pad, over the picture (order 21): placed and followed by src/render/pad.ts. -->
     <div class="pad" id="pad" hidden>
-      <div class="move" role="group" aria-label="Walk left or right">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-      </div>
+      <!-- Its halves, its middle, its arrows and its catch, and each button's word in pixels, are drawn by render/pad.ts (order 87). -->
+      <div class="move" role="group" aria-label="Walk left or right"></div>
       <button type="button" data-action="enter" class="enter">Go in</button>
       <button type="button" data-action="dash" class="dash" hidden>Dash</button>
       <button type="button" data-action="down" class="shield" hidden>Shield</button>

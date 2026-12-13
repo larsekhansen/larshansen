@@ -9,14 +9,14 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 4 | P1 Controls & input | 3 | 4 | 2.5 | medium | 4.5 |
-| 5 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 6 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 7 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 8 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 9 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
-| 10 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 11 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 4 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
+| 5 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
+| 6 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 7 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
+| 8 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
+| 9 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
+| 10 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 11 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
 | 12 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
 | 13 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
 | 14 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
@@ -43,7 +43,9 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 35 | X1 Accessibility & options | 1 | 3 | 3 | high | 0 |
 | 36 | X2 Localisation & culturalisation | 1 | 3 | 3 | medium | 0 |
 
-## P1 Controls & input: 2.5 of 5 (target 4, weight 3, confidence medium)
+## P1 Controls & input: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 87 (the lead, 13 December 2026): 2.5 to 3.** Since order 87 (ADR 0069): the move pad keeps a thumb that drifts up to 128 px off it and takes one that lands within 24 px of it, with a 20 px middle where he stands, so a thumb that drifts at speed no longer lets go; a button keeps its thumb within 32 px; Dash and Jump slide into each other on one thumb (16 px in), and nothing else slides, so a graze presses nothing; a gamepad pulled out lets go of what it held. 44 pad tests hold the slack, the dead zone, the catch, the slide, two thumbs and every release path. The pad is drawn in the game's own hand. Not more: no thumb has used it at speed, there is no mirror for the left-handed, and help's words do not follow the device.
 
 Red team: lower (3 to 2.5). Positive half met (56 px targets, clean multi-touch release). But the move pad is fixed, 72 px tall, and lets go when a thumb drifts; dash and jump share one thumb; nothing moves or resizes. Touch platformers people praise float or move their controls. Players notice drop-outs at speed.
 Decision: 2.5. RED: a fixed 72 px move pad that lets go when the thumb drifts, dash and jump on one thumb, nothing moves or resizes (pad.ts:39,157-190); the 3-anchor's "few flaws noticed" is not shown. Taken.

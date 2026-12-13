@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import type { Action } from "@larshansen/pixelkit/input";
-import { PAD_WORDS, createThumbs, noteFor, padLayout, wireThumbs, type Control, type Insets, type Rect } from "./pad";
+import { strings } from "../game/i18n";
+import { SHIELD_WORDS } from "../game/shield";
+import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, createThumbs, noteFor, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
 
 // The touch pad in the hand (order 21, ADR 0043): buttons that fit thumbs, and that answer them.
 
@@ -98,29 +100,31 @@ describe("a button answers the thumb", () => {
     ]);
   });
 
-  test("a touch that slides off a button lets go of it, and holds it again if it slides back", () => {
+  test("a thumb that rolls off a button keeps it within 32 px (order 87), lets go further off, and holds it again back on it", () => {
     const r = rig();
+    const j = r.slots.jump;
     r.fire("pointerdown", 1, r.mid("jump"));
     r.fire("pointermove", 1, r.mid("jump", 0.9, 0.5));
     expect(r.thumbs.held.jump).toBe(true);
-    r.fire("pointermove", 1, { x: r.slots.jump.x - 30, y: r.slots.jump.y - 40 });
+    // Up off its top edge (upright nothing is above the jump): kept to HOLD, so a jump is not cut by a thumb rolling at its top.
+    for (const off of [1, 16, HOLD - 1]) {
+      r.fire("pointermove", 1, { x: j.x + j.w / 2, y: j.y - off });
+      expect(r.thumbs.held.jump, `${off} px over it`).toBe(true);
+    }
+    r.fire("pointermove", 1, { x: j.x + j.w / 2, y: j.y - HOLD - 1 });
+    expect(r.thumbs.held.jump).toBe(false);
+    // Once let go, near it is not enough: only on it again.
+    r.fire("pointermove", 1, { x: j.x + j.w / 2, y: j.y - 8 });
     expect(r.thumbs.held.jump).toBe(false);
     r.fire("pointermove", 1, r.mid("jump"));
     expect(r.thumbs.held.jump).toBe(true);
     r.fire("pointerup", 1, r.mid("jump"));
     expect(r.thumbs.held.jump).toBe(false);
+    // Pressed twice in all: going down, and coming back on it.
+    expect(r.log.filter(([a, on]) => a === "jump" && on).length).toBe(2);
   });
 
-  test("a finger sliding off one button onto another does not press the other", () => {
-    const r = rig();
-    r.fire("pointerdown", 1, r.mid("dash"));
-    expect(r.thumbs.held.dash).toBe(true);
-    r.fire("pointermove", 1, r.mid("jump"));
-    expect(r.thumbs.held.dash).toBe(false);
-    expect(r.thumbs.held.jump).toBe(false);
-  });
-
-  test("left and right are one pad he slides across without lifting", () => {
+  test("left and right are one pad he slides across without lifting; its middle stands", () => {
     const r = rig();
     r.fire("pointerdown", 1, r.mid("move", 0.25));
     expect(r.thumbs.held.left).toBe(true);
@@ -132,9 +136,12 @@ describe("a button answers the thumb", () => {
     r.fire("pointermove", 1, r.mid("move", 0.1));
     expect(r.thumbs.held.left).toBe(true);
     expect(r.thumbs.held.right).toBe(false);
-    // Off the pad altogether: he stops.
-    r.fire("pointermove", 1, { x: r.slots.move.x + r.slots.move.w + 20, y: r.slots.move.y - 30 });
+    // Into the middle: he stands, and the pad shows a thumb resting on it.
+    r.fire("pointermove", 1, r.mid("move", 0.5));
     expect(r.thumbs.held.left || r.thumbs.held.right).toBe(false);
+    expect(r.thumbs.pressed("move")).toBe("rest");
+    r.fire("pointerup", 1, r.mid("move", 0.5));
+    expect(r.thumbs.pressed("move")).toBe("");
   });
 
   test("a second finger never cancels the first", () => {
@@ -240,6 +247,307 @@ describe("a button answers the thumb", () => {
   });
 });
 
+/** Whether he walks either way now. */
+const walking = (r: ReturnType<typeof rig>) => (r.thumbs.held.left ? "left" : "") + (r.thumbs.held.right ? "right" : "");
+
+describe("the move pad holds the thumb (order 87, G14)", () => {
+  // The three phones upright and on their side: the rules are in CSS pixels, the same on each.
+  const PHONES: [number, number][] = [
+    [390, 844],
+    [360, 800],
+    [412, 915],
+    [844, 390],
+    [800, 360],
+    [915, 412]
+  ];
+  for (const [w, h] of PHONES)
+    test(`${w} x ${h}: a thumb that drifts 40, 80 and 120 px off the pad still walks him the way it was; ${SLACK + 1} off, he stops`, () => {
+      for (const side of ["left", "right"] as const) {
+        const r = rig(w, h);
+        const m = r.slots.move;
+        const start = r.mid("move", side === "left" ? 0.2 : 0.8);
+        r.fire("pointerdown", 1, start);
+        expect(walking(r)).toBe(side);
+        // Up over the play (upright over the slot too, which it never presses), out past the pad's own end (left of it for the left
+        // half, though a phone's screen may end first; right toward the screen's middle for the right half), both at once, and down
+        // past the screen's foot: each drift keeps the way he walks.
+        for (const off of [40, 80, 120]) {
+          const out = side === "left" ? m.x - off : m.x + m.w + off;
+          for (const at of [
+            { x: start.x, y: m.y - off },
+            { x: out, y: start.y },
+            { x: out, y: m.y - off },
+            { x: start.x, y: m.y + m.h + off }
+          ]) {
+            r.fire("pointermove", 1, at);
+            expect(walking(r), `${side}, ${off} px off at ${at.x}, ${at.y}`).toBe(side);
+            expect(r.thumbs.held.down || r.thumbs.held.enter || r.thumbs.held.jump || r.thumbs.held.dash).toBe(false);
+          }
+        }
+        // Past the slack: he stops (a thumb gone up to the bar, or put down to rest far off).
+        r.fire("pointermove", 1, { x: start.x, y: m.y - SLACK - 1 });
+        expect(walking(r)).toBe("");
+        // Back over the pad (within its catch), he walks again; lifting lets go.
+        r.fire("pointermove", 1, { x: start.x, y: m.y - CATCH + 2 });
+        expect(walking(r)).toBe(side);
+        r.fire("pointerup", 1, start);
+        expect(walking(r)).toBe("");
+      }
+    });
+
+  test("the way is the side of the pad's middle the thumb is on, wherever it has drifted: a slide back across turns him", () => {
+    const r = rig();
+    const m = r.slots.move;
+    const mid = m.x + m.w / 2;
+    r.fire("pointerdown", 1, r.mid("move", 0.8));
+    r.fire("pointermove", 1, { x: m.x + m.w + 60, y: m.y - 70 });
+    expect(walking(r)).toBe("right");
+    r.fire("pointermove", 1, { x: mid - DEAD - 1, y: m.y - 70 });
+    expect(walking(r)).toBe("left");
+    r.fire("pointermove", 1, { x: mid + DEAD + 1, y: m.y - 70 });
+    expect(walking(r)).toBe("right");
+  });
+
+  test(`the dead zone: within ${DEAD} px of the pad's middle a thumb holds nothing, landing or sliding; a step past it walks`, () => {
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390]
+    ]) {
+      const r = rig(w, h);
+      const m = r.slots.move;
+      const mid = m.x + m.w / 2;
+      for (const dx of [-DEAD, -4, 0, 4, DEAD]) {
+        const id = 10 + dx;
+        r.fire("pointerdown", id, { x: mid + dx, y: m.y + m.h / 2 });
+        expect(walking(r), `landed ${dx} from the middle`).toBe("");
+        expect(r.thumbs.pressed("move")).toBe("rest");
+        r.fire("pointermove", id, { x: mid + dx, y: m.y + 4 });
+        expect(walking(r)).toBe("");
+        r.fire("pointerup", id);
+      }
+      // Drifted up off the pad, still in the middle: still standing.
+      r.fire("pointerdown", 1, { x: mid, y: m.y + m.h / 2 });
+      r.fire("pointermove", 1, { x: mid + 3, y: m.y - 90 });
+      expect(walking(r)).toBe("");
+      r.fire("pointermove", 1, { x: mid - DEAD - 1, y: m.y - 90 });
+      expect(walking(r)).toBe("left");
+      r.fire("pointermove", 1, { x: mid + DEAD + 1, y: m.y - 90 });
+      expect(walking(r)).toBe("right");
+      // Nothing was ever pressed but the two ways the thumb went past the band.
+      expect(r.log.filter(([, on]) => on).map(([a]) => a)).toEqual(["left", "right"]);
+    }
+  });
+
+  test(`a thumb that lands within ${CATCH} px of the pad, on no control, takes it; further off it is the game's, and the slot keeps its own`, () => {
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390]
+    ]) {
+      const r = rig(w, h);
+      const m = r.slots.move;
+      // Just over the left half (upright the slot stands over most of it: there in the 10 px between), over the right half, and
+      // beside the pad's end.
+      const e = r.fire("pointerdown", 1, { x: m.x + 20, y: m.y - (h > w ? 5 : CATCH - 1) });
+      expect(e.defaultPrevented).toBe(true);
+      expect(walking(r)).toBe("left");
+      r.fire("pointerup", 1);
+      r.fire("pointerdown", 2, { x: m.x + m.w - 10, y: m.y - CATCH + 1 });
+      expect(walking(r)).toBe("right");
+      r.fire("pointerup", 2);
+      r.fire("pointerdown", 2, { x: m.x + m.w + CATCH - 1, y: m.y + 10 });
+      expect(walking(r)).toBe("right");
+      r.fire("pointerup", 2);
+      const far = r.fire("pointerdown", 3, { x: m.x + m.w - 10, y: m.y - CATCH - 1 });
+      expect(far.defaultPrevented).toBe(false);
+      expect(walking(r)).toBe("");
+      // Upright the slot stands 10 px over the move pad, inside the catch: a thumb on it is the slot's.
+      if (h > w) {
+        r.fire("pointerdown", 4, { x: r.slots.shield.x + 10, y: r.slots.shield.y + r.slots.shield.h - 2 });
+        expect(r.thumbs.held.down).toBe(true);
+        expect(walking(r)).toBe("");
+      }
+    }
+  });
+
+  test("two thumbs stay apart: a drifted move thumb and a sliding right thumb, each let go by its own lifting", () => {
+    const r = rig();
+    const m = r.slots.move;
+    r.fire("pointerdown", 1, r.mid("move", 0.2));
+    r.fire("pointermove", 1, { x: m.x + 20, y: m.y - 100 });
+    r.fire("pointerdown", 2, r.mid("dash"));
+    r.fire("pointermove", 2, r.mid("jump"));
+    expect(walking(r)).toBe("left");
+    expect(r.thumbs.held.jump).toBe(true);
+    r.fire("pointerup", 2, r.mid("jump"));
+    expect(walking(r)).toBe("left");
+    expect(r.thumbs.held.jump).toBe(false);
+    // A second thumb on the move pad's other half: both held; the first lifted, the second's stays.
+    r.fire("pointerdown", 3, r.mid("move", 0.9));
+    expect(r.thumbs.pressed("move")).toBe("both");
+    r.fire("pointerup", 1);
+    expect(walking(r)).toBe("right");
+  });
+
+  test("every way a drifted thumb can be let go lets go of it: a lift wherever it lands, a cancel, lost capture, blur, hiding, a turn", () => {
+    const drift = (r: ReturnType<typeof rig>) => {
+      r.fire("pointerdown", 1, r.mid("move", 0.8));
+      r.fire("pointermove", 1, { x: r.slots.move.x + r.slots.move.w + 50, y: r.slots.move.y - 100 });
+      expect(walking(r)).toBe("right");
+    };
+    const ways: [string, (r: ReturnType<typeof rig>) => void][] = [
+      ["pointerup on the pad", (r) => r.fire("pointerup", 1)],
+      // Off the pad the lifting may land on the stage, not the pad: the window hears it.
+      ["pointerup off the pad", (r) => r.win.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 1 }))],
+      ["pointercancel off the pad", (r) => r.win.dispatchEvent(Object.assign(new Event("pointercancel"), { pointerId: 1 }))],
+      ["pointercancel", (r) => r.fire("pointercancel", 1)],
+      ["lostpointercapture", (r) => r.fire("lostpointercapture", 1)],
+      ["blur", (r) => r.win.dispatchEvent(new Event("blur"))],
+      ["pagehide", (r) => r.win.dispatchEvent(new Event("pagehide"))],
+      ["orientationchange", (r) => r.win.dispatchEvent(new Event("orientationchange"))],
+      [
+        "hidden",
+        (r) => {
+          r.doc.hidden = true;
+          r.doc.dispatchEvent(new Event("visibilitychange"));
+        }
+      ],
+      [
+        "turned",
+        (r) => {
+          Object.assign(r.win, { innerWidth: 844, innerHeight: 390 });
+          r.win.dispatchEvent(new Event("resize"));
+        }
+      ]
+    ];
+    for (const [name, go] of ways) {
+      const r = rig();
+      drift(r);
+      go(r);
+      expect(walking(r), name).toBe("");
+      // And its moves after change nothing: the finger is forgotten.
+      r.fire("pointermove", 1, r.mid("move", 0.2));
+      expect(walking(r), name).toBe("");
+    }
+  });
+});
+
+describe("dash, then jump, on one thumb (order 87, G16)", () => {
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+    [360, 800],
+    [915, 412]
+  ])
+    test(`${w} x ${h}: a slide from one to the other presses the other ${DEEP} px inside it, both ways, and lets go of the first`, () => {
+      const r = rig(w, h);
+      const d = r.slots.dash;
+      const j = r.slots.jump;
+      r.fire("pointerdown", 1, r.mid("dash"));
+      expect(r.thumbs.held.dash).toBe(true);
+      // Across the gap and onto the jump's edge: the dash still held (within its 32), the jump not yet.
+      r.fire("pointermove", 1, { x: j.x + DEEP - 1, y: j.y + j.h / 2 });
+      expect(r.thumbs.held.jump).toBe(false);
+      r.fire("pointermove", 1, { x: j.x + DEEP, y: j.y + j.h / 2 });
+      expect(r.thumbs.held.jump).toBe(true);
+      expect(r.thumbs.held.dash).toBe(false);
+      // Rolling about on the jump (and a little off it): the jump stays held, not pressed again.
+      r.fire("pointermove", 1, { x: j.x + 4, y: j.y - 10 });
+      r.fire("pointermove", 1, r.mid("jump"));
+      expect(r.thumbs.held.jump).toBe(true);
+      expect(r.log.filter(([a, on]) => a === "jump" && on).length).toBe(1);
+      // And back: jump, then dash.
+      r.fire("pointermove", 1, { x: d.x + d.w - DEEP - 1, y: d.y + d.h / 2 });
+      expect(r.thumbs.held.dash).toBe(true);
+      expect(r.thumbs.held.jump).toBe(false);
+      r.fire("pointerup", 1);
+      expect(Object.values(r.thumbs.held).some(Boolean)).toBe(false);
+      // (The page is told of each change in one order, whatever happened first: left, right, jump, up, down, enter, dash.)
+      expect(r.log).toEqual([
+        ["dash", true],
+        ["jump", true],
+        ["dash", false],
+        ["jump", false],
+        ["dash", true],
+        ["dash", false]
+      ]);
+    });
+
+  test("a thumb that only grazes the other's edge on its way somewhere else presses nothing there", () => {
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390]
+    ]) {
+      const r = rig(w, h);
+      const d = r.slots.dash;
+      const j = r.slots.jump;
+      // From the dash out over the jump's top-left corner and away up the screen, every 2 px: never DEEP inside the jump.
+      r.fire("pointerdown", 1, r.mid("dash"));
+      const from = r.mid("dash");
+      const to = { x: j.x + DEEP + 10, y: j.y - 60 };
+      // The line passes the jump's corner band (DEEP - 1 inside at most).
+      for (let t = 0; t <= 1; t += 0.01) {
+        const at = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+        r.fire("pointermove", 1, at);
+        expect(r.thumbs.held.jump, `${at.x.toFixed(0)}, ${at.y.toFixed(0)}`).toBe(false);
+      }
+      r.fire("pointerup", 1);
+      // Along the jump's top edge, inside it by less than DEEP: grazed, not pressed.
+      r.fire("pointerdown", 2, r.mid("dash"));
+      for (let x = d.x + d.w; x < j.x + j.w; x += 2) r.fire("pointermove", 2, { x, y: j.y + DEEP - 1 });
+      expect(r.log.some(([a, on]) => a === "jump" && on)).toBe(false);
+    }
+  });
+
+  test("a jump is cut by lifting, or by rolling more than 32 px off it; not by rolling off and onto the dash", () => {
+    const r = rig();
+    const j = r.slots.jump;
+    r.fire("pointerdown", 1, r.mid("jump"));
+    r.fire("pointermove", 1, { x: j.x + j.w / 2, y: j.y - HOLD + 2 });
+    expect(r.thumbs.held.jump).toBe(true);
+    r.fire("pointermove", 1, { x: j.x + j.w / 2, y: j.y - HOLD - 2 });
+    expect(r.thumbs.held.jump).toBe(false);
+    // Onto the dash, the jump is let go in the same event the dash is pressed (the dash's step stops the rise: no cut is felt).
+    const s = rig();
+    s.fire("pointerdown", 1, s.mid("jump"));
+    s.fire("pointermove", 1, { x: s.slots.jump.x - 5, y: s.mid("dash").y });
+    expect(s.thumbs.held.jump).toBe(true);
+    s.fire("pointermove", 1, s.mid("dash"));
+    expect(s.log.slice(-2)).toEqual([
+      ["jump", false],
+      ["dash", true]
+    ]);
+  });
+
+  test("nothing else slides: the slot, and the move pad, are pressed only by a finger that goes down on them", () => {
+    // On its side the slot is over the jump; a right thumb rolling up from the jump onto it keeps the jump and never raises the shield.
+    for (const door of [false, true]) {
+      const side = rig(844, 390, door);
+      const slot = door ? side.slots.enter : side.slots.shield;
+      side.fire("pointerdown", 1, side.mid("jump"));
+      side.fire("pointermove", 1, { x: slot.x + slot.w / 2, y: slot.y + slot.h - 12 });
+      expect(side.thumbs.held.jump).toBe(true);
+      side.fire("pointermove", 1, { x: slot.x + slot.w / 2, y: slot.y + slot.h / 2 });
+      expect(side.thumbs.held.down || side.thumbs.held.enter).toBe(false);
+      side.fire("pointerup", 1);
+      // From the dash onto it: nothing either.
+      side.fire("pointerdown", 2, side.mid("dash"));
+      side.fire("pointermove", 2, { x: slot.x + slot.w / 2, y: slot.y + slot.h / 2 });
+      expect(side.thumbs.held.down || side.thumbs.held.enter).toBe(false);
+    }
+    // Upright the slot is over the move pad: a walking thumb drifting up over it walks on and never goes in at a door.
+    const up = rig(390, 844, true);
+    up.fire("pointerdown", 1, up.mid("move", 0.2));
+    up.fire("pointermove", 1, up.mid("enter"));
+    expect(up.thumbs.held.enter).toBe(false);
+    expect(walking(up)).toBe("left");
+    // And a thumb on the slot slid down onto the move pad does not walk.
+    up.fire("pointerdown", 2, up.mid("enter"));
+    expect(up.thumbs.held.enter).toBe(true);
+    up.fire("pointermove", 2, up.mid("move", 0.9));
+    expect(up.thumbs.held.right).toBe(false);
+  });
+});
+
 describe("the help line on a touch screen", () => {
   const was = { pole: false, shield: false, riding: false };
   test("says only what changed, in the pad's words, never a key, in two lines at 360 wide", () => {
@@ -259,18 +567,89 @@ describe("the help line on a touch screen", () => {
 });
 
 describe("the buttons are furniture", () => {
-  // ADR 0039: none of the roles' colours. The pad's own rules use greys and white only, see-through; and nothing on it
-  // moves by itself (reduced motion: no transition, no animation).
+  // ADR 0039: none of the roles' colours. Since order 87 (ADR 0069) the pad is drawn in the bar's and the cards' hand (ADR 0067): its
+  // rules use the board's night-blues, its ink and its cream (the bar's own, held off the roles there), and greys and white; nothing
+  // else. Nothing on it moves by itself (reduced motion: no transition, no animation).
+  const BOARD = ["#1d2030", "#3a3f58", "#0c0d14", "#14161f", "#2a2e43", "#fffcf6"];
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const rules = [...css.matchAll(/([^{}]*\.pad[^{}]*)\{([^}]*)\}/g)];
-  test("greys and white only", () => {
+  const hex = (h: string) => (h.length <= 4 ? [...h.slice(0, 3)].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  test("the board's blues, its ink and its cream, greys and white only; no transition", () => {
     expect(rules.length).toBeGreaterThan(5);
+    let board = 0;
     for (const [, sel, body] of rules) {
       for (const m of body.matchAll(/rgba?\(([^)]+)\)|#([0-9a-f]{3,8})\b/gi)) {
-        const [r, g, b] = m[1] ? m[1].split(",").map(Number) : m[2].length <= 4 ? [...m[2].slice(0, 3)].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((i) => parseInt(m[2].slice(i, i + 2), 16));
-        expect(Math.max(r, g, b) - Math.min(r, g, b), `${sel.trim()}: ${m[0]}`).toBeLessThanOrEqual(8);
+        const [r, g, b] = m[1] ? m[1].split(",").map(Number) : hex(m[2]);
+        const grey = Math.max(r, g, b) - Math.min(r, g, b) <= 8;
+        const ours = BOARD.some((h) => hex(h.slice(1)).every((v, i) => Math.abs(v - [r, g, b][i]) <= 2));
+        if (ours && !grey) board++;
+        expect(grey || ours, `${sel.trim()}: ${m[0]}`).toBe(true);
       }
       expect(body, sel).not.toMatch(/transition|animation/);
     }
+    // The board's blue is there (a test that found none would hold nothing).
+    expect(board).toBeGreaterThan(3);
+  });
+});
+
+describe("the pad in the game's own hand (order 87, #284)", () => {
+  const RATIOS = [1, 2, 2.625, 3];
+  const PHONES: [number, number][] = [
+    [390, 844],
+    [360, 800],
+    [412, 915],
+    [844, 390],
+    [800, 360],
+    [915, 412],
+    [360, 640],
+    [667, 375]
+  ];
+  /** Each button's words, both languages: the jump's, the dash's, and the slot's four (Go in, Sit, Shield, Duck). */
+  const WORDS: Record<"jump" | "dash" | "shield", string[]> = { jump: [], dash: [], shield: [] };
+  for (const lang of ["nb", "en"] as const) {
+    const t = strings(lang);
+    WORDS.jump.push(t.jump);
+    WORDS.dash.push(t.dash);
+    WORDS.shield.push(t.enter, t.sitButton, SHIELD_WORDS[lang].shield, SHIELD_WORDS[lang].duck);
+  }
+
+  test("every word on the pad, in both languages, has its letters drawn in pixels", () => {
+    expect(WORDS.shield).toContain("Sett deg");
+    for (const ws of Object.values(WORDS)) for (const w of ws) for (const ch of w.toUpperCase()) expect(LETTERS[ch], `${w}: ${ch}`).toBeDefined();
+  });
+
+  test("each fits its button on every phone at every pixel ratio, three CSS px a cell where it can, in whole device pixels", () => {
+    const sizes = new Map<string, number>();
+    for (const [w, h] of PHONES)
+      for (const dpr of RATIOS) {
+        const slots = padLayout(w, h, NONE);
+        const P = whole(2, dpr);
+        expect(Math.abs(P * dpr - Math.round(P * dpr))).toBeLessThan(1e-9);
+        for (const c of ["jump", "dash", "shield"] as const)
+          for (const word of WORDS[c]) {
+            const fit = wordFit(word, slots[c].w - 2 * P, slots[c].h - 2 * P, P, dpr);
+            expect(fit, `${word} on the ${c} at ${w} x ${h} @${dpr}`).not.toBeNull();
+            expect(Math.abs(fit!.cell * dpr - Math.round(fit!.cell * dpr))).toBeLessThan(1e-9);
+            sizes.set(`${c} ${word}`, Math.round(fit!.cell));
+          }
+      }
+    // The jump and the dash at three CSS px a cell everywhere; the slot's longer words at two.
+    for (const w of [...WORDS.jump, ...WORDS.dash]) expect([...sizes].filter(([k]) => k.endsWith(` ${w}`)).every(([, v]) => v === 3), w).toBe(true);
+  });
+
+  test("a word's cells: capitals five rows high, a column between letters, broken at its space into two centred lines", () => {
+    const hopp = wordCells("Hopp", 1);
+    expect(hopp.length).toBe(5);
+    expect(hopp[0].length).toBe(4 * 3 + 3);
+    expect(hopp.every((r) => r.length === hopp[0].length)).toBe(true);
+    // Å's ring rises two rows over the line.
+    const ga = wordCells("Gå inn", 1);
+    expect(ga.length).toBe(7);
+    expect(ga[0].replace(/\./g, "")).toBe("#");
+    const two = wordCells("Sett deg", 2);
+    expect(two.length).toBe(5 + 1 + 5);
+    expect(two[5]).toMatch(/^\.+$/);
+    // "DEG" centred under "SETT".
+    expect(two[6].indexOf("#")).toBeGreaterThan(0);
   });
 });
