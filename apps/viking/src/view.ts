@@ -8,3 +8,23 @@
 
 /** The fewest art pixels the view may be wide, however tall and narrow the screen (the kit's `minWidth`). */
 export const MIN_WIDTH = 216;
+
+/**
+ * The touch pad's columns at the view's sides, art pixels in from each edge (order 84, #265). On a phone on its side the buttons stand
+ * over the picture's bottom corners, where a boss on its floor is (the plough stood under Jump and Dash for a third of its fight): where
+ * him and the boss fit, the boss's body is kept this far in from the side it is on. Upright the pad's room is under the floor already.
+ */
+export interface PadSides {
+  left: number;
+  right: number;
+}
+/** The pad's sides from its controls' rects (CSS px of a screen `cssW` wide, `unit` CSS px an art pixel), with two pixels to spare. */
+export function padSides(rects: readonly { x: number; w: number }[], cssW: number, unit: number): PadSides {
+  let left = 0;
+  let right = 0;
+  for (const r of rects) {
+    if (r.x + r.w / 2 < cssW / 2) left = Math.max(left, (r.x + r.w) / unit);
+    else right = Math.max(right, (cssW - r.x) / unit);
+  }
+  return { left: Math.ceil(left) + 2, right: Math.ceil(right) + 2 };
+}

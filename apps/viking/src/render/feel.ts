@@ -51,6 +51,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 import { createMoments, threatNear, type Pose } from "../alive/moments";
 import { createZone, frameArena } from "../alive/arena";
+import type { PadSides } from "../view";
 import { arrowFor, createLead, leadOf, threats } from "../alive/lead";
 import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
@@ -1306,13 +1307,14 @@ export function createFeel(host: Host) {
     /**
      * Where the camera looks: his lead, a turn eased and growing with his speed (order 84, `alive/lead.ts`), folded into `focus`; then
      * `focus` moved to frame a boss's arena while he is in it and it is awake (order 83, `alive/arena.ts`), or else to keep what can
-     * reach him in view with him (order 84). True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
+     * reach him in view with him (order 84). `pad`: the touch pad's sides on a phone on its side, kept clear of the boss (order 84,
+     * #265). True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
      */
-    framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean): boolean {
+    framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, pad?: PadSides): boolean {
       const jump = moments.jumps();
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding);
       focus.facing = 0;
-      if (!frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing())) threats(p, focus, vw, Math.sign(lead.face) || p.body.facing);
+      if (!frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad)) threats(p, focus, vw, Math.sign(lead.face) || p.body.facing);
       return jump;
     },
     /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */

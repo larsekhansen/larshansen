@@ -25,7 +25,7 @@ import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 import { createZone, frameArena, type Zone } from "../alive/arena";
 import { arrowFor, createLead, leadOf, threats, type Lead } from "../alive/lead";
 import { WINDUP, enemyBox, type Enemy } from "./enemies";
-import { MIN_WIDTH } from "../view";
+import { MIN_WIDTH, padSides } from "../view";
 
 // The walk of `game/frame.test.ts` (orders 21 to 65; what it holds is said there), in a module of its own since order 65 so each level's
 // walk runs in a worker (`game/frame.worker.ts`), four side by side. On the suite's thread, after the reduced-motion test, the same walk
@@ -169,7 +169,7 @@ function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number
     focus.x += leadOf(s.lead, focus.facing, b.vx, 1000 / 60, snap, p.riding);
     focus.facing = 0;
   }
-  if (!frameArena(s.zone, p, focus, v.w, 1000 / 60, snap) && how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing);
+  if (!frameArena(s.zone, p, focus, v.w, 1000 / 60, snap, false, how.lead && v.w > v.h ? padSides(buttons(s, p), s.css.w, s.unit) : undefined) && how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };
