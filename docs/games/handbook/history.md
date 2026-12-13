@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 87: the pad under the thumb
+
+Order 87, the pad under the thumb (`orders/87-the-pad-under-the-thumb.md`; branch `pad`; built on 13 December, reviewed and merged the
+same day, PR #296), the aspect map's P1 (ADR 0069, amending 0043 and 0067): the move pad keeps a thumb that drifts up to 128 px off it
+(`SLACK`), takes a thumb that lands within 24 px of it (`CATCH`), and stands still in a 20 px middle drawn as a groove (`DEAD`); a button
+keeps its thumb within 32 px (`HOLD`), so rolling off Jump while he rises cuts the jump only past that; a thumb sliding 16 px into Dash
+from Jump or into Jump from Dash presses the new one and lets go of the first (`DEEP`, `PAIR`), and nothing else slides; a floating
+origin weighed and not made (a press would reach the rules later); the pad drawn in the bar's pixel hand (square see-through plates of
+the night-blue board, pixel arrows and 3x5 pixel capitals in both languages, a cream ring when pressed); a gamepad pulled out lets go of
+what it held (the kit's `input.ts`, opt-in harmless to the front page). Measures: viking 859 tests (44 for the pad), the kit 189; the run
+files, the maze and the front page identical; the first script +31 bytes; the targets unchanged; order 51's walk changed only inside
+the pad's boxes. The lead moved P1 2.5 to 3. Not done: help's words following the last device used (#294) and the mirrored pad (#295).
+
+What it left: for Lars, whether the pad keeps his thumb and whether anything presses that he did not mean (#298); for nobody, the
+pad's loose ends (#297: a far drift's long way back to turn, the kit's `.pad` rules reaching the viking page).
+
 ## Order 86: depth that lives
 
 Order 86, depth that lives (`orders/86-depth-that-lives.md`; branch `depth2`; built on 13 December, reviewed and merged the same day,
