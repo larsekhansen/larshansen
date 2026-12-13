@@ -67,8 +67,8 @@ throws at him is wholly in view as it throws and was told of (in view, or its ar
 
 - **The promise.** Before (240, the kit's camera): 43 faults over the three phones, the least 39 steps. 216 with the kit's camera alone:
   117. 216 with this camera: 2, both one place: Akershus's brazier at column 58 after the cannon shoots him at it at 3.5 px a step,
-  first in view 58 steps before he is within a tile of it on the 217 and 218 views (39 at 271 before; 60 on the iPhone). No view under
-  about 236 can show it sooner with him in his room; the test names it with its floor (`SHORT` in `game/frame.test.ts`). The least
+  first in view 58 steps before he is within a tile of it on the 217 and 218 views (39 at 271 before; 60 on the iPhone). At 3.5 px a
+  step a second ahead is 210 px, and with him in his room that asks for about 230 across; the test names it with its floor (`SHORT` in `game/frame.test.ts`). The least
   margins otherwise: 60 steps (the iPhone) for what came near, 61 for a throw (Vigelandsparken's ringer).
 - **The bosses upright** (the share of the fight with the boss wholly in view; snappy body, the classic in brackets), on the iPhone, the
   Android and the Pixel: the troll 83, 79, 79 → 74, 71, 71 % (83, 78, 78 → 73, 70, 70); the plough 72, 67, 67 → 62, 59, 59 % (65, 59,
