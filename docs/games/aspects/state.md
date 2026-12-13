@@ -13,13 +13,13 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 5 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
 | 6 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
 | 7 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 8 | V2 Pixel art & rendering craft | 3 | 4 | 2.5 | medium | 4.5 |
-| 9 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 10 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 11 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
-| 12 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
-| 13 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 14 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 8 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
+| 9 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 10 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
+| 11 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
+| 12 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 13 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 14 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
 | 15 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
 | 17 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
@@ -383,7 +383,9 @@ Red team: uphold (3 to 3). One strong idea (calm Oslo, loud glam) and recognisab
 - **G33** (V1.3; impact 2, effort M): No colour script: sixteen levels coloured one by one, several under one sky, no planned arc.
 - **G34** (V1.2; impact 3, effort L): The interface and words are a second, smooth web hand beside the pixel world (scored in I1.7). (Same gap as G74: not repeated in the gaps block.)
 
-## V2 Pixel art & rendering craft: 2.5 of 5 (target 4, weight 3, confidence medium)
+## V2 Pixel art & rendering craft: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 88 (the lead, 13 December 2026): 2.5 to 3.** Since order 88 (ADR 0070): every material's ramp turns warmer toward its light and cooler into shade, about 16 degrees a step, within the role colours' ratchet; stone blocks have lit and shaded edges, earth lies in strata with stones, crowns are lit clumps drawn once and copied rather than flat discs, the lane's water is lit on top, the day's clouds are cumulus; what stands right behind the lane is quietened below the figures (23 loud views to 1); one rule for less than a pixel is written. The 4x crops read as stone, earth and leaves. Not more: brick, marble, wood and sand could not turn within the ratchet, stone walls still repeat four variants, and nobody has looked in the hand.
 
 Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-tone fills (Akershus walls), disc trees, blocky clouds. Not raised.
 

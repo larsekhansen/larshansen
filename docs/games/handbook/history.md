@@ -10,6 +10,26 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 88: the craft of the pixels
+
+Order 88, the craft of the pixels (`orders/88-the-craft-of-the-pixels.md`; branch `craft`; built on 13 December, reviewed and merged
+the same day, PR #302), the aspect map's V2 (ADR 0070, amending 0049): every material's ramp is worked out once and turns warmer toward
+its light and cooler into shade, about 16 degrees of hue a step, each tone pulled back toward its given colour until the order-26
+ratchet holds (`alive/ramp.ts`, `toned`); stone blocks with a lit top and left edge, a shaded joint and pits; earth in broken strata,
+darker deeper, with a stone in about one tile in six; crowns as clumps lit from the upper left, drawn once and copied (`alive/crown.ts`),
+in the mid-ground, the parks, the banks, Bygdøy's woods and Ekeberg's birches; the lane's water lit on top; the kit's day cloud drawn
+as cumulus through an opt-in hook the front page never sets. What stands right behind the lane quietened by chroma (`quiet`): 23 loud
+views down to 1, measured under each level's own hour. The rule for less than a pixel written in DESIGN.md (a canvas glides by device
+pixels; what is on it stands on whole art pixels). Brick, marble, the props' wood, sand, the water's shade and stone's light could not
+turn within the ratchet. Measures: viking 862 tests, colour tests not loosened (the ground test's hue band 40 to 72, so ramps can
+turn); the run files, the maze and the front page identical; the first script +266 bytes (58,810); no level's heaviest frame draws more
+rectangles, images up to +20% on its side where trees became copies, frame time at most +3.4%. The lead moved V2 2.5 to 3 (V1 held
+at 3.5).
+
+What it left: for Lars, whether the materials read in the hand and whether the clumps behind the lane pull the eye (#304); for
+nobody, the craft's loose ends (#303: the materials that could not turn, stone walls' four variants, Ekeberg's ridge trees still
+ellipses, the tram in Gamle Oslo the one loud view, the measuring tool without the night tint).
+
 ## Order 87: the pad under the thumb
 
 Order 87, the pad under the thumb (`orders/87-the-pad-under-the-thumb.md`; branch `pad`; built on 13 December, reviewed and merged the
