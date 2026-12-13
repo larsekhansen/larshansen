@@ -253,6 +253,127 @@ export function wireThumbs(root: EventTarget, win: EventTarget & { innerWidth?: 
   doc.addEventListener("visibilitychange", () => doc.hidden && all());
 }
 
+// ---------------------------------------------------------------------------------------------
+// The pad in the game's own hand (order 87, #284, ADR 0069): the bar's and the cards' night-blue board (ADR 0067), see-through over
+// the play, its edges, arrows and words in pixels of whole device pixels. The frames are CSS (`styles.css`, "The pad in the game's own
+// hand"); the arrows and the words are drawn here as inline SVG of cells, each cell `cellFor` CSS px, outlined in the ink so they read
+// over snow and white stone (order 41's halo, in pixels). The words stay the buttons' own text (the page and the kit set it; a screen
+// reader reads it and the aria-label), hidden under their drawing.
+
+/** `css` CSS px rounded to a whole number of device pixels (at least one): the pad's pixel at a Pixel's 2.625 is 5 device px, 1.905 CSS. */
+export const whole = (css: number, dpr: number) => Math.max(1, Math.round(css * dpr)) / dpr;
+/** A place in CSS px on the nearest device pixel. */
+const onPixel = (v: number, dpr: number) => Math.round(v * dpr) / dpr;
+
+/** The capitals, three cells wide (M and W five, N four), five high, as the game's station letters; Å's ring two rows over them. */
+export const LETTERS: Record<string, string[]> = {
+  A: ["###", "#.#", "###", "#.#", "#.#"],
+  B: ["##.", "#.#", "##.", "#.#", "##."],
+  C: ["###", "#..", "#..", "#..", "###"],
+  D: ["##.", "#.#", "#.#", "#.#", "##."],
+  E: ["###", "#..", "##.", "#..", "###"],
+  F: ["###", "#..", "##.", "#..", "#.."],
+  G: ["###", "#..", "#.#", "#.#", "###"],
+  H: ["#.#", "#.#", "###", "#.#", "#.#"],
+  I: ["###", ".#.", ".#.", ".#.", "###"],
+  J: ["..#", "..#", "..#", "#.#", "###"],
+  K: ["#.#", "#.#", "##.", "#.#", "#.#"],
+  L: ["#..", "#..", "#..", "#..", "###"],
+  M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
+  N: ["#..#", "##.#", "#.##", "#..#", "#..#"],
+  O: ["###", "#.#", "#.#", "#.#", "###"],
+  P: ["###", "#.#", "###", "#..", "#.."],
+  R: ["###", "#.#", "##.", "#.#", "#.#"],
+  S: ["###", "#..", "###", "..#", "###"],
+  T: ["###", ".#.", ".#.", ".#.", ".#."],
+  U: ["#.#", "#.#", "#.#", "#.#", "###"],
+  V: ["#.#", "#.#", "#.#", "#.#", ".#."],
+  W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
+  Y: ["#.#", "#.#", "###", ".#.", ".#."],
+  Å: [".#.", "...", "###", "#.#", "###", "#.#", "#.#"],
+  Æ: ["####", "#.#.", "####", "#.#.", "#.##"],
+  Ø: ["###", "#.##", "###", "##.#", "###"],
+  " ": ["."]
+};
+
+/** The cells of a line of capitals, a column between letters, bottoms on one line (Å's ring rises over it). */
+function lineCells(text: string): string[] {
+  const gs = [...text.toUpperCase()].map((ch) => LETTERS[ch] ?? LETTERS[" "]);
+  const tall = Math.max(5, ...gs.map((g) => g.length));
+  const rows = Array.from({ length: tall }, () => "");
+  gs.forEach((g, i) => {
+    const w = g[0].length;
+    for (let r = 0; r < tall; r++) rows[r] += (g[r - (tall - g.length)] ?? ".".repeat(w)) + (i < gs.length - 1 ? "." : "");
+  });
+  return rows;
+}
+
+/** A word in one line or, broken at its space, two (a row between, each centred): rows of "#" and ".". */
+export function wordCells(word: string, lines: 1 | 2): string[] {
+  const parts = lines === 2 && word.includes(" ") ? [word.slice(0, word.indexOf(" ")), word.slice(word.indexOf(" ") + 1)] : [word];
+  const blocks = parts.map(lineCells);
+  const w = Math.max(...blocks.map((b) => b[0].length));
+  const out: string[] = [];
+  blocks.forEach((b, i) => {
+    if (i) out.push(".".repeat(w));
+    const pad = w - b[0].length;
+    for (const row of b) out.push(".".repeat(Math.floor(pad / 2)) + row + ".".repeat(Math.ceil(pad / 2)));
+  });
+  return out;
+}
+
+/** Left and right: a solid arrow five cells wide and nine high. */
+const ARROW_LEFT = ["....#", "...##", "..###", ".####", "#####", ".####", "..###", "...##", "....#"];
+const ARROW_RIGHT = ARROW_LEFT.map((r) => [...r].reverse().join(""));
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+/** Rows of cells as an SVG: the cells lit (the cream) over a line of the ink one cell round them, `cell` CSS px each. */
+function pixelSvg(rows: string[], cell: number): SVGSVGElement {
+  const h = rows.length + 2;
+  const w = rows[0].length + 2;
+  const on = (x: number, y: number) => rows[y - 1]?.[x - 1] === "#";
+  let lit = "";
+  let ink = "";
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (on(x, y)) lit += `M${x} ${y}h1v1h-1z`;
+      else if ([-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => on(x + dx, y + dy)))) ink += `M${x} ${y}h1v1h-1z`;
+    }
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("shape-rendering", "crispEdges");
+  svg.setAttribute("class", "px");
+  svg.style.width = `${w * cell}px`;
+  svg.style.height = `${h * cell}px`;
+  for (const [cls, d] of [
+    ["ink", ink],
+    ["lit", lit]
+  ]) {
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("class", cls);
+    p.setAttribute("d", d);
+    svg.appendChild(p);
+  }
+  return svg;
+}
+
+/**
+ * How a word is drawn in a box `w` x `h` CSS px (inside the control's edge) at a pixel ratio: three CSS px a cell (made whole device
+ * pixels) where it fits in one line, else in two (broken at its space), else two px a cell in one line or two; `margin` clear round
+ * it. Null if nothing fits (never for the pad's words, `pad.test.ts`).
+ */
+export function wordFit(word: string, w: number, h: number, margin: number, dpr: number): { rows: string[]; cell: number } | null {
+  for (const css of [3, 2])
+    for (const lines of [1, 2] as const) {
+      if (lines === 2 && !word.includes(" ")) continue;
+      const rows = wordCells(word, lines);
+      const cell = whole(css, dpr);
+      if ((rows[0].length + 2) * cell <= w - 2 * margin && (rows.length + 2) * cell <= h - 2 * margin) return { rows, cell };
+    }
+  return null;
+}
+
 /** The words the pad says, and the help line's notes on a touch screen: what just changed, in the pad's words. */
 export const PAD_WORDS = {
   nb: {
@@ -331,6 +452,61 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   const catchEl = controls.move.appendChild(document.createElement("i"));
   catchEl.className = "catch";
   catchEl.setAttribute("aria-hidden", "true");
+  // The pad in the game's own hand (order 87): the move pad's halves (each lit when held) and its middle (lit when a thumb rests there),
+  // its arrows, and each button's word, drawn in pixels over the button's own text (which a screen reader still reads).
+  const part = (cls: string) => {
+    const i = controls.move.insertBefore(document.createElement("i"), catchEl);
+    i.className = cls;
+    i.setAttribute("aria-hidden", "true");
+    return i;
+  };
+  const halves = [part("half l"), part("half r")];
+  const band = part("band");
+  let arrows: SVGSVGElement[] = [];
+  const BUTTONS = ["enter", "dash", "shield", "jump"] as const;
+  const drawn = Object.fromEntries(BUTTONS.map((c) => [c, { word: "", svg: null as SVGSVGElement | null }])) as Record<(typeof BUTTONS)[number], { word: string; svg: SVGSVGElement | null }>;
+  /** The screen's pixel ratio, and the pad's pixel (two CSS px, a whole number of device pixels), as last laid out. */
+  let dpr = 1;
+  let P = 2;
+  /** A button's word in pixels, centred in it, when its text has changed (the page and the kit set it) or its drawing is gone. */
+  function drawWord(c: (typeof BUTTONS)[number], again: boolean) {
+    const b = controls[c];
+    const word = (b.textContent ?? "").trim();
+    const d = drawn[c];
+    if (!again && d.word === word && d.svg?.parentNode === b) return;
+    d.svg?.remove();
+    d.word = word;
+    d.svg = null;
+    const iw = onPixel(slots[c].w, dpr) - 2 * P;
+    const ih = onPixel(slots[c].h, dpr) - 2 * P;
+    const fit = word ? wordFit(word, iw, ih, P, dpr) : null;
+    if (!fit) return;
+    const svg = pixelSvg(fit.rows, fit.cell);
+    svg.style.left = `${onPixel((iw - (fit.rows[0].length + 2) * fit.cell) / 2, dpr)}px`;
+    svg.style.top = `${onPixel((ih - (fit.rows.length + 2) * fit.cell) / 2, dpr)}px`;
+    d.svg = b.appendChild(svg);
+  }
+  /** The move pad's halves and middle where its thumb rules have them (`DEAD` either side of the middle), and its arrows. */
+  function dressMove() {
+    const iw = onPixel(slots.move.w, dpr) - 2 * P;
+    const ih = onPixel(slots.move.h, dpr) - 2 * P;
+    const a = onPixel(iw / 2 - DEAD, dpr);
+    const b = onPixel(iw / 2 + DEAD, dpr);
+    Object.assign(halves[0].style, { left: "0px", width: `${a}px` });
+    Object.assign(halves[1].style, { left: `${b}px`, width: `${iw - b}px` });
+    Object.assign(band.style, { left: `${a}px`, width: `${b - a}px` });
+    for (const s of arrows) s.remove();
+    const cell = whole(3, dpr);
+    arrows = ([
+      [ARROW_LEFT, a / 2],
+      [ARROW_RIGHT, (b + iw) / 2]
+    ] as const).map(([rows, cx]) => {
+      const svg = pixelSvg([...rows], cell);
+      svg.style.left = `${onPixel(cx - ((rows[0].length + 2) * cell) / 2, dpr)}px`;
+      svg.style.top = `${onPixel((ih - (rows.length + 2) * cell) / 2, dpr)}px`;
+      return controls.move.insertBefore(svg, catchEl);
+    });
+  }
   // Off until the page's first frame says it is up (while the first level's file comes, it is not).
   el.classList.add("off");
   // The safe areas, read from CSS (`env(safe-area-inset-*)`) through an element that has them as its padding.
@@ -367,12 +543,18 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
     slots = padLayout(innerWidth, innerHeight, { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) });
     // The bubbles (a sign's words, a boss's lines) keep off a notch at the side too (order 37).
     Object.assign(safeSides, { left: px(s.paddingLeft), right: px(s.paddingRight) });
+    // Every edge on a whole device pixel (order 87): at a Pixel's 2.625 a CSS px is not one.
+    dpr = window.devicePixelRatio || 1;
+    P = whole(2, dpr);
+    el.style.setProperty("--px", `${P}px`);
     for (const c of Object.keys(controls) as Control[]) {
       const r = slots[c];
-      Object.assign(controls[c].style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+      Object.assign(controls[c].style, { left: `${onPixel(r.x, dpr)}px`, top: `${onPixel(r.y, dpr)}px`, width: `${onPixel(r.w, dpr)}px`, height: `${onPixel(r.h, dpr)}px` });
     }
-    // The catch reaches `CATCH` past the pad's outer edge (its inset is from inside the border).
-    catchEl.style.inset = `${-(CATCH + px(getComputedStyle(controls.move).borderLeftWidth))}px`;
+    // The catch reaches `CATCH` past the pad's outer edge (its inset is from inside the border, `P`).
+    catchEl.style.inset = `${-(CATCH + P)}px`;
+    dressMove();
+    for (const c of BUTTONS) drawWord(c, true);
     // A finger on a control that moved is looked at again where it now is (turning the screen let go of it already).
     thumbs.refresh();
     paint();
@@ -408,6 +590,8 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
         controls.shield.classList.toggle("aside", !shield);
         controls.enter.classList.toggle("aside", shield);
       }
+      // A word the page has just changed (Go in or Sit; Shield or Duck), drawn again.
+      for (const c of BUTTONS) drawWord(c, false);
       pad.show({
         on: h.on,
         dash: !h.still && p.pole && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST,

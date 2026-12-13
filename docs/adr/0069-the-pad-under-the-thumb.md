@@ -68,3 +68,30 @@ would lie (ADR 0043's "not chosen": a button that moves under a thumb looking fo
 same forgiveness, and the slack (128 px) the drifting thumb. Not tried either: a middle that follows a thumb past the pad's end, so a
 turn after a long drift is a short slide; with the middle fixed, a thumb that has drifted 60 px past the pad's right end turns him left
 only back across the pad's middle. The first thing to try if Lars finds turning after a drift slow.
+
+**3. The pad in the game's own hand** (#284; `render/pad.ts` draws, `styles.css` "The pad in the game's own hand" styles). The bar's
+and the cards' night-blue board (ADR 0067), see-through over the play:
+
+- **Square plates of the board at 34 %** (the grey before was 36 %; the old discs drew less of their square targets), an edge of the
+  ink one pad pixel wide, lit along the top and left in the cream at 30 % and shaded along the foot and right inside it. The pad's
+  pixel (`--px`) is two CSS px made a whole number of device pixels (`whole`: 2 at a ratio of 1, 2 or 3; 1.905, five device px, at a
+  Pixel's 2.625), and every control's box is put on whole device pixels (`onPixel`). The lit line is the cream, not the bar's lit blue:
+  over a level's dark (Nordmarka at night) the ink edge is lost and the lit line is what draws the plate.
+- **Pixel arrows and pixel words**: solid arrows five cells wide and nine high, and the words in capitals three cells wide and five high
+  (M and W five, N four; Å's ring two rows over the line), the game's own station letters (Stortinget's, Slottet's), in the cream with
+  a line of the ink one cell round them (order 41's dark halo, in pixels: over snow and white stone a word still reads). Three CSS px a
+  cell where a word fits its button in one line, else in two (broken at its space: "Gå / inn", "Sett / deg"), else two px: the jump's and
+  the dash's words at three everywhere, Shield and Skjold at two (`wordFit`; `pad.test.ts` fits every word in both languages on its
+  button at eight phone sizes and four pixel ratios). The words stay the buttons' text, set by the page and the kit as before and read
+  by a screen reader; the drawing lies over it (`font-size: 0`) and is drawn again in the frame the page changes a word (Go in or Sit,
+  Shield or Duck).
+- **The move pad**: one plate, its two halves either side of its middle (the 20 px band where he stands, drawn as a groove), an arrow
+  centred in each half.
+- **Pressed, in the event that pressed it** (order 41's rule, in pixels): the plate darker (the ink at 62 %), a ring of the cream one
+  pad pixel wide inside the ink edge, the lit line moved to the foot (pressed in). On the move pad the held half, or both halves, or the
+  middle when a thumb rests there (`rest`). Nothing moves or changes size; no transition.
+- **Dimmed** (nothing to do now): 55 % and the edge in dashes, as before.
+- **Targets as before**: every box is `padLayout`'s, unchanged (`o87/before.md`), so the camera's room for the pad and the frame walk
+  see the same pad; the square plates now draw all of each target.
+- **Furniture** (ADR 0043 rule 9, amended): the pad's rules use the board's blues, its ink and its cream (the bar's own), and greys and
+  white; none of the roles' colours (`pad.test.ts` reads the styles).

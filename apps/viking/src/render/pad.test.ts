@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import type { Action } from "@larshansen/pixelkit/input";
-import { CATCH, DEAD, DEEP, HOLD, PAD_WORDS, SLACK, createThumbs, noteFor, padLayout, wireThumbs, type Control, type Insets, type Rect } from "./pad";
+import { strings } from "../game/i18n";
+import { SHIELD_WORDS } from "../game/shield";
+import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, createThumbs, noteFor, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
 
 // The touch pad in the hand (order 21, ADR 0043): buttons that fit thumbs, and that answer them.
 
@@ -565,18 +567,89 @@ describe("the help line on a touch screen", () => {
 });
 
 describe("the buttons are furniture", () => {
-  // ADR 0039: none of the roles' colours. The pad's own rules use greys and white only, see-through; and nothing on it
-  // moves by itself (reduced motion: no transition, no animation).
+  // ADR 0039: none of the roles' colours. Since order 87 (ADR 0069) the pad is drawn in the bar's and the cards' hand (ADR 0067): its
+  // rules use the board's night-blues, its ink and its cream (the bar's own, held off the roles there), and greys and white; nothing
+  // else. Nothing on it moves by itself (reduced motion: no transition, no animation).
+  const BOARD = ["#1d2030", "#3a3f58", "#0c0d14", "#14161f", "#2a2e43", "#fffcf6"];
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const rules = [...css.matchAll(/([^{}]*\.pad[^{}]*)\{([^}]*)\}/g)];
-  test("greys and white only", () => {
+  const hex = (h: string) => (h.length <= 4 ? [...h.slice(0, 3)].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  test("the board's blues, its ink and its cream, greys and white only; no transition", () => {
     expect(rules.length).toBeGreaterThan(5);
+    let board = 0;
     for (const [, sel, body] of rules) {
       for (const m of body.matchAll(/rgba?\(([^)]+)\)|#([0-9a-f]{3,8})\b/gi)) {
-        const [r, g, b] = m[1] ? m[1].split(",").map(Number) : m[2].length <= 4 ? [...m[2].slice(0, 3)].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((i) => parseInt(m[2].slice(i, i + 2), 16));
-        expect(Math.max(r, g, b) - Math.min(r, g, b), `${sel.trim()}: ${m[0]}`).toBeLessThanOrEqual(8);
+        const [r, g, b] = m[1] ? m[1].split(",").map(Number) : hex(m[2]);
+        const grey = Math.max(r, g, b) - Math.min(r, g, b) <= 8;
+        const ours = BOARD.some((h) => hex(h.slice(1)).every((v, i) => Math.abs(v - [r, g, b][i]) <= 2));
+        if (ours && !grey) board++;
+        expect(grey || ours, `${sel.trim()}: ${m[0]}`).toBe(true);
       }
       expect(body, sel).not.toMatch(/transition|animation/);
     }
+    // The board's blue is there (a test that found none would hold nothing).
+    expect(board).toBeGreaterThan(3);
+  });
+});
+
+describe("the pad in the game's own hand (order 87, #284)", () => {
+  const RATIOS = [1, 2, 2.625, 3];
+  const PHONES: [number, number][] = [
+    [390, 844],
+    [360, 800],
+    [412, 915],
+    [844, 390],
+    [800, 360],
+    [915, 412],
+    [360, 640],
+    [667, 375]
+  ];
+  /** Each button's words, both languages: the jump's, the dash's, and the slot's four (Go in, Sit, Shield, Duck). */
+  const WORDS: Record<"jump" | "dash" | "shield", string[]> = { jump: [], dash: [], shield: [] };
+  for (const lang of ["nb", "en"] as const) {
+    const t = strings(lang);
+    WORDS.jump.push(t.jump);
+    WORDS.dash.push(t.dash);
+    WORDS.shield.push(t.enter, t.sitButton, SHIELD_WORDS[lang].shield, SHIELD_WORDS[lang].duck);
+  }
+
+  test("every word on the pad, in both languages, has its letters drawn in pixels", () => {
+    expect(WORDS.shield).toContain("Sett deg");
+    for (const ws of Object.values(WORDS)) for (const w of ws) for (const ch of w.toUpperCase()) expect(LETTERS[ch], `${w}: ${ch}`).toBeDefined();
+  });
+
+  test("each fits its button on every phone at every pixel ratio, three CSS px a cell where it can, in whole device pixels", () => {
+    const sizes = new Map<string, number>();
+    for (const [w, h] of PHONES)
+      for (const dpr of RATIOS) {
+        const slots = padLayout(w, h, NONE);
+        const P = whole(2, dpr);
+        expect(Math.abs(P * dpr - Math.round(P * dpr))).toBeLessThan(1e-9);
+        for (const c of ["jump", "dash", "shield"] as const)
+          for (const word of WORDS[c]) {
+            const fit = wordFit(word, slots[c].w - 2 * P, slots[c].h - 2 * P, P, dpr);
+            expect(fit, `${word} on the ${c} at ${w} x ${h} @${dpr}`).not.toBeNull();
+            expect(Math.abs(fit!.cell * dpr - Math.round(fit!.cell * dpr))).toBeLessThan(1e-9);
+            sizes.set(`${c} ${word}`, Math.round(fit!.cell));
+          }
+      }
+    // The jump and the dash at three CSS px a cell everywhere; the slot's longer words at two.
+    for (const w of [...WORDS.jump, ...WORDS.dash]) expect([...sizes].filter(([k]) => k.endsWith(` ${w}`)).every(([, v]) => v === 3), w).toBe(true);
+  });
+
+  test("a word's cells: capitals five rows high, a column between letters, broken at its space into two centred lines", () => {
+    const hopp = wordCells("Hopp", 1);
+    expect(hopp.length).toBe(5);
+    expect(hopp[0].length).toBe(4 * 3 + 3);
+    expect(hopp.every((r) => r.length === hopp[0].length)).toBe(true);
+    // Å's ring rises two rows over the line.
+    const ga = wordCells("Gå inn", 1);
+    expect(ga.length).toBe(7);
+    expect(ga[0].replace(/\./g, "")).toBe("#");
+    const two = wordCells("Sett deg", 2);
+    expect(two.length).toBe(5 + 1 + 5);
+    expect(two[5]).toMatch(/^\.+$/);
+    // "DEG" centred under "SETT".
+    expect(two[6].indexOf("#")).toBeGreaterThan(0);
   });
 });
