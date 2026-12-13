@@ -164,6 +164,8 @@ function cardVisits(s: string, safe: Visit["safe"], lang: string, want: (n: stri
     ["over", `/viking/?debug&told&touch&steps=400&level=langkaia&sky=day&hearts=1&lives=1&x=700&y=200&keys=r300${s}#langkaia`],
     ["loading", `/viking/?debug&told&touch&cleared=langkaia&fetch=hang${s}#akershus`],
     ["failed", `/viking/?debug&told&touch&cleared=langkaia&fetch=fail${s}#akershus`],
+    // Order 85: the pause's card, its four buttons (upright a column).
+    ["paused", `/viking/?debug&told&touch&level=langkaia&sky=day&steps=90&paused${s}#langkaia`],
     ["maze-levels", `/viking/?debug&told&touch&level=3&steps=30&levels&records=demo${s}#jernhaugen`, true],
     ["maze-done", `/viking/?debug&told&touch&level=1&steps=4000&bot=keys${s}#jernhaugen`],
     ["own-levels", `/?debug&touch&level=3&steps=30&levels&records=demo${s}`, true],
@@ -198,6 +200,7 @@ function targetVisits(s: string, safe: Visit["safe"], lang: string, want: (n: st
     ["card-encore", `/viking/?debug&told&touch&card&level=encore&cleared=all&steps=30${s}#encore`],
     ["card-over", `/viking/?debug&told&touch&steps=400&level=langkaia&sky=day&hearts=1&lives=1&x=700&y=200&keys=r300${s}#langkaia`],
     ["card-failed", `/viking/?debug&told&touch&cleared=langkaia&fetch=fail${s}#akershus`],
+    ["card-paused", `/viking/?debug&told&touch&level=langkaia&sky=day&steps=90&paused${s}#langkaia`],
     ...[1, 2, 3, 4, 5, 6, 7].map((n): [string, string, boolean?] => [`own${n}`, `/?debug&touch&level=${n}&steps=30${s}`, n === 1]),
     ["own-returning", `/?debug&touch&level=5&steps=30&records=all${s}`],
     ["own-levels", `/?debug&touch&level=3&steps=30&levels&records=demo${s}`, true],

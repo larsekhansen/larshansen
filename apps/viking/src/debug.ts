@@ -323,7 +323,8 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
       (e) => (help.textContent = `on: ${e}`)
     );
   if (params.has("where")) where(params.get("where") ?? "");
-  if (params.has("card")) (card(), staged.push("card"));
+  // The frame after it (order 85): the bar as over a card, unfolded, where without it the staged card stood under the bar in play.
+  if (params.has("card")) (card(), staged.push("card"), frame());
   // `?debug&note=pole|shield|sledge` and `?debug&say=<key>` (order 33): words that come only at a moment the harness cannot reach
   // (the pole is given under Holmenkollen's card; the encore's bite needs two hits first), shown as the page shows them.
   const noted = params.has("note") ? note(params.get("note") ?? "", help).then(() => (staged.push(`note:${params.get("note")}`), frame()), (e) => (help.textContent = `note: ${e}`)) : undefined;

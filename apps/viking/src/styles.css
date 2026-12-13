@@ -123,7 +123,7 @@ body {
 }
 
 /* With sixteen of the larger slots the bar's one row has no room for the best time below 1400 px: it is on the card. Since order 85
-   with ten too (the larger hearts; at 1280 x 800 with the best time and gold the sound already stood 6 px off the bar's edge). */
+   with ten too (the larger hearts; at 1280 x 800 with the best time and gold the sound already stood about 5 px past the screen's edge). */
 @media (max-width: 1399px) {
   .run .clock small {
     display: none;
@@ -1532,6 +1532,15 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
      the kit's list in the page, which the game reads, never leaves it. To undo, take this out. */
   body.touch.on-map:not(:has(.card.story)) .me,
   body.touch.on-map:not(:has(.card.story)) .apps {
+    display: none;
+  }
+
+  /* Over a level's card on a phone (its end, Game over, a broken step, the loading board), upright as on its side: the runes, then the
+     lives, the gold and the sound, as on the map. The card says the time and the skilling. With the larger hearts and counts the run's
+     row had no room for all of them at 360 px: the sound took a row of its own, 30 px more. */
+  body.touch:not(.playing) .clock,
+  body.touch:not(.playing) .hearts,
+  body.touch:not(.playing) .coins {
     display: none;
   }
 
