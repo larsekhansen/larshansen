@@ -21,7 +21,10 @@ import { dot, lamp, painted, pool, prop, railing as rail, sculpt, silhouette, to
 import { woodenHouse } from "../alive/building";
 import { drawFar, farPiece, type Brush } from "../alive/far";
 import { BLACKBIRD, answers, drawAnswers, flock, plant, tufts } from "../alive/answers";
-import { quiet } from "../alive/ramp";
+import { quiet, rampOf } from "../alive/ramp";
+import { crown as clumps } from "../alive/crown";
+import { LEAVES } from "../alive/craft";
+import { stamp } from "@larshansen/pixelkit/kept";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
 const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
@@ -442,6 +445,8 @@ function midOaks() {
   }
 }
 
+/** The park's birches' leaves (order 88, ADR 0070): five tones that turn round the hill's grass. */
+const PARK_BIRCH = rampOf(HILL.grass, 2, 2, 6, LEAVES);
 /** Nearer: birches and lamp posts along the park's paths. */
 function nearPark() {
   for (const far of [true, false]) for (let i = 0; i < 50; i++) {
@@ -461,7 +466,12 @@ function nearPark() {
     }
     box(x, foot - 34, 2, 34, mix(P.wool, HILL.ridge, 0.25));
     for (let y = foot - 30; y < foot; y += 6) box(x, y, 1, 1, mix(INK, HILL.ridge, 0.3));
-    for (let yy = -8; yy <= 8; yy++) box(x + 1 - Math.floor(7 * Math.sqrt(1 - (yy * yy) / 64)), foot - 44 + yy, Math.floor(7 * Math.sqrt(1 - (yy * yy) / 64)) * 2, 1, mix(yy < -3 ? HILL.oakLight : HILL.grass, HILL.ridge, 0.25));
+    // Order 88 (ADR 0070): the birch's crown in clumps lit on their upper left (`alive/crown.ts`), drawn once and copied (it was a disc).
+    stamp(`ek-birch ${i % 6}`, x - 6, foot - 52 - view.camY, 14, 17, () => {
+      const leaf = PARK_BIRCH.map((c) => mix(c, HILL.ridge, 0.25));
+      const g = clumps(14, 17, (i % 6) * 3 + 1, { clump: 0.8, open: 0.3 });
+      for (let yy = 0; yy < 17; yy++) for (let xx = 0; xx < 14; xx++) if (g[yy * 14 + xx] >= 0) R(xx, yy, 1, 1, leaf[g[yy * 14 + xx]]);
+    });
   }
 }
 

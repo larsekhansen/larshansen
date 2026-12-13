@@ -3,10 +3,10 @@ import type { CarrierDef, Path } from "@larshansen/pixelkit/carrier";
 import { carrierAt } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { deckEverywhere, deckGround, deckTops, type Deck } from "@larshansen/pixelkit/deck";
-import { seen } from "@larshansen/pixelkit/kept";
+import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { drawOar, oarBank, type Oar } from "@larshansen/pixelkit/oars";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
-import { BRICK, ENEMY, GLASS, INK, LAND, METAL, PAINT, PALETTE, PLANTS, ROOF, STONE, WHITE } from "@larshansen/pixelkit/palette";
+import { BRICK, ENEMY, GLASS, INK, LAND, METAL, PAINT, PALETTE, ROOF, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import { SINK, padState, padY, padsEverywhere, padsGround, stepPads, type PadState, type SinkPad } from "@larshansen/pixelkit/sink";
 import * as M from "@larshansen/pixelkit/swatches/museum";
@@ -26,6 +26,8 @@ import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, View } from "./types";
 import { FIELDFARE, answers, drawAnswers, flock, ropes } from "../alive/answers";
 import { quiet } from "../alive/ramp";
+import { crown } from "../alive/crown";
+import { ALDER } from "../alive/craft";
 
 // Level 11, rune V: Bygdøy, the museum peninsula, by day. The first level of line 2, and a warm-up for
 // a returning player. Its one idea is ground that rocks and drifts and goes under: the polar ship's
@@ -341,11 +343,17 @@ function woods(t: number) {
     if (x < -30 || x > view.w + 30) continue;
     const h = 20 + ((i * 29) % 18);
     const r = 9 + ((i * 7) % 5);
-    box(x, foot - h, 2, h, mix(P.woodDark, LAND.forest, 0.3));
-    for (let yy = -r; yy <= r; yy++) {
-      const half = Math.floor(r * Math.sqrt(1 - (yy * yy) / (r * r)) * 1.2);
-      box(x + 1 - half, foot - h - r + 4 + yy, half * 2, 1, mix(yy < -r / 3 ? PLANTS.leavesShine : yy > r / 2 ? PLANTS.hedgeDark : PLANTS.leaves, LAND.farHills, 0.18));
-    }
+    // Order 88 (ADR 0070): its crown in clumps of leaves lit on their upper left (`alive/crown.ts`), in a ramp that turns, the tree
+    // drawn once and copied (it was a disc in three bands, some forty rectangles a frame).
+    const half = Math.floor(r * 1.2);
+    const x0 = x + 1 - half;
+    const top = foot - h - 2 * r + 4;
+    stamp(`by-wood ${i}`, x0, top - view.camY, 2 * half, foot - top, () => {
+      R(half - 1, foot - h - top, 2, h, mix(P.woodDark, LAND.forest, 0.3));
+      const leaf = ALDER.map((c) => mix(c, LAND.farHills, 0.18));
+      const g = crown(2 * half, 2 * r + 1, i * 5 + 2);
+      for (let yy = 0; yy <= 2 * r; yy++) for (let xx = 0; xx < 2 * half; xx++) if (g[yy * 2 * half + xx] >= 0) R(xx, yy, 1, 1, leaf[g[yy * 2 * half + xx]]);
+    });
     // The stave church of the folk museum, once, above the trees: its dark roofs in tiers and dragon heads.
     if (i === 28) stave(x + 20, foot - 30);
   }

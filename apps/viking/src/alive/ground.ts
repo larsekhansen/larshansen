@@ -742,6 +742,12 @@ function draw(p: Piece, x: number, y: number) {
   ctx().drawImage(p.sheet!, p.sx!, p.sy!, W, p.h, Math.round(x) - view.camX, Math.round(y) - LIFT - view.camY, W, p.h);
 }
 
+/** A piece made by `custom` (no lift above it), its top left at world (x, y), copied from the sheets as a tile is (order 88: the water's
+ *  top, drawn a tile at a time). */
+export function drawFlat(p: Piece, x: number, y: number) {
+  draw(p, x, y + LIFT);
+}
+
 /** The piece of `g` for a tile with edges `m` (bits), a variant from its place, at a depth (0 to 3) under its top. */
 export function piece(given: Grain, c: number, r: number, m: number, depth = 0): Piece {
   const g = toned(given);
