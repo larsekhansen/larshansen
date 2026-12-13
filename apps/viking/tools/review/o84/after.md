@@ -224,5 +224,5 @@ tall sky over a street.
 shows them (7cd8b73); the scale, the camera's lead, the threats kept in view, the day rim (4ddd5a2); the encore's glitter and the pad's sides on its side (105859c); the
 pad's room for him and the boss both (9eb813e, mending a frame test 105859c left failing); the docs, `before.md`, `aspects.md`, the
 walk's counts and perf.ts's `--phone` (eab3f7d); the upright frame's hold at the new scale (0b70c08); this page and for-lars's day
-skies (the last). `git log --oneline origin/main..upright`. Nothing of mine is left running: the preview servers on 5184 and 5185 and
+skies (f738f81); a line of ADR 0066 and this note (the last two). `git log --oneline origin/main..upright`. Nothing of mine is left running: the preview servers on 5184 and 5185 and
 the front page's on 5186 stopped by their PIDs, no headless Firefox, no `/tmp/tmp-*.xpi` (eight from the perf runs removed).
