@@ -121,7 +121,27 @@ tint). Both taken out.
 
 ## 4. Pictures
 
-(Filled in with the pictures.)
+Under `~/.cache/claude-scratch-larshansen/o86/`: `shots/before/` (origin/main's build) and `shots/after/` (the branch's), each with
+`iphone/` (upright, 390 x 844 at 3) and `android-side/` (on its side), 43 a phone: every level's start and middle, and three frames a
+second apart (steps 600, 660, 720) at Langkaia, Holmenkollen and Østensjøvannet. The contact sheets and crops are in `sheets/`. Every
+pair was looked at; what was seen is in part 1 and part 7.
+
+The first five, for Lars:
+
+1. `sheets/upright-middle.png`: every level upright in its middle, before over after (the band on its near bank, the tall skies).
+2. `sheets/moves-in-a-second.png`: what changes in one second at Langkaia, Holmenkollen and Østensjøvannet on its side, in magenta,
+   before beside after (the mist, the smoke and the motes are the new marks; the clouds and the water moved before).
+3. `sheets/strip.png`: each level's sky, far view, street and light before and after (the far row is #255).
+4. `sheets/close-ostensjovannet.png`: the upright view at the lake, before beside after (the band's bank, the sky's added clouds).
+5. `sheets/side-middle.png`: every level on its side in its middle, before beside after (little should differ: the air is sparse).
+
+Also: `sheets/upright-start.png`, `sheets/side-start.png`, `sheets/frames-<level>-{before,after}.png` (the three frames a second
+apart, upright), `sheets/close-akershus-side.png` (the lilac far light under the gold sky).
+
+The share of the picture that changes from one second to the next (pixels moving more than a little, under the bar), before and
+after: on its side Langkaia 1.8 % and 2.6 % to 1.9 and 2.7, Holmenkollen 0.5 and 0.5 to 0.8 and 0.8, Østensjøvannet 1.7 and 1.8 to
+2.0 and 2.0; upright Langkaia 0.9 and 1.1 to 1.0 and 1.2, Holmenkollen 0.7 and 0.7 to 0.7 and 1.0, Østensjøvannet 0.9 and 1.0 to 1.4
+and 1.1. The air adds a few tenths of a per cent of the picture a second: never still, and by this count not busy.
 
 ## 5. What only a person can judge
 
@@ -147,7 +167,35 @@ tint). Both taken out.
 
 ## 7. Departures, doubts, found and not fixed
 
-(Filled in at the end.)
+Departures:
+- The band upright no longer stands at the view's foot but at 82 % of its height on a near bank (`alive/band.ts`); 0063 §1 amended
+  by 0068 §2. The bank runs on under the pad's buttons as a darkening; the band's pieces are still clipped round them.
+- Every other house and every cabin in the mid-ground now has a chimney (`chimneyOf`, `alive/midground.ts`), so the mid-ground
+  changes in every level with houses, smoke or not (order 51's walk frames change there).
+- The far views' own light is a far light per level (`farLight`, `render/haze.ts` `farAirOf`), not more haze: more haze at Akershus
+  and Rådhuset brought their greens within 9 of a coin's copper under the evening's tint (`warning.test.ts`), and was taken out.
+- The far air (0.3) and the air behind the lane (0.85) are drawn in passes that already ran (the mid-ground's canvas and the street
+  pass, at their own speeds), so the far air takes the mid-ground's haze, not a haze of its own.
+- Rådhuset's rain motes fall with the kit's own rain (`packages/pixelkit/src/sky.ts`): two rains, at two depths.
+
+Doubts:
+- Every measure of the upright frame is a model: the band's distance (`depthnums.ts`: 235 x 508, him two thirds down), the empty sky
+  (`skyshare86.py`, the sky capped at 55 % of the view), the pops (`depthnums.ts`, steps of 6 px). None was measured on a phone.
+- The upright test's model (`render/uprightframe.ts`) washed the far layers toward the level's air, not its far light, until the last
+  code commit; it does now, as the page does (part 8).
+- Østensjøvannet's middle upright: the band's bank shows a piece's dark shape standing on it, low (`sheets/close-ostensjovannet.png`);
+  it reads as near ground to me, but it is the first thing under the pad a person sees.
+- Whether one second's change of 1 to 3 % of the picture reads as alive or as nothing on a phone: counted in three levels only.
+
+Found and not fixed:
+- The kit's snowfall falls over the read zone in Holmenkollen and Gamle Oslo (`packages/pixelkit/src/sky.ts`): the near motes keep
+  off it there, the kit's snow does not; making the kit's snow keep off would be opt-in work in the kit.
+- The sheep's seeds bunch too (`game/sheep.ts`, `seeded(101 + i * 37)`): a rule, so hashing it would change the run files; left.
+- Akershus keeps 11 pops of 5016 piece-frames where the street steps up the fortress (`midPlaced` in `alive/midground.ts`).
+- Gamlebyen's night sky upright is as plain as before (16 %): the near clouds are not drawn at night and a grey cover made it plainer
+  (`levels/gamlebyen.ts`, `skyBand`).
+- Three single streams are left unhashed, where only their first number is biased (`starSheet` and `flakeSheet` in
+  `alive/upright.ts`, `seeded(53)` in `render/backdrop.ts`).
 
 ## 8. The branch
 
