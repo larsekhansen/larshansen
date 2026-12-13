@@ -2052,6 +2052,8 @@ export const SLOTTET: LevelDef = {
     midground: { kinds: ["tree", "house", "tree", "block", "birch"], seed: 53 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the park's railings, benches and long grass.
     band: { kinds: ["railing", "grass", "bench", "grass"], seed: 24 },
+    // Order 86 (`alive/air.ts`): pigeons over the park, blossom drifting on 17 May.
+    air: { far: ["pigeons"], back: "petals", near: "petals", seed: 24, wind: 0.2 },
     // The bass drums in the parade, the kit's (order 42: the first script steps them and leaves their drawing here).
     drum: (_i, l, firedAt, v) => drawDrum(l, v.t, firedAt),
     // Far off over the city, a few birds where the sky was empty (order 24, ADR 0039's scenery: quiet, small, never near the lane).

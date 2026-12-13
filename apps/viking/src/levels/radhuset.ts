@@ -1203,6 +1203,8 @@ export const RADHUSET: LevelDef = {
     midground: { kinds: ["block", "house", "ship", "tree", "house"], seed: 52 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the quay's bollards and railing, rocks at its edge.
     band: { kinds: ["bollard", "railing", "rock", "post"], seed: 23 },
+    // Order 86 (`alive/air.ts`): rain veiling the far shore, gulls over the quay, rain falling behind and in front.
+    air: { far: ["mist"], mid: ["gulls"], back: "rain", near: "rain", seed: 23, wind: 0.35 },
     far: (v) => drawOsloHills(v.sky, WATER, up()),
     mid(v) {
       drawFjord(v.t, WATER, up());

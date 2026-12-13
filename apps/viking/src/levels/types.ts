@@ -22,6 +22,7 @@ import type { Play, PlayIntent } from "../game/play";
 import type { Standing } from "../render/stand";
 import type { Band } from "../alive/band";
 import type { Midground } from "../alive/midground";
+import type { Air } from "../alive/air";
 
 // What a level is, as data: its map and legend, the things in it, its words, and how it is drawn.
 // One runner (game/play.ts for the rules, main.ts and render/ for the page) plays any of them.
@@ -180,6 +181,8 @@ export interface Art {
   band?: Band;
   /** The mid-ground between the near layer and the street, at 0.6 of the camera's speed (order 81, `alive/midground.ts`). */
   midground?: Midground;
+  /** The air that moves (order 86, `alive/air.ts`): what drifts far, in the mid-ground, behind the lane and in front of it. */
+  air?: Air;
 }
 
 /**

@@ -1009,6 +1009,8 @@ export const HOLMENKOLLEN: LevelDef = {
     midground: { kinds: ["spruce", "cabin", "spruce", "birch", "spruce"], seed: 54, snow: true },
     // The near band along the foot of the view (order 81, `alive/band.ts`): snow-laden spruce boughs, stumps and banks of snow.
     band: { kinds: ["branch", "stump", "snowbank", "branch"], seed: 25, snow: true },
+    // Order 86 (`alive/air.ts`): cloud drifting over the far hills, the cabins smoking; the snow falls in front already.
+    air: { far: ["mist"], mid: ["smoke"], seed: 25, wind: 0.1 },
     far: () => farCity(),
     mid: (v) => ridges(v.t),
     near: () => nearSpruces(),

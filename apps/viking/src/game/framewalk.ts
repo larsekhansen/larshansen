@@ -20,6 +20,8 @@ import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross,
 import { widest } from "../render/widest";
 import { clearOfHim, panelPlaces, placePanel, roomOf, type Kept, type Screen } from "../render/talk";
 import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, type Band } from "../alive/band";
+import { LANGKAIA_AIR, nearMotes, type Air } from "../alive/air";
+import { view } from "@larshansen/pixelkit/paint";
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 import { createZone, frameArena, type Zone } from "../alive/arena";
@@ -386,6 +388,42 @@ function bandFaults(s: Shot, p: Play, band: Band): string[] {
 }
 
 /**
+ * Order 86 (ADR 0068): the motes in front of the lane at this screen, as the page places them (`nearMotes` in `alive/air.ts`), against
+ * what they keep off, stated here again on their own: him and the stretch he reads (from a tile behind him to six ahead, three tiles over
+ * his head to two under his feet), every enemy still up (with four pixels round it and fourteen over it for its tell), everything thrown,
+ * every pickup still there. `bare`: the motes as they would be placed with nothing kept off (a planted fault: the check must find them).
+ */
+export function airFaults(s: Shot, p: Play, air: Air, bare = false): string[] {
+  const v = s.view;
+  const cam = s.cam!;
+  const was = { ...view };
+  Object.assign(view, { w: v.w, h: v.h, camX: cam.x, camXf: cam.x, camY: cam.y, camYf: cam.y, reduced: false });
+  try {
+    const list = nearMotes(air, p, "day", "#ffffff", [], bare);
+    const b = p.body;
+    const ahead = 6 * TILE;
+    const x0 = b.facing >= 0 ? b.x - TILE : b.x - ahead;
+    const boxes: [string, { x: number; y: number; w: number; h: number }][] = [["the stretch he reads", { x: x0, y: b.y - 3 * TILE, w: TILE + ahead + PLAYER.w, h: 5 * TILE + PLAYER.h }]];
+    for (const e of p.enemies) if (e.alive) boxes.push(["an enemy", { x: e.x - 4, y: e.y - 14, w: e.w + 8, h: e.h + 18 }]);
+    for (const t of p.shots) boxes.push(["a thrown thing", { x: t.x - 4, y: t.y - 4, w: 8, h: 8 }]);
+    for (const k of p.skilling) if (k.at === null) boxes.push(["a skilling", k.box]);
+    if (p.rune && p.runeAt === null) boxes.push(["the rune", p.rune]);
+    if (p.bracteate && p.bracteateAt === null) boxes.push(["the bracteate", p.bracteate]);
+    if (p.cheese && p.cheese.at === null) boxes.push(["the cheese", p.cheese.box]);
+    const out: string[] = [];
+    for (const q of list)
+      for (const [what, k] of boxes) {
+        const x = k.x - cam.x;
+        const y = k.y - cam.y;
+        if (q.x < x + k.w && q.x + q.w > x && q.y < y + k.h && q.y + q.h > y) out.push(`a mote over ${what} (at ${Math.round(k.x)}, ${Math.round(k.y)})`);
+      }
+    return out;
+  } finally {
+    Object.assign(view, was);
+  }
+}
+
+/**
  * Order 81 (ADR 0063): how far the view stands above where it rests for him on the street, as the page has it (`rise` in feel's file):
  * the camera against where the same camera puts him standing on the street's line (`alive/rise.ts`), with room for the buttons.
  */
@@ -504,6 +542,8 @@ export interface Walked {
   lifts: string[];
   /** Where the near band (order 81) lay over something he must read, or over its room. */
   band: string[];
+  /** Where a mote of the air in front of the lane (order 86) lay over him, the stretch he reads, or something he must read. */
+  air: string[];
   /** Where a layer's share of the vertical (order 81) opened a hole the view had not had, at the camera's highest and lowest. */
   gaps: string[];
   /** The camera's highest and lowest, and how far it rose over the street at most, at those screens (for the record). */
@@ -560,6 +600,9 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const band = snappy ? undefined : def.art.band ?? (id === "langkaia" ? LANGKAIA_BAND : undefined);
   const extremes = new Map<string, { s: Shot; high: Camera; low: Camera; most: Camera }>();
   const bands: string[] = [];
+  // The air in front of the lane (order 86), on the classic walk.
+  const air = snappy ? undefined : def.art.air ?? (id === "langkaia" ? LANGKAIA_AIR : undefined);
+  const airs: string[] = [];
   // ADR 0008's promise on the three phones upright (order 84), with the page's body.
   const watches: Watch[] = snappy ? PROMISE_PHONES.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } })) : [];
   const fair: string[] = [];
@@ -585,6 +628,7 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
         if (Math.abs(c.rise) > Math.abs(e.most.rise)) e.most = c;
         extremes.set(s.name, e);
       }
+      if (air?.near && n % 3 === 0 && airs.length < 8) for (const f of airFaults(s, p, air)) if (airs.length < 8 && !airs.some((b) => b.endsWith(f))) airs.push(`${s.name}, step ${n}: ${f}`);
       if (banded && bands.length < 8) {
         const key = `${s.cam!.x} ${s.cam!.y} ${s.view.w} ${s.view.h}`;
         let found = met.get(key);
@@ -666,7 +710,7 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
     }
   }
   const margins = watches.map((w) => `${w.s.name} (${w.s.view.w} across): the least lead of what came near him ${w.least.near[0]} steps (${w.least.near[1] || "none"}); of a throw ${w.least.throw[0]} (${w.least.throw[1] || "none"})${w.start.length ? `; in view from the start: ${w.start.join("; ")}` : ""}`);
-  return { id, ended: id === "encore" ? p.run.state === "done" : p.runeAt !== null, bad, words: [...words], trees, talk, lifts, band: bands, gaps, depth, fair, margins };
+  return { id, ended: id === "encore" ? p.run.state === "done" : p.runeAt !== null, bad, words: [...words], trees, talk, lifts, band: bands, air: airs, gaps, depth, fair, margins };
 }
 
 /**

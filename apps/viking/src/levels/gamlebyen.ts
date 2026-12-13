@@ -1918,6 +1918,8 @@ export const GAMLEBYEN: LevelDef = {
     midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the churchyard's stones and grave rails, its grass.
     band: { kinds: ["headstone", "graverail", "grass", "headstone"], seed: 35 },
+    // Order 86 (`alive/air.ts`): mist over the ruins, bats and chimney smoke, moths.
+    air: { far: ["mist"], mid: ["bats", "smoke"], back: "moths", near: "moths", seed: 36, wind: 0.05 },
     far: (v) => far(v),
     mid: () => mid(),
     near: () => near(),

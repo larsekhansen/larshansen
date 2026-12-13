@@ -45,6 +45,7 @@ import "../alive/props";
 import { drawFore } from "../alive/fore";
 import { LANGKAIA_BAND, drawBand } from "../alive/band";
 import { LANGKAIA_MID, MID, drawMidground, midHaze } from "../alive/midground";
+import { LANGKAIA_AIR, drawAirBack, drawAirFar, drawAirMid, drawAirNear, type Air } from "../alive/air";
 import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
 import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
@@ -484,6 +485,9 @@ function plates(bar: number) {
 const stood = { key: "", at: -1 };
 /** A rectangle by its edges. */
 const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
+
+/** A level's moving air (order 86, `alive/air.ts`): its own, Langkaia's from here (the first script's level, ADR 0053). */
+const airIn = (def: LevelDef): Air | undefined => def.art.air ?? (def.id === "langkaia" ? LANGKAIA_AIR : undefined);
 
 export function createFeel(host: Host) {
   const voice = (name: VoiceName) => host.sfx.voice(VOICES[name], VARIED.has(name));
@@ -1204,10 +1208,16 @@ export function createFeel(host: Host) {
     /** The mid-ground's haze in a level (order 81): between its near layer's and the street's. */
     midHaze: (def: LevelDef) => midHaze(hazeOf(def)[2]),
 
-    /** The mid-ground (order 81, `alive/midground.ts`), on its own canvas at 0.6 of the camera's speed, in its pass. */
-    midground(def: LevelDef, map: TileMap) {
+    /**
+     * The mid-ground (order 81, `alive/midground.ts`), on its own canvas at 0.6 of the camera's speed, in its pass; and the air that moves
+     * (order 86, `alive/air.ts`): the far air before its row, the mid air after it.
+     */
+    midground(def: LevelDef, p: Play, phase: Phase) {
       const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
-      if (m) drawMidground(def, m, map, def.art.ground(0).top);
+      const air = airIn(def);
+      if (air) drawAirFar(def, air, p.map, p.t, airOf(def, phase));
+      if (m) drawMidground(def, m, p.map, def.art.ground(0).top);
+      if (air) drawAirMid(def, air, m, p.map, p.t, airOf(def, phase));
     },
 
     /**
@@ -1217,11 +1227,17 @@ export function createFeel(host: Host) {
      */
     band(g: CanvasRenderingContext2D, def: LevelDef, play: Play, phase: Phase, feet: number, rise: number, pad: readonly Rect[]) {
       const band = def.art.band ?? (def.id === "langkaia" ? LANGKAIA_BAND : undefined);
-      if (!band) return;
       // In art pixels, as the pad's room counts them (`roomy` in `game/frame.ts`), with two to spare round each.
       const k = view.dpr / view.k;
       const keep = pad.map((r) => ({ x: Math.floor(r.x * k) - 2, y: Math.floor(r.y * k) - 2, w: Math.ceil(r.w * k) + 4, h: Math.ceil(r.h * k) + 4 }));
-      drawBand(g, def.id, band, play.map, play, airOf(def, phase), feet, rise, keep);
+      if (band) drawBand(g, def.id, band, play.map, play, airOf(def, phase), feet, rise, keep);
+      // A few motes in front of the lane (order 86, `alive/air.ts`), on the band's canvas, off everything he must read.
+      const air = airIn(def);
+      if (!air?.near) return;
+      const prev = ctx();
+      setTarget(g);
+      drawAirNear(air, play, phase, airOf(def, phase), keep);
+      setTarget(prev);
     },
 
     /** The page's step count, for a frame drawn without a step (a stepped page's still frame). */
@@ -1230,9 +1246,12 @@ export function createFeel(host: Host) {
       moments.at(steps);
     },
 
-    /** Behind the lane: what the Neon Invaders left in this level (order 27, `alive/invasion.ts`). */
-    invasion(level: string, v: View) {
+    /** Behind the lane: what the Neon Invaders left in this level (order 27, `alive/invasion.ts`); the air's motes behind it (order 86). */
+    invasion(def: LevelDef, v: View) {
+      const level = def.id;
       invasion(level, v.t);
+      const air = airIn(def);
+      if (air) drawAirBack(air, v.t);
       // Langkaia's answers (order 55): the first script's level, so they live here, in feel's file.
       if (level === "langkaia") drawLangkaiaAnswers(v.t);
       // Upright, snow falling behind the lane wherever it snows (order 58: the kit's flakes were sparse over a tall view).

@@ -78,10 +78,13 @@ export function farPiece(key: string, w: number, h: number, paint: (b: Brush) =>
   return f;
 }
 
-/** A far piece in a far layer: its left at the layer's x, its foot on world y `foot`; one copy, its windows lit after dusk. */
-export function drawFar(f: Far, x: number, foot: number) {
+/**
+ * A far piece in a far layer: its left at the layer's x, its foot on world y `foot`; one copy, its windows lit after dusk. `above`: a
+ * world y under which no window is lit (order 86: a piece sinking behind the mid-ground's bank, clipped there, keeps its lit windows above it).
+ */
+export function drawFar(f: Far, x: number, foot: number, above = Infinity) {
   x = Math.round(x);
   if (x + f.w < 0 || x > view.w) return;
   drawProp(f.piece, x + view.camX, Math.round(foot) - f.h, f.w);
-  for (const p of f.panes) if (p.on) lit(x + p.x, Math.round(foot) - p.to, p.w, p.to - p.from + 1);
+  for (const p of f.panes) if (p.on && Math.round(foot) - p.from + 1 <= above) lit(x + p.x, Math.round(foot) - p.to, p.w, p.to - p.from + 1);
 }

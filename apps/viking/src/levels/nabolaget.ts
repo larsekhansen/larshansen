@@ -1462,6 +1462,8 @@ export const NABOLAGET: LevelDef = {
     midground: { kinds: ["house", "house", "block", "tree"], seed: 59, snow: true, walls: ["#c9a35a", "#a8584a", "#d8cbb0", "#7f9a8a", "#b9805a"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the street's railings and bollards under snow, banks of it.
     band: { kinds: ["railing", "bollard", "snowbank", "post"], seed: 30, snow: true },
+    // Order 86 (`alive/air.ts`): chimneys smoking far and near on the winter night; the snow falls in front already.
+    air: { far: ["smoke"], mid: ["smoke"], seed: 30, wind: 0.2 },
     far: () => farHills(),
     mid: (v) => midRoofs(v.t),
     near: () => nearTrees(),

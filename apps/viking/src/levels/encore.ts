@@ -833,6 +833,8 @@ export const ENCORE: LevelDef = {
     midground: { kinds: ["tent", "tree", "tent", "tree"], seed: 66 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the festival's crowd barriers, the park's grass and stones.
     band: { kinds: ["barrier", "grass", "rock", "barrier"], seed: 36 },
+    // Order 86 (`alive/air.ts`): the stage's smoke drifting over the water, dust in its lights (the glitter is its near air already).
+    air: { far: ["mist"], back: "dust", seed: 37, wind: 0.1 },
     far: (v) => far(v),
     mid: () => mid(),
     near: () => near(),

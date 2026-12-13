@@ -1219,6 +1219,8 @@ export const STORTINGET: LevelDef = {
     midground: { kinds: ["pillar"], seed: 57, gap: 90, walls: ["#d8cfb8"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the city's railings, bollards and benches.
     band: { kinds: ["railing", "bollard", "bench", "post"], seed: 28 },
+    // Order 86 (`alive/air.ts`): dust in the lamplight under the city.
+    air: { back: "dust", near: "dust", seed: 28, wind: 0.02 },
     far: () => farDark(),
     mid: () => farPlatforms(),
     near: () => nearColumns(),

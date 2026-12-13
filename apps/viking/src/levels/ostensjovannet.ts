@@ -948,6 +948,8 @@ export const OSTENSJOVANNET: LevelDef = {
     midground: { kinds: ["birch", "tree", "house", "birch", "spruce"], seed: 63 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): reeds at the lake, its grass and stones.
     band: { kinds: ["reeds", "reeds", "grass", "rock"], seed: 27 },
+    // Order 86 (`alive/air.ts`): mist over the lake, a chimney smoking, moths in the blue hour.
+    air: { far: ["mist"], mid: ["smoke"], back: "moths", near: "moths", seed: 34, wind: 0.05 },
     far: (v) => farShore(v),
     mid: () => bankTrees(0.2, FLOOR - 16, 110, 0.35),
     near: () => bankTrees(0.4, FLOOR - 6, 90, 0.12),
