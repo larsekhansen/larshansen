@@ -154,10 +154,11 @@ reach him, and an arrow at the edge tells of a
 thrower it cannot show. Nobody has seen it move.
 Hold the phone upright:
 
-1. Play the quay. Is he found at a glance, and is
-   a quarter larger worth a narrower view? Or
-   larger still? (undo 84, one line)
-https://larshansen.dev/viking/?debug&level=langkaia
+1. Play the quay, by day. Is he found at a
+   glance, and is a quarter larger worth a
+   narrower view? Or larger still? (undo 84,
+   one line)
+https://larshansen.dev/viking/?debug&level=langkaia&sky=day
 2. Run, then turn. The view leads him further at a
    run and turns over a third of a second. Calm,
    or does it swing? Near an enemy it leans to
@@ -170,7 +171,7 @@ https://larshansen.dev/viking/?debug&level=slottet&x=1760&rim=none
 https://larshansen.dev/viking/?debug&level=slottet&x=1760
 4. The encore: half the glitter, none near the
    stage floor. Is he found on the stage now?
-https://larshansen.dev/viking/?debug&level=encore&x=230
+https://larshansen.dev/viking/?debug&level=encore&x=230&sky=day
 
 ## The page
 
