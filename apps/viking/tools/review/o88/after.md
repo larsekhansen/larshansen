@@ -132,7 +132,7 @@ louder than the eye sees.
 - **The first script**: 58,544 to 58,810 bytes gzipped (+266; under 58,900): the two hooks (`LAP.top` in `render/tiles.ts`, the kit's
   `CLOUD.draw` in `sky.ts`), the written-out colours in Langkaia's file and the longship's. Feel's file 89,706 to 93,452 (+3,746: the
   ramps, the guard, the crowns, the water). Each level's file: Ekeberg +148, Vigelandsparken +129, Østensjøvannet +107, Bygdøy +85,
-  Akerselva +78, Nordmarka +57, Slottet +44, Gamle Oslo +33; the rest within 8 bytes either way (`work/chunks.txt`).
+  Akerselva +78, Nordmarka +57, Slottet +44, Gamle Oslo +33; the rest within 14 bytes either way (`work/chunks.txt`).
 - **Unchanged**: the front page's 28 pictures byte-identical (28 of 28); `apps/landing` untouched; every run file byte-identical to
   order 87's (classic, snappy, snappy on its own routes: 17 levels each, the sloppy player on seeds 201 to 260 at 2 and 4); the maze's
   runs and ghosts identical, order 87's ghosts replayed (7 of 7 end in the finish); `hear.ts --check` exit 0, none at -1 dBFS or over.
