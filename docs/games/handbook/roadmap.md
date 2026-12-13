@@ -10,14 +10,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 |---|---|
 | Date | 13 December 2026 |
 | Last live | Order 83, the moments, PR #263 (reviewed and merged on 13 December); before it orders 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 83, the moments, branch `moments` |
+| Built, waiting for review | Order 84, him on an upright phone, branch `upright` |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
 | Weekly allowance | About 10 % used when order 83 was reviewed on 13 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 84 is chosen from the aspect map's ranking after order 83 (`../aspects/README.md`).
+Order 84, him on an upright phone (`../orders/84-him-on-an-upright-phone.md`; the aspect map's V4 and P6: G38, G23, G24, G40, G39,
+#264, #265): built on branch `upright` (ADR 0066), waiting for the lead's review; not pushed.
 
 ## Next
 
@@ -33,6 +34,9 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   upright sky after dark (#243)); what they left is GitHub issues #245, #248 to #250 and #252 to #258, #250 and #258 for Lars's phone
 - Round D, the moments: order 83 (PR #263: a lost life seen (G46), each boss's arena framed (G25), its entrance staged with a held
   second, the sound falling away and its name on a plate (G57, G101)); what it left is GitHub issues #264 to #267, #267 for Lars's phone
+- Him on an upright phone (V4, P6): order 84 (branch `upright`: pictures as a phone takes them (#264), the upright view 216 wide and
+  everything a quarter larger (G23, G38), the camera's lead and what can reach him kept in view (G24), his rim by day upright, the
+  encore's glitter (G39), the plough off the pad on its side (#265)); what it leaves is in `o84/after.md`, most of it for Lars's phone
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

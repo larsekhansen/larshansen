@@ -2262,6 +2262,49 @@ Order 83 (`orders/83-the-moments.md`; ADR 0065; the aspect map's V6, P6, P4 and 
 - **Open**: whether a lost life feels like a beat or a delay, whether each boss feels like an event, and whether the framing ever loses
   him, need a person with a phone (`o83/after.md`).
 
+## Order 84: him on an upright phone
+
+Order 84 (`orders/84-him-on-an-upright-phone.md`; ADR 0066, amending 0019; the aspect map's V4 and P6: G23, G38, G24, G40, G39;
+issues #264 to #265 and #268 to #272; before and after in `apps/viking/tools/review/o84/`). Page-side only: the rules, the run files
+and the maze are as they were. What to know:
+- **Pictures as a phone shows them** (#264). `tools/shots.ts --phone=iphone|android|pixel` (each with `-side`, or `WxH@ratio`) takes a
+  picture at the phone's pixel ratio with a touch pointer; without it a picture is at a ratio of 1 and shows a third more of a level
+  across than a phone. The phones the tools stand for are in `handbook/resources.md`. `apps/viking/tools/links.ts` is at 3.
+- **The upright view is at least 216 art pixels wide** (`MIN_WIDTH` in `src/view.ts`, passed to the kit's `openPage`; it was 240).
+  The three phones step from `k` 4 to 5: 235, 217 and 218 across, him 23 to 27 CSS px tall. `view.ts` is in the first script and
+  imports nothing from `alive/` (it also holds `padSides`, the pad's width at each side in art px, for the arenas on its side).
+- **The camera's lead** (`alive/lead.ts`, called from feel's `framing` before the kit's `follow`; the kit's camera is untouched, so
+  the front page and the maze are as they were): the look ahead turns over 18 steps (`TURN_STEPS`), and grows with his speed,
+  smoothed over a quarter of a second (`SPEED_MS`): his speed times the kit's lag and 12 steps more (`AHEAD_STEPS`). While he rides
+  a carrier (`p.riding`: the sledge) the speed part is nought, as the carrier leads the camera itself. Then `threats`: anything that can reach him (`dangerOf`: a thrower that
+  would throw at him from where he is; a mover within a second of him at its speed and his full run if he faces it, calm ones too) is
+  kept wholly in view with him, asked for three tiles early (`EARLY`) and eased in over four more (`RAMP`), never with his middle
+  nearer the view's side than 8 px (`ROOM`). Not while an arena is framed (0065). The frame test's walk does the same
+  (`game/framewalk.ts`, `look`).
+- **The edge arrows** (order 23): `arrowFor` in `alive/lead.ts`. A thrower off the view at a height in it has its arrow while it
+  could throw at him within a second (its reach and a second of his run toward it, his speed as the lead smooths it). A flyer's rule is
+  as it was.
+- **Arenas on a narrow view** (`NARROW` in `alive/arena.ts`): under 240 across the room round him and the boss at the view's sides is
+  6 and 2 px. On its side `framedX` takes the pad's sides (`padSides`) and gives him and the boss room off the pad where the view has
+  it spare (#265).
+- **His rim by day upright** (`DAY_RIM`, `HIM_RIM` in `render/feel.ts`): the warm pale rim he has after dusk, drawn by day on an
+  upright view only. `?debug&rim=none|dark|warm` picks it (none was before). `render/palette.test.ts` keeps it apart from every role.
+- **The encore's glitter** (`levels/encore.ts`, `SPANGLES`): half as dense, and none within four tiles over the stage floor
+  (`CLEAR`); the swags as before.
+- **Tests**: `alive/lead.test.ts` (the turn, the lead at a run, the camera's change on a turn against the kit's, every kind of thing
+  that can reach him met at a full run on three views, a thrower at every tenth of its beat, and that without `threats` a riveter
+  throws from off screen); `game/frame.test.ts`, "what can reach him is seen a second first, upright on three phones (ADR 0008)":
+  every level's route on the three phones, with one place named (`SHORT`: Akershus's brazier after the cannon, 58 steps); with
+  `PLANT=blind` it must fail.
+- **Measures**: `promiseWalk` in `game/framewalk.ts` (each phone's least margin, faults, and the pad's and his place in the view);
+  `o84/bin/promise.ts` and `fight.ts` in the scratch folder.
+- **Undo in one line each**: the scale, `MIN_WIDTH = 240` in `src/view.ts`; the lead, the two lines `focus.x += leadOf(...)` and
+  `focus.facing = 0` in feel's `framing`; the threats kept in view, `threats(...)` there; a thrower's longer arrow, `arrowFor`'s
+  thrower line; the narrow arenas' room, `NARROW.below = 0`; his rim by day, `HIM_RIM.day = "none"`; the encore's band, `CLEAR = 0`.
+- **Open**: whether he is found at a glance on a phone, whether the camera's lean toward what can reach him reads as care or
+  fidgeting (his middle is within 16 art px of the view's side in 5 to 9 % of the steps along the routes, 0.1 % before), and whether
+  the encore reads as glamour with half its glitter, need a person with a phone (`o84/after.md`).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

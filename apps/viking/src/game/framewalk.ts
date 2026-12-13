@@ -674,22 +674,35 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
  * least margins on each phone (`[w, h, dpr]`, upright unless given otherwise), at a view at least `minWidth` wide and the camera leading as
  * `how` says. The suite asks `walkLevel`; this is for a before and an after side by side.
  */
-export async function promiseWalk(id: string, phones: [number, number, number][] = PROMISE_PHONES, minWidth = MIN_WIDTH, how: How = PAGE): Promise<{ fair: string[]; margins: string[] }> {
+export async function promiseWalk(id: string, phones: [number, number, number][] = PROMISE_PHONES, minWidth = MIN_WIDTH, how: How = PAGE): Promise<{ fair: string[]; margins: string[]; pad: string[] }> {
   const def = await loadLevel(id);
   const i0 = id === "encore" ? ORDER.length : ORDER.indexOf(id);
   const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy"), feel: SNAPPY });
   const pilot = autopilot(ROUTES.SNAPPY_OWN[id] ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
   const watches: Watch[] = phones.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE, minWidth), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } }));
   const fair: string[] = [];
+  const pad = watches.map(() => ({ under: 0, lifted: 0, most: 0, steps: 0, edge: 0, near: 0, still: 0, stillEdge: 0 }));
   for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
     const k = pilot(p);
     if (!k) break;
     const ev = stepPlay(p, k);
-    for (const w of watches) {
-      look(w.s, p, how);
+    watches.forEach((w, i) => {
+      const r = look(w.s, p, how);
       watchStep(w, p, ev.thrown, n, fair, !how.lead);
-    }
+      pad[i].steps++;
+      if (!r.clear) pad[i].under++;
+      if (r.lift > 0.5) pad[i].lifted++;
+      pad[i].most = Math.max(pad[i].most, r.lift);
+      const hx = p.body.x + PLAYER.w / 2 - w.s.cam!.x;
+      const side = Math.min(hx, w.s.view.w - hx);
+      if (side < 16) pad[i].edge++;
+      if (side < 40) pad[i].near++;
+      if (Math.abs(p.body.vx) < 0.3 && p.body.onGround) {
+        pad[i].still++;
+        if (side < 16) pad[i].stillEdge++;
+      }
+    });
   }
-  return { fair, margins: watches.map((w) => `${w.s.name} (${w.s.view.w} across): the least lead of what came near him ${w.least.near[0]} steps (${w.least.near[1] || "none"}); of a throw ${w.least.throw[0]} (${w.least.throw[1] || "none"})${w.start.length ? `; in view from the start: ${w.start.join("; ")}` : ""}`) };
+  return { fair, pad: watches.map((w, i) => `${w.s.name}: him and the ground ahead under a button at ${pad[i].under} of ${pad[i].steps} steps; the view lifted for the pad at ${pad[i].lifted}, at most ${pad[i].most.toFixed(1)} CSS px; his middle under 16 art px from the view's side at ${pad[i].edge}, under 40 at ${pad[i].near}; still on the ground at ${pad[i].still}, of them under 16 from the side at ${pad[i].stillEdge}`), margins: watches.map((w) => `${w.s.name} (${w.s.view.w} across): the least lead of what came near him ${w.least.near[0]} steps (${w.least.near[1] || "none"}); of a throw ${w.least.throw[0]} (${w.least.throw[1] || "none"})${w.start.length ? `; in view from the start: ${w.start.join("; ")}` : ""}`) };
 }
 

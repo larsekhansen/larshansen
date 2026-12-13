@@ -2,7 +2,10 @@
 // the page draws the frame fifty times and sends its perf line here (`post`, in `src/debug.ts`), and the
 // line goes into a table.
 //
-//   bun tools/glance/perf.ts [--size=390x844] [--port=5187] [--each] <out.tsv> <base> <places.tsv>
+//   bun tools/glance/perf.ts [--size=390x844 | --phone=iphone] [--port=5187] [--each] <out.tsv> <base> <places.tsv>
+//
+// `--phone=` (order 84): a phone as `tools/shots.ts` takes it (`iphone`, `android`, `pixel`, each with `-side`, or `WxH@ratio`): its
+// window, its pixel ratio and a touch pointer, so the page draws the phone's own view (at a ratio of 1 it draws a third more).
 //
 // <base> is where the built game is served, as http://localhost:5184. Each line of the places file is a
 // name, a tab, and the address's path and query (`walk.ts` writes such a file). The table has one line per
@@ -18,16 +21,21 @@
 import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { wrapperPage } from "../../../../tools/shots";
+import { phoneOf, phonePrefs, wrapperPage } from "../../../../tools/shots";
 
 const args = process.argv.slice(2);
 const opt = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 const [out, base, list] = args.filter((a) => !a.startsWith("--"));
 if (!out || !base || !list) {
-  console.error("usage: bun tools/glance/perf.ts [--size=390x844] [--port=5187] [--each] <out.tsv> <base> <places.tsv>");
+  console.error("usage: bun tools/glance/perf.ts [--size=390x844 | --phone=iphone] [--port=5187] [--each] <out.tsv> <base> <places.tsv>");
   process.exit(2);
 }
-const [w, h] = (opt("size") ?? "1280x800").split("x").map(Number);
+const phone = opt("phone") ? phoneOf(opt("phone")!) : null;
+if (opt("phone") && !phone) {
+  console.error(`no phone called ${opt("phone")}`);
+  process.exit(2);
+}
+const [w, h] = phone ? [phone.w, phone.h] : (opt("size") ?? "1280x800").split("x").map(Number);
 const PORT = Number(opt("port") ?? 5187);
 const EACH = args.includes("--each");
 /** How long a place may take to send its line. */
@@ -121,6 +129,7 @@ const server = Bun.serve({
 /** Headless Firefox at the window's size on `url` with a fresh profile, killed after `ms`. */
 async function firefox(url: string, ms: number) {
   const profile = mkdtempSync(join(tmpdir(), "perf-"));
+  if (phone) writeFileSync(join(profile, "user.js"), phonePrefs(phone.dpr, true).join("\n") + "\n");
   try {
     const proc = Bun.spawn(["firefox", "--headless", "--no-remote", "--profile", profile, `--window-size=${w},${h}`, "--screenshot", join(profile, "shot.png"), url], { stdout: "ignore", stderr: "ignore" });
     const timer = setTimeout(() => proc.kill(), ms);

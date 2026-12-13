@@ -42,7 +42,8 @@ export const FORE: Record<string, readonly Fore[]> = {
 
 /** Nearer than the lane, a thing in front is drawn larger than the street: each of its pixels this many art pixels (order 24). */
 export const FORE_SCALE = 1.5;
-/** How wide each kind is as drawn (art pixels, its own pixels times `FORE_SCALE`): never more than a tenth of the narrowest view (240). */
+/** How wide each kind is as drawn (art pixels, its own pixels times `FORE_SCALE`): never more than a tenth of the narrowest view as it was (240), 24; at the
+ * narrowest since order 84 (216, ADR 0066) the mast is a ninth of it. */
 export const FORE_WIDTH: Record<ForeKind, number> = { post: 9 * FORE_SCALE, mast: 16 * FORE_SCALE, trunk: 14 * FORE_SCALE, reeds: 14 * FORE_SCALE, rope: 10 * FORE_SCALE };
 
 /**

@@ -7,7 +7,7 @@ import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import type { SkyLook, View } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 
-// The upright phone (order 45). On a screen taller than it is wide the view is 240 art pixels wide or more and two and a half
+// The upright phone (order 45). On a screen taller than it is wide the view is 216 art pixels wide or more (240 until order 84) and two and a half
 // times as tall (ADR 0019); he stands two thirds of the way down above the pad (ADR 0021, 0043), so a tall sky stands over the far
 // view and a tall band of what is under the ground lies below him. The kit's sky (a gradient, a sun or a moon, a few clouds, the
 // stars and the northern lights at night) was made for a view about 200 high. This is the brush a level fills those two bands with,

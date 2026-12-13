@@ -11,7 +11,7 @@
 // `--touch` a coarse pointer (the page then lays out its touch pad and its bar as on a phone). `--phone=<name>` is both and the
 // size, for the phones the tools stand for (`PHONES`): `iphone` (390 x 844 at 3), `android` (360 x 800 at 3), `pixel` (412 x 915
 // at 2.625), each upright or, with `-side` (`iphone-side`), on its side; or any `WxH@ratio`. Without them a picture is taken at
-// a pixel ratio of 1, where a page 390 wide shows 391 art pixels across and a phone at 3 shows 294 (`viewFor` in the kit's
+// a pixel ratio of 1, where a page 390 wide shows 391 art pixels across and a phone at 3 showed 294 (235 since order 84; `viewFor` in the kit's
 // `stage.ts`): every upright picture before order 84 showed about a third more of a level than a phone does. The picture is
 // the screen in CSS pixels (390 x 844), as Firefox takes it; a ratio and a pointer end the name (`_390x844_r3_touch`). Each file is named after the address's path and query. Every run gets a fresh Firefox profile,
 // so nothing is remembered between pages (no stored best times, no lock on a shared profile).
