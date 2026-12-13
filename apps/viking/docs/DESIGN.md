@@ -1008,9 +1008,10 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    side. A control with nothing to do now is dimmed, never taken away (`pad.test.ts`).
 5. **A button answers the thumb.** Pressed shows in the event that pressed it, darker with a white ring inside its edge (order 41: it
    went white, and over snow or white marble it and its word were gone), and the half of the move pad held has its own ring; a control
-   with nothing to do now is fainter and its edge broken in dashes, as an empty rune slot's is; every word on the pad has a dark halo; a finger that slides off lets go; a
+   with nothing to do now is fainter and its edge broken in dashes, as an empty rune slot's is; every word on the pad has a dark halo; a
    second finger never cancels the first; lifting one never lets go of the other's; turning the screen, losing focus
-   or hiding the page lets go of everything (`pad.test.ts`, synthetic pointer events).
+   or hiding the page lets go of everything (`pad.test.ts`, synthetic pointer events). Since order 87 a finger that slides off no longer
+   lets go at once: the thumb's rules are item 15.
 6. **The pad does not hide the game.** The buttons are see-through; he stands at most two thirds of the way down the
    screen above the pad's bottom row, and he, the two tiles under him and six ahead are never under a button: where
    they would be (near a level's ends) the camera eases up from a tile and a half before, for the ground ahead either way
@@ -1038,8 +1039,8 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    pixels of the ink, a bevel lit top and left, shaded foot and right), drawn as inset shadows inside its own border box, so nothing in it
    moves (ADR 0015 amended); the front page keeps the kit's card.
 8. **Turning the phone** lets go of every finger, lays everything out again, and the level goes on.
-9. **The buttons are furniture**: greys and white, see-through, none of the roles' colours, nothing moving by itself
-   (`pad.test.ts` reads the pad's styles).
+9. **The buttons are furniture**: see-through, none of the roles' colours, nothing moving by itself (`pad.test.ts` reads the pad's
+   styles). Greys and white until order 87; since then the bar's night-blue board, its ink and its cream (item 15).
 10. **The upright frame is filled** (order 45, ADR 0043 amended). On a phone held upright the view is 216 art pixels wide or more (240 until
    order 84) and two and a half times as tall (235 x 508 at 390 x 844 and a pixel ratio of 3; 294 x 634 until order 84); he stands two thirds of the way down above the pad (0.60 of the screen), and
    the screen is shared alike in every level that walks a street: about 40 % sky, a strip of far view and street, 45 % ground. Where he stands is
@@ -1098,6 +1099,22 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    main one in the cream; the maze's own cards keep the cream. Every word on its plate reads at 4.5 to 1 or more and none in the bar or a
    card is under 13 px but the phone's site links (11 px, shown over a card only) (`render/contrast.test.ts`). The whole look is one
    section at the end of `styles.css`.
+15. **The pad under the thumb** (order 87, ADR 0069; `render/pad.ts`). Forgiving where the thumb drifts, strict where it only passes
+   over, the same in CSS px on every phone:
+   - A finger takes the control it lands on; on none but within 24 px of the move pad (`CATCH`), the move pad (a near miss walks, it
+     does not send him to where it landed).
+   - The move pad: left of its middle left, right of it right, and within 10 px of the middle (`DEAD`, a 20 px band, drawn as a groove)
+     neither. It keeps its thumb wherever it drifts, reading the side of the pad's middle, until the thumb is more than 128 px outside it
+     (`SLACK`); back on it or within its catch it walks again. No floating origin: the middle is where it is drawn.
+   - A button keeps its thumb within 32 px of it (`HOLD`): a thumb rolling off Jump at the top of a jump does not cut it.
+   - Dash and Jump are one pair: a thumb slid 16 px inside the other (`DEEP`) presses it and lets go of the first; a graze presses
+     nothing. Nothing else slides: the slot (Go in, Sit, Shield, Duck) is pressed only by a finger that lands on it.
+   - Every release as before, and the lift heard on the window too.
+   - **The look** is the bar's (item 14), see-through: square plates of the board at 34 %, an edge of the ink, lit top and left in the
+     cream, all one pad pixel (two CSS px made whole device pixels) wide; pixel arrows and the pad's words in pixel capitals (3 x 5) in
+     the cream with an ink line round them, three CSS px a cell where a word fits on one line, else two lines, else two px; pressed,
+     darker with a cream ring and the lit line at the foot; on the move pad the held half, or the middle when a thumb rests there. A new
+     word on the pad needs its letters in `LETTERS` (`pad.test.ts` says which). The targets are as before.
 
 ## Jernhaugen, the maze
 

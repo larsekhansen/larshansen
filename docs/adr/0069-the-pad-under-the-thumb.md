@@ -95,3 +95,54 @@ and the cards' night-blue board (ADR 0067), see-through over the play:
   see the same pad; the square plates now draw all of each target.
 - **Furniture** (ADR 0043 rule 9, amended): the pad's rules use the board's blues, its ink and its cream (the bar's own), and greys and
   white; none of the roles' colours (`pad.test.ts` reads the styles).
+
+**4. A gamepad pulled out lets go** (G17, #294; the kit's `input.ts`, `pollPad`). When no connected pad is found, every action the pad
+held is let go (a pad gone to sleep, there but not connected, the same). A page that never had a pad holds nothing and lets go of nothing
+(the kit keeps what the pad held apart from what the keys hold, as before); the front page and the maze get the same mend and are
+otherwise as they were (`pixelkit/src/input.test.ts`, the first test of the kit's input).
+
+**Not done** (order 87's smaller items, as time allowed):
+- **Help's words following the last device used** (G17's second half). The page chooses touch or keys once at load (`touch` in
+  `main.ts`), and that choice also fetches the pad's chunk and makes the help line a note; a live switch needs a device the kit tracks
+  (the last of a key, a pointer, a pad's button), words for a gamepad in both languages (there are none: the help names keys), and the
+  help line, the pad and the map's words each following it. Left for an order of its own; G17 stays open for it.
+- **A mirrored pad** (G15, #295): not made. `padLayout` would take a side, the frame walk would walk it on three phones (the camera's
+  room for the pad is the pad's own rects), and a switch on the map beside the feel switch would keep it. Open.
+
+## Held
+
+- `render/pad.test.ts`: the move pad's slack at 40, 80 and 120 px off it in every direction on six phones, `SLACK + 1` letting go, the
+  middle band holding nothing, the catch (taken within 24, not past it, never a landing on another control), two thumbs, every release
+  path (`pointerup` on the pad and on the window, `pointercancel` on both, `lostpointercapture`, blur, `pagehide`, a hidden page, a turn);
+  a button's hold at 32; dash to jump and jump to dash at four sizes, a graze along a slide's path every 1 % and along the jump's top
+  pressing nothing, a slide off Jump cutting only past 32, the slot never pressed by a slide; the look's colours; every word in both
+  languages drawable and fitting its button at eight sizes and four pixel ratios, in whole device pixels.
+- `render/palette.test.ts` (order 41's test, rewritten for the look): over 1550 grounds a word stands 83.3 off what lies next to it at
+  rest, 89.3 pressed, 38.2 dimmed; a button 16.4 off the ground by its fill, its edge or its lit line (the floor 15).
+- `pixelkit/src/input.test.ts`: a pad pulled out or gone to sleep lets go of what it held and of nothing else.
+
+## Consequences
+
+- A thumb that wanders keeps him walking: one put down far off on purpose (to rest, to reach the bar) lets go only past 128 px, so for
+  that long a thumb that has left the pad still steers. The move pad's side is still read from its drawn middle.
+- On the move pad the 20 px middle stands: a thumb that lands there walks nowhere until it moves (before, the middle walked one way).
+- The pad's look is the bar's: anyone changing the board's colours changes the pad's (the tests read both).
+- The words are drawn by the pad's chunk, three CSS px a cell; a new word on the pad needs its letters in `LETTERS` (the test says which).
+- The kit's `input.ts` changed by seven lines; the front page's pictures are byte-identical (`o87/after.md`).
+
+## Not chosen
+
+- **A floating origin** (point 2).
+- **The first of Dash and Jump staying held when the thumb slides to the other** (a dash then a held jump): the dash is a press, so
+  holding it gives nothing; and a held jump would be a second button under one thumb, the rule "one finger, one button" broken.
+- **Every button sliding into every other**: the slot's actions stop him (Go in, Sit), and the shield and the duck change how he moves; a
+  drift must never press one.
+- **Round plates in pixels**: the bar's buttons and the cards' are square plates; the round discs drew less of their square targets.
+
+## Undo
+
+- The slack: `SLACK = 0` in `render/pad.ts` (a drift off the pad lets go at once). The catch: `CATCH = 0`. The middle: `DEAD = 0`.
+- A button's hold: `HOLD = 0`. The slide: `PAIR = {}` (or `DEEP` larger than the dash).
+- The look: the pad's section of `styles.css` and the two arrows in `index.html` back to `286e770`'s, and `dressMove`/`drawWord` not
+  called in `createPad`.
+- The pad let go when unplugged: the six lines in `pollPad` (`if (!pad) { ... }` back to `if (!pad) return;`).

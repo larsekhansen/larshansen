@@ -333,3 +333,14 @@ pause's card; the restart button is gone from the bar); on the line map the bar 
 the sound; no name, no links: 183 to 85 px at 360 x 640), the links whole again over the opening card and over a level's cards. Every
 button's 56 x 56 target is square, so all of it answers. Decided by order 85; the reasons, the measures and the undo are in
 [0067](0067-the-bar-and-the-pause-in-the-games-hand.md).
+
+## Amended by order 87 (13 December 2026): the pad under the thumb
+
+Point 5 (a button answers the thumb) and point 9 (the buttons are furniture). A finger no longer lets go the moment it slides off: the
+move pad keeps its thumb until it is more than 128 px outside it and takes a thumb that lands within 24 px of it on no other control; its
+middle 20 px stands; a button keeps its thumb within 32 px; a thumb slid 16 px inside the other of Dash and Jump presses that one and lets
+go of the first; nothing else slides. Every release path lets go as before, and the lift is heard on the window too. The pad is drawn in
+the bar's hand (ADR 0067): square plates of the night-blue board, see-through, pixel arrows and pixel words, pressed with a cream ring;
+furniture now means the board's blues, its ink and its cream, greys and white, still none of the roles' colours and nothing moving by
+itself. The targets are as they were. Decided by order 87; the numbers, the reasons, the measures and the undo are in
+[0069](0069-the-pad-under-the-thumb.md).

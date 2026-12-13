@@ -131,3 +131,11 @@ Each in `apps/viking/src/styles.css` unless said: the board and the cards, take 
 phone (order 85, G78)" and `:has(.card.story)` off order 61's rules; the bar over a level's card, the rule under "Over a level's
 card on a phone"; the larger hearts, the sizes under "Three CSS pixels to an art
 pixel"; the best time, `1399px` and `1499px` back to the sixteen-only rule.
+
+## Amended by order 87 (13 December 2026): the pad in the same hand
+
+The touch pad, the one part of a phone's screen this record left in the web's smooth style, is now drawn in this hand too, see-through:
+square plates of the board (at 34 %, over the play), an edge of the ink, lit in the cream (not the board's lit blue, which is lost over a
+level's dark), pixel arrows and the pad's words in pixel capitals in the cream with an ink line round them, a pad pixel that is a whole
+number of device pixels. Pressed, a cream ring inside the edge. Decided by order 87; the measures and the undo are in
+[0069](0069-the-pad-under-the-thumb.md).

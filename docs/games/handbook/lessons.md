@@ -1038,6 +1038,21 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   at the first ten rows of land; on an upright view where the far view is dark and uneven it found none until the foot, so the new
   dark bank at the foot counted as empty sky (Østensjøvannet "worse" by 8 points). Capped at the far view's height it read 23 % to
   8 %. *When a change moves a measure the wrong way, look at which rows it counted before believing it.*
+- **A forgiving zone round one control is only where no other control is** (order 87): the move pad's 24 px catch, drawn round it,
+  was mostly under the slot upright (the slot stands 10 px over the pad's left half), so on that half a near miss above was the slot's,
+  as it must be. The test's first landing, 20 px over the pad's left end, went down on the slot. *Say where a forgiveness actually
+  reaches once the neighbours have theirs, and test a landing in each place it reaches and one where it does not.*
+- **A page that shares the kit's stylesheet inherits its rules for the same names** (order 87): the front page's `.pad svg` (a
+  stroke, 26 x 26) and `.pad .enter` (hidden) from the kit's `chrome.css` reached the viking page's pixel drawing, which came out
+  stroked and the slot unseen. *Before restyling a viking element that shares a class name with the front page, read the kit's rules
+  for it and override each one.*
+- **An older order's test may hold the old look by its exact rule** (order 87): order 41's colour test in `palette.test.ts` read the
+  pad's pressed rule for `inset 0 0 0 3px #fff`; restyled, it failed only in the full suite, after `pad.test.ts` had passed. *Before
+  restyling, grep every test for the selector (`\.pad`), not only the element's own test file.*
+- **Look at the darkest level before choosing an edge** (order 87): the pad's plates were first lit in the bar's lit blue; at
+  Nordmarka by night the ink edge and the blue line were both lost and a plate showed only where pressed. The cream at 30 % draws it
+  there and is no louder by day. *Choose an overlay's edge against the darkest and the brightest ground the game has, not the one at
+  hand.*
 
 ## What worked and should be kept
 
