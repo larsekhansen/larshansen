@@ -57,8 +57,19 @@ export function framedX(a: Arena, hx: number, box: { x: number; w: number }, vw:
   let mid: number;
   if (a.x1 - a.x0 <= vw) mid = (a.x0 + a.x1) / 2;
   else {
-    const lo = Math.min(hx - room.him, box.x - Math.max(room.boss, pad?.left ?? 0));
-    const hi = Math.max(hx + room.him, box.x + box.w + Math.max(room.boss, pad?.right ?? 0));
+    let lo = Math.min(hx - room.him, box.x - room.boss);
+    let hi = Math.max(hx + room.him, box.x + box.w + room.boss);
+    // On its side, the pad's room at each side for whichever of the two is there, as much of it as is spare (order 84, #265): never
+    // more, so where they only just fit the framing is as it was, and it moves smoothly between.
+    const spare = vw - (hi - lo);
+    if (pad && spare > 0) {
+      const right = box.x + box.w / 2 > hx;
+      const eL = Math.max(0, pad.left - (right ? room.him : room.boss));
+      const eR = Math.max(0, pad.right - (right ? room.boss : room.him));
+      const f = Math.min(1, spare / Math.max(1e-9, eL + eR));
+      lo -= eL * f;
+      hi += eR * f;
+    }
     mid = hi - lo <= vw ? (lo + hi) / 2 : box.x + box.w / 2 > hx ? hx - room.him + vw / 2 : hx + room.him - vw / 2;
   }
   return Math.max(hx + room.him - vw / 2, Math.min(hx - room.him + vw / 2, mid));
