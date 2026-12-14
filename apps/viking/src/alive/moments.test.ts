@@ -13,6 +13,8 @@ import { createFeel } from "../render/feel";
 import { padLayout, type Insets } from "../render/pad";
 import { widest } from "../render/widest";
 import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
+import { BAR_CAP, bossPlate } from "../render/lettering";
+import { width as letterWidth } from "../render/letters";
 import { ROOM, ZONE_MS, createZone, framedX, frameArena, revealX, SHOWN } from "./arena";
 import { DOWN, HAIR, HIM_INK, MARGIN } from "./him";
 import { MIN_WIDTH } from "../view";
@@ -374,6 +376,38 @@ describe("a boss met (order 83, G57, G101)", () => {
     }
     expect(wrong).toEqual([]);
     expect(laid).toBeGreaterThan(50);
+  });
+
+  test("its plate in the game's own letters (order 91) fits every phone at every ratio the same way, its name a step larger than its line", async () => {
+    const wrong: string[] = [];
+    let laid = 0;
+    for (const id of ["nordmarka", "nabolaget", "gamlebyen"]) {
+      const plate = (await loadLevel(id)).plate!;
+      for (const lang of ["en", "nb"] as const) {
+        const words = { name: plate.name[lang], line: plate.line[lang] };
+        for (const [w, h] of SIZES)
+          for (const dpr of [2, 2.625, 3])
+            for (const safe of NOTCHES) {
+              if ((safe.top > 0) !== h > w && (safe.top > 0 || safe.left > 0 || safe.right > 0)) continue;
+              const v = viewFor(w, h, dpr, MIN_WIDTH);
+              const px = Math.max(11, Math.round(4.3 * (v.k / dpr)));
+              const bar = safe.top + (h > w ? 85 : 39);
+              const pad = Object.values(padLayout(w, h, safe));
+              const b = bossPlate(words, w, bar, safe, px, dpr);
+              laid++;
+              const where = `${id} ${lang} ${w}x${h}@${dpr} ${JSON.stringify(safe)}`;
+              if (b.x < safe.left || b.x + b.w > w - safe.right) wrong.push(`${where}: under a notch`);
+              if (b.y < bar) wrong.push(`${where}: under the bar`);
+              for (const r of pad) if (b.x < r.x + r.w && r.x < b.x + b.w && b.y < r.y + r.h && r.y < b.y + b.h) wrong.push(`${where}: over the pad`);
+              if (letterWidth(words.name) * b.nc > b.wd || letterWidth(words.line) * b.c > b.wd) wrong.push(`${where}: words wider than the plate`);
+              if (b.nc < 1.4 * b.c) wrong.push(`${where}: the name at ${b.nc}, its line at ${b.c}, not a step larger`);
+              if ((7 * b.c) / dpr < BAR_CAP - 0.01) wrong.push(`${where}: its line smaller than the bar's numbers`);
+              if (b.h > (h - bar) / 3) wrong.push(`${where}: ${Math.round(b.h)} px tall, more than a third of the view`);
+            }
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(laid).toBeGreaterThan(150);
   });
 });
 

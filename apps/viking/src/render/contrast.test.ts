@@ -135,3 +135,42 @@ describe("no word in a card or the bar under 13 CSS px (order 85, G75)", () => {
     expect(bad).toEqual([]);
   });
 });
+
+// The game's own letters (order 91, ADR 0073): every word the canvas draws in them, on what it is drawn on, 4.5 to 1 or more: a bubble's
+// line and the encore's talk on the speech role's white; the place's name and the line under it, and a boss's name, on the night plate;
+// a boss's line in its glamour on it; a sign's words on its board's wood (its lit top, its face and its grain, the worst held); the pad's
+// words in the cream over their line of the ink. The page's own words in them keep the colours the order-85 pairs above hold.
+describe("every word in the game's own letters reads on its plate (order 91)", () => {
+  const hex = (s: string): RGBA => colour(s);
+  test("4.5 to 1 or more, each pair", async () => {
+    const { COLOURS } = await import("./lettering");
+    const { BOARD } = await import("../alive/ground");
+    const { SIGN_PAINT } = await import("@larshansen/pixelkit/palette");
+    const { BUILT, ENCORE_STOP, loadLevel } = await import("../levels/index");
+    const pairs: [string, string, string][] = [
+      ["a bubble's line, the talk panel's", COLOURS.words, COLOURS.bubble],
+      ["the place's name", COLOURS.title, COLOURS.plate],
+      ["the line under it", COLOURS.sub, COLOURS.plate],
+      ["the lit line along the plate's top, under a name's accent", COLOURS.title, COLOURS.plateLit],
+      ["a sign's words on the board's lit top", SIGN_PAINT, BOARD[3]],
+      ["a sign's words on the board", SIGN_PAINT, BOARD[2]],
+      ["a sign's words on the board's grain", SIGN_PAINT, BOARD[1]],
+      ["the pad's words over their ink", decl(".pad svg.px .lit", "fill"), decl(".pad svg.px .ink", "fill")]
+    ];
+    for (const st of [...BUILT, ENCORE_STOP]) {
+      const plate = (await loadLevel(st.id)).plate;
+      if (plate) pairs.push([`${st.id}'s boss's line in its glamour`, plate.glam, COLOURS.plate]);
+    }
+    const seen: string[] = [];
+    const bad: string[] = [];
+    for (const [what, text, plate] of pairs) {
+      const p = hex(plate);
+      const worst = Math.min(...UNDER.map((u) => contrast(over(hex(text), over(p, u)), over(p, u))));
+      seen.push(`${what}: ${worst.toFixed(1)}`);
+      if (worst < 4.5) bad.push(`${what}: ${worst.toFixed(2)} to 1`);
+    }
+    console.log(seen.join("; "));
+    expect(pairs.length).toBeGreaterThan(9);
+    expect(bad).toEqual([]);
+  });
+});

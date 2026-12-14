@@ -2,6 +2,7 @@ import { PLAYER } from "@larshansen/pixelkit/config";
 import type { Frame } from "@larshansen/pixelkit/frames";
 import { view } from "@larshansen/pixelkit/paint";
 import { FONT, fontPx, safeSides, textCtx } from "@larshansen/pixelkit/text";
+import { bossPlate, drawBossPlate, lettered } from "../render/lettering";
 import { hushed } from "../game/score/heard";
 import type { Events, Play } from "../game/play";
 import { DOWN, FLAT_AT, HIM } from "./him";
@@ -415,6 +416,15 @@ export function createMoments(sting: () => void) {
 /** The plate drawn: a dark plate, its name in white, a thin rule, the line in the boss's glamour; sliding down `slide` of its rise as it comes. */
 function drawPlate(u: CanvasRenderingContext2D, w: Plate, bar: number, alpha: number, slide: number) {
   const px = fontPx();
+  if (lettered()) {
+    // In the game's own letters (order 91): the night plate with a pixel edge, the name and the line in them.
+    const b = bossPlate(w, view.cssW, bar, safeSides, px, view.dpr);
+    u.save();
+    u.globalAlpha = Math.min(1, alpha);
+    drawBossPlate(u, w, b, -Math.round(8 * slide), 1 - slide);
+    u.restore();
+    return;
+  }
   const measure = (t: string, size: number, bold: boolean) => ((u.font = fontOf(size, bold)), u.measureText(t).width);
   const b = plateBox(w, view.cssW, bar, safeSides, px, measure);
   const dy = -Math.round(8 * slide);

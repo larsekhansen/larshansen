@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { Action } from "@larshansen/pixelkit/input";
 import { strings } from "../game/i18n";
 import { SHIELD_WORDS } from "../game/shield";
-import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, createThumbs, noteFor, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
+import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, createThumbs, faceCells, noteFor, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
 
 // The touch pad in the hand (order 21, ADR 0043): buttons that fit thumbs, and that answer them.
 
@@ -635,6 +635,36 @@ describe("the pad in the game's own hand (order 87, #284)", () => {
       }
     // The jump and the dash at three CSS px a cell everywhere; the slot's longer words at two.
     for (const w of [...WORDS.jump, ...WORDS.dash]) expect([...sizes].filter(([k]) => k.endsWith(` ${w}`)).every(([, v]) => v === 3), w).toBe(true);
+  });
+
+  test("in the game's own letters (order 91) each fits its button on every phone at every ratio, at two or three CSS px a cell, whole device pixels", () => {
+    const sizes = new Map<string, Set<number>>();
+    for (const [w, h] of PHONES)
+      for (const dpr of RATIOS) {
+        const slots = padLayout(w, h, NONE);
+        const P = whole(2, dpr);
+        for (const c of ["jump", "dash", "shield"] as const)
+          for (const word of WORDS[c]) {
+            const fit = wordFit(word, slots[c].w - 2 * P, slots[c].h - 2 * P, P, dpr, faceCells);
+            expect(fit, `${word} on the ${c} at ${w} x ${h} @${dpr}`).not.toBeNull();
+            expect(Math.abs(fit!.cell * dpr - Math.round(fit!.cell * dpr))).toBeLessThan(1e-9);
+            // Its capital at least as tall as the bar's numbers (11.66 CSS px): seven cells.
+            expect(7 * fit!.cell).toBeGreaterThanOrEqual(11.66);
+            const k = `${c} ${word}`;
+            if (!sizes.has(k)) sizes.set(k, new Set());
+            sizes.get(k)!.add(Math.round(fit!.cell));
+          }
+      }
+    console.log(`The pad's words in the letters, CSS px a cell: ${[...sizes].map(([k, v]) => `${k} ${[...v].join("/")}`).join(", ")}`);
+  });
+
+  test("a word in the game's own letters: its ink's rows, as written, broken at its space into two centred lines", () => {
+    const hopp = faceCells("Hopp", 1);
+    // A capital's seven rows and the p's two under them.
+    expect(hopp.length).toBe(9);
+    expect(hopp.every((r) => r.length === hopp[0].length)).toBe(true);
+    const two = faceCells("Sett deg", 2);
+    expect(two.some((r) => /^\.+$/.test(r))).toBe(true);
   });
 
   test("a word's cells: capitals five rows high, a column between letters, broken at its space into two centred lines", () => {

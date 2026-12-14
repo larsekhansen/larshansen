@@ -20,7 +20,8 @@ import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { LevelDef, View } from "../levels/types";
 import { airOf, hazeOf } from "./haze";
-import { besideBoss, fitLine, lingering, placed, platesOf, roomAcross, standsClear } from "./say";
+import { PLATE_PAD, besideBoss, fitLine, lingering, placed, platesOf, roomAcross, standsClear } from "./say";
+import { HAND, cellNow, hintFrame, letterCard, lettered, plateHOf, plateWOf } from "./lettering";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
 import { HEARTS, runeFree, type Events, type Play } from "../game/play";
@@ -73,6 +74,8 @@ import { createKeeper } from "../game/hand";
 export const keeper = createKeeper();
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
 export { afterDark, barRunes, runeFlight } from "./dusk";
+/** The game's own letters (order 91, ADR 0073): put on as the file comes (`install`), and the page's own words set in them (`letterEl`). */
+export { install as letter, letterEl, letterCard, lettered, boardRowsOf, cellNow } from "./lettering";
 // A sky for each place (order 82, ADR 0064): the painter of a level's own sky in an hour, which the page gives `beginLayers`.
 export { heaven } from "../alive/heavens";
 import { shotsOf, struck } from "./dusk";
@@ -486,10 +489,16 @@ const fitted = { key: "", lines: new Map<string, string[]>() };
 
 /** A bubble's measure in the kit's bubble font, its plates' height, and what they keep to across the screen (order 60). `bar`: its rows. */
 function plates(bar: number) {
+  const a = { w: view.cssW, left: safeSides.left, right: safeSides.right, bar: bar * unit(), h: view.cssH };
+  // In the game's own letters (order 91): a plate as the hand draws it, its padding as the kit's was taken off for `say.ts`.
+  if (lettered()) {
+    const c = cellNow();
+    return { measure: (t: string) => plateWOf(t, c, view.dpr) - PLATE_PAD, h: plateHOf(c, view.dpr), a };
+  }
   const u = textCtx();
   const font = `600 ${Math.max(12, fontPx())}px ${FONT}`;
   const measure = (t: string) => ((u.font = font), u.measureText(t).width);
-  return { measure, h: Math.max(24, fontPx() + 12), a: { w: view.cssW, left: safeSides.left, right: safeSides.right, bar: bar * unit(), h: view.cssH } };
+  return { measure, h: Math.max(24, fontPx() + 12), a };
 }
 /** Which of a boss's places (`besideBoss`) its words stood in last, and for which words: kept there while it is clear. */
 const stood = { key: "", at: -1 };
@@ -1485,7 +1494,7 @@ export function createFeel(host: Host) {
      * Things to use (order 19): doors, benches and signs have their corners marked in the "use" cyan, one
      * family at a glance, and keep their light after dark.
      */
-    use(p: Play, doors: readonly { x: number; w: number; h: number; bottom: number }[], boards: readonly { cx: number; y: number; w: number; post?: number }[], map: boolean) {
+    use(p: Play, doors: readonly { x: number; w: number; h: number; bottom: number }[], boards: readonly { cx: number; y: number; w: number; post?: number; h?: number }[], map: boolean) {
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
         corners(d.x - 1, d.bottom - d.h - 1, d.w + 2, d.h + 1);
@@ -1497,7 +1506,7 @@ export function createFeel(host: Host) {
         }
       for (let i = 0; i < boards.length; i++) {
         const b = boards[i];
-        if (b.post !== undefined) corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, 12);
+        if (b.post !== undefined) corners(Math.round(b.cx - b.w / 2) - 1, b.y - 1, Math.round(b.w) + 2, (b.h ?? 10) + 2);
       }
     },
 
@@ -1510,13 +1519,14 @@ export function createFeel(host: Host) {
       const u = textCtx();
       const font = `600 ${Math.max(12, fontPx())}px ${FONT}`;
       const room = roomAcross(view.cssW, safeSides);
-      const key = `${font}|${room}`;
+      const own = lettered() ? plates(0).measure : null;
+      const key = `${own ? `letters ${cellNow()}@${view.dpr}` : font}|${room}`;
       if (fitted.key !== key) (fitted.key = key), fitted.lines.clear();
       return lines.flatMap((line) => {
         let out = fitted.lines.get(line);
         if (!out) {
           u.font = font;
-          fitted.lines.set(line, (out = fitLine(line, room, (t) => u.measureText(t).width)));
+          fitted.lines.set(line, (out = fitLine(line, room, own ?? ((t) => u.measureText(t).width))));
         }
         return out;
       });
@@ -1570,6 +1580,13 @@ export function createFeel(host: Host) {
     /** The bubble that says which key (up at a door, at a bench; down at the shield's lesson): framed in the same cyan. */
     hint(h: { x: number; y: number; text: string } | null) {
       if (!h) return;
+      if (lettered()) {
+        // In the game's own letters (order 91): a glyph pixel's frame round the hand's plate, its corners cut.
+        const w = HAND.plateW(h.text);
+        const hh = HAND.plateH();
+        const left = Math.max(6 + safeSides.left, Math.min(view.cssW - w - 6 - safeSides.right, sx(h.x) - w / 2));
+        return hintFrame(left, sy(h.y) - 8 - hh, w, hh);
+      }
       const u = textCtx();
       u.font = `600 ${Math.max(12, fontPx())}px ${FONT}`;
       const w = u.measureText(h.text).width + 18;
@@ -1914,6 +1931,7 @@ function openingCard(s: StoryWords, stage: HTMLElement): HTMLElement {
   on.type = "button";
   on.className = "primary";
   on.textContent = s.onward;
+  if (lettered()) letterCard(card);
   const key = (e: KeyboardEvent) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();

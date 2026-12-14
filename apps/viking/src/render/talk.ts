@@ -1,6 +1,7 @@
 import { FONT, bubbleEdge, safeSides, snap, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
+import { COLOURS, lettered, lines as letterLines, plate, talkType } from "./lettering";
 import type { Frame } from "../alive/frames";
 import { FACE, heroPortrait, lokiPortrait, type HeroFace, type LokiFace } from "./faces";
 
@@ -67,6 +68,8 @@ export interface Screen {
   /** The stage's floor, and the top of what he must see over it (the club raised, the stars over a pose). */
   floor: number;
   playTop: number;
+  /** A line's pitch in the panel, CSS pixels, where the words are in the game's own letters (order 91); else 1.3 of the font. */
+  lineH?: number;
 }
 
 /** From the screen's edge and between the panel and anything it keeps off, CSS pixels. */
@@ -112,7 +115,7 @@ const SIZES = [
  */
 export function* panelPlaces(s: Screen, text: readonly string[], measure: (t: string, font: number) => number, both = true): Generator<PanelLayout> {
   const font = Math.max(12, Math.round(4.3 * s.u));
-  const lineH = Math.round(font * 1.3);
+  const lineH = s.lineH ?? Math.round(font * 1.3);
   const left = s.safe.left + EDGE;
   const right = s.w - s.safe.right - EDGE;
   const foot = s.pad.length ? Math.max(...s.pad.map((r) => r.y + r.h)) : s.h - s.safe.bottom - EDGE;
@@ -333,6 +336,15 @@ export function drawPanel(l: PanelLayout, faces: Faces, stage: number, age: numb
   // The words, in from below as the portraits come in from the sides (with reduced motion, there).
   const w = l.words;
   const y = snap(w.y + (1 - k) * (view.cssH - w.y));
+  if (lettered()) {
+    // In the game's own letters (order 91): the speech role's white plate with an ink edge, the lines in the ink.
+    const t = talkType(l.font);
+    const d = view.dpr;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    plate(g, Math.round(w.x * d), Math.round(y * d), Math.round(w.w * d), Math.round(w.h * d), t.c, COLOURS.bubble, COLOURS.edge);
+    g.setTransform(d, 0, 0, d, 0, 0);
+    return letterLines(g, l.lines, w.x + PAD_X, y + PAD_Y, l.lineH, t.c, COLOURS.words);
+  }
   g.fillStyle = "rgba(255, 255, 255, 0.96)";
   g.beginPath();
   if (g.roundRect) g.roundRect(w.x, y, w.w, w.h, 8);
@@ -356,11 +368,13 @@ export function screenNow(bar: number, pad: readonly Rect[], floor: number, tall
   const u = unit();
   const probe = typeof document !== "undefined" && document.querySelector ? document.querySelector(".pad .safe") : null;
   const bottom = probe ? parseFloat(getComputedStyle(probe).paddingBottom) || 0 : 0;
-  return { w: view.cssW, h: view.cssH, u, bar, pad, safe: { left: safeSides.left, right: safeSides.right, bottom }, floor: sy(floor), playTop: sy(floor - tall) };
+  const lineH = lettered() ? talkType(Math.max(12, Math.round(4.3 * u))).pitch : undefined;
+  return { w: view.cssW, h: view.cssH, u, bar, pad, safe: { left: safeSides.left, right: safeSides.right, bottom }, floor: sy(floor), playTop: sy(floor - tall), lineH };
 }
 
 /** Measures words as the panel draws them. */
 export function measured(t: string, font: number) {
+  if (lettered()) return talkType(font).measure(t);
   const g = textCtx();
   g.font = `600 ${font}px ${FONT}`;
   return g.measureText(t).width;

@@ -1064,11 +1064,12 @@ const under = (boards: readonly { cx: number; w: number; y: number }[], cx: numb
  * laid over the doors, are moved in from the world's left edge by as much as a notch on the left side of the screen takes (`edge`,
  * world pixels; the kit's `safeSides`, which the pad sets). With no notch nothing moves (no board starts left of the world).
  */
-export function stationBoards<B extends { cx: number; w: number; y: number }>(stations: B[], lines: B[], doors: B[] = [], edge = Math.ceil(safeSides.left / unit())): B[] {
+export function stationBoards<B extends { cx: number; w: number; y: number }>(stations: B[], lines: B[], doors: B[] = [], edge = Math.ceil(safeSides.left / unit()), h = 10): B[] {
   if (stations.length) for (const b of doors) b.cx = Math.max(b.cx, edge + b.w / 2);
   const rows = boardRows(stations);
-  const out = stations.map((b, i) => ({ ...b, y: b.y + rows[i] * 13 }));
-  for (const b of lines) out.push({ ...b, y: under(out, b.cx, b.w) });
+  // A board `h` art pixels tall (ten, or taller for the game's own letters, order 91), its edge and two pixels between the rows.
+  const out = stations.map((b, i) => ({ ...b, y: b.y + rows[i] * (h + 3) }));
+  for (const b of lines) out.push({ ...b, y: under(out, b.cx, b.w) + h - 10 });
   return out;
 }
 
