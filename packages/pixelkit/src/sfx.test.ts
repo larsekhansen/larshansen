@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { DUCK, FADE, LEVEL, LIMIT, UNLOCK_EVENTS, VOICES_CAP, makeupOf, type Voice } from "./sfx";
+import { CARVE_FLOOR, DUCK, FADE, LEVEL, LIMIT, RANK, STEAL, UNLOCK_EVENTS, VOICES_CAP, makeupOf, type SfxName, type Voice } from "./sfx";
 
 // Order 78 (ADR 0061): the synth starts on every event a browser counts as a person's and resumes a suspended context in each; where
 // sound is on it tells an iPhone it is playback; every page's master goes through the limiter, its gain given back what the limiter
@@ -43,9 +43,14 @@ class FakeNode {
   to: FakeNode[] = [];
   started: [number, number?][] = [];
   stopped: number[] = [];
+  /** When it was let go of (order 93), on the context's clock. */
+  cut: number | null = null;
   connect(n: FakeNode) {
     this.to.push(n);
     return n;
+  }
+  disconnect() {
+    this.cut = 0;
   }
 }
 class FakeCtx {
@@ -58,7 +63,7 @@ class FakeCtx {
   destination = new FakeNode();
   gains: (FakeNode & { gain: Param })[] = [];
   limiters: (FakeNode & Record<"threshold" | "knee" | "ratio" | "attack" | "release", Param>)[] = [];
-  filters: (FakeNode & { frequency: Param })[] = [];
+  filters: (FakeNode & { type: string; frequency: Param; Q: Param; gain: Param })[] = [];
   sources: FakeNode[] = [];
   constructor() {
     FakeCtx.made.push(this);
@@ -85,12 +90,18 @@ class FakeCtx {
   }
   oscillators: FakeNode[] = [];
   createOscillator() {
-    const o: FakeNode = Object.assign(new FakeNode(), { type: "sine", frequency: new Param(440), start() {}, stop: (t: number) => void o.stopped.push(t) });
+    const o: FakeNode = Object.assign(new FakeNode(), { type: "sine", frequency: new Param(440), start: (t: number) => void o.started.push([t]), stop: (t: number) => void o.stopped.push(t) });
     this.oscillators.push(o);
     return o;
   }
+  panners: (FakeNode & { pan: Param })[] = [];
+  createStereoPanner() {
+    const p = Object.assign(new FakeNode(), { pan: new Param(0) });
+    this.panners.push(p);
+    return p;
+  }
   createBiquadFilter() {
-    const f = Object.assign(new FakeNode(), { type: "lowpass", frequency: new Param(350), Q: new Param(1) });
+    const f = Object.assign(new FakeNode(), { type: "lowpass", frequency: new Param(350), Q: new Param(1), gain: new Param(0) });
     this.filters.push(f);
     return f;
   }
@@ -481,30 +492,175 @@ describe("the music bus (order 79, ADR 0062)", () => {
     expect(ctx.gains[0].to[0]).toBe(ctx.limiters[0]);
     expect(ctx.gains[1].to[0]).toBe(ctx.gains[0]);
   });
-  test("the cap (order 80): the bus's notes give way past it, the effects never; what has stopped no longer counts", async () => {
+  /** The oscillators that are heard at `t`: started at or before it and stopped after it (the last stop is the one that holds). */
+  const heardAt = (ctx: FakeCtx, t: number) => ctx.oscillators.filter((o) => o.started[0][0] <= t && (o.stopped.at(-1) ?? Infinity) > t);
+  /** An oscillator taken (order 93): its gain cancelled and ramped to nothing over STEAL, or stopped before it began. */
+  const taken = (ctx: FakeCtx, o: FakeNode) => (o.stopped.at(-1) ?? Infinity) <= o.started[0][0] || ctx.gains.some((g) => o.to[0] === g && g.gain.events.at(-1)?.[0] === "lin" && g.gain.events.at(-1)?.[1] === 0);
+
+  test("the cap (orders 80 and 93): past it a note takes one of a rank no higher, faded or never begun; the bus keeps room for the effects", async () => {
     const { sfx, bus, ctx } = await withBus();
     const layer = bus.layer(1)!;
+    // Forty notes at once on the music's layer: eighteen are heard (the room kept for the effects); the others were taken before they
+    // began, the newest kept.
     for (let i = 0; i < 40; i++) layer.play([["t", "sine", 440 + i, 440, 1, 0.1]], 11);
-    expect(ctx.oscillators.length).toBe(VOICES_CAP.all - VOICES_CAP.room);
-    const before = ctx.oscillators.length + ctx.sources.length;
+    expect(heardAt(ctx, 11).length).toBe(VOICES_CAP.all - VOICES_CAP.room);
+    expect(heardAt(ctx, 11).every((o) => ctx.oscillators.indexOf(o) >= 40 - 18)).toBe(true);
+    // An effect over the full bus is heard, and takes nothing while there is room under the cap.
+    const n = ctx.oscillators.length + ctx.sources.length;
+    ctx.currentTime = 11;
     sfx.play("hurt");
-    expect(ctx.oscillators.length + ctx.sources.length).toBeGreaterThan(before);
-    // A note of two parts where one fits plays its first (its body), not its doubling.
-    const { bus: bus2, ctx: ctx2 } = await withBus();
-    const l2 = bus2.layer(1)!;
-    for (let i = 0; i < VOICES_CAP.all - VOICES_CAP.room - 1; i++) l2.play([["t", "sine", 440 + i, 440, 1, 0.1]], 11);
-    l2.play([["t", "square", 73, 73, 1, 0.1], ["t", "triangle", 147, 147, 1, 0.1]], 11);
-    expect(ctx2.oscillators.length).toBe(VOICES_CAP.all - VOICES_CAP.room);
-    expect((ctx2.oscillators.at(-1) as unknown as { type: string }).type).toBe("square");
-    // On the bar line where they end, the next bar's note plays: a bus note stops where its sound ends.
+    expect(ctx.oscillators.length + ctx.sources.length).toBe(n + 2);
+    expect(bus.cap!.taken[RANK.music]).toBe(22);
+    expect(bus.cap!.taken[RANK.his]).toBe(0);
+    // Where they end, room again: a bus note stops where its sound ends.
     ctx.currentTime = 11.6;
     const k = ctx.oscillators.length;
     layer.play([["t", "sine", 440, 440, 1, 0.1]], 12);
+    expect(heardAt(ctx, 12).length).toBe(1);
     expect(ctx.oscillators.length).toBe(k + 1);
-    // Later, when those have stopped: room again.
+  });
+
+  test("the ranks (order 93): the bed gives way first, then a note's ornaments, then the music; an effect takes from the lowest; a lower never takes a higher", async () => {
+    const { sfx, bus, ctx } = await withBus();
+    const music = bus.layer(1)!;
+    const bed = bus.layer(1, RANK.bed)!;
+    // Twelve notes of the bed, then six of the music with a doubling each: twenty-four on the bus, which holds eighteen. The music's
+    // last six sources take six of the bed's.
+    for (let i = 0; i < 12; i++) bed.play([["t", "sine", 200 + i, 200, 2, 0.1]], 10.1);
+    for (let i = 0; i < 6; i++) music.play([["t", "triangle", 300 + i, 300, 2, 0.1], ["t", "sine", 600 + i, 600, 2, 0.05]], 10.2);
+    expect(heardAt(ctx, 10.2).length).toBe(VOICES_CAP.all - VOICES_CAP.room);
+    expect(ctx.oscillators.slice(0, 12).filter((o) => taken(ctx, o)).length).toBe(6);
+    expect(bus.cap!.taken[RANK.bed]).toBe(6);
+    // Six more music notes, a doubling each: the rest of the bed first, then the ornaments (the quietest: the older ones, decayed;
+    // not those just begun), never the music's own notes.
+    for (let i = 0; i < 6; i++) music.play([["t", "triangle", 400 + i, 400, 2, 0.1], ["t", "sine", 800 + i, 800, 2, 0.05]], 10.4);
+    expect(bus.cap!.taken[RANK.bed]).toBe(12);
+    expect(bus.cap!.taken[RANK.ornament]).toBe(6);
+    expect(bus.cap!.taken[RANK.music]).toBe(0);
+    expect(heardAt(ctx, 10.4).length).toBe(VOICES_CAP.all - VOICES_CAP.room);
+    const old = ctx.oscillators.slice(12, 24).filter((_, i) => i % 2 === 1);
+    expect(old.every((o) => taken(ctx, o))).toBe(true);
+    // A taken source that was sounding fades over STEAL just before the note that took it, from where its gain was (on its own
+    // exponential curve), and stops there.
+    const g = ctx.gains.find((x) => old[0].to[0] === x)!;
+    expect(old[0].stopped.at(-1)).toBeCloseTo(10.4, 9);
+    expect(g.gain.events.at(-1)).toEqual(["lin", 0, 10.4]);
+    expect(g.gain.events.at(-2)![0]).toBe("exp");
+    expect(g.gain.events.at(-2)![2]).toBeCloseTo(10.4 - STEAL, 9);
+    // A note of the bed now finds nothing of its own rank or lower: it is not played.
+    bed.play([["t", "sine", 210, 210, 2, 0.1]], 10.5);
+    expect(bus.cap!.refused[RANK.bed]).toBe(1);
+    // Effects past the whole cap take from the music (its ornaments first) and are never refused.
+    ctx.currentTime = 10.45;
+    for (let i = 0; i < 8; i++) sfx.voice([["t", "square", 900 + i, 900, 1, 0.1]]);
+    expect(bus.cap!.refused[RANK.his]).toBe(0);
+    expect(bus.cap!.taken[RANK.ornament]).toBe(8);
+    expect(heardAt(ctx, 10.46).length).toBeLessThanOrEqual(VOICES_CAP.all);
+  });
+
+  test("the mix's own (order 93): a depth per sound, the carve round a ducked sound's pitch, a low cut on the effects alone, the page's coin and limiter threshold; none unless asked", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const swan: readonly Voice[] = [["n", 5200, 2400, 0.3, 0.1]];
+    const tap: readonly Voice[] = [["t", "sine", 900, 450, 0.05, 0.3]];
+    const growl: readonly Voice[] = [["t", "sawtooth", 70, 130, 0.7, 0.12]];
+    // Unasked (the front page, the maze, a bus without them): no filter on the master or the bus.
+    const unasked = createSfx({ music: true, duck: new Set([swan]) });
+    fire("keydown");
+    const plain = FakeCtx.made[0];
+    plain.currentTime = 1;
+    expect(plain.filters.length).toBe(0);
+    expect(plain.limiters[0].threshold.value).toBe(LIMIT!.threshold);
+    // And the kit's coin: one triangle at 0.18.
+    plain.currentTime = 2;
+    const before = plain.oscillators.length;
+    unasked.play("coin");
+    expect(plain.oscillators.slice(before).map((o) => (o as unknown as { type: string }).type)).toEqual(["triangle"]);
+    expect(Math.max(...plain.gains.at(-1)!.gain.events.map((e) => e[1]))).toBeCloseTo(0.18, 6);
+    lend();
+    const sfx = createSfx({ music: true, duck: new Set([swan]), depth: new Map<SfxName | readonly Voice[], number>([["coin", -1], [tap, -3], ["hurt", 0], [growl, -6]]), carve: { db: -9, q: 1.4, release: 0.2 }, fxCut: 90, coin: { vol: 0.22, octave: 0.14 }, limit: -7, level: 1.1 });
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    // The page's own limiter threshold, its makeup given back: under it, heard at the level asked.
+    expect(ctx.limiters[0].threshold.value).toBe(-7);
+    expect(ctx.gains[0].gain.value * makeupOf({ threshold: -7, ratio: LIMIT!.ratio })).toBeCloseTo(1.1, 9);
+    // The effects' low cut: a Butterworth high-pass between the effects and the master; the master straight to the limiter.
+    const [cut] = ctx.filters;
+    expect([cut.type, cut.frequency.value, cut.Q.value]).toEqual(["highpass", 90, -3.01]);
+    expect(cut.to).toEqual([ctx.gains[0]]);
+    expect(ctx.gains[0].to).toEqual([ctx.limiters[0]]);
+    ctx.currentTime = 5;
+    sfx.play("hurt");
+    expect(ctx.gains.at(-1)!.to).toEqual([cut]);
+    ctx.currentTime = 10;
+    sfx.bus!.layer(1);
+    // The carve: a peaking filter between the bus and the duck, flat until a ducked sound.
+    const carve = ctx.filters.find((f) => f.type === "peaking")!;
+    const duck = ctx.gains.find((g) => carve.to[0] === g)!;
+    const d = duck.gain;
+    // The bus goes to the master past the effects' cut: its bass as it is.
+    expect(duck.to).toEqual([ctx.gains[0]]);
+    expect(carve.type).toBe("peaking");
+    expect(valueAt(carve.gain, 10)).toBe(0);
+    // A coin: its own depth (1 dB, not the kit's 2) and the carve round its pitch (C5, its first), held while it sounds, then back;
+    // the page's coin, a sine an octave over the triangle and the triangle at 0.22.
+    const o0 = ctx.oscillators.length;
+    sfx.play("coin");
+    const made = ctx.oscillators.slice(o0) as unknown as { type: string; frequency: Param }[];
+    expect(made.map((o) => o.type)).toEqual(["sine", "triangle"]);
+    expect(made[0].frequency.events[0][1] / made[1].frequency.events[0][1]).toBeCloseTo(2, 6);
+    expect(valueAt(d, 10.02)).toBeCloseTo(10 ** (-1 / 20), 6);
+    expect(valueAt(carve.frequency, 10.001)).toBeCloseTo(523, 0);
+    expect(valueAt(carve.gain, 10.02)).toBeCloseTo(-9, 6);
+    expect(valueAt(carve.gain, 11)).toBe(0);
+    // The swan's hiss: the page's ducked voice at the kit's depth, carved round its filter's middle.
     ctx.currentTime = 20;
-    const n = ctx.oscillators.length;
-    layer.play([["t", "sine", 440, 440, 1, 0.1]], 20.1);
-    expect(ctx.oscillators.length).toBe(n + 1);
+    sfx.voice(swan);
+    expect(valueAt(d, 20.05)).toBeCloseTo(10 ** (DUCK.db / 20), 6);
+    expect(valueAt(carve.frequency, 20.001)).toBeCloseTo(Math.sqrt(5200 * 2400), 0);
+    // A voice not in `duck` but given a depth ducks; a depth of 0 carves and does not duck.
+    ctx.currentTime = 30;
+    sfx.voice(tap);
+    expect(valueAt(d, 30.03)).toBeCloseTo(10 ** (-3 / 20), 6);
+    ctx.currentTime = 40;
+    sfx.play("hurt");
+    expect(valueAt(d, 40.05)).toBe(1);
+    expect(valueAt(carve.gain, 40.05)).toBeCloseTo(-9, 6);
+    // A carve in a carve glides to the new pitch and never lifts it.
+    ctx.currentTime = 40.06;
+    sfx.play("coin");
+    expect(valueAt(carve.gain, 40.07)).toBeCloseTo(-9, 6);
+    expect(carve.frequency.events.at(-1)![0]).toBe("exp");
+    // A low sound is carved where a phone hears it, not under 250 Hz (`CARVE_FLOOR`).
+    ctx.currentTime = 50;
+    sfx.voice(growl);
+    expect(valueAt(carve.frequency, 50.001)).toBe(CARVE_FLOOR);
+  });
+
+  test("a panned note's panner comes from a pool (order 93): one for calls one after another, one more for two at once", async () => {
+    const { bus, ctx } = await withBus();
+    const layer = bus.layer(1, RANK.bed)!;
+    for (let i = 0; i < 100; i++) {
+      ctx.currentTime = 10 + i;
+      layer.play([["t", "sine", 1000, 900, 0.5, 0.1]], 10 + i + 0.05, i % 2 ? -0.5 : 0.5);
+    }
+    expect(ctx.panners.length).toBe(1);
+    expect(ctx.panners[0].pan.value).toBe(-0.5);
+    ctx.currentTime = 200;
+    layer.play([["t", "sine", 1000, 900, 2, 0.1]], 200.05, 0.3);
+    layer.play([["t", "sine", 1000, 900, 2, 0.1]], 200.1, -0.3);
+    expect(ctx.panners.length).toBe(2);
+  });
+
+  test("an ended layer is let go of once it is silent (order 93): its gain disconnected when the next layer is made", async () => {
+    const { bus, ctx } = await withBus();
+    const a = bus.layer(1)!;
+    const ga = ctx.gains.at(-1)!;
+    a.end();
+    bus.layer(1);
+    expect(ga.cut).toBeNull();
+    ctx.currentTime = 10 + FADE;
+    bus.layer(1);
+    expect(ga.cut).not.toBeNull();
   });
 });

@@ -1611,7 +1611,7 @@ export const AKERSELVA: LevelDef = {
   sky: "day",
   looks: LOOKS,
   bed: "river",
-  places: [{ kind: "fall", x: 448 }, { kind: "fall", x: 1440 }, { kind: "fall", x: 2296 }, { kind: "fall", x: 3120 }],
+  places: [{ kind: "fall", x: 448, y: 192 }, { kind: "fall", x: 1440, y: 304 }, { kind: "fall", x: 2296, y: 368 }, { kind: "fall", x: 3120, y: 480 }],
   map: MAP,
   legend: { solid: "#K", oneWay: "=-_^", water: "~" },
   ramps: [FOOTBRIDGE],

@@ -1858,7 +1858,7 @@ export const GAMLEBYEN: LevelDef = {
   sky: "night",
   bed: "street",
   fight: "serpent",
-  places: [{ kind: "torch", x: 2246 }, { kind: "torch", x: 2726 }, { kind: "torch", x: 3814 }],
+  places: [{ kind: "torch", x: 2246, y: 136 }, { kind: "torch", x: 2726, y: 136 }, { kind: "torch", x: 3814, y: 184 }],
   map: MAP,
   legend: { solid: "#RJ", oneWay: "=", water: "~" },
   risen: { solid: "Z", oneWay: "z" },

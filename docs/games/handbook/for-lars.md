@@ -421,6 +421,55 @@ https://larshansen.dev/viking/?debug&told&level=langkaia&lead=0#langkaia
    ran, Copy, and paste it into issue #180.
 https://larshansen.dev/viking/
 
+## The mix (93)
+
+The game is louder on a phone now, and the
+coin, a stomp and the swans stand over the
+music more by their own sound than by the
+music going down (ADR 0075). Nobody has heard
+it: the Pi plays nothing; every number is the
+tool's. Phone speaker first, at your usual
+volume, as you play. Each pair: new, then the
+mix as it was (&mix=0).
+
+1. A level. Loud enough now? Does anything
+   crack, squash or pump? Do the coins ring
+   over the music, or stab? (undo: one line,
+   ADR 0075)
+https://larshansen.dev/viking/?debug&told&level=langkaia#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&mix=0#langkaia
+2. A run of coins: the tune makes room round
+   each one for a moment. Do you hear the
+   melody flutter? Then the carve is too deep.
+3. The swans hiss 3.5 dB louder when they
+   turn. A warning, or a fright?
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=1296&y=264#ostensjovannet
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=1296&y=264&mix=0#ostensjovannet
+4. The troll: beat it. Its drum now answers
+   the last blow at once and the fall comes on
+   the next beat. Satisfying, or busy?
+https://larshansen.dev/viking/?debug&told&level=nordmarka&x=3000#nordmarka
+5. On the map, walk into the mound and back
+   out: the theme goes on where it was, a long
+   note from its middle. Seamless?
+https://larshansen.dev/viking/?debug&told#kart
+6. Pause: the sound button is now three, in
+   turn: Sound: all, Sound: effects only (no
+   music, no beds, no places), Sound: off
+   (Lyd: alt, bare effekter, av). Does
+   effects only feel worth having? It is
+   remembered on the phone.
+https://larshansen.dev/viking/?debug&told&level=langkaia&sound=effects#langkaia
+7. On headphones: the booms (a cannon, a hard
+   landing, a door) are lighter under 150 Hz
+   than before; the music's bass is as it was.
+   Missed?
+https://larshansen.dev/viking/?debug&told&level=akershus#akershus
+
+The tool's WAVs, before and after, are on the
+Pi in ~/.cache/claude-scratch-larshansen/o93/wav/
+(listen/ has the five to hear first).
+
 ## The page
 
 One page, for the game in your hand. Open

@@ -1,4 +1,4 @@
-import type { Bus, Layer, Part, Sfx } from "@larshansen/pixelkit/sfx";
+import type { Bus, Layer, Part, Rank, Sfx } from "@larshansen/pixelkit/sfx";
 import { BEDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
@@ -58,7 +58,7 @@ interface Boss {
 /** What the score reads of a scene: its definition's id, bed, boss's layer, places and music, its play's lives, boss and his x, and whether it is the map. */
 export interface Heard {
   def: { id: string; bed?: BedKind; fight?: FightKind; places?: readonly Place[]; music?: { woke?: () => number | null } };
-  play: { lives: number; troll?: { phase: string } | null; boss?: Boss | null; body?: { x: number } };
+  play: { lives: number; troll?: { phase: string } | null; boss?: Boss | null; body?: { x: number; y?: number } };
   map: boolean;
 }
 /** What it reads of the page's state; `ending` (order 80): the card says line 1 (1) or line 2 (2) is complete. */
@@ -94,6 +94,11 @@ export function loopOf(id: Scored): Loop {
 }
 /** Whether a loop is music (at `MUSIC`) or a bed. */
 const isPiece = (id: Scored) => !(id in BEDS);
+/**
+ * The bed's rank for the kit's cap (order 93, `RANK.bed` of the kit, written here so this chunk takes nothing of the kit's but its
+ * types): a bed's and the places' notes give way first when the cap is full.
+ */
+export const BED_RANK = 0 as Rank;
 
 /** The music a scene plays (null: none of the score's; the encore has its own): the map's theme, line 1's piece, line 2's in its mood. */
 export function pieceOf(def: Heard["def"], map: boolean): PieceId | null {
@@ -127,15 +132,57 @@ export interface Playing {
 
 /**
  * Starts a loop on a new layer of the bus, coming up to `level` over the fade; a bed's floors with it. `at`: from that far into the
- * loop (order 80: the piece going on after the mound), else from its start.
+ * loop (order 80: the piece going on after the mound; since order 93 the bed too, and what was held there goes on from its place in
+ * the note, `resumed`), else from its start.
  */
 export function start(bus: Bus, id: Scored, level: number, now: number, at = 0): Playing | null {
-  const layer = bus.layer(0);
+  const layer = bus.layer(0, isPiece(id) ? undefined : BED_RANK);
   if (!layer) return null;
   if (!isPiece(id)) for (const [type, hz, q, vol] of BEDS[id as BedKind].floors) layer.floor(type, hz, q, vol * BEDS[id as BedKind].level);
   layer.fade(isPiece(id) ? level * MUSIC : level);
   // A little after now, so its first notes are not late.
-  return { loop: loopOf(id), layer, origin: now + 0.05 - at, until: now + 0.05 };
+  const p = { loop: loopOf(id), layer, origin: now + 0.05 - at, until: now + 0.05 };
+  if (at > 0)
+    for (const n of p.loop.notes)
+      for (const k of [0, 1]) {
+        const parts = n.parts.map((q) => resumed(q, at - n.at + k * p.loop.loop)).filter((q): q is Part => q !== null);
+        if (parts.length) layer.play(parts, p.until);
+      }
+  return p;
+}
+
+/** How fast a note taken up in its middle comes in, seconds (order 93): quick, under the layer's own fade up. */
+export const TAKEN_UP = 0.05;
+/**
+ * A part as heard from `o` seconds into its note (order 93, #229), or null: not begun (`o` not past 0), struck (a tone, a hiss: what
+ * is left of a struck note is its decay, and a new attack there would be a note that is not in the score), or as good as over. A held
+ * note goes on from its place: its rise what is left of it (or `TAKEN_UP`), its hold and fall what are left; in its fall, from where
+ * its fall is. A swell the same (in its fall, its filter opened quickly to where its sweep was and closing from there).
+ */
+export function resumed(q: Part, o: number): Part | null {
+  if (o <= 0) return null;
+  if (q[0] === "h") {
+    const [, type, f, dur, vol, delay, rise, fall, cut] = q;
+    if (o < delay) return ["h", type, f, dur, vol, delay - o, rise, fall, cut];
+    const u = o - delay;
+    const top = Math.max(rise, dur);
+    if (u < top) return ["h", type, f, Math.max(dur - u, TAKEN_UP), vol, 0, Math.max(rise - u, TAKEN_UP), fall, cut];
+    const left = top + fall - u;
+    if (left < 2 * TAKEN_UP) return null;
+    return ["h", type, f, TAKEN_UP, (vol * left) / fall, 0, TAKEN_UP, left - TAKEN_UP, cut];
+  }
+  if (q[0] === "s") {
+    const [, f0, f1, dur, vol, delay, rise] = q;
+    if (o < delay) return ["s", f0, f1, dur, vol, delay - o, rise];
+    const u = o - delay;
+    const up = Math.min(rise, dur / 2);
+    const left = dur - u;
+    if (left < 2 * TAKEN_UP) return null;
+    if (u < up) return ["s", f0, f1, left, vol, 0, Math.max(up - u, TAKEN_UP)];
+    // Past its top: from where it is, down to nothing at its end (the kit's swell goes up over `rise`, then down).
+    return ["s", f0, f1 * (f0 / f1) ** ((u - up) / (dur - up)), left, (vol * left) / (dur - up), 0, TAKEN_UP];
+  }
+  return null;
 }
 
 /**
@@ -174,12 +221,18 @@ export function startFight(bus: Bus, piece: Playing, base: "line1" | "line2", ki
 }
 
 /**
- * The boss beaten: the layer's fall on its next beat not yet given to the clock (what is scheduled cannot be taken back: 0.05 to
- * `AHEAD` and a beat after the blow, under the beaten sting), nothing of its bars from then; returns when the fall has sounded.
+ * The boss beaten (order 93, #228): the layer's bars go under at once, faded over a sixteenth (what was scheduled ahead with them), and
+ * a layer of its own takes the end: the boss's drum struck on the blow (`sting`), then its fall on the piece's next beat; with that
+ * beat within a sixteenth of the blow, the fall alone. Returns when the fall has sounded. (Until order 93 the fall went on the first
+ * beat not yet scheduled: up to `AHEAD` and a beat after the blow.)
  */
-export function beatFight(p: Playing, bpm: number, kind: FightKind, now: number): number {
-  const beat = nextOf(p, bpm, Math.max(now, p.until) - 0.05, 1);
-  p.stop = beat;
+export function beatFight(bus: Bus, p: Playing, bpm: number, kind: FightKind, now: number): number {
+  const beat = nextOf(p, bpm, now, 1);
+  const sixteenth = 15 / bpm;
+  const own = bus.layer(p.layer.level);
+  if (own) (p.layer.end(sixteenth), (p.layer = own));
+  p.stop = 0;
+  if (beat - now > sixteenth) p.layer.play(FIGHTS[kind].sting, now);
   p.layer.play(FIGHTS[kind].fall, beat);
   return beat + FALL;
 }
@@ -219,8 +272,9 @@ let ending: { p: Playing; ends: number } | null = null;
 /** The places' layer and their calls. */
 let places: Layer | null = null;
 let placing: Placing = { next: [], ends: [] };
-/** Where the level's piece was as he went into the mound (seconds into its loop), to go on from there. */
+/** Where the level's piece was as he went into the mound (seconds into its loop), to go on from there; since order 93 its bed's too. */
 let left: number | null = null;
+let bedLeft: number | null = null;
 let lives = 0;
 let dipUntil = 0;
 /** The page's sound, as last given (for the listening page). */
@@ -261,6 +315,54 @@ if (typeof document !== "undefined")
     tune = null;
   });
 
+/**
+ * Order 93 (G73, ADR 0075): the sound is a choice of three on the pause card: everything; effects only, the music off (the score: its
+ * pieces, the bosses' layers, the ending, the encore's tune, and the beds and the places' sounds, which are the music's ground and not
+ * anything he does or that is done to him); and nothing, which is the site's own switch (the bar's button and M, shared with the
+ * front page and the maze). The music's half is the viking page's own, kept in the browser as the switch is (`MUSIC_KEY`, "0" off).
+ * `?debug&sound=all|effects|none` sets it as the card does, the music's half for that visit only (nothing is the bar's switch, kept as
+ * that always is).
+ */
+export const MUSIC_KEY = "viking.music";
+export const CHOICES = { en: ["Sound: all", "Sound: effects only", "Sound: off"], nb: ["Lyd: alt", "Lyd: bare effekter", "Lyd: av"] } as const;
+/** Whether the music is off (effects only). */
+export let musicOff = (() => {
+  try {
+    return localStorage.getItem(MUSIC_KEY) === "0";
+  } catch {
+    return false;
+  }
+})();
+/** The choice now, by the page's switch: 0 everything, 1 effects only, 2 nothing. */
+export const choiceOf = (muted: boolean) => (muted ? 2 : musicOff ? 1 : 0);
+/**
+ * The pause card's button (order 93): it names the choice and moves it on, everything to effects only to nothing and round. Nothing is
+ * the bar's own switch (`mute`) pressed, so the bar, M and the card say the same. Returns what names it, for the page's card to call.
+ */
+export function choice(sfx: Pick<Sfx, "muted">, button: HTMLButtonElement, mute: HTMLButtonElement, lang: "en" | "nb") {
+  const named = () => (button.textContent = CHOICES[lang][choiceOf(sfx.muted)]);
+  const to = (c: number, keep = true) => {
+    if ((c === 2) !== sfx.muted) mute.click();
+    if (c < 2) {
+      musicOff = c === 1;
+      try {
+        if (keep) localStorage.setItem(MUSIC_KEY, musicOff ? "0" : "1");
+      } catch {
+        // storage refused: the choice lasts for this visit
+      }
+    }
+    named();
+  };
+  button.onclick = () => to((choiceOf(sfx.muted) + 1) % 3);
+  const q = new URLSearchParams(location.search);
+  const asked = q.has("debug") ? ["all", "effects", "none"].indexOf(q.get("sound") ?? "") : -1;
+  if (asked >= 0) to(asked, false);
+  named();
+  return named;
+}
+/** The encore's tune's sound with the music off: silent, its words still said. */
+const NO_TUNE = { muted: true, voice: () => undefined };
+
 /** The encore's tune's sound: through its own layer of the bus. */
 const tuneSound = {
   get muted() {
@@ -288,9 +390,9 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   const bus = sfx.bus;
   const now = bus?.now ?? null;
   if (!bus || now === null) return sfx;
-  if (sfx.muted || hush.on) {
+  if (sfx.muted || hush.on || musicOff) {
     endAll();
-    return sfx;
+    return musicOff && !hush.on ? NO_TUNE : sfx;
   }
   if (s !== scene) {
     // The ending goes on to the map its card goes to; into a level, it goes too.
@@ -299,7 +401,7 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     lives = s.play.lives;
     dipUntil = 0;
     quietUntil = 0;
-    left = null;
+    left = bedLeft = null;
     placing = { next: [], ends: [] };
   }
   const away = state.mode === "away";
@@ -344,14 +446,15 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
       const p = startFight(bus, music, base, kind, want.music, now);
       if (p) fight = { p, ends: null };
     } else if (fight && fight.ends === null) {
-      if (beaten(s.play)) fight.ends = beatFight(fight.p, PIECES[base].bpm, kind, now);
+      if (beaten(s.play)) fight.ends = beatFight(bus, fight.p, PIECES[base].bpm, kind, now);
       else if (!awake(s.play)) (end(fight.p), (fight = null));
       else fight.p.layer.fade(want.music * MUSIC, fade);
     } else if (fight?.ends && now >= fight.ends) (end(fight.p), (fight = null));
   }
   const kindOfBed = s.def.bed;
+  if (kindOfBed && away && bed) bedLeft = (now - bed.origin) % bed.loop.loop;
   if (!kindOfBed || (away && bed)) (end(bed), (bed = null));
-  else if (!bed && want.bed > 0) bed = start(bus, kindOfBed, want.bed, now);
+  else if (!bed && want.bed > 0) (bed = start(bus, kindOfBed, want.bed, now, bedLeft ?? 0)), (bedLeft = null);
   else bed?.layer.fade(want.bed, fade);
   // A layer at nothing is not scheduled (Game over's silence): it goes on from where the clock is when it comes back.
   for (const p of [music, bed, fight?.p]) if (p && p.layer.level > 0) schedule(p, now);
@@ -359,11 +462,11 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   const where = s.def.places;
   if (!where?.length || away) (end(places), (places = null));
   else {
-    if (!places && want.bed > 0) places = bus.layer(0);
+    if (!places && want.bed > 0) places = bus.layer(0, BED_RANK);
     places?.fade(want.bed, fade);
     if (places && places.level > 0 && playing) {
       const l = places;
-      hearPlaces(where, placing, s.play.body?.x ?? 0, now, (parts: readonly Part[], at: number, pan: number) => l.play(parts, at, pan));
+      hearPlaces(where, placing, s.play.body ?? { x: 0 }, now, (parts: readonly Part[], at: number, pan: number) => l.play(parts, at, pan));
     }
   }
   // The encore's tune stops when it is given no sound or he is back at his mark: its layer goes down, never cut.

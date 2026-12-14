@@ -2013,7 +2013,7 @@ export const SLOTTET: LevelDef = {
   farLight: { day: "#cde3b8" },
   looks: LOOKS,
   bed: "street",
-  places: [{ kind: "flag", x: 3681 }],
+  places: [{ kind: "flag", x: 3681, y: 48 }],
   map: MAP,
   legend: { solid: "#UP", oneWay: "=_:-", water: "~" },
   ramps: SLOPES,

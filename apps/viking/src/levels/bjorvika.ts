@@ -752,7 +752,7 @@ export const BJORVIKA: LevelDef = {
   sky: "evening",
   looks: LOOKS,
   bed: "harbour",
-  places: [{ kind: "gull", x: 541 }, { kind: "horn", x: 670 }],
+  places: [{ kind: "gull", x: 541, y: 368 }, { kind: "horn", x: 670, y: 288 }],
   map: MAP,
   legend: { solid: "#UI", oneWay: "=N", water: "~" },
   ramps: [],

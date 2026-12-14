@@ -1125,6 +1125,25 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   a rule only a running level needs belongs in feel's file, a measure in light's, a `?debug` switch in debug's.*
 - **A test's stand-in event may be no event** (order 92): light's test sends its wake events with no event object; a listener that read
   `e.repeat` threw there, and the wake after it never ran. *A listener in a file a test drives with stand-ins reads its event carefully.*
+- **A limiter's ceiling does not move with the level** (order 93): 4 dB louder, one worst case (the encore's tune with a jump, a hit
+  and a cannon at once) came through at 0.9004 (-0.9 dBFS), and lifting 3.7, 3.4 or 3 dB instead read 0.8974, 0.8922 and 0.8922: past
+  the limiter's ceiling the peak is its overshoot, not the input. Only the threshold moved it (-6.5 dB: -1.1). *When a peak does not
+  answer the level, look at what holds it.*
+- **A measure that reads exactly zero is broken** (order 93): with the carve in the bus, the tool's finder took the bus's filter for a
+  sound's own and found no bus; the music's swing read 0.0 LU in every level of a probe. *A number that cannot be (no music swinging
+  at all) is the tool's fault until shown otherwise; check the finders when the graph gains a node.* It happened twice: the duck's
+  dips then read 0 in every level of the first after run, the duck found by a second finder the carve had broken too.
+- **Broadband loudness hides masking by band** (order 93): line 2's coin read -1.3 LU over the music at its lowest tenth and 13 to
+  16 dB over it in its own third-octave: the music's loudest 50 ms there are its frame drum's hits, under 250 Hz, which no phone's
+  speaker plays. *Read a margin three ways (broadband, as the speaker plays both, in the sound's own band) before turning the mix to
+  move one.*
+- **A model that plays two streams one after the other cannot see them meet** (order 93): `hear.ts --minute` played the score over the
+  whole minute and then the run's sounds; the kit's new cap keeps its books on the clock, so by the second pass the music had ended
+  and the cap neither counted nor took it: a busy moment read 28 at once where the page holds 24. Played frame by frame, as the page's
+  loop does, it reads 24. *When a rule depends on two things at once, the model must play them in the page's order.*
+- **Experiments patched by pattern break when the checkout moves** (order 93): `mix.py` wrote a mix into copies of the branch by
+  replacing lines; a kit option added in the checkout changed a line it looked for, and a copy made after it would have run unmixed
+  but for its assert. *Every patch asserts it matched once.*
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

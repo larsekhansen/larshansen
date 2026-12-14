@@ -10,7 +10,10 @@ import { soundsFor } from "./notes";
 // Rules (held by `score.test.ts`):
 // - sparse: a call now and then (`every`, seconds, a random wait between the two), never a loop;
 // - bounded: at most `CAP` sound at once, in any level; a call that would make more waits for its next turn;
-// - stated: where each is, in its level's definition, as data;
+// - stated: where each is, in its level's definition, as data (since order 93 its height too, `y`: what is heard is that far from
+//   him across and up or down, so a sparrow on the square is out of reach from the top of a tower);
+// - heard on the way (order 93, #236): a place he comes near that has not called since he was last out of its reach calls soon
+//   (`SOON`, once he is within `COME` of its reach), never sooner than its least wait after its last call; its later calls wait;
 // - no meaning: nothing that sounds like what the rules do. No bell (the ledges on a beat ring bells), no quack where ducks are
 //   enemies, no splash (falling in), no cheer (the rune's hurra), no rattle of three low knocks (a ledge about to go), no rumble where
 //   a train is a carrier's arrival (the tunnel's sound is far down the tunnel, long and soft). Where a gull is an enemy (Langkaia,
@@ -18,10 +21,15 @@ import { soundsFor } from "./notes";
 
 export type PlaceKind = "gull" | "eider" | "sparrow" | "flag" | "crowd" | "fall" | "loon" | "train" | "horn" | "tram" | "creak" | "fountain" | "brook" | "tit" | "reeds" | "torch";
 
-/** A thing in a level that is heard: its kind and its x in the world (pixels). */
+/**
+ * A thing in a level that is heard: its kind and its x in the world (pixels), and since order 93 its height (`y`, world pixels down
+ * from the map's top): where it is heard from, the ground or water under it as its level's map has it, raised by what it is (a gull
+ * over the quay, a flag on its pole). Without one (Korketrekkeren's, on a run of ramps) it is at his height, as before.
+ */
 export interface Place {
   kind: PlaceKind;
   x: number;
+  y?: number;
 }
 
 export interface PlaceSound {
@@ -184,30 +192,48 @@ export const SOUNDS: Readonly<Record<PlaceKind, PlaceSound>> = {
   }
 };
 
-/** A level's places as they are being heard: each one's next call (seconds on the audio clock), and when the calls sounding end. */
+/**
+ * A level's places as they are being heard: each one's next call (seconds on the audio clock), and when the calls sounding end; since
+ * order 93 when each last called, and whether he has come near it since he was last out of its reach.
+ */
 export interface Placing {
   next: number[];
   ends: number[];
+  last?: number[];
+  near?: boolean[];
 }
 
+/** Order 93 (#236): how near is near, a share of a place's reach (there a call is NEAR × 0.16 as loud as written, 10 dB under near). */
+export const COME = 0.6;
+/** How soon a place he has come near calls, seconds: the least and the most (so two that he comes to at once seldom call together). */
+export const SOON: readonly [number, number] = [0.4, 1.6];
+
 /**
- * Once a frame (order 80): each place whose time has come calls, if he is within its reach and fewer than `CAP` are sounding: as loud
- * as it is near him (the square of how near), panned to its side; then it waits again. `play` puts the parts on the clock.
+ * Once a frame (orders 80 and 93): each place within his reach whose time has come calls, if fewer than `CAP` are sounding: as loud as
+ * it is near him (the square of how near, across and up or down), panned to its side (by how far across); then it waits again. A place
+ * he comes within `COME` of its reach, out of its reach since its last call, calls `SOON`. `play` puts the parts on the clock.
  */
-export function hearPlaces(places: readonly Place[], st: Placing, him: number, now: number, play: (parts: readonly Part[], at: number, pan: number) => void, rand = Math.random) {
+export function hearPlaces(places: readonly Place[], st: Placing, him: { x: number; y?: number }, now: number, play: (parts: readonly Part[], at: number, pan: number) => void, rand = Math.random) {
   st.ends = st.ends.filter((e) => e > now);
+  const last = (st.last ??= []);
+  const near = (st.near ??= []);
   places.forEach((pl, i) => {
     const s = SOUNDS[pl.kind];
-    // The first call some time after he comes: never all at once as a level opens.
-    if (st.next[i] === undefined) st.next[i] = now + s.every[0] * (0.3 + rand());
+    const across = pl.x - him.x;
+    const d = Math.hypot(across, pl.y === undefined || him.y === undefined ? 0 : pl.y - him.y);
+    if (d >= s.reach) return void (near[i] = false);
+    if (!near[i]) {
+      if (d >= s.reach * COME) return;
+      near[i] = true;
+      st.next[i] = Math.max(now + SOON[0] + (SOON[1] - SOON[0]) * rand(), (last[i] ?? -Infinity) + s.every[0]);
+    }
     if (now < st.next[i]) return;
     st.next[i] = now + s.every[0] + (s.every[1] - s.every[0]) * rand();
-    const d = pl.x - him;
-    if (Math.abs(d) >= s.reach || st.ends.length >= CAP) return;
-    const near = NEAR * (1 - Math.abs(d) / s.reach) ** 2;
-    const parts = s.make(rand()).map((p) => louder(p, near));
+    if (st.ends.length >= CAP) return;
+    const parts = s.make(rand()).map((p) => louder(p, NEAR * (1 - d / s.reach) ** 2));
     const at = now + 0.05;
-    play(parts, at, Math.max(-1, Math.min(1, d / s.reach)) * 0.8);
+    play(parts, at, Math.max(-1, Math.min(1, across / s.reach)) * 0.8);
     st.ends.push(at + soundsFor(parts));
+    last[i] = at;
   });
 }

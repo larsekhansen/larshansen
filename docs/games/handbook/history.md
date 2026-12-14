@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 93: the mix, heard through
+
+Order 93, the mix, heard through (`orders/93-the-mix-heard-through.md`; branch `mix`; built on 14 December, reviewed and merged the
+same day, PR #326), the aspect map's A3 (ADR 0075, amending 0062 and, for the viking page, 0061): by `tools/hear.ts`'s model alone,
+nobody having heard it, a minute of play -16.8 to -18.0 LUFS as a phone plays it (from -20.4 to -21.6), the true peak at most -1.2
+dBFS: the viking page's master 4 dB louder, its effects cut under 150 Hz (a phone's speaker gives nothing there; the limiter took 8.7
+dB without it) and its limiter's threshold -6.5; the effects over the music by a 9 dB carve in their own band (Q 1.4, never under 250
+Hz) and a duck's depth by rank (6, 4, 1 dB), the coin with a sine an octave over it (line 1's coin 4.5 to 4.9 LU over the music at the
+lowest tenth, from under 1), the swan's hiss 0.15 (3.5 LU over the serpent's fight, from 0.2); the music's swing unchanged; past the
+cap a new source takes the lowest-ranked, quietest, oldest with a 10 ms fade, live sources in a heap, panners pooled and ended layers
+disconnected; a place's sound by his height too, and called as he comes near; back from the mound the piece and its bed resume where
+they were; a beaten boss's drum on the blow and its fall on the next beat; the pause card's sound a choice of three (all, effects only,
+off). Ways tried and dropped are written with their numbers in `o93/after.md`. Measures: every run file, the maze, the front page,
+order 51's walk and 79 of the front page's 81 sounds identical (the two that differ are the viking page's own hiss); viking 935 tests;
+frame time -0.2 %; the first script 59,398 bytes. A3 held at 2.5 until it is heard on an iPhone. Five before-and-after WAVs for Lars
+are in `~/.cache/claude-scratch-larshansen/o93/wav/listen/` on the Pi.
+
+What it left: for Lars, seven things to listen for (#328); for nobody, the mix's loose ends (#327).
+
 ## Order 92: nothing in the way
 
 Order 92, nothing in the way (`orders/92-nothing-in-the-way.md`; branch `nothing`; built on 14 December, reviewed and merged the same

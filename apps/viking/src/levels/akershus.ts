@@ -914,7 +914,7 @@ export const AKERSHUS: LevelDef = {
   farLight: { day: "#c8b8d8" },
   looks: LOOKS,
   bed: "harbour",
-  places: [{ kind: "eider", x: 2837 }],
+  places: [{ kind: "eider", x: 2837, y: 560 }],
   map: MAP,
   legend: { solid: "QWBK#", oneWay: "_=-^", water: "~" },
   ramps: [],

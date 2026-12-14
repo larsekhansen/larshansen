@@ -1058,7 +1058,7 @@ export const NORDMARKA: LevelDef = {
   sky: "twilight",
   bed: "forest",
   fight: "troll",
-  places: [{ kind: "loon", x: 144 }],
+  places: [{ kind: "loon", x: 144, y: 288 }],
   map: MAP,
   legend: { solid: "#K", oneWay: "_-", water: "w" },
   ramps: [],

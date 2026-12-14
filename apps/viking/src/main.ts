@@ -172,7 +172,7 @@ const sfx: Sfx = {
 };
 /** The score (order 79, ADR 0062): the music and the places' beds, in a file of their own fetched as the page starts; asked once a frame. */
 let scored: typeof import("./game/score/heard").heard | null = null;
-void import("./game/score/heard").then((m) => void ((scored = m.heard), woken()), fell);
+void import("./game/score/heard").then((m) => void ((scored = m.heard), (soundNamed = m.choice(sfx, finishSound, muteButton, lang)), woken()), fell);
 wireMute($<HTMLButtonElement>("mute"), sfx, soundWords(lang));
 followReducedMotion();
 // `?debug&reduced`: reduced motion, for looking at it in a browser that cannot be asked for it.
@@ -968,11 +968,14 @@ function tryAgainAtBoss() {
 
 const finishOn = $<HTMLButtonElement>("finish-on");
 const finishMap = $<HTMLButtonElement>("finish-map");
-/** On the pause's card only (order 85): starting again, and the sound (the bar's own sound button pressed, its name copied). */
+/**
+ * On the pause's card only (order 85): starting again, and the sound (the bar's own sound button pressed, its name copied); since
+ * order 93 a choice of three (everything, effects only, nothing) once the score's file has come (`choice` in `game/score/heard.ts`).
+ */
 const finishAgain = $<HTMLButtonElement>("finish-again");
 const finishSound = $<HTMLButtonElement>("finish-sound");
 const muteButton = $<HTMLButtonElement>("mute");
-const soundNamed = () => (finishSound.textContent = muteButton.getAttribute("aria-label"));
+let soundNamed = () => (finishSound.textContent = muteButton.getAttribute("aria-label"));
 /**
  * A card comes: which, and from when, for the card after a rune going by itself; the pause's button is not for it. Its title and first
  * line, its other lines hidden (the card after a rune has them filled by feel's file), and the keyboard on its button.
@@ -1076,7 +1079,7 @@ window.addEventListener("blur", () => pause());
 // A tap or a click on the pause's card, anywhere but its other buttons, resumes.
 finishEl.addEventListener("click", (e) => state.card === "paused" && ![finishMap, finishAgain, finishSound].includes(e.target as HTMLButtonElement) && resume());
 finishAgain.addEventListener("click", () => restartLevel());
-finishSound.addEventListener("click", () => (muteButton.click(), soundNamed()));
+finishSound.onclick = () => (muteButton.click(), soundNamed());
 
 /** A step or a draw threw (the kit's loop caught it, wrote it to the console, and goes on): a card to start the level again. */
 function showBroken(_err?: unknown, look = false) {

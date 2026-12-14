@@ -35,7 +35,7 @@ export interface Log {
    * Since order 80, what the score reads of the play: at a step, his x (world pixels), his lives, and whether the level's boss is in
    * its fight (1) and beaten (1); every tenth of a second and wherever one of them changes. Records before it have none.
    */
-  track?: [n: number, x: number, lives: number, awake: number, beaten: number][];
+  track?: [n: number, x: number, lives: number, awake: number, beaten: number, y?: number][];
 }
 
 const HERE = import.meta.dir;
@@ -143,7 +143,8 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
     if (ev.boss === "gone") calls.push({ n, kit: "clear", by: "card" });
     if (ev.rune && p.rune) runeAt = n;
     if (p.def.music) p.def.music(tune, p.boss?.state ?? null, p.t);
-    const now: [number, number, number, number, number] = [n, Math.round(p.body.x), p.lives, score.awake(p) ? 1 : 0, score.beaten(p) ? 1 : 0];
+    // Since order 93 his height too (a place's sound is heard across and up or down).
+    const now: [number, number, number, number, number, number] = [n, Math.round(p.body.x), p.lives, score.awake(p) ? 1 : 0, score.beaten(p) ? 1 : 0, Math.round(p.body.y)];
     const last = track.at(-1);
     if (!last || n % 6 === 0 || now[2] !== last[2] || now[3] !== last[3] || now[4] !== last[4]) track.push(now);
     n++;

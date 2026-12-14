@@ -218,3 +218,71 @@ export function truePeak(x: Float32Array): number {
   }
   return peak;
 }
+
+// --- The mix (order 93) ---------------------------------------------------------------------------------------------------------
+
+/**
+ * How much a stretch's level swings (order 93): its short-term loudness (BS.1770 over 3 s, one every 10 ms), gated as EBU Tech 3342
+ * gates its loudness range (absolute -70 LUFS, then 20 LU under the gated mean), the 95th percentile less the 10th, in LU. Read on
+ * the music as heard under the effects, it is how far a duck or a compressor makes the music go up and down, the music's own
+ * phrases with it; read on the music alone, the phrases alone.
+ */
+export function swing(x: Float32Array): number {
+  const st = shortLoudness(x, 3);
+  const abs = st.filter((l) => l > -70);
+  if (abs.length < 2) return 0;
+  const mean = 10 * Math.log10(abs.reduce((s, l) => s + 10 ** (l / 10), 0) / abs.length);
+  const kept = abs.filter((l) => l > mean - 20).sort((a, b) => a - b);
+  const at = (p: number) => kept[Math.min(kept.length - 1, Math.max(0, Math.round(p * (kept.length - 1))))];
+  return at(0.95) - at(0.1);
+}
+
+/**
+ * The integrated loudness of what a phone's small speaker plays of `x` (order 93): `x` through a high pass at 250 Hz (two poles,
+ * Butterworth), then BS.1770 as `loudness`. A phone's speaker gives little under a few hundred hertz (A3.7); the difference from
+ * `loudness` is how much of a mix's loudness it does not play.
+ */
+export function speakerLoudness(x: Float32Array): number {
+  return loudness(speaker(x)).integrated;
+}
+
+/** What a phone's speaker plays of a signal (order 93): over 250 Hz, a Butterworth high-pass of the second order. */
+export function speaker(x: Float32Array): Float32Array {
+  const f0 = 250;
+  const w = Math.tan((Math.PI * f0) / SR);
+  const q = Math.SQRT1_2;
+  const a0 = 1 + w / q + w * w;
+  return Float32Array.from(biquadRun(Float64Array.from(x), [1 / a0, -2 / a0, 1 / a0], [(2 * (w * w - 1)) / a0, (1 - w / q + w * w) / a0]));
+}
+
+/** The third-octave bands from 100 Hz to 10 kHz (order 93), their lower and upper edges. */
+const THIRDS = Array.from({ length: 21 }, (_, i) => 100 * 2 ** (i / 3)).map((c) => [c * 2 ** (-1 / 6), c * 2 ** (1 / 6)] as const);
+
+/**
+ * How far a short sound stands over the music in its own band (order 93): the sound alone and the music alone over the same stretch
+ * (`fx`, `music`: the same frames), each through a Hann window and into third-octave bands; of the bands that hold at least a tenth of
+ * the sound's energy, the most the sound's band stands over the music's, dB. A sound is heard through music in the band where it
+ * stands over it most (masking is by band), which a broadband loudness does not see: a hiss at 3 kHz over a drum under 1 kHz.
+ */
+export function bandMargin(fx: Float32Array, music: Float32Array): number {
+  const n = pow2(fx.length);
+  const spec = (x: Float32Array) => {
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    for (let i = 0; i < x.length; i++) re[i] = x[i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (x.length - 1)));
+    fft(re, im);
+    return THIRDS.map(([lo, hi]) => {
+      let e = 0;
+      for (let k = Math.ceil((lo * n) / SR); k <= Math.floor((hi * n) / SR) && k < n / 2; k++) e += re[k] * re[k] + im[k] * im[k];
+      return e;
+    });
+  };
+  const f = spec(fx);
+  const m = spec(music);
+  const total = f.reduce((s, e) => s + e, 0);
+  let best = -Infinity;
+  f.forEach((e, b) => {
+    if (e >= total / 10) best = Math.max(best, 10 * Math.log10(e / Math.max(m[b], 1e-30)));
+  });
+  return best;
+}
