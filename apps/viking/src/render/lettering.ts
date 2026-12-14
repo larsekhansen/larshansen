@@ -1,7 +1,7 @@
 import { view } from "@larshansen/pixelkit/paint";
 import { ROLES, SIGN_PAINT } from "@larshansen/pixelkit/palette";
 import { fontPx, hand, textCtx, type Hand } from "@larshansen/pixelkit/text";
-import { CAP, ROWS, edgePath, paint, path, width } from "./letters";
+import { CAP, ROWS, paint, path, width } from "./letters";
 
 // The game's own letters set (order 91, ADR 0073): how large each kind of word is drawn and on what, in the bar's hand (order 85): a
 // plate with a pixel edge and cut corners, never a rounded web pill. The face is `render/letters.ts`; this is the hand that sets it.
@@ -224,17 +224,6 @@ export const talkType = (font: number) => {
 // copy. Redrawn as the page changes the text (a MutationObserver, before the next paint: an inline SVG has nothing to load, so no frame
 // shows it blank), at a whole number of device pixels a glyph pixel.
 
-/** An SVG of a line's pixels, as a CSS url (for a style; the page's words are inline SVG). */
-export const svgOf = (text: string) => {
-  const w = Math.max(1, width(text));
-  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${ROWS}' shape-rendering='crispEdges'><path d='${path(text)}'/></svg>`)}")`;
-};
-/** The same with a one-pixel line of `edge` round every letter (the pad's words over the picture). */
-export const svgEdged = (text: string, ink: string, edge: string) => {
-  const w = Math.max(1, width(text)) + 2;
-  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${ROWS + 2}' shape-rendering='crispEdges'><path fill='${edge}' d='${edgePath(text, 1, 1)}'/><path fill='${ink}' d='${path(text, 1, 1)}'/></svg>`)}")`;
-};
-
 /**
  * The kinds of the page's own words and the capital each wants, CSS pixels: the bar's numbers (13: at the bar's own 11.66 their
  * one-pixel stroke read lighter than the bold system font they replace, so a step larger), the cards' titles, the buttons.
@@ -267,8 +256,9 @@ export function letterEl(el: HTMLElement, kind: keyof typeof PAGE_CAPS) {
     svg.setAttribute("class", "lt");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("viewBox", `0 0 ${w} ${ROWS}`);
-    svg.setAttribute("width", `${(w * c) / d}`);
-    svg.setAttribute("height", `${(ROWS * c) / d}`);
+    // Its size in its own style: the bar's rules for its icons (`.lives svg`) must not size it.
+    svg.style.width = `${(w * c) / d}px`;
+    svg.style.height = `${(ROWS * c) / d}px`;
     svg.setAttribute("shape-rendering", "crispEdges");
     svg.setAttribute("fill", "currentColor");
     svg.appendChild(document.createElementNS(SVG, "path")).setAttribute("d", path(text));

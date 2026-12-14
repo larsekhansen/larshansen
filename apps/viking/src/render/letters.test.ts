@@ -8,7 +8,7 @@ import { fresh, type Progress } from "../game/progress";
 import { BUILT, ENCORE_STOP, LINE, ORDER, loadLevel } from "../levels/index";
 import { kartDef } from "../levels/kart";
 import { kartArt } from "../levels/kartArt";
-import { BASELINE, CAP_TOP, CHARS, ROWS, X_TOP, glyphCols, inkOf, inkRows, width, writes } from "./letters";
+import { BASELINE, CAP_TOP, CHARS, ROWS, X_TOP, edgePath, glyphCols, inkOf, inkRows, width, writes } from "./letters";
 
 // The game's own letters (order 91, ADR 0073): the face keeps its lines, the letters a reader could take for one another are told
 // apart, a pair set closer never touches, and every word the game can draw has its letters (no fallback to the system font in play).
@@ -97,6 +97,24 @@ describe("letters a reader could take for one another are told apart", () => {
 
   test("the digits are one width, so a running clock does not move", () => {
     expect(new Set([..."0123456789"].map((d) => width(d)))).toEqual(new Set([4]));
+  });
+});
+
+describe("the outline for words over the picture", () => {
+  test("a line's outline is a pixel round every letter's ink and never on it", () => {
+    const text = "Gå inn, Øy!";
+    const ink = new Set<string>();
+    inkOf(text, (x, y) => ink.add(`${x},${y}`));
+    const edge = new Set([...edgePath(text).matchAll(/M(-?\d+) (-?\d+)/g)].map((m) => `${m[1]},${m[2]}`));
+    expect(edge.size).toBeGreaterThan(ink.size / 2);
+    for (const k of edge) expect(ink.has(k)).toBe(false);
+    for (const k of ink) {
+      const [x, y] = k.split(",").map(Number);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const n = `${x + dx},${y + dy}`;
+        expect(ink.has(n) || edge.has(n)).toBe(true);
+      }
+    }
   });
 });
 
