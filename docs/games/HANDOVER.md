@@ -2561,6 +2561,40 @@ know:
 - **Undo**: each rule by its switch; in code, `leave` and `swing` out of `SNAPPY`, a rule false in `ON`, `cardTap`'s age test in
   `game/card.ts`.
 
+## Order 93: the mix, heard through
+
+Order 93 (`orders/93-the-mix-heard-through.md`; ADR 0075, amending 0062; the aspect map's A3 (A3.1-2, A3.3, A3.5; G73); before and
+after in `apps/viking/tools/review/o93/`). The game louder on a phone without the music pumping, the effects over the music by their own
+band, voices that never run out or leak, places heard by height and on the way, the mound and a beaten boss in time, and the music
+apart from the effects. Nobody has heard it: every number is `tools/hear.ts`'s. What to know:
+- **The mix is the page's options** (`SFX_OPTS` in `render/feel.ts`): `level` (the kit's 0.14 at 28 dB, 4 more than order 78's),
+  `limit` (the limiter's threshold, -6.5: at the kit's -6 the encore's worst moment came through at -1.0 dBFS), `fxCut` (a high-pass
+  at 150 Hz on the effects alone before the master, the music's bass untouched), `carve` (a peaking cut in the bus at a ducking
+  sound's own pitch, never under the kit's `CARVE_FLOOR`, 250 Hz), `depth` (the duck's depth per sound by rank: `DUCK_DEPTH` in
+  feel's file), `coin` (the kit's coin with an octave over it, the viking page's own). Each is the kit's, opt-in: the front page and
+  the maze build their synth without them and play what they played (`hear.ts --front`: every kit sound's md5 the same). `?debug&mix=0`
+  builds the synth as order 92 left it, for hearing the two side by side (`MIX92`).
+- **The cap steals** (the kit's `admit` and `take` in `sfx.ts`): by `RANK` (bed 0, ornament 1, music 2, world 3, his own 4), then the
+  quietest, then the oldest. A new sound of the kit's is his own unless in `WORLD`; a page voice his own unless in the page's `rank`
+  (`WORLDLY` in feel's file). A bus layer is ranked when made (`bus.layer(level, rank)`): the score's pieces the music, beds and places
+  `BED_RANK`. What it refused is counted by rank in `bus.cap`.
+- **Nothing walks every source per note**: the live sources are a heap by their end; the exact count at a time is taken only when the
+  heap's count is at the cap. Panners are pooled per layer; an ended layer's gain is disconnected when the next is made.
+  `tools/hear.test.ts` holds both over twenty minutes of Akerselva (the tool's own pretended Web Audio counts the nodes).
+- **Places**: a place has `y` in its level's definition (world pixels; tests hold every one inside its map), and `hearPlaces` takes his
+  height into the distance. First call: `COME` and `SOON` in `places.ts`.
+- **The mound**: `start(..., at)` plays `resumed` parts for what was sounding at `at` (held notes and swells; struck notes are not
+  struck again). The bed's place is kept as the piece's (`bedLeft` beside `left` in `heard.ts`).
+- **A beaten boss**: `beatFight` in `heard.ts`; the sting per boss is `sting` in `fights.ts`.
+- **The three-way switch** is `choice` in `heard.ts` (the score's chunk): the card's button cycles all, effects only, off; off is the
+  site's own mute; effects only is `viking.music` "0". `?debug&sound=all|effects|none`. The first script only hands it the button.
+- **The tool**: `hear.ts --margins` (every level's coin, the hiss where swans are and over the serpent's fight, the bosses' voices,
+  the stomp; broadband, as a phone's speaker plays both, and in the sound's own band), `--minute` reports the phone model, the
+  limiter's work and the music's swing; the runs record his height (`--runs` again for runs made before order 93: the places need it).
+  `tools/hear/audio.ts` renders filters of every kind the kit makes, a compressor anywhere in the graph (the bus compressor tried), and
+  finds the bus past the carve. Experiments: `~/.cache/claude-scratch-larshansen/o93/bin/` (`exptree.sh`, `mix.py`, `mprobe.ts`).
+- **Undo**: in one line each, in ADR 0075.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

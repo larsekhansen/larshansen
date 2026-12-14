@@ -6,7 +6,8 @@ modelled), order 93's tool on order 92's game: the game's files as on origin/mai
 counts the same). Archive: `~/.cache/claude-scratch-larshansen/o93/before/`; the logs and json lines in `o93/hear/before/`.
 
 The runs (order 80's way): `--runs` at seeds 201 to 210, the sloppy player at ±2 and ±4 steps, every level and the encore (340
-runs, each clears). A minute is a run's first 60 s, its sounds replayed through the synth with the score as the page plays it (the
+runs: 307 clear, 29 leave their route, one gives up, one loses its lives, two run out of time; each is measured for as long as it
+plays, up to the minute). *Corrected after: this said "each clears".* A minute is a run's first 60 s, its sounds replayed through the synth with the score as the page plays it (the
 piece, the bed, the places, by the run's own positions). Every number is a median over a level's 20 runs, with the most where said.
 
 ## What is measured, and how

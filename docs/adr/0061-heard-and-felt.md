@@ -4,6 +4,9 @@ Decided 2026-12-11 in order 78 (`docs/games/orders/78-heard-and-felt.md`), the f
 the gaps where the game lagged most for least effort were how it sounds on a phone and how it answers the hand. Within every
 earlier record but where it says it amends one. Every change here is undone in one line (each named below).
 
+Amended for the viking page by [0075](0075-the-mix-heard-through.md) (order 93): its master 4 dB louder (28 dB over the kit's level,
+not 24) and its limiter's threshold -6.5 dB (the kit's -6 for the front page and the maze), with a high-pass at 150 Hz on its effects.
+
 ## Context
 
 The map's ranked gaps put sound and feel first. On an iPhone the game was silent on the first tap and, with the ring switch on

@@ -9,6 +9,11 @@ Amended the same day by order 80 (`docs/games/orders/80-the-score-completed.md`,
 layer, the ending, the duck, the sounds of place and four fixes, below; what order 79 left "until order 80" is built. Before and after:
 `apps/viking/tools/review/o80/`.
 
+Amended by [0075](0075-the-mix-heard-through.md) (order 93, the mix): the duck's depth by rank with a carve in the sound's own band
+and the coin's 1 dB, the cap stealing instead of refusing, places by height and a first call when he comes near, the bed and a held
+note going on after the mound, a beaten boss's bars under at the blow, and the music apart from the effects (G73, a separate switch
+after all). The paragraphs below say where.
+
 ## Context
 
 Lars, 11 December 2026: "i like silksong for its score". The aspect map's lowest score was music (A1, 1 of 5, weight 3, the top of the
@@ -127,7 +132,8 @@ gate, curse, stone, splash, door, bench; the page's hurt, stomp, boss hit, block
 growl, rev, rear, headliner, stab, snap, open, lifted) take the music down 6 dB in 10 ms, hold it while they sound, and let it back
 over 250 ms; a coin and the kit's stomp (a bass drum's throw, the plough's line) 2 dB; a lighter duck in a deeper one never lifts it.
 By automation from a curve kept in JavaScript (cancel the gain's future, set its value now, ramp), because Firefox has no
-cancel-and-hold. **Not in the encore** (`bus.ducks` off where the scene's music is its own fight): its band is mixed under its
+cancel-and-hold. *Since order 93 (ADR 0075)*: the depth by rank on the viking page (his own and a boss's 6 dB, the world's 4, the coin
+1, the kit's stomp 2), with a carve of 9 dB round the sound's own pitch in the bus. **Not in the encore** (`bus.ducks` off where the scene's music is its own fight): its band is mixed under its
 effects already (ADR 0055, 0061), and ducked under each of Loki's blows it pumped. **Why only key sounds**: the first try ducked every
 sound over a volume and Langkaia's music was down a third of the time in 63 dips a minute (every landing, coin and jump): pumping. My
 rule, by its numbers: dips of 3 dB or more more than 12 a minute, or a train of them longer than 2 s. Counted with the key sounds (the second setting): 5 to 8 dips
@@ -141,7 +147,9 @@ The music gives way, the effects never. A bus note's source stops where its soun
 the last bar under the next). The fights reached 26 before it, 24 with it but for one moment of 25 in Gamlebyen's (refusing at a
 note's start cannot hold an effect that comes later; stealing could). What it costs the music alone, a minute of each fight: the
 troll's 2 sources of 720, the plough's 12 of 1102, the serpent's 14 of 614, mostly doublings an octave up, at bar lines where the
-drone's crossfade meets the downbeat (with 5 kept: 1, 2 and 5, but the fights measured 25 and 26).
+drone's crossfade meets the downbeat (with 5 kept: 1, 2 and 5, but the fights measured 25 and 26). *Since order 93 (ADR 0075)*: past
+the cap a new source takes a sounding one of the lowest rank no higher than its own (the quietest, the oldest), effects included;
+none refused but where all that sounds outranks it.
 
 ## Decision: the sounds of place (G67, order 80)
 
@@ -150,8 +158,9 @@ Each level names one or two things in it that are heard now and then (`places` i
 Vigelandsparken, the flag at Slottet, the crowd at Holmenkollen and in the encore, the falls on Akerselva, a loon on Sognsvann, the
 T-bane far down its tunnel under Stortinget, a ship's horn on the fjord from Ekeberg and Bjørvika, the tram in its curve in Gamle Oslo,
 the Viking ship's creak at Bygdøy, the fountain in Vigelandsparken, the brook and the coal tits on Korketrekkeren, the reeds at
-Østensjøvannet, the torches in Gamlebyen. **Sparse**: each calls after a random wait (5 to 28 s by kind), never a loop. **Near**: as
-loud as the square of how near he is within its reach (360 to 900 px), panned to its side (a layer's note may take a pan; a
+Østensjøvannet, the torches in Gamlebyen. **Sparse**: each calls after a random wait (5 to 28 s by kind), never a loop (*since order
+93*: the first soon after he comes near). **Near**: as loud as the square of how near he is within its reach (360 to 900 px; *since
+order 93* across and up or down), panned to its side (a layer's note may take a pan; a
 StereoPannerNode where the browser has one). **Bounded**: at most two sound at once (`CAP`). **On the bed's layer**: a card, the
 mound, the pause and the duck do to them what they do to the bed; they call only while he plays. **No meaning**: nothing like an
 enemy, a pickup, a bell, a splash or a cheer; where a gull or a duck is an enemy the calls are placed away from it.
@@ -160,7 +169,9 @@ enemy, a pickup, a bell, a splash or a cheer; where a gull or a duck is an enemy
 
 The kit's synth has a music bus, opt-in (`music` in `SfxOptions`, the viking page's): the score and the beds play through gains of their
 own, in layers that only ever move by ramps (`FADE`, 0.3 s), never a cut; the encore's tune goes through it too (its stops become fades).
-The sound switch mutes it with everything else (muted, nothing is scheduled); a separate music volume is noted for later (G73). The
+The sound switch mutes it with everything else (muted, nothing is scheduled); a separate music volume is noted for later (G73).
+*Since order 93 (ADR 0075)*: the pause card's sound button is a choice of three, all, effects only (the bus silent: music, beds,
+places) and off. The
 front page and the maze have no bus.
 
 ## Every undo, in one line
@@ -184,6 +195,7 @@ front page and the maze have no bus.
 
 - **Music in the maze**: ADR 0007 stands.
 - **A separate music volume** now: the sound button mutes all; a second control is a design question for the bar (ADR 0061's note on room).
+  *Reversed by order 93 (ADR 0075)*: a choice of three on the pause card, not a volume.
 - **Samples or recorded instruments**: the kit's synth only, as every sound in the game.
 - **The game's steps as the music's clock** (the encore's way): the hold would put it out of time, and a slow frame would stretch it.
 - **A compressor on the master to raise the level** (order 80): it would pump everything, the effects too; the duck moves only the
