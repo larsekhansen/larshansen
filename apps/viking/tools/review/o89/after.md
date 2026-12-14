@@ -190,14 +190,14 @@ Akershus fell for a cause (the hang meeting a crow, and a hop into a cannon) and
 - **Akershus** (`levels/routes/akershus.ts`, a snappy route of its own since this order, for the sloppy player; `leap` in `game/bot.ts`
   took a `hold` for it, 40 as before when not given). The scripted route was clear with no heart either way; the sloppy player at ±2
   finished 31 of 60 against 36 before. Two places. The leap over the wall-walk's first gap (column 62) now lets go of the jump at step
-  13, where the hang would begin: held, he came down past the crow at column 66 five to eight pixels higher than before (at x 1031,
-  y 300 against 308), into its low swoop; the crow hit him in 17 runs of 60 at ±2 (8 before), knocked him back into the gap, and the run
+  13, where the hang would begin: held, he came down past the crow at column 66 five to eight pixels higher than before (at x 1031, y
+  300 against 308), into its low swoop; the crow hit him in 17 runs of 60 at ±2 (8 before), knocked him back into the gap, and the run
   was lost. And the cannon at the end of the wall over the ditch (column 121) is walked into without first walking to it: stopped short
-  by a late key, the walk hops (it hops whatever stops him), the hop with its hang came down in the cannon's mouth, the cannon fired
-  him while the walk was still steering back for its mark (the throw's steering took his speed across from 4.25 to 0.9 px a step over
-  the shot, measured before the lean was mended, part 2; a cannon leaned against on origin/main falls short as far), and he fell short into the ditch. 28 runs of 120 ended there after the rules, as many as
-  before; with the crow's leap mended, 42, since more runs came that far. With both (and the lean of part 2): 58 of 60 at
-  ±2 and 45 of 60 at ±4 (36 and 27 before the order).
+  by a late key, the walk hops (it hops whatever stops him), the hop with its hang came down in the cannon's mouth, the cannon fired him
+  while the walk was still steering back for its mark (the throw's steering took his speed across from 4.25 to 0.9 px a step over the
+  shot, measured before the lean was mended, part 2; a cannon leaned against on origin/main falls short as far), and he fell short into
+  the ditch. 28 runs of 120 ended there after the rules, as many as before; with the crow's leap mended, 42, since more runs came that
+  far. With both (and the lean of part 2): 58 of 60 at ±2 and 45 of 60 at ±4 (36 and 27 before the order).
 - **The feather's way to Rådhuset's bracteate** (`levels/levels.test.ts`, the snappy body's only): the second jump at step 18 now goes
   higher (the hang at both tops) and carried him over the bracteate and off the roof; letting go of the way 30 steps in, he comes down on
   it.
@@ -226,7 +226,8 @@ Akershus fell for a cause (the hang meeting a crow, and a hop into a cannon) and
   script (`index`) +269; the feel file (`feel`, `snappy.ts` and now `assist.ts`) 93,452 to 93,985, +533; the snappy routes' chunks
   Rådhuset +89, Akershus +73 (its own route, new), Vigelandsparken +37; every other chunk -9 to +3, the minifier's names moving. All
   the scripts together +916 bytes.
-- **The front page**: being measured (`o89/bin/measures89c.sh`).
+- **The front page**: 28 of 28 pictures byte-identical with origin/main's, on the final build (`apps/landing` untouched; it builds
+  the kit's `physics.ts`, which every body's `peak` now touches).
 - **The classic body's run files**: all seventeen byte-identical with order 70's, on the final code; the snappy body with the four rules
   off, all seventeen as order 71's (`levels.md`, part 1).
 - **The maze**: its 18 runs as origin/main's, its seven ghosts byte-identical, origin/main's ghosts replayed on the branch all in the
@@ -237,23 +238,33 @@ Akershus fell for a cause (the hang meeting a crow, and a hop into a cannon) and
   and 198, Rådhuset 110, Holmenkollen 88, Stortinget 242, Nabolaget 154, Østensjøvannet 110, Bjørvika 176) the walk sets him down on
   something that knocks him back at the first step, and the knock now flies on his clock (1.8 and -3.2 px a step become 2.25 and
   -4.04), so the camera, which leads on his speed, stands elsewhere. At Akershus 176 the cannon's dotted aim is drawn: the same curve,
-  its dots a fifth further apart (`o89/work/akc176.png`). The walk again on the final build: being measured.
-- **The census of what lies over a target**: being measured (`o89/bin/measures89c.sh`).
-- **links.ts**: being measured (`o89/bin/measures89c.sh`).
-- **The suite's time** (the viking suite alone, origin/main's archive and the branch in turn, the same hour): origin/main 285.9 s, the branch 290.1, origin/main 285.8, the branch 290.8 (00:46 to 01:01): +4.3 and
-  +4.9 s, inside the 15. Before the two speed fixes (next) it was +30.5 and +25.7 (285.1 against 315.6, 287.3 against 313.0), over it;
-  with `REACH=classic` being measured on the final code (862 pass, 0 fail, 303.1 s, before the speed fixes). All in `o89/timing/times.txt`.
-- **The reach searches** (every level's snappy search, one after another in one process): origin/main 357.6 s, the branch 377.6 (+5.6 %),
-  the spots each found within a few of origin/main's (the rules reach a little more here and a little less there: Langkaia 3,014 to
-  2,960, Bjørvika 4,826 to 4,898). Before the fixes, 355.5 to 515.0 (+45 %): Holmenkollen 13.6 s to 22.0, Nordmarka 3.9 to 6.4, though
-  Holmenkollen alone in a process was only 12.7 to 14.0. The cause, found by turning the rules off in turn: with `corner` and `ledge`
-  off the branch took what origin/main took. The body's `peak` was first written at its first step, which gave the engine more shapes
-  of body the more levels a process had searched; and `round`, called at every falling step that moves across, made a closure each
-  time. Every body is now made with `peak` (`createBody`, `peak: undefined`) and `round` has no closure. After the fixes the snappy
-  body's run files on its own routes are the same, byte for byte (all seventeen), and so are the classic body's and the rules-off
-  body's (four levels each). The step time of the scripted routes, origin/main against the branch: 25.33 and 25.40 µs a step against
-  26.00 and 25.77 (+2.6 % and +1.5 %; the routes take 1,003 steps more in all, 56,836 to 57,839).
-- **Frame time**: being measured (`o89/bin/measures89c.sh`).
+  its dots a fifth further apart (`o89/work/akc176.png`). The walk again on the final build (after the lifts moved and the speed
+  fixes): all 380 frames byte-identical with the first branch walk.
+- **The census of what lies over a target** (`tools/words.ts --what=targets`, cut to what a level and the map put up: a level at a
+  first visit and returning, the encore, the map, a level's card; 390 x 844, both languages, with a notch and without; 20 frames):
+  origin/main's build and the final one give the same lines, word for word. Four frames have a fault on both, the same one: a level's
+  card, under whose bar the site's links lie (16.5 % of "Gamle Oslo" covered, and the rest); the rules draw nothing, so none moved.
+- **links.ts**: `--form` 141 addresses, no fault; for-lars's ten new addresses (numbers 39 to 48) opened on the final build, 10 of 10
+  came up as named.
+- **The suite's time** (the viking suite alone, origin/main's archive and the branch in turn, the same hour): origin/main 285.9 s, the
+  branch 290.1, origin/main 285.8, the branch 290.8 (00:46 to 01:01): +4.3 and +4.9 s, inside the 15. Before the two speed fixes (next)
+  it was +30.5 and +25.7 (285.1 against 315.6, 287.3 against 313.0), over it; with `REACH=classic` on the final code 862 pass, 0 fail,
+  296.1 s. All in `o89/timing/times.txt`.
+- **The reach searches** (every level's snappy search, one after another in one process): origin/main 357.6 s, the branch 377.6
+  (+5.6 %), the spots each found within a few of origin/main's (the rules reach a little more here and a little less there: Langkaia
+  3,014 to 2,960, Bjørvika 4,826 to 4,898). Before the fixes, 355.5 to 515.0 (+45 %): Holmenkollen 13.6 s to 22.0, Nordmarka 3.9 to 6.4,
+  though Holmenkollen alone in a process was only 12.7 to 14.0. The cause, found by turning the rules off in turn: with `corner` and `ledge`
+  off the branch took what origin/main took. The body's `peak` was first written at its first step, which gave the engine more shapes of
+  body the more levels a process had searched; and `round`, called at every falling step that moves across, made a closure each time.
+  Every body is now made with `peak` (`createBody`, `peak: undefined`) and `round` has no closure. After the fixes the snappy body's run
+  files on its own routes are the same, byte for byte (all seventeen), and so are the classic body's and the rules-off body's (four
+  levels each). The step time of the scripted routes, origin/main against the branch: 25.33 and 25.40 µs a step against 26.00 and 25.77
+  (+2.6 % and +1.5 %; the routes take 1,003 steps more in all, 56,836 to 57,839).
+- **Frame time** (`?debug&perf`, headless Firefox on the Pi, 390 x 844 at a ratio of 1, order 82's 85 places with the page's own
+  body, origin/main's build and the final one in turn, twice): 42.55 and 41.94 ms on average against 41.51 and 41.74, -1.5 % over both
+  rounds (the medians 40.7 and 39.8 against 39.2 and 39.0): inside the 2 %. Draws differ at 46 places, from -1.9 % to +45.6 %, because
+  `auto&steps=N` has the snappy body elsewhere at step N; the most at Stortinget's three heavy places (2,260 to 3,291), where the frame
+  time stayed (33.5 to 34.3 ms). The heaviest frame of all 8,851 draws before, 8,852 after. `o89/work/perf-*.tsv`, `bin/perf89.py`.
 
 ## 7. Pictures
 

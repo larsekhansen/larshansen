@@ -8,10 +8,11 @@ scripts: `~/.cache/claude-scratch-larshansen/o89/bin/` (`runs.sh`, `after.sh`, `
 ## 1. What did not change
 
 - **The classic body** (no `FEEL`): all seventeen on the branch byte-identical with origin/main's and with order 70's list
-  (`o71/levels.md`).
+  (`o71/levels.md`), taken again on the final code (after the lean, Akershus's route and the lifts' move), and after the two speed
+  fixes on four levels (Langkaia, Akershus, Gamle Oslo, the encore), each the same.
 - **The snappy body with the four rules off** (`FEEL=snappy OFF=all`, the classic routes): all seventeen byte-identical with order 71's
   snappy list (akerselva `455fd35cbfb6` ... vigelandsparken `fff9f3fd7b00`) and with origin/main's `FEEL=snappy` set: the body before
-  the rules did not change.
+  the rules did not change. Taken again on the final code, all seventeen; after the speed fixes, the same four levels, the same.
 - **The maze** (`packages/maze/tools/runs.ts` on the branch): its 18 runs, step for step and sum for sum, as origin/main's; its seven
   ghosts byte-identical; origin/main's ghosts replayed on the branch, all seven in the finish.
 - **The scripted routes**: every level and the encore cleared by the bot with the snappy body on its own routes, no heart lost, the
@@ -28,7 +29,8 @@ scripts: `~/.cache/claude-scratch-larshansen/o89/bin/` (`runs.sh`, `after.sh`, `
   `c62ae93174e7`, bjorvika `ef277fdf2c85`, bygdoy `ec63779f8206`, ekeberg `f905052b22ed`, encore `a047398e5280`, gamlebyen `e1b01ab7422a`,
   holmenkollen `842a0be7c0b7`, korketrekkeren `bd56a706c58b`, langkaia `ccc84594dcf4`, nabolaget `95b029bc0628`, nordmarka `f2a8e39289e4`,
   ostensjovannet `7654ab044aaf`, radhuset `6200c28f2143`, slottet `91c3926dcc03`, stortinget `fc5d80d066bf`, vigelandsparken
-  `6eb71e757ace`. Each differs from order 72's, as it must: the rules act in every level.
+  `6eb71e757ace`. Each differs from order 72's, as it must: the rules act in every level. All seventeen taken again after the two
+  speed fixes (`after.md`, part 6): the same, byte for byte.
 
 ## 3. The sloppy player on the snappy body's own routes, before and after
 
