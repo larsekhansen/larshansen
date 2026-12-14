@@ -26,7 +26,9 @@ the bar and the cards in the game's own hand; their words were still web text. O
    full stop or comma, f.). Its look: an A with a gable, cut corners on the bowls, Å's ring a diamond standing on the A's gable, Ø's slash
    out of its bowl at both ends, I with bars, l with a foot to the right, 1 with a flag and a foot. Packed as two base-64 digits a column
    (1,164 characters for all of it); `apps/viking/tools/letters.ts` draws the specimen, prints every glyph as rows of `#` and `.`, and
-   packs such rows back.
+   packs such rows back. An outline a glyph pixel round
+   every letter, for words over the picture (`paint`'s `edge`, `edgePath`), is in the face and held by its test; nothing uses it yet:
+   every word in the world stands on a plate, and the pad draws its words' ink line from the same rows itself.
 2. **Sizes.** A glyph pixel is a whole number of device pixels, never smoothed: for the world's words the least whole number whose
    capital is at least the bar's numbers' (11.66 CSS px) and the kit's bubble size (`cellOf`). On a phone at a ratio of 3 that is 5
    device pixels, the art pixel itself (iPhone, Android, upright and on its side where the art is 5); at the Pixel's 2.625 it is 5 (the
