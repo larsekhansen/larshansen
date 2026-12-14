@@ -77,5 +77,5 @@ The snappy body's stance is one he can leave: the order's measure was that nothi
 still held was swallowed (the jump made only if down was let go within 6 steps); in Silksong and Hollow Knight nothing that holds the
 knight swallows a jump. The risk 0032 named (a jump pressed by mistake mid-stance lets a throw through) is the player's to take: the
 shield still holds as long as he asks for nothing else, and the classic body keeps 0032's rule. The fields are the kit's `Feel.leave` and
-`Feel.swing` (`packages/pixelkit/src/snappy.ts`), read by `apps/viking/src/game/shield.ts`; the run files of the snappy body did not change
-(`apps/viking/tools/review/o92/after.md`).
+`Feel.swing` (`packages/pixelkit/src/snappy.ts`), read by `apps/viking/src/game/shield.ts`. Two of the snappy body's run files changed,
+where the scripted player jumps out of a raised shield (`apps/viking/tools/review/o92/after.md`); every run still clears.

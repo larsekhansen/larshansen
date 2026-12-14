@@ -29,9 +29,10 @@ a press showed in the frame after it only by the fraction of a step the clock ha
    and he dashes in that step if the pole is his and the dash can go (else the shield holds); a turn while it is up brings it round in 3
    steps, not 6. It stops what it stops from the step it is up, as before; holding down alone does what it did. The classic body's stance
    is as it was (ADR 0024 with 0032's kept jump). `?debug&leave=0`, `&swing=0`.
-3. **A press ends the arrival** (`stepArrival` in `main.ts`): a press of left, right, jump, up (a jump there) or the dash, from its first
-   step, puts the helmet and the cape on in that step, with the helmet's landing (its sound and dust) as the flourish, and is taken as his
-   first in the same step. Left alone it plays its 70 steps as before. `?debug&arrive=0`.
+3. **A press ends the arrival** (`stepArrival` in `main.ts`): a press of left, right, jump, up or the dash, from its first step, by a
+   key, the pad or a game pad, puts the helmet and the cape on in that step, with the helmet's landing (its sound and dust) as the
+   flourish, and is taken as his first in the same step. Up at the door he came out of is what it is there a step later: in, back to the
+   front page. Left alone it plays its 70 steps as before. `?debug&arrive=0`.
 4. **A key or a tap ends the rune's flight** once its first 12 steps are over (`FLIGHT_BEAT`, `game/locks.ts`: the rune is seen to leave):
    the card at once. A press in those 12 steps is swallowed (it is the run's own jump). A tap on the game now waits on the card as a key
    always did (`CARD_GRACE`, 24 steps: `cardTap` in `game/card.ts`), so the tap after the one that cut the flight does not go on through
@@ -68,8 +69,10 @@ The lead extrapolates only while it eases (6 steps after a press), where the mov
 
 ## Consequences
 
-- The run files of both bodies, the maze's runs and ghosts and the front page's 28 pictures are as they were (`after.md` names any
-  that are not, and why). The snappy shield's rule changes nothing the scripted player does.
+- The classic body's run files, the maze's runs and ghosts and the front page's 28 pictures are as they were. Two of the snappy body's
+  run files changed, Bygdøy's and Gamlebyen's (with order 72's routes too): the sloppy player lets the shield's key up late, so a jump it
+  presses as it comes out of a raised shield is now made at once instead of held off; every run still clears, the lives lost are the
+  same, and the times move by a tenth of a second or less at the median (`after.md`).
 - The first script stays under its order's 59,400 bytes (59,379, from 59,015): the lead went into feel's file, the press clock into
   light's, the switches' reading into debug's.
 - A turn's first frame shows the new facing at once in every rule (the pose is the newest step's); its move back is the body's, a few

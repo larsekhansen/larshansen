@@ -394,11 +394,11 @@ https://larshansen.dev/viking/?debug&told&shield&pole&level=langkaia&x=600&leave
    moment after it.
 https://larshansen.dev/viking/?debug&told&from=oslo#langkaia
 https://larshansen.dev/viking/?debug&told&from=oslo&arrive=0#langkaia
-3. The rune: he is put on Langkaia's, and
-   takes it. Jump or tap once it has flown a
-   moment: the card comes at once. Does the
-   rune still read as won? The whole flight
-   after it.
+3. The rune: he is put under Langkaia's.
+   Jump to take it, then jump or tap again
+   once it has flown a moment: the card
+   comes at once. Does the rune still read
+   as won? The whole flight after it.
 https://larshansen.dev/viking/?debug&told&level=langkaia&x=3416&y=0#langkaia
 https://larshansen.dev/viking/?debug&told&level=langkaia&x=3416&y=0&flight=0#langkaia
 4. A door: the T-bane at the fortress, then

@@ -19,7 +19,8 @@ upper bound: a phone is faster; the steps are the page's own). A step is a sixti
   off. The classic body's stance is unchanged (its test, and the classic run files).
 - **3, the arrival cut by a press: done; the rune's flight cut after its beat: done; the respawn and the card measured: done.** A press
   of left, right, jump, up or the dash ends the arrival in that step: helmet and cape on, the helmet's landing sound and dust as the
-  flourish, the press taken as his first. The flight: a key, a tap, or the jump (a game pad's A) once 12 steps are flown (`FLIGHT_BEAT`)
+  flourish, the press taken as his first. A game pad's button cut it only once its poll was moved before the arrival's step (found in
+  review: the pad was polled after the arrival looked for a press, and its presses were cleared at the step's end; `locks.test.ts`). The flight: a key, a tap, or the jump (a game pad's A) once 12 steps are flown (`FLIGHT_BEAT`)
   brings the card at once; a press in the first 12 is the run's own and swallowed. The card holds 24 steps against a stray press
   (`CARD_GRACE`) for a tap now too (`cardTap`): before, a tap went through at once, and the tap after the one that cut the flight would
   have gone through the card unread. The respawn holds nothing (he stands at the flag in the step he fell); the card's button answers at
@@ -66,10 +67,11 @@ upper bound: a phone is faster; the steps are the page's own). A step is a sixti
 | The map's encore stop | 53 steps, 1028 ms; 1019 late | 32 steps, **692 ms**; 721 late |
 
 The order's line for the doors, a third off 932 to 945 ms, is 621 to 630 ms: met at every kind of door, the T-bane by 9 ms. With
-`?debug&door=0` the walk is the kit's 44 again: PENDING.
+`?debug&door=0` the walk is the kit's 44 again: a station into Langkaia 52 to 54 steps, 954 ms (935 to 966), as before.
 
-The stepped flight with a latched right or dash at step 30 (as a game pad's stick would give) does not cut it: only the jump among a
-pad's buttons does, and any key or tap. A real key's event and a tap, stepped: PENDING.
+The stepped flight on Langkaia with a real key's event (ArrowRight) at step 30: the card at step 30; a tap (a pointerdown on the game)
+at 30: the card at 30; a key at step 8: swallowed, the card at 150; a key at 30 with `&flight=0`: the card at 150. A latched right or
+dash at step 30 (as a game pad's stick or a button other than A would give) does not cut it: among a pad's buttons only the jump does.
 
 ## 3. The newest state drawn
 
@@ -96,12 +98,38 @@ a steady run at 60 Hz with frames late, 0 to 2 at 120); extrapolating always (16
 capped at the newest step (frames still at 120 Hz for most of the 6 steps after a press). The rule chosen has no step back and nothing
 drawn in a wall in any trial (the lead clamped by halving to a wall's face, and to the ground he stands on).
 
-In headless Firefox, the page stepped by hand at 60 and 120 Hz (`clock.ts`'s draw case, frames fed at the rate's spacing with a press
-at a moment that moves through a frame, 12 presses each): PENDING.
+In headless Firefox, the built page driven by hand at 60 and 120 Hz on Langkaia (`clock.ts`'s draw case: `__game.frame(t)` at the
+rate's spacing, a press latched at a moment that moves through a frame, 12 presses each; `work/draw-after.jsonl`). The measure: how far
+the first frame after the step that took the press draws him, as a part of his move from where he was to the newest step (1 = the
+newest step; when two steps ran in that frame, the step that took it is at about a half):
+
+| Drawn in the first frame | Jump, 60 Hz | Jump, 120 Hz | Dash, 120 Hz | Walk start, 120 Hz |
+|---|---|---|---|---|
+| The blend (`&lead=0`, before) | 0 to 1, half 0.72 | 0.04 to 0.50, half 0.27 | 0.04 to 0.50, half 0.19 | 0.04 to 0.50, half 0.27 |
+| Now | 0.95 to 1.83, half 1.18 | 1.04 to 1.42, half 1.23 | 1.04 to 1.42, half 1.16 | 1.04 to 1.42, half 1.23 |
+
+Now the step that took the press is drawn whole in the first frame every time (the 0.95 is a frame that ran two steps: drawn past the
+first, the one that took it); before, at 120 Hz, never. (The dash moved him in 4 of its 12 trials: the others fell in its rest.)
 
 `?debug&steps=N` pictures: `still()` draws the newest step, unled, as before; order 51's walk (section 4) is the check.
 
 ## 4. Measures
+
+- **Run files** (the sloppy player, seeds 201 to 260 at ±2 and ±4, every level and the encore; against order 91's, which are
+  origin/main's play code): the classic body's 17 files byte-identical; the maze's runs the same (the only line that differs is the
+  path the ghosts were written to) and its ghosts byte-identical (07b7a1800948). The snappy body: 15 of 17 identical, with order 72's
+  routes 15 of 17. **Changed: Bygdøy and Gamlebyen**, in both sets: the sloppy player lets the shield's key (down) up late, by up to k
+  steps, so a jump it presses coming out of a raised shield now leaves the shield and is made in that step, where before it was held
+  off (`JUMP_KEPT`). What changed in them:
+
+  | Set, level | Runs differing | Cleared | Lives lost | Hurts | Median time of a clear |
+  |---|---|---|---|---|---|
+  | snappy, Bygdøy | 6 of 120 | 120, 120 | 5, 5 | 91 to 94 | 84.83 to 84.93 s |
+  | snappy, Gamlebyen | 100 of 120 | 120, 120 | 9, 9 | 138 to 126 | 103.88 to 103.64 s |
+  | own routes, Bygdøy | 6 of 120 | 120, 120 | 5, 5 | 91 to 94 | 84.83 to 84.93 s |
+  | own routes, Gamlebyen | 100 of 120 | 120, 120 | 3, 3 | 95 to 90 | 103.19 to 103.08 s |
+
+  The new sets are `~/.cache/claude-scratch-larshansen/o92/sloppy/b92-snappy` and `b92-snappyr`.
 
 PENDING
 
@@ -112,3 +140,31 @@ flourish, the flight's cut and the card's tap rule, the door's pace and fetch at
 (`tookAt`) and the calls to feel's and light's files. What went elsewhere: the drawing rule (feel's file, 97,997 to 98,230 bytes, +233),
 the press clock (light's, 4,472 to 5,040, +568), the switches' reading (debug's, +32), the shield's stance (the shield's file, +49).
 Every other chunk within 7 bytes (their hashed names).
+
+## 6. Pictures
+
+`~/.cache/claude-scratch-larshansen/o92/shots/` (an iPhone upright, 390 x 844 CSS px; the sheets are crops of them side by side):
+- `sheet-shield-zoom.png`: the shield up with down held; a jump pressed, 2 and 8 frames on (he goes, the shield gone); the classic body
+  and `&leave=0` 8 frames on (still behind the shield).
+- `sheet-arrive-zoom.png`: the arrival left alone at step 26 (the cap still on); right pressed at step 21, at 26 and 34 (helmet and cape
+  on, walking, dust); `&arrive=0` at 26.
+- `sheet-flight.png`: Langkaia's rune 14 steps into its flight; a jump at step 15, 2 steps on (the card); `&flight=0`, the same press.
+- `sheet-door.png`: the T-bane door at Akershus, stepped 3 to 46 steps from the press of up, before over after (after: dark at 26; the
+  map from 34). `sheet-door-control.png`: the map at the first step of control, before (930 ms) and after (619 ms: still coming up out
+  of the dark, his keys his).
+- `sheet-ran.png`: How it ran's new lines, English and Norwegian (30 key presses fed in real time to a page driven by a timer, so the
+  numbers there are the tool's, not a phone's).
+
+## 7. Found, doubts, departures
+
+- Found and fixed: a game pad's buttons could not cut the arrival (`stepOnce` in `main.ts` polled the pad after the arrival's step).
+- Up pressed during the arrival, standing at the door he came out of, takes him in again (back to the front page), as it would a step
+  after the arrival; before, the press was lost. Named in the table and the ADR; a doubt for a person.
+- The arrival's glint was dropped for the first script's sake; the flourish is the helmet's landing sound and dust.
+- The fade out of the dark after a door is 16 steps, the mound's (`DOOR_FADE_IN`); the order asked for the walk to be cut, and the
+  place now comes up under his keys, so part of the old wait is seen as light coming up rather than dark.
+- The lead draws him up to 0.83 of a step past the newest step for a frame (bounded by walls and ground). Not seen on a 120 Hz screen.
+- Press to draw counts to the start of the frame (the animation frame's time), not to light; a touch on the pad counts the pad's own
+  pointerdown, not a touch on the game; a game pad's time is the pad's own last change (`Gamepad.timestamp`), read at the step that
+  took the press: right for a button pressed alone, later than the press when a stick moved after it.
+
