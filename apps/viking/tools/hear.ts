@@ -1301,7 +1301,7 @@ if (import.meta.main) {
           sw = swing(Float32Array.from(heard));
           dry = swing(Float32Array.from(raw));
         }
-        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), from, secs: end - from, most: voicesAtOnce(ctx, from, end).most, heardMost: voicesAtOnce(ctx, from, end, STEAL).most, duck: duckOf(ctx, from, end), deep: duckOf(ctx, from, end, 10 ** (-3 / 20)), spk: speakerLoudness(x), lim, swing: sw, dry });
+        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), from, secs: end - from, most: voicesAtOnce(ctx, from, end).most, heardMost: voicesAtOnce(ctx, from, end, STEAL + 0.0005).most, duck: duckOf(ctx, from, end), deep: duckOf(ctx, from, end, 10 ** (-3 / 20)), spk: speakerLoudness(x), lim, swing: sw, dry });
       }
       const sorted = [...rows].sort((a, b) => a.lufs - b.lufs);
       const med = sorted[Math.floor(sorted.length / 2)];
@@ -1328,7 +1328,8 @@ if (import.meta.main) {
         peak: db(loudest),
         truePeak: db(tp),
         most: Math.max(...rows.map((r) => r.most)),
-        // Order 93: not counting a source in its last 10 ms (a taken one's fade beside the one that took it).
+        // Order 93: not counting a source in its last 10 ms (a taken one's fade beside the one that took it; half a millisecond more
+        // for the frames' rounding of its end and the new one's start).
         mostHeard: Math.max(...rows.map((r) => r.heardMost)),
         limiter: { most: Math.max(...lims.map((m) => m.most)), over1: mid(lims.map((m) => m.over1)), over1Most: Math.max(...lims.map((m) => m.over1)), over3Most: Math.max(...lims.map((m) => m.over3)) },
         swing: { heard: mid(rows.map((r) => r.swing)), heardMost: Math.max(...rows.map((r) => r.swing)), written: mid(rows.map((r) => r.dry)), addedMost: Math.max(...rows.map((r) => r.swing - r.dry)) },
