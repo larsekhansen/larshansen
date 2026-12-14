@@ -10,12 +10,12 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
 | 4 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 5 | P3 Movement & physics feel | 3 | 4 | 2.5 | low | 4.5 |
-| 6 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 7 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 8 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 9 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 10 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
+| 5 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
+| 6 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
+| 7 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
+| 8 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 9 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
+| 10 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
 | 11 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
 | 12 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
 | 13 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
@@ -100,7 +100,9 @@ Red team: uphold (3 to 3). Fixed step, latched input and a jump buffer are verif
 - **G03** (P2.1; impact 2, effort S): Touch-to-light latency has never been measured on a phone, nor arcs on a 120 Hz screen.
 - **G04** (P2.1; impact 1, effort S): The hero is drawn blended between the last two steps, so a press shows up to one step late.
 
-## P3 Movement & physics feel: 2.5 of 5 (target 4, weight 3, confidence low)
+## P3 Movement & physics feel: 3 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 89 (the lead, 14 December 2026): 2.5 to 3.** Since order 89 (ADR 0071), in the snappy body: a head bump within 4 px of a ceiling's corner slides round it, a level dash goes over or under a corner of 4 px or less, and a fall within 3 px under a ledge he moves toward stands him on it, bounded by his own peak and by hazards (tested both ways); half gravity near the top of a held jump (27 to 32 steps in the air); every flight the world throws him into on his clock, the same arcs in space within 0.56 px. The red team's three faults (no corner correction, no apex ease, two gravities) are mended; G08 was done by order 78 (a jump pressed in a dash is kept, `KEEP` in `play.ts`). Not more: nobody has tuned either body by hand (G09), and a running jump is 10 px longer, which a hand may overshoot.
 
 Red team: lower (3 to 2.5). No corner correction (a jump that clips a ceiling corner by one pixel stops), no apex ease, two gravities, never tuned by a person, default body swapped without side-by-side play. The owner says it does not feel polished. Few-flaws-noticed is not shown.
 Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person, the default body changed without side-by-side play (snappy.ts). Taken.
@@ -119,7 +121,7 @@ Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person,
 - **G05** (P3.8; impact 2, effort S): No corner correction on head bumps or dashes and no ledge help; a jump that clips a corner by one pixel just stops.
 - **G06** (P3.2; impact 2, effort S): No apex ease: the arc has no hang to aim a landing, which the game's own research named and kept.
 - **G07** (P3.3; impact 2, effort M): Two gravities: his jumps are snappy, every thrown flight (stomp bounce, cannon, knockback) classic and slower.
-- **G08** (P3.4; impact 1, effort S): The dash cannot chain into a jump and swallows a jump pressed during it.
+- **G08** (P3.4; impact 1, effort S): The dash cannot chain into a jump and swallows a jump pressed during it. **Done by order 78** (a jump pressed in a dash is kept and made when it ends, or cancels its last 3 steps: `KEEP`, `DASH_CANCEL` in `play.ts`; #178 closed); marked by the lead after order 89.
 - **G09** (P3; impact 3, effort S): Neither body has been tuned by a person; the default changed without a side-by-side play.
 
 ## P4 Combat, enemies & bosses: 3 of 5 (target 4, weight 2, confidence medium)
