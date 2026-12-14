@@ -1736,3 +1736,29 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   white-space: pre;
   pointer-events: none;
 }
+
+/*
+ * Order 91 (ADR 0073): the page's own words in the game's own letters. An element the page sets in them (`letterEl` in
+ * `render/lettering.ts`: the bar's numbers, the cards' titles and their buttons) keeps its text for a reader and a copy, at no size;
+ * its words are an inline SVG of the letters' pixels in the element's own colour, so its hover, focus and dimming stay. Until the
+ * letters are on or known to be off (`html.typed`, as feel's file comes) the bar's numbers are not shown, so none is seen in the system
+ * font first. To undo, take this section out.
+ */
+html:not(.typed) #clock,
+html:not(.typed) #best,
+html:not(.typed) .lives span,
+html:not(.typed) #coinn,
+html:not(.typed) #goldn {
+  visibility: hidden;
+}
+
+[data-lt] {
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+}
+
+svg.lt {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+}

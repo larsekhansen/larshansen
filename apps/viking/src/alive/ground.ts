@@ -1012,13 +1012,15 @@ export function drawProp(p: Piece, x: number, y: number, w: number) {
 }
 
 /** A sign board's wood (the words are the text layer's): two boards lit on their tops, the joint between them, grain, a nail at each end of each, the edge under; its post lit on the left. */
-const BOARD = [P.boardEdge, mix(P.board, P.boardEdge, 0.45), P.board, mix(P.board, WHITE, 0.12)];
+export const BOARD = [P.boardEdge, mix(P.board, P.boardEdge, 0.45), P.board, mix(P.board, WHITE, 0.12)];
 function boards(list: Board[]) {
   for (const b of list) {
     const x = Math.round(b.cx - b.w / 2);
+    // Ten art pixels tall, or taller for the game's own letters on a screen where they are larger than the art (order 91).
+    const bh = b.h ?? 10;
     if (b.post !== undefined) {
       // Its post (order 28): lit on its left, a grain down it, its foot dark where it stands.
-      const top = b.y + 10;
+      const top = b.y + bh;
       const h = Math.round(b.post - top);
       if (h > 0)
         drawProp(
@@ -1029,11 +1031,13 @@ function boards(list: Board[]) {
         );
     }
     const w = Math.round(b.w);
-    const p = custom(`board ${w}`, w, 11, (px, py) => {
-      if (py === 10) return P.boardEdge;
-      const plank = py < 5 ? 0 : 1;
-      const wy = py % 5;
-      if (wy === 4 && plank === 0) return BOARD[1];
+    // Two planks (the upper one as tall as the lower, or a pixel shorter), its foot's edge under them.
+    const half = bh >> 1;
+    const p = custom(bh === 10 ? `board ${w}` : `board ${w} ${bh}`, w, bh + 1, (px, py) => {
+      if (py === bh) return P.boardEdge;
+      const plank = py < half ? 0 : 1;
+      const wy = plank ? py - half : py;
+      if (wy === half - 1 && plank === 0) return BOARD[1];
       if (px === 0 || px === w - 1) return BOARD[1];
       if (wy === 2 && (px === 2 || px === w - 3)) return BOARD[0];
       if (wy === 0) return BOARD[3];

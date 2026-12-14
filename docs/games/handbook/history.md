@@ -10,6 +10,26 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 91: the game's own letters
+
+Order 91, the game's own letters (`orders/91-the-games-own-letters.md`; branch `letters`; built on 14 December, reviewed and merged
+the same day, PR #317), the aspect map's V1 and I1 (ADR 0073, amending 0067 and PLAN.md's type line for the viking page): one
+original pixel typeface drawn in code, 115 glyphs as bits (upper and lower case, Æ Ø Å, digits, the punctuation and accents in use,
+29 kerned pairs, a 1-pixel outline variant), held by a glyph test (baselines, no two glyphs alike, I l 1 and O 0 apart, every
+character the game can draw); every word in the world in it (the bubbles, the boards, the place's name and its line, a boss's plate,
+the encore's talk, the map's boards) at the smallest whole number of device pixels a glyph pixel that keeps its capital at the bar's
+numbers' 11.66 CSS px (the art pixel itself on a phone at 3), on opaque plates with pixel edges and cut corners; the bar's numbers,
+every card's title and buttons and the pad's four words too; the cards' paragraphs stay in the system font (they wrap, are selected
+and copied); `?type=system` draws the old look byte for byte. Measures: every run file, the maze and the front page identical; order
+51's walk changed only in its words; every lettered word's contrast 4.5 or more by test; frame time on the Pi 2 % lower; the first
+script 59,015 bytes (+430); viking 905 tests. The lead moved I1 3 to 3.5 (V1 held at 3.5).
+
+What it left: for Lars, whether the letters read at arm's length on a phone and look like the game's own, whether the bar's numbers
+read at a glance, and whether the paragraphs should follow (#319); for nobody, the letters' loose ends (#318: the site's header, the
+loading board, the help line and the map's Feel button still in the system font; the pad's "Go in" set on two lines; an accented
+capital touching its bubble's top edge; the words lighter than the old bold on a desktop; the broken card showing the system font first
+if the page breaks before the letters arrive; the hint frame never photographed).
+
 ## Order 90: light on the phone
 
 Order 90, light on the phone (`orders/90-light-on-the-phone.md`; branch `light`; built on 14 December, reviewed and merged the same

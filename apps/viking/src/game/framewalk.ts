@@ -18,6 +18,8 @@ import { padLayout, type Insets, type Rect } from "../render/pad";
 import { barModel, cardModel, mazeBarModel, type BarState } from "../render/barmodel";
 import { PLATE_PAD, besideBoss, fitLines, placed, platesOf as stood, roomAcross, stack, type Box } from "../render/say";
 import { widest } from "../render/widest";
+import { cellOf, plateHOf, plateWOf } from "../render/lettering";
+import { ROWS, width as letterWidth } from "../render/letters";
 import { clearOfHim, panelPlaces, placePanel, roomOf, type Kept, type Screen } from "../render/talk";
 import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, type Band } from "../alive/band";
 import { LANGKAIA_AIR, nearMotes, type Air } from "../alive/air";
@@ -50,6 +52,11 @@ export const notched = (w: number, h: number): Insets => (h > w ? { top: 47, rig
 export const oneSide = (w: number, h: number, side: "left" | "right"): Insets | null => (h > w ? null : { top: 0, right: side === "right" ? 47 : 0, bottom: 21, left: side === "left" ? 47 : 0 });
 export const NONE: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 export const PLANT = process.env.PLANT ?? "";
+/**
+ * The words as the page draws them (order 91, ADR 0073): in the game's own letters, measured by their glyphs at the screen's cell; with
+ * `TYPE=system`, in the system font as before (`?type=system`), measured in the widest font the page falls back to.
+ */
+export const LETTERS = (process.env.TYPE ?? "letters") !== "system";
 /** The stylesheets the bar is laid out by; `PLANT=wrap` widens line 2's rune slots upright (18 px to 24), a row too wide. */
 export const STYLES = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 export const CHROME = readFileSync(new URL("../../../../packages/pixelkit/src/chrome.css", import.meta.url), "utf8");
@@ -212,15 +219,20 @@ const widestOf = (t: string, px: number) => {
   return w;
 };
 
+/** A line's width as the page measures a bubble's on this screen (CSS pixels, its plate's padding not counted): in the letters, or the widest font. */
+const wordW = (s: Shot, t: string, px: number) => (LETTERS ? plateWOf(t, cellOf(px, s.view.dpr), s.view.dpr) - PLATE_PAD : widestOf(t, px));
+/** A bubble's plate's height on this screen. */
+const plateHAt = (s: Shot) => (LETTERS ? plateHOf(cellOf(fontOf(s), s.view.dpr), s.view.dpr) : Math.max(24, fontOf(s) + 12));
+
 /** A bubble's lines fitted across this screen (`fitLines`), each line's fitting kept: the walk asks for the same line many times. */
 const fitMemo = new Map<string, string[]>();
 function fitted(s: Shot, lines: readonly string[]): string[] {
   const px = Math.max(12, fontOf(s));
   const room = roomAcross(s.css.w, s.safe);
   return lines.flatMap((l) => {
-    const key = `${px}|${room}|${l}`;
+    const key = `${px}|${s.view.dpr}|${room}|${l}`;
     let out = fitMemo.get(key);
-    if (!out) fitMemo.set(key, (out = fitLines([l], room, (t) => widestOf(t, px))));
+    if (!out) fitMemo.set(key, (out = fitLines([l], room, (t) => wordW(s, t, px))));
     return out;
   });
 }
@@ -236,8 +248,8 @@ function platesOf(s: Shot, cam: { x: number; y: number }, b: Said, him: { x: num
   const px = Math.max(12, fontOf(s));
   const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit, h: s.css.h - s.safe.bottom };
   const lines = PLANT === "unfit" ? b.lines : fitted(s, b.lines);
-  const measure = (t: string) => widestOf(t, px);
-  const h = Math.max(24, fontOf(s) + 12);
+  const measure = (t: string) => wordW(s, t, px);
+  const h = plateHAt(s);
   const foot = screenY(s, cam, b.y) - 8;
   // The planted fault: the words pushed to the screen's left edge and not slid back.
   if (PLANT === "edge") return stack(lines.map((l) => measure(l) + PLATE_PAD), 0, foot, h, { ...a, w: 1e6, left: -1e6 });
@@ -260,7 +272,7 @@ function wordFaults(s: Shot, plates: Box[], btns: Rect[], him: Box): string[] {
 }
 
 /** The kit's `boardWidth` (art pixels) in the widest font: what the page measures a boss's words by to stand them beside it. */
-const boardWide = (s: Shot, t: string) => Math.ceil((widestOf(t, fontOf(s)) / s.unit + 8) / 2) * 2;
+const boardWide = (s: Shot, t: string) => Math.ceil(((LETTERS ? (letterWidth(t) * cellOf(fontOf(s), s.view.dpr)) / s.view.dpr : widestOf(t, fontOf(s))) / s.unit + 8) / 2) * 2;
 
 /** A boss's top as the page reads it (`bossBubbleAt` in `main.ts`), or null. */
 function topOf(p: Play): { x: number; y: number; w: number } | null {
@@ -281,7 +293,7 @@ function bossSaid(s: Shot, cam: { x: number; y: number }, p: Play, lines: string
   if (!top) return null;
   const px = Math.max(12, fontOf(s));
   const a = { w: s.css.w, left: s.safe.left, right: s.safe.right, bar: s.bar * s.unit, h: s.css.h - s.safe.bottom };
-  const m = { measure: (t: string) => widestOf(t, px), board: (t: string) => boardWide(s, t), x: (wx: number) => screenX(s, cam, wx), y: (wy: number) => screenY(s, cam, wy), plateH: Math.max(24, fontOf(s) + 12), a };
+  const m = { measure: (t: string) => wordW(s, t, px), board: (t: string) => boardWide(s, t), x: (wx: number) => screenX(s, cam, wx), y: (wy: number) => screenY(s, cam, wy), plateH: plateHAt(s), a };
   const pad = buttons(s, p).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
   return besideBoss(PLANT === "unfit" ? lines : fitted(s, lines), top, p.body, PLAYER, m, pad);
 }
@@ -321,8 +333,9 @@ interface PanelWatch {
 function panelFaults(s: Shot, cam: { x: number; y: number }, p: Play, lines: string[], w: PanelWatch): string[] {
   const floor = (p.boss?.state as { def: { floor: number } } | undefined)?.def.floor;
   if (floor === undefined) return [];
-  const screen: Screen = { w: s.css.w, h: s.css.h, u: s.unit, bar: s.bar * s.unit, pad: buttons(s, p), safe: { left: s.safe.left, right: s.safe.right, bottom: s.safe.bottom }, floor: screenY(s, cam, floor), playTop: screenY(s, cam, floor - PLAY_TALL) };
-  const measure = (t: string, px: number) => widestOf(t, px);
+  const lineH = LETTERS ? (ROWS * cellOf(Math.max(12, Math.round(4.3 * s.unit)), s.view.dpr)) / s.view.dpr : undefined;
+  const screen: Screen = { w: s.css.w, h: s.css.h, u: s.unit, bar: s.bar * s.unit, pad: buttons(s, p), safe: { left: s.safe.left, right: s.safe.right, bottom: s.safe.bottom }, floor: screenY(s, cam, floor), playTop: screenY(s, cam, floor - PLAY_TALL), lineH };
+  const measure = (t: string, px: number) => (LETTERS ? (letterWidth(t) * cellOf(px, s.view.dpr)) / s.view.dpr : widestOf(t, px));
   const hb = himBox(s, cam, p.body);
   const him = { x: hb.x0, y: hb.y0, w: hb.x1 - hb.x0, h: hb.y1 - hb.y0 };
   const was = w.kept.spot;

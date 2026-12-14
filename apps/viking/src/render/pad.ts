@@ -5,6 +5,7 @@ import { safeSides, sx, sy, unit } from "@larshansen/pixelkit/text";
 import type { Bounds, Focus } from "@larshansen/pixelkit/camera";
 import { aheadOf, roomy } from "../game/frame";
 import { DASH_REST, type Play } from "../game/play";
+import { ROWS, inkOf, inkRows, width } from "./letters";
 
 // The touch pad, in the hand (order 21, ADR 0043). A chunk of its own, fetched on a touch screen only.
 //
@@ -322,6 +323,31 @@ export function wordCells(word: string, lines: 1 | 2): string[] {
   return out;
 }
 
+/**
+ * The pad's words in the game's own letters (order 91, ADR 0073), not with `?type=system` (the capitals above, as order 87 drew them).
+ * The pad's file decides it itself, from the address, as the page does.
+ */
+export const FACE = typeof location === "undefined" || new URLSearchParams(location.search).get("type") !== "system";
+
+/** A word in the game's own letters, as it is written (not in capitals): its ink's rows, broken at its space into two centred lines. */
+export function faceCells(word: string, lines: 1 | 2): string[] {
+  const parts = lines === 2 && word.includes(" ") ? [word.slice(0, word.indexOf(" ")), word.slice(word.indexOf(" ") + 1)] : [word];
+  const blocks = parts.map((t) => {
+    const rows = Array.from({ length: ROWS }, () => Array<string>(Math.max(1, width(t))).fill("."));
+    inkOf(t, (x, y) => (rows[y][x] = "#"));
+    const [top, end] = inkRows(t);
+    return rows.slice(top, end).map((r) => r.join(""));
+  });
+  const w = Math.max(...blocks.map((b) => b[0].length));
+  const out: string[] = [];
+  blocks.forEach((b, i) => {
+    if (i) out.push(".".repeat(w));
+    const pad = w - b[0].length;
+    for (const row of b) out.push(".".repeat(Math.floor(pad / 2)) + row + ".".repeat(Math.ceil(pad / 2)));
+  });
+  return out;
+}
+
 /** Left and right: a solid arrow five cells wide and nine high. */
 const ARROW_LEFT = ["....#", "...##", "..###", ".####", "#####", ".####", "..###", "...##", "....#"];
 const ARROW_RIGHT = ARROW_LEFT.map((r) => [...r].reverse().join(""));
@@ -363,11 +389,11 @@ function pixelSvg(rows: string[], cell: number): SVGSVGElement {
  * pixels) where it fits in one line, else in two (broken at its space), else two px a cell in one line or two; `margin` clear round
  * it. Null if nothing fits (never for the pad's words, `pad.test.ts`).
  */
-export function wordFit(word: string, w: number, h: number, margin: number, dpr: number): { rows: string[]; cell: number } | null {
+export function wordFit(word: string, w: number, h: number, margin: number, dpr: number, cells: (word: string, lines: 1 | 2) => string[] = wordCells): { rows: string[]; cell: number } | null {
   for (const css of [3, 2])
     for (const lines of [1, 2] as const) {
       if (lines === 2 && !word.includes(" ")) continue;
-      const rows = wordCells(word, lines);
+      const rows = cells(word, lines);
       const cell = whole(css, dpr);
       if ((rows[0].length + 2) * cell <= w - 2 * margin && (rows.length + 2) * cell <= h - 2 * margin) return { rows, cell };
     }
@@ -479,7 +505,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
     d.svg = null;
     const iw = onPixel(slots[c].w, dpr) - 2 * P;
     const ih = onPixel(slots[c].h, dpr) - 2 * P;
-    const fit = word ? wordFit(word, iw, ih, P, dpr) : null;
+    const fit = word ? wordFit(word, iw, ih, P, dpr, FACE ? faceCells : wordCells) : null;
     if (!fit) return;
     const svg = pixelSvg(fit.rows, fit.cell);
     svg.style.left = `${onPixel((iw - (fit.rows[0].length + 2) * fit.cell) / 2, dpr)}px`;

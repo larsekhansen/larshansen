@@ -10,10 +10,10 @@ import type { Board } from "./text";
 // a birch in one game is the birch in the other. Each is drawn as the front page drew it.
 
 /** A sign board, on a post down to `postBottom` when it stands on one. The words are drawn sharp by the text layer. */
-export function signBoard(cx: number, y: number, w: number, postBottom?: number) {
-  if (postBottom !== undefined) R(cx - 1, y + 10, 2, postBottom - y - 10, PALETTE.woodDark);
-  R(cx - w / 2, y, w, 10, PALETTE.board);
-  R(cx - w / 2, y + 10, w, 1, PALETTE.boardEdge);
+export function signBoard(cx: number, y: number, w: number, postBottom?: number, h = 10) {
+  if (postBottom !== undefined) R(cx - 1, y + h, 2, postBottom - y - h, PALETTE.woodDark);
+  R(cx - w / 2, y, w, h, PALETTE.board);
+  R(cx - w / 2, y + h, w, 1, PALETTE.boardEdge);
 }
 
 /** The columns and rows of a map that are on screen. */
@@ -34,7 +34,7 @@ export function forVisibleTiles(map: { map: readonly string[]; cols: number; row
 
 /** The sign boards of a scene; the text layer writes on them. */
 export function drawBoards(boards: Board[]) {
-  for (const b of boards) signBoard(b.cx, b.y, b.w, b.post);
+  for (const b of boards) signBoard(b.cx, b.y, b.w, b.post, b.h);
 }
 
 /** Which sides of a tile get the outline: those where the neighbour is not the same thing. */

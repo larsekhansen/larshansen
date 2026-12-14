@@ -2501,6 +2501,36 @@ awake in play and steps down a ladder of quality where a phone cannot keep up. W
   the two `window.addEventListener` lines for the guard; `modulePreload` in `vite.config.ts` for the preloading; `follow` and `walkTo`
   back to the kit's imports in `main.ts` for the walk.
 
+## Order 91: the game's own letters
+
+Order 91 (`orders/91-the-games-own-letters.md`; ADR 0073, amending 0067; the aspect map's V1 (V1.2) and I1 (I1.5, I1.7); before and
+after in `apps/viking/tools/review/o91/`). Every word the game draws in its world is in one pixel typeface drawn for it, and so are the
+bar's numbers, the cards' titles and buttons and the pad's words. What to know:
+- **Two files, both in feel's chunk** (`vite.config.ts`): `render/letters.ts`, the face (115 glyphs as bits in a packed string, `KERN`,
+  `width`, `paint`, `path`); `render/lettering.ts`, the hand (sizes per screen, plates, the kit's hook, the page's words, the stamps).
+  Never import either from a module in the first script: that would pull feel's file into it. `pad.ts` (its own chunk) imports the face;
+  `talk.ts` (the encore's chunk) and `alive/moments.ts` import the hand.
+- **On when feel's file comes** (`typed` in `main.ts`): `install` sets the kit's `hand.own` (`packages/pixelkit/src/text.ts`), then the
+  bar's numbers and the finish card (and whatever is put in it later: `letterCard` watches it) are set in the letters, then `html.typed`
+  shows the bar's numbers. `?type=system` or a feel file that failed the first time: nothing is set, and the visit is in the system font.
+  The pad reads `?type=system` itself (`FACE` in `pad.ts`).
+- **Measures follow the letters.** Wherever the page measured a line (`plates` and `fit` in `render/feel.ts`, the kit's `wrapLines`,
+  `boardWidth` and `platedRect`, the talk panel's `measured` and `screenNow`, the boss plate) it asks `lettered()` first. The walk's
+  model (`game/framewalk.ts`) measures the letters too; `TYPE=system bun test src/game/frame.test.ts` measures the system font as before.
+  A new place that measures words must do the same, or its plates will not be where they are drawn.
+- **A new word with a new character** fails `render/letters.test.ts`. Draw the glyph: `bun tools/letters.ts --rows > face.txt`, add it
+  (a line "<char> <top row>", then its rows), `bun tools/letters.ts --pack face.txt`, and paste the string into `DATA`. Look at it with
+  `bun tools/letters.ts <dir>` (the specimen at one and four device pixels a glyph pixel, with both pangrams).
+- **Sizes** are `cellOf` (the world's words), `titleCellOf`, `nameCellOf` and `pageCellOf` (the page's): whole device pixels a glyph
+  pixel, never under the bar's numbers' capital. Boards are taller where the letters are larger than the art (`boardRowsOf`; the kit's
+  `Board.h`, drawn by `signBoard` and `alive/ground.ts`'s textured boards; the map's rows of station boards take `h`).
+- **Plates** are the bar's hand: `plate` and `frame` in `lettering.ts`. A bubble is 14 glyph pixels tall (`PLATE`); a taller one made
+  Gamlebyen's wake land under a button on the small phone on its side.
+- **Named**: three birds rest a few pixels under a sign board's edge on the small phone on its side at 2, where the letters are larger
+  than the art (`NAMED_UNDER` in `alive/answers.test.ts`).
+- **Undo**: the `m?.letter(SYSTEM_TYPE)` line in `typed` (`main.ts`) turns the world's and the page's words back; `FACE` false in `pad.ts`
+  the pad's. The kit's hook and `Board.h` then do nothing.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

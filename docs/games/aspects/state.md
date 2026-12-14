@@ -23,17 +23,17 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 15 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
 | 17 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 18 | I1 HUD, text & legibility | 2 | 4 | 3 | medium | 2 |
-| 19 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 20 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 21 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 22 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 23 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 24 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 25 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 26 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 27 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 28 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 18 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 19 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 20 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 21 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 22 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 23 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 24 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 25 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 26 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 27 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 28 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
 | 29 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
 | 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
@@ -564,7 +564,9 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G72** (A3.6; impact 1, effort S): The iPhone silent switch mutes the game with no message.
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
-## I1 HUD, text & legibility: 3 of 5 (target 4, weight 2, confidence medium)
+## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 91 (the lead, 14 December 2026): 3 to 3.5.** Since order 91 (ADR 0073): one pixel typeface of 115 glyphs drawn in code for the game, and every word in the world in it (the bubbles, the boards, the place's name and its line, a boss's plate, the encore's talk), with the bar's numbers, every card's title and buttons and the pad's words, at a whole number of device pixels a glyph pixel, on opaque plates with pixel edges; no word in the world under the bar's numbers' capital (11.66 CSS px; the bubbles were 8.75, the boards 8.0); every lettered word's contrast held at 4.5 or more by test (a boss's line 2.8 to 5.2). The cards' paragraphs stay in the system font by a written choice. Not more: nobody has read the letters on a phone at arm's length, the site's links are still 11 px, and whether health reads at a glance is unjudged. V1 held at 3.5: the site's header, the paragraphs and the map's Feel button are still another hand, and whether one screenshot names the game is a person's call.
 
 **Moved after order 85 (the lead, 13 December 2026): 2.5 to 3.** Since order 85 (ADR 0067): the bar over the game and every card of the viking page are drawn in the art's hand, a night-blue board with pixel edges, pixel hearts, runes and icons, at whole device pixels; on a phone the site's header stays folded on the map too and shows only over a card. The hearts are 21 x 21 CSS px (14 x 12 before). Every text and plate pair in the bar and the cards is 4.5 to 1 or more (the lowest 6.1), held by a test; every word there is 13 px or more but the site's links on a phone (11, named in the test). Not more: the touch pad, the title plate and the maze's cards are still in the web's smooth style, and nobody has judged it on a phone.
 

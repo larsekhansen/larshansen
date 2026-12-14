@@ -12,6 +12,8 @@ import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import { MARKS, type LevelDef, type View } from "../levels/types";
 import { widest } from "../render/widest";
+import { boardRowsOf, cellOf } from "../render/lettering";
+import { width as letterWidth } from "../render/letters";
 import { POLE } from "@larshansen/pixelkit/checkpoint";
 import { viewFor } from "@larshansen/pixelkit/stage";
 import { footOf } from "@larshansen/pixelkit/tilemap";
@@ -171,8 +173,28 @@ const union = (a: Box, b: Box): Box => {
  * as its words, in either language, in the widest font the game is seen in here (`render/widest.ts`), at the phone's sizes the frame test
  * walks and a desktop's (the kit's `boardWidth`: the words' width in art pixels and 8, even), the widest of them.
  */
-const UNITS = [[390, 844, 3], [360, 640, 3], [844, 390, 3], [667, 375, 2], [1280, 800, 1]].map(([w, h, d]) => viewFor(w, h, d, MIN_WIDTH).k / d);
-const boardOf = (label: string) => Math.max(...UNITS.map((u) => Math.ceil((widest(label, Math.max(11, Math.round(4.3 * u))) / u + 8) / 2) * 2));
+const SCREENS = [[390, 844, 3], [360, 640, 3], [844, 390, 3], [667, 375, 2], [1280, 800, 1]].map(([w, h, d]) => ({ k: viewFor(w, h, d, MIN_WIDTH).k, d }));
+const UNITS = SCREENS.map(({ k, d }) => k / d);
+/** The game's own letters' cell on a screen (order 91, `render/lettering.ts`). */
+const cellAt = ({ k, d }: { k: number; d: number }) => cellOf(Math.max(11, Math.round((4.3 * k) / d)), d);
+/**
+ * Where a glyph pixel is larger than the art's (the small phone on its side at a ratio of 2: 4 device pixels to the art's 3), a sign's
+ * board in the letters is wider and three rows taller than anywhere else. Held apart: `NAMED_UNDER` below.
+ */
+const LARGER = SCREENS.filter((sc) => cellAt(sc) > sc.k);
+const AS_ART = SCREENS.filter((sc) => cellAt(sc) <= sc.k);
+/** A board's width in the letters on some screens, art pixels (the kit's `boardWidth` with the page's hand). */
+const lettersOf = (label: string, screens: typeof SCREENS) => Math.max(...screens.map((sc) => Math.ceil(((letterWidth(label) * cellAt(sc)) / sc.d / (sc.k / sc.d) + 8) / 2) * 2));
+/** Since order 91 the words are in the game's own letters (`?type=system`: the system font): the board as wide as either makes it. */
+const boardOf = (label: string, screens = AS_ART) => Math.max(...UNITS.map((u) => Math.ceil((widest(label, Math.max(11, Math.round(4.3 * u))) / u + 8) / 2) * 2), lettersOf(label, screens));
+/** A board's height in the letters: as tall as the tallest screen makes it (ten art pixels, or more where the letters are larger than the art), grown up from its foot. */
+const rowsOf = (screens: typeof SCREENS) => Math.max(...screens.map((sc) => boardRowsOf(cellAt(sc), sc.k)));
+const BOARD_ROWS = rowsOf(AS_ART);
+/**
+ * On the small phone on its side at a ratio of 2 (order 91): the birds that rest partly under a sign's board's edge there, the words being
+ * larger than the art (14 CSS px capitals, the least whole cell over the bar's numbers'). Each by a few pixels; elsewhere none.
+ */
+const NAMED_UNDER = new Set(["ekeberg: a blackbird by the steel ring, bird 1 under sign 2's board", "akerselva: pigeons on Hjula's sills, bird 2 under sign 2's board", "bjorvika: a gull on the site fence, bird 1 under sign 1's board"]);
 
 /**
  * What a player must tell an answer from, where the level begins: every coin, the cheese, the bracteate, the rune, the shield's gift, every
@@ -192,8 +214,8 @@ function mattersIn(def: LevelDef, p: Play): { what: string; box: Box; board?: tr
   leftToRight(p.map.find(MARKS.sign)).forEach((t, i) => {
     const sg = footOf(t);
     const label = def.signs[i]?.label;
-    const w = Math.max(...(label ? [label.en, label.nb] : [""]).map(boardOf));
-    out.push({ what: `sign ${i}'s board`, box: { x: sg.x - w / 2, y: sg.bottom - 30, w, h: 11 }, board: true });
+    const w = Math.max(...(label ? [label.en, label.nb] : [""]).map((t) => boardOf(t)));
+    out.push({ what: `sign ${i}'s board`, box: { x: sg.x - w / 2, y: sg.bottom - 30 - (BOARD_ROWS - 10), w, h: BOARD_ROWS + 1 }, board: true });
   });
   p.flags.forEach((f, i) => out.push({ what: `flag ${i}`, box: { x: f.x - 2, y: f.bottom - POLE.h - 2, w: 18, h: POLE.h + 2 } }));
   p.cannons.forEach((c, i) => out.push({ what: `cannon ${i}`, box: { x: c.x, y: c.y, w: c.w, h: c.h } }));
@@ -448,6 +470,24 @@ describe("what answers him (order 54)", () => {
         }
     }
     expect(found).toEqual([]);
+    // Order 91: where a glyph pixel is larger than the art's, only the named birds rest under a board's edge, and by 16 pixels at most.
+    const under: string[] = [];
+    for (const { def, p } of await every()) {
+      const signs = leftToRight(p.map.find(MARKS.sign));
+      for (const a of answersOf(def.id))
+        for (const r of restsOf(a))
+          signs.forEach((t, i) => {
+            const sg = footOf(t);
+            const label = def.signs[i]?.label;
+            if (!label || !LARGER.length) return;
+            const w = Math.max(lettersOf(label.en, LARGER), lettersOf(label.nb, LARGER));
+            const rows = rowsOf(LARGER);
+            const m = { x: sg.x - w / 2, y: sg.bottom - 30 - (rows - 10), w, h: rows + 1 };
+            const behind = Math.max(0, Math.min(r.box.x + r.box.w, m.x + m.w) - Math.max(r.box.x, m.x)) * Math.max(0, Math.min(r.box.y + r.box.h, m.y + m.h) - Math.max(r.box.y, m.y));
+            if (behind > 16 || (behind > 0 && !NAMED_UNDER.has(`${def.id}: ${r.what} under sign ${i}'s board`))) under.push(`${def.id}: ${r.what} is ${behind} pixels under sign ${i}'s board`);
+          });
+    }
+    expect(under).toEqual([]);
     // Every bird and water bird and every flag the crowd can lift: none was missed.
     expect(rests).toBeGreaterThan(100);
   });

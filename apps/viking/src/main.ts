@@ -315,11 +315,16 @@ function layoutBoards(s: Scene): Board[] {
       const text = kartWords?.lineTime(n + 1, formatTime(ids.reduce((a, id) => a + bestOf(id), 0))) ?? "";
       lines.push({ text, cx: end.x + end.w / 2, y: end.bottom + 26, w: boardWidth(text) });
     });
+  // In the game's own letters a board may be taller than ten art pixels (order 91, `boardRowsOf`): over a door and on a post it grows
+  // up from its foot, under a station down from its top.
+  const tall = feelFile?.lettered() ? feelFile.boardRowsOf(feelFile.cellNow(), view.k) : 10;
+  if (tall !== 10) for (const b of [...boards, ...stations, ...lines]) b.h = tall;
+  for (const b of boards) b.y -= tall - 10;
   // The map's look lays the stations' boards in rows so none meets another (order 41, `stationBoards`), and every board clear of a notch where the line starts (order 42).
-  boards.push(...(stationBoards?.(stations, lines, boards) ?? [...stations, ...lines]));
+  boards.push(...(stationBoards?.(stations, lines, boards, undefined, tall) ?? [...stations, ...lines]));
   s.signs.forEach((sg) => {
     const label = s.def.signs[sg.i]?.label[lang] ?? "";
-    boards.push({ text: label, cx: sg.x, y: sg.bottom - 30, w: boardWidth(label), post: sg.bottom });
+    boards.push({ text: label, cx: sg.x, y: sg.bottom - 30 - (tall - 10), w: boardWidth(label), post: sg.bottom, ...(tall !== 10 && { h: tall }) });
   });
   return boards;
 }
@@ -783,12 +788,32 @@ let feelFile: typeof import("./render/feel") | null = null;
 let feelLoading: Promise<void> | null = null;
 function loadFeel() {
   return (feelLoading ??= import("./render/feel").then(
-    (m) => void ((feelFile = m), (synth ??= m.createSfx(m.SFX_OPTS)), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl })), m.barRunes(runeSlots), woken()),
+    (m) => void ((feelFile = m), (synth ??= m.createSfx(m.SFX_OPTS)), (feel = m.createFeel({ sfx, hearts, lives: livesEl, coins: coinsEl, gold: goldEl })), m.barRunes(runeSlots), typed(m), woken()),
     (e) => {
       feelLoading = null;
+      typed(null);
       throw e;
     }
   ));
+}
+/**
+ * The game's own letters (order 91, ADR 0073), put on when feel's file first comes (every first scene waits for it), so no word is drawn
+ * in the system font first: with `?type=system`, or if the file did not come the first time, every word is in the system font for the
+ * visit. The bar's numbers wait hidden until then (`html.typed`).
+ */
+const SYSTEM_TYPE = params.get("type") === "system";
+let typeSet = false;
+function typed(m: typeof import("./render/feel") | null) {
+  if (typeSet) return;
+  typeSet = true;
+  if (m?.letter(SYSTEM_TYPE)) letterPage(m);
+  document.documentElement.classList.add("typed");
+}
+if (SYSTEM_TYPE) typed(null);
+/** The page's own words in the letters: the bar's numbers, the cards' titles and their buttons (order 91). */
+function letterPage(m: typeof import("./render/feel")) {
+  for (const el of [clockEl, bestEl, livesN, coinN, goldN]) m.letterEl(el, "count");
+  m.letterCard(finishEl);
 }
 void loadFeel().catch(fell);
 /** The touch pad (`render/pad.ts`, order 21): fetched on a touch screen only, with the first scene. */

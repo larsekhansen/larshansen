@@ -26,6 +26,7 @@ A side-view game built the way the front page is built. The reasons (one cloth f
 | `src/render/pad.ts` | The touch pad (order 21, ADR 0043): where each control goes on a screen (`padLayout`), each finger followed on its own (`createThumbs`, `wireThumbs`), what each control says and whether it has anything to do now, the bar's folding during a level, and the help line's notes in the pad's words. A chunk of its own, fetched on a touch screen only. |
 | `src/game/frame.ts` | Where the camera goes with room left under him for the pad's buttons (`roomy`, `roomFor`, `aheadOf`): pure, so the tests frame every route at every phone size as the page does. |
 | `src/game/card.ts` | The card at a level's end as pure rules: one action after a rune, which keys answer it, six seconds and it goes, where he arrives (ADR 0037). |
+| `src/render/letters.ts`, `src/render/lettering.ts` | The game's own letters (order 91, ADR 0073): the face (115 glyphs as bits, measured, painted at whole device pixels or given as an SVG path) and the hand that sets it (sizes per screen, the plates in the bar's hand, the kit's `hand`, the page's own words as inline SVG, drawn once and copied); in `feel`'s file. See "The game's own letters". |
 | `src/render/finish.ts` | The card after a rune filled in (order 42): the time, the best, the bracteate, the skilling, a clean run, the last line, and its words; in `feel`'s file. The page (`showCard` in `main.ts`) puts the card up with its title and its button, so without that file the card says where he was and takes him on (ADR 0053, amended). Game over and a load that failed are the page's. |
 | `src/game/runes.ts`, `runecells.ts` | The runes as strokes in a 1 x 1 box (`runes.ts`: the header draws them as lines) and as pixels (`runecells.ts`, order 42: in `feel`'s file, for the rune on its stone, its flight and the map's stones). |
 | `src/alive/` | Order 23 (ADR 0045 to 0047), fetched with `render/feel.ts` in its file: frames as data (`frames.ts`: rows of letters, a colour a letter, kept as runs); his frames and how one is picked (`him.ts`; both the kit's since order 36, `packages/pixelkit/src/frames.ts` and `him.ts`, re-exported here, so the maze draws the same man; since order 73 the page's own poses in motion beside them, `MOTION`, and how one is picked, `motionFrame`, and the raven's feather too, `pixelkit/feather.ts`; the build keeps them in `feel`'s file); the enemies drawn as frames and how a look's frame is picked (`foes.ts`); `parts` and `stride`, how every other look is drawn with a cycle, a breath and a bob, and since order 76 an enemy narrowed as it turns (`parts.ts`); a beaten enemy's death in three frames, since order 76 squashed, feathered or dented the kind's own way (`death.ts`); the skilling and the cheese, and since order 24 the bench, the bracteate, the rune on its stone, the sheep, the flag the game flies (three frames in its level's wind), the ski pole, the feather, a flame and an oil lamp, and since order 25 the people in a crowd and the flags they wave (`things.ts`); a shadow under everything that moves (`shadows.ts`); the receding plane, pieces of a far layer at a speed of their own and the water lapping at a quay's wall (`depth.ts`); things in front of him (`fore.ts`). For the tests and tools only: every look in every state (`census.ts`), where a thing in front may pass (`forecheck.ts`). |
@@ -211,7 +212,7 @@ fields, by day and under the evening, twilight and night tints (CIEDE2000, at le
 | What a boss shows before it acts, and where to hit it | one violet, `ROLES.now` | The troll's raised club, the edges of the dawn's pool while its club is stuck; the plough's blade and beacons while it revs; the serpent's ring of foam, its swelling throat, the stars over its dazed head. |
 | Things done | a tick: a dark disc with a pale check | On an earned rune in the header and on the map, on a raised flag. |
 | Where he falls | a dark band | Down the bank's face wherever ground stops over deep water or a pit with no floor. |
-| Speech | the white bubbles, the dark plate | The kit's `text.ts`. Since order 42 a line a pixel wide of the game's dark (the ink, the words' own colour) round each of the page's bubbles, so a bubble reads on white snow or a cloud (the kit's `bubbleEdge`, set by `feel`'s file; the front page's and the maze's own page's bubbles have none). |
+| Speech | the white bubbles, the dark plate | The kit's `text.ts`. Since order 42 a line a pixel wide of the game's dark (the ink, the words' own colour) round each of the page's bubbles, so a bubble reads on white snow or a cloud (the kit's `bubbleEdge`, set by `feel`'s file; the front page's and the maze's own page's bubbles have none). Since order 91 drawn by the page's own hand in its own letters ("The game's own letters" below): the white plate with an ink edge a glyph pixel wide and cut corners, the dark plate with an edge of the bar's darkest blue. |
 | Things to use | one cyan, `ROLES.use` (order 19) | Doors (the map's stations too), benches and signs marked at their four corners, in their own light after dark; the bubble that names the key (up at a door or a bench, down at the shield's lesson) framed in it. |
 | Scenery | everything else | Quieter than every role: lower in saturation and contrast. Ekeberg's Scream bands were toned down for it. Nothing in it looks standable (no flat top over a shadow line). What a flat place was given in order 20 (ADR 0042) is drawn once and copied, and no place gains more than 300 rectangles a frame for it. Behind the lane a haze (order 22, A6): the far, mid and near layers wash toward the level's air (`render/haze.ts`: 0.5, 0.4, 0.3; the sky's at the horizon, a grey-white in snow and mist via `LevelDef.air`), the street's own backdrop 0.08; the palette test holds what is behind the lane at most 0.5 saturated over nine tenths of its area. Since order 43 every colour of the far, mid and near layers over six pixels of a view, as each sky leaves it, stands 10 or more off the warning red, the paint and every role's colours, but by name (`render/warning.test.ts`). |
 
@@ -1194,6 +1195,37 @@ own (ADR 0007) and order 36 changed none of them. For anyone drawing in it:
    another checkout.
 7. **The way out** inside this page is Back where the way in made a history entry, and straight to where he came from (the line map,
    or the level whose door he took) where it did not (gone in while the page loaded) or Back does not answer (`game/wayout.ts`, order 37).
+
+## The game's own letters
+
+Order 91, ADR 0073. Every word the game draws in its world, and the bar's numbers and the cards' titles and buttons, is in one pixel
+typeface drawn for it (`src/render/letters.ts`: 115 glyphs as bits; `tools/letters.ts` draws the specimen, prints the glyphs as rows,
+packs rows back). The hand that sets it is `src/render/lettering.ts`; both come in feel's file.
+
+- **The face.** A capital seven pixels, the x-height five, descenders two, accents two rows over a capital (an eleven-row box); a
+  one-pixel stroke; proportional; a pixel between letters, three for a space; a few pairs a pixel closer (`KERN`). The digits one width
+  (four), so a clock does not move. Plain, a little carved: an A with a gable, cut corners, Å's ring a diamond on the gable, Ø's slash out
+  of its bowl, I with bars, l with a foot, 1 with a flag. A character with no glyph is drawn as "?" and fails `render/letters.test.ts`,
+  which reads every word the game can draw: add its glyph first.
+- **Sizes.** A glyph pixel is a whole number of device pixels, never smoothed: for the world's words the least whole number whose
+  capital is at least the bar's numbers' 11.66 CSS px (`cellOf`): 5 on a phone at 3 (the art pixel), 5 at 2.625 (the art pixel), 2 on a
+  desktop at 1 (half of it), 4 on a small phone on its side at 2 (more than its 3: readable before the grid). Titles 1.6 times that
+  (`titleCellOf`), a boss's name at least as large (`nameCellOf`). The bar's numbers' capitals 13 CSS px or more, the cards' titles 1.4
+  times their buttons, the buttons 11.66 or more (`pageCellOf`). Nothing in the world is smaller than the bar's numbers.
+- **Plates.** In the bar's hand: square, a glyph pixel's edge, the corners cut; never a rounded pill. A bubble: the speech role's white,
+  the ink edge, 14 glyph pixels tall, 4 across each side to the words (`PLATE`). The place's name and a boss's: the role's dark plate,
+  the bar's darkest blue as the edge, a lit line along the top, the name in the cream and the line in the bar's dim (a boss's line in its
+  glamour). The hint: a glyph pixel of the use cyan round the bubble. The talk panel's words box: a bubble's plate.
+- **Boards.** The sign paint at the world's cell, the board as wide as the words and 8; ten art pixels tall, or taller where a capital
+  and a descender do not fit (`boardRowsOf`: 13 on the small phone on its side), grown up from its foot (down from its top under a
+  station on the map). The textured board keeps its two planks.
+- **The page's words** (`letterEl`, `letterCard`): an inline SVG of the letters in the element's own colour, the text kept at no size
+  for a reader and a copy. The bar's numbers are hidden until the letters are on or known to be off (`html.typed`).
+- **What stays in the system font:** the cards' paragraphs and "How it ran"'s copied text, the loading board, the help line, the map's
+  control for the body, the site's links, the maze's own page. Paragraphs wrap, are selected and copied, and read better smooth.
+- **Drawn once, copied:** every line (with its plate) is painted into a canvas the first time it is drawn at a size and copied at whole
+  device pixels after (`stamp`), at most 300 kept.
+- **`?type=system`:** every word as before, byte for byte.
 
 ## Checking
 
