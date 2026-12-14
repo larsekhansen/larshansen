@@ -2531,6 +2531,36 @@ bar's numbers, the cards' titles and buttons and the pad's words. What to know:
 - **Undo**: the `m?.letter(SYSTEM_TYPE)` line in `typed` (`main.ts`) turns the world's and the page's words back; `FACE` false in `pad.ts`
   the pad's. The kit's hook and `Board.h` then do nothing.
 
+## Order 92: nothing in the way
+
+Order 92 (`orders/92-nothing-in-the-way.md`; ADR 0074, amending 0024; the aspect map's P2 (P2.1, P2.3; G02, G04, G03 in part); before
+and after in `apps/viking/tools/review/o92/`). Nothing he presses is lost, and nothing the page does holds him longer than it must. What to
+know:
+- **The cancel table** is `apps/viking/docs/DESIGN.md`, "Nothing in the way": every state that holds him or a press, what cuts it short,
+  what a press does, and how long. `game/locks.test.ts` reads every backticked `NAME` and number in it and holds them to the code: a new
+  lock, or a changed length, goes in the table and in the test's `CODE` map, or the test fails. The page's own lengths are in
+  `game/locks.ts` (`ARRIVE_STEPS`, `FLIGHT_STEPS`, `FLIGHT_BEAT`, `DOOR_WALK`, `DOOR_FADE_IN`, `PRESSES`).
+- **The shield's stance** is the body's: `Feel.leave` and `Feel.swing` (the kit's `config.ts`, set in `snappy.ts`, two more of its
+  `RULES`), read in `game/shield.ts`'s `step`, which play.ts now hands whether a dash could go this step. The classic body's stance is
+  ADR 0024's with 0032's kept jump, untouched.
+- **The page's four rules** (`arrive`, `flight`, `door`, `lead`) are on in `ON` (`game/locks.ts`); `debug.ts`'s `readHarness` turns one
+  off for `?debug&<name>=0`, so the first script reads no address for them. A new page rule: add it to `ON`, and its name to
+  `VIKING_OPTIONS` in `tools/links.ts`.
+- **The door** takes the kit's `walkIn` at the page's own pace (`stepThrough(state, body, DOOR_WALK)`; the kit's `DoorPace`, whose
+  default, the front page's and the maze's, is the 44 steps it always was, math for math, held by `doors.test.ts`). `tryEnter` asks for
+  the next place's files at the press (`needed(id)`, or `mazeFiles()`); through a door to a scene, `openScene` sets `state.fade` and the
+  place comes up out of the dark as after the mound, his keys his own.
+- **The newest state drawn** is `game/newest.ts`, in feel's file (re-exported by `render/feel.ts`; `vite.config.ts` names it): `aimed`
+  blends, the camera takes the blend, then `drawnAt` moves `shown` for the 6 steps after a step that took a press (`tookAt`, set in
+  `play`). `still()` draws the newest step, unled, as before: a stepped picture never shows the lead. Until feel's file comes, the blend.
+- **Press to draw** is light's file: it listens for keys and the pad's touches itself, `stepped(took)` at each step's end says whether
+  the step took a press of his, and `drew(now)` in the page's draw clocks it to the animation frame's time (the kit's loop now hands its
+  draw the frame's time, a fourth argument the front page does not take). On How it ran, under the places.
+- **The first script** was 59,015 bytes, is 59,379, and the order's line is 59,400: anything more of this kind goes into feel's file
+  (drawing and feel) or light's (measuring), as the lead and the clock did.
+- **Undo**: each rule by its switch; in code, `leave` and `swing` out of `SNAPPY`, a rule false in `ON`, `cardTap`'s age test in
+  `game/card.ts`.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

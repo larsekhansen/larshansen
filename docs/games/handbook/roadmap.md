@@ -17,7 +17,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 92 is chosen from the aspect map's ranking after order 91 (`../aspects/README.md`).
+Order 92, nothing in the way (P2: P2.1 and P2.3; G02, G04, G03 in part; ADR 0074), built on the branch `nothing`, not yet reviewed or
+merged: the cancel table in DESIGN.md held to the code; the snappy shield a stance he can leave; a press ends the arrival, a key or a tap
+the rune's flight after 12 steps; the viking page's door walk 24 steps (press to control 606 ms from 932 at a station); the step that
+took a press drawn whole in the next frame; press to draw on How it ran. What was done and measured: `apps/viking/tools/review/o92/after.md`.
 
 ## Next
 

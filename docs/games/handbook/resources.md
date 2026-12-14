@@ -58,6 +58,8 @@ All on `/viking/` with `?debug`. HANDOVER, "Checking", has the full account.
 | `&say=<key>&sayage=N` | Since order 47 a line said `N` steps ago (60 by default: a talk panel all in; 0 or 3 for its slide and a shout's flash) |
 | `&feel=classic\|snappy` (also without `?debug`) | The body he plays (order 71, ADR 0059): the viking page plays the snappy one unless told; the page remembers the choice, as the map's control does |
 | `&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0` | Order 89's rules in the snappy body each off (ADR 0071): a corner gone round, a ledge reached short stood on, the hang at the top of a held jump, the world's throws on his clock. All four: the snappy body before order 89. The review's tools take `OFF=corner,apex` (or `OFF=all`) the same way |
+| `&leave=0`, `&swing=0` | Order 92's shield in the snappy body each off (ADR 0074): a jump or a dash no longer drops it (held off while down is held, as the classic body's), a turn while it is up takes the whole raise again. `OFF=leave,swing` for the review's tools; `OFF=all` now takes all six |
+| `&arrive=0`, `&flight=0`, `&door=0`, `&lead=0` | Order 92's page rules each off (ADR 0074): the arrival plays its 70 steps whatever is pressed; the rune's flight its whole length; the door the kit's 44-step walk with no fade out of the dark; the hero drawn as the blend alone. Read by `debug.ts` into `ON` (`game/locks.ts`) |
 | `&music=band\|drums\|bass\|riff\|lead\|intro\|plain` (or a list, `drums,bass`) | The level's music at once, whatever its boss does, only those parts (order 34: the encore's tune). Sound starts with the first key or touch; headless Firefox plays none |
 
 Level ids: `langkaia`, `akershus`, `radhuset`, `slottet`, `holmenkollen`, `akerselva`,
