@@ -1087,6 +1087,20 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   engine had met at each property read. Made in `createBody` with the rest (`peak: undefined`), and the ledge check's closure taken out
   of a function called at every falling step, the same sixteen took 378 s against origin/main's 358 (+6 %); the suite had grown 26 to
   30 s, over the order's 15. *Time a change on the whole search in one process, not one level; make an object with every field it will have.*
+- **A timer of exactly a frame's multiple lands one frame late** (order 90): the idle map's rest asked for its next frame after a
+  fifteenth of a second; the screen frame after the timer was as often the fifth at 60 Hz as the fourth, so the map drew 12 a second,
+  and five steps a frame, the most the loop takes, lost game time when a frame's rounding went over. A wait of a fifteenth less half a
+  frame (`LOW` in `game/rest.ts`) lands on the fourth: 15 a second, four steps a frame, no time lost. *A wait meant to land on a screen
+  frame aims half a frame early; count the frames and the steps on a pretended screen, not the wait.*
+- **A wake must not step the time it woke from** (order 90): a loop at rest that is woken by a press would take, at its next frame, the
+  steps of the time it rested (up to four on the map), with the key already down: he would move as if pressed before he was. The kit's
+  `wake()` drops the time rested; the frames the rest's own timer brings keep it. *When a loop skips frames, ask which skipped time is
+  the game's and which is the player's.*
+- **One rectangle under many columns is not the columns** (order 90): Holmenkollen's far water was drawn down every column after that
+  column's hills; drawn once, under them all, it looked the same and saved 230 fills a frame, and the suite passed. Order 51's walk
+  found three frames a row of pixels apart: a hill's foot, rounded on its own, reaches a row past the water's top, and the water had
+  covered it. Drawn after all the hills, the water covers it again. *When columns are joined into one fill, keep the order down each
+  column; and a change meant to keep every pixel is checked by the pictures, not by a test of what it draws.*
 
 ## What worked and should be kept
 

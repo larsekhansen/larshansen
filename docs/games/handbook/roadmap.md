@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 90 is chosen from the aspect map's ranking after order 89 (`../aspects/README.md`).
+Order 90, light on the phone (`../orders/90-light-on-the-phone.md`, branch `light`, ADR 0072): the game's own record of its frames,
+`?perf` and the pause's "How it ran" card; idle screens at rest and the screen kept awake in play; the quality ladder; the page's own
+guard (#199); the first script smaller. Its hand-back is `apps/viking/tools/review/o90/after.md`; the lead reviews it.
 
 ## Next
 

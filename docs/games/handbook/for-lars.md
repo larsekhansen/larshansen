@@ -301,6 +301,40 @@ https://larshansen.dev/viking/?debug&level=akershus&x=4030&y=100&corner=0
 https://larshansen.dev/viking/?debug&level=langkaia&x=3360&y=200
 https://larshansen.dev/viking/?debug&level=langkaia&x=3360&y=200&ledge=0
 
+## Light on the phone (90)
+
+How the game runs on your phone, in two
+minutes, without tools. Nothing is sent
+anywhere: the numbers leave the page only if
+you paste them (ADR 0072).
+
+1. Open the game on the phone, play a minute
+   of three places from the map (the quay, the
+   fortress, and one you like), then pause
+   (the bar's button) and press "How it ran"
+   ("Slik gikk det"). Press Copy and paste it
+   into issue #180. (undo 90: the light file's
+   import in main.ts)
+https://larshansen.dev/viking/
+2. The same numbers in the corner as you play
+   (each place's own, twice a second):
+https://larshansen.dev/viking/?debug&told&perf#kart
+3. The ladder: on a phone that cannot keep up,
+   the game drops what you notice least, a
+   step at a time, and climbs back. Each step
+   held, at Nordmarka by night: 4 is the game
+   as drawn, 3 without the mist, 2 the far
+   hills still, 1 no soft glow (Nordmarka has
+   none; Gamle Oslo's low moon goes), 0 two
+   layers fewer. Can you see 3 or 2 at all?
+https://larshansen.dev/viking/?debug&level=nordmarka&quality=4
+https://larshansen.dev/viking/?debug&level=nordmarka&quality=2
+https://larshansen.dev/viking/?debug&level=nordmarka&quality=0
+4. Leave the map standing a minute: the game
+   now draws 15 frames a second there and one
+   a second on the pause. Does anything look
+   stuck when you touch it again?
+
 ## The page
 
 One page, for the game in your hand. Open
