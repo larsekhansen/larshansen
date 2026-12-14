@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { RESUME_BEAT, createHalt, wirePause } from "./pause";
+import { broken } from "../render/light";
 import { strings } from "./i18n";
 
 // The pause (order 78, ADR 0061; on touch a button of its own since order 85, ADR 0067). As order 78 held it, by its rules (the card's
@@ -163,5 +164,49 @@ describe("the page has the pause where the restart was (order 85)", () => {
       // The keys' line names R, which still starts again at once.
       expect(t.pausedKeys).toContain("R");
     }
+  });
+});
+
+describe("the page's own guard (order 90, #199)", () => {
+  test("an error the page threw in a handler, a timer, a promise or a file's own code is broken", () => {
+    for (const e of [new Error("x"), new TypeError("Cannot read properties of undefined (reading 'loadKart')"), new ReferenceError("feel is not defined"), new RangeError("x"), new SyntaxError("Unexpected token")])
+      expect(broken(e, "https://larshansen.no/viking/assets/feel-AbC.js"), e.message).toBe(true);
+    expect(broken(new Error("x"))).toBe(true);
+  });
+
+  test("a refusal of the browser's, a file that did not come, what is not an error and what an extension threw are not", () => {
+    for (const e of [
+      new DOMException("play() failed because the user didn't interact with the document first.", "NotAllowedError"),
+      new DOMException("The request is not allowed by the user agent", "NotAllowedError"),
+      new DOMException("The operation was aborted.", "AbortError"),
+      new TypeError("Failed to fetch dynamically imported module: https://larshansen.no/viking/assets/feel-AbC.js"),
+      new TypeError("error loading dynamically imported module: https://larshansen.no/viking/assets/feel-AbC.js"),
+      new TypeError("Importing a module script failed."),
+      new TypeError("Failed to fetch"),
+      new TypeError("Load failed"),
+      new TypeError("NetworkError when attempting to fetch resource."),
+      new Error("Unable to preload CSS for /viking/assets/maze-AbC.css"),
+      "a string",
+      null,
+      undefined,
+      { message: "an object" }
+    ])
+      expect(broken(e), String(e)).toBe(false);
+    expect(broken(new Error("x"), "chrome-extension://abc/content.js")).toBe(false);
+    expect(broken(new Error("x"), "safari-web-extension://abc/content.js")).toBe(false);
+    expect(broken(new Error("x"), "moz-extension://abc/content.js")).toBe(false);
+  });
+
+  test("the page listens for both, and each file it loads by itself and never waits on falls to the guard", () => {
+    const main = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
+    expect(main).toContain('window.addEventListener("error", (e) => fell(e.error, e.filename));');
+    expect(main).toContain('window.addEventListener("unhandledrejection", (e) => fell(e.reason));');
+    for (const f of ["loadKart", "loadFeel", "loadPad"]) expect(main).toContain(`void ${f}().catch(fell);`);
+    // Each file fetched and never waited on: on one line ending in the guard, or (the light file) over several.
+    const fetched = main.split("\n").filter((l) => /void import\(/.test(l));
+    expect(fetched.length).toBeGreaterThanOrEqual(2);
+    expect(main).toContain("idle(() => void walking().catch(fell));");
+    for (const l of fetched) expect(l.trim(), l).toMatch(/, fell\);$|\.then\($/);
+    expect(main).toContain("early.splice(0).forEach(([e, f]) => fell(e, f))),\n  fell\n);");
   });
 });

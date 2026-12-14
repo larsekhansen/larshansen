@@ -10,15 +10,15 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
 | 4 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 5 | T1 Performance, frame pacing & loading | 3 | 4 | 2.5 | low | 4.5 |
-| 6 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 7 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 8 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 9 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
-| 10 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 11 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
-| 12 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 13 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 5 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
+| 6 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
+| 7 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 8 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
+| 9 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
+| 10 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
+| 11 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 12 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 13 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
 | 14 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
 | 15 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
@@ -604,7 +604,9 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 - **G77** (I2.4; impact 3, effort M): No pause: no button, no key, no automatic pause on hide or cover.
 - **G78** (I2.2; impact 1, effort S): Map station targets unmeasured; the bar takes 27 % of a small phone on the map.
 
-## T1 Performance, frame pacing & loading: 2.5 of 5 (target 4, weight 3, confidence low)
+## T1 Performance, frame pacing & loading: 3 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 90 (the lead, 14 December 2026): 2.5 to 3.** Since order 90 (ADR 0072): the game records its own frames per place, unclamped, and a phone's numbers are one tap away (the pause's "How it ran" card, copied as text; nothing sent); idle screens rest (the map and cards at 15 frames a second, the pause at 1) and wake on every change, tested; the screen is kept awake in play; a quality ladder of five rungs with hysteresis steps down on a slow phone, each rung measured; the first script is 494 bytes smaller; upright frames on the Pi 44.1 to 42.4 ms with every picture identical; the page's guard covers events, promises and late files. Not more: still no number from a real phone (G51 waits for Lars), Nordmarka by night is the heaviest, nothing works offline.
 
 Red team: lower (3 to 2.5). The only phone report is lag; the only frame times anywhere are 3 to 5 times over budget (Pi software renderer); 5,000 to 15,000 rectangles a frame, colour set each time; idle screens at full rate; no scaling down. The tiny bundle and art-resolution canvases are real strengths.
 Decision: 2.5. RED: the only phone report is lag; the only frame times measured are 3 to 5 times over budget on the Pi's software renderer; idle screens draw at full rate; no scaling down (ADR 0036, stage.ts:70-71). Taken, low confidence: no phone measured either way.

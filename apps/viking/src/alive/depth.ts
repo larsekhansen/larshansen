@@ -37,7 +37,22 @@ export interface Plane {
 
 /** The width a strip's texture repeats over. */
 const PERIOD = 192;
-const textures = new Map<string, { canvas: HTMLCanvasElement; rows: number[]; heights: number[] }>();
+const textures = new Map<string, { canvas: HTMLCanvasElement; rows: number[]; heights: number[]; wide?: HTMLCanvasElement }>();
+
+/**
+ * A texture repeated across `w` art pixels and a period more, made once for each wider view (order 90, #248): each strip of a plane is
+ * then one copy of a canvas, not one for each period across the view. The same pixels: whole copies, at whole pixels, of opaque tones.
+ */
+function wide(t: { canvas: HTMLCanvasElement; wide?: HTMLCanvasElement }, w: number): HTMLCanvasElement {
+  const need = (Math.ceil(w / PERIOD) + 1) * PERIOD;
+  if (t.wide && t.wide.width >= need) return t.wide;
+  const c = document.createElement("canvas");
+  c.width = need;
+  c.height = t.canvas.height;
+  const g = c.getContext("2d")!;
+  for (let x = 0; x < need; x += PERIOD) g.drawImage(t.canvas, x, 0);
+  return (t.wide = c);
+}
 
 /** How tall a lifted band's texture is: deeper than any level's view goes under its horizon. */
 const TALL = 1024;
@@ -135,6 +150,7 @@ export function plane(p: Plane, t: number) {
     return;
   }
   const tex = texture(p);
+  const across = wide(tex, view.w);
   const n = tex.heights.length;
   const total = p.bottom - p.top;
   const g = ctx();
@@ -151,7 +167,9 @@ export function plane(p: Plane, t: number) {
     // A lifted band (`tall`) is the first strips of its texture, the last cut at the band's foot.
     if (tex.rows[k] >= total) break;
     const s = Math.min(tex.heights[k], total - tex.rows[k]);
-    for (let x = start; x < view.w; x += PERIOD) g.drawImage(tex.canvas, 0, tex.rows[k], PERIOD, s, x, y, PERIOD, s);
+    // As many whole periods as reach across the view from `start`, in one copy (each period its own copy before order 90).
+    const w = Math.ceil((view.w - start) / PERIOD) * PERIOD;
+    g.drawImage(across, 0, tex.rows[k], w, s, start, y, w, s);
   }
 }
 

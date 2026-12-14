@@ -2457,6 +2457,50 @@ as they were, to the bit. What to know:
 - **Open**: whether the top hangs enough or too much, whether anything feels like the game cheating for him, and whether a stomp's
   bounce now feels like his own jump, need Lars's hands (`handbook/for-lars.md`, "The arc in the hand").
 
+## Order 90: light on the phone
+
+Order 90 (`orders/90-light-on-the-phone.md`; ADR 0072, amending 0061; the aspect map's T1 and P2, G51 to G53; issues #206, #214, #248,
+#199; before and after in `apps/viking/tools/review/o90/`). The game measures its own frames, rests when nothing moves, keeps the screen
+awake in play and steps down a ladder of quality where a phone cannot keep up. What to know:
+- **One file, `light`** (`render/light.ts` with `game/record.ts`, `game/ladder.ts`, `game/rest.ts`; its own chunk in `vite.config.ts`),
+  fetched as the page starts and never waited for. `main.ts` gives it the page's hooks (`screen`, `place`, `moving`, `shown`, `held`,
+  `finish`, `wake`) and calls `lit?.frame(gap, work, steps)` after each draw and `lit?.rest()` as the loop's `rest`. Until it comes the
+  page runs as before: every frame, full quality.
+- **The kit's loop** (`createLoop`) has two opt-in parts: the draw gets the frame's raw gap as a third argument (unclamped; the steps
+  still catch up 100 ms at most), and a fourth argument `rest()` says how long the page may go without a frame; `loop.wake()` asks for
+  one at once. The front page gives neither and runs as it did.
+- **Never miss a change**: a resting page wakes on every event in `WAKES` (`render/light.ts`: keys, pointer, touch, wheel, click, focus,
+  resize, a turn, visibility, page shown, hash, history, language, gamepads), on each lazily loaded file arriving (`woken()` in each
+  loader in `main.ts`) and on each layout. A new way for the picture to change while the map or a card stands (a timer, a sound's end,
+  a file) must call `woken()`; a new thing on the map that moves by itself must be added to `moving` in `main.ts`, or the map rests over it.
+- **The ladder** reads only in a level being played, a second after the place opens. Its rung is `quality.rung` (`view.ts`): 3 and under,
+  no air (`airIn` in `render/feel.ts`); 2 and under, the far layers' time stands and a far layer whose picture would be the same is kept
+  (`layers` in `render/light.ts`, which `main.ts` asks each frame for the depths to keep; the kit's `beginLayers` then leaves those
+  canvases as they are); 1 and under, the kit's `soft.on` false (no lamp pools,
+  lamp glow or soft lights; `paint.ts`); 0, the mid-ground and the near band not drawn and their canvases hidden. `?quality=N` holds a
+  rung (a stepped page too, from `readHarness`). A new costly decoration belongs on a rung; anything the role code needs never does.
+- **The card**: "How it ran" is a fifth button on the pause's card (`#finish-ran`, hidden on every other card by `styles.css`); its
+  panel `#ran` replaces the card's parts while `#finish.ran`. `frame.test.ts` holds both in both languages at every screen. The
+  text's first line names the build's first script and the time in UTC.
+- **The guard** (`broken` in `render/light.ts`; `fell` in `main.ts` holds what comes before that file and judges it when it comes):
+  `window` listens for `error` and `unhandledrejection`; an `Error` the page threw shows the broken card. A browser's refusal
+  (`DOMException`) and a file that did not come are not broken. Each `void import(...)` the page never waits on ends in `fell`
+  (`pause.test.ts` holds it). `?debug&throw=event|promise|chunk` tries one on a running page.
+- **Cheaper frames (#248), the same pixels**: a plane's strips are one copy each of a texture repeated across the view (`wide` in
+  `alive/depth.ts`); a lamp pool's column colours are made once a width (`poolShades` in the kit's `paint.ts`); Holmenkollen's landing
+  slope is drawn only where it is on the screen (it drew its 1,600 rectangles every frame) and its far water as one rectangle, drawn
+  after the far hills (a hill's rounded foot reaches a row into the water, which covered it); Gamlebyen's
+  last longship mixes its two colours once, not twice a column, and draws only its columns on the screen. `mix()` in a loop over columns
+  is the commonest cost left (a hex parsed six times a call).
+- **Pictures**: `?debug&steps=N&live=F&ran` puts the pause's card up after `F` live frames and presses "How it ran"; `?perf` the readout.
+- **The first script** lost Vite's preloading (`modulePreload: false` in `vite.config.ts`: a lazily loaded file's imports are fetched
+  when it arrives, a round trip later, not beside it) and the kit's walk to a click (`walkTo` and `follow`, now in `game/careful.ts`,
+  fetched at the page's first idle moment; `main.ts` makes no goal until it has come). A new lazily loaded file that the first scene
+  waits for should import nothing the page has not already asked for, or it waits a round trip more.
+- **Undo**: the light file's `import` in `main.ts` (and the loop's fourth argument) for the record, the card, rest, wake lock and ladder;
+  the two `window.addEventListener` lines for the guard; `modulePreload` in `vite.config.ts` for the preloading; `follow` and `walkTo`
+  back to the kit's imports in `main.ts` for the walk.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

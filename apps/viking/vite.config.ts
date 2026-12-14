@@ -45,6 +45,11 @@ export default defineConfig({
   base: "/viking/",
   plugins: [firstScriptBudget()],
   build: {
+    // Order 90 (ADR 0072): none of Vite's preloading in the first script (its polyfill for `<link rel="modulepreload">`, 540 bytes
+    // gzipped, and its helper that preloads a lazily loaded file's own imports beside it, 922). The page has only one stylesheet and no
+    // preload link of its own. The cost: a file fetched later asks for the files it imports when it arrives, not with itself (a level
+    // its shared pieces, one round trip later; the first scene's `feel` imports the score, which the page asks for as it starts).
+    modulePreload: false,
     rollupOptions: {
       output: {
         manualChunks: (id) => {
@@ -57,8 +62,9 @@ export default defineConfig({
           if (/\/src\/debug\.ts$/.test(id) || /\/packages\/pixelkit\/src\/(safe|harness)\.ts$/.test(id)) return "debug";
           // The grain study (order 22, part B): only under `?debug&grain`.
           if (/\/src\/grain\//.test(id)) return "grain";
-          // Walking carefully to a clicked spot in a level (order 22): fetched with the first click.
-          if (/\/src\/game\/careful\.ts$/.test(id)) return "careful";
+          // Walking carefully to a clicked spot in a level (order 22), and since order 90 the kit's walk to a click itself: fetched as
+          // the page settles, before a first click.
+          if (/\/src\/game\/careful\.ts$/.test(id) || /\/packages\/pixelkit\/src\/walkto\.ts$/.test(id)) return "careful";
           // How the line map looks: fetched on its own as the page starts.
           if (/\/src\/levels\/kartArt\.ts$/.test(id)) return "kart";
           // The enemy looks several levels share but the first does not: fetched with the first level that has one.
@@ -88,6 +94,9 @@ export default defineConfig({
           if (/\/src\/game\/score\//.test(id)) return "score";
           // The listening page (order 79): only under `?listen`.
           if (/\/src\/listen\.ts$/.test(id)) return "listen";
+          // Light on the phone (order 90, ADR 0072): the record of the frames, `?perf`, the pause's "how it ran" card, the idle screens'
+          // rest, the screen kept awake and the quality ladder. Fetched as the page starts and never waited for.
+          if (/\/src\/(render\/light|game\/(record|ladder|rest))\.ts$/.test(id)) return "light";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";
           const level = LEVEL.exec(id);

@@ -84,24 +84,48 @@ export function light(x: number, y: number, w: number, h: number, kind: LightKin
   lights.push({ x, y, w, h, kind, color });
 }
 
+/**
+ * Soft light (order 90, ADR 0072): the viking page's quality ladder may turn it off on a phone that cannot keep up: the lamps' pools on
+ * the ground, the line of glow under a lamp, the soft lights. The windows and the lamps themselves stay. A page that never sets it draws as
+ * before.
+ */
+export const soft = { on: true };
+
+/**
+ * A pool's colour for each of its columns, made once for each width (order 90, #248: a string a column a frame before). The same
+ * colours: brightest under the lamp, none at its edges.
+ */
+const pools = new Map<number, string[]>();
+function poolShades(w: number): string[] {
+  let shade = pools.get(w);
+  if (shade) return shade;
+  shade = [];
+  for (let i = 0; i < w; i++) {
+    const t = 1 - Math.abs(i + 0.5 - w / 2) / (w / 2);
+    shade.push(t <= 0 ? "" : `rgba(255, 186, 96, ${(0.34 * t * t).toFixed(3)})`);
+  }
+  pools.set(w, shade);
+  return shade;
+}
+
 export function drawLights() {
   for (const l of lights) {
     const x = l.x - view.camX;
     const y = l.y - view.camY;
+    if (!soft.on && (l.kind === "pool" || l.kind === "soft")) continue;
     if (l.kind === "pool") {
       // Lamplight on the street: the ground itself gets brighter, most right under the lamp.
       g.globalCompositeOperation = "lighter";
-      const cx = x + l.w / 2;
+      const shade = poolShades(l.w);
       for (let i = 0; i < l.w; i++) {
-        const t = 1 - Math.abs(x + i + 0.5 - cx) / (l.w / 2);
-        if (t <= 0) continue;
-        g.fillStyle = `rgba(255, 186, 96, ${(0.34 * t * t).toFixed(3)})`;
+        if (!shade[i]) continue;
+        g.fillStyle = shade[i];
         g.fillRect(x + i, y, 1, l.h);
       }
       g.globalCompositeOperation = "source-over";
       continue;
     }
-    if (l.kind === "lamp") {
+    if (l.kind === "lamp" && soft.on) {
       g.fillStyle = "rgba(255, 205, 120, 0.22)";
       g.fillRect(x - 1, y + l.h, l.w + 2, 1);
     }

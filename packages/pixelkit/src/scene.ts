@@ -400,12 +400,13 @@ export function sceneOverlay<D extends Door>(state: SceneState<D>, shown: Body, 
  * The start of a frame: the sky on the back canvas, and every depth layer cleared and moved by its fraction. `paint` draws the sky: the
  * kit's (`drawSky`) unless a page gives its own (the viking page's places' own skies, order 82); the front page gives none.
  */
-export function beginLayers(kit: Stage, sky: Sky, steps: number, horizonY?: number, low?: number, paint = drawSky) {
+export function beginLayers(kit: Stage, sky: Sky, steps: number, horizonY?: number, low?: number, paint = drawSky, keep?: ReadonlySet<number>) {
   target(kit.g);
   paint(sky, steps, horizonY, low);
   kit.nudge(kit.px, 0);
   for (const d of kit.depths) {
-    d.g.clearRect(0, 0, view.w, view.h);
+    // Order 90 (ADR 0072): a depth the page keeps as it was drawn (its picture would be the same) is not cleared; none unless given.
+    if (!keep?.has(d.factor)) d.g.clearRect(0, 0, view.w, view.h);
     const origin = layerOrigin(d.factor);
     kit.nudge(d.canvas, origin - Math.floor(origin));
   }
@@ -423,6 +424,8 @@ export interface Loop {
   /** One screen frame: the steps that are due, then the drawing. Exposed under ?debug. */
   frame(now: number): void;
   start(): void;
+  /** The next screen frame now, after a rest (order 90; only a page that gives `rest` ever rests). */
+  wake(): void;
 }
 
 /**
@@ -432,8 +435,16 @@ export interface Loop {
  * game froze without a word). It is caught, written to the console (each error once, however often it comes), handed to `failed`
  * if the page has one (the viking page shows a card to restart the level), and the loop goes on: the step's time is used, the next
  * frame comes. Undo: `GUARD = false`.
+ *
+ * Order 90 (ADR 0072), both opt-in, so a page that gives neither (the front page) runs as before:
+ * - the draw is also handed the time since the last frame unclamped (`rawMs`, #206): a page's record of its frames sees a stall over
+ *   100 ms, which the steps still do not try to catch up;
+ * - `rest`, asked after each frame, says how long the page may go without the next one (G53): 0 asks for the next screen frame, as
+ *   always; more asks for none until that many ms have passed or `wake()` is called (over 2e9, until `wake()` alone). A frame the
+ *   wait brings takes the steps that fell due meanwhile (at most five, as ever; a page resting under a twelfth of a second keeps its
+ *   game's time); a frame `wake()` brings does not step the time rested, so what woke it (a press) acts from its own step on.
  */
-export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number) => void, failed?: (err: unknown) => void): Loop {
+export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number, rawMs: number) => void, failed?: (err: unknown) => void, rest?: () => number): Loop {
   const told = new Set<string>();
   const caught = (err: unknown) => {
     const key = err instanceof Error ? `${err.message}\n${err.stack ?? ""}` : String(err);
@@ -453,20 +464,44 @@ export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: nu
   const stepper = createStepper(guarded(step));
   const drawn = guarded(draw);
   let last = performance.now();
+  /** A frame is asked for; the loop has been started (a stepped page never starts it, and a wake before the start is nothing). */
+  let asked = false;
+  let going = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const ask = () => {
+    clearTimeout(timer);
+    if (!asked) (asked = true), requestAnimationFrame(frame);
+  };
   function frame(now: number) {
-    const elapsed = Math.min(100, Math.max(0, now - last));
+    asked = false;
+    const raw = Math.max(0, now - last);
+    const elapsed = Math.min(100, raw);
     last = now;
     stepper.advance(elapsed);
-    drawn(stepper.alpha(), elapsed);
-    requestAnimationFrame(frame);
+    drawn(stepper.alpha(), elapsed, raw);
+    let ms = 0;
+    if (rest)
+      try {
+        ms = rest();
+      } catch (err) {
+        caught(err);
+      }
+    if (!(ms > 0)) ask();
+    else if (ms < 2e9) timer = setTimeout(ask, ms);
   }
   return {
     frame,
     start() {
+      going = true;
       requestAnimationFrame((now) => {
         last = now;
-        requestAnimationFrame(frame);
+        ask();
       });
+    },
+    // Woken while resting (no frame asked): the time rested is not stepped at the next frame, so a press that woke it acts from its
+    // own step on, as at the full rate, not on steps of the time before it (at most a fifteenth of a second on the map, unseen).
+    wake() {
+      if (going && !asked) (last = performance.now()), ask();
     }
   };
 }
