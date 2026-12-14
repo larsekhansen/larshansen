@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 90: light on the phone
+
+Order 90, light on the phone (`orders/90-light-on-the-phone.md`; branch `light`; built on 14 December, reviewed and merged the same
+day, PR #313), the aspect map's T1 (ADR 0072, amending 0061): the game records its own frames per place (the 50th, 95th and 99th
+percentile, the worst unclamped, the share over 20 and 33 ms, the draw's own time), `?perf` shows it without `?debug`, and a fifth
+button on the pause card, "How it ran", shows it with the screen, the rung and the wake lock and copies it as text, nothing sent or
+stored (#206, #214); the map at rest and the cards draw at 15 frames a second, the pause and the broken card at 1, and every input,
+turn, sound, language, gamepad and late file wakes them; the screen is kept awake in play and let go on pause, the map, the cards and
+when hidden (G53); a quality ladder from rung 4 (everything) down to 0, a step down when the 95th percentile is over 20 ms, up after
+10 s under 18 ms, at least 3 s on a rung (G52); Vite's preloading off and the walk to a click fetched late, so the first script is
+58,585 bytes (494 back); the page's guard shows the broken card for errors in events, timers, promises and late files (#199). Measures:
+order 51's walk, the heaviest places, every run file, the maze and the front page identical at full quality; upright frames on the Pi
+44.1 to 42.4 ms (order 80's 39 not reached); viking 892 tests. The lead moved T1 2.5 to 3 (P2 held at 3.5).
+
+What it left: for Lars, two minutes on his phone ("How it ran", copied into #180) and whether the rungs look right (#315); for nobody,
+the ladder's loose ends (#314: rung 1 takes Gamle Oslo's moon and its glow, a level opened from an address fetches its shared pieces a
+round trip later without preloading, the readout and the stepped banner overlapping, `mix()` in the far layers' column loops, Nordmarka
+by night still the heaviest).
+
 ## Order 89: the arc in the hand
 
 Order 89, the arc in the hand (`orders/89-the-arc-in-the-hand.md`; branch `arc`; built on 13 and 14 December, reviewed and merged on
