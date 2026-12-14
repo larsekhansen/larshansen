@@ -9,11 +9,11 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 4 | P2 Responsiveness & latency | 3 | 5 | 3.5 | medium | 4.5 |
-| 5 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 6 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 7 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 8 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
+| 4 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
+| 5 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
+| 6 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 7 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
+| 8 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 9 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
 | 10 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
 | 11 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
@@ -69,7 +69,9 @@ Decision: 2.5. RED: a fixed 72 px move pad that lets go when the thumb drifts, d
 **P1.9 Comfort over a session (added after the red team). Sub-score 2, confidence low.** Nobody has held the game for 10 to 30 minutes, so this is what the code implies. There: large targets (56 CSS px and up); a see-through pad; the game draws nothing that flashes over a large area under reduced motion. Strain points: the move pad is fixed and lets go when the thumb drifts off its 72 px height (`apps/viking/src/render/pad.ts:38,93-94`), so the left thumb must hold still for a whole level. Both thumbs are held in the bottom corners. The shield is a held stance. There is no pause to rest (I2.4). Idle screens (cards, the map) draw at the full display rate (`packages/pixelkit/src/scene.ts:423-432`), which costs battery and heat. The hurt blink is about 6 Hz. Some page text is 11 CSS px (`apps/viking/src/styles.css:168,1054`). **Parent:** P1 stays 3; its anchors do not name comfort, and the added line asks for low confidence without a person.
 - **G100** (P1.9; impact 2, effort S): Comfort over a session is unknown, and the code has strain points: a fixed pad that needs a steady thumb, a held shield, no pause, full-rate drawing on idle screens, a 6 Hz blink, 11 px text.
 
-## P2 Responsiveness & latency: 3.5 of 5 (target 5, weight 3, confidence medium)
+## P2 Responsiveness & latency: 4 of 5 (target 5, weight 3, confidence medium)
+
+**Moved after order 92 (the lead, 14 December 2026): 3.5 to 4.** Since order 92 (ADR 0074, amending 0024): a written cancel table of every state that holds him or a press, 23 rows in DESIGN.md, held to the code both ways by `game/locks.test.ts`; the snappy shield a stance he can leave (a jump or a dash drops it in the step pressed, a turn while up in 3 steps, not 6); a press ends the arrival from the front page at once and a key or a tap the rune's flight after a 12-step beat; the viking page's door walk 24 steps, not 44, the next place fetched at the press (station to level, press to control, 932 to 606 ms); the step that took a press drawn whole in the next frame, a lead easing back to the blend over 6 steps, clamped (a walk start, jump or dash in the first frame 100 % at 60, 90 and 120 Hz, from 29 to 92 %); press to draw on "How it ran". With order 78's buffers, all of the 3-anchor's four lacks but one are answered. Not 5: touch-to-light latency has not been measured on a phone with a camera (G03), and nobody has felt it.
 
 **Moved after order 78 (the lead, 11 December 2026): 3 to 3.5.** A dash pressed early is kept as long as a jump is (6 steps classic, 8 snappy), a jump pressed in a dash fires when the dash ends and in its last 3 steps cancels it; both bodies, held by `rules.test.ts` (order 78). Nothing measured on a phone.
 
