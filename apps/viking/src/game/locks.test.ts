@@ -91,3 +91,14 @@ describe("the cancel table", () => {
     for (const name of Object.keys(CODE)) expect(named.some(([n]) => n === name) ? name : `${name}: missing from the table`).toBe(name);
   });
 });
+
+describe("a press cuts the page's holds short (order 92)", () => {
+  const page = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
+  test("the game pad is read before the arrival looks for a press, so its buttons cut it as keys and touch do", () => {
+    expect(page).toMatch(/stepStart\(state, scene\.play\.body, before\);\s*input\.pollPad\(\);\s*stepArrival\(\);/);
+  });
+  test("the arrival and the rune's flight read the presses the table names", () => {
+    expect(page).toMatch(/const cut = ON\.arrive && PRESSES\.some\(\(k\) => input\.pressed\(k\)\);/);
+    expect(page).toMatch(/const cut = ON\.flight && flown >= FLIGHT_BEAT && \(poked \|\| input\.pressed\("jump"\)\);/);
+  });
+});

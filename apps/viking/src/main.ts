@@ -1392,8 +1392,8 @@ function carefully(p: Play, k: Intent): Intent {
 
 function stepOnce() {
   stepStart(state, scene.play.body, before);
-  stepArrival();
   input.pollPad();
+  stepArrival();
   // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
   // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).
   if (state.mode !== "play" || frozen()) feelFile?.keeper.held(input.pressed("jump"), body());
