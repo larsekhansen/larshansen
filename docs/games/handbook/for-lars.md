@@ -372,6 +372,55 @@ https://larshansen.dev/viking/?debug&told&level=langkaia#langkaia
    own font (they wrap and are copied). Right,
    or should they be in the letters too?
 
+## Nothing in the way (92)
+
+Nothing you press is lost, and nothing the
+game does holds you longer than it must
+(ADR 0074). Each new rule has an address
+that turns it off, to feel the difference.
+
+1. The shield: hold down until it is up,
+   then jump, or dash. He drops it and goes
+   at once. Turn while it is up: it comes
+   round in half the time. Free, or too easy
+   to drop by mistake? The old stance after
+   it. (undo 92: leave and swing in snappy.ts)
+https://larshansen.dev/viking/?debug&told&shield&pole&level=langkaia&x=600#langkaia
+https://larshansen.dev/viking/?debug&told&shield&pole&level=langkaia&x=600&leave=0&swing=0#langkaia
+2. Arriving from the front page: press a key
+   or the pad as he steps out of the Opera's
+   door. The helmet and cape go on at once
+   and he moves. Abrupt, or right? The whole
+   moment after it.
+https://larshansen.dev/viking/?debug&told&from=oslo#langkaia
+https://larshansen.dev/viking/?debug&told&from=oslo&arrive=0#langkaia
+3. The rune: he is put under Langkaia's.
+   Jump to take it, then jump or tap again
+   once it has flown a moment: the card
+   comes at once. Does the rune still read
+   as won? The whole flight after it.
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=3416&y=0#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=3416&y=0&flight=0#langkaia
+4. A door: the T-bane at the fortress, then
+   a station on the map. The walk is about
+   half as long, and the next place comes up
+   out of the dark while you can already
+   move. Does it still read as going in? The
+   old walk after it.
+https://larshansen.dev/viking/?debug&told&level=akershus#akershus
+https://larshansen.dev/viking/?debug&told&level=akershus&door=0#akershus
+5. On a 120 Hz screen (an iPhone Pro, an
+   iPad): run and jump. A press now shows in
+   the very next frame. Do you notice it at
+   all? The old drawing after it.
+https://larshansen.dev/viking/?debug&told&level=langkaia#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&lead=0#langkaia
+6. How it ran has new lines: press to the
+   frame that draws it, for keys, touch and
+   a game pad. Play a minute, pause, How it
+   ran, Copy, and paste it into issue #180.
+https://larshansen.dev/viking/
+
 ## The page
 
 One page, for the game in your hand. Open

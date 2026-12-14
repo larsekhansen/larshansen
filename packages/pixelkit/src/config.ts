@@ -57,6 +57,12 @@ export interface Feel {
   apex?: { below: number; gravity: number };
   /** The world's throws on his own clock: their speeds times this, falling by his own gravity (the arc the same in space, sooner run through). */
   clock?: number;
+  // Order 92 (ADR 0074): a held stance he can leave. The kit has no stance of its own; a page that has one (the viking page's shield) reads
+  // these from the body, so the classic body's stance holds as it always did.
+  /** A jump or a dash pressed in a held stance drops it, and is made in that step. */
+  leave?: boolean;
+  /** A turn in a held stance that is up brings it round in this many steps, not a whole raise from nothing. */
+  swing?: number;
   /** The code of the corner and the ledge (`assist.ts`), carried by the body that has them, so the first script, the classic body's, does not. */
   assist?: Assist;
 }

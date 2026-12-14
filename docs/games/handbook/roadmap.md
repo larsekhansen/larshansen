@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 14 December 2026: order 91 (the game's own letters: a pixel typeface drawn in code, every word in the world in it) reviewed, merged and live (PR #317).
+As of 14 December 2026: order 92 (nothing in the way: a cancel table, the shield a stance he can leave, shorter locks, the newest state drawn) reviewed, merged and live (PR #322).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 91, the game's own letters, PR #317 (reviewed and merged on 14 December); before it orders 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 92, nothing in the way, PR #322 (reviewed and merged on 14 December); before it orders 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 34 % used when order 91 was reviewed on 14 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 36 % used when order 92 was reviewed on 14 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 92 is chosen from the aspect map's ranking after order 91 (`../aspects/README.md`).
+Nothing. Order 93 is chosen from the aspect map's ranking after order 92 (`../aspects/README.md`).
 
 ## Next
 
@@ -69,6 +69,11 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   pixels a glyph pixel, never under the bar's numbers, on opaque plates in the bar's hand (G34, #316); the bar's numbers, the cards'
   titles and buttons and the pad's words too; the cards' paragraphs stay in the system font; `?type=system` as before); what it left is
   GitHub issues #318 to #319, #319 for Lars's eyes
+- Nothing in the way (P2): order 92 (PR #322: a cancel table of every state that holds him or a press, in DESIGN.md, held to the
+  code by `game/locks.test.ts` (G02, #320); the snappy shield a stance he can leave by a jump or a dash, turned in 3 steps; a press ends
+  the arrival, a key or a tap the rune's flight after 12 steps; the viking page's door walk 24 steps, the next place fetched at the
+  press (station to level 932 to 606 ms); the step that took a press drawn whole in the next frame (G04, #321); press to draw on "How
+  it ran"; the snappy run files of Bygdøy and Gamlebyen taken again); what it left is GitHub issues #323 to #324, #324 for Lars's hands
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

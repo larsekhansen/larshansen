@@ -1,5 +1,5 @@
 import { PLAYER } from "./config";
-import { doorNear, walkIn, type AppLink, type Door } from "./doors";
+import { doorNear, walkIn, type AppLink, type Door, type DoorPace } from "./doors";
 import type { Harness } from "./harness";
 import type { Lang } from "./i18n";
 import type { Action, Input } from "./input";
@@ -308,11 +308,11 @@ export function startThrough<D extends Door>(state: SceneState<D>, body: Body, d
   body.vx = 0;
 }
 
-/** He walks into `state.door` and the scene fades. True on the step he is through. */
-export function stepThrough<D extends Door>(state: SceneState<D>, b: Body): boolean {
+/** He walks into `state.door` and the scene fades, at the kit's pace or the page's own (`pace`, order 92). True on the step he is through. */
+export function stepThrough<D extends Door>(state: SceneState<D>, b: Body, pace?: DoorPace): boolean {
   const s = ++state.modeSteps;
   if (s <= 0) return false; // a moment before he goes, when the scene asked for one
-  const w = walkIn(b, state.door!, s, view.reduced);
+  const w = walkIn(b, state.door!, s, view.reduced, pace);
   if (w.alpha !== null) state.alpha = w.alpha;
   if (w.fade !== null) state.fade = w.fade;
   if (!w.done) return false;
@@ -442,9 +442,11 @@ export interface Loop {
  * - `rest`, asked after each frame, says how long the page may go without the next one (G53): 0 asks for the next screen frame, as
  *   always; more asks for none until that many ms have passed or `wake()` is called (over 2e9, until `wake()` alone). A frame the
  *   wait brings takes the steps that fell due meanwhile (at most five, as ever; a page resting under a twelfth of a second keeps its
- *   game's time); a frame `wake()` brings does not step the time rested, so what woke it (a press) acts from its own step on.
+ *   game's time); a frame `wake()` brings does not step the time rested, so what woke it (a press) acts from its own step on;
+ * - since order 92 the draw is handed the frame's own time too (`now`, the animation frame's), for a page that clocks a press to the
+ *   frame that draws it.
  */
-export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number, rawMs: number) => void, failed?: (err: unknown) => void, rest?: () => number): Loop {
+export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number, rawMs: number, now: number) => void, failed?: (err: unknown) => void, rest?: () => number): Loop {
   const told = new Set<string>();
   const caught = (err: unknown) => {
     const key = err instanceof Error ? `${err.message}\n${err.stack ?? ""}` : String(err);
@@ -478,7 +480,7 @@ export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: nu
     const elapsed = Math.min(100, raw);
     last = now;
     stepper.advance(elapsed);
-    drawn(stepper.alpha(), elapsed, raw);
+    drawn(stepper.alpha(), elapsed, raw, now);
     let ms = 0;
     if (rest)
       try {

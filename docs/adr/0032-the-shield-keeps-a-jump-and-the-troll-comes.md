@@ -2,6 +2,8 @@
 
 Decided 2026-11-15 by the order 17 implementer, on the planner's order (order 17, sections 1 and 3, C1).
 Adjusts [0024](0024-the-shield-is-a-held-stance.md).
+State (order 92): holds for the classic body. For the snappy body [0074](0074-nothing-in-the-way.md) chose what is "not chosen" below:
+a jump pressed while the shield is up drops it and is made at once; the risk named there is the player's to take (`?debug&leave=0`).
 
 ## Context
 - 0024 says that while the shield is up he cannot jump. A jump pressed a moment before down was let go was

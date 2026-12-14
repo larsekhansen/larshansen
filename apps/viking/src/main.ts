@@ -53,7 +53,8 @@ import { boardWidth, doorBoard, drawOverlay, fontPx, platedRect, sx, sy, textCtx
 import { footOf } from "@larshansen/pixelkit/tilemap";
 import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
-import { arriveAfterClear, cardGoes, cardKey, type CardKind } from "./game/card";
+import { answers, arriveAfterClear, cardGoes, cardKey, cardTap, type CardKind } from "./game/card";
+import { ARRIVE_STEPS, DOOR_FADE_IN, DOOR_WALK, FLIGHT_BEAT, FLIGHT_STEPS, ON, PRESSES } from "./game/locks";
 import { createHalt, wirePause } from "./game/pause";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
@@ -279,10 +280,8 @@ const before = { x: 0, y: 0 };
 let shown!: Body;
 let scene!: Scene;
 
-const ARRIVE_STEPS = 70;
 const frozen = () => !!state.arrive && state.arrive.t < ARRIVE_STEPS;
 const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false };
-const FLIGHT_STEPS = 50;
 const FEATHER_FALL = 100;
 /** The raven's feather's size (`@larshansen/maze/feather`, which goes with the maze: order 33), for where it falls onto him. */
 const [FEATHER_W, FEATHER_H] = [5, 9];
@@ -385,6 +384,9 @@ function openScene(id: string, at?: string) {
   const skies = skyControl(params.get("sky") ?? def.sky, now);
   scene = { def, play, doors, boards: [], signs, map: def.id === "kart", skies };
   Object.assign(state, sceneState<Door>({ name: def.name, landmark: def.landmark, from: 0 }, lang), extraState());
+  // Through a door (order 92): the place comes up out of the dark as it does after the mound, his keys his own from the first.
+  if (throughDoor && !view.reduced) state.fade = 1;
+  throughDoor = false;
   if (scene.map) state.banner = { title: def.name, sub: (lineTwoOpen(progress) ? kartWords?.lineSubBoth : kartWords?.lineSub) ?? "", since: 0 };
   shown = { ...play.body };
   before.x = play.body.x;
@@ -570,6 +572,9 @@ function showMazeHud() {
   }
 }
 
+/** The mound's code: its scene, its words, its rules (asked for as he starts to walk into it, order 92, and again as he is through). */
+const mazeFiles = () => Promise.all([import("@larshansen/maze/scene"), import("@larshansen/maze/i18n"), import("@larshansen/maze/rules")]);
+
 async function enterMaze() {
   if (mode === "maze" || loading) return;
   loading = true;
@@ -580,7 +585,7 @@ async function enterMaze() {
   // The mound is silent (ADR 0007): the score's music and bed go down now, not at the next frame (there may be none before it opens).
   scored?.(sfx, scene, state);
   try {
-    const [mod, words, rules] = await Promise.all([import("@larshansen/maze/scene"), import("@larshansen/maze/i18n"), import("@larshansen/maze/rules")]);
+    const [mod, words, rules] = await mazeFiles();
     const mt = words.strings(lang);
     mazeText = { deaths: mt.deaths, best: mt.best, formatTime: rules.formatTime };
     mazeUi.level.title = mt.levelsButton;
@@ -1131,14 +1136,19 @@ finishMap.addEventListener("click", () => {
     return go("kart", scene.def.id);
   }
 });
-// The card after a rune: any key newly pressed, or a tap or click anywhere on the game, takes him to the map.
+/** The step that last took a press of his (order 92: the newest state drawn, and the press clocked to it by light's file). */
+let tookAt = -Infinity;
+
+// The card after a rune: any key newly pressed, or a tap or click anywhere on the game, takes him to the map. Before it, in the rune's
+// flight, the same cuts the flight short once its first beat is over (order 92): taken at the next step (`stepOnce`).
+let poked = false;
 window.addEventListener("keydown", (e) => {
   if (cardKey(state.card, e.key, e.repeat, state.steps - state.cardAt)) {
     e.preventDefault();
     outToMap();
-  }
+  } else poked ||= answers(e.key, e.repeat);
 });
-for (const el of [stage, pad]) el.addEventListener("pointerdown", () => state.card === "clear" && outToMap());
+for (const el of [stage, pad]) el.addEventListener("pointerdown", () => (cardTap(state.card, state.steps - state.cardAt) ? outToMap() : (poked = true)));
 
 // ---------------------------------------------------------------------------------------------
 // Rules on the page: doors, signs, sounds and sparks around the level's own rules.
@@ -1170,7 +1180,13 @@ function tryEnter(d: Door) {
   startThrough(state, scene.play.body, d);
   sfx.play("door");
   say(t.opening(d.sign));
+  // What the next place needs is asked for as he starts to walk (order 92), not when he is through: the mound's code, or a place's.
+  const href = d.href ?? "";
+  if (d.id === "maze") mazeFiles().catch(() => undefined);
+  else if (href.startsWith("#")) needed(href.slice(1))?.catch(() => undefined);
 }
+/** Through a door at the page's own pace (order 92): the next scene comes up out of the dark, his keys his own (`?debug&door=0`: the kit's walk, no fade). */
+let throughDoor = false;
 
 function intoMaze() {
   // While the page loads the address's change replaces its entry in the history instead of adding one (order 36): then Back
@@ -1182,14 +1198,16 @@ function intoMaze() {
 /** Through a door: to another scene, into the mound, or out of the page. */
 function goThrough() {
   const d = state.door!;
-  if (!stepThrough(state, scene.play.body)) return;
+  if (!stepThrough(state, scene.play.body, ON.door ? DOOR_WALK : undefined)) return;
   const href = d.href ?? "";
   if (d.id === "maze") {
     moundFrom = scene.map ? null : scene;
     intoMaze();
   }
-  else if (href.startsWith("#")) go(href.slice(1), scene.map ? undefined : scene.def.id);
-  else if (href) {
+  else if (href.startsWith("#")) {
+    throughDoor = ON.door;
+    go(href.slice(1), scene.map ? undefined : scene.def.id);
+  } else if (href) {
     rememberDoor(LAST_DOOR, d.id);
     location.assign(href);
   }
@@ -1337,6 +1355,8 @@ function play() {
   // A jump pressed in a door's wait (the walk in, the next scene opening) or the arrival's (order 74): the snappy body's first step of
   // its own takes it, as its buffer would (order 72, `game/hand.ts`).
   const kept = !held && !!feelFile?.keeper.take();
+  // A press taken in this step (order 92): he is drawn at this step whole from the next frame (`aimed`), and the press is clocked to it.
+  if (!held && (kept || PRESSES.some((k) => input.pressed(k)))) tookAt = state.steps;
   const intent: PlayIntent = (!held && scripted) || { ...keys, jumpPressed: keys.jumpPressed || kept, sit: bench !== null && (input.pressed("up") || input.pressed("enter")), dash: !held && input.pressed("dash"), shield: !held && input.held.down };
   feel?.before(p, state.steps);
   const ev = stepPlay(p, intent);
@@ -1372,8 +1392,8 @@ function carefully(p: Play, k: Intent): Intent {
 
 function stepOnce() {
   stepStart(state, scene.play.body, before);
-  stepArrival();
   input.pollPad();
+  stepArrival();
   // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
   // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).
   if (state.mode !== "play" || frozen()) feelFile?.keeper.held(input.pressed("jump"), body());
@@ -1385,36 +1405,50 @@ function stepOnce() {
   }
   if (state.bubble && state.steps > state.bubble.until) state.bubble = null;
   if (state.feather && state.steps - state.feather.since > FEATHER_SHOWN) state.feather = null;
-  if (state.mode === "play" && state.fade > 0) state.fade = Math.max(0, state.fade - 1 / 16); // coming back from the mound
-  if (state.flight && state.steps - state.flight.since === Math.max(FLIGHT_STEPS, scene.def.flourish ?? 0) && cardResult) {
+  if (state.mode === "play" && state.fade > 0) state.fade = Math.max(0, state.fade - 1 / DOOR_FADE_IN); // back from the mound, or through a door
+  // The rune's flight ends, and the card comes: at its end, or (order 92) once its first beat is over at a key or a tap (`poked`), or a
+  // game pad's jump.
+  const flown = state.flight ? state.steps - state.flight.since : 0;
+  const cut = ON.flight && flown >= FLIGHT_BEAT && (poked || input.pressed("jump"));
+  poked = false;
+  if (state.flight && (flown === Math.max(FLIGHT_STEPS, scene.def.flourish ?? 0) || cut) && cardResult) {
     state.flight = null;
     showCard(cardResult);
   }
   if (cardGoes(state.card, state.steps - state.cardAt, view.reduced)) outToMap();
   feel?.step(scene.play, state.steps);
+  lit?.stepped(tookAt === state.steps); // a press taken in this step is clocked to the next frame; one not taken, not at all
   if (state.feather && state.steps - state.feather.since === FEATHER_FALL) feel?.feather(shown.x + PLAYER.w / 2, shown.y + 4);
   stepEnd(state, scene.doors, input, scene.skies);
 }
 
-/** The moment of putting the outfit on: the helmet falls from above the view at step 30, the cape unrolls from step 45. */
+/**
+ * The moment of putting the outfit on: the helmet falls from above the view at step 30, the cape unrolls from step 45. Since order 92 a
+ * press of a move, the jump, up or the dash ends it in that step: the helmet and the cape put on at once, with a flourish (the helmet's
+ * landing, its dust and a glint), and the press taken as his first (`play` runs the same step).
+ */
 function stepArrival() {
   const a = state.arrive;
   if (!a) return;
-  a.t++;
-  state.alpha = Math.min(1, a.t / 12);
-  if (a.door) a.door.open = a.t < 16; // the door closes behind him
   const b = scene.play.body;
-  if (a.t === 30) a.off = Math.max(12, Math.min(105, Math.ceil(b.y - view.camY) + 4));
-  else if (a.off !== null && a.off > 0 && a.t > 30) {
-    a.off = Math.max(0, a.off - 3);
-    if (a.off === 0) {
-      sfx.play("land");
-      for (const dx of [-3, 3]) state.sparks.push({ x: b.x + PLAYER.w / 2 + dx, y: b.y + 2, vx: dx * 0.1, vy: -0.25, life: 18, color: DUST });
-    }
+  // The helmet lands: heard, and its dust (cut short, at once: the flourish).
+  const land = () => {
+    sfx.play("land");
+    for (const dx of [-3, 3]) state.sparks.push({ x: b.x + PLAYER.w / 2 + dx, y: b.y + 2, vx: dx * 0.1, vy: -0.25, life: 18, color: DUST });
+  };
+  const cut = ON.arrive && PRESSES.some((k) => input.pressed(k));
+  if (cut && a.off !== 0) land();
+  else {
+    a.t++;
+    state.alpha = Math.min(1, a.t / 12);
+    if (a.door) a.door.open = a.t < 16; // the door closes behind him
+    if (a.t === 30) a.off = Math.max(12, Math.min(105, Math.ceil(b.y - view.camY) + 4));
+    else if (a.off !== null && a.off > 0 && a.t > 30 && !(a.off = Math.max(0, a.off - 3))) land();
   }
-  if (a.t >= ARRIVE_STEPS) {
+  if (cut || a.t >= ARRIVE_STEPS) {
     state.arrive = null;
     state.alpha = 1;
+    if (a.door) a.door.open = false;
   }
 }
 
@@ -1906,16 +1940,21 @@ function aimed(a: number, elapsed: number) {
   const held = holding || halting.held;
   if (held) a = 1;
   blend(shown, p.body, before, a);
-  rideShown(p.def.carriers, p.t, a, p.body, shown);
+  const ridden = rideShown(p.def.carriers, p.t, a, p.body, shown);
   camera(held ? feel?.held(shown, elapsed, !!halting.halt) ?? 0 : elapsed, false);
+  // The newest state drawn (order 92, `game/newest.ts`): after a press, the step that took it whole and a lead easing back to the blend;
+  // the camera keeps the blend. Not on a carrier (he is drawn on its whole pixels) nor while held.
+  if (ON.lead && feelFile && !held && !ridden && state.mode === "play") Object.assign(shown, feelFile.drawnAt(p.body, before, a, state.steps - tookAt, p.map));
   return a;
 }
-const draw = (a: number, elapsed: number, gap = elapsed) => {
+const draw = (a: number, elapsed: number, gap = elapsed, now?: number) => {
   const t0 = performance.now();
   if (mode === "maze" && maze) {
     maze.render(a, elapsed);
     showMazeHud();
   } else render(aimed(a, elapsed));
+  // Press to draw (order 92): the press's event to this frame's time, the first frame to draw the step that took it.
+  lit?.drew(now!); // stepped by hand (`__game.draw`), no time: not clocked
   lit?.frame(gap, performance.now() - t0, given);
   given = 0;
 };
@@ -1936,7 +1975,8 @@ void import("./render/light").then(
       // On the map: a walk to a click, a fade, the place's name fading, the helmet, the feather, a flight, a word bubble (`game/rest.ts`).
       moving: () => !!(state.goal || state.feather || state.arrive || state.flight || state.bubble || state.fade || state.mode !== "play" || (state.banner && Math.abs(state.steps - state.banner.since - 150) < 20)),
       shown: () => shown,
-      wake: woken
+      wake: woken,
+      pad
     })),
     woken(),
     early.splice(0).forEach(([e, f]) => fell(e, f))),

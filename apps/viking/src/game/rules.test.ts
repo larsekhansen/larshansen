@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { DASH, PLAYER, TILE } from "@larshansen/pixelkit/config";
+import { CLASSIC, DASH, PLAYER, TILE, type Feel } from "@larshansen/pixelkit/config";
 import type { Boss, LevelDef } from "../levels/types";
 import { RAISE, SHIELD_RULES, shieldDrawn, shieldUp } from "./shield";
 import { WINDUP, leap, untilThrow, windingUp, type EnemyDef } from "./enemies";
 import { DASH_CANCEL, DASH_REST, HEARTS, KEEP, LIVES, PURSE_LIFE, SAFE_STEPS, STOMP, againAtBoss, extraGround, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./play";
 import { PLOUGH, PLOUGH_STEPS, lineHolds, ploughBoss, type Plough } from "./plough";
 import { feelOf, placeBody } from "@larshansen/pixelkit/physics";
-import { SNAPPY } from "@larshansen/pixelkit/snappy";
+import { SNAPPY, without } from "@larshansen/pixelkit/snappy";
 import { ICE } from "@larshansen/pixelkit/surface";
 import { carefulStep } from "./careful";
 import { TROLL, TROLL_RULES, TROLL_STEPS, WAVE, trollHurts, type TrollDef } from "./troll";
@@ -1200,6 +1200,102 @@ describe("the shield (ADR 0024)", () => {
     expect(p.shield!.has).toBe(true);
     // Having it already, it is not there to take again.
     expect(newPlay(def, { shield: SHIELD_RULES, hasShield: true }).giftAt).toBe(-1);
+  });
+});
+
+describe("the shield, a stance the snappy body can leave (order 92, ADR 0074)", () => {
+  const FLOOR = level([".".repeat(40), ".".repeat(40), ".".repeat(40), ".".repeat(40), ".".repeat(40), "S" + ".".repeat(39), "#".repeat(40), "#".repeat(40)]);
+  const down: PlayIntent = { ...idle, shield: true };
+  const body = (feel: Feel, pole = true) => {
+    const p = newPlay(FLOOR, { start: { x: 10 * TILE, bottom: 6 * TILE }, shield: SHIELD_RULES, hasShield: true, pole, feel });
+    steps(p, 3);
+    return p;
+  };
+  const OLD = without(SNAPPY, ["leave", "swing"]);
+
+  test("holding down alone raises it as before: six steps to up, and up while down is held", () => {
+    for (const feel of [CLASSIC, SNAPPY]) {
+      const p = body(feel);
+      for (let i = 1; i <= RAISE; i++) {
+        stepPlay(p, down);
+        expect(p.shield!.raise).toBe(i);
+      }
+      steps(p, 30, down);
+      expect(shieldUp(p.shield!)).toBe(true);
+    }
+  });
+
+  test("a jump pressed while it comes up or is up, down held: the snappy body drops it and jumps in that step", () => {
+    for (const at of [2, 10]) {
+      const p = body(SNAPPY);
+      steps(p, at - 1, down);
+      expect(p.shield!.raise).toBeGreaterThan(0);
+      const ev = stepPlay(p, { ...down, jumpHeld: true, jumpPressed: true });
+      expect(ev.step.jumped).toBe(true);
+      expect(p.body.onGround).toBe(false);
+      expect(p.shield!.raise).toBe(0);
+      // Down still held as he lands: it comes up again, as ever.
+      let landed = false;
+      for (let i = 0; i < 80 && !landed; i++) landed = (stepPlay(p, { ...down, jumpHeld: i < 10 }), p.body.onGround);
+      stepPlay(p, down);
+      expect(p.shield!.raise).toBeGreaterThan(0);
+    }
+  });
+
+  test("the classic body, and the snappy one with `leave` off, hold the jump off while down is held, as before", () => {
+    for (const feel of [CLASSIC, OLD]) {
+      const p = body(feel);
+      steps(p, 9, down);
+      const ev = stepPlay(p, { ...down, jumpHeld: true, jumpPressed: true });
+      expect(ev.step.jumped).toBe(false);
+      steps(p, 20, { ...down, jumpHeld: true });
+      expect(p.body.onGround).toBe(true);
+      expect(shieldUp(p.shield!)).toBe(true);
+    }
+  });
+
+  test("a dash pressed while it is up: the snappy body drops it and dashes, if the pole is his", () => {
+    const p = body(SNAPPY);
+    steps(p, 10, down);
+    const ev = stepPlay(p, { ...down, dash: true });
+    expect(ev.dash).toBe(true);
+    expect(p.shield!.raise).toBe(0);
+    // No pole: the dash cannot go, and the shield holds.
+    const q = body(SNAPPY, false);
+    steps(q, 10, down);
+    expect(stepPlay(q, { ...down, dash: true }).dash).toBeFalsy();
+    expect(shieldUp(q.shield!)).toBe(true);
+    // The classic body: held off, as before.
+    const c = body(CLASSIC);
+    steps(c, 10, down);
+    expect(stepPlay(c, { ...down, dash: true }).dash).toBeFalsy();
+    expect(shieldUp(c.shield!)).toBe(true);
+  });
+
+  test("a turn while it is up: round in 3 steps with the snappy body, 6 with the classic body or with `swing` off", () => {
+    const turned = (feel: Feel) => {
+      const p = body(feel);
+      steps(p, 10, down);
+      let n = 0;
+      do (stepPlay(p, { ...down, left: true }), n++);
+      while (!(shieldUp(p.shield!) && p.shield!.facing === -1) && n < 20);
+      expect(p.body.x).toBe(10 * TILE - PLAYER.w / 2);
+      return n;
+    };
+    expect(turned(SNAPPY)).toBe(3);
+    expect(turned(CLASSIC)).toBe(RAISE);
+    expect(turned(OLD)).toBe(RAISE);
+  });
+
+  test("it stops what it stops from the step it is up, and not before: a turn's swing is not up", () => {
+    const p = body(SNAPPY);
+    steps(p, 10, down);
+    stepPlay(p, { ...down, left: true });
+    expect(shieldUp(p.shield!)).toBe(false);
+    stepPlay(p, { ...down, left: true });
+    expect(shieldUp(p.shield!)).toBe(false);
+    stepPlay(p, { ...down, left: true });
+    expect(shieldUp(p.shield!)).toBe(true);
   });
 });
 

@@ -1116,6 +1116,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   under `?debug&level=X&x=N` needs `&steps=` too, or the harness never says it has drawn and the picture is of the empty page.
 - **A redirect after a `cd` in a subshell writes where it went** (order 91): `(cd apps/viking && bun test > suite.txt)` left the log in
   the repo. *Give a log's path in full.*
+- **A file edited while the suite runs is half read** (order 92): the shield's tests were added and the kit's body changed while the
+  suite ran in the background; four new tests failed in that run and passed alone and in the next whole run (the suite had loaded the
+  kit before the change and the tests after it). *Do not change what the suite reads while it runs: work in the scratch folder, or wait.*
+- **Small rules grow the first script** (order 92): six small rules put 856 bytes on the first script (59,871 against the order's
+  59,400). Moving the drawing rule into feel's file, the press clock into light's, the switches' reading into debug's file (which only
+  `?debug` fetches), and one list for two uses, brought it to 59,376. *Build and read the first script after each item, not at the end;
+  a rule only a running level needs belongs in feel's file, a measure in light's, a `?debug` switch in debug's.*
+- **A test's stand-in event may be no event** (order 92): light's test sends its wake events with no event object; a listener that read
+  `e.repeat` threw there, and the wake after it never ran. *A listener in a file a test drives with stand-ins reads its event carefully.*
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

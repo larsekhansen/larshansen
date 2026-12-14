@@ -334,7 +334,25 @@ describe("how it ran (order 90, G51)", () => {
     }
   });
 
+  test("press to draw (order 92): half under and 95 % under for each kind of input pressed, and what it does not count; none, no lines", () => {
+    const s = setup();
+    const text = () => (s.row.children.find((c) => c.id === "finish-ran")!.click(), s.l.report());
+    expect(text()).not.toContain("Press to the frame");
+    for (let i = 0; i < 20; i++) s.l.press("key", 10 + i);
+    s.l.press("touch", 30);
+    s.l.press("touch", -5); // not a time: not counted
+    s.l.press("pad", 5000); // nor this
+    const lines = text().split("\n");
+    const at = lines.indexOf("Press to the frame that draws it, ms: half under / 95 % under (presses)");
+    expect(at).toBeGreaterThan(0);
+    expect(lines[at + 1]).toBe("keys: 19.1 / 28.1 (20)");
+    expect(lines[at + 2]).toBe("touch: 30.1 / 30.1 (1)");
+    expect(lines[at + 3]).toContain("not the screen's own delay");
+    expect(lines.some((l) => l.startsWith("game pad"))).toBe(false);
+  });
+
   test("in both languages, the same words", () => {
+    expect(Object.keys(WORDS.nb.kinds).sort()).toEqual(Object.keys(WORDS.en.kinds).sort());
     expect(Object.keys(WORDS.nb).sort()).toEqual(Object.keys(WORDS.en).sort());
     for (const k of Object.keys(WORDS.en) as (keyof typeof WORDS.en)[]) expect(typeof WORDS.nb[k]).toBe(typeof WORDS.en[k]);
   });

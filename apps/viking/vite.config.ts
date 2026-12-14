@@ -75,8 +75,9 @@ export default defineConfig({
           // The card after a rune filled in (order 42) comes with it too, and a bubble's lines fitted to the screen (order 60). The runes as
           // pixels (`game/runecells`) too, and since order 85 the bar's runes drawn with them (`barRunes`: they were strokes).
           // The game's own letters (order 91, ADR 0073): the face and its hand (sizes, plates, the page's own words) come with it too, so
-          // every word is in them from the first frame (no word drawn in the system font first).
-          if (/\/src\/(render\/feel|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
+          // every word is in them from the first frame (no word drawn in the system font first). Since order 92 the newest state drawn
+          // (`game/newest`): until it comes, the blend.
+          if (/\/src\/(render\/feel|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
           // His frames, the feather and the frames' machinery (the kit's since order 36, so the maze draws the same man and
           // feather) go with them.
           if (/\/packages\/pixelkit\/src\/(frames|him|feather)\.ts$/.test(id)) return "feel";

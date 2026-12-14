@@ -10,6 +10,27 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 92: nothing in the way
+
+Order 92, nothing in the way (`orders/92-nothing-in-the-way.md`; branch `nothing`; built on 14 December, reviewed and merged the same
+day, PR #322), the aspect map's P2 (ADR 0074, amending 0024): a cancel table of every state that holds him or holds a press (23
+rows in DESIGN.md: the dash, the shield, a bench, a knock, a stomp, a cannon, a door, the arrival, the flight, the card, a respawn, a
+talk panel), each with its length, read against the code both ways by `game/locks.test.ts`; in the snappy body alone (`leave` and
+`swing` in `Feel`), a jump or a dash pressed while the shield comes up or is up drops it and goes in that step, and a turn while it is
+up takes 3 steps, not 6; a press of a direction, jump, up or dash ends the arrival from the front page at once (the helmet and cape
+on, the landing's sound and dust), a key, a tap or a jump the rune's flight after a 12-step beat, and a tap on the card now waits the
+key's 24 steps; the viking page's walk through a door 24 steps, not 44 (an optional pace in the kit's `walkIn`; the front page and
+the maze walk as before), the next place fetched at the press and coming up out of the dark with his keys his (press to control at a
+station 932 to 606 ms, the T-bane 945 to 621); the step that took a press drawn whole in the next frame, a lead easing back to the
+blend over 6 steps, clamped against walls and the ground (`game/newest.ts`; a press shown in the first frame 100 % at 60, 90 and 120
+Hz); press to draw (half under, 95 % under, per kind of input) on "How it ran". Each with a `?debug&...=0` switch. Measures: the
+classic run files, the maze, the front page and order 51's walk identical; the snappy sets 15 of 17 identical, Bygdøy and Gamlebyen
+taken again (a jump out of a raised shield made at once), all 120 runs still clear; frame time +1.5 %; the first script 59,376 bytes;
+viking 928 tests. The lead moved P2 3.5 to 4.
+
+What it left: for Lars, whether the shield is too easy to drop by mistake, whether a skipped arrival or flight feels abrupt, and How
+it ran's new lines from his phone (#324); for nobody, its loose ends (#323).
+
 ## Order 91: the game's own letters
 
 Order 91, the game's own letters (`orders/91-the-games-own-letters.md`; branch `letters`; built on 14 December, reviewed and merged

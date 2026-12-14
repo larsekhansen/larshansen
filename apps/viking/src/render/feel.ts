@@ -69,6 +69,8 @@ export { createSfx } from "@larshansen/pixelkit/sfx";
 // The page's hand (order 72, `game/hand.ts`) and footsteps by his stride (the kit's `strideSteps`), here for the first script's room
 // (ADR 0035): every first scene waits for this file, and without it he plays the classic body with the kit's own intent and footsteps.
 export { handIntent } from "../game/hand";
+// The newest state drawn (order 92, `game/newest.ts`): with feel's file, out of the first script; until it comes, the blend.
+export { drawnAt } from "../game/newest";
 import { createKeeper } from "../game/hand";
 /** A jump pressed while the page holds him, for his first step of his own: the snappy body's (`game/hand.ts`). */
 export const keeper = createKeeper();
