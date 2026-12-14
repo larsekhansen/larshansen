@@ -28,7 +28,7 @@ import { HEARTS, runeFree, type Events, type Play } from "../game/play";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
 import { LOOKS, drawCheese, drawSkilling } from "./pickups";
-import { DEEP_FALL, LEAST_STEPS, MARGIN, TOP_SPEED, dressed, motionFrame, outOfWalls } from "../alive/him";
+import { BREATH_AFTER, DEEP_FALL, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION94, TOP_SPEED, dressed, motionFrame, outOfWalls } from "../alive/him";
 import { pixels, type Frame } from "../alive/frames";
 import { shadows } from "../alive/shadows";
 import { BREAK, drawBreak, struckOf, type Broken } from "../alive/death";
@@ -116,6 +116,26 @@ export const HOLDS = { hit: 4, stomp: 3 };
 export const HOLD = HOLDS.hit;
 /** Particles alive at once, at most. */
 export const PARTICLES = 40;
+
+/**
+ * The view's shake (order 94, G19, ADR 0076; a fixed offset of 1 to 3 art pixels held 6 steps until then): each blow's amplitude (art
+ * pixels) and the steps it decays to nothing over, along the way of the blow (a stomp, a long fall's landing and a boss's slam down, a
+ * hurt away from what struck him). The camera alone moves: the bar and the pad are the page's, over the picture, and never do. Off with
+ * reduced motion; two blows at once never add (the larger stands, `jolt` in `createFeel`).
+ */
+export const SHAKES = { stomp: { amp: 2, steps: 8 }, land: { amp: 1, steps: 6 }, hurt: { amp: 2, steps: 8 }, slam: { amp: 3, steps: 10 } } as const;
+/** The steps of one swing of a shake: it goes the way of the blow, swings back past rest after two steps, and settles. */
+export const SHAKE_PERIOD = 8;
+/**
+ * A shake's offset along its way `k` steps after the blow (whole art pixels): its amplitude falling straight to nothing over its steps,
+ * swinging back once over `SHAKE_PERIOD`. Held at its first while the game is held after the blow (the steps do not move), as the old
+ * offset was.
+ */
+export function shakeAt(amp: number, steps: number, k: number): number {
+  if (k < 0 || k >= steps) return 0;
+  const v = amp * (1 - k / steps) * Math.cos((2 * Math.PI * k) / SHAKE_PERIOD);
+  return Math.sign(v) * Math.round(Math.abs(v)) || 0;
+}
 
 // --- Sounds -----------------------------------------------------------------------------------------
 
@@ -584,8 +604,8 @@ export function createFeel(host: Host) {
   let stopFor = 0;
   /** He flashes the hurt red until this step. */
   let flashUntil = -1;
-  /** The camera's nudge, and until when. */
-  const nudge = { x: 0, y: 0, until: -1 };
+  /** The camera's nudge, and until when (order 94: its way, amplitude and steps, from the step of the blow, `at`). */
+  const nudge = { x: 0, y: 0, until: -1, amp: 0, steps: 0, at: -99 };
   /** Benches he has sat on in this scene. */
   const sat = new Uint8Array(8);
   /** The words of the sign he last stood at, kept up a while after he has passed it (order 75, `lingering` in `render/say.ts`). */
@@ -649,7 +669,7 @@ export function createFeel(host: Host) {
    * the way he faces on its own step (order 75).
    */
   function still() {
-    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, across: false, ran: 0, braked: -99, lean: 0, leanTo: 0, leanFor: 0 };
+    return { drop: 0, rose: false, trod: 0, own: 0, grip: 1 as number | null, skid: "" as "" | "stop" | "turn", skidAt: -99, peak: 0, lastA: 0, featherAt: -99, dashEnd: -99, dashed: false, jumpAt: -99, belt: null as number | null, walked: false, across: false, ran: 0, braked: -99, lean: 0, leanTo: 0, leanFor: 0, turnAt: -99, stood: 0, threat: false, leg: -1, legStep: 0 };
   }
 
   /** The hearts the header shows: while they fill one by one, fewer than he has. */
@@ -667,11 +687,18 @@ export function createFeel(host: Host) {
   const hold = (steps: number) => {
     stopFor = Math.max(stopFor, steps);
   };
-  const jolt = (dx: number, dy: number) => {
+  /**
+   * A blow shakes the view (order 94): the picture knocked the blow's way (`dx`, `dy`, one of them 1 or -1) and swinging back, as
+   * `SHAKES` says for its kind. A blow while one shakes takes over only if it is at least as large as what is left of it, so two at once
+   * never add past the larger. `?debug&motion=0`: the camera's fixed offset held 6 steps, as before (`ox`, `oy`, art pixels).
+   */
+  const jolt = (dx: number, dy: number, kind: keyof typeof SHAKES, ox: number, oy: number) => {
     if (view.reduced) return;
-    nudge.x = dx;
-    nudge.y = dy;
-    nudge.until = now + 6;
+    if (!MOTION94.on) return void Object.assign(nudge, { x: ox, y: oy, until: now + 6, amp: 0 });
+    const { amp, steps } = SHAKES[kind];
+    const left = nudge.amp * (1 - (now - nudge.at) / nudge.steps);
+    if (nudge.amp && now - nudge.at < nudge.steps && amp < left) return;
+    Object.assign(nudge, { x: dx, y: dy, until: now + steps, amp, steps, at: now });
   };
   /** True when (x, y) is in view, or near it. */
   const seen = (x: number, y: number, margin = 2 * TILE) => x > view.camX - margin && x < view.camX + view.w + margin && y > view.camY - margin && y < view.camY + view.h + margin;
@@ -696,6 +723,11 @@ export function createFeel(host: Host) {
     his.own = own;
     his.grip = b.onGround ? (sf ? sf.grip : 1) : null;
     his.trod = b.onGround && !seated && !p.dash && his.grip !== 0 && a > 0.2 ? his.trod + a : 0;
+    // The snappy body's eight (order 94): from frame 0 the step he sets off, then on by the ground he covers in each step, to the nearest
+    // frame (`LEAN_STRIDE` a frame): a frame a step at his run, so a planted foot holds; none in a step he lets go (0.6 px), one as he
+    // sets off again (1.4), so it slides no more than 0.6 px then, where a frame by the sum of what he walked jumped 1.4.
+    his.legStep = his.trod && his.leg >= 0 ? Math.round(a / LEAN_STRIDE) : 0;
+    his.leg = his.trod ? (his.leg < 0 ? 0 : (his.leg + his.legStep) % 8) : -1;
     if (b.onGround) his.rose = false;
     else if (b.vy / (b.thrown === true ? 1 : pace) < -TOP_SPEED) his.rose = true;
     if (ev.step.jumped && b.airJumps < was.air) his.featherAt = t;
@@ -716,6 +748,9 @@ export function createFeel(host: Host) {
       if (b.facing !== was.facing && was.vx * was.facing > 0.4 * run) {
         his.skid = "turn";
         his.skidAt = t;
+      } else if (b.facing !== was.facing && Math.abs(was.vx) <= 0.2) {
+        // From a stand (order 94): a step half round (`MOTION.turn`).
+        his.turnAt = t;
       } else if (!his.skid && same && his.braked === t - 1 && (along ? a < his.lastA - 0.005 : a <= 0.2)) {
         // The second step he slows (or he has stopped): a stop, so a skid. On the first he holds his stride (below): a key let go for a
         // single step and pressed again (a tap, the scripted players' way to a mark) is no stop, and shows none.
@@ -737,6 +772,9 @@ export function createFeel(host: Host) {
       his.lastA = a;
     }
     if (ev.step.jumped && b.airJumps >= was.air) his.jumpAt = t;
+    // Standing still on the ground, and for how long (order 94): his breath comes after a moment of it, held while a threat is near.
+    his.stood = b.onGround && !seated && !p.dash && a <= 0.2 && Math.abs(b.vx) <= 0.2 ? his.stood + 1 : 0;
+    his.threat = his.stood >= BREATH_AFTER && threatNear(p, b.x + PLAYER.w / 2, b.y + PLAYER.h / 2) !== null;
   }
 
   /**
@@ -766,6 +804,7 @@ export function createFeel(host: Host) {
       // Between two steps, by where he is drawn: the frame turns over where he is, as it did by his place before (never further back
       // than his own step, whatever carries him).
       trod: his.trod - (his.trod > 0 ? Math.min(Math.abs(b.x - body.x), Math.abs(his.own)) : 0),
+      leg: legDrawn(b, body),
       skid: his.skid,
       drop: his.drop,
       rose: his.rose,
@@ -774,8 +813,23 @@ export function createFeel(host: Host) {
       jumped: now - his.jumpAt,
       braking: his.braked === now && !his.skid,
       walked: his.walked,
-      across: his.across
+      across: his.across,
+      turned: now - his.turnAt,
+      stood: his.stood,
+      threat: his.threat
     });
+  }
+
+  /**
+   * The frame of the snappy body's eight drawn between two steps (order 94): the newest step's, the one before it while he is drawn more
+   * than half a frame's walk behind it, and the next while a lead after a press (order 92) draws him as far ahead.
+   */
+  function legDrawn(b: Body, body: Body) {
+    if (his.leg < 0) return 0;
+    const back = (b.x - body.x) * Math.sign(his.own || b.facing);
+    if (back > LEAN_STRIDE / 2) return (his.leg - his.legStep + 8) % 8;
+    if (back < -LEAN_STRIDE / 2) return (his.leg + Math.round(Math.abs(his.own) / LEAN_STRIDE)) % 8;
+    return his.leg;
   }
 
   /** Is the fall at x (just before it) into water, or into a pit with no floor? */
@@ -804,6 +858,7 @@ export function createFeel(host: Host) {
       alertAt.fill(-9999);
       lAt.fill(-1);
       flashUntil = nudge.until = -1;
+      nudge.amp = 0;
       stopFor = 0;
       sat.fill(0);
       words = lingering();
@@ -893,7 +948,7 @@ export function createFeel(host: Host) {
         his.across = his.walked;
         if (fell > 3 * TILE) {
           voice("thud");
-          jolt(0, 1);
+          jolt(0, 1, "land", 0, 1);
           for (let k = 0; k < 8; k++) spark(cx + (k - 3.5) * 1.6, b.y + PLAYER.h - 1, (k - 3.5) * 0.22, -0.35 - (k % 3) * 0.15, 20, k % 2 ? DUST : PALETTE.earth);
         } else if (ev.step.landed > SOFT_LANDING * (was.thrown ? 1 : pace) && !ev.bleat && ev.drum === null && ev.stomp === null) {
           // (His speed at landing grows by his pace for the same drop: the snappy body falls K times faster. What the world threw
@@ -917,7 +972,7 @@ export function createFeel(host: Host) {
         // The glamour breaks (order 27): a burst of glitter in its level's neons, a sting gliding down.
         voice("unglam");
         if (!view.reduced) burst(e.x, e.y - e.h / 2, 12, 1.3, 20, lean[ENEMY.hotPink] ?? ENEMY.hotPink, lean[ENEMY.blue] ?? ENEMY.blue, 0.04);
-        jolt(0, 2);
+        jolt(0, 1, "stomp", 0, 2);
         hold(HOLDS.stomp);
         // His bounce: a little dust kicked off its back.
         if (!view.reduced) for (const dx of [-3, 3]) spark(cx + dx, b.y + PLAYER.h, dx * 0.2, 0.3, 10, WHITE, 1, 0);
@@ -946,7 +1001,8 @@ export function createFeel(host: Host) {
         flashUntil = moments.moment?.kind === "fall" ? -1 : t + 3;
         if (!fell) {
           hold(HOLDS.hit);
-          jolt(b.facing * -2, 0);
+          // Away from what struck him, the way the hit knocks him (order 94; the old offset went by his facing, whichever side it came from).
+          jolt(b.launched && b.vx ? Math.sign(b.vx) : -b.facing, 0, "hurt", b.facing * -2, 0);
           // Where he was struck: a lost life has already put him back at the flag (order 83: the burst was drawn there).
           burst(ev.lifeLost ? was.x + PLAYER.w / 2 : cx, (ev.lifeLost ? was.y : b.y) + PLAYER.h / 2, 6, 1, 12, ENEMY.warning, ENEMY.pale, 0.02);
         }
@@ -1048,7 +1104,7 @@ export function createFeel(host: Host) {
           burst(box.x + box.w / 2, box.y + 8, 10, 1.2, 16, ROLES.now, WHITE);
         }
         if (ev.troll === "stone" && box) burst(box.x + box.w / 2, box.y + 8, 14, 1, 30, COIN.gold, ROLES.now);
-        if (ev.troll === "slam") jolt(0, 3);
+        if (ev.troll === "slam") jolt(0, 1, "slam", 0, 3);
       }
       if (ev.boss && p.boss) {
         const top = p.boss.rules.top(p.boss.state);
@@ -1063,7 +1119,7 @@ export function createFeel(host: Host) {
           ring(top.x, top.y + 2, 3, 14, 10, ROLES.now, t);
         }
         if (ev.boss === "beaten") burst(top.x, top.y + 6, 14, 1, 30, COIN.gold, ROLES.now);
-        if (ev.boss === "slam") jolt(0, 3);
+        if (ev.boss === "slam") jolt(0, 1, "slam", 0, 3);
         // The encore (order 29): Loki's borrowed tells sound as the boss they are borrowed from, in the "now" violet; his
         // pose strikes a chord; the jaws snap; a piece of his glamour flies off in glitter; the stage goes plain.
         const tell = ENCORE_TELLS[ev.boss];
@@ -1411,9 +1467,15 @@ export function createFeel(host: Host) {
     was<S>(s: S, troll: boolean): S {
       return moments.was(s, troll);
     },
-    /** How far the camera is nudged now. */
+    /**
+     * How far the camera is nudged now (art pixels): order 94's shake at its step (the camera against the blow, so the picture goes its
+     * way), or the old fixed offset. The steps are the page's, which stand while the game is held after a blow: the shake holds its first.
+     */
     nudge(steps: number) {
-      return steps < nudge.until ? nudge : null;
+      if (steps >= nudge.until) return null;
+      if (!nudge.amp) return nudge;
+      const v = shakeAt(nudge.amp, nudge.steps, steps - nudge.at);
+      return v ? { x: nudge.x ? -nudge.x * v : 0, y: nudge.y ? -nudge.y * v : 0 } : null;
     },
 
     /**
