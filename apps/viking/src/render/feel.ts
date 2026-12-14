@@ -165,8 +165,8 @@ export const VOICES = {
   leave: [["t", "sine", 880, 880, 0.14, 0.12], ["t", "sine", 659, 659, 0.24, 0.12, 0.16]],
   wake: [["n", 300, 120, 0.32, 0.22], ["t", "sawtooth", 70, 60, 0.32, 0.07], CLICK(0.08)],
   freeze: [["t", "triangle", 420, 400, 0.05, 0.22], ["n", 2400, 900, 0.03, 0.14]],
-  // The swan's warning (order 93: 3 dB louder, over Østensjøvannet's music and over the serpent's fight as order 80 measured it).
-  hiss: [["n", 5200, 2400, 0.3, MIX92 ? 0.1 : 0.14]],
+  // The swan's warning (order 93: 3.5 dB louder, 3 LU or more over the serpent's fight at its lowest tenth, as order 80 measured it).
+  hiss: [["n", 5200, 2400, 0.3, MIX92 ? 0.1 : 0.15]],
   rear: [["n", 1500, 6000, 0.5, 0.1], ["t", "sine", 160, 330, 0.5, 0.1], ["t", "sine", 640, 1320, 0.5, 0.025]],
   honk: [["t", "square", 392, 330, 0.1, 0.1], ["t", "square", 392, 330, 0.16, 0.1, 0.13]],
   growl: [["t", "sawtooth", 70, 130, 0.7, 0.12]],
