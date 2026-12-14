@@ -982,7 +982,7 @@ export const HOLMENKOLLEN: LevelDef = {
   sky: "winterday",
   looks: LOOKS,
   bed: "snow",
-  places: [{ kind: "crowd", x: 4248 }, { kind: "flag", x: 3361 }],
+  places: [{ kind: "crowd", x: 4248, y: 560 }, { kind: "flag", x: 3361, y: 160 }],
   // The air in the snow: the far layers fade into a grey-white (order 22).
   air: "#e6ebef",
   map: MAP,

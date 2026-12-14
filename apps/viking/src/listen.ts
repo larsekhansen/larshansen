@@ -116,7 +116,7 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
       loops.push(f);
       tick = () => {
         const t = bus.now ?? t0;
-        if (ends === null && t - t0 > BEAT_AFTER) ends = beatFight(f, bpm, kind, t);
+        if (ends === null && t - t0 > BEAT_AFTER) ends = beatFight(bus, f, bpm, kind, t);
         else if (ends !== null && t >= ends && loops.includes(f)) (f.layer.end(), loops.splice(loops.indexOf(f), 1));
       };
     }

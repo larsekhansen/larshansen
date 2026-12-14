@@ -6,11 +6,11 @@ import { ITEMS, WORDS } from "../../listen";
 import { BEDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AHEAD, BED_UNDER, ENDED, FALL, MUSIC, UNDER, heard, hushed, loopOf, pieceOf, schedule, start, type Heard, type Scored, type Seen } from "./heard";
+import { AHEAD, BED_UNDER, CHOICES, ENDED, FALL, MUSIC, MUSIC_KEY, TAKEN_UP, UNDER, choice, heard, hushed, loopOf, pieceOf, resumed, schedule, start, type Heard, type Scored, type Seen } from "./heard";
 import { LINE1 } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
 import { D_AEOLIAN, D_DORIAN, nameOf, namesOf, notesOf, soundsFor, type Loop, type Note, type Piece } from "./notes";
-import { CAP, SOUNDS, hearPlaces, type PlaceKind, type Placing } from "./places";
+import { CAP, COME, SOON, SOUNDS, hearPlaces, type PlaceKind, type Placing } from "./places";
 import { MAP, MOTIF, REGISTERS, THEME, TRIADS, type Chord } from "./theme";
 
 // Order 79 (ADR 0062): the score is written to be safe without hearing it, and these hold what can be held without an ear. Every note
@@ -419,15 +419,14 @@ describe("the bosses' layers (order 80, G12)", () => {
     return { s, wake, beat, sleep };
   }
 
-  test("a layer comes in on the piece's next bar as its boss wakes, and goes on the next beat with its fall as it is beaten; the piece goes on", () => {
+  test("a layer comes in on the piece's next bar as its boss wakes; beaten, its bars go at once, its drum on the blow, its fall on the next beat; the piece goes on", () => {
     for (const kind of Object.keys(FIGHTS) as FightKind[]) {
       const { bus, made } = fakeBus();
       const sfx = sfxOf(bus);
-      const { s, wake, beat } = fightLevel(kind);
+      const { s, wake } = fightLevel(kind);
       bus.now = 1;
       heard(sfx, s, playing);
       expect(made.length).toBe(1);
-      const music = made[0];
       bus.now = 9.37;
       heard(sfx, s, playing);
       expect(made.length).toBe(1);
@@ -447,23 +446,40 @@ describe("the bosses' layers (order 80, G12)", () => {
       expect(first).toBeGreaterThan(9.37);
       expect(first - 9.37).toBeLessThanOrEqual(bar + 0.06);
       expect(layer.start).toBe(0);
-      // Beaten: nothing of its bars from the next beat; its fall on that beat; then it ends. The piece plays on.
-      bus.now = 20.01;
-      beat();
-      heard(sfx, s, playing);
-      const fall = layer.notes.filter(([p]) => p === FIGHTS[kind].fall);
-      expect(fall.length).toBe(1);
-      const beatAt = fall[0][1];
-      expect(layer.notes.filter(([, t]) => t >= beatAt).length).toBe(1);
-      const beats = (beatAt - origin) / (60 / bpm);
-      expect(Math.abs(beats - Math.round(beats))).toBeLessThan(1e-6);
-      expect(beatAt).toBeGreaterThan(20.01);
-      expect(beatAt - 20.01).toBeLessThanOrEqual(AHEAD + 60 / bpm + 0.06);
-      for (let t = 20.01; t < beatAt + FALL + 0.5; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
-      expect(layer.notes.filter(([, t]) => t >= beatAt).length).toBe(1);
-      expect(layer.ended).toBe(true);
-      expect(music.ended).toBe(false);
-      expect(music.notes.some(([, t]) => t > beatAt + FALL)).toBe(true);
+      // Beaten (order 93, #228): its bars go under at once (their layer ended on the blow); on a layer of its own, its drum on the
+      // blow and its fall on the piece's next beat (within a beat and a twentieth); then that ends. The piece plays on.
+      const on = origin + Math.ceil((20 - origin) / (60 / bpm)) * (60 / bpm);
+      for (const blow of [on + 0.01, on - 0.1]) {
+        const { bus, made } = fakeBus();
+        const sfx = sfxOf(bus);
+        const { s, wake, beat } = fightLevel(kind);
+        for (let t = 1; t < 9.37; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
+        wake();
+        for (let t = 9.37; t < blow; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
+        const [music, layer] = made;
+        bus.now = blow;
+        beat();
+        heard(sfx, s, playing);
+        expect(layer.ended).toBe(true);
+        const own = made[2];
+        const fall = own.notes.filter(([p]) => p === FIGHTS[kind].fall);
+        expect(fall.length).toBe(1);
+        const beatAt = fall[0][1];
+        const beats = (beatAt - origin) / (60 / bpm);
+        expect(Math.abs(beats - Math.round(beats))).toBeLessThan(1e-6);
+        expect(beatAt - blow).toBeGreaterThanOrEqual(0.05 - 1e-9);
+        expect(beatAt - blow).toBeLessThanOrEqual(60 / bpm + 0.05);
+        // The drum on the blow, but where the beat is within a sixteenth of it (the second blow): there the fall is soon enough.
+        const sting = own.notes.filter(([p]) => p === FIGHTS[kind].sting);
+        if (beatAt - blow > 15 / bpm) expect(sting.map(([, t]) => t)).toEqual([blow]);
+        else expect(sting.length).toBe(0);
+        for (let t = blow; t < beatAt + FALL + 0.5; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
+        expect(own.notes.length).toBe(sting.length + 1);
+        expect(own.ended).toBe(true);
+        expect(layer.notes.every(([, t]) => t < blow + AHEAD + 1e-9)).toBe(true);
+        expect(music.ended).toBe(false);
+        expect(music.notes.some(([, t]) => t > beatAt + FALL)).toBe(true);
+      }
     }
   });
 
@@ -622,6 +638,60 @@ describe("the fixes (order 80)", () => {
   });
 });
 
+describe("back from the mound (order 93, #229)", () => {
+  test("a held note goes on from its place in the note, a swell from where it was; a struck one is not struck again", () => {
+    /** Each the same, numbers to the ninth place. */
+    const same = (a: Part | null, b: Part) => {
+      expect(a).not.toBeNull();
+      a!.forEach((x, i) => (typeof x === "number" ? expect(x).toBeCloseTo(b[i] as number, 9) : expect(x as unknown).toBe(b[i])));
+    };
+    const h: Part = ["h", "triangle", 220, 2, 0.1, 0.5, 0.2, 0.4, 900];
+    expect(resumed(h, 0)).toBeNull();
+    same(resumed(h, 0.3), ["h", "triangle", 220, 2, 0.1, 0.2, 0.2, 0.4, 900]);
+    // In its rise: what is left of it; held: what is left of its hold; in its fall: from where its fall is, to its end.
+    same(resumed(h, 0.6), ["h", "triangle", 220, 1.9, 0.1, 0, 0.1, 0.4, 900]);
+    same(resumed(h, 1.5), ["h", "triangle", 220, 1, 0.1, 0, TAKEN_UP, 0.4, 900]);
+    const f = resumed(h, 2.7)!;
+    expect(f[4]).toBeCloseTo(0.05, 9);
+    expect((f[3] as number) + (f[7] as number)).toBeCloseTo(0.2, 9);
+    expect(resumed(h, 2.85)).toBeNull();
+    const sw: Part = ["s", 200, 1600, 4, 0.06, 0, 1];
+    same(resumed(sw, 0.5), ["s", 200, 1600, 3.5, 0.06, 0, 0.5]);
+    const past = resumed(sw, 2.5)!;
+    expect(past[3]).toBeCloseTo(1.5, 9);
+    expect(past[4]).toBeCloseTo(0.03, 9);
+    expect(past[2]).toBeCloseTo(1600 * (200 / 1600) ** 0.5, 6);
+    expect(resumed(["t", "sine", 440, 440, 1, 0.1], 0.2)).toBeNull();
+    expect(resumed(["n", 1000, 500, 1, 0.1], 0.2)).toBeNull();
+  });
+
+  test("the piece's held notes and the bed go on where they were: the bed at its own place, not its first event", () => {
+    const { bus, made } = fakeBus();
+    const sfx = sfxOf(bus);
+    const lvl = level("langkaia", "harbour");
+    for (let t = 1; t < 21; t += 1 / 60) ((bus.now = t), heard(sfx, lvl, playing));
+    const bedWas = (bus.now! - made[1].notes.length * 0 - (1 + 0.05)) % loopOf("harbour").loop;
+    heard(sfx, lvl, { ...playing, mode: "away" });
+    for (let t = 21; t < 60; t += 1 / 60) ((bus.now = t), heard(sfx, lvl, { ...playing, mode: "away" }));
+    bus.now = 60;
+    heard(sfx, lvl, playing);
+    const [music, bed] = made.slice(-2);
+    // The bed: its first event after where it was, not its loop's first (when that is not the same).
+    const loop = loopOf("harbour");
+    const next = loop.notes.find((n) => n.at >= bedWas + 0.05) ?? loop.notes[0];
+    for (let t = 60; t < 61; t += 1 / 60) ((bus.now = t), heard(sfx, lvl, playing));
+    if (next !== loop.notes[0]) expect(bed.notes.some(([p]) => p === loop.notes[0].parts)).toBe(false);
+    expect(bed.notes.some(([p]) => p === next.parts || bed.notes[0][1] <= 60.05 + 1e-9)).toBe(true);
+    // The piece: what was sounding at its place, held, given at once (at the clock), its parts taken up from their place.
+    const piece = loopOf("line1");
+    const was = (21 - 1 / 60 - (1 + 0.05)) % piece.loop;
+    const holding = piece.notes.filter((n) => n.parts.some((q) => q[0] === "h" && resumed(q, was - n.at) !== null));
+    const atOnce = music.notes.filter(([, t]) => t === 60.05);
+    expect(atOnce.length).toBeGreaterThanOrEqual(holding.length > 0 ? 1 : 0);
+    for (const [parts] of atOnce) expect(parts.every((q) => q[0] === "h" || q[0] === "s")).toBe(true);
+  });
+});
+
 describe("the places' sounds (order 80, G67)", () => {
   const REQUIRED: Record<string, PlaceKind> = { langkaia: "gull", stortinget: "train", akerselva: "fall", holmenkollen: "crowd", nabolaget: "tram", bygdoy: "creak" };
 
@@ -632,6 +702,8 @@ describe("the places' sounds (order 80, G67)", () => {
       const kinds = new Set(places.map((p) => p.kind));
       expect({ id: s.id, n: kinds.size >= 1 && kinds.size <= 2 }).toEqual({ id: s.id, n: true });
       for (const p of places) expect(p.x >= 0 && p.x <= def.map[0].length * 16).toBe(true);
+      // Its height (order 93): inside the map, where it is given (all but the sledge run's, on its ramps).
+      for (const p of places) expect(p.y === undefined ? s.id === "korketrekkeren" : p.y >= 0 && p.y <= def.map.length * 16).toBe(true);
       if (REQUIRED[s.id]) expect([...kinds]).toContain(REQUIRED[s.id]);
     }
     for (const k of Object.values(SOUNDS)) expect(k.words.nb.length * k.words.en.length).toBeGreaterThan(0);
@@ -645,14 +717,14 @@ describe("the places' sounds (order 80, G67)", () => {
     const st: Placing = { next: [], ends: [] };
     const calls: { at: number; end: number; i: number; pan: number; vol: number }[] = [];
     for (let t = 0; t < 600; t += 1 / 60)
-      hearPlaces(places, st, 1020, t, (parts, at, pan) => calls.push({ at, end: at + soundsFor(parts), i: calls.length, pan, vol: Math.max(...parts.map((p) => (p[0] === "t" ? p[5] : p[0] === "n" ? p[4] : p[0] === "s" ? p[4] : p[4]))) }), rand);
+      hearPlaces(places, st, { x: 1020 }, t, (parts, at, pan) => calls.push({ at, end: at + soundsFor(parts), i: calls.length, pan, vol: Math.max(...parts.map((p) => (p[0] === "t" ? p[5] : p[0] === "n" ? p[4] : p[0] === "s" ? p[4] : p[4]))) }), rand);
     expect(calls.length).toBeGreaterThan(50);
     for (const c of calls) expect(calls.filter((d) => d.at <= c.at && d.end > c.at).length).toBeLessThanOrEqual(CAP);
     // Alone, a place calls no oftener than its least wait.
     for (const kind of Object.keys(SOUNDS) as (keyof typeof SOUNDS)[]) {
       const one: Placing = { next: [], ends: [] };
       const at: number[] = [];
-      for (let t = 0; t < 300; t += 1 / 60) hearPlaces([{ kind, x: 0 }], one, 0, t, (_, a) => at.push(a), rand);
+      for (let t = 0; t < 300; t += 1 / 60) hearPlaces([{ kind, x: 0 }], one, { x: 0 }, t, (_, a) => at.push(a), rand);
       for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(SOUNDS[kind].every[0] - 1e-9);
       expect(at.length).toBeLessThan(300 / SOUNDS[kind].every[0] + 1);
     }
@@ -662,8 +734,8 @@ describe("the places' sounds (order 80, G67)", () => {
     const got: { pan: number; vol: number }[] = [];
     const peak = (parts: readonly Part[]) => Math.max(...parts.map((p) => (p[0] === "t" ? p[5] : p[4])));
     for (const him of [1000, 1300, 700, 1000 + SOUNDS.gull.reach + 1]) {
-      const st: Placing = { next: [0], ends: [] };
-      hearPlaces([{ kind: "gull", x: 1000 }], st, him, 1, (parts, _, pan) => got.push({ pan, vol: peak(parts) }), () => 0.5);
+      const st: Placing = { next: [0], ends: [], near: [true] };
+      hearPlaces([{ kind: "gull", x: 1000 }], st, { x: him }, 1, (parts, _, pan) => got.push({ pan, vol: peak(parts) }), () => 0.5);
     }
     expect(got.length).toBe(3);
     expect(got[0].vol).toBeGreaterThan(got[1].vol);
@@ -671,6 +743,51 @@ describe("the places' sounds (order 80, G67)", () => {
     expect(got[0].pan).toBe(0);
     expect(got[1].pan).toBeLessThan(0);
     expect(got[2].pan).toBeGreaterThan(0);
+  });
+
+  test("up or down counts (order 93, #236): a place over him is farther than one beside him, and out of reach from high enough", () => {
+    const peak = (parts: readonly Part[]) => Math.max(...parts.map((p) => (p[0] === "t" ? p[5] : p[4])));
+    const heardFrom = (him: { x: number; y?: number }) => {
+      const got: number[] = [];
+      hearPlaces([{ kind: "sparrow", x: 1000, y: 760 }], { next: [0], ends: [], near: [true] }, him, 1, (parts) => got.push(peak(parts)), () => 0.5);
+      return got[0];
+    };
+    const beside = heardFrom({ x: 1000 + 200, y: 760 });
+    const over = heardFrom({ x: 1000, y: 760 - 200 });
+    expect(over).toBeCloseTo(beside, 9);
+    expect(heardFrom({ x: 1000 + 120, y: 760 - 160 })).toBeCloseTo(beside, 9);
+    expect(heardFrom({ x: 1000, y: 760 - 100 })).toBeGreaterThan(beside);
+    expect(heardFrom({ x: 1000, y: 760 - SOUNDS.sparrow.reach })).toBeUndefined();
+    // Without a height (its level gives none), up or down does not count, as before.
+    const got: number[] = [];
+    hearPlaces([{ kind: "sparrow", x: 1000 }], { next: [0], ends: [], near: [true] }, { x: 1200, y: 0 }, 1, (parts) => got.push(peak(parts)), () => 0.5);
+    expect(got[0]).toBeCloseTo(beside, 9);
+  });
+
+  test("heard on the way (order 93, #236): crossing a place fast, it calls once, soon after he comes near, whatever its wait; never sooner than its least wait after its last", () => {
+    let seed = 11;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const kind of Object.keys(SOUNDS) as PlaceKind[]) {
+      const s = SOUNDS[kind];
+      for (let n = 0; n < 20; n++) {
+        // He has been in the level a while (out of reach), then runs past it at 300 pixels a second.
+        const st: Placing = { next: [], ends: [] };
+        const age = 30 * rand();
+        const calls: number[] = [];
+        const at = (t: number) => ({ x: t < age ? -5000 : 1000 - s.reach + 300 * (t - age) });
+        for (let t = 0; t < age + (2 * s.reach) / 300; t += 1 / 60) hearPlaces([{ kind, x: 1000 }], st, at(t), t, (_, a) => calls.push(a), rand);
+        expect(calls.length).toBeGreaterThanOrEqual(1);
+        // The first: no later than SOON after he came within COME of its reach.
+        const came = age + (s.reach * (1 - COME)) / 300;
+        expect(calls[0] - came).toBeLessThanOrEqual(SOON[1] + 0.05 + 1 / 60 + 1e-9);
+      }
+      // In and out of its reach again and again: never sooner than its least wait.
+      const st: Placing = { next: [], ends: [] };
+      const calls: number[] = [];
+      for (let t = 0; t < 300; t += 1 / 60) hearPlaces([{ kind, x: 0 }], st, { x: ((t * 2) % 2 < 1 ? 0 : 2) * s.reach }, t, (_, a) => calls.push(a), rand);
+      expect(calls.length).toBeGreaterThan(3);
+      for (let i = 1; i < calls.length; i++) expect(calls[i] - calls[i - 1]).toBeGreaterThanOrEqual(s.every[0] - 1e-9);
+    }
   });
 
   test("the places' layer follows the bed: none in the mound, none while the sound is off; calls only while he plays", () => {
@@ -682,5 +799,57 @@ describe("the places' sounds (order 80, G67)", () => {
     expect(places.notes.length).toBeGreaterThan(0);
     heard(sfx, lvl, { ...playing, mode: "away" });
     expect(places.ended).toBe(true);
+  });
+});
+
+describe("the sound as a choice of three (order 93, G73)", () => {
+  test("the card's button goes everything, effects only, nothing and round; effects only plays none of the score, the beds or the places; remembered; ?debug&sound sets it", () => {
+    const kept = new Map<string, string>();
+    const g = globalThis as unknown as { localStorage?: unknown; location?: unknown };
+    const was = { storage: g.localStorage, location: g.location };
+    g.localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
+    g.location = { search: "" };
+    try {
+      const { bus, made } = fakeBus();
+      const sfx = { ...sfxOf(bus), muted: false };
+      const mute = { clicks: 0, click: () => ((mute.clicks += 1), (sfx.muted = !sfx.muted)) };
+      const button = { textContent: "", onclick: null as null | (() => void) };
+      const named = choice(sfx, button as never, mute as never, "nb");
+      expect(button.textContent).toBe(CHOICES.nb[0]);
+      // Effects only: the music's half off and kept; the site's switch untouched; the score plays nothing, the encore's tune silent.
+      button.onclick!();
+      expect([button.textContent, kept.get(MUSIC_KEY), mute.clicks]).toEqual([CHOICES.nb[1], "0", 0]);
+      const lvl: Heard = { def: { id: "langkaia", bed: "harbour", places: [{ kind: "gull", x: 0 }] }, play: { lives: 3, body: { x: 0 } }, map: false };
+      expect(heard(sfx, lvl, playing).muted).toBe(true);
+      expect(made.length).toBe(0);
+      // Nothing: the bar's switch pressed (so the bar and M say the same).
+      button.onclick!();
+      expect([button.textContent, mute.clicks, sfx.muted]).toEqual([CHOICES.nb[2], 1, true]);
+      // Everything: the switch pressed back and the music on; the score plays (the music, the bed, the places).
+      button.onclick!();
+      expect([button.textContent, kept.get(MUSIC_KEY), mute.clicks, sfx.muted]).toEqual([CHOICES.nb[0], "1", 2, false]);
+      expect(heard(sfx, lvl, playing).muted).toBe(false);
+      expect(made.length).toBe(3);
+      // The bar's switch pressed by itself (or M): the card names it when it comes.
+      mute.click();
+      expect(named()).toBe(CHOICES.nb[2]);
+      mute.click();
+      // ?debug&sound=effects sets it as the card does, for the visit only (not kept); without ?debug it is not read.
+      g.location = { search: "?sound=effects" };
+      choice(sfx, button as never, mute as never, "en");
+      expect(button.textContent).toBe(CHOICES.en[0]);
+      g.location = { search: "?debug&sound=effects" };
+      choice(sfx, button as never, mute as never, "en");
+      expect([button.textContent, kept.get(MUSIC_KEY)]).toEqual([CHOICES.en[1], "1"]);
+      heard(sfx, lvl, playing);
+      expect(made.slice(0, 3).every((l) => l.ended)).toBe(true);
+      // Back to everything for the other tests.
+      g.location = { search: "?debug&sound=all" };
+      choice(sfx, button as never, mute as never, "en");
+      expect(heard(sfx, lvl, playing).muted).toBe(false);
+    } finally {
+      g.localStorage = was.storage;
+      g.location = was.location;
+    }
   });
 });

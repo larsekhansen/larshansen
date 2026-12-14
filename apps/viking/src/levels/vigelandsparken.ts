@@ -1134,7 +1134,7 @@ export const VIGELANDSPARKEN: LevelDef = {
   farLight: { day: "#e9d49c" },
   looks: LOOKS,
   bed: "park",
-  places: [{ kind: "fountain", x: 1544 }, { kind: "sparrow", x: 2330 }],
+  places: [{ kind: "fountain", x: 1544, y: 304 }, { kind: "sparrow", x: 2330, y: 312 }],
   map: MAP,
   legend: { solid: "#G", oneWay: "=-", water: "~" },
   ramps: [],

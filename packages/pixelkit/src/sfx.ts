@@ -15,6 +15,12 @@
 // Order 80 (ADR 0062): the bus can duck (`duck`, the viking page's): it dips a few decibels under a loud sound and comes back, so the
 // music can sit near its written level and a stomp still stands over it. A noise longer than the half second's buffer loops it (on
 // the viking page, the bus's long noise), where it went silent at half a second.
+//
+// Order 93 (ADR 0075): on a page with a bus the cap takes a sounding source of a lower rank rather than refusing a new one (`RANK`),
+// a panned note's panner comes from a small pool of the layer's own, and an ended layer is let go of once it is silent. And a page's
+// own mix, each opt-in (the viking page's; the front page and the maze build their synth without them and play what they played): a
+// duck's depth per sound (`depth`), a carve in the bus at a ducking sound's own pitch (`carve`), a low cut on the effects alone
+// (`fxCut`), its own coin (`coin`) and its limiter's threshold (`limit`).
 
 import { readMuted, saveMuted } from "./mute";
 
@@ -87,8 +93,14 @@ export interface Bus {
   readonly now: number | null;
   /** Whether the key sounds duck it, where the page asked for the duck (order 80): a scene whose music is its own fight turns it off. */
   ducks: boolean;
-  /** A new layer at `level` (0 to start from nothing); null before the first person's event. */
-  layer(level: number): Layer | null;
+  /**
+   * A new layer at `level` (0 to start from nothing); null before the first person's event. `rank` (order 93): whose notes they are
+   * when the cap is full, the music's (`RANK.music`, the default: a note's first part, its later parts the music's ornaments) or the
+   * bed's (`RANK.bed`: a place's bed, its calls).
+   */
+  layer(level: number, rank?: Rank): Layer | null;
+  /** What the cap has done since the page began (order 93), by rank (`RANK`): sources taken from the sounding to make room, and new ones not played. */
+  readonly cap?: { taken: number[]; refused: number[] };
 }
 
 export interface Sfx {
@@ -161,6 +173,27 @@ export const LIGHT: ReadonlySet<SfxName> = new Set<SfxName>(["coin", "stomp"]);
  */
 export const VOICES_CAP = { all: 24, room: 6 };
 
+/**
+ * Who keeps a source when the cap is full (order 93, ADR 0075, A3.1-2), lowest first: the bed and the places' calls (a bed's floor
+ * is never taken), the music's ornaments (a note's parts after its first: a doubling, a partial for a phone), the music's own notes
+ * (a note's first part), the world's sounds, and his own and a boss's. A new source past the cap takes one sounding at its start, of
+ * the lowest rank no higher than its own: the quietest there by its envelope (one still rising counts at its height), the oldest of
+ * equals, faded over `STEAL` just before
+ * the new one starts (an effect, at once). With none to take, it is not played. A bus note still keeps `room` free for the effects.
+ */
+export const RANK = { bed: 0, ornament: 1, music: 2, world: 3, his: 4 } as const;
+export type Rank = (typeof RANK)[keyof typeof RANK];
+/** How fast a taken source goes, seconds (order 93): long enough not to click, over as the source that took its place starts. */
+export const STEAL = 0.01;
+/**
+ * A carve's middle no lower than this, Hz (order 93): under it a phone's speaker plays nothing and the music's bass is its ground, so a
+ * low sound (a growl, a boss's hit) is made room for where its upper partials are heard.
+ */
+export const CARVE_FLOOR = 250;
+
+/** The kit's own sounds of the world (order 93), which give way before his own and a boss's when the cap is full: the rest are his. */
+export const WORLD: ReadonlySet<SfxName> = new Set<SfxName>(["flag", "bell", "bleat", "hurra", "stone", "hiss"]);
+
 /** The kit's sounds that repeat, which vary when a page asks (footsteps first): not the notes that climb, nor the fanfares. */
 const VARIES = new Set<SfxName>(["step", "jump", "land", "stomp", "coin", "dash", "bleat", "splash"]);
 
@@ -180,6 +213,36 @@ export interface SfxOptions {
    * plays). The viking page's. Undo: `duck` out of the page's options.
    */
   duck?: ReadonlySet<readonly Voice[]>;
+  /** The page's own voices' ranks for the cap (order 93, `RANK`), the very lists it plays; a voice not named is his own. The viking page's. */
+  rank?: ReadonlyMap<readonly Voice[], Rank>;
+  /**
+   * How deep the bus ducks under a sound (order 93, ADR 0075), decibels, by the kit's name or the page's voice (the very list it plays),
+   * where not the kit's (`DUCK.db`, `DUCK.light` for `LIGHT`); a page's voice named here ducks though not in `duck`. 0: no duck. The
+   * viking page's.
+   */
+  depth?: ReadonlyMap<SfxName | readonly Voice[], number>;
+  /**
+   * The carve (order 93, ADR 0075): under a sound that ducks the bus, the bus is also cut `db` in a band round that sound's own pitch
+   * (its loudest part's middle), a peaking filter of `q`, coming in over `DUCK.attack` and going over `release`: the music makes room
+   * where the sound is rather than going down whole. The viking page's.
+   */
+  carve?: { db: number; q: number; release: number };
+  /**
+   * A high-pass on the effects alone before the master, Hz (order 93, ADR 0075): what no phone's speaker plays of them (a cannon's,
+   * a landing's, a door's boom) out of the limiter's way; the music's bass as it is. The viking page's.
+   */
+  fxCut?: number;
+  /**
+   * The coin as a page has it (order 93, ADR 0075): its volume (the kit's 0.18) and a sine an octave over it at `octave`, 20 ms
+   * shorter, so it rings over the music on a phone's speaker. The viking page's; the front page and the maze keep the kit's.
+   */
+  coin?: { vol: number; octave: number };
+  /**
+   * The limiter's threshold, dB (order 93, ADR 0075): the kit's `LIMIT.threshold` unless asked. A page heard louder takes it lower so
+   * its loudest moments stay under -1 dBFS (a sudden pile of effects over loud music comes through a little over the limiter's
+   * ceiling before it has closed); the makeup is given back as ever, so what is under it is heard as before. The viking page's.
+   */
+  limit?: number;
 }
 
 /** A gain that only ever moves by ramps (order 79): to a level over some seconds, from where it is, or from where a move it is in ends. */
@@ -203,6 +266,27 @@ function fader(c: AudioContext, g: AudioParam, v: number) {
   };
 }
 
+/**
+ * A source the cap keeps books of (order 93): it, a second source it needs (a vibrato), its gain and where that gain is at a time (and
+ * whether along an exponential ramp), when it starts, when it would end (`to`) and when it does (`till`: sooner if taken or its layer
+ * ends), its rank, its volume, whether it is the bus's, and how many sources it is.
+ */
+interface Live {
+  s: AudioScheduledSourceNode;
+  also?: AudioScheduledSourceNode;
+  g?: AudioParam;
+  env?: (t: number) => readonly [number, boolean];
+  from: number;
+  to: number;
+  till: number;
+  rank: number;
+  vol: number;
+  bus: boolean;
+  n: number;
+  /** Taken by the cap: no longer counted, though it may fade for `STEAL` more. */
+  gone?: boolean;
+}
+
 /** The synth: silent until a person's first event, then every sound through the master and the limiter (`SfxOptions` for a page's own). */
 export function createSfx(opts: SfxOptions = {}): Sfx {
   let ctx: AudioContext | null = null;
@@ -222,7 +306,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   let bus: GainNode | null = null;
   let hush: ReturnType<typeof fader> | null = null;
   let long: AudioBuffer | null = null;
-  let onto: { out: AudioNode; at: number; kept: [AudioScheduledSourceNode, number][] } | null = null;
+  let onto: { out: AudioNode; at: number; kept: Live[]; rank: number; end: number } | null = null;
   /** The pause's wait before the context is held, while the bus comes down (order 79). */
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
   /**
@@ -233,6 +317,15 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   let duckGain: GainNode | null = null;
   let dip: [number, number][] = [];
   let loudTo = 0;
+  /**
+   * The carve (order 93, `carve`): its filter between the bus and the duck; its gain's corners as the duck's are kept, and its pitch;
+   * and while a sound is played, its loudest part and that part's middle (Hz).
+   */
+  let carver: BiquadFilterNode | null = null;
+  let fx: BiquadFilterNode | null = null;
+  let cut: [number, number][] = [];
+  let cutHz = 1000;
+  let loudest = { vol: 0, hz: 0 };
 
   /** Suspended, or (an iPhone's own state, after a call or another app's sound) "interrupted": either is woken by a person's event. */
   const asleep = (c: AudioContext) => c.state === "suspended" || (c.state as string) === "interrupted";
@@ -265,8 +358,16 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     }
     master = ctx.createGain();
     // (A browser without a compressor, none known, plays the master straight, as before.)
-    const lim = typeof ctx.createDynamicsCompressor === "function" ? LIMIT : null;
+    const lim = typeof ctx.createDynamicsCompressor === "function" ? (LIMIT && opts.limit !== undefined ? { ...LIMIT, threshold: opts.limit } : LIMIT) : null;
     master.gain.value = (opts.level ?? LEVEL) / makeupOf(lim);
+    if (opts.fxCut) {
+      fx = ctx.createBiquadFilter();
+      fx.type = "highpass";
+      fx.frequency.value = opts.fxCut;
+      // A high-pass's Q is in decibels (the specification's): -3.01 is a Butterworth's 0.707, flat with no bump.
+      fx.Q.value = -3.01;
+      fx.connect(master);
+    }
     if (lim) {
       const limit = ctx.createDynamicsCompressor();
       limit.threshold.value = lim.threshold;
@@ -290,24 +391,133 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     spread = on && opts.vary ? { tone: 1 + (Math.random() * 2 - 1) * VARY.tone, noise: 1 + (Math.random() * 2 - 1) * VARY.noise, jitter: true } : still;
   }
 
-  /** Every source made on a page with a bus, and when it sounds (order 80, the cap): forgotten once it has stopped. */
-  const sounding = new Map<AudioScheduledSourceNode, [number, number]>();
-  function counted(src: AudioScheduledSourceNode, from: number, to: number) {
-    if (opts.music) sounding.set(src, [from, to]);
+  /**
+   * The cap's books (orders 80 and 93), on a page with a bus: every source not yet ended, in a heap by when it ends (`to`), so what has
+   * ended is let go as the clock passes it and the count of what lives is a sum kept as they come and go; a bed's floor, which never
+   * ends by itself, apart (`steady`) until its layer ends. Only near the cap is anything walked: the sources sounding at the new one's
+   * start counted exactly, and the one to take found among them.
+   */
+  const live: Live[] = [];
+  const steady = new Set<Live>();
+  let allLive = 0;
+  let busLive = 0;
+  const cap = { taken: [0, 0, 0, 0, 0], refused: [0, 0, 0, 0, 0] };
+  /** The rank of the effect being played now (order 93): the kit's from `WORLD`, the page's from `rank`. */
+  let rankNow: number = RANK.his;
+  function drop() {
+    const top = live[0];
+    const last = live.pop()!;
+    if (live.length) {
+      live[0] = last;
+      for (let i = 0; ; ) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < live.length && live[l].to < live[m].to) m = l;
+        if (r < live.length && live[r].to < live[m].to) m = r;
+        if (m === i) break;
+        [live[i], live[m]] = [live[m], live[i]];
+        i = m;
+      }
+    }
+    allLive -= top.n;
+    if (top.bus) busLive -= top.n;
   }
-  /** How many sources sound at `t` (and the finished ones forgotten). */
-  function busyAt(t: number) {
-    const now = ctx?.currentTime ?? 0;
-    let n = 0;
-    for (const [src, [a, b]] of sounding)
-      if (b <= now) sounding.delete(src);
-      else if (a <= t && b > t) n++;
-    return n;
+  function enter(v: Live) {
+    live.push(v);
+    for (let i = live.length - 1; i > 0; ) {
+      const p = (i - 1) >> 1;
+      if (live[p].to <= live[i].to) break;
+      [live[i], live[p]] = [live[p], live[i]];
+      i = p;
+    }
   }
+  /** A source made: into the books (and its layer's list, and its note's end), and the end of the effect being played. */
+  function keep(v: Live, sounds = v.till) {
+    if (opts.music) {
+      if (v.to === Infinity) steady.add(v);
+      else enter(v);
+      allLive += v.n;
+      if (v.bus) busLive += v.n;
+    }
+    if (onto) {
+      onto.kept.push(v);
+      onto.end = Math.max(onto.end, v.till);
+    } else loudTo = Math.max(loudTo, sounds);
+  }
+  /** A source sounding at `t` (and not taken). */
+  const on = (v: Live, t: number) => !v.gone && v.from <= t && v.till > t;
+  /**
+   * Whether `n` sources of `rank` may start at `t` (order 93): yes under the cap (the bus's notes under it less `room`); past it, yes
+   * if one of the sounding at `t` of a rank no higher can be taken (the lowest rank, the quietest there, the oldest of equals), which
+   * it is; else no.
+   */
+  function admit(t: number, rank: number, bus: boolean, n: number): boolean {
+    if (!opts.music || !ctx) return true;
+    while (live.length && live[0].to <= ctx.currentTime) drop();
+    const most = VOICES_CAP.all;
+    const onBus = most - VOICES_CAP.room;
+    if (allLive + n <= most && (!bus || busLive + n <= onBus)) return true;
+    let all = 0;
+    let busy = 0;
+    const each = (f: (v: Live) => void) => {
+      for (const v of live) f(v);
+      for (const v of steady) f(v);
+    };
+    each((v) => {
+      if (on(v, t)) (all += v.n), v.bus && (busy += v.n);
+    });
+    for (;;) {
+      const full = bus && busy + n > onBus;
+      if (all + n <= most && !full) return true;
+      let pick: Live | null = null;
+      let quiet = Infinity;
+      each((v) => {
+        if (!v.env || !on(v, t) || v.rank > rank || (full && !v.bus)) return;
+        // How loud it is there: where its envelope is, or (still rising) its height, so a note just begun is not taken for a quiet one.
+        const q = v.env(t + 0.02)[0] > v.env(t)[0] ? v.vol : v.env(t)[0];
+        if (!pick || v.rank < pick.rank || (v.rank === pick.rank && (q < quiet || (q === quiet && v.from < pick.from)))) (pick = v), (quiet = q);
+      });
+      if (!pick) {
+        cap.refused[Math.max(0, rank)]++;
+        return false;
+      }
+      take(pick, t);
+      all -= (pick as Live).n;
+      if ((pick as Live).bus) busy -= (pick as Live).n;
+    }
+  }
+  /** A sounding source taken (order 93): faded to nothing over `STEAL` from just before `t` (or now), and stopped there. */
+  function take(v: Live, t: number) {
+    const t0 = Math.max(ctx!.currentTime, t - STEAL);
+    cap.taken[v.rank]++;
+    v.gone = true;
+    if (t0 <= v.from) {
+      v.s.stop(t0);
+      v.also?.stop(t0);
+      v.till = t0;
+      return;
+    }
+    const [x, exp] = v.env!(t0);
+    const g = v.g!;
+    g.cancelScheduledValues(t0);
+    if (exp) g.exponentialRampToValueAtTime(Math.max(x, 1e-4), t0);
+    else g.linearRampToValueAtTime(x, t0);
+    g.linearRampToValueAtTime(0, t0 + STEAL);
+    v.till = t0 + STEAL;
+    v.s.stop(v.till);
+    v.also?.stop(v.till);
+  }
+  /** The rank of a source being made: on the bus its layer's (its note's later parts the music's ornaments), else the effect's. */
+  const rankHere = () => (onto ? onto.rank : rankNow);
+  /** A decay from `vol` to nothing along the kit's exponential ramp, `t` to `t + dur` (for the cap: where a source is). */
+  const decay = (t: number, dur: number, vol: number) => (x: number) => [vol * (0.0001 / vol) ** Math.min(1, Math.max(0, (x - t) / dur)), true] as const;
 
   function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol: number, delay = 0, vibrato = 0) {
     if (!ctx || !master) return;
     const t = (onto ? onto.at : ctx.currentTime) + delay;
+    const rank = rankHere();
+    if (!admit(t, rank, !!onto, vibrato ? 2 : 1)) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
@@ -315,33 +525,36 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     f1 *= spread.tone;
     osc.frequency.setValueAtTime(f0, t);
     osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+    let lfo: OscillatorNode | undefined;
     if (vibrato) {
-      const lfo = ctx.createOscillator();
+      lfo = ctx.createOscillator();
       const depth = ctx.createGain();
       lfo.frequency.value = 22;
       depth.gain.value = vibrato;
       lfo.connect(depth).connect(osc.frequency);
       lfo.start(t);
       lfo.stop(t + dur);
-      counted(lfo, t, t + dur);
     }
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(onto ? onto.out : master);
+    osc.connect(gain).connect(onto ? onto.out : fx ?? master);
     osc.start(t);
     // A note of the bus stops where its sound ends (its gain is at -80 dB there), not 20 ms after: else every bar line had the last
     // bar's sources alive under the next bar's, and the cap counted them (order 80). An effect as before.
     const end = onto ? t + dur : t + dur + 0.02;
     osc.stop(end);
-    onto?.kept.push([osc, end]);
-    counted(osc, t, end);
-    if (!onto) loudTo = Math.max(loudTo, t + dur);
+    // Where its gain is (order 93, for the cap): up from nothing over 8 ms, then down to nothing by its end, both exponential.
+    const env = (x: number) => (x < t + 0.008 ? ([0.0001 * (vol / 0.0001) ** Math.max(0, (x - t) / 0.008), true] as const) : decay(t + 0.008, dur - 0.008, vol)(x));
+    keep({ s: osc, also: lfo, g: gain.gain, env, from: t, to: end, till: end, rank, vol, bus: !!onto, n: vibrato ? 2 : 1 }, t + dur);
+    if (!onto && vol > loudest.vol) loudest = { vol, hz: Math.sqrt(f0 * f1) };
   }
 
   function hiss(f0: number, f1: number, dur: number, vol: number, delay = 0) {
     if (!ctx || !master || !noise) return;
     const t = (onto ? onto.at : ctx.currentTime) + delay;
+    const rank = rankHere();
+    if (!admit(t, rank, !!onto, 1)) return;
     const src = ctx.createBufferSource();
     // Longer than the half second (order 80: the encore's crash, the plough's rev, a boss's fall): the bus's long noise where the page
     // has one, looped; else the half second, looped. It went silent at half a second.
@@ -355,22 +568,22 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter).connect(gain).connect(onto ? onto.out : master);
+    src.connect(filter).connect(gain).connect(onto ? onto.out : fx ?? master);
     // A sound that varies takes its noise from a random place in the half second (where it fits); a long one from the long noise's
     // place that moves with the time, as the bus's swells do.
     if (spread.jitter && dur < 0.5) src.start(t, Math.random() * (0.5 - dur));
     else if (far && long) src.start(t, (t * 0.618) % LONG);
     else src.start(t);
     src.stop(t + dur);
-    onto?.kept.push([src, t + dur]);
-    counted(src, t, t + dur);
-    if (!onto) loudTo = Math.max(loudTo, t + dur);
+    keep({ s: src, g: gain.gain, env: decay(t, dur, vol), from: t, to: t + dur, till: t + dur, rank, vol, bus: !!onto, n: 1 });
+    if (!onto && vol > loudest.vol) loudest = { vol, hz: Math.sqrt(f0 * f1) };
   }
 
   /** A held tone on the bus (order 79, "h"): up over `rise`, held for its seconds, down over `fall`; through a lowpass where one is given. */
   function held(c: AudioContext, o: NonNullable<typeof onto>, type: OscillatorType, f: number, dur: number, vol: number, delay: number, rise: number, fall: number, cut: number) {
     const t = o.at + delay;
     const top = t + Math.max(rise, dur);
+    if (!admit(t, o.rank, true, 1)) return;
     const osc = c.createOscillator();
     osc.type = type;
     osc.frequency.value = f;
@@ -390,14 +603,15 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     osc.start(t);
     // Its gain is at nothing at the end of its fall: it stops there (order 80; 20 ms later before).
     osc.stop(top + fall);
-    o.kept.push([osc, top + fall]);
-    counted(osc, t, top + fall);
+    const env = (x: number) => [x < t + rise ? (vol * Math.max(0, x - t)) / rise : x < top ? vol : vol * Math.max(0, 1 - (x - top) / fall), false] as const;
+    keep({ s: osc, g: gain.gain, env, from: t, to: top + fall, till: top + fall, rank: o.rank, vol, bus: true, n: 1 });
   }
 
   /** A swell of noise on the bus (order 79, "s"): the long noise, its lowpass from `f0` to `f1` as it rises over `rise`, back as it sinks. */
   function swell(c: AudioContext, o: NonNullable<typeof onto>, f0: number, f1: number, dur: number, vol: number, delay: number, rise: number) {
     const t = o.at + delay;
     const up = Math.min(rise, dur / 2);
+    if (!admit(t, o.rank, true, 1)) return;
     const src = c.createBufferSource();
     src.buffer = long;
     src.loop = true;
@@ -414,8 +628,8 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     // From a place in the long noise that moves with the time, so two swells are never the same noise.
     src.start(t, (t * 0.618) % LONG);
     src.stop(t + dur);
-    o.kept.push([src, t + dur]);
-    counted(src, t, t + dur);
+    const env = (x: number) => [x < t + up ? (vol * Math.max(0, x - t)) / up : vol * Math.max(0, (t + dur - x) / (dur - up)), false] as const;
+    keep({ s: src, g: gain.gain, env, from: t, to: t + dur, till: t + dur, rank: o.rank, vol, bus: true, n: 1 });
   }
 
   /** The bus, made with its first layer (order 79): its gain into the master, down while paused or muted; its long noise; its duck. */
@@ -423,10 +637,20 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     if (bus) return bus;
     bus = c.createGain();
     hush = fader(c, bus.gain, muted || holding ? 0 : 1);
+    let out: AudioNode = bus;
+    if (opts.carve) {
+      carver = c.createBiquadFilter();
+      carver.type = "peaking";
+      carver.frequency.value = 1000;
+      carver.Q.value = opts.carve.q;
+      carver.gain.value = 0;
+      out = out.connect(carver);
+    }
     if (opts.duck) {
       duckGain = c.createGain();
-      bus.connect(duckGain).connect(m);
-    } else bus.connect(m);
+      out = out.connect(duckGain);
+    }
+    out.connect(m);
     const len = Math.floor(c.sampleRate * LONG);
     long = c.createBuffer(1, len, c.sampleRate);
     const data = long.getChannelData(0);
@@ -434,47 +658,65 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     return bus;
   }
 
-  /** A new layer on the bus at `level` (order 79). */
-  function layer(level: number): Layer | null {
+  /** Layers that have ended (order 93): each one's gain and when it fell silent, let go of (disconnected) once the clock is past it. */
+  const ended: [GainNode, number][] = [];
+
+  /** A new layer on the bus at `level` (order 79); its notes of `rank` (order 93) when the cap is full. */
+  function layer(level: number, rank: Rank = RANK.music): Layer | null {
     if (!ctx || !master) return null;
     const c = ctx;
     const b = busOf(c, master);
+    // What ended and is silent now is let go of: its gain, and with it its panners and anything else still fed into it.
+    for (let i = ended.length - 1; i >= 0; i--)
+      if (ended[i][1] <= c.currentTime) {
+        ended[i][0].disconnect();
+        ended.splice(i, 1);
+      }
     const g = c.createGain();
     g.connect(b);
     const f = fader(c, g.gain, level);
-    const kept: [AudioScheduledSourceNode, number][] = [];
+    const kept: Live[] = [];
+    /**
+     * Its panners (order 93): one for each call that sounds at once, made when none is free and kept, each free again once what it
+     * carried has ended (its pan set anew for the next). They were one a panned note, never let go.
+     */
+    const pans: { p: StereoPannerNode; free: number }[] = [];
     /** Forgets what has stopped. */
     const tidy = () => {
-      for (let i = kept.length - 1; i >= 0; i--) if (kept[i][1] <= c.currentTime) kept.splice(i, 1);
+      for (let i = kept.length - 1; i >= 0; i--) if (kept[i].till <= c.currentTime) kept.splice(i, 1);
     };
     return {
       play(parts, at, pan) {
         if (muted) return;
         tidy();
-        // The cap (order 80): a note plays only the parts that fit under it, its first (its body) first; none, it is not played. The
-        // music gives way, the effects never.
-        const fits = VOICES_CAP.all - VOICES_CAP.room - busyAt(Math.max(at, c.currentTime));
-        if (fits <= 0) return;
-        if (fits < parts.length) parts = parts.slice(0, fits);
         let out: AudioNode = g;
+        let slot: { p: StereoPannerNode; free: number } | undefined;
         if (pan !== undefined && typeof c.createStereoPanner === "function") {
-          const p = c.createStereoPanner();
-          p.pan.value = Math.max(-1, Math.min(1, pan));
-          out = p;
-          p.connect(g);
+          slot = pans.find((q) => q.free <= c.currentTime);
+          if (!slot) {
+            const p = c.createStereoPanner();
+            p.connect(g);
+            pans.push((slot = { p, free: 0 }));
+          }
+          slot.p.pan.value = Math.max(-1, Math.min(1, pan));
+          out = slot.p;
         }
-        const o = { out, at: Math.max(at, c.currentTime), kept };
+        const o = { out, at: Math.max(at, c.currentTime), kept, rank: rank as number, end: 0 };
         onto = o;
         try {
-          for (const v of parts) {
+          // The cap (orders 80 and 93): a note's first part (its body) at the layer's rank, its later parts (a doubling, a partial for a
+          // phone) the music's ornaments, so they give way first.
+          parts.forEach((v, i) => {
+            o.rank = i && rank === RANK.music ? RANK.ornament : rank;
             if (v[0] === "t") tone(v[1], v[2], v[3], v[4], v[5], v[6]);
             else if (v[0] === "n") hiss(v[1], v[2], v[3], v[4], v[5]);
             else if (v[0] === "h") held(c, o, v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
             else swell(c, o, v[1], v[2], v[3], v[4], v[5], v[6]);
-          }
+          });
         } finally {
           onto = null;
         }
+        if (slot) slot.free = Math.max(slot.free, o.end);
       },
       floor(type, hz, q, vol) {
         if (muted || !long) return;
@@ -490,21 +732,29 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
         gain.gain.value = vol;
         src.connect(filter).connect(gain).connect(g);
         src.start(t, (t * 0.618) % LONG);
-        kept.push([src, Infinity]);
-        counted(src, t, Infinity);
+        // Never taken by the cap (order 93), but counted: it sounds until its layer ends.
+        onto = { out: g, at: t, kept, rank: -1, end: 0 };
+        try {
+          keep({ s: src, from: t, to: Infinity, till: Infinity, rank: -1, vol, bus: true, n: 1 });
+        } finally {
+          onto = null;
+        }
       },
       fade(to, secs = FADE) {
         if (to !== f.to) f.move(to, secs);
       },
       end(secs = FADE) {
         const at = f.move(0, secs);
-        for (const [s, stop] of kept)
-          if (stop > at) {
-            s.stop(at);
-            const span = sounding.get(s);
-            if (span) span[1] = Math.min(span[1], at);
+        for (const v of kept)
+          if (v.till > at) {
+            v.s.stop(at);
+            v.also?.stop(at);
+            v.till = at;
+            // A floor (order 93): into the books' heap now that it has an end.
+            if (steady.delete(v)) enter(Object.assign(v, { to: at }));
           }
         kept.length = 0;
+        ended.push([g, at]);
       },
       get level() {
         return f.to;
@@ -551,6 +801,59 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     ];
   }
 
+  /** Where the carve's gain is at `t`, decibels (0 before its first corner and after its last). */
+  function cutAt(t: number) {
+    for (let i = 1; i < cut.length; i++) {
+      const [t0, v0] = cut[i - 1];
+      const [t1, v1] = cut[i];
+      if (t < t0) return i === 1 ? 0 : v0;
+      if (t <= t1) return t1 > t0 ? v0 + ((v1 - v0) * (t - t0)) / (t1 - t0) : v1;
+    }
+    return 0;
+  }
+
+  /**
+   * The carve (order 93): the bus cut `carve.db` round `hz` until `until`, then back over its release. Its pitch goes to the new sound's
+   * at once where the carve is out (as good as: within a tenth of a decibel), and glides there over the duck's attack where it is in.
+   * Never less deep than it is; only straight lines from now on, as the duck's.
+   */
+  function carveAt(until: number, hz: number) {
+    if (!ctx || !carver || !opts.carve || !self.bus?.ducks || hz <= 0) return;
+    const { db, release } = opts.carve;
+    const now = ctx.currentTime;
+    const v = cutAt(now);
+    const f = carver.frequency;
+    const to = Math.min(Math.max(hz, CARVE_FLOOR), ctx.sampleRate / 2.5);
+    f.cancelScheduledValues(now);
+    if (v > -0.1) f.setValueAtTime(to, now);
+    else {
+      f.setValueAtTime(cutHz, now);
+      f.exponentialRampToValueAtTime(to, now + DUCK.attack);
+    }
+    cutHz = to;
+    const g = carver.gain;
+    const low = Math.min(db, v);
+    const down = now + DUCK.attack;
+    const from = Math.max(until, down);
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(v, now);
+    g.linearRampToValueAtTime(low, down);
+    g.setValueAtTime(low, from);
+    g.linearRampToValueAtTime(0, from + release);
+    cut = [
+      [now, v],
+      [down, low],
+      [from, low],
+      [from + release, 0]
+    ];
+  }
+
+  /** Under a sound that ducks the bus: the duck `db` deep (0: none) and the carve round its loudest part's pitch. */
+  function under(db: number) {
+    if (db < 0) duck(loudTo, db);
+    carveAt(loudTo, loudest.hz);
+  }
+
   /** A click for a phone's speaker (order 78, `bright`): a short, quiet tick of noise to 3 kHz over a low sound's start. */
   function click(vol: number, delay = 0) {
     if (opts.bright) hiss(3200, 1400, 0.018, vol, delay);
@@ -560,9 +863,12 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     if (muted || !ctx) return;
     varied(VARIES.has(name));
     loudTo = 0;
+    loudest = { vol: 0, hz: 0 };
+    rankNow = WORLD.has(name) ? RANK.world : RANK.his;
     named(name, n);
     spread = still;
-    if (DUCKS.has(name) || LIGHT.has(name)) duck(loudTo, LIGHT.has(name) ? DUCK.light : DUCK.db);
+    const depth = opts.depth?.get(name);
+    if (depth !== undefined || DUCKS.has(name) || LIGHT.has(name)) under(depth ?? (LIGHT.has(name) ? DUCK.light : DUCK.db));
   }
 
   function named(name: SfxName, n: number) {
@@ -582,7 +888,8 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       case "coin": {
       // A skilling: one short triangle blip, a step up the pentatonic set for each one taken in a row.
       const s = PENTATONIC[n % PENTATONIC.length] + 12 * Math.floor(n / PENTATONIC.length);
-      return tone("triangle", note(s), note(s), 0.07, 0.18);
+      if (opts.coin?.octave) tone("sine", 2 * note(s), 2 * note(s), 0.05, opts.coin.octave);
+      return tone("triangle", note(s), note(s), 0.07, opts.coin?.vol ?? 0.18);
     }
     case "stomp":
       // Coming down on something: a soft thump and a short squeak up.
@@ -674,9 +981,12 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       if (muted || !ctx) return;
       varied(vary);
       loudTo = 0;
+      loudest = { vol: 0, hz: 0 };
+      rankNow = opts.rank?.get(parts) ?? RANK.his;
       for (const v of parts) v[0] === "t" ? tone(v[1], v[2], v[3], v[4], v[5], v[6]) : hiss(v[1], v[2], v[3], v[4], v[5]);
       spread = still;
-      if (opts.duck?.has(parts)) duck(loudTo, DUCK.db);
+      const depth = opts.depth?.get(parts);
+      if (depth !== undefined || opts.duck?.has(parts)) under(depth ?? DUCK.db);
     },
     get muted() {
       return muted;
@@ -708,7 +1018,8 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
               return ctx ? ctx.currentTime : null;
             },
             ducks: true,
-            layer
+            layer,
+            cap
           }
         }
       : {})

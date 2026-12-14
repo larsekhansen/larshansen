@@ -1,9 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { Ctx, PREDELAY, SR, compress, curveOf, mode, render, synth, waveScale } from "./hear/audio";
+import { heard, type Heard } from "../src/game/score/heard";
+import { CAP } from "../src/game/score/places";
+import { BufferSrc, Ctx, Gain, Osc, PREDELAY, Panner, SR, busChain, compress, curveOf, mode, render, seeded, synth, waveScale, type Node } from "./hear/audio";
 import { db, loudness, measure } from "./hear/measure";
 import { KIT_IN_REACT } from "./hear/runs";
-import { SFX_NAMES, WORST_FILE, catalogue, check, one, type WorstFile } from "./hear";
+import { PAGE, SFX_NAMES, WORST_FILE, catalogue, check, one, type WorstFile } from "./hear";
+import { defOf } from "./hear/score";
 
 // Order 70: the sounds rendered without a speaker (`tools/hear.ts`). First the renderer proved on what can be known exactly; then
 // that what it renders is the code's; then the worst cases found in the sloppy runs, rendered again from the real code, none over 1.0
@@ -244,4 +247,67 @@ describe("the worst cases (orders 70, 78, 79 and 80)", () => {
     expect(res.filter((r) => r.peak >= 10 ** (-1 / 20))).toEqual([]);
     expect(res.filter((r) => r.name.includes(" over ")).length).toBe(18);
   }, 30_000);
+});
+
+describe("the score as the tool reads it (order 93)", () => {
+  test("every level's places, their heights with them, read from its source as the game has them", async () => {
+    const { LINE, loadLevel } = await import("../src/levels/index");
+    for (const id of [...LINE.map((l) => l.id), "encore"]) expect((await defOf(id)).places).toEqual([...((await loadLevel(id)).places ?? [])]);
+  });
+});
+
+describe("the voices over a long run (order 93, #234 and #235)", () => {
+  /** The sources that feed `n`, through anything. */
+  const fed = (n: Node, seen = new Set<Node>()): Node[] => {
+    if (seen.has(n)) return [];
+    seen.add(n);
+    return n instanceof Osc || n instanceof BufferSrc ? [n] : n.inputs.flatMap((m) => (m instanceof Gain || m instanceof Osc || m instanceof BufferSrc || "frequency" in m ? fed(m as Node, seen) : []));
+  };
+  test("twenty minutes at Akerselva's four falls, into the mound and out each minute: a few panners, reused; every ended layer let go; the cap never past", async () => {
+    const s = await synth(1, PAGE);
+    const def = await defOf("akerselva");
+    const scene: Heard = { def, play: { lives: 3, body: { x: 0 } }, map: false };
+    const state = { mode: "play" as string, finished: false, card: null };
+    const real = Math.random;
+    Math.random = seeded(5);
+    const MIN = 20;
+    try {
+      for (let n = 0; n < MIN * 60 * 60; n++) {
+        const t = n / 60;
+        s.ctx.currentTime = t;
+        // He walks the level from end to end and back every 40 s; 10 s of each minute in the mound.
+        scene.play.body!.x = 3500 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 40));
+        state.mode = t % 60 >= 50 ? "away" : "play";
+        heard(s.sfx as never, scene, state as never);
+      }
+    } finally {
+      Math.random = real;
+    }
+    const panners = s.ctx.nodes.filter((n) => n instanceof Panner);
+    const calls = panners.flatMap((p) => fed(p)).length;
+    // The places called hundreds of times, through a few panners (one per call at once, each layer its own: one a minute, out of the
+    // mound): before order 93, a panner a call.
+    expect(calls).toBeGreaterThan(300);
+    expect(panners.length).toBeLessThanOrEqual(MIN * CAP);
+    expect(panners.length / calls).toBeLessThan(0.15);
+    // Every layer that ended (the music, the bed and the places into the mound, each minute) is let go of: what is still connected
+    // to the bus is this minute's and the last's, not twenty minutes'.
+    const bus = busChain(s.ctx)!.bus;
+    expect(bus.inputs.length).toBeGreaterThanOrEqual(3 * MIN);
+    if (process.env.SAY) console.log({ calls, panners: panners.length, layers: bus.inputs.length, connected: bus.inputs.filter((n) => n.cut === null).length });
+    expect(bus.inputs.filter((n) => n.cut === null).length).toBeLessThanOrEqual(6);
+    // And the cap: never more than the kit's at once.
+    const ev: [number, number][] = [];
+    for (const n of s.ctx.nodes) {
+      if (!(n instanceof Osc || n instanceof BufferSrc)) continue;
+      const a = n.startT ?? Infinity;
+      const b = n.stopT ?? Infinity;
+      if (b > a) ev.push([a, 1], [b, -1]);
+    }
+    ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    let now = 0;
+    let most = 0;
+    for (const [, d] of ev) most = Math.max(most, (now += d));
+    expect(most).toBeLessThanOrEqual(24);
+  }, 60_000);
 });

@@ -18,6 +18,8 @@
 //   renders the ideal waves instead, for the comparison in `hear.test.ts` and the table's note.
 // - BiquadFilterNode: lowpass, highpass and bandpass by the specification's formulas (Q in decibels for lowpass and highpass, as the
 //   specification says), the coefficients computed each sample from the frequency's ramp; it rings on 0.1 s after its input stops.
+//   Since order 93 also peaking and the two shelves, their gain in decibels (a-rate, as the frequency).
+// - disconnect() (order 93): a node cut from what it feeds from the clock on; what it sent before is kept.
 // - AudioBufferSourceNode: the buffer from its start (or the offset it is started at, order 78), at rate 1, until its stop or the
 //   buffer's end; looped (order 79: the music bus's long noise, from loopStart 0 to loopEnd 0, the whole buffer) round again until its
 //   stop.
@@ -161,11 +163,18 @@ export abstract class Node {
     ctx.nodes.push(this);
   }
   connect<T extends Node | Param>(to: T): T {
+    if (this.cut !== null) throw new Error("not modelled: a node connected again after it was disconnected");
     to.inputs.push(this);
     return to;
   }
-  disconnect(): never {
-    throw new Error("not modelled: disconnect");
+  /**
+   * Order 93: disconnected from everything it feeds, from the clock on (`cut`): what it sent before is kept, as a browser has already
+   * played it; nothing after. Only the whole node (no argument) is modelled.
+   */
+  cut: number | null = null;
+  disconnect(...args: unknown[]) {
+    if (args.length) throw new Error("not modelled: a disconnect from one output");
+    this.cut = this.ctx.currentTime;
   }
 }
 
@@ -180,7 +189,8 @@ export class Gain extends Node {
 
 /**
  * A stereo panner (order 80: a place's sound to its side) as one channel hears it: the louder side's gain, equal power as the
- * specification has it for one input (1 at either edge, 0.71 in the middle). Only a pan set once, before it sounds, is modelled.
+ * specification has it for one input (1 at either edge, 0.71 in the middle). Its pan set before it first sounds holds from the start;
+ * since order 93 (the kit's pool of panners) a pan set again holds from the clock on, what it carried before kept as it was.
  */
 export class Panner extends Gain {
   readonly pan: { value: number };
@@ -188,6 +198,7 @@ export class Panner extends Gain {
     super(ctx);
     const g = this.gain;
     let at = 0;
+    let once = false;
     g.value = Math.SQRT1_2;
     this.pan = {
       get value() {
@@ -196,7 +207,10 @@ export class Panner extends Gain {
       set value(p: number) {
         at = Math.max(-1, Math.min(1, p));
         const x = ((at + 1) / 2) * (Math.PI / 2);
-        g.value = Math.max(Math.cos(x), Math.sin(x));
+        const v = Math.max(Math.cos(x), Math.sin(x));
+        if (once) g.setValueAtTime(v, ctx.currentTime);
+        else g.value = v;
+        once = true;
       }
     };
   }
@@ -387,6 +401,11 @@ const frameOf = (t: number) => {
 
 /** The frames a node sounds in: [from, to). Empty when it never starts. */
 export function span(node: Node): [number, number] {
+  const [a, b] = spanOf(node);
+  if (node.cut === null || b <= a) return [a, b];
+  return [a, Math.max(a, Math.min(b, frameOf(node.cut)))];
+}
+function spanOf(node: Node): [number, number] {
   if (node instanceof Osc || node instanceof BufferSrc) {
     if (node.startT === null) return [0, 0];
     if (node.stopT === null) throw new Error("a source that never stops");
@@ -444,6 +463,20 @@ export function renderNode(node: Node, a: number, n: number): Float64Array {
       const g = node.gain.full(a, n);
       for (let i = 0; i < n; i++) out[i] *= g[i];
     }
+    return out;
+  }
+  if (node instanceof Comp) {
+    // Order 93 (a bus's own compressor, tried): what reaches it from its own start, then the kernel over the whole, as the limiter.
+    // (The limiter's gain, `limited`, is rendered after it and so is the limiter's.)
+    const from = Math.min(a, s0);
+    const len = a + n - from;
+    const pre = new Float32Array(len);
+    for (const src of node.inputs) {
+      const x = renderNode(src, from, len);
+      for (let i = 0; i < len; i++) pre[i] += x[i];
+    }
+    const post = compress(pre, node);
+    for (let i = 0; i < n; i++) out[i] = post[a - from + i];
     return out;
   }
   throw new Error("a node the renderer does not know");
@@ -547,10 +580,22 @@ function biquad(node: Biquad, a: number, n: number): Float64Array {
     const y = renderNode(src, a, n);
     for (let i = 0; i < n; i++) x[i] += y[i];
   }
+  return biquadOver(node, x, a);
+}
+
+/**
+ * A filter's output for its input `x` from frame `a` (its state from silence there), by the specification's formulas: lowpass and
+ * highpass (Q in decibels), bandpass, and since order 93 peaking (Q as a ratio) and the two shelves (their slope 1), whose `gain` is in
+ * decibels; every parameter a-rate.
+ */
+export function biquadOver(node: Biquad, x: Float64Array, a: number): Float64Array {
+  const n = x.length;
   const f = node.frequency.full(a, n);
   const q = node.Q.full(a, n);
   const det = node.detune.events.length || node.detune.base || node.detune.inputs.length ? node.detune.full(a, n) : null;
-  if (node.gain.events.length || node.gain.base) throw new Error("not modelled: a filter's gain (its type does not use it here)");
+  const shelf = node.type === "peaking" || node.type === "lowshelf" || node.type === "highshelf";
+  if (!shelf && (node.gain.events.length || node.gain.base)) throw new Error("not modelled: a filter's gain (its type does not use it here)");
+  const gdb = shelf ? node.gain.full(a, n) : null;
   const out = new Float64Array(n);
   let x1 = 0;
   let x2 = 0;
@@ -585,6 +630,34 @@ function biquad(node: Biquad, a: number, n: number): Float64Array {
       a0 = 1 + al;
       a1 = -2 * cw;
       a2 = 1 - al;
+    } else if (node.type === "peaking") {
+      const A = 10 ** (gdb![i] / 40);
+      const al = sw / (2 * q[i]);
+      b0 = 1 + al * A;
+      b1 = -2 * cw;
+      b2 = 1 - al * A;
+      a0 = 1 + al / A;
+      a1 = -2 * cw;
+      a2 = 1 - al / A;
+    } else if (node.type === "lowshelf" || node.type === "highshelf") {
+      const A = 10 ** (gdb![i] / 40);
+      const al = sw / Math.SQRT2;
+      const r = 2 * Math.sqrt(A) * al;
+      if (node.type === "lowshelf") {
+        b0 = A * (A + 1 - (A - 1) * cw + r);
+        b1 = 2 * A * (A - 1 - (A + 1) * cw);
+        b2 = A * (A + 1 - (A - 1) * cw - r);
+        a0 = A + 1 + (A - 1) * cw + r;
+        a1 = -2 * (A - 1 + (A + 1) * cw);
+        a2 = A + 1 + (A - 1) * cw - r;
+      } else {
+        b0 = A * (A + 1 + (A - 1) * cw + r);
+        b1 = -2 * A * (A - 1 + (A + 1) * cw);
+        b2 = A * (A + 1 + (A - 1) * cw - r);
+        a0 = A + 1 - (A - 1) * cw + r;
+        a1 = 2 * (A - 1 - (A + 1) * cw);
+        a2 = A + 1 - (A - 1) * cw - r;
+      }
     } else throw new Error(`not modelled: a ${node.type} filter`);
     const y = (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
     x2 = x1;
@@ -661,6 +734,12 @@ export function curveOf(c: Comp) {
   return { saturate, makeup: (1 / saturate(1)) ** 0.6 };
 }
 
+/**
+ * The limiter's own gain in the last render (order 93): per frame, what it took off (1 none), its makeup aside, aligned with the output
+ * (the frame it is applied to there). How much the limiter works in a minute of play is read from it.
+ */
+export const limited: { gain: Float32Array | null } = { gain: null };
+
 /** `pre` (what reaches the limiter, from its first frame, silence before) through the limiter: Chromium's kernel, mono. */
 export function compress(pre: Float32Array, c: Comp): Float32Array {
   const { saturate, makeup } = curveOf(c);
@@ -674,6 +753,7 @@ export function compress(pre: Float32Array, c: Comp): Float32Array {
   const kD = 0.08783463138207234 * y1 - 0.1694162967925622 * y2 + 0.08588057951595272 * y3 - 0.00429891410546283 * y4;
   const kE = -0.042416883008123074 * y1 + 0.1115693827987602 * y2 - 0.09764676325265872 * y3 + 0.028494263462021576 * y4;
   const out = new Float32Array(pre.length);
+  const took = (limited.gain = new Float32Array(pre.length));
   // As the kernel stands after a moment of silence (a browser's starts at 0 and comes up to 1 in its first 50 ms or so: the first
   // sound of a context made in the same press as it is a little lower than modelled).
   let detector = 1;
@@ -710,7 +790,9 @@ export function compress(pre: Float32Array, c: Comp): Float32Array {
       if (!Number.isFinite(detector)) detector = 1;
       if (rate < 1) gain += (scaled - gain) * rate;
       else gain = Math.min(1, gain * rate);
-      const total = makeup * Math.sin((Math.PI / 2) * gain);
+      const own = Math.sin((Math.PI / 2) * gain);
+      const total = makeup * own;
+      took[i] = own;
       // The pre-delay: what comes out now went in PREDELAY frames ago.
       out[i] = (i >= PREDELAY ? pre[i - PREDELAY] : 0) * total;
     }
@@ -725,8 +807,10 @@ export function voices(ctx: Ctx, from = 0, to = Infinity): { node: Node; from: n
     // Through the limiter (order 78), a voice alone is under its threshold: only its makeup gain (and its pre-delay, left out here).
     const lim = top instanceof Comp ? top : null;
     const after = lim ? curveOf(lim).makeup : 1;
-    const d = lim ? lim.inputs[0] : top;
-    const list = d instanceof Gain && !d.gain.inputs.length ? d.inputs : [d];
+    let d = lim ? lim.inputs[0] : top;
+    // Order 93: a page's low cut between the master and the limiter is left out, as the pre-delay is: each voice as it is made.
+    while (d instanceof Biquad && d.inputs.length === 1) d = d.inputs[0];
+    const list = (d instanceof Gain && !d.gain.inputs.length ? d.inputs : [d]).flatMap((v) => (v instanceof Biquad && v.inputs.length > 1 ? v.inputs : [v]));
     for (const v of list) {
       const [s0, s1] = span(v);
       if (s1 <= s0 || s0 / SR < from || s0 / SR >= to) continue;
@@ -742,8 +826,48 @@ export function voices(ctx: Ctx, from = 0, to = Infinity): { node: Node; from: n
 
 /** The synth's master gain: straight into the destination, or (since order 78) into the limiter there. */
 export function masterOf(ctx: Ctx): Gain | undefined {
-  const d = ctx.destination.inputs[0];
-  return (d instanceof Comp ? d.inputs[0] : d) as Gain | undefined;
+  let d = ctx.destination.inputs[0];
+  if (d instanceof Comp) d = d.inputs[0];
+  // Order 93: a page's low cut between the master and the limiter.
+  while (d instanceof Biquad && d.inputs.length === 1) d = d.inputs[0];
+  return d as Gain | undefined;
+}
+
+/**
+ * The music bus as it reaches the master (order 93): the bus (the gain its layers meet in; with one layer, that layer) and the nodes
+ * between it and the master, from the bus up (the duck's gain; since order 93 what the page puts there), the last the master's input.
+ * Found as the one input of the master that is not an effect's own gain (a gain over one source or one filter), followed down through
+ * nodes of one input each. Null on a synth with no bus, or before it has sounded.
+ */
+export function busChain(ctx: Ctx): { bus: Node; chain: Node[] } | null {
+  const m = masterOf(ctx);
+  // A sound's own gain: over its oscillator or noise, or over its filter over one (not the bus's carve over the bus, order 93).
+  const src = (n: Node) => n instanceof Osc || n instanceof BufferSrc;
+  const own = (n: Node) => n instanceof Gain && n.inputs.length === 1 && (src(n.inputs[0]) || (n.inputs[0] instanceof Biquad && n.inputs[0].inputs.some(src)));
+  for (const top of m?.inputs ?? []) {
+    // (A filter gathering many sources is the effects' own low cut, order 93: not the bus.)
+    if (own(top) || !(top instanceof Gain || top instanceof Biquad) || (top instanceof Biquad && top.inputs.length !== 1)) continue;
+    const chain: Node[] = [];
+    let n: Node = top;
+    while (n.inputs.length === 1 && (n.inputs[0] instanceof Gain || n.inputs[0] instanceof Biquad) && !own(n.inputs[0])) {
+      chain.push(n);
+      n = n.inputs[0];
+    }
+    return { bus: n, chain: chain.reverse() };
+  }
+  return null;
+}
+
+/** A gain's or a filter's output for its input `x` from frame `a` (order 93): the bus's chain applied to the bus rendered once. */
+export function through(node: Node, x: Float64Array, a: number): Float64Array {
+  if (node instanceof Biquad) return biquadOver(node, x, a);
+  if (node instanceof Gain) {
+    const g = node.gain.full(a, x.length);
+    const out = new Float64Array(x.length);
+    for (let i = 0; i < x.length; i++) out[i] = x[i] * g[i];
+    return out;
+  }
+  throw new Error("not modelled: a node of the bus's chain that is neither a gain nor a filter");
 }
 
 /** The pitches an oscillator sounds (its fundamental, with what is connected to its frequency), lowest and highest. */

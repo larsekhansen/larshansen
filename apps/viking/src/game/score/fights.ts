@@ -32,6 +32,11 @@ export interface Fight {
   bar: (chord: Chord, i: number, n: number) => Record<string, string>;
   /** What it plays as it goes, on the beat after the boss is beaten. */
   fall: readonly Part[];
+  /**
+   * Order 93 (#228): its own drum struck on the blow that beats the boss, before its fall on the next beat: the layer answers the blow
+   * at once rather than on the grid. Its loudest voice's accent.
+   */
+  sting: readonly Part[];
 }
 
 const HOLD = "- - - - - - - -";
@@ -121,6 +126,7 @@ export const FIGHTS: Readonly<Record<FightKind, Fight>> = {
         tread: bare(i, n) ? (i % 2 ? "F2 - - E2 D2 - - -" : "D2 - A2 - - G2 A2 -") : `${r} - - ${r} ${r} - - .`
       };
     },
+    sting: stamp(0.13)(null, 0, true),
     fall: [
       ["t", "sine", 100, 38, 1.2, 0.16],
       ["t", "triangle", 200, 76, 0.4, 0.05],
@@ -137,6 +143,7 @@ export const FIGHTS: Readonly<Record<FightKind, Fight>> = {
       if (i === n - 1) return { tick: "X x x x . . . .", engine: `${r} ${r} ${r} ${r} . . . .`, clank: ". . X . . . . ." };
       return { tick: "X x x x X x x x", engine: `${r} ${r} ${f} ${r} ${r} ${r} ${f} ${r}`, clank: ". . X . . . X ." };
     },
+    sting: clank(0.04)(null, 0, true),
     fall: [
       ["t", "square", 110, 28, 1.1, 0.05],
       ["t", "triangle", 220, 56, 1.1, 0.05],
@@ -157,6 +164,7 @@ export const FIGHTS: Readonly<Record<FightKind, Fight>> = {
         wave: bare(i, n) ? (i % 2 ? "F3 - - E3 D3 - - -" : "D3 - A3 - - G3 A3 -") : `${a} ${b} ${d} ${b} ${a} ${b} ${d} ${b}`
       };
     },
+    sting: tom(0.09, 95)(null, 0, true),
     fall: [
       ["s", 200, 1600, 2.6, 0.07, 0, 0.06],
       ["t", "sine", 90, 40, 1.0, 0.13],

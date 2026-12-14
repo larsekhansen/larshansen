@@ -1740,7 +1740,7 @@ export const BYGDOY: LevelDef = {
   farLight: { day: "#a8d2d6" },
   looks: LOOKS,
   bed: "harbour",
-  places: [{ kind: "creak", x: 2976 }],
+  places: [{ kind: "creak", x: 2976, y: 176 }],
   map: MAP,
   legend: { solid: "QPHK#BL", oneWay: "=_-^", water: "~" },
   ramps: [],

@@ -51,7 +51,7 @@ export async function defOf(level: string): Promise<Heard["def"]> {
   const bed = /\n {2}bed: "(\w+)",/.exec(src)?.[1] as BedKind | undefined;
   const fight = /\n {2}fight: "(\w+)",/.exec(src)?.[1] as FightKind | undefined;
   const list = /\n {2}places: \[(.*)\],/.exec(src)?.[1];
-  const places: Place[] = list ? [...list.matchAll(/\{ kind: "(\w+)", x: (\d+) \}/g)].map((m) => ({ kind: m[1] as Place["kind"], x: Number(m[2]) })) : [];
+  const places: Place[] = list ? [...list.matchAll(/\{ kind: "(\w+)", x: (\d+)(?:, y: (\d+))? \}/g)].map((m) => ({ kind: m[1] as Place["kind"], x: Number(m[2]), ...(m[3] ? { y: Number(m[3]) } : {}) })) : [];
   return { id: level, bed, fight, places, ...(level === "encore" ? { music: {} } : {}) };
 }
 
@@ -91,6 +91,7 @@ export async function heardInto(s: Synth, level: string, log: Log, to: number, s
     for (let n = 0; n < to * 60; n++) {
       while (i + 1 < track.length && track[i + 1][0] <= n) i++;
       scene.play.body!.x = cur()[1];
+      scene.play.body!.y = cur()[5];
       s.ctx.currentTime = n / 60;
       heard(s.sfx as unknown as Sfx, scene, state);
     }
@@ -117,7 +118,7 @@ export function fightInto(s: Synth, piece: "line1" | "line2-night" | "line2", be
     for (let n = 0; n < to * 60; n++) {
       const t = (s.ctx.currentTime = n / 60);
       if (!f && t >= wake) f = startFight(bus, ps[0], piece === "line1" ? "line1" : "line2", kind, 1, t);
-      if (f && t >= beat && ends === Infinity) ends = beatFight(f, piece === "line1" ? 100 : 96, kind, t);
+      if (f && t >= beat && ends === Infinity) ends = beatFight(bus, f, piece === "line1" ? 100 : 96, kind, t);
       if (f && t >= ends) (f.layer.end(), (f = null), (ends = -1));
       for (const p of [...ps, ...(f ? [f] : [])]) schedule(p, t);
     }

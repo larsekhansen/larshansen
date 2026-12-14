@@ -794,7 +794,7 @@ export const ENCORE: LevelDef = {
   sky: "evening",
   looks: LOOKS,
   bed: "lake",
-  places: [{ kind: "crowd", x: 460 }],
+  places: [{ kind: "crowd", x: 460, y: 192 }],
   map: b.rows_(),
   legend: { solid: "#GD", oneWay: "=", water: "~" },
   ramps: [],

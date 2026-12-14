@@ -1169,7 +1169,7 @@ export const RADHUSET: LevelDef = {
   farLight: { day: "#748a88" },
   looks: LOOKS,
   bed: "harbour",
-  places: [{ kind: "sparrow", x: 743 }, { kind: "sparrow", x: 1063 }],
+  places: [{ kind: "sparrow", x: 743, y: 760 }, { kind: "sparrow", x: 1063, y: 760 }],
   map: MAP,
   legend: { solid: "QX#N", oneWay: "=_", water: "~" },
   ramps: [],

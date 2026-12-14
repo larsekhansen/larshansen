@@ -14,7 +14,7 @@ import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
 import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLES, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import { feelOf, type Body } from "@larshansen/pixelkit/physics";
-import type { Sfx, Voice } from "@larshansen/pixelkit/sfx";
+import { RANK, type Sfx, type SfxName, type Voice } from "@larshansen/pixelkit/sfx";
 import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -132,6 +132,12 @@ export const PARTICLES = 40;
  */
 const CLICK = (vol: number, delay = 0): Voice => ["n", 3200, 1400, 0.018, vol, delay];
 
+/**
+ * `?debug&mix=0` (order 93, ADR 0075): the mix as order 92 left it, to hear the two side by side: its level, no low cut on the
+ * effects, no carve, the kit's depths and coin, the swan's hiss as it was. The voices' ranks and the cap's stealing stay.
+ */
+export const MIX92 = typeof location !== "undefined" && ((q) => q.has("debug") && q.get("mix") === "0")(new URLSearchParams(location.search));
+
 export const VOICES = {
   hurt: [["t", "square", 330, 110, 0.18, 0.12], ["n", 1500, 200, 0.12, 0.2]],
   stomp: [["n", 800, 150, 0.06, 0.25], ["t", "square", 220, 440, 0.07, 0.1]],
@@ -159,7 +165,8 @@ export const VOICES = {
   leave: [["t", "sine", 880, 880, 0.14, 0.12], ["t", "sine", 659, 659, 0.24, 0.12, 0.16]],
   wake: [["n", 300, 120, 0.32, 0.22], ["t", "sawtooth", 70, 60, 0.32, 0.07], CLICK(0.08)],
   freeze: [["t", "triangle", 420, 400, 0.05, 0.22], ["n", 2400, 900, 0.03, 0.14]],
-  hiss: [["n", 5200, 2400, 0.3, 0.1]],
+  // The swan's warning (order 93: 3 dB louder, over Østensjøvannet's music and over the serpent's fight as order 80 measured it).
+  hiss: [["n", 5200, 2400, 0.3, MIX92 ? 0.1 : 0.14]],
   rear: [["n", 1500, 6000, 0.5, 0.1], ["t", "sine", 160, 330, 0.5, 0.1], ["t", "sine", 640, 1320, 0.5, 0.025]],
   honk: [["t", "square", 392, 330, 0.1, 0.1], ["t", "square", 392, 330, 0.16, 0.1, 0.13]],
   growl: [["t", "sawtooth", 70, 130, 0.7, 0.12]],
@@ -202,13 +209,53 @@ export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "la
 export const DUCKED: readonly VoiceName[] = ["hurt", "stomp", "bossHit", "block", "splash", "pit", "lifeLost", "crumble", "wake", "hiss", "honk", "growl", "rev", "rear", "headliner", "stab", "snap", "open", "lifted"];
 
 /**
+ * The page's voices of the world (order 93, ADR 0075): when the cap is full they give way before his own and a boss's (the rest of
+ * `VOICES`), and take from the music and the bed. What the world does by itself: a throw, a carrier's stop and start, a ledge's
+ * warning and its going, a pad sinking, a statue waking or freezing, a swan's warning and its coming, an invader turning on him, the
+ * map's station and stone and line 2 opening, a flag's tick, and the card's glamour lifted.
+ */
+export const WORLDLY: readonly VoiceName[] = ["throw", "arrive", "leave", "rattle", "crumble", "glug", "wake", "freeze", "hiss", "honk", "neon", "open", "stone", "rise", "tick", "lifted"];
+
+/**
+ * The mix (order 93, ADR 0075; `tools/review/o93/`): how deep the music ducks under each sound, dB (#230), by the cap's ranks. His
+ * own and a boss's keep the kit's full 6 (and the swan's hiss, a warning); the world's 4 (a ledge crumbling, a statue waking, a swan
+ * coming, line 2 opening, the glamour lifted, the kit's stone), the carve taking the rest in the sound's own band; the coin 1 (the
+ * kit's 2), brighter (`MIX_COIN`); the kit's stomp its 2.
+ */
+const WORLD_DUCKED: readonly VoiceName[] = ["crumble", "wake", "honk", "open", "lifted"];
+export const DUCK_DEPTH = new Map<SfxName | readonly Voice[], number>([["coin", -1], ["stone", -4], ...WORLD_DUCKED.map((n) => [VOICES[n] as readonly Voice[], -4] as const)]);
+/** The carve: 9 dB out of the music round a ducking sound's own pitch, an octave wide (a peaking filter's Q 1.4), back over 0.15 s. */
+export const MIX_CARVE = { db: -9, q: 1.4, release: 0.15 };
+/** The coin, brighter: the kit's triangle at its own 0.18 and a sine an octave over it at 0.14, for a phone's speaker. */
+export const MIX_COIN = { vol: 0.18, octave: 0.14 };
+/** The effects' low cut, Hz: their booms under it are what no phone plays and what the limiter took; the music's bass untouched. */
+export const MIX_CUT = 150;
+/**
+ * The limiter's threshold, dB (the kit's -6): 4 dB louder, the encore's loudest moment (its tune with a jump, a hit and a cannon at
+ * once) came through at -1.0 dBFS at the kit's; half a decibel lower holds it at -1.1 (`hear.ts --check`).
+ */
+export const MIX_LIMIT = -6.5;
+
+/**
  * The viking page's synth (order 78, ADR 0061): heard louder than the front page and the maze (`level`, toward a handheld level; the
  * kit's limiter holds what piles up), a click on the kit's low sounds for a phone's speaker (`bright`), and the repeated sounds varied.
  * Since order 79 (ADR 0062) a music bus for the score and the places' beds (`music`); since order 80 the bus ducks under a key sound
  * (`duck`: `DUCKED` and the kit's `DUCKS`; how far and how fast, the kit's `DUCK`).
- * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`, `music: false` (no music, no beds), `duck: false`.
+ * Since order 93 the cap's ranks for the page's own voices (`rank`: `WORLDLY` the world's, the rest his own and a boss's), and the mix
+ * (ADR 0075): 4 dB louder (a minute of play -17 LUFS as a phone plays it), the effects' low cut (`fxCut`), the carve (`carve`), a
+ * depth per sound (`depth`), the brighter coin (`coin`); none under `?debug&mix=0`.
+ * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`, `music: false` (no music, no beds), `duck: false`,
+ * `rank` out (every voice his own); order 93's mix: `28` back to `24` and `fxCut`, `carve`, `depth`, `coin` each out.
  */
-export const SFX_OPTS = { level: 0.14 * 10 ** (24 / 20), bright: true, vary: true, music: true, duck: new Set(DUCKED.map((n) => VOICES[n])) };
+export const SFX_OPTS = {
+  level: 0.14 * 10 ** ((MIX92 ? 24 : 28) / 20),
+  bright: true,
+  vary: true,
+  music: true,
+  duck: new Set(DUCKED.map((n) => VOICES[n])),
+  rank: new Map(WORLDLY.map((n) => [VOICES[n] as readonly Voice[], RANK.world])),
+  ...(MIX92 ? {} : { fxCut: MIX_CUT, carve: MIX_CARVE, depth: DUCK_DEPTH, coin: MIX_COIN, limit: MIX_LIMIT })
+};
 
 /**
  * The page's events and the sound each one makes: its own voice here, or the kit's named sound (the page
