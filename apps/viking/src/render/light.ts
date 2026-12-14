@@ -218,7 +218,7 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
   /** The card's text: plain, a line a place, for pasting into an issue. */
   function report(): string {
     const script = doc.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src.split("/").pop() ?? "";
-    const when = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const when = `${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`;
     const out = [`Vikingfjorden · ${w.title} · ${script} · ${when}`];
     const r = view.dpr;
     out.push(w.screen(innerWidth, innerHeight, Math.round(r * 1000) / 1000, innerHeight > innerWidth ? w.upright : w.side, view.w - 1, view.h - 1));

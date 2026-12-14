@@ -1711,6 +1711,13 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   -webkit-user-select: text;
 }
 
+/* On a phone on its side the card had to scroll to show Copy and Back; a shorter well (it scrolls itself) keeps them in view. */
+@media (max-height: 500px) {
+  #ran textarea {
+    height: 7.5em;
+  }
+}
+
 #ran .actions {
   justify-content: center;
 }

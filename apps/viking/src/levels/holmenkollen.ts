@@ -846,17 +846,20 @@ const WATER_FAR = mix(P.water, LAND.farHills, 0.3);
 /** The far city, seen from up here: hills beyond the fjord, the water, the town along its shore. */
 function farCity() {
   const horizon = sink(100, 0.25);
-  // The water under the hills, the same down every column: one rectangle, its colour mixed once (order 90, #248; nothing else in a
-  // column was drawn under it, and what goes over it, the foam and the town, still does).
-  box(0, horizon - 20, view.w, 260, WATER_FAR);
-  const foam = mix(P.foam, LAND.farHills, 0.3);
   for (let x = 0; x < view.w; x++) {
     const wx = layerWorldX(x, 0.12);
-    // In the layer's own pixels, so blocks keep their width however far away they are.
-    const lx = Math.floor(wx * 0.12);
     const hills = 20 + 8 * Math.sin(wx * 0.004 + 1) + 4 * Math.sin(wx * 0.017);
     column(x, horizon - hills - 20, horizon - 20, LAND.farHills);
     if (hills > 24) column(x, horizon - hills - 20, horizon - hills - 18, SNOW.far);
+  }
+  // The water under the hills, the same down every column: one rectangle, its colour mixed once (order 90, #248). Every piece here
+  // is a column a pixel wide, so the order down each column is what counts: the hills (whose foot, rounded, can reach a row into
+  // the water), then the water over them, then the foam and the town.
+  box(0, horizon - 20, view.w, 260, WATER_FAR);
+  const foam = mix(P.foam, LAND.farHills, 0.3);
+  for (let x = 0; x < view.w; x++) {
+    // In the layer's own pixels, so blocks keep their width however far away they are.
+    const lx = Math.floor(layerWorldX(x, 0.12) * 0.12);
     if ((lx * 7) % 23 === 0) column(x, horizon - 12 + (lx % 3), horizon - 11 + (lx % 3), foam);
     // The town: blocks five to eight pixels wide in two rows, a dark gap between each.
     for (const [row, w] of [
