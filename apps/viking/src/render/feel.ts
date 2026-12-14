@@ -243,9 +243,11 @@ export const MIX_LIMIT = -6.5;
  * (`duck`: `DUCKED` and the kit's `DUCKS`; how far and how fast, the kit's `DUCK`).
  * Since order 93 the cap's ranks for the page's own voices (`rank`: `WORLDLY` the world's, the rest his own and a boss's), and the mix
  * (ADR 0075): 4 dB louder (a minute of play -17 LUFS as a phone plays it), the effects' low cut (`fxCut`), the carve (`carve`), a
- * depth per sound (`depth`), the brighter coin (`coin`); none under `?debug&mix=0`.
+ * depth per sound (`depth`), the brighter coin (`coin`), the limiter's threshold half a decibel lower (`limit`); none under
+ * `?debug&mix=0`.
  * Undo, each in one line: `level` out (the kit's 0.14), `bright: false`, `vary: false`, `music: false` (no music, no beds), `duck: false`,
- * `rank` out (every voice his own); order 93's mix: `28` back to `24` and `fxCut`, `carve`, `depth`, `coin` each out.
+ * `rank` out (every voice his own); order 93's mix: `28` back to `24` and `fxCut`, `carve`, `depth`, `coin`,
+ * `limit` each out.
  */
 export const SFX_OPTS = {
   level: 0.14 * 10 ** ((MIX92 ? 24 : 28) / 20),

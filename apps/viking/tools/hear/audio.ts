@@ -575,10 +575,16 @@ function osc(node: Osc, a: number, n: number): Float64Array {
 }
 
 function biquad(node: Biquad, a: number, n: number): Float64Array {
+  // Each input over its own span only, as a gain's (order 93: the effects' low cut gathers every effect of a minute; rendered whole, each
+  // was a minute of silence summed). The same sum.
   const x = new Float64Array(n);
   for (const src of node.inputs) {
-    const y = renderNode(src, a, n);
-    for (let i = 0; i < n; i++) x[i] += y[i];
+    const [x0, x1] = span(src);
+    const lo = Math.max(a, x0);
+    const hi = Math.min(a + n, x1);
+    if (hi <= lo) continue;
+    const y = renderNode(src, lo, hi - lo);
+    for (let i = lo; i < hi; i++) x[i - a] += y[i - lo];
   }
   return biquadOver(node, x, a);
 }
