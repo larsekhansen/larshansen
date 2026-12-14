@@ -270,7 +270,13 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
     }, 1000);
   // `?perf` on a stepped page (order 90, #214): its readout comes with the light file, which the page fetched as it started; it is in
   // before the frames `&live=N` give it.
-  const lit = params.has("perf") || params.has("ran") ? import("./render/light") : undefined;
+  // `?quality=N` (order 90): the rung's soft light and canvases are the light file's to set, so the picture is drawn again once it is in.
+  const lit =
+    params.has("perf") || params.has("ran") || params.has("quality")
+      ? import("./render/light")
+          .then(() => new Promise((r) => setTimeout(r, 0)))
+          .then(() => params.has("quality") && frame())
+      : undefined;
   // A picture of the guard's card is taken half a second after the throw.
   const late = thrown && !params.has("steps") ? new Promise((r) => setTimeout(r, 1500)) : undefined;
   void Promise.all([natural, lit, late])

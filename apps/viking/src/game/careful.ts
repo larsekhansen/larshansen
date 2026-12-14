@@ -1,6 +1,11 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { stepBody, type Intent } from "@larshansen/pixelkit/physics";
 import { zonePush } from "@larshansen/pixelkit/zone";
+import { walkStep } from "@larshansen/pixelkit/walkto";
+import type { SceneState } from "@larshansen/pixelkit/scene";
+import type { Body } from "@larshansen/pixelkit/physics";
+import type { Door } from "@larshansen/pixelkit/doors";
+export { walkTo } from "@larshansen/pixelkit/walkto";
 import { enemyBox } from "./enemies";
 import { extraGround, type Play } from "./play";
 
@@ -10,6 +15,17 @@ import { extraGround, type Play } from "./play";
 // page keep the kit's plain walk, hops and all.
 
 const STILL: Intent = { left: false, right: false, jumpHeld: false, jumpPressed: false };
+
+/**
+ * Walking to a click, when there is a goal (the kit's `followGoal`, here since order 90 so that the kit's walk leaves the first script
+ * with this file: a goal is made only by `walkTo`, which comes with it). The intent to step with, and the door to go in now if he is there.
+ */
+export function follow<D extends Door>(state: SceneState<D>, b: Body, intent: Intent, here: D | null): { intent: Intent; enter: D | null } {
+  if (!state.goal) return { intent, enter: null };
+  const w = walkStep(state.goal, b, intent, here, state.steps);
+  state.goal = w.goal;
+  return { intent: w.intent, enter: w.enter };
+}
 
 /** The walk's keys for this step without its hops, or null when he must stop here: the next step and letting go would leave the ground, or something that hurts is just ahead. */
 export function carefulStep(p: Play, k: Intent): Intent | null {

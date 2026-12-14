@@ -16,11 +16,32 @@
 //   browser has none or refuses, nothing happens.
 // - The ladder (`game/ladder.ts`), on the frames of a level being played after its first second; `?quality=0..4` holds a rung instead.
 
-import { view } from "@larshansen/pixelkit/paint";
+import { layerOrigin, soft, view } from "@larshansen/pixelkit/paint";
+import type { Stage } from "@larshansen/pixelkit/stage";
 import { quality } from "../view";
 import { RUNGS, TOP, createLadder } from "../game/ladder";
 import { count, createRecord, line, ms, summary } from "../game/record";
 import { createRest, type Screen } from "../game/rest";
+
+/**
+ * The page's own guard (order 90, #199, ADR 0072), in this file to keep it out of the first script; `fell` in `main.ts` holds what
+ * comes before this file does: what thrown where the loop's guard does not reach (an event's handler, a timer, a
+ * promise nobody waited on, a file's own code as it ran) shows the broken card. An `Error` the page threw, that is; not a refusal of the
+ * browser's (a `DOMException`: the sound not yet allowed, the screen's wake lock, a copy), not a file that did not come (a level's has
+ * its own card, "failed"; the others are done without, as before), and not what an extension put in the page threw.
+ */
+export function broken(reason: unknown, file = ""): boolean {
+  return (
+    reason instanceof Error &&
+    !(typeof DOMException == "function" && reason instanceof DOMException) &&
+    !/^[a-z-]*extension:/.test(file) &&
+    !/dynamically imported module|Importing a module script failed|Failed to fetch|Load failed|NetworkError|Unable to preload/.test(reason.message)
+  );
+}
+
+/** The far layers a low rung keeps (their factors), and for how many frames at most before one is drawn again. */
+const FAR = [0.12, 0.2, 0.4];
+const FAR_KEPT = 15;
 
 export const WORDS = {
   en: {
@@ -278,11 +299,48 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
       if (page.finish.classList.contains("ran") && (page.finish.hidden || !page.finish.classList.contains("paused"))) page.finish.classList.remove("ran");
     }).observe(page.finish, { attributes: true, attributeFilter: ["hidden", "class"] });
 
+  // The rungs' drawing (`layers`): which far layers are kept, when they were drawn, and their time held.
+  const drawn = new Map<number, string>();
+  let age = 0;
+  let farT: number | null = null;
+  let fewest = false;
+
   return {
     record,
     ladder,
     awake,
     report,
+    broken,
+    /** The far layers' own time while it is held (rung 2 and under). */
+    get farT() {
+      return farT ?? 0;
+    },
+    /**
+     * The quality ladder's rungs as a frame is drawn (order 90, ADR 0072), from `render` in `main.ts` before the layers begin: the kit's
+     * soft light at 2 and over; at 0 the mid-ground's and the near band's canvases hidden (`main.ts` draws neither); at 2 and under the
+     * far layers' own time held and the far depths to keep, those whose picture would be the same as the last drawn (`key`: the place,
+     * the hour, his height, the view's rise; with the view and the layer's own place here), at most `FAR_KEPT` frames. Undefined at 3 and
+     * over: nothing kept. With no kit (a layout: the canvases were cleared), nothing is kept next time.
+     */
+    layers(kit?: Stage, key = "", t = 0): ReadonlySet<number> | undefined {
+      if (!kit) return void drawn.clear();
+      soft.on = quality.rung > 1;
+      if (fewest !== quality.rung < 1) {
+        fewest = quality.rung < 1;
+        for (const f of [0.6, 1.5]) kit.depth(f).canvas.style.visibility = fewest ? "hidden" : "";
+      }
+      if (quality.rung > 2) return void ((farT = null), drawn.clear());
+      farT ??= t;
+      const fresh = ++age % FAR_KEPT > 0;
+      const base = `${key} ${view.w} ${view.h} ${view.dpr} ${view.camYf} ${view.reduced}`;
+      const keep = new Set<number>();
+      for (const f of FAR) {
+        const k = `${base} ${Math.floor(layerOrigin(f))}`;
+        if (fresh && drawn.get(f) === k) keep.add(f);
+        else drawn.set(f, k);
+      }
+      return keep;
+    },
     /** Each frame drawn, from the loop's draw: the time since the last frame (unclamped), the page's own drawing, the steps it gave. */
     frame(gap: number, work: number, steps: number) {
       const now = performance.now();

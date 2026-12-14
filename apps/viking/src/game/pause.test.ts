@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { RESUME_BEAT, broken, createHalt, wirePause } from "./pause";
+import { RESUME_BEAT, createHalt, wirePause } from "./pause";
+import { broken } from "../render/light";
 import { strings } from "./i18n";
 
 // The pause (order 78, ADR 0061; on touch a button of its own since order 85, ADR 0067). As order 78 held it, by its rules (the card's
@@ -203,8 +204,9 @@ describe("the page's own guard (order 90, #199)", () => {
     for (const f of ["loadKart", "loadFeel", "loadPad"]) expect(main).toContain(`void ${f}().catch(fell);`);
     // Each file fetched and never waited on: on one line ending in the guard, or (the light file) over several.
     const fetched = main.split("\n").filter((l) => /void import\(/.test(l));
-    expect(fetched.length).toBeGreaterThanOrEqual(3);
+    expect(fetched.length).toBeGreaterThanOrEqual(2);
+    expect(main).toContain("idle(() => void walking().catch(fell));");
     for (const l of fetched) expect(l.trim(), l).toMatch(/, fell\);$|\.then\($/);
-    expect(main).toContain("    woken()),\n  fell\n);");
+    expect(main).toContain("early.splice(0).forEach(([e, f]) => fell(e, f))),\n  fell\n);");
   });
 });

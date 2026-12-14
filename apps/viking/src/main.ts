@@ -9,7 +9,7 @@ import { buildDoors, doorAt, readAppLinks, type Door, type DoorSpot } from "@lar
 import type { Harness } from "@larshansen/pixelkit/harness";
 import { browserLang, soundWords } from "@larshansen/pixelkit/i18n";
 import { createInput } from "@larshansen/pixelkit/input";
-import { R, ctx, layerOrigin, lights, soft, target, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import { DUST, ENEMY, FOOD, INK, METAL, PALETTE, ROLES, SHIMMER, WHITE } from "@larshansen/pixelkit/palette";
 import type { Look } from "@larshansen/pixelkit/person";
 import { placeBody, type Body, type Intent } from "@larshansen/pixelkit/physics";
@@ -23,7 +23,6 @@ import {
   createLoop,
   doorLeftBy,
   dropParam,
-  followGoal,
   followReducedMotion,
   intentFrom,
   isTouch,
@@ -52,11 +51,10 @@ import { drawSparks } from "@larshansen/pixelkit/sparks";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { boardWidth, doorBoard, drawOverlay, fontPx, platedRect, sx, sy, textCtx, unit, wrapLines, type Board } from "@larshansen/pixelkit/text";
 import { footOf } from "@larshansen/pixelkit/tilemap";
-import { walkTo } from "@larshansen/pixelkit/walkto";
 import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
 import { arriveAfterClear, cardGoes, cardKey, type CardKind } from "./game/card";
-import { broken, createHalt, wirePause } from "./game/pause";
+import { createHalt, wirePause } from "./game/pause";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
@@ -201,8 +199,13 @@ function readFeather() {
  * goes to Bygdøy or beyond, where it is given and then always his (ADR 0024).
  */
 let shieldKit: typeof import("./game/shield") | null = null;
-/** Walking carefully to a clicked spot in a level: fetched with the first click. */
+/**
+ * Walking to a clicked spot, carefully in a level (order 22): fetched as the page settles (order 90: with the kit's walk to a click,
+ * out of the first script), or with the first click if that comes first; until then no goal is made, and none is followed.
+ */
 let careful: typeof import("./game/careful") | null = null;
+const unled = <D>(_s: unknown, _b: unknown, intent: Intent): { intent: Intent; enter: D | null } => ({ intent, enter: null });
+const walking = () => (careful ? Promise.resolve(careful) : import("./game/careful").then((m) => (careful = m)));
 let shieldLoading: Promise<void> | null = null;
 const loadShield = () =>
   (shieldLoading ??= import("./game/shield").then(
@@ -1058,9 +1061,14 @@ function showBroken(_err?: unknown, look = false) {
   }
 }
 
-/** What the page's own guard takes as broken shows the broken card (order 90, #199; `broken` in `game/pause.ts`). */
+/**
+ * What the page's own guard takes as broken shows the broken card (order 90, #199; `broken` in `render/light.ts`). What comes before
+ * the light file does is judged when it comes.
+ */
+const early: [unknown, string?][] = [];
 function fell(err: unknown, file?: string) {
-  if (broken(err, file)) showBroken(err);
+  if (!lit) early.push([err, file]);
+  else if (lit.broken(err, file)) showBroken(err);
 }
 window.addEventListener("error", (e) => fell(e.error, e.filename));
 window.addEventListener("unhandledrejection", (e) => fell(e.reason));
@@ -1295,7 +1303,7 @@ function play() {
   // Walking to a clicked spot or door. Any input of the visitor's own takes over again.
   if (state.goal && held) state.goal = null;
   // The hand: what is held, a jump or a direction pressed since the last step though let go before it (order 72, `game/hand.ts`).
-  const walked = followGoal(state, b, held ? STILL : (feelFile?.handIntent ?? intentFrom)(input, !!door || bench !== null), door);
+  const walked = (careful?.follow ?? unled)(state, b, held ? STILL : (feelFile?.handIntent ?? intentFrom)(input, !!door || bench !== null), door);
   if (walked.enter) return tryEnter(walked.enter);
   // In a level, walking to a click never jumps, and stops at an edge or before an enemy.
   const keys = state.goal && !scene.map ? carefully(p, walked.intent) : walked.intent;
@@ -1443,7 +1451,7 @@ const lookAt =debug ? params.get("look")?.split(",").map(Number) : null;
 
 function layout() {
   woken();
-  farDrawn.clear();
+  lit?.layers();
   kit.resize();
   padKit?.layout();
   maze?.resize();
@@ -1583,31 +1591,6 @@ function skiPole(v: View) {
 /** What the level's music says is shouted now (order 34: the encore's), a key of its `bossWords`. */
 let shout: string | null = null;
 
-/**
- * The quality ladder's rungs (order 90, ADR 0072, `game/ladder.ts`), at 2 and under: the far layers' own time stands still, and a far
- * layer whose picture would be the same as the last drawn (the same place, hour, view, camera and his height) is kept as it was, not
- * cleared and drawn again, for up to `FAR_KEPT` frames. At 4, as before: nothing kept.
- */
-const FAR = [0.12, 0.2, 0.4];
-const FAR_KEPT = 15;
-const farDrawn = new Map<number, string>();
-let farT: number | null = null;
-let farAge = 0;
-function farKeep(): ReadonlySet<number> | undefined {
-  if (quality.rung > 2) return void ((farT = null), farDrawn.clear());
-  farT ??= scene.play.t;
-  const fresh = ++farAge % FAR_KEPT > 0;
-  const base = `${scene.def.id} ${scene.skies.sky.phase} ${view.w} ${view.h} ${view.dpr} ${view.camYf} ${shown.y} ${rise} ${view.reduced}`;
-  const keep = new Set<number>();
-  for (const f of FAR) {
-    const key = `${base} ${Math.floor(layerOrigin(f))}`;
-    if (fresh && farDrawn.get(f) === key) keep.add(f);
-    else farDrawn.set(f, key);
-  }
-  return keep;
-}
-/** Rung 0: the mid-ground's and the near band's canvases hidden, as they stand. */
-let fewest = false;
 
 function render(alpha: number) {
   // The score (order 79): the scene's music and bed; then the level's own music (order 34: the encore's), once a frame while it is
@@ -1623,25 +1606,21 @@ function render(alpha: number) {
   // far under the ground (order 46).
   const upright = view.h > view.w;
   // A place's own sky in its hour (order 82, `alive/heavens.ts`), the kit's otherwise.
-  // The ladder's rungs (order 90): soft light at 2 and over; far layers kept at 2 and under; at 0, two depth canvases fewer.
-  soft.on = quality.rung > 1;
-  const keep = farKeep();
-  if (fewest !== quality.rung < 1) {
-    fewest = quality.rung < 1;
-    for (const f of [0.6, 1.5]) kit.depth(f).canvas.style.visibility = fewest ? "hidden" : "";
-  }
+  // The ladder's rungs (order 90, `layers` in `render/light.ts`): the far layers kept as they were drawn, and their own time held, at 2
+  // and under; nothing kept until the light file has come.
+  const keep = lit?.layers(kit, `${scene.def.id} ${sky.phase} ${shown.y} ${rise}`, p.t);
   beginLayers(kit, sky, state.steps, horizon, upright ? shown.y + PLAYER.h / 2 - view.camYf : undefined, feelFile?.heaven(scene.def, sky.phase), keep);
   const doorsById = new Map(scene.doors.map((d) => [d.id, d]));
   const v: View = { sky, t: p.t, alpha, doors: doorsById, now: now(), him: { x: shown.x + PLAYER.w / 2, y: shown.y + PLAYER.h / 2 }, flourish: p.def.flourish && p.runeAt !== null ? p.t - p.runeAt : null, facing: p.body.facing, troll: p.troll, flags: p.flags.map((f, i) => ({ ...f, raisedAt: p.raisedAt[i] })), enemies: p.enemies, boss: p.boss?.state ?? null, cleared: progress.cleared, runeAt: p.runeAt, grounds: p.grounds?.state ?? null };
   // On an upright screen the sky over the far view is tall, and so is the ground under him: the level fills them (order 45).
   if (upright) art.sky?.(v, barRows);
   const haze = hazeOf(scene.def);
-  const vf = farT === null ? v : { ...v, t: farT };
+  const vf = keep ? { ...v, t: lit!.farT } : v;
   if (art.far && !keep?.has(0.12)) farPass(kit.depth(0.12), () => art.far!(vf), haze[0], 0.12);
   if (art.mid && !keep?.has(0.2)) farPass(kit.depth(0.2), () => art.mid!(vf), haze[1], 0.2);
   if (art.near && !keep?.has(0.4)) farPass(kit.depth(0.4), () => art.near!(vf), haze[2], 0.4);
   // The mid-ground (order 81) and the near band in front of the ground (order 81), from feel's file.
-  if (feel && !fewest) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p, sky.phase), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
+  if (feel && quality.rung) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p, sky.phase), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
   pass(street, () => (art.back(v), feel?.invasion(scene.def, v)), backHazeOf(scene.def));
@@ -1934,9 +1913,13 @@ void import("./render/light").then(
       shown: () => shown,
       wake: woken
     })),
-    woken()),
+    woken(),
+    early.splice(0).forEach(([e, f]) => fell(e, f))),
   fell
 );
+
+// The walk to a click, as the page settles (order 90: out of the first script, before a first click).
+idle(() => void walking().catch(fell));
 
 // Pointing at a plain link lights up its door in the game.
 for (const link of links) {
@@ -1951,13 +1934,12 @@ for (const link of links) {
 // Clicking or tapping sends him there: into a door, or just along the ground.
 wirePointer(stage, () => scene?.doors ?? [], state, {
   active: () => state.mode === "play" && mode === "scene",
-  walk: (at, door) => {
-    if (frozen() || state.finished || state.flight) return;
-    state.goal = walkTo(at, door, scene.play.map.width, state.steps);
-    // Walking carefully in a level is a small file of its own, fetched with the first click (order 22, for the budget).
-    if (!careful) void import("./game/careful").then((m) => (careful = m), fell);
-    state.moved = true;
-  }
+  walk: (at, door) =>
+    void walking().then((m) => {
+      if (frozen() || state.finished || state.flight) return;
+      state.goal = m.walkTo(at, door, scene.play.map.width, state.steps);
+      state.moved = true;
+    }, fell)
 });
 
 // T steps through every sky and back to the real one; R starts the level again (M, the sound, is wired by the kit).

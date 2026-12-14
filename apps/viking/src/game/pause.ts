@@ -65,21 +65,6 @@ export function createHalt(page: HaltPage) {
 export type Halting = ReturnType<typeof createHalt>;
 
 /**
- * The page's own guard (order 90, #199, ADR 0072): what thrown where the loop's guard does not reach (an event's handler, a timer, a
- * promise nobody waited on, a file's own code as it ran) shows the broken card. An `Error` the page threw, that is; not a refusal of the
- * browser's (a `DOMException`: the sound not yet allowed, the screen's wake lock, a copy), not a file that did not come (a level's has
- * its own card, "failed"; the others are done without, as before), and not what an extension put in the page threw.
- */
-export function broken(reason: unknown, file = ""): boolean {
-  return (
-    reason instanceof Error &&
-    !(typeof DOMException == "function" && reason instanceof DOMException) &&
-    !/^[a-z-]*extension:/.test(file) &&
-    !/dynamically imported module|Importing a module script failed|Failed to fetch|Load failed|NetworkError|Unable to preload/.test(reason.message)
-  );
-}
-
-/**
  * The bar's pause button: a press pauses, or, paused, goes on (order 85). Its name follows what a press does. Returns the relabelling, for
  * the page to call when the pause comes or goes some other way.
  */
