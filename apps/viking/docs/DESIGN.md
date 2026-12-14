@@ -885,12 +885,12 @@ never wait for them. For anyone adding an event or a level:
     duck, the kit's, opt-in; not in the encore, whose band is its own fight. At most 24 sounds at once; the music gives way. Every level has one or two sounds of place (`places` in its definition, `places.ts`): gulls, the T-bane
     far down its tunnel, the falls, a crowd, a tram, the ship's creak and more, now and then, louder as he comes near and to their
     side, never more than two at once, none like an enemy or a pickup. Measured: `tools/review/o80/sounds.md`.
-14. **The mix, heard through** (order 93, ADR 0075, `tools/review/o93/`). A minute of play is -17 to -18 LUFS as a phone plays it
-    (the handheld -18 to -16; it was -20.4 to -21.6): the page 4 dB louder, the effects' booms under 150 Hz cut (no phone plays
+14. **The mix, heard through** (order 93, ADR 0075, `tools/review/o93/`). A minute of play is -16.8 to -18.0 LUFS as a phone plays
+    it (the handheld -18 to -16; it was -20.4 to -21.6): the page 4 dB louder, the effects' booms under 150 Hz cut (no phone plays
     them; they took the limiter's room), the limiter's threshold -6.5 dB (every worst moment under -1 dBFS). The effects stand over
     the music by their own band more than by the music going down: under a sound that ducks it the music is carved 9 dB an octave
     wide round that sound's pitch (never under 250 Hz), and goes down whole by the sound's rank: his own and a boss's 6 dB, the
-    world's 4, a coin 1; the coin has an octave over it, the swan's hiss is 3 dB louder. At most 24 sounds at once, and past that a
+    world's 4, a coin 1; the coin has an octave over it, the swan's hiss is 3.5 dB louder. At most 24 sounds at once, and past that a
     new sound takes the quietest, oldest one of the lowest rank sounding (the bed first, then the music's ornaments, the music, the
     world's sounds; his own and a boss's last), faded over 10 ms. A place's sound is as far as he is across and up or down, and calls
     soon after he comes near. Back from the mound the piece and the bed go on where they were, a held note from its place in the

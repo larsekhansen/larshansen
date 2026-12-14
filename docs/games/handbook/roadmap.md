@@ -18,10 +18,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 ## In flight
 
 Order 93, the mix, heard through (A3: A3.1, A3.2, A3.3, A3.5; #228 to #236, G73; ADR 0075), built on the branch `mix`, not yet
-reviewed or merged: the viking page 4 dB louder with the effects' booms cut and its limiter's threshold -6.5 (a minute of play LUFSAFTER
-LUFS as a phone plays it, from -20.4 to -21.6); the effects over the music by a carve in their own band and a duck's depth by rank, the
-coin brighter, the swan's hiss louder; the cap steals by rank; panners pooled; places by height and on the way; the mound and a beaten
-boss in time; the pause card's sound a choice of three. Nobody has heard it. What was done and measured:
+reviewed or merged: the viking page 4 dB louder with the effects' booms cut and its limiter's threshold -6.5 (a minute of play -16.8
+to -18.0 LUFS as a phone plays it, from -20.4 to -21.6); the effects over the music by a carve in their own band and a duck's depth by
+rank, the coin brighter, the swan's hiss louder; the cap steals by rank; panners pooled; places by height and on the way; the mound
+and a beaten boss in time; the pause card's sound a choice of three. Nobody has heard it. What was done and measured:
 `apps/viking/tools/review/o93/after.md`.
 
 ## Next

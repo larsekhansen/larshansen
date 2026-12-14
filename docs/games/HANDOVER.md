@@ -2568,7 +2568,7 @@ after in `apps/viking/tools/review/o93/`). The game louder on a phone without th
 band, voices that never run out or leak, places heard by height and on the way, the mound and a beaten boss in time, and the music
 apart from the effects. Nobody has heard it: every number is `tools/hear.ts`'s. What to know:
 - **The mix is the page's options** (`SFX_OPTS` in `render/feel.ts`): `level` (the kit's 0.14 at 28 dB, 4 more than order 78's),
-  `limit` (the limiter's threshold, -6.5: at the kit's -6 the encore's worst moment came through at -1.0 dBFS), `fxCut` (a high-pass
+  `limit` (the limiter's threshold, -6.5: at the kit's -6 the encore's worst moment came through at -0.9 dBFS), `fxCut` (a high-pass
   at 150 Hz on the effects alone before the master, the music's bass untouched), `carve` (a peaking cut in the bus at a ducking
   sound's own pitch, never under the kit's `CARVE_FLOOR`, 250 Hz), `depth` (the duck's depth per sound by rank: `DUCK_DEPTH` in
   feel's file), `coin` (the kit's coin with an octave over it, the viking page's own). Each is the kit's, opt-in: the front page and
@@ -2590,7 +2590,9 @@ apart from the effects. Nobody has heard it: every number is `tools/hear.ts`'s. 
   site's own mute; effects only is `viking.music` "0". `?debug&sound=all|effects|none`. The first script only hands it the button.
 - **The tool**: `hear.ts --margins` (every level's coin, the hiss where swans are and over the serpent's fight, the bosses' voices,
   the stomp; broadband, as a phone's speaker plays both, and in the sound's own band), `--minute` reports the phone model, the
-  limiter's work and the music's swing; the runs record his height (`--runs` again for runs made before order 93: the places need it).
+  limiter's work and the music's swing, and plays a run's sounds and the score frame by frame as the page does (`playedWith`: played
+  one after the other, the kit's cap could not see the music when an effect came); the runs record his height (`--runs` again for runs
+  made before order 93: the places need it). `--table` must run in a git checkout (it names the commit).
   `tools/hear/audio.ts` renders filters of every kind the kit makes, a compressor anywhere in the graph (the bus compressor tried), and
   finds the bus past the carve. Experiments: `~/.cache/claude-scratch-larshansen/o93/bin/` (`exptree.sh`, `mix.py`, `mprobe.ts`).
 - **Undo**: in one line each, in ADR 0075.

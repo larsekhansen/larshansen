@@ -441,8 +441,8 @@ https://larshansen.dev/viking/?debug&told&level=langkaia&mix=0#langkaia
 2. A run of coins: the tune makes room round
    each one for a moment. Do you hear the
    melody flutter? Then the carve is too deep.
-3. The swans hiss 3 dB louder when they turn.
-   A warning, or a fright?
+3. The swans hiss 3.5 dB louder when they
+   turn. A warning, or a fright?
 https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=1296&y=264#ostensjovannet
 https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=1296&y=264&mix=0#ostensjovannet
 4. The troll: beat it. Its drum now answers

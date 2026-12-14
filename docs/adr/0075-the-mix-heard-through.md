@@ -13,10 +13,10 @@ stand. Before and after: `apps/viking/tools/review/o93/`. Nobody has heard any o
 Order 80 left the mix measured and short (`o93/before.md`): a minute of play -20.4 to -21.6 LUFS as a phone plays it, 1.5 to 3.6 LU
 under the handheld -18 to -16; a coin 2.3 to 4.0 LU over the music at the median and -1.3 to 0.9 at the lowest tenth; the swan's hiss
 0.2 over the serpent's fight (#231's "serpent's hiss": the hiss never sounds there; order 80 measured it there) and 2.0 where the swans
-are; one duck depth for everything (#230); a cap that refused a bus note at its start and walked every source to decide (#234; 28
-sources at once in Vigelandsparken, 25 in Gamlebyen's fight); a panner a panned call, never let go (#235); places by distance across
-only, their first call wherever he was (#236); the bed starting over after the mound and a held note silent until its next attack
-(#229); a beaten boss's fall up to half a second and a beat after the blow (#228); one switch for all sound (G73).
+are; one duck depth for everything (#230); a cap that refused a bus note at its start and walked every source to decide (#234; 27
+sources at once in Vigelandsparken as the page plays it, the effects over the cap); a panner a panned call, never let go (#235); places
+by distance across only, their first call wherever he was (#236); the bed starting over after the mound and a held note silent until
+its next attack (#229); a beaten boss's fall up to half a second and a beat after the blow (#228); one switch for all sound (G73).
 
 ## Decision: loud enough, without pumping (#233)
 
@@ -28,14 +28,15 @@ limiter from being the way it gets there:
   dB and 1 dB or more 2.2 % of a minute. The music's bass is not cut (line 2's drone on D2 and A2, line 1's bass line): on headphones
   it is as it was.
 - **The limiter's threshold half a decibel lower** for this page (the kit's `limit`, opt-in; the kit's -6 for the front page and the
-  maze; `MIX_LIMIT` -6.5): one moment of all the worst cases came through the kit's at -1.0 dBFS at any lift over 3 dB (the encore's
-  tune with a jump, a hit and a cannon at once, past the limiter's ceiling); at -6.5 it is -1.1 and every level's worst -1.1 or under.
-  What is under the threshold is heard as before (its makeup given back, as order 78's).
+  maze; `MIX_LIMIT` -6.5): one moment of all the worst cases came through the kit's at -1 dBFS or over at any lift of 3 dB or more
+  (-0.9 at 4: the encore's tune with a jump, a hit and a cannon at once, past the limiter's ceiling); at -6.5 it is -1.1 and every
+  level's worst -1.1 or under. What is under the threshold is heard as before (its makeup given back, as order 78's).
 
-A minute of play is -17.1 to -17.8 LUFS as a phone plays it in the four levels probed (three runs each; before -20.4 to -21.6); every
-level in `after.md`. The limiter takes 1 dB or more 0.45 to 1.0 % of a minute in those four (before at most 0.65 %, Akershus, under 0.2
-% elsewhere), at most 3.5 dB (before 5.1). The music's swing as heard 6.6, 6.0, 3.7 and 4.5 LU (before 6.5, 6.1, 3.9, 4.3). Per level:
-`o93/after.md`.
+A minute of play is -16.8 to -17.8 LUFS as a phone plays it in every level (before -20.4 to -21.6), -18.0 in the encore, -16.8 on the
+map and -16.8 to -17.1 in the fights; true peak at most -1.2 dBFS. The limiter takes 1 dB or more 0.29 to 1.11 % of a minute (median)
+in the levels and at most 2.01 % in any run, the encore 2.55 % (before at most 0.65 %, Akershus, under 0.2 % in the other levels), at
+most 7.0 dB (before 5.1). The music's swing as heard is as it was to 0.1 LU but in Nordmarka (whose music as written moved as much: its
+places). The duck's dips under 1 dB 2 to 22 a minute in the levels (from 17 to 57). Per level: `o93/after.md`.
 
 ## Decision: the effects over the music (#232, #231, #230)
 
@@ -51,18 +52,19 @@ level in `after.md`. The limiter takes 1 dB or more 0.45 to 1.0 % of a minute in
   2), the carve doing the rest; the kit's stomp its 2.
 - **A brighter coin** (the kit's `coin`, opt-in, `MIX_COIN`): the kit's triangle at its own 0.18 and a sine an octave over it at 0.14,
   20 ms shorter, where a phone's speaker is strong. Louder coins were tried: they rang the limiter (below).
-- **The swan's hiss 3 dB louder** (0.14, from 0.1).
+- **The swan's hiss 3.5 dB louder** (0.15, from 0.1): at 0.14, 2.9 LU over the serpent's fight at the lowest tenth.
 
-The coin over the music (`mprobe.ts`, 30 s): over Langkaia 6.8 LU at the median and 4.2 at the lowest tenth (2.3 and 0.7 before; a
-phone's speaker 7.9 and 4.7). The hiss: over the serpent's fight 7.9 and 3.2 (4.4 and 0.2), over Østensjøvannet 10.7 and 5.5 (6.9 and
-2.0). The bosses' voices and the stomp: the troll's growl 5.6 and 3.5 (8.2 and 6.2: the effects' low cut takes its lowest note; as a
-phone's speaker plays both 4.4 and 1.9, from 3.7 and 2.2), the serpent's rear 9.1 and 3.1 (10.1 and 4.8; the speaker 7.9 and 6.0, from
-7.8 and 4.9), the stomp over Langkaia 5.4 and 3.4 (4.4 and 2.9). Each with the phone's speaker's reading (both over 250 Hz) and the
-band reading (the third-octave where the sound stands over the music most), `o93/after.md`.
+The coin over line 1's music 7.1 to 7.8 LU at the median and 4.5 to 4.9 at the lowest tenth (before 2.3 to 2.6 and 0.6 to 0.9),
+with the troll's layer 3.9 (-0.1). The swan's hiss over the serpent's fight 7.9 and 3.5 (4.4 and 0.2), over Østensjøvannet 10.5 and
+5.4 (6.9 and 2.0). The stomp over Langkaia 5.4 and 4.0 (4.4 and 2.9). The bosses' voices stand less over their fights by the
+broadband reading, as the effects' low cut takes their lowest notes: the growl 6.0 and 3.8 (8.2 and 6.2), the rev 5.0 and 3.1 (6.9 and
+4.7), the rear 8.4 and 3.1 (10.1 and 4.8); as a phone's speaker plays both the growl and the rev stand more (2.9 and 1.5 at the lowest
+tenth, from 2.2 and 0.8), the rear as before (4.7, 4.9). Each with the speaker's reading (both over 250 Hz) and the band reading (the
+third-octave where the sound stands over the music most): `o93/after.md` (`hear.ts --margins`, 60 s each).
 
-Line 2's coins stay under 4 LU at the lowest tenth by the order's broadband reading: there the music's loudest 50 ms are its frame
-drum's hits, under 250 Hz, which a phone's speaker does not play; as the speaker plays both the coin is 7.7 at the lowest tenth over
-Bygdøy's over them.
+Line 2's coins stay under 4 LU at the lowest tenth by the order's broadband reading (1.3 to 1.8; with the serpent's layer -0.9):
+there the music's loudest 50 ms are its frame drum's hits, under 250 Hz, which a phone's speaker does not play; as the speaker plays
+both the coin is 7.3 to 7.6 over line 2's music at the lowest tenth (6.5 with the serpent's layer), and in its own band 21 dB or more.
 
 ## Decision: the voices (A3.1-2; #234, #235)
 
@@ -78,7 +80,9 @@ places' layer `RANK.bed`); a note's first part (its body) is the layer's rank an
 the music's ornaments; the kit's named sounds are his own but `WORLD` (flag, bell, bleat, hurra, stone, hiss); the page's voices are
 his own (and a boss's) but `WORLDLY` in `render/feel.ts` (a throw, a carrier's stop and start, a ledge's warning and its going, a pad
 sinking, a statue waking or freezing, a swan's warning and its coming, an invader turning on him, the map's station, stone and line 2
-opening, a flag's tick, the card's glamour lifted), given to the kit as `rank`. A bed's floor is never taken (it is counted).
+opening, a flag's tick, the card's glamour lifted), given to the kit as `rank`. A bed's floor is never taken (it is counted). In a
+minute of every level and fight, played frame by frame as the page plays it: at most 24 at once but in a taken source's 10 ms fade (27
+with it, Vigelandsparken); before, 27 (Vigelandsparken).
 
 **The cap's work is out of the per-note walk.** Every source not yet ended is in a heap by when it ends, so what has ended is let go of
 as the clock passes it and the count of what lives is kept as they come and go; a floor apart until its layer ends. Only when that
@@ -155,8 +159,8 @@ Each measured but the last two, which are reasoned (`o93/after.md`, "Ways tried"
   the run files, the maze's runs and ghosts and order 51's walk as they were: nothing here touches play.
 - All of it is in the kit's synth (on the audio thread, but the cap's books and the scheduling, as before, on the main thread when a
   sound is asked for) and in the score's chunk; the first script only hands the card's button to the score (its size in `after.md`).
-- The limiter works more, on the effects' attacks: 1 dB or more about 0.5 to 1 % of a minute where it was under 0.2 % (Akershus
-  0.65 %). The music's swing is not wider (`after.md`).
+- The limiter works more: 1 dB or more 0.3 to 1.1 % of a minute in a level where it was under 0.2 % (Akershus 0.65 %), 2.6 % in the
+  encore. The music's swing is not wider (`after.md`). The encore is where to listen for it.
 - On headphones the effects' booms under 150 Hz are lighter (a cannon, a hard landing, a door, the troll's growl's lowest note). A
   phone's speaker never played them.
 - Nobody has heard any of it. `docs/games/handbook/for-lars.md` says what to listen for and where; `?debug&mix=0` is order 92's mix, for
@@ -166,7 +170,7 @@ Each measured but the last two, which are reasoned (`o93/after.md`, "Ways tried"
 
 Each in one line:
 - **The mix** (`render/feel.ts`): `?debug&mix=0` to hear it; in code, `MIX92` true, or each of `fxCut`, `carve`, `depth`, `coin`,
-  `limit` out of `SFX_OPTS` and `28` back to `24`. The hiss: its 0.14 back to 0.1. The carve's floor: `CARVE_FLOOR` 20 in the kit
+  `limit` out of `SFX_OPTS` and `28` back to `24`. The hiss: its 0.15 back to 0.1. The carve's floor: `CARVE_FLOOR` 20 in the kit
   (a low sound carved at its own pitch, as first tried).
 - **The cap's stealing**: `admit` returning `false` past the cap (the kit's `sfx.ts`), as order 80 refused; the ranks: `rank` out of
   `SFX_OPTS` (every voice his own) and `BED_RANK` the music's.
