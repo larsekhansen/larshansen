@@ -157,15 +157,18 @@ describe("his frames in motion (order 73)", () => {
       const air = s.filter((x) => !x.g);
       const ground = 14 * TILE - PLAYER.h;
       const where = (f: Frame) => air.filter((x) => x.f === f).map((x) => ground - x.y);
-      return { stretch: where(MOTION.stretch), rise: where(HIM.rise), top: where(HIM.apex), fall: where(MOTION.fallUp), order: [...new Set(air.map((x) => x.f))] };
+      return { stretch: where(MOTION.stretch), rise: where(HIM.rise), top: where(HIM.apex), fall: where(MOTION.fallUp), order: [...new Set(air.map((x) => x.f))], last: air.at(-1)! };
     });
     for (const h of heights) expect(h.order).toEqual([MOTION.stretch, HIM.rise, HIM.apex, MOTION.fallUp]);
-    // Where each pose begins and ends, in pixels over the ground: the same with both bodies, to two pixels.
+    // Where each pose begins and ends, in pixels over the ground: the same with both bodies, to two pixels. The fall ends on the ground
+    // with both: its lowest is his last step in the air, somewhere within that step's fall of the ground (order 89: the hang at the top
+    // of the snappy body's jump moved its steps, so that one came down 1.2 px over the ground where the classic body's comes 4.7 px over).
     const [c, s] = heights;
     for (const k of ["stretch", "rise", "top", "fall"] as const) {
-      expect(Math.abs(Math.min(...c[k]) - Math.min(...s[k]))).toBeLessThanOrEqual(2.5);
+      if (k !== "fall") expect(Math.abs(Math.min(...c[k]) - Math.min(...s[k]))).toBeLessThanOrEqual(2.5);
       expect(Math.abs(Math.max(...c[k]) - Math.max(...s[k]))).toBeLessThanOrEqual(2.5);
     }
+    for (const h of [c, s]) expect(Math.min(...h.fall)).toBeLessThan(h.last.vy);
   });
 
   test("the short hop shows no landing; a fall off an edge has no top of a jump, and lands", () => {

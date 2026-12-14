@@ -167,8 +167,8 @@ https://larshansen.dev/viking/?debug&level=akerselva
 3. By day he has a thin pale rim upright. Does he
    read better on the crowd? The first is without
    it, the second with it:
-https://larshansen.dev/viking/?debug&level=slottet&x=1760&rim=none
-https://larshansen.dev/viking/?debug&level=slottet&x=1760
+https://larshansen.dev/viking/?debug&level=slottet&x=1620&rim=none
+https://larshansen.dev/viking/?debug&level=slottet&x=1620
 4. The encore: half the glitter, none near the
    stage floor. Is he found on the stage now?
 https://larshansen.dev/viking/?debug&level=encore&x=230&sky=day
@@ -260,6 +260,46 @@ https://larshansen.dev/viking/?debug&level=vigelandsparken
    anything step, shimmer, or does he rock
    against the ground?
 https://larshansen.dev/viking/?debug&level=langkaia
+
+## The arc in the hand (89)
+
+Four things the best platformers do and never
+show: a jump that clips a ceiling's corner by
+a few pixels slips round it, a ledge missed by
+a pixel or two is landed on, the top of a held
+jump hangs a moment, and a stomp's bounce, a
+cannon or a sheep flies at his own pace, not
+the old slower one. Each one is turned off by
+its address, so you can feel it missing: three
+minutes, side by side (ADR 0071).
+
+1. The hang: run and jump along the quay with
+   jump held, then the same with it off. Does
+   the top hang enough, or too much? (undo 89,
+   one line a rule)
+https://larshansen.dev/viking/?debug&level=langkaia
+https://larshansen.dev/viking/?debug&level=langkaia&apex=0
+2. The bounce: stomp the first pigeon, jump
+   held. Does it feel like his own jump now?
+   With it off, the old, floatier bounce.
+https://larshansen.dev/viking/?debug&level=langkaia&x=700
+https://larshansen.dev/viking/?debug&level=langkaia&x=700&clock=0
+3. The cannon at the fortress's first wall:
+   the same arc, sooner. Too fast to follow?
+https://larshansen.dev/viking/?debug&level=akershus&x=620
+https://larshansen.dev/viking/?debug&level=akershus&x=620&clock=0
+4. The corner: in the passage under the
+   battlements, jump up through the gap in its
+   roof from a little to one side. Does he slip
+   through? Does it ever feel like the game
+   cheating for you?
+https://larshansen.dev/viking/?debug&level=akershus&x=4030&y=100
+https://larshansen.dev/viking/?debug&level=akershus&x=4030&y=100&corner=0
+5. The ledge: up the planks over the water at
+   the quay's end, each jump a little short.
+   Does he land where you meant?
+https://larshansen.dev/viking/?debug&level=langkaia&x=3360&y=200
+https://larshansen.dev/viking/?debug&level=langkaia&x=3360&y=200&ledge=0
 
 ## The page
 

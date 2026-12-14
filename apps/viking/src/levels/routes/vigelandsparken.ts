@@ -133,3 +133,10 @@ export const VIGELANDSPARKEN_ROUTE: Move[] = [
   walk(mid(240))
 ];
 
+/**
+ * The route for the snappy body (order 89, ADR 0071): the same, but off the step that comes and goes onto the plinth it aims a tile
+ * shorter. With the hang at the top of a held jump he comes down a few steps later and, aiming for the middle of column 236, his side
+ * came down on the plinth statue's head (it is stone while he faces it) by half a pixel; then, walking on off it, his back to it, it woke
+ * under him and hurt him. Aimed a tile short, he lands beside it, on the plinth, as the route always did, and hops it on the walk.
+ */
+export const VIGELANDSPARKEN_SNAPPY_ROUTE: Move[] = VIGELANDSPARKEN_ROUTE.map((m) => (m.name === `jump to ${mid(236)}` ? jumpTo(mid(235)) : m));

@@ -123,7 +123,7 @@ const FEEL_KEY = "viking.feel";
 const feelAsked = params.get("feel");
 if (feelAsked) store.set(FEEL_KEY, feelAsked);
 let classic = (feelAsked ?? store.get(FEEL_KEY)) === "classic";
-const body = () => (feelFile && !classic ? feelFile.SNAPPY : CLASSIC);
+const body = () => (feelFile && !classic ? feelFile.snappyFor(params) : CLASSIC);
 /** Where a level's best time is kept for the body chosen now: in a level, the body he plays it with (it changes on the map alone). */
 const bestOf = (id: string) => progress.best[timeKey(id, body().name)];
 /** `?debug`'s own code (errors on the help line, pretended progress, `window.__game`), fetched only under `?debug`. */

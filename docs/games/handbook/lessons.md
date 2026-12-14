@@ -1064,6 +1064,30 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   hand brought tones within the order-26 ratchet of a coin's copper, his blue or an enemy's pink in a dozen places; a guard that blends
   each tone back toward its given colour until the ratchet holds (`kept`) turned what could turn and left what could not.
 
+- **A forgiveness that lifts him must be bounded by where he has been** (order 89): the ledge help and the dash's lift, each a few px,
+  were each tested on its own case and passed; a sweep of every run-up and every dash step found a jump and a dash at its top ending on
+  a ledge three tiles up, which no jump reaches, and the scripted Stortinget route was put on a ledge its jump had peaked under. Bound
+  by his feet's highest since he left the ground (`Body.peak`), neither can take him anywhere a jump could not. *Test a rule that moves
+  him against the levels' own limits (three tiles up, a hazard), by sweeping, not only against the case it was made for.*
+- **The fixed step is not scale-free** (order 89): multiplying a throw's speeds by K and its gravity by K² keeps the arc in continuous
+  time, but the game's step (speed added, then position) spreads a step's gravity differently, and the cannon landed 3 px short. A term
+  of (K - 1) G / 2K off the launch speed made the rise exact. And the keys' lean on a throw, a number added to his speed each step, is
+  an acceleration: left at its size, a cannon leaned against came down 21 px further; K² times it, where it did. *Check an "unchanged
+  in space" claim by overlaying the arcs sampled by distance, with the keys held as well as without.*
+- **A bot's constants are tuned to an arc's length** (order 89): the bot's stomp holds the jump 30 steps; the hang made the snappy jump
+  32 steps, so a stomp late in it bounced as a jump let go, and a camera test failed far from any rule. *When an arc's time changes, look
+  for numbers of steps in the bots and the routes before suspecting the camera.*
+- **A sloppy rate's fall can be the draws** (order 89): Holmenkollen at ±4 fell from 50 to 44 of 60, the lost runs at the deck before
+  the inrun, where no rule acts; each key's lag is a random draw, and a change upstream shifts which run draws the long one. On 120 more
+  seeds (301 to 420) the branch finished 101 against 94. Akershus fell for a cause, the hang meeting a crow, and its route was mended.
+  *Before mending a route for a fall, play more seeds on both sides; mend only what still falls.*
+- **A field added to an object after it is made can cost a third of a loop** (order 89): the snappy body's `peak` was first written at
+  its first step, and the reach search, which makes a body for every move it tries, ran 45 % slower on all sixteen levels in one
+  process (355 s to 515 s), but only 11 % on one level alone: the more levels a process had searched, the more shapes of body the
+  engine had met at each property read. Made in `createBody` with the rest (`peak: undefined`), and the ledge check's closure taken out
+  of a function called at every falling step, the same sixteen took 378 s against origin/main's 358 (+6 %); the suite had grown 26 to
+  30 s, over the order's 15. *Time a change on the whole search in one process, not one level; make an object with every field it will have.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

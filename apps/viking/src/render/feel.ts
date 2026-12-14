@@ -1,6 +1,13 @@
 import { carrierDrawn, carrierShown, liftPeriod, untilStop, type CarrierDef } from "@larshansen/pixelkit/carrier";
 /** The snappy body (order 71): the page has it from here, with the rest of feel's file, before its first scene opens. */
 export { SNAPPY } from "@larshansen/pixelkit/snappy";
+import { RULES, SNAPPY, without } from "@larshansen/pixelkit/snappy";
+let asked: typeof SNAPPY | undefined;
+/**
+ * The body the page plays when the snappy one is chosen: the snappy body, but under `?debug` with any of order 89's rules turned off by
+ * the address (`&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0`; all four, the snappy body as it was before order 89). Made once a visit.
+ */
+export const snappyFor = (q: URLSearchParams) => (asked ??= ((off) => (off.length ? without(SNAPPY, off) : SNAPPY))(q.has("debug") ? RULES.filter((r) => q.get(r) === "0") : []));
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
 import { MOVE, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
@@ -629,7 +636,7 @@ export function createFeel(host: Host) {
     his.grip = b.onGround ? (sf ? sf.grip : 1) : null;
     his.trod = b.onGround && !seated && !p.dash && his.grip !== 0 && a > 0.2 ? his.trod + a : 0;
     if (b.onGround) his.rose = false;
-    else if (b.vy / (b.thrown ? 1 : pace) < -TOP_SPEED) his.rose = true;
+    else if (b.vy / (b.thrown === true ? 1 : pace) < -TOP_SPEED) his.rose = true;
     if (ev.step.jumped && b.airJumps < was.air) his.featherAt = t;
     if (his.dashed && !p.dash) his.dashEnd = t;
     his.dashed = !!p.dash;
@@ -692,7 +699,7 @@ export function createFeel(host: Host) {
       entering: now - his.ruled > 1 && his.moved,
       reduced: view.reduced,
       run: feelOf(b).move.run,
-      pace: b.thrown ? 1 : paceOf(b),
+      pace: b.thrown === true ? 1 : paceOf(b),
       own: his.own,
       grip: his.grip,
       // Between two steps, by where he is drawn: the frame turns over where he is, as it did by his place before (never further back
@@ -767,7 +774,7 @@ export function createFeel(host: Host) {
       was.vy = p.body.vy;
       was.air = p.body.airJumps;
       was.facing = p.body.facing;
-      was.thrown = !!p.body.thrown;
+      was.thrown = p.body.thrown === true;
       was.hearts = p.hearts;
       was.lives = p.lives;
       // What is in flight before the step (order 76): one that is gone after it, having hit him, is drawn where it struck him.
@@ -829,7 +836,7 @@ export function createFeel(host: Host) {
           for (let k = 0; k < 8; k++) spark(cx + (k - 3.5) * 1.6, b.y + PLAYER.h - 1, (k - 3.5) * 0.22, -0.35 - (k % 3) * 0.15, 20, k % 2 ? DUST : PALETTE.earth);
         } else if (ev.step.landed > SOFT_LANDING * (was.thrown ? 1 : pace) && !ev.bleat && ev.drum === null && ev.stomp === null) {
           // (His speed at landing grows by his pace for the same drop: the snappy body falls K times faster. What the world threw
-          // falls as the classic body fell, ADR 0059.)
+          // falls as the classic body fell, ADR 0059, unless it flew on his own clock: then at his pace, order 89.)
           voice("land");
           if (!view.reduced) for (const dx of [-2, 2]) spark(cx + dx, b.y + PLAYER.h - 1, dx * 0.15, -0.25, 14, DUST);
         }

@@ -141,7 +141,8 @@ function fastWorld(def: LevelDef): World & { isWater(c: number, r: number): bool
     isSolid: (c, r) => (c < 0 || c >= cols || r >= rows ? true : r < 0 ? false : solid[r * cols + c] === 1),
     isOneWay: (c, r) => c >= 0 && c < cols && r >= 0 && r < rows && oneWay[r * cols + c] === 1,
     isWater: (c, r) => c >= 0 && c < cols && r >= 0 && r < rows && water[r * cols + c] === 1,
-    rampAt: map.ramps.length > 0 ? map.rampAt : () => null
+    rampAt: map.ramps.length > 0 ? map.rampAt : () => null,
+    hazards: map.hazards
   };
 }
 

@@ -10,6 +10,27 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 89: the arc in the hand
+
+Order 89, the arc in the hand (`orders/89-the-arc-in-the-hand.md`; branch `arc`; built on 13 and 14 December, reviewed and merged on
+14 December, PR #308), the aspect map's P3 (ADR 0071, amending 0003 and 0059): four rules in the snappy body alone, each a field of
+`Feel` that `CLASSIC` leaves off (`snappy.ts`; the lifts in the kit's `assist.ts`, carried by the snappy body so the first script does
+not carry them): `corner` 4 (a head bump within 4 px of a ceiling's corner slides round it; a level dash goes over a step or under a
+lintel of 4 px or less); `ledge` 3 (a fall within 3 px under a ledge he moves toward stands him on it); both lifts never higher than
+his feet have been since he left the ground (`Body.peak`) and never into a hazard (`World.hazards`); `apex` (half gravity near the top
+while his own jump is held: the held jump 45.0 to 46.1 px high, 27 to 32 steps, a running jump 54 to 64 px long, the short hop
+unchanged); `clock` 1.25 (everything the world throws him into flies on his clock, each arc within 0.56 px of its old one in space, in
+four fifths of the steps, steering scaled so a leaned flight lands where it did). Each off by `?debug&corner=0`, `&ledge=0`, `&apex=0`,
+`&clock=0`; all four off plays order 71's snappy run files byte for byte. Measures: the classic run files and the maze identical; the
+snappy sets taken again (`apps/viking/tools/review/o89/levels.md`), every level cleared, the sloppy player's finishing 90.9 % to 95.0 %;
+Akershus given its own snappy route, Vigelandsparken's and Rådhuset's mended; the kit 215 tests, viking 862; the first script 59,079
+bytes; frame time -1.5 %. The lead moved P3 2.5 to 3 (P1 held at 3) and marked G08 done by order 78.
+
+What it left: for Lars, whether the top hangs too much, whether anything feels like the game cheating for him, whether the stomp's
+bounce feels like his own jump, and whether the cannon is too fast to follow (#310); for nobody, the arc's loose ends (#309: the
+bot's stomp letting go before it lands, the brazier after Akershus's cannon in view 50 steps ahead, the rules blind to enemies, the
+first script 21 bytes under its budget).
+
 ## Order 88: the craft of the pixels
 
 Order 88, the craft of the pixels (`orders/88-the-craft-of-the-pixels.md`; branch `craft`; built on 13 December, reviewed and merged

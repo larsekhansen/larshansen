@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 13 December 2026: order 88 (the craft of the pixels: ramps that turn, stone, earth, crowns and water redrawn, quiet behind the lane) reviewed, merged and live (PR #302).
+As of 14 December 2026: order 89 (the arc in the hand: a corner gone round, a ledge reached short, a hang at the top, every flight on his clock) reviewed, merged and live (PR #308).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 88, the craft of the pixels, PR #302 (reviewed and merged on 13 December); before it orders 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 89, the arc in the hand, PR #308 (reviewed and merged on 14 December); before it orders 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 24 % used when order 88 was reviewed on 13 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 28 % used when order 89 was reviewed on 14 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 89 is chosen from the aspect map's ranking after order 88 (`../aspects/README.md`).
+Nothing. Order 90 is chosen from the aspect map's ranking after order 89 (`../aspects/README.md`).
 
 ## Next
 
@@ -53,6 +53,12 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   about 16 degrees a step, as far as the role colours leave room; stone blocks with lit and shaded edges, earth in strata with stones,
   crowns as lit clumps, the lane's water lit on top, the day's cumulus (G35); 23 loud views behind the lane down to 1 (G36); the rule
   for less than a pixel written (G37)); what it left is GitHub issues #303 to #304, #304 for Lars's phone
+- The arc in the hand (P3): order 89 (PR #308: four rules in the snappy body alone, each a field of `Feel` the classic body
+  leaves off and each off by an address under `?debug`: a head bump within 4 px of a corner slides round it, and a level dash goes
+  over or under a corner of 4 px or less (G05); a fall within 3 px under a ledge he moves toward stands him on it, never higher than he
+  has been nor into a hazard (G05); half gravity near the top of a held jump (G06); everything the world throws him into flies on his
+  clock, the same arcs in space (G07)); the classic run files and the maze identical, the snappy sets taken again; what it left is
+  GitHub issues #309 to #310, #310 for Lars's hands
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

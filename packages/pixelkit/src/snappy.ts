@@ -1,3 +1,4 @@
+import { ASSIST } from "./assist";
 import { CLASSIC, DASH, JUMP, LAUNCH, MOVE, type Feel } from "./config";
 
 // The snappy body (order 71, ADR 0059), the viking game's: the classic body (config.ts) with two knobs turned. In a file of its own
@@ -11,14 +12,33 @@ const K = 1.25;
 const SNAP = 0.7;
 const RUN = MOVE.run * K;
 
+// Order 89 (ADR 0071): the rules a player never notices, only misses, in the snappy body alone. CORNER: a head (or a dash) that clips a
+// corner by up to 4 px goes round it (Celeste's 4 px). LEDGE: falling past a ledge with the feet up to 3 px under its top, onto it. Neither
+// lifts him higher than his feet have been since he left the ground (`Body.peak`: a ledge out of a jump's reach stays out of it, with the
+// pole's dash too), nor into anything that hurts (`World.hazards`), nor anywhere a solid tile is.
+// APEX: Celeste halves gravity while |vy| < 40 px/s with the jump held, a window of 40 / 900 s (2.7 steps) of its gravity; the same
+// time of the snappy body's rising gravity is 1.08 px a step. The clock is K: what the world throws, run K times faster too.
+const CORNER = 4;
+const LEDGE = 3;
+const APEX = { below: (40 / 900) * 60 * JUMP.gravityUp * K * K, gravity: 0.5 };
+
 /** The snappy body: the classic one with time run K times faster and his keys answered at once. */
 export const SNAPPY: Feel = {
   name: "snappy",
   move: { run: RUN, accel: RUN * SNAP, decel: RUN * SNAP, airAccel: (RUN * SNAP) / 2 },
   jump: { ...JUMP, speed: JUMP.speed * K, gravityUp: JUMP.gravityUp * K * K, gravityDown: JUMP.gravityDown * K * K, maxFall: JUMP.maxFall * K, bufferSteps: 8 },
   launch: { steer: LAUNCH.steer * K },
-  dash: { speed: DASH.speed * K, steps: DASH.steps / K }
+  dash: { speed: DASH.speed * K, steps: DASH.steps / K },
+  corner: CORNER,
+  ledge: LEDGE,
+  apex: APEX,
+  clock: K,
+  assist: ASSIST
 };
+
+/** Order 89's rules, each one off by its name (`?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0`): with all four off, the snappy body as it was before. */
+export const RULES = ["corner", "ledge", "apex", "clock"] as const;
+export const without = (f: Feel, off: readonly string[]): Feel => Object.fromEntries(Object.entries(f).filter(([k]) => !off.includes(k))) as unknown as Feel;
 
 /** The bodies by name, for an address, a stored choice or a tool. */
 export const FEELS: Record<Feel["name"], Feel> = { classic: CLASSIC, snappy: SNAPPY };

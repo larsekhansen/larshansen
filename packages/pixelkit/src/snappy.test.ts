@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { CLASSIC, DASH, JUMP, LAUNCH, MOVE, PLAYER, TILE, type Feel } from "./config";
 import { launch, bounce, createBody, dashStep, stepBody, type Body, type Intent, type World } from "./physics";
-import { FEELS, SNAPPY } from "./snappy";
+import { FEELS, RULES, SNAPPY, without } from "./snappy";
 import { ICE } from "./surface";
 
 // Order 71 (ADR 0059): two bodies. The classic one is today's numbers to the bit and every page's unless it asks; the snappy one
@@ -12,6 +12,8 @@ const FLOOR = 20 * TILE;
 const flat: World = { width: 4000, isSolid: (_c, r) => r >= 20, isOneWay: () => false, rampAt: () => null };
 const sky: World = { width: 4000, isSolid: () => false, isOneWay: () => false, rampAt: () => null };
 const keys = (o: Partial<Intent> = {}): Intent => ({ left: false, right: false, jumpHeld: false, jumpPressed: false, ...o });
+/** The snappy body as order 71 made it: order 89's four rules off (`arc.test.ts` holds what each one changes). */
+const BEFORE = without(SNAPPY, RULES);
 
 /** A jump from standing or from a run on the flat: its height, how far it went, and its steps from the press to landing. */
 function arc(feel: Feel, o: { run?: boolean; hold?: number; second?: number } = {}) {
@@ -87,19 +89,19 @@ describe("the snappy body: time run 1.25 times faster", () => {
     expect([SNAPPY.dash.speed, SNAPPY.dash.steps]).toEqual([6, 8]);
   });
 
-  test("his arcs keep their shape in space: the held jump, its running reach, the short hop, the feather's, the dash", () => {
-    const [c, s] = [CLASSIC, SNAPPY].map((f) => arc(f));
+  test("his arcs keep their shape in space: the held jump, its running reach, the short hop, the feather's, the dash (order 89's hang at the top off)", () => {
+    const [c, s] = [CLASSIC, BEFORE].map((f) => arc(f));
     expect(c.height).toBeCloseTo(45.6, 6);
     expect(Math.abs(s.height - 46)).toBeLessThanOrEqual(1);
     expect(Math.abs(s.height - c.height)).toBeLessThanOrEqual(1);
-    const [cr, sr] = [CLASSIC, SNAPPY].map((f) => arc(f, { run: true }));
+    const [cr, sr] = [CLASSIC, BEFORE].map((f) => arc(f, { run: true }));
     expect(Math.abs(sr.far - 54)).toBeLessThanOrEqual(2);
     expect(Math.abs(sr.far - cr.far)).toBeLessThanOrEqual(2);
     // In fewer steps: a jump from the press to landing, 34 steps for the classic body, 27 for the snappy one.
     expect([c.steps, s.steps]).toEqual([34, 27]);
-    const [ch, sh] = [CLASSIC, SNAPPY].map((f) => arc(f, { hold: 1 }));
+    const [ch, sh] = [CLASSIC, BEFORE].map((f) => arc(f, { hold: 1 }));
     expect(Math.abs(sh.height - ch.height)).toBeLessThanOrEqual(1);
-    const [cf, sf] = [CLASSIC, SNAPPY].map(feather);
+    const [cf, sf] = [CLASSIC, BEFORE].map(feather);
     expect(Math.abs(cf.high - 91)).toBeLessThanOrEqual(1);
     expect(Math.abs(sf.high - 91)).toBeLessThanOrEqual(2);
     expect(Math.abs(sf.far - cf.far)).toBeLessThanOrEqual(2);
@@ -189,9 +191,9 @@ describe("the snappy body: time run 1.25 times faster", () => {
   });
 });
 
-describe("the world is the world's: what it gives him moves him as it did, in px a step", () => {
+describe("the world is the world's: what it gives him moves him as it did, in px a step (order 89's clock off; `arc.test.ts` holds it on)", () => {
   test("a throw (a cannon's) flies the same path, step for step, whichever body he has; his keys lean on it 1.25 times as hard", () => {
-    const paths = [CLASSIC, SNAPPY].map((f) => {
+    const paths = [CLASSIC, BEFORE].map((f) => {
       const b = createBody(200, FLOOR, f);
       launch(b, 4, -6);
       const out: number[] = [];
@@ -202,7 +204,7 @@ describe("the world is the world's: what it gives him moves him as it did, in px
       return out;
     });
     expect(paths[1]).toEqual(paths[0]);
-    const lean = [CLASSIC, SNAPPY].map((f) => {
+    const lean = [CLASSIC, BEFORE].map((f) => {
       const b = createBody(200, FLOOR, f);
       launch(b, 4, -6);
       stepBody(b, keys({ left: true }), flat);
@@ -212,7 +214,7 @@ describe("the world is the world's: what it gives him moves him as it did, in px
   });
 
   test("a bounce (a sheep, an enemy, a drum) rises as high, and his keys carry him across no faster than the classic run", () => {
-    const peaks = [CLASSIC, SNAPPY].map((f) => {
+    const peaks = [CLASSIC, BEFORE].map((f) => {
       const b = createBody(200, FLOOR, f);
       bounce(b, 7);
       let top = b.y;
@@ -229,7 +231,7 @@ describe("the world is the world's: what it gives him moves him as it did, in px
   });
 
   test("where the world holds his speed (an inrun's ground, no grip; the sledge), his jump is the world's: the classic one's arc", () => {
-    const flights = [CLASSIC, SNAPPY].map((f) => {
+    const flights = [CLASSIC, SNAPPY, BEFORE].map((f) => {
       const b = createBody(200, FLOOR, f);
       b.vx = 3.8;
       const out: number[] = [];
@@ -240,5 +242,7 @@ describe("the world is the world's: what it gives him moves him as it did, in px
       return out;
     });
     expect(flights[1]).toEqual(flights[0]);
+    // With order 89's rules or without: the world holds his speed there, so the flight stays on the world's clock.
+    expect(flights[2]).toEqual(flights[0]);
   });
 });

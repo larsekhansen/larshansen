@@ -158,3 +158,12 @@ level, no rule of play and no word changed.
 - **His landing** (order 73's amendment, his poses): which of the two shows, the squash or the dip on the run's own legs, is picked on the
   landing's own step by his speed across then (going the way he faces), so one drawing serves both bodies and never both show; the snappy
   body, which runs on sooner, showed a step of the squash and then the dip after 123 landings along its routes (the classic body 105).
+
+## Amended by 0071 (13 December 2026, order 89): the snappy body's rules, and the world's throws on its clock
+
+[0071](0071-the-arc-in-the-hand.md) adds four rules to the snappy body alone (a corner gone round, a ledge reached short stood on, a hang
+at the top of a held jump, the world's throws on his clock). Two things this record says no longer hold for the snappy body: "What the
+world sends up ... flies as it always did, by the classic body's gravity" holds now only where the world holds his speed (a jump on
+ground with no grip, the inrun's lip, the sledge); every other throw flies the same arc in space in four fifths of the steps. And its
+"Not chosen" of a hang at the top and of time-scaling the world's throws is reversed for the snappy body. Its sloppy run files are new
+(`apps/viking/tools/review/o89/levels.md`); `OFF=all` in the review's tools gives this record's back, byte for byte.
