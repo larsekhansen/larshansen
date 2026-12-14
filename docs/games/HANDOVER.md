@@ -2597,6 +2597,36 @@ apart from the effects. Nobody has heard it: every number is `tools/hear.ts`'s. 
   finds the bus past the carve. Experiments: `~/.cache/claude-scratch-larshansen/o93/bin/` (`exptree.sh`, `mix.py`, `mprobe.ts`).
 - **Undo**: in one line each, in ADR 0075.
 
+## Order 94: the hero in motion
+
+Order 94 (`orders/94-the-hero-in-motion.md`; ADR 0076, amending 0059 and 0040; the aspect map's V6.1 and P5.2 to P5.3, G19; before and
+after in `apps/viking/tools/review/o94/`). The snappy body runs on eight frames of its own with planted feet; he takes off, turns on
+the spot and idles only after a moment; a blow shakes the picture and lets it settle. Nobody has seen it move: every number is a
+census's and every picture a stepped one. What to know:
+- **The frames** are data in `alive/him.ts`: `STRIDES` (the eight leg blocks), `LEAN_BOB`, the cape (`CAPE_LIFTED`, `CAPE_LOW`), the
+  pompom and the near arm (`ARM`, `LEAN_ARM`) put together by `upper` and `stride`; `TAKEOFF` and `TURN`. `MOTION.lean` is the eight,
+  `MOTION.lean4` order 73's four, `leanDip` and `leanDipDeep` the landing at a run on the same eight. A planted boot's middle is 7.5,
+  5.5, 3.5, 1.5 in his box over frames 0 to 3 (the near) and 4 to 7 (the far): `alive/him.test.ts` holds it. Change a leg block and
+  that test says whether the foot rule still holds.
+- **The frame's count** is feel's (`his.leg` in `moving`, `legDrawn` in `pose`): from 0 the step he sets off, on by
+  `round(ground covered / LEAN_STRIDE)` each step. `motionFrame` reads it as `Motion.leg`. Do not go back to a frame from the sum of
+  what he walked: the braking step's 0.6 px then crosses a frame's edge and the foot jumps.
+- **The poses' rules** are in `motionFrame`: the take-off when `jumped < 1` (his own jump's step, `his.jumpAt`), the stretch then has
+  `LEAST_STEPS` after it; the turn when `turned < 1` (`his.turnAt`, set in `moving` when his facing turns from 0.2 px a step or less);
+  the idle (breath and blink) only when `stood >= BREATH_AFTER` and no `threat` (feel's `threatNear` once he has stood that long).
+  Breath and blink still go by the clock: `render/reduced.test.ts` (the felt part) fails if they come back within 24 steps.
+- **The shake** is `SHAKES`, `shakeAt` and `jolt` in `render/feel.ts`; `nudge(steps)` gives `main.ts`'s camera its offset (the camera
+  against the blow). The kind and its way are at each `jolt` call in `react`. The page's steps stand while the game is held, so the
+  shake holds its first offset through a hold, as the old offset did.
+- **The switch** is `MOTION94` in `alive/him.ts` (`?debug&motion=0`, read in feel's file as the mix's is). The tests turn it off by
+  setting `MOTION94.on`; anything new of this kind goes behind it.
+- **The figures sheet** has rows for the eight, the four, the turn and take-off, and the landing at a run (`HIM_ROWS`, words in both
+  languages in `STATE_WORDS`).
+- **The tools**: `~/.cache/claude-scratch-larshansen/o94/bin/` (`feet.ts` the foot census, `footpic.py` its picture, `strips.ts` with
+  the ramp, the pad's walk, the turn on the spot and the idle, and a phone-size copy of each, `sheet.ts` frames by name at a scale and
+  at phone size, `grid.ts` a frame as letters).
+- **Undo**: `MOTION94.on = false`, or revert the order 94 commits; nothing of play changes either way.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

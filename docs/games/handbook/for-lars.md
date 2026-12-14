@@ -470,6 +470,53 @@ The tool's WAVs, before and after, are on the
 Pi in ~/.cache/claude-scratch-larshansen/o93/wav/
 (listen/ has the five to hear first).
 
+## The hero in motion (94)
+
+He runs on eight frames of his own now, each
+foot down for four of them, and his feet no
+longer slide on the ground; he gathers as he
+takes off, turns his shoulders when he turns
+on the spot, breathes only once he has stood
+a moment, and a blow shakes the picture and
+lets it settle (ADR 0076). Nobody has seen it
+move: the Pi draws no live frames. On the
+phone, upright. Each pair: new, then as it
+was (&motion=0).
+
+1. Run along the quay and stop. Does he run
+   like a runner? Do his feet stick to the
+   ground, or do you see them skate or
+   flicker? (undo: one line, ADR 0076)
+https://larshansen.dev/viking/?debug&told&level=langkaia#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&motion=0#langkaia
+2. Standing, tap the other way once: a step
+   seen from the front, then the new way. And
+   jump from standing: arms up as he leaves.
+   Seen, or too quick to notice?
+3. Stand still a while: after half a second
+   his head starts to breathe. Near an enemy
+   he holds still.
+4. A long fall: run right off the high
+   ledge he stands on, eight tiles down, and
+   land running. Does the deep landing read,
+   a crouch a step longer than a short one?
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=2536#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=2536&motion=0#langkaia
+5. The shake: stomp the gull ahead, then let
+   it hit you. The picture kicks the blow's
+   way and settles in an eighth of a second.
+   Heavy, or busy?
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=600#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=600&motion=0#langkaia
+6. The troll's club: the biggest shake, 3
+   pixels down and back. Too much?
+https://larshansen.dev/viking/?debug&told&level=nordmarka&x=3000#nordmarka
+
+The strips, before and after, at four times
+and at the phone's size, are on the Pi in
+~/.cache/claude-scratch-larshansen/o94/shots/
+(look/ has the five to see first).
+
 ## The page
 
 One page, for the game in your hand. Open

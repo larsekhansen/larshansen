@@ -167,3 +167,11 @@ world sends up ... flies as it always did, by the classic body's gravity" holds 
 ground with no grip, the inrun's lip, the sledge); every other throw flies the same arc in space in four fifths of the steps. And its
 "Not chosen" of a hang at the top and of time-scaling the world's throws is reversed for the snappy body. Its sloppy run files are new
 (`apps/viking/tools/review/o89/levels.md`); `OFF=all` in the review's tools gives this record's back, byte for byte.
+
+## Amended by 0076 (14 December 2026, order 94): the snappy body's run of eight
+
+Order 73's amendment said the snappy body leans into its run on the kit's legs, a frame every 3 px. Since order 94 it runs on eight
+frames of its own (`MOTION.lean`; order 73's four are `MOTION.lean4`, shown with `?debug&motion=0`), 2 px a frame, the frame counted
+on by the ground he covers each step so a planted foot holds at his run; a landing at a run on the same eight (`leanDip`,
+`leanDipDeep`). The classic body runs on the kit's four as before. No number of either body changed. See
+[0076](0076-the-hero-in-motion.md).

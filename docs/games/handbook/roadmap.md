@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 94 is chosen from the aspect map's ranking after order 93 (`../aspects/README.md`).
+Order 94, the hero in motion (`../orders/94-the-hero-in-motion.md`, ADR 0076; the aspect map's V6.1 and P5.2 to P5.3, G19), on the
+branch `motion`: built by its implementer, waiting for the lead's review. The snappy body's run of eight with planted feet, a take-off,
+a turn on the spot, the idle after a moment standing, and a shake that decays along the blow; `?debug&motion=0` shows the old.
 
 ## Next
 
