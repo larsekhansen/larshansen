@@ -55,6 +55,7 @@ import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
 import { answers, arriveAfterClear, cardGoes, cardKey, cardTap, type CardKind } from "./game/card";
 import { ARRIVE_CUT, ARRIVE_STEPS, DOOR_FADE_IN, DOOR_WALK, FLIGHT_BEAT, FLIGHT_STEPS, ruleOn } from "./game/locks";
+import { drawnAt } from "./game/newest";
 import { createHalt, wirePause } from "./game/pause";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
@@ -389,6 +390,7 @@ function openScene(id: string, at?: string) {
   const skies = skyControl(params.get("sky") ?? def.sky, now);
   scene = { def, play, doors, boards: [], signs, map: def.id === "kart", skies };
   Object.assign(state, sceneState<Door>({ name: def.name, landmark: def.landmark, from: 0 }, lang), extraState());
+  tookAt = -Infinity;
   // Through a door (order 92): the place comes up out of the dark over 10 steps, his keys his own from the first.
   if (throughDoor && !view.reduced) (state.fade = 1), (state.fadeIn = 1 / DOOR_FADE_IN);
   throughDoor = false;
@@ -1138,6 +1140,21 @@ finishMap.addEventListener("click", () => {
     return go("kart", scene.def.id);
   }
 });
+// A press and when it came (order 92): its event's time, until the step that takes it; then drawn by the next frame and clocked there.
+type Press = { kind: "key" | "touch" | "pad"; t: number };
+/** What a press of which counts as one taken (the lead, the clock). */
+const TAKEN = ["left", "right", "jump", "up", "dash"] as const;
+let pressAt: Press | null = null;
+let drawPress: Press | null = null;
+let tookAt = -Infinity;
+window.addEventListener("keydown", (e) => !e.repeat && (pressAt ??= { kind: "key", t: e.timeStamp }), true);
+pad.addEventListener("pointerdown", (e) => (pressAt ??= { kind: "touch", t: e.timeStamp }), true);
+/** A pad's press: the time the pad last changed, as the browser gives it. */
+function padPress(): Press | null {
+  for (const g of navigator.getGamepads?.() ?? []) if (g?.connected) return { kind: "pad", t: g.timestamp };
+  return null;
+}
+
 // The card after a rune: any key newly pressed, or a tap or click anywhere on the game, takes him to the map. Before it, in the rune's
 // flight, the same cuts the flight short once its first beat is over (order 92): taken at the next step (`stepOnce`).
 let poked = false;
@@ -1359,6 +1376,8 @@ function play() {
   // A jump pressed in a door's wait (the walk in, the next scene opening) or the arrival's (order 74): the snappy body's first step of
   // its own takes it, as its buffer would (order 72, `game/hand.ts`).
   const kept = !held && !!feelFile?.keeper.take();
+  // A press taken in this step (order 92): he is drawn at this step whole from the next frame (`aimed`), and the press is clocked to it.
+  if (!held && (kept || TAKEN.some((k) => input.pressed(k)))) (tookAt = state.steps), (drawPress = pressAt);
   const intent: PlayIntent = (!held && scripted) || { ...keys, jumpPressed: keys.jumpPressed || kept, sit: bench !== null && (input.pressed("up") || input.pressed("enter")), dash: !held && input.pressed("dash"), shield: !held && input.held.down };
   feel?.before(p, state.steps);
   const ev = stepPlay(p, intent);
@@ -1396,6 +1415,7 @@ function stepOnce() {
   stepStart(state, scene.play.body, before);
   stepArrival();
   input.pollPad();
+  if (!pressAt && TAKEN.some((k) => input.pressed(k))) pressAt = padPress();
   // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
   // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).
   if (state.mode !== "play" || frozen()) feelFile?.keeper.held(input.pressed("jump"), body());
@@ -1418,6 +1438,7 @@ function stepOnce() {
   }
   if (cardGoes(state.card, state.steps - state.cardAt, view.reduced)) outToMap();
   feel?.step(scene.play, state.steps);
+  pressAt = null; // taken in this step, or not a press of his
   if (state.feather && state.steps - state.feather.since === FEATHER_FALL) feel?.feather(shown.x + PLAYER.w / 2, shown.y + 4);
   stepEnd(state, scene.doors, input, scene.skies);
 }
@@ -1948,16 +1969,24 @@ function aimed(a: number, elapsed: number) {
   const held = holding || halting.held;
   if (held) a = 1;
   blend(shown, p.body, before, a);
-  rideShown(p.def.carriers, p.t, a, p.body, shown);
+  const ridden = rideShown(p.def.carriers, p.t, a, p.body, shown);
   camera(held ? feel?.held(shown, elapsed, !!halting.halt) ?? 0 : elapsed, false);
+  // The newest state drawn (order 92, `game/newest.ts`): after a press, the step that took it whole and a lead easing back to the blend;
+  // the camera keeps the blend. Not on a carrier (he is drawn on its whole pixels) nor while held.
+  if (LEAD && !held && !ridden && state.mode === "play") Object.assign(shown, drawnAt(p.body, before, a, state.steps - tookAt, p.map));
   return a;
 }
-const draw = (a: number, elapsed: number, gap = elapsed) => {
+/** Order 92's lead (`?debug&lead=0`: the blend alone, as before). */
+const LEAD = ruleOn(params, "lead");
+const draw = (a: number, elapsed: number, gap = elapsed, now = performance.now()) => {
   const t0 = performance.now();
   if (mode === "maze" && maze) {
     maze.render(a, elapsed);
     showMazeHud();
   } else render(aimed(a, elapsed));
+  // Press to draw (order 92): the press's event to this frame's time, the first frame to draw the step that took it.
+  if (drawPress) lit?.press(drawPress.kind, now - drawPress.t);
+  drawPress = null;
   lit?.frame(gap, performance.now() - t0, given);
   given = 0;
 };

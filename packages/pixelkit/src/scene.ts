@@ -442,9 +442,11 @@ export interface Loop {
  * - `rest`, asked after each frame, says how long the page may go without the next one (G53): 0 asks for the next screen frame, as
  *   always; more asks for none until that many ms have passed or `wake()` is called (over 2e9, until `wake()` alone). A frame the
  *   wait brings takes the steps that fell due meanwhile (at most five, as ever; a page resting under a twelfth of a second keeps its
- *   game's time); a frame `wake()` brings does not step the time rested, so what woke it (a press) acts from its own step on.
+ *   game's time); a frame `wake()` brings does not step the time rested, so what woke it (a press) acts from its own step on;
+ * - since order 92 the draw is handed the frame's own time too (`now`, the animation frame's), for a page that clocks a press to the
+ *   frame that draws it.
  */
-export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number, rawMs: number) => void, failed?: (err: unknown) => void, rest?: () => number): Loop {
+export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: number, rawMs: number, now: number) => void, failed?: (err: unknown) => void, rest?: () => number): Loop {
   const told = new Set<string>();
   const caught = (err: unknown) => {
     const key = err instanceof Error ? `${err.message}\n${err.stack ?? ""}` : String(err);
@@ -478,7 +480,7 @@ export function createLoop(step: () => void, draw: (alpha: number, elapsedMs: nu
     const elapsed = Math.min(100, raw);
     last = now;
     stepper.advance(elapsed);
-    drawn(stepper.alpha(), elapsed, raw);
+    drawn(stepper.alpha(), elapsed, raw, now);
     let ms = 0;
     if (rest)
       try {

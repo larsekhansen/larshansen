@@ -15,13 +15,19 @@
 // - The screen kept awake (Screen Wake Lock) while a level is played, let go on the pause, the map, a card and a hidden page; where a
 //   browser has none or refuses, nothing happens.
 // - The ladder (`game/ladder.ts`), on the frames of a level being played after its first second; `?quality=0..4` holds a rung instead.
+// - Press to draw (order 92, ADR 0074): from a press's event (a key, a touch on the pad, a game pad's change) to the time of the first
+//   frame that draws the step that took it, by the kind of input, half under and 95 % under, on the card. Not the screen's own scan-out
+//   after that frame, nor the time a touch screen takes before it gives the event.
 
 import { layerOrigin, soft, view } from "@larshansen/pixelkit/paint";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import { quality } from "../view";
 import { RUNGS, TOP, createLadder } from "../game/ladder";
-import { count, createRecord, line, ms, summary } from "../game/record";
+import { BUCKETS, bucketOf, count, createRecord, line, ms, percentile, summary } from "../game/record";
 import { createRest, type Screen } from "../game/rest";
+
+/** The kinds of input a press is clocked by (order 92). */
+export type PressKind = "key" | "touch" | "pad";
 
 /**
  * The page's own guard (order 90, #199, ADR 0072), in this file to keep it out of the first script; `fell` in `main.ts` holds what
@@ -60,7 +66,10 @@ export const WORDS = {
     quality: (r: number, held: boolean) => `Quality ${r} of ${TOP}${held ? ", held by the address" : ", by itself"}`,
     moved: (from: number, to: number, at: string, p95: string) => `Quality ${from} to ${to} at ${at} (95 % under ${p95} ms)`,
     awake: (on: boolean | null) => `Screen kept awake in play: ${on === null ? "not offered" : on ? "yes" : "asked, not given"}`,
-    none: "No place played yet this visit."
+    none: "No place played yet this visit.",
+    press: "Press to the frame that draws it, ms: half under / 95 % under (presses)",
+    kinds: { key: "keys", touch: "touch", pad: "game pad" },
+    pressNot: "From the press's event to the start of that frame: not the screen's own delay after it, nor a touch screen's before the event."
   },
   nb: {
     open: "Slik gikk det",
@@ -78,7 +87,10 @@ export const WORDS = {
     quality: (r: number, held: boolean) => `Kvalitet ${r} av ${TOP}${held ? ", satt i adressen" : ", av seg selv"}`,
     moved: (from: number, to: number, at: string, p95: string) => `Kvalitet ${from} til ${to} på ${at} (95 % under ${p95} ms)`,
     awake: (on: boolean | null) => `Skjermen holdt våken i spill: ${on === null ? "ikke tilbudt" : on ? "ja" : "spurt, ikke gitt"}`,
-    none: "Ingen sted spilt ennå dette besøket."
+    none: "Ingen sted spilt ennå dette besøket.",
+    press: "Trykk til bildet som viser det, ms: halvparten under / 95 % under (trykk)",
+    kinds: { key: "taster", touch: "berøring", pad: "spillkontroll" },
+    pressNot: "Fra trykkets hendelse til starten på det bildet: ikke skjermens egen forsinkelse etter det, og ikke berøringsskjermens før hendelsen."
   }
 };
 
@@ -174,6 +186,8 @@ const anyHeld = (h: Readonly<Record<string, boolean>>) => {
 export function light(page: LightPage, win: Pick<Window, "addEventListener"> = window, nav: WakeNav & { clipboard?: Pick<Clipboard, "writeText"> } = navigator, doc: Document = document) {
   const w = WORDS[page.lang];
   const record = createRecord();
+  /** Press to draw (order 92): counts in the record's buckets, a kind of input each. */
+  const presses = { key: { h: new Uint32Array(BUCKETS), n: 0 }, touch: { h: new Uint32Array(BUCKETS), n: 0 }, pad: { h: new Uint32Array(BUCKETS), n: 0 } };
   const asked = page.params.get("quality");
   const held = asked !== null && /^[0-4]$/.test(asked);
   if (held) quality.rung = Number(asked);
@@ -230,6 +244,12 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
       for (const [, p] of record.places) out.push(line(p.name, summary(p.t), w.draw));
     }
     for (const m of ladder.moves) out.push(w.moved(m.from, m.to, m.place ?? "", ms(m.p95)));
+    const kinds = (Object.keys(presses) as PressKind[]).filter((k) => presses[k].n);
+    if (kinds.length) {
+      out.push(w.press);
+      for (const k of kinds) out.push(`${w.kinds[k]}: ${ms(percentile(presses[k].h, presses[k].n, 0.5))} / ${ms(percentile(presses[k].h, presses[k].n, 0.95))} (${presses[k].n})`);
+      out.push(w.pressNot);
+    }
     return out.join("\n");
   }
 
@@ -310,6 +330,12 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
     ladder,
     awake,
     report,
+    /** A press drawn (order 92): `ms` from its event to the frame that first drew the step that took it. Kept on the card, never sent. */
+    press(kind: PressKind, ms: number) {
+      if (!(ms >= 0 && ms < 2000)) return;
+      presses[kind].h[bucketOf(ms)]++;
+      presses[kind].n++;
+    },
     broken,
     /** The far layers' own time while it is held (rung 2 and under). */
     get farT() {
