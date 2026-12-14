@@ -16,7 +16,6 @@ V2	Pixel art & rendering craft	3	4	2.5	2.5	3	medium	3
 V4	Readability & visual hierarchy	3	4	2.5	2.5	3	medium	3
 V6	Animation & effects	3	4	3	2.5	3	low	3
 Q1	Vision, coherence & identity	2	4	2.5	2.5	2.5	medium	3
-I1	HUD, text & legibility	2	4	2.5	2.5	3	medium	2
 P4	Combat, enemies & bosses	2	4	3	2.5	3	medium	2
 S1	Core mechanics & systems	2	4	3	3	3	low	2
 S4	Pacing, novelty & volume across the game	2	4	3	3	3	low	2
@@ -27,6 +26,7 @@ V3	Colour, light & atmosphere	2	4	2.5	2.5	3	medium	2
 W2	World, setting & sense of place	2	4	3	3	3	medium	2
 P6	Camera & framing	3	4	3	2.5	3.5	medium	1.5
 Q2	Player experience	1	4	2.5	2.5	2.5	low	1.5
+I1	HUD, text & legibility	2	4	2.5	2.5	3.5	medium	1
 I2	Menus, screens & flow	2	4	3	2.5	3.5	medium	1
 T4	Robustness, bugs & QA	2	4	3	3	3.5	medium	1
 S7	Social & shared play	1	2	1		1	high	1
