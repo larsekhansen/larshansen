@@ -23,8 +23,17 @@ export const cardActions = (kind: CardKind): CardAction[] => (kind === "clear" ?
 /** Keys that never answer the card: moving the focus, and the modifiers alone. */
 const NOT_AN_ANSWER = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock"]);
 
+/** Whether a key answers at all: newly pressed, and not one that moves the focus or a modifier alone. */
+export const answers = (key: string, repeat: boolean) => !repeat && !NOT_AN_ANSWER.has(key);
+
 /** Whether a key takes him from the card to the map: on the card after a rune, any key newly pressed, once the card has been up a moment. */
-export const cardKey = (kind: CardKind | null, key: string, repeat: boolean, age: number) => kind === "clear" && !repeat && age >= CARD_GRACE && !NOT_AN_ANSWER.has(key);
+export const cardKey = (kind: CardKind | null, key: string, repeat: boolean, age: number) => kind === "clear" && age >= CARD_GRACE && answers(key, repeat);
+
+/**
+ * Whether a tap on the game takes him from the card to the map. Since order 92 only once the card has been up as long as a key waits
+ * (`CARD_GRACE`): a tap can cut the rune's flight short, and the tap after it, a moment later, must not go on through the card unread.
+ */
+export const cardTap = (kind: CardKind | null, age: number) => kind === "clear" && age >= CARD_GRACE;
 
 /** Whether the card after a rune goes by itself now, `age` steps after it came. */
 export const cardGoes = (kind: CardKind | null, age: number, reduced: boolean) => kind === "clear" && !reduced && age >= CARD_AUTO;

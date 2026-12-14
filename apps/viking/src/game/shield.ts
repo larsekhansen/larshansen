@@ -1,7 +1,7 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, mix, view } from "@larshansen/pixelkit/paint";
 import { INK, METAL, PALETTE, WHITE } from "@larshansen/pixelkit/palette";
-import type { Body } from "@larshansen/pixelkit/physics";
+import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Enemy, Shot } from "./enemies";
 import type { PlayIntent, ShieldRules, ShieldState } from "./play";
@@ -12,6 +12,12 @@ import type { PlayIntent, ShieldRules, ShieldState } from "./play";
 // a tenth of a second, and made as down is let go); he can turn, and then it comes up again the other way. Up, it stops what is thrown at its face (the thing falls, harmless)
 // and holds off an enemy or a boss that runs into it: pushed back a tile, and no harm to him. It does
 // not stop a fall, nor anything from above or below, nor anything from behind.
+//
+// Since order 92 (ADR 0074, ADR 0024 amended) the snappy body's stance is one he can leave (the body's `leave` and `swing`, so the classic
+// body's holds as above): a jump pressed while it comes up or is up drops it and he jumps in that step; a dash pressed drops it and he
+// dashes in that step, if the pole is his and the dash can go (otherwise the shield holds, as before); a turn while it is up brings it
+// round in 3 steps (`swing`), not a whole raise. It stops what it stops from the step it is up, as before; holding down alone does
+// exactly what it did, and down still held when he lands raises it again. Under `?debug`, `&leave=0` and `&swing=0` each take one off.
 //
 // These are the rules and the drawing, in a file of their own that the page fetches when he has the
 // shield or goes to a level that gives it: play.ts runs them through `Play.shield`.
@@ -35,8 +41,12 @@ const touches = (a: { x: number; y: number; w: number; h: number }, c: { x: numb
 /** Steps a jump pressed while the shield is up is kept: let go of down within them, and he jumps. */
 export const JUMP_KEPT = 6;
 
-/** One step of the shield, before his body moves: down on the ground raises it. The keys he is left with. */
-function step(s: ShieldState, b: Body, intent: PlayIntent): PlayIntent {
+/**
+ * One step of the shield, before his body moves: down on the ground raises it. The keys he is left with. `dash`: a dash is pressed and
+ * could go in this step (the pole his, not spent, rested).
+ */
+function step(s: ShieldState, b: Body, intent: PlayIntent, dash = false): PlayIntent {
+  const f = feelOf(b);
   if (!s.has || !intent.shield || !b.onGround) {
     // A jump pressed a moment before down was let go is not lost (order 17): he jumps now.
     const kept = s.raise > 0 && (s.jump ?? 0) > 0 && intent.jumpHeld && b.onGround;
@@ -44,13 +54,20 @@ function step(s: ShieldState, b: Body, intent: PlayIntent): PlayIntent {
     s.jump = 0;
     return kept ? { ...intent, jumpPressed: true } : intent;
   }
+  // The snappy body leaves the stance for a jump or a dash (order 92): dropped, and the press made in this step.
+  if (f.leave && (intent.jumpPressed || dash)) {
+    s.raise = 0;
+    s.jump = 0;
+    return intent;
+  }
   s.jump = intent.jumpPressed ? JUMP_KEPT : Math.max(0, (s.jump ?? 0) - 1);
   const turn = intent.left ? -1 : intent.right ? 1 : 0;
   if (s.raise === 0) s.facing = b.facing;
-  // A turn while it is up brings it round: up again the other way, from the start.
+  // A turn while it is up brings it round: up again the other way, from the start; with the snappy body (order 92) no further down than
+  // `swing` steps short of up.
   if (turn && turn !== s.facing) {
     s.facing = turn as 1 | -1;
-    s.raise = 0;
+    s.raise = f.swing ? Math.min(s.raise, RAISE - f.swing) : 0;
   }
   b.facing = s.facing;
   s.raise = Math.min(RAISE, s.raise + 1);

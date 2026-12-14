@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CARD_AUTO, CARD_GRACE, arriveAfterClear, cardActions, cardGoes, cardKey } from "./card";
+import { CARD_AUTO, CARD_GRACE, answers, arriveAfterClear, cardActions, cardGoes, cardKey, cardTap } from "./card";
 import { clearLevel, fresh, isOpen } from "./progress";
 import { BUILT, ORDER } from "../levels/index";
 import { kartMap, lineTwoOpen, stationX, GATE_COL } from "../levels/kart";
@@ -32,6 +32,16 @@ describe("the card after a rune", () => {
     expect(cardKey("clear", " ", false, CARD_GRACE - 1)).toBe(false);
     // Moving the focus, or a modifier alone, is not an answer either.
     for (const key of ["Tab", "Shift", "Control", "Alt", "Meta"]) expect(cardKey("clear", key, false, 100)).toBe(false);
+  });
+
+  test("a tap on the game waits as a key does (order 92): the tap after the one that cut the rune's flight short does not go through", () => {
+    expect(cardTap("clear", CARD_GRACE - 1)).toBe(false);
+    expect(cardTap("clear", CARD_GRACE)).toBe(true);
+    for (const kind of ["over", "failed", "paused", "broken", null] as const) expect(cardTap(kind, 100)).toBe(false);
+    // What answers is what answers the card: a new press of anything but the focus and the modifiers.
+    expect(answers(" ", false)).toBe(true);
+    expect(answers(" ", true)).toBe(false);
+    expect(answers("Shift", false)).toBe(false);
   });
 
   test("keys do not take him from a Game over card or a failed level's: there he chooses", () => {

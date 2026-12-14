@@ -98,22 +98,35 @@ export function doorNear<D extends Door>(doors: D[], x: number, y: number): D | 
 export const shakeX = (shake: number) => (shake ? (shake % 4 < 2 ? 1 : -1) : 0);
 
 /** Steps from the press to the scene being gone: drawn in (10), the door opens as he fades (20), then the dark (14). */
-export const WALK_IN_STEPS = 44;
+/**
+ * How a walk through a door is paced: drawn to its middle over `draw` steps (by `ease` of the way left each step), the door open while he
+ * fades into it over `open`, the screen dark over `dark`. The kit's own, the front page's and the maze's, is `WALK_IN`; a page may give its
+ * own (order 92: the viking page's is shorter).
+ */
+export interface DoorPace {
+  draw: number;
+  ease: number;
+  open: number;
+  dark: number;
+}
+export const WALK_IN: DoorPace = { draw: 10, ease: 0.35, open: 20, dark: 14 };
+export const WALK_IN_STEPS = WALK_IN.draw + WALK_IN.open + WALK_IN.dark;
 
 /**
  * Step `s` (from 1) of going through a door: he is drawn to its middle, the door opens while he
  * fades, then the screen goes dark. With reduced motion it is over at once. Moves the body and
  * opens the door; returns what to set on the scene, and whether he is through.
  */
-export function walkIn(b: Body, d: Door, s: number, quick: boolean): { alpha: number | null; fade: number | null; done: boolean } {
+export function walkIn(b: Body, d: Door, s: number, quick: boolean, pace: DoorPace = WALK_IN): { alpha: number | null; fade: number | null; done: boolean } {
+  const { draw, ease, open, dark } = pace;
   const cx = d.x + d.w / 2 - PLAYER.w / 2;
   let alpha: number | null = null;
   let fade: number | null = null;
-  if (!quick && s <= 10) b.x += (cx - b.x) * 0.35;
-  if (!quick && s > 10 && s <= 30) {
+  if (!quick && s <= draw) b.x += (cx - b.x) * ease;
+  if (!quick && s > draw && s <= draw + open) {
     d.open = true;
-    alpha = Math.max(0, 1 - (s - 10) / 20);
+    alpha = Math.max(0, 1 - (s - draw) / open);
   }
-  if (!quick && s > 30) fade = Math.min(1, (s - 30) / 14);
-  return { alpha, fade, done: quick || s >= WALK_IN_STEPS };
+  if (!quick && s > draw + open) fade = Math.min(1, (s - draw - open) / dark);
+  return { alpha, fade, done: quick || s >= draw + open + dark };
 }

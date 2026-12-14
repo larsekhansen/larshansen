@@ -84,8 +84,11 @@ export interface ShieldState {
  * shield or goes where it is given: play.ts runs them through `Play.shield`.
  */
 export interface ShieldRules {
-  /** Before his body moves: down on the ground raises it. The keys he is left with (no walking or jumping while it comes up or is up). */
-  step(s: ShieldState, b: Body, intent: PlayIntent): PlayIntent;
+  /**
+   * Before his body moves: down on the ground raises it. The keys he is left with (no walking or jumping while it comes up or is up; with
+   * the snappy body a jump, or a dash that could go (`dash`), leaves it, order 92).
+   */
+  step(s: ShieldState, b: Body, intent: PlayIntent, dash?: boolean): PlayIntent;
   /** A thrown thing that reaches its face from in front: stopped. */
   stops(s: ShieldState, b: Body, shot: Shot, box: Box): boolean;
   /** Something that runs into him from `fromX` (its box, when it has one; `from`, when it comes from above or below): held off. */
@@ -662,7 +665,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
   }
   // A dash pressed is kept whatever the shield makes of this step (order 78); the shield, up or coming up, still holds it off.
   const dashPressed = !!intent.dash;
-  if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent);
+  if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent, dashPressed && !!p.pole && !p.dash && !p.dashSpent && p.t - p.dashEnded >= DASH_REST);
 
   // The ski pole: a dash, level, the way he faces or steers, once each time he is off the ground.
   const { dash: DASH, move: MOVE, jump: JUMP } = feelOf(b);

@@ -82,6 +82,32 @@ describe("going through", () => {
     expect(seen.findIndex((w) => w.done)).toBe(WALK_IN_STEPS - 1);
   });
 
+  test("a page's own pace (order 92): the same walk in its own steps, and the kit's pace exactly as before", () => {
+    const pace = { draw: 6, ease: 0.5, open: 10, dark: 8 };
+    const [d] = buildDoors([{ id: "a", kind: "k", x: 10 * TILE, bottom: 160 }]);
+    const b = createBody(10 * TILE + 3, 160);
+    const seen: ReturnType<typeof walkIn>[] = [];
+    for (let s = 1; s <= 24; s++) seen.push(walkIn(b, d, s, false, pace));
+    expect(Math.abs(b.x - (d.x + d.w / 2 - PLAYER.w / 2))).toBeLessThan(0.1);
+    expect(seen[10].alpha).toBe(0.5);
+    expect(seen[15].alpha).toBe(0);
+    expect(seen[16].fade).toBe(1 / 8);
+    expect(seen.findIndex((w) => w.done)).toBe(23);
+    // The kit's own pace, given or not, step for step the same as it was written before (10, 0.35, 20, 14).
+    const [e] = buildDoors([{ id: "a", kind: "k", x: 10 * TILE, bottom: 160 }]);
+    const c = createBody(10 * TILE + 3, 160);
+    const old = createBody(10 * TILE + 3, 160);
+    const cx = e.x + e.w / 2 - PLAYER.w / 2;
+    expect(WALK_IN_STEPS).toBe(44);
+    for (let s = 1; s <= 44; s++) {
+      const w = walkIn(c, e, s, false);
+      if (s <= 10) old.x += (cx - old.x) * 0.35;
+      expect(c.x).toBe(old.x);
+      expect(w.alpha).toBe(s > 10 && s <= 30 ? Math.max(0, 1 - (s - 10) / 20) : null);
+      expect(w.fade).toBe(s > 30 ? Math.min(1, (s - 30) / 14) : null);
+    }
+  });
+
   test("with reduced motion it is over at once", () => {
     const [d] = buildDoors([{ id: "a", kind: "k", x: 0, bottom: 160 }]);
     expect(walkIn(createBody(8, 160), d, 1, true)).toEqual({ alpha: null, fade: null, done: true });

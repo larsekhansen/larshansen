@@ -53,7 +53,8 @@ import { boardWidth, doorBoard, drawOverlay, fontPx, platedRect, sx, sy, textCtx
 import { footOf } from "@larshansen/pixelkit/tilemap";
 import type { Maze } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
-import { arriveAfterClear, cardGoes, cardKey, type CardKind } from "./game/card";
+import { answers, arriveAfterClear, cardGoes, cardKey, cardTap, type CardKind } from "./game/card";
+import { ARRIVE_CUT, ARRIVE_STEPS, DOOR_FADE_IN, DOOR_WALK, FLIGHT_BEAT, FLIGHT_STEPS, ruleOn } from "./game/locks";
 import { createHalt, wirePause } from "./game/pause";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
@@ -258,6 +259,8 @@ function extraState() {
     arrive: null as { t: number; off: number | null; door: Door | null } | null,
     /** The rune flying from where he touched it to its slot in the header. */
     flight: null as { from: { x: number; y: number }; since: number } | null,
+    /** How fast the dark lifts off a scene, a step: after the mound a sixteenth; through a door (order 92) a tenth, his keys his own. */
+    fadeIn: 1 / 16,
     finished: false,
     /** Steps the dotted arc has been shown while he sits in a cannon. */
     lastEvents: null as Events | null,
@@ -279,10 +282,11 @@ const before = { x: 0, y: 0 };
 let shown!: Body;
 let scene!: Scene;
 
-const ARRIVE_STEPS = 70;
 const frozen = () => !!state.arrive && state.arrive.t < ARRIVE_STEPS;
+/** Order 92's cuts: a press ends the arrival, a key or a tap the rune's flight (`?debug&arrive=0`, `&flight=0` keep them whole). */
+const CUT_ARRIVAL = ruleOn(params, "arrive");
+const CUT_FLIGHT = ruleOn(params, "flight");
 const STILL = { left: false, right: false, jumpHeld: false, jumpPressed: false };
-const FLIGHT_STEPS = 50;
 const FEATHER_FALL = 100;
 /** The raven's feather's size (`@larshansen/maze/feather`, which goes with the maze: order 33), for where it falls onto him. */
 const [FEATHER_W, FEATHER_H] = [5, 9];
@@ -385,6 +389,9 @@ function openScene(id: string, at?: string) {
   const skies = skyControl(params.get("sky") ?? def.sky, now);
   scene = { def, play, doors, boards: [], signs, map: def.id === "kart", skies };
   Object.assign(state, sceneState<Door>({ name: def.name, landmark: def.landmark, from: 0 }, lang), extraState());
+  // Through a door (order 92): the place comes up out of the dark over 10 steps, his keys his own from the first.
+  if (throughDoor && !view.reduced) (state.fade = 1), (state.fadeIn = 1 / DOOR_FADE_IN);
+  throughDoor = false;
   if (scene.map) state.banner = { title: def.name, sub: (lineTwoOpen(progress) ? kartWords?.lineSubBoth : kartWords?.lineSub) ?? "", since: 0 };
   shown = { ...play.body };
   before.x = play.body.x;
@@ -1131,14 +1138,20 @@ finishMap.addEventListener("click", () => {
     return go("kart", scene.def.id);
   }
 });
-// The card after a rune: any key newly pressed, or a tap or click anywhere on the game, takes him to the map.
+// The card after a rune: any key newly pressed, or a tap or click anywhere on the game, takes him to the map. Before it, in the rune's
+// flight, the same cuts the flight short once its first beat is over (order 92): taken at the next step (`stepOnce`).
+let poked = false;
 window.addEventListener("keydown", (e) => {
   if (cardKey(state.card, e.key, e.repeat, state.steps - state.cardAt)) {
     e.preventDefault();
     outToMap();
-  }
+  } else if (state.flight && answers(e.key, e.repeat)) poked = true;
 });
-for (const el of [stage, pad]) el.addEventListener("pointerdown", () => state.card === "clear" && outToMap());
+for (const el of [stage, pad])
+  el.addEventListener("pointerdown", () => {
+    if (cardTap(state.card, state.steps - state.cardAt)) outToMap();
+    else if (state.flight) poked = true;
+  });
 
 // ---------------------------------------------------------------------------------------------
 // Rules on the page: doors, signs, sounds and sparks around the level's own rules.
@@ -1170,7 +1183,14 @@ function tryEnter(d: Door) {
   startThrough(state, scene.play.body, d);
   sfx.play("door");
   say(t.opening(d.sign));
+  // What the next place needs is asked for as he starts to walk (order 92), not when he is through: the mound's code, or a place's.
+  const href = d.href ?? "";
+  if (d.id === "maze") void Promise.all([import("@larshansen/maze/scene"), import("@larshansen/maze/i18n"), import("@larshansen/maze/rules")]).catch(() => undefined);
+  else if (href.startsWith("#")) needed(href.slice(1))?.catch(() => undefined);
 }
+/** Through a door at the page's own pace (order 92): the next scene comes up out of the dark, his keys his own (`?debug&door=0`: the kit's walk, no fade). */
+const QUICK_DOOR = ruleOn(params, "door");
+let throughDoor = false;
 
 function intoMaze() {
   // While the page loads the address's change replaces its entry in the history instead of adding one (order 36): then Back
@@ -1182,14 +1202,16 @@ function intoMaze() {
 /** Through a door: to another scene, into the mound, or out of the page. */
 function goThrough() {
   const d = state.door!;
-  if (!stepThrough(state, scene.play.body)) return;
+  if (!stepThrough(state, scene.play.body, QUICK_DOOR ? DOOR_WALK : undefined)) return;
   const href = d.href ?? "";
   if (d.id === "maze") {
     moundFrom = scene.map ? null : scene;
     intoMaze();
   }
-  else if (href.startsWith("#")) go(href.slice(1), scene.map ? undefined : scene.def.id);
-  else if (href) {
+  else if (href.startsWith("#")) {
+    throughDoor = QUICK_DOOR;
+    go(href.slice(1), scene.map ? undefined : scene.def.id);
+  } else if (href) {
     rememberDoor(LAST_DOOR, d.id);
     location.assign(href);
   }
@@ -1385,8 +1407,12 @@ function stepOnce() {
   }
   if (state.bubble && state.steps > state.bubble.until) state.bubble = null;
   if (state.feather && state.steps - state.feather.since > FEATHER_SHOWN) state.feather = null;
-  if (state.mode === "play" && state.fade > 0) state.fade = Math.max(0, state.fade - 1 / 16); // coming back from the mound
-  if (state.flight && state.steps - state.flight.since === Math.max(FLIGHT_STEPS, scene.def.flourish ?? 0) && cardResult) {
+  if (state.mode === "play" && state.fade > 0) state.fade = Math.max(0, state.fade - state.fadeIn); // back from the mound, or through a door
+  // The rune's flight ends, and the card comes: at its end, or (order 92) at a key, a tap or the jump once its first beat is over.
+  const flown = state.flight ? state.steps - state.flight.since : 0;
+  const cut = CUT_FLIGHT && flown >= FLIGHT_BEAT && (poked || input.pressed("jump") || input.pressed("enter"));
+  poked = false;
+  if (state.flight && (flown === Math.max(FLIGHT_STEPS, scene.def.flourish ?? 0) || cut) && cardResult) {
     state.flight = null;
     showCard(cardResult);
   }
@@ -1396,10 +1422,26 @@ function stepOnce() {
   stepEnd(state, scene.doors, input, scene.skies);
 }
 
-/** The moment of putting the outfit on: the helmet falls from above the view at step 30, the cape unrolls from step 45. */
+/**
+ * The moment of putting the outfit on: the helmet falls from above the view at step 30, the cape unrolls from step 45. Since order 92 a
+ * press of a move, the jump, up or the dash ends it in that step: the helmet and the cape put on at once, with a flourish (the helmet's
+ * landing, its dust and a glint), and the press taken as his first (`play` runs the same step).
+ */
 function stepArrival() {
   const a = state.arrive;
   if (!a) return;
+  if (CUT_ARRIVAL && ARRIVE_CUT.some((k) => input.pressed(k))) {
+    state.arrive = null;
+    state.alpha = 1;
+    if (a.door) a.door.open = false;
+    if (a.off !== 0) {
+      const b = scene.play.body;
+      sfx.play("land");
+      for (const dx of [-3, 3]) state.sparks.push({ x: b.x + PLAYER.w / 2 + dx, y: b.y + 2, vx: dx * 0.1, vy: -0.25, life: 18, color: DUST });
+      for (const dx of [-4, 0, 4]) state.sparks.push({ x: b.x + PLAYER.w / 2 + dx, y: b.y - 1, vx: dx * 0.05, vy: -0.6 - Math.abs(dx) * 0.05, life: 14, color: crowned() ? METAL.gold : WHITE });
+    }
+    return;
+  }
   a.t++;
   state.alpha = Math.min(1, a.t / 12);
   if (a.door) a.door.open = a.t < 16; // the door closes behind him

@@ -1,5 +1,5 @@
 import { PLAYER } from "./config";
-import { doorNear, walkIn, type AppLink, type Door } from "./doors";
+import { doorNear, walkIn, type AppLink, type Door, type DoorPace } from "./doors";
 import type { Harness } from "./harness";
 import type { Lang } from "./i18n";
 import type { Action, Input } from "./input";
@@ -308,11 +308,11 @@ export function startThrough<D extends Door>(state: SceneState<D>, body: Body, d
   body.vx = 0;
 }
 
-/** He walks into `state.door` and the scene fades. True on the step he is through. */
-export function stepThrough<D extends Door>(state: SceneState<D>, b: Body): boolean {
+/** He walks into `state.door` and the scene fades, at the kit's pace or the page's own (`pace`, order 92). True on the step he is through. */
+export function stepThrough<D extends Door>(state: SceneState<D>, b: Body, pace?: DoorPace): boolean {
   const s = ++state.modeSteps;
   if (s <= 0) return false; // a moment before he goes, when the scene asked for one
-  const w = walkIn(b, state.door!, s, view.reduced);
+  const w = walkIn(b, state.door!, s, view.reduced, pace);
   if (w.alpha !== null) state.alpha = w.alpha;
   if (w.fade !== null) state.fade = w.fade;
   if (!w.done) return false;

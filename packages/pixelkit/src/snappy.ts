@@ -21,6 +21,11 @@ const RUN = MOVE.run * K;
 const CORNER = 4;
 const LEDGE = 3;
 const APEX = { below: (40 / 900) * 60 * JUMP.gravityUp * K * K, gravity: 0.5 };
+// Order 92 (ADR 0074): the viking page's shield, a stance he can leave. LEAVE: a jump or a dash pressed while it comes up or is up drops
+// it and is made at once (Silksong's needle and Hollow Knight's focus: nothing that holds him swallows a jump). SWING: turned while it is
+// up, it comes round in 3 steps, half a raise from nothing (6).
+const LEAVE = true;
+const SWING = 3;
 
 /** The snappy body: the classic one with time run K times faster and his keys answered at once. */
 export const SNAPPY: Feel = {
@@ -33,11 +38,16 @@ export const SNAPPY: Feel = {
   ledge: LEDGE,
   apex: APEX,
   clock: K,
+  leave: LEAVE,
+  swing: SWING,
   assist: ASSIST
 };
 
-/** Order 89's rules, each one off by its name (`?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0`): with all four off, the snappy body as it was before. */
-export const RULES = ["corner", "ledge", "apex", "clock"] as const;
+/**
+ * Order 89's rules and order 92's, each one off by its name (`?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0`, `&leave=0`, `&swing=0`):
+ * with all six off, the snappy body as it was before order 89.
+ */
+export const RULES = ["corner", "ledge", "apex", "clock", "leave", "swing"] as const;
 export const without = (f: Feel, off: readonly string[]): Feel => Object.fromEntries(Object.entries(f).filter(([k]) => !off.includes(k))) as unknown as Feel;
 
 /** The bodies by name, for an address, a stored choice or a tool. */
