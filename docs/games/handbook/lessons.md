@@ -1102,6 +1102,20 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   covered it. Drawn after all the hills, the water covers it again. *When columns are joined into one fill, keep the order down each
   column; and a change meant to keep every pixel is checked by the pictures, not by a test of what it draws.*
 
+- **A word set larger moves things elsewhere** (order 91): the game's own letters made a bubble's capitals 11.67 CSS px where they had
+  been 8.75, and a sign's board wider. The suite found what the pictures did not: on a small phone on its side the serpent's three lines
+  stood under a button (a plate a row shorter mended it) and three birds rested under a board's edge (named). *A change to how large
+  words are is a change to every fit that measures them: run the whole suite and read every failure before judging the pictures.*
+- **A mask image loads; an inline SVG draws** (order 91): the page's words in the letters were first a CSS mask of an SVG data URL, and
+  the broken card's title and button were blank in its picture: the mask's image had not been decoded when the picture was taken. The
+  clock, changing ten times a second, would have blinked. Drawn as an inline SVG in the element, a word is there with the layout. *A
+  picture that must be there the frame its text changes is DOM, not a URL to load.*
+- **The pictures are CSS pixels** (order 91): `tools/shots.ts` takes a phone at 3 as 390 x 844, a device pixel a third of a picture's
+  pixel, so a glyph pixel of 5 device pixels is 1.67 picture pixels, softened. They show size at arm's length, not crispness; whole
+  device pixels are held by the code (`paint` at whole cells, `blit` at rounded device pixels) and its tests. And a level's picture
+  under `?debug&level=X&x=N` needs `&steps=` too, or the harness never says it has drawn and the picture is of the empty page.
+- **A redirect after a `cd` in a subshell writes where it went** (order 91): `(cd apps/viking && bun test > suite.txt)` left the log in
+  the repo. *Give a log's path in full.*
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

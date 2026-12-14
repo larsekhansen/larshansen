@@ -101,6 +101,8 @@ Every scene follows these. A reviewer rejects work that breaks them.
 
 **Words**
 - System font, drawn on the sharp text canvas. Weights 600 for signs, 700 for banners.
+  On the viking page since order 91, superseded by [ADR 0073](../adr/0073-the-games-own-letters.md): its own pixel
+  letters, drawn in code; the front page and the maze's own page keep the system font.
 - Sign boards on posts, speech bubbles, the district banner, and the cream header bar are the only
   text furniture. The viking game's dark glass HUD and the maze's display fonts go.
 - Every string exists in Norwegian (nb) and English, chosen by browser language as on the front

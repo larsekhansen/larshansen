@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 91 is chosen from the aspect map's ranking after order 90 (`../aspects/README.md`).
+Order 91, the game's own letters (`../orders/91-the-games-own-letters.md`, ADR 0073), built on the branch `letters` and handed back
+for review: the typeface, every word in the world in it, the bar's numbers, the cards' titles and buttons and the pad's words; the
+cards' paragraphs stay in the system font; `?type=system` as before. Not pushed; the lead reviews, pushes and opens the pull request.
 
 ## Next
 

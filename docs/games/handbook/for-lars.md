@@ -335,6 +335,43 @@ https://larshansen.dev/viking/?debug&level=nordmarka&quality=0
    a second on the pause. Does anything look
    stuck when you touch it again?
 
+## The game's own letters (91)
+
+Every word in the game is now in its own
+pixel letters, drawn for it (ADR 0073): the
+signs and their bubbles, the place's name,
+the bosses' plates and shouts, Loki's talk,
+the bar's numbers, the cards' titles and
+buttons, the pad's words. Only you can say
+whether they read at arm's length, and
+whether they look like Vikingfjorden.
+
+1. The quay at its start, then by the
+   Opera's sign (the bubble, the board, the
+   name on its plate). Read the bubble with
+   the phone at arm's length. Too small, too
+   thin, too spaced? (undo 91: the letter
+   line in main.ts's typed)
+https://larshansen.dev/viking/?debug&told&level=langkaia&steps=40#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=340&steps=10#langkaia
+2. The same two as before, in the system
+   font, to compare:
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=340&steps=10&type=system#langkaia
+3. The letters themselves: Æ Ø Å, æ ø å,
+   the troll's plate and its shout, Loki.
+   Does any letter look wrong to you, or
+   foreign? Which?
+https://larshansen.dev/viking/?debug&told&pole&level=nordmarka&auto&steps=1743&say=hit1#nordmarka
+https://larshansen.dev/viking/?debug&level=encore&say=wake&steps=1
+4. The bar's clock and counts while you play,
+   then the bar's pause button and its card:
+   do the numbers read at a glance? (They are
+   a step larger than the letters elsewhere.)
+https://larshansen.dev/viking/?debug&told&level=langkaia#langkaia
+5. The card paragraphs stay in the phone's
+   own font (they wrap and are copied). Right,
+   or should they be in the letters too?
+
 ## The page
 
 One page, for the game in your hand. Open
