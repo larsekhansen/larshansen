@@ -27,9 +27,9 @@ Four rules, each a field of the kit's `Feel` (`packages/pixelkit/src/config.ts`)
 the bit.
 
 1. **Corner** (`corner: 4`, px). Rising into a ceiling with only the outer 4 px or less of his head under it, he is slid sideways clear of
-   it and the rise goes on (`moveY` in `physics.ts`); only while rising, only into room that is free. A one-way ledge overhead is no
+   it and the rise goes on (`moveY` in `physics.ts`, `slide` in `assist.ts`); only while rising, only into room that is free. A one-way ledge overhead is no
    ceiling, as before. A dash whose front clips a corner at his feet by 4 px or less (a step, a ledge, solid or one-way from the side) is
-   lifted onto it, and at his head by 4 px or less (a lintel) dropped under it; the dash goes on (`round` in `physics.ts`).
+   lifted onto it, and at his head by 4 px or less (a lintel) dropped under it; the dash goes on (`round` in `assist.ts`).
 2. **Ledge** (`ledge: 3`, px). Falling past a ledge he moves toward, his feet 3 px or less under its top, he is put on it.
 3. **Apex** (`apex: { below: 1.083, gravity: 0.5 }`). With the jump held and his speed up or down under 1.083 px a step, gravity is
    halved. 1.083 is Celeste's window (40 px/s at 900 px/s², a time of 2.7 steps of its gravity) in the snappy body's rising gravity
@@ -42,7 +42,7 @@ the bit.
 
 Bounds on all four: the corner and ledge rules never lift him higher than his feet have been since he left the ground (`Body.peak`):
 so a ledge out of a jump's reach stays out of it, with the pole's dash too (three tiles up: `arc.test.ts`); never into a solid tile, out
-of the world, or into anything that hurts (`World.hurts`: the viking game's map tells it its hazards, live or resting). Where the world
+of the world, or into anything that hurts (`World.hazards`: the viking game's map carries its hazards' boxes, live or resting). Where the world
 holds his speed in px a step (a jump on ground with no grip, the inrun's lip, the sledge), the flight stays on the world's clock
 (`thrown` is `true`), as 0059 has it: scaled, Korketrekkeren's gap from the sledge and the inrun's flight to the rune would change.
 
@@ -57,11 +57,21 @@ The review's tools take `OFF=corner,ledge,apex,clock` (or `OFF=all`) the same wa
 
 ## Consequences
 
+- The two lifts' code is the kit's `assist.ts`, carried by `SNAPPY` (`assist`) and built into the feel file with `snappy.ts`: in
+  `physics.ts` it put the viking page's first script at 59,371 bytes gzipped, over the 59,100 the order allowed; now 59,072. The level's
+  hazards reach the rules as boxes (`World.hazards`).
+- Every body, the classic one too, is made with `peak` (`createBody`): written first at a step, it slowed the reach search by 45 %
+  across the levels in one process. It is `undefined` until a body with a `corner` or `ledge` rule leaves the ground; the classic body
+  never reads it.
+- A throw with speed across is leaned on by his keys K² times as hard a step on his clock (`launch.steer`), so a flight leaned on lands
+  where it did; at its old size the lean came to 0.64 of itself over the shorter flight.
 - The snappy body's run files are a new reference (`o89/levels.md`); the classic body's are order 70's, byte for byte, and the maze's
   runs and ghosts as they were.
-- Two snappy routes changed, each for a reason in its file: Vigelandsparken's jump onto the plinth aims a tile shorter (the hang carried
-  him onto the plinth statue's head) and Rådhuset's waits a third of a second on the square before its pigeon (the stomp came after the
-  route's 30 steps of holding the jump, so the camera lurched and a gull wound up out of view). The feather's way to Rådhuset's bracteate
+- Three snappy routes changed, each for a reason in its file: Vigelandsparken's jump onto the plinth aims a tile shorter (the hang carried
+  him onto the plinth statue's head); Rådhuset's waits a third of a second on the square before its pigeon (the stomp came after the
+  route's 30 steps of holding the jump, so the camera lurched and a gull wound up out of view); Akershus, a snappy route of its own now,
+  lets go of the jump at the top of the leap under the first crow (held, the hang carried the sloppy player into its swoop, 17 hits in
+  60 runs against 8) and walks straight into the cannon over the ditch (a walk's hop came down in its mouth and steered against the shot). The feather's way to Rådhuset's bracteate
   lets go of the way 30 steps into the jump. No rule was changed to fit a route.
 - What the world throws at speed comes sooner: Akershus's brazier after the cannon is in view 50 steps before it is within a tile of him
   on the narrowest upright phones (58 before; ADR 0008 asks 60; it was a known exception and stays one, `SHORT` in `game/frame.test.ts`).

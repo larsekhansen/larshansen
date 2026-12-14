@@ -101,7 +101,12 @@ ones do not fit it (`SNAPPY_OWN` in `levels/routes.ts`), and `FEEL=snappy ROUTES
 seventeen files, the measure of the levels with the snappy body (`apps/viking/tools/review/o72/levels.md` has their md5 sums; the ten
 levels and the encore that share a route are order 71's snappy files byte for byte). `FEEL=snappy` alone stays order 71's reference for
 "the body did not change". `~/.cache/claude-scratch-larshansen/o72/bin/runs.sh <tag> <checkout> [classic|snappy] [snappy]` takes any of
-the three. A change to the kit's physics, `play.ts`, `bot.ts`, a route or a level must say which of the three sets it changes.
+the three. A change to the kit's physics, `play.ts`, `bot.ts`, a route or a level must say which of the three sets it changes. Since
+order 89 (ADR 0071) the snappy body has four rules more, and both snappy sets have new md5 sums, the reference now:
+`apps/viking/tools/review/o89/levels.md`. `OFF=all` before the command (or `OFF=corner,apex` for some) plays the snappy body without
+them: with `FEEL=snappy OFF=all` the seventeen files are order 71's, byte for byte, which is the check that the body before them did not
+change. The classic set is order 70's still. Order 89's `runs.sh` (`~/.cache/claude-scratch-larshansen/o89/bin/`) also counts where each
+rule fires (`FIRE=1`, in a copy patched by `patch.py`).
 
 Then **look at the pictures** (Read the PNGs): a frame sheet or two, one place per changed
 thing at 390 x 844, anything the hand-back calls a doubt. Things found only by looking, on

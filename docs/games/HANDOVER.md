@@ -2435,17 +2435,24 @@ as they were, to the bit. What to know:
   `corner` 4 px (a rising head, or a dash, that clips a corner goes round it), `ledge` 3 px (falling past a ledge a pixel or two short,
   onto it), `apex` (half gravity while the jump is held and his speed is under 1.083 px a step: Celeste's window in the snappy body's
   gravity), `clock` 1.25 (what the world throws him into flies on his own clock, the same arc in space). Read in `physics.ts`: `moveY`,
-  `round`, `clear`, `stepBody`, `dashStep`, `launch`, `bounce`. A new body that leaves them off gets none of them.
+  `stepBody`, `dashStep`, `launch`, `bounce`; the two lifts' code (`round`, `slide`, `clear`) is the kit's `assist.ts`, which `SNAPPY`
+  carries (`assist`) so that it goes with the feel file and not the first script (it put the first script 270 bytes over the order's
+  59,100; `vite.config.ts` puts `assist.ts` with `snappy.ts`). A new body that leaves the four off gets none of them.
 - **Never higher than he went, never into harm**: `Body.peak` (his feet's highest since he left the ground) bounds the corner and ledge
-  lifts, so a ledge out of a jump's reach (three tiles up) stays out of it with the pole's dash too; `World.hurts` (the viking map answers
-  it from the level's hazards; the reach search's world too) keeps the rules from moving him into a hazard. A new kind of thing that
+  lifts, so a ledge out of a jump's reach (three tiles up) stays out of it with the pole's dash too; `World.hazards` (the viking map carries
+  the level's hazards, boxes in px; the reach search's world too) keeps the rules from moving him into a hazard. A new kind of thing that
   hurts and is not in `def.hazards` is not seen by the rules (enemies are not: the rules move him 4 px at most).
 - **Flights on the world's clock**: where the world holds his speed in px a step (no grip, the inrun's lip, the sledge) `thrown` is
-  `true` and the flight is the classic body's, as 0059 has it; everything else the world throws is `"own"`, on his clock.
+  `true` and the flight is the classic body's, as 0059 has it; everything else the world throws is `"own"`, on his clock, and his keys
+  lean on a throw with speed across K² times as hard a step (`launch.steer`), so a flight leaned on lands where it did.
 - **Switches**: `?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0` (all four: the snappy body before order 89, byte for byte);
   `OFF=...` (or `OFF=all`) for the review's tools (`tools/review/common.ts`).
 - **The snappy run files moved**: their new md5 sums are in `o89/levels.md` (the reference now); `FEEL=snappy OFF=all` gives order 71's
-  back, byte for byte. Two snappy routes changed (Vigelandsparken's plinth, Rådhuset's square), each with its reason in its file.
+  back, byte for byte. Three snappy routes changed (Vigelandsparken's plinth, Rådhuset's square, and Akershus, its own route now: the
+  leap under the first crow and the cannon over the ditch), each with its reason in its file; `leap` in `game/bot.ts` takes a `hold`.
+- **Speed**: every body is made with `peak` (`createBody`, `peak: undefined`), not given it at its first step: added later, it gave the
+  engine more shapes of body and the reach search ran 45 % slower over all the levels in one process (the suite +26 to +30 s). A new
+  field on `Body` that a step writes belongs in `createBody` too (`handbook/lessons.md`).
 - **Undo**: delete the field from `SNAPPY` (one line each).
 - **Open**: whether the top hangs enough or too much, whether anything feels like the game cheating for him, and whether a stomp's
   bounce now feels like his own jump, need Lars's hands (`handbook/for-lars.md`, "The arc in the hand").
