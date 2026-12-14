@@ -115,6 +115,8 @@ export interface LightPage {
   moving(): boolean;
   shown(): { x: number; y: number };
   wake(): void;
+  /** The touch pad (order 92: a touch on it is a press clocked to the frame that draws it). */
+  pad?: Pick<HTMLElement, "addEventListener">;
 }
 
 interface Sentinel {
@@ -188,6 +190,11 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
   const record = createRecord();
   /** Press to draw (order 92): counts in the record's buckets, a kind of input each. */
   const presses = { key: { h: new Uint32Array(BUCKETS), n: 0 }, touch: { h: new Uint32Array(BUCKETS), n: 0 }, pad: { h: new Uint32Array(BUCKETS), n: 0 } };
+  /** The first press since the last step, and its event's time; then, taken by a step, the press the next frame draws. */
+  let pending: { kind: PressKind; t: number } | null = null;
+  let taken: { kind: PressKind; t: number } | null = null;
+  win.addEventListener("keydown", (e) => e && !(e as KeyboardEvent).repeat && (pending ??= { kind: "key", t: e.timeStamp }), true);
+  page.pad?.addEventListener("pointerdown", (e) => e && (pending ??= { kind: "touch", t: e.timeStamp }), true);
   const asked = page.params.get("quality");
   const held = asked !== null && /^[0-4]$/.test(asked);
   if (held) quality.rung = Number(asked);
@@ -335,6 +342,20 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
       if (!(ms >= 0 && ms < 2000)) return;
       presses[kind].h[bucketOf(ms)]++;
       presses[kind].n++;
+    },
+    /**
+     * A step is over. If it `took` a press of his, the key's or the touch's since the last step (or else a game pad's, at the time it last
+     * changed) is clocked to the next frame drawn; a press it did not take is not clocked.
+     */
+    stepped(took: boolean) {
+      if (took && !pending) for (const g of globalThis.navigator?.getGamepads?.() ?? []) if (g?.connected) (pending = { kind: "pad", t: g.timestamp });
+      if (took) taken = pending;
+      pending = null;
+    },
+    /** A frame drawn at `now` (its animation frame's time; none when stepped by hand, and nothing clocked): the press taken since the last frame, clocked to it. */
+    drew(now: number) {
+      if (taken) this.press(taken.kind, now - taken.t);
+      taken = null;
     },
     broken,
     /** The far layers' own time while it is held (rung 2 and under). */

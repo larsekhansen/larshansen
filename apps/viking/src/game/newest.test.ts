@@ -120,8 +120,9 @@ describe("at 60, 90 and 120 frames a second", () => {
 describe("the page", () => {
   const main = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
   test("draws the lead after the camera has its blend, not on a carrier, not while held, and `?debug&lead=0` turns it off", () => {
-    expect(main).toMatch(/camera\(held \? [^\n]+\n[^\n]*\n[^\n]*\n\s+if \(LEAD && !held && !ridden && state\.mode === "play"\) Object\.assign\(shown, drawnAt\(p\.body, before, a, state\.steps - tookAt, p\.map\)\);/);
-    expect(main).toMatch(/const LEAD = ruleOn\(params, "lead"\);/);
+    expect(main).toMatch(/camera\(held \? [^\n]+\n[^\n]*\n[^\n]*\n\s+if \(ON\.lead && feelFile && !held && !ridden && state\.mode === "play"\) Object\.assign\(shown, feelFile\.drawnAt\(p\.body, before, a, state\.steps - tookAt, p\.map\)\);/);
+    const debug = readFileSync(new URL("../debug.ts", import.meta.url), "utf8");
+    expect(debug).toMatch(/for \(const r of Object\.keys\(ON\) as \(keyof typeof ON\)\[\]\) if \(params\.get\(r\) === "0"\) ON\[r\] = false;\n  const h = kitHarness\(params\);/);
   });
   test("a still picture is the newest step, unblended and unled, as before", () => {
     expect(main).toMatch(/function still\(\) \{\n\s+if \(mode !== "scene" \|\| !scene\) return;\n\s+Object\.assign\(shown, scene\.play\.body\);/);

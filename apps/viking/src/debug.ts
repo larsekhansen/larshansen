@@ -12,6 +12,7 @@ import { browserLang } from "@larshansen/pixelkit/i18n";
 import { readHarness as kitHarness, type Harness } from "@larshansen/pixelkit/harness";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { quality } from "./view";
+import { ON } from "./game/locks";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 export { pretendSafe } from "@larshansen/pixelkit/safe";
 
@@ -24,6 +25,8 @@ export function readHarness(params: URLSearchParams): Harness | null {
   // takes it from `render/light.ts`, which comes as the page starts).
   const q = params.get("quality");
   if (q && /^[0-4]$/.test(q)) quality.rung = Number(q);
+  // Order 92's rules on the page, off one by one (`&arrive=0`, `&flight=0`, `&door=0`, `&lead=0`).
+  for (const r of Object.keys(ON) as (keyof typeof ON)[]) if (params.get(r) === "0") ON[r] = false;
   const h = kitHarness(params);
   if (!h) return h;
   const run = h.run;
