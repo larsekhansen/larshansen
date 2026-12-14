@@ -167,8 +167,8 @@ https://larshansen.dev/viking/?debug&level=akerselva
 3. By day he has a thin pale rim upright. Does he
    read better on the crowd? The first is without
    it, the second with it:
-https://larshansen.dev/viking/?debug&level=slottet&x=1760&rim=none
-https://larshansen.dev/viking/?debug&level=slottet&x=1760
+https://larshansen.dev/viking/?debug&level=slottet&x=1620&rim=none
+https://larshansen.dev/viking/?debug&level=slottet&x=1620
 4. The encore: half the glitter, none near the
    stage floor. Is he found on the stage now?
 https://larshansen.dev/viking/?debug&level=encore&x=230&sky=day
