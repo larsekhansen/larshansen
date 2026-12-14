@@ -60,7 +60,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 import { createMoments, threatNear, type Pose } from "../alive/moments";
 import { createZone, frameArena } from "../alive/arena";
-import type { PadSides } from "../view";
+import { quality, type PadSides } from "../view";
 import { arrowFor, createLead, leadOf, threats } from "../alive/lead";
 import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
@@ -497,7 +497,8 @@ const stood = { key: "", at: -1 };
 const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
 
 /** A level's moving air (order 86, `alive/air.ts`): its own, Langkaia's from here (the first script's level, ADR 0053). */
-const airIn = (def: LevelDef): Air | undefined => def.art.air ?? (def.id === "langkaia" ? LANGKAIA_AIR : undefined);
+/** The air of a place; none on the quality ladder's rung 3 and under (order 90, ADR 0072). */
+const airIn = (def: LevelDef): Air | undefined => (quality.rung < 4 ? undefined : (def.art.air ?? (def.id === "langkaia" ? LANGKAIA_AIR : undefined)));
 
 export function createFeel(host: Host) {
   const voice = (name: VoiceName) => host.sfx.voice(VOICES[name], VARIED.has(name));

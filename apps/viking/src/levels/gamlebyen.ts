@@ -887,15 +887,17 @@ function lastLongship(t: number) {
     const k = Math.max(0, Math.min(1, (x - 264 * TILE) / (4 * TILE)));
     return Math.round(g + 2 - (g + 2 - deck) * k * k * (3 - 2 * k));
   };
-  for (let x = x0; x < x1; x++) {
+  // Its colours mixed once, and only the columns on the screen (order 90, #248: two mixes and seven rectangles a column, the whole hull).
+  const [rim, seam] = [mix(G.hull, WHITE, 0.25), mix(G.hull, INK, 0.4)];
+  for (let x = Math.max(x0, view.camX - 1), end = Math.min(x1, view.camX + view.w); x < end; x++) {
     const top = sheer(x) + bob;
     // The hull's run in from the stern end, rounded under the water.
     const bottom = keel - Math.round(Math.max(0, 1 - (x - x0) / 24) * 10);
     R(x, top, 1, bottom - top, G.hull);
-    R(x, top, 1, 1, mix(G.hull, WHITE, 0.25));
+    R(x, top, 1, 1, rim);
     for (let k = 1; k < 6; k++) {
       const y = top + Math.round(((bottom - top) * k) / 6);
-      R(x, y, 1, 1, mix(G.hull, INK, 0.4));
+      R(x, y, 1, 1, seam);
     }
   }
   // Its shields along the side, overlapping, red and cream, under the sheer.

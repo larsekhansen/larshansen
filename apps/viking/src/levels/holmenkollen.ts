@@ -650,9 +650,11 @@ function jump(v: View) {
     for (let x = JUDGES_X + 1; x < JUDGES_X + 29; x += 6) light(x, jy - 65, Math.min(5, JUDGES_X + 29 - x), 7);
   }
   // The landing hill and the rise at the end of the outrun: packed snow along the slope.
+  // Only the columns on the screen (order 90, #248: the whole slope's 1,600 rectangles were drawn every frame, most off it).
   for (const ramp of [DOWN, HILL, RISE]) {
     const xs = ramp.points.map((p) => p[0]);
-    for (let x = Math.min(...xs); x < Math.max(...xs); x++) {
+    const [x0, end] = [Math.min(...xs), Math.min(Math.max(...xs), view.camX + view.w)];
+    for (let x = x0 + Math.max(0, Math.ceil(view.camX - 1 - x0)); x < end; x++) {
       const y = Math.round(rampHeight([ramp], x) ?? 0);
       R(x, y, 1, 3, WHITE);
       R(x, y + 3, 1, 1, SNOW.shade);
@@ -839,9 +841,15 @@ function snowCannon(l: Launcher, t: number, loadedAt: number, firedAt: number) {
  */
 const sink = (s: number, k: number) => s + view.camY - k * (view.camY - 20 * TILE);
 
+const WATER_FAR = mix(P.water, LAND.farHills, 0.3);
+
 /** The far city, seen from up here: hills beyond the fjord, the water, the town along its shore. */
 function farCity() {
   const horizon = sink(100, 0.25);
+  // The water under the hills, the same down every column: one rectangle, its colour mixed once (order 90, #248; nothing else in a
+  // column was drawn under it, and what goes over it, the foam and the town, still does).
+  box(0, horizon - 20, view.w, 260, WATER_FAR);
+  const foam = mix(P.foam, LAND.farHills, 0.3);
   for (let x = 0; x < view.w; x++) {
     const wx = layerWorldX(x, 0.12);
     // In the layer's own pixels, so blocks keep their width however far away they are.
@@ -849,8 +857,7 @@ function farCity() {
     const hills = 20 + 8 * Math.sin(wx * 0.004 + 1) + 4 * Math.sin(wx * 0.017);
     column(x, horizon - hills - 20, horizon - 20, LAND.farHills);
     if (hills > 24) column(x, horizon - hills - 20, horizon - hills - 18, SNOW.far);
-    column(x, horizon - 20, horizon + 240, mix(P.water, LAND.farHills, 0.3));
-    if ((lx * 7) % 23 === 0) column(x, horizon - 12 + (lx % 3), horizon - 11 + (lx % 3), mix(P.foam, LAND.farHills, 0.3));
+    if ((lx * 7) % 23 === 0) column(x, horizon - 12 + (lx % 3), horizon - 11 + (lx % 3), foam);
     // The town: blocks five to eight pixels wide in two rows, a dark gap between each.
     for (const [row, w] of [
       [0, 6],

@@ -28,3 +28,9 @@ export function padSides(rects: readonly { x: number; w: number }[], cssW: numbe
   }
   return { left: Math.ceil(left) + 2, right: Math.ceil(right) + 2 };
 }
+
+/**
+ * The quality ladder's rung (order 90, ADR 0072, `game/ladder.ts`): 4, the game as drawn; each rung below drops one more of the
+ * least-noticed things (`RUNGS`). Set by `?quality=0..4` or by the ladder in `render/light.ts`; read where each thing is drawn.
+ */
+export const quality = { rung: 4 };

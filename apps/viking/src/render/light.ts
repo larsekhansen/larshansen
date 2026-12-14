@@ -1,0 +1,319 @@
+// Light on the phone (order 90, ADR 0072): the game measures itself where it runs and says the numbers plainly, rests where nothing
+// moves, keeps the screen awake while a level is played, and steps its drawing down a rung at a time on a phone that cannot keep up.
+// A file of its own, fetched as the page starts and never waited for: until it comes the page draws every frame at full quality, as
+// before order 90. Nothing here is sent anywhere (ADR 0014): the numbers are read on the screen (`?perf`) and on the pause's card, and
+// copied by a press.
+//
+// - The record (`game/record.ts`): every frame of every place played this visit, the time between frames unclamped (#206) and the
+//   page's own drawing; not the frames after a rest, nor the first after the page was hidden.
+// - `?perf` (no `?debug` needed; on a running page under `?debug` too, as order 78's readout was): the record of the place in a corner,
+//   twice a second. On a stepped page it shows the frames `&live=N` gives it (#214).
+// - "How it ran", a button on the pause's card: the record of each place, the screen, the quality and the browser, as plain text, and
+//   one press that copies it (the Clipboard API; where that is refused, the text is selected for a long press to copy).
+// - The rest (`game/rest.ts`) and what wakes it: every input, a resize, the page shown or hidden, the sound (a press), the language;
+//   `main.ts` wakes it as each file arrives.
+// - The screen kept awake (Screen Wake Lock) while a level is played, let go on the pause, the map, a card and a hidden page; where a
+//   browser has none or refuses, nothing happens.
+// - The ladder (`game/ladder.ts`), on the frames of a level being played after its first second; `?quality=0..4` holds a rung instead.
+
+import { view } from "@larshansen/pixelkit/paint";
+import { quality } from "../view";
+import { RUNGS, TOP, createLadder } from "../game/ladder";
+import { count, createRecord, line, ms, summary } from "../game/record";
+import { createRest, type Screen } from "../game/rest";
+
+export const WORDS = {
+  en: {
+    open: "How it ran",
+    title: "How it ran",
+    line: "On this phone, this visit. Nothing is sent anywhere: copy it and paste it where you like.",
+    copy: "Copy",
+    copied: "Copied",
+    select: "Selected: copy it",
+    back: "Back",
+    head: "Place: frames · ms between frames, half under / 95 % under / 99 % under / worst · share over 20 ms / over 33 ms · the game's drawing, ms",
+    draw: "draw",
+    upright: "upright",
+    side: "on its side",
+    screen: (w: number, h: number, r: number, way: string, vw: number, vh: number) => `Screen ${w} x ${h} CSS px at ${r}, ${way} · the picture ${vw} x ${vh} art px`,
+    quality: (r: number, held: boolean) => `Quality ${r} of ${TOP}${held ? ", held by the address" : ", by itself"}`,
+    moved: (from: number, to: number, at: string, p95: string) => `Quality ${from} to ${to} at ${at} (95 % under ${p95} ms)`,
+    awake: (on: boolean | null) => `Screen kept awake in play: ${on === null ? "not offered" : on ? "yes" : "asked, not given"}`,
+    none: "No place played yet this visit."
+  },
+  nb: {
+    open: "Slik gikk det",
+    title: "Slik gikk det",
+    line: "På denne telefonen, dette besøket. Ingenting sendes noe sted: kopier det og lim det inn der du vil.",
+    copy: "Kopier",
+    copied: "Kopiert",
+    select: "Merket: kopier det",
+    back: "Tilbake",
+    head: "Sted: bilder · ms mellom bildene, halvparten under / 95 % under / 99 % under / verst · andel over 20 ms / over 33 ms · spillets tegning, ms",
+    draw: "tegning",
+    upright: "på høykant",
+    side: "på siden",
+    screen: (w: number, h: number, r: number, way: string, vw: number, vh: number) => `Skjerm ${w} x ${h} CSS-px med ${r}, ${way} · bildet ${vw} x ${vh} kunstpiksler`,
+    quality: (r: number, held: boolean) => `Kvalitet ${r} av ${TOP}${held ? ", satt i adressen" : ", av seg selv"}`,
+    moved: (from: number, to: number, at: string, p95: string) => `Kvalitet ${from} til ${to} på ${at} (95 % under ${p95} ms)`,
+    awake: (on: boolean | null) => `Skjermen holdt våken i spill: ${on === null ? "ikke tilbudt" : on ? "ja" : "spurt, ikke gitt"}`,
+    none: "Ingen sted spilt ennå dette besøket."
+  }
+};
+
+/** What wakes a resting page: every input, a resize or a turn, the page shown or hidden, coming back, the address, the language. */
+export const WAKES = ["keydown", "keyup", "pointerdown", "pointerup", "pointermove", "pointercancel", "click", "wheel", "touchstart", "touchend", "focus", "blur", "resize", "orientationchange", "visibilitychange", "pageshow", "hashchange", "popstate", "languagechange", "gamepadconnected", "gamepaddisconnected"] as const;
+/** The inputs a browser may want before it keeps the screen awake: a refused lock is asked again on these. */
+const PRESSES = new Set(["keydown", "pointerdown", "click", "touchend"]);
+
+/** What the page gives: its address, words, where to put things, and what it is showing. */
+export interface LightPage {
+  params: URLSearchParams;
+  lang: "nb" | "en";
+  stage: HTMLElement;
+  /** The card the pause is shown on (`#finish`), whose row of buttons gets "How it ran". */
+  finish: HTMLElement;
+  held: Readonly<Record<string, boolean>>;
+  screen(): Screen;
+  /** The place shown (a level's id, `kart`, the mound's), and its name. */
+  place(): string | null;
+  name(id: string): string;
+  /** Something of the page's own moving on the map (`game/rest.ts`). */
+  moving(): boolean;
+  shown(): { x: number; y: number };
+  wake(): void;
+}
+
+interface Sentinel {
+  release(): Promise<void>;
+  addEventListener?(type: "release", f: () => void): void;
+}
+export interface WakeNav {
+  wakeLock?: { request(type: "screen"): Promise<Sentinel> };
+}
+
+/**
+ * The screen kept awake while it is wanted (order 90, G53): asked when wanted, let go when not; a refusal is silent and asked again at
+ * the next press (some browsers want one); a lock the browser let go (the page hidden) is asked again when next wanted.
+ */
+export function createAwake(nav: WakeNav) {
+  let want = false;
+  let held: Sentinel | null = null;
+  let asking = false;
+  let given: boolean | null = nav.wakeLock ? false : null;
+  const ask = () => {
+    const wl = nav.wakeLock;
+    if (!wl || asking || held || !want) return;
+    asking = true;
+    let p: Promise<Sentinel>;
+    try {
+      p = wl.request("screen");
+    } catch {
+      asking = false;
+      return;
+    }
+    p.then(
+      (s) => {
+        asking = false;
+        if (!want) return void s.release().catch(() => undefined);
+        held = s;
+        given = true;
+        s.addEventListener?.("release", () => void (held === s && (held = null)));
+      },
+      () => void (asking = false)
+    );
+  };
+  return {
+    want(on: boolean) {
+      if (on === want) return;
+      want = on;
+      if (on) return ask();
+      const h = held;
+      held = null;
+      h?.release().catch(() => undefined);
+    },
+    /** A press came: if the screen is wanted awake and is not, ask now, inside it. */
+    press: () => want && !held && ask(),
+    get held() {
+      return !!held;
+    },
+    /** For the card: null where the browser offers none, whether a lock was ever given this visit. */
+    get given() {
+      return given;
+    }
+  };
+}
+
+/** Whether any key or thumb is held. */
+const anyHeld = (h: Readonly<Record<string, boolean>>) => {
+  for (const k in h) if (h[k]) return true;
+  return false;
+};
+
+export function light(page: LightPage, win: Pick<Window, "addEventListener"> = window, nav: WakeNav & { clipboard?: Pick<Clipboard, "writeText"> } = navigator, doc: Document = document) {
+  const w = WORDS[page.lang];
+  const record = createRecord();
+  const asked = page.params.get("quality");
+  const held = asked !== null && /^[0-4]$/.test(asked);
+  if (held) quality.rung = Number(asked);
+  const ladder = createLadder(quality.rung);
+  const rest = createRest();
+  const awake = createAwake(nav);
+  /** The last frame asked to rest, or the page was hidden: the next frame's gap is not a frame's time, and is not counted. */
+  let rested = true;
+  let place: string | null = null;
+  let came = 0;
+  let restMs = 0;
+  for (const e of WAKES)
+    win.addEventListener(
+      e,
+      () => {
+        if (e === "visibilitychange" || e === "pageshow") rested = true;
+        if (PRESSES.has(e)) awake.press();
+        page.wake();
+      },
+      true
+    );
+
+  // The readout (`?perf`; a running page under `?debug`, as order 78's), in the top right corner under the bar.
+  const readout = page.params.has("perf") || (page.params.has("debug") && !page.params.has("steps")) ? doc.createElement("p") : null;
+  if (readout) {
+    readout.setAttribute("aria-hidden", "true");
+    readout.className = "perf";
+    page.stage.append(readout);
+  }
+  let shownAt = -Infinity;
+  const show = (now: number) => {
+    if (!readout || now - shownAt < 500) return;
+    shownAt = now;
+    const t = place ? record.places.get(place) : null;
+    const s = t ? summary(t.t) : null;
+    readout.textContent = s
+      ? `${t!.name} ${ms(s.p50)} / ${ms(s.p95)} / ${ms(s.p99)} / ${ms(s.worst)} ms · ${(s.over20 * 100).toFixed(1)} / ${(s.over33 * 100).toFixed(1)} % late\n${w.draw} ${ms(s.draw50)} / ${ms(s.draw95)} ms · ${s.steps.toFixed(2)} steps · q${quality.rung}${restMs ? ` · rest ${Math.round(restMs)}` : ""}`
+      : `${w.none} q${quality.rung}`;
+  };
+  show(0);
+
+  /** The card's text: plain, a line a place, for pasting into an issue. */
+  function report(): string {
+    const script = doc.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src.split("/").pop() ?? "";
+    const when = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const out = [`Vikingfjorden · ${w.title} · ${script} · ${when}`];
+    const r = view.dpr;
+    out.push(w.screen(innerWidth, innerHeight, Math.round(r * 1000) / 1000, innerHeight > innerWidth ? w.upright : w.side, view.w - 1, view.h - 1));
+    out.push(`${w.quality(quality.rung, held)} · ${w.awake(awake.given)}`);
+    out.push(navigator.userAgent);
+    if (!record.places.size) out.push(w.none);
+    else {
+      out.push(w.head);
+      for (const [, p] of record.places) out.push(line(p.name, summary(p.t), w.draw));
+    }
+    for (const m of ladder.moves) out.push(w.moved(m.from, m.to, m.place ?? "", ms(m.p95)));
+    return out.join("\n");
+  }
+
+  // "How it ran" on the pause's card: a button after its others; pressed, the card shows the text and Copy and Back instead.
+  const row = page.finish.querySelector(".actions");
+  const opener = doc.createElement("button");
+  opener.type = "button";
+  opener.id = "finish-ran";
+  opener.textContent = w.open;
+  row?.append(opener);
+  const panel = doc.createElement("div");
+  panel.id = "ran";
+  const title = panel.appendChild(doc.createElement("strong"));
+  title.textContent = w.title;
+  panel.appendChild(doc.createElement("p")).textContent = w.line;
+  const area = panel.appendChild(doc.createElement("textarea"));
+  area.readOnly = true;
+  area.spellcheck = false;
+  area.setAttribute("aria-label", w.title);
+  const buttons = panel.appendChild(doc.createElement("span"));
+  buttons.className = "actions";
+  const copy = buttons.appendChild(doc.createElement("button"));
+  copy.type = "button";
+  copy.className = "primary";
+  copy.textContent = w.copy;
+  const back = buttons.appendChild(doc.createElement("button"));
+  back.type = "button";
+  back.textContent = w.back;
+  page.finish.append(panel);
+  // Nothing pressed in it resumes the game (a press on the pause's card, off its buttons, does).
+  for (const el of [opener, panel]) el.addEventListener("click", (e) => e.stopPropagation());
+  opener.addEventListener("click", () => {
+    area.value = report();
+    copy.textContent = w.copy;
+    page.finish.classList.add("ran");
+    copy.focus({ preventScroll: true });
+  });
+  back.addEventListener("click", () => {
+    page.finish.classList.remove("ran");
+    opener.focus({ preventScroll: true });
+  });
+  copy.addEventListener("click", () => {
+    const text = area.value;
+    const done = (ok: boolean) => void (copy.textContent = ok ? w.copied : w.select);
+    const select = () => {
+      area.focus({ preventScroll: true });
+      area.select();
+      area.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = doc.execCommand("copy");
+      } catch {
+        // the text stays selected, for a long press
+      }
+      done(ok);
+    };
+    try {
+      if (nav.clipboard?.writeText) return void nav.clipboard.writeText(text).then(() => done(true), select);
+    } catch {
+      // the selection below
+    }
+    select();
+  });
+  // The card gone or turned into another (resumed, Start again, To the map): it is the pause's own again the next time.
+  if (typeof MutationObserver === "function")
+    new MutationObserver(() => {
+      if (page.finish.classList.contains("ran") && (page.finish.hidden || !page.finish.classList.contains("paused"))) page.finish.classList.remove("ran");
+    }).observe(page.finish, { attributes: true, attributeFilter: ["hidden", "class"] });
+
+  return {
+    record,
+    ladder,
+    awake,
+    report,
+    /** Each frame drawn, from the loop's draw: the time since the last frame (unclamped), the page's own drawing, the steps it gave. */
+    frame(gap: number, work: number, steps: number) {
+      const now = performance.now();
+      const s = page.screen();
+      const id = page.place();
+      if (id !== place) {
+        place = id;
+        came = now;
+      }
+      const counted = !rested && id !== null && (s === "play" || s === "map" || s === "maze");
+      if (counted) count(record.at(id!, page.name(id!)), gap, work, steps);
+      if (!held) {
+        // The ladder hears a level being played, after its first second (its first frames draw what is kept once, ADR 0036).
+        if (counted && s === "play" && now - came > 1000) {
+          const was = ladder.moves.length;
+          quality.rung = ladder.frame(gap, now);
+          if (ladder.moves.length > was) ladder.moves[was].place = page.name(id!);
+        } else if (s !== "play" || rested) ladder.restart();
+      }
+      awake.want(s === "play" && !doc.hidden);
+      show(now);
+    },
+    /** After each frame, the kit's loop asks how long the page may rest (`game/rest.ts`). */
+    rest(): number {
+      const at = page.shown();
+      restMs = rest({ screen: page.screen(), moving: page.moving() || anyHeld(page.held), camX: view.camXf, camY: view.camYf, x: at.x, y: at.y });
+      rested = restMs > 0;
+      return restMs;
+    },
+    rungs: RUNGS
+  };
+}
+
+export type Light = ReturnType<typeof light>;

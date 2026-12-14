@@ -11,6 +11,7 @@ import { sx, sy } from "@larshansen/pixelkit/text";
 import { browserLang } from "@larshansen/pixelkit/i18n";
 import { readHarness as kitHarness, type Harness } from "@larshansen/pixelkit/harness";
 import { placeBody } from "@larshansen/pixelkit/physics";
+import { quality } from "./view";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 export { pretendSafe } from "@larshansen/pixelkit/safe";
 
@@ -19,6 +20,10 @@ export { pretendSafe } from "@larshansen/pixelkit/safe";
  * `&x=` over water it first puts him on the nearest ground (`landNear`), before the steps.
  */
 export function readHarness(params: URLSearchParams): Harness | null {
+  // `?quality=0..4` (order 90, ADR 0072): the ladder's rung held from the first frame, so a stepped picture shows it (a running page
+  // takes it from `render/light.ts`, which comes as the page starts).
+  const q = params.get("quality");
+  if (q && /^[0-4]$/.test(q)) quality.rung = Number(q);
   const h = kitHarness(params);
   if (!h) return h;
   const run = h.run;
@@ -253,7 +258,23 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
           frame();
         })
       : undefined;
-  void (natural ? natural.then(() => begin(params, frame, help)) : Promise.resolve(begin(params, frame, help)))
+  // `?debug&throw=event|promise|chunk` (order 90, #199): on a running page, after a second, an error where the loop's guard does not
+  // reach, for the page's own guard to show the broken card: in a timer's callback, a promise nobody waits on, a file's own code as it ran.
+  const thrown = params.get("throw");
+  if (thrown && !params.has("steps"))
+    setTimeout(() => {
+      const err = new Error(`order 90: thrown in ${thrown}`);
+      if (thrown === "promise") void Promise.reject(err);
+      else if (thrown === "chunk") void import(/* @vite-ignore */ String(`data:text/javascript,throw new Error("order 90: a file broke as it ran")`));
+      else throw err;
+    }, 1000);
+  // `?perf` on a stepped page (order 90, #214): its readout comes with the light file, which the page fetched as it started; it is in
+  // before the frames `&live=N` give it.
+  const lit = params.has("perf") || params.has("ran") ? import("./render/light") : undefined;
+  // A picture of the guard's card is taken half a second after the throw.
+  const late = thrown && !params.has("steps") ? new Promise((r) => setTimeout(r, 1500)) : undefined;
+  void Promise.all([natural, lit, late])
+    .then(() => begin(params, frame, help))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));
 }
@@ -298,6 +319,13 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
     help.hidden = false;
     // On a touch screen the pad places the help line (or hides it) each frame: here it stands under the bar.
     if (document.body.classList.contains("touch")) Object.assign(help.style, { visibility: "", top: "48px" });
+  }
+  // `?debug&steps=N&live=<frames>&ran` (order 90): after the live frames, the pause and its "How it ran" pressed, for a picture of the
+  // card with a record in it (the frames' gaps a sixtieth of a second each, the draw's own time as it was).
+  if (params.has("ran")) {
+    (window as unknown as { __game: { pause(): void } }).__game.pause();
+    document.getElementById("finish-ran")?.click();
+    help.hidden = true;
   }
   // `?debug&fall=<steps>[&gold]` (order 25): the maze's feather floating down onto him, that many steps into its fall (of
   // a hundred), for a picture of a moment that otherwise comes only on the way out of the maze.
@@ -808,36 +836,4 @@ function where(at: string) {
     const px = document.body.appendChild(document.createElement("i"));
     px.style.cssText = `position:fixed;z-index:99;left:${i}px;bottom:0;width:1px;height:1px;background:rgb(${v >> 8},${v & 255},0)`;
   });
-}
-
-/**
- * `?debug` on a running page (not a stepped one, which has no frames): the frame time in a corner (order 78, G51). Over the last ten
- * seconds, the 95th percentile and the worst time between two frames (the kit's loop counts at most 100 ms), and the steps a frame
- * gave the game on average (1.00 on a 60 Hz screen, 0.50 at 120 Hz; more means it is catching up). Made at the first frame.
- */
-export function frameTimes(stage: HTMLElement): (ms: number, steps: number) => void {
-  let el: HTMLElement | null = null;
-  const ms: number[] = [];
-  const st: number[] = [];
-  const at: number[] = [];
-  let now = 0;
-  let shown = -1000;
-  return (dt, steps) => {
-    if (!el) {
-      el = document.createElement("p");
-      el.setAttribute("aria-hidden", "true");
-      Object.assign(el.style, { position: "absolute", top: "calc(var(--bar, 0px) + 4px)", right: "max(4px, env(safe-area-inset-right))", margin: "0", padding: "2px 5px", font: "600 11px/1.3 monospace", color: "#fff", background: "rgba(20, 16, 14, 0.6)", pointerEvents: "none", zIndex: "6" });
-      stage.append(el);
-    }
-    now += dt;
-    ms.push(dt);
-    st.push(steps);
-    at.push(now);
-    while (now - at[0] > 10000) at.shift(), ms.shift(), st.shift();
-    if (now - shown < 500) return;
-    shown = now;
-    const sorted = [...ms].sort((a, b) => a - b);
-    const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
-    el.textContent = `p95 ${p95.toFixed(1)} ms · worst ${sorted[sorted.length - 1].toFixed(1)} ms · ${(st.reduce((a, b) => a + b, 0) / st.length).toFixed(2)} steps/frame`;
-  };
 }

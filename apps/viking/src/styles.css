@@ -1659,3 +1659,73 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   box-shadow: inset 0 0 0 1px var(--board-dark), inset 2px 2px 0 1px var(--board-lit), inset -2px -2px 0 1px var(--board-shade);
   color: var(--cream);
 }
+
+/* Light on the phone (order 90, ADR 0072, `render/light.ts`). "How it ran" stands on the pause's card only, after its other buttons. */
+#finish:not(.paused) #finish-ran {
+  display: none;
+}
+
+/* Pressed, the card shows the record instead of its title, words and buttons: the same board and plates, its words in the cream, the
+   text in a well of the board's dark that a thumb can select, and Copy and Back. Wider upright, so a line of numbers wraps less. */
+#ran {
+  display: none;
+}
+
+#finish.ran > :not(#ran) {
+  display: none !important;
+}
+
+#finish.ran > #ran {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+}
+
+#finish.paused.ran {
+  width: calc(100% - 32px);
+  max-width: 44em;
+}
+
+#ran p {
+  color: var(--dim);
+}
+
+#ran textarea {
+  box-sizing: border-box;
+  width: 100%;
+  height: 13em;
+  margin: 2px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--board-lit);
+  border-radius: 0;
+  background: var(--board-dark);
+  color: var(--cream);
+  font: 12px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#ran .actions {
+  justify-content: center;
+}
+
+/* `?perf` (and a running page under `?debug`): the record of the place in the top right corner, under the bar (order 78's place). */
+.perf {
+  position: absolute;
+  top: calc(var(--bar, 0px) + 4px);
+  right: max(4px, env(safe-area-inset-right));
+  z-index: 6;
+  margin: 0;
+  padding: 2px 5px;
+  background: rgba(20, 16, 14, 0.6);
+  color: #fff;
+  font: 600 11px/1.3 monospace;
+  white-space: pre;
+  pointer-events: none;
+}

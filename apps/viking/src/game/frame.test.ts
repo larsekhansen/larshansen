@@ -3,6 +3,7 @@ import { LEVELS as MAZE_LEVELS } from "@larshansen/maze/levels";
 import { soundWords } from "@larshansen/pixelkit/i18n";
 import { strings } from "./i18n";
 import { STORY } from "./story";
+import { WORDS as RAN } from "../render/light";
 import { BUILT, ENCORE_STOP } from "../levels/index";
 import { padLayout, type Insets, type Rect } from "../render/pad";
 import type { Target } from "../render/barmodel";
@@ -178,7 +179,9 @@ describe("every card's buttons (order 65)", () => {
         { name: `${l} Game over`, kind: "finish" as const, buttons: [t.overAgain, t.toMap] },
         // Order 78: the pause and a game that broke (restart the level, and to the map). Since order 85 the pause's card has four
         // (resume, start again, to the map, the sound by its longer name), upright in a column.
-        { name: `${l} the pause`, kind: "paused" as const, buttons: [t.resume, t.startAgain, t.toMap, soundWords(l).off.length >= soundWords(l).on.length ? soundWords(l).off : soundWords(l).on] },
+        // Order 90: and "How it ran" after them; pressed, the card shows the record with Copy and Back, its buttons in the pause's hand.
+        { name: `${l} the pause`, kind: "paused" as const, buttons: [t.resume, t.startAgain, t.toMap, soundWords(l).off.length >= soundWords(l).on.length ? soundWords(l).off : soundWords(l).on, RAN[l].open] },
+        { name: `${l} how it ran`, kind: "paused" as const, buttons: [[RAN[l].copy, RAN[l].copied, RAN[l].select].sort((a, b) => b.length - a.length)[0], RAN[l].back] },
         { name: `${l} a broken step`, kind: "finish" as const, buttons: [t.brokenAgain, t.toMap] },
         { name: `${l} the opening card`, kind: "story" as const, buttons: [STORY[l].onward] }
       ];

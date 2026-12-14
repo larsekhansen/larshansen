@@ -45,6 +45,9 @@ export default defineConfig({
   base: "/viking/",
   plugins: [firstScriptBudget()],
   build: {
+    // Order 90 (ADR 0072): no polyfill for `<link rel="modulepreload">` in the first script (540 bytes gzipped). The page has no such link
+    // of its own, and Vite's helper for the files fetched later asks for `preload` where a browser has no `modulepreload`.
+    modulePreload: { polyfill: false },
     rollupOptions: {
       output: {
         manualChunks: (id) => {
@@ -88,6 +91,9 @@ export default defineConfig({
           if (/\/src\/game\/score\//.test(id)) return "score";
           // The listening page (order 79): only under `?listen`.
           if (/\/src\/listen\.ts$/.test(id)) return "listen";
+          // Light on the phone (order 90, ADR 0072): the record of the frames, `?perf`, the pause's "how it ran" card, the idle screens'
+          // rest, the screen kept awake and the quality ladder. Fetched as the page starts and never waited for.
+          if (/\/src\/(render\/light|game\/(record|ladder|rest))\.ts$/.test(id)) return "light";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";
           const level = LEVEL.exec(id);
