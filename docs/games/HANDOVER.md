@@ -2556,7 +2556,7 @@ know:
 - **Press to draw** is light's file: it listens for keys and the pad's touches itself, `stepped(took)` at each step's end says whether
   the step took a press of his, and `drew(now)` in the page's draw clocks it to the animation frame's time (the kit's loop now hands its
   draw the frame's time, a fourth argument the front page does not take). On How it ran, under the places.
-- **The first script** was 59,015 bytes, is 59,379, and the order's line is 59,400: anything more of this kind goes into feel's file
+- **The first script** was 59,015 bytes, is 59,376, and the order's line is 59,400: anything more of this kind goes into feel's file
   (drawing and feel) or light's (measuring), as the lead and the clock did.
 - **Undo**: each rule by its switch; in code, `leave` and `swing` out of `SNAPPY`, a rule false in `ON`, `cardTap`'s age test in
   `game/card.ts`.

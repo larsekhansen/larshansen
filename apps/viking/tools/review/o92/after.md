@@ -130,12 +130,31 @@ first, the one that took it); before, at 120 Hz, never. (The dash moved him in 4
   | own routes, Gamlebyen | 100 of 120 | 120, 120 | 3, 3 | 95 to 90 | 103.19 to 103.08 s |
 
   The new sets are `~/.cache/claude-scratch-larshansen/o92/sloppy/b92-snappy` and `b92-snappyr`.
-
-PENDING
+- **The front page**: 28 of 28 pictures byte-identical (from the root build, served on 5186). `apps/landing` untouched.
+- **The maze**: runs and ghosts as above; its own app's typecheck clean.
+- **`hear.ts --check`**: exit 0, nothing at -1 dBFS or over (the loudest, the encore's tune with its effects over the lake, -1.6 dB).
+- **for-lars**: `links.ts --form` 163 addresses, 0 faults; the order's 11 new addresses (60 to 70) opened against the build: 11 of 11
+  came up as named.
+- **The suites** (the same hour, one after another): origin/main 905 pass 0 fail in 294.2 s; the branch 928 pass 0 fail in 292.7 s
+  (1.5 s less); the branch with `REACH=classic` 928 pass 0 fail in 296.6 s. The kit 219 pass 0 fail (and with `REACH=classic`), the
+  maze 269 pass 0 fail, the front page 18 pass 0 fail, the QR page 23 pass 0 fail.
+- **tsc** `--noEmit -p` from the root for each app and package (viking, landing, iron-maze, qr, portfolio, pixelkit, maze): 0 lines
+  each. (The root has no project of its own: `tsc` there prints its help.)
+- **`bun run build`** from the root: exit 0.
+- **Order 51's walk** (every level every 22 columns, by day and under its own sky, the iPhone upright, stepped), the final build against
+  order 91's walk (origin/main's drawing, its code unchanged since): **380 of 380 pictures byte-identical**. A stepped picture is the
+  newest step, unled, as before; nothing else drawn changed.
+- **Frame time on the Pi** (`?debug&perf`, order 86's 85 places on the iPhone upright, origin/main's build and the final one in turn
+  twice, 12:46 to 12:57, nothing else running): the average over the 85, before 26.34 and 25.14 ms, after 26.09 and 26.14; the two
+  runs' mean 25.74 before, 26.11 after (+1.5 %, within the Pi's spread between runs: 1.2 ms between the two before-runs), the median of
+  the 85 differences +0.30 ms. The ten heaviest (Nordmarka's five, Langkaia's start, Østensjøvannet's three, Nabolaget's middle) 46.91
+  before, 47.15 after (+0.5 %). The same rectangles, colours and copies a frame at all 85. `work/perf-*-iphone.tsv`.
 
 ## 5. Sizes
 
-The first script **59,379 bytes** (GNU gzip), from 59,015: +364 (the order's line 59,400). What went in it: the arrival's cut and its
+The first script **59,376 bytes** (GNU gzip; the root build's, with the pad read before the arrival), from 59,015: +361 (the order's
+line 59,400). The chunks below were compared on the build before that change (59,379), where the measures of sections 2 and 3 were
+taken; the change moves one call and nothing else measured. What went in it: the arrival's cut and its
 flourish, the flight's cut and the card's tap rule, the door's pace and fetch at the press, the fade out of the dark, the press mark
 (`tookAt`) and the calls to feel's and light's files. What went elsewhere: the drawing rule (feel's file, 97,997 to 98,230 bytes, +233),
 the press clock (light's, 4,472 to 5,040, +568), the switches' reading (debug's, +32), the shield's stance (the shield's file, +49).
@@ -168,3 +187,15 @@ Every other chunk within 7 bytes (their hashed names).
   pointerdown, not a touch on the game; a game pad's time is the pad's own last change (`Gamepad.timestamp`), read at the step that
   took the press: right for a button pressed alone, later than the press when a stick moved after it.
 
+
+## 8. Undo, a line each
+
+- The cancel table: the section in `docs/DESIGN.md` and `src/game/locks.test.ts` (nothing in the game reads them).
+- The shield's stance: `leave` and `swing` out of `SNAPPY` (`packages/pixelkit/src/snappy.ts`); `?debug&leave=0&swing=0` to feel it.
+- The arrival's cut: `ON.arrive` false (`src/game/locks.ts`); `&arrive=0`.
+- The flight's cut: `ON.flight` false; `&flight=0`. The card's tap waiting: `cardTap`'s age test (`src/game/card.ts`).
+- The door: `ON.door` false (the kit's 44-step walk, no fade out of the dark); `&door=0`. The fetch at the press: the two lines in
+  `tryEnter` (`main.ts`).
+- The newest state drawn: `ON.lead` false (the blend alone); `&lead=0`.
+- Press to draw: the `lit?.drew(now!)` line in `main.ts`'s draw (the lines then never appear).
+- The pad read before the arrival: swap `input.pollPad()` and `stepArrival()` back in `stepOnce`.

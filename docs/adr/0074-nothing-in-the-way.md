@@ -73,7 +73,7 @@ The lead extrapolates only while it eases (6 steps after a press), where the mov
   run files changed, Bygdøy's and Gamlebyen's (with order 72's routes too): the sloppy player lets the shield's key up late, so a jump it
   presses as it comes out of a raised shield is now made at once instead of held off; every run still clears, the lives lost are the
   same, and the times move by a tenth of a second or less at the median (`after.md`).
-- The first script stays under its order's 59,400 bytes (59,379, from 59,015): the lead went into feel's file, the press clock into
+- The first script stays under its order's 59,400 bytes (59,376, from 59,015): the lead went into feel's file, the press clock into
   light's, the switches' reading into debug's.
 - A turn's first frame shows the new facing at once in every rule (the pose is the newest step's); its move back is the body's, a few
   steps on.

@@ -1121,7 +1121,7 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   kit before the change and the tests after it). *Do not change what the suite reads while it runs: work in the scratch folder, or wait.*
 - **Small rules grow the first script** (order 92): six small rules put 856 bytes on the first script (59,871 against the order's
   59,400). Moving the drawing rule into feel's file, the press clock into light's, the switches' reading into debug's file (which only
-  `?debug` fetches), and one list for two uses, brought it to 59,379. *Build and read the first script after each item, not at the end;
+  `?debug` fetches), and one list for two uses, brought it to 59,376. *Build and read the first script after each item, not at the end;
   a rule only a running level needs belongs in feel's file, a measure in light's, a `?debug` switch in debug's.*
 - **A test's stand-in event may be no event** (order 92): light's test sends its wake events with no event object; a listener that read
   `e.repeat` threw there, and the wake after it never ran. *A listener in a file a test drives with stand-ins reads its event carefully.*
