@@ -1208,6 +1208,11 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **An old drawing test holds the old drawing** (order 99): order 77's test that the serpent's first sinking frame is its reeling pose
   failed when the sinking grew; the new sequence starts with that pose, and the old test runs with the switch off (`blow=0`). *Give a
   new drawing a switch to the old one from the first line: old tests keep their meaning and Lars gets a pair to compare.*
+- **A "not yet" number must sit on the right side of every comparison** (order 99): the plough's steps into its end were Infinity
+  until it was beaten, read as "nothing of its end yet"; every `end < stage` then said its end had passed, and its stripe, stage lights,
+  headlights and beacons were off through its whole fight. The tests held the blow and the end, not the fight around them; the Bun
+  strips showed it. *When a drawing grows new stages, compare every other phase byte for byte with origin/main's (order 99's
+  `samephase.ts` in its scratch folder does it in a second).*
 
 ## What worked and should be kept
 

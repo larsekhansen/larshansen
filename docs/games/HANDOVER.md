@@ -2782,6 +2782,9 @@ after in `apps/viking/tools/review/o99/`). Nobody has played it. What to know:
   turning by `TROLL_STONE` (`part` tags in `trollBody`), and it stays in that pose in `stone`. The club is order 95's, in the near hand;
   the far arm covers its eyes (`shield`, from `trollBlow`). The flash ramp `DAWN_FLASH` is used only for ramps longer than two (the
   spruce on its head keeps its own).
+- **To check that a boss's drawing changed only where it should**, draw every phase at several ages with the branch and with origin/main
+  and compare (`~/.cache/claude-scratch-larshansen/o99/bin/samephase.ts`, `ROOT=` an archive; `ENDS=1` the blows and ends with the
+  switch off). Order 99's first commit left the plough without its lights through its fight, unseen by the tests; this found it.
 - **The plough's blade can go below the street** only by `raised` below zero: rows under the ground line are skipped, its face takes the
   tell's violet only while `raised > 0`.
 - **His hurt area** (`src/game/hurt.ts`, in the first script): `HURT = { side: 2, top: 3 }` and `hurtOver(body, box)`. Every check that
@@ -2792,7 +2795,7 @@ after in `apps/viking/tools/review/o99/`). Nobody has played it. What to know:
   both to 0 (his whole body); `?debug&box` outlines his body (cyan), his hurt area (yellow) and the enemies' boxes (white).
 - **The run files moved** with the hurt area, under both bodies: `runfiles.test.ts` holds the three classic files' new sums (order 98's in
   its comment); the counts per level and body are in `o99/after.md`. The maze's runs and ghosts did not move (the maze has its own body).
-- **The first script** is 58,451 bytes by GNU gzip (58,341 before; the order's ceiling 58,500): 49 bytes for the next order. The hurt area
+- **The first script** is 58,445 bytes by GNU gzip (58,341 before; the order's ceiling 58,500): 55 bytes for the next order. The hurt area
   is the only thing order 99 put there.
 
 ## Known weak spots, as of order 16

@@ -45,7 +45,7 @@ the genre's standard is a hurt area smaller than the drawing.
   within 2 px of his body's front and no further (`levels.test.ts`).
 - A boss's touch meets his raised shield when it reaches his hurt area (the boss's own `hurts` is asked), 2 px later than before; an
   enemy's still at his body.
-- The first script 58,341 to about 58,460 bytes gzipped (the hurt area's test in `play.ts`; the order's ceiling 58,500).
+- The first script 58,341 to 58,445 bytes gzipped (the hurt area's test in `play.ts`; the order's ceiling 58,500).
 - The stone troll stands with its arm over its eyes for the rest of the visit; the beaten plough's blade lies in the snow.
 
 ## Not chosen
