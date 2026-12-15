@@ -47,3 +47,20 @@ only its size (`apps/viking/tools/review/o42/`, the scratch scripts named there)
 Left, with why: the maze's glue in `main.ts` (going in and out of the mound, its header; about 1.2 kB, woven through the page's own
 state); the bosses' bubbles' placing (about 0.3 kB, read every frame of a fight); a click's walk (`walkto.ts`, 0.34 kB: a click wants
 its answer at once); the swatches some of whose colours the first script draws with (whole modules move or none).
+
+## Amended by order 98 (15 December 2026, ADR 0080): order 42's two named, and two more
+
+After order 97 the first script stood at 59,689 bytes by GNU gzip (59.73 kB by Vite's zlib), 11 under that order's ceiling. Order 98
+moved out both things order 42 left (the maze's glue, into `mound.ts`, a file of its own fetched with the maze's own files; the bosses'
+bubbles' placing, into feel's file), a module feel's file alone imports that the bundler had not been told about (`game/hand.ts`), a
+troll's and a boss's sounds and words and a cannon's dotted arc (feel's file), and Vite's preload helper (1,016 bytes of the first
+script, given as the plain import: every list it would fetch beside a lazy file was empty or the page's own stylesheet). To **58,341**
+with order 98's own additions in it (58,175 for the moves alone; `apps/viking/tools/review/o98/after.md`). The fetches before the first
+frame are the same five (six with the pad).
+
+**What may be lazy, added**: what only levels after Langkaia have (a troll, a boss, a cannon) may go with feel's file, because every
+such level's file imports feel's (the build's chunks), so the level does not open without it. And a module only a lazy file imports
+still lands in the first script unless `vite.config.ts` names it: read the build's map for such modules (`o98/bin/stats.config.ts`).
+
+Left, with why: a click's walk (`walkto.ts`, as before); the swatches part of which the first script draws with; `game/wayout.ts`'s way
+out (186 bytes; it shares its module with the way in, which the page needs at once, and its test reads `main.ts`).

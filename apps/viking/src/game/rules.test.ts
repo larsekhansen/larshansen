@@ -3,9 +3,11 @@ import { CLASSIC, DASH, PLAYER, TILE, type Feel } from "@larshansen/pixelkit/con
 import type { Boss, LevelDef } from "../levels/types";
 import { RAISE, SHIELD_RULES, shieldDrawn, shieldUp } from "./shield";
 import { WINDUP, leap, untilThrow, windingUp, type EnemyDef } from "./enemies";
-import { DASH_CANCEL, DASH_REST, HEARTS, KEEP, LIVES, PURSE_LIFE, SAFE_STEPS, STOMP, againAtBoss, extraGround, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./play";
+import { DASH_CANCEL, DASH_REST, HEARTS, KEEP, LIVES, PURSE_LIFE, SAFE_STEPS, SETTLE, STOMP, againAtBoss, extraGround, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./play";
 import { PLOUGH, PLOUGH_STEPS, lineHolds, ploughBoss, type Plough } from "./plough";
 import { feelOf, placeBody } from "@larshansen/pixelkit/physics";
+import { carrierAt } from "@larshansen/pixelkit/carrier";
+import { LANGKAIA, RAFT } from "../levels/langkaia";
 import { SNAPPY, without } from "@larshansen/pixelkit/snappy";
 import { ICE } from "@larshansen/pixelkit/surface";
 import { carefulStep } from "./careful";
@@ -644,6 +646,64 @@ describe("presses kept (order 78): a dash and a jump in a dash, both bodies; no 
         expect(throughDash(feel, RAFTS["still ground"], 40), feel.name).toBe(1);
         expect(throughDash(feel, RAFTS["a raft going across"], 40), feel.name).toBe(2);
       }
+    });
+  });
+
+  describe("order 98 (#341): a dash that ends a pixel or two inside moving ground ends on it, both bodies", () => {
+    const WATER = ["..................................................................", "..................................................................", "..................................................................", "S.................................................................", "#####.............................................................", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
+    const at = (x: number) => ({ x: x * TILE, y: 4 * TILE });
+    const PLACES: [string, LevelDef, number, number][] = [
+      ["a raft bobbing", level(WATER, { carriers: [{ kind: "bob", x: 5 * TILE, y: 4 * TILE, w: 40 * TILE, rise: 3, period: 120 }] }), 0, 120],
+      ["a raft drifting across and bobbing", level(WATER, { carriers: [{ kind: "path", points: [at(5), at(20), at(5)], w: 30 * TILE, speed: 0.4, wait: 0, stops: [{ at: 0, steps: 30 }, { at: 1, steps: 30 }], bob: { rise: 3, period: 200 } }] }), 0, 200],
+      ["Langkaia's first sauna raft", LANGKAIA, 0, 200],
+      ["Langkaia's drifting raft", LANGKAIA, LANGKAIA.carriers.indexOf(RAFT.drift), 200]
+    ];
+    /** He stands on carrier `i` 4 px in from its left end, waits `w` steps, dashes along it and stands: his feet against its top as the dash
+     * ends (after this order's rule), and the steps until he stands on it (-1: he fell, or he was not on it to begin with). */
+    function dashOn(feel: Feel, def: LevelDef, i: number, w: number) {
+      const d = def.carriers[i];
+      const on = (p: Play) => {
+        const c = carrierAt(d, p.t);
+        return p.body.onGround && Math.abs(feet(p) - c.y) < 0.01 && p.body.x + PLAYER.w > c.x && p.body.x < c.x + d.w;
+      };
+      const p = newPlay(def, { feel, pole: true, start: { x: carrierAt(d, 0).x + PLAYER.w / 2 + 4, bottom: carrierAt(d, 0).y - 2 } });
+      steps(p, 6 + w);
+      if (!on(p)) return { ended: NaN, land: -1 };
+      const hearts = p.hearts;
+      stepPlay(p, { ...idle, dash: true });
+      while (p.dash) stepPlay(p, idle);
+      const ended = feet(p) - carrierAt(d, p.t).y;
+      for (let k = 1; k <= 20; k++) {
+        stepPlay(p, idle);
+        if (p.hearts < hearts) return { ended, land: -1 };
+        if (on(p)) return { ended, land: k };
+      }
+      return { ended, land: -1 };
+    }
+
+    test("at every phase of the bob he ends the dash on its top or over it, and stands on it within 3 steps", () => {
+      for (const feel of [CLASSIC, SNAPPY])
+        for (const [where, def, i, period] of PLACES)
+          for (let w = 0; w < period; w += where.startsWith("Langkaia") ? 3 : 1) {
+            const { ended, land } = dashOn(feel, def, i, w);
+            expect(`${feel.name}, ${where}, wait ${w}: stands after ${land}`).toMatch(/stands after [123]$/);
+            expect(ended, `${feel.name}, ${where}, wait ${w}`).toBeLessThanOrEqual(0.01);
+          }
+    });
+
+    test(`only by up to \`SETTLE\` (${SETTLE} px): a dash from the floor into moving ground ${SETTLE} px higher ends on it, ${SETTLE + 1} px higher in it`, () => {
+      for (const feel of [CLASSIC, SNAPPY])
+        for (const up of [1, SETTLE, SETTLE + 1]) {
+          // Still ground to column 9, then a carrier that stands still (a bob with no rise) `up` px over the floor's top, over water.
+          const def = level(["....................", "....................", "S...................", "##########..........", "~~~~~~~~~~~~~~~~~~~~"], { carriers: [{ kind: "bob", x: 10 * TILE, y: 3 * TILE - up, w: 10 * TILE, rise: 0, period: 100 }] });
+          const p = newPlay(def, { feel, pole: true, start: { x: 9 * TILE - PLAYER.w - 4, bottom: 3 * TILE } });
+          steps(p, 10);
+          stepPlay(p, { ...idle, dash: true });
+          while (p.dash) stepPlay(p, idle);
+          expect(feet(p), `${feel.name}, ${up} px`).toBe(up <= SETTLE ? 3 * TILE - up : 3 * TILE);
+          steps(p, 3);
+          expect(p.body.onGround, `${feel.name}, ${up} px`).toBe(up <= SETTLE);
+        }
     });
   });
 

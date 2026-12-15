@@ -35,11 +35,19 @@ export interface Input {
   pollPad(stickY?: number): void;
 }
 
-export function createInput(): Input {
+/**
+ * `forgetPad` (order 98, #343; the viking page's, opt-in, so the front page is as it was): leaving the window (a blur, the page hidden,
+ * or shown again from the history) forgets what the gamepad held too, not only what is held. A pad button still held when the window
+ * comes back is then held again at the next poll, not pressed (a key held through it gives no press either). Without it the pad's
+ * record says it is held already, and it stays let go until it is let go and pressed again.
+ */
+export function createInput(opts: { forgetPad?: boolean } = {}): Input {
   const held: Record<Action, boolean> = { left: false, right: false, jump: false, up: false, down: false, enter: false, dash: false };
   const started = new Set<Action>();
   // What the gamepad held last step, kept apart so it never lets go of a key the keyboard holds.
   const padHeld: Partial<Record<Action, boolean>> = {};
+  /** The window was left since the last poll (`forgetPad`): what the pad holds now is held again, not pressed. */
+  let forgot = false;
 
   const input: Input = {
     held,
@@ -56,6 +64,8 @@ export function createInput(): Input {
     },
     pollPad: (stickY = 0.6) => {
       const pad = navigator.getGamepads?.().find((p) => p?.connected);
+      const back = forgot;
+      forgot = false;
       if (!pad) {
         // A pad pulled out (or gone to sleep) lets go of what it held (order 87, G17): a walk or a ski pole held as it went would go
         // on by itself. Nothing happens on a page that never had one.
@@ -73,7 +83,7 @@ export function createInput(): Input {
         dash: !!pad.buttons[1]?.pressed || !!pad.buttons[5]?.pressed
       };
       for (const a of Object.keys(now) as Action[]) {
-        if (!!padHeld[a] !== now[a]) input.hold(a, !!now[a]);
+        if (!!padHeld[a] !== now[a]) back && now[a] ? (held[a] = true) : input.hold(a, !!now[a]);
         padHeld[a] = now[a];
       }
     }
@@ -93,10 +103,17 @@ export function createInput(): Input {
     const a = KEYS[e.code];
     if (a) held[a] = false;
   });
-  // Keys let go on another page or in another window would otherwise stay held.
-  window.addEventListener("blur", input.clear);
-  window.addEventListener("pageshow", input.clear);
-  document.addEventListener("visibilitychange", () => document.hidden && input.clear());
+  // Keys let go on another page or in another window would otherwise stay held. With `forgetPad`, the pad's record goes too.
+  const away = opts.forgetPad
+    ? () => {
+        input.clear();
+        for (const a of Object.keys(padHeld) as Action[]) padHeld[a] = false;
+        forgot = true;
+      }
+    : input.clear;
+  window.addEventListener("blur", away);
+  window.addEventListener("pageshow", away);
+  document.addEventListener("visibilitychange", () => document.hidden && away());
 
   return input;
 }

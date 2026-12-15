@@ -1310,9 +1310,18 @@ body.touch.playing .stage {
   }
 }
 
-/* Which thumb walks (order 97, ADR 0079, #295): the same control, under the body's, 8 px clear of it. */
+/* Which thumb walks (order 97, ADR 0079, #295): the same control, under the body's, 8 px clear of it. On a phone on its side (order 98,
+   #343) beside it instead, to its left in its row, 8 px clear of it (the pad's file gives the body's control's width, `--feel-w`): under
+   it the stations' boards came up to it as the camera lifts the picture over the pad (`levels/kart.test.ts`). */
 .walk {
   margin-top: 52px;
+}
+
+@media (orientation: landscape) {
+  body.touch .walk {
+    margin-top: 0;
+    right: calc(12px + var(--safe-right, env(safe-area-inset-right)) + var(--feel-w, 0px) + 8px);
+  }
 }
 
 .feel[hidden],
@@ -1681,6 +1690,11 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
 
 /* Light on the phone (order 90, ADR 0072, `render/light.ts`). "How it ran" stands on the pause's card only, after its other buttons. */
 #finish:not(.paused) #finish-ran {
+  display: none;
+}
+
+/* Which thumb walks (order 98): on the pause's card too, after the sound, on that card alone (the pad's file shows it on a touch screen). */
+#finish:not(.paused) #finish-walk {
   display: none;
 }
 

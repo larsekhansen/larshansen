@@ -10,6 +10,21 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 98: room, and the raft
+
+Order 98, room, and the raft (`orders/98-room-and-the-raft.md`; branch `room`; built and reviewed on 15 December, PR #345; ADR 0080,
+amending 0035 and 0079): a dash that ends with his feet a pixel or two inside a bobbing raft's top settles him onto it (`settle` in
+`game/play.ts`, 2 px at most), both bodies; before, the kit landed him on a carrier only from above, and a fifth to two fifths of the
+bob's phases let him fall through Langkaia's rafts. The first script 59,689 to 58,341 bytes gzipped, with order 51's walk byte-identical
+for that change alone: Vite's preload helper replaced by plain imports, the maze's glue in a `mound` chunk of its own, the bosses' words
+and sounds and the cannon's dots into feel's file, `game/hand.ts` named as feel's. With the room: the choice of thumb on the pause card;
+the kit's record of a gamepad cleared on a window's blur (opt-in; the front page unchanged); the shield's words, the hints and the signs'
+touch lines following the device; on a phone on its side Walk beside Feel on the map, held clear of the boards by a test. The builder
+handed back before its measures finished; they ran on and the lead read them. No score moved.
+
+What it left: for Lars, the raft and the pause card (#348); for nobody, the map's corner at 667 x 375 and the rest (#346), and
+the mirrored pad's walk, which fails on origin/main as on the branch: order 97 left it (#347).
+
 ## Order 97: under the thumbs
 
 Order 97, under the thumbs (`orders/97-under-the-thumbs.md`; branch `thumbs`; built and reviewed on 15 December, PR #340), the

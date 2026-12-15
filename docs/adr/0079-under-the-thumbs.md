@@ -100,3 +100,13 @@ away there as they do on the map, where they are doors. Upright the card's bar i
 - The help line: `useDevice`'s call in `stepOnce` out; `device` back to `touch` in `keysLine` and the pause.
 - The mirror: `#walk` out of `index.html` (and its block in `createPad`).
 - The side's bar: the `level` line in `pad.frame` back to `h.level`, and the two rules in `styles.css` out.
+
+## Amended by order 98 (15 December 2026, ADR 0080)
+
+- Point 4: a dash that ends up to 2 px inside moving ground now ends on its top with both bodies (`SETTLE` in `game/play.ts`), so the
+  classic body's jump kept through it comes the step after it as well; `deck` stands for the snappy body's kept jump.
+- Point 5: the other words that name a control (the shield's as it is given, the hints at a door, a bench and the shield's lesson, a
+  sign's touch lines, the card's line for the ski pole) follow the last thing played with too (`fingers()` in `main.ts`). A gamepad held
+  through a blur is held again when the window comes back (the kit's opt-in `forgetPad`, the viking page's).
+- Point 6 and "Not chosen": the mirror's switch is on the pause card too (`#finish-walk`, after the sound), now that the first script
+  has room; on a phone on its side the map's switch stands beside the body's control, not under it (the stations' boards came up to it).

@@ -5,11 +5,12 @@ import { viewFor } from "@larshansen/pixelkit/stage";
 import { frame } from "../game/frame";
 import { formatTime, newPlay } from "../game/play";
 import { fresh, type Progress } from "../game/progress";
-import { barModel } from "../render/barmodel";
-import { padLayout, type Insets, type Rect } from "../render/pad";
+import { barModel, lengthOf, parseRules } from "../render/barmodel";
+import { PAD_WORDS, padLayout, type Insets, type Rect } from "../render/pad";
+import { widest } from "../render/widest";
 import { ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER } from "./index";
 import { ENCORE_COL, LINE_Y, kartDef, stationX } from "./kart";
-import { kartArt, stationBoards } from "./kartArt";
+import { KART_WORDS, kartArt, stationBoards } from "./kartArt";
 import { MIN_WIDTH } from "../view";
 
 // Order 41: on the line map the boards under the stations ran into each other where stations stand three tiles apart (Stortinget,
@@ -246,5 +247,100 @@ describe("the line map's boards keep clear of the pad's bottom row and of a notc
       // That happened only on the short phone on its side with line 2 open (the bar 159 of 375 px, until order 61): nowhere else.
       if (notes.length && !(w === 667 && h === 375)) bad.push(...notes);
       expect(bad).toEqual([]);
+    });
+});
+
+// Order 98 (#343): on a phone on its side the map's two controls, which body he plays (`#feel`) and which thumb walks (`#walk`, a touch
+// screen's alone), stand at the top right, in the sky over the line (`styles.css`: `body.touch .feel` and `body.touch .walk` on its
+// side). Nothing held them clear of the boards, and under the body's control the walk's met the stations' boards as the camera lifts the
+// picture over the pad (at 844 x 390 with a notch, all along the line): since order 98 it stands beside it, in its row. Held here as the
+// page lays them out: their right edges, top, gap and height read from the stylesheet (the folded map bar's foot put in for `--bar`, the
+// body's control's width for `--feel-w`), each as wide as its words in each language in the widest font the game is seen in
+// (`widest.ts`) with its padding and edge; the boards as the page lays them (`mapBoards`), framed by the camera as the test above walks him
+// along the whole line and back, at the two phones on their side, with a notch and without, with the stations' times or none. Down in
+// Jernhaugen's dip on the short phone (667 x 375) the camera goes down under him and the stations beside the mound rise to the corner:
+// where his feet are below the deck, and while the camera comes back up after it, that is printed, not held (as the pad's bottom row is
+// above, where the stations come first).
+describe("on its side the map's Feel and Walk controls keep clear of the boards (order 98)", () => {
+  const rules = parseRules(readFileSync(new URL("../styles.css", import.meta.url), "utf8"));
+  const decl = (media: string | null, selector: string, prop: string) => {
+    let v: string | undefined;
+    for (const r of rules) if (r.media === media && r.selectors.includes(selector) && r.decls[prop] !== undefined) v = r.decls[prop];
+    if (v === undefined) throw new Error(`the test reads ${selector} { ${prop} }${media ? ` in @media ${media}` : ""}, which the stylesheet no longer has`);
+    return v;
+  };
+  const SIDE = "(orientation: landscape)";
+  const font = Number(/(\d+)px/.exec(decl(null, ".feel", "font"))![1]);
+  const [padX, edge, least, tall] = [lengthOf(decl(null, ".feel", "padding").split(" ")[1]), lengthOf(decl(null, ".feel", "border").split(" ")[0]), lengthOf(decl(null, ".feel", "min-width")), lengthOf(decl(null, ".feel", "min-height"))];
+  const wide = (words: readonly string[]) => Math.max(least, ...words.map((t) => widest(t, font) + 2 * padX + 2 * edge));
+  const timed = (ids: string[]): Progress => ({ ...fresh(), cleared: ids, best: Object.fromEntries(ids.map((id) => [id, 754_567])) });
+  const PROGRESS: [string, Progress][] = [
+    ["nothing cleared", fresh()],
+    ["line 1 nearly done, with times", timed(ORDER.slice(0, 9))],
+    ["every station, with times", timed([...ORDER, ENCORE_STOP.id])]
+  ];
+  for (const [w, h] of PHONES.filter(([w, h]) => w > h))
+    test(`${w} x ${h}`, () => {
+      const dpr = 3;
+      const v = viewFor(w, h, dpr, MIN_WIDTH);
+      const unit = v.k / dpr;
+      const bad = new Set<string>();
+      const dip = new Set<string>();
+      let clear = Infinity;
+      for (const [label, progress] of PROGRESS) {
+        const all = { ...progress, cleared: progress.cleared.filter((id) => ORDER.includes(id)) };
+        const lineTwo = all.cleared.includes("nabolaget");
+        for (const [notch, safe] of notches(w, h)) {
+          const { play, boards } = mapBoards(all, unit, safe);
+          const lowest = Math.max(...boards.map((b) => b.y)) + 11;
+          const slots = padLayout(w, h, safe);
+          const buttons = [slots.move, slots.enter, slots.jump];
+          const foot = mapBar(w, h, safe, lineTwo);
+          const top = lengthOf(decl(SIDE, "body.touch .feel", "top").replace(/var\(--bar,\s*0px\)/g, `${foot}px`), safe);
+          // Each language's words: the body's control as wide as its longer, the walk's beside it.
+          const controls: [string, Rect][] = (["nb", "en"] as const).flatMap((l) => {
+            const feelW = wide(KART_WORDS[l].feel);
+            const walkW = wide(PAD_WORDS[l].walk);
+            const feelR = w - lengthOf(decl(SIDE, "body.touch .feel", "right"), safe);
+            const walkR = w - lengthOf(decl(SIDE, "body.touch .walk", "right").replace(/var\(--feel-w,\s*0px\)/g, `${feelW}px`), safe);
+            const below = lengthOf(decl(SIDE, "body.touch .walk", "margin-top"));
+            return [
+              [`Feel (${l})`, { x: feelR - feelW, y: top, w: feelW, h: tall }],
+              [`Walk (${l})`, { x: walkR - walkW, y: top + below, w: walkW, h: tall }]
+            ] as [string, Rect][];
+          });
+          const bar = (foot * dpr) / v.k;
+          let cam: { x: number; y: number } | null = null;
+          /** Since he was last below the deck, until the camera is back where it stands for him on the deck. */
+          let fromDip = false;
+          const walk = (x: number, facing: 1 | -1) => {
+            const bottom = play.map.surfaceBelow(x + PLAYER.w / 2, LINE_Y - TILE);
+            if (bottom === null || bottom < LINE_Y) return;
+            const him = { x, y: bottom - PLAYER.h };
+            const focus = { x: x + PLAYER.w / 2, y: him.y + PLAYER.h / 2, facing };
+            const bounds = { width: play.map.width, bottom: play.map.height, top: bar };
+            const room = { buttons, unit, him, facing, vy: 0, below: lowest };
+            cam = frame(cam ?? { x: 0, y: 0 }, focus, bounds, v, 1000 / 60, cam === null, room);
+            if (bottom > LINE_Y) fromDip = true;
+            else if (fromDip && Math.abs(cam.y - frame(cam, focus, bounds, v, 1000 / 60, true, room).y) < 0.5) fromDip = false;
+            for (const b of boards) {
+              const r = { x: (b.cx - b.w / 2 - cam.x) * unit, y: (b.y - cam.y) * unit, w: b.w * unit, h: 11 * unit };
+              if (r.x + r.w <= 0 || r.x >= w) continue;
+              for (const [name, c] of controls) {
+                if (overlaps(r, c)) (fromDip ? dip : bad).add(`${label}, ${notch}: "${b.text}" under ${name}`);
+                // How far apart they come where they share a column: the board's top under the control's foot, or its foot over its top.
+                else if (!fromDip && r.x < c.x + c.w && c.x < r.x + r.w) clear = Math.min(clear, Math.max(r.y - (c.y + c.h), c.y - (r.y + r.h)));
+              }
+            }
+          };
+          for (let x = TILE; x < play.map.width - 2 * TILE; x += 2) walk(x, 1);
+          for (let x = play.map.width - 2 * TILE; x > TILE; x -= 2) walk(x, -1);
+        }
+      }
+      console.log(`${w} x ${h}, on the deck the nearest a board comes to the two controls in a column they share: ${Math.round(clear)} px`);
+      if (dip.size) console.log(`${w} x ${h}, down in Jernhaugen's dip and coming up out of it, boards reach the controls: ${[...dip].join("; ")}`);
+      // That happens only on the short phone (667 x 375): nowhere else.
+      if (dip.size && !(w === 667 && h === 375)) for (const d of dip) bad.add(d);
+      expect([...bad]).toEqual([]);
     });
 });
