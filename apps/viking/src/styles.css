@@ -1684,6 +1684,11 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   display: none;
 }
 
+/* Which thumb walks (order 98): on the pause's card too, after the sound, on that card alone (the pad's file shows it on a touch screen). */
+#finish:not(.paused) #finish-walk {
+  display: none;
+}
+
 /* Pressed, the card shows the record instead of its title, words and buttons: the same board and plates, its words in the cream, the
    text in a well of the board's dark that a thumb can select, and Copy and Back. Wider upright, so a line of numbers wraps less. */
 #ran {

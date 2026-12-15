@@ -5,7 +5,7 @@ import { strings } from "./i18n";
 import { STORY } from "./story";
 import { WORDS as RAN } from "../render/light";
 import { BUILT, ENCORE_STOP } from "../levels/index";
-import { padLayout, type Insets, type Rect } from "../render/pad";
+import { PAD_WORDS, padLayout, type Insets, type Rect } from "../render/pad";
 import type { Target } from "../render/barmodel";
 import { HELD_BAR, LANGS, LEVEL_BARS, MAZE_STYLES, NONE, PLANT, SCREENS, STYLES, barLayout, cardLayout, carded, mazeBarLayout, mazePushed, notched, oneSide, overed, pushed, type Walked } from "./framewalk";
 
@@ -192,7 +192,8 @@ describe("every card's buttons (order 65)", () => {
         // Order 78: the pause and a game that broke (restart the level, and to the map). Since order 85 the pause's card has four
         // (resume, start again, to the map, the sound by its longer name), upright in a column.
         // Order 90: and "How it ran" after them; pressed, the card shows the record with Copy and Back, its buttons in the pause's hand.
-        { name: `${l} the pause`, kind: "paused" as const, buttons: [t.resume, t.startAgain, t.toMap, soundWords(l).off.length >= soundWords(l).on.length ? soundWords(l).off : soundWords(l).on, RAN[l].open] },
+        // Order 98: and which thumb walks (a touch screen's alone, this model's), after the sound, by its longer name.
+        { name: `${l} the pause`, kind: "paused" as const, buttons: [t.resume, t.startAgain, t.toMap, soundWords(l).off.length >= soundWords(l).on.length ? soundWords(l).off : soundWords(l).on, [...PAD_WORDS[l].walk].sort((a, b) => b.length - a.length)[0], RAN[l].open] },
         { name: `${l} how it ran`, kind: "paused" as const, buttons: [[RAN[l].copy, RAN[l].copied, RAN[l].select].sort((a, b) => b.length - a.length)[0], RAN[l].back] },
         { name: `${l} a broken step`, kind: "finish" as const, buttons: [t.brokenAgain, t.toMap] },
         { name: `${l} the opening card`, kind: "story" as const, buttons: [STORY[l].onward] }
@@ -203,8 +204,12 @@ describe("every card's buttons (order 65)", () => {
         if (!safe) continue;
         // Over a card the bar is the map's (the links whole), at its tallest: line 2 open or not, gold or not. On its side since order 97
         // a level's card has the play's one row over it, lower than the map's: the map's is the harder case, and is kept.
-        const bar = Math.max(...[false, true].flatMap((sixteen) => [false, true].map((gold) => barLayout(w, h, safe, { playing: false, sixteen, gold }).height)));
+        const mapBar = Math.max(...[false, true].flatMap((sixteen) => [false, true].map((gold) => barLayout(w, h, safe, { playing: false, sixteen, gold }).height)));
+        // The pause's cards have the play's bar over them, as he paused it (order 85: the bar stays as in play while paused, upright and on
+        // its side), at its tallest. Until order 98 they were held under the map's, taller; the pause's sixth button found it.
+        const playBar = Math.max(...[false, true].flatMap((sixteen) => [false, true].flatMap((gold) => [false, true].map((coins) => barLayout(w, h, safe, { playing: true, sixteen, gold, coins }).height))));
         for (const c of cards) {
+          const bar = c.kind === "paused" ? playBar : mapBar;
           const k = cardLayout(w, h, safe, bar, c);
           const what = `${w}x${h}${label}, ${c.name}`;
           if (k.top < bar - 0.05) bad.push(`${what}: the card's top at ${Math.round(k.top)} under the bar (${bar})`);

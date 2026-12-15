@@ -583,14 +583,16 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   const probe = el.appendChild(document.createElement("i"));
   probe.className = "safe";
   // Which thumb walks (order 97, ADR 0079, #295): the map's control under the body's (`#walk`, the page's on a touch screen alone, shown
-  // on the map as the body's is), which says it and turns it; the pad laid out again at once, every finger let go.
+  // on the map as the body's is), and since order 98 a button on the pause's card (`#finish-walk`, shown on that card alone): each says
+  // it and turns it; the pad laid out again at once, every finger let go. A press on the card's is not a press on the card (that resumes).
   let mirrored = walkKept(new URLSearchParams(location.search).get("walk"));
-  const walk = document.getElementById("walk");
-  if (walk) {
-    const say = () => (walk.textContent = PAD_WORDS[lang].walk[+mirrored]);
-    say();
+  const walks = ["walk", "finish-walk"].map((id) => document.getElementById(id)).filter((b) => !!b);
+  const say = () => walks.forEach((b) => (b.textContent = PAD_WORDS[lang].walk[+mirrored]));
+  say();
+  for (const walk of walks) {
     walk.hidden = false;
-    walk.addEventListener("click", () => {
+    walk.addEventListener("click", (e) => {
+      if (walk.id !== "walk") e.stopPropagation();
       mirrored = walkKept(mirrored ? "left" : "right");
       say();
       // A key pressed next is the game's, not the button's.
