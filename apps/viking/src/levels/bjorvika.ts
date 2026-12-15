@@ -820,7 +820,7 @@ export const BJORVIKA: LevelDef = {
     // clouds far off over the fjord, the air thick toward the horizon, a few crows. Under him the new blocks' façades fill the
     // screen with their windows (order 45): left as they are.
     // Order 58: fair-weather clouds high over him, nearer than the far ones, lit from below by the low sun (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 9, looks: LOOKS, windows: 34, glow: "#5a4868" }, top),
+    sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 9, looks: LOOKS, windows: 34, glow: "#5a4868", cirrus: 2, gulls: 2, plane: true, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
     tile(t, c, r, x, y, map) {
       if (t === "#") granite(c, r, x, y, map);
       else if (t === "U") concrete(c, r, x, y, map);

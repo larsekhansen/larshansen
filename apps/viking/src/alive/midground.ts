@@ -3,7 +3,7 @@ import { WHITE } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
-import { openAt, streetAt, wetAt, type Grounded } from "./rise";
+import { openAt, streetAt, streetLine, wetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
 import { BIRCH, LEAF, NEEDLE } from "./craft";
@@ -409,8 +409,23 @@ export function midClear(map: TileMap, def: Grounded, kind: MidKind, x0: number,
 /**
  * How far (world pixels) the piece over `x0` to `x1` stands from the nearest column `midClear` would refuse it (a pit, water unless it is
  * a ship, a ledge's paint at the street's height), looked for up to `EASE` either side: 0 where one is under it, `EASE` where none is near.
+ * Where the street steps near it (order 96, #290), how far its middle may move before the rule would refuse it there instead: `street` is
+ * the street under its middle, which moves with the view where the street steps, and a ledge's row came into the rows it was asked at, or
+ * left them, in one step, so the piece stood whole and was gone the next (Akershus, 11 times; 19 in the game). Where the street is flat
+ * across the look, the two are the same.
  */
 export function clearance(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number, street: number): number {
+  const line = streetLine(map, def);
+  const mid = (x0 + x1) / 2;
+  const c0 = Math.max(0, Math.floor((mid - EASE) / TILE - 0.5));
+  const c1 = Math.min(map.cols - 1, Math.floor((mid + EASE) / TILE - 0.5) + 1);
+  let flat = true;
+  for (let c = c0 + 1; c <= c1 && flat; c++) flat = line[c] === line[c0];
+  if (!flat && near(map, def, kind, x0 - EASE, x1 + EASE, line, c0, c1)) {
+    const half = (x1 - x0) / 2;
+    for (let k = 0; k < EASE; k++) for (const u of k ? [mid - k, mid + k] : [mid]) if (refused(map, def, kind, u - half, u + half, Math.round(streetAt(map, def, u)))) return k;
+    return EASE;
+  }
   let d = EASE;
   for (let c = Math.floor((x0 - EASE) / TILE); c <= Math.floor((x1 + EASE) / TILE); c++) {
     const a = c * TILE;
@@ -419,6 +434,32 @@ export function clearance(map: TileMap, def: Grounded, kind: MidKind, x0: number
     if (!midClear(map, def, kind, a + TILE / 2, a + TILE / 2, street)) d = gap;
   }
   return d;
+}
+
+/**
+ * Whether anything `midClear` could refuse lies between `x0` and `x1` at any street the line takes over columns `c0` to `c1` (order 96):
+ * where nothing does, a piece over a stepping street is as clear as over a flat one, and the slow look is not needed.
+ */
+function near(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number, line: Float32Array, c0: number, c1: number): boolean {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let c = c0; c <= c1; c++) {
+    lo = Math.min(lo, line[c]);
+    hi = Math.max(hi, line[c]);
+  }
+  for (let c = Math.floor(x0 / TILE); c <= Math.floor(x1 / TILE); c++) {
+    const m = c * TILE + TILE / 2;
+    if (openAt(map, def, m) || (kind !== "ship" && wetAt(map, def, m))) return true;
+    if (c < 0 || c >= map.cols) continue;
+    for (let r = Math.max(0, Math.floor((Math.round(lo) - TILE) / TILE)); r <= Math.min(map.rows - 1, Math.floor(Math.round(hi) / TILE)); r++) if (map.isOneWay(c, r)) return true;
+  }
+  return false;
+}
+
+/** Whether a column under the piece over `x0` to `x1`, standing on `street`, is one `midClear` refuses (order 96). */
+function refused(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number, street: number): boolean {
+  for (let c = Math.floor(x0 / TILE); c <= Math.floor(x1 / TILE); c++) if (!midClear(map, def, kind, c * TILE + TILE / 2, c * TILE + TILE / 2, street)) return true;
+  return false;
 }
 
 /**

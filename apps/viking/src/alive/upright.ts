@@ -128,7 +128,30 @@ export interface Weather {
   windows?: number;
   /** Order 82 (#243): the glow over the ridge after dark and under the thin clouds: the city's (warm) where a town lies under it; the moon's unless said. */
   glow?: string;
+  /**
+   * Order 96 (#256): high thin cloud in bands (cirrus), by day and at evening, faint at twilight, none at night: how many bands, high over
+   * him, each its own fibres drawn out along the wind and its own slow speed.
+   */
+  cirrus?: number;
+  /** Order 96: gulls wheeling high by the sea, by day and at evening: how many (1 or 2). */
+  gulls?: number;
+  /**
+   * Order 96: the world y of the horizon the page gives the kit's sky (`main.ts`), so the tall sky knows where the kit's moon stands: after
+   * dark a soft halo round it (on a clear night; none under a cover or a look's own moon).
+   */
+  horizon?: number;
+  /**
+   * Order 96: low cloud lying along the far ridge, in front of its foot, where the tall sky was a flat band of far land and air: how many.
+   * By day lit on its top, at evening warm under it, after dark lit from under by the town's glow (`glow`) or touched by the moon.
+   */
+  low?: number;
 }
+
+/**
+ * Order 96 (#256, ADR 0078): what this order adds to the tall sky (the cirrus, the gulls, the moon's halo, the low clouds lit from under,
+ * the cover's bellies and seam, the trail's slow crossing), on unless `?debug&tall=0` asks to compare without it.
+ */
+export const TALL96 = { on: !(typeof location !== "undefined" && ((q) => q.has("debug") && q.get("tall") === "0")(new URLSearchParams(location.search))) };
 
 /** Where the sky band runs: from the top of the canvas to the row of his eyes, less a margin. */
 function eyeRow(v: View) {
@@ -393,6 +416,139 @@ function cloudlet(tone: Tone, k: number): Piece {
   });
 }
 
+/**
+ * A band of high thin cloud (cirrus, order 96): fibres a pixel high drawn out along the wind, each rising a pixel every few as the wind
+ * shears it, many in the band's middle and few toward its ragged ends; a few lit, the rest the body. `w` wide, `h` high, its shape by `k`.
+ * After the low sun has set under it (evening) its lower fibres are lit from under in the horizon's warmth.
+ */
+function cirrus(tone: Tone, k: number): Piece {
+  const w = 150 + ((k * 37) % 70);
+  const h = 12;
+  const r = seeded(hashed(613, k, w));
+  const dim = tone.phase === "twilight" ? 0.5 : tone.phase === "evening" ? 0.22 : 0.3;
+  // By day toward the air between the top and the horizon, not the top's blue: a blue as deep as the top's, so pale, is the calm outline's.
+  const body = mix(tone.streak, tone.phase === "day" ? mix(tone.top, tone.low, 0.5) : tone.top, dim);
+  const lit = tone.phase === "twilight" ? mix(tone.streak, tone.top, 0.3) : mix(tone.streak, WHITE, tone.phase === "day" ? 0.35 : 0.12);
+  const under = tone.phase === "evening" ? mix(tone.streak, tone.low, 0.45) : body;
+  const at = new Map<number, string>();
+  // The band's thickness along it: a lens, ragged.
+  const half = (x: number) => (h / 2) * Math.pow(Math.max(0, Math.sin((Math.PI * x) / (w - 1))), 0.7);
+  const n = Math.round(w / 5);
+  for (let i = 0; i < n; i++) {
+    const x0 = Math.floor(r() * w);
+    const len = 6 + Math.floor(r() * 26);
+    const y0 = Math.round(h / 2 + (r() - 0.5) * 2 * half(x0));
+    const rise = 9 + Math.floor(r() * 8);
+    const c = r() < 0.3 ? lit : y0 > h * 0.6 ? under : body;
+    for (let j = 0; j < len; j++) {
+      const x = x0 + j;
+      const y = y0 - Math.floor(j / rise);
+      if (x >= w || y < 0 || y >= h || Math.abs(y + 0.5 - h / 2) > half(x) + 0.5) continue;
+      // Broken here and there, as a fibre thins.
+      if ((x * 5 + y * 3 + k) % 13 === 0) continue;
+      at.set(y * w + x, c);
+    }
+  }
+  return custom(`sky cirrus ${tone.id} ${k}`, w, h, (x, y) => at.get(y * w + x) ?? null);
+}
+
+/**
+ * The kit's moon's halo on a clear night (order 96): rings of its light round it, each fainter outward, their edges broken pixel by pixel,
+ * seen through over the sky's own colour (so it lightens the sky round the moon and never darkens it); nothing over the moon itself.
+ */
+function halo(phase: Phase): Piece {
+  const R = 19;
+  const a = phase === "twilight" ? [0.08, 0.055, 0.03] : [0.12, 0.08, 0.045];
+  const light = "216, 222, 240";
+  const rings = a.map((k) => `rgba(${light}, ${k})`);
+  return custom(`sky halo ${phase}`, R * 2 + 1, R * 2 + 1, (x, y) => {
+    const d = Math.hypot(x - R, y - R);
+    // A pixel on a ring's edge goes to the ring inside or outside it by a checker, so the edge is broken, not drawn with a compass.
+    const e = d + ((x + y) % 2 ? 0.35 : -0.35);
+    if (e <= 7.6 || e > R) return null;
+    return e <= 11 ? rings[0] : e <= 15 ? rings[1] : rings[2];
+  });
+}
+
+/**
+ * Low cloud lying along the far ridge (order 96): a long flat cloud, its top uneven, its ends ragged, nearer than the ridge so it lies in
+ * front of its foot. By day its top lit and its foot a shade toward the horizon's air; at evening its foot warm from the low sun; after
+ * dark lit from under by a town's `glow` (or, with none, only touched by the moon), so it reads as cloud between the stars and the town.
+ */
+function lowCloud(tone: Tone, glow: string | undefined, k: number): Piece {
+  const w = 120 + ((k * 53) % 70);
+  const h = 8;
+  const dark = tone.phase === "night" || tone.phase === "twilight";
+  const moon = MOONLIT[tone.phase] ?? tone.rim;
+  const sky = mix(tone.top, tone.low, 0.55);
+  const body = dark ? mix(sky, glow ?? moon, glow ? 0.28 : 0.2) : mix(tone.far, tone.low, tone.phase === "day" ? 0.55 : 0.4);
+  const top = dark ? mix(body, moon, 0.32) : mix(tone.far, WHITE, tone.phase === "day" ? 0.4 : 0.1);
+  const foot = dark ? (glow ? mix(body, glow, 0.55) : mix(body, sky, 0.3)) : tone.phase === "evening" ? mix(body, tone.cumulus[4], 0.45) : mix(body, tone.low, 0.35);
+  return custom(`sky low ${tone.id} ${glow ?? ""} ${k}`, w, h, (x, y) => {
+    const end = Math.min(x, w - 1 - x);
+    const head = Math.round(2.5 - Math.min(2.5, end / 9) + 1.4 * Math.sin(x * 0.11 + k * 2) + 1.4);
+    const bottom = h - 1 - Math.round(0.6 + 0.6 * Math.sin(x * 0.17 + k));
+    if (y < head || y > bottom || (end < 12 && (x * 7 + y * 5 + k) % 3 === 0)) return null;
+    return y === head ? top : y >= bottom - 1 ? foot : body;
+  });
+}
+
+/**
+ * The underside of a grey cover (order 96): its base hanging in broad bellies, each darker at its foot, and a lighter seam along the top of
+ * each where the cover's layers part: a strip as wide as `RIDGE_W` whose ends meet, so it runs on without a seam of its own.
+ */
+function bellies(tone: Tone, k: number): Piece {
+  const w = RIDGE_W;
+  const h = 12;
+  const grey = tone.cover[0];
+  const deep = mix(grey, INK, 0.12);
+  const seam = mix(grey, WHITE, 0.25);
+  const r = seeded(hashed(877, k));
+  // Each belly: where it starts, how wide, how deep.
+  const lobes: { x: number; w: number; d: number }[] = [];
+  for (let x = Math.floor(r() * 20); x < w - 20; ) {
+    const lw = 26 + Math.floor(r() * 30);
+    lobes.push({ x, w: lw, d: 4 + Math.floor(r() * 6) });
+    x += lw - 4 + Math.floor(r() * 8);
+  }
+  const depth = (x: number) => {
+    let best = -1;
+    for (const l of lobes) {
+      const u = (x - l.x) / l.w;
+      if (u >= 0 && u <= 1) best = Math.max(best, Math.round(l.d * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2))));
+    }
+    return best;
+  };
+  return custom(`sky bellies ${tone.id} ${k}`, w, h, (x, y) => {
+    const d = depth(x);
+    if (d < 0 || y > d + 1) return null;
+    // The seam: the top row of each belly, lit; its last two rows the deep shade; between, the cover's own grey.
+    if (y === 0) return d >= 2 ? seam : null;
+    return y >= d ? deep : grey;
+  });
+}
+
+/** A gull high over the sea (order 96): a white body and two wings in a shallow bend, their tips grey; wings up on a beat. */
+function gull(x: number, y: number, up: boolean, body: string, tip: string) {
+  const g = ctx();
+  g.fillStyle = body;
+  if (up) {
+    g.fillRect(x - 2, y, 2, 1);
+    g.fillRect(x + 1, y, 2, 1);
+    g.fillRect(x, y + 1, 1, 1);
+    g.fillStyle = tip;
+    g.fillRect(x - 3, y - 1, 1, 1);
+    g.fillRect(x + 3, y - 1, 1, 1);
+  } else {
+    g.fillRect(x - 2, y, 2, 1);
+    g.fillRect(x + 1, y, 2, 1);
+    g.fillRect(x, y + 1, 1, 1);
+    g.fillStyle = tip;
+    g.fillRect(x - 3, y + 1, 1, 1);
+    g.fillRect(x + 3, y + 1, 1, 1);
+  }
+}
+
 // --- The sky band ------------------------------------------------------------------------------------------------------
 
 /** What the level's tall sky holds over the far view, on an upright screen, under the bar's `top` rows; `w` says what (`Weather`). */
@@ -417,6 +573,14 @@ export function skyBand(v: View, w: Weather, top: number) {
         [Math.ceil(stars / 3), 0.009, 151]
       ])
         for (let x = -((((view.camXf * f) % 300) + 300) % 300); x < view.w; x += 300) put(starSheet(n, phase, sh, seed), x, top, 300);
+  }
+  const more = TALL96.on;
+  // Order 96: the kit's moon's halo on a clear night, where the kit's moon is (`drawSky`: at 0.78 across, 96 over the horizon). Not under a
+  // cover (the moon is behind it) nor where a place's own look draws its own sky.
+  const horizon = w.horizon ?? w.curtains;
+  if (more && dark && horizon !== undefined && !w.cover && !w.looks?.[phase]) {
+    const cy = Math.max(14, horizon - view.camY - 96);
+    put(halo(phase), Math.round(view.w * 0.78) - 19, Math.round(cy) - 19, 39);
   }
   // Order 82 (#243): after dark, the sky's glow low over the far ridge (the city's where it has one), so the ridge stands dark against
   // a lighter sky; where the northern lights are, they are its glow, and nothing is drawn over them.
@@ -443,15 +607,36 @@ export function skyBand(v: View, w: Weather, top: number) {
       const p = stratus(tone, k);
       put(p, across(40 + k * 157, 0.02 + k * 0.012, t, 0.01 + k * 0.006, 170), Math.round(top + 8 + k * span * 0.16 + (k % 2) * 6), 170);
     }
+    // Order 96: the cover's own shape, its base in broad bellies with a lighter seam on each, two rows of them going away (the farther
+    // lower, slower, and drawn toward the air), so a grey day is a cover and not an empty grey.
+    if (more)
+      for (let k = 1; k >= 0; k--) {
+        const y = Math.round(top + span * (0.2 + k * 0.17));
+        const o = Math.floor(view.camXf * (0.018 - k * 0.006) + (view.reduced ? 0 : t * (0.008 - k * 0.003)));
+        const x0 = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
+        const p = bellies(k ? { ...tone, id: `${tone.id} far`, cover: [mix(tone.cover[0], tone.low, 0.45), tone.cover[1]] } : tone, k);
+        for (let x = x0; x < view.w; x += RIDGE_W) put(p, x, y, RIDGE_W);
+      }
   }
+  // Order 96: high thin cloud in bands, by day and at evening (faint at twilight), the highest the largest and the quickest with the
+  // camera; drifting with the wind a pixel in four seconds or so.
+  if (more && phase !== "night" && !w.cover)
+    for (let k = 0; k < (w.cirrus ?? 0); k++) {
+      const s = (w.seed ?? 0) * 5 + k;
+      const p = cirrus(tone, s);
+      const pw = 150 + ((s * 37) % 70);
+      // The first at the band's top, cut by it, as if it ran on over him; the rest lower down, smaller with the distance.
+      const y = Math.round(top - 3 + span * k * 0.13 + ((s * 7) % 9));
+      put(p, across(60 + k * 173 + s * 29, 0.02 - k * 0.004, t, 0.004 - k * 0.001, pw), y, pw);
+    }
   // Thin high streaks, in the upper third.
   for (let k = 0; k < (w.streaks ?? 0); k++) {
     const p = streak(tone, k);
     const y = Math.round(top + 14 + ((k * 37) % 30) + k * span * 0.09);
     put(p, across(30 + k * 113, 0.015 + k * 0.004, t, 0.004 + k * 0.002, 80), y, 80);
   }
-  // A plane's trail, high and still.
-  if (w.trail && (phase === "day" || phase === "evening")) put(trail(tone), across(160, 0.01, 0, 0, 120), top + 26, 120);
+  // A plane's trail, high: since order 96 crossing slowly (about two pixels a second), still with reduced motion.
+  if (w.trail && (phase === "day" || phase === "evening")) put(trail(tone), across(160, 0.01, more ? t : 0, more ? 0.035 : 0, 120), top + 26, 120);
   // Order 86 (#256): after dusk a plane's light crossing high and slowly, a pale light blinking brighter now and then (never red: red hurts).
   if (w.plane && phase !== "day" && !view.reduced) {
     const x = Math.round(across(90, 0.004, t, 0.05, 4));
@@ -485,6 +670,21 @@ export function skyBand(v: View, w: Weather, top: number) {
       g.fillRect(bx + 1, by - 1 + ((flap + i) % 2), 1, 1);
     }
   }
+  // Order 96: gulls wheeling high by the sea, by day and at evening: slow wide circles, flattened as seen from under them, gliding, the
+  // wings beating twice now and then (a beat in a fifth of a second, under three a second). Still with reduced motion.
+  if (more && w.gulls && (phase === "day" || phase === "evening"))
+    for (let i = 0; i < w.gulls; i++) {
+      const s = hashed(919, w.seed ?? 0, i);
+      const ph = (s % 628) / 100;
+      const tt = view.reduced ? 0 : t;
+      const cx = across(50 + (s % 140), 0.06 + i * 0.01, t, 0.012, 60) + 30;
+      const cy = top + span * (0.2 + i * 0.12) + ((s >> 4) % 12);
+      const a = tt * (0.0035 + i * 0.0008) + ph;
+      const beat = !view.reduced && (tt + (s % 200)) % 220 < 24 && Math.floor(tt / 12) % 2 === 1;
+      const body = phase === "day" ? "#f4f4ef" : mix("#f4f4ef", tone.low, 0.3);
+      const tip = phase === "day" ? "#8d969c" : mix("#8d969c", tone.top, 0.3);
+      gull(Math.round(cx + Math.cos(a) * 24), Math.round(cy + Math.sin(a) * 6), beat, body, tip);
+    }
   // Order 81: bands of cloudlets between the streaks and the far row, each at its own speed, the lower slower and smaller.
   for (let b = 0; b < (w.bands ?? 3); b++) {
     const y0 = Math.round(top + span * (0.36 + b * 0.13));
@@ -514,6 +714,15 @@ export function skyBand(v: View, w: Weather, top: number) {
     const x = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
     for (let k = x; k < view.w; k += RIDGE_W) put(p, k, ridgeY, RIDGE_W);
   }
+  // Order 96: low cloud lying along the ridge, in front of its foot (where the far land and the air under it were one flat band), the
+  // nearer lower and a little quicker with the camera than the ridge, drifting with the wind.
+  if (more && w.low && w.ridge !== 0)
+    for (let k = 0; k < w.low; k++) {
+      const s = (w.seed ?? 0) * 3 + k;
+      const pw = 120 + ((s * 53) % 70);
+      const y = Math.round(ridgeY + ridgeH - 9 + k * 15 + ((s * 7) % 5));
+      put(lowCloud(tone, dark ? w.glow : undefined, s), across(30 + k * 151 + s * 41, 0.07 + k * 0.008, t, 0.005 + k * 0.002, pw), y, pw);
+    }
   // Small far clouds low over the horizon, smaller and paler the nearer it.
   for (let k = 0; k < (w.far ?? 0); k++) {
     const p = farCloud(tone, k);

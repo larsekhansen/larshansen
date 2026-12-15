@@ -91,14 +91,17 @@ describe("the near band (order 81)", () => {
 });
 
 describe("the mid-ground keeps off water and from behind edge markers (order 82, #246)", () => {
-  test("walking the view across every level, no piece but a ship stands over water, none over a pit, none behind a ledge's paint at the street's height", async () => {
+  test("walking the view across every level, no piece but a ship stands over water, none over a pit, none behind a ledge's paint at the street's height; and none pops (order 96)", async () => {
     const { view } = await import("@larshansen/pixelkit/paint");
     const { TILE } = await import("@larshansen/pixelkit/config");
     const { newPlay } = await import("../game/play");
-    const { LANGKAIA_MID, midPlaced } = await import("./midground");
+    const { LANGKAIA_MID, MID, midPieces, midPlaced } = await import("./midground");
     const { streetAt } = await import("./rise");
     const was = { ...view };
     const wrong: string[] = [];
+    // Order 96 (#290): a piece wholly in view whose shown height changes by half or more in one 6 px step of the view pops (order 86's
+    // count, `o86/bin/depthnums.ts`): 19 in the game after order 86, 11 at Akershus where the street steps; none now.
+    const pops: string[] = [];
     let seen = 0;
     try {
       for (const st of BUILT) {
@@ -108,9 +111,25 @@ describe("the mid-ground keeps off water and from behind edge markers (order 82,
         const map = newPlay(def, {}).map;
         for (const w of [240, 420]) {
           Object.assign(view, { w, h: 200 });
+          const last = new Map<number, number>();
           for (let cx = 0; cx < map.width - w; cx += 6) {
             Object.assign(view, { camX: cx, camXf: cx });
-            for (const q of midPlaced(def, m, map)) {
+            const placed = midPlaced(def, m, map);
+            const shown = new Map(placed.map((q) => [q.p.x, Math.max(0, q.p.h + 3 - q.sunk) / (q.p.h + 3)]));
+            const o = Math.floor((cx + w / 2) * MID - w / 2);
+            for (const pc of midPieces(def.id, m, map.width)) {
+              const x = pc.x - o;
+              const wx = cx + x + pc.w / 2;
+              if (x < 0 || x + pc.w > w || (m.spans && !m.spans.some(([a, b]) => wx >= a && wx < b))) {
+                last.delete(pc.x);
+                continue;
+              }
+              const now = shown.get(pc.x) ?? 0;
+              const was = last.get(pc.x);
+              if (was !== undefined && Math.abs(was - now) >= 0.5) pops.push(`${st.id}: a ${pc.kind} at ${w} across, the view at ${cx}, ${was.toFixed(2)} to ${now.toFixed(2)} shown`);
+              last.set(pc.x, now);
+            }
+            for (const q of placed) {
               seen++;
               // Read from the map itself, column by column under the whole piece: what the street is there.
               const x0 = cx + q.x;
@@ -140,5 +159,6 @@ describe("the mid-ground keeps off water and from behind edge markers (order 82,
     }
     expect(seen).toBeGreaterThan(1000);
     expect(wrong.slice(0, 12)).toEqual([]);
+    expect(pops.slice(0, 12)).toEqual([]);
   }, 60_000);
 });

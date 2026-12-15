@@ -1004,7 +1004,7 @@ export const AKERSHUS: LevelDef = {
     // On an upright screen (order 45): a fair day over the fjord: high streaks, small clouds far off, the air thick toward the
     // horizon, a few gulls. Under him the walls he climbs, which are the level's own.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 2, far: 2, birds: "few", haze: 100, near: 2, seed: 7, looks: LOOKS }, top),
+    sky: (v, top) => skyBand(v, { streaks: 2, far: 2, birds: "few", haze: 100, near: 2, seed: 7, looks: LOOKS, cirrus: 2, gulls: 1, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
     ledges: { _: STONE_LEDGE, "=": IVY, "-": COPPER, "^": SLATE },
     carrier: (_i, at) => hoist(at),
     enemy(e, v) {

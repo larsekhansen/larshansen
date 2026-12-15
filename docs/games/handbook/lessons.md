@@ -1166,6 +1166,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A step's motion counts what carries him** (order 95): dropping the lean's "his full run toward what he faces" made Slottet's hot
   dog come at him unseen while he stood on a moving cart (his own speed nought). His place this step less last step's, carriers and all,
   mended it. *Where a rule asks how he moves, ask the world's place, not the body's own speed.*
+- **Recount the target's number on today's picture before chasing it** (order 96): the order asked Gamlebyen's night down from 58 %
+  plain and Østensjøvannet's from 39 %. Those were order 82's counts on screenshots at a pixel ratio of 1, before order 84 made the art
+  pixel 5; on today's view the test's own count said 25 % for both at night, and only Gamlebyen by day was over the 30 % asked. A second, stricter
+  count (order 81's eye rule) put beside it found where the sky was still empty, and that is what the work followed. *Two counts that
+  disagree tell you what each one cannot see; say which one the number in the order came from.*
+- **Find where the plain rows lie before adding to the sky** (order 96): marked row by row, the empty rows were not in the high sky the
+  order pictured but in one band in every level, between the far ridge's foot and the far view, where the ridge, the air and the haze
+  were one colour. Low cloud laid along that line did more than all the high cloud together. *Mark the empty rows on the picture first;
+  fill where they are, not where the eye expects.*
+- **A pale colour can land on a role** (order 96): the high thin cloud's body by day, the sky's streak mixed with the top's blue, came
+  8.1 from the calm outline's pale periwinkle, and the colour test caught it in every day sky. Mixing toward the low air instead kept
+  it a sky colour (11.7 off). *A tint between white and the sky's blue is near the calm outline; test a new sky colour against the roles
+  before looking at it.*
 
 ## What worked and should be kept
 

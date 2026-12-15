@@ -7,10 +7,10 @@ import { newPlay } from "../game/play";
 import { airFaults } from "../game/framewalk";
 import { recorder } from "../render/reduced.walk";
 import { airOf } from "../render/haze";
-import { horizonColor } from "@larshansen/pixelkit/sky";
+import { horizonColor, snowfall } from "@larshansen/pixelkit/sky";
 import { seeded } from "@larshansen/pixelkit/paint";
 import { hashed } from "./seeds";
-import { LANGKAIA_AIR, airColours, drawAirBack, drawAirFar, drawAirMid, moteKinds, motes, nearColour, nearMotes, type Air } from "./air";
+import { LANGKAIA_AIR, airColours, drawAirBack, drawAirFar, drawAirMid, moteKinds, motes, nearColour, nearMotes, snowOff, type Air } from "./air";
 import { LANGKAIA_MID } from "./midground";
 import { deltaE, parseColour, tinted } from "../render/fields";
 
@@ -127,6 +127,31 @@ describe("the air that moves (order 86)", () => {
       expect(airFaults(s, p, air)).toEqual([]);
     }
     expect(found).toBeGreaterThan(0);
+  });
+
+  test("order 96 (#289): the walk's check finds a flake of the kit's snow over what he must read when nothing is kept off, and none as the page keeps it off", async () => {
+    for (const id of ["holmenkollen", "nabolaget"]) {
+      const def = await loadLevel(id);
+      const p = newPlay(def, {});
+      let found = 0;
+      let kept = 0;
+      let all = 0;
+      for (let t = 0; t < 600; t += 7) {
+        p.t = t;
+        const s = { name: "plant", view: { w: 235, h: 508 }, cam: { x: Math.max(0, p.body.x - 100), y: p.body.y - 330 } } as never;
+        found += airFaults(s, p, undefined, true, true).length;
+        expect(airFaults(s, p, undefined, false, true), id).toEqual([]);
+        const was = { ...view };
+        Object.assign(view, { w: 235, h: 508, camX: Math.max(0, p.body.x - 100), camXf: Math.max(0, p.body.x - 100), camY: p.body.y - 330, reduced: false });
+        const flakes = snowfall({ snow: true } as Parameters<typeof snowfall>[0], t);
+        all += flakes.length;
+        kept += snowOff(flakes, p).length;
+        Object.assign(view, was);
+      }
+      expect(found, id).toBeGreaterThan(0);
+      // Thinned only round what he reads: most of the snow still falls (the stretch he reads is a fifth of an upright view or less).
+      expect(kept / all, id).toBeGreaterThan(0.7);
+    }
   });
 
   test("#254: until a place's own sky can be drawn (feel's file), the haze goes toward the kit's horizon", async () => {

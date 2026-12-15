@@ -318,6 +318,8 @@ const AROUND = 4;
 const OVER = 14;
 /** How far from what it keeps off a near mote fades in, art pixels. */
 export const FADE = 6;
+/** How far from what it keeps off the kit's snow thins (order 96), art pixels: wider than a mote's fade, as a flake cannot fade. */
+const SNOW_FADE = 14;
 
 /**
  * What near motes keep off on the screen (art pixels) under camera (`camX`, `camY`): the stretch he reads (`READ`, by his facing), every
@@ -340,6 +342,24 @@ export function keepOff(p: Play, camX: number, camY: number): Box[] {
   const boss = bossBody(p);
   if (boss) add(boss, AROUND, OVER);
   return out;
+}
+
+/**
+ * Order 96 (#289, ADR 0078): the kit's falling snow (`snowfall` in `pixelkit/sky.ts`, screen art pixels, drawn on the text canvas in
+ * front of everything) kept off what the near motes keep off (`keepOff`): none where a flake would meet it, and within `SNOW_FADE`
+ * pixels of it a share of them, fewer the nearer, picked by each flake's place in the list (dithered: the kit draws every flake in one
+ * colour, so none can fade; each goes at its own distance, and the snow thins toward him rather than stopping at a line). `bare`: all of
+ * them, nothing kept off (the frame walk's planted fault).
+ */
+export function snowOff<F extends { x: number; y: number; size: number }>(snow: F[], p: Play, bare = false): F[] {
+  if (bare || !snow.length) return snow;
+  const off = keepOff(p, view.camX, view.camY);
+  return snow.filter((f, i) => {
+    const q = { x: f.x, y: f.y, w: f.size, h: 1 };
+    let d = Infinity;
+    for (const k of off) d = Math.min(d, apart(q, k));
+    return d > 0 && (d >= SNOW_FADE || (i * 0.618034) % 1 < d / SNOW_FADE);
+  });
 }
 
 /** How far a rectangle stands from a box, art pixels (0 where they meet). */

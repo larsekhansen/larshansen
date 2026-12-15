@@ -182,12 +182,19 @@ export function raster(w: number, h: number, seen?: (c: string, grad: boolean) =
     flat(from: number, to: number): number {
       return this.rows(from, to).longest;
     },
-    /** The rows from `from` to `to` with detail on under 1 % of the row: the longest run of them, and how many in all (order 58). */
-    rows(from: number, to: number): { longest: number; all: number } {
+    /**
+     * The rows from `from` to `to` with detail on under 1 % of the row: the longest run of them, and how many in all (order 58); and
+     * (order 96) how many are empty by order 81's eye: 97 % of the row's pixels within 10 of its median colour on every channel, so a
+     * row a few faint stars or one small bird cross is empty, and one a band of cloud crosses is not.
+     */
+    rows(from: number, to: number, eye = false): { longest: number; all: number; empty: number } {
       let best = 0;
       let cur = 0;
       let all = 0;
+      let empty = 0;
       const d = (i: number, j: number) => Math.abs(px[i] - px[j]) + Math.abs(px[i + 1] - px[j + 1]) + Math.abs(px[i + 2] - px[j + 2]);
+      const ch = new Float32Array(w);
+      const med = [0, 0, 0];
       for (let y = Math.max(0, from); y < Math.min(h, to); y++) {
         let n = 0;
         for (let x = 0; x < w; x++) {
@@ -198,8 +205,20 @@ export function raster(w: number, h: number, seen?: (c: string, grad: boolean) =
           best = Math.max(best, ++cur);
           all++;
         } else cur = 0;
+        if (!eye) continue;
+        for (let c = 0; c < 3; c++) {
+          for (let x = 0; x < w; x++) ch[x] = px[(y * w + x) * 3 + c];
+          ch.sort();
+          med[c] = ch[w >> 1];
+        }
+        let off = 0;
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 3;
+          if (Math.abs(px[i] - med[0]) > 10 || Math.abs(px[i + 1] - med[1]) > 10 || Math.abs(px[i + 2] - med[2]) > 10) off++;
+        }
+        if (off <= 0.03 * w) empty++;
       }
-      return { longest: best, all };
+      return { longest: best, all, empty };
     }
   };
 }
@@ -294,7 +313,7 @@ export async function scenes(): Promise<{ id: string; def: LevelDef }[]> {
  * haze, the water, the tiles and what the level draws under them, the street tinted. What moves and he are not drawn. The passes are
  * drawn once a place (none draws differently under another sky: `render/warning.test.ts` holds it) and washed and tinted for each sky.
  */
-function passes(def: LevelDef, play: Play, t: number, him: { x: number; y: number }, far?: Map<string, number>) {
+export function passes(def: LevelDef, play: Play, t: number, him: { x: number; y: number }, far?: Map<string, number>) {
   const v = viewOf(skyFor(new Date(2026, 5, 15, 12), "day"), t, him);
   const art = def.art;
   const himRow = him.y - view.camYf;
@@ -328,7 +347,7 @@ function passes(def: LevelDef, play: Play, t: number, him: { x: number; y: numbe
   }, 0);
   return out;
 }
-function composed(def: LevelDef, play: Play, drawn: ReturnType<typeof passes>, sky: Sky, t: number, him: { x: number; y: number }, top: number) {
+export function composed(def: LevelDef, play: Play, drawn: ReturnType<typeof passes>, sky: Sky, t: number, him: { x: number; y: number }, top: number) {
   const out = raster(view.w, view.h, undefined, "out");
   target(out.ctx);
   // The sky reaches its horizon's colour at his row, as the page hands the kit upright (order 46).
@@ -356,6 +375,8 @@ export interface Flats {
   under: number;
   at: string;
   all: { sky: number; under: number; skyAt: string; underAt: string };
+  /** Order 96: the most of the rows over his head that are empty by order 81's eye (`rows`), as a share of the screen under the bar, and where. */
+  empty: { sky: number; at: string };
   /** At each of `HELD_AT`'s places, the most of the same four over its sizes and skies. */
   held: Record<string, { sky: number; under: number; allSky: number; allUnder: number }>;
   /**
@@ -368,12 +389,15 @@ const FLATS = new Map<string, Flats>();
 export async function flats(id: string, def: LevelDef): Promise<Flats> {
   let f = FLATS.get(id);
   if (f) return f;
-  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, held: {}, far: [] };
+  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, empty: { sky: 0, at: "" }, held: {}, far: [] };
   const farMost = new Map<string, number>();
   const { play, at } = await places(id, def);
   const was = { ...view };
   // By day, and under its own sky where that is not a day's (a winter's day or 17 May draws its passes as any day does).
   const skies = def.sky === "day" || def.sky === "winterday" || def.sky === "17mai" ? [SKIES[0]] : [SKIES[0], SKIES[SKIES.length - 1]];
+  // Order 96: and at night, where its own sky is not the night already, for the plain rows over his head only (the plain share is held
+  // by day and after dark); the bands under him at night are not what it measures (found then: Rådhuset's ground under him at night).
+  const night = def.sky === "night" || !def.sky ? null : SKIES[3];
   try {
     for (const [w, h] of SIZES)
       for (const pl of at) {
@@ -385,17 +409,19 @@ export async function flats(id: string, def: LevelDef): Promise<Flats> {
         const far = new Map<string, number>();
         const drawn = passes(def, play, pl.t, him, far);
         for (const [k, n] of far) farMost.set(k, Math.max(farMost.get(k) ?? 0, n));
-        for (const s of skies) {
+        for (const s of night ? [...skies, night] : skies) {
           const r = composed(def, play, drawn, s.sky(def), pl.t, him, top);
-          const over = r.rows(top, feet - PLAYER.h);
+          const over = r.rows(top, feet - PLAYER.h, true);
+          const where = `${w}x${h} ${pl.name} (${s.name})`;
+          if (share(over.all) > f.all.sky) Object.assign(f.all, { sky: share(over.all), skyAt: where });
+          if (share(over.empty) > f.empty.sky) f.empty = { sky: share(over.empty), at: where };
+          if (s === night) continue;
           const under = r.rows(feet + 1, v.h);
           const above = share(over.longest);
           const below = share(under.longest);
           if (above > f.sky) f.sky = above;
           if (below > f.under) f.under = below;
           if (Math.max(above, below) >= Math.max(f.sky, f.under)) f.at = `${w}x${h} ${pl.name} (${s.name}) ${above >= below ? "over his head" : "under his feet"}`;
-          const where = `${w}x${h} ${pl.name} (${s.name})`;
-          if (share(over.all) > f.all.sky) Object.assign(f.all, { sky: share(over.all), skyAt: where });
           if (share(under.all) > f.all.under) Object.assign(f.all, { under: share(under.all), underAt: where });
           if (HELD_AT[id]?.some((p) => p.name === pl.name)) {
             const k = (f.held[pl.name] ??= { sky: 0, under: 0, allSky: 0, allUnder: 0 });

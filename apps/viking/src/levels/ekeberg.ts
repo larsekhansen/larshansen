@@ -1170,7 +1170,7 @@ export const EKEBERG: LevelDef = {
     ground: () => ({ top: HILL.grass, dot: HILL.grassDark, fill: HILL.soil }),
     // On an upright screen (order 45): the evening's first stars high over the Scream's bands, a few crows; under the hillside,
     // its stones and the oaks' roots, darkening into the rock.
-    sky: (v, top) => skyBand(v, { stars: 30, birds: "few", far: 2, windows: 30, glow: "#5a4868" }, top),
+    sky: (v, top) => skyBand(v, { stars: 30, birds: "few", far: 2, windows: 30, glow: "#5a4868", cirrus: 2, plane: true, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
     under: (_v, m) => underBand(m, { letters: "#K", from: 2, over: 110, dark: "#1a1622", most: 0.85, deep: { "#": [HILLSIDE.ramp[0]], K: [QUARRY.ramp[0]] }, things: inTheGround({ stone: mix(STONE.base, HILL.soil, 0.25), root: mix(HILL.soil, INK, 0.45), every: 64 }) }),
     tile(t, c, r, x, y, m) {
       if (t === "#") {

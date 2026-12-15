@@ -891,7 +891,7 @@ const QUAY_STONE: Grain = {
  * toward the horizon, a few gulls; under the square and the quay, the granite going down to its shaded courses and an old water main.
  */
 // Order 58: and by day fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-const UPRIGHT_SKY = { streaks: 2, far: 4, birds: "few", haze: 100, near: 2, seed: 3, windows: 30, glow: "#5a4868" } as const;
+const UPRIGHT_SKY = { streaks: 2, far: 4, birds: "few", haze: 100, near: 2, seed: 3, windows: 30, glow: "#5a4868", low: 2, horizon: ROWS * TILE - 4 * TILE - 34 } as const;
 const UNDER = {
   letters: "#Q",
   from: 2,
