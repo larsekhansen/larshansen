@@ -43,7 +43,7 @@ import { invasion } from "../alive/invasion";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
 import { drawFoeLook } from "../alive/foes";
-import { clock } from "../alive/parts";
+import { BLOW99, clock } from "../alive/parts";
 import { bench, bracteate, bracteateOutline, cheese, feather, flag, runeStone, sheep, skiPole, skilling } from "../alive/things";
 import { DEPTH } from "./backdrop";
 import { fjord, lap } from "../alive/depth";
@@ -1102,7 +1102,8 @@ export function createFeel(host: Host) {
         if (ev.troll === "hit" && box) {
           hold(HOLDS.hit);
           voice("bossHit");
-          burst(box.x + box.w / 2, box.y + 8, 10, 1.2, 16, ROLES.now, WHITE);
+          // (Order 99: in its own colour, not the enemies' white: `LevelDef.bossFlash`.)
+          burst(box.x + box.w / 2, box.y + 8, 10, 1.2, 16, ROLES.now, (BLOW99.on && p.def.bossFlash) || WHITE);
         }
         if (ev.troll === "stone" && box) burst(box.x + box.w / 2, box.y + 8, 14, 1, 30, COIN.gold, ROLES.now);
         if (ev.troll === "slam") jolt(0, 1, "slam", 0, 3);
@@ -1116,7 +1117,9 @@ export function createFeel(host: Host) {
         if (ev.boss === "hit") {
           hold(HOLDS.hit);
           voice("bossHit");
-          burst(top.x, top.y + 2, 10, 1.3, 14, ROLES.now, WHITE);
+          burst(top.x, top.y + 2, 10, 1.3, 14, ROLES.now, (BLOW99.on && p.def.bossFlash) || WHITE);
+          // A blow that lands on a boss shakes the view as a stomp on an enemy does (order 99; until then it did not shake at all).
+          if (BLOW99.on) jolt(0, 1, "stomp", 0, 2);
           ring(top.x, top.y + 2, 3, 14, 10, ROLES.now, t);
         }
         if (ev.boss === "beaten") {

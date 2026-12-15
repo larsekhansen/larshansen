@@ -19,6 +19,7 @@ import { tbaneDoor } from "../render/furniture";
 import { FAR_VIEW_H } from "../render/backdrop";
 import { drawLook } from "../render/looks";
 import { clock, moving, step4 } from "../alive/parts";
+import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
 import { drawFoe, FOE_INK, foeFrame, mark, SHADES, type Looks } from "../alive/foes";
 import { frame, paint, stamp as stampFrame, type Frame, type Piece } from "../alive/frames";
 import { THROWN, calm as calmOutline, outlined } from "../render/sprite";
@@ -1323,8 +1324,8 @@ function spine(x: number, y: number, h: number, dir: 1 | -1) {
 /** Its head's frames, made once: the jaw shut or dropped open (1 to 4), the eye open or shut (dazed), the spines up or flat. */
 const HEADS = new Map<string, Frame>();
 /** Its head as a map 40 wide and 26 tall, facing right: column 24 is the head's x, row 10 its skull's top. */
-function headFrame(open: number, dazed: boolean, glammed = true): Frame {
-  const key = `${open} ${dazed} ${glammed}`;
+function headFrame(open: number, dazed: boolean, glammed = true, flash = false): Frame {
+  const key = `${open} ${dazed} ${glammed} ${flash}`;
   const had = HEADS.get(key);
   if (had) return had;
   const g = Array.from({ length: 26 }, () => Array<string>(40).fill("."));
@@ -1393,7 +1394,7 @@ function headFrame(open: number, dazed: boolean, glammed = true): Frame {
     }
   } else for (let k = 0; k < 3; k++) put(4 + k * 3, 8, "T");
   if (dazed) for (let dx = 13; dx <= 15; dx++) put(dx, jy + 1, "t");
-  const f = frame(`serpent's head${dazed ? ", dazed" : ""}${open ? `, jaw open ${open}` : ""}${glammed ? "" : ", itself"}`, SCALE, [g.map((r) => r.join(""))]);
+  const f = frame(`serpent's head${dazed ? ", dazed" : ""}${open ? `, jaw open ${open}` : ""}${glammed ? "" : ", itself"}${flash ? ", flashing" : ""}`, flash ? SCALE_FLASH : SCALE, [g.map((r) => r.join(""))]);
   HEADS.set(key, f);
   return f;
 }
@@ -1404,8 +1405,8 @@ function headFrame(open: number, dazed: boolean, glammed = true): Frame {
  * inside showing; after the night's tint, eye-shine and a moonlit rim. Shut-eyed and slack-jawed (`dazed`), the same head
  * lies on the quay.
  */
-function serpentHead(x: number, y: number, dir: 1 | -1, open: number, dazed = false, glammed = true) {
-  paint(headFrame(open, dazed, glammed), dir > 0 ? x - 24 : x - 16, y - 10, dir, 40);
+function serpentHead(x: number, y: number, dir: 1 | -1, open: number, dazed = false, glammed = true, flash = false) {
+  paint(headFrame(open, dazed, glammed, flash), dir > 0 ? x - 24 : x - 16, y - 10, dir, 40);
   const lt = (dx: number, dy: number, w: number, h: number, c: string) => light(dir > 0 ? x + dx : x - dx - w, y + dy, w, h, "soft", c);
   if (!dazed) lt(-1, 3, 4, 3, G.eye);
   // Its rim in the dark: along the skull and the snout.
@@ -1558,7 +1559,7 @@ function tailArt(s: Serpent, v: View) {
  * out of the water behind it and over the quay's edge. Beaten (order 77), `back` pixels slid back off the planks and `down` sunk, what is
  * under the water's line not drawn.
  */
-function lying(s: Serpent, open: number, rock: number, back = 0, down = 0) {
+function lying(s: Serpent, open: number, rock: number, back = 0, down = 0, flash = false, shut = true) {
   const floor = s.def.floor;
   const base = floor + WATERLINE - 2;
   const h = headBox(s);
@@ -1575,7 +1576,7 @@ function lying(s: Serpent, open: number, rock: number, back = 0, down = 0) {
       const y = floor - 9 + Math.round(i * 0.3) + (i > 6 ? Math.min(0, rock) : 0) + down;
       if (y < base) bodyRow(hx - d * (14 - i - back), y, 9, d, i);
     }
-    if (hy + 2 < base) serpentHead(hx, hy, d, open, true, s.hits < 3);
+    if (hy + 2 < base) serpentHead(hx, hy, d, open, shut, s.hits < 3, flash);
     // Dazed it cannot hurt him: the calm pale round it, the "now" violet over it where to hit (order 22).
   }, undefined, ROLES.calm);
 }
@@ -1591,6 +1592,18 @@ const TAIL_OVER_NECK = true;
  * motion, as before. `steps: 0` undoes it.
  */
 const SINKING = { slide: 12, steps: SERPENT_STEPS.dive, foam: 60 };
+/**
+ * Its blow and its end (order 99, G45, ADR 0081). A stomp on its dazed head: the head is driven down onto the planks and bounces (2 px,
+ * order 94's shake; none with reduced motion), its jaw wide and its scales flashing a tone lighter, its own (`SCALE_FLASH`, not the
+ * enemies' white); then a beat of its head lolling, eyes shut, before its tail comes (the rules' 50 steps of `reel`). Beaten, it sinks
+ * as its words say, in `SINK99`'s frames (the steps into its `beaten`): it lies as it reeled; its head lifts off the planks with its
+ * jaw open, a last hiss; it
+ * drops back, eyes shut; it slides back off the quay's edge; it goes under with its neck, its snout last, bubbles rising; then a ring of
+ * foam spreads and the water goes still. Gone in a step with reduced motion, as before. `?debug&blow=0`: as order 98 left it (`SINKING`).
+ */
+export const SINK99 = { lies: 0, rear: 4, drop: 12, slide: 18, under: 30, snout: 48, gone: 60, still: 110 };
+/** Its scales a tone lighter, for the flash of a blow (order 99). */
+const SCALE_FLASH: Record<string, string> = { ...SCALE, L: SCALE.R, M: SCALE.L, B: SCALE.M, S: SCALE.B, D: SCALE.S };
 
 /** The serpent: its ring of foam, rising, rearing, spitting, ducking its own ball, dazed on the quay, its tail, its coils. */
 function serpentArt(s: Serpent, v: View) {
@@ -1610,6 +1623,7 @@ function serpentArt(s: Serpent, v: View) {
 /** Beaten: sinking (`SINKING`), then the foam settling where it went. */
 function sinkingArt(s: Serpent, v: View) {
   const age = endingAge(s, v.t) ?? 0;
+  if (BLOW99.on) return sinking99(s, age);
   if (view.reduced || age >= SINKING.foam) return;
   const floor = s.def.floor;
   const base = floor + WATERLINE - 2;
@@ -1621,6 +1635,29 @@ function sinkingArt(s: Serpent, v: View) {
   const x = Math.round(headBox(s).x + headBox(s).w / 2 - s.dir * (2 + back));
   const left = 1 - Math.max(0, age - SINKING.slide) / (SINKING.foam - SINKING.slide);
   if (down > 0) for (let i = 0; i < 8; i++) R(x - 14 + i * 4, base + 1 - Math.round(left * ((age + i * 3) % 8)), 2, 1 + (i % 2), G.foam);
+}
+
+/** Beaten (order 99): `SINK99`'s frames. */
+function sinking99(s: Serpent, age: number) {
+  if (view.reduced || age >= SINK99.still) return;
+  const base = s.def.floor + WATERLINE - 2;
+  const { k, into } = stage(Object.values(SINK99), age);
+  const back = k < 3 ? 0 : Math.round(14 * (k === 3 ? into : 1));
+  const down = k < 4 ? 0 : Math.round((k === 4 ? into * into : 1) * (base - s.def.floor + 9));
+  // As it reeled; its last hiss, the head up off the planks, the jaw open; then down again, eyes shut; then it slides back and goes under.
+  if (k === 0) lying(s, 2, 0);
+  else if (k === 1) lying(s, 3, 3, 0, 0, false, false);
+  else if (k < 5) lying(s, 1, 0, back, down);
+  const h = headBox(s);
+  const x = Math.round(h.x + h.w / 2 - s.dir * 16);
+  // Its snout last above the water, then bubbles rising where it went, then a ring of foam spreading, settling.
+  if (k === 5) R(x + s.dir * 4 - 3, base - 2 + Math.round(into * 2), 7, 2 - Math.round(into * 2) || 1, G.serpentDark);
+  if (k >= 5) for (let i = 0; i < 4; i++) R(x - 6 + i * 4, base - 2 - ((age * 2 + i * 5) % 10), 1 + (i % 2), 1 + (i % 2), G.foam);
+  if (k >= 4) {
+    const r = 6 + Math.round((age - SINK99.under) / 3);
+    const left = 1 - Math.max(0, age - SINK99.gone) / (SINK99.still - SINK99.gone);
+    for (let i = -r; i <= r; i += 3) if (left > 0.15 || (i + age) % 2 === 0) R(x + i, base + 1 - (Math.abs(i) > r - 3 ? 0 : 1), 2, 1, G.foam);
+  }
 }
 
 /** Its body when up, dazed or reeling: its ring of foam, rising, rearing, spitting, ducking its own ball, dazed on the quay, its coils. */
@@ -1674,7 +1711,12 @@ function serpentBody(s: Serpent, v: View) {
     // Dazed, its head rocks on the planks (order 24): lifted a pixel and back, groggily, its tongue in and out (held still
     // with reduced motion, as anything that shakes is: order 30).
     const rock = s.phase === "dazed" && !view.reduced ? [0, 0, 1, 0, 0, -1][Math.floor(t / 12) % 6] : 0;
-    lying(s, s.phase === "reel" ? 2 : rock > 0 ? 2 : 1, rock);
+    // Order 99: a stomp drives its head down and it bounces, flashing; then its head lolls, before the tail comes.
+    const fr = s.phase === "reel" ? blowFrame(age) : null;
+    const k = fr ? knock(2, 16, age) : 0;
+    const loll = fr === "stagger" && !view.reduced ? [0, 1, 0, -1][Math.floor(age / 7) % 4] : 0;
+    if (fr) lying(s, fr === "stagger" ? 1 : 4, k < 0 ? -k : loll, 0, Math.max(0, k), flashing(age));
+    else lying(s, s.phase === "reel" ? 2 : rock > 0 ? 2 : 1, rock);
     if (s.phase === "dazed") for (let k = 0; k < 3; k++) {
       const a = view.reduced ? k * 2.1 : t * 0.1 + k * 2.1;
       // Its dazed head is where to hit it: the stars over it in the bosses' "now" colour (order 18).
@@ -1889,6 +1931,8 @@ export const GAMLEBYEN: LevelDef = {
   grounds: GROUNDS,
   rules: RULES,
   boss: serpentBoss(SERPENT_DEF),
+  // Order 99: its burst when a stomp lands, in its scales' own light.
+  bossFlash: SCALE.R,
   // Order 83 (ADR 0065): the serpent's quay framed while it is up; its name on a plate.
   arena: { x0: SERPENT_DEF.x0, x1: SERPENT_DEF.x1, from: SERPENT_DEF.x0 },
   plate: { name: { nb: "Sjøormen", en: "The sea serpent" }, line: { nb: "Fjordens egen, med neonkam", en: "The fjord's own, neon crest" }, glam: ENEMY.hotPink },

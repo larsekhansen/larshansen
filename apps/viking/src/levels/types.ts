@@ -403,6 +403,8 @@ export interface LevelDef {
   cardLine?: { nb: (runes: number, left: number) => string; en: (runes: number, left: number) => string };
   /** What a padlocked door says (Quintle's kiosk), when not the front page's "coming soon". */
   soon?: Words;
+  /** Order 99 (ADR 0081): the colour its boss's burst flashes in when a blow lands, its own, not the enemies' white. */
+  bossFlash?: string;
   /** Things that hurt to touch: the third rail. */
   hazards?: Hazard[];
   /** How far either side of home the sheep graze, in tiles, when not four: on a knoll, they stand. */
