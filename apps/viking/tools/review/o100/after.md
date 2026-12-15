@@ -74,3 +74,14 @@ No game code changed: hearts a run and clears per level and body are order 99's,
 Run by `~/.cache/claude-scratch-larshansen/o100/bin/measures100.sh` (order 99's chain adapted), one heavy job at a time, its log
 `~/.cache/claude-scratch-larshansen/o100/work/measures.log`. Order 51's walk and frame time were not run: nothing drawn or played
 changed. What had finished when this was committed is below; the rest is named as still running, for the lead.
+
+Finished:
+- **tsc** inside each app and package: 0 lines everywhere (viking, landing, iron-maze, qr, portfolio, pixelkit, maze). From the root,
+  `bunx tsc --noEmit` prints its help (144 lines: the root has no tsconfig.json), as on origin/main.
+- **The root build**: exit 0; the first script 58,449 bytes gzipped (GNU gzip), as on origin/main.
+
+Still running when this was committed (the lead finishes them; the chain is PID 2035191, its log as above): the run files (classic with
+the maze's runs and ghosts, snappy, snappy's own routes) against order 99's, byte for byte; the front page's 28 pictures; `hear.ts
+--check`; `links.ts` in one run; the suite with `REACH=classic`, then origin/main's and the branch's in turn (suite time); the other
+packages' tests; the mirrored walk (`MIRROR=1`, expected to fail six as on origin/main). Not run: order 51's walk and frame time
+(nothing drawn or played changed); no pictures were taken (no carrier, beat or flag changed, and the mirrored pad was not mended).
