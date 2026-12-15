@@ -41,6 +41,8 @@ export interface BarState {
   maze?: { name: string; level: number; clock?: string; curses?: string };
   /** The line map folded as in a level (order 85: on a phone, but under the opening card): no name, no links. */
   folded?: boolean;
+  /** With `playing`, on a phone on its side: a level's card is up (order 97), the bar as in play with the sound in the pause's place. */
+  card?: boolean;
 }
 
 /** A target in the bar: its name and its box as the browser hits it, CSS px from the screen's top left (x0, y0, x1, y1). */
@@ -253,8 +255,12 @@ export function barModel(styles: string, chrome: string) {
     const [mt, , mb] = decl(PHONE, "body.touch .tool", "margin").split(/\s+/).map(px);
     const toolH = px(decl(PHONE, "body.touch .tool", "height"));
     const toolFlow = toolH + mt + mb;
-    const end = st.playing && !st.maze ? { name: "pause", id: "#pause", gone: "body.touch.playing #mute" } : { name: "sound", id: "#mute", gone: "body.touch:not(.playing) #pause" };
-    if (decl(PHONE, end.gone, "display") !== "none") throw new Error(`the bar's model knows ${end.gone} as hidden (order 85: one button at the run's end)`);
+    // Over a level's card on its side (order 97) the sound again, the pause gone: the card's rules over the play's, in the side's media.
+    const CARD = "body.touch.playing:has(#finish:not([hidden]):not(.paused))";
+    const carded = st.playing && !!st.card && side;
+    const end = st.playing && !st.maze && !carded ? { name: "pause", id: "#pause", gone: "body.touch.playing #mute" } : { name: "sound", id: "#mute", gone: carded ? `${CARD} #pause` : "body.touch:not(.playing) #pause" };
+    if (decl(carded ? SIDE : PHONE, end.gone, "display") !== "none") throw new Error(`the bar's model knows ${end.gone} as hidden (order 85: one button at the run's end)`);
+    if (carded && decl(SIDE, `${CARD} #mute`, "display") === "none") throw new Error("the bar's model knows the sound as shown over a level's card on its side (order 97)");
     // Its right margin: none, so its target ends at the bar's padding (a planted fault's pushes it on, `PLANT=push`).
     if (decl(PHONE, `body.touch ${end.id}`, "margin-left") !== "auto") throw new Error(`the bar's model knows the ${end.name} as pushed to its row's end (margin-left: auto)`);
     const toolRight = lengthOf(maybe(PHONE, `body.touch ${end.id}`, "margin-right") ?? "0", safe);

@@ -568,6 +568,29 @@ describe("presses kept (order 78): a dash and a jump in a dash, both bodies; no 
       expect(d.raise[1]).toBe(0);
     });
 
+    test("snappy: a dash pressed early in the air and kept goes as he lands, the shield tapped with it down: the dash is his", () => {
+      // Off a ledge ten tiles up: a dash in the air (spent for this fall), and the fall long enough for the pole's rest to run out.
+      const HIGH = level(["S.....................................", "####..................................", ...Array.from({ length: 10 }, () => ".".repeat(38)), "#".repeat(38)]);
+      const fall = (dashAt: number | null, tapAt: number | null) => {
+        const p = newPlay(HIGH, { feel: SNAPPY, shield: SHIELD_RULES, hasShield: true, pole: true });
+        steps(p, 20);
+        while (p.body.onGround) stepPlay(p, { ...idle, right: true });
+        stepPlay(p, { ...idle, dash: true });
+        let i = 0;
+        for (; !p.body.onGround && i < 300; i++) stepPlay(p, { ...idle, dash: i === dashAt, shield: tapAt !== null && (i === tapAt || i === tapAt + 1) });
+        return { p, land: i };
+      };
+      const { land } = fall(null, null);
+      const { p } = fall(land - 3, land - 3);
+      expect(p.t - p.dashEnded).toBeGreaterThanOrEqual(DASH_REST - 1);
+      const ev = [0, 1, 2].map(() => (stepPlay(p, idle), { dash: !!p.dash, raise: p.shield!.raise }));
+      expect(ev[0]).toEqual({ dash: true, raise: 0 });
+      // The same tap with no dash kept: the shield comes up.
+      const { p: q } = fall(null, land - 3);
+      stepPlay(q, idle);
+      expect(q.shield!.raise).toBe(1);
+    });
+
     test("snappy: held as he lands, it is the held stance, as before; the classic body and the snappy one with `tap` off keep nothing", () => {
       const p = newPlay(LONG, { feel: SNAPPY, shield: SHIELD_RULES, hasShield: true });
       steps(p, 20);

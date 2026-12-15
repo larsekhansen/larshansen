@@ -70,6 +70,13 @@ describe("the bar during a level keeps its height (order 61)", () => {
           const what = `${w}x${h}${label}, ${st.sixteen ? "sixteen slots" : "ten slots"}${st.coins ? ", skilling" : ""}`;
           for (const r of b.wraps) bad.push(`${what}: a row wider than its room (${r})`);
           if (Math.abs(b.height - HELD_BAR(w, h, safe, st)) > 0.05) bad.push(`${what}: the bar ${b.height} px, held at ${HELD_BAR(w, h, safe, st)}`);
+          // Order 97 (#212): on its side over a level's card, the same bar, the sound in the pause's place: as tall, its rows as wide.
+          if (w > h) {
+            const c = barLayout(w, h, safe, { ...st, card: true });
+            for (const r of c.wraps) bad.push(`${what}, a level's card: a row wider than its room (${r})`);
+            if (Math.abs(c.height - b.height) > 0.05) bad.push(`${what}, a level's card: the bar ${c.height} px, in play ${b.height}`);
+            if (!c.targets.some((t) => t.name === "sound") || c.targets.some((t) => t.name === "pause")) bad.push(`${what}, a level's card: the sound at the run's end, not the pause`);
+          }
         }
       }
     expect(bad).toEqual([]);
@@ -145,6 +152,11 @@ describe("every target a thumb can press (order 62)", () => {
         for (const st of LEVEL_BARS) {
           const b = barLayout(w, h, safe, st);
           check(`${at}, a level (${st.sixteen ? "sixteen" : "ten"} slots${st.coins ? ", skilling" : ""})`, w, h, safe, [...b.targets, ...pad(w, h, safe, true)], b.over, b.discs);
+          // Order 97: on its side over a level's card the bar as in play, the sound at its end (the pad is under the card: not shown).
+          if (w > h) {
+            const c = barLayout(w, h, safe, { ...st, card: true });
+            check(`${at}, a level's card (${st.sixteen ? "sixteen" : "ten"} slots${st.coins ? ", skilling" : ""})`, w, h, safe, c.targets, c.over, c.discs);
+          }
         }
         for (const sixteen of [false, true])
           for (const gold of [false, true]) {
@@ -189,7 +201,8 @@ describe("every card's buttons (order 65)", () => {
     for (const [w, h] of [[360, 640], [390, 844], [667, 375], [844, 390]] as const)
       for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
         if (!safe) continue;
-        // Over a card the bar is the map's (the links whole), at its tallest: line 2 open or not, gold or not.
+        // Over a card the bar is the map's (the links whole), at its tallest: line 2 open or not, gold or not. On its side since order 97
+        // a level's card has the play's one row over it, lower than the map's: the map's is the harder case, and is kept.
         const bar = Math.max(...[false, true].flatMap((sixteen) => [false, true].map((gold) => barLayout(w, h, safe, { playing: false, sixteen, gold }).height)));
         for (const c of cards) {
           const k = cardLayout(w, h, safe, bar, c);

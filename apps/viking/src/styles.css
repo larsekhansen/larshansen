@@ -1203,6 +1203,18 @@ body.touch.playing .stage {
   body.touch:not(.playing):not(.in-maze) .apps ul {
     flex-wrap: nowrap;
   }
+
+  /* Order 97 (ADR 0079, #212): over a level's card (its end, Game over, a broken step) the bar stays as in play, the run's one thin row:
+     the runes, the clock, the hearts, the lives and the skilling, and the sound at its end in the pause's place (no pause over a card).
+     The links (doors on the map, folded there too) are under the card's way to the map. Upright the card's bar is as it was. To undo,
+     take these out and the page's `level` its side's case (`main.ts`, `inHand`). */
+  body.touch.playing:has(#finish:not([hidden]):not(.paused)) #pause {
+    display: none;
+  }
+
+  body.touch.playing:has(#finish:not([hidden]):not(.paused)) #mute {
+    display: grid;
+  }
 }
 
 /*
@@ -1296,6 +1308,11 @@ body.touch.playing .stage {
     right: calc(12px + var(--safe-right, env(safe-area-inset-right)));
     top: max(calc(var(--bar, 0px) + 10px), 66px);
   }
+}
+
+/* Which thumb walks (order 97, ADR 0079, #295): the same control, under the body's, 8 px clear of it. */
+.walk {
+  margin-top: 52px;
 }
 
 .feel[hidden],

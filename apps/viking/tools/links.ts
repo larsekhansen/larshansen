@@ -20,6 +20,9 @@
 // time it takes the place's name to fade), since a headless Firefox fires no frames of its own; a stepped one (`steps`) is
 // photographed as it stands. Writes `<outDir>/NN-<level>.png` and `<outDir>/links.jsonl`, and a line for each address: ok, or
 // what did not come up. Ends with 1 when any did not.
+//
+// The tool has no time limit of its own; each address takes 5 to 8 seconds on the Pi, so the page's 200 or so take 20 to 30 minutes.
+// Order 96's round ran it under a 20-minute `timeout` and had to split it with `--only`: give a whole run an hour (order 97).
 
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,8 +38,9 @@ export const MAZE = "https://maze.larshansen.dev/";
 export const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "nordmarka", "stortinget", "ekeberg", "nabolaget", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet", "bjorvika", "gamlebyen", "encore"];
 /** The skies `?sky=` names (the kit's `OVERRIDES` in `packages/pixelkit/src/oslo.ts`, and the ski jump's winter day). */
 export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterday", "17mai"];
-/** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness; `listen`: `game/score/heard.ts`; `rim`, his rim by day upright, order 84; `corner`, `ledge`, `apex` and `clock` at 0, order 89's rules off, `snappyFor` in `render/feel.ts`; `leave` and `swing` at 0, order 92's stance, and `arrive`, `flight`, `door` and `lead` at 0, its page rules, `debug.ts`). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall"];
+/** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness; `listen`: `game/score/heard.ts`; `rim`, his rim by day upright, order 84; `corner`, `ledge`, `apex` and `clock` at 0, order 89's rules off, `snappyFor` in `render/feel.ts`; `leave` and `swing` at 0, order 92's stance, and `arrive`, `flight`, `door` and `lead` at 0, its page rules, `debug.ts`; `tap` and `deck` at
+ * 0, order 97's rules, `thumb` at 0 and `trail`, its pad, `render/pad.ts`, and `walk`, the pad mirrored, `main.ts`). */
+export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */

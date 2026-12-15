@@ -52,13 +52,10 @@ export interface Box {
   h: number;
 }
 
-/** How far from his feet moving ground's top may be, at a dash's end, and still be stood on (order 97): a raft bobs a pixel at a time. */
-export const DECK = 2;
-
 /**
  * Whether his feet are on ground (a tile's top, solid or one-way, or a ramp): a dash leaves him level there, with his footing taken away.
- * Given moving ground (`carriers`, the snappy body's `deck`, order 97, #202), a carrier whose top is within `DECK` of his feet counts too,
- * and he is put on it: where it is after this step's move, or (`before`) where it was before it, for a step that still moves him with it.
+ * Given moving ground (`carriers`, the snappy body's `deck`, order 97, #202), a carrier's top under his feet counts too and he is put on
+ * it (the kit's `assist.deck`): where it is after this step's move, or (`before`) where it was before it.
  */
 function standing(b: Body, map: TileMap, carriers?: readonly Carrier[], before = false): boolean {
   const feet = b.y + PLAYER.h;
@@ -66,15 +63,7 @@ function standing(b: Body, map: TileMap, carriers?: readonly Carrier[], before =
   if (ramp !== null && Math.abs(ramp - feet) < 0.5) return true;
   const r = Math.round(feet / TILE);
   if (Math.abs(feet - r * TILE) <= 0.01) for (const c of [Math.floor(b.x / TILE), Math.floor((b.x + PLAYER.w - 0.01) / TILE)]) if (map.isSolid(c, r) || map.isOneWay(c, r)) return true;
-  for (const c of carriers ?? []) {
-    const top = before ? c.y - c.dy : c.y;
-    const x0 = before ? c.x - c.dx : c.x;
-    if (b.x + PLAYER.w > x0 && b.x < x0 + c.w && Math.abs(top - feet) <= DECK) {
-      b.y = top - PLAYER.h;
-      return true;
-    }
-  }
-  return false;
+  return !!carriers && feelOf(b).assist!.deck(b, carriers, before);
 }
 
 /** What the player asks for this step: the keys, plus sitting down (up at a bench), the dash, and the shield (down, held). */
@@ -105,7 +94,7 @@ export interface ShieldRules {
    * Before his body moves: down on the ground raises it. The keys he is left with (no walking or jumping while it comes up or is up; with
    * the snappy body a jump, or a dash that could go (`dash`), leaves it, order 92).
    */
-  step(s: ShieldState, b: Body, intent: PlayIntent, dash?: boolean): PlayIntent;
+  step(s: ShieldState, b: Body, intent: PlayIntent, dash?: boolean, kept?: boolean): PlayIntent;
   /** A thrown thing that reaches its face from in front: stopped. */
   stops(s: ShieldState, b: Body, shot: Shot, box: Box): boolean;
   /** Something that runs into him from `fromX` (its box, when it has one; `from`, when it comes from above or below): held off. */
@@ -680,17 +669,17 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
     p.jumpKept = false;
     if (!p.dash) intent = { ...intent, jumpPressed: true };
   }
-  // A dash pressed is kept whatever the shield makes of this step (order 78); the shield, up or coming up, still holds it off.
+  // A dash pressed is kept whatever the shield makes of this step (order 78); the shield, up or coming up, still holds it off. One only
+  // tapped in the air (order 97) does not: it goes for a dash kept into this step (`kept`, the dash able to go), as for one pressed.
   const dashPressed = !!intent.dash;
-  if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent, dashPressed && !!p.pole && !p.dash && !p.dashSpent && p.t - p.dashEnded >= DASH_REST);
+  const may = !!p.pole && !p.dash && !p.dashSpent && p.t - p.dashEnded >= DASH_REST;
+  if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent, dashPressed && may, p.dashKept > 1 && may);
 
   // The ski pole: a dash, level, the way he faces or steers, once each time he is off the ground.
   const { dash: DASH, move: MOVE, jump: JUMP } = feelOf(b);
   if (KEEP) p.dashKept = dashPressed ? JUMP.bufferSteps : Math.max(0, p.dashKept - 1);
-  // A shield only tapped (order 97) holds off no kept dash: it goes, and the shield with it.
-  const wanted = intent.dash || (KEEP && p.dashKept > 0 && !(p.shield && p.shield.raise > 0 && !p.shield.least));
+  const wanted = intent.dash || (KEEP && p.dashKept > 0 && !(p.shield && p.shield.raise > 0));
   if (p.pole && wanted && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST) {
-    if (p.shield?.least) p.shield.least = p.shield.raise = 0;
     p.dash = { left: DASH.steps, dir: intent.left ? -1 : intent.right ? 1 : b.facing };
     p.dashSpent = true;
     p.dashKept = 0;

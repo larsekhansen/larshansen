@@ -60,6 +60,68 @@ describe("buttons fit thumbs", () => {
       });
 });
 
+describe("the pad mirrored (order 97, #295)", () => {
+  const oneSide = (w: number, h: number, side: "left" | "right"): Insets => ({ ...NONE, [side]: 47, bottom: h > w ? 34 : 21 });
+  for (const [w, h] of SCREENS)
+    test(`${w} x ${h}: each control turned over the safe width's middle, its size and its edge's distance kept; on its side a notch either side`, () => {
+      // A notch at one side only on its side (upright a phone's notch is at its top).
+      for (const safe of h > w ? [NONE, notched(w, h)] : [NONE, notched(w, h), oneSide(w, h, "left"), oneSide(w, h, "right")]) {
+        // Unmirrored, as the pad has always stood: 8 px between any two (the case the mirror's rule must keep).
+        const all0 = Object.entries(padLayout(w, h, safe)) as [Control, Rect][];
+        for (let i = 0; i < all0.length; i++)
+          for (let j = i + 1; j < all0.length; j++) if (all0[i][0] !== "enter" || all0[j][0] !== "shield") expect(gap(all0[i][1], all0[j][1])).toBeGreaterThanOrEqual(8);
+        const r = padLayout(w, h, safe);
+        const m = padLayout(w, h, safe, true);
+        const what = `${w} x ${h} ${JSON.stringify(safe)}`;
+        for (const c of Object.keys(r) as Control[]) {
+          expect({ y: m[c].y, w: m[c].w, h: m[c].h }, `${what} ${c}`).toEqual({ y: r[c].y, w: r[c].w, h: r[c].h });
+          // The distance to its own edge (the move pad's from the left, now from the right; Jump's from the right, now the left).
+          expect(w - safe.right - (m[c].x + m[c].w), `${what} ${c}`).toBeCloseTo(r[c].x - safe.left, 6);
+          expect(m[c].x, `${what} ${c}`).toBeGreaterThanOrEqual(safe.left);
+          expect(m[c].x + m[c].w, `${what} ${c}`).toBeLessThanOrEqual(w - safe.right);
+        }
+        // Each on the other side of the safe width's middle from where it stands unmirrored.
+        const mid = (safe.left + w - safe.right) / 2;
+        for (const c of Object.keys(r) as Control[]) expect(m[c].x + m[c].w / 2 > mid, `${what} ${c}`).toBe(r[c].x + r[c].w / 2 < mid);
+        // Dash stays on Jump's inner side (towards the middle), so the right thumb's slide (dash, then jump) is the left thumb's here.
+        expect(m.dash.x).toBeGreaterThan(m.jump.x + m.jump.w);
+        const all = Object.entries(m) as [Control, Rect][];
+        for (let i = 0; i < all.length; i++)
+          for (let j = i + 1; j < all.length; j++) if (all[i][0] !== "enter" || all[j][0] !== "shield") expect(gap(all[i][1], all[j][1]), `${what} ${all[i][0]} / ${all[j][0]}`).toBeGreaterThanOrEqual(8);
+      }
+    });
+
+  test("the thumb's rules the same mirrored: a slide back of the trail and the band turns him from any drift, the slack and the catch where they were", () => {
+    for (const [w, h] of SCREENS) {
+      const m = padLayout(w, h, NONE, true).move;
+      for (const side of ["left", "right"] as const)
+        for (const drift of [0, 30, 60, SLACK - 1]) {
+          const thumbs = createThumbs(() => ({ move: m }), () => undefined);
+          const y = m.y + m.h / 2;
+          const s = side === "right" ? 1 : -1;
+          let x = m.x + m.w * (side === "right" ? 0.8 : 0.2);
+          thumbs.down(1, x, y);
+          const to = Math.min(w - 0.5, Math.max(0.5, side === "right" ? m.x + m.w - 0.5 + drift : m.x + 0.5 - drift));
+          while ((to - x) * s > 0) thumbs.move(1, (x += s * Math.min(1, Math.abs(to - x))), y);
+          // Past the screen's edge a thumb cannot go: on the right, mirrored, the pad's end is 16 px from it.
+          if (Math.abs(to - x) < 1) expect(thumbs.held[side], `${w} x ${h} ${side} ${drift}`).toBe(true);
+          let turn = -1;
+          for (let k = 1; k < 300 && turn < 0; k++) if ((thumbs.move(1, x - s * k, y), thumbs.held[side === "right" ? "left" : "right"])) turn = k;
+          expect(turn, `${w} x ${h} ${side} ${drift} px past`).toBe(TRAIL + DEAD + 1);
+        }
+      // The slack: a finger more than SLACK outside lets go; the catch takes one landing within CATCH of the pad.
+      const thumbs = createThumbs(() => ({ move: m }), () => undefined);
+      thumbs.down(1, m.x + m.w / 2, m.y + m.h / 2);
+      thumbs.move(1, m.x - SLACK + 1, m.y + m.h / 2);
+      expect(thumbs.held.left).toBe(true);
+      thumbs.move(1, m.x - SLACK - 1, m.y + m.h / 2);
+      expect(thumbs.held.left || thumbs.held.right).toBe(false);
+      thumbs.down(2, m.x - CATCH + 1, m.y + m.h / 2);
+      expect(thumbs.held.left).toBe(true);
+    }
+  });
+});
+
 /** A pad with every control (the shield in the slot it shares with the way in, unless `door`), its fingers wired to synthetic pointer events, and what it held. */
 function rig(w = 390, h = 844, door = false) {
   const slots = padLayout(w, h, NONE);

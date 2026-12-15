@@ -48,7 +48,7 @@ export const GAP = 10;
  * jump in the bottom right corner, the dash to its left a little higher (the jump is the lowest), and the slot
  * above the jump, which the way in and the shield share (one of them shown at a time).
  */
-export function padLayout(w: number, h: number, safe: Insets): Record<Control, Rect> {
+export function padLayout(w: number, h: number, safe: Insets, mirrored = false): Record<Control, Rect> {
   const left = safe.left + EDGE;
   const right = w - safe.right - EDGE;
   const bottom = h - safe.bottom - EDGE;
@@ -59,7 +59,11 @@ export function padLayout(w: number, h: number, safe: Insets): Record<Control, R
   // Upright, over the move pad: the left thumb walks, or (where he cannot walk: the shield up, the sledge, a door)
   // does up and down. On its side, over the jump: there a slot over the move pad stands where he starts a level.
   const up = h > w ? { x: left, y: move.y - GAP - SIZE.shield.h, ...SIZE.shield } : { x: jump.x + (SIZE.jump.w - SIZE.shield.w) / 2, y: jump.y - GAP - SIZE.shield.h, ...SIZE.shield };
-  return { move, enter: up, dash, shield: { ...up }, jump };
+  const slots = { move, enter: up, dash, shield: { ...up }, jump };
+  // Mirrored (order 97, ADR 0079, #295): the move pad under the right thumb, the buttons under the left, each turned over the middle of
+  // the screen's safe width, so each keeps its edge's distance (the notch's side included) and its size.
+  if (mirrored) for (const r of Object.values(slots)) r.x = left + right - r.x - r.w;
+  return slots;
 }
 
 /** What each control holds. The move pad is two: left over its left half, right over its right. */
@@ -433,14 +437,16 @@ export const PAD_WORDS = {
     pole: "Skistaven: Rykk gir et kort rykk, også i lufta.",
     shield: "Skjoldet: hold Skjold for å løfte det.",
     sledge: "På kjelken: Hopp for å hoppe, Dukk for å dukke.",
-    off: "Av kjelken: Skjold løfter skjoldet igjen."
+    off: "Av kjelken: Skjold løfter skjoldet igjen.",
+    walk: ["Gå: venstre tommel", "Gå: høyre tommel"]
   },
   en: {
     move: "Walk left or right",
     pole: "The ski pole: Dash for a short dash, in the air too.",
     shield: "The shield: hold Shield to raise it.",
     sledge: "On the sledge: Jump to jump, Duck to duck.",
-    off: "Off the sledge: Shield raises the shield again."
+    off: "Off the sledge: Shield raises the shield again.",
+    walk: ["Walk: left thumb", "Walk: right thumb"]
   }
 };
 
@@ -488,6 +494,18 @@ export interface Pad {
   /** Puts each control where it goes: after a resize. */
   layout(): void;
   show(s: PadState): void;
+}
+
+/** Where the pad mirrored is remembered (order 97), as `right` (the move pad under the right thumb) or `left`. */
+const WALK_KEY = "viking.walk";
+/** The pad mirrored: `?walk=right` or `left` sets it (and it is remembered), else as remembered. Storage refused: as asked, or not. */
+function walkKept(set?: string | null): boolean {
+  try {
+    if (set) localStorage.setItem(WALK_KEY, set);
+    return localStorage.getItem(WALK_KEY) === "right";
+  } catch {
+    return set === "right";
+  }
 }
 
 /** The pad in the page: lays out the controls, follows the fingers, and says what each does now. */
@@ -564,7 +582,24 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   // The safe areas, read from CSS (`env(safe-area-inset-*)`) through an element that has them as its padding.
   const probe = el.appendChild(document.createElement("i"));
   probe.className = "safe";
-  let slots = padLayout(innerWidth, innerHeight, { top: 0, right: 0, bottom: 0, left: 0 });
+  // Which thumb walks (order 97, ADR 0079, #295): the map's control under the body's (`#walk`, the page's on a touch screen alone, shown
+  // on the map as the body's is), which says it and turns it; the pad laid out again at once, every finger let go.
+  let mirrored = walkKept(new URLSearchParams(location.search).get("walk"));
+  const walk = document.getElementById("walk");
+  if (walk) {
+    const say = () => (walk.textContent = PAD_WORDS[lang].walk[+mirrored]);
+    say();
+    walk.hidden = false;
+    walk.addEventListener("click", () => {
+      mirrored = walkKept(mirrored ? "left" : "right");
+      say();
+      // A key pressed next is the game's, not the button's.
+      walk.blur();
+      thumbs.clear();
+      layout();
+    });
+  }
+  let slots = padLayout(innerWidth, innerHeight, { top: 0, right: 0, bottom: 0, left: 0 }, mirrored);
   // Shown: not hidden by the page (the dash and the shield until he has them) and not set aside for the other one
   // of the slot the way in and the shield share.
   const isShown = (c: Control) => !controls[c].hidden && !controls[c].classList.contains("aside");
@@ -592,7 +627,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   function layout() {
     const s = getComputedStyle(probe);
     const px = (v: string) => parseFloat(v) || 0;
-    slots = padLayout(innerWidth, innerHeight, { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) });
+    slots = padLayout(innerWidth, innerHeight, { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) }, mirrored);
     // The bubbles (a sign's words, a boss's lines) keep off a notch at the side too (order 37).
     Object.assign(safeSides, { left: px(s.paddingLeft), right: px(s.paddingRight) });
     // Every edge on a whole device pixel (order 87): at a Pixel's 2.625 a CSS px is not one.
@@ -627,10 +662,14 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   barEnds();
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(barEnds).observe(page.header);
   const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const finish = document.getElementById("finish") ?? { hidden: true };
   const pad: Pad = {
     thumbs,
     frame(p, h) {
-      if (h.level !== playing) document.body.classList.toggle("playing", (playing = h.level));
+      // On its side (order 97, ADR 0079, #212) over a level's every card (its end, Game over, a broken step), the bar as in play: its clock,
+      // hearts and skilling kept, the sound in the pause's place (the page's styles). Upright as before: the map's bar.
+      const level = h.level || (p.def.id !== "kart" && innerWidth > innerHeight && innerHeight < 600 && !finish.hidden);
+      if (level !== playing) document.body.classList.toggle("playing", (playing = level));
       const bar = barEnds();
       // The slot above the jump: the way in at a door or a bench (the page has just said so, `show`); elsewhere the
       // shield, or Duck on the sledge, once he has it; with neither, the way in, dimmed.
