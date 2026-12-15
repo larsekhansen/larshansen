@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { ctx, target, view } from "@larshansen/pixelkit/paint";
-import { ENEMY, ROLES } from "@larshansen/pixelkit/palette";
+import { ENEMY, LAMP, ROLES } from "@larshansen/pixelkit/palette";
 import type { Enemy, Shot } from "../game/enemies";
 import type { Play } from "../game/play";
 import { noPage } from "../render/sprite";
@@ -330,6 +330,34 @@ describe("the blow that lands (order 99)", () => {
       expect(keys(look(b, b.blow, 0))).not.toBe(keys(look(b, b.blow, 4)));
     });
   }
+
+  test("outside a blow and an end, each boss is drawn as order 98 drew it (its fight's other phases, the switch on and off)", () => {
+    const PHASES: Record<string, string[]> = {
+      "the troll": ["asleep", "waking", "walk", "windup", "stuck", "retreat"],
+      "the plough": ["parked", "waking", "drive", "windup", "charge", "stuck", "turn", "retreat", "rest"],
+      "the serpent": ["asleep", "ring", "rise", "rear", "spit", "watch", "duck", "dazed", "lash", "dive", "rest"],
+      Loki: ["asleep", "waking", "strut", "club", "slam", "rev", "charge", "ring", "bite", "pose", "leave"]
+    };
+    for (const b of BOSSES)
+      for (const phase of PHASES[b.name])
+        for (const age of [0, 7, 30, 61]) {
+          BLOW99.on = true;
+          const on = keys(look(b, { phase, hits: 1 }, age));
+          BLOW99.on = false;
+          expect([b.name, phase, age, on]).toEqual([b.name, phase, age, keys(look(b, { phase, hits: 1 }, age))]);
+        }
+    BLOW99.on = true;
+  });
+
+  test("the plough in its fight has its lights as order 98 drew them: its stripe, its stage lights, its headlights, its beacons on their beat", () => {
+    const plough = BOSSES[1];
+    for (const phase of ["drive", "windup", "stuck", "retreat"]) {
+      const frames = [0, 6, 12, 18, 24, 30].map((a) => look(plough, { phase, hits: 1 }, a).rects);
+      const has = (c: string) => frames.some((rs) => rs.some((r) => r.c === c));
+      for (const c of [ENEMY.hotPink, ENEMY.lime, ENEMY.magenta, LAMP]) expect([phase, c, has(c)]).toEqual([phase, c, true]);
+      expect([phase, has(WINTER.beacon) || has(ROLES.now)]).toEqual([phase, true]);
+    }
+  });
 
   test("each boss's end: six or more frames of its own, then it settles as it always ended", () => {
     const [troll, plough, serpent, loki] = BOSSES;

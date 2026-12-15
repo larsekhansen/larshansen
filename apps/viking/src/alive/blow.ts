@@ -1,9 +1,3 @@
-import { view } from "@larshansen/pixelkit/paint";
-import { shakeAt } from "../render/feel";
-import { BLOW99 } from "./parts";
-
-export { BLOW99 };
-
 /**
  * The blow that lands (order 99, G45, ADR 0081): what the four bosses share of their hit reactions and their ends, each drawn in its own
  * level's file (the troll in `levels/nordmarka.ts`, the plough in `levels/nabolaget.ts`, the serpent in `levels/gamlebyen.ts`, Loki in
@@ -11,6 +5,11 @@ export { BLOW99 };
  * began, so a flinch never holds him or a press. `?debug&blow=0` draws them as order 98 left them, to compare (`BLOW99`, in
  * `alive/parts.ts`, which feel's file reads too).
  */
+import { view } from "@larshansen/pixelkit/paint";
+import { shakeAt } from "../render/feel";
+import { BLOW99 } from "./parts";
+
+export { BLOW99 };
 
 /**
  * A hit reaction's frames, by the steps since the blow: `struck` (the blow's own steps, the game held on the first: the body knocked from

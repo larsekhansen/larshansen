@@ -1601,7 +1601,7 @@ const SINKING = { slide: 12, steps: SERPENT_STEPS.dive, foam: 60 };
  * drops back, eyes shut; it slides back off the quay's edge; it goes under with its neck, its snout last, bubbles rising; then a ring of
  * foam spreads and the water goes still. Gone in a step with reduced motion, as before. `?debug&blow=0`: as order 98 left it (`SINKING`).
  */
-export const SINK99 = { lies: 0, rear: 4, drop: 12, slide: 18, under: 30, snout: 48, gone: 60, still: 110 };
+export const SINK99 = { lies: 0, rear: 2, drop: 8, slide: 11, under: 18, snout: 34, gone: 46, still: 96 };
 /** Its scales a tone lighter, for the flash of a blow (order 99). */
 const SCALE_FLASH: Record<string, string> = { ...SCALE, L: SCALE.R, M: SCALE.L, B: SCALE.M, S: SCALE.B, D: SCALE.S };
 

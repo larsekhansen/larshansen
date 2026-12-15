@@ -964,9 +964,10 @@ after a boss's hit is order 78's 4 steps, as before). `?debug&blow=0` draws them
   - *The plough* (`PLOUGH_END`, the steps into `beaten`): it stalls (a lurch, a cough), its blade drops half way at 8 and into the snow
     at 14 with snow thrown up and banked, its headlights flicker from 20 and go out, its beacons at 38, its stage lights die one by
     one from 44, its neon stripe at 68; dark at 74, as it always ended (but the blade in the snow).
-  - *The serpent* (`SINK99`): as it reeled; a last hiss, the head up, eyes open, jaw open (4); down again, eyes shut (12); it slides
-    back off the quay's edge (18); it goes under with its neck (30); its snout last (48), bubbles rising; a ring of foam spreading and
-    settling until 110. Gone in a step with reduced motion, as before.
+  - *The serpent* (`SINK99`): as it reeled; a last hiss, the head up, eyes open, jaw open (2); down again, eyes shut (8); it slides
+    back off the quay's edge (11); it goes under with its neck (18); its snout last (34), bubbles rising; a ring of foam spreading and
+    settling until 96 (quick enough that he lands from his last stomp beside it, not in it). Gone in a step with reduced motion, as
+    before.
   - *Loki* (`PLAIN99`, the steps into `plain`): he looks down at himself, the jacket gone; he stands; he shrugs (his leaving line);
     he unscrews his thermos (90), takes a sip (105), nods to the crowd (130); then walks off by the nearer wing with it, as before.
 

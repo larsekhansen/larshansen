@@ -1092,10 +1092,14 @@ function ploughBody(p: Plough, v: View) {
   const turn = ploughTurn(p, v.t);
   const f = p.dir;
   const age = v.t - p.since;
-  /** Order 99: the steps into its end (none until it is beaten, or with the switch off), and the frame of a blow. */
-  const end = p.phase === "beaten" && BLOW99.on ? age : Infinity;
+  /**
+   * Order 99: the steps into its end (-1 until it is beaten; Infinity beaten with the switch off, dark at once as before), whether its end
+   * is being drawn step by step, and the frame of a blow.
+   */
+  const end = p.phase !== "beaten" ? -1 : BLOW99.on ? age : Infinity;
+  const ending = end >= 0 && end < Infinity;
   const blow = p.phase === "hit" ? blowFrame(age) : null;
-  const x = Math.round(p.x) + (end < 16 ? f * knock(2, 16, end) : 0);
+  const x = Math.round(p.x) + (ending && end < 16 ? f * knock(2, 16, end) : 0);
   /** Its own frame (dx forward from its middle) on the screen: its cab's half and its front half each as far round as they are (order 77). */
   const at = (dx: number) => {
     const s = dx < 0 ? turn.back : turn.front;
@@ -1258,7 +1262,7 @@ function ploughBody(p: Plough, v: View) {
   // while it revs, a sign that holds still (for reduced motion too).
   const bx = at(32);
   /** Order 99: beaten, the blade drops 3 px into the snow, half way first. */
-  const raised = p.phase === "windup" ? 5 : end < PLOUGH_END.blade ? 0 : end < PLOUGH_END.dropped ? -1 : -3;
+  const raised = p.phase === "windup" ? 5 : !ending || end < PLOUGH_END.blade ? 0 : end < PLOUGH_END.dropped ? -1 : -3;
   // (Order 77: in a turn the blade swings with the front, as wide as it is round, its stripes where they were; `ff` its facing.)
   /** Its own frame from dx0 to dx1 on the screen: where it starts and how wide, at least a pixel. */
   const run = (dx0: number, dx1: number): [number, number] => [Math.min(at(dx0), at(dx1)), Math.max(1, Math.abs(at(dx1) - at(dx0)))];
@@ -1314,7 +1318,7 @@ function ploughBody(p: Plough, v: View) {
       span(-32, 25, y0 + 25, 1, ENEMY.hotPink);
       span(-32, 25, y0 + 26, 1, ENEMY.lime);
     }
-    const chase = view.reduced || end < Infinity ? -1 : Math.floor(v.t / 6) % 4;
+    const chase = view.reduced || ending ? -1 : Math.floor(v.t / 6) % 4;
     for (let k = 0; k < 6; k++) {
       const c = STAGE[k % STAGE.length];
       const out = end >= PLOUGH_END.lights + (5 - k) * 4;
@@ -1336,10 +1340,10 @@ function ploughBody(p: Plough, v: View) {
   if (p.phase === "stuck") plain(() => span(34, 46, g - 16, 16, WINTER.bank));
   // Hit: it reels, white flashes on the cab (order 98 and before; order 99: its own orange and beacons instead, and its engine coughs).
   if (!BLOW99.on && p.phase === "hit" && !view.reduced && Math.floor(age / 4) % 2 === 0) span(-30, -2, y0 + 1, 3, WHITE);
-  const cough = blow === "stagger" ? age - 12 : end < 30 ? end : -1;
+  const cough = blow === "stagger" ? age - 12 : ending && end < 30 ? end : -1;
   if (cough >= 0 && cough < 28 && !view.reduced) plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 1 - k * 3 * f, y0 - 5 - k * 3 - Math.floor(cough / 3), 3 + k, 3 + k, `rgba(40, 38, 36, ${(0.55 - k * 0.12 - cough / 70).toFixed(2)})`)));
   // Beaten (order 99): the blade dropped into the snow, snow thrown up as it goes, then banked against it.
-  if (end >= PLOUGH_END.blade && end < Infinity) {
+  if (ending && end >= PLOUGH_END.blade) {
     const bx0 = Math.min(at(32), at(46));
     if (end < PLOUGH_END.dropped + 8 && !view.reduced) plain(() => [0, 1, 2, 3, 4].forEach((k) => R(bx0 + k * 3, g - 4 - ((k * 5 + end * 2) % 9), 2, 2, SNOW.lying)));
     span(33, 46, g - 3, 3, SNOW.lying);
