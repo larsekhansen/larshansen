@@ -9,8 +9,9 @@ The branch `blow` (from origin/main `e08652f`), the order in `9a6b759`. Measured
 - **Item 1, the bosses feel the blow (G45): done, all four.** Each boss a hit reaction of 4 stages (struck, recoil, stagger, itself) with
   a flash in its own colours and order 94's shake (none with reduced motion), and an end of 6 to 11 frames of its own. Drawing only:
   outside a blow and an end each boss is drawn as origin/main draws it, and with `?debug&blow=0` its blow and end too (§2).
-- **Item 2, a fair hurt (G58): done.** His hurt area is his body less 2 px each side and 3 at the top; Vigelandsparken's statues
-  keep his whole body (§8). The full count per level and body is the chain's (§3, unfinished at hand-back).
+- **Item 2, a fair hurt (G58): done, at the smaller shrink.** The order's 2 px each side and 3 at the top made hits fall by more than a
+  third at seven levels and bodies; the lead chose the proposed smaller shrink, 1 px each side and 2 at the top (8 x 12). Both counts
+  are in §3. Vigelandsparken's statues keep his whole body (§8).
 - **Item 3 (item 1 for the serpent and Loki): done** with item 1.
 
 ## 2. The bosses' frames
@@ -37,26 +38,23 @@ drawing each step: the beacons' beat, the breathing and the flying piece count t
 
 | | Before | After |
 |---|---|---|
-| What hurts him | his body, 10 x 14 (the kit's `PLAYER`) | his hurt area, 6 x 11: 2 px in at each side, 3 under his top, his feet's row as it was |
+| What hurts him | his body, 10 x 14 (the kit's `PLAYER`) | his hurt area, 8 x 12: 1 px in at each side, 2 under his top, his feet's row as it was (the order's 6 x 11 measured first, below) |
 | His stomp, his ground, a raised shield's answer to an enemy | his body | his body |
 | Vigelandsparken's statues | his body | his body (`LevelRules.whole`) |
 | The front page, the maze | the kit's body | the kit's body (the kit's `hazardTouched` takes the inset opt-in) |
 
-**Measured so far** (the classic body, the three run files the suite holds, seeds 201 to 260 at ±2 and ±4, 120 runs each):
+**The order's 6 x 11 (2/3), measured in full** (`o99/work/runcmp-{classic,snappy,snappyr}-23.txt`, every level and the encore, 2,040
+runs a set, against order 98's files): hits a run 0.911 to 0.738 (-19.0 %) with the classic body, 1.008 to 0.826 (-18.1 %) with the
+snappy, 0.979 to 0.817 (-16.5 %) with the snappy on its own routes; clears 1,808 to 1,802, 1,624 to 1,640, 1,938 to 1,945. By more
+than a third at: the classic body's Akershus (-41 %), Bygdøy (-35 %), Gamlebyen (-44 %), Holmenkollen (-59 %); the snappy body's
+Bjørvika (-44 %), Stortinget (-43 %), Holmenkollen (-50 %). By the order's rule too kind: the lead took the smaller shrink.
 
-| Level | Runs changed | Hits (`hurts`) | Clears | Lives lost |
-|---|---|---|---|---|
-| Encore | 37 of 120 | 44 to 33 (-25 %) | 120 to 120 | |
-| Korketrekkeren | 1 of 120 | 15 to 14 | 120 to 120 | |
-| Akershus | 58 of 120 | 89 to 53 (-40 %): k=2 31 to 8, k=4 58 to 45 | 67 to 64 (12 clear to off its route, 9 the reverse: the bot losing its script, not a death) | k=4 2 to 0 |
+**8 x 12 (1/2), measured so far** (the classic body, the suite's three run files): the encore 23 runs of 120 changed, Akershus 47,
+Korketrekkeren none (its file is order 98's again). The suite: 985 pass, 0 fail.
 
-Akershus's hits fell by more than a third: if the whole count (below) says the same, the smaller shrink to propose is 1 px each side
-and 2 at the top (`HURT = { side: 1, top: 2 }`), measured the same way; no level retuned.
-
-**Unfinished at hand-back** (the chain's `measures99.sh`, after the frame times): every level and the encore under the three sets
-(classic; snappy; snappy on its own routes) against order 98's files, per level clears, hits per run at k=2, k=4 and all, runs
-changed, clears gained and lost (`o99/work/runcmp-{classic,snappy,snappyr}.txt` from `o99/bin/cmp99.py`). Every route still clears:
-the suite's route tests pass (`levels.test.ts`, 985 pass, 0 fail); `REACH=classic` is in the chain.
+**Unfinished at hand-back** (running in `o99/bin/chain99c.sh`, then `measures99.sh`): the full count at 8 x 12 per level and body,
+into `o99/work/runcmp-{classic,snappy,snappyr}.txt`; `o99/bin/table12.py` turns them into this section's table with 2/3 beside it.
+Any level that still falls by more than a third is to be said plainly here; no further shrink, no level retuned.
 
 ## 4. Measures
 
@@ -69,11 +67,17 @@ the suite's route tests pass (`levels.test.ts`, 985 pass, 0 fail); `REACH=classi
 | The bosses outside their blows and ends | 999 drawings byte-identical to origin/main's; with `?debug&blow=0` 216 of 216 (§2) |
 | His boxes drawn | `?debug&box` on the branch's build, 8 of 8 pictures (§5) |
 
-**Unfinished at hand-back, left running** (`o99/bin/chain99b.sh`, then `measures99.sh`, log `o99/work/measures.log`): frame time at
-the 19 places of `o99/work/places-heavy99.tsv` (o98's 15 heaviest and the four bosses' fights) upright and on its side, twice each;
-the walk's comparison; the sloppy runs (§3) with the maze's runs and ghosts against order 98's; the front page's 28 pictures;
-`hear.ts --check`; `links.ts` in one run; the suites (branch with `REACH=classic`, origin/main, branch) for time; tsc in every
-package and the root; the other packages' tests; the mirrored walk. The lead finishes them.
+| Frame time, iPhone upright (19 places, on the 6 x 11 build; the hurt area draws nothing) | mean 38.02 to 37.52 ms (-1.3 %); the ten heaviest 51.17 to 50.89; the troll 60.0 to 59.4, the plough 26.3 to 25.3, the serpent 20.9 to 20.6, Loki 17.2 to 17.2 |
+| Frame time, iPhone on its side | mean 36.27 to 36.35 ms (+0.2 %); the ten heaviest 49.20 to 49.65 (+0.9 %); the troll 51.6 to 51.7, the plough 22.2 to 22.1, the serpent 22.1 to 22.1, Loki 15.6 to 15.1 |
+| Same rectangles, colours and copies | 15 of 19: the four bosses' places differ (their drawing) |
+| On the 6 x 11 build (the lead's run of `chain99b.sh`) | the front page 28 of 28 byte-identical; `hear.ts --check` exit 0; order 51's walk 378 of 380 identical, both differing at Radhuset column 110 (day and its own sky) |
+
+**Unfinished at hand-back, running on the final code** (`o99/bin/chain99c.sh` started 20:39, then `measures99.sh`; log
+`o99/work/measures.log`): order 51's walk on the 8 x 12 build and its comparison (`work/walkdiff-after.txt`; the 6 x 11 one kept as
+`walkdiff-after-23.txt`: why Radhuset column 110 differed is not looked into); the hurt-box pictures at 8 x 12 (`shots/hurtbox12/`);
+the root build; the run files per level and body (§3) with the maze's runs and ghosts against order 98's; the front page; `hear.ts
+--check`; `links.ts`, the whole list; the suites (branch `REACH=classic`, origin/main, branch) for time; tsc everywhere; the other
+packages' tests; the mirrored walk.
 
 ## 5. Pictures
 
@@ -105,7 +109,8 @@ Only a person can judge (`handbook/for-lars.md`, "The blow that lands (99)", wit
 - The bosses' frames: `BLOW99.on = false` in `src/alive/parts.ts`, or revert `7e50295` and `2560dfa`.
 - The plough's lights in its fight: the fix is part of item 1; reverting item 1 reverts both.
 - The serpent's quicker sinking: `SINK99` in `src/levels/gamlebyen.ts`.
-- The hurt area: `HURT = { side: 0, top: 0 }` in `src/game/hurt.ts` (the run files are order 98's again), or revert `8ae4ed3`.
+- The hurt area: `HURT = { side: 0, top: 0 }` in `src/game/hurt.ts` (the run files are order 98's again), or revert `8ae4ed3` and
+  `2d4ff97`; the order's 6 x 11: `{ side: 2, top: 3 }` (the suite's sums and Bygdøy's count as in `8ae4ed3`).
 - The statues' exception: `whole` in Vigelandsparken's `RULES`.
 - The docs: revert `b94fda9`.
 
@@ -119,9 +124,10 @@ Only a person can judge (`handbook/for-lars.md`, "The blow that lands (99)", wit
   his (`watched`), so with the smaller area their touch never came (the suite's statue tests failed). Not in the order.
 - **Departure: the serpent's sinking quickened** after its first version (hiss at 2, not 4; under at 18, not 30): he landed from his
   last stomp inside its head while it still lay on the quay.
-- **A boss's touch meets his raised shield when it reaches his hurt area** (the boss's own `hurts` is asked), 2 px later than before;
+- **A boss's touch meets his raised shield when it reaches his hurt area** (the boss's own `hurts` is asked), 1 px later than before;
   an enemy's is still met at his body's edge (`game/play.ts`). Doubt: the two could be made one.
-- **Bygdøy's passage**: a careless walker is now missed at one moment of the slinger's beat in a hundred (`levels.test.ts`, 100 to 99).
+- **Bygdøy's passage**: at 6 x 11 a careless walker was missed at one moment of the slinger's beat in a hundred; at 8 x 12 at none, as
+  before (`levels.test.ts`).
 - **The plough's cough** (dark smoke, `rgba`) is not seen in the Bun strips (the recorder keeps only plain fills); unverified on a page.
 - **Loki's struck frames** are lit 35 % toward white in his own colours; whether that reads as "his own colours, not white" needs an
   eye.
@@ -136,4 +142,7 @@ The branch `blow`, not pushed:
 - `b94fda9` Order 99: the docs (ADR 0081, 0008 amended, DESIGN, handover, handbook, before)
 - `2560dfa` Order 99: the plough's lights in its fight; the serpent sinks sooner (and `box` in the links' names)
 - `7fc6587` Order 99: the first script's size after the fix; a lesson and a check
-- the next commit: after.md and aspects.md (the measures finished by hand-back; the chain still running)
+- `b726d06` Order 99: after.md and aspects.md
+- `2d4ff97` Order 99: his hurt area 1 px each side and 2 at the top (8 x 12)
+- `0ca00a9` Order 99: the docs at the hurt area the lead chose (8 x 12)
+- the next commit: after.md and aspects.md at 8 x 12 (the chain still running)

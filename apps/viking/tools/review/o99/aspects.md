@@ -20,10 +20,10 @@ the lead moves the scores. Nothing here has been tried by a person or seen on a 
 
 ## P4 Combat, enemies & bosses
 
-- **P4.2-1 (the body's hurt area the same as, or smaller than, its drawing): met.** 6 x 11 inside his 10 x 14 body; his stomp, ground
+- **P4.2-1 (the body's hurt area the same as, or smaller than, its drawing): met.** 8 x 12 inside his 10 x 14 body (1 px each side, 2 at the top; the order's 6 x 11 was measured too kind); his stomp, ground
   and the shield's answer to an enemy are his body; pictures in `o99/shots/hurtbox*` (`?debug&box`).
 - **P4.2-2 (stomp and hurt consistent)** holds: a stomp is still his whole body coming down on a top.
 - The classic body's three suite files: hits fell 25 % at the encore and 40 % at Akershus, 1 of 15 at Korketrekkeren (`after.md` §3);
   the whole count per level and body is unfinished at hand-back. If it falls by more than a third overall, `after.md` proposes 1 px
   each side and 2 at the top.
-- A boss's touch now meets his shield 2 px later than an enemy's (`after.md` §8): a small inconsistency for P4.2-2.
+- A boss's touch now meets his shield 1 px later than an enemy's (`after.md` §8): a small inconsistency for P4.2-2.
