@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 97: under the thumbs
+
+Order 97, under the thumbs (`orders/97-under-the-thumbs.md`; branch `thumbs`; built and reviewed on 15 December, PR #340), the
+aspect map's P1 (ADR 0079, amending 0069 and 0074): the move pad's middle trails the thumb by at most 24 px, so from any drift he
+stands after a 14 px slide back and turns after 35 (it was 68 to 195 and 88 to 215), on all six phones, and a trembling thumb never
+turns him both ways; the kit's `.pad` rules kept off the viking page; "Go in" and "Gå inn" on one line in the same slot; on the snappy
+body a shield tapped in the air kept for the jump's keep and raised on landing for its least time (12 steps), and a jump pressed in a
+dash fired on moving ground in the step the dash ends (`standing` counts a carrier within 2 px), each a row in the cancel table; the
+help line's words follow the last device a step was pressed with, a gamepad with its own words; a mirrored layout on the map (pad
+right, buttons left), remembered; on a phone on its side the bar keeps the clock, hearts and skilling over a level's card. The
+builder's last measures were cut short; the lead ran the run files, the front page and the links. The first script 59,689 bytes, 11
+under its line. P1 3 to 3.5.
+
+What it left: for Lars, the pad under his thumb (#344); for nobody, a dash that falls through a bobbing raft, room in the first
+script, and the thumbs' loose ends (#341 to #343).
+
 ## Order 96: a sky never empty
 
 Order 96, a sky never empty (`orders/96-a-sky-never-empty.md`; branch `sky`; built and reviewed on 15 December, PR #337), the
