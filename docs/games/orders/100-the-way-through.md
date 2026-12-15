@@ -23,9 +23,9 @@ Nobody has written down where a level's challenges come and where it rests (G26)
 
 ## Why
 
-- **G27** (S2.6; impact 2, effort S): over a third of three levels' routes was spent standing on carriers at order 13. It still is, at
+- **G27** (S2.6; impact 2, effort S; #354): over a third of three levels' routes was spent standing on carriers at order 13. It still is, at
   six levels. The first step: measure it again per level with today's routes and bodies, and cut any forced wait over 3 s.
-- **G26** (S2.2; impact 2, effort M): rhythm groups and rests are neither designed nor measured. The four-part brief (teach, practise,
+- **G26** (S2.2; impact 2, effort M; #355): rhythm groups and rests are neither designed nor measured. The four-part brief (teach, practise,
   twist, set piece) is not checked as parts. The first step: draw the groups and rests from the maps and routes, and write them in DESIGN.md.
 - **#347:** with the pad mirrored (`?walk=right`, order 97), on a phone on its side with a notch, the view is lifted for the pad by 190
   to 203 px at Slottet, Stortinget and Gamlebyen, both bodies. `MIRROR=1` frame walk: 6 fail on origin/main.
