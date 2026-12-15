@@ -26,6 +26,11 @@ const APEX = { below: (40 / 900) * 60 * JUMP.gravityUp * K * K, gravity: 0.5 };
 // up, it comes round in 3 steps, half a raise from nothing (6).
 const LEAVE = true;
 const SWING = 3;
+// Order 97 (ADR 0079): TAP: the shield tapped in the air, kept as a dash pressed early is (the jump's keep, 8 steps), comes up on landing
+// for its least time: 12 steps, the 6 it takes to come up and up for the rest; anything else he asks drops it. DECK: a jump kept through a
+// dash is made from moving ground as from still ground, the step after the dash ends (#202).
+const TAP = 12;
+const DECK = true;
 
 /** The snappy body: the classic one with time run K times faster and his keys answered at once. */
 export const SNAPPY: Feel = {
@@ -40,14 +45,16 @@ export const SNAPPY: Feel = {
   clock: K,
   leave: LEAVE,
   swing: SWING,
+  tap: TAP,
+  deck: DECK,
   assist: ASSIST
 };
 
 /**
- * Order 89's rules and order 92's, each one off by its name (`?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0`, `&leave=0`, `&swing=0`):
- * with all six off, the snappy body as it was before order 89.
+ * Order 89's rules, order 92's and order 97's, each one off by its name (`?debug&corner=0`, `&ledge=0`, `&apex=0`, `&clock=0`, `&leave=0`,
+ * `&swing=0`, `&tap=0`, `&deck=0`): with all eight off, the snappy body as it was before order 89.
  */
-export const RULES = ["corner", "ledge", "apex", "clock", "leave", "swing"] as const;
+export const RULES = ["corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck"] as const;
 export const without = (f: Feel, off: readonly string[]): Feel => Object.fromEntries(Object.entries(f).filter(([k]) => !off.includes(k))) as unknown as Feel;
 
 /** The bodies by name, for an address, a stored choice or a tool. */

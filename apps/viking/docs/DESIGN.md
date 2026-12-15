@@ -1204,16 +1204,24 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    over, the same in CSS px on every phone:
    - A finger takes the control it lands on; on none but within 24 px of the move pad (`CATCH`), the move pad (a near miss walks, it
      does not send him to where it landed).
-   - The move pad: left of its middle left, right of it right, and within 10 px of the middle (`DEAD`, a 20 px band, drawn as a groove)
-     neither. It keeps its thumb wherever it drifts, reading the side of the pad's middle, until the thumb is more than 128 px outside it
-     (`SLACK`); back on it or within its catch it walks again. No floating origin: the middle is where it is drawn.
+   - The move pad: where a thumb lands, left of its middle left, right of it right, and within 10 px of the middle (`DEAD`, a 20 px band,
+     drawn as a groove) neither. It keeps its thumb wherever it drifts until the thumb is more than 128 px outside it (`SLACK`); back on it
+     or within its catch it walks again, from the drawn middle.
+   - **The middle follows the thumb** (order 97, ADR 0079, #297). From the landing on, each finger has its own middle, the drawn one
+     at first, pulled along behind the thumb so it is never more than 24 px from it (`TRAIL`): the way he walks is the side of that
+     middle the thumb is on, standing within 10 px of it. A thumb drifted anywhere, past the pad's end or up over the play, stands him with
+     a slide back of 14 px and turns him with one of 35 (before: back across the drawn middle, 88 px from the end of an upright pad and
+     148 from 60 px past it). Between a press of left and one of right the thumb has always moved more than the band's 20 px, so a
+     resting, trembling thumb never flickers between them. The drawn halves say where a landing walks; the lit half says the way he
+     walks now. Under `?debug`, `&thumb=0` gives every finger the drawn middle (order 87's rule), `&trail=<px>` another trail.
    - A button keeps its thumb within 32 px of it (`HOLD`): a thumb rolling off Jump at the top of a jump does not cut it.
    - Dash and Jump are one pair: a thumb slid 16 px inside the other (`DEEP`) presses it and lets go of the first; a graze presses
      nothing. Nothing else slides: the slot (Go in, Sit, Shield, Duck) is pressed only by a finger that lands on it.
    - Every release as before, and the lift heard on the window too.
    - **The look** is the bar's (item 14), see-through: square plates of the board at 34 %, an edge of the ink, lit top and left in the
      cream, all one pad pixel (two CSS px made whole device pixels) wide; pixel arrows and the pad's words in pixel capitals (3 x 5) in
-     the cream with an ink line round them, three CSS px a cell where a word fits on one line, else two lines, else two px; pressed,
+     the cream with an ink line round them, on one line at three CSS px a cell where it fits, else at two (since order 97: "Go in" and
+     "Gå inn" one line at two, not a stack of two at three), and in two lines only where one will not fit at two ("Sett deg"); pressed,
      darker with a cream ring and the lit line at the foot; on the move pad the held half, or the middle when a thumb rests there. A new
      word on the pad needs its letters in `LETTERS` (`pad.test.ts` says which). The targets are as before.
 
@@ -1227,10 +1235,11 @@ constant, or a run stepped in the test (the knock's flight). The bodies: classic
 
 | State | What he can do | What cuts it short, from which step | A press in it | Before | Now |
 |---|---|---|---|---|---|
-| The dash | nothing but the dash; it goes on its way | a jump in its last 3 steps on the ground, or with a jump in the air left (`DASH_CANCEL` 3) | a jump: kept to its end and made, or taken in its last 3; a dash: kept for the body's buffer | 10 classic, 8 snappy | `CLASSIC.dash.steps` 10, `SNAPPY.dash.steps` 8 |
+| The dash | nothing but the dash; it goes on its way | a jump in its last 3 steps on the ground, or with a jump in the air left (`DASH_CANCEL` 3); snappy since order 97: on moving ground as on still ground (a carrier's top within `DECK` 2 px of his feet, and he is put on it) | a jump: kept to its end and made in the step after it, or taken in its last 3; a dash: kept for the body's buffer. Before order 97 a jump kept on a raft or a lift came a step later, or (the raft risen a pixel in the dash) not at all; the classic body as before | 10 classic, 8 snappy | `CLASSIC.dash.steps` 10, `SNAPPY.dash.steps` 8 |
 | Between two dashes | everything; a dash waits | nothing | a dash: kept for the buffer (`CLASSIC.jump.bufferSteps` 6, `SNAPPY.jump.bufferSteps` 8) | 24 | `DASH_REST` 24 |
 | The shield coming up | turn it | down let go; snappy: a jump, or a dash that can go, from its first step | snappy (since order 92): a jump drops it and is taken; a dash drops it and is taken if the pole is his and rested, else swallowed and the shield holds. Classic: a jump swallowed while down is held, made if down is let go within `JUMP_KEPT` 6 steps; a dash swallowed (ADR 0032) | 6 | `RAISE` 6 |
 | The shield up | turn it: snappy round in `SNAPPY.swing` 3 steps, classic 6 (the raise again) | the same | the same | as long as down is held; a turn 6 | as long as down is held |
+| The shield tapped in the air (snappy, order 97) | everything: it is a press kept, not a hold | left, right, a jump (pressed, or kept by the body from the air), the dash (pressed, or kept), from its first step | down held at any step in the air is kept for the jump's keep; let go before he lands, it comes up on landing as if held, for its least time, then down; anything else pressed: taken in that step, the shield down. Held as he lands: the held stance above. Classic: dropped | down let go in the air: nothing on landing | kept `SNAPPY.jump.bufferSteps` 8 before landing; up on landing for `SNAPPY.tap` 12 steps (up from its 6th) |
 | A bench | sit | left, right or a jump, in that step | left or right: taken (stands up and walks); a jump: taken; a dash: swallowed (he is sitting) | until a press | until a press |
 | A hit | nothing for the hold (the loop not stepped), then his keys lean on the knock | nothing | in the hold: kept (the loop keeps it latched); in the knock: as in any jump | hold 4, then 22 classic, 17 snappy in the air | `HOLDS.hit` 4, then `knock.classic` 22, `knock.snappy` 17 |
 | A stomp | nothing for the hold, then he bounces with his keys his | nothing | in the hold: kept; a jump held makes the bounce higher | 3 | `HOLDS.stomp` 3 |

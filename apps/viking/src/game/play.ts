@@ -52,14 +52,28 @@ export interface Box {
   h: number;
 }
 
-/** Whether his feet are on ground (a tile's top, solid or one-way, or a ramp): a dash leaves him level there, with his footing taken away. */
-function standing(b: Body, map: TileMap): boolean {
+/** How far from his feet moving ground's top may be, at a dash's end, and still be stood on (order 97): a raft bobs a pixel at a time. */
+export const DECK = 2;
+
+/**
+ * Whether his feet are on ground (a tile's top, solid or one-way, or a ramp): a dash leaves him level there, with his footing taken away.
+ * Given moving ground (`carriers`, the snappy body's `deck`, order 97, #202), a carrier whose top is within `DECK` of his feet counts too,
+ * and he is put on it: where it is after this step's move, or (`before`) where it was before it, for a step that still moves him with it.
+ */
+function standing(b: Body, map: TileMap, carriers?: readonly Carrier[], before = false): boolean {
   const feet = b.y + PLAYER.h;
   const ramp = map.rampAt(b.x + PLAYER.w / 2);
   if (ramp !== null && Math.abs(ramp - feet) < 0.5) return true;
   const r = Math.round(feet / TILE);
-  if (Math.abs(feet - r * TILE) > 0.01) return false;
-  for (const c of [Math.floor(b.x / TILE), Math.floor((b.x + PLAYER.w - 0.01) / TILE)]) if (map.isSolid(c, r) || map.isOneWay(c, r)) return true;
+  if (Math.abs(feet - r * TILE) <= 0.01) for (const c of [Math.floor(b.x / TILE), Math.floor((b.x + PLAYER.w - 0.01) / TILE)]) if (map.isSolid(c, r) || map.isOneWay(c, r)) return true;
+  for (const c of carriers ?? []) {
+    const top = before ? c.y - c.dy : c.y;
+    const x0 = before ? c.x - c.dx : c.x;
+    if (b.x + PLAYER.w > x0 && b.x < x0 + c.w && Math.abs(top - feet) <= DECK) {
+      b.y = top - PLAYER.h;
+      return true;
+    }
+  }
   return false;
 }
 
@@ -77,6 +91,9 @@ export interface ShieldState {
   facing: 1 | -1;
   /** Steps a jump pressed while it was up is kept (see `shield.ts`). */
   jump?: number;
+  /** Order 97 (the snappy body's `tap`): steps down pressed in the air is kept for his landing, and steps a tapped shield is still held. */
+  tap?: number;
+  least?: number;
 }
 
 /**
@@ -670,8 +687,10 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
   // The ski pole: a dash, level, the way he faces or steers, once each time he is off the ground.
   const { dash: DASH, move: MOVE, jump: JUMP } = feelOf(b);
   if (KEEP) p.dashKept = dashPressed ? JUMP.bufferSteps : Math.max(0, p.dashKept - 1);
-  const wanted = intent.dash || (KEEP && p.dashKept > 0 && !(p.shield && p.shield.raise > 0));
+  // A shield only tapped (order 97) holds off no kept dash: it goes, and the shield with it.
+  const wanted = intent.dash || (KEEP && p.dashKept > 0 && !(p.shield && p.shield.raise > 0 && !p.shield.least));
   if (p.pole && wanted && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST) {
+    if (p.shield?.least) p.shield.least = p.shield.raise = 0;
     p.dash = { left: DASH.steps, dir: intent.left ? -1 : intent.right ? 1 : b.facing };
     p.dashSpent = true;
     p.dashKept = 0;
@@ -683,8 +702,10 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
   const prevBottom = b.y + PLAYER.h;
   // A jump pressed during a dash (order 78): in its last steps, from the ground or with a jump in the air left, the dash ends and he
   // jumps now; otherwise it is kept for the step the dash ends.
+  // Moving ground counts as still ground does (order 97, the snappy body's `deck`).
+  const deck = feelOf(b).deck;
   if (KEEP && p.dash && intent.jumpPressed) {
-    const ground = standing(b, p.map);
+    const ground = standing(b, p.map, deck ? extraGround(p) : undefined, true);
     if (p.dash.left <= DASH_CANCEL && (ground || (p.feather && b.airJumps > 0))) {
       if (ground) (b.onGround = true), (p.dashSpent = false);
       b.vx = p.dash.dir * MOVE.run;
@@ -699,7 +720,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
       // The jump kept: on the ground he dashed along, he stands there for it (the dash took his footing away).
       if (p.dash.jump) {
         p.jumpKept = true;
-        if (standing(b, p.map)) (b.onGround = true), (p.dashSpent = false);
+        if (standing(b, p.map, deck ? extraGround(p) : undefined)) (b.onGround = true), (p.dashSpent = false);
       }
       p.dash = null;
       p.dashEnded = p.t;
