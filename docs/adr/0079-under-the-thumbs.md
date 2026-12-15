@@ -71,8 +71,9 @@ away there as they do on the map, where they are doors. Upright the card's bar i
 
 ## Consequences
 
-- The classic body's run files, the maze's runs and ghosts and the front page's 28 pictures are as they were. The snappy body's run
-  files change only where `tap` and `deck` do (`o97/after.md` names each, and every route still clears).
+- The classic body and the front page's code are untouched by the rules (`tap` and `deck` are snappy fields; the kit's pad rules are
+  scoped off the viking page), and every scripted route still clears with both bodies (the suite). The run files, the maze's runs and
+  ghosts and the front page's 28 pictures were not compared before this record was written (`o97/after.md`, §8: not run).
 - The first script stays under the order's 59,700 bytes: 59,689 (59,437 before). What the rules need went into the kit's `assist`
   (feel's file), the shield's file, the pad's file and the light's; the gamepad's words are a file of their own.
 - The cancel table (`DESIGN.md`, "Nothing in the way") has the shield tapped in the air's row, and the dash's moving ground.
