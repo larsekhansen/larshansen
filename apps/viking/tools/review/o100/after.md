@@ -80,7 +80,7 @@ Finished:
   `bunx tsc --noEmit` prints its help (144 lines: the root has no tsconfig.json), as on origin/main.
 - **The root build**: exit 0; the first script 58,449 bytes gzipped (GNU gzip), as on origin/main.
 
-Still running when this was committed (the lead finishes them; the chain is PID 2035191, its log as above): the run files (classic with
+Still running when this was committed (the lead finishes them; the chain is PID 2035192, its log as above): the run files (classic with
 the maze's runs and ghosts, snappy, snappy's own routes) against order 99's, byte for byte; the front page's 28 pictures; `hear.ts
 --check`; `links.ts` in one run; the suite with `REACH=classic`, then origin/main's and the branch's in turn (suite time); the other
 packages' tests; the mirrored walk (`MIRROR=1`, expected to fail six as on origin/main). Not run: order 51's walk and frame time
