@@ -112,6 +112,47 @@ keeps a best time (`best.encore`). Loki, the Neon Invaders' front man, plays one
 it is seen its stop's neon keeps its light after dark, with a glow of its first neon round the tubes, as an invader's (order
 30); and with every rune the map fetches its file when the page is idle, so its first visit has no board.
 
+**A ride or a beat at most three seconds** (order 100, ADR 0082). Outside a boss's fight, a ride (a carrier he cannot leave without
+loss) or a beat (a timed rule he must wait out) lasts at most 3 s on the perfect route; a boss's waits are its tells. A carrier that is
+the level's rule stays the rule: a ride is made quicker, given something to do, or made a choice. This is a target, not yet the levels:
+`tools/review/o100/before.md` lists every wait over 3 s outside a boss, per body (Stortinget's tunnel 8.2 s, Ekeberg's trestle 7.9 s, Bygdøy's
+ferry and boat, Slottet's banners and more). Order 100 built cuts at three levels and put them back: a shorter ride brings him to every
+timed thing after it in another phase of its beat, and the sloppy player's difficulty moved past what Lars set (ADR 0082). A cut must
+keep the phase of what follows it.
+
+**The shape of each level** (order 100, S2.2 and S2.7): `tools/review/rhythm.ts` along the perfect route. A **group** is a stretch where
+something can reach him (an enemy within five tiles across and four up or down, a thrower within its throw, a thrown thing, a boss's
+body within ten tiles, the level's hazards within two, water or a pit within two tiles of his feet); a **rest** is two seconds or more
+with none. The checkpoints are the start, each flag or bench that moves his save on, and the rune; the longest time between two is
+given on the perfect route and on the sloppy player's median clear (seeds 201 to 215 at k = 2). No level has more than a minute
+between two (S2.7-1): the longest is Gamlebyen's last bench to the rune through the serpent, 52.5 s (classic). The four-part brief
+(ADR 0009): every level's last group is its set piece (the rune's climb or a boss), and its first group or the first after a rest
+is where its new thing is taught; practise and twist are not told apart by the tool, and the table does not judge them. Korketrekkeren
+is one group by design (the sledge run he cannot stop on).
+
+| Level | Groups / rests (classic; snappy) | At rest | Longest between checkpoints: route, sloppy median (classic; snappy) | The shape along the route (classic): G a group, r a rest, columns, seconds |
+|---|---|---|---|---|
+| langkaia | 3 / 4; 3 / 4 | 36 %; 31 % | 12.9, 15.1 s; 13.7, 13.8 s | r 5-43 (8) G 43-47 (1) r 47-64 (4) G 65-106 (12) r 106-119 (4) G 120-206 (27) r 206-213 (7) |
+| akershus | 6 / 5; 6 / 5 | 51 %; 49 % | 16.8, 22.2 s; 17.3, 22.2 s | G 7-21 (4) r 21-53 (7) G 53-82 (6) r 82-104 (4) G 105-110 (1) r 110-142 (6) G 143-223 (12) r 223-224 (6) G 224-233 (3) r 233-254 (5) G 254-265 (2) |
+| radhuset | 5 / 5; 5 / 5 | 60 %; 59 % | 19.4, 25.2 s; 22.1, 20.4 s | G 4-11 (1) r 11-36 (11) G 36-51 (4) r 51-73 (5) G 74-109 (8) r 109-119 (2) G 120-146 (13) r 146-176 (8) G 176-184 (5) r 184-203 (20) |
+| slottet | 5 / 4; 5 / 4 | 30 %; 33 % | 14.8, 15.5 s; 13.6, 14.5 s | G 4-33 (5) r 33-49 (5) G 50-127 (28) r 127-156 (5) G 156-193 (6) r 193-211 (6) G 211-211 (0) r 211-212 (3) G 212-229 (4) |
+| holmenkollen | 4 / 5; 3 / 4 | 42 %; 32 % | 9.3, 10.0 s; 11.1, 10.3 s | r 5-26 (4) G 26-62 (7) r 63-78 (3) G 79-104 (5) r 105-117 (3) G 118-171 (12) r 172-195 (3) G 195-205 (2) r 205-242 (6) |
+| akerselva | 4 / 3; 3 / 2 | 20 %; 13 % | 13.8, 16.3 s; 12.7, 17.0 s | G 4-20 (3) r 20-42 (4) G 42-114 (21) r 114-141 (6) G 142-156 (2) r 156-178 (4) G 178-245 (27) |
+| nordmarka | 4 / 4; 5 / 5 | 25 %; 27 % | 25.9, 25.9 s; 25.3, 25.9 s | r 4-20 (3) G 20-118 (20) r 118-138 (3) G 138-188 (8) r 188-202 (6) G 202-201 (6) r 201-209 (3) G 209-217 (11) |
+| stortinget | 6 / 5; 5 / 4 | 43 %; 39 % | 18.4, 24.4 s; 17.5, 19.2 s | G 4-13 (2) r 13-20 (2) G 20-46 (5) r 46-77 (8) G 77-90 (2) r 90-98 (6) G 99-160 (12) r 160-173 (8) G 174-244 (10) r 244-259 (3) G 259-269 (5) |
+| ekeberg | 7 / 6; 5 / 4 | 41 %; 32 % | 18.0, 20.0 s; 17.7, 20.3 s | G 4-11 (1) r 11-25 (6) G 26-50 (9) r 51-86 (8) G 87-116 (12) r 116-132 (3) G 132-183 (11) r 183-193 (2) G 193-200 (1) r 200-226 (4) G 226-230 (1) r 230-239 (2) G 239-250 (2) |
+| nabolaget | 4 / 4; 4 / 4 | 36 %; 38 % | 28.3, 29.9 s; 32.8, 52.2 s | r 4-15 (3) G 16-104 (31) r 104-138 (14) G 138-160 (6) r 161-173 (8) G 174-175 (9) r 175-178 (5) G 179-218 (8) |
+| bygdoy | 4 / 3; 4 / 3 | 26 %; 22 % | 17.2, 31.2 s; 12.7, 13.4 s | G 4-65 (19) r 65-95 (10) G 96-164 (20) r 164-177 (6) G 177-183 (1) r 183-207 (4) G 207-251 (17) |
+| vigelandsparken | 3 / 3; 2 / 1 | 18 %; 8 % | 8.4, 17.3 s; 6.4, 8.7 s | r 4-18 (2) G 18-105 (20) r 106-119 (2) G 119-167 (11) r 167-189 (5) G 189-239 (15) |
+| korketrekkeren | 1 / 0; 1 / 0 | 0 %; 0 % | 8.7, 8.7 s; 8.5, 9.3 s | G 4-261 (48) |
+| ostensjovannet | 3 / 4; 1 / 1 | 22 %; 6 % | 10.6, 10.8 s; 9.2, 9.6 s | r 4-17 (2) G 17-26 (1) r 26-40 (2) G 41-92 (12) r 93-105 (2) G 105-230 (26) r 230-250 (4) |
+| bjorvika | 4 / 4; 4 / 4 | 24 %; 24 % | 10.6, 18.3 s; 13.9, 15.1 s | G 4-31 (5) r 31-44 (5) G 44-70 (5) r 70-95 (6) G 96-203 (28) r 203-219 (3) G 219-257 (13) r 258-264 (2) |
+| gamlebyen | 9 / 8; 6 / 5 | 30 %; 25 % | 52.5, 53.1 s; 51.1, 51.4 s | G 4-11 (1) r 11-21 (2) G 22-36 (3) r 36-51 (4) G 51-87 (8) r 87-96 (2) G 97-128 (6) r 129-143 (4) G 143-169 (5) r 169-188 (4) G 189-210 (5) r 210-219 (2) G 220-246 (17) r 246-246 (7) G 246-246 (11) r 246-246 (6) G 246-269 (15) |
+| encore | 1 / 1; 1 / 1 | 17 %; 16 % | 22.0, 22.6 s; 21.4, 22.9 s | r 4-18 (4) G 18-14 (19) |
+
+Where the tool and the must disagree (a flag inside a group by the five-tile reach, the flattest stretch) is listed in
+`tools/review/o100/after.md` for a later round; nothing was changed for it.
+
 ## The rules
 
 - **Movement** (two bodies since order 71, ADR 0059): the page plays the **snappy** body by default (`packages/pixelkit/src/snappy.ts`:
