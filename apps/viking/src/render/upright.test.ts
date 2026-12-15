@@ -28,6 +28,14 @@ const FLAT = 0.2;
 const FLAT_NAMED: Record<string, { most: number; why: string }> = {};
 
 /**
+ * Order 96 (#256, ADR 0078): the most of the screen under the bar the plain rows over his head may take in all, in every level under
+ * every sky (its own, day, evening, twilight, night), at either size. Before it, Gamlebyen by day took 36.7 % and Østensjøvannet by day
+ * 28.9 %; the sky's new things (high thin cloud, low cloud along the far ridge, the moon's halo, gulls, the cover's bellies) brought
+ * every level to 25.2 % or less.
+ */
+const PLAIN_SKY = 0.3;
+
+/**
  * What order 58 filled upright, held where it was filled: the most of the screen under the bar its plain rows may take in all (not only
  * their longest run), over his head (`sky`) or under his feet (`under`), at the test's places or at a place of `HELD_AT`'s (`at`), each a
  * little over what is true now; and what it was before.
@@ -91,7 +99,10 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
     for (const { id } of all) {
       const f = got.get(id)!;
       const most = Math.max(f.sky, f.under);
-      table.push(`${id}: the sky ${(f.sky * 100).toFixed(0)} %, under him ${(f.under * 100).toFixed(0)} % (${f.at}); all its plain rows ${(f.all.sky * 100).toFixed(0)} % and ${(f.all.under * 100).toFixed(0)} %`);
+      table.push(
+        `${id}: the sky ${(f.sky * 100).toFixed(0)} %, under him ${(f.under * 100).toFixed(0)} % (${f.at}); all its plain rows ${(f.all.sky * 100).toFixed(0)} % and ${(f.all.under * 100).toFixed(0)} %; empty to the eye over him ${(f.empty.sky * 100).toFixed(0)} % (${f.empty.at})`
+      );
+      if (f.all.sky > PLAIN_SKY) wrong.push(`${id}: its plain rows over his head ${(f.all.sky * 100).toFixed(1)} % of the screen (${f.all.skyAt}), more than order 96's ${PLAIN_SKY * 100} %`);
       const named = FLAT_NAMED[id];
       if (named) {
         used.add(id);

@@ -1172,7 +1172,7 @@ export const NORDMARKA: LevelDef = {
     // On an upright screen (order 58): what a summer night's dark has over the trees, the first stars thinning toward the horizon. They
     // lie under the forest's dark as everything does (it is drawn over them), so the dark is as dark as before and the play's light
     // the headlamp's.
-    sky: (v, top) => skyBand(v, { stars: 46 }, top),
+    sky: (v, top) => skyBand(v, { stars: 46, cirrus: 2, near: 2, seed: 10, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
     enemy(e, v) {
       if (!e.alive) return false;
       if (e.def.look === "bat") drawFoe(e, foeFrame(e, v.t, BAT), BAT.w, BAT.h);

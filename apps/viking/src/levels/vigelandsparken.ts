@@ -1195,7 +1195,7 @@ export const VIGELANDSPARKEN: LevelDef = {
     // On an upright screen (order 45): a summer day over Frogner: high streaks, a plane's trail, small clouds far off, the air
     // thick toward the horizon, a few birds; under the park the trees' roots, stones, the fountain's old pipe, darkening.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 3, far: 4, trail: true, birds: "few", haze: 100, near: 3, seed: 5, looks: LOOKS }, top),
+    sky: (v, top) => skyBand(v, { streaks: 3, far: 4, trail: true, birds: "few", haze: 100, near: 3, seed: 5, looks: LOOKS, cirrus: 2, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#1a1510", most: 0.85, deep: { "#": [SOILS[3].ramp[0]] }, pipe: { depth: 3, tones: [mix(P.ironDark, P.earth, 0.3), mix(P.iron, P.earth, 0.2), P.ironDark] }, things: inTheGround({ stone: mix(STONE.base, P.earth, 0.3), root: mix(P.woodDark, INK, 0.25), every: 64 }) }),
     tile(t, c, r, x, y, map) {
       if (t === "#" && !map.isWater(c, r - 1) && !map.isWater(c, r - 2)) lawn(c, r, x, y, map);
