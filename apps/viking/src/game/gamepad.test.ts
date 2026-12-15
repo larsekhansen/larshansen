@@ -26,8 +26,17 @@ describe("a gamepad (order 97, #294)", () => {
     expect(page).toMatch(/const took = lit\?\.stepped\(tookAt === state\.steps\);\s*if \(took\) useDevice\(took\);/);
     expect(light).toMatch(/const kind = took \? pending\?\.kind : undefined;\s*pending = null;\s*return kind;/);
     // The help line's words and the pause card's keys are the device's, not the screen's.
-    expect(page).toContain('const fingers = device === "touch";');
+    expect(page).toContain('const fingers = () => device === "touch";');
     expect(page).toContain('cardUp("paused", t.pausedTitle, device === "key" ? t.pausedKeys : "");');
     expect(page).not.toMatch(/if \(!touch\) help\.textContent/);
+  });
+
+  test("the words that name a control follow it too (order 98, #343): the shield's as it is given, the hints, a sign's touch lines, the pole's line", () => {
+    expect(page).toContain('SHIELD_WORDS[lang][fingers() ? "givenTouch" : "given"]');
+    expect(page).toContain("(fingers() && def?.touch ? def.touch[lang] : def?.lines[lang])");
+    for (const hint of ["door && !fingers() &&", "bench !== null && !fingers() &&", "lesson && !fingers() &&"]) expect(page).toContain(hint);
+    expect(page).toContain("feel?.card(r, scene.def, progress, lang, fingers(),");
+    // None of them by the screen any more: `touch` decides the pad, the bar and the pad's own words.
+    expect(page).not.toMatch(/\[touch \? "givenTouch"|touch && def\?\.touch|(door|bench !== null|lesson) && !touch/);
   });
 });

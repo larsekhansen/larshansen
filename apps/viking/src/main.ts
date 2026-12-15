@@ -151,7 +151,7 @@ function saveProgress(p: Progress) {
 }
 
 const links = readAppLinks();
-const input = createInput();
+const input = createInput({ forgetPad: true });
 /**
  * The kit's synth comes with `feel`'s file (order 33, for the first script's budget), which the first scene waits for; until it has
  * come, and if it never comes, the page is silent. The sound switch is the site's shared one, read and kept here meanwhile.
@@ -216,8 +216,8 @@ const loadShield = () =>
       throw e;
     }
   ));
-/** His words as the shield is given. */
-const shieldWords = () => (shieldKit ? shieldKit.SHIELD_WORDS[lang][touch ? "givenTouch" : "given"] : []);
+/** His words as the shield is given: they name the pad's button or the key, by the last thing he played with (order 98, #343: the screen's before). */
+const shieldWords = () => (shieldKit ? shieldKit.SHIELD_WORDS[lang][fingers() ? "givenTouch" : "given"] : []);
 /** The levels from Bygdøy on, where the shield is given (Bygdøy) or always his (after it). */
 const shieldFrom = () => ORDER.indexOf("bygdoy");
 const wantsShield = (id: string) => abilities.shield || (id !== "kart" && ORDER.indexOf(id) >= shieldFrom());
@@ -705,15 +705,15 @@ function keysLine(p: Play) {
   const text = padWords ? (p.riding && sw ? padWords.sledge : padWords.level(p.pole, shield)) : p.riding && sw ? sw.helpSledge : t.helpLevel(p.pole, shield ? sw.help : "");
   const now = { pole: p.pole, shield: !!p.shield?.has, riding: p.riding };
   // Played by touch the help line never names keys: it says only what changed, in the pad's words (order 21).
-  const fingers = device === "touch";
-  const note = fingers && keysSaid && text !== keysSaid ? padMod?.noteFor(lang, keysWere, now) ?? null : null;
+  const touched = fingers();
+  const note = touched && keysSaid && text !== keysSaid ? padMod?.noteFor(lang, keysWere, now) ?? null : null;
   keysWere = now;
-  if (keysSaid && text !== keysSaid && (!fingers || note)) {
+  if (keysSaid && text !== keysSaid && (!touched || note)) {
     help.hidden = false;
     state.helpUntil = state.steps + 300;
   }
   keysSaid = text;
-  if (!fingers) help.textContent = text;
+  if (!touched) help.textContent = text;
   else if (note) help.textContent = note;
   const word = (p.riding ? sw?.duck : sw?.shield) ?? "";
   shieldButton.textContent = word;
@@ -726,6 +726,11 @@ function keysLine(p: Play) {
  * five seconds. The pad on the screen and the bar stay the screen's (`touch`).
  */
 let device: PressKind = touch ? "touch" : "key";
+/**
+ * Played last by touch (order 98, #343): the words besides the help line that name a control follow it too (a sign's touch lines, the
+ * hint over him at a door, a bench or the shield's lesson, the shield's words as it is given, the card's line for the ski pole).
+ */
+const fingers = () => device === "touch";
 let padWords: (typeof import("./game/gamepad").GAMEPAD_WORDS)["en"] | null = null;
 function useDevice(d: PressKind) {
   if (d === device) return;
@@ -978,7 +983,7 @@ function outToMap() {
 function showCard(r: CardResult) {
   state.ending = r.home ? 1 : scene.def.id === ORDER.at(-1) && allRunes(progress, LINE_2) ? 2 : 0;
   cardUp("clear", `${scene.def.rune < 0 ? scene.def.landmark[lang] : RUNE_CHARS[scene.def.rune]} · ${scene.def.name}`);
-  say(feel?.card(r, scene.def, progress, lang, touch, !!scene.play.bracteate, t.toMap) ?? scene.def.name);
+  say(feel?.card(r, scene.def, progress, lang, fingers(), !!scene.play.bracteate, t.toMap) ?? scene.def.name);
   sfx.play("clear");
 }
 
@@ -1663,7 +1668,7 @@ function render(alpha: number) {
     const sign = scene.signs.find((s) => Math.abs(cx - s.x) < 28 && Math.abs(shown.y + PLAYER.h - s.bottom) < 8);
     if (sign) {
       const def = scene.def.signs[sign.i];
-      bubble = spoke = { x: sign.x, y: sign.bottom - 30, lines: (touch && def?.touch ? def.touch[lang] : def?.lines[lang]) ?? [] };
+      bubble = spoke = { x: sign.x, y: sign.bottom - 30, lines: (fingers() && def?.touch ? def.touch[lang] : def?.lines[lang]) ?? [] };
     }
     const mound = scene.map ? doorsById.get("maze") : undefined;
     if (!bubble && mound && !abilities.doubleJump && Math.abs(cx - (mound.x + mound.w / 2)) < 3 * TILE && p.body.onGround && Math.abs(shown.y + PLAYER.h - mound.bottom) < 8)
@@ -1704,11 +1709,11 @@ function render(alpha: number) {
   const seated = p.sitting || p.riding;
   const body = seated ? { ...shown, y: shown.y + 3 } : shown;
   const hint =
-    door && !touch && !speaking && !frozen() && !state.bubble
+    door && !fingers() && !speaking && !frozen() && !state.bubble
       ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↑  ${door.soon && !scene.map ? t.locked : t.goIn}` }
-      : bench !== null && !touch && !bubble
+      : bench !== null && !fingers() && !bubble
         ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↑  ${t.sit}` }
-        : lesson && !touch && !bubble
+        : lesson && !fingers() && !bubble
           ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↓  ${shieldKit?.SHIELD_WORDS[lang].shield}` }
           : null;
   // A sign's words stay up a while once it has spoken, though he runs on, while nothing else speaks (order 75, feel's file).

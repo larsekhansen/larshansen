@@ -589,6 +589,15 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   const walks = ["walk", "finish-walk"].map((id) => document.getElementById(id)).filter((b) => !!b);
   const say = () => walks.forEach((b) => (b.textContent = PAD_WORDS[lang].walk[+mirrored]));
   say();
+  // On its side the map's control stands beside the body's (order 98, `styles.css`): the body's width for it, as its words or its letters
+  // change (the observer; and on the map's frames when its words have changed, for a page that draws no frames of its own, a stepped one).
+  const feelEl = document.getElementById("feel");
+  let feelSaid: string | null = null;
+  const feelWide = () => {
+    const w = feelEl?.offsetWidth;
+    if (w) (feelSaid = feelEl!.textContent), document.body.style.setProperty("--feel-w", `${w}px`);
+  };
+  if (feelEl && typeof ResizeObserver === "function") new ResizeObserver(feelWide).observe(feelEl);
   for (const walk of walks) {
     walk.hidden = false;
     walk.addEventListener("click", (e) => {
@@ -668,6 +677,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   const pad: Pad = {
     thumbs,
     frame(p, h) {
+      if (feelEl && p.def.id === "kart" && feelEl.textContent !== feelSaid) feelWide();
       // On its side (order 97, ADR 0079, #212) over a level's every card (its end, Game over, a broken step), the bar as in play: its clock,
       // hearts and skilling kept, the sound in the pause's place (the page's styles). Upright as before: the map's bar.
       const level = h.level || (p.def.id !== "kart" && innerWidth > innerHeight && innerHeight < 600 && !finish.hidden);
