@@ -8,15 +8,15 @@ import { join, resolve } from "node:path";
 // ±2 and ±4) is byte-identical with order 70's; the suite holds three of the seventeen (the three quickest to play) by their md5 sums,
 // as `md5sum` prints them. All seventeen, and the snappy body's, are in `o71/levels.md`; how to take them, `handbook/playbook.md`.
 // A change that moves one of these on purpose (a level, the rules, the classic body) says so and writes the new sum here.
-// Order 99 (ADR 0081) moved all three on purpose: his hurt area (2 px less each side, 3 at the top) lets by what only brushed his body's
-// edge (encore 37 runs of 120 changed, Korketrekkeren 1, Akershus 58; `o99/after.md`). Order 98's sums: encore 112b3fb5..., Korketrekkeren
-// 90ecd44e..., Akershus 49f3e97e....
+// Order 99 (ADR 0081) moved two on purpose: his hurt area (1 px less each side, 2 at the top) lets by what only brushed his body's edge
+// (encore 23 runs of 120 changed, Akershus 47; Korketrekkeren none; `o99/after.md`). Order 98's sums: encore 112b3fb5..., Akershus
+// 49f3e97e....
 
 const REVIEW = resolve(import.meta.dir, "../../tools/review");
 const CLASSIC: Record<string, string> = {
-  encore: "9b6466d7e149086e91088f108f7ce248",
-  korketrekkeren: "355528cb3b5d56c0584a9610778a3a23",
-  akershus: "a2a0564e533ae5b3b8da665519338f63"
+  encore: "94495f384b05620294be7b3526971eba",
+  korketrekkeren: "90ecd44e4eadffd4ed78d6bbde315f64",
+  akershus: "f96218ad9fc3ac5b44ac9df03474a0b3"
 };
 
 describe("the classic body's run files (order 71)", () => {
