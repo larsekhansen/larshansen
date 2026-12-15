@@ -632,8 +632,8 @@ https://larshansen.dev/viking/?debug&told&level=langkaia&shield&tap=0
 5. On the sauna rafts with the ski pole: dash along
    a raft and press Jump during the dash. Does the
    jump come as the dash ends, as on the quay?
-https://larshansen.dev/viking/?debug&told&level=langkaia&pole&x=1120
-https://larshansen.dev/viking/?debug&told&level=langkaia&pole&x=1120&deck=0
+https://larshansen.dev/viking/?debug&told&level=langkaia&pole&x=1071
+https://larshansen.dev/viking/?debug&told&level=langkaia&pole&x=1071&deck=0
 6. On the map, press "Walk: left thumb" (under
    "Feel"): the pad swaps sides. Play a little that
    way, upright and on its side. Press it again to
