@@ -83,4 +83,5 @@ moves in a second is counted in every level (`o96/after.md`).
 - The eye's count is stricter than the test's and is not held: at night Slottet (30 %), Østensjøvannet (30 %) and Stortinget (35 %,
   its station's roof) stand at or over 30 by it.
 - Undo: `TALL96.on = false` in `alive/upright.ts` (or `?debug&tall=0`) for both; a level's new fields out of its `skyBand` call for one
-  level; `snow:` out of the page's `drawOverlay` call for the snow alone.
+  level; `snow:` out of the page's `drawOverlay` call for the snow alone. The pops' mend is not behind the switch: `clearance` in
+  `alive/midground.ts` back to order 86's body (drop the `!flat` branch, `near` and `refused`).

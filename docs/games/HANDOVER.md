@@ -2690,7 +2690,8 @@ he reads on the viking page; order 86's loose ends looked at. Nobody has seen it
 - **The tools**: `~/.cache/claude-scratch-larshansen/o96/bin/` (`plain.ts` and `plainall.sh`/`plaintab.py` the two counts by sky,
   `skypng.ts` the upright frame as the test composes it, in bun, `MARK=1` marking the plain rows, `TALL=0` as before; `snowcount.ts`
   the snow over what he reads along the routes; `bunch.ts` the seeded streams; `pops.ts` the mid-ground's pops).
-- **Undo**: `TALL96.on = false`, or revert the order 96 commits; nothing of play changes either way.
+- **Undo**: `TALL96.on = false` (the sky and the snow; the pops' mend is not behind it), or revert the order 96 commits; nothing of
+  play changes either way.
 
 ## Known weak spots, as of order 16
 

@@ -586,16 +586,16 @@ https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=2113&sky=night#
 https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=2113&sky=night&tall=0
 3. Bygdøy by day: the high thin cloud and the
    gulls. Do the gulls pull your eye from him?
-https://larshansen.dev/viking/?debug&told&level=bygdoy&x=2113#bygdoy
-https://larshansen.dev/viking/?debug&told&level=bygdoy&x=2113&tall=0#bygdoy
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=2113&y=280#bygdoy
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=2113&y=280&tall=0#bygdoy
 4. Holmenkollen: the grey cover's bellies,
    and the snow thinned round him. Does the
    snow look thinned, or cut out round him?
 https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=1761#holmenkollen
 https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=1761&tall=0#holmenkollen
 5. The encore by day.
-https://larshansen.dev/viking/?debug&told&level=encore&x=960&sky=day#encore
-https://larshansen.dev/viking/?debug&told&level=encore&x=960&sky=day&tall=0#encore
+https://larshansen.dev/viking/?debug&told&level=encore&x=600&sky=day#encore
+https://larshansen.dev/viking/?debug&told&level=encore&x=600&sky=day&tall=0#encore
 
 ## The page
 
