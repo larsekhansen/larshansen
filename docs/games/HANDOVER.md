@@ -2650,8 +2650,8 @@ mended. Nobody has seen it move. What to know:
   The loose ends are not behind it. `tools/links.ts` reads `fight` as a name.
 - **The loose ends**: the troll's club in `trollBody` (`levels/nordmarka.ts`) is drawn in stone tones from the last hit of the dawn on,
   and in the stone phase; the serpent's `end` hook (`game/serpent.ts`, `Boss.end` in `levels/types.ts`) places its gold burst at its
-  head (feel's `react`); the spit is held three steps where it struck by `spat` in `levels/gamlebyen.ts` (`ballArt`, `STRUCK_STEPS`
-  from `render/dusk.ts`); `his.stood` in feel's `moving` asks his own speed over the ground only.
+  head (feel's `react`); the spit is held three steps where it struck by `spat` in `levels/gamlebyen.ts` (noted on its step by `RULES.after`,
+  drawn by `ballArt` for `STRUCK_STEPS` from `render/dusk.ts`); `his.stood` in feel's `moving` asks his own speed over the ground only.
 - **`?debug&box`** outlines the boss's body over the picture (in `debug.ts`), for pictures of a fight.
 - **What the camera cannot do**: upright the troll and the plough are in view about three quarters and a half of their fights (the
   geometric ceiling, `o95/before.md`); the plough on its side at most 90 to 93 %. Only a narrower arena would change that, and it

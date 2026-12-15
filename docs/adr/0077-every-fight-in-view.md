@@ -73,7 +73,8 @@ room, the lag, the jump, the blend, the look up); the bosses' loose ends and the
 **10. The bosses' loose ends**, drawing only: the troll's club turns to stone with it at the last of the dawn and stays in its hand
 (#162; it vanished the step the troll was stone); the beaten serpent's gold bursts from its head where it lay (`Boss.end`, #161; it
 burst at its top, about 60 px over); the serpent's spit is drawn where it struck him for the strike's step and the two after, as order
-76 draws anything thrown (#163). And standing still on a belt counts as standing (#332): he breathes there.
+76 draws anything thrown (#163; noted on the step it bursts by Gamlebyen's rules' `after`, as feel's `react` notes anything else, so a
+frame that draws two steps at once still holds it; nothing in the rules reads it). And standing still on a belt counts as standing (#332): he breathes there.
 
 ## What it costs, measured
 
@@ -98,8 +99,9 @@ Snappy body; the iPhone, the 360 x 800 and 412 x 915 phones, and 360 x 800 at 2 
 - **The promise**: the same faults on every view before and after (1, 1, 1, 1 upright: Akershus's brazier, `SHORT`; 3, 2, 2 on its
   side: also Akerselva's rat and Bygdøy's slinger, as before).
 - **Frognerseteren's heads on its side**, the share of a head clear of the bar standing at x 72 and 312: the iPhone 3 and 2 → 72 and
-  83 % (the pad's room for the ground under him wins: order 21), the 360 x 800 36 → 100, the 412 x 915 53 → 100.
-- **The first script**: 59,398 → 59,400 bytes gzipped (an argument to `framing`). The rest is in feel's file.
+  83 % (the pad's room for the ground under him wins: order 21), the 360 x 800 36 → 100, the 412 x 915 53 → 100. Walking past them,
+  a head wholly clear in 857 and 858 of the 975 steps with one in view on those two (none before); on the iPhone never a whole head.
+- **The first script**: 59,398 bytes gzipped, before and after (the root build).
 
 ## Not chosen
 
