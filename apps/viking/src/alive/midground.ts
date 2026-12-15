@@ -409,6 +409,11 @@ export function midClear(map: TileMap, def: Grounded, kind: MidKind, x0: number,
 /**
  * How far (world pixels) the piece over `x0` to `x1` stands from the nearest column `midClear` would refuse it (a pit, water unless it is
  * a ship, a ledge's paint at the street's height), looked for up to `EASE` either side: 0 where one is under it, `EASE` where none is near.
+ * A ledge's paint is as near as the larger of how far its column is across and how far its row is from the rows the piece stands in
+ * front of, counted twice (order 96, #290): `street` is the street under the piece's middle, which moves with the view where the street
+ * steps, and asked only whether a ledge's row was among those rows, a piece popped as the row came in or went out in one step (Akershus,
+ * 11 times; 19 in the game). Where the row is among them, as before; counted twice, a piece eases over 12 px of the street's height,
+ * which hides no more than before (counted once, the encore's pieces in front of its stage hid 9 % of the time).
  */
 export function clearance(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number, street: number): number {
   let d = EASE;
@@ -416,7 +421,17 @@ export function clearance(map: TileMap, def: Grounded, kind: MidKind, x0: number
     const a = c * TILE;
     const gap = Math.max(a - x1, x0 - (a + TILE), 0);
     if (gap >= d) continue;
-    if (!midClear(map, def, kind, a + TILE / 2, a + TILE / 2, street)) d = gap;
+    const m = a + TILE / 2;
+    if (openAt(map, def, m) || (kind !== "ship" && wetAt(map, def, m))) {
+      d = gap;
+      continue;
+    }
+    if (c < 0 || c >= map.cols) continue;
+    for (let r = Math.max(0, Math.floor((street - TILE - d / 2) / TILE)); r <= Math.min(map.rows - 1, Math.floor((street + d / 2) / TILE)); r++) {
+      if (!map.isOneWay(c, r)) continue;
+      const rows = Math.max(r * TILE - street, street - TILE - (r * TILE + TILE - 1), 0);
+      d = Math.min(d, Math.max(gap, rows * 2));
+    }
   }
   return d;
 }
