@@ -110,3 +110,12 @@ away there as they do on the map, where they are doors. Upright the card's bar i
   through a blur is held again when the window comes back (the kit's opt-in `forgetPad`, the viking page's).
 - Point 6 and "Not chosen": the mirror's switch is on the pause card too (`#finish-walk`, after the sound), now that the first script
   has room; on a phone on its side the map's switch stands beside the body's control, not under it (the stations' boards came up to it).
+
+## Amended by order 100 ([0082](0082-the-way-through.md))
+
+- **The mirrored pad's lift at a level's start (#347) is known and not mended.** On a phone on its side, mirrored, the jump and the
+  raised slot over it stand at the left, behind him at every level's first step, where the camera is at the map's edge; the room made
+  for the ground either way lifts the view by 190.5 px on a 667 x 375 phone (half is 187.5), at Slottet, Stortinget and Gamlebyen
+  (`MIRROR=1 bun test src/game/frame.test.ts -t "pad does not hide"`: the same six fail as on origin/main). Two ways were tried and put
+  back (0082, point 3). Point 6's "the camera's room ... read the rects as they are drawn" stands.
+

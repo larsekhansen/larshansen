@@ -2798,6 +2798,29 @@ after in `apps/viking/tools/review/o99/`). Nobody has played it. What to know:
 - **The first script** is 58,445 bytes by GNU gzip (58,341 before; the order's ceiling 58,500): 55 bytes for the next order. The hurt area
   is the only thing order 99 put there.
 
+## Order 100: the way through
+
+Order 100 (`orders/100-the-way-through.md`; ADR 0082, amending 0079; the aspect map's G27 and G26, issues #354, #355 and #347; before
+and after in `apps/viking/tools/review/o100/`). Nothing a player meets changed. What to know:
+- **The waits are measured, and none was cut.** `tools/review/waits.ts` and `standing.ts` read the body from `common.ts`
+  (`FEEL=snappy ROUTES=snappy` for the snappy body); `o100/before.md` has every wait over 3 s outside a boss's fight, both bodies, each
+  sorted as a ride or a beat. Cuts were built for Stortinget (the local through the tunnel at 6 px a step), Ekeberg (the tram up the
+  trestle at 4) and Slottet (the banners marching on once he is on) and each met the 3 s rule, but each moved the sloppy player's hearts
+  a run past 15 % (Slottet +160 % classic), so each was put back (ADR 0082's table). Bygdøy was not tried.
+- **Why a cut moves the difficulty:** a shorter ride brings him to every timed thing after it sooner, in another phase of its beat;
+  the routes then need new waits, and the sloppy player's hurts follow the new phases. Walkers cannot be given a phase (`walk()` in
+  `game/enemies.ts` steps them from the level's start). A later order that cuts a ride needs either a start phase for a walker's patrol
+  (so what follows the ride can keep its phase relative to him) or Lars's leave to move the difficulty. The built changes, with a
+  per-leg speed for a path carrier in the kit (`legs`), are a patch in the order's scratch folder
+  (`~/.cache/claude-scratch-larshansen/o100/work/item1-tried.patch`): apply it to start from there.
+- **The mirrored pad's lift (#347) is not mended.** It is at a level's first step on a 667 x 375 phone on its side (190.5 px, half is
+  187.5): the camera is at the map's edge and the mirrored jump and raised slot stand behind him. Two changes to `roomy` in
+  `game/frame.ts` were tried and put back (`item2-tried.patch` beside the other): room for the raised slot ahead only gives jolts of 54
+  to 73 px on a turn. The mirrored walk is not in the suite: it would fail.
+- **Each level's shape:** `tools/review/rhythm.ts [level] [--sloppy=N] [--json]` lists groups, rests and checkpoints along the perfect
+  route, and the longest time between two checkpoints on the route and on the sloppy player's median clear. The table is in DESIGN.md
+  ("The shape of each level"). Its reach (five tiles across) is coarse; it does not judge.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

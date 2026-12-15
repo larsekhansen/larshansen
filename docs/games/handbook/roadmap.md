@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 100 is chosen from the aspect map's ranking after order 99 (`../aspects/README.md`).
+Order 100, the way through (`../orders/100-the-way-through.md`, branch `way`): the waits measured and the rule written (no ride cut:
+each cut moved the difficulty past the bound, ADR 0082); the mirrored pad's lift not mended; each level's groups, rests and checkpoints
+measured (`tools/review/rhythm.ts`) and written in DESIGN.md. Built; the lead reviews and finishes the measures.
 
 ## Next
 
