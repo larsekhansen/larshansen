@@ -498,8 +498,9 @@ https://larshansen.dev/viking/?debug&told&level=langkaia&motion=0#langkaia
    he holds still.
 4. A long fall: run right off the high
    ledge he stands on, eight tiles down, and
-   land running. Does the deep landing read,
-   a crouch a step longer than a short one?
+   land running (stop before the water). Does
+   the deep landing read, a crouch a step
+   longer than a short one?
 https://larshansen.dev/viking/?debug&told&level=langkaia&x=2536#langkaia
 https://larshansen.dev/viking/?debug&told&level=langkaia&x=2536&motion=0#langkaia
 5. The shake: stomp the gull ahead, then let
