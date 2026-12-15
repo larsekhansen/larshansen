@@ -26,7 +26,7 @@ import { LANGKAIA_AIR, nearMotes, type Air } from "../alive/air";
 import { view } from "@larshansen/pixelkit/paint";
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
-import { createZone, frameArena, type Zone } from "../alive/arena";
+import { createZone, frameArena, lookUp, type Zone } from "../alive/arena";
 import { arrowFor, createLead, leadOf, threats, type Lead } from "../alive/lead";
 import { WINDUP, enemyBox, type Enemy } from "./enemies";
 import { MIN_WIDTH, padSides } from "../view";
@@ -95,6 +95,8 @@ interface Shot {
   zone: Zone;
   /** The camera's lead (order 84, `alive/lead.ts`), as the page has it. */
   lead: Lead;
+  /** His x at the step before (order 95: his motion, what carries him included, for `threats`). */
+  px: number | null;
   /** The furthest the camera had to rise for the buttons, in CSS pixels. */
   lift: number;
   /** The most it moved in a frame beyond what it moves without the buttons (a jolt), in CSS pixels; and where it was. */
@@ -134,7 +136,7 @@ const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < 
 function shotOf(w: number, h: number, dpr: number, label: string, safe: Insets, minWidth = MIN_WIDTH): Shot {
   const v = viewFor(w, h, dpr, minWidth);
   const unit = v.k / dpr;
-  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), lift: 0, jolt: 0, move: 0, last: null };
+  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), px: null, lift: 0, jolt: 0, move: 0, last: null };
 }
 
 function shots(): Shot[] {
@@ -178,7 +180,12 @@ function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number
     focus.x += leadOf(s.lead, focus.facing, b.vx, 1000 / 60, snap, p.riding);
     focus.facing = 0;
   }
-  if (!frameArena(s.zone, p, focus, v.w, 1000 / 60, snap, false, how.lead && v.w > v.h ? padSides(buttons(s, p), s.css.w, s.unit) : undefined) && how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing);
+  // His motion in the last step, what carries him included (order 95, `dangerOf`); the threats, then the arena eased from there.
+  const moved = s.px === null ? b.vx : b.x - s.px;
+  s.px = b.x;
+  if (how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing, moved);
+  frameArena(s.zone, p, focus, v.w, 1000 / 60, snap, false, how.lead && v.w > v.h ? padSides(buttons(s, p), s.css.w, s.unit) : undefined);
+  focus.lookUp = lookUp(p.def.above, b.x + PLAYER.w / 2, focus.y, v.h, s.bar);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };

@@ -15,7 +15,8 @@ import { widest } from "../render/widest";
 import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
 import { BAR_CAP, bossPlate } from "../render/lettering";
 import { width as letterWidth } from "../render/letters";
-import { ROOM, ZONE_MS, createZone, framedX, frameArena, revealX, SHOWN } from "./arena";
+import { LEAP, LEAP_MS, NARROW, ROOM, ZONE_MS, createZone, framedX, frameArena, lookUp, revealX, SHOWN } from "./arena";
+import { EASY } from "./lead";
 import { DOWN, HAIR, HIM_INK, MARGIN } from "./him";
 import { MIN_WIDTH } from "../view";
 
@@ -454,6 +455,82 @@ describe("a boss's arena framed (order 83, G25)", () => {
     // On its side its body is in the framed view already: nothing moves, and he stays in view.
     expect(f2.x).toBe(f1.x);
     expect(p.body.x).toBeGreaterThanOrEqual(f2.x - 211.5);
+  });
+
+  test("order 95: on its side the boss is kept clear of the pad's columns before him; he never leaves his room, where the camera will be", () => {
+    // The plough's street on an iPhone on its side (423 across; the pad's columns 76 and 90): him on the left, the plough near the right.
+    const st = { x0: 2848, x1: 3300, from: 2656 };
+    const pad = { left: 76, right: 90 };
+    const box = { x: 3090, w: 83 };
+    const x = framedX(st, 2900, box, 423, pad);
+    // Its body and blade clear of the right column, him in his room on the left.
+    expect(box.x + box.w + pad.right).toBeLessThanOrEqual(x + 211.5 + 1e-9);
+    expect(2900 - ROOM.him).toBeGreaterThanOrEqual(x - 211.5 - 1e-9);
+    // Without the pad's room for the boss it stood under the buttons (order 84's framing put the pair's middle there).
+    expect(box.x + box.w + pad.right).toBeGreaterThan((Math.min(2900 - ROOM.him, box.x - ROOM.boss) + Math.max(2900 + ROOM.him, box.x + box.w + ROOM.boss)) / 2 + 211.5);
+    // Too far apart for both: he keeps his room. Running at 2 px a step, the camera trails him by its ease: the aim is moved by as
+    // much, so where the camera will be he is still in his room (#275's walk found him 4 px out of the view).
+    const lag = -2 * (130 / (1000 / 60));
+    const m = framedX(st, 2800, { x: 3200, w: 83 }, 217, undefined, lag);
+    expect(m - lag - 108.5).toBeLessThanOrEqual(2800 - NARROW.him + 1e-9);
+    // As he walks, the framing moves smoothly with him: never a jump, at most twice as far as he goes (where his room grows or shrinks).
+    let was = framedX(st, 2700, box, 217);
+    for (let hx = 2700.5; hx < 3000; hx += 0.5) {
+      const now = framedX(st, hx, box, 217);
+      expect(Math.abs(now - was)).toBeLessThanOrEqual(1 + 1e-9);
+      was = now;
+    }
+    // Where the boss cannot be wholly in view with him, he is given room up to the lead's easy room, not held at the side.
+    const far = framedX(st, 2700, { x: 3200, w: 83 }, 217);
+    expect(far - 108.5).toBeCloseTo(2700 - EASY, 6);
+  });
+
+  test("order 95 (#149): at Frognerseteren on a phone on its side the camera looks up so the dragon heads stand clear of the bar; upright it need not", async () => {
+    const def = await loadLevel("korketrekkeren");
+    const a = def.above!;
+    // Him on the ground at the hut (his middle at y 185), the iPhone's view on its side (196 tall, the bar 19.5 rows) and the Pixel's.
+    for (const [vh, bar] of [[196, 19.5], [218, 20.5]]) {
+      const up = lookUp(a, 72, 185, vh, bar);
+      expect(185 - vh / 2 - up).toBeLessThanOrEqual(a.y - bar - 2 + 1e-9);
+      expect(up).toBeLessThanOrEqual(vh / 4);
+    }
+    // Upright the heads are far under the bar already.
+    expect(lookUp(a, 72, 185, 508, 51)).toBe(0);
+    // Past the hut it eases out over four tiles, never a jump: no step of his along it moves it more than a pixel.
+    let was = lookUp(a, a.x1 - 16, 185, 196, 19.5);
+    for (let x = a.x1 - 15; x < a.x1 + 80; x++) {
+      const now = lookUp(a, x, 185, 196, 19.5);
+      expect(Math.abs(now - was)).toBeLessThan(1);
+      was = now;
+    }
+    expect(was).toBe(0);
+    // On a level that asks none, nothing.
+    expect(lookUp(undefined, 72, 185, 196, 19.5)).toBe(0);
+  });
+
+  test(`order 95: a boss that jumps (the serpent up at another place) is framed after it over ${LEAP_MS} ms, eased in and out, not at once`, async () => {
+    const def = await loadLevel("gamlebyen");
+    const p = newPlay(def, optsFor(def));
+    const s = p.boss!.state as { phase: string; at: number };
+    s.phase = "ring";
+    s.at = 0;
+    placeBody(p.body, def.arena!.x0 + 150, p.body.y);
+    const z = createZone();
+    const xs: number[] = [];
+    for (let f = 0; f < 60; f++) {
+      if (f === 20) s.at = 1;
+      const focus = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 0 };
+      frameArena(z, p, focus, 235, 1000 / 60, f === 0);
+      xs.push(focus.x);
+    }
+    const jump = Math.abs(xs[59] - xs[19]);
+    expect(jump).toBeGreaterThan(LEAP);
+    // No frame moves the framing more than a quarter of the jump, and its speed changes by at most a sixth of it in a frame (at once,
+    // it was all of it).
+    for (let k = 20; k < 60; k++) expect(Math.abs(xs[k] - xs[k - 1])).toBeLessThanOrEqual(jump / 4);
+    for (let k = 21; k < 60; k++) expect(Math.abs(xs[k] - 2 * xs[k - 1] + xs[k - 2])).toBeLessThanOrEqual(jump / 6);
+    // And it is all there by the end of the ease.
+    expect(Math.abs(xs[20 + Math.ceil(LEAP_MS / (1000 / 60))] - xs[59])).toBeLessThan(0.5);
   });
 
   test(`it eases in and out over a few tenths of a second (${ZONE_MS} ms), a frame never moving the view more than an ease would`, async () => {

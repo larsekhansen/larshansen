@@ -32,6 +32,11 @@ export interface Arena {
   x0: number;
   x1: number;
   from: number;
+  /**
+   * How far the boss is drawn past its body ahead of it, art px (order 95): what the camera keeps in view with it, its tells with it (the
+   * troll's club held or stuck in the ground, the plough's blade). None if left out.
+   */
+  ahead?: number;
 }
 
 export interface Words {
@@ -227,6 +232,8 @@ export interface Boss<S = unknown> {
   awake(s: S): boolean;
   /** The top of it, in the middle (world x, y), and how wide it is: its words are shown beside it. */
   top(s: S): { x: number; y: number; w?: number };
+  /** Where its gold bursts the step it is beaten (order 95, #161: the serpent's head, where it lay); 6 px under its top if left out. */
+  end?(s: S): { x: number; y: number };
   /** Beaten for good: the rune shows. */
   beaten(s: S): boolean;
   /** The level is over with no rune (the encore, order 29: he has left the stage): the clock stops, as at a rune. */
@@ -362,6 +369,11 @@ export interface LevelDef {
    * its two ends, and where he is in it from (where he wakes the boss, or a little before).
    */
   arena?: Arena;
+  /**
+   * A height the camera keeps clear of the bar while he is from `x0` to `x1` (world px), eased in and out over four tiles past them
+   * (order 95, #149: Frognerseteren's dragon heads on a phone on its side, `lookUp` in `alive/arena.ts`). `y`: the top row kept clear.
+   */
+  above?: { x0: number; x1: number; y: number };
   /**
    * The boss's name on a plate as it first wakes in a visit (order 83, ADR 0065, `alive/moments.ts`): the name in the calm Oslo hand,
    * a short line under it in the colour of its glamour.

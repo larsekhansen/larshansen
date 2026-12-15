@@ -941,18 +941,20 @@ function trollBody(t: Troll, v: View) {
     box(9, 8, 4, 16 - stride, HIDE, 2);
     blob(11, 7 + stride, 2, 2, HIDE, 1);
     wristband(9, 10);
-    if (t.phase !== "stone") {
-      // Lit down its left on the screen and shaded down its right, whichever way it faces.
-      const [cl, cn] = runAt(x, f, 11, 4);
-      for (let k = 0; k < 16; k++) {
-        const y = fl - 12 + k - stride;
-        R(cl, y, cn, 1, FOREST.club);
-        R(cl, y, 1, 1, CLUB[2]);
-        R(cl + cn - 1, y, 1, 1, CLUB[0]);
-      }
-      run(10, fl - 2 - stride, 6, 4, mix(FOREST.club, INK, 0.2));
-      run(10, fl - 2 - stride, 6, 1, FOREST.club);
+    // The club in its hand: at the last of the dawn it turns to stone with it, its tones for the stone's (order 95, #162: it went in the
+    // step the troll was stone), and stays in its hand.
+    const stone = t.phase === "stone" || (t.phase === "hit" && t.hits >= t.def.dawn.length);
+    const [mid, lit, shade, head] = stone ? [STONE_TONES[2], STONE_TONES[3], STONE_TONES[1], STONE_TONES[1]] : [FOREST.club, CLUB[2], CLUB[0], mix(FOREST.club, INK, 0.2)];
+    // Lit down its left on the screen and shaded down its right, whichever way it faces.
+    const [cl, cn] = runAt(x, f, 11, 4);
+    for (let k = 0; k < 16; k++) {
+      const y = fl - 12 + k - stride;
+      R(cl, y, cn, 1, mid);
+      R(cl, y, 1, 1, lit);
+      R(cl + cn - 1, y, 1, 1, shade);
     }
+    run(10, fl - 2 - stride, 6, 4, head);
+    run(10, fl - 2 - stride, 6, 1, mid);
   }
   if (t.phase === "stone") {
     // All stone: moss on its back and head, a crack down it.
@@ -1068,7 +1070,8 @@ export const NORDMARKA: LevelDef = {
   enemies: ENEMIES,
   troll: TROLL_DEF,
   // Order 83 (ADR 0065): the clearing framed while the troll is awake, from a little before where he wakes it; and its name on a plate.
-  arena: { x0: TROLL_DEF.x0, x1: TROLL_DEF.x1, from: TROLL_DEF.wakeAt - 6 * TILE },
+  // Order 95: its club held, raised or stuck in the ground is drawn up to 17 px past its box ahead of it, and is framed with it.
+  arena: { x0: TROLL_DEF.x0, x1: TROLL_DEF.x1, from: TROLL_DEF.wakeAt - 6 * TILE, ahead: 17 },
   plate: { name: { nb: "Trollet", en: "The troll" }, line: { nb: "Nordmarkas headliner", en: "Nordmarka's headliner" }, glam: ENEMY.magenta },
   // The troll's lines, in a bubble beside it: as it wakes, at each hit, when a round goes by with no hit (or
   // it gives up waiting under him), and at the end.

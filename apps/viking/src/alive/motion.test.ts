@@ -12,7 +12,9 @@ import { createPlough, type Plough } from "../game/plough";
 import { NORDMARKA, TROLL_DEF } from "../levels/nordmarka";
 import { NABOLAGET, PLOUGH_DEF } from "../levels/nabolaget";
 import { GAMLEBYEN } from "../levels/gamlebyen";
-import { SERPENT_STEPS, neckX, type Serpent } from "../game/serpent";
+import { SERPENT_STEPS, createSerpent, headBox, neckX, serpentBoss, serpentHurts, stepSerpent, type Serpent } from "../game/serpent";
+import { ballArt, SERPENT_DEF } from "../levels/gamlebyen";
+import { PLAYER } from "@larshansen/pixelkit/config";
 import { AKERSELVA } from "../levels/akerselva";
 import { leap, type EnemyDef } from "../game/enemies";
 import { glam } from "./glamour";
@@ -132,6 +134,54 @@ describe("what struck him (order 76)", () => {
     const seen = [50, 51, 52, 53].map((t) => ((p.t = t), shotsOf(p).length));
     struck.s = null;
     expect(seen).toEqual([1, 1, 1, 0]);
+  });
+});
+
+describe("the bosses' loose ends (order 95)", () => {
+  const at = (t: number) => ({ t, sky: { phase: "day" } }) as unknown as View;
+  test("the troll's club turns to stone with it and stays in its hand (#162): the step it is stone, as much club, all of it stone", () => {
+    const club = new Set<string>([FOREST.club]);
+    const stone = (t: Troll) => drawn(() => NORDMARKA.art.troll!(t, at(1080))).rects;
+    const t = Object.assign(createTroll(TROLL_DEF), { phase: "hit" as const, x: 3400, dir: 1 as const, hits: TROLL_DEF.dawn.length, since: 1000 });
+    // The last hit of the dawn, a step before it is stone; and the next step, stone.
+    const hit = drawn(() => NORDMARKA.art.troll!(t, at(1079))).rects;
+    const end = stone(Object.assign(t, { phase: "stone" as const, since: 1080 }));
+    // Where its club hangs at its front (right of its middle, from 12 px over the floor down): the same pixels, in the stone's tones.
+    const fl = TROLL_DEF.floor;
+    const where = (r: Rect) => r.x >= t.x + 9 && r.x < t.x + 18 && r.y >= fl - 12 && r.y < fl + 4;
+    const area = (rs: Rect[]) => rs.filter(where).reduce((a, r) => a + r.w * r.h, 0);
+    expect(area(end)).toBeGreaterThanOrEqual(area(hit) * 0.8);
+    expect(hit.filter(where).some((r) => club.has(r.c))).toBe(false);
+    expect(end.filter(where).some((r) => club.has(r.c))).toBe(false);
+    // Earlier in the fight its club is wood.
+    const walking = drawn(() => NORDMARKA.art.troll!(Object.assign(createTroll(TROLL_DEF), { phase: "walk" as const, x: 3400, dir: 1 as const, hits: 1 }), at(500))).rects;
+    expect(walking.some((r) => club.has(r.c))).toBe(true);
+  });
+
+  test("the beaten serpent's gold bursts from its head, where it lay (#161): within its head's box, not its top 60 px over it", () => {
+    const boss = serpentBoss(SERPENT_DEF);
+    const s = Object.assign(boss.create(), { phase: "beaten" as const, at: 1 });
+    const end = boss.end!(s);
+    const h = headBox(s);
+    expect(end.x).toBeGreaterThanOrEqual(h.x);
+    expect(end.x).toBeLessThanOrEqual(h.x + h.w);
+    expect(end.y).toBeGreaterThanOrEqual(h.y);
+    expect(end.y).toBeLessThanOrEqual(h.y + h.h);
+    expect(boss.top(s).y + 6).toBeLessThan(h.y - 30);
+  });
+
+  test(`its spit is drawn where it struck him on the step it struck and the ${STRUCK_STEPS - 1} after, as anything else thrown (#163)`, () => {
+    const s = createSerpent(SERPENT_DEF);
+    // Him standing on the quay where the ball meets him.
+    const him = { x: 396 - PLAYER.w / 2, y: SERPENT_DEF.floor - PLAYER.h, vx: 0, vy: 0, facing: 1, onGround: true } as never as Parameters<typeof serpentHurts>[2];
+    Object.assign(s, { phase: "spit", since: 0, ball: { x: 400, y: SERPENT_DEF.floor - 7, vx: -2, back: false } });
+    const balls: number[] = [];
+    for (let t = 100; t < 106; t++) {
+      if (t > 100) stepSerpent(s, t, him as never);
+      if (t === 100) expect(serpentHurts(s, t, him as never)).not.toBeNull();
+      balls.push(drawn(() => ballArt(s, t)).rims.length);
+    }
+    expect(balls).toEqual([1, 1, 1, 0, 0, 0]);
   });
 });
 

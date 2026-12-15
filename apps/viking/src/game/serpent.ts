@@ -425,6 +425,11 @@ export function serpentBoss(def: SerpentDef): Boss<Serpent> {
     reset: resetSerpent,
     awake: serpentAwake,
     top: (s) => ({ x: neckX(s), y: s.def.floor - SERPENT.rear - 6, w: 30 }),
+    // Beaten, it lies with its head on the quay (it reeled there): its gold bursts from its head (order 95, #161), not from its top.
+    end: (s) => {
+      const h = headBox(s);
+      return { x: h.x + h.w / 2, y: h.y + h.h / 2 };
+    },
     // The rune can be taken once the dawn has come and the rune has risen to the prow.
     beaten: (s) => s.free
   };

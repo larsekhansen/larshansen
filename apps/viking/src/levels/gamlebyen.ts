@@ -23,6 +23,7 @@ import { drawFoe, FOE_INK, foeFrame, mark, SHADES, type Looks } from "../alive/f
 import { frame, paint, stamp as stampFrame, type Frame, type Piece } from "../alive/frames";
 import { THROWN, calm as calmOutline, outlined } from "../render/sprite";
 import { shiver } from "../render/stand";
+import { STRUCK_STEPS } from "../render/dusk";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { STORY } from "../game/story";
@@ -1692,9 +1693,16 @@ const BALL = [
   frame("ball of brine", FOE_INK, [["..GGgg..", ".GaGggg.", "GGGggWgg", "GGgggggg", "gggggggl", "gWggggl.", ".gggggl.", "..ggll.."]]),
   frame("ball of brine, sloshing", FOE_INK, [["..GGgg..", ".GGaggg.", "GGGggggg", "GGggWggg", "gggggggl", "ggggggl.", ".gWgggl.", "..ggll.."]])
 ];
-/** The ball of brine, flying at him (what it throws, in the enemy's colours, outlined); sent back by the shield, going home. */
+/**
+ * The ball that burst on him, and the step it did (order 95, #163): the rules take it away the step after, a step before order 76 takes
+ * away anything else thrown (`STRUCK_STEPS` in `render/dusk.ts`), so it is drawn where it struck him for as long. Drawing only.
+ */
+const spat = { b: null as Serpent["ball"], at: -99 };
+/** The ball of brine, flying at him (what it throws, in the enemy's colours, outlined); sent back by the shield, going home; and for
+ * `STRUCK_STEPS` steps where it struck him. */
 export function ballArt(s: Serpent, t: number) {
-  const b = s.ball;
+  if (s.ball && s.burst) Object.assign(spat, { b: { ...s.ball }, at: t });
+  const b = s.ball ?? (spat.b && t - spat.at >= 0 && t - spat.at < STRUCK_STEPS ? spat.b : null);
   if (!b) return;
   const x = Math.round(b.x);
   const y = Math.round(b.y);
