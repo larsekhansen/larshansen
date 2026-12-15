@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 96: a sky never empty
+
+Order 96, a sky never empty (`orders/96-a-sky-never-empty.md`; branch `sky`; built and reviewed on 15 December, PR #337), the
+aspect map's V5 (ADR 0078, amending 0068 and 0064): upright, the tall sky of every level and the encore holds something at every hour,
+in the game's own hand and each level's hour and mood from `COLOUR.md`: high thin cloud (never at night, nor under rain or a cover),
+low cloud along the far ridge's foot (lit from under by the town after dark at six levels), the moon's halo wherever the moon shows,
+gulls by the sea and the river at five, a plane's light crossing slowly at five, fair-weather clouds at three, and the underside of
+Holmenkollen's grey cover; plain sky at most 25 % in every level by `upright.test.ts`'s count (Gamlebyen 36.7 to 21.1, Gamle Oslo
+25.2 to 13.3, Nordmarka 21.1 to 12.6), the test now failing over 30 %. On the viking page the kit's falling snow keeps off the stretch
+he reads (opt-in; the front page unchanged), and `airFaults` counts it: Holmenkollen, Gamle Oslo and Langkaia's winter sky from a
+flake over what he reads in every frame to none. The mid-ground eases by its own travel where the street steps: pops 19 to 0. Reduced
+motion stills all of it; the fastest flicker is the gulls' wing beat at 2.5 Hz. `?debug&tall=0` shows the old sky. Measures: every run
+file, the maze's ghosts and the front page identical; viking 953 tests; the first script 59,437 bytes; frame time +0.4 % upright,
+-0.9 % on its side. V5 held at 3.5: the far layers fuller, not deeper.
+
+What it left: for Lars, looking at the sky (#339); for nobody, the sky's loose ends (#338).
+
 ## Order 95: every fight in view
 
 Order 95, every fight in view (`orders/95-every-fight-in-view.md`; branch `fights`; built and reviewed on 15 December, PR #334), the

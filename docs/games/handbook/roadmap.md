@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 15 December 2026: order 95 (every fight in view: a fight's framing eased toward the boss, the boss kept from under the thumbs on a phone on its side, a calmer lean, the bosses' loose ends) reviewed, merged and live (PR #334).
+As of 15 December 2026: order 96 (a sky never empty: something in the upright sky at every hour, the falling snow kept off what he reads, the mid-ground's pops gone) reviewed, merged and live (PR #337).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,16 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 95, every fight in view, PR #334 (reviewed and merged on 15 December); before it orders 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 96, a sky never empty, PR #337 (reviewed and merged on 15 December); before it orders 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 51 % used when order 95 was reviewed on 15 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 53 % used when order 96 was reviewed on 15 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Order 96, a sky never empty (`../orders/96-a-sky-never-empty.md`, ADR 0078; #256, #289, #290): on the branch `sky`, built by the
-order 96 implementer, its hand-back in `apps/viking/tools/review/o96/after.md`; the lead reviews it and merges.
+Nothing. Order 97 is chosen from the aspect map's ranking after order 96 (`../aspects/README.md`).
 
 ## Next
 
@@ -89,6 +88,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   serpent's gold and its spit (#265, #149, #274, #161, #162, #163); upright, the troll and the plough are in view only as often as they
   fit one view with him, 75 and 51 % (#275 stays open: a narrower arena is its own decision)); what it left is GitHub issues #335 to
   #336, #336 for Lars's eyes
+- A sky never empty (V5): order 96 (PR #337: upright, high thin cloud, low cloud along the ridge lit by the town after dark, the
+  moon's halo, gulls, a plane's light and the grey cover's underside, plain sky at most 25 % in every level, held under 30 % by test
+  (#256); the kit's snow kept off what he reads on the viking page (#289); the mid-ground's pops 19 to 0 (#290)); what it left is
+  GitHub issues #338 to #339, #339 for Lars's eyes
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.
