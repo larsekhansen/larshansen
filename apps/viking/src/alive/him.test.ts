@@ -4,7 +4,7 @@ import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { ICE } from "@larshansen/pixelkit/surface";
-import { ALL_FRAMES, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAST_STEPS, MARGIN, MOTION, MOTION_FRAMES, STRIDE, dressed, outOfWalls, pompomInk, strideFrame } from "./him";
+import { ALL_FRAMES, BREATH_AFTER, GOLD_POMPOM, HIM, HIM_INK, LAND, LEAN_STRIDE, LEAST_STEPS, MARGIN, MOTION, MOTION94, MOTION_FRAMES, STRIDE, dressed, motionFrame, outOfWalls, pompomInk, strideFrame, type Motion } from "./him";
 import { dressed as kitDressed } from "@larshansen/pixelkit/him";
 import { shadowOn } from "./shadows";
 import { pixels, type Frame } from "./frames";
@@ -75,8 +75,26 @@ const on = (feel: Feel, x: number, bottom = 14 * TILE, o: Record<string, unknown
   return p;
 };
 const BODIES = [CLASSIC, SNAPPY];
-const isRun = (f: Frame) => HIM.run.includes(f) || MOTION.lean.includes(f);
-const isDip = (f: Frame) => MOTION.dip.includes(f) || MOTION.dipDeep.includes(f);
+const isRun = (f: Frame) => HIM.run.includes(f) || MOTION.lean.includes(f) || MOTION.lean4.includes(f);
+const isDip = (f: Frame) => [MOTION.dip, MOTION.dipDeep, MOTION.leanDip, MOTION.leanDipDeep].some((t) => t.includes(f));
+const STANDS = [HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink];
+/** Order 94's drawing off (`?debug&motion=0`) for one call. */
+const withOld = <T>(f: () => T): T => {
+  MOTION94.on = false;
+  try {
+    return f();
+  } finally {
+    MOTION94.on = true;
+  }
+};
+/** The middle of his near (or far) boot on the ground's row in a frame, or null with it off the ground. */
+const foot = (f: Frame, near: boolean) => {
+  const xs: number[] = [];
+  pixels(f, 1, PLAYER.w, (c, r, colour) => {
+    if (r === PLAYER.h - 1 && (near ? colour === HIM_INK.K || colour === HIM_INK.L : colour === HIM_INK.k)) xs.push(c);
+  });
+  return xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : null;
+};
 const withReduced = <T>(f: () => T): T => {
   const was = view.reduced;
   view.reduced = true;
@@ -94,20 +112,13 @@ describe("his frames in motion (order 73)", () => {
     expect(out).toEqual([]);
     const colours = new Set(Object.values(HIM_INK));
     for (const f of MOTION_FRAMES) for (const c of f.ink) expect(colours.has(c)).toBe(true);
-    for (const f of [...MOTION.lean, MOTION.skid, MOTION.skidBack, ...MOTION.dip, ...MOTION.dipDeep, MOTION.dashLow, MOTION.crouch]) expect(f.y1).toBe(PLAYER.h);
+    for (const f of [...MOTION.lean, ...MOTION.lean4, ...MOTION.leanDip, ...MOTION.leanDipDeep, MOTION.turn, MOTION.skid, MOTION.skidBack, ...MOTION.dip, ...MOTION.dipDeep, MOTION.dashLow, MOTION.crouch]) expect(f.y1).toBe(PLAYER.h);
   });
 
-  test(`the snappy body's run leans on the kit's own legs: a planted foot goes back ${STRIDE} pixels a frame, as in the classic run`, () => {
-    const foot = (f: Frame, near: boolean) => {
-      const xs: number[] = [];
-      pixels(f, 1, PLAYER.w, (c, r, colour) => {
-        if (r === PLAYER.h - 1 && (near ? colour === HIM_INK.K || colour === HIM_INK.L : colour === HIM_INK.k)) xs.push(c);
-      });
-      return xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : null;
-    };
+  test(`order 73's lean (the run of four, kept for ?debug&motion=0) leans on the kit's own legs: a planted foot goes back ${STRIDE} pixels a frame, as in the classic run`, () => {
     for (const near of [true, false])
       for (let k = 0; k < 4; k++) {
-        expect(foot(MOTION.lean[k], near)).toBe(foot(HIM.run[k], near));
+        expect(foot(MOTION.lean4[k], near)).toBe(foot(HIM.run[k], near));
         expect(foot(MOTION.dip[k], near)).toBe(foot(HIM.run[k], near));
       }
     // The frame turns over every STRIDE pixels he walks himself, from the stride he sets off in.
@@ -118,21 +129,22 @@ describe("his frames in motion (order 73)", () => {
     for (const feel of BODIES) {
       const s = steps(on(feel, 20 * TILE + 5), 12, (i) => (i < 2 ? IDLE : I({ right: true })));
       expect(s[2].f).toBe(feel === SNAPPY ? MOTION.lean[0] : HIM.run[0]);
+      if (feel === SNAPPY) expect(withOld(() => steps(on(feel, 20 * TILE + 5), 12, (i) => (i < 2 ? IDLE : I({ right: true }))))[2].f).toBe(MOTION.lean4[0]);
       expect(s.slice(2).every((x) => (feel === SNAPPY ? MOTION.lean : HIM.run).includes(x.f))).toBe(true);
     }
   });
 
   test(`a stop at a run: his stride on the step he slows, a skid from the next, ${LEAST_STEPS} steps or more, no legs running; then he stands. A tap is no stop`, () => {
     for (const feel of BODIES) {
-      const stride = feel === SNAPPY ? MOTION.lean[0] : HIM.run[0];
       const s = steps(on(feel, 20 * TILE + 5), 50, (i) => (i < 24 ? I({ right: true }) : IDLE));
-      expect(s[24].f).toBe(stride);
+      // The classic body's both feet down; the snappy body's eight hold the frame he was in (order 94: 0.6 px, his feet stay).
+      expect(s[24].f).toBe(feel === SNAPPY ? s[23].f : HIM.run[0]);
       expect(s[25].f).toBe(MOTION.skid);
       let n = 0;
       while (s[25 + n].f === MOTION.skid) n++;
       expect(n).toBeGreaterThanOrEqual(LEAST_STEPS);
       for (let i = 25; i < s.length; i++) expect(isRun(s[i].f)).toBe(false);
-      expect([HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink]).toContain(s[25 + n].f);
+      expect(STANDS).toContain(s[25 + n].f);
       // The key let go for one step and pressed again: no skid, his run goes on.
       const tap = steps(on(feel, 20 * TILE + 5), 40, (i) => (i === 24 ? IDLE : I({ right: true })));
       expect(tap.some((x) => x.f === MOTION.skid)).toBe(false);
@@ -145,21 +157,23 @@ describe("his frames in motion (order 73)", () => {
       expect(s[24].f).toBe(MOTION.skidBack);
       for (let i = 24; i < 60; i++) {
         if (isRun(s[i].f)) expect(s[i].vx).toBeLessThan(0);
-        expect([HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink]).not.toContain(s[i].f);
+        expect([...STANDS, MOTION.turn]).not.toContain(s[i].f);
       }
       expect(s.slice(24, 24 + LEAST_STEPS).every((x) => x.f === MOTION.skidBack)).toBe(true);
     }
   });
 
-  test("the jump: stretched going up, the kit's rise and top, then falling arms and cape up, each pose at the same heights with either body", () => {
+  test("the jump: the take-off (order 94), stretched going up, the kit's rise and top, then falling arms and cape up, each pose at the same heights with either body", () => {
     const heights = BODIES.map((feel) => {
       const s = steps(on(feel, 20 * TILE + 5), 80, (i) => (i < 16 ? I({ right: true }) : I({ right: true, jumpPressed: i === 16, jumpHeld: true })));
       const air = s.filter((x) => !x.g);
       const ground = 14 * TILE - PLAYER.h;
       const where = (f: Frame) => air.filter((x) => x.f === f).map((x) => ground - x.y);
+      // The step before the press is his run's: no pose before the press is taken.
+      expect(isRun(s[15].f)).toBe(true);
       return { stretch: where(MOTION.stretch), rise: where(HIM.rise), top: where(HIM.apex), fall: where(MOTION.fallUp), order: [...new Set(air.map((x) => x.f))], last: air.at(-1)! };
     });
-    for (const h of heights) expect(h.order).toEqual([MOTION.stretch, HIM.rise, HIM.apex, MOTION.fallUp]);
+    for (const h of heights) expect(h.order).toEqual([MOTION.takeoff, MOTION.stretch, HIM.rise, HIM.apex, MOTION.fallUp]);
     // Where each pose begins and ends, in pixels over the ground: the same with both bodies, to two pixels. The fall ends on the ground
     // with both: its lowest is his last step in the air, somewhere within that step's fall of the ground (order 89: the hang at the top
     // of the snappy body's jump moved its steps, so that one came down 1.2 px over the ground where the classic body's comes 4.7 px over).
@@ -241,7 +255,7 @@ describe("his frames in motion (order 73)", () => {
     withReduced(() => {
       for (const feel of BODIES) {
         const s = steps(on(feel, 20 * TILE + 5), 120, (i) => (i < 16 ? I({ right: true }) : i < 60 ? I({ right: true, jumpPressed: i === 16, jumpHeld: true }) : IDLE));
-        expect(s.some((x) => x.f === MOTION.stretch || isDip(x.f) || x.f === HIM.land || x.f === HIM.landDeep)).toBe(false);
+        expect(s.some((x) => x.f === MOTION.stretch || x.f === MOTION.takeoff || isDip(x.f) || x.f === HIM.land || x.f === HIM.landDeep)).toBe(false);
         expect(s.some((x) => x.f === MOTION.fallUp)).toBe(true);
         expect(s.some((x) => x.f === MOTION.skid)).toBe(true);
         if (feel === SNAPPY) expect(s.some((x) => MOTION.lean.includes(x.f))).toBe(true);
@@ -262,7 +276,7 @@ describe("his frames in motion (order 73)", () => {
       return [runs, runs + rim, runs + at.size];
     };
     const was: [Frame, Frame][] = [
-      ...[0, 1, 2, 3].map((k) => [HIM.run[k], MOTION.lean[k]] as [Frame, Frame]),
+      ...[0, 1, 2, 3].map((k) => [HIM.run[k], MOTION.lean4[k]] as [Frame, Frame]),
       [HIM.run[2], MOTION.skid],
       [HIM.run[1], MOTION.skidBack],
       [HIM.rise, MOTION.stretch],
@@ -271,7 +285,14 @@ describe("his frames in motion (order 73)", () => {
       ...MOTION.dip.map((f) => [HIM.land, f] as [Frame, Frame]),
       ...MOTION.dipDeep.map((f) => [HIM.landDeep, f] as [Frame, Frame]),
       [HIM.dash, MOTION.dashLow],
-      [HIM.run[0], MOTION.crouch]
+      [HIM.run[0], MOTION.crouch],
+      // Order 94's: each of the eight against the kit's run in that part of the stride, the take-off against the rise, the turn against
+      // the stand, a landing at a run against the squash.
+      ...MOTION.lean.map((f, k) => [HIM.run[k >> 1], f] as [Frame, Frame]),
+      [HIM.rise, MOTION.takeoff],
+      [HIM.stand, MOTION.turn],
+      ...MOTION.leanDip.map((f) => [HIM.land, f] as [Frame, Frame]),
+      ...MOTION.leanDipDeep.map((f) => [HIM.landDeep, f] as [Frame, Frame])
     ];
     for (const [a, b] of was) {
       const [x, y] = [cost(a), cost(b)];
@@ -463,5 +484,96 @@ describe("what the walk left (order 75)", () => {
     } finally {
       Object.assign(view, was);
     }
+  });
+});
+
+// Order 94: the hero in motion (ADR 0076). The snappy body's run of eight, its frame by the ground he covers so a planted foot holds;
+// the take-off, the standing turn, the breath after a moment standing; all of it off with `?debug&motion=0` (`MOTION94`).
+describe("the hero in motion (order 94)", () => {
+  test(`the eight: each foot on the ground four frames in turn, going back ${LEAN_STRIDE} pixels a frame, the other off it; a landing at a run on the same feet`, () => {
+    for (let k = 0; k < 8; k++) {
+      const planted = k < 4;
+      expect(foot(MOTION.lean[k], planted)).toBe(7.5 - LEAN_STRIDE * (k % 4));
+      expect(foot(MOTION.lean[k], !planted)).toBeNull();
+      for (const t of [MOTION.leanDip, MOTION.leanDipDeep]) for (const near of [true, false]) expect(foot(t[k], near)).toBe(foot(MOTION.lean[k], near));
+    }
+  });
+
+  test("a planted foot never slides at the snappy body's run (flat, either way, landing at a run): within 0.6 px the step he sets off or lets go", () => {
+    const worst = (s: Step[]) => {
+      let full = 0;
+      let any = 0;
+      for (let i = 1; i < s.length; i++) {
+        const [a, b] = [s[i - 1], s[i]];
+        if (!a.g || !b.g || !MOTION.lean.concat(MOTION.leanDip, MOTION.leanDipDeep).includes(a.f) || !MOTION.lean.concat(MOTION.leanDip, MOTION.leanDipDeep).includes(b.f)) continue;
+        const dir = Math.sign(b.vx || a.vx);
+        for (const near of [true, false]) {
+          const [fa, fb] = [foot(a.f, near), foot(b.f, near)];
+          if (fa === null || fb === null) continue;
+          const slide = Math.abs(b.x + dir * fb - (a.x + dir * fa));
+          any = Math.max(any, slide);
+          if (Math.abs(a.vx) === SNAPPY.move.run && Math.abs(b.vx) === SNAPPY.move.run) full = Math.max(full, slide);
+        }
+      }
+      return [full, any];
+    };
+    const right = steps(on(SNAPPY, 20 * TILE + 5), 60, (i) => (i < 2 ? IDLE : I({ right: true })));
+    const left = steps(on(SNAPPY, 50 * TILE + 5), 60, (i) => (i < 2 ? IDLE : I({ left: true })));
+    const tapped = steps(on(SNAPPY, 20 * TILE + 5), 60, (i) => (i % 3 === 2 ? IDLE : I({ right: true })));
+    const landing = steps(on(SNAPPY, 101 * TILE, 8 * TILE), 80, () => I({ right: true }));
+    for (const s of [right, left, landing]) expect(worst(s)[0]).toBeLessThanOrEqual(0.5);
+    for (const s of [right, left, tapped, landing]) expect(worst(s)[1]).toBeLessThanOrEqual(0.6 + 1e-9);
+    // The classic body keeps the kit's four, as it ran.
+    expect(steps(on(CLASSIC, 20 * TILE + 5), 30, () => I({ right: true })).filter((x) => x.g && x.vx > 0).every((x) => HIM.run.includes(x.f))).toBe(true);
+  });
+
+  test("the take-off shows the step his own jump takes him up, never before the press; not on the feather's jump in the air, not with reduced motion", () => {
+    for (const feel of BODIES) {
+      const s = steps(on(feel, 20 * TILE + 5), 40, (i) => (i < 16 ? I({ right: true }) : I({ right: true, jumpPressed: i === 16, jumpHeld: true })));
+      expect(s.findIndex((x) => x.f === MOTION.takeoff)).toBe(16);
+      expect(s.filter((x) => x.f === MOTION.takeoff).length).toBe(1);
+      expect(s[17].f).toBe(MOTION.stretch);
+      // Standing, too.
+      const still = steps(on(feel, 20 * TILE + 5), 30, (i) => I({ jumpPressed: i === 10, jumpHeld: i >= 10 }));
+      expect(still[10].f).toBe(MOTION.takeoff);
+      expect(withReduced(() => steps(on(feel, 20 * TILE + 5), 30, (i) => I({ jumpPressed: i === 10, jumpHeld: i >= 10 })))[10].f).toBe(HIM.rise);
+      expect(withOld(() => steps(on(feel, 20 * TILE + 5), 30, (i) => I({ jumpPressed: i === 10, jumpHeld: i >= 10 })))[10].f).toBe(MOTION.stretch);
+    }
+  });
+
+  test("a turn from a stand is a step half round, then the new way's stand; setting off the other way from a stand too; at a run the skid", () => {
+    for (const feel of BODIES) {
+      const s = steps(on(feel, 20 * TILE + 5), 20, (i) => (i === 10 ? I({ left: true }) : IDLE));
+      expect(s[10].f).toBe(MOTION.turn);
+      expect(s.filter((x) => x.f === MOTION.turn).length).toBe(1);
+      expect(STANDS).toContain(s[11].f);
+      const off = steps(on(feel, 20 * TILE + 5), 20, (i) => (i < 10 ? IDLE : I({ left: true })));
+      expect(off[10].f).toBe(MOTION.turn);
+      expect(isRun(off[11].f)).toBe(true);
+      expect(withOld(() => steps(on(feel, 20 * TILE + 5), 20, (i) => (i === 10 ? I({ left: true }) : IDLE)))[10].f).not.toBe(MOTION.turn);
+    }
+  });
+
+  test(`his breath and blink come after ${BREATH_AFTER} steps standing, not from the step he stops; by the clock with the switch off`, () => {
+    for (const feel of BODIES) {
+      const s = steps(on(feel, 20 * TILE + 5), 400, (i) => (i < 20 ? I({ right: true }) : IDLE));
+      // From the step he is still (his skid's pose may last a step or two more): no breath and no blink for a moment.
+      const still = s.findIndex((x, i) => i > 20 && x.vx === 0);
+      expect(s.slice(still, still + BREATH_AFTER - 1).some((x) => x.f === HIM.breath || x.f === HIM.blink || x.f === HIM.breathBlink)).toBe(false);
+      expect(s.slice(still + BREATH_AFTER).some((x) => x.f === HIM.breath)).toBe(true);
+      expect(s.slice(still + BREATH_AFTER).some((x) => x.f === HIM.blink || x.f === HIM.breathBlink)).toBe(true);
+      // The switch off: by the clock from the step he stands, as before.
+      const old = withOld(() => steps(on(feel, 20 * TILE + 5), 120, () => IDLE));
+      expect(old.slice(0, BREATH_AFTER).some((x) => x.f === HIM.breath)).toBe(true);
+    }
+  });
+
+  test("standing with something that hurts near him (`threatNear`), he holds his breath and does not blink, the whole clock round", () => {
+    const p = on(SNAPPY, 20 * TILE + 5);
+    const base: Motion = { t: 0, walking: false, landed: 99, deep: false, dashing: false, shield: false, seated: false, slope: 0, thrown: false, entering: false, reduced: false, run: SNAPPY.move.run, pace: 1.25, own: 0, grip: 1, trod: 0, skid: "", drop: 0, rose: false, feather: 99, dashEnd: 99, jumped: 99, braking: false, walked: true, across: false, leg: -1, turned: 99, stood: 200, threat: false };
+    const round = (o: Partial<Motion>) => new Set(Array.from({ length: 360 }, (_, t) => motionFrame(p.body, { ...base, ...o, t })));
+    expect(round({})).toEqual(new Set([HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink]));
+    expect(round({ threat: true })).toEqual(new Set([HIM.stand]));
+    expect(round({ stood: BREATH_AFTER - 1 })).toEqual(new Set([HIM.stand]));
   });
 });

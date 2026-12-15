@@ -435,7 +435,25 @@ pixels"). For anyone drawing something new:
    standing, the squash until he walks and then his run (it showed a step or two of the squash and then the dip, 105 landings along
    the classic routes and 123 along the snappy ones, 20 and 57 of them from high); the shield he carries is cut at a wall as the cape is
    (`drawShieldOn` with the map, in `game/shield.ts`: what of it lies beside him or over his head inside solid ground is not drawn; the
-   ground under his feet is not cut, so the raised shield's foot rests a pixel in it as it always has).
+   ground under his feet is not cut, so the raised shield's foot rests a pixel in it as it always has). Since order 94 (ADR 0076,
+   `o94/after.md`): the snappy body runs on eight frames of its own, a frame every 2 px he covers (`LEAN_STRIDE`), counted on step by
+   step (`his.leg` in feel's `moving`), so a planted foot holds at his run; a take-off, a turn on the spot and the idle after a moment;
+   `?debug&motion=0` shows order 73's. The states and their frames now:
+
+   | State | Classic body | Snappy body | When | Steps |
+   |---|---|---|---|---|
+   | standing | the kit's stand | the same | still on the ground | while still |
+   | the idle (breath, blink) | the kit's breath, blink, both | the same | after 30 steps standing (`BREATH_AFTER`), never with a threat within 48 px; by the clock | a breath every second, a blink twice in six |
+   | turning on the spot | `MOTION.turn` (from the front) | the same | his facing turns from 0.2 px a step or less | 1 |
+   | running | the kit's run, 4 frames, 3 px a frame | `MOTION.lean`, 8 frames, 2 px a frame, counted by the step | going the way he faces | by the ground |
+   | braking | the kit's run frame 0 | the frame he was in | the first step he slows | 1 |
+   | skidding | `MOTION.skid`, `skidBack` | the same | a stop or a turn at a run | 3 or more |
+   | taking off | `MOTION.takeoff` | the same | the step his own jump takes him up (not with reduced motion) | 1 |
+   | rising | `MOTION.stretch`, then the kit's rise | the same | going up fast, and the 3 steps after the take-off | by his speed |
+   | the top, falling | the kit's top, `MOTION.fallUp` | the same | by his speed in his pace | by his speed |
+   | landing standing | the kit's squash, deep from three tiles | the same | landing not going the way he faces | 4, 6 |
+   | landing at a run | `MOTION.dip`, `dipDeep` on the kit's legs | `MOTION.leanDip`, `leanDipDeep` on the eight | landing going the way he faces | 3, 4 (the deep pose 2) |
+   | dashing, the inrun, the feather's jump | `MOTION.dashLow`, `crouch`, `feather` | the same | as order 73 | as order 73 |
 7. **Depth**: a band of water or snow behind the lane is a receding plane (`plane` in `alive/depth.ts`); a far layer's
    pieces may go at a speed of their own (`spedX`), the farther ones first; aim for five speeds between the sky and the lane
    by splitting what the layer has, not by drawing more. Something in front of him (`alive/fore.ts`) only where
@@ -801,13 +819,15 @@ never wait for them. For anyone adding an event or a level:
    copper and gold, a boss in the "now" violet, a thing done with the tick, a thing to use in the use cyan.
 2. **A hit is unmistakable.** (A hit that takes his last heart has its own beat since order 83: "A life lost, a boss met" below.) He flashes the hurt red; the game holds four steps (since order 78, ADR 0061, the page's loop gives the
    game no step for them: time stops, the picture holds and presses wait, and the rules, the bots and the run files never see it; until
-   then it held the picture only, the rules stepping on under it); the lost heart breaks in two in the
+   then it held the picture only, the rules stepping on under it); the picture is knocked 2 art pixels the way the hit knocks him and
+   settles over 8 steps (order 94, ADR 0076: `SHAKES`; a fixed offset against his facing until then); the lost heart breaks in two in the
    header and stays hollow, its edge alone (order 41), and the rest swell once; while he cannot be hurt he blinks a pale figure that reads after dark; at one
    heart left the last keeps a slow pulse (with reduced motion a still red ring).
 3. **A stomp pays.** The enemy's glamour breaks (order 27): its glammed self flashes, its marks fly off in a burst of
    glitter in its level's neons, and it turns to its natural self in the calm outline and leaves; its skilling
    rises; his bounce kicks up a little dust, and the game holds three steps (order 78, as a hit's; with reduced motion too, a stillness;
-   not while the encore's band plays). A stomp that does not kill says so: a hard white spark and two dry
+   not while the encore's band plays); the picture is knocked 2 art pixels down and settles over 8 steps (order 94; a troll's club or
+   a boss's slam 3 over 10, a landing from over three tiles 1 over 6; two at once never add; none with reduced motion). A stomp that does not kill says so: a hard white spark and two dry
    ticks, never a squash (a boss hit: a violet spark, the boss's sound, the hold).
 4. **What he takes goes somewhere.** A skilling pops in a copper ring and the header's count swells; the cheese
    rises from where it lay and the lives count turns green and swells (the cheese is a life, not hearts: the

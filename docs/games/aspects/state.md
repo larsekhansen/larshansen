@@ -15,23 +15,23 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 7 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
 | 8 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 9 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 10 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
-| 11 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 12 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 13 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 14 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
-| 15 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
-| 17 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 18 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 19 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 20 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 21 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 22 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 23 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 24 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 25 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 26 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 10 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 11 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 12 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 13 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
+| 14 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 15 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 16 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 17 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 18 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 19 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 20 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 21 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 22 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 23 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 24 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 25 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 26 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 27 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 28 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
 | 29 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
@@ -148,7 +148,9 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 - **G58** (P4.2; impact 2, effort S): The hero's hurt area is his full body; contact with an edge pixel hurts.
 - **G59** (P4.5; impact 1, effort S): Tells are long and uniform (about 1 s) and do not tighten across the game.
 
-## P5 Feedback & juice: 3 of 5 (target 4, weight 3, confidence low)
+## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 94 (the lead, 15 December 2026): 3 to 3.5.** Since order 94 (ADR 0076): the shake decays and has a way: a stomp 2 px down over 8 steps, a landing from over three tiles 1 px over 6, a hit 2 px the way the blow knocks him over 8, a troll's club or a boss's slam 3 px over 10; held through the hold after a blow; two blows never add past the larger; the bar and the pad never move; none under reduced motion (held by `render/feel.test.ts`). The 3-anchor's "shakes are small fixed offsets" is gone, and the take-off adds a push to order 73's stretch and dips. Not 4: no touch where the device allows (G20), no ranked list of event sizes beyond the shake's four, no true pause of the rules on a stomp (G18), and nobody with sound on has called the hits heavy.
 
 **Moved after order 78 (the lead, 11 December 2026): 2.5 to 3.** A real hit-stop: the page's loop does not step the game for 3 steps on a stomp and 4 on a hit, presses kept for the step after (order 78, ADR 0061; before, the picture held and the rules ran on, and stomps had none). Not yet felt by a person.
 
@@ -470,7 +472,9 @@ Red team: uphold (2.5 to 2.5). Four layers with aerial fade are visible (Vigelan
 - **G42** (V5.1; impact 3, effort L): Four scroll speeds; no layered mid-ground; the upright sky is empty.
 - **G43** (V5.5; impact 2, effort S): No vertical parallax on tall screens and climbing levels.
 
-## V6 Animation & effects: 3 of 5 (target 4, weight 3, confidence low)
+## V6 Animation & effects: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 94 (the lead, 15 December 2026): 3 to 3.5.** Since order 94 (ADR 0076): the snappy body runs on 8 frames of its own (contact, down, pass and up for each foot), advanced by the ground he covers, 2 px a frame on a 16 px stride, so a planted boot slides 0 px a step at his run (from 2.0 at the worst and 1.33 on average; held by `alive/him.test.ts`); the cape's tail and the pompom a frame behind the body's bob; a take-off pose on the step he already rises (nothing delays a press); a turn on the spot seen from the front for one step; the breath and the blink only after 30 steps standing and never with a threat within 48 px. Not 4: nobody has watched him run at speed on a phone; the bosses are unchanged (G45); the classic body keeps the kit's 4 frames and its feet still slide (1.45 px a step on average).
 
 **Moved after order 83 (the lead, 13 December 2026): 2.5 to 3.** Since order 83 (ADR 0065): a lost life is seen. A half-second beat where he was hit: the blow held in the hurt red, thrown up and back bareheaded while his helmet tumbles away (new per-pixel frames in his sheet), flat on his back with dust, the dark, then the flag; a still beat with reduced motion; Game over shown over him lying there. One of the three faults behind 2.5 is gone; the 4-frame run and the take-off without anticipation (G44) stand.
 

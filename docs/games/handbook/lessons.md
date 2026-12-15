@@ -1144,6 +1144,18 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **Experiments patched by pattern break when the checkout moves** (order 93): `mix.py` wrote a mix into copies of the branch by
   replacing lines; a kit option added in the checkout changed a line it looked for, and a copy made after it would have run unmixed
   but for its assert. *Every patch asserts it matched once.*
+- **A frame from a sum jumps where the sum crosses an edge** (order 94): the run's frame from the ground walked since he set off
+  (order 73's way) was right at a steady run, but the step he lets go (0.6 px) carried the sum over a frame's edge now and then, and the
+  foot jumped 1.4 px; the belts read 8.0 for the same reason. Counted step by step (the ground of each step rounded to whole frames) it
+  holds. *A cycle that must lock to the ground counts by the step, not by the total.*
+- **A no-flash test guards an alignment, not a clock** (order 94): the breath moved from the level's clock to a count of steps standing,
+  and `reduced.test.ts` found him coming back to a picture 40 times: the blink had been placed on the clock at the breath's turn, so the
+  two never made stand, blink, stand. Gating both on the count and keeping both on the clock passed. *Before moving one idle to another
+  clock, ask what was timed against it.*
+- **A hand two pixels off the head is a stray dot** (order 94): the take-off's raised hands, drawn beside the head, read at phone size
+  as specks and cost three outline rectangles over the 12 allowed. Joined to the shoulders (the far one up the back of the head) they
+  read as arms and fit. *Look at 19 CSS px before counting rectangles; a pixel that does not touch the figure costs its own rim.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what

@@ -43,6 +43,70 @@ const lean = (k: number) => {
   return make(`running, leaning ${k + 1}`, at(BARE, 0, 6 + up), at(CAPE_STREAM, -2, 6 + up), at(HELM, 1, up), at(["Ww"], 3, up), ...(up ? [at(HIPS, 0, 9)] : []), at(RUN[k], 0, 10), k % 2 ? [["S"], 9, 8] : RUN_HAND[k]);
 };
 
+// --- The run of order 94 (the snappy body's, ADR 0076): eight frames, contact, down, pass and up for each foot, a frame every
+// `LEAN_STRIDE` pixels he walks himself, so at his full run (2 px a step) a frame a step. A foot on the ground goes back exactly
+// `LEAN_STRIDE` pixels a frame (its boot at columns 7-8, 5-6, 3-4, 1-2 on four frames running), so it stays where it was planted while
+// he goes on; then it lifts and swings through while the other one is down. Order 73's lean stays (his head a pixel forward, the pompom
+// back, the cape streaming); his body rises and falls with the stride (down on the frame after a foot lands, up as it pushes off), and
+// his cape's tail, his pompom and his arm follow a frame behind his body: lifted while it drops, trailing low while it rises.
+
+/** Pixels he walks in a frame of the snappy body's run: its full run in a step, so a planted foot holds. */
+export const LEAN_STRIDE = 2;
+/** His body's rise and fall over the eight frames (rows down): down a row after a foot lands, up a row as it pushes off. */
+export const LEAN_BOB = [0, 1, 0, -1, 0, 1, 0, -1] as const;
+/** The legs from his hips down, a frame each; the near leg lit (d D, its boot K L), the far one dark (q, its boot k). */
+const STRIDES = [
+  // 0: the near foot lands in front; the far foot has just left the ground behind.
+  ["..dDDDDd..", ".qq...dD..", "kk.....dD.", ".......KL."],
+  // 1: down: his weight on the near leg, its knee over the foot; the far heel kicked up behind.
+  [".qdDDDDd..", "kk....dD..", ".....KL..."],
+  // 2: pass: the near foot under him; the far knee comes through, its foot tucked.
+  ["..dDDDDd..", "....dDqq..", "...dDkk...", "...KL....."],
+  // 3: up: the near leg pushes off behind him, straight; the far foot reaches forward, about to land.
+  ["..dDDDDd..", "..dD..qq..", "..dD...qq.", ".dD....kk.", ".KL......."],
+  // 4 to 7: the same with the feet changed over.
+  ["..dDDDDd..", ".dD...qq..", "KL.....qq.", ".......kk."],
+  [".ddDDDDd..", "KL....qq..", ".....kk..."],
+  ["..dDDDDd..", "....qqdD..", "...qqKL...", "...kk....."],
+  ["..dDDDDd..", "..qq..dD..", "..qq...dD.", ".qq....KL.", ".kk......."]
+];
+/** The cape streaming, its tail lifted a row (his body dropping) or trailing a row low (his body rising): a frame behind him. */
+const CAPE_LIFTED = ["c.....", ".CcCc.", ".cCCx.", "..cC..", "...c.."];
+const CAPE_LOW = ["..cCc.", ".CCCx.", "cccC..", "...c.."];
+/** His arm, swinging against his legs a frame behind them: back behind him, by his side, forward, high in front. */
+const ARM: Record<string, Piece> = { back: [["S"], 0, 9], side: [["S"], 8, 9], fwd: [["bS"], 8, 8], high: [[".S", "b."], 8, 7] };
+const LEAN_ARM = ["back", "back", "back", "side", "high", "high", "fwd", "side"];
+/** The upper body of frame `k` with his body `d` rows lower still (a landing's dip): helmet, face, tunic, cape, pompom and arm. */
+const upper = (k: number, d = 0): Piece[] => {
+  const y = LEAN_BOB[k] + d;
+  const lifted = k % 4 < 2;
+  return [
+    at(BARE, 0, 6 + y),
+    lifted ? at(CAPE_LIFTED, -2, 5 + y) : at(CAPE_LOW, -2, 6 + y),
+    at(HELM, 1, y),
+    // The pompom a frame behind his head: tossed up off the crown as he drops, flopped back against the helmet as he rises.
+    lifted ? at(["W.", "ww"], 3, y - 1) : at(["Ww"], 3, y + 1),
+    [ARM[LEAN_ARM[k]][0], ARM[LEAN_ARM[k]][1], (ARM[LEAN_ARM[k]][2] ?? 0) + y]
+  ];
+};
+const stride = (k: number) => make(`running ${k + 1} of 8`, at(STRIDES[k], 0, 10 + LEAN_BOB[k]), ...upper(k));
+/** A landing at a run on the eight frames' legs (they hold where they are), his body `d` rows lower: a dip, two for a long drop. */
+const strideDip = (k: number, d: number) => make(`landing at a run ${k + 1} of 8${d > 1 ? ", from high" : ""}`, at(STRIDES[k], 0, 10 + LEAN_BOB[k]), ...upper(k, d));
+
+// --- The take-off (order 94): the step he leaves the ground on his own jump, already rising (no pose before the press is taken): the
+// far leg still pushing off down and back, the near knee driven up, both arms flung up, his cape and pompom trailing low behind as he
+// shoots up; the stretch of order 73 after it.
+const TAKEOFF: Piece[] = [at(BARE, 0, 6), at(CAPE_LOW, -2, 7), at(HELM, 1, 0), at(["Ww"], 2, 1), at(["..dDDDDd..", "..qq..dD..", ".qq...KL..", "kk........"], 0, 10), [["..S", ".b.", "b.."], 8, 4], [["S", "x"], 2, 4]];
+
+// --- A standing turn (order 94): one step half round between his two sides, his shoulders square to us, his face and both eyes, the
+// cape showing at both shoulders, his hands at his sides, before the new way's stand.
+const TURN: Piece[] = [
+  at(["....Ww....", "...jiIIj..", "..rIRRIRr.", "..zSSiSSz.", "..zeSSSez.", "..zsSSSsz.", ".cxPbbBPxc", "cCxbPbBPxc", ".cxbbbBbxc", "..xyynyyx."]),
+  at(["..dDDDDd..", "..qd..dD..", "..qd..dD..", "..kk..KL.."], 0, 10),
+  [["S"], 1, 9],
+  [["S"], 8, 9]
+];
+
 // --- The skid: crouched a row, heels in front (the near leg straight out ahead, heel down), body back, an arm out for balance. Seen
 // from the side he slides toward; turning, it is mirrored, so his heel is planted toward where he is still going and he leans the new way.
 const SKID: Piece[] = [at(BARE, -1, 7), at(["cC", "Cc", ".c"], -2, 7), at(HELM, -1, 1), at(["Ww"], 3, 1), at([".dDDDDd...", ".qd...DD..", "kk.....DKL"], 0, 11), [["bS"], 6, 7], [["S"], -2, 10]];
@@ -69,7 +133,14 @@ const CROUCH: Piece[] = [at(TOP.slice(6), 0, 8), at(HELM, 1, 2), at(["Ww"], 3, 2
 
 /** His frames in motion, by name: the sheet, the tests and the page use this table (the kit's `HIM` has the rest). */
 export const MOTION = {
-  lean: [0, 1, 2, 3].map(lean),
+  /** The snappy body's run (order 94): eight frames, a frame every `LEAN_STRIDE` pixels. */
+  lean: [0, 1, 2, 3, 4, 5, 6, 7].map(stride),
+  /** Order 73's run of four, leaning on the kit's legs: drawn now only under `?debug&motion=0`. */
+  lean4: [0, 1, 2, 3].map(lean),
+  leanDip: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => strideDip(k, 1)),
+  leanDipDeep: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => strideDip(k, 2)),
+  takeoff: make("taking off", ...TAKEOFF),
+  turn: make("turning on the spot", ...TURN),
   skid: make("skidding", ...SKID),
   skidBack: make("skidding, turning", ...mirror(SKID)),
   stretch: make("rising, stretched", ...STRETCH),
@@ -222,7 +293,22 @@ export interface Motion extends HimState {
   walked: boolean;
   /** On his landing's own step he was going the way he faces (order 75): that landing is the dip, else the squash, never both. */
   across: boolean;
+  /** The snappy body's eight (order 94): its frame, counted on by the ground he covers each step (feel's `moving`). */
+  leg: number;
+  /** Steps since his facing turned on the ground from a stand (order 94): the step it turns, he is half round. */
+  turned: number;
+  /** Steps he has stood still on the ground (order 94): his breath comes after a moment of it. */
+  stood: number;
+  /** Something that hurts is near him (`threatNear`, order 94): he holds his breath. */
+  threat: boolean;
 }
+
+/**
+ * Order 94's drawing, on (ADR 0076): the run of eight, the take-off, the standing turn, the idle after a moment standing and the
+ * shake that decays. `?debug&motion=0` turns all of it off, for comparing: order 73's run of four, the idle from the first step he
+ * stands, the fixed shake. A switch of feel's file alone (read here, as the mix's is), so the first script reads nothing of it.
+ */
+export const MOTION94 = { on: !(typeof location !== "undefined" && ((q) => q.has("debug") && q.get("motion") === "0")(new URLSearchParams(location.search))) };
 
 /** A landing from this high or more shows (the short hop, a stair or a dash's end show none); from `deep` it is a deep one. */
 export const LAND = { least: 16, deep: 3 * 16 };
@@ -236,6 +322,8 @@ export const LEAST_STEPS = 3;
 
 /** The run's frame by the distance he has walked himself: a frame every `STRIDE` pixels, from the stride he sets off in. */
 export const strideFrame = (trod: number) => Math.floor(Math.max(0, trod) / STRIDE) % 4;
+/** Steps standing before his breath begins (order 94): it was by the clock, so it could come the step he stopped. */
+export const BREATH_AFTER = 30;
 
 /**
  * The frame for his body and state (order 73; the kit's `himFrame` before it). Reduced motion keeps every pose (they say what he is
@@ -251,18 +339,26 @@ export function motionFrame(b: Body, s: Motion): Frame {
     const vy = b.vy / s.pace;
     // The dash's last step (it ends inside it), and the step in the air a dash on the ground leaves him: still the dash.
     if (s.dashEnd < 1 || (!s.rose && s.dashEnd < 2 && vy <= TOP_SPEED)) return MOTION.dashLow;
+    // The step his own jump takes him up (order 94): the take-off, already rising; never before the press, never as he rises after it.
+    if (s.jumped < 1 && vy < 0 && !s.reduced && MOTION94.on) return MOTION.takeoff;
     if (s.feather < 40 && vy < -TOP_SPEED) return MOTION.feather;
     // Stretched going up fast, and for the first steps of any jump (a short hop's too), so it is seen.
-    if ((vy < -STRETCH_SPEED || (s.jumped < LEAST_STEPS && vy < -TOP_SPEED)) && !s.reduced) return MOTION.stretch;
+    // (With order 94's take-off on the jump's own step, the stretch has the three after it.)
+    if ((vy < -STRETCH_SPEED || (s.jumped < LEAST_STEPS + (MOTION94.on ? 1 : 0) && vy < -TOP_SPEED)) && !s.reduced) return MOTION.stretch;
     if (vy < -TOP_SPEED) return HIM.rise;
     // Off an edge, he never went up: no top, he falls.
     if (vy <= TOP_SPEED && s.rose) return HIM.apex;
     return MOTION.fallUp;
   }
   if (s.skid) return s.skid === "turn" ? MOTION.skidBack : MOTION.skid;
+  // A turn from a stand (order 94): one step half round, then the new way's stand or run.
+  if (s.turned < 1 && MOTION94.on) return MOTION.turn;
   if (s.grip === 0 && Math.abs(b.vx) > 0.2) return MOTION.crouch;
   // His stride, both feet down, on the first step he slows from a run: a skid comes on the next if it is a stop.
   const k = s.braking ? 0 : strideFrame(s.trod);
+  // The snappy body's eight (order 94): the frame by the ground he covers, counted a step at a time (braking at 0.6 px it holds).
+  const eight = s.pace > 1 && MOTION94.on;
+  const k8 = s.leg;
   // Walking is going the way he faces: slid back the other way (a knock), his feet do not run.
   const walking = s.walking && s.own * b.facing > 0;
   if (!s.reduced && s.drop >= LAND.least) {
@@ -270,14 +366,19 @@ export function motionFrame(b: Body, s: Motion): Frame {
     // Which of the two is picked on the landing's own step, by his speed across then (order 75): landing at a run, the dip while he runs
     // on; landing standing, the squash until he walks, and then his run (it showed a step or two of the squash and then the dip).
     if (s.across) {
-      if (walking && s.landed < (deep ? DIP_STEPS.high : DIP_STEPS.low)) return (deep && s.landed < 2 ? MOTION.dipDeep : MOTION.dip)[k];
+      if (walking && s.landed < (deep ? DIP_STEPS.high : DIP_STEPS.low))
+        return eight ? (deep && s.landed < 2 ? MOTION.leanDipDeep : MOTION.leanDip)[k8] : (deep && s.landed < 2 ? MOTION.dipDeep : MOTION.dip)[k];
     } else if (!s.walked && s.landed < (deep ? LAND_STEPS.high : LAND_STEPS.low)) return deep ? HIM.landDeep : HIM.land;
   }
   // The snappy body runs leaning, from its first step (a full run in two): no walk-up it has no time for, and no lean that comes and goes.
-  if (walking) return s.pace > 1 ? MOTION.lean[k] : HIM.run[k];
-  const breath = Math.floor(s.t / 30) % 2 === 1;
+  if (walking) return eight ? MOTION.lean[k8] : s.pace > 1 ? MOTION.lean4[k] : HIM.run[k];
+  // His idle, the breath and the blink (order 94): only after a moment standing, and held while something that hurts is near; from the
+  // first step he stood until then. Both still go by the clock, the blink at the breath's turn, so with reduced motion his drawing never
+  // comes back to a picture it left (`render/reduced.test.ts`).
+  const idle = !MOTION94.on || (s.stood >= BREATH_AFTER && !s.threat);
+  const breath = idle && Math.floor(s.t / 30) % 2 === 1;
   const k2 = s.t % 360;
-  const blink = (k2 >= 205 && k2 < 211) || k2 >= 354;
+  const blink = idle && ((k2 >= 205 && k2 < 211) || k2 >= 354);
   return breath ? (blink ? HIM.breathBlink : HIM.breath) : blink ? HIM.blink : HIM.stand;
 }
 

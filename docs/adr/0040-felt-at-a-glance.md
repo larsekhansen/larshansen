@@ -79,3 +79,11 @@ before and on a planted blink) and `render/feel.test.ts` (the throwers' wind-ups
 lean change their outline by 18 pixels or more with reduced motion too). The track rat's tell, three dark stones on the third rail's red
 cover, is small with motion or without; making it larger would change the picture with motion, which this mend does not, and is left for
 a later round.
+
+## Amended by 0076 (14 December 2026, order 94): the shake decays along the blow
+
+The camera's answer to a blow was a fixed offset held 6 steps. Since order 94 it is a shake that starts at the blow's amplitude (a stomp
+2 art pixels, a hit 2, a landing from over three tiles 1, a troll's club or a boss's slam 3) and decays to nothing over 6 to 10 steps,
+swinging back once, along the blow: the picture knocked down by a stomp, a long landing or a slam, away from what struck him by a hit.
+Two at once never add past the larger; the bar and the pad never move; none with reduced motion, as before. See
+[0076](0076-the-hero-in-motion.md).

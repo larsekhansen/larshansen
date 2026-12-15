@@ -13,8 +13,8 @@ import { autopilot, type Move } from "../game/bot";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { HOLD, HOLDS, PARTICLES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, strideSteps } from "./feel";
-import { LEAST_STEPS } from "../alive/him";
+import { HOLD, HOLDS, PARTICLES, SHAKES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, shakeAt, strideSteps } from "./feel";
+import { LEAST_STEPS, MOTION94 } from "../alive/him";
 import { CLASSIC } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { afterStep } from "@larshansen/pixelkit/scene";
@@ -162,6 +162,65 @@ describe("the answers are pictures and sounds only", () => {
     } finally {
       view.reduced = false;
     }
+  });
+});
+
+describe("the shake (order 94, G19)", () => {
+  test("each blow's shake starts at its amplitude and decays to nothing within its steps, swinging back once", () => {
+    const plot = (k: keyof typeof SHAKES) => Array.from({ length: SHAKES[k].steps + 2 }, (_, i) => shakeAt(SHAKES[k].amp, SHAKES[k].steps, i));
+    expect(plot("stomp")).toEqual([2, 1, 0, -1, -1, -1, 0, 0, 0, 0]);
+    expect(plot("land")).toEqual([1, 1, 0, 0, 0, 0, 0, 0]);
+    expect(plot("hurt")).toEqual([2, 1, 0, -1, -1, -1, 0, 0, 0, 0]);
+    expect(plot("slam")).toEqual([3, 2, 0, -1, -2, -1, 0, 1, 1, 0, 0, 0]);
+    for (const { steps } of Object.values(SHAKES)) expect(steps >= 6 && steps <= 10).toBe(true);
+  });
+
+  test("a stomp knocks the picture down (the camera up) and settles; a smaller blow inside it is not added; the switch off, the old offset", async () => {
+    const def = await loadLevel("slottet");
+    const p = newPlay(def, {});
+    const { feel } = quiet();
+    feel.reset(p);
+    const ev = stepPlay(p, IDLE);
+    feel.before(p, 100);
+    feel.react(p, { ...ev, stomp: 0 });
+    const ys = Array.from({ length: 10 }, (_, k) => feel.nudge(100 + k)?.y ?? 0);
+    expect(ys).toEqual([-2, -1, 0, 1, 1, 1, 0, 0, 0, 0]);
+    expect(Array.from({ length: 10 }, (_, k) => feel.nudge(100 + k)?.x ?? 0).every((x) => x === 0)).toBe(true);
+    // A second stomp two steps on takes over (2 is more than what is left), never more than the larger: 2 at most.
+    feel.before(p, 102);
+    feel.react(p, { ...ev, stomp: 0 });
+    expect(Math.max(...Array.from({ length: 12 }, (_, k) => Math.abs(feel.nudge(100 + k)?.y ?? 0)))).toBe(2);
+    expect(feel.nudge(102)?.y).toBe(-2);
+    // The switch off: the old fixed offset, the camera 2 down for 6 steps.
+    MOTION94.on = false;
+    try {
+      feel.before(p, 200);
+      feel.react(p, { ...ev, stomp: 0 });
+      expect(Array.from({ length: 7 }, (_, k) => feel.nudge(200 + k)?.y ?? 0)).toEqual([2, 2, 2, 2, 2, 2, 0]);
+    } finally {
+      MOTION94.on = true;
+    }
+  });
+
+  test("a hit knocks the picture the way it knocks him, away from what struck him", async () => {
+    const def = await loadLevel("langkaia");
+    const p = newPlay(def, {});
+    placeBody(p.body, 700, 256);
+    const { feel } = quiet();
+    feel.reset(p);
+    let hit = -1;
+    for (let s = 1; s < 200 && hit < 0; s++) {
+      feel.before(p, s);
+      const ev = stepPlay(p, RIGHT);
+      feel.react(p, ev);
+      if (ev.hurt) hit = s;
+    }
+    expect(hit).toBeGreaterThan(0);
+    const knock = Math.sign(p.body.vx);
+    expect(knock).not.toBe(0);
+    // The camera against the knock, the picture with it; then it swings back and settles.
+    expect(feel.nudge(hit)).toEqual({ x: -2 * knock, y: 0 });
+    expect(feel.nudge(hit + SHAKES.hurt.steps)).toBeNull();
   });
 });
 
