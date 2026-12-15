@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 95: every fight in view
+
+Order 95, every fight in view (`orders/95-every-fight-in-view.md`; branch `fights`; built and reviewed on 15 December, PR #334), the
+aspect map's V4 (ADR 0077): no rule reads the camera, so every run file and the maze stayed identical. A fight's framing eases toward
+the boss (the serpent's jump eased over 120 ms, its swing 6.74 to 1.12 px a frame); on a phone on its side the boss kept from under
+the move pad and the buttons (the plough clear 59.1, 82.4, 85.1 % to 76.5, 87.1, 88.4; the troll 94 to 99 %) and Frognerseteren's
+dragon heads from under the bar (wholly clear on the Androids, 72 and 83 % of a head on the iPhone); the lean toward threats counts a
+mover's own speed toward him and how far he moved, not his full run toward a thing he only faces (him within 16 px of the view's side
+5.7 to 9.8 % of steps upright to 2.3 to 4.0 %; 0 on its side), with the promise's faults unchanged on every view; the troll's club turns
+to stone with it, the serpent's gold bursts at its head, its spit is held where it struck for 3 steps; standing on a belt counts as
+standing. Upright the troll is wholly in view in 75 % of its fight and the plough in 51 %: a count before any change showed him and the
+boss fit one upright view only that often, so the camera cannot do more; a narrower arena changes the levels and is its own decision
+(#275). Measures: viking 952 tests; the first script 59,398 bytes; the front page identical; order 51's walk 288 of 380 identical (the
+92 others the view further left, all identical with `&fight=0`); frame time not slower. V4 held at 3.
+
+What it left: for Lars, watching the fights (#336); for nobody, the fights' loose ends (#335).
+
 ## Order 94: the hero in motion
 
 Order 94, the hero in motion (`orders/94-the-hero-in-motion.md`; branch `motion`; built on 14 and 15 December, reviewed and merged on
