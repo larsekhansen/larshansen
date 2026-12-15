@@ -336,6 +336,22 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
     document.getElementById("finish-ran")?.click();
     help.hidden = true;
   }
+  // `?debug&box` (order 95): the boss's body outlined over the picture, as the camera frames it (`bossBody` in `alive/arena.ts`, here
+  // as it is there), for pictures of a fight; on the page, nothing drawn into the picture. The help line (`&live`'s) is hidden: it lies
+  // over the picture's top, where Frognerseteren's dragon heads stand.
+  if (params.has("box")) {
+    help.hidden = true;
+    const p = (window as unknown as { __game: Game }).__game.play;
+    const top = p.boss?.rules.top(p.boss.state);
+    const floor = (p.boss?.state as { def?: { floor?: number } } | undefined)?.def?.floor;
+    const b = p.troll && p.def.trollRules ? p.def.trollRules.box(p.troll) : top ? { x: top.x - (top.w ?? 32) / 2, y: top.y, w: top.w ?? 32, h: Math.max(8, (floor ?? top.y + 32) - top.y) } : null;
+    const u = view.k / view.dpr;
+    if (b) {
+      const d = document.createElement("div");
+      d.style.cssText = `position:fixed;z-index:9;pointer-events:none;outline:2px solid #f0f;left:${(b.x - view.camXf) * u}px;top:${(b.y - view.camYf) * u}px;width:${b.w * u}px;height:${b.h * u}px`;
+      document.body.append(d);
+    }
+  }
   // `?debug&fall=<steps>[&gold]` (order 25): the maze's feather floating down onto him, that many steps into its fall (of
   // a hundred), for a picture of a moment that otherwise comes only on the way out of the maze.
   if (params.has("fall")) {
