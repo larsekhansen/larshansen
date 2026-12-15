@@ -2765,6 +2765,36 @@ Order 98 (`orders/98-room-and-the-raft.md`; ADR 0080, amending 0035 and 0079; is
   (order 42's `__game.layout()`).
 - **Undo**: ADR 0080's list.
 
+## Order 99: the blow that lands
+
+Order 99 (`orders/99-the-blow-that-lands.md`; ADR 0081, amending 0008; the aspect map's G45 and G58, issues #349 and #350; before and
+after in `apps/viking/tools/review/o99/`). Nobody has played it. What to know:
+- **The bosses' blows and ends are drawing only** (`src/alive/blow.ts` in feel's file; each boss in its own file: `levels/nordmarka.ts`,
+  `levels/nabolaget.ts`, `levels/gamlebyen.ts`, `render/loki.ts`). Every frame is chosen by the steps since the rules' own phase began
+  (`v.t - since`), so the rules, the boxes and the run files never see them. `BLOW` names a hit's stages (struck 4, recoil to 12, stagger
+  to 40); `TROLL_STONE`, `PLOUGH_END`, `SINK99` and `PLAIN99` the ends' steps. To change a stage's length, change only those; a stage
+  longer than the phase it is drawn in is never seen (the serpent's `reel` is 50 steps, the plough's `hit` 70, the troll's 80).
+- **`BLOW99.on`** (in `alive/parts.ts`, not `blow.ts`: feel imports it and `blow.ts` imports feel's shake, which would make a cycle) is
+  false with `?debug&blow=0`, and every boss is drawn as order 98 left it. Order 77's serpent test runs with it off; the new tests in
+  `alive/motion.test.ts`, "the blow that lands (order 99)", hold three or more frames per hit, no white, the settle, reduced motion and
+  six or more frames per end.
+- **The troll's last hit is its turning to stone**: from the step of the third dawn its body is drawn frozen as it was struck, parts
+  turning by `TROLL_STONE` (`part` tags in `trollBody`), and it stays in that pose in `stone`. The club is order 95's, in the near hand;
+  the far arm covers its eyes (`shield`, from `trollBlow`). The flash ramp `DAWN_FLASH` is used only for ramps longer than two (the
+  spruce on its head keeps its own).
+- **The plough's blade can go below the street** only by `raised` below zero: rows under the ground line are skipped, its face takes the
+  tell's violet only while `raised > 0`.
+- **His hurt area** (`src/game/hurt.ts`, in the first script): `HURT = { side: 2, top: 3 }` and `hurtOver(body, box)`. Every check that
+  costs a heart asks it (`play.ts`'s enemies and shots, `trollHurts`, `ploughHurts`, the serpent's and Loki's `touches`, the kit's
+  `hazardTouched` with its opt-in `side` and `top`); the stomp, the ground, pickups and the shield's answer to an enemy use his whole body.
+  A boss's touch meets the shield when it reaches the hurt area. `LevelRules.whole` lets a level's own enemy hurt at the whole body
+  (Vigelandsparken's statues: they turn to stone the step they meet his body, so inside it they would never hurt). `?debug&hurt=0` sets
+  both to 0 (his whole body); `?debug&box` outlines his body (cyan), his hurt area (yellow) and the enemies' boxes (white).
+- **The run files moved** with the hurt area, under both bodies: `runfiles.test.ts` holds the three classic files' new sums (order 98's in
+  its comment); the counts per level and body are in `o99/after.md`. The maze's runs and ghosts did not move (the maze has its own body).
+- **The first script** is 58,451 bytes by GNU gzip (58,341 before; the order's ceiling 58,500): 49 bytes for the next order. The hurt area
+  is the only thing order 99 put there.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

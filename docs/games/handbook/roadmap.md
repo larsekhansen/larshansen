@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 99 is chosen from the aspect map's ranking after order 98 (`../aspects/README.md`).
+Order 99, the blow that lands (G45 and G58; `../orders/99-the-blow-that-lands.md`), built on the branch `blow`: each boss a hit
+reaction and an end of its own, and his hurt area inside his body (ADR 0081). The lead reviews it.
 
 ## Next
 
