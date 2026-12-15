@@ -13,7 +13,7 @@ import { NORDMARKA, TROLL_DEF } from "../levels/nordmarka";
 import { NABOLAGET, PLOUGH_DEF } from "../levels/nabolaget";
 import { GAMLEBYEN } from "../levels/gamlebyen";
 import { SERPENT_STEPS, createSerpent, headBox, neckX, serpentBoss, serpentHurts, stepSerpent, type Serpent } from "../game/serpent";
-import { ballArt, SERPENT_DEF } from "../levels/gamlebyen";
+import { ballArt, RULES, SERPENT_DEF } from "../levels/gamlebyen";
 import { PLAYER } from "@larshansen/pixelkit/config";
 import { AKERSELVA } from "../levels/akerselva";
 import { leap, type EnemyDef } from "../game/enemies";
@@ -179,6 +179,8 @@ describe("the bosses' loose ends (order 95)", () => {
     for (let t = 100; t < 106; t++) {
       if (t > 100) stepSerpent(s, t, him as never);
       if (t === 100) expect(serpentHurts(s, t, him as never)).not.toBeNull();
+      // The level's rules note it on the step it bursts; drawn or not, every step.
+      RULES.after?.({ boss: { state: s }, t } as never);
       balls.push(drawn(() => ballArt(s, t)).rims.length);
     }
     expect(balls).toEqual([1, 1, 1, 0, 0, 0]);
