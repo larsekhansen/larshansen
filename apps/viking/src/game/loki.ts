@@ -1,6 +1,7 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Body } from "@larshansen/pixelkit/physics";
 import type { Boss } from "../levels/types";
+import { hurtOver } from "./hurt";
 
 // Loki at the encore (order 29, ADR 0052): the Neon Invaders' front man, met once, on a small stage, after every rune of
 // both lines is held. A small pure rule over the step count, in the shape of the plough and the serpent, through the
@@ -361,7 +362,8 @@ export function lokiStomped(s: Loki, step: number, him: Body, prevBottom: number
 
 /** His body hurts to touch: strutting at him, the club raised, sliding (moving, both). */
 const bodyHurts = (s: Loki) => (s.phase === "strut" && s.moved) || s.phase === "club" || (s.phase === "charge" && s.moved);
-const touches = (him: Body, r: { x: number; y: number; w: number; h: number }) => him.x < r.x + r.w && him.x + PLAYER.w > r.x && him.y < r.y + r.h && him.y + PLAYER.h > r.y;
+/** Reaching his hurt area (order 99, `game/hurt.ts`): only what hurts him asks. */
+const touches = hurtOver;
 
 /** What hurts him this step, and from where; it notes which attack it was, for the hint. */
 export function lokiHurts(s: Loki, step: number, him: Body): { fromX: number; from?: "above" | "below" } | null {

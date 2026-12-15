@@ -19,8 +19,9 @@ export interface Hazard {
 export const hazardLive = (h: Hazard, step: number) => !h.beat || pulsePhase(step, h.beat) === "live";
 
 /** The first live hazard the body touches at this step, or null. */
-export function hazardTouched(hazards: readonly Hazard[] | undefined, b: { x: number; y: number }, step: number): Hazard | null {
+/** `side` and `top` (opt-in, the viking page's since order 99): his body less that much each side and at the top. */
+export function hazardTouched(hazards: readonly Hazard[] | undefined, b: { x: number; y: number }, step: number, side = 0, top = 0): Hazard | null {
   if (!hazards) return null;
-  for (const h of hazards) if (b.x < h.x + h.w && b.x + PLAYER.w > h.x && b.y < h.y + h.h && b.y + PLAYER.h > h.y && hazardLive(h, step)) return h;
+  for (const h of hazards) if (b.x + side < h.x + h.w && b.x + PLAYER.w - side > h.x && b.y + top < h.y + h.h && b.y + PLAYER.h > h.y && hazardLive(h, step)) return h;
   return null;
 }

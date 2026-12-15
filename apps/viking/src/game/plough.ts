@@ -1,6 +1,7 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Body } from "@larshansen/pixelkit/physics";
 import type { Boss } from "../levels/types";
+import { hurtOver } from "./hurt";
 
 // The snow plough in Nabolaget: the last boss, the last thing in his way, as a small pure
 // rule over the step count, in the troll's shape. It comes with its level (play.ts runs it through
@@ -255,7 +256,8 @@ export function ploughStomped(p: Plough, step: number, him: Body, prevBottom: nu
 export function ploughHurts(p: Plough, him: Body): { fromX: number } | null {
   if ((p.phase !== "drive" && p.phase !== "charge") || !p.moved) return null;
   const b = ploughBox(p);
-  return him.x < b.x + b.w && him.x + PLAYER.w > b.x && him.y < b.y + b.h && him.y + PLAYER.h > b.y ? { fromX: p.x } : null;
+  // (Order 99: it must reach his hurt area, `game/hurt.ts`.)
+  return hurtOver(him, b) ? { fromX: p.x } : null;
 }
 
 /** He lost a life: back to where it was parked, asleep, the hits it has taken kept. */

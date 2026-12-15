@@ -982,7 +982,9 @@ describe("Bygdøy, the first of line 2", () => {
       }
       if (hurt) shielded++;
     }
-    expect(careless).toBe(100);
+    // Order 99 (ADR 0081): at one moment of the slinger's beat in a hundred his hurt area lets a stone by that came within 2 px of his body's
+    // front (`o99/after.md`); at every other he is hit.
+    expect(careless).toBe(99);
     expect(shielded).toBe(0);
     // In the passage he cannot jump: the loft's floor is a row over his head.
     const map = levelMap(BYGDOY);

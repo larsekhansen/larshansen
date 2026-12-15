@@ -202,6 +202,8 @@ export const ENEMIES: EnemyDef[] = [
 ];
 
 export const RULES: LevelRules = {
+  // Order 99 (ADR 0081): a statue's touch is the step its body meets his, so it is his whole body it reaches, as before.
+  whole: isStatue,
   enemy(e, p) {
     if (!isStatue(e)) return false;
     statue(e, p);
