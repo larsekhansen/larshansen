@@ -2787,14 +2787,14 @@ after in `apps/viking/tools/review/o99/`). Nobody has played it. What to know:
   switch off). Order 99's first commit left the plough without its lights through its fight, unseen by the tests; this found it.
 - **The plough's blade can go below the street** only by `raised` below zero: rows under the ground line are skipped, its face takes the
   tell's violet only while `raised > 0`.
-- **His hurt area** (`src/game/hurt.ts`, in the first script): `HURT = { side: 2, top: 3 }` and `hurtOver(body, box)`. Every check that
+- **His hurt area** (`src/game/hurt.ts`, in the first script): `HURT = { side: 1, top: 2 }` (8 x 12; the order's 2 and 3 were measured too kind at seven levels and bodies, `o99/after.md` §3) and `hurtOver(body, box)`. Every check that
   costs a heart asks it (`play.ts`'s enemies and shots, `trollHurts`, `ploughHurts`, the serpent's and Loki's `touches`, the kit's
   `hazardTouched` with its opt-in `side` and `top`); the stomp, the ground, pickups and the shield's answer to an enemy use his whole body.
   A boss's touch meets the shield when it reaches the hurt area. `LevelRules.whole` lets a level's own enemy hurt at the whole body
   (Vigelandsparken's statues: they turn to stone the step they meet his body, so inside it they would never hurt). `?debug&hurt=0` sets
   both to 0 (his whole body); `?debug&box` outlines his body (cyan), his hurt area (yellow) and the enemies' boxes (white).
-- **The run files moved** with the hurt area, under both bodies: `runfiles.test.ts` holds the three classic files' new sums (order 98's in
-  its comment); the counts per level and body are in `o99/after.md`. The maze's runs and ghosts did not move (the maze has its own body).
+- **The run files moved** with the hurt area, under both bodies: `runfiles.test.ts` holds the classic files' new sums (encore and Akershus; order
+  98's in its comment; Korketrekkeren's did not move); the counts per level and body are in `o99/after.md`. The maze's runs and ghosts did not move (the maze has its own body).
 - **The first script** is 58,445 bytes by GNU gzip (58,341 before; the order's ceiling 58,500): 55 bytes for the next order. The hurt area
   is the only thing order 99 put there.
 

@@ -12,7 +12,7 @@ blinks takes no heart; a visit remembers the cheese and the skilling paid), and 
 As built (order 10 rule 4; `game/play.ts`, `game/enemies.ts`):
 - Three hearts (waffle hearts). A hit knocks him back and leaves him safe for 1.5 s.
 - (Order 99, 0081.) A hit is an enemy's touch, a throw, a boss or the third rail reaching his
-  **hurt area**: his 10 x 14 body less 2 px each side and 3 px at the top (6 x 11, his feet's
+  **hurt area**: his 10 x 14 body less 1 px each side and 2 px at the top (8 x 12, his feet's
   row as it was; `HURT` in `game/hurt.ts`). His stomp and his ground are his whole body.
   Vigelandsparken's statues reach his whole body. The second's promise below holds: what must
   reach further reaches him later.

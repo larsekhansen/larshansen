@@ -1203,7 +1203,7 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   it at 844 x 390 with a notch. `still()` frames the camera, then draws the frame that turns the pad on, so the pad's room is never in a
   stepped picture. *For where things stand on a phone, trust the model of the camera, or lay the page out again before the picture.*
 - **A smaller hurt area can make a threat harmless** (order 99): Vigelandsparken's statues turn to stone the step their body meets his
-  (`watched`), so with his hurt area 2 px inside his body their touch never came; the suite's statue tests found it. They hurt at his
+  (`watched`), so with his hurt area inside his body (2 px at first, then 1) their touch never came; the suite's statue tests found it. They hurt at his
   whole body again (`LevelRules.whole`). *Before shrinking what can be hit, find every rule that reads his body as its trigger.*
 - **An old drawing test holds the old drawing** (order 99): order 77's test that the serpent's first sinking frame is its reeling pose
   failed when the sinking grew; the new sequence starts with that pose, and the old test runs with the switch off (`blow=0`). *Give a

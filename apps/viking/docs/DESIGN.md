@@ -132,7 +132,7 @@ it is seen its stop's neon keeps its light after dark, with a glow of its first 
 - **His boxes** (order 99, ADR 0081): his body is the kit's 10 x 14 (`PLAYER`), and it is his stomp (coming down on a thing's top), his
   ground (what he stands on, walls, ledges, carriers) and what a raised shield answers for an enemy. What hurts him (an enemy's touch,
   something thrown, the troll's body, club and wave, a boss's body and what it throws or lashes, the third rail) must reach his **hurt
-  area**: his body less 2 px each side and 3 px at the top, 6 x 11, his feet's row as it was (`HURT` and `hurtOver` in
+  area**: his body less 1 px each side and 2 px at the top, 8 x 12, his feet's row as it was (`HURT` and `hurtOver` in
   `src/game/hurt.ts`; the kit's `hazardTouched` takes the same inset, opt-in). An edge that brushes his elbow or his helmet no longer
   costs a heart; landing on something spiky still does (his feet are in it). A boss's touch meets his raised shield when it reaches his
   hurt area. The front page and the maze have their whole body still. `?debug&hurt=0`: his whole body hurts, as before;

@@ -27,7 +27,7 @@ the genre's standard is a hurt area smaller than the drawing.
      so; the plough stalls, its blade drops into the snow, its lights go out one by one; the serpent hisses once, slides back and sinks,
      the water goes still; Loki, plain, looks down at himself, shrugs, sips from his thermos, nods to the crowd and walks off.
    - `?debug&blow=0` (`BLOW99` in `src/alive/parts.ts`): as order 98 left them.
-2. **His hurt area** (`HURT` and `hurtOver` in `src/game/hurt.ts`): his body less 2 px each side and 3 px at the top (6 x 11), his feet's
+2. **His hurt area** (`HURT` and `hurtOver` in `src/game/hurt.ts`): his body less 1 px each side and 2 px at the top (8 x 12), his feet's
    row as it was. An enemy's touch, a throw, the troll's body, club and wave, a boss's body and what it throws or lashes, and the third
    rail (the kit's `hazardTouched`, opt-in `side` and `top`) must reach it to cost a heart. His stomp, his ground and a raised shield's
    answer to an enemy are his whole body, as before. The viking page's own: the front page and the maze keep the kit's whole body.
@@ -40,10 +40,12 @@ the genre's standard is a hurt area smaller than the drawing.
 ## Consequences
 
 - The run files change where a hit no longer lands, under both bodies; every route still clears, and the maze's runs and ghosts are
-  byte-identical (`o99/after.md`, counted per level and body). The suite's three classic files have new sums (`runfiles.test.ts`).
-- Bygdøy's passage under the loft: a careless walker is hit at 99 moments of the slinger's beat in 100 (was 100): at one a stone comes
-  within 2 px of his body's front and no further (`levels.test.ts`).
-- A boss's touch meets his raised shield when it reaches his hurt area (the boss's own `hurts` is asked), 2 px later than before; an
+  byte-identical (`o99/after.md`, counted per level and body). Two of the suite's three classic files have new sums (`runfiles.test.ts`; Korketrekkeren's did not move).
+- **Why 1 and 2, not 2 and 3**: the order asked for 2 px each side and 3 at the top, and to propose a smaller shrink if hits fell by more
+  than a third. With 2 and 3 they fell 16 to 19 % overall but by more than a third at several levels (the classic body: Akershus 41 %,
+  Bygdøy 35 %, Gamlebyen 44 %, Holmenkollen 59 %; the snappy: Bjørvika 44 %, Stortinget 43 %, Holmenkollen 50 %). The lead chose the
+  smaller shrink, 1 and 2, nearer the genre's usual proportion (`o99/after.md` §3 has both counts).
+- A boss's touch meets his raised shield when it reaches his hurt area (the boss's own `hurts` is asked), 1 px later than before; an
   enemy's still at his body.
 - The first script 58,341 to 58,445 bytes gzipped (the hurt area's test in `play.ts`; the order's ceiling 58,500).
 - The stone troll stands with its arm over its eyes for the rest of the visit; the beaten plough's blade lies in the snow.

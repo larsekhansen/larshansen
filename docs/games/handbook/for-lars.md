@@ -676,8 +676,8 @@ recoils, flashes in its own colours and
 reels a moment before it comes again; and
 each goes in a sequence of its own when it
 is beaten. And you are hurt only when what
-hurts reaches inside your outline: 2 pixels
-in at each side and 3 under the top of your
+hurts reaches inside your outline: 1 pixel
+in at each side and 2 under the top of your
 helmet (ADR 0081). Nobody has seen either
 move. Each pair: new, then as it was
 (&blow=0 the bosses, &hurt=0 the hurt).
