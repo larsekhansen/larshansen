@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 14 December 2026: order 93 (the mix, heard through: a handheld level by the model, effects over the music by their own band, voices that never run out, music and effects apart) reviewed, merged and live (PR #326).
+As of 15 December 2026: order 94 (the hero in motion: a run of eight with planted feet, a take-off, a turn on the spot, an idle that waits, a shake that decays) reviewed, merged and live (PR #331).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,17 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 93, the mix, heard through, PR #326 (reviewed and merged on 14 December); before it orders 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 94, the hero in motion, PR #331 (reviewed and merged on 15 December); before it orders 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 47 % used when order 93 was reviewed on 14 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 49 % used when order 94 was reviewed on 15 December (the week reset at 11:00 on 12 December; a round costs 4 to 6 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Order 94, the hero in motion (`../orders/94-the-hero-in-motion.md`, ADR 0076; the aspect map's V6.1 and P5.2 to P5.3, G19), on the
-branch `motion`: built by its implementer, waiting for the lead's review. The snappy body's run of eight with planted feet, a take-off,
-a turn on the spot, the idle after a moment standing, and a shake that decays along the blow; `?debug&motion=0` shows the old.
+Nothing. Order 95 is chosen from the aspect map's ranking after order 94 (`../aspects/README.md`).
 
 ## Next
 
@@ -81,6 +79,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   and a duck's depth by rank, the coin brighter, the swan's hiss louder (#233, #232, #231, #230); the cap steals by rank, panners pooled
   (#234, #235); places by height and on the way, the mound and a beaten boss in time (#236, #229, #228); the pause card's sound all,
   effects only or off (G73, #325)); what it left is GitHub issues #327 to #328, #328 for Lars's ears
+- The hero in motion (V6, P5): order 94 (PR #331: the snappy body's run of eight frames counted on by the ground he covers, a
+  planted foot 0 px a step at his run from 2.0, the cape and pompom a frame behind; a take-off on the step he rises; a turn on the spot;
+  the breath and blink after 30 steps standing, never near a threat; the camera's fixed jolt a shake that decays along the blow (G44,
+  #329; G19, #330)); what it left is GitHub issues #332 to #333, #333 for Lars's eyes
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

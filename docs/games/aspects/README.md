@@ -25,7 +25,7 @@ The scale, for every aspect: 0 absent, 1 rudimentary, 2 functional, 3 solid, 4 e
 ## The scores
 
 Scored at commit `3bc0ec5` (origin/main on 11 December, order 76 live; order 77, the bosses' own motion,
-was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3). After order 87, P1 2.5 to 3. After order 88, V2 2.5 to 3 (V1 held at 3.5). After order 89, P3 2.5 to 3 (P1 held at 3). After order 90, T1 2.5 to 3 (P2 held at 3.5). After order 91, I1 3 to 3.5 (V1 held at 3.5). After order 92, P2 3.5 to 4. After order 93, A3 held at 2.5 (the mix at a handheld level by the model; 3 once heard).
+was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3). After order 87, P1 2.5 to 3. After order 88, V2 2.5 to 3 (V1 held at 3.5). After order 89, P3 2.5 to 3 (P1 held at 3). After order 90, T1 2.5 to 3 (P2 held at 3.5). After order 91, I1 3 to 3.5 (V1 held at 3.5). After order 92, P2 3.5 to 4. After order 93, A3 held at 2.5 (the mix at a handheld level by the model; 3 once heard). After order 94, V6 3 to 3.5 and P5 3 to 3.5.
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
@@ -38,23 +38,23 @@ was built but not merged and is not counted). Moved since, on evidence, each wit
 | 7 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
 | 8 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 9 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 10 | P5 Feedback & juice | 3 | 4 | 3 | low | 3 |
-| 11 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 12 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 13 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 14 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
-| 15 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 16 | V6 Animation & effects | 3 | 4 | 3 | low | 3 |
-| 17 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 18 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 19 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 20 | S4 Pacing, novelty & volume | 2 | 4 | 3 | low | 2 |
-| 21 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 22 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 23 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 24 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 25 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 26 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 10 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 11 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 12 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 13 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
+| 14 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 15 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 16 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 17 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 18 | S4 Pacing, novelty & volume | 2 | 4 | 3 | low | 2 |
+| 19 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 20 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 21 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 22 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 23 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 24 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 25 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 26 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 27 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 28 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
 | 29 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |

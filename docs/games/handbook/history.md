@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 94: the hero in motion
+
+Order 94, the hero in motion (`orders/94-the-hero-in-motion.md`; branch `motion`; built on 14 and 15 December, reviewed and merged on
+15 December, PR #331), the aspect map's V6.1 and P5.2 to P5.3 (ADR 0076, amending 0059 and 0040; G44, G19): the snappy body runs on
+eight frames of its own (contact, down, pass and up for each foot), the frame counted on by the ground he covers each step (a 16 px
+stride, 2 px a frame), so a planted boot slides 0 px a step at his run (from 2.0 at the worst and 1.33 on average; Stortinget's belts
+8 to 0.6), the cape's tail and the pompom a frame behind the body's bob; the same eight a pixel and two lower for a landing at a run; a
+take-off pose on the step his jump takes him up (nothing before the press); one step seen from the front when he turns on the spot;
+the kit's breath and blink only after 30 steps standing and never with a threat within 48 px; the camera's fixed 6-step jolt a shake
+that decays along the blow (a stomp 2 px down over 8 steps, a long fall 1 px over 6, a hit 2 px the way he is knocked over 8, a
+troll's club or a boss's slam 3 px over 10), the larger of two blows never added to, the bar and the pad never moved, none under
+reduced motion; `?debug&motion=0` shows the old. The classic body keeps the kit's four frames. Measures: every run file, the maze and
+the front page identical; order 51's walk 374 of 380 identical (the six just after a hit, the shake's new way); viking 944 tests; the
+first script 59,398 bytes, unchanged (the frames load with feel's file, +1,218 bytes); frame time +0.2 %. V6 and P5 3 to 3.5.
+
+What it left: for Lars, watching him run, turn and land on a phone (#333); for nobody, the motion's loose ends (#332).
+
 ## Order 93: the mix, heard through
 
 Order 93, the mix, heard through (`orders/93-the-mix-heard-through.md`; branch `mix`; built on 14 December, reviewed and merged the
