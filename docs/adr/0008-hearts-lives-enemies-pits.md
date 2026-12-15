@@ -5,11 +5,17 @@ Supersedes the planner's earlier rule that nothing can hurt (in `LEVELS.html` an
 
 State: holds, adjusted by [0017](0017-game-over-at-a-boss.md) (Game over in a boss's fight goes on
 from the bench before it) and [0018](0018-the-blinking-fall-and-the-visit.md) (a fall while he
-blinks takes no heart; a visit remembers the cheese and the skilling paid).
+blinks takes no heart; a visit remembers the cheese and the skilling paid), and amended by
+[0081](0081-the-blow-that-lands.md) (what of him a touch must reach).
 
 ## Decision
 As built (order 10 rule 4; `game/play.ts`, `game/enemies.ts`):
 - Three hearts (waffle hearts). A hit knocks him back and leaves him safe for 1.5 s.
+- (Order 99, 0081.) A hit is an enemy's touch, a throw, a boss or the third rail reaching his
+  **hurt area**: his 10 x 14 body less 1 px each side and 2 px at the top (8 x 12, his feet's
+  row as it was; `HURT` in `game/hurt.ts`). His stomp and his ground are his whole body.
+  Vigelandsparken's statues reach his whole body. The second's promise below holds: what must
+  reach further reaches him later.
 - Bottomless pits and water cost a heart and return him to the last flag or bench.
 - Three lives. No hearts costs a life and refills hearts. 100 skilling or a slice of brown
   cheese (one per level, in a secret) gives a life. No lives: Game over, and only that level

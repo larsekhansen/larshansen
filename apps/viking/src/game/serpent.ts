@@ -1,6 +1,7 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Body } from "@larshansen/pixelkit/physics";
 import type { Boss } from "../levels/types";
+import { hurtOver } from "./hurt";
 
 // The sea serpent at Gamlebyen's quay: the third boss, the last of line 2, as a small pure rule over the
 // step count, in the plough's shape. It comes with its level (play.ts runs it through the level's boss
@@ -378,7 +379,8 @@ export function serpentStomped(s: Serpent, step: number, him: Body, prevBottom: 
   return { top: h.y, hit: true };
 }
 
-const touches = (him: Body, r: { x: number; y: number; w: number; h: number }) => him.x < r.x + r.w && him.x + PLAYER.w > r.x && him.y < r.y + r.h && him.y + PLAYER.h > r.y;
+/** Reaching his hurt area (order 99, `game/hurt.ts`): only what hurts him asks. */
+const touches = hurtOver;
 
 /** What hurts him this step: the ball flying at him (from the side it comes), the tail along the quay (from below: jump it). */
 export function serpentHurts(s: Serpent, step: number, him: Body): { fromX: number; from?: "above" | "below" } | null {

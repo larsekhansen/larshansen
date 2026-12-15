@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 99: the blow that lands
+
+Order 99, the blow that lands (`orders/99-the-blow-that-lands.md`; branch `blow`; built and reviewed on 15 December, PR #351; ADR
+0081, amending 0008): each boss answers a blow in four stages (struck, with a flash in its own colours from `LevelDef.bossFlash`;
+recoil, with order 94's shake; a beat of stagger; itself) and has an end of its own of 6 to 11 frames: the troll turns to stone limb by
+limb with its arm over its eyes, the plough's blade drops into the snow and its lights go out one by one, the serpent gives a last hiss
+and sinks under a ring of foam, Loki looks down at himself, sips from his thermos and nods to the crowd. Drawing only; outside a blow
+and an end every boss drawing is byte-identical to before, and `?debug&blow=0` gives back the old ones. His hurt area is his body less
+1 px each side and 2 at the top (8 x 12 inside 10 x 14; `game/hurt.ts`, the kit's `hazardTouched` opt-in); his stomp, ground and the
+shield's answer to an enemy are still his body, and Vigelandsparken's statues his whole body. The order's 6 x 11 was measured first and
+cut hits a run by more than a third at seven levels and bodies; the lead chose 8 x 12, which cut them by about a tenth with clears held,
+more than a third only at Holmenkollen, the level that hurt least. The builder handed back before its measures finished again; they ran
+on and the lead read them. P4 3 to 3.5; V6 held at 3.5.
+
+What it left: for Lars, whether a blow feels heavy, whether the ends read on a phone and whether the hurt is fair (#353); for nobody,
+a boss's touch meeting the shield 1 px later than an enemy's, the plough's cough and Loki's flash unseen on a page, Holmenkollen's count
+(#352).
+
 ## Order 98: room, and the raft
 
 Order 98, room, and the raft (`orders/98-room-and-the-raft.md`; branch `room`; built and reviewed on 15 December, PR #345; ADR 0080,

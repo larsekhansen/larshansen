@@ -3,6 +3,7 @@ import { ENEMY, INK, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { LOKI, LOKI_RING, LOKI_STEPS, LOKI_WAVE, jawsUp, lokiWave, type Loki } from "../game/loki";
 import { glowing, outlined, plain } from "./sprite";
+import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
 
 // Loki, drawn (order 29, ADR 0052): the trickster of the old stories as an 80s front man, nobody real. Way 3 (ADR 0045):
 // per-pixel frames with a ramp of tones a material and a lit side (the light from the top left), built from a small rig of
@@ -276,7 +277,9 @@ const THERMOS = ["iII", "IIi", "OOo", "OOo", "kkk", "OOo", "OOo", "ooo"];
  * His frame in a pose at a stage of losing the glamour: 0 all of it, 1 the hair gone, 2 the shades too, 3 plain. Under the
  * glamour the arms are the jacket's sleeves; plain, the sweater's.
  */
-function build(p: Pose, stage: number): Frame {
+/** His colours lit by a blow (order 99): each a third of the way to white, his own hues, the outline as it is. */
+const lit = (pal: Record<string, string>) => Object.fromEntries(Object.entries(pal).map(([k, c]) => [k, c === E.line || c === INK ? c : mix(c, WHITE, 0.35)]));
+function build(p: Pose, stage: number, flash = false): Frame {
   const g = new Grid(LOKI_FRAME.w, LOKI_FRAME.h);
   const glam = stage < 3;
   const sleeve = glam ? (["A", "A", "a"] as const) : (["w", "w", "v"] as const);
@@ -307,7 +310,8 @@ function build(p: Pose, stage: number): Frame {
   arm(p.front, front);
   if (p.holds === "mic") g.put(MIC, p.front.ha[0], p.front.ha[1] - 3);
   if (p.holds === "thermos") g.put(THERMOS, p.front.ha[0] + 1, p.front.ha[1] - 5);
-  return frame(`Loki, ${p.name}, ${["glammed", "the hair gone", "the shades gone", "plain"][stage]}`, stage < 3 ? GLAM : PLAIN, [g.rows()] as Piece);
+  const pal = stage < 3 ? GLAM : PLAIN;
+  return frame(`Loki, ${p.name}, ${["glammed", "the hair gone", "the shades gone", "plain"][stage]}${flash ? ", flashing" : ""}`, flash ? lit(pal) : pal, [g.rows()] as Piece);
 }
 
 // The poses, facing right: his middle at x 16, his feet on the bottom row (45), his scalp at row 12 (his box's top).
@@ -417,7 +421,43 @@ const POSES = {
       { hip: [12, HIP], knee: [12, 37], ankle: [12, 42] },
       { hip: [16, HIP], knee: [21, 35], ankle: [25, 37] }
     ]
-  } as Pose
+  } as Pose,
+  // Order 99 (G45): struck from above, squashed, his knees going and his arms flung out; then (after `reel`) two of staggering.
+  struck: {
+    name: "struck",
+    head: [11, 17],
+    torso: [11, 25],
+    back: { sh: [12, 27], el: [7, 24], ha: [5, 20] },
+    front: { sh: [18, 27], el: [23, 25], ha: [26, 21] },
+    legs: [
+      { hip: [13, 34], knee: [10, 38], ankle: [12, 42] },
+      { hip: [18, 34], knee: [22, 38], ankle: [20, 42] }
+    ]
+  } as Pose,
+  stagger: [
+    {
+      name: "staggering",
+      head: [9, 14],
+      torso: [9, 22],
+      back: { sh: [10, 24], el: [7, 29], ha: [6, 33] },
+      front: { sh: [17, 24], el: [21, 27], ha: [24, 25] },
+      legs: [
+        { hip: [12, HIP], knee: [11, 37], ankle: [10, 42] },
+        { hip: [16, HIP], knee: [18, 37], ankle: [17, 41] }
+      ]
+    },
+    {
+      name: "staggering, the other foot",
+      head: [11, 13],
+      torso: [10, 22],
+      back: { sh: [11, 24], el: [8, 27], ha: [7, 24] },
+      front: { sh: [18, 24], el: [20, 29], ha: [22, 32] },
+      legs: [
+        { hip: [13, HIP], knee: [13, 37], ankle: [14, 42] },
+        { hip: [17, HIP], knee: [20, 36], ankle: [22, 39] }
+      ]
+    }
+  ] as Pose[]
 };
 /** Plain: standing a little stooped with the thermos at his chest; shrugging, palms up; walking off with it. */
 const PLAIN_POSES = {
@@ -447,6 +487,12 @@ const PLAIN_POSES = {
     ],
     holds: "thermos"
   } as Pose,
+  // Order 99 (G45): his end as the encore's story ends, plain and quite content: he looks down at himself, the jacket gone; he shrugs;
+  // he unscrews his thermos and takes a sip; he nods to the crowd; then he walks off with it.
+  down: { name: "plain, looking down at himself", head: [13, 15], torso: [11, 22], back: { sh: [12, 24], el: [12, 28], ha: [12, 32] }, front: { sh: [19, 24], el: [20, 29], ha: [21, 31] }, legs: [{ hip: [14, HIP], knee: [14, 37], ankle: [14, 42] }, { hip: [17, HIP], knee: [17, 37], ankle: [17, 42] }], holds: "thermos" } as Pose,
+  lid: { name: "plain, the thermos's lid", head: [13, 14], torso: [11, 22], back: { sh: [12, 24], el: [16, 28], ha: [21, 23] }, front: { sh: [19, 24], el: [20, 29], ha: [21, 28] }, legs: [{ hip: [14, HIP], knee: [14, 37], ankle: [14, 42] }, { hip: [17, HIP], knee: [17, 37], ankle: [17, 42] }], holds: "thermos" } as Pose,
+  sip: { name: "plain, a sip", head: [12, 12], torso: [11, 22], back: { sh: [12, 24], el: [11, 28], ha: [11, 31] }, front: { sh: [19, 24], el: [22, 25], ha: [21, 22] }, legs: [{ hip: [14, HIP], knee: [14, 37], ankle: [14, 42] }, { hip: [17, HIP], knee: [17, 37], ankle: [17, 42] }], holds: "thermos" } as Pose,
+  nod: { name: "plain, a nod", head: [14, 15], torso: [11, 22], back: { sh: [12, 24], el: [11, 28], ha: [11, 31] }, front: { sh: [19, 24], el: [20, 29], ha: [22, 28] }, legs: [{ hip: [14, HIP], knee: [14, 37], ankle: [14, 42] }, { hip: [17, HIP], knee: [17, 37], ankle: [17, 42] }], holds: "thermos" } as Pose,
   walk: [0, 1, 2].map((k): Pose => {
     const s = strut(k);
     return { ...s, name: `plain, walking ${k + 1}`, head: [13, 13], torso: [11, 22], back: { sh: [12, 24], el: [12, 28], ha: [12 + [2, 0, -2][k], 31] }, front: { sh: [19, 24], el: [20, 29], ha: [22, 28] }, holds: "thermos" };
@@ -463,13 +509,25 @@ const STAGES = [0, 1, 2, 3].map((st) => ({
   charge: build(POSES.charge, st),
   conjure: build(POSES.conjure, st),
   pose: POSES.pose.map((p) => build(p, st)),
-  reel: build(POSES.reel, st)
+  reel: build(POSES.reel, st),
+  // Order 99: the blow's frames, and the two it flashes in.
+  struck: build(POSES.struck, st),
+  stagger: POSES.stagger.map((p) => build(p, st)),
+  struckLit: build(POSES.struck, st, true),
+  reelLit: build(POSES.reel, st, true)
 }));
-const PLAINLY = { stand: PLAIN_POSES.stand.map((p) => build(p, 3)), shrug: build(PLAIN_POSES.shrug, 3), walk: PLAIN_POSES.walk.map((p) => build(p, 3)) };
+const PLAINLY = {
+  stand: PLAIN_POSES.stand.map((p) => build(p, 3)),
+  shrug: build(PLAIN_POSES.shrug, 3),
+  walk: PLAIN_POSES.walk.map((p) => build(p, 3)),
+  end: [PLAIN_POSES.down, PLAIN_POSES.stand[0], PLAIN_POSES.shrug, PLAIN_POSES.lid, PLAIN_POSES.sip, PLAIN_POSES.nod].map((p) => build(p, 3))
+};
+/** His end (order 99): the steps into `plain` each of `PLAINLY.end` begins, the plain phase's 150 as before. */
+const PLAIN99 = [0, 20, 40, 90, 105, 130];
 
 /** For the sheet and the tests: every frame he has, glammed at each stage and plain. */
 export function lokiFrames(): Frame[] {
-  return [...STAGES.flatMap((s) => [...s.stand, ...s.strut, s.club, s.slam, s.rev, s.charge, s.conjure, ...s.pose, s.reel]), ...PLAINLY.stand, PLAINLY.shrug, ...PLAINLY.walk];
+  return [...STAGES.flatMap((s) => [...s.stand, ...s.strut, s.club, s.slam, s.rev, s.charge, s.conjure, ...s.pose, s.reel, s.struck, ...s.stagger]), ...PLAINLY.stand, PLAINLY.shrug, ...PLAINLY.end.slice(3), PLAINLY.end[0], ...PLAINLY.walk];
 }
 
 /** The frame he is in now. */
@@ -495,9 +553,14 @@ export function lokiFrame(s: Loki, t: number): Frame {
       return st.conjure;
     case "pose":
       return st.pose[view.reduced ? 0 : Math.floor(age / 30) % 2];
-    case "reel":
-      return st.reel;
+    case "reel": {
+      // Order 99: struck, knocked back, staggering, then himself again until his next round (the rules' 80 steps, as before).
+      const fr = blowFrame(age);
+      if (!BLOW99.on) return st.reel;
+      return fr === "struck" ? (flashing(age) ? st.struckLit : st.struck) : fr === "recoil" ? (flashing(age) ? st.reelLit : st.reel) : fr === "stagger" ? st.stagger[view.reduced ? 0 : Math.floor(age / 8) % 2] : st.stand[0];
+    }
     case "plain":
+      if (BLOW99.on) return age >= 20 && age < 40 ? PLAINLY.stand[Math.floor(age / 10) % 2] : PLAINLY.end[stage(PLAIN99, age).k];
       return age > 40 && age < 110 ? PLAINLY.shrug : PLAINLY.stand[Math.floor(age / 40) % 2];
     case "leave":
     case "gone":
@@ -527,7 +590,8 @@ const NOW = ROLES.now;
 /** Loki's frame drawn with his feet on the floor at x, facing his way. */
 function body(s: Loki, t: number) {
   const f = lokiFrame(s, t);
-  const x = Math.round(s.x) - LOKI_FRAME.mid;
+  // (Order 99: knocked back from the blow and swinging back, 2 px, none with reduced motion.)
+  const x = Math.round(s.x) - LOKI_FRAME.mid - (s.phase === "reel" ? s.dir * knock(2, 16, t - s.since) : 0);
   const y = s.def.floor - LOKI_FRAME.h;
   paint(f, x, y, s.dir, LOKI_FRAME.w);
   const at = (dx: number) => (s.dir > 0 ? x + dx : x + LOKI_FRAME.w - dx);

@@ -1,5 +1,6 @@
+import { PLAYER } from "@larshansen/pixelkit/config";
 import type { Move } from "./game/bot";
-import { windingUp } from "./game/enemies";
+import { enemyBox, windingUp } from "./game/enemies";
 import type { Play, PlayIntent } from "./game/play";
 import type { Progress } from "./game/progress";
 import { ORDER } from "./levels/index";
@@ -13,6 +14,7 @@ import { readHarness as kitHarness, type Harness } from "@larshansen/pixelkit/ha
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { quality } from "./view";
 import { ON } from "./game/locks";
+import { HURT } from "./game/hurt";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 export { pretendSafe } from "@larshansen/pixelkit/safe";
 
@@ -25,6 +27,8 @@ export function readHarness(params: URLSearchParams): Harness | null {
   // takes it from `render/light.ts`, which comes as the page starts).
   const q = params.get("quality");
   if (q && /^[0-4]$/.test(q)) quality.rung = Number(q);
+  // Order 99 (ADR 0081): `&hurt=0`, his whole body hurts again, as before his hurt area.
+  if (params.get("hurt") === "0") HURT.side = HURT.top = 0;
   // Order 92's rules on the page, off one by one (`&arrive=0`, `&flight=0`, `&door=0`, `&lead=0`).
   for (const r of Object.keys(ON) as (keyof typeof ON)[]) if (params.get(r) === "0") ON[r] = false;
   const h = kitHarness(params);
@@ -346,10 +350,19 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
     const floor = (p.boss?.state as { def?: { floor?: number } } | undefined)?.def?.floor;
     const b = p.troll && p.def.trollRules ? p.def.trollRules.box(p.troll) : top ? { x: top.x - (top.w ?? 32) / 2, y: top.y, w: top.w ?? 32, h: Math.max(8, (floor ?? top.y + 32) - top.y) } : null;
     const u = view.k / view.dpr;
-    if (b) {
+    const outline = (r: { x: number; y: number; w: number; h: number }, c: string) => {
       const d = document.createElement("div");
-      d.style.cssText = `position:fixed;z-index:9;pointer-events:none;outline:2px solid #f0f;left:${(b.x - view.camXf) * u}px;top:${(b.y - view.camYf) * u}px;width:${b.w * u}px;height:${b.h * u}px`;
+      d.style.cssText = `position:fixed;z-index:9;pointer-events:none;outline:${u > 3 ? 2 : 1}px solid ${c};left:${(r.x - view.camXf) * u}px;top:${(r.y - view.camYf) * u}px;width:${r.w * u}px;height:${r.h * u}px`;
       document.body.append(d);
+    };
+    if (b) outline(b, "#f0f");
+    // Order 99: his body (his stomp and his ground, cyan) and his hurt area inside it (yellow); and every enemy's box (white).
+    const hb = p.body;
+    outline({ x: hb.x, y: hb.y, w: PLAYER.w, h: PLAYER.h }, "#0ff");
+    outline({ x: hb.x + HURT.side, y: hb.y + HURT.top, w: PLAYER.w - 2 * HURT.side, h: PLAYER.h - HURT.top }, "#ff0");
+    for (const e of p.enemies) {
+      const r = enemyBox(e, p.t);
+      if (r) outline(r, "#fff");
     }
   }
   // `?debug&fall=<steps>[&gold]` (order 25): the maze's feather floating down onto him, that many steps into its fall (of

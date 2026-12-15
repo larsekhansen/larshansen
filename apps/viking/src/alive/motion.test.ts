@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { ctx, target, view } from "@larshansen/pixelkit/paint";
-import { ENEMY, ROLES } from "@larshansen/pixelkit/palette";
+import { ENEMY, LAMP, ROLES } from "@larshansen/pixelkit/palette";
 import type { Enemy, Shot } from "../game/enemies";
 import type { Play } from "../game/play";
 import { noPage } from "../render/sprite";
 import { STRUCK_STEPS, shotsOf, struck } from "../render/dusk";
 import { DEATH, drawBreak, squashed, struckOf, type Broken, type Shape } from "./death";
-import { TURN, clock, noteTurns, parts } from "./parts";
+import { BLOW99, TURN, clock, noteTurns, parts } from "./parts";
+import { ENCORE } from "../levels/encore";
+import { SINK99 } from "../levels/gamlebyen";
+import type { Loki } from "../game/loki";
+import { WHITE } from "@larshansen/pixelkit/palette";
 import { createTroll, type Troll } from "../game/troll";
 import { createPlough, type Plough } from "../game/plough";
 import { NORDMARKA, TROLL_DEF } from "../levels/nordmarka";
@@ -58,6 +62,7 @@ const broken = (struck: Broken["struck"]): Broken => ({ glammed: BODY, natural: 
 
 afterEach(() => {
   view.reduced = false;
+  BLOW99.on = true;
 });
 
 describe("a stomp the kind's own (order 76)", () => {
@@ -245,7 +250,8 @@ describe("the serpent, hit and beaten (order 77)", () => {
     expect(look(s, 1).rims).toEqual([ROLES.calm]);
   });
 
-  test("beaten, it sinks as its words say: as it reeled on the step, lower and back after, gone in its dive's steps, foam until 60; gone in a step with reduced motion", () => {
+  test("beaten, it sinks as its words say: as it reeled on the step, lower and back after, gone in its dive's steps, foam until 60; gone in a step with reduced motion (order 99: with `?debug&blow=0`)", () => {
+    BLOW99.on = false;
     const reel = look(serpent({ phase: "reel", since: 0 }), 40);
     const sunk = (age: number) => look(serpent({ phase: "beaten", since: 1000 }), 1000 + age);
     expect(keys(sunk(0))).toBe(keys(reel));
@@ -293,3 +299,78 @@ describe("the salmon's stomp (order 77)", () => {
   });
 });
 
+
+describe("the blow that lands (order 99)", () => {
+  const at = (t: number) => ({ t, sky: { phase: "day" }, him: { x: 0, y: 0 } }) as unknown as View;
+  const keys = (d: { rects: Rect[] }) => d.rects.map((r) => `${r.x},${r.y},${r.w},${r.h},${r.c}`).sort().join(";");
+  type Boss = { name: string; make: (o: object) => unknown; draw: (b: unknown, v: View) => void; blow: object };
+  const BOSSES: Boss[] = [
+    { name: "the troll", make: (o) => Object.assign(createTroll(TROLL_DEF), { x: 3400, dir: -1 }, o), draw: (b, v) => NORDMARKA.art.troll!(b as Troll, v), blow: { phase: "hit", hits: 1 } },
+    { name: "the plough", make: (o) => Object.assign(createPlough(PLOUGH_DEF), { x: 3000, dir: -1 }, o), draw: (b, v) => NABOLAGET.art.boss!(b, v), blow: { phase: "hit", hits: 1 } },
+    { name: "the serpent", make: (o) => Object.assign(GAMLEBYEN.boss!.create() as Serpent, { dir: -1 }, o), draw: (b, v) => GAMLEBYEN.art.boss!(b, v), blow: { phase: "reel", hits: 1 } },
+    { name: "Loki", make: (o) => Object.assign(ENCORE.boss!.create() as Loki, { dir: -1 }, o), draw: (b, v) => ENCORE.art.boss!(b, v), blow: { phase: "reel", hits: 1 } }
+  ];
+  /** It `age` steps into a phase begun at step 1000. */
+  const look = (b: Boss, o: object, age: number) => drawn(() => b.draw(b.make({ since: 1000, ...o }), at(1000 + age)));
+  const distinct = (b: Boss, o: object, ages: number[]) => new Set(ages.map((a) => keys(look(b, o, a)))).size;
+  const whites = (d: { rects: Rect[] }) => d.rects.filter((r) => r.c === WHITE).length;
+
+  for (const b of BOSSES) {
+    test(`${b.name}: a hit reaction of its own (struck, recoil, stagger, then itself), its flash no white; the switch off, as before`, () => {
+      expect(distinct(b, b.blow, [0, 4, 12, 45])).toBeGreaterThanOrEqual(3);
+      expect(whites(look(b, b.blow, 0))).toBeLessThanOrEqual(whites(look(b, b.blow, 45)));
+      // Itself again after the beat (Loki once the piece of his glamour that flew off has gone).
+      const [p, q] = b.name === "Loki" ? [72, 79] : b.name === "the troll" ? [45, 70] : [45, 49];
+      expect(keys(look(b, b.blow, p))).toBe(keys(look(b, b.blow, q)));
+    });
+    test(`${b.name}: with motion its body swings over the recoil's steps; with reduced motion it holds still and keeps its flash`, () => {
+      expect(distinct(b, b.blow, [4, 5, 6, 7])).toBeGreaterThan(1);
+      view.reduced = true;
+      expect(distinct(b, b.blow, [4, 5, 6, 7])).toBe(1);
+      expect(keys(look(b, b.blow, 0))).not.toBe(keys(look(b, b.blow, 4)));
+    });
+  }
+
+  test("outside a blow and an end, each boss is drawn as order 98 drew it (its fight's other phases, the switch on and off)", () => {
+    const PHASES: Record<string, string[]> = {
+      "the troll": ["asleep", "waking", "walk", "windup", "stuck", "retreat"],
+      "the plough": ["parked", "waking", "drive", "windup", "charge", "stuck", "turn", "retreat", "rest"],
+      "the serpent": ["asleep", "ring", "rise", "rear", "spit", "watch", "duck", "dazed", "lash", "dive", "rest"],
+      Loki: ["asleep", "waking", "strut", "club", "slam", "rev", "charge", "ring", "bite", "pose", "leave"]
+    };
+    for (const b of BOSSES)
+      for (const phase of PHASES[b.name])
+        for (const age of [0, 7, 30, 61]) {
+          BLOW99.on = true;
+          const on = keys(look(b, { phase, hits: 1 }, age));
+          BLOW99.on = false;
+          expect([b.name, phase, age, on]).toEqual([b.name, phase, age, keys(look(b, { phase, hits: 1 }, age))]);
+        }
+    BLOW99.on = true;
+  });
+
+  test("the plough in its fight has its lights as order 98 drew them: its stripe, its stage lights, its headlights, its beacons on their beat", () => {
+    const plough = BOSSES[1];
+    for (const phase of ["drive", "windup", "stuck", "retreat"]) {
+      const frames = [0, 6, 12, 18, 24, 30].map((a) => look(plough, { phase, hits: 1 }, a).rects);
+      const has = (c: string) => frames.some((rs) => rs.some((r) => r.c === c));
+      for (const c of [ENEMY.hotPink, ENEMY.lime, ENEMY.magenta, LAMP]) expect([phase, c, has(c)]).toEqual([phase, c, true]);
+      expect([phase, has(WINTER.beacon) || has(ROLES.now)]).toEqual([phase, true]);
+    }
+  });
+
+  test("each boss's end: six or more frames of its own, then it settles as it always ended", () => {
+    const [troll, plough, serpent, loki] = BOSSES;
+    expect(distinct(troll, { phase: "hit", hits: 3 }, [0, 6, 12, 20, 30, 42, 52, 60, 66, 76])).toBeGreaterThanOrEqual(6);
+    expect(keys(look(troll, { phase: "stone", hits: 3 }, 0))).toBe(keys(look(troll, { phase: "stone", hits: 3 }, 400)));
+    expect(distinct(plough, { phase: "beaten", hits: 3 }, [0, 8, 14, 20, 30, 38, 48, 60, 68, 74])).toBeGreaterThanOrEqual(6);
+    expect(keys(look(plough, { phase: "beaten", hits: 3 }, 74))).toBe(keys(look(plough, { phase: "beaten", hits: 3 }, 400)));
+    expect(distinct(serpent, { phase: "beaten", hits: 3 }, Object.values(SINK99).map((a) => a + 1))).toBeGreaterThanOrEqual(6);
+    expect(look(serpent, { phase: "beaten", hits: 3 }, SINK99.still).rects).toEqual([]);
+    expect(distinct(loki, { phase: "plain", hits: 3 }, [0, 20, 40, 90, 105, 130])).toBeGreaterThanOrEqual(6);
+    // The switch off: the troll all stone on its last blow's first step, the plough dark at once, as order 98 left them.
+    BLOW99.on = false;
+    expect(keys(look(troll, { phase: "hit", hits: 3 }, 1))).toBe(keys(look(troll, { phase: "hit", hits: 3 }, 66)));
+    expect(keys(look(plough, { phase: "beaten", hits: 3 }, 0))).toBe(keys(look(plough, { phase: "beaten", hits: 3 }, 400)));
+  });
+});

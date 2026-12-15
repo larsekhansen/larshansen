@@ -982,6 +982,7 @@ describe("Bygdøy, the first of line 2", () => {
       }
       if (hurt) shielded++;
     }
+    // (Order 99, ADR 0081: his hurt area, 1 px inside his body's front, still meets every stone. At 2 px one moment in a hundred went by.)
     expect(careless).toBe(100);
     expect(shielded).toBe(0);
     // In the passage he cannot jump: the loft's floor is a row over his head.

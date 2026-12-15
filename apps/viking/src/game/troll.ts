@@ -1,5 +1,6 @@
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Body } from "@larshansen/pixelkit/physics";
+import { hurtOver } from "./hurt";
 import type { TrollRules } from "../levels/types";
 
 // The troll of Nordmarka: the boss at the end of level 7, as a small pure rule over the step count.
@@ -224,7 +225,8 @@ export function stepTroll(t: Troll, step: number, him: Body): TrollEvent {
  */
 export function trollHurts(t: Troll, step: number, him: Body): { fromX: number; from?: "above" | "below" } | null {
   if (t.phase === "stone") return null;
-  const over = (r: { x: number; y: number; w: number; h: number }) => him.x < r.x + r.w && him.x + PLAYER.w > r.x && him.y < r.y + r.h && him.y + PLAYER.h > r.y;
+  // (Order 99: what hurts him reaches his hurt area, `game/hurt.ts`.)
+  const over = (r: { x: number; y: number; w: number; h: number }) => hurtOver(him, r);
   const busy = t.phase === "asleep" || t.phase === "stuck" || t.phase === "hit" || t.phase === "retreat";
   if (!busy && over(trollBox(t))) return { fromX: t.x };
   // The club comes down from above, the wave along the ground: a shield held up in front stops neither.

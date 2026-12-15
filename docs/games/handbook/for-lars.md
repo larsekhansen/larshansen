@@ -669,6 +669,57 @@ https://larshansen.dev/viking/?debug&told&level=langkaia
    of "Feel", in one row. Is that the right place?
 https://larshansen.dev/viking/?debug&told#kart
 
+## The blow that lands (99)
+
+A blow on a boss now lands on its body: it
+recoils, flashes in its own colours and
+reels a moment before it comes again; and
+each goes in a sequence of its own when it
+is beaten. And you are hurt only when what
+hurts reaches inside your outline: 1 pixel
+in at each side and 2 under the top of your
+helmet (ADR 0081). Nobody has seen either
+move. Each pair: new, then as it was
+(&blow=0 the bosses, &hurt=0 the hurt).
+
+1. The troll: shine on it in the dawn. It
+   throws its arm over its eyes and reels.
+   The last time it turns to stone limb by
+   limb, arm still up. Heavy enough?
+https://larshansen.dev/viking/?debug&told&level=nordmarka&x=3000#nordmarka
+https://larshansen.dev/viking/?debug&told&level=nordmarka&x=3000&blow=0#nordmarka
+2. The plough: land on its cab. It sinks on
+   its springs, its beacons flare, it coughs.
+   Beaten, it stalls, drops its blade and its
+   lights go out one by one.
+https://larshansen.dev/viking/?debug&told&level=nabolaget&x=2600#nabolaget
+https://larshansen.dev/viking/?debug&told&level=nabolaget&x=2600&blow=0#nabolaget
+3. The serpent: stomp its dazed head. It is
+   driven down and bounces; beaten, it hisses
+   once, slides back and sinks.
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=3500#gamlebyen
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=3500&blow=0#gamlebyen
+4. Loki: stomp him as he poses. He is
+   squashed, knocked back and staggers.
+   Plain at the end, he sips his thermos and
+   nods to the crowd before he walks off.
+https://larshansen.dev/viking/?debug&told&level=encore#encore
+https://larshansen.dev/viking/?debug&told&level=encore&blow=0#encore
+5. The hurt: walk into the pigeons. An edge
+   that only brushes you is free now; their
+   middle still hurts. Fair, or too kind?
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=600#langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=600&hurt=0#langkaia
+6. To see the boxes: your body (cyan), what
+   hurts you inside it (yellow), the pigeon's
+   (white).
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=760&steps=1&box#langkaia
+
+The strips, before and after, at four times
+and at the phone's size, are on the Pi in
+~/.cache/claude-scratch-larshansen/o99/shots/
+(look/ has the five to see first).
+
 ## The page
 
 One page, for the game in your hand. Open

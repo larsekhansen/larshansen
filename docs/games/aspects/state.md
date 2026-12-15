@@ -20,21 +20,21 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 12 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
 | 13 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 14 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 15 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 16 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 17 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 18 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 19 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 20 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 21 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 22 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 23 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 24 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 25 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 26 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 27 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 28 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 29 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
+| 15 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 16 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 17 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 18 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 19 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 20 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 21 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 22 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 23 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 24 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 25 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 26 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 27 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 28 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
+| 29 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
 | 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 32 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
@@ -132,7 +132,9 @@ Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person,
 - **G08** (P3.4; impact 1, effort S): The dash cannot chain into a jump and swallows a jump pressed during it. **Done by order 78** (a jump pressed in a dash is kept and made when it ends, or cancels its last 3 steps: `KEEP`, `DASH_CANCEL` in `play.ts`; #178 closed); marked by the lead after order 89.
 - **G09** (P3; impact 3, effort S): Neither body has been tuned by a person; the default changed without a side-by-side play.
 
-## P4 Combat, enemies & bosses: 3 of 5 (target 4, weight 2, confidence medium)
+## P4 Combat, enemies & bosses: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 99 (the lead, 15 December 2026): 3 to 3.5.** Since order 99 (ADR 0081): his hurt area is his body less 1 px each side and 2 at the top (8 x 12 inside 10 x 14), so P4.2-1 is met; his stomp, his ground and the shield's answer to an enemy are still his body, and Vigelandsparken's statues his whole body. Counted over 6,120 scripted runs against order 98's: about a tenth fewer hits a run with each body, clears held; only Holmenkollen, the level that hurt least, falls by more than a third. The order's 6 x 11 was measured too and was too kind (more than a third fewer hits at seven levels and bodies). Each boss now answers a blow (struck, a flash in its own colours, a shake, a stagger) and has an end of its own. Not 4: the stomp is still the only verb, the tells are uniform, a boss's touch meets the shield 1 px later than an enemy's, and nobody has judged the fights fair on a phone.
 
 **Moved after order 83 (the lead, 13 December 2026): 2.5 to 3.** Since order 83, with order 80's boss layers, G57's three parts are closed: each boss's first waking in a visit is a held second (the sound falls to silence, the headliner's chord, its name on a plate, the camera on its arena), then its music. Kept quick to retry: after a lost life no plate and no hold. Confidence stays low: spectacle is a person's word, and one attack and uniform tells still hold the rest of P4 down.
 
@@ -483,6 +485,8 @@ Red team: uphold (2.5 to 2.5). Four layers with aerial fade are visible (Vigelan
 - **G43** (V5.5; impact 2, effort S): No vertical parallax on tall screens and climbing levels.
 
 ## V6 Animation & effects: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held after order 99 (the lead, 15 December 2026): 3.5.** Since order 99 (ADR 0081): G45 is closed. Each boss has a hit reaction of 4 stages (the troll 12 different drawings a hit, the plough 20, the serpent 12, Loki 56; before 1 or 2, or 8 with the plough's beacons) and an end of 6 to 11 frames (the troll to stone limb by limb, the plough's blade and lights, the serpent's hiss and sinking, Loki's thermos and nod); everything outside them is byte-identical to before. Held: of the three reasons for not 4 after order 94, one is gone; nobody has watched any of it at speed on a phone, and the classic body still runs on the kit's 4 frames with sliding feet.
 
 **Moved after order 94 (the lead, 15 December 2026): 3 to 3.5.** Since order 94 (ADR 0076): the snappy body runs on 8 frames of its own (contact, down, pass and up for each foot), advanced by the ground he covers, 2 px a frame on a 16 px stride, so a planted boot slides 0 px a step at his run (from 2.0 at the worst and 1.33 on average; held by `alive/him.test.ts`); the cape's tail and the pompom a frame behind the body's bob; a take-off pose on the step he already rises (nothing delays a press); a turn on the spot seen from the front for one step; the breath and the blink only after 30 steps standing and never with a threat within 48 px. Not 4: nobody has watched him run at speed on a phone; the bosses are unchanged (G45); the classic body keeps the kit's 4 frames and its feet still slide (1.45 px a step on average).
 

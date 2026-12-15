@@ -267,6 +267,11 @@ export interface Grounds<S = unknown> {
 export interface LevelRules {
   /** One step of an enemy the level has rules of its own for (by its look); true when it moved it. */
   enemy?(e: Enemy, p: Play): boolean;
+  /**
+   * An enemy of its own that hurts at his whole body, not his hurt area (order 99, ADR 0081): Vigelandsparken's statues, which turn to
+   * stone the step their body meets his (`watched`), so their touch is that step's or never.
+   */
+  whole?(e: Enemy): boolean;
   /** Ground of its own this step: a statue he looks at, turned to stone. */
   ground?(p: Play): Carrier[];
   /** Everywhere that ground can ever be in this level, as still ground: for the reach search. */
@@ -403,6 +408,8 @@ export interface LevelDef {
   cardLine?: { nb: (runes: number, left: number) => string; en: (runes: number, left: number) => string };
   /** What a padlocked door says (Quintle's kiosk), when not the front page's "coming soon". */
   soon?: Words;
+  /** Order 99 (ADR 0081): the colour its boss's burst flashes in when a blow lands, its own, not the enemies' white. */
+  bossFlash?: string;
   /** Things that hurt to touch: the third rail. */
   hazards?: Hazard[];
   /** How far either side of home the sheep graze, in tiles, when not four: on a knoll, they stand. */

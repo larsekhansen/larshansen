@@ -26,6 +26,7 @@ import { overTheDark } from "../alive/glamour";
 import { signBoards } from "../alive/invasion";
 import { answers, drawAnswers, plant, tufts } from "../alive/answers";
 import { turnedAgo } from "../alive/parts";
+import { BLOW99, blowFrame, flashing, knock } from "../alive/blow";
 import { skyBand } from "../alive/upright";
 import { quiet, step } from "../alive/ramp";
 
@@ -727,6 +728,8 @@ const MOSS = [mix(FOREST.moss, INK, 0.25), FOREST.moss, FOREST.mossLight];
 const CLUB = [mix(FOREST.club, INK, 0.3), FOREST.club, mix(FOREST.club, WHITE, 0.18)];
 /** The young spruce on its back (order 48): the forest's needles. */
 const SPRUCE = [FOREST.needlesDark, FOREST.needles, FOREST.needlesLight];
+/** The dawn's flash on what it turns (order 99): the stone's own lightest tones and the dawn's pale, never the enemies' white. */
+const DAWN_FLASH = [FOREST.stone, FOREST.stoneLight, mix(FOREST.stoneLight, FOREST.dawnPale, 0.4), mix(FOREST.stoneLight, FOREST.dawnPale, 0.75), FOREST.dawnPale];
 /**
  * Its glam (order 27, ADR 0050), as big as it is: its moss gone magenta and grown into a mullet down its back, and a spiked
  * wristband on its club arm. It is gone as the dawn turns it (stone takes the hair as moss again) and at the end.
@@ -761,6 +764,25 @@ function trollTurn(t: Troll, step: number) {
   return k ? { body: k[0] * t.dir, upper: k[1] * t.dir } : { body: t.dir, upper: t.dir };
 }
 /**
+ * The dawn's blow (order 99, G45, ADR 0081). The light lands on it from his lamp and it reels back from it: its head and shoulders thrown
+ * back (`ux`, 3 px at the blow, swinging back and settling at half the speed of order 94's shake, for its weight; none with reduced motion),
+ * its forearm over its eyes and its club dangling from that hand, the third the dawn has just turned flashing in the dawn's own pale (not
+ * the enemies' white); then a beat of it swaying, the arm coming down, and itself again before it backs off (the rules' 80 steps of `hit`,
+ * as before). At the last of the dawn it does not sway: it freezes as it was struck, leaning back from the sun with its arm over its eyes,
+ * and turns to stone limb by limb (`TROLL_STONE`, the steps into its last `hit` each part goes), each part flashing pale as it turns, a
+ * crack running down it last; and it stays so, stone. `?debug&blow=0`: as order 98 left it.
+ */
+const TROLL_STONE: Record<string, number> = { club: 0, legs: 0, tail: 6, belly: 12, arm: 20, back: 30, head: 42, hair: 52, nose: 60, eyes: 66, crack: 70 };
+/** How it stands this step after the dawn's blow: its head and shoulders' offset, its arm over its eyes, frozen at the last of the dawn. */
+function trollBlow(t: Troll, step: number) {
+  const age = step - t.since;
+  const last = BLOW99.on && t.hits >= t.def.dawn.length && (t.phase === "hit" || t.phase === "stone");
+  const fr = t.phase === "hit" ? blowFrame(age) : null;
+  const away = -t.dir;
+  const ux = last ? away * 2 : fr ? away * knock(3, 32, age, 2) : 0;
+  return { age, last, ux, shield: last || (fr !== null && (fr !== "stagger" || age < 28)) };
+}
+/**
  * A run of its own frame, from `cx` forward, `w` wide, on the screen for a half turned `s` (its facing times how far round it is): its
  * middle moved toward the troll's middle as far as it is round, and the run narrowed by half that (a round thing seen from nearer the
  * front is about as wide). All the way round (1 or -1) it is the run as it always was.
@@ -776,14 +798,19 @@ function runAt(x: number, s: number, cx: number, w: number): [number, number] {
 function trollEyes(t: Troll, step: number) {
   const { hx, hy } = trollHead(t, step);
   const s = trollTurn(t, step).upper;
-  const x = Math.round(t.x);
+  const x = Math.round(t.x) + trollBlow(t, step).ux;
   return { y: TROLL_DEF.floor - hy - 5, a: runAt(x, s, hx - 1, 2), b: runAt(x, s, hx + 2, 1) };
 }
 
 function trollBody(t: Troll, v: View) {
   const step = v.t;
   const fl = TROLL_DEF.floor;
-  const x = Math.round(t.x);
+  const x0 = Math.round(t.x);
+  /** Its middle for the part being drawn (order 99: its head and shoulders thrown back from the dawn's blow, its belly half as far). */
+  let x = x0;
+  const blow = trollBlow(t, step);
+  /** The part being drawn (order 99: at the last of the dawn each turns to stone at its own step, `TROLL_STONE`). */
+  let part = "";
   const age = step - t.since;
   /** The half being drawn: its facing times how far round it is (order 77: they differ for the two steps of a turn). */
   let f: number = t.dir;
@@ -835,10 +862,27 @@ function trollBody(t: Troll, v: View) {
     R(x + 6 + shake, fl - 9, 3, 2, FOREST.lichen);
     return;
   }
-  const stoneBelow = t.phase === "stone" ? -Infinity : t.hits === 0 ? Infinity : fl - Math.round((TROLL.h * t.hits) / 3);
-  const flash = t.phase === "hit" && !view.reduced && Math.floor(age / 4) % 2 === 0;
-  /** The ramp a part is drawn in at a row: its own, or stone where the dawn has turned it. */
-  const rampAt = (y: number, ramp: readonly string[]) => (y < stoneBelow ? ramp : ramp === HIDE ? STONE_TONES : ramp === HAIR || ramp === GLAM_HAIR ? MOSS : ramp === NOSE || ramp === BAND ? STONE_TONES : ramp);
+  const thirds = (n: number) => (n <= 0 ? Infinity : fl - Math.round((TROLL.h * n) / 3));
+  const stoneBelow = t.phase === "stone" && !blow.last ? -Infinity : thirds(blow.last ? t.hits - 1 : t.hits);
+  const flash = !BLOW99.on && t.phase === "hit" && !view.reduced && Math.floor(age / 4) % 2 === 0;
+  /** Order 99: turned to stone at the last of the dawn by now (`TROLL_STONE`), and in the four steps it flashes pale as it turns. */
+  const turned = (q: string) => blow.last && (t.phase === "stone" || age >= (TROLL_STONE[q] ?? Infinity));
+  const turning = (q: string) => blow.last && t.phase === "hit" && age >= (TROLL_STONE[q] ?? Infinity) && age < (TROLL_STONE[q] ?? 0) + 4;
+  /** The band the dawn has just turned (order 99), flashing pale on the blow's steps: between its stone line before and now. */
+  const fresh = (y: number) => !blow.last && t.phase === "hit" && flashing(age) && y >= stoneBelow && y < thirds(t.hits - 1);
+  /** The ramp a part is drawn in at a row: its own, or stone where the dawn has turned it (order 99: flashing pale as it turns). */
+  const rampAt = (y: number, ramp: readonly string[]) =>
+    ramp !== SPRUCE && ramp.length > 2 && (turning(part) || fresh(y))
+      ? DAWN_FLASH
+      : y < stoneBelow && !turned(part)
+        ? ramp
+        : ramp === HIDE
+          ? STONE_TONES
+          : ramp === HAIR || ramp === GLAM_HAIR
+            ? MOSS
+            : ramp === NOSE || ramp === BAND
+              ? STONE_TONES
+              : ramp;
   const baseAt = (y: number, ramp: readonly string[], base: number) => (y < stoneBelow || ramp === HIDE ? base : ramp === NOSE ? 3 : base);
   /** A pixel run of its own frame (`cx` forward, `w` wide) at screen row y, for the half being drawn. */
   const run = (cx: number, y: number, w: number, h: number, c: string) => {
@@ -869,20 +913,28 @@ function trollBody(t: Troll, v: View) {
   const stride = walking ? [1, 0, -1, 0][((Math.floor((t.dir > 0 ? t.x : -t.x) / 4) % 4) + 4) % 4] : 0;
   // The tail, behind, with its tuft.
   f = turn.body;
+  part = "tail";
   for (let k = 0; k < 8; k++) box(-14 - k, 12 - Math.floor(k * 0.8), 1, 1, HIDE, 1);
   blob(-22, 4, 2, 2, HAIR, 1);
   // Legs and feet.
+  part = "legs";
   box(-9 + stride, 0, 8, 3, HIDE, 1);
   box(2 - stride, 0, 8, 3, HIDE, 1);
   box(-8 + stride, 3, 6, 7, HIDE, 2);
   box(3 - stride, 3, 6, 7, HIDE, 2);
   // The body: a hunched back, a round belly (shaded under), the lit shoulder.
   f = turn.upper;
+  part = "back";
+  x = x0 + blow.ux;
   blob(-5, 25 - bend + lift, 9, 7, HIDE, 1);
   f = turn.body;
+  part = "belly";
+  x = x0 + Math.round(blow.ux / 2);
   blob(0, 18 - bend / 2 + lift, 13, 11, HIDE, 2);
   blob(4, 16 - bend / 2 + lift, 7, 7, HIDE, 3);
   f = turn.upper;
+  part = "back";
+  x = x0 + blow.ux;
   blob(-6, 26 - bend + lift, 7, 5, HIDE, 2);
   // Older than the town (order 48; ADR 0058: stone and moss): a stone grown into the hump of its back with lichen on it, and a
   // young spruce rooted in the moss of its shoulders, as the old trolls of the stories carry the forest on them. Stone at the end
@@ -894,19 +946,22 @@ function trollBody(t: Troll, v: View) {
   box(sx, sy, 1, 3, [FOREST.trunkDark, FOREST.trunk], 1);
   for (const [dx, dy, w] of [[-2, 2, 5], [-1, 4, 3], [-2, 5, 5], [-1, 7, 3], [0, 8, 1]] as const) box(sx + dx, sy + dy, w, 1, SPRUCE, 1);
   // The head, forward and low; its ear, nose, mouth and hair; an eye under the brow.
+  part = "head";
   blob(hx, hy, 7, 6, HIDE, 2);
   blob(hx - 6, hy + 1, 2, 3, HIDE, 1);
+  part = "nose";
   blob(hx + 7, hy - 1, 4, 4, NOSE, 1);
   box(hx + 9, hy - 3, 2, 1, NOSE, 0);
   box(hx + 1, hy - 5, 6, 1, [INK], 0);
   box(hx + 4, hy - 5, 1, 2, [FOREST.dawnPale], 0);
-  if (t.phase !== "stone" && fl - hy - 5 < stoneBelow) {
+  if (t.phase !== "stone" && fl - hy - 5 < stoneBelow && !blow.shield) {
     const eye = trollEyes(t, step);
     R(eye.a[0], eye.y, eye.a[1], 1, INK);
     R(eye.b[0], eye.y, eye.b[1], 1, INK);
   }
   // Its hair: under the glamour magenta, and long down its back in a mullet (order 27); stone at the end.
   const hair = t.phase === "stone" ? HAIR : GLAM_HAIR;
+  part = "hair";
   for (const [dx, dy, w] of [[-5, 6, 4], [-2, 7, 5], [3, 6, 3], [-8, 3, 3]] as const) box(hx + dx, hy + dy, w, 2, hair, 1);
   if (hair === GLAM_HAIR) {
     box(hx - 10, hy - 4, 3, 8, hair, 1);
@@ -918,9 +973,31 @@ function trollBody(t: Troll, v: View) {
   const wristband = (cx: number, cy: number) => {
     if (t.phase === "stone") return;
     box(cx, cy, 4, 2, BAND, 1);
-    for (const [sx, sy] of [[-1, 0], [4, 0], [-1, 1], [4, 1]] as const) if (fl - cy - sy - 1 < stoneBelow) run(cx + sx, fl - cy - sy - 1, 1, 1, ENEMY.pale);
+    for (const [sx, sy] of [[-1, 0], [4, 0], [-1, 1], [4, 1]] as const) if (fl - cy - sy - 1 < stoneBelow && !turned("arm")) run(cx + sx, fl - cy - sy - 1, 1, 1, ENEMY.pale);
   };
-  // The arm and the club: hanging, raised (the telegraph), or stuck in the ground.
+  /** The club in its hand, its head at the foot (own frame `cx` forward, from screen row `y0` down 16): stone with the last of the dawn. */
+  const clubAt = (cx: number, y0: number) => {
+    // At the last of the dawn it turns to stone with it, its tones for the stone's (order 95, #162: it went in the step the troll was stone).
+    const stone = t.phase === "stone" || (t.phase === "hit" && t.hits >= t.def.dawn.length);
+    const [mid, lit, shade, head] = stone ? [STONE_TONES[2], STONE_TONES[3], STONE_TONES[1], STONE_TONES[1]] : [FOREST.club, CLUB[2], CLUB[0], mix(FOREST.club, INK, 0.2)];
+    // Lit down its left on the screen and shaded down its right, whichever way it faces.
+    const [cl, cn] = runAt(x, f, cx, 4);
+    for (let k = 0; k < 16; k++) {
+      R(cl, y0 + k, cn, 1, mid);
+      R(cl, y0 + k, 1, 1, lit);
+      R(cl + cn - 1, y0 + k, 1, 1, shade);
+    }
+    run(cx - 1, y0 + 10, 6, 4, head);
+    run(cx - 1, y0 + 10, 6, 1, mid);
+  };
+  // The arm and the club: hanging, raised (the telegraph), or stuck in the ground; or (order 99) its forearm over its eyes from the dawn.
+  part = "arm";
+  if (blow.shield) {
+    // Its far arm thrown up, the forearm over its eyes, the hand past its brow; its club stays in the near hand.
+    box(1, 21, 4, 13, HIDE, 1);
+    box(hx - 4, hy + 3, 12, 3, HIDE, 3);
+    blob(hx + 8, hy + 4, 2, 2, HIDE, 2);
+  }
   if (t.phase === "windup") {
     const raise = Math.min(1, age / 14);
     box(6, 22, 4, 6 + Math.round(12 * raise), HIDE, 2);
@@ -941,27 +1018,18 @@ function trollBody(t: Troll, v: View) {
     box(9, 8, 4, 16 - stride, HIDE, 2);
     blob(11, 7 + stride, 2, 2, HIDE, 1);
     wristband(9, 10);
-    // The club in its hand: at the last of the dawn it turns to stone with it, its tones for the stone's (order 95, #162: it went in the
-    // step the troll was stone), and stays in its hand.
-    const stone = t.phase === "stone" || (t.phase === "hit" && t.hits >= t.def.dawn.length);
-    const [mid, lit, shade, head] = stone ? [STONE_TONES[2], STONE_TONES[3], STONE_TONES[1], STONE_TONES[1]] : [FOREST.club, CLUB[2], CLUB[0], mix(FOREST.club, INK, 0.2)];
-    // Lit down its left on the screen and shaded down its right, whichever way it faces.
-    const [cl, cn] = runAt(x, f, 11, 4);
-    for (let k = 0; k < 16; k++) {
-      const y = fl - 12 + k - stride;
-      R(cl, y, cn, 1, mid);
-      R(cl, y, 1, 1, lit);
-      R(cl + cn - 1, y, 1, 1, shade);
-    }
-    run(10, fl - 2 - stride, 6, 4, head);
-    run(10, fl - 2 - stride, 6, 1, mid);
+    // The club in its hand, and it stays in its hand.
+    part = "club";
+    clubAt(11, fl - 12 - stride);
   }
   if (t.phase === "stone") {
     // All stone: moss on its back and head, a crack down it.
     blob(-6, 30, 5, 2, MOSS, 1);
     blob(hx - 1, hy + 6, 4, 1, MOSS, 1);
-    for (let k = 0; k < 14; k++) R(x - 2 + (k % 3), fl - 30 + k, 1, 1, FOREST.stoneDark);
   }
+  // The crack (order 99: at the last of the dawn it runs down it from its shoulders, the last of its turning).
+  const crack = t.phase === "stone" ? 14 : turned("crack") && t.phase === "hit" ? Math.min(14, 2 + (age - TROLL_STONE.crack) * 2) : 0;
+  for (let k = 0; k < crack; k++) R(x - 2 + (k % 3), fl - 30 + k, 1, 1, FOREST.stoneDark);
   // In the light of the dawn, a white flash where it hits.
   if (flash) plain(() => [0, 1, 2, 3, 4, 5].forEach((k) => R(x - 14 + k * 5, fl - 20 - ((k * 7) % 16), 2, 2, WHITE)));
 }
@@ -988,7 +1056,7 @@ function overDark(v: View) {
   const t = v.troll;
   // Its lit side, faint over the dark (order 25), as it was drawn this frame.
   if (t) for (let i = 0; i < trollLitN; i++) R(TROLL_LIT[i].x, TROLL_LIT[i].y, TROLL_LIT[i].w, 1, TROLL_LIT[i].c);
-  if (t && t.phase !== "asleep" && t.phase !== "stone") {
+  if (t && t.phase !== "asleep" && t.phase !== "stone" && !trollBlow(t, v.t).shield) {
     // Where its head is as its body is drawn (order 24): its eyes go with its walking bob and its heave.
     // (Order 77: and with its head as it comes round in a turn.)
     const eye = trollEyes(t, v.t);
@@ -1085,6 +1153,8 @@ export const NORDMARKA: LevelDef = {
     stone: { nb: "Trollet er stein. Sola er oppe.", en: "The troll is stone. The sun is up." }
   },
   trollRules: TROLL_RULES,
+  // Order 99: its burst when the dawn lands, in the dawn's pale.
+  bossFlash: FOREST.dawnPale,
   dark,
   flourish: FLOURISH,
   floor: () => (G + 4) * TILE,

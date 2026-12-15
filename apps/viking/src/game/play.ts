@@ -2,6 +2,7 @@ import { carriersNear, type CarrierDef } from "@larshansen/pixelkit/carrier";
 import { fellOut, respawnAt, touchFlags, type Checkpoints, type Flag } from "@larshansen/pixelkit/checkpoint";
 import { PLAYER, STEP_MS, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { hazardTouched } from "@larshansen/pixelkit/hazard";
+import { HURT, hurtOver } from "./hurt";
 import { LOAD_STEPS, cannon, drum, fire, launcherHit, type Launcher } from "@larshansen/pixelkit/launcher";
 import { bounce, createBody, dashStep, feelOf, launch, placeBody, stepBody, type Body, type Carrier, type Intent, type StepResult, type World } from "@larshansen/pixelkit/physics";
 import { timedCarriers, timedPhase } from "@larshansen/pixelkit/timed";
@@ -505,7 +506,8 @@ function meetEnemies(p: Play, ev: Events, intent: PlayIntent, prevBottom: number
       ev.blocked = true;
       continue;
     }
-    // Landing on a spiky thing hurts, and throws him up off it so he is not left standing on it.
+    // Landing on a spiky thing hurts, and throws him up off it so he is not left standing on it. (Order 99: if it reaches his hurt area.)
+    if (!p.def.rules?.whole?.(e) && !hurtOver(b, box)) continue;
     hit(p, ev, e.x);
     if (fromAbove && !ev.lifeLost) launch(b, (b.x + PLAYER.w / 2 < e.x ? -1 : 1) * KNOCK.vx, -KNOCK.vy - 1);
     break;
@@ -522,7 +524,7 @@ function meetEnemies(p: Play, ev: Events, intent: PlayIntent, prevBottom: number
       ev.blocked = true;
       continue;
     }
-    if (overlaps(b, box)) {
+    if (hurtOver(b, box)) {
       p.shots.splice(k, 1);
       hit(p, ev, s.x - s.vx * 4);
     }
@@ -777,7 +779,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
   p.def.rules?.after?.(p);
   // The third rail, a spark: a heart, as an enemy's touch is. It throws him up clear of it, a tile
   // over its top, and back the way he came, so a rail at the bottom of a trench throws him out of it.
-  const zapped = hazardTouched(p.def.hazards, p.ducking ? { x: b.x, y: b.y + DUCK } : b, p.t);
+  const zapped = hazardTouched(p.def.hazards, p.ducking ? { x: b.x, y: b.y + DUCK } : b, p.t, HURT.side, HURT.top);
   if (zapped && p.t >= p.safeUntil && p.run.state !== "done") {
     ev.zap = true;
     if (!p.riding) b.y = Math.min(b.y, zapped.y - TILE - PLAYER.h);

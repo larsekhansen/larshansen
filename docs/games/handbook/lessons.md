@@ -1202,6 +1202,17 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   looked clear of the boards in every picture, while the model of the page's camera (`kart.test.ts`) put the stations' boards under
   it at 844 x 390 with a notch. `still()` frames the camera, then draws the frame that turns the pad on, so the pad's room is never in a
   stepped picture. *For where things stand on a phone, trust the model of the camera, or lay the page out again before the picture.*
+- **A smaller hurt area can make a threat harmless** (order 99): Vigelandsparken's statues turn to stone the step their body meets his
+  (`watched`), so with his hurt area inside his body (2 px at first, then 1) their touch never came; the suite's statue tests found it. They hurt at his
+  whole body again (`LevelRules.whole`). *Before shrinking what can be hit, find every rule that reads his body as its trigger.*
+- **An old drawing test holds the old drawing** (order 99): order 77's test that the serpent's first sinking frame is its reeling pose
+  failed when the sinking grew; the new sequence starts with that pose, and the old test runs with the switch off (`blow=0`). *Give a
+  new drawing a switch to the old one from the first line: old tests keep their meaning and Lars gets a pair to compare.*
+- **A "not yet" number must sit on the right side of every comparison** (order 99): the plough's steps into its end were Infinity
+  until it was beaten, read as "nothing of its end yet"; every `end < stage` then said its end had passed, and its stripe, stage lights,
+  headlights and beacons were off through its whole fight. The tests held the blow and the end, not the fight around them; the Bun
+  strips showed it. *When a drawing grows new stages, compare every other phase byte for byte with origin/main's (order 99's
+  `samephase.ts` in its scratch folder does it in a second).*
 
 ## What worked and should be kept
 

@@ -129,6 +129,14 @@ it is seen its stop's neon keeps its light after dark, with a glow of its first 
 - **A level** starts at `S` and ends at its rune: the clock stops, the rune flies to its slot in the header, and a card shows the time, the best, the skilling, the bracteate and what is new. It has one action, "Til kartet" / "To the map": any key newly pressed, a tap or a click takes him there, and after six seconds it goes by itself (a thin line fills under the button; not under reduced motion, where it waits). He arrives at the station he cleared, the next one open ahead of him. Playing a level again is what the map is for; R in a level still restarts it. The Game over card keeps "Try again" (ADR 0037).
 - **The header's runes** (order 18): a rune he has is a solid gold tile with the rune dark on it and a tick at its corner; one he has not is an empty slot, a faint dashed outline with the rune barely there; the level he is in is ringed. 27 x 33 on a desktop (21 x 30 with sixteen); on an upright phone the four links share one row, so the runes have a row of their own (30 x 34, sixteen 19 x 28) and the clock, hearts and the rest a row under them, all in view; with sixteen below 1400 px the best time is left to the card. The line map's rune stones speak the same language: gold with a tick once cleared, an empty dashed slot until then, both readable after dark. Since order 41 the bar's other marks are the game's own pixels too: three waffle hearts with an edge in the crust's shade (a heart lost is that edge alone, hollow, where it was the whole heart faint), the helmet for the lives, the skilling's face beside the count and the bracteate beside the gold; and on the map a station that is shut has a padlock on its mark (it was a greyer mark only), the boards under the stations hang in up to three rows so none meets another, and a line's added-up time hangs under them.
 - **Hearts and lives**: three hearts; an enemy's touch, something thrown, or a fall into water or a pit takes one, knocks him back and leaves him blinking and safe for a second and a half (a pale figure every other twelfth of a second, which reads after dark as well; with reduced motion a still pale outline instead). A fall while he still blinks from a hit puts him back but takes no second heart (ADR 0018). Falls put him back at the last flag or bench (or the last firm ground where there is none yet). No hearts left: a life goes and he starts at the last flag or bench with full hearts. No lives left: a plain Game over card, and the level starts over with three lives; nothing cleared or found is lost. In a boss's fight (the boss awake) Game over goes on instead from the bench before it, with three lives and the boss whole and asleep again; the card says so (ADR 0017); and a single lost life there never puts him further back than that bench (ADR 0033). Any way back into a level after a Game over (the card, R, the header's restart, Back, a link) gives three lives. Lives and skilling go with him from level to level during a visit; 100 skilling or a slice of brown cheese is a life. A visit remembers, per level, that the cheese was taken and which skilling and beaten enemies have paid into the purse, so restarting a level farms nothing (ADR 0018).
+- **His boxes** (order 99, ADR 0081): his body is the kit's 10 x 14 (`PLAYER`), and it is his stomp (coming down on a thing's top), his
+  ground (what he stands on, walls, ledges, carriers) and what a raised shield answers for an enemy. What hurts him (an enemy's touch,
+  something thrown, the troll's body, club and wave, a boss's body and what it throws or lashes, the third rail) must reach his **hurt
+  area**: his body less 1 px each side and 2 px at the top, 8 x 12, his feet's row as it was (`HURT` and `hurtOver` in
+  `src/game/hurt.ts`; the kit's `hazardTouched` takes the same inset, opt-in). An edge that brushes his elbow or his helmet no longer
+  costs a heart; landing on something spiky still does (his feet are in it). A boss's touch meets his raised shield when it reaches his
+  hurt area. The front page and the maze have their whole body still. `?debug&hurt=0`: his whole body hurts, as before;
+  `?debug&box`: his body (cyan), his hurt area (yellow) and every enemy's box (white) drawn over the picture.
 - **Benches**: up at a bench to sit; the hearts fill and the bench is where falls bring him back.
 - **Enemies** (in every level; how they look, see "Colour says what a thing is" below; since order 18 a quarter larger, their boxes grown with them on Holmenkollen, Nordmarka, Ekeberg, Gamle Oslo, Bygdøy, Vigelandsparken, Korketrekkeren and Østensjøvannet and kept on the other eight, where growing them cost the sloppy player hearts, ADR 0039): walkers, flyers, throwers and jumpers are beaten by landing on them (higher with the jump held); spiky things hurt from above too; throwers lob on a beat after a one-second wind-up, and only while he is within seven tiles; jumpers leap out of water after a ripple. A beaten enemy's glamour breaks (order 27, "The glamour" below: its glammed self flashed, its marks flying off, then its natural self in the calm outline, leaving; nobody dies in this game) and gives a skilling. Langkaia's pigeon on the quay is the first, on its own; Akershus's brazier on the ground before the outer wall is the first spiky thing, Rådhuset's chip-throwing gull the first thrower. A thrower may face one way only (`faces`: Bygdøy's slingers on the storehouses' ridges look out over the yard and throw only at him in front of them, not right under them) and may lead him (`lead`: it aims where he is going when he comes at it, and allows for the drop from above him): walking on under it is what it punishes, and the shield is the answer. Where they stand: no patrol within three tiles of a flag or a bench, no thrower within reach of a flag, a bench or a sign (tested); no patrol within three tiles of where a route's jump over water or a pit takes off or lands, whatever the move is called, and no flyer whose wave crosses the jump's arc (tested from the routes since order 13, the flyers and every move since order 17, with named exceptions: in Nabolaget the snowball kid at the edge of the block's roof and the cat at the foot of the drift, both stomped by the route first; in Østensjøvannet the three swans, whose water the pads lie on and which cannot be touched until he has lingered there; four of line 1's flyers, measured to cost the sloppy player little there); none by a drop, and nothing spiky on or beside ice (checked by the sloppy player, not by a test). After dusk (any sky but the day's) every outline keeps its light (the warning red round what can hurt, the calm pale round what cannot: order 22), each enemy and what it throws gets a little of its own light back through the night's tint, with eye-shine where it has eyes (the pixels it drew in `ENEMY.eye`); the hazards' warning stripe and the paint on what he stands on keep their light, and the skilling shine nearly as by day.
 - **Surfaces**: ice has little grip, and the padded rails (blue since order 34) stop a slide; an inrun has none at all, draws him on and lets his speed climb past a run; leaving the ground faster than a run keeps the speed in the air.
@@ -927,6 +935,41 @@ never wait for them. For anyone adding an event or a level:
 
 The events and what answers each, before and after, are in `tools/review/o19/` (`before.md`, `after.md`), with
 frame strips made by `tools/glance/strips.ts` from `tools/glance/events.tsv`.
+
+## The blow that lands
+
+Order 99 (ADR 0081, G45; `src/alive/blow.ts`, each boss in its own file). Drawing only: each frame is chosen by the steps since the
+rules' own phase began (the troll's `hit` 80 steps and `stone`, the plough's `hit` 70 and `beaten`, the serpent's `reel` 50 and
+`beaten`, Loki's `reel` 80 and `plain` 150); no box, speed, timing or rule changed, and no flinch holds him or a press (the page's hold
+after a boss's hit is order 78's 4 steps, as before). `?debug&blow=0` draws them as order 98 left them (`BLOW99`).
+
+- **A hit reaction** (`BLOW`: `struck` the blow's 4 steps, `recoil` to 12, `stagger` to 40, then itself): the body knocked from where
+  the blow landed and swinging back (`knock`, order 94's `shakeAt`), its flash in its own colours (`flashing`: the blow's steps and
+  8 to 10), a beat of stagger. With reduced motion the flash stays and the swing goes.
+  - *The troll* (the dawn's light from his lamp): head and shoulders thrown back 3 px and swaying at half the shake's speed, its far
+    forearm over its eyes (the eyes hidden, in the dark too), the third just turned flashing in the dawn's pale (`DAWN_FLASH`).
+  - *The plough* (a stomp on its cab): it sinks 2 px on its springs and rocks back, its cab its lit orange and both beacons hot; then
+    its engine coughs dark smoke and its beacons stutter.
+  - *The serpent* (a stomp on its dazed head): the head driven down and bouncing, its jaw wide, its scales a tone lighter
+    (`SCALE_FLASH`); then its head lolls.
+  - *Loki* (a stomp while he poses): squashed, knees going, arms out (`struck`), his colours lit a third toward white; knocked back
+    (the old `reel`); two frames of staggering; then standing until his next round.
+  - A blow on a boss shakes the view as a stomp on an enemy does (2 px down over 8 steps), and its burst's second colour is its own
+    (`LevelDef.bossFlash`: the dawn's pale, the beacon's hot orange, the serpent's light, Loki's hot pink), not white.
+- **Its end**, six frames or more:
+  - *The troll* (`TROLL_STONE`, the steps into its last `hit`): frozen as it was struck, leaning back from the sun with its arm over
+    its eyes; the club (as order 95 left it) and legs at once, the tail at 6, the belly at 12, the arm at 20, the back at 30, the head
+    at 42, the hair at 52, the nose at 60, the eyes out at 66, a crack running down it from 70; each part flashing pale for 4 steps as
+    it turns. It stays in that pose, stone, with the rune on it.
+  - *The plough* (`PLOUGH_END`, the steps into `beaten`): it stalls (a lurch, a cough), its blade drops half way at 8 and into the snow
+    at 14 with snow thrown up and banked, its headlights flicker from 20 and go out, its beacons at 38, its stage lights die one by
+    one from 44, its neon stripe at 68; dark at 74, as it always ended (but the blade in the snow).
+  - *The serpent* (`SINK99`): as it reeled; a last hiss, the head up, eyes open, jaw open (2); down again, eyes shut (8); it slides
+    back off the quay's edge (11); it goes under with its neck (18); its snout last (34), bubbles rising; a ring of foam spreading and
+    settling until 96 (quick enough that he lands from his last stomp beside it, not in it). Gone in a step with reduced motion, as
+    before.
+  - *Loki* (`PLAIN99`, the steps into `plain`): he looks down at himself, the jacket gone; he stands; he shrugs (his leaving line);
+    he unscrews his thermos (90), takes a sip (105), nods to the crowd (130); then walks off by the nearer wing with it, as before.
 
 ## A life lost, a boss met
 
