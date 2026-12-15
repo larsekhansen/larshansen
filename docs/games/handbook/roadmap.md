@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 95 is chosen from the aspect map's ranking after order 94 (`../aspects/README.md`).
+Order 95, every fight in view (V4; #275, #265, #149, #274, #161 to #163, #332 item 1): built on the branch `fights` by the order 95
+implementer, not pushed; waiting for the lead's review. The hand-back is `apps/viking/tools/review/o95/after.md`, the decision ADR
+0077.
 
 ## Next
 

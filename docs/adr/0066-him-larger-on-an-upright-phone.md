@@ -48,7 +48,9 @@ the maze, are not touched):
 - what can reach him is kept wholly in view with him where both fit (`threats`): a thrower that could throw at him from where he is, and
   anything that moves and could reach him within a second (its speed, and his full run toward it if he faces it), eased in over the
   four tiles before it must be all there and asked for three tiles early; never so far that he is less than 8 px from the view's edge.
-  Not while a boss's arena is framed (0065).
+  Not while a boss's arena is framed (0065). *Amended by [0077](0077-every-fight-in-view.md) (order 95):* a mover counts his motion
+  toward it in the last step (his run and what carries him), not his full run because he faces it; his room is 16 px while a threat is
+  only easing in, the 8 once it must be all there; the threats come before the arena, which blends from where they left the view.
 
 **3. The edge arrows** (order 23; `arrowFor` in `alive/lead.ts`, drawn by feel's file): a thrower's arrow stands while it could throw at
 him within a second (its reach and a second of his run toward it), so its wind-up is told of where the narrow view cannot show it (12

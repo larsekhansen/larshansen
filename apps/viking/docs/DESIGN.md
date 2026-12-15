@@ -946,6 +946,21 @@ has none: his band's intro and his line in the talk panel are his entrance, and 
 **The arena framed.** Through each fight (the troll's, the plough's, the serpent's, Loki's stage) the camera frames the arena across
 rather than him alone: on a phone on its side the whole arena where it fits, else him and the boss's whole body, each with room; it
 eases in and out and never jumps. Up and down it is his. Measured with each body's route at both sizes: `tools/review/o83/after.md`.
+Since order 95 (ADR 0077, `alive/arena.ts`) the camera's rules in a fight are, in this order:
+- **What is framed** is the boss's body with what it holds out ahead on the side it faces (`Arena.ahead`: the troll's club 17 px, the
+  plough's blade 19), so its tells are in view with it.
+- **Where it fits**, the whole arena; else the middle of him and that box, each with its room (him 20 px, the boss 8; on a view under
+  240 across 6 and 2, `NARROW`). Where the two cannot both be in view, his room grows by as much as they are too far apart past 16 px,
+  up to 16 (`EASY`): he is not held at the very edge for a few pixels more of a boss that is out of view anyway.
+- **On a phone on its side** the boss's box is kept clear of the pad's columns first (`padSides`), then him clear of them, and last,
+  strictly, him in his own room.
+- **Where the camera will be**: the framing is moved by how far the camera's ease trails him (his speed times 130 ms; the larger of his
+  speed now and his speed followed with that ease, toward each side), so he never ends behind the view's edge as he runs.
+- **A jump of the boss** (more than 8 px in a step: the serpent up at another place) is followed over 120 ms, eased in and out, not at
+  once; the fight's start and end blend in and out eased (`ZONE_MS`), from where the lead and the threats left the view (the threats
+  come first, the arena after).
+- `?debug&fight=0` frames as before order 95, to compare. The upright views cannot show the troll and the plough whole through their
+  fights (about three quarters and a half of their steps): the fights are wider than an upright view with him in his room.
 
 ## What answers him
 
@@ -1157,6 +1172,11 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    turn moved its aim 44 px in a step. The page's lead turns over 18 steps (0.3 s) and grows with his speed: 46 px ahead at a full run,
    22 standing. Then anything that can reach him within a second (a thrower in its reach, anything that moves at its speed and his
    run), with him, is kept wholly in view where both fit, eased in before it must be; his middle never nearer the view's side than 8 px.
+   Since order 95 (ADR 0077) a mover counts his motion toward it in the last step (his run, and what carries him: a belt, a cart), not
+   his full run because he faces it, so standing facing a walker far off the view does not lean; and while a threat is only easing in
+   his middle keeps 16 px from the side (`EASY`), the 8 px only once the threat must be all there. A level can keep a height clear of
+   the bar (`LevelDef.above`, `lookUp` in `alive/arena.ts`): Frognerseteren's dragon heads on a phone on its side, the camera looking up
+   as much as it takes (a quarter of the view at most), eased in and out over four tiles.
    A thrower the view cannot show (the longest reach and a second of his run is wider than an upright view) has its edge arrow while it
    could throw at him within a second. Held along every level's route on three phones upright (`game/frame.test.ts`). The kit's camera
    is unchanged: the front page and the maze lead as they did.

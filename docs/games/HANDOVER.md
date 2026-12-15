@@ -2627,6 +2627,40 @@ census's and every picture a stepped one. What to know:
   at phone size, `grid.ts` a frame as letters).
 - **Undo**: `MOTION94.on = false`, or revert the order 94 commits; nothing of play changes either way.
 
+## Order 95: every fight in view
+
+Order 95 (`orders/95-every-fight-in-view.md`; ADR 0077, amending 0065 and 0066; the aspect map's V4.1 and V4.4; issues #275, #265,
+#149, #274, #161 to #163, #332 item 1; before and after in `apps/viking/tools/review/o95/`). The camera in a fight frames the boss with
+its club or blade, keeps it clear of the pad on its side, keeps him in view where the camera will be, and eases where it jumped; the
+lean leans only at what can reach him; Frognerseteren's dragon heads stand clear of the bar; four loose ends of the bosses and the belt
+mended. Nobody has seen it move. What to know:
+- **The camera's chain** is `camera()` in `main.ts` → feel's `framing` → `leadOf`, then `threats` (with his motion in the last step,
+  `was.x` from feel's `before`), then `frameArena`, then `lookUp` into `focus.lookUp`; the kit's `follow` and the pad's `roomy` after.
+  The walk mirrors it in `game/framewalk.ts`'s `look`; keep the two in step (the tools in `o95/bin/` copy it again).
+- **The arena** is `alive/arena.ts`: `readBox` (the body with `Arena.ahead`, set in each level's `arena`), `framedX` (the middle, the
+  pad's columns for the boss first, then for him, then his own room strictly, each moved by `lag`; his room grows to `EASY` where they
+  cannot fit), `frameArena` (the zone: `v` his speed eased as the camera eases, `off`/`off0`/`since` the hold after a jump over
+  `LEAP_MS`, the smoothstep blend). `bossBody` is still the boss's body alone; the shares in `o95/after.md` count it and the told box.
+- **The lean** is `alive/lead.ts`: `dangerOf(e, p, moved)` counts `max(its speed toward him, his motion toward it)`; `threats` keeps
+  `EASY` (16) of room while the winning threat's share is under one, `ROOM.him` (8) at one. A carrier's motion counts (Slottet's hot
+  dog needs it); anything over `MOVED` (6 px) in a step is a put-back and his speed is used.
+- **A height kept clear of the bar** is `LevelDef.above` (`{ x0, x1, y }`), read by `lookUp`; only Korketrekkeren has one. On the
+  iPhone on its side the pad's room for the ground under him wins over it (72 to 83 % of a head clear, 100 % on the other phones).
+- **The switch** is `FIGHT95` in `alive/lead.ts` (`?debug&fight=0`): the camera as before (order, room, trail, jump, blend, look up).
+  The loose ends are not behind it. `tools/links.ts` reads `fight` as a name.
+- **The loose ends**: the troll's club in `trollBody` (`levels/nordmarka.ts`) is drawn in stone tones from the last hit of the dawn on,
+  and in the stone phase; the serpent's `end` hook (`game/serpent.ts`, `Boss.end` in `levels/types.ts`) places its gold burst at its
+  head (feel's `react`); the spit is held three steps where it struck by `spat` in `levels/gamlebyen.ts` (`ballArt`, `STRUCK_STEPS`
+  from `render/dusk.ts`); `his.stood` in feel's `moving` asks his own speed over the ground only.
+- **`?debug&box`** outlines the boss's body over the picture (in `debug.ts`), for pictures of a fight.
+- **What the camera cannot do**: upright the troll and the plough are in view about three quarters and a half of their fights (the
+  geometric ceiling, `o95/before.md`); the plough on its side at most 90 to 93 %. Only a narrower arena would change that, and it
+  changes the fights and their run files.
+- **The tools**: `~/.cache/claude-scratch-larshansen/o95/bin/` (`fight95.ts` the shares, `promise95.ts` and `sideshare.py` the promise
+  and him at the side, `edge95.ts` why he is at the side outside the fights, `heads95.ts` the dragon heads, `still95.ts` him standing
+  with the switch on and off, `trace95.ts` a step-by-step trace, `moments95.ts`/`events95.ts`/`spit95.ts` the pictures' steps).
+- **Undo**: `FIGHT95.on = false` (the camera), or revert the order 95 commits; nothing of play changes either way.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
