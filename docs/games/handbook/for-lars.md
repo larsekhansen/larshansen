@@ -644,6 +644,31 @@ https://larshansen.dev/viking/?debug&told#kart
    the hearts and the skilling. Is it right there?
 https://larshansen.dev/viking/?debug&told&level=langkaia&card#langkaia
 
+## Room, and the raft (98)
+
+A dash that ends on a bobbing raft now stays on
+it: before, if the raft rose a pixel under him as
+he dashed, he fell through it into the water. The
+mirrored pad's switch is on the pause card too. On
+the phone (ADR 0080).
+
+1. On the sauna rafts with the ski pole: dash onto
+   a raft as it bobs, many times, at every height.
+   He should land on it every time, never fall
+   through. Does it feel right, or does he snap up
+   onto it?
+https://larshansen.dev/viking/?debug&told&level=langkaia&pole&x=1071
+2. In a level, press the pause (top right). Under
+   the sound is "Walk: left thumb": press it, and
+   the pad swaps sides. Press Resume and play a
+   little: is it how you left it? Upright and on
+   its side, in Norwegian too. Is the card too
+   long upright now, with six buttons?
+https://larshansen.dev/viking/?debug&told&level=langkaia
+3. On the map on its side, "Walk" now stands left
+   of "Feel", in one row. Is that the right place?
+https://larshansen.dev/viking/?debug&told#kart
+
 ## The page
 
 One page, for the game in your hand. Open

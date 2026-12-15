@@ -2715,10 +2715,11 @@ to know:
   (`render/light.ts`; the light file is fetched as the page starts, so before it comes nothing switches). `useDevice` sets the words
   and shows the line for five seconds; a gamepad's words are `game/gamepad.ts`, a chunk of its own (`vite.config.ts`). The touch screen
   (`touch`) still decides the pad, the bar and the other words a touch screen gets (the shield's given card, a door's hint, a sign's
-  `touch` lines): those do not follow the device.
+  `touch` lines): those do not follow the device (since order 98 they do: `fingers()`).
 - **The mirror** is `padLayout`'s fourth argument and the `#walk` button, which `createPad` (the pad's chunk) fills, stores
   (`viking.walk`) and turns; `main.ts` knows nothing of it. Styled as the body's control (`.feel.walk`, 52 px under it). The frame
-  walk takes `MIRROR=1` (`game/framewalk.ts`) to walk every level with the pad mirrored; the suite walks it unmirrored.
+  walk takes `MIRROR=1` (`game/framewalk.ts`) to walk every level with the pad mirrored; the suite walks it unmirrored. Since order 98
+  the pause card has the switch too (`#finish-walk`), and on its side the map's stands beside the body's.
 - **The side's bar under a card**: `pad.frame` keeps `playing` where `p.def.id !== "kart"`, the screen is wider than tall and under
   600 tall, and `#finish` is shown; two rules in `styles.css` (the side's media) hide the pause and show the sound there. `barLayout`
   takes `card: true`; `frame.test.ts` checks its rows, its height (the play's) and its targets on its side.
@@ -2729,6 +2730,40 @@ to know:
   the pad's pictures). `tools/links.ts` takes `tap`, `deck`, `thumb`, `trail` and `walk` as names, and says a whole run takes 20 to 30
   minutes.
 - **Undo**: ADR 0079's list; each rule has its switch but the mirror (off unless chosen) and the side's bar.
+
+## Order 98: room, and the raft
+
+Order 98 (`orders/98-room-and-the-raft.md`; ADR 0080, amending 0035 and 0079; issues #341, #342, #154, #343; before and after in
+`apps/viking/tools/review/o98/`). Nobody has played it. What to know:
+- **The first script** is 58,341 bytes by GNU gzip (the order's ceiling 58,500; ADR 0011's build budget 60 kB stands): 159 bytes for
+  the next order. Measure it with `gzip -c dist/assets/index-*.js | wc -c` after `bun run build`; read its modules with a stats build
+  (`~/.cache/claude-scratch-larshansen/o98/bin/stats.config.ts`, which writes each module's own gzip and the importers' graph).
+- **`plainImports` in `vite.config.ts`** gives Vite's preload helper as `(f) => f()`. Safe while every lazy file's list of what to
+  fetch beside it is empty or the page's own stylesheet (one stylesheet, `index-*.css`). A lazy file with a stylesheet of its own would
+  need the helper back: take the plugin out.
+- **`mound.ts`** (its own chunk, `mound`) holds the maze's glue: `open` finds the mound's bar, wires its buttons, sets its words, makes
+  the maze and swaps the help line; `hud` fills the bar each frame; `close` gives the page back. `main.ts` fetches it with the maze's
+  files (`mazeFiles`) and keeps the way in and out (`enterMaze`, `leaveMaze`, `leaveMazeNow`), whose words `wayout.test.ts` reads.
+- **Feel's file now has** the bosses' bubbles' top (`besideBoss` takes the play), `bossHeard` (a troll's and a boss's sounds and words,
+  called from `react` where they were; `tools/hear.test.ts` reads its sound tables there) and `cannonDots`, and `game/hand.ts` is named
+  in its rule. The rule: only levels after Langkaia have trolls, bosses and cannons, and every such level's chunk imports feel's.
+- **The raft** is `settle` in `game/play.ts`, called at a dash's end for both bodies with the carriers (`extraGround`); `SETTLE` is 2 px,
+  in the cancel table (`DESIGN.md`) and `locks.test.ts`. `rules.test.ts`, "order 98", dashes onto Langkaia's rafts at every phase.
+  `~/.cache/claude-scratch-larshansen/o98/bin/raft.ts <checkout>` sweeps every moving thing on Langkaia, both bodies.
+- **The pause card's switch** is `#finish-walk` in `index.html`, hidden but by the pad's file (`createPad` fills and turns it with
+  `#walk`; one `mirrored`, one `viking.walk`); `#finish:not(.paused) #finish-walk` hides it on every other card. `frame.test.ts` holds
+  the pause's cards under the play's bar (the bar a pause has), with the switch.
+- **The kit's `createInput({ forgetPad })`** is opt-in; the front page calls `createInput()`. `input.test.ts` pretends a window whose
+  listeners a test can call (`on.blur`).
+- **`fingers()`** in `main.ts` is `device === "touch"`: the words naming a control read it; `touch` (the screen) still decides the pad,
+  the bar and the pad's own words. `gamepad.test.ts` reads both in `main.ts`.
+- **On its side the map's two controls** share a row: `body.touch .walk` stands left of `.feel` by `--feel-w`, which the pad's file sets
+  from the body's control's width (an observer, and the map's frames when its words change). `kart.test.ts`, "order 98", walks the line
+  with order 42's camera and holds both clear of the boards; down in Jernhaugen's dip at 667 x 375 the stations' boards reach them
+  (printed). A stepped picture on a touch screen frames its camera before the pad is up (`still()`: the camera, then the frame that
+  turns the pad on), so it shows the camera without the pad's room: read the lift from the model, or lay the page out again first
+  (order 42's `__game.layout()`).
+- **Undo**: ADR 0080's list.
 
 ## Known weak spots, as of order 16
 

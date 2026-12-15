@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 97 is chosen from the aspect map's ranking after order 97 (`../aspects/README.md`).
+Order 98 (room, and the raft; `../orders/98-room-and-the-raft.md`, ADR 0080; #341, #342, #154, #343): built on the branch `room`, waiting
+for the lead's review. Nothing merged or deployed.
 
 ## Next
 

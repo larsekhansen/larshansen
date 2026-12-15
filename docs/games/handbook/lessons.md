@@ -1190,6 +1190,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A tool's limit may be the session's** (order 97): `links.ts` was "over its 20-minute limit", but the tool has none; the 20 minutes
   were a scratch script's `timeout 1200`. *Before raising a limit, find whose it is.*
 
+- **A module only a lazy file imports may still be in the first script** (order 98): `game/hand.ts` was written for feel's file and
+  imported by it alone, but `vite.config.ts` names feel's modules one by one and a module it does not name lands in the first script;
+  it stood there all along (386 bytes). And Vite wrapped every `import()` in a preload helper of 1,016 bytes that, with
+  `modulePreload: false`, had nothing to do. *Read the build's map (each module's chunk and importers), not only its size.*
+- **A stepped picture on a touch screen shows the camera before the pad is up** (order 98, as order 42 found): the map's Walk control
+  looked clear of the boards in every picture, while the model of the page's camera (`kart.test.ts`) put the stations' boards under
+  it at 844 x 390 with a notch. `still()` frames the camera, then draws the frame that turns the pad on, so the pad's room is never in a
+  stepped picture. *For where things stand on a phone, trust the model of the camera, or lay the page out again before the picture.*
+
 ## What worked and should be kept
 
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what
