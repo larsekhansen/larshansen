@@ -10,7 +10,7 @@ import type { Harness } from "@larshansen/pixelkit/harness";
 import { browserLang, soundWords } from "@larshansen/pixelkit/i18n";
 import { createInput } from "@larshansen/pixelkit/input";
 import { R, ctx, lights, target, view } from "@larshansen/pixelkit/paint";
-import { DUST, ENEMY, FOOD, INK, METAL, PALETTE, ROLES, SHIMMER, WHITE } from "@larshansen/pixelkit/palette";
+import { DUST, ENEMY, FOOD, METAL, PALETTE, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import type { Look } from "@larshansen/pixelkit/person";
 import { placeBody, type Body, type Intent } from "@larshansen/pixelkit/physics";
 import { drawBoards } from "@larshansen/pixelkit/props";
@@ -51,12 +51,12 @@ import { drawSparks } from "@larshansen/pixelkit/sparks";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { boardWidth, doorBoard, drawOverlay, fontPx, platedRect, sx, sy, textCtx, unit, wrapLines, type Board } from "@larshansen/pixelkit/text";
 import { footOf } from "@larshansen/pixelkit/tilemap";
-import type { Maze } from "@larshansen/maze/scene";
+import type { Maze, MazeHost } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
 import { answers, arriveAfterClear, cardGoes, cardKey, cardTap, type CardKind } from "./game/card";
 import { ARRIVE_STEPS, DOOR_FADE_IN, DOOR_WALK, FLIGHT_BEAT, FLIGHT_STEPS, ON, PRESSES } from "./game/locks";
 import { createHalt, wirePause } from "./game/pause";
-import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
+import { HEARTS, LIVES, againAtBoss, benchAt, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
 import type { Light, PressKind } from "./render/light";
@@ -540,41 +540,17 @@ function go(id: string, at?: string) {
 
 // ---------------------------------------------------------------------------------------------
 // The second scene: Jernhaugen, the maze in the burial mound, as before. Its code loads the first
-// time he goes in.
+// time he goes in, and with it what opens it over the page and takes it away (`mound.ts`, order 98).
 
-const mazeUi = {
-  hud: $<HTMLElement>("mazehud"),
-  back: $<HTMLButtonElement>("mz-back"),
-  name: $<HTMLElement>("mz-name"),
-  level: $<HTMLButtonElement>("mz-level"),
-  clock: $<HTMLElement>("mz-clock"),
-  best: $<HTMLElement>("mz-best"),
-  deaths: $<HTMLElement>("mz-deaths")
-};
-const mazeShown = { name: "", level: "", clock: "", best: "", deaths: "" };
-let mazeText: { deaths(n: number): string; best(time: string): string; formatTime(ms: number): string } | null = null;
-/** What the help line said and whether it was hidden, for after the mound (`hidden` as the DOM types it: newer libraries add "until-found"). */
-const fjordHelp: { text: string; hidden: HTMLElement["hidden"] } = { text: "", hidden: false };
 /** The feather the maze reported, for the moment at the mound's stop once the map is back. */
 let featherPending: "plain" | "gold" | null = null;
 /** The level he went into the mound from (Nordmarka's door to Jernhaugen), to come back out into, as he left it. */
 let moundFrom: Scene | null = null;
+/** The mound's own file (`mound.ts`): its bar, the help line it borrows, the page's look while it is open. */
+let mound: typeof import("./mound") | null = null;
 
-function showMazeHud() {
-  if (!maze || !mazeText) return;
-  // The help line goes at his first move, as on the maze's own page (it stayed up through the mound before order 36).
-  if (maze.state.started && !help.hidden) help.hidden = true;
-  const h = maze.hud();
-  const next = { name: h.name, level: `${h.level} / ${h.of}`, clock: mazeText.formatTime(h.ms), best: h.best === null ? "" : mazeText.best(mazeText.formatTime(h.best)), deaths: mazeText.deaths(h.deaths) };
-  for (const key of Object.keys(next) as (keyof typeof next)[]) {
-    if (mazeShown[key] === next[key]) continue;
-    mazeShown[key] = next[key];
-    mazeUi[key].textContent = next[key];
-  }
-}
-
-/** The mound's code: its scene, its words, its rules (asked for as he starts to walk into it, order 92, and again as he is through). */
-const mazeFiles = () => Promise.all([import("@larshansen/maze/scene"), import("@larshansen/maze/i18n"), import("@larshansen/maze/rules")]);
+/** The mound's code: its glue, and the maze's scene, words and rules (asked for as he starts to walk into it, order 92, and again as he is through). */
+const mazeFiles = () => Promise.all([import("./mound"), Promise.all([import("@larshansen/maze/scene"), import("@larshansen/maze/i18n"), import("@larshansen/maze/rules")])]);
 
 async function enterMaze() {
   if (mode === "maze" || loading) return;
@@ -586,56 +562,28 @@ async function enterMaze() {
   // The mound is silent (ADR 0007): the score's music and bed go down now, not at the next frame (there may be none before it opens).
   scored?.(sfx, scene, state);
   try {
-    const [mod, words, rules] = await mazeFiles();
-    const mt = words.strings(lang);
-    mazeText = { deaths: mt.deaths, best: mt.best, formatTime: rules.formatTime };
-    mazeUi.level.title = mt.levelsButton;
-    mazeUi.level.setAttribute("aria-label", mt.levelsButton);
-    mazeUi.back.textContent = mt.back;
-    mazeUi.back.setAttribute("aria-label", mt.leaving);
-    mazeUi.deaths.title = mt.cursesLabel;
-    mazeUi.deaths.setAttribute("aria-label", mt.cursesLabel);
-    if (!loading || location.hash !== MAZE_HASH) throw new Error("left before the mound opened");
-    input.clear();
-    const level = Number(params.get("level"));
-    // `?debug`: the maze's own checking aids (`@larshansen/maze/debug`, order 36), fetched only then: the scripted player
-    // or a walk steering him, made-up records, a ghost; with `steps=N`, stepped and drawn once as its own page is.
-    const aids = debug ? await import("@larshansen/maze/debug") : null;
-    const first = Number.isFinite(level) && level > 0 ? Math.min(7, Math.round(level)) : undefined;
-    const steer = aids?.debugSteer(params, first ?? 1, mod);
-    maze = mod.createMaze(
-      {
-        stage: kit,
-        input,
-        sfx,
-        lang,
-        el: stage,
-        say,
-        touch,
-        topInset: () => (header.getBoundingClientRect().height * view.dpr) / view.k,
-        // Only a feather newly won (or newly gold) gets the moment; a level cleared again does not.
-        onLeave: (r) => leaveMaze(r.feather ?? null)
-      },
-      { level: first, steer }
-    );
+    const [m, files] = await mazeFiles();
+    mound = m;
+    const host: MazeHost = {
+      stage: kit,
+      input,
+      sfx,
+      lang,
+      el: stage,
+      say,
+      touch,
+      topInset: () => (header.getBoundingClientRect().height * view.dpr) / view.k,
+      // Only a feather newly won (or newly gold) gets the moment; a level cleared again does not.
+      onLeave: (r) => leaveMaze(r.feather ?? null)
+    };
+    const opened = await m.open({ host, params, debug, going: () => loading && location.hash === MAZE_HASH }, files);
+    maze = opened.maze;
     mode = "maze";
     loading = false;
-    document.body.classList.add("in-maze");
-    // On a touch screen the page keeps its touch styles in the mound (order 36: the bar's targets, the cards' buttons);
-    // only the pad goes, since the maze is steered by a finger anywhere.
-    document.body.classList.remove("on-map");
-    pad.hidden = true;
-    fjordHelp.text = help.textContent ?? "";
-    fjordHelp.hidden = help.hidden;
-    help.textContent = words.helpFor(mt, touch);
-    help.hidden = false;
-    stage.style.cursor = "";
-    mazeShown.name = mazeShown.level = mazeShown.clock = mazeShown.best = mazeShown.deaths = "";
-    showMazeHud();
     layout();
     // A stepped page has no frames to come: the mound is stepped as asked and drawn once as it opens.
     // Stepped as asked, and drawn once; `&out` comes back out (order 36): `?debug`'s own code.
-    if (harness && aids && debugging) await (await debugging).mazeStepped(aids, maze, steer, params, { input, stage, help, step: stepOnce, still, hud: showMazeHud, inMaze: () => mode === "maze" });
+    if (harness && opened.aids && debugging) await (await debugging).mazeStepped(opened.aids, maze, opened.steer, params, { input, stage, help, step: stepOnce, still, hud: m.hud, inMaze: () => mode === "maze" });
   } catch {
     // The maze did not load (or he left first): back to the map, standing at the mound, or to the level he came from.
     loading = false;
@@ -678,14 +626,11 @@ function resumeScene(s: Scene) {
 
 /** Out of the mound: the page is the map again, with him at the mound's stop. */
 function leaveMazeNow() {
-  maze?.destroy();
+  mound?.close();
   maze = null;
   mode = "scene";
   loading = false;
-  document.body.classList.remove("in-maze");
   if (touch) pad.hidden = !padKit;
-  help.textContent = fjordHelp.text || help.textContent;
-  help.hidden = fjordHelp.text ? fjordHelp.hidden : help.hidden;
   readFeather();
   const back = moundFrom;
   moundFrom = null;
@@ -721,14 +666,6 @@ function leaveMaze(feather: "plain" | "gold" | null) {
   });
 }
 
-mazeUi.level.addEventListener("click", () => {
-  maze?.levels.toggle();
-  mazeUi.level.blur();
-});
-mazeUi.back.addEventListener("click", () => {
-  leaveMaze(null);
-  mazeUi.back.blur();
-});
 
 // ---------------------------------------------------------------------------------------------
 // The header: ten rune slots, the clock, the gold, the pause and the sound; and the card at a level's end.
@@ -1242,12 +1179,8 @@ function goThrough() {
   }
 }
 
-/** How long a boss's line, and a hint after a round with no hit, stay over it. */
-const BOSS_LINE_STEPS = 180;
-const BOSS_HINT_STEPS = 300;
-
-/** A boss says something: over it in a bubble, and to a screen reader. */
-function bossSays(lines: string[], steps = BOSS_LINE_STEPS, key?: string) {
+/** A boss says something: over it in a bubble, and to a screen reader (for `steps`: `bossHeard` in feel's file, order 98). */
+function bossSays(lines: string[], steps: number, key?: string) {
   state.bossLine = { lines, until: state.steps + steps, key, since: state.steps };
   say(lines.join(" "));
 }
@@ -1255,19 +1188,9 @@ function bossSays(lines: string[], steps = BOSS_LINE_STEPS, key?: string) {
 /**
  * Where a boss's words go: beside it, at the height of its top, on the side away from him, so the
  * bubble is never over him, nor over its head or its cab, where he has to look to beat it. Where the
- * screen's edge would slide it back over either, on his side, or over its head (order 60, feel's file).
+ * screen's edge would slide it back over either, on his side, or over its head (order 60; all of it feel's file's since order 98).
  */
-function bossBubbleAt(p: Play, lines: string[]): { x: number; y: number; lines: string[] } | null {
-  let top: { x: number; y: number; w: number } | null = null;
-  if (p.troll && p.def.trollRules) {
-    const box = p.def.trollRules.box(p.troll);
-    top = { x: p.troll.x, y: box.y, w: box.w };
-  } else if (p.boss) {
-    const t = p.boss.rules.top(p.boss.state);
-    top = { x: t.x, y: t.y, w: t.w ?? 32 };
-  }
-  return top && feel ? feel.besideBoss(lines, top, shown, barRows, padKit?.rects() ?? []) : null;
-}
+const bossBubbleAt = (p: Play, lines: string[]) => feel?.besideBoss(p, lines, shown, barRows, padKit?.rects() ?? []) ?? null;
 
 /** This level's bracteate was found on an earlier visit: drawn as a pale outline, and quiet. */
 const owned = (p: Play) => progress.bracteates.includes(p.def.id);
@@ -1314,19 +1237,8 @@ function react(ev: Events) {
     showShieldButton(true);
     keysLine(p);
   }
-  if (ev.troll) {
-    // The troll's sounds (its tell and a hit are feel's); its words are its level's, as the other bosses' are.
-    const sound: Record<string, Parameters<typeof sfx.play>[0]> = { wake: "gate", slam: "cannon", stone: "fanfare" };
-    if (sound[ev.troll]) sfx.play(sound[ev.troll]);
-    const words = p.def.bossWords?.[ev.troll === "hit" ? `hit${Math.min(3, p.troll?.hits ?? 1)}` : ev.troll === "rest" ? "miss" : ev.troll];
-    if (words) bossSays(words[lang].split("\n"), ev.troll === "miss" || ev.troll === "rest" ? BOSS_HINT_STEPS : BOSS_LINE_STEPS);
-  }
-  if (ev.boss) {
-    const sound: Record<string, Parameters<typeof sfx.play>[0]> = { wake: "gate", slam: "cannon", line: "stomp", beaten: "fanfare" };
-    if (sound[ev.boss]) sfx.play(sound[ev.boss]);
-    const words = p.def.bossWords?.[ev.boss];
-    if (words) bossSays(words[lang].split("\n"), /^miss|^rest/.test(ev.boss) ? BOSS_HINT_STEPS : BOSS_LINE_STEPS, ev.boss);
-  }
+  // A troll's or a boss's sounds and words (feel's file's since order 98: only later levels have them, and they bring that file).
+  if (ev.troll || ev.boss) feelFile?.bossHeard(p, ev, lang, sfx, bossSays);
   // Game over's card once the last life's beat is over (order 83, feel's file).
   if (ev.over) (session.lives = 0), feel?.after(showOver) ?? showOver();
   // The encore over (order 29): he has gone. No rune and nothing counted: its best time, and its card.
@@ -1607,13 +1519,8 @@ function drawThings(v: View) {
   p.cannons.forEach((l, i) => {
     const loadedAt = p.loaded?.i === i ? p.loaded.at : -999;
     art.cannon?.(i, l, loadedAt, p.firedAt[i], v);
-    if (p.loaded?.i === i) {
-      // While he sits in the barrel: the first second of the arc, dotted.
-      for (const d of cannonArc(p, i, 60, 2)) {
-        R(Math.round(d.x), Math.round(d.y), 2, 2, SHIMMER);
-        R(Math.round(d.x) + 1, Math.round(d.y) + 2, 2, 1, INK);
-      }
-    }
+    // While he sits in the barrel: the first second of the arc, dotted (feel's file's since order 98: Akershus brings it).
+    if (p.loaded?.i === i) feelFile?.cannonDots(p, i);
   });
   p.drums.forEach((l, i) => art.drum?.(i, l, p.drummedAt[i], v));
   p.flags.forEach((f, i) => {
@@ -1986,7 +1893,7 @@ const draw = (a: number, elapsed: number, gap = elapsed, now?: number) => {
   const t0 = performance.now();
   if (mode === "maze" && maze) {
     maze.render(a, elapsed);
-    showMazeHud();
+    mound?.hud();
   } else render(aimed(a, elapsed));
   // Press to draw (order 92): the press's event to this frame's time, the first frame to draw the step that took it.
   lit?.drew(now!); // stepped by hand (`__game.draw`), no time: not clocked

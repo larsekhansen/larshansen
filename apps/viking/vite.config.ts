@@ -41,9 +41,24 @@ function firstScriptBudget(): Plugin {
   };
 }
 
+/**
+ * Order 98 (ADR 0080): Vite wraps every `import()` in its preload helper even with `modulePreload: false` (order 90), where the list it
+ * would fetch beside a file is empty, or holds only the page's own stylesheet, which is there already. The helper (1.0 kB of the first
+ * script gzipped) then only waits a microtask and passes a failure on. It is given here as what it does: the import, its failure as it
+ * comes. Undo: this plugin out of `plugins`.
+ */
+function plainImports(): Plugin {
+  return {
+    name: "plain-imports",
+    apply: "build",
+    enforce: "pre",
+    load: (id) => (id === "\0vite/preload-helper.js" ? { code: "export const __vitePreload = (f) => f();", moduleSideEffects: false } : null)
+  };
+}
+
 export default defineConfig({
   base: "/viking/",
-  plugins: [firstScriptBudget()],
+  plugins: [plainImports(), firstScriptBudget()],
   build: {
     // Order 90 (ADR 0072): none of Vite's preloading in the first script (its polyfill for `<link rel="modulepreload">`, 540 bytes
     // gzipped, and its helper that preloads a lazily loaded file's own imports beside it, 922). The page has only one stylesheet and no
@@ -76,8 +91,9 @@ export default defineConfig({
           // pixels (`game/runecells`) too, and since order 85 the bar's runes drawn with them (`barRunes`: they were strokes).
           // The game's own letters (order 91, ADR 0073): the face and its hand (sizes, plates, the page's own words) come with it too, so
           // every word is in them from the first frame (no word drawn in the system font first). Since order 92 the newest state drawn
-          // (`game/newest`): until it comes, the blend.
-          if (/\/src\/(render\/feel|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
+          // (`game/newest`): until it comes, the blend. The hand (`game/hand`, order 72) was feel's from the first, but the module was not
+          // named here and so stood in the first script until order 98.
+          if (/\/src\/(render\/feel|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
           // His frames, the feather and the frames' machinery (the kit's since order 36, so the maze draws the same man and
           // feather) go with them.
           if (/\/packages\/pixelkit\/src\/(frames|him|feather)\.ts$/.test(id)) return "feel";
@@ -104,6 +120,8 @@ export default defineConfig({
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";
           // The help line's words for a gamepad (order 97): fetched the first time a pad is used.
           if (/\/src\/game\/gamepad\.ts$/.test(id)) return "gamepad";
+          // What opens the mound over the page and takes it away (order 98): fetched with the maze's own files as he walks in.
+          if (/\/src\/mound\.ts$/.test(id)) return "mound";
           const level = LEVEL.exec(id);
           const owned = OWNED.exec(id);
           return level ? level[1] : owned ? OWN[owned[1]] : "index";

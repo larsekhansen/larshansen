@@ -205,7 +205,11 @@ describe("what it renders is the code's", () => {
   });
 
   test("the record's copy of the page's react plays every kit sound main.ts plays", () => {
-    const main = readFileSync(`${import.meta.dir}/../src/main.ts`, "utf8");
+    // A troll's and a boss's sounds are played by `bossHeard` in feel's file since order 98, called where they were in `react`.
+    const feel = readFileSync(`${import.meta.dir}/../src/render/feel.ts`, "utf8");
+    const heard = feel.slice(feel.indexOf("export function bossHeard"), feel.indexOf("\n}\n", feel.indexOf("export function bossHeard")));
+    expect(heard.length).toBeGreaterThan(100);
+    const main = readFileSync(`${import.meta.dir}/../src/main.ts`, "utf8") + heard;
     const named = new Set([...main.matchAll(/sfx\.play\("(\w+)"/g)].map((m) => m[1]));
     let tables = 0;
     for (const m of main.matchAll(/const sound: Record<[^=]*= \{([^}]*)\}/g)) {

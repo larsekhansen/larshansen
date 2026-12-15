@@ -11,7 +11,7 @@ export const snappyFor = (q: URLSearchParams) => (asked ??= ((off) => (off.lengt
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
 import { MOVE, PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
-import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLES, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
+import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLES, SHIMMER, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, type Sfx, type SfxName, type Voice } from "@larshansen/pixelkit/sfx";
@@ -24,7 +24,7 @@ import { PLATE_PAD, besideBoss, fitLine, lingering, placed, platesOf, roomAcross
 import { HAND, cellNow, hintFrame, letterCard, lettered, plateHOf, plateWOf } from "./lettering";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
-import { HEARTS, runeFree, type Events, type Play } from "../game/play";
+import { HEARTS, cannonArc, runeFree, type Events, type Play } from "../game/play";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
 import { LOOKS, drawCheese, drawSkilling } from "./pickups";
@@ -1701,9 +1701,19 @@ export function createFeel(host: Host) {
      * Where a boss's words stand (order 60; the page's rule since order 13: beside its head on the side away from him, never over him
      * nor over its head): there, where the kit's sliding along to keep it on the screen leaves it clear of him, its head, the pad and
      * the bar; else on his side; else over its head; then the same with each line broken to half the screen (`besideBoss`). World
-     * pixels, as the page hands the kit a bubble.
+     * pixels, as the page hands the kit a bubble. Its top is the troll's or the boss's, at the height of its top (the page's
+     * `bossBubbleAt` until order 98); none, no bubble.
      */
-    besideBoss(lines: string[], top: { x: number; y: number; w: number }, him: { x: number; y: number }, bar: number, pad: readonly Rect[]): { x: number; y: number; lines: string[] } {
+    besideBoss(p: Play, lines: string[], him: { x: number; y: number }, bar: number, pad: readonly Rect[]): { x: number; y: number; lines: string[] } | null {
+      let top: { x: number; y: number; w: number } | null = null;
+      if (p.troll && p.def.trollRules) {
+        const box = p.def.trollRules.box(p.troll);
+        top = { x: p.troll.x, y: box.y, w: box.w };
+      } else if (p.boss) {
+        const t = p.boss.rules.top(p.boss.state);
+        top = { x: t.x, y: t.y, w: t.w ?? 32 };
+      }
+      if (!top) return null;
       const { measure, h, a } = plates(bar);
       const key = lines.join("\n");
       const r = besideBoss(this.fit(lines), top, him, PLAYER, { measure, board: boardWidth, x: sx, y: sy, plateH: h, a }, pad.map(edges), stood.key === key ? stood.at : -1);
@@ -2210,3 +2220,34 @@ function brokenHeart(over: SVGSVGElement) {
 }
 /** The header's waffle heart (`WAFFLE_HEART` in main.ts), its edge the crust's shade (order 41). */
 const WAFFLE = [".oo.oo.", "odcocdo", "ocdcdco", "odcdcdo", ".ocdco.", "..odo..", "...o..."];
+
+/**
+ * A troll's or a boss's event made audible and said (order 98, ADR 0080: the page's own until then, `react` in `main.ts`, called at the
+ * same place among its other sounds): the troll's sounds (its tell and a hit are `createFeel`'s), the other bosses', and their words,
+ * which are their levels'. Only levels after Langkaia have them, and every such level's file brings this one with it.
+ */
+export function bossHeard(p: Play, ev: Events, lang: "nb" | "en", sfx: Pick<Sfx, "play">, says: (lines: string[], steps: number, key?: string) => void) {
+  if (ev.troll) {
+    const sound: Record<string, SfxName> = { wake: "gate", slam: "cannon", stone: "fanfare" };
+    if (sound[ev.troll]) sfx.play(sound[ev.troll]);
+    const words = p.def.bossWords?.[ev.troll === "hit" ? `hit${Math.min(3, p.troll?.hits ?? 1)}` : ev.troll === "rest" ? "miss" : ev.troll];
+    if (words) says(words[lang].split("\n"), ev.troll === "miss" || ev.troll === "rest" ? BOSS_HINT_STEPS : BOSS_LINE_STEPS);
+  }
+  if (ev.boss) {
+    const sound: Record<string, SfxName> = { wake: "gate", slam: "cannon", line: "stomp", beaten: "fanfare" };
+    if (sound[ev.boss]) sfx.play(sound[ev.boss]);
+    const words = p.def.bossWords?.[ev.boss];
+    if (words) says(words[lang].split("\n"), /^miss|^rest/.test(ev.boss) ? BOSS_HINT_STEPS : BOSS_LINE_STEPS, ev.boss);
+  }
+}
+/** How long a boss's line, and a hint after a round with no hit, stay over it (steps). */
+const BOSS_LINE_STEPS = 180;
+const BOSS_HINT_STEPS = 300;
+
+/** While he sits in a cannon's barrel: the first second of its arc, dotted (order 98: the page's own until then; only Akershus has cannons). */
+export function cannonDots(p: Play, i: number) {
+  for (const d of cannonArc(p, i, 60, 2)) {
+    R(Math.round(d.x), Math.round(d.y), 2, 2, SHIMMER);
+    R(Math.round(d.x) + 1, Math.round(d.y) + 2, 2, 1, INK);
+  }
+}
