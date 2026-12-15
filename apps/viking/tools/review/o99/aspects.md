@@ -6,7 +6,7 @@ the lead moves the scores. Nothing here has been tried by a person or seen on a 
 | Aspect | Before (state.md) | After (proposed) | Why |
 |---|---|---|---|
 | V6 Animation & effects (V6.4) | 3.5 | 3.5, V6.4-2 met | Each boss now animated richer than an enemy (a hit of 4 stages, an end of 6 to 11 frames); nobody has seen them move |
-| P4 Combat, enemies & bosses (P4.2) | 3 | 3 (no move until the sloppy count is in) | P4.2-1 met (his hurt area inside his drawing); whether fights feel fair is a person's call, and the hits per run per level are the chain's |
+| P4 Combat, enemies & bosses (P4.2) | 3 | 3 (the count is in: about a tenth fewer hits, clears held) | P4.2-1 met (his hurt area inside his drawing); whether fights feel fair is a person's call, and the hits per run per level are the chain's |
 
 ## V6 Animation & effects
 
@@ -23,7 +23,8 @@ the lead moves the scores. Nothing here has been tried by a person or seen on a 
 - **P4.2-1 (the body's hurt area the same as, or smaller than, its drawing): met.** 8 x 12 inside his 10 x 14 body (1 px each side, 2 at the top; the order's 6 x 11 was measured too kind); his stomp, ground
   and the shield's answer to an enemy are his body; pictures in `o99/shots/hurtbox*` (`?debug&box`).
 - **P4.2-2 (stomp and hurt consistent)** holds: a stomp is still his whole body coming down on a top.
-- The classic body's three suite files: hits fell 25 % at the encore and 40 % at Akershus, 1 of 15 at Korketrekkeren (`after.md` §3);
-  the whole count per level and body is unfinished at hand-back. If it falls by more than a third overall, `after.md` proposes 1 px
-  each side and 2 at the top.
+- At 8 x 12 the hits a run fell by about a tenth with each body (0.911 to 0.816 classic, 1.008 to 0.909 snappy, 0.979 to 0.891 on
+  the snappy's own routes; `after.md` §3); clears held. Only Holmenkollen, the level that hurt least, fell by more than a third (22
+  hits in 120 runs to 13 classic, 24 to 12 snappy). The order's 6 x 11 fell by 16 to 19 %, and by more than a third at seven levels
+  and bodies.
 - A boss's touch now meets his shield 1 px later than an enemy's (`after.md` §8): a small inconsistency for P4.2-2.
