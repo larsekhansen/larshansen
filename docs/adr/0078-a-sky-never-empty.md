@@ -1,7 +1,7 @@
-# 0078. A sky never empty: high thin cloud, low cloud along the far ridge, the moon's halo, gulls and the cover's shape in every tall sky; the kit's snow kept off what he reads
+# 0078. A sky never empty: high thin cloud, low cloud along the far ridge, the moon's halo, gulls and the cover's shape in every tall sky; the kit's snow kept off what he reads; no mid-ground pops
 
 Decided 2026-12-15 by the order 96 implementer, on the lead's order (`docs/games/orders/96-a-sky-never-empty.md`), from the aspect map's
-V5 (V5.1, V5.3, V5.5). Issues #256 (the tall sky), #289 (the kit's snow over the read stretch) and #290 (loose ends of order 86).
+V5 (V5.1, V5.3, V5.5). Issues #256 (the tall sky), #289 (the kit's snow over the read stretch) and #290 (order 86's loose ends: the mid-ground's pops).
 Amends [0068](0068-the-air-that-moves.md) (§3, something in every tall sky; the kit's snow it left falling over the stretch he reads) and
 [0064](0064-a-colour-script.md) (§4, the upright sky after dark; what each level's sky holds, now in `COLOUR.md`). Within
 [0001](0001-front-page-is-the-cloth.md) and [0005](0005-checking-without-a-player.md) (the front page untouched, its 28 pictures
@@ -60,6 +60,19 @@ thins them over 14 px round it, each flake going at its own distance (the kit dr
 page hands the kit's overlay the kept flakes; the kit is unchanged, and the front page with it. The frame walk's `airFaults` now counts
 the kit's snow too where it falls (Holmenkollen, Gamle Oslo, Langkaia under a winter sky), with a planted fault (`air.test.ts`): along
 the classic routes, no frame with a flake over what he reads (100 % before).
+
+**3. Order 86's loose ends** (#290). A mid-ground piece no longer pops where the street steps (`clearance` in `alive/midground.ts`).
+It was asked whether a ledge's paint stood among the rows in front of which it stands, at the street under its middle; that street moves
+with the view where the street steps, so a ledge's row came into those rows or left them in one step and the piece stood whole one step
+and was gone the next. Where the street steps within `EASE` of it (and something could be refused there at all), its clearance is now
+how far its middle may move before the rule would refuse it, each place asked at its own street: a distance along its way, so it sinks
+and rises over 24 px of its travel as anywhere else. Where the street is flat, as before. Pops 19 → 0 in the game (Akershus 11 → 0),
+held by `alive/fore.test.ts`; hidden as before within a point (Akershus 32 → 31 %, Stortinget 38 → 37), sunk in part a little more
+where it popped (Akershus 6.9 → 9.5 %). Tried first and dropped: asking each column at its own street (it stood pieces in front of a
+ledge's paint at their own feet, which `fore.test.ts` refuses), and easing by how far a ledge's row is from those rows (it sank pieces
+in front of every ledge just over the street: the encore's 0 → 46 % of the time). The seeded streams order 86 named (`starSheet`,
+`flakeSheet`, `seeded(53)`) do not bunch and stay as they are; Østensjøvannet's band piece stays where it is (`o96/after.md`); what
+moves in a second is counted in every level (`o96/after.md`).
 
 ## Consequences
 

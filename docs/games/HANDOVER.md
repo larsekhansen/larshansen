@@ -2683,6 +2683,10 @@ he reads on the viking page; order 86's loose ends looked at. Nobody has seen it
   index), through `feel.snow` from the page's `drawOverlay` call in `main.ts`. The kit's `snowfall` and `drawSnow` are unchanged; the
   front page draws its snow as before. The frame walk's `airFaults(s, p, air, bare, snow)` counts flakes too, where a level snows
   (`snowy` in `walkLevel`: winter, winter day, Langkaia); `air.test.ts` plants the fault.
+- **The mid-ground's pops** (`clearance` in `alive/midground.ts`): where the street line steps within `EASE` of a piece and `near`
+  finds something `midClear` could refuse, the clearance is how far the piece's middle may move before it would be refused, each place
+  asked at its own street (`refused`); elsewhere the old gap. `fore.test.ts` counts pops along every level (none; Akershus's 11 on the
+  old code). It costs about a second more in that test; the page asks it only on a stepping street.
 - **The tools**: `~/.cache/claude-scratch-larshansen/o96/bin/` (`plain.ts` and `plainall.sh`/`plaintab.py` the two counts by sky,
   `skypng.ts` the upright frame as the test composes it, in bun, `MARK=1` marking the plain rows, `TALL=0` as before; `snowcount.ts`
   the snow over what he reads along the routes; `bunch.ts` the seeded streams; `pops.ts` the mid-ground's pops).
