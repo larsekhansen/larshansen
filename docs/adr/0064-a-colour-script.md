@@ -71,3 +71,10 @@ hour's kit sky is free on both sides on its line, it may use it; otherwise it ge
 - Undo, each in one line: a level's `looks: LOOKS,` (its sky goes back to the kit's); `feelFile?.heaven(...)` in `main.ts` (every level
   under the kit's sky); `const dark = ...` in `skyBand` to `false` (the after-dark stars, thin clouds and glow); a level's `windows:` (its ridge's lit windows); `midClear`'s call in `midPlaced` (the three-point pit
   rule); `kind === "snowbank"` and the bough's mass in `band.ts`; `ridgeDown` in Holmenkollen; the fade in `ridge`.
+
+## Amended by 0078 (order 96, 15 December 2026)
+
+§4's upright sky after dark gains the moon's halo where the kit's moon shows, and low cloud lying along the far ridge lit from under by
+the town's glow (or touched by the moon); by day, at evening and at twilight the tall sky gains high thin cloud and low cloud lit by the
+hour, gulls by the sea and the river, and under a grey cover its bellies and seam. What each level's tall sky holds is now a column of
+`COLOUR.md`'s plan, in each level's hour and weather.

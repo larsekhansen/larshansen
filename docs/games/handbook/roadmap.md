@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 96 is chosen from the aspect map's ranking after order 95 (`../aspects/README.md`).
+Order 96, a sky never empty (`../orders/96-a-sky-never-empty.md`, ADR 0078; #256, #289, #290): on the branch `sky`, built by the
+order 96 implementer, its hand-back in `apps/viking/tools/review/o96/after.md`; the lead reviews it and merges.
 
 ## Next
 

@@ -2661,6 +2661,33 @@ mended. Nobody has seen it move. What to know:
   with the switch on and off, `trace95.ts` a step-by-step trace, `moments95.ts`/`events95.ts`/`spit95.ts` the pictures' steps).
 - **Undo**: `FIGHT95.on = false` (the camera), or revert the order 95 commits; nothing of play changes either way.
 
+## Order 96: a sky never empty
+
+Order 96 (`orders/96-a-sky-never-empty.md`; ADR 0078, amending 0068 and 0064; the aspect map's V5.1, V5.3 and V5.5; issues #256, #289,
+#290; before and after in `apps/viking/tools/review/o96/`). Upright the tall sky is never only a gradient; the kit's snow keeps off what
+he reads on the viking page; order 86's loose ends looked at. Nobody has seen it move. What to know:
+- **The tall sky** is `skyBand` in `alive/upright.ts` (feel's file), called by each level's `art.sky` upright only. Order 96's pieces:
+  `cirrus` (high thin cloud, fibres in a lens, by day, evening and twilight, never under a cover), `lowCloud` (`low:`, long flat cloud
+  in front of the far ridge's foot, where the flat band was; after dark lit by the level's `glow` or the moon), `halo` (round the kit's
+  moon, placed from `horizon:` or `curtains:` as the kit places its moon: `horizonY - camY - 96`), `gull` (`gulls:`, wheeling on an
+  ellipse, still under reduced motion) and `bellies` (under `cover:`). The level's fields are in its `skyBand` call (`UPRIGHT_SKY` in
+  some files, `SKY` in `alive/langkaiafar.ts`); `COLOUR.md`'s "What each tall sky holds" says what each has and why.
+- **The switch** is `TALL96` in `alive/upright.ts` (`?debug&tall=0`): the tall sky as order 95 left it and the kit's snow as it fell.
+  `tools/links.ts` reads `tall` as a name.
+- **The counts.** `render/upright.test.ts` holds `PLAIN_SKY` (30 %): the test's count of plain rows over his head (under 1 % of a row
+  with a neighbour difference over 24), by day, at its own hour and now at night (`flats` in `render/uprightframe.ts` measures the night
+  over his head only). It prints the eye's count (order 81's rule: 97 % of a row within 10 of its median), `Flats.empty`, which is
+  stricter and not held. A role colour within 10 of a new piece fails the same file's colour test (the cirrus body by day first came
+  8.1 from the calm outline; it goes toward the low air now).
+- **The kit's snow** is kept off by `snowOff` in `alive/air.ts` (what `keepOff` gives the near motes; thinned over 14 px by each flake's
+  index), through `feel.snow` from the page's `drawOverlay` call in `main.ts`. The kit's `snowfall` and `drawSnow` are unchanged; the
+  front page draws its snow as before. The frame walk's `airFaults(s, p, air, bare, snow)` counts flakes too, where a level snows
+  (`snowy` in `walkLevel`: winter, winter day, Langkaia); `air.test.ts` plants the fault.
+- **The tools**: `~/.cache/claude-scratch-larshansen/o96/bin/` (`plain.ts` and `plainall.sh`/`plaintab.py` the two counts by sky,
+  `skypng.ts` the upright frame as the test composes it, in bun, `MARK=1` marking the plain rows, `TALL=0` as before; `snowcount.ts`
+  the snow over what he reads along the routes; `bunch.ts` the seeded streams; `pops.ts` the mid-ground's pops).
+- **Undo**: `TALL96.on = false`, or revert the order 96 commits; nothing of play changes either way.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

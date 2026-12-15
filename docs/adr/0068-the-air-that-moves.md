@@ -85,3 +85,11 @@ file did not come, it goes toward the kit's horizon, under the kit's sky.
 - A new level names its air (`air:` in its `art`) and, if its far view stands near a neighbour's, its far light: `COLOUR.md` says how.
 - The kit's own snow (`pixelkit/sky.ts`, `snowfall`) still falls in front of everything at a snowy sky, over the stretch he reads too: the
   kit cannot change for the front page's sake; noted in `o86/after.md`.
+
+## Amended by 0078 (order 96, 15 December 2026)
+
+§3's tall skies are filled further: every level's tall sky now holds high thin cloud, low cloud along the far ridge's foot, the moon's
+halo after dark, gulls by the sea and the river and, under a grey cover, its bellies and seam (each level as `COLOUR.md` gives it); the
+plain rows over his head are held at 30 % or under by the upright test, by day, at its own hour and at night. Gamlebyen's night is no
+longer as plain as it was. The consequence that the kit's snow falls over the stretch he reads no longer holds on the viking page: feel's
+file keeps the kit's flakes off what the near motes keep off (the kit unchanged), and the frame walk's `airFaults` counts them.

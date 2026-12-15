@@ -105,6 +105,34 @@ sky's glow (where the northern lights are, as on every night of the kit's, they 
 Langkaia; a few across the lake at Østensjøvannet). A rainy look's rain falls over the whole tall sky (Rådhuset). By day the tall sky
 takes each place's own colours: its cloud bands and its ridge are lit and shaded in the look's light.
 
+## What each tall sky holds (order 96)
+
+Upright the top half of the screen is sky, and a gradient alone is not something in it (ADR 0078). Each level's tall sky holds, in its
+hour and weather, from what was there and what order 96 added (the added in the second column; `skyBand`'s fields in each level's file):
+
+| Level | Added by order 96 | What was there |
+|---|---|---|
+| Langkaia | high thin cloud (2), gulls over the harbour (2), low cloud along the far ridge (2), the moon's halo, a plane's light after dusk | fair-weather clouds (2), streaks, far clouds, a flock; after dark stars, thin clouds, the northern lights in winter, the ridge's windows |
+| Akershus | high thin cloud, gulls over the harbour (1), low cloud along the ridge | its gold morning's clouds and streaks, far clouds, jackdaws |
+| Rådhuset | low cloud under the rain (grey; after dark lit from under by the town) | the grey deck, rain over the whole sky, clouds, streaks |
+| Slottet | high thin cloud, low cloud along the ridge | 17 May's fair-weather clouds (3), streaks, far clouds, a flock |
+| Holmenkollen | the cover's own shape: darker bellies and a lighter seam in two rows; low cloud along the ridge | the grey cover, fair-weather clouds under it (2), cloud bands, a flock |
+| Akerselva | high thin cloud, a gull up the river (1), low cloud along the ridge | soft clouds, streaks, far clouds, a flock |
+| Nordmarka | high thin cloud in the summer night's last light, fair-weather clouds (2), low cloud along the ridge, the moon's halo at night | stars, thin clouds lit by the last light, the ridge |
+| Stortinget | nothing: no sky shows | |
+| Ekeberg | high thin cloud lit warm under it, low cloud lit from under by the city, a plane's light | the Scream's five bands, stars, the ridge's windows, a flock |
+| Gamle Oslo | low cloud lit from under by the town (2), a plane's light, the moon's halo; by day high thin cloud and fair-weather clouds | stars, thin clouds, the northern lights, the ridge's windows |
+| Bygdøy | high thin cloud, gulls over the sea (2), low cloud along the ridge (3) | fair-weather clouds (3), a contrail now crossing slowly, cloud bands, streaks, a flock |
+| Vigelandsparken | high thin cloud, low cloud along the ridge | many soft clouds, a contrail now crossing, streaks, a flock |
+| Korketrekkeren | high thin cloud lit warm under it, low cloud along the ridge, a plane's light | pink streaks, clouds, a contrail now crossing, a flock |
+| Østensjøvannet | high thin cloud in the blue hour (faint), low cloud along the far shore (3), the moon's halo | the skein of geese, stars, thin clouds, cloud bands, a few lit windows, a plane's light |
+| Bjørvika | high thin cloud lit warm under it, gulls over the harbour (2), low cloud, a plane's light | long streaks, a contrail now crossing, clouds, the ridge's windows |
+| Gamlebyen | low cloud lit from under by the town (2), the moon's halo; by day and at evening high thin cloud and fair-weather clouds (2) | stars, thin clouds, the northern lights in winter, cloud bands, the ridge's windows, a plane's light |
+| The encore | high thin cloud lit warm under it, low cloud along the ridge | pink streaks, fair-weather clouds (3), cloud bands, a plane's light |
+
+Nothing in it is as bright, saturated or quick as a figure or a tell, nothing is red; with reduced motion it holds still. The halo is
+drawn round the kit's moon only where it shows (not under a cover, nor where a level's own sky has no moon). No new northern lights.
+
 ## The air that moves and the far view's light (order 86)
 
 Each level's air moves at its own depths, from its place, hour and mood (ADR 0068, `apps/viking/src/alive/air.ts`; data in each level's

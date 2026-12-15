@@ -563,6 +563,40 @@ before and after, are on the Pi in
 ~/.cache/claude-scratch-larshansen/o95/shots/
 (first5/ has the five to see first).
 
+## A sky never empty (96)
+
+Upright, the top half of the screen is sky.
+It now always holds something: thin high
+cloud, low cloud along the far hills, the
+moon's soft halo at night, gulls by the sea,
+and under a grey cover its own shape; and
+the falling snow keeps off the stretch he
+runs into (ADR 0078). Nobody has seen it
+move. On the phone, upright. Each pair: new,
+then as it was (&tall=0).
+
+1. Gamlebyen at night. Is the sky over him
+   something to look at, or still empty? Is
+   anything in it brighter than he is?
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=2112&sky=night#gamlebyen
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=2112&sky=night&tall=0#gamlebyen
+2. Østensjøvannet at night: the moon's halo,
+   the low cloud along the far shore.
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=2113&sky=night#ostensjovannet
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=2113&sky=night&tall=0
+3. Bygdøy by day: the high thin cloud and the
+   gulls. Do the gulls pull your eye from him?
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=2113#bygdoy
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=2113&tall=0#bygdoy
+4. Holmenkollen: the grey cover's bellies,
+   and the snow thinned round him. Does the
+   snow look thinned, or cut out round him?
+https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=1761#holmenkollen
+https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=1761&tall=0#holmenkollen
+5. The encore by day.
+https://larshansen.dev/viking/?debug&told&level=encore&x=960&sky=day#encore
+https://larshansen.dev/viking/?debug&told&level=encore&x=960&sky=day&tall=0#encore
+
 ## The page
 
 One page, for the game in your hand. Open
