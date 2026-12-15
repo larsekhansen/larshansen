@@ -40,7 +40,7 @@ import { ENCORE, STORY, type StoryWords } from "../game/story";
 import type { Progress } from "../game/progress";
 import { fillFinish, type CardResult } from "./finish";
 import { invasion } from "../alive/invasion";
-import { snowBehind } from "../alive/upright";
+import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
 import { drawFoeLook } from "../alive/foes";
 import { clock } from "../alive/parts";
@@ -54,7 +54,7 @@ import "../alive/props";
 import { drawFore } from "../alive/fore";
 import { LANGKAIA_BAND, drawBand } from "../alive/band";
 import { LANGKAIA_MID, MID, drawMidground, midHaze } from "../alive/midground";
-import { LANGKAIA_AIR, drawAirBack, drawAirFar, drawAirMid, drawAirNear, type Air } from "../alive/air";
+import { LANGKAIA_AIR, drawAirBack, drawAirFar, drawAirMid, drawAirNear, snowOff, type Air } from "../alive/air";
 import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
 import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
@@ -1369,6 +1369,14 @@ export function createFeel(host: Host) {
       setTarget(g);
       drawAirNear(air, play, phase, airOf(def, phase), keep);
       setTarget(prev);
+    },
+
+    /**
+     * The kit's falling snow kept off the stretch he reads and what else he must read (order 96, #289: `snowOff` in `alive/air.ts`), as
+     * the near motes are; with `?debug&tall=0`, as it was.
+     */
+    snow<F extends { x: number; y: number; size: number }>(snow: F[], play: Play): F[] {
+      return TALL96.on ? snowOff(snow, play) : snow;
     },
 
     /** The page's step count, for a frame drawn without a step (a stepped page's still frame). */

@@ -22,7 +22,8 @@ import { cellOf, plateHOf, plateWOf } from "../render/lettering";
 import { ROWS, width as letterWidth } from "../render/letters";
 import { clearOfHim, panelPlaces, placePanel, roomOf, type Kept, type Screen } from "../render/talk";
 import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, type Band } from "../alive/band";
-import { LANGKAIA_AIR, nearMotes, type Air } from "../alive/air";
+import { LANGKAIA_AIR, nearMotes, snowOff, type Air } from "../alive/air";
+import { snowfall } from "@larshansen/pixelkit/sky";
 import { view } from "@larshansen/pixelkit/paint";
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
@@ -412,14 +413,18 @@ function bandFaults(s: Shot, p: Play, band: Band): string[] {
  * what they keep off, stated here again on their own: him and the stretch he reads (from a tile behind him to six ahead, three tiles over
  * his head to two under his feet), every enemy still up (with four pixels round it and fourteen over it for its tell), everything thrown,
  * every pickup still there. `bare`: the motes as they would be placed with nothing kept off (a planted fault: the check must find them).
+ * Order 96 (#289, ADR 0078): with `snow`, the kit's falling snow as well (`snowfall` in `pixelkit/sky.ts`, as the page keeps it off,
+ * `snowOff`), each flake a mote one row tall; `air` may then have no near motes (Holmenkollen has none).
  */
-export function airFaults(s: Shot, p: Play, air: Air, bare = false): string[] {
+export function airFaults(s: Shot, p: Play, air: Air | undefined, bare = false, snow = false): string[] {
   const v = s.view;
   const cam = s.cam!;
   const was = { ...view };
   Object.assign(view, { w: v.w, h: v.h, camX: cam.x, camXf: cam.x, camY: cam.y, camYf: cam.y, reduced: false });
   try {
-    const list = nearMotes(air, p, "day", "#ffffff", [], bare);
+    const motes = air?.near ? nearMotes(air, p, "day", "#ffffff", [], bare).map((q) => ({ ...q, what: "a mote" })) : [];
+    const flakes = snow ? snowOff(snowfall({ snow: true } as Parameters<typeof snowfall>[0], p.t), p, bare).map((f) => ({ x: f.x, y: f.y, w: f.size, h: 1, what: "a flake" })) : [];
+    const list = [...motes, ...flakes];
     const b = p.body;
     const ahead = 6 * TILE;
     const x0 = b.facing >= 0 ? b.x - TILE : b.x - ahead;
@@ -435,7 +440,7 @@ export function airFaults(s: Shot, p: Play, air: Air, bare = false): string[] {
       for (const [what, k] of boxes) {
         const x = k.x - cam.x;
         const y = k.y - cam.y;
-        if (q.x < x + k.w && q.x + q.w > x && q.y < y + k.h && q.y + q.h > y) out.push(`a mote over ${what} (at ${Math.round(k.x)}, ${Math.round(k.y)})`);
+        if (q.x < x + k.w && q.x + q.w > x && q.y < y + k.h && q.y + q.h > y) out.push(`${q.what} over ${what} (at ${Math.round(k.x)}, ${Math.round(k.y)})`);
       }
     return out;
   } finally {
@@ -620,8 +625,9 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const band = snappy ? undefined : def.art.band ?? (id === "langkaia" ? LANGKAIA_BAND : undefined);
   const extremes = new Map<string, { s: Shot; high: Camera; low: Camera; most: Camera }>();
   const bands: string[] = [];
-  // The air in front of the lane (order 86), on the classic walk.
+  // The air in front of the lane (order 86), on the classic walk; and the kit's snow where it falls (order 96).
   const air = snappy ? undefined : def.art.air ?? (id === "langkaia" ? LANGKAIA_AIR : undefined);
+  const snowy = !snappy && (def.sky === "winter" || def.sky === "winterday" || id === "langkaia");
   const airs: string[] = [];
   // ADR 0008's promise on the three phones upright (order 84), with the page's body.
   const watches: Watch[] = snappy ? PROMISE_PHONES.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } })) : [];
@@ -648,7 +654,7 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
         if (Math.abs(c.rise) > Math.abs(e.most.rise)) e.most = c;
         extremes.set(s.name, e);
       }
-      if (air?.near && n % 3 === 0 && airs.length < 8) for (const f of airFaults(s, p, air)) if (airs.length < 8 && !airs.some((b) => b.endsWith(f))) airs.push(`${s.name}, step ${n}: ${f}`);
+      if ((air?.near || snowy) && n % 3 === 0 && airs.length < 8) for (const f of airFaults(s, p, air, false, snowy)) if (airs.length < 8 && !airs.some((b) => b.endsWith(f))) airs.push(`${s.name}, step ${n}: ${f}`);
       if (banded && bands.length < 8) {
         const key = `${s.cam!.x} ${s.cam!.y} ${s.view.w} ${s.view.h}`;
         let found = met.get(key);

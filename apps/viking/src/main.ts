@@ -1781,8 +1781,11 @@ function render(alpha: number) {
   const shownBubble = door && !speaking && !state.bubble ? null : bubble;
   // Fitted to the screen and clear of the bar and the pad (order 60, feel's file); the place's name keeps off it.
   const said = shownBubble && feel ? feel.settle(shownBubble, shown, barRows, padKit?.rects() ?? []) : null;
+  const o = sceneOverlay(state, shown, sky, look());
   drawOverlay({
-    ...sceneOverlay(state, shown, sky, look()),
+    ...o,
+    // The kit's snow kept off the stretch he reads (order 96, feel's file).
+    snow: feel?.snow(o.snow, p) ?? o.snow,
     banner: plated(state.banner, said?.plates),
     world: p.map,
     boards: scene.boards,
