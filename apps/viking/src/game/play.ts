@@ -66,6 +66,19 @@ function standing(b: Body, map: TileMap, carriers?: readonly Carrier[], before =
   return !!carriers && feelOf(b).assist!.deck(b, carriers, before);
 }
 
+/** How far into moving ground his feet may end a dash and be put on its top (order 98, #341): a raft bobs a pixel at a time. */
+export const SETTLE = 2;
+
+/**
+ * At a dash's end, both bodies (order 98, #341): moving ground whose top his feet have gone into by up to `SETTLE` (a raft risen under
+ * him while he dashed level) puts him on its top, as a dash over still ground ends level on it; the next step lands him there. Before,
+ * from inside it nothing landed him, and he fell through into the water.
+ */
+function settle(b: Body, carriers: readonly Carrier[]) {
+  const feet = b.y + PLAYER.h;
+  for (const c of carriers) if (b.x + PLAYER.w > c.x && b.x < c.x + c.w && feet - c.y > 0.01 && feet - c.y <= SETTLE) return void (b.y = c.y - PLAYER.h);
+}
+
 /** What the player asks for this step: the keys, plus sitting down (up at a bench), the dash, and the shield (down, held). */
 export interface PlayIntent extends Intent {
   sit?: boolean;
@@ -711,6 +724,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
         p.jumpKept = true;
         if (standing(b, p.map, deck ? extraGround(p) : undefined)) (b.onGround = true), (p.dashSpent = false);
       }
+      if (!b.onGround) settle(b, extraGround(p));
       p.dash = null;
       p.dashEnded = p.t;
     }
