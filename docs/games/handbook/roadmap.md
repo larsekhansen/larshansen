@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 97 is chosen from the aspect map's ranking after order 96 (`../aspects/README.md`).
+Order 97, under the thumbs (`../orders/97-under-the-thumbs.md`; ADR 0079): the aspect map's P1 (#297, #318 item 2, #208, #202,
+#294, #295, #212), built on the branch `thumbs` and waiting for the lead's review; nobody has played it with a thumb. What was done and
+what was not: `apps/viking/tools/review/o97/after.md`.
 
 ## Next
 

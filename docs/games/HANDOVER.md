@@ -2693,6 +2693,43 @@ he reads on the viking page; order 86's loose ends looked at. Nobody has seen it
 - **Undo**: `TALL96.on = false` (the sky and the snow; the pops' mend is not behind it), or revert the order 96 commits; nothing of
   play changes either way.
 
+## Order 97: under the thumbs
+
+Order 97 (`orders/97-under-the-thumbs.md`; ADR 0079, amending 0069 and 0074; the aspect map's P1.1, P1.4, P1.5, P1.8; issues #297,
+#318 item 2, #208, #202, #294, #295, #212; before and after in `apps/viking/tools/review/o97/`). Nobody has played it with a thumb. What
+to know:
+- **The pad's middle** is per finger (`Finger.mid` in `createThumbs`, `render/pad.ts`): set to the drawn middle where the finger lands,
+  then clamped to within `TRAIL` (24) of the thumb each move. The way is the side of it, `DEAD` either side standing. A finger that let
+  go (past `SLACK`) and comes back starts from the drawn middle. `TRAIL` reads `?debug&thumb=0` (Infinity: order 87's rule) and
+  `&trail=<px>` once, at load; `createThumbs` takes a trail for the tests. `pad.test.ts` holds the slide to stand and to turn from
+  four drifts on six phones, the old rule's numbers, and a trembling thumb never turning him both ways.
+- **The pad's words** (`wordFit`): one line at 3, one line at 2, two lines at 3, two at 2, in that order. The kit's `.pad` rules are
+  `.pad:not(.own)` (`chrome.css`); the viking page's pad is `class="pad own"` and its `.pad` rule says all it needs itself.
+- **The snappy rules** `tap` (12) and `deck` (true) are `Feel` fields in the kit (`config.ts`, `snappy.ts`, in `RULES`, so `?debug&tap=0`
+  and `&deck=0` take each off and `OFF=tap` in the review tools). `tap`: `tapped` in `game/shield.ts` (`ShieldState.tap` counts the keep
+  down in the air, `least` the steps left on the ground); `play.ts` passes `kept`, a kept dash able to go, so the tap yields to it.
+  `deck`: the kit's `assist.deck` (feel's file), called from `standing` in `play.ts` with the carriers (`extraGround`) where the body
+  has `deck`; `DECK` is 2 px (a bobbing raft moves a whole pixel a step). `rules.test.ts`, "order 97", holds both; the cancel table has
+  their rows (`locks.test.ts` reads `SNAPPY.tap` and `DECK`).
+- **The help line's device**: `device` in `main.ts`, from `lit?.stepped(...)`, which now returns the kind of the press a step took
+  (`render/light.ts`; the light file is fetched as the page starts, so before it comes nothing switches). `useDevice` sets the words
+  and shows the line for five seconds; a gamepad's words are `game/gamepad.ts`, a chunk of its own (`vite.config.ts`). The touch screen
+  (`touch`) still decides the pad, the bar and the other words a touch screen gets (the shield's given card, a door's hint, a sign's
+  `touch` lines): those do not follow the device.
+- **The mirror** is `padLayout`'s fourth argument and the `#walk` button, which `createPad` (the pad's chunk) fills, stores
+  (`viking.walk`) and turns; `main.ts` knows nothing of it. Styled as the body's control (`.feel.walk`, 52 px under it). The frame
+  walk takes `MIRROR=1` (`game/framewalk.ts`) to walk every level with the pad mirrored; the suite walks it unmirrored.
+- **The side's bar under a card**: `pad.frame` keeps `playing` where `p.def.id !== "kart"`, the screen is wider than tall and under
+  600 tall, and `#finish` is shown; two rules in `styles.css` (the side's media) hide the pause and show the sound there. `barLayout`
+  takes `card: true`; `frame.test.ts` checks its rows, its height (the play's) and its targets on its side.
+- **The first script** was 59,689 of the order's 59,700 (ADR 0035's 60 kB is vite's). 11 bytes: the next order that adds to `main.ts`
+  or `play.ts` will have to move something out first.
+- **The tools**: `~/.cache/claude-scratch-larshansen/o97/bin/` (`turn.ts` the slide to stand and to turn from each drift, `presses.ts`
+  items 3 and 4 stepped, `fit.ts` the words' fits per phone, `path.ts` and `drawpath.py` a thumb's path drawn over the pad, `padpics.sh`
+  the pad's pictures). `tools/links.ts` takes `tap`, `deck`, `thumb`, `trail` and `walk` as names, and says a whole run takes 20 to 30
+  minutes.
+- **Undo**: ADR 0079's list; each rule has its switch but the mirror (off unless chosen) and the side's bar.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

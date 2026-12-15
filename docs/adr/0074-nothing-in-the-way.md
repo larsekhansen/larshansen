@@ -24,6 +24,9 @@ a press showed in the frame after it only by the fraction of a step the clock ha
    fall, a life lost, a boss met, the talk panel, the pause's resume, the blink after a hit), what he can do, what cuts it short and from
    which step, what a press does (taken, kept or swallowed and why), and its length before and now. `apps/viking/src/game/locks.test.ts`
    reads every backticked name and number in the table and holds it to the code (a constant, or a run stepped in the test).
+   *Amended by [0079](0079-under-the-thumbs.md) (order 97):* a row for the shield tapped in the air (the snappy body's `tap`), and the
+   dash's row says a jump kept through it is made on moving ground as on still ground (`deck`, `DECK`). Press to draw's kinds (point 7)
+   now also choose the help line's words.
 2. **The snappy shield is a stance he can leave** (the kit's `Feel.leave` and `Feel.swing`, set in `SNAPPY`, read by
    `apps/viking/src/game/shield.ts`): a jump pressed while it comes up or is up drops it and he jumps in that step; a dash pressed drops it
    and he dashes in that step if the pole is his and the dash can go (else the shield holds); a turn while it is up brings it round in 3

@@ -1179,6 +1179,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   8.1 from the calm outline's pale periwinkle, and the colour test caught it in every day sky. Mixing toward the low air instead kept
   it a sky colour (11.7 off). *A tint between white and the sky's blue is near the calm outline; test a new sky colour against the roles
   before looking at it.*
+- **Put a feature's page code in its chunk from the first line** (order 97): the help line's device, the mirrored pad's switch and the
+  side's bar were first written in `main.ts`, the deck's check in `play.ts`; the first script came to 60.04 kB and the build refused
+  it. Moved into the files that already knew the most (the light file already told a press's kind; the pad's file lays the pad out;
+  the kit's `assist` carries the snappy body's code), the whole order cost the first script 252 bytes, 11 under its limit. *Ask which lazy file
+  already knows what the feature needs before writing it in the page.*
+- **Do not edit what the suite reads while it runs** (order 97): several tests read `main.ts` as text; edited while the full suite
+  ran, two failed on a line half written. The fault was the timing, not the code, but the run proved nothing about the commit. *Run the
+  suite on a still tree, or read its failures against what changed under it.*
+- **A tool's limit may be the session's** (order 97): `links.ts` was "over its 20-minute limit", but the tool has none; the 20 minutes
+  were a scratch script's `timeout 1200`. *Before raising a limit, find whose it is.*
 
 ## What worked and should be kept
 
