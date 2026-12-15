@@ -741,22 +741,25 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
  * The touch pad (order 21, ADR 0043): over the picture, not under it. The pad covers the screen and lets every
  * touch through to the game; only its controls take them. `render/pad.ts` places them in the corners a thumb
  * reaches, inside the safe areas; they are see-through, neutral (furniture, not things in the world: none of
- * the roles' colours, ADR 0039), and look pressed in the frame they are pressed, with no transition.
+ * the roles' colours, ADR 0039), and look pressed in the frame they are pressed, with no transition. Since order 97 (#297) the pad is
+ * marked `own` and none of the kit's `.pad` rules (the front page's row of buttons under the picture) reach it: all its look is here.
  */
 body.touch {
   --pad: 0px;
 }
 
 .pad {
+  position: fixed;
   inset: 0;
   z-index: 1;
   display: block;
-  height: auto;
-  padding: 0;
-  background: none;
   pointer-events: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
+.pad[hidden],
 .pad.off {
   display: none;
 }
@@ -814,7 +817,7 @@ body:has(.card.story) .pad {
   display: none;
 }
 
-/* The arrows and the words: cells of the cream over a line of the ink (the kit's `.pad svg` is the front page's smooth arrow). */
+/* The arrows and the words: cells of the cream over a line of the ink. */
 .pad svg.px {
   position: absolute;
   display: block;
@@ -864,9 +867,8 @@ body:has(.card.story) .pad {
 }
 
 /* The way in shares its slot with the shield: shown where there is a door or a bench, or where he has no shield; lit at a door or a
-   bench, dimmed where there is none (the kit's `.pad .enter` is the front page's red, hidden). */
+   bench, dimmed where there is none. */
 .pad .enter {
-  visibility: visible;
   background: rgba(29, 32, 48, 0.34);
 }
 

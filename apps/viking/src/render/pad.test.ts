@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { Action } from "@larshansen/pixelkit/input";
 import { strings } from "../game/i18n";
 import { SHIELD_WORDS } from "../game/shield";
-import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, createThumbs, faceCells, noteFor, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
+import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, TRAIL, createThumbs, faceCells, noteFor, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
 
 // The touch pad in the hand (order 21, ADR 0043): buttons that fit thumbs, and that answer them.
 
@@ -124,7 +124,7 @@ describe("a button answers the thumb", () => {
     expect(r.log.filter(([a, on]) => a === "jump" && on).length).toBe(2);
   });
 
-  test("left and right are one pad he slides across without lifting; its middle stands", () => {
+  test("left and right are one pad he slides across without lifting; a landing in its middle stands", () => {
     const r = rig();
     r.fire("pointerdown", 1, r.mid("move", 0.25));
     expect(r.thumbs.held.left).toBe(true);
@@ -136,12 +136,16 @@ describe("a button answers the thumb", () => {
     r.fire("pointermove", 1, r.mid("move", 0.1));
     expect(r.thumbs.held.left).toBe(true);
     expect(r.thumbs.held.right).toBe(false);
-    // Into the middle: he stands, and the pad shows a thumb resting on it.
-    r.fire("pointermove", 1, r.mid("move", 0.5));
+    // Back a little toward the way it came (order 97: the middle follows the thumb): he stands, and the pad shows a thumb resting.
+    const x = r.mid("move", 0.1).x;
+    r.fire("pointermove", 1, { x: x + TRAIL - DEAD + 1, y: r.mid("move").y });
     expect(r.thumbs.held.left || r.thumbs.held.right).toBe(false);
     expect(r.thumbs.pressed("move")).toBe("rest");
-    r.fire("pointerup", 1, r.mid("move", 0.5));
+    r.fire("pointerup", 1);
     expect(r.thumbs.pressed("move")).toBe("");
+    // A thumb that lands on the drawn middle stands.
+    r.fire("pointerdown", 2, r.mid("move", 0.5));
+    expect(r.thumbs.pressed("move")).toBe("rest");
   });
 
   test("a second finger never cancels the first", () => {
@@ -270,7 +274,8 @@ describe("the move pad holds the thumb (order 87, G14)", () => {
         expect(walking(r)).toBe(side);
         // Up over the play (upright over the slot too, which it never presses), out past the pad's own end (left of it for the left
         // half, though a phone's screen may end first; right toward the screen's middle for the right half), both at once, and down
-        // past the screen's foot: each drift keeps the way he walks.
+        // past the screen's foot: each drift, from where the thumb landed, keeps the way he walks (since order 97 a drift back the
+        // other way turns him: each is its own finger here).
         for (const off of [40, 80, 120]) {
           const out = side === "left" ? m.x - off : m.x + m.w + off;
           for (const at of [
@@ -279,9 +284,11 @@ describe("the move pad holds the thumb (order 87, G14)", () => {
             { x: out, y: m.y - off },
             { x: start.x, y: m.y + m.h + off }
           ]) {
-            r.fire("pointermove", 1, at);
+            r.fire("pointerdown", 2, start);
+            for (let t = 0.25; t <= 1; t += 0.25) r.fire("pointermove", 2, { x: start.x + (at.x - start.x) * t, y: start.y + (at.y - start.y) * t });
             expect(walking(r), `${side}, ${off} px off at ${at.x}, ${at.y}`).toBe(side);
             expect(r.thumbs.held.down || r.thumbs.held.enter || r.thumbs.held.jump || r.thumbs.held.dash).toBe(false);
+            r.fire("pointerup", 2);
           }
         }
         // Past the slack: he stops (a thumb gone up to the bar, or put down to rest far off).
@@ -295,17 +302,82 @@ describe("the move pad holds the thumb (order 87, G14)", () => {
       }
     });
 
-  test("the way is the side of the pad's middle the thumb is on, wherever it has drifted: a slide back across turns him", () => {
-    const r = rig();
-    const m = r.slots.move;
-    const mid = m.x + m.w / 2;
-    r.fire("pointerdown", 1, r.mid("move", 0.8));
-    r.fire("pointermove", 1, { x: m.x + m.w + 60, y: m.y - 70 });
-    expect(walking(r)).toBe("right");
-    r.fire("pointermove", 1, { x: mid - DEAD - 1, y: m.y - 70 });
-    expect(walking(r)).toBe("left");
-    r.fire("pointermove", 1, { x: mid + DEAD + 1, y: m.y - 70 });
-    expect(walking(r)).toBe("right");
+  /**
+   * A thumb's path (order 97): down on the move pad at `at` (a share of its width), slid a px at a time `drift` px past the pad's end
+   * the way it walks (or as far as the screen lets it), then back a px at a time: the px slid back when he stands and when he turns.
+   */
+  function slideBack(w: number, h: number, side: "left" | "right", drift: number, trail = TRAIL) {
+    const slots = padLayout(w, h, NONE);
+    const m = slots.move;
+    const thumbs = createThumbs(() => ({ move: m }), () => undefined, trail);
+    const y = m.y + m.h / 2;
+    const s = side === "right" ? 1 : -1;
+    let x = m.x + m.w * (side === "right" ? 0.8 : 0.2);
+    thumbs.down(1, x, y);
+    const to = Math.max(0.5, side === "right" ? m.x + m.w - 0.5 + drift : m.x + 0.5 - drift);
+    while ((to - x) * s > 0) thumbs.move(1, (x += s * Math.min(1, Math.abs(to - x))), y);
+    expect(thumbs.held[side], `${side} ${drift} px past`).toBe(true);
+    const other = side === "right" ? "left" : "right";
+    let stand = -1;
+    for (let k = 1; k < 500; k++) {
+      thumbs.move(1, x - s * k, y);
+      if (stand < 0 && !thumbs.held[side]) stand = k;
+      if (thumbs.held[other]) return { stand, turn: k };
+    }
+    return { stand, turn: -1 };
+  }
+
+  test(`the middle follows the thumb (order 97): from any drift a slide back of ${TRAIL + DEAD + 1} px turns him, of ${TRAIL - DEAD} stands him`, () => {
+    for (const [w, h] of PHONES)
+      for (const side of ["left", "right"] as const)
+        for (const drift of [0, 30, 60, SLACK - 1]) expect(slideBack(w, h, side, drift), `${w} x ${h}, ${side}, ${drift} px past`).toEqual({ stand: TRAIL - DEAD, turn: TRAIL + DEAD + 1 });
+    // Before order 97 (`?debug&thumb=0`): back across the pad's drawn middle, half the pad and the band past the drift (#297: 148 px
+    // from 60 px past an upright pad's end).
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390]
+    ]) {
+      const half = padLayout(w, h, NONE).move.w / 2;
+      for (const drift of [0, 30, 60, SLACK - 1]) expect(slideBack(w, h, "right", drift, Infinity).turn).toBe(Math.floor(drift + half + DEAD - 0.5) + 1);
+    }
+    expect(slideBack(390, 844, "right", 60, Infinity).turn).toBe(148);
+  });
+
+  test("a resting thumb never flickers between left and right: between a press of one and of the other it has moved more than the band", () => {
+    // Thumbs that rest and tremble: from a landing anywhere on the pad, slid somewhere, then shaken back and forth by up to the band's
+    // width (2 * DEAD) for 400 moves. Whatever it does, he walks one way or stands, never both ways by turns.
+    let seed = 97;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (const [w, h] of PHONES)
+      for (let trial = 0; trial < 40; trial++) {
+        const r = rig(w, h);
+        const m = r.slots.move;
+        r.fire("pointerdown", 1, { x: m.x + m.w * rnd(), y: m.y + m.h * rnd() });
+        const rest = { x: m.x - 40 + (m.w + 80) * rnd(), y: m.y - 60 + 100 * rnd() };
+        r.fire("pointermove", 1, rest);
+        const ways = new Set<string>();
+        for (let k = 0; k < 400; k++) {
+          r.fire("pointermove", 1, { x: rest.x + (rnd() - 0.5) * 2 * DEAD, y: rest.y + (rnd() - 0.5) * 2 * DEAD });
+          if (walking(r)) ways.add(walking(r));
+        }
+        expect(ways.size, `${w} x ${h}, trial ${trial}`).toBeLessThanOrEqual(1);
+      }
+    // And on any path at all, a press of left and one of right are more than 2 * DEAD apart along it.
+    for (let trial = 0; trial < 200; trial++) {
+      const r = rig();
+      const m = r.slots.move;
+      let x = m.x + m.w * rnd();
+      r.fire("pointerdown", 1, { x, y: m.y + 30 });
+      let last = walking(r);
+      let lastX = x;
+      for (let k = 0; k < 300; k++) {
+        x += (rnd() - 0.5) * 16;
+        r.fire("pointermove", 1, { x, y: m.y + 30 });
+        const now = walking(r);
+        if (now && last && now !== last) expect(Math.abs(x - lastX)).toBeGreaterThan(2 * DEAD);
+        if (now) (last = now), (lastX = x);
+      }
+    }
   });
 
   test(`the dead zone: within ${DEAD} px of the pad's middle a thumb holds nothing, landing or sliding; a step past it walks`, () => {
@@ -656,6 +728,21 @@ describe("the pad in the game's own hand (order 87, #284)", () => {
           }
       }
     console.log(`The pad's words in the letters, CSS px a cell: ${[...sizes].map(([k, v]) => `${k} ${[...v].join("/")}`).join(", ")}`);
+  });
+
+  test("Go in and Gå inn on one line in the slot (order 97, #318), on every phone at every ratio, in both faces; the targets as before", () => {
+    for (const [w, h] of PHONES)
+      for (const dpr of RATIOS) {
+        const slots = padLayout(w, h, NONE);
+        expect(slots.shield, `${w} x ${h}`).toMatchObject({ w: 70, h: 66 });
+        const P = whole(2, dpr);
+        for (const word of [strings("en").enter, strings("nb").enter])
+          for (const cells of [faceCells, wordCells]) {
+            const fit = wordFit(word, slots.shield.w - 2 * P, slots.shield.h - 2 * P, P, dpr, cells)!;
+            expect(fit.rows, `${word} at ${w} x ${h} @${dpr}`).toEqual(cells(word, 1));
+            expect(7 * fit.cell).toBeGreaterThanOrEqual(11.66);
+          }
+      }
   });
 
   test("a word in the game's own letters: its ink's rows, as written, broken at its space into two centred lines", () => {

@@ -262,7 +262,9 @@ body.touch {
   background: #fff;
 }
 
-.pad {
+/* The front page's touch pad (a row of buttons under the picture). A page that draws its own pad marks it `own` (the viking page, order 97,
+   #297), and none of these rules reach it. */
+.pad:not(.own) {
   position: fixed;
   left: 0;
   right: 0;
@@ -278,16 +280,16 @@ body.touch {
   -webkit-user-select: none;
 }
 
-.pad[hidden] {
+.pad:not(.own)[hidden] {
   display: none;
 }
 
-.pad div {
+.pad:not(.own) div {
   display: flex;
   gap: 10px;
 }
 
-.pad button {
+.pad:not(.own) button {
   min-width: 64px;
   height: 64px;
   padding: 0 16px;
@@ -301,11 +303,11 @@ body.touch {
   -webkit-tap-highlight-color: transparent;
 }
 
-.pad button.down {
+.pad:not(.own) button.down {
   background: #4a4a5c;
 }
 
-.pad svg {
+.pad:not(.own) svg {
   width: 26px;
   height: 26px;
   fill: none;
@@ -315,12 +317,12 @@ body.touch {
   stroke-linejoin: round;
 }
 
-.pad .enter {
+.pad:not(.own) .enter {
   background: #8a2234;
   visibility: hidden;
 }
 
-.pad .enter.show {
+.pad:not(.own) .enter.show {
   visibility: visible;
 }
 

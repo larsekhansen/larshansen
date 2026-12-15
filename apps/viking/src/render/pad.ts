@@ -70,9 +70,12 @@ const ACTION: Record<Exclude<Control, "move">, Action> = { enter: "enter", dash:
  *
  * - A finger takes the control it goes down on. On no control but within `CATCH` of the move pad, it takes the move pad (a thumb
  *   that misses the pad by a little walks, and does not send him off to where it landed).
- * - The move pad: the side of its middle the finger is on is where he walks, as before; in the middle, `DEAD` either side of the line
- *   between the arrows, he stands (a resting thumb does not walk him). The finger keeps the pad wherever it drifts until it lifts or
- *   goes more than `SLACK` outside it, and then he stops; back on the pad (or within `CATCH` of it) it walks again.
+ * - The move pad: where a finger lands, the side of the pad's drawn middle is where he walks, as before; within `DEAD` either side of
+ *   the line between the arrows he stands (a resting thumb does not walk him). From there on (order 97, ADR 0079) the middle is the
+ *   finger's own and follows it: it trails the thumb by no more than `TRAIL`, so wherever the thumb has drifted a slide back of
+ *   `TRAIL - DEAD` stands him and of more than `TRAIL + DEAD` turns him; and between a press of left and one of right the thumb has always moved
+ *   more than `2 * DEAD` (a resting thumb never flickers between them). The finger keeps the pad wherever it drifts until it lifts or
+ *   goes more than `SLACK` outside it, and then he stops; back on the pad (or within `CATCH` of it) it walks again, from the drawn middle.
  * - A button keeps its finger until it lifts or goes more than `HOLD` outside it: a thumb that rolls off the jump at the top of a
  *   jump does not cut it, nor does one that rolls off the shield drop it. Back on the button itself it holds again.
  * - Dash and Jump are one pair under the right thumb: a finger on one that slides `DEEP` inside the other presses the other and lets
@@ -84,6 +87,19 @@ const ACTION: Record<Exclude<Control, "move">, Action> = { enter: "enter", dash:
  */
 /** Half the move pad's middle, in which a finger walks him neither way: a band `2 * DEAD` wide. */
 export const DEAD = 10;
+/**
+ * How far the move pad's middle trails a finger that walks him (order 97, ADR 0079): the middle is the pad's where the finger lands, and is
+ * pulled along behind the thumb so it is never further than this from it. A thumb drifted anywhere turns him with a slide of
+ * more than `TRAIL + DEAD` (35 px), and stands him with one of `TRAIL - DEAD` (14). Under `?debug`, `&thumb=0` keeps the pad's drawn middle for every
+ * finger (order 87's rule) and `&trail=<px>` tries another trail.
+ */
+export const TRAIL = (() => {
+  const q = typeof location === "undefined" ? null : new URLSearchParams(location.search);
+  if (!q?.has("debug")) return 24;
+  if (q.get("thumb") === "0") return Infinity;
+  const n = Number(q.get("trail"));
+  return q.has("trail") && n > DEAD ? n : 24;
+})();
 /** How far outside the move pad a finger that went down on it still steers. */
 export const SLACK = 128;
 /** How far outside the move pad a finger that lands on no control still takes it, and takes it again once it has let go. */
@@ -114,19 +130,24 @@ export interface Thumbs {
   pressed(c: Control): "" | "down" | "left" | "right" | "both" | "rest";
 }
 
-/** One finger: the control it holds, where it is now, and whether it is close enough to it to press it (it may have let go). */
+/**
+ * One finger: the control it holds, where it is now, and whether it is close enough to it to press it (it may have let go); on the move
+ * pad, its own middle (order 97), where it walks him neither way.
+ */
 interface Finger {
   c: Control;
   x: number;
   y: number;
   on: boolean;
+  mid?: number;
 }
 
 /**
  * The fingers on the pad, as pure state: `rects` says where each shown control is now (CSS pixels), `hold`
- * is told whenever an action is taken up or let go.
+ * is told whenever an action is taken up or let go. `trail`: how far the move pad's middle trails a finger (`TRAIL`; `Infinity`, the
+ * pad's drawn middle for every finger, as before order 97).
  */
-export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: (a: Action, on: boolean) => void): Thumbs {
+export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: (a: Action, on: boolean) => void, trail = TRAIL): Thumbs {
   const fingers = new Map<number, Finger>();
   const held: Record<Action, boolean> = { left: false, right: false, jump: false, up: false, down: false, enter: false, dash: false };
   /** A finger on the move pad in its middle (it holds nothing, and the pad shows it is there). */
@@ -136,11 +157,15 @@ export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: 
     const at = r[f.c];
     if (!at) return null;
     const move = f.c === "move";
+    const was = f.on;
     // Kept within the slack; once let go, taken again only on the control (the move pad: within its catch).
     f.on = near(at, f.x, f.y, f.on ? (move ? SLACK : HOLD) : move ? CATCH : 0);
     if (!f.on) return null;
     if (f.c !== "move") return ACTION[f.c];
-    const dx = f.x - (at.x + at.w / 2);
+    // Its middle (order 97): the pad's drawn one as it lands or comes back, then pulled along to stay within `trail` of the thumb.
+    const from = was && f.mid !== undefined ? f.mid : at.x + at.w / 2;
+    f.mid = Math.min(f.x + trail, Math.max(f.x - trail, from));
+    const dx = f.x - f.mid;
     return Math.abs(dx) <= DEAD ? "rest" : dx < 0 ? "left" : "right";
   }
   function settle() {
@@ -385,13 +410,14 @@ function pixelSvg(rows: string[], cell: number): SVGSVGElement {
 }
 
 /**
- * How a word is drawn in a box `w` x `h` CSS px (inside the control's edge) at a pixel ratio: three CSS px a cell (made whole device
- * pixels) where it fits in one line, else in two (broken at its space), else two px a cell in one line or two; `margin` clear round
- * it. Null if nothing fits (never for the pad's words, `pad.test.ts`).
+ * How a word is drawn in a box `w` x `h` CSS px (inside the control's edge) at a pixel ratio: in one line, at three CSS px a cell (made
+ * whole device pixels) where it fits, else at two; only where one line will not fit at two, in two lines (broken at its space), at three
+ * or two (order 97, #318: "Go in" and "Gå inn" had stood in two lines at three, a tall stack in the slot); `margin` clear round it. Null
+ * if nothing fits (never for the pad's words, `pad.test.ts`).
  */
 export function wordFit(word: string, w: number, h: number, margin: number, dpr: number, cells: (word: string, lines: 1 | 2) => string[] = wordCells): { rows: string[]; cell: number } | null {
-  for (const css of [3, 2])
-    for (const lines of [1, 2] as const) {
+  for (const lines of [1, 2] as const)
+    for (const css of [3, 2]) {
       if (lines === 2 && !word.includes(" ")) continue;
       const rows = cells(word, lines);
       const cell = whole(css, dpr);
