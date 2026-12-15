@@ -29,6 +29,10 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A builder is made to hand back before its measures finish.** Orders 97 and 98's builders were each stopped near
+  350,000 tokens of their own context, while the measures (about two hours: run files, front page, links, suites) were still
+  running; the lead ran or read the rest. Start the measures chain the moment the code is final, keep tool output short, and
+  expect the lead to finish what is left; the hand-back must say which measures did not run.
 - **Two implementers at once** drove the Pi's load to 15 to 30; the viking suite went from
   three minutes to over five and the deploy's tests timed out (a hook's 240 s limit, now 600).
   One at a time unless the gain is worth it.
