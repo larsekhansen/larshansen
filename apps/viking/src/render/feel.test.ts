@@ -614,6 +614,7 @@ describe("footsteps by his own walking (order 73)", () => {
       feel.reset(p);
       const state = { moved: false, walk: 0, stride: 0 };
       const heard: number[] = [];
+      const frames = new Set<string>();
       let carried = 0;
       for (let s = 1; s <= 120; s++) {
         feel.before(p, s);
@@ -623,9 +624,13 @@ describe("footsteps by his own walking (order 73)", () => {
         afterStep(state as never, p.body, IDLE, ev.step, { play: (n: string) => n === "step" && heard.push(s) } as never, strideSteps as never);
         const sf = p.body.onGround ? def.surfaceAt!(p.body.x + 5, p.body.y + 14, p.t) : null;
         if (s > 30 && sf?.belt && Math.abs(p.body.vx - sf.belt) < 1e-9) carried++;
+        if (s > 30) frames.add(feel.pose(p, p.body, 0).name);
       }
       expect(carried).toBeGreaterThanOrEqual(80);
       expect(heard.filter((s) => s > 30)).toEqual([]);
+      // Order 95 (#332): carried with his feet still, he stands, so he breathes (its turn is sixty steps: some of it in ninety); before,
+      // his speed with the belt's counted, he never did.
+      if (body === SNAPPY) expect(frames.has("breath")).toBe(true);
     }
   });
 });

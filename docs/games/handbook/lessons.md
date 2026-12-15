@@ -1155,6 +1155,17 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **A hand two pixels off the head is a stray dot** (order 94): the take-off's raised hands, drawn beside the head, read at phone size
   as specks and cost three outline rectangles over the 12 allowed. Joined to the shoulders (the far one up the back of the head) they
   read as arms and fit. *Look at 19 CSS px before counting rectangles; a pixel that does not touch the figure costs its own rim.*
+- **Ask first whether the target fits the picture at all** (order 95): the order asked the troll and the plough wholly in view in 90 %
+  of their fights upright. A count of the steps where him and the boss fit one view with him in his room said 75.5 % and 52 % on the
+  iPhone before any framing was tried: the camera could not get there, and every framing tried moved the shares by a point. *Measure
+  the ceiling before the attempt; report the gap between the ceiling and the target as the finding.*
+- **Clamp to where the camera will be, not where it aims** (order 95): the framing held him at his room's edge, and the camera's ease
+  (130 ms, about eight steps of his speed) trailed him past it into the view's side. Moving the aim by the trail from his raw speed
+  swung the camera on every start; by his eased speed, he reached the edge; the larger of the two toward each side held both. *A
+  clamp on an eased target must allow for the ease's lag, and the lag is a filter, not a constant.*
+- **A step's motion counts what carries him** (order 95): dropping the lean's "his full run toward what he faces" made Slottet's hot
+  dog come at him unseen while he stood on a moving cart (his own speed nought). His place this step less last step's, carriers and all,
+  mended it. *Where a rule asks how he moves, ask the world's place, not the body's own speed.*
 
 ## What worked and should be kept
 

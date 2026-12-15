@@ -60,9 +60,9 @@ import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 import { createMoments, threatNear, type Pose } from "../alive/moments";
-import { createZone, frameArena } from "../alive/arena";
+import { createZone, frameArena, lookUp } from "../alive/arena";
 import { quality, type PadSides } from "../view";
-import { arrowFor, createLead, leadOf, threats } from "../alive/lead";
+import { FIGHT95, arrowFor, createLead, leadOf, threats } from "../alive/lead";
 import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
 export { createSfx } from "@larshansen/pixelkit/sfx";
@@ -772,8 +772,9 @@ export function createFeel(host: Host) {
       his.lastA = a;
     }
     if (ev.step.jumped && b.airJumps >= was.air) his.jumpAt = t;
-    // Standing still on the ground, and for how long (order 94): his breath comes after a moment of it, held while a threat is near.
-    his.stood = b.onGround && !seated && !p.dash && a <= 0.2 && Math.abs(b.vx) <= 0.2 ? his.stood + 1 : 0;
+    // Standing still on the ground, and for how long (order 94): his breath comes after a moment of it, held while a threat is near. Still
+    // by his own speed over the ground (order 95, #332): on a belt, carried with his feet still, he stands, and breathes and blinks.
+    his.stood = b.onGround && !seated && !p.dash && a <= 0.2 ? his.stood + 1 : 0;
     his.threat = his.stood >= BREATH_AFTER && threatNear(p, b.x + PLAYER.w / 2, b.y + PLAYER.h / 2) !== null;
   }
 
@@ -1118,7 +1119,10 @@ export function createFeel(host: Host) {
           burst(top.x, top.y + 2, 10, 1.3, 14, ROLES.now, WHITE);
           ring(top.x, top.y + 2, 3, 14, 10, ROLES.now, t);
         }
-        if (ev.boss === "beaten") burst(top.x, top.y + 6, 14, 1, 30, COIN.gold, ROLES.now);
+        if (ev.boss === "beaten") {
+          const end = p.boss.rules.end?.(p.boss.state) ?? { x: top.x, y: top.y + 6 };
+          burst(end.x, end.y, 14, 1, 30, COIN.gold, ROLES.now);
+        }
         if (ev.boss === "slam") jolt(0, 1, "slam", 0, 3);
         // The encore (order 29): Loki's borrowed tells sound as the boss they are borrowed from, in the "now" violet; his
         // pose strikes a chord; the jaws snap; a piece of his glamour flies off in glitter; the stage goes plain.
@@ -1452,15 +1456,24 @@ export function createFeel(host: Host) {
     },
     /**
      * Where the camera looks: his lead, a turn eased and growing with his speed (order 84, `alive/lead.ts`), folded into `focus`; then
-     * `focus` moved to frame a boss's arena while he is in it and it is awake (order 83, `alive/arena.ts`), or else to keep what can
-     * reach him in view with him (order 84). `pad`: the touch pad's sides on a phone on its side, kept clear of the boss (order 84,
-     * #265). True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
+     * `focus` moved to keep what can reach him in view with him (order 84; his motion in the last step with what carries him, order 95);
+     * then, from there, to frame a boss's arena while he is in it and it is awake (order 83, `alive/arena.ts`; order 95: eased from where
+     * the threats left it, so the fight's framing comes in and goes out without a jolt). `pad`: the touch pad's sides on a phone on its
+     * side, kept clear of the boss (order 84, #265). And (order 95, #149) a height the level keeps clear of the bar (`bar` art px tall)
+     * looked up to. True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
      */
-    framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, pad?: PadSides): boolean {
+    framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, pad?: PadSides, bar = 0): boolean {
       const jump = moments.jumps();
+      focus.lookUp = (focus.lookUp ?? 0) + lookUp(p.def.above, p.body.x + PLAYER.w / 2, focus.y, view.h, bar);
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding);
       focus.facing = 0;
-      if (!frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad)) threats(p, focus, vw, Math.sign(lead.face) || p.body.facing);
+      // `?debug&fight=0`: the order before (the arena, else the threats).
+      if (!FIGHT95.on) {
+        if (!frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad)) threats(p, focus, vw, Math.sign(lead.face) || p.body.facing);
+        return jump;
+      }
+      threats(p, focus, vw, Math.sign(lead.face) || p.body.facing, p.body.x - was.x);
+      frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad);
       return jump;
     },
     /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */

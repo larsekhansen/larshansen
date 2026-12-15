@@ -388,6 +388,8 @@ const FROGNER_GLASS: Stuff = { name: "frognerseteren glass", ramp: [mix(mix(P.sa
 const FROGNER_X0 = 11 * TILE;
 const FROGNER_X1 = 28 * TILE;
 const FROGNER_TOP = TOP_ROW * TILE - 4 * TILE - 22;
+/** The foot of the dragon heads at the ends of its ridge (they stand 20 px over it): the camera keeps their tops clear of the bar. */
+const HEADS_Y = TOP_ROW * TILE - 4 * TILE - 21;
 function frognerPiece(g: Grid) {
   const gr = TOP_ROW * TILE;
   const at = (x: number, y: number, c: string | null) => dot(g, x - (FROGNER_X0 - 10), y - FROGNER_TOP, c);
@@ -459,8 +461,8 @@ function frognerseteren(v: View) {
   // The carved barge board along its eaves, and a dragon head at each end of the ridge (order 48: the dragon style that makes it
   // Frognerseteren); skis against the wall.
   bargeBoard(CARVED, x0 - 8, x1 + 8, g - 4 * TILE - 3);
-  dragonHead(CARVED, x0 + 26, g - 4 * TILE - 21, -1);
-  dragonHead(CARVED, x1 - 26, g - 4 * TILE - 21, 1);
+  dragonHead(CARVED, x0 + 26, HEADS_Y, -1);
+  dragonHead(CARVED, x1 - 26, HEADS_Y, 1);
   skis(SKI, x0 + 3, g);
   // The hire sledges leaning on the shed.
   for (let k = 0; k < 3; k++) R(29 * TILE + 4 + k * 12, g - 18, 4, 18, k % 2 ? SLEDGE_WINE : K.sledgeWood);
@@ -976,6 +978,9 @@ export const KORKETREKKEREN: LevelDef = {
   looks: LOOKS,
   bed: "snow",
   places: [{ kind: "brook", x: 2886 }, { kind: "tit", x: 1526 }],
+  // Frognerseteren's dragon heads kept clear of the bar on a phone on its side, from the start until he nears the sledge (order 95,
+  // #149: they stood behind it); upright they are clear by themselves.
+  above: { x0: 0, x1: RIDE.from - 4 * TILE, y: HEADS_Y - 20 },
   // The air in the snow: the far layers fade into a grey-white (order 22).
   air: "#e6ebef",
   map: MAP,

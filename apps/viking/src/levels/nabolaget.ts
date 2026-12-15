@@ -1419,7 +1419,8 @@ export const NABOLAGET: LevelDef = {
   drum: 7,
   boss: ploughBoss(PLOUGH_DEF),
   // Order 83 (ADR 0065): the street from the washing line to where the plough is parked, framed while it is awake; its name on a plate.
-  arena: { x0: PLOUGH_DEF.line.x0, x1: PLOUGH_DEF.x + PLOUGH.w / 2, from: PLOUGH_DEF.wakeAt },
+  // Order 95: its blade is drawn up to 19 px past its box ahead of it (order 77's census), and is framed with it.
+  arena: { x0: PLOUGH_DEF.line.x0, x1: PLOUGH_DEF.x + PLOUGH.w / 2, from: PLOUGH_DEF.wakeAt, ahead: 19 },
   plate: { name: { nb: "Brøytebilen", en: "The snow plough" }, line: { nb: "Gamle Oslos siste hinder", en: "Gamle Oslo's last hurdle" }, glam: ENEMY.lime },
   bossWords: {
     // Its arrival (order 27): the story's line for it (`game/story.ts`).

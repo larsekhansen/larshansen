@@ -518,6 +518,51 @@ and at the phone's size, are on the Pi in
 ~/.cache/claude-scratch-larshansen/o94/shots/
 (look/ has the five to see first).
 
+## Every fight in view (95)
+
+In a fight the camera now frames the boss with
+its club or blade, keeps it off the buttons on
+a phone on its side, keeps him in view as he
+runs, and eases where it jumped (ADR 0077).
+Upright the troll and the plough still cannot
+both be in view with him most of the time: the
+fights are wider than the phone. Nobody has
+seen it move. Each pair: new, then as it was
+(&fight=0, the camera only).
+
+1. The troll, upright, then on its side. Is
+   the troll in view enough to fight it? Does
+   the camera swing, or follow calmly?
+https://larshansen.dev/viking/?debug&told&level=nordmarka&x=3000#nordmarka
+https://larshansen.dev/viking/?debug&told&level=nordmarka&x=3000&fight=0#nordmarka
+2. The plough, upright, then on its side: its
+   blade off the Jump and Dash buttons?
+https://larshansen.dev/viking/?debug&told&level=nabolaget&x=2600#nabolaget
+https://larshansen.dev/viking/?debug&told&level=nabolaget&x=2600&fight=0#nabolaget
+3. The serpent: when it comes up somewhere
+   else the camera glides there, not jumps.
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=3500#gamlebyen
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=3500&fight=0#gamlebyen
+4. Loki's stage, both ways round.
+https://larshansen.dev/viking/?debug&told&level=encore#encore
+https://larshansen.dev/viking/?debug&told&level=encore&fight=0#encore
+5. Stand still in Stortinget, a trolley far
+   off ahead: the view no longer leans at it.
+https://larshansen.dev/viking/?debug&told&level=stortinget&x=540#stortinget
+https://larshansen.dev/viking/?debug&told&level=stortinget&x=540&fight=0#stortinget
+6. On its side at Frognerseteren: the dragon
+   heads on the roof, clear of the bar now?
+https://larshansen.dev/viking/?debug&told&level=korketrekkeren&x=72#korketrekkeren
+https://larshansen.dev/viking/?debug&told&level=korketrekkeren&x=72&fight=0#korketrekkeren
+7. Beat the troll: its club turns to stone in
+   its hand. Beat the serpent: the gold bursts
+   from its head. (No switch: plain mends.)
+
+The fights' pictures, eight moments a boss,
+before and after, are on the Pi in
+~/.cache/claude-scratch-larshansen/o95/shots/
+(first5/ has the five to see first).
+
 ## The page
 
 One page, for the game in your hand. Open

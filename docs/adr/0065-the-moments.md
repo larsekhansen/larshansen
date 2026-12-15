@@ -64,6 +64,10 @@ arena where it fits (the troll's on a phone on its side); else him and the boss'
 as keeps him in view with his room. It eases in and out with a time constant of 150 ms on top of the camera's own (about 0.4 s all
 told) and never jumps (but at a level's start, a door, a stepped picture, and the cut under a lost life's dark). Up and down the camera
 is his as ever. For the troll, the plough, the serpent and Loki's stage. The frame test's walk frames the same way (`game/framewalk.ts`).
+*Amended by [0077](0077-every-fight-in-view.md) (order 95):* what is framed is the boss's body with what it holds out ahead (the
+troll's club, the plough's blade); on a phone on its side it is kept clear of the pad's columns first; him in his room where the camera
+will be (its ease's trail made up); more room for him where the boss cannot be in view anyway; a jump of the boss followed over 120 ms;
+the blend eased in and out, from where the threats left the view.
 
 **6. Loki has no plate and no hold.** His entrance is his band's intro and his own line in the talk panel with his face; the band keeps
 the level's clock, so nothing may be held against it. His stage is framed (5).
