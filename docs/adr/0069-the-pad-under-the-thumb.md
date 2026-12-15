@@ -24,6 +24,9 @@ answer a press at once (P2 3.5); what lost the press was the pad between the thu
 - **G17** (#294): a gamepad pulled out mid-hold left what it held held; the help's words were chosen once at load.
 - **G15** (#295): nothing could be mirrored, moved or resized.
 
+*Amended by [0079](0079-under-the-thumbs.md) (order 97):* the help's words now follow the last thing played with (G17), and the pad can
+be mirrored from the map (G15; not moved or resized). The kit's `.pad` rules no longer reach the viking page (`.pad:not(.own)`).
+
 ## Decision
 
 **1. The thumb's rules, in CSS pixels** (`render/pad.ts`, `createThumbs`; the numbers are its exported constants). Forgiving where the
@@ -68,6 +71,10 @@ would lie (ADR 0043's "not chosen": a button that moves under a thumb looking fo
 same forgiveness, and the slack (128 px) the drifting thumb. Not tried either: a middle that follows a thumb past the pad's end, so a
 turn after a long drift is a short slide; with the middle fixed, a thumb that has drifted 60 px past the pad's right end turns him left
 only back across the pad's middle. The first thing to try if Lars finds turning after a drift slow.
+
+*Amended by [0079](0079-under-the-thumbs.md) (order 97, #297):* tried and chosen. The first touch still reads the drawn middle (no
+floating origin); from there the middle follows the thumb, never more than 24 px behind it (`TRAIL`), so from any drift a slide of 35 px
+turns him (148 from 60 px past before). `?debug&thumb=0` gives this record's rule back.
 
 **3. The pad in the game's own hand** (#284; `render/pad.ts` draws, `styles.css` "The pad in the game's own hand" styles). The bar's
 and the cards' night-blue board (ADR 0067), see-through over the play:

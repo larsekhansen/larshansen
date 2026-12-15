@@ -58,6 +58,8 @@ export const PLANT = process.env.PLANT ?? "";
  * `TYPE=system`, in the system font as before (`?type=system`), measured in the widest font the page falls back to.
  */
 export const LETTERS = (process.env.TYPE ?? "letters") !== "system";
+/** `MIRROR=1` (order 97): the walk with the pad mirrored, the move pad on the right and the buttons on the left (`padLayout`). */
+const MIRROR = process.env.MIRROR === "1";
 /** The stylesheets the bar is laid out by; `PLANT=wrap` widens line 2's rune slots upright (18 px to 24), a row too wide. */
 export const STYLES = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 export const CHROME = readFileSync(new URL("../../../../packages/pixelkit/src/chrome.css", import.meta.url), "utf8");
@@ -137,7 +139,7 @@ const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < 
 function shotOf(w: number, h: number, dpr: number, label: string, safe: Insets, minWidth = MIN_WIDTH): Shot {
   const v = viewFor(w, h, dpr, minWidth);
   const unit = v.k / dpr;
-  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), px: null, lift: 0, jolt: 0, move: 0, last: null };
+  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe, MIRROR), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), px: null, lift: 0, jolt: 0, move: 0, last: null };
 }
 
 function shots(): Shot[] {

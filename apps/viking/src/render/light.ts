@@ -345,12 +345,15 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
     },
     /**
      * A step is over. If it `took` a press of his, the key's or the touch's since the last step (or else a game pad's, at the time it last
-     * changed) is clocked to the next frame drawn; a press it did not take is not clocked.
+     * changed) is clocked to the next frame drawn; a press it did not take is not clocked. Its kind, for the page's help line, which
+     * since order 97 follows the last thing he played with (`useDevice` in `main.ts`).
      */
-    stepped(took: boolean) {
+    stepped(took: boolean): PressKind | undefined {
       if (took && !pending) for (const g of globalThis.navigator?.getGamepads?.() ?? []) if (g?.connected) (pending = { kind: "pad", t: g.timestamp });
       if (took) taken = pending;
+      const kind = took ? pending?.kind : undefined;
       pending = null;
+      return kind;
     },
     /** A frame drawn at `now` (its animation frame's time; none when stepped by hand, and nothing clocked): the press taken since the last frame, clocked to it. */
     drew(now: number) {

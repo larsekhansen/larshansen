@@ -59,7 +59,7 @@ import { createHalt, wirePause } from "./game/pause";
 import { HEARTS, LIVES, againAtBoss, benchAt, cannonArc, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
-import type { Light } from "./render/light";
+import type { Light, PressKind } from "./render/light";
 import { PROGRESS_KEY, allRunes, clearLevel, findBracteate, fresh, furthestOpen, hasPole, hasProgress, hasShield, isOpen, readProgress, timeKey, writeProgress, type Progress } from "./game/progress";
 import { RUNE_CHARS } from "./game/runes";
 import { BUILT, ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER, loadLevel, loadedLevel } from "./levels/index";
@@ -400,10 +400,11 @@ function openScene(id: string, at?: string) {
   if (halting.lift()) sfx.hold?.(false);
   dashButton.hidden = !pole || scene.map;
   showShieldButton(!!play.shield?.has && !scene.map);
-  // On a touch screen the help line is only ever a note of what just changed (order 21): never the keys.
-  if (touch) help.hidden = true;
+  // On a touch screen the help line is only ever a note of what just changed (order 21): never the keys. Since order 97 it follows the
+  // last thing played with (`device`), not the screen.
+  if (device === "touch") help.hidden = true;
   if (scene.map) {
-    if (!touch) help.textContent = t.help;
+    if (device !== "touch") help.textContent = padWords?.help ?? t.help;
   } else keysLine(play);
   feel?.reset(play);
   // The story (order 27): a line under the place's name where it has one, and the opening card the first time on the map.
@@ -762,21 +763,46 @@ let keysWere = { pole: false, shield: false, riding: false };
 function keysLine(p: Play) {
   keysRiding = p.riding;
   const sw = shieldKit?.SHIELD_WORDS[lang];
-  const text = p.riding && sw ? sw.helpSledge : t.helpLevel(p.pole, p.shield?.has && sw ? sw.help : "");
+  const shield = !!p.shield?.has && !!sw;
+  // A gamepad's words when it was the last thing he played with (order 97, `useDevice`).
+  const text = padWords ? (p.riding && sw ? padWords.sledge : padWords.level(p.pole, shield)) : p.riding && sw ? sw.helpSledge : t.helpLevel(p.pole, shield ? sw.help : "");
   const now = { pole: p.pole, shield: !!p.shield?.has, riding: p.riding };
-  // On a touch screen the help line never names keys: it says only what changed, in the pad's words (order 21).
-  const note = touch && keysSaid && text !== keysSaid ? padMod?.noteFor(lang, keysWere, now) ?? null : null;
+  // Played by touch the help line never names keys: it says only what changed, in the pad's words (order 21).
+  const fingers = device === "touch";
+  const note = fingers && keysSaid && text !== keysSaid ? padMod?.noteFor(lang, keysWere, now) ?? null : null;
   keysWere = now;
-  if (keysSaid && text !== keysSaid && (!touch || note)) {
+  if (keysSaid && text !== keysSaid && (!fingers || note)) {
     help.hidden = false;
     state.helpUntil = state.steps + 300;
   }
   keysSaid = text;
-  if (!touch) help.textContent = text;
+  if (!fingers) help.textContent = text;
   else if (note) help.textContent = note;
   const word = (p.riding ? sw?.duck : sw?.shield) ?? "";
   shieldButton.textContent = word;
   shieldButton.setAttribute("aria-label", word);
+}
+/**
+ * The last thing he played with (order 97, ADR 0079, #294): the keys, the touch pad or a gamepad, as the light file tells the press a
+ * step took (`render/light.ts`, `stepped`). The help line's words follow it, switched as he picks another up: the keys' words, the pad's
+ * notes, or a gamepad's (`game/gamepad.ts`, fetched the first time one is used; `padWords` while it is the one), back on the line for
+ * five seconds. The pad on the screen and the bar stay the screen's (`touch`).
+ */
+let device: PressKind = touch ? "touch" : "key";
+let padWords: (typeof import("./game/gamepad").GAMEPAD_WORDS)["en"] | null = null;
+function useDevice(d: PressKind) {
+  if (d === device) return;
+  device = d;
+  padWords = null;
+  if (d === "pad") void import("./game/gamepad").then((m) => device === "pad" && ((padWords = m.GAMEPAD_WORDS[lang]), helpAgain()), fell);
+  else helpAgain();
+}
+function helpAgain() {
+  keysSaid = "";
+  if (scene.map) help.textContent = padWords?.help ?? t.help;
+  else keysLine(scene.play);
+  help.hidden = device === "touch";
+  state.helpUntil = state.steps + 300;
 }
 /** Shows the shield's button or not; with it the pad's buttons are made smaller, so they all fit. */
 function showShieldButton(on: boolean) {
@@ -1048,7 +1074,7 @@ const halting = createHalt({
   up() {
     input.clear();
     sfx.hold?.(true);
-    cardUp("paused", t.pausedTitle, touch ? "" : t.pausedKeys);
+    cardUp("paused", t.pausedTitle, device === "key" ? t.pausedKeys : "");
     say(t.pausedTitle);
     labelPause();
   },
@@ -1420,7 +1446,9 @@ function stepOnce() {
   }
   if (cardGoes(state.card, state.steps - state.cardAt, view.reduced)) outToMap();
   feel?.step(scene.play, state.steps);
-  lit?.stepped(tookAt === state.steps); // a press taken in this step is clocked to the next frame; one not taken, not at all
+  // A press taken in this step is clocked to the next frame; one not taken, not at all. Its kind is the help line's (order 97).
+  const took = lit?.stepped(tookAt === state.steps);
+  if (took) useDevice(took);
   if (state.feather && state.steps - state.feather.since === FEATHER_FALL) feel?.feather(shown.x + PLAYER.w / 2, shown.y + 4);
   stepEnd(state, scene.doors, input, scene.skies);
 }
@@ -1881,7 +1909,8 @@ function covers(r: Rect): boolean {
 /** On a touch screen, once a frame: the bar, the pad and the help line's note (`render/pad.ts`, order 21). */
 function inHand(p: Play) {
   padKit?.frame(p, {
-    // The bar stays as in play while paused (order 85): the pause's button under the thumb that pressed it, nothing unfolding.
+    // The bar stays as in play while paused (order 85): the pause's button under the thumb that pressed it, nothing unfolding. On its
+    // side, over a level's every card, too (order 97: the pad's file).
     level: mode === "scene" && !scene.map && (!state.card || state.card === "paused") && !fetching,
     on: mode === "scene" && !state.card && !fetching,
     still: frozen() || state.finished || !!state.flight || !!p.loaded || state.mode !== "play",

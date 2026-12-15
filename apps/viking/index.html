@@ -68,6 +68,8 @@
       <p class="sr-only" id="announce" aria-live="polite"></p>
       <!-- On the line map: which body he plays, snappy or classic, and a press changes it (order 71, ADR 0059). -->
       <button type="button" id="feel" class="feel" hidden></button>
+      <!-- On the map on a touch screen: which thumb walks, the pad mirrored or not (order 97, ADR 0079). -->
+      <button type="button" id="walk" class="feel walk" hidden></button>
       <p class="card loading" id="loading" role="status" hidden></p>
       <div class="card" id="finish" role="status" hidden>
         <strong id="finish-title"></strong>
@@ -93,7 +95,7 @@
     </main>
 
     <!-- The touch pad, over the picture (order 21): placed and followed by src/render/pad.ts. -->
-    <div class="pad" id="pad" hidden>
+    <div class="pad own" id="pad" hidden>
       <!-- Its halves, its middle, its arrows and its catch, and each button's word in pixels, are drawn by render/pad.ts (order 87). -->
       <div class="move" role="group" aria-label="Walk left or right"></div>
       <button type="button" data-action="enter" class="enter">Go in</button>

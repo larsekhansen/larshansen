@@ -52,15 +52,18 @@ export interface Box {
   h: number;
 }
 
-/** Whether his feet are on ground (a tile's top, solid or one-way, or a ramp): a dash leaves him level there, with his footing taken away. */
-function standing(b: Body, map: TileMap): boolean {
+/**
+ * Whether his feet are on ground (a tile's top, solid or one-way, or a ramp): a dash leaves him level there, with his footing taken away.
+ * Given moving ground (`carriers`, the snappy body's `deck`, order 97, #202), a carrier's top under his feet counts too and he is put on
+ * it (the kit's `assist.deck`): where it is after this step's move, or (`before`) where it was before it.
+ */
+function standing(b: Body, map: TileMap, carriers?: readonly Carrier[], before = false): boolean {
   const feet = b.y + PLAYER.h;
   const ramp = map.rampAt(b.x + PLAYER.w / 2);
   if (ramp !== null && Math.abs(ramp - feet) < 0.5) return true;
   const r = Math.round(feet / TILE);
-  if (Math.abs(feet - r * TILE) > 0.01) return false;
-  for (const c of [Math.floor(b.x / TILE), Math.floor((b.x + PLAYER.w - 0.01) / TILE)]) if (map.isSolid(c, r) || map.isOneWay(c, r)) return true;
-  return false;
+  if (Math.abs(feet - r * TILE) <= 0.01) for (const c of [Math.floor(b.x / TILE), Math.floor((b.x + PLAYER.w - 0.01) / TILE)]) if (map.isSolid(c, r) || map.isOneWay(c, r)) return true;
+  return !!carriers && feelOf(b).assist!.deck(b, carriers, before);
 }
 
 /** What the player asks for this step: the keys, plus sitting down (up at a bench), the dash, and the shield (down, held). */
@@ -77,6 +80,9 @@ export interface ShieldState {
   facing: 1 | -1;
   /** Steps a jump pressed while it was up is kept (see `shield.ts`). */
   jump?: number;
+  /** Order 97 (the snappy body's `tap`): steps down pressed in the air is kept for his landing, and steps a tapped shield is still held. */
+  tap?: number;
+  least?: number;
 }
 
 /**
@@ -88,7 +94,7 @@ export interface ShieldRules {
    * Before his body moves: down on the ground raises it. The keys he is left with (no walking or jumping while it comes up or is up; with
    * the snappy body a jump, or a dash that could go (`dash`), leaves it, order 92).
    */
-  step(s: ShieldState, b: Body, intent: PlayIntent, dash?: boolean): PlayIntent;
+  step(s: ShieldState, b: Body, intent: PlayIntent, dash?: boolean, kept?: boolean): PlayIntent;
   /** A thrown thing that reaches its face from in front: stopped. */
   stops(s: ShieldState, b: Body, shot: Shot, box: Box): boolean;
   /** Something that runs into him from `fromX` (its box, when it has one; `from`, when it comes from above or below): held off. */
@@ -663,9 +669,11 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
     p.jumpKept = false;
     if (!p.dash) intent = { ...intent, jumpPressed: true };
   }
-  // A dash pressed is kept whatever the shield makes of this step (order 78); the shield, up or coming up, still holds it off.
+  // A dash pressed is kept whatever the shield makes of this step (order 78); the shield, up or coming up, still holds it off. One only
+  // tapped in the air (order 97) does not: it goes for a dash kept into this step (`kept`, the dash able to go), as for one pressed.
   const dashPressed = !!intent.dash;
-  if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent, dashPressed && !!p.pole && !p.dash && !p.dashSpent && p.t - p.dashEnded >= DASH_REST);
+  const may = !!p.pole && !p.dash && !p.dashSpent && p.t - p.dashEnded >= DASH_REST;
+  if (p.shield && !p.sitting) intent = p.shield.rules.step(p.shield, b, intent, dashPressed && may, p.dashKept > 1 && may);
 
   // The ski pole: a dash, level, the way he faces or steers, once each time he is off the ground.
   const { dash: DASH, move: MOVE, jump: JUMP } = feelOf(b);
@@ -683,8 +691,10 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
   const prevBottom = b.y + PLAYER.h;
   // A jump pressed during a dash (order 78): in its last steps, from the ground or with a jump in the air left, the dash ends and he
   // jumps now; otherwise it is kept for the step the dash ends.
+  // Moving ground counts as still ground does (order 97, the snappy body's `deck`).
+  const deck = feelOf(b).deck;
   if (KEEP && p.dash && intent.jumpPressed) {
-    const ground = standing(b, p.map);
+    const ground = standing(b, p.map, deck ? extraGround(p) : undefined, true);
     if (p.dash.left <= DASH_CANCEL && (ground || (p.feather && b.airJumps > 0))) {
       if (ground) (b.onGround = true), (p.dashSpent = false);
       b.vx = p.dash.dir * MOVE.run;
@@ -699,7 +709,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
       // The jump kept: on the ground he dashed along, he stands there for it (the dash took his footing away).
       if (p.dash.jump) {
         p.jumpKept = true;
-        if (standing(b, p.map)) (b.onGround = true), (p.dashSpent = false);
+        if (standing(b, p.map, deck ? extraGround(p) : undefined)) (b.onGround = true), (p.dashSpent = false);
       }
       p.dash = null;
       p.dashEnded = p.t;

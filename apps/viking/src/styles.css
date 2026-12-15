@@ -741,22 +741,25 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
  * The touch pad (order 21, ADR 0043): over the picture, not under it. The pad covers the screen and lets every
  * touch through to the game; only its controls take them. `render/pad.ts` places them in the corners a thumb
  * reaches, inside the safe areas; they are see-through, neutral (furniture, not things in the world: none of
- * the roles' colours, ADR 0039), and look pressed in the frame they are pressed, with no transition.
+ * the roles' colours, ADR 0039), and look pressed in the frame they are pressed, with no transition. Since order 97 (#297) the pad is
+ * marked `own` and none of the kit's `.pad` rules (the front page's row of buttons under the picture) reach it: all its look is here.
  */
 body.touch {
   --pad: 0px;
 }
 
 .pad {
+  position: fixed;
   inset: 0;
   z-index: 1;
   display: block;
-  height: auto;
-  padding: 0;
-  background: none;
   pointer-events: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
+.pad[hidden],
 .pad.off {
   display: none;
 }
@@ -814,7 +817,7 @@ body:has(.card.story) .pad {
   display: none;
 }
 
-/* The arrows and the words: cells of the cream over a line of the ink (the kit's `.pad svg` is the front page's smooth arrow). */
+/* The arrows and the words: cells of the cream over a line of the ink. */
 .pad svg.px {
   position: absolute;
   display: block;
@@ -864,9 +867,8 @@ body:has(.card.story) .pad {
 }
 
 /* The way in shares its slot with the shield: shown where there is a door or a bench, or where he has no shield; lit at a door or a
-   bench, dimmed where there is none (the kit's `.pad .enter` is the front page's red, hidden). */
+   bench, dimmed where there is none. */
 .pad .enter {
-  visibility: visible;
   background: rgba(29, 32, 48, 0.34);
 }
 
@@ -1201,6 +1203,18 @@ body.touch.playing .stage {
   body.touch:not(.playing):not(.in-maze) .apps ul {
     flex-wrap: nowrap;
   }
+
+  /* Order 97 (ADR 0079, #212): over a level's card (its end, Game over, a broken step) the bar stays as in play, the run's one thin row:
+     the runes, the clock, the hearts, the lives and the skilling, and the sound at its end in the pause's place (no pause over a card).
+     The links (doors on the map, folded there too) are under the card's way to the map. Upright the card's bar is as it was. To undo,
+     take these out and the page's `level` its side's case (`main.ts`, `inHand`). */
+  body.touch.playing:has(#finish:not([hidden]):not(.paused)) #pause {
+    display: none;
+  }
+
+  body.touch.playing:has(#finish:not([hidden]):not(.paused)) #mute {
+    display: grid;
+  }
 }
 
 /*
@@ -1294,6 +1308,11 @@ body.touch.playing .stage {
     right: calc(12px + var(--safe-right, env(safe-area-inset-right)));
     top: max(calc(var(--bar, 0px) + 10px), 66px);
   }
+}
+
+/* Which thumb walks (order 97, ADR 0079, #295): the same control, under the body's, 8 px clear of it. */
+.walk {
+  margin-top: 52px;
 }
 
 .feel[hidden],

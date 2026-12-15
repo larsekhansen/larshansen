@@ -48,7 +48,7 @@ export const GAP = 10;
  * jump in the bottom right corner, the dash to its left a little higher (the jump is the lowest), and the slot
  * above the jump, which the way in and the shield share (one of them shown at a time).
  */
-export function padLayout(w: number, h: number, safe: Insets): Record<Control, Rect> {
+export function padLayout(w: number, h: number, safe: Insets, mirrored = false): Record<Control, Rect> {
   const left = safe.left + EDGE;
   const right = w - safe.right - EDGE;
   const bottom = h - safe.bottom - EDGE;
@@ -59,7 +59,11 @@ export function padLayout(w: number, h: number, safe: Insets): Record<Control, R
   // Upright, over the move pad: the left thumb walks, or (where he cannot walk: the shield up, the sledge, a door)
   // does up and down. On its side, over the jump: there a slot over the move pad stands where he starts a level.
   const up = h > w ? { x: left, y: move.y - GAP - SIZE.shield.h, ...SIZE.shield } : { x: jump.x + (SIZE.jump.w - SIZE.shield.w) / 2, y: jump.y - GAP - SIZE.shield.h, ...SIZE.shield };
-  return { move, enter: up, dash, shield: { ...up }, jump };
+  const slots = { move, enter: up, dash, shield: { ...up }, jump };
+  // Mirrored (order 97, ADR 0079, #295): the move pad under the right thumb, the buttons under the left, each turned over the middle of
+  // the screen's safe width, so each keeps its edge's distance (the notch's side included) and its size.
+  if (mirrored) for (const r of Object.values(slots)) r.x = left + right - r.x - r.w;
+  return slots;
 }
 
 /** What each control holds. The move pad is two: left over its left half, right over its right. */
@@ -70,9 +74,12 @@ const ACTION: Record<Exclude<Control, "move">, Action> = { enter: "enter", dash:
  *
  * - A finger takes the control it goes down on. On no control but within `CATCH` of the move pad, it takes the move pad (a thumb
  *   that misses the pad by a little walks, and does not send him off to where it landed).
- * - The move pad: the side of its middle the finger is on is where he walks, as before; in the middle, `DEAD` either side of the line
- *   between the arrows, he stands (a resting thumb does not walk him). The finger keeps the pad wherever it drifts until it lifts or
- *   goes more than `SLACK` outside it, and then he stops; back on the pad (or within `CATCH` of it) it walks again.
+ * - The move pad: where a finger lands, the side of the pad's drawn middle is where he walks, as before; within `DEAD` either side of
+ *   the line between the arrows he stands (a resting thumb does not walk him). From there on (order 97, ADR 0079) the middle is the
+ *   finger's own and follows it: it trails the thumb by no more than `TRAIL`, so wherever the thumb has drifted a slide back of
+ *   `TRAIL - DEAD` stands him and of more than `TRAIL + DEAD` turns him; and between a press of left and one of right the thumb has always moved
+ *   more than `2 * DEAD` (a resting thumb never flickers between them). The finger keeps the pad wherever it drifts until it lifts or
+ *   goes more than `SLACK` outside it, and then he stops; back on the pad (or within `CATCH` of it) it walks again, from the drawn middle.
  * - A button keeps its finger until it lifts or goes more than `HOLD` outside it: a thumb that rolls off the jump at the top of a
  *   jump does not cut it, nor does one that rolls off the shield drop it. Back on the button itself it holds again.
  * - Dash and Jump are one pair under the right thumb: a finger on one that slides `DEEP` inside the other presses the other and lets
@@ -84,6 +91,19 @@ const ACTION: Record<Exclude<Control, "move">, Action> = { enter: "enter", dash:
  */
 /** Half the move pad's middle, in which a finger walks him neither way: a band `2 * DEAD` wide. */
 export const DEAD = 10;
+/**
+ * How far the move pad's middle trails a finger that walks him (order 97, ADR 0079): the middle is the pad's where the finger lands, and is
+ * pulled along behind the thumb so it is never further than this from it. A thumb drifted anywhere turns him with a slide of
+ * more than `TRAIL + DEAD` (35 px), and stands him with one of `TRAIL - DEAD` (14). Under `?debug`, `&thumb=0` keeps the pad's drawn middle for every
+ * finger (order 87's rule) and `&trail=<px>` tries another trail.
+ */
+export const TRAIL = (() => {
+  const q = typeof location === "undefined" ? null : new URLSearchParams(location.search);
+  if (!q?.has("debug")) return 24;
+  if (q.get("thumb") === "0") return Infinity;
+  const n = Number(q.get("trail"));
+  return q.has("trail") && n > DEAD ? n : 24;
+})();
 /** How far outside the move pad a finger that went down on it still steers. */
 export const SLACK = 128;
 /** How far outside the move pad a finger that lands on no control still takes it, and takes it again once it has let go. */
@@ -114,19 +134,24 @@ export interface Thumbs {
   pressed(c: Control): "" | "down" | "left" | "right" | "both" | "rest";
 }
 
-/** One finger: the control it holds, where it is now, and whether it is close enough to it to press it (it may have let go). */
+/**
+ * One finger: the control it holds, where it is now, and whether it is close enough to it to press it (it may have let go); on the move
+ * pad, its own middle (order 97), where it walks him neither way.
+ */
 interface Finger {
   c: Control;
   x: number;
   y: number;
   on: boolean;
+  mid?: number;
 }
 
 /**
  * The fingers on the pad, as pure state: `rects` says where each shown control is now (CSS pixels), `hold`
- * is told whenever an action is taken up or let go.
+ * is told whenever an action is taken up or let go. `trail`: how far the move pad's middle trails a finger (`TRAIL`; `Infinity`, the
+ * pad's drawn middle for every finger, as before order 97).
  */
-export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: (a: Action, on: boolean) => void): Thumbs {
+export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: (a: Action, on: boolean) => void, trail = TRAIL): Thumbs {
   const fingers = new Map<number, Finger>();
   const held: Record<Action, boolean> = { left: false, right: false, jump: false, up: false, down: false, enter: false, dash: false };
   /** A finger on the move pad in its middle (it holds nothing, and the pad shows it is there). */
@@ -136,11 +161,15 @@ export function createThumbs(rects: () => Partial<Record<Control, Rect>>, hold: 
     const at = r[f.c];
     if (!at) return null;
     const move = f.c === "move";
+    const was = f.on;
     // Kept within the slack; once let go, taken again only on the control (the move pad: within its catch).
     f.on = near(at, f.x, f.y, f.on ? (move ? SLACK : HOLD) : move ? CATCH : 0);
     if (!f.on) return null;
     if (f.c !== "move") return ACTION[f.c];
-    const dx = f.x - (at.x + at.w / 2);
+    // Its middle (order 97): the pad's drawn one as it lands or comes back, then pulled along to stay within `trail` of the thumb.
+    const from = was && f.mid !== undefined ? f.mid : at.x + at.w / 2;
+    f.mid = Math.min(f.x + trail, Math.max(f.x - trail, from));
+    const dx = f.x - f.mid;
     return Math.abs(dx) <= DEAD ? "rest" : dx < 0 ? "left" : "right";
   }
   function settle() {
@@ -385,13 +414,14 @@ function pixelSvg(rows: string[], cell: number): SVGSVGElement {
 }
 
 /**
- * How a word is drawn in a box `w` x `h` CSS px (inside the control's edge) at a pixel ratio: three CSS px a cell (made whole device
- * pixels) where it fits in one line, else in two (broken at its space), else two px a cell in one line or two; `margin` clear round
- * it. Null if nothing fits (never for the pad's words, `pad.test.ts`).
+ * How a word is drawn in a box `w` x `h` CSS px (inside the control's edge) at a pixel ratio: in one line, at three CSS px a cell (made
+ * whole device pixels) where it fits, else at two; only where one line will not fit at two, in two lines (broken at its space), at three
+ * or two (order 97, #318: "Go in" and "Gå inn" had stood in two lines at three, a tall stack in the slot); `margin` clear round it. Null
+ * if nothing fits (never for the pad's words, `pad.test.ts`).
  */
 export function wordFit(word: string, w: number, h: number, margin: number, dpr: number, cells: (word: string, lines: 1 | 2) => string[] = wordCells): { rows: string[]; cell: number } | null {
-  for (const css of [3, 2])
-    for (const lines of [1, 2] as const) {
+  for (const lines of [1, 2] as const)
+    for (const css of [3, 2]) {
       if (lines === 2 && !word.includes(" ")) continue;
       const rows = cells(word, lines);
       const cell = whole(css, dpr);
@@ -407,14 +437,16 @@ export const PAD_WORDS = {
     pole: "Skistaven: Rykk gir et kort rykk, også i lufta.",
     shield: "Skjoldet: hold Skjold for å løfte det.",
     sledge: "På kjelken: Hopp for å hoppe, Dukk for å dukke.",
-    off: "Av kjelken: Skjold løfter skjoldet igjen."
+    off: "Av kjelken: Skjold løfter skjoldet igjen.",
+    walk: ["Gå: venstre tommel", "Gå: høyre tommel"]
   },
   en: {
     move: "Walk left or right",
     pole: "The ski pole: Dash for a short dash, in the air too.",
     shield: "The shield: hold Shield to raise it.",
     sledge: "On the sledge: Jump to jump, Duck to duck.",
-    off: "Off the sledge: Shield raises the shield again."
+    off: "Off the sledge: Shield raises the shield again.",
+    walk: ["Walk: left thumb", "Walk: right thumb"]
   }
 };
 
@@ -462,6 +494,18 @@ export interface Pad {
   /** Puts each control where it goes: after a resize. */
   layout(): void;
   show(s: PadState): void;
+}
+
+/** Where the pad mirrored is remembered (order 97), as `right` (the move pad under the right thumb) or `left`. */
+const WALK_KEY = "viking.walk";
+/** The pad mirrored: `?walk=right` or `left` sets it (and it is remembered), else as remembered. Storage refused: as asked, or not. */
+function walkKept(set?: string | null): boolean {
+  try {
+    if (set) localStorage.setItem(WALK_KEY, set);
+    return localStorage.getItem(WALK_KEY) === "right";
+  } catch {
+    return set === "right";
+  }
 }
 
 /** The pad in the page: lays out the controls, follows the fingers, and says what each does now. */
@@ -538,7 +582,24 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   // The safe areas, read from CSS (`env(safe-area-inset-*)`) through an element that has them as its padding.
   const probe = el.appendChild(document.createElement("i"));
   probe.className = "safe";
-  let slots = padLayout(innerWidth, innerHeight, { top: 0, right: 0, bottom: 0, left: 0 });
+  // Which thumb walks (order 97, ADR 0079, #295): the map's control under the body's (`#walk`, the page's on a touch screen alone, shown
+  // on the map as the body's is), which says it and turns it; the pad laid out again at once, every finger let go.
+  let mirrored = walkKept(new URLSearchParams(location.search).get("walk"));
+  const walk = document.getElementById("walk");
+  if (walk) {
+    const say = () => (walk.textContent = PAD_WORDS[lang].walk[+mirrored]);
+    say();
+    walk.hidden = false;
+    walk.addEventListener("click", () => {
+      mirrored = walkKept(mirrored ? "left" : "right");
+      say();
+      // A key pressed next is the game's, not the button's.
+      walk.blur();
+      thumbs.clear();
+      layout();
+    });
+  }
+  let slots = padLayout(innerWidth, innerHeight, { top: 0, right: 0, bottom: 0, left: 0 }, mirrored);
   // Shown: not hidden by the page (the dash and the shield until he has them) and not set aside for the other one
   // of the slot the way in and the shield share.
   const isShown = (c: Control) => !controls[c].hidden && !controls[c].classList.contains("aside");
@@ -566,7 +627,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   function layout() {
     const s = getComputedStyle(probe);
     const px = (v: string) => parseFloat(v) || 0;
-    slots = padLayout(innerWidth, innerHeight, { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) });
+    slots = padLayout(innerWidth, innerHeight, { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) }, mirrored);
     // The bubbles (a sign's words, a boss's lines) keep off a notch at the side too (order 37).
     Object.assign(safeSides, { left: px(s.paddingLeft), right: px(s.paddingRight) });
     // Every edge on a whole device pixel (order 87): at a Pixel's 2.625 a CSS px is not one.
@@ -601,10 +662,14 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   barEnds();
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(barEnds).observe(page.header);
   const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const finish = document.getElementById("finish") ?? { hidden: true };
   const pad: Pad = {
     thumbs,
     frame(p, h) {
-      if (h.level !== playing) document.body.classList.toggle("playing", (playing = h.level));
+      // On its side (order 97, ADR 0079, #212) over a level's every card (its end, Game over, a broken step), the bar as in play: its clock,
+      // hearts and skilling kept, the sound in the pause's place (the page's styles). Upright as before: the map's bar.
+      const level = h.level || (p.def.id !== "kart" && innerWidth > innerHeight && innerHeight < 600 && !finish.hidden);
+      if (level !== playing) document.body.classList.toggle("playing", (playing = level));
       const bar = barEnds();
       // The slot above the jump: the way in at a door or a bench (the page has just said so, `show`); elsewhere the
       // shield, or Duck on the sledge, once he has it; with neither, the way in, dimmed.

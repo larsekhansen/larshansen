@@ -19,6 +19,9 @@ import type { PlayIntent, ShieldRules, ShieldState } from "./play";
 // round in 3 steps (`swing`), not a whole raise. It stops what it stops from the step it is up, as before; holding down alone does
 // exactly what it did, and down still held when he lands raises it again. Under `?debug`, `&leave=0` and `&swing=0` each take one off.
 //
+// Since order 97 (ADR 0079, #208) the snappy body keeps a shield tapped in the air (the body's `tap`): down pressed within the jump's keep of
+// landing and let go before raises it on landing for its least time, 12 steps, unless he asks for anything else (`tapped`). `&tap=0`.
+//
 // These are the rules and the drawing, in a file of their own that the page fetches when he has the
 // shield or goes to a level that gives it: play.ts runs them through `Play.shield`.
 
@@ -42,11 +45,40 @@ const touches = (a: { x: number; y: number; w: number; h: number }, c: { x: numb
 export const JUMP_KEPT = 6;
 
 /**
- * One step of the shield, before his body moves: down on the ground raises it. The keys he is left with. `dash`: a dash is pressed and
- * could go in this step (the pole his, not spent, rested).
+ * A shield tapped in the air (order 97, ADR 0079, #208; the snappy body's `tap`): down held at any step in the air is kept as a dash pressed
+ * early is (the jump's keep, `jump.bufferSteps`: 8 steps), and if he lands within it with down let go, the shield comes up as if down were
+ * held, for its least time (`tap`, 12 steps: the 6 it takes to come up, then up); anything else he asks (left, right, a jump pressed or kept
+ * by the body, the dash pressed or kept, `kept`, where it can go) drops it in that step and is his. Still held as he lands, it is the held stance, as before. The keys he is left
+ * with, down among them while the least time runs.
  */
-function step(s: ShieldState, b: Body, intent: PlayIntent, dash = false): PlayIntent {
+function tapped(s: ShieldState, b: Body, intent: PlayIntent, least: number, keep: number, kept: boolean): PlayIntent {
+  if (!b.onGround) {
+    s.tap = intent.shield ? keep : Math.max(0, (s.tap ?? 0) - 1);
+    s.least = 0;
+    return intent;
+  }
+  if (intent.shield) {
+    s.tap = s.least = 0;
+    return intent;
+  }
+  if ((s.tap ?? 0) > 0) s.least = least;
+  s.tap = 0;
+  if (!s.least) return intent;
+  if (intent.left || intent.right || intent.jumpPressed || intent.dash || kept || b.buffer > 0) {
+    s.least = 0;
+    return intent;
+  }
+  s.least--;
+  return { ...intent, shield: true };
+}
+
+/**
+ * One step of the shield, before his body moves: down on the ground raises it. The keys he is left with. `dash`: a dash is pressed and
+ * could go in this step (the pole his, not spent, rested); `kept`: one pressed before is kept into this step and could go (order 97).
+ */
+function step(s: ShieldState, b: Body, intent: PlayIntent, dash = false, kept = false): PlayIntent {
   const f = feelOf(b);
+  if (f.tap && s.has) intent = tapped(s, b, intent, f.tap, f.jump.bufferSteps, kept);
   if (!s.has || !intent.shield || !b.onGround) {
     // A jump pressed a moment before down was let go is not lost (order 17): he jumps now.
     const kept = s.raise > 0 && (s.jump ?? 0) > 0 && intent.jumpHeld && b.onGround;

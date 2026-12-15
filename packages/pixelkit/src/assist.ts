@@ -1,5 +1,5 @@
 import { PLAYER, TILE } from "./config";
-import { moveX, type Body, type World } from "./physics";
+import { moveX, type Body, type Carrier, type World } from "./physics";
 
 // Order 89 (ADR 0071): the code of the two lifts, the corner and the ledge, that `stepBody`, `dashStep` and `moveY` call through the body's
 // `Feel` (its `assist`). Here, not in physics.ts, so that it travels with the body that has the rules (`snappy.ts`, the viking page's
@@ -45,6 +45,24 @@ function slide(b: Body, world: World, left: number, right: number, r: number, co
   if (Math.abs(x - b.x) <= corner && clear(world, x, b.y)) b.x = x;
 }
 
-/** The lifts, for a body's `Feel` (`assist`): used where its `corner` or `ledge` is set. */
-export const ASSIST = { round, slide };
+/** How far from his feet moving ground's top may be, at a dash's end, and still be stood on (order 97): a raft bobs a pixel at a time. */
+export const DECK = 2;
+
+/**
+ * Order 97 (ADR 0079, #202), for a body whose `deck` is set: at a dash's end, moving ground under his feet counts as still ground does
+ * (the viking page's `standing`): a carrier whose top is within `DECK` of his feet, where it is after this step's move or (`before`)
+ * where it was before it, for a step that still moves him with it. He is put on it.
+ */
+function deck(b: Body, carriers: readonly Carrier[], before: boolean): boolean {
+  const feet = b.y + PLAYER.h;
+  for (const c of carriers) {
+    const top = before ? c.y - c.dy : c.y;
+    const x = before ? c.x - c.dx : c.x;
+    if (b.x + PLAYER.w > x && b.x < x + c.w && Math.abs(top - feet) <= DECK) return (b.y = top - PLAYER.h), true;
+  }
+  return false;
+}
+
+/** The lifts, for a body's `Feel` (`assist`): used where its `corner` or `ledge` is set; and since order 97 the deck, where `deck` is. */
+export const ASSIST = { round, slide, deck };
 export type Assist = typeof ASSIST;

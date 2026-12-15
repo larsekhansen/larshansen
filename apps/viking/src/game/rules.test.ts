@@ -520,6 +520,133 @@ describe("presses kept (order 78): a dash and a jump in a dash, both bodies; no 
     });
   }
 
+  describe("order 97 (ADR 0079): a shield tapped in the air, a jump through a dash on moving ground", () => {
+    const LONG = level(["..............................................", "..............................................", "S.............................................", "##############################################"]);
+    /** He jumps from still ground; down is held for two steps `k` steps before he lands, and let go. The shield's raise each step after. */
+    function tapAt(feel: Feel, k: number, after: (i: number) => PlayIntent = () => idle, pole = false) {
+      const probe = newPlay(LONG, { feel, shield: SHIELD_RULES, hasShield: true });
+      steps(probe, 20);
+      stepPlay(probe, jump);
+      let land = 0;
+      while (!probe.body.onGround && land < 200) (stepPlay(probe, { ...idle, jumpHeld: true }), land++);
+      const p = newPlay(LONG, { feel, shield: SHIELD_RULES, hasShield: true, pole });
+      steps(p, 20);
+      stepPlay(p, jump);
+      for (let i = 0; i < land; i++) stepPlay(p, { ...idle, jumpHeld: true, shield: i >= land - k && i < land - k + 2 });
+      expect(p.body.onGround).toBe(true);
+      const raise: number[] = [];
+      const ev: Events[] = [];
+      for (let i = 0; i < 20; i++) (ev.push(stepPlay(p, after(i))), raise.push(p.shield!.raise));
+      return { p, raise, ev };
+    }
+
+    test("snappy: let go within the jump's keep before landing, it comes up on landing for its least time and goes down; earlier, nothing", () => {
+      const least = SNAPPY.tap!;
+      for (const k of [2, 5, SNAPPY.jump.bufferSteps]) {
+        const { raise } = tapAt(SNAPPY, k);
+        // Comes up over RAISE steps, stays up, and is down the step its least time is over.
+        expect(raise.slice(0, least), `k ${k}`).toEqual(Array.from({ length: least }, (_, i) => Math.min(RAISE, i + 1)));
+        expect(raise[least], `k ${k}`).toBe(0);
+      }
+      expect(tapAt(SNAPPY, SNAPPY.jump.bufferSteps + 2).raise.every((r) => r === 0)).toBe(true);
+    });
+
+    test("snappy: anything else he asks drops the tapped shield in that step and is his: a walk, a jump, a dash", () => {
+      // A walk pressed on its third step: he walks at once.
+      const walk = tapAt(SNAPPY, 3, (i) => ({ ...idle, right: i >= 2 }));
+      expect(walk.raise.slice(0, 2)).toEqual([1, 2]);
+      expect(walk.raise.slice(2).every((r) => r === 0)).toBe(true);
+      expect(walk.p.body.vx).toBeGreaterThan(0);
+      // A jump on its fourth step: he jumps in that step.
+      const j = tapAt(SNAPPY, 3, (i) => (i === 3 ? jump : idle));
+      expect(j.raise[3]).toBe(0);
+      expect(j.ev.findIndex((e) => e.step.jumped)).toBe(3);
+      // The pole's dash, pressed on its second step: dashed in that step, the shield down.
+      const d = tapAt(SNAPPY, 3, (i) => ({ ...idle, dash: i === 1 }), true);
+      expect(d.raise[0]).toBe(1);
+      expect(d.ev.findIndex((e) => e.dash)).toBe(1);
+      expect(d.raise[1]).toBe(0);
+    });
+
+    test("snappy: a dash pressed early in the air and kept goes as he lands, the shield tapped with it down: the dash is his", () => {
+      // Off a ledge ten tiles up: a dash in the air (spent for this fall), and the fall long enough for the pole's rest to run out.
+      const HIGH = level(["S.....................................", "####..................................", ...Array.from({ length: 10 }, () => ".".repeat(38)), "#".repeat(38)]);
+      const fall = (dashAt: number | null, tapAt: number | null) => {
+        const p = newPlay(HIGH, { feel: SNAPPY, shield: SHIELD_RULES, hasShield: true, pole: true });
+        steps(p, 20);
+        while (p.body.onGround) stepPlay(p, { ...idle, right: true });
+        stepPlay(p, { ...idle, dash: true });
+        let i = 0;
+        for (; !p.body.onGround && i < 300; i++) stepPlay(p, { ...idle, dash: i === dashAt, shield: tapAt !== null && (i === tapAt || i === tapAt + 1) });
+        return { p, land: i };
+      };
+      const { land } = fall(null, null);
+      const { p } = fall(land - 3, land - 3);
+      expect(p.t - p.dashEnded).toBeGreaterThanOrEqual(DASH_REST - 1);
+      const ev = [0, 1, 2].map(() => (stepPlay(p, idle), { dash: !!p.dash, raise: p.shield!.raise }));
+      expect(ev[0]).toEqual({ dash: true, raise: 0 });
+      // The same tap with no dash kept: the shield comes up.
+      const { p: q } = fall(null, land - 3);
+      stepPlay(q, idle);
+      expect(q.shield!.raise).toBe(1);
+    });
+
+    test("snappy: held as he lands, it is the held stance, as before; the classic body and the snappy one with `tap` off keep nothing", () => {
+      const p = newPlay(LONG, { feel: SNAPPY, shield: SHIELD_RULES, hasShield: true });
+      steps(p, 20);
+      stepPlay(p, jump);
+      for (let i = 0; i < 200 && !p.body.onGround; i++) stepPlay(p, { ...idle, jumpHeld: true, shield: true });
+      steps(p, 30, { ...idle, shield: true });
+      expect(p.shield!.raise).toBe(RAISE);
+      stepPlay(p, idle);
+      expect(p.shield!.raise).toBe(0);
+      for (const feel of [CLASSIC, without(SNAPPY, ["tap"])]) expect(tapAt(feel, 3).raise.every((r) => r === 0), feel.name).toBe(true);
+    });
+
+    // A raft across the water from column 5, travelling slowly right, or bobbing a pixel at a time; he stands on it and dashes along it.
+    const WATER = ["..................................................................", "..................................................................", "..................................................................", "S.................................................................", "#####.............................................................", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"];
+    const RAFTS = {
+      "still ground": level(["..................................................................", "..................................................................", "..................................................................", "S.................................................................", "##################################################################"]),
+      "a raft going across": level(WATER, { carriers: [{ kind: "travel", from: { x: 5 * TILE, y: 4 * TILE }, to: { x: 30 * TILE, y: 4 * TILE }, w: 30 * TILE, period: 600 }] }),
+      "a raft bobbing": level(WATER, { carriers: [{ kind: "bob", x: 5 * TILE, y: 4 * TILE, w: 40 * TILE, rise: 3, period: 120 }] })
+    };
+    /** Steps from the dash's end to the jump pressed early in it (or, `late`, in its last steps: the step pressed to the jump). */
+    function throughDash(feel: Feel, def: LevelDef, wait: number, late = false) {
+      const p = newPlay(def, { feel, pole: true, start: { x: 9 * TILE, bottom: 4 * TILE } });
+      steps(p, wait);
+      expect(p.body.onGround).toBe(true);
+      stepPlay(p, { ...idle, dash: true });
+      if (late) {
+        while (p.dash!.left > DASH_CANCEL) stepPlay(p, idle);
+        return stepPlay(p, jump).step.jumped ? 0 : -1;
+      }
+      stepPlay(p, jump);
+      let ended = -1;
+      for (let i = 0; i < 40; i++) {
+        const dashing = !!p.dash;
+        const e = stepPlay(p, { ...idle, jumpHeld: true });
+        if (dashing && !p.dash) ended = i;
+        if (e.step.jumped) return i - ended;
+      }
+      return -99;
+    }
+
+    test("snappy: a jump pressed in a dash is made the step after the dash ends on moving ground as on still ground, and in its last steps at once", () => {
+      for (const [where, def] of Object.entries(RAFTS))
+        for (const wait of [40, 70, 100]) {
+          expect(throughDash(SNAPPY, def, wait), `${where}, from step ${wait}`).toBe(1);
+          expect(throughDash(SNAPPY, def, wait, true), `${where}, late, from step ${wait}`).toBe(0);
+        }
+    });
+
+    test("the classic body, and the snappy one with `deck` off, as before: on a raft going across the jump comes a step later", () => {
+      for (const feel of [CLASSIC, without(SNAPPY, ["deck"])]) {
+        expect(throughDash(feel, RAFTS["still ground"], 40), feel.name).toBe(1);
+        expect(throughDash(feel, RAFTS["a raft going across"], 40), feel.name).toBe(2);
+      }
+    });
+  });
+
   test("the shield is a held stance: held down through the air and a dash, it comes up the step he lands; let go before, nothing is kept", () => {
     const LONG = level(["..............................................", "..............................................", "S.............................................", "##############################################"]);
     const p = newPlay(LONG, { pole: true, shield: SHIELD_RULES, hasShield: true });

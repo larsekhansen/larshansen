@@ -7,6 +7,7 @@ import { LOAD_STEPS } from "@larshansen/pixelkit/launcher";
 import { launch } from "@larshansen/pixelkit/physics";
 import type { Feel } from "@larshansen/pixelkit/config";
 import { DASH_CANCEL, DASH_REST, KNOCK, SAFE_STEPS, newPlay, stepPlay, type PlayIntent } from "./play";
+import { DECK } from "@larshansen/pixelkit/assist";
 import { JUMP_KEPT, RAISE } from "./shield";
 import { CARD_AUTO, CARD_GRACE } from "./card";
 import { RESUME_BEAT } from "./pause";
@@ -50,6 +51,8 @@ const CODE: Record<string, number> = {
   FLIGHT_STEPS,
   FLIGHT_BEAT,
   "SNAPPY.swing": SNAPPY.swing ?? 0,
+  "SNAPPY.tap": SNAPPY.tap ?? 0,
+  DECK,
   "door.walk": DOOR_WALK.draw + DOOR_WALK.open + DOOR_WALK.dark,
   "door.fadeIn": DOOR_FADE_IN,
   CARD_GRACE,

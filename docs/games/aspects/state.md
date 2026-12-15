@@ -12,23 +12,23 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 4 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
 | 5 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
 | 6 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 7 | P1 Controls & input | 3 | 4 | 3 | medium | 3 |
-| 8 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
-| 9 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 10 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 11 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 12 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 13 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
-| 14 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 15 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 16 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
-| 17 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 18 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 19 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 20 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 21 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 22 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 23 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 7 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
+| 8 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
+| 9 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 10 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 11 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 12 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
+| 13 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 14 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 15 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 16 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 17 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 18 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 19 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 20 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 21 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 22 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 23 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
 | 24 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
 | 25 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
 | 26 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
@@ -43,7 +43,9 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 35 | X1 Accessibility & options | 1 | 3 | 3 | high | 0 |
 | 36 | X2 Localisation & culturalisation | 1 | 3 | 3 | medium | 0 |
 
-## P1 Controls & input: 3 of 5 (target 4, weight 3, confidence medium)
+## P1 Controls & input: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 97 (the lead, 15 December 2026): 3 to 3.5.** Since order 97 (ADR 0079, amending 0069 and 0074): the move pad's middle trails the thumb by at most 24 px, so from any drift (0 to 127 px past the pad's end) he stands after a 14 px slide back and turns after 35, where it was 68 to 195 and 88 to 215; a trembling thumb never turns him both ways (held by `render/pad.test.ts`); "Go in" and "Gå inn" on one line in the same slot; a shield tapped in the air kept and raised on landing for its least time, and a jump pressed in a dash fired on moving ground in the step the dash ends (both snappy only, rows in the cancel table); the help line's words follow the last device a step was pressed with (keys, touch or a gamepad), live; a mirrored layout on the map (pad right, buttons left), remembered; on a phone on its side the bar keeps the clock, hearts and skilling over a level's card. Not 4: nobody has felt any of it with a thumb (TRAIL 24 and the shield's 12 steps are chosen on paper), the mirrored layout is not on the pause card, there is no resize or key rebinding, and a dash that ends a pixel inside a bobbing raft still falls through it.
 
 **Moved after order 87 (the lead, 13 December 2026): 2.5 to 3.** Since order 87 (ADR 0069): the move pad keeps a thumb that drifts up to 128 px off it and takes one that lands within 24 px of it, with a 20 px middle where he stands, so a thumb that drifts at speed no longer lets go; a button keeps its thumb within 32 px; Dash and Jump slide into each other on one thumb (16 px in), and nothing else slides, so a graze presses nothing; a gamepad pulled out lets go of what it held. 44 pad tests hold the slack, the dead zone, the catch, the slide, two thumbs and every release path. The pad is drawn in the game's own hand. Not more: no thumb has used it at speed, there is no mirror for the left-handed, and help's words do not follow the device.
 

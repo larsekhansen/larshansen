@@ -185,7 +185,7 @@ it is seen its stop's neon keeps its light after dark, with a glow of its first 
 - **The plough** (Nabolaget's end, with a flag and a bench right before): see `plough.ts`. Its cab is too high to jump onto from the street. It wakes in a second, comes at him, revs for a full second (its beacons flash and its blade lifts; with reduced motion both beacons burn with their glow), charges, and sticks in the bank (rounds one and two) or turns (round three). After a hit it backs off six tiles and comes again. A round with no hit shows that round's hint beside it: stuck or turned with no hit, run into him, or ten seconds of nothing; after running into him, or the ten seconds, it backs off to rest five seconds at the far end of its stretch, and while he leans on it there it does not set off, saying again every ten seconds how to beat it. Its body hurts only while it moves at him, driving or charging; revving in place, standing at the end of its stretch, stuck or turning it is harmless, and standing still it is in his way: he cannot walk through it. Its lines show in a bubble beside it, on the side away from him, never over its cab.
 - **The ending**: with all ten runes the helmet turns gold (`viking.crowned` is set), the header's runes are gold, the card says so once, in both languages, and the line map has all ten stations open. With all six of line 2 the header's VIKING is gold too, and Gamlebyen's card says so and what is left to find (bracteates, better times); under the last station of a line whose every level has a best time, a board adds them up; with all sixteen, a longship lies at anchor at the end of the line past the last station's boards, its stern lantern lit after dusk, and lanterns stand along the viaducts (ADR 0030, 0031). Gamlebyen's own ending is the dawn above. The Pi's light in the yellow house's window is red until Nabolaget's rune is taken, then green (it was not drawn from order 15 to order 32).
 - **Clicking or tapping** walks him there: on the map and the front page as the kit does it (hopping what is in the way); in a level carefully (`game/careful.ts`): never a jump, and he stops at an edge (water, a pit, any drop) or before an enemy rather than walk into it. The levels' help line does not suggest it.
-- **The help line** at the foot of the page names the keys; it goes at his first move, and comes back for five seconds whenever what it says changes (the shield given, the sledge mounted or left, the pole the first time). On a touch screen it never names a key: it is only that note of what changed, in the pad's words (see "In the hand").
+- **The help line** at the foot of the page names the keys; it goes at his first move, and comes back for five seconds whenever what it says changes (the shield given, the sledge mounted or left, the pole the first time). Played by touch it never names a key: it is only that note of what changed, in the pad's words (see "In the hand"); since order 97 its words are those of the last thing he played with (keys, the pad, a gamepad).
 - **Loading**: a level's file is fetched when first needed; meanwhile the scene holds dark under a board "Toget til Nordmarka kommer … / The train to Nordmarka is coming …", and the level only opens if he is still waiting for it. If the fetch fails, a card says so plainly ("Innstilt / Cancelled": the train did not come), with "Try again" (the page again, at that level) and "To the map".
 - **Upright phones**: the view is never narrower than 216 art pixels (`MIN_WIDTH` in `src/view.ts`, the kit's `minWidth`; ADR 0019, amended by 0066 in order 84: 240 until then). Most phones held upright get a whole `k` of 5 there: 235 x 508 on a 390 x 844 iPhone, 217 x 481 on a 360 x 800 Android, 218 x 482 on a 412 x 915 Pixel, him 23 to 27 CSS px tall (19 to 21 at 240). That is narrower than a long-reach thrower's reach (Bygdøy's passage slinger, twelve tiles; Bjørvika's riveters, ten or twelve; Gamlebyen's archers, ten) and a second of his run: the camera keeps what can reach him in view with him where both fit (`threats` in `alive/lead.ts`), and a thrower that could throw at him within a second and is off the view has its edge arrow (`arrowFor`), so nothing is thrown from off screen untold of (held along every route on the three phones, `game/frame.test.ts`). On a view taller than it is wide he stands about two thirds of the way down (on a touch screen, upright or on its side, two thirds of the screen above the pad's bottom row: ADR 0043), and the bottom row of the map goes on down under him (ground, or deep water); the far layers are drawn as for a view of the usual height round him and moved down to where he stands, so they sit behind the street with the sky above them; under the ground (Stortinget, `underground`) the rock goes on up instead. The help line wraps on a narrow screen (ADR 0021).
 - **The banner**: the place's name and landmark on a dark plate near the top, full from the first frame and fading after about two and a half seconds, in every level and on the line map, so it reads over any sky.
@@ -1088,10 +1088,15 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    hearts, lives, skilling, and since order 85 the pause where the sound was), two rows upright, one thin row on its side. The name, the
    site's links and the gold count fold away (body class `playing`) and are whole again on a card; since order 85 the map's bar is folded
    too (the runes, the lives, the gold, the sound) but under the opening card, and over a level's card the bar holds what the map's does
-   with the links (no clock, hearts or skilling: the card says them), upright as on its side.
-2. **The help line is for keyboards.** On a touch screen it never names a key; it says only what changed (the pole,
+   with the links (no clock, hearts or skilling: the card says them) upright. On its side since order 97 (ADR 0079, #212) the bar over a
+   level's card is as in play, its one thin row with the clock, the hearts and the skilling, the sound at its end in the pause's place,
+   and the links folded as on the map (`pad.frame` keeps `playing`; the bar's model knows it).
+2. **The help line is for keyboards.** Played by touch it never names a key; it says only what changed (the pole,
    the shield, the sledge mounted or left) in the pad's words, for five seconds, in at most two lines at 360 wide,
-   under the bar or just over the pad, wherever it covers neither him nor the ground ahead (`pad.test.ts`).
+   under the bar or just over the pad, wherever it covers neither him nor the ground ahead (`pad.test.ts`). Since order 97 (ADR 0079,
+   #294) its words follow the last thing he played with, not the screen: the kind of the press a step took (`stepped` in
+   `render/light.ts`): a key, the keys' words; the pad, its notes; a gamepad, a gamepad's own words (`game/gamepad.ts`: the stick or the
+   cross, A, B or RB, down), back on the line for five seconds when it changes. The pause card's keys follow it too.
 3. **The banner does not sit on the game.** A place's name shows on arrival and goes; it stands where it always stood
    or right under the bar, and if both would cover him, an enemy, something thrown or something to take, it has gone. At the first visit it
    waits until the story's opening card has gone, then shows its full time (order 42: it came up under the card); the pad is hidden while that
@@ -1204,16 +1209,28 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    over, the same in CSS px on every phone:
    - A finger takes the control it lands on; on none but within 24 px of the move pad (`CATCH`), the move pad (a near miss walks, it
      does not send him to where it landed).
-   - The move pad: left of its middle left, right of it right, and within 10 px of the middle (`DEAD`, a 20 px band, drawn as a groove)
-     neither. It keeps its thumb wherever it drifts, reading the side of the pad's middle, until the thumb is more than 128 px outside it
-     (`SLACK`); back on it or within its catch it walks again. No floating origin: the middle is where it is drawn.
+   - The move pad: where a thumb lands, left of its middle left, right of it right, and within 10 px of the middle (`DEAD`, a 20 px band,
+     drawn as a groove) neither. It keeps its thumb wherever it drifts until the thumb is more than 128 px outside it (`SLACK`); back on it
+     or within its catch it walks again, from the drawn middle.
+   - **The middle follows the thumb** (order 97, ADR 0079, #297). From the landing on, each finger has its own middle, the drawn one
+     at first, pulled along behind the thumb so it is never more than 24 px from it (`TRAIL`): the way he walks is the side of that
+     middle the thumb is on, standing within 10 px of it. A thumb drifted anywhere, past the pad's end or up over the play, stands him with
+     a slide back of 14 px and turns him with one of 35 (before: back across the drawn middle, 88 px from the end of an upright pad and
+     148 from 60 px past it). Between a press of left and one of right the thumb has always moved more than the band's 20 px, so a
+     resting, trembling thumb never flickers between them. The drawn halves say where a landing walks; the lit half says the way he
+     walks now. Under `?debug`, `&thumb=0` gives every finger the drawn middle (order 87's rule), `&trail=<px>` another trail.
    - A button keeps its thumb within 32 px of it (`HOLD`): a thumb rolling off Jump at the top of a jump does not cut it.
    - Dash and Jump are one pair: a thumb slid 16 px inside the other (`DEEP`) presses it and lets go of the first; a graze presses
      nothing. Nothing else slides: the slot (Go in, Sit, Shield, Duck) is pressed only by a finger that lands on it.
    - Every release as before, and the lift heard on the window too.
+   - **Mirrored** (order 97, ADR 0079, #295): the map's control under the body's (`#walk`: "Walk: left thumb" or "Walk: right thumb",
+     on a touch screen alone; remembered as `viking.walk`, `?walk=right` sets it) puts the move pad under the right thumb and Jump and
+     Dash under the left, each control turned over the middle of the safe width (`padLayout(w, h, safe, true)`): its size and its own
+     edge's distance kept. Every rule above reads only the rects, so it is the same mirrored.
    - **The look** is the bar's (item 14), see-through: square plates of the board at 34 %, an edge of the ink, lit top and left in the
      cream, all one pad pixel (two CSS px made whole device pixels) wide; pixel arrows and the pad's words in pixel capitals (3 x 5) in
-     the cream with an ink line round them, three CSS px a cell where a word fits on one line, else two lines, else two px; pressed,
+     the cream with an ink line round them, on one line at three CSS px a cell where it fits, else at two (since order 97: "Go in" and
+     "Gå inn" one line at two, not a stack of two at three), and in two lines only where one will not fit at two ("Sett deg"); pressed,
      darker with a cream ring and the lit line at the foot; on the move pad the held half, or the middle when a thumb rests there. A new
      word on the pad needs its letters in `LETTERS` (`pad.test.ts` says which). The targets are as before.
 
@@ -1227,10 +1244,11 @@ constant, or a run stepped in the test (the knock's flight). The bodies: classic
 
 | State | What he can do | What cuts it short, from which step | A press in it | Before | Now |
 |---|---|---|---|---|---|
-| The dash | nothing but the dash; it goes on its way | a jump in its last 3 steps on the ground, or with a jump in the air left (`DASH_CANCEL` 3) | a jump: kept to its end and made, or taken in its last 3; a dash: kept for the body's buffer | 10 classic, 8 snappy | `CLASSIC.dash.steps` 10, `SNAPPY.dash.steps` 8 |
+| The dash | nothing but the dash; it goes on its way | a jump in its last 3 steps on the ground, or with a jump in the air left (`DASH_CANCEL` 3); snappy since order 97: on moving ground as on still ground (a carrier's top within `DECK` 2 px of his feet, and he is put on it) | a jump: kept to its end and made in the step after it, or taken in its last 3; a dash: kept for the body's buffer. Before order 97 a jump kept on a raft or a lift came a step later, or (the raft risen a pixel in the dash) not at all; the classic body as before | 10 classic, 8 snappy | `CLASSIC.dash.steps` 10, `SNAPPY.dash.steps` 8 |
 | Between two dashes | everything; a dash waits | nothing | a dash: kept for the buffer (`CLASSIC.jump.bufferSteps` 6, `SNAPPY.jump.bufferSteps` 8) | 24 | `DASH_REST` 24 |
 | The shield coming up | turn it | down let go; snappy: a jump, or a dash that can go, from its first step | snappy (since order 92): a jump drops it and is taken; a dash drops it and is taken if the pole is his and rested, else swallowed and the shield holds. Classic: a jump swallowed while down is held, made if down is let go within `JUMP_KEPT` 6 steps; a dash swallowed (ADR 0032) | 6 | `RAISE` 6 |
 | The shield up | turn it: snappy round in `SNAPPY.swing` 3 steps, classic 6 (the raise again) | the same | the same | as long as down is held; a turn 6 | as long as down is held |
+| The shield tapped in the air (snappy, order 97) | everything: it is a press kept, not a hold | left, right, a jump (pressed, or kept by the body from the air), the dash (pressed, or kept), from its first step | down held at any step in the air is kept for the jump's keep; let go before he lands, it comes up on landing as if held, for its least time, then down; anything else pressed: taken in that step, the shield down. Held as he lands: the held stance above. Classic: dropped | down let go in the air: nothing on landing | kept `SNAPPY.jump.bufferSteps` 8 before landing; up on landing for `SNAPPY.tap` 12 steps (up from its 6th) |
 | A bench | sit | left, right or a jump, in that step | left or right: taken (stands up and walks); a jump: taken; a dash: swallowed (he is sitting) | until a press | until a press |
 | A hit | nothing for the hold (the loop not stepped), then his keys lean on the knock | nothing | in the hold: kept (the loop keeps it latched); in the knock: as in any jump | hold 4, then 22 classic, 17 snappy in the air | `HOLDS.hit` 4, then `knock.classic` 22, `knock.snappy` 17 |
 | A stomp | nothing for the hold, then he bounces with his keys his | nothing | in the hold: kept; a jump held makes the bounce higher | 3 | `HOLDS.stomp` 3 |

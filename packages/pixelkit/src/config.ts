@@ -63,6 +63,14 @@ export interface Feel {
   leave?: boolean;
   /** A turn in a held stance that is up brings it round in this many steps, not a whole raise from nothing. */
   swing?: number;
+  // Order 97 (ADR 0079): presses kept on the page's own stance and on moving ground, read by the page as `leave` and `swing` are.
+  /**
+   * A held stance pressed in the air within the jump's keep (`jump.bufferSteps`) of landing, and let go before he lands, is made on landing
+   * for this many steps, unless he asks for anything else first.
+   */
+  tap?: number;
+  /** A jump kept through a dash is made from moving ground under his feet as from still ground, in the step after the dash ends. */
+  deck?: boolean;
   /** The code of the corner and the ledge (`assist.ts`), carried by the body that has them, so the first script, the classic body's, does not. */
   assist?: Assist;
 }

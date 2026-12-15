@@ -597,6 +597,53 @@ https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=1761&tall=0#holme
 https://larshansen.dev/viking/?debug&told&level=encore&x=600&sky=day#encore
 https://larshansen.dev/viking/?debug&told&level=encore&x=600&sky=day&tall=0#encore
 
+## Under the thumbs (97)
+
+The pad's middle now follows your thumb: wherever
+your thumb has drifted, a short slide back (about
+6 mm) turns him, and a slide of half that stands
+him. "Go in" is on one line. A shield tapped in
+the air comes up as you land. The pad can be
+mirrored (ADR 0079). Nobody has tried it with a
+thumb. On the phone. Each pair: new, then as it
+was (&thumb=0, &tap=0, &deck=0).
+
+1. Run right along the quay and let your thumb
+   drift past the pad's right end, as at speed.
+   Then slide back a little: does he turn when you
+   want him to? Too soon, too late? Then rest your
+   thumb still: does he ever twitch the other way?
+https://larshansen.dev/viking/?debug&told&level=langkaia
+https://larshansen.dev/viking/?debug&told&level=langkaia&thumb=0
+2. If the turn comes too soon or too late, try a
+   longer or a shorter trail (24 is the new one):
+https://larshansen.dev/viking/?debug&told&level=langkaia&trail=40
+https://larshansen.dev/viking/?debug&told&level=langkaia&trail=16
+3. Stand at a station's door on the map. Does "Go
+   in" read on one line, upright and on its side?
+   (In Norwegian too: "Gå inn".)
+https://larshansen.dev/viking/?debug&told&x=792#kart
+4. With the shield: jump, and tap Shield just
+   before you land. It should come up as you land,
+   for a moment. Does it, and is that what you
+   meant? Walk or jump right after: does he?
+https://larshansen.dev/viking/?debug&told&level=langkaia&shield
+https://larshansen.dev/viking/?debug&told&level=langkaia&shield&tap=0
+5. On the sauna rafts with the ski pole: dash along
+   a raft and press Jump during the dash. Does the
+   jump come as the dash ends, as on the quay?
+https://larshansen.dev/viking/?debug&told&level=langkaia&pole&x=1071
+https://larshansen.dev/viking/?debug&told&level=langkaia&pole&x=1071&deck=0
+6. On the map, press "Walk: left thumb" (under
+   "Feel"): the pad swaps sides. Play a little that
+   way, upright and on its side. Press it again to
+   swap back (it is remembered).
+https://larshansen.dev/viking/?debug&told#kart
+7. On its side, finish Langkaia (or open its card
+   below): the bar above the card keeps the clock,
+   the hearts and the skilling. Is it right there?
+https://larshansen.dev/viking/?debug&told&level=langkaia&card#langkaia
+
 ## The page
 
 One page, for the game in your hand. Open

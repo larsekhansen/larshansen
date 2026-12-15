@@ -102,6 +102,8 @@ export default defineConfig({
           if (/\/src\/(render\/light|game\/(record|ladder|rest))\.ts$/.test(id)) return "light";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";
+          // The help line's words for a gamepad (order 97): fetched the first time a pad is used.
+          if (/\/src\/game\/gamepad\.ts$/.test(id)) return "gamepad";
           const level = LEVEL.exec(id);
           const owned = OWNED.exec(id);
           return level ? level[1] : owned ? OWN[owned[1]] : "index";
