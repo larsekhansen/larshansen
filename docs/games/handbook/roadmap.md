@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 102 is chosen from the aspect map's ranking after order 101 (`../aspects/README.md`).
+Order 102, one hand (`../orders/102-one-hand.md`; V1.2 and I1.7, #361; and #347): the short labels ADR 0073 point 8 left in the
+system font drawn in the game's own letters (the map's Feel and Walk, the site's name and links, the mound's bar), and the mirrored pad's
+lifted view on a phone on its side. Being built on the branch `hand` (ADR 0084).
 
 ## Next
 

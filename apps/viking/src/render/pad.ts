@@ -57,8 +57,10 @@ export function padLayout(w: number, h: number, safe: Insets, mirrored = false):
   const jump = { x: right - SIZE.jump.w, y: bottom - SIZE.jump.h, ...SIZE.jump };
   const dash = { x: jump.x - GAP - SIZE.dash.w, y: bottom - 24 - SIZE.dash.h, ...SIZE.dash };
   // Upright, over the move pad: the left thumb walks, or (where he cannot walk: the shield up, the sledge, a door)
-  // does up and down. On its side, over the jump: there a slot over the move pad stands where he starts a level.
-  const up = h > w ? { x: left, y: move.y - GAP - SIZE.shield.h, ...SIZE.shield } : { x: jump.x + (SIZE.jump.w - SIZE.shield.w) / 2, y: jump.y - GAP - SIZE.shield.h, ...SIZE.shield };
+  // does up and down. On its side, over the jump: there a slot over the move pad stands where he starts a level. Mirrored on its side
+  // (order 102, ADR 0084, #347) over the move pad again, which then stands at the right: over the jump, at the left, it was where he
+  // starts a level, and the camera lifted the view by more than half the screen there. The slot is at the right on its side either way.
+  const up = h > w || mirrored ? { x: left, y: move.y - GAP - SIZE.shield.h, ...SIZE.shield } : { x: jump.x + (SIZE.jump.w - SIZE.shield.w) / 2, y: jump.y - GAP - SIZE.shield.h, ...SIZE.shield };
   const slots = { move, enter: up, dash, shield: { ...up }, jump };
   // Mirrored (order 97, ADR 0079, #295): the move pad under the right thumb, the buttons under the left, each turned over the middle of
   // the screen's safe width, so each keeps its edge's distance (the notch's side included) and its size.
