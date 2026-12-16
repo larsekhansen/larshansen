@@ -224,6 +224,8 @@ Red team: uphold (3 to 3). A rule per level that returns as a twist is real desi
 
 ## S2 Level design & spaces: 3 of 5 (target 4, weight 3, confidence low)
 
+**Held after order 100 (the lead, 16 December 2026): 3.** Since order 100 (ADR 0082): each level's groups, rests and checkpoints are measured (`tools/review/rhythm.ts`) and written in DESIGN.md, so S2.2-3 is met, and S2.7-1 is measured, not computed: no level has more than a minute between two checkpoints (Gamlebyen 52.5 s on the route, 53.1 s on the sloppy median). The waits over 3 s are measured per level and body, and the rule (a ride or a beat at most 3 s outside a boss) is written; but no ride was cut: each built cut moved the sloppy player's difficulty past Lars's bound, because what follows a ride is met in another phase. Held: the standing share is what it was (eight levels at a quarter or more, both bodies), the four-part brief is not checked as parts, and nobody has crossed a level for pleasure on a phone.
+
 Red team: uphold (3 to 3). One clear path, safe first meetings, frequent flags. The carrier share (over a third of three routes) was measured at order 13 and should be re-measured; rhythm unmeasured. Low confidence stands.
 
 **Score 3 (target 4), confidence low** (the structure is in documents and tests; whether a level is a pleasure to cross needs a person).

@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 100: the way through
+
+Order 100, the way through (`orders/100-the-way-through.md`; branch `way`; built and reviewed on 16 December, PR #356; ADR 0082,
+amending 0079): no game code changed. The waits over 3 s outside a boss's fight were measured per level and body and sorted into rides
+and beats (`tools/review/o100/before.md`; Stortinget's tunnel 8.2 s, Ekeberg's trestle 7.9 s, Bygdøy's boat and quay over 5 s), and
+the rule "a ride or a beat at most 3 s" written as a target. Cuts were built at Stortinget, Ekeberg and Slottet; each met the rule on
+both bodies' routes and each was put back, because the sloppy player's hearts a run moved past Lars's bound (Slottet +160 % and +72 %,
+Stortinget -26 % and +41 %, Ekeberg's clears 77 to 69). The finding: a shorter ride brings him to every timed thing after it in another
+phase, and a ride's end synchronises every sloppy run, so the phase decides the difficulty; a walker's patrol had no phase to set. Each
+level's groups, rests and checkpoints measured by `tools/review/rhythm.ts` and written in DESIGN.md: none over a minute between
+checkpoints (Gamlebyen's last bench to the rune 52.5 s). The mirrored pad's lift (#347) traced to the mirrored jump behind him at a
+level's first step, not mended. S2 held at 3. The builder handed back before its measures finished; the lead read the rest.
+
+What it left: the cuts with a phase for what follows them (order 101, #354); the mirrored pad (#347); what the shape of the levels
+showed and nobody changed (#357).
+
 ## Order 99: the blow that lands
 
 Order 99, the blow that lands (`orders/99-the-blow-that-lands.md`; branch `blow`; built and reviewed on 15 December, PR #351; ADR
