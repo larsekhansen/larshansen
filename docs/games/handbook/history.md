@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 101: a phase of its own
+
+Order 101, a phase of its own (`orders/101-a-phase-of-its-own.md`; branch `phase`; built and reviewed on 16 December, PR #358; ADR
+0083, amending 0082): every enemy has a phase (`EnemyDef.phase`), steps ahead of the level's clock in its beat and its patrol; with
+every phase at 0 the 51 run files, the suites and order 51's walk were origin/main's. Then the rides order 100 had to put back were cut
+as pure shifts: the carrier keeps its round, the quick stretch lies where nobody can get on or off, and everything after the ride is
+given the saved steps, so every run, not only the perfect one, meets it as before, sooner. Stortinget's local through the tunnel at 6
+px a step (8.2 to 5.4 s; 168 steps), Ekeberg's tram up the trestle at 4 (7.9 to 2.9 s; 215), Slottet's banners over the pond and the
+second dig (4.5 and 4.1 to 2.9 and 2.6 s; 96 and 186), Bygdøy's ferry set on in its round (the quay 5.3 to 1.9 s; 200). The sloppy
+player within 3 % at each level and body, clears within 2 of 120. Not cut: Stortinget's express and Bygdøy's boat (fuller tries moved
+the difficulty past the bound). The builder handed back before its measures; the lead committed Stortinget and the docs and ran them.
+S2 3 to 3.5.
+
+What it left: for Lars, whether the rides now feel short and still like their places (#360); for nobody, the waits not cut and the
+levels not tried (#359).
+
 ## Order 100: the way through
 
 Order 100, the way through (`orders/100-the-way-through.md`; branch `way`; built and reviewed on 16 December, PR #356; ADR 0082,

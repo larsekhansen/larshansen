@@ -25,7 +25,7 @@ The scale, for every aspect: 0 absent, 1 rudimentary, 2 functional, 3 solid, 4 e
 ## The scores
 
 Scored at commit `3bc0ec5` (origin/main on 11 December, order 76 live; order 77, the bosses' own motion,
-was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3). After order 87, P1 2.5 to 3. After order 88, V2 2.5 to 3 (V1 held at 3.5). After order 89, P3 2.5 to 3 (P1 held at 3). After order 90, T1 2.5 to 3 (P2 held at 3.5). After order 91, I1 3 to 3.5 (V1 held at 3.5). After order 92, P2 3.5 to 4. After order 93, A3 held at 2.5 (the mix at a handheld level by the model; 3 once heard). After order 94, V6 3 to 3.5 and P5 3 to 3.5. After order 95, V4 held at 3 (the bosses' arenas wider than an upright view). After order 96, V5 held at 3.5 (the upright sky filled, not deepened). After order 97, P1 3 to 3.5. After order 98, T1, P3 and P1 held (room in the first script, the raft, loose ends). After order 99, P4 3 to 3.5 (V6 held at 3.5; the bosses' blows and ends, his hurt area). After order 100, S2 held at 3 (each level's shape written down; the waits measured, no cut kept).
+was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3). After order 87, P1 2.5 to 3. After order 88, V2 2.5 to 3 (V1 held at 3.5). After order 89, P3 2.5 to 3 (P1 held at 3). After order 90, T1 2.5 to 3 (P2 held at 3.5). After order 91, I1 3 to 3.5 (V1 held at 3.5). After order 92, P2 3.5 to 4. After order 93, A3 held at 2.5 (the mix at a handheld level by the model; 3 once heard). After order 94, V6 3 to 3.5 and P5 3 to 3.5. After order 95, V4 held at 3 (the bosses' arenas wider than an upright view). After order 96, V5 held at 3.5 (the upright sky filled, not deepened). After order 97, P1 3 to 3.5. After order 98, T1, P3 and P1 held (room in the first script, the raft, loose ends). After order 99, P4 3 to 3.5 (V6 held at 3.5; the bosses' blows and ends, his hurt area). After order 100, S2 held at 3 (each level's shape written down; the waits measured, no cut kept). After order 101, S2 3 to 3.5 (rides cut as pure shifts at four levels).
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
@@ -37,22 +37,22 @@ was built but not merged and is not counted). Moved since, on evidence, each wit
 | 6 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
 | 7 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 8 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 9 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 10 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 11 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 12 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
-| 13 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 14 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 15 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 16 | S4 Pacing, novelty & volume | 2 | 4 | 3 | low | 2 |
-| 17 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 18 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 19 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 20 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 21 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 22 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 23 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 24 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 9 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 10 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 11 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
+| 12 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 13 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 14 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 15 | S4 Pacing, novelty & volume | 2 | 4 | 3 | low | 2 |
+| 16 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 17 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 18 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 19 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 20 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 21 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 22 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 23 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 24 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
 | 25 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 26 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 27 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
