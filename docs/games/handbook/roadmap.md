@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 15 December 2026: order 99 (the blow that lands: each boss a hit reaction and an end of its own, his hurt area 8 x 12 inside his body) reviewed, merged and live (PR #351).
+As of 16 December 2026: order 100 (the way through: the waits measured and the 3 s rule written, each cut put back; each level's shape written down) reviewed, merged and live (PR #356).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,17 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 99, the blow that lands, PR #351 (reviewed and merged on 15 December); before it orders 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 100, the way through, PR #356 (reviewed and merged on 16 December); before it orders 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 61 % used when order 99 was reviewed on 15 December (the week reset at 11:00 on 12 December; a round now costs 2 to 4 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 62 % used when order 100 was reviewed on 16 December (the week reset at 11:00 on 12 December; a round now costs 2 to 4 points); next reset Saturday 19 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 100 is chosen from the aspect map's ranking after order 99 (`../aspects/README.md`).
+Order 101, a phase of its own (`../orders/101-a-phase-of-its-own.md`, branch `phase`): a walker's patrol and the timed rules given a
+phase (all 0: nothing changes), then order 100's cuts again at Stortinget, Ekeberg, Slottet and Bygdøy, with every timed thing after
+a ride re-phased so he meets it as before (G27, #354).
 
 ## Next
 
@@ -104,6 +106,11 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   to eleven frames: the troll to stone limb by limb, the plough's blade and lights, the serpent's hiss and sinking, Loki's thermos and
   nod (G45, #349); his hurt area 8 x 12 inside his body, about a tenth fewer hits a run, clears held (G58, #350)); what it left is
   GitHub issues #352 to #353, #353 for Lars
+- The way through (S2): order 100 (PR #356: the waits over 3 s measured per level and body and the rule written (ADR 0082); the
+  cuts at Stortinget, Ekeberg and Slottet built and put back, each moving the difficulty past Lars's bound, because a shorter ride
+  meets what follows in another phase; each level's groups, rests and checkpoints measured and written in DESIGN.md (#355), none over a
+  minute between checkpoints; the mirrored pad's cause found, not mended (#347)); what it left is GitHub issue #357; order 101 takes
+  the waits again (#354)
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.
