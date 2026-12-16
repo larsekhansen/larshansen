@@ -107,6 +107,8 @@ export default defineConfig({
           // The snappy body (order 71): the page plays it from the first scene, which waits for feel's file. With it the code of its
           // corner and ledge (order 89, the kit's `assist.ts`), which only it uses.
           if (/\/packages\/pixelkit\/src\/(snappy|assist)\.ts$/.test(id)) return "feel";
+          // A path carrier whose legs go at speeds of their own (order 101): in feel's file, which every level fetched later imports.
+          if (/\/packages\/pixelkit\/src\/legs\.ts$/.test(id)) return "feel";
           // The touch pad and the camera's room for it (order 21): fetched on a touch screen only, with the first scene.
           if (/\/src\/(render\/pad|game\/frame)\.ts$/.test(id)) return "pad";
           // The score (order 79, ADR 0062): the theme, line 1's piece, the beds and their player, fetched as the page starts.
