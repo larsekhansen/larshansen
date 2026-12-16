@@ -15,7 +15,7 @@ On an archive of `eba0a45` (the item's own commit) against one of origin/main, r
   0 fail (`work/proof-classic.log`).
 - Order 51's walk, origin/main's build against eba0a45's: 380 of 380 byte-identical (`work/proof.log`).
 - The first script at eba0a45 was 58,501 bytes gzipped, one over the bound; the next commit (`4fd86fb`, the phase written smaller)
-  brings it back: FIRST at the branch's head.
+  brings it back: 58,493 at the branch's head (`index-DIQP4d7x.js`).
 - `game/phase.test.ts`: at Stortinget and Slottet every enemy given a phase of 437 steps is where the same enemy is 437 steps on (place,
   way, leap, throw), and a phase of 0 is no phase.
 
@@ -90,11 +90,39 @@ Each passed the perfect route's meetings; the sloppy player found what the route
 
 ## Measures on the final code
 
-MEASURES
+On `a4dcd2f` (the code final), by `bin/measures101.sh` (04:25 to 06:35, `work/measures.log`); the suite and the three links again on
+`28268b1` by the lead.
+
+- **tsc:** 0 lines in every app and package; the root 144 lines, as origin/main's (144).
+- **The first script:** 58,493 bytes gzipped (`index-DIQP4d7x.js`), bound 58,500; origin/main 58,449.
+- **Run files:** 39 of 51 the same; the 12 that differ are Stortinget, Ekeberg, Slottet and Bygdøy on the three sets (`work/runfiles.txt`),
+  every route clearing. The sloppy player's tables are above.
+- **The maze:** its runs the same but for the line naming the output file; the ghosts' md5 the same (`work/maze-runs.diff`).
+- **The viking suite:** on `a4dcd2f` 984 pass, 4 fail, with and without `REACH=classic` (317.5 s; origin/main 985 pass, 0 fail, 320.4 s
+  the same hour). The four were the tests' moments (Departures); on `28268b1` 988 pass, 0 fail, 328.9 s (+8.5 s against origin/main,
+  bound 15); `REACH=classic` 988 pass, 0 fail (338.1 s). The classic body's proofs 32 pass, 0 fail.
+- **Packages:** pixelkit 226 (and with `REACH=classic`), maze 269, landing 18, qr 23: all pass.
+- **The front page:** 28 of 28 byte-identical. **hear.ts --check:** exit 0, nothing at -1 dBFS or over.
+- **Links:** 227 of 230 on `a4dcd2f` (2030 s); the three that failed moved (Departures) and 3 of 3 on `28268b1` (`links-fix/`).
+- **Order 51's walk:** 308 of 380 byte-identical; the 72 that differ are the four levels only (Bygdøy 22, Ekeberg 20, Slottet 16,
+  Stortinget 14, day and own sky alike), each a moment of the walk where the carriers and the things after the rides stand elsewhere
+  (`work/walk-final.txt`).
+- **Frame time:** 19 heavy places, iPhone upright and on its side, twice each: mean 36.88 ms before, 37.15 after (+0.7 %), median
+  difference +0.20 ms; the ten heaviest 49.49 to 49.89 (+0.8 %); the same rectangles, colours and copies at 18 of 19 (`work/perf-sum.txt`).
 
 ## Pictures
 
-PICTURES
+`~/.cache/claude-scratch-larshansen/o101/shots/`: `before-iphone/`, `after-iphone/` (named by place and step) and their sides
+(`*-iphone-side/`), 76 in all. Each ride's start, middle and end, and the first thing after it, on origin/main and the branch.
+
+Looked at by the lead (sheets of the upright pairs): after each ride the scene is the same on both, the thing he meets in the same
+place against him: Stortinget's bicycle on platform 2, Ekeberg's squirrel and its cone past the top, Slottet's gull after the pond and
+the hot-dog cart after the dig, Bygdøy's gull over the ferry and the yard. During the rides the moments differ, as they should
+(the wasps under the trestle, the trains in the tunnel). At Bygdøy's quay the place's name is still up when the ferry comes: he is there
+sooner.
+
+The first five to look at: `after-iphone/stortinget-tunnel-middle-1634.png`, `ekeberg-trestle-middle-415.png`,
+`slottet-pond-middle-663.png`, `bygdoy-quay-ferry-in-222.png`, and `ekeberg-after-trestle-squirrel-1417.png` beside its before.
 
 ## For Lars
 
@@ -137,4 +165,7 @@ x=1600, Bygdøy x=160). Only a person can say:
 
 ## Branch
 
-BRANCH
+`phase` from origin/main d77724f: `e5bda44` (the order), `eba0a45` and `4fd86fb` (the phase), `c06e028` (the kit's per-leg speeds),
+`9a10adb` (Ekeberg), `544bd0a` (Bygdøy), `6aba1e5` (Slottet), `933a5ec` (Stortinget, the lead), `a4dcd2f` (the docs and tools, the
+lead), `aeb886a` (four tests read with the phases, the lead), `28268b1` (three links, a lesson, the lead), and this file's last
+commit. Nothing of the builder's or the lead's is still running.
