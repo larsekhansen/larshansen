@@ -1,3 +1,8 @@
+# Order 103: the speeds after
+
+`alive/speeds.test.ts` on the final code: anywhere along the route and across most of it (half its twelve places or more), on its side
+(844 x 390) and upright (390 x 844). Before: `before.md`.
+
 | Level | On its side: anywhere, most of the level | The speeds across most of it | Seldom | Upright: anywhere, most | Of them the tall sky's own |
 |---|---|---|---|---|---|
 | langkaia | 12, 11 | 0.12, 0.2, plane@0.2, 0.3, 0.4, 0.6, 0.8, 0.85, 0.9, 1, 1.5 | 1.75 | 31, 30 | 19 |

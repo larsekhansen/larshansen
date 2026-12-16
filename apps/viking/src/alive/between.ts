@@ -18,11 +18,12 @@ import { spedX } from "./depth";
 //
 // Sparse, a few pieces a screen with gaps, standing on the street's line a little behind it (`alive/rise.ts`) with their feet run on
 // down under it, so the street in front hides their feet however the layer's share of the vertical moves them (ADR 0063: the view
-// above its rest draws them a fifth of the rise higher than the ground). Never over a pit, on water, or behind a ledge's paint at the
-// street's height (`midClear`'s rule, eased as the mid-ground's pieces are). Hazed toward the level's air (`betweenHaze`, between the
-// mid-ground's and none) and drawn in quiet, darkened tones of the place's own materials, so a figure on the lane stands out from them.
-// After dusk a lamp's lantern is lit (the kit's lights, over the night's tint). Each piece painted once and copied (ADR 0036). Dropped
-// at the quality ladder's lowest rung with the mid-ground (ADR 0072); with reduced motion it goes with the ground, as every layer does.
+// above its rest draws them a fifth of the rise higher than the ground). Never over a pit, on water (but a mast, a post or reeds), or
+// behind a ledge's paint at the street's height (`midClear`'s rule, eased as the mid-ground's pieces are). Hazed toward the level's air
+// (`betweenHaze`, between the mid-ground's and none) and drawn in quiet, darkened tones of the place's own materials, so a figure on the
+// lane stands out from them. After dusk a lamp's lantern is lit (the kit's lights, over the night's tint). Each piece painted once and
+// copied (ADR 0036). Dropped at the quality ladder's lowest rung with the mid-ground (ADR 0072); with reduced motion it goes with the
+// ground, as every layer does.
 
 /** How fast it goes, as a share of the camera's speed. */
 export const BETWEEN = 0.8;
