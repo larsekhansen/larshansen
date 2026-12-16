@@ -9,25 +9,28 @@ import { AT, SEEN } from "./speedcount";
 
 type Seen = { anywhere: (number | string)[]; most: (number | string)[]; sky: (number | string)[]; places: number; seen: [number | string, number][] };
 
-/** Each level's count (anywhere along its route), on its side and upright: what it may not fall under. Order 103's before. */
-const HELD: Record<string, { side: number; upright: number }> = {
-  langkaia: { side: 10, upright: 29 },
-  akershus: { side: 10, upright: 20 },
-  radhuset: { side: 10, upright: 18 },
-  slottet: { side: 10, upright: 21 },
-  holmenkollen: { side: 8, upright: 25 },
-  akerselva: { side: 10, upright: 20 },
-  nordmarka: { side: 8, upright: 29 },
-  stortinget: { side: 8, upright: 8 },
-  ekeberg: { side: 9, upright: 17 },
-  nabolaget: { side: 8, upright: 27 },
-  bygdoy: { side: 9, upright: 23 },
-  vigelandsparken: { side: 9, upright: 22 },
-  korketrekkeren: { side: 9, upright: 23 },
-  ostensjovannet: { side: 9, upright: 32 },
-  bjorvika: { side: 9, upright: 23 },
-  gamlebyen: { side: 8, upright: 29 },
-  encore: { side: 8, upright: 22 },
+/**
+ * Each level's count anywhere along its route and across most of it (half its places or more), on its side and upright: what it may not
+ * fall under. Order 103's after (its before: `tools/review/o103/speeds-before.md`).
+ */
+const HELD: Record<string, { side: number; upright: number; mostSide: number; mostUpright: number }> = {
+  langkaia: { side: 12, upright: 31, mostSide: 11, mostUpright: 30 },
+  akershus: { side: 13, upright: 23, mostSide: 7, mostUpright: 19 },
+  radhuset: { side: 12, upright: 20, mostSide: 11, mostUpright: 20 },
+  slottet: { side: 12, upright: 23, mostSide: 11, mostUpright: 20 },
+  holmenkollen: { side: 11, upright: 28, mostSide: 9, mostUpright: 28 },
+  akerselva: { side: 12, upright: 22, mostSide: 10, mostUpright: 19 },
+  nordmarka: { side: 10, upright: 31, mostSide: 9, mostUpright: 28 },
+  stortinget: { side: 11, upright: 11, mostSide: 7, mostUpright: 9 },
+  ekeberg: { side: 11, upright: 19, mostSide: 10, mostUpright: 19 },
+  nabolaget: { side: 10, upright: 29, mostSide: 10, mostUpright: 28 },
+  bygdoy: { side: 11, upright: 25, mostSide: 11, mostUpright: 23 },
+  vigelandsparken: { side: 11, upright: 24, mostSide: 11, mostUpright: 24 },
+  korketrekkeren: { side: 11, upright: 25, mostSide: 11, mostUpright: 25 },
+  ostensjovannet: { side: 11, upright: 34, mostSide: 11, mostUpright: 34 },
+  bjorvika: { side: 11, upright: 25, mostSide: 9, mostUpright: 25 },
+  gamlebyen: { side: 11, upright: 32, mostSide: 9, mostUpright: 30 },
+  encore: { side: 10, upright: 24, mostSide: 10, mostUpright: 21 },
 };
 
 async function measured(ids: string[]): Promise<Map<string, { side: Seen; upright: Seen }>> {
@@ -72,6 +75,8 @@ describe("the speeds (order 103, V5.1-3)", () => {
       if (!held) continue;
       if (g.side.anywhere.length < held.side) wrong.push(`${id}: on its side ${g.side.anywhere.length} speeds, fewer than the ${held.side} held`);
       if (g.upright.anywhere.length < held.upright) wrong.push(`${id}: upright ${g.upright.anywhere.length} speeds, fewer than the ${held.upright} held`);
+      if (g.side.most.length < held.mostSide) wrong.push(`${id}: on its side ${g.side.most.length} speeds across most of it, fewer than the ${held.mostSide} held`);
+      if (g.upright.most.length < held.mostUpright) wrong.push(`${id}: upright ${g.upright.most.length} speeds across most of it, fewer than the ${held.mostUpright} held`);
     }
     console.log(`The speeds that carry something on the screen (${AT} places along each route, ${SEEN} pixels or more seen):\n  ${table.join("\n  ")}`);
     expect(wrong).toEqual([]);

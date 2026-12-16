@@ -787,7 +787,7 @@ export const BJORVIKA: LevelDef = {
     // The near band along the foot of the view (order 81, `alive/band.ts`): the harbour's bollards and rocks, the building site's fence.
     band: { kinds: ["bollard", "rock", "barrier", "kelp"], seed: 34 },
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the quay's lamps, the site's fence, masts and bollards.
-    between: { kinds: ["lamp", "fence", "mast", "bollard", "lamp"], seed: 85, near: { kinds: ["bollard", "lamp"] } },
+    between: { kinds: ["lamp", "fence", "mast", "bollard", "lamp"], seed: 85, gap: 80, near: { kinds: ["bollard", "lamp"] } },
     // Order 86 (`alive/air.ts`): gulls over the harbour, a ship's funnel smoking, the building site's dust in the last light.
     air: { far: ["gulls"], mid: ["smoke"], back: "dust", near: "dust", seed: 35, wind: 0.3 },
     far: (v) => far(v),

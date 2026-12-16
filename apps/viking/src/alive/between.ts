@@ -313,8 +313,8 @@ export function betweenPlaced(def: Grounded & { id: string }, b: Between, map: T
     const wx = view.camX + x + p.w / 2;
     if (b.spans && !b.spans.some(([a, z]) => wx >= a && wx < z)) return;
     const street = Math.round(streetAt(map, def, wx));
-    // A bollard, a railing or a fence may stand at the quay's edge over water; nothing stands over a pit.
-    const d = clearance(map, def, p.kind === "mast" ? "ship" : "house", wx - p.w / 2, wx + p.w / 2, street);
+    // A mast, a mooring post or reeds may stand in water; nothing stands over a pit.
+    const d = clearance(map, def, p.kind === "mast" || p.kind === "post" || p.kind === "reeds" ? "ship" : "house", wx - p.w / 2, wx + p.w / 2, street);
     if (d <= 0) return;
     const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + 2));
     out.push({ p, x, foot: street + ROOT + 2, sunk });

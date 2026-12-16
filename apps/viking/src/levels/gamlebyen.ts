@@ -1973,8 +1973,8 @@ export const GAMLEBYEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
-    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the old town's houses, a church, trees.
-    midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65 },
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): the old town's houses, a church, trees.
+    midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65, farther: { kinds: ["house", "tree", "house"] } },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the churchyard's stones and grave rails, its grass.
     band: { kinds: ["headstone", "graverail", "grass", "headstone"], seed: 35 },
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the churchyard's trees, its wall and a lamp.
