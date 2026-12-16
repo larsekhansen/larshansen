@@ -1,5 +1,5 @@
 import { PLAYER } from "@larshansen/pixelkit/config";
-import { carrierAt, carrierShown, rides, type CarrierDef } from "@larshansen/pixelkit/carrier";
+import { carrierAt, carrierShown, pathClock, pathPeriod, rides, stopAt, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import type { Move } from "../../game/bot";
 import type { Play } from "../../game/play";
 
@@ -37,5 +37,31 @@ export const shieldedWalk = (name: string, x: number, danger: (q: Play) => 1 | -
     if (Math.abs(dx) <= 2 && q.body.onGround && Math.abs(q.body.vx) < 0.05) return !until || until(q) ? "done" : STILL;
     const near = Math.abs(dx) < Math.abs(q.body.vx) * 4;
     return { ...STILL, left: !near && dx < 0, right: !near && dx > 0 };
+  }
+});
+
+/** No key held. */
+const NONE = { left: false, right: false, jumpHeld: false, jumpPressed: false };
+/** (Order 101.) The step the first of `lines` to leave its stop `stop` after step `after` leaves it. */
+function leaves(lines: readonly Path[], stop: number, after: number): number {
+  return Math.min(
+    ...lines.map((d) => {
+      const s = stopAt(d, stop);
+      const p = pathPeriod(d);
+      return after + 1 + ((((s.from + s.steps - pathClock(d, after + 1)) % p) + p) % p);
+    })
+  );
+}
+/**
+ * (Order 101.) He waits at stop `stop` of `lines` for the one he got on before a ride was made shorter (the first that, when he comes,
+ * still has more than `left` steps before it goes: the old wait's choice), and is ready to get on it once it goes in fewer than `soon`
+ * steps (its stand's length: as soon as it stands; less: on it late, so he stands on it less). Never on another one than before, so he
+ * comes to all after it in its old phase (ADR 0083).
+ */
+export const boardLate = (name: string, lines: readonly Path[], stop: number, left: number, soon: number): Move => ({
+  name,
+  keys(q, s) {
+    if (s.goes === undefined) s.goes = leaves(lines, stop, q.t + left);
+    return (s.goes as number) - q.t < soon ? "done" : NONE;
   }
 });

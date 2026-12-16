@@ -14,22 +14,22 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 6 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
 | 7 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 8 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 9 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
-| 10 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 11 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 12 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
-| 13 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 14 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 15 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 16 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 17 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 18 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 19 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 20 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 21 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 22 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 23 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 24 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 9 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 10 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 11 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
+| 12 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 13 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 14 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 15 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 16 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 17 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 18 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 19 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 20 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 21 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 22 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 23 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 24 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
 | 25 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 26 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 27 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
@@ -222,7 +222,9 @@ Red team: uphold (3 to 3). A rule per level that returns as a twist is real desi
 - **G60** (S1.4; impact 1, effort M): Coins only buy a life at 100; bracteates and cheese change no decision.
 - **G61** (S1.3; impact 2, effort S): Not every timed or moving rule has been audited for a warning of 0.5 s or more.
 
-## S2 Level design & spaces: 3 of 5 (target 4, weight 3, confidence low)
+## S2 Level design & spaces: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 101 (the lead, 16 December 2026): 3 to 3.5.** Since orders 100 and 101 (ADRs 0082, 0083): each level's groups, rests and checkpoints are measured and written in DESIGN.md (S2.2-3 met); no level has more than a minute between two checkpoints, measured (S2.7-1 met: Gamlebyen 52.5 s the longest); every enemy has a phase, so a ride is cut as a pure shift and the level after it is what it was, and four were cut within Lars's bound (Stortinget's tunnel 8.2 to 5.4 s, Ekeberg's trestle 7.9 to 2.9, Slottet's pond and dig 4.5 and 4.1 to 2.9 and 2.6, Bygdøy's quay 5.3 to 1.9; the sloppy player within 3 %). The carrier share order 13 named is measured again and falling. Not 4: Stortinget's express, Bygdøy's boat and the waits at Rådhuset, Akerselva, Holmenkollen, Vigelandsparken and Bjørvika are not cut; the four-part brief is not checked as parts; and nobody has crossed a level for pleasure on a phone.
 
 **Held after order 100 (the lead, 16 December 2026): 3.** Since order 100 (ADR 0082): each level's groups, rests and checkpoints are measured (`tools/review/rhythm.ts`) and written in DESIGN.md, so S2.2-3 is met, and S2.7-1 is measured, not computed: no level has more than a minute between two checkpoints (Gamlebyen 52.5 s on the route, 53.1 s on the sloppy median). The waits over 3 s are measured per level and body, and the rule (a ride or a beat at most 3 s outside a boss) is written; but no ride was cut: each built cut moved the sloppy player's difficulty past Lars's bound, because what follows a ride is met in another phase. Held: the standing share is what it was (eight levels at a quarter or more, both bodies), the four-part brief is not checked as parts, and nobody has crossed a level for pleasure on a phone.
 

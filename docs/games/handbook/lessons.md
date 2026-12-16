@@ -29,6 +29,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A proof with the new knob at 0 is not the suite with it set** (order 101): the suite ran 988 to 0 on the commit that added the
+  phase, every phase 0, and not again until the lead's measures, where the levels' real phases broke four tests: a census drawing a
+  flyer at clock steps its phase moved onto one frame twice, a gust already warning at step 0, the quiet count's few moments missing
+  the quicker trains, and a name the warning walk no longer needed. All four were the tests' moments, not the game, and took half an
+  hour to read; on a builder's last tokens they would have held the merge. Run the viking suite after each level's commit, not only
+  on the proof.
+- **The first script's last 51 bytes** (order 101): the kit's per-leg speeds cost 250 gzipped bytes in the first script, every
+  carrier going through them. Behind a hook on the path (`Path.own`) with the arithmetic in a file of its own in feel's chunk
+  (`pixelkit/legs.ts`), and an enemy's phase written without a new export, the cost was 45. A new kit feature that only lazy levels
+  use belongs behind a hook from the start.
 - **A builder is made to hand back before its measures finish.** Orders 97 and 98's builders were each stopped near
   350,000 tokens of their own context, while the measures (about two hours: run files, front page, links, suites) were still
   running; the lead ran or read the rest. Start the measures chain the moment the code is final, keep tool output short, and
@@ -1222,6 +1232,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What worked and should be kept
 
+- **A cut as a pure shift** (order 101, ADR 0083): order 100's shorter rides moved the sloppy player's difficulty both ways because
+  they changed the carriers' rounds and counts as well as the ride, so different runs left the ride at times that were not one shift
+  of the old ones. Keeping each carrier's round, the carrier each run gets on (the old wait's choice) and the speed he gets off at, then
+  giving all that follows the saved steps as its phase, put every follower back in its phase on both bodies' routes. Check it with
+  the perfect route's meetings before and after (`tools/review/meet.ts`), before running the sloppy player. Then count the sloppy
+  runs that are the same run, sooner: the perfect route is not enough. Three first tries passed the meetings and failed there: a
+  march that ended a tile from where a rider at the banner's front steps off (Slottet +43 %); a local quick from the moment it left
+  platform 1, where a sloppy run that landed on it was carried off at the new speed; a stand made shorter, which sent a late run
+  onto the next local. Quicken only where nobody can get on or off, and leave the stands alone.
 - **A census before a rule** (order 32): drawing every scene as the page does and noting every light with who registered it and what
   is drawn over it turned "are the lights consistent?" into a table of 150 rows in a minute, found the two real faults (a dusk over the
   lamps, pools under the cobbles) at once, and became the test.

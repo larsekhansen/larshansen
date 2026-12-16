@@ -78,8 +78,9 @@ export async function census(everyLevel = false): Promise<Record<string, Census>
         const name = lookName(e0, def.id);
         const key = everyLevel ? `${name}@${def.id}` : name;
         if (out[key]) continue;
-        // Where it starts in its level (a jumper's water, a thrower's perch), facing right, not calm.
-        const e: Enemy = { ...e0, def: { ...e0.def }, prevY: e0.y, dir: 1, calm: undefined, n: e0.def.look === "swan" ? 0 : e0.def.look === "guard" ? 1 : e0.n };
+        // Where it starts in its level (a jumper's water, a thrower's perch), facing right, not calm. Its look on its own clock, without
+        // the phase its level gave it (order 101): the frames are drawn at the same moments of its beat as before.
+        const e: Enemy = { ...e0, def: { ...e0.def, phase: undefined }, prevY: e0.y, dir: 1, calm: undefined, n: e0.def.look === "swan" ? 0 : e0.def.look === "guard" ? 1 : e0.n };
         const home = { x: e.x, y: e.y };
         // As the page draws it: glammed in its level's lean; its natural self in its natural ramp (order 27).
         const lean = LEANS[def.id] ?? {};

@@ -59,6 +59,12 @@ export interface Path extends Common {
   wait: number;
   /** Where it stands still on the way: at point `at` (an index into `points`) for `steps`. */
   stops?: { at: number; steps: number }[];
+  /**
+   * (Order 101.) Its own way along, where it does not go at one speed (`legs.ts`: a leg quicker than the rest, a train through a
+   * tunnel): the steps of moving from its first point to point `to`, and how far along it has come `k` steps into its round, standing at
+   * its stops. Kept in a file of its own, out of the first script. Without it a path goes by the arithmetic it always had, to the bit.
+   */
+  own?: { moves(d: Path, to: number): number; along(d: Path, k: number): number };
 }
 
 /**
@@ -85,8 +91,10 @@ export function liftPeriod(d: Lift) {
 
 const pathLength = (d: Path, to = d.points.length - 1) => d.points.slice(1, to + 1).reduce((n, p, i) => n + Math.hypot(p.x - d.points[i].x, p.y - d.points[i].y), 0);
 const stopSteps = (d: Path) => (d.stops ?? []).reduce((n, s) => n + s.steps, 0);
+/** Steps of moving from the first point to point `to`: by the path's speed, or by its own way along (`own`). */
+const moveSteps = (d: Path, to = d.points.length - 1) => (d.own ? d.own.moves(d, to) : pathLength(d, to) / d.speed);
 /** Steps a path carrier takes from its first point to its last, its stops included. */
-export const pathSteps = (d: Path) => Math.ceil(pathLength(d) / d.speed) + stopSteps(d);
+export const pathSteps = (d: Path) => Math.ceil(moveSteps(d)) + stopSteps(d);
 /** Steps in one round of a path carrier: along the path, then away. */
 export const pathPeriod = (d: Path) => pathSteps(d) + d.wait;
 
@@ -112,7 +120,7 @@ export function stopAt(d: Path, i: number): { from: number; steps: number } {
   const stops = [...(d.stops ?? [])].sort((a, b) => a.at - b.at);
   const s = stops[i];
   const before = stops.slice(0, i).reduce((n, x) => n + x.steps, 0);
-  return { from: Math.round(pathLength(d, s.at) / d.speed) + before, steps: s.steps };
+  return { from: Math.round(moveSteps(d, s.at)) + before, steps: s.steps };
 }
 
 /** Steps until a path carrier next comes to stop `i`; 0 while it stands there. For a departure board. */
@@ -125,6 +133,7 @@ export function untilStop(d: Path, i: number, step: number): number {
 
 /** How far along its line a path carrier has come, `k` steps into its round, standing still at its stops. */
 function pathDistance(d: Path, k: number): number {
+  if (d.own) return d.own.along(d, k);
   if (!d.stops?.length) return Math.min(pathSteps(d), k) * d.speed;
   let left = k;
   let dist = 0;

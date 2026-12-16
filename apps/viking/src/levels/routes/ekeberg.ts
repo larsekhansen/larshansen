@@ -4,7 +4,7 @@ import { pulsePhase, pulseAge } from "@larshansen/pixelkit/timed";
 import { cx, jump, leap, stomp, tile, wait, walk, type Move } from "../../game/bot";
 import type { Play } from "../../game/play";
 import { GUSTS, QR, TRAMS } from "../ekeberg";
-import { rides } from "./common";
+import { boardLate, rides } from "./common";
 
 // Ekeberg's scripted route, played by the tests (and by the page under `?debug&auto`) with the real
 // rules, the front page's single jump and the ski pole: the magpie, the tram's roof up the trestle,
@@ -53,7 +53,7 @@ function acrossOnTheSheep(lead: number): Move {
 export const EKEBERG_ROUTE: Move[] = [
   stomp(0),
   walk(tile(15)),
-  wait("a tram stands in the street", stands(0, 90)),
+  boardLate("a tram stands in the street, about to go", TRAMS, 0, 90, 65),
   jump(0, { hold: 30 }),
   wait("up the trestle to the top", stands(1, 20, true)),
   walk(tile(50) + 4),

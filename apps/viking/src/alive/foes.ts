@@ -233,7 +233,7 @@ export function foeLooks(more: Record<string, Looks>) {
  */
 export function foeFrame(e: Enemy, t: number, l: Looks): Frame {
   if (l.windup && windingUp(e, t)) return l.windup;
-  const own = clock.t + (e.def.offset ?? 0);
+  const own = clock.t + (e.def.offset ?? 0) + (e.def.phase ?? 0);
   if (moving(e)) return e.def.kind === "flyer" ? l.move[Math.floor(own / 6) % l.move.length] : l.move[step4(e) % l.move.length];
   return l.idle[Math.floor(own / (l.rate ?? 60)) % l.idle.length];
 }

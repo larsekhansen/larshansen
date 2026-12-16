@@ -720,6 +720,34 @@ and at the phone's size, are on the Pi in
 ~/.cache/claude-scratch-larshansen/o99/shots/
 (look/ has the five to see first).
 
+## Shorter rides (101)
+
+Four rides are shorter, and nothing after
+them moved: every enemy, gust and carrier
+past a ride is set the same steps on, so
+you meet it as you did (ADR 0083). Ride
+each one; say if it still feels like the
+level, and if a ride now looks hurried.
+
+1. Stortinget: inside the tunnel the local
+   runs at 6 px a step (5.4 s, was 8.2).
+   It still stands at platform 1 and leaves
+   it at its old speed.
+https://larshansen.dev/viking/?debug&told&level=stortinget&x=1360#stortinget
+2. Ekeberg: the tram up the trestle at 4 px
+   a step (2.9 s, was 7.9). You get on as
+   it is about to go.
+https://larshansen.dev/viking/?debug&told&level=ekeberg&x=240#ekeberg
+3. Slottet: over the pond and the second
+   dig the banner marches on once you are
+   on it (2.9 and 2.6 s, were 4.5 and 4.1).
+   Does a banner in a hurry look wrong?
+https://larshansen.dev/viking/?debug&told&level=slottet&x=700#slottet
+https://larshansen.dev/viking/?debug&told&level=slottet&x=1600#slottet
+4. Bygdøy: the ferry comes while you wait
+   at the quay (was 5.3 s at the quay).
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=160#bygdoy
+
 ## The page
 
 One page, for the game in your hand. Open
@@ -918,7 +946,7 @@ viewpoint (46).
 - Sculptures in a park, none a real artwork? (51)
   https://larshansen.dev/viking/?debug&level=ekeberg&x=1408&y=104
 - Do the streaks read as wind coming? (40)
-  https://larshansen.dev/viking/?debug&level=ekeberg&x=992&y=100
+  https://larshansen.dev/viking/?debug&level=ekeberg&x=896&y=100
 
 **Gamle Oslo** (winter night)
 Look at: the plough parked under its snow, its number

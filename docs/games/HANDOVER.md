@@ -2821,6 +2821,30 @@ and after in `apps/viking/tools/review/o100/`). Nothing a player meets changed. 
   route, and the longest time between two checkpoints on the route and on the sloppy player's median clear. The table is in DESIGN.md
   ("The shape of each level"). Its reach (five tiles across) is coarse; it does not judge.
 
+## Order 101: a phase of its own
+
+Order 101 (`orders/101-a-phase-of-its-own.md`; ADR 0083, amending 0082; the aspect map's G27, #354; before and after in
+`apps/viking/tools/review/o101/`). Four rides are shorter and nothing after them moved. What to know:
+- **Every enemy has a phase** (`EnemyDef.phase`, `game/enemies.ts`): its beat and its patrol that many steps ahead of the level's clock.
+  A walker or a flyer is walked ahead at creation (`walk`, `fly`); a thrower's and a jumper's beat read it through their clock (and
+  `alive/foes.ts`, `alive/parts.ts` for their looks). `game/phase.test.ts` holds a phase of n steps the same as n steps played. With
+  every phase at 0 the run files, suites and order 51's walk were origin/main's (proved on the item's own commit, `eba0a45`).
+- **A cut is a pure shift** (ADR 0083): the carrier keeps its round, its stands and its other legs; the quick stretch lies where no one
+  can get on or off; its length and speed save a whole number of steps; all that follows gets those steps as its phase or offset. The
+  kit's `Path.own` lets a path carrier go its own way along; `pixelkit/legs.ts` (`byLegs`) gives each leg a speed, and is in feel's
+  file (`vite.config.ts`), out of the first script.
+- **What was cut**: Stortinget's local inside the tunnel at 6 px a step (`TUNNEL_START` to `TUNNEL_END`, 168 steps); Ekeberg's tram up
+  the trestle at 4 (215; the route gets on the same tram late, `boardLate` in `levels/routes/common.ts`); Slottet's banners marching over
+  the pond (52 to 58, 96) and the second dig (111 to 120, 90 more; `March` and `bannerRow` in `levels/slottet.ts`); Bygdøy's ferry 200
+  steps on in its round (`QUAY_SOONER`). Each level's `SOONER` (or `TRESTLE_SOONER`, `QUAY_SOONER`) is what follows it.
+- **How to check a cut**: the perfect route's meetings before and after, both bodies (`tools/review/meet.ts <level> all`, with
+  `ROOT=` an archive of origin/main for before); then the sloppy player against origin/main's run files, counting the runs that are the
+  same run sooner (`o101/after.md`). Three first tries passed the meetings and failed the sloppy player (a march ending a tile too
+  late at Slottet, a local quick along platform 1, stands made shorter); `o101/after.md` has them.
+- **Not cut**: Stortinget's express (5.3 s coming, 3.5 s on it) and platform 2 (3.2): the express made quicker is another jump onto
+  it, a stand made shorter sends a late run onto the next local. Bygdøy's boat (5.8 s classic): the slingers' fight, met by the two
+  bodies in different phases. Stortinget's tunnel is 5.4 s, still over 3: the local stands at platform 1 and leaves along it as before.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

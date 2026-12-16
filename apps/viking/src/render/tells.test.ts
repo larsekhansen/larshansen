@@ -168,7 +168,8 @@ const TELLS: Tell[] = [
     name: "a gust coming (Ekeberg)",
     level: "ekeberg",
     at: [62 * 16, 100],
-    on: (p) => pulsePhase(p.t, p.def.zones![0].beat!) === "warn",
+    // On the step its warning begins (order 101: the gust is in its phase from the level's start, and may be warning already at step 0).
+    on: (p) => pulsePhase(p.t, p.def.zones![0].beat!) === "warn" && pulsePhase(p.t - 1, p.def.zones![0].beat!) !== "warn",
     box: (p) => [p.def.zones![0].x - 24, p.def.zones![0].y, p.def.zones![0].x + p.def.zones![0].w + 24, p.def.zones![0].y + p.def.zones![0].h],
     draw: (def, _p, v) => def.art.back(v),
     least: 50

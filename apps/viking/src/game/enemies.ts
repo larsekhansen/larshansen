@@ -36,6 +36,13 @@ export interface EnemyDef {
   period?: number;
   /** Steps added to its clock, so neighbours are out of step. */
   offset?: number;
+  /**
+   * (Order 101.) Steps it is ahead of the level's clock in everything: its beat (added to its clock, as `offset` is) and its patrol,
+   * which starts where it would be after `phase` steps from the level's start, going the way it would then go (a walker's, a spiky
+   * thing's, a flyer's to and fro). A ride made shorter by n steps gives what follows it a phase of n, so he meets it as before. Not
+   * negative. Without it (or 0), nothing about it changes.
+   */
+  phase?: number;
   /** The way it first goes. */
   dir?: 1 | -1;
   /** Its size, when not the kind's own. */
@@ -138,11 +145,17 @@ export function createEnemies(defs: readonly EnemyDef[], map: TileMap): Enemy[] 
     const floor = (def.r + 1) * TILE;
     const ramp = map.rampAt(x);
     const y = def.kind !== "flyer" && ramp !== null && Math.abs(ramp - floor) < TILE ? ramp : floor;
-    return { def, home: x, x, y, prevY: y, dir: def.dir ?? 1, ...sizeOf(def), alive: true, beatenAt: null, thrownAt: -999 };
+    const e: Enemy = { def, home: x, x, y, prevY: y, dir: def.dir ?? 1, ...sizeOf(def), alive: true, beatenAt: null, thrownAt: -999 };
+    // (Order 101.) Its patrol walked ahead by its phase, as the steps before the level's start: a walker's or a spiky thing's way along
+    // the ground, a flyer's across and on its wave (a thrower and a jumper stand: their speed is 0, and `walk` leaves them be).
+    const n = def.phase ?? 0;
+    for (let i = 0; i < n; i++) def.kind === "flyer" ? fly(e, i - n) : walk(e, map);
+    return e;
   });
 }
 
-const clock = (e: Enemy, t: number) => t + (e.def.offset ?? 0);
+/** Its own clock: the level's, with its offset and its phase (order 101). */
+const clock = (e: Enemy, t: number) => t + (e.def.offset ?? 0) + (e.def.phase ?? 0);
 const periodOf = (e: Enemy) => e.def.period ?? KIND[e.def.kind].period;
 
 /** True when there is something to walk on at x, at the height of feet y: a slope near it, or the top of a tile. */

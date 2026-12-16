@@ -114,11 +114,26 @@ it is seen its stop's neon keeps its light after dark, with a glow of its first 
 
 **A ride or a beat at most three seconds** (order 100, ADR 0082). Outside a boss's fight, a ride (a carrier he cannot leave without
 loss) or a beat (a timed rule he must wait out) lasts at most 3 s on the perfect route; a boss's waits are its tells. A carrier that is
-the level's rule stays the rule: a ride is made quicker, given something to do, or made a choice. This is a target, not yet the levels:
-`tools/review/o100/before.md` lists every wait over 3 s outside a boss, per body (Stortinget's tunnel 8.2 s, Ekeberg's trestle 7.9 s, Bygdøy's
-ferry and boat, Slottet's banners and more). Order 100 built cuts at three levels and put them back: a shorter ride brings him to every
-timed thing after it in another phase of its beat, and the sloppy player's difficulty moved past what Lars set (ADR 0082). A cut must
-keep the phase of what follows it.
+the level's rule stays the rule: a ride is made quicker, given something to do, or made a choice. This is a target, not yet every level:
+`tools/review/o100/before.md` lists every wait over 3 s outside a boss, per body. Order 100 built cuts at three levels and put them back:
+a shorter ride brought him to every timed thing after it in another phase of its beat, and the sloppy player's difficulty moved past what
+Lars set (ADR 0082).
+
+**A cut keeps the phase of what follows it** (order 101, ADR 0083). Every enemy has a phase (`EnemyDef.phase`: its beat and its patrol
+that many steps ahead); carriers, timed ledges and beats have their offset. A ride is cut only as a pure shift: the carrier keeps its
+round, its stands and its other legs; the quick stretch lies where no one can get on or off; it saves a whole number of steps; and all
+that follows is given those steps. Then he meets everything after it as he did, sooner, on the perfect route and on nearly every sloppy
+run. The waits over 3 s at the four levels cut (perfect route, classic; snappy on its own routes; seconds, before and after):
+
+| Level | What was cut | Waits over 3 s before | After |
+|---|---|---|---|
+| Stortinget | the local inside the tunnel, 6 px a step (168 steps) | tunnel 8.2, express coming 5.3, on the express 3.5, platform 2 3.2; snappy 8.3, 5.6, 4.5, 3.6 | tunnel 5.4, express coming 5.3, on the express 3.5, platform 2 3.2; snappy 5.5, 5.6, 4.5, 3.6 |
+| Ekeberg | the tram up the trestle, 4 px a step (215) | trestle 7.9, first gust 4.2; snappy 8.0, 4.4, the pond's gust 3.4 | first gust 4.2 (trestle 2.9); snappy 4.4, 3.4 (trestle 2.9) |
+| Slottet | the banner over the pond and the second dig, marching (96, 186) | pond 4.5, second dig 4.1, the school's banner coming 3.7; snappy 4.5, 4.2, 3.6 | the school's banner coming 3.7 (pond 2.9, dig 2.6); snappy 3.6 (2.9, 2.7) |
+| Bygdøy | the ferry 200 steps on in its round | the boat 5.8, the ferry at the quay 5.3, Fram's bow 3.2; snappy the ferry 5.6 | the boat 5.8, Fram's bow 3.2 (quay 1.9); snappy none (quay 2.3) |
+
+Not cut: Stortinget's express (quicker, the jump onto it is another jump) and its stands (shorter, a late run misses its local);
+Bygdøy's boat (the slingers' fight; the two bodies meet it in different phases).
 
 **The shape of each level** (order 100, S2.2 and S2.7): `tools/review/rhythm.ts` along the perfect route. A **group** is a stretch where
 something can reach him (an enemy within five tiles across and four up or down, a thrower within its throw, a thrown thing, a boss's

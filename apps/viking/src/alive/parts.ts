@@ -41,7 +41,7 @@ export const stride = (e: Enemy) => [1, 0, -1, 0][step4(e)];
 
 /** How far its body is moved down (positive) or up in the frame it shows now. */
 export function bobOf(e: Enemy): number {
-  const own = clock.t + (e.def.offset ?? 0);
+  const own = clock.t + (e.def.offset ?? 0) + (e.def.phase ?? 0);
   if (e.def.kind === "flyer" && moving(e)) return Math.floor(own / 14) % 2;
   if (e.def.kind === "jumper" && moving(e)) return e.y > e.prevY ? 1 : 0;
   // Down as a foot lands, level as it passes: never up, so its head stays where he lands on it (the stomp test).
