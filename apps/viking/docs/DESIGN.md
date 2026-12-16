@@ -1205,7 +1205,7 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    are one wide pad in the bottom left corner that a thumb slides across; jump the biggest and lowest, in the bottom
    right corner; the dash to its left a little higher; one slot for up and down (Go in at a door, Sit at a bench,
    Shield, Duck on the sledge; Go in dimmed with nothing to do), over the move pad upright and over the jump on its
-   side. A control with nothing to do now is dimmed, never taken away (`pad.test.ts`).
+   side (with the pad mirrored, over the move pad on its side too: order 102, ADR 0084, #347). A control with nothing to do now is dimmed, never taken away (`pad.test.ts`).
 5. **A button answers the thumb.** Pressed shows in the event that pressed it, darker with a white ring inside its edge (order 41: it
    went white, and over snow or white marble it and its word were gone), and the half of the move pad held has its own ring; a control
    with nothing to do now is fainter and its edge broken in dashes, as an empty rune slot's is; every word on the pad has a dark halo; a
@@ -1424,10 +1424,17 @@ packs rows back). The hand that sets it is `src/render/lettering.ts`; both come 
 - **Boards.** The sign paint at the world's cell, the board as wide as the words and 8; ten art pixels tall, or taller where a capital
   and a descender do not fit (`boardRowsOf`: 13 on the small phone on its side), grown up from its foot (down from its top under a
   station on the map). The textured board keeps its two planks.
-- **The page's words** (`letterEl`, `letterCard`): an inline SVG of the letters in the element's own colour, the text kept at no size
-  for a reader and a copy. The bar's numbers are hidden until the letters are on or known to be off (`html.typed`).
-- **What stays in the system font:** the cards' paragraphs and "How it ran"'s copied text, the loading board, the help line, the map's
-  control for the body, the site's links, the maze's own page. Paragraphs wrap, are selected and copied, and read better smooth.
+- **The page's words** (`letterEl`, `letterCard`, all put on by `letterPage` from feel's file): an inline SVG of the letters in the
+  element's own colour, the text kept at no size for a reader and a copy. The bar's numbers are hidden until the letters are on or known
+  to be off (`html.typed`). Since order 102 (ADR 0084) every short label is in them: the bar's numbers, the cards' titles and buttons,
+  the map's Feel and Walk, the site's name and its links, the mound's bar (way out, level, name, clock, best, curses). The site's name
+  and the numbers at the bar's numbers' size (capitals 13 px or more), the rest at the buttons' (11.67 px or more), a glyph pixel a
+  whole number of device pixels, each pair 4.5 to 1 or more (`render/contrast.test.ts`). A new label in `index.html` is lettered by
+  adding its selector to `letterPage`, its characters to `render/letters.test.ts` and its colours to the contrast test.
+- **What stays in the system font, and why (ADR 0084 point 5):** running text, which the browser wraps to a card or the screen and a
+  reader's own size, and which is selected and copied: the cards' paragraphs, the pause's line, "How it ran"'s copied text and the help
+  line. The loading board, up before feel's file brings the face (the first script has no room for it). The raven's talk in the mound
+  and the maze's own page, which are `packages/maze`'s.
 - **Drawn once, copied:** every line (with its plate) is painted into a canvas the first time it is drawn at a size and copied at whole
   device pixels after (`stamp`), at most 300 kept.
 - **`?type=system`:** every word as before, byte for byte.

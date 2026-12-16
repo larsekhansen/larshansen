@@ -770,6 +770,44 @@ played any of it at speed or seen it on a real phone.
 What changed while you were away, place by place:
 while-you-were-away.md, beside this page.
 
+## One hand (102)
+
+The last short words that were still in the
+phone's own font are in the game's letters
+now (ADR 0084): the map's Feel and Walk
+buttons, your name and the links in the bar,
+and the mound's bar (the way out, the level,
+its name, the clock). Only you can say if
+the page now looks like one thing.
+
+1. The map on your phone, upright and on its
+   side: do Feel and Walk read at arm's
+   length? (undo 102: the order 102 section
+   of styles.css and letterPage's new lines)
+https://larshansen.dev/viking/?debug&told&steps=30#kart
+2. The bar over a level's card: your name
+   and the four links. Upright they now sit
+   tighter in their plates, to keep one row.
+   Too tight?
+https://larshansen.dev/viking/?debug&told&level=langkaia&card&steps=30#langkaia
+3. The mound's bar: the way out, the level,
+   its name, the clock and the curses.
+https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
+4. The same map in the phone's own font, to
+   compare:
+https://larshansen.dev/viking/?debug&told&steps=30&type=system#kart
+5. Left-handed, on its side: with the pad
+   mirrored, Go in and the shield now stand
+   over the walking pad under your right
+   thumb, as upright, and Slottet no longer
+   starts with the view pushed up. (It is
+   remembered: press Walk on the map to turn
+   it back.)
+https://larshansen.dev/viking/?debug&told&level=slottet&walk=right#slottet
+6. The help line, the loading board and the
+   cards' paragraphs stay in the phone's
+   font (they wrap). Right?
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

@@ -29,6 +29,13 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A walk checks the moments it is shown** (order 102): the frame walk looks for holes in the far layers only at the camera's highest,
+  lowest and furthest from rest. Mending the mirrored pad's lift moved the mirrored walk's furthest rise from a level's start to the
+  middle of Korketrekkeren, and a hole there that no walk had looked at appeared. A fix that changes where the camera goes can show an
+  old fault; read a new failure's place before blaming the fix.
+- **Labels at a floor size need their room measured first** (order 102): the four links in the letters at the least size every word
+  keeps were 34 px wider than in the system font's 11 px, and upright the bar took a fifth row. Measure the words at the floor (`width`
+  in `render/letters.ts`) against the row before choosing how to draw them.
 - **A proof with the new knob at 0 is not the suite with it set** (order 101): the suite ran 988 to 0 on the commit that added the
   phase, every phase 0, and not again until the lead's measures, where the levels' real phases broke four tests: a census drawing a
   flyer at clock steps its phase moved onto one frame twice, a gust already warning at step 0, the quiet count's few moments missing

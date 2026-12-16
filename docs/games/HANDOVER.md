@@ -2845,6 +2845,26 @@ Order 101 (`orders/101-a-phase-of-its-own.md`; ADR 0083, amending 0082; the aspe
   it, a stand made shorter sends a late run onto the next local. Bygdøy's boat (5.8 s classic): the slingers' fight, met by the two
   bodies in different phases. Stortinget's tunnel is 5.4 s, still over 3: the local stands at platform 1 and leaves along it as before.
 
+## Order 102: one hand
+
+Order 102 (`orders/102-one-hand.md`; ADR 0084, amending 0073 point 8 and 0079 point 6; the aspect map's V1.2 and I1.7, #361; and #347;
+before and after in `apps/viking/tools/review/o102/`). What to know:
+- **The page's own words are lettered from feel's file** (`letterPage` in `render/lettering.ts`, called by `install`): the bar's
+  numbers and the cards (order 91), and now the map's Feel and Walk, the site's name and its links, the mound's bar (way out, level,
+  name, clock, best, curses). Each is found by its place in `index.html`; a new label there is lettered by adding its selector. The
+  first script names none of them (59 bytes smaller than before).
+- **Sizes:** the site's name and the mound's clock, best and curses at the bar's numbers' size (`count`), the rest at the buttons'
+  (`button`). Upright on a touch screen the links keep one row at 390 px: lettered, their targets keep 3 px either side of the words and
+  44 px at the least, their plates are drawn 2 px wider (the order 102 section at the end of `styles.css`). The mound's lettered lines
+  keep the system font's 16.67 px (negative margins on `.mazehud svg.lt`).
+- **Tests:** `render/barmodel.ts` measures the links in the letters at a ratio (`BarState.dpr`, 3 by default; `TYPE=system` as
+  before); `levels/kart.test.ts` the map's two controls; `render/letters.test.ts` reads the bar's words from `index.html` and the
+  mound's from the maze's words; `render/contrast.test.ts` holds each new pair.
+- **Still in the system font, each for its reason (ADR 0084 point 5):** the cards' paragraphs and the pause's line, the help line, the
+  loading board, the raven's talk in the mound (`packages/maze`'s `talk.ts`), the maze's own page.
+- **The mirrored pad on its side** (#347): the slot over the move pad (`h > w || mirrored` in `padLayout`). The mirrored walk is a
+  command in the playbook, not in the suite (about 50 s); it finds one hole under a far layer at Korketrekkeren at 844 x 390, not mended.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

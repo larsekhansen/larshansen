@@ -79,6 +79,10 @@ browsers. It writes `~/.cache/claude-scratch-larshansen/review/oNN-check.txt` (a
 Wanted: exit 0 everywhere, 0 fail, under 60,000 bytes, "28 of 28 byte-identical", "N of N
 addresses came up as named".
 
+The mirrored pad's walk is not in the suite (about 50 s on the Pi; order 102, ADR 0084). Run it when the pad, the camera or a level's
+start changes: `cd apps/viking && MIRROR=1 bun test src/game/frame.test.ts -t "pad does not hide"`. Known since order 102: one hole
+under a far layer's foot at Korketrekkeren at 844 x 390 (`o102/after.md`); everything else passes.
+
 Since order 71 (ADR 0059) the suite proves every level's reach and dead ends for the snappy body, the page's; **the classic body's
 proofs are a check of their own**, run beside `review.sh` when a change touches the kit's physics, `play.ts`, `reach.ts` or a level
 (about two minutes alone; 32 tests, all passing):
