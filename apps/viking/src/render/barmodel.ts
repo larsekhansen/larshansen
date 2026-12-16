@@ -332,8 +332,12 @@ export function barModel(styles: string, chrome: string) {
     const linkPad = px(decl(PHONE, "body.touch .apps a", "padding").split(/\s+/)[1]);
     const dpr = st.dpr ?? 3;
     const lettered = LETTERS && { pad: px(decl(PHONE, "body.touch .apps a[data-lt]", "padding").split(/\s+/)[1]), min: px(decl(PHONE, "body.touch .apps a[data-lt]", "min-width")) };
-    const links = LINKS.map((t) => ({ what: t, w: lettered ? Math.max(lettered.min, (width(t) * pageCellOf("button", dpr)) / dpr + 2 * lettered.pad) : Math.max(linkMin, widest(t, linkFont) + 2 * linkPad) }));
     const linkGap = gap(decl(PHONE, "body.touch .apps ul", "gap"));
+    const plainLinks = LINKS.map((t) => ({ what: t, w: Math.max(linkMin, widest(t, linkFont) + 2 * linkPad) }));
+    const letteredLinks = lettered && LINKS.map((t) => ({ what: t, w: Math.max(lettered.min, (width(t) * pageCellOf("button", dpr)) / dpr + 2 * lettered.pad) }));
+    // In the letters where they keep one row (or stand two by two under 390 px); else in the system font as before (the lead, order
+    // 102: at a ratio under 3 the letters' whole device pixels make them wider, 400 px of 380 at 412 x 915 at 2.625).
+    const links = letteredLinks && (w <= 389 || letteredLinks.reduce((a, l) => a + l.w, 0) + (LINKS.length - 1) * linkGap.col <= room + 0.5) ? letteredLinks : plainLinks;
     const linkH = px(decl(PHONE, "body.touch .apps a", "height"));
     const [lt, , lb] = decl(PHONE, "body.touch .apps a", "margin").split(/\s+/).map(px);
     const linkFlow = linkH + lt + (lb ?? lt);

@@ -291,6 +291,28 @@ function letterPage() {
   for (const el of all(".apps a, #feel, #walk, #mz-back, #mz-name, #mz-level")) letterEl(el, "button");
   const card = document.getElementById("finish");
   if (card) letterCard(card);
+  fitLinks();
+  addEventListener("resize", fitLinks);
+}
+
+/** The lettered links' least width, the padding either side of their words and the gap between them on a touch screen (`styles.css`). */
+const LINK = { min: 44, pad: 3, gap: 8 };
+/**
+ * The site's links keep one row (the lead, order 102): at a ratio under 3 the letters' whole device pixels make them wider than the
+ * system font's words (400 px of 380 at 412 x 915 at 2.625, the same at 414 at 2), and the last took a row of its own. Where the lettered
+ * links do not keep one row they are shown in the system font, as before order 102 (`.apps.plain`); two by two under 390 px is meant.
+ */
+function fitLinks() {
+  const apps = document.querySelector<HTMLElement>(".apps");
+  const bar = document.querySelector<HTMLElement>(".bar");
+  if (!apps || !bar) return;
+  // Reckoned, not measured: the links are hidden in a level and shown over a card with no resize between.
+  const words = [...apps.querySelectorAll<SVGElement>("a[data-lt] > svg.lt")].map((s) => parseFloat(s.style.width) || 0);
+  const cs = getComputedStyle(bar);
+  const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const need = words.reduce((n, w) => n + Math.max(LINK.min, w + 2 * LINK.pad), 0) + LINK.gap * (words.length - 1);
+  const touch = document.body.classList.contains("touch");
+  apps.classList.toggle("plain", touch && innerWidth > 389 && innerWidth < 760 && words.length > 1 && need > room + 0.5);
 }
 
 /**

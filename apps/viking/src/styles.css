@@ -1821,3 +1821,44 @@ svg.lt {
 .mazehud svg.lt {
   margin: -2.667px 0;
 }
+
+/* The site's name keeps the bold 16 px name's own box, its words unseen, and its letters (the bar's numbers' size, 22 px from accent to
+   descender) are drawn over it from its left, in its middle: the bar is as tall as it was in every font and at every ratio, and the view
+   under it framed as before (the lead, order 102: with its letters' own box the bar was 0.7 px shorter at a ratio of 3, and the level's
+   plate a pixel higher). */
+.me[data-lt] {
+  position: relative;
+  font-size: 16px !important;
+  letter-spacing: -0.01em !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.me svg.lt {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Where the lettered links would not keep one row (a ratio under 3: `fitLinks` in `render/lettering.ts`), they are the system font's,
+   as before order 102 (the lead). */
+body .apps.plain a[data-lt] {
+  font-size: 11px !important;
+  letter-spacing: normal !important;
+}
+
+body .apps.plain svg.lt {
+  display: none;
+}
+
+@media (max-width: 1023px), (max-height: 599px) {
+  body.touch .apps.plain a[data-lt] {
+    min-width: 56px;
+    padding: 0 8px;
+  }
+
+  body.touch .apps.plain a[data-lt]::before {
+    left: 0;
+    right: 0;
+  }
+}
