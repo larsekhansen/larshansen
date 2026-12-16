@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 103: the depth between
+
+Order 103, the depth between (`orders/103-the-depth-between.md`; branch `between`; built and reviewed on 16 December, PR #366; ADR
+0085, amending 0063 and 0078): the aspect map's V5, depth. Between the mid-ground at 0.6 and the lane there had been only motes. Now a
+seventh depth canvas at 0.8 carries each place's own things, sparse, softened into its air, standing a little behind the street's line:
+lamps (lit after dusk), trunks and birches, spruces, railings and fences, masts and bollards, columns, the churchyard wall, reeds,
+flags and light towers; a few nearer at 0.9; following the camera up and down by its own share; dropped at the ladder's lowest rung;
+moving with the ground under reduced motion; never over him, as it is behind the street's canvas. A farther mid-ground row at 0.5 at
+Akershus, Holmenkollen, Gamlebyen and Stortinget. The distinct speeds a level carries are now counted and held by a test
+(`alive/speeds.test.ts`): on its side, across most of the route, 9 to 11 in 15 of 17 (6 to 9 before); Akershus and Stortinget stay at
+7, where the route climbs above the layers' line or the station's wall covers them. The lowest colour contrast of a figure against the
+new layer 7.7 (3.2 against what stood there before). The three upright nights did not come under 25 % plain (29.6 to 34.8); a town glow
+at Slottet and Østensjøvannet stays, calm, held at its count. Draws at most +0.4 %; frame time at the ten heaviest places +1.5 %
+upright, +3 % on its side. V5 3.5 to 4.
+
+What it left: for Lars, whether it feels deep when he scrolls (#368); for nobody, the two levels at 7 speeds, the nights, a piece's
+foot seen through the gap under Gamlebyen's jetty, and the upright test's composer that draws neither the mid-ground nor the layer
+(#367).
+
 ## Order 102: one hand
 
 Order 102, one hand (`orders/102-one-hand.md`; branch `hand`; built and reviewed on 16 December, PR #362; ADR 0084, amending 0073
