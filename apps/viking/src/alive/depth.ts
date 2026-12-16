@@ -1,6 +1,7 @@
 import { ctx, layerOrigin, mix, view } from "@larshansen/pixelkit/paint";
 import { frame, stamp } from "./frames";
 import { PALETTE } from "@larshansen/pixelkit/palette";
+import { sped } from "./speeds";
 
 // Depth (order 23, section 3). What Open Surge's sea does, within the rule that what never changes is drawn once and
 // copied (ADR 0036): a band of water or snow running from the horizon to the lane, cut into thin strips, each a little
@@ -136,6 +137,8 @@ function texture(p: Plane) {
  * over the rest of the layer). `t`: the level's clock, for the drift (none with reduced motion).
  */
 export function plane(p: Plane, t: number) {
+  // One plane, one speed in the speeds test (order 103), whatever its strips' range.
+  if (!sped(`plane ${p.layer} ${p.from}-${p.to}`)) return;
   // Where there is no page (the tests, which read what each level paints), its strips as plain bands of their tones.
   if (typeof document === "undefined") {
     const hs = strips(p);
@@ -178,6 +181,8 @@ export function plane(p: Plane, t: number) {
  * half a pixel of where a canvas of its own would put it, so a layer's pieces can go at more speeds than its canvas.
  */
 export function spedX(wx: number, f: number, layer: number): number {
+  // Held back in the speeds test while another speed is drawn (order 103): far off the screen.
+  if (!sped(f)) return -1e6;
   const o = layerOrigin(layer);
   const fo = view.reduced ? 1 : f;
   return Math.round(wx * fo - layerOrigin(f) + (o - Math.floor(o)));

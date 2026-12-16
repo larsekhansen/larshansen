@@ -367,7 +367,7 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
     },
     /**
      * The quality ladder's rungs as a frame is drawn (order 90, ADR 0072), from `render` in `main.ts` before the layers begin: the kit's
-     * soft light at 2 and over; at 0 the mid-ground's and the near band's canvases hidden (`main.ts` draws neither); at 2 and under the
+     * soft light at 2 and over; at 0 the mid-ground's, the layer between's (order 103) and the near band's canvases hidden (`main.ts` draws neither); at 2 and under the
      * far layers' own time held and the far depths to keep, those whose picture would be the same as the last drawn (`key`: the place,
      * the hour, his height, the view's rise; with the view and the layer's own place here), at most `FAR_KEPT` frames. Undefined at 3 and
      * over: nothing kept. With no kit (a layout: the canvases were cleared), nothing is kept next time.
@@ -377,7 +377,7 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
       soft.on = quality.rung > 1;
       if (fewest !== quality.rung < 1) {
         fewest = quality.rung < 1;
-        for (const f of [0.6, 1.5]) kit.depth(f).canvas.style.visibility = fewest ? "hidden" : "";
+        for (const f of [0.6, 0.8, 1.5]) kit.depth(f).canvas.style.visibility = fewest ? "hidden" : "";
       }
       if (quality.rung > 2) return void ((farT = null), drawn.clear());
       farT ??= t;

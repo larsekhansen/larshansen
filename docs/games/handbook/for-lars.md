@@ -808,6 +808,30 @@ https://larshansen.dev/viking/?debug&told&level=slottet&walk=right#slottet
    cards' paragraphs stay in the phone's
    font (they wrap). Right?
 
+## The depth between (103)
+
+Behind you, between the far houses and trees and
+the street you run on, each place now has its
+own things standing close: lamp posts, trees and
+railings in the parks, masts and bollards on the
+quays, spruces in the forest, the churchyard's
+trees and wall at Gamlebyen. They slide past a
+little slower than the street, and a few nearer
+ones slower still. Only you can say if it feels
+deep, and if anything pulls your eye off him.
+
+1. Slottet: run the park. Do the lamp posts and
+   trees behind you feel close? (undo 103: drop
+   `between:` from a level, or the 0.8 from the
+   page's layers)
+https://larshansen.dev/viking/?debug&level=slottet
+2. Langkaia after dark: the quay's lamps lit,
+   the masts. Too busy behind the pier?
+https://larshansen.dev/viking/?debug&level=langkaia&sky=night
+3. Nordmarka: spruce trunks in the forest. Do
+   they ever hide what is coming?
+https://larshansen.dev/viking/?debug&level=nordmarka
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

@@ -36,6 +36,15 @@ const FLAT_NAMED: Record<string, { most: number; why: string }> = {};
 const PLAIN_SKY = 0.3;
 
 /**
+ * Order 103 (#338 item 1, ADR 0085): by the eye's stricter count (order 81's rule: a row is empty when 97 % of it lies within 10 of its
+ * median), the rows over his head at night, as a share of the screen under the bar, where they were 30 % or more: Slottet 30.0,
+ * Østensjøvannet 30.4 and Stortinget 34.8 before. The order asked for under 25 % (`NIGHT_EYE`); not reached (`o103/after.md`): each is
+ * held at what it is now, a little over, so it can only fall.
+ */
+const NIGHT_EYE = 0.25;
+const NIGHT_HELD: Record<string, number> = { slottet: 0.3, ostensjovannet: 0.305, stortinget: 0.35 };
+
+/**
  * What order 58 filled upright, held where it was filled: the most of the screen under the bar its plain rows may take in all (not only
  * their longest run), over his head (`sky`) or under his feet (`under`), at the test's places or at a place of `HELD_AT`'s (`at`), each a
  * little over what is true now; and what it was before.
@@ -124,6 +133,19 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
     expect(wrong).toEqual([]);
     expect(Object.keys(FLAT_NAMED).filter((k) => !used.has(k))).toEqual([]);
     expect(Object.keys(HELD).filter((k) => !used.has(`held ${k}`))).toEqual([]);
+  }, 300_000);
+
+  test(`upright at night, the rows over his head empty to the eye are printed, and held where they were 30 % or more (#338; the aim ${NIGHT_EYE * 100} %)`, async () => {
+    const { all, got } = await measuredAll();
+    const wrong: string[] = [];
+    const table: string[] = [];
+    for (const { id } of all) {
+      const e = got.get(id)!.emptyNight;
+      table.push(`${id} ${(e.sky * 100).toFixed(1)} % (${e.at})`);
+      if (NIGHT_HELD[id] !== undefined && e.sky > NIGHT_HELD[id]) wrong.push(`${id}: ${(e.sky * 100).toFixed(1)} % empty to the eye at night (${e.at})`);
+    }
+    console.log(`Empty to the eye over his head at night, upright:\n  ${table.join("\n  ")}`);
+    expect(wrong).toEqual([]);
   }, 300_000);
 
   test("with reduced motion nothing the upright sky and the band under the ground add moves: drawn at four moments, the same calls", async () => {

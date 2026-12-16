@@ -54,6 +54,7 @@ import "../alive/props";
 import { drawFore } from "../alive/fore";
 import { LANGKAIA_BAND, drawBand } from "../alive/band";
 import { LANGKAIA_MID, MID, drawMidground, midHaze } from "../alive/midground";
+import { BETWEEN, LANGKAIA_BETWEEN, betweenHaze, drawBetween } from "../alive/between";
 import { LANGKAIA_AIR, drawAirBack, drawAirFar, drawAirMid, drawAirNear, snowOff, type Air } from "../alive/air";
 import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
 import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
@@ -1334,19 +1335,25 @@ export function createFeel(host: Host) {
       // The mid-ground's bank runs down to the view's foot: it needs no skirt, and hides what is behind it.
       const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
       const banked = !!m && !m.spans;
-      if (f === MID && banked) return;
+      if ((f === MID && banked) || f === BETWEEN) return;
       const bank = banked ? (m!.sink ?? 4) - Math.round((1 - MID) * rise) : null;
       skirt(g, s, skirtSpans(map, def, view.camX, camY, Math.abs(s), view.w, view.h, bank), !!def.underground, view.w, view.h);
     },
 
-    /** The mid-ground's haze in a level (order 81): between its near layer's and the street's. */
-    midHaze: (def: LevelDef) => midHaze(hazeOf(def)[2]),
+    /** The mid-ground's haze in a level (order 81): between its near layer's and the street's; the layer between's (order 103), less. */
+    midHaze: (def: LevelDef, f = MID) => (f === BETWEEN ? betweenHaze : midHaze)(hazeOf(def)[2]),
 
     /**
      * The mid-ground (order 81, `alive/midground.ts`), on its own canvas at 0.6 of the camera's speed, in its pass; and the air that moves
      * (order 86, `alive/air.ts`): the far air before its row, the mid air after it.
      */
-    midground(def: LevelDef, p: Play, phase: Phase) {
+    midground(def: LevelDef, p: Play, phase: Phase, f = MID) {
+      // Order 103 (`alive/between.ts`): the place's own things close behind him, on their own canvas at 0.8 of the camera's speed.
+      if (f === BETWEEN) {
+        const b = def.art.between ?? (def.id === "langkaia" ? LANGKAIA_BETWEEN : undefined);
+        if (b) drawBetween(def, b, p.map, phase);
+        return;
+      }
       const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
       const air = airIn(def);
       if (air) drawAirFar(def, air, p.map, p.t, airOf(def, phase));

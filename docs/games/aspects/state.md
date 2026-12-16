@@ -9,15 +9,15 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 4 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 5 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 6 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
-| 7 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 8 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 9 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 10 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 11 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
-| 12 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 4 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 5 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
+| 6 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
+| 7 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 8 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 9 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
+| 10 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
+| 11 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 12 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
 | 13 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
 | 14 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
 | 15 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
@@ -465,7 +465,9 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 - **G39** (V4.4; impact 2, effort S): The encore's glitter and cones bury the hero and the stage's threats.
 - **G40** (V4.3; impact 1, effort S): Boss and enemy sizes at phone scale are unmeasured; two are listed as small.
 
-## V5 Depth, parallax & layering: 3.5 of 5 (target 5, weight 3, confidence medium)
+## V5 Depth, parallax & layering: 4 of 5 (target 5, weight 3, confidence medium)
+
+**Moved after order 103 (the lead, 16 December 2026): 3.5 to 4.** Since order 103 (ADR 0085, amending 0063): between the mid-ground at 0.6 and the lane, where there had been only motes, a seventh depth canvas at 0.8 carries each place's own things (lamps lit after dusk, trunks, birches, spruces, railings, fences, masts, bollards, columns, the churchyard wall, reeds, flags, light towers), sparse, softened into the level's air, a few nearer at 0.9, with its own share of the vertical, in every level and the encore; a farther mid-ground row at 0.5 at four levels. The distinct speeds a level carries are counted and held by `alive/speeds.test.ts` (V5.1-3 met): on its side across most of the route 9 to 11 in 15 of 17 levels (6 to 9 before), 10 to 13 anywhere; upright 11 or more but Stortinget's 9. The lowest figure contrast against the new layer 7.7 (colours, not crossings). The lead's hold after order 96, no new speed or layer, is answered. Not more: Akershus and Stortinget stay at 7 on its side, the upright night is still 29.6 to 34.8 % plain at Slottet, Østensjøvannet and Stortinget, and nobody has scrolled it on a phone (the 5 asks a person to call it smooth and deep).
 
 **Held after order 96 (the lead, 15 December 2026): 3.5.** Since order 96 (ADR 0078, amending 0068 and 0064): upright, the tall sky of every level and the encore holds something at every hour (high thin cloud, low cloud along the far ridge's foot lit by the town after dark, the moon's halo, gulls by the sea and the river, a plane's light crossing slowly, the grey cover's underside), plain sky at most 25 % in every level by `upright.test.ts`'s count (Gamlebyen 36.7 to 21.1), held under 30 % by the test; the kit's snow kept off the stretch he reads on the viking page (Holmenkollen, Gamle Oslo and Langkaia's winter sky from every frame to none, counted by `airFaults`); the mid-ground's pops where the street steps 19 to 0. Held: the far layers are quieter and fuller but not deeper (no new speed or layer), by the eye's stricter count the night stays at 30 % or more at Slottet, Østensjøvannet and Stortinget, and nobody has seen the sky move on a phone.
 

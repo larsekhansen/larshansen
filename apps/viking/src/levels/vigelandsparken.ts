@@ -1166,6 +1166,8 @@ export const VIGELANDSPARKEN: LevelDef = {
     midground: { kinds: ["tree", "hedge", "tree", "birch", "hedge"], seed: 61 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the park's grass, railings and benches.
     band: { kinds: ["grass", "railing", "bench", "grass"], seed: 32 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the park's lamps, trees and railings.
+    between: { kinds: ["lamp", "trunk", "trunk", "railing", "lamp"], seed: 82, near: { kinds: ["lamp", "trunk"] } },
     // Order 86 (`alive/air.ts`): pigeons over the park, seeds drifting in the warm afternoon.
     air: { far: ["pigeons"], back: "seeds", near: "seeds", seed: 32, wind: 0.15 },
     far: (v) => {

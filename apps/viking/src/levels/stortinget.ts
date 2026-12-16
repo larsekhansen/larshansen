@@ -1248,10 +1248,12 @@ export const STORTINGET: LevelDef = {
   ],
   soon: { nb: "Quintle flytter inn når det er ute på Google Play", en: "Quintle moves in once it is out on Google Play" },
   art: {
-    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the station's tiled pillars.
-    midground: { kinds: ["pillar"], seed: 57, gap: 90, walls: ["#d8cfb8"] },
+    // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): the station's tiled pillars.
+    midground: { kinds: ["pillar"], seed: 57, gap: 90, walls: ["#d8cfb8"], farther: { kinds: ["pillar"], gap: 120 } },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the city's railings, bollards and benches.
     band: { kinds: ["railing", "bollard", "bench", "post"], seed: 28 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): columns and lamps by the Storting.
+    between: { kinds: ["column", "lamp", "column"], seed: 78, gap: 70, near: { kinds: ["column"] } },
     // Order 86 (`alive/air.ts`): dust in the lamplight under the city.
     air: { back: "dust", near: "dust", seed: 28, wind: 0.02 },
     far: () => farDark(),

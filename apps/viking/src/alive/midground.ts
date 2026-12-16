@@ -7,6 +7,7 @@ import { openAt, streetAt, streetLine, wetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
 import { BIRCH, LEAF, NEEDLE } from "./craft";
+import { spedX } from "./depth";
 
 // The mid-ground (order 81, G42, ADR 0063): a row of buildings, trees, ships and towers between the near layer (0.4) and the street,
 // on a canvas of its own at `MID` of the camera's speed, so the picture has a step between the near hills and the lane. Each level
@@ -39,7 +40,15 @@ export interface Midground {
   spans?: readonly (readonly [number, number])[];
   /** The colour of the bank it stands on (the level's ground's top where it starts unless said). */
   bank?: string;
+  /**
+   * Order 103 (item 3): a second row a little farther, at `FARTHER` of the camera's speed on the same canvas, a fifth smaller, behind
+   * the first: its kinds and its mean gap (90 unless said). A speed of its own where a level had fewest.
+   */
+  farther?: { kinds: readonly MidKind[]; gap?: number };
 }
+
+/** The farther row's share of the camera's speed (order 103). */
+export const FARTHER = 0.5;
 
 /** Langkaia's (the first script's level, so its mid-ground is here, in feel's file): warehouses and ships along the quays. */
 export const LANGKAIA_MID: Midground = { kinds: ["warehouse", "ship", "crane", "warehouse", "ship"], seed: 41, gap: 70 };
@@ -84,19 +93,21 @@ export interface MidPiece {
 
 const ROWS = new Map<string, MidPiece[]>();
 
-/** The row's pieces along a level `width` art pixels wide, made once. */
-export function midPieces(id: string, m: Midground, width: number): MidPiece[] {
-  const key = `${id} ${width}`;
+/** The row's pieces along a level `width` art pixels wide, made once; `far`, the farther row's (order 103: a fifth smaller). */
+export function midPieces(id: string, m: Midground, width: number, far = false): MidPiece[] {
+  const key = `${id} ${width}${far ? " farther" : ""}`;
   let list = ROWS.get(key);
   if (list) return list;
-  const r = seeded(m.seed * 104729 + 7);
-  const gap = m.gap ?? 60;
+  const r = seeded(m.seed * 104729 + (far ? 11 : 7));
+  const gap = far ? m.farther?.gap ?? 90 : m.gap ?? 60;
+  const kinds = far ? m.farther?.kinds ?? [] : m.kinds;
+  const k = far ? 0.8 : 1;
   list = [];
-  for (let x = -400 + Math.floor(r() * gap); x < width * MID + 400; ) {
-    const kind = m.kinds[Math.floor(r() * m.kinds.length)];
+  for (let x = -400 + Math.floor(r() * gap); kinds.length && x < width * (far ? FARTHER : MID) + 400; ) {
+    const kind = kinds[Math.floor(r() * kinds.length)];
     const s = SIZE[kind];
-    const w = Math.round(s.w[0] + r() * (s.w[1] - s.w[0]));
-    const h = Math.round(s.h[0] + r() * (s.h[1] - s.h[0]));
+    const w = Math.round((s.w[0] + r() * (s.w[1] - s.w[0])) * k);
+    const h = Math.round((s.h[0] + r() * (s.h[1] - s.h[0])) * k);
     list.push({ x, kind, w, h, v: Math.floor(r() * 1000) });
     x += w + Math.round(gap * (0.3 + r() * 1.2));
   }
@@ -502,12 +513,33 @@ export function midPlaced(def: Grounded & { id: string }, m: Midground, map: Til
 }
 
 /**
+ * Order 103: the farther row's pieces the view shows now, as `midPlaced` places the first row's, each at its own speed on the mid-ground's
+ * canvas (`spedX`: its x in its own layer's pixels is world x times its share).
+ */
+export function fartherPlaced(def: Grounded & { id: string }, m: Midground, map: TileMap): MidPlaced[] {
+  const sink = m.sink ?? 4;
+  const out: MidPlaced[] = [];
+  for (const p of midPieces(def.id, m, map.width, true)) {
+    const x = spedX(p.x / FARTHER, FARTHER, MID);
+    if (x + p.w < 0 || x > view.w) continue;
+    const wx = view.camX + x + p.w / 2;
+    if (m.spans && !m.spans.some(([a, b]) => wx >= a && wx < b)) continue;
+    const street = Math.round(streetAt(map, def, wx));
+    const d = clearance(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street);
+    if (d <= 0) continue;
+    const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + PLINTH));
+    out.push({ p, x, foot: street + sink + PLINTH, sunk });
+  }
+  return out;
+}
+
+/**
  * Draws the mid-ground in its pass, the canvas being the page's `MID` depth: its bank, then each piece shown, standing on the street's
  * line; a piece sinking (order 86, #252) is drawn lower and cut at its bank's top, its windows lit above it only.
  */
 export function drawMidground(def: Grounded & { id: string }, m: Midground, map: TileMap, ground: string) {
   if (!m.spans) bank(map, def, m.sink ?? 4, m.bank ?? ground);
-  for (const q of midPlaced(def, m, map)) {
+  for (const q of [...(m.farther ? fartherPlaced(def, m, map) : []), ...midPlaced(def, m, map)]) {
     const f = midPiece(q.p, m);
     if (!q.sunk) {
       drawFar(f, q.x, q.foot);

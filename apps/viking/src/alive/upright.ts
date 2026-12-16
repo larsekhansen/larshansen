@@ -7,6 +7,7 @@ import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import type { SkyLook, View } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 import { hashed } from "./seeds";
+import { sped } from "./speeds";
 
 // The upright phone (order 45). On a screen taller than it is wide the view is 216 art pixels wide or more (240 until order 84) and two and a half
 // times as tall (ADR 0019); he stands two thirds of the way down above the pad (ADR 0021, 0043), so a tall sky stands over the far
@@ -160,13 +161,15 @@ function eyeRow(v: View) {
 
 /** A far thing's x on the screen: `x0` in a span a little wider than the view, moving with the camera at `f` of its speed and drifting by `drift` a step. */
 export function across(x0: number, f: number, t: number, drift: number, w: number) {
+  // Held back in the speeds test while another speed is drawn (order 103): far off the screen.
+  if (!sped(f)) return -1e6;
   const span = view.w + w + 40;
   const tt = view.reduced ? 0 : t;
   return ((((x0 - view.camXf * f + tt * drift) % span) + span) % span) - w - 20;
 }
 
 /** A piece in screen pixels (`drawProp` takes the world's). */
-const put = (p: Piece, x: number, y: number, w: number) => drawProp(p, Math.round(x) + view.camX, Math.round(y) + view.camY, w);
+const put = (p: Piece, x: number, y: number, w: number) => void (x < view.w && x + w > 0 && drawProp(p, Math.round(x) + view.camX, Math.round(y) + view.camY, w));
 
 // --- The pieces of the sky, painted once a sky ------------------------------------------------------------------------
 
@@ -572,7 +575,7 @@ export function skyBand(v: View, w: Weather, top: number) {
         [stars, 0.004, 97],
         [Math.ceil(stars / 3), 0.009, 151]
       ])
-        for (let x = -((((view.camXf * f) % 300) + 300) % 300); x < view.w; x += 300) put(starSheet(n, phase, sh, seed), x, top, 300);
+        if (sped(f)) for (let x = -((((view.camXf * f) % 300) + 300) % 300); x < view.w; x += 300) put(starSheet(n, phase, sh, seed), x, top, 300);
   }
   const more = TALL96.on;
   // Order 96: the kit's moon's halo on a clear night, where the kit's moon is (`drawSky`: at 0.78 across, 96 over the horizon). Not under a
@@ -611,6 +614,7 @@ export function skyBand(v: View, w: Weather, top: number) {
     // lower, slower, and drawn toward the air), so a grey day is a cover and not an empty grey.
     if (more)
       for (let k = 1; k >= 0; k--) {
+        if (!sped(0.018 - k * 0.006)) continue;
         const y = Math.round(top + span * (0.2 + k * 0.17));
         const o = Math.floor(view.camXf * (0.018 - k * 0.006) + (view.reduced ? 0 : t * (0.008 - k * 0.003)));
         const x0 = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
@@ -696,7 +700,7 @@ export function skyBand(v: View, w: Weather, top: number) {
   }
   // Order 82: a rainy place's rain falling far off over the whole tall sky, down to the far ridge, moving a little with the camera.
   const rain = w.looks?.[phase]?.rain;
-  if (rain)
+  if (rain && sped(0.03))
     for (let y = top + 24, row = 0; y < eye - 90; y += 44, row++)
       for (let x = -((((view.camXf * 0.03 + row * 37) % 120) + 120) % 120); x < view.w; x += 120) put(rainPiece(rain), x, y, 120);
   // Order 82 (#243): after dark, thin clouds across the upper sky, lit on top by the moon (or the twilight's last light) and from under
@@ -712,7 +716,7 @@ export function skyBand(v: View, w: Weather, top: number) {
     const p = ridge(tone, w.air ?? tone.low, w.seed ?? 0, ridgeH, w.windows);
     const o = Math.floor(view.camXf * 0.06);
     const x = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
-    for (let k = x; k < view.w; k += RIDGE_W) put(p, k, ridgeY, RIDGE_W);
+    if (sped(0.06)) for (let k = x; k < view.w; k += RIDGE_W) put(p, k, ridgeY, RIDGE_W);
   }
   // Order 96: low cloud lying along the ridge, in front of its foot (where the far land and the air under it were one flat band), the
   // nearer lower and a little quicker with the camera than the ridge, drifting with the wind.
@@ -760,7 +764,7 @@ function curtainSheet(phase: Phase): Piece {
 
 /** The northern lights' curtains rising from the kit's band (`pixelkit/sky.ts`: its top over the horizon it is given), on an upright screen. */
 export function curtains(v: View, horizonY: number) {
-  if (!v.sky.aurora) return;
+  if (!v.sky.aurora || !sped(0.1)) return;
   const foot = Math.max(8, horizonY - view.camY - 112) + 4;
   const x = -((((view.camXf * 0.1) % 330) + 330) % 330);
   const p = curtainSheet(v.sky.phase);
@@ -795,6 +799,7 @@ function flakeSheet(depth: number): Piece {
 export function snowBehind(v: View) {
   const tt = view.reduced ? 0 : v.t;
   for (let depth = 0; depth < 2; depth++) {
+    if (!sped(0.08 + depth * 0.08)) continue;
     const p = flakeSheet(depth);
     const sway = view.reduced ? 0 : Math.sin(tt * 0.011 + depth * 2) * 3;
     const x0 = ((((sway - view.camXf * (0.08 + depth * 0.08) - tt * 0.05) % 300) + 300) % 300) - 300;

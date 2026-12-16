@@ -2088,6 +2088,8 @@ export const SLOTTET: LevelDef = {
     midground: { kinds: ["tree", "house", "tree", "block", "birch"], seed: 53 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the park's railings, benches and long grass.
     band: { kinds: ["railing", "grass", "bench", "grass"], seed: 24 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the park's lamp posts, trees and railings.
+    between: { kinds: ["lamp", "trunk", "railing", "trunk", "lamp", "birch"], seed: 74, near: { kinds: ["lamp", "trunk"] } },
     // Order 86 (`alive/air.ts`): pigeons over the park, blossom drifting on 17 May.
     air: { far: ["pigeons"], back: "petals", near: "petals", seed: 24, wind: 0.2 },
     // The bass drums in the parade, the kit's (order 42: the first script steps them and leaves their drawing here).
@@ -2138,7 +2140,7 @@ export const SLOTTET: LevelDef = {
     // On an upright screen (order 45): 17 May's sky: high streaks, small clouds far off over the town, the air thick toward the
     // horizon, a few birds; under Karl Johan, stones and the old water main, darkening.
     // Order 58: fair-weather clouds high over him, nearer than the far ones (`near`, `alive/upright.ts`).
-    sky: (v, top) => skyBand(v, { streaks: 2, far: 4, birds: "few", haze: 100, near: 3, seed: 4, looks: LOOKS, cirrus: 2, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
+    sky: (v, top) => skyBand(v, { streaks: 2, far: 4, birds: "few", haze: 100, near: 3, seed: 4, looks: LOOKS, cirrus: 2, low: 2, glow: "#5a4868", horizon: ROWS * TILE - 4 * TILE - 34 }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#17150f", most: 0.85, deep: { "#": [UNDERS[3].ramp[0]] }, pipe: { depth: 3, tones: [mix(PALETTE.ironDark, UNDER, 0.3), PALETTE.iron, PALETTE.ironDark] }, things: inTheGround({ stone: mix(STONE.base, UNDER, 0.3), every: 64 }) }),
     tile(t, c, r, x, y, map: TileMap) {
       if (t === "U") {

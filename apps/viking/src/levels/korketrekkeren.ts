@@ -1015,6 +1015,8 @@ export const KORKETREKKEREN: LevelDef = {
     midground: { kinds: ["spruce", "spruce", "cabin", "spruce"], seed: 62, snow: true },
     // The near band along the foot of the view (order 81, `alive/band.ts`): snow-laden spruce boughs, stumps and banks of snow.
     band: { kinds: ["branch", "snowbank", "stump", "branch"], seed: 33, snow: true },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): spruces in the snow, the lit trail's lamps and a fence.
+    between: { kinds: ["spruce", "lamp", "spruce", "fence"], seed: 83, snow: true, near: { kinds: ["spruce", "lamp"] } },
     // Order 86 (`alive/air.ts`): pink mist in the valley, the cabins smoking, a few flakes falling in the evening.
     air: { far: ["mist"], mid: ["smoke"], back: "flakes", near: "flakes", seed: 33, wind: 0.1 },
     far: (v) => farHills(v),
