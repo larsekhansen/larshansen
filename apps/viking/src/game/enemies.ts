@@ -36,6 +36,13 @@ export interface EnemyDef {
   period?: number;
   /** Steps added to its clock, so neighbours are out of step. */
   offset?: number;
+  /**
+   * (Order 101.) Steps it is ahead of the level's clock in everything: its beat (added to its clock, as `offset` is) and its patrol,
+   * which starts where it would be after `phase` steps from the level's start, going the way it would then go (a walker's, a spiky
+   * thing's, a flyer's to and fro). A ride made shorter by n steps gives what follows it a phase of n, so he meets it as before. Not
+   * negative. Without it (or 0), nothing about it changes.
+   */
+  phase?: number;
   /** The way it first goes. */
   dir?: 1 | -1;
   /** Its size, when not the kind's own. */
@@ -138,11 +145,16 @@ export function createEnemies(defs: readonly EnemyDef[], map: TileMap): Enemy[] 
     const floor = (def.r + 1) * TILE;
     const ramp = map.rampAt(x);
     const y = def.kind !== "flyer" && ramp !== null && Math.abs(ramp - floor) < TILE ? ramp : floor;
-    return { def, home: x, x, y, prevY: y, dir: def.dir ?? 1, ...sizeOf(def), alive: true, beatenAt: null, thrownAt: -999 };
+    const e: Enemy = { def, home: x, x, y, prevY: y, dir: def.dir ?? 1, ...sizeOf(def), alive: true, beatenAt: null, thrownAt: -999 };
+    // (Order 101.) Its patrol walked ahead by its phase.
+    for (let i = 0; i < (def.phase ?? 0); i++) patrol(e, map);
+    return e;
   });
 }
 
-const clock = (e: Enemy, t: number) => t + (e.def.offset ?? 0);
+/** Its own clock's lead on the level's: its offset and its phase (order 101). Drawing reads its idle and wing beats by it too. */
+export const beatOf = (def: EnemyDef) => (def.offset ?? 0) + (def.phase ?? 0);
+const clock = (e: Enemy, t: number) => t + beatOf(e.def);
 const periodOf = (e: Enemy) => e.def.period ?? KIND[e.def.kind].period;
 
 /** True when there is something to walk on at x, at the height of feet y: a slope near it, or the top of a tile. */
@@ -172,8 +184,8 @@ function walk(e: Enemy, map: TileMap) {
   if (ramp !== null && Math.abs(ramp - e.y) <= 8) e.y = ramp;
 }
 
-/** A flyer's step: back and forth across its range, up and down on its wave. */
-function fly(e: Enemy, t: number) {
+/** A flyer's way across: back and forth across its range. */
+function across(e: Enemy) {
   const speed = e.def.speed ?? KIND.flyer.speed;
   const range = (e.def.range ?? 0) * TILE;
   if (range > 0 && speed > 0) {
@@ -183,6 +195,17 @@ function fly(e: Enemy, t: number) {
       e.dir = (e.dir * -1) as 1 | -1;
     }
   }
+}
+
+/** (Order 101.) One step of the part of its patrol that is not read from its clock: a walker's or a flyer's way across. */
+function patrol(e: Enemy, map: TileMap) {
+  if (e.def.kind === "walker" || e.def.kind === "spiky") walk(e, map);
+  else if (e.def.kind === "flyer") across(e);
+}
+
+/** A flyer's step: back and forth across its range, up and down on its wave. */
+function fly(e: Enemy, t: number) {
+  across(e);
   const base = (e.def.r + 1) * TILE;
   e.y = base + Math.round((e.def.rise ?? 10) * Math.sin((2 * Math.PI * clock(e, t)) / periodOf(e)));
 }
