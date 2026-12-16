@@ -90,6 +90,10 @@ to **30.4 %**, Stortinget 34.8 to **34.8 %**. The order's 25 % not reached at an
 
 ## 5. The measures
 
+All held: suites green, tsc clean, the build clean and the first script under its limit, the run files and the maze's ghosts
+byte-identical, the front page 28 of 28, hear.ts, links in one run, the frame walk (`game/frame.test.ts`, in the suite), the mirrored walk no worse, the suite +11.7 s, the
+draws +0.4 % at most.
+
 Mine, on the branch:
 - **Viking suite** after item 1's commit: 989 pass, 0 fail (348 s). After items 2 and 3 to 4: not run on its own (section 9); the
   chain's suites below are the measure on the final code.
@@ -121,10 +125,11 @@ The measures chain (`~/.cache/claude-scratch-larshansen/o103/bin/measures103.sh`
   by hand; the chain's first count on the branch was 147 (three lines more, not kept; I take them for bunx's own lines, not verified).
 - **The front page**: 28 of 28 byte-identical (`front.txt`). **`hear.ts --check`**: exit 0.
 
-Not finished when this was written (the chain goes on; the lead finishes them, `work/measures.log`):
-- **links.ts** (`work/links.log`).
-- **The run files** (51) and **the maze's runs and ghosts** byte-identical with order 102's (`work/runfiles.txt`,
-  `work/maze-runs.diff`). Nothing the game does was touched (the new code draws only), but this is not yet measured.
+- **links.ts**: 238 of 238 addresses came up as named, exit 0, in one run (2,047 s; the three new ones are for-lars's).
+- **The run files**: 51 of 51 byte-identical with order 102's (classic, snappy, snappy on its own routes; `runfiles.txt`). **The
+  maze's ghosts** byte-identical (07b7a1800948 both); its runs' report differs only in the line naming the folder (`maze-runs.diff`).
+
+Every measure of the chain finished (`work/measures.log`, MEASURESDONE 15:07).
 
 ## 6. Pictures
 
@@ -188,5 +193,5 @@ at the street's height. No person has seen it move.
 
 `between`, from origin/main (order 102 merged), not pushed:
 b4015a8 the order; 86faf30 item 1, the speeds counted; 40f73ad item 2, the layer between; ca9b4ac items 3 and 4; eee9920 for-lars;
-8a1b48b the mast's stays and the contrast table; 80a51e6 ADR 0085 and the docs; 49dfade a comment and the table's header; and this
-after.md.
+8a1b48b the mast's stays and the contrast table; 80a51e6 ADR 0085 and the docs; 49dfade a comment and the table's header; 46721da
+and the next, this after.md. Nothing runs in the background.
