@@ -17,7 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 103 is chosen from the aspect map's ranking after order 102 (`../aspects/README.md`).
+Order 103 (the depth between, V5 and #338 item 1; `../orders/103-the-depth-between.md`), being built on the branch `between`: the speeds
+each level carries counted and held by a test (`alive/speeds.test.ts`), a layer of each place's own things at 0.8 and 0.9 of the
+camera between the mid-ground and the lane (`alive/between.ts`, a seventh depth canvas), more speeds where they were fewest, and the
+upright night under 25 % empty to the eye at Slottet, Østensjøvannet and Stortinget. Its builder hands back to the lead, who reviews,
+measures, merges and deploys.
 
 ## Next
 

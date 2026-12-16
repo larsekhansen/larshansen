@@ -1181,6 +1181,8 @@ export const NORDMARKA: LevelDef = {
     midground: { kinds: ["spruce", "spruce", "birch", "cabin", "spruce"], seed: 56 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): spruce boughs, stumps, ferns and mossy rocks.
     band: { kinds: ["branch", "stump", "fern", "rock"], seed: 26 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): spruce trunks and birches in the forest.
+    between: { kinds: ["spruce", "spruce", "birch", "spruce"], seed: 77, gap: 90, near: { kinds: ["spruce", "birch"] } },
     // Order 86 (`alive/air.ts`): mist in the forest, the cabin smoking, moths in the summer night.
     air: { far: ["mist"], mid: ["smoke"], back: "moths", near: "moths", seed: 27, wind: 0.05 },
     far: (v) => farRidges(v),

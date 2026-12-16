@@ -2088,6 +2088,8 @@ export const SLOTTET: LevelDef = {
     midground: { kinds: ["tree", "house", "tree", "block", "birch"], seed: 53 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the park's railings, benches and long grass.
     band: { kinds: ["railing", "grass", "bench", "grass"], seed: 24 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the park's lamp posts, trees and railings.
+    between: { kinds: ["lamp", "trunk", "railing", "trunk", "lamp", "birch"], seed: 74, near: { kinds: ["lamp", "trunk"] } },
     // Order 86 (`alive/air.ts`): pigeons over the park, blossom drifting on 17 May.
     air: { far: ["pigeons"], back: "petals", near: "petals", seed: 24, wind: 0.2 },
     // The bass drums in the parade, the kit's (order 42: the first script steps them and leaves their drawing here).

@@ -1783,6 +1783,8 @@ export const BYGDOY: LevelDef = {
     midground: { kinds: ["tree", "house", "birch", "ship", "tree"], seed: 60 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): rocks and kelp at the shore, posts of the jetty, the beach's grass.
     band: { kinds: ["rock", "kelp", "post", "grass"], seed: 31 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the peninsula's trees, a mast at the shore, birches and a fence.
+    between: { kinds: ["trunk", "mast", "birch", "fence", "trunk"], seed: 81, near: { kinds: ["post", "trunk"] } },
     // Order 86 (`alive/air.ts`): gulls over the fjord, a ship's funnel smoking, salt spray.
     air: { far: ["gulls"], mid: ["smoke"], back: "spray", near: "spray", seed: 31, wind: 0.3 },
     far: (v) => {

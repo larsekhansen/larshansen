@@ -12,6 +12,7 @@ import { airOf } from "../render/haze";
 import { DPR, SKIES, framed, rgbaOf, viewOf, type Place } from "../render/uprightframe";
 import { LANGKAIA_AIR, drawAirBack, drawAirFar, drawAirMid, drawAirNear } from "./air";
 import { LANGKAIA_BAND, drawBand } from "./band";
+import { BETWEEN, LANGKAIA_BETWEEN, drawBetween } from "./between";
 import { FORE, FORE_SPEED, FORE_WIDTH } from "./fore";
 import { invasion } from "./invasion";
 import { drawLangkaiaAnswers } from "./langkaiaanswers";
@@ -130,6 +131,7 @@ function passesAt(id: string, def: LevelDef, play: Play, at: Place, upright: boo
   const colour = airOf(def, sky.phase);
   const mid = def.art.midground ?? (id === "langkaia" ? LANGKAIA_MID : undefined);
   const band = def.art.band ?? (id === "langkaia" ? LANGKAIA_BAND : undefined);
+  const between = def.art.between ?? (id === "langkaia" ? LANGKAIA_BETWEEN : undefined);
   const out: Pass[] = [];
   if (upright && art.sky) out.push({ name: "the tall sky", speed: null, shift: 0, draw: () => art.sky!(v, top) });
   if (art.far) out.push({ name: "far", speed: 0.12, shift: dy, draw: () => art.far!(v) });
@@ -145,6 +147,7 @@ function passesAt(id: string, def: LevelDef, play: Play, at: Place, upright: boo
       if (air) drawAirMid(def, air, mid, play.map, at.t, colour);
     }
   });
+  if (between) out.push({ name: "between", speed: BETWEEN, shift: dy, draw: () => drawBetween(def, between, play.map, sky.phase) });
   out.push({
     name: "the street's backdrop",
     speed: 1,

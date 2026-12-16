@@ -86,7 +86,7 @@ const $ = byId;
 // Six depths: hills, the far water, a near layer, the mid-ground (order 81), the ground he walks on, and the near band in front of
 // it (order 81, `alive/band.ts`, at its `BAND_SPEED`). On an upright phone the view stays at least `MIN_WIDTH` (216) art pixels wide
 // (ADR 0019, amended by 0066): he and a thrower at its reach both fit in it, and the camera keeps what can reach him in view.
-const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 0.6, 1, 1.5], { minWidth: MIN_WIDTH });
+const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 0.6, 0.8, 1, 1.5], { minWidth: MIN_WIDTH });
 const header = document.querySelector<HTMLElement>(".bar")!;
 
 // Language: Norwegian for Norwegian browsers, English for everyone else.
@@ -1617,8 +1617,11 @@ function render(alpha: number) {
   if (art.far && !keep?.has(0.12)) farPass(kit.depth(0.12), () => art.far!(vf), haze[0], 0.12);
   if (art.mid && !keep?.has(0.2)) farPass(kit.depth(0.2), () => art.mid!(vf), haze[1], 0.2);
   if (art.near && !keep?.has(0.4)) farPass(kit.depth(0.4), () => art.near!(vf), haze[2], 0.4);
-  // The mid-ground (order 81) and the near band in front of the ground (order 81), from feel's file.
-  if (feel && quality.rung) farPass(kit.depth(0.6), () => feel!.midground(scene.def, p, sky.phase), feel.midHaze(scene.def), 0.6), feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
+  // The mid-ground (order 81), the layer between (order 103) and the near band in front of the ground (order 81), from feel's file.
+  if (feel && quality.rung) {
+    for (const f of [0.6, 0.8]) farPass(kit.depth(f), () => feel!.midground(scene.def, p, sky.phase, f), feel!.midHaze(scene.def, f), f);
+    feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
+  }
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
   pass(street, () => (art.back(v), feel?.invasion(scene.def, v)), backHazeOf(scene.def));

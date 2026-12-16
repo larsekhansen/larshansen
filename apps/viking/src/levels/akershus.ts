@@ -949,6 +949,8 @@ export const AKERSHUS: LevelDef = {
     midground: { kinds: ["tower", "wall", "tree", "wall", "tree"], seed: 51 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the fortress's fallen stones and the grass on its banks.
     band: { kinds: ["rock", "grass", "rock", "post"], seed: 22 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the ramparts' trees, lamps, a parapet and a flag.
+    between: { kinds: ["trunk", "lamp", "wall", "trunk", "flag"], seed: 72, near: { kinds: ["post", "lamp"] } },
     // Order 86 (`alive/air.ts`): a gold morning mist along the fjord, jackdaws round the tower, dust in the low sun.
     air: { far: ["mist"], mid: ["crows"], back: "dust", near: "dust", seed: 22, wind: 0.15 },
     // The saluting battery's iron cannons, the kit's (order 42: the first script steps them and leaves their drawing here).

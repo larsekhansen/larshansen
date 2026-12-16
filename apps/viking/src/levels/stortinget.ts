@@ -1252,6 +1252,8 @@ export const STORTINGET: LevelDef = {
     midground: { kinds: ["pillar"], seed: 57, gap: 90, walls: ["#d8cfb8"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the city's railings, bollards and benches.
     band: { kinds: ["railing", "bollard", "bench", "post"], seed: 28 },
+    // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): columns and lamps by the Storting.
+    between: { kinds: ["column", "lamp", "column"], seed: 78, near: { kinds: ["column"] } },
     // Order 86 (`alive/air.ts`): dust in the lamplight under the city.
     air: { back: "dust", near: "dust", seed: 28, wind: 0.02 },
     far: () => farDark(),

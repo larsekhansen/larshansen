@@ -377,6 +377,8 @@ export interface Flats {
   all: { sky: number; under: number; skyAt: string; underAt: string };
   /** Order 96: the most of the rows over his head that are empty by order 81's eye (`rows`), as a share of the screen under the bar, and where. */
   empty: { sky: number; at: string };
+  /** Order 103 (#338): the same at night alone (its own sky where that is the night, else the night's). */
+  emptyNight: { sky: number; at: string };
   /** At each of `HELD_AT`'s places, the most of the same four over its sizes and skies. */
   held: Record<string, { sky: number; under: number; allSky: number; allUnder: number }>;
   /**
@@ -389,7 +391,7 @@ const FLATS = new Map<string, Flats>();
 export async function flats(id: string, def: LevelDef): Promise<Flats> {
   let f = FLATS.get(id);
   if (f) return f;
-  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, empty: { sky: 0, at: "" }, held: {}, far: [] };
+  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, empty: { sky: 0, at: "" }, emptyNight: { sky: 0, at: "" }, held: {}, far: [] };
   const farMost = new Map<string, number>();
   const { play, at } = await places(id, def);
   const was = { ...view };
@@ -410,11 +412,12 @@ export async function flats(id: string, def: LevelDef): Promise<Flats> {
         const drawn = passes(def, play, pl.t, him, far);
         for (const [k, n] of far) farMost.set(k, Math.max(farMost.get(k) ?? 0, n));
         for (const s of night ? [...skies, night] : skies) {
-          const r = composed(def, play, drawn, s.sky(def), pl.t, him, top);
+          const r = Object.assign(composed(def, play, drawn, s.sky(def), pl.t, him, top), { phase: s.sky(def).phase });
           const over = r.rows(top, feet - PLAYER.h, true);
           const where = `${w}x${h} ${pl.name} (${s.name})`;
           if (share(over.all) > f.all.sky) Object.assign(f.all, { sky: share(over.all), skyAt: where });
           if (share(over.empty) > f.empty.sky) f.empty = { sky: share(over.empty), at: where };
+          if (r.phase === "night" && share(over.empty) > f.emptyNight.sky) f.emptyNight = { sky: share(over.empty), at: where };
           if (s === night) continue;
           const under = r.rows(feet + 1, v.h);
           const above = share(over.longest);

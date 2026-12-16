@@ -15,6 +15,7 @@ import type { EnemyWalk, PaintWalk, PaletteJob } from "./palette.walk";
 import { workerPool } from "./workers";
 import { BAND_SPEED } from "../alive/band";
 import { MID } from "../alive/midground";
+import { BETWEEN } from "../alive/between";
 import { sunGlow } from "../alive/heavens";
 
 // Order 18 (ADR 0039), order 22 (ADR 0044): colour says what a thing is. What can hurt him is drawn from the enemy
@@ -220,7 +221,7 @@ async function paintedOf(id: string): Promise<Painted> {
     const got = await paints();
     BUILT.forEach((st, i) => {
       const p = got[i].painted;
-      PAINTED.set(st.id, { sky: new Map(p.sky), far: new Map(p.far), mid: new Map(p.mid), near: new Map(p.near), lane: new Map(p.lane), ground: new Map(p.ground), things: new Map(p.things), midground: new Map(p.midground), band: new Map(p.band) });
+      PAINTED.set(st.id, { sky: new Map(p.sky), far: new Map(p.far), mid: new Map(p.mid), near: new Map(p.near), lane: new Map(p.lane), ground: new Map(p.ground), things: new Map(p.things), midground: new Map(p.midground), band: new Map(p.band), between: new Map(p.between) });
     });
   }
   return PAINTED.get(id)!;
@@ -512,14 +513,14 @@ describe("the paint is the only yellow of its kind", () => {
 // Order 81 (G42, ADR 0063): every level paints on six depths that scroll at six speeds: its far, mid and near layers (0.12, 0.2, 0.4),
 // the mid-ground (0.6), the street (1) and the near band in front of it (`BAND_SPEED`); what more a level adds inside a layer (a
 // piece at its own speed, a receding plane) comes on top (`tools/review/o81/after.md` counts them by level).
-describe("six depths in every level (order 81)", () => {
-  test("every level paints its far, mid and near layers, the mid-ground, the street and the band, at six speeds", async () => {
-    const speeds = new Set([0.12, 0.2, 0.4, MID, 1, BAND_SPEED]);
-    expect(speeds.size).toBe(6);
+describe("seven depths in every level (order 81; order 103's layer between)", () => {
+  test("every level paints its far, mid and near layers, the mid-ground, the layer between, the street and the band, at seven speeds", async () => {
+    const speeds = new Set([0.12, 0.2, 0.4, MID, BETWEEN, 1, BAND_SPEED]);
+    expect(speeds.size).toBe(7);
     const thin: string[] = [];
     for (const st of BUILT) {
       const p = await paintedOf(st.id);
-      for (const [name, layer] of Object.entries({ far: p.far, mid: p.mid, near: p.near, midground: p.midground, street: p.lane, band: p.band }))
+      for (const [name, layer] of Object.entries({ far: p.far, mid: p.mid, near: p.near, midground: p.midground, between: p.between, street: p.lane, band: p.band }))
         if (![...layer.values()].some((a) => a > 0)) thin.push(`${st.id}: nothing on its ${name}`);
     }
     expect(thin).toEqual([]);
