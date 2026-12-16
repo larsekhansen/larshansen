@@ -36,7 +36,6 @@ const NEAR = 10;
 const NAMED: Record<string, string> = {
   "holmenkollen #d9573a": "the spectators' red jackets at the outrun: a few pixels a person, many people",
   "holmenkollen #c8302b": "the spectators' red caps and scarves at the outrun: a few pixels a person",
-  "slottet #c8302b": "the russ's red overalls in the parade: a few pixels a child",
   "korketrekkeren #c8332b": "the crossing's barrier: it hurts when it is down (a hazard, ADR 0044)"
 };
 

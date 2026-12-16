@@ -521,7 +521,9 @@ const QUIET: Record<string, number> = {
   holmenkollen: 0,
   akerselva: 6,
   nordmarka: 12,
-  stortinget: 8,
+  // Order 101: the tunnel (97 to 108), which he rides through on the local in 80 steps; the locals in it now run at 6 pixels a step, so
+  // at the moments the count draws it none is there (on main 97 to 103 was quiet and 4 to 11 the longest, 8).
+  stortinget: 12,
   ekeberg: 11,
   nabolaget: 0,
   // Order 66: fieldfares in the yard (12 before, 232 to 243); the beach's end into Fram's hall.
