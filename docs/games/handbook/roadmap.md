@@ -17,9 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Order 101, a phase of its own (`../orders/101-a-phase-of-its-own.md`, branch `phase`): a walker's patrol and the timed rules given a
-phase (all 0: nothing changes), then order 100's cuts again at Stortinget, Ekeberg, Slottet and Bygdøy, with every timed thing after
-a ride re-phased so he meets it as before (G27, #354).
+Order 101, a phase of its own (`../orders/101-a-phase-of-its-own.md`, branch `phase`, built, for the lead's review): every enemy given
+a phase (all 0: the run files, suites and walk were origin/main's), then rides cut as pure shifts, all after each given the saved
+steps: Stortinget's tunnel (8.2 to 5.4 s), Ekeberg's trestle (7.9 to 2.9), Slottet's pond and second dig (4.5 and 4.1 to 2.9 and
+2.6), Bygdøy's quay (5.3 to 1.9); the sloppy player's difficulty within Lars's bound at each (ADR 0083; G27, #354). Not cut:
+Stortinget's express and Bygdøy's boat.
 
 ## Next
 
