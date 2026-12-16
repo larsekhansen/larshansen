@@ -99,9 +99,18 @@ Finished:
   walk's 190 px lift is the eased camera's, which a stepped picture of the start does not show); the walk above is the measure.
 - Korketrekkeren's step 1910, mirrored and not (`shots/kork/`).
 
+- **Order 51's walk** (380 pictures upright, by day and under each level's sky, from the final build, against order 101's final walk,
+  `o101/walk/final`, taken at about 05:00 today): 2 identical, 378 differ. 374 differ only in the sky band (rows 85 to 460: the clouds,
+  which differ between sessions: two pictures of one address taken an hour apart today differed in them, `before-iphone/play.png` and
+  `b1-iphone/play.png`); 4 at Akershus (`c242`, `c264`, by day and its own sky) differ over the whole view, the same scene a few pixels
+  lower. Nothing in this order touches a level upright (nothing lettered shows there, the unmirrored pad is the same), but this is not
+  proof: origin/main's walk taken in the same hour is wanted. For the lead: `bash ~/.cache/claude-scratch-larshansen/o102/bin/serve.sh
+  ~/.cache/claude-scratch-larshansen/o102/main-dist 5186; bash ~/.cache/claude-scratch-larshansen/o102/bin/walk.sh main 5186; python3
+  ~/.cache/claude-scratch-larshansen/o102/bin/walkdiff.py ~/.cache/claude-scratch-larshansen/o102/walk/main
+  ~/.cache/claude-scratch-larshansen/o102/walk/final` (then `stop.sh 5186`).
+
 Not finished when this was written, still running in the measures chain (`~/.cache/claude-scratch-larshansen/o102/bin/measures102.sh`,
-started at 08:13 on 0a2e281, log `~/.cache/claude-scratch-larshansen/o102/work/measures.log`, each result in `o102/work/`): order 51's
-walk against order 101's (`walk-final.txt`), frame time at the heaviest places before and after, twice (`perf-sum.txt`), the mirrored
+started at 08:13 on 0a2e281, log `~/.cache/claude-scratch-larshansen/o102/work/measures.log`, each result in `o102/work/`): frame time at the heaviest places before and after, twice (`perf-sum.txt`), the mirrored
 walk on the final code (`mirror-final.log`), the suites, origin/main's and the branch's in turn, with their times (`timing/times.txt`),
 the classic proofs, the other packages and the kit with `REACH=classic` (`packages.txt`), the front page (`front.txt`), `hear.ts
 --check` (`hear.txt`), links.ts (`links.log`), the 51 run files against order 101's final sets, the maze's runs and ghosts
@@ -152,10 +161,12 @@ shown and the unmirrored pad is the same), the run files and the maze byte-ident
   change every board and bubble with "fj".
 - Found, not fixed (the pictures): two pictures of the same address (`before-iphone/play.png`, `b1-iphone/play.png`) differ in the
   clouds; the sky's drift is not the same from run to run, so a byte check of a level's picture can fail with nothing changed.
+- Doubt (order 51's walk, `o102/work/walk-final.txt`): 4 Akershus frames (`c242`, `c264`) a few pixels lower than order 101's walk of
+  the same code; most likely the session, as the clouds are, but only origin/main's walk in the same hour can say (command in 5).
 - Departure (`main.ts`): order 91's lines that lettered the bar's numbers moved into `letterPage` with the new ones (59 bytes out of the
   first script); the same elements, lettered at the same moment.
 
 ## 10. The branch and commits
 
 `hand`, not pushed: e42426c (the order, the lead's), aa1f14e (the count before), fea9510 (the labels in the letters), 7b6bb02 (#347),
-0a2e281 (ADR 0084 and the docs), and this file's commit. Still running: the measures chain (PENDING above).
+0a2e281 (ADR 0084 and the docs), 59daa9f and 25aa1e7 (this file and `aspects.md`), and this file's last commit. Still running: the measures chain (PENDING above).
