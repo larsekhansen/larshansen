@@ -130,6 +130,11 @@ export const MAP = b.rows_();
 
 // --- Things that move -------------------------------------------------------------------------------
 
+/**
+ * (Order 101.) The steps the ferry is set on in its round: he gets onto the same crossing as before, that many steps sooner, and all
+ * after it (the beach, the museums, the yard) is given them as its phase, so he meets it as before (ADR 0083).
+ */
+export const QUAY_SOONER = 200;
 /** The Bygdøy ferry: from Rådhusbrygga to the pier and back, standing a second and a half at each. Its deck is level with both. */
 export const FERRY: Path = {
   kind: "path",
@@ -144,11 +149,14 @@ export const FERRY: Path = {
   stops: [
     { at: 0, steps: 90 },
     { at: 1, steps: 90 }
-  ]
+  ],
+  // (Order 101.) Set on in its round, so it comes to the quay while he still waits there (5.3 s before order 101), not after.
+  offset: QUAY_SOONER
 };
 
 /** A raft that drifts from `c0` to `c1` and back, standing a second and a half at its near end and a second at its far one. */
 const drift = (c0: number, c1: number): Path => ({
+  offset: QUAY_SOONER,
   kind: "path",
   points: [
     { x: c0 * TILE, y: FLOOR },
@@ -170,13 +178,13 @@ export const REED = drift(140, 144);
 const CARRIERS: CarrierDef[] = [FERRY, RAFT, REED];
 
 /** Fram's main deck, and Gjøa's: each rocks between its two angles, holding each for a second and a half. */
-export const FRAM_DECK: Deck = { x: 77 * TILE, y: 228, w: 12 * TILE, seg: 4, tilt: [12, -12], hold: 100, move: 60 };
-export const GJOA_DECK: Deck = { x: 98 * TILE, y: 200, w: 11 * TILE, seg: 4, tilt: [12, -12], hold: 100, move: 60, offset: 80 };
+export const FRAM_DECK: Deck = { x: 77 * TILE, y: 228, w: 12 * TILE, seg: 4, tilt: [12, -12], hold: 100, move: 60, offset: QUAY_SOONER };
+export const GJOA_DECK: Deck = { x: 98 * TILE, y: 200, w: 11 * TILE, seg: 4, tilt: [12, -12], hold: 100, move: 60, offset: 80 + QUAY_SOONER };
 /**
  * The boat moored in the yard's slip, level with the yard: its deck rocks, its middle stays (the firm place
  * to stop and raise the shield), and the slinger on the storehouse over its far half throws at him on it.
  */
-export const YARD_DECK: Deck = { x: 215 * TILE, y: FLOOR, w: 10 * TILE, seg: 4, tilt: [8, -8], hold: 90, move: 50, offset: 20 };
+export const YARD_DECK: Deck = { x: 215 * TILE, y: FLOOR, w: 10 * TILE, seg: 4, tilt: [8, -8], hold: 90, move: 50, offset: 20 + QUAY_SOONER };
 const DECKS = [FRAM_DECK, GJOA_DECK, YARD_DECK];
 
 /** Bundles of balsa logs between the rafts: they hold him a moment, then go under. */
@@ -200,7 +208,7 @@ export const GROUNDS: Grounds<Ground> = {
 const bundleSoon = (s: PadState) => s.sinkAt === null && s.on > 0 && s.on >= SINK.firm - 30;
 
 /** The longship's oars, a stair from the hall's floor to its deck, each a stroke behind the one below. */
-export const OARS: Oar[] = oarBank({ x: 164 * TILE, y: FLOOR - 20, n: 4, dx: 24, dy: -20, beat: { on: 120, warn: 60, off: 90 }, turn: 45, port: { x: 172 * TILE + 6, y: 15 * TILE + 2 }, portDx: 7 }).map((o) => ({ ...o, note: -1 }));
+export const OARS: Oar[] = oarBank({ x: 164 * TILE, y: FLOOR - 20, n: 4, dx: 24, dy: -20, beat: { on: 120, warn: 60, off: 90, offset: QUAY_SOONER }, turn: 45, port: { x: 172 * TILE + 6, y: 15 * TILE + 2 }, portDx: 7 }).map((o) => ({ ...o, note: -1 }));
 
 /**
  * The beach's crabs and gulls, a pigeon on Rådhusbrygga, museum rats (under Fram's deck, by the oars,
@@ -209,28 +217,28 @@ export const OARS: Oar[] = oarBank({ x: 164 * TILE, y: FLOOR - 20, n: 4, dx: 24,
  */
 export const ENEMIES: EnemyDef[] = [
   { kind: "walker", look: "pigeon", c: 6, r: W - 1, range: 1 },
-  { kind: "walker", look: "crab", c: 42, r: W - 1, range: 1, speed: 0.3 },
+  { kind: "walker", look: "crab", c: 42, r: W - 1, range: 1, speed: 0.3, phase: QUAY_SOONER },
   // High over the first boathouse: a man walking its roof has his head well clear of it.
-  { kind: "flyer", look: "gull", c: 42, r: 12, range: 2, rise: 3, period: 150 },
-  { kind: "flyer", look: "gull", c: 58, r: 13, range: 3, rise: 6, period: 170 },
-  { kind: "walker", look: "crab", c: 65, r: W - 1, range: 0.5, speed: 0.3 },
-  { kind: "walker", look: "rat", c: 82, r: W - 1, range: 3 },
-  { kind: "walker", look: "penguin", c: 115, r: 9, range: 1, speed: 0.3 },
-  { kind: "walker", look: "penguin", c: 114, r: W - 1, range: 1, speed: 0.3 },
-  { kind: "walker", look: "rat", c: 164, r: W - 1, range: 1 },
-  { kind: "walker", look: "rat", c: 184, r: 13, range: 3 },
+  { kind: "flyer", look: "gull", c: 42, r: 12, range: 2, rise: 3, period: 150, phase: QUAY_SOONER },
+  { kind: "flyer", look: "gull", c: 58, r: 13, range: 3, rise: 6, period: 170, phase: QUAY_SOONER },
+  { kind: "walker", look: "crab", c: 65, r: W - 1, range: 0.5, speed: 0.3, phase: QUAY_SOONER },
+  { kind: "walker", look: "rat", c: 82, r: W - 1, range: 3, phase: QUAY_SOONER },
+  { kind: "walker", look: "penguin", c: 115, r: 9, range: 1, speed: 0.3, phase: QUAY_SOONER },
+  { kind: "walker", look: "penguin", c: 114, r: W - 1, range: 1, speed: 0.3, phase: QUAY_SOONER },
+  { kind: "walker", look: "rat", c: 164, r: W - 1, range: 1, phase: QUAY_SOONER },
+  { kind: "walker", look: "rat", c: 184, r: 13, range: 3, phase: QUAY_SOONER },
   // The lesson: the first slinger alone, on the floor past the low passage under the loft, throwing
   // straight along it on a short steady beat. In the passage a man cannot jump, so walking on without
   // the shield is always hit, and stopping to raise it as a stone comes never is.
   // (Its reach is twelve tiles, the least that still catches a careless walker at every moment of its beat;
   // on the narrowest view its wind-up can begin some 50 px off the screen's edge, its stone seen 1.5 s.)
-  { kind: "thrower", look: "slinger", c: 214, r: W - 1, period: 100, faces: -1, straight: true, reach: 12 },
+  { kind: "thrower", look: "slinger", c: 214, r: W - 1, period: 100, faces: -1, straight: true, reach: 12, phase: QUAY_SOONER },
   // Then the other two on the storehouses' ridges, nine tiles apart, the second a little behind: their
   // beats chosen (by a search over every pair) so that a man who walks on through the yard meets a
   // throw coming at him as often as can be, a little under every other time.
-  { kind: "thrower", look: "slinger", c: 222, r: 12, period: 110, lead: true, faces: -1 },
-  { kind: "thrower", look: "slinger", c: 231, r: 12, period: 110, offset: 45, lead: true, faces: -1 },
-  { kind: "flyer", look: "gull", c: 246, r: 4, range: 2, rise: 6, period: 150 }
+  { kind: "thrower", look: "slinger", c: 222, r: 12, period: 110, lead: true, faces: -1, phase: QUAY_SOONER },
+  { kind: "thrower", look: "slinger", c: 231, r: 12, period: 110, offset: 45, lead: true, faces: -1, phase: QUAY_SOONER },
+  { kind: "flyer", look: "gull", c: 246, r: 4, range: 2, rise: 6, period: 150, phase: QUAY_SOONER }
 ];
 
 export const BYGDOY_RULES = { COLS, ROWS, CARRIERS, DECKS, PADS };
