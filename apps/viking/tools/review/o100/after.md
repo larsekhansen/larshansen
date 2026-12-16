@@ -79,7 +79,6 @@ Finished:
 - **tsc** inside each app and package: 0 lines everywhere (viking, landing, iron-maze, qr, portfolio, pixelkit, maze). From the root,
   `bunx tsc --noEmit` prints its help (144 lines: the root has no tsconfig.json), as on origin/main.
 - **The root build**: exit 0; the first script 58,449 bytes gzipped (GNU gzip), as on origin/main.
-
 - **The run files**: 51 of 51 byte-identical to order 99's (classic, snappy, snappy's own routes), so hearts a run and clears are
   order 99's; the maze's runs differ only in the path printed, its ghosts `07b7a1800948` both.
 - **The front page**: 28 of 28 byte-identical. **`hear.ts --check`**: exit 0.
@@ -91,3 +90,30 @@ Finished:
 
 Not run: order 51's walk and frame time (nothing drawn or played changed); no pictures were taken (no carrier, beat or flag changed,
 and the mirrored pad was not mended).
+
+## For Lars
+
+Nothing new to try: no ride or beat changed. Two questions are his (ADR 0082):
+- Would a small change in a level's difficulty be acceptable in return for a shorter ride? Or should a later order first give what
+  follows a ride its old phase (the lead's order 101 takes this way)?
+- At 3 s, Stortinget's train through the tunnel goes 6 px a step. Is that too fast to feel like a train?
+
+## Undo
+
+Revert `dedfdbf`, `da8a056`, `46053c0`, `95f565c` and the lead's `a0098f8`: docs, ADR 0082 and one review tool, no game code.
+
+## Departures, doubts, found and not fixed
+
+- **Departure: items 1 and 2 were built and put back**, not kept (above); the patches are
+  `~/.cache/claude-scratch-larshansen/o100/work/item1-tried.patch`, `stortinget-tried.patch` and `item2-tried.patch`.
+- **Bygdøy's waits** (the boat 5.8 s, the quay 5.3 s) were never tried.
+- **#347's cause** is found (the mirrored jump, 16 px taller than the move pad, behind him at a level's first step with the camera at
+  the map's edge: 190.5 px against 187.5) and not mended.
+- **A walker's patrol has no phase**: it is stepped from the level's start, so what follows a shortened ride cannot be put back in step.
+- **Process slip:** the builder once killed its own background rhythm run with `pgrep -f` plus kill (its shell exited 144). Nothing
+  else was hit.
+
+## Branch and commits
+
+The branch `way`: `58d1acd` (the order), `e71e61e` (its issues), `dedfdbf`, `da8a056`, `46053c0`, `95f565c` (the builder's), `a0098f8`
+(the lead: the finished chain). Nothing of the builder's still runs.
