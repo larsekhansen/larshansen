@@ -1,3 +1,10 @@
+# Order 103: the figures against the layer between
+
+`bun tools/review/o103/contrast.ts` (CIEDE2000, ΔE): for each level at its own hour, every colour of him and of its enemies (the roles'
+colours) against every colour of the layer between that takes 2 % of its area or more, hazed toward the far air at `betweenHaze` and
+tinted at the hour; before: the same figures against the mid-ground and the street's backdrop. Lowest pair and the median of all pairs.
+Colours only, not places: where a figure crosses a piece is not measured.
+
 | Level | sky | layer between: lowest (figure, layer colour), median | before (mid-ground and backdrop): lowest, median |
 |---|---|---|---|
 | langkaia | night | 11.5 (him #6b7480, #e9dcae), 37.9 | 9.9 (him #24448f, #2b6a8e), 36.6 |

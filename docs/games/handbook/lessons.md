@@ -1243,6 +1243,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   difficulty: it synchronises every sloppy run there. *Before changing a level's timing, list the timed things after the change and how
   their phase will be kept; measure one level's sloppy runs (about four minutes for three sets) before building the next.*
 
+- **Order 103: a layer behind the street's backdrop is seen only in its gaps.** The layer between was drawn at 0.8, behind the
+  street's canvas, so that nothing new could cover him. At Stortinget the station's tiled wall and at Slottet the facades cover the
+  whole band behind the lane, and the speeds test (which counts only pixels nothing nearer covers) found the new layer seldom seen
+  there; the order's nine speeds across most of the route were not reached at Akershus and Stortinget. *Before adding a depth layer,
+  count where the nearer layers leave it room (the speeds test does that in ten seconds), and plan the level's own place for it.*
+
 ## What worked and should be kept
 
 - **A cut as a pure shift** (order 101, ADR 0083): order 100's shorter rides moved the sloppy player's difficulty both ways because

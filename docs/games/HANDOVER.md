@@ -2867,6 +2867,26 @@ before and after in `apps/viking/tools/review/o102/`). What to know:
 - **The mirrored pad on its side** (#347): the slot over the move pad (`h > w || mirrored` in `padLayout`). The mirrored walk is a
   command in the playbook, not in the suite (about 50 s); it finds one hole under a far layer at Korketrekkeren at 844 x 390, not mended.
 
+## Order 103: the depth between
+
+Order 103 (`orders/103-the-depth-between.md`; ADR 0085, amending 0063 and touching 0078; the aspect map's V5.1, V5.3, V5.6 and V4.4,
+#365 and #338 item 1; before and after in `apps/viking/tools/review/o103/`). What to know:
+- **The speeds are counted** (`alive/speeds.test.ts`, about 10 s; `alive/speedcount.ts`). Anything drawn at a speed of its own asks
+  `sped(f)` (`alive/speeds.ts`) first; a new moving thing that does not ask is drawn in every speed's picture and is counted at none.
+  The test holds each level's count anywhere and across most of its route, on its side and upright (`HELD`); a level may gain.
+- **The layer between** (`alive/between.ts`, `art.between` in each level's file; Langkaia's `LANGKAIA_BETWEEN`): a seventh canvas at
+  0.8, a few nearer pieces at 0.9 on it. Drawn by feel's `midground(def, p, phase, 0.8)` in main.ts's loop over 0.6 and 0.8, hazed by
+  `betweenHaze`. It stands behind the street's canvas: where `art.back` covers the band behind the lane (Stortinget's station, Slottet's
+  facades) it shows only in the gaps. Lamps and light towers are lit after dusk by the kit's `light`.
+- **A farther mid-ground row** (`Midground.farther`, 0.5, `fartherPlaced`) at Akershus, Holmenkollen, Gamlebyen and Stortinget.
+- **Pieces in water**: masts, posts and reeds may stand over water (`clearance` with the ship's rule); the rest sink near water, pits
+  and a ledge's paint, as the mid-ground's.
+- **The night** (#338): the upright test prints every level's eye count at night and holds Slottet, Østensjøvannet and Stortinget
+  where they are (29.6, 30.4, 34.8 %); 25 % was not reached. Stortinget's rows over his head are the station's tiled wall darkened:
+  the next try is the wall's own detail or its lamps, not the sky.
+- **Not reached**: Akershus and Stortinget keep 7 speeds across most of the route on their side (the order asked nine). Akershus's
+  route climbs the fortress far over the street's line the layers stand on; Stortinget's station covers them.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
