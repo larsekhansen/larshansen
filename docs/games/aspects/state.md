@@ -9,13 +9,13 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 4 | V1 Art direction & visual identity | 3 | 5 | 3.5 | medium | 4.5 |
-| 5 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
-| 6 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 7 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
-| 8 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 9 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 10 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 4 | V5 Depth, parallax & layering | 3 | 5 | 3.5 | medium | 4.5 |
+| 5 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
+| 6 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
+| 7 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
+| 8 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
+| 9 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 10 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
 | 11 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
 | 12 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 13 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
@@ -381,7 +381,9 @@ Red team: uphold (3 to 3). Short, dry, parallel in two languages. Nobody is on r
 **Gaps.**
 - **G93** (W3.4; impact 1, effort S): No native review of either language; nobody is on record as having laughed.
 
-## V1 Art direction & visual identity: 3.5 of 5 (target 5, weight 3, confidence medium)
+## V1 Art direction & visual identity: 4 of 5 (target 5, weight 3, confidence medium)
+
+**Moved after order 102 (the lead, 16 December 2026): 3.5 to 4.** Since order 102 (ADR 0084, amending 0073 point 8): every short label of the viking page is in the game's own letters on the game's plates: the map's Feel and Walk, the site's name and its links, Jernhaugen's bar inside the page, beside the bar's numbers, the cards' titles and buttons, the boards, the bubbles and the pad's words (orders 85 and 91). On fifteen pictures (five screens, an iPhone upright and on its side, a desktop) the pieces outside the hand went from 58 to 12; the twelve are running text kept in the system font by a written, stated contrast (the cards' paragraphs, the pause's line, the help line) and the raven's talk in the mound (`packages/maze`). With order 82's colour script and fourteen sky families, three of the 3-anchor's four faults are gone. Not more: shape language is still left to colour and rim (V1.4-2), the raven's talk is a second hand inside the mound, and whether a screenshot names the game is a person's call.
 
 **Moved after order 82 (the lead, 12 December 2026): 3 to 3.5.** Since order 82 (ADR 0064): a written colour script, `docs/games/COLOUR.md`, gives each level its hour, weather, sky and mood, and each line a planned arc of light with its reasons; a colour strip tool shows it, and the plan was changed where the game differed. Ten levels that shared a sky with a neighbour now have their own; sky families across the game went from 4 to 14. Both faults the 3-anchor named for this (no colour script, several levels under one sky) are gone. Held at 3.5, not more: the interface's second, smoother hand (G34, G74) stands, and whether one screenshot names the game is a person's call that nobody has made.
 
@@ -591,6 +593,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held after order 102 (the lead, 16 December 2026): 3.5.** Since order 102 (ADR 0084): the site's links in the bar, the map's Feel and Walk and Jernhaugen's bar are in the game's letters, capitals 11.67 to 14 CSS px, at 8.4 to 15.8 to 1, every target 44 px or more; what stays in the system font is listed with its reason (ADR 0084 point 5, DESIGN.md). The links' 11 px, named at order 91, is gone. Held: nobody has read the letters on a phone at arm's length (they are thinner than the bold font they replace), whether health reads at a glance is unjudged, and on a 412 px phone the links' row is near full.
 
 **Moved after order 91 (the lead, 14 December 2026): 3 to 3.5.** Since order 91 (ADR 0073): one pixel typeface of 115 glyphs drawn in code for the game, and every word in the world in it (the bubbles, the boards, the place's name and its line, a boss's plate, the encore's talk), with the bar's numbers, every card's title and buttons and the pad's words, at a whole number of device pixels a glyph pixel, on opaque plates with pixel edges; no word in the world under the bar's numbers' capital (11.66 CSS px; the bubbles were 8.75, the boards 8.0); every lettered word's contrast held at 4.5 or more by test (a boss's line 2.8 to 5.2). The cards' paragraphs stay in the system font by a written choice. Not more: nobody has read the letters on a phone at arm's length, the site's links are still 11 px, and whether health reads at a glance is unjudged. V1 held at 3.5: the site's header, the paragraphs and the map's Feel button are still another hand, and whether one screenshot names the game is a person's call.
 
