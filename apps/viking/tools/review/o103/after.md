@@ -188,6 +188,12 @@ at the street's height. No person has seen it move.
   "Most of the route" (half of twelve places) is the stricter figure and the one the order asked for.
 - **Colours only**: the contrast table compares colours, not where a figure crosses a piece.
 - **Not seen in motion** by a person; the parallax stills are three frames.
+- **Found in review (the lead)**: on Gamlebyen's jetty at night on its side (`after-side/gamlebyen.png`, 0:46) the layer's pieces show
+  their lower part through the gap under the deck: a house's lit windows and a tree's trunk standing in the water. The pieces stand on
+  the street's line with their feet run on under it; where the street is a deck over water the feet are seen. Filed, not fixed.
+- **The lead's review** (review.sh on 06ba14e): exit 0 ten times; the viking suite 992 pass, 0 fail; links.ts 238 of 238; the first
+  script 58,446 bytes; the front page 28 of 28; no headless Firefox left. Looked at: the parallax stills at Vigelandsparken and
+  Rådhuset, every level on its side after, Korketrekkeren and Gamlebyen before and after, the three nights upright.
 
 ## 10. The branch and commits
 
