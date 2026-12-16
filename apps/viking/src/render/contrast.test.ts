@@ -155,7 +155,14 @@ describe("every word in the game's own letters reads on its plate (order 91)", (
       ["a sign's words on the board's lit top", SIGN_PAINT, BOARD[3]],
       ["a sign's words on the board", SIGN_PAINT, BOARD[2]],
       ["a sign's words on the board's grain", SIGN_PAINT, BOARD[1]],
-      ["the pad's words over their ink", decl(".pad svg.px .lit", "fill"), decl(".pad svg.px .ink", "fill")]
+      ["the pad's words over their ink", decl(".pad svg.px .lit", "fill"), decl(".pad svg.px .ink", "fill")],
+      // Order 102 (ADR 0084): the labels put in the letters, each in its element's own colour on its plate.
+      ["the map's two controls (Feel, Walk)", decl(".feel", "color"), decl(".feel", "background")],
+      ["the site's name, the mound's name and clock, on the bar", decl(".bar", "color"), decl(".bar", "background")],
+      ["the site's links", decl(".apps a", "color"), decl(".apps a", "background")],
+      ["the mound's way out", decl(".mazehud .back", "color"), decl(".mazehud .back", "background")],
+      ["the mound's level, best time and curses, on the bar", decl(".mazehud #mz-level", "color"), decl(".bar", "background")],
+      ["the mound's level under a finger or the keys", decl(".mazehud button.lvl:hover", "color"), decl(".bar", "background")]
     ];
     for (const st of [...BUILT, ENCORE_STOP]) {
       const plate = (await loadLevel(st.id)).plate;

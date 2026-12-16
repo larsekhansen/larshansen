@@ -73,7 +73,15 @@ describe("the pad mirrored (order 97, #295)", () => {
         const r = padLayout(w, h, safe);
         const m = padLayout(w, h, safe, true);
         const what = `${w} x ${h} ${JSON.stringify(safe)}`;
-        for (const c of Object.keys(r) as Control[]) {
+        // On its side the slot (the way in, the shield) is not turned over with the jump: it stands over the move pad, at its outer edge,
+        // as upright (order 102, ADR 0084, #347: over the jump, at the left, it was where he starts a level).
+        const slot = (c: Control) => w > h && (c === "enter" || c === "shield");
+        for (const c of ["enter", "shield"] as const)
+          if (w > h) {
+            expect({ x: m[c].x + m[c].w, y: m[c].y + m[c].h + 10, w: m[c].w, h: m[c].h }, `${what} ${c}`).toEqual({ x: m.move.x + m.move.w, y: m.move.y, w: r[c].w, h: r[c].h });
+            expect(m[c].x + m[c].w / 2 > (safe.left + w - safe.right) / 2, `${what} ${c}`).toBe(true);
+          }
+        for (const c of (Object.keys(r) as Control[]).filter((c) => !slot(c))) {
           expect({ y: m[c].y, w: m[c].w, h: m[c].h }, `${what} ${c}`).toEqual({ y: r[c].y, w: r[c].w, h: r[c].h });
           // The distance to its own edge (the move pad's from the left, now from the right; Jump's from the right, now the left).
           expect(w - safe.right - (m[c].x + m[c].w), `${what} ${c}`).toBeCloseTo(r[c].x - safe.left, 6);
@@ -82,7 +90,7 @@ describe("the pad mirrored (order 97, #295)", () => {
         }
         // Each on the other side of the safe width's middle from where it stands unmirrored.
         const mid = (safe.left + w - safe.right) / 2;
-        for (const c of Object.keys(r) as Control[]) expect(m[c].x + m[c].w / 2 > mid, `${what} ${c}`).toBe(r[c].x + r[c].w / 2 < mid);
+        for (const c of (Object.keys(r) as Control[]).filter((c) => !slot(c))) expect(m[c].x + m[c].w / 2 > mid, `${what} ${c}`).toBe(r[c].x + r[c].w / 2 < mid);
         // Dash stays on Jump's inner side (towards the middle), so the right thumb's slide (dash, then jump) is the left thumb's here.
         expect(m.dash.x).toBeGreaterThan(m.jump.x + m.jump.w);
         const all = Object.entries(m) as [Control, Rect][];

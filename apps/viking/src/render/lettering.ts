@@ -279,12 +279,50 @@ export function letterCard(card: HTMLElement) {
 }
 
 /**
- * The letters on: the kit's words in them from now (`hand`), the page's own words given to `letterEl` by the page. Not with
+ * The page's own words in the letters, put on as the letters are (`install`): the bar's numbers, the cards' titles and their buttons
+ * (order 91); and since order 102 (ADR 0084) the short labels ADR 0073 point 8 had left in the system font: the map's two controls (Feel,
+ * Walk), the site's name and its links in the bar, and the mound's bar inside the page: the site's name, the mound's clock, best time and
+ * curses at the bar's numbers' size, the rest at the buttons'. Each found here by its place in `index.html`, so the first script
+ * names none of them.
+ */
+function letterPage() {
+  const all = (s: string) => document.querySelectorAll<HTMLElement>(s);
+  for (const el of all("#clock, #best, #lives > span, #coinn, #goldn, .me, #mz-clock, #mz-best, #mz-deaths")) letterEl(el, "count");
+  for (const el of all(".apps a, #feel, #walk, #mz-back, #mz-name, #mz-level")) letterEl(el, "button");
+  const card = document.getElementById("finish");
+  if (card) letterCard(card);
+  fitLinks();
+  addEventListener("resize", fitLinks);
+}
+
+/** The lettered links' least width, the padding either side of their words and the gap between them on a touch screen (`styles.css`). */
+const LINK = { min: 44, pad: 3, gap: 8 };
+/**
+ * The site's links keep one row (the lead, order 102): at a ratio under 3 the letters' whole device pixels make them wider than the
+ * system font's words (400 px of 380 at 412 x 915 at 2.625, the same at 414 at 2), and the last took a row of its own. Where the lettered
+ * links do not keep one row they are shown in the system font, as before order 102 (`.apps.plain`); two by two under 390 px is meant.
+ */
+function fitLinks() {
+  const apps = document.querySelector<HTMLElement>(".apps");
+  const bar = document.querySelector<HTMLElement>(".bar");
+  if (!apps || !bar) return;
+  // Reckoned, not measured: the links are hidden in a level and shown over a card with no resize between.
+  const words = [...apps.querySelectorAll<SVGElement>("a[data-lt] > svg.lt")].map((s) => parseFloat(s.style.width) || 0);
+  const cs = getComputedStyle(bar);
+  const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const need = words.reduce((n, w) => n + Math.max(LINK.min, w + 2 * LINK.pad), 0) + LINK.gap * (words.length - 1);
+  const touch = document.body.classList.contains("touch");
+  apps.classList.toggle("plain", touch && innerWidth > 389 && innerWidth < 760 && words.length > 1 && need > room + 0.5);
+}
+
+/**
+ * The letters on: the kit's words in them from now (`hand`), the page's own words set in them (`letterPage`). Not with
  * `?type=system`, where every word is drawn as before. True if they are on.
  */
 export function install(system: boolean): boolean {
   if (system) return false;
   hand.own = HAND;
+  if (typeof document !== "undefined") letterPage();
   return true;
 }
 

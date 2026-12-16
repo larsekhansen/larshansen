@@ -81,3 +81,10 @@ the bar and the cards in the game's own hand; their words were still web text. O
 - `render/contrast.test.ts` holds every lettered word on its plate at 4.5 to 1 or more.
 - The face is the game's own: a word that is not in it falls back to a question mark, never to the system font.
 - To undo: do not call `install` (in `main.ts`'s `typed`), and the page is as before; the kit's hook and `Board.h` then do nothing.
+
+## Amended by order 102 ([0084](0084-one-hand.md))
+
+- **Point 8:** the map's control for the body (and since order 97 the one for the thumb), the site's name and its links in the bar, and
+  the mound's bar inside the page are in the letters now, lettered from feel's file (`letterPage`). What stays in the system font, each
+  for its reason: the cards' paragraphs and the pause's line, the help line (a sentence the browser wraps), the loading board (up before
+  feel's file), the raven's talk in the mound (`packages/maze`'s) and the maze's own page.

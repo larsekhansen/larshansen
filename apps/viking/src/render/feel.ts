@@ -76,8 +76,8 @@ import { createKeeper } from "../game/hand";
 export const keeper = createKeeper();
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
 export { afterDark, barRunes, runeFlight } from "./dusk";
-/** The game's own letters (order 91, ADR 0073): put on as the file comes (`install`), and the page's own words set in them (`letterEl`). */
-export { install as letter, letterEl, letterCard, lettered, boardRowsOf, cellNow } from "./lettering";
+/** The game's own letters (order 91, ADR 0073): put on as the file comes (`install`), the page's own words with them (order 102). */
+export { install as letter, lettered, boardRowsOf, cellNow } from "./lettering";
 // A sky for each place (order 82, ADR 0064): the painter of a level's own sky in an hour, which the page gives `beginLayers`.
 export { heaven } from "../alive/heavens";
 import { shotsOf, struck } from "./dusk";

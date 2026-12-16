@@ -18,7 +18,15 @@
 // how tall each answers where a thumb aims as the census did (`apps/viking/tools/review/o65/after.md`); and `cardModel` lays out the
 // cards (where one stands under the bar, how far down it reaches, its buttons), which order 62 left to the census.
 
+import { width } from "./letters";
+import { pageCellOf } from "./lettering";
 import { plain, widest } from "./widest";
+
+/**
+ * The site's links in the game's own letters (order 102, ADR 0084), as the page draws them unless `?type=system` (`TYPE=system` here, as
+ * `game/framewalk.ts` reads it): the letters' width at a pixel ratio (3 unless the state says), and their own padding and least width.
+ */
+const LETTERS = (process.env.TYPE ?? "letters") !== "system";
 
 export interface Insets {
   top: number;
@@ -39,6 +47,8 @@ export interface BarState {
   lives?: number;
   /** In the mound inside the page (order 62): its level's name and number; the clock and the curses as shown (at their widest by default). */
   maze?: { name: string; level: number; clock?: string; curses?: string };
+  /** The pixel ratio (3 by default): the site's links' width in the game's own letters (order 102). */
+  dpr?: number;
   /** The line map folded as in a level (order 85: on a phone, but under the opening card): no name, no links. */
   folded?: boolean;
   /** With `playing`, on a phone on its side: a level's card is up (order 97), the bar as in play with the sound in the pause's place. */
@@ -320,8 +330,14 @@ export function barModel(styles: string, chrome: string) {
     const linkFont = px(decl(PHONE, "body.touch .apps a", "font-size"));
     const linkMin = px(decl(PHONE, "body.touch .apps a", "min-width"));
     const linkPad = px(decl(PHONE, "body.touch .apps a", "padding").split(/\s+/)[1]);
-    const links = LINKS.map((t) => ({ what: t, w: Math.max(linkMin, widest(t, linkFont) + 2 * linkPad) }));
+    const dpr = st.dpr ?? 3;
+    const lettered = LETTERS && { pad: px(decl(PHONE, "body.touch .apps a[data-lt]", "padding").split(/\s+/)[1]), min: px(decl(PHONE, "body.touch .apps a[data-lt]", "min-width")) };
     const linkGap = gap(decl(PHONE, "body.touch .apps ul", "gap"));
+    const plainLinks = LINKS.map((t) => ({ what: t, w: Math.max(linkMin, widest(t, linkFont) + 2 * linkPad) }));
+    const letteredLinks = lettered && LINKS.map((t) => ({ what: t, w: Math.max(lettered.min, (width(t) * pageCellOf("button", dpr)) / dpr + 2 * lettered.pad) }));
+    // In the letters where they keep one row (or stand two by two under 390 px); else in the system font as before (the lead, order
+    // 102: at a ratio under 3 the letters' whole device pixels make them wider, 400 px of 380 at 412 x 915 at 2.625).
+    const links = letteredLinks && (w <= 389 || letteredLinks.reduce((a, l) => a + l.w, 0) + (LINKS.length - 1) * linkGap.col <= room + 0.5) ? letteredLinks : plainLinks;
     const linkH = px(decl(PHONE, "body.touch .apps a", "height"));
     const [lt, , lb] = decl(PHONE, "body.touch .apps a", "margin").split(/\s+/).map(px);
     const linkFlow = linkH + lt + (lb ?? lt);

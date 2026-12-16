@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 102: one hand
+
+Order 102, one hand (`orders/102-one-hand.md`; branch `hand`; built and reviewed on 16 December, PR #362; ADR 0084, amending 0073
+point 8 and 0079): the aspect map's V1.2, one hand in everything on screen. Counted first on fifteen pictures (the line map, a level, a
+level's end card, the pause and Jernhaugen, on an iPhone upright and on its side and on a desktop): 58 pieces outside the game's hand.
+Then every short label was drawn in the game's own letters, lettered from feel's file: the map's Feel and Walk, the site's name and its
+four links, and Jernhaugen's bar inside the page (its way out, level, name, clock, best time and curses), each at a whole number of
+device pixels a glyph pixel, capitals 11.67 to 14 CSS px, at 8.4 to 15.8 to 1. Counted again: 12, the cards' paragraphs, the pause's
+line and the help line in the system font by a stated choice, and the raven's talk drawn by the maze. The first script 58,493 to 58,440
+bytes (order 91's lettering lines moved into feel's file too). In review the lead found the name's letters had made the bar 3 px
+taller over the opening card, which moved every level's view in order 51's walk (the builder had put it down to the clouds; origin/main's
+walk was byte-identical to the day before's): the name now keeps its old box under its letters. And on a phone under a ratio of 3 (a
+Pixel) the lettered links took two rows: there they stay in the system font. #347 mended where the pad puts its slot: with the pad mirrored on a phone
+on its side, Go in and the shield stand over the move pad, as upright, and the view at Slottet, Stortinget and Gamlebyen is no longer
+lifted over half the screen. V1 3.5 to 4; I1 held at 3.5.
+
+What it left: for Lars, whether the page reads as one thing and the letters at arm's length (#364); for nobody, a depth hole the mirrored
+walk now finds at Korketrekkeren, the f and j of "Vikingfjorden", the links in the letters on a Pixel, and the raven's talk (#363).
+
 ## Order 101: a phase of its own
 
 Order 101, a phase of its own (`orders/101-a-phase-of-its-own.md`; branch `phase`; built and reviewed on 16 December, PR #358; ADR

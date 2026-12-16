@@ -119,3 +119,8 @@ away there as they do on the map, where they are doors. Upright the card's bar i
   (`MIRROR=1 bun test src/game/frame.test.ts -t "pad does not hide"`: the same six fail as on origin/main). Two ways were tried and put
   back (0082, point 3). Point 6's "the camera's room ... read the rects as they are drawn" stands.
 
+## Amended by order 102 ([0084](0084-one-hand.md))
+
+- **Point 6 and #347:** mirrored, on a phone on its side, the slot (Go in, the shield) stands over the move pad at its outer edge, as
+  upright, not over the jump: there it was where every level starts, and the view was lifted over half the screen for it. The mirrored
+  walk's lifts and jolts at Slottet, Stortinget and Gamlebyen are gone (`o102/after.md`); the amendment by order 100 is answered.
