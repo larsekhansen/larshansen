@@ -9,6 +9,7 @@ import { custom, drawProp, type Piece } from "./ground";
 import { MID, midPlaced, smokeFrom, type Midground } from "./midground";
 import { streetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
+import { sped } from "./speeds";
 
 // The air that moves (order 86, V5.1-2, ADR 0068). Silksong's air is never still and never busy: mist crosses the far layers, smoke
 // rises, dust and leaves drift at several depths, a few things pass in front. Each level's moving air comes from its place, its hour and
@@ -99,6 +100,7 @@ const mistTone = (air: string) => mix(air, "#ffffff", 0.55);
  * them (the mid-ground's bank hides their feet), a few to a view, one lower and thicker, one higher and thinner.
  */
 function mist(map: TileMap, def: Grounded, air: Air, tone: string, t: number) {
+  if (!sped(FAR)) return;
   const span = view.w + 360;
   const o = Math.floor(layerOrigin(FAR));
   const wind = air.wind ?? 0.25;
@@ -136,6 +138,7 @@ const BIRD: Record<Bird, [string, string]> = {
  * screen; `far`: drawn toward the air.
  */
 function flock(kind: Bird, f: number, y: number, seed: number, t: number, air: string, far: boolean, wheel: boolean) {
+  if (!sped(f)) return;
   const g = ctx();
   const r = seeded(hashed(seed, 71));
   const n = kind === "bats" ? 2 : 3 + Math.floor(r() * 3);
@@ -206,6 +209,7 @@ function smoke(x: number, y: number, seed: number, t: number, tone: string, wind
 
 /** Far chimneys and stacks smoking over the far city: at fixed places along the level, at `FAR` of the camera's speed. */
 function farSmoke(map: TileMap, def: Grounded, air: Air, tone: string, t: number) {
+  if (!sped(FAR)) return;
   const o = Math.floor(layerOrigin(FAR));
   const every = 200;
   const first = Math.floor(o / every) - 1;
@@ -265,7 +269,7 @@ export interface Placed {
  * falling, drifting with the wind and swaying, wrapping round. With reduced motion, none.
  */
 export function motes(kind: Mote, seed: number, t: number, f: number, scale: number, count: number, wind: number, colour: string): Placed[] {
-  if (view.reduced) return [];
+  if (view.reduced || !sped(f)) return [];
   const m = MOTES[kind];
   const out: Placed[] = [];
   const W = view.w + 24;
