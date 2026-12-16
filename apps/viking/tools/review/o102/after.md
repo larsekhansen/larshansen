@@ -57,8 +57,9 @@ pixels. "Button" size: 5 / 5 / 4 / 2 device pixels, capitals 11.67 / 13.33 / 14 
 
 Upright on a touch screen the four links are 308 CSS px of words; lettered, each target keeps 3 px either side of its words and 44 px at
 the least (56 before), 8 px apart, and its plate is drawn 2 px wider each side: one row at 390 px, as before (`b2-iphone/card.png`).
-The mound's lettered lines keep the system font's 16.67 px. The page's bar is as tall as before on every picture but the upright card
-(139 px against 140) and the upright mound (49 against 50).
+The mound's lettered lines keep the system font's 16.67 px. The page's bar is as tall as before on every one of the fifteen pictures
+but the upright card, where it is 3 px taller (143 px against 140): the site's name at the numbers' size is 22 px from accent row to
+descender row, where the bold 16 px line was about 19 (see "Doubts").
 
 ## 4. #347, the mirrored walk
 
@@ -88,15 +89,24 @@ Finished:
 - **tsc**: 0 lines in each app and package; from the root 144 lines, the same as origin/main's (the measures chain, `work/tsc.txt`).
 - **The first script**: 58,434 bytes gzipped (58,493 on origin/main): the page's lettering moved into feel's file. Feel's file 105,293
   (105,184).
-- **The pictures**: the fifteen before (`before-*`) and with the letters (`b2-*`), looked at; Korketrekkeren's step 1910 mirrored and not
-  (`shots/kork/`).
+- **The root build** (`bun run build`): exit 0; the first script 58,435 bytes gzipped.
+- **The pictures**: the fifteen before and after (`before-*`, `after-*`), looked at; the count above is from them.
+- **`?type=system`**: the fifteen screens at the three sizes from origin/main's build and the branch's: 15 of 15 byte-identical
+  (`work/system.txt`; origin/main's taken twice).
+- **The mirrored pad's pictures** (`mirror-before/`, `mirror-after/`, Slottet, Stortinget, Gamlebyen at 844 x 390 at 3, a pretended
+  notch, `?walk=right`, 30 steps in): before, Go in (Slottet, Stortinget) or the shield (Gamlebyen) stands over him and the T-bane door at
+  the left; after, it stands over the move pad at the right and the start is clear. The stepped page's view is not lifted in either (the
+  walk's 190 px lift is the eased camera's, which a stepped picture of the start does not show); the walk above is the measure.
+- Korketrekkeren's step 1910, mirrored and not (`shots/kork/`).
 
-Running in the measures chain (`~/.cache/claude-scratch-larshansen/o102/bin/measures102.sh`, log `work/measures.log`), PENDING below
-until it finishes: the root build, the fifteen after, `?type=system`'s pictures, the mirrored pad's pictures, order 51's walk, frame
-time, the mirrored walk on the final code, the suites (origin/main's and the branch's, the classic proofs), the other packages, the
-front page, `hear.ts --check`, links.ts, the 51 run files and the maze.
-
-PENDING
+Not finished when this was written, still running in the measures chain (`~/.cache/claude-scratch-larshansen/o102/bin/measures102.sh`,
+started at 08:13 on 0a2e281, log `~/.cache/claude-scratch-larshansen/o102/work/measures.log`, each result in `o102/work/`): order 51's
+walk against order 101's (`walk-final.txt`), frame time at the heaviest places before and after, twice (`perf-sum.txt`), the mirrored
+walk on the final code (`mirror-final.log`), the suites, origin/main's and the branch's in turn, with their times (`timing/times.txt`),
+the classic proofs, the other packages and the kit with `REACH=classic` (`packages.txt`), the front page (`front.txt`), `hear.ts
+--check` (`hear.txt`), links.ts (`links.log`), the 51 run files against order 101's final sets, the maze's runs and ghosts
+(`runfiles.txt`). The lead finishes them. Expected: order 51's walk unchanged (its frames are levels upright, where nothing lettered is
+shown and the unmirrored pad is the same), the run files and the maze byte-identical (no rule changed).
 
 ## 6. Pictures
 
@@ -134,8 +144,10 @@ PENDING
 - Departure (`docs/games/handbook/playbook.md`): the mirrored walk is a command, not in the suite (49 s, over 30 s).
 - Doubt (`styles.css`, order 102 section): the links upright fit one row at 390 px at a ratio of 3 with 1.7 px to spare; at the Pixel's
   412 px and 2.625 they need about 400 px of 380 and should wrap to two rows (computed, not photographed; the bar model is at 3).
-- Doubt (`render/lettering.ts`): the site's name is at the numbers' size (capitals 14 px on an iPhone) rather than the buttons', for its
-  weight beside the bold 16 px it replaces.
+- Doubt (`render/lettering.ts`, `render/barmodel.ts`): the site's name is at the numbers' size (capitals 14 px on an iPhone) rather than
+  the buttons', for its weight beside the bold 16 px it replaces; upright over a card the bar is 3 px taller for it (143 px against 140),
+  and the bar's model still counts that row at the system font's line, 3 px short there. Mend, if wanted: `.me svg.lt { margin: -1.5px 0 }`
+  in the order 102 section (found after the measures had started; not done, so the measures are of the code as committed).
 - Found, not fixed (`render/letters.ts`, `KERN`): "Vikingfjorden" in the face shows a gap between f and j (no pair for them); a pair would
   change every board and bubble with "fj".
 - Found, not fixed (the pictures): two pictures of the same address (`before-iphone/play.png`, `b1-iphone/play.png`) differ in the
