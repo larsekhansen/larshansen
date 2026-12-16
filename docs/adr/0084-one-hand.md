@@ -32,6 +32,13 @@ clock and curses), the rest running text (the cards' paragraphs, the pause's lin
    font's padding and 56 px least width they took a second row at 390 px. On a touch screen, lettered, each target keeps 3 px either side
    of its words and 44 px at the least, 8 px from the next, and its plate is drawn 2 px wider each side than its target: one row at 390.
    The bar's model (`render/barmodel.ts`) measures the letters at a ratio (3 unless told) and reads these rules; `TYPE=system` as before.
+   Under a ratio of 3 the letters' whole device pixels make them wider (about 400 px of the 380 a Pixel's 412 px leaves, at 2.625; the
+   same at 414 at 2), and GitHub took a row of its own: where the lettered links would not keep one row they are drawn in the system
+   font, as before this record (`fitLinks` in `render/lettering.ts`, `.apps.plain`; the model the same). Under 390 px they stand two by
+   two in the letters, as meant (the lead, in review).
+   **The site's name** keeps the bold 16 px name's own box, its words unseen, its letters drawn over it from its left in its middle: in
+   its letters' own box the bar over the opening card was 3 px taller, and every level's view under it was framed 3 px lower (order
+   51's walk, 72 of 72 frames; the lead, in review). Now the bar is as tall as it was in any font and at any ratio.
 4. **The mound's bar** keeps its height: the letters' box (two rows over a capital for accents, two under the foot for descenders) is
    not let make its lines taller than the system font's 16.67 px.
 5. **What stays in the system font, and why** (amends 0073 point 8):
@@ -72,7 +79,10 @@ clock and curses), the rest running text (the cards' paragraphs, the pause's lin
 - **The links at a smaller glyph pixel** (4 device pixels at a ratio of 3, capitals 9.33 px, as wide as the system font's 11 px): under the
   least size every word in the face keeps (0073 point 2).
 - **Letting the links wrap upright** (the first try): the bar took a fifth row over a card at 390 px (63 px taller), what order 61 had
-  mended.
+  mended. The same under a ratio of 3 (point 3): there the system font, not a second row.
+- **The site's name's letters in their own box, a margin to match** (`margin: -1.5px`, the builder's mend): the system font's line is
+  the font's and the ratio's (19.33 px at 3 in the font the pictures are taken in), so a margin matches one font at one ratio; the
+  level's plate still stood a pixel off.
 - **The help line in the letters**: see point 5. A one-line help (the desktop's) would fit, a phone's wraps; two rules for one line
   would be a second hand of their own.
 - **#347 in the camera** (order 100's two tries in `roomy`, room for the raised slot ahead of him only, or behind him over the ground

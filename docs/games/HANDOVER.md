@@ -2855,8 +2855,10 @@ before and after in `apps/viking/tools/review/o102/`). What to know:
   first script names none of them (59 bytes smaller than before).
 - **Sizes:** the site's name and the mound's clock, best and curses at the bar's numbers' size (`count`), the rest at the buttons'
   (`button`). Upright on a touch screen the links keep one row at 390 px: lettered, their targets keep 3 px either side of the words and
-  44 px at the least, their plates are drawn 2 px wider (the order 102 section at the end of `styles.css`). The mound's lettered lines
-  keep the system font's 16.67 px (negative margins on `.mazehud svg.lt`).
+  44 px at the least, their plates are drawn 2 px wider (the order 102 section at the end of `styles.css`). Under a ratio of 3 (a
+  Pixel) the lettered links would take two rows, so there they are the system font's (`fitLinks`, `.apps.plain`). The mound's lettered
+  lines keep the system font's 16.67 px (negative margins on `.mazehud svg.lt`). The site's name keeps the bold 16 px name's own box
+  with its letters drawn over it (`.me[data-lt]`): the bar's height frames every level's start, and order 51's walk is byte-exact.
 - **Tests:** `render/barmodel.ts` measures the links in the letters at a ratio (`BarState.dpr`, 3 by default; `TYPE=system` as
   before); `levels/kart.test.ts` the map's two controls; `render/letters.test.ts` reads the bar's words from `index.html` and the
   mound's from the maze's words; `render/contrast.test.ts` holds each new pair.

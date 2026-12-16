@@ -99,23 +99,37 @@ Finished:
   walk's 190 px lift is the eased camera's, which a stepped picture of the start does not show); the walk above is the measure.
 - Korketrekkeren's step 1910, mirrored and not (`shots/kork/`).
 
-- **Order 51's walk** (380 pictures upright, by day and under each level's sky, from the final build, against order 101's final walk,
-  `o101/walk/final`, taken at about 05:00 today): 2 identical, 378 differ. 374 differ only in the sky band (rows 85 to 460: the clouds,
-  which differ between sessions: two pictures of one address taken an hour apart today differed in them, `before-iphone/play.png` and
-  `b1-iphone/play.png`); 4 at Akershus (`c242`, `c264`, by day and its own sky) differ over the whole view, the same scene a few pixels
-  lower. Nothing in this order touches a level upright (nothing lettered shows there, the unmirrored pad is the same), but this is not
-  proof: origin/main's walk taken in the same hour is wanted. For the lead: `bash ~/.cache/claude-scratch-larshansen/o102/bin/serve.sh
-  ~/.cache/claude-scratch-larshansen/o102/main-dist 5186; bash ~/.cache/claude-scratch-larshansen/o102/bin/walk.sh main 5186; python3
-  ~/.cache/claude-scratch-larshansen/o102/bin/walkdiff.py ~/.cache/claude-scratch-larshansen/o102/walk/main
-  ~/.cache/claude-scratch-larshansen/o102/walk/final` (then `stop.sh 5186`).
+- **Order 51's walk**: see the lead's part below.
 
-Not finished when this was written, still running in the measures chain (`~/.cache/claude-scratch-larshansen/o102/bin/measures102.sh`,
-started at 08:13 on 0a2e281, log `~/.cache/claude-scratch-larshansen/o102/work/measures.log`, each result in `o102/work/`): frame time at the heaviest places before and after, twice (`perf-sum.txt`), the mirrored
-walk on the final code (`mirror-final.log`), the suites, origin/main's and the branch's in turn, with their times (`timing/times.txt`),
-the classic proofs, the other packages and the kit with `REACH=classic` (`packages.txt`), the front page (`front.txt`), `hear.ts
---check` (`hear.txt`), links.ts (`links.log`), the 51 run files against order 101's final sets, the maze's runs and ghosts
-(`runfiles.txt`). The lead finishes them. Expected: order 51's walk unchanged (its frames are levels upright, where nothing lettered is
-shown and the unmirrored pad is the same), the run files and the maze byte-identical (no rule changed).
+Finished by the lead (the measures chain, `~/.cache/claude-scratch-larshansen/o102/bin/measures102.sh` on 0a2e281, each result in
+`o102/work/`):
+- **Frame time** at the heaviest places, twice: −1.3 % on average, −1.7 % at the ten heaviest (noise); the same rectangles, colours and
+  copies at 19 of 19 (`perf-sum.txt`).
+- **The mirrored walk** on the final code: 33 pass, 1 fail (Korketrekkeren, below) (`mirror-final.log`).
+- **The suites** the same hour: origin/main's 988 pass, 0 fail (319.5 s); the branch's 988 pass, 0 fail (320.1 s); with
+  `REACH=classic` 988 pass, 0 fail (335.5 s). The classic proofs 32 pass; pixelkit, maze, landing and qr pass (`packages.txt`).
+- **The front page**: 28 of 28 identical (`front.txt`); `hear.ts --check` exit 0.
+- **links.ts**: 235 of 235 came up as named.
+- **The run files**: 51 of 51 byte-identical with order 101's final sets; the maze's runs and ghosts the same (`runfiles.txt`).
+
+The lead's part (after the chain; `~/.cache/claude-scratch-larshansen/o102/lead/`):
+- **Order 51's walk was changed by the branch, not by the clouds.** origin/main's walk taken this morning was byte-identical, 72 of 72,
+  to order 101's final walk taken hours before (`walk-day.tsv`, `walk-own.tsv`: Akershus, Akerselva and Slottet, 36 each): the walk
+  does not drift between sessions. origin/main's against the branch's, taken back to back: 72 of 72 differ, the sky band in every frame
+  and Akershus `c242` and `c264` the scene 3 px lower. The cause: the site's name in its letters' own box made the bar over the opening
+  card 3 px taller (143 against 140), and a level is framed from the bar it opens under. With `margin: -1.5px` (the builder's mend) the
+  sky came back but the level's plate stood a pixel off (the name's line 19 px against 19.33); the bar measured in the page: 139.633
+  against 140.333 with the margin tuned to 18.62. The mend kept: the name keeps the bold 16 px name's own box, its words unseen, and its
+  letters are drawn over it (`.me[data-lt]`, `.me svg.lt` in the order 102 section): the bar is 140.333 px as on origin/main, by the
+  font's own line at any ratio. The walk after it: 72 of 72 byte-identical with origin/main's (`walk-final4.txt`).
+- **The links on a phone at a ratio under 3** (the builder's doubt, photographed: `n-main-412x915@2.625/card.png` against
+  `n-final3-412x915@2.625/card.png`, the same at 414 x 896 at 2): GitHub took a row of its own and the bar a row more. Now where the
+  lettered links would not keep one row they are shown in the system font as before order 102 (`fitLinks` in `render/lettering.ts`,
+  `.apps.plain` in `styles.css`; the bar's model does the same, `render/barmodel.ts`). At 390 x 844 at 3 they stay in the letters in one
+  row; at 412 and 414 the system font, one row, the bar as on origin/main; at 360 x 800 at 3 two by two in the letters, as meant
+  (pictures `n-main-*`, `n-final4-*`). On a desktop the bar is 50 px, as on origin/main.
+- After both (review.sh on fbe2276): the viking suite 988 pass, 0 fail; pixelkit, maze and the others pass; the first script 58,440
+  bytes gzipped; the front page 28 of 28; exit 0 ten times; links.ts 235 of 235 as named; no headless Firefox left.
 
 ## 6. Pictures
 
@@ -152,21 +166,30 @@ shown and the unmirrored pad is the same), the run files and the maze byte-ident
   rise 30; the mirrored walk fails on it alone.
 - Departure (`docs/games/handbook/playbook.md`): the mirrored walk is a command, not in the suite (49 s, over 30 s).
 - Doubt (`styles.css`, order 102 section): the links upright fit one row at 390 px at a ratio of 3 with 1.7 px to spare; at the Pixel's
-  412 px and 2.625 they need about 400 px of 380 and should wrap to two rows (computed, not photographed; the bar model is at 3).
+  412 px and 2.625 they need about 400 px of 380 and should wrap to two rows (computed, not photographed; the bar model is at 3). The
+  lead: photographed, they did; mended by `fitLinks` (section 5, the lead's part): there they are in the system font.
 - Doubt (`render/lettering.ts`, `render/barmodel.ts`): the site's name is at the numbers' size (capitals 14 px on an iPhone) rather than
   the buttons', for its weight beside the bold 16 px it replaces; upright over a card the bar is 3 px taller for it (143 px against 140),
   and the bar's model still counts that row at the system font's line, 3 px short there. Mend, if wanted: `.me svg.lt { margin: -1.5px 0 }`
   in the order 102 section (found after the measures had started; not done, so the measures are of the code as committed).
+  The lead: it moved every level's view in order 51's walk; mended by the name keeping its own box (section 5, the lead's part).
 - Found, not fixed (`render/letters.ts`, `KERN`): "Vikingfjorden" in the face shows a gap between f and j (no pair for them); a pair would
   change every board and bubble with "fj".
 - Found, not fixed (the pictures): two pictures of the same address (`before-iphone/play.png`, `b1-iphone/play.png`) differ in the
   clouds; the sky's drift is not the same from run to run, so a byte check of a level's picture can fail with nothing changed.
+  The lead: order 51's walk does not drift (origin/main's this morning byte-identical to order 101's), so these two differ for another
+  reason, not found.
 - Doubt (order 51's walk, `o102/work/walk-final.txt`): 4 Akershus frames (`c242`, `c264`) a few pixels lower than order 101's walk of
   the same code; most likely the session, as the clouds are, but only origin/main's walk in the same hour can say (command in 5).
+  The lead: not the session; the branch's taller bar (section 5, the lead's part).
 - Departure (`main.ts`): order 91's lines that lettered the bar's numbers moved into `letterPage` with the new ones (59 bytes out of the
   first script); the same elements, lettered at the same moment.
+- Departure (the lead, `styles.css`, `render/lettering.ts`, `render/barmodel.ts`): the site's name keeps the system font's box under its
+  letters, and on a phone where the lettered links would take two rows they are the system font's. So on a Pixel or an iPhone 11 the
+  page is not one hand in its links (found, not fixed: a smaller cell would be under the least size).
 
 ## 10. The branch and commits
 
-`hand`, not pushed: e42426c (the order, the lead's), aa1f14e (the count before), fea9510 (the labels in the letters), 7b6bb02 (#347),
-0a2e281 (ADR 0084 and the docs), 59daa9f and 25aa1e7 (this file and `aspects.md`), and this file's last commit. Still running: the measures chain (PENDING above).
+`hand`: e42426c (the order, the lead's), aa1f14e (the count before), fea9510 (the labels in the letters), 7b6bb02 (#347), 0a2e281
+(ADR 0084 and the docs), 59daa9f, 25aa1e7 and d1a917f (this file and `aspects.md`); the lead's: fbe2276 (the name's box, the links
+under a ratio of 3) and this file's last commit.

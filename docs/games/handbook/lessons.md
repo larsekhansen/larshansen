@@ -36,6 +36,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **Labels at a floor size need their room measured first** (order 102): the four links in the letters at the least size every word
   keeps were 34 px wider than in the system font's 11 px, and upright the bar took a fifth row. Measure the words at the floor (`width`
   in `render/letters.ts`) against the row before choosing how to draw them.
+- **"It is the clouds" is a claim to test, not a reason** (order 102): the builder found every frame of order 51's walk changed and
+  put it down to the sky drifting between sessions. The lead took origin/main's walk again: byte-identical to the day before's. Taken
+  back to back with the branch's, all 72 differed: the site's name in its letters had made the bar over the opening card 3 px taller,
+  and a level is framed from that bar. A margin tuned to the font matched it to a third of a pixel and the level's plate still moved;
+  the name keeping its old box under its letters made the walk byte-exact. *Before calling a difference noise, take the base twice;
+  and to keep a box's height, keep the box, do not imitate it.*
 - **A proof with the new knob at 0 is not the suite with it set** (order 101): the suite ran 988 to 0 on the commit that added the
   phase, every phase 0, and not again until the lead's measures, where the levels' real phases broke four tests: a census drawing a
   flyer at clock steps its phase moved onto one frame twice, a gust already warning at step 0, the quiet count's few moments missing
