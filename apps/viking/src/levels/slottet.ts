@@ -1,6 +1,7 @@
 import { box, lit } from "@larshansen/pixelkit/backdrop";
-import type { CarrierDef, Path, Travel } from "@larshansen/pixelkit/carrier";
+import { pathSteps, type CarrierDef, type Path, type Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
+import { byLegs } from "@larshansen/pixelkit/legs";
 import { drawDrum } from "@larshansen/pixelkit/launcherart";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { CAST, box as pbox, dot, lamp, prop, railing, tone, type Grid, type Stuff } from "../alive/props";
@@ -147,45 +148,77 @@ const inDig = (x: number) => (x >= DIG1[0] * TILE && x < (DIG1[1] + 1) * TILE) |
 
 const RIDE = 40;
 const BANNER_SPEED = 0.6;
-const banner = (c0: number, c1: number, street: number, ride: number, offset: number, wait: number, speed = BANNER_SPEED): Path => ({
+/**
+ * (Order 101.) A stretch where a banner marches on at `speed`, from column `from` to column `to`: begun after he is on it and ended
+ * before he steps off, so he gets on and off at the parade's walk as before, and crosses the water or the dig in under three seconds.
+ * Its length and speed make the steps it saves a whole number (`marchSaves`).
+ */
+type March = { from: number; to: number; speed: number };
+const banner = (c0: number, c1: number, street: number, ride: number, offset: number, wait: number, speed = BANNER_SPEED, march?: March): Path => ({
   kind: "path",
   points: [
     { x: c0 * TILE, y: street + 4 },
     { x: c0 * TILE, y: street - ride },
+    ...(march
+      ? [
+          { x: march.from * TILE, y: street - ride },
+          { x: march.to * TILE, y: street - ride }
+        ]
+      : []),
     { x: c1 * TILE, y: street - ride },
     { x: c1 * TILE, y: street + 4 }
   ],
   w: 2 * TILE,
   speed,
+  ...(march ? { own: byLegs([undefined, undefined, march.speed]) } : {}),
   wait,
   offset
 });
-/** Banners on one stretch, spaced evenly round their path. */
-function bannerRow(c0: number, c1: number, row: number, ride: number, n: number, wait: number, speed = BANNER_SPEED): Path[] {
-  const one = banner(c0, c1, row * TILE, ride, 0, wait, speed);
+/** (Order 101.) The steps a banner's march saves on its way across. */
+const marchSaves = (m: March, speed: number) => Math.round(((m.to - m.from) * TILE) / speed - ((m.to - m.from) * TILE) / m.speed);
+/**
+ * Banners on one stretch, spaced evenly round their path. One that marches keeps the round it had (it waits the steps it saves where
+ * the bearers turn off), so each rises when it did; `soon` more steps are added to each one's clock (what follows a quickened ride).
+ */
+function bannerRow(c0: number, c1: number, row: number, ride: number, n: number, wait: number, speed = BANNER_SPEED, march?: March, soon = 0): Path[] {
   const len = ride + 4 + (c1 - c0) * TILE + ride + 4;
   const period = Math.ceil(len / speed) + wait;
-  return Array.from({ length: n }, (_, i) => ({ ...one, offset: Math.round((i * period) / n) }));
+  const one = banner(c0, c1, row * TILE, ride, 0, wait, speed, march);
+  if (march) one.wait = period - pathSteps(one);
+  return Array.from({ length: n }, (_, i) => ({ ...one, offset: Math.round((i * period) / n) + soon }));
 }
 
 /** Over plain street at Egertorget: the first ride, where nothing can go wrong. */
 const BANNERS_A = bannerRow(17, 31, 26, RIDE, 2, 60);
-/** Over Spikersuppa. */
-const BANNERS_B = bannerRow(46, 61, 25, RIDE, 3, 40);
+/**
+ * Over Spikersuppa. (Order 101.) Over the pond the banner marches on from column 52 to 58, once he is on it and before he steps off:
+ * 96 steps sooner. It ends a tile before the water does, so no rider's middle comes to column 60, where he steps off, while it marches.
+ */
+const POND_MARCH: March = { from: 52, to: 58, speed: 1.5 };
+const BANNERS_B = bannerRow(46, 61, 25, RIDE, 3, 40, BANNER_SPEED, POND_MARCH);
+/** (Order 101.) Over the second dig the school's banner marches on from column 111 to 120: 90 steps sooner. */
+const DIG_MARCH: March = { from: 111, to: 120, speed: 1.6 };
+/** (Order 101.) How many steps sooner he comes to what follows the pond, and what follows the second dig: their phase (ADR 0083). */
+export const SOONER = {
+  pond: marchSaves(POND_MARCH, BANNER_SPEED),
+  dig: marchSaves(POND_MARCH, BANNER_SPEED) + marchSaves(DIG_MARCH, 0.8),
+  /** The gull over the dig, met on the march: the phase that meets it as before is 139 on the classic body's route, 119 on the snappy one's; between. */
+  overDig: 129
+};
 /**
  * Over the first dig, the balloon sellers: two bunches, a crate under each, let up into the sky and
  * hauled down again, out of step. Ledges on a beat: there two seconds and a bit, a second of tugging
  * at their strings, gone almost two.
  */
 export const BALLOONS: TimedLedge[] = [
-  { x: 96 * TILE + 2, y: 23 * TILE - 16, w: 22, on: 120, warn: 50, off: 120, offset: 0 },
-  { x: 98 * TILE + 8, y: 23 * TILE - 28, w: 22, on: 120, warn: 50, off: 120, offset: -50 },
-  { x: 100 * TILE + 14, y: 23 * TILE - 16, w: 22, on: 120, warn: 50, off: 120, offset: -100 }
+  { x: 96 * TILE + 2, y: 23 * TILE - 16, w: 22, on: 120, warn: 50, off: 120, offset: 0 + SOONER.pond },
+  { x: 98 * TILE + 8, y: 23 * TILE - 28, w: 22, on: 120, warn: 50, off: 120, offset: -50 + SOONER.pond },
+  { x: 100 * TILE + 14, y: 23 * TILE - 16, w: 22, on: 120, warn: 50, off: 120, offset: -100 + SOONER.pond }
 ];
 /** The big banners, on tall poles, over the second dig: only the drum reaches them. The first is Høyenhall skole's. */
-const BANNERS_D = bannerRow(106, 123, 23, 86, 2, 30, 0.8);
+const BANNERS_D = bannerRow(106, 123, 23, 86, 2, 30, 0.8, DIG_MARCH, SOONER.pond);
 /** The King's Guard: three in step, back and forth across the square; their hats are the ledge. */
-export const GUARD: Travel = { kind: "travel", from: { x: 199 * TILE, y: 19 * TILE - 22 }, to: { x: 209 * TILE, y: 19 * TILE - 22 }, w: 3 * TILE, period: 300 };
+export const GUARD: Travel = { kind: "travel", from: { x: 199 * TILE, y: 19 * TILE - 22 }, to: { x: 209 * TILE, y: 19 * TILE - 22 }, w: 3 * TILE, period: 300, offset: SOONER.dig };
 export const BANNERS = { A: BANNERS_A, B: BANNERS_B, D: BANNERS_D };
 const CARRIERS: CarrierDef[] = [...BANNERS_A, ...BANNERS_B, ...BANNERS_D, GUARD];
 const GUARD_INDEX = CARRIERS.length - 1;
@@ -202,17 +235,17 @@ const SCHOOL = BANNERS_A.length + BANNERS_B.length;
 export const ENEMIES: EnemyDef[] = [
   { kind: "walker", look: "pigeon", c: 13, r: 25, range: 3 },
   { kind: "walker", look: "pigeon", c: 27, r: 25, range: 2, dir: -1 },
-  { kind: "flyer", look: "gull", c: 64, r: 22, range: 2, rise: 8, period: 150 },
-  { kind: "walker", look: "pigeon", drawAs: "balloons", c: 80, r: 23, range: 2 },
-  { kind: "flyer", look: "gull", c: 98, r: 15, range: 2, rise: 6, period: 170, offset: 40 },
-  { kind: "walker", look: "pigeon", drawAs: "balloons", c: 112, r: 22, range: 2 },
-  { kind: "flyer", look: "gull", c: 119, r: 14, range: 3, rise: 8, period: 160 },
-  { kind: "walker", look: "hotdog", c: 128, r: 22, range: 2, speed: 0.4, w: 18, h: 14, small: true },
-  { kind: "walker", look: "pigeon", c: 160, r: 21, range: 2 },
-  { kind: "walker", look: "pigeon", drawAs: "balloons", c: 172, r: 21, range: 2, dir: -1 },
-  { kind: "flyer", look: "gull", c: 175, r: 18, range: 3, rise: 8, period: 150, offset: 70 },
-  { kind: "walker", look: "pigeon", c: 188, r: 19, range: 2 },
-  { kind: "flyer", look: "gull", c: 217, r: 13, range: 2, rise: 6, period: 160 }
+  { kind: "flyer", look: "gull", c: 64, r: 22, range: 2, rise: 8, period: 150, phase: SOONER.pond },
+  { kind: "walker", look: "pigeon", drawAs: "balloons", c: 80, r: 23, range: 2, phase: SOONER.pond },
+  { kind: "flyer", look: "gull", c: 98, r: 15, range: 2, rise: 6, period: 170, offset: 40, phase: SOONER.pond },
+  { kind: "walker", look: "pigeon", drawAs: "balloons", c: 112, r: 22, range: 2, phase: SOONER.pond },
+  { kind: "flyer", look: "gull", c: 119, r: 14, range: 3, rise: 8, period: 160, phase: SOONER.overDig },
+  { kind: "walker", look: "hotdog", c: 128, r: 22, range: 2, speed: 0.4, w: 18, h: 14, small: true, phase: SOONER.dig },
+  { kind: "walker", look: "pigeon", c: 160, r: 21, range: 2, phase: SOONER.dig },
+  { kind: "walker", look: "pigeon", drawAs: "balloons", c: 172, r: 21, range: 2, dir: -1, phase: SOONER.dig },
+  { kind: "flyer", look: "gull", c: 175, r: 18, range: 3, rise: 8, period: 150, offset: 70, phase: SOONER.dig },
+  { kind: "walker", look: "pigeon", c: 188, r: 19, range: 2, phase: SOONER.dig },
+  { kind: "flyer", look: "gull", c: 217, r: 13, range: 2, rise: 6, period: 160, phase: SOONER.dig }
 ];
 
 /**
