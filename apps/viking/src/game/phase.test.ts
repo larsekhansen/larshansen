@@ -15,7 +15,8 @@ describe("an enemy's phase (order 101)", () => {
   for (const def of [STORTINGET, SLOTTET]) {
     test(`at ${def.id}, every enemy with a phase of n is, step for step, where it is n steps on without one`, () => {
       const map = levelMap(def);
-      const defs = def.enemies as EnemyDef[];
+      // Each level's own phases (order 101's cuts) taken off first.
+      const defs = (def.enemies as EnemyDef[]).map((d) => ({ ...d, phase: undefined }));
       const n = 437;
       const plain = createEnemies(defs, map);
       const ahead = createEnemies(
@@ -39,7 +40,7 @@ describe("an enemy's phase (order 101)", () => {
 
   test("a phase of 0 is no phase", () => {
     const map = levelMap(STORTINGET);
-    const defs = STORTINGET.enemies as EnemyDef[];
+    const defs = (STORTINGET.enemies as EnemyDef[]).map((d) => ({ ...d, phase: undefined }));
     const a = createEnemies(defs, map);
     const b = createEnemies(
       defs.map((d) => ({ ...d, phase: 0 })),
