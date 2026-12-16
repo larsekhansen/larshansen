@@ -737,7 +737,7 @@ https://larshansen.dev/viking/?debug&told&level=stortinget&x=1360#stortinget
 2. Ekeberg: the tram up the trestle at 4 px
    a step (2.9 s, was 7.9). You get on as
    it is about to go.
-https://larshansen.dev/viking/?debug&told&level=ekeberg&x=200#ekeberg
+https://larshansen.dev/viking/?debug&told&level=ekeberg&x=240#ekeberg
 3. Slottet: over the pond and the second
    dig the banner marches on once you are
    on it (2.9 and 2.6 s, were 4.5 and 4.1).
@@ -746,7 +746,7 @@ https://larshansen.dev/viking/?debug&told&level=slottet&x=700#slottet
 https://larshansen.dev/viking/?debug&told&level=slottet&x=1600#slottet
 4. Bygdøy: the ferry comes while you wait
    at the quay (was 5.3 s at the quay).
-https://larshansen.dev/viking/?debug&told&level=bygdoy&x=100#bygdoy
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=160#bygdoy
 
 ## The page
 
@@ -946,7 +946,7 @@ viewpoint (46).
 - Sculptures in a park, none a real artwork? (51)
   https://larshansen.dev/viking/?debug&level=ekeberg&x=1408&y=104
 - Do the streaks read as wind coming? (40)
-  https://larshansen.dev/viking/?debug&level=ekeberg&x=992&y=100
+  https://larshansen.dev/viking/?debug&level=ekeberg&x=896&y=100
 
 **Gamle Oslo** (winter night)
 Look at: the plough parked under its snow, its number

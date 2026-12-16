@@ -13,7 +13,7 @@ On an archive of `eba0a45` (the item's own commit) against one of origin/main, r
 - The maze's runs: the same but for the line naming the output file; the ghosts' md5 the same (`work/proof-maze.diff`).
 - The viking suite: 988 pass, 0 fail (`work/proof-suite.log`). The classic body's proofs (`REACH=classic`, `levels.test.ts`): 32 pass,
   0 fail (`work/proof-classic.log`).
-- Order 51's walk, origin/main's build against eba0a45's: WALK.
+- Order 51's walk, origin/main's build against eba0a45's: 380 of 380 byte-identical (`work/proof.log`).
 - The first script at eba0a45 was 58,501 bytes gzipped, one over the bound; the next commit (`4fd86fb`, the phase written smaller)
   brings it back: FIRST at the branch's head.
 - `game/phase.test.ts`: at Stortinget and Slottet every enemy given a phase of 437 steps is where the same enemy is 437 steps on (place,
@@ -98,8 +98,8 @@ PICTURES
 
 ## For Lars
 
-The "Shorter rides (101)" section in `docs/games/handbook/for-lars.md` (Stortinget at x=1360, Ekeberg x=200, Slottet x=700 and
-x=1600, Bygdøy x=100). Only a person can say:
+The "Shorter rides (101)" section in `docs/games/handbook/for-lars.md` (Stortinget at x=1360, Ekeberg x=240, Slottet x=700 and
+x=1600, Bygdøy x=160). Only a person can say:
 - Does each ride now feel short, and still like its place? Is the local through Stortinget's tunnel at 6 px a step too fast to feel
   like a train?
 - Is anything after a ride now met at a worse moment than before (the gull over Slottet's dig is a compromise between the bodies)?
@@ -109,6 +109,8 @@ x=1600, Bygdøy x=100). Only a person can say:
 - Stortinget: revert `933a5ec`. Slottet: revert `6aba1e5`. Bygdøy: revert `544bd0a`. Ekeberg: revert `9a10adb`.
 - The kit's per-leg speeds for a path carrier: revert `c06e028` (after the levels that use it).
 - The phase itself: `eba0a45` and `4fd86fb` change nothing while every phase is 0; revert them last.
+- The four tests read with the phases (`aeb886a`): revert with the level they follow (Stortinget's quiet hold, Slottet's russ, Ekeberg's
+  gust and flyers); the census's own clock is right either way.
 
 ## Departures
 
@@ -119,6 +121,16 @@ x=1600, Bygdøy x=100). Only a person can say:
 - **Slottet's school banner coming** (3.7 s) and **Ekeberg's first gust** (4.2 s) are beats left as they were.
 - **The gull over Slottet's dig** is given 129, between the two bodies' exact phases (139 and 119): met 3.5 and 4 px off.
 - **A sloppy run that rides a local it was not waiting for** still goes on as another run (Stortinget).
+- **Four tests read with the phases (lead, `aeb886a`):** the suite had run only on the proof (every phase 0). With the levels' phases
+  it failed four, each a test's moment and not the game: the census drew Ekeberg's wasp and crow at clock steps their phase moved
+  onto one frame twice (it now draws a look on its own clock, without the phase); Ekeberg's first gust is warning at step 0, so the
+  tell test waits for its warning's first step; Stortinget's quiet count (order 66) finds the tunnel, 97 to 108, quiet, because the
+  locals cross it at 6 px a step and are not there at the count's few moments: held at 12 (was 8), passed in 80 steps on the local;
+  Slottet's russ no longer fill more than 8 pixels of any view of the warning walk, so their name is taken out, as that test asks.
+- **Three links moved (lead):** order 101's Ekeberg and Bygdøy links stood him by an enemy that knocked him off (x=200 by the magpie,
+  to 244; x=100 by the pigeon, to 56; a heart each), and order 40's gust link (x=992) now stands him in the first gust as it blows,
+  which is warning from step 0 in its phase: 227 of 230 came up as named. Now x=240 (by the tram's street stop), x=160 (between the
+  pigeon and the ferry) and x=896 (just before the gust, facing it); each stood 720 steps without moving or a heart lost.
 - **The perfect route's meetings are not proof enough:** the sloppy player found what they missed (in `lessons.md`).
 - **Process:** the builder ran the proof chain and a sloppy run at once (two heavy jobs), and was stopped near 350,000 tokens before
   the measures chain started; the lead committed Stortinget, the docs and the tools, and ran the measures.

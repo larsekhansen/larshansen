@@ -29,6 +29,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A proof with the new knob at 0 is not the suite with it set** (order 101): the suite ran 988 to 0 on the commit that added the
+  phase, every phase 0, and not again until the lead's measures, where the levels' real phases broke four tests: a census drawing a
+  flyer at clock steps its phase moved onto one frame twice, a gust already warning at step 0, the quiet count's few moments missing
+  the quicker trains, and a name the warning walk no longer needed. All four were the tests' moments, not the game, and took half an
+  hour to read; on a builder's last tokens they would have held the merge. Run the viking suite after each level's commit, not only
+  on the proof.
 - **The first script's last 51 bytes** (order 101): the kit's per-leg speeds cost 250 gzipped bytes in the first script, every
   carrier going through them. Behind a hook on the path (`Path.own`) with the arithmetic in a file of its own in feel's chunk
   (`pixelkit/legs.ts`), and an enemy's phase written without a new export, the cost was 45. A new kit feature that only lazy levels
