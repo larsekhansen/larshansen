@@ -217,8 +217,9 @@ function paint(b: Brush, kind: BetweenKind, w: number, h: number, f: number, sno
       b.fill(cx - 4, 6, f + 6, f + 6, "#5d5549");
       for (let u = f + 2; u < top - 2; u++) {
         const k = (u - f) / h;
-        b.dot(Math.round(cx - (cx - 0.5) * (1 - k)), u, "#7b7f84");
-        b.dot(Math.round(cx + (w - 1 - cx) * (1 - k)), u, "#7b7f84");
+        // The stays in a warm pale rope, off his grey (the steel grey they were stood 6 from it at Rådhuset).
+        b.dot(Math.round(cx - (cx - 0.5) * (1 - k)), u, "#b3a88f");
+        b.dot(Math.round(cx + (w - 1 - cx) * (1 - k)), u, "#b3a88f");
       }
       b.fill(cx + 1, 3, top - 2, top - 2, "#8a5b52");
       b.fill(0, w, 1, f, "#3a4552");
