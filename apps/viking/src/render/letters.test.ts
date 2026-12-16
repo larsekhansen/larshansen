@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { SCENE_WORDS } from "@larshansen/pixelkit/i18n";
 import { strings } from "../game/i18n";
@@ -197,6 +197,19 @@ describe("every word the game draws has its letters (order 91)", () => {
     gather({ nb: [...LINE.map((l) => l.name), ENCORE_STOP.name, "T-banen"] }, "the stations", found, false, seen);
     // The page's own: a door's and a bench's hint ("↑  Go in"), the shield's ("↓  Shield"), the clock, the best times, the counts.
     gather({ nb: ["↑  ↓  ", formatTime(0), formatTime(3599999), formatTime(1234567), "3/12 ×3 99"] }, "the page's own", found, false, seen);
+    // Since order 102 (ADR 0084) the page's labels too: the site's name and its links, as `index.html` has them (the map's two controls'
+    // words are the map's and the pad's, found above), and the mound's bar inside the page: its way out, each level's name and number,
+    // the clock, the best time and the curses, in both languages.
+    const html = readFileSync(join(SRC, "../index.html"), "utf8");
+    const bar = [/<h1 class="me">([^<]*)</.exec(html)![1], ...[...html.matchAll(/data-door="[^"]*">([^<]*)</g)].map((m) => m[1])];
+    expect(bar.length).toBe(5);
+    gather({ nb: bar }, "the bar's name and links", found, false, seen);
+    const { strings: mazeWords } = await import("@larshansen/maze/i18n");
+    const { LEVELS } = await import("@larshansen/maze/levels");
+    for (const lang of ["nb", "en"] as const) {
+      const t = mazeWords(lang);
+      gather({ nb: [t.back, t.deaths(99), t.best(formatTime(1234567)), ...LEVELS.map((l, i) => `${l.name} ${i + 1} / ${LEVELS.length}`)] }, `the mound's bar (${lang})`, found, false, seen);
+    }
     const missing = [...found].filter(([ch]) => !writes(ch)).map(([ch, where]) => `${JSON.stringify(ch)} U+${ch.codePointAt(0)!.toString(16)} in ${where}`);
     console.log(`Characters the game draws: ${found.size}, the face has ${CHARS.length}`);
     expect(found.size).toBeGreaterThan(80);

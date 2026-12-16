@@ -779,15 +779,11 @@ let typeSet = false;
 function typed(m: typeof import("./render/feel") | null) {
   if (typeSet) return;
   typeSet = true;
-  if (m?.letter(SYSTEM_TYPE)) letterPage(m);
+  // The page's own words are put in the letters with them (`letterPage` in `render/lettering.ts`).
+  m?.letter(SYSTEM_TYPE);
   document.documentElement.classList.add("typed");
 }
 if (SYSTEM_TYPE) typed(null);
-/** The page's own words in the letters: the bar's numbers, the cards' titles and their buttons (order 91). */
-function letterPage(m: typeof import("./render/feel")) {
-  for (const el of [clockEl, bestEl, livesN, coinN, goldN]) m.letterEl(el, "count");
-  m.letterCard(finishEl);
-}
 void loadFeel().catch(fell);
 /** The touch pad (`render/pad.ts`, order 21): fetched on a touch screen only, with the first scene. */
 let padMod: typeof import("./render/pad") | null = null;

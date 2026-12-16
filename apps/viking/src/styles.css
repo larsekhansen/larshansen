@@ -1795,3 +1795,29 @@ svg.lt {
   vertical-align: middle;
   overflow: visible;
 }
+
+/*
+ * Order 102 (ADR 0084): the short labels ADR 0073 point 8 had left in the system font, in the game's own letters too (`letterPage` in
+ * `render/lettering.ts`): the map's two controls, the site's name and its links, the mound's bar. Upright on a touch screen the four
+ * links at the letters' least size (capitals 11.67 px) are 308 px of words at a ratio of 3: with the system font's padding and its
+ * 56 px least width they took a second row at 390 px, so their plates are drawn 2 px wider than their targets, which keep 3 px either
+ * side of the words, 44 px at the least and 8 px apart (`render/barmodel.ts` reads these). In the mound's bar the letters' box (two rows
+ * over a capital, two under its foot) is not let make its lines taller than the system font's were. To undo, take this section out.
+ */
+@media (max-width: 1023px), (max-height: 599px) {
+  body.touch .apps a[data-lt] {
+    min-width: 44px;
+    padding: 0 3px;
+  }
+
+  body.touch .apps a[data-lt]::before {
+    left: -2px;
+    right: -2px;
+  }
+}
+
+/* The clock's letters (22 px from the top of an accent to the foot of a descender, at a ratio of 1, 2 or 3) take the 16.67 px line the
+   system font's 14 px took, so the bar is as tall as it was; the rest are shorter. */
+.mazehud svg.lt {
+  margin: -2.667px 0;
+}

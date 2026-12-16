@@ -7,11 +7,16 @@ import { formatTime, newPlay } from "../game/play";
 import { fresh, type Progress } from "../game/progress";
 import { barModel, lengthOf, parseRules } from "../render/barmodel";
 import { PAD_WORDS, padLayout, type Insets, type Rect } from "../render/pad";
+import { pageCellOf } from "../render/lettering";
+import { width } from "../render/letters";
 import { widest } from "../render/widest";
 import { ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER } from "./index";
 import { ENCORE_COL, LINE_Y, kartDef, stationX } from "./kart";
 import { KART_WORDS, kartArt, stationBoards } from "./kartArt";
 import { MIN_WIDTH } from "../view";
+
+/** The page's own words in the game's own letters (orders 91 and 102), or with `TYPE=system` in the system font (`?type=system`). */
+const LETTERS = (process.env.TYPE ?? "letters") !== "system";
 
 // Order 41: on the line map the boards under the stations ran into each other where stations stand three tiles apart (Stortinget,
 // Ekeberg, Gamle Oslo; Akershus and Rådhuset four), with best times on them and on a phone without (the look-first table,
@@ -272,7 +277,9 @@ describe("on its side the map's Feel and Walk controls keep clear of the boards 
   const SIDE = "(orientation: landscape)";
   const font = Number(/(\d+)px/.exec(decl(null, ".feel", "font"))![1]);
   const [padX, edge, least, tall] = [lengthOf(decl(null, ".feel", "padding").split(" ")[1]), lengthOf(decl(null, ".feel", "border").split(" ")[0]), lengthOf(decl(null, ".feel", "min-width")), lengthOf(decl(null, ".feel", "min-height"))];
-  const wide = (words: readonly string[]) => Math.max(least, ...words.map((t) => widest(t, font) + 2 * padX + 2 * edge));
+  // Each in the game's own letters since order 102 (at a ratio of 3, as below), or with `TYPE=system` in the system font as before.
+  const wordsW = (t: string) => (LETTERS ? (width(t) * pageCellOf("button", 3)) / 3 : widest(t, font));
+  const wide = (words: readonly string[]) => Math.max(least, ...words.map((t) => wordsW(t) + 2 * padX + 2 * edge));
   const timed = (ids: string[]): Progress => ({ ...fresh(), cleared: ids, best: Object.fromEntries(ids.map((id) => [id, 754_567])) });
   const PROGRESS: [string, Progress][] = [
     ["nothing cleared", fresh()],
