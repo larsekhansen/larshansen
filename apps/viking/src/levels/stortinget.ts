@@ -1,6 +1,7 @@
 import { box } from "@larshansen/pixelkit/backdrop";
-import { carrierAt, carrierShown, pathPeriod, stopAt, untilStop, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
+import { carrierAt, carrierShown, pathPeriod, pathSteps, stopAt, untilStop, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
+import { byLegs } from "@larshansen/pixelkit/legs";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
 import { kept, keptStrips, seen, stamp } from "@larshansen/pixelkit/kept";
 import { R, ctx, layerOrigin, layerX, light, mix, view, wdisc } from "@larshansen/pixelkit/paint";
@@ -173,6 +174,15 @@ const CAR = 8 * TILE;
 const MOUTH = { local: 60 * TILE, cavern: 176 * TILE, far: COLS * TILE };
 /** Where the local dips down to the depot, under the cavern's floor. */
 const DIP = 202 * TILE;
+/**
+ * (Orders 100 and 101.) The local's run through the tunnel at speed: from where its back is in the tunnel, so whatever he does on platform 1
+ * the local leaving it is where it was, to six pixels before the car's back passes the beam's face (129 tiles), so the beam sweeps him off
+ * at the old speed. 432 px (24 times 18), so the run saves a whole number of steps (240 at 1.8 against 72 at 6: 168) and all after it is
+ * where it was, 168 steps sooner.
+ */
+const TUNNEL_END = 87 * TILE + 666;
+const TUNNEL_START = TUNNEL_END - 432;
+const TUNNEL_SPEED = 6;
 /** Steps a train stands at a platform. */
 const STAND = 150;
 /** The local: out from under the escalators, standing at platform 1, through the tunnel, standing at the end of platform 2, into the cavern and down to the depot. */
@@ -181,18 +191,36 @@ const LOCAL_LINE: Path = {
   points: [
     { x: 44 * TILE, y: ROOF },
     { x: 87 * TILE, y: ROOF },
+    { x: TUNNEL_START, y: ROOF },
+    { x: TUNNEL_END, y: ROOF },
     { x: 166 * TILE, y: ROOF },
     { x: DIP, y: ROOF },
     { x: 214 * TILE, y: ROOF + 64 }
   ],
   w: CAR,
   speed: 1.8,
+  // (Orders 100 and 101.) Through the tunnel to past the beam at speed, so the ride is a ride and not a wait.
+  own: byLegs([undefined, undefined, TUNNEL_SPEED]),
   wait: 23,
+  stops: [
+    { at: 1, steps: STAND },
+    { at: 4, steps: STAND }
+  ]
+};
+/**
+ * (Order 101.) The local's round as it was before its run through the tunnel was quickened, 1,840 steps: kept, by a longer time away
+ * at the depot, so every local comes to platform 1 when it did, and every one comes out of the tunnel the same steps sooner.
+ */
+const ROUND = pathPeriod({
+  ...LOCAL_LINE,
+  points: LOCAL_LINE.points.filter((q) => q.x !== TUNNEL_START && q.x !== TUNNEL_END),
+  own: undefined,
   stops: [
     { at: 1, steps: STAND },
     { at: 2, steps: STAND }
   ]
-};
+});
+LOCAL_LINE.wait = ROUND - pathSteps(LOCAL_LINE);
 /** Five locals on the line, evenly spaced (and set three seconds into their round): never much more than five seconds to wait, even for one he can still get onto. */
 export const LOCALS: Path[] = [0, 1, 2, 3, 4].map((i) => ({ ...LOCAL_LINE, offset: Math.round((i * pathPeriod(LOCAL_LINE)) / 5) + 180 }));
 /** The express: down out of its own tunnel high in the cavern's wall, past the local, standing at platform 3, and on past the end. */
@@ -235,6 +263,11 @@ export const HAZARDS: Hazard[] = [
  * rat on platform 1 while he waits; rats that leap out of the track; a commuter's bicycle, umbrellas tumbling on
  * the walkway, a pigeon over it; a rat on platform 3.
  */
+/**
+ * (Order 101.) How many steps sooner he comes to all after the tunnel (the locals at platform 2 and the expresses after them too): the
+ * phase it is given, so he meets it as he did.
+ */
+const SOONER = Math.round((TUNNEL_END - TUNNEL_START) / 1.8 - (TUNNEL_END - TUNNEL_START) / TUNNEL_SPEED);
 export const ENEMIES: EnemyDef[] = [
   { kind: "walker", look: "pigeon", c: 12, r: H - 1, range: 2 },
   { kind: "flyer", look: "pigeonfly", c: 26, r: 3, range: 3, rise: 6, period: 170 },
@@ -244,11 +277,11 @@ export const ENEMIES: EnemyDef[] = [
   { kind: "walker", look: "rat", c: 92, r: P - 1, range: 2 },
   // A commuter's bicycle where the e-scooter was (order 47: scooters are ridden above, not below), riding itself: drawn as the
   // bicycle, its box, speed and behaviour the scooter's, which the rules and run files name.
-  { kind: "walker", look: "scooter", drawAs: "bicycle", c: 139, r: P - 1, range: 2, w: 14, h: 12 },
-  { kind: "spiky", look: "umbrella", c: 145, r: P - 1, range: 1, w: 12, h: 9, speed: 0.25, small: true },
-  { kind: "jumper", look: "trackrat", c: 155, r: P, rise: 36, period: 180, offset: 90 },
-  { kind: "walker", look: "rat", c: 244, r: U - 1, range: 1 },
-  { kind: "jumper", look: "trackrat", c: 259, r: P, rise: 28, period: 190, offset: 40 }
+  { kind: "walker", look: "scooter", drawAs: "bicycle", c: 139, r: P - 1, range: 2, w: 14, h: 12, phase: SOONER },
+  { kind: "spiky", look: "umbrella", c: 145, r: P - 1, range: 1, w: 12, h: 9, speed: 0.25, small: true, phase: SOONER },
+  { kind: "jumper", look: "trackrat", c: 155, r: P, rise: 36, period: 180, offset: 90, phase: SOONER },
+  { kind: "walker", look: "rat", c: 244, r: U - 1, range: 1, phase: SOONER },
+  { kind: "jumper", look: "trackrat", c: 259, r: P, rise: 28, period: 190, offset: 40, phase: SOONER }
 ];
 
 /**
