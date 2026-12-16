@@ -1,6 +1,7 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
-import { carrierShown, pathPeriod, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
+import { carrierShown, pathPeriod, pathSteps, stopAt, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
+import { byLegs } from "@larshansen/pixelkit/legs";
 import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { FACADE, GLASS, INK, LAMP, METAL, PAINT, PALETTE, PLANTS, ROOF, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
@@ -139,6 +140,8 @@ export const MAP = b.rows_();
 export const ROOF0 = G0 * TILE - 26;
 export const ROOF1 = G1 * TILE - 26;
 const TRAM_W = 4 * TILE;
+/** (Order 100.) The tram's speed from its street stop to the top of the trestle. */
+const TRESTLE_SPEED = 4;
 /** Along the street to its stop, up the trestle, standing at the top over its slot, and down into the hill. */
 const TRAM_LINE: Path = {
   kind: "path",
@@ -152,6 +155,8 @@ const TRAM_LINE: Path = {
   ],
   w: TRAM_W,
   speed: 1.5,
+  // (Order 100.) Away from the street stop and up the trestle at speed: a ride of two seconds, not a wait of eight.
+  own: byLegs([undefined, TRESTLE_SPEED, TRESTLE_SPEED]),
   wait: 0,
   stops: [
     { at: 1, steps: 150 },
@@ -160,7 +165,15 @@ const TRAM_LINE: Path = {
 };
 /** Three trams on the line, evenly spaced: never much more than three seconds to wait. */
 const TRAMS_N = 3;
-TRAM_LINE.wait = TRAMS_N - (pathPeriod(TRAM_LINE) % TRAMS_N);
+/** (Order 101.) The line as it was before order 100 quickened it: every leg at the tram's speed, its round a whole number of thirds. */
+const SLOW: Path = { ...TRAM_LINE, own: undefined };
+SLOW.wait = TRAMS_N - (pathPeriod(SLOW) % TRAMS_N);
+/**
+ * (Order 101.) The round kept as it was, by a longer time away in the hill, so every tram stands in the street when it did and comes to
+ * the top sooner by the same steps; what he meets after the top (the gusts, the enemies past the trestle) is given that phase.
+ */
+TRAM_LINE.wait = pathPeriod(SLOW) - pathSteps(TRAM_LINE);
+export const TRESTLE_SOONER = stopAt(SLOW, 1).from - stopAt(TRAM_LINE, 1).from;
 export const TRAMS: Path[] = Array.from({ length: TRAMS_N }, (_, i) => ({ ...TRAM_LINE, offset: (i * pathPeriod(TRAM_LINE)) / TRAMS_N }));
 const CARRIERS: CarrierDef[] = TRAMS;
 
@@ -169,33 +182,40 @@ const CARRIERS: CarrierDef[] = TRAMS;
 const BEAT = { rest: 180, warn: 60, live: 90 };
 /** Over flat ground first, then the pond, a hollow, the quarry, the top of the bank, the end of the deck. All blow back towards the city's side, against him. */
 export const GUSTS: Zone[] = [
-  { x: 58 * TILE, y: 4 * TILE, w: 10 * TILE, h: (G1 - 4) * TILE, push: { x: -0.45, y: 0 }, beat: BEAT },
+  { x: 58 * TILE, y: 4 * TILE, w: 10 * TILE, h: (G1 - 4) * TILE, push: { x: -0.45, y: 0 }, beat: { ...BEAT } },
   { x: 88 * TILE, y: 3 * TILE, w: 4 * TILE, h: (G1 + 2 - 3) * TILE, push: { x: -0.35, y: 0 }, beat: { ...BEAT, offset: 70 } },
   { x: 97 * TILE, y: 3 * TILE, w: 8 * TILE, h: (G1 + 2 - 3) * TILE, push: { x: -0.35, y: 0 }, beat: { ...BEAT, offset: 150 } },
   { x: 142 * TILE, y: 4 * TILE, w: 16 * TILE, h: 14 * TILE, push: { x: -0.3, y: 0 }, beat: { rest: 260, warn: 60, live: 90 } },
   { x: 192 * TILE, y: 0, w: 9 * TILE, h: T * TILE, push: { x: -0.4, y: 0 }, beat: { ...BEAT, offset: 40 } },
   { x: 234 * TILE, y: 0, w: 12 * TILE, h: T * TILE, push: { x: -0.4, y: 0 }, beat: { ...BEAT, offset: 120 } }
 ];
+// (Order 101.) Every gust is past the top of the trestle: each blows in the phase he met it in before the tram was quickened.
+for (const g of GUSTS) g.beat!.offset = (g.beat!.offset ?? 0) + TRESTLE_SOONER;
 
 /**
  * A magpie alone in the street first; wasps under the trestle; nothing in the first gust, where the
  * wind is the lesson; squirrels on the sculptures throwing cones, crows over the pond and the deck, a
  * magpie in the last hollow, hedgehogs before the quarry and on the bank, magpies on the bank and the deck.
  */
+/**
+ * (Order 101.) The steps sooner he comes over each wasp under the trestle on the quicker tram, on the perfect route: each is given them,
+ * so it is where it was when he comes over it (he is over it for less time).
+ */
+const UNDER_SOONER = [76, 140];
 export const ENEMIES: EnemyDef[] = [
   { kind: "walker", look: "magpie", c: 10, r: G0 - 1, range: 2 },
-  { kind: "flyer", look: "wasp", c: 28, r: G0 - 3, range: 3, rise: 6, period: 150 },
-  { kind: "flyer", look: "wasp", c: 38, r: G0 - 4, range: 2, rise: 8, period: 140, offset: 40 },
-  { kind: "spiky", look: "hedgehog", c: 137, r: G1 - 1, range: 0, speed: 0 },
-  { kind: "thrower", look: "squirrel", c: 97, r: G1 - 1, period: 200 },
-  { kind: "flyer", look: "crow", c: 100, r: 9, range: 3, rise: 8, period: 170 },
-  { kind: "walker", look: "magpie", c: 116, r: G1 + 1, range: 1, small: true },
-  { kind: "thrower", look: "squirrel", c: 107, r: 9, period: 210, offset: 80 },
-  { kind: "walker", look: "magpie", c: 168, r: 11, range: 2 },
-  { kind: "spiky", look: "hedgehog", c: 178, r: 12, range: 0, speed: 0 },
-  { kind: "flyer", look: "crow", c: 196, r: 4, range: 2, rise: 6, period: 160 },
-  { kind: "walker", look: "magpie", c: 230, r: T - 1, range: 3 },
-  { kind: "flyer", look: "crow", c: 243, r: 5, range: 2, rise: 6, period: 180, offset: 60 }
+  { kind: "flyer", look: "wasp", c: 28, r: G0 - 3, range: 3, rise: 6, period: 150, phase: UNDER_SOONER[0] },
+  { kind: "flyer", look: "wasp", c: 38, r: G0 - 4, range: 2, rise: 8, period: 140, offset: 40, phase: UNDER_SOONER[1] },
+  { kind: "spiky", look: "hedgehog", c: 137, r: G1 - 1, range: 0, speed: 0, phase: TRESTLE_SOONER },
+  { kind: "thrower", look: "squirrel", c: 97, r: G1 - 1, period: 200, phase: TRESTLE_SOONER },
+  { kind: "flyer", look: "crow", c: 100, r: 9, range: 3, rise: 8, period: 170, phase: TRESTLE_SOONER },
+  { kind: "walker", look: "magpie", c: 116, r: G1 + 1, range: 1, small: true, phase: TRESTLE_SOONER },
+  { kind: "thrower", look: "squirrel", c: 107, r: 9, period: 210, offset: 80, phase: TRESTLE_SOONER },
+  { kind: "walker", look: "magpie", c: 168, r: 11, range: 2, phase: TRESTLE_SOONER },
+  { kind: "spiky", look: "hedgehog", c: 178, r: 12, range: 0, speed: 0, phase: TRESTLE_SOONER },
+  { kind: "flyer", look: "crow", c: 196, r: 4, range: 2, rise: 6, period: 160, phase: TRESTLE_SOONER },
+  { kind: "walker", look: "magpie", c: 230, r: T - 1, range: 3, phase: TRESTLE_SOONER },
+  { kind: "flyer", look: "crow", c: 243, r: 5, range: 2, rise: 6, period: 180, offset: 60, phase: TRESTLE_SOONER }
 ];
 
 export const EKEBERG_RULES = { COLS, ROWS, CARRIERS };
