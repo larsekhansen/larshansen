@@ -35,8 +35,8 @@ plainest ground of any level. `behind.ts` counted Nordmarka's near-black night a
    - *The sand band*: ripples the wind laid, a short ridge lit along its top over its shade, every eight pixels.
    - *The props' wood*: not reached (see `o105/after.md`).
 2. **Ekeberg's woods** (`levels/ekeberg.ts`, `midOaks`, `quarry`). Each oak on the evening hillside at depth 0.2 is a crown of clumps
-   (`alive/crown.ts`) in a five-tone ramp round the oak's green a third of the way to the ridge (`OAK`), drawn once and copied (15 crowns
-   by radius and seed); a farther row between them, hazier (`OAK_BACK`), closes the gaps into a wood and is dropped on the quality
+   (`alive/crown.ts`) in a five-tone ramp round the oak's green a third of the way to the ridge (`OAK`), drawn once and copied (27 crowns
+   by radius and seed, both rows); a farther row between them, hazier (`OAK_BACK`), closes the gaps into a wood and is dropped on the quality
    ladder's first rung down. The quarry's birch is a crown in the kit's birch leaves' ramp. Fewer draws than the rows they replace.
 3. **Korketrekkeren's snow** (`levels/korketrekkeren.ts`, `bodyAt`). Under each ledge of the run, one copy of a strip a ledge wide
    (`SEG`) and 260 tall, one of `BODY_PERIOD` (96) along the run: wind-packed layers (a crust lit along its top over a line of shade,
