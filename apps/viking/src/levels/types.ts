@@ -378,6 +378,11 @@ export interface LevelDef {
   /** A line of `bossWords` spoken in a character's own voice, as a talk panel instead of a bubble (order 47, ADR 0057). */
   talk?: Talk;
   /**
+   * Who says which lines of `bossWords` in his own voice, by their event's name (order 107, ADR 0089): those lines come with his talk
+   * blips (`render/feel.ts`). A line not named is the narrator's (a hint, what a boss is doing), with none.
+   */
+  spoken?: { who: "hero" | "raven" | "loki" | "troll" | "plough" | "serpent"; keys: readonly string[] };
+  /**
    * The boss's arena (order 83, ADR 0065): while he is in it and the boss is awake, the camera frames it (`alive/arena.ts`). World x:
    * its two ends, and where he is in it from (where he wakes the boss, or a little before).
    */

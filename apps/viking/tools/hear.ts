@@ -60,8 +60,9 @@ const TUNE = await import(`${HERE}/../src/game/tune.ts`);
 /** Every name of the kit's `SfxName`, read from its source, so a new one is in the table without being added here. */
 export const SFX_NAMES: string[] = [...readFileSync(`${KIT}/sfx.ts`, "utf8").match(/export type SfxName =([^;]*);/)![1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
 
-export type Family = "he does" | "done to him" | "world" | "stings" | "tune";
-export const FAMILIES: Family[] = ["he does", "done to him", "world", "stings", "tune"];
+export type Family = "he does" | "done to him" | "world" | "stings" | "voices" | "tune";
+/** Since order 107 the voices (his, the talk blips, the interface's) are a family of their own: a sheet, and a middle, of their own. */
+export const FAMILIES: Family[] = ["he does", "done to him", "world", "stings", "voices", "tune"];
 
 export interface Sound {
   id: string;
@@ -146,7 +147,24 @@ const VOICE_ROWS: Record<string, [Family, string, string]> = {
   stab: ["stings", "Loki poses (`react`)", "each pose"],
   snap: ["stings", "the jaws come up, Loki's bite (`react`)", "each bite"],
   piece: ["stings", "a piece of Loki's glamour knocked off (`react`)", "three a fight"],
-  houselights: ["stings", "the encore's stage going plain, 10 steps after he is beaten (`react`, later)", "once"]
+  houselights: ["stings", "the encore's stage going plain, 10 steps after he is beaten (`react`, later)", "once"],
+  // Order 107 (ADR 0089): his voice in takes played in turn, the talk blips, the interface.
+  ...Object.fromEntries(
+    ([
+      ["effort", "his breath of effort: a jump still held and rising 10 steps after it left the ground, or a dash; at most once in 240 steps (`react`)", "at most once in four seconds"],
+      ["grunt", "his grunt when he is hurt, not when it costs a life (`react`, with `hurt`)", "each heart lost"],
+      ["oof", "his lower grunt landing from more than five tiles (`react`, with `thud`)", "each such landing"],
+      ["sigh", "his sigh on a lost life, the last too, under `lifeLost`'s notes (`react`)", "each life lost"],
+      ["blipHero", "his talk blips (no line of his own in play yet)", "never yet"],
+      ["blipRaven", "the raven's talk blips (the mound's raven is the maze's: not yet)", "never yet"],
+      ["blipLoki", "Loki's talk blips while a line he says comes: one every 6 or 8 steps, one a 8 letters, 3 to 7 (`react`, the encore's `spoken`)", "3 to 7 a line, five lines an encore"],
+      ["blipTroll", "the troll's talk blips (its lines are the narrator's: none yet)", "never yet"],
+      ["blipPlough", "the plough's talk blips (its lines are the narrator's: none yet)", "never yet"],
+      ["blipSerpent", "the serpent's talk blips (its lines are the narrator's: none yet)", "never yet"]
+    ] as const).flatMap(([name, where, repeat]) => [1, 2, 3].map((k) => [`${name}${k}`, ["voices", where, repeat] as [Family, string, string]]))
+  ),
+  press: ["voices", "a button pressed: a card's, the map's Feel, Walk and Help, the pause, the sound switch; the pause by its keys or the gamepad (`interfaceSounds`)", "each press"],
+  move: ["voices", "keys or the gamepad moving between a card's buttons (`interfaceSounds`)", "each move"]
 };
 
 /**
@@ -694,15 +712,15 @@ export function wav(x: Float32Array): Uint8Array {
  */
 export const TOUR = [
   // The line map, into Langkaia: his steps, a jump, the door, his helmet landing.
-  "kit step", "kit jump", "kit door", "kit land",
+  "page press", "page move", "kit step", "kit jump", "page effort1", "page effort2", "page effort3", "kit door", "kit land",
   // Langkaia.
-  "kit coin 0", "kit coin 7", "page land", "page stomp", "page unglam", "kit bench", "page heart", "kit flag", "page tick", "page hurt", "page splash", "page thud", "page arrive", "page leave", "kit life", "kit pickup 0", "kit hurra", "kit clear",
+  "kit coin 0", "kit coin 7", "page land", "page stomp", "page unglam", "kit bench", "page heart", "kit flag", "page tick", "page hurt", "page grunt1", "page grunt2", "page grunt3", "page splash", "page thud", "page oof1", "page oof2", "page oof3", "page arrive", "page leave", "kit life", "kit pickup 0", "kit hurra", "kit clear",
   // Back on the map: the stone in its slot, the next station open.
   "page stone", "page open",
   // Akershus, Rådhuset, Slottet, Holmenkollen, Akerselva.
   "kit cannon", "kit bell 0", "kit bell 4", "page rattle", "page crumble", "kit stomp", "page throw", "page neon", "page pole", "kit dash",
   // Nordmarka's troll, Stortinget, Game over.
-  "page pit", "page headliner", "kit gate", "page growl", "page bossHit", "kit fanfare", "page lifeLost", "kit over",
+  "page pit", "page headliner", "kit gate", "page growl", "page bossHit", "kit fanfare", "page lifeLost", "page sigh1", "page sigh2", "kit over",
   // Ekeberg's sheep, Gamle Oslo's plough, line 1 lifted, line 2 open.
   "kit bleat", "page rev", "page dud", "page lifted", "page rise", "kit pickup 9",
   // Line 2: Bygdøy's shield, Vigelandsparken's statues, Østensjøvannet's swans and pads, Gamlebyen's serpent.
@@ -710,7 +728,9 @@ export const TOUR = [
   // The mound, and what it gives.
   "kit curse", "kit hiss", "kit stone", "kit teleport", "page feather", "kit gold",
   // The encore's stings.
-  "page stab", "page snap", "page piece", "page houselights"
+  "page blipLoki1", "page blipLoki2", "page stab", "page snap", "page piece", "page houselights",
+  // The blips of those with no line of their own in play yet (order 107).
+  "page blipHero1", "page blipHero2", "page blipRaven1", "page blipRaven2", "page blipTroll1", "page blipTroll2", "page blipPlough1", "page blipPlough2", "page blipSerpent1", "page blipSerpent2"
 ];
 
 /** Writes each sound and each state of the tune as a WAV, `tour.wav` and `tour.txt` (what plays when). */

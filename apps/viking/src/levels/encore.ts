@@ -826,6 +826,8 @@ export const ENCORE: LevelDef = {
   },
   // His lines in his own voice, with his face and the hero's beside them (order 47, ADR 0057); the hints stay in the bubble.
   talk: lokiTalk(),
+  // The lines he says (not the shouts, which his band plays as his tune's), with his talk blips (order 107, ADR 0089).
+  spoken: { who: "loki", keys: ["wake", "piece1", "piece2", "piece3", "beaten"] },
   // His tune (order 34, ADR 0055): `game/tune.ts`.
   music: MUSIC,
   // The ending card's line (order 29): no runes to count here.
