@@ -1,0 +1,95 @@
+# Order 105: after
+
+The branch `turned` (code final at `61fc3c6`; docs after it). Scratch: `~/.cache/claude-scratch-larshansen/o105/` (`O` below). The
+measures chain is `O/bin/measures105.sh` (order 104's, each step checking its input first), its log `O/work/measures.log`; the
+materials' pictures follow it (`O/bin/matshots.sh`, waiting for the chain's `MEASURESDONE`).
+
+## 1. The items
+
+1. **The materials that could not turn (#303 item 1, #369): partly.** Brick, marble, stone's light, the water's shade and the sand band
+   have value steps by their own logic (ADR 0087, `held`); the props' wood was not reached (its planks are drawn by each prop's own
+   painter in `alive/props.ts`, not by one piece; it is the least seen of the six). The levels' own stone with no lighter tone of its own
+   has no room for a catch of light. Table in section 2.
+2. **Ekeberg's trees (#303 item 3): done.** The evening oaks at depth 0.2 are crowns of lit clumps in a softened five-tone ramp with a
+   hazier farther row between them (dropped below the quality ladder's top rung); the quarry's birch is a crown. Drawn once and copied.
+   Desktop, before and after: the hillside reads as a wood, not a row of blobs (`O/shots/before-desk/ekeberg.png`, `after-desk/`).
+3. **Korketrekkeren's snow (#371 item 1): done.** One cached strip a ledge of the run (96 along it): layers, clods into the dusk's blue,
+   a stone's hump, a drift's edge, an old ski track, a spruce twig. 54 % to 14 % plain, 60 % to 23 % at a glance (section 3).
+4. **The loud-view measure (#371 item 4): done.** `behind.ts` counts a colour under a value of 0.25 as unsaturated and prints both.
+5. **Rounder clods (#371 item 2): looked, left.** In the pictures on their side at 390 px tall (Ekeberg, Gamlebyen, Nordmarka;
+   `O/shots/before-side/`) the deep earth reads as soil with a fine grain; no clod reads as a block, and Nordmarka's is under its night.
+
+## 2. The materials
+
+What each got (`bun tools/glance/ramps.ts --md`, before and after in `O/work/ramps-{before,after}.md`; walls of tiles before | after at
+4x, the same pieces the page copies, `apps/viking/tools/review/o105/swatch.ts`: `O/crops/swatch-*.png`, all in `swatch-all.png`):
+
+| Material | Seen | What it got | Where the ratchet stopped it |
+|---|---|---|---|
+| Stone's light | dressed blocks in 9 levels | a fifth tone 5 L* over the light (chroma x0.8, held) where a block's lit top meets its lit side; one block in eight whose face is its light gets a lit top in it | Held within the material's own tones: only the quay's granite (its kerb is lighter) has room; Slottet's, Gamlebyen's, Bjørvika's, Vigelandsparken's and Ekeberg's own stone have no lighter tone and keep four. Its hue still cannot turn (a coin's copper, his skin) |
+| Brick | Rådhuset's walls | a lit tone (#a25f50-ish: 6 L* over the face, chroma x0.8, held): each brick's top lit, its right end in shade over the mortar's dark line; one brick in twenty lighter | Its hue cannot turn (an enemy's red, a coin's copper); the lit tone is no nearer any role than the wall's kerb |
+| The water's shade | every level's lane water | a darker band under the lit top, broken by flecks | Its shade cannot turn (his blue): value only, existing tones |
+| The sand band | Bygdøy's beach | ripples every eight pixels, lit along their tops, shaded under | Existing tones only |
+| Marble | Langkaia's Opera | slabs bevelled (lit top and left, shaded foot and right), the vein soft | Its shade cannot turn cool (an enemy's mint); existing tones only |
+| The props' wood | props in 5 levels | not reached | |
+
+The colour tests (`render/palette.test.ts`, `warning.test.ts`, `alive/ground.test.ts`, `alive/craft.test.ts`) pass as they are: 39
+and 5 of 5 on the item's commit, and the whole suite (below).
+
+## 3. The plainness under the lane
+
+`bun tools/glance/plain.ts --md --places=middle.tsv`: before `before.md`; Korketrekkeren after (its own run, measured on the item's
+commit): 553 cells, 77 plain (14 %), 129 at a glance (23 %). The whole table after is the chain's (`O/work/plain-after.md`; see section 5).
+
+## 4. The loud views behind the lane
+
+With the night, with the floor: 1 before (Nabolaget at 3360); without the floor 19 (Nordmarka 17, Nabolaget 2). `--plain`: 1 and 1.
+After: the chain's (`O/work/behind-after.md`, `behind-plain-after.md`).
+
+## 5. Measures
+
+- **Tests:** the viking suite after each item's commit: 993 pass, 0 fail (item 1: 362 s; items 2 and 3: 338 s).
+- **tsc:** 0 lines in every app and package; the root check 144 lines, the same as origin/main's (`O/work/tsc.txt`).
+- **Build:** `bun run build` exit 0; the first script 58,446 bytes gzipped (origin/main 58,449; the bound 58,500).
+- **Still running at hand-back** (`O/work/measures.log`): order 51's walk, perf before and after twice, the glance measures after
+  (plainness, loud views, walls, ramps), the mirrored walk, the three suites with timing, the classic proofs, the packages' tests, the
+  front page, `hear.ts --check`, links, the run files and the maze; then the materials' pictures.
+
+## 6. Pictures
+
+- Every level's middle after, on its side, upright and at desktop size: `O/shots/after-{side,upright,desk}/` (before: `before-*`).
+- The materials, swatches: `O/crops/swatch-*.png`. The materials' places at desktop, before | after: `O/crops/mat-*.png` (after the
+  chain).
+- The first five to look at: `O/crops/swatch-brick.png`, `O/crops/swatch-marble.png`, `O/shots/after-desk/ekeberg.png` (the hillside
+  above the path, against `before-desk/`), `O/shots/after-side/korketrekkeren.png` (against `before-side/`), `O/crops/mat-brick.png`.
+
+## 7. For Lars (what only a person can judge)
+
+Does Rådhuset's brick read as brick on a phone, or as a pattern; is any brick too pale? Do the Opera's slabs read as marble? Do
+Ekeberg's woods read as woods, and are they too grey? Does Korketrekkeren's snow read as deep snow? (`docs/games/handbook/for-lars.md`.)
+
+## 8. Undo, each in one line
+
+- Brick: `BRICKS` back to `[..., BRICK.red, BRICK.red]`, `flat: true`, and the `g.brick` branch out (`alive/ground.ts`).
+- Marble: `flat: true` on `MARBLE`; the vein's `hash(v, x, cy, 17)` out.
+- Stone: `toned`'s `catches` step and the `t = 4` line in `blocks` out.
+- Water: row 1 of `top()` back to `FACE` with its flecks (`alive/water.ts`).
+- Sand: the two ripple lines out of `earth`'s `"sand"` case.
+- Ekeberg: `midOaks` and `quarry`'s birch back to `d26390c`'s.
+- Korketrekkeren: `theRun` back to `d26390c`'s two rectangles a ledge and the lines every two pixels; `bodyAt` and its tables out.
+- The tool: `FLOOR` and the second column out of `behind.ts`.
+
+## 9. Departures, doubts, found and not fixed
+
+- `held` (a new rule beside `kept`): a value step may come as near a role as the material's own nearest tone, not only as near as the
+  tone it replaces or `FAR`. It is how anything got room; the colour tests pass. The lead should judge whether that reading of "the
+  ratchet is not loosened" stands (ADR 0087, point 1).
+- The props' wood not reached (item 1's last).
+- The first materials' shots by `?x=` came out as sky and sea (the level not under him); the places are now the route's steps
+  (`O/work/mat.tsv`), taken after the chain.
+- Ekeberg's woods may read a little grey at the top rows of the farther row; Lars's eye decides.
+
+## 10. The branch
+
+`turned`, from origin/main with the order (`d26390c`): `794c522` (item 4), `a49ea48` (item 1), `8ab8fa9` (item 2), `61fc3c6` (item 3),
+docs after. Not pushed.
