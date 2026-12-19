@@ -876,6 +876,31 @@ https://larshansen.dev/viking/?debug&level=ekeberg
    is anything in it louder than the sledgers?
 https://larshansen.dev/viking/?debug&level=korketrekkeren
 
+## A hand when wanted (106)
+
+A switch on the line map beside Feel: "Hjelp: av"
+or "Hjelp: på". Off unless pressed, and the phone
+remembers it. With help on, five hearts instead of
+three, and a Game over goes on from the last flag
+or bench, as it already does at a boss. A Game over
+card that would send him back to the start offers
+"Fortsett med hjelp". Times with help are kept
+apart and marked " (hjelp)" (ADR 0088). Your rule
+of three hearts stays the rule: help is a choice
+beside it, and you may veto it, rename it or
+change what it does.
+
+1. The words: "Hjelp: av / på" on the map, and
+   "Fortsett med hjelp" on the card. Right, or
+   would you say it another way?
+https://larshansen.dev/viking/?debug&told#kart
+2. The offer: lose all three lives away from a
+   boss. Is the button kind, or does it nag?
+https://larshansen.dev/viking/?debug&told&level=langkaia&hearts=1&lives=1&x=1150&y=40
+3. Five hearts: too many, too few, or right? And
+   should a Game over go on from the flag at all?
+https://larshansen.dev/viking/?debug&told&help&level=akershus
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

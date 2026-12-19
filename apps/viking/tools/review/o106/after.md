@@ -1,0 +1,106 @@
+# Order 106: after
+
+Branch `hand` (from origin/main `e0a1471`), 19 December 2026. ADR 0088. Scratch: `~/.cache/claude-scratch-larshansen/o106/`.
+
+## The items
+
+| Item | State | Where |
+|---|---|---|
+| 1. The switch on the line map | Done | `#assist` (`index.html`), `feelControl` (`levels/kartArt.ts`), `flipHelp`, `helped` (`main.ts`), `.assist` (`styles.css`), the game's letters (`render/lettering.ts`); `?debug&help`; the pause card's line |
+| 2. Five hearts | Done, smaller where five would wrap | `HELP_HEARTS`, `fullHearts` (`game/play.ts`); `.more` and the five hearts' CSS (`styles.css`); `BarState.help` (`render/barmodel.ts`); `game/frame.test.ts` |
+| 3. A Game over goes on from the flag | Done | `goesOnFrom`, `againAtBoss` (`game/play.ts`); `restartLevel` (`main.ts`); `game/rules.test.ts` |
+| 4. The card's offer | Done; room at every width, so the one-line fallback was not needed | `#finish-help`, `showOver` (`main.ts`); `OVER_WORDS`, `overSaid` (`render/finish.ts`); `cardActions` (`game/card.ts`); `cardPad` (`render/feel.ts`); `game/card.test.ts`, `game/frame.test.ts` |
+| 5. Times apart | Done | `timeKey` (`game/progress.ts`); `layoutBoards` (`main.ts`); `KART_WORDS.helped`; `game/progress.test.ts` |
+| 6. The sloppy players, help off and on | See item 6 below | `HELP=1` (`tools/review/common.ts`, `sloppy.ts`) |
+
+## The words
+
+| Where | Norsk | English | Weighed and not chosen |
+|---|---|---|---|
+| The map's control | Hjelp: av / Hjelp: på | Help: off / Help: on | "Assist" (a game word few non-players know); "Lettere" / "Easier" (says the game is hard, and what it does is not easier play but a hand); "Hjelp" alone with no state (the body's control says its state, so this does too) |
+| The card's offer | Fortsett med hjelp | Go on with help | "Fortsett fra flagget, med hjelp" / "Go on from the flag, with help" (longer, and where he goes on is the card's line once help is on); "Slå på hjelp" / "Turn help on" (says the switch, not what he gets: to go on) |
+| A Game over with help | Du fortsetter fra det siste flagget eller benken, med tre liv. Det du har funnet, beholder du. | You go on from the last flag or bench, with three lives. What you have found, you keep. | "fra der du var" / "from where you were" (not true: from the flag, not the spot) |
+| The pause card, help on | Hjelp er på: fem hjerter, og Game over fortsetter fra flagget. | Help is on: five hearts, and a Game over goes on from the flag. | Nothing said (a player who forgot he turned it on would not know why he has five) |
+| A helped time on the map | 1:23.4 (hjelp) | 1:23.4 (help) | "+" (reads as a penalty), "m/hjelp" / "w/help" (an abbreviation; the game spells words out) |
+| The boss's Game over line | moved unchanged from `game/i18n.ts` to `render/finish.ts` | | |
+
+All seen at 360 wide, both languages (the pictures below).
+
+## The bar and the card
+
+What `render/barmodel.ts` lays out in a level, the run's row (the clock, the hearts and lives, the skilling, the pause), its widest
+(the widest clock, 99 lives, the widest skilling count), CSS px against its room; on its side the one row. Before (three hearts) in
+`before.md`. With help (five):
+
+| Size | Ten runes | Sixteen runes | The hearts |
+|---|---|---|---|
+| 360 x 640 | 339 of 340 | 339 of 340 | 14 px, no gap, the lives 6 px off |
+| 390 x 844 | 349 of 370 | 349 of 370 | 14 px |
+| 412 x 915 | 384 of 392 | 384 of 392 | 21 px (as three) |
+| 844 x 390 | 647 of 824 (647 of 750 notched) | 716 of 824 (716 of 750 notched) | 21 px |
+| 800 x 360 | 612 of 780 (612 of 706 notched) | 681 of 780 (681 of 706 notched) | 14 px |
+| 1280 x 800 | 647 of 1260 | 716 of 1260 | 21 px |
+
+At their own size (21 px) five hearts wrap the row upright at 360, 375 and 390 wide (384 px in 340, 355, 370: the pause falls to a row of
+its own), and on its side at 667 x 375 with a notch on both sides. I chose smaller hearts there, not a heart with a count: smaller, each
+heart still breaks and fills on its own (the lost life's beat, the bench), and the hearts at 14 px are whole device pixels at 2x and 3x
+as on a small phone on its side since order 85; a count would need a digit the game's letters draw beside a heart, and would lose the
+breaking and filling. `game/frame.test.ts` ("with help's five hearts") holds every size of the frame walk, with a notch and without,
+ten and sixteen runes, with and without skilling: no row wraps, and the bar is as tall as without help; one printed exception, 667 x
+375 with a notch on both sides and sixteen runes (590 px in 573), a phone that does not exist (no 667 x 375 phone has a notch).
+
+The Game over card with help offered has three buttons ("Try again", the offer, "To the map"). `game/frame.test.ts` ("every card's
+buttons") holds it at 360 x 640, 390 x 844, 667 x 375 and 844 x 390, with a notch and without, both languages: under the bar, its foot
+off the home bar, every button whole, 44 px or more, 8 px apart.
+
+## Pictures
+
+Under `~/.cache/claude-scratch-larshansen/o106/shots/`, from the branch's build (`796d5df`'s code) as a phone shows them, each at
+`360x640`, `iphone` (390 x 844), `pixel` (412 x 915), `iphone-side` (844 x 390), `800x360` and `desk` (1280 x 800), in `-en` and `-nb`:
+`final/<phone>-<lang>/` holds `map.png` (help off), `map-help.png`, `map-times-help.png` (every level cleared, the times of help marked),
+`level.png` (three hearts), `level-help.png` (five), `over.png` (a Game over with help off: the offer) and `over-help.png` (with help on:
+it goes on). The same from origin/main: `before/` and `before-level/`. Sheets: `sheets/over-up-<lang>.png` and `over-side-<lang>.png`
+(the card at three sizes, each with help off and on), `sheets/map-help-up-<lang>.png` and `map-help-side-<lang>.png`,
+`sheets/map-times-help-up-<lang>.png`, `sheets/bar-<phone>-<lang>.png` (the bar's top, three hearts beside five).
+
+The first five to look at: `sheets/over-up-nb.png`, `sheets/over-side-en.png`, `sheets/map-help-side-en.png`,
+`sheets/bar-360x640-nb.png`, `sheets/map-times-help-up-nb.png`.
+
+What they show: the control in the game's letters under Walk upright and at the left of the row on its side, clear of Hjem's board; five
+hearts in one row at every size (14 px at 360, 390 and 800 x 360); the card's three buttons in a column at 360, two over one at 390 and
+412, in a row on its side; " (hjelp)" after Langkaia's time.
+
+## Sizes
+
+GNU gzip, the root build of `796d5df` against origin/main's (`o106/main-dist`):
+
+| File | origin/main | `hand` | |
+|---|---|---|---|
+| The first script (`index-*.js`) | 58,446 | 58,491 | +45; the order's limit 58,500 |
+| Feel's file (`feel-*.js`) | 109,489 | 110,457 | +968: what moved in, help's words, `cardPad` |
+| The map's look (`kart-*.js`) | 9,784 | 9,861 | +77: the control and the boards' mark |
+| The stylesheets | 6,426 | 6,541 | +115: `.assist`, `.more`, the five hearts |
+
+The first build with all of help in place and nothing moved was 58,810 (+364). What moved out of the first script, in the order it was
+done (vite's minified size of the first script after each build: 145.02 kB, 144.44, 144.16, 144.05, then 144.04 to the end):
+
+1. The world's sounds of a step (a door, a cannon, a flag, a bell and its note, a sheep, a drum, a coin, a life, a bench, the shield
+   given) into feel's `heard(p, ev)`, called where they were played and in their order. The synth comes with feel's file; without it
+   `sfx.play` did nothing, so nothing a player hears changed (`tools/hear.test.ts` now reads `heard` too).
+2. The line on a Game over in a boss's fight (`overLineBoss`, both languages) into `render/finish.ts`'s `OVER_WORDS`, with help's words
+   (`overSaid`). Only levels that bring feel's file have a boss.
+3. `?debug`'s handle on the page: six getters made one function `now()`, the names made from it in `debug.ts`'s `expose`; and
+   `?debug&fetch=hang|fail` into `debug.ts`'s `heldBack` (any other value now hangs).
+4. The encore's end (its best time and its card) into feel's `gone`: the encore brings feel's file.
+5. `flipHelp` no longer redraws the hearts (a level takes help as it opens).
+
+The room left: 9 bytes. The next order that adds to the first script must find its own.
+
+## Measures
+
+The chain `~/.cache/claude-scratch-larshansen/o106/bin/measures106.sh` (order 105's, the materials steps dropped, the help-on runs
+added), started at 20:39 on `796d5df`; its log `o106/work/measures.log`.
+
+- **tsc**: 0 lines in apps/viking, apps/landing, apps/iron-maze, apps/qr, apps/portfolio, packages/pixelkit, packages/maze; the root's
+  144 lines, as origin/main's 144.
+- **The suite** on the final code before the chain: 1006 pass, 0 fail, 58 files, 338 s (origin/main's in the chain below).

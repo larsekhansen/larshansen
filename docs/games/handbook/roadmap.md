@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 106 is chosen from the aspect map's ranking after order 105 (`../aspects/README.md`) and the open backlog.
+Order 106, a hand when wanted (`../orders/106-a-hand-when-wanted.md`, ADR 0088, issues #376 and #377): built on branch `hand`, waiting
+for the lead's review and Lars's word on it (the words, the offer, the number of hearts: `for-lars.md`). Its measures:
+`../../../apps/viking/tools/review/o106/after.md`.
 
 ## Next
 

@@ -6,7 +6,8 @@ Supersedes the planner's earlier rule that nothing can hurt (in `LEVELS.html` an
 State: holds, adjusted by [0017](0017-game-over-at-a-boss.md) (Game over in a boss's fight goes on
 from the bench before it) and [0018](0018-the-blinking-fall-and-the-visit.md) (a fall while he
 blinks takes no heart; a visit remembers the cheese and the skilling paid), and amended by
-[0081](0081-the-blow-that-lands.md) (what of him a touch must reach).
+[0081](0081-the-blow-that-lands.md) (what of him a touch must reach) and [0088](0088-a-hand-when-wanted.md) (help, the
+player's choice and off unless pressed: five hearts, and a Game over that goes on from the flag; three hearts stay the rule).
 
 ## Decision
 As built (order 10 rule 4; `game/play.ts`, `game/enemies.ts`):
