@@ -53,7 +53,7 @@ import "../alive/ground";
 import "../alive/props";
 import { drawFore } from "../alive/fore";
 import { LANGKAIA_BAND, drawBand } from "../alive/band";
-import { LANGKAIA_MID, MID, drawMidground, midHaze } from "../alive/midground";
+import { LANGKAIA_MID, MID, RISE, drawMidground, midHaze } from "../alive/midground";
 import { BETWEEN, LANGKAIA_BETWEEN, betweenHaze, drawBetween } from "../alive/between";
 import { LANGKAIA_AIR, drawAirBack, drawAirFar, drawAirMid, drawAirNear, snowOff, type Air } from "../alive/air";
 import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
@@ -1327,7 +1327,7 @@ export function createFeel(host: Host) {
       const rf = { x: focus.x, y: streetAt(map, def, focus.x) - PLAYER.h / 2, facing: focus.facing };
       const floor = def.floor?.(focus.x) ?? map.height;
       const rb = { ...bounds, bottom: view.h > view.w ? Math.max(floor, Math.round(rf.y + view.h / 3)) : floor };
-      return soften(room(follow(at, rf, rb, view, 0, true), rf, rb).y - at.y);
+      return (RISE.now = soften(room(follow(at, rf, rb, view, 0, true), rf, rb).y - at.y));
     },
 
     /** A far layer's skirt under its share of the vertical (order 81, `alive/rise.ts`), on the layer's pass. */

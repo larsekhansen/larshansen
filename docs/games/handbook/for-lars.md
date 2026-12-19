@@ -832,6 +832,28 @@ https://larshansen.dev/viking/?debug&level=langkaia&sky=night
    they ever hide what is coming?
 https://larshansen.dev/viking/?debug&level=nordmarka
 
+## The grain of things (104)
+
+The ground under the lane is no longer one flat
+colour with a speckle: earth darkens downward in
+clods the way a cut bank does, with roots, stones
+and seams; walls never show the same block twice
+side by side; on Gamlebyen's jetty nothing stands
+in the water under the deck any more (ADR 0086).
+
+1. Bygdøy: does the ground under the lane read as
+   sand and stone on your phone, and does anything
+   under the lane pull your eye off him?
+https://larshansen.dev/viking/?debug&level=bygdoy
+2. Ekeberg: the earth beside the quarry. Does it
+   read as earth going down into the hill, or as
+   noise? Is it too dark at the bottom?
+https://larshansen.dev/viking/?debug&level=ekeberg
+3. Akershus: the fortress wall. Can you find the
+   same stone twice? Do the stains and cracks look
+   like an old wall, or like dirt on the screen?
+https://larshansen.dev/viking/?debug&level=akershus
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

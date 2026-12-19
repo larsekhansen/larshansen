@@ -26,6 +26,11 @@ const LINES = new WeakMap<TileMap, Float32Array>();
 const OPEN = new WeakMap<TileMap, Uint8Array>();
 /** The columns of each map whose street is water's surface (order 82, #246: no house of the mid-ground stands on a lake). */
 const WET = new WeakMap<TileMap, Uint8Array>();
+/** The columns whose street is a deck over water or a gap (order 104, #367: a jetty, a quay's planks, a ledge over a pit): what stands
+ *  behind it would show its foot through the gap under the deck. */
+const DECK = new WeakMap<TileMap, Uint8Array>();
+/** The top of each column's own ground, before the line is eased over its neighbours (order 104): a deck's own top. */
+const SURFACE = new WeakMap<TileMap, Float32Array>();
 
 /** What of a level the street's line reads besides its map: its own ground (`grounds`, every place it ever is). */
 export type Grounded = Pick<LevelDef, "grounds">;
@@ -41,16 +46,19 @@ export function streetLine(map: TileMap, def: Grounded): Float32Array {
     for (let c = Math.max(0, Math.floor(g.x / TILE)); c < Math.min(map.cols, Math.ceil((g.x + g.w) / TILE)); c++) if (!(own[c] >= g.y)) own[c] = g.y;
   const low = new Float32Array(map.cols).fill(NaN);
   const wet = new Uint8Array(map.cols);
+  const deck = new Uint8Array(map.cols);
   for (let c = 0; c < map.cols; c++)
     for (let r = map.rows - 1; r >= 1; r--) {
       const top = map.isSolid(c, r) || map.isOneWay(c, r) || map.isWater(c, r);
       if (top && !map.isSolid(c, r - 1) && !map.isWater(c, r - 1)) {
         low[c] = r * TILE;
         wet[c] = map.isWater(c, r) ? 1 : 0;
+        deck[c] = !wet[c] && r + 1 < map.rows && (map.isWater(c, r + 1) || !map.isSolid(c, r + 1)) ? 1 : 0;
         break;
       }
     }
   WET.set(map, wet);
+  DECK.set(map, deck);
   // Where the map has nothing, a ramp's surface or the level's own ground; there the street is that ground itself, not the lowest of
   // it nearby (a run down a slope would otherwise lie under him by its fall over the reach).
   const mine = new Uint8Array(map.cols);
@@ -73,6 +81,7 @@ export function streetLine(map: TileMap, def: Grounded): Float32Array {
     const near = l < 0 ? r : r >= map.cols ? l : c - l <= r - c ? l : r;
     if (near >= 0 && near < map.cols) low[c] = low[near];
   }
+  SURFACE.set(map, low.slice());
   // The lowest of them within half the reach either way (so a wall, a stack of crates or a tower beside the street does not lift it),
   // then averaged over half the reach either way (so a step or a pit eases).
   const n = Math.round(REACH / 2 / TILE);
@@ -111,6 +120,21 @@ export function wetAt(map: TileMap, def: Grounded, x: number): boolean {
   streetLine(map, def);
   const c = Math.floor(x / TILE);
   return c >= 0 && c < map.cols && WET.get(map)![c] === 1;
+}
+
+/** Whether the street at world x is a deck over water or a gap (order 104, #367): nothing but a mast, a post or reeds stands behind it. */
+export function deckAt(map: TileMap, def: Grounded, x: number): boolean {
+  streetLine(map, def);
+  const c = Math.floor(x / TILE);
+  return c >= 0 && c < map.cols && DECK.get(map)![c] === 1;
+}
+
+/** The top of the ground under world x itself (order 104): the street's line is eased over its neighbours and may lie under a deck's
+ *  top beside a lower quay or the water. */
+export function surfaceAt(map: TileMap, def: Grounded, x: number): number {
+  streetLine(map, def);
+  const c = Math.max(0, Math.min(map.cols - 1, Math.floor(x / TILE)));
+  return SURFACE.get(map)![c];
 }
 
 /** The street's top at world x, between its columns' tops. */

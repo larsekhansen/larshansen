@@ -29,6 +29,21 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A step that finished in no time measured nothing** (order 104, found by the lead): the builder's measures chain was copied from
+  order 103's, but not the places lists its perf step reads (`work/places-390x844.tsv`, `places-844x390.tsv`). All four perf runs
+  ended in the same second, each log one ENOENT, and the summary printed "most growth +0.0 %" over zero places. The lead reran it.
+  *Copy a chain's inputs with it; make each step check its input exists; when a step logs "done" within a second of starting, read
+  its log before reading its number.*
+- **A measure that agrees with everything measures nothing** (order 104): the order's plainness bar (one colour on 62 of an 8 x 8
+  cell's 64 pixels) found every level but one already under 40 % while the eye read Ekeberg's earth as one flat colour: a 1-px speckle
+  breaks nearly every cell. A second bar (56 of 64, "plain at a glance") ranked the levels as the eye did. *When a measure passes what a
+  person called a fault, add the measure that fails it before changing the drawing, and say which one moved.*
+- **A ramp's order is not its lightness** (order 104): darkening the deep earth by "one step down the ramp" made Nordmarka's forest floor
+  lighter with depth, its second tone (the path's dark) being lighter than its face. Look at one crop per level before trusting a rule
+  that assumes the darkest tone comes first; `steps` in `alive/ground.ts` orders a ramp by L*.
+- **Taking things away costs the depth** (order 104): placing nothing behind a deck over water took Gamlebyen from 9 speeds across most
+  of its route to 5; the suite run after the item's commit caught it within the hour. Cutting the pieces under the deck's planks kept
+  them all.
 - **A walk checks the moments it is shown** (order 102): the frame walk looks for holes in the far layers only at the camera's highest,
   lowest and furthest from rest. Mending the mirrored pad's lift moved the mirrored walk's furthest rise from a level's start to the
   middle of Korketrekkeren, and a hole there that no walk had looked at appeared. A fix that changes where the camera goes can show an

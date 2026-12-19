@@ -3,7 +3,7 @@ import { WHITE } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
-import { openAt, streetAt, streetLine, wetAt, type Grounded } from "./rise";
+import { deckAt, openAt, streetAt, streetLine, surfaceAt, wetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
 import { BIRCH, LEAF, NEEDLE } from "./craft";
@@ -486,6 +486,41 @@ export interface MidPlaced {
   x: number;
   foot: number;
   sunk: number;
+  /** Where the street is a deck over water or a gap under it (order 104, #367): cut here (world y), so its foot is not seen through the
+   *  gap under the deck. */
+  cut?: number;
+}
+
+/**
+ * Order 104 (#367 item 3, ADR 0086): how far under the street's line a piece standing behind a deck over water or a gap is cut, the
+ * deck's own planks hiding the cut (a jetty's deck and a ledge are five rows), so nothing of it shows through the gap under the deck.
+ */
+export const UNDER_DECK = 4;
+/** How far the view stands above where it rests (art pixels), as feel's `rise` last worked it out for the page (0 in the tests). */
+export const RISE = { now: 0 };
+/**
+ * Where a piece's cut (world y) falls on its canvas: a depth canvas is drawn `(1 - f) * rise` higher than the street (main.ts's
+ * `farPass`, with the camera moved by as much), so the cut is moved back by that to fall under the deck's top on the screen.
+ */
+export const cutRow = (cut: number, f: number) => cut - view.camY + (view.reduced ? 0 : Math.round((1 - f) * RISE.now));
+/** The same cut as the layer's own world y, for what is lit after dusk (a window's pane is lit only above it). */
+export const cutAbove = (cut: number, f: number) => cut + (view.reduced ? 0 : Math.round((1 - f) * RISE.now));
+/** Where a piece over the world from `x0` to `x1`, standing behind the street at `street`, is cut (world y), if it is behind a deck. */
+export function deckCut(map: TileMap, def: Grounded, x0: number, x1: number, street: number): number | undefined {
+  for (let u = x0; u < x1 + TILE; u += TILE) {
+    const x = Math.min(u, x1);
+    if (!deckAt(map, def, x) && !openAt(map, def, x)) continue;
+    // At the highest under it of the street's line (it eases between columns) and of the deck's own top (the line, eased over a lower
+    // quay or the water beside it, may lie under the deck), so no column under the piece shows a pixel under the planks.
+    let top = street;
+    for (let w = x0; w <= x1 + 1; w += 2) {
+      const u = Math.min(w, x1);
+      top = Math.min(top, Math.round(streetAt(map, def, u)));
+      if (deckAt(map, def, u)) top = Math.min(top, surfaceAt(map, def, u));
+    }
+    return top + UNDER_DECK;
+  }
+  return undefined;
 }
 
 /**
@@ -507,7 +542,7 @@ export function midPlaced(def: Grounded & { id: string }, m: Midground, map: Til
     const d = clearance(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street);
     if (d <= 0) continue;
     const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + PLINTH));
-    out.push({ p, x, foot: street + sink + PLINTH, sunk });
+    out.push({ p, x, foot: street + sink + PLINTH, sunk, cut: deckCut(map, def, wx - p.w / 2, wx + p.w / 2, street) });
   }
   return out;
 }
@@ -528,7 +563,7 @@ export function fartherPlaced(def: Grounded & { id: string }, m: Midground, map:
     const d = clearance(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street);
     if (d <= 0) continue;
     const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + PLINTH));
-    out.push({ p, x, foot: street + sink + PLINTH, sunk });
+    out.push({ p, x, foot: street + sink + PLINTH, sunk, cut: deckCut(map, def, wx - p.w / 2, wx + p.w / 2, street) });
   }
   return out;
 }
@@ -541,17 +576,17 @@ export function drawMidground(def: Grounded & { id: string }, m: Midground, map:
   if (!m.spans) bank(map, def, m.sink ?? 4, m.bank ?? ground);
   for (const q of [...(m.farther ? fartherPlaced(def, m, map) : []), ...midPlaced(def, m, map)]) {
     const f = midPiece(q.p, m);
-    if (!q.sunk) {
+    if (!q.sunk && q.cut === undefined) {
       drawFar(f, q.x, q.foot);
       continue;
     }
     const g = ctx();
-    const line = q.foot - PLINTH;
+    const line = Math.min(q.foot - PLINTH, q.cut ?? Infinity);
     g.save();
     g.beginPath();
-    g.rect(Math.round(q.x) - 1, 0, f.w + 2, line - view.camY);
+    g.rect(Math.round(q.x) - 1, 0, f.w + 2, Math.min(line - view.camY, q.cut !== undefined ? cutRow(q.cut, MID) : Infinity));
     g.clip();
-    drawFar(f, q.x, q.foot + q.sunk, line);
+    drawFar(f, q.x, q.foot + q.sunk, q.cut !== undefined ? Math.min(line, cutAbove(q.cut, MID) - 1) : line);
     g.restore();
   }
 }

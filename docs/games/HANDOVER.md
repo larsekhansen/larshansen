@@ -2887,6 +2887,34 @@ Order 103 (`orders/103-the-depth-between.md`; ADR 0085, amending 0063 and touchi
 - **Not reached**: Akershus and Stortinget keep 7 speeds across most of the route on their side (the order asked nine). Akershus's
   route climbs the fortress far over the street's line the layers stand on; Stortinget's station covers them.
 
+
+## Order 104: the grain of things
+
+Order 104 (`orders/104-the-grain-of-things.md`; ADR 0086, amending 0070, 0049 and 0085; the aspect map's V2.2 and V2.4, issues #303
+and #367 item 3). Before and after: `apps/viking/tools/review/o104/`.
+
+- **How a level's ground under the lane is drawn.** The textured set's earth (`alive/ground.ts`, `earth`) knows how deep under its top a
+  tile lies (`Work.depth`, 0 to `DEPTHS` = 6): the shared ground counts its `#` tiles over it, a level's own earth or concrete is counted
+  by `tile()` (solid tiles over it), and the map's foot going on down (`TEXTURED.deep`) counts on. Depth 0, the top tile, is drawn as
+  it was (the band, the strata, the roots and tufts). From depth 1 `deepEarth` lays each pixel: the face, or in clods of a coarse noise
+  its next darker tone by lightness (`steps`, not by its place in the ramp), more of it the deeper (`SHADE_FROM` 16 px to `SHADE_BY` 56,
+  at most `SHADE_MOST` 0.68), the next darker again under that (`DEEPEST_FROM`, `DEEPEST`); strata go on, fainter. `deepMarks` adds the
+  material's own marks one tone from what is round them: roots under the top, a seam of darker earth; sand, ripples lit on their upper
+  side and a shell.
+- **How a material gets marks by key.** Everything a piece shows comes from its key (`piece()`: the grain's name, its variant, edges,
+  depth, phase and stone), so the same key is the same picture and is drawn once and copied. The variant is a hash of the tile's
+  place; for blocks and for earth under its top it is one of eight, the even columns' four and the odd columns' four (`piece()`), so no
+  two tiles side by side are the same face. A mark is placed with `hash(v, ...)` inside the piece; to add one, key it on the variant
+  and depth, never on the screen.
+- **The jetty's test.** `alive/between.test.ts`, "nothing of it shows through a gap under the street": every level, the view stepped 8 px
+  at a time, the layer between drawn into a canvas that keeps which pixels are covered (with clips); in each column where the street is
+  a deck over water or a gap or a pit (`deckAt`, `openAt` in `alive/rise.ts`), no pixel more than `UNDER_DECK` under the street's line.
+  A piece behind a deck is cut there by `deckCut` (`alive/midground.ts`), the mid-ground's rows too: under the deck's own top
+  (`surfaceAt`, not the eased street line), moved by the layer's share of the rise (`cutRow`; the page's rise is kept in `RISE`).
+- **Measures**: `tools/glance/plain.ts` (the plainness under the lane at the pictures' places, `--places=middle.tsv`, `--png --raw`
+  for what it drew), `tools/glance/repeat.ts` (identical wall faces side by side in a view), `tools/glance/behind.ts` (with the night
+  since this order; `--plain` as before).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

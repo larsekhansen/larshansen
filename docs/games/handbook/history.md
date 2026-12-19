@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 104: the grain of things
+
+Order 104, the grain of things (`orders/104-the-grain-of-things.md`; branch `grain`; built and reviewed on 19 December, PR #370; ADR
+0086): the aspect map's V2, pixel craft. On a phone on its side the plainest thing on screen had become the ground under the lane: one
+colour with a speckle from the lane to the screen's edge. Now the textured set's earth darkens from the second tile down in clods, by
+lightness and the ramp's cooler shade, and carries roots, seams, stones and pebbles (sand: ripples and a shell), placed by each piece's
+key; a level's own earth and concrete know their depth. Plain at a glance (one colour on 56 of 64 pixels of a cell), all levels 34 to
+24 %: Ekeberg 65 to 12, Gamlebyen 59 to 18, Nordmarka 60 to 31; Korketrekkeren's snow, the level's own drawing every frame, not
+changed (60 %). Blocks and deep earth come in eight variants, a water stain on two and a crack on two: no wall in any level shows the
+same face twice side by side (2,571 pairs to 0, `tools/glance/repeat.ts`). Every piece of the mid-ground's two rows and the layer
+between that stands behind a deck over water is cut under the deck, so Gamlebyen's jetty at night shows posts, the far bank and water
+under its planks, not a house (#367 item 3; 21 views to 0, held by a test). `tools/glance/behind.ts` draws the night. Draws
++0.2 % a level's heaviest frame; frame time at the ten heaviest places 48.8 to 49.1 ms upright, 17.7 to 17.7 on its side. Run files and the
+maze's ghosts byte-identical; the front page 28 of 28. V2 3 to 3.5.
+
+What it left: for Lars, whether the ground reads as earth on a phone, whether the stones repeat, whether the gap under the deck reads
+as water (#372); for nobody, Korketrekkeren's snow, square clods, Nordmarka's near-black deep earth, a value floor for the loud-view
+measure, Bygdøy's slab floor (#371); and from before, the materials that could not turn and Ekeberg's trees (#303 items 1 and 3).
+
 ## Order 103: the depth between
 
 Order 103, the depth between (`orders/103-the-depth-between.md`; branch `between`; built and reviewed on 16 December, PR #366; ADR
