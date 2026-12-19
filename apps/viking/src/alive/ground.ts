@@ -9,7 +9,7 @@ import { shakeX } from "@larshansen/pixelkit/doors";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Art, Surface } from "../levels/types";
 import { TEXTURED } from "../render/tiles";
-import { guarded, kept, lch, step } from "./ramp";
+import { guarded, held, kept, lch, step, valued } from "./ramp";
 
 // The ground under him (order 26, ADR 0049): every surface of the lane drawn pixel by pixel as a small set of pieces,
 // each drawn once and copied. A material (`Grain`) is three to five tones of one hue (its ramp, darkest first: the
@@ -45,8 +45,10 @@ export interface Grain {
   split?: number;
   round?: boolean;
   fine?: boolean;
-  /** No lit row at the top of each block (bricks: too small for it). */
+  /** No lit row at the top of each block (marble's slabs until order 105). */
   flat?: boolean;
+  /** Bricks (order 105): each brick's top lit, its right end in shade, the mortar under it the darkest. */
+  brick?: boolean;
   /** Its edge where the sky reaches it: rows of the top in these tones (a quay's kerb), else the top row lit. */
   kerb?: readonly string[];
   /** Rows tall, when not a whole tile (a jetty's deck, 5). */
@@ -89,11 +91,31 @@ export const ROLE_GUARD = Object.entries(ROLES.COLOURS)
 const tonedRamp = (ramp: readonly string[], o?: Parameters<typeof guarded>[3]) => guarded(ramp, Math.min(2, ramp.length - 1), ROLE_GUARD, o);
 /** A top band (grass, moss, sand) turns less, and its shade loses more of its colour: a bright lawn's dark went a loud teal. */
 const BAND = { turnBy: 9, shade: 0.75 };
+/**
+ * What a value step is held from (order 105, `held`): the roles as `ROLE_GUARD` has them (each no nearer than the tone stepped from, or
+ * than the farthest any level's ground stood before order 26), and the enemies' neons and the warning red, no nearer than the colour
+ * tests' least distance (10, and the warning walk's 12).
+ */
+export const ROLE_ALL = [...ROLE_GUARD, { colours: NEONS, far: 10 }, { colours: [ENEMY.red], far: 12 }];
+/**
+ * Stone that catches the light (order 105, #303 item 1, ADR 0087): dressed blocks (not the fortress's small stones, not marble or glass)
+ * whose light could not turn warm (a coin's copper and his skin are near every warmer grey) get a value step instead: a fifth tone a
+ * little lighter than their light, held no nearer any role than the light, on the corner of each block's lit top.
+ */
+const catches = (g: Grain) => g.kind === "blocks" && !g.flat && !g.fine && !g.brick && (g.h ?? 8) >= 6;
 /** A material as it is drawn: its ramp and band hue-shifted (as far as the roles let them), worked out once. */
 export function toned(g: Grain): Grain {
   if (g.even || g.smooth || AS_GIVEN.has(g.kind)) return g;
   let t = TONED.get(g);
-  if (!t) TONED.set(g, (t = { ...g, even: true, ramp: tonedRamp(g.ramp), band: g.band && tonedRamp(g.band, BAND), given: g.ramp }));
+  if (!t) {
+    let ramp = tonedRamp(g.ramp);
+    let given = g.ramp;
+    if (catches(g) && ramp.length === 4) {
+      const hi = held(ramp[3], valued(ramp[3], 5, 0.8), [...ramp, ...(g.kerb ?? [])], ROLE_ALL);
+      if (hi !== ramp[3]) [ramp, given] = [[...ramp, hi], [...given, hi]];
+    }
+    TONED.set(g, (t = { ...g, even: true, ramp, band: g.band && tonedRamp(g.band, BAND), given }));
+  }
   return t;
 }
 
@@ -200,16 +222,23 @@ function blocks(k: Work, c: number) {
       }
       // Each block its own shade now and then (marble's slabs barely: a big wall of them would read as a board).
       const hb = hash(v, course, bx, 2);
-      let t = hb < (g.fine ? 0 : 0.15) ? 1 : hb > (g.fine ? 0.93 : 0.88) ? L(k) : F(k);
+      let t = hb < (g.fine ? 0 : 0.15) ? 1 : hb > (g.fine ? 0.93 : g.brick ? 0.95 : 0.88) ? L(k) : F(k);
       // Order 88: a block bevelled, its top and left edge lit and its bottom and right edge in shade (the light from the upper left), so
       // each reads as a stone with a face and not as a field between lines.
-      if (!g.flat && h < 6) {
+      if (g.brick) {
+        // Order 105 (ADR 0087): a brick, its top catching the light and its right end in shade over the mortar's dark line, so a wall
+        // reads in courses at a phone's size (a darker brick now and then, lit the same way).
+        if (wy === 0 && wx < wide - 1) t++;
+        else if (wx === wide - 1 && wy > 0) t--;
+      } else if (!g.flat && h < 6) {
         // A small stone (the fortress's): its top lit, its right end in shade.
         if (wy === 0 && wx < wide - 1 && hb > 0.4) t++;
         else if (wx === wide - 1) t--;
       } else if (!g.flat) {
         if (wy === 0 || (wx === 1 && wy < h - 2)) t++;
         else if (wy === h - 2 || wx === wide - 1) t--;
+        // Order 105: where the lit top meets the lit side, the stone catches the light (its fifth tone, `catches`).
+        if (k.n > 4 && t === L(k) && ((wy === 0 && wx >= 2 && wx <= 4) || (wy === 1 && wx === 1))) t = 4;
         // Now and then a pit in its face: shaded on its upper left, lit on its lower right.
         const px = 2 + Math.floor(hash(v, course, bx, 10) * Math.max(1, wide - 5));
         const py = 1 + Math.floor(hash(v, course, bx, 11) * Math.max(1, h - 4));
@@ -224,13 +253,13 @@ function blocks(k: Work, c: number) {
       if (hp < speck) t--;
       else if (hp > 1 - speck * 0.6) t++;
       if (wy === 0 && wx === 1 && hash(v, course, bx, 4) < 0.3) t = 0;
-      set(k, x, y, Math.max(1, t));
+      set(k, x, y, Math.max(1, Math.min(k.n - 1, t)));
     }
-  // A vein across the marble's slabs.
+  // A vein across the marble's slabs: soft (order 105), broken now and then, as a vein fades into the stone.
   if (g.fine && !g.smooth && v % 2) {
     let cy = 2 + Math.floor(hash(v, 0, 0, 5) * 10);
     for (let x = 0; x < W && cy < k.rows - 1; x++) {
-      if (toneAt(k, x, cy) > 1) set(k, x, cy, 1);
+      if (toneAt(k, x, cy) > 1 && hash(v, x, cy, 17) < 0.72) set(k, x, cy, 1);
       if (hash(v, x, cy, 6) < 0.35) cy++;
     }
   }
@@ -488,7 +517,10 @@ function earth(k: Work) {
           if (y === 0) t = light;
           else if (hp < 0.16) t = 1;
           else if (hp > 0.9) t = light;
-          if (y === 2 && (x + v * 3) % 7 === 0) t = 1;
+          // Order 105 (ADR 0087): ripples the wind laid (its hue cannot turn: a coin's gold), each a short ridge lit along its top and in
+          // shade under it, every eight pixels and moved a variant's way, so a beach reads as sand and not as a band of speckle.
+          if (y === 2 && (x + v * 3) % 8 < 3) t = light;
+          if (y === 3 && (x + v * 3 + 7) % 8 < 3) t = 1;
           break;
         case "paving":
           if (y === 0) t = light;
@@ -929,14 +961,18 @@ export const QUAY: Grain = {
   kerb: [mix(MASONRY.worn, WHITE, 0.25), MASONRY.worn, mix(MASONRY.worn, STONE.light, 0.5), STONE.mortar],
   accent: { salt: mix(STONE.light, WHITE, 0.35), weed: mix(P.grassDark, P.waterDeep, 0.45), moss: STONE.moss }
 };
-/** The Opera's marble: big slabs, fine seams, a sheen. */
-export const MARBLE: Grain = { name: "marble", kind: "blocks", ramp: [FACADE.marbleEdge, FACADE.marbleSeam, FACADE.marbleWall, FACADE.marble], h: 16, w: 48, off: 24, fine: true, flat: true, kerb: [FACADE.marble, FACADE.marble, FACADE.marble, FACADE.marbleEdge] };
+/** The Opera's marble: big slabs, fine seams, a sheen. Order 105 (ADR 0087): each slab lit along its top and left and in shade along its
+ * foot and right, as order 88 bevelled stone (it was flat: its shade cannot turn cool, an enemy's mint is near). */
+export const MARBLE: Grain = { name: "marble", kind: "blocks", ramp: [FACADE.marbleEdge, FACADE.marbleSeam, FACADE.marbleWall, FACADE.marble], h: 16, w: 48, off: 24, fine: true, kerb: [FACADE.marble, FACADE.marble, FACADE.marble, FACADE.marbleEdge] };
 /** The fortress: rough stone in small courses, moss in its shadowed joints, worn on top. */
 // Order 28: its joints quietened to halfway between the mortar and the dark stone (the busiest material of order 26, 8.3 of
 // lightness between neighbours against a band of 6.4: `render/palette.test.ts`, "the lane's ground keeps a band of its own").
 export const FORTRESS: Grain = { name: "fortress", kind: "blocks", ramp: [mix(STONE.mortar, STONE.dark, 0.5), STONE.dark, STONE.base, STONE.light], h: 4, w: 8, off: 4, split: 0.3, kerb: [MASONRY.edge, MASONRY.worn], end: MASONRY.edge, accent: { moss: STONE.moss, tuft: STONE.moss } };
-/** Brick: courses of bricks, a few darker, chipped corners. */
-export const BRICKS: Grain = { name: "brick", kind: "blocks", ramp: [mix(BRICK.red, INK, 0.45), BRICK.course, BRICK.red, BRICK.red], h: 4, w: 8, off: 4, flat: true, kerb: [mix(BRICK.red, INK, 0.45), mix(BRICK.red, WHITE, 0.3)] };
+/** What a wall of brick paints already: its mortar, its courses, its face and its kerb's worn light. */
+const BRICK_OWN = [mix(BRICK.red, INK, 0.45), BRICK.course, BRICK.red, mix(BRICK.red, WHITE, 0.3)];
+/** Brick: courses of bricks, a few darker, chipped corners. Order 105 (ADR 0087): its hue cannot turn (an enemy's red, a coin's copper),
+ * so it has a value step instead: each brick's top lit in a lighter, greyer brick held no nearer any role than the brick (`held`). */
+export const BRICKS: Grain = { name: "brick", kind: "blocks", ramp: [mix(BRICK.red, INK, 0.45), BRICK.course, BRICK.red, held(BRICK.red, valued(BRICK.red, 6, 0.8), BRICK_OWN, ROLE_ALL)], h: 4, w: 8, off: 4, brick: true, kerb: [mix(BRICK.red, INK, 0.45), mix(BRICK.red, WHITE, 0.3)] };
 /** Planks: a jetty's deck, five rows. */
 /** The longship's stern under its deck, and a jetty: planks five rows deep. */
 export const JETTY: Grain = { name: "jetty", kind: "planks", ramp: [P.woodDark, mix(P.wood, P.woodDark, 0.45), P.wood, mix(P.wood, WHITE, 0.25)], h: 5, rows: 5 };
