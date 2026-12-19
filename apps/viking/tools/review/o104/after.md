@@ -95,3 +95,71 @@ stains); every level but Korketrekkeren is under 40 % by both bars.
 `bun tools/glance/behind.ts --md`, with the night: 19 before, 19 after, the same views (Nordmarka 17, its dark blue night at a value of
 0.15; Gamle Oslo 2, at 1440 and 3360). With `--plain` (no night, as order 88 measured): 1 before and after (Gamle Oslo 3360, the tram).
 No backdrop was changed. The table is `before.md`'s.
+
+## 5. Measures
+
+Finished by the builder:
+
+- **The viking suite** after items 2 and 4 (3280afe): 993 pass, 0 fail, 337 s (after item 1's first form: 992 pass, 1 fail, the speed
+  count, which led to cutting rather than removing). After the final jetty commit (38a6aa6): `alive/between.test.ts` and
+  `alive/speeds.test.ts` 4 pass, 0 fail; the colour tests (`render/palette.test.ts`, `warning.test.ts`, `alive/ground.test.ts`,
+  `alive/craft.test.ts`) 44 pass, 0 fail on 3280afe, the ratchet unloosened.
+- **tsc** (the chain on 38a6aa6): apps/viking, apps/landing, apps/iron-maze, apps/qr, apps/portfolio, packages/pixelkit, packages/maze
+  0 lines each. From the root `bunx tsc --noEmit` printed its help (144 lines; 1 line on the origin/main archive): there is no
+  tsconfig at the root; review.sh's own root check is the one to read.
+- **The first script**: 58,449 bytes gzipped (`bun run build` from the root, exit 0; origin/main 58,446).
+- **Pictures**: 51 after (17 on its side, 17 upright, 17 at 1280 x 800).
+
+**Running when the builder handed back** (`~/.cache/claude-scratch-larshansen/o104/bin/measures104.sh`, started 11:54 on 38a6aa6, its
+log `work/measures.log`, about two hours): order 51's walk (both builds), perf at the 85 places twice before and after, the mirrored
+walk, the suites (origin/main, the branch, the branch with the classic body) and their times, the classic proofs, the packages' tests,
+the front page's 28 pictures, `hear.ts --check`, links.ts, and the run files and the maze's ghosts against order 103's. The lead
+finishes these. The cost should not move: no new rectangle or copy a frame (one copy a tile as before; the cut is a clip on pieces
+already drawn), but it is not yet measured.
+
+## 6. Pictures
+
+`~/.cache/claude-scratch-larshansen/o104/shots/`: `before-side`, `before-upright`, `before-desk` (origin/main) and `after-side`,
+`after-upright`, `after-desk` (38a6aa6), 17 each; `try-side/gamlebyen.png` (the jetty at 0:46 on 38a6aa6). Crops:
+`~/.cache/claude-scratch-larshansen/o104/crops/` (`jetty-before-after.png`, `jetty-gap-try.png`, `desk-*.png` before | after at 2x,
+`deep-try2.png` and `nm-try3.png` from the tool). What the plainness counted: `plain-before/*.ppm`, `plain-now/*.ppm` (`--raw`).
+
+The first five to look at: `crops/jetty-before-after.png` (the gap under the deck); `crops/desk-ekeberg.png` (the earth, before |
+after: clods are square-ish, 4 x 4); `after-side/nordmarka.png` (its earth now goes near black at depth, the deepest tone of its
+ramp); `after-side/gamlebyen.png` (the quay's earth); `after-side/akershus.png` (the fortress, eight variants).
+
+## 7. For Lars (what only a person can judge)
+
+- Does the ground under the lane read as earth (Ekeberg, Gamlebyen, Nordmarka) on a phone, or as noise? Are the clods too square?
+- Does anything under the lane pull the eye off him? Nordmarka's goes near black at depth: too dark?
+- Akershus: can he find the same stone twice? Do the stains read as an old wall or as dirt?
+- Gamlebyen's jetty at night: does the gap under the deck read as water and the far bank?
+
+## 8. Undo, each in one line
+
+- The deck: `deckCut` returns `undefined` (`alive/midground.ts`); `surfaceAt`, `deckAt` and `RISE` may stay unused.
+- The deep earth: `earth()`'s `k.depth >= 1` branch and `deepMarks` out (`alive/ground.ts`).
+- The depths: `DEPTHS` back to 3 and `tile()`'s depth line out.
+- The walls: `piece()`'s `v` back to `Math.floor(hash(c, r, 7) * 4)`, the stain out, the crack on `v === 3`.
+- The tool: `behind.ts --plain`.
+
+## 9. Departures, doubts, found and not fixed
+
+- **Items 3 and 5 not done** (the materials that could not turn; Ekeberg's trees): out of context; #303 items 1 and 3 stay open.
+- **Korketrekkeren** (54 % plain, 60 % at a glance) not changed: its snow is the level's own per-frame drawing (`levels/korketrekkeren.ts`,
+  `theRun`); marks there need a cached piece first.
+- **The order's plainness bar** passed nearly everything before any change; a second bar (56 of 64) is added and both are printed.
+- **The lead's diagnosis of the jetty** was half right: the house was the mid-ground's farther row (0.5), not the layer between, and it
+  stood in the gap because the street's line is eased under the deck beside the lower quay. Both rows and the layer are cut now.
+- **The loud views with the night** are 19, not 1: Nordmarka's dark blue night counts by HSV saturation at a value of 0.15. Whether a
+  value floor belongs in the measure is the lead's to decide (`behind.ts`).
+- **Clods are square** (a 4 x 4 noise): they read as soil at desktop size; rounder clods are a tuning of `deepEarth` if Lars finds them
+  blocky.
+- **Nordmarka's deep earth** is its ramp's darkest (the trunks' near black) at two thirds: right for a night forest, maybe too dark.
+- **Bygdøy's middle** is the Kon-Tiki hall's floor (blocks), not sand: it got stains, not ripples (32 % at a glance).
+- **The root tsc** printed its help in the chain (no tsconfig at the root); not a change of this order.
+
+## 10. The branch
+
+`grain`, on origin/main 9468cec: 6f6dd3f (the order), 697acda and d48168e (item 1, first forms), a2fa436 (before.md, the tools,
+item 6), 3280afe (items 2 and 4), 32ecf2d (docs), 38a6aa6 (item 1, final), 58b6cca (docs), and this file's commit. Not pushed.
