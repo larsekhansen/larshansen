@@ -2980,6 +2980,39 @@ Order 106 (`orders/106-a-hand-when-wanted.md`; ADR 0088, amending 0008 and 0017;
   `heard`; the boss's Game over line; the encore's end, `gone`) and from `?debug`'s handle (`now`, `heldBack` in `debug.ts`). There are a
   few bytes left under the order's 58,500; the next order that adds to the first script must find its own room the same way.
 
+## Order 107: voices
+
+Order 107 (`orders/107-voices.md`; ADR 0089, amending 0040, 0057 and 0075; the aspect map's A2.5 and A2.6, G50, issues #379 and #381).
+Before and after: `apps/viking/tools/review/o107/`.
+
+- **Two bugs first (#379).** The card's best and the map's encore stop read the best where it is kept, by body and help: feel's card
+  through `keptAs` (`render/finish.ts`, `timeKey` written out so the first script hands feel's file nothing new; the test holds them
+  alike), the map through `encoreSeen` (`levels/kartArt.ts`, any key of the encore). `debug.ts`'s pretended card still reads a bare id:
+  its pretended times are the same under every key. Help's Game over line says the level's start where he reached no flag or bench
+  (`OVER_WORDS.start`); without feel's file the first script's line with help on is the map's file's (`KART_WORDS.overHelp`).
+- **How to add a voice.** A list of parts in `VOICES` (`render/feel.ts`); if it is his, built of `vowel(f0, f1, dur, vol, delay)` so it
+  has his throat (`THROAT`: harmonics of a low fundamental near 500 and 1,000 Hz, the fundamental not played, so nothing under 250 Hz);
+  two or three takes of it in `TAKES`, played in turn by `take(k)` in `createFeel`; its rank (`HIS_VOICE`: the world's; `UNDER`: the
+  music's); a row in `tools/hear.ts`'s `VOICE_ROWS` (family "voices") and the tour (`TOUR`); an item on the listening page
+  (`src/listen.ts`, `VOICE_ITEMS`). Keep it out of `DUCKED` and `DUCK_DEPTH` unless it is an event that counts. `tools/hear.test.ts`
+  holds every new voice under 20 % of its energy under 250 Hz and his voice 3 dB under the hurt's sound.
+- **Where a speaker's blip is chosen.** A level names its lines said in someone's own voice: `spoken: { who, keys }` on its `LevelDef`
+  (the encore: Loki's wake, three pieces and leaving). `react` sees `ev.boss` among `keys`, counts the line's letters (`blipsOf`:
+  one blip for nine, three to five) and plays `TAKES[who]` every six or eight steps (`BLIPS`), the take by the letter there
+  (`blipTake`). Lines not named are the narrator's, with none. The hero, the raven and the three bosses have blips but no line of their
+  own in play: the bosses' are all the narrator's, the hero's bubbles tell him what he has, and the raven's are `packages/maze`'s.
+- **The ranks.** His own events and a boss's: `RANK.his` (the default). His voice: `RANK.world`, beside the world's sounds, so it never
+  takes a hit's or a stomp's place. The blips and the interface: `RANK.music`, so they never take a warning's place.
+- **His voice, few.** An effort at most once in 300 steps (`EFFORT`), on a dash or a jump still held and rising ten steps after it left
+  the ground; a lower grunt with the thud from more than five tiles (`FALL_VOICED`); a grunt on a hurt that costs no life; a sigh on
+  every life lost. How often each sounds a minute per level: `o107/after.md`.
+- **The interface.** `interfaceSounds` (feel's file, installed once a page from `createFeel`): a click on any `button` of the page (not
+  under `[data-quiet]`, which the listening page sets), the pause card's `paused` showing or going (a `MutationObserver` on `#finish`),
+  and a tick on `focusin` from one button to another when the last input was not a pointer. The touch pad is not buttons and stays
+  silent. Two within 80 ms are one.
+- **Room in the first script.** The card's `sfx.play("clear")` moved into feel's card; the first script is 58,498 bytes gzipped, two
+  under the order's 58,500.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

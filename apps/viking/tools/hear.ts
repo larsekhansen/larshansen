@@ -151,13 +151,13 @@ const VOICE_ROWS: Record<string, [Family, string, string]> = {
   // Order 107 (ADR 0089): his voice in takes played in turn, the talk blips, the interface.
   ...Object.fromEntries(
     ([
-      ["effort", "his breath of effort: a jump still held and rising 10 steps after it left the ground, or a dash; at most once in 240 steps (`react`)", "at most once in four seconds"],
+      ["effort", "his breath of effort: a jump still held and rising 10 steps after it left the ground, or a dash; at most once in 300 steps (`react`)", "at most once in five seconds"],
       ["grunt", "his grunt when he is hurt, not when it costs a life (`react`, with `hurt`)", "each heart lost"],
       ["oof", "his lower grunt landing from more than five tiles (`react`, with `thud`)", "each such landing"],
       ["sigh", "his sigh on a lost life, the last too, under `lifeLost`'s notes (`react`)", "each life lost"],
       ["blipHero", "his talk blips (no line of his own in play yet)", "never yet"],
       ["blipRaven", "the raven's talk blips (the mound's raven is the maze's: not yet)", "never yet"],
-      ["blipLoki", "Loki's talk blips while a line he says comes: one every 6 or 8 steps, one a 8 letters, 3 to 7 (`react`, the encore's `spoken`)", "3 to 7 a line, five lines an encore"],
+      ["blipLoki", "Loki's talk blips while a line he says comes: one every 6 or 8 steps, one a 9 letters, 3 to 5 (`react`, the encore's `spoken`)", "3 to 5 a line, five lines an encore"],
       ["blipTroll", "the troll's talk blips (its lines are the narrator's: none yet)", "never yet"],
       ["blipPlough", "the plough's talk blips (its lines are the narrator's: none yet)", "never yet"],
       ["blipSerpent", "the serpent's talk blips (its lines are the narrator's: none yet)", "never yet"]

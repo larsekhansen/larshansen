@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 107 is chosen from the aspect map's ranking after order 106 (`../aspects/README.md`) and the open backlog.
+Order 107, voices (`../orders/107-voices.md`, branch `voices`, ADR 0089): #379's best-time bugs and help's wordings first, then his voice (effort, grunt, a lower grunt from a great height, a sigh), talk blips for a line in a speaker's own voice (Loki's in play), the interface's click and tick, all on the listening page. Built; for review (`apps/viking/tools/review/o107/after.md`).
 
 ## Next
 

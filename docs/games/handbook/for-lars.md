@@ -901,6 +901,35 @@ https://larshansen.dev/viking/?debug&told&level=langkaia&lives=1&x=1448&y=40
    should a Game over go on from the flag at all?
 https://larshansen.dev/viking/?debug&told&help&level=akershus
 
+## Voices (107)
+
+He has a voice now: a breath when he holds a high
+jump or dashes (at most once in five seconds), a
+grunt when he is hurt, a lower one when he lands
+from very high, a sigh when a life is lost. All
+of one calm, low throat; never a word. Loki's
+lines at the encore come with bright talk blips.
+The buttons, the map's switches and the pause
+click softly. Nobody has heard any of it: the Pi
+plays nothing (ADR 0089).
+
+The three to hear first, on the listening page
+(scroll to the end of its list; sound on):
+https://larshansen.dev/viking/?debug&told&listen#kart
+1. "The hero's effort": is his voice his, calm
+   and Nordic, or a cartoon? Too often?
+2. "Loki talks": do the blips fit him, and do
+   they tire by the fifth line?
+3. "The buttons": on a phone, too much, too
+   little, or right?
+Then in play, the encore (Loki's first line):
+https://larshansen.dev/viking/?debug&told&level=encore
+
+On the Pi, each as a file (not committed):
+`~/.cache/claude-scratch-larshansen/o107/wav/after/`
+(`page-effort1.wav`, `page-blipLoki1.wav`,
+`page-press.wav`; `tour.wav` has them all).
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

@@ -720,7 +720,7 @@ describe("his voice, the talk blips and the interface (order 107, ADR 0089)", ()
     }
   });
 
-  test("few: an effort at most once in four seconds, a landing voiced only from a great height, three to seven blips a line", () => {
+  test("few: an effort at most once in five seconds, a landing voiced only from a great height, three to five blips a line", () => {
     expect(EFFORT.gap).toBeGreaterThanOrEqual(60);
     expect(EFFORT.held).toBeGreaterThan(4);
     expect(FALL_VOICED).toBeGreaterThan(3 * 16);
@@ -756,7 +756,7 @@ describe("his voice, the talk blips and the interface (order 107, ADR 0089)", ()
     }
   });
 
-  test("an effort on a jump still held after ten steps, not on a hop let go, and not again within four seconds", async () => {
+  test("an effort on a jump still held after ten steps, not on a hop let go, and not again within five seconds", async () => {
     const def = await loadLevel("langkaia");
     const ev = blank(def);
     const { fe, calls } = heard();
@@ -784,7 +784,7 @@ describe("his voice, the talk blips and the interface (order 107, ADR 0089)", ()
     expect(efforts()).toEqual(["effort1", "effort2"]);
   });
 
-  test("Loki's lines come with his blips, three to seven, and the narrator's hints with none", async () => {
+  test("Loki's lines come with his blips, three to five, and the narrator's hints with none", async () => {
     const def = await loadLevel("encore");
     expect(def.spoken?.who).toBe("loki");
     const ev = blank(def);

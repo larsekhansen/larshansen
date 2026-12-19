@@ -305,14 +305,14 @@ export const HIS_VOICE: readonly VoiceName[] = [...TAKES.effort, ...TAKES.grunt,
 export const UNDER: readonly VoiceName[] = [...TAKES.hero, ...TAKES.raven, ...TAKES.loki, ...TAKES.troll, ...TAKES.plough, ...TAKES.serpent, "press", "move"];
 for (const n of [...HIS_VOICE, ...UNDER]) VARIED.add(n);
 /**
- * His voice, few (order 107): an effort at most once in `gap` steps (four seconds), on a jump still held and rising `held` steps after
+ * His voice, few (order 107): an effort at most once in `gap` steps (five seconds), on a jump still held and rising `held` steps after
  * it left the ground (a plain hop is let go sooner and is cut), or a dash; never on every jump.
  */
-export const EFFORT = { gap: 240, held: 10 };
+export const EFFORT = { gap: 300, held: 10 };
 /** A landing voiced (order 107): from higher than five tiles, his lower grunt with the thud (whose own is three). */
 export const FALL_VOICED = 5 * TILE;
 /** Talk blips (order 107): one every `gap` steps (and two more every other), one for every `per` letters, at least `least`, at most `most`. */
-export const BLIPS = { gap: 6, per: 8, least: 3, most: 7 };
+export const BLIPS = { gap: 6, per: 9, least: 3, most: 5 };
 /** A blip's take: the line's letter where it falls a vowel, the first; else the second. */
 export const blipTake = (text: string, n: number) => (/[aeiouyæøå]/i.test(text[n * BLIPS.per] ?? "") ? 0 : 1);
 /** How many blips a line has. */
