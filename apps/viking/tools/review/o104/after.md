@@ -87,6 +87,24 @@ stains); every level but Korketrekkeren is under 40 % by both bars.
 `bun tools/glance/repeat.ts --md`: identical faces side by side. Before: 2,571 pairs in all, at most 125 in one view of 30 by 15 tiles
 (Rådhuset; Akershus 122, Gamlebyen 116, Slottet 113). After:
 
+| Level | Wall tiles | Identical pairs side by side | Most in one view of 30 columns by 15 rows | Where (column) | Materials |
+|---|---|---|---|---|---|
+| langkaia | 377 | 0 | 0 |  |  |
+| akershus | 2933 | 0 | 0 |  |  |
+| radhuset | 1868 | 0 | 0 |  |  |
+| slottet | 1696 | 0 | 0 |  |  |
+| holmenkollen | 0 | 0 | 0 |  |  |
+| akerselva | 0 | 0 | 0 |  |  |
+| nordmarka | 0 | 0 | 0 |  |  |
+| stortinget | 153 | 0 | 0 |  |  |
+| ekeberg | 528 | 0 | 0 |  |  |
+| nabolaget | 2 | 0 | 0 |  |  |
+| bygdoy | 510 | 0 | 0 |  |  |
+| vigelandsparken | 399 | 0 | 0 |  |  |
+| korketrekkeren | 0 | 0 | 0 |  |  |
+| ostensjovannet | 0 | 0 | 0 |  |  |
+| bjorvika | 2316 | 0 | 0 |  |  |
+| gamlebyen | 849 | 0 | 0 |  |  |
 | encore | 0 | 0 | 0 |  |  |
 | all | | 0 | 0 | | |
 
@@ -116,6 +134,20 @@ walk, the suites (origin/main, the branch, the branch with the classic body) and
 the front page's 28 pictures, `hear.ts --check`, links.ts, and the run files and the maze's ghosts against order 103's. The lead
 finishes these. The cost should not move: no new rectangle or copy a frame (one copy a tile as before; the cut is a clip on pieces
 already drawn), but it is not yet measured.
+
+**Finished by the lead** (the chain's log `work/measures.log`, ended 14:23; perf rerun by `o104/bin/perfagain.sh`, `work/perf-max.txt`):
+
+- **The suites:** origin/main 992 pass, 0 fail, 331.2 s; the branch 993 pass, 0 fail, 332.5 s; the branch with `REACH=classic` 993
+  pass, 0 fail, 341.3 s. Classic proofs 32 pass, 0 fail. The packages' tests pass.
+- **Unchanged:** the run files 51 of 51 byte-identical to order 103's (classic, snappy, snappy's own routes); the maze's runs differ
+  only in the path they name; its ghosts identical (07b7a1800948). The front page 28 of 28 byte-identical. `hear.ts --check` exit 0.
+- **Order 51's walk:** 118 of 380 frames byte- or pixel-identical, 262 changed (the ground under the lane and the walls' faces).
+- **The mirrored walk:** 33 pass, 1 fail (Korketrekkeren), as order 103's.
+- **links.ts:** 241 of 241 addresses came up as named, in one run.
+- **Cost** (the chain's perf step ran without the places lists and measured nothing; rerun by the lead at 14:24): draws at a level's
+  heaviest frame +0.2 % at most (Vigelandsparken 2,664 to 2,668; Akerselva +2, Ekeberg +1, every other level the same), upright; on its
+  side the same. Frame time at the ten heaviest places 48.8 to 49.1 ms upright (Nordmarka's night the heaviest, 72 to 73 ms), 17.7 to
+  17.7 on its side.
 
 ## 6. Pictures
 
