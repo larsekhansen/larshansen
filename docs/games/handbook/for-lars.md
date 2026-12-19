@@ -896,7 +896,7 @@ change what it does.
 https://larshansen.dev/viking/?debug&told#kart
 2. The offer: lose all three lives away from a
    boss. Is the button kind, or does it nag?
-https://larshansen.dev/viking/?debug&told&level=langkaia&hearts=1&lives=1&x=1448&y=40
+https://larshansen.dev/viking/?debug&told&level=langkaia&lives=1&x=1448&y=40
 3. Five hearts: too many, too few, or right? And
    should a Game over go on from the flag at all?
 https://larshansen.dev/viking/?debug&told&help&level=akershus

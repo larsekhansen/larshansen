@@ -2969,7 +2969,7 @@ Order 106 (`orders/106-a-hand-when-wanted.md`; ADR 0088, amending 0008 and 0017;
   `game/frame.test.ts` holds every size, with a notch and without, against wrapping (one printed exception: 667 x 375 notched on both
   sides with sixteen runes, which no phone is).
 - **How to test with it on.** `?debug&help` (not remembered): `?debug&help#kart` for the map's control on, `?debug&help&cleared=all#kart`
-  for marked times (the pretended progress has times under every key), `?debug&told&help&level=langkaia&hearts=1&lives=1&x=1448&y=40&steps=240` for a
+  for marked times (the pretended progress has times under every key), `?debug&told&help&level=langkaia&lives=1&x=1448&y=40&steps=240` for a
   Game over that goes on (he drops into the water past the saunas); without `&help` the same address shows the offer. The rules: `game/rules.test.ts` ("help (order 106)"), the card's offer:
   `game/card.test.ts`, times: `game/progress.test.ts`. The sloppy players: `HELP=1` before `fresh.ts` (with `FEEL=snappy ROUTES=snappy`
   as order 72 measured): five hearts, a Game over's card answered at once, counted in the run's `overs`.

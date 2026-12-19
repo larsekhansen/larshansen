@@ -104,3 +104,17 @@ added), started at 20:39 on `796d5df`; its log `o106/work/measures.log`.
 - **tsc**: 0 lines in apps/viking, apps/landing, apps/iron-maze, apps/qr, apps/portfolio, packages/pixelkit, packages/maze; the root's
   144 lines, as origin/main's 144.
 - **The suite** on the final code before the chain: 1006 pass, 0 fail, 58 files, 338 s (origin/main's in the chain below).
+- **Order 51's walk** (every level every 22 columns, by day and under its own sky, 390 x 844, the snappy body), origin/main's build
+  against the branch's: 380 of 380 pictures byte-identical. The walk shows levels only (help off), so the map's new control is not in it.
+- **The mirrored walk** (`MIRROR=1`, "the pad does not hide the game"): 33 pass, 1 fail, Korketrekkeren, as on origin/main (order 105's
+  known gap).
+- **The suites**, one after another in the same hour: origin/main 993 pass, 0 fail, 340.3 s; `hand` 1006 pass, 0 fail, 335.7 s (4.6 s
+  less; the order's bound: no more than 15 s over); `hand` with `REACH=classic` 1006 pass, 0 fail, 342.7 s.
+- **The classic body's proofs** (`REACH=classic`, levels.test "classic:"): 32 pass, 0 fail.
+- **The other packages**: apps/landing 18 pass, apps/qr 23, packages/maze 269, packages/pixelkit 226 (and 226 with `REACH=classic`),
+  none failing.
+- **The front page**: 28 of 28 pictures byte-identical with the reference.
+- **The sound check** (`tools/hear.ts --check`): exit 0.
+- **The addresses** (`tools/links.ts`, every address in for-lars.md on the branch's build): 246 of 247 came up as named, 2,191 s. The one
+  that did not was order 106's own (line 899, the offer): it asked for `hearts=1`, and the checker found 0 because he had drowned into
+  the Game over the address is for. `hearts=1` is taken out of it and of the handover's (the water takes the life whatever the hearts).
