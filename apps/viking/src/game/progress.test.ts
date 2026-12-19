@@ -202,3 +202,37 @@ describe("times kept by body (order 71, ADR 0059)", () => {
     expect(r.progress.cleared).toEqual(["langkaia"]);
   });
 });
+
+// Order 106 (ADR 0088): a run with help keeps its best time apart, under "help:" before the body's key, so it is never set against a
+// run without help; a level cleared with help is cleared, and the ending reached with help is reached.
+describe("times with help kept apart (order 106, ADR 0088)", () => {
+  test("a helped run's best is kept under its own key, for either body, and never beats a run without help", () => {
+    expect(timeKey("langkaia", "snappy", true)).toBe("help:snappy:langkaia");
+    expect(timeKey("langkaia", "classic", true)).toBe("help:langkaia");
+    // Without help, as before order 106, whether help is given as false or not at all.
+    expect([timeKey("langkaia", "snappy", false), timeKey("langkaia", "classic", false)]).toEqual(["snappy:langkaia", "langkaia"]);
+    let p = readProgress(writeProgress(clearLevel(fresh(), "langkaia", 61000, false, {}, timeKey("langkaia", "snappy")).progress));
+    // Faster with help: a best of its own; the time without help stands.
+    let r = clearLevel(p, "langkaia", 40000, false, {}, timeKey("langkaia", "snappy", true));
+    expect(r.newBest).toBe(true);
+    p = readProgress(writeProgress(r.progress));
+    expect(p.best).toEqual({ "snappy:langkaia": 61000, "help:snappy:langkaia": 40000 });
+    // Slower without help than the helped best, faster than its own: a new best without help, the helped one as it was.
+    r = clearLevel(p, "langkaia", 50000, false, {}, timeKey("langkaia", "snappy"));
+    expect(r.newBest).toBe(true);
+    expect(r.progress.best).toEqual({ "snappy:langkaia": 50000, "help:snappy:langkaia": 40000 });
+    // Slower with help than its own best: none.
+    expect(clearLevel(r.progress, "langkaia", 45000, false, {}, timeKey("langkaia", "snappy", true)).newBest).toBe(false);
+  });
+
+  test("a level cleared with help is cleared, opens the next, and all of a line cleared with help is the ending reached", () => {
+    let p = fresh();
+    for (const id of ORDER16) p = clearLevel(p, id, 50000, false, { clean: false }, timeKey(id, "snappy", true)).progress;
+    p = readProgress(writeProgress(p));
+    expect(p.cleared).toEqual([...ORDER16]);
+    expect(isOpen(p, ORDER16, ORDER16.length - 1)).toBe(true);
+    // Both endings (the page's `state.ending`: line 1's ten runes, then line 2's six) read the levels cleared, not the times.
+    expect([allRunes(p, LINE_1), allRunes(p, LINE_2)]).toEqual([true, true]);
+    expect(Object.keys(p.best).every((k) => k.startsWith("help:snappy:"))).toBe(true);
+  });
+});

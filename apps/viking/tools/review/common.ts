@@ -19,7 +19,13 @@ export const OFF: string[] = process.env.OFF === "all" ? [..._kit.RULES] : (proc
 for (const r of OFF) if (!_kit.RULES.includes(r)) throw new Error(`OFF=${r}: no such rule (${_kit.RULES.join(", ")})`);
 const _feel = FEEL === "classic" ? {} : { feel: OFF.length ? _kit.without(_kit.FEELS[FEEL], OFF) : _kit.FEELS[FEEL] };
 if (FEEL !== "classic" && !_feel.feel) throw new Error(`FEEL=${FEEL}: no such body`);
-export const play = { ..._play, newPlay: (def: any, opts: any = {}) => _play.newPlay(def, { shield: _shield, hasShield: def.rune > 10 || def.id === "encore", ..._feel, ...opts }), placeBodyAt: (p: any, x: number, bottom: number) => _phys.placeBody(p.body, x, bottom) };
+/**
+ * Help (order 106, ADR 0088): `HELP=1` in the environment plays every level with it on (five hearts; the players then go on after a
+ * Game over, `sloppy.ts`). Without it no play is given help, and every run is as it was, byte for byte.
+ */
+export const HELP = process.env.HELP === "1";
+const _help = HELP ? { help: true } : {};
+export const play = { ..._play, newPlay: (def: any, opts: any = {}) => _play.newPlay(def, { shield: _shield, hasShield: def.rune > 10 || def.id === "encore", ..._feel, ..._help, ...opts }), placeBodyAt: (p: any, x: number, bottom: number) => _phys.placeBody(p.body, x, bottom) };
 export const physics = _phys;
 export const bot = await imp("game/bot.ts");
 export const R = await imp("levels/routes.ts");
