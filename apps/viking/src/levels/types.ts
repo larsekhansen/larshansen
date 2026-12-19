@@ -141,6 +141,11 @@ export interface View {
 export interface Art {
   /** The three far layers, at depths 0.12, 0.2 and 0.4. */
   far?(v: View): void;
+  /**
+   * Colours the far layer paints as sky, not as a layer standing in it (Ekeberg's Scream bands, order 105): the depth check
+   * (`render/depthcheck.ts`) leaves them open, so the sky seen between a band and the ridge under it is sky, not a hole.
+   */
+  farSky?: readonly string[];
   mid?(v: View): void;
   near?(v: View): void;
   /** Buildings and things behind the tiles, in the street layer. */

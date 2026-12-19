@@ -29,7 +29,7 @@ function alphaOf(style: unknown): number {
 }
 
 /** A context that draws nothing and keeps which pixels of the view are covered (by any paint not clear). */
-function coverage(w: number, h: number) {
+function coverage(w: number, h: number, sky: ReadonlySet<unknown> = new Set()) {
   const px = new Uint8Array(w * h);
   let style: unknown = "#000000";
   let ty = 0;
@@ -51,6 +51,8 @@ function coverage(w: number, h: number) {
       // Any paint over the sky is something seen there (a gradient, a wash): only a clear colour leaves it open.
       if (this.globalAlpha <= 0 || (this.globalCompositeOperation !== "source-over" && this.globalCompositeOperation !== "destination-over")) return;
       if (alphaOf(style) <= 0) return;
+      // A colour the level paints as sky (`Art.farSky`) is sky.
+      if (sky.has(style)) return;
       const x0 = Math.max(0, Math.floor(x));
       const y0 = Math.max(0, Math.floor(y + ty));
       const x1 = Math.min(w, Math.ceil(x + rw));
@@ -134,6 +136,7 @@ export function coverOf(def: LevelDef, map: TileMap, size: { w: number; h: numbe
   const mids = art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
   const him = cam.him.y + PLAYER.h / 2 - cam.y;
   const dy = size.h > size.w && size.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(him - FAR_VIEW_H / 2)) : 0;
+  const painted = new Set<unknown>(art.farSky ?? []);
   const layers: [number, (() => void) | undefined][] = [
     [0.12, art.far && (() => art.far!(v))],
     [0.2, art.mid && (() => art.mid!(v))],
@@ -143,7 +146,7 @@ export function coverOf(def: LevelDef, map: TileMap, size: { w: number; h: numbe
   for (const [f, draw] of layers) {
     if (!draw) continue;
     const s = share ? Math.round((1 - f) * cam.rise) : 0;
-    const c = coverage(size.w, size.h);
+    const c = coverage(size.w, size.h, painted);
     target(c.ctx);
     view.camX = Math.floor(cam.x);
     view.camXf = cam.x;

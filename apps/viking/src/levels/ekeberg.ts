@@ -1188,6 +1188,8 @@ export const EKEBERG: LevelDef = {
       screamSky(v.t);
       city(v);
     },
+    // The Scream's bands are its sky: the depth check counts the sky between them and the ridge as sky (order 105).
+    farSky: HILL.bands,
     mid: () => midOaks(),
     near: () => nearPark(),
     back(v) {
