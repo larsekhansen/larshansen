@@ -29,6 +29,11 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **"No room" can be the guard's, not the test's** (order 105): order 88 found no room to turn brick, marble, wood and stone's light,
+  and every lighter tone was refused too, by `kept`'s floor of `FAR`, the farthest any level's ground stood from a role. The colour tests
+  measure each level against its own ground before order 26, which is nearer. A value step held within the material's own tones
+  (`held`) passed every colour test unloosened. *When a guard refuses everything, read which number refuses it and whether the test it
+  stands for asks that much.*
 - **A step that finished in no time measured nothing** (order 104, found by the lead): the builder's measures chain was copied from
   order 103's, but not the places lists its perf step reads (`work/places-390x844.tsv`, `places-844x390.tsv`). All four perf runs
   ended in the same second, each log one ENOENT, and the summary printed "most growth +0.0 %" over zero places. The lead reran it.

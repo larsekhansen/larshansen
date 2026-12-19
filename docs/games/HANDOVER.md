@@ -2915,6 +2915,32 @@ and #367 item 3). Before and after: `apps/viking/tools/review/o104/`.
   for what it drew), `tools/glance/repeat.ts` (identical wall faces side by side in a view), `tools/glance/behind.ts` (with the night
   since this order; `--plain` as before).
 
+## Order 105: the materials, turned
+
+Order 105 (`orders/105-the-materials-turned.md`; ADR 0087, amending 0070 and 0086; the aspect map's V2.2 and V2.4, issues #303 items 1
+and 3, #369, #371 items 1, 2 and 4). Before and after: `apps/viking/tools/review/o105/`.
+
+- **How a material that cannot turn gets its texture.** First ask why it cannot turn: `kept` (`alive/ramp.ts`) refuses any tone nearer a
+  role than the tone it replaces, or than `FAR` (the farthest any level's ground stood from that role before order 26), and `FAR` is so
+  far that every lighter tone of a brick, a grey stone, marble or wood comes nearer some role. So give it a value step instead: `valued`
+  (a tone some L* lighter or darker, its chroma scaled) and `held` (drawn back toward the tone it steps from until it is no nearer any
+  of `ROLE_ALL` than the nearest of the material's own tones, its ramp and kerb, stands). Then lay the tones by the material's logic in
+  its painter: brick (`Grain.brick` in `blocks`) a lit top and a shaded end over the mortar's dark line; marble bevelled as stone is;
+  dressed stone a fifth tone where its lit top meets its lit side (`catches`, `toned`); the water's surface tile a darker band under its
+  lit top (`alive/water.ts`); sand ripples lit along their tops (`earth`'s `"sand"` case). A material with no lighter tone of its own
+  (most levels' own stone) has no room for a lighter step: say so, do not loosen the ratchet.
+- **Seeing a material without a browser.** `apps/viking/tools/review/o105/swatch.ts <dir>` draws each material of item 1 as a wall of
+  tiles from the same pieces the page copies, into PPMs; run it in origin/main's tree too for the before.
+- **Korketrekkeren's cached snow.** The run is ledges `SEG` (4 px) wide, each at its own top (`TOPS`). Under each ledge the page copies
+  one strip, `custom("kt-body k")`, `k` the ledge's place in a period of `BODY_PERIOD` (96) ledges, 260 px tall, worked out pixel by
+  pixel by `bodyAt(wx, d)` (`wx` along the period, `d` under the run's surface): `snowTone` lays the shade's clods band by band
+  (`SNOW_BANDS`), `SNOW_LAYERS` the wind's crusts, `SNOW_MARKS` the marks. A mark wider than a ledge is cut into strips each at its own
+  ledge's top, so it follows the run's slope. To add a mark, add it to `SNOW_MARKS` within the period; never key a strip on the screen.
+- **Ekeberg's woods.** `midOaks` stamps a crown (`alive/crown.ts`) per oak, keyed by radius and seed (`ek-oak f|b r k`), in `OAK` and the
+  farther row's `OAK_BACK`; the farther row is dropped below the quality ladder's top rung.
+- **The loud-view measure.** `tools/glance/behind.ts` counts a colour under a value of 0.25 as unsaturated (`FLOOR`) and prints the loud
+  views with and without it.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

@@ -854,6 +854,28 @@ https://larshansen.dev/viking/?debug&level=ekeberg
    like an old wall, or like dirt on the screen?
 https://larshansen.dev/viking/?debug&level=akershus
 
+## The materials, turned (105)
+
+Brick now has courses with a lit top and a dark
+mortar line, the Opera's marble slabs catch the
+light along their edges, Ekeberg's evening woods
+are crowns of leaves instead of beads, and the
+snow under Korketrekkeren's run gets darker and
+bluer the deeper it goes, with a buried stone, a
+drift and an old ski track in it (ADR 0087).
+
+1. Rådhuset: the city hall's brick wall. On your
+   phone, does it read as brick, or as a red
+   pattern? Is any brick too pale?
+https://larshansen.dev/viking/?debug&level=radhuset&x=2944
+2. Ekeberg: the hillside of oaks behind the path at
+   the start. Do they read as a wood now?
+https://larshansen.dev/viking/?debug&level=ekeberg
+3. Korketrekkeren: ride down and look at the snow
+   under the run. Does it read as deep snow, and
+   is anything in it louder than the sledgers?
+https://larshansen.dev/viking/?debug&level=korketrekkeren
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

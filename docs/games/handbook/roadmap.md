@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 105 is chosen from the aspect map's ranking after order 104 (`../aspects/README.md`) and the open backlog.
+Order 105, the materials turned (`../orders/105-the-materials-turned.md`, branch `turned`, ADR 0087): value steps for brick, marble,
+stone's light, the water's shade and the sand band; Ekeberg's woods in crowns; Korketrekkeren's snow carried down; the loud-view floor.
+Built; its measures and review with the lead.
 
 ## Next
 
