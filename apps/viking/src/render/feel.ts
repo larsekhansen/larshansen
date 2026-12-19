@@ -39,7 +39,7 @@ import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
 import { ENCORE, STORY, type StoryWords } from "../game/story";
 import type { Progress } from "../game/progress";
-import { fillFinish, type CardResult } from "./finish";
+import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { TALL96, snowBehind } from "../alive/upright";
@@ -1429,10 +1429,14 @@ export function createFeel(host: Host) {
     },
     /**
      * The card at a level's end filled under its title (`render/finish.ts`, order 42: out of the first script); a line's glamour lifted
-     * with it plays its sting (order 27). What a screen reader is told.
+     * with it plays its sting (order 27). What a screen reader is told. Its best is read where it is kept, by the body he played and
+     * help (order 107, #379: `keptAs`), from the play feel was last given, his.
      */
     card(r: CardResult, def: LevelDef, progress: Progress, lang: "nb" | "en", touch: boolean, bracteate: boolean, toMap: string): string {
-      const f = fillFinish(r, def, progress, lang, touch, bracteate, toMap);
+      const p = ground.p;
+      const f = fillFinish(r, def, progress, lang, touch, bracteate, toMap, p ? keptAs(def.id, feelOf(p.body).name, p.help) : def.id);
+      // The card's sound (the kit's `clear`), the page's until order 107, which moved it here for the first script's room.
+      host.sfx.play?.("clear");
       if (f.lifted) voice("lifted");
       return f.say;
     },

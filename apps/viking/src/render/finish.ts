@@ -46,19 +46,22 @@ export const FINISH_WORDS = {
 /**
  * A Game over's card where it does not start the level again, and the offer where it does (order 106, ADR 0088): in a boss's fight he
  * goes on from the bench before it (ADR 0017; its line came from `game/i18n.ts`, moved here for the first script's room, as only levels
- * with this file have a boss); with help, from the last flag or bench; without help away from a boss, help is offered beside trying
- * again. And the pause's card's line while help is on.
+ * with this file have a boss); with help, from the last flag or bench, or from the level's start where he reached none (order 107,
+ * #379: it said the flag or bench even then); without help away from a boss, help is offered beside trying again. And the pause's
+ * card's line while help is on.
  */
 export const OVER_WORDS = {
   nb: {
     boss: "Du fortsetter fra benken før kampen, med tre liv. Det du har funnet, beholder du.",
     help: "Du fortsetter fra det siste flagget eller benken, med tre liv. Det du har funnet, beholder du.",
+    start: "Du fortsetter fra starten av banen, med tre liv. Det du har funnet, beholder du.",
     offer: "Fortsett med hjelp",
     on: "Hjelp er på: fem hjerter, og Game over fortsetter fra flagget."
   },
   en: {
     boss: "You go on from the bench before the fight, with three lives. What you have found, you keep.",
     help: "You go on from the last flag or bench, with three lives. What you have found, you keep.",
+    start: "You go on from the level's start, with three lives. What you have found, you keep.",
     offer: "Go on with help",
     on: "Help is on: five hearts, and a Game over goes on from the flag."
   }
@@ -70,8 +73,15 @@ export const OVER_WORDS = {
  */
 export const overSaid = (p: Play, lang: Lang): [string?, string?] => {
   const w = OVER_WORDS[lang];
-  return p.overAtBoss ? [w.boss] : p.help ? [w.help] : [undefined, w.offer];
+  return p.overAtBoss ? [w.boss] : p.help ? [p.save ? w.help : w.start] : [undefined, w.offer];
 };
+
+/**
+ * Where a level's best time is kept for the body he played and help (order 107, #379): `timeKey` in `game/progress.ts`, written out
+ * here so the first script need not hand it to feel's file (as `debug.ts` does; the test holds the two alike). The card read the
+ * classic body's key alone, so with the snappy body, the page's, a run that was not a new best showed its own time as the best.
+ */
+export const keptAs = (id: string, body: string, help: boolean) => (help ? "help:" : "") + (body === "classic" ? id : `${body}:${id}`);
 
 /** What a level's clear gave, for its card. */
 export interface CardResult {
@@ -94,9 +104,9 @@ const el = (id: string) => document.getElementById(id)!;
  * Fills the card at a level's end under its title (the time, the best, the bracteate if the level has one, the skilling, a clean run, the
  * last line); returns what a screen reader is told, and whether a line's glamour was lifted with it (its sting is feel's to play).
  */
-export function fillFinish(r: CardResult, def: LevelDef, progress: Progress, lang: Lang, touch: boolean, bracteate: boolean, toMap: string): { say: string; lifted: boolean } {
+export function fillFinish(r: CardResult, def: LevelDef, progress: Progress, lang: Lang, touch: boolean, bracteate: boolean, toMap: string, key = def.id): { say: string; lifted: boolean } {
   const t = FINISH_WORDS[lang];
-  el("finish-line").textContent = `${formatTime(r.ms)} · ${r.newBest ? t.finishNew : t.finishBest(formatTime(progress.best[def.id] ?? r.ms))}`;
+  el("finish-line").textContent = `${formatTime(r.ms)} · ${r.newBest ? t.finishNew : t.finishBest(formatTime(progress.best[key] ?? r.ms))}`;
   const gold = el("finish-gold");
   gold.hidden = !bracteate;
   gold.textContent = r.gold ? t.goldFound : t.goldMissed;

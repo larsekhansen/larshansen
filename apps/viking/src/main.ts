@@ -998,21 +998,22 @@ function outToMap() {
 /**
  * The rune is in its slot: the card with the time, the best, the skilling, the bracteate, and a clean run. The first script puts it up
  * with its title (the encore has no rune, order 29: its card is titled with what it is) and its way on; feel's file fills in the rest
- * (`render/finish.ts`, order 42), and without it the card is that alone.
+ * (`render/finish.ts`, order 42) and plays its sound (order 107: moved for the first script's room; without that file there is none),
+ * and without it the card is that alone.
  */
 function showCard(r: CardResult) {
   state.ending = r.home ? 1 : scene.def.id === ORDER.at(-1) && allRunes(progress, LINE_2) ? 2 : 0;
   cardUp("clear", `${scene.def.rune < 0 ? scene.def.landmark[lang] : RUNE_CHARS[scene.def.rune]} · ${scene.def.name}`);
   say(feel?.card(r, scene.def, progress, lang, fingers(), !!scene.play.bracteate, t.toMap) ?? scene.def.name);
-  sfx.play("clear");
 }
 
 /**
  * No lives left: a plain card, and the level starts over with three lives; in a boss's fight, or with help, he goes on (ADR 0017, 0088:
- * its line feel's file's, `overSaid`), and without help away from a boss help is offered beside trying again (order 106).
+ * its line feel's file's, `overSaid`), and without help away from a boss help is offered beside trying again (order 106). Without
+ * feel's file, with help on, the map's file's line (order 107, #379: it said the level starts over).
  */
 function showOver() {
-  const [line = t.overLine, offer = ""] = feelFile?.overSaid(scene.play, lang) ?? [];
+  const [line = (helped && kartWords?.overHelp) || t.overLine, offer = ""] = feelFile?.overSaid(scene.play, lang) ?? [];
   cardUp("over", t.overTitle, line);
   finishHelp.hidden = !(finishHelp.textContent = offer);
   say(`${t.overTitle}. ${line}`);
