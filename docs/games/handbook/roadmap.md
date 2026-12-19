@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 19 December 2026: order 104 (the grain of things: the ground under the lane carries its material down, no wall repeats a face side by side, nothing shows under Gamlebyen's deck) reviewed, merged and live (PR #370).
+As of 19 December 2026: order 105 (the materials, turned: value steps where a hue cannot turn, Ekeberg's woods in lit crowns, Korketrekkeren's snow carried down) reviewed, merged and live (PR #373).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 104, the grain of things, PR #370 (reviewed and merged on 19 December); before it orders 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 105, the materials, turned, PR #373 (reviewed and merged on 19 December); before it orders 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 1 % used when order 104 was reviewed on 19 December (the week reset at 11:00 on 19 December; a round costs 5 to 8 points); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 3 % used when order 105 was reviewed on 19 December (the week reset at 11:00 on 19 December; a round costs 5 to 8 points); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 105 is chosen from the aspect map's ranking after order 104 (`../aspects/README.md`) and the open backlog.
+Nothing. Order 106 is chosen from the aspect map's ranking after order 105 (`../aspects/README.md`) and the open backlog.
 
 ## Next
 
@@ -124,7 +124,11 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
 - Craft (V2): order 104 (PR #370: the ground under the lane darkens in clods and carries its material's marks down in every level
   but Korketrekkeren, all levels 34 to 24 % plain at a glance; blocks and deep earth in eight variants, no identical faces side by
   side, 2,571 pairs to 0; the far layers cut under Gamlebyen's deck; `behind.ts` draws the night; ADR 0086);
-  what it left is GitHub issues #371 to #372, #372 for Lars; #303 items 1 and 3 and #369's second half still open
+  what it left is GitHub issues #371 to #372, #372 for Lars
+- Craft (V2): order 105 (PR #373: value steps within each material's own tones where a hue cannot turn, brick, marble,
+  stone's light, the water's shade, sand; Ekeberg's oaks and quarry birch in lit clumps; Korketrekkeren's snow carried down from one
+  cached strip, 54 to 14 % plain; the loud-view measure's value floor; `Art.farSky` for the depth check; ADR 0087; closes #303 and #369);
+  what it left is GitHub issues #374 to #375, #375 for Lars
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

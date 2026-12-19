@@ -29,14 +29,14 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 21 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
 | 22 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
 | 23 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 24 | V2 Pixel art & rendering craft | 3 | 4 | 3.5 | medium | 1.5 |
-| 25 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 26 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 27 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 28 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
-| 29 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
-| 30 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
-| 31 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
+| 24 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 25 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 26 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 27 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
+| 28 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 29 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
+| 30 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
+| 31 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
 | 32 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
 | 33 | W1 Narrative & characters | 1 | 3 | 3 | medium | 0 |
 | 34 | W3 Tone, humour & writing | 1 | 3 | 3 | medium | 0 |
@@ -403,7 +403,9 @@ Red team: uphold (3 to 3). One strong idea (calm Oslo, loud glam) and recognisab
 - **G33** (V1.3; impact 2, effort M): No colour script: sixteen levels coloured one by one, several under one sky, no planned arc.
 - **G34** (V1.2; impact 3, effort L): The interface and words are a second, smooth web hand beside the pixel world (scored in I1.7). (Same gap as G74: not repeated in the gaps block.)
 
-## V2 Pixel art & rendering craft: 3.5 of 5 (target 4, weight 3, confidence medium)
+## V2 Pixel art & rendering craft: 4 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 105 (the lead, 19 December 2026): 3.5 to 4.** Since order 105 (ADR 0087, amending 0070 and 0086): where a material's hue cannot turn within the ratchet it has value steps and texture by its own logic, each new tone held no nearer any role than the material's own nearest (`held`, `alive/ramp.ts`; the colour tests unchanged): brick in courses with a lit top over a dark mortar line and now and then a lighter brick, marble in bevelled slabs with a soft vein, the quay's granite catching the light at its lit corner, a darker band under the water's lit top, sand ripples lit on top. Ekeberg's hillside oaks and its quarry birch are lit clumps drawn once and copied (the woods read as woods, not beads), and Korketrekkeren's snow goes down into the dusk's blue with drifts, a buried stone and a ski track from one cached strip (54 to 14 % plain; every level now under 40 % by both of order 104's bars). Draws fell at Ekeberg (-8 %) and Korketrekkeren (-15 %), the rest as they were. With orders 88 and 104, four of the 3-anchor's five buts are answered (ramps that turn or step, backdrops quietened, ground without a plain fill or a repeat, one rule for less than a pixel); the target is reached. Not 5: the props' wood and the levels' own stone have no lit tone, marble's and water's shades cannot turn, a second pixel size exists by design, and nobody has judged the hero's appeal or the materials at phone size in the hand.
 
 **Moved after order 104 (the lead, 19 December 2026): 3 to 3.5.** Since order 104 (ADR 0086): the ground under the lane carries its material down in every level but Korketrekkeren: the textured set's earth darkens in clods from the second tile down, by lightness and the ramp's cooler shade, with roots, seams, stones and pebbles (sand: ripples and a shell) placed by each piece's key, and a level's own earth and concrete know their depth. Plain at a glance (one colour on 56 of 64 pixels of a cell), all levels 34 to 24 %: Ekeberg 65 to 12, Gamlebyen 59 to 18, Nordmarka 60 to 31. Blocks and deep earth come in eight variants with a water stain on two and a crack on two, so no wall in any level shows the same face twice side by side (2,571 pairs to 0, held by `tools/glance/repeat.ts`). The far layers are cut under Gamlebyen's jetty. No draw added, the run files and the ratchet as they were. Two of the three reasons for the hold after order 88 stand: brick, marble, the props' wood, sand, the water's shade and stone's light still keep one-hue ramps (#303 item 1), and nobody has looked in the hand; Korketrekkeren's snow is still 54 % plain and Ekeberg's trees are ellipses.
 

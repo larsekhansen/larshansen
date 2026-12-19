@@ -26,6 +26,7 @@ import { quiet, rampOf } from "../alive/ramp";
 import { crown as clumps } from "../alive/crown";
 import { LEAVES } from "../alive/craft";
 import { stamp } from "@larshansen/pixelkit/kept";
+import { quality } from "../view";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
 const seen = (x0: number, x1: number) => x1 > view.camX && x0 < view.camX + view.w;
@@ -451,19 +452,31 @@ function midOaks() {
     top.push(c >= 200 ? Infinity : (sum / 17) * TILE - 34 + Math.round(4 * Math.sin(layerWorldX(x, 0.2) * 0.02)));
   }
   for (let x = 0; x < view.w; x++) if (top[x] < Infinity) column(x, top[x], view.camY + view.h, mix(HILL.oakDark, HILL.ridge, 0.35));
-  for (let i = 0; i < 90; i++) {
-    const wx = i * 61 + ((i * 41) % 40);
-    const x = layerX(wx, 0.2);
-    if (x < -16 || x > view.w + 16) continue;
-    const foot = top[Math.max(0, Math.min(view.w - 1, x))];
-    if (foot === Infinity) continue;
-    const r = 7 + ((i * 7) % 5);
-    for (let yy = -r; yy <= r; yy++) {
-      const half = Math.floor(r * 1.25 * Math.sqrt(1 - (yy * yy) / (r * r)));
-      box(x + 1 - half, foot - r + 4 + yy, half * 2, 1, mix(yy < -r / 3 ? HILL.oakLight : HILL.oak, HILL.ridge, 0.3));
+  // Order 105 (#303 item 3, ADR 0087): the woods, not a row of beads. Each crown is clumps of leaves lit on their upper left round a
+  // darker core (`alive/crown.ts`), in the far trees' softer contrast (a five-tone ramp a third of the way to the evening's ridge), drawn
+  // once and copied; a farther row between them, a little higher and hazier, closes the gaps into a wood (dropped on the quality ladder's
+  // first rung down, with the air: ADR 0072). Until order 105 each crown was an ellipse of rows in two tones, every frame.
+  for (const back of quality.rung >= 4 ? [true, false] : [false])
+    for (let i = 0; i < 90; i++) {
+      const wx = back ? i * 61 + 30 + ((i * 23) % 20) : i * 61 + ((i * 41) % 40);
+      const x = layerX(wx, 0.2);
+      if (x < -16 || x > view.w + 16) continue;
+      const foot = top[Math.max(0, Math.min(view.w - 1, x))];
+      if (foot === Infinity) continue;
+      const r = back ? 6 + ((i * 5) % 4) : 7 + ((i * 7) % 5);
+      const half = Math.floor(r * 1.25);
+      const [w, h, k] = [half * 2, 2 * r + 1, i % 3];
+      const ramp = back ? OAK_BACK : OAK;
+      stamp(`ek-oak ${back ? "b" : "f"} ${r} ${k}`, x + 1 - half, foot - 2 * r + (back ? 0 : 4) - view.camY, w, h, () => {
+        const g = clumps(w, h, r * 7 + k * 3 + (back ? 50 : 2), { clump: 0.8, open: 0.25 });
+        for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (g[yy * w + xx] >= 0) R(xx, yy, 1, 1, ramp[g[yy * w + xx]]);
+      });
     }
-  }
 }
+/** The hillside's oaks in the evening (order 105): five tones round the oak's green, softened toward the ridge as the far trees are. */
+const OAK = rampOf(HILL.oak, 2, 2, 6, LEAVES).map((c) => mix(c, HILL.ridge, 0.3));
+/** The farther row: hazier, a step darker. */
+const OAK_BACK = rampOf(mix(HILL.oak, HILL.oakDark, 0.4), 2, 2, 5, LEAVES).map((c) => mix(c, HILL.ridge, 0.42));
 
 /** The park's birches' leaves (order 88, ADR 0070): five tones that turn round the hill's grass. */
 const PARK_BIRCH = rampOf(HILL.grass, 2, 2, 6, LEAVES);
@@ -904,6 +917,8 @@ function quarryPiece(g: Grid) {
     }
   });
 }
+/** The quarry's birch (order 105): five tones that turn round the kit's birch leaves. */
+const QUARRY_BIRCH = rampOf(PLANTS.birchLeaves, 2, 2, 6, LEAVES);
 function quarry() {
   const x0 = 142 * TILE;
   const x1 = 158 * TILE;
@@ -919,10 +934,12 @@ function quarry() {
   const by = benches[1].y;
   R(bx, by - 26, 2, 26, PLANTS.birchBark);
   for (let y = by - 24; y < by; y += 5) R(bx, y, 1, 1, PLANTS.birchMark);
-  for (let yy = -7; yy <= 7; yy++) {
-    const half = Math.floor(7 * Math.sqrt(1 - (yy * yy) / 49));
-    R(bx + 1 - half, by - 30 + yy, half * 2, 1, yy < -2 ? PLANTS.birchShine : PLANTS.birchLeaves);
-  }
+  // Order 105 (#303 item 3): its crown in clumps lit on their upper left (`alive/crown.ts`), as the park's birches, drawn once and copied
+  // (it was a disc of rows in two tones).
+  stamp("ek-quarry birch", bx - 6 - view.camX, by - 37 - view.camY, 14, 15, () => {
+    const g = clumps(14, 15, 41, { clump: 0.8, open: 0.3 });
+    for (let yy = 0; yy < 15; yy++) for (let xx = 0; xx < 14; xx++) if (g[yy * 14 + xx] >= 0) R(xx, yy, 1, 1, QUARRY_BIRCH[g[yy * 14 + xx]]);
+  });
   for (const bn of benches.slice(1)) for (let x = x0 + bn.inset; x < x1 - bn.inset; x += 3) if (n(x, bn.y) < 0.35) R(x, bn.y - 1, 1, 2, HILL.grass);
   // Blocks that fell, at the foot of the lowest face.
   for (const [dx, w, h] of [[18, 9, 6], [27, 6, 4], [212, 11, 7], [224, 5, 3]] as const) {
@@ -1171,6 +1188,8 @@ export const EKEBERG: LevelDef = {
       screamSky(v.t);
       city(v);
     },
+    // The Scream's bands are its sky: the depth check counts the sky between them and the ridge as sky (order 105).
+    farSky: HILL.bands,
     mid: () => midOaks(),
     near: () => nearPark(),
     back(v) {

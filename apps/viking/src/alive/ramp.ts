@@ -170,6 +170,33 @@ export function kept(was: string, now: string, roles: readonly { colours: readon
 }
 
 /**
+ * A value step for a material whose hue cannot turn (order 105, ADR 0087): `to` (a tone lighter or darker than `from`, the tone it steps
+ * from) drawn back toward `from`, as little as it must be, until it is no nearer any of `roles` (each a list of colours, with the distance
+ * at which it is far enough whatever it comes to) than the nearest of the material's own tones (`own`, `from` among them) stands. So a
+ * brick's lit top or a stone's catch of light stays within what the material already paints, which the order-26 ratchet has measured in
+ * every level it is drawn in.
+ */
+export function held(from: string, to: string, own: readonly string[], roles: readonly { colours: readonly string[]; far: number }[]): string {
+  const A = lab(from);
+  const B = lab(to);
+  const labs = roles.map((r) => r.colours.map(lab));
+  const least = (c: Lab, at: Lab[]) => Math.min(...at.map((x) => de2000(c, x)));
+  const mine = [from, ...own].map(lab);
+  const floor = labs.map((at, i) => Math.min(...mine.map((m) => least(m, at)), roles[i].far));
+  for (let k = 1; k > 0.05; k -= 0.1) {
+    const C: Lab = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k];
+    if (labs.every((at, i) => least(C, at) >= floor[i])) return k === 1 ? to : fromLab(C);
+  }
+  return from;
+}
+
+/** A tone `dL` of L* lighter (or darker) than `hex`, its chroma scaled by `kC` and its hue turned by `dh` degrees. */
+export function valued(hex: string, dL: number, kC = 1, dh = 0): string {
+  const { L, C, h } = lch(hex);
+  return fromLch(L + dL, C * kC, h + dh);
+}
+
+/**
  * A ramp re-toned as `shifted` does it, each tone then `kept` from the roles' colours; where a grey's shift toward the shade's pole is
  * held back, the shade is tried toward the other cool hues (blue-green, blue, green) and the light toward the other warm ones (yellow, gold,
  * orange), in that order: the first it can turn most of the way toward is taken, else the one it moves farthest toward. So a warm grey stone, whose blue shade would come toward his helmet, shades

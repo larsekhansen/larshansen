@@ -492,17 +492,13 @@ function theRun() {
     if (y === null) continue;
     R(x, y, SEG, 3, K.run);
     R(x, y + 3, SEG, 2, K.runGroove);
-    R(x, y + 5, SEG, 260, K.slope);
-    R(x, y + 18, SEG, 2, K.slopeShade);
+    // Order 105: the snow under the run, its layers and its marks, one copy a ledge (it was the slope's colour, a line of shade at 18
+    // and two more drawn every two pixels: the same lines are in the piece).
+    const k = i % BODY_PERIOD;
+    drawProp(custom(`kt-body ${k}`, SEG, BODY_H, (bx, by) => bodyAt(k * SEG + bx, by + 5)), x, y + 5, SEG);
     if (i % 3 === 0) R(x, y - 2, 2, 2, K.bank);
   }
-  // The hillside under the run: shading along it, young spruce, stones and a fence, so it is not one plain sheet.
-  for (let x = X0 + Math.max(0, Math.floor((view.camX - 2 - X0) / 2) * 2); x < Math.min(RIDE.to, view.camX + view.w); x += 2) {
-    const y = trackY(x);
-    if (y === null) continue;
-    R(x, y + 34, 2, 2, K.slopeShade);
-    R(x, y + 70, 2, 3, mix(K.slopeShade, K.slope, 0.4));
-  }
+  // The hillside under the run: young spruce, stones and a fence, so it is not one plain sheet.
   hillside();
   for (let x = X0 + 10, i = 0; x < RIDE.to; x += 37, i++) {
     if (!seen(x - 4, x + 34)) continue;
@@ -514,6 +510,83 @@ function theRun() {
     if (i % 3 === 1) R(x + 14, top + 22, 6, 3, mix(STONE.base, K.slope, 0.4));
     if (i % 4 === 2) for (let k = 0; k < 3; k++) R(x + 20 + k * 6, top - 6, 1, 6, P.woodDark);
   }
+}
+
+/**
+ * The snow under the run (order 105, #371 item 1, ADR 0087): it carries its material down as every other level's ground has since order
+ * 104. Wind-packed layers, each a crust lit along its top over a line of shade, broken now and then; under the first layers the shade
+ * comes in clods (wider than tall, as packed snow breaks), more of it the deeper, until the snow is the dusk's cool blue shade; and its
+ * own marks, sparse, placed along a period of the run: a buried stone's hump under its lit cap, a drift's edge, an old ski track's two
+ * lines, a spruce twig. Every tone is one the level paints already (the slope, the hollow, the shade, the gully's blues). A strip a
+ * ledge wide (`SEG`), drawn once and copied, so the run's ledges draw no more than they did.
+ */
+const BODY_H = 260;
+const BODY_PERIOD = 96;
+const SNOW_DOWN = [K.slope, mix(K.slope, K.slopeShade, 0.55), K.slopeShade, mix(K.slopeShade, K.dusk, 0.15), mix(K.slopeShade, K.dusk, 0.3)];
+/** Where the shade's clods come in: from each depth, the next tone down, all of it by the next. */
+const SNOW_BANDS: [number, number][] = [[26, 70], [70, 118], [118, 175], [175, 240]];
+/** The layers' depths under the run's surface (the first three where the run's lines of shade were). */
+const SNOW_LAYERS = [18, 34, 51, 70, 92, 117, 146, 178, 214];
+type SnowMark = { x: number; d: number; kind: "stone" | "drift" | "tracks" | "twig"; w: number };
+const SNOW_MARKS: SnowMark[] = [
+  { x: 14, d: 46, kind: "stone", w: 11 },
+  { x: 58, d: 82, kind: "tracks", w: 26 },
+  { x: 102, d: 28, kind: "twig", w: 7 },
+  { x: 131, d: 60, kind: "drift", w: 18 },
+  { x: 178, d: 104, kind: "stone", w: 9 },
+  { x: 214, d: 40, kind: "tracks", w: 22 },
+  { x: 258, d: 128, kind: "twig", w: 6 },
+  { x: 286, d: 74, kind: "drift", w: 16 },
+  { x: 330, d: 54, kind: "twig", w: 7 },
+  { x: 352, d: 150, kind: "stone", w: 10 }
+];
+const SNOW_STONE = [mix(STONE.dark, K.slopeShade, 0.5), mix(STONE.base, K.slopeShade, 0.5)];
+const SNOW_TWIG = mix(PLANTS.spruce, K.slopeShade, 0.45);
+/** The tone (an index of `SNOW_DOWN`) at a depth, before its marks: the band's clods. */
+function snowTone(wx: number, d: number) {
+  let t = 0;
+  for (const [a, b] of SNOW_BANDS) {
+    if (d < a) break;
+    const share = Math.min(1, (d - a) / (b - a));
+    const row = d >> 1;
+    const clod = hash4(Math.floor((wx + row * 5) / 3), row, 91);
+    t += clod < share * 0.9 + (share >= 1 ? 0.1 : 0) ? 1 : 0;
+    if (clod >= share * 0.9 + (share >= 1 ? 0.1 : 0)) break;
+  }
+  return t;
+}
+/** The colour at `wx` along the period (0 to `BODY_PERIOD * SEG`) and `d` pixels under the run's surface. */
+function bodyAt(wx: number, d: number): string {
+  let t = snowTone(wx, d);
+  for (const m of SNOW_MARKS) {
+    const dx = wx - m.x;
+    if (dx < -1 || dx > m.w + 1 || d < m.d - 4 || d > m.d + 6) continue;
+    const dy = d - m.d;
+    if (m.kind === "stone") {
+      // A stone's back under its cap of snow: the cap lit along its top, the stone showing under it in the stone's colours.
+      const half = m.w / 2;
+      const cx = dx - half;
+      const top = Math.round((cx * cx) / (half * half) * 3) - 3;
+      if (dx >= 0 && dx < m.w && dy === top - 1) return K.bank;
+      if (dx >= 0 && dx < m.w && dy >= top + 1 && dy <= 2) return SNOW_STONE[dy <= top + 1 && cx < 0 ? 1 : 0];
+    } else if (m.kind === "drift") {
+      // A drift's edge: a lit lip that curls over, its shade under it.
+      const lip = Math.round(Math.sin((dx / m.w) * Math.PI) * -2);
+      if (dx >= 0 && dx < m.w && dy === lip) return K.bank;
+      if (dx >= 1 && dx < m.w - 1 && dy === lip + 1) return SNOW_DOWN[Math.min(4, t + 1)];
+    } else if (m.kind === "tracks") {
+      // An old ski track, buried: its two lines.
+      if (dx >= 0 && dx < m.w && (dy === 0 || dy === 3) && hash4(wx, d, 93) < 0.85) return SNOW_DOWN[Math.min(4, t + 1)];
+    } else if (dx >= 0 && dx < m.w && (dy === Math.floor(dx / 3) || (dx % 2 === 1 && dy === Math.floor(dx / 3) - 1))) return SNOW_TWIG;
+  }
+  // The wind's layers: a crust lit along its top over its shade, broken now and then.
+  for (const at of SNOW_LAYERS) {
+    if (d !== at - 1 && d !== at && d !== at + 1) continue;
+    if (at > 40 && hash4(Math.floor(wx / 5), at, 92) < 0.22) break;
+    if (d === at - 1) return at < 40 ? SNOW_DOWN[t] : t ? SNOW_DOWN[t - 1] : K.bank;
+    return SNOW_DOWN[Math.min(4, t + (at < 40 ? 2 : 1))];
+  }
+  return SNOW_DOWN[t];
 }
 
 /** A small number from a place, the same every visit. */

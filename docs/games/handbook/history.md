@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 105: the materials, turned
+
+Order 105, the materials, turned (`orders/105-the-materials-turned.md`; branch `turned`; built and reviewed on 19 December, PR #373;
+ADR 0087, amending 0070 and 0086): the aspect map's V2, finished. Where a material's hue could not turn within the order-26 ratchet
+(order 88), it now steps in value, each new tone held no nearer any role's colour than the material's own nearest (`held`): brick in
+courses with a lit top over a dark mortar line and a lighter brick now and then; the Opera's marble in bevelled slabs with a soft vein;
+the quay's granite catching the light at its lit corner; a darker band under the water's lit top; sand ripples lit on top. The props'
+wood was not reached. Ekeberg's hillside oaks, which were ellipses, are lit clumps drawn once and copied, with a hazier farther row;
+its quarry birch too. Korketrekkeren's snow, the one level still more than half one colour under the lane, goes down into the dusk's
+blue with wind layers, drifts, a buried stone, a ski track and a spruce twig, from one cached strip (54 to 14 % plain). `behind.ts`
+leaves out colours darker than a value of 0.25 (19 loud views with the night to 1). In review the lead found the mirrored walk's new
+hole at Ekeberg to be the Scream's sky bands, drawn in the far layer, counted as a layer: a level now names the colours its far layer
+paints as sky (`Art.farSky`) and the depth check leaves them open. Draws fell at Ekeberg and Korketrekkeren; frame time as it was.
+Run files and the maze's ghosts byte-identical; the front page 28 of 28. V2 3.5 to 4, its target.
+
+What it left: for Lars, whether brick, marble, Ekeberg's woods and the snow read as their material on a phone (#375); for nobody, the
+props' wood, the levels' own stone without a lit tone, marble's and water's shades that cannot turn, and the tram at Gamle Oslo
+(#374).
+
 ## Order 104: the grain of things
 
 Order 104, the grain of things (`orders/104-the-grain-of-things.md`; branch `grain`; built and reviewed on 19 December, PR #370; ADR

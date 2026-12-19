@@ -21,7 +21,10 @@ function top(v: number) {
       return x >= x0 && x < x0 + w;
     };
     if (y === 0) return LIT;
-    if (y <= 6) return ripple(3, 0) && y === 3 ? LIT : ripple(3, 0) && y === 4 ? DEEPER : y === 1 && hash(v, x, 1, 63) < 0.3 ? LIT : FACE;
+    // Order 105 (#303 item 1, ADR 0087): its shade cannot turn (his blue), so the surface has a value step instead: a darker band right
+    // under the lit top, broken where the light catches a fleck of it, so the water's top reads as a surface with a depth under it.
+    if (y === 1) return hash(v, x, 1, 63) < 0.3 ? LIT : hash(v, x, 1, 65) < 0.8 ? DEEPER : FACE;
+    if (y <= 6) return ripple(3, 0) && y === 3 ? LIT : ripple(3, 0) && y === 4 ? DEEPER : FACE;
     if (y <= 10) return ripple(8, 1) && y === 8 ? FACE : (x + y + v) % 7 === 0 ? FACE : DEEPER;
     return y === 11 && hash(v, x, y, 64) < 0.4 ? DEEPER : DEEPEST;
   });
