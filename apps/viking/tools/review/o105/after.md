@@ -10,7 +10,7 @@ materials' pictures follow it (`O/bin/matshots.sh`, waiting for the chain's `MEA
    have value steps by their own logic (ADR 0087, `held`); the props' wood was not reached (its planks are drawn by each prop's own
    painter in `alive/props.ts`, not by one piece; it is the least seen of the six). The levels' own stone with no lighter tone of its own
    has no room for a catch of light. Table in section 2.
-2. **Ekeberg's trees (#303 item 3): done.** The evening oaks at depth 0.2 are crowns of lit clumps in a softened five-tone ramp with a
+2. **Ekeberg's trees (#303 item 3): done, with one regression** (a new hole in the mirrored walk at Ekeberg, section 5). The evening oaks at depth 0.2 are crowns of lit clumps in a softened five-tone ramp with a
    hazier farther row between them (dropped below the quality ladder's top rung); the quarry's birch is a crown. Drawn once and copied.
    Desktop, before and after: the hillside reads as a wood, not a row of blobs (`O/shots/before-desk/ekeberg.png`, `after-desk/`).
 3. **Korketrekkeren's snow (#371 item 1): done.** One cached strip a ledge of the run (96 along it): layers, clods into the dusk's blue,
@@ -83,9 +83,33 @@ far under the loud bar (0.61). Nothing behind the lane became louder.
 - **Tests:** the viking suite after each item's commit: 993 pass, 0 fail (item 1: 362 s; items 2 and 3: 338 s).
 - **tsc:** 0 lines in every app and package; the root check 144 lines, the same as origin/main's (`O/work/tsc.txt`).
 - **Build:** `bun run build` exit 0; the first script 58,446 bytes gzipped (origin/main 58,449; the bound 58,500).
-- **Still running at hand-back** (`O/work/measures.log`): order 51's walk, perf before and after twice, the glance measures after
-  (plainness, loud views, walls, ramps), the mirrored walk, the three suites with timing, the classic proofs, the packages' tests, the
+- **Order 51's walk** (380 frames, every level every 22 columns, by day and under its own sky, iPhone upright): origin/main's taken
+  today is byte-identical to order 104's final walk (380 of 380: the base is deterministic). The branch's: 188 identical, 192 differ,
+  by level (frames, changed pixels): Korketrekkeren 20, 911,384 (the snow under the run); Rådhuset 20, 178,563 (the brick, the water);
+  Ekeberg 20, 169,373 (the woods); Langkaia 20, 43,077 (the marble, the water); Akershus 10, 14,943 (the quay's catch of light); Bygdøy
+  22, 8,788 (sand, water); then the water's band in Vigelandsparken, Gamlebyen, Bjørvika, Østensjøvannet, Akerselva, the encore (under
+  4,000 each) and Slottet 2 (116). The most changed, `korketrekkeren-c176-own.png` and `radhuset-c176-day.png`, looked at: the snow's
+  layers and marks quieter than the run's edge and the figures; the brick tower's lit tops (`O/work/walk-final.txt`).
+- **Draws** (ADR 0063: each level's heaviest frame over order 86's 85 places, rectangles and copies, `?debug&perf`;
+  `O/work/perf-max.txt`): upright, every level +0.0 % but Ekeberg 4,951 to 4,551 (-8.1 %) and Korketrekkeren 2,074 to 1,774
+  (-14.5 %); on its side (its 10 places) +0.0 % at most. Nothing grew.
+- **Frame time**, the ten heaviest places (mean of two runs each side): upright 49.1 to 48.3 ms (Nordmarka's four heaviest at 72.7 to
+  72.1 ms, 72.3 to 71.8, 57.8 to 55.8, 52.8 to 51.5); on its side 18.2 to 18.7 ms. Within the runs' noise.
+- **The walls:** `tools/glance/repeat.ts`: 0 identical faces side by side (`O/work/repeat-after.md`).
+- **The ramps** (`O/work/ramps-after.md`): brick #63342a #86402f #9b4a3a #a25f50 (L* 28 36 41 48; was 28 36 41 41), the quay's
+  granite five tones #424a3f #67685d #7d776e #8c857a #989289 (L* to 61), marble and the water's ramps as they were (their steps are
+  in where the tones are laid, not in new tones).
+- **The mirrored walk** (`MIRROR=1 bun test src/game/frame.test.ts -t "pad does not hide"`): **32 pass, 2 fail: worse than order 104's
+  (33 pass, 1 fail, Korketrekkeren).** The new failure is Ekeberg: "844x390@3, the camera at its lowest (6, 225, rise -10): 287, 51,
+  44 x 7", a hole in the far layers (`O/work/mirror-final.log`). Not fixed (found at hand-back, the chain running on the code). Likely
+  cause: the oaks' crowns (`midOaks`) are ragged at their edges and open between their clumps where the ellipses were solid, so a band
+  between the far ridge and the hillside's fill that the ellipses covered shows through at that camera. A fix that keeps the coverage
+  exactly: under each front-row crown, one more copy of the old ellipse as a silhouette in the hillside's fill colour
+  (`mix(HILL.oakDark, HILL.ridge, 0.35)`, already painted), stamped once; Ekeberg's draws would still be under origin/main's.
+- **Still running at hand-back** (`O/work/measures.log`): the three suites with timing, the classic proofs, the packages' tests, the
   front page, `hear.ts --check`, links, the run files and the maze; then the materials' pictures.
+  The chain is process group 2015267 (`O/bin/measures105.sh`), the materials' pictures' waiter group 2043098 (`O/bin/matshots.sh`). To
+  stop them: `kill -- -2015267; kill -- -2043098`, then `bash O/bin/stop.sh 5185 5186 5187 5188` and remove `/tmp/tmp-*.xpi` of ours.
 
 ## 6. Pictures
 
@@ -120,6 +144,8 @@ Ekeberg's woods read as woods, and are they too grey? Does Korketrekkeren's snow
 - The first materials' shots by `?x=` came out as sky and sea (the level not under him); the places are now the route's steps
   (`O/work/mat.tsv`), taken after the chain.
 - Ekeberg's woods may read a little grey at the top rows of the farther row; Lars's eye decides.
+
+- The mirrored walk's new hole at Ekeberg (section 5): a regression of item 2, not fixed.
 
 ## 10. The branch
 
