@@ -38,13 +38,45 @@ and 5 of 5 on the item's commit, and the whole suite (below).
 
 ## 3. The plainness under the lane
 
-`bun tools/glance/plain.ts --md --places=middle.tsv`: before `before.md`; Korketrekkeren after (its own run, measured on the item's
-commit): 553 cells, 77 plain (14 %), 129 at a glance (23 %). The whole table after is the chain's (`O/work/plain-after.md`; see section 5).
+`bun tools/glance/plain.ts --md --places=middle.tsv` on the final code (before: `before.md`, the same table as order 104's after):
+
+| Level | Cells under the lane | Plain (62 of 64) | Share | Plain at a glance (56 of 64) | Share | Drawn as |
+|---|---|---|---|---|---|---|
+| langkaia | 0 | 0 | none | 0 | none |  |
+| akershus | 72 | 0 | 0 % | 0 | 0 % | fortress 72 |
+| radhuset | 148 | 0 | 0 % | 0 | 0 % | earth 74, rh-quay 74 |
+| slottet | 0 | 0 | none | 0 | none |  |
+| holmenkollen | 0 | 0 | none | 0 | none |  |
+| akerselva | 130 | 0 | 0 % | 1 | 1 % | ak-rock 130 |
+| nordmarka | 410 | 15 | 4 % | 128 | 31 % | nm-floor 410 |
+| stortinget | 320 | 0 | 0 % | 11 | 3 % | st-concrete 266, st-floor 54 |
+| ekeberg | 326 | 10 | 3 % | 38 | 12 % | ek-grass 281, ek-quarry 45 |
+| nabolaget | 288 | 50 | 17 % | 92 | 32 % | nb-street 196, the level's own 92 |
+| bygdoy | 250 | 42 | 17 % | 81 | 32 % | by-hall under 171, bed 36, the level's own 24 |
+| vigelandsparken | 458 | 2 | 0 % | 25 | 5 % | vg-path 104, vg-soil 1 104, vg-soil 2 104 |
+| korketrekkeren | 553 | 77 | 14 % | 129 | 23 % | the level's own 553 |
+| ostensjovannet | 520 | 29 | 6 % | 145 | 28 % | the level's own 468, ov-bank 52 |
+| bjorvika | 320 | 0 | 0 % | 54 | 17 % | bj-glass 224, bj-concrete 96 |
+| gamlebyen | 180 | 14 | 8 % | 33 | 18 % | earth 180 |
+| encore | 6 | 0 | 0 % | 0 | 0 % | earth 6 |
+| all | 3981 | 239 | 6 % | 737 | 19 % | |
+
+Korketrekkeren 54 % to 14 % (62 of 64) and 60 % to 23 % (56 of 64); every other level as it was (none of their ground under the lane
+at the middle is brick, marble, quay or sand: the stone's catch, the brick and the sand's ripples are in walls and beaches elsewhere).
+All levels: 12 % to 6 %, 24 % to 19 %. Every level is under 40 % by both bars.
 
 ## 4. The loud views behind the lane
 
-With the night, with the floor: 1 before (Nabolaget at 3360); without the floor 19 (Nordmarka 17, Nabolaget 2). `--plain`: 1 and 1.
-After: the chain's (`O/work/behind-after.md`, `behind-plain-after.md`).
+`bun tools/glance/behind.ts --md` (with the night) and `--plain`, each with order 105's floor and without it (`O/work/behind-now.md`,
+`behind-plain-now.md`; before: `before.md`):
+
+| | With the floor, before | With the floor, after | Without it, before | Without it, after |
+|---|---|---|---|---|
+| With the night | 1 (Nabolaget 3360) | 1 (Nabolaget 3360) | 19 (Nordmarka 17, Nabolaget 2) | 19 (the same) |
+| `--plain` | 1 (Nabolaget 3360) | 1 | 1 | 1 |
+
+The only backdrop that moved: Korketrekkeren's (its snow under the run is drawn with its backdrop), s90 0.19 to 0.20 with the night,
+far under the loud bar (0.61). Nothing behind the lane became louder.
 
 ## 5. Measures
 
