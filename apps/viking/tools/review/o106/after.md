@@ -99,7 +99,8 @@ The room left: 9 bytes. The next order that adds to the first script must find i
 ## Measures
 
 The chain `~/.cache/claude-scratch-larshansen/o106/bin/measures106.sh` (order 105's, the materials steps dropped, the help-on runs
-added), started at 20:39 on `796d5df`; its log `o106/work/measures.log`.
+added), 20:39 to 23:19 on `796d5df` (the code since is the docs, the address checker's list and the card test's offer); its log
+`o106/work/measures.log`. Every step finished.
 
 - **tsc**: 0 lines in apps/viking, apps/landing, apps/iron-maze, apps/qr, apps/portfolio, packages/pixelkit, packages/maze; the root's
   144 lines, as origin/main's 144.
@@ -117,4 +118,44 @@ added), started at 20:39 on `796d5df`; its log `o106/work/measures.log`.
 - **The sound check** (`tools/hear.ts --check`): exit 0.
 - **The addresses** (`tools/links.ts`, every address in for-lars.md on the branch's build): 246 of 247 came up as named, 2,191 s. The one
   that did not was order 106's own (line 899, the offer): it asked for `hearts=1`, and the checker found 0 because he had drowned into
-  the Game over the address is for. `hearts=1` is taken out of it and of the handover's (the water takes the life whatever the hearts).
+  the Game over the address is for. `hearts=1` is taken out of it and of the handover's (the water takes the life whatever the hearts); checked again alone
+  (`--only=154`): it comes up as named.
+- **Help off changes nothing**: the 51 run files (17 levels, classic, snappy, and snappy on its own routes; seeds 201 to 260 at ±2 and
+  ±4) byte-identical with order 105's (origin/main's code); the maze's ghosts byte-identical (`07b7a1800948`), its runs' report the
+  same but for the line that names where the ghosts were written.
+
+## Item 6: the sloppy players, help off and on
+
+The snappy body on its own routes (`FEEL=snappy ROUTES=snappy`, as order 72 measured), seeds 201 to 260 at ±2 and ±4, 120 runs a level,
+the same seeds help off (`o106/sloppy/f-snappyr`, byte-identical with order 105's) and on (`HELP=1`, `o106/sloppy/help-snappyr`).
+Off, a Game over ends the run; on, the player answers the card at once and goes on from the flag (counted). "Other ends on": gave up,
+off route, out of time. A clean clear: a clear without a heart lost.
+
+| Level | Clears off | Clears on | Game overs off (runs ended) | Game overs on (gone on from) | Hearts lost / run off | on | Lives lost / run off | on | Clean clears off | on | Other ends on (gave up, off route, time) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| langkaia | 119/120 | 119/120 | 0 | 0 | 0.82 | 0.83 | 0.09 | 0.00 | 66 | 66 | 1 |
+| akershus | 103/120 | 103/120 | 0 | 0 | 1.18 | 1.12 | 0.10 | 0.00 | 39 | 39 | 17 |
+| radhuset | 120/120 | 120/120 | 0 | 0 | 0.87 | 0.86 | 0.02 | 0.00 | 52 | 52 | 0 |
+| slottet | 120/120 | 120/120 | 0 | 0 | 0.78 | 0.78 | 0.03 | 0.00 | 50 | 50 | 0 |
+| holmenkollen | 102/120 | 102/120 | 0 | 0 | 0.16 | 0.16 | 0.00 | 0.00 | 89 | 89 | 18 |
+| akerselva | 120/120 | 120/120 | 0 | 0 | 1.22 | 1.24 | 0.17 | 0.02 | 42 | 42 | 0 |
+| nordmarka | 109/120 | 119/120 | 11 | 5 | 2.00 | 2.05 | 0.29 | 0.14 | 10 | 10 | 1 |
+| stortinget | 111/120 | 112/120 | 0 | 0 | 0.42 | 0.41 | 0.02 | 0.00 | 81 | 81 | 8 |
+| ekeberg | 113/120 | 113/120 | 0 | 0 | 2.02 | 2.02 | 0.31 | 0.07 | 10 | 10 | 7 |
+| nabolaget | 71/120 | 75/120 | 0 | 0 | 1.12 | 1.17 | 0.12 | 0.02 | 25 | 25 | 45 |
+| bygdoy | 120/120 | 120/120 | 0 | 0 | 0.60 | 0.60 | 0.01 | 0.00 | 67 | 67 | 0 |
+| vigelandsparken | 120/120 | 120/120 | 0 | 0 | 1.54 | 1.52 | 0.14 | 0.00 | 20 | 20 | 0 |
+| korketrekkeren | 120/120 | 120/120 | 0 | 0 | 0.07 | 0.07 | 0.00 | 0.00 | 112 | 112 | 0 |
+| ostensjovannet | 120/120 | 120/120 | 0 | 0 | 0.38 | 0.38 | 0.01 | 0.00 | 90 | 90 | 0 |
+| bjorvika | 120/120 | 120/120 | 0 | 0 | 0.90 | 0.88 | 0.07 | 0.00 | 60 | 60 | 0 |
+| gamlebyen | 120/120 | 120/120 | 0 | 0 | 0.69 | 0.71 | 0.03 | 0.00 | 62 | 62 | 0 |
+| encore | 120/120 | 120/120 | 0 | 0 | 0.38 | 0.38 | 0.00 | 0.00 | 80 | 80 | 0 |
+| all | 1928 | 1943 | 11 | 5 | 0.89 | 0.89 | 0.08 | 0.01 | 955 | 955 | 97 |
+
+What help changes most: **Nordmarka** (109 to 119 clears; the bog's pools take a life whatever the hearts, 11 runs ended in a Game
+over without help, 5 went on with it and cleared), then **Nabolaget** (71 to 75) and **Stortinget** (111 to 112). Across the line the
+lives lost per run fall from 0.08 to 0.01: the two hearts more take most of the blows that cost a life. The hearts lost per run (0.89)
+and the clean clears (955) do not move: help does not make a level easier to play well, only cheaper to fail. **No level becomes
+trivial**: the 97 runs that end without a clear end so with help as without (lost, off route, out of time: Akershus 17, Holmenkollen 18,
+Nabolaget 45), which help does not touch. The sloppy players resynchronise after a fall, so they reach a Game over far less than a
+person would; what a person gains from help is for a person to say (`for-lars.md`).
