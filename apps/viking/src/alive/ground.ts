@@ -234,8 +234,15 @@ function blocks(k: Work, c: number) {
       if (hash(v, x, cy, 6) < 0.35) cy++;
     }
   }
-  // A crack across one variant's face.
-  if (v === 3 && !g.fine && !g.smooth) {
+  // A water stain down one variant's face in four (order 104): a few blocks' pixels a tone darker, ragged, under a joint.
+  if ((v === 1 || v === 6) && !g.smooth && k.rows >= 8) {
+    const sx = 2 + Math.floor(hash(v, 0, 0, 14) * (W - 6));
+    const sy = 1 + Math.floor(hash(v, 0, 1, 15) * Math.max(1, k.rows - 8));
+    for (let y = sy; y < sy + 5 && y < k.rows; y++)
+      for (let x = sx; x < sx + 3 - (y > sy + 2 ? 1 : 0); x++) if (toneAt(k, x, y) > 1 && hash(v, x, y, 16) < 0.75) set(k, x, y, toneAt(k, x, y) - 1);
+  }
+  // A crack across one variant's face in four (two of the eight, each its own).
+  if ((v === 3 || v === 4) && !g.fine && !g.smooth) {
     let cx = 3 + Math.floor(hash(v, 0, 0, 5) * 9);
     let cy = 1 + Math.floor(hash(v, 0, 0, 6) * Math.max(1, k.rows - 6));
     for (let i = 0; i < 3; i++) {
@@ -293,6 +300,106 @@ function crate(k: Work) {
   for (const [x, y] of [[1, 1], [W - 2, 1], [1, W - 2], [W - 2, W - 2]]) set(k, x, y, 0);
 }
 
+// Order 104 (V2.2, V2.4, ADR 0086): the ground under the lane carries its material all the way down. Under its top tile earth darkens
+// the way a cut bank does: its shade comes in clods (a coarse noise, two to four pixels a clod, not a speckle) from the second tile down
+// until it is most of it by the fourth (clods of its face stay), and the deepest tone comes into the shade under that; each step is the ramp's next, which is darker and
+// cooler (`toned`), so the lane's top edge stays the lightest line. Its strata go on, fainter; its marks are its own and sparse, placed
+// by the piece's key (variant, depth, stone): roots under the top, stones and pebbles, a seam of darker earth; sand gets ripples and a
+// shell instead. Every mark is one tone from what is round it, so nothing under the lane is louder than its top two rows.
+/** How far under the earth's top its shade has come in (0 to 1) and its deepest (0 to `DEEPEST`), at `deep` pixels under the top. */
+const SHADE_FROM = 16;
+const SHADE_BY = 56;
+/** The most of the deep earth in shade: the rest stays in clods of its face, so it carries its grain all the way down. */
+const SHADE_MOST = 0.68;
+const DEEPEST_FROM = 56;
+const DEEPEST = 0.35;
+/** Each tone of a ramp's next darker and next lighter tone by its lightness (L*), not its place: a level's ramp is not always in order
+ *  (Nordmarka's forest floor: its path's dark is lighter than its soil). */
+const STEPS = new WeakMap<readonly string[], { down: number[]; up: number[] }>();
+function steps(ramp: readonly string[]) {
+  let s = STEPS.get(ramp);
+  if (!s) {
+    const order = ramp.map((c, i) => ({ i, L: lch(c).L })).sort((a, b) => a.L - b.L).map((o) => o.i);
+    const down: number[] = [];
+    const up: number[] = [];
+    order.forEach((i, j) => {
+      down[i] = order[Math.max(0, j - 1)];
+      up[i] = order[Math.min(order.length - 1, j + 1)];
+    });
+    STEPS.set(ramp, (s = { down, up }));
+  }
+  return s;
+}
+/** A pixel a tone darker (`d` -1) or lighter (1) by lightness, where it has one of the ramp's tones. */
+function stepL(k: Work, x: number, y: number, d: -1 | 1) {
+  const t = toneAt(k, x, y);
+  if (t >= 0) set(k, x, y, (d < 0 ? steps(k.g.ramp).down : steps(k.g.ramp).up)[t]);
+}
+function deepEarth(k: Work, x: number, y: number, deep: number): number {
+  const { v } = k;
+  const { down } = steps(k.g.ramp);
+  const shade = SHADE_MOST * Math.max(0, Math.min(1, (deep - SHADE_FROM) / (SHADE_BY - SHADE_FROM)));
+  const deepest = Math.max(0, Math.min(DEEPEST, ((deep - DEEPEST_FROM) / 64) * DEEPEST));
+  // A coarse noise, so the darker earth comes in clods: cells of four by four, broken by cells of two.
+  const n = hash(v, x >> 2, deep >> 2, 40) * 0.6 + hash(v, x >> 1, deep >> 1, 41) * 0.4;
+  const face = F(k);
+  let t = n < shade ? down[face] : face;
+  if (t !== face && hash(v + 8, x >> 1, deep >> 1, 42) < deepest) t = down[t];
+  // The strata go on down, fainter: a pixel of the next tone down along a wavering line, broken more often.
+  if ((deep + Math.round(Math.sin((x * Math.PI) / 8 + v))) % 11 === 0 && hash(v, x >> 3, y, 22) < 0.3) t = down[t];
+  return t;
+}
+/** The earth's own marks under its top tile, by its key: roots, a seam, ripples and a shell in sand. */
+function deepMarks(k: Work) {
+  const { g, v, depth } = k;
+  const sand = g.top === "sand";
+  const dark = (x: number, y: number) => stepL(k, x, y, -1);
+  if (sand) {
+    // Ripples: a short arc a tone down, lit (a tone up) on its upper side, in one tile of two, fewer deeper.
+    if (hash(v, depth, 0, 43) < 0.6 - depth * 0.08) {
+      const rx = 1 + Math.floor(hash(v, depth, 1, 44) * 9);
+      const ry = 2 + Math.floor(hash(v, depth, 2, 45) * 11);
+      const len = 4 + Math.floor(hash(v, depth, 3, 46) * 3);
+      for (let i = 0; i < len; i++) {
+        const yy = ry + (i === 0 || i === len - 1 ? 1 : 0);
+        dark(rx + i, yy);
+        if (i > 0 && i < len - 1) stepL(k, rx + i, yy - 1, 1);
+      }
+    }
+    // A shell now and then: a pale pixel with its shadow under it.
+    if (hash(v, depth, 4, 47) < 0.25) {
+      const sx = 2 + Math.floor(hash(v, depth, 5, 48) * 11);
+      const sy = 2 + Math.floor(hash(v, depth, 6, 49) * 11);
+      const band = g.band ?? g.ramp;
+      put(k, sx, sy, band[band.length - 1]);
+      dark(sx, sy + 1);
+      dark(sx + 1, sy + 1);
+    }
+    return;
+  }
+  // A root down from the top under it (the second tile), wandering, in about one tile of two; one deeper, thinner, in one of five.
+  if ((depth === 1 && hash(v, 1, 0, 50) < 0.5) || (depth === 2 && hash(v, 2, 0, 50) < 0.2)) {
+    let rx = 2 + Math.floor(hash(v, depth, 1, 51) * 12);
+    const len = depth === 1 ? 6 + Math.floor(hash(v, depth, 2, 52) * 6) : 4;
+    for (let y = 0; y < len && y < k.rows; y++) {
+      dark(rx, y);
+      const h = hash(v, depth, y, 53);
+      if (h < 0.3) rx--;
+      else if (h > 0.7) rx++;
+      rx = Math.max(0, Math.min(W - 1, rx));
+    }
+  }
+  // A seam of darker earth across the tile now and then: two rows a tone down, its edge ragged.
+  if (depth >= 2 && hash(v, depth, 7, 54) < 0.25) {
+    const sy = 3 + Math.floor(hash(v, depth, 8, 55) * 9);
+    for (let x = 0; x < W; x++) {
+      const yy = sy + (hash(v, x >> 2, depth, 56) < 0.5 ? 0 : 1);
+      dark(x, yy);
+      if (hash(v, x, depth, 57) < 0.4) dark(x, yy + 1);
+    }
+  }
+}
+
 /** Earth under its top band: the band (grass with tufts over its edge, sand, paving, gravel, moss, setts, snow), its dark line, then earth with pebbles, roots and strata. */
 function earth(k: Work) {
   const { g, v, m } = k;
@@ -321,6 +428,10 @@ function earth(k: Work) {
       // (the top tile's its face, the next with clods of shade, then more), so it is lightest where its top meets it.
       const hp = hash(v, x, y, 21);
       const deep = k.depth * TILE + y;
+      if (k.depth >= 1) {
+        set(k, x, y, deepEarth(k, x, y, deep));
+        continue;
+      }
       if ((deep + Math.round(Math.sin((x * Math.PI) / 8))) % 9 === 0 && hash(v, x >> 3, y, 22) < 0.45) t = 1;
       else if (deep > 12 && hash(v, x >> 1, y, 28) < Math.min(0.06, (deep - 12) / 200)) t = 1;
       if (hp < 0.012) t = 0;
@@ -351,6 +462,7 @@ function earth(k: Work) {
     set(k, px, py + 1, 1);
     set(k, px + 1, py + 1, 0);
   }
+  if (k.depth >= 1 && !g.under) deepMarks(k);
   if (top && k.depth === 0 && !g.under && g.top !== "paving" && g.top !== "setts") {
     // A root hanging from the band now and then.
     if (v % 2) {
@@ -751,7 +863,9 @@ export function drawFlat(p: Piece, x: number, y: number) {
 /** The piece of `g` for a tile with edges `m` (bits), a variant from its place, at a depth (0 to 3) under its top. */
 export function piece(given: Grain, c: number, r: number, m: number, depth = 0): Piece {
   const g = toned(given);
-  const v = Math.floor(hash(c, r, 7) * 4);
+  // Order 104 (#303 item 2, ADR 0086): a wall's blocks, and earth under its top, in eight variants, the even columns' four and the odd
+  // columns' four, so no two side by side are ever the same face; the rest in four, as they were.
+  const v = g.kind === "blocks" || (g.kind === "earth" && depth >= 1) ? (c & 1) * 4 + Math.floor(hash(c, r, 7) * 4) : Math.floor(hash(c, r, 7) * 4);
   const phase = (g.w ?? 0) > W ? ((c * W) % g.w!) / W : g.kind === "girder" ? c % 2 : 0;
   // Earth's stone, in about one tile in six (order 88).
   const stone = g.kind === "earth" && g.accent?.stone && !g.under && hash(c, r, 31) < 0.16 ? 1 + Math.floor(hash(c, r, 32) * 3) : 0;
@@ -785,6 +899,8 @@ export const DRAWN: { tiles?: Set<number>; grains?: Set<Grain>; pieces?: Map<num
 
 /** A tile of `g` at (c, r), its top left at (x, y): its edges from the map, unless the level says them. */
 export function tile(g: Grain, c: number, r: number, x: number, y: number, map: TileMap, sky: Sky | null, m = edgesAt(map, c, r, sky), depth = 0) {
+  // Order 104: a level's own earth or concrete knows how deep under its top it lies, as the shared ground does (the level gave none).
+  if (!depth && (g.kind === "earth" || g.kind === "concrete") && g !== BED && !(m & TOP)) while (depth < DEPTHS && map.isSolid(c, r - depth - 1)) depth++;
   const p = piece(g, c, r, m, depth);
   draw(p, x, y);
   DRAWN.pieces?.set(r * 4096 + c, { p, g });
@@ -792,6 +908,9 @@ export function tile(g: Grain, c: number, r: number, x: number, y: number, map: 
   DRAWN.grains?.add(toned(g));
   return true;
 }
+
+/** How deep under its top a tile of earth or concrete is told it lies, at most (order 104: 3 until then, all of it at the fourth's). */
+const DEPTHS = 6;
 
 /** The edge bits, for a level that works its own out. */
 export const EDGE = { TOP, LEFT, RIGHT, FOOT, UNDER, CL, CR, SNOWY, WATERLINE, SALT, WET: WATERLINE | SALT } as const;
@@ -875,7 +994,7 @@ function shared(t: string, c: number, r: number, x: number, y: number, map: Tile
       const s = art.ground(c);
       // How deep under its top it lies (0 to 3, order 88): the earth darker the deeper, its stones not in rows.
       let depth = 0;
-      while (depth < 3 && map.tileAt(c, r - depth - 1) === "#") depth++;
+      while (depth < DEPTHS && map.tileAt(c, r - depth - 1) === "#") depth++;
       return tile(earthOf(sky.snow && top ? { ...s, kind: "snow" } : s), c, r, x, y, map, sky, undefined, depth);
     }
     case "Q": {

@@ -10,7 +10,7 @@
 // With `--places=<tsv>` (name, then the page's address with `level=` and `steps=`, as the review's pictures are taken) the place is
 // where the route stands after that many steps, as the page's `?auto&steps=` plays it, so the measure is of the picture's own frame.
 //
-//   bun tools/glance/plain.ts [--md] [--level=id] [--size=844x390] [--png=dir] [--places=tsv]
+//   bun tools/glance/plain.ts [--md] [--level=id] [--size=844x390] [--png=dir [--raw]] [--places=tsv]
 
 import { TILE } from "@larshansen/pixelkit/config";
 import { target, view } from "@larshansen/pixelkit/paint";
@@ -20,6 +20,7 @@ import { autopilot, type Move } from "../../src/game/bot";
 import { newPlay, stepPlay } from "../../src/game/play";
 import { SHIELD_RULES } from "../../src/game/shield";
 import { readFileSync } from "node:fs";
+import { DRAWN } from "../../src/alive/ground";
 import { drawTiles, drawWater } from "../../src/render/tiles";
 import { DPR, framed, places, raster, viewOf } from "../../src/render/uprightframe";
 import { skyOf } from "../../src/render/fields";
@@ -35,7 +36,7 @@ const PLAIN = CELL * CELL - 2;
 const SPECKLED = CELL * CELL - 8;
 
 const rows: string[] = [];
-if (md) rows.push("| Level | Cells under the lane | Plain (62 of 64) | Share | Plain at a glance (56 of 64) | Share |", "|---|---|---|---|---|---|");
+if (md) rows.push("| Level | Cells under the lane | Plain (62 of 64) | Share | Plain at a glance (56 of 64) | Share | Drawn as |", "|---|---|---|---|---|---|---|");
 let all = 0;
 let allPlain = 0;
 let allSpeckled = 0;
@@ -68,6 +69,7 @@ for (const id of ids) {
   const vv = viewOf(sky, mid.t, { x: mid.x, y: mid.y });
   // The street's backdrop first, for a level whose run is its own ground drawn there (Korketrekkeren's snow).
   def.art.back(vv);
+  DRAWN.pieces = new Map();
   drawWater(map, mid.t);
   drawTiles(map, def.art, sky, def.underground);
   // What the level draws under its tiles (upright only on the page; on its side the art says itself whether it draws).
@@ -94,6 +96,9 @@ for (const id of ids) {
   const own = new Float32Array(w).fill(Infinity);
   for (const g of def.grounds?.everywhere() ?? [])
     for (let x = Math.max(0, Math.floor(g.x - view.camX)); x < Math.min(w, Math.ceil(g.x + g.w - view.camX)); x++) if (g.y >= view.camY) own[x] = Math.min(own[x], g.y);
+  const drawn = DRAWN.pieces;
+  DRAWN.pieces = undefined;
+  const made = new Map<string, number>();
   let cells = 0;
   let plain = 0;
   let speckled = 0;
@@ -119,6 +124,10 @@ for (const id of ids) {
         }
       if (!under) continue;
       cells++;
+      const wc = Math.floor((view.camX + cx + CELL / 2) / TILE);
+      const wr = Math.floor((view.camY + cy + CELL / 2) / TILE);
+      const name = drawn.get(wr * 4096 + wc)?.g.name.replace(/^earth .*/, "earth") ?? "the level's own";
+      made.set(name, (made.get(name) ?? 0) + 1);
       const most = Math.max(...count.values());
       const p = most >= PLAIN;
       if (p) plain++;
@@ -134,7 +143,7 @@ for (const id of ids) {
     for (let i = 0; i < w * h; i++)
       for (let j = 0; j < 3; j++) {
         const c = l.px[i * 3 + j] * l.al[i];
-        body[i * 3 + j] = Math.round(shade[i] === 2 ? (j === 0 ? c * 0.5 + 127 : c * 0.5) : shade[i] === 1 ? (j === 1 ? c * 0.5 + 100 : c * 0.5) : c);
+        body[i * 3 + j] = "raw" in args ? Math.round(c) : Math.round(shade[i] === 2 ? (j === 0 ? c * 0.5 + 127 : c * 0.5) : shade[i] === 1 ? (j === 1 ? c * 0.5 + 100 : c * 0.5) : c);
       }
     writeFileSync(`${args.png}/${id}.ppm`, Buffer.concat([Buffer.from(head), body]));
   }
@@ -143,9 +152,10 @@ for (const id of ids) {
   allPlain += plain;
   allSpeckled += speckled;
   const pc = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(0)} %` : "none");
-  rows.push(md ? `| ${id} | ${cells} | ${plain} | ${pc(plain, cells)} | ${speckled} | ${pc(speckled, cells)} |` : `${id.padEnd(16)} ${String(cells).padStart(4)} cells under the lane, plain ${pc(plain, cells)}, at a glance ${pc(speckled, cells)}`);
+  const what = [...made].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, k]) => `${n} ${k}`).join(", ");
+  rows.push(md ? `| ${id} | ${cells} | ${plain} | ${pc(plain, cells)} | ${speckled} | ${pc(speckled, cells)} | ${what} |` : `${id.padEnd(16)} ${String(cells).padStart(4)} cells under the lane, plain ${pc(plain, cells)}, at a glance ${pc(speckled, cells)}; ${what}`);
 }
-if (ids.length > 1) rows.push(md ? `| all | ${all} | ${allPlain} | ${pc0(allPlain, all)} | ${allSpeckled} | ${pc0(allSpeckled, all)} |` : `all ${all} cells, plain ${pc0(allPlain, all)}, at a glance ${pc0(allSpeckled, all)}`);
+if (ids.length > 1) rows.push(md ? `| all | ${all} | ${allPlain} | ${pc0(allPlain, all)} | ${allSpeckled} | ${pc0(allSpeckled, all)} | |` : `all ${all} cells, plain ${pc0(allPlain, all)}, at a glance ${pc0(allSpeckled, all)}`);
 function pc0(n: number, d: number) {
   return d ? `${((100 * n) / d).toFixed(0)} %` : "none";
 }
