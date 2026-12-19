@@ -781,11 +781,13 @@ export function edgesAt(map: TileMap, c: number, r: number, sky: Sky | null, ope
 }
 
 /** For the tests: every tile drawn from the textured set (its row times 4096 and its column), and every material that drew one. */
-export const DRAWN: { tiles?: Set<number>; grains?: Set<Grain> } = {};
+export const DRAWN: { tiles?: Set<number>; grains?: Set<Grain>; pieces?: Map<number, { p: Piece; g: Grain }> } = {};
 
 /** A tile of `g` at (c, r), its top left at (x, y): its edges from the map, unless the level says them. */
 export function tile(g: Grain, c: number, r: number, x: number, y: number, map: TileMap, sky: Sky | null, m = edgesAt(map, c, r, sky), depth = 0) {
-  draw(piece(g, c, r, m, depth), x, y);
+  const p = piece(g, c, r, m, depth);
+  draw(p, x, y);
+  DRAWN.pieces?.set(r * 4096 + c, { p, g });
   DRAWN.tiles?.add(r * 4096 + c);
   DRAWN.grains?.add(toned(g));
   return true;

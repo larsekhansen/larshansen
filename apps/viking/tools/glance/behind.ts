@@ -5,14 +5,20 @@
 // a backdrop "within 0.1 of the figures" is one whose loudest tenth (its ninetieth percentile of saturation) is 0.59 or more in a view
 // where it covers a tenth of the picture or more.
 //
-//   bun tools/glance/behind.ts [--md] [--level=id]
+// Order 104 (#303 item 5): as the page draws it after dusk. Under a level's own hour the street's layer is tinted (`TINT`, as `composed`
+// tints every pass), and where a level has a dark of its own (`dark`, `render/night.ts`: Vålerenga's lane in Gamle Oslo, the forest) the
+// night's colour lies over it as deep as the dark is, its depth over a view the mean of its columns'. Until order 104 the tool drew
+// Gamle Oslo without its night, so it measured louder than the eye sees. `--plain` measures as before (no tint, no dark).
+//
+//   bun tools/glance/behind.ts [--md] [--level=id] [--plain]
 
 import { ROLES } from "@larshansen/pixelkit/palette";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { newPlay } from "../../src/game/play";
 import { BUILT, loadLevel } from "../../src/levels/index";
 import type { View } from "../../src/levels/types";
-import { areaRecorder, mixRgb, parseColour, percentile, satVal, skyOf } from "../../src/render/fields";
+import { areaRecorder, mixRgb, parseColour, percentile, satVal, skyOf, tinted } from "../../src/render/fields";
+import { NIGHT } from "../../src/render/night";
 import { airOf, backHazeOf, hazeOf } from "../../src/render/haze";
 import { LANGKAIA_MID, drawMidground, midHaze } from "../../src/alive/midground";
 import { skyFor } from "@larshansen/pixelkit/oslo";
@@ -29,13 +35,19 @@ const LOUD = figS - 0.1;
 const SHARE = 0.1;
 
 type Stat = { s50: number; s90: number; v50: number; v90: number; share: number };
-function stats(area: Map<string, number>, air: [number, number, number], haze: number, whole: number): Stat | null {
+const plain = "plain" in args;
+const NIGHT_RGB = NIGHT.split(",").map(Number) as [number, number, number];
+/** A colour as the page shows it: hazed toward the air, then (unless `--plain`) tinted for the hour and under the level's own dark. */
+type Seen = { phase: Parameters<typeof tinted>[1]; dark: number };
+function stats(area: Map<string, number>, air: [number, number, number], haze: number, whole: number, seen?: Seen): Stat | null {
   const xs: { s: number; v: number; w: number }[] = [];
   let sum = 0;
   for (const [c, a] of area) {
     const p = parseColour(c);
     if (!p) continue;
-    xs.push({ ...satVal(mixRgb(p.rgb, air, haze)), w: a });
+    let rgb = mixRgb(p.rgb, air, haze);
+    if (seen && !plain) rgb = mixRgb(tinted(rgb, seen.phase), NIGHT_RGB, seen.dark);
+    xs.push({ ...satVal(rgb), w: a });
     sum += a;
   }
   if (!sum) return null;
@@ -69,6 +81,7 @@ for (const id of ids) {
   const allBack = new Map<string, number>();
   const allMid = new Map<string, number>();
   let worst: { s90: number; x: number; share: number } | null = null;
+  const darkAll: number[] = [];
   const loud: number[] = [];
   for (let x = 0; x + view.w <= map.width + 160; x += 160) {
     const y = def.underground ? Math.round(map.height - 200) : Math.round(streetAt(map, def, x + 160) - 130);
@@ -83,15 +96,23 @@ for (const id of ids) {
     if (mids) drawMidground(def, mids, map, def.art.ground(0).top);
     for (const [c, a] of rb.area) allBack.set(c, (allBack.get(c) ?? 0) + a);
     for (const [c, a] of rm.area) allMid.set(c, (allMid.get(c) ?? 0) + a);
-    const s = stats(rb.area, air, back, view.w * view.h);
+    // The level's own dark over this view: the mean of its columns' (every 8 px), as deep as `drawNight` lays it.
+    let dark = 0;
+    if (def.dark) {
+      for (let dx = 0; dx < view.w; dx += 8) dark += Math.max(0, Math.min(1, def.dark(x + dx, v)));
+      dark /= view.w / 8;
+    }
+    darkAll.push(dark);
+    const s = stats(rb.area, air, back, view.w * view.h, { phase, dark });
     if (s && s.share >= SHARE) {
       if (!worst || s.s90 > worst.s90) worst = { s90: s.s90, x, share: s.share };
       if (s.s90 >= LOUD) loud.push(x);
     }
   }
   Object.assign(view, was);
-  const b = stats(allBack, air, back, 1);
-  const m = stats(allMid, air, mh, 1);
+  const meanDark = darkAll.length ? darkAll.reduce((a, b) => a + b, 0) / darkAll.length : 0;
+  const b = stats(allBack, air, back, 1, { phase, dark: meanDark });
+  const m = stats(allMid, air, mh, 1, { phase, dark: meanDark });
   const f = (s: Stat | null) => (s ? `${s.s50.toFixed(2)} / ${s.s90.toFixed(2)}, ${s.v50.toFixed(2)}` : "none");
   const w = worst ? `${worst.s90.toFixed(2)} at ${worst.x} (${(worst.share * 100).toFixed(0)} %)` : "none";
   const l = loud.length ? `${loud.length}: ${loud.slice(0, 8).join(", ")}${loud.length > 8 ? " ..." : ""}` : "none";
