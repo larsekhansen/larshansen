@@ -3,7 +3,7 @@ import { WHITE } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
-import { openAt, streetAt, streetLine, wetAt, type Grounded } from "./rise";
+import { deckAt, openAt, streetAt, streetLine, wetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
 import { BIRCH, LEAF, NEEDLE } from "./craft";
@@ -401,7 +401,8 @@ function bank(map: TileMap, def: Grounded, sink: number, ground: string) {
 
 /**
  * Whether a piece may stand where it is now, over the world from `x0` to `x1`, the street's line at `street` (world y): never over a pit
- * with nothing at its foot (it would stand on nothing), and since order 82 (#246) never on water unless it is a ship, nor behind a
+ * with nothing at its foot (it would stand on nothing), and since order 82 (#246) never on water unless it is a ship (since order 104,
+ * #367, nor on a deck over water or a gap: its foot would show through the gap under the deck), nor behind a
  * ledge's yellow paint at the street's own height (an edge marker, as by the drop to Østensjøvannet's lake: a one-way ledge within a
  * tile over the street's line in front of it): depth must not cost a read. Each column under it is looked at (until order 82 three).
  */
@@ -410,7 +411,7 @@ export function midClear(map: TileMap, def: Grounded, kind: MidKind, x0: number,
   const foot = street;
   for (let wx = x0; wx < x1 + TILE; wx += TILE) {
     const x = Math.min(wx, x1);
-    if (openAt(map, def, x) || (kind !== "ship" && wetAt(map, def, x))) return false;
+    if (openAt(map, def, x) || (kind !== "ship" && (wetAt(map, def, x) || deckAt(map, def, x)))) return false;
     const c = Math.floor(x / TILE);
     for (let r = Math.max(0, Math.floor(top / TILE)); r <= Math.min(map.rows - 1, Math.floor(foot / TILE)); r++) if (map.isOneWay(c, r)) return false;
   }
@@ -460,7 +461,7 @@ function near(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number
   }
   for (let c = Math.floor(x0 / TILE); c <= Math.floor(x1 / TILE); c++) {
     const m = c * TILE + TILE / 2;
-    if (openAt(map, def, m) || (kind !== "ship" && wetAt(map, def, m))) return true;
+    if (openAt(map, def, m) || (kind !== "ship" && (wetAt(map, def, m) || deckAt(map, def, m)))) return true;
     if (c < 0 || c >= map.cols) continue;
     for (let r = Math.max(0, Math.floor((Math.round(lo) - TILE) / TILE)); r <= Math.min(map.rows - 1, Math.floor(Math.round(hi) / TILE)); r++) if (map.isOneWay(c, r)) return true;
   }

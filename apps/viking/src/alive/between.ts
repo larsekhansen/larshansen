@@ -1,9 +1,10 @@
+import { TILE } from "@larshansen/pixelkit/config";
 import { ctx, layerOrigin, light, seeded, view } from "@larshansen/pixelkit/paint";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
 import { EASE, clearance } from "./midground";
-import { streetAt, type Grounded } from "./rise";
+import { deckAt, openAt, streetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
 import { BIRCH, LEAF, NEEDLE } from "./craft";
@@ -299,6 +300,8 @@ export interface BetweenPlaced {
   x: number;
   foot: number;
   sunk: number;
+  /** Over a deck or a gap (a mast, a post or reeds only): cut at the street's line (order 104). */
+  cut?: boolean;
 }
 
 /**
@@ -319,7 +322,9 @@ export function betweenPlaced(def: Grounded & { id: string }, b: Between, map: T
     const d = clearance(map, def, p.kind === "mast" || p.kind === "post" || p.kind === "reeds" ? "ship" : "house", wx - p.w / 2, wx + p.w / 2, street);
     if (d <= 0) return;
     const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + 2));
-    out.push({ p, x, foot: street + ROOT + 2, sunk });
+    let cut = false;
+    for (let u = wx - p.w / 2; u <= wx + p.w / 2 + TILE && !cut; u += TILE) cut = deckAt(map, def, Math.min(u, wx + p.w / 2)) || openAt(map, def, Math.min(u, wx + p.w / 2));
+    out.push({ p, x, foot: street + ROOT + 2, sunk, cut });
   };
   for (const p of row) place(p, p.x - o);
   // The nearer ones: where a canvas of their own would put them (their x in their own layer's pixels, as world x times their share).
@@ -346,7 +351,17 @@ export function drawBetween(def: Grounded & { id: string }, b: Between, map: Til
       g.restore();
       continue;
     }
-    drawFar(f, q.x, q.foot);
+    // A mast, a post or reeds where the street is a deck over water or a gap (order 104, #367): cut at the street's line, so nothing of
+    // it shows through the gap under the deck.
+    if (q.cut) {
+      const g = ctx();
+      g.save();
+      g.beginPath();
+      g.rect(Math.round(q.x) - 1, 0, f.w + 2, line - view.camY + 1);
+      g.clip();
+      drawFar(f, q.x, q.foot);
+      g.restore();
+    } else drawFar(f, q.x, q.foot);
     if (dark && (q.p.kind === "lamp" || q.p.kind === "truss")) {
       const l = lantern(q.p);
       light(Math.round(q.x) + view.camX + l.x, q.foot - l.to, l.w, l.to - l.from + 1, "lamp");
