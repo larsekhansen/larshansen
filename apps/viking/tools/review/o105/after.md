@@ -10,7 +10,8 @@ materials' pictures follow it (`O/bin/matshots.sh`, waiting for the chain's `MEA
    have value steps by their own logic (ADR 0087, `held`); the props' wood was not reached (its planks are drawn by each prop's own
    painter in `alive/props.ts`, not by one piece; it is the least seen of the six). The levels' own stone with no lighter tone of its own
    has no room for a catch of light. Table in section 2.
-2. **Ekeberg's trees (#303 item 3): done, with one regression** (a new hole in the mirrored walk at Ekeberg, section 5). The evening oaks at depth 0.2 are crowns of lit clumps in a softened five-tone ramp with a
+2. **Ekeberg's trees (#303 item 3): done.** Its one regression at hand-back, a new hole in the mirrored walk at Ekeberg, was a false
+   hole in the depth check, which the lead mended (section 5, "Finished by the lead"). The evening oaks at depth 0.2 are crowns of lit clumps in a softened five-tone ramp with a
    hazier farther row between them (dropped below the quality ladder's top rung); the quarry's birch is a crown. Drawn once and copied.
    Desktop, before and after: the hillside reads as a wood, not a row of blobs (`O/shots/before-desk/ekeberg.png`, `after-desk/`).
 3. **Korketrekkeren's snow (#371 item 1): done.** One cached strip a ledge of the run (96 along it): layers, clods into the dusk's blue,
@@ -106,6 +107,18 @@ far under the loud bar (0.61). Nothing behind the lane became louder.
   between the far ridge and the hillside's fill that the ellipses covered shows through at that camera. A fix that keeps the coverage
   exactly: under each front-row crown, one more copy of the old ellipse as a silhouette in the hillside's fill colour
   (`mix(HILL.oakDark, HILL.ridge, 0.35)`, already painted), stamped once; Ekeberg's draws would still be under origin/main's.
+- **Finished by the lead** (the lead's own words, after the hand-back). The mirrored walk's Ekeberg hole was not a hole. The far layer
+  at depth 0.12 is the Scream's sky, its bands painted in that layer; the depth check (`render/depthcheck.ts`) counted the bands as a
+  layer standing in the sky, so the sky between the lowest band and the far ridge under it, covered at rest by the farther row of oaks
+  (drawn only on the quality ladder's top rung) and open at the camera's lowest, looked like a fresh, enclosed hole. A player sees sky
+  there, as on origin/main above the ridge. Tried first and not enough: a solid ellipse under each crown, a higher wood fill. The
+  mend (`74b8abe`): `Art.farSky` (`levels/types.ts`), the colours a level paints as sky in its far layer; the depth check leaves them
+  open; Ekeberg names `HILL.bands`. No level's picture changed (it is the check's, not the game's). The full mirrored walk after the
+  mend: 33 pass, 1 fail, as order 104's: only Korketrekkeren's known gap ("844x390@3, the camera at its furthest from rest (2585, 242, rise 30): 44, 44, 39 x 22"), Ekeberg passing (`O/work/mirror-lead.log`). The chain on the code (`61fc3c6`), `O/work/measures.log`: the three suites 993 pass 0 fail each (main 346.9 s,
+  branch 330.8 s, REACH=classic 343.8 s); the classic proofs 32 pass 0 fail; the packages' tests pass; the front page 28 of 28
+  byte-identical; `hear.ts --check` exit 0; links 244 of 244; the run files 51 of 51 the same, the maze's runs differing only in 4 path
+  lines; the ghosts `07b7a1800948` before and after. The materials' places (`O/crops/mat-*.png`) came out mostly beside the material
+  (brick's shows Ekeberg's hill, not Rådhuset's wall): the swatches are the evidence; the crops' places stay with the backlog.
 - **Still running at hand-back** (`O/work/measures.log`): the three suites with timing, the classic proofs, the packages' tests, the
   front page, `hear.ts --check`, links, the run files and the maze; then the materials' pictures.
   The chain is process group 2015267 (`O/bin/measures105.sh`), the materials' pictures' waiter group 2043098 (`O/bin/matshots.sh`). To
@@ -145,7 +158,8 @@ Ekeberg's woods read as woods, and are they too grey? Does Korketrekkeren's snow
   (`O/work/mat.tsv`), taken after the chain.
 - Ekeberg's woods may read a little grey at the top rows of the farther row; Lars's eye decides.
 
-- The mirrored walk's new hole at Ekeberg (section 5): a regression of item 2, not fixed.
+- The mirrored walk's new hole at Ekeberg (section 5): a false hole in the depth check (the Scream's bands counted as a layer); the
+  lead mended the check with `Art.farSky` (`74b8abe`). Other levels that paint sky in a far layer have not been looked at for the same.
 
 ## 10. The branch
 

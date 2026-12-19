@@ -2940,6 +2940,10 @@ and 3, #369, #371 items 1, 2 and 4). Before and after: `apps/viking/tools/review
   farther row's `OAK_BACK`; the farther row is dropped below the quality ladder's top rung.
 - **The loud-view measure.** `tools/glance/behind.ts` counts a colour under a value of 0.25 as unsaturated (`FLOOR`) and prints the loud
   views with and without it.
+- **Sky painted in a far layer.** A level that paints sky in one of its layers (Ekeberg's Scream bands, at depth 0.12) names those
+  colours in `Art.farSky`; the depth check (`render/depthcheck.ts`) then leaves them open. Without it the check counts the bands as a
+  layer, and sky that a nearer layer covers at rest and uncovers at a far camera reads as a hole. Before chasing a mirrored-walk hole,
+  print the layers' coverage at that camera and ask whether what shows through is sky.
 
 ## Known weak spots, as of order 16
 

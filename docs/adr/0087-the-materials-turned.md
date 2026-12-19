@@ -45,6 +45,10 @@ plainest ground of any level. `behind.ts` counted Nordmarka's near-black night a
    track's two lines, a spruce twig. It replaces two rectangles a ledge and two every two pixels: fewer draws.
 4. **A near-black is not loud** (`tools/glance/behind.ts`). A colour darker than a value of 0.25 (HSV) counts as unsaturated; the
    tool prints the loud views with that floor and without it; `--plain` stays.
+5. **The sky a level paints is sky to the depth check** (the lead, at review). `Art.farSky` (`levels/types.ts`) names the colours a
+   level paints as sky in its far layer (Ekeberg: the Scream's bands, `HILL.bands`); `render/depthcheck.ts` leaves them open, so the
+   sky seen between a band and the ridge under it counts as sky, not as a hole. Without it the farther row of oaks (point 2), which
+   covers that sky at rest, made the mirrored walk report a hole at Ekeberg's lowest camera that a player sees as sky.
 
 ## Consequences
 
@@ -58,6 +62,7 @@ plainest ground of any level. `behind.ts` counted Nordmarka's near-black night a
 - Marble: `flat: true` back on `MARBLE`; the vein's `hash(v, x, cy, 17)` out.
 - Stone: `toned`'s `catches` step and the `t = 4` line in `blocks` out.
 - Water: `y === 1` back to `FACE` with its flecks (`alive/water.ts`).
+- The depth check's sky: `farSky` out of `Art` and Ekeberg's art, `coverage`'s `sky` and its check out of `render/depthcheck.ts`.
 - Sand: the two ripple lines out of `earth`'s `"sand"` case.
 - Ekeberg: `midOaks`' loop and `quarry`'s birch back to `d26390c`'s ellipses.
 - Korketrekkeren: `theRun`'s `drawProp(custom("kt-body ..."))` back to the two rectangles and the loop of lines.
