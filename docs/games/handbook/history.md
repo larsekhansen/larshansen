@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 106: a hand when wanted
+
+Order 106, a hand when wanted (`orders/106-a-hand-when-wanted.md`; branch `hand`; built on 19 December, reviewed and merged on 20
+December, PR #378; ADR 0088, amending 0008 and 0017 by an option only): the aspect map's S3, its gaps G29 (no assists) and G31 (a Game
+over away from a boss replays the whole level). Help is a switch on the line map beside Feel ("Hjelp: av / på", "Help: off / on"),
+off unless pressed and kept on the phone. With it on he has five hearts (drawn smaller where five would wrap the bar), and a Game over
+away from a boss goes on from the last flag or bench with three lives, the clock and what he found kept, as ADR 0017 does at a boss.
+A Game over that would start the level over offers it on its card ("Fortsett med hjelp", "Go on with help"). Helped best times are
+kept under their own key and marked on the map. A gamepad now reaches a card's buttons. The first script had 54 bytes of room: four
+things moved out of it to make the room (a step's world sounds, the boss's Game over line, the encore's end, `?debug`'s getters); 9
+bytes are left. With help off nothing changes: run files and the maze's ghosts byte-identical, order 51's walk 380 of 380 the same, the
+sloppy players' clears the same. With help on they clear Nordmarka 119 of 120 times (109 without); no level made trivial. S3 3 to 3.5.
+
+What it left: for Lars, the words, whether the offer is kind or nags, and whether five hearts and going on from the flag are right
+(#380); for nobody, the finish card's and the map's encore reading the classic body's best time only (since order 71), a help card
+on a page without feel's file, the help line when no flag was reached, and the first script's 9 bytes of room (#379).
+
 ## Order 105: the materials, turned
 
 Order 105, the materials, turned (`orders/105-the-materials-turned.md`; branch `turned`; built and reviewed on 19 December, PR #373;
