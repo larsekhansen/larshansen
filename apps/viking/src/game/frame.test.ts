@@ -4,6 +4,7 @@ import { soundWords } from "@larshansen/pixelkit/i18n";
 import { strings } from "./i18n";
 import { STORY } from "./story";
 import { WORDS as RAN } from "../render/light";
+import { OVER_WORDS } from "../render/finish";
 import { BUILT, ENCORE_STOP } from "../levels/index";
 import { PAD_WORDS, padLayout, type Insets, type Rect } from "../render/pad";
 import type { Target } from "../render/barmodel";
@@ -212,6 +213,8 @@ describe("every card's buttons (order 65)", () => {
       return [
         { name: `${l} a level's end`, kind: "finish" as const, buttons: [t.toMap] },
         { name: `${l} Game over`, kind: "finish" as const, buttons: [t.overAgain, t.toMap] },
+        // Order 106: and where it would start the level again, help offered between them (`OVER_WORDS`, feel's file).
+        { name: `${l} Game over, help offered`, kind: "finish" as const, buttons: [t.overAgain, OVER_WORDS[l].offer, t.toMap] },
         // Order 78: the pause and a game that broke (restart the level, and to the map). Since order 85 the pause's card has four
         // (resume, start again, to the map, the sound by its longer name), upright in a column.
         // Order 90: and "How it ran" after them; pressed, the card shows the record with Copy and Back, its buttons in the pause's hand.
