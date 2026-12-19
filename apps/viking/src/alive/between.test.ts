@@ -3,7 +3,7 @@ import { target, view } from "@larshansen/pixelkit/paint";
 import { newPlay } from "../game/play";
 import { BUILT, loadLevel } from "../levels/index";
 import { LANGKAIA_BETWEEN, betweenPlaced, drawBetween, type BetweenPiece } from "./between";
-import { deckAt, openAt, streetAt } from "./rise";
+import { deckAt, openAt, streetAt, surfaceAt } from "./rise";
 import { UNDER_DECK } from "./midground";
 
 /** A canvas that keeps only which pixels are covered, with rectangular clips (the layer cuts a piece at the street's line by one). */
@@ -110,7 +110,9 @@ describe("the layer between (order 103)", () => {
             const wx = cx + x;
             if (!deckAt(map, def, wx) && !openAt(map, def, wx)) continue;
             looked++;
-            const line = Math.round(streetAt(map, def, wx)) - cy + UNDER_DECK - 1;
+            // The deck's own top where it is higher than the street's eased line (beside a lower quay or the water).
+            const top = deckAt(map, def, wx) ? Math.min(Math.round(streetAt(map, def, wx)), surfaceAt(map, def, wx)) : Math.round(streetAt(map, def, wx));
+            const line = top - cy + UNDER_DECK - 1;
             let n = 0;
             for (let y = Math.max(0, line + 1); y < h; y++) n += c.al[y * w + x];
             if (n && seen++ < 3) through.push(`${id}: ${n} px under the line at x ${wx}, the view at ${cx}`);

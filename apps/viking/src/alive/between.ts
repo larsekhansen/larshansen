@@ -2,7 +2,7 @@ import { ctx, layerOrigin, light, seeded, view } from "@larshansen/pixelkit/pain
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { darker, drawFar, farPiece, lighter, type Brush, type Far } from "./far";
-import { EASE, clearance, deckCut } from "./midground";
+import { EASE, clearance, cutRow, deckCut } from "./midground";
 import { streetAt, type Grounded } from "./rise";
 import { hashed } from "./seeds";
 import { crown } from "./crown";
@@ -342,7 +342,7 @@ export function drawBetween(def: Grounded & { id: string }, b: Between, map: Til
       const g = ctx();
       g.save();
       g.beginPath();
-      g.rect(Math.round(q.x) - 1, 0, f.w + 2, line - view.camY + 1);
+      g.rect(Math.round(q.x) - 1, 0, f.w + 2, Math.min(line - view.camY + 1, q.cut !== undefined ? cutRow(q.cut, BETWEEN) : Infinity));
       g.clip();
       drawFar(f, q.x, q.foot + q.sunk);
       g.restore();
@@ -354,7 +354,7 @@ export function drawBetween(def: Grounded & { id: string }, b: Between, map: Til
       const g = ctx();
       g.save();
       g.beginPath();
-      g.rect(Math.round(q.x) - 1, 0, f.w + 2, q.cut - view.camY);
+      g.rect(Math.round(q.x) - 1, 0, f.w + 2, cutRow(q.cut, BETWEEN));
       g.clip();
       drawFar(f, q.x, q.foot);
       g.restore();
