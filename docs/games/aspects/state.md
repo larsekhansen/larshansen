@@ -15,21 +15,21 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 7 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
 | 8 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
 | 9 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 10 | V2 Pixel art & rendering craft | 3 | 4 | 3 | medium | 3 |
-| 11 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 12 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 13 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 14 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 15 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 16 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 17 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 18 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 19 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 20 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 21 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 22 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 23 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 24 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 10 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 11 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 12 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 13 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 14 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 15 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 16 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 17 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 18 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 19 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 20 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 21 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 22 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 23 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 24 | V2 Pixel art & rendering craft | 3 | 4 | 3.5 | medium | 1.5 |
 | 25 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 26 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 27 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
@@ -403,7 +403,9 @@ Red team: uphold (3 to 3). One strong idea (calm Oslo, loud glam) and recognisab
 - **G33** (V1.3; impact 2, effort M): No colour script: sixteen levels coloured one by one, several under one sky, no planned arc.
 - **G34** (V1.2; impact 3, effort L): The interface and words are a second, smooth web hand beside the pixel world (scored in I1.7). (Same gap as G74: not repeated in the gaps block.)
 
-## V2 Pixel art & rendering craft: 3 of 5 (target 4, weight 3, confidence medium)
+## V2 Pixel art & rendering craft: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 104 (the lead, 19 December 2026): 3 to 3.5.** Since order 104 (ADR 0086): the ground under the lane carries its material down in every level but Korketrekkeren: the textured set's earth darkens in clods from the second tile down, by lightness and the ramp's cooler shade, with roots, seams, stones and pebbles (sand: ripples and a shell) placed by each piece's key, and a level's own earth and concrete know their depth. Plain at a glance (one colour on 56 of 64 pixels of a cell), all levels 34 to 24 %: Ekeberg 65 to 12, Gamlebyen 59 to 18, Nordmarka 60 to 31. Blocks and deep earth come in eight variants with a water stain on two and a crack on two, so no wall in any level shows the same face twice side by side (2,571 pairs to 0, held by `tools/glance/repeat.ts`). The far layers are cut under Gamlebyen's jetty. No draw added, the run files and the ratchet as they were. Two of the three reasons for the hold after order 88 stand: brick, marble, the props' wood, sand, the water's shade and stone's light still keep one-hue ramps (#303 item 1), and nobody has looked in the hand; Korketrekkeren's snow is still 54 % plain and Ekeberg's trees are ellipses.
 
 **Moved after order 88 (the lead, 13 December 2026): 2.5 to 3.** Since order 88 (ADR 0070): every material's ramp turns warmer toward its light and cooler into shade, about 16 degrees a step, within the role colours' ratchet; stone blocks have lit and shaded edges, earth lies in strata with stones, crowns are lit clumps drawn once and copied rather than flat discs, the lane's water is lit on top, the day's clouds are cumulus; what stands right behind the lane is quietened below the figures (23 loud views to 1); one rule for less than a pixel is written. The 4x crops read as stone, earth and leaves. Not more: brick, marble, wood and sand could not turn within the ratchet, stone walls still repeat four variants, and nobody has looked in the hand.
 

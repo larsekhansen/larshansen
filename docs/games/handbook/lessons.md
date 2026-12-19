@@ -29,6 +29,11 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A step that finished in no time measured nothing** (order 104, found by the lead): the builder's measures chain was copied from
+  order 103's, but not the places lists its perf step reads (`work/places-390x844.tsv`, `places-844x390.tsv`). All four perf runs
+  ended in the same second, each log one ENOENT, and the summary printed "most growth +0.0 %" over zero places. The lead reran it.
+  *Copy a chain's inputs with it; make each step check its input exists; when a step logs "done" within a second of starting, read
+  its log before reading its number.*
 - **A measure that agrees with everything measures nothing** (order 104): the order's plainness bar (one colour on 62 of an 8 x 8
   cell's 64 pixels) found every level but one already under 40 % while the eye read Ekeberg's earth as one flat colour: a 1-px speckle
   breaks nearly every cell. A second bar (56 of 64, "plain at a glance") ranked the levels as the eye did. *When a measure passes what a
