@@ -4,6 +4,7 @@ import { newPlay } from "../game/play";
 import { BUILT, loadLevel } from "../levels/index";
 import { LANGKAIA_BETWEEN, betweenPlaced, drawBetween, type BetweenPiece } from "./between";
 import { deckAt, openAt, streetAt } from "./rise";
+import { UNDER_DECK } from "./midground";
 
 /** A canvas that keeps only which pixels are covered, with rectangular clips (the layer cuts a piece at the street's line by one). */
 function covered(w: number, h: number) {
@@ -85,8 +86,8 @@ describe("the layer between (order 103)", () => {
 
   // Order 104 (#367 item 3, ADR 0086): on Gamlebyen's quay of planks a lamp post and a tree's trunk showed their foot through the gap
   // under the deck, standing in the water. Where the street is a deck over water or a gap (or a pit), nothing of the layer is drawn below
-  // the street's line: what would stand there is not placed (a mast, a post or reeds is cut at the line).
-  test("nothing of it shows through a gap under the street: no pixel below the street's line where the lane's ground is not solid (order 104)", async () => {
+  // the deck's own planks (`UNDER_DECK` under the street's line; a deck is five rows): a piece behind one is cut there.
+  test("nothing of it shows through a gap under the street: no pixel under the deck's planks where the lane's ground is not solid (order 104)", async () => {
     const was = { ...view };
     const through: string[] = [];
     let looked = 0;
@@ -109,7 +110,7 @@ describe("the layer between (order 103)", () => {
             const wx = cx + x;
             if (!deckAt(map, def, wx) && !openAt(map, def, wx)) continue;
             looked++;
-            const line = Math.round(streetAt(map, def, wx)) - cy;
+            const line = Math.round(streetAt(map, def, wx)) - cy + UNDER_DECK - 1;
             let n = 0;
             for (let y = Math.max(0, line + 1); y < h; y++) n += c.al[y * w + x];
             if (n && seen++ < 3) through.push(`${id}: ${n} px under the line at x ${wx}, the view at ${cx}`);

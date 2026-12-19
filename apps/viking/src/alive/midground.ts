@@ -401,8 +401,7 @@ function bank(map: TileMap, def: Grounded, sink: number, ground: string) {
 
 /**
  * Whether a piece may stand where it is now, over the world from `x0` to `x1`, the street's line at `street` (world y): never over a pit
- * with nothing at its foot (it would stand on nothing), and since order 82 (#246) never on water unless it is a ship (since order 104,
- * #367, nor on a deck over water or a gap: its foot would show through the gap under the deck), nor behind a
+ * with nothing at its foot (it would stand on nothing), and since order 82 (#246) never on water unless it is a ship, nor behind a
  * ledge's yellow paint at the street's own height (an edge marker, as by the drop to Østensjøvannet's lake: a one-way ledge within a
  * tile over the street's line in front of it): depth must not cost a read. Each column under it is looked at (until order 82 three).
  */
@@ -411,7 +410,7 @@ export function midClear(map: TileMap, def: Grounded, kind: MidKind, x0: number,
   const foot = street;
   for (let wx = x0; wx < x1 + TILE; wx += TILE) {
     const x = Math.min(wx, x1);
-    if (openAt(map, def, x) || (kind !== "ship" && (wetAt(map, def, x) || deckAt(map, def, x)))) return false;
+    if (openAt(map, def, x) || (kind !== "ship" && wetAt(map, def, x))) return false;
     const c = Math.floor(x / TILE);
     for (let r = Math.max(0, Math.floor(top / TILE)); r <= Math.min(map.rows - 1, Math.floor(foot / TILE)); r++) if (map.isOneWay(c, r)) return false;
   }
@@ -461,7 +460,7 @@ function near(map: TileMap, def: Grounded, kind: MidKind, x0: number, x1: number
   }
   for (let c = Math.floor(x0 / TILE); c <= Math.floor(x1 / TILE); c++) {
     const m = c * TILE + TILE / 2;
-    if (openAt(map, def, m) || (kind !== "ship" && (wetAt(map, def, m) || deckAt(map, def, m)))) return true;
+    if (openAt(map, def, m) || (kind !== "ship" && wetAt(map, def, m))) return true;
     if (c < 0 || c >= map.cols) continue;
     for (let r = Math.max(0, Math.floor((Math.round(lo) - TILE) / TILE)); r <= Math.min(map.rows - 1, Math.floor(Math.round(hi) / TILE)); r++) if (map.isOneWay(c, r)) return true;
   }
@@ -487,6 +486,27 @@ export interface MidPlaced {
   x: number;
   foot: number;
   sunk: number;
+  /** Where the street is a deck over water or a gap under it (order 104, #367): cut here (world y), so its foot is not seen through the
+   *  gap under the deck. */
+  cut?: number;
+}
+
+/**
+ * Order 104 (#367 item 3, ADR 0086): how far under the street's line a piece standing behind a deck over water or a gap is cut, the
+ * deck's own planks hiding the cut (a jetty's deck and a ledge are five rows), so nothing of it shows through the gap under the deck.
+ */
+export const UNDER_DECK = 4;
+/** Where a piece over the world from `x0` to `x1`, standing behind the street at `street`, is cut (world y), if it is behind a deck. */
+export function deckCut(map: TileMap, def: Grounded, x0: number, x1: number, street: number): number | undefined {
+  for (let u = x0; u < x1 + TILE; u += TILE) {
+    const x = Math.min(u, x1);
+    if (!deckAt(map, def, x) && !openAt(map, def, x)) continue;
+    // At the street's highest under it (it eases between columns), so no column under the piece shows a pixel under the planks.
+    let top = street;
+    for (let w = x0; w <= x1 + 1; w += 2) top = Math.min(top, Math.round(streetAt(map, def, Math.min(w, x1))));
+    return top + UNDER_DECK;
+  }
+  return undefined;
 }
 
 /**
@@ -508,7 +528,7 @@ export function midPlaced(def: Grounded & { id: string }, m: Midground, map: Til
     const d = clearance(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street);
     if (d <= 0) continue;
     const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + PLINTH));
-    out.push({ p, x, foot: street + sink + PLINTH, sunk });
+    out.push({ p, x, foot: street + sink + PLINTH, sunk, cut: deckCut(map, def, wx - p.w / 2, wx + p.w / 2, street) });
   }
   return out;
 }
@@ -529,7 +549,7 @@ export function fartherPlaced(def: Grounded & { id: string }, m: Midground, map:
     const d = clearance(map, def, p.kind, wx - p.w / 2, wx + p.w / 2, street);
     if (d <= 0) continue;
     const sunk = d >= EASE ? 0 : Math.ceil((1 - d / EASE) * (p.h + PLINTH));
-    out.push({ p, x, foot: street + sink + PLINTH, sunk });
+    out.push({ p, x, foot: street + sink + PLINTH, sunk, cut: deckCut(map, def, wx - p.w / 2, wx + p.w / 2, street) });
   }
   return out;
 }
@@ -542,12 +562,12 @@ export function drawMidground(def: Grounded & { id: string }, m: Midground, map:
   if (!m.spans) bank(map, def, m.sink ?? 4, m.bank ?? ground);
   for (const q of [...(m.farther ? fartherPlaced(def, m, map) : []), ...midPlaced(def, m, map)]) {
     const f = midPiece(q.p, m);
-    if (!q.sunk) {
+    if (!q.sunk && q.cut === undefined) {
       drawFar(f, q.x, q.foot);
       continue;
     }
     const g = ctx();
-    const line = q.foot - PLINTH;
+    const line = Math.min(q.foot - PLINTH, q.cut ?? Infinity);
     g.save();
     g.beginPath();
     g.rect(Math.round(q.x) - 1, 0, f.w + 2, line - view.camY);
