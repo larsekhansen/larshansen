@@ -2909,7 +2909,8 @@ and #367 item 3). Before and after: `apps/viking/tools/review/o104/`.
 - **The jetty's test.** `alive/between.test.ts`, "nothing of it shows through a gap under the street": every level, the view stepped 8 px
   at a time, the layer between drawn into a canvas that keeps which pixels are covered (with clips); in each column where the street is
   a deck over water or a gap or a pit (`deckAt`, `openAt` in `alive/rise.ts`), no pixel more than `UNDER_DECK` under the street's line.
-  A piece behind a deck is cut there by `deckCut` (`alive/midground.ts`), the mid-ground's rows too.
+  A piece behind a deck is cut there by `deckCut` (`alive/midground.ts`), the mid-ground's rows too: under the deck's own top
+  (`surfaceAt`, not the eased street line), moved by the layer's share of the rise (`cutRow`; the page's rise is kept in `RISE`).
 - **Measures**: `tools/glance/plain.ts` (the plainness under the lane at the pictures' places, `--places=middle.tsv`, `--png --raw`
   for what it drew), `tools/glance/repeat.ts` (identical wall faces side by side in a view), `tools/glance/behind.ts` (with the night
   since this order; `--plain` as before).

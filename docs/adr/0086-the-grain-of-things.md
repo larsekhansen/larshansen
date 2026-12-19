@@ -19,8 +19,10 @@ night.
 
 1. **Nothing under a deck** (#367 item 3). The street's line knows where it is a deck over water or a gap (`deckAt`, `alive/rise.ts`:
    its top tile solid with water or nothing under it). A piece of the mid-ground's rows or the layer between standing behind one is cut
-   `UNDER_DECK` (4) px under the street's line at its highest under the piece (`deckCut`, `alive/midground.ts`), where the deck's own
-   five rows of planks hide the cut. Not chosen: placing none there. It took Gamlebyen from 9 speeds across most of its route to 5
+   `UNDER_DECK` (4) px under the deck's own top (`surfaceAt`; the street's line is eased over a lower quay or the water beside a deck
+   and may lie under it) or the street's line where higher (`deckCut`, `alive/midground.ts`), moved by the layer's share of the rise so
+   it falls there on the screen (`cutRow`, `cutAbove`); the deck's own five rows of planks hide the cut. Sunk pieces and windows lit
+   after dusk are cut there too. Not chosen: placing none there. It took Gamlebyen from 9 speeds across most of its route to 5
    (`alive/speeds.test.ts`), the quay being most of the level. Held by `alive/between.test.ts`: no pixel of the layer between under the
    deck's planks where the lane's ground is not solid, in every level.
 2. **The ground under the lane** (`alive/ground.ts`, `deepEarth`, `deepMarks`). Earth under its top tile darkens the way a cut bank does:
