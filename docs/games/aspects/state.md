@@ -12,23 +12,23 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 4 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
 | 5 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 6 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 7 | S3 Challenge, difficulty & failure | 3 | 4 | 3 | low | 3 |
-| 8 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 9 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 10 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 11 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 12 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 13 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 14 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 15 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 16 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 17 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 18 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 19 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 20 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 21 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 22 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 23 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 7 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 8 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
+| 9 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 10 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 11 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 12 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 13 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 14 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 15 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 16 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 17 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 18 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 19 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 20 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 21 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 22 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 23 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
 | 24 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 25 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 26 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
@@ -245,7 +245,9 @@ Red team: uphold (3 to 3). One clear path, safe first meetings, frequent flags. 
 - **G27** (S2.6; impact 2, effort S): Over a third of three levels' routes is spent standing on carriers (measured at order 13, not since).
 - **G28** (S2.5; impact 1, effort S): Secrets are proven reachable only by a search; no cue is checked against a person.
 
-## S3 Challenge, difficulty & failure: 3 of 5 (target 4, weight 3, confidence low)
+## S3 Challenge, difficulty & failure: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 106 (the lead, 20 December 2026): 3 to 3.5.** Since order 106 (ADR 0088, amending 0008 and 0017 by an option only): help a player chooses on the line map ("Help: off / on", off unless pressed, kept on the phone), and offered on the Game over card the moment a level would start over: five hearts, and a Game over away from a boss goes on from the last flag or bench with three lives, the clock and what he found kept, as ADR 0017 does at a boss. Helped times are kept apart and marked. With help off nothing changes (51 run files and the maze's ghosts byte-identical; the sloppy players' clears the same). The sloppy players with help: Nordmarka 109 to 119 clears of 120 (its 11 Game overs ended runs; with help 5 went on), lives lost a run 0.08 to 0.01, hearts lost and clean clears unchanged: no level made trivial. S3.4-1 (assists) and S3.3-2 (a Game over's cost bounded) move from absent to partly. Not 4: the measured curve still does not rise and none is intended (G30), only two kinds of help (no slower game, no skip), and no person has played with it or set a difficulty number (G32).
 
 Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A flat measured curve and whole-level replay on Game over are flaws, but softer ones. No person has judged any of it.
 

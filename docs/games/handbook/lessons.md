@@ -29,6 +29,14 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **Room in the first script is found in code only feel's file can run** (order 106): help's rules cost 360 bytes against 54 of room.
+  The sounds of a step, a boss's Game over line and the encore's end were in the first script though the synth, the bosses and the
+  encore all come with feel's file, so moving them changed nothing a player sees or hears. Before shrinking a feature, ask what in the
+  first script can only ever run after feel's file has come (`sfx.play` is a no-op without it), and measure each move: one build a move.
+- **A test's fake page shapes what feel's file may touch** (order 106): `cardPad` read `document` before the gamepad, and six
+  reduced-motion tests, whose page is a stub without `getElementById`, failed. Ask the cheapest question first (is there a gamepad?)
+  and touch the page only after.
+
 - **"No room" can be the guard's, not the test's** (order 105): order 88 found no room to turn brick, marble, wood and stone's light,
   and every lighter tone was refused too, by `kept`'s floor of `FAR`, the farthest any level's ground stood from a role. The colour tests
   measure each level against its own ground before order 26, which is nearer. A value step held within the material's own tones

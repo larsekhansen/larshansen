@@ -1,5 +1,5 @@
 import type { Lang } from "@larshansen/pixelkit/i18n";
-import { formatTime } from "../game/play";
+import { formatTime, type Play } from "../game/play";
 import type { Progress } from "../game/progress";
 import { STORY } from "../game/story";
 import { BUILT, LINE_1, LINE_2, ORDER } from "../levels/index";
@@ -41,6 +41,36 @@ export const FINISH_WORDS = {
     runesLeft: (n: number) => (n >= 10 ? "Ten of ten runes." : `${EN_COUNT[n] ?? n} of ten runes. The rest are along the line.`),
     homeLine: "Ten of ten runes: LARS HANSEN. Oslo, end to end."
   }
+};
+
+/**
+ * A Game over's card where it does not start the level again, and the offer where it does (order 106, ADR 0088): in a boss's fight he
+ * goes on from the bench before it (ADR 0017; its line came from `game/i18n.ts`, moved here for the first script's room, as only levels
+ * with this file have a boss); with help, from the last flag or bench; without help away from a boss, help is offered beside trying
+ * again. And the pause's card's line while help is on.
+ */
+export const OVER_WORDS = {
+  nb: {
+    boss: "Du fortsetter fra benken før kampen, med tre liv. Det du har funnet, beholder du.",
+    help: "Du fortsetter fra det siste flagget eller benken, med tre liv. Det du har funnet, beholder du.",
+    offer: "Fortsett med hjelp",
+    on: "Hjelp er på: fem hjerter, og Game over fortsetter fra flagget."
+  },
+  en: {
+    boss: "You go on from the bench before the fight, with three lives. What you have found, you keep.",
+    help: "You go on from the last flag or bench, with three lives. What you have found, you keep.",
+    offer: "Go on with help",
+    on: "Help is on: five hearts, and a Game over goes on from the flag."
+  }
+};
+
+/**
+ * The Game over card's line, and its offer of help (order 106), for the play as it ended: the line where he goes on (undefined: the
+ * page's own, the level again), the offer where the level starts again. As `goesOnFrom` in `game/play.ts` decides where he goes on.
+ */
+export const overSaid = (p: Play, lang: Lang): [string?, string?] => {
+  const w = OVER_WORDS[lang];
+  return p.overAtBoss ? [w.boss] : p.help ? [w.help] : [undefined, w.offer];
 };
 
 /** What a level's clear gave, for its card. */

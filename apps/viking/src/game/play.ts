@@ -26,6 +26,8 @@ import type { Troll, TrollEvent } from "./troll";
 /** Hearts he has when a level starts or a life begins; lives he starts the game with. */
 export const HEARTS = 3;
 export const LIVES = 3;
+/** Hearts with help (order 106, ADR 0088): help is the player's choice on the line map, off unless pressed. */
+export const HELP_HEARTS = 5;
 /** Steps he blinks and cannot be hurt after a hit or a fall: a second and a half. */
 export const SAFE_STEPS = 90;
 /** The knock a hit gives him, away from what hit him. */
@@ -187,6 +189,8 @@ export interface Play {
   boss: { rules: Boss; state: unknown } | null;
   /** The level is over in a boss's fight (the boss was awake when the last life went): he may go on from the bench before it. */
   overAtBoss: boolean;
+  /** Help is on (order 106, ADR 0088): five hearts, and a Game over anywhere goes on (`goesOnFrom`). The page sets it on a Game over's offer. */
+  help: boolean;
   /** The shield, when its rules are here (he has it, or this level gives it). */
   shield: (ShieldState & { rules: ShieldRules }) | null;
   /** Where the level gives the shield (Bygdøy's prow), and when he took it (-1: he had it already). */
@@ -321,6 +325,8 @@ export interface PlayOptions {
   hasShield?: boolean;
   /** The body he plays (order 71, ADR 0059): the classic one unless given. The page gives the one chosen, snappy by default. */
   feel?: Feel;
+  /** Help (order 106, ADR 0088): five hearts, and a Game over away from a boss goes on from the last flag or bench. Off unless given. */
+  help?: boolean;
 }
 
 export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
@@ -355,7 +361,7 @@ export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
     bracteateAt: null,
     sheep: createSheep(marks(map, MARKS.sheep).map(footOf), def.sheepRange),
     lastGround: { ...start },
-    hearts: HEARTS,
+    hearts: opts.help ? HELP_HEARTS : HEARTS,
     lives: Math.max(1, opts.lives ?? LIVES),
     hurt: false,
     safeUntil: 0,
@@ -377,6 +383,7 @@ export function newPlay(def: LevelDef, opts: PlayOptions = {}): Play {
     troll: def.troll && def.trollRules ? def.trollRules.create(def.troll) : null,
     boss: def.boss ? { rules: def.boss, state: def.boss.create() } : null,
     overAtBoss: false,
+    help: !!opts.help,
     shield: opts.shield ? { rules: opts.shield, has: !!opts.hasShield, raise: 0, facing: 1 } : null,
     gift: giftOf(map),
     giftAt: opts.hasShield ? -1 : null,
@@ -437,7 +444,7 @@ function loseLife(p: Play, ev: Events) {
     ev.over = true;
     return;
   }
-  p.hearts = HEARTS;
+  p.hearts = fullHearts(p);
   // In a boss's fight a lost life never puts him further back than losing all three would: the bench before it.
   const bench = bossAwake(p) && bossBench(p);
   if (bench && (!p.save || p.save.x < bench.x)) p.save = { ...bench };
@@ -586,23 +593,35 @@ export const bossAwake = (p: Play) => (!!p.troll && p.troll.phase !== "asleep" &
 /** The bench right before the boss, where a Game over in its fight lets him go on from: the last bench in the level. */
 export const bossBench = (p: Play) => p.benches.at(-1) ?? null;
 
+/** His hearts when full: three, or five with help (order 106, ADR 0088). */
+export const fullHearts = (p: Play) => (p.help ? HELP_HEARTS : HEARTS);
+
+/**
+ * Where a Game over lets him go on from, or null where it starts the level again: in a boss's fight the bench before it (ADR 0017);
+ * elsewhere with help on, the last flag or bench he reached, or the level's start (order 106, ADR 0088).
+ */
+export const goesOnFrom = (p: Play) => (p.run.state !== "over" ? null : p.overAtBoss ? bossBench(p) : p.help ? (p.save ?? p.start) : null);
+
 /**
  * After a Game over in a boss's fight: on again from the bench before it, with three lives and full
  * hearts, and the boss asleep again with none of its hits, as if he had just come. The clock, the
- * flags, the skilling and what else he has found stay as they were.
+ * flags, the skilling and what else he has found stay as they were. With help on (order 106, ADR 0088) the same after a Game over
+ * anywhere else, from the last flag or bench (`goesOnFrom`), the boss left as it is.
  */
 export function againAtBoss(p: Play) {
-  const bench = bossBench(p);
-  if (!p.overAtBoss || !bench) return;
+  const at = goesOnFrom(p);
+  if (!at) return;
+  const boss = p.overAtBoss;
   p.lives = LIVES;
-  p.hearts = HEARTS;
+  p.hearts = fullHearts(p);
   p.run.state = "running";
   p.overAtBoss = false;
-  p.save = { ...bench };
-  putBack(p, bench);
-  p.lastGround = { ...bench };
+  p.save = { ...at };
+  putBack(p, at);
+  p.lastGround = { ...at };
   p.shots = [];
   p.safeUntil = p.t + SAFE_STEPS;
+  if (!boss) return;
   if (p.def.troll && p.def.trollRules) p.troll = p.def.trollRules.create(p.def.troll);
   if (p.boss) p.boss.state = p.boss.rules.create();
 }
@@ -668,7 +687,7 @@ export function stepPlay(p: Play, intent: PlayIntent): Events {
     const i = benchAt(p);
     if (i !== null) {
       p.sitting = { i, since: p.t };
-      p.hearts = HEARTS;
+      p.hearts = fullHearts(p);
       p.save = { ...p.benches[i] };
       b.vx = 0;
       ev.bench = i;

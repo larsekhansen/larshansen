@@ -27,7 +27,8 @@ describe("a gamepad (order 97, #294)", () => {
     expect(light).toMatch(/const kind = took \? pending\?\.kind : undefined;\s*pending = null;\s*return kind;/);
     // The help line's words and the pause card's keys are the device's, not the screen's.
     expect(page).toContain('const fingers = () => device === "touch";');
-    expect(page).toContain('cardUp("paused", t.pausedTitle, device === "key" ? t.pausedKeys : "");');
+    // (Since order 106 with help's line after the keys' while help is on.)
+    expect(page).toContain('cardUp("paused", t.pausedTitle, (device === "key" ? t.pausedKeys : "") + (scene.play.help && feelFile ? " " + feelFile.OVER_WORDS[lang].on : ""));');
     expect(page).not.toMatch(/if \(!touch\) help\.textContent/);
   });
 

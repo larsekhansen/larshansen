@@ -40,9 +40,13 @@ describe("?debug for Lars's links", () => {
     debugProgress(new URLSearchParams("debug&untold"));
     const w: { __game?: unknown; __staged?: string[] } = {};
     g.window = w;
-    const game = { play: null };
+    // Since order 106 the page gives its scene, him as drawn and the maze as one function, `now`; the names the tools read are made of it.
+    const scene = { play: { body: { x: 3 } }, def: { id: "langkaia" }, doors: [] };
+    const game = { now: () => [scene, { x: 4 }, null] as never };
     expose(game);
     expect(w.__game).toBe(game);
+    const seen = w.__game as Record<string, unknown>;
+    expect([seen.play, seen.body, seen.level, seen.shown, seen.doors, seen.maze]).toEqual([scene.play, scene.play.body, scene.def, { x: 4 }, [], null]);
     expect(w.__staged).toContain("untold");
   });
 });

@@ -3,7 +3,7 @@ import { CLASSIC, DASH, PLAYER, TILE, type Feel } from "@larshansen/pixelkit/con
 import type { Boss, LevelDef } from "../levels/types";
 import { RAISE, SHIELD_RULES, shieldDrawn, shieldUp } from "./shield";
 import { WINDUP, leap, untilThrow, windingUp, type EnemyDef } from "./enemies";
-import { DASH_CANCEL, DASH_REST, HEARTS, KEEP, LIVES, PURSE_LIFE, SAFE_STEPS, SETTLE, STOMP, againAtBoss, extraGround, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./play";
+import { DASH_CANCEL, DASH_REST, HEARTS, HELP_HEARTS, KEEP, LIVES, PURSE_LIFE, SAFE_STEPS, SETTLE, STOMP, againAtBoss, elapsedMs, extraGround, fullHearts, goesOnFrom, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./play";
 import { PLOUGH, PLOUGH_STEPS, lineHolds, ploughBoss, type Plough } from "./plough";
 import { feelOf, placeBody } from "@larshansen/pixelkit/physics";
 import { carrierAt } from "@larshansen/pixelkit/carrier";
@@ -1891,5 +1891,102 @@ describe("the sea serpent (Gamlebyen)", () => {
     expect(still.size).toBe(1);
     const moving = new Set(Array.from({ length: SERPENT_STEPS.ring }, (_, i) => ringRadius(i, false)));
     expect(moving.size).toBeGreaterThan(1);
+  });
+});
+
+// Order 106 (ADR 0088, #376, #377): help, the player's choice on the line map, off unless pressed. With it: five hearts, a lost life and
+// a bench fill them to five, and a Game over away from a boss goes on from the last flag or bench (or the start), as ADR 0017's does at
+// a boss, by the same path (`againAtBoss`). Without it nothing changes: three hearts, and a Game over away from a boss is the level again.
+describe("help (order 106, ADR 0088)", () => {
+  /** Walks right into the pit (past the flag) until the level is over or `n` steps have gone. */
+  const toOver = (p: Play, n = 3000) => {
+    let over = false;
+    for (let i = 0; i < n && !over; i++) over = stepPlay(p, right).over;
+    return over;
+  };
+
+  test("off unless given: three hearts, a Game over away from a boss is the level again, and a play steps as it did", () => {
+    const plain = newPlay(PIT, { lives: 1 });
+    const off = newPlay(PIT, { lives: 1, help: false });
+    expect([plain.help, plain.hearts, fullHearts(plain)]).toEqual([false, HEARTS, HEARTS]);
+    // The same keys, the same steps, the same state, step by step, to the Game over.
+    for (let i = 0; i < 3000 && plain.run.state !== "over"; i++) {
+      const a = stepPlay(plain, right);
+      const b = stepPlay(off, right);
+      expect(b).toEqual(a);
+    }
+    expect([plain.run.state, off.run.state]).toEqual(["over", "over"]);
+    expect([goesOnFrom(plain), goesOnFrom(off)]).toEqual([null, null]);
+    againAtBoss(plain);
+    expect(plain.run.state).toBe("over");
+  });
+
+  test("with help a level starts with five hearts, and a lost life fills them to five", () => {
+    const p = newPlay(PIT, { help: true });
+    expect([p.hearts, fullHearts(p), HELP_HEARTS]).toEqual([5, 5, 5]);
+    let lost = false;
+    for (let i = 0; i < 3000 && !lost; i++) lost = stepPlay(p, right).lifeLost;
+    expect(lost).toBe(true);
+    expect([p.lives, p.hearts]).toEqual([LIVES - 1, HELP_HEARTS]);
+  });
+
+  test("with help a bench fills the hearts to five", () => {
+    const p = newPlay(PIT, { start: { x: 18 * TILE, bottom: 6 * TILE }, help: true });
+    p.hearts = 2;
+    for (let i = 0; i < 200 && Math.abs(cx(p) - (20 * TILE + 8)) > 2; i++) stepPlay(p, cx(p) < 20 * TILE + 8 ? right : left);
+    steps(p, 10);
+    expect(stepPlay(p, { ...idle, sit: true }).bench).toBe(0);
+    expect(p.hearts).toBe(HELP_HEARTS);
+  });
+
+  test("with help a Game over away from a boss goes on from the last flag: three lives, five hearts, the clock on, what he found kept", () => {
+    const p = newPlay(PIT, { lives: 1, help: true });
+    p.hearts = 1;
+    expect(toOver(p)).toBe(true);
+    expect([p.run.state, p.overAtBoss]).toEqual(["over", false]);
+    expect(goesOnFrom(p)).toEqual(p.flags[0]);
+    const ms = elapsedMs(p);
+    p.found = 7;
+    againAtBoss(p);
+    expect(p.run.state).toBe("running");
+    expect([p.lives, p.hearts, p.found]).toEqual([LIVES, HELP_HEARTS, 7]);
+    expect(Math.abs(cx(p) - (10 * TILE + 8))).toBeLessThan(2);
+    expect(p.checkpoints.reached).toBe(0);
+    expect(p.t).toBeGreaterThan(SAFE_STEPS);
+    expect(p.safeUntil).toBe(p.t + SAFE_STEPS);
+    // The clock runs on from where it stood.
+    steps(p, 30);
+    expect(elapsedMs(p)).toBeGreaterThan(ms);
+  });
+
+  test("with help and no flag or bench reached, a Game over goes on from the level's start", () => {
+    const p = newPlay(PIT, { lives: 1, help: true });
+    p.hearts = 1;
+    // No flag on the way: the pit is the first thing he meets.
+    p.flags = [];
+    expect(toOver(p)).toBe(true);
+    expect(p.save).toBeNull();
+    expect(goesOnFrom(p)).toEqual(p.start);
+    againAtBoss(p);
+    expect([p.run.state, p.lives, p.hearts]).toEqual(["running", LIVES, HELP_HEARTS]);
+    expect(Math.abs(p.body.x - newPlay(PIT).body.x)).toBeLessThan(2);
+  });
+
+  test("with help a Game over in a boss's fight goes on from the bench before it, the troll asleep and whole again, as without", () => {
+    const ARENA: TrollDef = { floor: 8 * TILE, x0: 10 * TILE, x1: 34 * TILE, x: 30 * TILE, wakeAt: 14 * TILE, dawn: [[18 * TILE, 22 * TILE], [22 * TILE, 26 * TILE], [26 * TILE, 30 * TILE]] };
+    const row = (s: string) => s.padEnd(36, ".");
+    const BENCHED = level([...Array.from({ length: 7 }, () => row("")), row("S.....b......................r"), "#".repeat(36)], { troll: ARENA });
+    const p = newPlay(BENCHED, { start: { x: 16 * TILE, bottom: 8 * TILE }, lives: 1, help: true });
+    p.troll!.hits = 2;
+    p.hearts = 1;
+    let over = false;
+    for (let i = 0; i < 1500 && !over; i++) over = stepPlay(p, p.troll!.phase === "walk" ? right : idle).over;
+    expect(over).toBe(true);
+    expect(p.overAtBoss).toBe(true);
+    expect(goesOnFrom(p)).toEqual(p.benches[0]);
+    againAtBoss(p);
+    expect([p.run.state, p.lives, p.hearts]).toEqual(["running", LIVES, HELP_HEARTS]);
+    expect(Math.abs(cx(p) - (6 * TILE + 8))).toBeLessThan(2);
+    expect([p.troll!.phase, p.troll!.hits]).toEqual(["asleep", 0]);
   });
 });

@@ -53,6 +53,8 @@ export interface BarState {
   folded?: boolean;
   /** With `playing`, on a phone on its side: a level's card is up (order 97), the bar as in play with the sound in the pause's place. */
   card?: boolean;
+  /** With `playing`: help is on (order 106, ADR 0088), five hearts. */
+  help?: boolean;
 }
 
 /** A target in the bar: its name and its box as the browser hits it, CSS px from the screen's top left (x0, y0, x1, y1). */
@@ -246,6 +248,9 @@ export function barModel(styles: string, chrome: string) {
   const SIDE = "(orientation: landscape) and (max-height: 599px)";
   const SIDE_SHORT = "(orientation: landscape) and (max-height: 599px) and (max-width: 759px)";
   const UP = "(max-width: 480px)";
+  const FIVE_UP = "(orientation: portrait) and (max-width: 411px)";
+  const FIVE_SIDE = "(orientation: landscape) and (max-height: 599px) and (max-width: 843px)";
+  const FIVE_NARROW = "(orientation: portrait) and (max-width: 374px)";
   /** A line of words at 16 px in the game's bar (the name, the clock, a count): the census's height for it. */
   const LINE = 19.3;
 
@@ -312,11 +317,20 @@ export function barModel(styles: string, chrome: string) {
     // The hearts (three, a gap of 2) and the lives (a helmet, a gap of 2, two digits at most), the hearts not on the map.
     // At three CSS px an art pixel since order 85, at two on a small phone on its side in a level (no room for three there).
     const small = (sel: string, base: string) => px((short && st.playing ? maybe(SIDE_SHORT, `body.touch.playing ${sel}`, "width") : undefined) ?? decl(null, base, "width"));
-    const heart = small(".hearts svg", ".hearts svg");
+    // With help five (order 106, ADR 0088): where five at their size would wrap the row (upright under 412 px, on its side under 844), at
+    // two CSS px an art pixel; upright under 375 px and on a small phone on its side close together, and the lives nearer (styles.css).
+    const five = st.playing && !!st.help;
+    const FIVE = "body.touch.playing .hearts:has(> svg:nth-child(5):not(.more))";
+    const fiveAt = !five ? null : upright ? (w <= 411 ? FIVE_UP : null) : side && w <= 843 ? FIVE_SIDE : null;
+    const narrow = five && ((upright && w <= 374) || short);
+    const NARROW = upright ? FIVE_NARROW : SIDE_SHORT;
+    const heart = (fiveAt ? px(maybe(fiveAt, `${FIVE} svg`, "width") ?? "0") : 0) || small(".hearts svg", ".hearts svg");
     const helmet = small(".lives svg", ".lives svg");
     const inner = px(decl(null, ".hearts", "gap"));
     const lives = helmet + inner + digits(String(st.lives ?? 99));
-    const life = st.playing ? 3 * heart + 2 * inner + px(decl(null, ".life", "gap")) + lives : lives;
+    const between = narrow ? px(maybe(NARROW, FIVE, "gap") ?? decl(null, ".hearts", "gap")) : inner;
+    const toLives = px((narrow ? maybe(NARROW, "body.touch.playing .life:has(> .hearts > svg:nth-child(5):not(.more))", "gap") : undefined) ?? decl(null, ".life", "gap"));
+    const life = st.playing ? (five ? 5 : 3) * heart + (five ? 4 : 2) * between + toLives + lives : lives;
     const coin = small(".coins i", ".coins i") + px(decl(null, ".coins", "gap")) + digits("88/88");
     const goldW = px(decl(null, ".goldcount i", "width")) + px(decl(null, ".goldcount", "gap")) + digits("88");
     // What the run holds besides the runes: in a level the clock, the hearts and lives, the skilling; on the map the lives and the gold.

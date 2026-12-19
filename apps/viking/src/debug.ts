@@ -112,9 +112,10 @@ export function debugProgress(params: URLSearchParams): Progress | null {
   if (!params.has("cleared") && !params.has("gold") && !params.has("clean")) return null;
   const list = (k: string) => (params.get(k) === "all" ? [...ORDER] : (params.get(k) ?? "").split(",").filter((id) => ORDER.includes(id)));
   // The same pretended times for both bodies (order 71: kept by body, the snappy one's as `snappy:<id>`, `timeKey` in
-  // game/progress.ts, written out here so the first script need not hand it to this file), so a picture shows them whichever is on.
+  // game/progress.ts, written out here so the first script need not hand it to this file), so a picture shows them whichever is on;
+  // and with help (order 106, ADR 0088: "help:" before them), so a picture with `&help` shows them too, marked.
   const best: Record<string, number> = {};
-  for (const prefix of ["", "snappy:"]) {
+  for (const prefix of ["", "snappy:", "help:", "help:snappy:"]) {
     list("cleared").forEach((id, i) => (best[prefix + id] = 41300 + i * 23700));
     if (params.has("seen")) best[prefix + "encore"] = 31400;
   }
@@ -152,7 +153,21 @@ export async function mazeStepped(
 }
 
 /** `window.__game`, for driving a page by hand in a headless browser; and `window.__staged`. */
-export function expose(game: object) {
+/** `?debug&fetch=hang` (or `fail`; any other value hangs too): a level's file held back for ever (or failed), to look at the board and the card (main.ts). */
+export const heldBack = (mode: string | null) => (mode === "fail" ? Promise.reject(new Error("held back by ?debug&fetch=fail")) : new Promise<never>(() => undefined));
+
+export function expose(game: { now: () => [{ play: Play; def: unknown; doors: unknown }, unknown, unknown] } & Record<string, unknown>) {
+  // What the page gives as it is now (order 106: one function, for the first script's room), as the names the tools have always read.
+  const now = () => game.now();
+  for (const [name, get] of [
+    ["body", () => now()[0].play.body],
+    ["level", () => now()[0].def],
+    ["play", () => now()[0].play],
+    ["shown", () => now()[1]],
+    ["doors", () => now()[0].doors],
+    ["maze", () => now()[2]]
+  ] as const)
+    Object.defineProperty(game, name, { get, enumerable: true });
   Object.assign(window, { __game: game, __staged: staged });
 }
 

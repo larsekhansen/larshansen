@@ -23,7 +23,7 @@
 // e.g.   bun sloppy.ts levels=radhuset ks=4 seeds=20
 // Output: one JSON line per run (to out=, default stdout) and a summary table per level and k.
 
-import { LEVELS, POLE, bot as BOT, play as P } from "./common.ts";
+import { HELP, LEVELS, POLE, bot as BOT, play as P } from "./common.ts";
 
 const { newPlay, stepPlay } = P;
 const { enemyBox, shotBox } = await import("../../src/game/enemies.ts");
@@ -400,6 +400,8 @@ export interface RunResult {
   lastMove: string;
   /** Seconds standing still with no key held (the route's waits included). */
   idle: number;
+  /** With help (order 106, `HELP=1`): the Game overs he went on from. Absent without help. */
+  overs?: number;
 }
 
 export function sloppyRun(id: string, def: any, moves: any[], ref: Ref, cfg: Cfg): RunResult {
@@ -688,7 +690,13 @@ function run(id: string, def: any, moves: any[], ref: Ref, cfg: Cfg): RunResult 
       if (!ev.splash) lastHitAt = n;
     }
     if (ev.lifeLost) res.livesLost++;
-    if (ev.over) {
+    // With help (order 106, `HELP=1`): a Game over's card answered at once, as a player would press "Try again": on from the last flag or
+    // bench (at a boss, the bench before it, as without help, ADR 0017), and the route resumed there as after a lost life. Counted in
+    // `overs` (only with help, so the files without it are as they were).
+    if (ev.over && HELP && P.goesOnFrom(p)) {
+      res.overs = (res.overs ?? 0) + 1;
+      P.againAtBoss(p);
+    } else if (ev.over) {
       res.outcome = "over";
       res.lastX = Math.round(before.x);
       res.lastMove = moves[A.m]?.name ?? "";

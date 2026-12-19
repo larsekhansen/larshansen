@@ -74,8 +74,9 @@ export const writeProgress = (p: Progress): string => JSON.stringify({ v: PROGRE
 /**
  * Where a level's best time is kept for a body (order 71, ADR 0059): with the classic body under the level's id, as every time kept
  * before order 71 was; with another under its name and the id ("snappy:langkaia"), so a run of one is never set against the other's.
+ * A run with help (order 106, ADR 0088) is kept apart again, under "help:" before that ("help:snappy:langkaia", "help:langkaia").
  */
-export const timeKey = (id: string, feel: string) => (feel === "classic" ? id : `${feel}:${id}`);
+export const timeKey = (id: string, feel: string, help?: boolean) => (help ? "help:" : "") + (feel === "classic" ? id : `${feel}:${id}`);
 
 /**
  * A level cleared in `ms`, with or without its bracteate, with `skilling` found and `clean` when no

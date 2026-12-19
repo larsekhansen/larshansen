@@ -1084,7 +1084,13 @@ export const KART_WORDS = {
     moundNoFeather: ["Det sies at haugbonden har en ravnefjær.", "Gullet henger høyt uten den."],
     featherLine: "Haugbonden gir seg. Ravnefjæra er din: hopp en gang til i lufta.",
     /** The map's control for the body he plays (order 71, ADR 0059): which one is on, the snappy one or the classic one. */
-    feel: ["Følelse: kvikk", "Følelse: klassisk"]
+    feel: ["Følelse: kvikk", "Følelse: klassisk"],
+    /**
+     * Help (order 106, ADR 0088): the map's control, off or on, and the mark after a time made with it on a station's board. A Game over's
+     * words for it, and the pause's, are feel's file's (`OVER_WORDS`, `render/finish.ts`).
+     */
+    help: ["Hjelp: av", "Hjelp: på"],
+    helped: " (hjelp)"
   },
   en: {
     lineSub: "Line 1, ten stops",
@@ -1093,24 +1099,29 @@ export const KART_WORDS = {
     closed: (before: string) => `Closed until ${before} is done.`,
     moundNoFeather: ["They say the mound-dweller keeps a raven's feather.", "The gold hangs high without it."],
     featherLine: "The mound-dweller yields. The raven's feather is yours: jump once more in mid-air.",
-    feel: ["Feel: snappy", "Feel: classic"]
+    feel: ["Feel: snappy", "Feel: classic"],
+    help: ["Help: off", "Help: on"],
+    helped: " (help)"
   }
 };
 
 /**
  * The map's control for the body he plays (order 71, ADR 0059), the page's button `#feel`, shown on the line map alone (`body.on-map`): it says
  * which body is chosen in the map's words (`classic`, or the snappy one), and a press asks the page for the other (`flip`, which
- * says whether the classic one is chosen now).
+ * says whether the classic one is chosen now). Since order 106 (ADR 0088) the same for help, `#assist`: off or on (`helped`,
+ * `flipHelp`); a Game over's offer of help presses it too, so it says so when he is back on the map.
  */
-export function feelControl(words: (typeof KART_WORDS)["en"], classic: boolean, flip: () => boolean) {
-  const el = document.getElementById("feel")!;
-  el.textContent = words.feel[+classic];
-  el.hidden = false;
-  el.addEventListener("click", () => {
-    el.textContent = words.feel[+flip()];
-    // A key pressed next is the game's, not the button's (Space would press it again).
-    el.blur();
-  });
+export function feelControl(words: (typeof KART_WORDS)["en"], classic: boolean, flip: () => boolean, helped: boolean, flipHelp: () => boolean) {
+  for (const [id, said, on, turn] of [["feel", words.feel, classic, flip], ["assist", words.help, helped, flipHelp]] as const) {
+    const el = document.getElementById(id)!;
+    el.textContent = said[+on];
+    el.hidden = false;
+    el.addEventListener("click", () => {
+      el.textContent = said[+turn()];
+      // A key pressed next is the game's, not the button's (Space would press it again).
+      el.blur();
+    });
+  }
 }
 
 /**

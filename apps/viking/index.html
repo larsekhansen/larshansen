@@ -70,6 +70,8 @@
       <button type="button" id="feel" class="feel" hidden></button>
       <!-- On the map on a touch screen: which thumb walks, the pad mirrored or not (order 97, ADR 0079). -->
       <button type="button" id="walk" class="feel walk" hidden></button>
+      <!-- On the line map: help, off unless pressed: five hearts, and a Game over goes on from the flag (order 106, ADR 0088). -->
+      <button type="button" id="assist" class="feel assist" hidden></button>
       <p class="card loading" id="loading" role="status" hidden></p>
       <div class="card" id="finish" role="status" hidden>
         <strong id="finish-title"></strong>
@@ -82,6 +84,8 @@
           <button type="button" class="primary" id="finish-on">To the map</button>
           <!-- The pause's card (order 85): starting again, and the sound, are here, a press away from play and never one stray tap. -->
           <button type="button" id="finish-again" hidden>Start again</button>
+          <!-- A Game over that starts the level again: help offered beside trying again (order 106, ADR 0088). -->
+          <button type="button" id="finish-help" hidden></button>
           <button type="button" id="finish-map" hidden>To the map</button>
           <button type="button" id="finish-sound" hidden>Sound off</button>
           <!-- On a touch screen, which thumb walks, as on the map (order 98): put here and turned by the pad's file, on the pause's card alone. -->

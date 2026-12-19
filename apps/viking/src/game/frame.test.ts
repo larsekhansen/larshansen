@@ -4,6 +4,7 @@ import { soundWords } from "@larshansen/pixelkit/i18n";
 import { strings } from "./i18n";
 import { STORY } from "./story";
 import { WORDS as RAN } from "../render/light";
+import { OVER_WORDS } from "../render/finish";
 import { BUILT, ENCORE_STOP } from "../levels/index";
 import { PAD_WORDS, padLayout, type Insets, type Rect } from "../render/pad";
 import type { Target } from "../render/barmodel";
@@ -60,6 +61,29 @@ import { HELD_BAR, LANGS, LEVEL_BARS, MAZE_STYLES, NONE, PLANT, SCREENS, STYLES,
 // thread, after the reduced-motion test, it took twice as long as alone (`apps/viking/tools/review/o65/after.md`, item 5).
 
 describe("the bar during a level keeps its height (order 61)", () => {
+  // Order 106 (ADR 0088): with help five hearts. Where five at their size would wrap the run's row they are at two CSS pixels an art
+  // pixel, close together where even that would not fit (`styles.css`), and no row wraps, at every size with a notch and without; the
+  // bar as tall as without help. One exception, printed: 667 x 375 with a notch on both sides and all sixteen runes (no phone of that size
+  // has a notch; the iPhone SE has none), where three hearts leave 4 px and five at their least are 17 px too wide.
+  test("with help's five hearts: no row wraps that did not, and the bar is as tall as without help (order 106)", () => {
+    const bad: string[] = [];
+    const known: string[] = [];
+    for (const [w, h] of SCREENS)
+      for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
+        if (!safe) continue;
+        for (const st of LEVEL_BARS) {
+          const plain = barLayout(w, h, safe, st);
+          const helped = barLayout(w, h, safe, { ...st, help: true });
+          const what = `${w}x${h}${label}, ${st.sixteen ? "sixteen slots" : "ten slots"}${st.coins ? ", skilling" : ""}`;
+          for (const r of helped.wraps) (w === 667 && label === " notched" && st.sixteen ? known : bad).push(`${what}: a row wider than its room (${r})`);
+          if (!helped.wraps.length && Math.abs(helped.height - plain.height) > 0.05) bad.push(`${what}: the bar ${helped.height} px with help, ${plain.height} without`);
+        }
+      }
+    console.log(`With help, the one known wrap: ${known.join("; ")}`);
+    expect(known.length).toBeLessThanOrEqual(1);
+    expect(bad).toEqual([]);
+  });
+
   test("at every size the walk frames, with a notch and without: no row of it wraps, and it is as tall as the browser measured it", () => {
     const bad: string[] = [];
     for (const [w, h] of SCREENS)
@@ -189,6 +213,8 @@ describe("every card's buttons (order 65)", () => {
       return [
         { name: `${l} a level's end`, kind: "finish" as const, buttons: [t.toMap] },
         { name: `${l} Game over`, kind: "finish" as const, buttons: [t.overAgain, t.toMap] },
+        // Order 106: and where it would start the level again, help offered between them (`OVER_WORDS`, feel's file).
+        { name: `${l} Game over, help offered`, kind: "finish" as const, buttons: [t.overAgain, OVER_WORDS[l].offer, t.toMap] },
         // Order 78: the pause and a game that broke (restart the level, and to the map). Since order 85 the pause's card has four
         // (resume, start again, to the map, the sound by its longer name), upright in a column.
         // Order 90: and "How it ran" after them; pressed, the card shows the record with Copy and Back, its buttons in the pause's hand.

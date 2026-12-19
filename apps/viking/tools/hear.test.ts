@@ -209,8 +209,11 @@ describe("what it renders is the code's", () => {
     const feel = readFileSync(`${import.meta.dir}/../src/render/feel.ts`, "utf8");
     const heard = feel.slice(feel.indexOf("export function bossHeard"), feel.indexOf("\n}\n", feel.indexOf("export function bossHeard")));
     expect(heard.length).toBeGreaterThan(100);
-    const main = readFileSync(`${import.meta.dir}/../src/main.ts`, "utf8") + heard;
-    const named = new Set([...main.matchAll(/sfx\.play\("(\w+)"/g)].map((m) => m[1]));
+    // The world's sounds of a step are played by feel's `heard` since order 106, called where they were in `react`.
+    const world = feel.slice(feel.indexOf("    heard(p: Play, ev: Events) {"), feel.indexOf("\n    },\n", feel.indexOf("    heard(p: Play, ev: Events) {")));
+    expect(world.length).toBeGreaterThan(100);
+    const main = readFileSync(`${import.meta.dir}/../src/main.ts`, "utf8") + heard + world;
+    const named = new Set([...main.matchAll(/sfx\.play(?:\?\.)?\("(\w+)"/g)].map((m) => m[1]));
     let tables = 0;
     for (const m of main.matchAll(/const sound: Record<[^=]*= \{([^}]*)\}/g)) {
       tables++;

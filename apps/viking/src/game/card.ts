@@ -10,15 +10,19 @@
 // order 85 (ADR 0067) also start again (the bar's restart button moved here, out of a stray thumb's way) and the sound.
 
 export type CardKind = "clear" | "over" | "failed" | "broken" | "paused";
-export type CardAction = "map" | "again" | "resume" | "sound";
+export type CardAction = "map" | "again" | "resume" | "sound" | "help";
 
 /** Steps the card after a rune stays before it goes by itself: six seconds. */
 export const CARD_AUTO = 360;
 /** Keys pressed this soon after the card comes (0.4 s) do not take it away: one pressed as he took the rune is no answer to it. */
 export const CARD_GRACE = 24;
 
-/** The card's actions, the first the main one. */
-export const cardActions = (kind: CardKind): CardAction[] => (kind === "clear" ? ["map"] : kind === "paused" ? ["resume", "again", "map", "sound"] : ["again", "map"]);
+/**
+ * The card's actions, the first the main one. Since order 106 (ADR 0088) a Game over that would start the level again (help off, away
+ * from a boss: `goesOnFrom` in `play.ts` has nowhere) offers help beside trying again: `offer`.
+ */
+export const cardActions = (kind: CardKind, offer = false): CardAction[] =>
+  kind === "clear" ? ["map"] : kind === "paused" ? ["resume", "again", "map", "sound"] : kind === "over" && offer ? ["again", "help", "map"] : ["again", "map"];
 
 /** Keys that never answer the card: moving the focus, and the modifiers alone. */
 const NOT_AN_ANSWER = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock"]);

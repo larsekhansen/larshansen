@@ -19,7 +19,7 @@ const STRINGS = {
     goldAnnounce: "En gullbrakteat.",
     flagAnnounce: "Flagget er heist. Faller du, starter du her.",
     gold: (n: number) => `${n} gullbrakteater`,
-    hearts: (n: number) => `${n} av 3 hjerter`,
+    hearts: (n: number, of: number) => `${n} av ${of} hjerter`,
     lives: (n: number) => (n === 1 ? "1 liv" : `${n} liv`),
     skilling: (n: number, of: number) => `${n} av ${of} skilling`,
     /** The touch pad's button at a bench. */
@@ -29,7 +29,6 @@ const STRINGS = {
     lifeWon: "Et liv til.",
     overTitle: "Game over",
     overLine: "Banen starter forfra, med tre liv. Runene du har, beholder du.",
-    overLineBoss: "Du fortsetter fra benken før kampen, med tre liv. Det du har funnet, beholder du.",
     overAgain: "Prøv igjen",
     /** While a level's file is fetched, and when it could not be. */
     loading: (name: string) => `Toget til ${name} kommer …`,
@@ -64,7 +63,7 @@ const STRINGS = {
     goldAnnounce: "A gold bracteate.",
     flagAnnounce: "The flag is up. Fall, and you start here.",
     gold: (n: number) => `${n} gold bracteates`,
-    hearts: (n: number) => `${n} of 3 hearts`,
+    hearts: (n: number, of: number) => `${n} of ${of} hearts`,
     lives: (n: number) => (n === 1 ? "1 life" : `${n} lives`),
     skilling: (n: number, of: number) => `${n} of ${of} skilling`,
     sitButton: "Sit",
@@ -73,7 +72,6 @@ const STRINGS = {
     lifeWon: "One more life.",
     overTitle: "Game over",
     overLine: "The level starts over, with three lives. The runes you have, you keep.",
-    overLineBoss: "You go on from the bench before the fight, with three lives. What you have found, you keep.",
     overAgain: "Try again",
     loading: (name: string) => `The train to ${name} is coming …`,
     loadFailedTitle: "Cancelled",

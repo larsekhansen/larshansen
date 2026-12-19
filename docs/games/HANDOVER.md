@@ -2945,6 +2945,41 @@ and 3, #369, #371 items 1, 2 and 4). Before and after: `apps/viking/tools/review
   layer, and sky that a nearer layer covers at rest and uncovers at a far camera reads as a hole. Before chasing a mirrored-walk hole,
   print the layers' coverage at that camera and ask whether what shows through is sky.
 
+## Order 106: a hand when wanted
+
+Order 106 (`orders/106-a-hand-when-wanted.md`; ADR 0088, amending 0008 and 0017; the aspect map's S3.3, S3.4 and X1, issues #376 and
+#377). Before and after: `apps/viking/tools/review/o106/`.
+
+- **How help changes the rules.** One field, `Play.help` (`newPlay`'s option `help`; off unless given). With it `fullHearts(p)` is five
+  (`HELP_HEARTS`), where the start, a lost life, a bench and a Game over that goes on fill the hearts; and `goesOnFrom(p)` answers a Game
+  over away from a boss with the last flag or bench (`p.save`) or the start, where without help it answers null (the level again). In a
+  boss's fight it is the bench before it, help or not (ADR 0017). `againAtBoss(p)` goes on from whatever `goesOnFrom` says, and only
+  re-makes the boss when the Game over was in its fight. Never copy that path; add to `goesOnFrom`.
+- **Where it is kept.** `viking.help` in localStorage ("1" or "0"), beside `viking.feel`, read once as the page starts (`helped` in
+  `main.ts`); the map's control (`#assist`, built with Feel's in `feelControl`, `levels/kartArt.ts`) flips it, and so does the Game over
+  card's offer (`#finish-help`, which presses the map's control, so the control's words follow). A level takes `help: helped` when it
+  opens. Best times: `timeKey(id, body, help)`, "help:" before the body's key; the map's boards read the key of help as it is set and mark
+  each time " (hjelp)" / " (help)" (`KART_WORDS.helped`).
+- **Words.** The control's and the boards' mark are the map's look's (`KART_WORDS`); the Game over card's lines (the boss's, moved there
+  from `game/i18n.ts` for room, and help's), the offer and the pause card's line are feel's file's (`OVER_WORDS`, `overSaid` in
+  `render/finish.ts`). Both languages, `game/words.test.ts` finds them.
+- **The bar's five hearts.** `main.ts` makes five waffle hearts and marks the two that show with help alone `more` (hidden by CSS); where
+  five at three CSS px an art pixel would wrap the run's row, `styles.css` draws them at two (upright under 412 px, on its side under
+  844) and close together under 375 px upright and on a small phone on its side. `render/barmodel.ts` knows (`BarState.help`), and
+  `game/frame.test.ts` holds every size, with a notch and without, against wrapping (one printed exception: 667 x 375 notched on both
+  sides with sixteen runes, which no phone is).
+- **How to test with it on.** `?debug&help` (not remembered): `?debug&help#kart` for the map's control on, `?debug&help&cleared=all#kart`
+  for marked times (the pretended progress has times under every key), `?debug&told&help&level=langkaia&lives=1&x=1448&y=40&steps=240` for a
+  Game over that goes on (he drops into the water past the saunas); without `&help` the same address shows the offer. The rules: `game/rules.test.ts` ("help (order 106)"), the card's offer:
+  `game/card.test.ts`, times: `game/progress.test.ts`. The sloppy players: `HELP=1` before `fresh.ts` (with `FEEL=snappy ROUTES=snappy`
+  as order 72 measured): five hearts, a Game over's card answered at once, counted in the run's `overs`.
+- **A gamepad on a card.** `cardPad` (feel's file, run from `feel.step`) moves the focus between a card's shown buttons with the cross
+  or the stick and presses one with A, on a card with more than one button, after `CARD_GRACE` and a fresh press. Before order 106 no
+  gamepad reached a card's buttons.
+- **Room in the first script** came from moving code that could only ever run with feel's file into it (the world's sounds of a step,
+  `heard`; the boss's Game over line; the encore's end, `gone`) and from `?debug`'s handle (`now`, `heldBack` in `debug.ts`). There are a
+  few bytes left under the order's 58,500; the next order that adds to the first script must find its own room the same way.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
