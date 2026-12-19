@@ -17,8 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. The allowance reached 70 % with order 103's review: no new round until the week resets (Saturday 19 December 11:00).
-Then order 104 is chosen from the aspect map's ranking after order 103 (`../aspects/README.md`).
+Order 104 (the grain of things; V2.2 and V2.4, #303, #367 item 3): built on the branch `grain`, waiting for review. The ground under
+the lane carries its material down, walls never show one face twice side by side, nothing shows under Gamlebyen's deck, `behind.ts`
+draws the night (ADR 0086). Hand-back: `apps/viking/tools/review/o104/after.md`.
 
 ## Next
 
