@@ -56,7 +56,7 @@ import { strings } from "./game/i18n";
 import { answers, arriveAfterClear, cardGoes, cardKey, cardTap, type CardKind } from "./game/card";
 import { ARRIVE_STEPS, DOOR_FADE_IN, DOOR_WALK, FLIGHT_BEAT, FLIGHT_STEPS, ON, PRESSES } from "./game/locks";
 import { createHalt, wirePause } from "./game/pause";
-import { HEARTS, LIVES, againAtBoss, benchAt, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
+import { HELP_HEARTS, LIVES, againAtBoss, benchAt, fullHearts, goesOnFrom, elapsedMs, formatTime, leftToRight, newPlay, runeFree, stepPlay, type Events, type Play, type PlayIntent } from "./game/play";
 import type { Rect } from "./game/frame";
 import type { Pad } from "./render/pad";
 import type { Light, PressKind } from "./render/light";
@@ -124,8 +124,14 @@ const feelAsked = params.get("feel");
 if (feelAsked) store.set(FEEL_KEY, feelAsked);
 let classic = (feelAsked ?? store.get(FEEL_KEY)) === "classic";
 const body = () => (feelFile && !classic ? feelFile.snappyFor(params) : CLASSIC);
-/** Where a level's best time is kept for the body chosen now: in a level, the body he plays it with (it changes on the map alone). */
-const bestOf = (id: string) => progress.best[timeKey(id, body().name)];
+/**
+ * Help (order 106, ADR 0088): five hearts, and a Game over away from a boss goes on from the last flag or bench. Off unless chosen on the
+ * map's control or on a Game over's card, and remembered (`?debug&help`: on for this page alone). A level plays it as it was when it began.
+ */
+const HELP_KEY = "viking.help";
+let helped = (debug && params.has("help")) || store.get(HELP_KEY) == "1";
+/** Where a level's best time is kept for the body chosen now and help (in a level, as he plays it: they change on the map alone). */
+const bestOf = (id: string) => progress.best[timeKey(id, body().name, helped)];
 /** `?debug`'s own code (errors on the help line, pretended progress, `window.__game`), fetched only under `?debug`. */
 const debugging = debug ? import("./debug") : null;
 void debugging?.then((d) => d.showErrors(help));
@@ -177,11 +183,12 @@ wireMute($<HTMLButtonElement>("mute"), sfx, soundWords(lang));
 followReducedMotion();
 // `?debug&reduced`: reduced motion, for looking at it in a browser that cannot be asked for it.
 if (debug && params.has("reduced")) view.reduced = true;
-/** A level's file, fetched; `?debug&fetch=hang` (or `fail`) holds it back for ever (or fails it), to look at the board and the card. */
-const fetchLevel = (id: string) => {
-  const mode = debug ? params.get("fetch") : null;
-  if (mode === "hang") return new Promise<never>(() => undefined);
-  if (mode === "fail") return Promise.reject(new Error("held back by ?debug&fetch=fail"));
+/**
+ * A level's file, fetched; `?debug&fetch=hang` (or `fail`) holds it back for ever (or fails it), to look at the board and the card
+ * (`heldBack` in `debug.ts` since order 106, for the first script's room).
+ */
+const fetchLevel = (id: string): Promise<LevelDef> => {
+  if (debugging && params.has("fetch")) return debugging.then((d) => d.heldBack(params.get("fetch")));
   // Order 90: a file that comes while the page rests is drawn at once (each file below the same).
   return loadLevel(id).then((l) => (woken(), l));
 };
@@ -298,10 +305,12 @@ function doorSpots(def: LevelDef, play: Play): DoorSpot[] {
 function layoutBoards(s: Scene): Board[] {
   const boards: Board[] = [];
   const stations: Board[] = [];
+  // A time with help is marked so (order 106, ADR 0088): with help on, every time shown is one.
+  const mark = helped ? kartWords?.helped ?? "" : "";
   for (const d of s.doors) {
     if (s.map && (ORDER.includes(d.id) || d.id === ENCORE_STOP.id)) {
       const best = bestOf(d.id);
-      const text = best !== undefined ? `${d.sign} ${formatTime(best)}` : d.sign;
+      const text = best !== undefined ? `${d.sign} ${formatTime(best)}${mark}` : d.sign;
       stations.push({ text, cx: d.x + d.w / 2, y: d.bottom + 10, w: boardWidth(text) });
     } else boards.push(doorBoard(d, 13));
   }
@@ -311,7 +320,7 @@ function layoutBoards(s: Scene): Board[] {
     [LINE_1, LINE_2].forEach((ids, n) => {
       const end = s.doors.find((d) => d.id === ids[ids.length - 1]);
       if (!end || ids.some((id) => bestOf(id) === undefined)) return;
-      const text = kartWords?.lineTime(n + 1, formatTime(ids.reduce((a, id) => a + bestOf(id), 0))) ?? "";
+      const text = kartWords?.lineTime(n + 1, formatTime(ids.reduce((a, id) => a + bestOf(id), 0)) + mark) ?? "";
       lines.push({ text, cx: end.x + end.w / 2, y: end.bottom + 26, w: boardWidth(text) });
     });
   // In the game's own letters a board may be taller than ten art pixels (order 91, `boardRowsOf`): over a door and on a post it grows
@@ -354,7 +363,7 @@ const loadKart = () =>
       kartArt = m.kartArt;
       kartWords = m.KART_WORDS[lang];
       stationBoards = m.stationBoards;
-      m.feelControl(kartWords, classic, flipFeel);
+      m.feelControl(kartWords, classic, flipFeel, helped, flipHelp);
       woken();
     },
     (e) => {
@@ -376,9 +385,9 @@ function openScene(id: string, at?: string) {
   if (session.lives <= 0) session.lives = LIVES;
   // From the level after Bygdøy on he always has the shield, as the pole from Akerselva on.
   const shield = abilities.shield || ORDER.indexOf(def.id) > shieldFrom();
-  const play = newPlay(def, { feather: abilities.doubleJump, pole, lives: session.lives, purse: session.purse, cheeseTaken: session.cheese.has(def.id), paid: session.paid.get(def.id), shield: shieldKit?.SHIELD_RULES, hasShield: shield, feel: body() });
+  const play = newPlay(def, { feather: abilities.doubleJump, pole, lives: session.lives, purse: session.purse, cheeseTaken: session.cheese.has(def.id), paid: session.paid.get(def.id), shield: shieldKit?.SHIELD_RULES, hasShield: shield, feel: body(), help: helped });
   // `?debug&hearts=1&lives=1`: start a level with fewer, to look at a hit, a lost life or the game over.
-  if (debug && params.has("hearts")) play.hearts = Math.max(1, Math.min(HEARTS, Number(params.get("hearts")) || HEARTS));
+  if (debug && params.has("hearts")) play.hearts = Math.max(1, Math.min(play.hearts, Number(params.get("hearts")) || 9));
   const doors = buildDoors(doorSpots(def, play), links);
   const signs = leftToRight(play.map.find(MARKS.sign)).map((tile, i) => ({ ...footOf(tile), i }));
   const skies = skyControl(params.get("sky") ?? def.sky, now);
@@ -820,6 +829,12 @@ function flipFeel() {
   scene.boards = layoutBoards(scene);
   return classic;
 }
+/** A press of the map's control for help (order 106, ADR 0088; the map's look's, as the body's): on or off, at once on the map. */
+function flipHelp() {
+  store.set(HELP_KEY, (helped = scene.play.help = !helped) ? "1" : "0");
+  scene.boards = layoutBoards(scene);
+  return helped;
+}
 
 const SVG = "http://www.w3.org/2000/svg";
 $<HTMLElement>("run").hidden = false;
@@ -846,7 +861,7 @@ function pixelSvg(rows: string[], colors: Record<string, string>): SVGSVGElement
 // A waffle heart: crust and dough in a grid, as the waffle iron leaves it, its edge the crust's shade (order 41: a heart lost is
 // that edge alone, hollow, where it was the whole heart faint: `.hearts svg.gone` in styles.css).
 const WAFFLE_HEART = [".oo.oo.", "odcocdo", "ocdcdco", "odcdcdo", ".ocdco.", "..odo..", "...o..."];
-const hearts = Array.from({ length: HEARTS }, () => heartsEl.appendChild(pixelSvg(WAFFLE_HEART, { c: FOOD.waffleCrust, d: FOOD.waffleDough, o: FOOD.waffleShade })));
+const hearts = Array.from({ length: HELP_HEARTS }, () => heartsEl.appendChild(pixelSvg(WAFFLE_HEART, { c: FOOD.waffleCrust, d: FOOD.waffleDough, o: FOOD.waffleShade })));
 // The helmet over the hat, with the pompom on top: one for the lives, with the number beside it.
 livesEl.appendChild(pixelSvg(["...w...", "..iii..", ".iiiii.", "iiiiiii", "rrrrrrr", ".s...s."], { w: WHITE, i: PALETTE.ironDark, r: PALETTE.iron, s: PALETTE.ironDark }));
 const livesN = livesEl.appendChild(document.createElement("span"));
@@ -879,11 +894,13 @@ function hud() {
     if (bestText !== shownHud.best) bestEl.textContent = shownHud.best = bestText;
   }
   const p = scene.play;
-  const heartsShown = scene.map ? HEARTS : feel?.heartsShown(p) ?? p.hearts;
-  if (heartsShown !== shownHud.hearts) {
-    shownHud.hearts = heartsShown;
-    hearts.forEach((h, i) => h.classList.toggle("gone", i >= heartsShown));
-    heartsEl.setAttribute("aria-label", t.hearts(heartsShown));
+  // With help five (order 106): the last two shown only then.
+  const full = fullHearts(p);
+  const heartsShown = scene.map ? full : feel?.heartsShown(p) ?? p.hearts;
+  if (heartsShown + full * 8 !== shownHud.hearts) {
+    shownHud.hearts = heartsShown + full * 8;
+    hearts.forEach((h, i) => (h.classList.toggle("gone", i >= heartsShown), h.classList.toggle("more", i >= full)));
+    heartsEl.setAttribute("aria-label", t.hearts(heartsShown, full));
   }
   if (p.lives !== shownHud.lives) {
     shownHud.lives = p.lives;
@@ -910,11 +927,11 @@ function hud() {
 /** The level again from its start, the clock at zero. Lives stay as they are. On the card after a Game over in a boss's fight: on again from the bench before it. */
 function restartLevel() {
   if (scene.map || state.card === "clear") return;
-  if (state.card === "over" && scene.play.overAtBoss) return tryAgainAtBoss();
+  if (state.card === "over" && goesOnFrom(scene.play)) return tryAgainAtBoss();
   openScene(scene.def.id);
 }
 
-/** After a Game over in a boss's fight: from the bench before it, three lives, the boss asleep and whole again (ADR 0017). */
+/** After a Game over in a boss's fight: from the bench before it, three lives, the boss asleep and whole again (ADR 0017); with help, from the flag (ADR 0088). */
 function tryAgainAtBoss() {
   const p = scene.play;
   againAtBoss(p);
@@ -938,6 +955,12 @@ const finishMap = $<HTMLButtonElement>("finish-map");
  */
 const finishAgain = $<HTMLButtonElement>("finish-again");
 const finishSound = $<HTMLButtonElement>("finish-sound");
+/**
+ * On a Game over that starts the level again (help off, away from a boss), help offered (order 106, ADR 0088): pressed, help is on, as
+ * the map's control turns it (which says so after), and he goes on from the flag.
+ */
+const finishHelp = $<HTMLButtonElement>("finish-help");
+finishHelp.onclick = () => ($("assist").click(), restartLevel());
 const muteButton = $<HTMLButtonElement>("mute");
 let soundNamed = () => (finishSound.textContent = muteButton.getAttribute("aria-label"));
 /**
@@ -951,6 +974,7 @@ function cardUp(kind: CardKind, title: string, line = "") {
   document.body.classList.toggle("cleared", kind === "clear");
   finishEl.classList.toggle("paused", kind === "paused");
   finishAgain.hidden = finishSound.hidden = kind !== "paused";
+  finishHelp.hidden = true;
   finishAgain.textContent = t.startAgain;
   soundNamed();
   finishMap.hidden = kind === "clear";
@@ -983,10 +1007,14 @@ function showCard(r: CardResult) {
   sfx.play("clear");
 }
 
-/** No lives left: a plain card, and the level starts over with three lives. */
+/**
+ * No lives left: a plain card, and the level starts over with three lives; in a boss's fight, or with help, he goes on (ADR 0017, 0088:
+ * its line feel's file's, `overSaid`), and without help away from a boss help is offered beside trying again (order 106).
+ */
 function showOver() {
-  const line = scene.play.overAtBoss ? t.overLineBoss : t.overLine;
+  const [line = t.overLine, offer = ""] = feelFile?.overSaid(scene.play, lang) ?? [];
   cardUp("over", t.overTitle, line);
+  finishHelp.hidden = !(finishHelp.textContent = offer);
   say(`${t.overTitle}. ${line}`);
   sfx.play("over");
 }
@@ -1012,7 +1040,8 @@ const halting = createHalt({
   up() {
     input.clear();
     sfx.hold?.(true);
-    cardUp("paused", t.pausedTitle, device === "key" ? t.pausedKeys : "");
+    // With help on (order 106) the card says so, in feel's file's words.
+    cardUp("paused", t.pausedTitle, (device === "key" ? t.pausedKeys : "") + (scene.play.help && feelFile ? " " + feelFile.OVER_WORDS[lang].on : ""));
     say(t.pausedTitle);
     labelPause();
   },
@@ -1209,30 +1238,16 @@ function react(ev: Events) {
   /** This level's bracteate was found on an earlier visit: taking it again is quiet. */
   const known = owned(p);
   if (ev.moved) state.moved = true;
-  if (ev.loaded !== null) sfx.play("door");
-  if (ev.fired !== null) sfx.play("cannon");
-  if (ev.flag !== null) {
-    sfx.play("flag");
-    say(t.flagAnnounce);
-  }
-  // A ledge on a beat rings its bell when he lands on it; one with no note (an oar) does not.
-  if (ev.bell !== null && (p.def.timed[ev.bell].note ?? 0) >= 0) sfx.play("bell", p.def.timed[ev.bell].note ?? ev.bell);
-  if (ev.bleat) sfx.play("bleat");
-  if (ev.drum !== null) sfx.play("stomp");
-  if (ev.coin !== null) sfx.play("coin", ev.coin);
+  // The world's sounds (a door, a cannon, a flag, a bell, a sheep, a drum, a coin, a life, a bench, the shield given): feel's file's
+  // since order 106, in the order they were played here; the synth comes with that file, so without it none was heard.
+  feel?.heard(p, ev);
+  if (ev.flag !== null) say(t.flagAnnounce);
   if (ev.hurt && !ev.lifeLost && p.hearts > 0) say(t.hurt(p.hearts));
   if (ev.lifeLost && !ev.over) say(t.lifeLost(p.lives));
-  if (ev.life) {
-    sfx.play("life");
-    say(t.lifeWon);
-  }
-  if (ev.bench !== null) {
-    sfx.play("bench");
-    say(t.benchSat);
-  }
+  if (ev.life) say(t.lifeWon);
+  if (ev.bench !== null) say(t.benchSat);
   // The shield given (ADR 0024).
   if (ev.gift) {
-    sfx.play("fanfare");
     state.gift = { since: state.steps };
     say(shieldWords().join(" "));
     showShieldButton(true);
@@ -1242,14 +1257,8 @@ function react(ev: Events) {
   if (ev.troll || ev.boss) feelFile?.bossHeard(p, ev, lang, sfx, bossSays);
   // Game over's card once the last life's beat is over (order 83, feel's file).
   if (ev.over) (session.lives = 0), feel?.after(showOver) ?? showOver();
-  // The encore over (order 29): he has gone. No rune and nothing counted: its best time, and its card.
-  if (ev.boss === "gone") {
-    const ms = elapsedMs(p);
-    const key = timeKey(p.def.id, body().name);
-    const newBest = !(progress.best[key] <= ms);
-    if (newBest) saveProgress({ ...progress, best: { ...progress.best, [key]: ms } });
-    showCard({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
-  }
+  // The encore over (order 29): he has gone. No rune and nothing counted: its best time, and its card (feel's file's since order 106).
+  if (ev.boss === "gone") feelFile?.gone(p, progress, timeKey(p.def.id, body().name, p.help), saveProgress, showCard);
   if (ev.bracteate && p.bracteate && !known) {
     sfx.play("gold");
     say(t.goldAnnounce);
@@ -1265,7 +1274,7 @@ function react(ev: Events) {
     const had = allRunes(progress, LINE_1);
     const wasOpen = lineTwoOpen(progress);
     if (!progress.cleared.includes(p.def.id)) firstClear = p.def.id;
-    const r = clearLevel(progress, p.def.id, ms, p.bracteateAt !== null, { skilling: p.found, clean: !p.hurt }, timeKey(p.def.id, body().name));
+    const r = clearLevel(progress, p.def.id, ms, p.bracteateAt !== null, { skilling: p.found, clean: !p.hurt }, timeKey(p.def.id, body().name, p.help));
     saveProgress(r.progress);
     // The tenth rune: the helmet turns gold, and stays gold.
     const home = !had && allRunes(progress, LINE_1);
@@ -2093,18 +2102,9 @@ void start();
 if (debugging)
   void debugging.then((d) =>
     d.expose({
-      get body() {
-        return scene.play.body;
-      },
-      get level() {
-        return scene.def;
-      },
-      get play() {
-        return scene.play;
-      },
-      get shown() {
-        return shown;
-      },
+      // The scene, him as drawn and the maze, as they are now (order 106: `debug.ts` makes `body`, `level`, `play`, `shown`, `doors` and
+      // `maze` of them, for the first script's room).
+      now: () => [scene, shown, maze],
       state,
       drawn,
       view,
@@ -2117,16 +2117,7 @@ if (debugging)
       draw,
       still,
       /** What a resize does (the stage's observer), for a headless browser that delivers none: lays out and, stepped, draws again. */
-      layout: () => {
-        layout();
-        if (harness) still();
-      },
-      get doors() {
-        return scene.doors;
-      },
-      get maze() {
-        return maze;
-      },
+      layout: () => (layout(), harness && still()),
       progress: () => progress,
       fresh,
       card: showCard,

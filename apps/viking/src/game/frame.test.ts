@@ -60,6 +60,29 @@ import { HELD_BAR, LANGS, LEVEL_BARS, MAZE_STYLES, NONE, PLANT, SCREENS, STYLES,
 // thread, after the reduced-motion test, it took twice as long as alone (`apps/viking/tools/review/o65/after.md`, item 5).
 
 describe("the bar during a level keeps its height (order 61)", () => {
+  // Order 106 (ADR 0088): with help five hearts. Where five at their size would wrap the run's row they are at two CSS pixels an art
+  // pixel, close together where even that would not fit (`styles.css`), and no row wraps, at every size with a notch and without; the
+  // bar as tall as without help. One exception, printed: 667 x 375 with a notch on both sides and all sixteen runes (no phone of that size
+  // has a notch; the iPhone SE has none), where three hearts leave 4 px and five at their least are 17 px too wide.
+  test("with help's five hearts: no row wraps that did not, and the bar is as tall as without help (order 106)", () => {
+    const bad: string[] = [];
+    const known: string[] = [];
+    for (const [w, h] of SCREENS)
+      for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
+        if (!safe) continue;
+        for (const st of LEVEL_BARS) {
+          const plain = barLayout(w, h, safe, st);
+          const helped = barLayout(w, h, safe, { ...st, help: true });
+          const what = `${w}x${h}${label}, ${st.sixteen ? "sixteen slots" : "ten slots"}${st.coins ? ", skilling" : ""}`;
+          for (const r of helped.wraps) (w === 667 && label === " notched" && st.sixteen ? known : bad).push(`${what}: a row wider than its room (${r})`);
+          if (!helped.wraps.length && Math.abs(helped.height - plain.height) > 0.05) bad.push(`${what}: the bar ${helped.height} px with help, ${plain.height} without`);
+        }
+      }
+    console.log(`With help, the one known wrap: ${known.join("; ")}`);
+    expect(known.length).toBeLessThanOrEqual(1);
+    expect(bad).toEqual([]);
+  });
+
   test("at every size the walk frames, with a notch and without: no row of it wraps, and it is as tall as the browser measured it", () => {
     const bad: string[] = [];
     for (const [w, h] of SCREENS)

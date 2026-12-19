@@ -24,7 +24,8 @@ import { PLATE_PAD, besideBoss, fitLine, lingering, placed, platesOf, roomAcross
 import { HAND, cellNow, hintFrame, letterCard, lettered, plateHOf, plateWOf } from "./lettering";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
-import { HEARTS, cannonArc, runeFree, type Events, type Play } from "../game/play";
+import { HEARTS, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
+import { CARD_GRACE } from "../game/card";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
 import { LOOKS, drawCheese, drawSkilling } from "./pickups";
@@ -39,6 +40,7 @@ import { lean, outlined } from "./sprite";
 import { ENCORE, STORY, type StoryWords } from "../game/story";
 import type { Progress } from "../game/progress";
 import { fillFinish, type CardResult } from "./finish";
+export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
@@ -904,6 +906,24 @@ export function createFeel(host: Host) {
      * After the rules' step: the answers to what happened. `poleNew`: this rune gave the ski pole; `gold`: the
      * feather is gold; `owned`: this level's bracteate was found before (then it is quiet).
      */
+    /**
+     * The world's sounds of a step, as the page played them before the rest of its answer (order 106 moved them here from the first
+     * script, for room: the synth comes with this file, so without it they were never heard). In the order the page played them.
+     */
+    heard(p: Play, ev: Events) {
+      if (ev.loaded !== null) host.sfx.play?.("door");
+      if (ev.fired !== null) host.sfx.play?.("cannon");
+      if (ev.flag !== null) host.sfx.play?.("flag");
+      // A ledge on a beat rings its bell when he lands on it; one with no note (an oar) does not.
+      if (ev.bell !== null && (p.def.timed[ev.bell].note ?? 0) >= 0) host.sfx.play?.("bell", p.def.timed[ev.bell].note ?? ev.bell);
+      if (ev.bleat) host.sfx.play?.("bleat");
+      if (ev.drum !== null) host.sfx.play?.("stomp");
+      if (ev.coin !== null) host.sfx.play?.("coin", ev.coin);
+      if (ev.life) host.sfx.play?.("life");
+      if (ev.bench !== null) host.sfx.play?.("bench");
+      if (ev.gift) host.sfx.play?.("fanfare");
+    },
+
     react(p: Play, ev: Events, poleNew = false, gold = false, owned = false) {
       const b = p.body;
       const cx = b.x + PLAYER.w / 2;
@@ -1010,7 +1030,7 @@ export function createFeel(host: Host) {
         }
         if (view.reduced) ring(cx, b.y + PLAYER.h / 2, 11, 11, 30, ENEMY.warning, t);
         pop.broke = t;
-        pop.broken = Math.min(HEARTS - 1, ev.lifeLost ? 0 : p.hearts);
+        pop.broken = Math.min(fullHearts(p) - 1, ev.lifeLost ? 0 : p.hearts);
         if (!ev.lifeLost) pop.hearts = t;
       }
       if (ev.lifeLost && !ev.over) {
@@ -1033,8 +1053,8 @@ export function createFeel(host: Host) {
         sat[ev.bench] = 1;
         const s = p.benches[ev.bench];
         ring(s.x, s.bottom - 12, 4, 14, 14, ROLES.speech.bubble, t);
-        // The hearts fill one by one.
-        if (was.hearts < HEARTS) fill = { from: was.hearts, at: t + 6 };
+        // The hearts fill one by one (to five with help, order 106).
+        if (was.hearts < fullHearts(p)) fill = { from: was.hearts, at: t + 6 };
       }
       if (ev.flag !== null) {
         const f = p.flags[ev.flag];
@@ -1148,6 +1168,7 @@ export function createFeel(host: Host) {
     /** Every step, held or not: what is in the air moves on, what waits to be heard is heard; and what the clock alone brings on. */
     step(p: Play, steps: number) {
       now = steps;
+      cardPad();
       // Whether the rules stepped (walking into a door they do not, and he moves), and the slope under him of late.
       const bd = p.body;
       if (p.t !== his.ruledT) {
@@ -1829,7 +1850,7 @@ export function createFeel(host: Host) {
     hud(p: Play, map: boolean) {
       const hearts = host.hearts;
       if (!hearts) return;
-      const shown = map ? HEARTS : heartsShown(p);
+      const shown = map ? fullHearts(p) : heartsShown(p);
       // A heart filled: a blip, once each.
       if (fill && shown !== lastShown && shown > lastShown) {
         voice("heart");
@@ -2236,6 +2257,42 @@ const WAFFLE = [".oo.oo.", "odcocdo", "ocdcdco", "odcdcdo", ".ocdco.", "..odo.."
  * same place among its other sounds): the troll's sounds (its tell and a hit are `createFeel`'s), the other bosses', and their words,
  * which are their levels'. Only levels after Langkaia have them, and every such level's file brings this one with it.
  */
+/**
+ * A gamepad on a card of choices (order 106, ADR 0088): on a card with more than one button shown while the game steps (a Game over,
+ * with or without help's offer; a level's file that did not come), the cross or the stick moves between its buttons and A presses the one
+ * chosen (the first, as the keyboard's focus starts there), once the card has been up as long as a key waits (`CARD_GRACE`) and A has
+ * been let go. Before, no gamepad reached a card's buttons. The pause stops the steps (its card is the keys' and the touch's), and the card
+ * after a rune has one button, which a key or a tap answers.
+ */
+const pad = { since: -1, l: false, r: false, a: true };
+function cardPad() {
+  // A gamepad first: a page (or a test) with none has nothing to do here.
+  const g = globalThis.navigator?.getGamepads?.().find((x) => x?.connected);
+  const card = g ? document.getElementById("finish") : null;
+  const buttons = card && !card.hidden ? [...card.querySelectorAll<HTMLButtonElement>(".actions button")].filter((b) => !b.hidden) : [];
+  if (!g || buttons.length < 2) return void Object.assign(pad, { since: -1, a: true });
+  const x = g.axes[0] ?? 0;
+  const now = { l: x < -0.5 || !!g.buttons[14]?.pressed, r: x > 0.5 || !!g.buttons[15]?.pressed, a: !!g.buttons[0]?.pressed };
+  const was = { ...pad };
+  Object.assign(pad, now, { since: pad.since < 0 ? 0 : pad.since + 1 });
+  if (pad.since < CARD_GRACE) return;
+  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  const to = (now.r && !was.r ? 1 : 0) - (now.l && !was.l ? 1 : 0);
+  if (to) buttons[Math.max(0, Math.min(buttons.length - 1, at + to))].focus({ preventScroll: true });
+  else if (now.a && !was.a) (buttons[at] ?? buttons[0]).click();
+}
+
+/**
+ * The encore over (order 29): he has gone. No rune and nothing counted: its best time, kept under `key` (`timeKey`: by body, and apart
+ * with help), and its card. Order 106 moved it here from the first script, for room: the encore's file brings this one.
+ */
+export function gone(p: Play, progress: Progress, key: string, save: (p: Progress) => void, card: (r: CardResult) => void) {
+  const ms = elapsedMs(p);
+  const newBest = !(progress.best[key] <= ms);
+  if (newBest) save({ ...progress, best: { ...progress.best, [key]: ms } });
+  card({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
+}
+
 export function bossHeard(p: Play, ev: Events, lang: "nb" | "en", sfx: Pick<Sfx, "play">, says: (lines: string[], steps: number, key?: string) => void) {
   if (ev.troll) {
     const sound: Record<string, SfxName> = { wake: "gate", slam: "cannon", stone: "fanfare" };

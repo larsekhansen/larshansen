@@ -266,7 +266,7 @@ describe("the line map's boards keep clear of the pad's bottom row and of a notc
 // Jernhaugen's dip on the short phone (667 x 375) the camera goes down under him and the stations beside the mound rise to the corner:
 // where his feet are below the deck, and while the camera comes back up after it, that is printed, not held (as the pad's bottom row is
 // above, where the stations come first).
-describe("on its side the map's Feel and Walk controls keep clear of the boards (order 98)", () => {
+describe("on its side the map's Feel and Walk controls keep clear of the boards (order 98), and Help's (order 106)", () => {
   const rules = parseRules(readFileSync(new URL("../styles.css", import.meta.url), "utf8"));
   const decl = (media: string | null, selector: string, prop: string) => {
     let v: string | undefined;
@@ -311,9 +311,13 @@ describe("on its side the map's Feel and Walk controls keep clear of the boards 
             const feelR = w - lengthOf(decl(SIDE, "body.touch .feel", "right"), safe);
             const walkR = w - lengthOf(decl(SIDE, "body.touch .walk", "right").replace(/var\(--feel-w,\s*0px\)/g, `${feelW}px`), safe);
             const below = lengthOf(decl(SIDE, "body.touch .walk", "margin-top"));
+            // Help (order 106, ADR 0088): at the top left, in their row.
+            const helpL = lengthOf(decl(SIDE, "body.touch .assist", "left"), safe);
+            const helpTop = top + lengthOf(decl(SIDE, "body.touch .assist", "margin-top"));
             return [
               [`Feel (${l})`, { x: feelR - feelW, y: top, w: feelW, h: tall }],
-              [`Walk (${l})`, { x: walkR - walkW, y: top + below, w: walkW, h: tall }]
+              [`Walk (${l})`, { x: walkR - walkW, y: top + below, w: walkW, h: tall }],
+              [`Help (${l})`, { x: helpL, y: helpTop, w: wide(KART_WORDS[l].help), h: tall }]
             ] as [string, Rect][];
           });
           const bar = (foot * dpr) / v.k;

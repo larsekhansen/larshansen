@@ -280,15 +280,15 @@ export function letterCard(card: HTMLElement) {
 
 /**
  * The page's own words in the letters, put on as the letters are (`install`): the bar's numbers, the cards' titles and their buttons
- * (order 91); and since order 102 (ADR 0084) the short labels ADR 0073 point 8 had left in the system font: the map's two controls (Feel,
- * Walk), the site's name and its links in the bar, and the mound's bar inside the page: the site's name, the mound's clock, best time and
+ * (order 91); and since order 102 (ADR 0084) the short labels ADR 0073 point 8 had left in the system font: the map's controls (Feel,
+ * Walk, and Help since order 106), the site's name and its links in the bar, and the mound's bar inside the page: the site's name, the mound's clock, best time and
  * curses at the bar's numbers' size, the rest at the buttons'. Each found here by its place in `index.html`, so the first script
  * names none of them.
  */
 function letterPage() {
   const all = (s: string) => document.querySelectorAll<HTMLElement>(s);
   for (const el of all("#clock, #best, #lives > span, #coinn, #goldn, .me, #mz-clock, #mz-best, #mz-deaths")) letterEl(el, "count");
-  for (const el of all(".apps a, #feel, #walk, #mz-back, #mz-name, #mz-level")) letterEl(el, "button");
+  for (const el of all(".apps a, #feel, #walk, #assist, #mz-back, #mz-name, #mz-level")) letterEl(el, "button");
   const card = document.getElementById("finish");
   if (card) letterCard(card);
   fitLinks();
