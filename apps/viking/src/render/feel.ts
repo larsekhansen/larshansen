@@ -14,7 +14,7 @@ import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
 import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLES, SHIMMER, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import { feelOf, type Body } from "@larshansen/pixelkit/physics";
-import { RANK, type Sfx, type SfxName, type Voice } from "@larshansen/pixelkit/sfx";
+import { RANK, type Rank, type Sfx, type SfxName, type Voice } from "@larshansen/pixelkit/sfx";
 import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -39,7 +39,7 @@ import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
 import { ENCORE, STORY, type StoryWords } from "../game/story";
 import type { Progress } from "../game/progress";
-import { fillFinish, type CardResult } from "./finish";
+import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { TALL96, snowBehind } from "../alive/upright";
@@ -161,6 +161,29 @@ const CLICK = (vol: number, delay = 0): Voice => ["n", 3200, 1400, 0.018, vol, d
  */
 export const MIX92 = typeof location !== "undefined" && ((q) => q.has("debug") && q.get("mix") === "0")(new URLSearchParams(location.search));
 
+/**
+ * His throat (order 107, ADR 0089): one voice for him in every sound he makes, calm and low, a closed vowel between "ø" and "u", its
+ * first formant near 500 Hz and its second near 1,000. The synth has no band-pass on a tone, so the vowel is built as a voice's formants
+ * are heard: the harmonics of a low fundamental (95 to 165 Hz) that fall in each formant, each a sine sliding with the fundamental so
+ * they stay its harmonics, the nearest at the formant's weight and the next at half. The fundamental itself is not played: a phone
+ * plays nothing under 250 Hz, and the ear hears it from its harmonics' spacing, as on a telephone. Undo: the voices built of it out of
+ * `VOICES` (and their calls in `react`).
+ */
+export const THROAT: readonly (readonly [hz: number, weight: number])[] = [
+  [500, 1],
+  [1000, 0.45]
+];
+/** A vowel of his throat on `f0` sliding to `f1` over `dur`, `vol` its loudest harmonic's. */
+export function vowel(f0: number, f1: number, dur: number, vol: number, delay = 0): Voice[] {
+  const out: Voice[] = [];
+  for (const [hz, w] of THROAT) {
+    const n = Math.max(2, Math.round(hz / f0));
+    const m = hz / f0 > n ? n + 1 : n - 1;
+    out.push(["t", "sine", n * f0, n * f1, dur, vol * w, delay], ["t", "sine", m * f0, m * f1, dur, vol * w * 0.5, delay]);
+  }
+  return out;
+}
+
 export const VOICES = {
   hurt: [["t", "square", 330, 110, 0.18, 0.12], ["n", 1500, 200, 0.12, 0.2]],
   stomp: [["n", 800, 150, 0.06, 0.25], ["t", "square", 220, 440, 0.07, 0.1]],
@@ -210,7 +233,43 @@ export const VOICES = {
   stab: [["t", "sawtooth", 147, 147, 0.22, 0.045], ["t", "sawtooth", 220, 220, 0.22, 0.04], ["t", "square", 294, 294, 0.18, 0.025]],
   snap: [["n", 3200, 700, 0.09, 0.2], ["t", "square", 520, 160, 0.09, 0.09]],
   piece: [["t", "triangle", 1568, 1568, 0.06, 0.05], ["t", "triangle", 1175, 1175, 0.06, 0.05, 0.06], ["t", "triangle", 880, 880, 0.12, 0.05, 0.12]],
-  houselights: [["t", "sine", 523, 262, 0.7, 0.07], ["n", 900, 300, 0.5, 0.04, 0.1]]
+  houselights: [["t", "sine", 523, 262, 0.7, 0.07], ["n", 900, 300, 0.5, 0.04, 0.1]],
+  // His voice (order 107, ADR 0089), each in takes that differ in pitch and length (`TAKES`), all of his throat (`vowel`): a breath of
+  // effort on a held high jump or a dash (a puff of breath, then a short "hø" rising a little); a grunt when he is hurt (a catch of
+  // breath, then "uh" falling); a lower one when he lands from a great height; a sigh on a lost life, under its three notes.
+  effort1: [["n", 2600, 900, 0.12, 0.045], ...vowel(125, 133, 0.1, 0.05, 0.02)],
+  effort2: [["n", 2400, 800, 0.14, 0.04], ...vowel(117, 122, 0.12, 0.05, 0.03)],
+  effort3: [["n", 2800, 1000, 0.1, 0.045], ...vowel(132, 142, 0.08, 0.045, 0.015)],
+  grunt1: [["n", 1800, 500, 0.05, 0.045], ...vowel(140, 115, 0.14, 0.05)],
+  grunt2: [["n", 1700, 450, 0.06, 0.04], ...vowel(131, 104, 0.17, 0.046)],
+  grunt3: [["n", 1900, 550, 0.045, 0.045], ...vowel(148, 125, 0.12, 0.05)],
+  oof1: [...vowel(100, 85, 0.17, 0.045), ["n", 1100, 380, 0.16, 0.022, 0.03]],
+  oof2: [...vowel(95, 80, 0.2, 0.042), ["n", 1000, 350, 0.19, 0.022, 0.04]],
+  oof3: [...vowel(106, 92, 0.14, 0.045), ["n", 1200, 400, 0.14, 0.022, 0.025]],
+  sigh1: [["n", 1500, 420, 0.6, 0.025, 0.12], ...vowel(118, 88, 0.5, 0.025, 0.14)],
+  sigh2: [["n", 1400, 400, 0.7, 0.023, 0.12], ...vowel(110, 80, 0.6, 0.023, 0.15)],
+  // Talk blips (order 107, ADR 0089): while a line in a speaker's own voice comes, a blip every few letters, two takes a speaker (a
+  // letter's vowel or not chooses). The hero low and soft (his throat, higher, short); the raven dry and clicking; Loki bright and glam
+  // (a square and a saw a fifth apart); the troll from its growl, the plough from its rev, the serpent from its hiss, each lifted over
+  // 250 Hz. The narrator (hints, what a boss is doing) has none. In play only Loki speaks in his own voice (`SPOKEN`): the others' are
+  // here for the listening page and for when they speak.
+  blipHero1: vowel(150, 146, 0.055, 0.035),
+  blipHero2: vowel(165, 158, 0.05, 0.035),
+  blipRaven1: [["n", 6000, 2600, 0.014, 0.08], ["t", "square", 880, 700, 0.022, 0.022]],
+  blipRaven2: [["n", 5200, 2200, 0.014, 0.08], ["t", "square", 760, 620, 0.022, 0.022]],
+  blipLoki1: [["t", "square", 660, 680, 0.06, 0.035], ["t", "sawtooth", 990, 1020, 0.05, 0.018]],
+  blipLoki2: [["t", "square", 784, 808, 0.06, 0.035], ["t", "sawtooth", 1175, 1210, 0.05, 0.018]],
+  blipTroll1: [["t", "sawtooth", 270, 235, 0.07, 0.045], ["n", 900, 400, 0.05, 0.035]],
+  blipTroll2: [["t", "sawtooth", 300, 260, 0.07, 0.045], ["n", 900, 400, 0.05, 0.035]],
+  blipPlough1: [["t", "sawtooth", 300, 420, 0.06, 0.04], ["n", 1200, 2400, 0.05, 0.03]],
+  blipPlough2: [["t", "sawtooth", 340, 470, 0.06, 0.04], ["n", 1200, 2400, 0.05, 0.03]],
+  blipSerpent1: [["n", 5200, 3000, 0.06, 0.06], ["t", "sine", 700, 880, 0.045, 0.02]],
+  blipSerpent2: [["n", 4600, 2600, 0.06, 0.06], ["t", "sine", 620, 780, 0.045, 0.02]],
+  // The interface (order 107, ADR 0089): a soft click when a button is pressed (a card's, the map's Feel, Walk and Help, the pause, the
+  // sound switch), a lighter tick when keys or the gamepad move between a card's buttons. Of the same family: a breath of noise and a
+  // short triangle, high and quiet.
+  press: [["n", 4200, 1800, 0.016, 0.06], ["t", "triangle", 1400, 1250, 0.03, 0.035]],
+  move: [["t", "triangle", 2100, 2050, 0.022, 0.03]]
 } satisfies Record<string, readonly Voice[]>;
 export type VoiceName = keyof typeof VOICES;
 
@@ -221,6 +280,43 @@ export type VoiceName = keyof typeof VOICES;
  * tick, a heart filled). Undo: an empty set (or `vary: false` in `SFX_OPTS`).
  */
 export const VARIED = new Set<VoiceName>(["hurt", "stomp", "block", "throw", "land", "thud", "splash", "quickDash", "pit", "rattle", "crumble", "glug", "arrive", "wake", "freeze", "hiss", "honk", "bossHit", "growl", "rev", "rear"]);
+
+/**
+ * His voice's and the blips' takes (order 107, ADR 0089): each sound's alternates, played in turn, each varied a little more by the
+ * synth (`VARIED`): a repeated sound is never the same twice (A2.3, order 78's rule).
+ */
+export const TAKES = {
+  effort: ["effort1", "effort2", "effort3"],
+  grunt: ["grunt1", "grunt2", "grunt3"],
+  oof: ["oof1", "oof2", "oof3"],
+  sigh: ["sigh1", "sigh2"],
+  hero: ["blipHero1", "blipHero2"],
+  raven: ["blipRaven1", "blipRaven2"],
+  loki: ["blipLoki1", "blipLoki2"],
+  troll: ["blipTroll1", "blipTroll2"],
+  plough: ["blipPlough1", "blipPlough2"],
+  serpent: ["blipSerpent1", "blipSerpent2"]
+} as const satisfies Record<string, readonly VoiceName[]>;
+/** Who may speak in his own voice, with blips (order 107): the narrator is not one. */
+export type Speaker = "hero" | "raven" | "loki" | "troll" | "plough" | "serpent";
+/** His own voice (order 107): the cap's world rank, below his own events and a boss's, so it never takes a hit's or a stomp's place. */
+export const HIS_VOICE: readonly VoiceName[] = [...TAKES.effort, ...TAKES.grunt, ...TAKES.oof, ...TAKES.sigh];
+/** The blips and the interface (order 107): the cap's music rank, below the world's too, so a blip never takes a warning's place. */
+export const UNDER: readonly VoiceName[] = [...TAKES.hero, ...TAKES.raven, ...TAKES.loki, ...TAKES.troll, ...TAKES.plough, ...TAKES.serpent, "press", "move"];
+for (const n of [...HIS_VOICE, ...UNDER]) VARIED.add(n);
+/**
+ * His voice, few (order 107): an effort at most once in `gap` steps (five seconds), on a jump still held and rising `held` steps after
+ * it left the ground (a plain hop is let go sooner and is cut), or a dash; never on every jump.
+ */
+export const EFFORT = { gap: 300, held: 10 };
+/** A landing voiced (order 107): from higher than five tiles, his lower grunt with the thud (whose own is three). */
+export const FALL_VOICED = 5 * TILE;
+/** Talk blips (order 107): one every `gap` steps (and two more every other), one for every `per` letters, at least `least`, at most `most`. */
+export const BLIPS = { gap: 6, per: 9, least: 3, most: 5 };
+/** A blip's take: the line's letter where it falls a vowel, the first; else the second. */
+export const blipTake = (text: string, n: number) => (/[aeiouyæøå]/i.test(text[n * BLIPS.per] ?? "") ? 0 : 1);
+/** How many blips a line has. */
+export const blipsOf = (text: string) => Math.max(BLIPS.least, Math.min(BLIPS.most, Math.round(text.replace(/\s/g, "").length / BLIPS.per)));
 
 /**
  * The page's voices the music ducks under (order 80, ADR 0062; with the kit's `DUCKS`): what happens to him (a hit, a fall, a life
@@ -278,7 +374,7 @@ export const SFX_OPTS = {
   vary: true,
   music: true,
   duck: new Set(DUCKED.map((n) => VOICES[n])),
-  rank: new Map(WORLDLY.map((n) => [VOICES[n] as readonly Voice[], RANK.world])),
+  rank: new Map<readonly Voice[], Rank>([...[...WORLDLY, ...HIS_VOICE].map((n) => [VOICES[n] as readonly Voice[], RANK.world] as const), ...UNDER.map((n) => [VOICES[n] as readonly Voice[], RANK.music] as const)]),
   ...(MIX92 ? {} : { fxCut: MIX_CUT, carve: MIX_CARVE, depth: DUCK_DEPTH, coin: MIX_COIN, limit: MIX_LIMIT })
 };
 
@@ -340,7 +436,15 @@ export const SOUND_OF: Record<string, VoiceName | `kit:${string}`> = {
   "Loki poses": "stab",
   "the jaws come up": "snap",
   "a piece of his glamour off": "piece",
-  "the stage goes plain": "houselights"
+  "the stage goes plain": "houselights",
+  // Order 107 (ADR 0089): his voice (each the first of its takes), Loki's talk blips, the interface.
+  "his effort (a held high jump, a dash)": "effort1",
+  "his grunt (hurt)": "grunt1",
+  "his lower grunt (a landing from a great height)": "oof1",
+  "his sigh (a life lost)": "sigh1",
+  "Loki says a line (his talk blips)": "blipLoki1",
+  "a button pressed": "press",
+  "keys or the gamepad move between a card's buttons": "move"
 };
 
 // --- Particles and rings: fixed pools ----------------------------------------------------------------
@@ -583,8 +687,59 @@ const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
 /** The air of a place; none on the quality ladder's rung 3 and under (order 90, ADR 0072). */
 const airIn = (def: LevelDef): Air | undefined => (quality.rung < 4 ? undefined : (def.art.air ?? (def.id === "langkaia" ? LANGKAIA_AIR : undefined)));
 
+/**
+ * The interface's sounds (order 107, ADR 0089, A2.6): a soft click when one of the page's buttons is pressed (a card's, the map's Feel,
+ * Walk and Help, the pause, the sound switch: with the sound off, the switch turning it on is the first heard), and the pause coming and
+ * going however it was asked (its button, P or Esc, the gamepad: the card's `paused` showing or going); a lighter tick when keys or the
+ * gamepad move between a card's buttons. The touch pad is not buttons: its presses stay silent, as the jump and the dash they make
+ * sound already. The listening page's buttons (`data-quiet`) none, over what is listened to. Two within 80 ms are one. Installed once a
+ * page, where there is one (not in a tool's).
+ */
+const interfaced = new WeakSet<object>();
+function interfaceSounds(sfx: Host["sfx"]) {
+  if (typeof document === "undefined" || typeof document.addEventListener !== "function" || interfaced.has(document)) return;
+  interfaced.add(document);
+  let last = -1;
+  let pointing = false;
+  const sound = (name: "press" | "move") => {
+    const at = performance.now();
+    if (at - last < 80) return;
+    last = at;
+    sfx.voice(VOICES[name], true);
+  };
+  const button = (e: Event) => (e.target as Element | null)?.closest?.("button");
+  document.addEventListener("pointerdown", () => (pointing = true), true);
+  document.addEventListener("keydown", () => (pointing = false), true);
+  document.addEventListener("click", (e) => {
+    const b = button(e);
+    if (b && !b.closest("[data-quiet]")) sound("press");
+  });
+  document.addEventListener("focusin", (e) => {
+    const from = (e as FocusEvent).relatedTarget as Element | null;
+    if (!pointing && button(e) && from?.tagName === "BUTTON" && !from.closest("[data-quiet]")) sound("move");
+  });
+  const card = document.getElementById?.("finish");
+  if (!card || typeof MutationObserver === "undefined") return;
+  const up = () => !card.hidden && card.classList.contains("paused");
+  let was = up();
+  new MutationObserver(() => up() !== was && ((was = !was), sound("press"))).observe(card, { attributes: true, attributeFilter: ["class", "hidden"] });
+}
+
 export function createFeel(host: Host) {
   const voice = (name: VoiceName) => host.sfx.voice(VOICES[name], VARIED.has(name));
+  /** A sound of his voice or a speaker's blips, its takes in turn (order 107). */
+  const turns = new Map<string, number>();
+  const take = (k: keyof typeof TAKES, i?: number) => {
+    const list: readonly VoiceName[] = TAKES[k];
+    const n = i ?? turns.get(k) ?? 0;
+    turns.set(k, (n + 1) % list.length);
+    voice(list[n % list.length]);
+  };
+  /** The line being said with blips (order 107): who, its words, the blips said and left, the step of the next. */
+  const said = { who: null as Speaker | null, text: "", n: 0, left: 0, next: 0 };
+  /** His effort's clock (order 107): the step his last jump left the ground, and of his last effort. */
+  const breath = { jumped: -999, at: -999 };
+  interfaceSounds(host.sfx);
   /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
   const moments = createMoments(() => voice("headliner"));
   const zone = createZone();
@@ -850,6 +1005,7 @@ export function createFeel(host: Host) {
     /** A new scene: nothing in the air, nothing held, nothing remembered. */
     reset(p: Play) {
       moments.reset();
+      said.left = 0;
       zone.w = 0;
       leanFor(p.def.id);
       level = p.def.id;
@@ -946,6 +1102,23 @@ export function createFeel(host: Host) {
       }
       // The ski pole's rush (order 72: here since, for the first script's room): the kit's, or the snappy body's in its own eight steps.
       if (ev.dash) pace > 1 ? voice("quickDash") : host.sfx.play?.("dash");
+      // His voice (order 107, ADR 0089): a breath of effort on a dash, or on a jump still held and rising `EFFORT.held` steps after it
+      // left the ground (a plain hop has been let go and cut by then); at most once in `EFFORT.gap` steps.
+      if (ev.step.jumped) breath.jumped = p.t;
+      if ((ev.dash || (p.t - breath.jumped === EFFORT.held && b.cutReady && b.vy < 0)) && p.t - breath.at >= EFFORT.gap) (take("effort"), (breath.at = p.t));
+      // Talk blips (order 107, ADR 0089): a line the level says is in a speaker's own voice (`spoken`) starts them, a blip every few
+      // steps, as many as its letters ask, until they are said or another line comes; the narrator's lines have none.
+      const who = ev.boss && p.def.spoken?.keys.includes(ev.boss) ? p.def.spoken.who : null;
+      if (who) {
+        const text = p.def.bossWords?.[ev.boss as string]?.en ?? "";
+        Object.assign(said, { who, text, n: 0, left: blipsOf(text), next: p.t });
+      }
+      if (said.who && said.left > 0 && p.t >= said.next) {
+        take(said.who, blipTake(said.text, said.n));
+        said.n++;
+        said.left--;
+        said.next = p.t + BLIPS.gap + (said.n % 2) * 2;
+      }
       if (ev.zap) burst(cx, b.y + PLAYER.h - 2, 8, 1.1, 20, ENEMY.warning, ENEMY.pale);
       // The flourish's fireworks (Slottet), within the forty: thirteen to a burst.
       const bursts = ev.rune ? p.def.fireworks : undefined;
@@ -970,6 +1143,8 @@ export function createFeel(host: Host) {
         his.across = his.walked;
         if (fell > 3 * TILE) {
           voice("thud");
+          // From a great height, his lower grunt with it (order 107).
+          if (fell > FALL_VOICED) take("oof");
           jolt(0, 1, "land", 0, 1);
           for (let k = 0; k < 8; k++) spark(cx + (k - 3.5) * 1.6, b.y + PLAYER.h - 1, (k - 3.5) * 0.22, -0.35 - (k % 3) * 0.15, 20, k % 2 ? DUST : PALETTE.earth);
         } else if (ev.step.landed > SOFT_LANDING * (was.thrown ? 1 : pace) && !ev.bleat && ev.drum === null && ev.stomp === null) {
@@ -1019,6 +1194,8 @@ export function createFeel(host: Host) {
         if (hit) (struck.s = hit), (struck.at = p.t);
         const fell = ev.splash;
         voice("hurt");
+        // His grunt (order 107); a lost life has his sigh instead, under its beat.
+        if (!ev.lifeLost) take("grunt");
         // A life's beat flashes him itself, on its own clock (order 83): none after it, at the flag.
         flashUntil = moments.moment?.kind === "fall" ? -1 : t + 3;
         if (!fell) {
@@ -1033,6 +1210,8 @@ export function createFeel(host: Host) {
         pop.broken = Math.min(fullHearts(p) - 1, ev.lifeLost ? 0 : p.hearts);
         if (!ev.lifeLost) pop.hearts = t;
       }
+      // A life lost, the last too: his sigh, quiet, under the beat's three notes (order 107).
+      if (ev.lifeLost) take("sigh");
       if (ev.lifeLost && !ev.over) {
         voice("lifeLost");
         pop.lives = t;
@@ -1429,10 +1608,14 @@ export function createFeel(host: Host) {
     },
     /**
      * The card at a level's end filled under its title (`render/finish.ts`, order 42: out of the first script); a line's glamour lifted
-     * with it plays its sting (order 27). What a screen reader is told.
+     * with it plays its sting (order 27). What a screen reader is told. Its best is read where it is kept, by the body he played and
+     * help (order 107, #379: `keptAs`), from the play feel was last given, his.
      */
     card(r: CardResult, def: LevelDef, progress: Progress, lang: "nb" | "en", touch: boolean, bracteate: boolean, toMap: string): string {
-      const f = fillFinish(r, def, progress, lang, touch, bracteate, toMap);
+      const p = ground.p;
+      const f = fillFinish(r, def, progress, lang, touch, bracteate, toMap, p ? keptAs(def.id, feelOf(p.body).name, p.help) : def.id);
+      // The card's sound (the kit's `clear`), the page's until order 107, which moved it here for the first script's room.
+      host.sfx.play?.("clear");
       if (f.lifted) voice("lifted");
       return f.say;
     },

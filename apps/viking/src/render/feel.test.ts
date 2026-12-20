@@ -13,7 +13,7 @@ import { autopilot, type Move } from "../game/bot";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { HOLD, HOLDS, PARTICLES, SHAKES, SOUND_OF, VOICES, createFeel, particlesAlive, pools, resting, shakeAt, strideSteps } from "./feel";
+import { BLIPS, EFFORT, FALL_VOICED, HIS_VOICE, HOLD, HOLDS, PARTICLES, SFX_OPTS, SHAKES, SOUND_OF, TAKES, THROAT, UNDER, VARIED, VOICES, blipTake, blipsOf, createFeel, particlesAlive, pools, resting, shakeAt, strideSteps } from "./feel";
 import { LEAST_STEPS, MOTION94 } from "../alive/him";
 import { CLASSIC } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
@@ -686,4 +686,165 @@ describe("the snappy game walked (order 74)", () => {
       expect(steps.filter((r) => r.voices.includes("leave")).length, feel.name).toBeGreaterThan(10);
     }
   }, 20_000);
+});
+
+describe("his voice, the talk blips and the interface (order 107, ADR 0089)", () => {
+
+  test("each of his sounds comes in takes that differ in pitch and length, all of his one throat, and all vary", () => {
+    for (const k of ["effort", "grunt", "oof", "sigh"] as const) {
+      const takes = TAKES[k].map((n) => VOICES[n] as readonly Voice[]);
+      expect(takes.length).toBeGreaterThanOrEqual(2);
+      const pitch = (v: readonly Voice[]) => (v.find((p) => p[0] === "t") as readonly ["t", OscillatorType, number, ...unknown[]])[2];
+      const length = (v: readonly Voice[]) => Math.max(...v.map((p) => (p[0] === "t" ? p[4] + (p[6] ?? 0) : p[3] + (p[5] ?? 0))));
+      expect(new Set(takes.map(pitch)).size, k).toBe(takes.length);
+      expect(new Set(takes.map(length)).size, k).toBe(takes.length);
+      for (const v of takes) {
+        // His throat: every tone a sine at a harmonic of one fundamental, the strongest within a sixth of a formant.
+        const tones = v.filter((p) => p[0] === "t") as readonly (readonly ["t", OscillatorType, number, number, number, number, number?])[];
+        expect(tones.every((p) => p[1] === "sine")).toBe(true);
+        for (const [hz] of THROAT) expect(tones.some((p) => Math.abs(p[2] / hz - 1) < 0.17)).toBe(true);
+      }
+    }
+    for (const n of [...HIS_VOICE, ...UNDER]) expect(VARIED.has(n)).toBe(true);
+  });
+
+  test("their ranks in the cap: his voice the world's, the blips and the interface the music's, below his own events and a boss's", () => {
+    const rank = SFX_OPTS.rank as Map<readonly Voice[], number>;
+    for (const n of HIS_VOICE) expect(rank.get(VOICES[n])).toBe(3);
+    for (const n of UNDER) expect(rank.get(VOICES[n])).toBe(2);
+    for (const n of ["hurt", "stomp", "bossHit", "growl"] as const) expect(rank.get(VOICES[n])).toBeUndefined();
+    // None ducks the music: they are under its duck.
+    for (const n of [...HIS_VOICE, ...UNDER]) {
+      expect((SFX_OPTS.duck as Set<unknown>).has(VOICES[n])).toBe(false);
+      expect(((SFX_OPTS as { depth?: Map<unknown, number> }).depth ?? new Map()).has(VOICES[n])).toBe(false);
+    }
+  });
+
+  test("few: an effort at most once in five seconds, a landing voiced only from a great height, three to five blips a line", () => {
+    expect(EFFORT.gap).toBeGreaterThanOrEqual(60);
+    expect(EFFORT.held).toBeGreaterThan(4);
+    expect(FALL_VOICED).toBeGreaterThan(3 * 16);
+    expect(blipsOf("Hi")).toBe(BLIPS.least);
+    expect(blipsOf("x".repeat(400))).toBe(BLIPS.most);
+    expect([blipTake("Good", 0), blipTake("Oslo", 0)]).toEqual([1, 0]);
+  });
+
+  /** A feel whose voices are written down by name, and a step's events with nothing in them but what is asked. */
+  const heard = () => {
+    const names = new Map<unknown, string>(Object.entries(VOICES).map(([n, v]) => [v, n]));
+    const calls: string[] = [];
+    const fe = createFeel({ sfx: { voice: (v: readonly Voice[]) => void calls.push(names.get(v) ?? "?"), play: () => undefined } });
+    return { fe, calls };
+  };
+  const blank = (def: LevelDef) => {
+    const e = stepPlay(newPlay(def, {}), IDLE);
+    return (over: Record<string, unknown> = {}) => ({ ...e, step: { ...e.step, jumped: false, landed: 0 }, ...over }) as ReturnType<typeof stepPlay>;
+  };
+
+  test("a lost life sighs and a hurt grunts, in turn through their takes; the classic body the same", async () => {
+    const def = await loadLevel("langkaia");
+    const ev = blank(def);
+    for (const feel of [CLASSIC, SNAPPY]) {
+      const { fe, calls } = heard();
+      const p = newPlay(def, { feel });
+      fe.reset(p);
+      for (const over of [{ hurt: true }, { hurt: true }, { hurt: true, lifeLost: true }]) {
+        p.t++;
+        fe.react(p, ev(over));
+      }
+      expect(calls.filter((n) => /grunt|sigh/.test(n))).toEqual(["grunt1", "grunt2", "sigh1"]);
+    }
+  });
+
+  test("an effort on a jump still held after ten steps, not on a hop let go, and not again within five seconds", async () => {
+    const def = await loadLevel("langkaia");
+    const ev = blank(def);
+    const { fe, calls } = heard();
+    const p = newPlay(def, {});
+    fe.reset(p);
+    const jump = (held: boolean) => {
+      p.t++;
+      fe.react(p, ev({ step: { ...ev().step, jumped: true } }));
+      for (let k = 0; k < EFFORT.held; k++) {
+        p.t++;
+        p.body.vy = -2;
+        p.body.cutReady = held;
+        fe.react(p, ev());
+      }
+      p.t += 30;
+    };
+    const efforts = () => calls.filter((n) => n.startsWith("effort"));
+    jump(false);
+    expect(efforts()).toEqual([]);
+    jump(true);
+    jump(true);
+    expect(efforts()).toEqual(["effort1"]);
+    p.t += EFFORT.gap;
+    jump(true);
+    expect(efforts()).toEqual(["effort1", "effort2"]);
+  });
+
+  test("Loki's lines come with his blips, three to five, and the narrator's hints with none", async () => {
+    const def = await loadLevel("encore");
+    expect(def.spoken?.who).toBe("loki");
+    const ev = blank(def);
+    const { fe, calls } = heard();
+    const p = newPlay(def, {});
+    fe.reset(p);
+    const say = (key: string) => {
+      const from = calls.length;
+      p.t++;
+      fe.react(p, ev({ boss: key }));
+      for (let k = 0; k < 120; k++) (p.t++, fe.react(p, ev()));
+      return calls.slice(from).filter((n) => n.startsWith("blip"));
+    };
+    for (const key of def.spoken!.keys) {
+      const blips = say(key);
+      expect(blips.length, key).toBe(blipsOf(def.bossWords![key].en));
+      expect(blips.every((n) => n.startsWith("blipLoki"))).toBe(true);
+    }
+    // Every line he says in his own voice (his face in the talk panel) has them, but the shouts, which his band plays as its tune.
+    const { SAID } = await import("../levels/encore");
+    expect([...def.spoken!.keys].sort()).toEqual(Object.keys(SAID).filter((k) => !k.startsWith("shout")).sort());
+    for (const key of Object.keys(def.bossWords!).filter((k) => !(k in SAID))) expect(say(key), key).toEqual([]);
+  });
+
+  test("the interface: a press clicks, keys moving between a card's buttons tick, the pause sounds coming and going, the listening page and the pad none", () => {
+    const g = globalThis as unknown as Record<string, unknown>;
+    const saved = { document: g.document, MutationObserver: g.MutationObserver, now: performance.now };
+    const on = new Map<string, (e: unknown) => void>();
+    const card = { hidden: true, classes: new Set<string>(), classList: { contains: (c: string) => card.classes.has(c) } };
+    let changed = () => {};
+    let clock = 0;
+    g.document = { addEventListener: (k: string, f: (e: unknown) => void) => on.set(k, f), getElementById: (id: string) => (id === "finish" ? card : null) };
+    g.MutationObserver = class {
+      constructor(f: () => void) {
+        changed = f;
+      }
+      observe() {}
+    };
+    performance.now = () => (clock += 100);
+    try {
+      const { calls } = heard();
+      const el = (tag: string, quiet = false) => ({ tagName: tag, closest: (q: string) => (q === "button" ? (tag === "BUTTON" ? el(tag, quiet) : null) : quiet ? {} : null) });
+      on.get("click")!({ target: el("BUTTON") });
+      on.get("click")!({ target: el("CANVAS") });
+      on.get("click")!({ target: el("BUTTON", true) });
+      on.get("keydown")!({});
+      on.get("focusin")!({ target: el("BUTTON"), relatedTarget: el("BUTTON") });
+      on.get("focusin")!({ target: el("BUTTON"), relatedTarget: null });
+      on.get("pointerdown")!({});
+      on.get("focusin")!({ target: el("BUTTON"), relatedTarget: el("BUTTON") });
+      card.hidden = false;
+      card.classes.add("paused");
+      changed();
+      changed();
+      card.hidden = true;
+      changed();
+      expect(calls).toEqual(["press", "move", "press", "press"]);
+    } finally {
+      Object.assign(g, { document: saved.document, MutationObserver: saved.MutationObserver });
+      performance.now = saved.now;
+    }
+  });
 });

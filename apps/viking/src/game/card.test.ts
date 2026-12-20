@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { CARD_AUTO, CARD_GRACE, answers, arriveAfterClear, cardActions, cardGoes, cardKey, cardTap } from "./card";
-import { clearLevel, fresh, isOpen } from "./progress";
+import { clearLevel, fresh, isOpen, timeKey } from "./progress";
 import { BUILT, ORDER } from "../levels/index";
 import { kartMap, lineTwoOpen, stationX, GATE_COL } from "../levels/kart";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { readFileSync } from "node:fs";
 import { HELP_HEARTS, LIVES, againAtBoss, goesOnFrom, newPlay } from "./play";
-import { OVER_WORDS, overSaid } from "../render/finish";
+import { OVER_WORDS, fillFinish, keptAs, overSaid } from "../render/finish";
+import { encoreSeen, KART_WORDS } from "../levels/kartArt";
 import { LANGKAIA } from "../levels/langkaia";
 
 // The card at a level's end (ADR 0037): after a rune it takes him out to the map, at the station he
@@ -136,5 +137,61 @@ describe("a Game over offers help (order 106)", () => {
     const page = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
     expect(page).toContain("finishHelp.hidden = !(finishHelp.textContent = offer);");
     expect(page).toContain('finishHelp.onclick = () => ($("assist").click(), restartLevel());');
+  });
+});
+
+describe("the best as it is kept, and help's lines (order 107, #379)", () => {
+  const BODIES = ["classic", "snappy"] as const;
+
+  test("feel's file keeps the key as the first script does: by body and help", () => {
+    for (const body of BODIES) for (const help of [false, true]) for (const id of ["langkaia", "encore"]) expect(keptAs(id, body, help)).toBe(timeKey(id, body, help));
+  });
+
+  test("the card's best is the one kept for the body he played and help, not the classic body's", () => {
+    // A page of the card's elements, each a plain record (the card writes words and flags, nothing else of the page's).
+    const els = new Map<string, Record<string, unknown>>();
+    const page = globalThis as unknown as { document?: unknown };
+    const before = page.document;
+    const el = () => ({ textContent: "", hidden: false, classList: { toggle() {} }, appendChild: (c: unknown) => c });
+    page.document = { getElementById: (id: string) => els.get(id) ?? (els.set(id, el()), els.get(id)), createElement: el };
+    try {
+      for (const body of BODIES)
+        for (const help of [false, true]) {
+          // A best of 50 s for this body and help, 70 s for the classic body without help (where the card read before): a run of 60 s.
+          let p = clearLevel(fresh(), "langkaia", 70_000, false, {}, "langkaia").progress;
+          p = clearLevel(p, "langkaia", 50_000, false, {}, timeKey("langkaia", body, help)).progress;
+          const r = { ms: 60_000, newBest: false, gold: false, found: 0, total: 0, clean: false, pole: false, home: false, opened: false };
+          fillFinish(r, LANGKAIA, p, "en", false, false, "", keptAs("langkaia", body, help));
+          expect(String(els.get("finish-line")!.textContent)).toBe("1:00.0 · Your best is 0:50.0.");
+        }
+    } finally {
+      page.document = before;
+    }
+  });
+
+  test("the map's encore stop turns plain once the encore is seen, with either body, help or not", () => {
+    expect(encoreSeen(fresh())).toBe(false);
+    expect(encoreSeen(clearLevel(fresh(), "langkaia", 50_000, false, {}, timeKey("langkaia", "snappy", true)).progress)).toBe(false);
+    for (const body of BODIES) for (const help of [false, true]) expect(encoreSeen({ ...fresh(), best: { [timeKey("encore", body, help)]: 31_400 } })).toBe(true);
+  });
+
+  test("help's Game over line says the level's start where he reached no flag or bench", () => {
+    const p = newPlay(LANGKAIA, { lives: 1, help: true });
+    p.lives = 0;
+    p.run.state = "over";
+    expect(p.save).toBeNull();
+    expect(goesOnFrom(p)).toEqual(p.start);
+    expect(overSaid(p, "en")).toEqual([OVER_WORDS.en.start]);
+    expect(overSaid(p, "nb")).toEqual([OVER_WORDS.nb.start]);
+    expect(OVER_WORDS.en.start).toContain("level's start");
+    p.save = { ...p.flags[0] };
+    expect(overSaid(p, "en")).toEqual([OVER_WORDS.en.help]);
+  });
+
+  test("without feel's file, a help-on Game over's line is the map's file's, that he goes on (the first script's said the level starts over)", () => {
+    const page = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
+    expect(page).toContain("const [line = (helped && kartWords?.overHelp) || t.overLine, offer = \"\"] = feelFile?.overSaid(scene.play, lang) ?? [];");
+    for (const lang of ["nb", "en"] as const) expect(KART_WORDS[lang].overHelp).toMatch(/fortsetter fra|go on from/);
+    expect(KART_WORDS.en.overHelp).not.toContain("starts over");
   });
 });

@@ -112,6 +112,9 @@ Nobody can hear anything on the Pi in a browser: headless Firefox plays no sound
 - **To a phone over ssh**, from the phone's terminal: `scp -r lars@rpi.local:.cache/claude-scratch-larshansen/o70/wav .`; or serve the
   folder on the wifi (`python3 -m http.server 8000 --bind 0.0.0.0 --directory ~/.cache/claude-scratch-larshansen/o70/wav`) and open
   `http://rpi.local:8000/tour.wav` in the phone's browser, then stop it with Ctrl-C (`from-a-phone.md`).
+- **Since order 107** the tour has his voice (efforts, grunts, a great height's grunt, sighs), every speaker's talk blips and the
+  buttons' click and tick, named `page-<name>.wav`; order 107's set is in `~/.cache/claude-scratch-larshansen/o107/wav/after/`, and the
+  listening page (`?debug&told&listen#kart`) plays each at the end of its list.
 
 In the game, for Lars, on a phone or a computer with sound on (the header's speaker button), after a first tap or key (browsers allow
 sound only then):

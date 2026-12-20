@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 107: voices
+
+Order 107, voices (`orders/107-voices.md`; branch `voices`; built on 20 December, reviewed and merged the same day, PR #383; ADR
+0089): the aspect map's A2, its gap G50 (no voice for him, no talk blips), with #379's bugs first. The finish card's best and the map's
+encore stop now read the best kept for the body he played and help (since order 71 they read the classic body's key alone, so a
+snappy player's card showed his own time as the best); help's Game over line says the level's start where he reached no flag. His
+voice is one low throat built of the synth's sines at the harmonics of an unplayed fundamental (nothing under 250 Hz, as a phone plays
+none): a breath of effort on a held high jump or a dash, at most once in five seconds; a grunt when hurt; a lower grunt landing from
+over five tiles; a sigh under a lost life's notes; 11 takes in turn. Talk blips are made for six speakers and sound in play for Loki's
+five lines at the encore, as nobody else speaks in his own voice yet. The page's buttons and the pause click, and moving between a
+card's buttons ticks. All are ranked under his events, duck nothing, and are on the listening page. The mix held: every level's minute
+within 0.1 LU, the margins identical; run files, ghosts, the walk and the front page unchanged. The first script was kept under its
+limit by moving the card's sound into feel's file: 8 bytes are left. A2 3 to 3.5.
+
+What it left: for Lars, whether his voice is his, how often the effort comes, Loki's blips, the clicks on a phone and the sigh (#385);
+for nobody, blips for the others once they have lines of their own, the first script's 8 bytes, the sigh's breath longer than the
+synth's noise, `hear.ts --table` outside a git checkout, and #379's rest (#384).
+
 ## Order 106: a hand when wanted
 
 Order 106, a hand when wanted (`orders/106-a-hand-when-wanted.md`; branch `hand`; built on 19 December, reviewed and merged on 20

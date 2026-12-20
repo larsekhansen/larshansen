@@ -318,3 +318,25 @@ describe("the voices over a long run (order 93, #234 and #235)", () => {
     expect(most).toBeLessThanOrEqual(24);
   }, 60_000);
 });
+
+describe("the voices (order 107, ADR 0089)", () => {
+  const FEEL = require("../src/render/feel.ts");
+  const NEW = [...FEEL.HIS_VOICE, ...FEEL.UNDER] as string[];
+
+  test("every new voice has most of its energy over 250 Hz, where a phone's speaker plays it (A2.2-3)", async () => {
+    expect(NEW.length).toBe(25);
+    const sounds = catalogue().filter((s) => NEW.includes(s.id.replace(/^page /, "")));
+    expect(sounds.length).toBe(NEW.length);
+    for (const s of sounds) {
+      const m = measure((await one(s, 1)).x);
+      expect(m.bands[0], s.id).toBeLessThan(0.2);
+    }
+  });
+
+  test("his voice is calm: each sound under his own event's (the hurt's, the thud's at a phone, the lost life's) and a boss's hit", async () => {
+    const laf = async (name: string) => measure((await one(catalogue().find((s) => s.id === `page ${name}`)!, 1)).x).lafmax;
+    const hurt = await laf("hurt");
+    for (const n of FEEL.HIS_VOICE as string[]) expect(await laf(n), n).toBeLessThan(hurt - 3);
+    for (const n of FEEL.TAKES.sigh as string[]) expect(await laf(n), n).toBeLessThan((await laf("lifeLost")) - 3);
+  });
+});

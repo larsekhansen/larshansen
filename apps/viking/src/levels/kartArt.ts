@@ -949,11 +949,19 @@ function dipOnly(m: TileMap): TileMap {
   return d;
 }
 
+/**
+ * The encore seen (order 29): it has a best time, for either body, with help or without (order 107, #379: as `timeKey` in
+ * `game/progress.ts` keeps them, `snappy:encore`, `help:encore`, `help:snappy:encore` or `encore`). It asked the classic body's key alone,
+ * so with the snappy body, the page's, the stage never turned plain. Read by the key's last part, so the first script hands this file
+ * nothing new.
+ */
+export const encoreSeen = (progress: Progress) => Object.keys(progress.best).some((k) => k.split(":").pop() === "encore");
+
 export function kartArt(progress: Progress, open: boolean): Art {
   /** Both lines, all sixteen runes: the map gains its longship and its lanterns. */
   const complete = ORDER.every((id) => progress.cleared.includes(id));
   /** The encore seen (order 29): it has a best time; its stage is plain on the map from then on. */
-  const seen = progress.best.encore !== undefined;
+  const seen = encoreSeen(progress);
   const cleared = (i: number) => progress.cleared.includes(ORDER[i]);
   const two = (i: number) => LINE[i].line === 2;
   return {
@@ -1087,10 +1095,12 @@ export const KART_WORDS = {
     feel: ["Følelse: kvikk", "Følelse: klassisk"],
     /**
      * Help (order 106, ADR 0088): the map's control, off or on, and the mark after a time made with it on a station's board. A Game over's
-     * words for it, and the pause's, are feel's file's (`OVER_WORDS`, `render/finish.ts`).
+     * words for it, and the pause's, are feel's file's (`OVER_WORDS`, `render/finish.ts`); without that file, the Game over's line with
+     * help on is this file's (order 107, #379: the first script's said the level starts over, though he goes on): `overHelp`.
      */
     help: ["Hjelp: av", "Hjelp: på"],
-    helped: " (hjelp)"
+    helped: " (hjelp)",
+    overHelp: "Du fortsetter fra det siste flagget eller benken du nådde, ellers fra starten, med tre liv. Det du har funnet, beholder du."
   },
   en: {
     lineSub: "Line 1, ten stops",
@@ -1101,7 +1111,8 @@ export const KART_WORDS = {
     featherLine: "The mound-dweller yields. The raven's feather is yours: jump once more in mid-air.",
     feel: ["Feel: snappy", "Feel: classic"],
     help: ["Help: off", "Help: on"],
-    helped: " (help)"
+    helped: " (help)",
+    overHelp: "You go on from the last flag or bench you reached, or else the level's start, with three lives. What you have found, you keep."
   }
 };
 

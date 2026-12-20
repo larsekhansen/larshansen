@@ -29,6 +29,14 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **An order can picture the game as it is not** (order 107): it asked for talk blips "while the words appear" with "a press that shows
+  the whole line", and for the hero's and the bosses' blips. Here every line comes whole, every boss line is the narrator's ("The boulder
+  stands up. It is a troll."), the hero has no line of his own, and the raven speaks in `packages/maze`. Read the lines and how they
+  show before building on the order's picture: make what is asked where it can be heard (the listening page) and say plainly what has
+  nowhere to sound yet.
+- **A synth without a filter on a tone can still make a vowel** (order 107): the harmonics of a low fundamental that fall in a voice's
+  formants, as sines sliding together, give a vowel with nothing under 250 Hz, and the kit needed no new part.
+
 - **Room in the first script is found in code only feel's file can run** (order 106): help's rules cost 360 bytes against 54 of room.
   The sounds of a step, a boss's Game over line and the encore's end were in the first script though the synth, the bosses and the
   encore all come with feel's file, so moving them changed nothing a player sees or hears. Before shrinking a feature, ask what in the

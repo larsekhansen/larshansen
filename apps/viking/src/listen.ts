@@ -4,6 +4,7 @@ import { BEDS, type BedKind } from "./game/score/beds";
 import { FIGHTS, type FightKind } from "./game/score/fights";
 import { beatFight, given, hush, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
 import { SOUNDS, type PlaceKind } from "./game/score/places";
+import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName } from "./render/feel";
 
 // The listening page (orders 79 and 80, ADR 0062): `?listen` on the viking page, for Lars to judge the score on his phone. A plain
 // list, each thing with a button to play it and stop it: the theme, line 1's piece, line 2's in its three moods, each boss's layer over
@@ -12,7 +13,28 @@ import { SOUNDS, type PlaceKind } from "./game/score/places";
 // game, ducked as in the game, and the sound button mutes it), and while it plays the game's own score is silent. Its own file,
 // fetched only under `?listen` (by the score's file, not the first script).
 
-type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind; fight?: FightKind; places?: boolean };
+type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker };
+
+/**
+ * The voices (order 107, ADR 0089): his, each take in turn a second apart (the sigh with the lost life's notes it sounds under, as in
+ * play); each speaker's talk blips on a line as long as Loki's first, at the game's pace; the interface's click and tick. Over and over
+ * until stopped. A line for the blips, Loki's first at the encore (its length and letters choose the blips, as in play).
+ */
+const SAMPLE = "Good evening, Oslo! One more, then you can all go home.";
+const each = (names: readonly VoiceName[]) => names.map((n) => [n] as const);
+const VOICE_ITEMS: readonly Item[] = [
+  { id: "voice-effort", voices: each(TAKES.effort), words: { nb: "Helten tar i: pusten på et høyt hopp han holder, eller et rykk (tre varianter)", en: "The hero's effort: his breath on a high jump he holds, or a dash (three takes)" } },
+  { id: "voice-grunt", voices: each(TAKES.grunt), words: { nb: "Helten blir truffet: et grynt (tre varianter)", en: "The hero hurt: a grunt (three takes)" } },
+  { id: "voice-oof", voices: each(TAKES.oof), words: { nb: "Helten lander fra stor høyde: et dypere grynt, med dunket (tre varianter)", en: "The hero lands from a great height: a lower grunt, with the thud (three takes)" } },
+  { id: "voice-sigh", voices: TAKES.sigh.map((n) => ["lifeLost", n] as const), words: { nb: "Helten mister et liv: et sukk under de tre tonene (to varianter)", en: "The hero loses a life: a sigh under its three notes (two takes)" } },
+  { id: "blips-loki", blips: "loki", words: { nb: "Loke snakker: snakkelyden hans, lys og glam", en: "Loki talks: his talk blips, bright and glam" } },
+  { id: "blips-hero", blips: "hero", words: { nb: "Helten snakker: lav og myk (han har ingen egen replikk i spillet ennå)", en: "The hero talks: low and soft (he has no line of his own in the game yet)" } },
+  { id: "blips-raven", blips: "raven", words: { nb: "Ravnen snakker: tørr og klikkende (i haugen, som ikke har den ennå)", en: "The raven talks: dry and clicking (in the mound, which has none of it yet)" } },
+  { id: "blips-troll", blips: "troll", words: { nb: "Trollet snakker: av knurringen (det har ingen egen replikk ennå)", en: "The troll talks: from its growl (it has no line of its own yet)" } },
+  { id: "blips-plough", blips: "plough", words: { nb: "Brøytebilen snakker: av turtallet (den har ingen egen replikk ennå)", en: "The plough talks: from its rev (it has no line of its own yet)" } },
+  { id: "blips-serpent", blips: "serpent", words: { nb: "Sjøormen snakker: av hvesingen (den har ingen egen replikk ennå)", en: "The serpent talks: from its hiss (it has no line of its own yet)" } },
+  { id: "interface", voices: [["press"], ["move"], ["move"], ["press"]], words: { nb: "Knappene: et trykk, to flytt mellom kortets knapper, et trykk", en: "The buttons: a press, two moves between a card's buttons, a press" } }
+];
 
 /** Each bed's short name, for "line 1's music over ...". */
 const OVER: Record<BedKind, Record<Lang, string>> = {
@@ -49,13 +71,14 @@ export const ITEMS: readonly Item[] = [
   { id: "places", places: true, words: { nb: "Stedenes lyder, én etter én, annenhver fra venstre og høyre", en: "The places' sounds, one after another, from the left and the right in turn" } },
   { id: "encore", piece: "encore", words: { nb: "Lokis glamrock i ekstranummeret", en: "Loki's glam rock in the encore" } },
   ...KINDS.map((k) => ({ id: `line1-${k}`, piece: "line1" as const, bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),
-  { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } }
+  { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } },
+  ...VOICE_ITEMS
 ];
 
 export const WORDS: Record<Lang, { title: string; intro: string; play: string; stop: string; close: string; muted: string; sound: string }> = {
   nb: {
     title: "Lytt",
-    intro: "Musikken og stedenes lyder i spillet, én om gangen, så høyt som i spillet. Skru på lyden og trykk Spill.",
+    intro: "Musikken, stedenes lyder og stemmene i spillet, én om gangen, så høyt som i spillet. Skru på lyden og trykk Spill.",
     play: "Spill",
     stop: "Stopp",
     close: "Lukk",
@@ -64,7 +87,7 @@ export const WORDS: Record<Lang, { title: string; intro: string; play: string; s
   },
   en: {
     title: "Listen",
-    intro: "The game's music and its places' sounds, one at a time, as loud as in the game. Turn the sound on and press Play.",
+    intro: "The game's music, its places' sounds and its voices, one at a time, as loud as in the game. Turn the sound on and press Play.",
     play: "Play",
     stop: "Stop",
     close: "Close",
@@ -136,6 +159,20 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
       next = t + 4;
     };
   }
+  if (item.voices || item.blips) {
+    // The voices (order 107): one sound (or two at once) a second apart, or a line's blips at the game's pace (a step a sixtieth).
+    const list = item.voices ?? Array.from({ length: blipsOf(SAMPLE) }, (_, n) => [TAKES[item.blips!][blipTake(SAMPLE, n)]] as const);
+    let n = 0;
+    let next = bus.now;
+    tick = () => {
+      const t = bus.now ?? next;
+      if (t < next) return;
+      for (const name of list[n % list.length]) sfx.voice(VOICES[name], true);
+      n++;
+      const rest = n % list.length === 0;
+      next = t + (rest ? 1.5 : item.voices ? 1 : (BLIPS.gap + (n % 2) * 2) / 60);
+    };
+  }
   if (item.piece === "encore") {
     // The encore's tune, the whole band as `?debug&music=band` plays it, by its own clock (steps of a sixtieth), through its own layer.
     const { encoreMusic } = await import("./game/tune");
@@ -162,6 +199,8 @@ export function listen(lang: Lang = browserLang()) {
   const words = WORDS[lang];
   const panel = document.createElement("section");
   panel.setAttribute("aria-label", words.title);
+  // Its buttons make no click of their own over what is listened to (order 107, `render/feel.ts`'s interface sounds).
+  panel.dataset.quiet = "";
   panel.style.cssText =
     "position:fixed;inset:0;z-index:50;overflow:auto;background:#10141c;color:#f2efe6;font:16px/1.4 system-ui,sans-serif;padding:16px 16px 40px;box-sizing:border-box";
   const h = panel.appendChild(document.createElement("h1"));
