@@ -104,9 +104,9 @@ time. origin/main is 19e21c7, its archive `o111/main`, its build `o111/main-dist
 | The mirrored pad's walk | 33 pass, 1 fail: Korketrekkeren, the known gap (order 102); as order 110 |
 | The front page (28 pictures against the references) | **28 of 28 byte-identical**; `apps/landing` untouched |
 | `tools/links.ts`, the whole list in one run | **265 of 265 addresses came up as named** (order 110: 262; the three of "Where you were" added), exit 0, 2,376 s |
-| The run files (17 levels and the encore, three bodies' sets) and the maze's runs and ghosts, against order 110's | RUNFILES |
-| A real load on the final build (`real.ts`) | REAL |
-| Binary files in the change | none (`work/binary.txt`) |
+| The run files (17 levels and the encore, three bodies' sets) and the maze's runs and ghosts, against order 110's | **51 of 51 the same**, 0 differ; the maze's runs the same but for the line naming the folder they were written to; the ghosts `07b7a1800948` both |
+| A real load on the final build (`real.ts`, `work/real-final.log`) | as on the first build, table above: the level's address and the game's own brought the run back under the card; over an hour, a changed level, another level, a broken run and none opened today's start |
+| Binary files in the change | none; the build's seven home-screen files in `dist` as order 110 (`work/binary.txt`) |
 
 ## Files
 
