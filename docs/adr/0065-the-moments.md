@@ -91,3 +91,11 @@ the level's clock, so nothing may be held against it. His stage is framed (5).
 - Undo: the beat, `if (ev.lifeLost) {` in `moments.react` to `if (false) {`; the entrances, a level's `plate:` line; an
   arena, its level's `arena:` line; every moment, `Math.max(stopFor, moments.hold())` in feel's `stop` back to `stopFor`; the boss
   shown at its entrance, `moments.revealing()` in feel's `framing` to `false`.
+
+## Amended by 0091 (order 109)
+
+A moment may also be a gift's: the ski pole, the shield and the raven's feather each hold the page 150 steps with the sound dipped, a
+sting of the theme's notes and the thing drawn large with its name and how to use it, once per browser (`alive/gifts.ts`). Unlike a
+beat's or an entrance's, the press that ends a gift's moment is swallowed (`input.endStep`): it does not also jump or dash. A gift's
+moment also reads a game pad's buttons while it holds; an entrance does not yet (issue #391).
+
