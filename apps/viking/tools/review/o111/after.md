@@ -87,7 +87,26 @@ Headless Firefox runs no frames on a live page, so nothing is played; the loads 
 
 ## The measures
 
-Running at the hand-back (`o111/bin/measures111.sh`, log `work/measures.log`); filled in as they finish.
+`o111/bin/measures111.sh` on 605cb24 (the code final; the commits after it are docs), log `o111/work/measures.log`, one heavy job at a
+time. origin/main is 19e21c7, its archive `o111/main`, its build `o111/main-dist`.
+
+| Measure | Result |
+|---|---|
+| tsc inside each app and package | 0 lines each (viking, landing, iron-maze, qr, portfolio, pixelkit, maze) |
+| tsc from the root (review.sh's own check) | 144 lines, and 144 at origin/main: none new |
+| `bun run build` (root, then the app) | exit 0, exit 0 |
+| The first script, GNU gzip | **58,451** by the root build and by the app's (origin/main 58,462; the limit 58,500); 143,922 to 143,890 bytes raw. Moved out: `?debug&hearts=` (to feel's file). In: one call |
+| Feel's file, gzipped | 119,954 to 122,725 (+2,771: `game/back.ts` and `alive/back.ts`, with their words) |
+| The viking suite | 1071 pass, 0 fail, 336.1 s; origin/main 1053 pass, 0 fail, 335.5 s in the same hour (+0.6 s; the order allows 15); `REACH=classic` 1071 pass, 0 fail, 341.0 s |
+| The classic body's proofs (`REACH=classic`, "classic:") | 32 pass, 0 fail |
+| The other packages | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail each |
+| Order 51's walk (380 pictures, origin/main's build against the branch's) | **380 of 380 byte-identical** |
+| The mirrored pad's walk | 33 pass, 1 fail: Korketrekkeren, the known gap (order 102); as order 110 |
+| The front page (28 pictures against the references) | **28 of 28 byte-identical**; `apps/landing` untouched |
+| `tools/links.ts`, the whole list in one run | **265 of 265 addresses came up as named** (order 110: 262; the three of "Where you were" added), exit 0, 2,376 s |
+| The run files (17 levels and the encore, three bodies' sets) and the maze's runs and ghosts, against order 110's | RUNFILES |
+| A real load on the final build (`real.ts`) | REAL |
+| Binary files in the change | none (`work/binary.txt`) |
 
 ## Files
 
