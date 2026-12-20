@@ -181,4 +181,20 @@ of the encore's short runs (each about 25 s). A minute of the classic body's pla
 
 ## The measures
 
+Order 107's chain (`bin/measures107.sh`, after `bin/hear.sh`), on the branch's final code (bc43de6; later commits are docs), one heavy
+job at a time from 01:40. Logs in `~/.cache/claude-scratch-larshansen/o107/work/`.
+
+- **tsc**: 0 lines in each app and package (viking, landing, iron-maze, qr, portfolio, pixelkit, maze); the root's own check 144 lines,
+  as origin/main's 144 (`work/tsc.txt`).
+- **Build**: the root build exit 0. **The first script 58,492 bytes gzipped** by the root build (origin/main's 58,491), 58,498 by the
+  viking app's own build; both under 58,500. What moved: the card's sound (`sfx.play("clear")`) into feel's card; what came: the
+  help-on Game over line's fallback (`(helped && kartWords?.overHelp) ||`).
+- **Tests**: the viking suite 1,020 pass, 0 fail (origin/main 1,006), and 1,020 pass with `REACH=classic`; the classic body's proofs
+  32 pass, 0 fail; landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`), all passing. After each item's commit: 1,011
+  after item 1, 1,020 after items 2 to 5, 0 fail each.
+- **Suite time**, the same hour: origin/main 335.5 s, the branch 337.0 s (+1.5 s), with `REACH=classic` 344.3 s.
+- **Order 51's walk**: 380 pictures from origin/main's build and the branch's, 380 byte-identical, 0 differ.
+- **The mirrored walk**: 33 pass, 1 fail (Korketrekkeren, order 102's known hole), as order 106.
+- **The front page**: 28 of 28 byte-identical; `apps/landing` untouched; its sounds as above.
+
 MEASURES_PENDING
