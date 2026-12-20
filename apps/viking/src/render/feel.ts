@@ -770,9 +770,9 @@ export function createFeel(host: Host) {
   /** His effort's clock (order 107): the step his last jump left the ground, and of his last effort. */
   const breath = { jumped: -999, at: -999 };
   interfaceSounds(host.sfx);
-  /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
   // Where he was (order 111, ADR 0093): the run kept as he plays, and brought back on the next load.
   const backs = createBack();
+  /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
   const moments = createMoments(
     () => voice("headliner"),
     () => voice("gift")
@@ -1039,9 +1039,9 @@ export function createFeel(host: Host) {
   }
 
   return {
-    /** A new scene: nothing in the air, nothing held, nothing remembered. */
     /** A play just made for a scene, before it is drawn (order 111): a kept run put back on it, or dropped (`alive/back.ts`). */
     back: (p: Play, pause: (look?: boolean) => boolean, session: Parameters<typeof backs.open>[2]) => backs.open(p, pause, session, storyTold()),
+    /** A new scene: nothing in the air, nothing held, nothing remembered. */
     reset(p: Play) {
       backs.again(p);
       moments.reset();
