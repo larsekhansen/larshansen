@@ -505,12 +505,12 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
     return Math.max(0, coming * (1 - (now - shown.gone) / GIFT.out));
   }
 
-  /** The touch pad's button a gift names, lit (shown, if the page had it hidden: the dash before the pole); or none. */
   /** The page's own controls over the stage (the map's buttons, the help line) out of the way while a gift's moment shows (`.gifting`). */
   function veil(on: boolean) {
     if (typeof document !== "undefined") document.body?.classList.toggle("gifting", on);
   }
 
+  /** The touch pad's button a gift names, lit (shown, if the page had it hidden: the dash before the pole); or none. */
   function light(button: string | null) {
     if (lit) {
       lit.el.classList.remove("named");
