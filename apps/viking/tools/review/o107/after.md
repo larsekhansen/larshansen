@@ -111,6 +111,74 @@ them is more than 12 dB from it.
 | press | 0.050 | -37.9 | 0 / 84 / 15 |
 | move | 0.042 | -41.4 | 0 / 10 / 90 |
 
+## The mix (`hear.ts`, on the branch's tree, 01:40 to 02:56; the same runs' seeds and play as before)
+
+**`--check` passes**: every worst case under -1 dBFS, the loudest -1.1 dB (the encore's tune with its loudest effects over it, over the
+lake), as before.
+
+**A minute of play**, before and after (the classic body's sloppy runs, as order 93 measured; `bin/mix.py`): as a phone plays it every
+level is where it was to 0.1 LU (Nordmarka -17.3 to -17.2), all within order 93's -16.8 to -18.0. The true peak rises by up to 0.4 dB
+where the new voices sound over the music (Bjørvika -2.0 to -1.6, Akerselva and Østensjøvannet to -1.2) and stays under -1; the
+limiter's 1 dB or more moves by at most 0.1 % of a minute.
+
+| Level | phone LUFS before | after | true peak before | after | limiter 1 dB+ % before | after |
+|---|---|---|---|---|---|---|
+| langkaia | -17.1 | -17.1 | -1.7 | -1.6 | 0.63 | 0.63 |
+| akershus | -17.3 | -17.3 | -1.9 | -1.6 | 1.03 | 1.12 |
+| radhuset | -16.8 | -16.8 | -1.4 | -1.4 | 1.09 | 1.11 |
+| slottet | -17.2 | -17.2 | -1.7 | -1.7 | 0.56 | 0.56 |
+| holmenkollen | -16.8 | -16.8 | -1.8 | -1.7 | 0.79 | 0.81 |
+| akerselva | -16.8 | -16.8 | -1.5 | -1.2 | 0.79 | 0.78 |
+| nordmarka | -17.3 | -17.2 | -1.5 | -1.4 | 0.74 | 0.77 |
+| stortinget | -17.4 | -17.4 | -1.9 | -1.7 | 0.65 | 0.66 |
+| ekeberg | -17.4 | -17.4 | -1.9 | -1.7 | 0.70 | 0.71 |
+| nabolaget | -17.5 | -17.5 | -1.8 | -1.6 | 0.75 | 0.79 |
+| bygdoy | -17.2 | -17.2 | -1.7 | -1.6 | 0.58 | 0.58 |
+| vigelandsparken | -17.7 | -17.7 | -1.7 | -1.5 | 0.62 | 0.70 |
+| korketrekkeren | -17.6 | -17.6 | -1.8 | -1.8 | 0.69 | 0.69 |
+| ostensjovannet | -17.5 | -17.5 | -1.5 | -1.2 | 0.81 | 0.82 |
+| bjorvika | -17.2 | -17.2 | -2.0 | -1.6 | 0.31 | 0.31 |
+| gamlebyen | -17.8 | -17.8 | -1.5 | -1.5 | 0.46 | 0.48 |
+| encore | -18.0 | -18.0 | -1.7 | -1.6 | 2.55 | 2.59 |
+| kart | -16.8 | -16.8 | -6.7 | -6.7 | 0.00 | 0.00 |
+| nordmarka (fight) | -17.1 | -17.1 | -1.2 | -1.2 | 1.45 | 1.55 |
+| nabolaget (fight) | -17.1 | -17.1 | -1.5 | -1.5 | 0.78 | 0.79 |
+| gamlebyen (fight) | -16.8 | -16.8 | -1.8 | -1.6 | 0.36 | 0.36 |
+
+**The margins** (`--margins`): all 28 the same as before to 0.1 LU (the coin over every level's music, the bosses' growl, rev and
+rear over their fights, the swan's hiss, the stomp): the new voices are not in the margins' scenes, and nothing they share changed.
+
+**The front page's sounds** (`hear.ts --wav --front`, md5 by file): 80 of 81 the same as origin/main's; `tour.wav` differs because the
+tour now has the new voices in it. Every kit sound is byte for byte as before.
+
+**How often each new voice sounds a minute of play**, per level, from the sloppy runs' records (seeds 201 to 210 at ±2 and ±4, each
+run whole): the classic body / the snappy body on its own routes (`FEEL=snappy ROUTES=snappy`, 340 records), and every sound a minute
+after (before). The interface sounds in no run (the runs press no button).
+
+| Level | effort | grunt | oof | sigh | Loki's blips | all sounds a minute (before) |
+|---|---|---|---|---|---|---|
+| akerselva | 9.5 / 9.8 | 1.0 / 0.9 | 2.7 / 2.9 | 0.1 / 0.1 | 0.0 / 0.0 | 252 / 266 (239) |
+| akershus | 9.4 / 9.9 | 0.3 / 1.1 | 4.5 / 6.5 | 0.0 / 0.0 | 0.0 / 0.0 | 278 / 306 (264) |
+| bjorvika | 6.7 / 7.8 | 0.6 / 0.8 | 0.0 / 0.0 | 0.1 / 0.0 | 0.0 / 0.0 | 207 / 222 (200) |
+| bygdoy | 7.2 / 7.6 | 0.2 / 0.5 | 1.0 / 1.3 | 0.0 / 0.0 | 0.0 / 0.0 | 225 / 239 (217) |
+| ekeberg | 8.5 / 8.6 | 1.2 / 1.4 | 0.7 / 1.6 | 0.1 / 0.2 | 0.0 / 0.0 | 243 / 264 (233) |
+| encore | 6.2 / 6.4 | 0.4 / 1.1 | 2.9 / 2.9 | 0.0 / 0.0 | 44.8 / 47.2 | 673 / 746 (619) |
+| gamlebyen | 7.5 / 7.9 | 0.3 / 0.3 | 0.6 / 0.7 | 0.0 / 0.0 | 0.0 / 0.0 | 204 / 212 (195) |
+| holmenkollen | 8.5 / 7.9 | 0.2 / 0.5 | 4.0 / 4.1 | 0.0 / 0.0 | 0.0 / 0.0 | 245 / 256 (232) |
+| korketrekkeren | 2.8 / 3.8 | 0.2 / 0.1 | 0.2 / 0.2 | 0.1 / 0.0 | 0.0 / 0.0 | 134 / 138 (131) |
+| langkaia | 9.3 / 9.4 | 0.3 / 0.8 | 0.9 / 1.0 | 0.0 / 0.2 | 0.0 / 0.0 | 273 / 307 (262) |
+| nabolaget | 6.4 / 6.7 | 0.4 / 0.6 | 2.3 / 2.7 | 0.0 / 0.2 | 0.0 / 0.0 | 186 / 216 (177) |
+| nordmarka | 7.4 / 7.4 | 0.8 / 1.6 | 0.7 / 0.4 | 0.1 / 0.4 | 0.0 / 0.0 | 204 / 212 (195) |
+| ostensjovannet | 9.3 / 10.4 | 0.4 / 0.4 | 0.0 / 0.1 | 0.0 / 0.1 | 0.0 / 0.0 | 309 / 345 (299) |
+| radhuset | 8.5 / 8.9 | 0.4 / 0.8 | 1.5 / 1.1 | 0.0 / 0.0 | 0.0 / 0.0 | 257 / 272 (247) |
+| slottet | 8.5 / 8.8 | 0.1 / 0.7 | 0.8 / 1.4 | 0.0 / 0.0 | 0.0 / 0.0 | 216 / 228 (207) |
+| stortinget | 8.9 / 9.3 | 0.8 / 0.3 | 0.7 / 1.8 | 0.0 / 0.0 | 0.0 / 0.0 | 257 / 267 (246) |
+| vigelandsparken | 7.5 / 8.0 | 1.3 / 1.2 | 0.3 / 0.6 | 0.3 / 0.1 | 0.0 / 0.0 | 339 / 445 (329) |
+
+The effort comes 3 to 10 times a minute (at most 12: once in five seconds); the oof up to 6.5 in Akershus (its drops), under 1 in most;
+the grunt and the sigh under 2. Loki's blips come in bursts of three to five over half a second, five lines an encore: 45 to 47 a minute
+of the encore's short runs (each about 25 s). A minute of the classic body's play asks for 3 to 14 more sounds than before (the encore 54 more).
+
 ## The measures
 
 MEASURES_PENDING
