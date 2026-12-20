@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 20 December 2026: order 109 (the gifts: the ski pole, the shield and the raven's feather each staged as a moment, the game held, a sting, the thing drawn large with how to use it) reviewed, merged and live (PR #390).
+As of 20 December 2026: order 110 (on the home screen: the game's own icon from his pixels, installable and full screen, the whole game kept for a visit offline, with a way back) reviewed, merged and live (PR #394).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,18 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 109, the gifts, PR #390 (reviewed and merged on 20 December); before it orders 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 110, on the home screen, PR #394 (reviewed and merged on 20 December); before it orders 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 12 % used when order 109 was reviewed on 20 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 14 % used when order 110 was reviewed on 20 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-**Order 110, on the home screen** (`../orders/110-home-screen.md`; G80, G54, issue #393; ADR 0092), built on branch `home-screen`, waiting
-for the lead's review: the game's own icon (his head and shoulders from his own pixels; the Astro logo gone), a manifest (installable,
-full screen) and a service worker scoped to `/viking/` (the whole game kept after one visit, the page from the network first, a way back
-in `apps/viking/src/home/away.ts`). Before and after: `apps/viking/tools/review/o110/`.
+Nothing. Order 111 is chosen from the aspect map's ranking after order 110 (`../aspects/README.md`) and the open backlog.
 
 ## Next
 
@@ -148,6 +145,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   feather outside the mound each a moment, the game held 2.5 s, the sound dipped, a sting of the theme's notes, the thing drawn large
   with its name and how to use it in the device's words, once per browser; ADR 0091; closes #386); what it left is GitHub issues
   #391 to #392, #392 for Lars
+- Platform (T2, T1): order 110 (PR #394: on the home screen, the game's own icon from his head and shoulders in place of the Astro
+  starter's logo, a manifest, installable and full screen, a service worker scoped to `/viking/` that keeps the whole game after one
+  visit with the page always from the network first, and a tested way back in `apps/viking/src/home/away.ts`; ADR 0092; closes #393);
+  what it left is GitHub issues #395 to #396, #396 for Lars
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.
