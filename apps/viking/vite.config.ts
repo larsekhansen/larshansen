@@ -119,9 +119,9 @@ export default defineConfig({
           if (/\/src\/listen\.ts$/.test(id)) return "listen";
           // Light on the phone (order 90, ADR 0072): the record of the frames, `?perf`, the pause's "how it ran" card, the idle screens'
           // rest, the screen kept awake and the quality ladder. Fetched as the page starts and never waited for.
-          // Since order 110 the way back's switch (`home/away`), which light's file and the worker's own file read.
+          // Since order 110 the way back's switch (`home/away`), which light's file and `keep.ts` read.
           if (/\/src\/(render\/light|game\/(record|ladder|rest)|home\/away)\.ts$/.test(id)) return "light";
-          // The page's half of the service worker (order 110, ADR 0092): fetched by light's file after the first frame, never on `?debug`.
+          // The page's half of the service worker (order 110, ADR 0092): fetched by light's file after a frame, not on `?debug` without `&sw`.
           if (/\/src\/keep\.ts$/.test(id)) return "keep";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";

@@ -13,7 +13,7 @@ of 5, target 4, confidence medium; T3: 3 of 5, target 4, confidence high). The a
   the maze, feel's file), fetched one file at a time after the first frame when idle, never before it; a revisit with the server
   stopped opens the line map, Akershus and Bygdøy (`after.md`, "Offline"). T1.5-1 (built files cached long, pages revalidated) is
   stronger: the worker revalidates the page on every load whatever the browser's heuristics, and keeps the hashed files. T1.4-1 holds
-  (the first script 58,458 bytes, 42 under the order's 58,500, 1,542 under the build's 60 kB). T1.4-3 (requests before the first frame)
+  (the first script 58,462 bytes, 38 under the order's 58,500, 1,538 under the build's 60 kB). T1.4-3 (requests before the first frame)
   unchanged; one more small file (`keep-*.js`, under 0.3 kB) and the worker's own fetches come after it.
 - **Why not more:** T1's weight is the phone's frame time (T1.1-1, T1.7-3), still unmeasured on a phone (G51). A second visit on a
   phone should start from the kept copy at once (no network for the scripts); nobody has measured it.

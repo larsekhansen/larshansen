@@ -49,7 +49,8 @@ into it, so a new build is a new worker):
 
 **5. Asked for after the game has started.** The page asks for the worker from a file of its own (`src/keep.ts`), fetched by light's
 file after the first frame is drawn, when the page is idle (within five seconds; three where there is no idle callback). The first script
-is unchanged but for light's file's name (58,455 to 58,458 bytes gzipped).
+is unchanged but for how it takes light's file (`.then(t=>t.l)`: light's chunk now also gives `home/away` to `keep`'s file) and the
+new names of the files that import light's (58,455 to 58,462 bytes gzipped, 143,909 to 143,922 raw; the order allows 58,500).
 
 **6. The tools see the page as before.** No worker is asked for on a `?debug` page unless it says `&sw`, and then only when the loop
 draws (a stepped page draws by `still()`: `?debug&sw&quality=4&steps=60&live=2` tries it; in headless Firefox only over Marionette, as
