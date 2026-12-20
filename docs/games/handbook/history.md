@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 111: where you were
+
+Order 111, where you were (`orders/111-where-you-were.md`; branch `where-you-were`; built on 20 December, reviewed and merged on 21
+December, PR #398; ADR 0093, amending 0012): the aspect map's G81. Since order 110 the game lives on a phone's home screen, and a phone
+kills an app whenever it wants the memory back; a reload opened the level's start, and the home screen's app the line map. Now a level
+in play is kept in `localStorage["viking.run"]` (a key of its own with its own version mark; the progress untouched), written at each
+change and as the page goes, and brought back on the next load within the hour, from the level's address or the game's own, at the last
+flag or bench, standing as after a lost life, under the pause card whose line says where he is. The rule: a reload puts him where a lost
+life would and gives nothing a lost life would not. Hearts and lives as they were; a fall in the air costs what landing would; the clock
+carries to the step, so best times count and the time away does not (the end card says so); skilling and enemies taken and beaten stay
+so; a boss comes back as a lost life leaves it. Dropped by the rune, the map, a Game over, starting again, the hour, a changed level or
+body. The first script carries one call (58,451 bytes; `?debug&hearts=` moved to feel's file). Run files, ghosts, the walk and the
+front page unchanged. T3 moved 3 to 3.5.
+
+What it left: for Lars, closing the game mid-level on a phone and coming back, the pause card, the hour, Start again's lives, the
+moment of the map before the level (#400); for nobody, a reload outside a level still giving three lives, a fall judged by his body
+alone, two tabs sharing one run, a level's rules changed under a kept run, the way-in story over a level (#399).
+
 ## Order 110: on the home screen
 
 Order 110, on the home screen (`orders/110-home-screen.md`; branch `home-screen`; built on 20 December, reviewed and merged the same

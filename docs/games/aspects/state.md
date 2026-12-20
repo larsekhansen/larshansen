@@ -18,22 +18,22 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 10 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
 | 11 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
 | 12 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 13 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 14 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 15 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 16 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 17 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 18 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 19 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 20 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 21 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 22 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 23 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 24 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 25 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
-| 26 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
-| 27 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
-| 28 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 13 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 14 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 15 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 16 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 17 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 18 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 19 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 20 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 21 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 22 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 23 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 24 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
+| 25 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 26 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 27 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 28 | T3 Save, session & continuity | 2 | 4 | 3.5 | high | 1 |
 | 29 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 30 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 31 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
@@ -693,7 +693,9 @@ Red team: uphold (3 to 3). Both orientations, safe areas, lifecycle releases are
 - **G79** (T2.1; impact 3, effort S): Never run on a real iPhone or Android phone; no device check per release.
 - **G80** (T2.4; impact 2, effort S): No manifest or touch icon: cannot be installed or run standalone, always inside the browser's chrome.
 
-## T3 Save, session & continuity: 3 of 5 (target 4, weight 2, confidence high)
+## T3 Save, session & continuity: 3.5 of 5 (target 4, weight 2, confidence high)
+
+**Moved after order 111 (the lead, 21 December 2026): 3 to 3.5.** Since order 111 (ADR 0093, amending 0012) a level in play is kept through a killed tab or a closed page: `localStorage["viking.run"]`, a key of its own with its own version mark beside the progress (whose key, version and reading are untouched), written at each change and as the page goes (`visibilitychange` to hidden, `pagehide`), and brought back on the next load within the hour, from the level's address or the game's own (the home screen's), at the last flag or bench under the pause card, which says where he is. Hearts, lives, the clock to the step and what he took are kept; a fall in the air costs what landing would; a boss comes back as a lost life leaves it; best times count, the time away not. Forgiving as the rest: a missing, broken, old or refused run, or one from a level since changed, is today's start (`apps/viking/src/game/back.test.ts`). G81 met. Half a point, not a whole one: G82 stands (no way to reset progress on purpose), and nothing of it has been tried on a real phone, where the kill it answers happens.
 
 Red team: uphold (3 to 3). Versioned, tested, fault-tolerant saves; a killed tab losing a 1 to 2 minute level is a small flaw.
 
