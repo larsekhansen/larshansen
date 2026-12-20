@@ -18,22 +18,22 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 10 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
 | 11 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
 | 12 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 13 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 14 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 15 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 16 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 17 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 18 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 19 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 20 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 21 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 22 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 23 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 24 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 25 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 26 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 27 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
-| 28 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 13 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 14 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 15 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 16 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 17 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 18 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 19 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 20 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 21 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 22 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 23 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 24 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 25 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 26 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
+| 27 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 28 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
 | 29 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 30 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 31 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
@@ -289,7 +289,9 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 **S4.7 Staging of key moments (added after the red team). Sub-score 3, confidence medium** (code and pictures; never seen in motion by a person). The red team found no entrance state in the boss files; there is one, but it is short. The troll, the plough and Loki each have a `"waking"` phase: the troll's lasts 90 steps, the plough's 60, Loki's 90 (`apps/viking/src/game/troll.ts:33,60,140-148`; `plough.ts:40,67,123-128`; `loki.ts:41,81`). The serpent sleeps under the water until he steps onto its quay and rises for about 1.5 s (`serpent.ts:10-12`). Each wake gets a "!" over the boss and a "headliner" sting (`apps/viking/src/render/feel.ts:889-893,131`), and each boss has a line as it wakes. Loki's is "Good evening, Oslo!" (`game/story.ts:150`), shown in the portrait panel over the music's one-bar intro (`game/tune.ts` header). A level's end is staged: the rune flies to its slot for 50 steps (`apps/viking/src/main.ts:268,1200,1274`), a "hurra" or a peal of bells plays, and some levels lift the camera to look up after the rune (`main.ts:1186,1240,1328`), before the clear card. Each level opens on its name and subtitle on a plate (`docs/games/shots/12-vigelandsparken.png`). An ability gained gets a note over him (the shield at Bygdøy). Line 2's opening is told on the card and answered on the map (`main.ts:1111,1199`). Missing: no boss entrance takes the camera, holds the player, changes or silences the sound (except the encore's intro bar), or puts the boss's name on screen. A boss starts inside the level's frame and music (P6.4, A1.3); an ability is a line of text. This matches the rubric's 3 ("stages some ... but not the rest"). **Parent:** S4 stays 3; S4.7 at 3 agrees with it.
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
-## S5 Onboarding & teaching: 3 of 5 (target 4, weight 2, confidence low)
+## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Moved after order 108 (the lead, 20 December 2026): 3 to 3.5.** Since order 108 (ADR 0090) the story is told in five beats in the game's own letters over pictures of the game's, paced by the player (a press a beat, or about four seconds left alone; Skip or Esc at once), the first press starts the theme under it, and the map's view starts close on him (64 CSS px) and eases out over a second. And a correction to the first minute below, measured by that order (`apps/viking/tools/review/o108/before.md`): a first visit does not open on the line map. With nothing stored, by the front page's door or by the address, it opens in Langkaia, out of the Opera's door (`start()` in `main.ts`), as it did when this study was made: 0 presses to control (the arrival ends itself in 70 steps, about 1.2 s), 1 press to the first jump, him 23 CSS px tall upright, silent until the first press. The story has always waited for the first arrival on the map. So no text stands before play, first control comes within seconds (a 5-anchor clause), and one of the 3-anchor's three "but" clauses is gone (the time to first control is measured). Not 4: teaching still leans on signs in words (G65), no order of lessons is written as a chain, and nobody has watched a first-time player (G64). Whether the story should come before Langkaia is asked of Lars.
 
 Red team: uphold (3 to 3). Safe first level; controls taught in the device's words. Teaching by signs and a text card first are flaws; no newcomer watched keeps confidence low.
 

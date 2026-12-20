@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 108: the way in
+
+Order 108, the way in (`orders/108-the-way-in.md`; branch `way-in`; built on 20 December, reviewed and merged the same day, PR #387;
+ADR 0090): the aspect map's G87, the first ten seconds. The opening card's web dialog, the first time he comes to the line map, became
+the story told in five beats in the game's own letters, each over a picture arranged from what the game draws (Oslo at night from the
+map's skylines, Rådhuset lit for the prize, Loki's poster, the same Oslo in neon with the glamour falling, him with a T-bane card, the
+one new drawing). Every word is the story's own; only "Skip" is new. A press goes on, a beat left alone stands about four seconds,
+Skip or Esc passes it. The first key or tap starts the theme under it, carrying on into the map. As he takes control the page's
+canvases are scaled about him and ease out to the map's framing in a second. The builder found the order's premise wrong: a first visit
+opens in Langkaia, out of the Opera's door, with control in about a second, and the story has always waited for the map. So S5 moved
+3 to 3.5 on the way in and on that measure. Run files, ghosts, the walk and the front page unchanged; the first script unchanged.
+
+What it left: for Lars, whether it feels like the game, its pace, Skip's place, whether the story should come before Langkaia (the
+lead recommends not), and the fades and sound on a phone (#389); for nobody, Langkaia's first arrival close on him, the picture at
+the world's size on a desktop, a sound a beat, the pad's stick under the way in (#388).
+
 ## Order 107: voices
 
 Order 107, voices (`orders/107-voices.md`; branch `voices`; built on 20 December, reviewed and merged the same day, PR #383; ADR
