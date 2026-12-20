@@ -42,7 +42,7 @@ export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterda
  * 0, order 97's rules, `thumb` at 0 and `trail`, its pad, `render/pad.ts`, and `walk`, the pad mirrored, `main.ts`; `blow` at 0, the bosses as order 98 drew them,
  * `alive/parts.ts`, `hurt` at 0, his whole body hurt, and `box`, his boxes and the enemies' drawn, `debug.ts`, order 99; `help`, help
  * on for one page, `main.ts`, order 106; `beat`, a beat of the way in, `render/wayin.ts`, order 108). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box"];
+export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -140,6 +140,11 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
       for (const e of (p.get("on") ?? "").split(",")) if (!EVENTS.includes(e.split(":")[0])) faults.push(`no event "${e}" for on=`);
       states.push(`on:${p.get("on")}`);
     }
+    // A gift's moment on its own (order 109): `pole`, `shield`, `feather` or `gold`.
+    if (p.has("gift")) {
+      if (!["pole", "shield", "feather", "gold"].includes(p.get("gift")!)) faults.push(`no gift "${p.get("gift")}" for gift=`);
+      states.push(`gift:${p.get("gift")}`);
+    }
   }
   const sky = p.get("sky") ?? undefined;
   if (sky !== undefined && !SKIES.includes(sky)) faults.push(`no sky "${sky}"`);
@@ -207,6 +212,7 @@ export function judge(want: Expect, got: any): string[] {
     if (k === "feel" && got.feel !== v) bad.push(`he plays the ${got.feel} body, not the ${v} one`);
     if (k === "untold" && !got.cards.some((c: string) => /story|opening|wayin/.test(c))) bad.push(`no opening card (cards: ${got.cards.join(", ") || "none"})`);
     if ((k === "natural" || k === "on") && !got.staged.some((x: string) => x.startsWith(k))) bad.push(`${k} not staged (${got.staged.join(", ") || "nothing"})`);
+    if (k === "gift" && !got.staged.includes(s)) bad.push(`${s} not staged (${got.staged.join(", ") || "nothing"})`);
   }
   return bad;
 }
