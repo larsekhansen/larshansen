@@ -43,7 +43,7 @@ Whether the story should come before Langkaia on a first visit is a question for
   hidden paragraph each), focused as it opens; Tab reaches Skip and "To the line", and Enter or Space on them presses them. With reduced
   motion: the same beats and pictures, nothing moving (no drops, no coins, the mirror balls still, no fades), and no easing view.
 - `?told` passes it, `?debug&untold` shows it, a visit after the first passes it, and Langkaia's sign tells the story again, as
-  before. `?debug&untold&beat=N#kart` pictures beat N a second in; `beat=5`, the moment of control.
+  before. `?debug&untold&beat=N#kart` pictures beat N a second in; `beat=5&steps=0`, the moment of control, held (without `steps` it eases out once, live).
 
 ## The first script
 Nothing moved into it: the way in is in feel's chunk (+3.4 kB gzipped there), the line map's skylines come from its own chunk, fetched

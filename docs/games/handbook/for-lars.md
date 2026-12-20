@@ -954,7 +954,7 @@ https://larshansen.dev/viking/?debug&untold&beat=2#kart
 https://larshansen.dev/viking/?debug&untold&beat=3#kart
 https://larshansen.dev/viking/?debug&untold&beat=4#kart
 The moment he takes control, close on him:
-https://larshansen.dev/viking/?debug&untold&beat=5#kart
+https://larshansen.dev/viking/?debug&untold&beat=5&steps=0#kart
 1. Does it feel like the game, or still like a page
    in front of it?
 2. Its pace: a tap a beat, or about four seconds a

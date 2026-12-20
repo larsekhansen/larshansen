@@ -3027,8 +3027,8 @@ Order 108 (`orders/108-the-way-in.md`; ADR 0090, amending 0050, 0073 and 0043; t
   `picture(beat, w, t)`: the line map's skylines by index (`PLACES`: 0 Langkaia, 1 Akershus, 2 Rådhuset, 3 Slottet, 4 Holmenkollen,
   from `levels/kartArt.ts`'s `skyPixels`, lit by `mode`), and frames of the game's drawn with the kit's `paint` (the band's canvas is the
   target, its camera at 0). How long a beat stands is `standFor`; the fades `FADE`, `OUT`; the view's ease `EASE` and `CLOSE`.
-- **To picture one.** `?debug&untold&beat=N#kart`, N from 0 (the title) to 4 (him), a second into the beat; `beat=5` the moment of
-  control (the view close on him); `&steps=N` after it runs the clock (`beat=5&steps=20`: a third of the way out). `&reduced` for
+- **To picture one.** `?debug&untold&beat=N#kart`, N from 0 (the title) to 4 (him), a second into the beat; `beat=5&steps=0` the moment of
+  control held (the view close on him; without `steps` it eases out once, live); `&steps=N` runs the clock (`beat=5&steps=20`: a third of the way out). `&reduced` for
   reduced motion. The order's chain: `~/.cache/claude-scratch-larshansen/o108/bin/beatpics.sh`.
 - **The sound.** The way in takes its keys from the window in the capture phase, as the card did; on the first it dispatches a key of
   no name so the kit's `unlock` hears the press (nothing else reads a key with no code). Pointer presses reach the window by themselves;
