@@ -78,3 +78,46 @@ and the ease are drawn every frame, not at the idle map's 15 a second.
 
 ## The measures
 
+All from `o108/bin/measures108.sh` on c6c5ebe (the code as final; later commits are docs), 07:02 to 09:33 on 20 December, its log
+`o108/work/measures.log`. Every measure finished.
+
+- **Tests.** The viking suite: 1,025 pass, 0 fail (origin/main 1,020; the five new are `render/wayin.test.ts`), and 1,025 pass, 0
+  fail with `REACH=classic`; the classic proofs 32 pass, 0 fail. `apps/landing` 18, `apps/qr` 23, `packages/maze` 269,
+  `packages/pixelkit` 226 (and 226 with `REACH=classic`), all pass, none fail. After item 1's commit the suite was 1,025 pass, 0 fail.
+- **tsc.** 0 lines in each of the seven apps and packages. At the root `bunx tsc --noEmit` prints its help (144 lines, no project
+  there), the same at origin/main.
+- **Build.** `bun run build` at the root: exit 0. The first script **58,492 bytes** gzipped by the root build (origin/main's 58,492)
+  and **58,492** by the app's own build; at most 58,500. Nothing moved into or out of it: the way in is in feel's chunk (+3.4 kB
+  gzipped, 112.5 to 115.8 kB), the line map's skylines come by `import()` from their own chunk.
+- **`hear.ts --check`:** passes, none at -1 dBFS or over (the loudest, the encore's tune with its effects, -1.1 dB).
+- **The front page:** 28 of 28 byte-identical; `apps/landing` and `packages/pixelkit` untouched.
+- **The run files and the maze:** all 51 run files byte-identical with order 107's (17 classic, 17 snappy, 17 snappy on its own
+  routes); the maze's ghosts identical (07b7a1800948); the maze's runs differ only in the line naming where the ghosts were written.
+- **Order 51's walk:** 380 of 380 pictures byte-identical between origin/main's build and the branch's (it runs with `told`).
+- **The mirrored walk:** 33 pass, 1 fail (Korketrekkeren's known gap), as order 107's.
+- **links.ts:** the whole list in one run, 254 of 255 as named (38 min). The one that failed was the new moment-of-control address
+  (`beat=5` without `steps`): a live page eases out in a second and the way in was gone when the checker looked. Its address now holds
+  it (`&steps=0`), and that address alone, rerun against the same build, came up as named (`o108/links-163/`). The whole list was not
+  rerun after that one change to the page.
+- **Suite time:** origin/main 341.2 s, the branch 336.0 s (and 348.0 s with `REACH=classic`), in the same hour: no slower.
+
+## Undo
+
+- `render/feel.ts`: `opening` back to `openingCard` (git before order 108), the three `wayIn()` calls out; `render/wayin.ts` and its test
+  out; `vite.config.ts` without `render\/wayin`.
+- `styles.css`: the `.wayin` rules out; the `.card.story` rules back, and `:has(.story)` back to `:has(.card.story)`.
+- `render/light.ts`: `telling` out. `alive/invasion.ts` and `levels/kartArt.ts`: the four `export`s off (nothing else changed there).
+- The tests: the contrast test's and the bar model's opening-card rows back, `frame.test.ts`'s opening card back.
+- `tools/links.ts`: `beat` and `.wayin` out. The docs: ADR 0090 and its row, the notes in 0050, 0073 and 0043, the sections in
+  HANDOVER and for-lars, the lines in start-here, roadmap and lessons.
+
+## Departures and doubts
+
+- **A first visit opens in Langkaia** (not on the map, as the order supposed): the way in replaces the card where the card was, at the
+  first arrival on the map. The first ten seconds of a first visit are unchanged. Whether the story should come first is asked of Lars.
+- **Loki is his poster, not his glam figure**: before the encore he is seen no nearer (ADR 0052, `alive/invasion.ts`).
+- **No beat has a sound of its own**; the order allowed one, none seemed needed.
+- **A pad's stick moves him under the way in**, as under the card. Esc and a pad cannot start the sound (browsers).
+- **Not seen by a person**: the pace, the fades, the ease and the sound are pictured and measured only. The ease and the vignette at a
+  screen's real frame rate are judged by eye only on a phone.
+- **The order's "press to begin"** label was not needed: the last beat shows the story's own "To the line".
