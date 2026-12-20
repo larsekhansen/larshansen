@@ -196,5 +196,55 @@ job at a time from 01:40. Logs in `~/.cache/claude-scratch-larshansen/o107/work/
 - **Order 51's walk**: 380 pictures from origin/main's build and the branch's, 380 byte-identical, 0 differ.
 - **The mirrored walk**: 33 pass, 1 fail (Korketrekkeren, order 102's known hole), as order 106.
 - **The front page**: 28 of 28 byte-identical; `apps/landing` untouched; its sounds as above.
+- **links.ts**: 249 of 249 addresses came up as named, in one run (2,196 s), the voices' two among them.
+- **The listening page, pictured** (`~/.cache/claude-scratch-larshansen/o107/shots/listen/index_debug_told_listen_kart_900x3000.png`, and
+  upright at 390 x 844 in `shots/listen-phone/`): the eleven new items at the end of its list, after the music. The chain's own step
+  for it named the wrong path for `tools/shots.ts` (the repository's root, not the app's); taken by hand after, against the same build.
+- **WAVs** of every new voice: `~/.cache/claude-scratch-larshansen/o107/wav/after/page-<name>.wav` (107 files with the tour); the
+  sheets: `wav/after-shots/sounds-voices.png` (the new family's waveforms and spectrograms) beside the other families'.
+- **The run files**: all 51 (the classic body's seventeen, the snappy body's, the snappy body's on its own routes; help off) byte for
+  byte order 106's (`o106/sloppy`); the maze's runs the same (the diff is the ghosts file's path alone) and its ghosts byte-identical
+  (07b7a1800948). Help-on runs: not taken (the order dropped them).
+- **Not finished:** nothing of the chain. Not done at all: pictures of the card and the map's encore stop before and after (item 1:
+  no `?debug` address shows either bug, above).
+- **Timing note:** the suites after items 1 and 5 (426 s and 433 s) ran beside the before chain's sound measures, a single process of
+  about 600 MB; the timed suites above ran alone.
 
-MEASURES_PENDING
+## For Lars (only a person can judge)
+
+- Is his voice his: a calm Nordic grunt and breath, or a cartoon? The effort comes 3 to 10 times a minute: too often, too seldom?
+- Do Loki's blips fit him, and do they tire by his fifth line? Should his shouts have them too?
+- The clicks on a phone: too much, too little? Should the tick between a card's buttons be there at all?
+- The sigh under the lost life's notes: heard, or lost under them (it is 4.6 dB under them by its loudest)?
+
+## Undo, a line each
+
+- #379's card: `keptAs(...)` out of feel's `card` (back to `fillFinish(..., toMap)`), and `key = def.id` out of `fillFinish`.
+- #379's map: `encoreSeen(progress)` back to `progress.best.encore !== undefined` in `kartArt`.
+- Help's start line: `p.save ? w.help : w.start` back to `w.help` in `overSaid`; `start` out of `OVER_WORDS`.
+- Without feel's file: `(helped && kartWords?.overHelp) ||` out of `showOver`; `overHelp` out of `KART_WORDS`.
+- The card's sound: `host.sfx.play?.("clear")` out of feel's card and `sfx.play("clear")` back into `showCard`.
+- His voice: the four `take(...)` lines out of `react` (effort, oof, grunt, sigh).
+- The blips: `spoken` out of `levels/encore.ts` (and of `LevelDef`), the blip block out of `react`.
+- The interface: `interfaceSounds(host.sfx)` out of `createFeel`.
+- The voices themselves: their lists out of `VOICES`, `TAKES`, `HIS_VOICE`, `UNDER`, `SOUND_OF`; their rows and tour entries out of
+  `tools/hear.ts` (and the "voices" family); `VOICE_ITEMS` and `data-quiet` out of `src/listen.ts`.
+
+## Departures, doubts, found and not fixed
+
+- Talk blips sound for Loki alone in play: the bosses' lines are all the narrator's, the hero has none of his own, the raven is
+  `packages/maze`'s (hands off). Their blips are made and on `?listen` (`render/feel.ts`, `TAKES`; `levels/types.ts`, `spoken`).
+- "A press that shows the whole line" does not exist here: the words come whole (`main.ts`'s draw); the blips end on their own.
+- Loki's shouts have no blips (his tune is his voice there): a choice, `levels/encore.ts`'s `spoken.keys`.
+- The effort is thinned by time (once in five seconds), not by the jump's height: a held jump of ten steps is "high" (`EFFORT`).
+- The first script has 2 bytes of room by the app's build (58,498), 8 by the root build (58,492): the next order must find its own.
+- Without feel's file and without the map's file (a level opened by address), a help-on Game over still says the level starts over
+  (`main.ts`, `showOver`): the rarest case, left.
+- `debug.ts`'s pretended card reads the best by a bare id (right, as its pretended times are alike under every key); no `?debug` option
+  pictures #379's two bugs.
+- Found, not fixed: the sigh's breath (0.6 and 0.7 s) is longer than the synth's half second of noise; on the page the bus's long noise
+  carries it, in `hear.ts` it ends at 0.5 s, 34 to 40 dB down (no click). Shorten it to 0.48 s if a listener hears it end.
+- Found, not fixed: `tools/hear.ts --table` fails on a tree that is not a git checkout (it asks `git log` for the last commit); the
+  before table was not written for that, and the before count is the after table's less the new.
+- The before chain ran beside my builds and two suites (one process of the sound measures at a time); its numbers are arithmetic and
+  do not depend on load.
