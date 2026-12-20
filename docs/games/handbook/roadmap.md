@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 111 is chosen from the aspect map's ranking after order 110 (`../aspects/README.md`) and the open backlog.
+Order 111, where you were (G81, #397): a run kept through a killed tab or a closed page and brought back within the hour at the last
+flag or bench, under the pause card (ADR 0093, amending 0012). Built on branch `where-you-were`, for the lead's review.
 
 ## Next
 

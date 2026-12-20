@@ -2,7 +2,7 @@
 // what), and brought back on the next load within the hour, under the pause card with a line that says where he is. Feel's file's,
 // so the first script carries one call (`feel.back` in `openScene`). A `?debug` page neither reads, writes nor drops a kept run:
 // `?debug&back=<n>` (the nth flag) or `&back=bench` (the last bench, a boss's) pretends one, as `&cleared=` pretends progress, with
-// `&clock=<seconds>` on its clock and `&hits=<n>` on its boss; `&hearts=` and `&lives=` as ever; `&go`: as after Resume, the card not up.
+// `&time=<seconds>` on its clock and `&hits=<n>` on its boss; `&hearts=` and `&lives=` as ever; `&go`: as after Resume, the card not up.
 import { browserLang } from "@larshansen/pixelkit/i18n";
 import { BACK_KEY, BACK_VERSION, BACK_MS, keepRun, readRun, resumeRun, shapeOf, type Kept } from "../game/back";
 import type { Events, Play } from "../game/play";
@@ -70,7 +70,7 @@ function pretend(p: Play, q: string): string | null {
     purse: p.purse,
     paid: [],
     cheese: false,
-    steps: Math.round(Number(params().get("clock") ?? 0) * 60) || 0,
+    steps: Math.round(Number(params().get("time") ?? 0) * 60) || 0,
     hearts: p.hearts,
     hurt: false,
     flags: p.flags.map((f) => (f.x <= at.x ? "1" : "0")).join(""),

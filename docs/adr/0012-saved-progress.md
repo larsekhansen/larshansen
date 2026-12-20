@@ -24,3 +24,10 @@ Everything is in `localStorage`, nothing on a server.
 - Accounts or a server-side save. A personal site on a Pi.
 - Keeping best times from the short levels. They would be unbeatable.
 - Saving lives across visits. A returning visitor starts with three.
+
+## Amended by 0093 (order 111, 20 December 2026)
+A level in play is kept in `viking.run` (a key of its own, with its own version mark; `viking.progress` is read and written as before):
+the last flag or bench, hearts, lives, the purse, the clock and what he took, written as he plays and as the page goes, and brought back
+on the next load within an hour, under the pause card. Hearts, lives and carried skilling so last a visit and a reload within the hour
+mid-level; a returning visitor (after the hour, or outside a level) still starts with three. Forgiving as the rest: a missing, broken,
+old or refused run, or one from a level since changed, is today's start ([0093](0093-where-you-were.md)).
