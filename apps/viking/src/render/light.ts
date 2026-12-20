@@ -2,7 +2,8 @@
 // moves, keeps the screen awake while a level is played, and steps its drawing down a rung at a time on a phone that cannot keep up.
 // A file of its own, fetched as the page starts and never waited for: until it comes the page draws every frame at full quality, as
 // before order 90. Nothing here is sent anywhere (ADR 0014): the numbers are read on the screen (`?perf`) and on the pause's card, and
-// copied by a press.
+// copied by a press. Since order 110 (ADR 0092) it also asks, once the first frame is drawn, for the worker that keeps the game for a
+// visit with no network (`keepLater`, below; `keep.ts`).
 //
 // - The record (`game/record.ts`): every frame of every place played this visit, the time between frames unclamped (#206) and the
 //   page's own drawing; not the frames after a rest, nor the first after the page was hidden.
@@ -25,6 +26,7 @@ import { quality } from "../view";
 import { RUNGS, TOP, createLadder } from "../game/ladder";
 import { BUCKETS, bucketOf, count, createRecord, line, ms, percentile, summary } from "../game/record";
 import { createRest, type Screen } from "../game/rest";
+import { away } from "../home/away";
 
 /** The kinds of input a press is clocked by (order 92). */
 export type PressKind = "key" | "touch" | "pad";
@@ -185,6 +187,20 @@ const anyHeld = (h: Readonly<Record<string, boolean>>) => {
   return false;
 };
 
+/**
+ * Order 110 (ADR 0092): after the page's first frame, when it is idle (within five seconds; three where the browser has no idle callback),
+ * the worker that keeps the game for a visit with no network, from a file of its own (`keep.ts`). Not on a `?debug` page without `&sw`,
+ * so the tools' pages are as before; with the way back (`home/away.ts`) on every page, to take the worker away. True once decided.
+ */
+export function keepLater(
+  params: URLSearchParams,
+  later: (go: () => void) => void = (go) => void (typeof requestIdleCallback === "function" ? requestIdleCallback(go, { timeout: 5000 }) : setTimeout(go, 3000))
+): boolean {
+  if (params.has("debug") && !params.has("sw") && !away()) return true;
+  later(() => void import("../keep").then((m) => m.keep(), () => {}));
+  return true;
+}
+
 export function light(page: LightPage, win: Pick<Window, "addEventListener"> = window, nav: WakeNav & { clipboard?: Pick<Clipboard, "writeText"> } = navigator, doc: Document = document) {
   const w = WORDS[page.lang];
   const record = createRecord();
@@ -193,6 +209,8 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
   /** The first press since the last step, and its event's time; then, taken by a step, the press the next frame draws. */
   let pending: { kind: PressKind; t: number } | null = null;
   let taken: { kind: PressKind; t: number } | null = null;
+  /** Order 110: the worker asked for (or, on a `?debug` page, not), after the first frame drawn. */
+  let keepAsked = false;
   win.addEventListener("keydown", (e) => e && !(e as KeyboardEvent).repeat && (pending ??= { kind: "key", t: e.timeStamp }), true);
   page.pad?.addEventListener("pointerdown", (e) => e && (pending ??= { kind: "touch", t: e.timeStamp }), true);
   const asked = page.params.get("quality");
@@ -357,6 +375,7 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
     },
     /** A frame drawn at `now` (its animation frame's time; none when stepped by hand, and nothing clocked): the press taken since the last frame, clocked to it. */
     drew(now: number) {
+      keepAsked ||= keepLater(page.params);
       if (taken) this.press(taken.kind, now - taken.t);
       taken = null;
     },

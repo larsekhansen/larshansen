@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 110: on the home screen
+
+Order 110, on the home screen (`orders/110-home-screen.md`; branch `home-screen`; built on 20 December, reviewed and merged the same
+day, PR #394; ADR 0092, amending 0002): the aspect map's G80 and G54, and a miss the map had not seen: the game's icon in the tab was
+the Astro starter's logo left from the site's template. Now his head and shoulders, the top ten rows of the frame he stands in, in whole
+pixels on the page's dark, written by the build as an SVG and the PNGs a phone needs (nothing binary committed). A manifest makes it
+installable, full screen on Android and standalone on an iPhone. A service worker scoped to `/viking/` keeps the whole game (about
+530 kB gzipped) after one visit, fetched when the page is idle after its first frame; the page always comes from the network first, so
+a deploy reaches an online player at the next load; old builds' copies go when a new one takes over. The way back (`AWAY` in
+`src/home/away.ts`, or a build with `VITE_KEEP=away`) takes it from every phone and was tested. Run files, ghosts, the walk and the
+front page unchanged; the first script 58,462 bytes. T2 moved 3 to 3.5.
+
+What it left: for Lars, putting it on a phone's home screen, the icon, full screen, the name under it, an iPhone's status bar, offline
+on a real phone (#396); for nobody, Cloudflare's edge keeping `sw.js` and the icons by their extension (an `infra/` matter), the tools'
+files kept for every player, no iOS start-up images, the dev server (#395).
+
 ## Order 109: the gifts
 
 Order 109, the gifts (`orders/109-the-gifts.md`; branch `gifts`; built on 20 December, reviewed and merged the same day, PR #390;

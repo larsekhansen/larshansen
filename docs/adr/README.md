@@ -11,7 +11,7 @@ Lars before reversing one of his.
 | # | Decision | Decided by | State |
 |---|---|---|---|
 | [0001](0001-front-page-is-the-cloth.md) | The front page is the look and the code all three games share | planner, on Lars's request | holds |
-| [0002](0002-code-drawn-pixels-no-asset-files.md) | Art is rectangles drawn in code; no image, font or audio files | planner | holds |
+| [0002](0002-code-drawn-pixels-no-asset-files.md) | Art is rectangles drawn in code; no image, font or audio files | planner | holds; amended by 0092 (the build may write image files from pixels drawn in code, into `dist` only; none committed) |
 | [0003](0003-fixed-body-constants.md) | Run and jump never change; the world and abilities add behaviour | planner | holds for each body; amended by 0059 (two bodies, the snappy one the viking game's) |
 | [0004](0004-levels-as-data-one-pure-runner.md) | A level is data; one pure runner plays any of them | planner | holds |
 | [0005](0005-checking-without-a-player.md) | Scripted players, a reach search, a debug harness and byte-identical screenshots stand in for playtests | planner | holds, with known limits |
@@ -101,6 +101,7 @@ Lars before reversing one of his.
 | [0089](0089-voices.md) | Voices: his own (a breath of effort on a held high jump or a dash, a grunt when hurt, a lower grunt from a great height, a sigh on a lost life), of one throat built from the synth's sines, in takes, few; talk blips for a line said in a speaker's own voice (Loki's in play); a click and a tick for the page's buttons and the pause; ranked under his events, under the music's duck (amends 0040, 0057 and 0075) |
 | [0090](0090-the-way-in.md) | The way in: the story told in beats in the game's own letters over pictures arranged from the game's drawing (no longer a web card), paced by the player with a Skip; the sound from the first press; the map close on him as he takes control, easing out. Amends 0050, 0073, 0043 |
 | [0091](0091-the-gifts.md) | The gifts: the ski pole, the shield and the raven's feather each a moment (the game held, the sound dipped, a sting of the theme's notes, the thing drawn large with its name and use in the device's words, the touch pad's button lit), passed by any press, which does nothing else; once per browser. Amends 0065, 0024
+| [0092](0092-on-the-home-screen.md) | On the home screen: the game's own icon (his head and shoulders from the frame he stands in, on the page's dark, in whole pixels; the build writes the SVG and PNGs into `dist`, none committed), a manifest (`display: fullscreen`, scope `/viking/`), and a service worker scoped to `/viking/` (the page from the network first, the hashed files kept first, the whole build kept after one visit, old builds' caches deleted, never on `?debug` without `&sw`, a way back in `src/home/away.ts`). Amends 0002 | order 110, the order 110 implementer | holds; within 0011, 0035, 0043, 0072, 0080, 0014 |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".

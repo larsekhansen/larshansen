@@ -18,22 +18,22 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 10 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
 | 11 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
 | 12 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 13 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 14 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 15 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 16 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 17 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 18 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 19 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 20 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 21 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 22 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 23 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 24 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 25 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 26 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
-| 27 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
-| 28 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 13 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 14 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 15 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 16 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 17 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 18 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 19 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 20 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 21 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 22 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 23 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 24 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 25 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
+| 26 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 27 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 28 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
 | 29 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 30 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 31 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
@@ -675,7 +675,9 @@ Decision: 2.5. RED: the only phone report is lag; the only frame times measured 
 - **G53** (T1.6; impact 1, effort S): Idle screens draw at full rate; no wake lock while a card is read.
 - **G54** (T1.5; impact 1, effort M): Nothing works offline, not even a revisit.
 
-## T2 Platform & device integration: 3 of 5 (target 4, weight 2, confidence medium)
+## T2 Platform & device integration: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 110 (the lead, 20 December 2026): 3 to 3.5.** Since order 110 (ADR 0092) the game can be installed: a manifest (`/viking/manifest.json`, served as JSON) with the name, a short name, `/viking/` as start and scope, `display: fullscreen` (Android hides its bars; an iPhone opens it standalone), the page's dark as theme and background, and icons of 180, 192, 512 and a maskable 512 drawn from his own pixels by the build (the Astro starter's logo in the tab is gone); an iPhone's own tags (touch icon, capable, title, black-translucent status bar). A service worker scoped to `/viking/` keeps the whole game after one visit (about 530 kB gzipped), the page always from the network first, with a tested way back (`apps/viking/src/home/away.ts`). T2.4-1 to T2.4-3 met in code and pictured at the full screen's size. Only half a point and confidence low: nothing has been installed on a real phone (G79 stands), and whether the header and pad sit right under an iPhone's translucent status bar is Lars's to see. T1 is held at 3 (offline after one visit is met, G54, but frame time on a phone is unmeasured, G51); T3 is held at 3 (progress offline is as it was; G81 and G82 untouched).
 
 Red team: uphold (3 to 3). Both orientations, safe areas, lifecycle releases are in code. Correct one fact: it has run on a phone (the owner reported lag, ADR 0036), just never been checked there.
 

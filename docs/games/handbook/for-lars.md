@@ -997,6 +997,40 @@ https://larshansen.dev/viking/?debug&told&listen#kart
 5. Once per browser: or once per game (it would
    show again after "Start over")?
 
+## On the home screen (110)
+
+The game has its own face now: his head in its
+helmet and pompom, from his own pixels, on the
+game's dark, in the tab and on a phone's home screen
+(the old one was a leftover logo from the site's
+template). It can be put on the home screen as an
+app, opening on the whole screen without the
+browser round it, and after one visit it is still
+there with no network: the line map and every level.
+The address to put on the home screen:
+https://larshansen.dev/viking/
+On an iPhone: open it in Safari, Share, "Add to
+Home Screen" (it offers the name "Viking"). On
+Android: open it in Chrome, the menu, "Install app"
+(or "Add to Home screen"). Then:
+- the icon among your apps, small and large;
+- open it from there: no address bar, the bar and
+  the pad in place, upright and on its side, nothing
+  under the clock, the notch or the home bar;
+- play a little, close it, turn on airplane mode,
+  open it again from the home screen: the map, then
+  a level you have not played since (all of it is
+  kept), and your runes as they were.
+1. The icon: does it read as the game among your
+   other apps? Him, or something else (his helmet
+   alone, a rune, the gold feather)?
+2. The whole screen, without the phone's clock and
+   bars (Android hides them): right for the game, or
+   would you rather keep the phone's top bar?
+3. "Viking" under the icon, or "Vikingfjorden"
+   (cut short on most phones)?
+4. Offline on the T-bane: does it open, and play?
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

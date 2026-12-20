@@ -23,3 +23,8 @@ by one level only live in that level's own swatch file so they ship in its chunk
 - Sprite sheets or a pixel editor: better art per hour for a person, but nothing an implementer
   on this Pi can produce or check, and a second style to keep consistent.
 - Keeping the old maze's music. Lars asked for it to go.
+
+## Amended by 0092 (order 110, 20 December 2026)
+The build may turn pixels drawn in code into the image files a browser needs, into `dist` only: the game's icon (his head and shoulders,
+from the kit's `HIM.stand`) as an SVG and four PNGs, written by `apps/viking/src/home/plugin.ts`. Nothing binary is committed; a test
+holds the files to the figure's data ([0092](0092-on-the-home-screen.md)).

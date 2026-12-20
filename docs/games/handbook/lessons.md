@@ -29,6 +29,23 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **The build's own code cannot import the kit by its name** (order 110): Vite bundles its config's own imports, but leaves a workspace
+  package's (`@larshansen/pixelkit/...`) to Node, which reads no TypeScript (`ERR_UNKNOWN_FILE_EXTENSION`). Code a Vite plugin runs
+  imports the kit by path (`apps/viking/src/home/icon.ts`).
+- **A missing file on the live site is not a 404** (order 110): nginx's `try_files ... /index.html` answers it with the front page's HTML
+  and 200. Anything that fetches a file it expects (a service worker filling its cache) checks the type, not only `ok`.
+- **A way back must pass the deploy's own tests** (order 110): the deploy runs the suite, so a test that holds the service worker as kept
+  would stop the commit that takes it away. Such tests skip when the switch (`AWAY` in `home/away.ts`) is on.
+- **A stepped page never runs the loop's drawing** (order 110): `?debug&steps=N` draws by `still()`, so anything hung on the loop's
+  frame (`lit.drew`, which asks for the service worker) never happens there, and a live page in headless Firefox draws no frame at all.
+  `&quality=4&live=2` runs two frames through the loop once light's file is in.
+- **Headless Firefox's `--screenshot` cannot load a page a service worker controls** (order 110): it hangs, with the real worker and with
+  a two-line one; nor can it picture a page that does not load (the browser's error page never fires its load). A real tab over
+  Marionette (`o110/bin/mn.ts`) loads both, and can read the worker's state from the page.
+- **Two Bun servers took the same port without a word** (order 110): a stale server from an earlier try still listened on 5186, the new
+  one started beside it, and the kernel shared the requests between them: an offline check showed another build's page. Give a test
+  server `reusePort: false`, and list the port's listeners before trusting a log.
+
 - **An order can picture the first visit as it is not** (order 108): the order and the aspect map's S5.1 both said a first visit opens on
   the line map under the opening card. With nothing stored the page opens in Langkaia (`start()` in `main.ts`); the card waited for the
   first arrival on the map. `?debug&untold#kart` pictures the card, not a first visit: picture `?from=oslo` with a fresh profile (every
