@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { LEVELS as MAZE_LEVELS } from "@larshansen/maze/levels";
 import { soundWords } from "@larshansen/pixelkit/i18n";
 import { strings } from "./i18n";
-import { STORY } from "./story";
 import { WORDS as RAN } from "../render/light";
 import { OVER_WORDS } from "../render/finish";
 import { BUILT, ENCORE_STOP } from "../levels/index";
@@ -221,8 +220,8 @@ describe("every card's buttons (order 65)", () => {
         // Order 98: and which thumb walks (a touch screen's alone, this model's), after the sound, by its longer name.
         { name: `${l} the pause`, kind: "paused" as const, buttons: [t.resume, t.startAgain, t.toMap, soundWords(l).off.length >= soundWords(l).on.length ? soundWords(l).off : soundWords(l).on, [...PAD_WORDS[l].walk].sort((a, b) => b.length - a.length)[0], RAN[l].open] },
         { name: `${l} how it ran`, kind: "paused" as const, buttons: [[RAN[l].copy, RAN[l].copied, RAN[l].select].sort((a, b) => b.length - a.length)[0], RAN[l].back] },
-        { name: `${l} a broken step`, kind: "finish" as const, buttons: [t.brokenAgain, t.toMap] },
-        { name: `${l} the opening card`, kind: "story" as const, buttons: [STORY[l].onward] }
+        { name: `${l} a broken step`, kind: "finish" as const, buttons: [t.brokenAgain, t.toMap] }
+        // Order 108: the opening card is gone, the story told in beats over the stage (`render/wayin.ts`, its own room).
       ];
     });
     for (const [w, h] of [[360, 640], [390, 844], [667, 375], [844, 390]] as const)

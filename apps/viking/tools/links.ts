@@ -41,8 +41,8 @@ export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterda
 /** What an address to Lars may ask of the viking page under `?debug` (`src/main.ts`, `src/debug.ts`, the kit's harness; `listen`: `game/score/heard.ts`; `rim`, his rim by day upright, order 84; `corner`, `ledge`, `apex` and `clock` at 0, order 89's rules off, `snappyFor` in `render/feel.ts`; `leave` and `swing` at 0, order 92's stance, and `arrive`, `flight`, `door` and `lead` at 0, its page rules, `debug.ts`; `tap` and `deck` at
  * 0, order 97's rules, `thumb` at 0 and `trail`, its pad, `render/pad.ts`, and `walk`, the pad mirrored, `main.ts`; `blow` at 0, the bosses as order 98 drew them,
  * `alive/parts.ts`, `hurt` at 0, his whole body hurt, and `box`, his boxes and the enemies' drawn, `debug.ts`, order 99; `help`, help
- * on for one page, `main.ts`, order 106). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box"];
+ * on for one page, `main.ts`, order 106; `beat`, a beat of the way in, `render/wayin.ts`, order 108). */
+export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -157,7 +157,7 @@ function measure(w: any, page: string) {
   const g = w.__game;
   const shown = (el: Element | null) => !!el && !(el as HTMLElement).hidden && w.getComputedStyle(el).display !== "none" && el.getClientRects().length > 0;
   const help = d.getElementById("help");
-  const base = { help: help && shown(help) ? (help.textContent ?? "").slice(0, 160) : "", cards: [...d.querySelectorAll(".card")].filter(shown).map((c) => c.id || c.className) };
+  const base = { help: help && shown(help) ? (help.textContent ?? "").slice(0, 160) : "", cards: [...d.querySelectorAll(".card, .wayin")].filter(shown).map((c) => c.id || c.className) };
   if (!g) return { ...base, error: "no window.__game" };
   if (page === "maze") return { ...base, level: g.state.level, phase: g.state.phase, x: Math.round(g.state.x), y: Math.round(g.state.y) };
   // The mound inside this page (order 62): the maze's level and where he is in it.
@@ -205,7 +205,7 @@ export function judge(want: Expect, got: any): string[] {
     if (k === "music" && got.music !== v) bad.push(`music ${got.music}, not ${v}`);
     if (k === "hearts" && got.hearts !== Number(v)) bad.push(`${got.hearts} hearts, not ${v}`);
     if (k === "feel" && got.feel !== v) bad.push(`he plays the ${got.feel} body, not the ${v} one`);
-    if (k === "untold" && !got.cards.some((c: string) => /story|opening/.test(c))) bad.push(`no opening card (cards: ${got.cards.join(", ") || "none"})`);
+    if (k === "untold" && !got.cards.some((c: string) => /story|opening|wayin/.test(c))) bad.push(`no opening card (cards: ${got.cards.join(", ") || "none"})`);
     if ((k === "natural" || k === "on") && !got.staged.some((x: string) => x.startsWith(k))) bad.push(`${k} not staged (${got.staged.join(", ") || "nothing"})`);
   }
   return bad;

@@ -86,14 +86,14 @@ export default defineConfig({
           if (/\/src\/render\/looks\.ts$/.test(id)) return "looks";
           // What answers events (order 19), and the frames, shadows and depth that keep the picture alive (order 23):
           // fetched as the page starts, alongside the map's look.
-          // The story's words (order 27) come with it, and the page's drawing after dusk and of the rune's flight (order 33).
+          // The story's words (order 27) come with it, and since order 108 its way in (`render/wayin`, the beats in the game's own hand), and the page's drawing after dusk and of the rune's flight (order 33).
           // The card after a rune filled in (order 42) comes with it too, and a bubble's lines fitted to the screen (order 60). The runes as
           // pixels (`game/runecells`) too, and since order 85 the bar's runes drawn with them (`barRunes`: they were strokes).
           // The game's own letters (order 91, ADR 0073): the face and its hand (sizes, plates, the page's own words) come with it too, so
           // every word is in them from the first frame (no word drawn in the system font first). Since order 92 the newest state drawn
           // (`game/newest`): until it comes, the blend. The hand (`game/hand`, order 72) was feel's from the first, but the module was not
           // named here and so stood in the first script until order 98.
-          if (/\/src\/(render\/feel|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
+          if (/\/src\/(render\/feel|render\/wayin|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
           // His frames, the feather and the frames' machinery (the kit's since order 36, so the maze draws the same man and
           // feather) go with them.
           if (/\/packages\/pixelkit\/src\/(frames|him|feather)\.ts$/.test(id)) return "feel";
