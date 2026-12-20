@@ -93,8 +93,9 @@ const staged: string[] = [];
 
 /** `?debug&cleared=langkaia,akershus&gold=langkaia` pretends progress, without storing it; `all` is every station; `&seen` the encore seen (order 29: its best time). */
 export function debugProgress(params: URLSearchParams): Progress | null {
-  // `?debug&untold` (order 59): the story's opening card as on a first visit, in a browser that has read it before (Lars's phone):
-  // the card on the map, with its button on. Reading it marks it read again, as any first visit does.
+  // `?debug&untold` (order 59): the story's way in as on the first arrival on the map, in a browser that has been told it before (Lars's
+  // phone); since order 108 its beats in the game's own hand (`render/wayin.ts`; `&beat=N` a beat, read there). Showing it marks it told
+  // again, as any first arrival does.
   if (params.has("untold"))
     try {
       localStorage.removeItem("viking.told");
