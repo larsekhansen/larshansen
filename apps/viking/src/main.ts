@@ -386,8 +386,10 @@ function openScene(id: string, at?: string) {
   // From the level after Bygdøy on he always has the shield, as the pole from Akerselva on.
   const shield = abilities.shield || ORDER.indexOf(def.id) > shieldFrom();
   const play = newPlay(def, { feather: abilities.doubleJump, pole, lives: session.lives, purse: session.purse, cheeseTaken: session.cheese.has(def.id), paid: session.paid.get(def.id), shield: shieldKit?.SHIELD_RULES, hasShield: shield, feel: body(), help: helped });
-  // `?debug&hearts=1&lives=1`: start a level with fewer, to look at a hit, a lost life or the game over.
-  if (debug && params.has("hearts")) play.hearts = Math.max(1, Math.min(play.hearts, Number(params.get("hearts")) || 9));
+  // Where he was (order 111, ADR 0093): a run kept through a reload put back on the page's first level, or the kept run dropped. With
+  // it (feel's file's since order 111, for the first script's room) `?debug&hearts=1&lives=1`: a level started with fewer, to look at
+  // a hit, a lost life or the game over.
+  feel?.back(play, pause, session);
   const doors = buildDoors(doorSpots(def, play), links);
   const signs = leftToRight(play.map.find(MARKS.sign)).map((tile, i) => ({ ...footOf(tile), i }));
   const skies = skyControl(params.get("sky") ?? def.sky, now);

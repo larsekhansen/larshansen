@@ -26,6 +26,7 @@ import { openWayIn, wayIn } from "./wayin";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
 import { HEARTS, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
+import { createBack } from "../alive/back";
 import { CARD_GRACE } from "../game/card";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
@@ -770,6 +771,8 @@ export function createFeel(host: Host) {
   const breath = { jumped: -999, at: -999 };
   interfaceSounds(host.sfx);
   /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
+  // Where he was (order 111, ADR 0093): the run kept as he plays, and brought back on the next load.
+  const backs = createBack();
   const moments = createMoments(
     () => voice("headliner"),
     () => voice("gift")
@@ -1037,7 +1040,10 @@ export function createFeel(host: Host) {
 
   return {
     /** A new scene: nothing in the air, nothing held, nothing remembered. */
+    /** A play just made for a scene, before it is drawn (order 111): a kept run put back on it, or dropped (`alive/back.ts`). */
+    back: (p: Play, pause: (look?: boolean) => boolean, session: Parameters<typeof backs.open>[2]) => backs.open(p, pause, session, storyTold()),
     reset(p: Play) {
+      backs.again(p);
       moments.reset();
       said.left = 0;
       zone.w = 0;
@@ -1115,6 +1121,7 @@ export function createFeel(host: Host) {
     },
 
     react(p: Play, ev: Events, poleNew = false, gold = false, owned = false, device?: Device) {
+      backs.react(p, ev);
       const b = p.body;
       const cx = b.x + PLAYER.w / 2;
       const t = now;
@@ -1659,7 +1666,8 @@ export function createFeel(host: Host) {
       // The card's sound (the kit's `clear`), the page's until order 107, which moved it here for the first script's room.
       host.sfx.play?.("clear");
       if (f.lifted) voice("lifted");
-      return f.say;
+      // A run that came back after a reload (order 111): its time is whole, the time away not counted, and the card says so.
+      return `${f.say} ${backs.card(lang)}`.trim();
     },
     /**
      * The line under a place's name as he arrives, where the story has one (order 27): the map's until the opening card has
