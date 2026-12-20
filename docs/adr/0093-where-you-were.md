@@ -78,8 +78,8 @@ Carriers and the T-bane's rides: they start at a level's start; at his flag he w
 cross and A. As in play, Start again keeps the lives he has. No new menu.
 
 **10. The first script** (58,462 bytes gzipped on origin/main, the order's limit 58,500): one call in `openScene` (`feel.back(play,
-pause, session)`); room made by moving `?debug&hearts=` into feel's file (it ran right there, after `newPlay`): 58,450 by the app's
-build. The constants a lazy file would take from the first script (lives, five hearts, the blink) are written out in `game/back.ts`
+pause, session)`); room made by moving `?debug&hearts=` into feel's file (it ran right there, after `newPlay`): 58,451 by the root build and the
+app's (GNU gzip; 143,922 to 143,890 raw). The constants a lazy file would take from the first script (lives, five hearts, the blink) are written out in `game/back.ts`
 (`OWN`) and held alike by its test, as `keptAs` in `render/finish.ts` is. `game/back.ts` is named to feel's chunk in `vite.config.ts`.
 
 **11. Seen without a phone:** `?debug&back=<n>` (the nth flag) or `&back=bench` (the last bench, a boss's) pretends a kept run on the
