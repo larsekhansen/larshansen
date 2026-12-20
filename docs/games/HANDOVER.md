@@ -3121,7 +3121,7 @@ Order 111 (`orders/111-where-you-were.md`; ADR 0093, amending 0012; the aspect m
 - **When it is written.** On any event that changes what a reload would give (a flag, a bench, a heart, a life, a skilling, a stomp, the
   bracteate, the shield, a troll's or a boss's turn: `react`), when a run goes on after a Game over (`again`, from `feel.reset`), and as
   the page goes (`visibilitychange` to hidden, `pagehide`). Each write is `keepRun` of the play then; null removes the key. Never on a
-  `?debug` page.
+  `?debug` page, nor where there is no page (a test that makes feel's file: no `location`, or a `document` without listeners).
 - **When it is read.** Once a page: the page's first scene (`open`'s `first`), if it is a level, reads it with `readRun` and, if it may
   come back, `resumeRun`s it on the new play before anything else sees the play (so the camera, `shown`, the bar and the doors are made
   from it); a run at a flag or bench then puts the pause card up (`pause(true)` in a microtask: after `start()` has finished) and puts
