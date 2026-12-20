@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { transformWithEsbuild, type Plugin } from "vite";
+import { away as awayBuild } from "./away";
 import { CANDIDATES, CHOSEN, DARK, ICONS, iconPixels, svgOf } from "./icon";
 import { png } from "./png";
 
@@ -10,8 +11,8 @@ import { png } from "./png";
 //   pixels (`icon.ts`);
 // - `manifest.json`, the web app manifest (named `.json`: the site's nginx has no type for `.webmanifest`, and would send it as a file to
 //   download; Cloudflare keeps no copy of a `.json`);
-// - `sw.js`, the service worker (`worker.ts`) with this build's own list of files written into it, so a new build is a new worker. Built
-//   with `VITE_KEEP=away`, the worker that takes itself away instead (the way back).
+// - `sw.js`, the service worker (`worker.ts`) with this build's own list of files written into it, so a new build is a new worker. With the way
+//   back (`away.ts`), the worker that takes itself away instead.
 // `index.html` links them (`/viking/icon.svg`, `apple-touch-icon`, `manifest`); the page asks for the worker from `keep.ts`.
 
 /** The game's name, and the short one under its icon (an iPhone shows about eleven letters there, Android's launchers about as many). */
@@ -64,7 +65,7 @@ export async function workerFile(away: boolean, kept: { build: string; scope: st
   return head + (await workerCode()) + (away ? "away(self);\n" : `keeper(self, ${JSON.stringify(kept)});\n`);
 }
 
-export function homeScreen(away = process.env.VITE_KEEP === "away"): Plugin {
+export function homeScreen(away = awayBuild(process.env)): Plugin {
   let base = "/viking/";
   return {
     name: "home-screen",

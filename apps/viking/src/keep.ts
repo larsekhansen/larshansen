@@ -3,8 +3,10 @@
 // script nothing. It asks the browser for the worker the build wrote (`dist/sw.js`, from `home/worker.ts`), scoped to the game's own
 // address and no wider.
 //
-// The way back: built with `VITE_KEEP=away` (ADR 0092, HANDOVER "On the home screen"), it unregisters the game's worker and deletes every
-// build's cache instead, and `sw.js` is the worker that takes itself away.
+// The way back (`home/away.ts`): it unregisters the game's worker and deletes every build's cache instead, and `sw.js` is the worker that
+// takes itself away.
+
+import { away } from "./home/away";
 
 /** The caches of every build start so (`home/worker.ts`'s `PREFIX`). */
 const PREFIX = "vikingfjorden-";
@@ -14,7 +16,7 @@ export async function keep(base: string = import.meta.env.BASE_URL, nav: Navigat
   const sw = nav.serviceWorker;
   if (!sw) return "none";
   try {
-    if (import.meta.env.VITE_KEEP === "away") {
+    if (away()) {
       for (const r of await sw.getRegistrations()) if (new URL(r.scope).pathname === base) await r.unregister();
       for (const n of (await store?.keys()) ?? []) if (n.startsWith(PREFIX)) await store!.delete(n);
       return "gone";

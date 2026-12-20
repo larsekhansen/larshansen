@@ -26,6 +26,7 @@ import { quality } from "../view";
 import { RUNGS, TOP, createLadder } from "../game/ladder";
 import { BUCKETS, bucketOf, count, createRecord, line, ms, percentile, summary } from "../game/record";
 import { createRest, type Screen } from "../game/rest";
+import { away } from "../home/away";
 
 /** The kinds of input a press is clocked by (order 92). */
 export type PressKind = "key" | "touch" | "pad";
@@ -189,13 +190,13 @@ const anyHeld = (h: Readonly<Record<string, boolean>>) => {
 /**
  * Order 110 (ADR 0092): after the page's first frame, when it is idle (within five seconds; three where the browser has no idle callback),
  * the worker that keeps the game for a visit with no network, from a file of its own (`keep.ts`). Not on a `?debug` page without `&sw`,
- * so the tools' pages are as before; with the way back (`VITE_KEEP=away`) on every page, to take the worker away. True once asked.
+ * so the tools' pages are as before; with the way back (`home/away.ts`) on every page, to take the worker away. True once decided.
  */
 export function keepLater(
   params: URLSearchParams,
   later: (go: () => void) => void = (go) => void (typeof requestIdleCallback === "function" ? requestIdleCallback(go, { timeout: 5000 }) : setTimeout(go, 3000))
 ): boolean {
-  if (params.has("debug") && !params.has("sw") && import.meta.env.VITE_KEEP !== "away") return true;
+  if (params.has("debug") && !params.has("sw") && !away()) return true;
   later(() => void import("../keep").then((m) => m.keep(), () => {}));
   return true;
 }

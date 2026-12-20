@@ -85,7 +85,8 @@ export function keeper(sw: any, kept: Kept) {
     }
   }
 
-  sw.addEventListener("install", (e: Waits) => e.waitUntil(fill()));
+  // Whole or not at all: a fill that fails leaves no part of a build behind (the browser tries again at its next check).
+  sw.addEventListener("install", (e: Waits) => e.waitUntil(fill().catch((err) => sw.caches.delete(name).then(() => Promise.reject(err)))));
   sw.addEventListener("activate", (e: Waits) =>
     e.waitUntil(sw.caches.keys().then((all: string[]) => Promise.all(all.filter((n) => n.startsWith("vikingfjorden-") && n !== name).map((n) => sw.caches.delete(n)))))
   );
