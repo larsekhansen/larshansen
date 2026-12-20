@@ -64,6 +64,7 @@ import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 import { createMoments, threatNear, type Pose } from "../alive/moments";
+import { falling, ready, type Box, type Device } from "../alive/gifts";
 import { createZone, frameArena, lookUp } from "../alive/arena";
 import { quality, type PadSides } from "../view";
 import { FIGHT95, arrowFor, createLead, leadOf, threats } from "../alive/lead";
@@ -80,15 +81,39 @@ import { createKeeper } from "../game/hand";
 export const keeper = createKeeper();
 // The page's own drawing after dusk and of the rune's flight (order 33), where the reduced-motion test can draw it.
 export { afterDark, barRunes, runeFlight } from "./dusk";
+
+/**
+ * The rune on its way from where it was taken (`at`, world pixels) to its slot in the bar, `k` of the way (`runeFlight`): its places on
+ * the stage worked out here since order 109 (they were the page's: the first script's room), the same places.
+ */
+export function flightTo(at: { x: number; y: number }, k: number, slot: Element | undefined, stage: Element, rune: number) {
+  const s = slot?.getBoundingClientRect();
+  const st = stage.getBoundingClientRect();
+  const from = { x: sx(at.x), y: sy(at.y) };
+  runeFlight(textCtx(), k, from, s ? { x: s.left + s.width / 2 - st.left, y: s.top + s.height / 2 - st.top } : from, rune, unit());
+}
 /** The game's own letters (order 91, ADR 0073): put on as the file comes (`install`), the page's own words with them (order 102). */
 export { install as letter, lettered, boardRowsOf, cellNow } from "./lettering";
 // A sky for each place (order 82, ADR 0064): the painter of a level's own sky in an hour, which the page gives `beginLayers`.
 export { heaven } from "../alive/heavens";
-import { shotsOf, struck } from "./dusk";
+import { runeFlight, shotsOf, struck } from "./dusk";
 
 // The frames (order 23): the shared enemies and the small things are drawn from them once this file is here; the
 // fjord's water is a plane that recedes.
-Object.assign(LOOKS, { enemy: drawFoeLook, skilling, cheese, bench, bracteate, bracteateOutline, rune: runeStone, sheep, flag, pole: skiPole, feather });
+Object.assign(LOOKS, {
+  enemy: drawFoeLook,
+  skilling,
+  cheese,
+  bench,
+  bracteate,
+  bracteateOutline,
+  rune: runeStone,
+  sheep,
+  flag,
+  pole: skiPole,
+  // Drawn only while it falls to him: his bubble at the mound waits for its moment (order 109, `alive/gifts.ts`).
+  feather: (x: number, y: number, gold: boolean) => ((falling.kind = gold ? "gold" : "feather"), feather(x, y, gold))
+});
 // The page's speech bubbles (a sign's words, a boss's, his own, the key at a door) with a thin line of the game's dark round them (order
 // 42): on white snow or a cloud a bubble had no edge. The kit's bubble has none unless a page asks; the front page never does.
 bubbleEdge.color = INK;
@@ -226,6 +251,9 @@ export const VOICES = {
   neon: [["t", "square", 660, 990, 0.06, 0.04], ["t", "square", 990, 1480, 0.08, 0.04, 0.06]],
   unglam: [["t", "triangle", 2093, 2093, 0.05, 0.05], ["t", "triangle", 1661, 1661, 0.05, 0.05, 0.04], ["t", "triangle", 1319, 1319, 0.05, 0.05, 0.08], ["t", "triangle", 988, 988, 0.1, 0.05, 0.12]],
   headliner: [["t", "sawtooth", 82, 82, 0.6, 0.04], ["t", "sawtooth", 123, 123, 0.6, 0.035], ["t", "square", 165, 330, 0.6, 0.025]],
+  // A gift's sting (order 109, ADR 0091): the theme's own notes rising, D, A, B (the Dorian sixth, its proud lift) and the high D held over
+  // the open fifth under it (the fiddle's drone), soft; the same for every gift, so it is learned as "you got something".
+  gift: [["t", "triangle", 587, 587, 0.09, 0.1], ["t", "triangle", 880, 880, 0.09, 0.1, 0.09], ["t", "triangle", 988, 988, 0.09, 0.1, 0.18], ["t", "triangle", 1175, 1175, 0.6, 0.11, 0.27], ["t", "sine", 587, 587, 0.7, 0.05, 0.27], ["t", "sine", 880, 880, 0.7, 0.035, 0.27]],
   lifted: [["t", "sine", 392, 392, 0.1, 0.07], ["t", "sine", 523, 523, 0.1, 0.07, 0.1], ["t", "sine", 659, 659, 0.1, 0.07, 0.2], ["t", "sine", 784, 784, 0.3, 0.07, 0.3]],
   // The encore's stings (order 29), made here from the same synth, quiet, no tune: Loki strikes a pose (one chord, struck once,
   // a fifth over a low root); the jaws snap up out of the ring (noise and a falling bite); a piece of his glamour knocked off
@@ -742,7 +770,12 @@ export function createFeel(host: Host) {
   const breath = { jumped: -999, at: -999 };
   interfaceSounds(host.sfx);
   /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
-  const moments = createMoments(() => voice("headliner"));
+  const moments = createMoments(
+    () => voice("headliner"),
+    () => voice("gift")
+  );
+  /** The feather is gold (as the page last said): the moment as it reaches him is the golden feather's. */
+  let golden = false;
   const zone = createZone();
   /** The camera's lead: his facing as it comes round, his speed as it follows it (order 84, `alive/lead.ts`). */
   const lead = createLead();
@@ -1081,7 +1114,7 @@ export function createFeel(host: Host) {
       if (ev.gift) host.sfx.play?.("fanfare");
     },
 
-    react(p: Play, ev: Events, poleNew = false, gold = false, owned = false) {
+    react(p: Play, ev: Events, poleNew = false, gold = false, owned = false, device?: Device) {
       const b = p.body;
       const cx = b.x + PLAYER.w / 2;
       const t = now;
@@ -1090,6 +1123,12 @@ export function createFeel(host: Host) {
       moving(p, ev, pace);
       // A life lost: its beat, where he was, thrown away from what struck him; a boss's first waking in the visit: its entrance (order 83).
       const staged = moments.react(p, ev, was, ev.lifeLost ? threatNear(p, was.x + PLAYER.w / 2, was.y + PLAYER.h / 2, flying) : null);
+      // The shield given (order 109): its moment, the first time in this browser.
+      moments.use(device);
+      golden = gold;
+      // Where the shield lies to be taken, its face is fetched for the moment beforehand (the page has its file there already).
+      if (p.gift) void ready("shield");
+      if (ev.gift) moments.gift("shield");
       // Dust when he turns at speed, a streak behind a dash, the feather's trail on a second jump.
       if (!view.reduced) {
         if (b.onGround && Math.abs(was.vx) > 1.2 && Math.sign(b.vx) !== Math.sign(was.vx)) spark(cx, b.y + PLAYER.h - 1, -was.vx * 0.2, -0.3, 14, DUST, 1, 0);
@@ -1514,8 +1553,8 @@ export function createFeel(host: Host) {
       // Where the picture is seen from: under the page's bar, which the canvases run on up behind.
       const bar = Math.max(0, (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) - stageTop);
       drawFore(def.id, pad && !pad.hidden ? pad.getBoundingClientRect().top - stageTop : null, airOf(def, phase), banner, quiet, bar);
-      // A life's beat going dark, a boss's plate (order 83).
-      moments.draw(bar);
+      // A life's beat going dark, a boss's plate (order 83); a gift's moment, clear of the pad's controls (order 109).
+      moments.draw(bar, () => padBoxes(pad, stageTop));
     },
 
     /**
@@ -1615,7 +1654,8 @@ export function createFeel(host: Host) {
      */
     card(r: CardResult, def: LevelDef, progress: Progress, lang: "nb" | "en", touch: boolean, bracteate: boolean, toMap: string): string {
       const p = ground.p;
-      const f = fillFinish(r, def, progress, lang, touch, bracteate, toMap, p ? keptAs(def.id, feelOf(p.body).name, p.help) : def.id);
+      // The ski pole's line is the moment's, if it had one (order 109): the card does not say it again.
+      const f = fillFinish(moments.told === "pole" ? { ...r, pole: false } : r, def, progress, lang, touch, bracteate, toMap, p ? keptAs(def.id, feelOf(p.body).name, p.help) : def.id);
       // The card's sound (the kit's `clear`), the page's until order 107, which moved it here for the first script's room.
       host.sfx.play?.("clear");
       if (f.lifted) voice("lifted");
@@ -1667,8 +1707,16 @@ export function createFeel(host: Host) {
      * One held step of the page's loop (order 83), `left` steps having been left: a stop's steps count down; a moment's go by its own
      * clock and a key or a touch cuts it short once its first steps are over. The steps left now.
      */
-    wait(left: number, input: Pick<Input, "pressed">): number {
+    wait(left: number, input: Pick<Input, "pressed"> & Partial<Pick<Input, "endStep" | "pollPad">>): number {
       return moments.wait(left, input);
+    },
+    /**
+     * The rune's flight over (order 109): the ski pole's moment where this rune gave it, the first time in this browser, then the card
+     * (`show`) once it is over (at once where nothing is held). True: the page does not show the card itself.
+     */
+    toCard<R extends { pole: boolean }>(r: R, show: (r: R) => void): true {
+      if (r.pole) moments.gift("pole");
+      return moments.after(() => show(r));
     },
     /** The moments of this page (order 83): what is going on, for the tests and `?debug`. */
     moments,
@@ -1896,8 +1944,9 @@ export function createFeel(host: Host) {
      */
     settle<B extends { x: number; y: number; lines: string[] }>(b: B, him: { x: number; y: number; facing: number }, bar: number, pad: readonly Rect[]): B & { plates: Rect[] } {
       Object.assign(room, { bar, pad });
-      // A boss's plate up (order 83): its words come after it.
-      if (moments.quiet()) return { ...b, lines: [], plates: [] };
+      // A boss's plate up (order 83): its words come after it. A gift's (order 109) too; and his bubble that would only say again what it
+      // said (the shield's), or say it while the feather falls before it, is not shown.
+      if (moments.quiet() || moments.said(b.lines)) return { ...b, lines: [], plates: [] };
       const { measure, h, a } = plates(bar);
       const n = unit();
       const box = { x0: sx(him.x - 2), y0: sy(him.y - 4), x1: sx(him.x + PLAYER.w + 2), y1: sy(him.y + PLAYER.h) };
@@ -2083,11 +2132,12 @@ export function createFeel(host: Host) {
       ticked(host.gold, now - pop.gold, "#ffd36b");
     },
 
-    /** The maze's feather comes to rest on his shoulder: a glint and three high notes. */
+    /** The maze's feather comes to rest on his shoulder: a glint and three high notes; then its moment (order 109). */
     feather(x: number, y: number) {
       ring(x, y, 3, 12, 14, WHITE, now);
       burst(x, y, 8, 0.6, 20, FEATHER.vane, WHITE, 0.01);
       voice("feather");
+      moments.gift(golden ? "gold" : "feather");
     },
 
     /**
@@ -2268,6 +2318,17 @@ function record(e: Enemy, look: () => void, ink: (c: string) => string = (c) => 
   return { r, c };
 }
 
+
+/** The touch pad's controls as they stand over the stage (CSS pixels from its top left), for a gift's moment to keep clear of. */
+function padBoxes(pad: HTMLElement | null, top: number): Box[] {
+  if (!pad || pad.hidden || pad.classList.contains("off")) return [];
+  const left = document.getElementById("stage")?.getBoundingClientRect().left ?? 0;
+  return [...pad.querySelectorAll<HTMLElement>(".move, button")]
+    .filter((e) => !e.hidden)
+    .map((e) => e.getBoundingClientRect())
+    .filter((r) => r.width > 0)
+    .map((r) => ({ x: r.left - left, y: r.top - top, w: r.width, h: r.height }));
+}
 
 /** Whether the story has been told in this browser (`localStorage["viking.told"]`); showing its way in marks it so. */
 function storyTold(): boolean {

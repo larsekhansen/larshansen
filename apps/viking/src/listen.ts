@@ -33,7 +33,9 @@ const VOICE_ITEMS: readonly Item[] = [
   { id: "blips-troll", blips: "troll", words: { nb: "Trollet snakker: av knurringen (det har ingen egen replikk ennå)", en: "The troll talks: from its growl (it has no line of its own yet)" } },
   { id: "blips-plough", blips: "plough", words: { nb: "Brøytebilen snakker: av turtallet (den har ingen egen replikk ennå)", en: "The plough talks: from its rev (it has no line of its own yet)" } },
   { id: "blips-serpent", blips: "serpent", words: { nb: "Sjøormen snakker: av hvesingen (den har ingen egen replikk ennå)", en: "The serpent talks: from its hiss (it has no line of its own yet)" } },
-  { id: "interface", voices: [["press"], ["move"], ["move"], ["press"]], words: { nb: "Knappene: et trykk, to flytt mellom kortets knapper, et trykk", en: "The buttons: a press, two moves between a card's buttons, a press" } }
+  { id: "interface", voices: [["press"], ["move"], ["move"], ["press"]], words: { nb: "Knappene: et trykk, to flytt mellom kortets knapper, et trykk", en: "The buttons: a press, two moves between a card's buttons, a press" } },
+  // Order 109 (ADR 0091): a gift's sting, as its moment plays it once the music has fallen away.
+  { id: "gift", voices: [["gift"]], words: { nb: "En gave: skistaven, skjoldet eller fjæra (samme stikk for alle tre)", en: "A gift: the ski pole, the shield or the feather (the same sting for all three)" } }
 ];
 
 /** Each bed's short name, for "line 1's music over ...". */

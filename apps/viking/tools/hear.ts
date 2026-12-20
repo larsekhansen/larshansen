@@ -143,6 +143,7 @@ const VOICE_ROWS: Record<string, [Family, string, string]> = {
   neon: ["stings", "an invader turning on him (`step`; one a step)", "each turn"],
   unglam: ["stings", "an enemy stomped: its glamour breaks (`react`, with `stomp`)", "each stomp"],
   headliner: ["stings", "the troll or a boss wakes, Loki too (`react`)", "once a fight"],
+  gift: ["stings", "a gift's moment (order 109): the ski pole, the shield, the feather, gold or not, each once a browser (`alive/moments.ts`)", "four a game"],
   lifted: ["stings", "the card after a line's last rune: its glamour lifted (`card`)", "twice a game"],
   stab: ["stings", "Loki poses (`react`)", "each pose"],
   snap: ["stings", "the jaws come up, Loki's bite (`react`)", "each bite"],
@@ -718,7 +719,7 @@ export const TOUR = [
   // Back on the map: the stone in its slot, the next station open.
   "page stone", "page open",
   // Akershus, Rådhuset, Slottet, Holmenkollen, Akerselva.
-  "kit cannon", "kit bell 0", "kit bell 4", "page rattle", "page crumble", "kit stomp", "page throw", "page neon", "page pole", "kit dash",
+  "kit cannon", "kit bell 0", "kit bell 4", "page rattle", "page crumble", "kit stomp", "page throw", "page neon", "page pole", "page gift", "kit dash",
   // Nordmarka's troll, Stortinget, Game over.
   "page pit", "page headliner", "kit gate", "page growl", "page bossHit", "kit fanfare", "page lifeLost", "page sigh1", "page sigh2", "kit over",
   // Ekeberg's sheep, Gamle Oslo's plough, line 1 lifted, line 2 open.

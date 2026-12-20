@@ -6,6 +6,7 @@ import { bossPlate, drawBossPlate, lettered } from "../render/lettering";
 import { hushed } from "../game/score/heard";
 import type { Events, Play } from "../game/play";
 import { DOWN, FLAT_AT, HIM } from "./him";
+import { GIFT, GIFT_BUTTON, GIFT_WORDS, asked, drawGift, falling, given, mark, wordsOf, type Box, type Device, type GiftKind } from "./gifts";
 
 // The moments (order 83, ADR 0065): a life lost, and a boss met, staged by the page. Each is a hold of the page's loop (ADR 0061's: the
 // game is not stepped, presses wait), longer than a stomp's and drawn as it goes on its own clock, never the game's; the rules, every box,
@@ -22,6 +23,10 @@ import { DOWN, FLAT_AT, HIM } from "./him";
 // after, as before. After a lost life it wakes again with no plate and no hold. The encore's Loki has no plate: his band's intro and his
 // own line in the talk panel are his entrance, and nothing is held while the band plays (its notes go by the level's clock): the loop
 // refuses the hold there, and a moment just begun is dropped (`unheld`).
+//
+// A gift (order 109, ADR 0091, `alive/gifts.ts`): the ski pole, the shield, the raven's feather (gold or not), each once per browser: the
+// world held two and a half seconds, the sound fallen away and the gift's sting, the thing large over the darkened world, its plate with
+// how to use it in the device's words. A press ends it from half a second on, and the press is swallowed: it does not also jump or dash.
 
 /** A life lost: the steps held, the fewest before a press cuts it, the flash, the blow, the landing, the dark coming, the cut to the flag. */
 export const BEAT = { steps: 30, least: 8, flash: 3, impact: 5, land: 15, dark: 16, cut: 22 };
@@ -36,7 +41,7 @@ export const ENTRANCE = { steps: 60, least: 12, plate: 6, in: 10, sting: 18, out
 export const THROW = { back: 12, up: 10, helmetBack: 22, helmetUp: 20, helmetAt: 5, helmetLands: 21 };
 /** The Game over's dim, under its card, over him lying there. */
 export const OVER_DIM = 0.45;
-/** The actions a press of which cuts a moment short (the kit's, as the page's keys and pad give them). */
+/** The actions a press of which cuts a moment short (the kit's, as the page's keys and pad give them; a game pad's, read in a gift's). */
 const ACTIONS = ["left", "right", "jump", "up", "down", "dash", "enter"] as const;
 
 export type Beat = typeof BEAT;
@@ -67,7 +72,14 @@ export interface Entrance {
   age: number;
   id: string;
 }
-export type Moment = Fall | Entrance;
+/** A gift given (order 109): which, the device whose words its plate says, its age in held steps. */
+export interface Gift {
+  kind: "gift";
+  age: number;
+  gift: GiftKind;
+  device: Device;
+}
+export type Moment = Fall | Entrance | Gift;
 
 /** Where he is drawn in a life's beat, and which of his frames; his helmet where it flies; the dust of his landing (its age). */
 export interface Pose {
@@ -197,7 +209,7 @@ const fontOf = (px: number, bold: boolean) => `${bold ? 700 : 600} ${px}px ${FON
  * The moments of one page (feel's file holds it): what is going on, what was met in this visit, and what waits for the end of a beat
  * (the Game over card). `sting` plays the headliner's chord.
  */
-export function createMoments(sting: () => void) {
+export function createMoments(sting: () => void, chime: () => void = () => undefined) {
   let m: Moment | null = null;
   /** Steps to hold, given to the page once as the moment begins (`hold`). */
   let fresh = 0;
@@ -221,6 +233,15 @@ export function createMoments(sting: () => void) {
   /** The page's loop asks after each step: it holds the game, so the moments are staged (a stepped page asks nothing, and has none). */
   let looped = false;
   let lang: "nb" | "en" = "en";
+  /** The last thing he played with (feel's file is told every step): a gift's plate names its control. */
+  let device: Device = "key";
+  /** A gift's moment as it shows (order 109): which, its words, the steps it was held, the step it began to go; and its sting rung. */
+  let shown: { gift: GiftKind; words: { name: string; use: string }; held: number; gone: number | null } | null = null;
+  let rung = false;
+  /** The gift whose moment was staged in this scene (its bubble and the card's line need not say it again). */
+  let told: GiftKind | null = null;
+  /** The pad's button a gift lit, and whether the page had it hidden. */
+  let lit: { el: HTMLElement; hidden: boolean } | null = null;
 
   if (typeof window !== "undefined") {
     const poke = (e: Event) => void ((e as KeyboardEvent).repeat || (poked = true));
@@ -238,6 +259,13 @@ export function createMoments(sting: () => void) {
     if (was?.kind === "entrance") {
       if (!stung) sting();
       if (plate) plate.gone = now;
+    }
+    if (was?.kind === "gift") {
+      if (!rung) chime();
+      // The ski pole's goes at once: the finish card waits for it and comes up in its place (a plate fading under a card is two things).
+      if (shown) shown.gone = shown.gift === "pole" && then.length ? now - GIFT.out : now;
+      light(null);
+      veil(false);
     }
     const run = then;
     then = [];
@@ -258,6 +286,10 @@ export function createMoments(sting: () => void) {
       plate = null;
       lying = null;
       jump = false;
+      shown = null;
+      told = null;
+      light(null);
+      veil(false);
     },
     /** Before the rules' step: the bosses as they are, for a beat to draw (a copy of their few numbers, a step at a time). */
     before(p: Play, steps: number) {
@@ -304,6 +336,8 @@ export function createMoments(sting: () => void) {
     /** Steps to hold the game for the moment that has just begun (once; then nought). */
     hold(): number {
       looped = true;
+      // `?debug&gift=<kind>`: asked for on its own, at the loop's next step.
+      if (asked.kind && !m) (begin(asked.kind), (asked.kind = null));
       const n = fresh;
       fresh = 0;
       if (!n && !m && then.length) end();
@@ -313,7 +347,7 @@ export function createMoments(sting: () => void) {
      * One held step of the page's loop (`left` steps were left): the moment's own clock on; a key or a touch once its first steps are
      * over cuts it short. The steps left after this one (0: the game goes on).
      */
-    wait(left: number, input: { pressed(a: (typeof ACTIONS)[number]): boolean }): number {
+    wait(left: number, input: { pressed(a: (typeof ACTIONS)[number]): boolean; endStep?(): void; pollPad?(): void }): number {
       if (!m) return Math.max(0, left - 1);
       m.age++;
       if (m.kind === "entrance") {
@@ -321,10 +355,19 @@ export function createMoments(sting: () => void) {
         hushed(0.2);
         if (m.age >= ENTRANCE.sting && !stung) (stung = true), sting();
       }
-      const steps = m.kind === "fall" ? m.beat.steps : ENTRANCE.steps;
-      const least = m.kind === "fall" ? m.beat.least : ENTRANCE.least;
+      if (m.kind === "gift") {
+        if (shown) shown.held = m.age;
+        hushed(0.2);
+        if (m.age >= GIFT.sting && !rung) (rung = true), chime();
+        // A game pad's button cuts it short too (read here: the game, which reads it each step, is not stepped while it holds).
+        input.pollPad?.();
+      }
+      const steps = m.kind === "fall" ? m.beat.steps : m.kind === "gift" ? GIFT.steps : ENTRANCE.steps;
+      const least = m.kind === "fall" ? m.beat.least : m.kind === "gift" ? GIFT.least : ENTRANCE.least;
       const pressed = poked || ACTIONS.some((a) => input.pressed(a));
       if (m.age < steps && !(pressed && m.age >= least)) return steps - m.age;
+      // A gift's press does nothing else (order 109): it is not kept for his first step, as a beat's or an entrance's is.
+      if (m.kind === "gift" && pressed) input.endStep?.();
       end();
       return 0;
     },
@@ -352,7 +395,7 @@ export function createMoments(sting: () => void) {
      * (none in a beat, nor in a stop or the pause; on to the arena in an entrance).
      */
     held(shown: { x: number; y: number; facing: number }, elapsed: number, halt: boolean): number {
-      if (halt || !m) return 0;
+      if (halt || !m || m.kind === "gift") return 0;
       if (m.kind === "entrance") return elapsed;
       if (m.age >= m.beat.cut && !m.over) {
         if (!m.cut) (m.cut = true), (jump = true);
@@ -382,11 +425,43 @@ export function createMoments(sting: () => void) {
     },
     /** The words are kept back while a plate is up: the boss's own words come after it. */
     quiet(): boolean {
-      return m?.kind === "entrance" || (!!plate && plateAlpha() > 0);
+      return m?.kind === "entrance" || m?.kind === "gift" || (!!plate && plateAlpha() > 0) || giftAlpha() > 0;
+    },
+    /**
+     * A gift given (order 109): staged where the loop holds the game, the first time in this browser (`force`: `?debug&gift`, whatever
+     * was given before; then it is not remembered). True when it is staged. Nothing else may be going on.
+     */
+    gift(k: GiftKind, force = false): boolean {
+      if (m || (!force && (!looped || given(k)))) return false;
+      if (!force) mark(k);
+      begin(k);
+      return true;
+    },
+    /** The device whose words a gift's plate says: the last thing he played with (feel's file is told it every step). */
+    use(d: Device | undefined) {
+      if (d) device = d;
+    },
+    /** The gift whose moment was staged in this scene, if any. */
+    get told(): GiftKind | null {
+      return told;
+    },
+    /**
+     * A bubble that only says again what a gift's moment just said (order 109): the shield's, his words as it is given (their last line,
+     * how to raise it, is the plate's on some device); and his words at the mound while the feather falls to him, before its moment.
+     */
+    said(lines: readonly string[]): boolean {
+      const f = falling.kind;
+      falling.kind = null;
+      if (f && looped && !given(f)) return true;
+      if (told !== "shield") return false;
+      const words = GIFT_WORDS[lang].shield;
+      return [words.key, words.touch, words.pad].includes(lines[lines.length - 1]);
     },
     /** Over everything on the text canvas: the beat's dark, and the plate. `bar`: the bar's height, CSS pixels. */
-    draw(bar: number) {
+    draw(bar: number, pad: () => readonly Box[] = () => []) {
       const u = textCtx();
+      const g = giftAlpha();
+      if (shown && g > 0) drawGift(u, shown.gift, shown.words, bar, pad(), g, shown.held);
       const dark = m?.kind === "fall" ? darkness(m) : lying ? OVER_DIM : 0;
       if (dark > 0) {
         u.fillStyle = `rgba(5, 5, 12, ${dark.toFixed(3)})`;
@@ -403,6 +478,51 @@ export function createMoments(sting: () => void) {
       return plate;
     }
   };
+
+  /** A gift's moment begins: the hold, the sound falling away, the pad's button lit, what a screen reader is told. */
+  function begin(k: GiftKind) {
+    m = { kind: "gift", age: 0, gift: k, device };
+    fresh = GIFT.steps;
+    poked = false;
+    rung = false;
+    told = k;
+    shown = { gift: k, words: wordsOf(k, device, lang), held: 0, gone: null };
+    hushed(0.3);
+    if (device === "touch") light(GIFT_BUTTON[k]);
+    veil(true);
+    if (typeof document !== "undefined") {
+      const say = document.getElementById("announce");
+      if (say) say.textContent = `${shown.words.name}. ${shown.words.use}`;
+    }
+  }
+
+  /** How much of a gift's moment shows (0 to 1): coming over its first steps, all there, going after the hold (at once with reduced motion). */
+  function giftAlpha(): number {
+    if (!shown) return 0;
+    const coming = view.reduced ? 1 : Math.max(0, Math.min(1, shown.held / GIFT.veil));
+    if (shown.gone === null) return coming;
+    if (view.reduced) return 0;
+    return Math.max(0, coming * (1 - (now - shown.gone) / GIFT.out));
+  }
+
+  /** The touch pad's button a gift names, lit (shown, if the page had it hidden: the dash before the pole); or none. */
+  /** The page's own controls over the stage (the map's buttons, the help line) out of the way while a gift's moment shows (`.gifting`). */
+  function veil(on: boolean) {
+    if (typeof document !== "undefined") document.body.classList.toggle("gifting", on);
+  }
+
+  function light(button: string | null) {
+    if (lit) {
+      lit.el.classList.remove("named");
+      lit.el.hidden = lit.hidden;
+      lit = null;
+    }
+    const el = button && typeof document !== "undefined" ? document.querySelector<HTMLElement>(`#pad [data-action="${button}"]`) : null;
+    if (!el) return;
+    lit = { el, hidden: el.hidden };
+    el.hidden = false;
+    el.classList.add("named");
+  }
 
   /** How much of the plate shows: coming in a few steps into the entrance, all there, going after it. */
   function plateAlpha(): number {

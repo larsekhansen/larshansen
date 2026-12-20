@@ -49,7 +49,7 @@ import type { Sfx } from "@larshansen/pixelkit/sfx";
 import { makesEntry, wayOut } from "./game/wayout";
 import { drawSparks } from "@larshansen/pixelkit/sparks";
 import { timedPhase } from "@larshansen/pixelkit/timed";
-import { boardWidth, doorBoard, drawOverlay, fontPx, platedRect, sx, sy, textCtx, unit, wrapLines, type Board } from "@larshansen/pixelkit/text";
+import { boardWidth, doorBoard, drawOverlay, fontPx, platedRect, sx, sy, unit, wrapLines, type Board } from "@larshansen/pixelkit/text";
 import { footOf } from "@larshansen/pixelkit/tilemap";
 import type { Maze, MazeHost } from "@larshansen/maze/scene";
 import { strings } from "./game/i18n";
@@ -1247,7 +1247,7 @@ function react(ev: Events) {
   if (ev.lifeLost && !ev.over) say(t.lifeLost(p.lives));
   if (ev.life) say(t.lifeWon);
   if (ev.bench !== null) say(t.benchSat);
-  // The shield given (ADR 0024).
+  // The shield given (ADR 0024); its moment, feel's (order 109), says its own name and words to a screen reader over these.
   if (ev.gift) {
     state.gift = { since: state.steps };
     say(shieldWords().join(" "));
@@ -1284,7 +1284,7 @@ function react(ev: Events) {
     cardResult = { ms, newBest: r.newBest, gold: p.bracteateAt !== null || progress.bracteates.includes(p.def.id), found: p.found, total: p.skilling.length, clean: !p.hurt, pole, home, opened: !wasOpen && lineTwoOpen(progress) };
     state.flight = { from: { x: p.rune.x + 8, y: p.rune.y + 8 }, since: state.steps };
   }
-  feel?.react(p, ev, pole, abilities.gold, known);
+  feel?.react(p, ev, pole, abilities.gold, known, device);
 }
 
 function play() {
@@ -1365,7 +1365,8 @@ function stepOnce() {
   poked = false;
   if (state.flight && (flown === Math.max(FLIGHT_STEPS, scene.def.flourish ?? 0) || cut) && cardResult) {
     state.flight = null;
-    showCard(cardResult);
+    // The ski pole's moment first, where this rune gave it (order 109, feel's file).
+    feel?.toCard(cardResult, showCard) ?? showCard(cardResult);
   }
   if (cardGoes(state.card, state.steps - state.cardAt, view.reduced)) outToMap();
   feel?.step(scene.play, state.steps);
@@ -1845,12 +1846,8 @@ function inHand(p: Play) {
 /** The rune on its way from the level to its slot in the header, on the text canvas (`render/dusk.ts`, in feel's file). */
 function drawFlight() {
   const f = state.flight;
-  if (!f || !feelFile) return;
-  const slot = runeSlots[scene.def.rune]?.getBoundingClientRect();
-  const st = stage.getBoundingClientRect();
-  const from = { x: sx(f.from.x), y: sy(f.from.y) };
-  const to = slot ? { x: slot.left + slot.width / 2 - st.left, y: slot.top + slot.height / 2 - st.top } : from;
-  feelFile.runeFlight(textCtx(), Math.min(1, (state.steps - f.since) / FLIGHT_STEPS), from, to, scene.def.rune, unit());
+  // Where it goes, worked out in feel's file (order 109, for the first script's room: the same places).
+  if (f) feelFile?.flightTo(f.from, Math.min(1, (state.steps - f.since) / FLIGHT_STEPS), runeSlots[scene.def.rune], stage, scene.def.rune);
 }
 
 /**
