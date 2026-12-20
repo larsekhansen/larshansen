@@ -33,7 +33,7 @@ interface Session {
   paid: Map<string, number[]>;
 }
 
-const params = () => new URLSearchParams(location.search);
+const params = () => new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 const get = () => {
   try {
     return localStorage.getItem(BACK_KEY);
@@ -83,7 +83,8 @@ function pretend(p: Play, q: string): string | null {
 }
 
 export function createBack() {
-  const debug = params().has("debug");
+  // No page (a test of feel's file) keeps nothing either.
+  const debug = typeof location === "undefined" || params().has("debug");
   /** The play kept from, as he plays it; null on the map, after a run ended, and on a `?debug` page. */
   let cur: Play | null = null;
   /** The page has opened no scene yet: only its first may come back (or the level it goes on to from the map, `wanted`). */
@@ -111,7 +112,7 @@ export function createBack() {
     }
   };
   // Kept as the page goes: out of sight (a phone's home button, another app, a call), or closed.
-  if (typeof document !== "undefined") {
+  if (!debug && typeof document !== "undefined" && typeof document.addEventListener === "function") {
     document.addEventListener("visibilitychange", () => document.hidden && write());
     addEventListener("pagehide", write);
   }

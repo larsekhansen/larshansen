@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { PLAYER, STEP_MS, TILE } from "@larshansen/pixelkit/config";
 import { LANGKAIA } from "../levels/langkaia";
@@ -225,8 +225,14 @@ describe("best times stay honest", () => {
 });
 
 describe("the page's half (alive/back.ts)", () => {
+  // Every file of the suite runs in one process: the page's globals stubbed here are taken away after each test.
+  const g = globalThis as Record<string, unknown>;
+  const had = { location: g.location, localStorage: g.localStorage };
+  afterEach(() => {
+    for (const [k, v] of Object.entries(had)) if (v === undefined) delete g[k];
+    else g[k] = v;
+  });
   const page = (search: string, store: Record<string, string> | "refused") => {
-    const g = globalThis as Record<string, unknown>;
     g.location = { search, hash: "" };
     g.localStorage =
       store === "refused"
