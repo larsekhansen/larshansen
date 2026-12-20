@@ -29,6 +29,18 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A module only a lazy file imports can still land in the first script** (order 111): `game/back.ts`, imported by feel's file
+  alone, went into the entry chunk (58,462 to 59,914 bytes) until it was named to feel's chunk in `vite.config.ts`'s rule. Name every
+  new module under `src/game/` that a lazy file brings, and measure after each build.
+- **Each name a lazy file takes from the first script costs it bytes, and the measure is noisy** (order 111): four of `play.ts`'s
+  constants written out in the lazy file (held alike by a test) saved about 30 bytes; a build that changed nothing in the first script's
+  code moved it 11 bytes, from the renamed exports. Judge a move by a run of builds, not one digit.
+- **A debug word may be taken** (order 111): `&clock=` was the snappy body's `clock` rule's switch (`&clock=0`, `debug.ts`'s `ON`); the
+  kept run's clock is `&time=`. Read `VIKING_OPTIONS` in `tools/links.ts` before naming one.
+- **A scene changed from inside `openScene` is changed back by `start()`** (order 111): it writes the first scene's hash with
+  `history.replaceState` after `openScene` returns. Going on from the game's own address to a kept level sets the hash in a timeout,
+  after `start()`, and not while the way in's story is up (it stays over whatever opens next).
+
 - **The build's own code cannot import the kit by its name** (order 110): Vite bundles its config's own imports, but leaves a workspace
   package's (`@larshansen/pixelkit/...`) to Node, which reads no TypeScript (`ERR_UNKNOWN_FILE_EXTENSION`). Code a Vite plugin runs
   imports the kit by path (`apps/viking/src/home/icon.ts`).

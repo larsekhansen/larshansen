@@ -25,7 +25,7 @@ The scale, for every aspect: 0 absent, 1 rudimentary, 2 functional, 3 solid, 4 e
 ## The scores
 
 Scored at commit `3bc0ec5` (origin/main on 11 December, order 76 live; order 77, the bosses' own motion,
-was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3). After order 87, P1 2.5 to 3. After order 88, V2 2.5 to 3 (V1 held at 3.5). After order 89, P3 2.5 to 3 (P1 held at 3). After order 90, T1 2.5 to 3 (P2 held at 3.5). After order 91, I1 3 to 3.5 (V1 held at 3.5). After order 92, P2 3.5 to 4. After order 93, A3 held at 2.5 (the mix at a handheld level by the model; 3 once heard). After order 94, V6 3 to 3.5 and P5 3 to 3.5. After order 95, V4 held at 3 (the bosses' arenas wider than an upright view). After order 96, V5 held at 3.5 (the upright sky filled, not deepened). After order 97, P1 3 to 3.5. After order 98, T1, P3 and P1 held (room in the first script, the raft, loose ends). After order 99, P4 3 to 3.5 (V6 held at 3.5; the bosses' blows and ends, his hurt area). After order 100, S2 held at 3 (each level's shape written down; the waits measured, no cut kept). After order 101, S2 3 to 3.5 (rides cut as pure shifts at four levels). After order 102, V1 3.5 to 4 (every short label in the game's letters; I1 held at 3.5). After order 103, V5 3.5 to 4 (a layer of each place's own things between the mid-ground and the lane; the speeds counted and held). After order 104, V2 3 to 3.5 (the ground under the lane carries its material down; no wall repeats a face side by side). After order 105, V2 3.5 to 4 (value steps where a hue cannot turn; Ekeberg's woods; Korketrekkeren's snow). After order 106, S3 3 to 3.5 (help a player chooses: five hearts, a Game over that goes on from the flag, offered on its card). After order 107, A2 3 to 3.5 (his voice: effort, grunt, a lower grunt, a sigh; talk blips; the interface's click and tick). After order 108, S5 3 to 3.5 (the story in the game's own hand; and a first visit, measured, opens in Langkaia with control in about a second, no text before play). After order 109, the sub-aspect S4.7 3 to 4 (the gifts each staged as a moment; S4 held at 3). After order 110, T2 3 to 3.5 (installable, full screen, the game's own icon; offline after one visit; T1 and T3 held at 3).
+was built but not merged and is not counted). Moved since, on evidence, each with its reason in [`state.md`](state.md): after order 78, A3 1.5 to 2, P2 3 to 3.5, P5, P6 and I2 2.5 to 3, T4 3 to 3.5, and the sub-aspect X1.8 1 to 3. After order 79, A1 1 to 2.5 and A2 2.5 to 3. After order 80, A1 2.5 to 3 and A3 2 to 2.5. After order 81, V5 2.5 to 3. After order 82, V1 3 to 3.5 and V3 2.5 to 3. After order 83, V6 and P4 2.5 to 3, P6 3 to 3.5. After order 84, V4 2.5 to 3 (P6 held at 3.5). After order 85, I1 2.5 to 3 and I2 3 to 3.5. After order 86, V5 3 to 3.5 (V3 held at 3). After order 87, P1 2.5 to 3. After order 88, V2 2.5 to 3 (V1 held at 3.5). After order 89, P3 2.5 to 3 (P1 held at 3). After order 90, T1 2.5 to 3 (P2 held at 3.5). After order 91, I1 3 to 3.5 (V1 held at 3.5). After order 92, P2 3.5 to 4. After order 93, A3 held at 2.5 (the mix at a handheld level by the model; 3 once heard). After order 94, V6 3 to 3.5 and P5 3 to 3.5. After order 95, V4 held at 3 (the bosses' arenas wider than an upright view). After order 96, V5 held at 3.5 (the upright sky filled, not deepened). After order 97, P1 3 to 3.5. After order 98, T1, P3 and P1 held (room in the first script, the raft, loose ends). After order 99, P4 3 to 3.5 (V6 held at 3.5; the bosses' blows and ends, his hurt area). After order 100, S2 held at 3 (each level's shape written down; the waits measured, no cut kept). After order 101, S2 3 to 3.5 (rides cut as pure shifts at four levels). After order 102, V1 3.5 to 4 (every short label in the game's letters; I1 held at 3.5). After order 103, V5 3.5 to 4 (a layer of each place's own things between the mid-ground and the lane; the speeds counted and held). After order 104, V2 3 to 3.5 (the ground under the lane carries its material down; no wall repeats a face side by side). After order 105, V2 3.5 to 4 (value steps where a hue cannot turn; Ekeberg's woods; Korketrekkeren's snow). After order 106, S3 3 to 3.5 (help a player chooses: five hearts, a Game over that goes on from the flag, offered on its card). After order 107, A2 3 to 3.5 (his voice: effort, grunt, a lower grunt, a sigh; talk blips; the interface's click and tick). After order 108, S5 3 to 3.5 (the story in the game's own hand; and a first visit, measured, opens in Langkaia with control in about a second, no text before play). After order 109, the sub-aspect S4.7 3 to 4 (the gifts each staged as a moment; S4 held at 3). After order 110, T2 3 to 3.5 (installable, full screen, the game's own icon; offline after one visit; T1 and T3 held at 3). After order 111, T3 3 to 3.5 (a level in play kept through a killed tab or a closed page, back at the last flag or bench within the hour; G82, a reset, stands).
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
@@ -41,22 +41,22 @@ was built but not merged and is not counted). Moved since, on evidence, each wit
 | 10 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
 | 11 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
 | 12 | S4 Pacing, novelty & volume | 2 | 4 | 3 | low | 2 |
-| 13 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 14 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 15 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 16 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 17 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 18 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 19 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 20 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 21 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 22 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 23 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 24 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 25 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
-| 26 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
-| 27 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
-| 28 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 13 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 14 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 15 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 16 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 17 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 18 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 19 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 20 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 21 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 22 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 23 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 24 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
+| 25 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 26 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 27 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 28 | T3 Save, session & continuity | 2 | 4 | 3.5 | high | 1 |
 | 29 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
 | 30 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 31 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |

@@ -1031,6 +1031,40 @@ Android: open it in Chrome, the menu, "Install app"
    (cut short on most phones)?
 4. Offline on the T-bane: does it open, and play?
 
+## Where you were (111)
+
+When the phone kills the game in the middle of a
+level (a call, a photo, a while in another app) or
+you close it, the next time you open it within an
+hour you are back at the last flag or bench you
+reached, with the hearts, lives and time you had
+there and the skilling you took, under the pause
+card, which says where you are. Resume goes on;
+Start again is the level's start. A reload never
+gives back a heart or a life, and the time away is
+not counted: the end card says so after the time.
+On your phone, from the home screen:
+- play a level to its second flag, lose a heart;
+- swipe the app away (or turn the phone off a while);
+- open it again: the level, at the second flag,
+  two hearts, the clock where it stopped, paused;
+- Resume, and finish it: the card's last words
+  after the time.
+Then the same in a browser tab, closing the tab and
+opening the address again. To see it here without
+playing:
+https://larshansen.dev/viking/?debug&cleared=all&back=2&hearts=2&time=45&steps=40#akerselva
+(the second flag, two hearts, 0:45);
+https://larshansen.dev/viking/?debug&cleared=all&back=bench&hits=1&time=95&steps=40#nordmarka
+(the troll's bench, the troll with one hit);
+https://larshansen.dev/viking/?debug&cleared=all&back=2&go&card&steps=40#langkaia
+(the end card of a run that came back).
+1. Under the pause card when you come back: right,
+   or should it go on at once?
+2. An hour: long enough, too long?
+3. Should Start again after coming back give three
+   lives, as a reload used to?
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

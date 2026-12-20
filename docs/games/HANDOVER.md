@@ -3105,6 +3105,43 @@ Order 110 (`orders/110-home-screen.md`; ADR 0092, amending 0002; the aspect map'
   Safari on a Mac. The dev server (`bun run dev:viking`) writes none of the files: the icons and the worker exist only in a build.
   Nothing has been tried on a phone.
 
+## Order 111: where you were
+
+Order 111 (`orders/111-where-you-were.md`; ADR 0093, amending 0012; the aspect map's G81, issue #397).
+
+- **Where it lives.** `apps/viking/src/game/back.ts` (pure: `Kept`, the stored shape; `keepRun`, what to keep of a play now, null when
+  nothing is; `readRun`, whether a stored run may come back on a new play of a level; `resumeRun`, putting it back; `fallsOut`, where a
+  fall in the air would end with nothing pressed; `shapeOf`, a hash of a level's map and enemies; `BACK_MS`, the hour; `OWN`, three of
+  `play.ts`'s numbers written out for the first script's room), named to feel's chunk in `vite.config.ts`. The page's half is
+  `apps/viking/src/alive/back.ts` (`createBack`: `open`, `react`, `again`, `card`; the words, `BACK_WORDS`; `keptLevel`), made in
+  `createFeel` (`render/feel.ts`: `back`, and calls in `reset`, `react` and `card`). The first script has one call, `feel?.back(play,
+  pause, session)`, in `openScene` right after `newPlay`. Tests: `game/back.test.ts`.
+- **Where the run is kept.** `localStorage["viking.run"]`, beside `viking.progress`, a few hundred bytes of JSON with `v: 1`. The
+  progress is untouched (its key, its version 2, its reading).
+- **When it is written.** On any event that changes what a reload would give (a flag, a bench, a heart, a life, a skilling, a stomp, the
+  bracteate, the shield, a troll's or a boss's turn: `react`), when a run goes on after a Game over (`again`, from `feel.reset`), and as
+  the page goes (`visibilitychange` to hidden, `pagehide`). Each write is `keepRun` of the play then; null removes the key. Never on a
+  `?debug` page, nor where there is no page (a test that makes feel's file: no `location`, or a `document` without listeners).
+- **When it is read.** Once a page: the page's first scene (`open`'s `first`), if it is a level, reads it with `readRun` and, if it may
+  come back, `resumeRun`s it on the new play before anything else sees the play (so the camera, `shown`, the bar and the doors are made
+  from it); a run at a flag or bench then puts the pause card up (`pause(true)` in a microtask: after `start()` has finished) and puts
+  the line in front of the card's own. The game's own address (no hash, not `?from=`), opening the map with the story told, goes on to
+  the kept level by setting the hash (`wanted`); its `open` reads it then.
+- **When it is dropped.** Any scene opened that is not the run coming back (the map, another level, the same level again: Start again),
+  the rune, the encore's end, a Game over (`react`).
+- **How a level change drops it.** `shapeOf(def)` (FNV-1a of `def.map` and `def.enemies` as JSON) is stored and compared; the flag or
+  bench it names must be one of the level's (`x`, `bottom`), and the flags, skilling and enemies strings must have the level's lengths.
+  A changed body (the map's Feel) drops it too: its time would be kept under the other body's key.
+- **What it costs, and why** (ADR 0093's table): hearts and lives as they were; in the air what landing would give (`fallsOut` steps a
+  copy of his body alone, with the level's ground then, up to 300 steps: water, a pit, or a hazard once he no longer blinks, costs the
+  heart); the clock to the step, waiting for his first move; before the first flag only what Start again keeps.
+- **How to picture one.** `?debug&cleared=all&back=2&steps=40#langkaia` (the second flag; `&back=bench` the last bench, a boss's;
+  `&time=<s>` its clock, `&hits=<n>` its boss's, `&hearts=`, `&lives=`); `&go` as after Resume; `&go&card` the end card with its line. A real
+  load, storage and all: `~/.cache/claude-scratch-larshansen/o111/tools/real.ts` (headless Firefox over Marionette: a kept run seeded,
+  the page loaded at the level's address and the game's own, what it opened read from the page, a `pagehide` fired and what it wrote).
+- **`?debug&hearts=`** moved from `openScene` into `alive/back.ts`'s `open` (the first script's room): it still applies to every scene
+  opened, before a pretended run reads the hearts.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
