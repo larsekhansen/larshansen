@@ -213,6 +213,73 @@ export function drawBossPlate(g: CanvasRenderingContext2D, words: { name: string
   g.setTransform(d, 0, 0, d, 0, 0);
 }
 
+/**
+ * `text` broken into rows at its spaces, each no wider than `room` by `measure` (a word wider than the room stands on its own row), as
+ * few rows as that takes and as even as they can be: no word left alone at the end.
+ */
+export function rowsOf(text: string, room: number, measure: (t: string) => number): string[] {
+  const greedy = (r: number) => {
+    const rows: string[] = [];
+    for (const word of text.split(" ")) {
+      const last = rows.length ? `${rows[rows.length - 1]} ${word}` : "";
+      if (last && measure(last) <= r) rows[rows.length - 1] = last;
+      else rows.push(word);
+    }
+    return rows;
+  };
+  const rows = greedy(room);
+  if (rows.length < 2) return rows;
+  // The narrowest room that takes no more rows (found by halves: fewer rows never come of less room).
+  let lo = Math.max(...text.split(" ").map(measure));
+  let hi = Math.max(...rows.map(measure));
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (greedy(mid).length > rows.length) lo = mid + 1;
+    else hi = mid;
+  }
+  return greedy(hi);
+}
+
+/**
+ * A gift's plate (order 109, ADR 0091), as a boss's: the night plate, its name large in the cream (smaller until it fits `roomCss`), a
+ * rule, and how to use it in the use role's cyan (the hints' colour) on as many rows as it needs. Device pixels (`wd`, `hd`) and CSS.
+ */
+export function giftPlate(name: string, use: string, roomCss: number, font: number, dpr: number) {
+  const key = `${name}|${use}|${Math.floor(roomCss * dpr)}|${font}|${dpr}`;
+  const hit = giftPlates.get(key);
+  if (hit) return hit;
+  const b = giftPlateOf(name, use, roomCss, font, dpr);
+  if (giftPlates.size > 50) giftPlates.clear();
+  giftPlates.set(key, b);
+  return b;
+}
+const giftPlates = new Map<string, ReturnType<typeof giftPlateOf>>();
+function giftPlateOf(name: string, use: string, roomCss: number, font: number, dpr: number) {
+  const c = cellOf(font, dpr);
+  let nc = nameCellOf(font, dpr);
+  const room = Math.floor(roomCss * dpr);
+  const side = (n: number) => 2 * (c + 2 * n);
+  while (nc > c && width(name) * nc + side(nc) > room) nc--;
+  const lines = rowsOf(use, room - side(nc), (t) => width(t) * c);
+  const wd = Math.min(room, Math.max(width(name) * nc, ...lines.map((l) => width(l) * c)) + side(nc));
+  // Edge, the name's box, a row for the rule, each line's box, a row, the edge.
+  const hd = c + ROWS * nc + c + ROWS * c * lines.length + c + c;
+  return { c, nc, lines, wd, hd, w: wd / dpr, h: hd / dpr };
+}
+
+/** A gift's plate drawn with its top left at (x, y), CSS pixels (`giftPlate`). */
+export function drawGiftPlate(g: CanvasRenderingContext2D, name: string, b: ReturnType<typeof giftPlate>, x: number, y: number) {
+  const s = stamp(`g|${b.c}|${b.nc}|${b.wd}|${name}|${b.lines.join("|")}`, b.wd, b.hd, (q) => {
+    plate(q, 0, 0, b.wd, b.hd, b.c, COLOURS.plate, COLOURS.plateEdge, COLOURS.plateLit);
+    paint(q, name, Math.round((b.wd - width(name) * b.nc) / 2), b.c, b.nc, COLOURS.title);
+    const rule = Math.floor(Math.min(b.wd - 4 * b.c, width(name) * b.nc) / b.c) * b.c;
+    q.fillStyle = COLOURS.sub;
+    q.fillRect(Math.round((b.wd - rule) / 2), b.c + ROWS * b.nc, rule, Math.max(1, Math.round(b.c / 2)));
+    b.lines.forEach((l, i) => paint(q, l, Math.round((b.wd - width(l) * b.c) / 2), b.c + ROWS * b.nc + b.c + i * ROWS * b.c, b.c, ROLES.use));
+  });
+  blit(g, s, x, y);
+}
+
 /** The talk panel's words at this screen: the cell, a line's pitch, and a line's width, CSS pixels (`render/talk.ts`). */
 export const talkType = (font: number) => {
   const c = cellOf(font, view.dpr);

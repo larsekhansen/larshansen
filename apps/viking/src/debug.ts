@@ -329,6 +329,9 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
     });
   if (params.has("strip")) return strip(params, help).catch((e) => (help.textContent = `strip: ${e}`));
   if (params.has("film")) return film(params, help).catch((e) => ((help.textContent = `film: ${e}`), (help.hidden = false)));
+  // `?debug&gift=pole|shield|feather|gold` (order 109) on a running page: that gift's moment on its own, now, whatever was given before
+  // (and not remembered as given). With `steps` and `film`, at the film's first step (`film`).
+  if (params.has("gift") && !params.has("steps")) void askGift(params.get("gift")).then((k) => staged.push(`gift:${k}`));
   if (params.has("layers")) return layers(params, help);
   // `?debug&live=<frames>` (order 37): after the stepped start, that many frames as the page draws them when it runs, a sixtieth
   // of a second each (the camera easing, as a stepped page's does not: it snaps), so what shows only from frame to frame can be
@@ -652,6 +655,10 @@ function layers(params: URLSearchParams, help: HTMLElement) {
  */
 async function film(params: URLSearchParams, help: HTMLElement) {
   const g = (window as unknown as { __game: Game }).__game;
+  // A gift's moment on its own (order 109): staged by the loop's first step.
+  if (params.has("gift")) staged.push(`gift:${await askGift(params.get("gift"))}`);
+  // The film steps without a pause, so what a gift's moment draws is fetched first, as a page at the prow has it.
+  else if ((g.play as { gift?: unknown } | null)?.gift) await import("./alive/gifts").then((m) => m.ready("shield"));
   const keys = parseKeys(params.get("keys") ?? "");
   let k = Math.max(0, Number(params.get("steps")) || 0);
   const max = Number(params.get("max") ?? 6000);
@@ -690,6 +697,15 @@ async function film(params: URLSearchParams, help: HTMLElement) {
   }
   staged.push(`film:${frames}`);
   void help;
+}
+
+/** A gift's moment asked for (order 109, `alive/gifts.ts`), once what its drawing needs is here: staged at the loop's next step. */
+async function askGift(name: string | null) {
+  const m = await import("./alive/gifts");
+  const k = m.KINDS.find((x) => x === name) ?? "shield";
+  await m.ready(k);
+  m.asked.kind = k;
+  return k;
 }
 
 async function reach(params: URLSearchParams, g: Game, heard: string[] = []) {

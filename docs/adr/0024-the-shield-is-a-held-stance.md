@@ -79,3 +79,9 @@ knight swallows a jump. The risk 0032 named (a jump pressed by mistake mid-stanc
 shield still holds as long as he asks for nothing else, and the classic body keeps 0032's rule. The fields are the kit's `Feel.leave` and
 `Feel.swing` (`packages/pixelkit/src/snappy.ts`), read by `apps/viking/src/game/shield.ts`. Two of the snappy body's run files changed,
 where the scripted player jumps out of a raised shield (`apps/viking/tools/review/o92/after.md`); every run still clears.
+
+## Amended by 0091 (order 109)
+
+The shield is given with a moment of its own at the prow (the game held, its name and how to raise it on a plate, once per browser);
+his bubble that said the same words is not shown after it. The screen reader's line as it is given stands.
+

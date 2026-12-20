@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 109: the gifts
+
+Order 109, the gifts (`orders/109-the-gifts.md`; branch `gifts`; built on 20 December, reviewed and merged the same day, PR #390;
+ADR 0091): the aspect map's G101, an ability gained was a line of text. The three things that change his hands are now each a moment
+on order 83's machinery: the ski pole at Holmenkollen's end (before the card, which no longer says it), the shield at Bygdøy's prow
+(his bubble that said the same is not shown), the raven's feather outside the mound (gold where the bracteate made it gold). Each holds
+the game 150 steps, dips the music and the bed, sounds one sting of the theme's notes (the same for all, to be learned as "you got
+something"), veils the world and draws the thing large from its own figure in its light, with its name and how to use it in the words
+of the keys, the touch pad or a game pad on a plate in the game's letters; on touch the button it names is lit. Any press from half a
+second passes it and does nothing else. Once per browser. No level needed a new safe place to try it. Run files, ghosts, the walk, the
+front page and every minute of play unchanged; the first script 37 bytes smaller (the rune flight's places moved to feel's file).
+S4.7 moved 3 to 4.
+
+What it left: for Lars, whether each feels like an event or a pause, 2.5 s, the sting nobody has heard, the pole read large, and once
+per browser (#392); for nobody, a game pad cannot cut a boss's entrance short, the touch help note after the shield says the plate's
+words again, the desktop's small moment, the thin pole on its side (#391).
+
 ## Order 108: the way in
 
 Order 108, the way in (`orders/108-the-way-in.md`; branch `way-in`; built on 20 December, reviewed and merged the same day, PR #387;

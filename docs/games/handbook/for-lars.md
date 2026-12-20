@@ -963,6 +963,40 @@ https://larshansen.dev/viking/?debug&untold&beat=5&steps=0#kart
 4. Should the story come first, before Langkaia, on
    a first visit? (It does not now; say if it should.)
 
+## The gifts (109)
+
+The three things that change your hands are now each
+a moment: the ski pole at Holmenkollen's end (after
+the rune, before the card), the shield at Bygdøy's
+prow, and the raven's feather outside the mound (gold
+if the bracteate made it gold). The game holds for
+two and a half seconds, the music dips, a short sting
+of the theme's notes rises (the same for all three),
+the world dims, and the thing is drawn large in its
+own light with its name and how to use it, in the
+game's letters, in the words of what you play with:
+keys, the phone's buttons (the one it names is lit),
+or a game pad. Any press passes it after half a
+second, and does nothing else. Once each per browser.
+Sound on; each one on its own (a tap passes it):
+https://larshansen.dev/viking/?debug&told&gift=pole&level=holmenkollen&x=3700&y=356#holmenkollen
+https://larshansen.dev/viking/?debug&told&gift=shield&level=bygdoy&x=3150&y=224#bygdoy
+https://larshansen.dev/viking/?debug&told&gift=feather#kart
+https://larshansen.dev/viking/?debug&told&gift=gold#kart
+The real one, the shield (walk right into the prow):
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=3100&y=224#bygdoy
+The sting on its own: the listening page, "A gift".
+https://larshansen.dev/viking/?debug&told&listen#kart
+1. Does a gift feel like a peak now, or like a
+   pause in the way?
+2. Two and a half seconds: too long, too short?
+3. The sting: right, or should each gift have its
+   own?
+4. The ski pole is the game's own small figure,
+   drawn large: does it read as a ski pole?
+5. Once per browser: or once per game (it would
+   show again after "Start over")?
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

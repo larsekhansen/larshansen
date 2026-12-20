@@ -920,6 +920,21 @@ body:has(.story) .pad {
   border-style: dashed;
 }
 
+/* A gift's moment (order 109, ADR 0091, `alive/gifts.ts`): the map's buttons and the help line out of its way while it shows. */
+body.gifting .feel,
+body.gifting .help {
+  visibility: hidden;
+}
+/* The pad's button a gift's moment names: lit while its plate is up, in the board's cream (the pad is furniture, ADR 0039: none of
+   the roles' colours), whole, whatever it had to do before. */
+.pad .named,
+.pad .named.dim {
+  opacity: 1;
+  border-style: solid;
+  border-color: #fffcf6;
+  box-shadow: 0 0 0 var(--px) #fffcf6, 0 0 calc(6 * var(--px)) rgba(255, 252, 246, 0.55);
+}
+
 /* The help line on a touch screen is a note of what just changed, placed by the page clear of him. */
 body.touch .help {
   top: 0;
