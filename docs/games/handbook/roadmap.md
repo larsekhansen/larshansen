@@ -17,7 +17,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 110 is chosen from the aspect map's ranking after order 109 (`../aspects/README.md`) and the open backlog.
+**Order 110, on the home screen** (`../orders/110-home-screen.md`; G80, G54, issue #393; ADR 0092), built on branch `home-screen`, waiting
+for the lead's review: the game's own icon (his head and shoulders from his own pixels; the Astro logo gone), a manifest (installable,
+full screen) and a service worker scoped to `/viking/` (the whole game kept after one visit, the page from the network first, a way back
+in `apps/viking/src/home/away.ts`). Before and after: `apps/viking/tools/review/o110/`.
 
 ## Next
 

@@ -3060,6 +3060,51 @@ Order 109 (`orders/109-the-gifts.md`; ADR 0091, amending 0065 and 0024; the aspe
 - **What is not done.** A boss's entrance (order 83) is still not cut short by a game pad's button. While a gift shows, the map's
   buttons and the help line are hidden (`body.gifting` in `styles.css`), the pad not: a new control over the stage may want the same.
 
+## Order 110: on the home screen
+
+Order 110 (`orders/110-home-screen.md`; ADR 0092, amending 0002; the aspect map's G80 and G54, issue #393).
+
+- **Where it lives.** `apps/viking/src/home/`: `icon.ts` (the icon's pixels: `CANDIDATES`, `CHOSEN` = his head and shoulders, the top
+  ten rows of the kit's `HIM.stand`, taken from the frame's own runs; `ICONS`, the sizes; `iconPixels`, `svgOf`), `png.ts` (a PNG writer,
+  zlib, no canvas), `worker.ts` (the service worker: `keeper` and the way back, `away`), `away.ts` (the way back's switch, `AWAY`),
+  `plugin.ts` (the Vite plugin `homeScreen`, in `vite.config.ts`), `home.test.ts`. The page's half is `src/keep.ts` (its own chunk,
+  `keep`), asked for by `keepLater` in `render/light.ts`. `index.html` links `/viking/icon.svg`, the touch icon and the manifest.
+- **How a build makes them.** `homeScreen` runs after Vite's own plugins (`generateBundle`): it writes `icon.svg`, `icon-180.png`,
+  `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` and `manifest.json` into `dist`, then `sw.js`: `worker.ts` without its types
+  (esbuild) and a call, `keeper(self, {build, scope, first, files})`, where `files` is every file of this build ("" for the page) and
+  `build` a hash of them all, so a new build is a new worker. Nothing of it is committed (ADR 0002 amended); `apps/viking/public/` is
+  gone. The icon's figure is imported by path (`../../../../packages/pixelkit/src/him`), not by the package's name: Vite bundles its
+  config's own imports but leaves a package's to Node, which reads no TypeScript.
+- **How the worker decides.** In `/viking/` only, GET only: a navigation to `/viking/` or `/viking/index.html` (any query) from the
+  network, revalidated (`cache: no-cache`), the kept page only when the fetch fails; `assets/*` from the kept copy, else the network;
+  anything else in scope (icons, manifest) from the network, else the kept copy. Installed, it fetches every file of its list one at a
+  time into `vikingfjorden-<build>` and refuses (keeps nothing) if the page is another build's or a file comes back as HTML (nginx's
+  `try_files` answers a missing file with the front page, 200). It waits until the old worker's pages are closed (no `skipWaiting`),
+  then deletes every other `vikingfjorden-` cache. The page asks for it after its first frame, when idle (`keepLater`): never on a
+  `?debug` page without `&sw`.
+- **How long a deploy takes.** To an online player: the next load (the page is never kept at Cloudflare's edge and the worker revalidates
+  it). The worker itself (`sw.js`, a `.js` file): Cloudflare keeps it at its edge (nginx sends no cache lines; two hours by Cloudflare's
+  default), then the browser takes it at its next check (a visit), and it takes over when the old worker's pages are closed. Meanwhile
+  offline plays the previous build, whole.
+- **How to take it away (the way back).** Set `AWAY = true` in `apps/viking/src/home/away.ts` and push to main. The build then writes
+  `sw.js` as a worker that is taken at once (`skipWaiting`), deletes every `vikingfjorden-` cache, unregisters itself and answers no
+  request; and the page (never kept at the edge) unregisters the worker and deletes the caches itself at its next load, on every page,
+  `?debug` too. A player online sees nothing change; offline the game no longer opens (the browser's own page), as before order 110.
+  Leave `AWAY = true` deployed for a few weeks (a phone that does not visit keeps its worker until it does). To try it without changing
+  the line: build with `VITE_KEEP=away`. Tested: `home.test.ts` (the way back's worker and the page's half; its tests also pass with
+  `AWAY = true`, two skipped), and in headless Firefox (`o110/after.md`, "The way back").
+- **How to test offline.** Not with `tools/shots.ts`: Firefox's `--screenshot` loads a page in a windowless browser where any
+  navigation a service worker controls hangs (a worker of two lines too, `o110/after.md`). Order 110 drove one headless Firefox session
+  over Marionette instead (`~/.cache/claude-scratch-larshansen/o110/bin/mn.ts`, no geckodriver needed: Marionette's own JSON over TCP):
+  it serves the builds itself on 5186, opens `?debug&sw&quality=4&steps=60&live=2#kart` (a stepped page draws by `still()`, which never
+  asks for the worker; `&quality=4&live=2` runs two frames through the loop once light's file is in), reads the registrations and caches
+  in the page, stops its server, loads the map and two levels again, then serves the way back's build and checks that both are gone. In a
+  desktop browser: open the page, wait a few seconds, then the developer tools' Application (Chrome) or `about:serviceworkers`
+  (Firefox), and offline.
+- **What is not done.** No iOS start-up images (an iPhone shows the dark while the page loads). The tab's SVG has no PNG twin for
+  Safari on a Mac. The dev server (`bun run dev:viking`) writes none of the files: the icons and the worker exist only in a build.
+  Nothing has been tried on a phone.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
