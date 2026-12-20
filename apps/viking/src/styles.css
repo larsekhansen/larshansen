@@ -925,14 +925,14 @@ body.gifting .feel,
 body.gifting .help {
   visibility: hidden;
 }
-/* The pad's button a gift's moment names: lit while its plate is up, in the use role's cyan, the colour the plate's words are in;
-   whole, whatever it had to do before. */
+/* The pad's button a gift's moment names: lit while its plate is up, in the board's cream (the pad is furniture, ADR 0039: none of
+   the roles' colours), whole, whatever it had to do before. */
 .pad .named,
 .pad .named.dim {
   opacity: 1;
   border-style: solid;
-  border-color: #1ad9ff;
-  box-shadow: 0 0 0 var(--px) #1ad9ff, 0 0 calc(6 * var(--px)) rgba(26, 217, 255, 0.55);
+  border-color: #fffcf6;
+  box-shadow: 0 0 0 var(--px) #fffcf6, 0 0 calc(6 * var(--px)) rgba(255, 252, 246, 0.55);
 }
 
 /* The help line on a touch screen is a note of what just changed, placed by the page clear of him. */

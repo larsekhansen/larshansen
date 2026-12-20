@@ -81,11 +81,11 @@ export function mark(k: GiftKind) {
     /* A browser that keeps nothing has it once a page. */
   }
 }
-/** For the tests: nothing given. */
+/** For the tests: nothing given (written empty, not removed: a stand-in storage another test left may have no `removeItem`). */
 export function forget() {
   seen.clear();
   try {
-    localStorage.removeItem(GIFTS_KEY);
+    localStorage.setItem(GIFTS_KEY, "");
   } catch {
     /* nothing kept */
   }

@@ -986,7 +986,7 @@ https://larshansen.dev/viking/?debug&told&gift=gold#kart
 The real one, the shield (walk right into the prow):
 https://larshansen.dev/viking/?debug&told&level=bygdoy&x=3100&y=224#bygdoy
 The sting on its own: the listening page, "A gift".
-https://larshansen.dev/viking/?listen
+https://larshansen.dev/viking/?debug&told&listen#kart
 1. Does a gift feel like a peak now, or like a
    pause in the way?
 2. Two and a half seconds: too long, too short?

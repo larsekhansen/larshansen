@@ -491,7 +491,7 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
     if (device === "touch") light(GIFT_BUTTON[k]);
     veil(true);
     if (typeof document !== "undefined") {
-      const say = document.getElementById("announce");
+      const say = document.getElementById?.("announce");
       if (say) say.textContent = `${shown.words.name}. ${shown.words.use}`;
     }
   }
@@ -508,7 +508,7 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
   /** The touch pad's button a gift names, lit (shown, if the page had it hidden: the dash before the pole); or none. */
   /** The page's own controls over the stage (the map's buttons, the help line) out of the way while a gift's moment shows (`.gifting`). */
   function veil(on: boolean) {
-    if (typeof document !== "undefined") document.body.classList.toggle("gifting", on);
+    if (typeof document !== "undefined") document.body?.classList.toggle("gifting", on);
   }
 
   function light(button: string | null) {
@@ -517,7 +517,7 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
       lit.el.hidden = lit.hidden;
       lit = null;
     }
-    const el = button && typeof document !== "undefined" ? document.querySelector<HTMLElement>(`#pad [data-action="${button}"]`) : null;
+    const el = button && typeof document !== "undefined" ? document.querySelector?.<HTMLElement>(`#pad [data-action="${button}"]`) : null;
     if (!el) return;
     lit = { el, hidden: el.hidden };
     el.hidden = false;
