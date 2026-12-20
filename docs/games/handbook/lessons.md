@@ -1294,6 +1294,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   whole band behind the lane, and the speeds test (which counts only pixels nothing nearer covers) found the new layer seldom seen
   there; the order's nine speeds across most of the route were not reached at Akershus and Stortinget. *Before adding a depth layer,
   count where the nearer layers leave it room (the speeds test does that in ten seconds), and plan the level's own place for it.*
+- **Order 109: a picture of a page left at its debug address can be another page.** The feather's first pictures at `level=kart#kart`
+  were the maze's front (the map is not a level id; `#kart` alone is the map), black and wordless, and looked like a failed shot. *Look
+  at every first picture of a new address before shooting the set; the hash alone names the map.*
+- **Order 109: a 58,500-byte first script with 8 bytes of room is paid for by moving, not trimming.** Two calls the gifts needed cost
+  38 bytes; moving the rune flight's places into feel's lazy file (it already drew the flight) gave back 74. *When the first script is
+  full, look for a computation the page does only to hand to a lazy file, and move it there whole.*
+- **Order 109: a bubble is not heard.** To make room, the say as the shield is given was taken out on the belief that his bubble,
+  which shows the same words, also told a screen reader; it does not (only `say` writes `#announce`; bubbles are drawn). It was put
+  back before the first commit. *Before removing a `say`, find what else writes `#announce` for that event: grep, do not assume.*
 
 ## What worked and should be kept
 

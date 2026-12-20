@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 109 is chosen from the aspect map's ranking after order 108 (`../aspects/README.md`) and the open backlog.
+Order 109, the gifts (`../orders/109-the-gifts.md`, G101, issue #386; ADR 0091): built on the branch `gifts`, waiting for the lead's review. Before and after: `apps/viking/tools/review/o109/`.
 
 ## Next
 

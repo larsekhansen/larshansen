@@ -3035,6 +3035,31 @@ Order 108 (`orders/108-the-way-in.md`; ADR 0090, amending 0050, 0073 and 0043; t
   only the click is stopped (it would walk him to it, `wirePointer`).
 - **What is not done.** A game pad's stick still moves him under it; Esc and a pad cannot start sound (no browser counts them).
 
+## Order 109: the gifts
+
+Order 109 (`orders/109-the-gifts.md`; ADR 0091, amending 0065 and 0024; the aspect map's G101, S4.7 and S5, issue #386).
+
+- **Where it lives.** `apps/viking/src/alive/gifts.ts` (the words, the timings `GIFT`, the drawing, the layout, once per browser) and a
+  third kind of moment in `alive/moments.ts` (`gift`, `begin`, `giftAlpha`, `light`, `said`), both in feel's chunk. The plate is
+  `giftPlate`/`drawGiftPlate` in `render/lettering.ts`, the sting `gift` in feel's `VOICES`, the lit pad button `.pad .named` in
+  `styles.css`. Three calls start one: feel's `react` (`ev.gift`: the shield), `feather` (the feather, gold as `react` last heard) and
+  `toCard` (the pole, between the rune's flight and the card: `stepOnce` in `main.ts` calls it where it called `showCard`). The page
+  tells feel's `react` the device every step (`device`, the help line's).
+- **To add a gift.** A kind in `GiftKind`, its words in `GIFT_WORDS` (both languages, the three devices; the test holds them to the
+  game's own lines where there are some), its figure in `FIGURES` (the game's own drawing at its top left, its size), the pad's button
+  it names in `GIFT_BUTTON`, and a call to `moments.gift(kind)` where the page gives it. It is once per browser by itself.
+- **To picture one.** `?debug&gift=pole|shield|feather|gold` on a running page (the moment now, whatever was given before, not
+  remembered); `?debug&steps=0&film=N&gift=<kind>` a picture N steps in (40: all in). The real ones by the film: the shield
+  `?debug&told&steps=0&film=N&level=bygdoy&x=3140&y=224&keys=r60&on=gift#bygdoy`, the pole `?debug&told&steps=0&film=N&auto&feel=classic&max=4000&on=rune#holmenkollen`
+  (the flight is 120 steps, then the moment, then the card), the feather `?debug&told&steps=0&film=N&x=210&y=224&on=feather#kart` (it
+  lands at 100). `&reduced` for reduced motion; `&touch` for the pad and its words. The film steps without a pause, so at a level with
+  the shield to take it fetches the shield's face first (`film` in `debug.ts`); a live page has it from feel's `react` long before. The order's scripts: `~/.cache/claude-scratch-larshansen/o109/bin/`
+  (`moments.sh`, `sheets109.sh`).
+- **What it touches in the first script.** Two calls (the device to `react`; `toCard`), paid for by moving the rune's flight's places
+  into feel's file (`flightTo`): the first script is smaller than before (`tools/review/o109/after.md`).
+- **What is not done.** A boss's entrance (order 83) is still not cut short by a game pad's button. While a gift shows, the map's
+  buttons and the help line are hidden (`body.gifting` in `styles.css`), the pad not: a new control over the stage may want the same.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
