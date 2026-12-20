@@ -21,7 +21,8 @@ import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { LevelDef, View } from "../levels/types";
 import { airOf, hazeOf } from "./haze";
 import { PLATE_PAD, besideBoss, fitLine, lingering, placed, platesOf, roomAcross, standsClear } from "./say";
-import { HAND, cellNow, hintFrame, letterCard, lettered, plateHOf, plateWOf } from "./lettering";
+import { HAND, cellNow, hintFrame, lettered, plateHOf, plateWOf } from "./lettering";
+import { openWayIn, wayIn } from "./wayin";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
 import { HEARTS, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
@@ -37,7 +38,7 @@ import { NEON_A, glam, glows, leanFor } from "../alive/glamour";
 import { NATURAL, drawnLook, naturalName } from "../alive/natural";
 import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
-import { ENCORE, STORY, type StoryWords } from "../game/story";
+import { ENCORE, STORY } from "../game/story";
 import type { Progress } from "../game/progress";
 import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
@@ -1347,6 +1348,7 @@ export function createFeel(host: Host) {
     /** Every step, held or not: what is in the air moves on, what waits to be heard is heard; and what the clock alone brings on. */
     step(p: Play, steps: number) {
       now = steps;
+      wayIn()?.step();
       cardPad();
       // Whether the rules stepped (walking into a door they do not, and he moves), and the slope under him of late.
       const bd = p.body;
@@ -1633,12 +1635,18 @@ export function createFeel(host: Host) {
       return s.arrival[id] ?? (id === "encore" ? ENCORE[lang].arrival : null);
     },
     /**
-     * The opening card (order 27): the first time he arrives on the map, once (`again` shows it whatever). The card when shown, so the
-     * page can hold the place's name back until it has gone (order 42); null when not.
+     * The story's way in (order 27's opening card; since order 108 told in beats in the game's own hand, `render/wayin.ts`, ADR 0090):
+     * the first time he arrives on the map, once (`again` shows it whatever). Its element when shown, so the page can hold the place's
+     * name back until it has gone (order 42); null when not. Marks the story told.
      */
     opening(lang: "nb" | "en", stage: HTMLElement, again = false): HTMLElement | null {
       if (!again && storyTold()) return null;
-      return openingCard(STORY[lang], stage);
+      try {
+        localStorage.setItem("viking.told", "1");
+      } catch {
+        /* A browser that keeps nothing is told every time. */
+      }
+      return openWayIn(STORY[lang], stage, lang);
     },
 
     /** What is thrown, as the page draws it: in flight, and what has just struck him (order 76, `render/dusk.ts`). */
@@ -1983,6 +1991,8 @@ export function createFeel(host: Host) {
      * evening's water).
      */
     him(p: Play, body: Body, walk: number, phase: "day" | "evening" | "twilight" | "night", look: Look, alpha: number) {
+      // Where he stands on the screen, for the way in's view that starts on him (order 108).
+      wayIn()?.him(sx(body.x + PLAYER.w / 2), sy(body.y + PLAYER.h / 2));
       if (alpha <= 0) return;
       const g = textCtx();
       const n = unit();
@@ -2031,6 +2041,8 @@ export function createFeel(host: Host) {
 
     /** The header, every frame: a heart breaking, the rest pulsing once, the last one's slow pulse, the counts ticking. */
     hud(p: Play, map: boolean) {
+      // The way in over the map (order 108), drawn on its own canvas once a frame.
+      wayIn()?.draw();
       const hearts = host.hearts;
       if (!hearts) return;
       const shown = map ? fullHearts(p) : heartsShown(p);
@@ -2257,54 +2269,13 @@ function record(e: Enemy, look: () => void, ink: (c: string) => string = (c) => 
 }
 
 
-/** Whether the opening card has been read in this browser (`localStorage["viking.told"]`); reading it marks it so. */
+/** Whether the story has been told in this browser (`localStorage["viking.told"]`); showing its way in marks it so. */
 function storyTold(): boolean {
   try {
     return localStorage.getItem("viking.told") === "1";
   } catch {
     return true;
   }
-}
-
-/**
- * The opening card (order 27): the story's title, its lines, one button on. Any key, a tap on the button or a click
- * closes it (the key is the card's, not the game's). Marks the story told.
- */
-function openingCard(s: StoryWords, stage: HTMLElement): HTMLElement {
-  try {
-    localStorage.setItem("viking.told", "1");
-  } catch {
-    /* A browser that keeps nothing is told every time. */
-  }
-  stage.querySelector(".card.story")?.remove();
-  const card = document.createElement("div");
-  card.className = "card story";
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-label", s.title);
-  card.appendChild(document.createElement("strong")).textContent = s.title;
-  for (const line of s.opening) card.appendChild(document.createElement("p")).textContent = line;
-  const actions = card.appendChild(document.createElement("span"));
-  actions.className = "actions";
-  const on = actions.appendChild(document.createElement("button"));
-  on.type = "button";
-  on.className = "primary";
-  on.textContent = s.onward;
-  if (lettered()) letterCard(card);
-  const key = (e: KeyboardEvent) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    close();
-  };
-  const close = () => {
-    card.remove();
-    removeEventListener("keydown", key, true);
-  };
-  on.addEventListener("click", close);
-  addEventListener("keydown", key, true);
-  stage.appendChild(card);
-  on.focus({ preventScroll: true });
-  return card;
 }
 
 /** How long the rune's ring of daylight runs, in steps, and how far it has gone (world pixels). */

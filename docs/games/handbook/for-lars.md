@@ -930,6 +930,39 @@ On the Pi, each as a file (not committed):
 (`page-effort1.wav`, `page-blipLoki1.wav`,
 `page-press.wav`; `tour.wav` has them all).
 
+## The way in (108)
+
+The story is no longer a web card. The first time you
+come to the line map it is told in five beats, in the
+game's own letters, each over a picture of the game's:
+Oslo at night (the map's skylines), Rådhuset lit for
+the prize, Loki's poster, the same Oslo in neon with
+the glamour falling, and him with his T-bane card. A
+tap goes on; left alone each beat stands a few
+seconds; Skip (bottom right) or Esc passes it. Then
+the map comes up close on him and eases out. The
+first tap starts the music under it. Every word is
+yours, unchanged; only "Skip" / "Hopp over" is new.
+(Your first visit still opens in Langkaia, out of the
+Opera's door; the story waits for the map.)
+
+The whole way in, as a first visit (tap through it):
+https://larshansen.dev/viking/?debug&untold#kart
+Each beat, to look at (0 the title, 4 him):
+https://larshansen.dev/viking/?debug&untold&beat=0#kart
+https://larshansen.dev/viking/?debug&untold&beat=2#kart
+https://larshansen.dev/viking/?debug&untold&beat=3#kart
+https://larshansen.dev/viking/?debug&untold&beat=4#kart
+The moment he takes control, close on him:
+https://larshansen.dev/viking/?debug&untold&beat=5&steps=0#kart
+1. Does it feel like the game, or still like a page
+   in front of it?
+2. Its pace: a tap a beat, or about four seconds a
+   beat left alone. Too slow, too fast?
+3. Is Skip easy to find, there at the foot?
+4. Should the story come first, before Langkaia, on
+   a first visit? (It does not now; say if it should.)
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands
@@ -976,7 +1009,7 @@ conversations.md, "Questions waiting for Lars" (so
    or leave it -- it stays as it plays now.
    https://larshansen.dev/viking/?debug&level=holmenkollen&x=3390&y=380
 
-To see 1, the opening card:
+To see 1, the story (since order 108 its way in, in beats):
 https://larshansen.dev/viking/?debug&untold#kart
 To see 2, the sign:
 https://larshansen.dev/viking/?debug&level=nabolaget&x=120

@@ -73,11 +73,11 @@ const PAIRS: { what: string; text: [string, string]; plate: [string, string] }[]
   { what: "a lit rune on its gold", text: [".runes li.lit svg", "fill"], plate: [".runes li.lit", "background"] },
   { what: "a card's words (a level's end, Game over, the pause, a broken step)", text: ["#finish", "color"], plate: ["#finish", "background"] },
   { what: "the ending's second line", text: ["#finish-more.home span + span", "color"], plate: ["#finish", "background"] },
-  { what: "the opening card's words", text: [".card.story", "color"], plate: [".card.story", "background"] },
   { what: "the loading board", text: ["#loading", "color"], plate: ["#loading", "background"] },
   { what: "a card's button", text: ["#finish .actions button", "color"], plate: ["#finish .actions button", "background"] },
   { what: "a card's main button", text: ["#finish .actions .primary", "color"], plate: ["#finish .actions .primary", "background"] },
-  { what: "the opening card's button", text: [".card.story .actions .primary", "color"], plate: [".card.story .actions .primary", "background"] },
+  // Order 108: the opening card is gone; the way in's words are drawn in the cream on its night (`render/wayin.ts`), its buttons these.
+  { what: "the way in's buttons", text: [".wayin button", "color"], plate: [".wayin button", "background"] },
   { what: "the help line", text: [".help", "color"], plate: [".help", "background"] },
   { what: "the map's control for the body", text: [".feel", "color"], plate: [".feel", "background"] }
 ];

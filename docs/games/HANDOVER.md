@@ -3013,6 +3013,28 @@ Before and after: `apps/viking/tools/review/o107/`.
 - **Room in the first script.** The card's `sfx.play("clear")` moved into feel's card; the first script is 58,498 bytes gzipped, two
   under the order's 58,500.
 
+## Order 108: the way in
+
+Order 108 (`orders/108-the-way-in.md`; ADR 0090, amending 0050, 0073 and 0043; the aspect map's G87 and G65's first screen, issue #382).
+
+- **Where it lives.** `apps/viking/src/render/wayin.ts`, in feel's chunk (named in `vite.config.ts` beside `render/feel`). Feel's
+  `opening` opens it the first time he comes to the map (as it opened the card); feel's `step` steps it, `him` tells it where he is,
+  `hud` draws it on its own canvas. The page knows only that an element is up (`story?.isConnected` in `plated`): nothing of it is in
+  the first script. The CSS is `.wayin` at the end of `styles.css`; the old `.card.story` rules are gone.
+- **A first visit opens in Langkaia, not on the map** (`start()` in `main.ts`). The way in comes at the first arrival on the map, as
+  the card did. Whether it should come first is asked in `for-lars.md`.
+- **To change a beat.** `beats` is the title and `STORY.opening` (never reword them: `game/story.ts` is Lars's). Its picture is a case in
+  `picture(beat, w, t)`: the line map's skylines by index (`PLACES`: 0 Langkaia, 1 Akershus, 2 Rådhuset, 3 Slottet, 4 Holmenkollen,
+  from `levels/kartArt.ts`'s `skyPixels`, lit by `mode`), and frames of the game's drawn with the kit's `paint` (the band's canvas is the
+  target, its camera at 0). How long a beat stands is `standFor`; the fades `FADE`, `OUT`; the view's ease `EASE` and `CLOSE`.
+- **To picture one.** `?debug&untold&beat=N#kart`, N from 0 (the title) to 4 (him), a second into the beat; `beat=5&steps=0` the moment of
+  control held (the view close on him; without `steps` it eases out once, live); `&steps=N` runs the clock (`beat=5&steps=20`: a third of the way out). `&reduced` for
+  reduced motion. The order's chain: `~/.cache/claude-scratch-larshansen/o108/bin/beatpics.sh`.
+- **The sound.** The way in takes its keys from the window in the capture phase, as the card did; on the first it dispatches a key of
+  no name so the kit's `unlock` hears the press (nothing else reads a key with no code). Pointer presses reach the window by themselves;
+  only the click is stopped (it would walk him to it, `wirePointer`).
+- **What is not done.** A game pad's stick still moves him under it; Esc and a pad cannot start sound (no browser counts them).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

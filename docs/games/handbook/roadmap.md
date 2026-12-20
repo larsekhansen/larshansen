@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 20 December 2026: order 107 (voices: his own voice, talk blips for Loki, the interface's click and tick; #379's best-time bugs) reviewed, merged and live (PR #383).
+As of 20 December 2026: order 108 (the way in: the story in beats in the game's own letters over its pictures, a Skip, the theme from the first press, the map close on him as he takes control) reviewed, merged and live (PR #387).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 107, voices, PR #383 (reviewed and merged on 20 December); before it orders 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 108, the way in, PR #387 (reviewed and merged on 20 December); before it orders 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 8 % used when order 107 was reviewed on 20 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 10 % used when order 108 was reviewed on 20 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 108 is chosen from the aspect map's ranking after order 107 (`../aspects/README.md`) and the open backlog.
+Nothing. Order 109 is chosen from the aspect map's ranking after order 108 (`../aspects/README.md`) and the open backlog.
 
 ## Next
 
@@ -137,6 +137,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   from a great height, a sigh on a lost life, of one throat built of the synth's sines; talk blips for six speakers, sounding for Loki's
   five lines; a click for the page's buttons and the pause, a tick between a card's buttons; #379's best-time bugs; ADR 0089; closes
   #379 and #381); what it left is GitHub issues #384 to #385, #385 for Lars
+- Onboarding (S5): order 108 (PR #387: the way in, the story told in five beats in the game's own letters over pictures arranged
+  from its drawing, paced by a press, a Skip; the first press starts the theme under it; the map's view starts close on him and eases
+  out; ADR 0090; closes #382). Found: a first visit opens in Langkaia, not on the map, so its first ten seconds were already play
+  (control in about a second). What it left is GitHub issues #388 to #389, #389 for Lars (with whether the story should come first)
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

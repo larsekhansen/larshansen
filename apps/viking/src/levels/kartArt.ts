@@ -43,8 +43,8 @@ const JOIN = (LINE_1_END + 1) * TILE;
  * copied): each place's own shapes in three to five tones of their own material, lit on the left (the sun is the map's),
  * shaded on the right, with the windows, courses, spires and slopes that make it that place at a glance.
  */
-const SKY_W = 76;
-const SKY_H = 56;
+export const SKY_W = 76;
+export const SKY_H = 56;
 function skyline(i: number, x: number, g: number) {
   drawProp(custom(`kart skyline ${i}`, SKY_W, SKY_H, (px, py) => skyPixels(i).a[py * SKY_W + px]), x - SKY_W / 2, g - SKY_H, SKY_W);
   // After dark about half its windows are lit, the same ones every night (order 32, ADR 0054), as a level's windows are.
@@ -58,7 +58,7 @@ interface Pane {
   to: number;
 }
 const SKIES: { a: (string | null)[]; panes: Pane[] }[] = [];
-function skyPixels(i: number) {
+export function skyPixels(i: number) {
   if (!SKIES[i]) {
     SKIES[i] = { a: new Array<string | null>(SKY_W * SKY_H).fill(null), panes: [] };
     paintSkyline(i, SKIES[i].a, SKIES[i].panes);

@@ -677,15 +677,6 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
 }
 
 /* The tenth rune: the card says so, plainly, in both languages, the visitor's own first. */
-/* The story's opening card (order 27): wider than a level's card, its lines left to breathe. */
-.card.story {
-  width: min(32em, calc(100% - 32px));
-  box-sizing: border-box;
-}
-.card.story p {
-  margin: 0.35em 0;
-}
-
 /* The board while a level's file is fetched. */
 .card.loading {
   top: 40%;
@@ -809,9 +800,9 @@ body.touch {
   display: none;
 }
 
-/* Not over the story's opening card either (order 42: on a short phone its button lay under the move pad and the jump). Hidden by the style
+/* Not over the story's way in either (order 42, the opening card's: on a short phone its button lay under the move pad and the jump; order 108). Hidden by the style
    sheet, not turned off: the camera keeps the pad's room, so the map does not move when the card goes. */
-body:has(.card.story) .pad {
+body:has(.story) .pad {
   display: none;
 }
 
@@ -959,10 +950,11 @@ body.touch .card.loading {
 }
 
 /* With a mouse too (order 31): the game's own cards (a level's end, Game over, the opening, the loading board) keep below the
-   header however many rows it has wrapped to (a narrow window wraps the runes to two rows), and scroll when the window is too
-   short. `--bar` is where the header ends, set by the page every frame (and by the pad on a touch screen). */
-#finish,
-.card.story {
+   header however many rows it has wrapped to (a narrow window wraps the runes to two rows),
+   and scroll when the window is too
+   short. `--bar` is where the header ends,
+   set by the page every frame (and by the pad on a touch screen). */
+#finish {
   top: max(22%, calc(var(--bar, 0px) + 10px));
   max-height: calc(100% - max(22%, calc(var(--bar, 0px) + 10px)) - max(10px, var(--safe-bottom, env(safe-area-inset-bottom))));
   overflow-y: auto;
@@ -971,45 +963,6 @@ body.touch .card.loading {
 
 #loading {
   top: max(40%, calc(var(--bar, 0px) + 10px));
-}
-
-/* On a phone on its side (order 50): the opening card is taller than the room under the bar, so it scrolls, and its button stood
-   under its fold (at 667 x 375 all but its top). Its words scroll inside it and its button stays at its foot, always in reach without
-   scrolling, a hairline over it where the words go under; the card is wider, clear of a notch either side, so fewer lines need the
-   scroll. Only on a short screen: upright nothing moves. To undo, take this out. */
-@media (max-height: 500px) {
-  .card.story {
-    width: min(40em, calc(100% - 32px - 2 * max(var(--safe-left, env(safe-area-inset-left)), var(--safe-right, env(safe-area-inset-right)))));
-    padding-bottom: 0;
-  }
-  .card.story .actions {
-    position: sticky;
-    bottom: 0;
-    align-self: stretch;
-    margin: 10px -28px 0;
-    padding: 6px 28px 12px;
-    border-top: 1px solid rgba(31, 26, 23, 0.12);
-    background: #fffcf6;
-  }
-}
-
-/* Upright on a short phone with a notch and a home bar (order 51): the opening card is 21 px taller than the room left it, so
-   it scrolled and its button's foot stood 2 px under the card's (360 x 640). Its button keeps to the card's foot in the same way, inside
-   the card's own bottom margin, where a card that fits draws exactly as before: the margin is the button row's own (but its last pixel,
-   so the row's cream never lies over the card's border) and the row the card's cream, and a sticky row moves only when the card
-   scrolls; it may keep 14 px of that margin under the fold, so the button comes up only as far as it must and the words over it stay
-   clear of it. No hairline, which would show on a card that fits. To undo, take this out. */
-@media (orientation: portrait) and (max-height: 700px) {
-  .card.story {
-    padding-bottom: 1px;
-  }
-  .card.story .actions {
-    position: sticky;
-    bottom: -14px;
-    align-self: stretch;
-    padding-bottom: 17px;
-    background: #fffcf6;
-  }
 }
 
 /* While a level is on, nothing else moves the page: no panning, zooming or double-tap zoom on the game, no
@@ -1271,27 +1224,27 @@ body.touch.playing .stage {
  * name. Since order 85 only under the opening card: elsewhere on the map the bar is folded as in a level. To undo, take this out.
  */
 @media (max-width: 389px) {
-  body.touch.on-map:has(.card.story) .run {
+  body.touch.on-map:has(.story) .run {
     display: contents;
   }
 
-  body.touch.on-map:has(.card.story) .run::before {
+  body.touch.on-map:has(.story) .run::before {
     display: none;
   }
 
-  body.touch.on-map:has(.card.story) .run > * {
+  body.touch.on-map:has(.story) .run > * {
     order: 1;
   }
 
-  body.touch.on-map:has(.card.story) .life {
+  body.touch.on-map:has(.story) .life {
     margin-left: auto;
   }
 
-  body.touch.on-map:has(.card.story) #mute {
+  body.touch.on-map:has(.story) #mute {
     margin-left: 0;
   }
 
-  body.touch.on-map:has(.card.story) .run > .runes {
+  body.touch.on-map:has(.story) .run > .runes {
     order: 2;
     min-height: 34px;
     align-items: center;
@@ -1300,11 +1253,11 @@ body.touch.playing .stage {
   /* Order 62: the rune slots lay over the sound's target (it answered 36 px tall over the ninth and tenth, where it is 56): the runes'
      row 8 px lower, so the sound answers 44 px or more across its middle, and the links with it (175 to 183 px, 222 to 230 with a
      notch). To undo, take this out. */
-  body.touch.on-map:has(.card.story) .run > .runes {
+  body.touch.on-map:has(.story) .run > .runes {
     margin-top: 8px;
   }
 
-  body.touch.on-map:has(.card.story) .apps {
+  body.touch.on-map:has(.story) .apps {
     order: 3;
     margin-top: 2px;
   }
@@ -1616,8 +1569,8 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
      bar at 360 x 640, 28 %; now 85, as in a level): the runes, then the lives, the gold and the sound. The links are doors on the map
      (home and Jernhaugen; QR-verkstedet and GitHub at Langkaia), and come back over the opening card and every card in a level, as
      the kit's list in the page, which the game reads, never leaves it. To undo, take this out. */
-  body.touch.on-map:not(:has(.card.story)) .me,
-  body.touch.on-map:not(:has(.card.story)) .apps {
+  body.touch.on-map:not(:has(.story)) .me,
+  body.touch.on-map:not(:has(.story)) .apps {
     display: none;
   }
 
@@ -1653,11 +1606,11 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
 }
 
 /* The game's cards: boards of the bar's hand, their edge two pixels of the ink, a bevel lit along the top and left and shaded along the
-   foot and right, a hard shadow under them; the words in the cream. */
+   foot and right,
+   a hard shadow under them; the words in the cream. */
 #finish,
-#loading,
-.card.story,
-.noscript {
+   #loading,
+   .noscript {
   border: 1px solid var(--board-dark);
   border-radius: 0;
   background: var(--board);
@@ -1670,8 +1623,7 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
 }
 
 /* One set of buttons: a plate each, square, lit from the top left; the main one in the cream, the ink on it. */
-#finish .actions button,
-.card.story .actions button {
+#finish .actions button {
   border: 1px solid var(--board-dark);
   border-radius: 0;
   background: var(--plate);
@@ -1679,17 +1631,14 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   color: var(--cream);
 }
 
-#finish .actions .primary,
-.card.story .actions .primary {
+#finish .actions .primary {
   background: var(--cream);
   box-shadow: inset 1px 1px 0 #ffffff, inset -2px -2px 0 #d8cbb0;
   color: var(--ink);
 }
 
 #finish .actions button:hover,
-#finish .actions button:focus-visible,
-.card.story .actions button:hover,
-.card.story .actions button:focus-visible {
+#finish .actions button:focus-visible {
   border-color: var(--cream);
   outline-color: #ffd36b;
 }
@@ -1716,25 +1665,12 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   }
 }
 
-/* The opening card on a short screen keeps its button at its foot on a row of the board (order 50, 51). */
-@media (max-height: 500px) {
-  .card.story .actions {
-    border-top-color: rgba(255, 252, 246, 0.14);
-    background: var(--board);
-  }
-}
 
-@media (orientation: portrait) and (max-height: 700px) {
-  .card.story .actions {
-    background: var(--board);
-  }
-}
 
 /* The keyboard's ring on the board: the kit's dark blue is lost on it; a light gold reads (11.4 to 1 on the board, 9.4 on a plate). */
 .bar :focus-visible,
 #finish :focus-visible,
 #loading:focus-visible,
-.card.story :focus-visible,
 .feel:focus-visible {
   outline-color: #ffd36b;
 }
@@ -1926,4 +1862,63 @@ body .apps.plain svg.lt {
     left: 0;
     right: 0;
   }
+}
+
+/* The way in (order 108, ADR 0090): the story in beats over the stage, drawn on a canvas of its own in the game's letters
+   (`render/wayin.ts`). Its padding is the room the beats keep (under the bar, clear of a notch and of the home bar), which the
+   script reads; under the bar (`.bar`, 2), over everything else of the stage. Its Skip at the foot on the right, under the thumb,
+   and "To the line" under the last beat's words, as the bar's and the map's buttons look. As he takes control it lets go of the
+   pointer (`.going`) and the pad comes back. */
+.wayin {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: calc(var(--bar, 0px) + 12px) max(16px, var(--safe-right, env(safe-area-inset-right))) max(14px, var(--safe-bottom, env(safe-area-inset-bottom))) max(16px, var(--safe-left, env(safe-area-inset-left)));
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wayin.going {
+  pointer-events: none;
+  cursor: auto;
+}
+
+.wayin > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wayin button {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #1f1a17;
+  border-radius: 0;
+  background: #fffcf6;
+  box-shadow: inset 0 0 0 1px #1f1a17, inset 2px 2px 0 1px #ffffff, inset -2px -2px 0 1px #e2d5bd;
+  color: #1f1a17;
+  font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wayin button:focus-visible {
+  outline: 2px solid #fffcf6;
+  outline-offset: 2px;
+}
+
+.wayin .skip {
+  right: max(16px, var(--safe-right, env(safe-area-inset-right)));
+  bottom: max(14px, var(--safe-bottom, env(safe-area-inset-bottom)));
+}
+
+/* The map's own buttons (Feel, Walk, Help) wait under it. */
+body:has(.wayin.story) .feel {
+  visibility: hidden;
 }

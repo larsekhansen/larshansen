@@ -440,7 +440,7 @@ export function barModel(styles: string, chrome: string) {
       // The map under 390 px (order 61): the name with the lives, the gold and the sound; the runes (8 px lower since order 62, clear of
       // the sound's target); the links two by two. The links start where their targets keep 8 px from the sound's (`margin-top`).
       const UNDER = "(max-width: 389px)";
-      const MAP = "body.touch.on-map:has(.card.story)";
+      const MAP = "body.touch.on-map:has(.story)";
       const runeRow = Math.max(slot.h, px(decl(UNDER, `${MAP} .run > .runes`, "min-height")));
       const runesDown = lengthOf(maybe(UNDER, `${MAP} .run > .runes`, "margin-top") ?? "0");
       const appsDown = px(decl(UNDER, `${MAP} .apps`, "margin-top"));
@@ -644,10 +644,10 @@ export function mazeBarModel(styles: string, chrome: string) {
 
 /**
  * A card over the page (order 65): a level's end and the endings and Game over (`#finish`), the pause (`#finish.paused`, order 85: upright
- * its buttons a column as wide as the card), or the opening card (`.card.story`), and its buttons' words.
+ * its buttons a column as wide as the card), and its buttons' words. (The opening card, `.card.story`, until order 108.)
  */
 export interface CardState {
-  kind: "finish" | "paused" | "story";
+  kind: "finish" | "paused";
   buttons: readonly string[];
 }
 
@@ -697,9 +697,7 @@ export function cardModel(styles: string, chrome: string) {
     const width =
       card.kind === "finish"
         ? len(decl(null, "#finish", "max-width"), safe, bar, w)
-        : card.kind === "paused"
-          ? len(stacked ? decl(PORTRAIT, "#finish.paused", "width") : decl(null, "#finish.paused", "max-width"), safe, bar, w)
-          : len(h <= 500 ? decl("(max-height: 500px)", ".card.story", "width") : decl(null, ".card.story", "width"), safe, bar, w);
+        : len(stacked ? decl(PORTRAIT, "#finish.paused", "width") : decl(null, "#finish.paused", "max-width"), safe, bar, w);
     const inside = width - pad[1] - pad[3];
     const minW = lengthOf(decl(null, "body.touch .card .actions button", "min-width"));
     const minH = lengthOf(decl(null, "body.touch .card .actions button", "min-height"));

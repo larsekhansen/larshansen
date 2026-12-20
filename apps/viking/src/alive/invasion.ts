@@ -34,7 +34,7 @@ const INK: Record<string, string> = {
 const make = (name: string, rows: readonly string[]) => frame(name, INK, [rows]);
 
 /** A pink plastic flamingo on one leg, its head turned, 8 x 14 from its foot. */
-const FLAMINGO = make("flamingo", [
+export const FLAMINGO = make("flamingo", [
   "...NN...",
   "..NNNl..",
   "..N..ll.",
@@ -55,7 +55,7 @@ const FLAMINGO = make("flamingo", [
 const HEART = ["llllllllllll", "lD.NN..NN.Dl", "lDN..NN..NDl", "lDN......NDl", "lD.N....N.Dl", "lD..N..N..Dl", "lDD..NN..DDl", "llllllllllll"].map((r) => r.replace(/\./g, "D"));
 const POLE = [".....mm.....", ".....mm.....", ".....mm.....", ".....mm.....", ".....mm.....", ".....mm.....", ".....mm.....", ".....mm.....", "....mmmm....", "...mmmmmm..."];
 const SIGN_ROWS = [HEART, HEART.map((r, i) => (i === 2 || i === 3 ? r.replace(/N/g, (_m, k: number) => (k < 6 ? "X" : "N")) : r))];
-const SIGNS = SIGN_ROWS.map((rows, k) => make(k ? "neon sign, a tube flickering" : "neon sign", [...rows, ...POLE]));
+export const SIGNS = SIGN_ROWS.map((rows, k) => make(k ? "neon sign, a tube flickering" : "neon sign", [...rows, ...POLE]));
 /**
  * The sign's tubes, run by run in each frame (x, y, width, colour): after dark they are lit, their own neon over the dark (order 32,
  * ADR 0054). A sign in tubes gives light; it is the glamour's, as the encore's stage and its stop on the map are.
@@ -65,7 +65,7 @@ const TUBES = SIGN_ROWS.map((rows) =>
 );
 
 /** The Invaders' poster on its stand, 16 x 21: LOKI in lime, a striped sunset, his silhouette (horns, the hair). */
-const POSTER = make("poster", [
+export const POSTER = make("poster", [
   "llllllllllllllll",
   "lDLDDLLLDLDLDLDl",
   "lDLDDLDLDLDLDLDl",
