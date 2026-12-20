@@ -56,7 +56,8 @@ export function iconFiles(): Record<string, string | Uint8Array> {
 export async function workerCode(): Promise<string> {
   const file = fileURLToPath(new URL("./worker.ts", import.meta.url));
   const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, { loader: "ts", format: "esm", target: "es2019" });
-  return code.replace(/^export /gm, "");
+  // esbuild gathers the exports in a closing `export { ... };`, which goes whole; an `export` left before a declaration goes too.
+  return code.replace(/^export \{[^}]*\};?\n?/gm, "").replace(/^export /gm, "");
 }
 
 /** `sw.js`: the worker for a build whose files are `files` (the page as ""), or the way back. */

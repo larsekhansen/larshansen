@@ -303,7 +303,7 @@ describe("the service worker (order 110)", () => {
   test("sw.js as the build writes it runs: the keeper with the build's list, or the way back", async () => {
     for (const isAway of [false, true]) {
       const code = await workerFile(isAway, KEPT);
-      expect(code).not.toMatch(/^export /m);
+      expect(code).not.toMatch(/export|^\{/m);
       const b = browser();
       new Function("self", code)(b.sw);
       if (isAway) {
