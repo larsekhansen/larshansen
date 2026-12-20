@@ -9,21 +9,21 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
 | 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
-| 4 | A2 Sound effects, ambience & voice | 3 | 4 | 3 | low | 3 |
-| 5 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
-| 6 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 7 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 8 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 9 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 10 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 11 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 12 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 13 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 14 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
-| 15 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
-| 16 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
-| 17 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 18 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 4 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
+| 5 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
+| 6 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 7 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
+| 8 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 9 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 10 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 11 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
+| 12 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 13 | S5 Onboarding & teaching | 2 | 4 | 3 | low | 2 |
+| 14 | T2 Platform & device integration | 2 | 4 | 3 | medium | 2 |
+| 15 | T3 Save, session & continuity | 2 | 4 | 3 | high | 2 |
+| 16 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 17 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 18 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
 | 19 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
 | 20 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
 | 21 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
@@ -548,7 +548,9 @@ Red team: uphold (1 to 1). One adaptive piece at the encore; none in sixteen lev
 - **G12** (A1.3; impact 2, effort L): The three boss fights have no music.
 - **G13** (A1.5; impact 1, effort S): Music stops by a hard cut on cards, deaths and page hide.
 
-## A2 Sound effects, ambience & voice: 3 of 5 (target 4, weight 3, confidence low)
+## A2 Sound effects, ambience & voice: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 107 (the lead, 20 December 2026): 3 to 3.5.** Since order 107 (ADR 0089): the hero has a voice, built of the synth's sines at the harmonics of a low fundamental (a closed vowel, its formants near 500 and 1,000 Hz, nothing under 250 Hz): a breath of effort on a held high jump or a dash (at most once in five seconds), a grunt when hurt, a lower grunt landing from a great height, a sigh under a lost life's notes; 11 takes, played in turn and varied. Talk blips for six speakers, sounding in play for Loki's five spoken lines (the others have no line in their own voice yet). The interface clicks when a button is pressed and the pause comes or goes, and ticks when keys or the gamepad move between a card's buttons. All on the listening page. The mix held: every level's minute of play within 0.1 LU of before, true peak at most -1.2, the 28 margins identical, `--check` passing. With order 78's variation and order 79's beds, three of the 3-anchor's five "but" clauses are gone (identical repeats, no beds, no voice: G48, G47, G50); the touch pad stays silent by choice (the jump and dash it makes sound already). Not 4: nobody has heard a sound on any device (G49), and blips sound for one speaker only.
 
 **Moved after order 79 (the lead, 11 December 2026): 2.5 to 3.** A bed of sound for every place since order 79 (eight kinds: harbour, street, tunnel, snow, forest, river, park, lake), so the 3-anchor's "no ambient beds" no longer holds, and order 78's variation. No voice for him, a silent pad, nobody has listened.
 
