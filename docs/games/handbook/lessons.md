@@ -29,6 +29,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **An order can picture the first visit as it is not** (order 108): the order and the aspect map's S5.1 both said a first visit opens on
+  the line map under the opening card. With nothing stored the page opens in Langkaia (`start()` in `main.ts`); the card waited for the
+  first arrival on the map. `?debug&untold#kart` pictures the card, not a first visit: picture `?from=oslo` with a fresh profile (every
+  `tools/shots.ts` picture is one) before measuring "the first ten seconds".
+- **A lazy chunk's new import from the first script can cost the first script** (order 108): rollup gives the entry chunk a new export
+  for every binding a lazy chunk newly imports from it, a few bytes each, with 8 bytes of room. The way in imports only what feel's file
+  already did, or modules of its own chunk, and the line map's skylines by `import()` from their own chunk; measure after each build.
+- **A stepped page draws once, after all its steps** (order 108): a style set in a step from where he was drawn last (the view's ease)
+  was never set, since nothing had been drawn. Set what a frame shows as the frame is drawn, from the clock.
+
 - **An order can picture the game as it is not** (order 107): it asked for talk blips "while the words appear" with "a press that shows
   the whole line", and for the hero's and the bosses' blips. Here every line comes whole, every boss line is the narrator's ("The boulder
   stands up. It is a troll."), the hero has no line of his own, and the raven speaks in `packages/maze`. Read the lines and how they

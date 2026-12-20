@@ -106,6 +106,8 @@ stays natural. The old question "why is the rat pink" has an answer inside the g
   neon crest and shades; each gone in its last frames.
 - **The story** in one file (`game/story.ts`, both languages): the opening card, the map's line and sign, the first level's and
   Rådhuset's lines, a line per boss, the two endings, and alternatives. The man who paid is named twice (the card, the sign).
+  *(Amended 20 December 2026 by order 108, [0090](0090-the-way-in.md): the opening card is no longer a web dialog; its words are told
+  in beats in the game's own letters over pictures of the game's, the first time he comes to the map, as before.)*
 - **The map's mirror balls, the scenery** (a flamingo, a neon heart, LOKI's poster, Bjørvika's mirror ball; `alive/invasion.ts`)
   and **four stings** (`neon`, `unglam`, `headliner`, `lifted` in `render/feel.ts`).
 

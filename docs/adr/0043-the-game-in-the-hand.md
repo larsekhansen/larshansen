@@ -344,3 +344,9 @@ the bar's hand (ADR 0067): square plates of the night-blue board, see-through, p
 furniture now means the board's blues, its ink and its cream, greys and white, still none of the roles' colours and nothing moving by
 itself. The targets are as they were. Decided by order 87; the numbers, the reasons, the measures and the undo are in
 [0069](0069-the-pad-under-the-thumb.md).
+
+## Amended by order 108 (20 December 2026): no opening card to fit
+
+The story's opening card is gone ([0090](0090-the-way-in.md)): orders 42, 50 and 51's fitting of it (its foot off the home bar, its
+button in reach on a short screen) has nothing left to fit. The way in keeps its own room (its padding: under the bar, clear of a notch
+and the home bar) and hides the pad while it is up; the plate waits for it as it waited for the card.

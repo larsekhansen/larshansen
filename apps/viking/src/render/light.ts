@@ -416,7 +416,9 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
     /** After each frame, the kit's loop asks how long the page may rest (`game/rest.ts`). */
     rest(): number {
       const at = page.shown();
-      restMs = rest({ screen: page.screen(), moving: page.moving() || anyHeld(page.held), camX: view.camXf, camY: view.camYf, x: at.x, y: at.y });
+      // The way in (order 108, `render/wayin.ts`) moves while it is up: its beats fade, the glamour falls, the view eases out on him.
+      const telling = !!page.stage.querySelector?.(".wayin");
+      restMs = rest({ screen: page.screen(), moving: page.moving() || telling || anyHeld(page.held), camX: view.camXf, camY: view.camYf, x: at.x, y: at.y });
       rested = restMs > 0;
       return restMs;
     },

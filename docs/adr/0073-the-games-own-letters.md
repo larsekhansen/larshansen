@@ -88,3 +88,8 @@ the bar and the cards in the game's own hand; their words were still web text. O
   the mound's bar inside the page are in the letters now, lettered from feel's file (`letterPage`). What stays in the system font, each
   for its reason: the cards' paragraphs and the pause's line, the help line (a sentence the browser wraps), the loading board (up before
   feel's file), the raven's talk in the mound (`packages/maze`'s) and the maze's own page.
+
+## Amended by order 108 (20 December 2026)
+
+The story's opening lines, left in the system font on the opening card, are now drawn in the letters, a beat at a time, by the way in
+([0090](0090-the-way-in.md)).

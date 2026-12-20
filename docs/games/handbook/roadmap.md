@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 108 is chosen from the aspect map's ranking after order 107 (`../aspects/README.md`) and the open backlog.
+Order 108, the way in (G87, #382; ADR 0090), built on `way-in` and handed back for review: the story told in beats in the game's
+own letters over the game's pictures, the sound from the first press, the map close on him as he takes control. Not merged.
 
 ## Next
 
