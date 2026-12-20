@@ -185,7 +185,7 @@ export function createBack() {
     /** The card at the level's end: a run that came back says so after its time. */
     card(lang: "nb" | "en") {
       const line = back && document.getElementById("finish-line");
-      if (line) line.textContent += ` · ${BACK_WORDS[lang].time}`;
+      if (line) line.textContent += ` ${BACK_WORDS[lang].time}`;
       return back ? BACK_WORDS[lang].time : "";
     }
   };
