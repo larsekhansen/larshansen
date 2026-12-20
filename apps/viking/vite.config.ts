@@ -1,5 +1,6 @@
 import { gzipSync } from "node:zlib";
 import { defineConfig, type Plugin } from "vite";
+import { homeScreen } from "./src/home/plugin";
 
 // Served from larshansen.dev/viking/, next to the landing page (see .github/workflows/deploy.yml).
 // Each level after the first is one file, fetched when it is first needed; everything the levels
@@ -58,7 +59,8 @@ function plainImports(): Plugin {
 
 export default defineConfig({
   base: "/viking/",
-  plugins: [plainImports(), firstScriptBudget()],
+  // On the home screen (order 110, ADR 0092): the icon, the manifest and the service worker, written into `dist` (`src/home/plugin.ts`).
+  plugins: [plainImports(), firstScriptBudget(), homeScreen()],
   build: {
     // Order 90 (ADR 0072): none of Vite's preloading in the first script (its polyfill for `<link rel="modulepreload">`, 540 bytes
     // gzipped, and its helper that preloads a lazily loaded file's own imports beside it, 922). The page has only one stylesheet and no
@@ -118,6 +120,8 @@ export default defineConfig({
           // Light on the phone (order 90, ADR 0072): the record of the frames, `?perf`, the pause's "how it ran" card, the idle screens'
           // rest, the screen kept awake and the quality ladder. Fetched as the page starts and never waited for.
           if (/\/src\/(render\/light|game\/(record|ladder|rest))\.ts$/.test(id)) return "light";
+          // The page's half of the service worker (order 110, ADR 0092): fetched by light's file after the first frame, never on `?debug`.
+          if (/\/src\/keep\.ts$/.test(id)) return "keep";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";
           // The help line's words for a gamepad (order 97): fetched the first time a pad is used.

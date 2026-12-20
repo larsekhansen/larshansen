@@ -14,7 +14,14 @@
     <meta property="og:url" content="https://larshansen.dev/viking/" />
     <meta property="og:title" content="Vikingfjorden · Lars Hansen" />
     <meta property="og:description" content="Oslo has been put under a neon 80s glamour, and a viking with a T-bane card is lifting it, rune by rune: the Opera's quay, Akershus festning, Rådhuset, 17 May on Karl Johan, Holmenkollen, Akerselva, Nordmarka by night, under Stortinget, Ekeberg, Gamle Oslo, and line 2 from Bygdøy to Gamlebyen." />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- On the home screen (order 110, ADR 0092): the game's own icon and its manifest, written by the build (src/home/plugin.ts). -->
+    <link rel="icon" href="/viking/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/viking/icon-180.png" />
+    <link rel="manifest" href="/viking/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Viking" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body>
     <header class="bar">
