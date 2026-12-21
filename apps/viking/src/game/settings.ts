@@ -88,13 +88,14 @@ const systemQuery = () => (typeof matchMedia === "function" ? matchMedia("(prefe
 
 /**
  * The motion put on: `view.reduced` as the choice says, over the system's (the kit's listener sets the system's on a change; this one,
- * added after it, sets the choice again). As the device, nothing is touched. A `?debug` page keeps its own (`&reduced`) unless it asks
- * (`&motionset=less|full`).
+ * added after it, sets the choice again). As the device, nothing is touched. A `?debug` page has its own: `&reduced` (less) or
+ * `&motionset=less|full`, never what is stored.
  */
 let following = false;
 export function putMotion(choice?: MotionChoice) {
   const q = typeof location === "undefined" ? null : new URLSearchParams(location.search);
-  const asked = q?.get("motionset");
+  // `?debug&reduced` is less (the first script sets it too, for a browser that cannot be asked); `&motionset=` over it.
+  const asked = q?.get("motionset") ?? (q?.has("reduced") ? "less" : null);
   if (choice === undefined) {
     if (q?.has("debug")) {
       if (asked !== "less" && asked !== "full") return;
@@ -111,6 +112,8 @@ export function putMotion(choice?: MotionChoice) {
   }
 }
 let current: MotionChoice = "device";
+/** The motion in effect, as last put on (the card's row says it; a `?debug` page's own too). */
+export const motionNow = () => current;
 
 /**
  * Starting over (G82, ADR 0094, amending 0012): what it clears. The progress and the kept run, and everything that says what has been

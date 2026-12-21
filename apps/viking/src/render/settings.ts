@@ -7,7 +7,7 @@
 // stick, A, B) and a screen reader (a modal dialog, its title its name) all reach every row. A setting changes how the game is shown,
 // heard or felt, never its rules; with nothing stored each is today's game (`game/settings.ts`).
 import { CHOICES, choiceOf } from "../game/score/heard";
-import { keep, langNow, pulsesOn, putMotion, readSettings, startOver, type LangChoice, type MotionChoice } from "../game/settings";
+import { keep, langNow, motionNow, pulsesOn, putMotion, readSettings, startOver, type LangChoice, type MotionChoice } from "../game/settings";
 import { view } from "@larshansen/pixelkit/paint";
 import { browserLang } from "@larshansen/pixelkit/i18n";
 import { letterCard, lettered } from "./lettering";
@@ -150,7 +150,7 @@ function build(held: { on: boolean }) {
     const s = readSettings();
     sound.textContent = CHOICES[lang][choiceOf(mute()?.getAttribute("aria-pressed") === "true")];
     language.textContent = w.lang[LANGS.indexOf(s.lang)];
-    motion.textContent = w.motion[MOTIONS.indexOf(s.motion)];
+    motion.textContent = w.motion[MOTIONS.indexOf(motionNow())];
     vibration.textContent = w.vibration[+pulsesOn(s.vibration, view.reduced)];
     vibration.hidden = !can;
     const thumb = walkEl();
@@ -195,7 +195,7 @@ function build(held: { on: boolean }) {
     });
   langBack.addEventListener("click", () => show("main", language));
   motion.addEventListener("click", () => {
-    const next = NEXT_MOTION[readSettings().motion];
+    const next = NEXT_MOTION[motionNow()];
     keep("motion", next);
     putMotion(next);
     changed(motion);

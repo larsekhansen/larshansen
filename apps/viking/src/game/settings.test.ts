@@ -166,6 +166,11 @@ describe("a stepped page with the defaults", () => {
         putMotion();
         expect(view.reduced).toBe(r);
       }
+      // `&reduced` is less (the card's row says so).
+      Object.assign(globalThis, { location: { search: "?debug&reduced&steps=40" } });
+      view.reduced = false;
+      putMotion();
+      expect(view.reduced).toBe(true);
       // Asked (`&motionset=full`), the system's reduced motion is set aside.
       Object.assign(globalThis, { location: { search: "?debug&reduced&motionset=full" } });
       view.reduced = true;
