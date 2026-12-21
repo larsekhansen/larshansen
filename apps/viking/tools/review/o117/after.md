@@ -55,6 +55,16 @@ From `~/.cache/claude-scratch-larshansen/o117/bin/measures117.sh` on the final c
   `props.test.ts`, the upright sky counts (`render/upright.test.ts`) and `alive/speeds.test.ts`, `between.test.ts` pass unchanged; no
   bound was moved. The new test: `alive/frames.test.ts`, "what hits him is what he sees (#167)". The night skies upright are held by the
   upright tests as they were (the moon adds lit pixels, so the empty-to-the-eye counts can only fall); no new bound was set for them.
+- **The run files and the maze**: all 51 run files byte-identical to order 116's; the maze's runs the same (the diff is only the
+  folder written to); its ghosts 07b7a1800948 on both.
+- **repeat.ts**: 0 identical pairs on every level. **The loud views** (`behind.ts --plain`, the glance): 1 and 1, as they were.
+- **The mirrored walk** (`MIRROR=1`, the pad does not hide the game): 33 pass, 1 fail (Korketrekkeren), as before.
+- **Draws (ADR 0063)**, each level's heaviest frame upright, origin/main to the branch, two runs each: Korketrekkeren 1,774 to 1,873
+  (+5.6 %, the packed crusts), Gamle Oslo 9,250 to 9,075 (-1.9 %, the boards in one kept piece a house), every other level +0.0 %. On its
+  side (Gamle Oslo's plough and the heads, ten places): Gamle Oslo 7,009 to 6,831 (-2.5 %), the rest +0.0 %. Within the 10 %.
+- **Frame time at the ten heaviest places** (headless Firefox, software; read the change, not the size): upright 48.5 to 49.2 ms mean
+  (Nordmarka 72.1 to 72.0, 71.9 to 72.0, 57.0 to 57.8, 51.8 to 51.9, 43.3 to 42.8; Langkaia 40.5 to 42.0; Østensjøvannet 37.5 to 38.5,
+  37.2 to 38.0, 37.0 to 37.8; Gamle Oslo's middle 36.8 to 39.2); on its side 18.4 to 18.4 ms.
 - **After pictures**: 90 of item 0's places and throws from the final build, and 21 at desktop size in Norsk (`shots/after-*`).
 
 ## Every level's ground under the lane, upright
