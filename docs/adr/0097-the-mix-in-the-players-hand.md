@@ -66,7 +66,7 @@ rattle 7.7 (18.7). The step is heard three times a second, and at 11.5 dB under 
 under what he does once, as it should be, but heard on a phone. The rattle is a ledge's warning, which a player should hear.
 
 **8. Room** (ADR 0080): everything is in feel's file, the settings card's, the score's and the debug file; the kit's synth is in feel's
-file. The first script is 58,457 bytes gzipped (58,461 before: four bytes fewer, the chunks' names).
+file. The first script is 58,461 bytes gzipped by the root build, as on origin/main (the limit 58,500).
 
 **9. The card with eight rows.** On a short screen on its side (500 px tall or less) the card is one grid: the rows and Back three across,
 Back the last cell, the access line under them all, so Back is in view at 667 x 375 and on an iPhone on its side. Upright the rows
