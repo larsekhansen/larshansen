@@ -3177,7 +3177,8 @@ Order 112 (`orders/112-settings.md`; ADR 0094, amending 0012, 0076 and 0067; the
 - **Starting over.** `startOver()` clears `PROGRESS_KEYS` and `PROGRESS_PREFIXES` (`maze.ghost.`); the card then clears them again on
   `pagehide` and `visibilitychange` (the kept run is written as the page goes) and opens `location.pathname`. A new key that is
   progress goes in `PROGRESS_KEYS` (and `game/settings.test.ts`'s store); a setting does not.
-- **The first script.** The language's read only (7 to 9 bytes gzipped, 58,458 by the app's build against 58,451).
+- **The first script.** The language's read only (4 to 11 bytes gzipped as the chunks' names change: 58,455 to 58,462 by the app's
+  build against 58,451; the limit 58,500). `?debug&reduced` stays in it (moving it to feel's file cost 14 bytes more, not less).
 
 ## Known weak spots, as of order 16
 

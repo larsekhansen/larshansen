@@ -56,7 +56,7 @@ ranks them (ADR 0076's four sizes) and each shorter than the shake beside it (6,
 
 **3. One settings card** (`render/settings.ts`, a chunk of its own, fetched when first asked for). A modal dialog in the game's own hand:
 the pause card's board, letters and plates, placed where the game's cards stand, scrolling when a short screen cannot hold it; upright a
-column of rows, on its side and on a desktop three to a row. Reached from the pause card (Settings, after the sound, where the thumb's
+column of rows, on its side and on a desktop three to a row (two where three would clip a row's words, as on a 667-wide phone on its side; past the screen's foot it scrolls). Reached from the pause card (Settings, after the sound, where the thumb's
 button stood) and from the line map (Settings, where the thumb's control stood: under the body's upright and on a desktop, beside it on a
 phone on its side); a pad's Start opens it on the map. Its rows, each a button that changes it (or opens its choices), its new value said
 in the live region:
@@ -106,7 +106,7 @@ often: it is inside the settings card, which is itself a press from the pause ca
 
 **5. Seen by Lars.** `?debug&settings` opens the card (over the pause card with `&paused`, on the map otherwise); `=lang` its language's
 choices, `=over` the confirmation. `&pad` and `&vibrate` pretend a device that pulses (its row shown, every pulse logged, none sent).
-`&motionset=less|full` sets the motion for that page (a `?debug` page keeps its own otherwise). In `tools/links.ts`.
+`&motionset=less|full` sets the motion for that page, over `&reduced` (a `?debug` page never reads the stored motion; the card's Motion row says the motion in effect). In `tools/links.ts`.
 
 ## Held
 
@@ -124,7 +124,7 @@ choices, `=over` the confirmation. `&pad` and `&vibrate` pretend a device that p
 
 - A pulse has not been felt by anyone: the Pi has no phone or pad. Its sizes are a reasoned first guess, for Lars to judge.
 - A language change in a level costs what any reload costs: back at the last flag or bench (ADR 0093).
-- The first script carries the language's read (7 to 9 bytes gzipped); everything else is in feel's file and the card's own.
+- The first script carries the language's read (4 to 11 bytes gzipped as the chunks' names change: 58,451 at origin/main, 58,455 to 58,462 here, the limit 58,500); everything else is in feel's file and the card's own.
 
 ## Not chosen
 
