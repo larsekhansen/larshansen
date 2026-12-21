@@ -29,6 +29,17 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A tool that finds a node by its shape breaks when the graph changes** (order 116): `hear/audio.ts`'s `busChain` took the master's
+  input that was a filter of one input for the bus; with the effects' own volume in front of their low cut the low cut had one input,
+  and the twenty-minute test found no layers on "the bus"; `voices()` (the table's edges and clicks) took the effects' whole sum for
+  one voice in the same way, which no test caught: only a table compared row by row did. When a synth gains a node, run
+  `tools/hear.test.ts` and the table before the measures, and compare every column, not just the loudness.
+- **The page's synth varies by `Math.random`** (order 116): two renders of `SFX_OPTS` with the same seed differ in every varied sound
+  (the coin by -4 dB). To compare a sound before and after, render with hear's `PAGE` (the variation off), as the table does.
+- **A grid item that spans the columns sizes them** (order 116): the settings card's access line, spanning three `auto` columns, gave
+  its whole line's width to the last two and squeezed the first below its words at 667 x 375. `width: 0; min-width: 100%` on a spanning
+  text keeps it out of the columns' sizing.
+
 - **The kit's camera never arrives** (order 115): it eases after its focus by a time constant (130 ms), so a camera asked to be back on him
   by a given step is still a few pixels short then (the plough's entrance upright: 24 steps left, him 5 CSS px from the edge). To be
   there at a set time, give it a path that ends there and put the focus where this frame's ease lands the camera on the path

@@ -407,6 +407,39 @@ describe("the pause card by a pad: the cross or the stick moves, A presses, B re
   });
 });
 
+describe("a volume on the settings card by a pad (order 116, ADR 0097)", () => {
+  test("on a volume the cross's or the stick's left and right step it, up and down still move; elsewhere left and right move", () => {
+    const log: string[] = [];
+    let onVolume = true;
+    const card = {
+      move: (by: number) => void log.push(`move ${by}`),
+      press: () => void log.push("press"),
+      back: () => void log.push("back"),
+      goOn: () => void log.push("on"),
+      step: (by: number) => (onVolume ? (log.push(`step ${by}`), true) : false)
+    };
+    const e = createEdges();
+    const read = (p: PadLike) => onSettings(e.read(handOf(p)), card);
+    const q = (over: Partial<PadLike> & { b?: number[] }) => ({ connected: true, axes: over.axes ?? [0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: !!over.b?.includes(i) })) });
+    for (const [on, held, want] of [
+      [true, { b: [RIGHT] }, "step 1"],
+      [true, { b: [14] }, "step -1"],
+      [true, { axes: [0.8, 0] }, "step 1"],
+      [true, { axes: [-0.8, 0] }, "step -1"],
+      [true, { b: [DOWN] }, "move 1"],
+      [true, { b: [12] }, "move -1"],
+      [false, { b: [RIGHT] }, "move 1"],
+      [false, { b: [14] }, "move -1"]
+    ] as const) {
+      onVolume = on;
+      log.length = 0;
+      read(q({}));
+      read(q(held as Partial<PadLike> & { b?: number[] }));
+      expect(log).toEqual([want]);
+    }
+  });
+});
+
 describe("the line map's pause: the settings card, by Start, Escape and P (order 113, #200)", () => {
   test("Start on the map opens the settings card and pauses nothing; not while the card or the way in's story is up", () => {
     rest();

@@ -111,8 +111,11 @@ export function drive(e: Hand, buttons: ButtonLike[], active: unknown, back?: ()
  * on), A presses, B goes back a step (from a row's choices to the rows, from the rows out), Start goes on (order 113: the card closed
  * from any panel, and over the pause card the game resumed, as one press of Start paused it).
  */
-export function onSettings(e: Hand, card: { move(by: number): void; press(): void; back(): void; goOn(): void }) {
-  const by = (e.down || e.right ? 1 : 0) - (e.up || e.left ? 1 : 0);
+export function onSettings(e: Hand, card: { move(by: number): void; press(): void; back(): void; goOn(): void; step?(by: number): boolean }) {
+  // On a volume (order 116) left and right step it; elsewhere they move as down and up do.
+  const across = (e.right ? 1 : 0) - (e.left ? 1 : 0);
+  const stepped = !!across && !!card.step?.(across);
+  const by = stepped ? (e.down ? 1 : 0) - (e.up ? 1 : 0) : (e.down || e.right ? 1 : 0) - (e.up || e.left ? 1 : 0);
   if (by) card.move(by);
   if (e.a) card.press();
   if (e.start) card.goOn();
@@ -279,6 +282,7 @@ export function padFocus(b: HTMLElement | undefined) {
   if (!b) return;
   padShown();
   for (const was of document.querySelectorAll("[data-padfocus]")) was.removeAttribute("data-padfocus");
-  b.setAttribute("data-padfocus", "");
+  // A volume's slider (order 116): its plate is what shows the ring.
+  (b.closest(".vol") ?? b).setAttribute("data-padfocus", "");
   b.focus({ preventScroll: true });
 }

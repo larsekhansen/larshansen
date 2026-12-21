@@ -74,6 +74,49 @@ export function keep<K extends keyof Settings>(k: K, v: Settings[K]) {
   write(SETTING_KEYS[k], stored);
 }
 
+/**
+ * The two volumes (order 116, G73, ADR 0097): the music's and the effects', in steps from 0 to 10, each kept under its own key and
+ * only when not 10 (the default, the game as it was). The music's is how loud it is when it plays: whether it plays is the sound's
+ * choice (`viking.music`, the score's `musicOff`), and the card shows the music at 0 while the choice is "effects only" (`render/settings.ts`).
+ */
+export const VOLUME_KEYS = { music: "viking.musicVolume", effects: "viking.effectsVolume" } as const;
+export type Part = keyof typeof VOLUME_KEYS;
+export const VOLUME_STEPS = 10;
+/** A part's step as kept: a whole number from 0 to 10 (the music's from 1: its 0 is the choice), anything else 10. */
+export function readVolume(part: Part, get: Read = read): number {
+  let v: string | null = null;
+  try {
+    v = get(VOLUME_KEYS[part]);
+  } catch {
+    // as the default
+  }
+  const n = v === null || !/^\d+$/.test(v) ? VOLUME_STEPS : Number(v);
+  return n >= (part === "music" ? 1 : 0) && n <= VOLUME_STEPS ? n : VOLUME_STEPS;
+}
+/** A part's step kept (10 as no key). */
+export const keepVolume = (part: Part, step: number) => write(VOLUME_KEYS[part], step === VOLUME_STEPS ? null : String(step));
+/**
+ * A step's gain: the square of its share of the ten (10 is 1, the game as it was; 5 is 0.25, 12 dB down; 1 is 0.01, 40 dB down; 0
+ * nothing), so each step is heard as a like change, as a fader's taper is.
+ */
+export const gainOf = (step: number) => (Math.max(0, Math.min(VOLUME_STEPS, step)) / VOLUME_STEPS) ** 2;
+
+/**
+ * One truth for the sound (order 116, ADR 0097): what a volume's row shows, by the choice (0 everything, 1 effects only, 2 nothing,
+ * the score's `choiceOf`): 0, read "off", where the choice silences its part (both at nothing, the music at effects only); else its step.
+ */
+export const shownVolume = (part: Part, step: number, choice: number) => (choice === 2 || (part === "music" && choice === 1) ? 0 : step);
+/**
+ * A volume's row moved to `to` (order 116): the step to keep, and the choice after it. The music at 0 is "effects only" (its step kept
+ * as 10, for when it plays again: the pause card's "all" then brings it back as the game was); moved up from there it is "all" again.
+ * The effects' 0 silences every effect and leaves the choice as it is. With the switch off the rows do not move (`render/settings.ts`).
+ */
+export function movedVolume(part: Part, to: number, choice: number): { step: number; choice: number } {
+  const step = Math.max(0, Math.min(VOLUME_STEPS, Math.round(to)));
+  if (part === "effects" || choice === 2) return { step, choice };
+  return step ? { step, choice: 0 } : { step: VOLUME_STEPS, choice: 1 };
+}
+
 /** The language: the one chosen, or the browser's. */
 export const langOf = (choice: LangChoice, browser: "nb" | "en"): "nb" | "en" => (choice === "device" ? browser : choice);
 /** The page's language now, as `main.ts` reads it at load: the one chosen, or the browser's. Every lazy file asks this, not the browser. */
@@ -118,7 +161,8 @@ export const motionNow = () => current;
 /**
  * Starting over (G82, ADR 0094, amending 0012): what it clears. The progress and the kept run, and everything that says what has been
  * seen or won: the way in's story, the gifts' moments, the endings heard, the gold helmet, the feather, and the mound's marks, the levels
- * reached in it and its ghosts. The settings stay: the sound, the thumb, the body, help, the language, the motion and the pulses.
+ * reached in it and its ghosts. The settings stay: the sound, the thumb, the body, help, the language, the motion and the pulses,
+ * and since order 116 the two volumes.
  */
 export const PROGRESS_KEYS = [
   "viking.progress",

@@ -333,6 +333,25 @@ export let musicOff = (() => {
     return false;
   }
 })();
+/** Told when the music's half changes (order 116): feel's file moves the synth's music volume with it (`render/feel.ts`). */
+export const musicHook: { on: ((off: boolean) => void) | null } = { on: null };
+/** The pause card's button named again (order 116), once `choice` has wired it. */
+let renamed: (() => void) | null = null;
+/**
+ * The music's half of the choice set (order 116, ADR 0097): by the pause card's button, and by the settings card's music volume, whose
+ * 0 is "effects only" (the music turned down to nothing) and whose 1 and up turn it back on. Kept unless asked not to, and the pause
+ * card's button named again, so every control says the same.
+ */
+export function musicTo(off: boolean, keep = true) {
+  musicOff = off;
+  try {
+    if (keep) localStorage.setItem(MUSIC_KEY, off ? "0" : "1");
+  } catch {
+    // storage refused: the choice lasts for this visit
+  }
+  musicHook.on?.(off);
+  renamed?.();
+}
 /** The choice now, by the page's switch: 0 everything, 1 effects only, 2 nothing. */
 export const choiceOf = (muted: boolean) => (muted ? 2 : musicOff ? 1 : 0);
 /**
@@ -341,16 +360,10 @@ export const choiceOf = (muted: boolean) => (muted ? 2 : musicOff ? 1 : 0);
  */
 export function choice(sfx: Pick<Sfx, "muted">, button: HTMLButtonElement, mute: HTMLButtonElement, lang: "en" | "nb") {
   const named = () => (button.textContent = CHOICES[lang][choiceOf(sfx.muted)]);
+  renamed = named;
   const to = (c: number, keep = true) => {
     if ((c === 2) !== sfx.muted) mute.click();
-    if (c < 2) {
-      musicOff = c === 1;
-      try {
-        if (keep) localStorage.setItem(MUSIC_KEY, musicOff ? "0" : "1");
-      } catch {
-        // storage refused: the choice lasts for this visit
-      }
-    }
+    if (c < 2) musicTo(c === 1, keep);
     named();
   };
   button.onclick = () => to((choiceOf(sfx.muted) + 1) % 3);

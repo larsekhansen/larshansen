@@ -8,7 +8,7 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 |---|---|---|---|---|---|---|
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
-| 3 | A3 Mix & audio implementation | 3 | 4 | 2.5 | medium | 4.5 |
+| 3 | A3 Mix & audio implementation | 3 | 4 | 3 | medium | 3 |
 | 4 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 5 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
 | 6 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
@@ -579,7 +579,9 @@ Decision: 2.5. ASSESS 3 (full event coverage) and RED 2 (variation 0.5, ambience
 - **G49** (A2.2; impact 3, effort S): Nobody has heard any sound, on any device.
 - **G50** (A2.5; impact 1, effort S): The hero has no voice and speech has no talk blips.
 
-## A3 Mix & audio implementation: 2.5 of 5 (target 4, weight 3, confidence medium)
+## A3 Mix & audio implementation: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 116 (the lead, 21 December 2026): 2.5 to 3.** Since order 116 (ADR 0097, amending 0062, 0075 and 0094) the player sets the music and the effects apart (A3.5, G73 closed): Music and Effects on the settings card in ten steps each, a gain the square of the share, remembered and kept by starting over, set by keys, touch, a pad and a screen reader, and one truth with the bar's switch, M and the pause card (music at 0 is "effects only"); a quieter effect ducks and carves the music less. A fade asked in a fade starts from where the gain is (#222: a card straight after a level starts goes under at once, 0.25 s late before). The door, the gate and the thud carry about 30 % of their energy over 250 Hz (3 to 6 % before), 6 to 9 dB louder on a phone's speaker (A3.7 in part: the stone, the arrival, the boss's hit and the glug are still mostly under 250 Hz), and the step, both landings and a ledge's rattle sit within 12 dB of their families. A minute of play at the defaults stays in order 93's window (-17.0 and -17.7 LUFS, true peak -1.6 and -1.5 dBFS). The implementer proposed 3.5; the lead gives 3: nobody has heard any of it on a phone, there is no panning (A3.4), and the first tap and the silent switch are still unknown on a real iPhone. 3.5 once heard on a phone.
 
 **Held after order 93 (the lead, 14 December 2026): 2.5.** Since order 93 (ADR 0075, amending 0062 and 0061): a minute of play -16.8 to -18.0 LUFS as a phone plays it (from -20.4 to -21.6), the true peak at most -1.2 dBFS; the viking page 4 dB louder with the effects' booms cut under 150 Hz and the limiter's threshold at -6.5; the effects over the music by a 9 dB carve in their own band (never under 250 Hz) and a duck's depth by rank (6, 4, 1 dB), the coin brightened (line 1's coin 4.5 to 4.9 LU over the music at the lowest tenth, from under 1; line 2's 1.3 to 1.8 broadband, 7.3 to 7.6 as a speaker plays it), the swan's hiss 3.5 over the serpent's fight; the music's swing unchanged; the cap steals by rank instead of refusing, panners pooled; places by height and called on the way; the mound and a beaten boss in time; music and effects apart on the pause card (G73). Held: the limiter now works 0.3 to 1.1 % of a minute (2.6 % in the encore), the bosses' voices are thinner broadband, and nobody has heard any of it; 3 once heard on an iPhone, as before.
 

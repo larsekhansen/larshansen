@@ -816,14 +816,22 @@ export function voices(ctx: Ctx, from = 0, to = Infinity): { node: Node; from: n
     let d = lim ? lim.inputs[0] : top;
     // Order 93: a page's low cut between the master and the limiter is left out, as the pre-delay is: each voice as it is made.
     while (d instanceof Biquad && d.inputs.length === 1) d = d.inputs[0];
-    const list = (d instanceof Gain && !d.gain.inputs.length ? d.inputs : [d]).flatMap((v) => (v instanceof Biquad && v.inputs.length > 1 ? v.inputs : [v]));
-    for (const v of list) {
+    // Order 116: the effects' volume, one gain before their low cut, holds every voice (its gain is applied as the master's is).
+    const open = (v: Node): { v: Node; by: Gain | null }[] => {
+      if (!(v instanceof Biquad)) return [{ v, by: null }];
+      if (v.inputs.length > 1) return v.inputs.map((u) => ({ v: u, by: null }));
+      const w = v.inputs[0];
+      return w instanceof Gain && w.inputs.length > 1 ? w.inputs.map((u) => ({ v: u, by: w })) : [{ v, by: null }];
+    };
+    const list = (d instanceof Gain && !d.gain.inputs.length ? d.inputs : [d]).flatMap(open);
+    for (const { v, by } of list) {
       const [s0, s1] = span(v);
       if (s1 <= s0 || s0 / SR < from || s0 / SR >= to) continue;
       const x = renderNode(v, s0, s1 - s0);
       const g = d instanceof Gain && v !== d ? d.gain.frames(s0, s1 - s0) : null;
+      const k = by ? by.gain.frames(s0, s1 - s0) : null;
       const y = new Float32Array(s1 - s0);
-      for (let i = 0; i < y.length; i++) y[i] = x[i] * (g ? g[i] : 1) * after;
+      for (let i = 0; i < y.length; i++) y[i] = x[i] * (g ? g[i] : 1) * (k ? k[i] : 1) * after;
       out.push({ node: v, from: s0, x: y });
     }
   }
@@ -851,8 +859,9 @@ export function busChain(ctx: Ctx): { bus: Node; chain: Node[] } | null {
   const src = (n: Node) => n instanceof Osc || n instanceof BufferSrc;
   const own = (n: Node) => n instanceof Gain && n.inputs.length === 1 && (src(n.inputs[0]) || (n.inputs[0] instanceof Biquad && n.inputs[0].inputs.some(src)));
   for (const top of m?.inputs ?? []) {
-    // (A filter gathering many sources is the effects' own low cut, order 93: not the bus.)
-    if (own(top) || !(top instanceof Gain || top instanceof Biquad) || (top instanceof Biquad && top.inputs.length !== 1)) continue;
+    // (A filter gathering many sources is the effects' own low cut, order 93: not the bus. Since order 116 the low cut may have one
+    // input, the effects' own volume: a high-pass is never the bus's.)
+    if (own(top) || !(top instanceof Gain || top instanceof Biquad) || (top instanceof Biquad && (top.inputs.length !== 1 || top.type === "highpass"))) continue;
     const chain: Node[] = [];
     let n: Node = top;
     while (n.inputs.length === 1 && (n.inputs[0] instanceof Gain || n.inputs[0] instanceof Biquad) && !own(n.inputs[0])) {

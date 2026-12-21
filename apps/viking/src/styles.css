@@ -1706,7 +1706,9 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
    headless window on the Pi has the focus, so `:focus` never draws in its pictures. */
 body.gamepad-hand #finish .actions button:focus,
 body.gamepad-hand #settings .actions button:focus,
-body.gamepad-hand .actions button[data-padfocus] {
+body.gamepad-hand #settings .vol:focus-within,
+body.gamepad-hand .actions button[data-padfocus],
+body.gamepad-hand .actions .vol[data-padfocus] {
   border-color: var(--cream);
   outline: 3px solid #ffd36b;
   outline-offset: 2px;
@@ -2082,7 +2084,8 @@ body.setting #finish {
     grid-template-columns: repeat(3, auto);
   }
 
-  body.touch #settings .actions button {
+  body.touch #settings .actions button,
+  body.touch #settings .vol {
     padding-left: 8px;
     padding-right: 8px;
   }
@@ -2090,5 +2093,162 @@ body.setting #finish {
   #settings .panel p {
     margin-top: 2px;
     line-height: 1.2;
+  }
+}
+
+/*
+ * The two volumes (order 116, ADR 0097, `render/settings.ts`): a plate as the rows' buttons are, its name and value in the letters, and
+ * beside them a slider of ten cells under the game's own look, lit to the step (`--v`). The browser's own slider takes the keys and a
+ * screen reader; the plate takes a tap or a drag (the slider takes no pointer). With the sound's switch off it is dimmed and still.
+ * Undo: this block out (and the rows in the card).
+ */
+#settings .vol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 1px solid var(--board-dark);
+  background: var(--plate);
+  box-shadow: inset 1px 1px 0 var(--board-lit), inset -1px -1px 0 var(--board-shade);
+  color: var(--cream);
+  font: 600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body.touch #settings .vol {
+  min-height: 56px;
+  padding: 6px 20px;
+}
+
+#settings .vol span {
+  flex: none;
+  white-space: nowrap;
+}
+
+#settings .vol input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 5.5em;
+  width: 5.5em;
+  min-width: 3.5em;
+  height: 12px;
+  margin: 0;
+  border: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), var(--plate) calc(10% - 2px) 10%),
+    linear-gradient(to right, var(--cream) calc(var(--v, 10) * 10%), var(--board-dark) 0);
+}
+
+#settings .vol input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 12px;
+  border: 0;
+}
+
+#settings .vol input::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  border: 0;
+  background: none;
+}
+
+#settings .vol input::-moz-range-track {
+  background: transparent;
+}
+
+#settings .vol input:focus {
+  outline: none;
+}
+
+#settings .vol:hover,
+#settings .vol:focus-within {
+  border-color: var(--cream);
+}
+
+#settings .vol:focus-within {
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}
+
+#settings .vol.off {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/*
+ * Eight rows with Back in view (order 116, ADR 0097): with the two volumes the rows are three high on a phone on its side, and Back
+ * fell under the screen's foot. There, on any short screen on its side, the card is one grid: the rows and Back in it three across
+ * (Back the last cell, where a row would be), the access line under them all. Upright the rows scroll and Back stays at the card's
+ * foot, over them; a row moved to by the keys or a pad is scrolled clear of it. Undo: this block out.
+ */
+#settings .panel.main > .actions:not(.rows) {
+  position: sticky;
+  bottom: -18px;
+  margin: 10px -28px -18px;
+  padding: 8px 28px 18px;
+  background: var(--board);
+}
+
+#settings {
+  scroll-padding-bottom: 96px;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #settings .panel.main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(15em, 30%), 1fr));
+    gap: 8px;
+  }
+
+  #settings .panel.main > .actions {
+    display: contents;
+  }
+
+  #settings .panel.main > strong,
+  #settings .panel.main > .access {
+    grid-column: 1 / -1;
+  }
+
+  #settings .panel.main > .access {
+    order: 1;
+    margin-top: 0;
+  }
+
+  /* The title and the access line span the columns and size none of them: as wide as the rows make the card, no wider. */
+  #settings .panel.main > strong,
+  #settings .panel.main > .access {
+    width: 0;
+    min-width: 100%;
+  }
+
+  #settings {
+    scroll-padding-bottom: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 420px) and (max-width: 760px) {
+  #settings .panel.main {
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+
+  /* The slider as short as its ten cells read (5 px each), so the three columns keep within 667 px. */
+  #settings .vol {
+    gap: 8px;
+  }
+
+  #settings .vol input {
+    flex: 0 0 3.5em;
+    width: 3.5em;
   }
 }

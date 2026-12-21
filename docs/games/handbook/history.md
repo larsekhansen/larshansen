@@ -10,6 +10,26 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 116: the mix in the player's hand
+
+Order 116, the mix in the player's hand (`orders/116-the-mix-in-hand.md`; branch `mix`; built and reviewed on 21 December, PR #414;
+ADR 0097, amending 0062, 0075 and 0094): A3, the mix, third on the aspect map and the highest aspect that does not wait for Lars's ear,
+and four sound issues (#219, #222, #210, #211). Item 0 found #219's voice cap already mended by order 93 and the rest still there. The
+settings card got Music and Effects, 0 to 10 each, a gain the square of the share, remembered and kept by starting over, set by keys,
+touch, a pad's left and right and a screen reader; music at 0 is "effects only" and the switch off reads both as off, so the bar, M, the
+pause card and the settings card never disagree; a quieter effect ducks and carves the music less. The kit's fader now starts a move
+from where the gain is (a fade settles in 0.30 s, 0.55 s before). The door, the gate and the thud got their own harmonics over their
+booms, about 30 % of their energy over 250 Hz (3 to 6 % before), 6 to 9 dB louder on a phone's speaker; the step, the landings and the
+rattle came to about 11.5 dB under their families (14 to 19). The kit's two new options, `volumes` and `named`, are the viking page's
+alone; the front page's sounds and pictures are byte-identical. A minute of play at the defaults is as before (-17.0 and -17.7 LUFS);
+the walk's 380 frames, the run files and the ghosts identical; the first script 58,461 bytes. `?debug&mix=115` plays the old sounds. A3
+2.5 to 3 (the implementer proposed 3.5; nobody has heard it). Panning was optional and not done.
+
+What it left: for Lars, whether the steps feel even, whether the door, the gate and the thud still sound like themselves and carry on a
+phone, whether the louder step is too much, whether a change under the pause card should be heard at once (#416); for nobody,
+panning, the stone's, the arrival's, the boss's hit's and the glug's lows, a sample under the pause card, the access line behind Back
+upright on an iPhone (#415).
+
 ## Order 115: no rough edges
 
 Order 115, no rough edges (`orders/115-no-rough-edges.md`; branch `edges`; built and reviewed on 21 December, PR #411; no ADR, as no
