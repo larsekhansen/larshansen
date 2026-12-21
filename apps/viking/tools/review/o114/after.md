@@ -53,6 +53,13 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
   The differing: Vigelandsparken's every place, Ekeberg's two, Gamle Oslo's block and Kampen (and one house on its side, where the block
   shows at the edge), Slottet's two. The thrown pictures caught no stone or cone in flight at the steps chosen (the two pairs are
   identical); the 4x sheets (`figs-*/thrown-*.png`) show them. Pairs side by side: `crops/pairs/<size>-<place>.png`.
+- **Draws** (ADR 0063's rule, `?debug&perf`, rectangles and copies, order 86's 85 places upright on an iPhone, two runs each side):
+  each level's heaviest frame the same but Ekeberg **+5.2 %** (4,551 to 4,787: the three upright ribbons; within the 10 %),
+  Slottet -0.4 % and Vigelandsparken **-15.8 %** (2,668 to 2,247: the bridge's and the plateau's figures copied, not drawn as
+  rectangles). On its side (order 103's ten heaviest places, the plough and the heads): unchanged. Ekeberg on its side is not among them;
+  its five ribbons are three rectangles a four-pixel column where the lines were two a two-pixel one, so fewer there by construction.
+- **Frame time** at the ten heaviest places (iPhone upright): mean 48.2 ms before, 48.9 after (Nordmarka's dark, none of them changed:
+  noise between runs); on its side 18.3 to 18.4 ms. `work/perf-max.txt`.
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
