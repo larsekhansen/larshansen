@@ -72,7 +72,7 @@ Before beside after (before above, after below, each at the size where it showed
 | #286.1 | `pair-coin.png` (5x) | Before: the coin over the "3". After: the "3" clear, the coin swelling to its right |
 | #286.3 | `pair-runes.png` (upright, 4x), `pair-runes-desk.png` | The empty runes a step brighter on their wells; the ringed one and the tiles as before |
 | #164 | `pair-salmon.png` (6x, steps 10 and 14 of its dive) | Before: the outline's pale and dark rows under the water's top. After: cut at the water |
-| #168 | `pair-tells-desk.png` (5x), `pair-tells-phone.png` (steps 130, 150, 156: at rest, then the tell's two beats) | Before: a snout of four rows (three), the stones on one beat. After: its head and whiskers over the cover, the stones on both |
+| #168 | `pair-tells-three.png` (desktop, 4x: the track rat, the salmon's water and the Angry Boy, each hidden or at rest and then at its tell); `pair-tells-desk.png` (5x), `pair-tells-phone.png` (steps 130, 150, 156) | Before: a snout of four rows (three on the second beat), the stones lit on one beat. After: its head and whiskers over the cover, the stones lit on both beats; the salmon's splash and the boy's wind-up as before |
 
 Both languages: the only words these items show are the bosses' plates (as before; `shots/after-desk-nb/` in Norsk) and the bar's link
 names (unchanged). The bar's numbers after (`work/probe-after-{360x640,390x844,844x390}.jsonl`, `bin/probe.ts`):
@@ -103,3 +103,4 @@ and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance h
 | The other packages and apps | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail |
 | `tools/hear.ts --check` | exit 0 |
 | The front page's 28 pictures (`front/`) | 28 of 28 byte-identical to origin/main |
+| `links.ts`, the whole list, one run (on the build at e82251e, the maze's and the front page's) | 285 of 285 addresses came up as named, exit 0, in 2,511 s; for-lars's five new ones among them |
