@@ -16,7 +16,8 @@ import { GIFT, GIFT_BUTTON, GIFT_WORDS, asked, drawGift, falling, given, mark, w
 // A life lost: the blow is held a few steps, his helmet flies off, he goes up and back and lands flat on his back where he was hit (the
 // rules have already put him back at the flag: the page draws the beat where he was the step before), the view goes dark, the camera cuts
 // to him at the flag under the dark, and the view comes back with the ring that has always closed on him there. The last life: the same
-// beat, then the Game over card over him lying there. With reduced motion: a short still beat, a fade, the cut, nothing thrown.
+// beat, then the Game over card over him lying there. With reduced motion: a short still beat, a fade, the cut, nothing thrown. A beat
+// cut short by a press (order 115) cuts to the flag under the dark too, and the dark lifts over the beat's own last steps as he plays.
 //
 // A boss met, the first time it wakes in a visit: a second held, the camera easing on to its arena (`alive/arena.ts`), the sound falling
 // away (the score's `hushed`) and then the headliner's sting, its name on a plate. The boss's layer of the music comes in on its next bar
@@ -221,6 +222,11 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
   let poked = false;
   /** The camera jumps to him now (the cut, or a beat cut short). */
   let jump = false;
+  /**
+   * A beat cut short (order 115, #266): the camera cuts to the flag under the beat's own dark, which lifts as the game goes on (the press
+   * ends the hold at once, as before): how dark it was at the cut, the page's step then, and the steps it lifts over.
+   */
+  let lift: { from: number; at: number; steps: number } | null = null;
   /** The plate up: its words, the steps it was held, the step it began to go. */
   let plate: { words: Plate; held: number; gone: number | null } | null = null;
   let stung = false;
@@ -272,6 +278,13 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
     for (const f of run) f();
   };
 
+  /** How dark the view is drawn now (0 to 1): the beat's dark, the dim under Game over's card, or the lift after a beat cut short. */
+  const shade = (): number => {
+    if (m?.kind === "fall") return darkness(m);
+    if (lying) return OVER_DIM;
+    return lift ? Math.max(0, lift.from * (1 - (now - lift.at) / lift.steps)) : 0;
+  };
+
   return {
     /** A new visit to a level: nothing met yet. */
     visit(l: "nb" | "en") {
@@ -286,6 +299,7 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
       plate = null;
       lying = null;
       jump = false;
+      lift = null;
       shown = null;
       told = null;
       light(null);
@@ -319,6 +333,7 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
         fresh = beat.steps;
         poked = false;
         plate = null;
+        lift = null;
         return false;
       }
       const woke = ev.troll === "wake" || ev.boss === "wake";
@@ -368,6 +383,12 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
       if (m.age < steps && !(pressed && m.age >= least)) return steps - m.age;
       // A gift's press does nothing else (order 109): it is not kept for his first step, as a beat's or an entrance's is.
       if (m.kind === "gift" && pressed) input.endStep?.();
+      // A beat cut short goes to the flag through the beat's own dark (order 115, #266): all dark at the cut, as the full beat's is, lifting
+      // over the beat's own last steps while he plays; cut short after the cut, its lift goes on from where it was. Not under Game over's card.
+      if (m.kind === "fall" && !m.over && m.age < m.beat.steps) {
+        const b = m.beat;
+        lift = m.age < b.cut ? { from: 1, at: now, steps: b.steps - b.cut } : { from: darkness(m), at: now, steps: b.steps - m.age };
+      }
       end();
       return 0;
     },
@@ -462,13 +483,18 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
       const u = textCtx();
       const g = giftAlpha();
       if (shown && g > 0) drawGift(u, shown.gift, shown.words, bar, pad(), g, shown.held);
-      const dark = m?.kind === "fall" ? darkness(m) : lying ? OVER_DIM : 0;
+      const dark = shade();
       if (dark > 0) {
         u.fillStyle = `rgba(5, 5, 12, ${dark.toFixed(3)})`;
         u.fillRect(0, 0, view.cssW, view.cssH);
       }
       const a = plateAlpha();
       if (plate && a > 0) drawPlate(u, plate.words, bar, a, view.reduced ? 0 : 1 - Math.min(1, a));
+    },
+    shade,
+    /** A boss's entrance held now: its held steps (the "!" over it goes by them, order 115); else null. */
+    entering(): number | null {
+      return m?.kind === "entrance" ? m.age : null;
     },
     /** What is going on (for the tests and `?debug`). */
     get moment(): Moment | null {

@@ -2,20 +2,20 @@ import { describe, expect, test } from "bun:test";
 import { PLAYER } from "@larshansen/pixelkit/config";
 import { view } from "@larshansen/pixelkit/paint";
 import { viewFor } from "@larshansen/pixelkit/stage";
-import { LOOK_AHEAD } from "@larshansen/pixelkit/camera";
+import { EASE_MS, LOOK_AHEAD } from "@larshansen/pixelkit/camera";
 import type { Action, Input } from "@larshansen/pixelkit/input";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { newPlay, stepPlay, type Events, type Play, type PlayIntent } from "../game/play";
 import { SHIELD_RULES } from "../game/shield";
 import { ORDER, loadLevel } from "../levels/index";
 import type { LevelDef } from "../levels/types";
-import { createFeel } from "../render/feel";
+import { ALERT_PULSE, ALERT_STEPS, alertSize, createFeel, heldAlertAge } from "../render/feel";
 import { padLayout, type Insets } from "../render/pad";
 import { widest } from "../render/widest";
 import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
 import { BAR_CAP, bossPlate } from "../render/lettering";
 import { width as letterWidth } from "../render/letters";
-import { LEAP, LEAP_MS, NARROW, ROOM, ZONE_MS, createZone, framedX, frameArena, lookUp, revealX, SHOWN } from "./arena";
+import { DRAWN, LEAP, LEAP_MS, NARROW, ROOM, SETTLED, ZONE_MS, createZone, framedX, frameArena, lookUp, revealX, settleX, SHOWN } from "./arena";
 import { EASY } from "./lead";
 import { DOWN, HAIR, HIM_INK, MARGIN } from "./him";
 import { MIN_WIDTH } from "../view";
@@ -153,6 +153,47 @@ describe("a lost life seen (order 83, G46)", () => {
     pg.input.hold("jump", true);
     while (pg.tick() === null);
     expect(a.p.body.vy).toBeLessThan(0);
+  });
+
+  test("order 115 (#266): a beat cut short goes to the flag under the beat's own dark, lifting as he plays; the press still ends the hold at once", async () => {
+    const was = view.reduced;
+    for (const reduced of [false, true]) {
+      view.reduced = reduced;
+      for (const past of [0, 4, -2]) {
+        const a = await quay();
+        const pg = page(a.p, a.def);
+        pg.input.hold("right", true);
+        for (let k = 0; k < 600 && !pg.feel.moments.moment; k++) pg.tick();
+        const m = pg.feel.moments.moment as Fall;
+        expect(m.kind).toBe("fall");
+        const b = m.beat;
+        expect(b).toBe(reduced ? STILL_BEAT : BEAT);
+        // Held past its first steps (and, for the last, two steps past the cut: the lift already going), then a press.
+        const extra = past < 0 ? b.cut - b.least - past : past;
+        for (let k = 0; k < b.least + extra; k++) expect(pg.tick()).toBeNull();
+        const before = pg.feel.moments.shade();
+        const age = m.age;
+        pg.input.press("jump");
+        expect(pg.tick()).toBeNull();
+        // The hold is over on the step of the press, as before order 115; the camera cuts to him at the flag (no frame is drawn here, so
+        // a cut the beat had reached is still to be read too).
+        expect(pg.stopped).toBe(0);
+        expect(pg.feel.moments.moment).toBeNull();
+        expect(pg.feel.moments.jumps()).toBe(true);
+        // Under all the dark at the cut (or the lift's own dark, if it had begun), never the flag in the light at once.
+        const shades = [pg.feel.moments.shade()];
+        for (let k = 0; k < b.steps; k++) expect(pg.tick()).not.toBeNull(), shades.push(pg.feel.moments.shade());
+        if (age + 1 < b.cut) expect(shades[0]).toBe(1);
+        else expect(shades[0] > 0 && shades[0] <= before).toBe(true);
+        // Lifting step by step, gone within the beat's own lift (its dark or less), and no darker than it was.
+        const lift = shades.findIndex((v) => v === 0);
+        expect(lift).toBeGreaterThan(0);
+        expect(lift).toBeLessThanOrEqual(b.steps - b.cut);
+        for (let k = 1; k <= lift; k++) expect(shades[k]).toBeLessThan(shades[k - 1]);
+        expect(shades.slice(lift).every((v) => v === 0)).toBe(true);
+      }
+    }
+    view.reduced = was;
   });
 
   test("holding a direction through a beat moves him on the first step after it just as far as on any other: no ledge is run off", async () => {
@@ -320,6 +361,20 @@ describe("a boss met (order 83, G57, G101)", () => {
     }
   });
 
+  test(`order 115 (#266): the "!" over a boss goes by its entrance's own clock: it springs and swells while the boss is shown, stands through the hold, then stands its last steps in play`, () => {
+    const held = Array.from({ length: ENTRANCE.steps }, (_, k) => alertSize(heldAlertAge(0, k), false));
+    // Not its first frame for the whole hold (a stub two pixels tall): it springs up and swells twice while the camera shows the boss.
+    expect(held[0]).toBeLessThan(0.5);
+    expect(Math.max(...held.slice(0, ALERT_PULSE))).toBeGreaterThan(1.3);
+    expect(ALERT_PULSE).toBeLessThanOrEqual(ENTRANCE.reveal);
+    expect(held.slice(ALERT_PULSE).every((v) => v === 1)).toBe(true);
+    // After the hold (or a press that cut it short) it stands full, its last steps, and is gone as any "!" is; it never swells again.
+    for (let g = 1; g < ALERT_STEPS - ALERT_PULSE; g++) expect(alertSize(heldAlertAge(g, null), false)).toBe(1);
+    expect(heldAlertAge(ALERT_STEPS - ALERT_PULSE, null)).toBe(ALERT_STEPS);
+    // With reduced motion it stands still and full throughout.
+    for (let k = 0; k < ENTRANCE.steps; k++) expect(alertSize(heldAlertAge(0, k), true)).toBe(1);
+  });
+
   test("the encore's Loki: nothing held while his band plays; a life lost there is the cut as it was, the Game over at once", async () => {
     const def = await loadLevel("encore");
     expect(def.plate).toBeUndefined();
@@ -452,9 +507,55 @@ describe("a boss's arena framed (order 83, G25)", () => {
     const f2 = { ...f1 };
     frameArena(side, p, f1, 423, 1000 / 60, true, false);
     frameArena(createZone(), p, f2, 423, 1000 / 60, true, true);
-    // On its side its body is in the framed view already: nothing moves, and he stays in view.
-    expect(f2.x).toBe(f1.x);
-    expect(p.body.x).toBeGreaterThanOrEqual(f2.x - 211.5);
+    // On its side its body is in the framed view already: it is not shown as upright, and he stays in view. Since order 115 (#266) the
+    // view moves a few pixels while held, so its drawing (2 px wider than its body) is inside with room: in the fight's framing its body
+    // was 4 px in, its drawing 2, at the view's edge through its plate.
+    expect(box.x + box.w + DRAWN).toBeGreaterThan(f1.x + 211.5);
+    expect(box.x + box.w + DRAWN).toBeLessThanOrEqual(f2.x + 211.5 + 1e-9);
+    expect(f2.x - f1.x).toBeGreaterThan(0);
+    expect(f2.x - f1.x).toBeLessThanOrEqual(DRAWN);
+    expect(p.body.x + PLAYER.w / 2 - (f2.x - 211.5)).toBeGreaterThanOrEqual(NARROW.him);
+  });
+
+  test("order 115 (#266): after the boss is shown, the camera is back on him and still before the hold ends; the hold no longer", async () => {
+    const def = await loadLevel("nordmarka");
+    const p = newPlay(def, optsFor(def));
+    p.troll!.phase = "waking";
+    placeBody(p.body, def.troll!.wakeAt, p.body.y);
+    const vw = 294;
+    const dt = 1000 / 60;
+    const k = 1 - Math.exp(-dt / EASE_MS);
+    const framed = (() => {
+      const f = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
+      frameArena(createZone(), p, f, vw, dt, true, false);
+      return f.x;
+    })();
+    // The held second as the page draws it, a frame a step: the kit's camera easing after the focus (its middle), with and without order 115.
+    const run = (settle: boolean) => {
+      const z = createZone();
+      let cam = NaN;
+      let back: number | null = null;
+      const cams: number[] = [];
+      for (let held = 0; held < ENTRANCE.steps; held++) {
+        const f = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
+        frameArena(z, p, f, vw, dt, held === 0, held < ENTRANCE.reveal);
+        if (settle && held >= ENTRANCE.reveal) f.x = settleX((back ??= cam), f.x, cam, held, ENTRANCE.reveal, ENTRANCE.steps, dt);
+        cam = held === 0 ? framed : cam + (f.x - cam) * k;
+        cams.push(cam);
+      }
+      return cams;
+    };
+    const before = run(false);
+    const now = run(true);
+    // Shown: both the same while the boss is shown, the camera well off his framing.
+    expect(now.slice(0, ENTRANCE.reveal)).toEqual(before.slice(0, ENTRANCE.reveal));
+    expect(Math.abs(now[ENTRANCE.reveal] - framed)).toBeGreaterThan(40);
+    // Before: still easing when the hold ended (a few pixels off). Now: on it, and still, for the last steps of the hold.
+    expect(Math.abs(before[ENTRANCE.steps - 1] - framed)).toBeGreaterThan(1);
+    for (let h = ENTRANCE.steps - SETTLED; h < ENTRANCE.steps; h++) expect(Math.abs(now[h] - framed)).toBeLessThan(0.01);
+    // It comes back no faster in any frame than a frame of the way there (the camera's own ease at the boss's showing): no jump.
+    const most = (c: number[], a: number, b: number) => Math.max(...c.slice(a + 1, b).map((v, i) => Math.abs(v - c[a + i])));
+    expect(most(now, ENTRANCE.reveal, ENTRANCE.steps)).toBeLessThanOrEqual(most(before, 0, ENTRANCE.reveal) + 0.01);
   });
 
   test("order 95: on its side the boss is kept clear of the pad's columns before him; he never leaves his room, where the camera will be", () => {

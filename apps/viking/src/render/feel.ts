@@ -66,9 +66,9 @@ import { skirt, skirtSpans, soften, streetAt } from "../alive/rise";
 import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
-import { createMoments, threatNear, type Pose } from "../alive/moments";
+import { createMoments, ENTRANCE, threatNear, type Pose } from "../alive/moments";
 import { falling, ready, type Box, type Device } from "../alive/gifts";
-import { createZone, frameArena, lookUp } from "../alive/arena";
+import { createZone, frameArena, lookUp, settleX } from "../alive/arena";
 import { quality, type PadSides } from "../view";
 import { FIGHT95, arrowFor, createLead, leadOf, threats } from "../alive/lead";
 import type { Input } from "@larshansen/pixelkit/input";
@@ -612,16 +612,28 @@ const ALERTS = 4;
 const alertKind = new Int8Array(ALERTS);
 const alertIdx = new Int16Array(ALERTS);
 const alertAt = new Int32Array(ALERTS).fill(-9999);
+/** A boss's "!" whose waking its entrance holds (order 115, #266): it goes by the entrance's own clock while held. */
+const alertHeld = new Uint8Array(ALERTS);
 /** How long the "!" stands over it, in steps; how long it swells and shrinks (twice) as it comes (order 23). */
 export const ALERT_STEPS = 40;
 export const ALERT_PULSE = 24;
 let alertNext = 0;
 /** A "!" over what has just turned on him: an enemy (`kind` 0, by index), the troll (1) or the boss (2). */
-function alert(kind: number, idx: number, now: number) {
+function alert(kind: number, idx: number, now: number, held = false) {
   const k = alertNext++ % ALERTS;
   alertKind[k] = kind;
   alertIdx[k] = idx;
   alertAt[k] = now;
+  alertHeld[k] = held ? 1 : 0;
+}
+/**
+ * The age a boss's "!" is drawn at where its entrance holds the game (order 115, #266): while held, the entrance's own held steps (it
+ * springs up and swells twice as the camera shows the boss, then stands, full, through the rest of the hold, as the plate goes on by
+ * the same clock); after it, its last steps standing (`age`, the game's steps since it came, past its swelling). It was drawn at its first
+ * frame, a stub of two pixels, for the whole held second.
+ */
+export function heldAlertAge(age: number, held: number | null): number {
+  return held !== null ? Math.min(held, ALERT_PULSE) : age + ALERT_PULSE;
 }
 /** How big the "!" is `age` steps after it came: it springs up, swells and shrinks twice, and stands (still, full, with reduced motion). */
 export function alertSize(age: number, reduced: boolean): number {
@@ -804,6 +816,8 @@ export function createFeel(host: Host) {
   /** The feather is gold (as the page last said): the moment as it reaches him is the golden feather's. */
   let golden = false;
   const zone = createZone();
+  /** Where the camera's middle stood as a boss's showing at its entrance ended (order 115): its way back to him starts there. */
+  let back: number | null = null;
   /** The camera's lead: his facing as it comes round, his speed as it follows it (order 84, `alive/lead.ts`). */
   const lead = createLead();
   const later = (name: VoiceName, at: number) => {
@@ -1363,8 +1377,8 @@ export function createFeel(host: Host) {
       }
       if (ev.lifeLost) ring(cx, b.y + PLAYER.h / 2, 20, 4, 24, ROLES.speech.bubble, t);
       // The troll rising, the plough starting up, the serpent's first rise: a "!" over it (order 23).
-      if (ev.troll === "wake") alert(1, 0, t);
-      if (ev.boss === "wake") alert(2, 0, t);
+      if (ev.troll === "wake") alert(1, 0, t, staged);
+      if (ev.boss === "wake") alert(2, 0, t, staged);
       // The headliner arrives (order 27): at once, unless its entrance plays it after the sound has fallen away (order 83).
       if ((ev.troll === "wake" || ev.boss === "wake") && !staged) voice("headliner");
       if (ev.troll) {
@@ -1791,7 +1805,14 @@ export function createFeel(host: Host) {
         return jump;
       }
       threats(p, focus, vw, Math.sign(lead.face) || p.body.facing, p.body.x - was.x);
-      frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad);
+      const held = moments.entering();
+      const framed = frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad, held !== null);
+      // Back on him by the end of a boss's entrance (order 115, #266): from where the camera stood as the boss's showing ended.
+      if (framed && held !== null && held >= ENTRANCE.reveal && !snap && !jump) {
+        const cam = view.camXf + vw / 2;
+        back ??= cam;
+        focus.x = settleX(back, focus.x, cam, held, ENTRANCE.reveal, ENTRANCE.steps, elapsedMs);
+      } else back = null;
       return jump;
     },
     /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */
@@ -1859,8 +1880,8 @@ export function createFeel(host: Host) {
       // A "!" over what has just turned on him: it springs up, swells and shrinks twice, and stands (still, at its full
       // height, with reduced motion).
       for (let k = 0; k < ALERTS; k++) {
-        const age = now - alertAt[k];
-        if (age < 0 || age >= ALERT_STEPS) continue;
+        const age = alertHeld[k] ? heldAlertAge(now - alertAt[k], moments.entering()) : now - alertAt[k];
+        if (now < alertAt[k] || age >= ALERT_STEPS) continue;
         let x = 0;
         let y = 0;
         if (alertKind[k] === 0) {
