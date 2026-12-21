@@ -121,7 +121,7 @@ Run by `o116/bin/measures116.sh` (its log `o116/work/measures.log`), at `7d6d4d6
 | The mirrored walk | 33 pass, 1 fail (Korketrekkeren's "the pad does not hide the game"), as before. |
 | The renders (`hear.ts --wav`) | 8 of 107 differ: the seven of items 3 and 4 and the tour (which holds them). Every other sound byte-identical. |
 | The front page's sounds (`--wav --front`) | Every kit sound byte-identical. 4 of 107 differ: the viking page's land, rattle and thud rendered with the front page's options (the front page plays none of them), and the tour. |
-| The sound table (`hear.ts --table`) | Only the seven differ in any measure; 0 sounds more than 12 dB from their family's middle (4 before). The table's Edge column at first changed for every sound: `voices()` in `tools/hear/audio.ts` took the effects' volume (one gain before their low cut) for one voice. Taught to look through it (`b1`); run again, every row but the seven's is the same as before, its clicks line too ("none"). `hear.test.ts` 22 pass and `--check` exit 0 after it. |
+| The sound table (`hear.ts --table`) | Only the seven differ in any measure; 0 sounds more than 12 dB from their family's middle (4 before). The table's Edge column at first changed for every sound: `voices()` in `tools/hear/audio.ts` took the effects' volume (one gain before their low cut) for one voice. Taught to look through it (`f444339`); run again, every row but the seven's is the same as before, its clicks line too ("none"). `hear.test.ts` 22 pass and `--check` exit 0 after it. |
 | Binary files | None added. |
 | The front page's pictures | 28 of 28 byte-identical. |
 | `links.ts` | 291 of 291 addresses came up as named, in one run (exit 0, 43 min). |
