@@ -65,6 +65,9 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
   where it shows), Gamle Oslo 5 (the block, Kampen). The most changed: Vigelandsparken at column 176 (the Monolith: bodies lit where
   dark blobs stood, the wooded ridge behind where the fjord's mauve hills stood) and Ekeberg at 242 (broad ribbons where lines stood),
   `crops/walk-most.png`. Every level not touched is byte-identical.
+- **The loud views behind the lane** (`behind.ts --plain`): 1 in all, Gamle Oslo at 3360 as before; none at Ekeberg, Vigelandsparken
+  or Slottet. **Walls' repeats** (`repeat.ts`): 0 identical pairs side by side. `work/behind-plain-after.md`, `repeat-after.md`.
+- **The mirrored walk** (`MIRROR=1 ... -t "pad does not hide"`): 33 pass, 1 fail (Korketrekkeren), as order 113's.
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
