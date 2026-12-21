@@ -6,7 +6,8 @@ import { frame } from "../game/frame";
 import { formatTime, newPlay } from "../game/play";
 import { fresh, type Progress } from "../game/progress";
 import { barModel, lengthOf, parseRules } from "../render/barmodel";
-import { PAD_WORDS, padLayout, type Insets, type Rect } from "../render/pad";
+import { padLayout, type Insets, type Rect } from "../render/pad";
+import { SETUP_WORDS } from "../alive/setup";
 import { pageCellOf } from "../render/lettering";
 import { width } from "../render/letters";
 import { widest } from "../render/widest";
@@ -262,11 +263,12 @@ describe("the line map's boards keep clear of the pad's bottom row and of a notc
 // page lays them out: their right edges, top, gap and height read from the stylesheet (the folded map bar's foot put in for `--bar`, the
 // body's control's width for `--feel-w`), each as wide as its words in each language in the widest font the game is seen in
 // (`widest.ts`) with its padding and edge; the boards as the page lays them (`mapBoards`), framed by the camera as the test above walks him
-// along the whole line and back, at the two phones on their side, with a notch and without, with the stations' times or none. Down in
+// along the whole line and back, at the two phones on their side, with a notch and without, with the stations' times or none. Since
+// order 112 the thumb's control is in the settings card, and the card's control stands where it stood (`#setup`, `.setup`). Down in
 // Jernhaugen's dip on the short phone (667 x 375) the camera goes down under him and the stations beside the mound rise to the corner:
 // where his feet are below the deck, and while the camera comes back up after it, that is printed, not held (as the pad's bottom row is
 // above, where the stations come first).
-describe("on its side the map's Feel and Walk controls keep clear of the boards (order 98), and Help's (order 106)", () => {
+describe("on its side the map's Feel and Settings controls keep clear of the boards (orders 98 and 112), and Help's (order 106)", () => {
   const rules = parseRules(readFileSync(new URL("../styles.css", import.meta.url), "utf8"));
   const decl = (media: string | null, selector: string, prop: string) => {
     let v: string | undefined;
@@ -304,19 +306,19 @@ describe("on its side the map's Feel and Walk controls keep clear of the boards 
           const buttons = [slots.move, slots.enter, slots.jump];
           const foot = mapBar(w, h, safe, lineTwo);
           const top = lengthOf(decl(SIDE, "body.touch .feel", "top").replace(/var\(--bar,\s*0px\)/g, `${foot}px`), safe);
-          // Each language's words: the body's control as wide as its longer, the walk's beside it.
+          // Each language's words: the body's control as wide as its longer, the settings' beside it (the walk's until order 112).
           const controls: [string, Rect][] = (["nb", "en"] as const).flatMap((l) => {
             const feelW = wide(KART_WORDS[l].feel);
-            const walkW = wide(PAD_WORDS[l].walk);
+            const walkW = wide([SETUP_WORDS[l].open]);
             const feelR = w - lengthOf(decl(SIDE, "body.touch .feel", "right"), safe);
-            const walkR = w - lengthOf(decl(SIDE, "body.touch .walk", "right").replace(/var\(--feel-w,\s*0px\)/g, `${feelW}px`), safe);
-            const below = lengthOf(decl(SIDE, "body.touch .walk", "margin-top"));
+            const walkR = w - lengthOf(decl(SIDE, "body.touch .setup", "right").replace(/var\(--feel-w,\s*0px\)/g, `${feelW}px`), safe);
+            const below = lengthOf(decl(SIDE, "body.touch .setup", "margin-top"));
             // Help (order 106, ADR 0088): at the top left, in their row.
             const helpL = lengthOf(decl(SIDE, "body.touch .assist", "left"), safe);
             const helpTop = top + lengthOf(decl(SIDE, "body.touch .assist", "margin-top"));
             return [
               [`Feel (${l})`, { x: feelR - feelW, y: top, w: feelW, h: tall }],
-              [`Walk (${l})`, { x: walkR - walkW, y: top + below, w: walkW, h: tall }],
+              [`Settings (${l})`, { x: walkR - walkW, y: top + below, w: walkW, h: tall }],
               [`Help (${l})`, { x: helpL, y: helpTop, w: wide(KART_WORDS[l].help), h: tall }]
             ] as [string, Rect][];
           });

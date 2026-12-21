@@ -584,9 +584,9 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   // The safe areas, read from CSS (`env(safe-area-inset-*)`) through an element that has them as its padding.
   const probe = el.appendChild(document.createElement("i"));
   probe.className = "safe";
-  // Which thumb walks (order 97, ADR 0079, #295): the map's control under the body's (`#walk`, the page's on a touch screen alone, shown
-  // on the map as the body's is), and since order 98 a button on the pause's card (`#finish-walk`, shown on that card alone): each says
-  // it and turns it; the pad laid out again at once, every finger let go. A press on the card's is not a press on the card (that resumes).
+  // Which thumb walks (order 97, ADR 0079, #295): the page's control `#walk`, which says it and turns it; the pad laid out again at once,
+  // every finger let go. On the map under the body's until order 112, and on the pause's card (`#finish-walk`, order 98); since order 112
+  // never shown itself: the settings card's row presses it and says its words (`render/settings.ts`).
   let mirrored = walkKept(new URLSearchParams(location.search).get("walk"));
   const walks = ["walk", "finish-walk"].map((id) => document.getElementById(id)).filter((b) => !!b);
   const say = () => walks.forEach((b) => (b.textContent = PAD_WORDS[lang].walk[+mirrored]));

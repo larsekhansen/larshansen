@@ -3,6 +3,7 @@
 // (the language as the browser says, the motion as the system says, the pulses on unless the motion is less). Kept in localStorage
 // beside the progress, each under a key of its own, read forgivingly: a missing, old or broken value is the default. Storage refused,
 // a choice lasts the visit (`mem`). In feel's chunk (`vite.config.ts`): the motion is put on as feel's file comes, before a first scene.
+import { browserLang } from "@larshansen/pixelkit/i18n";
 import { view } from "@larshansen/pixelkit/paint";
 
 /** Where each is kept. Sound, the thumb, the body and help keep their own keys, as before (ADR 0012, 0079, 0059, 0088). */
@@ -75,6 +76,8 @@ export function keep<K extends keyof Settings>(k: K, v: Settings[K]) {
 
 /** The language: the one chosen, or the browser's. */
 export const langOf = (choice: LangChoice, browser: "nb" | "en"): "nb" | "en" => (choice === "device" ? browser : choice);
+/** The page's language now, as `main.ts` reads it at load: the one chosen, or the browser's. Every lazy file asks this, not the browser. */
+export const langNow = () => langOf(readSettings().lang, browserLang());
 /** Reduced motion: as the system asks (`system`), or the player's own choice over it. */
 export const reducedOf = (choice: MotionChoice, system: boolean) => (choice === "device" ? system : choice === "less");
 /** The pulses: on unless turned off, and by default off where the motion is less (they stand beside the shake, ADR 0076). */

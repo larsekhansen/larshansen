@@ -89,11 +89,6 @@ const $ = byId;
 const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 0.6, 0.8, 1, 1.5], { minWidth: MIN_WIDTH });
 const header = document.querySelector<HTMLElement>(".bar")!;
 
-// Language: Norwegian for Norwegian browsers, English for everyone else.
-const lang = browserLang();
-const t = strings(lang);
-putWords(lang, t, pad);
-
 // Storage can be refused in private windows; nothing here may depend on it.
 const store = {
   get(key: string): string | null {
@@ -111,6 +106,13 @@ const store = {
     }
   }
 };
+
+// Language: Norwegian for Norwegian browsers, English for everyone else; or as the settings card chose (order 112, ADR 0094,
+// `game/settings.ts`: anything but "nb" or "en" is the browser's). Read before anything is worded, so every word follows it.
+const chose = store.get("viking.lang");
+const lang = chose == "nb" || chose == "en" ? chose : browserLang();
+const t = strings(lang);
+putWords(lang, t, pad);
 
 const params = new URLSearchParams(location.search);
 const debug = params.has("debug");

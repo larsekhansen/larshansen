@@ -75,8 +75,10 @@
       <p class="sr-only" id="announce" aria-live="polite"></p>
       <!-- On the line map: which body he plays, snappy or classic, and a press changes it (order 71, ADR 0059). -->
       <button type="button" id="feel" class="feel" hidden></button>
-      <!-- On the map on a touch screen: which thumb walks, the pad mirrored or not (order 97, ADR 0079). -->
+      <!-- Which thumb walks, the pad mirrored or not (order 97, ADR 0079): turned by the pad's file, pressed by the settings card's row since order 112, never shown itself. -->
       <button type="button" id="walk" class="feel walk" hidden></button>
+      <!-- On the line map: the settings card (order 112, ADR 0094), where the thumb's control stood; shown and opened by feel's file. -->
+      <button type="button" id="setup" class="feel setup" hidden></button>
       <!-- On the line map: help, off unless pressed: five hearts, and a Game over goes on from the flag (order 106, ADR 0088). -->
       <button type="button" id="assist" class="feel assist" hidden></button>
       <p class="card loading" id="loading" role="status" hidden></p>
@@ -95,8 +97,7 @@
           <button type="button" id="finish-help" hidden></button>
           <button type="button" id="finish-map" hidden>To the map</button>
           <button type="button" id="finish-sound" hidden>Sound off</button>
-          <!-- On a touch screen, which thumb walks, as on the map (order 98): put here and turned by the pad's file, on the pause's card alone. -->
-          <button type="button" id="finish-walk" hidden></button>
+          <!-- The settings card's button comes after the sound, put here by feel's file (order 112: the thumb's control, here since order 98, moved into that card). -->
         </span>
       </div>
       <noscript>

@@ -10,7 +10,7 @@ import { view } from "@larshansen/pixelkit/paint";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { sx, sy } from "@larshansen/pixelkit/text";
 import { pulseLog } from "./alive/pulse";
-import { browserLang } from "@larshansen/pixelkit/i18n";
+import { langNow } from "./game/settings";
 import { readHarness as kitHarness, type Harness } from "@larshansen/pixelkit/harness";
 import { placeBody } from "@larshansen/pixelkit/physics";
 import { quality } from "./view";
@@ -305,7 +305,11 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
       : undefined;
   // A picture of the guard's card is taken half a second after the throw.
   const late = thrown && !params.has("steps") ? new Promise((r) => setTimeout(r, 1500)) : undefined;
-  void Promise.all([natural, lit, late])
+  // `?debug&settings` (order 112): the settings card open, over the pause card (`&paused`) or the map; `=lang` its language's choices,
+  // `=over` starting over's confirmation. `&pad` or `&vibrate` pretend a device that pulses, so its row is shown.
+  const set = params.get("settings");
+  const setting = set !== null ? import("./alive/setup").then((m) => m.openCard(document.getElementById(params.has("paused") ? "finish-set" : "setup"), set === "lang" || set === "over" ? set : "main")) : undefined;
+  void Promise.all([natural, lit, late, setting])
     .then(() => begin(params, frame, help))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));
@@ -454,7 +458,7 @@ async function note(which: string, help: HTMLElement) {
   const { noteFor } = await import("./render/pad");
   const was = { pole: false, shield: false, riding: false };
   const now = { ...was, pole: which === "pole", shield: which === "shield", riding: which === "sledge" };
-  const said = noteFor(browserLang(), was, now);
+  const said = noteFor(langNow(), was, now);
   if (!said) throw new Error(`no note for ${which}`);
   const g = (window as unknown as { __game: Game & { state: { helpUntil: number } } }).__game;
   help.textContent = said;
@@ -468,7 +472,7 @@ function say(key: string, frame: () => void, age: number): boolean {
   const words = g.play.def.bossWords?.[key];
   if (!words) return false;
   // As if it came up `age` steps ago (`&sayage`, order 47: a second by default, so a talk panel is all in; 0 for its first frame).
-  g.state.bossLine = { lines: words[browserLang()].split("\n"), until: g.state.steps + 300, key, since: g.state.steps - age };
+  g.state.bossLine = { lines: words[langNow()].split("\n"), until: g.state.steps + 300, key, since: g.state.steps - age };
   frame();
   return true;
 }

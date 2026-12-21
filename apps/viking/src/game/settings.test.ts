@@ -122,3 +122,59 @@ describe("starting over", () => {
     expect(progressKeys([...Object.values(SETTING_KEYS), "larshansen.muted", "viking.muted", "viking.music", "viking.walk", "viking.feel", "viking.help"])).toEqual([]);
   });
 });
+
+describe("the language reaches every word", () => {
+  const read = (f: string) => require("node:fs").readFileSync(new URL(`../${f}`, import.meta.url), "utf8") as string;
+
+  test("the page reads the choice before it words anything, and every lazy file asks the page's language, not the browser's", () => {
+    const page = read("main.ts");
+    const at = page.indexOf('const chose = store.get("viking.lang");');
+    expect(at).toBeGreaterThan(0);
+    expect(page).toContain('const lang = chose == "nb" || chose == "en" ? chose : browserLang();');
+    // Nothing is worded before it: the first `strings(` and `putWords(` come after.
+    expect(page.indexOf("strings(lang)")).toBeGreaterThan(at);
+    expect(page.indexOf("putWords(lang")).toBeGreaterThan(at);
+    expect(page.match(/browserLang\(\)/g)?.length).toBe(1);
+    // The key the page reads is the one the card keeps.
+    expect(SETTING_KEYS.lang).toBe("viking.lang");
+    const { readdirSync } = require("node:fs") as typeof import("node:fs");
+    const files = (dir: string): string[] =>
+      readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((d) =>
+        d.isDirectory() ? files(`${dir}${d.name}/`) : d.name.endsWith(".ts") && !d.name.endsWith(".test.ts") ? [`${dir}${d.name}`] : []
+      );
+    const asking = files("").filter((f) => f !== "main.ts" && /\bbrowserLang\(\)/.test(read(f)));
+    // Only the choice's own reading (`langNow`) and the card's name for the device's language ask the browser.
+    expect(asking.sort()).toEqual(["game/settings.ts", "render/settings.ts"]);
+    expect(read("render/settings.ts").match(/browserLang\(\)/g)?.length).toBe(1);
+    expect(read("render/settings.ts")).toContain("w.langDevice(NAME[browserLang()])");
+  });
+});
+
+describe("a stepped page with the defaults", () => {
+  test("nothing stored on a ?debug page: the motion is the page's own and nothing is put on", async () => {
+    const { view } = await import("@larshansen/pixelkit/paint");
+    const { putMotion } = await import("./settings");
+    const was = { location: globalThis.location, matchMedia: globalThis.matchMedia, reduced: view.reduced };
+    let listened = 0;
+    Object.assign(globalThis, {
+      location: { search: "?debug&steps=40" },
+      matchMedia: () => ({ matches: true, addEventListener: () => void listened++ })
+    });
+    try {
+      for (const r of [false, true]) {
+        view.reduced = r;
+        putMotion();
+        expect(view.reduced).toBe(r);
+      }
+      // Asked (`&motionset=full`), the system's reduced motion is set aside.
+      Object.assign(globalThis, { location: { search: "?debug&reduced&motionset=full" } });
+      view.reduced = true;
+      putMotion();
+      expect(view.reduced).toBe(false);
+      expect(listened).toBe(1);
+    } finally {
+      Object.assign(globalThis, { location: was.location, matchMedia: was.matchMedia });
+      view.reduced = was.reduced;
+    }
+  });
+});

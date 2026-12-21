@@ -28,6 +28,7 @@ import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
 import { HEARTS, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
 import { createBack } from "../alive/back";
 import { createPulse, pulseOf } from "../alive/pulse";
+import { held, padStart, wireSettings } from "../alive/setup";
 import { CARD_GRACE } from "../game/card";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
@@ -75,7 +76,9 @@ import type { Input } from "@larshansen/pixelkit/input";
 export { createSfx } from "@larshansen/pixelkit/sfx";
 // The page's hand (order 72, `game/hand.ts`) and footsteps by his stride (the kit's `strideSteps`), here for the first script's room
 // (ADR 0035): every first scene waits for this file, and without it he plays the classic body with the kit's own intent and footsteps.
-export { handIntent } from "../game/hand";
+import { handIntent as hand } from "../game/hand";
+/** The hand's intent (`game/hand.ts`); none while the settings card is up on the map, so nothing moves him under it (order 112). */
+export const handIntent: typeof hand = (input, atDoor) => (held.on && input.clear(), hand(input, atDoor));
 // The newest state drawn (order 92, `game/newest.ts`): with feel's file, out of the first script; until it comes, the blend.
 export { drawnAt } from "../game/newest";
 import { createKeeper } from "../game/hand";
@@ -775,6 +778,8 @@ export function createFeel(host: Host) {
   const backs = createBack();
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
+  // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
+  wireSettings((touch) => pulses.can(touch));
   /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
   const moments = createMoments(
     () => voice("headliner"),
@@ -1402,6 +1407,7 @@ export function createFeel(host: Host) {
       now = steps;
       wayIn()?.step();
       cardPad();
+      padStart();
       // Whether the rules stepped (walking into a door they do not, and he moves), and the slope under him of late.
       const bd = p.body;
       if (p.t !== his.ruledT) {
