@@ -18,9 +18,12 @@ stylesheet; ADRs 0065, 0067 and 0077 stand as written (their numbers are named b
      rest of the hold under the plate, and after it stands its last 16 steps in play, never swelling again. Chosen over a slow pulse:
      the plate and the camera move by the held clock too, and its swell is what says "it has seen you"; a pulse through a whole second
      would be a second moving thing over a held world. Still with reduced motion (full, as every "!" then).
-   - *The troll's boulder on its side*: held at its entrance and in view, a boss whose drawing is near the edge is given `DRAWN` (6) art
-     px past its body, as far as keeps his middle 6 px in (`drawnX` in `alive/arena.ts`): on the iPhone on its side the view moves 2 px,
-     the boulder's body 6 px in, its drawing 4; he is 18 px in where the fight's framing keeps 20. In play the fight's framing as before.
+   - *The troll's boulder on its side*: held at its entrance and in view, a boss whose drawing is near the edge is given `DRAWN` (10: its
+     drawing's 2 and a boss's own room, `ROOM.boss`) art px past its body, as far as keeps his middle 6 px in (`drawnX` in
+     `alive/arena.ts`). Measured on the iPhone on its side (`shots/after2-iphone-side/`, `look/a2-trollside.png`, `look/a3-trollside.png`):
+     the boulder's rim 2 CSS px clear of the edge at frame 30 and 8 at 59 (before: cut by the edge at 30, touching it at 59); the troll's
+     eyes 10 CSS px further in than before at both. While the camera pans in (frame 12) the boulder still comes in from the edge, as
+     before. In play the fight's framing as before.
    - *The plough upright*: after the boss is shown, the camera's middle goes back on a path eased in and out over the held steps left
      but 4, the focus put where the kit's ease brings the camera onto that path each frame (`settleX` in `alive/arena.ts`, from feel's
      `framing`): it is on his framing, still, for the hold's last 4 steps. The hold is 60 steps as before; no frame moves the view more
@@ -67,7 +70,7 @@ Before beside after (before above, after below, each at the size where it showed
 |---|---|---|
 | #266.1 | `pair-lost.png` (iPhone, frames 7, 8, 9, 10, 12 of a beat cut short at 8) | Before: the quay, then the flag in full light. After: the quay, then the flag all dark, lifting over 8 steps |
 | #266.2 | `pair-bang.png` (upright, 4x), `pair-bang-side.png` (on its side) | Before: a 2 px red stub over the troll through the hold. After: springing at 3, swelling at 12, standing full at 30 and 59 |
-| #266.3 | `pair-bang-side.png`; `look/a-trollside.png` | The troll's eyes 52 and 58 CSS px from the right edge before (frames 30, 59), 54 and 60 with `DRAWN` 6; with 10 (the last commit, 6ecc14f) the view moves 7 art px: see "Departures" for its pictures |
+| #266.3 | `pair-bang-side.png`; `look/a-trollside.png` Before: the boulder cut by the edge at frame 30, touching it at 59. After (6ecc14f, `shots/after2-iphone-side/`, `look/a2-trollside.png`): its rim 2 and 8 CSS px clear; the eyes 62 and 68 CSS px from the edge (52 and 58 before) |
 | #266.4 | `pair-plough.png` (frames 50, 59, 60, 62) | Before: him about 5 CSS px from the left edge at 59 and 60, the camera still easing. After: him about 23 px in, the view the same at 59 and 60 |
 | #286.1 | `pair-coin.png` (5x) | Before: the coin over the "3". After: the "3" clear, the coin swelling to its right |
 | #286.3 | `pair-runes.png` (upright, 4x), `pair-runes-desk.png` | The empty runes a step brighter on their wells; the ringed one and the tiles as before |
@@ -149,7 +152,8 @@ Under `~/.cache/claude-scratch-larshansen/o115/`: `bin/` (the chain `measures115
 - Departure: the camera during an entrance reads the camera's own place (`view.camXf`) to land it on its path (`settleX`). No rule reads
   the camera (ADR 0077's check), and the game is held while it does.
 - Departure: `DRAWN` was 6 in the build the chain measured (e82251e) and is 10 since 6ecc14f, after its pictures showed the boulder only a
-  pixel further in (`look/a-trollside.png`); 6ecc14f's build and its pictures are `after115.sh`'s.
+  pixel further in (`look/a-trollside.png`). 6ecc14f's build (first script 58,461 bytes) and its troll pictures are `after115.sh`'s; the
+  suites, walk and links ran on e82251e, the run files on 6ecc14f's checkout. `DRAWN` is read only while an entrance holds the game.
 - Doubt: a press now shows the flag under a dark that lifts while he can move: 100 to 133 ms of a darker view at the flag.
 - Doubt: `tools/words.ts --what=targets` (the census #286 names) was not run; the bar's targets were measured by order 115's own probe.
 - Found, not fixed: on a phone on its side, over a level's card, the site's links are folded too (`card-level` at 844 x 390 in the
