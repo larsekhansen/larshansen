@@ -35,6 +35,28 @@ the page's own drawing in the tall sky, so the front page and its sounds are unt
 **Korketrekkeren's first try drew nothing**: the run is ramps the level draws itself (`trackY`), not tiles or the map's ramps, so the
 upright band's `things` never ran there. The packed crusts follow `trackY` (`packedRun`).
 
+## The measures
+
+From `~/.cache/claude-scratch-larshansen/o117/bin/measures117.sh` on the final code (01e1254; later commits are after.md only), its log
+`work/measures.log`. Those not finished when this was written are named at the end; the lead finishes them.
+
+- **tsc**: 0 lines in each app and package; the root's own check 144 lines, as at origin/main (orders 113 and 114 measured the same 144).
+- **The first script**: 58,456 bytes gzipped by the root build (origin/main 58,461; at most 58,500). The root build exits 0.
+- **The suites, in the same hour**: origin/main 1,119 pass 0 fail in 336.6 s; the branch 1,120 pass 0 fail in 336.1 s (-0.5 s; one test
+  more: the penguin's box); the branch with `REACH=classic` 1,120 pass 0 fail in 341.5 s. The frame walk (every route on its side and
+  upright) is in it.
+- **The viking suite after each item's commit**: after the first code commit 1,118 pass 2 fail (`links.ts` did not know `thrown`; a
+  test reading `readHarness`'s text: the new line moved above it), mended; after the second 1,120 pass 0 fail (334 s).
+- **The classic body's proofs** (`REACH=classic ... -t "classic:"`): 32 pass, 0 fail.
+- **The packages**: the front page 18 pass, the QR app 23, the maze 269, the kit 230 (and 230 with `REACH=classic`), 0 fail each.
+- **The front page**: 28 of 28 byte-identical (`apps/landing` and `packages/pixelkit` untouched by the branch); `hear.ts --check` exits 0
+  (no sound was touched).
+- **The colour tests** (in the suite): `render/palette.test.ts`, `warning.test.ts`, `alive/ground.test.ts`, `craft.test.ts`,
+  `props.test.ts`, the upright sky counts (`render/upright.test.ts`) and `alive/speeds.test.ts`, `between.test.ts` pass unchanged; no
+  bound was moved. The new test: `alive/frames.test.ts`, "what hits him is what he sees (#167)". The night skies upright are held by the
+  upright tests as they were (the moon adds lit pixels, so the empty-to-the-eye counts can only fall); no new bound was set for them.
+- **After pictures**: 90 of item 0's places and throws from the final build, and 21 at desktop size in Norsk (`shots/after-*`).
+
 ## Every level's ground under the lane, upright
 
 Looked at in every level's middle upright (`shots/try2-iphone`, `crops/t2-under-a.png`, `t2-under-b.png`). Korketrekkeren's was the plain
