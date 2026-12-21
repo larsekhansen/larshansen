@@ -262,9 +262,45 @@ function farCity() {
   }
   drawFar(radhuset(), layerX(2420, 0.12), base);
   drawFar(akershus(), layerX(2640, 0.12), base + 1);
+  // Order 117 (#409 point 2): farther east along the same shore, seen from the quay at Bygdøynes past the halls (the second gap), the
+  // Opera's white roof going down into the fjord and the Barcode's slim towers behind it.
+  drawFar(opera(), layerX(3560, 0.12), base + 1);
 }
-/** Where the woods behind the street open by the water between the halls, in world x. */
-const OPEN = [1880, 2780] as const;
+/**
+ * Where the woods behind the street open, in world x: by the open water between the halls (order 43), and by the quay at Bygdøynes past
+ * them (order 117, #409 point 2), so the city across the fjord is seen through two gaps.
+ */
+const OPEN = [
+  [1880, 2780],
+  [3330, 3740]
+] as const;
+
+/**
+ * The Opera and the Barcode from across the fjord (order 117): the Opera's white marble roof sloping down into the water from its fly
+ * tower, its glass front a darker band under the roof's edge; behind it the Barcode's row of slim towers, each its own height and its
+ * own grey or glass, with a gap of sky between some.
+ */
+const opera = () =>
+  farPiece("bygdoy opera", 46, 24, (b) => {
+    const marble = mix(PAINT.trim, STONE.light, 0.25);
+    const shade = mix(STONE.light, LAND.farHills, 0.35);
+    // The Barcode behind, to the right: twelve slim towers in a row, by turns lighter, darker and glass.
+    const tones = [mix(STONE.base, LAND.farHills, 0.3), mix(GLASS.farWindow, LAND.farHills, 0.25), mix(STONE.light, LAND.farHills, 0.3), mix(STONE.dark, LAND.farHills, 0.35)];
+    for (let k = 0; k < 12; k++) {
+      const x = 20 + k * 2 + (k > 5 ? 1 : 0);
+      const h = 12 + ((k * 7) % 5) * 2 + (k === 4 ? 4 : 0);
+      b.fill(x, 2, 1, h, tones[(k * 3) % 4]);
+      b.dot(x, h, lighter(tones[(k * 3) % 4], 0.12));
+    }
+    // The Opera: its roof a long slope from the water up to the fly tower, a flat top, the glass front under its edge.
+    for (let x = 0; x < 30; x++) {
+      const h = x < 18 ? 1 + Math.round(x * 0.42) : 9;
+      b.fill(x, 1, 1, h, x < 18 ? marble : shade);
+      if (x >= 9 && x < 24) b.fill(x, 1, 1, 3, mix(GLASS.farWindow, LAND.farHills, 0.15));
+    }
+    b.block(18, 7, 9, 15, mix(PAINT.trim, STONE.light, 0.4));
+    b.fill(18, 1, 9, 15, marble);
+  });
 
 /**
  * Holmenkollen's ridge, forested and nearer than the far hills, the jump on its shoulder, and the TV tower on the higher crest
@@ -346,7 +382,7 @@ function woods(t: number) {
   for (let i = 0; i < 70; i++) {
     const wx = i * 58 + ((i * 37) % 30);
     // By the open water between the halls the woods open, and the city is seen across the fjord (order 43).
-    if (wx > OPEN[0] && wx < OPEN[1]) continue;
+    if (OPEN.some(([a, z]) => wx > a && wx < z)) continue;
     const x = layerX(wx, 0.4);
     if (x < -30 || x > view.w + 30) continue;
     const h = 20 + ((i * 29) % 18);
@@ -1629,30 +1665,32 @@ const CRAB: Looks = {
 };
 
 /**
- * A penguin from the aquarium, waddling, 11 x 12, its beak on the right: a black back (the plum's darkest) lit at its
+ * A penguin from the aquarium, waddling, 13 x 12, its beak on the right: a black back (the plum's darkest) lit at its
  * crown and its flipper, a white front shaded under, a pale eye, an orange beak and feet; it rocks from foot to foot.
+ * Order 117 (#167): 13 across, its box's width (it was 11, a pixel short of the box each side, so what hit him was wider than
+ * what he saw): the back and the flipper a pixel fuller behind, the belly a pixel rounder in front, the head a pixel longer.
  */
 const PENGUIN_BODY = [
-  "....dddd...",
-  "...dMMddd..",
-  "...dMddedOO",
-  "...dddddWo.",
-  "..ddddWWWW.",
-  "..dmddWWWWw",
-  ".dmMmdWWWWw",
-  ".dmMmdWWWWw",
-  ".ddmmdWWWww",
-  "..ddddwWwww",
-  "...ddwwwww."
+  ".....ddddd...",
+  "....dMMdddd..",
+  "....dMMddedOO",
+  "....ddddddWo.",
+  "..dddddWWWWW.",
+  ".ddmmddWWWWWw",
+  "dmMMmddWWWWWw",
+  "dmMMmddWWWWWw",
+  "ddmmmddWWWWww",
+  ".dddddwWWwwww",
+  "..dddwwwwwww."
 ];
-const PENGUIN_FEET = [["...oo...oo."], ["..oo....oo."], ["...oo..oo.."], ["...oo....oo"]];
+const PENGUIN_FEET = [["....oo...oo.."], ["...oo....oo.."], ["....oo..oo..."], ["....oo....oo."]];
 /** The body rocked a pixel to one side above its middle (the waddle), or not. */
 const rocked = (lean: number) => PENGUIN_BODY.map((r, i) => (i < 6 && lean ? (lean > 0 ? "." + r.slice(0, -1) : r.slice(1) + ".") : r));
 /** Its glam (order 27): shades and a neon bow tie, rocking with it. */
 const penguinFrame = (name: string, lean: number, feet: number, dy = 0) =>
-  make(name, at(rocked(lean), 0, dy), at(PENGUIN_FEET[feet], 0, 11), mark(SHADES, 4 + Math.sign(lean), 2 + dy), mark(["NnN"], 7 + Math.sign(lean), 4 + dy));
+  make(name, at(rocked(lean), 0, dy), at(PENGUIN_FEET[feet], 0, 11), mark(SHADES, 6 + Math.sign(lean), 2 + dy), mark(["NnN"], 9 + Math.sign(lean), 4 + dy));
 const PENGUIN: Looks = {
-  w: 11,
+  w: 13,
   h: 12,
   idle: [penguinFrame("penguin, still", 0, 0), penguinFrame("penguin, breathing", 0, 0, 1)],
   move: [penguinFrame("penguin, waddling 1", 1, 1, 1), penguinFrame("penguin, waddling 2", 0, 0), penguinFrame("penguin, waddling 3", -1, 3, 1), penguinFrame("penguin, waddling 4", 0, 2)]

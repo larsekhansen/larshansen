@@ -6,7 +6,8 @@ import { census, type Census, type Drawn } from "./census";
 import { ALL_FRAMES, HIM, HIM_INK, LAND_STEPS, MARGIN, STRIDE, himFrame, runFrame, type HimState } from "./him";
 import { pixels, type Frame } from "./frames";
 import { DEATH, deathFrame } from "./death";
-import { KIND, type EnemyKind } from "../game/enemies";
+import { KIND, sizeOf, type EnemyKind } from "../game/enemies";
+import { loadLevel } from "../levels/index";
 
 // Order 23, section 1: frames. Every enemy and harmless mover has an idle of two frames or more, a move cycle of three
 // or four, a wind-up pose where it throws and a death of three frames; no frame leaves the box its look is drawn in;
@@ -270,3 +271,17 @@ describe("the small things and what moves and cannot hurt him (order 24)", () =>
 });
 
 void view;
+
+// Order 117 (#167): the penguin's drawing was 11 pixels across in a box of 13 (order 76), so what hurt him was wider than what he saw.
+describe("what hits him is what he sees (#167)", () => {
+  test("the penguin's still frames are as wide as its box, and no frame of it wider", async () => {
+    const def = (await loadLevel("bygdoy")).enemies?.find((d) => d.look === "penguin");
+    if (!def) throw new Error("no penguin at Bygdøy");
+    const box = sizeOf(def);
+    const p = looks.penguin;
+    expect(p).toBeDefined();
+    const wide = (d: Drawn) => bounds([d]).x1 - bounds([d]).x0;
+    expect(p.idle.map(wide)).toEqual(p.idle.map(() => box.w));
+    expect(Math.max(...p.move.map(wide))).toBeLessThanOrEqual(box.w);
+  });
+});

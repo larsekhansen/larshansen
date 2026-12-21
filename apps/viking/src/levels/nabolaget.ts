@@ -33,6 +33,7 @@ import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock } from "../alive/blow";
 import { quiet } from "../alive/ramp";
+import { hashed } from "../alive/seeds";
 
 // Level 10, rune N: Gamle Oslo (its id and file are still `nabolaget`: ADR 0038, 0055). A winter night
 // over Vålerenga and Kampen, the northern lights up, snow falling. Nothing new: everything from the nine levels before, once each. Up onto the roofs of
@@ -304,7 +305,7 @@ function farHills() {
   drawFar(city(), layerX(CITY, 0.12) - 40, base + 2);
   // Kampen kirke on its hill, nearer than the hills behind and over the roofs between, once (order 44: it stood in the houses' layer
   // over every 17th house, two to a screen, where the roofs in front hid all but its spire).
-  drawFar(kampen(), layerX(KAMPEN, 0.12) - 22, base + 2);
+  drawFar(kampen(), layerX(KAMPEN, 0.12) - 22, base - 4);
   drawFar(ekeberg(), layerX(EKEBERG, 0.12), base + 6);
 }
 
@@ -381,14 +382,22 @@ const kampen = () =>
     b.block(28, 9, 10, 50, brick);
     for (let u = 14; u < 50; u += 6) b.fill(29, 7, u, u, darker(brick, 0.1));
     // Order 114 (#151): its belfry lit and the moon on the tower's left edge, so the church stands out of the dark (it was dark on dark).
+    // Order 117 (#409 point 7): both belfry openings lit (`pane` lights about half, by place: these two are among them), the clock
+    // under them lit, and the spire's left edge and the snow on the nave's ridge in the moon's light, so tower and spire read as a
+    // church's against the night at a phone's size. Nothing else is lit.
     b.pane(30, 2, 40, 45, darker(brick, 0.45));
-    b.pane(34, 2, 40, 45, darker(brick, 0.45));
+    b.pane(33, 2, 40, 45, darker(brick, 0.45));
+    b.pane(31, 3, 33, 35, darker(brick, 0.45));
     b.fill(28, 1, 14, 50, lighter(brick, 0.3));
     b.fill(27, 11, 50, 50, lighter(brick, 0.15));
+    const moonlit = (c: string) => mix(c, "#7d8bb8", 0.45);
     for (let u = 51; u <= 72; u++) {
       const w = Math.max(1, Math.round(9 - ((u - 51) * 8) / 21));
-      b.fill(28 + Math.floor((9 - w) / 2), w, u, u, mix(ROOF.churchSlate, LAND_NIGHT, 0.2));
+      const x0 = 28 + Math.floor((9 - w) / 2);
+      b.fill(x0, w, u, u, mix(ROOF.churchSlate, LAND_NIGHT, 0.2));
+      if (w > 1) b.dot(x0, u, moonlit(mix(ROOF.churchSlate, LAND_NIGHT, 0.2)));
     }
+    b.fill(14, 6, 35, 35, moonlit(SNOW.far));
     b.fill(32, 1, 73, 76, mix(PAINT.trim, LAND_NIGHT, 0.4));
     b.fill(31, 3, 75, 75, mix(PAINT.trim, LAND_NIGHT, 0.4));
   });
@@ -428,10 +437,8 @@ function houses() {
     const ey = h.eave * TILE;
     const church = h.wall === MASONRY.church;
     if (church) continue;
-    R(x, ey, w, S * TILE + 64 - ey, h.wall);
-    for (let k = x + 3; k < x + w - 2; k += 4) R(k, ey, 1, S * TILE + 64 - ey, h.line);
-    R(x, ey, 2, S * TILE + 64 - ey, PAINT.trim);
-    R(x + w - 2, ey, 2, S * TILE + 64 - ey, PAINT.trim);
+    // Order 117 (#409 point 5): its standing boards with their grain, kept (`boards`); it was a fill and a line a board, each frame.
+    kept(`nabolaget wall ${h.c0}`, x, ey, w, S * TILE + 64 - ey, () => boards(x, ey, w, S * TILE + 64 - ey, h.wall, h.line, h.c0));
     for (let wy = ey + 10; wy < S * TILE - 8; wy += 34)
       for (const wx of [x + 10, x + w - 22]) {
         R(wx - 1, wy - 1, 14, 14, PAINT.trim);
@@ -454,6 +461,56 @@ function houses() {
   }
   R(bx - 2, by, 9 * TILE + 4, 3, SNOW.lying);
   R(bx - 2, by + 3, 9 * TILE + 4, 1, SNOW.shade);
+}
+/**
+ * A wooden house's wall of standing boards (order 117, #409 point 5; GRAIN.md): the corner boards in white; between them boards three
+ * pixels wide with a joint in its line colour, each in one of three tones of its paint and never the one beside it, its left edge a
+ * shade lighter where the light from the upper left catches it; a long grain line down most, in a darker tone, a knot now and then
+ * with the grain bending round it, a butt joint where two lengths meet; the eaves' shade over the top rows and a sill's shade under
+ * each window. All of it within the paint and its line (a tone lit a tenth toward white at most), so no new colour stands near a role.
+ */
+function boards(x: number, y: number, w: number, h: number, wall: string, line: string, seed: number) {
+  const tones = [wall, mix(wall, line, 0.35), mix(wall, line, 0.65)];
+  R(x, y, w, h, wall);
+  let last = -1;
+  for (let n = 0, b0 = x + 4; b0 < x + w - 2; n++, b0 += 4) {
+    const k = hashed(1171, seed, n);
+    let t = k % 3;
+    if (t === last) t = (t + 1) % 3;
+    last = t;
+    const tone = tones[t];
+    const bw = Math.min(3, x + w - 2 - b0);
+    R(b0 - 1, y, 1, h, line);
+    R(b0, y, bw, h, tone);
+    R(b0, y, 1, h, mix(tone, PAINT.trim, 0.1));
+    const grain = mix(tone, line, 0.7);
+    // Its grain: one or two long lines down the board's middle or its right, broken where a knot sits.
+    for (let g = 0; g < 1 + ((k >> 3) % 2); g++) {
+      const gy = y + 6 + ((k >> (4 + g * 3)) % 40) + g * 30;
+      const len = 8 + ((k >> (7 + g)) % 18);
+      if (bw > 1 && gy < y + h) R(b0 + 1 + ((k >> (5 + g)) % Math.max(1, bw - 1)), gy, 1, Math.min(len, y + h - gy), grain);
+    }
+    if (bw > 2 && (k >> 9) % 5 === 0) {
+      const ky = y + 14 + ((k >> 11) % 50);
+      R(b0 + 1, ky - 2, 1, 1, grain);
+      R(b0 + 2, ky, 1, 1, line);
+      R(b0 + 1, ky + 2, 1, 1, grain);
+    }
+    // A butt joint where two lengths meet, on about one board in four, lit under it.
+    if ((k >> 13) % 4 === 0) {
+      const jy = y + 20 + ((k >> 15) % 60);
+      if (jy + 1 < y + h) R(b0, jy, bw, 1, line), R(b0, jy + 1, bw, 1, mix(tone, PAINT.trim, 0.1));
+    }
+  }
+  // The corner boards, white, a shade down their right.
+  R(x, y, 2, h, PAINT.trim);
+  R(x + w - 2, y, 2, h, PAINT.trim);
+  R(x + 1, y, 1, h, mix(PAINT.trim, line, 0.25));
+  R(x + w - 1, y, 1, h, mix(PAINT.trim, line, 0.25));
+  // The eaves' shade over its top rows, and a sill's shade under each window (where `houses` puts them).
+  R(x, y, w, 2, mix(line, INK, 0.25));
+  R(x + 2, y + 2, w - 4, 1, line);
+  for (let wy = y + 10; wy < S * TILE - 8; wy += 34) for (const wx of [x + 10, x + w - 22]) R(wx - 1, wy + 13, 14, 1, mix(line, INK, 0.2));
 }
 const BLOCK = "#9a9488";
 /** The block's render, darkest first: the reveals and the damp, the slab lines' shade, the face, the lit slab edges and parapet. */

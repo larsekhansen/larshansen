@@ -473,6 +473,22 @@ function halo(phase: Phase): Piece {
   });
 }
 
+/** The kit's moon's radius and its crescent (`pixelkit/sky.ts`): its lit pixels only, so the sky shows where its dark side is. */
+const MOON_R = 6;
+function moon(): Piece {
+  return custom("sky moon", MOON_R * 2 + 1, MOON_R * 2 + 1, (x, y) => {
+    const dx = x - MOON_R;
+    const dy = y - MOON_R;
+    if (dx * dx > MOON_R * MOON_R - dy * dy) return null;
+    const half = Math.floor(Math.sqrt(MOON_R * MOON_R - dy * dy));
+    if (Math.abs(dx) > half) return null;
+    const bdy = dy + 2;
+    const br = MOON_R - 1;
+    if (Math.abs(bdy) <= br && Math.abs(dx - 3) <= Math.floor(Math.sqrt(br * br - bdy * bdy))) return null;
+    return "#e9eefb";
+  });
+}
+
 /**
  * Low cloud lying along the far ridge (order 96): a long flat cloud, its top uneven, its ends ragged, nearer than the ridge so it lies in
  * front of its foot. By day its top lit and its foot a shade toward the horizon's air; at evening its foot warm from the low sun; after
@@ -581,14 +597,21 @@ export function skyBand(v: View, w: Weather, top: number) {
   // Order 96: the kit's moon's halo on a clear night, where the kit's moon is (`drawSky`: at 0.78 across, 96 over the horizon). Not under a
   // cover (the moon is behind it) nor where a place's own look draws its own sky.
   const horizon = w.horizon ?? w.curtains;
+  const ridgeH = 26 + (((w.seed ?? 0) * 7) % 12);
+  const ridgeY = eye - 56 - ridgeH + (w.ridgeDown ?? 0);
   if (more && dark && horizon !== undefined && !w.cover && !w.looks?.[phase]) {
-    const cy = Math.max(14, horizon - view.camY - 96);
-    put(halo(phase), Math.round(view.w * 0.78) - 19, Math.round(cy) - 19, 39);
+    // Order 117 (#409 point 3): upright the far view stands round him, lifted (order 45), and the kit's moon, 96 over the world's horizon,
+    // stayed behind it: the wide view's night had a moon and the tall one none. Where it would not clear the far ridge's crest it is
+    // lifted as the far view is, 96 over the ridge's foot (no higher than the band's top rows), and drawn here with its halo.
+    const kit = Math.max(14, horizon - view.camY - 96);
+    const lifted = w.ridge !== 0 && kit + MOON_R > ridgeY;
+    const cy = Math.round(lifted ? Math.max(top + 30, ridgeY + ridgeH - 96) : kit);
+    const cx = Math.round(view.w * 0.78);
+    put(halo(phase), cx - 19, cy - 19, 39);
+    if (lifted) put(moon(), cx - MOON_R, cy - MOON_R, MOON_R * 2 + 1);
   }
   // Order 82 (#243): after dark, the sky's glow low over the far ridge (the city's where it has one), so the ridge stands dark against
   // a lighter sky; where the northern lights are, they are its glow, and nothing is drawn over them.
-  const ridgeH = 26 + (((w.seed ?? 0) * 7) % 12);
-  const ridgeY = eye - 56 - ridgeH + (w.ridgeDown ?? 0);
   if (dark && w.ridge !== 0 && !v.sky.aurora) {
     const glow = w.glow ?? mix(tone.low, MOONLIT[phase]!, 0.3);
     const grad = g.createLinearGradient(0, ridgeY - 36, 0, ridgeY + ridgeH);
