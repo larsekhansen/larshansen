@@ -107,3 +107,53 @@ and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance h
 | The maze's runs and ghosts | the runs' text the same but the ghosts' path in its last line; the ghosts byte-identical (`07b7a1800948`) |
 | Image, font or audio files in the change | none |
 | `links.ts`, the whole list, one run (on the build at e82251e, the maze's and the front page's) | 285 of 285 addresses came up as named, exit 0, in 2,511 s; for-lars's five new ones among them |
+
+## 5. Files
+
+Under `~/.cache/claude-scratch-larshansen/o115/`: `bin/` (the chain `measures115.sh`, `after115.sh`, `item0.sh`, `probe.ts` and
+`measure.js`, `pairs115.sh`, `row.py`, and order 114's tools copied with their paths), `work/` (the lists `item0.tsv`, `tells.tsv`,
+`probe.tsv`; the logs; the probe's `probe-{before,after}-*.jsonl`), `shots/` (`before-*`, `after-*`, `after2-*`, `*-tells-*`), `look/`
+(the pairs and crops), `walk/` (order 51's walk), `sloppy/` and `runs/` (the run files and the maze), `links/`, `front/`, `timing/`. The three to look at first:
+`look/pair-lost.png`, `look/pair-plough.png`, `look/pair-tells-three.png`.
+
+## 6. For Lars (only a person can judge)
+
+- Whether the dark after a press reads as a quick blink to the flag or as a stall: 6 to 8 steps (100 to 133 ms) of it lifting while he can already
+  move (for-lars #1 under "No rough edges").
+- Whether the camera's way back at the plough's entrance reads smooth or hurried: eased in and out over 20 steps, then still 4.
+- Whether the troll's boulder on its side now reads as inside the screen, with him 7 px nearer his edge while it is held.
+- Whether the track rat's head and whiskers are seen in time on a phone (they are larger; the timing is the same).
+- Whether the brighter empty runes still read as empty at a glance.
+- With a screen reader on a phone's map: the site's links under "Destinations" (measured in the page's tree, not heard).
+
+## 7. Undo
+
+- The dark after a beat cut short: take out the `lift = ...` lines in `wait` (`alive/moments.ts`).
+- The "!" at an entrance: `alert(1, 0, t)` and `alert(2, 0, t)` without `staged` (`render/feel.ts`).
+- The boss's drawing in view at its entrance: `held` false in feel's `frameArena` call (or `DRAWN` 0) (`alive/arena.ts`).
+- The camera back on him before the hold ends: take out the `settleX` block in feel's `framing`.
+- The tick's origin: take out the `.coins, .goldcount { transform-origin }` rule (`styles.css`).
+- The runes taking presses: take out `.runes { pointer-events: none }`.
+- The empty rune's glyph: `fill: #454a66` in `.runes svg`.
+- The map's links for a screen reader: `display: none` back for `body.touch.on-map:not(:has(.story)) .apps`, the clip and focus rules out.
+- The track rat's tell: `RISING_BODY.slice(0, 4)` and `slice(1, 4)`, heights 4 and 3, and the stones' blink (`Math.floor(t / 5) % 2 &&`)
+  back (`levels/stortinget.ts`); its `least` 10 in `tells.test.ts`.
+- The salmon's outline: `clip` false in `drawBreak` (`alive/death.ts`).
+
+## 8. Departures, doubts, found and not fixed
+
+- Departure: #145 not done (kept, with why: item 4 above).
+- Departure: no ADR (no rule changed); after.md says so at the top.
+- Departure: the camera during an entrance reads the camera's own place (`view.camXf`) to land it on its path (`settleX`). No rule reads
+  the camera (ADR 0077's check), and the game is held while it does.
+- Departure: `DRAWN` was 6 in the build the chain measured (e82251e) and is 10 since 6ecc14f, after its pictures showed the boulder only a
+  pixel further in (`look/a-trollside.png`); 6ecc14f's build and its pictures are `after115.sh`'s.
+- Doubt: a press now shows the flag under a dark that lifts while he can move: 100 to 133 ms of a darker view at the flag.
+- Doubt: `tools/words.ts --what=targets` (the census #286 names) was not run; the bar's targets were measured by order 115's own probe.
+- Found, not fixed: on a phone on its side, over a level's card, the site's links are folded too (`card-level` at 844 x 390 in the
+  probe, before and after): a screen reader does not find them there either (in a level they are folded by design since order 21).
+
+## 9. The branch
+
+`edges`, from origin/main 89e8ee9 with the order (d794faf) as its first commit; not pushed. The code: 27c4544 (#266), be0c04c (#168),
+d678636 (#286), e82251e (#164), 6ecc14f (`DRAWN` 10); the rest is docs and this file.
