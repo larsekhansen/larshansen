@@ -70,6 +70,10 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
 - **The mirrored walk** (`MIRROR=1 ... -t "pad does not hide"`): 33 pass, 1 fail (Korketrekkeren), as order 113's.
 - **The suites, in the same hour**: origin/main 1,101 pass 0 fail in 335.6 s; the branch 1,101 pass 0 fail in 336.3 s (+0.6 s; the
   frame walk, every route on its side and upright, is in it); the branch with `REACH=classic` 1,101 pass 0 fail in 345.2 s.
+- **The classic body's proofs** (`REACH=classic ... -t "classic:"`): 32 pass, 0 fail.
+- **The packages**: the front page 18 pass, the QR app 23, the maze 269, the kit 226 (and 226 with `REACH=classic`), 0 fail each.
+- **The front page**: 28 of 28 byte-identical with the references (`apps/landing` and `packages/pixelkit` untouched by the branch);
+  `hear.ts --check` exits 0 (nothing at -1 dBFS or over; no sound was touched).
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
