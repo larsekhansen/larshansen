@@ -231,7 +231,7 @@ export type PadPause = ReturnType<typeof createPadPause>;
 export function wirePadPause(letGo: () => void): PadPause | null {
   if (typeof document === "undefined" || typeof document.getElementById !== "function" || typeof MutationObserver !== "function") return null;
   const finish = document.getElementById("finish");
-  const q = new URLSearchParams(location.search);
+  const q = new URLSearchParams(globalThis.location?.search ?? "");
   const focus = q.has("debug") ? q.get("padfocus") : null;
   const pads = createPadPause({
     pad: padNow,
