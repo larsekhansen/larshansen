@@ -1062,7 +1062,7 @@ const RAT_KICKING = frame(
  * small with motion or without): the top of its rising frame, its nose, its eye and its whiskers, the rest of it still in the pit;
  * sniffing, its nose down a pixel and up again.
  */
-const TRACK_RAT_PEEK = { up: frame("track rat, peeking", FOE_INK, [RISING_BODY.slice(0, 4)]), down: frame("track rat, peeking, sniffing", FOE_INK, [RISING_BODY.slice(1, 4)]) };
+const TRACK_RAT_PEEK = { up: frame("track rat, peeking", FOE_INK, [RISING_BODY.slice(0, 6)]), down: frame("track rat, peeking, sniffing", FOE_INK, [RISING_BODY.slice(1, 6)]) };
 const TRACK_RAT = { rising: RAT_RISING, top: RAT.move[2], falling: RAT_FALLING, kicking: RAT_KICKING };
 function trackRat(e: Enemy, t: number) {
   const l = leap(e, t);
@@ -1070,13 +1070,15 @@ function trackRat(e: Enemy, t: number) {
   // Its tell: the ballast stirring between the rails, three stones kicked up on and off. With reduced motion (order 39) they are
   // held kicked up, as at one step of their stir (the middle one highest), for the whole of the tell: there from its first step to
   // its last, never blinking.
+  // Order 115 (#168): the stones stay up the whole tell, kicked about with motion (they blinked off every other fifth of a second).
   if (l.ripple && view.reduced) plain(() => [-5, 0, 5].forEach((dx) => R(e.x + dx, floor - 2 - (dx === 0 ? 1 : 0), 2, 1, METRO.ballast)));
-  else if (l.ripple && Math.floor(t / 5) % 2) plain(() => [-5, 0, 5].forEach((dx) => R(e.x + dx, floor - 2 - ((t + dx) % 2), 2, 1, METRO.ballast)));
+  else if (l.ripple) plain(() => [-5, 0, 5].forEach((dx) => R(e.x + dx, floor - 2 - ((t + dx) % 2), 2, 1, METRO.ballast)));
   // And (order 40) its snout over the cover, outlined as the rat is, for the whole of the tell: sniffing with motion, held up still
-  // with reduced motion. Drawing only: it cannot be touched until it leaps, as before.
+  // with reduced motion. Drawing only: it cannot be touched until it leaps, as before. Since order 115 (#168: the tell was small) its
+  // whiskers too, spread over the cover, as its head comes up: six rows (five as it sniffs) where it showed four (three).
   if (l.ripple) {
     const f = view.reduced || Math.floor(t / 5) % 2 ? TRACK_RAT_PEEK.up : TRACK_RAT_PEEK.down;
-    drawFoe({ ...e, y: floor - 4 }, f, 10, f === TRACK_RAT_PEEK.up ? 4 : 3, true);
+    drawFoe({ ...e, y: floor - 4 }, f, 10, f === TRACK_RAT_PEEK.up ? 6 : 5, true);
   }
   if (l.up <= 0) return;
   const next = leap(e, t + 1).up;

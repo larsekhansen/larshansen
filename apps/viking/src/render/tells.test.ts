@@ -87,7 +87,8 @@ const soon = (p: Play) => p.def.grounds?.stands?.(p.grounds!.state, p.t)?.find((
 /** A beat's warning beginning this step. */
 const begins = (t: number, beat: Pulse) => pulsePhase(t, beat) === "warn" && pulsePhase(t - 1, beat) === "rest";
 const TELLS: Tell[] = [
-  { ...jumper("the track rat's snout and ballast (Stortinget)", "stortinget", 4, 10) },
+  // Order 115 (#168): 11 pixels with motion at its least (its stones blinked off, its snout four rows); now its whiskers too, the stones up.
+  { ...jumper("the track rat's snout and ballast (Stortinget)", "stortinget", 4, 24) },
   { ...jumper("the salmon's water (Akerselva)", "akerselva", 0, 12) },
   { ...jumper("the Angry Boy's stamping (Vigelandsparken)", "vigelandsparken", 3, 12) },
   {
