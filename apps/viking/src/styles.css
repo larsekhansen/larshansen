@@ -54,7 +54,8 @@ body {
 .runes svg {
   width: 14px;
   height: 22px;
-  fill: #454a66;
+  /* The empty slot's faint rune (order 115, #286): 3.4 to 1 on its well, WCAG's least for a part of the interface (#454a66 was 2.1). */
+  fill: #636a8c;
   shape-rendering: crispEdges;
   overflow: visible;
 }
@@ -85,6 +86,12 @@ body {
 /* The tick takes no tap (order 62): it stands 5 px over its slot, into the reach of the links over the runes, and on line 1's ending
    card (ten lit) it left them 43 px tall where a thumb aims. A tap there goes to what is under it, as round any other slot. */
 .runes li.lit::after {
+  pointer-events: none;
+}
+
+/* The runes take no press (order 115, #286): they are a picture of the run (`role="img"`), and over a card upright the bottom of the site's
+   links' 56 px targets lies over their slots, which answered 10 to 18 % of each link's target with nothing. */
+.runes {
   pointer-events: none;
 }
 
@@ -655,6 +662,13 @@ body.in-maze .stage:has(> .card:not([hidden])) > .help {
 
 .coins[hidden] {
   display: none;
+}
+
+/* A count's tick (order 115, #286): the skilling and the gold swell from their left edge, away from the lives' digit (from their middle
+   the skilling's left edge reached 2 px over it at its largest, 1.35); after them the row has room before the pause or the sound. */
+.coins,
+.goldcount {
+  transform-origin: left center;
 }
 
 /* The skilling, as the game draws it (order 41: it was a copper disc with a rim): its face lit at the top left, the stamp. */
@@ -1586,9 +1600,31 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
      bar at 360 x 640, 28 %; now 85, as in a level): the runes, then the lives, the gold and the sound. The links are doors on the map
      (home and Jernhaugen; QR-verkstedet and GitHub at Langkaia), and come back over the opening card and every card in a level, as
      the kit's list in the page, which the game reads, never leaves it. To undo, take this out. */
-  body.touch.on-map:not(:has(.story)) .me,
-  body.touch.on-map:not(:has(.story)) .apps {
+  body.touch.on-map:not(:has(.story)) .me {
     display: none;
+  }
+
+  /* Order 115 (#286): folded out of sight but not out of the page, as words for a screen reader are (`.sr-only`), so a screen reader
+     finds the site's links on the map, under their name ("Destinations"); a keyboard's focus in them shows them in a strip under the bar. */
+  body.touch.on-map:not(:has(.story)) .apps {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.touch.on-map:not(:has(.story)) .apps:focus-within {
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 18px 10px;
+    background: var(--board);
   }
 
   /* Over a level's card on a phone (its end, Game over, a broken step, the loading board), upright as on its side: the runes, then the
