@@ -63,12 +63,35 @@ cross and A to choose." / "Start eller B fortsetter, korset og A velger."
 
 ## Measures
 
-(Filled in as the chain `o113/bin/measures113.sh` finished; its log is `o113/work/measures.log`.)
+From the chain `~/.cache/claude-scratch-larshansen/o113/bin/measures113.sh` on f77c2e9 (the final code; the commits after it are docs),
+its log `o113/work/measures.log`, one heavy job at a time.
+
+| Measure | Result |
+|---|---|
+| tsc inside each app and package (viking, landing, iron-maze, qr, portfolio, pixelkit, maze) | 0 lines each |
+| tsc from the root (review.sh's own check) | 144 lines, as origin/main's 144 (the root's own, not this order's) |
+| `bun run build` from the root | exit 0 |
+| The first script, gzipped | **58,460 by the root build** (origin/main 58,455), 58,460 by the app's; limit 58,500 |
+| The viking suite, origin/main | 1,089 pass, 0 fail, 334.5 s |
+| The viking suite, the branch | **1,101 pass, 0 fail, 333.9 s** (12 new: `alive/padpause.test.ts`); in the same hour as origin/main's, 0.6 s less |
+| The viking suite, the branch, `REACH=classic` | 1,101 pass, 0 fail, 342.8 s |
+| The classic body's proofs (`REACH=classic`, "classic:") | 32 pass, 0 fail |
+| landing, qr, maze, pixelkit (and pixelkit `REACH=classic`) | 18, 23, 269, 226 (226) pass, 0 fail each |
+| Order 51's walk, origin/main's build against the branch's | **380 of 380 byte-identical** |
+| The mirrored walk (`MIRROR=1`) | 33 pass, 1 fail: Korketrekkeren, the known gap since order 102, as order 112 |
+| The front page | **28 of 28 byte-identical**; `apps/landing` and `packages/pixelkit` untouched, so its sounds are the same |
+| The links (`tools/links.ts`, the whole of `for-lars.md`) | (running) |
+| The 51 run files and the maze's ghosts | (running) |
+| Binary files in the change | (running) |
+
+The first script's 5 bytes: its code is the same; its raw length is the same (143,879 bytes at both, the hashed names masked); the names
+it exports to the lazy files were dealt out again by rollup (`mu as b$` became `Up as b$` and so on, 116 such lines), as feel's file now
+imports a different set from it, and the same bytes compress 5 bytes worse. Nothing was moved in or out.
 
 ## The first script
 
-58,455 bytes gzipped at origin/main by the root build (58,455 by the app's). The branch's app builds while building: 58,461, 58,457,
-58,462, 58,456: the chunks' hashed names (nothing new is in its code; order 111's lesson: judge by a run of builds). Nothing moved.
+58,455 bytes gzipped at origin/main (its app build). The branch's app builds while building: 58,461, 58,457, 58,462, 58,456; the final
+code's root build and app build 58,460: the names the first script exports to the lazy files (above), not its code. Nothing moved.
 
 ## Pictures
 
