@@ -380,8 +380,10 @@ const kampen = () =>
     for (const x of [9, 13, 17, 21]) b.pane(x, 1, 16, 22, darker(brick, 0.4));
     b.block(28, 9, 10, 50, brick);
     for (let u = 14; u < 50; u += 6) b.fill(29, 7, u, u, darker(brick, 0.1));
-    b.fill(30, 2, 40, 45, darker(brick, 0.45));
-    b.fill(34, 2, 40, 45, darker(brick, 0.45));
+    // Order 114 (#151): its belfry lit and the moon on the tower's left edge, so the church stands out of the dark (it was dark on dark).
+    b.pane(30, 2, 40, 45, darker(brick, 0.45));
+    b.pane(34, 2, 40, 45, darker(brick, 0.45));
+    b.fill(28, 1, 14, 50, lighter(brick, 0.3));
     b.fill(27, 11, 50, 50, lighter(brick, 0.15));
     for (let u = 51; u <= 72; u++) {
       const w = Math.max(1, Math.round(9 - ((u - 51) * 8) / 21));
@@ -441,10 +443,11 @@ function houses() {
       }
     roofOf(h.c0, h.c1, h.eave, h.rise);
   }
-  // The block: grey render, rows of windows, its flat roof under snow.
+  // The block: grey render, rows of windows, its flat roof under snow. Order 114 (#147): it was one flat rectangle under a grid of the
+  // same squares; now its facade is one kept piece (`blockFacade`) and the windows and their lights are over it as before.
   const bx = 44 * TILE;
   const by = 8 * TILE;
-  R(bx, by, 9 * TILE, S * TILE + 64 - by, BLOCK);
+  kept("nabolaget block", bx, by, 9 * TILE, S * TILE + 64 - by, () => blockFacade(bx, by, 9 * TILE, S * TILE + 64 - by));
   for (let y = by + 10; y < S * TILE; y += 18) for (let x = bx + 8; x < bx + 9 * TILE - 10; x += 18) {
     R(x, y, 10, 11, GLASS.farWindow);
     if ((x + y) % 3) light(x, y, 10, 11);
@@ -453,6 +456,37 @@ function houses() {
   R(bx - 2, by + 3, 9 * TILE + 4, 1, SNOW.shade);
 }
 const BLOCK = "#9a9488";
+/** The block's render, darkest first: the reveals and the damp, the slab lines' shade, the face, the lit slab edges and parapet. */
+const RENDER = [mix(BLOCK, INK, 0.32), mix(BLOCK, INK, 0.16), BLOCK, mix(BLOCK, WHITE, 0.14)];
+/**
+ * The block's facade (order 114): the render in storeys, a slab's edge lit along the top of each with its shade under it, each
+ * window's bay in the render's darker tone with a sill lit under it and the reveal shaded on its left; a balcony's slab and railing
+ * on every other storey across the three right-hand bays; the stair tower's strip of narrow windows down its left end; the parapet
+ * lit under the snow; damp running down from the roof at both corners and under the balconies. The windows are drawn over it.
+ */
+function blockFacade(bx: number, by: number, w: number, h: number) {
+  R(bx, by, w, h, RENDER[2]);
+  R(bx, by + 4, w, 2, RENDER[3]);
+  R(bx + w - 2, by, 2, h, RENDER[1]);
+  R(bx, by, 1, h, RENDER[3]);
+  for (let k = 0; k < 3; k++) R(bx + 1 + k * (w - 4), by + 6, 2, 10 + k * 4, RENDER[1]);
+  for (let y = by + 10, row = 0; y < S * TILE; y += 18, row++) {
+    R(bx, y - 3, w, 1, RENDER[3]);
+    R(bx, y - 2, w, 1, RENDER[1]);
+    for (let x = bx + 8; x < bx + w - 10; x += 18) {
+      R(x - 1, y - 1, 12, 13, RENDER[1]);
+      R(x - 1, y + 12, 12, 1, RENDER[3]);
+      R(x - 2, y + 13, 14, 1, RENDER[0]);
+      if (row % 2 === 1 && x > bx + w / 2) {
+        R(x - 3, y + 14, 16, 2, RENDER[3]);
+        R(x - 3, y + 16, 16, 1, RENDER[0]);
+        for (let k = 0; k < 16; k += 3) R(x - 3 + k, y + 8, 1, 6, RENDER[0]);
+        R(x - 3, y + 8, 16, 1, RENDER[0]);
+        R(x + 4, y + 17, 1, 6, RENDER[1]);
+      }
+    }
+  }
+}
 
 /** A roof over a house, along its ramp: slate in courses under snow lying on it, a sparkle in the snow (order 26: drawn once and copied, in strips). */
 const SLATE = [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)];

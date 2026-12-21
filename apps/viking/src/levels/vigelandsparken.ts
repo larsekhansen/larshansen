@@ -9,7 +9,7 @@ import * as V from "@larshansen/pixelkit/swatches/park";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { leap, windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import type { Play } from "../game/play";
-import { climbed, drawOsloHills } from "../render/backdrop";
+import { climbed } from "../render/backdrop";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { tbaneDoor } from "../render/furniture";
@@ -251,6 +251,29 @@ function farTown(lift: number) {
   }
 }
 
+/**
+ * Order 114 (#152): the far hills behind the park are the ridge it looks up at (they were `drawOsloHills`, the far side of the fjord that
+ * Langkaia looks over): Holmenkollåsen, wooded to its top and rising toward the north-west, the higher crest of Tryvannshøgda a shade
+ * paler behind it, the villas of its lower slopes a pale fleck here and there among the trees. The jump and the TV tower stand on it
+ * as before (`ridge`).
+ */
+function ridgeHills(lift: number) {
+  const base = FLOOR - 20 - lift;
+  const crest = mix(LAND.forest, LAND.farHills, 0.62);
+  const wood = mix(LAND.forest, LAND.farHills, 0.42);
+  const tops = mix(LAND.forestDark, LAND.farHills, 0.4);
+  const villa = mix(PAINT.farWhite, LAND.farHills, 0.35);
+  for (let x = 0; x < view.w; x++) {
+    const wx = layerWorldX(x, 0.12);
+    const back = 36 + 7 * Math.sin(wx * 0.0031 + 0.6) + 3 * Math.sin(wx * 0.012);
+    const h = 24 + 9 * Math.sin(wx * 0.0043 + 2.1) + 3 * Math.sin(wx * 0.017 + 0.3);
+    column(x, base - back, base - h, crest);
+    column(x, base - h, base + lift, wood);
+    if ((Math.floor(wx / 2) * 7 + 5) % 11 === 0) column(x, base - h, base - h + 2, tops);
+    if (Math.floor(wx) % 29 === 5 && h > 16) column(x, base - Math.round(h * 0.4), base - Math.round(h * 0.4) + 1, villa);
+  }
+}
+
 /** Where the park's trees stand back round the Monolith's plateau, in world x. */
 const PLATEAU = [2700, 3720] as const;
 
@@ -365,7 +388,7 @@ function figure(x: number, y: number, pose: number, face: 1 | -1, stone: { base:
 // hip); the plateau's granite are groups on their plinths (a woman seated with her children, an old couple side by side, children
 // climbing on one another, a couple). Granite is pale and weathered; bronze dark, green-brown in its creases.
 const SCULPT_GRANITE: Stuff = { name: "vigeland granite", ramp: [V.graniteDark, V.graniteShade, V.granite, V.graniteLight] };
-const SCULPT_BRONZE: Stuff = { name: "vigeland bronze", ramp: [mix(V.bronzeDark, V.patina, 0.3), mix(V.bronzeDark, V.patina, 0.12), V.bronze, V.bronzeLight] };
+const SCULPT_BRONZE: Stuff = { name: "vigeland bronze", ramp: [mix(V.bronzeDark, V.patina, 0.3), mix(V.bronzeDark, V.patina, 0.12), V.bronze, mix(V.bronzeLight, V.patina, 0.3)] };
 /** Letters as `sculpt` reads them: `o` the figure, lit and shaded by its outline; `x` a crease between two bodies. Facing right. */
 const BRIDGE_FIGURES = [
   ["..oo.ooooo..", ".ooooooooo..", "..o......o..", "..o..oo..o..", "..o.oooo.o..", "..o.oooo.o..", "..oo.oo.oo..", "...oooooo...", "..oooooooo..", "...ooosoo...", "...oooooo...", "....oooo....", "...oooooo...", "...oooooo...", "...oo..oo...", "...oo..oo...", "..oo....oo..", "..oo....oo..", ".ooo....ooo."],
@@ -1211,11 +1234,11 @@ export const VIGELANDSPARKEN: LevelDef = {
     between: { kinds: ["lamp", "trunk", "trunk", "railing", "lamp"], seed: 82, near: { kinds: ["lamp", "trunk"] } },
     // Order 86 (`alive/air.ts`): pigeons over the park, seeds drifting in the warm afternoon.
     air: { far: ["pigeons"], back: "seeds", near: "seeds", seed: 32, wind: 0.15 },
-    far: (v) => {
+    far: () => {
       // From the plateau and the Monolith's figures the far layer rises with the view (order 43, `climbed`): the ridge stays on
       // the horizon over the park's crowns, which do not rise.
       const lift = climbed(ROWS * TILE, 9 * TILE);
-      drawOsloHills(v.sky, FLOOR, lift);
+      ridgeHills(lift);
       farTown(lift);
     },
     mid: () => parkTrees(0.2, FLOOR - 14, 90, 0.35),

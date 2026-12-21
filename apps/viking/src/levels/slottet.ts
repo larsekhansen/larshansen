@@ -1,4 +1,4 @@
-import { box, lit } from "@larshansen/pixelkit/backdrop";
+import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { pathSteps, type CarrierDef, type Path, type Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { byLegs } from "@larshansen/pixelkit/legs";
@@ -12,7 +12,7 @@ import type { Sky } from "@larshansen/pixelkit/oslo";
 import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import { timedPhase, type TimedLedge } from "@larshansen/pixelkit/timed";
 import { keepBoxes, sizeOf, type Enemy, type EnemyDef } from "../game/enemies";
-import { climbed, drawGulls, drawOsloHills } from "../render/backdrop";
+import { climbed, drawGulls } from "../render/backdrop";
 /** Birds far off over the city: small, dark, as quiet as the far layer they fly in (scenery, ADR 0039). */
 const FAR_BIRD = "#4c5462";
 import { tbaneDoor } from "../render/furniture";
@@ -1945,6 +1945,28 @@ function flourish(age: number) {
 
 /** The far hills, with the ski jump on the ridge, small: the next stop. */
 /**
+ * Order 114 (#152): from the Palace the far hills are the ridge to the north-west over the roofs (they were `drawOsloHills`, the far
+ * side of the fjord that Langkaia looks over): Holmenkollåsen and Vettakollen, wooded to their tops, lower and longer than from the
+ * park, Tryvannshøgda's crest paler behind; a villa's pale wall here and there on the lower slopes. The jump and the tower as before.
+ */
+function ridgeHills(lift: number) {
+  const base = (BASE + 2 * TILE) - 20 - lift;
+  const crest = mix(LAND.forest, LAND.farHills, 0.62);
+  const wood = mix(LAND.forest, LAND.farHills, 0.42);
+  const tops = mix(LAND.forestDark, LAND.farHills, 0.4);
+  const villa = mix(PAINT.farWhite, LAND.farHills, 0.35);
+  for (let x = 0; x < view.w; x++) {
+    const wx = layerWorldX(x, 0.12);
+    const back = 33 + 5 * Math.sin(wx * 0.0027 + 1.9) + 2 * Math.sin(wx * 0.013);
+    const h = 21 + 6 * Math.sin(wx * 0.0052 + 0.8) + 3 * Math.sin(wx * 0.019 + 1.1);
+    column(x, base - back, base - h, crest);
+    column(x, base - h, base + lift, wood);
+    if ((Math.floor(wx / 2) * 7 + 11) % 11 === 0) column(x, base - h, base - h + 2, tops);
+    if (Math.floor(wx) % 29 === 11 && h > 16) column(x, base - Math.round(h * 0.4), base - Math.round(h * 0.4) + 1, villa);
+  }
+}
+
+/**
  * How far the city and the hills behind the street are raised where he is (order 20): as far as Karl Johan has
  * climbed from its foot, so up by the palace they still stand over the crowd instead of sinking out of the view,
  * and as far again as the view has climbed over the street (high on the banners). Nothing at the street's foot.
@@ -1954,7 +1976,8 @@ const raised = (him: number) => BASE - streetY(him) + up(him);
 
 function farHills(sky: Sky, him: number) {
   const lift = raised(him);
-  drawOsloHills(sky, BASE + 2 * TILE, lift);
+  ridgeHills(lift);
+  void sky;
   // The ridge to the north-west over the roofs (order 44: it was a white line two pixels long, over nothing): Holmenkollen's
   // jump, the next stop, seen from the town, and the TV tower above and behind it, a little to its right.
   drawFar(ridge(), layerX(3100, 0.12) - 18, BASE - 40 - lift);

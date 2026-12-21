@@ -390,7 +390,9 @@ export function drawLook(e: Enemy, t: number): boolean {
 const CHIP = [make("chip", at(["..OOO.", ".OOoOa", "OOo...", "Oo...."], 0, 1)), make("chip, turning", at(["OO....", "OOo...", ".oOOO.", "..oOOa"], 0, 1))];
 // The cone (order 52: it was a diamond of checks): a spruce cone, longer than it is wide, its stalk at one end and its scales in
 // rows, each lit at its tip; tumbling, it lies on its side.
-const CONE_SHOT = [make("cone", at(["..l..", ".MdM.", "MmMdm", "dMdMd", "MdMmd", ".dmd.", "..d.."], 0, -1)), make("cone, turning", at(["..MMm..", ".MdMdm.", "lMmMdMd", ".dMdmd.", "..ddd.."], -1, 0))];
+// Order 114 (#147): its scales in rows, each row lit at its left, the cone shaded down its right and darkest at its foot, a glint
+// of the pale on its upper left: it was a checked diamond, the stone's shape at a phone's size.
+const CONE_SHOT = [make("cone", at(["..l..", ".pMd.", "MaMmd", "pMmMd", "MmMdd", ".mdd.", "..d.."], 0, -1)), make("cone, turning", at(["..pMm..", ".pMaMd.", "lMmMdMd", ".mMdmd.", "..ddd.."], -1, 0))];
 const SNOWBALL = [make("snowball", at([".aWW.", "aWWWw", "WWWww", "Wwwww", ".www."], 0, 0)), make("snowball, turning", at([".WWa.", "WWWWa", "wWWWW", "wwwWW", ".ww.."], 0, 0))];
 const SHOTS: Record<string, Frame[]> = { gull: CHIP, squirrel: CONE_SHOT, kid: SNOWBALL };
 
