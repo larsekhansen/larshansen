@@ -29,6 +29,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **The suite reads the files as it goes** (order 112): editing `src/` while the viking suite ran gave three failures that were neither
+  the old code's nor the new's (a module half written: "Export named 'langNow' not found"; a word list caught mid-change). Run the suite
+  on a tree that stands still; write docs, not code, while it runs.
+- **A word list keyed by `nb` and `en` inside a word list is read as a language pair** (order 112): a row's choices written
+  `{ device, nb, en }` failed `words.test.ts` and the letters' census. Keep a list of choices as an array in a fixed order.
+- **A `<dialog>` with the cards' class shows when closed** (order 112): `.card { display: flex }` overrides the browser's
+  `dialog:not([open]) { display: none }`; say it again for the dialog. A modal dialog's `inset-block: 0` from the browser stretches an
+  absolutely placed card to the screen's foot unless `bottom` is set back to `auto`.
+- **A dialog belongs in `<body>`, not the stage** (order 112): the stage's click walks him (`wirePointer`), and a click in a dialog
+  bubbles through the DOM, not the picture.
+- **`serve.sh` takes an absolute path** (order 112): it changes into `apps/viking` before `vite preview --outDir`, so a relative build
+  path served 404s, and every picture of a batch was the browser's error page. Look at the first picture before the batch is done.
+
 - **A module only a lazy file imports can still land in the first script** (order 111): `game/back.ts`, imported by feel's file
   alone, went into the entry chunk (58,462 to 59,914 bytes) until it was named to feel's chunk in `vite.config.ts`'s rule. Name every
   new module under `src/game/` that a lazy file brings, and measure after each build.

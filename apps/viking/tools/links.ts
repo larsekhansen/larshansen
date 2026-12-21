@@ -43,7 +43,7 @@ export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterda
  * `alive/parts.ts`, `hurt` at 0, his whole body hurt, and `box`, his boxes and the enemies' drawn, `debug.ts`, order 99; `help`, help
  * on for one page, `main.ts`, order 106; `beat`, a beat of the way in, `render/wayin.ts`, order 108; `back`, a kept run pretended at a
  * flag or the last bench, with `time` on its clock, `hits` on its boss, and `go`, as after Resume, `alive/back.ts`, order 111). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "motionset"];
+export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "motionset", "paused"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -131,6 +131,7 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
     for (const s of ["card", "natural", "reduced", "untold"]) if (p.has(s)) states.push(s);
     // The settings card (order 112): open (`settings`), and the motion chosen over the system's (`motionset=less|full`).
     if (p.has("settings")) states.push("settings");
+    if (p.has("paused")) states.push("card");
     if (p.has("motionset")) {
       if (!["less", "full"].includes(p.get("motionset")!)) faults.push(`no motion "${p.get("motionset")}" for motionset=`);
       states.push(p.get("motionset") === "less" ? "reduced" : "full");

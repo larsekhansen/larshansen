@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 112 is chosen from the aspect map's ranking after order 111 (`../aspects/README.md`) and the open backlog.
+Order 112 (felt in the hand, and a place for settings: G20, G95, G98, G82, #401; `../orders/112-settings.md`), built on the branch
+`settings`, its hand-back waiting for the lead's review (ADR 0094; `apps/viking/tools/review/o112/`).
 
 ## Next
 

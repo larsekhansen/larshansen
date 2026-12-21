@@ -1065,6 +1065,42 @@ https://larshansen.dev/viking/?debug&cleared=all&back=2&go&card&steps=40#langkai
 3. Should Start again after coming back give three
    lives, as a reload used to?
 
+## Felt in the hand, and settings (112)
+
+The game now has a Settings card. On a phone: pause,
+then Settings (where Walk was); on the map, the
+Settings button under Feel. In it: Sound, Language,
+Motion, Vibration, Walk (which thumb), a line on what
+the game does for access, and Start over.
+On your Android phone or with a pad in Chrome:
+- play a level with sound: a stomp, a hit, a long
+  fall, the troll's club. Each gives a short buzz,
+  the troll's the strongest; the keys give none;
+- Settings, Vibration: off, and play again: nothing.
+An iPhone cannot vibrate from a web page at all.
+Then flip the rows:
+- Language: Norsk or English. The page opens again
+  in it, where you were (in a level at the last flag);
+- Motion: less is what the phone's reduce motion
+  does; full keeps the motion even when it is on;
+- Start over asks first and says what is lost; your
+  settings stay. Try it only if you mean it, or in a
+  private tab.
+To see it here without playing:
+https://larshansen.dev/viking/?debug&steps=40&paused&settings&vibrate#langkaia
+(the card over the pause card);
+https://larshansen.dev/viking/?debug&told&cleared=langkaia&steps=40&settings&pad#kart
+(the card on the map, a pad pretended);
+https://larshansen.dev/viking/?debug&steps=40&paused&settings=over#langkaia
+(Start over's question);
+https://larshansen.dev/viking/?debug&told&cleared=langkaia&steps=40&settings=lang#kart
+(the language's choices).
+1. Do the buzzes feel right: too strong, too weak,
+   or too many?
+2. Should Vibration be off by default?
+3. Is Settings easy to find on the map and when
+   paused?
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands
