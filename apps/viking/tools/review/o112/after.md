@@ -149,8 +149,8 @@ time. origin/main is 722f770, its archive `o112/main`, its build `o112/main-dist
 | Order 51's walk (380 pictures, origin/main's build against the branch's) | **380 of 380 byte-identical** |
 | The mirrored pad's walk | 33 pass, 1 fail: Korketrekkeren, the known gap (order 102); as order 111 |
 | The viking suite | **1089 pass, 0 fail, 329.2 s**; origin/main 1071 pass, 0 fail, 328.4 s in the same hour (+0.8 s; the order allows 15); `REACH=classic` 1089 pass, 0 fail, 336.8 s. The new tests: `game/settings.test.ts` (9), `alive/pulse.test.ts` (9); `levels/kart.test.ts`'s map controls now Feel, Settings, Help |
-| The classic body's proofs | running |
-| The other packages | running |
+| The classic body's proofs (`REACH=classic`, "classic:") | 32 pass, 0 fail |
+| The other packages | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail each |
 | The front page (28 pictures) | running |
 | `tools/links.ts`, the whole list in one run | running |
 | The run files and the maze's runs and ghosts, against order 111's | running |
