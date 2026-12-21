@@ -145,13 +145,13 @@ export function revealX(hx: number, box: { x: number; w: number }, vw: number): 
 
 /**
  * The room past the boss's body kept at its entrance where it is in the framed view already (order 115, #266), art pixels: its drawing is
- * 2 px wider than its body each side (the troll's boulder), and 4 more clear of the view's edge.
+ * 2 px wider than its body each side (the troll's boulder), and a boss's own room (`ROOM.boss`, 8) clear of the view's edge past it.
  */
-export const DRAWN = 6;
+export const DRAWN = 2 + ROOM.boss;
 
 /**
  * Where the view's middle goes at a boss's entrance where its body is in the framed view but its drawing is at the edge (order 115, #266:
- * on its side the troll's boulder stood at the view's edge through its plate, its body 4 px in and its drawing 2): toward the boss until
+ * on its side the troll's boulder stood at the view's edge through its plate, its body 3 or 4 px in, its drawing 1 or 2): toward the boss until
  * it has `DRAWN` room, as far as keeps his middle `NARROW.him` in from the other edge (he gives up a few pixels of his room while held).
  */
 export function drawnX(hx: number, box: { x: number; w: number }, x: number, vw: number): number {
