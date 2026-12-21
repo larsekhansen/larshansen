@@ -33,15 +33,15 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 25 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
 | 26 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
 | 27 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
-| 28 | T3 Save, session & continuity | 2 | 4 | 3.5 | high | 1 |
-| 29 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
-| 30 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
-| 31 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
-| 32 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
+| 28 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
+| 29 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
+| 30 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
+| 31 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
+| 32 | T3 Save, session & continuity | 2 | 4 | 4 | high | 0 |
 | 33 | W1 Narrative & characters | 1 | 3 | 3 | medium | 0 |
 | 34 | W3 Tone, humour & writing | 1 | 3 | 3 | medium | 0 |
-| 35 | X1 Accessibility & options | 1 | 3 | 3 | high | 0 |
-| 36 | X2 Localisation & culturalisation | 1 | 3 | 3 | medium | 0 |
+| 35 | X1 Accessibility & options | 1 | 3 | 3.5 | high | 0 |
+| 36 | X2 Localisation & culturalisation | 1 | 3 | 3.5 | medium | 0 |
 
 ## P1 Controls & input: 3.5 of 5 (target 4, weight 3, confidence medium)
 
@@ -693,7 +693,9 @@ Red team: uphold (3 to 3). Both orientations, safe areas, lifecycle releases are
 - **G79** (T2.1; impact 3, effort S): Never run on a real iPhone or Android phone; no device check per release.
 - **G80** (T2.4; impact 2, effort S): No manifest or touch icon: cannot be installed or run standalone, always inside the browser's chrome.
 
-## T3 Save, session & continuity: 3.5 of 5 (target 4, weight 2, confidence high)
+## T3 Save, session & continuity: 4 of 5 (target 4, weight 2, confidence high)
+
+**Moved after order 112 (the lead, 21 December 2026): 3.5 to 4.** Since order 112 (ADR 0094, amending 0012) the player can start over on purpose (G82): Start over on the settings card, two presses apart, the second on a question that says in the game's words what is lost, the safe answer first and focused; it clears the progress, the kept run and everything seen or won (the way in's story, the gifts, the endings, the gold helmet, the feather, the mound's marks and ghosts), keeps every setting, and opens the game as a first visit does (`apps/viking/src/game/settings.test.ts`; a real tab in `apps/viking/tools/review/o112/after.md`). With G81 closed by order 111, T3's named gaps are closed: the target. What stands is a person's check on a phone (a kill and a relaunch).
 
 **Moved after order 111 (the lead, 21 December 2026): 3 to 3.5.** Since order 111 (ADR 0093, amending 0012) a level in play is kept through a killed tab or a closed page: `localStorage["viking.run"]`, a key of its own with its own version mark beside the progress (whose key, version and reading are untouched), written at each change and as the page goes (`visibilitychange` to hidden, `pagehide`), and brought back on the next load within the hour, from the level's address or the game's own (the home screen's), at the last flag or bench under the pause card, which says where he is. Hearts, lives, the clock to the step and what he took are kept; a fall in the air costs what landing would; a boss comes back as a lost life leaves it; best times count, the time away not. Forgiving as the rest: a missing, broken, old or refused run, or one from a level since changed, is today's start (`apps/viking/src/game/back.test.ts`). G81 met. Half a point, not a whole one: G82 stands (no way to reset progress on purpose), and nothing of it has been tried on a real phone, where the kill it answers happens.
 
@@ -732,7 +734,9 @@ Red team: uphold (3 to 3). About 590 tests that gate every deploy; one uncaught 
 **T4.9 Release discipline & regressions (added after the red team). Sub-score 3, confidence medium.** There: every change is planned, built by one agent and reviewed before merge (ADR 0013). The deploy runs all four test suites, and a red test stops it before anything is published (`.github/workflows/deploy.yml:36-41`). A smoke test through nginx follows (`deploy.yml:65`). Old hashed assets are kept for 30 days while the page is revalidated, so a tab left open on an old build can still load its level files (`deploy.yml:51-55`). Saves carry a version mark and are tested against old formats (T3.5). Feel is held "step for step" by tests that replay the rules with their answers. Drawing changes must keep pictures byte-identical unless the change is to the drawing (ADR 0036). Missing: nobody checks feel, look or sound against the last good build on a device before players get it. Pushing to main deploys live, with no preview stage between. No roll-back is written down (grep of the handover, the ADRs, `infra/README.md` and `deploy.yml` for "roll back" or "rollback": nothing), though a revert on main would redeploy. **Parent:** T4 stays 3; T4.9 at 3 agrees with its 3-anchor ("many automated tests on every change").
 - **G102** (T4.9; impact 2, effort S): No person checks feel, look or sound against the last good build before players get it; no roll-back is written down; no preview stage.
 
-## X1 Accessibility & options: 3 of 5 (target 3, weight 1, confidence high)
+## X1 Accessibility & options: 3.5 of 5 (target 3, weight 1, confidence high)
+
+**Moved after order 112 (the lead, 21 December 2026): 3 to 3.5.** Since order 112 (ADR 0094) a settings place (G95): Settings on the pause card and on the line map (and a pad's Start on the map), with Sound, Language, Motion (as the device, less, or full, which sets the system's reduced motion aside by the player's choice), Vibration where the device has it, Walk, Start over, and a short line naming what the game does for access (reduced motion, a sign for every sound, colour never alone, keys, touch and a pad, a screen reader). Every row by keys, touch, a pad and a screen reader (a modal dialog; each change said in the live region), targets 56 px. X1.7-1 and X1.7-2 met. Above the target; still no remapping, no one-hand layout, no separate volumes, no text size (by choice: whole pixels), no flash analysis (G96).
 
 Red team: uphold (3 to 3). Large targets, colour checked for colour blindness and reduced motion honoured throughout are genuinely above many indies; no settings at all is the cost. Weight 1, target 3: no effect on ranking.
 
@@ -751,7 +755,9 @@ Red team: uphold (3 to 3). Large targets, colour checked for colour blindness an
 **X1.8 Hearing safety: moved after order 78 (the lead, 11 December 2026), 1 to 3:** a limiter on every page, no peak over -1 dBFS in the worst cases found (`tools/hear.ts --check`; order 78); no master volume but the mute, nothing checked in earbuds. **Before:** **X1.8 Hearing safety (added after the red team). Sub-score 1, confidence medium.** The added rubric line is explicit: "one master gain and no limiter is a 1". That is the game: one fixed master gain of 0.14 (`packages/pixelkit/src/sfx.ts:76`), no compressor or limiter node (grep for `DynamicsCompressor` in `sfx.ts`: none), and no master volume, only mute. It is safe today by accident: the modelled mix peaks at -19.6 dBFS and nothing sudden stands out (o70/sounds.md). Raising the loudness to a handheld level (G71) without a limiter would remove that margin. **Parent:** X1 stays 3; X1's own anchors do not name hearing safety (only separate volumes, already in its "but"), and the added line sets only this sub-score.
 - **G103** (X1.8; impact 1, effort S): One fixed master gain with no limiter and no master volume; safe only because the mix is very quiet, which G71 would change.
 
-## X2 Localisation & culturalisation: 3 of 5 (target 3, weight 1, confidence medium)
+## X2 Localisation & culturalisation: 3.5 of 5 (target 3, weight 1, confidence medium)
+
+**Moved after order 112 (the lead, 21 December 2026): 3 to 3.5.** Since order 112 (ADR 0094) a language switch (G98): Language as the device, Norsk or English on the settings card, kept in `viking.lang` and read before any word is set, every lazy file asking the page's language (`langNow`); a real tab with an English browser and Norsk chosen showed the pause card, a sign, the map and the card in Norsk. X2.1-2 met. Above the target; G97 (a real politician named on the first card, no outside review) and a native review stand.
 
 Red team: uphold (3 to 3). Two complete languages in step; a real politician named on the first card is a risk, not a polish flaw.
 

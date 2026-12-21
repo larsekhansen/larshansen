@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 112: felt in the hand, and a place for settings
+
+Order 112, felt in the hand, and a place for settings (`orders/112-settings.md`; branch `settings`; built and reviewed on 21 December,
+PR #402; ADR 0094, amending 0012, 0067 and 0076): the aspect map's G20, G95, G98 and G82. Silksong's blows arrive in the hands, and it
+has one place where the player sets the game up; Vikingfjorden had neither. Now the heaviest blows pulse, ranked as the shake ranks
+them: a landing from over three tiles the least, a stomp and a hit more, a troll's club, a boss's slam, a lost life and a boss beaten
+the most. A pad's two motors are used where the browser has them, and an Android phone's motor after a touch; never after keys, never
+on a card, at most one pulse a step; an iPhone has neither, and nothing happens there. One settings card, reached from the pause card
+and the line map (and a pad's Start on the map): the sound, the language (as the device, Norsk, English; a change opens the game again
+where he was), the motion (as the device, less, or full), vibration (on by default unless the motion is less), the thumb (moved off
+the pause card, which is no taller), a line on what the game does for access, and Start over, which asks first, clears the progress
+and everything seen or won, and keeps the settings. With the defaults nothing changes: run files, ghosts, the walk and the front page
+identical. The first script 58,455 bytes (4 more, for the stored language). T3 moved 3.5 to 4 (its target), X1 and X2 3 to 3.5; P5
+held at 3.5 until a person has felt the pulses.
+
+What it left: for Lars, the pulses on an Android phone and a pad, whether vibration should be on by default, whether Settings is easy
+to find, what Start over should keep (#404); for nobody, a pad with no pause in a level, Firefox on Android's silent `vibrate`, the
+card scrolling on a phone under 375 px tall on its side, the language's reload, the maze's records cleared with the mound's (#403).
+
 ## Order 111: where you were
 
 Order 111, where you were (`orders/111-where-you-were.md`; branch `where-you-were`; built on 20 December, reviewed and merged on 21
