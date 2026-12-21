@@ -45,6 +45,14 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
 
 (Filled in as the measures chain finishes: `~/.cache/claude-scratch-larshansen/o114/work/measures.log`.)
 
+- **tsc**: 0 lines in each app and package; the root's own check 144 lines, as at origin/main (order 113's chain measured the same 144
+  there; review.sh's root check is the one to read).
+- **The first script**: 58,458 bytes gzipped by the root build (origin/main 58,460; at most 58,500). The root build exits 0.
+- **The pictures**: the 25 places and 14 thrown moments before and after, as the final build draws them: 50 of 103 pairs differ, 53
+  identical (Langkaia, Akershus, the map, Holmenkollen, Gamlebyen, Korketrekkeren, Akerselva, Bygdøy: nothing of theirs changed).
+  The differing: Vigelandsparken's every place, Ekeberg's two, Gamle Oslo's block and Kampen (and one house on its side, where the block
+  shows at the edge), Slottet's two. The thrown pictures caught no stone or cone in flight at the steps chosen (the two pairs are
+  identical); the 4x sheets (`figs-*/thrown-*.png`) show them. Pairs side by side: `crops/pairs/<size>-<place>.png`.
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
