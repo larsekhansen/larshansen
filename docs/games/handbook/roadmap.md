@@ -17,7 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 115 is chosen from the aspect map's ranking after order 114 (`../aspects/README.md`) and the open backlog.
+**Order 115, no rough edges** (#266, #286, #168, #164, #145), on the branch `edges`, built and handed back for review: a lost life cut
+short goes to the flag under a short dark; the "!" over a boss moves with its entrance; the camera at the entrances (the troll's boulder
+inside the view on its side, back on him upright before the hold ends); the bar (the tick, the links' targets over a card, the empty rune's
+glyph, the map's links for a screen reader); the track rat's tell; the diving salmon's outline. The run's row break upright kept, with why
+(`apps/viking/tools/review/o115/after.md`).
 
 ## Next
 
