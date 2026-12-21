@@ -29,13 +29,13 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 21 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 22 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 23 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 24 | I2 Menus, screens & flow | 2 | 4 | 3.5 | medium | 1 |
-| 25 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
-| 26 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
-| 27 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
-| 28 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
-| 29 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
-| 30 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
+| 24 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 25 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 26 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 27 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
+| 28 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
+| 29 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
+| 30 | I2 Menus, screens & flow | 2 | 4 | 4 | medium | 0 |
 | 31 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
 | 32 | T3 Save, session & continuity | 2 | 4 | 4 | high | 0 |
 | 33 | W1 Narrative & characters | 1 | 3 | 3 | medium | 0 |
@@ -629,7 +629,9 @@ Red team: uphold (2.5 to 2.5). Web-style header, plates and help line beside pix
 - **G75** (I1.5; impact 1, effort S): Text contrast on its plates is never measured; some text is 11 CSS px.
 - **G76** (I1.1; impact 2, effort S): Whether hearts read in a glance on a phone is unjudged; they are a few pixels in the bar.
 
-## I2 Menus, screens & flow: 3.5 of 5 (target 4, weight 2, confidence medium)
+## I2 Menus, screens & flow: 4 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 113 (the lead, 21 December 2026): 3.5 to 4.** Since order 113 (ADR 0095, amending 0067, 0094 and 0088) the pause is reachable in play by one input on every hand (I2.4-1): keys Escape or P, touch the bar's button, and now a pad's Start, which pauses a level, a boss's arena and the encore through the page's own pause (the clock, the rules and the sound held as for Escape), Start or B resuming; the pause card and the settings card over it are driven by the cross or the stick, A and B, the focus drawn, nothing a pad held carried through (`apps/viking/src/alive/padpause.ts`, `padpause.test.ts`). A pad reaches every card in level play: a level's end by A (before, not under reduced motion), a Game over up and down too and only buttons shown. The line map's pause is the settings card, by Escape, P, Start and its Settings. The settings card fits a phone on its side at 667 x 375 and 640 x 360 with Back in view. G77's gap (no pause by any input, then none by a pad) is closed: the target. What stands: the mound has no pause but leaving (#200, ADR 0095 point 6), a covered-but-visible page is unknown on a real phone, and no pad has been held to it.
 
 **Moved after order 85 (the lead, 13 December 2026): 3 to 3.5.** Since order 85: a pause on touch, a 56 x 56 button where the restart was, so every device pauses by one input; Start again moved into the pause card, so a stray tap no longer restarts a run (R still does at once); play resumes only on a press, after a third of a second with the world held still. The map's bar is folded on a phone (183 to 85 px on a 360 x 640 screen, 28.6 to 13.3 %), and every station's target is 80 x 96.7 CSS px. Not more: whether a banner or the shade pauses on a real phone is unknown, and the beat is unjudged.
 

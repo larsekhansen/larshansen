@@ -10,6 +10,27 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 113: the pause, by every hand
+
+Order 113, the pause, by every hand (`orders/113-pause-by-every-hand.md`; branch `pause`; built and reviewed on 21 December, PR #405;
+ADR 0095, amending 0067, 0094 and 0088): #403's items 1, 3 and 8, and the line map's half of #200. Silksong pauses on Start
+everywhere and its menus are driven by a pad alone; here a pad could rumble but not stop the game it played. Now a pad's Start pauses
+a level, a boss's arena and the encore through the page's own pause, so it is refused where Escape is and holds the clock, the rules
+and the sound as Escape does; Start or B resume. On the pause card the cross or the stick moves the focus, drawn in the keys' gold
+ring, and A presses; in "How it ran" B is its Back. On the settings card B goes back a step and Start goes on (the card closed and the
+game resumed: one press pauses, one goes on). Whatever a pad held as the pause came or went is let go and must be pressed again. A
+level's end is left by A (before, under reduced motion, a pad could not leave it), a Game over takes up and down and reaches only the
+buttons shown. The card's line names the pad's buttons where the pad is the hand. The line map's pause is the settings card, by
+Escape, P, Start and its Settings; the mound stays as it was, with what the maze would need written down. The settings card stands
+three across on a phone on its side at 667 x 375 and 640 x 360, Back in view. Order 106's `cardPad` and order 112's `padStart` became
+one file, `alive/padpause.ts`, in feel's. Run files, ghosts, the walk and the front page identical; the first script 58,460 bytes,
+the same code (rollup's names for the lazy files compress 5 bytes worse). I2 moved 3.5 to 4 (its target); P1 held at 3.5 until a pad
+has been held to it.
+
+What it left: for Lars, a real pad on the pause and the settings, whether Start on the settings card should go on or go back, the
+ring's contrast, the three across on a real phone, the map's pause (#407); for nobody, a pad on a broken step's card, the mound's
+pause (#200), 40 bytes of room in the first script, the pad's own glyphs (#406).
+
 ## Order 112: felt in the hand, and a place for settings
 
 Order 112, felt in the hand, and a place for settings (`orders/112-settings.md`; branch `settings`; built and reviewed on 21 December,
