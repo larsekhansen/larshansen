@@ -2009,9 +2009,10 @@ body.setting #finish {
     width: min(52em, calc(100% - 32px));
   }
 
+  /* Three to a row where a row's longest words fit ("Language: as the device"), fewer on a small screen on its side. */
   #settings .actions.rows {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(max(15em, 30%), 1fr));
   }
 
   #settings .actions:not(.rows) {
