@@ -27,6 +27,7 @@ import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
 import { HEARTS, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
 import { createBack } from "../alive/back";
+import { createPulse, pulseOf } from "../alive/pulse";
 import { CARD_GRACE } from "../game/card";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
@@ -772,6 +773,8 @@ export function createFeel(host: Host) {
   interfaceSounds(host.sfx);
   // Where he was (order 111, ADR 0093): the run kept as he plays, and brought back on the next load.
   const backs = createBack();
+  /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
+  const pulses = createPulse();
   /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
   const moments = createMoments(
     () => voice("headliner"),
@@ -1179,6 +1182,7 @@ export function createFeel(host: Host) {
           }
         }
       // The top of his flight, for a fall of more than three tiles.
+      let deep = false;
       if (!b.onGround) was.apex = Math.min(was.apex, b.y);
       else if (ev.step.landed > 0 && !ev.splash) {
         const fell = b.y - was.apex;
@@ -1189,6 +1193,7 @@ export function createFeel(host: Host) {
         // Going the way he faces on the landing's own step (`moving` has just said so): the dip, not the squash (order 75).
         his.across = his.walked;
         if (fell > 3 * TILE) {
+          deep = true;
           voice("thud");
           // From a great height, his lower grunt with it (order 107).
           if (fell > FALL_VOICED) take("oof");
@@ -1201,6 +1206,7 @@ export function createFeel(host: Host) {
           if (!view.reduced) for (const dx of [-2, 2]) spark(cx + dx, b.y + PLAYER.h - 1, dx * 0.15, -0.25, 14, DUST);
         }
       } else was.apex = Infinity;
+      pulses.feel(pulseOf(ev, deep), device, t);
 
       if (ev.coin !== null) {
         const s = p.skilling.find((k) => k.at === p.t);

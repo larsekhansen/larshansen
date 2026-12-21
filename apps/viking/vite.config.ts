@@ -95,7 +95,7 @@ export default defineConfig({
           // every word is in them from the first frame (no word drawn in the system font first). Since order 92 the newest state drawn
           // (`game/newest`): until it comes, the blend. The hand (`game/hand`, order 72) was feel's from the first, but the module was not
           // named here and so stood in the first script until order 98.
-          if (/\/src\/(render\/feel|render\/wayin|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand|game\/back)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
+          if (/\/src\/(render\/feel|render\/wayin|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand|game\/back|game\/settings)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
           // His frames, the feather and the frames' machinery (the kit's since order 36, so the maze draws the same man and
           // feather) go with them.
           if (/\/packages\/pixelkit\/src\/(frames|him|feather)\.ts$/.test(id)) return "feel";
@@ -123,6 +123,7 @@ export default defineConfig({
           if (/\/src\/(render\/light|game\/(record|ladder|rest)|home\/away)\.ts$/.test(id)) return "light";
           // The page's half of the service worker (order 110, ADR 0092): fetched by light's file after a frame, not on `?debug` without `&sw`.
           if (/\/src\/keep\.ts$/.test(id)) return "keep";
+          if (/\/src\/render\/settings\.ts$/.test(id)) return "settings";
           // The shield's rules and drawing: fetched when he has it, or goes where it is given.
           if (/\/src\/game\/shield\.ts$/.test(id)) return "shield";
           // The help line's words for a gamepad (order 97): fetched the first time a pad is used.

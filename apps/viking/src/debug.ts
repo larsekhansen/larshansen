@@ -9,6 +9,7 @@ import { parseKeys } from "@larshansen/pixelkit/harness";
 import { view } from "@larshansen/pixelkit/paint";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { sx, sy } from "@larshansen/pixelkit/text";
+import { pulseLog } from "./alive/pulse";
 import { browserLang } from "@larshansen/pixelkit/i18n";
 import { readHarness as kitHarness, type Harness } from "@larshansen/pixelkit/harness";
 import { placeBody } from "@larshansen/pixelkit/physics";
@@ -166,7 +167,9 @@ export function expose(game: { now: () => [{ play: Play; def: unknown; doors: un
     ["play", () => now()[0].play],
     ["shown", () => now()[1]],
     ["doors", () => now()[0].doors],
-    ["maze", () => now()[2]]
+    ["maze", () => now()[2]],
+    // The pulses a pretended pad or phone felt (order 112, `&pad`, `&vibrate`): each step, blow, device, length and strength.
+    ["pulses", () => pulseLog]
   ] as const)
     Object.defineProperty(game, name, { get, enumerable: true });
   Object.assign(window, { __game: game, __staged: staged });
