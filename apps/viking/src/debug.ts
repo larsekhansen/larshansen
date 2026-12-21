@@ -307,8 +307,18 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
   const late = thrown && !params.has("steps") ? new Promise((r) => setTimeout(r, 1500)) : undefined;
   // `?debug&settings` (order 112): the settings card open, over the pause card (`&paused`) or the map; `=lang` its language's choices,
   // `=over` starting over's confirmation. `&pad` or `&vibrate` pretend a device that pulses, so its row is shown.
+  // `&padfocus=N` (order 113): as a pad player sees it, the focus on its button `N` (the pause card's own: `alive/padpause.ts`).
   const set = params.get("settings");
-  const setting = set !== null ? import("./alive/setup").then((m) => m.openCard(document.getElementById(params.has("paused") ? "finish-set" : "setup"), set === "lang" || set === "over" ? set : "main")) : undefined;
+  const padFocus = params.get("padfocus");
+  const setting =
+    set !== null
+      ? import("./alive/setup")
+          .then((m) => m.openCard(document.getElementById(params.has("paused") ? "finish-set" : "setup"), set === "lang" || set === "over" ? set : "main"))
+          .then(() => {
+            const rows = [...document.querySelectorAll<HTMLButtonElement>("#settings .panel:not([hidden]) button")].filter((b) => !b.hidden);
+            if (padFocus !== null) return import("./alive/padpause").then((m) => m.padFocus(rows[Number(padFocus) || 0]));
+          })
+      : undefined;
   void Promise.all([natural, lit, late, setting])
     .then(() => begin(params, frame, help))
     .catch(() => undefined)

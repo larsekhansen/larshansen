@@ -585,10 +585,10 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   const probe = el.appendChild(document.createElement("i"));
   probe.className = "safe";
   // Which thumb walks (order 97, ADR 0079, #295): the page's control `#walk`, which says it and turns it; the pad laid out again at once,
-  // every finger let go. On the map under the body's until order 112, and on the pause's card (`#finish-walk`, order 98); since order 112
+  // every finger let go. On the map under the body's until order 112 (and on the pause's card from order 98 to 112); since order 112
   // never shown itself: the settings card's row presses it and says its words (`render/settings.ts`).
   let mirrored = walkKept(new URLSearchParams(location.search).get("walk"));
-  const walks = ["walk", "finish-walk"].map((id) => document.getElementById(id)).filter((b) => !!b);
+  const walks = [document.getElementById("walk")].filter((b) => !!b);
   const say = () => walks.forEach((b) => (b.textContent = PAD_WORDS[lang].walk[+mirrored]));
   say();
   // On its side the map's control stands beside the body's (order 98, `styles.css`): the body's width for it, as its words or its letters

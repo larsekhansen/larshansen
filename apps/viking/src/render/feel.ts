@@ -28,8 +28,8 @@ import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
 import { HEARTS, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
 import { createBack } from "../alive/back";
 import { createPulse, pulseOf } from "../alive/pulse";
-import { held, padStart, wireSettings } from "../alive/setup";
-import { CARD_GRACE } from "../game/card";
+import { held, wireSettings } from "../alive/setup";
+import { wirePadPause } from "../alive/padpause";
 import { LINE_Y, stationX } from "../levels/kart";
 import { drawBracteate } from "./actors";
 import { LOOKS, drawCheese, drawSkilling } from "./pickups";
@@ -78,7 +78,19 @@ export { createSfx } from "@larshansen/pixelkit/sfx";
 // (ADR 0035): every first scene waits for this file, and without it he plays the classic body with the kit's own intent and footsteps.
 import { handIntent as hand } from "../game/hand";
 /** The hand's intent (`game/hand.ts`); none while the settings card is up on the map, so nothing moves him under it (order 112). */
-export const handIntent: typeof hand = (input, atDoor) => (held.on && input.clear(), hand(input, atDoor));
+/**
+ * The page's input as the hand reads it, for a pad's pause (order 113, `alive/padpause.ts`): as the pause goes, what the pad holds is
+ * read and let go (`letGo`), so it must be let go and pressed again to count; `due` if the hand had not been read yet.
+ */
+const hands: { input: Parameters<typeof hand>[0] | null; due: boolean } = { input: null, due: false };
+const letGo = () => (hands.input ? (hands.input.pollPad(), hands.input.clear()) : (hands.due = true));
+export const handIntent: typeof hand = (input, atDoor) => {
+  hands.input = input;
+  // A pause went before the page had read the hand once (a kept run brought back under the pause card): let go of it all now.
+  if (held.on || hands.due) input.clear();
+  hands.due = false;
+  return hand(input, atDoor);
+};
 // The newest state drawn (order 92, `game/newest.ts`): with feel's file, out of the first script; until it comes, the blend.
 export { drawnAt } from "../game/newest";
 import { createKeeper } from "../game/hand";
@@ -780,6 +792,10 @@ export function createFeel(host: Host) {
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
   wireSettings((touch) => pulses.can(touch));
+  // A pad's hand over the pause (order 113): Start in a level and on the map, the cards' buttons, what it held let go.
+  const padHand = wirePadPause(letGo);
+  /** The play of the last step, for Start while the game is held (`wait`). */
+  let stepped: Play | null = null;
   /** A life lost and a boss met, staged (order 83, `alive/moments.ts`); a boss's arena framed (`alive/arena.ts`). */
   const moments = createMoments(
     () => voice("headliner"),
@@ -1048,7 +1064,7 @@ export function createFeel(host: Host) {
 
   return {
     /** A play just made for a scene, before it is drawn (order 111): a kept run put back on it, or dropped (`alive/back.ts`). */
-    back: (p: Play, pause: (look?: boolean) => boolean, session: Parameters<typeof backs.open>[2]) => backs.open(p, pause, session, storyTold()),
+    back: (p: Play, pause: (look?: boolean) => boolean, session: Parameters<typeof backs.open>[2]) => (padHand && (padHand.pause = pause), backs.open(p, pause, session, storyTold())),
     /** A new scene: nothing in the air, nothing held, nothing remembered. */
     reset(p: Play) {
       backs.again(p);
@@ -1140,6 +1156,7 @@ export function createFeel(host: Host) {
       const staged = moments.react(p, ev, was, ev.lifeLost ? threatNear(p, was.x + PLAYER.w / 2, was.y + PLAYER.h / 2, flying) : null);
       // The shield given (order 109): its moment, the first time in this browser.
       moments.use(device);
+      if (padHand) padHand.device = device;
       golden = gold;
       // Where the shield lies to be taken, its face is fetched for the moment beforehand (the page has its file there already).
       if (p.gift) void ready("shield");
@@ -1405,9 +1422,10 @@ export function createFeel(host: Host) {
     /** Every step, held or not: what is in the air moves on, what waits to be heard is heard; and what the clock alone brings on. */
     step(p: Play, steps: number) {
       now = steps;
-      wayIn()?.step();
-      cardPad();
-      padStart();
+      const story = wayIn();
+      story?.step();
+      stepped = p;
+      padHand?.step(p, !!story);
       // Whether the rules stepped (walking into a door they do not, and he moves), and the slope under him of late.
       const bd = p.body;
       if (p.t !== his.ruledT) {
@@ -1728,6 +1746,8 @@ export function createFeel(host: Host) {
      * clock and a key or a touch cuts it short once its first steps are over. The steps left now.
      */
     wait(left: number, input: Pick<Input, "pressed"> & Partial<Pick<Input, "endStep" | "pollPad">>): number {
+      // Start pauses while the game is held too (a life's beat, a boss's entrance, a gift), as Escape does (order 113).
+      if (padHand && stepped) padHand.step(stepped, !!wayIn());
       return moments.wait(left, input);
     },
     /**
@@ -2492,31 +2512,6 @@ const WAFFLE = [".oo.oo.", "odcocdo", "ocdcdco", "odcdcdo", ".ocdco.", "..odo.."
  * same place among its other sounds): the troll's sounds (its tell and a hit are `createFeel`'s), the other bosses', and their words,
  * which are their levels'. Only levels after Langkaia have them, and every such level's file brings this one with it.
  */
-/**
- * A gamepad on a card of choices (order 106, ADR 0088): on a card with more than one button shown while the game steps (a Game over,
- * with or without help's offer; a level's file that did not come), the cross or the stick moves between its buttons and A presses the one
- * chosen (the first, as the keyboard's focus starts there), once the card has been up as long as a key waits (`CARD_GRACE`) and A has
- * been let go. Before, no gamepad reached a card's buttons. The pause stops the steps (its card is the keys' and the touch's), and the card
- * after a rune has one button, which a key or a tap answers.
- */
-const pad = { since: -1, l: false, r: false, a: true };
-function cardPad() {
-  // A gamepad first: a page (or a test) with none has nothing to do here.
-  const g = globalThis.navigator?.getGamepads?.().find((x) => x?.connected);
-  const card = g ? document.getElementById("finish") : null;
-  const buttons = card && !card.hidden ? [...card.querySelectorAll<HTMLButtonElement>(".actions button")].filter((b) => !b.hidden) : [];
-  if (!g || buttons.length < 2) return void Object.assign(pad, { since: -1, a: true });
-  const x = g.axes[0] ?? 0;
-  const now = { l: x < -0.5 || !!g.buttons[14]?.pressed, r: x > 0.5 || !!g.buttons[15]?.pressed, a: !!g.buttons[0]?.pressed };
-  const was = { ...pad };
-  Object.assign(pad, now, { since: pad.since < 0 ? 0 : pad.since + 1 });
-  if (pad.since < CARD_GRACE) return;
-  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-  const to = (now.r && !was.r ? 1 : 0) - (now.l && !was.l ? 1 : 0);
-  if (to) buttons[Math.max(0, Math.min(buttons.length - 1, at + to))].focus({ preventScroll: true });
-  else if (now.a && !was.a) (buttons[at] ?? buttons[0]).click();
-}
-
 /**
  * The encore over (order 29): he has gone. No rune and nothing counted: its best time, kept under `key` (`timeKey`: by body, and apart
  * with help), and its card. Order 106 moved it here from the first script, for room: the encore's file brings this one.

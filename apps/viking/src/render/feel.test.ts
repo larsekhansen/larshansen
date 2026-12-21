@@ -814,12 +814,14 @@ describe("his voice, the talk blips and the interface (order 107, ADR 0089)", ()
     const saved = { document: g.document, MutationObserver: g.MutationObserver, now: performance.now };
     const on = new Map<string, (e: unknown) => void>();
     const card = { hidden: true, classes: new Set<string>(), classList: { contains: (c: string) => card.classes.has(c) } };
-    let changed = () => {};
+    // Every watcher of the card hears its changes (since order 113 a pad's pause watches it too, `alive/padpause.ts`).
+    const watchers: (() => void)[] = [];
+    const changed = () => watchers.forEach((f) => f());
     let clock = 0;
     g.document = { addEventListener: (k: string, f: (e: unknown) => void) => on.set(k, f), getElementById: (id: string) => (id === "finish" ? card : null) };
     g.MutationObserver = class {
       constructor(f: () => void) {
-        changed = f;
+        watchers.push(f);
       }
       observe() {}
     };

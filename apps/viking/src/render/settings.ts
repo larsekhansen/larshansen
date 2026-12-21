@@ -11,6 +11,7 @@ import { keep, langNow, motionNow, pulsesOn, putMotion, readSettings, startOver,
 import { view } from "@larshansen/pixelkit/paint";
 import { browserLang } from "@larshansen/pixelkit/i18n";
 import { letterCard, lettered } from "./lettering";
+import { createEdges, handOf, onSettings, padShown } from "../alive/padpause";
 
 const NAME = { nb: "Norsk", en: "English" } as const;
 const LANGS: LangChoice[] = ["device", "nb", "en"];
@@ -226,6 +227,8 @@ function build(held: { on: boolean }) {
   // Nothing pressed in the card reaches the game: no key moves him on the map, no click walks him.
   dlg.addEventListener("keydown", (e) => {
     e.stopPropagation();
+    // P closes it on the map, where Escape and P open it as the map's pause (order 113); Escape closes it there and everywhere.
+    if (e.code === "KeyP" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && from?.id === "setup") return void (e.preventDefault(), close());
     const k = e.key;
     if (k !== "ArrowDown" && k !== "ArrowUp" && k !== "ArrowLeft" && k !== "ArrowRight") return;
     e.preventDefault();
@@ -244,20 +247,19 @@ function build(held: { on: boolean }) {
     all[Math.max(0, Math.min(all.length - 1, at < 0 ? 0 : at + by))]?.focus({ preventScroll: true });
   };
 
-  // A pad: the cross or the stick moves, A presses, B goes back. What was held as the card came is let go first.
-  const pad = { up: true, down: true, a: true, b: true, start: true };
+  // A pad: the cross or the stick moves, A presses, B goes back a step. Start goes on (order 113): over the pause card the game resumes,
+  // on the map the card closes, as one press of Start paused. What was held as the card came is let go first.
+  const edges = createEdges();
   let polling = false;
+  const press = () => (doc.activeElement instanceof HTMLButtonElement && dlg.contains(doc.activeElement) ? doc.activeElement : visible()[0])?.click();
+  const backOut = () => dlg.dispatchEvent(new Event("cancel", { cancelable: true }));
   const poll = () => {
     if (!(polling = dlg.open)) return;
     const g = navigator.getGamepads?.().find((x) => x?.connected);
     if (g) {
-      const y = g.axes[1] ?? 0;
-      const now = { up: y < -0.5 || !!g.buttons[12]?.pressed, down: y > 0.5 || !!g.buttons[13]?.pressed, a: !!g.buttons[0]?.pressed, b: !!g.buttons[1]?.pressed, start: !!g.buttons[9]?.pressed };
-      if (now.up && !pad.up) move(-1);
-      if (now.down && !pad.down) move(1);
-      if (now.a && !pad.a) (doc.activeElement instanceof HTMLButtonElement && dlg.contains(doc.activeElement) ? doc.activeElement : visible()[0])?.click();
-      if ((now.b && !pad.b) || (now.start && !pad.start)) dlg.dispatchEvent(new Event("cancel", { cancelable: true }));
-      Object.assign(pad, now);
+      const e = edges.read(handOf(g));
+      if (Object.values(e).some(Boolean)) padShown();
+      onSettings(e, { move, press, back: backOut, goOn });
     }
     requestAnimationFrame(poll);
   };
@@ -274,6 +276,12 @@ function build(held: { on: boolean }) {
     held.on = false;
     doc.body.classList.remove("setting");
   });
+  /** A pad's Start: the card closed from any panel, and over the pause card the game resumed (its Resume pressed). */
+  function goOn() {
+    const paused = from?.id === "finish-set";
+    close(false);
+    if (paused) doc.getElementById("finish-on")?.click();
+  }
   /** Closed: the focus back on the pause card's Settings; on the map to the game (a key is the game's, not a button's). */
   function close(focus = true) {
     if (!dlg.open) return;
@@ -292,7 +300,7 @@ function build(held: { on: boolean }) {
       held.on = true;
       doc.body.classList.add("setting");
       if (!dlg.open) dlg.showModal();
-      Object.assign(pad, { up: true, down: true, a: true, b: true, start: true });
+      edges.hold();
       if (!polling) (polling = true), requestAnimationFrame(poll);
       show(p);
       say(p === "main" ? w.title : p === "lang" ? w.langTitle : w.overTitle);
