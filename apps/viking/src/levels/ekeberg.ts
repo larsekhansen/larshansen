@@ -236,16 +236,34 @@ const fy = (screenY: number) => screenY + view.camY - (view.camY - CAM_DECK) * 0
 /** A layer's x for something `dx` from the panorama's centre, rigid in that layer. */
 const pan = (dx: number, f: number) => layerX(VIEW_X, f) + dx;
 
-/** The Scream's sky: five bands of colour waving over the hill, darker blue above them. */
+/**
+ * The Scream's sky: five bands of colour waving over the hill, darker blue above them. Order 114 (#150, #146): they were five thin
+ * lines four pixels high with the evening wide between them; now each is a broad ribbon flowing as Munch's do, its crest lit toward
+ * the band below's paler tone and its trough shaded toward the evening's violet, a thin seam of the evening between one and the next.
+ * Upright (a view taller than wide), three more ribbons rise into the tall sky over them, fading into the evening as they go up.
+ * Drawn in columns four pixels wide (they were two): no more rectangles a frame than before for the five.
+ */
+const SCREAM_DUSK = "#5a4868";
+const SCREAM_CREST = HILL.bands.map((b, k) => mix(b, HILL.bands[3], k === 3 ? 0.25 : 0.35));
+const SCREAM_TROUGH = HILL.bands.map((b) => mix(b, SCREAM_DUSK, 0.3));
+const SCREAM_HIGH = [0.45, 0.6, 0.72].map((f, k) => [mix(HILL.bands[k % 2], SCREAM_DUSK, f), mix(SCREAM_CREST[k % 2], SCREAM_DUSK, f), mix(SCREAM_TROUGH[k % 2], SCREAM_DUSK, f)] as const);
 function screamSky(t: number) {
   const tt = view.reduced ? 0 : t;
-  for (let k = 0; k < 5; k++)
-    for (let x = 0; x < view.w; x += 2) {
-      const wx = layerWorldX(x, 0.12);
-      const y = fy(28 + k * 12) + Math.round(Math.sin(wx * 0.006 + k * 1.3 + tt * 0.004) * 6 + Math.sin(wx * 0.017 + k) * 2);
-      column(x, y, y + 4, HILL.bands[k]);
-      column(x + 1, y, y + 4, HILL.bands[k]);
+  const g = ctx();
+  const ribbon = (k: number, base: number, body: string, crest: string, trough: string) => {
+    for (let x = 0; x < view.w; x += 4) {
+      const wx = layerWorldX(x + 2, 0.12);
+      const y = Math.round(fy(base) + Math.sin(wx * 0.006 + k * 1.3 + tt * 0.004) * 6 + Math.sin(wx * 0.017 + k) * 2) - view.camY;
+      g.fillStyle = crest;
+      g.fillRect(x, y, 4, 1);
+      g.fillStyle = body;
+      g.fillRect(x, y + 1, 4, 7);
+      g.fillStyle = trough;
+      g.fillRect(x, y + 8, 4, 2);
     }
+  };
+  if (view.h > view.w) for (let j = 2; j >= 0; j--) ribbon(-1 - j, 28 - (j + 1) * 12, ...SCREAM_HIGH[j]);
+  for (let k = 0; k < 5; k++) ribbon(k, 28 + k * 12, HILL.bands[k], SCREAM_CREST[k], SCREAM_TROUGH[k]);
 }
 
 /** The places of the line, as seen from the viewpoint: where each lies in the panorama (screen x from its centre, and y with him on the deck). */
@@ -1189,7 +1207,7 @@ export const EKEBERG: LevelDef = {
       city(v);
     },
     // The Scream's bands are its sky: the depth check counts the sky between them and the ridge as sky (order 105).
-    farSky: HILL.bands,
+    farSky: [...HILL.bands, ...SCREAM_CREST, ...SCREAM_TROUGH, ...SCREAM_HIGH.flat()],
     mid: () => midOaks(),
     near: () => nearPark(),
     back(v) {

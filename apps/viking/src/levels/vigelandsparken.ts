@@ -357,8 +357,33 @@ function figure(x: number, y: number, pose: number, face: 1 | -1, stone: { base:
   }
 }
 
-const GRANITE = { base: V.granite, light: V.graniteLight, shade: V.graniteShade };
-const BRONZE = { base: V.bronze, light: V.bronzeLight, shade: V.bronzeDark };
+
+// --- Vigeland's figures on the bridge and the plateau, sculpted (order 114, #150) --------------------------------------------
+// They were `figure` above: a post of rectangles with a knob for a head, drawn every frame. Now each is a silhouette lit from the
+// top left by its own outline (`sculpt`), drawn once and copied: the bridge's bronzes are people in motion, one to a post (a man
+// lifting a child over his head, a couple embracing, a man fending off the babies clinging to him, a woman with a child on her
+// hip); the plateau's granite are groups on their plinths (a woman seated with her children, an old couple side by side, children
+// climbing on one another, a couple). Granite is pale and weathered; bronze dark, green-brown in its creases.
+const SCULPT_GRANITE: Stuff = { name: "vigeland granite", ramp: [V.graniteDark, V.graniteShade, V.granite, V.graniteLight] };
+const SCULPT_BRONZE: Stuff = { name: "vigeland bronze", ramp: [mix(V.bronzeDark, V.patina, 0.3), mix(V.bronzeDark, V.patina, 0.12), V.bronze, V.bronzeLight] };
+/** Letters as `sculpt` reads them: `o` the figure, lit and shaded by its outline; `x` a crease between two bodies. Facing right. */
+const BRIDGE_FIGURES = [
+  ["..oo.ooooo..", ".ooooooooo..", "..o......o..", "..o..oo..o..", "..o.oooo.o..", "..o.oooo.o..", "..oo.oo.oo..", "...oooooo...", "..oooooooo..", "...ooosoo...", "...oooooo...", "....oooo....", "...oooooo...", "...oooooo...", "...oo..oo...", "...oo..oo...", "..oo....oo..", "..oo....oo..", ".ooo....ooo."],
+  ["...oo..oo...", "..oooooooo..", "..oooooooo..", "...oo..oo...", "..oooxoooo..", ".oooooooooo.", ".oooooooooo.", ".ooooxxoooo.", "..oooxooooo.", "..oooxoooo..", "...ooxooo...", "..oooxoooo..", "..oooxoooo..", "..oo.oo.oo..", "..oo.oo.oo..", "..oo.oo..o..", ".ooo.oo..oo."],
+  [".oo.........", ".oo..oo.....", "..o.oooo..o.", "..ooooooooo.", "...ooooo.o..", "...oooooo...", "..ooooooo...", ".oo.ooooo...", ".oo.osooo...", "....ooooo...", "...oooooo...", "...oooooooo.", "..ooo..oooo.", "..oo....oo..", ".oo.....oo..", ".oo......oo.", "oo.......ooo"],
+  ["...oo.......", "..oooo......", "..oooo......", "..oooo......", "..ooo..oo...", ".ooooooooo..", ".oooooooooo.", ".oooooooso..", "..ooooooo...", "..oooooo....", "...oooo.....", "..oooooo....", "..oooooo....", "..ooo.oo....", "..oo..oo....", "..oo...oo...", "..oo...oo...", ".ooo...ooo.."]
+];
+const PLATEAU_GROUPS = [
+  ["..oo................", ".oooo...............", ".oooo...............", "..oo.........oo.....", ".oooo.......oooo....", "ooooooo.....oooo....", "oooooooo.....oo.....", "ooooo.ooo...oooo....", "oooooo.ooooooooo....", "ooooooooooooxooo....", ".oooooooooo.xoo.....", "........ooo.ooo.....", "........ooo.oo......", ".......oooo.ooo....."],
+  ["....oo....oo........", "...oooo..oooo.......", "...oooo..oooo.......", "....oo....oo........", "...oooooooooo.......", "..oooooooooooo......", "..oooooxooooooo.....", "..ooooox.oooooooo...", "..oooooxoooooooooo..", "...ooooo.ooooooooo..", ".......ooo.....ooo..", ".......ooo.....ooo..", "......oooo....oooo.."],
+  ["......oo....oo......", ".....oooo..oooo.....", ".oo..oooo..oooo.oo..", "oooo..oo....oo.oooo.", "oooo.oooo..oooooooo.", ".oooooooooooooooo...", "..ooooooxooooooo....", "..oooooxoooxoooooo..", ".ooooooxoooxoooooo..", ".oooo.ooooooo.oooo..", ".ooo..oooxooo..ooo..", ".oo..ooo...ooo..oo..", ".oo..oo.....oo..ooo."],
+  ["....oo..oo..........", "...oooooooo.........", "...oooooooo.........", "....oo..oo..........", "...oooxoooo.........", "..oooooooooo........", "..oooooooooo........", "..ooooxxoooo........", "...oooxooooo........", "...oooxoooo.........", "....ooxooo..........", "...oooxoooo.........", "...oo.oo.oo.........", "..ooo.oo.ooo........"]
+];
+/** A sculpted figure or group, its feet at `foot`, `x` its left; mirrored to face left. One piece a shape and facing, copied. */
+function sculpture(kind: string, rows: readonly string[], stuff: Stuff, key: string, x: number, foot: number, face: 1 | -1) {
+  const drawn = face > 0 ? rows : rows.map((r) => [...r].reverse().join(""));
+  prop(kind, [stuff], `${key} ${face}`, rows[0].length, rows.length, Math.round(x), foot - rows.length, (g) => sculpt(g, drawn, stuff));
+}
 
 /** The gate's granite (order 31): the park's own greys, darkest first. */
 const GATE_GRANITE: Stuff = { name: "gate granite", ramp: [V.graniteDark, V.graniteShade, V.granite, V.graniteLight] };
@@ -472,7 +497,7 @@ function bridge() {
     if (px > 55 * TILE && px < 61 * TILE) continue;
     R(px, FLOOR - 20, 8, 20, V.granite);
     R(px, FLOOR - 20, 8, 1, V.graniteLight);
-    figure(px - 1, FLOOR - 20, i, i % 2 ? 1 : -1, BRONZE);
+    if (seen(px - 4, px + 14)) sculpture("bronze figure", BRIDGE_FIGURES[i % 4], SCULPT_BRONZE, `bridge ${i % 4}`, px - 2, FLOOR - 20, (i + (i >> 2)) % 2 ? 1 : -1);
     // The bridge's lanterns (order 28): wrought iron on the parapet, a ring foot, a round lantern under a cap.
     if (i % 3 === 1) lamp("park", px + 22, FLOOR - 14, 22, false, BRIDGE_IRON);
   }
@@ -839,32 +864,35 @@ function monolithPiece(g: Grid) {
     s.rows().forEach((row, y) => [...row].forEach((ch, x) => ch !== "." && within(x, y) && (id[y * w + x] = n)));
   };
   const heads: [number, number][] = [];
-  /** A body climbing: its hips at (hx, hy), leaning `lean` (1 up to the right), `k` its size (1 a grown body), reaching up to the one above. */
-  const climber = (hx: number, hy: number, lean: number, k: number) => {
-    const sx = hx + lean * 3 * k;
-    const sy = hy - 7 * k;
-    lay((s) => {
-      stroke(s, sx - lean, sy + 1, sx - lean * 6 * k, sy - 2 * k, 2);
-      stroke(s, hx + lean, hy + 1, hx + lean * 3 * k, hy + 7 * k, 2);
-    }, inColumn);
-    lay((s) => {
-      stroke(s, hx, hy, sx, sy, Math.max(3, Math.round(5.5 * k)));
-      stroke(s, sx + lean, sy, sx + lean * 5 * k, sy - 6 * k, 2);
-      stroke(s, hx, hy, hx - lean * 5 * k, hy + 4 * k, 3);
-      stroke(s, hx - lean * 5 * k, hy + 4 * k, hx - lean * 4 * k, hy + 8 * k, 2);
-    }, inColumn);
-    // The head, its own round, over the shoulders.
-    lay((s) => s.oval(sx + lean, sy - 3.4 * k, 2.1 * k + 0.4, 2.2 * k + 0.4), inColumn);
-    heads.push([Math.round(sx + lean - 1.2 * k), Math.round(sy - 4.8 * k)]);
+  // The figures from the plinth up (order 114, #150: they were thick strokes, and read as cracks in a grey column): bodies drawn as a
+  // sculptor would block them, each a head, shoulders, an arm reaching up to the one above, a bent leg pushing off the one below,
+  // two a tier on alternate sides and the next tier over their shoulders, so the column is bodies to its tip with little of the
+  // mass between showing. Each is its own body to the light (`id`), so the outline of every one is lit and shaded.
+  const CLIMBERS = [
+    [".......oo.", "......oo..", "..ooo.oo..", ".ooooooo..", ".oooooo...", "..oooooo..", "..ooooooo.", "...oooooo.", "...oooooo.", "....ooooo.", "....ooooo.", "...ooo.ooo", "..ooo...oo", "..oo.....o"],
+    ["oo........", ".oo..ooo..", ".oo.ooooo.", "..oooooooo", "..ooooooo.", ".oooooooo.", ".ooooooo..", ".oooooo...", "..ooooo...", "..oooooo..", ".ooo..ooo.", ".oo....oo.", "oo......oo"],
+    [".ooo......", "ooooo.....", "ooooo.oo..", ".oooooooo.", "..oooooo..", "..ooooooo.", "...oooooo.", "...oooooo.", "....oooooo", "....ooo.oo", "...ooo...o", "...oo....o"]
+  ];
+  const climber = (rows: readonly string[], ox: number, oy: number, flip: boolean) => {
+    const n = next++;
+    const lines = flip ? rows.map((r) => [...r].reverse().join("")) : rows;
+    lines.forEach((row, r) =>
+      [...row].forEach((ch, c) => {
+        const x = ox + c;
+        const y = oy + r;
+        if (ch !== "." && x >= 0 && y >= 0 && x < w && y < h && inColumn(x, y)) id[y * w + x] = n;
+      })
+    );
+    const hx = lines[1].indexOf("o");
+    if (hx >= 0) heads.push([ox + hx + 1, oy + 1]);
   };
-  // The figures from the plinth up, two a tier on alternate sides, each a little smaller than the one below; children at the tip.
-  for (let t = 0, hy = floor - 28; hy > 4; t++) {
-    const k = Math.max(0.65, 1.45 - t * 0.08);
-    const half = colHalf(Math.max(top, hy));
-    const flip = t % 2 ? 1 : -1;
-    climber(cx + flip * half * 0.45, hy, -flip, k);
-    climber(cx - flip * half * 0.45, hy - 7 * k, flip, k);
-    hy -= Math.round(12 * k);
+  for (let t = 0, y = floor - 30; y > 2; t++, y -= 8) {
+    const half = colHalf(Math.max(top, y));
+    const pair: [number, boolean][] = t % 2 === 0 ? [[-half - 1, false], [half - 9, true]] : [[-half + 3, true], [half - 13, false]];
+    pair.forEach(([dx, flip], j) => {
+      const b = CLIMBERS[(t * 2 + j) % 3];
+      climber(b, cx + dx, y - b.length - (j ? 5 : 0), flip);
+    });
   }
   // Under each ledge, a figure lying out from the column: its back under the ledge, its head at the ledge's end, an arm hanging.
   for (const [c0, c1, r] of MONO_LEDGES) {
@@ -905,7 +933,7 @@ function monolithPiece(g: Grid) {
         if (at(x + 1, y) < 0) c = Math.min(c, 1);
       } else {
         // The mass behind: in deep shade between the bodies, a shade lighter down the column's lit side.
-        c = at(x - 1, y) < 0 ? 2 : at(x - 2, y) < 0 ? 1 : 0;
+        c = at(x - 1, y) < 0 ? 2 : at(x - 2, y) < 0 || (at(x - 1, y) <= 0 && at(x, y - 1) <= 0) ? 1 : 0;
       }
       dot(g, x, y, T(c));
     }
@@ -939,8 +967,8 @@ function monolith() {
 function plateau() {
   for (let x = 183 * TILE; x < 212 * TILE; x += 40) {
     R(x, FLOOR - 8 * TILE - 10, 22, 10, V.graniteShade);
-    figure(x + 1, FLOOR - 8 * TILE - 10, x / 40, 1, GRANITE);
-    figure(x + 11, FLOOR - 8 * TILE - 10, x / 40 + 1, -1, GRANITE);
+    const k = (x - 183 * TILE) / 40;
+    if (seen(x - 2, x + 24)) sculpture("granite group", PLATEAU_GROUPS[k % 4], SCULPT_GRANITE, `plateau ${k % 4}`, x + 1, FLOOR - 8 * TILE - 10, k % 8 < 4 ? 1 : -1);
   }
 }
 
@@ -968,40 +996,51 @@ const WHEEL_GRANITE: Stuff = { name: "wheel granite", ramp: [V.graniteDark, V.gr
 const WHEEL_R = 30;
 const WHEEL_BOX = 2 * WHEEL_R + 14;
 function wheelPiece(g: Grid) {
-  const s = silhouette(WHEEL_BOX, WHEEL_BOX);
-  const c = WHEEL_BOX / 2 - 0.5;
+  // Order 114 (#150): each figure is now its own body to the light, as the Monolith's are, so the ring reads as seven people holding
+  // on to one another and not as one broken band: thicker, the hips and shoulders fullest, the head bulging out of the ring, the
+  // legs two strands, an arm reaching over the gap to the next one's ankles; where a body lies over the next, the crease is dark.
+  const B = WHEEL_BOX;
+  const c = B / 2 - 0.5;
+  const id = new Int16Array(B * B).fill(-1);
   const P2 = (a: number, r: number): [number, number] => [c + Math.cos(a) * r, c + Math.sin(a) * r];
-  const arc = (a0: number, a1: number, r: number, w0: number, w1: number, ch = "o") => {
-    const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) * r));
-    for (let i = 0; i < n; i++) {
-      const [x0, y0] = P2(a0 + ((a1 - a0) * i) / n, r);
-      const [x1, y1] = P2(a0 + ((a1 - a0) * (i + 1)) / n, r);
-      const w = Math.round(w0 + ((w1 - w0) * i) / n);
-      s.limb(x0, y0, x1, y1, w, ch);
-      s.limb(x0 - 0.5, y0, x1 - 0.5, y1, w, ch);
-    }
-  };
-  // Seven figures round the ring, each lying along it head to foot: its legs at its start, its body thickening to the hips and the
-  // shoulders, its head at the end; an arm reaching across the gap to the next one's feet; the sky through the gaps.
+  const heads: [number, number][] = [];
   const N = 7;
   const step = (Math.PI * 2) / N;
   for (let k = 0; k < N; k++) {
+    const s = silhouette(B, B);
+    const arc = (a0: number, a1: number, r: number, w0: number, w1: number) => {
+      const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) * r));
+      for (let i = 0; i < n; i++) {
+        const [x0, y0] = P2(a0 + ((a1 - a0) * i) / n, r);
+        const [x1, y1] = P2(a0 + ((a1 - a0) * (i + 1)) / n, r);
+        const w = Math.round(w0 + ((w1 - w0) * i) / n);
+        s.limb(x0, y0, x1, y1, w);
+        s.limb(x0 - 0.5, y0, x1 - 0.5, y1, w);
+      }
+    };
     const a0 = k * step - Math.PI / 2 + 0.15;
-    // The legs, two, a little apart.
-    arc(a0, a0 + step * 0.2, WHEEL_R - 1.5, 2, 3);
-    arc(a0 + 0.02, a0 + step * 0.2, WHEEL_R + 1.5, 2, 3);
-    // The body: hips to shoulders.
-    arc(a0 + step * 0.18, a0 + step * 0.62, WHEEL_R, 5, 6);
-    // The head, round, at the end.
-    const [hx, hy] = P2(a0 + step * 0.72, WHEEL_R + 0.5);
-    s.oval(hx, hy, 2.6, 2.6);
-    // An arm reaching on, across the gap, to the next one's feet.
-    arc(a0 + step * 0.6, a0 + step * 1.02, WHEEL_R + 3, 2, 2);
-    // The crease at the hips and a fold of shade along the belly.
-    s.mark(...P2(a0 + step * 0.3, WHEEL_R - 2), "s");
-    s.mark(...P2(a0 + step * 0.45, WHEEL_R - 2.5), "s");
+    arc(a0, a0 + step * 0.24, WHEEL_R - 2, 2, 3);
+    arc(a0 + 0.03, a0 + step * 0.24, WHEEL_R + 2, 2, 3);
+    arc(a0 + step * 0.2, a0 + step * 0.42, WHEEL_R, 5, 6);
+    arc(a0 + step * 0.42, a0 + step * 0.66, WHEEL_R + 0.5, 6, 7);
+    const [hx, hy] = P2(a0 + step * 0.78, WHEEL_R + 2);
+    s.oval(hx, hy, 3, 3);
+    heads.push([Math.round(hx - 1), Math.round(hy - 2)]);
+    arc(a0 + step * 0.6, a0 + step * 1.04, WHEEL_R + 4, 2, 2);
+    s.rows().forEach((row, y) => [...row].forEach((ch, x) => ch !== "." && (id[y * B + x] = k + 1)));
   }
-  sculpt(g, s.rows(), WHEEL_GRANITE);
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= B || y >= B ? -1 : id[y * B + x]);
+  for (let y = 0; y < B; y++)
+    for (let x = 0; x < B; x++) {
+      const i = at(x, y);
+      if (i < 0) continue;
+      const lit = at(x - 1, y) !== i || at(x, y - 1) !== i;
+      const shade = at(x + 1, y) !== i || at(x, y + 1) !== i;
+      let t = lit && !shade ? 3 : shade && !lit ? 1 : 2;
+      if ((at(x + 1, y) > 0 && at(x + 1, y) !== i) || (at(x, y + 1) > 0 && at(x, y + 1) !== i)) t = 0;
+      dot(g, x, y, tone(WHEEL_GRANITE, t));
+    }
+  for (const [x, y] of heads) if (at(x, y) > 0) dot(g, x, y, tone(WHEEL_GRANITE, 4));
 }
 function wheel(t: number) {
   const cx = 240 * TILE + 8;
@@ -1022,15 +1061,17 @@ function wheel(t: number) {
 // The moment it turns is the change of colour and outline, and the "!" over it, as before.
 
 /** Letters: H highlight, L light, B base, S shade, D dark, X lichen or verdigris, E the eye (a dark socket in stone). */
-const FIG_HEAD = ["...HLB....", "..HLBBS...", "..LBBES...", "..LBBBS...", "...LBS...."];
-const FIG_BODY = ["..HLBBBS..", "..LBBBBS..", "..LBBXBS..", "..LBBBSS..", "...LBBS...", "..LBBBBS.."];
-const FIG_LEG = { near: ["LB.", "LB.", "LB.", "LB.", "LBB"], far: ["BS.", "BS.", "BS.", "XS.", "BSD"] };
+// Order 114 (#150): a neck under the head, shoulders wider than the waist, the hips round, a knee in each leg, the hands at the arms'
+// ends: it read as a post with a knob for a head, and now as one of the park's people at a phone's size.
+const FIG_HEAD = ["...HLLB...", "..HLBBBS..", "..LBBBES..", "..LBBBBS..", "...LBBS...", "....LS...."];
+const FIG_BODY = [".HLLBBBBS.", ".LBBBBBSS.", "..LBBXBS..", "..LBBBBS..", "...LBBS...", "..LBBBBS.."];
+const FIG_LEG = { near: ["LBB", "LB.", "LB.", "LB.", "LBB"], far: ["BBS", "BS.", "BS.", "XS.", "BSD"] };
 /** Its arms by pose: raised over its head, crossed, one reaching out in front (the other hanging), hanging at its sides. */
 const FIG_ARMS: Piece[][] = [
-  [at(["H.", "L.", "LB", "LB", "LB", "LB", "LB"], 0, -2), at([".S", ".S", "BS", "BS", "BS", "BS", "BS"], 8, -2)],
+  [at(["HL..", "LB..", ".L..", ".LB.", ".LB.", ".LB.", "..LB"], 0, -2), at([".S", "BS", "S.", "BS", "BS", "BS", "S."], 8, -2)],
   [at(["HLLLLLLB", "LBBBBBSS"], 1, 7)],
-  [at(["HLLB", "BBSS"], 8, 5), at(["HL", "LB", "LB", "LB", "LB"], 0, 5)],
-  [at(["HL", "LB", "LB", "LB", "LB", "LB"], 0, 5), at(["BS", "BS", "SX", "BS", "BS", "SD"], 8, 5)],
+  [at(["HLLB", "BBSS"], 8, 6), at(["HL", "LB", "LB", "LB", "LB", "BS"], 0, 6)],
+  [at(["HL", "LB", "LB", "LB", "LB", "BS"], 0, 6), at(["BS", "BS", "SX", "BS", "BS", "SD"], 8, 6)],
   // A ring-thrower winding up: one arm hanging, the other raised over its head with the ring.
   [at(["HL", "LB", "LB", "LB", "LB", "LB"], 0, 5), at(["HL", "LB", "LB", "LB", "BS", "BS"], 7, -1)]
 ];
