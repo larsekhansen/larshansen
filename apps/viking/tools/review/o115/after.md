@@ -103,4 +103,7 @@ and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance h
 | The other packages and apps | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail |
 | `tools/hear.ts --check` | exit 0 |
 | The front page's 28 pictures (`front/`) | 28 of 28 byte-identical to origin/main |
+| The 51 run files (17 levels by classic, snappy and snappy on its own routes; `fresh.ts`, 60 seeds, run from the checkout at 317fff3) | 51 of 51 byte-identical to order 114's (`work/runfiles.txt`) |
+| The maze's runs and ghosts | the runs' text the same but the ghosts' path in its last line; the ghosts byte-identical (`07b7a1800948`) |
+| Image, font or audio files in the change | none |
 | `links.ts`, the whole list, one run (on the build at e82251e, the maze's and the front page's) | 285 of 285 addresses came up as named, exit 0, in 2,511 s; for-lars's five new ones among them |
