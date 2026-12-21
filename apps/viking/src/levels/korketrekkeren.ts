@@ -3,7 +3,6 @@ import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
 import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { hashed } from "../alive/seeds";
-import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { R, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, LAND, METAL, PALETTE, PLANTS, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { Carrier } from "@larshansen/pixelkit/physics";
@@ -257,15 +256,14 @@ const STONES = inTheGround({ stone: KT_STONE, deep: 3, every: 64 });
  * pink-white by the low sun over a pixel of blue shade, a pixel up and down across a piece so the layers never lie ruled; by turns in it
  * an old track (a sledge's two runners pressed into a crust that was once the surface), the ridge a run leaves along its edge, an ice
  * lens with a glint, the grains of packed snow; deeper, the same toward the dusk's blue. Two tiles wide, a tile high, painted once a kind
- * and copied, from two tiles under the run's surface (its crust and the strip under it as they are) to the pit's dark; not in the gap.
+ * and copied, from two tiles under the run's surface (`trackY`; its crust and the strip under it as they are) down the view; not in the gap.
  */
-function packedRun(m: TileMap) {
-  const foot = (ROWS - 5) * TILE;
+function packedRun() {
+  const foot = ROWS * TILE + 8 * TILE;
   for (let x = Math.floor(view.camX / (2 * TILE)) * 2 * TILE; x < view.camX + view.w; x += 2 * TILE) {
-    const top = m.rampAt(x + TILE);
-    const a = m.rampAt(x + 1);
-    const z = m.rampAt(x + 2 * TILE - 1);
-    if (top === null || a === null || z === null || x + 2 * TILE > GAP.from - TILE && x < GAP.to + TILE) continue;
+    const a = trackY(x + 1);
+    const z = trackY(x + 2 * TILE - 1);
+    if (a === null || z === null || (x + 2 * TILE > GAP.from - TILE && x < GAP.to + TILE)) continue;
     for (let d = 2, y = Math.max(a, z) + 2 * TILE; y + TILE <= foot && y < view.camY + view.h; d++, y += TILE) {
       if (y + TILE < view.camY) continue;
       packed(hashed(1173, x >> 5, d) % 7, d % 3, Math.min(3, Math.floor(d / 3)), x, y);
@@ -275,8 +273,8 @@ function packedRun(m: TileMap) {
 function packed(kind: number, row: number, deep: number, x: number, y: number) {
   stamp(`kt-packed ${row} ${kind} ${deep}`, x - view.camX, y - view.camY, 2 * TILE, TILE, () => {
     const dusk = (c: string) => mix(c, K.dusk, deep * 0.12);
-    const lit = dusk(mix(K.bank, K.slope, 0.35));
-    const shade = dusk(mix(K.slopeShade, K.runGroove, 0.35));
+    const lit = dusk(mix(K.bank, K.slope, 0.15));
+    const shade = dusk(mix(K.slopeShade, K.runGroove, 0.5));
     const y0 = 4 + row * 4;
     const lift = (k: number) => (k > 6 && k < 13 ? -1 : k > 19 && k < 27 ? 1 : 0);
     for (let k = 0; k < 2 * TILE; k++) {
@@ -1192,7 +1190,7 @@ export const KORKETREKKEREN: LevelDef = {
     // the town, the air thick toward the horizon, crows; under the run's snow, stones, darkening into the hill.
     // Order 58: fair-weather clouds high over him, nearer than the far ones, lit from below by the low sun (`near`, `alive/upright.ts`).
     sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 8, looks: LOOKS, cirrus: 2, plane: true, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
-    under: (_v, m) => (packedRun(m), underBand(m, UNDER)),
+    under: (_v, m) => (packedRun(), underBand(m, UNDER)),
     tile(t, c, r, x, y, map) {
       if (t !== "#") return false;
       // Snow: a bright crust, drifts and footprints at the top, shading and a buried stone below.
