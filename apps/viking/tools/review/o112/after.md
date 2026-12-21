@@ -146,7 +146,7 @@ time. origin/main is 722f770, its archive `o112/main`, its build `o112/main-dist
 | The first script, GNU gzip | **58,455** by the root build and by the app's (origin/main 58,451; the limit 58,500): +4, the chosen language's read. Nothing moved out (see Departures) |
 | Feel's file, gzipped | 122,725 to 125,020 (+2,295: the pulses, the settings' store, the card's opener) |
 | The card's own file, gzipped | 3,266 (new; fetched when the card is first opened) |
-| Order 51's walk (380 pictures) | running |
+| Order 51's walk (380 pictures, origin/main's build against the branch's) | **380 of 380 byte-identical** |
 | The mirrored pad's walk | running |
 | The viking suite, origin/main and the branch, and `REACH=classic` | running |
 | The classic body's proofs | running |
