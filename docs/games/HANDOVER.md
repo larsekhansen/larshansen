@@ -3214,6 +3214,34 @@ Order 113 (`orders/113-pause-by-every-hand.md`; ADR 0095, amending 0067, 0094 an
 - **Held**: `alive/padpause.test.ts` (the kit's own input reading a pretended pad, the page's stop, the rules stepped, feel's step).
 - **Open**: nobody has held a pad to any of it; whether Start on the settings card should go on (chosen) or go back a step (order 112's).
 
+## Order 114: every place finished
+
+Order 114 (`orders/114-every-place-finished.md`; ADR 0096, amending 0063; issues #146, #147, #150, #151 and #152).
+
+- **Sculpture drawn once and copied**: Vigelandsparken's bridge bronzes and plateau granite groups (`levels/vigelandsparken.ts`),
+  each a prop (`alive/figures.ts`: "prop-bronze figure", "prop-granite group") held to the props' colour rule, so the bronze's lit tone
+  leans to the patina; the walking statues, the Monolith and the Wheel of Life as bodies.
+- **Ekeberg's Scream sky** in broad ribbons (`levels/ekeberg.ts`), three more upright; the slinger's stone (`bygdoy.ts`, `STONE_FLIGHT`)
+  and the squirrel's cone (`render/looks.ts`, `CONE_SHOT`); Gamle Oslo's block and Kampen kirke (`levels/nabolaget.ts`).
+- **Far views**: Slottet and Vigelandsparken see the wooded ridge to the north-west (`levels/slottet.ts`); Akershus and the map keep
+  the fjord (ADR 0096).
+- **Open**: #409 (Sagene kirke, Bygdøy's second gap, the upright night skies, Korketrekkeren's run upright, the houses' grain), #410
+  for Lars.
+
+## Order 115: no rough edges
+
+Order 115 (`orders/115-no-rough-edges.md`; no ADR, as no rule changed; issues #266, #286, #168 and #164; #145 kept).
+
+- **A beat cut short** goes to the flag under the beat's own dark, which lifts while he plays (`alive/moments.ts`, `lift`, `shade`).
+- **The "!" over a boss** goes by its entrance's clock while held (`render/feel.ts`, `heldAlertAge`, `moments.entering()`).
+- **The camera held at an entrance** keeps the boss's drawing `DRAWN` art px inside the view (`drawnX`) and comes back to him on an
+  eased path, still for the hold's last `SETTLED` steps (`settleX`, reading `view.camXf`; no rule reads the camera), in `alive/arena.ts`.
+- **The bar**: the tick swells from its left edge; `.runes` takes no press; the empty rune's glyph #636a8c; the phone map's site links
+  visually hidden, not removed (`styles.css`).
+- **The track rat's tell** shows its head and whiskers, stones up the whole tell (`levels/stortinget.ts`); the diving salmon is clipped
+  at the water's top (`alive/death.ts`, `drawBreak`).
+- **Open**: #412, #413 for Lars.
+
 ## Order 116: the mix in the player's hand
 
 Order 116 (`orders/116-the-mix-in-hand.md`; ADR 0097, amending 0062, 0075 and 0094; issues #219, #222, #210 and #211).

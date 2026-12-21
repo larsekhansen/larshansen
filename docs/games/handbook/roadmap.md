@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 21 December 2026: order 115 (no rough edges: a lost life cut short goes to the flag under a short dark; the "!" over a boss moves with its entrance; the camera at the entrances settled; the bar's tick, links, empty rune and the map's links for a screen reader; the track rat's tell; the diving salmon's outline) reviewed, merged and live (PR #411).
+As of 21 December 2026: order 116 (the mix in the player's hand: a music and an effects volume in ten steps, remembered; a fade from where it is; the door, the gate and the thud with a body a phone plays; the step, the landings and the rattle in their families) reviewed, merged and live (PR #414).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,19 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 115, no rough edges, PR #411 (reviewed and merged on 21 December); before it orders 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 116, the mix in the player's hand, PR #414 (reviewed and merged on 21 December); before it orders 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 22 % used when order 115 was reviewed on 21 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 24 % used when order 116 was reviewed on 21 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Order 116, the mix in the player's hand (A3; #219, #222, #210, #211; ADR 0097), on the branch `mix`: a music volume and an effects
-volume in ten steps on the settings card, remembered, by every hand, one truth with the three choices (the music at 0 is "effects
-only"); a fade from where it is; the door, the gate and the thud with a body a phone plays (30 % over 250 Hz); the step, the landings
-and the rattle within 12 dB of their family. #219's cap was mended by order 93. Panning (A3.4) not done. Built, measured by render;
-nobody has heard it.
+Nothing. Order 117 is chosen from the open backlog and the aspect map's ranking after order 116 (`../aspects/README.md`).
 
 ## Next
 
@@ -177,6 +173,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   before the hold ends; the tick swells from its left edge; the runes take no press; the empty rune's glyph 3.4 to 1; the map's links
   in the page for a screen reader; the track rat's head and whiskers as its tell; the diving salmon's rim cut at the water; no ADR;
   closes #266, #286, #168 and #164, #145 kept as not planned); what it left is GitHub issues #412 to #413, #413 for Lars
+- The mix in the player's hand (A3, A2): order 116 (PR #414: a music and an effects volume in ten steps on the settings card,
+  remembered, by every hand, one truth with the three choices; a quieter effect ducks the music less; a fade from where it is; the door,
+  the gate and the thud with a body a phone plays; the step, the landings and the rattle in their families; ADR 0097, amending 0062,
+  0075 and 0094; closes #219, #222, #210 and #211; panning not done); what it left is GitHub issues #415 to #416, #416 for Lars
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.
