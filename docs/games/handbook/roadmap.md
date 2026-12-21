@@ -17,7 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 114 is chosen from the aspect map's ranking after order 113 (`../aspects/README.md`) and the open backlog.
+**Order 114: every place finished** (`../orders/114-every-place-finished.md`, branch `finished`, ADR 0096), built and handed back for
+review: #150 (Vigeland's figures sculpted: the bridge's bronzes, the plateau's groups, the walking statues, the Monolith, the Wheel of
+Life; Ekeberg's Scream sky as broad ribbons, three more upright), #147 in part (the slinger's stone and the squirrel's cone, Gamle
+Oslo's block), #151 in part (Kampen kirke's belfry lit), #152 (Slottet and Vigelandsparken see the wooded ridge, not the fjord's far
+hills; Akershus and the map keep the fjord, the same view). Before and after: `apps/viking/tools/review/o114/`.
 
 ## Next
 

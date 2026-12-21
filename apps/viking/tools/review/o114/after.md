@@ -1,0 +1,58 @@
+# Order 114: every place finished, after
+
+Built on `finished` from origin/main aba9da8, 21 December 2026 (ADR 0096). Pictures (not committed) under
+`~/.cache/claude-scratch-larshansen/o114/`: before `shots/before-*`, after `shots/after-*` (the same 25 places and seven throwers, the
+same sizes, from the final build), Norsk at desktop `shots/after-desk-nb`, crops in `crops/`, every figure at 4x in `figs-before/` and
+`figs-a/`.
+
+## The items
+
+| Item | Done? | What |
+|---|---|---|
+| 0. Measure | done | `before.md`: 22 things judged, with each issue's verdict |
+| 1. Vigelandsparken | done | The bridge's bronzes (four people in motion, by turns mirrored), the plateau's granite groups (four), the walking statues (a neck, shoulders, hips), the Monolith (bodies to its tip), the Wheel of Life (seven bodies each lit by its own outline); Ekeberg's Scream sky in five broad ribbons, three more upright |
+| 2. Gamle Oslo, what is thrown, the mark-2 places | partly | The slinger's stone and the squirrel's cone; Gamle Oslo's block. Not done: the wooden houses' grain, the night skies upright, Korketrekkeren's run upright (the order's order: what is thrown first) |
+| 3. Each place its own far view | partly | #152: Slottet and Vigelandsparken draw the wooded ridge to the north-west; Akershus and the map keep the fjord (the same view, said why below). #151: Kampen kirke's belfry lit and the moon on its tower. Not done: Sagene kirke, Bygdøy's second gap |
+| 4. Seen by Lars | done | A section in `for-lars.md`, "Every place finished (114)", eight addresses; `tools/links.ts` opens every address on that page, so they are in its run without a list of their own |
+
+**Why in this order for item 2** (how much a player sees each): what is thrown is met in seven levels and must be read in flight; the
+block is the last boss's level, walked over its roof; the night skies and the run upright are seen only upright and behind the lane.
+
+**Akershus and the map keep the shared fjord.** From the fortress the view is the same water to the same far shore (Nesodden) that
+Langkaia looks over, a kilometre along the same harbour; the line map stands for the city at the fjord, not a place. Slottet and
+Vigelandsparken look up at the ridge, and now see it.
+
+## What each place got
+
+| Place | Before | After | Crops |
+|---|---|---|---|
+| The bridge's bronzes | posts of rectangles, a knob each, drawn every frame | sculpted people in motion, one piece each, copied | `crops/try1.png` (upright, 2x) |
+| The plateau's groups | two posts a plinth | four groups: a woman with her children, an old couple, children climbing, a couple | `crops/try2.png`, `try6.png` |
+| The Monolith | diagonal blobs in a grey column | bodies to its tip, each lit by its own outline | `crops/wheel-mono-a.png` (4x and 2x), `try2.png` |
+| The Wheel of Life | one broken band | seven bodies, heads out, the creases dark | `crops/wheel-mono-a.png` |
+| The walking statues | a post with a knob | a neck, shoulders wider than the waist, hips, knees | `crops/figs-a-sheet.png` |
+| The Scream's sky | five thin lines | five broad ribbons, crest and trough; three more upright | `crops/ek-before.png`, `try1.png` |
+| The slinger's stone, the squirrel's cone | the same blob | a pebble with a glint and a dark belly; an oval of lit scales | `crops/thrown-before-sheet.png`, `figs-a/thrown-*.png` |
+| Gamle Oslo's block | a flat box under a grid | storeys, framed bays, balconies, damp, parapet | `crops/try3.png` |
+| Kampen kirke | dark on dark | belfry lit, the moon on its tower | `crops/try3.png` |
+| Slottet's and Vigelandsparken's far hills | the fjord's far side | the wooded ridge, Tryvannshøgda behind, villas | `crops/try6.png` |
+
+**Where a rule stopped me.** The props' colour rule (`alive/props.test.ts`): the bronze's lit tone (`bronzeLight`) as a prop came 9.48
+from what he takes (its flat props 11.85, so at least 10): turned toward the patina (`mix(bronzeLight, patina, 0.3)`), which is also
+the green-brown the order asks for. Nothing else in the colour tests or the ratchet refused anything; nothing was loosened.
+
+## The measures
+
+(Filled in as the measures chain finishes: `~/.cache/claude-scratch-larshansen/o114/work/measures.log`.)
+
+- **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
+  items 2 and 3, 1,101 pass 0 fail (334 s).
+
+## Found and not fixed
+
+- Sagene kirke at Akerselva stands behind the terrace's wall and the trees at its own place (`before.md`); Bygdøy's far view is seen
+  through one gap. Left for a later round.
+- Gamlebyen's tall sky upright is thin over the wall; Korketrekkeren's snow under the lane upright a plain band; Gamle Oslo's wooden
+  houses' boards without grain. Left at their marks.
+- #150 first meant the glamour, not the drawings (order 48's table: the statues and the Scream's sky left out of the glamour by the
+  level's idea). Read here as the order reads it.

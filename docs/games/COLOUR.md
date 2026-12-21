@@ -29,7 +29,7 @@ winter night.
 | 6 | Akerselva | day: afternoon | own: blue going to a green-gold horizon, the sun in the west (right), soft clouds | a warm green afternoon by the falls |
 | 7 | Nordmarka | twilight: a summer night | the kit's twilight, the forest's own dark and his headlamp | a blue summer night under the spruce |
 | 8 | Stortinget | day, under the ground: no sky shows | none seen (`underground`): its light is the tiles' white and the lamps' warm yellow | under the city, bright tile and lamplight |
-| 9 | Ekeberg | evening | the kit's evening under the Scream's five waving bands | a burning evening over the city |
+| 9 | Ekeberg | evening | the kit's evening under the Scream's five waving bands (broad ribbons since order 114, each with a lit crest and a violet trough; upright three more rise into the tall sky, fading into the evening) | a burning evening over the city |
 | 10 | Gamle Oslo (`nabolaget`) | night: winter, snow, the northern lights | the kit's winter night | a snowy winter night, walking home |
 
 Line 2, VIKING: one long summer day from noon at the sea to night in the old town, with a winter evening on the sledge run in it, then
@@ -120,7 +120,7 @@ hour and weather, from what was there and what order 96 added (the added in the 
 | Akerselva | high thin cloud, a gull up the river (1), low cloud along the ridge | soft clouds, streaks, far clouds, a flock |
 | Nordmarka | high thin cloud in the summer night's last light, fair-weather clouds (2), low cloud along the ridge, the moon's halo at night | stars, thin clouds lit by the last light, the ridge |
 | Stortinget | nothing: no sky shows | |
-| Ekeberg | high thin cloud lit warm under it, low cloud lit from under by the city, a plane's light | the Scream's five bands, stars, the ridge's windows, a flock |
+| Ekeberg | the Scream's three upper ribbons (order 114), high thin cloud lit warm under it, low cloud lit from under by the city, a plane's light | the Scream's five bands, stars, the ridge's windows, a flock |
 | Gamle Oslo | low cloud lit from under by the town (2), a plane's light, the moon's halo; by day high thin cloud and fair-weather clouds | stars, thin clouds, the northern lights, the ridge's windows |
 | Bygdøy | high thin cloud, gulls over the sea (2), low cloud along the ridge (3) | fair-weather clouds (3), a contrail now crossing slowly, cloud bands, streaks, a flock |
 | Vigelandsparken | high thin cloud, low cloud along the ridge | many soft clouds, a contrail now crossing, streaks, a flock |
