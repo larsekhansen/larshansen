@@ -148,7 +148,7 @@ time. origin/main is 722f770, its archive `o112/main`, its build `o112/main-dist
 | The card's own file, gzipped | 3,266 (new; fetched when the card is first opened) |
 | Order 51's walk (380 pictures, origin/main's build against the branch's) | **380 of 380 byte-identical** |
 | The mirrored pad's walk | 33 pass, 1 fail: Korketrekkeren, the known gap (order 102); as order 111 |
-| The viking suite, origin/main and the branch, and `REACH=classic` | running |
+| The viking suite | **1089 pass, 0 fail, 329.2 s**; origin/main 1071 pass, 0 fail, 328.4 s in the same hour (+0.8 s; the order allows 15); `REACH=classic` 1089 pass, 0 fail, 336.8 s. The new tests: `game/settings.test.ts` (9), `alive/pulse.test.ts` (9); `levels/kart.test.ts`'s map controls now Feel, Settings, Help |
 | The classic body's proofs | running |
 | The other packages | running |
 | The front page (28 pictures) | running |
