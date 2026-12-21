@@ -147,7 +147,7 @@ time. origin/main is 722f770, its archive `o112/main`, its build `o112/main-dist
 | Feel's file, gzipped | 122,725 to 125,020 (+2,295: the pulses, the settings' store, the card's opener) |
 | The card's own file, gzipped | 3,266 (new; fetched when the card is first opened) |
 | Order 51's walk (380 pictures, origin/main's build against the branch's) | **380 of 380 byte-identical** |
-| The mirrored pad's walk | running |
+| The mirrored pad's walk | 33 pass, 1 fail: Korketrekkeren, the known gap (order 102); as order 111 |
 | The viking suite, origin/main and the branch, and `REACH=classic` | running |
 | The classic body's proofs | running |
 | The other packages | running |
