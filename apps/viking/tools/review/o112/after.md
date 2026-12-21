@@ -153,8 +153,8 @@ time. origin/main is 722f770, its archive `o112/main`, its build `o112/main-dist
 | The other packages | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail each |
 | The front page (28 pictures against the references) | **28 of 28 byte-identical**; `apps/landing` and `packages/pixelkit` untouched |
 | `tools/links.ts`, the whole list in one run | **269 of 269 addresses came up as named** (order 111: 265; the four of "Felt in the hand, and settings" added: the card over the pause card, on the map with a pad pretended, Start over's question, the language's choices), exit 0, 2,383 s |
-| The run files and the maze's runs and ghosts, against order 111's | running |
-| Binary files in the change | running |
+| The run files (17 levels and the encore, three bodies' sets) and the maze's runs and ghosts, against order 111's | **51 of 51 the same**, 0 differ; the maze's runs the same but for the line naming the folder they were written to; the ghosts byte-identical (07b7a1800948) |
+| Binary files in the change | none; the build's seven home-screen files in `dist` as order 110 |
 | The real tab on the final build (`real112.ts`), and with reduced motion | running |
 | The after pictures on the final build | running |
 
