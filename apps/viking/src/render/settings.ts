@@ -246,8 +246,9 @@ function build(held: { on: boolean }) {
 
   // A pad: the cross or the stick moves, A presses, B goes back. What was held as the card came is let go first.
   const pad = { up: true, down: true, a: true, b: true, start: true };
+  let polling = false;
   const poll = () => {
-    if (!dlg.open) return;
+    if (!(polling = dlg.open)) return;
     const g = navigator.getGamepads?.().find((x) => x?.connected);
     if (g) {
       const y = g.axes[1] ?? 0;
@@ -268,12 +269,19 @@ function build(held: { on: boolean }) {
       if (dlg.open && from?.id === "finish-set" && (finish.hidden || !finish.classList.contains("paused"))) close(false);
     }).observe(finish, { attributes: true, attributeFilter: ["hidden", "class"] });
 
+  // However it closes (a browser may close it on a second Escape without asking), the game has its hand back.
+  dlg.addEventListener("close", () => {
+    held.on = false;
+    doc.body.classList.remove("setting");
+  });
+  /** Closed: the focus back on the pause card's Settings; on the map to the game (a key is the game's, not a button's). */
   function close(focus = true) {
     if (!dlg.open) return;
     dlg.close();
     held.on = false;
     doc.body.classList.remove("setting");
-    if (focus) from?.focus({ preventScroll: true });
+    if (focus && from?.id === "finish-set") from.focus({ preventScroll: true });
+    else if (doc.activeElement instanceof HTMLElement) doc.activeElement.blur();
   }
 
   return {
@@ -285,7 +293,7 @@ function build(held: { on: boolean }) {
       doc.body.classList.add("setting");
       if (!dlg.open) dlg.showModal();
       Object.assign(pad, { up: true, down: true, a: true, b: true, start: true });
-      requestAnimationFrame(poll);
+      if (!polling) (polling = true), requestAnimationFrame(poll);
       show(p);
       say(p === "main" ? w.title : p === "lang" ? w.langTitle : w.overTitle);
     },
