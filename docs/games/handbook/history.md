@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 114: every place finished
+
+Order 114, every place finished (`orders/114-every-place-finished.md`; branch `finished`; built and reviewed on 21 December, PR #408;
+ADR 0096, amending 0063): five art issues from the backlog, each a drawing an earlier round had left at its first idea or at mark 2
+(#146, #147, #150, #151, #152). Item 0 judged 22 things first: Holmenkollen's grey cover was already finished, #150 held in full, the
+rest in part. Vigelandsparken got its sculptures: the bridge's bronzes as people in motion and the plateau's granite groups (a woman
+with her children, an old couple, children climbing, a couple), each drawn once and copied, so the level's heaviest frame has 15.8 %
+fewer draws; the walking statues a neck, shoulders and hips in the same box; the Monolith bodies to its tip; the Wheel of Life seven
+bodies. Ekeberg's Scream sky became five broad ribbons, three more upright. The slinger's stone became a pebble with a glint and the
+squirrel's cone an oval of lit scales, their boxes and threat colour kept. Gamle Oslo's block got storeys, bays and balconies, and
+Kampen kirke its lit belfry. Slottet and Vigelandsparken look up at the wooded ridge to the north-west instead of the fjord's far
+hills; Akershus and the map keep the fjord, the same water. Run files, ghosts and the front page identical; 65 of the walk's 380 frames
+changed, all in the four levels touched; the first script 58,458 bytes. V1, W2 and V3 held.
+
+What it left: for Lars, whether the bronzes, the Monolith and the Wheel read as bodies on a phone, whether it is Munch's sky, whether
+the stone is still a danger, whether the new ridge is too large or too khaki (#410); for nobody, Sagene kirke, Bygdøy's second gap,
+the upright night skies, Korketrekkeren's run upright, the wooden houses' grain (#409).
+
 ## Order 113: the pause, by every hand
 
 Order 113, the pause, by every hand (`orders/113-pause-by-every-hand.md`; branch `pause`; built and reviewed on 21 December, PR #405;
