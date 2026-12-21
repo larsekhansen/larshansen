@@ -98,3 +98,8 @@ and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance h
 | Root build | exit 0; the first script **58,462 bytes** gzipped (origin/main 58,458: +4, the chunks' hashed names; at most 58,500) |
 | The mirrored walk (`MIRROR=1 ... -t "pad does not hide"`) | 33 pass, 1 fail (Korketrekkeren), as order 114's |
 | The viking suite after items 1 to 3 (d678636) | 1,108 pass, 0 fail |
+| The viking suite, origin/main and branch (e82251e), one after the other (`timing/times.txt`) | origin/main 1,101 pass in 334.4 s; the branch 1,109 pass, 0 fail in 333.3 s (-1.1 s; at most +15); `REACH=classic` 1,109 pass, 0 fail in 342.4 s |
+| Classic proofs (`classic-proofs.test.ts`) | 32 pass, 0 fail |
+| The other packages and apps | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail |
+| `tools/hear.ts --check` | exit 0 |
+| The front page's 28 pictures (`front/`) | 28 of 28 byte-identical to origin/main |
