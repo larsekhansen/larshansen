@@ -32,7 +32,7 @@ Vigelandsparken look up at the ridge, and now see it.
 | The Wheel of Life | one broken band | seven bodies, heads out, the creases dark | `crops/wheel-mono-a.png` |
 | The walking statues | a post with a knob | a neck, shoulders wider than the waist, hips, knees | `crops/figs-a-sheet.png` |
 | The Scream's sky | five thin lines | five broad ribbons, crest and trough; three more upright | `crops/ek-before.png`, `try1.png` |
-| The slinger's stone, the squirrel's cone | the same blob | a pebble with a glint and a dark belly; an oval of lit scales | `crops/thrown-before-sheet.png`, `figs-a/thrown-*.png` |
+| The slinger's stone, the squirrel's cone | the same blob | a pebble with a glint and a dark belly; an oval of lit scales | `crops/thrown-before-sheet.png` (4x), `crops/thrown-after.png` (2x and 8x, old and new) |
 | Gamle Oslo's block | a flat box under a grid | storeys, framed bays, balconies, damp, parapet | `crops/try3.png` |
 | Kampen kirke | dark on dark | belfry lit, the moon on its tower | `crops/try3.png` |
 | Slottet's and Vigelandsparken's far hills | the fjord's far side | the wooded ridge, Tryvannshøgda behind, villas | `crops/try6.png` |
@@ -43,7 +43,7 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
 
 ## The measures
 
-(Filled in as the measures chain finishes: `~/.cache/claude-scratch-larshansen/o114/work/measures.log`.)
+From `~/.cache/claude-scratch-larshansen/o114/bin/measures114.sh` on the final code (3883e5f; later commits are after.md only).
 
 - **tsc**: 0 lines in each app and package; the root's own check 144 lines, as at origin/main (order 113's chain measured the same 144
   there; review.sh's root check is the one to read).
@@ -76,6 +76,12 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
   `hear.ts --check` exits 0 (nothing at -1 dBFS or over; no sound was touched).
 - **links.ts**: 280 of 280 addresses came up as named in one run (exit 0, 2,406 s), the eight new ones of "Every place finished (114)"
   among them.
+- **The run files**: all 51 (the classic, snappy and snappy-own-routes sets, seventeen each) byte-identical with order 113's; the maze's
+  runs the same but for the line naming the output's folder, its ghosts the same (`07b7a1800948`). `work/runfiles.txt`.
+- **Nothing binary** in the branch's change (0 image, font or sound files).
+- **Both languages**: no word changed; the 25 places at desktop size in Norsk on the final build: `shots/after-desk-nb/` (the place
+  names on the cards and the signs as in English, nothing clipped).
+- **All measures finished**: `work/measures.log` ends `MEASURESDONE`, exit 0, 13:10.
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
@@ -87,3 +93,9 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
   houses' boards without grain. Left at their marks.
 - #150 first meant the glamour, not the drawings (order 48's table: the statues and the Scream's sky left out of the glamour by the
   level's idea). Read here as the order reads it.
+
+## Undo
+
+Revert the branch's code commits (9dd05a5, 2507a5c): the figures, the Monolith, the Wheel, the Scream's sky, the stone, the cone, the
+block, Kampen kirke and the two ridges go back together; nothing is stored, no setting or address changed. The docs commits stand or go
+with them.
