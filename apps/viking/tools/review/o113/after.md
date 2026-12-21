@@ -64,7 +64,7 @@ cross and A to choose." / "Start eller B fortsetter, korset og A velger."
 ## Measures
 
 From the chain `~/.cache/claude-scratch-larshansen/o113/bin/measures113.sh` on f77c2e9 (the final code; the commits after it are docs),
-its log `o113/work/measures.log`, one heavy job at a time.
+its log `o113/work/measures.log`, one heavy job at a time. Every measure finished (the chain ended at 08:46, exit 0).
 
 | Measure | Result |
 |---|---|
@@ -80,9 +80,10 @@ its log `o113/work/measures.log`, one heavy job at a time.
 | Order 51's walk, origin/main's build against the branch's | **380 of 380 byte-identical** |
 | The mirrored walk (`MIRROR=1`) | 33 pass, 1 fail: Korketrekkeren, the known gap since order 102, as order 112 |
 | The front page | **28 of 28 byte-identical**; `apps/landing` and `packages/pixelkit` untouched, so its sounds are the same |
-| The links (`tools/links.ts`, the whole of `for-lars.md`) | (running) |
-| The 51 run files and the maze's ghosts | (running) |
-| Binary files in the change | (running) |
+| The links (`tools/links.ts`, the whole of `for-lars.md`) | **272 of 272 came up as named** (269 before, and the three new: 178 to 180, `padfocus`, each judged by its line and its focus), 2,416 s |
+| The 51 run files (17 levels each, classic, snappy, snappy's own routes) and the maze's ghosts | **51 of 51 byte-identical** with order 112's; the maze's runs the same but for the two lines naming where the ghosts were written; ghosts 07b7a1800948 / 07b7a1800948 |
+| Binary files in the change | 0 (7 home-screen files in the build, as before) |
+| The after pictures, English and Norsk | 40 of 40 and 40 of 40 (`pics/final`, `pics/final-nb`) |
 
 The first script's 5 bytes: its code is the same; its raw length is the same (143,879 bytes at both, the hashed names masked); the names
 it exports to the lazy files were dealt out again by rollup (`mu as b$` became `Up as b$` and so on, 116 such lines), as feel's file now
