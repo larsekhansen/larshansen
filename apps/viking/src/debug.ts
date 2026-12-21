@@ -315,7 +315,7 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
       ? import("./alive/setup")
           .then((m) => m.openCard(document.getElementById(params.has("paused") ? "finish-set" : "setup"), set === "lang" || set === "over" ? set : "main"))
           .then(() => {
-            const rows = [...document.querySelectorAll<HTMLButtonElement>("#settings .panel:not([hidden]) button")].filter((b) => !b.hidden);
+            const rows = [...document.querySelectorAll<HTMLButtonElement>("#settings .panel:not([hidden]) :is(button, input)")].filter((b) => !b.hidden);
             if (padFocus !== null) return import("./alive/padpause").then((m) => m.padFocus(rows[Number(padFocus) || 0]));
           })
       : undefined;

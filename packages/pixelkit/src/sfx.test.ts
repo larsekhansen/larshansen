@@ -342,7 +342,7 @@ describe("the music bus (order 79, ADR 0062)", () => {
     expect(ctx.gains.length).toBe(3);
   });
 
-  test("a layer comes up, goes under, and ends by ramps of FADE, never a cut; a move in a move follows it", async () => {
+  test("a layer comes up, goes under, and ends by ramps of FADE, never a cut; a move in a move starts from where it is (order 116, #222)", async () => {
     const { bus, ctx } = await withBus();
     const l = bus.layer(0)!;
     const g = ctx.gains[2].gain;
@@ -353,16 +353,27 @@ describe("the music bus (order 79, ADR 0062)", () => {
     // Asked again for where it is going: nothing more.
     l.fade(1);
     expect(g.events.length).toBe(2);
-    // Under a card, asked while it still comes up: from where that ends.
+    // Under a card, asked while it still comes up (a card straight after a level starts): at once, from where it is on its way up, and
+    // there a fade's length after (before order 116 it waited for the first to end: 0.2 s late here, there at 10.6 s).
     ctx.currentTime = 10.1;
+    const was = valueAt(g, 10.1);
+    expect(was).toBeCloseTo(1 / 3, 9);
     l.fade(0.25);
+    expect(g.events.length).toBe(3);
+    expect(g.events[1][0]).toBe("set");
+    expect(g.events[1][1]).toBeCloseTo(was, 9);
+    expect(g.events[1][2]).toBe(10.1);
     expect(g.events[2][0]).toBe("lin");
     expect(g.events[2][1]).toBe(0.25);
-    expect(g.events[2][2]).toBeCloseTo(10 + 2 * FADE, 9);
+    expect(g.events[2][2]).toBeCloseTo(10.1 + FADE, 9);
+    // Turned again halfway down: from where it is then.
+    ctx.currentTime = 10.25;
+    const half = valueAt(g, 10.25);
+    l.fade(1);
+    expect(g.events.slice(-2).map(([k, v]) => [k, +v.toFixed(9)])).toEqual([["set", +half.toFixed(9)], ["lin", 1]]);
     ctx.currentTime = 12;
     l.end();
-    expect(g.events.slice(3)).toEqual([["set", 0.25, 12], ["lin", 0, 12 + FADE]]);
-    noJump(g);
+    expect(g.events.slice(-2)).toEqual([["set", 1, 12], ["lin", 0, 12 + FADE]]);
   });
 
   test("its notes start on the audio clock and its end stops what still sounds where the fade ends; a floor runs until then", async () => {
@@ -662,5 +673,126 @@ describe("the music bus (order 79, ADR 0062)", () => {
     ctx.currentTime = 10 + FADE;
     bus.layer(1);
     expect(ga.cut).not.toBeNull();
+  });
+});
+
+describe("the mix in the player's hand (order 116, ADR 0097)", () => {
+  test("two volumes where a page asks: the effects' own gain before the low cut, the bus's at the music's; ramps from where they are; none unasked", async () => {
+    lend();
+    const { createSfx, VOLUME_RAMP } = await import("./sfx");
+    // Unasked (the front page, the maze, the viking page before): no volume, and every effect straight to the master.
+    const plain = createSfx({ music: true });
+    expect(plain.volume).toBeUndefined();
+    fire("keydown");
+    const p = FakeCtx.made[0];
+    p.currentTime = 1;
+    plain.play("hurt");
+    expect(p.gains.at(-1)!.to).toEqual([p.gains[0]]);
+    lend();
+    const sfx = createSfx({ music: true, fxCut: 150, volumes: { music: 0.49, effects: 0.25 } });
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    const [cut] = ctx.filters;
+    // The effects' gain: made with the context, at the volume the page had, into the low cut.
+    const fx = ctx.gains[1];
+    expect(fx.gain.value).toBe(0.25);
+    expect(fx.to).toEqual([cut]);
+    ctx.currentTime = 2;
+    sfx.play("hurt");
+    expect(ctx.gains.at(-1)!.to).toEqual([fx]);
+    // The bus at the music's volume when it is made.
+    ctx.currentTime = 3;
+    sfx.bus!.layer(1);
+    const bus = ctx.gains[ctx.gains.findIndex((g) => g === fx) + 3]!;
+    expect(bus.gain.value).toBe(0.49);
+    // Each moved by a short ramp from where it is.
+    ctx.currentTime = 4;
+    sfx.volume!("effects", 1);
+    expect(fx.gain.events.slice(-2)).toEqual([["set", 0.25, 4], ["lin", 1, 4 + VOLUME_RAMP]]);
+    ctx.currentTime = 4 + VOLUME_RAMP / 2;
+    sfx.volume!("effects", 0.5);
+    expect(fx.gain.events.at(-2)![1]).toBeCloseTo(0.625, 9);
+    sfx.volume!("music", 0.09);
+    expect(bus.gain.events.slice(-2).map((e) => e[1])).toEqual([0.49, 0.09]);
+  });
+
+  test("the switch and a pause hold the music down at any volume; it comes back at its volume", async () => {
+    lend();
+    const { createSfx, FADE } = await import("./sfx");
+    const sfx = createSfx({ music: true, volumes: { music: 0.36, effects: 1 } });
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    ctx.currentTime = 1;
+    sfx.bus!.layer(1);
+    const bus = ctx.gains.find((g) => g.gain.value === 0.36)!;
+    ctx.currentTime = 2;
+    sfx.hold!(true);
+    expect(bus.gain.events.at(-1)).toEqual(["lin", 0, 2 + FADE]);
+    // Turned up while held: still held down.
+    ctx.currentTime = 3;
+    sfx.volume!("music", 1);
+    expect(bus.gain.events.at(-1)![1]).toBe(0);
+    ctx.currentTime = 4;
+    sfx.hold!(false);
+    expect(bus.gain.events.at(-1)).toEqual(["lin", 1, 4 + FADE]);
+    sfx.toggleMute();
+    expect(bus.gain.events.at(-1)![1]).toBe(0);
+    sfx.toggleMute();
+    expect(bus.gain.events.at(-1)![1]).toBe(1);
+  });
+
+  test("a quieter effect ducks the music less, and a silent one is not played and ducks nothing", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const sfx = createSfx({ music: true, duck: new Set(), carve: { db: -9, q: 1.4, release: 0.2 }, volumes: { music: 1, effects: 0.5 } });
+    fire("keydown");
+    const ctx = FakeCtx.made[0];
+    ctx.currentTime = 10;
+    sfx.bus!.layer(1);
+    const carve = ctx.filters.find((f) => f.type === "peaking")!;
+    const d = ctx.gains.find((g) => carve.to[0] === g)!.gain;
+    sfx.play("hurt");
+    expect(valueAt(d, 10.05)).toBeCloseTo(10 ** ((0.5 * DUCK.db) / 20), 6);
+    expect(valueAt(carve.gain, 10.05)).toBeCloseTo(-4.5, 6);
+    ctx.currentTime = 20;
+    sfx.volume!("effects", 0);
+    const made = ctx.oscillators.length + ctx.sources.length;
+    sfx.play("hurt");
+    sfx.voice([["t", "sine", 440, 440, 0.1, 0.2]]);
+    expect(ctx.oscillators.length + ctx.sources.length).toBe(made);
+    expect(valueAt(d, 20.05)).toBe(1);
+  });
+
+  test("a kit sound as a page has it: louder by its decibels, with a body of its own; the kit's own unasked", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const peak = (ctx: FakeCtx, from: number) => ctx.gains.slice(from).map((g) => Math.max(...g.gain.events.map((e) => e[1])));
+    const kit = createSfx({});
+    fire("keydown");
+    const a = FakeCtx.made[0];
+    const n0 = a.gains.length;
+    kit.play("door");
+    const own = peak(a, n0);
+    lend();
+    const body: readonly Voice[] = [["t", "sine", 440, 240, 0.25, 0.07]];
+    const page = createSfx({ named: { door: { db: 6, body }, step: { db: -6 } } });
+    fire("keydown");
+    const b = FakeCtx.made[0];
+    const m0 = b.gains.length;
+    const o0 = b.oscillators.length;
+    page.play("door");
+    const louder = peak(b, m0);
+    // The kit's parts, each 6 dB louder, then the body's sine at its own volume as louder.
+    expect(louder.length).toBe(own.length + 1);
+    own.forEach((v, i) => expect(louder[i]).toBeCloseTo(v * 10 ** (6 / 20), 6));
+    expect(louder.at(-1)).toBeCloseTo(0.07 * 10 ** (6 / 20), 6);
+    expect((b.oscillators.at(-1) as unknown as { frequency: Param }).frequency.events[0][1]).toBe(440);
+    expect(b.oscillators.length - o0).toBe(2);
+    // And after it, every other sound as the kit has it.
+    const m1 = b.gains.length;
+    page.play("coin");
+    const c0 = a.gains.length;
+    kit.play("coin");
+    expect(peak(b, m1)).toEqual(peak(a, c0));
   });
 });

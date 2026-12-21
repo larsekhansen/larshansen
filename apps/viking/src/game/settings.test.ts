@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULTS, PROGRESS_KEYS, SETTING_KEYS, keep, langOf, progressKeys, pulsesOn, read, readSettings, reducedOf, startOver } from "./settings";
+import { DEFAULTS, PROGRESS_KEYS, SETTING_KEYS, VOLUME_KEYS, gainOf, movedVolume, shownVolume, keep, keepVolume, langOf, progressKeys, pulsesOn, read, readSettings, readVolume, reducedOf, startOver } from "./settings";
 
 // Order 112 (ADR 0094): each setting kept and read under its own key, an old or broken store read as the defaults (today's game), and
 // starting over clearing the progress and keeping the settings.
@@ -95,6 +95,8 @@ describe("starting over", () => {
     "viking.lang": "en",
     "viking.motion": "full",
     "viking.vibration": "0",
+    "viking.musicVolume": "6",
+    "viking.effectsVolume": "0",
     "something.else": "kept"
   };
 
@@ -103,7 +105,7 @@ describe("starting over", () => {
     const gone = startOver(s);
     expect(gone.sort()).toEqual([...PROGRESS_KEYS, "maze.ghost.1", "maze.ghost.12"].sort());
     expect(s.keys()).toEqual(
-      ["larshansen.muted", "something.else", "viking.feel", "viking.help", "viking.lang", "viking.motion", "viking.music", "viking.muted", "viking.vibration", "viking.walk"].sort()
+      ["larshansen.muted", "something.else", "viking.feel", "viking.help", "viking.lang", "viking.motion", "viking.music", "viking.muted", "viking.vibration", "viking.walk", "viking.musicVolume", "viking.effectsVolume"].sort()
     );
   });
 
@@ -119,7 +121,7 @@ describe("starting over", () => {
   });
 
   test("no setting's key is progress", () => {
-    expect(progressKeys([...Object.values(SETTING_KEYS), "larshansen.muted", "viking.muted", "viking.music", "viking.walk", "viking.feel", "viking.help"])).toEqual([]);
+    expect(progressKeys([...Object.values(SETTING_KEYS), ...Object.values(VOLUME_KEYS), "larshansen.muted", "viking.muted", "viking.music", "viking.walk", "viking.feel", "viking.help"])).toEqual([]);
   });
 });
 
@@ -180,6 +182,89 @@ describe("a stepped page with the defaults", () => {
     } finally {
       Object.assign(globalThis, { location: was.location, matchMedia: was.matchMedia });
       view.reduced = was.reduced;
+    }
+  });
+});
+
+describe("the two volumes (order 116, ADR 0097)", () => {
+  test("ten steps each, 10 with nothing stored; the music's from 1 (its 0 is the choice), the effects' from 0; anything else 10", () => {
+    expect(readVolume("music", from({}))).toBe(10);
+    expect(readVolume("effects", from({}))).toBe(10);
+    expect(readVolume("music", from({ "viking.musicVolume": "3" }))).toBe(3);
+    expect(readVolume("effects", from({ "viking.effectsVolume": "0" }))).toBe(0);
+    for (const bad of ["0", "11", "-1", "2.5", "", "loud", " 4"]) expect(readVolume("music", from({ "viking.musicVolume": bad }))).toBe(10);
+    for (const bad of ["11", "-1", "2.5", "x"]) expect(readVolume("effects", from({ "viking.effectsVolume": bad }))).toBe(10);
+    expect(readVolume("music", () => {
+      throw new Error("refused");
+    })).toBe(10);
+  });
+
+  test("kept, 10 as no key; read back", () => {
+    const s = storage({});
+    const was = globalThis.localStorage;
+    Object.defineProperty(globalThis, "localStorage", { value: s, configurable: true });
+    try {
+      keepVolume("music", 4);
+      keepVolume("effects", 0);
+      expect(s.keys()).toEqual(["viking.effectsVolume", "viking.musicVolume"]);
+      expect([readVolume("music"), readVolume("effects")]).toEqual([4, 0]);
+      keepVolume("music", 10);
+      keepVolume("effects", 10);
+      expect(s.keys()).toEqual([]);
+    } finally {
+      Object.defineProperty(globalThis, "localStorage", { value: was, configurable: true });
+    }
+  });
+
+  test("a step's gain: full at 10 (the game as it was), 12 dB down at 5, nothing at 0, each step a like change", () => {
+    expect(gainOf(10)).toBe(1);
+    expect(20 * Math.log10(gainOf(5))).toBeCloseTo(-12.04, 2);
+    expect(gainOf(0)).toBe(0);
+    for (let i = 1; i < 10; i++) expect(gainOf(i + 1)).toBeGreaterThan(gainOf(i));
+    expect(gainOf(12)).toBe(1);
+  });
+});
+
+describe("the three choices and the volumes agree (order 116, ADR 0097)", () => {
+  test("a row shows 0 (off) where the choice silences its part, else its step", () => {
+    expect([0, 1, 2].map((c) => shownVolume("music", 7, c))).toEqual([7, 0, 0]);
+    expect([0, 1, 2].map((c) => shownVolume("effects", 7, c))).toEqual([7, 7, 0]);
+  });
+
+  test("the music at 0 is effects only, its level kept as 10; moved up from there it is all again; the effects leave the choice", () => {
+    expect(movedVolume("music", 0, 0)).toEqual({ step: 10, choice: 1 });
+    expect(movedVolume("music", 1, 1)).toEqual({ step: 1, choice: 0 });
+    expect(movedVolume("music", 6, 0)).toEqual({ step: 6, choice: 0 });
+    expect(movedVolume("music", 11, 0)).toEqual({ step: 10, choice: 0 });
+    expect(movedVolume("effects", 0, 0)).toEqual({ step: 0, choice: 0 });
+    expect(movedVolume("effects", 4, 1)).toEqual({ step: 4, choice: 1 });
+    // The switch off: nothing changes the choice.
+    expect(movedVolume("music", 0, 2).choice).toBe(2);
+    expect(movedVolume("music", 5, 2).choice).toBe(2);
+  });
+
+  test("the pause card's button and the music's row say the same, whichever moved last", async () => {
+    const h = await import("./score/heard");
+    const was = h.musicOff;
+    const heard: boolean[] = [];
+    const hook = h.musicHook.on;
+    h.musicHook.on = (off) => void heard.push(off);
+    try {
+      h.musicTo(true, false);
+      expect(h.choiceOf(false)).toBe(1);
+      expect(shownVolume("music", 7, h.choiceOf(false))).toBe(0);
+      const up = movedVolume("music", 3, h.choiceOf(false));
+      h.musicTo(up.choice === 1, false);
+      expect(h.choiceOf(false)).toBe(0);
+      expect(shownVolume("music", up.step, h.choiceOf(false))).toBe(3);
+      // The site's switch over both: nothing, and both rows off.
+      expect(h.choiceOf(true)).toBe(2);
+      expect([shownVolume("music", 3, 2), shownVolume("effects", 9, 2)]).toEqual([0, 0]);
+      // The synth's music told each time (feel's file moves it).
+      expect(heard).toEqual([true, false]);
+    } finally {
+      h.musicHook.on = hook;
+      h.musicTo(was, false);
     }
   });
 });

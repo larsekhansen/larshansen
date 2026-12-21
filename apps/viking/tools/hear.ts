@@ -20,6 +20,7 @@
 //                                                 is the line map's theme alone (the runs have no map)
 //   bun tools/hear.ts --score <dir> [--align]     the score (order 79): the theme, line 1's piece, each bed, and line 1's piece over
 //                                                 each bed, as WAVs and measured; `--align` writes where each is loudest into worst.json
+// Since order 116 `volumes=<music>,<effects>` (each 0 to 10) plays any of them at the settings card's two volumes.
 //   bun tools/hear.ts --margins [levels=a,b] [secs=60] [every=1] [json=<file>]
 //                                                 order 93: the coin over every level's music, the bosses' voices and the swan's hiss
 //                                                 over theirs, by loudness and in their own band
@@ -52,6 +53,9 @@ const ARGS = process.argv.slice(2);
 export const PAGE: SynthOpts = ARGS.includes("--front") ? {} : { ...(FEEL.SFX_OPTS ?? {}), vary: ARGS.includes("--vary") && (FEEL.SFX_OPTS?.vary ?? false) };
 // `HEAR_LEVEL=<dB>`: the page's level tried at that many dB over the kit's 0.14 (for choosing one; order 78).
 if (process.env.HEAR_LEVEL && PAGE) PAGE.level = 0.14 * 10 ** (Number(process.env.HEAR_LEVEL) / 20);
+// `volumes=<music>,<effects>` (order 116): the settings card's two volumes, each a step from 0 to 10 (10 the game as it was).
+const VOLS = ARGS.find((a) => a.startsWith("volumes="))?.slice(8).split(",").map(Number);
+if (VOLS && PAGE && "volumes" in PAGE) PAGE.volumes = { music: (VOLS[0] / 10) ** 2, effects: (VOLS[1] / 10) ** 2 };
 const synth = (seed = 1, opts: SynthOpts = PAGE) => kitSynth(seed, opts);
 /** A taken source's fade (the kit's `STEAL`, order 93; a kit before it took none). */
 const STEAL = (KIT as { STEAL?: number }).STEAL ?? 0.01;

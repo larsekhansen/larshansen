@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { heard, type Heard } from "../src/game/score/heard";
 import { CAP } from "../src/game/score/places";
-import { BufferSrc, Ctx, Gain, Osc, PREDELAY, Panner, SR, busChain, compress, curveOf, mode, render, seeded, synth, waveScale, type Node } from "./hear/audio";
+import { BufferSrc, Ctx, Gain, Osc, PREDELAY, Panner, SR, busChain, compress, curveOf, mode, render, seeded, synth, waveScale, type Node, type Synth } from "./hear/audio";
 import { db, loudness, measure } from "./hear/measure";
 import { KIT_IN_REACT } from "./hear/runs";
 import { PAGE, SFX_NAMES, WORST_FILE, catalogue, check, one, type WorstFile } from "./hear";
@@ -338,5 +338,51 @@ describe("the voices (order 107, ADR 0089)", () => {
     const hurt = await laf("hurt");
     for (const n of FEEL.HIS_VOICE as string[]) expect(await laf(n), n).toBeLessThan(hurt - 3);
     for (const n of FEEL.TAKES.sigh as string[]) expect(await laf(n), n).toBeLessThan((await laf("lifeLost")) - 3);
+  });
+});
+
+describe("the mix in the player's hand (order 116, ADR 0097)", () => {
+  const FEEL = require("../src/render/feel.ts");
+  const sound = (id: string) => catalogue().find((s) => s.id === id)!;
+  const over = async (id: string) => 1 - measure((await one(sound(id), 1)).x).bands[0];
+
+  test("the door, the gate and the thud carry a body over 250 Hz, at least the cannon's share (#210)", async () => {
+    const cannon = await over("kit cannon");
+    expect(cannon).toBeGreaterThan(0.25);
+    for (const id of ["kit door", "kit gate", "page thud"]) expect(await over(id), id).toBeGreaterThanOrEqual(cannon - 0.01);
+  });
+
+  test("the step, both landings and a ledge's rattle within 12 dB of their family's middle, as the table reads it (#211)", async () => {
+    const lafs = new Map<string, number>();
+    const fams = new Map<string, number[]>();
+    for (const s of catalogue().filter((c) => (c.family === "he does" || c.family === "world") && c.repeat !== "never")) {
+      const laf = measure((await one(s, 1)).x).lafmax;
+      lafs.set(s.id, laf);
+      fams.set(s.family, [...(fams.get(s.family) ?? []), laf]);
+    }
+    const mid = (f: string) => {
+      const a = [...fams.get(f)!].sort((x, y) => x - y);
+      return a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+    };
+    for (const [id, f] of [["kit step", "he does"], ["kit land", "he does"], ["page land", "he does"], ["page rattle", "world"]] as const)
+      expect(lafs.get(id)! - mid(f), id).toBeGreaterThan(-12);
+  });
+
+  test("at both volumes' tens every sound is the sample it was without them; a volume of five is 12 dB down", async () => {
+    // The page's synth as the tool makes it (its variation off, so a sound is the same sample each time).
+    const { volumes, ...without } = PAGE as typeof FEEL.SFX_OPTS;
+    expect(volumes).toEqual({ music: 1, effects: 1 });
+    for (const make of [(s: Synth) => s.sfx.play("coin"), (s: Synth) => s.sfx.voice(FEEL.VOICES.hurt), (s: Synth) => s.sfx.play("door")]) {
+      const a = await synth(1, PAGE);
+      const b = await synth(1, without);
+      make(a);
+      make(b);
+      expect(render(a.ctx, 0, 0.6)).toEqual(render(b.ctx, 0, 0.6));
+    }
+    const half = await synth(1, { ...PAGE, volumes: { music: 1, effects: 0.25 } });
+    const full = await synth(1, PAGE);
+    half.sfx.voice(FEEL.VOICES.freeze);
+    full.sfx.voice(FEEL.VOICES.freeze);
+    expect(db(measure(render(half.ctx, 0, 0.6)).peak) - db(measure(render(full.ctx, 0, 0.6)).peak)).toBeCloseTo(-12.04, 1);
   });
 });

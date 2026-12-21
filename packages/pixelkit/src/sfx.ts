@@ -115,6 +115,11 @@ export interface Sfx {
   hold?(on: boolean): void;
   /** The music bus, where the page asked for one (`music`, order 79). */
   readonly bus?: Bus;
+  /**
+   * A part's volume (order 116, ADR 0097, where the page asked for `volumes`): the bus's (`music`) or every effect's (`effects`), a gain
+   * from 0 to 1, reached by a short ramp (`VOLUME_RAMP`) from where it is. What the switch or a pause holds down stays down.
+   */
+  volume?(part: "music" | "effects", gain: number): void;
 }
 
 /** The events a browser counts as a person's activation (a lifted finger, a tap's click, a key), and the press that starts them. */
@@ -142,6 +147,8 @@ export const VARY = { tone: 0.03, noise: 0.05 };
 
 /** How long the music bus takes to come up or go down (order 79): a level starting, a card, a pause, the sound switch. No hard cuts. */
 export const FADE = 0.3;
+/** How fast a volume moves (order 116, ADR 0097): a short ramp, so a change is heard at once and never clicks. */
+export const VOLUME_RAMP = 0.05;
 
 /** The bus's own noise, in seconds (order 79): long enough that a bed's floor, looped, has no beat of its own to be heard. */
 const LONG = 4.3;
@@ -243,10 +250,27 @@ export interface SfxOptions {
    * ceiling before it has closed); the makeup is given back as ever, so what is under it is heard as before. The viking page's.
    */
   limit?: number;
+  /**
+   * The two volumes (order 116, ADR 0097): the bus's and the effects', gains from 0 to 1, as the page has them when the synth is made;
+   * `volume` moves them. The effects' is a gain of its own between every effect and the low cut (or the master); the music's is the
+   * bus's own (`hush`). A quieter effect ducks and carves the music less, and a silent one is not played. The viking page's.
+   */
+  volumes?: { music: number; effects: number };
+  /**
+   * A kit sound as a page has it (order 116, ADR 0097): `db` louder (or quieter), and `body`, parts played with it (as a page's voice's
+   * are, at the sound's own variation and rank, and under the same duck). The viking page's door, gate, step and landing; the front page
+   * and the maze keep the kit's.
+   */
+  named?: Partial<Record<SfxName, { db?: number; body?: readonly Voice[] }>>;
 }
 
-/** A gain that only ever moves by ramps (order 79): to a level over some seconds, from where it is, or from where a move it is in ends. */
-function fader(c: AudioContext, g: AudioParam, v: number) {
+/**
+ * A gain that only ever moves by ramps (order 79): to a level over some seconds. Since order 116 (#222, ADR 0097) a move asked while
+ * another is under way starts at once from where the gain is now (on the straight line it is on), rather than after the first ends.
+ */
+export function fader(c: Pick<BaseAudioContext, "currentTime">, g: AudioParam, v: number) {
+  let from = v;
+  let t0 = 0;
   let end = 0;
   let at = v;
   g.value = v;
@@ -254,11 +278,15 @@ function fader(c: AudioContext, g: AudioParam, v: number) {
     get to() {
       return at;
     },
-    /** Moves to `to` over `secs`; returns when it is there, on the audio clock. */
+    /** Moves to `to` over `secs` from where it is now; returns when it is there, on the audio clock. */
     move(to: number, secs: number) {
       const now = c.currentTime;
-      if (now >= end) g.setValueAtTime(at, now);
-      end = Math.max(now, end) + secs;
+      const here = now >= end ? at : from + ((at - from) * (now - t0)) / (end - t0);
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(here, now);
+      from = here;
+      t0 = now;
+      end = now + secs;
       at = to;
       g.linearRampToValueAtTime(to, end);
       return end;
@@ -326,6 +354,17 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   let cut: [number, number][] = [];
   let cutHz = 1000;
   let loudest = { vol: 0, hz: 0 };
+  /**
+   * The volumes (order 116, `volumes`): the music's and the effects' gains; the effects' own gain and its fader, made with the context;
+   * where every effect goes (that gain, else the low cut, else the master); and a kit sound's own factor while it is played (`named`).
+   */
+  let musicVol = opts.volumes?.music ?? 1;
+  let fxVol = opts.volumes?.effects ?? 1;
+  let fxFade: ReturnType<typeof fader> | null = null;
+  let fxIn: AudioNode | null = null;
+  let boost = 1;
+  /** Where the bus's gain should be: down with the switch or a pause, else at the music's volume. */
+  const up = () => (muted || holding ? 0 : musicVol);
 
   /** Suspended, or (an iPhone's own state, after a call or another app's sound) "interrupted": either is woken by a person's event. */
   const asleep = (c: AudioContext) => c.state === "suspended" || (c.state as string) === "interrupted";
@@ -367,6 +406,13 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       // A high-pass's Q is in decibels (the specification's): -3.01 is a Butterworth's 0.707, flat with no bump.
       fx.Q.value = -3.01;
       fx.connect(master);
+    }
+    fxIn = fx ?? master;
+    if (opts.volumes) {
+      const g = ctx.createGain();
+      g.connect(fxIn);
+      fxFade = fader(ctx, g.gain, fxVol);
+      fxIn = g;
     }
     if (lim) {
       const limit = ctx.createDynamicsCompressor();
@@ -515,6 +561,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
 
   function tone(type: OscillatorType, f0: number, f1: number, dur: number, vol: number, delay = 0, vibrato = 0) {
     if (!ctx || !master) return;
+    vol *= boost;
     const t = (onto ? onto.at : ctx.currentTime) + delay;
     const rank = rankHere();
     if (!admit(t, rank, !!onto, vibrato ? 2 : 1)) return;
@@ -538,7 +585,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(onto ? onto.out : fx ?? master);
+    osc.connect(gain).connect(onto ? onto.out : fxIn ?? master);
     osc.start(t);
     // A note of the bus stops where its sound ends (its gain is at -80 dB there), not 20 ms after: else every bar line had the last
     // bar's sources alive under the next bar's, and the cap counted them (order 80). An effect as before.
@@ -552,6 +599,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
 
   function hiss(f0: number, f1: number, dur: number, vol: number, delay = 0) {
     if (!ctx || !master || !noise) return;
+    vol *= boost;
     const t = (onto ? onto.at : ctx.currentTime) + delay;
     const rank = rankHere();
     if (!admit(t, rank, !!onto, 1)) return;
@@ -568,7 +616,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter).connect(gain).connect(onto ? onto.out : fx ?? master);
+    src.connect(filter).connect(gain).connect(onto ? onto.out : fxIn ?? master);
     // A sound that varies takes its noise from a random place in the half second (where it fits); a long one from the long noise's
     // place that moves with the time, as the bus's swells do.
     if (spread.jitter && dur < 0.5) src.start(t, Math.random() * (0.5 - dur));
@@ -636,7 +684,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   function busOf(c: AudioContext, m: GainNode) {
     if (bus) return bus;
     bus = c.createGain();
-    hush = fader(c, bus.gain, muted || holding ? 0 : 1);
+    hush = fader(c, bus.gain, up());
     let out: AudioNode = bus;
     if (opts.carve) {
       carver = c.createBiquadFilter();
@@ -817,7 +865,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
    * at once where the carve is out (as good as: within a tenth of a decibel), and glides there over the duck's attack where it is in.
    * Never less deep than it is; only straight lines from now on, as the duck's.
    */
-  function carveAt(until: number, hz: number) {
+  function carveAt(until: number, hz: number, k = 1) {
     if (!ctx || !carver || !opts.carve || !self.bus?.ducks || hz <= 0) return;
     const { db, release } = opts.carve;
     const now = ctx.currentTime;
@@ -832,7 +880,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     }
     cutHz = to;
     const g = carver.gain;
-    const low = Math.min(db, v);
+    const low = Math.min(db * k, v);
     const down = now + DUCK.attack;
     const from = Math.max(until, down);
     g.cancelScheduledValues(now);
@@ -850,8 +898,9 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
 
   /** Under a sound that ducks the bus: the duck `db` deep (0: none) and the carve round its loudest part's pitch. */
   function under(db: number) {
-    if (db < 0) duck(loudTo, db);
-    carveAt(loudTo, loudest.hz);
+    // The effects' volume (order 116): the music goes under a quieter effect less, as deep in decibels as the effect's gain is of full.
+    if (db < 0) duck(loudTo, db * fxVol);
+    carveAt(loudTo, loudest.hz, fxVol);
   }
 
   /** A click for a phone's speaker (order 78, `bright`): a short, quiet tick of noise to 3 kHz over a low sound's start. */
@@ -860,12 +909,19 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   }
 
   function play(name: SfxName, n = 0) {
-    if (muted || !ctx) return;
+    if (muted || !ctx || !fxVol) return;
     varied(VARIES.has(name));
     loudTo = 0;
     loudest = { vol: 0, hz: 0 };
     rankNow = WORLD.has(name) ? RANK.world : RANK.his;
-    named(name, n);
+    const own = opts.named?.[name];
+    boost = own?.db ? 10 ** (own.db / 20) : 1;
+    try {
+      named(name, n);
+      for (const v of own?.body ?? []) v[0] === "t" ? tone(v[1], v[2], v[3], v[4], v[5], v[6]) : hiss(v[1], v[2], v[3], v[4], v[5]);
+    } finally {
+      boost = 1;
+    }
     spread = still;
     const depth = opts.depth?.get(name);
     if (depth !== undefined || DUCKS.has(name) || LIGHT.has(name)) under(depth ?? (LIGHT.has(name) ? DUCK.light : DUCK.db));
@@ -978,7 +1034,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   const self: Sfx = {
     play,
     voice(parts, vary = false) {
-      if (muted || !ctx) return;
+      if (muted || !ctx || !fxVol) return;
       varied(vary);
       loudTo = 0;
       loudest = { vol: 0, hz: 0 };
@@ -996,7 +1052,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       saveMuted(muted);
       if (!muted) playback();
       // The bus comes down with the switch, and up again with it (order 79): what was scheduled on it is not heard.
-      hush?.move(muted || holding ? 0 : 1, FADE);
+      hush?.move(up(), FADE);
       return muted;
     },
     hold(on) {
@@ -1005,12 +1061,21 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
       const c = ctx;
       clearTimeout(holdTimer);
       // With a bus (order 79) it comes down over `FADE` first, and the context is held after it; it comes up again as the context goes on.
-      hush?.move(on || muted ? 0 : 1, FADE);
+      hush?.move(up(), FADE);
       if (on && c.state === "running") {
         if (hush) holdTimer = setTimeout(() => holding && c.state === "running" && void c.suspend(), FADE * 1000);
         else void c.suspend();
       } else if (!on && asleep(c)) void c.resume();
     },
+    ...(opts.volumes
+      ? {
+          volume(part: "music" | "effects", gain: number) {
+            const v = Math.max(0, Math.min(1, gain));
+            if (part === "music") (musicVol = v), hush?.move(up(), VOLUME_RAMP);
+            else (fxVol = v), fxFade?.move(v, VOLUME_RAMP);
+          }
+        }
+      : {}),
     ...(opts.music
       ? {
           bus: {

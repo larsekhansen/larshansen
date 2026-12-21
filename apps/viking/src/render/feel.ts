@@ -14,7 +14,9 @@ import { R, ctx, target as setTarget, view } from "@larshansen/pixelkit/paint";
 import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLES, SHIMMER, STAND, SWEATER, WHITE } from "@larshansen/pixelkit/palette";
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import { feelOf, type Body } from "@larshansen/pixelkit/physics";
-import { RANK, type Rank, type Sfx, type SfxName, type Voice } from "@larshansen/pixelkit/sfx";
+import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
+import { gainOf, keepVolume, readVolume, type Part } from "../game/settings";
+import { musicHook, musicOff } from "../game/score/heard";
 import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -72,8 +74,10 @@ import { createZone, frameArena, lookUp, settleX } from "../alive/arena";
 import { quality, type PadSides } from "../view";
 import { FIGHT95, arrowFor, createLead, leadOf, threats } from "../alive/lead";
 import type { Input } from "@larshansen/pixelkit/input";
-// The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it.
-export { createSfx } from "@larshansen/pixelkit/sfx";
+// The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it. Since order 116 the
+// synth `main.ts` makes here is kept, so the settings card can set its volumes (`setVolume`).
+let made: Sfx | null = null;
+export const createSfx = (o: SfxOptions) => (made = kitSfx(o));
 // The page's hand (order 72, `game/hand.ts`) and footsteps by his stride (the kit's `strideSteps`), here for the first script's room
 // (ADR 0035): every first scene waits for this file, and without it he plays the classic body with the kit's own intent and footsteps.
 import { handIntent as hand } from "../game/hand";
@@ -203,6 +207,28 @@ const CLICK = (vol: number, delay = 0): Voice => ["n", 3200, 1400, 0.018, vol, d
  * effects, no carve, the kit's depths and coin, the swan's hiss as it was. The voices' ranks and the cap's stealing stay.
  */
 export const MIX92 = typeof location !== "undefined" && ((q) => q.has("debug") && q.get("mix") === "0")(new URLSearchParams(location.search));
+/**
+ * `?debug&mix=115` (order 116, ADR 0097): the sounds as order 115 left them, to hear the two side by side: the door, the gate and the
+ * thud without their body, the step, the landings and the ledge's rattle as quiet as they were. `mix=0` too.
+ */
+export const MIX115 = MIX92 || (typeof location !== "undefined" && ((q) => q.has("debug") && q.get("mix") === "115")(new URLSearchParams(location.search)));
+/** Decibels as a factor. */
+const dB = (d: number) => 10 ** (d / 20);
+/**
+ * A body for a phone's speaker (order 116, #210, ADR 0097): the door, the gate and the thud had 94 to 97 % of their energy under
+ * 250 Hz, where a phone's speaker plays almost nothing. Each gets its own boom's fourth and sixth harmonics, sliding with it (as his
+ * voice's harmonics carry a fundamental the speaker cannot play, ADR 0089), quieter than the boom: about 30 % of its energy over 250 Hz,
+ * as the cannon has, the kit's loudest low sound. Undo: these out (and `named` in `SFX_OPTS`).
+ */
+export const DOOR_BODY: readonly Voice[] = [["t", "sine", 440, 240, 0.25, 0.075], ["t", "sine", 660, 360, 0.2, 0.05]];
+export const GATE_BODY: readonly Voice[] = [["t", "sine", 360, 200, 0.3, 0.05], ["t", "sine", 540, 300, 0.25, 0.03]];
+const THUD_BODY: readonly Voice[] = MIX115 ? [] : [["t", "sine", 440, 180, 0.18, 0.07], ["t", "sine", 660, 270, 0.15, 0.05]];
+/**
+ * Each in its family (order 116, #211, ADR 0097): the step, the landings and a ledge's rattle were 14 to 19 dB under the middle of
+ * their family (`tools/hear.ts --table`), heard by nobody on a phone. Each brought to about 11.5 dB under it: the step and the kit's
+ * landing louder by the kit's `named`, the page's landing and the rattle here. Undo: each 0.
+ */
+export const LOUDER = MIX115 ? { step: 0, land: 0, rattle: 0 } : { step: 6, land: 2.5, rattle: 7.7 };
 
 /**
  * His throat (order 107, ADR 0089): one voice for him in every sound he makes, calm and low, a closed vowel between "ø" and "u", its
@@ -234,8 +260,8 @@ export const VOICES = {
   dud: [["t", "triangle", 1760, 1760, 0.035, 0.14], ["t", "triangle", 1760, 1760, 0.035, 0.1, 0.07]],
   bossHit: [["t", "triangle", 220, 130, 0.14, 0.3], ["n", 600, 150, 0.06, 0.15], ["t", "square", 660, 330, 0.12, 0.06], CLICK(0.12)],
   throw: [["n", 900, 4000, 0.13, 0.12]],
-  land: [["n", 500, 100, 0.07, 0.25], CLICK(0.08)],
-  thud: [["t", "sine", 110, 45, 0.18, 0.35], ["n", 400, 70, 0.12, 0.32], CLICK(0.14)],
+  land: [["n", 500, 100, 0.07, 0.25 * dB(LOUDER.land)], CLICK(0.08 * dB(LOUDER.land))],
+  thud: [["t", "sine", 110, 45, 0.18, 0.35], ["n", 400, 70, 0.12, 0.32], CLICK(0.14), ...THUD_BODY],
   splash: [["n", 2200, 200, 0.28, 0.45]],
   // The ski pole's rush with the snappy body (order 72): the kit's dash (a hiss from 6 kHz down to 1.2 kHz, 0.14 s, made for the
   // classic body's dash of ten steps) in four fifths of the time, as his dash is: eight steps.
@@ -247,7 +273,7 @@ export const VOICES = {
   tick: [["t", "sine", 1319, 1319, 0.04, 0.1], ["t", "sine", 1976, 1976, 0.09, 0.09, 0.04]],
   pole: [["n", 3000, 9000, 0.14, 0.1], ["t", "triangle", 1047, 2093, 0.16, 0.14, 0.08]],
   feather: [["t", "sine", 2093, 2093, 0.08, 0.08], ["t", "sine", 2637, 2637, 0.08, 0.08, 0.08], ["t", "sine", 3136, 3136, 0.2, 0.08, 0.16]],
-  rattle: [["n", 600, 500, 0.03, 0.1], ["n", 600, 500, 0.03, 0.1, 0.07], ["n", 600, 500, 0.03, 0.1, 0.14]],
+  rattle: [0, 0.07, 0.14].map((d): Voice => ["n", 600, 500, 0.03, 0.1 * dB(LOUDER.rattle), d]),
   crumble: [["n", 1400, 150, 0.2, 0.2], ["t", "triangle", 180, 90, 0.12, 0.12]],
   glug: [["t", "sine", 240, 120, 0.1, 0.22], ["t", "sine", 200, 100, 0.12, 0.18, 0.1], ["t", "sine", 960, 480, 0.1, 0.04], ["t", "sine", 800, 400, 0.12, 0.035, 0.1]],
   arrive: [["n", 900, 200, 0.1, 0.16], ["t", "sine", 140, 90, 0.12, 0.2], CLICK(0.08)],
@@ -414,6 +440,28 @@ export const MIX_LIMIT = -6.5;
  * `rank` out (every voice his own); order 93's mix: `28` back to `24` and `fxCut`, `carve`, `depth`, `coin`,
  * `limit` each out.
  */
+/**
+ * The volumes in effect (order 116, ADR 0097), in steps of ten: as kept (`game/settings.ts`), or for the visit
+ * `?debug&volumes=<music>,<effects>` (each 0 to 10).
+ */
+const steps = ((): Record<Part, number> => {
+  const q = typeof location === "undefined" ? null : new URLSearchParams(location.search);
+  const asked = q?.has("debug") ? (q.get("volumes") ?? "").split(",").map((v) => (/^\d+$/.test(v) ? Math.min(10, Number(v)) : NaN)) : [];
+  return { music: asked[0] >= 0 ? asked[0] : readVolume("music"), effects: asked[1] >= 0 ? asked[1] : readVolume("effects") };
+})();
+/** A part's volume in effect, in steps of ten (the settings card's rows). */
+export const volumeNow = (part: Part) => steps[part];
+/**
+ * A part's volume set (order 116): kept, and the synth's moved there by a short ramp; the music's only where it plays (with the choice
+ * "effects only" the synth's music is at nothing, and comes up to its volume when the music is on again: `musicHook`).
+ */
+export function setVolume(part: Part, step: number) {
+  steps[part] = step;
+  keepVolume(part, step);
+  if (part === "effects" || !musicOff) made?.volume?.(part, gainOf(step));
+}
+musicHook.on = (off) => made?.volume?.("music", off ? 0 : gainOf(steps.music));
+
 export const SFX_OPTS = {
   level: 0.14 * 10 ** ((MIX92 ? 24 : 28) / 20),
   bright: true,
@@ -421,8 +469,10 @@ export const SFX_OPTS = {
   music: true,
   duck: new Set(DUCKED.map((n) => VOICES[n])),
   rank: new Map<readonly Voice[], Rank>([...[...WORLDLY, ...HIS_VOICE].map((n) => [VOICES[n] as readonly Voice[], RANK.world] as const), ...UNDER.map((n) => [VOICES[n] as readonly Voice[], RANK.music] as const)]),
-  ...(MIX92 ? {} : { fxCut: MIX_CUT, carve: MIX_CARVE, depth: DUCK_DEPTH, coin: MIX_COIN, limit: MIX_LIMIT })
-};
+  ...(MIX92 ? {} : { fxCut: MIX_CUT, carve: MIX_CARVE, depth: DUCK_DEPTH, coin: MIX_COIN, limit: MIX_LIMIT }),
+  volumes: { music: gainOf(steps.music), effects: gainOf(steps.effects) },
+  ...(MIX115 ? {} : { named: { door: { body: DOOR_BODY }, gate: { body: GATE_BODY }, step: { db: LOUDER.step }, land: { db: LOUDER.land } } })
+} satisfies SfxOptions;
 
 /**
  * The page's events and the sound each one makes: its own voice here, or the kit's named sound (the page
