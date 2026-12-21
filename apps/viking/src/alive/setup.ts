@@ -1,8 +1,9 @@
 // The settings card's ways in (order 112, ADR 0094), in feel's file, which every first scene waits for: a button on the pause card after
 // the sound (`#finish-set`, on that card alone) and one on the line map (`#setup`, in the place the thumb's control had, which moved into
-// the card), a pad's Start on the line map, and the card opened again after a language was chosen (the page loads again in it). While
-// the card is up on the map he stands (`held`: the hand gives no intent); in a level the pause already holds the game. The card itself
-// is fetched the first time it is asked for (`render/settings.ts`, a chunk of its own). The motion chosen is put on as this file comes.
+// the card), a pad's Start on the line map (`alive/padpause.ts`, order 113) and Escape and P there, and the card opened again after a
+// language was chosen (the page loads again in it). While the card is up on the map he stands (`held`: the hand gives no intent); in a
+// level the pause already holds the game. The card itself is fetched the first time it is asked for (`render/settings.ts`, a chunk of
+// its own). The motion chosen is put on as this file comes.
 import { langNow, putMotion } from "../game/settings";
 
 export const SETUP_WORDS = { en: { open: "Settings" }, nb: { open: "Innstillinger" } };
@@ -29,6 +30,13 @@ const finishUp = () => {
   return !!f && !f.hidden;
 };
 
+/**
+ * Whether a key opens the settings card as the map's pause (order 113): Escape or P, pressed (not held, not with a modifier), on the map
+ * with no card up (`free`), and not on a focused button or link (`typing`), as a level's pause asks (the kit's `plainKey`).
+ */
+export const mapPauseKey = (e: Pick<KeyboardEvent, "code" | "repeat" | "metaKey" | "ctrlKey" | "altKey">, free: boolean, typing: boolean) =>
+  (e.code === "Escape" || e.code === "KeyP") && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && free && !typing;
+
 /** The buttons put on the page, once, as feel's file comes (`pulses`: whether a device can pulse, `alive/pulse.ts`). */
 export function wireSettings(pulses: (touch: boolean) => boolean) {
   putMotion();
@@ -46,6 +54,14 @@ export function wireSettings(pulses: (touch: boolean) => boolean) {
       void openCard(map);
     });
   }
+  // The map's pause (order 113, ADR 0095, #200): Escape and P open the card there, as a pad's Start does (`alive/padpause.ts`) and the
+  // map's Settings does for a finger; on the map nothing runs a clock, so there is nothing else to hold. Not over another card, not with a
+  // button or a link focused (as a level's pause, the kit's `plainKey`), not while the way in's story takes the keys (it stops them).
+  if (typeof window !== "undefined")
+    window.addEventListener("keydown", (e) => {
+      const typing = e.target instanceof Element && !!e.target.closest("a, button, input, textarea, select");
+      if (mapPauseKey(e, document.body.classList.contains("on-map") && !finishUp() && !held.on, typing)) (e.preventDefault(), void openCard(map));
+    });
   const sound = document.getElementById("finish-sound");
   if (sound && !document.getElementById("finish-set")) {
     const b = document.createElement("button");
@@ -77,12 +93,3 @@ export function wireSettings(pulses: (touch: boolean) => boolean) {
   }
 }
 
-/** A pad's Start on the line map opens the card (feel's `step`, every step; a page with no pad asks nothing more). */
-const start = { was: true };
-export function padStart() {
-  const g = globalThis.navigator?.getGamepads?.().find((x) => x?.connected);
-  if (!g) return void (start.was = true);
-  const now = !!g.buttons[9]?.pressed;
-  if (now && !start.was && !held.on && document.body.classList.contains("on-map") && !finishUp()) void openCard(document.getElementById("setup"));
-  start.was = now;
-}

@@ -85,7 +85,7 @@ describe("the card after a rune", () => {
 // Order 106 (ADR 0088, #376, #377): a Game over that starts the level again (help off, away from a boss) offers help beside trying
 // again: a button of the card's own kind, between "Try again" and "To the map", that turns help on and goes on from the flag. Where he
 // goes on anyway (in a boss's fight, ADR 0017; with help on) there is no offer. Keys reach it as the other buttons (Tab, Enter, Space; it is
-// a button in the card's row), and a gamepad's cross and A since order 106 (`cardPad` in `render/feel.ts`).
+// a button in the card's row), and a gamepad's cross and A since order 106 (`cardPad` in `render/feel.ts`; since order 113 `drive` in `alive/padpause.ts`).
 describe("a Game over offers help (order 106)", () => {
   /** Langkaia over with its first flag reached (the rules' own Game over is `rules.test.ts`'s: here what the card makes of it). */
   const over = (help: boolean) => {

@@ -1,0 +1,260 @@
+// A pad's hand over the pause (order 113, ADR 0095; #403 item 1, #200). Silksong pauses on Start everywhere and its pause menu is driven
+// by the pad alone; until this order a pad could rumble here but not stop the game it played. Now:
+// - in a level, a boss's arena and the encore, Start (button 9) pauses as Escape, P and the bar's button do: the page's own `pause`,
+//   handed to feel's `back` as each level opens, so the clock, every rule and the sound stop as they do for Escape;
+// - on the line map Start opens the settings card, which is the map's pause (Escape and P open it there too, `alive/setup.ts`);
+// - on the pause card the cross or the stick moves the focus among the buttons shown, A presses the one chosen, B or Start resume (in
+//   "How it ran" B is its Back); on the settings card over it B is Back and Start goes on (`render/settings.ts`); on every other card of
+//   the game's (a Game over, a level's end, a level's file that did not come) the cross or the stick and A, as order 106's `cardPad` did.
+// The card's line names the pad's buttons when the pad paused or was the last thing played with (order 97's rule for the help line).
+// Read while the game steps (feel's `step` and `wait`), and by an animation frame of its own while the pause holds the steps, and only
+// while a pad is there: a page with none asks nothing more than whether one is. Whatever a pad held as the pause came or went is let go
+// (order 87's rule for a pulled pad): it must be let go and pressed again to count, so the press that resumes is never a press in the
+// game, and a Start pressed in the step of a jump comes after that step's rules, so the jump is kept.
+import { CARD_GRACE } from "../game/card";
+import { langNow } from "../game/settings";
+import { OVER_WORDS } from "../render/finish";
+import type { Play } from "../game/play";
+import type { Device } from "./gifts";
+import { held, openCard } from "./setup";
+
+/** The pause card's line for a pad, as the keys' ("Esc or P to resume, R to start again."). */
+export const PAD_PAUSE_WORDS = {
+  nb: { line: "Start eller B fortsetter, korset og A velger." },
+  en: { line: "Start or B to resume, the cross and A to choose." }
+};
+
+/** A pad as the page reads it (`navigator.getGamepads()`), the standard layout. */
+export interface PadLike {
+  readonly connected: boolean;
+  readonly axes: readonly number[];
+  readonly buttons: readonly ({ readonly pressed: boolean } | null | undefined)[];
+}
+
+/** What a pad holds: the cross (or the stick past half way), A (0), B (1) and Start (9). */
+export interface Hand {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+  a: boolean;
+  b: boolean;
+  start: boolean;
+}
+const PARTS = ["up", "down", "left", "right", "a", "b", "start"] as const;
+
+export function handOf(g: PadLike): Hand {
+  const x = g.axes[0] ?? 0;
+  const y = g.axes[1] ?? 0;
+  const on = (i: number) => !!g.buttons[i]?.pressed;
+  return { up: y < -0.5 || on(12), down: y > 0.5 || on(13), left: x < -0.5 || on(14), right: x > 0.5 || on(15), a: on(0), b: on(1), start: on(9) };
+}
+
+/** The first pad connected, or none (a page or a test without one asks nothing more). */
+export const padNow = (): PadLike | null => globalThis.navigator?.getGamepads?.().find((g) => g?.connected) ?? null;
+
+/**
+ * Presses from what a pad holds: each part newly down since the last read. `hold()`: whatever is down at the next read counts as held,
+ * so it must be let go and pressed again (as a card comes, the pause goes, or another reader had the pad).
+ */
+export function createEdges() {
+  let was: Hand | null = null;
+  return {
+    read(now: Hand): Hand {
+      const e = {} as Hand;
+      for (const k of PARTS) e[k] = now[k] && !!was && !was[k];
+      was = now;
+      return e;
+    },
+    hold() {
+      was = null;
+    }
+  };
+}
+
+/** A card's button as this file uses it. */
+export interface ButtonLike {
+  hidden: boolean;
+  focus(o?: FocusOptions): void;
+  click(): void;
+  getClientRects?(): { length: number };
+}
+/** The game's card (`#finish`) as this file uses it. */
+export interface CardLike {
+  hidden: boolean;
+  classList: { contains(c: string): boolean };
+  querySelectorAll(selector: string): ArrayLike<ButtonLike>;
+}
+
+/**
+ * The buttons a pad moves among on a card, in order: those shown (a button the stylesheet hides, as Settings and "How it ran" on every
+ * card but the pause's, has no box), or "How it ran"'s own while its text is up.
+ */
+export const shownButtons = (card: CardLike): ButtonLike[] =>
+  Array.from(card.querySelectorAll(card.classList.contains("ran") ? "#ran .actions button" : ".actions button")).filter((b) => !b.hidden && (b.getClientRects?.().length ?? 1) > 0);
+
+/**
+ * One read of a pad on a card: the cross or the stick moves the focus (up or left back, down or right on, as the arrows on the settings
+ * card; it stops at the ends), A presses the button with the focus (the first if none has it), B backs out (`back`, if the card has a way).
+ */
+export function drive(e: Hand, buttons: ButtonLike[], active: unknown, back?: () => void) {
+  if (!buttons.length) return;
+  const at = buttons.indexOf(active as ButtonLike);
+  const by = (e.down || e.right ? 1 : 0) - (e.up || e.left ? 1 : 0);
+  if (by) buttons[Math.max(0, Math.min(buttons.length - 1, at < 0 ? 0 : at + by))].focus({ preventScroll: true });
+  else if (e.a) (buttons[at] ?? buttons[0]).click();
+  else if (e.b) back?.();
+}
+
+/**
+ * One read of a pad on the settings card (`render/settings.ts`, order 112): the cross or the stick moves (up or left back, down or right
+ * on), A presses, B goes back a step (from a row's choices to the rows, from the rows out), Start goes on (order 113: the card closed
+ * from any panel, and over the pause card the game resumed, as one press of Start paused it).
+ */
+export function onSettings(e: Hand, card: { move(by: number): void; press(): void; back(): void; goOn(): void }) {
+  const by = (e.down || e.right ? 1 : 0) - (e.up || e.left ? 1 : 0);
+  if (by) card.move(by);
+  if (e.a) card.press();
+  if (e.start) card.goOn();
+  else if (e.b) card.back();
+}
+
+/** What the page gives: the pad, the card, the focus, the settings card, a frame. The DOM's in `wirePadPause`; the tests' their own. */
+export interface PadPage {
+  pad(): PadLike | null;
+  card(): CardLike | null;
+  active(): unknown;
+  /** The settings card is up (it reads the pad itself, `render/settings.ts`). */
+  setting(): boolean;
+  /** The map's pause: the settings card opened. */
+  settings(): void;
+  /** The pause card's line set. */
+  line(text: string): void;
+  /** The next animation frame. */
+  frame(f: () => void): void;
+  lang(): "nb" | "en";
+  /** What the pad holds read into the page's input and let go of (feel's `letGo`), so it must be pressed again to count. */
+  letGo(): void;
+}
+
+export function createPadPause(page: PadPage) {
+  /** Start as the game steps (a level, the map); the cards' presses (any card, the pause's too). */
+  const play = createEdges();
+  const card = createEdges();
+  /** A card other than the pause's: steps it has been up, as `cardPad` counted (`CARD_GRACE`); -1 none. */
+  let since = -1;
+  let polling = false;
+  let byPad = false;
+  const self = {
+    /** The page's pause, handed to feel's `back` as a level opens; true if one began. */
+    pause: null as ((look?: boolean) => boolean) | null,
+    /** The last thing he played with, as feel's `react` hears it. */
+    device: undefined as Device | undefined,
+    /** Whether help is on in the level paused: its words after the pad's on the line. */
+    help: false,
+    /** The pause card is up. */
+    up() {
+      const c = page.card();
+      return !!c && !c.hidden && c.classList.contains("paused");
+    },
+    /**
+     * A step the game takes (feel's `step` and `wait`), after its rules: Start in a level pauses (the page's `pause`, which may refuse,
+     * as for Escape: a level's end, a door, his arrival); on the map it opens the settings card. Not while the way in's story is up (its
+     * own Start goes on), nor the settings card, nor any card. The other cards, driven.
+     */
+    step(p: Play, story: boolean) {
+      self.help = !!p.help;
+      const g = page.pad();
+      if (!g) return void ((since = -1), card.hold());
+      const now = handOf(g);
+      const c = page.card();
+      const other = !!c && !c.hidden && !c.classList.contains("paused");
+      // Another card (not the pause's): after it has been up as long as a key waits, the cross or the stick and A (`cardPad`, order 106).
+      if (other) {
+        since = since < 0 ? (card.hold(), 0) : since + 1;
+        const e = card.read(now);
+        if (since >= CARD_GRACE) drive(e, shownButtons(c), page.active());
+      } else since = -1;
+      if (story || page.setting() || other) return void play.hold();
+      if (!play.read(now).start) return;
+      if (p.def.id === "kart") return page.settings();
+      byPad = true;
+      if (!self.pause?.()) byPad = false;
+    },
+    /** The pause card came (by any hand): what the pad holds is held; its line names the pad's buttons where the pad is the hand. */
+    came() {
+      card.hold();
+      if (byPad || self.device === "pad") page.line(PAD_PAUSE_WORDS[page.lang()].line + (self.help ? " " + OVER_WORDS[page.lang()].on : ""));
+      byPad = false;
+      self.poll();
+    },
+    /** The pause card went (resumed, Start again, To the map): nothing held carries into the game; Start must be let go first. */
+    went() {
+      play.hold();
+      card.hold();
+      page.letGo();
+    },
+    /** A frame while the pause card is up and a pad is there: Start or B resume, the cross or the stick and A on its buttons. */
+    poll() {
+      if (polling) return;
+      const g = self.up() ? page.pad() : null;
+      if (!g) return;
+      polling = true;
+      page.frame(() => ((polling = false), self.read()));
+    },
+    /** One read on the pause card (`poll`'s frame; the tests call it). */
+    read() {
+      const c = page.card();
+      const g = page.pad();
+      if (!c || !g || !self.up()) return;
+      if (page.setting()) card.hold();
+      else {
+        const e = card.read(handOf(g));
+        const ran = c.classList.contains("ran");
+        const buttons = shownButtons(c);
+        const resume = () => (c.querySelectorAll("#finish-on")[0] as ButtonLike | undefined)?.click();
+        if (e.start) resume();
+        else drive(e, buttons, page.active(), ran ? () => buttons[buttons.length - 1]?.click() : resume);
+      }
+      self.poll();
+    }
+  };
+  return self;
+}
+
+export type PadPause = ReturnType<typeof createPadPause>;
+
+/**
+ * The page's side, once, as feel's file comes: the card watched (its `paused` coming and going, by any hand), a pad's arrival while it is
+ * up, and `?debug&paused&padfocus=N` (the card as a pad player sees it: the line naming the pad's buttons, the focus on its button `N`).
+ */
+export function wirePadPause(letGo: () => void): PadPause | null {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function" || typeof MutationObserver !== "function") return null;
+  const finish = document.getElementById("finish");
+  const q = new URLSearchParams(location.search);
+  const focus = q.has("debug") ? q.get("padfocus") : null;
+  const pads = createPadPause({
+    pad: padNow,
+    card: () => finish as unknown as CardLike | null,
+    active: () => document.activeElement,
+    setting: () => held.on,
+    settings: () => void openCard(document.getElementById("setup")),
+    line: (text) => void (document.getElementById("finish-line")!.textContent = text),
+    frame: (f) => void requestAnimationFrame(f),
+    lang: langNow,
+    letGo
+  });
+  if (!finish) return pads;
+  let was = false;
+  new MutationObserver(() => {
+    const up = pads.up();
+    if (up === was) return;
+    was = up;
+    if (!up) return pads.went();
+    if (focus !== null) pads.device = "pad";
+    pads.came();
+    if (focus !== null) shownButtons(finish as unknown as CardLike)[Number(focus) || 0]?.focus({ preventScroll: true });
+  }).observe(finish, { attributes: true, attributeFilter: ["hidden", "class"] });
+  addEventListener("gamepadconnected", () => pads.poll());
+  return pads;
+}
