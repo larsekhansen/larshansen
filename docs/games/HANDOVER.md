@@ -3142,6 +3142,44 @@ Order 111 (`orders/111-where-you-were.md`; ADR 0093, amending 0012; the aspect m
 - **`?debug&hearts=`** moved from `openScene` into `alive/back.ts`'s `open` (the first script's room): it still applies to every scene
   opened, before a pretended run reads the hearts.
 
+## Order 112: felt in the hand, and a place for settings
+
+Order 112 (`orders/112-settings.md`; ADR 0094, amending 0012, 0076 and 0067; the aspect map's G20, G95, G98 and G82, issue #401).
+
+- **Where the settings are stored.** `localStorage`, a key each, beside the progress, read forgivingly by `readSettings` in
+  `apps/viking/src/game/settings.ts` (feel's chunk): `viking.lang` (`nb`, `en`), `viking.motion` (`less`, `full`), `viking.vibration`
+  (`1`, `0`); no key is the default (the device's language, the system's motion, the pulses on unless the motion is less), and `keep`
+  removes the key when a choice is the default again. Storage refused: a choice lasts the visit (`mem`). The sound (`larshansen.muted`,
+  `viking.music`), the thumb (`viking.walk`), the body (`viking.feel`) and help (`viking.help`) keep their own keys as before.
+- **Where each is read.** The language once, in `main.ts` before anything is worded (`chose`, then `browserLang()` only as the fallback);
+  every lazy file asks `langNow()` (`alive/back.ts`, `debug.ts`, `listen.ts`), never `browserLang()` (held by `game/settings.test.ts`).
+  The motion by `putMotion()` as feel's file comes (`wireSettings` in `alive/setup.ts`, from `createFeel`): `view.reduced` as chosen,
+  and a listener after the kit's that sets the choice again when the system's changes; not on a `?debug` page unless it asks
+  (`&motionset=`). The pulses' switch at each pulse (`pulsesOn`).
+- **How a pulse is asked for.** `react` in `render/feel.ts` calls `pulses.feel(pulseOf(ev, deep), device, t)` once a step, after the
+  landing (`deep`: he fell more than three tiles this step). `pulseOf` (`alive/pulse.ts`) picks the step's largest blow; `PULSES` holds
+  each one's rank, pad length and motors and phone length. `createPulse` decides where it goes: the page's last device (`device`, light's
+  file's), a touch seen for a phone, no card up, the switch on, not `?debug` unless `&pad` or `&vibrate` (then logged in `pulseLog`,
+  `window.__game.pulses`, and nothing sent). A new blow: a kind in `PulseKind` and `PULSES` (ranked beside its shake, shorter than it),
+  a line in `pulseOf`, a case in `alive/pulse.test.ts`.
+- **The card.** `render/settings.ts`, a chunk of its own (`settings` in `vite.config.ts`), fetched by `openCard` in `alive/setup.ts`.
+  `alive/setup.ts` also puts the ways in: `#finish-set` after the pause card's sound (made there, shown on the pause card alone by
+  `styles.css`), `#setup` on the map (in `index.html`, shown and worded here; placed by `.setup`, where `.walk` stood), a pad's Start on
+  the map (`padStart`, from feel's `step`), and the card opened again after a language was chosen (`sessionStorage["viking.settingsAgain"]`).
+  While it is up `held.on` makes feel's `handIntent` clear the input, so nothing moves him on the map. It is a `<dialog>` in `<body>`
+  (not the stage: the stage's click walks him), `showModal()`ed; its panels are `main`, `lang` and `over`; keys, a pad (its own frame loop
+  while open) and Escape (`cancel`) are its own and stop there. It closes with the pause card under it (a `MutationObserver` on
+  `#finish`, as "How it ran" does).
+- **How a new setting is added.** A key and a reading in `game/settings.ts` (`SETTING_KEYS`, `Settings`, `readSettings`, `keep`; its
+  default today's game), a row in `render/settings.ts` (a button in `rows`, its words in `SETTINGS_WORDS` in both languages, its label in
+  `label()`, its click calling `keep` and putting it on), where it is read (at load in feel's file, or where it is used), and tests in
+  `game/settings.test.ts` (kept and read, broken read as the default). If it changes the rules, it belongs on the line map, not here.
+- **Starting over.** `startOver()` clears `PROGRESS_KEYS` and `PROGRESS_PREFIXES` (`maze.ghost.`); the card then clears them again on
+  `pagehide` and `visibilitychange` (the kept run is written as the page goes) and opens `location.pathname`. A new key that is
+  progress goes in `PROGRESS_KEYS` (and `game/settings.test.ts`'s store); a setting does not.
+- **The first script.** The language's read only (4 to 11 bytes gzipped as the chunks' names change: 58,455 to 58,462 by the app's
+  build against 58,451; the limit 58,500). `?debug&reduced` stays in it (moving it to feel's file cost 14 bytes more, not less).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

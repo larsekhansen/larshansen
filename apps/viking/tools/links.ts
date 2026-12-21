@@ -43,7 +43,7 @@ export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterda
  * `alive/parts.ts`, `hurt` at 0, his whole body hurt, and `box`, his boxes and the enemies' drawn, `debug.ts`, order 99; `help`, help
  * on for one page, `main.ts`, order 106; `beat`, a beat of the way in, `render/wayin.ts`, order 108; `back`, a kept run pretended at a
  * flag or the last bench, with `time` on its clock, `hits` on its boss, and `go`, as after Resume, `alive/back.ts`, order 111). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go"];
+export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "motionset", "paused"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -129,6 +129,13 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
     if (!p.has("told") && !p.has("untold") && level === "kart") faults.push("the map without told or untold: the opening card may cover it");
     if (level === "kart" && !u.hash && p.get("from") !== "maze") faults.push("the map without #kart: a browser with no progress opens the first level");
     for (const s of ["card", "natural", "reduced", "untold"]) if (p.has(s)) states.push(s);
+    // The settings card (order 112): open (`settings`), and the motion chosen over the system's (`motionset=less|full`).
+    if (p.has("settings")) states.push("settings");
+    if (p.has("paused")) states.push("card");
+    if (p.has("motionset")) {
+      if (!["less", "full"].includes(p.get("motionset")!)) faults.push(`no motion "${p.get("motionset")}" for motionset=`);
+      states.push(p.get("motionset") === "less" ? "reduced" : "full");
+    }
     if (p.has("say")) states.push(`say:${p.get("say")}`);
     if (p.has("music")) states.push(`music:${p.get("music")}`);
     if (p.has("hearts")) states.push(`hearts:${p.get("hearts")}`);
@@ -207,6 +214,8 @@ export function judge(want: Expect, got: any): string[] {
     const [k, v] = [s.split(":")[0], s.slice(s.indexOf(":") + 1)];
     if (k === "card" && !got.finish) bad.push("no card");
     if (k === "reduced" && !got.reduced) bad.push("motion not reduced");
+    if (k === "full" && got.reduced) bad.push("motion reduced, not full");
+    if (k === "settings" && !got.cards.includes("settings")) bad.push(`no settings card (cards: ${got.cards.join(", ") || "none"})`);
     if (k === "say" && got.said !== v) bad.push(`said ${got.said}, not ${v}`);
     if (k === "music" && got.music !== v) bad.push(`music ${got.music}, not ${v}`);
     if (k === "hearts" && got.hearts !== Number(v)) bad.push(`${got.hearts} hearts, not ${v}`);

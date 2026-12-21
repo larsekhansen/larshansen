@@ -1,4 +1,5 @@
-import { browserLang, type Lang } from "@larshansen/pixelkit/i18n";
+import type { Lang } from "@larshansen/pixelkit/i18n";
+import { langNow } from "./game/settings";
 import type { Layer } from "@larshansen/pixelkit/sfx";
 import { BEDS, type BedKind } from "./game/score/beds";
 import { FIGHTS, type FightKind } from "./game/score/fights";
@@ -197,7 +198,7 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
 }
 
 /** Puts the listening page over the game. */
-export function listen(lang: Lang = browserLang()) {
+export function listen(lang: Lang = langNow()) {
   const words = WORDS[lang];
   const panel = document.createElement("section");
   panel.setAttribute("aria-label", words.title);

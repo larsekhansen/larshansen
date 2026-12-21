@@ -1323,29 +1323,31 @@ body.touch.playing .stage {
   }
 }
 
-/* Which thumb walks (order 97, ADR 0079, #295): the same control, under the body's, 8 px clear of it. On a phone on its side (order 98,
-   #343) beside it instead, to its left in its row, 8 px clear of it (the pad's file gives the body's control's width, `--feel-w`): under
-   it the stations' boards came up to it as the camera lifts the picture over the pad (`levels/kart.test.ts`). */
-.walk {
+/* The settings card (order 112, ADR 0094) where the thumb's control stood (order 97, ADR 0079, #295; it moved into the card): the same
+   control, under the body's, 8 px clear of it, on every screen. On a phone on its side (order 98, #343) beside it instead, to its left in
+   its row, 8 px clear of it (the pad's file gives the body's control's width, `--feel-w`): under it the stations' boards came up to it as
+   the camera lifts the picture over the pad (`levels/kart.test.ts`). The thumb's own control is never shown: the card's row presses it. */
+.setup {
   margin-top: 52px;
 }
 
+#walk {
+  display: none;
+}
+
 @media (orientation: landscape) {
-  body.touch .walk {
+  body.touch .setup {
     margin-top: 0;
     right: calc(12px + var(--safe-right, env(safe-area-inset-right)) + var(--feel-w, 0px) + 8px);
   }
 }
 
-/* Help (order 106, ADR 0088, #376): the same control again, under the body's on a screen without the pad, under the walk's with it. On a
+/* Help (order 106, ADR 0088, #376): the same control again, under the settings' (order 112; under the body's on a screen without the pad
+   until then, under the walk's with it). On a
    phone on its side, where the place's name stands to the left of the other two and the boards come up under them, at the left in their
    row, 120 px in: at the line's start the camera lifts the picture over the pad and Hjem's board rises into the corner, never past
    about 110 px across (`levels/kart.test.ts` holds it clear of every board along the line, and the place's name is right of it). */
 .assist {
-  margin-top: 52px;
-}
-
-body.touch .assist {
   margin-top: 104px;
 }
 
@@ -1625,6 +1627,7 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
    a hard shadow under them; the words in the cream. */
 #finish,
    #loading,
+   #settings,
    .noscript {
   border: 1px solid var(--board-dark);
   border-radius: 0;
@@ -1638,7 +1641,8 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
 }
 
 /* One set of buttons: a plate each, square, lit from the top left; the main one in the cream, the ink on it. */
-#finish .actions button {
+#finish .actions button,
+#settings .actions button {
   border: 1px solid var(--board-dark);
   border-radius: 0;
   background: var(--plate);
@@ -1646,14 +1650,17 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   color: var(--cream);
 }
 
-#finish .actions .primary {
+#finish .actions .primary,
+#settings .actions .primary {
   background: var(--cream);
   box-shadow: inset 1px 1px 0 #ffffff, inset -2px -2px 0 #d8cbb0;
   color: var(--ink);
 }
 
 #finish .actions button:hover,
-#finish .actions button:focus-visible {
+#finish .actions button:focus-visible,
+#settings .actions button:hover,
+#settings .actions button:focus-visible {
   border-color: var(--cream);
   outline-color: #ffd36b;
 }
@@ -1685,6 +1692,7 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
 /* The keyboard's ring on the board: the kit's dark blue is lost on it; a light gold reads (11.4 to 1 on the board, 9.4 on a plate). */
 .bar :focus-visible,
 #finish :focus-visible,
+#settings :focus-visible,
 #loading:focus-visible,
 .feel:focus-visible {
   outline-color: #ffd36b;
@@ -1709,8 +1717,8 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   display: none;
 }
 
-/* Which thumb walks (order 98): on the pause's card too, after the sound, on that card alone (the pad's file shows it on a touch screen). */
-#finish:not(.paused) #finish-walk {
+/* The settings card's button (order 112): on the pause's card after the sound, on that card alone (where the thumb's stood since order 98). */
+#finish:not(.paused) #finish-set {
   display: none;
 }
 
@@ -1936,4 +1944,79 @@ body .apps.plain svg.lt {
 /* The map's own buttons (Feel, Walk, Help) wait under it. */
 body:has(.wayin.story) .feel {
   visibility: hidden;
+}
+
+/*
+ * The settings card (order 112, ADR 0094, `render/settings.ts`): a modal dialog in the game's own hand, the pause card's board and
+ * plates, placed 10 px under the bar (higher than the other cards' 22 %, so its rows fit a phone on its side) and scrolling when a
+ * short screen cannot hold it. Its rows a column as wide as the card upright; on its side and on a desktop three to a row. The pause
+ * card under it is out of sight while it is up; the world behind is dimmed. Undo: this block out (and the card's file).
+ */
+#settings {
+  position: absolute;
+  inset: calc(var(--bar, 0px) + 10px) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  box-sizing: border-box;
+  width: min(20em, calc(100% - 48px));
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - var(--bar, 0px) - 10px - max(10px, var(--safe-bottom, env(safe-area-inset-bottom))));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--plate) var(--board);
+}
+
+#settings:not([open]),
+#settings .panel[hidden] {
+  display: none;
+}
+
+#settings::backdrop {
+  background: rgba(12, 13, 20, 0.45);
+}
+
+body.setting #finish {
+  visibility: hidden;
+}
+
+#settings .panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+}
+
+#settings .panel p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+#settings .actions button {
+  white-space: nowrap;
+}
+
+#settings .actions {
+  flex-direction: column;
+  align-self: stretch;
+}
+
+@media (orientation: landscape) {
+  #settings {
+    width: min(52em, calc(100% - 32px));
+  }
+
+  /* Three to a row where a row's longest words fit ("Language: as the device"), fewer on a small screen on its side. */
+  #settings .actions.rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(15em, 30%), 1fr));
+  }
+
+  #settings .actions:not(.rows) {
+    flex-direction: row;
+    justify-content: center;
+  }
 }

@@ -3,7 +3,7 @@
 // so the first script carries one call (`feel.back` in `openScene`). A `?debug` page neither reads, writes nor drops a kept run:
 // `?debug&back=<n>` (the nth flag) or `&back=bench` (the last bench, a boss's) pretends one, as `&cleared=` pretends progress, with
 // `&time=<seconds>` on its clock and `&hits=<n>` on its boss; `&hearts=` and `&lives=` as ever; `&go`: as after Resume, the card not up.
-import { browserLang } from "@larshansen/pixelkit/i18n";
+import { langNow } from "../game/settings";
 import { BACK_KEY, BACK_VERSION, BACK_MS, keepRun, readRun, resumeRun, shapeOf, type Kept } from "../game/back";
 import type { Events, Play } from "../game/play";
 
@@ -160,7 +160,7 @@ export function createBack() {
       back = k;
       if (q && params().has("go")) return;
       // Under the pause card, which says where he is; Resume goes on, Start again (R) is the level's start, To the map the map.
-      const lang = browserLang();
+      const lang = langNow();
       const i = p.checkpoints.reached;
       const bench = p.benches.some((b) => b.x === k.save![0] && b.bottom === k.save![1]);
       const note = bench || i === null ? BACK_WORDS[lang].bench : BACK_WORDS[lang].flag(ORDINAL[lang][i] ?? String(i + 1));
