@@ -74,6 +74,8 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
 - **The packages**: the front page 18 pass, the QR app 23, the maze 269, the kit 226 (and 226 with `REACH=classic`), 0 fail each.
 - **The front page**: 28 of 28 byte-identical with the references (`apps/landing` and `packages/pixelkit` untouched by the branch);
   `hear.ts --check` exits 0 (nothing at -1 dBFS or over; no sound was touched).
+- **links.ts**: 280 of 280 addresses came up as named in one run (exit 0, 2,406 s), the eight new ones of "Every place finished (114)"
+  among them.
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
