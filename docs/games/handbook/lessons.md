@@ -29,6 +29,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A sculpted piece is a prop, and props are held to the flat props' distance** (order 114): the bridge's bronze figures drawn by
+  `figure` (rectangles) were never measured, but the same lit bronze drawn as a prop came 9.48 from what he takes (the flat props'
+  10), and `alive/props.test.ts` failed. Moving a drawing into the props kit brings it under the props' colour rule: give its lit tone
+  a turn away from the nearest role (here toward the patina) and run that test first.
+- **The far hills a level names may be hidden where you look** (order 114): Slottet's and Vigelandsparken's shared far hills showed
+  only where the trees stand back (the plateau) or past the buildings; upright, the large pale hills are the tall sky's own ridge
+  (order 81), not the far layer's. Find a place where the layer shows before judging a change to it.
+- **Never tail a suite's log** (order 114): one test prints a line of several thousand characters. Grep for the pass and fail lines.
+
 - **No headless window on the Pi has the focus** (order 113): a focus moved by a script is real (`tools/links.ts` read the right
   `document.activeElement`), but neither `tools/shots.ts` nor links.ts's tab draws `:focus` or `:focus-visible`, so every picture of a
   card "with the focus on a button" showed no ring, in order 106's and 112's rounds too. A debug-only mark (`data-padfocus`, drawn as the

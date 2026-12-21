@@ -1134,6 +1134,37 @@ https://larshansen.dev/viking/?debug&steps=40&paused&settings&padfocus=2#langkai
 3. On the map, is the settings card the right
    pause, or do you want a small pause card there?
 
+## Every place finished (114)
+
+Vigeland's park has its sculptures now: people
+on the bridge in bronze (a man lifting a child,
+a couple, a man and the babies), groups in
+granite on the plateau, the Monolith as bodies
+climbing, the Wheel of Life as seven people.
+Ekeberg's Scream sky is broad bands, not lines
+(ADR 0096). Before and after side by side:
+`apps/viking/tools/review/o114/after.md`.
+
+1. The bridge's bronzes. Do they read as
+   people, even on your phone?
+https://larshansen.dev/viking/?debug&level=vigelandsparken&x=700
+2. The plateau and the Monolith. Groups on the
+   plinths, bodies up the column?
+https://larshansen.dev/viking/?debug&level=vigelandsparken&x=3400
+3. The Wheel of Life round the rune.
+https://larshansen.dev/viking/?debug&level=vigelandsparken&x=3800
+4. Ekeberg: is it Munch's sky now?
+https://larshansen.dev/viking/?debug&level=ekeberg&x=896&y=100
+5. Bygdøy: the slinger's stone in flight. Does
+   it look like a stone, and still a danger?
+https://larshansen.dev/viking/?debug&level=bygdoy&x=3300&steps=90
+6. Nordmarka: the squirrel's pine cone.
+https://larshansen.dev/viking/?debug&level=nordmarka&x=1700&steps=160
+7. Gamle Oslo: the block with its balconies.
+https://larshansen.dev/viking/?debug&level=nabolaget&x=800
+8. Gamle Oslo: Kampen kirke, its tower lit.
+https://larshansen.dev/viking/?debug&level=nabolaget&x=2950
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

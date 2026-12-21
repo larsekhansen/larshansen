@@ -231,6 +231,8 @@ export const FIGURE_NAMES: Record<string, Words> = {
   "prop-town hall frieze": n("the painted wooden frieze", "den malte trefrisen"),
   "prop-town hall passage": n("the passage through the west tower", "portrommet gjennom vesttårnet"),
   "prop-monolith": n("the Monolith", "Monolitten"),
+  "prop-bronze figure": n("a bronze figure on the bridge", "en bronsefigur på broen"),
+  "prop-granite group": n("a granite group on the plateau", "en granittgruppe på platået"),
   "prop-lift shaft": n("the lift's shaft up the ski jump's tower", "heissjakten opp hoppets tårn"),
   "prop-lift cage": n("the lift up the ski jump's tower", "heisen opp hoppets tårn"),
   "prop-station shelter": n("Holmenkollen station's shelter roof", "plattformtaket på Holmenkollen stasjon"),

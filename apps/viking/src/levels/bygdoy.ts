@@ -1721,7 +1721,9 @@ function slinger(e: Enemy, t: number) {
  * A slinger's stone in flight, 6 x 5 (order 52: it was a ball): a pebble from the shore, longer than it is high, its facets lit on
  * its top left and in shade under it, turning over in two frames (a dark crack across it read as an eye).
  */
-const STONE_FLIGHT = make("stone", at([".MMm..", "MMMmmd", "MMmmdd", "mmmddd", ".mdd.."]));
+// Order 114 (#147): a pebble longer than high, lit on its upper left with a glint of the pale, its belly in the darkest under it: it
+// was three tones in diagonal bands, the cone's shape at a phone's size.
+const STONE_FLIGHT = make("stone", at([".pMMm.", "pMaMmd", "MMMmmd", "mmmddl", ".ddll."]));
 const STONES = [STONE_FLIGHT, turned(STONE_FLIGHT, "stone, turning", "up")];
 function stone(s: Shot) {
   paint(STONES[view.reduced ? 0 : Math.floor((s.x + s.y) / 6) & 1], Math.round(s.x - 3), Math.round(s.y - 2), 1, 6);
