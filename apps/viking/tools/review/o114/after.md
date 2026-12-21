@@ -60,6 +60,11 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
   its five ribbons are three rectangles a four-pixel column where the lines were two a two-pixel one, so fewer there by construction.
 - **Frame time** at the ten heaviest places (iPhone upright): mean 48.2 ms before, 48.9 after (Nordmarka's dark, none of them changed:
   noise between runs); on its side 18.3 to 18.4 ms. `work/perf-max.txt`.
+- **Order 51's walk** (380 frames, every level every 22 columns, by day and under its own sky, on an iPhone): 315 byte-identical,
+  **65 differ**: Ekeberg 24 (the Scream's ribbons), Vigelandsparken 22 (the figures, the Monolith, the ridge), Slottet 14 (the ridge
+  where it shows), Gamle Oslo 5 (the block, Kampen). The most changed: Vigelandsparken at column 176 (the Monolith: bodies lit where
+  dark blobs stood, the wooded ridge behind where the fjord's mauve hills stood) and Ekeberg at 242 (broad ribbons where lines stood),
+  `crops/walk-most.png`. Every level not touched is byte-identical.
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
