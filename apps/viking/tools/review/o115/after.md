@@ -93,7 +93,8 @@ names (unchanged). The bar's numbers after (`work/probe-after-{360x640,390x844,8
 The chain `~/.cache/claude-scratch-larshansen/o115/bin/measures115.sh` (order 114's, its perf and glance steps out, the tells' pictures and
 the bar's probe in; each step checks its input and tools first), its log `work/measures.log`; then `bin/after115.sh` (order 51's walk,
 whose step in the chain found no `walk/` folder and drew nothing, and the last commit's build). On the code at e82251e (items 1 to 4),
-and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance holds the game).
+and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance holds the game): the steps that read the checkout
+(suites, proofs, mirrored walk, hear, run files) ran with it.
 
 | Measure | Result |
 |---|---|
@@ -101,7 +102,7 @@ and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance h
 | Root build | exit 0; the first script **58,462 bytes** gzipped (origin/main 58,458: +4, the chunks' hashed names; at most 58,500) |
 | The mirrored walk (`MIRROR=1 ... -t "pad does not hide"`) | 33 pass, 1 fail (Korketrekkeren), as order 114's |
 | The viking suite after items 1 to 3 (d678636) | 1,108 pass, 0 fail |
-| The viking suite, origin/main and branch (e82251e), one after the other (`timing/times.txt`) | origin/main 1,101 pass in 334.4 s; the branch 1,109 pass, 0 fail in 333.3 s (-1.1 s; at most +15); `REACH=classic` 1,109 pass, 0 fail in 342.4 s |
+| The viking suite, origin/main and branch (6ecc14f), one after the other (`timing/times.txt`) | origin/main 1,101 pass in 334.4 s; the branch 1,109 pass, 0 fail in 333.3 s (-1.1 s; at most +15); `REACH=classic` 1,109 pass, 0 fail in 342.4 s |
 | Classic proofs (`classic-proofs.test.ts`) | 32 pass, 0 fail |
 | The other packages and apps | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail |
 | `tools/hear.ts --check` | exit 0 |
@@ -153,7 +154,8 @@ Under `~/.cache/claude-scratch-larshansen/o115/`: `bin/` (the chain `measures115
   the camera (ADR 0077's check), and the game is held while it does.
 - Departure: `DRAWN` was 6 in the build the chain measured (e82251e) and is 10 since 6ecc14f, after its pictures showed the boulder only a
   pixel further in (`look/a-trollside.png`). 6ecc14f's build (first script 58,461 bytes) and its troll pictures are `after115.sh`'s; the
-  suites, walk and links ran on e82251e, the run files on 6ecc14f's checkout. `DRAWN` is read only while an entrance holds the game.
+  pictures, probe, walk and links used e82251e's build; tsc and the root build ran on e82251e; the suites, proofs, mirrored walk, hear and
+  run files read the checkout, which had 6ecc14f from 14:40. `DRAWN` is read only while an entrance holds the game.
 - Doubt: a press now shows the flag under a dark that lifts while he can move: 100 to 133 ms of a darker view at the flag.
 - Doubt: `tools/words.ts --what=targets` (the census #286 names) was not run; the bar's targets were measured by order 115's own probe.
 - Found, not fixed: on a phone on its side, over a level's card, the site's links are folded too (`card-level` at 844 x 390 in the
