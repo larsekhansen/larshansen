@@ -68,6 +68,8 @@ the green-brown the order asks for. Nothing else in the colour tests or the ratc
 - **The loud views behind the lane** (`behind.ts --plain`): 1 in all, Gamle Oslo at 3360 as before; none at Ekeberg, Vigelandsparken
   or Slottet. **Walls' repeats** (`repeat.ts`): 0 identical pairs side by side. `work/behind-plain-after.md`, `repeat-after.md`.
 - **The mirrored walk** (`MIRROR=1 ... -t "pad does not hide"`): 33 pass, 1 fail (Korketrekkeren), as order 113's.
+- **The suites, in the same hour**: origin/main 1,101 pass 0 fail in 335.6 s; the branch 1,101 pass 0 fail in 336.3 s (+0.6 s; the
+  frame walk, every route on its side and upright, is in it); the branch with `REACH=classic` 1,101 pass 0 fail in 345.2 s.
 - **The viking suite after each item's commit**: item 1, 1,100 pass 1 fail (the props' colour rule above, mended in the next commit);
   items 2 and 3, 1,101 pass 0 fail (334 s).
 
