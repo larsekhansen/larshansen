@@ -279,6 +279,55 @@ describe("the salmon's stomp (order 77)", () => {
     expect(low(dive(96), 0)).toBe(100);
   });
 
+  test("order 115 (#164): its outline is cut at the water's top too, as the page draws it (a rim two pixels round): nothing of it under", () => {
+    const dive = (under?: number) => ({ ...broken("body"), leave: "dive" as const, under });
+    // The page's outline stood in for: the shape, then a rim two pixels round it; a context that honours a clip's rectangle.
+    const lowest = (b: Broken, age: number) => {
+      const rects: Rect[] = [];
+      let floor = Infinity;
+      let asked = Infinity;
+      const kept: number[] = [];
+      const rec = {
+        fillStyle: "",
+        globalAlpha: 1,
+        fillRect: (x: number, y: number, w: number, h: number) => void (Math.min(h, floor - y) > 0 && rects.push({ x, y, w, h: Math.min(h, floor - y), c: rec.fillStyle })),
+        save: () => void kept.push(floor),
+        restore: () => void (floor = kept.pop()!),
+        beginPath: () => undefined,
+        rect: (_x: number, y: number, _w: number, h: number) => void (asked = y + h),
+        clip: () => void (floor = Math.min(floor, asked))
+      };
+      const was = ctx();
+      const outline = noPage.outline;
+      const g = globalThis as Record<string, unknown>;
+      const doc = g.document;
+      const camY = view.camY;
+      delete g.document;
+      view.camY = 0;
+      noPage.outline = (d) => {
+        const n = rects.length;
+        d();
+        if (rects.length === n) return;
+        const e = extent(rects.slice(n));
+        rec.fillRect(e.x0 - 2, e.y0 - 2, e.x1 - e.x0 + 4, e.y1 - e.y0 + 4);
+      };
+      target(rec as unknown as CanvasRenderingContext2D);
+      try {
+        drawBreak(b, age, false);
+      } finally {
+        target(was);
+        noPage.outline = outline;
+        view.camY = camY;
+        if (doc !== undefined) g.document = doc;
+      }
+      return rects.length ? extent(rects).y1 : null;
+    };
+    // Going under (from the hit's two steps on): nothing at or below the water's top, its rim neither; with no water, as before.
+    expect(lowest(dive(96), 6)).not.toBeNull();
+    for (const age of [DEATH.fold, 6, 10, 14]) expect(lowest(dive(96), age) ?? 0).toBeLessThanOrEqual(96);
+    expect(lowest(dive(), 6)!).toBeGreaterThan(96);
+  });
+
   test("stomped, its natural self is drawn nose down (it went back tail first); alive, as before", () => {
     const def: EnemyDef = { kind: "jumper", look: "salmon", c: 5, r: 11, rise: 56, period: 283 };
     const e: Enemy = { def, home: 88, x: 88, y: 0, prevY: 0, dir: 1, w: 10, h: 12, alive: true, beatenAt: null, thrownAt: -999 };
