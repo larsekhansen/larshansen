@@ -114,7 +114,8 @@ Look at these three first:
 
 And: `o112/pics/final/{iphone,iphone-side,desk}/` and `final-nb/` (each picture); `o112/pics/final-fit/` (the card on its side at
 844 x 390, 667 x 375, 568 x 320 and 500 x 171: three to a row, then two, scrolling to its Back below about 375 tall);
-`o112/pics/real-final/` (the real tab: the game in Norsk under an English browser, the switch, starting over);
+`o112/pics/real-phone/sheet-lang.png` (the real tab at 500 x 844, the narrowest a Firefox window goes: the game in Norsk under an
+English browser, the pause card, a sign, the map, the card; the language switched by the card; after starting over);
 `o112/pics/real-final-reduced/` (Motion: full under a system that asks for less); `o112/pics/before/` (item 0).
 
 **The pause card is no taller:** its board 190 to 636 (447 px) upright, 90 to 216 (127) on its side, 180 to 311 (132) on a desktop,
@@ -155,8 +156,8 @@ time. origin/main is 722f770, its archive `o112/main`, its build `o112/main-dist
 | `tools/links.ts`, the whole list in one run | **269 of 269 addresses came up as named** (order 111: 265; the four of "Felt in the hand, and settings" added: the card over the pause card, on the map with a pad pretended, Start over's question, the language's choices), exit 0, 2,383 s |
 | The run files (17 levels and the encore, three bodies' sets) and the maze's runs and ghosts, against order 111's | **51 of 51 the same**, 0 differ; the maze's runs the same but for the line naming the folder they were written to; the ghosts byte-identical (07b7a1800948) |
 | Binary files in the change | none; the build's seven home-screen files in `dist` as order 110 |
-| The real tab on the final build (`real112.ts`), and with reduced motion | running |
-| The after pictures on the final build | running |
+| The real tab on the final build (`real112.ts`; `work/real-final.log`, `work/real-phone.log`, `work/real-final-reduced.log`) | exit 0 each: the language kept and switched, starting over and the motion as above, the same on the final build as on the first try; the pulses step for step the same (10 with `&pad`, 0 without) |
+| The after pictures on the final build | 18 of 18 in English, 18 of 18 in Norsk (upright, on its side, a desktop), 8 of 8 on small screens on their side |
 
 ## Files
 
