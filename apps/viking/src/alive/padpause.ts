@@ -135,7 +135,7 @@ export interface PadPage {
   lang(): "nb" | "en";
   /** What the pad holds read into the page's input and let go of (feel's `letGo`), so it must be pressed again to count. */
   letGo(): void;
-  /** The pad is the hand on a card: its focus shown as the keys' is (`body.padhand`, until a finger, a mouse or a key). */
+  /** The pad is the hand on a card: its focus shown as the keys' is (`body.gamepad-hand`, until a finger, a mouse or a key). */
   shown(): void;
 }
 
@@ -264,15 +264,15 @@ export function wirePadPause(letGo: () => void): PadPause | null {
   }).observe(finish, { attributes: true, attributeFilter: ["hidden", "class"] });
   addEventListener("gamepadconnected", () => pads.poll());
   // A finger, a mouse or a key takes the hand back: the browser's own rule for the focus's ring again.
-  for (const k of ["pointerdown", "keydown"]) addEventListener(k, () => document.body.classList.remove("padhand"), true);
+  for (const k of ["pointerdown", "keydown"]) addEventListener(k, () => document.body.classList.remove("gamepad-hand"), true);
   return pads;
 }
 
 /**
- * The pad is the hand on a card (order 113): the focus it moves is drawn as the keys' is (`body.padhand` in `styles.css`), since a browser
+ * The pad is the hand on a card (order 113): the focus it moves is drawn as the keys' is (`body.gamepad-hand` in `styles.css`), since a browser
  * draws its ring for a focus moved by a script only when the keys moved the last one, and a pad's player may have tapped or clicked last.
  */
-export const padShown = () => document.body.classList.add("padhand");
+export const padShown = () => document.body.classList.add("gamepad-hand");
 
 /** `?debug&padfocus=N`: the focus on a card's button as a pad leaves it, and marked so a picture shows its ring (`styles.css`). */
 export function padFocus(b: HTMLElement | undefined) {

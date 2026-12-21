@@ -1101,6 +1101,39 @@ https://larshansen.dev/viking/?debug&told&cleared=langkaia&steps=40&settings=lan
 3. Is Settings easy to find on the map and when
    paused?
 
+## The pause, by a pad (113)
+
+A game pad now pauses a level: Start. With a pad in
+Chrome or Edge on a computer:
+- play a level, press Start: the pause card. Its
+  line names the pad's buttons;
+- the cross or the stick moves between the buttons,
+  A presses one, B or Start goes on;
+- move to Settings, press A: the settings card. The
+  cross moves, A changes a row, B goes back to the
+  pause card; Start from there goes straight back
+  into the game;
+- hold right through the pause: he must let go and
+  press again to walk, so nothing runs on by itself.
+On the map Start, Esc or P open the settings card
+(the map's pause: nothing runs a clock there).
+In the mound nothing new: Esc still leaves.
+On a phone on its side the settings card now fits
+without scrolling to reach Back.
+To see it here without a pad:
+https://larshansen.dev/viking/?debug&steps=40&paused&padfocus=0#langkaia
+(the card as a pad sees it, Resume chosen);
+https://larshansen.dev/viking/?debug&steps=40&paused&padfocus=4#langkaia
+(Settings chosen);
+https://larshansen.dev/viking/?debug&steps=40&paused&settings&padfocus=2#langkaia
+(the settings card over it, Motion chosen).
+1. Is Start, then B or Start to go on, what your
+   hand expects?
+2. Should Start on the settings card go straight
+   back into the game, or back to the pause card?
+3. On the map, is the settings card the right
+   pause, or do you want a small pause card there?
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

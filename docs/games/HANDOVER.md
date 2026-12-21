@@ -3180,6 +3180,40 @@ Order 112 (`orders/112-settings.md`; ADR 0094, amending 0012, 0076 and 0067; the
 - **The first script.** The language's read only (4 to 11 bytes gzipped as the chunks' names change: 58,455 to 58,462 by the app's
   build against 58,451; the limit 58,500). `?debug&reduced` stays in it (moving it to feel's file cost 14 bytes more, not less).
 
+## Order 113: the pause, by every hand
+
+Order 113 (`orders/113-pause-by-every-hand.md`; ADR 0095, amending 0067, 0094 and 0088; issues #403 items 1, 3 and 8, and #200).
+
+- **Where a pad's Start and B are read.** `alive/padpause.ts` (feel's file). While the game steps, feel's `step` (and `wait`, while the
+  game is held) calls `padHand.step(p, story)` after the step's rules: Start (button 9) in a level calls the page's own `pause` (handed
+  to feel's `back` as each level opens, kept as `padHand.pause`), so it is refused where Escape is; on the map it opens the settings card
+  (`openCard`); not while the way in's story is up, the settings card is (`held.on`), or another card is. While the pause card is up the
+  steps stop, so the file reads the pad in an animation frame of its own (`poll`, `read`), only while a pad is connected
+  (`gamepadconnected` starts it again): Start or B resume (by pressing `#finish-on`), in "How it ran" B presses its Back. On the settings
+  card (`render/settings.ts`) its own frame reads the pad through `onSettings`: B is `cancel` (a step back), Start is `goOn` (closed, and
+  over the pause card Resume pressed).
+- **How a card is made reachable by a pad.** `drive(e, buttons, active, back?)` with the presses of a read (`createEdges().read(handOf(pad))`)
+  and the card's buttons shown (`shownButtons`: not `hidden`, with a box, so a button the stylesheet hides is skipped; "How it ran"'s own
+  while its text is up): up or left back, down or right on, A presses the focused (or the first), B calls `back`. A new card of the
+  game's own (`#finish`) is driven by `padHand.step` after `CARD_GRACE` steps with nothing more to do; a card of its own (a dialog, as
+  the settings card) reads the pad in its own animation frame while it is open, with its own `createEdges()` held (`hold()`) as it
+  opens, and calls `padShown()` when a pad presses anything, so its focus is drawn (`body.gamepad-hand` in `styles.css`). Every reader holds
+  its edges as control passes to it, so a button held across is never a press.
+- **What is let go.** As the pause card goes (a `MutationObserver` on `#finish`'s `paused`, by any hand) `went()` calls feel's `letGo`:
+  the page's input reads the pad (`pollPad`) and lets go of everything (`clear`), so what the pad holds must be let go and pressed again;
+  the input is the one feel's `handIntent` last saw (`hands.input`), and if none was seen yet (a kept run under the pause card at load)
+  `hands.due` clears it at the next step instead. Start's own edge is held too.
+- **The line.** `came()` puts `PAD_PAUSE_WORDS` (and help's words when help is on) on `#finish-line` where the pad paused or the last
+  device (`react`'s `device`) is the pad.
+- **The map's pause** is the settings card: `mapPauseKey` and a `keydown` listener in `alive/setup.ts` (Escape, P), Start as above; P in
+  the card closes it when the map opened it (`from` is `#setup`).
+- **The mound** is unchanged (ADR 0095, point 6, lists what the maze would need).
+- **The settings card on a small phone on its side**: the `max-height: 420px` block after `#settings`'s landscape rules in `styles.css`.
+- **Seen**: `?debug&steps=40&paused&padfocus=N#<level>` and `&settings&padfocus=N` (`padFocus` marks the button `data-padfocus`: no
+  headless window here has the focus, so `:focus` never draws in a picture). `tools/links.ts` checks the line and the focus.
+- **Held**: `alive/padpause.test.ts` (the kit's own input reading a pretended pad, the page's stop, the rules stepped, feel's step).
+- **Open**: nobody has held a pad to any of it; whether Start on the settings card should go on (chosen) or go back a step (order 112's).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

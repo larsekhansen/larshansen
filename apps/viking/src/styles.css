@@ -1668,9 +1668,9 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
 /* A pad on a card (order 113, `alive/padpause.ts`): the focus it moves drawn as the keys' ring is, whatever the browser makes of a focus
    moved by a script after a tap or a click. Gone at the next finger, mouse or key. `data-padfocus` is `?debug&padfocus=N`'s mark: no
    headless window on the Pi has the focus, so `:focus` never draws in its pictures. */
-body.padhand #finish .actions button:focus,
-body.padhand #settings .actions button:focus,
-body.padhand .actions button[data-padfocus] {
+body.gamepad-hand #finish .actions button:focus,
+body.gamepad-hand #settings .actions button:focus,
+body.gamepad-hand .actions button[data-padfocus] {
   border-color: var(--cream);
   outline: 3px solid #ffd36b;
   outline-offset: 2px;

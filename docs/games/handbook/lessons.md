@@ -29,6 +29,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **No headless window on the Pi has the focus** (order 113): a focus moved by a script is real (`tools/links.ts` read the right
+  `document.activeElement`), but neither `tools/shots.ts` nor links.ts's tab draws `:focus` or `:focus-visible`, so every picture of a
+  card "with the focus on a button" showed no ring, in order 106's and 112's rounds too. A debug-only mark (`data-padfocus`, drawn as the
+  ring) shows it; read `activeElement` to check the focus itself.
+- **A test's fake `MutationObserver` kept only the last observer** (order 113): `render/feel.test.ts`'s interface test stored the newest
+  callback, and a second watcher on `#finish` (the pad's pause) took the place of the interface's sounds. A fake of something the page
+  may use twice keeps every caller.
+- **The game's letters are wider at a ratio of 2 than at 3** (order 113): a glyph pixel is 2 CSS px at ratios 1 and 2, 1.9 at 2.625 and
+  1.67 at 3 (`pageCellOf`), so "Bevegelse: som enheten" is 200 CSS px on an iPhone SE and 167 on a ratio-3 Android of nearly the same
+  size. Three equal columns fitted 640 x 360 at 3 and clipped at 667 x 375 at 2. Picture each ratio a layout is for.
+- **A wait on a marker an earlier run left returns at once** (order 113): `until grep -q SUITEDONE` matched the first suite's line. Count
+  the markers, or give each run a file of its own.
+
 - **The suite reads the files as it goes** (order 112): editing `src/` while the viking suite ran gave three failures that were neither
   the old code's nor the new's (a module half written: "Export named 'langNow' not found"; a word list caught mid-change). Run the suite
   on a tree that stands still; write docs, not code, while it runs.

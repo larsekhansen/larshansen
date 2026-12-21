@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 113 is chosen from the aspect map's ranking after order 112 (`../aspects/README.md`) and the open backlog.
+Order 113 (the pause, by every hand; `../orders/113-pause-by-every-hand.md`, ADR 0095): built on branch `pause`, its hand-back waiting
+for the lead's review (`apps/viking/tools/review/o113/after.md`).
 
 ## Next
 
