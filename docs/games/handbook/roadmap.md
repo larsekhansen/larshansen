@@ -17,7 +17,11 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 116 is chosen from the open backlog and the aspect map's ranking after order 115 (`../aspects/README.md`).
+Order 116, the mix in the player's hand (A3; #219, #222, #210, #211; ADR 0097), on the branch `mix`: a music volume and an effects
+volume in ten steps on the settings card, remembered, by every hand, one truth with the three choices (the music at 0 is "effects
+only"); a fade from where it is; the door, the gate and the thud with a body a phone plays (30 % over 250 Hz); the step, the landings
+and the rattle within 12 dB of their family. #219's cap was mended by order 93. Panning (A3.4) not done. Built, measured by render;
+nobody has heard it.
 
 ## Next
 

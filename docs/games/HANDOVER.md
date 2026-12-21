@@ -3214,6 +3214,28 @@ Order 113 (`orders/113-pause-by-every-hand.md`; ADR 0095, amending 0067, 0094 an
 - **Held**: `alive/padpause.test.ts` (the kit's own input reading a pretended pad, the page's stop, the rules stepped, feel's step).
 - **Open**: nobody has held a pad to any of it; whether Start on the settings card should go on (chosen) or go back a step (order 112's).
 
+## Order 116: the mix in the player's hand
+
+Order 116 (`orders/116-the-mix-in-hand.md`; ADR 0097, amending 0062, 0075 and 0094; issues #219, #222, #210 and #211).
+
+- **The two volumes.** Kept by `game/settings.ts` (`readVolume`, `keepVolume`, `gainOf`: steps of ten, a gain the square of the share);
+  in effect in feel's file (`steps`, `volumeNow`, `setVolume`, the volumes in `SFX_OPTS`); heard by the kit's `volumes` option (an
+  effects' gain before the low cut, the bus's own fader for the music) and its `volume(part, gain)`. Feel's `createSfx` keeps the synth
+  `main.ts` makes, so the card can reach it without the first script.
+- **One truth.** `shownVolume` and `movedVolume` (`game/settings.ts`) say what a row shows and what a move does to the choice; the
+  score's `musicTo` sets the music's half from either card and calls `musicHook` (feel's file: the synth's music to nothing, or to its
+  volume). A new control that touches the sound goes through these, so the bar, M, the pause card and the settings card never disagree.
+- **The rows.** `slider` in `render/settings.ts`: a `label.vol` with the words (lettered, hidden from a screen reader) and a range input
+  (the keys' and the screen reader's; no pointer). The card's arrows step a focused volume (`stepBy`); `onSettings` takes `step` for a
+  pad; `?debug&settings&padfocus=N` reaches the inputs too. The layout for eight rows: the "Eight rows with Back in view" block in
+  `styles.css`.
+- **The fader** (`fader` in the kit, exported for its test): a move in a move starts from where the gain is (cancel, set, ramp).
+- **A kit sound as a page has it**: the kit's `named` (`db`, `body`). The door's and the gate's body (`DOOR_BODY`, `GATE_BODY`), the thud's
+  (`THUD_BODY`) and the louder ones (`LOUDER`) are in feel's file; `?debug&mix=115` plays them as order 115 did.
+- **Measured by**: `tools/hear.ts` (`volumes=<music>,<effects>` for any of its measures), `tools/hear.test.ts` ("the mix in the player's
+  hand"), the kit's `sfx.test.ts`, `game/settings.test.ts`, `alive/padpause.test.ts`.
+- **Open**: nobody has heard any of it; panning (A3.4) not done.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
