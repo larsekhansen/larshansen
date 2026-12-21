@@ -103,6 +103,8 @@ and where said on 6ecc14f (`DRAWN` 10; a constant, read only while an entrance h
 | The other packages and apps | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail |
 | `tools/hear.ts --check` | exit 0 |
 | The front page's 28 pictures (`front/`) | 28 of 28 byte-identical to origin/main |
+| Order 51's walk (380 frames: every level every 22 columns, by day and under its own sky, iPhone; builds of origin/main and e82251e) | 380 of 380 differ, every change inside the bar's rune and count rows (boxes (22, 10, 327, 32) and (22, 10, 327, 75)): in 326 only the empty runes' glyph colour (#454a66 to #636a8c, checked pixel by pixel); in 54 that and the skilling's tick caught mid-swell, the coin now clear of the lives' "3" (`look/walk-most.png`, Bjørvika at column 44, the most changed: 1,627 px). Nothing below the bar changed in any frame |
+| The frame walk (`frame.test.ts`, every route upright and on its side) | passes, in the suite above |
 | The 51 run files (17 levels by classic, snappy and snappy on its own routes; `fresh.ts`, 60 seeds, run from the checkout at 317fff3) | 51 of 51 byte-identical to order 114's (`work/runfiles.txt`) |
 | The maze's runs and ghosts | the runs' text the same but the ghosts' path in its last line; the ghosts byte-identical (`07b7a1800948`) |
 | Image, font or audio files in the change | none |
