@@ -851,8 +851,9 @@ export function busChain(ctx: Ctx): { bus: Node; chain: Node[] } | null {
   const src = (n: Node) => n instanceof Osc || n instanceof BufferSrc;
   const own = (n: Node) => n instanceof Gain && n.inputs.length === 1 && (src(n.inputs[0]) || (n.inputs[0] instanceof Biquad && n.inputs[0].inputs.some(src)));
   for (const top of m?.inputs ?? []) {
-    // (A filter gathering many sources is the effects' own low cut, order 93: not the bus.)
-    if (own(top) || !(top instanceof Gain || top instanceof Biquad) || (top instanceof Biquad && top.inputs.length !== 1)) continue;
+    // (A filter gathering many sources is the effects' own low cut, order 93: not the bus. Since order 116 the low cut may have one
+    // input, the effects' own volume: a high-pass is never the bus's.)
+    if (own(top) || !(top instanceof Gain || top instanceof Biquad) || (top instanceof Biquad && (top.inputs.length !== 1 || top.type === "highpass"))) continue;
     const chain: Node[] = [];
     let n: Node = top;
     while (n.inputs.length === 1 && (n.inputs[0] instanceof Gain || n.inputs[0] instanceof Biquad) && !own(n.inputs[0])) {

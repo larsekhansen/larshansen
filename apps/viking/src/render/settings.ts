@@ -122,7 +122,9 @@ function build(held: { on: boolean }) {
    */
   const slider = (part: Part) => {
     const row = el(rows, "label", "", "vol");
+    // Its name and value are the slider's own to a screen reader (its name, its value): the words on the plate are for the eye.
     const name = el(row, "span");
+    name.setAttribute("aria-hidden", "true");
     const input = el(row, "input");
     input.type = "range";
     input.min = "0";

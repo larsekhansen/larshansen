@@ -1192,6 +1192,36 @@ https://larshansen.dev/viking/?debug&level=stortinget
    little brighter. Still plainly empty?
 https://larshansen.dev/viking/?debug&told#kart
 
+## The mix in your hand (116)
+
+Settings now has Music and Effects, each 0 to 10,
+remembered. On your phone, pause, Settings:
+- drag along Music, or tap a point on it; the music
+  follows at once on the map, and when you go on in a
+  level. Music at 0 is the same as Sound: effects
+  only on the pause card; Sound: all brings it back;
+- Effects at 5 and the jumps and coins are quieter,
+  and the music dips less under them;
+- with a pad: left and right on a row change it.
+https://larshansen.dev/viking/?debug&steps=40&paused&settings&vibrate#langkaia
+(the card over the pause card).
+Four sounds changed, all for a phone's speaker. Play
+each with and without (`&mix=115` is as before):
+- a door and a cannon now have a knock you hear on a
+  phone, not only a boom. Akershus's cannons:
+https://larshansen.dev/viking/?debug&level=akershus
+https://larshansen.dev/viking/?debug&level=akershus&mix=115
+- the troll waking (the gate's sound), and a long
+  fall's thud, the same: a body over the boom;
+- your steps, a landing and a ledge's rattle before
+  it goes are louder: steps still well under a jump.
+  Too loud now, or right? Langkaia:
+https://larshansen.dev/viking/?debug&level=langkaia
+https://larshansen.dev/viking/?debug&level=langkaia&mix=115
+A minute at music 5 and effects 10, to hear the mix
+the other way round:
+https://larshansen.dev/viking/?debug&level=langkaia&volumes=5,10
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands
