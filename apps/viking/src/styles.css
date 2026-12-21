@@ -1665,6 +1665,16 @@ body:has(#finish:not([hidden]):not(.paused)) #pause {
   outline-color: #ffd36b;
 }
 
+/* A pad on a card (order 113, `alive/padpause.ts`): the focus it moves drawn as the keys' ring is, whatever the browser makes of a focus
+   moved by a script after a tap or a click. Gone at the next finger, mouse or key. `data-padfocus` is `?debug&padfocus=N`'s mark: no
+   headless window on the Pi has the focus, so `:focus` never draws in its pictures. */
+body.padhand #finish .actions button:focus,
+body.padhand #settings .actions button:focus,
+body.padhand .actions button[data-padfocus] {
+  border-color: var(--cream);
+  outline: 3px solid #ffd36b;
+  outline-offset: 2px;
+}
 /* The line filling under the button of the card after a rune: the gold's dark on the cream. */
 .card.auto .primary::after {
   background: #8a5f14;
@@ -2018,5 +2028,31 @@ body.setting #finish {
   #settings .actions:not(.rows) {
     flex-direction: row;
     justify-content: center;
+  }
+}
+
+/* A small phone on its side (667 x 375, 640 x 360; order 113, #403): the rows three across, each column as wide as its longest row
+   (the longest, "Bevegelse: som enheten" and "Language: as the device", are 200 CSS px in the letters at a ratio of 2), the card nearer
+   the screen's sides with less board round its words and the buttons' sides padded less, and the access line closer under them: Back in
+   view without scrolling. Every target stays 56 tall and wider than tall, as the pause card's. */
+@media (orientation: landscape) and (max-height: 420px) and (max-width: 760px) {
+  #settings {
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+    padding: 10px 14px 12px;
+  }
+
+  #settings .actions.rows {
+    grid-template-columns: repeat(3, auto);
+  }
+
+  body.touch #settings .actions button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  #settings .panel p {
+    margin-top: 2px;
+    line-height: 1.2;
   }
 }

@@ -135,7 +135,12 @@ export interface PadPage {
   lang(): "nb" | "en";
   /** What the pad holds read into the page's input and let go of (feel's `letGo`), so it must be pressed again to count. */
   letGo(): void;
+  /** The pad is the hand on a card: its focus shown as the keys' is (`body.padhand`, until a finger, a mouse or a key). */
+  shown(): void;
 }
+
+/** Whether a read pressed anything. */
+const any = (e: Hand) => PARTS.some((k) => e[k]);
 
 export function createPadPause(page: PadPage) {
   /** Start as the game steps (a level, the map); the cards' presses (any card, the pause's too). */
@@ -173,7 +178,7 @@ export function createPadPause(page: PadPage) {
       if (other) {
         since = since < 0 ? (card.hold(), 0) : since + 1;
         const e = card.read(now);
-        if (since >= CARD_GRACE) drive(e, shownButtons(c), page.active());
+        if (since >= CARD_GRACE && any(e)) page.shown(), drive(e, shownButtons(c), page.active());
       } else since = -1;
       if (story || page.setting() || other) return void play.hold();
       if (!play.read(now).start) return;
@@ -184,7 +189,7 @@ export function createPadPause(page: PadPage) {
     /** The pause card came (by any hand): what the pad holds is held; its line names the pad's buttons where the pad is the hand. */
     came() {
       card.hold();
-      if (byPad || self.device === "pad") page.line(PAD_PAUSE_WORDS[page.lang()].line + (self.help ? " " + OVER_WORDS[page.lang()].on : ""));
+      if (byPad || self.device === "pad") page.shown(), page.line(PAD_PAUSE_WORDS[page.lang()].line + (self.help ? " " + OVER_WORDS[page.lang()].on : ""));
       byPad = false;
       self.poll();
     },
@@ -210,6 +215,7 @@ export function createPadPause(page: PadPage) {
       if (page.setting()) card.hold();
       else {
         const e = card.read(handOf(g));
+        if (any(e)) page.shown();
         const ran = c.classList.contains("ran");
         const buttons = shownButtons(c);
         const resume = () => (c.querySelectorAll("#finish-on")[0] as ButtonLike | undefined)?.click();
@@ -242,7 +248,8 @@ export function wirePadPause(letGo: () => void): PadPause | null {
     line: (text) => void (document.getElementById("finish-line")!.textContent = text),
     frame: (f) => void requestAnimationFrame(f),
     lang: langNow,
-    letGo
+    letGo,
+    shown: padShown
   });
   if (!finish) return pads;
   let was = false;
@@ -253,8 +260,25 @@ export function wirePadPause(letGo: () => void): PadPause | null {
     if (!up) return pads.went();
     if (focus !== null) pads.device = "pad";
     pads.came();
-    if (focus !== null) shownButtons(finish as unknown as CardLike)[Number(focus) || 0]?.focus({ preventScroll: true });
+    if (focus !== null) padFocus(shownButtons(finish as unknown as CardLike)[Number(focus) || 0] as unknown as HTMLElement | undefined);
   }).observe(finish, { attributes: true, attributeFilter: ["hidden", "class"] });
   addEventListener("gamepadconnected", () => pads.poll());
+  // A finger, a mouse or a key takes the hand back: the browser's own rule for the focus's ring again.
+  for (const k of ["pointerdown", "keydown"]) addEventListener(k, () => document.body.classList.remove("padhand"), true);
   return pads;
+}
+
+/**
+ * The pad is the hand on a card (order 113): the focus it moves is drawn as the keys' is (`body.padhand` in `styles.css`), since a browser
+ * draws its ring for a focus moved by a script only when the keys moved the last one, and a pad's player may have tapped or clicked last.
+ */
+export const padShown = () => document.body.classList.add("padhand");
+
+/** `?debug&padfocus=N`: the focus on a card's button as a pad leaves it, and marked so a picture shows its ring (`styles.css`). */
+export function padFocus(b: HTMLElement | undefined) {
+  if (!b) return;
+  padShown();
+  for (const was of document.querySelectorAll("[data-padfocus]")) was.removeAttribute("data-padfocus");
+  b.setAttribute("data-padfocus", "");
+  b.focus({ preventScroll: true });
 }

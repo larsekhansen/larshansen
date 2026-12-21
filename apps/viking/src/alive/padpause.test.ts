@@ -89,6 +89,7 @@ function page(opts: { map?: boolean } = {}) {
   const setting = { on: false };
   const frames: (() => void)[] = [];
   let line = "";
+  let shownHand = false;
   const pads = createPadPause({
     pad: () => (pad.connected ? pad : null),
     card: () => card as unknown as CardLike,
@@ -98,7 +99,8 @@ function page(opts: { map?: boolean } = {}) {
     line: (t) => void (line = t),
     frame: (f) => void frames.push(f),
     lang: () => "en",
-    letGo: () => (input.pollPad(), input.clear())
+    letGo: () => (input.pollPad(), input.clear()),
+    shown: () => void (shownHand = true)
   });
   // The page's stop, its card coming and going as `main.ts`'s `cardUp` and `down` do; the card's watcher (a `MutationObserver` there).
   const halting = createHalt({
@@ -141,7 +143,7 @@ function page(opts: { map?: boolean } = {}) {
   };
   /** One animation frame while the pause holds: the pad read on its card. */
   const frame = () => frames.splice(0).forEach((f) => f());
-  return { input, p, card, log, setting, halting, pads, tick, frame, line: () => line };
+  return { input, p, card, log, setting, halting, pads, tick, frame, line: () => line, hand: () => shownHand };
 }
 
 /** Every pretended button let go, the stick at rest. */
@@ -160,8 +162,9 @@ describe("Start pauses a level, and Start again resumes (order 113)", () => {
     g.tick();
     expect(g.halting.halt).toBe("paused");
     expect(g.card.hidden).toBe(false);
-    // The card's line names the pad's buttons: the pad paused.
+    // The card's line names the pad's buttons, and its focus is drawn as the keys' is: the pad paused.
     expect(g.line()).toBe(PAD_PAUSE_WORDS.en.line);
+    expect(g.hand()).toBe(true);
     const t = g.p.t;
     const ms = elapsedMs(g.p);
     // Start still held: not a second press. Let go and pressed again: resumed.

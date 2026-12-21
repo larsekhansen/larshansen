@@ -11,7 +11,7 @@ import { keep, langNow, motionNow, pulsesOn, putMotion, readSettings, startOver,
 import { view } from "@larshansen/pixelkit/paint";
 import { browserLang } from "@larshansen/pixelkit/i18n";
 import { letterCard, lettered } from "./lettering";
-import { createEdges, handOf, onSettings } from "../alive/padpause";
+import { createEdges, handOf, onSettings, padShown } from "../alive/padpause";
 
 const NAME = { nb: "Norsk", en: "English" } as const;
 const LANGS: LangChoice[] = ["device", "nb", "en"];
@@ -256,7 +256,11 @@ function build(held: { on: boolean }) {
   const poll = () => {
     if (!(polling = dlg.open)) return;
     const g = navigator.getGamepads?.().find((x) => x?.connected);
-    if (g) onSettings(edges.read(handOf(g)), { move, press, back: backOut, goOn });
+    if (g) {
+      const e = edges.read(handOf(g));
+      if (Object.values(e).some(Boolean)) padShown();
+      onSettings(e, { move, press, back: backOut, goOn });
+    }
     requestAnimationFrame(poll);
   };
 

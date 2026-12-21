@@ -42,8 +42,9 @@ export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterda
  * 0, order 97's rules, `thumb` at 0 and `trail`, its pad, `render/pad.ts`, and `walk`, the pad mirrored, `main.ts`; `blow` at 0, the bosses as order 98 drew them,
  * `alive/parts.ts`, `hurt` at 0, his whole body hurt, and `box`, his boxes and the enemies' drawn, `debug.ts`, order 99; `help`, help
  * on for one page, `main.ts`, order 106; `beat`, a beat of the way in, `render/wayin.ts`, order 108; `back`, a kept run pretended at a
- * flag or the last bench, with `time` on its clock, `hits` on its boss, and `go`, as after Resume, `alive/back.ts`, order 111). */
-export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "motionset", "paused"];
+ * flag or the last bench, with `time` on its clock, `hits` on its boss, and `go`, as after Resume, `alive/back.ts`, order 111; `padfocus`,
+ * the pause card or the settings card as a pad player sees it, the focus on its button N, `alive/padpause.ts`, order 113). */
+export const VIKING_OPTIONS = ["debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "padfocus", "motionset", "paused"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -132,6 +133,8 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
     // The settings card (order 112): open (`settings`), and the motion chosen over the system's (`motionset=less|full`).
     if (p.has("settings")) states.push("settings");
     if (p.has("paused")) states.push("card");
+    // The pause as a pad player sees it (order 113): the line naming the pad's buttons, the focus on a button of the card on top.
+    if (p.has("padfocus")) states.push(`padfocus:${p.has("settings") ? "settings" : "finish"}`);
     if (p.has("motionset")) {
       if (!["less", "full"].includes(p.get("motionset")!)) faults.push(`no motion "${p.get("motionset")}" for motionset=`);
       states.push(p.get("motionset") === "less" ? "reduced" : "full");
@@ -195,7 +198,10 @@ function measure(w: any, page: string) {
     staged: w.__staged ?? [],
     onScreen: sx >= 0 && sx <= w.innerWidth && sy >= 0 && sy <= w.innerHeight,
     him: [Math.round(sx), Math.round(sy)],
-    finish: shown(d.getElementById("finish"))
+    finish: shown(d.getElementById("finish")),
+    // As a pad player sees the pause (order 113, `padfocus`): the card's line, and which card's button has the focus.
+    line: d.getElementById("finish-line")?.textContent ?? "",
+    focus: d.activeElement?.closest?.("#finish, #settings") ? `${d.activeElement.closest("#finish, #settings").id} ${(d.activeElement.textContent ?? "").trim()}` : ""
   };
 }
 
@@ -216,6 +222,8 @@ export function judge(want: Expect, got: any): string[] {
     if (k === "reduced" && !got.reduced) bad.push("motion not reduced");
     if (k === "full" && got.reduced) bad.push("motion reduced, not full");
     if (k === "settings" && !got.cards.includes("settings")) bad.push(`no settings card (cards: ${got.cards.join(", ") || "none"})`);
+    if (k === "padfocus" && !/^(Start or B|Start eller B)/.test(got.line ?? "")) bad.push(`the card's line is not the pad's ("${got.line}")`);
+    if (k === "padfocus" && !(got.focus ?? "").startsWith(v + " ")) bad.push(`no focus on the ${v} card's buttons ("${got.focus}")`);
     if (k === "say" && got.said !== v) bad.push(`said ${got.said}, not ${v}`);
     if (k === "music" && got.music !== v) bad.push(`music ${got.music}, not ${v}`);
     if (k === "hearts" && got.hearts !== Number(v)) bad.push(`${got.hearts} hearts, not ${v}`);
