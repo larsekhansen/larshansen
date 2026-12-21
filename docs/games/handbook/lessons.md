@@ -31,7 +31,9 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 - **A tool that finds a node by its shape breaks when the graph changes** (order 116): `hear/audio.ts`'s `busChain` took the master's
   input that was a filter of one input for the bus; with the effects' own volume in front of their low cut the low cut had one input,
-  and the twenty-minute test found no layers on "the bus". When a synth gains a node, run `tools/hear.test.ts` before the measures.
+  and the twenty-minute test found no layers on "the bus"; `voices()` (the table's edges and clicks) took the effects' whole sum for
+  one voice in the same way, which no test caught: only a table compared row by row did. When a synth gains a node, run
+  `tools/hear.test.ts` and the table before the measures, and compare every column, not just the loudness.
 - **The page's synth varies by `Math.random`** (order 116): two renders of `SFX_OPTS` with the same seed differ in every varied sound
   (the coin by -4 dB). To compare a sound before and after, render with hear's `PAGE` (the variation off), as the table does.
 - **A grid item that spans the columns sizes them** (order 116): the settings card's access line, spanning three `auto` columns, gave
