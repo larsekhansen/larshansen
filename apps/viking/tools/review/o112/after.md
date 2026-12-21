@@ -152,7 +152,7 @@ time. origin/main is 722f770, its archive `o112/main`, its build `o112/main-dist
 | The classic body's proofs (`REACH=classic`, "classic:") | 32 pass, 0 fail |
 | The other packages | landing 18, qr 23, maze 269, pixelkit 226 (and 226 with `REACH=classic`): 0 fail each |
 | The front page (28 pictures against the references) | **28 of 28 byte-identical**; `apps/landing` and `packages/pixelkit` untouched |
-| `tools/links.ts`, the whole list in one run | running |
+| `tools/links.ts`, the whole list in one run | **269 of 269 addresses came up as named** (order 111: 265; the four of "Felt in the hand, and settings" added: the card over the pause card, on the map with a pad pretended, Start over's question, the language's choices), exit 0, 2,383 s |
 | The run files and the maze's runs and ghosts, against order 111's | running |
 | Binary files in the change | running |
 | The real tab on the final build (`real112.ts`), and with reduced motion | running |
