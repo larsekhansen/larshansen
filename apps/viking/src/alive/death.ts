@@ -1,4 +1,4 @@
-import { R, ctx, mix } from "@larshansen/pixelkit/paint";
+import { R, ctx, mix, view } from "@larshansen/pixelkit/paint";
 import { ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import { outlined } from "../render/sprite";
 import type { Leave } from "./natural";
@@ -273,7 +273,11 @@ export function drawBreak(b: Broken, age: number, reduced: boolean): boolean {
   else {
     const at = age < DEATH.gone ? { dx: 0, dy: age < 4 ? -1 : 0, frame: 0 } : leaving(b.leave, b.away, age);
     g.globalAlpha *= fade;
+    // Its outline is cut at the water's top too (order 115, #164: its rim, two pixels, showed under it): the view is clipped there.
+    const clip = b.under !== undefined && !!g.clip;
+    if (clip) g.save(), g.beginPath(), g.rect(-1e4, -1e4, 2e4, b.under! - view.camY + 1e4), g.clip();
     outlined(() => shapeAt(b.natural[at.frame], at.dx, at.dy, undefined, b.under), undefined, ROLES.calm);
+    if (clip) g.restore();
     g.globalAlpha /= fade;
   }
   // A bird's feathers drift down, a machine's bits fall (order 76).

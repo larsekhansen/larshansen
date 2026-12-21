@@ -1165,6 +1165,33 @@ https://larshansen.dev/viking/?debug&level=nabolaget&x=800
 8. Gamle Oslo: Kampen kirke, its tower lit.
 https://larshansen.dev/viking/?debug&level=nabolaget&x=2950
 
+## No rough edges (115)
+
+Small things earlier rounds left: a lost life cut
+short by a press, the "!" over a boss, the camera
+at the bosses' entrances, the bar, the track rat's
+warning, the salmon going under. Before and after
+side by side: `apps/viking/tools/review/o115/after.md`.
+
+1. Lose a life (walk into the first enemy), then
+   press while he lies there. It goes to the flag
+   through a short dark now, not a jump. Too slow?
+https://larshansen.dev/viking/?debug&level=langkaia&hearts=1
+2. The troll's entrance: walk right until it wakes.
+   The red "!" springs up while the troll is shown;
+   on your side, the boulder is inside the screen.
+https://larshansen.dev/viking/?debug&level=nordmarka&x=3000
+3. The plough's entrance, upright: after it is
+   shown, the camera is back on you before you can
+   move. Smooth, or a hurry?
+https://larshansen.dev/viking/?debug&level=nabolaget&x=2600
+4. Stortinget: the track rat's warning, its head
+   and whiskers over the rail. Seen in time?
+https://larshansen.dev/viking/?debug&level=stortinget
+5. The line map on your phone: the empty runes a
+   little brighter. Still plainly empty?
+https://larshansen.dev/viking/?debug&told#kart
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

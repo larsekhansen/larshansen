@@ -111,6 +111,40 @@ describe("every word on its plate reads (order 85, G75)", () => {
   });
 });
 
+describe("the empty rune in the bar (order 115, #286)", () => {
+  test("its faint glyph 3 to 1 or more on its well (WCAG's least for a part of the interface), and still plainly not a rune he has", () => {
+    const glyph = colour(decl(".runes svg", "fill"));
+    const well = colour(decl(".runes li", "background"));
+    expect(contrast(glyph, well)).toBeGreaterThanOrEqual(3);
+    // Fainter than the words on the board (it is not a word), and a dark well beside the taken rune's gold tile, whose rune is the ink.
+    expect(contrast(glyph, well)).toBeLessThan(4.5);
+    expect(contrast(colour(decl(".runes li.lit", "background")), well)).toBeGreaterThan(1.5 * contrast(glyph, well));
+    expect(contrast(colour(decl(".runes li.lit svg", "fill")), glyph)).toBeGreaterThan(2);
+  });
+});
+
+describe("the bar's small rough edges (order 115, #286)", () => {
+  const PHONE = "(max-width: 1023px), (max-height: 599px)";
+  const MAP = "body.touch.on-map:not(:has(.story)) .apps";
+  test("a count's tick swells from its left edge: at its largest it never reaches over the lives' digit before it", () => {
+    for (const sel of [".coins", ".goldcount"]) expect(decl(sel, "transform-origin")).toBe("left center");
+  });
+  test("the runes take no press, so over a card the site's links answer the whole of their targets, the bottom over the slots too", () => {
+    expect(decl(".runes", "pointer-events")).toBe("none");
+  });
+  test("on a phone's map the site's links are folded out of sight, not out of the page: a screen reader finds them, named", () => {
+    const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+    expect(html).toContain('<nav class="apps" aria-label="Destinations">');
+    // Not `display: none` (nothing of it in the accessibility tree), nor hidden from it; clipped, as `.sr-only` is.
+    const said = RULES.filter((r) => r.media === PHONE && r.selectors.includes(MAP));
+    expect(said.some((r) => r.decls.display === "none" || r.decls.visibility === "hidden")).toBe(false);
+    expect(decl(MAP, "clip-path", PHONE)).toBe("inset(50%)");
+    expect(decl(MAP, "position", PHONE)).toBe("absolute");
+    // A keyboard's focus in them shows them.
+    expect(decl(`${MAP}:focus-within`, "clip-path", PHONE)).toBe("none");
+  });
+});
+
 describe("no word in a card or the bar under 13 CSS px (order 85, G75)", () => {
   /** Where words are: the bar, its counts and the mound's header in it, the cards and their buttons, the help line, the map's control. */
   const WHERE = /(^|[\s.#])(bar|clock|life|coins|goldcount|mazehud|mz-[\w-]+|card|finish[\w-]*|loading|help|feel|actions|tool)\b/;

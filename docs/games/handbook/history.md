@@ -10,6 +10,26 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 115: no rough edges
+
+Order 115, no rough edges (`orders/115-no-rough-edges.md`; branch `edges`; built and reviewed on 21 December, PR #411; no ADR, as no
+rule changed): five small backlog issues, each a rough edge a player sees without naming it (#266, #286, #168, #164, #145). Item 0
+found every point still there, #164 in part. A lost life cut short by a press now cuts to the flag under the beat's own dark, which
+lifts over the beat's last steps while he plays, where it was a jump in full light. The "!" over a boss goes by its entrance's clock,
+springing while the boss is shown, where it stood as a 2 px stub through the held second. Held at an entrance, a boss's drawing is kept
+10 art px inside the view (the troll's boulder on a phone on its side), and the camera follows an eased path back to him and stands
+still for the hold's last 4 steps (the plough upright), the hold no longer (`drawnX`, `settleX` in `alive/arena.ts`). The bar: the
+tick swells from its left edge, clear of the lives' digit; the runes take no press, so the site's links answer their whole targets over
+a card; the empty rune's glyph #636a8c, 3.4 to 1; the phone map's links visually hidden instead of removed, so a screen reader finds
+them. The track rat's tell shows its head and whiskers and keeps its stones up (11 to 32 pixels changing at its least), its timing the
+same. The diving salmon is clipped at the water's top, outline and all. #145 (the run's row break upright) was kept: closing it moves
+every upright picture, and the gap keeps the here-ring clear of the hearts. Run files, ghosts and the front page identical; all 380 of
+the walk's frames changed, only inside the bar's rune and count rows; the first script 58,462 bytes. The scores held.
+
+What it left: for Lars, whether the short dark at the flag is quick or a stall, the plough camera's return, the troll's boulder on its
+side, the rat's tell on a phone, the brighter empty runes, a real screen reader on the map (#413); for nobody, the site's links over a
+level's card on a phone on its side, the targets census, a boss waking on a lost life's step (#412).
+
 ## Order 114: every place finished
 
 Order 114, every place finished (`orders/114-every-place-finished.md`; branch `finished`; built and reviewed on 21 December, PR #408;

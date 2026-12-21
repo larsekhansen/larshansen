@@ -29,6 +29,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **The kit's camera never arrives** (order 115): it eases after its focus by a time constant (130 ms), so a camera asked to be back on him
+  by a given step is still a few pixels short then (the plough's entrance upright: 24 steps left, him 5 CSS px from the edge). To be
+  there at a set time, give it a path that ends there and put the focus where this frame's ease lands the camera on the path
+  (`settleX` in `alive/arena.ts`, reading the camera from `view.camXf`).
+- **A positioned element later in the page takes the presses over an earlier one's target** (order 115): the rune slots
+  (`position: relative`) answered the bottom 10 to 18 % of the site's links' 56 px targets over every card upright since order 62. Ask
+  `elementFromPoint` at every CSS pixel of a target (order 115's `bin/probe.ts` with `measure.js`), not only its middle.
+- **In zsh a glob that matches nothing is an error** (order 115): `rm -f dir/*.jsonl` with none there stopped an `&&` chain. Use
+  `find dir -name '*.jsonl' -delete`, or `;` before what must run anyway.
+
 - **A sculpted piece is a prop, and props are held to the flat props' distance** (order 114): the bridge's bronze figures drawn by
   `figure` (rectangles) were never measured, but the same lit bronze drawn as a prop came 9.48 from what he takes (the flat props'
   10), and `alive/props.test.ts` failed. Moving a drawing into the props kit brings it under the props' colour rule: give its lit tone

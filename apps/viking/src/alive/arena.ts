@@ -144,12 +144,48 @@ export function revealX(hx: number, box: { x: number; w: number }, vw: number): 
 }
 
 /**
+ * The room past the boss's body kept at its entrance where it is in the framed view already (order 115, #266), art pixels: its drawing is
+ * 2 px wider than its body each side (the troll's boulder), and a boss's own room (`ROOM.boss`, 8) clear of the view's edge past it.
+ */
+export const DRAWN = 2 + ROOM.boss;
+
+/**
+ * Where the view's middle goes at a boss's entrance where its body is in the framed view but its drawing is at the edge (order 115, #266:
+ * on its side the troll's boulder stood at the view's edge through its plate, its body 3 or 4 px in, its drawing 1 or 2): toward the boss until
+ * it has `DRAWN` room, as far as keeps his middle `NARROW.him` in from the other edge (he gives up a few pixels of his room while held).
+ */
+export function drawnX(hx: number, box: { x: number; w: number }, x: number, vw: number): number {
+  const half = vw / 2;
+  if (box.x + box.w / 2 > hx) return Math.max(x, Math.min(box.x + box.w + DRAWN - half, hx - NARROW.him + half));
+  return Math.min(x, Math.max(box.x - DRAWN + half, hx + NARROW.him - half));
+}
+
+/** The held steps an entrance's camera is back on him before its hold ends (order 115, #266): it stands still there the last few. */
+export const SETTLED = 4;
+
+/**
+ * The camera back on him by the end of a boss's entrance (order 115, #266). After the boss is shown (`reveal` held steps) the camera came
+ * back by the kit's own ease alone, which is never quite there: upright at the plough's it was still easing, him a few pixels from the
+ * view's edge, when the hold ended at step 60, and it finished in play. Now its middle goes from where it stood as the showing ended
+ * (`from`) to the framing (`to`) on a path eased in and out over the held steps left but `SETTLED`, and the focus is put where the kit's
+ * ease this frame (`elapsedMs`) brings the camera (its middle `cam` now) onto that path: so it is there, still, before the game goes on.
+ * The hold is no longer; nothing is framed but what was.
+ */
+export function settleX(from: number, to: number, cam: number, held: number, reveal: number, steps: number, elapsedMs: number): number {
+  const u = smooth(clamp((held - reveal) / Math.max(1, steps - reveal - SETTLED), 0, 1));
+  const want = from + (to - from) * u;
+  const k = 1 - Math.exp(-Math.max(0, elapsedMs) / EASE_MS);
+  return k > 1e-6 ? cam + (want - cam) / k : want;
+}
+
+/**
  * The camera's focus with the arena framed, for `camera()` in main.ts (and the frame test's walk): `focus` (his, as the page made it)
  * moved across toward `framedX` by how far the zone has eased in, his look ahead with it. `snap` (a level's start, a door, a stepped
  * picture) puts the zone where it should be at once. `reveal`: the boss's entrance is held and the boss is to be shown (`revealX`)
- * where it is not in the framed view. `pad`: the touch pad's sides on a phone on its side (`padSides`, `view.ts`). True while the zone frames anything.
+ * where it is not in the framed view. `pad`: the touch pad's sides on a phone on its side (`padSides`, `view.ts`). `held`: its entrance holds
+ * the game (order 115: its drawing kept inside the view, `drawnX`). True while the zone frames anything.
  */
-export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, reveal = false, pad?: PadSides): boolean {
+export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, reveal = false, pad?: PadSides, held = reveal): boolean {
   const dt = Math.max(0, elapsedMs);
   // His speed followed with the camera's own ease (order 95): how far the camera trails him when it follows him.
   z.v = snap ? 0 : z.v + (p.body.vx - z.v) * (1 - Math.exp(-dt / EASE_MS));
@@ -174,6 +210,8 @@ export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs
     z.x = framedX(a, hx, box, vw, pad, FIGHT95.on ? [Math.max(0, v, z.v) * LAG, Math.min(0, v, z.v) * LAG] : 0);
     // Shown only where its body is not all in the framed view (on its side it is, a few pixels inside the edge: he stays in view).
     if (reveal && !wholly(box, z.x, vw, 0)) z.x = revealX(hx, box, vw);
+    // Held at its entrance and in view, but its drawing at the edge (order 115): moved until its drawing is in, he still in view.
+    else if (held && FIGHT95.on && wholly(box, z.x, vw, 0) && !wholly(box, z.x, vw, DRAWN)) z.x = drawnX(hx, box, z.x, vw);
   }
   const to = body ? 1 : 0;
   // Showing the boss at its entrance, the zone is all there at once: the camera's own ease (the kit's 130 ms) is the only one, so it has
