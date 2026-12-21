@@ -17,7 +17,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 117 is chosen from the open backlog and the aspect map's ranking after order 116 (`../aspects/README.md`).
+Order 117, every place finished, upright too (`../orders/117-the-places-upright.md`; #409, #167; no ADR), on the branch `upright`:
+the moon in the tall sky at night upright, Korketrekkeren's packed snow under the run upright, Sagene kirke and Kampen kirke made
+readable, Bygdøy's second gap (the Opera and the Barcode), Gamle Oslo's boards with grain, the penguin as wide as its box, and
+`?debug&thrown` holding a stone or cone in flight. Built and measured; with the lead for review (`apps/viking/tools/review/o117/`).
 
 ## Next
 

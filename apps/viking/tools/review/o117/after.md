@@ -1,0 +1,56 @@
+# Order 117: every place finished, upright too, after
+
+Built on `upright` from origin/main cfaaeb1, 21 December 2026. No ADR: nothing here changes a rule (drawing, and a `?debug` step).
+Pictures (not committed) under `~/.cache/claude-scratch-larshansen/o117/`: before `shots/before-*` (item 0, `before.md`), the tries
+`shots/try1-*` and `try2-iphone` (every level's middle upright), after `shots/after-*` (item 0's places from the final build, upright on
+an iPhone and an Android, on its side, at desktop size, the thrown things), crops in `crops/`.
+
+## The items
+
+| Item | Done? | What |
+|---|---|---|
+| 0. Measure | done | `before.md`: #409's seven points and #167, each still held (Kampen and the night skies partly) |
+| 1. The places upright | done | The moon and its halo in the tall sky at night, lifted with the far view (every night level); Korketrekkeren's snow under the run packed in crusts. Every level's ground under the lane upright looked at (`try2-iphone`): none is a plain band but the ones named below |
+| 3. The penguin and the boards | done | The penguin 13 across, its box's width (held by `alive/frames.test.ts`); Gamle Oslo's wooden houses' boards with grain, one kept piece a house |
+| 2. The churches and the far view | done | Sagene kirke reads (clock, pinnacles, less haze, ten pixels higher): at desktop size by the bridge and upright at the river's middle (`auto&steps=1804`), where the view is open; at x 1,500 to 2,080 upright the near terrain covers it, as it covers the far view there. Kampen kirke's belfry and clock lit and the moon on its spire, six pixels higher. Bygdøy's second gap, with the Opera and the Barcode |
+| 4. Thrown things in flight | done | `?debug&level=<id>&thrown[=slinger\|squirrel]`: a stepped page held with the throw at the top of its arc; three addresses in `for-lars.md` |
+
+## What each got
+
+| Point | Before | After | Crops |
+|---|---|---|---|
+| The night skies upright | stars, thin clouds and curtains, no moon (behind the lifted far view) | the kit's crescent and order 96's halo lifted with the far view, 96 over the far ridge's foot, where the kit's would not clear the ridge (so never two) | `crops/b-night1.png`, `b-go.png` against `t1-night.png` |
+| Korketrekkeren upright | a plain lilac band to the pit's dark | packed crusts lit pink over blue shade following the run, old sledge tracks, a ridge, ice lenses, grains, deeper toward the dusk's blue | `crops/t1-kk.png` (try 1: nothing drawn, see below), `kk-after.png` (try 3) |
+| Sagene kirke | a pale spire behind a trunk, its tower behind the bank | brick tower with its clock, copper spire over four pinnacles, ten pixels higher | `crops/b-ae-desk.png`, `t1-desk.png`, `sagene-upright.png` |
+| Bygdøy's far view | one gap | a second by the quay at Bygdøynes (world x 3,330 to 3,740), the Opera's white roof and the Barcode across the fjord | `crops/t1-by.png` |
+| Kampen kirke | dark spire, one slit lit | both belfry openings and the clock lit (`pane` lights them), the moon on the spire's left edge and the ridge's snow, six pixels higher | `crops/b-kampen.png`, `after-kampen.png` |
+| Gamle Oslo's boards | one fill and a line a board | three tones never side by side, a lit edge, grain lines, knots, butt joints, the eaves' and sills' shade | `crops/t1-houses.png` (8x) |
+| The penguin | 11 across in a box of 13 | 13 across: the back and flipper a pixel fuller, the belly a pixel rounder, the head a pixel longer | `crops/penguin-before.png`, `penguin-after.png` (8x, its box in white) |
+| Thrown things | no step; `on=thrown&skip=12` caught none | the stone and both cones in flight | `crops/b-thrown.png`, `t1-th.png` |
+
+**Where a rule stopped me.** Nothing in the colour tests refused a colour. The kit (`packages/pixelkit`) was not touched: the moon is
+the page's own drawing in the tall sky, so the front page and its sounds are untouched by construction. Sagene kirke upright at x 1,500 to
+2,080: lifting it far enough to clear the near terrain there would float it over the river's bank on a wide screen; left.
+
+**Korketrekkeren's first try drew nothing**: the run is ramps the level draws itself (`trackY`), not tiles or the map's ramps, so the
+upright band's `things` never ran there. The packed crusts follow `trackY` (`packedRun`).
+
+## Every level's ground under the lane, upright
+
+Looked at in every level's middle upright (`shots/try2-iphone`, `crops/t2-under-a.png`, `t2-under-b.png`). Korketrekkeren's was the plain
+band (now packed crusts). Still near-plain, named and not changed: **Østensjøvannet** (the lake under the boardwalk at twilight, a dark
+band with a reed or two) and **Gamlebyen** (the harbour's water at night, deep blue with a mooring post). Both are water at their hour,
+not a ground's material; the rest carry their material down (order 104).
+
+## Found and not fixed
+
+- `?debug&level=korketrekkeren&x=…` puts him at the run's top whatever x is (order 114's two Korketrekkeren places were the start).
+- Upright, the kit's aurora band (high across the sky at desktop size) also stays behind the lifted far view; the curtains (order 82)
+  are there low over the ridge. Not lifted: it waves every frame, and drawn upright it would cost about 300 rectangles a frame.
+- Sagene kirke upright at x 1,500 to 2,080 (above).
+
+## Undo
+
+Revert the code commits (04dcfd6 and the Korketrekkeren follow-up): the moon upright, the packed snow, Sagene, Kampen, the Opera and
+the second gap, the boards, the penguin and `?debug&thrown` go back together; nothing is stored, no setting or address changed but the
+new `thrown` option. The docs commits stand or go with them.

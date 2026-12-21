@@ -1222,6 +1222,45 @@ A minute at music 5 and effects 10, to hear the mix
 the other way round:
 https://larshansen.dev/viking/?debug&level=langkaia&volumes=5,10
 
+## Every place finished, upright too (117)
+
+What order 114 left, on your phone held upright
+first. Before and after side by side:
+`apps/viking/tools/review/o117/after.md`.
+
+1. The moon. Upright, the night had no moon (it
+   sat behind the far view); now it stands in the
+   tall sky with its halo, as on a wide screen.
+https://larshansen.dev/viking/?debug&level=gamlebyen&x=1400&y=260
+https://larshansen.dev/viking/?debug&level=nabolaget&x=500
+2. Korketrekkeren's snow under the run, upright:
+   packed crusts lit pink, an old sledge track, a
+   ridge, an ice lens. Snow, or noise?
+https://larshansen.dev/viking/?debug&level=korketrekkeren&auto&steps=1621
+3. Sagene kirke at Akerselva: copper spire over
+   four small pinnacles, a clock, its brick less
+   hazed, standing higher. Do you see Sagene?
+https://larshansen.dev/viking/?debug&level=akerselva&x=2080
+4. Bygdøy: the woods open a second time by the
+   quay at the end, and across the fjord the
+   Opera's white roof and the Barcode.
+https://larshansen.dev/viking/?debug&level=bygdoy&x=3550
+5. Kampen kirke at night: both belfry openings
+   and the clock lit, the moon on its spire's
+   edge. A church, and still a night?
+https://larshansen.dev/viking/?debug&level=nabolaget&x=2950
+6. Gamle Oslo's wooden houses: the boards have
+   grain now (tones, knots, joints).
+https://larshansen.dev/viking/?debug&level=nabolaget&x=500
+7. The penguin fills its box: what hits you is
+   what you see (`&box` draws the box in white).
+https://larshansen.dev/viking/?debug&level=bygdoy&x=1790&box
+8. A thrown stone and cone held in flight, to see
+   them at the size you meet them:
+https://larshansen.dev/viking/?debug&level=bygdoy&thrown=slinger
+https://larshansen.dev/viking/?debug&level=nordmarka&thrown=squirrel
+https://larshansen.dev/viking/?debug&level=ekeberg&thrown=squirrel
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

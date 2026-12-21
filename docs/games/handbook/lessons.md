@@ -29,6 +29,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A level's ground may be ramps, not tiles** (order 117): Korketrekkeren's run is ramps over air, so the upright band's `things` (called
+  for each tile under a run of the ground's letters) never ran there, and a first try drew nothing; the map printed column by column
+  showed it. Before drawing "under the ground", print a column of the map where you look.
+- **An address can silently ignore `x=`** (order 117): `?debug&level=korketrekkeren&x=…` shows the station at the run's top whatever x
+  is, so two of order 114's "places" were the same start. Picture the run's middle by `auto&steps=` and look before naming a place.
+- **The kit's moon hides behind a lifted far view** (order 117): upright the far layers rise with him (order 45) but the kit's sky does
+  not, so anything the kit places by the world's horizon (the moon, the aurora's band) can sit behind them. Compare a night upright
+  with the same night at desktop size.
+
 - **A tool that finds a node by its shape breaks when the graph changes** (order 116): `hear/audio.ts`'s `busChain` took the master's
   input that was a filter of one input for the bus; with the effects' own volume in front of their low cut the low cut had one input,
   and the twenty-minute test found no layers on "the bus"; `voices()` (the table's edges and clicks) took the effects' whole sum for
