@@ -418,6 +418,8 @@ if (typeof document !== "undefined")
  */
 export const MUSIC_KEY = "viking.music";
 export const CHOICES = { en: ["Sound: all", "Sound: effects only", "Sound: off"], nb: ["Lyd: alt", "Lyd: bare effekter", "Lyd: av"] } as const;
+/** The site's own switch as the kit keeps it (`pixelkit/mute.ts`), shared by every page. */
+export const MUTED_KEY = "larshansen.muted";
 /** Whether the music is off (effects only). */
 export let musicOff = (() => {
   try {
@@ -462,7 +464,24 @@ export function choice(sfx: Pick<Sfx, "muted">, button: HTMLButtonElement, mute:
   button.onclick = () => to((choiceOf(sfx.muted) + 1) % 3);
   const q = new URLSearchParams(location.search);
   const asked = q.has("debug") ? ["all", "effects", "none"].indexOf(q.get("sound") ?? "") : -1;
-  if (asked >= 0) to(asked, false);
+  if (asked >= 0) {
+    // For the visit only, the switch too (order 121, #327 item 6): nothing is the bar's own switch, which the site keeps for every
+    // page; its kept choice is put back as it was.
+    const kept = (() => {
+      try {
+        return localStorage.getItem(MUTED_KEY);
+      } catch {
+        return null;
+      }
+    })();
+    to(asked, false);
+    try {
+      if (kept === null) localStorage.removeItem(MUTED_KEY);
+      else localStorage.setItem(MUTED_KEY, kept);
+    } catch {
+      // storage refused: nothing was kept either
+    }
+  }
   named();
   return named;
 }

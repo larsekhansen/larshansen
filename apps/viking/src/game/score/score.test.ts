@@ -6,7 +6,7 @@ import { ITEMS, WORDS } from "../../listen";
 import { BEDS, WEATHER_WORDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, STILL, TAKEN_UP, UNDER, choice, falls, heard, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
+import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, MUTED_KEY, STILL, TAKEN_UP, UNDER, choice, falls, heard, musicTo, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
 import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./stings";
 import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, TUNE_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
@@ -913,6 +913,37 @@ describe("the sound as a choice of three (order 93, G73)", () => {
       g.location = { search: "?debug&sound=all" };
       choice(sfx, button as never, mute as never, "en");
       expect(heard(sfx, lvl, playing).muted).toBe(false);
+    } finally {
+      g.localStorage = was.storage;
+      g.location = was.location;
+    }
+  });
+});
+
+describe("?debug&sound=none for the visit only (order 121, #327 item 6)", () => {
+  test("it presses the bar's switch, as the card does, and puts the site's kept switch back as it was", () => {
+    // The key the kit keeps the switch under, the same.
+    expect(readFileSync(`${import.meta.dir}/../../../../../packages/pixelkit/src/mute.ts`, "utf8")).toContain(`const MUTE_KEY = "${MUTED_KEY}";`);
+    const kept = new Map<string, string>();
+    const g = globalThis as unknown as { localStorage?: unknown; location?: unknown };
+    const was = { storage: g.localStorage, location: g.location };
+    g.localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };
+    try {
+      for (const before of [null, "0"]) {
+        kept.clear();
+        if (before !== null) kept.set(MUTED_KEY, before);
+        const sfx = { ...sfxOf(fakeBus().bus), muted: false };
+        // The bar's switch as the page has it: pressed, it flips the sound and the kit keeps the choice.
+        const mute = { click: () => ((sfx.muted = !sfx.muted), kept.set(MUTED_KEY, sfx.muted ? "1" : "0")) };
+        const button = { textContent: "", onclick: null as null | (() => void) };
+        g.location = { search: "?debug&sound=none" };
+        choice(sfx, button as never, mute as never, "en");
+        expect([sfx.muted, button.textContent]).toEqual([true, CHOICES.en[2]]);
+        expect(kept.get(MUTED_KEY) ?? null).toBe(before);
+      }
+      // Back to everything for the other tests.
+      g.location = { search: "?debug&sound=all" };
+      musicTo(false, false);
     } finally {
       g.localStorage = was.storage;
       g.location = was.location;
