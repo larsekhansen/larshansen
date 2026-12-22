@@ -1424,12 +1424,13 @@ function ploughBody(p: Plough, v: View) {
     light(Math.min(at(30), at(33)), y0 + 24, Math.abs(at(33) - at(30)), 3, "lamp");
     light(Math.min(at(36), at(76)), g - 4, Math.abs(at(76) - at(36)), 4, "pool");
   }
-  // About to drive again from stuck or resting (order 118, `catching`): its engine catches, three puffs of dark smoke coughed up from the
-  // stack, a new one every twelve steps; with reduced motion the three held still over it.
+  // About to drive again from stuck or resting (order 118, `catching`): its engine catches, three puffs of exhaust coughed up from the
+  // stack, white in the frost as a cold engine's is (dark smoke did not show on the night), rising, a new cough every third of a second
+  // (never faster); with reduced motion the three held still over it.
   const catches = catching(p, v.t);
   if (catches > 0) {
-    const k0 = view.reduced ? 0 : (catches - 1) % 12;
-    plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 2 + k * 2 * f, y0 - 7 - k * 5 - Math.floor(k0 / 2), 3 + k, 3 + k, `rgba(46, 42, 40, ${(0.7 - k * 0.15).toFixed(2)})`)));
+    const k0 = view.reduced ? 0 : (catches - 1) % 20;
+    plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 2 + k * 2 * f, y0 - 7 - k * 5 - Math.floor(k0 / 3), 3 + k, 3 + k, `rgba(214, 208, 200, ${(0.85 - k * 0.2).toFixed(2)})`)));
   }
   // Revving: exhaust from the stack behind the cab.
   if (fast && !view.reduced) plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 2 + k * 2, y0 - 6 - k * 4 - (age % 6), 3, 3, `rgba(70, 66, 62, ${0.6 - k * 0.15})`)));
