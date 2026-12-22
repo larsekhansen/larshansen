@@ -379,6 +379,11 @@ export interface Flats {
   empty: { sky: number; at: string };
   /** Order 103 (#338): the same at night alone (its own sky where that is the night, else the night's). */
   emptyNight: { sky: number; at: string };
+  /**
+   * Order 117 (#409): after dark, the most pixels of the moon's lit colour (`#e9eefb`, within 10) in a frame, in the column the kit and
+   * the tall sky put it in (0.78 across), from the bar down, and where: one crescent's worth at most (never two moons).
+   */
+  moon: { most: number; at: string };
   /** At each of `HELD_AT`'s places, the most of the same four over its sizes and skies. */
   held: Record<string, { sky: number; under: number; allSky: number; allUnder: number }>;
   /**
@@ -387,11 +392,23 @@ export interface Flats {
    */
   far: [string, number][];
 }
+/** The moon's lit pixels in its column (order 117): within 10 of `#e9eefb`, seven either side of 0.78 across, from `top` down. */
+export function moonLit(px: Float32Array, w: number, h: number, top: number): number {
+  const cx = Math.round(w * 0.78);
+  let n = 0;
+  for (let y = Math.max(0, top); y < h; y++)
+    for (let x = Math.max(0, cx - 7); x <= Math.min(w - 1, cx + 7); x++) {
+      const i = (y * w + x) * 3;
+      if (Math.hypot(px[i] - 0xe9, px[i + 1] - 0xee, px[i + 2] - 0xfb) <= 10) n++;
+    }
+  return n;
+}
+
 const FLATS = new Map<string, Flats>();
 export async function flats(id: string, def: LevelDef): Promise<Flats> {
   let f = FLATS.get(id);
   if (f) return f;
-  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, empty: { sky: 0, at: "" }, emptyNight: { sky: 0, at: "" }, held: {}, far: [] };
+  f = { sky: 0, under: 0, at: "", all: { sky: 0, under: 0, skyAt: "", underAt: "" }, empty: { sky: 0, at: "" }, emptyNight: { sky: 0, at: "" }, moon: { most: 0, at: "" }, held: {}, far: [] };
   const farMost = new Map<string, number>();
   const { play, at } = await places(id, def);
   const was = { ...view };
@@ -418,6 +435,10 @@ export async function flats(id: string, def: LevelDef): Promise<Flats> {
           if (share(over.all) > f.all.sky) Object.assign(f.all, { sky: share(over.all), skyAt: where });
           if (share(over.empty) > f.empty.sky) f.empty = { sky: share(over.empty), at: where };
           if (r.phase === "night" && share(over.empty) > f.emptyNight.sky) f.emptyNight = { sky: share(over.empty), at: where };
+          if (r.phase === "night" || r.phase === "twilight") {
+            const n = moonLit(r.px, v.w, v.h, top);
+            if (n > f.moon.most) f.moon = { most: n, at: where };
+          }
           if (s === night) continue;
           const under = r.rows(feet + 1, v.h);
           const above = share(over.longest);
