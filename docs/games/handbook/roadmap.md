@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 119 is chosen from the open backlog and the aspect map's ranking after order 118 (`../aspects/README.md`).
+Order 119, where it happens (`../orders/119-where-it-happens.md`, ADR 0099), on branch `where`, built and waiting for the lead's review: the world's sounds panned to where they happen and Mono; a bed by the hour and the weather (#218); Langkaia out of the first script; four more bodies a phone plays and the access line clear of Back (#415); the pause at rest (#421 item 1). Not pushed.
 
 ## Next
 

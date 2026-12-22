@@ -9,6 +9,9 @@ Decided 2026-12-15 by the order 98 implementer, on the lead's order (`docs/games
 [0053](0053-without-feels-file.md) (what the first script draws without feel's file), which stand. Before and after:
 `apps/viking/tools/review/o98/`.
 
+Amended by [0099](0099-where-it-happens.md) (order 119): the first level is no longer in the first script; Langkaia comes in its own
+file, asked for as the page starts.
+
 ## Context
 
 The first script had 11 bytes left of the order before's 59,700 (59,689, #342), so the mirrored layout's switch could not go on the

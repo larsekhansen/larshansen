@@ -29,6 +29,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A panner in the middle is 3 dB down on each side** (order 119): a StereoPannerNode is equal-power, so a mono sound through it at
+  pan 0 reaches each side at 0.71, where the same sound unpanned reaches both at 1. Panning every world sound without making that up
+  (√2, the kit's `PANNED`) would have made them all 3 dB quieter than the music they rank over. Check the middle, not only the sides.
+- **A recorded run replays what was called, not what the code now calls** (order 119): `hear.ts --runs` keeps each sound's call; the
+  pans are in the call, so a minute of order 116's runs on the panned code plays everything in the middle. Record the runs again to
+  measure a change in how a sound is called, and keep the old ones to show the rest of the mix stood still.
+- **The first script's wall is moved, not leaned on** (order 119): every order since 113 found a few hundred bytes to cut. Langkaia
+  coming in its own file, as every other level, gave 5,351 at once, and the first frame already waited for a file fetched beside it.
+  Look for what is in the first script only because it came first.
 - **A gap on the aspect map can be out of date before its round comes** (order 118): G100 said idle screens drew at the display's full
   rate; order 90 had made them rest (15 a second, the pause 1) a week before. Measure the claim first, and say so when it is already
   right, rather than building it again.

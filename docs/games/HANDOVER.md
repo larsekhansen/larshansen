@@ -3307,6 +3307,28 @@ Order 118 (`orders/118-fair-warning.md`; ADR 0098; the aspect map's G61, G96 and
 - **Open**: #421 (the cards' 15 a second, in the first script; review.sh and the system font), #422 for Lars (a sound for an
   opening closing; the blink).
 
+## Order 119: where it happens
+
+Order 119 (`orders/119-where-it-happens.md`; ADR 0099; the aspect map's A3.4, #218, #415, #421 item 1). Measured first:
+`tools/review/o119/before.md`; after: `after.md`; scores: `aspects.md`.
+
+- **The pan** (the kit's `SfxOptions.pan`, the viking page's alone; `game/score/pan.ts`, `whereOf`): `play` and `voice` take an `at`
+  `{ pan, db }`. The thing's x against the view's middle over its half width, times 0.55, made up by √2 (`PANNED`) so the middle is the
+  sound unpanned; 4 dB quieter half a view past the edge. Every world sound and a boss's (`before.md` §1 has the list); his own, the
+  interface's, the music, the crowd and the houselights in the middle. A place's own sounds (order 80) to 0.55 from 0.8. Front page
+  and maze: unchanged, all in the middle. `hear/runs.ts` records `at`, so record runs again to measure it.
+- **Mono**: the ninth row of the settings card (`viking.mono`, "1" when on), kept by starting over; `mono.on` in `pan.ts`.
+- **Beds by hour and weather** (`game/score/beds.ts`: `AT_HOUR`, `SNOWED`, `RAIN`, `bedOf`, `bedId`, `heardIn`; `heard.ts`): a bed's
+  id is its kind, or `kind@hour[+snow][+rain]` where it differs; it follows `scene.skies.sky` with a four-second turn (`TURN`) from the
+  old bed's place in its cycle. Every bed as written stays the same id and sound. `?listen` has every variant.
+- **Room**: Langkaia, `render/ship.ts` and the kit's `landmarks.ts` in Langkaia's own chunk (`LOADERS`, `LEVEL`, `OWN`): the first script
+  53,112 bytes gzipped.
+- **Bodies**: `STONE_BODY` (through `named`), `ARRIVE_BODY`, `HIT_BODY`, `GLUG_BODY` in `render/feel.ts`, about 30 % over 250 Hz each,
+  held by `tools/hear.test.ts`; `?debug&mix=118` plays them as before.
+- **Access line**: upright under the title (`styles.css`, "access line in view upright").
+- **Rest**: the pause at rest waits for a change or the next whole minute (`game/rest.ts`, `untilMinute`).
+- **Not done**: a sample under the pause card (#415 item 3). Nobody has listened to any of it.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

@@ -3,6 +3,9 @@
 Decided 2026-11-15 by the order 17 implementer, on the planner's order (order 17, J1: "make the build or a
 test fail over 60 kB, so the budget is enforced and not remembered"). Adjusts [0011](0011-levels-on-demand-60kb.md).
 
+Amended by [0099](0099-where-it-happens.md) (order 119): Langkaia, its longship and the kit's landmarks left the first script for a
+file of their own, as every other level's (58,457 to 53,112 bytes gzipped). The budget stands.
+
 ## Decision
 - `apps/viking/vite.config.ts` has a plugin, `firstScriptBudget`, that gzips the page's first script as it is
   written (the entry chunk, after vite's own plugins have finished it) and fails the build over 60 kB. It

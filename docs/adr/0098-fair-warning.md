@@ -6,6 +6,9 @@ G61 (S1.3-3), G96 (X1.5-1) and G100 (P1.9). Within [0039](0039-colour-says-what-
 alone), [0072](0072-light-on-the-phone.md) (the rest, the quality ladder) and [0081](0081-the-blow-that-lands.md) (the blow, his hurt
 area). Before and after: `apps/viking/tools/review/o118/`.
 
+Amended by [0099](0099-where-it-happens.md) (order 119): the idle loop's pause at rest now waits for a change or the next whole minute,
+not each second.
+
 ## Context
 
 Silksong is hard and fair: every attack and every trap shows itself before it bites. The aspect map asked whether the game's timed rules
