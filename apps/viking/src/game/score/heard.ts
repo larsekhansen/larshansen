@@ -297,19 +297,26 @@ export const FALL = 2.8;
 
 /** The page's storage of the endings heard (order 80): "1", "2" or "12". */
 export const ENDED = "viking.ended";
-const store = {
-  get: () => {
-    try {
-      return localStorage.getItem(ENDED) ?? "";
-    } catch {
-      return "";
-    }
-  },
+/**
+ * The endings heard in this visit too (order 121, #238): where the page's storage is refused (a private window), the ending sounds once
+ * a visit, not at every card that says a line is complete. Starting over loads the page again, so it begins empty there too.
+ */
+export const endedHere = { was: "" };
+const kept = () => {
+  try {
+    return localStorage.getItem(ENDED) ?? "";
+  } catch {
+    return "";
+  }
+};
+export const store = {
+  get: () => kept() + endedHere.was,
   add: (n: number) => {
+    endedHere.was += n;
     try {
-      localStorage.setItem(ENDED, `${store.get()}${n}`);
+      localStorage.setItem(ENDED, `${kept()}${n}`);
     } catch {
-      // Not kept: it may play again on a later visit.
+      // Not kept: it may play again on a later visit (not in this one).
     }
   }
 };

@@ -6,7 +6,7 @@ import { ITEMS, WORDS } from "../../listen";
 import { BEDS, WEATHER_WORDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, FLOOR, LEAD, MUSIC, MUSIC_KEY, STILL, TAKEN_UP, UNDER, choice, falls, heard, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
+import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, STILL, TAKEN_UP, UNDER, choice, falls, heard, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
 import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./stings";
 import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, TUNE_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
@@ -626,6 +626,40 @@ describe("the ending (order 80)", () => {
     } finally {
       if (had === undefined) delete g.localStorage;
       else g.localStorage = had;
+      endedHere.was = "";
+    }
+  });
+
+  test("order 121 (#238): where the page's storage is refused, the ending sounds once a visit, not at every line's end", () => {
+    const g = globalThis as Record<string, unknown>;
+    const had = g.localStorage;
+    const refused = () => {
+      throw new Error("refused");
+    };
+    g.localStorage = { getItem: refused, setItem: refused };
+    endedHere.was = "";
+    try {
+      const { bus, made } = fakeBus();
+      const sfx = sfxOf(bus);
+      const lvl = level("ekeberg", "street");
+      const ring = { ...playing, finished: true, card: "clear", ending: 1 };
+      const of = new Set(loopOf("ending").notes.map((n) => JSON.stringify(n.parts)));
+      const endings = () => made.filter((l) => l.notes.length > 0 && l.notes.every(([parts]) => of.has(JSON.stringify(parts)))).length;
+      heard(sfx, lvl, playing);
+      heard(sfx, lvl, ring);
+      for (let t = 1; t < 1 + loopOf("ending").loop + 1; t += 1 / 30) ((bus.now = t), heard(sfx, lvl, ring));
+      expect(endings()).toBe(1);
+      expect(endedStore.get()).toBe("1");
+      // The same line's end again in this visit (a later level's card, the line still complete): nothing.
+      heard(sfx, level("kart"), playing);
+      heard(sfx, lvl, playing);
+      const from = bus.now! + 1;
+      for (let t = from; t < from + 30; t += 1 / 30) ((bus.now = t), heard(sfx, lvl, ring));
+      expect(endings()).toBe(1);
+    } finally {
+      if (had === undefined) delete g.localStorage;
+      else g.localStorage = had;
+      endedHere.was = "";
     }
   });
 });
