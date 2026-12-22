@@ -4,6 +4,15 @@ import { dirname, resolve } from "node:path";
 import { BUILT } from "../levels/index";
 import { bannerAlpha } from "./banner";
 import { runeFlight } from "./dusk";
+import { target } from "@larshansen/pixelkit/paint";
+import { LOKI_STEPS, closing, type Loki } from "../game/loki";
+import { newPlay } from "../game/play";
+import { PLOUGH_STEPS, catching, type Plough } from "../game/plough";
+import { loadLevel } from "../levels/index";
+import { ploughWarns } from "../levels/nabolaget";
+import type { Boss, View } from "../levels/types";
+import { skyOf } from "./fields";
+import { warns as lokiWarns } from "./loki";
 import { H, W, comesBack, recorder, withView, type ReducedJob } from "./reduced.walk";
 import { workerPool } from "./workers";
 // With reduced motion nothing flashes (order 30, debt 5; order 31, item 4).
@@ -199,5 +208,48 @@ describe("with reduced motion nothing flashes (orders 30 and 31)", () => {
   test("the map: its mirror balls, the encore's stop, the longship and the lanterns hold still", async () => {
     const [found] = await drawn<string[]>([{ part: "map" }]);
     expect(found).toEqual([]);
+  }, 60_000);
+});
+
+describe("order 118 (ADR 0098): a boss's opening closing has a still warning", () => {
+  /** The boss drawn alone at clock t, the camera on it, recorded; the view as the page's for its level. */
+  async function staged(id: string, set: Record<string, unknown>) {
+    const def = await loadLevel(id);
+    const p = newPlay(def, { pole: true, shield: undefined as never, hasShield: true });
+    const boss = def.boss as Boss<{ x: number; since: number; def: { floor: number } }>;
+    const s = Object.assign(boss.create(), set, { since: 1000 });
+    const v = (t: number) => ({ sky: skyOf(def, "day"), t, alpha: 1, doors: new Map(), now: new Date(2026, 5, 15, 12), him: { x: s.x + 80, y: s.def.floor - 7 }, flourish: null, facing: -1, troll: null, flags: [], enemies: p.enemies, boss: s, cleared: [], runeAt: null, grounds: p.grounds?.state ?? null }) as unknown as View;
+    const at = { x: Math.round(s.x) - W / 2, y: s.def.floor - H + 20, w: W, h: H };
+    const print = (t: number) => withView(true, () => {
+      const rec = recorder(W, H);
+      target(rec.ctx);
+      def.art.boss?.(s, v(t));
+      return rec.done();
+    }, at);
+    return { s, print };
+  }
+  test("Loki's pose and reel: the warning red steady from its first step with reduced motion; the pose's stars go out once, never back", async () => {
+    for (const [phase, length] of [["pose", LOKI_STEPS.pose], ["reel", LOKI_STEPS.reel]] as const) {
+      const { s, print } = await staged("encore", { phase, hits: phase === "reel" ? 1 : 0, round: 1, x: 0 });
+      Object.assign(s, { x: ((s as unknown as Loki).def.x0 + (s as unknown as Loki).def.x1) / 2 });
+      const first = Array.from({ length }, (_, k) => 1000 + k).find((t) => closing(s as unknown as Loki, t) > 0)!;
+      const red: boolean[] = [];
+      withView(true, () => { for (let t = first; t < 1000 + length; t++) red.push(lokiWarns(s as unknown as Loki, t)); });
+      expect({ phase, steady: red.every(Boolean), before: withView(true, () => lokiWarns(s as unknown as Loki, first - 1)) }).toEqual({ phase, steady: true, before: false });
+      const prints = Array.from({ length: 1000 + length - first }, (_, k) => print(first + k));
+      expect({ phase, comesBack: comesBack(prints) }).toEqual({ phase, comesBack: false });
+      if (phase === "pose") expect({ phase, seen: print(first - 1) !== print(first) }).toEqual({ phase, seen: true });
+    }
+  }, 60_000);
+  test("the plough stuck: the warning red steady with reduced motion, its smoke held, seen and never coming back", async () => {
+    for (const [phase, length] of [["stuck", PLOUGH_STEPS.stuck], ["rest", PLOUGH_STEPS.rest]] as const) {
+      const { s, print } = await staged("nabolaget", { phase, x: 2600, dir: -1 });
+      const first = Array.from({ length }, (_, k) => 1000 + k).find((t) => catching(s as unknown as Plough, t) > 0)!;
+      const red: boolean[] = [];
+      withView(true, () => { for (let t = first; t < 1000 + length; t++) red.push(ploughWarns(s as unknown as Plough, t)); });
+      expect({ phase, steady: red.every(Boolean), before: withView(true, () => ploughWarns(s as unknown as Plough, first - 1)) }).toEqual({ phase, steady: true, before: false });
+      const prints = Array.from({ length: 1000 + length - first }, (_, k) => print(first + k));
+      expect({ phase, comesBack: comesBack(prints), seen: print(first - 1) !== print(first) }).toEqual({ phase, comesBack: false, seen: true });
+    }
   }, 60_000);
 });

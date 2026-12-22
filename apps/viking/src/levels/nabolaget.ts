@@ -1460,11 +1460,15 @@ function ploughBody(p: Plough, v: View) {
  * charging at him), in the calm pale while it cannot (parked, revving in place, stuck, turning, beaten).
  */
 function plough(p: Plough, v: View) {
-  // About to drive again (order 118, ADR 0098): the warning red blinks in from its first step, ten steps on and ten off (three times a
-  // second at most), steady with reduced motion, as a hazard's edge does through its warning.
-  const into = catching(p, v.t);
-  const warns = into > 0 && (view.reduced || Math.floor((into - 1) / 10) % 2 === 0);
-  outlined(() => ploughBody(p, v), undefined, p.phase === "drive" || p.phase === "charge" || warns ? ENEMY.warning : ROLES.calm);
+  outlined(() => ploughBody(p, v), undefined, p.phase === "drive" || p.phase === "charge" || ploughWarns(p, v.t) ? ENEMY.warning : ROLES.calm);
+}
+/**
+ * About to drive again (order 118, ADR 0098): the warning red blinks in from its first step, ten steps on and ten off (three times a
+ * second at most), steady with reduced motion, as a hazard's edge does through its warning.
+ */
+export function ploughWarns(p: Plough, t: number) {
+  const into = catching(p, t);
+  return into > 0 && (view.reduced || Math.floor((into - 1) / 10) % 2 === 0);
 }
 
 /** The flourish: the Pi's light turns green (drawn by the house), the windows of the street warm up, the northern lights flare green over the yellow house. */

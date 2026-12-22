@@ -651,7 +651,7 @@ function stars(s: Loki, t: number) {
  * outline blinks the warning red, as a hazard's edge does through its warning: ten steps red from its first step, ten calm, and so on
  * (three times a second at most, under WCAG's flash limit), steady with reduced motion.
  */
-const warns = (s: Loki, t: number) => {
+export const warns = (s: Loki, t: number) => {
   const left = closing(s, t);
   return left > 0 && (view.reduced || Math.floor((CLOSING - left) / 10) % 2 === 0);
 };
