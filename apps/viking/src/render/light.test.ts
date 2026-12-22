@@ -3,7 +3,7 @@ import { createLoop } from "@larshansen/pixelkit/scene";
 import { view } from "@larshansen/pixelkit/paint";
 import { quality } from "../view";
 import { TOP } from "../game/ladder";
-import { BEAT, SETTLE, type Screen } from "../game/rest";
+import { MINUTE, SETTLE, type Screen } from "../game/rest";
 import { WAKES, WORDS, createAwake, light, type LightPage } from "./light";
 
 // Light on the phone (order 90, ADR 0072): what wakes a resting page, the screen kept awake, the "how it ran" card and its copy, the
@@ -162,11 +162,12 @@ describe("what wakes a resting page (order 90, G53)", () => {
     );
     loop.start();
     for (let i = 0; i < SETTLE + 10; i++) vsync();
-    // Settled: a frame a second, and none in the next half second.
+    // Settled: nothing until the next whole minute (order 119), and none in the next half second.
     draws = 0;
     for (let i = 0; i < 30; i++) vsync();
     expect(draws).toBe(0);
-    expect(s.l.rest()).toBe(BEAT);
+    const until = s.l.rest();
+    expect(until > 0 && until <= MINUTE).toBe(true);
     // Every event `light` listens for wakes the page (`page.wake`), and a woken loop draws at the next screen frame.
     for (const e of WAKES) {
       const before = s.st.wakes;

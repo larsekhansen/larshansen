@@ -8,6 +8,9 @@ said before, and this one does), [0001](0001-front-page-is-the-cloth.md) and
 [0005](0005-checking-without-a-player.md) (the front page untouched: everything new in the kit is opt-in), which stand. Before and
 after: `apps/viking/tools/review/o90/`.
 
+Amended by [0099](0099-where-it-happens.md) (order 119): the pause card at rest draws nothing until something changes or the next whole
+minute (about 0.017 frames a second, from 1).
+
 ## Context
 
 Every frame time this repo had was the Pi's software renderer, or a page drawn fifty times under `?debug&perf`. Nobody knew how the

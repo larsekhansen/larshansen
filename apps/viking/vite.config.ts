@@ -8,7 +8,7 @@ import { homeScreen } from "./src/home/plugin";
 // fetch. The last three levels' own swatches, and the bosses' rules, go with their level. The
 // scripted routes (for `?debug&auto`) and the scripted player are files of their own, fetched
 // only under `?debug&auto`; what only `?debug` needs is one more. The maze splits as it likes.
-const LEVEL = /\/src\/levels\/(akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)\.ts$/;
+const LEVEL = /\/src\/levels\/(langkaia|akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)\.ts$/;
 const ROUTE = /\/src\/levels\/routes\/(\w+)\.ts$/;
 // A level's own swatches and its boss come with it: they are imported by that level alone.
 // Line 2's kit pieces come with the level that uses them (the rocking deck and the oars with Bygdøy); the
@@ -16,13 +16,14 @@ const ROUTE = /\/src\/levels\/routes\/(\w+)\.ts$/;
 // `kept` (what is drawn once and copied, ADR 0036, 0041), which the levels that keep or stamp their drawing fetch,
 // and the kit's dark, which Nordmarka's night and the maze's dark level both draw with; the night of a level's own
 // (`render/night`) goes with the kit's dark, since Nordmarka and Vålerenga both draw theirs with it (order 33). The talk panel
-// and the portraits in it (order 47, `render/talk`, `render/faces`) come with the encore, the one level that speaks so.
-const OWN: Record<string, string> = { "swatches/metro": "stortinget", "swatches/river": "akerselva", "swatches/ice": "holmenkollen", kept: "kept", dark: "dark", "swatches/hill": "ekeberg", "swatches/winter": "nabolaget", "swatches/museum": "bygdoy", "swatches/park": "vigelandsparken", "swatches/sledge": "korketrekkeren", "swatches/lake": "ostensjovannet", "swatches/site": "bjorvika", "swatches/ruins": "gamlebyen", "game/serpent": "gamlebyen", "game/plough": "nabolaget", "game/troll": "nordmarka", "game/loki": "encore", "game/tune": "encore", "render/loki": "encore", "render/faces": "encore", "render/talk": "encore", "render/night": "dark", deck: "bygdoy", sink: "sink", oars: "bygdoy" };
-const OWNED = /\/(swatches\/metro|swatches\/river|swatches\/ice|swatches\/hill|swatches\/winter|swatches\/museum|swatches\/park|swatches\/sledge|swatches\/lake|swatches\/site|swatches\/ruins|game\/serpent|game\/plough|game\/troll|game\/loki|game\/tune|render\/loki|render\/faces|render\/talk|render\/night|deck|sink|oars|kept|dark)\.ts$/;
+// and the portraits in it (order 47, `render/talk`, `render/faces`) come with the encore, the one level that speaks so. Langkaia's
+// longship and the kit's landmarks (the Barcode, the Munch) come with Langkaia, which alone draws them (order 119, ADR 0099).
+const OWN: Record<string, string> = { "swatches/metro": "stortinget", "swatches/river": "akerselva", "swatches/ice": "holmenkollen", kept: "kept", dark: "dark", "swatches/hill": "ekeberg", "swatches/winter": "nabolaget", "swatches/museum": "bygdoy", "swatches/park": "vigelandsparken", "swatches/sledge": "korketrekkeren", "swatches/lake": "ostensjovannet", "swatches/site": "bjorvika", "swatches/ruins": "gamlebyen", "game/serpent": "gamlebyen", "game/plough": "nabolaget", "game/troll": "nordmarka", "game/loki": "encore", "game/tune": "encore", "render/loki": "encore", "render/faces": "encore", "render/talk": "encore", "render/night": "dark", deck: "bygdoy", sink: "sink", oars: "bygdoy", "render/ship": "langkaia", landmarks: "langkaia" };
+const OWNED = /\/(swatches\/metro|swatches\/river|swatches\/ice|swatches\/hill|swatches\/winter|swatches\/museum|swatches\/park|swatches\/sledge|swatches\/lake|swatches\/site|swatches\/ruins|game\/serpent|game\/plough|game\/troll|game\/loki|game\/tune|render\/loki|render\/faces|render\/talk|render\/night|render\/ship|landmarks|deck|sink|oars|kept|dark)\.ts$/;
 
 /**
- * The first script's budget (ADR 0011): the script the page loads first (the kit, the rules, the line map,
- * Langkaia) must stay under 60 kB gzipped, measured as vite reports it (zlib's gzip in the process vite runs
+ * The first script's budget (ADR 0011): the script the page loads first (the kit, the rules, the line map; Langkaia
+ * until order 119) must stay under 60 kB gzipped, measured as vite reports it (zlib's gzip in the process vite runs
  * in). Over it, the build fails, so the budget is enforced and not remembered.
  */
 const BUDGET_KB = 60;

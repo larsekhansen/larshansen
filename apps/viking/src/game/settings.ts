@@ -7,17 +7,20 @@ import { browserLang } from "@larshansen/pixelkit/i18n";
 import { view } from "@larshansen/pixelkit/paint";
 
 /** Where each is kept. Sound, the thumb, the body and help keep their own keys, as before (ADR 0012, 0079, 0059, 0088). */
-export const SETTING_KEYS = { lang: "viking.lang", motion: "viking.motion", vibration: "viking.vibration" } as const;
+export const SETTING_KEYS = { lang: "viking.lang", motion: "viking.motion", vibration: "viking.vibration", mono: "viking.mono" } as const;
 
 export type LangChoice = "device" | "nb" | "en";
 export type MotionChoice = "device" | "less" | "full";
 export type VibrationChoice = "device" | "on" | "off";
+/** Every sound in the middle (order 119, ADR 0099, X1): for one ear or one earbud. Off unless chosen. */
+export type MonoChoice = "off" | "on";
 export interface Settings {
   lang: LangChoice;
   motion: MotionChoice;
   vibration: VibrationChoice;
+  mono: MonoChoice;
 }
-export const DEFAULTS: Settings = { lang: "device", motion: "device", vibration: "device" };
+export const DEFAULTS: Settings = { lang: "device", motion: "device", vibration: "device", mono: "off" };
 
 /** A store's read, or null: localStorage's, or a test's. */
 export type Read = (key: string) => string | null;
@@ -61,16 +64,18 @@ export function readSettings(get: Read = read): Settings {
   const lang = at(SETTING_KEYS.lang);
   const motion = at(SETTING_KEYS.motion);
   const vibration = at(SETTING_KEYS.vibration);
+  const mono = at(SETTING_KEYS.mono);
   return {
     lang: lang === "nb" || lang === "en" ? lang : "device",
     motion: motion === "less" || motion === "full" ? motion : "device",
-    vibration: vibration === "1" ? "on" : vibration === "0" ? "off" : "device"
+    vibration: vibration === "1" ? "on" : vibration === "0" ? "off" : "device",
+    mono: mono === "1" ? "on" : "off"
   };
 }
 
 /** A setting chosen: kept, or its key removed when it is the default again (so a default is never a stored value). */
 export function keep<K extends keyof Settings>(k: K, v: Settings[K]) {
-  const stored = v === "device" ? null : k === "vibration" ? (v === "on" ? "1" : "0") : v;
+  const stored = v === "device" || (k === "mono" && v === "off") ? null : k === "vibration" || k === "mono" ? (v === "on" ? "1" : "0") : v;
   write(SETTING_KEYS[k], stored);
 }
 

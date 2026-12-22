@@ -23,7 +23,7 @@ function storage(o: Record<string, string>) {
 describe("the settings, kept and read", () => {
   test("nothing stored is today's game", () => {
     expect(readSettings(from({}))).toEqual(DEFAULTS);
-    expect(DEFAULTS).toEqual({ lang: "device", motion: "device", vibration: "device" });
+    expect(DEFAULTS).toEqual({ lang: "device", motion: "device", vibration: "device", mono: "off" });
     expect(langOf("device", "nb")).toBe("nb");
     expect(langOf("device", "en")).toBe("en");
     expect(reducedOf("device", true)).toBe(true);
@@ -34,8 +34,8 @@ describe("the settings, kept and read", () => {
 
   test("each choice read back", () => {
     const s = readSettings(from({ [SETTING_KEYS.lang]: "nb", [SETTING_KEYS.motion]: "full", [SETTING_KEYS.vibration]: "0" }));
-    expect(s).toEqual({ lang: "nb", motion: "full", vibration: "off" });
-    expect(readSettings(from({ [SETTING_KEYS.lang]: "en", [SETTING_KEYS.motion]: "less", [SETTING_KEYS.vibration]: "1" }))).toEqual({ lang: "en", motion: "less", vibration: "on" });
+    expect(s).toEqual({ lang: "nb", motion: "full", vibration: "off", mono: "off" });
+    expect(readSettings(from({ [SETTING_KEYS.lang]: "en", [SETTING_KEYS.motion]: "less", [SETTING_KEYS.vibration]: "1" }))).toEqual({ lang: "en", motion: "less", vibration: "on", mono: "off" });
     expect(langOf("en", "nb")).toBe("en");
     expect(reducedOf("full", true)).toBe(false);
     expect(reducedOf("less", false)).toBe(true);
@@ -60,7 +60,7 @@ describe("the settings, kept and read", () => {
       keep("motion", "less");
       keep("vibration", "off");
       expect(s.keys()).toEqual(["viking.lang", "viking.motion", "viking.vibration"]);
-      expect(readSettings()).toEqual({ lang: "en", motion: "less", vibration: "off" });
+      expect(readSettings()).toEqual({ lang: "en", motion: "less", vibration: "off", mono: "off" });
       keep("vibration", "on");
       expect(read("viking.vibration")).toBe("1");
       for (const k of ["lang", "motion", "vibration"] as const) keep(k, "device");
@@ -265,6 +265,28 @@ describe("the three choices and the volumes agree (order 116, ADR 0097)", () => 
     } finally {
       h.musicHook.on = hook;
       h.musicTo(was, false);
+    }
+  });
+});
+
+describe("Mono (order 119, ADR 0099)", () => {
+  test("off unless chosen; kept as 1, off kept as no key; read back; kept by starting over", () => {
+    expect(readSettings(from({})).mono).toBe("off");
+    expect(readSettings(from({ [SETTING_KEYS.mono]: "1" })).mono).toBe("on");
+    expect(readSettings(from({ [SETTING_KEYS.mono]: "yes" })).mono).toBe("off");
+    const s = storage({});
+    const was = globalThis.localStorage;
+    Object.defineProperty(globalThis, "localStorage", { value: s, configurable: true });
+    try {
+      keep("mono", "on");
+      expect(s.keys()).toEqual(["viking.mono"]);
+      expect(readSettings().mono).toBe("on");
+      expect(startOver(s)).toEqual([]);
+      expect(s.keys()).toEqual(["viking.mono"]);
+      keep("mono", "off");
+      expect(s.keys()).toEqual([]);
+    } finally {
+      Object.defineProperty(globalThis, "localStorage", { value: was, configurable: true });
     }
   });
 });

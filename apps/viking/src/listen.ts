@@ -1,7 +1,7 @@
 import type { Lang } from "@larshansen/pixelkit/i18n";
 import { langNow } from "./game/settings";
 import type { Layer } from "@larshansen/pixelkit/sfx";
-import { BEDS, type BedKind } from "./game/score/beds";
+import { BEDS, WEATHER_WORDS, bedId, heardIn, type BedKind, type Weather } from "./game/score/beds";
 import { FIGHTS, type FightKind } from "./game/score/fights";
 import { beatFight, given, hush, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
 import { SOUNDS, type PlaceKind } from "./game/score/places";
@@ -14,7 +14,7 @@ import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName }
 // game, ducked as in the game, and the sound button mutes it), and while it plays the game's own score is silent. Its own file,
 // fetched only under `?listen` (by the score's file, not the first script).
 
-type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker };
+type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind | `${BedKind}@${string}`; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker };
 
 /**
  * The voices (order 107, ADR 0089): his, each take in turn a second apart (the sigh with the lost life's notes it sounds under, as in
@@ -58,6 +58,11 @@ const FIGHT_AT: Record<FightKind, { piece: PieceId; bed: BedKind }> = {
   plough: { piece: "line1", bed: "snow" },
   serpent: { piece: "line2-night", bed: "street" }
 };
+/** An hour and a weather in words (order 119). */
+function told(lang: Lang, w: Weather) {
+  const t = WEATHER_WORDS[lang];
+  return [t[w.hour], w.snow ? t.snow : "", w.rain ? t.rain : ""].filter(Boolean).join(", ");
+}
 /** A boss's layer is beaten this long after it comes in, seconds: its fall is heard, and the piece goes on. */
 const BEAT_AFTER = 32;
 
@@ -71,6 +76,13 @@ export const ITEMS: readonly Item[] = [
   ...(Object.keys(FIGHTS) as FightKind[]).map((f) => ({ id: `fight-${f}`, ...FIGHT_AT[f], fight: f, words: { nb: `${FIGHTS[f].words.nb}; slått etter et halvt minutt`, en: `${FIGHTS[f].words.en}; beaten after half a minute` } })),
   { id: "ending", piece: "ending", words: { nb: "Slutten: temaet én gang, når en linje er fullført", en: "The ending: the theme once, when a line is complete" } },
   ...KINDS.map((k) => ({ id: `bed-${k}`, bed: k, words: BEDS[k].words })),
+  // Each bed at every hour and in every weather it can be played in (order 119, #218), as the game changes it.
+  ...KINDS.flatMap((k) =>
+    heardIn(k)
+      .map((w) => ({ k, w, id: bedId(k, w) }))
+      .filter((v) => v.id !== k)
+      .map(({ k, w, id }) => ({ id: `bed-${id}`, bed: id as `${BedKind}@${string}`, words: { nb: `${BEDS[k].words.nb}; ${told("nb", w)}`, en: `${BEDS[k].words.en}; ${told("en", w)}` } }))
+  ),
   { id: "places", places: true, words: { nb: "Stedenes lyder, én etter én, annenhver fra venstre og høyre", en: "The places' sounds, one after another, from the left and the right in turn" } },
   { id: "encore", piece: "encore", words: { nb: "Lokis glamrock i ekstranummeret", en: "Loki's glam rock in the encore" } },
   ...KINDS.map((k) => ({ id: `line1-${k}`, piece: "line1" as const, bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),

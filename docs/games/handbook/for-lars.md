@@ -1298,6 +1298,52 @@ https://larshansen.dev/viking/?debug&steps=559&level=nabolaget&x=2880
    game's own letters turned off:
 https://larshansen.dev/viking/?debug&told&steps=30&type=system#kart
 
+## Where it happens (119)
+
+The world's sounds now come from where they
+happen: a cannon on the right of the screen is
+heard on the right, and a little quieter when it
+is beyond the edge. His own sounds, the buttons'
+and the music stay in the middle. The beds (the
+air under the music) change with the hour and
+the weather. Before and after:
+`apps/viking/tools/review/o119/after.md`. Nobody
+has heard any of it: the Pi plays nothing.
+
+With headphones first, then on the phone's own
+speaker.
+
+1. Vigelandsparken: walk past the sheep and the
+   drums. With headphones, does each come from
+   its side, gently (not hard left or right)?
+   Does anything sound further away than it is?
+https://larshansen.dev/viking/?debug&level=vigelandsparken
+2. Mono: on the settings card (the ninth row).
+   With it on, every sound in the middle again.
+   Turn it on, start over: still on?
+https://larshansen.dev/viking/?debug&steps=40&paused&settings#langkaia
+3. The park at night: quieter, darker, the day's
+   birds gone, an owl now and then. Is it night?
+   Is the owl ever taken for something in the
+   game?
+https://larshansen.dev/viking/?debug&level=vigelandsparken&sky=night
+   In snow (muffled):
+https://larshansen.dev/viking/?debug&level=vigelandsparken&sky=winter
+   In any level the T key turns the sky; the bed
+   follows over four seconds. Do you hear a cut?
+4. Every bed at every hour, on the listening page
+   (the beds' rows, each named with its hour):
+https://larshansen.dev/viking/?debug&told&listen#kart
+5. On the phone's speaker: a rune stone lit in
+   Jernhaugen, a lift or a boat stopping for you,
+   a hit on a boss and a pad sinking under you
+   (the glug) were nearly silent there. Do you
+   hear them now? Is any of them harsh? The maze
+   in the game (light a stone):
+https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
+6. Upright, the settings card's small "For access"
+   line is under the title now, not behind Back.
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

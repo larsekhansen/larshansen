@@ -14,6 +14,9 @@ and the coin's 1 dB, the cap stealing instead of refusing, places by height and 
 note going on after the mound, a beaten boss's bars under at the blow, and the music apart from the effects (G73, a separate switch
 after all). The paragraphs below say where.
 
+Amended by [0099](0099-where-it-happens.md) (order 119): a bed follows the scene's sky (its hour and snow, and far rain), as data per
+kind in `beds.ts`, over four seconds with no cut; a place's own sounds panned to at most 0.55 (from 0.8), and in the middle with Mono.
+
 ## Context
 
 Lars, 11 December 2026: "i like silksong for its score". The aspect map's lowest score was music (A1, 1 of 5, weight 3, the top of the

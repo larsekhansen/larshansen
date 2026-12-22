@@ -1,4 +1,3 @@
-import { LANGKAIA } from "./langkaia";
 import type { LevelDef } from "./types";
 
 // The line map's stations, in the order the lines run. Line 1 has ten, one per rune of LARS HANSEN,
@@ -7,7 +6,8 @@ import type { LevelDef } from "./types";
 //
 // What the line map needs of a level (its name, rune and line) is here, so the map can be drawn
 // without the levels themselves. Each built level's code comes in its own small file when it is
-// first needed; Langkaia, where a fresh visitor starts, comes with the page.
+// first needed. Langkaia, where a fresh visitor starts, came with the page until order 119 (ADR 0099): its file is fetched as the
+// page starts, beside feel's file, which the first scene waits for anyway.
 
 export interface Station {
   id: string;
@@ -64,6 +64,7 @@ export const isBuilt = (l: Station) => l.built;
 
 /** One dynamic import per level, so the page only fetches the levels a visitor goes to. */
 const LOADERS: Record<string, () => Promise<LevelDef>> = {
+  langkaia: () => import("./langkaia").then((m) => m.LANGKAIA),
   akershus: () => import("./akershus").then((m) => m.AKERSHUS),
   radhuset: () => import("./radhuset").then((m) => m.RADHUSET),
   slottet: () => import("./slottet").then((m) => m.SLOTTET),
@@ -82,7 +83,7 @@ const LOADERS: Record<string, () => Promise<LevelDef>> = {
   encore: () => import("./encore").then((m) => m.ENCORE)
 };
 
-const loaded = new Map<string, LevelDef>([[LANGKAIA.id, LANGKAIA]]);
+const loaded = new Map<string, LevelDef>();
 const loading = new Map<string, Promise<LevelDef>>();
 
 /** A level whose code is here already, or undefined. */

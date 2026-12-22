@@ -352,6 +352,14 @@ describe("the mix in the player's hand (order 116, ADR 0097)", () => {
     for (const id of ["kit door", "kit gate", "page thud"]) expect(await over(id), id).toBeGreaterThanOrEqual(cannon - 0.01);
   });
 
+  test("the stone, the arrival, the boss's hit and the glug carry a body over 250 Hz too, within a point of the cannon's share (order 119, #415)", async () => {
+    const cannon = await over("kit cannon");
+    for (const id of ["kit stone", "page arrive", "page bossHit", "page glug"]) {
+      expect(await over(id), id).toBeGreaterThanOrEqual(cannon - 0.01);
+      expect(await over(id), id).toBeLessThan(0.4);
+    }
+  });
+
   test("the step, both landings and a ledge's rattle within 12 dB of their family's middle, as the table reads it (#211)", async () => {
     const lafs = new Map<string, number>();
     const fams = new Map<string, number[]>();

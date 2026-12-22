@@ -8,6 +8,11 @@ code), [0014](0014-personal-details-discreetly.md) (nothing leaves the browser),
 limiter as they were) and [0080](0080-room-and-the-raft.md) (nothing new in the first script). Before and after:
 `apps/viking/tools/review/o116/`. Nobody has heard any of it: the Pi plays nothing, and every number is `tools/hear.ts`'s.
 
+Amended by [0099](0099-where-it-happens.md) (order 119): its "not done: panning" is done (the world's named sounds panned to the
+thing's x, at most 0.55, made up by √2; a little quieter beyond the view's edge); a row more on the settings card (Mono, the ninth);
+upright the access line comes under the title; four more sounds with a body a phone plays (the stone, the arrival, the boss's hit, the
+glug). The order of loudness, the cap and the limits stand.
+
 ## Context
 
 Silksong gives the player a music volume and a sound volume, each in ten steps, remembered. Vikingfjorden had one choice of three on

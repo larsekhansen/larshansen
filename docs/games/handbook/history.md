@@ -10,6 +10,27 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 119: where it happens
+
+Order 119, sound where it happens, and room to grow (`orders/119-where-it-happens.md`; branch `where`; built and reviewed on 22
+December, PR #423; ADR 0099): the mix (A3, priority 3) was the largest gap left that needs no phone to build, with the backlog's #218
+and #415. The first script had 43 bytes of room, so item 1 made room first: Langkaia, where a fresh visitor starts, was the one level in
+it only because it came first; it, its longship and the kit's landmarks now come in its own file, fetched as the page starts beside
+feel's (58,457 to 53,112 bytes; a first visit to Langkaia fetches 680 bytes more before its first frame, the map 5.2 kB less). The pause
+at rest now draws once a minute (Rådhuset's tower clock) or on a change; the cards and the line map keep their 15 a second, since
+something on them always moves. The world's named sounds (a cannon, a gate, a bell, the sheep, a drum, a thrown stone, a splash, a
+boss's tells and its hit) are panned to the thing's x over the view's half width, at most 0.55 to a side: at 0.6 the two sides added
+on a phone's one speaker were 1.003 dB under the sound unpanned, over the order's 1 dB. A thing half a view past the edge is 4 dB
+quieter, never silent. His own sounds, the interface and the music stay in the middle, and Mono on the settings card puts everything
+there. Every bed changes with the hour and the weather, as data per kind (night quieter, darker, sparser, its day birds gone, an owl in
+the park; muffled in snow; a far rain's hiss in Rådhuset's day), and follows the sky over four seconds; eight levels now play their own
+hour by default, and the listening page has every variant. The stone, the arrival, the boss's hit and the glug got harmonics a phone's
+speaker plays (about 30 % over 250 Hz, from 8.5 to 16.1 %). The settings card's access line sits under the title upright. Run files,
+ghosts and the front page unchanged; nobody has heard any of it. A3 3 to 3.5 (A3.4 met); A2 held at 3.5, X1 at 3.5, T1 at 3.
+
+What it left: for Lars, everything to listen to, with headphones and on the phone's speaker (#425); for nobody, a sample under the
+pause card, the score test's order, the first frame's extra file (#424).
+
 ## Order 118: fair warning, easy on the eyes
 
 Order 118, fair warning, easy on the eyes (`orders/118-fair-warning.md`; branch `warning`; built and reviewed on 22 December, PR #420;

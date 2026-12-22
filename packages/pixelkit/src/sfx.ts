@@ -21,6 +21,8 @@
 // own mix, each opt-in (the viking page's; the front page and the maze build their synth without them and play what they played): a
 // duck's depth per sound (`depth`), a carve in the bus at a ducking sound's own pitch (`carve`), a low cut on the effects alone
 // (`fxCut`), its own coin (`coin`) and its limiter's threshold (`limit`).
+// Order 119 (ADR 0099): a page may ask for its named sounds to a side (`pan`): `play`'s and `voice`'s `at`, through a pool of panners
+// into the effects, as each layer's. The viking page's alone.
 
 import { readMuted, saveMuted } from "./mute";
 
@@ -104,10 +106,13 @@ export interface Bus {
 }
 
 export interface Sfx {
-  /** `n` picks the note of the pentatonic set for "pickup" and "bell", so they can climb. */
-  play(name: SfxName, n?: number): void;
-  /** A sound of the page's own, from its parts; `vary`: a little different each time, where the page asked for variation. */
-  voice(parts: readonly Voice[], vary?: boolean): void;
+  /**
+   * `n` picks the note of the pentatonic set for "pickup" and "bell", so they can climb. `at` (order 119, where the page asked for
+   * `pan`): where it happens, to a side and a little quieter (`Where`); unasked, or on a page that did not ask, in the middle as ever.
+   */
+  play(name: SfxName, n?: number, at?: Where): void;
+  /** A sound of the page's own, from its parts; `vary`: a little different each time, where the page asked for variation; `at` as `play`'s. */
+  voice(parts: readonly Voice[], vary?: boolean, at?: Where): void;
   readonly muted: boolean;
   /** Flips the mute, remembers it, and returns the new state. */
   toggleMute(): boolean;
@@ -122,7 +127,28 @@ export interface Sfx {
   volume?(part: "music" | "effects", gain: number): void;
 }
 
+/**
+ * Where a sound happens (order 119, ADR 0099, the page's `pan`): `pan` -1 left to 1 right, through a panner of a pool as each layer's
+ * (order 93); `db` (0 or less) how much quieter, for a thing beyond the view's edge. The page says how far; the kit only plays it.
+ */
+export interface Where {
+  pan: number;
+  db: number;
+}
+
 /** The events a browser counts as a person's activation (a lifted finger, a tap's click, a key), and the press that starts them. */
+/**
+ * A panned effect's make-up (order 119): a panner sends one input to each side at 0.71 in the middle (the specification's equal power),
+ * where an effect not panned plays at 1 on both; times this, a sound panned to 0 is the sound unpanned, and the two sides together
+ * stay within 1 dB of it up to 0.6 to a side (`sides`).
+ */
+export const PANNED = Math.SQRT2;
+/** Each side's gain for an effect panned to `pan` (left, right), the make-up in it: what a test holds the two sides' sum by. */
+export const sides = (pan: number): [number, number] => {
+  const x = ((Math.max(-1, Math.min(1, pan)) + 1) / 2) * (Math.PI / 2);
+  return [PANNED * Math.cos(x), PANNED * Math.sin(x)];
+};
+
 export const UNLOCK_EVENTS = ["keydown", "pointerdown", "pointerup", "touchend", "click"] as const;
 
 /**
@@ -257,6 +283,11 @@ export interface SfxOptions {
    */
   volumes?: { music: number; effects: number };
   /**
+   * Named sounds to a side (order 119, ADR 0099): `play`'s and `voice`'s `at` heard where the page says, through a pool of panners into
+   * the effects. The viking page's; the front page and the maze play every sound in the middle.
+   */
+  pan?: boolean;
+  /**
    * A kit sound as a page has it (order 116, ADR 0097): `db` louder (or quieter), and `body`, parts played with it (as a page's voice's
    * are, at the sound's own variation and rank, and under the same duck). The viking page's door, gate, step and landing; the front page
    * and the maze keep the kit's.
@@ -315,6 +346,24 @@ interface Live {
   gone?: boolean;
 }
 
+/**
+ * A pool of panners into `into` (order 93, each layer's; order 119, the effects'): one for each sound that sounds at once to a side, made
+ * when none is free and kept, each free again once what it carried has ended (its pan set anew for the next).
+ */
+function panners(c: AudioContext, into: AudioNode) {
+  const pans: { p: StereoPannerNode; free: number }[] = [];
+  return (pan: number) => {
+    let slot = pans.find((q) => q.free <= c.currentTime);
+    if (!slot) {
+      const p = c.createStereoPanner();
+      p.connect(into);
+      pans.push((slot = { p, free: 0 }));
+    }
+    slot.p.pan.value = Math.max(-1, Math.min(1, pan));
+    return slot;
+  };
+}
+
 /** The synth: silent until a person's first event, then every sound through the master and the limiter (`SfxOptions` for a page's own). */
 export function createSfx(opts: SfxOptions = {}): Sfx {
   let ctx: AudioContext | null = null;
@@ -363,6 +412,12 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
   let fxFade: ReturnType<typeof fader> | null = null;
   let fxIn: AudioNode | null = null;
   let boost = 1;
+  /**
+   * The effects' panners (order 119, `pan`), made with the first sound to a side; and while an effect is played to a side, its panner
+   * (where its sources go instead of the effects' input) and its slot (free again once it has ended).
+   */
+  let fxPans: ReturnType<typeof panners> | null = null;
+  let aim: { p: StereoPannerNode; free: number } | null = null;
   /** Where the bus's gain should be: down with the switch or a pause, else at the music's volume. */
   const up = () => (muted || holding ? 0 : musicVol);
 
@@ -585,7 +640,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(onto ? onto.out : fxIn ?? master);
+    osc.connect(gain).connect(onto ? onto.out : aim?.p ?? fxIn ?? master);
     osc.start(t);
     // A note of the bus stops where its sound ends (its gain is at -80 dB there), not 20 ms after: else every bar line had the last
     // bar's sources alive under the next bar's, and the cap counted them (order 80). An effect as before.
@@ -616,7 +671,7 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter).connect(gain).connect(onto ? onto.out : fxIn ?? master);
+    src.connect(filter).connect(gain).connect(onto ? onto.out : aim?.p ?? fxIn ?? master);
     // A sound that varies takes its noise from a random place in the half second (where it fits); a long one from the long noise's
     // place that moves with the time, as the bus's swells do.
     if (spread.jitter && dur < 0.5) src.start(t, Math.random() * (0.5 - dur));
@@ -724,11 +779,8 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     g.connect(b);
     const f = fader(c, g.gain, level);
     const kept: Live[] = [];
-    /**
-     * Its panners (order 93): one for each call that sounds at once, made when none is free and kept, each free again once what it
-     * carried has ended (its pan set anew for the next). They were one a panned note, never let go.
-     */
-    const pans: { p: StereoPannerNode; free: number }[] = [];
+    /** Its panners (order 93, `panners`): they were one a panned note, never let go. */
+    const pans = typeof c.createStereoPanner === "function" ? panners(c, g) : null;
     /** Forgets what has stopped. */
     const tidy = () => {
       for (let i = kept.length - 1; i >= 0; i--) if (kept[i].till <= c.currentTime) kept.splice(i, 1);
@@ -739,14 +791,8 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
         tidy();
         let out: AudioNode = g;
         let slot: { p: StereoPannerNode; free: number } | undefined;
-        if (pan !== undefined && typeof c.createStereoPanner === "function") {
-          slot = pans.find((q) => q.free <= c.currentTime);
-          if (!slot) {
-            const p = c.createStereoPanner();
-            p.connect(g);
-            pans.push((slot = { p, free: 0 }));
-          }
-          slot.p.pan.value = Math.max(-1, Math.min(1, pan));
+        if (pan !== undefined && pans) {
+          slot = pans(pan);
           out = slot.p;
         }
         const o = { out, at: Math.max(at, c.currentTime), kept, rank: rank as number, end: 0 };
@@ -908,7 +954,22 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     if (opts.bright) hiss(3200, 1400, 0.018, vol, delay);
   }
 
-  function play(name: SfxName, n = 0) {
+  /**
+   * An effect to a side (order 119, `pan`): its panner taken from the pool and a beyond-the-edge sound's step down, before its sources
+   * are made; `aimed(false)` after, the panner kept until the sound has ended.
+   */
+  function aimed(on: boolean, at?: Where) {
+    if (!on) {
+      if (aim) aim.free = Math.max(aim.free, loudTo + 0.05);
+      aim = null;
+      return;
+    }
+    if (!at || !opts.pan || !ctx) return;
+    if (at.db < 0) boost *= 10 ** (at.db / 20);
+    if (at.pan && typeof ctx.createStereoPanner === "function" && fxIn) (aim = (fxPans ??= panners(ctx, fxIn))(at.pan)), (boost *= PANNED);
+  }
+
+  function play(name: SfxName, n = 0, at?: Where) {
     if (muted || !ctx || !fxVol) return;
     varied(VARIES.has(name));
     loudTo = 0;
@@ -916,11 +977,13 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
     rankNow = WORLD.has(name) ? RANK.world : RANK.his;
     const own = opts.named?.[name];
     boost = own?.db ? 10 ** (own.db / 20) : 1;
+    aimed(true, at);
     try {
       named(name, n);
       for (const v of own?.body ?? []) v[0] === "t" ? tone(v[1], v[2], v[3], v[4], v[5], v[6]) : hiss(v[1], v[2], v[3], v[4], v[5]);
     } finally {
       boost = 1;
+      aimed(false);
     }
     spread = still;
     const depth = opts.depth?.get(name);
@@ -1033,13 +1096,19 @@ export function createSfx(opts: SfxOptions = {}): Sfx {
 
   const self: Sfx = {
     play,
-    voice(parts, vary = false) {
+    voice(parts, vary = false, at) {
       if (muted || !ctx || !fxVol) return;
       varied(vary);
       loudTo = 0;
       loudest = { vol: 0, hz: 0 };
       rankNow = opts.rank?.get(parts) ?? RANK.his;
-      for (const v of parts) v[0] === "t" ? tone(v[1], v[2], v[3], v[4], v[5], v[6]) : hiss(v[1], v[2], v[3], v[4], v[5]);
+      aimed(true, at);
+      try {
+        for (const v of parts) v[0] === "t" ? tone(v[1], v[2], v[3], v[4], v[5], v[6]) : hiss(v[1], v[2], v[3], v[4], v[5]);
+      } finally {
+        boost = 1;
+        aimed(false);
+      }
       spread = still;
       const depth = opts.depth?.get(parts);
       if (depth !== undefined || opts.duck?.has(parts)) under(depth ?? DUCK.db);

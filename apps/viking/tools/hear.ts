@@ -436,10 +436,10 @@ export function player(s: Synth) {
     const t = c.n / 60;
     s.ctx.currentTime = t;
     const before = new Set(master(s.ctx)?.inputs ?? []);
-    if (c.kit) s.sfx.play(c.kit as never, c.note ?? 0);
-    else if (c.voice) s.sfx.voice(VOICES[c.voice] as Voice[]);
+    if (c.kit) s.sfx.play(c.kit as never, c.note ?? 0, c.at);
+    else if (c.voice) s.sfx.voice(VOICES[c.voice] as Voice[], false, c.at);
     else if (c.parts && c.by === "tune" && s.sfx.bus && (tune ??= s.sfx.bus.layer(1))) tune.play(c.parts, t);
-    else if (c.parts) s.sfx.voice(c.parts);
+    else if (c.parts) s.sfx.voice(c.parts, false, c.at);
     for (const v of master(s.ctx)?.inputs ?? []) if (!before.has(v)) owner.set(v, i);
   };
   return { play, owner };
