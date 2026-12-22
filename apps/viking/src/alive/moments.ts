@@ -376,9 +376,10 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
         if (shown) shown.held = m.age;
         hushed(0.2);
         if (m.age >= GIFT.sting && !rung) (rung = true), chime();
-        // A game pad's button cuts it short too (read here: the game, which reads it each step, is not stepped while it holds).
-        input.pollPad?.();
       }
+      // A game pad's button cuts any moment short too, a gift's (order 109), a boss's entrance and a lost life's beat (order 121, #391
+      // item 1): read here, as the game, which reads it each step, is not stepped while it holds.
+      input.pollPad?.();
       const steps = m.kind === "fall" ? m.beat.steps : m.kind === "gift" ? GIFT.steps : ENTRANCE.steps;
       const least = m.kind === "fall" ? m.beat.least : m.kind === "gift" ? GIFT.least : ENTRANCE.least;
       const pressed = poked || ACTIONS.some((a) => input.pressed(a));

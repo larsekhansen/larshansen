@@ -13,6 +13,7 @@ import { ALERT_PULSE, ALERT_STEPS, alertSize, createFeel, heldAlertAge } from ".
 import { padLayout, type Insets } from "../render/pad";
 import { widest } from "../render/widest";
 import { BEAT, ENTRANCE, OVER_DIM, STILL_BEAT, darkness, plateBox, poseOf, type Fall } from "./moments";
+import { lost } from "../game/score/heard";
 import { BAR_CAP, bossPlate } from "../render/lettering";
 import { width as letterWidth } from "../render/letters";
 import { DRAWN, LEAP, LEAP_MS, NARROW, ROOM, SETTLED, ZONE_MS, createZone, framedX, frameArena, lookUp, revealX, settleX, SHOWN } from "./arena";
@@ -658,5 +659,57 @@ describe("a boss's arena framed (order 83, G25)", () => {
     const focus = { x: p.body.x + PLAYER.w / 2, y: p.body.y, facing: 1 };
     frameArena(s, p, focus, 294, 1000 / 60, true);
     expect(Math.abs(focus.x - to)).toBeLessThan(0.5);
+  });
+});
+
+describe("order 121: a moment and the pad, a lost life and the score", () => {
+  test("#391 item 1: a game pad's button cuts a boss's entrance and a lost life's beat short, as a key does (read through its poll)", async () => {
+    const def = await loadLevel("nordmarka");
+    const p = newPlay(def, optsFor(def));
+    const pg = page(p, def);
+    pg.feel.arrival(def.id, "en", true);
+    pg.feel.stop();
+    pg.feel.react(p, { ...stepPlay(p, IDLE), troll: "wake" } as Events);
+    expect(pg.feel.stop()).toBe(ENTRANCE.steps);
+    // A pad's A arrives only when the pad is read: the first held step's poll presses it.
+    const input = createInput();
+    let polls = 0;
+    input.pollPad = () => void (polls++ === 0 && input.press("jump"));
+    let left = ENTRANCE.steps;
+    let n = 0;
+    while (left > 0) (left = pg.feel.wait(left, input)), n++;
+    expect(n).toBe(ENTRANCE.least);
+    expect(polls).toBe(n);
+    // A lost life's beat: the same.
+    const a = await quay();
+    const pb = page(a.p, a.def);
+    pb.input.hold("right", true);
+    for (let k = 0; k < 600 && !pb.feel.moments.moment; k++) pb.tick();
+    expect(pb.feel.moments.moment?.kind).toBe("fall");
+    let pressed = 0;
+    pb.input.pollPad = () => void (pressed++ === 0 && pb.input.press("jump"));
+    let held = 0;
+    while (pb.tick() === null) held++;
+    expect(held).toBe(BEAT.least);
+  });
+
+  test("item 1: the beat's dark, or a beat cut short, tells the score at once (its fall comes no later)", async () => {
+    for (const cut of [false, true]) {
+      const a = await quay();
+      const pg = page(a.p, a.def);
+      pg.input.hold("right", true);
+      for (let k = 0; k < 600 && !pg.feel.moments.moment; k++) pg.tick();
+      lost.dark = false;
+      let held = 0;
+      // Cut short by a press once it may be, or left to its own dark.
+      if (cut) for (; held < BEAT.least - 1; held++) pg.tick();
+      if (cut) pg.input.press("jump");
+      while (!lost.dark && pg.tick() === null) held++;
+      expect(lost.dark).toBe(true);
+      expect(held).toBe(cut ? BEAT.least : BEAT.dark + 1);
+      // Never before the screen shows it: not dark the step before.
+      if (!cut) expect(darkness({ ...(pg.feel.moments.moment as Fall), age: BEAT.dark })).toBe(0);
+    }
+    lost.dark = false;
   });
 });

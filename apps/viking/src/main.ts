@@ -1351,7 +1351,8 @@ function carefully(p: Play, k: Intent): Intent {
 
 function stepOnce() {
   stepStart(state, scene.play.body, before);
-  input.pollPad();
+  // Not under the way in's beats (order 121, #388 item 4): it reads the pad's buttons itself, and his stick waits for his keys.
+  if (!story?.classList.contains("story")) input.pollPad();
   stepArrival();
   // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
   // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).
