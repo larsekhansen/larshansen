@@ -69,6 +69,11 @@ From `~/.cache/claude-scratch-larshansen/o117/bin/measures117b.sh` on the final 
   (Nordmarka 72.9 to 73.8, 72.8 to 73.2, 58.9 to 59.7, 52.1 to 52.5, 43.2 to 43.9; Langkaia 42.3 to 42.2; Gamle Oslo's middle 38.8 to
   38.8; Østensjøvannet 38.5 to 39.7, 38.0 to 38.9, 38.0 to 38.5); on its side 18.7 to 17.9 ms. The first chain: 48.5 to 49.2 and 18.4 to
   18.4.
+- **Order 51's walk** (every level every 22 columns, by day and under its own sky, upright on an iPhone, origin/main against the branch):
+  300 of 380 frames identical, 80 changed: Korketrekkeren 20 (the packed crusts), Gamle Oslo 17 (the boards, Kampen kirke), Akerselva
+  12 (Sagene kirke), Bygdøy 9 (the second gap, the Opera, the penguin), Gamlebyen 9, Akershus 7, Vigelandsparken 3, Rådhuset 2 and
+  Østensjøvannet 1 (the moon lifted where the ridge hid it; at Akershus behind the level's title card at first, its halo round it).
+  The first chain's walk: 103 changed, Østensjøvannet's 6 and Nordmarka's 10 among them, where it drew a second moon.
 - **After pictures**: 111 of item 0's places and throws from the final build, and 21 at desktop size in Norsk (`shots/after-*`).
 
 ## Every level's ground under the lane, upright
