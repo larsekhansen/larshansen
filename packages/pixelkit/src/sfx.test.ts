@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { CARVE_FLOOR, DUCK, FADE, LEVEL, LIMIT, RANK, STEAL, UNLOCK_EVENTS, VOICES_CAP, makeupOf, type SfxName, type Voice } from "./sfx";
+import { CARVE_FLOOR, DUCK, FADE, LEVEL, LIMIT, PANNED, RANK, STEAL, UNLOCK_EVENTS, VOICES_CAP, makeupOf, sides, type SfxName, type Voice } from "./sfx";
 
 // Order 78 (ADR 0061): the synth starts on every event a browser counts as a person's and resumes a suspended context in each; where
 // sound is on it tells an iPhone it is playback; every page's master goes through the limiter, its gain given back what the limiter
@@ -794,5 +794,67 @@ describe("the mix in the player's hand (order 116, ADR 0097)", () => {
     const c0 = a.gains.length;
     kit.play("coin");
     expect(peak(b, m1)).toEqual(peak(a, c0));
+  });
+});
+
+describe("sound where it happens (order 119, ADR 0099)", () => {
+  test("a page that asks for `pan` plays a named sound to its side through a pool of panners into the effects, made up to the sound unpanned", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const peak = (ctx: FakeCtx, from: number) => ctx.gains.slice(from).map((g) => Math.max(...g.gain.events.map((e) => e[1])));
+    const page = createSfx({ pan: true });
+    fire("keydown");
+    const c = FakeCtx.made[0];
+    const g0 = c.gains.length;
+    page.play("cannon");
+    const middle = peak(c, g0);
+    expect(c.panners.length).toBe(0);
+    const g1 = c.gains.length;
+    page.play("cannon", 0, { pan: 0.5, db: 0 });
+    expect(c.panners.length).toBe(1);
+    expect(valueAt(c.panners[0].pan, 0)).toBe(0.5);
+    // Its sources go to the panner, each made up by PANNED; a sound beyond the edge quieter by its decibels too.
+    peak(c, g1).forEach((v, i) => expect(v).toBeCloseTo(middle[i] * PANNED, 6));
+    const g2 = c.gains.length;
+    page.voice([["t", "sine", 440, 440, 0.1, 0.2]], false, { pan: -0.5, db: -4 });
+    // The first panner is still carrying the cannon: a second is made; once both have ended, the pool's are used again.
+    expect(c.panners.length).toBe(2);
+    expect(peak(c, g2)[0]).toBeCloseTo(0.2 * PANNED * 10 ** (-4 / 20), 6);
+    c.currentTime = 5;
+    page.play("bell", 0, { pan: 0.3, db: 0 });
+    expect(c.panners.length).toBe(2);
+    // In the middle, but beyond the edge: quieter and no panner.
+    const g3 = c.gains.length;
+    page.play("cannon", 0, { pan: 0, db: -4 });
+    expect(c.panners.length).toBe(2);
+    peak(c, g3).forEach((v, i) => expect(v).toBeCloseTo(middle[i] * 10 ** (-4 / 20), 6));
+  });
+
+  test("the front page and the maze, which do not ask, play every sound in the middle as before", async () => {
+    lend();
+    const { createSfx } = await import("./sfx");
+    const kit = createSfx({});
+    fire("keydown");
+    const c = FakeCtx.made[0];
+    const g0 = c.gains.length;
+    kit.play("cannon");
+    const plain = c.gains.slice(g0).map((g) => g.gain.events.map((e) => e[1]));
+    const g1 = c.gains.length;
+    kit.play("cannon", 0, { pan: 0.6, db: -4 });
+    expect(c.panners.length).toBe(0);
+    expect(c.gains.slice(g1).map((g) => g.gain.events.map((e) => e[1]))).toEqual(plain);
+  });
+
+  test("gently: the two sides added stay within 1 dB of the sound unpanned up to 0.55 (the page's most), and the power is the same", () => {
+    const db = (pan: number) => 20 * Math.log10((sides(pan)[0] + sides(pan)[1]) / 2);
+    expect(sides(0)[0]).toBeCloseTo(1, 9);
+    expect(sides(0)[1]).toBeCloseTo(1, 9);
+    for (let p = -0.55; p <= 0.55 + 1e-9; p += 0.05) {
+      expect(db(p)).toBeGreaterThan(-1);
+      expect(sides(p)[0] ** 2 + sides(p)[1] ** 2).toBeCloseTo(2, 9);
+    }
+    expect(db(0.55)).toBeCloseTo(-0.84, 2);
+    // At 0.6 the sum would be just over 1 dB under: why the page's most is 0.55.
+    expect(db(0.6)).toBeLessThan(-1);
   });
 });

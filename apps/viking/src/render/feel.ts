@@ -15,7 +15,8 @@ import { COIN, DUST, ENEMY, FEATHER, FLAG, FOOD, INK, LAMP, METAL, PALETTE, ROLE
 import { playerPixels, type Look } from "@larshansen/pixelkit/person";
 import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
-import { gainOf, keepVolume, readVolume, type Part } from "../game/settings";
+import { gainOf, keepVolume, readSettings, readVolume, type Part } from "../game/settings";
+import { mono, whereOf } from "../game/score/pan";
 import { musicHook, musicOff } from "../game/score/heard";
 import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
@@ -752,6 +753,8 @@ function ring(x: number, y: number, r0: number, r1: number, dur: number, c: stri
 const LATER = 4;
 const lAt = new Int32Array(LATER).fill(-1);
 const lVoice: (VoiceName | null)[] = Array.from({ length: LATER }, () => null);
+/** Where each is heard (order 119): a station's x on the map, or not a number (the middle). */
+const lX = new Float64Array(LATER).fill(NaN);
 
 // --- The answers ---------------------------------------------------------------------------------------
 
@@ -837,14 +840,19 @@ function interfaceSounds(sfx: Host["sfx"]) {
 }
 
 export function createFeel(host: Host) {
-  const voice = (name: VoiceName) => host.sfx.voice(VOICES[name], VARIED.has(name));
+  // Mono as kept (order 119, ADR 0099): every sound in the middle.
+  mono.on = readSettings().mono === "on";
+  /** Where a thing at world x is heard (order 119, `game/score/pan.ts`): to its side of the view, a little quieter beyond its edge. */
+  const at = there;
+  /** A page voice; `x`, a thing of the world's: heard where it is (order 119); his own and the interface's in the middle. */
+  const voice = (name: VoiceName, x?: number) => host.sfx.voice(VOICES[name], VARIED.has(name), x === undefined ? undefined : at(x));
   /** A sound of his voice or a speaker's blips, its takes in turn (order 107). */
   const turns = new Map<string, number>();
-  const take = (k: keyof typeof TAKES, i?: number) => {
+  const take = (k: keyof typeof TAKES, i?: number, x?: number) => {
     const list: readonly VoiceName[] = TAKES[k];
     const n = i ?? turns.get(k) ?? 0;
     turns.set(k, (n + 1) % list.length);
-    voice(list[n % list.length]);
+    voice(list[n % list.length], x);
   };
   /** The line being said with blips (order 107): who, its words, the blips said and left, the step of the next. */
   const said = { who: null as Speaker | null, text: "", n: 0, left: 0, next: 0 };
@@ -873,11 +881,12 @@ export function createFeel(host: Host) {
   let back: number | null = null;
   /** The camera's lead: his facing as it comes round, his speed as it follows it (order 84, `alive/lead.ts`). */
   const lead = createLead();
-  const later = (name: VoiceName, at: number) => {
+  const later = (name: VoiceName, at: number, x = NaN) => {
     for (let k = 0; k < LATER; k++)
       if (lAt[k] < 0) {
         lAt[k] = at;
         lVoice[k] = name;
+        lX[k] = x;
         return;
       }
   };
@@ -1198,13 +1207,15 @@ export function createFeel(host: Host) {
      * script, for room: the synth comes with this file, so without it they were never heard). In the order the page played them.
      */
     heard(p: Play, ev: Events) {
-      if (ev.loaded !== null) host.sfx.play?.("door");
-      if (ev.fired !== null) host.sfx.play?.("cannon");
-      if (ev.flag !== null) host.sfx.play?.("flag");
+      // The world's things heard where they are (order 119): a cannon, a flag, a ledge's bell, a sheep, a drum; his own in the middle.
+      const mid = (l: { x: number; w: number }) => at(l.x + l.w / 2);
+      if (ev.loaded !== null) host.sfx.play?.("door", 0, mid(p.cannons[ev.loaded]));
+      if (ev.fired !== null) host.sfx.play?.("cannon", 0, mid(p.cannons[ev.fired]));
+      if (ev.flag !== null) host.sfx.play?.("flag", 0, at(p.flags[ev.flag].x));
       // A ledge on a beat rings its bell when he lands on it; one with no note (an oar) does not.
-      if (ev.bell !== null && (p.def.timed[ev.bell].note ?? 0) >= 0) host.sfx.play?.("bell", p.def.timed[ev.bell].note ?? ev.bell);
-      if (ev.bleat) host.sfx.play?.("bleat");
-      if (ev.drum !== null) host.sfx.play?.("stomp");
+      if (ev.bell !== null && (p.def.timed[ev.bell].note ?? 0) >= 0) host.sfx.play?.("bell", p.def.timed[ev.bell].note ?? ev.bell, mid(p.def.timed[ev.bell]));
+      if (ev.bleat) host.sfx.play?.("bleat", 0, at(nearest(p.sheep, p.body.x + PLAYER.w / 2)));
+      if (ev.drum !== null) host.sfx.play?.("stomp", 0, mid(p.drums[ev.drum]));
       if (ev.coin !== null) host.sfx.play?.("coin", ev.coin);
       if (ev.life) host.sfx.play?.("life");
       if (ev.bench !== null) host.sfx.play?.("bench");
@@ -1253,7 +1264,7 @@ export function createFeel(host: Host) {
         Object.assign(said, { who, text, n: 0, left: blipsOf(text), next: p.t });
       }
       if (said.who && said.left > 0 && p.t >= said.next) {
-        take(said.who, blipTake(said.text, said.n));
+        take(said.who, blipTake(said.text, said.n), bossAt(p));
         said.n++;
         said.left--;
         said.next = p.t + BLIPS.gap + (said.n % 2) * 2;
@@ -1409,12 +1420,12 @@ export function createFeel(host: Host) {
           voice("pole");
         }
       }
-      if (ev.thrown.length) voice("throw");
+      if (ev.thrown.length) voice("throw", p.enemies[ev.thrown[0]].x);
       if (ev.splash) {
         const x = was.x + PLAYER.w / 2;
         const y = was.y + PLAYER.h;
         if (water(p, x, y - 2)) {
-          voice("splash");
+          voice("splash", x);
           // A splash where he went in, in the water's own colours, and its rings.
           const top = Math.floor(y / TILE) * TILE;
           for (let k = 0; k < 10; k++) spark(x + (k - 4.5) * 1.3, top + 2, (k - 4.5) * 0.16, -0.9 - (k % 4) * 0.25, 26, k % 2 ? PALETTE.foam : PALETTE.water);
@@ -1433,17 +1444,17 @@ export function createFeel(host: Host) {
       if (ev.troll === "wake") alert(1, 0, t, staged);
       if (ev.boss === "wake") alert(2, 0, t, staged);
       // The headliner arrives (order 27): at once, unless its entrance plays it after the sound has fallen away (order 83).
-      if ((ev.troll === "wake" || ev.boss === "wake") && !staged) voice("headliner");
+      if ((ev.troll === "wake" || ev.boss === "wake") && !staged) voice("headliner", bossAt(p));
       if (ev.troll) {
         const tr = p.troll;
         const box = tr && p.def.trollRules?.box(tr);
         if (ev.troll === "windup") {
-          voice("growl");
+          voice("growl", box ? box.x + box.w / 2 : undefined);
           if (box) ring(box.x + box.w / 2, box.y + 6, 6, 18, 16, ROLES.now, t);
         }
         if (ev.troll === "hit" && box) {
           hold(HOLDS.hit);
-          voice("bossHit");
+          voice("bossHit", box.x + box.w / 2);
           // (Order 99: in its own colour, not the enemies' white: `LevelDef.bossFlash`.)
           burst(box.x + box.w / 2, box.y + 8, 10, 1.2, 16, ROLES.now, (BLOW99.on && p.def.bossFlash) || WHITE);
         }
@@ -1453,12 +1464,12 @@ export function createFeel(host: Host) {
       if (ev.boss && p.boss) {
         const top = p.boss.rules.top(p.boss.state);
         if (ev.boss === "windup") {
-          voice(p.def.id === "nabolaget" ? "rev" : "rear");
+          voice(p.def.id === "nabolaget" ? "rev" : "rear", top.x);
           ring(top.x, top.y + 4, 6, 18, 16, ROLES.now, t);
         }
         if (ev.boss === "hit") {
           hold(HOLDS.hit);
-          voice("bossHit");
+          voice("bossHit", top.x);
           burst(top.x, top.y + 2, 10, 1.3, 14, ROLES.now, (BLOW99.on && p.def.bossFlash) || WHITE);
           // A blow that lands on a boss shakes the view as a stomp on an enemy does (order 99; until then it did not shake at all).
           if (BLOW99.on) jolt(0, 1, "stomp", 0, 2);
@@ -1473,13 +1484,13 @@ export function createFeel(host: Host) {
         // pose strikes a chord; the jaws snap; a piece of his glamour flies off in glitter; the stage goes plain.
         const tell = ENCORE_TELLS[ev.boss];
         if (tell) {
-          voice(tell);
+          voice(tell, top.x);
           ring(top.x, top.y + 4, 6, 18, 16, ROLES.now, t);
         }
-        if (ev.boss === "pose") voice("stab");
-        if (ev.boss === "bite") voice("snap");
+        if (ev.boss === "pose") voice("stab", top.x);
+        if (ev.boss === "bite") voice("snap", top.x);
         if (ev.boss.startsWith("piece")) {
-          voice("piece");
+          voice("piece", top.x);
           burst(top.x, top.y + 4, 12, 0.8, 26, ENEMY.hotPink, ENEMY.poison);
         }
         if (ev.boss === "beaten" && p.def.id === "encore") later("houselights", t + 10);
@@ -1523,7 +1534,7 @@ export function createFeel(host: Host) {
         }
       for (let k = 0; k < LATER; k++)
         if (lAt[k] >= 0 && now >= lAt[k]) {
-          voice(lVoice[k]!);
+          voice(lVoice[k]!, lX[k]);
           lAt[k] = -1;
         }
       const t = p.t;
@@ -1534,7 +1545,7 @@ export function createFeel(host: Host) {
         if (up === null || t - up !== HOIST_STEPS) continue;
         const f = p.flags[i];
         ring(f.x + 5, f.bottom - POLE.h - 6, 2, 10, 10, WHITE, now);
-        voice("tick");
+        voice("tick", f.x + 5);
       }
       // Ledges on a beat near him: a rattle as one starts its warning, a crumble as it goes.
       for (let i = 0; i < p.def.timed.length; i++) {
@@ -1542,9 +1553,9 @@ export function createFeel(host: Host) {
         const ph = timedPhase(t, l);
         const was = timedPhase(t - 1, l);
         if (ph === was || !near(p, l.x + l.w / 2, 4) || Math.abs(l.y - b.y) > 4 * TILE) continue;
-        if (ph === "warn") voice("rattle");
+        if (ph === "warn") voice("rattle", l.x + l.w / 2);
         if (ph === "off" && (l.note ?? 0) >= 0) {
-          voice("crumble");
+          voice("crumble", l.x + l.w / 2);
           for (let k = 0; k < 4; k++) spark(l.x + 2 + ((k * 5) % l.w), l.y + 1, (k - 1.5) * 0.15, 0.2, 20, STAND.warn, 1, 0.06);
         }
       }
@@ -1553,13 +1564,16 @@ export function createFeel(host: Host) {
       if (pads)
         for (let i = 0; i < pads.length; i++)
           if (pads[i].sinkAt === t) {
-            voice("glug");
+            voice("glug", b.x + PLAYER.w / 2);
             for (let k = 0; k < 4; k++) spark(b.x + 1 + k * 3, b.y + PLAYER.h + 1, 0, -0.3 - k * 0.05, 18, PALETTE.foam, 1, 0);
           }
       // Statues and guards that wake and freeze; swans that turn. Turning between two statues wakes one and
       // freezes the other in the same step: one sound for the pair, the grind of the one that wakes (order 20).
       let woke = false;
       let froze = false;
+      /** Where the first statue that woke or froze, and the invader that turned, stand (order 119: heard there). */
+      let stood = NaN;
+      let turnedAt = NaN;
       /** An invader turned on him this step: the glamour's sting (order 27), once. */
       let turned = false;
       for (let i = 0; i < p.enemies.length; i++) {
@@ -1568,6 +1582,7 @@ export function createFeel(host: Host) {
         if (primed && e.alive && c !== calm[i] && STONY.has(e.def.look) && seen(e.x, e.y)) {
           if (c) froze = true;
           else woke = true;
+          if (stood !== stood) stood = e.x;
           if (!c) for (let dx = -4; dx <= 4; dx += 8) spark(e.x + dx, e.y - 1, dx * 0.08, -0.2, 16, DUST);
           else ring(e.x, e.y - e.h / 2, e.w / 2 + 6, e.w / 2 + 2, 8, WHITE, now);
         }
@@ -1576,27 +1591,31 @@ export function createFeel(host: Host) {
         if (primed && e.alive && !c && calm[i] && seen(e.x, e.y)) {
           alert(0, i, now);
           turned = true;
+          if (turnedAt !== turnedAt) turnedAt = e.x;
         }
         if (e.alive && e.def.kind === "thrower" && untilThrow(e, t) === WINDUP && seen(e.x, e.y, 0) && Math.abs(e.x - (b.x + PLAYER.w / 2)) < (e.def.reach ?? 7) * TILE) alert(0, i, now);
         calm[i] = c;
         if (e.def.look === "swan" && e.alive) {
           if (e.n === 180) {
             alert(0, i, now);
-            voice("hiss");
+            voice("hiss", e.x);
             ring(e.x, e.y - 8, 4, 14, 14, ENEMY.warning, now);
           }
-          if (e.n === 240) voice("honk");
+          if (e.n === 240) voice("honk", e.x);
         }
       }
-      if (woke) voice("wake");
-      else if (froze) voice("freeze");
-      if (turned) voice("neon");
+      if (woke) voice("wake", stood);
+      else if (froze) voice("freeze", stood);
+      if (turned) voice("neon", turnedAt);
       primed = true;
       // Carriers near him: a clunk as one comes to a stop; a ding-dong two thirds of a second before it leaves. One of each a step
       // for what stops on its way (order 71): a raft is two carriers, its deck and its cabin's roof, and two rafts that meet stand
       // still in the same step; the parts sounded together, in step, each as loud as the one.
       let clunk = false;
       let dingDong = false;
+      /** Where the carrier that clunked or rang stands (order 119: the first one's middle). */
+      let clunkAt = NaN;
+      let dingAt = NaN;
       for (let i = 0; i < p.def.carriers.length; i++) {
         const d = p.def.carriers[i];
         // A hook swinging between two landings never stops: a clunk as it comes within four pixels of one,
@@ -1611,11 +1630,15 @@ export function createFeel(host: Host) {
           // Order 74: each asked its own, the ding-dong twice as loud.)
           if (landed(t) && !landed(t - 1)) {
             clunk = true;
+            if (clunkAt !== clunkAt) clunkAt = a.x + d.w / 2;
             spark(a.x + 1, a.y + 2, 0, -0.2, 12, DUST);
             spark(a.x + d.w - 2, a.y + 2, 0, -0.2, 12, DUST);
           }
           const half = (s: number) => Math.floor(((s + (d.offset ?? 0)) * 2) / d.period);
-          if (half(t) !== half(t - 1)) dingDong = true;
+          if (half(t) !== half(t - 1)) {
+            dingDong = true;
+            if (dingAt !== dingAt) dingAt = a.x + d.w / 2;
+          }
           continue;
         }
         // Only what stops on its way: a lift at its ends, a train at its platforms. Whether it stands is asked of its own
@@ -1629,16 +1652,18 @@ export function createFeel(host: Host) {
         if (!resting(d, t)) continue;
         if (!resting(d, t - 1)) {
           clunk = true;
+          if (clunkAt !== clunkAt) clunkAt = a.x + d.w / 2;
           spark(a.x + 1, a.y + 2, 0, -0.2, 12, DUST);
           spark(a.x + d.w - 2, a.y + 2, 0, -0.2, 12, DUST);
         }
         if (t - told[i] > 60 && !resting(d, t + 40)) {
           told[i] = t;
           dingDong = true;
+          if (dingAt !== dingAt) dingAt = a.x + d.w / 2;
         }
       }
-      if (clunk) voice("arrive");
-      if (dingDong) voice("leave");
+      if (clunk) voice("arrive", clunkAt);
+      if (dingDong) voice("leave", dingAt);
     },
 
     /** A shadow under everything that moves (order 23), drawn on the street under it: `body` is where he is drawn. Sets the frames' clock. */
@@ -2262,10 +2287,10 @@ export function createFeel(host: Host) {
       const y = LINE_Y - 38;
       ring(x, y, 4, 18, 22, COIN.gold, now);
       burst(x, y, 12, 0.8, 26, COIN.gold, WHITE, 0.01);
-      voice("stone");
+      voice("stone", x);
       if (opened !== null) {
         ring(stationX(opened), LINE_Y - 12, 18, 6, 26, ROLES.speech.bubble, now + 30);
-        later("open", now + 30);
+        later("open", now + 30, stationX(opened));
         if (line2) later("rise", now + 60);
       }
     }
@@ -2596,16 +2621,31 @@ export function gone(p: Play, progress: Progress, key: string, save: (p: Progres
   card({ ms, newBest, gold: false, found: p.found, total: p.skilling.length, clean: !p.hurt, pole: false, home: false, opened: false });
 }
 
+/** Where a thing at world x is heard (order 119, `game/score/pan.ts`), in the view as it is now. */
+const there = (x: number) => whereOf(x, view.camX, view.w);
+/** Where the troll or the boss stands, for its sounds (order 119): the troll's box's middle, the boss's top; else not a number. */
+function bossAt(p: Play): number {
+  const box = p.troll && p.def.trollRules?.box(p.troll);
+  if (box) return box.x + box.w / 2;
+  return p.boss ? p.boss.rules.top(p.boss.state).x : NaN;
+}
+/** The x of the one of `things` nearest x (the sheep he landed on), or x itself where there is none. */
+function nearest(things: readonly { x: number }[], x: number): number {
+  let best = x;
+  for (const t of things) if (best === x || Math.abs(t.x - x) < Math.abs(best - x)) best = t.x;
+  return best;
+}
+
 export function bossHeard(p: Play, ev: Events, lang: "nb" | "en", sfx: Pick<Sfx, "play">, says: (lines: string[], steps: number, key?: string) => void) {
   if (ev.troll) {
     const sound: Record<string, SfxName> = { wake: "gate", slam: "cannon", stone: "fanfare" };
-    if (sound[ev.troll]) sfx.play(sound[ev.troll]);
+    if (sound[ev.troll]) sfx.play(sound[ev.troll], 0, there(bossAt(p)));
     const words = p.def.bossWords?.[ev.troll === "hit" ? `hit${Math.min(3, p.troll?.hits ?? 1)}` : ev.troll === "rest" ? "miss" : ev.troll];
     if (words) says(words[lang].split("\n"), ev.troll === "miss" || ev.troll === "rest" ? BOSS_HINT_STEPS : BOSS_LINE_STEPS);
   }
   if (ev.boss) {
     const sound: Record<string, SfxName> = { wake: "gate", slam: "cannon", line: "stomp", beaten: "fanfare" };
-    if (sound[ev.boss]) sfx.play(sound[ev.boss]);
+    if (sound[ev.boss]) sfx.play(sound[ev.boss], 0, there(bossAt(p)));
     const words = p.def.bossWords?.[ev.boss];
     if (words) says(words[lang].split("\n"), /^miss|^rest/.test(ev.boss) ? BOSS_HINT_STEPS : BOSS_LINE_STEPS, ev.boss);
   }

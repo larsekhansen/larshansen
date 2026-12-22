@@ -20,6 +20,8 @@ export interface Call {
   note?: number;
   voice?: string;
   parts?: readonly Voice[];
+  /** Where it was heard (order 119, the page's pan): to a side and how much quieter; none in the middle. */
+  at?: { pan: number; db: number };
   /** Who asked: the page's `react` (kit), `feel`, the footsteps and jump (`scene`), the tune, the card. */
   by: "kit" | "feel" | "scene" | "tune" | "card";
 }
@@ -44,24 +46,32 @@ const SRC = `${HERE}/../../src`;
 const KIT = `${HERE}/../../../../packages/pixelkit/src`;
 
 /** The page's `react` (`src/main.ts`): the kit's named sounds for the rules' events, as it plays them. */
-export function kitSounds(ev: Record<string, any>, p: any, play: (name: string, note?: number) => void) {
-  if (ev.loaded !== null) play("door");
-  if (ev.fired !== null) play("cannon");
-  if (ev.flag !== null) play("flag");
-  if (ev.bell !== null && (p.def.timed[ev.bell].note ?? 0) >= 0) play("bell", p.def.timed[ev.bell].note ?? ev.bell);
-  if (ev.bleat) play("bleat");
-  if (ev.drum !== null) play("stomp");
+export function kitSounds(ev: Record<string, any>, p: any, play: (name: string, note?: number, at?: Call["at"]) => void, at: (x: number) => Call["at"] = () => undefined) {
+  // Since order 119 the world's things heard where they are, as feel's `heard` and `bossHeard` play them (`game/score/pan.ts`).
+  const mid = (l: { x: number; w: number }) => at(l.x + l.w / 2);
+  if (ev.loaded !== null) play("door", 0, mid(p.cannons[ev.loaded]));
+  if (ev.fired !== null) play("cannon", 0, mid(p.cannons[ev.fired]));
+  if (ev.flag !== null) play("flag", 0, at(p.flags[ev.flag].x));
+  if (ev.bell !== null && (p.def.timed[ev.bell].note ?? 0) >= 0) play("bell", p.def.timed[ev.bell].note ?? ev.bell, mid(p.def.timed[ev.bell]));
+  if (ev.bleat) {
+    const x = p.body.x + 5;
+    const near = p.sheep.reduce((b: number, s: { x: number }) => (b === x || Math.abs(s.x - x) < Math.abs(b - x) ? s.x : b), x);
+    play("bleat", 0, at(near));
+  }
+  if (ev.drum !== null) play("stomp", 0, mid(p.drums[ev.drum]));
   if (ev.coin !== null) play("coin", ev.coin);
   if (ev.life) play("life");
   if (ev.bench !== null) play("bench");
   if (ev.gift) play("fanfare");
+  const box = p.troll && p.def.trollRules?.box(p.troll);
+  const boss = box ? box.x + box.w / 2 : p.boss ? p.boss.rules.top(p.boss.state).x : NaN;
   if (ev.troll) {
     const sound: Record<string, string> = { wake: "gate", slam: "cannon", stone: "fanfare" };
-    if (sound[ev.troll]) play(sound[ev.troll]);
+    if (sound[ev.troll]) play(sound[ev.troll], 0, at(boss));
   }
   if (ev.boss) {
     const sound: Record<string, string> = { wake: "gate", slam: "cannon", line: "stomp", beaten: "fanfare" };
-    if (sound[ev.boss]) play(sound[ev.boss]);
+    if (sound[ev.boss]) play(sound[ev.boss], 0, at(boss));
   }
   // A first visit: the bracteate is not yet his, so taking it sounds.
   if (ev.bracteate && p.bracteate) play("gold");
@@ -88,12 +98,13 @@ async function load() {
   const paint = await import(`${KIT}/paint.ts`);
   const scene = await import(`${KIT}/scene.ts`);
   const config = await import(`${KIT}/config.ts`);
-  return (loaded = { common, sloppy, feel, paint, scene, config, score });
+  const pan = await import(`${SRC}/game/score/pan.ts`);
+  return (loaded = { common, sloppy, feel, paint, scene, config, score, pan });
 }
 
 /** The sloppy player's run of `id` on `seed` with timing errors of +-k steps, and every sound asked for in it. */
 export async function sloppyLog(id: string, seed: number, k: number): Promise<Log> {
-  const { common, sloppy, feel, paint, scene, config, score } = await load();
+  const { common, sloppy, feel, paint, scene, config, score, pan } = await load();
   const entry = common.LEVELS.find((l: any) => l[0] === id);
   if (!entry) throw new Error(`no level ${id}`);
   const [, def, moves] = entry;
@@ -105,10 +116,10 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
   const parts = new Map<unknown, string>(Object.entries(feel.VOICES).map(([name, v]) => [v, name]));
   const sound = (by: Call["by"]) => ({
     muted: false,
-    play: (name: string, note?: number) => void calls.push({ n, kit: name, ...(note === undefined ? {} : { note }), by }),
-    voice: (v: readonly Voice[]) => {
+    play: (name: string, note?: number, at?: Call["at"]) => void calls.push({ n, kit: name, ...(note === undefined ? {} : { note }), ...(at ? { at } : {}), by }),
+    voice: (v: readonly Voice[], _vary?: boolean, at?: Call["at"]) => {
       const name = parts.get(v);
-      calls.push(name ? { n, voice: name, by } : { n, parts: v.map((x) => [...x] as unknown as Voice), by });
+      calls.push({ n, ...(name ? { voice: name } : { parts: v.map((x) => [...x] as unknown as Voice) }), ...(at ? { at } : {}), by });
     },
     toggleMute: () => false
   });
@@ -138,7 +149,7 @@ export async function sloppyLog(id: string, seed: number, k: number): Promise<Lo
     fe.react(p, ev, id === "holmenkollen" && ev.rune, false, false);
     fe.step(p, n);
     scene.afterStep(footState, p.body, intent, ev.step, steps, feel.strideSteps);
-    kitSounds(ev, p, kit.play);
+    kitSounds(ev, p, kit.play, (x) => pan.whereOf(x, view.camX, view.w));
     if (ev.over) calls.push({ n, kit: "over", by: "card" });
     if (ev.boss === "gone") calls.push({ n, kit: "clear", by: "card" });
     if (ev.rune && p.rune) runeAt = n;

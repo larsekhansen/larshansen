@@ -1,3 +1,4 @@
+import { placePan } from "./pan";
 import type { Part } from "@larshansen/pixelkit/sfx";
 import { louder } from "./beds";
 import { soundsFor } from "./notes";
@@ -232,7 +233,8 @@ export function hearPlaces(places: readonly Place[], st: Placing, him: { x: numb
     if (st.ends.length >= CAP) return;
     const parts = s.make(rand()).map((p) => louder(p, NEAR * (1 - d / s.reach) ** 2));
     const at = now + 0.05;
-    play(parts, at, Math.max(-1, Math.min(1, across / s.reach)) * 0.8);
+    // To its side, at most as far as a named sound since order 119 (0.8 before: its two sides added 1.8 dB under it in the middle).
+    play(parts, at, placePan(across / s.reach));
     st.ends.push(at + soundsFor(parts));
     last[i] = at;
   });

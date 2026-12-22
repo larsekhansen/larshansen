@@ -7,6 +7,7 @@
 // stick, A, B) and a screen reader (a modal dialog, its title its name) all reach every row. A setting changes how the game is shown,
 // heard or felt, never its rules; with nothing stored each is today's game (`game/settings.ts`).
 import { CHOICES, choiceOf, musicTo } from "../game/score/heard";
+import { mono as monoNow } from "../game/score/pan";
 import { VOLUME_STEPS, keep, langNow, movedVolume, shownVolume, motionNow, pulsesOn, putMotion, readSettings, startOver, type LangChoice, type MotionChoice, type Part } from "../game/settings";
 import { setVolume, volumeNow } from "./feel";
 import { view } from "@larshansen/pixelkit/paint";
@@ -29,6 +30,7 @@ export const SETTINGS_WORDS = {
     /** As the device, less, full (`MOTIONS`' order). */
     motion: ["Motion: as the device", "Motion: less", "Motion: full"],
     vibration: ["Vibration: off", "Vibration: on"],
+    mono: ["Mono: off", "Mono: on"],
     /** The two volumes (order 116): each row's name, its value of ten, and off. */
     volume: { music: "Music", effects: "Effects" },
     of: (n: number) => `${n} of 10`,
@@ -51,6 +53,7 @@ export const SETTINGS_WORDS = {
     langLine: "Spillet åpner igjen på språket du velger, der du var.",
     motion: ["Bevegelse: som enheten", "Bevegelse: mindre", "Bevegelse: full"],
     vibration: ["Vibrasjon: av", "Vibrasjon: på"],
+    mono: ["Mono: av", "Mono: på"],
     volume: { music: "Musikk", effects: "Effekter" },
     of: (n: number) => `${n} av 10`,
     off: "av",
@@ -135,6 +138,8 @@ function build(held: { on: boolean }) {
     return { part, row, name, input };
   };
   const vols = [slider("music"), slider("effects")];
+  // Every sound in the middle (order 119, ADR 0099, X1): for one ear or one earbud; off unless chosen, kept, kept by starting over.
+  const mono = button(rows, "");
   const language = button(rows, "");
   const motion = button(rows, "");
   const vibration = button(rows, "");
@@ -192,6 +197,7 @@ function build(held: { on: boolean }) {
     language.textContent = w.lang[LANGS.indexOf(s.lang)];
     motion.textContent = w.motion[MOTIONS.indexOf(motionNow())];
     vibration.textContent = w.vibration[+pulsesOn(s.vibration, view.reduced)];
+    mono.textContent = w.mono[+(s.mono === "on")];
     vibration.hidden = !can;
     const thumb = walkEl();
     walk.hidden = !doc.body.classList.contains("touch") || !thumb;
@@ -288,6 +294,12 @@ function build(held: { on: boolean }) {
     keep("motion", next);
     putMotion(next);
     changed(motion);
+  });
+  mono.addEventListener("click", () => {
+    const on = readSettings().mono !== "on";
+    keep("mono", on ? "on" : "off");
+    monoNow.on = on;
+    changed(mono);
   });
   vibration.addEventListener("click", () => {
     const s = readSettings();
