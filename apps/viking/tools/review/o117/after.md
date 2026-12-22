@@ -37,35 +37,39 @@ upright band's `things` never ran there. The packed crusts follow `trackY` (`pac
 
 ## The measures
 
-From `~/.cache/claude-scratch-larshansen/o117/bin/measures117.sh` on the final code (01e1254; later commits are after.md only), its log
-`work/measures.log`. Those not finished when this was written are named at the end; the lead finishes them.
+From `~/.cache/claude-scratch-larshansen/o117/bin/measures117b.sh` on the final code (4c0c88b; later commits are docs), its log
+`work/measures.log` from `START-B`. A first chain (`measures117.sh`, on 01e1254) ran every measure; its walk found two moons at
+Østensjøvannet's twilight upright, the moon's rule was mended (dc8b8c8), and the chain ran again but for the run files (below).
 
 - **tsc**: 0 lines in each app and package; the root's own check 144 lines, as at origin/main (orders 113 and 114 measured the same 144).
-- **The first script**: 58,456 bytes gzipped by the root build (origin/main 58,461; at most 58,500). The root build exits 0.
-- **The suites, in the same hour**: origin/main 1,119 pass 0 fail in 336.6 s; the branch 1,120 pass 0 fail in 336.1 s (-0.5 s; one test
-  more: the penguin's box); the branch with `REACH=classic` 1,120 pass 0 fail in 341.5 s. The frame walk (every route on its side and
-  upright) is in it.
+- **The first script**: 58,458 bytes gzipped by the root build (origin/main 58,461; at most 58,500). The root build exits 0.
+- **The suites, in the same hour**: origin/main 1,119 pass 0 fail in 339.2 s; the branch 1,121 pass 0 fail in 337.3 s (-1.9 s; two tests
+  more: the penguin's box, never two moons); the branch with `REACH=classic` 1,121 pass 0 fail in 342.7 s. The frame walk (every route on
+  its side and upright, `frame.test.ts`) is in it. The first chain: 1,119 in 336.6 s against 1,120 in 336.1 s.
 - **The viking suite after each item's commit**: after the first code commit 1,118 pass 2 fail (`links.ts` did not know `thrown`; a
-  test reading `readHarness`'s text: the new line moved above it), mended; after the second 1,120 pass 0 fail (334 s).
+  test reading `readHarness`'s text: the new line moved above it), mended; after the second 1,120 pass 0 fail (334 s); after the moon's
+  fix `render/upright.test.ts` 7 pass 0 fail, then the whole suite above.
 - **The classic body's proofs** (`REACH=classic ... -t "classic:"`): 32 pass, 0 fail.
 - **The packages**: the front page 18 pass, the QR app 23, the maze 269, the kit 230 (and 230 with `REACH=classic`), 0 fail each.
-- **The front page**: 28 of 28 byte-identical (`apps/landing` and `packages/pixelkit` untouched by the branch); `hear.ts --check` exits 0
-  (no sound was touched).
-- **The colour tests** (in the suite): `render/palette.test.ts`, `warning.test.ts`, `alive/ground.test.ts`, `craft.test.ts`,
-  `props.test.ts`, the upright sky counts (`render/upright.test.ts`) and `alive/speeds.test.ts`, `between.test.ts` pass unchanged; no
-  bound was moved. The new test: `alive/frames.test.ts`, "what hits him is what he sees (#167)". The night skies upright are held by the
-  upright tests as they were (the moon adds lit pixels, so the empty-to-the-eye counts can only fall); no new bound was set for them.
-- **The run files and the maze**: all 51 run files byte-identical to order 116's; the maze's runs the same (the diff is only the
-  folder written to); its ghosts 07b7a1800948 on both.
+- **The front page**: 28 of 28 byte-identical (`apps/landing` and `packages/pixelkit` untouched by the branch); `hear.ts --check` exits 0.
+- **The run files and the maze** (first chain, 01e1254; since then only drawing changed, `alive/upright.ts` and a test's helper): all 51
+  run files byte-identical to order 116's; the maze's runs the same (the diff is only the folder written to); its ghosts 07b7a1800948 on
+  both.
 - **repeat.ts**: 0 identical pairs on every level. **The loud views** (`behind.ts --plain`, the glance): 1 and 1, as they were.
 - **The mirrored walk** (`MIRROR=1`, the pad does not hide the game): 33 pass, 1 fail (Korketrekkeren), as before.
+- **The colour tests** (in the suite): `render/palette.test.ts`, `warning.test.ts`, `alive/ground.test.ts`, `craft.test.ts`,
+  `props.test.ts`, the upright sky counts (`render/upright.test.ts`), `alive/speeds.test.ts` and `between.test.ts` pass unchanged; no
+  bound was moved. New tests: `alive/frames.test.ts`, "what hits him is what he sees (#167)"; `render/upright.test.ts`, "upright after
+  dark there is never more than one moon, and where the far view hid it (Gamlebyen) a whole one shows" (one crescent 57 lit pixels;
+  every level 57 to 59 at most, Gamlebyen's own night 70, Encore 38; two moons came to about twice one).
 - **Draws (ADR 0063)**, each level's heaviest frame upright, origin/main to the branch, two runs each: Korketrekkeren 1,774 to 1,873
   (+5.6 %, the packed crusts), Gamle Oslo 9,250 to 9,075 (-1.9 %, the boards in one kept piece a house), every other level +0.0 %. On its
   side (Gamle Oslo's plough and the heads, ten places): Gamle Oslo 7,009 to 6,831 (-2.5 %), the rest +0.0 %. Within the 10 %.
-- **Frame time at the ten heaviest places** (headless Firefox, software; read the change, not the size): upright 48.5 to 49.2 ms mean
-  (Nordmarka 72.1 to 72.0, 71.9 to 72.0, 57.0 to 57.8, 51.8 to 51.9, 43.3 to 42.8; Langkaia 40.5 to 42.0; Østensjøvannet 37.5 to 38.5,
-  37.2 to 38.0, 37.0 to 37.8; Gamle Oslo's middle 36.8 to 39.2); on its side 18.4 to 18.4 ms.
-- **After pictures**: 90 of item 0's places and throws from the final build, and 21 at desktop size in Norsk (`shots/after-*`).
+- **Frame time at the ten heaviest places** (headless Firefox, software; read the change, not the size): upright 49.6 to 50.1 ms mean
+  (Nordmarka 72.9 to 73.8, 72.8 to 73.2, 58.9 to 59.7, 52.1 to 52.5, 43.2 to 43.9; Langkaia 42.3 to 42.2; Gamle Oslo's middle 38.8 to
+  38.8; Østensjøvannet 38.5 to 39.7, 38.0 to 38.9, 38.0 to 38.5); on its side 18.7 to 17.9 ms. The first chain: 48.5 to 49.2 and 18.4 to
+  18.4.
+- **After pictures**: 111 of item 0's places and throws from the final build, and 21 at desktop size in Norsk (`shots/after-*`).
 
 ## Every level's ground under the lane, upright
 
