@@ -3269,9 +3269,10 @@ Order 116 (`orders/116-the-mix-in-hand.md`; ADR 0097, amending 0062, 0075 and 00
 
 Order 117 (`orders/117-the-places-upright.md`; no ADR: drawing and a `?debug` step; issues #409 and #167).
 
-- **The moon upright.** `skyBand` (`alive/upright.ts`): where the kit's moon (96 over the world's horizon, `pixelkit/sky.ts`) would not
-  clear the tall sky's far ridge, it draws the kit's crescent (`moon()`) and order 96's halo 96 over the ridge's foot. The kit is not
-  touched. A level whose own look draws its night sky, or a cover, gets none, as before.
+- **The moon upright.** `skyBand` (`alive/upright.ts`): where the far ridge hides the kit's whole moon (96 over the world's horizon,
+  `pixelkit/sky.ts`; `hidden` reads the ridge's crest at the moon's columns), it draws the kit's crescent (`moon()`) and order 96's halo
+  96 over the ridge's foot; where part of the kit's shows it is left, so never two (`render/upright.test.ts` counts the moon's lit pixels
+  in its column after dark). The kit is not touched. A level whose own look draws its night sky, or a cover, gets none, as before.
 - **Korketrekkeren's run is ramps, not tiles**, so `underBand`'s `things` never ran under it: `packedRun` (its `under` hook) stamps
   two-tile pieces of packed crust under the ramp's surface from two tiles down to the pit's dark, skipping the gap.
 - **Far pieces**: Sagene kirke (`akerselva.ts`, its clock, corner pinnacles, less haze, ten pixels higher), Kampen kirke (`nabolaget.ts`,

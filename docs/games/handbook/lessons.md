@@ -36,7 +36,9 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   is, so two of order 114's "places" were the same start. Picture the run's middle by `auto&steps=` and look before naming a place.
 - **The kit's moon hides behind a lifted far view** (order 117): upright the far layers rise with him (order 45) but the kit's sky does
   not, so anything the kit places by the world's horizon (the moon, the aurora's band) can sit behind them. Compare a night upright
-  with the same night at desktop size.
+  with the same night at desktop size. And test the fix where the old thing still shows: the first rule (lift where the moon would
+  not clear the ridge piece's top) drew two moons at Østensjøvannet's twilight, where the crest at the moon stood lower than the
+  piece's top; only order 51's walk, compared frame by frame, found it.
 
 - **A tool that finds a node by its shape breaks when the graph changes** (order 116): `hear/audio.ts`'s `busChain` took the master's
   input that was a filter of one input for the bus; with the effects' own volume in front of their low cut the low cut had one input,

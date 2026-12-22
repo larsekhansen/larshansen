@@ -19,7 +19,7 @@ an iPhone and an Android, on its side, at desktop size, the thrown things), crop
 
 | Point | Before | After | Crops |
 |---|---|---|---|
-| The night skies upright | stars, thin clouds and curtains, no moon (behind the lifted far view) | the kit's crescent and order 96's halo lifted with the far view, 96 over the far ridge's foot, where the kit's would not clear the ridge (so never two) | `crops/b-night1.png`, `b-go.png` against `t1-night.png` |
+| The night skies upright | stars, thin clouds and curtains, no moon (behind the lifted far view) | the kit's crescent and order 96's halo lifted with the far view, 96 over the far ridge's foot, where the ridge hides the kit's whole disc (never two: where part shows, it stays) | `crops/b-night1.png`, `b-go.png` against `t1-night.png` |
 | Korketrekkeren upright | a plain lilac band to the pit's dark | packed crusts lit pink over blue shade following the run, old sledge tracks, a ridge, ice lenses, grains, deeper toward the dusk's blue | `crops/t1-kk.png` (try 1: nothing drawn, see below), `kk-after.png` (try 3) |
 | Sagene kirke | a pale spire behind a trunk, its tower behind the bank | brick tower with its clock, copper spire over four pinnacles, ten pixels higher | `crops/b-ae-desk.png`, `t1-desk.png`, `sagene-upright.png` |
 | Bygdøy's far view | one gap | a second by the quay at Bygdøynes (world x 3,330 to 3,740), the Opera's white roof and the Barcode across the fjord | `crops/t1-by.png` |
