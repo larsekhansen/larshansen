@@ -103,6 +103,11 @@ describe("a press cuts the page's holds short (order 92)", () => {
     // the card, and a pad's press there is the way in's.
     expect(page).toMatch(/stepStart\(state, scene\.play\.body, before\);\s*\/\/[^\n]*\n\s*if \(!story\?\.classList\.contains\("story"\)\) input\.pollPad\(\);\s*stepArrival\(\);/);
   });
+  test("order 121 (#391 item 2): on touch the shield's moment, once staged, takes the help line's note of it down (its plate says it)", () => {
+    expect(page).toMatch(/feel\?\.react\(p, ev, pole, abilities\.gold, known, device\);\s*(\/\/[^\n]*\n\s*)+if \(ev\.gift && feel\?\.moments\.told === "shield" && fingers\(\)\) \(help\.hidden = true\), \(state\.helpUntil = state\.steps\);/);
+    // The note it takes down: keysLine's, shown in the same step as the gift (before the moment is staged).
+    expect(page.indexOf("keysLine(p);\n  }")).toBeLessThan(page.indexOf("feel?.react(p, ev, pole"));
+  });
   test("the arrival and the rune's flight read the presses the table names", () => {
     expect(page).toMatch(/const cut = ON\.arrive && PRESSES\.some\(\(k\) => input\.pressed\(k\)\);/);
     expect(page).toMatch(/const cut = ON\.flight && flown >= FLIGHT_BEAT && \(poked \|\| input\.pressed\("jump"\)\);/);

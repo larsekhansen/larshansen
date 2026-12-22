@@ -1292,6 +1292,10 @@ function react(ev: Events) {
     state.flight = { from: { x: p.rune.x + 8, y: p.rune.y + 8 }, since: state.steps };
   }
   feel?.react(p, ev, pole, abilities.gold, known, device);
+  // On touch the shield's moment, staged just now, has its plate say how to raise it (order 109): the help line's note, which says the
+  // same, is taken down at once, not said a third time (order 121, #391 item 2). Where it was not staged (given before, reduced
+  // motion), the note stays.
+  if (ev.gift && feel?.moments.told === "shield" && fingers()) (help.hidden = true), (state.helpUntil = state.steps);
 }
 
 function play() {
