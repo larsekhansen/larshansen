@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 120 is chosen from the open backlog and the aspect map's ranking after order 119 (`../aspects/README.md`).
+Order 120 (each place its own song; `../orders/120-each-place-its-own-song.md`, ADR 0100), on branch `song`: line 1's piece in four
+moods by place, a level's piece as two stems that thin while he stands still, three stingers (a bench, the cheese, the bracteate), the
+listening page's moods and bed names (#424 item 6). Built; waiting for the lead's review.
 
 ## Next
 

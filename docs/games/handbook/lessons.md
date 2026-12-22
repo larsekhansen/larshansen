@@ -29,6 +29,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **The app's tsc does not see its tools** (order 120): `apps/viking/tsconfig.json` includes `src` alone, so a broken `if … else` in
+  `tools/hear.ts` passed `bunx tsc --noEmit -p .` and showed only when the tool ran. After editing a tool, run it (or the root check,
+  which review.sh reads) before starting a long measure on it.
+- **Tests that find layers by the order they were made** (order 120): the score's tests named the music `made[1]` and the bed `made[2]`;
+  making a level's piece two stems moved every later layer by one, and ten tests had to be renumbered by hand. Find a layer by what it
+  plays (a note's voice, its floors) where a test does not mean the order.
 - **A panner in the middle is 3 dB down on each side** (order 119): a StereoPannerNode is equal-power, so a mono sound through it at
   pan 0 reaches each side at 0.71, where the same sound unpanned reaches both at 1. Panning every world sound without making that up
   (√2, the kit's `PANNED`) would have made them all 3 dB quieter than the music they rank over. Check the middle, not only the sides.

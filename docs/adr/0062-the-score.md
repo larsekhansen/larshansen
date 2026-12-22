@@ -17,6 +17,12 @@ after all). The paragraphs below say where.
 Amended by [0099](0099-where-it-happens.md) (order 119): a bed follows the scene's sky (its hour and snow, and far rain), as data per
 kind in `beds.ts`, over four seconds with no cut; a place's own sounds panned to at most 0.55 (from 0.8), and in the middle with Mono.
 
+Amended by [0100](0100-each-place-its-own-song.md) (order 120): line 1's piece in four moods by place (the harbour's, as written here; the
+city's, the snow's and the river's: other voices on the same bars, chords and bar lines, so the troll and the plough meet the snow's on
+the bar); a level's piece as two stems, its top down over a bar while he stands still; three stingers (a bench first sat on, the cheese,
+a bracteate found for the first time) on the piece's next beat. "Line 1's ten levels: line 1's piece" in the table below now reads "in
+its level's mood".
+
 ## Context
 
 Lars, 11 December 2026: "i like silksong for its score". The aspect map's lowest score was music (A1, 1 of 5, weight 3, the top of the
