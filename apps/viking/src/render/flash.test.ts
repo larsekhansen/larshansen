@@ -3,7 +3,7 @@ import { drawLights, lights, target, view } from "@larshansen/pixelkit/paint";
 import { drawTimed } from "@larshansen/pixelkit/timed";
 import { LOKI_STEPS, type Loki } from "../game/loki";
 import { newPlay, type Play } from "../game/play";
-import { PLOUGH_STEPS, type Plough } from "../game/plough";
+import { PLOUGH_STEPS } from "../game/plough";
 import { SHIELD_RULES } from "../game/shield";
 import { ORDER, loadLevel } from "../levels/index";
 import type { Boss, LevelDef, View } from "../levels/types";
