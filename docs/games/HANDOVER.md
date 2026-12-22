@@ -3351,6 +3351,7 @@ Order 120 (`orders/120-each-place-its-own-song.md`; ADR 0100; the aspect map's A
 - **Tools**: `hear.ts --score` has the moods; `--check` lays each stinger over the loudest moment (21 cases, was 18); `--minute` prints
   the top's turns a minute and plays a bench and the cheese from a record; `hear/worst.json`'s alignment rewritten for the moods' keys.
 - **Not done**: item 5 (a lost life heard as music). Nobody has listened to any of it.
+- **Open**: #427 (a lost life heard as music, a second thing to thin the stems, the river's sources over the cap, tsc over `tools/`, Holmenkollen's quiet snow), #428 for Lars (listen).
 
 ## Known weak spots, as of order 16
 

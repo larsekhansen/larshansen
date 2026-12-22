@@ -6,8 +6,8 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 
 | # | Aspect | Weight | Target | Score | Confidence | Priority |
 |---|---|---|---|---|---|---|
-| 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
-| 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 1 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
+| 2 | A1 Music & score | 3 | 5 | 3.5 | low | 4.5 |
 | 3 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 4 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
 | 5 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
@@ -536,7 +536,9 @@ Decision: 2.5. RED: the hero runs on 4 frames, takes off and lands in one pose, 
 - **G45** (V6.4; impact 2, effort M): Bosses are animated with the enemies' machinery (order 77 pending addresses turns and the serpent).
 - **G46** (V6.1; impact 2, effort S): The hero has no death or lost-life animation; he reappears at the flag in a step.
 
-## A1 Music & score: 3 of 5 (target 5, weight 3, confidence low: nobody has heard it)
+## A1 Music & score: 3.5 of 5 (target 5, weight 3, confidence low: nobody has heard it)
+
+**Moved after order 120 (the lead, 22 December 2026): 3 to 3.5.** Since order 120 (ADR 0100) the score has the structure of the 5-anchor that a synth can hold, short of being heard. Places have their own palette (A1.3, A1.2-2): line 1's piece plays in four moods by place, as line 2's in three: the harbour as order 79 wrote it, the city's fiddle and court over a march, the snow's ringing glass over the drone alone (room for the troll's and the plough's beat), the river's flute over running eighths; all D Dorian with the motif where it was, by test, and each told from every other by two voices or more. A loop long enough for the time spent with it (A1.5-3): walking line 1 the longest stretch of one loop is the harbour's three levels, 216 s of good runs, 2.8 times round, where it was ten levels, 684 s, 8.9 times. Stems that thin and swell with play (A1.4-1): a level's piece is a floor and a top, the top down over a bar after 4 s standing still and back as he moves on or a boss wakes, 0 to 4 turns a minute on the runs. Stingers at events (A1.4-2): a bench first sat on, the cheese and the bracteate each have a phrase of the motif on the next beat, quieter than the event's own sound. The implementer proposed 3.5 and the lead agrees, as A3 was moved after order 119 on its measurable half. Not 4: nobody has heard a note of it (the waits-for-lars issue); a lost life is still only a dip (A1.4-3); whether anyone hums it is unknown.
 
 **Moved after order 80 (the lead, 12 December 2026): 2.5 to 3.** Since order 80 the score covers the game (ADR 0062): line 2's own piece in three moods (D Aeolian, the motif augmented on a horn), a layer for each boss that comes in on a bar and falls when it is beaten, the theme once at a line's end with a Picardy third, a sound of place in every level. The implementer proposed 3.5; the lead gives 3 while nobody has heard a note.
 
@@ -590,6 +592,8 @@ Decision: 2.5. ASSESS 3 (full event coverage) and RED 2 (variation 0.5, ambience
 - **G50** (A2.5; impact 1, effort S): The hero has no voice and speech has no talk blips.
 
 ## A3 Mix & audio implementation: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Held after order 120 (the lead, 22 December 2026): 3.5.** Order 120 (ADR 0100) put two stems and three stingers on the music's bus and the mix held: `hear.ts --check` passes with the stingers laid over each level's loudest moment (21 cases, none at -1 dBFS or over, the worst unchanged at the encore's -1.1 dB); a minute of play within 1 LU of before in every level measured (Holmenkollen -0.99, the snow's mood the quietest); the true peak at -1.22 dBFS or under; each mood alone within 1.1 LU of the harbour's; a thinned top schedules nothing, and the stingers follow the music's volume. Akerselva's most sources at once rose from 26 to 29 (the river's running eighths) over the kit's cap of 24, which decides what sounds (the backlog issue). Nothing new for A3's own anchors.
 
 **Moved after order 119 (the lead, 22 December 2026): 3 to 3.5.** Since order 119 (ADR 0099) the world is heard where it is (A3.4-1 and A3.4-2 met): every named sound of the world and of a boss (a cannon, a gate, a bell, the sheep, a drum, a thrown stone, a splash, a boss's tells and its hit) is panned to the thing's x over the view's half width, at most 0.55 to a side, made up so that in the middle it is the sound unpanned and the two sides added stay within 0.84 dB of it on a phone's one speaker (`sfx.test.ts`); a thing half a view past the edge is 4 dB quieter, never silent, its sign drawn as ever; his own sounds, the interface and the music stay in the middle, and a place's own sounds now pan no further (they went to 0.8, 1.8 dB lost in the sum). Mono on the settings card puts everything in the middle. With order 116's volumes, limiter, cap and duck, the 5-anchor's measurable half is met; the mix held (`hear.ts --check`, a minute of play within 1 LU). The implementer proposed 3.5 and the lead agrees. Not 4: nobody has heard any of it, on a phone's speaker or in headphones (the waits-for-lars issue).
 
