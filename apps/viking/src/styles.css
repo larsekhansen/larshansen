@@ -180,7 +180,7 @@ body {
  */
 @media (max-width: 480px) {
   .apps {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .apps ul {
@@ -1077,7 +1077,7 @@ body.touch.playing .stage {
     padding: 0 8px;
     border: 0;
     background: none;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   body.touch .apps a::before {
@@ -1837,7 +1837,7 @@ body.gamepad-hand .actions .vol[data-padfocus] {
   padding: 2px 5px;
   background: rgba(20, 16, 14, 0.6);
   color: #fff;
-  font: 600 11px/1.3 monospace;
+  font: 600 12px/1.3 monospace;
   white-space: pre;
   pointer-events: none;
 }
@@ -1915,7 +1915,7 @@ svg.lt {
 /* Where the lettered links would not keep one row (a ratio under 3: `fitLinks` in `render/lettering.ts`), they are the system font's,
    as before order 102 (the lead). */
 body .apps.plain a[data-lt] {
-  font-size: 11px !important;
+  font-size: 12px !important;
   letter-spacing: normal !important;
 }
 
