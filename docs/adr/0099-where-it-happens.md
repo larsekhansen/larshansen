@@ -56,7 +56,9 @@ has an owl at night; the forest, written at night with its owl, loses the owl by
 day, its air a little brighter; the tunnel hears no hour. In snow (every kind but the snow's own and the tunnel) muffled: its filters'
 pitch 0.55, 0.85 as loud, its comings and goings 0.7 softer, half its birds. Far rain: a soft hiss (5.2 kHz) in place of the bed's
 highest floor, so a bed keeps two floors at most. Every bed as written where it was written (by day, clear; the forest at night) is
-the same bed, the same id: a level whose sky is the written hour sounds as before. The score reads the scene's sky (`scene.skies`, the
+the same bed, the same id: a level whose sky is the written hour sounds as before. Eight levels' skies are not, and now sound
+their hour: Rådhuset (day, far rain), Bjørvika (dusk), Gamlebyen (night), Gamle Oslo (night, snow: the snow's own bed at night),
+Korketrekkeren (dusk), Ekeberg (dusk), Østensjøvannet (a light night) and the encore (dusk); Langkaia follows the real sky. The score reads the scene's sky (`scene.skies`, the
 real sky turning with the clock, the T key turning any) and, where the bed's id changes while he plays, the new bed comes in over four
 seconds (`TURN`) from the old one's place in its cycle as the old goes down over the same: no cut. Nothing in any of them can be taken for
 something in the game (`beds.test.ts`: birds are short high sine chirps, the owl a low hoot). The listening page (`?listen`) has every

@@ -1334,12 +1334,13 @@ https://larshansen.dev/viking/?debug&level=vigelandsparken&sky=winter
 4. Every bed at every hour, on the listening page
    (the beds' rows, each named with its hour):
 https://larshansen.dev/viking/?debug&told&listen#kart
-5. On the phone's speaker: the stone a thrower
-   throws, a boat arriving at a landing, a hit on
-   a boss and a pad sinking under you (the glug)
-   were nearly silent there. Do you hear them now?
-   Is any of them harsh?
-https://larshansen.dev/viking/?debug&level=bygdoy&thrown=slinger
+5. On the phone's speaker: a rune stone lit in
+   Jernhaugen, a lift or a boat stopping for you,
+   a hit on a boss and a pad sinking under you
+   (the glug) were nearly silent there. Do you
+   hear them now? Is any of them harsh? The maze
+   in the game (light a stone):
+https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
