@@ -366,6 +366,17 @@ const RIDGE_W = 480;
 /** A far window lit after dark (order 82, #243): warm and dim, so it reads as far and never as a coin. */
 const WINDOW = "#d9d0b4";
 const RIDGE_FOOT = 112;
+/** The ridge's crest, its first row down from its top at each column of its piece (`ridge`). */
+function crestOf(k: number, h: number): (x: number) => number {
+  const r = seeded(hashed(401, k));
+  const waves = [0, 1, 2, 3].map((i) => ({ n: [2, 3, 5, 9][i], a: [0.45, 0.28, 0.17, 0.1][i], p: r() * Math.PI * 2 }));
+  return (x: number) => {
+    let y = 0;
+    for (const w of waves) y += w.a * (0.5 + 0.5 * Math.sin((x / RIDGE_W) * Math.PI * 2 * w.n + w.p));
+    return Math.round(h - y * h);
+  };
+}
+
 function ridge(tone: Tone, air: string, k: number, h: number, windows = 0): Piece {
   const body = ridgeColour(tone.phase, air);
   // After dark, a town's windows along it (order 82, #243): a pixel each, warm and dim, a few rows under its crest.
@@ -377,13 +388,7 @@ function ridge(tone: Tone, air: string, k: number, h: number, windows = 0): Piec
   // Its crest lit by the sky: by day toward white, at evening toward the clouds' violet light (toward the low sun's orange it came within
   // 9 of the coins' copper), after dark toward the horizon's glow; under a place's own sky toward its clouds' light.
   const rim = mix(body, tone.rim, 0.25);
-  const r = seeded(hashed(401, k));
-  const waves = [0, 1, 2, 3].map((i) => ({ n: [2, 3, 5, 9][i], a: [0.45, 0.28, 0.17, 0.1][i], p: r() * Math.PI * 2 }));
-  const crest = (x: number) => {
-    let y = 0;
-    for (const w of waves) y += w.a * (0.5 + 0.5 * Math.sin((x / RIDGE_W) * Math.PI * 2 * w.n + w.p));
-    return Math.round(h - y * h);
-  };
+  const crest = crestOf(k, h);
   // At evening toward the clouds' violet light, not the low sun's orange (between the ridge's dark and the orange lie a coin's browns).
   const into = tone.phase === "evening" ? mix(air, "#c9a0a8", 0.6) : air;
   const fade = Array.from({ length: 14 }, (_, i) => mix(body, into, Math.min(0.7, (i + 1) * 0.05)));
@@ -470,6 +475,29 @@ function halo(phase: Phase): Piece {
     const e = d + ((x + y) % 2 ? 0.35 : -0.35);
     if (e <= 7.6 || e > R) return null;
     return e <= 11 ? rings[0] : e <= 15 ? rings[1] : rings[2];
+  });
+}
+
+/** The kit's moon's radius and its crescent (`pixelkit/sky.ts`): its lit pixels only, so the sky shows where its dark side is. */
+const MOON_R = 6;
+
+/** Whether the kit's moon (at cx, cy) is wholly behind the ridge where it stands: only then is a moon drawn over it (never two). */
+function hidden(cx: number, cy: number, ridgeY: number, crest: (x: number) => number): boolean {
+  const x0 = -(((Math.floor(view.camXf * 0.06) % RIDGE_W) + RIDGE_W) % RIDGE_W);
+  for (let c = cx - MOON_R; c <= cx + MOON_R; c++) if (ridgeY + crest((((c - x0) % RIDGE_W) + RIDGE_W) % RIDGE_W) > cy - MOON_R) return false;
+  return true;
+}
+function moon(): Piece {
+  return custom("sky moon", MOON_R * 2 + 1, MOON_R * 2 + 1, (x, y) => {
+    const dx = x - MOON_R;
+    const dy = y - MOON_R;
+    if (dx * dx > MOON_R * MOON_R - dy * dy) return null;
+    const half = Math.floor(Math.sqrt(MOON_R * MOON_R - dy * dy));
+    if (Math.abs(dx) > half) return null;
+    const bdy = dy + 2;
+    const br = MOON_R - 1;
+    if (Math.abs(bdy) <= br && Math.abs(dx - 3) <= Math.floor(Math.sqrt(br * br - bdy * bdy))) return null;
+    return "#e9eefb";
   });
 }
 
@@ -581,14 +609,22 @@ export function skyBand(v: View, w: Weather, top: number) {
   // Order 96: the kit's moon's halo on a clear night, where the kit's moon is (`drawSky`: at 0.78 across, 96 over the horizon). Not under a
   // cover (the moon is behind it) nor where a place's own look draws its own sky.
   const horizon = w.horizon ?? w.curtains;
+  const ridgeH = 26 + (((w.seed ?? 0) * 7) % 12);
+  const ridgeY = eye - 56 - ridgeH + (w.ridgeDown ?? 0);
   if (more && dark && horizon !== undefined && !w.cover && !w.looks?.[phase]) {
-    const cy = Math.max(14, horizon - view.camY - 96);
-    put(halo(phase), Math.round(view.w * 0.78) - 19, Math.round(cy) - 19, 39);
+    // Order 117 (#409 point 3): upright the far view stands round him, lifted (order 45), and the kit's moon, 96 over the world's horizon,
+    // stayed behind it: the wide view's night had a moon and the tall one none. Where the far ridge hides the kit's whole disc (`hidden`;
+    // part of it showing, it stays, so never two) one is drawn lifted as the far view is, 96 over the ridge's foot (no higher than the
+    // band's top rows), with its halo.
+    const kit = Math.max(14, horizon - view.camY - 96);
+    const cx = Math.round(view.w * 0.78);
+    const lifted = w.ridge !== 0 && hidden(cx, kit, ridgeY, crestOf(w.seed ?? 0, ridgeH));
+    const cy = Math.round(lifted ? Math.max(top + 30, ridgeY + ridgeH - 96) : kit);
+    put(halo(phase), cx - 19, cy - 19, 39);
+    if (lifted) put(moon(), cx - MOON_R, cy - MOON_R, MOON_R * 2 + 1);
   }
   // Order 82 (#243): after dark, the sky's glow low over the far ridge (the city's where it has one), so the ridge stands dark against
   // a lighter sky; where the northern lights are, they are its glow, and nothing is drawn over them.
-  const ridgeH = 26 + (((w.seed ?? 0) * 7) % 12);
-  const ridgeY = eye - 56 - ridgeH + (w.ridgeDown ?? 0);
   if (dark && w.ridge !== 0 && !v.sky.aurora) {
     const glow = w.glow ?? mix(tone.low, MOONLIT[phase]!, 0.3);
     const grad = g.createLinearGradient(0, ridgeY - 36, 0, ridgeY + ridgeH);

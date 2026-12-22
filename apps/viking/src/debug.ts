@@ -1,4 +1,4 @@
-import { PLAYER } from "@larshansen/pixelkit/config";
+import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Move } from "./game/bot";
 import { enemyBox, windingUp } from "./game/enemies";
 import type { Play, PlayIntent } from "./game/play";
@@ -28,6 +28,8 @@ export function readHarness(params: URLSearchParams): Harness | null {
   // takes it from `render/light.ts`, which comes as the page starts).
   const q = params.get("quality");
   if (q && /^[0-4]$/.test(q)) quality.rung = Number(q);
+  // `&thrown` (order 117) is a held moment: a stepped page, from no steps on if none are given.
+  if (params.has("debug") && params.has("thrown") && !params.has("steps")) params.set("steps", "0");
   // Order 99 (ADR 0081): `&hurt=0`, his whole body hurts again, as before his hurt area.
   if (params.get("hurt") === "0") HURT.side = HURT.top = 0;
   // Order 92's rules on the page, off one by one (`&arrive=0`, `&flight=0`, `&door=0`, `&lead=0`).
@@ -418,6 +420,13 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
     perf(frame, help);
     sent(params, help);
   }
+  // `?debug&level=<id>&thrown[=<look>]` (order 117, #409): a thrown stone or cone held in flight in view, for a picture of it at the
+  // speed it is met: stepped until the thrower's next throw is at the top of its arc (a straight one a third of the way to him).
+  if (params.has("thrown"))
+    return inFlight(params, (window as unknown as { __game: Game }).__game).then(
+      (look) => (staged.push(`thrown:${look}`), frame()),
+      (e) => ((help.textContent = `thrown: ${e}`), (help.hidden = false))
+    );
   // `?debug&steps=0&on=<event>[&skip=N]` alone (order 27): a picture of the moment, stepped to the event and N steps on.
   if (params.has("on") && !params.has("perf"))
     return reach(params, (window as unknown as { __game: Game }).__game).then(
@@ -772,6 +781,35 @@ async function reach(params: URLSearchParams, g: Game, heard: string[] = []) {
   // `skip=N`: the frames begin N steps after the event (the feather is a while falling).
   for (let k = Number(params.get("skip") ?? 0); k > 0; k--) step();
   return { step, was };
+}
+
+/**
+ * `&thrown[=<look>]` (order 117): the level's first thrower of that look (`slinger`, `squirrel`; any thrower without one), alive. Without
+ * `x` he is put on the ground four tiles from it on the side it faces (a squirrel, which faces him wherever he is, on its left), where it
+ * sees him; then the page steps until what it throws next is at the top of its arc, or a straight throw has flown twelve steps, and
+ * holds there. Says the look.
+ */
+async function inFlight(params: URLSearchParams, g: Game): Promise<string> {
+  const want = params.get("thrown") ?? "";
+  const i = g.play.enemies.findIndex((e) => e.def.kind === "thrower" && e.alive && (!want || e.def.look === want));
+  if (i < 0) throw new Error(`no thrower${want ? ` "${want}"` : ""} in this level`);
+  const e = g.play.enemies[i];
+  if (!params.has("x")) {
+    const at = groundNear(g.play.map, Math.round(e.x + (e.def.faces ?? -1) * 4 * TILE), Math.max(0, e.y - 5 * TILE));
+    if (at) {
+      placeBody(g.play.body, at.x, at.bottom);
+      g.play.lastGround = { x: at.x, bottom: at.bottom };
+      Object.assign(g.shown, g.play.body);
+    }
+  }
+  for (let n = 0; n < 1500; n++) {
+    for (const a of ["left", "right", "jump", "up", "dash", "down"]) g.input.hold(a, false);
+    g.step();
+    const p = g.play;
+    const s = p.shots.find((s) => s.by === i && s.spent === undefined);
+    if (s && (s.flat ? p.t - s.born >= 12 : s.vy >= 0)) return e.def.look;
+  }
+  throw new Error(`no throw in flight in 1500 steps`);
 }
 
 /** When the strip begins: an event of the rules, or a change of something drawn. */

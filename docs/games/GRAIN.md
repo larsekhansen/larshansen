@@ -192,6 +192,12 @@ materials most seen, measured in `apps/viking/tools/review/o88/` (`tools/glance/
   with a ragged edge and a few shining leaves (`alive/crown.ts`), no longer discs; **the lane's water** a lit top row over deeper rows,
   flecks of the light's colour; **the kit's day clouds** cumulus, lit on top and shaded under.
 - **Still drawn once and copied**: every piece, crown and tree is drawn the first time it is needed and copied after (ADR 0036).
+- **Wooden boards** (order 117, #409): Gamle Oslo's wooden houses stand in boards three pixels wide with a joint in the paint's line
+  colour, each board one of three tones of its paint and never the tone beside it, its left edge lit a tenth toward white; a grain line
+  down most, a knot now and then, a butt joint where two lengths meet, the eaves' shade over the top rows and a sill's shade under each
+  window. One kept piece a house (it was a fill and a line a board, every frame).
+- **Packed snow** (order 117): upright, under Korketrekkeren's run (ramps, not tiles), crusts that follow the run, lit pink-white over a
+  pixel of blue shade, with old sledge tracks, a ridge, ice lenses and grains, toward the dusk's blue deeper; two-tile pieces copied.
 
 ## Depth (what Open Surge teaches)
 

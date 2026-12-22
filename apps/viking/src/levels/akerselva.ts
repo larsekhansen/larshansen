@@ -410,7 +410,7 @@ const sagene = () =>
       if (h > 0) b.fill(x, 1, 1, h, k < -0.4 ? lighter(green, 0.12) : k > 0.5 ? darker(green, 0.1) : green);
       for (let u = h - 3; u > 3; u -= 6) if ((x * 7 + u) % 5 < 2) b.fill(x, 1, u - 1, u, darker(green, 0.15));
     }
-    const brick = mix(RIVER.brick, LAND.farHills, 0.2);
+    const brick = mix(RIVER.brick, LAND.farHills, 0.1);
     const at = (u: number) => u + 21;
     b.block(16, 16, at(1), at(16), brick);
     for (let k = 0; k < 6; k++) b.fill(16 + k, 18 - k * 2, at(17 + k), at(17 + k), k ? mix(ROOF.churchSlate, LAND.farHills, 0.2) : lighter(ROOF.churchSlate, 0.2));
@@ -421,13 +421,21 @@ const sagene = () =>
     b.fill(11, 3, at(36), at(41), darker(brick, 0.45));
     b.fill(12, 1, at(36), at(41), brick);
     b.pane(12, 1, at(24), at(27), darker(brick, 0.4));
-    const copper = mix(METAL.copper, LAND.farHills, 0.3);
+    // Order 117 (#409 point 1): the clock under the belfry, and the spire rising from inside four corner pinnacles, copper-capped, as
+    // Sagene kirke's does; the brick and the copper a little less hazed, so tower and spire read at a phone's size.
+    b.fill(11, 3, at(30), at(32), mix(PAINT.trim, LAND.farHills, 0.2));
+    b.dot(12, at(31), darker(brick, 0.3));
+    const copper = mix(METAL.copper, LAND.farHills, 0.15);
+    for (const x of [9, 15]) {
+      b.fill(x, 1, at(45), at(48), x === 9 ? lighter(brick, 0.15) : brick);
+      b.fill(x, 1, at(49), at(51), copper);
+    }
     for (let u = 46; u <= 73; u++) {
-      const w = Math.max(1, Math.round(7 - ((u - 46) * 6) / 27));
-      const x0 = 9 + Math.floor((7 - w) / 2);
+      const w = Math.max(1, Math.round(5 - ((u - 46) * 4) / 27));
+      const x0 = 10 + Math.floor((5 - w) / 2);
       b.fill(x0, w, at(u), at(u), copper);
-      if (w > 2) b.dot(x0, at(u), mix(METAL.copperLight, LAND.farHills, 0.3));
-      if (w > 3) b.dot(x0 + w - 1, at(u), mix(METAL.copperDark, LAND.farHills, 0.3));
+      if (w > 1) b.dot(x0, at(u), mix(METAL.copperLight, LAND.farHills, 0.15));
+      if (w > 2) b.dot(x0 + w - 1, at(u), mix(METAL.copperDark, LAND.farHills, 0.15));
     }
     b.fill(12, 1, at(74), at(76), darker(brick, 0.3));
     // Trees in front of the nave's foot and the tower's.
@@ -472,7 +480,8 @@ function midTown(t: number) {
   for (const far of [true, false]) for (let i = 0; i < 48; i++) {
     // The churches stand among the nearer row (order 44), each once: what stands in front of them hides their feet.
     if (!far && i === 0) {
-      drawFar(sagene(), layerX(SAGENE, 0.2) - 12, ground + 2);
+      // Order 117: Sagene kirke on its rise ten pixels higher, so its tower stands clear of the near bank and the trees' crowns.
+      drawFar(sagene(), layerX(SAGENE, 0.2) - 12, ground - 8);
       drawFar(paulus(), layerX(PAULUS, 0.2) - 15, ground + 2);
     }
     // Every other one a little farther, slower, and drawn first (order 23: more speeds, split from what the layer has).

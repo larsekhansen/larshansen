@@ -148,6 +148,19 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
     expect(wrong).toEqual([]);
   }, 300_000);
 
+  test("upright after dark there is never more than one moon, and where the far view hid it (Gamlebyen) a whole one shows (order 117, #409)", async () => {
+    const { all, got } = await measuredAll();
+    // One crescent's lit pixels, as the kit draws it (`pixelkit/sky.ts`: a disc of 6 less a disc of 5 three right and two up).
+    let one = 0;
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) if (dx * dx + dy * dy <= 36 && (dx - 3) ** 2 + (dy + 2) ** 2 > 25) one++;
+    const table = all.map(({ id }) => `${id} ${got.get(id)!.moon.most} (${got.get(id)!.moon.at || "no night"})`);
+    console.log(`The moon's lit pixels upright after dark, the most in a frame (one crescent ${one}):\n  ${table.join("\n  ")}`);
+    // Half a crescent over for falling snow and a star's twinkle in its colour (first measured: 57 to 59 a level, Gamlebyen's own night 70;
+    // the two moons order 117 first drew at Østensjøvannet came to about twice one).
+    expect(all.filter(({ id }) => got.get(id)!.moon.most > one * 1.5).map(({ id }) => id)).toEqual([]);
+    expect(got.get("gamlebyen")!.moon.most).toBeGreaterThanOrEqual(Math.floor(one * 0.9));
+  }, 300_000);
+
   test("with reduced motion nothing the upright sky and the band under the ground add moves: drawn at four moments, the same calls", async () => {
     const moved: string[] = [];
     const was = { ...view };

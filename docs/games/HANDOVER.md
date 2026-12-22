@@ -3264,6 +3264,27 @@ Order 116 (`orders/116-the-mix-in-hand.md`; ADR 0097, amending 0062, 0075 and 00
   hand"), the kit's `sfx.test.ts`, `game/settings.test.ts`, `alive/padpause.test.ts`.
 - **Open**: nobody has heard any of it; panning (A3.4) not done.
 
+
+## Order 117: every place finished, upright too
+
+Order 117 (`orders/117-the-places-upright.md`; no ADR: drawing and a `?debug` step; issues #409 and #167).
+
+- **The moon upright.** `skyBand` (`alive/upright.ts`): where the far ridge hides the kit's whole moon (96 over the world's horizon,
+  `pixelkit/sky.ts`; `hidden` reads the ridge's crest at the moon's columns), it draws the kit's crescent (`moon()`) and order 96's halo
+  96 over the ridge's foot; where part of the kit's shows it is left, so never two (`render/upright.test.ts` counts the moon's lit pixels
+  in its column after dark). The kit is not touched. A level whose own look draws its night sky, or a cover, gets none, as before.
+- **Korketrekkeren's run is ramps, not tiles**, so `underBand`'s `things` never ran under it: `packedRun` (its `under` hook) stamps
+  two-tile pieces of packed crust under the ramp's surface from two tiles down to the pit's dark, skipping the gap.
+- **Far pieces**: Sagene kirke (`akerselva.ts`, its clock, corner pinnacles, less haze, ten pixels higher), Kampen kirke (`nabolaget.ts`,
+  the belfry's and the clock's panes chosen where `pane` lights them, the spire's moonlit edge, six pixels higher), the Opera and the
+  Barcode (`bygdoy.ts`, `opera()` at 3560 on the far layer) behind Bygdøy's second gap (`OPEN`, two ranges now).
+- **Gamle Oslo's boards**: `boards()` in `nabolaget.ts`, one kept piece a house (`kept`, keyed by its first column).
+- **The penguin** (`bygdoy.ts`): 13 across, its box's width; `alive/frames.test.ts` holds it.
+- **`?debug&thrown[=look]`** (`debug.ts`, `inFlight`): a stepped page (`steps=0` implied) that puts him four tiles from the level's first
+  thrower of that look and steps until the throw is at the top of its arc; staged `thrown:<look>`, checked by `tools/links.ts`.
+- **Open**: #418 (Sagene upright at x 1,500 to 2,080, Nordmarka's moon, the aurora's band upright, `x=` at Korketrekkeren),
+  #419 for Lars.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

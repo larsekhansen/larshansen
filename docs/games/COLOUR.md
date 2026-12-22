@@ -103,7 +103,12 @@ sky at night and at twilight holds stars in two sheets at their own speeds, nine
 last light low in the north) and from under by a city's glow where one lies under them, and the far ridge standing dark against the
 sky's glow (where the northern lights are, as on every night of the kit's, they are its glow, and nothing is drawn over them). Where a town lies on the ridge its windows are lit, warm and dim (Gamlebyen, Gamle Oslo, Bjørvika, Ekeberg, Rådhuset and
 Langkaia; a few across the lake at Østensjøvannet). A rainy look's rain falls over the whole tall sky (Rådhuset). By day the tall sky
-takes each place's own colours: its cloud bands and its ridge are lit and shaded in the look's light.
+takes each place's own colours: its cloud bands and its ridge are lit and shaded in the look's light. Since order 117 (#409) the moon stands in it
+too: the kit draws it 96 pixels over the world's horizon, and upright the far view is lifted round him, so it stayed behind the far
+view; where the far ridge hides the kit's whole disc, the tall sky draws it (the kit's crescent) with its halo, lifted as the far view
+is, 96 over the ridge's foot (Gamlebyen, Gamle Oslo, Vigelandsparken's night); where part of the kit's shows (Østensjøvannet's
+twilight) it is left as it was, so there is never more than one (`render/upright.test.ts`). Kampen kirke
+at Gamle Oslo has both belfry openings and its clock lit and the moon on its spire's edge; nothing else of it is lit.
 
 ## What each tall sky holds (order 96)
 

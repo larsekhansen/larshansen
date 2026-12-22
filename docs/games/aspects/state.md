@@ -359,6 +359,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 
 ## W2 World, setting & sense of place: 3 of 5 (target 4, weight 2, confidence medium)
 
+**Held after order 117 (the lead, 22 December 2026): 3.** Since order 117 (#409): Sagene kirke reads as a church, with its clock, four corner pinnacles and copper spire, at desktop size and upright at the river's middle (between x 1,500 and 2,080 upright the near terrain hides it, #418); Bygdøy looks across the fjord twice, the second time to the Opera and the Barcode, small. The world is still silent (A2.4). 3.5 if Lars recognises Sagene and the Opera (#419).
+
 Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akershus, Vigeland) are strong; the silent world is counted in A2.4.
 
 **Score 3 (target 4), confidence medium.**
@@ -435,6 +437,8 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 - **G37** (V2.7; impact 1, effort S): No single rule for sub-pixel motion (camera floors to art px, layers glide at device px).
 
 ## V3 Colour, light & atmosphere: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Held after order 117 (the lead, 22 December 2026): 3.** Since order 117 (#409): upright, the night has its moon and halo where the wide view has them, lifted with the far view where the far ridge hides the kit's moon and never two (`render/upright.test.ts`); Kampen kirke reads against the night by its lit belfry and clock and the moon on its spire, nothing else lit. The aurora's broad band stays the wide view's alone upright, Nordmarka's night upright has no moon (#418), and nobody has looked at it on a phone. 3.5 if Lars finds the upright nights whole (#419).
 
 **Moved after order 82 (the lead, 12 December 2026): 2.5 to 3.** Since order 82: him separated from every ground and sky by a colour test (10 or more CIEDE2000 in every hour each level can show; least 10.2 by day); neighbours' skies 11.5 to 40.6 apart where six pairs stood 0.3 to 1.3; the far layers fade toward each place's own horizon; Rådhuset's rain as weather. The implementer proposed 3 and the lead agrees. Not more while nobody has named a mood from a picture, the far views of five neighbour pairs stay under 10 apart, and lamps still light no figures.
 
