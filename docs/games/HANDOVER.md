@@ -3365,7 +3365,9 @@ Order 121 (`orders/121-loose-ends-and-a-lost-life.md`; ADR 0100 amended; #427 it
   layer follows a card down (Game over). `?listen` has it; `tools/hear.ts --check` lays it over the loudest moment; `--minute lives=1
   dark=<steps>` plays the runs' lives and counts the falls on the beat and at the dark (`tools/hear/score.ts`, `lives`).
 - **The backlog's small items**: each in `after.md` §2 with its commit, its test and whether its issue item is fully done.
-- **Open**: what `before.md` names open and not picked; the lead closes and comments on the issues from `after.md` §3.
+- **Open**: what `before.md` names open and not picked; the lead closes and comments on the issues from `after.md` §7. Most falls come at the
+  screen's dark rather than on the beat (40 % on it with the beat's own dark, 20 % with a press: `after.md` §2, `bin/fallsweep.ts` in
+  the order's scratch): whether a fall off the grid sounds wrong is for Lars's ear (§6 names the next eighth as the change if it does).
 
 ## Known weak spots, as of order 16
 
