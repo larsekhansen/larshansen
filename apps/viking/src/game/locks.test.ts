@@ -99,7 +99,9 @@ describe("the cancel table", () => {
 describe("a press cuts the page's holds short (order 92)", () => {
   const page = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
   test("the game pad is read before the arrival looks for a press, so its buttons cut it as keys and touch do", () => {
-    expect(page).toMatch(/stepStart\(state, scene\.play\.body, before\);\s*input\.pollPad\(\);\s*stepArrival\(\);/);
+    // Not under the way in's beats (order 121, #388 item 4), which read the pad's buttons themselves: an arrival under them is behind
+    // the card, and a pad's press there is the way in's.
+    expect(page).toMatch(/stepStart\(state, scene\.play\.body, before\);\s*\/\/[^\n]*\n\s*if \(!story\?\.classList\.contains\("story"\)\) input\.pollPad\(\);\s*stepArrival\(\);/);
   });
   test("the arrival and the rune's flight read the presses the table names", () => {
     expect(page).toMatch(/const cut = ON\.arrive && PRESSES\.some\(\(k\) => input\.pressed\(k\)\);/);
