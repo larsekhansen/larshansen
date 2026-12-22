@@ -16,20 +16,20 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 8 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
 | 9 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
 | 10 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 11 | S1 Core mechanics & systems | 2 | 4 | 3 | low | 2 |
-| 12 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 13 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 14 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 15 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 16 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 17 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 18 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 19 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 20 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 21 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 22 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 23 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 24 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 11 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 12 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 13 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 14 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 15 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 16 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 17 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 18 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 19 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 20 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 21 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 22 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 23 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 24 | S1 Core mechanics & systems | 2 | 4 | 3.5 | low | 1 |
 | 25 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
 | 26 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
 | 27 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
@@ -44,6 +44,8 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 36 | X2 Localisation & culturalisation | 1 | 3 | 3.5 | medium | 0 |
 
 ## P1 Controls & input: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Held after order 118 (the lead, 22 December 2026): 3.5; P1.9's sub-score 2 to 2.5.** Since order 118 (ADR 0098): no idle screen draws at the display's rate (order 90's rest: cards and the map 15 a second, the pause and its settings 1; measured), no page text under 12 CSS px, nothing flashes over WCAG 2.3.1's limit, and the hurt blink (6 a second) passes by its area. Not 3: nobody has held the game for half an hour on a phone; the fixed pad, the held shield and the heat are untested by a hand. P1 stays 3.5 (G14 to G17 carry its weight).
 
 **Held after order 98 (the lead, 15 December 2026): 3.5.** Since order 98: the choice of thumb on the pause card as well as the map; the kit's record of a gamepad cleared on a window's blur (viking page only); the shield's words, the hints and the signs' touch lines follow the device last used; on a phone on its side Walk beside Feel on the map, kept off the boards by a test. Held: loose ends of order 97 closed, nothing a thumb has tried; the mirrored pad's walk fails at three levels on its side, as on origin/main (filed).
 
@@ -206,7 +208,9 @@ Decision: 2.5. RED: the view follows his y every frame so the world bobs on each
 - **G24** (P6.1; impact 2, effort S): At full run the lag cancels the lead; turns whip the target 44 px.
 - **G25** (P6.4; impact 2, effort M): No framing for boss arenas or set pieces.
 
-## S1 Core mechanics & systems: 3 of 5 (target 4, weight 2, confidence low)
+## S1 Core mechanics & systems: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Moved after order 118 (the lead, 22 December 2026): 3 to 3.5.** Since order 118 (ADR 0098) every timed or moving rule shows its state at least half a second before it bites (S1.3-3 met, G61 closed), one of the 5-anchor's clauses: every rule of every level, every enemy's tell and each boss phase into the next was found from the code and its lead read from the rules' own clocks, and `render/fair.test.ts` holds each at 30 steps or more (ledges, hazards, gusts, 704 settings off of carriers, every tell, what sinks under him). Two did not meet it and now do, a boss's opening closing: Loki's pose and reel and the plough stuck or resting show their end for 36 steps (the outline blinks the warning red, the stars go out, the engine coughs), at the step they always bit. Rules set off by his own touch (a cannon he walks into, a drum, the sheep, a statue) cannot warn before it. The implementer proposed 3.5 and the lead agrees: warnings are read from the rules, not judged by eye. Not 4: the economy is thin by decision (G60), interplay is mostly scripted, and nobody has said the loop is fun; whether a 0.6 s red blink is seen at speed is for Lars (the waits-for-lars issue).
 
 Red team: uphold (3 to 3). A rule per level that returns as a twist is real design; the thin economy is a flaw few notice in a level game.
 
@@ -743,6 +747,8 @@ Red team: uphold (3 to 3). About 590 tests that gate every deploy; one uncaught 
 - **G102** (T4.9; impact 2, effort S): No person checks feel, look or sound against the last good build before players get it; no roll-back is written down; no preview stage.
 
 ## X1 Accessibility & options: 3.5 of 5 (target 3, weight 1, confidence high)
+
+**Held after order 118 (the lead, 22 December 2026): 3.5.** Since order 118 (ADR 0098): X1.5-1 measured. WCAG 2.3.1's general and red flash limits, over a quarter of a ten-degree field at three sizes (an iPhone upright and on its side, 1280 x 800), are held by `render/flash.test.ts` on what the game draws; nothing fails (the nearest, the plough's windup shake at desktop size, 753 of 1,376 art pixels), and new blinks keep to three a second. With reduced motion nothing blinks (X1.5-2 still met). G96 closed. The page's text is 12 px or more. Measured on the drawing, not with an analyser on a phone's screen, so confidence stays where it is; above the target already.
 
 **Moved after order 112 (the lead, 21 December 2026): 3 to 3.5.** Since order 112 (ADR 0094) a settings place (G95): Settings on the pause card and on the line map (and a pad's Start on the map), with Sound, Language, Motion (as the device, less, or full, which sets the system's reduced motion aside by the player's choice), Vibration where the device has it, Walk, Start over, and a short line naming what the game does for access (reduced motion, a sign for every sound, colour never alone, keys, touch and a pad, a screen reader). Every row by keys, touch, a pad and a screen reader (a modal dialog; each change said in the live region), targets 56 px. X1.7-1 and X1.7-2 met. Above the target; still no remapping, no one-hand layout, no separate volumes, no text size (by choice: whole pixels), no flash analysis (G96).
 

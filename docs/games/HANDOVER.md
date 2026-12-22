@@ -3304,7 +3304,8 @@ Order 118 (`orders/118-fair-warning.md`; ADR 0098; the aspect map's G61, G96 and
   Unchanged.
 - **Text**: 11 px to 12 in `styles.css` (the system font's site links on a phone, `.apps.plain`, `?perf`); the plain links' padding 8 px
   to 5 a side so the four keep one row at 390 wide (`TYPE=system bun test src/game/frame.test.ts` holds it, as the default run does not).
-- **Open**: a sound for an opening closing (Lars's ear); the cards' 15 a second (in the first script).
+- **Open**: #421 (the cards' 15 a second, in the first script; review.sh and the system font), #422 for Lars (a sound for an
+  opening closing; the blink).
 
 ## Known weak spots, as of order 16
 

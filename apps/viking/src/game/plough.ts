@@ -70,7 +70,7 @@ export const PLOUGH_STEPS = { waking: 60, windup: 60, stuck: 170, turn: 36, hit:
 export const PLOUGH_SPEED = { drive: [1.2, 1.35, 1.5], charge: 2.8, retreat: 2.2 };
 /**
  * Fair warning (order 118, ADR 0098): the steps before it drives again from stuck in the bank or resting at the far end that its
- * engine is seen catching: its outline blinks the warning red and dark smoke coughs from its stack (drawing only, `levels/nabolaget.ts`).
+ * engine is seen catching: its outline blinks the warning red and white exhaust coughs from its stack (drawing only, `levels/nabolaget.ts`).
  * Resting, it waits past its time while he leans on it, and goes on showing it until he steps clear. Read from the rules' own clock, so
  * it drives at the step it always did.
  */
