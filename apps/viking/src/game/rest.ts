@@ -8,8 +8,10 @@
 //   map's own slow life (the fjord, the boat, the air, the music's next notes) goes on at that rate;
 // - a card over a level (its end, Game over, a file that did not come): the world goes on stepping behind it, drawn at `LOW` once the
 //   card has stood `SETTLE` frames;
-// - the pause and the broken card: the game takes no step, so once the picture has stood still `SETTLE` frames, one frame a second
-//   (`BEAT`: anything on a clock of its own, as Rådhuset's tower clock, is shown within a second; nothing else changes).
+// - the pause and the broken card: the game takes no step, so once the picture has stood still `SETTLE` frames, nothing is drawn until
+//   something changes (any input, the page shown, a resize: `render/light.ts` wakes it) or the next whole minute (order 119, ADR 0099):
+//   the one thing on a clock of its own is Rådhuset's tower clock, whose hand moves with the minute (`osloClock`'s hour and minute).
+//   It drew one frame a second (`BEAT`) from order 90 to order 118.
 
 export type Screen = "play" | "map" | "card" | "halt" | "maze" | "away";
 
@@ -18,6 +20,10 @@ export type Screen = "play" | "map" | "card" | "halt" | "maze" | "away";
 // fifth (12 a second), whose five steps a frame are the most the loop takes, and a frame's rounding over it lost game time.
 export const LOW = 1000 / 15 - 1000 / 120;
 export const BEAT = 1000;
+/** A minute, ms: the pause rests until the next whole one (order 119), when the tower clock's hand may have moved. */
+export const MINUTE = 60000;
+/** How long until the next whole minute from `now` (ms since 1970; Oslo's minutes are UTC's). */
+export const untilMinute = (now: number) => MINUTE - (now % MINUTE);
 /** Frames a picture stands before it rests. */
 export const SETTLE = 30;
 
@@ -32,7 +38,7 @@ export interface Seen {
   y: number;
 }
 
-export function createRest() {
+export function createRest(clock: () => number = Date.now) {
   let still = 0;
   let was: Screen | null = null;
   const last = { camX: NaN, camY: NaN, x: NaN, y: NaN };
@@ -45,6 +51,6 @@ export function createRest() {
     if (s.screen !== was) still = 0;
     was = s.screen;
     if (s.screen === "map" ? s.moving || moved : s.screen === "halt" ? moved : s.screen !== "card") return (still = 0);
-    return ++still >= SETTLE ? (s.screen === "halt" ? BEAT : LOW) : 0;
+    return ++still >= SETTLE ? (s.screen === "halt" ? untilMinute(clock()) : LOW) : 0;
   };
 }

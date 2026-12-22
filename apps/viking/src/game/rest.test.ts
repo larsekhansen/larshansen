@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { BEAT, LOW, SETTLE, createRest, type Screen } from "./rest";
+import { LOW, MINUTE, SETTLE, createRest, untilMinute, type Screen } from "./rest";
 
 // Idle screens rest (order 90, ADR 0072, G53): which screen asks what.
 
@@ -35,12 +35,16 @@ describe("the rest (order 90)", () => {
     expect(last).toBe(LOW);
   });
 
-  test("the pause and the broken card: a frame a second once the picture stands; a camera still easing keeps every frame", () => {
-    const r = createRest();
+  test("the pause and the broken card: nothing drawn until a change or the next whole minute once the picture stands (order 119); a camera still easing keeps every frame", () => {
+    let now = 7 * MINUTE + 12345;
+    const r = createRest(() => now);
     for (let i = 0; i < 40; i++) expect(r(at("halt", false, i))).toBe(0);
     let last = 0;
     for (let i = 0; i < SETTLE + 1; i++) last = r(at("halt", false, 40));
-    expect(last).toBe(BEAT);
+    expect(last).toBe(MINUTE - 12345);
+    now = 8 * MINUTE;
+    expect(r(at("halt", false, 40))).toBe(MINUTE);
+    expect([untilMinute(1), untilMinute(MINUTE - 1)]).toEqual([MINUTE - 1, 1]);
     // Out of the pause, into play: every frame at once.
     expect(r(at("play", false, 40))).toBe(0);
   });
