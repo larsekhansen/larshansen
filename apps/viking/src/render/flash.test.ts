@@ -1,0 +1,228 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { drawLights, lights, target, view } from "@larshansen/pixelkit/paint";
+import { drawTimed } from "@larshansen/pixelkit/timed";
+import { LOKI_STEPS, type Loki } from "../game/loki";
+import { newPlay, type Play } from "../game/play";
+import { PLOUGH_STEPS, type Plough } from "../game/plough";
+import { SHIELD_RULES } from "../game/shield";
+import { ORDER, loadLevel } from "../levels/index";
+import type { Boss, LevelDef, View } from "../levels/types";
+import { skyOf } from "./fields";
+import { hazardEdge } from "./stand";
+import "./feel";
+
+// Flashes (order 118, ADR 0098; G96, X1.5-1): WCAG 2.3.1's general flash and red flash thresholds, measured on what the game draws,
+// art pixel by art pixel, a step at a time for two seconds. A flash is a pair of opposing changes in relative luminance of a tenth or
+// more where the darker is under 0.8 (a red flash: to or from a saturated red, R / (R + G + B) at least 0.8, its (R - G - B) x 320
+// changing by more than 20). What flashes more than three times in any one second may cover no more than a quarter of a ten-degree
+// field of view: WCAG's 341 x 256 CSS px at desktop size (21,824 CSS px), and on a phone held at 30 cm, about 320 x 240 CSS px
+// (19,200). An art pixel is 1.66 CSS px on an upright iPhone, 2.0 on its side and 4.0 at 1280 x 800 (`viewFor`). Each thing is drawn
+// alone, and what blinks on a level is counted as if all of it blinked together, which only makes it larger. With reduced motion
+// nothing here flashes at all. The table: `apps/viking/tools/review/o118/before.md`.
+
+/** CSS px a side of an art pixel, and a quarter of a ten-degree field in CSS px, at each of the three sizes. */
+const SIZES = [
+  { name: "an iPhone upright", css: 390 / 235, field: [320, 240] },
+  { name: "an iPhone on its side", css: 844 / 423, field: [320, 240] },
+  { name: "a desktop, 1280 x 800", css: 1280 / 321, field: [341, 256] }
+];
+const SECOND = 60;
+
+type RGB = [number, number, number];
+const parse = (s: string): RGB | null => {
+  if (s.startsWith("#") && s.length === 7) return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)) as RGB;
+  const m = s.match(/^rgba?\(([^)]+)\)$/);
+  return m ? (m[1].split(",").map(Number).slice(0, 3) as RGB) : null;
+};
+const alphaOf = (s: string) => Number(s.match(/^rgba\([^,]+,[^,]+,[^,]+,([^)]+)\)$/)?.[1] ?? 1);
+
+/** Every art pixel a drawing paints in a box, its colour composed over what was there (black under all). */
+function painted(draw: () => void, box: { x0: number; y0: number; x1: number; y1: number }): Map<number, RGB> {
+  const px = new Map<number, RGB>();
+  const W = box.x1 - box.x0;
+  const rec = {
+    fillStyle: "" as unknown,
+    globalAlpha: 1,
+    globalCompositeOperation: "source-over",
+    fillRect(x: number, y: number, w: number, h: number) {
+      const c = typeof rec.fillStyle === "string" ? parse(rec.fillStyle) : null;
+      if (!c) return;
+      const a = rec.globalAlpha * alphaOf(rec.fillStyle as string);
+      const add = rec.globalCompositeOperation === "lighter";
+      for (let j = Math.max(box.y0, Math.round(y)); j < Math.min(box.y1, Math.round(y + h)); j++)
+        for (let i = Math.max(box.x0, Math.round(x)); i < Math.min(box.x1, Math.round(x + w)); i++) {
+          const k = (j - box.y0) * W + (i - box.x0);
+          const was = px.get(k) ?? [0, 0, 0];
+          px.set(k, was.map((v, n) => Math.min(255, add ? v + c[n] * a : v + (c[n] - v) * a)) as RGB);
+        }
+    }
+  };
+  const any = new Proxy(rec, { get: (t, k) => (k in t ? t[k as keyof typeof t] : () => undefined), set: (t, k, v) => ((t as Record<string | symbol, unknown>)[k] = v, true) });
+  target(any as unknown as CanvasRenderingContext2D);
+  draw();
+  return px;
+}
+
+const lum = ([r, g, b]: RGB) => {
+  const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const saturatedRed = ([r, g, b]: RGB) => r + g + b > 0 && r / (r + g + b) >= 0.8;
+
+/** Frames of a drawing, a step apart: for each pixel, the steps it changed by a flash's half (general, and to or from a saturated red). */
+export function transitions(frames: Map<number, RGB>[]): { general: Map<number, number[]>; red: Map<number, number[]> } {
+  const keys = new Set(frames.flatMap((f) => [...f.keys()]));
+  const general = new Map<number, number[]>();
+  const red = new Map<number, number[]>();
+  for (const k of keys) {
+    const seq = frames.map((f) => f.get(k) ?? ([0, 0, 0] as RGB));
+    const gen: number[] = [];
+    const rd: number[] = [];
+    let lastGen = 0;
+    let lastRed = 0;
+    for (let i = 1; i < seq.length; i++) {
+      const [a, b] = [lum(seq[i - 1]), lum(seq[i])];
+      const dir = Math.sign(b - a);
+      // A change of a tenth in luminance with the darker under 0.8, opposite to the last one counted.
+      if (Math.abs(b - a) >= 0.1 && Math.min(a, b) < 0.8 && dir !== lastGen) (gen.push(i), (lastGen = dir));
+      const [p, q] = [seq[i - 1], seq[i]];
+      const d = q[0] - q[1] - q[2] - (p[0] - p[1] - p[2]);
+      if ((saturatedRed(p) || saturatedRed(q)) && Math.abs(d) * (320 / 255) > 20 && Math.sign(d) !== lastRed) (rd.push(i), (lastRed = Math.sign(d)));
+    }
+    if (gen.length > 1) general.set(k, gen);
+    if (rd.length > 1) red.set(k, rd);
+  }
+  return { general, red };
+}
+
+/** Flashes in a second from `from`: half the changes in it, whole. */
+const inSecond = (at: number[], from: number) => Math.floor(at.filter((i) => i >= from && i < from + SECOND).length / 2);
+
+/**
+ * The most art pixels flashing more than three times in the same second inside any window `fw` x `fh` (a ten-degree field at a size,
+ * in art pixels), over every second the frames hold (begun every third step); and the most flashes any pixel makes in a second. The
+ * pixels are counted in cells of four by four and the window rounded up to whole cells, which can only count more.
+ */
+function worst(m: Map<number, number[]>, W: number, H: number, steps: number, fw: number, fh: number) {
+  const starts: number[] = [];
+  for (let s = 0; s <= Math.max(0, steps - SECOND); s += 3) starts.push(s);
+  let most = 0;
+  for (const at of m.values()) for (const s of starts) most = Math.max(most, inSecond(at, s));
+  if (most <= 3) return { area: 0, most };
+  const C = 4;
+  const [cw, ch] = [Math.ceil(W / C), Math.ceil(H / C)];
+  const [ww, wh] = [Math.ceil(fw / C) + 1, Math.ceil(fh / C) + 1];
+  let area = 0;
+  for (const s of starts) {
+    const sum = new Int32Array((cw + 1) * (ch + 1));
+    let any = false;
+    for (const [k, at] of m) if (inSecond(at, s) > 3) ((sum[(Math.floor(Math.floor(k / W) / C) + 1) * (cw + 1) + Math.floor((k % W) / C) + 1] += 1), (any = true));
+    if (!any) continue;
+    for (let y = 1; y <= ch; y++) for (let x = 1; x <= cw; x++) sum[y * (cw + 1) + x] += sum[(y - 1) * (cw + 1) + x] + sum[y * (cw + 1) + x - 1] - sum[(y - 1) * (cw + 1) + x - 1];
+    const at = (x: number, y: number) => sum[Math.min(ch, y) * (cw + 1) + Math.min(cw, x)];
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) area = Math.max(area, at(x + ww, y + wh) - at(x, y + wh) - at(x + ww, y) + at(x, y));
+  }
+  return { area, most };
+}
+
+type Box = { x0: number; y0: number; x1: number; y1: number };
+/** For each size, the most art pixels flashing more than three times a second in a ten-degree field there, general and red. */
+function measure(draw: (t: number) => void, box: Box, t0: number, steps = 2 * SECOND) {
+  const frames: Map<number, RGB>[] = [];
+  for (let t = t0; t < t0 + steps; t++) frames.push(painted(() => draw(t), box));
+  const { general, red } = transitions(frames);
+  const [W, H] = [box.x1 - box.x0, box.y1 - box.y0];
+  return SIZES.map((z) => {
+    const [fw, fh] = [Math.round(z.field[0] / z.css), Math.round(z.field[1] / z.css)];
+    const g = worst(general, W, H, steps, fw, fh);
+    const r = worst(red, W, H, steps, fw, fh);
+    return { size: z.name, area: g.area, redArea: r.area, most: g.most, mostRed: r.most, quarter: Math.floor((fw * fh) / 4) };
+  });
+}
+
+const optsFor = (def: LevelDef) => ({ pole: ORDER.indexOf(def.id) > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: def.rune > 10 });
+const viewOf = (def: LevelDef, p: Play, t: number, phase: "day" | "night"): View =>
+  ({ sky: skyOf(def, phase), t, alpha: 1, doors: new Map(), now: new Date(2026, 11, 15, phase === "day" ? 12 : 22), him: { x: p.body.x + 5, y: p.body.y + 7 }, flourish: null, facing: 1, troll: null, flags: [], enemies: p.enemies, boss: p.boss?.state ?? null, cleared: [], runeAt: null, grounds: p.grounds?.state ?? null }) as unknown as View;
+
+const saved = { ...view };
+afterAll(() => void Object.assign(view, saved));
+
+type Measured = ReturnType<typeof measure>;
+/** Each thing that blinks, drawn as the page draws it with motion and with reduced motion, held to the limit at every size. */
+async function row(name: string, run: () => Measured) {
+  Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, w: 8192, h: 2048 });
+  view.reduced = false;
+  const got = run();
+  view.reduced = true;
+  const still = run();
+  view.reduced = false;
+  if (process.env.FLASH_TABLE) console.log("FLASH", name, JSON.stringify(got.map((g) => [g.area, g.redArea, g.most, g.mostRed, g.quarter])), "still", Math.max(...still.map((g) => g.most + g.mostRed)));
+  for (const g of got) expect({ name, ...g, under: g.area <= g.quarter && g.redArea <= g.quarter }).toEqual({ name, ...g, under: true });
+  // With reduced motion nothing blinks: no pixel changes and changes back more than once a second (a ledge gone and back within a
+  // second is the rule's own beat, at most once a second; a blink is twice or more).
+  expect({ name, stillFlashes: Math.max(...still.map((g) => Math.max(g.most, g.mostRed))) <= 1 }).toEqual({ name, stillFlashes: true });
+}
+
+describe("nothing flashes more than three times a second over more than a quarter of a ten-degree field (WCAG 2.3.1), at three sizes", () => {
+  /** Every one of a level's things on a beat drawn together where they are, through the longest of their beats and a second more. */
+  const together = <T,>(things: T[], at: (x: T) => Box, draw: (x: T, t: number) => void, period: number) => {
+    const boxes = things.map(at);
+    const box = { x0: Math.min(...boxes.map((b) => b.x0)), y0: Math.min(...boxes.map((b) => b.y0)), x1: Math.max(...boxes.map((b) => b.x1)), y1: Math.max(...boxes.map((b) => b.y1)) };
+    return measure((t) => things.forEach((x) => draw(x, t)), box, 600, period + SECOND);
+  };
+  test("ledges on a beat through their warning, every level's together where they are", async () => {
+    for (const id of [...ORDER, "encore"]) {
+      const def = await loadLevel(id);
+      if (!def.timed.length) continue;
+      const period = (l: (typeof def.timed)[0]) => l.on + l.warn + l.off;
+      await row(`${id}: its ledges on a beat`, () =>
+        together(def.timed, (l) => ({ x0: l.x - 4, y0: l.y - 4, x1: l.x + l.w + 4, y1: l.y + 12 }), (l, t) => drawTimed(l, t, false), Math.max(...def.timed.map(period)))
+      );
+    }
+  }, 300_000);
+
+  test("hazards through their warning (the warning red's edge), every level's together where they are", async () => {
+    for (const id of [...ORDER, "encore"]) {
+      const def = await loadLevel(id);
+      const hazards = (def.hazards ?? []).filter((h) => h.beat);
+      if (!hazards.length) continue;
+      const period = (h: (typeof hazards)[0]) => h.beat!.rest + h.beat!.warn + h.beat!.live;
+      await row(`${id}: its hazards on a beat`, () =>
+        together(hazards, (h) => ({ x0: h.x - 2, y0: h.y - 2, x1: h.x + h.w + 2, y1: h.y + 3 }), (h, t) => hazardEdge(h, t), Math.max(...hazards.map(period)))
+      );
+    }
+  }, 300_000);
+
+  /** A boss drawn alone in a phase, its age in it from `age`, two seconds of it, at night with its lights. */
+  async function bossRow(name: string, id: string, set: Record<string, unknown>, age: number, box: (s: { x: number; def: { floor: number } }) => [number, number, number, number]) {
+    const def = await loadLevel(id);
+    const p = newPlay(def, optsFor(def));
+    const boss = def.boss as Boss<{ x: number; since: number; def: { floor: number } }>;
+    const s = Object.assign(boss.create(), set, { since: 1000 });
+    const [x0, y0, x1, y1] = box(s);
+    await row(name, () =>
+      measure(
+        (t) => {
+          lights.length = 0;
+          def.art.boss?.(s, viewOf(def, p, t, "night"));
+          drawLights();
+        },
+        { x0, y0, x1, y1 },
+        1000 + age
+      )
+    );
+  }
+  test("the plough revving (its beacons), and about to drive again (order 118)", async () => {
+    const box = (s: { x: number; def: { floor: number } }) => [Math.round(s.x) - 60, s.def.floor - 80, Math.round(s.x) + 60, s.def.floor + 4] as [number, number, number, number];
+    await bossRow("the plough revving", "nabolaget", { phase: "windup", x: 2600, dir: -1 }, 0, box);
+    await bossRow("the plough stuck, about to drive again", "nabolaget", { phase: "stuck", x: 2600, dir: -1 }, PLOUGH_STEPS.stuck - 60, box);
+  }, 120_000);
+  test("Loki revving (his beacons), posing to the end of his pose (order 118), and his show", async () => {
+    const box = (s: { x: number; def: { floor: number } }) => [Math.round(s.x) - 50, s.def.floor - 70, Math.round(s.x) + 50, s.def.floor + 4] as [number, number, number, number];
+    const def = await loadLevel("encore");
+    const mid = (s: { def: { x0: number; x1: number } }) => (s.def.x0 + s.def.x1) / 2;
+    const at = mid((def.boss as Boss<Loki>).create());
+    await bossRow("Loki revving", "encore", { phase: "rev", x: at, attack: "charge", round: 1 }, 0, box);
+    await bossRow("Loki posing, to the end of it", "encore", { phase: "pose", x: at, round: 1 }, LOKI_STEPS.pose - 2 * SECOND, box);
+  }, 120_000);
+});
