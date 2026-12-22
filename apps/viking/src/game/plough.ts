@@ -68,6 +68,19 @@ export const PLOUGH = { w: 64, h: 52 };
 export const PLOUGH_STEPS = { waking: 60, windup: 60, stuck: 170, turn: 36, hit: 70, rest: 300, stalemate: 600 };
 /** How fast it drives (faster each round), charges, and backs off. */
 export const PLOUGH_SPEED = { drive: [1.2, 1.35, 1.5], charge: 2.8, retreat: 2.2 };
+/**
+ * Fair warning (order 118, ADR 0098): the steps before it drives again from stuck in the bank or resting at the far end that its
+ * engine is seen catching: its outline blinks the warning red and dark smoke coughs from its stack (drawing only, `levels/nabolaget.ts`).
+ * Resting, it waits past its time while he leans on it, and goes on showing it until he steps clear. Read from the rules' own clock, so
+ * it drives at the step it always did.
+ */
+export const CATCHING = 36;
+/** The steps it has shown that it is about to drive again (1 at the first, `CATCHING` at the last before it drives; on while it waits), or 0. */
+export function catching(p: Plough, step: number): number {
+  const of = p.phase === "stuck" ? PLOUGH_STEPS.stuck : p.phase === "rest" ? PLOUGH_STEPS.rest : 0;
+  const into = step - p.since - (of - CATCHING) + 1;
+  return of && into > 0 ? into : 0;
+}
 /** It telegraphs a charge when he is this close in front of it. */
 export const PLOUGH_REACH = PLOUGH.w / 2 + 28;
 
