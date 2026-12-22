@@ -75,6 +75,9 @@ From `~/.cache/claude-scratch-larshansen/o117/bin/measures117b.sh` on the final 
   Østensjøvannet 1 (the moon lifted where the ridge hid it; at Akershus behind the level's title card at first, its halo round it).
   The first chain's walk: 103 changed, among them Østensjøvannet's 6 (a second moon over the kit's) and Nordmarka's 10 (a moon
   lifted where the forest, not the ridge, hid the kit's; under the rule now there is none there, as on origin/main).
+- **links.ts**: 303 of 303 addresses came up as named, in one run (2,678 s). The first chain's run: 301 of 302, the one failing mine
+  (Bygdøy's far view at x 3,550, where he stands at 3,463), moved to x 3,470, and Sagene's upright address added.
+- **Binary files in the change**: none.
 - **After pictures**: 111 of item 0's places and throws from the final build, and 21 at desktop size in Norsk (`shots/after-*`).
 
 ## Every level's ground under the lane, upright
