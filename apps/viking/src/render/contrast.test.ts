@@ -143,6 +143,18 @@ describe("the bar's small rough edges (order 115, #286)", () => {
     // A keyboard's focus in them shows them.
     expect(decl(`${MAP}:focus-within`, "clip-path", PHONE)).toBe("none");
   });
+  test("order 121 (#412 item 1): over a level's card on a phone on its side the same, where in play they are folded away", () => {
+    const SIDE = "(orientation: landscape) and (max-height: 599px)";
+    const CARD = "body.touch.playing:has(#finish:not([hidden]):not(.paused)) .apps";
+    // In play (and so over a card on its side, where the bar is as in play: order 97) they are `display: none`; over a card, not.
+    expect(decl("body.touch.playing .apps", "display", PHONE)).toBe("none");
+    expect(decl(CARD, "display", SIDE)).toBe("block");
+    expect(decl(CARD, "clip-path", SIDE)).toBe("inset(50%)");
+    expect(decl(CARD, "position", SIDE)).toBe("absolute");
+    expect(decl(`${CARD}:focus-within`, "clip-path", SIDE)).toBe("none");
+    // The pause card is not a card here: in play its links stay away.
+    expect(CARD).toContain(":not(.paused)");
+  });
 });
 
 describe("no word in a card or the bar under 13 CSS px (order 85, G75)", () => {

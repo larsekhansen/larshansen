@@ -1244,6 +1244,31 @@ body.touch.playing .stage {
   body.touch.playing:has(#finish:not([hidden]):not(.paused)) #mute {
     display: grid;
   }
+
+  /* Order 121 (#412 item 1): there the site's links are folded out of sight but not out of the page, as on the map (order 115): a
+     screen reader finds them, under their name; a keyboard's focus in them shows them in a strip under the bar. To undo, take these
+     two out (they were `display: none`, as in play). */
+  body.touch.playing:has(#finish:not([hidden]):not(.paused)) .apps {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.touch.playing:has(#finish:not([hidden]):not(.paused)) .apps:focus-within {
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 18px 10px;
+    background: var(--board);
+  }
 }
 
 /*
