@@ -95,7 +95,31 @@ as before, Slottet 22 (22) as before, Holmenkollen 25 (24) as before, Nordmarka 
 Ekeberg 25 (23) from 22 (21), Gamle Oslo 24 (24) from 25 (24). The river's mood plays more at once (its flute's three parts and the
 stream's eighths); the kit's cap of 24 decides what sounds, as ever.
 
-@@REST@@
+**The score's pieces** (`--score`, `work/score.log`, 32 rows): each mood is in §2; line 1's piece over each bed -20.5 to -20.8 LUFS, as
+before.
+
+**The front page** 28 of 28 addresses byte-identical with origin/main's.
+
+**The run files** all 51 byte-identical (17 levels, the classic body, snappy, and snappy on its own routes); the maze's runs the same
+(4 lines differ: the path the ghosts were written to), its ghosts the same (`07b7a1800948`).
+
+**The mirrored walk** 33 pass, 1 fail (Korketrekkeren), as order 119's.
+
+**Draws and frame time** (Firefox headless, iPhone upright and on its side, 85 places, two passes each, origin/main's build against the
+branch's): the draws grew +0.0% at every place (ADR 0063: at most 10 %); the ten heaviest places' frame time 49.0 to 47.9 ms upright
+(Nordmarka's middle 72.8 to 71.6, its heavy stretches 72.4 to 71.6, 57.1 to 55.9 and 51.8 to 50.7, its start 43.2 to 42.9, Langkaia's
+start 41.4 to 39.4, Østensjøvannet's three heavy places 38.0 to 36.9, 37.9 to 37.1 and 37.9 to 37.1, Gamle Oslo's middle 37.9 to 36.0)
+and 18.1 to 17.9 ms on its side. No drawing changed; the differences are the Pi's noise.
+
+**Order 78's day walk** 380 of 380 pictures byte-identical.
+
+**Links** (`links.ts`, one run): 320 of 320 addresses came up as named, exit 0, 2,805 s.
+
+**No binary files** in the change (ADR 0002).
+
+**Dropped from order 119's chain** (order 120 changes none of them): the four bodies, the beds at their hours (only the listening page's
+words changed), the idle draws and the first frame's fetches (no drawing, and the first script's growth is in §2), item 0's places'
+pictures (no drawing). The pictures taken: the listening page (§4).
 
 ## 4. Files and pictures
 

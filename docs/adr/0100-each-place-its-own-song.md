@@ -48,7 +48,7 @@ before. **What drives it: standing still.** When he has not moved more than 6 wo
 are heard when a player stops to look, or sits on a bench; as he moves on, it comes back over a bar. It never comes back sooner than a
 bar after it went, never goes down again within eight bars of coming back (`AGAIN`, about 19 s), and comes back at once as a boss wakes
 (the fight's music is never thin). While it is down its notes stop being scheduled once its fade is over, so it costs the voice cap
-nothing. It reads his position and the boss's state, never writes them. Measured in a minute of play: @@TURNS@@.
+nothing. It reads his position and the boss's state, never writes them. Measured in a minute of the sloppy player's runs: the median run turns it 0 to 2 times a minute, at most 4 (`o120/after.md` §2).
 
 **Chosen over** a stretch of a level marked as data (a tunnel, a quiet room): it would ask for a judgement in every level of what is
 quiet, where standing still is the player's own choice and the same in every level. **Over** the top half down: Silksong's stems drop
