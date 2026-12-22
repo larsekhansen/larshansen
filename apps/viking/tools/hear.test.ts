@@ -250,12 +250,13 @@ describe("the worst cases (orders 70, 78, 79 and 80)", () => {
     ]);
     // On one noise seed here (`bun tools/hear.ts --check` renders four): the suite's time.
     const res = await check(file, process.env.PLANT === "loud", [1]);
-    // Order 120: and each of the three stingers over the loudest of the levels' moments.
-    expect(res.length).toBe(21);
+    // Order 120: and each of the three stingers over the loudest of the levels' moments; order 121, the lost life's fall over it too.
+    expect(res.length).toBe(22);
     expect(res.filter((r) => r.name.includes("stinger")).length).toBe(3);
+    expect(res.filter((r) => r.name.includes("lost life's fall")).length).toBe(1);
     // No limit of voices: everything asked for sums at the master, as the synth does; then the limiter (order 78), at the page's level.
     expect(res.filter((r) => r.peak >= 10 ** (-1 / 20))).toEqual([]);
-    expect(res.filter((r) => r.name.includes(" over ")).length).toBe(21);
+    expect(res.filter((r) => r.name.includes(" over ")).length).toBe(22);
   }, 30_000);
 });
 

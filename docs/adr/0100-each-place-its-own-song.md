@@ -9,6 +9,19 @@ all ten levels; a level's piece was one layer; no event of play had a phrase of 
 stand. Before and after: `apps/viking/tools/review/o120/`. Nobody has heard any of it: the Pi plays nothing, and every number is
 `tools/hear.ts`'s.
 
+**Amended by order 121** (`docs/games/orders/121-loose-ends-and-a-lost-life.md`, #427 item 1, A1.4-3): its "not chosen: a lost life heard
+as music" is done. A lost life's dip (ADR 0062's 1.6 s under) now lands on the piece's next beat with a **fall** of the motif's notes
+(`FELL`, `fellOf` in `game/score/stings.ts`: A4 G4 F4 E4 D4 on the soft voice, the open fifth D3 and A3 plucked as it lands; every note
+in both lines' keys), as a beaten boss's layer falls on its beat. It never comes later than the screen's own sign of the lost life: the
+beat's dark, or a beat cut short by a press, tells the score (`lost.dark`, set by `alive/moments.ts`); a fall still waiting for its beat
+then falls at once. A fall is given to the audio clock no sooner than `LEAD` (35 ms) before its beat, so a dark in those frames can come
+first by at most that. It is on a layer of its own at the music's level (the music's volume, the duck and the cap as the piece's), 9 dB
+under the lost life's own notes and sigh by their loudest 125 ms, alone and unducked, and follows a card (Game over) down. None in the
+encore (its band is its own music), with the music off, or muted. `?listen` has it ("A life lost: …"), `hear.ts --check` lays it over
+the loudest moment, and `--minute lives=1 dark=N` counts how often it lands on the beat and how often at the dark
+(`apps/viking/tools/review/o121/after.md`). No rule of 0062 changes: the dip is as long and as deep. Undo: in `heard.ts`, `if (died) dipUntil = now
++ DIP` in place of the fall's block (order 79's dip, at once, without a fall).
+
 ## Context
 
 Lars, 11 December 2026: "i like silksong for its score". After order 80 the score covered the game, but line 1's ten levels, Langkaia to
@@ -86,7 +99,7 @@ the bed's own words plus an hour, which read "The forest at night: … (Nordmark
   alone); a mood with other bars would move them. Timbre told the moods apart by two voices or more, which the order asks first.
 - **Moods by the hour**: the beds follow the hour (ADR 0099); the music follows the place.
 - **A stinger for a flag** (as common as a stomp) or a coin, a stomp, a jump (the order's rule).
-- **A lost life heard as music** (the order's item 5, optional): not done; the dip stays as order 79 made it.
+- **A lost life heard as music** (the order's item 5, optional): not done; the dip stays as order 79 made it. *Done by order 121* (the note at the head).
 
 ## Every undo, in one line
 

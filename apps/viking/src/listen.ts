@@ -3,8 +3,8 @@ import { langNow } from "./game/settings";
 import type { Layer } from "@larshansen/pixelkit/sfx";
 import { BEDS, WEATHER_WORDS, bedId, heardIn, type BedKind, type Weather } from "./game/score/beds";
 import { FIGHTS, type FightKind } from "./game/score/fights";
-import { beatFight, given, hush, nextOf, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
-import { STING, STINGS, stingOf, type StingKind } from "./game/score/stings";
+import { DIP, UNDER, beatFight, given, hush, nextOf, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
+import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./game/score/stings";
 import { SOUNDS, type PlaceKind } from "./game/score/places";
 import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName } from "./render/feel";
 
@@ -15,7 +15,7 @@ import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName }
 // game, ducked as in the game, and the sound button mutes it), and while it plays the game's own score is silent. Its own file,
 // fetched only under `?listen` (by the score's file, not the first script).
 
-type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind | `${BedKind}@${string}`; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker; sting?: StingKind };
+type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind | `${BedKind}@${string}`; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker; sting?: StingKind; fell?: boolean };
 
 /**
  * The voices (order 107, ADR 0089): his, each take in turn a second apart (the sigh with the lost life's notes it sounds under, as in
@@ -114,6 +114,8 @@ export const ITEMS: readonly Item[] = [
   ...KINDS.map((k) => ({ id: `line1-over-${k}`, piece: OVER_PIECE[k], bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),
   // Order 120: each stinger over line 1's music at the harbour, every few seconds on the piece's next beat.
   ...(Object.keys(STINGS) as StingKind[]).map((k) => ({ id: `sting-${k}`, piece: "line1" as const, sting: k, words: { nb: `Stikk: ${STINGS[k].words.nb}; over musikken, hvert ${STING_EVERY}. sekund`, en: `Stinger: ${STINGS[k].words.en}; over the music, every ${STING_EVERY} seconds` } })),
+  // Order 121: a lost life heard as music, over line 1's music at the harbour every few seconds: the dip and its fall on the next beat.
+  { id: "fell", piece: "line1" as const, fell: true, words: { nb: `${FELL.words.nb}; over musikken, hvert ${STING_EVERY}. sekund`, en: `${FELL.words.en}; over the music, every ${STING_EVERY} seconds` } },
   { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } },
   ...VOICE_ITEMS
 ];
@@ -198,6 +200,25 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
       if (t < next || !layer) return;
       const at = nextOf(loops[0], 100, t, 1);
       for (const n of stingOf(kind, 100)) layer.play(n.parts, at + n.at);
+      next = t + Math.max(STING_EVERY, STING);
+    };
+  }
+  if (item.fell && loops[0]) {
+    // A lost life (order 121): the music dips on its next beat, the fall over it, and comes back after `DIP` (no dark here to come first).
+    const layer = bus.layer(1);
+    state.tune = layer;
+    const p = loops[0];
+    let next = bus.now + 2;
+    let back = Infinity;
+    tick = () => {
+      const t = bus.now ?? next;
+      if (t >= back) (p.layer.fade(1), p.top?.fade(1), (back = Infinity));
+      if (t < next || !layer) return;
+      const at = nextOf(p, 100, t, 1);
+      if (at > t + 0.06) return;
+      for (const n of fellOf(100)) layer.play(n.parts, at + n.at);
+      for (const l of [p.layer, p.top]) l?.fade(UNDER, at - t + 0.15);
+      back = at + DIP;
       next = t + Math.max(STING_EVERY, STING);
     };
   }

@@ -18,6 +18,8 @@
 //                                                 the loudness of a minute of play (BS.1770, LUFS) from the runs' records (order 78),
 //                                                 since order 79 with the level's music and bed under it (`score=0`: without); `kart`
 //                                                 is the line map's theme alone (the runs have no map)
+//                                                 (order 121: `lives=1` plays the runs' lives, a lost life's dip and fall with its
+//                                                 dark `dark=` steps after, 16; and counts the falls on the beat and at the dark)
 //   bun tools/hear.ts --score <dir> [--align]     the score (order 79): the theme, line 1's piece, each bed, and line 1's piece over
 //                                                 each bed, as WAVs and measured; `--align` writes where each is loudest into worst.json
 // Since order 116 `volumes=<music>,<effects>` (each 0 to 10) plays any of them at the settings card's two volumes.
@@ -37,7 +39,7 @@ import { Biquad, BufferSrc, Comp, Ctx, Gain, Node, Osc, SR, busChain, compress, 
 import { bandMargin, db, edges, loudness, measure, shortLoudness, speaker, speakerLoudness, stepAt, swing, truePeak, type Measures } from "./hear/measure.ts";
 import { Sheet, spectrogram, waveform } from "./hear/picture.ts";
 import type { Call, Log } from "./hear/runs.ts";
-import { fightIn, fightInto, heardInto, scoreInto, scoreOf, voicesAtOnce, type Scored } from "./hear/score.ts";
+import { fightIn, fightInto, heardInto, lives as LIVES, scoreInto, scoreOf, voicesAtOnce, type Scored } from "./hear/score.ts";
 
 const HERE = import.meta.dir;
 const KIT = `${HERE}/../../../packages/pixelkit/src`;
@@ -60,10 +62,10 @@ const synth = (seed = 1, opts: SynthOpts = PAGE) => kitSynth(seed, opts);
 /** A taken source's fade (the kit's `STEAL`, order 93; a kit before it took none). */
 const STEAL = (KIT as { STEAL?: number }).STEAL ?? 0.01;
 const TUNE = await import(`${HERE}/../src/game/tune.ts`);
-const { STINGS, stingOf } = (await import(`${HERE}/../src/game/score/stings.ts`)) as typeof import("../src/game/score/stings");
+const { STINGS, fellOf, stingOf } = (await import(`${HERE}/../src/game/score/stings.ts`)) as typeof import("../src/game/score/stings");
 type StingKind = import("../src/game/score/stings").StingKind;
 /** The score's count of its top stem's turns (order 120). */
-const { stems: STEMS } = (await import(`${HERE}/../src/game/score/heard.ts`)) as { stems: { turns: number } };
+const { stems: STEMS, falls: FALLS } = (await import(`${HERE}/../src/game/score/heard.ts`)) as { stems: { turns: number }; falls: { beat: number; dark: number } };
 
 /** Every name of the kit's `SfxName`, read from its source, so a new one is in the table without being added here. */
 export const SFX_NAMES: string[] = [...readFileSync(`${KIT}/sfx.ts`, "utf8").match(/export type SfxName =([^;]*);/)![1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
@@ -551,7 +553,7 @@ export interface Under {
 const SCORE_BACK = 12;
 
 /** The highest sample of a record's window, its noise from `seed`; `plant` makes the master eight times louder (a planted fault). */
-export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null, sting: StingKind | null = null): Promise<number> {
+export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null, sting: StingKind | "fell" | null = null): Promise<number> {
   // With the score under it, the window is moved to where the score's moment falls (its calls `shift` steps later).
   const shift = under ? Math.max(0, Math.round((under.at - under.inWindow) * 60)) : 0;
   const s = await synth(seed);
@@ -562,7 +564,8 @@ export async function windowPeak(calls: Call[], seed: number, plant = false, und
   if (sting) {
     s.ctx.currentTime = Math.max(0, last - 0.3);
     const l = s.sfx.bus?.layer(1);
-    for (const n of stingOf(sting, 100)) l?.play(n.parts, last - 0.3 + n.at);
+    // Order 121: the lost life's fall the same way (its music not dipped: the loud case).
+    for (const n of sting === "fell" ? fellOf(100) : stingOf(sting, 100)) l?.play(n.parts, last - 0.3 + n.at);
   }
   const { ctx } = await replay({ calls: calls.map((c) => ({ ...c, n: c.n + shift })) }, seed, 0, Infinity, s);
   if (plant) master(ctx)!.gain.base *= 8;
@@ -700,6 +703,15 @@ export async function check(file: WorstFile, plant = false, seeds = [1, 2, 3, 4]
       for (const sd of seeds) q = Math.max(q, await windowPeak(top.window, sd, plant, under, k));
       out.push({ name: `the ${k} stinger over ${top.level}'s loudest moment, over ${ids.join(" and ")}`, peak: q });
     }
+  // Order 121: the lost life's fall over the same moment, the music under it not dipped (louder than the page plays it).
+  if (top && file.score) {
+    const ids = await scoreOf(top.level);
+    const at = file.score[ids.join("+")];
+    const under = at !== undefined ? { ids, at, inWindow: top.inWindow ?? BACK / 60 } : null;
+    let q = 0;
+    for (const sd of seeds) q = Math.max(q, await windowPeak(top.window, sd, plant, under, "fell"));
+    out.push({ name: `the lost life's fall over ${top.level}'s loudest moment, over ${ids.join(" and ")}`, peak: q });
+  }
   let p = 0;
   const bed = file.score ? await scoreOf("encore") : [];
   for (const s of seeds) p = Math.max(p, (await tuneWithEffects(file.encore.group, s, file.encore.bar, plant, bed)).peak);
@@ -1300,7 +1312,12 @@ if (import.meta.main) {
     const levels = (kv.levels ?? "langkaia,nordmarka,encore").split(",");
     const secs = Number(kv.secs ?? 60);
     const withScore = kv.score !== "0";
+    // Order 121: `lives=1` plays each run's lives (a lost life dips the music with its fall), its dark `dark=` steps after (16).
+    LIVES.on = kv.lives === "1";
+    LIVES.dark = Number(kv.dark ?? 16);
     for (const id of levels) {
+      const f0 = { ...FALLS };
+      let fallSecs = 0;
       const rows: { turns: number; name: string; lufs: number; mom: number; peak: number; tp: number; from: number; secs: number; most: number; heardMost: number; duck: ReturnType<typeof duckOf>; deep: ReturnType<typeof duckOf>; spk: number; lim: { most: number; over1: number; over3: number }; swing: number; dry: number }[] = [];
       // The line map has no runs: its theme alone (his steps and a station's sounds are seldom there).
       const logs: { f: string; log: Log }[] =
@@ -1326,6 +1343,7 @@ if (import.meta.main) {
           await replay(log, log.seed, from, end, s);
         }
         const turns = STEMS.turns - t0;
+        fallSecs += end - from;
         const { ctx } = s;
         const x = render(ctx, from, end);
         const l = loudness(x);
@@ -1394,6 +1412,10 @@ if (import.meta.main) {
         })()
       };
       console.log(`  the top of the piece turned ${sum.turns.perMin.toFixed(1)} times a minute (median run), at most ${sum.turns.mostPerMin.toFixed(1)}`);
+      if (LIVES.on) {
+        const [b, d] = [FALLS.beat - f0.beat, FALLS.dark - f0.dark];
+        console.log(`  a lost life's fall (the dark ${LIVES.dark} steps after): ${b} on the piece's beat, ${d} at once at the dark, in ${(fallSecs / 60).toFixed(1)} minutes of play (${((b * 60) / fallSecs).toFixed(2)} and ${((d * 60) / fallSecs).toFixed(2)} a minute)`);
+      }
       console.log(`  as a phone plays it ${sum.phone.toFixed(1)} LUFS, of which its speaker plays (over 250 Hz) ${sum.speaker.toFixed(1)}; the limiter: at most ${sum.limiter.most.toFixed(1)} dB taken, 1 dB or more ${(100 * sum.limiter.over1).toFixed(2)} % of the time (median; at most ${(100 * sum.limiter.over1Most).toFixed(2)}), 3 dB or more at most ${(100 * sum.limiter.over3Most).toFixed(2)} %; the music's swing (3 s loudness, P95 less P10) as heard ${sum.swing.heard.toFixed(1)} LU (median; at most ${sum.swing.heardMost.toFixed(1)}), as written ${sum.swing.written.toFixed(1)} (the effects add at most ${sum.swing.addedMost.toFixed(1)})`);
       if (kv.json) {
         const { appendFileSync } = await import("node:fs");
