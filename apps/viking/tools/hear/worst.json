@@ -2639,19 +2639,19 @@
   }
  ],
  "score": {
-  "line1+river": 63.616,
+  "line1-river+river": 15.616,
   "line1+harbour": 15.616,
   "line2+harbour": 38.458,
-  "line1+park": 14.408,
+  "line1-river+park": 39.615,
   "lake": 51.491,
-  "line2-night+line2+serpent+street": 36.889,
-  "line1+snow": 63.616,
+  "line2-night+line2+serpent+street": 42.53,
+  "line1-snow+snow": 18.009,
   "line2-run+snow": 11.258,
-  "line1+line1+plough+snow": 37.209,
-  "line1+line1+troll+forest": 70.811,
+  "line1-snow+line1+plough+snow": 11.409,
+  "line1-snow+line1+troll+forest": 61.208,
   "line2+lake": 38.458,
-  "line1+street": 26.437,
-  "line1+tunnel": 15.616,
+  "line1-city+street": 33.626,
+  "line1-city+tunnel": 15.616,
   "line2+park": 38.458
  }
 }

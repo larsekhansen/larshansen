@@ -40,7 +40,7 @@ export function scoreInto(s: Synth, ids: readonly Scored[], from: number, to: nu
     for (const p of ps) schedule(p, n / 60);
   }
   s.ctx.currentTime = to;
-  for (const p of ps) p.layer.end();
+  for (const p of ps) (p.layer.end(), p.top?.end());
   return ps;
 }
 
@@ -64,7 +64,7 @@ export async function bedOf(level: string): Promise<BedKind | null> {
 export async function scoreOf(level: string): Promise<Scored[]> {
   const def = await defOf(level);
   const piece = pieceOf(def, level === "kart");
-  const base = piece?.startsWith("line2") ? "line2" : piece === "line1" ? "line1" : null;
+  const base = piece?.startsWith("line2") ? "line2" : piece?.startsWith("line1") ? "line1" : null;
   return [...(piece ? [piece] : []), ...(base && def.fight ? [`${base}+${def.fight}` as Scored] : []), ...(def.bed ? [def.bed] : [])];
 }
 
@@ -85,13 +85,21 @@ export async function heardInto(s: Synth, level: string, log: Log, to: number, s
     map: level === "kart"
   };
   const state = { mode: "play", finished: false, card: null };
+  // Order 120, the stingers' events from the record: a bench sat on (by where he is; up again once he moves), the cheese (a life).
+  const calls = log.calls;
+  let c = 0;
   const real = Math.random;
   Math.random = seeded(seed);
   try {
     for (let n = 0; n < to * 60; n++) {
       while (i + 1 < track.length && track[i + 1][0] <= n) i++;
-      scene.play.body!.x = cur()[1];
-      scene.play.body!.y = cur()[5];
+      const p = scene.play;
+      if (p.sitting && Math.abs(cur()[1] - p.body!.x) > 6) p.sitting = null;
+      p.body!.x = cur()[1];
+      p.body!.y = cur()[5];
+      for (; c < calls.length && calls[c].n <= n; c++)
+        if (calls[c].n === n && "kit" in calls[c] && calls[c].kit === "bench") p.sitting = { i: Math.round(p.body!.x / 64) };
+        else if (calls[c].n === n && "kit" in calls[c] && calls[c].kit === "life" && !p.cheese) p.cheese = { at: n };
       s.ctx.currentTime = n / 60;
       // The step's own sounds first, as the page asks for them in its step before the frame's score (order 93, `playedWith`).
       if (each) {
@@ -111,7 +119,7 @@ export async function heardInto(s: Synth, level: string, log: Log, to: number, s
  * A boss's fight as the page plays it (order 80): its piece and its bed from clock 0, the layer in on the bar after `wake` and
  * beaten at `beat` (its fall on the next beat), to `to`. The bed's noise from `seed`.
  */
-export function fightInto(s: Synth, piece: "line1" | "line2-night" | "line2", bed: BedKind | null, kind: FightKind, wake: number, beat: number, to: number, seed = 1) {
+export function fightInto(s: Synth, piece: "line1" | "line1-snow" | "line2-night" | "line2", bed: BedKind | null, kind: FightKind, wake: number, beat: number, to: number, seed = 1) {
   const bus = s.sfx.bus!;
   const real = Math.random;
   Math.random = seeded(seed);
@@ -122,13 +130,14 @@ export function fightInto(s: Synth, piece: "line1" | "line2-night" | "line2", be
     let ends = Infinity;
     for (let n = 0; n < to * 60; n++) {
       const t = (s.ctx.currentTime = n / 60);
-      if (!f && t >= wake) f = startFight(bus, ps[0], piece === "line1" ? "line1" : "line2", kind, 1, t);
-      if (f && t >= beat && ends === Infinity) ends = beatFight(bus, f, piece === "line1" ? 100 : 96, kind, t);
+      const one = piece.startsWith("line1");
+      if (!f && t >= wake) f = startFight(bus, ps[0], one ? "line1" : "line2", kind, 1, t);
+      if (f && t >= beat && ends === Infinity) ends = beatFight(bus, f, one ? 100 : 96, kind, t);
       if (f && t >= ends) (f.layer.end(), (f = null), (ends = -1));
       for (const p of [...ps, ...(f ? [f] : [])]) schedule(p, t);
     }
     s.ctx.currentTime = to;
-    for (const p of [...ps, ...(f ? [f] : [])]) p.layer.end();
+    for (const p of [...ps, ...(f ? [f] : [])]) (p.layer.end(), p.top?.end());
   } finally {
     Math.random = real;
   }

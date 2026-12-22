@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 120: each place its own song
+
+Order 120, each place its own song (`orders/120-each-place-its-own-song.md`; branch `song`; built and reviewed on 22 December, PR
+#426; ADR 0100): music (A1) was the top of the aspect map's ranking, at priority 6, and Lars named Silksong's score as one of the things
+he loves. Line 1's ten levels all played one piece, a 76.8 s loop: the sloppy player's good runs spend 684 s in them, 8.9 times round,
+with the same five voices at the harbour, the palace, the snow and the river. Line 1's piece now has four moods by place, as line 2's has
+three, kept on the same bars, chords, tempo and sections so the troll's and the plough's layers still meet it on the bar: the harbour
+(Langkaia, Akershus, Rådhuset) as order 79 wrote it; the city (Slottet, Stortinget), a fiddle over a court's pluck and a march; the snow
+and the forest (Holmenkollen, Nordmarka, Gamle Oslo), a ringing glass over the drone alone, room for the bosses' beat; the river and the
+hill (Akerselva, Ekeberg), a flute over the chord running in eighths. Never four levels in a row on one; the longest stretch of one loop
+walking line 1 is now the harbour's three. A level's piece plays as two stems: after 4 s standing still the tune and its fills go down
+over a bar, so the place's bed is heard when a player stops to look, and come back as he moves on or a boss wakes, at most a few times a
+minute. Three stingers, phrases of the motif on the music's bus on the next beat, mark a bench first sat on, the cheese and the
+bracteate, quieter than each event's own sound. The listening page has the moods and stingers, and names a bed at another hour by its own
+words. Run files, ghosts, the walk and the front page unchanged; the first script 11 bytes larger, the score's file 1.6 kB. Nobody has
+heard any of it.
+
+What it left: for Lars, every mood and stinger to listen to (#428); for nobody, #427.
+
 ## Order 119: where it happens
 
 Order 119, sound where it happens, and room to grow (`orders/119-where-it-happens.md`; branch `where`; built and reviewed on 22

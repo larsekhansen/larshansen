@@ -1344,6 +1344,57 @@ https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
+## Each place its own song (120)
+
+Line 1's ten levels played one piece, the same
+77 seconds from Langkaia to Gamle Oslo. Now each
+kind of place has its own mood of it: the same
+tune and bars, other instruments. When you stand
+still for a few seconds the tune and what plays
+under it go away over a bar, and come back as you
+move on. A bench, a secret cheese and the
+bracteate each get a short phrase of the theme.
+Before and after: `apps/viking/tools/review/o120/after.md`.
+Nobody has heard any of it: the Pi plays nothing.
+
+With headphones first, then on the phone's own
+speaker.
+
+1. The four moods side by side on the listening
+   page: by the harbour (the soft voice, as
+   before), in the city (a fiddle and a
+   harpsichord, a march), in the snow (glass, no
+   bass), by the river (a flute over running
+   notes). Does each sound like its place? Is any
+   of them shrill or thin on the speaker?
+https://larshansen.dev/viking/?debug&told&listen#kart
+2. The harbour, as it always was: Langkaia.
+https://larshansen.dev/viking/?debug&level=langkaia
+   The city: Slottet. Does the march fit the
+   palace?
+https://larshansen.dev/viking/?debug&level=slottet
+   The snow: Holmenkollen. Cold enough? Too empty?
+https://larshansen.dev/viking/?debug&level=holmenkollen
+   The river: Akerselva.
+https://larshansen.dev/viking/?debug&level=akerselva
+3. The troll over the snow's mood: does its
+   layer still land on the bar and fill the room
+   the bass left?
+https://larshansen.dev/viking/?debug&level=nordmarka
+4. Stand still for four seconds anywhere: the
+   tune fades over a bar, the drone (and the beat,
+   but in the snow) and the place's air stay. Walk
+   on: it comes back. Does it feel like the game
+   listening, or like a fault? Too slow to come
+   back?
+5. Sit on Langkaia's bench (down, on it): three
+   notes, home. Then the tune thins while you
+   sit. The cheese's and the bracteate's phrases
+   are on the listening page ("Stinger"). Quieter
+   than the thing's own sound, as meant?
+6. The listening page names a bed at another hour
+   by its own words now ("The forest by day").
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands

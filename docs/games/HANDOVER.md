@@ -3330,6 +3330,29 @@ Order 119 (`orders/119-where-it-happens.md`; ADR 0099; the aspect map's A3.4, #2
 - **Not done**: a sample under the pause card (#415 item 3). Nobody has listened to any of it.
 - **Open**: #424 (a sample under the pause card, the cards' 15 a second, the first visit's second file, the score test's order, a floor for the quietest night beds, the listening page's names for a bed at another hour), #425 for Lars (listen).
 
+## Order 120: each place its own song
+
+Order 120 (`orders/120-each-place-its-own-song.md`; ADR 0100; the aspect map's A1, #424 item 6). Measured first:
+`tools/review/o120/before.md`; after: `after.md`; scores: `aspects.md`.
+
+- **Line 1's moods** (`game/score/line1.ts`: `LINE1_MOODS`, `LINE1_MOOD_OF`, `TUNE_OF`; the voices in `voices.ts`: `fiddle`, `court`,
+  `flute`, `glass`): every mood's voices are written into line 1's 32 bars, a mood is the voices that play, as line 2's. The harbour
+  (Langkaia, Akershus, Rådhuset) is `line1`, note for note the piece as before; `line1-city` (Slottet, Stortinget), `line1-snow`
+  (Holmenkollen, Nordmarka, Gamle Oslo: the troll's and the plough's), `line1-river` (Akerselva, Ekeberg). Same bars, chords and tempo,
+  so the bosses' layers are unchanged (`line1+troll` over `line1-snow`).
+- **Stems** (`heard.ts`: `FLOOR`, `stemmed`, `Playing.top`, `Playing.off`, `STILL`, `MOVED`, `AGAIN`, `stems.turns`): a level's piece on
+  two layers, the floor (drone and pulse) and the top; the top goes down over a bar after 4 s standing still in play and comes back over a
+  bar as he moves or at once as a boss wakes; never down again within eight bars of coming back. A test bus sees four layers for a
+  level's music and bed, where it saw two.
+- **Stingers** (`game/score/stings.ts`, `heard.ts`'s `cue`): a bench first sat on in a visit, the cheese, a bracteate found for the first
+  time (`state.gold` in `main.ts`, the one line in the first script), on the piece's next beat on a layer of their own.
+- **The listening page**: the moods, the stingers, the bosses over the snow, each bed under the mood its levels play; a bed at another
+  hour named by `NAME` and its hour (#424 item 6).
+- **Tools**: `hear.ts --score` has the moods; `--check` lays each stinger over the loudest moment (21 cases, was 18); `--minute` prints
+  the top's turns a minute and plays a bench and the cheese from a record; `hear/worst.json`'s alignment rewritten for the moods' keys.
+- **Not done**: item 5 (a lost life heard as music). Nobody has listened to any of it.
+- **Open**: #427 (a lost life heard as music, a second thing to thin the stems, the river's sources over the cap, tsc over `tools/`, Holmenkollen's quiet snow), #428 for Lars (listen).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

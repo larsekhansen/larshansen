@@ -231,16 +231,17 @@ describe("the worst cases (orders 70, 78, 79 and 80)", () => {
     expect(file.levels.length).toBe(17);
     // Since order 79 each level's music and bed are under its window, at their loudest (`--score --align`): every level's is there.
     // Since order 80 line 2's piece in its moods, and a boss's layer with its level's piece.
+    // Since order 120 line 1's piece in its moods by place (the troll and the plough over the snow's).
     expect(Object.keys(file.score ?? {}).sort()).toEqual([
       "lake",
       "line1+harbour",
-      "line1+line1+plough+snow",
-      "line1+line1+troll+forest",
-      "line1+park",
-      "line1+river",
-      "line1+snow",
-      "line1+street",
-      "line1+tunnel",
+      "line1-city+street",
+      "line1-city+tunnel",
+      "line1-river+park",
+      "line1-river+river",
+      "line1-snow+line1+plough+snow",
+      "line1-snow+line1+troll+forest",
+      "line1-snow+snow",
       "line2+harbour",
       "line2+lake",
       "line2+park",
@@ -249,10 +250,12 @@ describe("the worst cases (orders 70, 78, 79 and 80)", () => {
     ]);
     // On one noise seed here (`bun tools/hear.ts --check` renders four): the suite's time.
     const res = await check(file, process.env.PLANT === "loud", [1]);
-    expect(res.length).toBe(18);
+    // Order 120: and each of the three stingers over the loudest of the levels' moments.
+    expect(res.length).toBe(21);
+    expect(res.filter((r) => r.name.includes("stinger")).length).toBe(3);
     // No limit of voices: everything asked for sums at the master, as the synth does; then the limiter (order 78), at the page's level.
     expect(res.filter((r) => r.peak >= 10 ** (-1 / 20))).toEqual([]);
-    expect(res.filter((r) => r.name.includes(" over ")).length).toBe(18);
+    expect(res.filter((r) => r.name.includes(" over ")).length).toBe(21);
   }, 30_000);
 });
 

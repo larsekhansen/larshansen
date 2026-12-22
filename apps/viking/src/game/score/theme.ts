@@ -113,5 +113,12 @@ export const REGISTERS: Record<string, readonly [number, number]> = {
   pluck: [60, 72],
   melody: [72, 86],
   bow: [76, 84],
-  whistle: [84, 98]
+  whistle: [84, 98],
+  // Order 120: line 1's moods (`line1.ts`): each tune's voice in the melody's register, each fill in the pluck's.
+  fiddle: [72, 86],
+  flute: [72, 86],
+  glass: [72, 86],
+  court: [60, 72],
+  stream: [60, 72],
+  still: [60, 72]
 };

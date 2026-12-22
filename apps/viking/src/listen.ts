@@ -3,7 +3,8 @@ import { langNow } from "./game/settings";
 import type { Layer } from "@larshansen/pixelkit/sfx";
 import { BEDS, WEATHER_WORDS, bedId, heardIn, type BedKind, type Weather } from "./game/score/beds";
 import { FIGHTS, type FightKind } from "./game/score/fights";
-import { beatFight, given, hush, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
+import { beatFight, given, hush, nextOf, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
+import { STING, STINGS, stingOf, type StingKind } from "./game/score/stings";
 import { SOUNDS, type PlaceKind } from "./game/score/places";
 import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName } from "./render/feel";
 
@@ -14,7 +15,7 @@ import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName }
 // game, ducked as in the game, and the sound button mutes it), and while it plays the game's own score is silent. Its own file,
 // fetched only under `?listen` (by the score's file, not the first script).
 
-type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind | `${BedKind}@${string}`; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker };
+type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind | `${BedKind}@${string}`; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker; sting?: StingKind };
 
 /**
  * The voices (order 107, ADR 0089): his, each take in turn a second apart (the sigh with the lost life's notes it sounds under, as in
@@ -51,11 +52,32 @@ const OVER: Record<BedKind, Record<Lang, string>> = {
   lake: { nb: "vannet", en: "the lake" }
 };
 
+/**
+ * Each bed's name with no hour in it (order 120, #424): a bed at another hour or in a weather is named by this and its hour, so no line
+ * says "at night ... by day" (the forest is written at night).
+ */
+const NAME: Record<BedKind, Record<Lang, string>> = {
+  harbour: { nb: "Havna", en: "The harbour" },
+  street: { nb: "Gata", en: "The street" },
+  tunnel: { nb: "Under byen", en: "Under the city" },
+  snow: { nb: "Snøen", en: "The snow" },
+  forest: { nb: "Skogen", en: "The forest" },
+  river: { nb: "Elva", en: "The river" },
+  park: { nb: "Parken", en: "The park" },
+  lake: { nb: "Vannet", en: "The lake" }
+};
+/** The places a bed is heard in: the last brackets of its words. */
+const placesOf = (k: BedKind, lang: Lang) => /\(([^)]*)\)$/.exec(BEDS[k].words[lang])?.[1] ?? "";
+/** Line 1's music over each bed (order 120): the mood its levels play there (the lake, which no level of line 1 has, the harbour's). */
+const OVER_PIECE: Record<BedKind, PieceId> = { harbour: "line1", street: "line1-city", tunnel: "line1-city", snow: "line1-snow", forest: "line1-snow", river: "line1-river", park: "line1-river", lake: "line1" };
+/** How often a stinger comes over the music on this page, seconds. */
+const STING_EVERY = 7;
+
 const KINDS = Object.keys(BEDS) as BedKind[];
 /** Where each boss fights: its piece and its bed. */
 const FIGHT_AT: Record<FightKind, { piece: PieceId; bed: BedKind }> = {
-  troll: { piece: "line1", bed: "forest" },
-  plough: { piece: "line1", bed: "snow" },
+  troll: { piece: "line1-snow", bed: "forest" },
+  plough: { piece: "line1-snow", bed: "snow" },
   serpent: { piece: "line2-night", bed: "street" }
 };
 /** An hour and a weather in words (order 119). */
@@ -69,7 +91,11 @@ const BEAT_AFTER = 32;
 /** What can be listened to, in this order. */
 export const ITEMS: readonly Item[] = [
   { id: "theme", piece: "theme", words: { nb: "Temaet, slik linjekartet spiller det", en: "The theme, as the line map plays it" } },
-  { id: "line1", piece: "line1", words: { nb: "Linje 1 sin musikk", en: "Line 1's music" } },
+  // Order 120 (ADR 0100): line 1's piece in its four moods by place.
+  { id: "line1", piece: "line1", words: { nb: "Linje 1 sin musikk ved havna: den myke stemmen over klimpringen (Langkaia, Akershus, Rådhuset)", en: "Line 1's music by the harbour: the soft voice over the pluck (Langkaia, Akershus, Rådhuset)" } },
+  { id: "line1-city", piece: "line1-city", words: { nb: "Linje 1 sin musikk i byen: fele over et cembalo, en marsj (Slottet, Stortinget)", en: "Line 1's music in the city: a fiddle over a harpsichord, a march (Slottet, Stortinget)" } },
+  { id: "line1-snow", piece: "line1-snow", words: { nb: "Linje 1 sin musikk i snøen og skogen: glass over en stille klimpring, ingen bass (Holmenkollen, Nordmarka, Gamle Oslo)", en: "Line 1's music in the snow and the forest: glass over a still pluck, no bass (Holmenkollen, Nordmarka, Gamle Oslo)" } },
+  { id: "line1-river", piece: "line1-river", words: { nb: "Linje 1 sin musikk ved elva og på åsen: fløyte over rennende åttendedeler (Akerselva, Ekeberg)", en: "Line 1's music by the river and on the hill: a flute over running eighths (Akerselva, Ekeberg)" } },
   { id: "line2", piece: "line2", words: { nb: "Linje 2 sin musikk, om dagen (Bygdøy, Vigelandsparken, Østensjøvannet, Bjørvika)", en: "Line 2's music, by day (Bygdøy, Vigelandsparken, Østensjøvannet, Bjørvika)" } },
   { id: "line2-run", piece: "line2-run", words: { nb: "Linje 2 sin musikk i akebakken (Korketrekkeren)", en: "Line 2's music on the sledge run (Korketrekkeren)" } },
   { id: "line2-night", piece: "line2-night", words: { nb: "Linje 2 sin musikk om natta (Gamlebyen)", en: "Line 2's music at night (Gamlebyen)" } },
@@ -81,11 +107,13 @@ export const ITEMS: readonly Item[] = [
     heardIn(k)
       .map((w) => ({ k, w, id: bedId(k, w) }))
       .filter((v) => v.id !== k)
-      .map(({ k, w, id }) => ({ id: `bed-${id}`, bed: id as `${BedKind}@${string}`, words: { nb: `${BEDS[k].words.nb}; ${told("nb", w)}`, en: `${BEDS[k].words.en}; ${told("en", w)}` } }))
+      .map(({ k, w, id }) => ({ id: `bed-${id}`, bed: id as `${BedKind}@${string}`, words: { nb: `${NAME[k].nb} ${told("nb", w)} (${placesOf(k, "nb")})`, en: `${NAME[k].en} ${told("en", w)} (${placesOf(k, "en")})` } }))
   ),
   { id: "places", places: true, words: { nb: "Stedenes lyder, én etter én, annenhver fra venstre og høyre", en: "The places' sounds, one after another, from the left and the right in turn" } },
   { id: "encore", piece: "encore", words: { nb: "Lokis glamrock i ekstranummeret", en: "Loki's glam rock in the encore" } },
-  ...KINDS.map((k) => ({ id: `line1-${k}`, piece: "line1" as const, bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),
+  ...KINDS.map((k) => ({ id: `line1-over-${k}`, piece: OVER_PIECE[k], bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),
+  // Order 120: each stinger over line 1's music at the harbour, every few seconds on the piece's next beat.
+  ...(Object.keys(STINGS) as StingKind[]).map((k) => ({ id: `sting-${k}`, piece: "line1" as const, sting: k, words: { nb: `Stikk: ${STINGS[k].words.nb}; over musikken, hvert ${STING_EVERY}. sekund`, en: `Stinger: ${STINGS[k].words.en}; over the music, every ${STING_EVERY} seconds` } })),
   { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } },
   ...VOICE_ITEMS
 ];
@@ -117,7 +145,7 @@ let now: { loops: Playing[]; tune: Layer | null; timer: ReturnType<typeof setInt
 function stop(words: (typeof WORDS)[Lang]) {
   if (!now) return;
   clearInterval(now.timer);
-  for (const p of now.loops) p.layer.end();
+  for (const p of now.loops) (p.layer.end(), p.top?.end());
   now.tune?.end();
   now.button.textContent = words.play;
   now = null;
@@ -145,7 +173,7 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
   if (item.piece === "ending" && loops[0]) loops[0].once = true;
   if (item.fight && loops[0]) {
     const kind = item.fight;
-    const base = item.piece === "line1" ? "line1" : "line2";
+    const base = item.piece?.startsWith("line1") ? "line1" : "line2";
     const bpm = base === "line1" ? 100 : 96;
     const f = startFight(bus, loops[0], base, kind, 1, bus.now);
     let ends: number | null = null;
@@ -158,6 +186,20 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
         else if (ends !== null && t >= ends && loops.includes(f)) (f.layer.end(), loops.splice(loops.indexOf(f), 1));
       };
     }
+  }
+  if (item.sting && loops[0]) {
+    // A stinger (order 120) on the piece's next beat every few seconds, on a layer of its own that ends when the page stops.
+    const layer = bus.layer(1);
+    state.tune = layer;
+    const kind = item.sting;
+    let next = bus.now + 2;
+    tick = () => {
+      const t = bus.now ?? next;
+      if (t < next || !layer) return;
+      const at = nextOf(loops[0], 100, t, 1);
+      for (const n of stingOf(kind, 100)) layer.play(n.parts, at + n.at);
+      next = t + Math.max(STING_EVERY, STING);
+    };
   }
   if (item.places) {
     // Each place's call in turn, every four seconds, from the left and the right by turns, as near as can be.
