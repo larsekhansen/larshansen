@@ -225,6 +225,17 @@ export const DOOR_BODY: readonly Voice[] = [["t", "sine", 440, 240, 0.25, 0.075]
 export const GATE_BODY: readonly Voice[] = [["t", "sine", 360, 200, 0.3, 0.05], ["t", "sine", 540, 300, 0.25, 0.03]];
 const THUD_BODY: readonly Voice[] = MIX115 ? [] : [["t", "sine", 440, 180, 0.18, 0.07], ["t", "sine", 660, 270, 0.15, 0.05]];
 /**
+ * Order 119 (#415 item 2, ADR 0099): the same for the four left, 84 to 92 % under 250 Hz: the stone (the kit's, which the maze plays
+ * in this page), the arrival, the boss's hit and the glug. Each its own boom's harmonics sliding with it: the stone's and the boss's
+ * hit's second and third (their boom is 220 to 130 Hz, a triangle), the arrival's fourth and sixth (140 to 90), the glug's second
+ * (its two gulps, 240 and 200 down an octave; its fourths were there). About 30 % over 250 Hz each. `?debug&mix=118`: as before.
+ */
+export const MIX118 = MIX115 || (typeof location !== "undefined" && ((q) => q.has("debug") && q.get("mix") === "118")(new URLSearchParams(location.search)));
+export const STONE_BODY: readonly Voice[] = [["t", "sine", 440, 260, 0.14, 0.1], ["t", "sine", 660, 390, 0.12, 0.065]];
+const ARRIVE_BODY: readonly Voice[] = MIX118 ? [] : [["t", "sine", 560, 360, 0.12, 0.055], ["t", "sine", 840, 540, 0.1, 0.036]];
+const HIT_BODY: readonly Voice[] = MIX118 ? [] : [["t", "sine", 440, 260, 0.14, 0.075], ["t", "sine", 880, 520, 0.1, 0.038]];
+const GLUG_BODY: readonly Voice[] = MIX118 ? [] : [["t", "sine", 480, 240, 0.1, 0.08], ["t", "sine", 400, 200, 0.12, 0.064, 0.1]];
+/**
  * Each in its family (order 116, #211, ADR 0097): the step, the landings and a ledge's rattle were 14 to 19 dB under the middle of
  * their family (`tools/hear.ts --table`), heard by nobody on a phone. Each brought to about 11.5 dB under it: the step and the kit's
  * landing louder by the kit's `named`, the page's landing and the rattle here. Undo: each 0.
@@ -259,7 +270,7 @@ export const VOICES = {
   stomp: [["n", 800, 150, 0.06, 0.25], ["t", "square", 220, 440, 0.07, 0.1]],
   block: [["t", "square", 1320, 1180, 0.05, 0.08], ["t", "triangle", 990, 960, 0.2, 0.16, 0.01], ["n", 7000, 4000, 0.05, 0.1]],
   dud: [["t", "triangle", 1760, 1760, 0.035, 0.14], ["t", "triangle", 1760, 1760, 0.035, 0.1, 0.07]],
-  bossHit: [["t", "triangle", 220, 130, 0.14, 0.3], ["n", 600, 150, 0.06, 0.15], ["t", "square", 660, 330, 0.12, 0.06], CLICK(0.12)],
+  bossHit: [["t", "triangle", 220, 130, 0.14, 0.3], ["n", 600, 150, 0.06, 0.15], ["t", "square", 660, 330, 0.12, 0.06], CLICK(0.12), ...HIT_BODY],
   throw: [["n", 900, 4000, 0.13, 0.12]],
   land: [["n", 500, 100, 0.07, 0.25 * dB(LOUDER.land)], CLICK(0.08 * dB(LOUDER.land))],
   thud: [["t", "sine", 110, 45, 0.18, 0.35], ["n", 400, 70, 0.12, 0.32], CLICK(0.14), ...THUD_BODY],
@@ -276,8 +287,8 @@ export const VOICES = {
   feather: [["t", "sine", 2093, 2093, 0.08, 0.08], ["t", "sine", 2637, 2637, 0.08, 0.08, 0.08], ["t", "sine", 3136, 3136, 0.2, 0.08, 0.16]],
   rattle: [0, 0.07, 0.14].map((d): Voice => ["n", 600, 500, 0.03, 0.1 * dB(LOUDER.rattle), d]),
   crumble: [["n", 1400, 150, 0.2, 0.2], ["t", "triangle", 180, 90, 0.12, 0.12]],
-  glug: [["t", "sine", 240, 120, 0.1, 0.22], ["t", "sine", 200, 100, 0.12, 0.18, 0.1], ["t", "sine", 960, 480, 0.1, 0.04], ["t", "sine", 800, 400, 0.12, 0.035, 0.1]],
-  arrive: [["n", 900, 200, 0.1, 0.16], ["t", "sine", 140, 90, 0.12, 0.2], CLICK(0.08)],
+  glug: [["t", "sine", 240, 120, 0.1, 0.22], ["t", "sine", 200, 100, 0.12, 0.18, 0.1], ["t", "sine", 960, 480, 0.1, 0.04], ["t", "sine", 800, 400, 0.12, 0.035, 0.1], ...GLUG_BODY],
+  arrive: [["n", 900, 200, 0.1, 0.16], ["t", "sine", 140, 90, 0.12, 0.2], CLICK(0.08), ...ARRIVE_BODY],
   leave: [["t", "sine", 880, 880, 0.14, 0.12], ["t", "sine", 659, 659, 0.24, 0.12, 0.16]],
   wake: [["n", 300, 120, 0.32, 0.22], ["t", "sawtooth", 70, 60, 0.32, 0.07], CLICK(0.08)],
   freeze: [["t", "triangle", 420, 400, 0.05, 0.22], ["n", 2400, 900, 0.03, 0.14]],
@@ -472,7 +483,7 @@ export const SFX_OPTS = {
   rank: new Map<readonly Voice[], Rank>([...[...WORLDLY, ...HIS_VOICE].map((n) => [VOICES[n] as readonly Voice[], RANK.world] as const), ...UNDER.map((n) => [VOICES[n] as readonly Voice[], RANK.music] as const)]),
   ...(MIX92 ? {} : { fxCut: MIX_CUT, carve: MIX_CARVE, depth: DUCK_DEPTH, coin: MIX_COIN, limit: MIX_LIMIT }),
   volumes: { music: gainOf(steps.music), effects: gainOf(steps.effects) },
-  ...(MIX115 ? {} : { named: { door: { body: DOOR_BODY }, gate: { body: GATE_BODY }, step: { db: LOUDER.step }, land: { db: LOUDER.land } } })
+  ...(MIX115 ? {} : { named: { door: { body: DOOR_BODY }, gate: { body: GATE_BODY }, step: { db: LOUDER.step }, land: { db: LOUDER.land }, ...(MIX118 ? {} : { stone: { body: STONE_BODY } }) } })
 } satisfies SfxOptions;
 
 /**
