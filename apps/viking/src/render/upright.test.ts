@@ -155,7 +155,7 @@ describe("the upright phone's tall bands are filled (order 45)", () => {
     for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) if (dx * dx + dy * dy <= 36 && (dx - 3) ** 2 + (dy + 2) ** 2 > 25) one++;
     const table = all.map(({ id }) => `${id} ${got.get(id)!.moon.most} (${got.get(id)!.moon.at || "no night"})`);
     console.log(`The moon's lit pixels upright after dark, the most in a frame (one crescent ${one}):\n  ${table.join("\n  ")}`);
-    // Half a crescent over for falling snow and a star's twinkle in its colour (first measured: 57 to 59, Gamlebyen's snowing night 70;
+    // Half a crescent over for falling snow and a star's twinkle in its colour (first measured: 57 to 59 a level, Gamlebyen's own night 70;
     // the two moons order 117 first drew at Østensjøvannet came to about twice one).
     expect(all.filter(({ id }) => got.get(id)!.moon.most > one * 1.5).map(({ id }) => id)).toEqual([]);
     expect(got.get("gamlebyen")!.moon.most).toBeGreaterThanOrEqual(Math.floor(one * 0.9));
