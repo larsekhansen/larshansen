@@ -99,7 +99,8 @@ the bed's own words plus an hour, which read "The forest at night: … (Nordmark
 
 ## Consequences
 
-- @@SIZES@@
+- The first script grows by 11 bytes gzipped (53,112 to 53,123: `state.gold`); the score's file by 1,599 (11,808 to 13,407: the moods'
+  bars and voices, the stems, the stingers); the listening page's by 683 (4,093 to 4,776).
 - The bosses' layers, line 2's piece, the map's theme, the ending and the encore's tune keep their notes; Langkaia, Akershus and
   Rådhuset play line 1's piece as before, note for note, as two stems.
 - `tools/hear.ts`: `--score` has the moods; `--check` lays each stinger over the loudest moment; `--minute` counts the top's turns and
