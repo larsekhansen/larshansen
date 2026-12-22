@@ -277,6 +277,8 @@ function extraState() {
     cardAt: 0,
     /** The card after a rune says a line is complete (order 80, the score's ending): line 1, 2, or 0. */
     ending: 0,
+    /** Bracteates found for the first time on this page (order 120: the score's gold stinger). */
+    gold: 0,
     /** What a boss says, shown over it in a bubble for a while: the troll's and the plough's lines, and the hint after a round with no hit. */
     bossLine: null as { lines: string[]; until: number; key?: string; since?: number } | null,
     /** The moment he is given the shield: his own words over him for a while. */
@@ -1266,6 +1268,7 @@ function react(ev: Events) {
   if (ev.boss === "gone") feelFile?.gone(p, progress, timeKey(p.def.id, body().name, p.help), saveProgress, showCard);
   if (ev.bracteate && p.bracteate && !known) {
     sfx.play("gold");
+    state.gold++;
     say(t.goldAnnounce);
     saveProgress(findBracteate(progress, p.def.id));
   }

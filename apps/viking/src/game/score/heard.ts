@@ -2,9 +2,10 @@ import type { Bus, Layer, Part, Rank, Sfx } from "@larshansen/pixelkit/sfx";
 import { BEDS, bedId, bedLoop, bedOf, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { LINE1 } from "./line1";
+import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_LEVELS, MOODS, MOOD_OF, type Mood } from "./line2";
-import { notesOf, type Loop, type Piece } from "./notes";
+import { notesOf, type Loop, type Note, type Piece } from "./notes";
+import { STING, stingOf, type StingKind } from "./stings";
 import { hearPlaces, type Place, type Placing } from "./places";
 import { MAP } from "./theme";
 
@@ -14,7 +15,8 @@ import { MAP } from "./theme";
 //
 // What plays where (the ADR has the reasons):
 //   the line map            the theme (`theme.ts`), no bed
-//   line 1's ten levels     line 1's piece (`line1.ts`) over the level's bed
+//   line 1's ten levels     line 1's piece (`line1.ts`) in the level's mood (order 120: the harbour's, the city's, the snow's, the
+//                           river's), over the level's bed
 //   line 2's six levels     line 2's piece (`line2.ts`, order 80) in the level's mood (the sledge's run, Gamlebyen's night, else
 //                           the day's), over the level's bed
 //   the three bosses        a layer over the piece (`fights.ts`, order 80): in on the next bar as the boss wakes, out on the next
@@ -30,6 +32,11 @@ import { MAP } from "./theme";
 // everything where it is (the kit's `hold`: down over `FADE`, then the context held). A lost life dips the music for `DIP` seconds.
 // A new scene starts its music from the beginning, coming up over `FADE`; the one it left goes down over `FADE`. A layer at nothing is
 // not scheduled (order 80: under Game over). Muted, nothing is scheduled at all; the page hidden, everything goes down.
+//
+// Order 120 (ADR 0100): a level's piece plays as two stems, its floor (the drone and the pulse, `FLOOR`) and its top (the tune and what
+// fills under it) on a layer of its own; the top goes down over a bar when he has stood still for `STILL` seconds and comes back over a
+// bar as he moves on, or at once as a boss wakes; never sooner than a bar after it went, and never down again within `AGAIN` bars of
+// coming back. Three rare good moments have a stinger (`stings.ts`) on the piece's next beat.
 //
 // Time is the audio clock's, scheduled `AHEAD` of it, not the game's steps: the hold after a stomp or a hit (ADR 0061) stops the game,
 // not the music, and stays on while it plays. (The encore's tune keeps its own clock, the level's steps; its hold rule is order 78's.)
@@ -60,7 +67,15 @@ export interface Heard {
   def: { id: string; bed?: BedKind; fight?: FightKind; places?: readonly Place[]; music?: { woke?: () => number | null }; looks?: Partial<Record<string, { rain?: string }>> };
   /** The scene's sky (order 119: its bed by the hour and the weather), as `main.ts`'s scene has it; none, the bed as written. */
   skies?: { readonly sky: { phase: string; snow: boolean } };
-  play: { lives: number; troll?: { phase: string } | null; boss?: Boss | null; body?: { x: number; y?: number } };
+  play: {
+    lives: number;
+    troll?: { phase: string } | null;
+    boss?: Boss | null;
+    body?: { x: number; y?: number };
+    /** Order 120 (the stingers): the bench he sits on, and when the cheese was taken. */
+    sitting?: { i: number } | null;
+    cheese?: { at: number | null } | null;
+  };
   map: boolean;
 }
 /** What it reads of the page's state; `ending` (order 80): the card says line 1 (1) or line 2 (2) is complete. */
@@ -69,10 +84,12 @@ export interface Seen {
   finished: boolean;
   card: string | null;
   ending?: number;
+  /** Order 120: how many bracteates he has found for the first time on this page (the gold stinger's; one found before is quiet). */
+  gold?: number;
 }
 
 /** What the score plays: a piece (line 2's in a mood), a boss's layer over a piece (`line1+troll`), or a bed. */
-export type PieceId = "theme" | "line1" | "line2" | "line2-run" | "line2-night" | "ending";
+export type PieceId = "theme" | "line1" | "line1-city" | "line1-snow" | "line1-river" | "line2" | "line2-run" | "line2-night" | "ending";
 export type Scored = PieceId | `${"line1" | "line2"}+${FightKind}` | BedKind | `${BedKind}@${string}`;
 
 const PIECES: Readonly<Record<string, Piece>> = { theme: MAP, line1: LINE1, line2: LINE2, ending: ENDING };
@@ -84,6 +101,11 @@ function made(id: Scored): Loop {
   if (fight) return notesOf(fightOf(PIECES[base], fight as FightKind));
   const [name, mood] = base.split("-");
   const loop = notesOf(PIECES[name]);
+  // Line 1's piece in a mood (order 120): only that mood's voices; the harbour's as `line1`.
+  if (name === "line1") {
+    const voices = LINE1_MOODS[(mood ?? "harbour") as Line1Mood];
+    return { ...loop, id, notes: loop.notes.filter((n) => voices.includes(n.voice)) };
+  }
   if (name !== "line2") return loop;
   // Line 2's piece in a mood: only that mood's voices.
   const voices = MOODS[(mood ?? "day") as Mood];
@@ -102,11 +124,14 @@ const isPiece = (id: Scored) => !(id.split("@")[0] in BEDS);
  */
 export const BED_RANK = 0 as Rank;
 
-/** The music a scene plays (null: none of the score's; the encore has its own): the map's theme, line 1's piece, line 2's in its mood. */
+/** The music a scene plays (null: none of the score's; the encore has its own): the map's theme, line 1's or line 2's piece in its mood. */
 export function pieceOf(def: Heard["def"], map: boolean): PieceId | null {
   if (map) return "theme";
   if (def.music) return null;
-  if (!LINE2_LEVELS.includes(def.id)) return "line1";
+  if (!LINE2_LEVELS.includes(def.id)) {
+    const m = LINE1_MOOD_OF[def.id];
+    return m ? (`line1-${m}` as PieceId) : "line1";
+  }
   const mood = MOOD_OF[def.id];
   return mood ? (`line2-${mood}` as PieceId) : "line2";
 }
@@ -130,7 +155,18 @@ export interface Playing {
   until: number;
   stop?: number;
   once?: boolean;
+  /** Order 120: a level's piece's top stem (the tune and its fills) on a layer of its own; `layer` has the floor. */
+  top?: Layer;
+  /** From when the top's notes are not scheduled (it has gone down to nothing); none, they are. */
+  off?: number;
 }
+
+/** Order 120 (ADR 0100): the voices of a piece's floor, the drone and the pulse; every other voice of a level's piece is its top. */
+export const FLOOR: ReadonlySet<string> = new Set(["drone", "bass", "tick", "rim", "low", "deep", "edge", "drive"]);
+/** Whether a loop plays as two stems: a level's piece (line 1's moods, line 2's), not the map's theme, the ending, a layer or a bed. */
+export const stemmed = (id: Scored) => /^line[12](-[a-z]+)?$/.test(id);
+/** Which of a playing loop's layers a note is on. */
+const onto = (p: Playing, n: Note) => (p.top && !FLOOR.has(n.voice) ? p.top : p.layer);
 
 /**
  * Starts a loop on a new layer of the bus, coming up to `level` over the fade; a bed's floors with it. `at`: from that far into the
@@ -143,13 +179,15 @@ export function start(bus: Bus, id: Scored, level: number, now: number, at = 0, 
   const b = isPiece(id) ? null : bedOf(id);
   if (b) for (const [type, hz, q, vol] of b.floors) layer.floor(type, hz, q, vol * b.level);
   layer.fade(isPiece(id) ? level * MUSIC : level, secs);
+  const top = stemmed(id) ? bus.layer(0) : null;
+  top?.fade(level * MUSIC, secs);
   // A little after now, so its first notes are not late.
-  const p = { loop: loopOf(id), layer, origin: now + 0.05 - at, until: now + 0.05 };
+  const p: Playing = { loop: loopOf(id), layer, origin: now + 0.05 - at, until: now + 0.05, ...(top ? { top } : {}) };
   if (at > 0)
     for (const n of p.loop.notes)
       for (const k of [0, 1]) {
         const parts = n.parts.map((q) => resumed(q, at - n.at + k * p.loop.loop)).filter((q): q is Part => q !== null);
-        if (parts.length) layer.play(parts, p.until);
+        if (parts.length) onto(p, n).play(parts, p.until);
       }
   return p;
 }
@@ -202,7 +240,9 @@ export function schedule(p: Playing, now: number) {
   for (let k = Math.max(0, Math.floor(a / loop)); k * loop < b && !(p.once && k > 0); k++)
     for (const n of notes) {
       const t = k * loop + n.at;
-      if (t >= a && t < b) p.layer.play(n.parts, p.origin + t);
+      if (t < a || t >= b) continue;
+      const l = onto(p, n);
+      if (l === p.layer || p.origin + t < (p.off ?? Infinity)) l.play(n.parts, p.origin + t);
     }
   p.until = to;
 }
@@ -284,6 +324,24 @@ let left: number | null = null;
 let bedLeft: number | null = null;
 let lives = 0;
 let dipUntil = 0;
+/** Order 120, the stems: where he was when he last moved and when (on the audio clock); whether the top is down; when it last turned. */
+let still = { x: 0, y: 0, since: 0 };
+let thin = false;
+let turned = -Infinity;
+/** How long he stands still before the top goes down, seconds (order 120). */
+export const STILL = 4;
+/** How far he goes, in world pixels across or up and down, to have moved on. */
+export const MOVED = 6;
+/** Bars after the top comes back before it may go down again: at most three times down and up a minute. */
+export const AGAIN = 8;
+/** How often the top has turned since the page began (counted by `tools/hear.ts --minute`). */
+export const stems = { turns: 0 };
+/** Order 120, the stingers playing, each until its layer ends; the bench he sits on, the benches sat on in this visit, the cheese's step, the bracteates found. */
+let stung: { layer: Layer; ends: number }[] = [];
+let sat: number | null = null;
+let benches = new Set<number>();
+let cheese: number | null = null;
+let gold = 0;
 /** The page's sound, as last given (for the listening page). */
 export let given: Sfx | null = null;
 /** While the listening page plays (`?listen`), the game's own score is silent. */
@@ -302,13 +360,15 @@ export function hushed(secs: number) {
   if (now != null) quietUntil = Math.max(quietUntil, now + secs);
 }
 
-const end = (p: Playing | Layer | null | undefined) => (p ? ("layer" in p ? p.layer : p).end() : undefined);
+const end = (p: Playing | Layer | null | undefined) => (p ? ("layer" in p ? (p.top?.end(), p.layer) : p).end() : undefined);
 function endAll(keepEnding = false) {
   end(music);
   end(bed);
   end(tune);
   end(fight?.p);
   end(places);
+  for (const x of stung) x.layer.end();
+  stung = [];
   if (!keepEnding) end(ending?.p);
   music = bed = tune = places = fight = null;
   if (!keepEnding) ending = null;
@@ -317,7 +377,7 @@ function endAll(keepEnding = false) {
 if (typeof document !== "undefined")
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
-    for (const l of [music?.layer, bed?.layer, fight?.p.layer, places, ending?.p.layer]) l?.fade(0);
+    for (const l of [music?.layer, music?.top, bed?.layer, fight?.p.layer, places, ending?.p.layer, ...stung.map((x) => x.layer)]) l?.fade(0);
     end(tune);
     tune = null;
   });
@@ -423,6 +483,14 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     quietUntil = 0;
     left = bedLeft = null;
     placing = { next: [], ends: [] };
+    const b = s.play.body;
+    still = { x: b?.x ?? 0, y: b?.y ?? 0, since: now };
+    thin = false;
+    turned = -Infinity;
+    sat = s.play.sitting?.i ?? null;
+    benches = new Set(sat === null ? [] : [sat]);
+    cheese = s.play.cheese?.at ?? null;
+    gold = state.gold ?? 0;
   }
   const away = state.mode === "away";
   const playing = state.mode === "play" && !state.finished;
@@ -455,11 +523,40 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   // ends, and where it was is kept: coming out, it goes on from there.
   if (piece && away && music) left = (now - music.origin) % music.loop.loop;
   if (!piece || (away && music)) (end(music), (music = null));
-  else if (!music && want.music > 0) (music = start(bus, piece, want.music, now, left ?? 0)), (left = null);
+  else if (!music && want.music > 0) (music = start(bus, piece, want.music, now, left ?? 0)), (left = null), (thin = false);
   else music?.layer.fade(want.music * MUSIC, fade);
+  const bpm = piece ? PIECES[piece.split("-")[0]].bpm : 100;
+  const bar = 240 / bpm;
+  // Order 120, the stems: the top down over a bar once he has stood still, back over a bar as he moves on or a boss wakes.
+  if (music?.top) {
+    const b = s.play.body;
+    if (b && (Math.abs(b.x - still.x) > MOVED || Math.abs((b.y ?? 0) - still.y) > MOVED)) still = { x: b.x, y: b.y ?? 0, since: now };
+    const woke = awake(s.play);
+    const stood = !!b && playing && !woke && now - still.since >= STILL;
+    const turn = stood ? !thin && now - turned >= AGAIN * bar : thin && (woke || now - turned >= bar);
+    if (turn) (thin = stood), (turned = now), stems.turns++, (music.off = thin ? now + bar : undefined);
+    music.top.fade(thin ? 0 : want.music * MUSIC, turn ? bar : fade);
+  }
+  // Order 120, the stingers: a bench first sat on in this visit, the cheese found, a bracteate found for the first time.
+  const i = s.play.sitting?.i ?? null;
+  let cue: StingKind | null = null;
+  if (i !== null && i !== sat && !benches.has(i)) (benches.add(i), (cue = "rest"));
+  sat = i;
+  const c = s.play.cheese?.at ?? null;
+  if (c !== null && cheese === null) cue = "secret";
+  cheese = c;
+  if ((state.gold ?? 0) > gold) cue = "gold";
+  gold = state.gold ?? 0;
+  const l = cue && music && want.music > 0 ? bus.layer(want.music * MUSIC) : null;
+  if (l && cue && music) {
+    const at = nextOf(music, bpm, now, 1);
+    for (const n of stingOf(cue, bpm)) l.play(n.parts, at + n.at);
+    stung.push({ layer: l, ends: at + STING });
+  }
+  stung = stung.filter((x) => now < x.ends || (x.layer.end(), false));
   // The boss's layer, over the piece, while the piece plays.
   const kind = s.def.fight;
-  const base = piece === "line1" ? "line1" : piece?.startsWith("line2") ? "line2" : null;
+  const base = piece?.startsWith("line1") ? "line1" : piece?.startsWith("line2") ? "line2" : null;
   if (fight && (!music || !kind || !base)) (end(fight.p), (fight = null));
   else if (music && kind && base) {
     if (!fight && awake(s.play) && want.music > 0) {

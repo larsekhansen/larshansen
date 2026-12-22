@@ -100,3 +100,43 @@ export const edge =
 export const tick =
   (vol: number): Sound =>
   (_hz, _secs, accent) => [["n", 9000, 5000, 0.03, accent ? vol * 1.6 : vol] as Part];
+
+// Order 120 (ADR 0100): line 1's moods by place, each told apart first by the voice that carries the tune and the one that fills under
+// it (`line1.ts`, `LINE1_MOODS`). The tune's voices sit in the melody's register (C5 to D6), the fills in the pluck's (C4 to C5):
+//   the fiddle   the city's tune (Slottet, Stortinget): a bowed string, quicker to speak than the map's bow, brighter
+//   the court    the city's continuo: a plucked string with a square's edge, a harpsichord's manner, in quarters
+//   the flute    the river's tune (Akerselva, Ekeberg): a sine with its octave and a breath at its start
+//   the stream   the river's fill: line 2's running figure (`run`), the chord in eighths through every section, as water runs
+//   the glass    the snow's tune (Holmenkollen, Nordmarka, Gamle Oslo): a struck sine with a high partial, a celesta's manner, ringing
+//   the still    the snow's fill: the pluck slower to die, in quarters
+//   the rim      the city's pulse: the frame drum's edge on two and four, a march's back beat, where the harbour has the tick
+
+/** The fiddle: a sawtooth through a lowpass at `cut`, bowed quickly, a short fall. */
+export const fiddle =
+  (vol: number, cut: number): Sound =>
+  (hz, secs) => [["h", "sawtooth", hz!, secs, vol, 0, Math.min(0.06, secs * 0.25), Math.min(0.22, secs * 0.5), cut]];
+
+/** The flute: a sine with a quiet octave over it, slow to speak, and a breath of noise as it starts. */
+export const flute =
+  (vol: number): Sound =>
+  (hz, secs) => [
+    ["h", "sine", hz!, secs, vol, 0, Math.min(0.07, secs * 0.35), Math.min(0.18, secs * 0.5), 0],
+    ["h", "sine", 2 * hz!, secs, vol * 0.18, 0, Math.min(0.09, secs * 0.4), Math.min(0.14, secs * 0.4), 0],
+    ["n", 3 * hz!, 2 * hz!, 0.05, vol * 0.3]
+  ];
+
+/** The glass: a struck sine ringing a little past its written length (at most 1.6 s), its fourth partial quick to die. */
+export const glass =
+  (vol: number): Sound =>
+  (hz, secs) => [
+    ["t", "sine", hz!, hz!, Math.min(1.6, Math.max(0.45, secs * 1.4)), vol],
+    ["t", "sine", 4 * hz!, 4 * hz!, 0.12, vol * 0.18]
+  ];
+
+/** The court's pluck: a triangle and a quieter square, struck and dying away over `decay`. */
+export const court =
+  (vol: number, decay: number): Sound =>
+  (hz) => [
+    ["t", "triangle", hz!, hz!, decay, vol],
+    ["t", "square", hz!, hz!, decay * 0.5, vol * 0.3]
+  ];

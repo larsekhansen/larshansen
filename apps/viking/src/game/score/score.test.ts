@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import type { Bus, Layer, Part, Sfx } from "@larshansen/pixelkit/sfx";
 import { ENCORE_STOP, LINE, LINE_2, loadLevel } from "../../levels/index";
 import { ITEMS, WORDS } from "../../listen";
-import { BEDS, bedLoop, type BedKind } from "./beds";
+import { BEDS, WEATHER_WORDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AHEAD, BED_UNDER, CHOICES, ENDED, FALL, MUSIC, MUSIC_KEY, TAKEN_UP, UNDER, choice, heard, hushed, loopOf, pieceOf, resumed, schedule, start, type Heard, type Scored, type Seen } from "./heard";
-import { LINE1 } from "./line1";
+import { AGAIN, AHEAD, BED_UNDER, CHOICES, ENDED, FALL, FLOOR, MUSIC, MUSIC_KEY, STILL, TAKEN_UP, UNDER, choice, heard, hushed, loopOf, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
+import { STING, STINGS, stingOf, type StingKind } from "./stings";
+import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, TUNE_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
 import { D_AEOLIAN, D_DORIAN, nameOf, namesOf, notesOf, soundsFor, type Loop, type Note, type Piece } from "./notes";
 import { CAP, COME, SOON, SOUNDS, hearPlaces, type PlaceKind, type Placing } from "./places";
@@ -19,6 +20,8 @@ import { MAP, MOTIF, REGISTERS, THEME, TRIADS, type Chord } from "./theme";
 // nothing scheduled.
 
 const PIECES: Piece[] = [MAP, LINE1];
+/** Line 1's piece in its four moods (order 120), as `heard.ts` plays them. */
+const LINE1_IDS = ["line1", "line1-city", "line1-snow", "line1-river"] as const;
 const pitched = (l: Loop) => l.notes.filter((n): n is Note & { midi: number } => n.midi !== null);
 const melodyOf = (p: Piece) => (p.id === "theme" ? ["melody", "whistle"] : ["melody"]);
 /** How long a note is heard within 30 dB of its peak: a struck tone's exponential fall reaches that at a share of its length. */
@@ -82,8 +85,9 @@ describe("the notes (order 79)", () => {
   });
 
   test("no two voices in one register at once: every note in its voice's register, sounding notes of two voices a minor third apart or more", () => {
-    for (const p of PIECES) {
-      const notes = pitched(notesOf(p));
+    // Order 120: line 1's piece in each of its moods, as each is played.
+    for (const p of [notesOf(MAP), ...LINE1_IDS.map(loopOf)]) {
+      const notes = pitched(p);
       for (const n of notes) {
         const [lo, hi] = REGISTERS[n.voice];
         expect({ piece: p.id, voice: n.voice, at: n.at, ok: n.midi >= lo && n.midi <= hi }).toEqual({ piece: p.id, voice: n.voice, at: n.at, ok: true });
@@ -148,6 +152,8 @@ describe("the beds (order 79, G47)", () => {
 
 interface FakeLayer extends Layer {
   moves: [number, number][];
+  /** Each move's length, seconds (order 120: none, the bus's own fade). */
+  secs: (number | undefined)[];
   notes: [readonly Part[], number][];
   floors: number;
   ended: boolean;
@@ -162,13 +168,14 @@ function fakeBus() {
       const l: FakeLayer = {
         start: level,
         moves: [],
+        secs: [],
         notes: [],
         floors: 0,
         ended: false,
         play: (parts, t) => void l.notes.push([parts, t]),
         floor: () => void l.floors++,
-        fade: (to) => {
-          if (to !== at) l.moves.push([at, to]);
+        fade: (to, secs) => {
+          if (to !== at) (l.moves.push([at, to]), l.secs.push(secs));
           at = to;
         },
         end: () => {
@@ -203,16 +210,17 @@ describe("the player (order 79, G13)", () => {
     bus.now = 2;
     heard(sfx, langkaia, playing);
     expect(made[0].ended).toBe(true);
-    // The level's music and its bed: each from nothing, the bed with its floors.
+    // The level's music, as its two stems (order 120: its floor, then its top), and its bed: each from nothing, the bed with its floors.
     expect(made.slice(1).map((l) => [l.start, l.moves, l.floors])).toEqual([
+      [0, [[0, MUSIC]], 0],
       [0, [[0, MUSIC]], 0],
       [0, [[0, 1]], 2]
     ]);
     // The card after a rune: the music under, the bed at half; Game over: the music out, the bed under; nothing ends.
     heard(sfx, langkaia, { ...playing, finished: true, card: "clear" });
-    expect([made[1].level, made[2].level]).toEqual([UNDER * MUSIC, BED_UNDER]);
+    expect([made[1].level, made[2].level, made[3].level]).toEqual([UNDER * MUSIC, UNDER * MUSIC, BED_UNDER]);
     heard(sfx, langkaia, { ...playing, finished: true, card: "over" });
-    expect([made[1].level, made[2].level, made[1].ended]).toEqual([0, BED_UNDER, false]);
+    expect([made[1].level, made[3].level, made[1].ended]).toEqual([0, BED_UNDER, false]);
     // A lost life: a dip under, and back.
     heard(sfx, langkaia, playing);
     expect(made[1].level).toBe(MUSIC);
@@ -224,7 +232,7 @@ describe("the player (order 79, G13)", () => {
     expect(made[1].level).toBe(MUSIC);
     // Going into the mound: both go down and end.
     heard(sfx, langkaia, { ...playing, mode: "away" });
-    expect([made[1].ended, made[2].ended]).toEqual([true, true]);
+    expect([made[1].ended, made[2].ended, made[3].ended]).toEqual([true, true, true]);
     // Never a layer that starts loud but the encore's tune (its intro is its entrance).
     expect(made.every((l) => l.start === 0)).toBe(true);
     expect(made.flatMap((l) => l.moves).every(([a, b]) => a !== b)).toBe(true);
@@ -242,11 +250,12 @@ describe("the player (order 79, G13)", () => {
   test("it schedules by the audio clock, each note once, ahead of it; time lost is skipped, never played late", () => {
     const { bus } = fakeBus();
     const p = start(bus, "line1", 1, 0)!;
-    const layer = p.layer as FakeLayer;
+    // Order 120: its floor on its layer, its top on another.
+    const layers = [p.layer, p.top!] as FakeLayer[];
     // Frames of a sixtieth for two loops and a bit: every note of the loop, twice, each at its time.
     for (let t = 0; t < 2 * p.loop.loop + 1; t += 1 / 60) schedule(p, t);
     const per = loopOf("line1").notes.length;
-    const due = layer.notes.filter(([, t]) => t < p.origin + 2 * p.loop.loop);
+    const due = layers.flatMap((l) => l.notes).filter(([, t]) => t < p.origin + 2 * p.loop.loop);
     expect(due.length).toBe(2 * per);
     // Never later than the clock when it was asked, never more than AHEAD before.
     const q = start(bus, "theme", 1, 0)!;
@@ -269,7 +278,10 @@ describe("the player (order 79, G13)", () => {
   test("the map plays the theme, line 1's levels line 1's piece, line 2's line 2's in its mood, the encore none of the score's (its own tune)", () => {
     expect(pieceOf({ id: "kart" }, true)).toBe("theme");
     expect(pieceOf({ id: "langkaia" }, false)).toBe("line1");
-    expect(pieceOf({ id: "nabolaget" }, false)).toBe("line1");
+    // Order 120: line 1's levels in their moods by place.
+    expect(pieceOf({ id: "slottet" }, false)).toBe("line1-city");
+    expect(pieceOf({ id: "nabolaget" }, false)).toBe("line1-snow");
+    expect(pieceOf({ id: "akerselva" }, false)).toBe("line1-river");
     expect(pieceOf({ id: "bygdoy" }, false)).toBe("line2");
     expect(pieceOf({ id: "korketrekkeren" }, false)).toBe("line2-run");
     expect(pieceOf({ id: "gamlebyen" }, false)).toBe("line2-night");
@@ -293,6 +305,17 @@ describe("the listening page (order 79)", () => {
     }
     for (const i of ITEMS) expect(i.words.nb.length * i.words.en.length).toBeGreaterThan(0);
     expect(Object.keys(WORDS.nb).sort()).toEqual(Object.keys(WORDS.en).sort());
+    // Order 120: line 1's moods and the stingers.
+    for (const id of ["line1-city", "line1-snow", "line1-river", "sting-rest", "sting-secret", "sting-gold"]) expect(ids).toContain(id);
+  });
+
+  test("a bed at another hour is named by its own words: no line says one hour and then another (order 120, #424)", () => {
+    const hours = (w: string, lang: "nb" | "en") => Object.entries(WEATHER_WORDS[lang]).filter(([k, v]) => k !== "snow" && k !== "rain" && w.includes(v)).length;
+    for (const i of ITEMS.filter((i) => i.id.startsWith("bed-")))
+      for (const lang of ["nb", "en"] as const) expect({ id: i.id, lang, hours: hours(i.words[lang], lang) <= 1 }).toEqual({ id: i.id, lang, hours: true });
+    const day = ITEMS.find((i) => i.id === "bed-forest@day")!;
+    expect(day.words.en).toBe("The forest by day (Nordmarka)");
+    expect(day.words.nb).toBe("Skogen om dagen (Nordmarka)");
   });
 });
 
@@ -364,7 +387,8 @@ describe("line 2's piece (order 80)", () => {
 });
 
 describe("the bosses' layers (order 80, G12)", () => {
-  const HARMONY = new Set(["bass", "drone", "open", "pluck", "low", "harp", "run"]);
+  // Order 120: line 1's moods' fills too (the court, the stream, the still).
+  const HARMONY = new Set(["bass", "drone", "open", "pluck", "low", "harp", "run", "court", "stream", "still"]);
   const FIGHT_OF: Record<string, FightKind> = { nordmarka: "troll", nabolaget: "plough", gamlebyen: "serpent" };
   const BASE: Record<FightKind, "line1" | "line2"> = { troll: "line1", plough: "line1", serpent: "line2" };
 
@@ -381,7 +405,8 @@ describe("the bosses' layers (order 80, G12)", () => {
       const f = fightOf(piece, kind);
       expect([f.bpm, f.bars.length, f.mode]).toEqual([piece.bpm, piece.bars.length, piece.mode]);
       const layer = loopOf(`${BASE[kind]}+${kind}` as Scored);
-      const under = pitchedOf(loopOf(BASE[kind] === "line1" ? "line1" : "line2-night")).filter((n) => HARMONY.has(n.voice));
+      // Order 120: over the mood its levels play (the troll's and the plough's, the snow's).
+      const under = pitchedOf(loopOf(BASE[kind] === "line1" ? "line1-snow" : "line2-night")).filter((n) => HARMONY.has(n.voice));
       const all = pitchedOf(notesOf(piece)).filter((n) => HARMONY.has(n.voice));
       const bar = 4 * (60 / piece.bpm);
       const bad: string[] = [];
@@ -426,14 +451,14 @@ describe("the bosses' layers (order 80, G12)", () => {
       const { s, wake } = fightLevel(kind);
       bus.now = 1;
       heard(sfx, s, playing);
-      expect(made.length).toBe(1);
+      expect(made.length).toBe(2);
       bus.now = 9.37;
       heard(sfx, s, playing);
-      expect(made.length).toBe(1);
+      expect(made.length).toBe(2);
       wake();
       heard(sfx, s, playing);
-      expect(made.length).toBe(2);
-      const layer = made[1];
+      expect(made.length).toBe(3);
+      const layer = made[2];
       const piece = loopOf(pieceOf(s.def, false)!);
       const bpm = piece.id.startsWith("line1") ? 100 : 96;
       const bar = 4 * (60 / bpm);
@@ -456,12 +481,12 @@ describe("the bosses' layers (order 80, G12)", () => {
         for (let t = 1; t < 9.37; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
         wake();
         for (let t = 9.37; t < blow; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
-        const [music, layer] = made;
+        const [music, top, layer] = made;
         bus.now = blow;
         beat();
         heard(sfx, s, playing);
         expect(layer.ended).toBe(true);
-        const own = made[2];
+        const own = made[3];
         const fall = own.notes.filter(([p]) => p === FIGHTS[kind].fall);
         expect(fall.length).toBe(1);
         const beatAt = fall[0][1];
@@ -478,7 +503,7 @@ describe("the bosses' layers (order 80, G12)", () => {
         expect(own.ended).toBe(true);
         expect(layer.notes.every(([, t]) => t < blow + AHEAD + 1e-9)).toBe(true);
         expect(music.ended).toBe(false);
-        expect(music.notes.some(([, t]) => t > beatAt + FALL)).toBe(true);
+        expect([...music.notes, ...top.notes].some(([, t]) => t > beatAt + FALL)).toBe(true);
       }
     }
   });
@@ -491,16 +516,16 @@ describe("the bosses' layers (order 80, G12)", () => {
     wake();
     bus.now = 2;
     heard(sfx, s, playing);
-    expect(made.length).toBe(2);
+    expect(made.length).toBe(3);
     sleep();
     bus.now = 5;
     heard(sfx, s, playing);
-    expect(made[1].ended).toBe(true);
+    expect(made[2].ended).toBe(true);
     wake();
     bus.now = 8;
     heard(sfx, s, playing);
-    expect(made.length).toBe(3);
-    expect(made[2].start).toBe(0);
+    expect(made.length).toBe(4);
+    expect(made[3].start).toBe(0);
   });
 });
 
@@ -516,7 +541,7 @@ describe("a boss met (order 83, ADR 0065)", () => {
       if (kind === "plough") (s.play as { boss?: unknown }).boss = { rules: { awake: () => rules.awake, beaten: () => false }, state: null };
       bus.now = 1;
       heard(sfx, s, playing);
-      const [music, bed] = made;
+      const [music, , bed] = made;
       expect([music.level, bed.level]).toEqual([MUSIC, 1]);
       // It wakes; the page holds a second and asks for the quiet each step of it.
       if (kind === "troll") phase.phase = "walk";
@@ -525,12 +550,12 @@ describe("a boss met (order 83, ADR 0065)", () => {
       let t = 1.02;
       for (; t < 2; t += 1 / 60) ((bus.now = t), hushed(0.2), heard(sfx, s, playing));
       expect([music.level, bed.level]).toEqual([0, 0]);
-      expect(made.length).toBe(2);
+      expect(made.length).toBe(3);
       // Over: back up as ever; the layer comes in on a bar after it, never during the quiet.
       for (; t < 8; t += 1 / 60) ((bus.now = t), heard(sfx, s, playing));
       expect([music.level, bed.level, music.ended]).toEqual([MUSIC, 1, false]);
-      expect(made.length).toBe(3);
-      expect(Math.min(...made[2].notes.map(([, at]) => at))).toBeGreaterThan(2);
+      expect(made.length).toBe(4);
+      expect(Math.min(...made[3].notes.map(([, at]) => at))).toBeGreaterThan(2);
     }
   });
 });
@@ -562,27 +587,27 @@ describe("the ending (order 80)", () => {
       const sfx = sfxOf(bus);
       const lvl = level("ekeberg", "street");
       heard(sfx, lvl, playing);
-      expect(made.length).toBe(2);
+      expect(made.length).toBe(3);
       // A card that says nothing of a line: no ending.
       bus.now = 3;
       heard(sfx, lvl, { ...playing, finished: true, card: "clear", ending: 0 });
-      expect(made.length).toBe(2);
+      expect(made.length).toBe(3);
       // The tenth rune's card: the ending, once; the level's music out under it.
       const ring = { ...playing, finished: true, card: "clear", ending: 1 };
       heard(sfx, lvl, ring);
-      expect(made.length).toBe(3);
-      const end = made[2];
+      expect(made.length).toBe(4);
+      const end = made[3];
       expect(store.get(ENDED)).toBe("1");
       expect(made[0].level).toBe(0);
       heard(sfx, lvl, ring);
-      expect(made.length).toBe(3);
+      expect(made.length).toBe(4);
       // On to the map: it goes on; the theme waits until it is over, then comes up.
       const map = level("kart");
       const loop = loopOf("ending").loop;
       for (let t = 3; t < 3 + loop + 1; t += 1 / 30) ((bus.now = t), heard(sfx, t < 9 ? lvl : map, t < 9 ? ring : playing));
       expect(end.notes.length).toBe(loopOf("ending").notes.length);
       expect(end.ended).toBe(true);
-      const theme = made.find((l, i) => i > 2 && l.notes.length > 0)!;
+      const theme = made.find((l, i) => i > 3 && l.notes.length > 0)!;
       expect(Math.min(...theme.notes.map(([, t]) => t))).toBeGreaterThan(3 + loop);
       // Another visit, the same card: nothing.
       const { bus: bus2, made: made2 } = fakeBus();
@@ -627,7 +652,8 @@ describe("the fixes (order 80)", () => {
     for (let t = 21; t < 60; t += 1 / 60) ((bus.now = t), heard(sfx, lvl, { ...playing, mode: "away" }));
     bus.now = 60;
     heard(sfx, lvl, playing);
-    const back = made.slice(2).find((l) => l.notes.length)!;
+    // Order 120: as its two stems, the floor and the top, after the bed it left.
+    const back = { notes: made.slice(3, 5).flatMap((l) => l.notes) };
     const loop = loopOf("line1");
     // Its first notes are the ones after where it was, not the loop's first.
     const first = Math.min(...back.notes.map(([, t]) => t));
@@ -829,7 +855,7 @@ describe("the sound as a choice of three (order 93, G73)", () => {
       button.onclick!();
       expect([button.textContent, kept.get(MUSIC_KEY), mute.clicks, sfx.muted]).toEqual([CHOICES.nb[0], "1", 2, false]);
       expect(heard(sfx, lvl, playing).muted).toBe(false);
-      expect(made.length).toBe(3);
+      expect(made.length).toBe(4);
       // The bar's switch pressed by itself (or M): the card names it when it comes.
       mute.click();
       expect(named()).toBe(CHOICES.nb[2]);
@@ -851,5 +877,167 @@ describe("the sound as a choice of three (order 93, G73)", () => {
       g.localStorage = was.storage;
       g.location = was.location;
     }
+  });
+});
+
+// --- Order 120 (ADR 0100) ------------------------------------------------------------------------------------------------------
+
+describe("line 1 by place (order 120, A1.3)", () => {
+  const MOODS1 = Object.keys(LINE1_MOODS) as Line1Mood[];
+  const idOf = (m: Line1Mood) => (m === "harbour" ? "line1" : `line1-${m}`) as Scored;
+  const names = (ms: number[]) => ms.map(nameOf).join(" ");
+
+  test("each mood plays its own voices, in D Dorian, 76.8 s on the bar line with nothing across its seam, its tune opening with the motif and bringing it back in A'", () => {
+    const motif = namesOf(MOTIF).join(" ");
+    for (const m of MOODS1) {
+      const l = loopOf(idOf(m));
+      expect({ m, voices: [...new Set(l.notes.map((n) => n.voice))].sort() }).toEqual({ m, voices: [...LINE1_MOODS[m]].sort() });
+      for (const n of pitchedOf(l)) {
+        const ok = n.leaning ? pc(n.midi) === D_DORIAN.lean : D_DORIAN.steps.includes(pc(n.midi));
+        expect({ m, voice: n.voice, at: n.at, ok }).toEqual({ m, voice: n.voice, at: n.at, ok: true });
+      }
+      expect(l.loop).toBeCloseTo(32 * 4 * (60 / 100), 9);
+      expect(l.notes[0].at).toBe(0);
+      expect(l.notes.filter((n) => n.at + soundsFor(n.parts) > l.loop)).toEqual([]);
+      const tune = names(pitchedOf(l).filter((n) => n.voice === TUNE_OF[m]).map((n) => n.midi));
+      expect(tune.startsWith(motif)).toBe(true);
+      expect(tune.indexOf(motif, 1)).toBeGreaterThan(0);
+    }
+  });
+
+  test("each mood differs from every other by two voices or more; the snow leaves the bass and the beat to the troll's and the plough's layers", () => {
+    for (const a of MOODS1)
+      for (const b of MOODS1) if (a !== b) expect({ a, b, apart: LINE1_MOODS[a].filter((v) => !LINE1_MOODS[b].includes(v)).length >= 2 }).toEqual({ a, b, apart: true });
+    for (const v of ["bass", "tick", "rim"]) expect(LINE1_MOODS.snow).not.toContain(v);
+    // Every mood keeps the drone, the piece's chords and its bar lines, which the layers are written on.
+    for (const m of MOODS1) expect(LINE1_MOODS[m]).toContain("drone");
+  });
+
+  test("the moods are read from the places, every level of line 1 in one, and no four levels in a row on one mood", () => {
+    const line1 = LINE.slice(0, 10).map((s) => s.id);
+    for (const id of Object.keys(LINE1_MOOD_OF)) expect(line1).toContain(id);
+    const moods = line1.map((id) => LINE1_MOOD_OF[id] ?? "harbour");
+    expect(moods).toEqual(["harbour", "harbour", "harbour", "city", "snow", "river", "snow", "city", "river", "snow"]);
+    let run = 1;
+    let most = 1;
+    for (let i = 1; i < moods.length; i++) most = Math.max(most, (run = moods[i] === moods[i - 1] ? run + 1 : 1));
+    expect(most).toBeLessThanOrEqual(3);
+    for (const id of line1) expect(pieceOf({ id }, false) as string).toBe(idOf(LINE1_MOOD_OF[id] ?? "harbour"));
+  });
+});
+
+describe("stems that thin and swell (order 120, A1.4-1)", () => {
+  const body = { x: 100, y: 200 };
+  const walk = (): Heard => ({ def: { id: "langkaia", bed: "harbour" }, play: { lives: 3, body }, map: false });
+
+  test("a level's piece plays as two stems, its floor (the drone and the pulse) and its top; the map's theme, the ending and the layers as one", () => {
+    const { bus } = fakeBus();
+    for (const id of ["line1", "line1-city", "line1-snow", "line1-river", "line2", "line2-run", "line2-night"] as const) {
+      const p = start(bus, id, 1, 0)!;
+      expect(p.top).toBeDefined();
+      for (let t = 0; t < p.loop.loop; t += 1 / 10) schedule(p, t);
+      const first = (l: Layer | undefined) => (l as FakeLayer).notes.filter(([, at]) => at < p.origin + p.loop.loop).length;
+      const floor = first(p.layer);
+      const top = first(p.top);
+      expect([floor, top].every((n) => n > 0)).toBe(true);
+      expect(floor + top).toBe(p.loop.notes.length);
+      expect(p.loop.notes.filter((n) => FLOOR.has(n.voice)).length).toBe(floor);
+    }
+    for (const id of ["theme", "ending", "line1+troll", "harbour"] as const) expect(stemmed(id)).toBe(false);
+  });
+
+  test("standing still the top goes down over a bar and comes back over a bar as he moves on; never down again within AGAIN bars; up at once as a boss wakes", () => {
+    const { bus, made } = fakeBus();
+    const sfx = sfxOf(bus);
+    const s = walk();
+    const bar = 4 * (60 / 100);
+    let t = 1;
+    const run = (to: number, move = false) => {
+      for (; t < to; t += 1 / 60) ((bus.now = t), move && (body.x += 1), heard(sfx, s, playing));
+    };
+    run(1 + STILL - 0.1);
+    const top = made[1];
+    expect(top.level).toBe(MUSIC);
+    run(1 + STILL + 0.1);
+    expect([top.level, top.secs.at(-1)]).toEqual([0, bar]);
+    // While it is down its notes stop once its fade is over; the floor plays on.
+    const n = top.notes.length;
+    run(20);
+    expect(top.notes.length - n).toBeLessThan(15);
+    // He moves on at 20 s: back over a bar.
+    const back = t;
+    run(22, true);
+    expect([top.level, top.secs.at(-1)]).toEqual([MUSIC, bar]);
+    // Still again at once: it stays up for AGAIN bars after it came back.
+    run(back + AGAIN * bar - 0.5);
+    expect(top.level).toBe(MUSIC);
+    run(back + AGAIN * bar + 0.5);
+    expect(top.level).toBe(0);
+    // A minute of stopping and going in turns: a few turns, no more.
+    const from = stems.turns;
+    for (let k = 0; k < 12; k++) (run(t + 5), run(t + 1, true));
+    expect(stems.turns - from).toBeLessThanOrEqual(6);
+    // A boss waking brings it back at once, however short a time since it went.
+    const { bus: b2, made: m2 } = fakeBus();
+    const boss = { phase: "asleep" };
+    const s2: Heard = { def: { id: "nordmarka", bed: "forest", fight: "troll" }, play: { lives: 3, body: { x: 0, y: 0 }, troll: boss }, map: false };
+    for (t = 1; t < 7; t += 1 / 60) ((b2.now = t), heard(sfxOf(b2), s2, playing));
+    expect(m2[1].level).toBe(0);
+    boss.phase = "walk";
+    (b2.now = t), heard(sfxOf(b2), s2, playing);
+    expect(m2[1].level).toBe(MUSIC);
+  });
+});
+
+describe("stingers (order 120, A1.4-2)", () => {
+  test("three, each made of the theme's notes, in both lines' keys, a bar at most", () => {
+    expect(Object.keys(STINGS).sort()).toEqual(["gold", "rest", "secret"]);
+    for (const k of Object.keys(STINGS) as StingKind[]) {
+      const notes = stingOf(k, 96);
+      const ps = pitchedOf({ id: k, loop: 0, notes });
+      for (const n of ps) expect({ k, pc: pc(n.midi), ok: D_DORIAN.steps.includes(pc(n.midi)) && D_AEOLIAN.steps.includes(pc(n.midi)) }).toEqual({ k, pc: pc(n.midi), ok: true });
+      expect(Math.max(...notes.map((n) => n.at + soundsFor(n.parts)))).toBeLessThanOrEqual(STING);
+      expect(notes[0].at).toBe(0);
+      expect(STINGS[k].words.nb.length * STINGS[k].words.en.length).toBeGreaterThan(0);
+    }
+    // The motif's pieces: its close (F E D) for a bench, its first bar (D A G A) for the cheese, the theme's proud bar for the bracteate.
+    const tune = (k: StingKind) => pitchedOf({ id: k, loop: 0, notes: stingOf(k, 100) }).filter((n) => n.voice !== "low").map((n) => nameOf(n.midi)).join(" ");
+    expect(tune("rest")).toBe(namesOf(MOTIF).slice(-3).join(" "));
+    expect(tune("secret")).toBe(namesOf(MOTIF).slice(0, 4).join(" "));
+    expect(tune("gold")).toBe(namesOf(THEME.slice(4, 5)).join(" "));
+  });
+
+  test("a bench first sat on in a visit, the cheese and a bracteate found for the first time each play one on the piece's next beat; nothing for a bench sat on again", () => {
+    const { bus, made } = fakeBus();
+    const sfx = sfxOf(bus);
+    const play: Heard["play"] = { lives: 3, body: { x: 0, y: 0 }, sitting: null, cheese: { at: null } };
+    const s: Heard = { def: { id: "langkaia", bed: "harbour" }, play, map: false };
+    const seen: Seen = { ...playing, gold: 0 };
+    let t = 1;
+    const run = (to: number) => {
+      for (; t < to; t += 1 / 60) ((bus.now = t), heard(sfx, s, seen));
+    };
+    run(2);
+    const count = made.length;
+    const beat = 60 / 100;
+    const origin = 1 + 0.05;
+    play.sitting = { i: 0 };
+    run(3);
+    expect(made.length).toBe(count + 1);
+    const first = Math.min(...made[count].notes.map(([, at]) => at));
+    expect(Math.abs(Math.round((first - origin) / beat) - (first - origin) / beat)).toBeLessThan(1e-6);
+    expect(first - 2).toBeLessThanOrEqual(beat + 0.06);
+    // Up and down again on the same bench: nothing. Another bench: its own.
+    (play.sitting = null), run(4), (play.sitting = { i: 0 }), run(5);
+    expect(made.length).toBe(count + 1);
+    (play.sitting = { i: 1 }), run(6);
+    expect(made.length).toBe(count + 2);
+    (play.cheese = { at: 300 }), run(7);
+    expect(made.length).toBe(count + 3);
+    (seen.gold = 1), run(8);
+    expect(made.length).toBe(count + 4);
+    // Each ends once it has sounded.
+    run(8 + STING + 1);
+    expect(made.slice(count).every((l) => l.ended)).toBe(true);
   });
 });

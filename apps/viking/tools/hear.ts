@@ -60,6 +60,10 @@ const synth = (seed = 1, opts: SynthOpts = PAGE) => kitSynth(seed, opts);
 /** A taken source's fade (the kit's `STEAL`, order 93; a kit before it took none). */
 const STEAL = (KIT as { STEAL?: number }).STEAL ?? 0.01;
 const TUNE = await import(`${HERE}/../src/game/tune.ts`);
+const { STINGS, stingOf } = (await import(`${HERE}/../src/game/score/stings.ts`)) as typeof import("../src/game/score/stings");
+type StingKind = import("../src/game/score/stings").StingKind;
+/** The score's count of its top stem's turns (order 120). */
+const { stems: STEMS } = (await import(`${HERE}/../src/game/score/heard.ts`)) as { stems: { turns: number } };
 
 /** Every name of the kit's `SfxName`, read from its source, so a new one is in the table without being added here. */
 export const SFX_NAMES: string[] = [...readFileSync(`${KIT}/sfx.ts`, "utf8").match(/export type SfxName =([^;]*);/)![1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
@@ -547,13 +551,19 @@ export interface Under {
 const SCORE_BACK = 12;
 
 /** The highest sample of a record's window, its noise from `seed`; `plant` makes the master eight times louder (a planted fault). */
-export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null): Promise<number> {
+export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null, sting: StingKind | null = null): Promise<number> {
   // With the score under it, the window is moved to where the score's moment falls (its calls `shift` steps later).
   const shift = under ? Math.max(0, Math.round((under.at - under.inWindow) * 60)) : 0;
   const s = await synth(seed);
   const first = shift / 60;
   const last = (Math.max(...calls.map((c) => c.n)) + shift) / 60;
   if (under) scoreInto(s, under.ids, Math.max(0, first - SCORE_BACK), last + 0.1, seed);
+  // Order 120: a stinger on the music's bus, its first notes on the window's loudest moment (its last call).
+  if (sting) {
+    s.ctx.currentTime = Math.max(0, last - 0.3);
+    const l = s.sfx.bus?.layer(1);
+    for (const n of stingOf(sting, 100)) l?.play(n.parts, last - 0.3 + n.at);
+  }
   const { ctx } = await replay({ calls: calls.map((c) => ({ ...c, n: c.n + shift })) }, seed, 0, Infinity, s);
   if (plant) master(ctx)!.gain.base *= 8;
   const x = render(ctx, first, (under ? last + 1.3 : endOf(ctx)) + 0.02);
@@ -679,6 +689,17 @@ export async function check(file: WorstFile, plant = false, seeds = [1, 2, 3, 4]
     for (const s of seeds) p = Math.max(p, await windowPeak(l.window, s, plant, under));
     out.push({ name: under ? `${l.level}, over ${ids.join(" and ")}` : l.level, peak: p });
   }
+  // Order 120: each stinger laid over the loudest of the levels' moments, its music and bed under it.
+  const top = file.levels.map((l, i) => ({ l, peak: out[i].peak })).sort((a, b) => b.peak - a.peak)[0]?.l;
+  if (top && file.score)
+    for (const k of Object.keys(STINGS) as StingKind[]) {
+      const ids = await scoreOf(top.level);
+      const at = file.score[ids.join("+")];
+      const under = at !== undefined ? { ids, at, inWindow: top.inWindow ?? BACK / 60 } : null;
+      let q = 0;
+      for (const sd of seeds) q = Math.max(q, await windowPeak(top.window, sd, plant, under, k));
+      out.push({ name: `the ${k} stinger over ${top.level}'s loudest moment, over ${ids.join(" and ")}`, peak: q });
+    }
   let p = 0;
   const bed = file.score ? await scoreOf("encore") : [];
   for (const s of seeds) p = Math.max(p, (await tuneWithEffects(file.encore.group, s, file.encore.bar, plant, bed)).peak);
@@ -1125,11 +1146,15 @@ export async function scoreFiles(dir: string, align: boolean) {
   type Item = { name: string; ids: Scored[]; secs: number; play?: (s: Synth) => void };
   // Order 80: line 2's piece in its moods; each boss's layer over its piece and bed, in at 4 s and beaten at 40 (its fall, then the
   // piece alone); the ending once; each place's call in turn, as near as can be, four seconds apart.
-  const FIGHT_AT = { troll: ["line1", "forest"], plough: ["line1", "snow"], serpent: ["line2-night", "street"] } as const;
+  const FIGHT_AT = { troll: ["line1-snow", "forest"], plough: ["line1-snow", "snow"], serpent: ["line2-night", "street"] } as const;
   const kinds = Object.keys(SOUNDS) as (keyof typeof SOUNDS)[];
   const items: Item[] = [
     { name: "theme", ids: ["theme"], secs: 2 * loopOf("theme").loop },
     { name: "line1", ids: ["line1"], secs: 2 * loopOf("line1").loop },
+    // Order 120: line 1's other moods by place.
+    { name: "line1-city", ids: ["line1-city"], secs: 2 * loopOf("line1").loop },
+    { name: "line1-snow", ids: ["line1-snow"], secs: 2 * loopOf("line1").loop },
+    { name: "line1-river", ids: ["line1-river"], secs: 2 * loopOf("line1").loop },
     { name: "line2", ids: ["line2"], secs: 2 * loopOf("line2").loop },
     { name: "line2-run", ids: ["line2-run"], secs: 2 * loopOf("line2").loop },
     { name: "line2-night", ids: ["line2-night"], secs: 2 * loopOf("line2").loop },
@@ -1219,7 +1244,7 @@ export async function scoreFiles(dir: string, align: boolean) {
     const ids = await scoreOf(l);
     const key = ids.join("+");
     if (!ids.length || key in score) continue;
-    const secs = ids.includes("line1") ? loopOf("line1").loop : ids.some((i) => i.startsWith("line2")) ? loopOf("line2").loop : 60;
+    const secs = ids.some((i) => i.startsWith("line1")) ? loopOf("line1").loop : ids.some((i) => i.startsWith("line2")) ? loopOf("line2").loop : 60;
     const s = await synth(1);
     scoreInto(s, ids, 0, secs, 1);
     const x = unlimited(s.ctx, 0, secs);
@@ -1276,7 +1301,7 @@ if (import.meta.main) {
     const secs = Number(kv.secs ?? 60);
     const withScore = kv.score !== "0";
     for (const id of levels) {
-      const rows: { name: string; lufs: number; mom: number; peak: number; tp: number; from: number; secs: number; most: number; heardMost: number; duck: ReturnType<typeof duckOf>; deep: ReturnType<typeof duckOf>; spk: number; lim: { most: number; over1: number; over3: number }; swing: number; dry: number }[] = [];
+      const rows: { turns: number; name: string; lufs: number; mom: number; peak: number; tp: number; from: number; secs: number; most: number; heardMost: number; duck: ReturnType<typeof duckOf>; deep: ReturnType<typeof duckOf>; spk: number; lim: { most: number; over1: number; over3: number }; swing: number; dry: number }[] = [];
       // The line map has no runs: its theme alone (his steps and a station's sounds are seldom there).
       const logs: { f: string; log: Log }[] =
         id === "kart"
@@ -1293,11 +1318,14 @@ if (import.meta.main) {
         const from = kv.at === "fight" ? Math.max(0, woke! - 6) : 0;
         const end = Math.min(from + secs, log.steps / 60);
         const s = await synth(log.seed);
+        // Order 120: how often the piece's top turned (down or back) in the run's minute.
+        const t0 = STEMS.turns;
         if (withScore && log.track) await playedWith(s, id, log, from, end);
         else {
           if (withScore) scoreInto(s, await scoreOf(id), 0, end, log.seed);
           await replay(log, log.seed, from, end, s);
         }
+        const turns = STEMS.turns - t0;
         const { ctx } = s;
         const x = render(ctx, from, end);
         const l = loudness(x);
@@ -1326,7 +1354,7 @@ if (import.meta.main) {
           sw = swing(Float32Array.from(heard));
           dry = swing(Float32Array.from(raw));
         }
-        rows.push({ name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), from, secs: end - from, most: voicesAtOnce(ctx, from, end).most, heardMost: voicesAtOnce(ctx, from, end, STEAL + 0.0005).most, duck: duckOf(ctx, from, end), deep: duckOf(ctx, from, end, 10 ** (-3 / 20)), spk: speakerLoudness(x), lim, swing: sw, dry });
+        rows.push({ turns, name: f.replace(".json", ""), lufs: l.integrated, mom: l.momentary, peak, tp: truePeak(x), from, secs: end - from, most: voicesAtOnce(ctx, from, end).most, heardMost: voicesAtOnce(ctx, from, end, STEAL + 0.0005).most, duck: duckOf(ctx, from, end), deep: duckOf(ctx, from, end, 10 ** (-3 / 20)), spk: speakerLoudness(x), lim, swing: sw, dry });
       }
       const sorted = [...rows].sort((a, b) => a.lufs - b.lufs);
       const med = sorted[Math.floor(sorted.length / 2)];
@@ -1356,6 +1384,8 @@ if (import.meta.main) {
         // Order 93: not counting a source in its last 10 ms (a taken one's fade beside the one that took it; half a millisecond more
         // for the frames' rounding of its end and the new one's start).
         mostHeard: Math.max(...rows.map((r) => r.heardMost)),
+        // Order 120: the top's turns a minute, the median run's and the most.
+        turns: { perMin: mid(rows.map((r) => (r.turns * 60) / r.secs)), mostPerMin: Math.max(...rows.map((r) => (r.turns * 60) / r.secs)) },
         limiter: { most: Math.max(...lims.map((m) => m.most)), over1: mid(lims.map((m) => m.over1)), over1Most: Math.max(...lims.map((m) => m.over1)), over3Most: Math.max(...lims.map((m) => m.over3)) },
         swing: { heard: mid(rows.map((r) => r.swing)), heardMost: Math.max(...rows.map((r) => r.swing)), written: mid(rows.map((r) => r.dry)), addedMost: Math.max(...rows.map((r) => r.swing - r.dry)) },
         duck3: (() => {
@@ -1363,6 +1393,7 @@ if (import.meta.main) {
           return d.length ? { down: mid(d.map((v) => v.down)), perMin: mid(d.map((v, i) => (v.dips * 60) / rows[i].secs)), mostPerMin: Math.max(...d.map((v, i) => (v.dips * 60) / rows[i].secs)), train: Math.max(...d.map((v) => v.train)) } : null;
         })()
       };
+      console.log(`  the top of the piece turned ${sum.turns.perMin.toFixed(1)} times a minute (median run), at most ${sum.turns.mostPerMin.toFixed(1)}`);
       console.log(`  as a phone plays it ${sum.phone.toFixed(1)} LUFS, of which its speaker plays (over 250 Hz) ${sum.speaker.toFixed(1)}; the limiter: at most ${sum.limiter.most.toFixed(1)} dB taken, 1 dB or more ${(100 * sum.limiter.over1).toFixed(2)} % of the time (median; at most ${(100 * sum.limiter.over1Most).toFixed(2)}), 3 dB or more at most ${(100 * sum.limiter.over3Most).toFixed(2)} %; the music's swing (3 s loudness, P95 less P10) as heard ${sum.swing.heard.toFixed(1)} LU (median; at most ${sum.swing.heardMost.toFixed(1)}), as written ${sum.swing.written.toFixed(1)} (the effects add at most ${sum.swing.addedMost.toFixed(1)})`);
       if (kv.json) {
         const { appendFileSync } = await import("node:fs");
