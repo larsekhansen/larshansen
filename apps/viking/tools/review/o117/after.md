@@ -73,7 +73,8 @@ From `~/.cache/claude-scratch-larshansen/o117/bin/measures117b.sh` on the final 
   300 of 380 frames identical, 80 changed: Korketrekkeren 20 (the packed crusts), Gamle Oslo 17 (the boards, Kampen kirke), Akerselva
   12 (Sagene kirke), Bygdøy 9 (the second gap, the Opera, the penguin), Gamlebyen 9, Akershus 7, Vigelandsparken 3, Rådhuset 2 and
   Østensjøvannet 1 (the moon lifted where the ridge hid it; at Akershus behind the level's title card at first, its halo round it).
-  The first chain's walk: 103 changed, Østensjøvannet's 6 and Nordmarka's 10 among them, where it drew a second moon.
+  The first chain's walk: 103 changed, among them Østensjøvannet's 6 (a second moon over the kit's) and Nordmarka's 10 (a moon
+  lifted where the forest, not the ridge, hid the kit's; under the rule now there is none there, as on origin/main).
 - **After pictures**: 111 of item 0's places and throws from the final build, and 21 at desktop size in Norsk (`shots/after-*`).
 
 ## Every level's ground under the lane, upright
@@ -89,6 +90,8 @@ not a ground's material; the rest carry their material down (order 104).
 - Upright, the kit's aurora band (high across the sky at desktop size) also stays behind the lifted far view; the curtains (order 82)
   are there low over the ridge. Not lifted: it waves every frame, and drawn upright it would cost about 300 rectangles a frame.
 - Sagene kirke upright at x 1,500 to 2,080 (above).
+- Nordmarka's night upright still has no moon: there the forest's far layer hides the kit's, not the ridge, and the rule reads only
+  the ridge (so that it can never draw two).
 
 ## Undo
 
