@@ -8,18 +8,18 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 |---|---|---|---|---|---|---|
 | 1 | A1 Music & score | 3 | 5 | 3 | low | 6 |
 | 2 | Q3 Playtesting & iteration (meta) | 2 | 4 | 1.5 | high | 5 |
-| 3 | A3 Mix & audio implementation | 3 | 4 | 3 | medium | 3 |
-| 4 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
-| 5 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 6 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 7 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 8 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 9 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 10 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 11 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 12 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 13 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 14 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 3 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
+| 4 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
+| 5 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
+| 6 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
+| 7 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 8 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 9 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 10 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 11 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 12 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 13 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 14 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
 | 15 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
 | 16 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
 | 17 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
@@ -562,6 +562,8 @@ Red team: uphold (1 to 1). One adaptive piece at the encore; none in sixteen lev
 
 ## A2 Sound effects, ambience & voice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held after order 119 (the lead, 22 December 2026): 3.5.** Since order 119 (ADR 0099, #218): every bed changes with the hour and the weather, as data per kind (at night quieter, darker and sparser, its day birds gone, an owl in the park; dusk and a light summer night between; small birds in the forest by day; the river's water all night; muffled in snow; a far rain's hiss in Rådhuset's day), follows the real sky and the T key over four seconds with no cut, and every variant is on the listening page; eight levels now play their own hour by default. The stone, the arrival, the boss's hit and the glug have about 30 % of their energy over 250 Hz (from 8.5 to 16.1 %), as the door, the gate and the thud since order 116 (#415 item 2). A2.4 is no longer a bed by kind alone. Held: nobody has heard any of it (the waits-for-lars issue).
+
 **Moved after order 107 (the lead, 20 December 2026): 3 to 3.5.** Since order 107 (ADR 0089): the hero has a voice, built of the synth's sines at the harmonics of a low fundamental (a closed vowel, its formants near 500 and 1,000 Hz, nothing under 250 Hz): a breath of effort on a held high jump or a dash (at most once in five seconds), a grunt when hurt, a lower grunt landing from a great height, a sigh under a lost life's notes; 11 takes, played in turn and varied. Talk blips for six speakers, sounding in play for Loki's five spoken lines (the others have no line in their own voice yet). The interface clicks when a button is pressed and the pause comes or goes, and ticks when keys or the gamepad move between a card's buttons. All on the listening page. The mix held: every level's minute of play within 0.1 LU of before, true peak at most -1.2, the 28 margins identical, `--check` passing. With order 78's variation and order 79's beds, three of the 3-anchor's five "but" clauses are gone (identical repeats, no beds, no voice: G48, G47, G50); the touch pad stays silent by choice (the jump and dash it makes sound already). Not 4: nobody has heard a sound on any device (G49), and blips sound for one speaker only.
 
 **Moved after order 79 (the lead, 11 December 2026): 2.5 to 3.** A bed of sound for every place since order 79 (eight kinds: harbour, street, tunnel, snow, forest, river, park, lake), so the 3-anchor's "no ambient beds" no longer holds, and order 78's variation. No voice for him, a silent pad, nobody has listened.
@@ -587,7 +589,9 @@ Decision: 2.5. ASSESS 3 (full event coverage) and RED 2 (variation 0.5, ambience
 - **G49** (A2.2; impact 3, effort S): Nobody has heard any sound, on any device.
 - **G50** (A2.5; impact 1, effort S): The hero has no voice and speech has no talk blips.
 
-## A3 Mix & audio implementation: 3 of 5 (target 4, weight 3, confidence medium)
+## A3 Mix & audio implementation: 3.5 of 5 (target 4, weight 3, confidence medium)
+
+**Moved after order 119 (the lead, 22 December 2026): 3 to 3.5.** Since order 119 (ADR 0099) the world is heard where it is (A3.4-1 and A3.4-2 met): every named sound of the world and of a boss (a cannon, a gate, a bell, the sheep, a drum, a thrown stone, a splash, a boss's tells and its hit) is panned to the thing's x over the view's half width, at most 0.55 to a side, made up so that in the middle it is the sound unpanned and the two sides added stay within 0.84 dB of it on a phone's one speaker (`sfx.test.ts`); a thing half a view past the edge is 4 dB quieter, never silent, its sign drawn as ever; his own sounds, the interface and the music stay in the middle, and a place's own sounds now pan no further (they went to 0.8, 1.8 dB lost in the sum). Mono on the settings card puts everything in the middle. With order 116's volumes, limiter, cap and duck, the 5-anchor's measurable half is met; the mix held (`hear.ts --check`, a minute of play within 1 LU). The implementer proposed 3.5 and the lead agrees. Not 4: nobody has heard any of it, on a phone's speaker or in headphones (the waits-for-lars issue).
 
 **Moved after order 116 (the lead, 21 December 2026): 2.5 to 3.** Since order 116 (ADR 0097, amending 0062, 0075 and 0094) the player sets the music and the effects apart (A3.5, G73 closed): Music and Effects on the settings card in ten steps each, a gain the square of the share, remembered and kept by starting over, set by keys, touch, a pad and a screen reader, and one truth with the bar's switch, M and the pause card (music at 0 is "effects only"); a quieter effect ducks and carves the music less. A fade asked in a fade starts from where the gain is (#222: a card straight after a level starts goes under at once, 0.25 s late before). The door, the gate and the thud carry about 30 % of their energy over 250 Hz (3 to 6 % before), 6 to 9 dB louder on a phone's speaker (A3.7 in part: the stone, the arrival, the boss's hit and the glug are still mostly under 250 Hz), and the step, both landings and a ledge's rattle sit within 12 dB of their families. A minute of play at the defaults stays in order 93's window (-17.0 and -17.7 LUFS, true peak -1.6 and -1.5 dBFS). The implementer proposed 3.5; the lead gives 3: nobody has heard any of it on a phone, there is no panning (A3.4), and the first tap and the silent switch are still unknown on a real iPhone. 3.5 once heard on a phone.
 
@@ -663,6 +667,8 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 - **G78** (I2.2; impact 1, effort S): Map station targets unmeasured; the bar takes 27 % of a small phone on the map.
 
 ## T1 Performance, frame pacing & loading: 3 of 5 (target 4, weight 3, confidence low)
+
+**Held after order 119 (the lead, 22 December 2026): 3.** Since order 119 (ADR 0099): the first script 58,457 to 53,112 bytes gzipped (Langkaia, its longship and the kit's landmarks in Langkaia's own file), so later work has room again; a first visit to Langkaia fetches 680 bytes more before its first frame (two files where one was), the map 5.2 kB less, over a modelled phone link within the run-to-run spread. The pause at rest draws once a minute or on a change (0.983 to 0.017 frames a second). Held: draws and frame time at the heaviest places unchanged, and still no frame time measured on a phone (G51).
 
 **Held after order 98 (the lead, 15 December 2026): 3.** Since order 98 (ADR 0080, amending 0035): the first script 59,689 to 58,341 bytes gzipped (Vite's preload helper replaced by plain imports, the maze's glue in a chunk of its own, the bosses' words and sounds into feel's file), what a page fetches before its first frame about 0.8 kB less, the requests before it the same, frame time within 1.1 % at the heaviest places. Held: room, not speed; still no number from a phone (G51).
 
@@ -747,6 +753,8 @@ Red team: uphold (3 to 3). About 590 tests that gate every deploy; one uncaught 
 - **G102** (T4.9; impact 2, effort S): No person checks feel, look or sound against the last good build before players get it; no roll-back is written down; no preview stage.
 
 ## X1 Accessibility & options: 3.5 of 5 (target 3, weight 1, confidence high)
+
+**Held after order 119 (the lead, 22 December 2026): 3.5.** Since order 119 (ADR 0099): Mono on the settings card (mono audio for one ear or one earbud), reached by keys, touch, a pad and a screen reader, remembered and kept by starting over; the access line in view upright on the three phones (#415 item 4). Above the target already.
 
 **Held after order 118 (the lead, 22 December 2026): 3.5.** Since order 118 (ADR 0098): X1.5-1 measured. WCAG 2.3.1's general and red flash limits, over a quarter of a ten-degree field at three sizes (an iPhone upright and on its side, 1280 x 800), are held by `render/flash.test.ts` on what the game draws; nothing fails (the nearest, the plough's windup shake at desktop size, 753 of 1,376 art pixels), and new blinks keep to three a second. With reduced motion nothing blinks (X1.5-2 still met). G96 closed. The page's text is 12 px or more. Measured on the drawing, not with an analyser on a phone's screen, so confidence stays where it is; above the target already.
 

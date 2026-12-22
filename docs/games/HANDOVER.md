@@ -3328,6 +3328,7 @@ Order 119 (`orders/119-where-it-happens.md`; ADR 0099; the aspect map's A3.4, #2
 - **Access line**: upright under the title (`styles.css`, "access line in view upright").
 - **Rest**: the pause at rest waits for a change or the next whole minute (`game/rest.ts`, `untilMinute`).
 - **Not done**: a sample under the pause card (#415 item 3). Nobody has listened to any of it.
+- **Open**: #424 (a sample under the pause card, the cards' 15 a second, the first visit's second file, the score test's order, a floor for the quietest night beds, the listening page's names for a bed at another hour), #425 for Lars (listen).
 
 ## Known weak spots, as of order 16
 

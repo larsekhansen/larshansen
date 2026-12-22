@@ -35,14 +35,16 @@ them) now come in Langkaia's own file, as every other level's (`vite.config.ts`:
 link, 150 ms round trip and 1.6 Mbit/s shared; the time from the first request after the first script to the last byte of the last
 file the first frame waits on: feel's file, the level's or the map's, on a phone the pad's):
 
-| Page | origin/main | item 1 |
-|---|---|---|
-| the map, 1280 x 800 | 908 ms | 907 ms |
-| the map, iPhone | 1017 ms | 937 ms |
-| Langkaia, 1280 x 800 | 904 ms | 966 ms |
-| Langkaia, iPhone | 966 ms | 996 ms |
+| Page | origin/main | item 1 | final build |
+|---|---|---|---|
+| the map, 1280 x 800 | 908 ms | 907 ms | 942 ms |
+| the map, iPhone | 1017 ms | 937 ms | 972 ms |
+| Langkaia, 1280 x 800 | 904 ms | 966 ms | 945 ms |
+| Langkaia, iPhone | 966 ms | 996 ms | 975 ms |
 
-The final build's run is in the measures chain (`work/ff-sum.txt`); not finished when this was written.
+The final build's column was added by the lead from the chain's `work/ff-sum.txt`. The measure starts after the first script, which
+is 5.3 kB lighter: about 27 ms less on the same link, so the whole wait is within about 15 ms of origin/main's on every page, and
+shorter on the map on an iPhone.
 
 What a fresh visitor in Langkaia fetches before the first frame: item 1 alone 680 bytes more (the first script 53,835 and Langkaia's
 6,171 where the first script was 59,327, by the throttle's zlib), inside the order's 1 kB; items 2 to 4 add 529 to feel's file, which
@@ -83,7 +85,24 @@ kept by starting over: `game/settings.test.ts`, "Mono (order 119)".
 weather snow (and a far rain only in Rådhuset's day sky). Each bed at each hour and weather, rendered 40 s alone through the page's
 synth (`bin/bedhours.ts`; `work/bedhours.log`; origin/main's beds `work/bedhours-main.log`):
 
-Not finished when this was written: the measures chain writes `work/bedhours.log` and `work/bedhours-main.log`. Which bed each level now plays at its own sky (`bedId`): Rådhuset `harbour@day+rain`, Bjørvika `harbour@evening`, Gamlebyen `street@night`, Gamle Oslo `snow@night`, Korketrekkeren `snow@evening`, Ekeberg `park@evening`, Østensjøvannet `lake@twilight`, the encore `lake@evening`; the other nine as before.
+Every bed at every hour and weather is in `work/bedhours.log` (added by the lead). The eight kinds as written are unchanged from origin/main's (`work/bedhours-main.log`). Which bed each level now plays at its own sky (`bedId`): Rådhuset `harbour@day+rain`, Bjørvika `harbour@evening`, Gamlebyen `street@night`, Gamle Oslo `snow@night`, Korketrekkeren `snow@evening`, Ekeberg `park@evening`, Østensjøvannet `lake@twilight`, the encore `lake@evening`; the other nine as before.
+
+What the eight now play, by day on origin/main against their own hour (integrated LUFS; a phone's speaker in brackets):
+
+| Level | origin/main | its own hour |
+|---|---|---|
+| Rådhuset | -30.6 (-32.1) | -30.0 (-31.2), with the far rain |
+| Bjørvika | -30.6 (-32.1) | -35.2 (-37.4) |
+| Gamlebyen | -32.4 (-34.0) | -41.6 (-45.3) |
+| Gamle Oslo | -33.0 (-33.4) | -42.5 (-43.4) |
+| Korketrekkeren | -33.0 (-33.4) | -37.7 (-38.4) |
+| Ekeberg | -37.4 (-40.6) | -40.4 (-44.5) |
+| Østensjøvannet | -37.5 (-39.3) | -42.7 (-45.7) |
+| the encore | -37.5 (-39.3) | -40.6 (-43.1) |
+
+The quietest variants are a night in snow: the lake -50.4 (-57.0 on a phone's speaker), the park -48.7 (-53.0), the street -47.4
+(-52.0). Whether a night bed 9 to 11 dB under its day is still heard under the music on a phone is for Lars's ear (the lead's
+backlog and listening issues).
 
 **Item 4, four bodies** (`bin/body.ts`, order 116's, variation off; `work/four-final.txt`):
 
@@ -118,22 +137,33 @@ Finished (the chain `bin/measures119.sh`, log `work/measures.log`, started 10:50
   both), Nordmarka 0.8035 to 0.8102 (-1.9 to -1.8 dB). The loudest still Bjørvika and the encore at -1.1.
 - **The four bodies** on the final code: as in §3.
 
-Not finished when this was written (the chain is still running them, in this order): the runs recorded again with the pans (r119)
-and `--minute` on them and on order 116's runs; the beds at their hours; the idle draws on the final code; the first frame on the
-final build; the front page's 28 pictures; the 51 run files, the maze's runs and ghosts; the glance and `repeat.ts`; the system font's
-frame walk; the mirrored walk; draws and frame time at the ten heaviest places; order 51's walk; `links.ts`.
+Finished by the chain after the hand-back (the lead read `work/measures.log` to its end, MEASURESDONE):
+- the runs recorded again with the pans (r119, 40 files) and a minute of each (§5);
+- the beds at their hours (§3);
+- the idle draws on the final code (the table above: the pause 0.017 a second at 60 and at 120 Hz);
+- the first frame on the final build (the table above);
+- the front page's 28 pictures: 28 of 28 byte-identical;
+- the 51 run files: the same; the maze's runs: only the line naming the folder they were written to; ghosts the same (07b7a1800948);
+- the system font's frame walk (`TYPE=system`): 72 pass, 0 fail on origin/main and on the branch;
+- the mirrored walk: 33 pass, 1 fail (Korketrekkeren, #363, as on origin/main);
+- order 78's day walk: 380 frames, 380 byte-identical;
+- `links.ts`: 314 of 314 addresses came up as named, in 2,681 s;
+- binary files in the change: 0.
 
 ## 5. The mix
 
-Not finished when this was written: `--minute` on the new runs (r119) and on order 116's (`work/minute-after.log`, `work/minute-r116-final.log`). Item 0's: Langkaia -20.0 LUFS (-17.0 as a phone plays it), true peak -1.6; Vigelandsparken -20.7 (-17.7), -1.5.
+Finished by the chain (`work/minute-after.log`, `work/minute-r116-final.log`): a minute of the new, panned runs (r119) and of order 116's runs on the final code are both unchanged from item 0's. Item 0's: Langkaia -20.0 LUFS (-17.0 as a phone plays it), true peak -1.6; Vigelandsparken -20.7 (-17.7), -1.5.
 
 ## 6. Draws and frame time
 
-Not finished when this was written (`work/perf-*.tsv`, `bin/perfmax.py`).
+Finished by the chain (`work/perf-*.tsv`, `bin/perfmax.py`, two passes each, 85 places): the most growth in draws +0.0 % upright and on
+its side. The mean frame time at the ten heaviest places went from 48.2 to 49.1 ms upright and from 18.1 to 18.5 ms on its side (+1.9 % and
++2.2 %); no place drew more.
 
 ## 7. Pictures
 
 Looked at: `strips/settings-upright.png` (iPhone, Android, Pixel; before and after in pairs), `strips/settings-side.png` (the
 iPhone on its side, before and after), `strips/settings-desk-nb.png` (desktop in English and Norsk, the iPhone in Norsk). Each picture
-in `shots/set-before-*` and `shots/set-after-*`. Not taken yet: the listening page, the Android and the Pixel on their side, Norsk on
-its side (`bin/pics2.sh`, to run after the chain).
+in `shots/set-before-*` and `shots/set-after-*`. Taken by the lead after the chain (`bin/pics2.sh`) and looked at: the
+listening page at desktop size (the long one showing every bed's hours), on an iPhone, and in Norsk; the settings card on its side on
+the Android and the Pixel, and the iPhone on its side in Norsk. Each fits its nine rows and the access line, with nothing clipped.
