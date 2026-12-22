@@ -51,15 +51,24 @@ took() { echo "$(($(date +%s) - $1)) s"; }
     out=$(cd "$R" && $TSC --noEmit -p "$p" 2>&1); rc=$?
     echo "   from the root, -p $p: exit $rc $(echo "$out" | tail -3)"
   done
+  # Order 121 (#427 item 4): the viking page's tools (`tools/hear.ts` and the rest) have a tsconfig of their own; the app's covers `src`.
+  out=$(cd "$R/apps/viking" && $TSC --noEmit -p tools 2>&1); rc=$?
+  echo "   inside apps/viking, -p tools: exit $rc $(echo "$out" | tail -3)"
   for p in packages/pixelkit packages/maze apps/landing apps/viking; do
     t0=$(date +%s)
     echo "== bun test $p"
     (cd "$R/$p" && bun test 2>&1 | grep -E '^ *[0-9]+ (pass|fail)$|^Ran |^\(fail\)')
     echo "   $(took "$t0")"
   done
+  # Order 121 (#421 item 4): the bar and the map's boards in the system font too (the plain links, or the letters' file not coming),
+  # which the default run, in the game's letters, does not measure (order 118's lesson).
+  t0=$(date +%s)
+  echo "== bun test apps/viking, the bar and the map in the system font (TYPE=system)"
+  (cd "$R/apps/viking" && TYPE=system bun test src/game/frame.test.ts src/levels/kart.test.ts 2>&1 | grep -E '^ *[0-9]+ (pass|fail)$|^Ran |^\(fail\)')
+  echo "   $(took "$t0")"
   echo "== build"
   (cd "$R" && bun run build 2>&1 | grep -E "index-.*\.js|error|Error" | tail -8)
-  echo "first script bytes (GNU gzip): $(gzip -c "$R"/apps/viking/dist/assets/index-*.js | wc -c) (the limit is 60,000)"
+  echo "first script bytes (GNU gzip): $(gzip -c "$R"/apps/viking/dist/assets/index-*.js | wc -c) (the orders' ceiling 58,500; the build stops at 60 kB)"
   if serve apps/landing 5180; then
     echo "front page: $(bash "$HERE/frontgate.sh" "$R" "front-$NAME")"
   fi

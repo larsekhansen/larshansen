@@ -607,7 +607,8 @@ async function strip(params: URLSearchParams, help: HTMLElement) {
     if (coins) o.fillText(`¤${coins}`, hx + 14, mid);
     // Which frame, and what was heard since the last.
     o.fillStyle = "#e8e8e8";
-    o.font = "11px system-ui, sans-serif";
+    // 12 px, as the page's own smallest text since order 118 (#421 item 2): the label row is 16 px.
+    o.font = "12px system-ui, sans-serif";
     o.fillText(`+${f * every}${heard.length ? `  ♪ ${heard.join(" ")}` : ""}`, x0 + 2, 4 + CH + HH + LH / 2);
     heard.length = 0;
   }

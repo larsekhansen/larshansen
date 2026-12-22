@@ -5,7 +5,7 @@ import { CAP } from "../src/game/score/places";
 import { BufferSrc, Ctx, Gain, Osc, PREDELAY, Panner, SR, busChain, compress, curveOf, mode, render, seeded, synth, waveScale, type Node, type Synth } from "./hear/audio";
 import { db, loudness, measure } from "./hear/measure";
 import { KIT_IN_REACT } from "./hear/runs";
-import { PAGE, SFX_NAMES, WORST_FILE, catalogue, check, one, type WorstFile } from "./hear";
+import { PAGE, SFX_NAMES, WORST_FILE, catalogue, check, one, revOf, type WorstFile } from "./hear";
 import { defOf } from "./hear/score";
 
 // Order 70: the sounds rendered without a speaker (`tools/hear.ts`). First the renderer proved on what can be known exactly; then
@@ -396,5 +396,17 @@ describe("the mix in the player's hand (order 116, ADR 0097)", () => {
     half.sfx.voice(FEEL.VOICES.freeze);
     full.sfx.voice(FEEL.VOICES.freeze);
     expect(db(measure(render(half.ctx, 0, 0.6)).peak) - db(measure(render(full.ctx, 0, 0.6)).peak)).toBeCloseTo(-12.04, 1);
+  });
+});
+
+describe("the table's commit (order 121, #384 item 5)", () => {
+  test("the last commit to touch what makes a sound, or \"unknown\" where there is no git checkout to ask", () => {
+    expect(revOf("/nowhere", () => "abc1234\n")).toBe("abc1234");
+    expect(
+      revOf("/nowhere", () => {
+        throw new Error("fatal: not a git repository");
+      })
+    ).toBe("unknown");
+    expect(revOf("/nowhere", () => "")).toBe("unknown");
   });
 });

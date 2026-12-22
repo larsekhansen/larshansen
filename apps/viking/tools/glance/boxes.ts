@@ -15,7 +15,7 @@ const POLE = new Set(["akerselva", "nordmarka", "stortinget", "ekeberg", "nabola
 
 function clears(def: LevelDef): string {
   const p = newPlay(def, { pole: POLE.has(def.id), shield: SHIELD_RULES, hasShield: def.rune > 10 });
-  const r = playMoves(p, (ROUTES as Record<string, Parameters<typeof playMoves>[1]>)[`${def.id.toUpperCase()}_ROUTE`], { max: 60 * 300 });
+  const r = playMoves(p, (ROUTES as unknown as Record<string, Parameters<typeof playMoves>[1]>)[`${def.id.toUpperCase()}_ROUTE`], { max: 60 * 300 });
   const flags = r.events.filter((e) => e.flag !== null).length;
   const want = flagsOf(p.map).length;
   if (r.stuck) return `stuck: ${JSON.stringify(r.stuck).slice(0, 120)}`;

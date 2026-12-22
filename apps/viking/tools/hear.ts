@@ -33,7 +33,6 @@
 // The WAVs are at the game's own level, not raised: turn the volume up as for the game. None of them is committed.
 
 import { readFileSync } from "node:fs";
-import * as KIT from "@larshansen/pixelkit/sfx";
 import type { Voice } from "@larshansen/pixelkit/sfx";
 import { Biquad, BufferSrc, Comp, Ctx, Gain, Node, Osc, SR, busChain, compress, limited, masterOf, pitchRange, render, renderNode, span, synth as kitSynth, through, voices, type Synth, type SynthOpts } from "./hear/audio.ts";
 import { bandMargin, db, edges, loudness, measure, shortLoudness, speaker, speakerLoudness, stepAt, swing, truePeak, type Measures } from "./hear/measure.ts";
@@ -552,6 +551,18 @@ export interface Under {
 /** How far back of a window the score is played from, seconds: past the longest note that can still sound in it (a drone, 10.6 s). */
 const SCORE_BACK = 12;
 
+/**
+ * The last commit to touch what makes a sound: the page's code, the kit and the maze (the tool itself aside); "unknown" where there is
+ * no git checkout to ask (order 121, #384 item 5: `--table` stopped there).
+ */
+export function revOf(cwd: string, run: (cmd: string, cwd: string) => string): string {
+  try {
+    return run("git log -1 --format=%h -- ../src ../../../packages/pixelkit/src ../../../packages/maze/src", cwd).trim() || "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 /** The highest sample of a record's window, its noise from `seed`; `plant` makes the master eight times louder (a planted fault). */
 export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null, sting: StingKind | "fell" | null = null): Promise<number> {
   // With the score under it, the window is moved to where the score's moment falls (its calls `shift` steps later).
@@ -906,8 +917,7 @@ export async function table(file: string, logsDir: string | null) {
   const worst: (WorstFile & { detail?: unknown }) | null = (await Bun.file(WORST_FILE).exists()) ? await Bun.file(WORST_FILE).json() : null;
   const naive = await naiveDifference();
   const { execSync } = await import("node:child_process");
-  // The last commit to touch what makes a sound: the page's code, the kit and the maze (the tool itself aside).
-  const rev = execSync("git log -1 --format=%h -- ../src ../../../packages/pixelkit/src ../../../packages/maze/src", { cwd: HERE }).toString().trim();
+  const rev = revOf(HERE, (cmd, cwd) => execSync(cmd, { cwd, stdio: ["ignore", "pipe", "ignore"] }).toString());
   const L: string[] = [];
   L.push("# Order 70: every sound, measured");
   L.push("");
@@ -918,7 +928,7 @@ export async function table(file: string, logsDir: string | null) {
   L.push("How to read it:");
   L.push("");
   L.push("- **dB**: of the sample value at the speaker, 0 dB being 1.0, where a converter clips. A full-scale sine's RMS is -3.0 dB on");
-  L.push(`  this scale. Everything is after the synth's master${PAGE.level ? ` (the viking page's level, ${PAGE.level.toFixed(3)} as heard)` : " gain (0.14)"} and, since order 78, its`);
+  L.push(`  this scale. Everything is after the synth's master${PAGE?.level ? ` (the viking page's level, ${PAGE.level.toFixed(3)} as heard)` : " gain (0.14)"} and, since order 78, its`);
   L.push("  limiter (`LIMIT` in the kit's synth, modelled by Chromium's kernel). A 16-bit file's smallest step is -90.3 dB.");
   L.push("- **Peak**: the largest sample. **RMS**: over its length (from its first sample to the last within 60 dB of its peak).");
   L.push("- **LAeq**: the A-weighted RMS over its length (IEC 61672's A-weighting, applied to its spectrum). **LAF**: its highest");
@@ -1002,8 +1012,9 @@ export async function table(file: string, logsDir: string | null) {
   if (worst) {
     L.push("## The loudest moments");
     L.push("");
-    L.push("By the game's own rules of what sounds together: the synth has no limit of voices and nothing cuts a sound short (every");
-    L.push("call makes new nodes; nothing is stopped early), so everything asked for sums at the master. Each level's loudest sample in");
+    L.push("By the game's own rules of what sounds together: the effects have no limit of voices and nothing cuts one short (every");
+    L.push("call makes new nodes; nothing is stopped early); only the music's notes give way at the cap (`VOICES_CAP`, order 80), so");
+    L.push("everything else asked for sums at the master. Each level's loudest sample in");
     L.push(`its runs (the run's record played into the real synth, its noise seeded by the run's seed), what sounded there, the sum of`);
     L.push("their peaks each alone (no phase can make the moment louder than that), and the moment again on noise seeds 1 to 8.");
     L.push("Over 1.0 (0 dB) is clipping; since order 78 the line is -1 dBFS, after the limiter.");
