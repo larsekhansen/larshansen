@@ -301,12 +301,14 @@ describe("the listening page (order 79)", () => {
     for (const id of ["line2", "line2-run", "line2-night", "fight-troll", "fight-plough", "fight-serpent", "ending", "places"]) expect(ids).toContain(id);
     for (const k of Object.keys(BEDS)) {
       expect(ids).toContain(`bed-${k}`);
-      expect(ids).toContain(`line1-${k}`);
+      // Order 120: `line1-over-<bed>`, as `line1-snow` and `line1-river` are now moods.
+      expect(ids).toContain(`line1-over-${k}`);
     }
     for (const i of ITEMS) expect(i.words.nb.length * i.words.en.length).toBeGreaterThan(0);
     expect(Object.keys(WORDS.nb).sort()).toEqual(Object.keys(WORDS.en).sort());
     // Order 120: line 1's moods and the stingers.
     for (const id of ["line1-city", "line1-snow", "line1-river", "sting-rest", "sting-secret", "sting-gold"]) expect(ids).toContain(id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   test("a bed at another hour is named by its own words: no line says one hour and then another (order 120, #424)", () => {

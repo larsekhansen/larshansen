@@ -111,7 +111,7 @@ export const ITEMS: readonly Item[] = [
   ),
   { id: "places", places: true, words: { nb: "Stedenes lyder, én etter én, annenhver fra venstre og høyre", en: "The places' sounds, one after another, from the left and the right in turn" } },
   { id: "encore", piece: "encore", words: { nb: "Lokis glamrock i ekstranummeret", en: "Loki's glam rock in the encore" } },
-  ...KINDS.map((k) => ({ id: `line1-${k}`, piece: OVER_PIECE[k], bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),
+  ...KINDS.map((k) => ({ id: `line1-over-${k}`, piece: OVER_PIECE[k], bed: k, words: { nb: `Linje 1 sin musikk over ${OVER[k].nb}`, en: `Line 1's music over ${OVER[k].en}` } })),
   // Order 120: each stinger over line 1's music at the harbour, every few seconds on the piece's next beat.
   ...(Object.keys(STINGS) as StingKind[]).map((k) => ({ id: `sting-${k}`, piece: "line1" as const, sting: k, words: { nb: `Stikk: ${STINGS[k].words.nb}; over musikken, hvert ${STING_EVERY}. sekund`, en: `Stinger: ${STINGS[k].words.en}; over the music, every ${STING_EVERY} seconds` } })),
   { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } },
