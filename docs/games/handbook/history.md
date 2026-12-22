@@ -10,6 +10,28 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 117: every place finished, upright too
+
+Order 117, every place finished, upright too (`orders/117-the-places-upright.md`; branch `upright`; built on 21 and 22 December and
+reviewed on 22 December, PR #417; no ADR, as no rule changed): #409, what order 114 left of the places, and #167, the penguin narrower
+than what hits him, with the phone held upright first, as most players hold it. Item 0 found every point still there. Upright, the night
+had no moon: the kit draws it 96 pixels over the world's horizon, and the lifted far view stood in front of it. Now, where the far
+ridge hides the kit's whole disc, the tall sky draws the same crescent and order 96's halo, lifted as the far view is. Where part of the
+kit's shows, nothing is drawn, so there are never two. The builder's first rule drew two at Østensjøvannet's twilight; order 51's walk
+found it, and a test now counts the moon's pixels. Korketrekkeren's run is ramps, not tiles, so the upright band's stones never ran
+under it; the snow there is now packed crusts that follow the run. Sagene kirke got its clock and four corner pinnacles, less haze, ten
+pixels higher (upright between x 1,500 and 2,080 the near terrain still hides it). Kampen kirke's belfry and clock are lit, with the
+moon on its spire. Bygdøy's woods open a second time by the quay, with the Opera and the Barcode across the fjord. Gamle Oslo's wooden
+houses got boards with grain, knots and joints in one kept piece a house (2 % fewer draws). The penguin is 13 wide, its box's width,
+and its box did not change. `?debug&thrown` holds a stone or a cone at the top of its arc. Draws: Korketrekkeren +5.6 %, the rest +0.0 %
+or fewer. The run files, the ghosts and the front page are unchanged; 80 of the walk's 380 frames changed, all on purpose; the first
+script 58,458 bytes. V1 (4), V3 (3) and W2 (3) held: nobody has looked at it on a phone.
+
+What it left: for Lars, whether the upright night looks whole, whether Sagene reads as Sagene, whether the Opera can be made out,
+whether the boards read under the night, whether Korketrekkeren's crust is snow or noise, whether Kampen kirke is still a night
+(#419); for nobody, Sagene upright between x 1,500 and 2,080, Nordmarka's moon, the aurora's band upright, the moon behind Akershus's
+title card, `x=` ignored at Korketrekkeren, and the water under the lane at Østensjøvannet and Gamlebyen (#418).
+
 ## Order 116: the mix in the player's hand
 
 Order 116, the mix in the player's hand (`orders/116-the-mix-in-hand.md`; branch `mix`; built and reviewed on 21 December, PR #414;

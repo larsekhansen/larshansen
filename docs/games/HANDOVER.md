@@ -3282,6 +3282,9 @@ Order 117 (`orders/117-the-places-upright.md`; no ADR: drawing and a `?debug` st
 - **The penguin** (`bygdoy.ts`): 13 across, its box's width; `alive/frames.test.ts` holds it.
 - **`?debug&thrown[=look]`** (`debug.ts`, `inFlight`): a stepped page (`steps=0` implied) that puts him four tiles from the level's first
   thrower of that look and steps until the throw is at the top of its arc; staged `thrown:<look>`, checked by `tools/links.ts`.
+- **Open**: #418 (Sagene upright at x 1,500 to 2,080, Nordmarka's moon, the aurora's band upright, `x=` at Korketrekkeren),
+  #419 for Lars.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
