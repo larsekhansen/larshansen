@@ -3285,6 +3285,28 @@ Order 117 (`orders/117-the-places-upright.md`; no ADR: drawing and a `?debug` st
 - **Open**: #418 (Sagene upright at x 1,500 to 2,080, Nordmarka's moon, the aurora's band upright, `x=` at Korketrekkeren),
   #419 for Lars.
 
+## Order 118: fair warning, easy on the eyes
+
+Order 118 (`orders/118-fair-warning.md`; ADR 0098; the aspect map's G61, G96 and G100). Measured first: `tools/review/o118/before.md`.
+
+- **Every timed rule warns half a second before it bites**, read from the rules' own clocks, held by `src/render/fair.test.ts`
+  (`FAIR_TABLE=1` prints each lead): ledges on a beat, hazards and gusts, every lift, train, tram, ferry and log that stands, every
+  wind-up, ripple and boss tell, and what sinks under him, staged. The two that did not: **Loki's pose and reel** end in the strut and
+  **the plough stuck or resting** drives again, each with nothing before it. Now the last 36 steps (`CLOSING` and `closing` in
+  `game/loki.ts`, `CATCHING` and `catching` in `game/plough.ts`, drawing only in `render/loki.ts` and `levels/nabolaget.ts`): the
+  outline blinks the warning red (ten steps on, ten off; steady with reduced motion; `warns`, `ploughWarns`), Loki's stars go out one by
+  one, the plough coughs white exhaust. Their still forms: `render/reduced.test.ts`, "a boss's opening closing". Left, by their nature: what
+  he sets off with his own touch (cannons, drums, sheep, statues). `tools/review/o118/when.ts` finds the steps of each for a picture.
+- **Flashes** (WCAG 2.3.1): `src/render/flash.test.ts` draws what blinks art pixel by art pixel and holds the general and red flash
+  limits in a quarter of a ten-degree field at three sizes (6,996, 4,800 and 1,376 art pixels: iPhone upright, on its side, desktop).
+  Nothing failed; the nearest is the plough's windup shake at desktop size (753). A new blink keeps to three a second.
+- **Idle**: order 90's rest, measured (`o118` scratch `bin/idle.ts`): cards and the map 15 draws a second, the pause and its settings 1.
+  Unchanged.
+- **Text**: 11 px to 12 in `styles.css` (the system font's site links on a phone, `.apps.plain`, `?perf`); the plain links' padding 8 px
+  to 5 a side so the four keep one row at 390 wide (`TYPE=system bun test src/game/frame.test.ts` holds it, as the default run does not).
+- **Open**: #421 (the cards' 15 a second, in the first script; review.sh and the system font), #422 for Lars (a sound for an
+  opening closing; the blink).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

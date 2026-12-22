@@ -569,6 +569,9 @@ export function resting(d: CarrierDef, t: number): boolean {
   return d.kind === "path" && !!d.stops?.some((_, i) => untilStop(d, i, t) === 0);
 }
 
+/** A lift or a train that stands and will set off within two thirds of a second (order 19; its own function since order 118, for its fair test). */
+export const leavingSoon = (d: CarrierDef, t: number) => (d.kind === "lift" || (d.kind === "path" && !!d.stops?.length)) && resting(d, t) && !resting(d, t + 40);
+
 /**
  * How much faster than the classic body's his own time runs (order 72): 1 for the classic body, `K` (1.25) for the snappy one, whose
  * arcs are the classic ones run through in four fifths of the steps (ADR 0059). What answers his own motion keeps his pace by it.
@@ -2134,8 +2137,7 @@ export function createFeel(host: Host) {
      * second or third step of a carrier slower than a pixel a step, and a raft bobs while it waits.
      */
     leaving(d: CarrierDef, t: number): boolean {
-      if (!(d.kind === "lift" || (d.kind === "path" && d.stops?.length))) return false;
-      return resting(d, t) && !resting(d, t + 40) && (view.reduced || (t >> 3) % 2 === 0);
+      return leavingSoon(d, t) && (view.reduced || (t >> 3) % 2 === 0);
     },
 
     /** How strongly he is drawn: blinking after a hit, he is drawn half there every other fifth of a step. */

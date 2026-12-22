@@ -15,7 +15,7 @@ import * as WINTER from "@larshansen/pixelkit/swatches/winter";
 import { rampHeight, type Ramp, type TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Zone } from "@larshansen/pixelkit/zone";
 import type { EnemyDef } from "../game/enemies";
-import { PLOUGH, lineHolds, ploughBoss, type Plough, type PloughDef } from "../game/plough";
+import { PLOUGH, catching, lineHolds, ploughBoss, type Plough, type PloughDef } from "../game/plough";
 import { drawLook, drawLookShot } from "../render/looks";
 import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { overTheDark } from "../alive/glamour";
@@ -1424,6 +1424,14 @@ function ploughBody(p: Plough, v: View) {
     light(Math.min(at(30), at(33)), y0 + 24, Math.abs(at(33) - at(30)), 3, "lamp");
     light(Math.min(at(36), at(76)), g - 4, Math.abs(at(76) - at(36)), 4, "pool");
   }
+  // About to drive again from stuck or resting (order 118, `catching`): its engine catches, three puffs of exhaust coughed up from the
+  // stack, white in the frost as a cold engine's is (dark smoke did not show on the night), rising, a new cough every third of a second
+  // (never faster); with reduced motion the three held still over it.
+  const catches = catching(p, v.t);
+  if (catches > 0) {
+    const k0 = view.reduced ? 0 : (catches - 1) % 20;
+    plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 2 + k * 2 * f, y0 - 7 - k * 5 - Math.floor(k0 / 3), 3 + k, 3 + k, `rgba(214, 208, 200, ${(0.85 - k * 0.2).toFixed(2)})`)));
+  }
   // Revving: exhaust from the stack behind the cab.
   if (fast && !view.reduced) plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 2 + k * 2, y0 - 6 - k * 4 - (age % 6), 3, 3, `rgba(70, 66, 62, ${0.6 - k * 0.15})`)));
   // Charging, snow thrown up off the blade; stuck, snow heaped on it.
@@ -1453,7 +1461,15 @@ function ploughBody(p: Plough, v: View) {
  * charging at him), in the calm pale while it cannot (parked, revving in place, stuck, turning, beaten).
  */
 function plough(p: Plough, v: View) {
-  outlined(() => ploughBody(p, v), undefined, p.phase === "drive" || p.phase === "charge" ? ENEMY.warning : ROLES.calm);
+  outlined(() => ploughBody(p, v), undefined, p.phase === "drive" || p.phase === "charge" || ploughWarns(p, v.t) ? ENEMY.warning : ROLES.calm);
+}
+/**
+ * About to drive again (order 118, ADR 0098): the warning red blinks in from its first step, ten steps on and ten off (three times a
+ * second at most), steady with reduced motion, as a hazard's edge does through its warning.
+ */
+export function ploughWarns(p: Plough, t: number) {
+  const into = catching(p, t);
+  return into > 0 && (view.reduced || Math.floor((into - 1) / 10) % 2 === 0);
 }
 
 /** The flourish: the Pi's light turns green (drawn by the house), the windows of the street warm up, the northern lights flare green over the yellow house. */

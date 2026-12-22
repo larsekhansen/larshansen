@@ -108,6 +108,18 @@ const clampX = (s: Loki, x: number) => Math.max(s.def.x0 + LOKI.w / 2 + 2, Math.
 export const lokiAwake = (s: Loki) => s.phase !== "asleep" && s.hits < 3;
 /** While he slides or revs he is down on one knee: lower. */
 export const lokiLow = (s: Loki) => s.phase === "charge" || s.phase === "rev";
+/**
+ * Fair warning (order 118, ADR 0098): the steps before his pose, or his reel after a hit, hands him back to the strut (whose touch
+ * hurts) that its end is shown. Drawing only (`render/loki.ts`): his outline blinks the warning red and the stars over his pose go
+ * out one by one. Read from the rules' own clock, so the strut begins at the step it always did.
+ */
+export const CLOSING = 36;
+/** The steps left before he struts again while its end is shown (`CLOSING` down to 1), or 0. */
+export function closing(s: Loki, step: number): number {
+  const of = s.phase === "pose" ? LOKI_STEPS.pose : s.phase === "reel" && s.hits < 3 ? LOKI_STEPS.reel : 0;
+  const left = of - (step - s.since);
+  return of && left > 0 && left <= CLOSING ? left : 0;
+}
 /** His body: what hurts while he struts, raises the club or slides, and what he is stomped on by while he poses. */
 export function lokiBox(s: Loki) {
   const h = lokiLow(s) ? LOKI.low : LOKI.h;

@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 22 December 2026: order 117 (every place finished, upright too: the moon in the tall sky at night, Korketrekkeren's packed snow under the run, Sagene kirke and Kampen kirke readable, Bygdøy's second gap, Gamle Oslo's boards with grain, the penguin as wide as its box) reviewed, merged and live (PR #417).
+As of 22 December 2026: order 118 (fair warning, easy on the eyes: every timed rule warns half a second before it bites, Loki's and the plough's openings now too; the flash limits measured and held; the page's text at least 12 px) reviewed, merged and live (PR #420).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,15 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 13 December 2026 |
-| Last live | Order 117, every place finished, upright too, PR #417 (reviewed and merged on 22 December); before it orders 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Last live | Order 118, fair warning, easy on the eyes, PR #420 (reviewed and merged on 22 December); before it orders 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
 | Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 26 % used when order 117 was reviewed on 22 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 26 % used when order 118 was reviewed on 22 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No |
 
 ## In flight
 
-Nothing. Order 118 is chosen from the open backlog and the aspect map's ranking after order 117 (`../aspects/README.md`).
+Nothing. Order 119 is chosen from the open backlog and the aspect map's ranking after order 118 (`../aspects/README.md`).
 
 ## Next
 
@@ -182,6 +182,11 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   higher; Bygdøy's woods open a second time, the Opera and the Barcode across the fjord; Kampen kirke's belfry and clock lit; Gamle
   Oslo's boards with grain, one kept piece a house; the penguin as wide as its box; `?debug&thrown`; no ADR; closes #409 and #167);
   what it left is GitHub issues #418 to #419, #419 for Lars
+- Fair warning, easy on the eyes (S1, X1, P1.9): order 118 (PR #420: every timed or moving rule measured against half a second
+  and held by a test; Loki's pose and reel and the plough stuck or resting now show their end for 0.6 s, the outline blinking the
+  warning red, the stars going out, the engine coughing; WCAG 2.3.1's flash limits measured at three sizes, none failing, and held by a
+  test; the idle loop measured and kept; the page's 11 px text to 12; ADR 0098; G61 and G96 closed); what it left is GitHub issues
+  #421 to #422, #422 for Lars
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

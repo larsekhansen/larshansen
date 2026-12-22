@@ -180,7 +180,7 @@ body {
  */
 @media (max-width: 480px) {
   .apps {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .apps ul {
@@ -1059,7 +1059,9 @@ body.touch.playing .stage {
   }
 
   /* The site's links: each a target 56 tall, its pill in the middle; a second row of them keeps its targets 8 px
-     from the first's. */
+     from the first's. Their words 12 px since order 118 (no page text under 12), and their padding 5 px a side (8 before), so the four
+     keep one row at 390 wide in the widest font (363 of 370 px in DejaVu Sans Bold, as 362 at 11 px and 8 were); to undo, 11px and 0 8px
+     here and in `.apps.plain` below. */
   body.touch .apps ul {
     flex-wrap: wrap;
     gap: 36px 8px;
@@ -1074,10 +1076,10 @@ body.touch.playing .stage {
     min-width: 56px;
     height: 56px;
     margin: -14px 0;
-    padding: 0 8px;
+    padding: 0 5px;
     border: 0;
     background: none;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   body.touch .apps a::before {
@@ -1111,7 +1113,7 @@ body.touch.playing .stage {
 
 /* Upright under 390 px the four links do not fit one row: two by two, so they read as meant. From 390 px they fit one row in the
    widest font the game is seen in (order 61: 362 of the 370 px the bar leaves at 390 wide in DejaVu Sans Bold, each a 56 px target
-   8 apart as before), as from 420 px they always did: under 420 they were two by two, and on the map the bar was a quarter of an
+   8 apart as before; 363 at order 118's 12 px with 5 px padding), as from 420 px they always did: under 420 they were two by two, and on the map the bar was a quarter of an
    upright phone 390 wide (204 px, 251 with a notch; now 140 and 187). To undo, make this 419px again. */
 @media (max-width: 389px) {
   body.touch .apps {
@@ -1837,7 +1839,7 @@ body.gamepad-hand .actions .vol[data-padfocus] {
   padding: 2px 5px;
   background: rgba(20, 16, 14, 0.6);
   color: #fff;
-  font: 600 11px/1.3 monospace;
+  font: 600 12px/1.3 monospace;
   white-space: pre;
   pointer-events: none;
 }
@@ -1915,7 +1917,7 @@ svg.lt {
 /* Where the lettered links would not keep one row (a ratio under 3: `fitLinks` in `render/lettering.ts`), they are the system font's,
    as before order 102 (the lead). */
 body .apps.plain a[data-lt] {
-  font-size: 11px !important;
+  font-size: 12px !important;
   letter-spacing: normal !important;
 }
 
@@ -1926,7 +1928,7 @@ body .apps.plain svg.lt {
 @media (max-width: 1023px), (max-height: 599px) {
   body.touch .apps.plain a[data-lt] {
     min-width: 56px;
-    padding: 0 8px;
+    padding: 0 5px;
   }
 
   body.touch .apps.plain a[data-lt]::before {

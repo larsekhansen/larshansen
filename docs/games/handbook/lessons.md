@@ -29,6 +29,19 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A gap on the aspect map can be out of date before its round comes** (order 118): G100 said idle screens drew at the display's full
+  rate; order 90 had made them rest (15 a second, the pause 1) a week before. Measure the claim first, and say so when it is already
+  right, rather than building it again.
+- **A drawing test can miss what the page outlines** (order 118): in the suite `outlined` draws a figure without its outline, so a
+  warning that is only the outline's colour (the warning red blinking) is invisible to `reduced.walk.ts`'s recordings. Give such a warning
+  a second sign the recorder sees (stars going out, smoke), and hold the outline's colour by its own function (`warns`, `ploughWarns`).
+- **A flash measured over a whole level counts what is never seen together** (order 118): summing every ledge's blinking first made
+  Rådhuset fail at desktop size (2,132 art pixels); WCAG's limit is per ten-degree field, and inside any one field it was 164. Measure
+  the window the rule names.
+- **A font size raised is measured in both fonts** (order 118): 11 px to 12 on the site's links passed the whole suite, which measures
+  the bar in the game's letters; in the system font (`?type=system`, the Pixel's plain links, or the letters' file not coming) the fourth
+  link took a row of its own at 390 wide. `TYPE=system bun test src/game/frame.test.ts` found it, and a picture showed it.
+
 - **A level's ground may be ramps, not tiles** (order 117): Korketrekkeren's run is ramps over air, so the upright band's `things` (called
   for each tile under a run of the ground's letters) never ran there, and a first try drew nothing; the map printed column by column
   showed it. Before drawing "under the ground", print a column of the map where you look.

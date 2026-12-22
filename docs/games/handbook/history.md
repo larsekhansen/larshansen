@@ -10,6 +10,28 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 118: fair warning, easy on the eyes
+
+Order 118, fair warning, easy on the eyes (`orders/118-fair-warning.md`; branch `warning`; built and reviewed on 22 December, PR #420;
+ADR 0098): three gaps on the aspect map nobody had measured, none waiting for Lars's ear: G61 (every timed or moving rule warns half a
+second before it bites), G96 (a flash analysis) and G100 (idle drawing and small text). Item 0 found every timed rule from the code and
+read each lead from the rules' own clocks: all warned half a second or more but two, a boss's opening closing, which warned not at all
+(Loki's pose and reel before his strut, the plough stuck in the bank or resting before it drives). Both now show their end for 36 steps:
+the outline blinks the warning red, ten steps on and ten off, Loki's violet stars go out one by one, the plough's engine coughs white
+exhaust (dark smoke did not show on the night); steady with reduced motion; drawing only, so they move at the step they always did.
+`render/fair.test.ts` holds every lead. Rules set off by his own touch (a cannon he walks into, a drum, the sheep, a statue) cannot warn
+before it and are kept. The flash limits (WCAG 2.3.1, a quarter of a ten-degree field, at three sizes) failed nowhere; the nearest is
+the plough's windup shake at desktop size, 753 of 1,376 art pixels; `render/flash.test.ts` holds them. Order 90's rest already kept idle
+screens from drawing at the display's rate (15 a second on cards and the map, 1 in the pause). The page's 11 px text went to 12, and
+the plain site links' padding from 8 px to 5 a side so they keep one row at 390 wide in the system font (the default suite did not see
+it break; `TYPE=system` did). Run files, ghosts and the front page unchanged; first script 58,457 bytes. S1 3 to 3.5 (every rule warns
+before it bites, one of the 5-anchor's clauses; the economy and the fun still hold it under 4), X1 held at 3.5, P1.9's sub-score 2 to
+2.5 (P1 held at 3.5).
+
+What it left: for Lars, whether the red blink is enough warning or too much, whether it should make a sound, whether the 12 px links
+read well (#422); for nobody, the cards' 15 draws a second at rest, the debug strip's 11 px, the flash measure on a real screen, and
+review.sh not running the bar in the system font (#421).
+
 ## Order 117: every place finished, upright too
 
 Order 117, every place finished, upright too (`orders/117-the-places-upright.md`; branch `upright`; built on 21 and 22 December and

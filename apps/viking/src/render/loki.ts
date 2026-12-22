@@ -1,7 +1,7 @@
 import { R, ctx, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import { frame, paint, type Frame, type Piece } from "../alive/frames";
-import { LOKI, LOKI_RING, LOKI_STEPS, LOKI_WAVE, jawsUp, lokiWave, type Loki } from "../game/loki";
+import { CLOSING, LOKI, LOKI_RING, LOKI_STEPS, LOKI_WAVE, closing, jawsUp, lokiWave, type Loki } from "../game/loki";
 import { glowing, outlined, plain } from "./sprite";
 import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
 
@@ -627,12 +627,17 @@ function flying(s: Loki, t: number) {
   plain(() => paint(p, Math.round(x - 6), Math.round(y), -s.dir, 14));
 }
 
-/** Where to hit him, while he poses: the violet stars over him, turning (still with reduced motion), as over the serpent's dazed head. */
+/**
+ * Where to hit him, while he poses: the violet stars over him, turning (still with reduced motion), as over the serpent's dazed head.
+ * As the pose closes (order 118, `closing`), they go out one by one: two from its first step, one for its last half.
+ */
 function stars(s: Loki, t: number) {
   if (s.phase !== "pose") return;
   const cx = s.x;
   const cy = s.def.floor - LOKI.h - 12;
-  for (let k = 0; k < 3; k++) {
+  const left = closing(s, t);
+  const n = left === 0 ? 3 : left > CLOSING / 2 ? 2 : 1;
+  for (let k = 0; k < n; k++) {
     const a = (view.reduced ? 0 : t * 0.05) + (k * Math.PI * 2) / 3;
     const x = Math.round(cx + Math.cos(a) * 9);
     const y = Math.round(cy + Math.sin(a) * 3);
@@ -642,13 +647,23 @@ function stars(s: Loki, t: number) {
 }
 
 /**
+ * Fair warning (order 118, ADR 0098): through the last `CLOSING` steps of his pose or his reel, before the strut whose touch hurts, his
+ * outline blinks the warning red, as a hazard's edge does through its warning: ten steps red from its first step, ten calm, and so on
+ * (three times a second at most, under WCAG's flash limit), steady with reduced motion.
+ */
+export const warns = (s: Loki, t: number) => {
+  const left = closing(s, t);
+  return left > 0 && (view.reduced || Math.floor((CLOSING - left) / 10) % 2 === 0);
+};
+
+/**
  * Loki, outlined as everything that moves is: in the warning red while touching him hurts (strutting at him, the club
  * raised, sliding), in the calm pale while it does not (waking, revving, conjuring, posing, reeling, plain); a little
  * transparent as he goes out by the wing.
  */
 export function drawLoki(s: Loki, t: number) {
   if (s.phase === "gone") return;
-  const hurts = (s.phase === "strut" && s.hits < 3) || s.phase === "club" || s.phase === "charge";
+  const hurts = (s.phase === "strut" && s.hits < 3) || s.phase === "club" || s.phase === "charge" || warns(s, t);
   const out = s.out === null ? 0 : Math.min(1, (t - s.out) / 24);
   if (out >= 1) return;
   const g = ctx();
