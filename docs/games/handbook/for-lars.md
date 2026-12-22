@@ -1240,11 +1240,14 @@ https://larshansen.dev/viking/?debug&level=korketrekkeren&auto&steps=1621
 3. Sagene kirke at Akerselva: copper spire over
    four small pinnacles, a clock, its brick less
    hazed, standing higher. Do you see Sagene?
+   At desktop size or on its side:
 https://larshansen.dev/viking/?debug&level=akerselva&x=2080
+   Upright (the river's middle):
+https://larshansen.dev/viking/?debug&level=akerselva&auto&steps=1804
 4. Bygdøy: the woods open a second time by the
    quay at the end, and across the fjord the
    Opera's white roof and the Barcode.
-https://larshansen.dev/viking/?debug&level=bygdoy&x=3550
+https://larshansen.dev/viking/?debug&level=bygdoy&x=3470
 5. Kampen kirke at night: both belfry openings
    and the clock lit, the moon on its spire's
    edge. A church, and still a night?
