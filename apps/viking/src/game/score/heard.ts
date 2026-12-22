@@ -1,5 +1,5 @@
 import type { Bus, Layer, Part, Rank, Sfx } from "@larshansen/pixelkit/sfx";
-import { BEDS, bedLoop, type BedKind } from "./beds";
+import { BEDS, bedId, bedLoop, bedOf, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
 import { LINE1 } from "./line1";
@@ -57,7 +57,9 @@ interface Boss {
 }
 /** What the score reads of a scene: its definition's id, bed, boss's layer, places and music, its play's lives, boss and his x, and whether it is the map. */
 export interface Heard {
-  def: { id: string; bed?: BedKind; fight?: FightKind; places?: readonly Place[]; music?: { woke?: () => number | null } };
+  def: { id: string; bed?: BedKind; fight?: FightKind; places?: readonly Place[]; music?: { woke?: () => number | null }; looks?: Partial<Record<string, { rain?: string }>> };
+  /** The scene's sky (order 119: its bed by the hour and the weather), as `main.ts`'s scene has it; none, the bed as written. */
+  skies?: { readonly sky: { phase: string; snow: boolean } };
   play: { lives: number; troll?: { phase: string } | null; boss?: Boss | null; body?: { x: number; y?: number } };
   map: boolean;
 }
@@ -71,13 +73,13 @@ export interface Seen {
 
 /** What the score plays: a piece (line 2's in a mood), a boss's layer over a piece (`line1+troll`), or a bed. */
 export type PieceId = "theme" | "line1" | "line2" | "line2-run" | "line2-night" | "ending";
-export type Scored = PieceId | `${"line1" | "line2"}+${FightKind}` | BedKind;
+export type Scored = PieceId | `${"line1" | "line2"}+${FightKind}` | BedKind | `${BedKind}@${string}`;
 
 const PIECES: Readonly<Record<string, Piece>> = { theme: MAP, line1: LINE1, line2: LINE2, ending: ENDING };
 /** The pieces and beds, as loops of notes: worked out once. */
 const LOOPS = new Map<string, Loop>();
 function made(id: Scored): Loop {
-  if (id in BEDS) return bedLoop(BEDS[id as BedKind]);
+  if (id.split("@")[0] in BEDS) return bedLoop(bedOf(id));
   const [base, fight] = id.split("+");
   if (fight) return notesOf(fightOf(PIECES[base], fight as FightKind));
   const [name, mood] = base.split("-");
@@ -93,7 +95,7 @@ export function loopOf(id: Scored): Loop {
   return l;
 }
 /** Whether a loop is music (at `MUSIC`) or a bed. */
-const isPiece = (id: Scored) => !(id in BEDS);
+const isPiece = (id: Scored) => !(id.split("@")[0] in BEDS);
 /**
  * The bed's rank for the kit's cap (order 93, `RANK.bed` of the kit, written here so this chunk takes nothing of the kit's but its
  * types): a bed's and the places' notes give way first when the cap is full.
@@ -135,11 +137,12 @@ export interface Playing {
  * loop (order 80: the piece going on after the mound; since order 93 the bed too, and what was held there goes on from its place in
  * the note, `resumed`), else from its start.
  */
-export function start(bus: Bus, id: Scored, level: number, now: number, at = 0): Playing | null {
+export function start(bus: Bus, id: Scored, level: number, now: number, at = 0, secs?: number): Playing | null {
   const layer = bus.layer(0, isPiece(id) ? undefined : BED_RANK);
   if (!layer) return null;
-  if (!isPiece(id)) for (const [type, hz, q, vol] of BEDS[id as BedKind].floors) layer.floor(type, hz, q, vol * BEDS[id as BedKind].level);
-  layer.fade(isPiece(id) ? level * MUSIC : level);
+  const b = isPiece(id) ? null : bedOf(id);
+  if (b) for (const [type, hz, q, vol] of b.floors) layer.floor(type, hz, q, vol * b.level);
+  layer.fade(isPiece(id) ? level * MUSIC : level, secs);
   // A little after now, so its first notes are not late.
   const p = { loop: loopOf(id), layer, origin: now + 0.05 - at, until: now + 0.05 };
   if (at > 0)
@@ -263,6 +266,10 @@ const store = {
 let scene: Heard | null = null;
 let music: Playing | null = null;
 let bed: Playing | null = null;
+/** Which bed is playing (order 119: `bedId`, the kind at an hour and in a weather). */
+let bedIs: string | null = null;
+/** How long a bed takes to turn to another hour's or weather's, seconds (order 119). */
+export const TURN = 4;
 /** The encore's tune's own layer, while it plays (it starts at once: its intro is its entrance). */
 let tune: Layer | null = null;
 /** The boss's layer, while it plays; `ends` once it is beaten (when its fall has sounded). */
@@ -465,10 +472,19 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     } else if (fight?.ends && now >= fight.ends) (end(fight.p), (fight = null));
   }
   const kindOfBed = s.def.bed;
+  // The bed at the scene's hour and in its weather (order 119, #218): the real sky turns with the clock and the T key turns any.
+  const sky = s.skies?.sky;
+  const bedNow = kindOfBed && bedId(kindOfBed, { hour: sky?.phase as never, snow: sky?.snow, rain: !!sky && !!s.def.looks?.[sky.phase]?.rain });
   if (kindOfBed && away && bed) bedLeft = (now - bed.origin) % bed.loop.loop;
-  if (!kindOfBed || (away && bed)) (end(bed), (bed = null));
-  else if (!bed && want.bed > 0) (bed = start(bus, kindOfBed, want.bed, now, bedLeft ?? 0)), (bedLeft = null);
-  else bed?.layer.fade(want.bed, fade);
+  if (!kindOfBed || !bedNow || (away && bed)) (end(bed), (bed = null));
+  else if (!bed && want.bed > 0) (bed = start(bus, bedNow as Scored, want.bed, now, bedLeft ?? 0)), (bedLeft = null), (bedIs = bedNow);
+  else if (bed && bedIs !== bedNow && want.bed > 0) {
+    // The hour or the weather changed while he plays: the new bed comes in over `TURN` from where the old one was in its cycle as the
+    // old goes down over the same, so no cut is heard.
+    const at = (now - bed.origin) % bed.loop.loop;
+    bed.layer.end(TURN);
+    (bed = start(bus, bedNow as Scored, want.bed, now, at, TURN)), (bedIs = bedNow);
+  } else bed?.layer.fade(want.bed, fade);
   // A layer at nothing is not scheduled (Game over's silence): it goes on from where the clock is when it comes back.
   for (const p of [music, bed, fight?.p]) if (p && p.layer.level > 0) schedule(p, now);
   // The places: over the bed and at its level, near him.
