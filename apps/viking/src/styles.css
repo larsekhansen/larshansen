@@ -2203,6 +2203,21 @@ body.touch #settings .vol {
   scroll-padding-bottom: 96px;
 }
 
+/*
+ * The access line in view upright (order 119, #415 item 4, ADR 0099): under the rows it sat partly behind the pinned Back on an iPhone
+ * until the card was scrolled, and a row more (Mono) would have put it further down. Upright it comes under the title, before the
+ * rows, so it is read as the card opens and nothing pinned is over it; on its side the grid puts it under them all, as before. Undo:
+ * this block out.
+ */
+@media (orientation: portrait) {
+  #settings .panel.main > strong {
+    order: -2;
+  }
+  #settings .panel.main > .access {
+    order: -1;
+    margin: 0 0 6px;
+  }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   #settings .panel.main {
     display: grid;
