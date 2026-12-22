@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 118 is chosen from the open backlog and the aspect map's ranking after order 117 (`../aspects/README.md`).
+Order 118 (fair warning, easy on the eyes: G61, G96, G100; ADR 0098), on `warning`: every timed rule measured against half a second
+(two did not meet it, a boss's opening closing, now warned), the flashes measured against WCAG 2.3.1 (none fail, a test holds the
+limit), the idle loop measured (order 90's, kept), the page's 11 px text raised to 12. `apps/viking/tools/review/o118/`.
 
 ## Next
 

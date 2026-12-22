@@ -1264,6 +1264,40 @@ https://larshansen.dev/viking/?debug&level=bygdoy&thrown=slinger
 https://larshansen.dev/viking/?debug&level=nordmarka&thrown=squirrel
 https://larshansen.dev/viking/?debug&level=ekeberg&thrown=squirrel
 
+## Fair warning (118)
+
+Every trap and attack in the game now shows itself
+at least half a second before it hurts. Two did
+not: a boss whose opening ran out hurt you the
+next moment. Before and after:
+`apps/viking/tools/review/o118/after.md`.
+
+1. Loki's pose. Stand still on the stage and let
+   him come; after his move he poses under three
+   violet stars (stomp him then). If you wait, the
+   stars go out one by one and his outline blinks
+   red for half a second before he struts again.
+https://larshansen.dev/viking/?debug&level=encore&x=280
+   The moment itself, held:
+https://larshansen.dev/viking/?debug&steps=450&level=encore&x=280
+2. The plough stuck in the snow bank. Stand still
+   and let it charge past into the bank; before it
+   pulls free its engine coughs white exhaust and its
+   outline blinks red.
+https://larshansen.dev/viking/?debug&level=nabolaget&x=2880
+   The moment itself, held:
+https://larshansen.dev/viking/?debug&steps=559&level=nabolaget&x=2880
+3. Is the red blink enough warning, or too much?
+   And should it make a sound? (It makes none.)
+4. Nothing in the game flashes too fast over too
+   much of the screen (the rule for people who
+   get seizures from flashing). Nothing to look at.
+5. The small text on a phone (the site's links in
+   the header when the game's own letters do not
+   fit) is 12 px now, not 11. On a phone, with the
+   game's own letters turned off:
+https://larshansen.dev/viking/?type=system
+
 ## Only you can answer these
 
 Each blocks something; say nothing and what stands
