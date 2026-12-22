@@ -1296,7 +1296,7 @@ https://larshansen.dev/viking/?debug&steps=559&level=nabolaget&x=2880
    the header when the game's own letters do not
    fit) is 12 px now, not 11. On a phone, with the
    game's own letters turned off:
-https://larshansen.dev/viking/?type=system
+https://larshansen.dev/viking/?debug&told&steps=30&type=system#kart
 
 ## Only you can answer these
 
