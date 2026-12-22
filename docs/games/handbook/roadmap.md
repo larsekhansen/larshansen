@@ -17,7 +17,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 121 is chosen from the open backlog and the aspect map's ranking after order 120 (`../aspects/README.md`).
+**Order 121, loose ends, and a lost life heard** (`../orders/121-loose-ends-and-a-lost-life.md`, branch `ends`): every open `backlog`
+issue triaged in the code (`apps/viking/tools/review/o121/before.md`: 44 issues, 188 items; 18 done since, 12 obsolete); a lost life's
+dip on the piece's next beat with a fall of the motif's notes (A1.4-3, #427 item 1, ADR 0100 amended); the small, safe backlog items
+item 0 picked, one commit each (`o121/after.md`). Waiting for the lead's review.
 
 ## Next
 

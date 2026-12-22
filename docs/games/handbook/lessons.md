@@ -29,6 +29,13 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A test's loop bounded by the clock it moves never ends** (order 121): `for (let t = bus.now + 1; t < bus.now + 30; …) ((bus.now = t), …)`
+  read `bus.now` again each turn, so the bound ran ahead of `t` and the score's test hung until killed. Take the bound before the loop.
+- **Count a helper's rows against the items** (order 121): four read-only helpers triaged the backlog's 188 items in parallel, each
+  with the file and line; one table came back a row short (#201 left out). Count the rows against each issue's items before using them.
+- **An order's count can be out of date by the day it runs** (order 121): it named 37 open `backlog` issues; 44 were open. List them
+  with `gh issue list --label backlog --state open` first.
+
 - **The app's tsc does not see its tools** (order 120): `apps/viking/tsconfig.json` includes `src` alone, so a broken `if … else` in
   `tools/hear.ts` passed `bunx tsc --noEmit -p .` and showed only when the tool ran. After editing a tool, run it (or the root check,
   which review.sh reads) before starting a long measure on it.

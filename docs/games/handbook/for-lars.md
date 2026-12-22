@@ -1344,6 +1344,31 @@ https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
+## A lost life heard (121)
+
+When he loses a life the music no longer just
+drops: on its next beat five notes of the tune
+fall home, A G F E D, a little under the sound
+of the life lost, and the music comes back up.
+If the screen goes dark first, they fall then.
+Before and after: `apps/viking/tools/review/o121/after.md`.
+Nobody has heard it: the Pi plays nothing.
+
+1. On the listening page, "A life lost", near
+   the end: the harbour, and the fall every
+   seven seconds. Does it sound like losing,
+   not like a reward? Is it too quiet on the
+   phone's speaker?
+https://larshansen.dev/viking/?debug&told&listen#kart
+2. Lose a life on Langkaia, and lose one with a
+   jump pressed at once: does the fall land with
+   the dark, or after it?
+https://larshansen.dev/viking/?debug&level=langkaia
+3. With a game pad, if you have one: the troll's
+   entrance and a lost life's beat now end at a
+   press of A, as with a key.
+https://larshansen.dev/viking/?debug&level=nordmarka
+
 ## Each place its own song (120)
 
 Line 1's ten levels played one piece, the same
