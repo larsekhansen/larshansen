@@ -8,8 +8,8 @@ Built 23 December 2026 on branch `light` from origin/main `4734511`. Before: `be
 | Item | State | In short |
 |---|---|---|
 | 0 Where the time goes | done | `before.md`: the 85 places twice upright and on its side (the noise), each drawer timed at the ten heaviest upright and five on its side by a scratch lap patch, the ideas of #248 and #314.4 checked in the code, the cuts planned |
-| 1 Nordmarka | done | its night cuts only the lights on the screen, its dawn ridges in fewer fills: its middle 77.0 to 43.7 ms upright (the aim: under 50), its four heaviest 51 to 77 ms to 33 to 44 (one pass each, the lap build; the chain's two passes in §4) |
-| 2 The far layers and the depth canvases | done in part | a clear canvas drawn straight onto (six passes of eight, at every place), Østensjøvannet's sun in fewer lights; #248's other ideas measured and left (`before.md`); the ten heaviest under 40 ms (§4) |
+| 1 Nordmarka | done | its night cuts only the lights on the screen, its dawn ridges in fewer fills: its middle 72.1 to 39.7 ms upright (the aim: under 50), its four heaviest 51.5 to 72.1 ms to 34.8 to 40.2 (§4) |
+| 2 The far layers and the depth canvases | done in part | a clear canvas drawn straight onto (six passes of eight, at every place), Østensjøvannet's sun in fewer lights; #248's other ideas measured and left (`before.md`); the ten heaviest upright 48.6 to 35.8 ms, none heavier beyond the noise (§4) |
 | 3 The heaviest at rest | checked, nothing changed | §2 below |
 | 4 Rung 1 keeps the key light | done | `KEY` lights (`alive/props.ts`): Gamlebyen's moon, sky glow and reflection, Østensjøvannet's sun, the encore's beams; ADR 0072 amended; pictures in §4 |
 | 5 Small | not done | the banner and the readout under `?debug&steps&perf` (#314.3) not looked at; the per-drawer timing kept as a scratch patch, not in the page (§8) |

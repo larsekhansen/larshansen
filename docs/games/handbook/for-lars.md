@@ -1350,7 +1350,7 @@ The same pictures with less work: Nordmarka,
 the heaviest place, drew its night asking every
 light in the forest, on the screen or not; now
 only those it can see. On the Pi its middle
-went from 77 to 44 ms a frame upright. On a
+went from 72 to 40 ms a frame upright. On a
 weak phone the quality ladder's step 1 now
 keeps Gamle Oslo's moon, its sky and its
 reflection, and drops only the small glows.
