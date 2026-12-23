@@ -1206,7 +1206,7 @@ const FALLS: LevelDef["falls"] = {
     },
     him: { colour: "#fff2c4", shade: SHADE, side: 1, at: () => 0.25 },
     most: {
-      air: [["#fff6ce", 0.88], ["#2f5a62", 0.3], ["#ffe9b4", 0.3]],
+      air: [["#fff6ce", 0.88], ["#1f5648", 0.42], ["#ffe9b4", 0.18]],
       wall: [["#fff8de", 0.55], ["#fff1c2", 0.3]],
       ground: [["#2b2a62", 0.5], ["#fff8de", 0.5, { not: ["#79a85a"] }], ["#fff1c2", 0.44]]
     },
@@ -1215,11 +1215,11 @@ const FALLS: LevelDef["falls"] = {
       const g = l.stage.depth(0.8);
       const foot = farRow(FLOOR, 0.8);
       // Under the crowns it is cool and green: the farther rows of trees go down in it, so what comes through between them is light.
-      for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#2f5a62", f < 0.3 ? 0.16 : 0.3), foot - 96, foot);
+      for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#1f5648", f < 0.3 ? 0.2 : 0.42), foot - 96, foot);
       // The open gravel behind the trees: the sun lies on it in leaning fields between the crowns' shade.
       across(l.stage.g, fields("park", 384, 46, [rgba("#7f86b8", 0.3), rgba("#6d78b0", 0.52)], 0.62, 7, 0.62, 31), -layerOrigin(0.3), foot - 38);
-      lay(g, wash("park", "#ffe9b4", 0.3, 0.78, 190), 0, foot - 190, 1, false);
-      stand(g, { key: "park", colour: SUN, most: 0.62, lean: 0.62, h: 190, n: 8, span: 420, wide: [3, 15], from: [0.04, 0.34], to: [0.86, 1.1], seed: 12 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), foot);
+      lay(g, wash("park", "#ffe9b4", 0.18, 0.78, 190), 0, foot - 190, 1, false);
+      stand(g, { key: "park", colour: SUN, most: 0.7, lean: 0.62, h: 190, n: 8, span: 420, wide: [3, 15], from: [0.04, 0.34], to: [0.86, 1.1], seed: 12 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), foot);
       if (l.lively) motes(g, l.t, 26, [255, 246, 206], 0.95, foot - 130, foot - 6, 0.9, (x, y) => wave((x + 0.62 * y + view.camX) / 26, 9), 6);
     },
     wall(l, g) {
