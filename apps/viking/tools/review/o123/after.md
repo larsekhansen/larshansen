@@ -73,6 +73,18 @@ The chain (`bin/measures123.sh`, from order 122's) started on the final code at 
 - **Order 78's day walk** (09:58), both skies, 380 frames: **380 byte-identical, 0 differ**. No frame of the walk draws an "fj"
   either: #363.2 changes no frame of the walk or the 85 places (they are in English; nb's boards with fjord or fjell were not pictured).
 
+- **The suites** (10:04 to 10:16, in turn, the same hour): origin/main 1,171 pass, 0 fail, **359.2 s**; the branch 1,176 pass, 2 fail,
+  **354.8 s**; the branch with `REACH=classic` 1,176 pass, 2 fail, 373.4 s. The two failures in both were `tools/links.test.ts` on this
+  order's own for-lars section (an address 101 columns wide, another naming `touch`, which the page does not read): mended in
+  5b0b634 (`links.test.ts` 3 pass, 0 fail); the suites run again after the chain are below. Suite time: the branch 4.4 s faster than
+  origin/main's (seven tests more).
+- **Classic proofs** (`REACH=classic`, `levels.test.ts -t "classic:"`): 32 pass, 0 fail.
+- **The other packages**: apps/landing 18 pass, apps/qr 23, packages/maze 269, packages/pixelkit 233 (and 233 with `REACH=classic`),
+  0 fail in each.
+- **The frame walk in the system font**: 55 pass, 0 fail. **The mirrored walk**: 33 pass, 1 fail (Korketrekkeren), as order 122's.
+- **The front page** (10:21): **28 of 28 byte-identical**; `apps/landing` and `packages/` untouched (no line of either in the
+  branch's diff), so its sounds are the same.
+
 (The chain's further results follow as they finish.)
 
 ## 5. Files
