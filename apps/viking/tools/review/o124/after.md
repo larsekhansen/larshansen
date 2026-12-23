@@ -29,20 +29,23 @@ Better: is it better than before. Own: could it be any other place. Weakest: wha
 | Langkaia, day | white marble with blue shade, the sun in the glass, the road on the harbour | Yes, the gentlest change of the four | The quay's wall is a flat face |
 | Langkaia, evening | the sun low, violet shade toward him, the foyer holding the sunset | Yes | The sauna's and the tower's shade is hard to see in the water |
 | Langkaia, twilight | a lilac edge from the sky, the first warm panes | Yes | The quietest hour; near to night at a glance |
-| Vigelandsparken | shafts through the limes, spots on the lawn, long shade under the statues | Yes, after going back twice | The granite plateau is one large face, only shaded |
+| Vigelandsparken | shafts let in by the limes' crowns and down between the trunks, spots on the lawn, long shade under the statues | Yes, after going back three times | The granite plateau is one large face, only shaded |
 | Korketrekkeren | the spruces' blue shade over the run, the lodge's panes on the snow, pools under the lamps | Yes, clearly | The shade's stripes repeat after 480 px |
 | Akershus | the sun along the wall, the merlons' teeth on the walk, beams through the slits | Yes | The far fjord is a little pale beside the wall |
 | Holmenkollen | the ring round the sun, the spruces' long shade on white snow | Yes, clearly | From the tower (the third view) the snow is too far down to show it |
-| Akerselva | shafts into the river, the net on the piers, the bow in the spray | Yes, after going back once more | The banks' brown earth upright |
+| Akerselva | shafts in the river, streaks of sun on the bank's crowns, the net on the piers, the bow in the spray | Yes, after going back twice more | Without shafts in the air it is quieter; the banks' brown earth upright |
 | Ekeberg | the burning sky on roofs and benches, violet hillside, the tram's windows on the grass | Yes | The tram's windows on the ground are small |
 | Bjørvika | the sun's road, the towers' glass row by row, the shafts lit to a slanting line | Yes | The far towers in the fjord (the fourth view) are flat blocks |
 | Bygdøy | hard noon shade and sparks; the ship hall cool with four falls of light | The hall: the best single picture. Outside: a little | Outside it is a plain blue noon |
-| Slottet | aslant shade over each front, the palace almost white | Yes, after going back twice | The crowd takes no light |
+| Slottet | aslant shade over the street's fronts, the University and the palace almost white with crisp shade under what stands out | Yes, after going back three times | The crowd takes no light |
 | Rådhuset | the break in the cloud, its curtain and its bright water; the quay as a mirror | Yes, and the only one with no sun | Up among the bells the curtain is behind the houses |
 
 **Gone back to after the first sheets**, the three weakest: Ekeberg's terrace (an olive wall filled a third of the view; the hillside now goes down in violet
 steps), Akerselva (the far bank deeper, so the shafts show), Slottet (a whole front could lie in shade; each has an edge across it now). **Then once more:**
-Vigelandsparken (the crowns had gone pale: less haze, a deeper green behind). Rådhuset's cloud and Bjørvika's reflection were mended before the sheets.
+Vigelandsparken (the crowns had gone pale: less haze, a deeper green behind). Rådhuset's cloud and Bjørvika's reflection were mended before the sheets. **And a last time, on the reviewer's word:** shafts lay over open
+sky at Vigelandsparken and Akerselva and read as reflections on a window pane, most of all with the phone on its side; now they begin in the crowns and are laid
+only on the trees (and at Akerselva the far mills), and whole between the trunks. The University at Slottet, the white front in the middle of the level, stood in blue-grey
+shade; it takes the noon now, its shade only under the cornice, in the windows' reveals and between the columns.
 
 ## Pictures
 

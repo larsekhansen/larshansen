@@ -12,7 +12,7 @@ import { drawGulls } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
 import { glowing, plain } from "../render/sprite";
-import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stand, stepsOf, sun, sunken, thrown, tops, wash, waters, wave, type Shafts } from "../alive/falling";
+import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stand, stepsOf, sun, sunken, thrown, tops, wash, waters, wave, within, type Box, type Shafts } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -615,6 +615,18 @@ export function bankTrees(camXf: number, w: number, reduced: boolean): BankTree[
  * Trees along the banks just behind the path, in clumps: birch and alder in summer leaf, their feet on the terrace behind (`bankTrees`
  * says where). Each a piece drawn once and copied (ADR 0036; order 64: drawn a row at a time, a tree was some thirty rectangles a frame).
  */
+/** The boxes the bank trees' crowns fill on the screen, those that touch made one: light laid in them falls once everywhere. */
+function crowns(): Box[] {
+  const out: [number, number, number, number][] = [];
+  for (const { i, lo, hi, foot } of bankTrees(view.camXf, view.w, view.reduced).sort((a, b) => a.lo - b.lo)) {
+    const { h, r } = treeSize(i);
+    const y = foot * TILE + 2 - h - 2 * r - view.camY;
+    const last = out[out.length - 1];
+    if (last && lo < last[2]) out[out.length - 1] = [last[0], Math.min(last[1], y), Math.max(last[2], hi), Math.max(last[3], y + 2 * r + 1)];
+    else out.push([lo, y, hi, y + 2 * r + 1]);
+  }
+  return out;
+}
 function nearTrees() {
   for (const t of bankTrees(view.camXf, view.w, view.reduced)) {
     const { i, x } = t;
@@ -1643,8 +1655,9 @@ const FALLS: LevelDef["falls"] = {
       lay(g, wash("river", "#fff0c0", 0.32, 0.86, 200), 0, y - 190, 1, false);
       // It is seen where it crosses the far bank's trees and mills, in the shade there, and not in the open sky.
       const o = -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0);
-      if (!l.keep?.has(0.2)) across(l.stage.depth(0.2), shafts(RIVER_SUN), o, y - RIVER_SUN.h, 1, true);
-      if (!l.keep?.has(0.4)) stand(l.stage.depth(0.4), RIVER_SUN, o, y, true);
+      const mills = Math.round(sink(170, 0.26) - view.camY);
+      if (!l.keep?.has(0.2)) within(l.stage.depth(0.2), shafts(RIVER_SUN), o, y - RIVER_SUN.h, [[0, mills - 48, view.w, mills + 10]]);
+      if (!l.keep?.has(0.4)) stand(l.stage.depth(0.4), RIVER_SUN, o, y, crowns());
       if (l.lively) motes(g, l.t, 26, [255, 250, 220], 0.95, y - 140, y, 0.9, (x, r) => wave((x + 0.72 * r + view.camX) / 28, 9), 6);
     },
     wall(l, g) {

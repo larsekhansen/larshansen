@@ -872,7 +872,9 @@ To light a level, in this order:
    It is painted once into every kept piece (`prop`, `kept`, `keptStrips`, `stamp`) and costs nothing after. What a level draws each frame with bare `R` takes
    no edge: make it a piece.
 3. **`air(l)`**: behind the street. `sun` (never lower than the ridge behind him), `wash` (the light in the air on its side), `stand` (shafts; he is lit in
-   them; they begin at what lets them in and are seen against what is darker, never in the open sky: `atop` lays them on a layer's own shapes alone), `road` (light on far water, from the shore toward him), `motes`, `over` (a farther layer down in value, so the nearer stands out).
+   them; they begin at what lets them in and are seen against what is darker, never in the open sky: give it the boxes of the crowns or walls they
+   fall on, or lay them there with `within`), `road` (light on far water, from the shore toward him), `motes`, `over` (a farther layer down in value,
+   so the nearer stands out).
    `bank` (the land behind a terrace going down into shade). A level that lifts its own far view as he climbs asks `farAt` for the row.
 4. **`wall(l, g)`**: on the street's backdrop. `cast` takes the backdrop's shapes here; `glow` round a window, a dark hall as a `sheet`, `ripples` on hulls and piers.
 5. **`ground(l, g)`**: on the tiles, before anything he plays with. `tops(l.map)` is the ground in view; `foot` the ground's face going down in shade;

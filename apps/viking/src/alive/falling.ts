@@ -303,11 +303,34 @@ const beamsOf = (s: Shafts) =>
   });
 let standing: { beams: ReturnType<typeof beamsOf>; s: Shafts; x: number; y: number } | null = null;
 let beamsKept: [string, ReturnType<typeof beamsOf>] = ["", []];
-/** Stands a place's shafts in the air, the sheet's x 0 at screen x `x`, its foot at row `y`: he is lit as he runs through one (`onHim`). `atop`: only on what that canvas shows. */
-export function stand(g: G, s: Shafts, x: number, y: number, atop = false) {
-  across(g, shafts(s), x, y - s.h, 1, atop);
+/** Stands a place's shafts in the air, the sheet's x 0 at screen x `x`, its foot at row `y`: he is lit as he runs through one (`onHim`). `on`: only on what that canvas shows in these boxes (`within`). */
+export function stand(g: G, s: Shafts, x: number, y: number, on?: readonly Box[]) {
+  if (on) within(g, shafts(s), x, y - s.h, on);
+  else across(g, shafts(s), x, y - s.h);
   if (beamsKept[0] !== s.key) beamsKept = [s.key, beamsOf(s)];
   standing = { beams: beamsKept[1], s, x, y };
+}
+/** A box on the screen: left, top, right, bottom. */
+export type Box = readonly [number, number, number, number];
+/** `across`, only on what the canvas shows inside the boxes: a whole view's width of empty air costs a millisecond on the Pi, a few crowns nothing. */
+export function within(g: G, c: HTMLCanvasElement, x: number, y: number, boxes: readonly Box[]) {
+  const w = c.width;
+  x = Math.round(x);
+  y = Math.round(y);
+  g.globalCompositeOperation = "source-atop";
+  for (const b of boxes) {
+    const x1 = Math.min(view.w, b[2]);
+    const y0 = Math.max(0, y, b[1]);
+    const h = Math.min(view.h, y + c.height, b[3]) - y0;
+    if (h <= 0) continue;
+    for (let a = Math.max(0, b[0]); a < x1; ) {
+      const u = (((a - x) % w) + w) % w;
+      const n = Math.min(w - u, x1 - a);
+      g.drawImage(c, u, y0 - y, n, h, a, y0, n, h);
+      a += n;
+    }
+  }
+  g.globalCompositeOperation = "source-over";
 }
 export function shafts(s: Shafts): HTMLCanvasElement {
   const beams = beamsOf(s);
