@@ -1437,10 +1437,11 @@ function ploughBody(p: Plough, v: View) {
   // Charging, snow thrown up off the blade; stuck, snow heaped on it.
   if (p.phase === "charge" && !view.reduced) plain(() => [0, 1, 2, 3, 4, 5, 6, 7].forEach((k) => R(at(40 + ((k * 5 + v.t) % 12)), g - 22 - ((k * 7 + v.t * 2) % 18), 2, 2, SNOW.lying)));
   if (p.phase === "stuck") plain(() => span(34, 46, g - 16, 16, WINTER.bank));
-  // Hit: it reels, white flashes on the cab (order 98 and before; order 99: its own orange and beacons instead, and its engine coughs).
+  // Hit: it reels, white flashes on the cab (order 98 and before; order 99: its own orange and beacons instead, and its engine coughs; since
+  // order 123, #352 item 2, the cough in the catching exhaust's frost white: the dark one never showed on the night).
   if (!BLOW99.on && p.phase === "hit" && !view.reduced && Math.floor(age / 4) % 2 === 0) span(-30, -2, y0 + 1, 3, WHITE);
   const cough = blow === "stagger" ? age - 12 : ending && end < 30 ? end : -1;
-  if (cough >= 0 && cough < 28 && !view.reduced) plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 1 - k * 3 * f, y0 - 5 - k * 3 - Math.floor(cough / 3), 3 + k, 3 + k, `rgba(40, 38, 36, ${(0.55 - k * 0.12 - cough / 70).toFixed(2)})`)));
+  if (cough >= 0 && cough < 28 && !view.reduced) plain(() => [0, 1, 2].forEach((k) => R(at(-34) - 1 - k * 3 * f, y0 - 5 - k * 3 - Math.floor(cough / 3), 3 + k, 3 + k, `rgba(214, 208, 200, ${(0.55 - k * 0.12 - cough / 70).toFixed(2)})`)));
   // Beaten (order 99): the blade dropped into the snow, snow thrown up as it goes, then banked against it.
   if (ending && end >= PLOUGH_END.blade) {
     const bx0 = Math.min(at(32), at(46));
