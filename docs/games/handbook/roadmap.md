@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 123 is chosen from the aspect map's ranking (`../aspects/README.md`), the open backlog and the roadmap.
+Order 123 (the next sweep): order 121's list of small backlog items left in #430, and the tools' loose ends (#430 items 2 and 3, #433
+item 7); built on `sweep`, waiting for the lead's review (`apps/viking/tools/review/o123/after.md`).
 
 ## Next
 

@@ -29,6 +29,17 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A picture's size is not its ratio** (order 123): `tools/shots.ts --dpr=2 --size=…` gave pictures 390 wide and looked ignored; the
+  ratio is the page's (it lays out and draws as at 2), and Firefox's `--screenshot` writes the screen in CSS pixels whatever the ratio,
+  `--phone=iphone` too. The tool says so now. Crop the canvas or upscale to see device pixels.
+- **A count from the wrong branch of a model** (order 123): order 121's triage read the bar model's 183 px for a level's card upright at
+  360; that branch is the map's under the way in's story. The census (`tools/words.ts --what=bars --only=card-first`) read 204.3 again in
+  six seconds. Measure the page before trusting a model's line for a case.
+- **The Bun run and the page's run part** (order 123): Nabolaget's scripted route in Bun staggers the plough at steps 3791, 4115 and 4585;
+  the page's `?debug&auto&steps=N` showed no stagger at the first two and did at the third. Picture a range of steps, then pick.
+- **Bun fetches what it cannot resolve** (order 123): a scratch script outside the workspace importing `@larshansen/pixelkit/…` made
+  Bun ask npm for the package (a 404). Run scratch scripts with `bun --no-install` and import the kit by its path.
+
 - **`pgrep -f` with a path killed the shell again** (order 122): `kill $(pgrep -f 'o122/bin/pics.sh')` matched the Bash call's own
   command line (it held the same path) and ended it (exit 144), as on 13 December. List with `ps -eo pid,args | grep`, read the PIDs,
   then `kill` them by number in a second call.
