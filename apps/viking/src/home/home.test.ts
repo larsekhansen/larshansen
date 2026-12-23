@@ -6,7 +6,7 @@ import { keep } from "../keep";
 import { keepLater } from "../render/light";
 import { AWAY } from "./away";
 import { CANDIDATES, CHOSEN, DARK, ICONS, TAB, figureOf, iconPixels, inCircle, placeIn, svgOf } from "./icon";
-import { NAME, SHORT, iconFiles, manifest, workerFile } from "./plugin";
+import { NAME, SHORT, forPlayers, iconFiles, manifest, workerFile } from "./plugin";
 import { crc32, png } from "./png";
 import { away, keeper, PREFIX, type Kept } from "./worker";
 
@@ -355,5 +355,27 @@ describe("the page's half (order 110)", () => {
       keepLater(new URLSearchParams(q), () => void n++);
       expect([q, n]).toEqual([q, asked ? 1 : 0]);
     }
+  });
+});
+
+describe("what the worker keeps (order 123, #395 item 2)", () => {
+  test("every asset and every chunk the first script reaches, not what only `?debug` or `?listen` brings", () => {
+    const chunk = (facade: string, imports: string[] = [], dynamicImports: string[] = [], isEntry = false) => ({ type: "chunk" as const, facadeModuleId: `/r/apps/viking/src/${facade}`, imports, dynamicImports, isEntry });
+    const bundle = {
+      "index.html": { type: "asset" as const },
+      "icon.svg": { type: "asset" as const },
+      "index.js": chunk("main.ts", ["i18n.js"], ["feel.js", "debug.js", "langkaia.js"], true),
+      "i18n.js": chunk("i18n.ts"),
+      "feel.js": chunk("render/feel.ts", ["i18n.js"], ["score.js"]),
+      "score.js": chunk("game/score/index.ts", [], ["listen.js"]),
+      "listen.js": chunk("listen.ts", ["shared.js"]),
+      "langkaia.js": chunk("levels/langkaia.ts", ["shared.js"]),
+      "shared.js": chunk("levels/shared.ts"),
+      "debug.js": chunk("debug.ts", ["bot.js"], ["grain.js", "langkaia-route.js", "langkaia.js"]),
+      "bot.js": chunk("game/bot.ts"),
+      "grain.js": chunk("grain/study.ts"),
+      "langkaia-route.js": chunk("levels/routes/langkaia.ts")
+    };
+    expect([...forPlayers(bundle)].sort()).toEqual(["feel.js", "i18n.js", "icon.svg", "index.html", "index.js", "langkaia.js", "score.js", "shared.js"]);
   });
 });

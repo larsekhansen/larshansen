@@ -52,6 +52,35 @@ export function iconFiles(): Record<string, string | Uint8Array> {
   return files;
 }
 
+/** A file of the build as `forPlayers` reads it (Rollup's chunk or asset). */
+export interface Out {
+  type: "chunk" | "asset";
+  isEntry?: boolean;
+  facadeModuleId?: string | null;
+  imports?: string[];
+  dynamicImports?: string[];
+}
+
+/** The tools' own pages (`?debug` and `?listen`): what only they load is fetched when one is opened, never kept for every player. */
+const TOOLS = /\/src\/(debug|listen)\.ts$/;
+
+/**
+ * The files the worker keeps (order 123, #395 item 2): every asset, and every chunk the first script reaches by its imports, static or
+ * lazy, without passing through a tool's page (`TOOLS`). So `?debug`'s chunk and what it alone brings (the grain study, the scripted
+ * routes), and the listening page's, about 44 kB gzipped, are not fetched by every installed worker; asked for, they come from the network.
+ */
+export function forPlayers(bundle: Record<string, Out>): Set<string> {
+  const kept = new Set(Object.keys(bundle).filter((f) => bundle[f].type === "asset"));
+  const go = (f: string) => {
+    const c = bundle[f];
+    if (!c || kept.has(f) || (c.facadeModuleId && TOOLS.test(c.facadeModuleId))) return;
+    kept.add(f);
+    for (const n of [...(c.imports ?? []), ...(c.dynamicImports ?? [])]) go(n);
+  };
+  for (const f of Object.keys(bundle)) if (bundle[f].isEntry) go(f);
+  return kept;
+}
+
 /** `worker.ts` as plain JavaScript: its types gone, its `export`s with them, ready to be called in `sw.js`. */
 export async function workerCode(): Promise<string> {
   const file = fileURLToPath(new URL("./worker.ts", import.meta.url));
@@ -86,7 +115,8 @@ export function homeScreen(away = awayBuild(process.env)): Plugin {
         const out = bundle[f];
         hash.update(f).update(out.type === "chunk" ? out.code : typeof out.source === "string" ? out.source : Buffer.from(out.source));
       }
-      const files = ["", ...names.filter((f) => f !== "index.html")];
+      const played = forPlayers(bundle as unknown as Record<string, Out>);
+      const files = ["", ...names.filter((f) => f !== "index.html" && played.has(f))];
       const kept = { build: hash.digest("hex").slice(0, 12), scope: base, first: first.fileName, files };
       this.emitFile({ type: "asset", fileName: "sw.js", source: await workerFile(away, kept) });
     }
