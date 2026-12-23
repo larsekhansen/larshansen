@@ -91,3 +91,24 @@ Pending: the chain (`bin/measures122.sh`) started at 02:55 on the final code (`5
   no chunk grew by 1 kB (the light file +145 bytes, the night's file +125, Østensjøvannet's +104).
 - **The 85 places' pictures** (`work/pics-m85-f85.txt`): upright as an iPhone takes them and on its side, origin/main's build against the
   final one, at the quality the page picks by itself and with the page's motion on: **170 of 170 byte-identical**, none missing.
+- **Frame time and draws** (`work/perf-summary.txt`, `work/perf-max.txt`; `?debug&perf`, origin/main's build and the final one
+  alternated, before, after, before, after, two passes each, nothing else running; the mean of the two passes):
+
+  | | origin/main | after | the noise (the same build twice: median, 95th, most) |
+  |---|---|---|---|
+  | Upright, the 85, mean | 27.05 ms | 25.08 ms | 2.1 %, 5.0 %, 13.6 % |
+  | Upright, the ten heaviest (origin/main's) | 48.6 ms | 35.8 ms | |
+  | Upright, the ten heaviest after (its own) | | 36.7 ms | |
+  | Nordmarka's middle upright | 72.1 ms | 39.7 ms | |
+  | On its side, the 85, mean | 25.48 ms | 24.12 ms | 3.9 %, 10.5 %, 15.3 % |
+  | On its side, the ten heaviest of the 85 | 47.1 ms | 34.6 ms | |
+  | On its side, order 121's ten (the plough, the heads) | 18.4 ms | 17.9 ms | 1.3 %, 4.9 %, 5.8 % |
+
+  The heaviest before, upright: Nordmarka's middle 72.1 to 39.7, its third heavy place 72.1 to 40.2, its first 57.5 to 35.1, its second
+  51.5 to 34.8, its start 42.9 to 25.2, Langkaia's start 41.3 to 40.1 (first in the list: a cold browser, `before.md`), Gamle Oslo's
+  middle 37.8 to 37.4, Østensjøvannet's three 37.5, 37.2 and 36.7 to 35.3, 35.5 and 34.2. On its side Nordmarka's five 62.0, 61.7, 61.1,
+  53.6 and 45.7 to 25.4, 36.3, 36.7, 31.9 and 31.6. **Heavier beyond the noise** (both after passes over both before passes, by more
+  than the noise's 95th percentile): none, upright or on its side. **Draws**: rectangles and copies over the 85 upright 346,034 to
+  342,609 (-1.0 %), on its side -1.3 %; no level's heaviest frame grew (most growth +0.0 %).
+- **The contact sheet** of the ten heaviest places upright, after: `~/.cache/claude-scratch-larshansen/o122/shots-heaviest-upright.png`
+  (looked at: each place as before, Nordmarka's dark, its dawn, Østensjøvannet's sun).
