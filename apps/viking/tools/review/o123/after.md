@@ -85,6 +85,10 @@ The chain (`bin/measures123.sh`, from order 122's) started on the final code at 
 - **The front page** (10:21): **28 of 28 byte-identical**; `apps/landing` and `packages/` untouched (no line of either in the
   branch's diff), so its sounds are the same.
 
+- **The run files and the maze** (10:57; `work/runfiles.txt`, `work/maze-runs.diff`): the **51 run files byte-identical** to order 120's
+  references (the classic body, the snappy body on the classic routes and on its own); the maze's runs the same but for the line naming
+  where the ghosts were written (o118's path against o123's), as in order 122; **the ghosts identical** (07b7a1800948).
+
 (The chain's further results follow as they finish.)
 
 ## 5. Files
