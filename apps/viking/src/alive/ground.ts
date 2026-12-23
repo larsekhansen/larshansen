@@ -1146,6 +1146,11 @@ function rectsOf(p: Piece): Int16Array {
 }
 
 /** A prop's piece at world (x, y), its top left: one copy (where there is no page, its runs joined into rectangles: `rectsOf`). */
+/**
+ * The light on the pieces drawn now (order 124, `alive/falling.ts`): `kept` the pieces so finished, `done` the finish, painted once on a
+ * copy of the piece; null, and a piece is drawn plain.
+ */
+export const DRESS: { now: { kept: Map<Piece, HTMLCanvasElement>; done(plain: HTMLCanvasElement): HTMLCanvasElement } | null } = { now: null };
 export function drawProp(p: Piece, x: number, y: number, w: number) {
   const r = p.runs;
   if (typeof document === "undefined") {
@@ -1164,6 +1169,11 @@ export function drawProp(p: Piece, x: number, y: number, w: number) {
       g.fillRect(r[i], r[i + 1], r[i + 2], 1);
     }
     propCanvas.set(p, c);
+  }
+  if (DRESS.now) {
+    const plain = c;
+    c = DRESS.now.kept.get(p);
+    if (!c) DRESS.now.kept.set(p, (c = DRESS.now.done(plain)));
   }
   ctx().drawImage(c, Math.round(x) - view.camX, Math.round(y) - view.camY);
 }

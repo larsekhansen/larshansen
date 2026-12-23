@@ -317,10 +317,10 @@ function drawBelow(map: TileMap, art: Art, sky: Sky) {
   }
 }
 
-/** After dark: the standing tops of the one-way ledges and crates in view again, so they keep their light (order 18). */
-export function standTops(map: TileMap, art: Art) {
+/** After dark: the standing tops of the one-way ledges and crates in view again, so they keep their light (order 18). `lips`: only the paint on the ground's lips (order 124). */
+export function standTops(map: TileMap, art: Art, lips?: boolean) {
   forVisibleTiles(map, (t, c, r, x, y) => {
-    if ((map.isOneWay(c, r) || t === "B") && map.tileAt(c, r - 1) !== t && (art.ledges[t] || t === "B" || map.isOneWay(c, r))) tileTop(x, y, map.tileAt(c - 1, r) !== t, map.tileAt(c + 1, r) !== t);
+    if (!lips && (map.isOneWay(c, r) || t === "B") && map.tileAt(c, r - 1) !== t && (art.ledges[t] || t === "B" || map.isOneWay(c, r))) tileTop(x, y, map.tileAt(c - 1, r) !== t, map.tileAt(c + 1, r) !== t);
     const sides = lipSides(map, c, r);
     if (sides === -1 || sides === 2) lipPaint(x, y, -1);
     if (sides === 1 || sides === 2) lipPaint(x, y, 1);

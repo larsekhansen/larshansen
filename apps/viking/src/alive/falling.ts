@@ -1,0 +1,754 @@
+// Light that falls (order 124, ADR 0102). A place's sun, moon, lamps and windows were things; here their light falls on something: a
+// glow round the source in the sky, shafts through the air, a lit edge on what faces the light and shade on what does not, shade laid on
+// the ground in the shape of what casts it, a window's light laid out with its bars, a road of light on water, dapple, a caustic net.
+//
+// One system: this file is the tools, `alive/falls.ts` the first level's use of them; every other level names its light in its own file
+// (`LevelDef.falls`, a `Fall` an hour) and calls the tools with what is its own. The page calls `fallen` three times a frame:
+//   0  once the layers behind the street are drawn: the sky's glow, the water far out, the lit edges of the layers, the shafts;
+//   1  on the street once its backdrop is drawn, before the boards and the tiles: walls, crowns, roofs, windows;
+//   2  on the street once the tiles are drawn, before anything that moves, hurts or is taken: the ground.
+// So nothing of it lies over a word, a board, the bar, the pad, him or anything he reads; what light touches him is feel's (`onHim`).
+// Everything is laid after the hour's tint, in its own colour, and only on what is already painted where it must not stand in the air.
+//
+// Painted once and copied (ADR 0036): `sheet`s, kept for the place shown and let go with it. What is cast is copied live from the canvas
+// it is cast by, so shade always has the shape of what stands there.
+//
+// Off (`falling.on = false`, `?debug&nolight`), every picture is as before order 124.
+import { TILE } from "@larshansen/pixelkit/config";
+import type { Phase } from "@larshansen/pixelkit/oslo";
+import { ctx, layerOrigin, lights, target, view } from "@larshansen/pixelkit/paint";
+import type { Stage } from "@larshansen/pixelkit/stage";
+import { FINISH } from "@larshansen/pixelkit/kept";
+import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import type { Fall, LevelDef, View } from "../levels/types";
+import { standTops } from "../render/tiles";
+import { quality } from "../view";
+import { DRESS } from "./ground";
+import { RISE } from "./midground";
+
+export const falling = { on: typeof location === "undefined" || !((q) => q.has("debug") && q.has("nolight"))(new URLSearchParams(location.search)) };
+
+type G = CanvasRenderingContext2D;
+export type Rgb = readonly [number, number, number];
+
+/** A colour's three channels. */
+export const rgbOf = (hex: string): Rgb => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+export const rgba = (hex: string, a: number) => {
+  const [r, g, b] = rgbOf(hex);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+};
+
+/** A number from 0 to 1 for whole numbers, the same every visit. */
+export const rnd = (a: number, b = 0) => {
+  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+/** Slow, smooth noise along a line (0 to 1). */
+export const wave = (x: number, seed = 0) => {
+  const i = Math.floor(x);
+  const f = x - i;
+  const k = f * f * (3 - 2 * f);
+  return rnd(i, seed) * (1 - k) + rnd(i + 1, seed) * k;
+};
+
+// --- What is painted once -----------------------------------------------------------------------------------------------------------------
+const kept = new Map<string, HTMLCanvasElement>();
+let place = "";
+/** The canvases kept now, by name, and their size (for the tools and the tests: under four megapixels together). */
+export const sheets = () => [...kept].map(([k, c]) => [k, c.width, c.height] as const);
+
+const canvas = (w: number, h: number) => {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+};
+
+/**
+ * A piece of light or shade, painted once for the place shown: `at` gives each pixel's step (0 none, 1 the faintest), each step its colour
+ * with how much of it lies there. A few clean steps with drawn edges, never a smooth gradient (the grain of ADR 0045).
+ */
+export function sheet(key: string, w: number, h: number, steps: readonly string[], at: (x: number, y: number) => number): HTMLCanvasElement {
+  const c = kept.get(key);
+  if (c) return c;
+  const made = canvas(w, h);
+  const g = made.getContext("2d")!;
+  // A row at a time in runs of one step: a rectangle each.
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; ) {
+      const s = at(x, y) | 0;
+      let n = 1;
+      while (x + n < w && (at(x + n, y) | 0) === s) n++;
+      if (s > 0) {
+        g.fillStyle = steps[Math.min(s, steps.length) - 1];
+        g.fillRect(x, y, n, 1);
+      }
+      x += n;
+    }
+  kept.set(key, made);
+  return made;
+}
+
+/** `n` steps of one colour up to `most`: even to the eye. */
+export const stepsOf = (hex: string, n: number, most: number, from = most / n) => Array.from({ length: n }, (_, i) => rgba(hex, +(from + ((most - from) * i) / Math.max(1, n - 1)).toFixed(3)));
+
+let spare: G | null = null;
+/** A spare canvas the size of the view, cleared where asked. */
+function scratch(h = view.h): G {
+  if (!spare || spare.canvas.width !== view.w || spare.canvas.height !== view.h) spare = canvas(view.w, view.h).getContext("2d")!;
+  spare.setTransform(1, 0, 0, 1, 0, 0);
+  spare.globalCompositeOperation = "source-over";
+  spare.globalAlpha = 1;
+  spare.imageSmoothingEnabled = false;
+  spare.clearRect(0, 0, view.w, h);
+  return spare;
+}
+
+// --- Where things are ---------------------------------------------------------------------------------------------------------------------
+/** What a place's light is given each frame. */
+export interface Lit {
+  v: View;
+  def: LevelDef;
+  map: TileMap;
+  phase: Phase;
+  /** The light's own time (still with reduced motion, and at a rung that has dropped what moves). */
+  t: number;
+  /** Whether what moves is drawn (rung 3 and up), and what is small (rung 2 and up). */
+  lively: boolean;
+  /** His middle's row on the screen. */
+  him: number;
+  /** The screen is held upright. */
+  tall: boolean;
+  stage: Stage;
+  /** The far layers kept from an earlier frame (rung 2 and under): nothing may be laid on them again. */
+  keep?: ReadonlySet<number>;
+}
+
+/** The screen row of world y `wy` on a far layer at `f` of the camera's speed (its share of the vertical, ADR 0063). */
+export const farRow = (wy: number, f: number) => wy - view.camY - (view.reduced ? 0 : Math.round((1 - f) * RISE.now));
+
+/** Screen x of what stands at world x `wx` where the layer goes at `f` of the camera's speed, on a canvas of the depth `on`. */
+export const farX = (wx: number, f: number, on = f) => {
+  const o = layerOrigin(on);
+  return Math.round(wx * (view.reduced ? 1 : f) - layerOrigin(f) + (o - Math.floor(o)));
+};
+
+/** A stretch of ground seen from above: world x from `x0` to `x1`, its top at world y `y`, and how far down it is ground. */
+export interface Top {
+  x0: number;
+  x1: number;
+  y: number;
+  deep: number;
+}
+const RIM_ROWS = 24;
+/** Every stretch of solid ground's top in view, water's bed left out: where light and shade can lie. */
+export function tops(map: TileMap): Top[] {
+  const out: Top[] = [];
+  const c0 = Math.max(0, Math.floor(view.camX / TILE) - 1);
+  const c1 = Math.min(map.cols - 1, Math.floor((view.camX + view.w) / TILE) + 1);
+  const r0 = Math.max(0, Math.floor(view.camY / TILE) - 1);
+  const r1 = Math.min(map.rows - 1, Math.floor((view.camY + view.h) / TILE));
+  const open: (Top | undefined)[] = [];
+  for (let c = c0; c <= c1; c++)
+    for (let r = r0; r <= r1; r++) {
+      const top = map.isSolid(c, r) && (r === 0 || (!map.isSolid(c, r - 1) && !map.isWater(c, r - 1))) && map.tileAt(c, r) !== "B";
+      const was = open[r];
+      if (!top) {
+        open[r] = undefined;
+        continue;
+      }
+      if (was) {
+        was.x1 = (c + 1) * TILE;
+        continue;
+      }
+      let deep = 1;
+      while (deep < RIM_ROWS && (r + deep >= map.rows || map.isSolid(c, r + deep))) deep++;
+      out.push((open[r] = { x0: c * TILE, x1: (c + 1) * TILE, y: r * TILE, deep: deep * TILE }));
+    }
+  return out;
+}
+
+// --- Tools --------------------------------------------------------------------------------------------------------------------------------
+/**
+ * The edge of what a canvas shows, on the side that faces the light, `n` pixels wide, in `colour`: every roof, crown, trunk and statue is
+ * lit where the sun reaches it. `dx`, `dy`: which way the light comes from (1, 0: from the right; 1, -1: from the right and above).
+ */
+export function edge(g: G, colour: string, dx: number, dy: number, y0 = 0, y1 = view.h) {
+  y0 = Math.max(0, Math.round(y0));
+  const h = Math.min(view.h, Math.round(y1)) - y0;
+  if (h <= 0) return;
+  const s = scratch(h);
+  s.drawImage(g.canvas, 0, y0, view.w, h, 0, 0, view.w, h);
+  s.globalCompositeOperation = "destination-out";
+  s.drawImage(g.canvas, 0, y0, view.w, h, -dx, -dy, view.w, h);
+  s.globalCompositeOperation = "source-in";
+  s.fillStyle = colour;
+  s.fillRect(0, 0, view.w, h);
+  g.globalCompositeOperation = "source-over";
+  g.drawImage(s.canvas, 0, 0, view.w, h, 0, y0, view.w, h);
+}
+
+/** One colour over all that a canvas shows, from row `y0` to `y1` (nothing where it is empty). */
+export function over(g: G, colour: string, y0 = 0, y1 = view.h, x0 = 0, x1 = view.w) {
+  if (y1 <= y0 || x1 <= x0) return;
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = colour;
+  g.fillRect(Math.round(x0), Math.round(y0), Math.round(x1 - x0), Math.round(y1 - y0));
+  g.globalCompositeOperation = "source-over";
+}
+
+/** A sheet laid on what a canvas shows (`atop`), or in the air too. */
+export function lay(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, atop = true, w = c.width, h = c.height) {
+  x = Math.round(x);
+  y = Math.round(y);
+  if (a <= 0 || x >= view.w || y >= view.h || x + w <= 0 || y + h <= 0) return;
+  g.globalAlpha = a;
+  if (atop) g.globalCompositeOperation = "source-atop";
+  g.drawImage(c, 0, 0, w, h, x, y, w, h);
+  g.globalCompositeOperation = "source-over";
+  g.globalAlpha = 1;
+}
+
+/** A sheet that repeats across the view, its own x 0 at screen x `x`. */
+export function across(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, atop = false, x0 = 0, x1 = view.w) {
+  const w = c.width;
+  y = Math.round(y);
+  if (a <= 0 || y >= view.h || y + c.height <= 0) return;
+  g.globalAlpha = a;
+  if (atop) g.globalCompositeOperation = "source-atop";
+  let at = Math.round(x) % w;
+  if (at > 0) at -= w;
+  for (; at < x1; at += w) {
+    const a0 = Math.max(at, x0);
+    const a1 = Math.min(at + w, x1);
+    if (a1 > a0) g.drawImage(c, a0 - at, 0, a1 - a0, c.height, a0, y, a1 - a0, c.height);
+  }
+  g.globalCompositeOperation = "source-over";
+  g.globalAlpha = 1;
+}
+
+/** The glow round a light: rings, each fainter outward and a little ragged, `r` across its half and `flat` times as high. */
+export function glow(key: string, r: number, steps: readonly string[], flat = 1, core = 0): HTMLCanvasElement {
+  const h = Math.round(r * flat);
+  return sheet(`glow ${key} ${r} ${flat}`, r * 2 + 1, h * 2 + 1, steps, (x, y) => {
+    const dx = (x - r) / r;
+    const dy = (y - h) / h;
+    const a = Math.atan2(dy, dx);
+    const d = Math.sqrt(dx * dx + dy * dy) + (wave(((a + Math.PI) / Math.PI) * 9, r) - 0.5) * 0.045;
+    if (d >= 1) return 0;
+    const k = d <= core ? 1 : 1 - (d - core) / (1 - core);
+    return Math.ceil(k * k * steps.length + 0.0001);
+  });
+}
+
+/** How shafts stand in a place's air (`shafts`). */
+export interface Shafts {
+  /** Names the sheet. */
+  key: string;
+  colour: string;
+  /** The most of the colour a pixel gets. */
+  most: number;
+  /** How far a shaft leans: art pixels to the side for each one down; positive, the light comes from the right. */
+  lean: number;
+  /** The sheet's height; its foot is laid at the ground. */
+  h: number;
+  /** How many, over a stretch of `span` art pixels, and how wide each may be. */
+  n: number;
+  span: number;
+  wide: readonly [number, number];
+  /** Where a shaft may begin and end, as shares of the height (0 the top). */
+  from: readonly [number, number];
+  to: readonly [number, number];
+  seed: number;
+}
+/**
+ * Shafts of light, painted once: each a bundle of fibres one pixel wide that begin where a gap lets them through, brightest just there,
+ * and fray out one after another before the ground; uneven in width, strength and length, and in a few steps, so no edge is a gradient.
+ */
+export function shafts(s: Shafts): HTMLCanvasElement {
+  const beams = Array.from({ length: s.n }, (_, i) => {
+    const q = (k: number) => rnd(i * 7 + k, s.seed);
+    const w = s.wide[0] + (s.wide[1] - s.wide[0]) * q(1) ** 1.6;
+    return { c: ((i + 0.15 + 0.7 * q(2)) * s.span) / s.n, w, p: 0.45 + 0.55 * q(3), a: s.from[0] + (s.from[1] - s.from[0]) * q(4), b: s.to[0] + (s.to[1] - s.to[0]) * q(5) };
+  });
+  // Each fibre's strength and length, by where it meets the ground.
+  const fib = Array.from({ length: s.span }, (_, u) => {
+    const own = 0.72 + 0.28 * wave(u / 2.3, s.seed + 5);
+    return beams.flatMap((b) => {
+      const d = Math.abs(((u - b.c + s.span * 1.5) % s.span) - s.span / 2) / b.w;
+      if (d >= 1) return [];
+      return [{ p: b.p * own * (d < 0.45 ? 1 : 1 - ((d - 0.45) / 0.55) ** 1.4), a: b.a + 0.05 * (rnd(u, s.seed + 9) - 0.5), b: b.b - 0.16 * rnd(u >> 1, s.seed + 11) }];
+    });
+  });
+  const n = 6;
+  return sheet(`shafts ${s.key} ${s.h}`, s.span, s.h, stepsOf(s.colour, n, s.most, s.most / n), (x, y) => {
+    const u = Math.floor(x - s.lean * (s.h - 1 - y));
+    const at = y / s.h;
+    let k = 0;
+    for (const f of fib[((u % s.span) + s.span) % s.span]) {
+      if (at < f.a || at > f.b) continue;
+      const l = (at - f.a) / (f.b - f.a);
+      k += f.p * (l < 0.06 ? l / 0.06 : (1 - (l - 0.06) / 0.94) ** 0.8);
+    }
+    return Math.floor(Math.min(1, k) * n + 0.25);
+  });
+}
+
+/** A shape laid down on the ground by the light: how (`cast`). */
+export interface Cast {
+  /** The shade's colour, with how much of it lies at the caster's foot, and farther off. */
+  near: string;
+  far: string;
+  /** How deep the ground lies toward the viewer: rows of shade under the ground's top. */
+  deep: number;
+  /** How tall a thing's shade is, for each pixel of its height; and how far it leans aside for each row down (negative: to the left). */
+  long: number;
+  lean: number;
+  /** The rows under the ground's top it starts. */
+  from?: number;
+}
+let shape: G | null = null;
+/** Keeps the shape of what stands on the street's backdrop, before the boards and the tiles go over it: what `thrown` lays on the ground. */
+export function behind(_l: Lit, g: G) {
+  if (!shape || shape.canvas.width !== view.w || shape.canvas.height !== view.h) shape = canvas(view.w, view.h).getContext("2d")!;
+  shape.globalCompositeOperation = "source-over";
+  shape.clearRect(0, 0, view.w, view.h);
+  shape.drawImage(g.canvas, 0, 0);
+}
+/**
+ * The shade of what stands behind the lane, thrown toward the viewer over the ground: the backdrop over each stretch of ground, turned over
+ * at its foot, leaning away from the light. The gate's bars, a trunk, a gable, a tooth of the wall: whatever is there, in its shape.
+ */
+export function thrown(g: G, c: Cast, ground: readonly Top[], from: HTMLCanvasElement | undefined = shape?.canvas) {
+  if (!from) return;
+  const at = c.from ?? 0;
+  for (const s of ground) {
+    const y = s.y - view.camY;
+    const x0 = Math.max(0, s.x0 - view.camX);
+    const x1 = Math.min(view.w, s.x1 - view.camX);
+    if (x1 <= x0 || y < 4 || y >= view.h) continue;
+    const deep = Math.min(c.deep, s.deep);
+    const up = Math.min(y, Math.ceil(deep / c.long));
+    const k = scratch(deep);
+    // Row i over the foot falls `long` rows down for each row up, and `lean` aside for each row down.
+    k.setTransform(1, 0, -c.lean * c.long, -c.long, 0, 0);
+    k.drawImage(from, 0, y - up, view.w, up, 0, -up, view.w, up);
+    k.setTransform(1, 0, 0, 1, 0, 0);
+    k.globalCompositeOperation = "source-in";
+    const half = Math.round(deep * 0.5);
+    k.fillStyle = c.near;
+    k.fillRect(0, 0, view.w, half);
+    k.fillStyle = c.far;
+    k.fillRect(0, half, view.w, deep - half);
+    g.drawImage(k.canvas, x0, 0, x1 - x0, deep, x0, y + at, x1 - x0, deep);
+  }
+}
+
+/** The ground going down into shade under its top: `steps` of colour, each from so many rows down (its edge a little uneven). */
+export function foot(g: G, key: string, ground: readonly Top[], colour: string, steps: readonly (readonly [number, number])[], span = 160) {
+  const h = view.h;
+  const last = steps[steps.length - 1][0] + 6;
+  const c = sheet(`foot ${key}`, span, last, steps.map(([, a]) => rgba(colour, a)), (x, y) => {
+    let k = 0;
+    for (const [d] of steps) if (y >= d + Math.round((wave(x / 9, d) - 0.5) * 5 + (rnd(x >> 1, d) - 0.5) * 2)) k++;
+    return k;
+  });
+  for (const s of ground) {
+    const y = s.y - view.camY;
+    const x0 = Math.max(0, s.x0 - view.camX);
+    const x1 = Math.min(view.w, s.x1 - view.camX);
+    if (x1 <= x0 || y >= h) continue;
+    const deep = s.y + s.deep >= view.camY + h || s.deep >= RIM_ROWS * TILE ? h - y : s.deep;
+    for (let x = x0; x < x1; ) {
+      const u = (((x + view.camX) % span) + span) % span;
+      const w = Math.min(span - u, x1 - x);
+      const m = Math.min(last, deep);
+      if (y + m > 0) g.drawImage(c, u, 0, w, m, x, y, w, m);
+      x += w;
+    }
+    if (deep > last) {
+      g.fillStyle = rgba(colour, steps[steps.length - 1][1]);
+      g.fillRect(x0, Math.max(0, y + last), x1 - x0, deep - last);
+    }
+  }
+}
+
+/** The light of an opening laid down along the ground (`pane`): the window's shape, its bars, spreading and fading as it goes. */
+export interface Pane {
+  w: number;
+  /** Rows of ground it reaches over, and how far it leans aside a row. */
+  long: number;
+  lean: number;
+  /** Upright bars and cross bars. */
+  bars: number;
+  rows: number;
+  steps: readonly string[];
+  /** How much wider it is at its far end, art pixels a side. */
+  spread?: number;
+}
+export function pane(p: Pane): HTMLCanvasElement {
+  const spread = p.spread ?? 3;
+  const off = Math.max(0, -p.lean * p.long) + spread;
+  const W = Math.ceil(p.w + Math.abs(p.lean) * p.long + spread * 2);
+  return sheet(`pane ${p.w} ${p.long} ${p.lean} ${p.bars} ${p.rows} ${p.steps[0]}`, W, p.long, p.steps, (x, y) => {
+    const l = (y + 0.5) / p.long;
+    const wide = p.w + spread * 2 * l;
+    const u = (x + 0.5 - off - p.lean * y + spread * l) / wide;
+    if (u < 0 || u >= 1) return 0;
+    // The bars' shade, soft (a pixel) and wider the farther it falls.
+    const bar = p.bars ? Math.abs(u * (p.bars + 1) - Math.round(u * (p.bars + 1))) * (wide / (p.bars + 1)) : 9;
+    const b = Math.round(u * (p.bars + 1));
+    if (b > 0 && b <= p.bars && bar < 0.7) return 0;
+    if (p.rows) {
+      const q = l ** 0.8 * (p.rows + 1);
+      if (Math.round(q) > 0 && Math.round(q) <= p.rows && Math.abs(q - Math.round(q)) * p.long < 0.55 * (p.rows + 1)) return 0;
+    }
+    const side = Math.min(u, 1 - u) * wide;
+    const k = (1 - l) ** 0.75 * p.steps.length;
+    return Math.max(0, Math.ceil(k - (side < 1 ? 1 : 0) - (rnd(x, y) > 0.86 && l > 0.6 ? 1 : 0)));
+  });
+}
+/** Where a pane's own left edge at its top stands in its sheet. */
+export const paneLeft = (p: Pane) => Math.ceil(Math.max(0, -p.lean * p.long) + (p.spread ?? 3));
+
+/**
+ * A road of light on water, from the far shore toward him under the sun or the moon: dashes that lie closer and wider the nearer, each
+ * coming and going on its own slow beat. `x` the light's column; rows from `y0` to `y1`; `wide` its half at the far and the near end.
+ */
+export function road(g: G, t: number, x: number, y0: number, y1: number, wide: readonly [number, number], colours: readonly string[], seed = 1, step = 2, atop = true) {
+  if (atop) g.globalCompositeOperation = "source-atop";
+  const a = Math.max(0, Math.round(y0));
+  const b = Math.min(view.h, Math.round(y1));
+  for (let i = Math.max(0, Math.ceil((a - y0) / step)); y0 + i * step < b; i++) {
+    const y = Math.round(y0 + i * step);
+    const l = (y - y0) / Math.max(1, y1 - y0);
+    const half = wide[0] + (wide[1] - wide[0]) * l;
+    const n = 2 + Math.floor(half / 5);
+    for (let k = 0; k < n; k++) {
+      const q = rnd(i * 5 + k, seed);
+      const beat = 0.5 + 0.5 * Math.sin(t * (0.011 + 0.012 * q) + q * 40);
+      const at = (rnd(k * 3 + i, seed + 2) - 0.5) * 2;
+      const near = 1 - Math.abs(at);
+      const s = near * 0.75 + beat * 0.6 - 0.35;
+      if (s <= 0) continue;
+      const w = Math.max(1, Math.round((1 + half * 0.45 * rnd(k + 9, i + seed)) * (0.5 + s)));
+      g.fillStyle = colours[Math.min(colours.length - 1, Math.floor(s * colours.length))];
+      g.fillRect(Math.round(x + at * half - w / 2 + Math.sin(t * 0.013 + i) * 0.8), y, w, 1);
+    }
+  }
+  g.globalCompositeOperation = "source-over";
+}
+
+/**
+ * Patches of light on the ground under crowns: light through leaves is round, so it lies as flat ovals, some together; two sheets go
+ * slowly against each other as the crowns move.
+ */
+export function dapple(key: string, w: number, h: number, steps: readonly string[], seed: number, n: number): HTMLCanvasElement {
+  const spots = Array.from({ length: n }, (_, i) => ({ x: ((i + rnd(i, seed)) * w) / n, y: rnd(i, seed + 1) * h, a: 2.5 + 6 * rnd(i, seed + 2) ** 2, s: 0.55 + 0.45 * rnd(i, seed + 3) }));
+  return sheet(`dapple ${key} ${seed}`, w, h, steps, (x, y) => {
+    let k = 0;
+    for (const s of spots) {
+      const dx = Math.abs(((x - s.x + w * 1.5) % w) - w / 2) / s.a;
+      const dy = Math.abs(y + 0.5 - s.y) / Math.max(1, s.a * 0.32);
+      const d = dx * dx + dy * dy;
+      if (d < 1) k = Math.max(k, s.s * (d < 0.5 ? 1 : 0.6));
+    }
+    return Math.ceil(k * steps.length - 0.15);
+  });
+}
+
+/** The net of light water throws on what stands by it: thin bright lines that meet and part (`k` of `NETS` frames, slowly one into the next). */
+export const NETS = 8;
+export function net(key: string, w: number, h: number, steps: readonly string[], k: number, cell = 13): HTMLCanvasElement {
+  const nx = Math.round(w / cell);
+  const ny = Math.max(1, Math.round(h / (cell * 0.6)));
+  const turn = (k / NETS) * Math.PI * 2;
+  return sheet(`net ${key} ${k}`, w, h, steps, (x, y) => {
+    // The distance to the two nearest of a jittered grid of points: bright where they are as near.
+    let a = 9;
+    let b = 9;
+    const gx = (x / w) * nx;
+    const gy = (y / h) * ny;
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) {
+        const cx = Math.floor(gx) + i;
+        const cy = Math.floor(gy) + j;
+        const wx = ((cx % nx) + nx) % nx;
+        const wy = ((cy % ny) + ny) % ny;
+        const p = rnd(wx * 13 + wy, 3) * Math.PI * 2;
+        const dx = cx + 0.5 + 0.38 * Math.cos(turn + p) - gx;
+        const dy = cy + 0.5 + 0.38 * Math.sin(turn + p * 1.7) - gy;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < a) (b = a), (a = d);
+        else if (d < b) b = d;
+      }
+    const e = b - a;
+    return e < 0.07 ? steps.length : e < 0.14 ? Math.max(1, steps.length - 1) : e < 0.22 && steps.length > 2 ? 1 : 0;
+  });
+}
+
+/** Dust that turns bright as it crosses the light: single pixels, each on its own slow way, seen only while `inLight` (0 to 1) says so. */
+export function motes(g: G, t: number, n: number, colour: Rgb, most: number, y0: number, y1: number, speed: number, inLight: (x: number, y: number) => number, seed = 3) {
+  const o = layerOrigin(speed);
+  for (let i = 0; i < n; i++) {
+    const w = view.w + 24;
+    const x = Math.round(((((rnd(i, seed) * w * 3 + t * (0.04 + 0.05 * rnd(i, seed + 1)) - o) % w) + w) % w) - 12);
+    const h = Math.max(1, y1 - y0);
+    const y = Math.round(y0 + ((((rnd(i, seed + 2) * h + t * 0.03 * (rnd(i, seed + 3) - 0.35)) % h) + h) % h) + Math.sin(t * 0.02 + i) * 2);
+    const a = most * inLight(x, y) * (0.6 + 0.4 * Math.sin(t * 0.03 + i * 2.1));
+    if (a < 0.08) continue;
+    g.fillStyle = `rgba(${colour[0]}, ${colour[1]}, ${colour[2]}, ${a.toFixed(2)})`;
+    g.fillRect(x, y, 1, 1);
+  }
+}
+
+/** What stands over the row `y` on a canvas, turned over into the water under it: `h` rows of it, `long` times as long, broken by the ripples. */
+export function mirror(g: G, y: number, h: number, long: number, a: number, t: number, from: HTMLCanvasElement = g.canvas, foot = y) {
+  y = Math.round(y);
+  foot = Math.round(foot);
+  if (foot < h || y >= view.h) return;
+  g.globalCompositeOperation = "source-atop";
+  g.imageSmoothingEnabled = false;
+  for (let i = 0; i < h * long && y + i < view.h; i++) {
+    if (i % 3 === 2) continue;
+    const dx = Math.round(Math.sin(t * 0.03 + i * 1.9) * (0.4 + i * 0.05));
+    g.globalAlpha = a * (1 - i / (h * long));
+    g.drawImage(from, 0, foot - 1 - Math.floor(i / long), view.w, 1, dx, y + i, view.w, 1);
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "source-over";
+}
+
+/** The stretches of open water in view, each with its surface's world y: where he runs over it. */
+export function waters(map: TileMap): Top[] {
+  const out: Top[] = [];
+  const c0 = Math.max(0, Math.floor(view.camX / TILE));
+  const c1 = Math.min(map.cols - 1, Math.floor((view.camX + view.w) / TILE));
+  const r0 = Math.max(1, Math.floor(view.camY / TILE));
+  const r1 = Math.min(map.rows - 1, Math.floor((view.camY + view.h) / TILE));
+  for (let c = c0; c <= c1; c++)
+    for (let r = r0; r <= r1; r++) {
+      if (!map.isWater(c, r)) continue;
+      const last = out[out.length - 1];
+      if (last && last.y === r * TILE && last.x1 === c * TILE) last.x1 += TILE;
+      else out.push({ x0: c * TILE, x1: (c + 1) * TILE, y: r * TILE, deep: 0 });
+      break;
+    }
+  return out;
+}
+/** Draws only on the open water in view, each stretch `rows` deep. */
+export function onlyWater(g: G, w: readonly Top[], rows: number, draw: (y: number) => void) {
+  for (const y of new Set(w.map((s) => s.y))) {
+    g.save();
+    g.beginPath();
+    for (const s of w) if (s.y === y) g.rect(s.x0 - view.camX, y - view.camY, s.x1 - s.x0, rows);
+    g.clip();
+    draw(y - view.camY);
+    g.restore();
+  }
+}
+
+/**
+ * The sun or the moon where it stands in the sky, with its glow: on its side where the place's sky has it (`up` over the horizon at `x`
+ * across); upright, where the far ridge would hide it, lifted to `tall` over him, as the far view is, and its disc drawn there.
+ */
+export interface Sun {
+  x: number;
+  up: number;
+  tall: number;
+  r: number;
+  colour: string;
+  glow: readonly string[];
+  /** The glow's half across. */
+  wide: number;
+}
+export function sun(l: Lit, s: Sun): { x: number; y: number } {
+  const g = l.stage.g;
+  const base = l.map.height - 4 * TILE - 34 - view.camY - s.up;
+  const x = Math.round(view.w * s.x);
+  const lifted = l.tall && base > l.him - 76;
+  const y = Math.round(lifted ? l.him - s.tall : Math.max(10, base));
+  lay(g, glow("sun", s.wide, s.glow, 1, s.r / s.wide), x - s.wide, y - s.wide, 1, false);
+  if (lifted) lay(g, glow(`disc ${s.colour}`, s.r, [s.colour], 1, 1), x - s.r, y - s.r, 1, false);
+  return { x, y };
+}
+
+/** The pools under the lamps of the layer between, on the ground in front of them: flat ovals of their light, a few steps. */
+export function pools(g: G, ground: readonly Top[], from: readonly { x: number; y: number; w: number; kind: string }[], steps: readonly string[], half = 26, deep = 13) {
+  const c = sheet(`pool ${half} ${deep} ${steps[0]}`, half * 2 + 1, deep, steps, (x, y) => {
+    const d = Math.hypot((x - half) / half, (y + 0.5) / deep) + (wave(x / 5, 8) - 0.5) * 0.08;
+    return d >= 1 ? 0 : Math.ceil((1 - d) * steps.length);
+  });
+  for (const w of from) {
+    if (w.kind !== "lamp") continue;
+    const x = Math.round(w.x + w.w / 2);
+    const s = ground.find((q) => x + view.camX >= q.x0 && x + view.camX < q.x1 && q.y - view.camY > w.y);
+    if (!s) continue;
+    const a = Math.max(x - half, s.x0 - view.camX);
+    const b = Math.min(x + half + 1, s.x1 - view.camX);
+    if (b > a) g.drawImage(c, a - x + half, 0, b - a, Math.min(deep, s.deep), a, s.y - view.camY, b - a, Math.min(deep, s.deep));
+  }
+}
+
+/** What is lit over the water he runs over, turned over in it: each window's colour in broken dashes, under it. */
+export function inWater(l: Lit, g: G, colour: string, w = waters(l.map)) {
+  g.fillStyle = colour;
+  for (const q of windows) {
+    if (q.own || q.h < 3 || q.w < 3) continue;
+    const at = q.x + q.w / 2;
+    const s = w.find((k) => at >= k.x0 && at < k.x1 && k.y >= q.y && k.y - q.y < 70);
+    if (!s) continue;
+    for (let i = 0; i < 18; i += 2) {
+      const n = Math.max(1, Math.round(q.w * (0.9 - i * 0.035) - 2 * rnd(i, 5)));
+      g.globalAlpha = 1 - i / 20;
+      g.fillRect(Math.round(q.x + (q.w - n) / 2 + Math.sin(l.t * 0.04 + i * 1.3) * (0.5 + i * 0.07)) - view.camX, s.y - view.camY + 2 + i, n, 1);
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+// --- What faces the light -------------------------------------------------------------------------------------------------------------------
+/**
+ * How the pieces of a layer take the light (`Fall.edges`): a lit edge a pixel wide on the side the light comes from, a softer band inside
+ * it, and the side away from it going into shade in two steps, painted once on a copy of each piece (a tree, a house, a statue), so it
+ * costs nothing a frame.
+ */
+export interface Edges {
+  /** From the right (1) or the left (-1); from above too (`top`: the crowns' and the roofs' tops are lit). */
+  side: 1 | -1;
+  top?: boolean;
+  lit: string;
+  /** The band inside the edge, and how wide. */
+  soft?: readonly [string, number];
+  /** The shade on the side away, each a colour and how wide. */
+  shade?: readonly (readonly [string, number])[];
+}
+export type Layer = "far" | "mid" | "between" | "back";
+/** A piece wider than this is a stretch of something longer, laid end to end: its ends are not edges. */
+const STRETCH = 150;
+
+let small: G | null = null;
+function finish(g: G, x: number, y: number, w: number, h: number, e: Edges) {
+  if (!small || small.canvas.width < w || small.canvas.height < h) small = canvas(Math.max(w, small?.canvas.width ?? 96), Math.max(h, small?.canvas.height ?? 96)).getContext("2d")!;
+  const s = small;
+  const src = g.canvas;
+  const m = g.getTransform();
+  // A band `n` wide along one side, in `colour`: the piece less itself moved that far.
+  const band = (colour: string, dx: number, dy: number) => {
+    s.globalCompositeOperation = "source-over";
+    s.clearRect(0, 0, w, h);
+    s.drawImage(src, x, y, w, h, 0, 0, w, h);
+    s.globalCompositeOperation = "destination-out";
+    s.save();
+    s.beginPath();
+    s.rect(0, 0, w, h);
+    s.clip();
+    s.drawImage(src, x, y, w, h, dx, dy, w, h);
+    s.restore();
+    s.globalCompositeOperation = "source-in";
+    s.fillStyle = colour;
+    s.fillRect(0, 0, w, h);
+    if (w > STRETCH && dx) s.clearRect(dx > 0 ? 0 : w + dx, 0, Math.abs(dx), h);
+    g.globalCompositeOperation = "source-atop";
+    g.drawImage(s.canvas, 0, 0, w, h, x, y, w, h);
+    g.globalCompositeOperation = "source-over";
+  };
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const [colour, n] of e.shade ?? []) band(colour, e.side * n, 0);
+  if (e.soft) band(e.soft[0], -e.side * e.soft[1], e.top ? 1 : 0);
+  band(e.lit, -e.side, e.top ? 1 : 0);
+  g.setTransform(m);
+}
+
+const dressed = new Map<string, { kept: NonNullable<typeof DRESS.now>["kept"]; done(plain: HTMLCanvasElement): HTMLCanvasElement; tag: string; e: Edges }>();
+/** From here the pieces drawn take the light of this layer of the place (none: as they were painted). */
+export function dress(def: Pick<LevelDef, "id" | "falls"> | null, phase: Phase, layer: Layer) {
+  const e = def && fallOf(def, phase)?.edges?.[layer];
+  if (!e || typeof document === "undefined") {
+    DRESS.now = null;
+    FINISH.tag = "";
+    FINISH.done = undefined;
+    return;
+  }
+  const tag = `${def.id} ${phase} ${layer} `;
+  let d = dressed.get(tag);
+  if (!d) {
+    // One place's pieces are kept at a time.
+    for (const k of dressed.keys()) if (!k.startsWith(`${def.id} ${phase}`)) dressed.delete(k);
+    dressed.set(
+      tag,
+      (d = {
+        kept: new Map(),
+        tag,
+        e,
+        done(plain) {
+          const c = canvas(plain.width, plain.height);
+          const g = c.getContext("2d")!;
+          g.drawImage(plain, 0, 0);
+          finish(g, 0, 0, c.width, c.height, e);
+          return c;
+        }
+      })
+    );
+  }
+  DRESS.now = d;
+  FINISH.tag = tag;
+  FINISH.done = (g, x, y, w, h) => finish(g, x, y, w, h, e);
+}
+/** The lit copies of the pieces kept now: how many, and their pixels (for the tools). */
+export const dressedNow = () => [...dressed.values()].flatMap((d) => [...d.kept.values()]).reduce((a, c) => [a[0] + 1, a[1] + c.width * c.height], [0, 0]);
+
+// --- The page's three calls -----------------------------------------------------------------------------------------------------------------
+/** A place's light in an hour, if it has one. */
+export const fallOf = (def: Pick<LevelDef, "id" | "falls">, phase: Phase): Fall | undefined => (falling.on ? (def.falls?.[phase] ?? FIRST.falls?.(def.id, phase)) : undefined);
+/** The first level's light, given by feel's file (its own is the page's first: `alive/falls.ts`). */
+export const FIRST: { falls?: (id: string, phase: Phase) => Fall | undefined } = {};
+
+/** The lit windows and lamps of the street's backdrop this frame, in world pixels, as it registered them (after dark only). */
+export const windows: { x: number; y: number; w: number; h: number; kind: string; own: boolean }[] = [];
+/** Called inside the backdrop's pass, once it is drawn: its lights, before the pass lights them and lets them go. */
+export function noteWindows() {
+  windows.length = 0;
+  if (falling.on) for (const l of lights) if (l.x < view.camX + view.w + 40 && l.x + l.w > view.camX - 40) windows.push({ x: l.x, y: l.y, w: l.w, h: l.h, kind: l.kind, own: !!l.color });
+}
+
+/** The lamps of the layer between, as it registered them: in pixels of its canvas. */
+export const lamps: { x: number; y: number; w: number; h: number; kind: string }[] = [];
+export function noteLamps() {
+  lamps.length = 0;
+  // The layer is drawn moved down to where he stands on an upright screen (`farPass` in main.ts).
+  const down = falling.on ? (ctx().getTransform?.().f ?? 0) : 0;
+  if (falling.on) for (const l of lights) if (l.kind !== "soft") lamps.push({ x: l.x - view.camX, y: l.y - view.camY + down, w: l.w, h: l.h, kind: l.kind });
+}
+
+let lit: Lit | null = null;
+export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: View, keep?: ReadonlySet<number>) {
+  const phase = v.sky.phase;
+  const f = fallOf(def, phase);
+  dress(n ? null : def, phase, "back");
+  if (!f || typeof document === "undefined") return;
+  const key = `${def.id} ${phase} ${view.w} ${view.h}`;
+  if (key !== place) {
+    place = key;
+    kept.clear();
+  }
+  const was = ctx();
+  if (!n || !lit) {
+    const lively = quality.rung > 2;
+    lit = { v, def, map, phase, t: view.reduced || !lively ? 0 : v.t, lively, him: v.him.y - view.camYf, tall: view.h > view.w, stage, keep };
+  }
+  if (n === 0) {
+    f.air?.(lit);
+    for (const d of stage.depths) d.g.globalCompositeOperation = "source-over";
+  } else {
+    const g = stage.depth(1);
+    target(g);
+    if (n === 1) f.wall?.(lit, g);
+    else {
+      f.ground?.(lit, g);
+      // The paint on a ground's lip keeps its own light, over what lies on the ground (after dark `afterDark` draws it again).
+      if (f.ground && phase === "day") standTops(map, def.art, true);
+    }
+  }
+  target(was);
+}

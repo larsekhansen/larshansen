@@ -17,6 +17,7 @@ import type { Body, Carrier } from "@larshansen/pixelkit/physics";
 import type { Ramp, TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Board } from "@larshansen/pixelkit/text";
 import type { Zone } from "@larshansen/pixelkit/zone";
+import type { Edges, Layer, Lit } from "../alive/falling";
 import type { Troll, TrollDef, TrollEvent } from "../game/troll";
 import type { Play, PlayIntent } from "../game/play";
 import type { Standing } from "../render/stand";
@@ -299,6 +300,23 @@ export interface LevelRules {
  * variant of that hour, not a new one: the night's tint, the dark line after dusk and the lights still come from the hour. The far
  * layers' haze, the band's tones and the upright sky's clouds and ridge go toward its `low` and take its clouds' colours.
  */
+/** A colour of light or shade and the most of it that may lie on one pixel. */
+export type Laid = readonly [colour: string, most: number];
+/**
+ * The light that falls in a place in one hour (order 124, ADR 0102): what is drawn, with the tools of `alive/falling.ts`, once the layers
+ * behind the street are drawn (`air`), on the street's backdrop (`wall`) and on the ground (`ground`); and `most`, the most light and the
+ * most shade that lies on any one pixel of each, which the palette test holds off every role's colours.
+ */
+export interface Fall {
+  air?(l: Lit): void;
+  wall?(l: Lit, g: CanvasRenderingContext2D): void;
+  ground?(l: Lit, g: CanvasRenderingContext2D): void;
+  /** How the pieces of each layer take the light: a lit edge, a side in shade (painted once with each piece). */
+  edges?: Partial<Record<Layer, Edges>>;
+  most: { air?: readonly Laid[]; wall?: readonly Laid[]; ground?: readonly Laid[] };
+  /** What reaches him: the light's colour, which side it comes from (1 the right, -1 the left), and how much there is of it at world (x, y), 0 to 1; below 0, how deep a shade. */
+  him?: { colour: string; shade: string; side: 1 | -1; at(l: Lit, x: number, y: number): number };
+}
 export interface SkyLook {
   /** The sky's colour at its top and at its horizon. */
   top: string;
@@ -330,6 +348,8 @@ export interface LevelDef {
    * weather, drawn instead of the kit's sky (`alive/heavens.ts`); in an hour it does not name, the kit's.
    */
   looks?: Partial<Record<Phase, SkyLook>>;
+  /** The light that falls in it, an hour each (order 124, ADR 0102; the tools in `alive/falling.ts`); none, and it is drawn as before. */
+  falls?: Partial<Record<Phase, Fall>>;
   map: readonly string[];
   /** Solid, one-way and water letters. Everything else on the map is open, or a mark from MARKS or a door. */
   legend: { solid: string; oneWay: string; water: string };
