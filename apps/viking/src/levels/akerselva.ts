@@ -12,7 +12,7 @@ import { drawGulls } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
 import { glowing, plain } from "../render/sprite";
-import { across, behind, bow, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -1617,6 +1617,7 @@ const LOOKS: LevelDef["looks"] = { day: { top: "#5f9fcf", band: ["#a8cdd0", 0.62
 const SUMMER = "#fff2cf";
 const RIVER_SHADE = "#1f2a56";
 const STRETCHES = [[8, 60, T1], [80, 88, T1], [94, 99, T2], [129, 136, T2], [146, 152, T2], [157, 170, T3], [188, 193, T3]] as const;
+const OVER_BANKS = { colour: RIVER_SHADE, a: 0.5, gone: 0.6, deep: 17, long: 0.4, lean: -1.3 };
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -1638,7 +1639,7 @@ const FALLS: LevelDef["falls"] = {
       if (l.lively) motes(g, l.t, 26, [255, 250, 220], 0.95, y - 140, y, 0.9, (x, r) => wave((x + 0.72 * r + view.camX) / 28, 9), 6);
     },
     wall(l, g) {
-      behind(l, g);
+      cast(l, g, OVER_BANKS);
       const x = view.w * 0.86;
       for (const [c0, c1, row] of STRETCHES) {
         const y = row * TILE - 10 - view.camY;
@@ -1661,11 +1662,11 @@ const FALLS: LevelDef["falls"] = {
     ground(l, g) {
       const seen = tops(l.map);
       foot(g, "banks", seen, RIVER_SHADE, [[12, 0.12], [26, 0.24], [48, 0.34], [84, 0.44]]);
-      rake(g, l, tops(l.map, (t) => t === "K"), "piers", SUMMER, RIVER_SHADE, 1, 40, 150);
-      const grass = tops(l.map, (t) => t === "#");
+      rake(g, l, tops(l.map, "K"), "piers", SUMMER, RIVER_SHADE, 1, 40, 150);
+      const grass = tops(l.map, "#");
       const spots = dapple("banks", 256, 10, stepsOf(SUMMER, 3, 0.4), 34, 20);
       for (const s of grass) across(g, spots, -view.camX, s.y - view.camY, 1, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
-      thrown(g, { shade: rgba(RIVER_SHADE, 0.5), gone: 0.6, deep: 17, long: 0.4, lean: -1.3 }, seen);
+      thrown(g);
       const river = waters(l.map);
       sunken(l, g, "#fbf6d2", 0.4, 0.55, 46, river);
       onlyWater(g, river, 12, (y) => road(g, l.t, view.w * 0.86, y + 1, y + 18, [30, 54], [rgba(SUMMER, 0.4), rgba("#fff9e4", 0.7), "#ffffff"], 6, 1));

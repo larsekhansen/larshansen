@@ -18,6 +18,7 @@ import { tbaneDoor } from "../render/furniture";
 import { FOE_INK, SHADES, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { frame, paint, type Piece } from "../alive/frames";
 import { plane } from "../alive/depth";
+import { cast, cover, foot, glow, lamps, lay, onlyWater, pools, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave, type Lit } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 
@@ -743,6 +744,88 @@ const BOARDS: LedgeLook = { body: S.formwork, top: mix(S.formwork, WHITE, 0.3), 
 /** Its own sky (order 82, `docs/games/COLOUR.md`): the harbour's last orange light: the sun on the water, a red band, long dark streaks. */
 const LOOKS: LevelDef["looks"] = { evening: { top: "#26305c", band: ["#9c4f62", 0.55], low: "#f4c48e", sun: { x: 0.7, up: 10, colour: "#ffb35e" }, clouds: { kind: "streaks", n: 4, lit: "#f8c8a2", shade: "#504a6c", seed: 9 } } };
 
+// Its light (order 124, ADR 0102): the last of the sun, huge and low on the right. The glass under him holds it, broken from pane to pane
+// and following him as a reflection does; the cranes, the posts and the fence lie long to the left over the concrete; on the fjord its road.
+const LAST = "#ffcf9c";
+const NIGHTFALL = "#241c4e";
+const LAMPLIGHT = "#ffc684";
+const SITE_SHADE = { colour: NIGHTFALL, a: 0.56, gone: 0.5, deep: 30, long: 0.5, lean: -1.5 };
+/** The sun in the glass: the panes round its column take it, the nearer the hotter, each hung a little otherwise so it breaks between them. */
+function sunInGlass(l: Lit, g: CanvasRenderingContext2D, at: number) {
+  const steps = [rgba("#ff9c78", 0.34), rgba("#ffb488", 0.52), rgba("#ffcf9c", 0.72), rgba("#ffe9c8", 0.92)];
+  const c0 = Math.floor((view.camX + at - 56) / TILE);
+  const c1 = Math.floor((view.camX + at + 56) / TILE);
+  const r1 = Math.min(l.map.rows + 8, Math.floor((view.camY + view.h) / TILE));
+  for (let c = Math.max(0, c0); c <= c1; c++) {
+    let top = -1;
+    for (let r = Math.max(0, Math.floor(view.camY / TILE) - 12); r <= r1; r++) {
+      if (r < l.map.rows && l.map.tileAt(c, r) !== "U") {
+        top = -1;
+        continue;
+      }
+      if (top < 0) top = r;
+      const depth = r - top;
+      if (depth < 2 || depth % 3 === 2) continue;
+      for (const k of [0, 1]) {
+        const x = c * TILE + k * 8 - view.camX;
+        const y = r * TILE - view.camY;
+        const off = Math.abs(x + 4 - at + (rnd(c * 2 + k, r) - 0.5) * 22);
+        const s = 3.6 - off / (9 + depth * 1.1) - depth * 0.05;
+        if (s <= 0) continue;
+        // Each pane holds a slanting piece of it, its frame left dark.
+        g.fillStyle = steps[Math.min(3, Math.floor(s))];
+        const cut = Math.floor(rnd(c * 2 + k, r + 50) * 6);
+        g.fillRect(x + 1, y + 1 + cut, 6, 14 - cut);
+        if (cut > 1) g.fillRect(x + 4, y + 1, 3, cut);
+      }
+    }
+  }
+}
+const FALLS: LevelDef["falls"] = {
+  evening: {
+    edges: {
+      sky: { side: 1, top: false, lit: rgba("#ffe6c4", 0.6), soft: [rgba("#ffcf9c", 0.26), 5], shade: [[rgba("#6b3f74", 0.2), 9], [rgba("#5f3a72", 0.2), 4]] },
+      far: { side: 1, top: true, lit: rgba("#ffd9b0", 0.7), soft: [rgba("#ffb68c", 0.22), 3], shade: [[rgba("#33265e", 0.24), 7], [rgba("#2c2058", 0.24), 3]] },
+      mid: { side: 1, top: true, lit: rgba("#ffd9b0", 0.75), soft: [rgba("#ffb68c", 0.28), 5], shade: [[rgba("#2c2058", 0.3), 12], [rgba("#261c50", 0.24), 5]] },
+      between: { side: 1, top: true, lit: rgba("#ffd9b0", 0.85), soft: [rgba("#ffb68c", 0.28), 2], shade: [[rgba("#261c50", 0.3), 5], [rgba("#201848", 0.24), 2]] },
+      back: { side: 1, top: true, lit: rgba("#ffd9b0", 0.85), soft: [rgba("#ffb68c", 0.24), 4], shade: [[rgba("#261c50", 0.26), 10], [rgba("#201848", 0.24), 4]] }
+    },
+    most: { air: [[LAST, 0.6]], wall: [[LAST, 0.5], [NIGHTFALL, 0.5]], ground: [["#ffe9c8", 0.92], [LAMPLIGHT, 0.44], [NIGHTFALL, 0.6]] },
+    air(l) {
+      const at = sun(l, { x: 0.7, up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
+      if (!l.keep?.has(0.12)) {
+        const y = fy(96);
+        if (y < view.h) road(l.stage.depth(0.12), l.t, at.x, y + 2, Math.min(view.h, y + 118), [9, 46], [rgba(LAST, 0.5), rgba("#ffe2bc", 0.78), "#fff2dc"], 4, 2);
+      }
+      const g = l.stage.depth(0.8);
+      const y = Math.round(l.him) + 6;
+      lay(g, wash("site", "#ffb98a", 0.34, 0.7, 140), 0, y - 136, 1, false);
+      for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 19, stepsOf(LAMPLIGHT, 4, 0.36), 1, 0.08), w.x + w.w / 2 - 19, w.y + w.h / 2 - 19, 1, false);
+    },
+    wall(l, g) {
+      cast(l, g, SITE_SHADE);
+      // Into the open shafts the sun comes from the right, down to where the wall's edge cuts it off, a post's shade in it here and there.
+      const shaft = sheet("shaft", 5 * TILE, 150, [rgba(LAST, 0.22), rgba(LAST, 0.42), rgba(NIGHTFALL, 0.26), rgba(NIGHTFALL, 0.44)], (x, y) => {
+        const e = y - 8 - (80 - x) * 0.85;
+        if (e < 0) return (x + Math.floor(y * 0.8)) % 27 < 4 ? 0 : e > -7 ? 1 : 2;
+        return e < 5 ? 0 : e < 40 ? 3 : 4;
+      });
+      for (const c of SHAFTS) lay(g, shaft, c * TILE - view.camX, F2 * TILE + 2 - view.camY);
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "site", seen, NIGHTFALL, [[7, 0.12], [20, 0.22], [44, 0.32], [90, 0.42]]);
+      const last = sheet("last light", 128, 7, [rgba(LAST, 0.24), rgba(LAST, 0.5)], (x, y) => (y < 1 + wave(x / 6, 4) * 2 ? 2 : y < 3 + wave(x / 9, 6) * 4 ? 1 : 0));
+      cover(g, last, seen);
+      thrown(g);
+      sunInGlass(l, g, view.w * 0.7);
+      pools(g, seen, lamps, stepsOf(LAMPLIGHT, 4, 0.36));
+      const dock = waters(l.map);
+      onlyWater(g, dock, 40, (y) => road(g, l.t, view.w * 0.7, y + 1, y + 44, [18, 44], [rgba("#ff9c78", 0.36), rgba(LAST, 0.6), rgba("#ffe9c8", 0.9)], 6, 2));
+    }
+  }
+};
+
 export const BJORVIKA: LevelDef = {
   id: "bjorvika",
   rune: 14,
@@ -751,6 +834,7 @@ export const BJORVIKA: LevelDef = {
   place: { nb: "Bjørvika", en: "Bjørvika" },
   sky: "evening",
   looks: LOOKS,
+  falls: FALLS,
   bed: "harbour",
   places: [{ kind: "gull", x: 541, y: 368 }, { kind: "horn", x: 670, y: 288 }],
   map: MAP,

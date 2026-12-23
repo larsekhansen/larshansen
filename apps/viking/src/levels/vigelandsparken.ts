@@ -29,7 +29,7 @@ import { rampOf } from "../alive/ramp";
 import { tile as textured, type Grain } from "../alive/ground";
 import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { across, behind, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, shafts, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, shafts, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { SPARROW, answers, drawAnswers, flock, shed } from "../alive/answers";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
@@ -1194,6 +1194,7 @@ const LOOKS: LevelDef["looks"] = { day: { top: "#7cabd9", band: ["#c5d8e4", 0.55
 // granite figure has a warm edge on its right and a cool side on its left.
 const SUN = "#fff1c2";
 const SHADE = "#2b2a62";
+const LONG = { colour: SHADE, a: 0.5, gone: 0.6, deep: 16, long: 0.42, lean: -1.25 };
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -1219,7 +1220,7 @@ const FALLS: LevelDef["falls"] = {
     },
     wall(l, g) {
       // On the pond under the bridge the sun's road, and its light thrown up on the granite.
-      behind(l, g);
+      cast(l, g, LONG);
       const x = view.w * 0.78;
       const y = FLOOR + 6 - view.camY;
       if (55 * TILE < view.camX + view.w && 105 * TILE > view.camX) {
@@ -1234,7 +1235,7 @@ const FALLS: LevelDef["falls"] = {
     ground(l, g) {
       const seen = tops(l.map);
       foot(g, "park", seen, SHADE, [[13, 0.14], [24, 0.24], [44, 0.34], [70, 0.44]], 160, FLOOR);
-      const lawns = tops(l.map, (t) => t === "#");
+      const lawns = tops(l.map, "#");
       const sway = l.lively ? Math.round(Math.sin(l.t * 0.012) * 1.4) : 0;
       const shadeSheet = leaves("limes", 256, 13, [rgba(SHADE, 0.26), rgba(SHADE, 0.4)], 21);
       const spots = dapple("limes", 256, 13, stepsOf(SUN, 3, 0.44), 33, 22);
@@ -1244,8 +1245,7 @@ const FALLS: LevelDef["falls"] = {
         across(g, shadeSheet, sway - view.camX, s.y - view.camY, 1, false, Math.max(0, a), Math.min(view.w, b));
         across(g, spots, -sway - view.camX, s.y - view.camY, 1, false, Math.max(0, a), Math.min(view.w, b));
       }
-      const long = { shade: rgba(SHADE, 0.5), gone: 0.6, deep: 16, long: 0.42, lean: -1.25 };
-      thrown(g, long, seen);
+      thrown(g);
       const pond = waters(l.map);
       onlyWater(g, pond, 27, (y) => road(g, l.t, view.w * 0.78, y + 2, y + 44, [12, 34], [rgba(SUN, 0.26), rgba("#fff8de", 0.5), rgba("#fffcee", 0.8)], 6, 2));
     }

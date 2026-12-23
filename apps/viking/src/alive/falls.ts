@@ -5,7 +5,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { view } from "@larshansen/pixelkit/paint";
 import type { Fall } from "../levels/types";
-import { across, behind, edge, farRow, glow, inWater, lamps, lay, mirror, onlyWater, pane, paneLeft, pools, rgba, ripples, rnd, road, sheet, stepsOf, sun, thrown, tops, waters, wave, windows, type Edges, type Lit, type Pane } from "./falling";
+import { across, cast, farRow, glow, inWater, lamps, lay, mirror, onlyWater, pane, paneLeft, pools, rgba, ripples, rnd, road, sheet, stepsOf, sun, thrown, tops, waters, wave, windows, type Edges, type Lit, type Pane } from "./falling";
 import { BILL } from "./invasion";
 
 type G = CanvasRenderingContext2D;
@@ -120,6 +120,15 @@ const NIGHT_EDGES: Partial<Record<"far" | "mid" | "between" | "back", Edges>> = 
 /** Every lit window of the street's backdrop that is a pane of glass (not a sign's tubes, a strip or the T). */
 const glass = () => windows.filter((w) => w.kind === "window" && !w.own && w.h > 3 && w.w > 5);
 
+/** The stage tower's right side takes the light: an edge, and the plates beside it. */
+function towerEdge(g: G, colour: string) {
+  const x = 5 * TILE + 8 - view.camX;
+  if (x <= 0) return;
+  g.fillStyle = colour;
+  g.fillRect(x - 1, 5 * TILE - view.camY, 1, 4 * TILE);
+  for (let y = 0; y < 4 * TILE; y += 4) g.fillRect(x - 4 - (y % 8 ? 3 : 0), 5 * TILE + y - view.camY, 2 + (y % 8 ? 3 : 0), 1);
+}
+
 const night: Fall = {
   edges: NIGHT_EDGES,
   most: { air: [[MOON, 0.6]], wall: [[WARM, 0.4], [MOON, 0.34], ["#0d1230", 0.42]], ground: [[WARM, 0.42], ["#080c22", 0.55]] },
@@ -135,13 +144,13 @@ const night: Fall = {
     const near = l.stage.depth(0.8);
     for (const w of lamps) if (w.kind === "lamp") lay(near, glow("lamp", 20, stepsOf(WARM, 4, 0.2), 1, 0.08), w.x + w.w / 2 - 20, w.y + w.h / 2 - 20, 1, false);
   },
-  wall(l, g) {
+  wall(_l, g) {
     if (view.camX < ROOF.x1) {
       lay(g, foyer(), ROOF.x0 - view.camX, ROOF.y0 - view.camY);
       const x0 = BILL.x - 26;
       lay(g, pinkOnMarble(), x0 - view.camX, Math.floor(roofAt(x0)) - view.camY);
     }
-    edge(g, rgba(MOON, 0.34), 1, -1, l.him - 150, l.him + 40);
+    towerEdge(g, rgba(MOON, 0.34));
     for (const w of glass()) lay(g, glow("window", 13, HALO, 1.1, 0.1), w.x + w.w / 2 - 13 - view.camX, w.y + w.h / 2 - 12 - view.camY);
   },
   ground(l, g) {
@@ -209,7 +218,7 @@ const DAY_EDGES = (lit: string, shade: string, k = 1): Fall["edges"] => ({
   back: { side: 1, top: true, lit: rgba(lit, 0.6 * k), soft: [rgba(lit, 0.18 * k), 3], shade: [[rgba(shade, 0.16), 6], [rgba(shade, 0.16), 3]] }
 });
 
-const CASTS = { shade: rgba("#1b2c66", 0.4), gone: 0.6, deep: 16, long: 0.34, lean: -0.9 };
+const CASTS = { colour: "#1b2c66", a: 0.4, gone: 0.6, deep: 16, long: 0.34, lean: -0.9 };
 
 const day: Fall = {
   edges: DAY_EDGES("#fffbea", "#1d3470"),
@@ -221,16 +230,16 @@ const day: Fall = {
   },
   wall(l, g) {
     if (view.camX < ROOF.x1) lay(g, glassDay(), ROOF.x0 - view.camX, ROOF.y0 - view.camY);
-    edge(g, rgba("#ffffff", 0.4), 1, 0, l.him - 150, l.him + 40);
+    towerEdge(g, rgba("#ffffff", 0.6));
     ripples(l, g, [rgba("#ffffff", 0.16), rgba("#ffffff", 0.34)], 11);
-    behind(l, g);
+    cast(l, g, CASTS);
   },
   ground(l, g) {
     const seen = tops(l.map);
     const y = WATER - view.camY;
     for (const s of seen) if (s.y === WATER && s.deep > TILE) across(g, QUAY_DAY(), -view.camX, y, 1, false, s.x0 - view.camX, s.x1 - view.camX);
     if (view.camX < ROOF.x0) lay(g, block("day", stepsOf("#ffffff", 2, 0.6), stepsOf("#5b7fc4", 3, 0.34)), -view.camX, ROOF.y0 - view.camY);
-    thrown(g, CASTS, seen);
+    thrown(g);
     harbour(l, g, [rgba("#ffffff", 0.14), rgba("#ffffff", 0.32), rgba("#ffffff", 0.7)], 0.78, 0.16);
   }
 };
@@ -275,16 +284,16 @@ const evening: Fall = {
   },
   wall(l, g) {
     if (view.camX < ROOF.x1) lay(g, glassEvening(), ROOF.x0 - view.camX, ROOF.y0 - view.camY);
-    edge(g, rgba("#ffdcb4", 0.5), 1, -1, l.him - 150, l.him + 40);
+    towerEdge(g, rgba("#ffdcb4", 0.6));
     ripples(l, g, [rgba(LOW, 0.16), rgba(PALE, 0.34)], 11);
-    behind(l, g);
+    cast(l, g, { colour: "#160f38", a: 0.5, gone: 0.6, deep: 20, long: 0.5, lean: -1.4 });
   },
   ground(l, g) {
     const seen = tops(l.map);
     const y = WATER - view.camY;
     for (const s of seen) if (s.y === WATER && s.deep > TILE) across(g, QUAY_EVENING(), -view.camX, y, 1, false, s.x0 - view.camX, s.x1 - view.camX);
     if (view.camX < ROOF.x0) lay(g, block("at evening", stepsOf("#ffd2a4", 3, 0.6), stepsOf("#33245f", 3, 0.46)), -view.camX, ROOF.y0 - view.camY);
-    thrown(g, { shade: rgba("#160f38", 0.5), gone: 0.6, deep: 20, long: 0.5, lean: -1.4 }, seen);
+    thrown(g);
     pools(g, seen, lamps, stepsOf(WARM, 3, 0.26));
     harbour(l, g, [rgba(LOW, 0.2), rgba(PALE, 0.42), rgba("#fff0da", 0.75)], 0.62, 0.24);
     inWater(l, g, rgba(WARM, 0.36));
@@ -304,13 +313,13 @@ const twilight: Fall = {
     const near = l.stage.depth(0.8);
     for (const w of lamps) if (w.kind === "lamp") lay(near, glow("lamp", 20, stepsOf(WARM, 4, 0.2), 1, 0.08), w.x + w.w / 2 - 20, w.y + w.h / 2 - 20, 1, false);
   },
-  wall(l, g) {
+  wall(_l, g) {
     if (view.camX < ROOF.x1) {
       lay(g, foyer(), ROOF.x0 - view.camX, ROOF.y0 - view.camY, 0.82);
       const x0 = BILL.x - 26;
       lay(g, pinkOnMarble(), x0 - view.camX, Math.floor(roofAt(x0)) - view.camY, 0.7);
     }
-    edge(g, rgba(LILAC, 0.34), 1, -1, l.him - 150, l.him + 40);
+    towerEdge(g, rgba(LILAC, 0.4));
     for (const w of glass()) lay(g, glow("window", 13, HALO, 1.1, 0.1), w.x + w.w / 2 - 13 - view.camX, w.y + w.h / 2 - 12 - view.camY);
   },
   ground(l, g) {

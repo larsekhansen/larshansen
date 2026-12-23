@@ -14,7 +14,7 @@ import { CAST, dot, prop, tone, type Grid, type Stuff } from "../alive/props";
 import { hash } from "../alive/ground";
 import { EIDER_DRAKE, EIDER_DUCK, JACKDAW, answers, drawAnswers, flock, grass, paddle, tufts } from "../alive/answers";
 import { tbaneDoor } from "../render/furniture";
-import { across, beam, behind, falling, farRow, foot, glow, lay, onlyWater, rake, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, beam, cast, falling, farRow, foot, glow, lay, onlyWater, rake, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 
@@ -907,6 +907,7 @@ const LOOKS: LevelDef["looks"] = { day: { top: "#6b9fd8", band: ["#f0dcc0", 0.34
 const GOLD = "#ffeec2";
 const VIOLET = "#2e2c60";
 const FIRELIGHT = "#ffb868";
+const TEETH = { colour: VIOLET, a: 0.56, gone: 0.6, deep: 20, long: 1.5, lean: 1.3 };
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -927,7 +928,7 @@ const FALLS: LevelDef["falls"] = {
       }
     },
     wall(l, g) {
-      behind(l, g);
+      cast(l, g, TEETH);
       const x0 = (KEEP[0] + 1) * TILE - view.camX;
       const x1 = KEEP[1] * TILE - view.camX;
       if (x0 >= view.w || x1 <= 0) return;
@@ -959,7 +960,7 @@ const FALLS: LevelDef["falls"] = {
       rake(g, l, seen, "walls", GOLD, VIOLET, -1, 72, 208, (x) => x < KEEP[0] * TILE || x > (KEEP[1] + 1) * TILE);
       const walk = sheet("walk", 96, 7, [rgba(GOLD, 0.26), rgba(GOLD, 0.5)], (x, y) => (y < 2 ? 2 : y < 4 + wave(x / 5, 2) * 3 ? 1 : 0));
       for (const s of seen) across(g, walk, -view.camX, s.y - view.camY, 1, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
-      thrown(g, { shade: rgba(VIOLET, 0.56), gone: 0.6, deep: 20, long: 1.5, lean: 1.3 }, seen);
+      thrown(g);
       const moat = waters(l.map);
       onlyWater(g, moat, 27, (y) => road(g, l.t, view.w * 0.18, y + 2, y + 44, [14, 40], [rgba(GOLD, 0.3), rgba("#fff8e4", 0.55), rgba("#fffdf4", 0.85)], 6, 2));
     }

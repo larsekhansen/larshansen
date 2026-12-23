@@ -1,7 +1,7 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import type { CarrierDef, Lift, Travel } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
-import { kept } from "@larshansen/pixelkit/kept";
+import { kept, stamp } from "@larshansen/pixelkit/kept";
 import { LOAD_STEPS, type Launcher } from "@larshansen/pixelkit/launcher";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { BRICK, CREATURE, FACADE, FLAG, GLASS, ICY, INK, LAND, LAMP, METAL, PAINT, PALETTE, PARADE, PLANTS, ROOF, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
@@ -21,7 +21,7 @@ import { hash, tile as textured, type Grain } from "../alive/ground";
 import { CAST, box as pbox, dot, post, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { answers, drawAnswers, prints, shed } from "../alive/answers";
-import { along, behind, cover, edge, glints, halo, lay, motes, over, rgba, road, stepsOf, sun, thrown, tops, treeShade, wash } from "../alive/falling";
+import { along, cast, cover, glints, halo, lay, motes, over, rgba, road, stepsOf, sun, thrown, tops, treeShade, wash } from "../alive/falling";
 import type { LevelDef, View } from "./types";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, as order 51 found). */
@@ -355,16 +355,20 @@ function bigSpruce() {
  * A spruce's spire over its top tier (order 26, section 3c: its top was a flat tier five wide): a single pixel, a pixel,
  * then three, snow lying on the tip; the tier under it, five wide, starts with its snow as before.
  */
-function spire(x: number, top: number, green: string, snow: string = SNOW.lying, put = R) {
-  put(x, top - 4, 1, 1, snow);
-  put(x, top - 3, 1, 1, green);
-  put(x - 1, top - 2, 3, 1, green);
-  put(x - 1, top - 1, 3, 1, green);
-  put(x, top - 2, 1, 1, snow);
+function spire(x: number, top: number, green: string, snow: string = SNOW.lying) {
+  R(x, top - 4, 1, 1, snow);
+  R(x, top - 3, 1, 1, green);
+  R(x - 1, top - 2, 3, 1, green);
+  R(x - 1, top - 1, 3, 1, green);
+  R(x, top - 2, 1, 1, snow);
 }
 
 /** A spruce weighed down with snow, from its foot. */
 function spruce(x: number, foot: number, h: number) {
+  // A piece kept and copied (order 124), so the light can lie on its edge.
+  if (seen(x - 20, x + 21)) stamp(`hk spruce ${h}`, x - 20 - view.camX, foot - h - 4 - view.camY, 41, h + 5, () => spruceAt(20, h + 4, h));
+}
+function spruceAt(x: number, foot: number, h: number) {
   spire(x, foot - h, PLANTS.spruce);
   R(x - 1, foot - 4, 3, 4, PLANTS.spruceTrunk);
   for (let i = 0; i < h - 4; i++) {
@@ -932,12 +936,15 @@ function nearSpruces() {
     const c = Math.floor(wx / TILE);
     const foot = surfaceRow(Math.min(COLS - 1, c)) * TILE + 6;
     const h = 30 + ((i * 17) % 22);
-    spire(x, foot - h, mix(PLANTS.spruce, LAND.headland, 0.3), SNOW.far, box);
-    box(x - 1, foot - 4, 3, 4, PLANTS.spruceTrunk);
-    for (let k = 0; k < h - 4; k++) {
-      const half = Math.floor(2 + (k % 7) * 0.8 + k * 0.22);
-      box(x - half, foot - h + k, half * 2 + 1, 1, k % 7 === 0 ? SNOW.far : mix(PLANTS.spruce, LAND.headland, 0.3));
-    }
+    stamp(`hk near spruce ${h}`, x - 18, foot - h - 4, 37, h + 5, () => {
+      const green = mix(PLANTS.spruce, LAND.headland, 0.3);
+      spire(18, 4, green, SNOW.far);
+      R(17, h, 3, 4, PLANTS.spruceTrunk);
+      for (let k = 0; k < h - 4; k++) {
+        const half = Math.floor(2 + (k % 7) * 0.8 + k * 0.22);
+        R(18 - half, 4 + k, half * 2 + 1, 1, k % 7 === 0 ? SNOW.far : green);
+      }
+    });
   }
 }
 
@@ -978,6 +985,7 @@ const LOOKS: LevelDef["looks"] = { day: { top: "#a3b9cb", low: "#eef3f6", sun: {
 // post and lift lies long and blue over the snow, turned from it; the crusts and the ice take its pale gold, and the snow glints.
 const FROST = "#fff0d2";
 const COLD = "#24305a";
+const OVER_SNOW = { colour: COLD, a: 0.42, gone: 0.5, deep: 58, long: 1.25, lean: 0.8 };
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -996,7 +1004,6 @@ const FALLS: LevelDef["falls"] = {
       if (!l.keep?.has(0.4)) {
         const near = l.stage.depth(0.4);
         over(near, rgba("#2f4674", 0.2), y - 90, y + 40);
-        edge(near, rgba("#fff2d8", 0.6), -1, -1, y - 80, y + 10);
       }
       // The sun on the fjord far below, and the frost in the air before the trees, brighter toward it.
       const g = l.stage.depth(0.8);
@@ -1004,17 +1011,16 @@ const FALLS: LevelDef["falls"] = {
       if (l.lively) motes(g, l.t, 34, [255, 253, 244], 1, y - 170, y, 0.9, (x, r) => Math.max(0, 1 - Math.hypot(x - at.x, (r - at.y) * 0.8) / 130), 6);
     },
     wall(l, g) {
-      edge(g, rgba("#fff3dc", 0.62), -1, -1, l.him - 130, l.him + 60);
-      behind(l, g);
+      cast(l, g, OVER_SNOW);
     },
     ground(l, g) {
       const seen = tops(l.map);
       const snow = treeShade("snow", 480, 132, [rgba("#fff6e6", 0.7), rgba(FROST, 0.5), ...[0.1, 0.2, 0.29, 0.37, 0.44].map((a) => rgba(COLD, a))], 0.8, 6, 51, [34, 72]);
       cover(g, snow, seen, rgba(COLD, 0.44));
       along(g, snow, (x) => { const y = rampHeight([HILL, RISE], x); return y === null ? null : Math.round(y); }, 4);
-      thrown(g, { shade: rgba(COLD, 0.42), gone: 0.5, deep: 58, long: 1.25, lean: 0.8 }, seen);
+      thrown(g);
       // On the ice the sun itself, drawn out toward him.
-      for (const s of tops(l.map, (t) => t === "I")) {
+      for (const s of tops(l.map, "I")) {
         g.save();
         g.beginPath();
         g.rect(s.x0 - view.camX, s.y - view.camY, s.x1 - s.x0, 9);

@@ -22,7 +22,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
-import { across, along, behind as casts, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, shafts, sheet, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
+import { across, along, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, shafts, sheet, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
@@ -1125,13 +1125,12 @@ const FALLS: LevelDef["falls"] = {
       for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 17, stepsOf(WARM, 4, 0.34), 1, 0.08), w.x + w.w / 2 - 17, w.y + w.h / 2 - 17, 1, false);
       if (l.lively) motes(g, l.t, 22, [255, 232, 220], 0.95, y - 110, y, 0.9, (x, r) => wave((x - 0.85 * r + view.camX) / 26, 9), 6);
     },
-    wall(l, g) {
+    wall(_l, g) {
       for (const w of windows) {
         const lamp = w.kind === "lamp";
         const r = lamp ? 24 : 19;
         if (!w.own && (lamp || w.h < 13)) lay(g, glow(lamp ? "trail" : "pane", r, stepsOf(WARM, 4, lamp ? 0.4 : 0.36), 1, 0.1), w.x + w.w / 2 - r - view.camX, w.y + w.h / 2 - r - view.camY, 1, !lamp);
       }
-      casts(l, g);
     },
     ground(l, g) {
       const snow = treeShade("snow", 480, 150, [rgba("#ffdccb", 0.62), rgba(PINK, 0.46), ...[0.16, 0.3, 0.42, 0.52, 0.6].map((a) => rgba(BLUE_SNOW, a))], 0.85, 17, 23);

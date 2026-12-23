@@ -234,7 +234,7 @@ function drawTile(t: string, c: number, r: number, x: number, y: number, map: Ti
 }
 
 /** Where he falls (order 18): the lip of a drop into deep water or a pit with no floor, a dark band down the bank's face. */
-const LIP = "#0b0d14";
+export const LIP = "#0b0d14";
 
 /** Below (c, r): is it a drop he does not come back from (water, or nothing down to the map's foot)? */
 function fatal(map: TileMap, c: number, r: number) {
@@ -248,12 +248,12 @@ function fatal(map: TileMap, c: number, r: number) {
 
 /** The paint at the lip of a ledge he must jump from (order 22): the last pixels of the ground's top before a fatal drop. */
 const LIP_PAINT = 6;
-function lipPaint(x: number, y: number, side: number) {
+export function lipPaint(x: number, y: number, side: number) {
   R(side > 0 ? x + TILE - LIP_PAINT : x, y, LIP_PAINT, 2, STAND.top);
   R(side > 0 ? x + TILE - 1 : x, y, 1, 1, STAND.worn);
 }
 /** The sides of a tile at whose edge a fatal drop begins: -1, 1, both (2) or none (0). */
-function lipSides(map: TileMap, c: number, r: number): number {
+export function lipSides(map: TileMap, c: number, r: number): number {
   if (!map.isSolid(c, r) || map.isSolid(c, r - 1) || map.tileAt(c, r) === "~") return 0;
   const at = (side: number) => !map.isSolid(c + side, r) && !map.isOneWay(c + side, r) && fatal(map, c + side, r);
   const l = at(-1);
@@ -317,15 +317,12 @@ function drawBelow(map: TileMap, art: Art, sky: Sky) {
   }
 }
 
-/** After dark: the standing tops of the one-way ledges and crates in view again, so they keep their light (order 18). `lips`: only the ground's lips, their paint and the dark band down a fatal drop, over the light on the ground (order 124). */
-export function standTops(map: TileMap, art: Art, lips?: boolean) {
+/** After dark: the standing tops of the one-way ledges and crates in view again, so they keep their light (order 18). */
+export function standTops(map: TileMap, art: Art) {
   forVisibleTiles(map, (t, c, r, x, y) => {
-    if (!lips && (map.isOneWay(c, r) || t === "B") && map.tileAt(c, r - 1) !== t && (art.ledges[t] || t === "B" || map.isOneWay(c, r))) tileTop(x, y, map.tileAt(c - 1, r) !== t, map.tileAt(c + 1, r) !== t);
+    if ((map.isOneWay(c, r) || t === "B") && map.tileAt(c, r - 1) !== t && (art.ledges[t] || t === "B" || map.isOneWay(c, r))) tileTop(x, y, map.tileAt(c - 1, r) !== t, map.tileAt(c + 1, r) !== t);
     const sides = lipSides(map, c, r);
-    for (const side of [-1, 1])
-      if (sides === side || sides === 2) {
-        if (lips) R(side > 0 ? x + TILE - 2 : x, y + 2, 2, TILE - 2, LIP);
-        lipPaint(x, y, side);
-      }
+    if (sides === -1 || sides === 2) lipPaint(x, y, -1);
+    if (sides === 1 || sides === 2) lipPaint(x, y, 1);
   });
 }

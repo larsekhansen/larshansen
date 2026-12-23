@@ -23,6 +23,7 @@ import { frame, paint } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
 import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "../alive/answers";
 import { outlined } from "../render/sprite";
+import { across, cast, cover, foot, lay, onlyWater, over, rgba, ripples, road, sheet, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -2058,6 +2059,48 @@ function nearTrees() {
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a bright holiday noon: a deep clear blue, the sun high, big white clouds. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#3f8fe6", low: "#dff0fa", sun: { x: 0.62, up: 120, colour: "#fff8dc" }, clouds: { kind: "puffs", n: 4, lit: "#ffffff", shade: "#c9d6e4", seed: 11 } } };
 
+// Its light (order 124, ADR 0102): a holiday noon, clear and hard. Under every cornice, sill and awning a crisp blue line of shade; a
+// neighbour's gable lies aslant across a front; crowns and lamps have small round shade at their foot; the palace is almost white.
+const HOLIDAY = "#fffae6";
+const STREET_SHADE = "#26305e";
+const CRISP = { colour: STREET_SHADE, a: 0.6, gone: 0.3, deep: 12, long: 0.12, lean: -0.7 };
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: 1, top: true, lit: rgba("#ffffff", 0.7), shade: [[rgba("#7fa4d8", 0.14), 7], [rgba("#7fa4d8", 0.16), 3]] },
+      far: { side: 1, top: true, lit: rgba("#fffdf0", 0.75), soft: [rgba("#fff8dc", 0.3), 3], shade: [[rgba("#2a4a80", 0.2), 8], [rgba("#26407a", 0.2), 3]] },
+      mid: { side: 1, top: true, lit: rgba("#fffdf0", 0.8), soft: [rgba("#fff8dc", 0.3), 4], shade: [[rgba("#26407a", 0.24), 8], [rgba("#26305e", 0.22), 3]] },
+      between: { side: 1, top: true, lit: rgba("#fffdf0", 0.85), soft: [rgba("#fff8dc", 0.28), 2], shade: [[rgba("#26305e", 0.28), 5], [rgba("#222a56", 0.24), 2]] },
+      back: { side: 1, top: true, lit: rgba("#fffdf0", 0.8), soft: [rgba("#fff8dc", 0.24), 14], shade: [[rgba("#26305e", 0.2), 12], [rgba("#26305e", 0.24), 5]], under: rgba("#26305e", 0.46) }
+    },
+    most: { air: [[HOLIDAY, 0.4]], wall: [["#ffffff", 0.5], [STREET_SHADE, 0.46]], ground: [[HOLIDAY, 0.5], [STREET_SHADE, 0.6]] },
+    air(l) {
+      sun(l, { x: 0.62, up: 120, tall: 92, r: 8, colour: "#fffdf0", glow: stepsOf("#fffbe6", 6, 0.62, 0.07), wide: 84 });
+      const g = l.stage.depth(0.8);
+      lay(g, wash("street", "#fff6d2", 0.26, 0.62, 150), 0, l.him - 146, 1, false);
+      if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#2a4a80", 0.16), l.him - 90, l.him + 20);
+    },
+    wall(l, g) {
+      // The palace nearly white in the noon, brightest up by its cornice.
+      if (PAL_X0 < view.camX + view.w && PAL_X1 > view.camX) {
+        const glare = sheet("palace", 160, PAL_FOOT - PAL_TOP, [rgba("#ffffff", 0.16), rgba("#ffffff", 0.28), rgba("#fffdf2", 0.42)], (x, y) => (y < 14 ? 0 : Math.max(1, 3 - Math.floor((y - 14 + (wave(x / 23, 5) - 0.5) * 12) / 34))));
+        across(g, glare, PAL_X0 - view.camX, PAL_TOP - view.camY, 1, true, Math.max(0, PAL_X0 - view.camX), Math.min(view.w, PAL_X1 - view.camX));
+      }
+      cast(l, g, CRISP);
+      ripples(l, g, [rgba(HOLIDAY, 0.14), rgba("#ffffff", 0.32)], 18);
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "street", seen, STREET_SHADE, [[14, 0.1], [32, 0.2], [58, 0.3], [96, 0.38]]);
+      cover(g, sheet("noon", 96, 7, [rgba(HOLIDAY, 0.24), rgba(HOLIDAY, 0.46)], (x, y) => (y < 2 ? 2 : y < 4 + wave(x / 6, 6) * 3 ? 1 : 0)), seen);
+      thrown(g);
+      const pond = waters(l.map);
+      sunken(l, g, "#eafbe8", 0.38, 0.3, 44, pond);
+      onlyWater(g, pond, 10, (y) => road(g, l.t, view.w * 0.62, y + 1, y + 14, [50, 90], [rgba(HOLIDAY, 0.45), rgba("#ffffff", 0.8), "#ffffff"], 6, 1));
+    }
+  }
+};
+
 export const SLOTTET: LevelDef = {
   id: "slottet",
   rune: 3,
@@ -2068,6 +2111,7 @@ export const SLOTTET: LevelDef = {
   // Order 86 (#255): its far view takes its own light, a spring day's green over the park.
   farLight: { day: "#cde3b8" },
   looks: LOOKS,
+  falls: FALLS,
   bed: "street",
   places: [{ kind: "flag", x: 3681, y: 48 }],
   map: MAP,
