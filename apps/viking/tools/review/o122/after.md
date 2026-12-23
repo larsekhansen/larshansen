@@ -112,3 +112,51 @@ Pending: the chain (`bin/measures122.sh`) started at 02:55 on the final code (`5
   342,609 (-1.0 %), on its side -1.3 %; no level's heaviest frame grew (most growth +0.0 %).
 - **The contact sheet** of the ten heaviest places upright, after: `~/.cache/claude-scratch-larshansen/o122/shots-heaviest-upright.png`
   (looked at: each place as before, Nordmarka's dark, its dawn, Østensjøvannet's sun).
+
+## 5. Files
+
+Under `~/.cache/claude-scratch-larshansen/o122/`: look first at `shots-heaviest-upright.png` (the ten heaviest places upright, after),
+then `shots-rungs-iphone.png` and `shots-rungs-iphone-side.png` (every level by night at rung 1, origin/main's and after, side by side)
+and `shots-rungs-q2-*.png` (after, rung 2 beside rung 1: what rung 1 still drops). The pictures: `pics/m85`, `pics/f85` (the 85 places,
+upright and on its side), `pics/r-main`, `pics/r-final` (the rungs). The tables: `work/perf-summary.txt`, `work/perf-max.txt`,
+`work/perf-*.tsv` (each pass), `work/perf-lap*-*.tsv` (by drawer), `work/pics-*.txt`, `work/walk-final.txt`, `work/runfiles.txt`,
+`work/front.txt`, `work/links.log`, `work/measures.log`. The tools: `bin/measures122.sh` and what it calls; `bin/lapon.py`,
+`bin/lapoff.py`, `bin/kitlap.patch`, `bin/build.sh <tag> lap`, `bin/lapdev.sh`, `bin/laps.py` (the per-drawer timing).
+
+## 6. For Lars
+
+- A phone at Nordmarka with the numbers in the corner, then "How it ran" (for-lars, "Lighter frames (122)", 1): the Pi says a third
+  lighter; only a phone can say whether the forest still stutters.
+- Gamle Oslo by night held at rung 1 (for-lars 2): the moon, its glow and its reflection should be there; whether what rung 1 still
+  drops is missed at all.
+
+## 7. Undo
+
+- Cut 1: `culled.on = false` in `render/night.ts` (or the `splice` line in `drawNight`).
+- Cut 2: `clean` always false in `main.ts`'s `pass` (or `pass` taken out of the light file's object).
+- Cut 3: `farRidges` in `levels/nordmarka.ts` as it was (`git show 4734511:apps/viking/src/levels/nordmarka.ts`).
+- Cut 4: the sun's bands and disc in `levels/ostensjovannet.ts` as they were (the same).
+- Item 4: `KEY` in `alive/props.ts` set to `"soft"`.
+- The new test: the last `describe` in `render/night.test.ts`.
+
+## 8. Departures, doubts, and found and not fixed
+
+- The order's "rung 0" read as the page's own quality: in the code the page picks rung 4 by itself (everything), and rung 0 is the
+  lowest (`render/light.ts`); "rung 0 stays byte-identical" is held as rungs 4, 3 and 2 byte-identical, and item 4 changes rungs 1 and 0.
+- Item 5's per-drawer timing is not in `?debug&perf`: it adds a call at each drawer of `render` (the first script), so it stays a scratch
+  patch with a how-to (HANDOVER, order 122); `bin/lapon.py` puts it in and `lapoff.py` takes it out.
+- #314 item 3 (the banner and the readout under `?debug&steps&perf`, `debug.ts`) not looked at.
+- The maze's own screens draw every frame (`screen` in `main.ts` is `"maze"`, never rested): the viking page cannot tell when the maze's
+  picture stands still without `packages/maze`, hands off here.
+- Nordmarka's night is still 20 ms at its middle upright (`render/night.ts`, the kit's `drawDark`): every row of the dark is worked
+  out and joined though the rows away from every light are the night's alone. A copy of `drawDark` in the app that works that row out
+  once a frame and reuses it (the same runs, so the same rectangles) is the next cut; not started (the order's half of the context).
+- Gamle Oslo's street backdrop is 11.5 ms (`levels/nabolaget.ts` `brick`, `archWindow`, 2,600 rectangles a frame), Langkaia's opera is
+  drawn whole each frame, off the screen too (`levels/langkaia.ts:226`, the first script's level): not touched.
+- Østensjøvannet's sun is still about 10 ms of lights (`levels/ostensjovannet.ts` `farShore`): nearer the sun a band's alpha changes
+  every column, so few columns merge; the kit draws each light with a colour string parsed anew.
+- The kit's pass tints and hazes the whole view for every layer (`stage.ts` `pass`, about 5 ms of a night frame); not touched.
+- On its side, the first pass after an upright pass measured several of Langkaia's places 7 to 13 % heavier; the second pass did not:
+  the side's noise (most 15.3 %).
+- Not every test ran after every commit: the viking suite ran once on the first two code commits and item 4 together (1,171 pass, 0
+  fail, 369.5 s), and again in the chain.
