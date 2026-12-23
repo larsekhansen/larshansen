@@ -134,20 +134,33 @@ stands out there; it is the sum of ten small ones over a view twice as wide as i
 | Light off, the 85 places both ways up | origin/main | 170 of 170 |
 | Light on, the levels not in the order | origin/main | 60 of 60 |
 | Light on, all but the three places changed last (85 places and the hand-back's views, both ways up) | the branch before those fixes | 236 of 236: they touched a shared drawer (`stand`) and nothing else moved |
-| Light off, order 78's day walk | origin/main | WALK |
-| The front page | origin/main | FRONT |
+| Light off, order 78's day walk | origin/main | 380 of 380 |
+| The front page | its reference pictures | 28 of 28 |
 
 **The build.** `tsc` clean in every app and package and in viking's tools; the root build passes. First script 53,227 bytes gz against 53,175 (+52, limit +300). Chunks that grew by
 more than 1 kB gz: `feel.js` +13.3 kB (142.0; the engine, `alive/falling.ts`, with every level's drawers on it), and the levels' own files, 1.0 to 1.4 kB each
-(akerselva +1.44, bygdoy +1.44, bjorvika +1.43, akershus +1.41, radhuset +1.36, korketrekkeren +1.21, ekeberg +1.17, vigelandsparken +1.2; holmenkollen and slottet about 1.0).
+(akerselva +1.44, bygdoy +1.44, bjorvika +1.43, akershus +1.41, radhuset +1.36, vigelandsparken +1.26, korketrekkeren +1.21, ekeberg +1.17, slottet +1.14, holmenkollen +1.00).
 No image, sound or font file.
 
-**Tests.** TESTS
+**Tests.** Run on the final code, one at a time.
 
-**The run files.** RUNS
+| What | Result |
+|---|---|
+| viking's suite | 1184 pass, 0 fail in 371.7 s; origin/main in the same hour 1178 in 359.6 s (+12 s, limit +20) |
+| the same with `REACH=classic` | 1184 pass, 0 fail |
+| the classic proofs | 32 pass |
+| the frame walk with `TYPE=system` | 55 pass |
+| the mirrored walk | 33 pass, 1 fail (Korketrekkeren), as origin/main |
+| landing, qr, maze, pixelkit (also with `REACH=classic`) | 18, 23, 269, 233 pass, 0 fail |
+
+**The run files.** All 51 (17 levels in classic, in snappy, and in snappy by its own routes) byte-identical to the last order's; the maze's runs and its ghosts too.
+
+**The links.** LINKS
 
 **Contrast.** `palette.test.ts` holds each place's most light and most shade 10 or more off every role. A check of the real pictures' pixels as well: what comes within 10 of a role
-is backdrop only (at Bjørvika a band of the sky round the sun and windows that were lit before, under 0.5 % of the view; Bygdøy's tree crowns under 0.5 %; Akerselva under 0.2 %).
+is backdrop only (at Bjørvika a band of the sky round the sun and windows that were lit before, under 0.5 % of the view; Bygdøy's tree crowns under 0.5 %;
+Akerselva under 0.2 %; at Slottet and Bygdøy the glow round the sun, up to 2 % of the view, comes near the pale
+blue of the calm outline, which nothing up there wears).
 
 **Item 5.** `light.test.ts` started at 57, 58.8 and 59.4 seconds past the minute, so that it ran across it: 12 pass each time.
 
