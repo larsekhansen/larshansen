@@ -7,6 +7,11 @@ remember to write docs too btw." Carried out by the order 32 implementer. Within
 the glamour's), [0051](0051-props-are-of-their-place.md) (props of their place) and [0036](0036-drawn-once-and-copied.md),
 [0041](0041-off-the-screen-is-not-drawn.md) (cheap).
 
+**Amended by [0102](0102-light-that-falls.md)** (order 124): a light registered here is still its own colour over the dark, and still the
+only thing that glows; what is new is where it reaches. A lit window lies on the ground before it, a lamp has its pool and a close halo in
+the air, in the lamp's own warm colour, drawn from the list this record made (`windows` and `lamps` in `alive/falling.ts`). A light in its own colour
+(neon) still lights nothing but itself, except LOKI's sign on the Opera's marble.
+
 ## Context
 Order 31 found that Korketrekkeren's lamps did not come on after dark while Vigelandsparken's gate lanterns did. Nobody had asked
 of the whole game whether, under dusk or night, every thing that gives light is lit and nothing glows that should not. Order 32

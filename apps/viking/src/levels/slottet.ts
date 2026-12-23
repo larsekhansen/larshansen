@@ -2074,7 +2074,11 @@ const FALLS: LevelDef["falls"] = {
       back: { side: 1, top: true, lit: rgba("#fffdf0", 0.8), soft: [rgba("#fff8dc", 0.24), 14], shade: [[rgba("#26305e", 0.2), 12], [rgba("#26305e", 0.24), 5]], under: rgba("#26305e", 0.46) }
     },
     him: { colour: "#fff8e0", shade: STREET_SHADE, side: 1, at: () => 0.35 },
-    most: { air: [[HOLIDAY, 0.4]], wall: [["#ffffff", 0.5], [STREET_SHADE, 0.46]], ground: [[HOLIDAY, 0.5], [STREET_SHADE, 0.6]] },
+    most: {
+      air: [["#fff6d2", 0.26], ["#2a4a80", 0.16]],
+      wall: [["#26305e", 0.34], ["#fffae6", 0.14]],
+      ground: [["#26305e", 0.6], ["#fffae6", 0.46], ["#eafbe8", 0.38]]
+    },
     air(l) {
       sun(l, { x: 0.62, up: 120, tall: 92, r: 8, colour: "#fffdf0", glow: stepsOf("#fffbe6", 6, 0.62, 0.07), wide: 84 });
       const g = l.stage.depth(0.8);

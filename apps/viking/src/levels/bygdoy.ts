@@ -1804,7 +1804,11 @@ const FALLS: LevelDef["falls"] = {
         return y > 5 * TILE && (u < HIGH_WINDOW.w + 6 || u > 92) ? 0.9 : -0.6;
       }
     },
-    most: { air: [[NOON, 0.5]], wall: [["#fffdf4", 0.62], ["#2f3a5e", 0.56]], ground: [[NOON, 0.5], [SEA_SHADE, 0.6]] },
+    most: {
+      air: [["#1f4a68", 0.2]],
+      wall: [["#fffbe6", 0.7], ["#2f3a5e", 0.55]],
+      ground: [["#1f2a56", 0.6], ["#fff8de", 0.48], ["#eafbe8", 0.4]]
+    },
     air(l) {
       const at = sun(l, { x: 0.5, up: 128, tall: 92, r: 8, colour: "#fffdf0", glow: stepsOf("#fffbe6", 6, 0.6, 0.07), wide: 84 });
       const y = farRow(FLOOR - 18, 0.2);

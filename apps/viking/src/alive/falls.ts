@@ -129,10 +129,17 @@ function towerEdge(g: G, colour: string) {
   for (let y = 0; y < 4 * TILE; y += 4) g.fillRect(x - 4 - (y % 8 ? 3 : 0), 5 * TILE + y - view.camY, 2 + (y % 8 ? 3 : 0), 1);
 }
 
+/** What the foyer's own light lies on, and nothing else: the glass it stands behind, the marble round it and the stage tower's plates. */
+const FOYER = { on: ["#e6ecef", "#d4dde1", "#c9d3d8", "#f3f2ee", "#c9c8c0", "#557985", "#8fb0bb", "#d6d5cd", "#e4e3dc"] };
+
 const night: Fall = {
   edges: NIGHT_EDGES,
   him: { colour: "#ffd28a", shade: "#0d1230", side: 1, at: (_l, x, y) => byWindow(x, y, 36) },
-  most: { air: [[MOON, 0.6]], wall: [[WARM, 0.4], [MOON, 0.34], ["#0d1230", 0.42]], ground: [[WARM, 0.42], ["#080c22", 0.55]] },
+  most: {
+    air: [["#d6dfef", 0.55, { not: ["#5f8458", "#4b6e46"] }], ["#ffcf9a", 0.2]],
+    wall: [["#fde6c8", 0.82, FOYER], ["#fad6ae", 0.62, FOYER], ["#121022", 0.6], ["#ff9ad0", 0.5, FOYER], ["#f6c79c", 0.46, FOYER], ["#d6dfef", 0.34], ["#eeb48e", 0.32, FOYER]],
+    ground: [["#080c22", 0.55], ["#0d1230", 0.42], ["#ffcf9a", 0.42], ["#d6dfef", 0.3]]
+  },
   air(l) {
     const mid = l.stage.depth(0.2);
     const top = farRow(WATER - 18, 0.2);
@@ -224,7 +231,10 @@ const CASTS = { colour: "#1b2c66", a: 0.4, gone: 0.6, deep: 16, long: 0.34, lean
 const day: Fall = {
   edges: DAY_EDGES("#fffbea", "#1d3470"),
   him: { colour: "#fff8e0", shade: "#14204a", side: 1, at: () => 0.3 },
-  most: { air: [[SUNNY, 0.6]], wall: [["#ffffff", 0.52], [BLUE, 0.5]], ground: [[SUNNY, 0.5], ["#14204a", 0.56]] },
+  most: {
+    wall: [["#2c4f96", 0.5], ["#123c66", 0.36]],
+    ground: [["#14204a", 0.4], ["#1b2c66", 0.4], ["#5b74b4", 0.34], ["#fff6dc", 0.34]]
+  },
   air(l) {
     const at = sun(l, { x: 0.78, up: 96, tall: 92, r: 6, colour: "#fff3b8", glow: stepsOf("#fff8dc", 5, 0.42, 0.06), wide: 58 });
     const mid = l.stage.depth(0.2);
@@ -240,7 +250,7 @@ const day: Fall = {
     const seen = tops(l.map);
     const y = WATER - view.camY;
     for (const s of seen) if (s.y === WATER && s.deep > TILE) across(g, QUAY_DAY(), -view.camX, y, 1, false, s.x0 - view.camX, s.x1 - view.camX);
-    if (view.camX < ROOF.x0) lay(g, block("day", stepsOf("#ffffff", 2, 0.6), stepsOf("#5b7fc4", 3, 0.34)), -view.camX, ROOF.y0 - view.camY);
+    if (view.camX < ROOF.x0) lay(g, block("day", stepsOf("#ffffff", 2, 0.6), stepsOf("#5b74b4", 3, 0.34)), -view.camX, ROOF.y0 - view.camY);
     thrown(g);
     harbour(l, g, [rgba("#ffffff", 0.14), rgba("#ffffff", 0.32), rgba("#ffffff", 0.7)], 0.78, 0.16);
   }
@@ -278,7 +288,11 @@ const QUAY_EVENING = () =>
 const evening: Fall = {
   edges: DAY_EDGES("#ffd9ae", "#1a1244", 1.3),
   him: { colour: "#ffcf98", shade: DUSK, side: 1, at: () => 0.5 },
-  most: { air: [[LOW, 0.7]], wall: [[LOW, 0.6], [DUSK, 0.6]], ground: [[LOW, 0.44], ["#160f38", 0.6]] },
+  most: {
+    air: [["#fff0da", 0.95], ["#ffe0bc", 0.7], ["#ffc596", 0.4], ["#ffcf9a", 0.22]],
+    wall: [["#fff0d8", 0.95, FOYER], ["#ffd9ae", 0.82, FOYER], ["#ffc08a", 0.66, FOYER], ["#2a2058", 0.6, FOYER], ["#f2ac8a", 0.52, FOYER], ["#c98a96", 0.42, FOYER], ["#8a5a9a", 0.3, FOYER]],
+    ground: [["#fff0da", 0.75], ["#ffd2a4", 0.6], ["#160f38", 0.5], ["#33245f", 0.46], ["#ffe0bc", 0.42], ["#ffc596", 0.2]]
+  },
   air(l) {
     const at = sun(l, { x: 0.62, up: 30, tall: 100, r: 9, colour: "#ffd3a0", glow: stepsOf("#ffd0a0", 6, 0.55, 0.06), wide: 84 });
     if (!l.keep?.has(0.2)) road(l.stage.depth(0.2), l.t, at.x, farRow(WATER - 18, 0.2) + 1, Math.max(farRow(WATER, 0.2) + 24, l.him + 50), [8, 52], [rgba(LOW, 0.4), rgba(PALE, 0.7), rgba("#fff0da", 0.95)], 4, 1);
@@ -308,7 +322,11 @@ const LILAC = "#d9d3ee";
 const twilight: Fall = {
   edges: DAY_EDGES("#e9e4fa", "#0c1038", 1),
   him: { colour: "#ffd28a", shade: "#10164a", side: 1, at: (_l, x, y) => byWindow(x, y, 36) },
-  most: { air: [[LILAC, 0.5]], wall: [[WARM, 0.4], ["#10164a", 0.36]], ground: [[WARM, 0.36], ["#0c1038", 0.5]] },
+  most: {
+    air: [["#d9d3ee", 0.36], ["#ffcf9a", 0.2]],
+    wall: [["#fde6c8", 0.68, FOYER], ["#fad6ae", 0.51, FOYER], ["#121022", 0.5], ["#d9d3ee", 0.4], ["#f6c79c", 0.38, FOYER], ["#ff9ad0", 0.35, FOYER], ["#eeb48e", 0.27, FOYER]],
+    ground: [["#080c22", 0.44], ["#ffcf9a", 0.4], ["#10164a", 0.36], ["#d9d3ee", 0.26], ["#efe9ff", 0.26], ["#d6dfef", 0.18]]
+  },
   air(l) {
     if (!l.keep?.has(0.2)) {
       mirror(l.stage.depth(0.2), farRow(WATER - 18, 0.2), 16, 2.4, 0.5, l.t);

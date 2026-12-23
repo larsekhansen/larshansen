@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { createLoop } from "@larshansen/pixelkit/scene";
 import { view } from "@larshansen/pixelkit/paint";
 import { quality } from "../view";
@@ -120,12 +120,15 @@ const frame = (l: ReturnType<typeof light>, gap: number, work = 3, steps = 1) =>
 const g = globalThis as Record<string, unknown>;
 const keep = { raf: g.requestAnimationFrame, set: globalThis.setTimeout, clear: globalThis.clearTimeout, rung: quality.rung, w: g.innerWidth, h: g.innerHeight };
 beforeEach(() => {
+  // The page wakes at each whole minute (order 119), so the wall clock is the tests' own (#436): twenty seconds past one, whenever they run.
+  setSystemTime(new Date("2026-06-01T10:00:20Z"));
   quality.rung = TOP;
   Object.assign(view, { camXf: 0, camYf: 0, dpr: 3, w: 236, h: 509 });
   g.innerWidth = 390;
   g.innerHeight = 844;
 });
 afterEach(() => {
+  setSystemTime();
   g.requestAnimationFrame = keep.raf;
   globalThis.setTimeout = keep.set;
   globalThis.clearTimeout = keep.clear;

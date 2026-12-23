@@ -1100,7 +1100,7 @@ const LOOKS: LevelDef["looks"] = { evening: { top: "#343a72", band: ["#a97aa6", 
 // blue with pink light between, every crown and roof has a pink edge on its left; the lodge's windows and the trail's lamps lie warm on it.
 const PINK = "#ffcdb4";
 const BLUE_SNOW = "#34408c";
-const WARM = "#ffbe78";
+const WARM = "#ffd6a4";
 const PANE = { w: 13, long: 46, lean: 0.3, bars: 1, rows: 1, steps: stepsOf(WARM, 5, 0.74), spread: 7 };
 /** The ground's surface everywhere: the snow at the top, the run, the snow at Midtstuen. */
 const surface = (x: number) => (x < RIDE.from ? TOP_ROW * TILE : x < RIDE.to ? trackY(x) : END_ROW * TILE);
@@ -1114,7 +1114,11 @@ const FALLS: LevelDef["falls"] = {
       back: { side: -1, top: true, lit: rgba("#ffdccb", 0.62), soft: [rgba("#ffc4ac", 0.16), 3], shade: [[rgba("#2c3272", 0.2), 5], [rgba("#252a66", 0.22), 2]] }
     },
     him: { colour: "#ffd9c0", shade: BLUE_SNOW, side: -1, at: (_l, x, y) => Math.max(0.25, byWindow(x, y)) },
-    most: { air: [[PINK, 0.5]], wall: [[WARM, 0.5]], ground: [[PINK, 0.6], [WARM, 0.74], [BLUE_SNOW, 0.66]] },
+    most: {
+      air: [["#ffe8dc", 0.87], ["#ffcdb4", 0.35], ["#ffd6a4", 0.34], ["#3b4590", 0.24]],
+      wall: [["#ffd6a4", 0.36]],
+      ground: [["#ffd6a4", 0.74], ["#ffdccb", 0.62], ["#34408c", 0.6], ["#ffcdb4", 0.46]]
+    },
     air(l) {
       sun(l, { x: 0.28, up: 18, tall: 112, r: 8, colour: "#ffe0c4", glow: stepsOf("#ffcbb0", 6, 0.62, 0.06), wide: 96 });
       const g = l.stage.depth(0.8);

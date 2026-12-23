@@ -906,8 +906,10 @@ const LOOKS: LevelDef["looks"] = { day: { top: "#6b9fd8", band: ["#f0dcc0", 0.34
 // edge it meets and breaking up over the stones; the merlons' shade goes long over the walk; in the keep it comes in at the slits.
 const GOLD = "#ffeec2";
 const VIOLET = "#2e2c60";
-const FIRELIGHT = "#ffb868";
+const FIRELIGHT = "#ffc890";
 const TEETH = { colour: VIOLET, a: 0.56, gone: 0.6, deep: 20, long: 1.5, lean: 1.3 };
+/** The fires and the slits' beams are inside the keep: the castle's wooden doors and gate are not. */
+const KEEP_ONLY = { not: ["#6b4a2f", "#52362a", "#47271c"] };
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -928,7 +930,11 @@ const FALLS: LevelDef["falls"] = {
         return SLITS.some(([r, run, down]) => u < run && Math.abs(y - r * TILE - 5 - (u / run) * down) < 13) ? 1 : -0.7;
       }
     },
-    most: { air: [[GOLD, 0.6]], wall: [[GOLD, 0.5], [FIRELIGHT, 0.4]], ground: [[GOLD, 0.72], [VIOLET, 0.6]] },
+    most: {
+      air: [["#fff8e4", 0.72], ["#ffe6b0", 0.42]],
+      wall: [["#fff6dc", 0.7], ["#ffc890", 0.46, KEEP_ONLY], ["#141030", 0.4], ["#ffe9bc", 0.3, KEEP_ONLY]],
+      ground: [["#ffeec2", 0.7], ["#2e2c60", 0.56], ["#fff8e4", 0.55]]
+    },
     air(l) {
       const at = sun(l, { x: 0.18, up: 46, tall: 116, r: 8, colour: "#fff6dc", glow: stepsOf("#fff0c6", 6, 0.75, 0.08), wide: 104 });
       const fjord = farRow(WATER - 18, 0.2) - up();

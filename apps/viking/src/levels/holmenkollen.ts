@@ -936,7 +936,7 @@ function nearSpruces() {
     const c = Math.floor(wx / TILE);
     const foot = surfaceRow(Math.min(COLS - 1, c)) * TILE + 6;
     const h = 30 + ((i * 17) % 22);
-    stamp(`hk near spruce ${h}`, x - 18, foot - h - 4, 37, h + 5, () => {
+    stamp(`hk near spruce ${h}`, x - 18, foot - h - 4 - view.camY, 37, h + 5, () => {
       const green = mix(PLANTS.spruce, LAND.headland, 0.3);
       spire(18, 4, green, SNOW.far);
       R(17, h, 3, 4, PLANTS.spruceTrunk);
@@ -996,7 +996,10 @@ const FALLS: LevelDef["falls"] = {
       back: { side: -1, top: true, lit: rgba("#fff6e4", 0.7), soft: [rgba("#ffeccb", 0.2), 2], shade: [[rgba("#24305a", 0.22), 5], [rgba("#202a54", 0.22), 2]] }
     },
     him: { colour: "#fff4dc", shade: COLD, side: -1, at: () => 0.5 },
-    most: { air: [[FROST, 0.6]], ground: [[FROST, 0.6], [COLD, 0.6]] },
+    most: {
+      air: [["#fff0d0", 0.34], ["#24305a", 0.2]],
+      ground: [["#fff0d2", 0.5], ["#24305a", 0.44]]
+    },
     air(l) {
       const at = sun(l, { x: 0.3, up: 26, tall: 128, r: 8, colour: "#fffaec", glow: stepsOf("#fff6e0", 6, 0.8, 0.08), wide: 78 });
       const ring = halo("frost", 60, [rgba("#ffffff", 0.16), rgba("#fffdf4", 0.4), rgba("#fff3da", 0.72), "#fffdf2"]);
@@ -1004,7 +1007,7 @@ const FALLS: LevelDef["falls"] = {
       const y = Math.round(l.him) + 8;
       if (!l.keep?.has(0.4)) {
         const near = l.stage.depth(0.4);
-        over(near, rgba("#2f4674", 0.2), y - 90, y + 40);
+        over(near, rgba("#24305a", 0.2), y - 90, y + 40);
       }
       // The sun on the fjord far below, and the frost in the air before the trees, brighter toward it.
       const g = l.stage.depth(0.8);

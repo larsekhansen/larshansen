@@ -300,8 +300,8 @@ export interface LevelRules {
  * variant of that hour, not a new one: the night's tint, the dark line after dusk and the lights still come from the hour. The far
  * layers' haze, the band's tones and the upright sky's clouds and ridge go toward its `low` and take its clouds' colours.
  */
-/** A colour of light or shade and the most of it that may lie on one pixel. */
-export type Laid = readonly [colour: string, most: number];
+/** A colour of light or shade, the most of it that may lie on one pixel, and, where it does not reach everything, the colours of the place it lies on (`on`) or never lies on (`not`). */
+export type Laid = readonly [colour: string, most: number, where?: { on?: readonly string[]; not?: readonly string[] }];
 /**
  * The light that falls in a place in one hour (order 124, ADR 0102): what is drawn, with the tools of `alive/falling.ts`, once the layers
  * behind the street are drawn (`air`), on the street's backdrop (`wall`) and on the ground (`ground`); and `most`, the most light and the

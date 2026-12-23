@@ -550,11 +550,11 @@ export function halo(key: string, r: number, colours: readonly [string, string, 
 
 /** A bow in a fall's spray, on the side away from the sun: a quarter of a ring, its colours hardly there. */
 export function bow(r: number, a: number): HTMLCanvasElement {
-  const bands = ["#ff9d8a", "#ffd79a", "#d9f0b0", "#a6e6e0", "#a9b8f0"].map((c) => rgba(c, a));
+  const bands = ["#ffb0a0", "#c0e8d8", "#b8e8f0", "#c0b8f0"].map((c) => rgba(c, a));
   return sheet(`bow ${r}`, r, r, bands, (x, y) => {
     const d = Math.hypot(r - 1 - x, r - 1 - y);
-    const k = Math.floor((r - 1 - d) / 1.6);
-    return k < 0 || k > 4 || wave(x / 5 + y / 7, 3) < 0.18 ? 0 : k + 1;
+    const k = Math.floor((r - 1 - d) / 2);
+    return k < 0 || k > 3 || wave(x / 5 + y / 7, 3) < 0.18 ? 0 : k + 1;
   });
 }
 
@@ -1082,7 +1082,7 @@ let onHimAt = -1;
  */
 export function onHim(g: G, def: LevelDef, phase: Phase, t: number, grid: ArrayLike<number | string | boolean | null>, w: number, h: number, ox: number, oy: number, n: number, alpha: number) {
   const f = fallOf(def, phase)?.him;
-  if (!f || !lit || quality.rung < 2) return;
+  if (!f || !lit || !lit.lively) return;
   const x = lit.v.him.x;
   const y = lit.v.him.y;
   let k = f.at ? f.at(lit, x, y) : 0.5;
@@ -1126,7 +1126,7 @@ export function onHim(g: G, def: LevelDef, phase: Phase, t: number, grid: ArrayL
 /** He, upside down in the wet stone he stands on (`Fall.wet`), broken by its ripples: `draw` draws him as he is; `foot` the ground's row on the overlay. */
 export function inWet(g: G, def: LevelDef, phase: Phase, foot: number, n: number, draw: () => void) {
   const f = fallOf(def, phase);
-  if (!f?.wet || quality.rung < 2) return;
+  if (!f?.wet || !lit?.lively) return;
   g.save();
   g.beginPath();
   for (let r = 1; r < 15; r++) if (r % 4 !== 3 && (r < 8 || r % 2)) g.rect(-9999, foot + r * n, 29999, n);
@@ -1174,7 +1174,7 @@ export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: 
   }
   const was = ctx();
   if (!n || !lit) {
-    const lively = quality.rung > 2;
+    const lively = quality.rung > 3;
     lit = { v, def, map, phase, t: view.reduced || !lively ? 0 : v.t, lively, him: v.him.y - view.camYf, tall: view.h > view.w, stage, keep };
   }
   if (n === 0) {

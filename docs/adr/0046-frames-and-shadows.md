@@ -6,6 +6,10 @@ to see" with paint; this answers "not that engaging" with what the research reco
 (`docs/games/research/2026-11-16-reference-games.md`) found in three loved games and missing in ours. Carried out by the
 order 23 implementer. Drawn at the grain Lars chose ([0045](0045-the-grain-same-grid-better-drawn.md)).
 
+**Amended by [0102](0102-light-that-falls.md)** (order 124): the soft shadow right under a figure stands as it is; what stands still in a
+place (houses, trees, posts) now also casts its own shape on the ground, away from that place's light, and he takes the light's colour on
+the side it comes from.
+
 ## Decision
 - **Frames are picked from state the game already keeps**: speed, on the ground, time since landing, the dash, the
   shield, a seat, a hit, an enemy's own clock and the distance it has covered. No box, speed or timing changed; the

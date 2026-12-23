@@ -792,7 +792,11 @@ const FALLS: LevelDef["falls"] = {
     },
     // Down in an open shaft the sun is over him.
     him: { colour: "#ffd0a0", shade: NIGHTFALL, side: 1, at: (_l, x, y) => (y > (F2 + 3) * TILE && SHAFTS.some((c) => x > c * TILE && x < (c + 5) * TILE) ? -0.7 : 0.55) },
-    most: { air: [[LAST, 0.6]], wall: [[LAST, 0.5], [NIGHTFALL, 0.5]], ground: [["#ffe9c8", 0.92], [LAMPLIGHT, 0.44], [NIGHTFALL, 0.6]] },
+    most: {
+      air: [["#ffe2bc", 0.78], ["#ffcf9c", 0.5], ["#ffb98a", 0.34]],
+      wall: [["#241c4e", 0.44], ["#ffcf9c", 0.42]],
+      ground: [["#ffe9c8", 0.92], ["#ffcf9c", 0.72], ["#241c4e", 0.56], ["#ffb488", 0.52], ["#ff9c78", 0.36]]
+    },
     air(l) {
       const at = sun(l, { x: 0.7, up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
       if (!l.keep?.has(0.12)) {

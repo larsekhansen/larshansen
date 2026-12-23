@@ -1176,7 +1176,10 @@ const FALLS: LevelDef["falls"] = {
       between: { side: 1, top: true, lit: rgba("#f0f2f0", 0.6), soft: [rgba("#e6ecee", 0.18), 2], shade: [[rgba("#1c2438", 0.3), 5], [rgba("#1c2438", 0.24), 2]] },
       back: { side: 1, top: true, lit: rgba("#f0f2f0", 0.55), soft: [rgba("#e6ecee", 0.16), 4], shade: [[rgba("#1c2438", 0.2), 11], [rgba("#1c2438", 0.24), 5]], under: rgba("#1c2438", 0.4) }
     },
-    most: { air: [[BREAK, 0.62]], wall: [[BREAK, 0.4], [WET, 0.4]], ground: [[RAINLIGHT, 0.6], [BREAK, 0.6], [WET, 0.44]] },
+    most: {
+      air: [["#24405a", 0.26], ["#24344e", 0.24]],
+      ground: [["#1c2438", 0.42]]
+    },
     air(l) {
       // The shore stands higher the higher he has climbed: as `up` has it where the layer was drawn (`farPass` in main.ts).
       const down = l.tall && view.h > FAR_VIEW_H ? Math.max(0, Math.round(l.v.him.y - view.camYf - FAR_VIEW_H / 2)) : 0;

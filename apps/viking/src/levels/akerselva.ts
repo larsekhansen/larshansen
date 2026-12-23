@@ -1629,7 +1629,11 @@ const FALLS: LevelDef["falls"] = {
     },
     // In the cave behind the falls he stands in the river's own shade.
     him: { colour: "#fff2cf", shade: RIVER_SHADE, side: 1, at: (_l, x, y) => (x > 137 * TILE && x < 142 * TILE && y > (T2 + 0.5) * TILE ? -0.7 : 0.25) },
-    most: { air: [[SUMMER, 0.6]], wall: [[SUMMER, 0.5]], ground: [[SUMMER, 0.5], [RIVER_SHADE, 0.56]] },
+    most: {
+      air: [["#fffadc", 0.88], ["#fff0c0", 0.32], ["#23566a", 0.24]],
+      wall: [["#fff9e4", 0.75, { not: ["#5aa04a", "#7bb36e"] }], ["#fff2cf", 0.4], ["#b8e8f0", 0.34], ["#c0b8f0", 0.34], ["#c0e8d8", 0.34], ["#ffb0a0", 0.34, { not: ["#6b4a2f"] }]],
+      ground: [["#fff2cf", 0.7], ["#fff9e4", 0.7], ["#1f2a56", 0.5]]
+    },
     air(l) {
       sun(l, { x: 0.86, up: 64, tall: 92, r: 7, colour: "#fff6cc", glow: stepsOf("#fff4cc", 6, 0.72, 0.08), wide: 96 });
       const g = l.stage.depth(0.8);

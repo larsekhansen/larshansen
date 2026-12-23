@@ -1152,13 +1152,15 @@ function flourish(age: number, v: View) {
 
 // Its light (order 124, ADR 0102): no sun, the sky itself burns, hottest low on the right. It edges every roof, chimney, crown and bronze in
 // orange from there and lies in the glass; the grass goes to violet under long shade; the trams carry their own light along the ground.
-const FIRE_SKY = "#ffc79a";
+const FIRE_SKY = "#ffcfae";
 const VIOLET = "#2a1f58";
-const LAMPLIGHT = "#ffc684";
+const LAMPLIGHT = "#ffd6a4";
 /** Where the trams stood when they were drawn: their windows' light goes along the ground with them. */
 const TRAMS_AT: { x: number; y: number }[] = [];
 const LONG_SHADE = { colour: VIOLET, a: 0.56, gone: 0.55, deep: 30, long: 0.62, lean: -1.35 };
 const TRAM_PANE = { w: 7, long: 17, lean: -0.35, bars: 0, rows: 0, steps: stepsOf(LAMPLIGHT, 4, 0.6), spread: 2 };
+/** The Scream's red ridges, far behind what these lie on. */
+const RIDGES = ["#a96b58", "#9d4c4b", "#894b54", "#b3745e", "#ad5954", "#94545a"];
 const FALLS: LevelDef["falls"] = {
   evening: {
     edges: {
@@ -1167,13 +1169,17 @@ const FALLS: LevelDef["falls"] = {
       back: { side: 1, top: true, lit: rgba("#ffd0ac", 0.85), soft: [rgba("#ff9f7c", 0.22), 4], shade: [[rgba("#2a1f58", 0.24), 12], [rgba("#22194c", 0.24), 5]] }
     },
     him: { colour: "#ffc48f", shade: VIOLET, side: 1, at: (_l, x, y) => Math.max(0.5, byWindow(x, y)) },
-    most: { air: [[FIRE_SKY, 0.5]], wall: [[FIRE_SKY, 0.36], [VIOLET, 0.5]], ground: [[FIRE_SKY, 0.4], [LAMPLIGHT, 0.6], [VIOLET, 0.62]] },
+    most: {
+      air: [["#2a1f58", 0.84, { not: RIDGES }], ["#ffd6a4", 0.36, { not: RIDGES }], ["#ffb48c", 0.32, { not: RIDGES }]],
+      wall: [["#2a1f58", 0.5], ["#ffcfae", 0.36], ["#ffd6a4", 0.3]],
+      ground: [["#ffe2c4", 0.8], ["#2a1f58", 0.56], ["#ffcfae", 0.5], ["#ffd6a4", 0.4], ["#ff9f7c", 0.3]]
+    },
     air(l) {
       // The bands' own heat, low over the ridge, and what of it hangs in the air under the trees.
       const y = Math.round(l.him);
-      if (!l.keep?.has(0.12)) lay(l.stage.depth(0.12), glow("heat", 132, stepsOf("#ffd9a6", 5, 0.46, 0.05), 0.62, 0.04), view.w * 0.66 - 132, y - (l.tall ? 172 : 122), 1, false);
+      if (!l.keep?.has(0.12)) lay(l.stage.depth(0.12), glow("heat", 132, stepsOf("#ffd9a6", 5, 0.22, 0.05), 0.62, 0.04), view.w * 0.66 - 132, y - (l.tall ? 172 : 122), 1, false);
       // Under the terrace over the town the hillside goes down into violet, the last light on its upper edge.
-      if (view.camX + view.w > 218 * TILE && l.lively) {
+      if (view.camX + view.w > 218 * TILE) {
         const slope = sheet("slope", 192, 320, [rgba("#ffb48c", 0.3), ...stepsOf(VIOLET, 6, 0.84, 0.3)], (x, r) => {
           const e = r + (wave(x / 24, 3) - 0.5) * 22 + (wave(x / 7, 5) - 0.5) * 5;
           return e < 9 ? 1 : e < 20 ? 2 : Math.min(7, 2 + Math.floor((e - 20) / 26));
