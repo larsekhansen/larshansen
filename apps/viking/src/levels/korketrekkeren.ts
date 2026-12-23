@@ -22,6 +22,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
+import { across, along, behind as casts, glow, lamps, lay, motes, over, pane, paneLeft, rgba, rnd, shafts, sheet, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
@@ -1095,6 +1096,75 @@ const PORCH: LedgeLook = { body: K.logs, top: mix(K.carved, WHITE, 0.2), edge: m
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a pink cold evening on the sledge run: violet over pink, the sun low behind the hill. */
 const LOOKS: LevelDef["looks"] = { evening: { top: "#343a72", band: ["#a97aa6", 0.58], low: "#e6bcc6", sun: { x: 0.28, up: 18, colour: "#ffc6a2" }, clouds: { kind: "streaks", n: 3, lit: "#e9b2b6", shade: "#8b6c93", seed: 6 } } };
 
+// Its light (order 124, ADR 0102): the last of the winter sun, low on the left behind the spruces. Their shade comes down the snow long and
+// blue with pink light between, every crown and roof has a pink edge on its left; the lodge's windows and the trail's lamps lie warm on it.
+const PINK = "#ffcdb4";
+const BLUE_SNOW = "#34408c";
+const WARM = "#ffbe78";
+const PANE = { w: 13, long: 46, lean: 0.3, bars: 1, rows: 1, steps: stepsOf(WARM, 5, 0.74), spread: 7 };
+/** The ground's surface everywhere: the snow at the top, the run, the snow at Midtstuen. */
+const surface = (x: number) => (x < RIDE.from ? TOP_ROW * TILE : x < RIDE.to ? trackY(x) : END_ROW * TILE);
+const FALLS: LevelDef["falls"] = {
+  evening: {
+    edges: {
+      sky: { side: -1, top: true, lit: rgba("#ffe2cf", 0.6), soft: [rgba("#ffcfb8", 0.26), 4], shade: [[rgba("#5d5596", 0.22), 9], [rgba("#5d5596", 0.22), 4]] },
+      far: { side: -1, top: true, lit: rgba("#ffd9c6", 0.62), soft: [rgba("#ffc4ac", 0.2), 2], shade: [[rgba("#3d3f80", 0.26), 7], [rgba("#33397c", 0.24), 3]] },
+      mid: { side: -1, top: true, lit: rgba("#ffd9c6", 0.7), soft: [rgba("#ffc4ac", 0.22), 2], shade: [[rgba("#343a7c", 0.26), 7], [rgba("#2c3272", 0.26), 3]] },
+      between: { side: -1, top: true, lit: rgba("#ffdccb", 0.8), soft: [rgba("#ffc4ac", 0.24), 2], shade: [[rgba("#2c3272", 0.28), 6], [rgba("#252a66", 0.26), 3]] },
+      back: { side: -1, top: true, lit: rgba("#ffdccb", 0.62), soft: [rgba("#ffc4ac", 0.16), 3], shade: [[rgba("#2c3272", 0.2), 5], [rgba("#252a66", 0.22), 2]] }
+    },
+    most: { air: [[PINK, 0.5]], wall: [[WARM, 0.5]], ground: [[PINK, 0.6], [WARM, 0.74], [BLUE_SNOW, 0.66]] },
+    air(l) {
+      sun(l, { x: 0.28, up: 18, tall: 112, r: 8, colour: "#ffe0c4", glow: stepsOf("#ffcbb0", 6, 0.62, 0.06), wide: 96 });
+      const g = l.stage.depth(0.8);
+      const y = Math.round(l.him) + 6;
+      // The valley's cold air under the spruces, so the light stands out between them.
+      for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#3b4590", f < 0.3 ? 0.14 : 0.24), y - 90, y + 60);
+      lay(g, wash("run", "#ffc3a6", 0.3, 0.28, 150), 0, y - 150, 1, false);
+      across(g, shafts({ key: "run", colour: PINK, most: 0.42, lean: -0.85, h: 128, n: 7, span: 400, wide: [3, 13], from: [0.02, 0.32], to: [0.8, 1.05], seed: 41 }), -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), y - 128);
+      for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 17, stepsOf(WARM, 4, 0.34), 1, 0.08), w.x + w.w / 2 - 17, w.y + w.h / 2 - 17, 1, false);
+      if (l.lively) motes(g, l.t, 22, [255, 232, 220], 0.95, y - 110, y, 0.9, (x, r) => wave((x - 0.85 * r + view.camX) / 26, 9), 6);
+    },
+    wall(l, g) {
+      for (const w of windows) {
+        const lamp = w.kind === "lamp";
+        const r = lamp ? 24 : 19;
+        if (!w.own && (lamp || w.h < 13)) lay(g, glow(lamp ? "trail" : "pane", r, stepsOf(WARM, 4, lamp ? 0.4 : 0.36), 1, 0.1), w.x + w.w / 2 - r - view.camX, w.y + w.h / 2 - r - view.camY, 1, !lamp);
+      }
+      casts(l, g);
+    },
+    ground(l, g) {
+      const snow = treeShade("snow", 480, 150, [rgba("#ffdccb", 0.62), rgba(PINK, 0.46), ...[0.16, 0.3, 0.42, 0.52, 0.6].map((a) => rgba(BLUE_SNOW, a))], 0.85, 17, 23);
+      along(g, snow, surface, SEG, rgba(BLUE_SNOW, 0.6));
+      // The lodge's windows, each laid out on the snow before it with its bar; the lodge's own shade between them.
+      if (seen(FROGNER_X0 - 40, FROGNER_X1 + 60))
+        for (let x = FROGNER_X0 + 14; x < FROGNER_X1 - 14; x += 34) lay(g, pane(PANE), x - 1 - paneLeft(PANE) - view.camX, TOP_ROW * TILE - view.camY, 1, false);
+      // Under each of the trail's lamps its pool, down over the run's side, and the snow's own glints in it.
+      const pool = sheet("trail's pool", 64, 26, stepsOf(WARM, 4, 0.62), (x, y) => {
+        const d = Math.hypot((x - 32) / 32, (y + 0.5) / 26) + (wave(x / 5, 8) - 0.5) * 0.08;
+        return d >= 1 ? 0 : Math.ceil((1 - d) * 4);
+      });
+      for (const c of TRAIL) {
+        const x0 = c * TILE + 4 + LENS.dx + 1 - 32;
+        if (!seen(x0, x0 + 64)) continue;
+        for (let k = 0; k < 64; k += SEG) {
+          const y = trackY(x0 + k);
+          if (y !== null) g.drawImage(pool, k, 0, SEG, 26, x0 + k - view.camX, y - view.camY, SEG, 26);
+        }
+      }
+      if (l.lively)
+        for (let i = Math.floor(view.camX / 11); i < (view.camX + view.w) / 11; i++) {
+          const x = i * 11 + Math.floor(9 * rnd(i, 61));
+          const y = surface(x);
+          const a = Math.sin(l.t * 0.02 + rnd(i, 63) * 40 + view.camX * 0.04);
+          if (y === null || a < 0.7) continue;
+          g.fillStyle = rgba("#fff4ea", (a - 0.7) * 3);
+          g.fillRect(x - view.camX, y - view.camY + 3 + Math.floor(20 * rnd(i, 62) ** 2), 1, 1);
+        }
+    }
+  }
+};
+
 export const KORKETREKKEREN: LevelDef = {
   id: "korketrekkeren",
   rune: 12,
@@ -1103,6 +1173,7 @@ export const KORKETREKKEREN: LevelDef = {
   place: { nb: "Frognerseteren", en: "Frognerseteren" },
   sky: "evening",
   looks: LOOKS,
+  falls: FALLS,
   bed: "snow",
   places: [{ kind: "brook", x: 2886 }, { kind: "tit", x: 1526 }],
   // Frognerseteren's dragon heads kept clear of the bar on a phone on its side, from the start until he nears the sledge (order 95,

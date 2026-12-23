@@ -1233,7 +1233,7 @@ const FALLS: LevelDef["falls"] = {
     },
     ground(l, g) {
       const seen = tops(l.map);
-      foot(g, "park", seen, SHADE, [[13, 0.14], [24, 0.24], [44, 0.34], [70, 0.44]]);
+      foot(g, "park", seen, SHADE, [[13, 0.14], [24, 0.24], [44, 0.34], [70, 0.44]], 160, FLOOR);
       const lawns = tops(l.map, (t) => t === "#");
       const sway = l.lively ? Math.round(Math.sin(l.t * 0.012) * 1.4) : 0;
       const shadeSheet = leaves("limes", 256, 13, [rgba(SHADE, 0.26), rgba(SHADE, 0.4)], 21);

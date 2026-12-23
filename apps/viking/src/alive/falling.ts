@@ -346,8 +346,10 @@ export function thrown(g: G, c: Cast, ground: readonly Top[], from: HTMLCanvasEl
 }
 
 /** The ground going down into shade under its top: `steps` of colour, each from so many rows down (its edge a little uneven). */
-export function foot(g: G, key: string, ground: readonly Top[], colour: string, steps: readonly (readonly [number, number])[], span = 160) {
+export function foot(g: G, key: string, ground: readonly Top[], colour: string, steps: readonly (readonly [number, number])[], span = 160, floor = 0) {
   const h = view.h;
+  // What stands up from the place's own ground (a wall, a plinth) goes down in shade to it, and the ground under it as the ground beside it.
+  if (floor) ground = ground.flatMap((s) => (s.y < floor && s.y + s.deep > floor ? [{ ...s, deep: floor - s.y }, { ...s, y: floor, deep: s.deep - floor + s.y }] : [s]));
   const last = steps[steps.length - 1][0] + 6;
   const c = sheet(`foot ${key}`, span, last, steps.map(([, a]) => rgba(colour, a)), (x, y) => {
     let k = 0;
@@ -372,6 +374,59 @@ export function foot(g: G, key: string, ground: readonly Top[], colour: string, 
       g.fillRect(x0, Math.max(0, y + last), x1 - x0, deep - last);
     }
   }
+}
+
+/**
+ * A sheet that repeats along a slope (world x its own x), in slices `step` wide that follow `surface`; under it `rest` to the view's foot.
+ * For ground that is no tile: a sledge run, a stair, a bridge's bow.
+ */
+export function along(g: G, c: HTMLCanvasElement, surface: (x: number) => number | null, step: number, rest?: string, x0 = -Infinity, x1 = Infinity) {
+  const a = Math.max(x0, Math.floor(view.camX / step) * step);
+  const b = Math.min(x1, view.camX + view.w);
+  for (let x = a; x < b; ) {
+    const y0 = surface(x);
+    // As many slices as stand at one height go in one copy.
+    let n = step;
+    while (x + n < b && n < 48 && surface(x + n) === y0 && (((x + n) % c.width) + c.width) % c.width !== 0) n += step;
+    if (y0 !== null) {
+      const y = y0 - view.camY;
+      const u = ((x % c.width) + c.width) % c.width;
+      const w = Math.min(n, c.width - u);
+      if (y < view.h) g.drawImage(c, u, 0, w, c.height, x - view.camX, y, w, c.height);
+      if (rest && y + c.height < view.h) {
+        g.fillStyle = rest;
+        g.fillRect(x - view.camX, y + c.height, w, view.h - y - c.height);
+      }
+    }
+    x += n;
+  }
+}
+
+/**
+ * Snow or ground with trees behind it and the sun low behind them: each tree's shade comes down toward the viewer, widest at its foot,
+ * boughed along both sides and drawn out to a point, leaning away from the light; between them the last light lies, and under it all the
+ * ground goes down into shade in steps. `steps`: the light on the crest, the light between, then the shade from the faintest to the deepest.
+ */
+export function treeShade(key: string, w: number, h: number, steps: readonly string[], lean: number, n: number, seed: number, reach: readonly [number, number] = [26, 62]): HTMLCanvasElement {
+  const m = steps.length - 2;
+  const trees = Array.from({ length: n }, (_, i) => ({ c: ((i + 0.15 + 0.7 * rnd(i, seed)) * w) / n, w: 6 + 9 * rnd(i, seed + 1), l: reach[0] + (reach[1] - reach[0]) * rnd(i, seed + 2) ** 1.3 }));
+  return sheet(`trees ${key}`, w, h, steps, (x, y) => {
+    let in_ = false;
+    for (const t of trees) {
+      const l = y / t.l;
+      if (l >= 1) continue;
+      const d = Math.abs((((x - lean * y - t.c) % w) + w * 1.5) % w - w / 2);
+      // Boughs: the outline steps in and out every few rows.
+      const tier = 5 + (t.w > 10 ? 2 : 0);
+      const wide = t.w * (1 - l) + ((tier - (y % tier)) / tier) * 2.6 * (1 - l * 0.6) - 1;
+      if (d < Math.max(0.6, wide)) in_ = true;
+    }
+    const e = y + (wave(x / 23, seed + 5) - 0.5) * 14 + (wave(x / 6, seed + 6) - 0.5) * 3;
+    const deep = Math.max(0, Math.min(m - 1, Math.floor((e - 16) / ((h - 24) / m)) + 1));
+    if (in_) return 2 + Math.min(m, Math.max(2, deep + 1));
+    if (y < 2) return 1;
+    return deep ? 2 + deep : e < 9 ? 2 : 0;
+  });
 }
 
 /** The light of an opening laid down along the ground (`pane`): the window's shape, its bars, spreading and fading as it goes. */

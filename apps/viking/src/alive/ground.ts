@@ -1170,7 +1170,8 @@ export function drawProp(p: Piece, x: number, y: number, w: number) {
     }
     propCanvas.set(p, c);
   }
-  if (DRESS.now) {
+  // A slice of something longer (the sledge run's snow, four pixels a ledge) has no edges of its own.
+  if (DRESS.now && w > 6) {
     const plain = c;
     c = DRESS.now.kept.get(p);
     if (!c) DRESS.now.kept.set(p, (c = DRESS.now.done(plain)));
