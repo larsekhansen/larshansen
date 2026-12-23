@@ -142,7 +142,7 @@ export interface Top {
 }
 const RIM_ROWS = 24;
 /** Every stretch of solid ground's top in view, water's bed left out: where light and shade can lie. */
-export function tops(map: TileMap): Top[] {
+export function tops(map: TileMap, only?: (letter: string) => boolean): Top[] {
   const out: Top[] = [];
   const c0 = Math.max(0, Math.floor(view.camX / TILE) - 1);
   const c1 = Math.min(map.cols - 1, Math.floor((view.camX + view.w) / TILE) + 1);
@@ -151,18 +151,18 @@ export function tops(map: TileMap): Top[] {
   const open: (Top | undefined)[] = [];
   for (let c = c0; c <= c1; c++)
     for (let r = r0; r <= r1; r++) {
-      const top = map.isSolid(c, r) && (r === 0 || (!map.isSolid(c, r - 1) && !map.isWater(c, r - 1))) && map.tileAt(c, r) !== "B";
+      const top = map.isSolid(c, r) && (r === 0 || (!map.isSolid(c, r - 1) && !map.isWater(c, r - 1))) && map.tileAt(c, r) !== "B" && (!only || only(map.tileAt(c, r)));
       const was = open[r];
       if (!top) {
         open[r] = undefined;
         continue;
       }
-      if (was) {
+      let deep = 1;
+      while (deep < RIM_ROWS && (r + deep >= map.rows || map.isSolid(c, r + deep))) deep++;
+      if (was && was.deep === deep * TILE) {
         was.x1 = (c + 1) * TILE;
         continue;
       }
-      let deep = 1;
-      while (deep < RIM_ROWS && (r + deep >= map.rows || map.isSolid(c, r + deep))) deep++;
       out.push((open[r] = { x0: c * TILE, x1: (c + 1) * TILE, y: r * TILE, deep: deep * TILE }));
     }
   return out;
@@ -296,9 +296,9 @@ export function shafts(s: Shafts): HTMLCanvasElement {
 
 /** A shape laid down on the ground by the light: how (`cast`). */
 export interface Cast {
-  /** The shade's colour, with how much of it lies at the caster's foot, and farther off. */
-  near: string;
-  far: string;
+  /** The shade's colour, with how much of it lies at the caster's foot; and how much of that is gone at its far end (in three steps). */
+  shade: string;
+  gone: number;
   /** How deep the ground lies toward the viewer: rows of shade under the ground's top. */
   deep: number;
   /** How tall a thing's shade is, for each pixel of its height; and how far it leans aside for each row down (negative: to the left). */
@@ -335,11 +335,12 @@ export function thrown(g: G, c: Cast, ground: readonly Top[], from: HTMLCanvasEl
     k.drawImage(from, 0, y - up, view.w, up, 0, -up, view.w, up);
     k.setTransform(1, 0, 0, 1, 0, 0);
     k.globalCompositeOperation = "source-in";
-    const half = Math.round(deep * 0.5);
-    k.fillStyle = c.near;
-    k.fillRect(0, 0, view.w, half);
-    k.fillStyle = c.far;
-    k.fillRect(0, half, view.w, deep - half);
+    k.fillStyle = c.shade;
+    k.fillRect(0, 0, view.w, view.h);
+    // Thinner the farther it falls, in two more steps.
+    k.globalCompositeOperation = "destination-out";
+    k.fillStyle = `rgba(0, 0, 0, ${c.gone / 2})`;
+    for (const at of [0.45, 0.75]) k.fillRect(0, Math.round(deep * at), view.w, deep);
     g.drawImage(k.canvas, x0, 0, x1 - x0, deep, x0, y + at, x1 - x0, deep);
   }
 }
@@ -623,7 +624,7 @@ export interface Edges {
   /** The shade on the side away, each a colour and how wide. */
   shade?: readonly (readonly [string, number])[];
 }
-export type Layer = "far" | "mid" | "between" | "back";
+export type Layer = "sky" | "far" | "mid" | "between" | "back";
 /** A piece wider than this is a stretch of something longer, laid end to end: its ends are not edges. */
 const STRETCH = 150;
 
@@ -695,8 +696,60 @@ export function dress(def: Pick<LevelDef, "id" | "falls"> | null, phase: Phase, 
   FINISH.tag = tag;
   FINISH.done = (g, x, y, w, h) => finish(g, x, y, w, h, e);
 }
+let shown: [Parameters<typeof dress>[0], Phase] = [null, "day"];
+/** The sky's own pieces (its clouds) take their light apart from the far land's, which is drawn next. */
+export const skyDressed = <T>(draw: () => T, def?: NonNullable<Parameters<typeof dress>[0]>, phase?: Phase): T => {
+  if (def) shown = [def, phase!];
+  dress(shown[0], shown[1], "sky");
+  const made = draw();
+  dress(shown[0], shown[1], "far");
+  return made;
+};
 /** The lit copies of the pieces kept now: how many, and their pixels (for the tools). */
 export const dressedNow = () => [...dressed.values()].flatMap((d) => [...d.kept.values()]).reduce((a, c) => [a[0] + 1, a[1] + c.width * c.height], [0, 0]);
+
+/**
+ * The air on the light's side: steps of its colour round where it stands, wide and low, thinning away; laid behind the shafts so a whole
+ * side of the view is warmer than the other. A sheet as wide as the view, `h` rows, its foot at the ground.
+ */
+export function wash(key: string, colour: string, most: number, side: number, h: number, n = 5): HTMLCanvasElement {
+  return sheet(`wash ${key}`, view.w, h, stepsOf(colour, n, most), (x, y) => {
+    const dx = Math.abs(x / view.w - side) * 1.5;
+    const dy = 1 - y / h;
+    const d = Math.sqrt(dx * dx + dy * dy * 0.9) + (wave((x + y * 0.6) / 17, n) - 0.5) * 0.05 + ((x + y * 2) % 4 === 0 ? 0.012 : 0);
+    return d >= 1 ? 0 : Math.ceil((1 - d) * n);
+  });
+}
+
+/** The shade of crowns on the ground, with the light that comes through between the leaves left open in it: `steps` a lighter and a darker shade. */
+export function leaves(key: string, w: number, h: number, steps: readonly string[], seed: number, open = 0.42): HTMLCanvasElement {
+  const holes = Array.from({ length: Math.round((w * h * open) / 26) }, (_, i) => ({ x: rnd(i, seed) * w, y: rnd(i, seed + 1) * (h + 2) - 1, a: 1.6 + 4.4 * rnd(i, seed + 2) ** 2 }));
+  return sheet(`leaves ${key}`, w, h, steps, (x, y) => {
+    // Under the thick of a crown darker; between two crowns the shade thins and is gone.
+    const thick = wave(x / 34, seed) * 0.7 + wave(x / 13, seed + 4) * 0.3;
+    if (thick < 0.33) return 0;
+    for (const s of holes) {
+      const dx = Math.abs(((x - s.x + w * 1.5) % w) - w / 2) / s.a;
+      const dy = Math.abs(y + 0.5 - s.y) / Math.max(1, s.a * 0.36);
+      if (dx * dx + dy * dy < 1) return 0;
+    }
+    return thick > 0.55 && y < h * 0.75 ? 2 : 1;
+  });
+}
+
+/**
+ * Open ground farther in, seen low: shade lies over it but where the light comes down between what stands there, in leaning fields of
+ * uneven width. `steps`: the shade's edge, and the shade.
+ */
+export function fields(key: string, w: number, h: number, steps: readonly string[], lean: number, n: number, open: number, seed: number): HTMLCanvasElement {
+  const gaps = Array.from({ length: n }, (_, i) => ({ c: ((i + 0.2 + 0.6 * rnd(i, seed)) * w) / n, w: ((w / n) * open * (0.35 + 1.1 * rnd(i, seed + 1))) / 2 }));
+  return sheet(`fields ${key}`, w, h, steps, (x, y) => {
+    const u = x - lean * (h - y) + (wave(y / 3 + x / 40, seed + 2) - 0.5) * 2.5;
+    let d = 99;
+    for (const g of gaps) d = Math.min(d, Math.abs((((u - g.c) % w) + w * 1.5) % w - w / 2) - g.w);
+    return d < 0 ? 0 : d < 2 ? 1 : 2;
+  });
+}
 
 // --- The page's three calls -----------------------------------------------------------------------------------------------------------------
 /** A place's light in an hour, if it has one. */

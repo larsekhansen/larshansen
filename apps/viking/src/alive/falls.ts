@@ -216,7 +216,7 @@ function ripples(l: Lit, g: G, steps: readonly string[], rows: number, w = water
   for (const s of w) across(g, c, s.x0 - view.camX - (s.x0 % 78), s.y - view.camY - rows, 1, true, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
 }
 
-const CASTS = { near: rgba("#1b2c66", 0.36), far: rgba("#1b2c66", 0.2), deep: 16, long: 0.34, lean: -0.9 };
+const CASTS = { shade: rgba("#1b2c66", 0.4), gone: 0.6, deep: 16, long: 0.34, lean: -0.9 };
 
 const day: Fall = {
   edges: DAY_EDGES("#fffbea", "#1d3470"),
@@ -291,7 +291,7 @@ const evening: Fall = {
     const y = WATER - view.camY;
     for (const s of seen) if (s.y === WATER && s.deep > TILE) across(g, QUAY_EVENING(), -view.camX, y, 1, false, s.x0 - view.camX, s.x1 - view.camX);
     if (view.camX < ROOF.x0) lay(g, block("at evening", stepsOf("#ffd2a4", 3, 0.6), stepsOf("#33245f", 3, 0.46)), -view.camX, ROOF.y0 - view.camY);
-    thrown(g, { near: rgba("#160f38", 0.42), far: rgba("#160f38", 0.24), deep: 20, long: 0.5, lean: -1.4 }, seen);
+    thrown(g, { shade: rgba("#160f38", 0.5), gone: 0.6, deep: 20, long: 0.5, lean: -1.4 }, seen);
     pools(g, seen, lamps, stepsOf(WARM, 3, 0.26));
     harbour(l, g, [rgba(LOW, 0.2), rgba(PALE, 0.42), rgba("#fff0da", 0.75)], 0.62, 0.24);
     inWater(l, g, rgba(WARM, 0.36));

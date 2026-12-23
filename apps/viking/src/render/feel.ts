@@ -51,7 +51,7 @@ export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
-import { FIRST, dress, fallen, noteLamps, noteWindows } from "../alive/falling";
+import { FIRST, dress, fallen, noteLamps, noteWindows, skyDressed } from "../alive/falling";
 import { heaven as heavenOf } from "../alive/heavens";
 import { langkaiaFalls } from "../alive/falls";
 import { drawFoeLook } from "../alive/foes";
@@ -120,8 +120,11 @@ export function flightTo(at: { x: number; y: number }, k: number, slot: Element 
 /** The game's own letters (order 91, ADR 0073): put on as the file comes (`install`), the page's own words with them (order 102). */
 export { install as letter, lettered, boardRowsOf, cellNow } from "./lettering";
 // A sky for each place (order 82, ADR 0064): the painter of a level's own sky in an hour, which the page gives `beginLayers`.
-/** A place's own sky in an hour (`alive/heavens.ts`); from here in a frame the far layers' pieces take the place's light (order 124). */
-export const heaven: typeof heavenOf = (def, phase) => (dress(def as LevelDef, phase, "far"), heavenOf(def, phase));
+/** A place's own sky in an hour (`alive/heavens.ts`), its clouds in the place's light, and the far layers after it (order 124). */
+export const heaven: typeof heavenOf = (def, phase) => {
+  const own = skyDressed(() => heavenOf(def, phase), def as LevelDef, phase);
+  return own && ((sky, t, horizon, low) => skyDressed(() => own(sky, t, horizon, low)));
+};
 import { runeFlight, shotsOf, struck } from "./dusk";
 
 // The frames (order 23): the shared enemies and the small things are drawn from them once this file is here; the
