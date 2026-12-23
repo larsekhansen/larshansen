@@ -22,7 +22,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
-import { across, along, behind as casts, glow, lamps, lay, motes, over, pane, paneLeft, rgba, rnd, shafts, sheet, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
+import { across, along, behind as casts, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, shafts, sheet, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
@@ -1152,15 +1152,7 @@ const FALLS: LevelDef["falls"] = {
           if (y !== null) g.drawImage(pool, k, 0, SEG, 26, x0 + k - view.camX, y - view.camY, SEG, 26);
         }
       }
-      if (l.lively)
-        for (let i = Math.floor(view.camX / 11); i < (view.camX + view.w) / 11; i++) {
-          const x = i * 11 + Math.floor(9 * rnd(i, 61));
-          const y = surface(x);
-          const a = Math.sin(l.t * 0.02 + rnd(i, 63) * 40 + view.camX * 0.04);
-          if (y === null || a < 0.7) continue;
-          g.fillStyle = rgba("#fff4ea", (a - 0.7) * 3);
-          g.fillRect(x - view.camX, y - view.camY + 3 + Math.floor(20 * rnd(i, 62) ** 2), 1, 1);
-        }
+      glints(g, l, surface, "#fff4ea");
     }
   }
 };

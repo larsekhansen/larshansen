@@ -222,7 +222,7 @@ const day: Fall = {
   edges: DAY_EDGES("#fffbea", "#1d3470"),
   most: { air: [[SUNNY, 0.6]], wall: [["#ffffff", 0.52], [BLUE, 0.5]], ground: [[SUNNY, 0.5], ["#14204a", 0.56]] },
   air(l) {
-    const at = sun(l, { x: 0.78, up: 96, tall: 104, r: 6, colour: "#fff3b8", glow: stepsOf("#fff8dc", 5, 0.42, 0.06), wide: 58 });
+    const at = sun(l, { x: 0.78, up: 96, tall: 92, r: 6, colour: "#fff3b8", glow: stepsOf("#fff8dc", 5, 0.42, 0.06), wide: 58 });
     const mid = l.stage.depth(0.2);
     if (!l.keep?.has(0.2)) road(mid, l.t, at.x, farRow(WATER - 18, 0.2) + 1, Math.max(farRow(WATER, 0.2) + 24, l.him + 50), [6, 60], [rgba("#ffffff", 0.35), rgba("#ffffff", 0.65), "#ffffff"], 4, 1);
   },

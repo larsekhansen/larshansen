@@ -1205,7 +1205,7 @@ const FALLS: LevelDef["falls"] = {
     },
     most: { air: [[SUN, 0.5]], wall: [[SUN, 0.4], [SHADE, 0.34]], ground: [[SUN, 0.44], [SHADE, 0.6]] },
     air(l) {
-      sun(l, { x: 0.78, up: 72, tall: 104, r: 6, colour: "#fff0c8", glow: stepsOf("#ffeec4", 6, 0.6, 0.07), wide: 92 });
+      sun(l, { x: 0.78, up: 72, tall: 88, r: 6, colour: "#fff0c8", glow: stepsOf("#ffeec4", 6, 0.6, 0.07), wide: 92 });
       const g = l.stage.depth(0.8);
       const foot = farRow(FLOOR, 0.8);
       // Under the crowns it is cool and green: the farther rows of trees go down in it, so what comes through between them is light.

@@ -435,6 +435,69 @@ export function treeShade(key: string, w: number, h: number, steps: readonly str
   });
 }
 
+/** A sheet laid over every stretch of ground in view, from its top down as far as it is ground; under the sheet `rest`. */
+export function cover(g: G, c: HTMLCanvasElement, ground: readonly Top[], rest?: string) {
+  for (const s of ground) {
+    const y = s.y - view.camY;
+    const x0 = Math.max(0, s.x0 - view.camX);
+    const x1 = Math.min(view.w, s.x1 - view.camX);
+    if (x1 <= x0 || y >= view.h) continue;
+    const h = Math.min(c.height, s.deep);
+    for (let x = x0; x < x1; ) {
+      const u = (((x + view.camX) % c.width) + c.width) % c.width;
+      const w = Math.min(c.width - u, x1 - x);
+      if (y + h > 0) g.drawImage(c, u, 0, w, h, x, y, w, h);
+      x += w;
+    }
+    const end = s.y + s.deep >= view.camY + view.h || s.deep >= RIM_ROWS * TILE ? view.h : y + s.deep;
+    if (rest && end > y + c.height) {
+      g.fillStyle = rest;
+      g.fillRect(x0, Math.max(0, y + c.height), x1 - x0, end - Math.max(0, y + c.height));
+    }
+  }
+}
+
+/** Snow's own glints: single pixels that take the sun one after another as he goes by, never two frames' flicker. */
+export function glints(g: G, l: Lit, surface: (x: number) => number | null, colour: string, deep = 20) {
+  if (!l.lively) return;
+  g.fillStyle = colour;
+  for (let i = Math.floor(view.camX / 11); i < (view.camX + view.w) / 11; i++) {
+    const x = i * 11 + Math.floor(9 * rnd(i, 61));
+    const a = Math.sin(l.t * 0.02 + rnd(i, 63) * 40 + view.camX * 0.04);
+    const y = a < 0.7 ? null : surface(x);
+    if (y === null) continue;
+    g.globalAlpha = (a - 0.7) * 3;
+    g.fillRect(x - view.camX, y - view.camY + 3 + Math.floor(deep * rnd(i, 62) ** 2), 1, 1);
+  }
+  g.globalAlpha = 1;
+}
+
+/**
+ * The ring round a low winter sun, where the air is full of ice: thin, broken, warm on its inner side, a bright mock sun on each side of it
+ * at the sun's own height, a short arc over its top and a pillar of light over and under the sun.
+ */
+export function halo(key: string, r: number, colours: readonly [string, string, string, string]): HTMLCanvasElement {
+  const R = r + 16;
+  return sheet(`halo ${key}`, R * 2 + 1, R * 2 + 1, colours, (x, y) => {
+    const dx = x - R;
+    const dy = y - R;
+    const d = Math.hypot(dx, dy);
+    const a = Math.atan2(dy, dx);
+    const thin = wave(((a + Math.PI) / Math.PI) * 11, 5);
+    // The mock suns: short, a tail drawn outward.
+    const m = Math.abs(dx) - r;
+    if (Math.abs(dy) < 4 - Math.max(0, m) * 0.25 && m > -4 && m < 14) return m < 1 && Math.abs(dy) < 3 ? 4 : m < 6 ? 3 : 2;
+    if (Math.abs(dx) < 1.5 && Math.abs(dy) < r * 0.62 && Math.abs(dy) > 9) return Math.abs(dy) < r * 0.4 ? 3 : 2;
+    if (d > r - 1.2 && d < r + 0.6) return dy > r * 0.7 ? 0 : thin > 0.3 ? 3 : 2;
+    if (d >= r + 0.6 && d < r + 3) return dy > r * 0.55 ? 0 : thin > 0.45 ? 2 : 1;
+    // The arc that touches its top, opening upward.
+    const up = dy + r - (dx * dx) / 70 + 3;
+    if (Math.abs(up) < 1 && Math.abs(dx) < 26) return Math.abs(dx) < 15 ? 3 : 1;
+    // Inside the ring the sky is a little darker than outside: only a breath of light outside it.
+    return d > r + 3 && d < r + 9 && dy < r * 0.3 && thin > 0.5 ? 1 : 0;
+  });
+}
+
 /**
  * Low light along a wall from its side: gold on the edge it meets first, breaking up over the stones as it goes in, each stone that stands
  * out lit on that side with a pixel of shade behind it, until the wall is in its own shade. Laid on each wall in view whose side is open to it.
@@ -684,8 +747,10 @@ export function sun(l: Lit, s: Sun): { x: number; y: number } {
   const g = l.stage.g;
   const base = l.map.height - 4 * TILE - 34 - view.camY - s.up;
   const x = Math.round(view.w * s.x);
-  const lifted = l.tall && base > l.him - 76;
-  const y = Math.round(lifted ? l.him - s.tall : Math.max(10, base));
+  // Never lower than the far ridge's crest behind him, so it goes on standing in the sky as he climbs, without a jump.
+  const crest = l.him - (l.tall ? s.tall : Math.min(s.tall, 60));
+  const lifted = base > crest;
+  const y = Math.round(Math.max(l.tall ? 10 : 18, Math.min(base, crest)));
   lay(g, glow("sun", s.wide, s.glow, 1, s.r / s.wide), x - s.wide, y - s.wide, 1, false);
   if (lifted) lay(g, glow(`disc ${s.colour}`, s.r, [s.colour], 1, 1), x - s.r, y - s.r, 1, false);
   return { x, y };
