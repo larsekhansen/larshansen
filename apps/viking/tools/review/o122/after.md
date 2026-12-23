@@ -124,6 +124,15 @@ Pending: the chain (`bin/measures122.sh`) started at 02:55 on the final code (`5
   upright; `work/perf-rung*-iphone.tsv`): Nordmarka 38.9 to 34.3 ms, Gamle Oslo 36.1 to 27.5, Østensjøvannet's sun 36.1 to 22.1, Langkaia
   34.5 to 26.2, Slottet 31.7 to 23.4. Against rung 2, rung 1 now saves little (Gamle Oslo 30.1 to 27.5; elsewhere within 0.5 ms either
   way): what it drops is small, by design; the steps down that save are 3 (the air) and 2 (the far layers kept).
+- **The suites** (`timing/times.txt`, one after the other, nothing else running): origin/main 1,170 pass, 0 fail, 350.5 s; the branch
+  1,171 pass, 0 fail, 375.1 s; the branch with the classic body (`REACH=classic`) 1,171 pass, 0 fail, 372.9 s. The classic proofs 32
+  pass, 0 fail. The packages: pixelkit 233 pass (and 233 with the classic body), the maze 269, the front page 18, the QR app 23, none
+  failing. The frame walk with the system font (`TYPE=system`) 55 pass, 0 fail. The mirrored walk (`MIRROR=1`) 33 pass, 1 fail: the
+  pad over Korketrekkeren, the same one failure as at order 121 (`work/mirror-final.log`), not this order's.
+- **The front page** (`work/front.txt`): 28 of 28 pictures byte-identical to origin/main's.
+- **The run files and the maze** (`work/runfiles.txt`, `work/maze-runs.diff`): the 51 run files (the classic body, the snappy body on
+  the classic routes and on its own) byte-identical to order 120's references; the maze's runs the same but for the line naming where
+  the ghosts were written; the ghosts byte-identical (`07b7a1800948` both).
 - **The contact sheet** of the ten heaviest places upright, after: `~/.cache/claude-scratch-larshansen/o122/shots-heaviest-upright.png`
   (looked at: each place as before, Nordmarka's dark, its dawn, Østensjøvannet's sun).
 
