@@ -5,7 +5,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { view } from "@larshansen/pixelkit/paint";
 import type { Fall } from "../levels/types";
-import { NETS, across, behind, edge, farRow, glow, inWater, lamps, lay, mirror, net, onlyWater, pane, paneLeft, pools, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, waters, wave, windows, type Edges, type Lit, type Pane } from "./falling";
+import { across, behind, edge, farRow, glow, inWater, lamps, lay, mirror, onlyWater, pane, paneLeft, pools, rgba, ripples, rnd, road, sheet, stepsOf, sun, thrown, tops, waters, wave, windows, type Edges, type Lit, type Pane } from "./falling";
 import { BILL } from "./invasion";
 
 type G = CanvasRenderingContext2D;
@@ -208,13 +208,6 @@ const DAY_EDGES = (lit: string, shade: string, k = 1): Fall["edges"] => ({
   between: { side: 1, top: true, lit: rgba(lit, 0.6 * k), soft: [rgba(lit, 0.2 * k), 2], shade: [[rgba(shade, 0.2), 3]] },
   back: { side: 1, top: true, lit: rgba(lit, 0.6 * k), soft: [rgba(lit, 0.18 * k), 3], shade: [[rgba(shade, 0.16), 6], [rgba(shade, 0.16), 3]] }
 });
-
-/** The light off the water, on what stands in it or by it: a net that meets and parts, over the lowest rows of the hulls and the piles. */
-function ripples(l: Lit, g: G, steps: readonly string[], rows: number, w = waters(l.map)) {
-  if (!w.length) return;
-  const c = net("harbour", 78, rows, steps, l.lively ? Math.floor(l.t / 11) % NETS : 0, 13);
-  for (const s of w) across(g, c, s.x0 - view.camX - (s.x0 % 78), s.y - view.camY - rows, 1, true, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
-}
 
 const CASTS = { shade: rgba("#1b2c66", 0.4), gone: 0.6, deep: 16, long: 0.34, lean: -0.9 };
 

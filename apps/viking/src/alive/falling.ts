@@ -498,6 +498,16 @@ export function halo(key: string, r: number, colours: readonly [string, string, 
   });
 }
 
+/** A bow in a fall's spray, on the side away from the sun: a quarter of a ring, its colours hardly there. */
+export function bow(r: number, a: number): HTMLCanvasElement {
+  const bands = ["#ff9d8a", "#ffd79a", "#d9f0b0", "#a6e6e0", "#a9b8f0"].map((c) => rgba(c, a));
+  return sheet(`bow ${r}`, r, r, bands, (x, y) => {
+    const d = Math.hypot(r - 1 - x, r - 1 - y);
+    const k = Math.floor((r - 1 - d) / 1.6);
+    return k < 0 || k > 4 || wave(x / 5 + y / 7, 3) < 0.18 ? 0 : k + 1;
+  });
+}
+
 /**
  * Low light along a wall from its side: gold on the edge it meets first, breaking up over the stones as it goes in, each stone that stands
  * out lit on that side with a pixel of shade behind it, until the wall is in its own shade. Laid on each wall in view whose side is open to it.
@@ -773,6 +783,22 @@ export function pools(g: G, ground: readonly Top[], from: readonly { x: number; 
   }
 }
 
+/** The light off the water, on what stands in it or by it: a net that meets and parts, over the lowest rows of the hulls and the piles. */
+export function ripples(l: Lit, g: G, steps: readonly string[], rows: number, w = waters(l.map)) {
+  if (!w.length) return;
+  const c = net("harbour", 78, rows, steps, l.lively ? Math.floor(l.t / 11) % NETS : 0, 13);
+  for (const s of w) across(g, c, s.x0 - view.camX - (s.x0 % 78), s.y - view.camY - rows, 1, true, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
+}
+
+/** The sun down in the water he runs over, where it is seen from the side: shafts from the surface that sway, thin out and are gone before the bed. */
+export function sunken(l: Lit, g: G, colour: string, most: number, lean: number, rows: number, w = waters(l.map)) {
+  if (!w.length) return;
+  const h = rows;
+  const c = shafts({ key: "sunken", colour, most, lean, h, n: 13, span: 280, wide: [1.5, 8], from: [0, 0.03], to: [0.45, 1], seed: 77 });
+  const sway = l.lively ? Math.sin(l.t * 0.009) * 3 : 0;
+  onlyWater(g, w, rows, (y) => across(g, c, sway - view.camX, y));
+}
+
 /** What is lit over the water he runs over, turned over in it: each window's colour in broken dashes, under it. */
 export function inWater(l: Lit, g: G, colour: string, w = waters(l.map)) {
   g.fillStyle = colour;
@@ -981,8 +1007,8 @@ export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: 
     if (n === 1) f.wall?.(lit, g);
     else {
       f.ground?.(lit, g);
-      // The paint on a ground's lip keeps its own light, over what lies on the ground (after dark `afterDark` draws it again).
-      if (f.ground && phase === "day") standTops(map, def.art, true);
+      // A ground's lip, its paint and the dark band down a fatal drop keep their own look, over what lies on the ground.
+      if (f.ground) standTops(map, def.art, true);
     }
   }
   target(was);

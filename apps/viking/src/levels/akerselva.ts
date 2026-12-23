@@ -2,7 +2,7 @@ import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { carrierShown, orbitAngle, type CarrierDef, type Orbit, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { stamp } from "@larshansen/pixelkit/kept";
-import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, FACADE, FIRE, GLASS, INK, LAND, LAMP, METAL, PAINT, PALETTE, PLANTS, RIVER, ROOF, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { STOVE_SMOKE, smoke } from "@larshansen/pixelkit/props";
 import { rampHeight, type Ramp, type TileMap } from "@larshansen/pixelkit/tilemap";
@@ -12,6 +12,7 @@ import { drawGulls } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
 import { glowing, plain } from "../render/sprite";
+import { across, behind, bow, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -1611,6 +1612,67 @@ const CREATURE_SALMON = "#d98b7a";
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a warm green afternoon by the falls: the sun in the west, the horizon green-gold, soft clouds. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#5f9fcf", band: ["#a8cdd0", 0.62], low: "#e6ebcd", sun: { x: 0.86, up: 64, colour: "#fff0b4" }, clouds: { kind: "puffs", n: 3, lit: "#fbf8e9", shade: "#d2d8c2", seed: 21 } } };
 
+// Its light (order 124, ADR 0102): a high summer sun on the right, over the river's bends. It stands in shafts between the mills and goes on
+// down into the water he crosses; the water throws it back up on the brick and the piers in a moving net; in the falls' spray hangs a bow.
+const SUMMER = "#fff2cf";
+const RIVER_SHADE = "#1f2a56";
+const STRETCHES = [[8, 60, T1], [80, 88, T1], [94, 99, T2], [129, 136, T2], [146, 152, T2], [157, 170, T3], [188, 193, T3]] as const;
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: 1, top: true, lit: rgba("#fffdf0", 0.6), soft: [rgba("#fff4cc", 0.3), 5], shade: [[rgba("#7f9fb8", 0.2), 8], [rgba("#7894b4", 0.18), 3]] },
+      far: { side: 1, top: true, lit: rgba("#fff6d4", 0.75), soft: [rgba("#fff0c0", 0.28), 3], shade: [[rgba("#23486a", 0.24), 9], [rgba("#1f3a62", 0.24), 4]] },
+      mid: { side: 1, top: true, lit: rgba("#fff6d4", 0.75), soft: [rgba("#fff0c0", 0.28), 4], shade: [[rgba("#1f3a62", 0.26), 9], [rgba("#1f2f5a", 0.24), 4]] },
+      between: { side: 1, top: true, lit: rgba("#fff6d4", 0.85), soft: [rgba("#fff0c0", 0.28), 3], shade: [[rgba("#1f2f5a", 0.28), 6], [rgba("#1c2850", 0.24), 3]] },
+      back: { side: 1, top: true, lit: rgba("#fff6d4", 0.75), soft: [rgba("#fff0c0", 0.2), 4], shade: [[rgba("#1f2f5a", 0.24), 10], [rgba("#1c2850", 0.22), 4]] }
+    },
+    most: { air: [[SUMMER, 0.6]], wall: [[SUMMER, 0.5]], ground: [[SUMMER, 0.5], [RIVER_SHADE, 0.56]] },
+    air(l) {
+      sun(l, { x: 0.86, up: 64, tall: 92, r: 7, colour: "#fff6cc", glow: stepsOf("#fff4cc", 6, 0.72, 0.08), wide: 96 });
+      const g = l.stage.depth(0.8);
+      const y = Math.round(l.him) + 8;
+      for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#23566a", f < 0.3 ? 0.2 : 0.24), y - 110, y + 90);
+      lay(g, wash("river", "#fff0c0", 0.32, 0.86, 200), 0, y - 190, 1, false);
+      const o = -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0);
+      across(g, shafts({ key: "river", colour: SUMMER, most: 0.56, lean: 0.72, h: 176, n: 7, span: 440, wide: [4, 18], from: [0.02, 0.3], to: [0.78, 1.08], seed: 64 }), o, y - 172);
+      if (l.lively) motes(g, l.t, 26, [255, 250, 220], 0.95, y - 140, y, 0.9, (x, r) => wave((x + 0.72 * r + view.camX) / 28, 9), 6);
+    },
+    wall(l, g) {
+      behind(l, g);
+      const x = view.w * 0.86;
+      for (const [c0, c1, row] of STRETCHES) {
+        const y = row * TILE - 10 - view.camY;
+        if (c1 * TILE + TILE < view.camX || c0 * TILE > view.camX + view.w || y > view.h) continue;
+        g.save();
+        g.beginPath();
+        g.rect(c0 * TILE - view.camX, y, (c1 - c0 + 1) * TILE, 10);
+        g.clip();
+        road(g, l.t, x, y + 1, y + 10, [18, 30], [rgba(SUMMER, 0.4), rgba("#fff9e4", 0.75), "#ffffff"], 6, 1);
+        g.restore();
+      }
+      // The net the river throws up on what stands over it.
+      const net = [rgba("#fff6d8", 0.14), rgba("#fff9e4", 0.32)];
+      ripples(l, g, net, 26);
+      for (const z of ZONES) {
+        const b = bow(46, 0.34);
+        lay(g, b, z.x - 44 - view.camX, z.y + z.h - 52 - view.camY, 1, false);
+      }
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "banks", seen, RIVER_SHADE, [[12, 0.12], [26, 0.24], [48, 0.34], [84, 0.44]]);
+      rake(g, l, tops(l.map, (t) => t === "K"), "piers", SUMMER, RIVER_SHADE, 1, 40, 150);
+      const grass = tops(l.map, (t) => t === "#");
+      const spots = dapple("banks", 256, 10, stepsOf(SUMMER, 3, 0.4), 34, 20);
+      for (const s of grass) across(g, spots, -view.camX, s.y - view.camY, 1, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
+      thrown(g, { shade: rgba(RIVER_SHADE, 0.5), gone: 0.6, deep: 17, long: 0.4, lean: -1.3 }, seen);
+      const river = waters(l.map);
+      sunken(l, g, "#fbf6d2", 0.4, 0.55, 46, river);
+      onlyWater(g, river, 12, (y) => road(g, l.t, view.w * 0.86, y + 1, y + 18, [30, 54], [rgba(SUMMER, 0.4), rgba("#fff9e4", 0.7), "#ffffff"], 6, 1));
+    }
+  }
+};
+
 export const AKERSELVA: LevelDef = {
   id: "akerselva",
   rune: 5,
@@ -1619,6 +1681,7 @@ export const AKERSELVA: LevelDef = {
   place: { nb: "Nedover elva fra Nydalen til Vaterland", en: "Down the river from Nydalen to Vaterland" },
   sky: "day",
   looks: LOOKS,
+  falls: FALLS,
   bed: "river",
   places: [{ kind: "fall", x: 448, y: 192 }, { kind: "fall", x: 1440, y: 304 }, { kind: "fall", x: 2296, y: 368 }, { kind: "fall", x: 3120, y: 480 }],
   map: MAP,
