@@ -110,6 +110,20 @@ Pending: the chain (`bin/measures122.sh`) started at 02:55 on the final code (`5
   53.6 and 45.7 to 25.4, 36.3, 36.7, 31.9 and 31.6. **Heavier beyond the noise** (both after passes over both before passes, by more
   than the noise's 95th percentile): none, upright or on its side. **Draws**: rectangles and copies over the 85 upright 346,034 to
   342,609 (-1.0 %), on its side -1.3 %; no level's heaviest frame grew (most growth +0.0 %).
+- **Order 78's day walk** (`work/walk-final.txt`): 380 of 380 frames byte-identical, none named.
+- **Item 4, every level by night at rung 1** (`work/rungs.tsv`: each level's middle by night, with Gamlebyen's serpent's end at step
+  5778 and Østensjøvannet's sun; at rungs 1 and 2; origin/main's build and the final one, upright and on its side;
+  `work/pics-r-main-r-final.txt`): rung 2 byte-identical everywhere (19 of 19, both ways). **Rung 1 changed in three frames, each way
+  up**: `gamlebyen5778-night-q1` (the dawn sky's glow, the low moon or sun and its halo, the hills' shade and rim, the reflection and
+  the warm wash back: before, rung 1 differed from rung 2 in 51.5 % of the picture, after in 0.0 %), `gamlebyen-night-q1` (the moon's
+  reflection column on the water and its glow), `ostensjovannet270-night-q1` (the sun gold with its eight bands of glow, where rung 1
+  left a grey disc: 9.6 % to 0.0 %). Every other level by night at rung 1 is byte-identical to before (the encore's beams are not in
+  its middle's view). What rung 1 still drops: Gamle Oslo's soft panes and glows (2.5 % of its picture), the lamps' pools. Side by side:
+  `shots-rungs-iphone.png`, `shots-rungs-iphone-side.png`; after, rung 2 beside rung 1: `shots-rungs-q2-*.png` (looked at).
+- **Rung 1 still saves time** against the top rung at the five heaviest places by night (the final build, two passes each, iPhone
+  upright; `work/perf-rung*-iphone.tsv`): Nordmarka 38.9 to 34.3 ms, Gamle Oslo 36.1 to 27.5, Østensjøvannet's sun 36.1 to 22.1, Langkaia
+  34.5 to 26.2, Slottet 31.7 to 23.4. Against rung 2, rung 1 now saves little (Gamle Oslo 30.1 to 27.5; elsewhere within 0.5 ms either
+  way): what it drops is small, by design; the steps down that save are 3 (the air) and 2 (the far layers kept).
 - **The contact sheet** of the ten heaviest places upright, after: `~/.cache/claude-scratch-larshansen/o122/shots-heaviest-upright.png`
   (looked at: each place as before, Nordmarka's dark, its dawn, Østensjøvannet's sun).
 
