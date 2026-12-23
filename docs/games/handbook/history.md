@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 124: light that falls
+
+Order 124, light that falls (`orders/124-light-that-falls.md`; branch `rays`; built and reviewed on 23 December, PR #438; ADR 0102,
+amending 0046 and 0054), the first round of the Opus 5.6 lead. Looking at every level's picture side by side, the lead saw that the light
+was a colour and touched nothing. Now, in eleven places, it falls: Langkaia in its four hours (the Opera as a lantern by night, the city
+upside down in the fjord), Akershus, Rådhuset, Slottet, Holmenkollen, Akerselva, Ekeberg, Bygdøy, Vigelandsparken, Korketrekkeren and
+Bjørvika, each with one thing no other has. One engine (`alive/falling.ts`, in feel's file) and a table a level; lit edges painted once into
+the kept pieces, the backdrop's own shapes cast on the ground, everything he plays with drawn over it, and every colour held off every role
+by the palette test. With the light off every picture is byte-identical, and nothing the game does changed. On the Pi upright +0.8 ms on
+average and nothing on the ten heaviest; on its side about +1.0, a few single places at Akerselva and Ekeberg up to 0.6 over the limit of 3
+for one place, accepted by the lead. Two things went back before the hand-back: shafts that stood in the open sky, and Slottet's white front in
+shade. `render/light.test.ts` got a clock of its own (#436 item 3).
+
+What it left: for Lars, five looks and whether a phone keeps up (#440); for nobody, #439 (the seven places without it, the places on
+their side that cost most, the weakest thing in each place, the gold medallion brown after dusk on the lowest quality) and #441 (older than
+this order, found by the lead's measure: the picture stalls for one frame the first time a few places come into view, Bygdøy 330 ms and
+Akershus 200 on the Pi).
+
 ## Order 123: the next sweep
 
 Order 123, the next sweep (`orders/123-the-next-sweep.md`; branch `sweep`; built and reviewed on 23 December, PR #435; no ADR): every

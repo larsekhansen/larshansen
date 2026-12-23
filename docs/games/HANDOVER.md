@@ -3429,6 +3429,7 @@ Order 124 (`orders/124-light-that-falls.md`; [ADR 0102](../adr/0102-light-that-f
   four megapixels) and `render/palette.test.ts` ("light and shade that fall are never a role's colour").
 - **How to light a place, or change one**: DESIGN's "Light that falls". What each has: COLOUR's table.
 - **#436 item 3**: `render/light.test.ts` has a clock of its own; it failed when the suite reached it near a whole minute.
+- **Issues**: #439 (the seven places without it, the cost on its side at Akerselva and Ekeberg, the weakest thing in each place, the gold medallion brown after dusk at rungs 1 and 0), #440 for Lars (five looks), #441 (one-frame stalls at first sight, older than this order: next); #436 commented.
 
 ## Known weak spots, as of order 16
 

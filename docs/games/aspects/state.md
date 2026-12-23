@@ -15,24 +15,24 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 7 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
 | 8 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
 | 9 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 10 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 11 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 12 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 13 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
-| 14 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 15 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 16 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 17 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 18 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
-| 19 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
-| 20 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
-| 21 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
-| 22 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 23 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
-| 24 | S1 Core mechanics & systems | 2 | 4 | 3.5 | low | 1 |
-| 25 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
-| 26 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
-| 27 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
+| 10 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 11 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 12 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
+| 13 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 14 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 15 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 16 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 17 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 18 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
+| 19 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
+| 20 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
+| 21 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
+| 22 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
+| 23 | S1 Core mechanics & systems | 2 | 4 | 3.5 | low | 1 |
+| 24 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 25 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 26 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
+| 27 | V3 Colour, light & atmosphere | 2 | 4 | 3.5 | medium | 1 |
 | 28 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 29 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
 | 30 | I2 Menus, screens & flow | 2 | 4 | 4 | medium | 0 |
@@ -363,6 +363,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 
 ## W2 World, setting & sense of place: 3 of 5 (target 4, weight 2, confidence medium)
 
+**Held after order 124 (the lead, 23 December 2026): 3.** Four places are now told by their light: the Opera lit from inside, the ship hall's high windows, the lodge's windows on the snow, the break in the rain at Rådhuset. 3.5 if Lars knows a place by its light alone (order 124's issue for him).
+
 **Held after order 117 (the lead, 22 December 2026): 3.** Since order 117 (#409): Sagene kirke reads as a church, with its clock, four corner pinnacles and copper spire, at desktop size and upright at the river's middle (between x 1,500 and 2,080 upright the near terrain hides it, #418); Bygdøy looks across the fjord twice, the second time to the Opera and the Barcode, small. The world is still silent (A2.4). 3.5 if Lars recognises Sagene and the Opera (#419).
 
 Red team: uphold (3 to 3). Sixteen real, recognisable Oslo places (Opera, Akershus, Vigeland) are strong; the silent world is counted in A2.4.
@@ -394,6 +396,8 @@ Red team: uphold (3 to 3). Short, dry, parallel in two languages. Nobody is on r
 - **G93** (W3.4; impact 1, effort S): No native review of either language; nobody is on record as having laughed.
 
 ## V1 Art direction & visual identity: 4 of 5 (target 5, weight 3, confidence medium)
+
+**Held after order 124 (the lead, 23 December 2026): 4.** The same light, with the same grain, now ties each of eleven places together (ADR 0102). Held: the large flat faces it lies on (the ground upright, Bjørvika's far blocks) are still flat, five night places are without it, and no outside eye has looked.
 
 **Moved after order 102 (the lead, 16 December 2026): 3.5 to 4.** Since order 102 (ADR 0084, amending 0073 point 8): every short label of the viking page is in the game's own letters on the game's plates: the map's Feel and Walk, the site's name and its links, Jernhaugen's bar inside the page, beside the bar's numbers, the cards' titles and buttons, the boards, the bubbles and the pad's words (orders 85 and 91). On fifteen pictures (five screens, an iPhone upright and on its side, a desktop) the pieces outside the hand went from 58 to 12; the twelve are running text kept in the system font by a written, stated contrast (the cards' paragraphs, the pause's line, the help line) and the raven's talk in the mound (`packages/maze`). With order 82's colour script and fourteen sky families, three of the 3-anchor's four faults are gone. Not more: shape language is still left to colour and rim (V1.4-2), the raven's talk is a second hand inside the mound, and whether a screenshot names the game is a person's call.
 
@@ -440,7 +444,9 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 - **G36** (V2.4; impact 2, effort M): Backdrops right behind the lane compete in detail and saturation with the enemies.
 - **G37** (V2.7; impact 1, effort S): No single rule for sub-pixel motion (camera floors to art px, layers glide at device px).
 
-## V3 Colour, light & atmosphere: 3 of 5 (target 4, weight 2, confidence medium)
+## V3 Colour, light & atmosphere: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Moved after order 124 (the lead, 23 December 2026): 3 to 3.5.** Since order 124 (ADR 0102) the light falls on what stands in it, in eleven places of sixteen and the encore: a lit side and a shaded one on every kept piece, the backdrop's own shapes cast on the ground, shafts, roads and nets of light on water, windows and lamps laid out on snow, stone and marble, and on him. What the assessment named as missing (no light on figures from lamps, no cast shade from buildings or props) is there for him and for every building in those places, and each has one thing no other has: the Opera as a lantern, the ship hall's falls of light, the lodge's windows on the snow, the break in Rådhuset's rain, the ring round Holmenkollen's sun. The palette test holds every colour of a place, under its most light and its most shade, 10 or more (CIEDE2000) off every role; with the light off every picture is as before to the pixel. The implementer proposed 3.5 and the lead agrees, from both contact sheets, before over after. Not 4: Nordmarka, Gamle Oslo, Stortinget, Gamlebyen, Østensjøvannet and the encore have none of it yet, nothing beside him takes it, and nobody has looked on a phone (`apps/viking/tools/review/o124/after.md`).
 
 **Held after order 122 (the lead, 23 December 2026): 3.** Order 122 (ADR 0072 amended) kept each level's key light at the quality ladder's rung 1, where a weak phone had lost Gamlebyen's moon, its sky and its reflection (51.5 % of that picture, now 0.0 % against rung 2), and Østensjøvannet's sun and the encore's beams; the look at the page's own quality is byte-identical. A step for the look on the phones that need the ladder, not for the look itself; unseen on a phone by a person.
 
@@ -486,6 +492,8 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 - **G40** (V4.3; impact 1, effort S): Boss and enemy sizes at phone scale are unmeasured; two are listed as small.
 
 ## V5 Depth, parallax & layering: 4 of 5 (target 5, weight 3, confidence medium)
+
+**Held after order 124 (the lead, 23 December 2026): 4.** The farther rows go down in value so that the light between them stands out, and cast shade joins the street's backdrop to the ground in eleven places. No layer and no speed is new.
 
 **Moved after order 103 (the lead, 16 December 2026): 3.5 to 4.** Since order 103 (ADR 0085, amending 0063): between the mid-ground at 0.6 and the lane, where there had been only motes, a seventh depth canvas at 0.8 carries each place's own things (lamps lit after dusk, trunks, birches, spruces, railings, fences, masts, bollards, columns, the churchyard wall, reeds, flags, light towers), sparse, softened into the level's air, a few nearer at 0.9, with its own share of the vertical, in every level and the encore; a farther mid-ground row at 0.5 at four levels. The distinct speeds a level carries are counted and held by `alive/speeds.test.ts` (V5.1-3 met): on its side across most of the route 9 to 11 in 15 of 17 levels (6 to 9 before), 10 to 13 anywhere; upright 11 or more but Stortinget's 9. The lowest figure contrast against the new layer 7.7 (colours, not crossings). The lead's hold after order 96, no new speed or layer, is answered. Not more: Akershus and Stortinget stay at 7 on its side, the upright night is still 29.6 to 34.8 % plain at Slottet, Østensjøvannet and Stortinget, and nobody has scrolled it on a phone (the 5 asks a person to call it smooth and deep).
 
