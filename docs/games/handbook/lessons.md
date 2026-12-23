@@ -37,6 +37,8 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   six seconds. Measure the page before trusting a model's line for a case.
 - **The Bun run and the page's run part** (order 123): Nabolaget's scripted route in Bun staggers the plough at steps 3791, 4115 and 4585;
   the page's `?debug&auto&steps=N` showed no stagger at the first two and did at the third. Picture a range of steps, then pick.
+- **A for-lars section is code** (order 123): two addresses added at the end failed `tools/links.test.ts` in the chain's suites (one
+  101 columns wide, one naming `touch`, which the page does not read). Run `bun test tools/links.test.ts` before committing for-lars.
 - **Bun fetches what it cannot resolve** (order 123): a scratch script outside the workspace importing `@larshansen/pixelkit/…` made
   Bun ask npm for the package (a 404). Run scratch scripts with `bun --no-install` and import the kit by its path.
 
