@@ -814,7 +814,8 @@ export function onlyWater(g: G, w: readonly Top[], rows: number, draw: (y: numbe
  */
 export function bank(l: Lit, key: string, lit: string, shade: string, most: number, wy: number) {
   let open = view.w;
-  for (const s of tops(l.map)) if (s.y - view.camY < view.h - 110) open -= Math.max(0, Math.min(view.w, s.x1 - view.camX) - Math.max(0, s.x0 - view.camX));
+  // A terrace's thin floor hides nothing of what goes down behind it: only ground that is as deep as the view does.
+  for (const s of tops(l.map)) if (s.y - view.camY < view.h - 110 && s.y + s.deep - view.camY > view.h - 110) open -= Math.max(0, Math.min(view.w, s.x1 - view.camX) - Math.max(0, s.x0 - view.camX));
   if (open < view.w * 0.3) return;
   const slope = sheet(`bank ${key}`, 192, 320, [lit, ...stepsOf(shade, 6, most, 0.3)], (x, r) => {
     const e = r + (wave(x / 24, 3) - 0.5) * 22 + (wave(x / 7, 5) - 0.5) * 5;

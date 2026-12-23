@@ -2086,8 +2086,8 @@ const FALLS: LevelDef["falls"] = {
       if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#2a4a80", 0.16), l.him - 90, l.him + 20);
     },
     wall(l, g) {
-      // Across the fronts, aslant, what stands on the street's other side: its edge drawn sharp, as at noon.
-      const aslant = fields("street", 520, 288, [rgba(STREET_SHADE, 0.34), rgba(STREET_SHADE, 0.34)], 0.62, 3, 0.72, 12);
+      // Across the fronts, aslant, what stands on the street's other side: its edge drawn sharp, as at noon, and one on every front.
+      const aslant = fields("street", 520, 288, [rgba(STREET_SHADE, 0.34), rgba(STREET_SHADE, 0.34)], 0.62, 5, 0.66, 12);
       across(g, aslant, -view.camX, 9 * TILE - view.camY, 1, true, 0, Math.min(view.w, 205 * TILE - view.camX));
       // The palace nearly white in the noon, brightest up by its cornice.
       if (PAL_X0 < view.camX + view.w && PAL_X1 > view.camX) {
