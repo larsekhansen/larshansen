@@ -3410,6 +3410,8 @@ check: `tools/review/o123/before.md` (25 items, all still open); after: `after.m
   `tools/review/rhythm.ts` prints columns low to high.
 - **Open**: #144 item 1 measured (a card's bar 204.3 px at 360 upright) and its mend proposed; #384 item 7 pictured for an eye; the
   rest of #430's list in `after.md` §1 (not reached or left, each with why).
+- **Issues**: commented on #406, #144, #352, #363, #384 (item 7 kept by the lead: the empty hearts over Game over on its side), #395, #357, #309, #276, #318, #418, #314, #430 and #433; #436 (the plough's blows in the page's run against Bun's, the rest of #430's list, a test that fails near a whole minute of the wall clock), #437 for Lars (the plough's cough, the tab icon in Safari).
+- **The lead changes**: order 123 was the last round of the Opus 5.5 lead (11 to 23 December). The loop's prompt and how to restart it are in `handbook/playbook.md`, section 7.
 
 ## Known weak spots, as of order 16
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 23 December 2026: order 122 (lighter frames: the heaviest places drawn with less work and every picture the same, the ten heaviest upright 48.6 to 35.8 ms on the Pi, Nordmarka's middle 72 to 40; the ladder's rung 1 keeps each level's key light) reviewed, merged and live (PR #432).
+As of 23 December 2026: order 123 (the next sweep: fourteen of #430's small items and the tools' loose ends; a pad on the broken step's card, the worker keeping no tool's files, f and j kerned) reviewed, merged and live (PR #435), the last round of the Opus 5.5 lead; the lead moves to Opus 5.6.
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -8,17 +8,19 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 | | |
 |---|---|
-| Date | 13 December 2026 |
-| Last live | Order 122, lighter frames, PR #432 (reviewed and merged on 23 December); before it orders 121 (PR #429), 120 (PR #426), 119 (PR #423), 118 (PR #420), 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Date | 23 December 2026 |
+| Last live | Order 123, the next sweep, PR #435 (reviewed and merged on 23 December); before it orders 122 (PR #432), 121 (PR #429), 120 (PR #426), 119 (PR #423), 118 (PR #420), 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
 | Built, waiting for review | Nothing |
-| Lars | Away from 17 November for about two and a half weeks; standing permission in [`conversations.md`](conversations.md). On 22 November he answered the waiting questions through another session (`conversations.md`), and on 28 November part of what was waiting again (order 47); he has not played yet |
-| Weekly allowance | About 31 % used when order 122 was reviewed on 23 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
-| Paused? | No |
+| Lars | Here. Back from his holiday in December; he answers in person or through another of his sessions (7 and 11 December, `conversations.md`). On 23 December, through another session, he moved the team lead from Opus 5.5 to Opus 5.6 once order 123 was live. Standing permission as before ([`conversations.md`](conversations.md)). From his phone he has reported lag; #180 waits for a phone's numbers |
+| Weekly allowance | About 32 % used when order 123 was reviewed on 23 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Paused? | Between leads (23 December): order 123 was the Opus 5.5 lead's last round and no order 124 was started; the next lead restarts the loop ([`playbook.md`](playbook.md), section 7) |
 
 ## In flight
 
-Order 123 (the next sweep): order 121's list of small backlog items left in #430, and the tools' loose ends (#430 items 2 and 3, #433
-item 7); built on `sweep`, waiting for the lead's review (`apps/viking/tools/review/o123/after.md`).
+Nothing. Order 124 is the next lead's: restart the loop ([`playbook.md`](playbook.md), section 7) and choose from the aspect map's ranking
+(`../aspects/README.md`), the open backlog and the roadmap. Every open `aspects` issue waits for a person (#180, #193 to #197); the
+buildable candidates the last lead saw: #433 (what is still heavy, T1), #436 and the rest of #430 (T4), A1 (the score, unheard by
+anyone), or a fresh assessment of the map against Silksong to find new gaps a round can build.
 
 ## Next
 
@@ -210,6 +212,10 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   reach the screen, a canvas still clear this frame drawn straight onto, fewer fills at Nordmarka's ridges and Østensjøvannet's sun; the
   ten heaviest places upright 48.6 to 35.8 ms on the Pi, Nordmarka's middle 72 to 40, every picture byte-identical, no canvas added;
   the ladder's rung 1 keeps each level's key light; ADR 0101, 0072 amended); what it left is GitHub issues #433 to #434, #434 for Lars
+- The next sweep (T4): order 123 (PR #435: fourteen of #430's twenty-five small items and the tools' loose ends; a pad on the
+  broken step's card, the worker keeping no tool's files (44.5 kB gzipped), f and j kerned, the plough's cough in the frost white, a PNG
+  tab icon, `?debug&kept=` and `&card&ms=`, `tools/laps.ts`; every picture byte-identical; no ADR); what it left is GitHub issues
+  #436 to #437, #437 for Lars
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

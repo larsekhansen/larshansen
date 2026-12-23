@@ -10,6 +10,24 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 123: the next sweep
+
+Order 123, the next sweep (`orders/123-the-next-sweep.md`; branch `sweep`; built and reviewed on 23 December, PR #435; no ADR): every
+open `aspects` issue waited for a person, so the round took order 121's list of small backlog items (#430) and the tools' loose ends.
+Item 1 checked the twenty-five in the code (`tools/review/o123/before.md`: all still open). Fourteen done: a pad now reaches the broken
+step's card, the last card of the game's it could not; the installed worker no longer fetches what only `?debug` and `?listen` load (60
+files to 38, 44.5 kB gzipped); f and j kerned; the plough's cough pale on the night; a PNG tab icon before the SVG one; `?debug&kept=`,
+`&card&ms=` and `&x=` on a carried ground; the ledge's float bound and the foreground's 24 px held by tests; a level's card bar upright at
+360 measured (204.3 px, order 85's number) and its mend proposed in #144. The tools: `tools/laps.ts` (where a frame's time goes, drawer by
+drawer), `shots.ts` saying the ratio is the page's, `tools/tsconfig.json` saying why `review/` is out. Every picture byte-identical (the
+85 places, the walk, the front page), the run files too; the first script 4 bytes larger. The lead kept #384 item 7 (the empty hearts
+over Game over on its side). It was the last round of the Opus 5.5 lead: Lars moved the lead to Opus 5.6 once it was live, and the
+loop's prompt went into [`playbook.md`](playbook.md), section 7.
+
+What it left: for Lars, the plough's cough and the tab icon in Safari (#437); for nobody, #436 (the plough's first two blows in the
+page's run against Bun's; a test in `render/light.test.ts` that fails when the suite reaches it near a whole minute of the wall
+clock; the rest of #430's list, each in its own issue).
+
 ## Order 122: lighter frames
 
 Order 122, lighter frames (`orders/122-lighter-frames.md`; branch `light`; built and reviewed on 23 December, PR #432; ADR 0101, ADR

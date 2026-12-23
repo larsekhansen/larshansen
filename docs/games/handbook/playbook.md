@@ -48,7 +48,8 @@ prompt names the checkout, the branch, the order file's path, and the practical 
 - No `rm -rf` with shell variables (a safety check blocks it): literal paths or fresh names.
 - The first script's size and the 60 kB limit.
 - Run the whole viking suite only at milestones.
-- Sign commits `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Sign commits with the `Co-Authored-By:` line Claude Code gives the lead session, its own model's name (`Claude Opus 5.5
+  <noreply@anthropic.com>` from 11 to 23 December).
 - Look at your own pictures before claiming something reads well, at 390 x 844 too.
 
 **One implementer at a time** in the main checkout. Two at once is possible with
@@ -163,3 +164,55 @@ git worktree list; git branch --merged origin/main
 - Do not touch Falkon, foot, Home Assistant, dockerd or the actions runner.
 - **Keep** `~/.cache/claude-scratch-larshansen/front-reference/` (the front page gate's references, read by `frontgate.sh`) and
   `/tmp/shots-before-jernhaugen/` and `/tmp/shots-urls.txt` until a reboot takes them.
+
+## 7. The team lead's loop (since 11 December)
+
+Since 11 December Lars has the lead session run rounds one after another until he says stop ([`conversations.md`](conversations.md),
+standing instructions). It runs as Claude Code's `/loop` with no interval, so the session paces itself with `ScheduleWakeup`: a
+fallback wake-up about once an hour, and sooner when a hand-back, a review or a deploy finishes. Every wake-up passes the same prompt,
+word for word (Opus 5.5 ran it from 11 to 23 December):
+
+```text
+/loop Act as the Vikingfjorden team lead (see memory team-lead-standing-role and docs/games/handbook/playbook.md). Each wake: (1) read ~/.claude/cache/statusline-last.json; if seven_day used_percentage is 70 or more, start no new round and sleep until resets_at. (2) If an implementer round or the aspects research is running, do not poll it; wait for its notification. (3) When a round has handed back: review it (review.sh, look at pictures, read departures twice), file its "found and not fixed" items as GitHub issues (labels viking + backlog or waits-for-lars), push, open the PR, merge, watch the deploy, check the live build, update roadmap/history, tell Lars in plain words. (4) If nothing is in flight and the allowance allows: pick the next most valuable thing toward a great, polished game (Lars's own requests first, then the aspect map's ranked gaps (memory silksong-the-bar-polish-by-aspects), open backlog issues and the roadmap), write the next order, commit it on a fresh branch from origin/main, and launch one Opus implementer in the background. Keep the Pi tidy (no stale Firefox or preview servers). ~/.local/bin/pi-guard must be running (it starts at boot; its log is ~/.local/state/pi-guard/blackbox.log).
+```
+
+**To restart it** (a new session, a new model, a crash):
+
+1. Open Claude Code in `/home/lars/projects/larshansen` and run the `git fetch` check in `CLAUDE.md`.
+2. Read this page, [`start-here.md`](start-here.md), and the roadmap's Status and In flight. Then read the end of
+   `~/.cache/claude-scratch-larshansen/aspects/lead-state.md`, the lead's own log with a line per step.
+3. Finish anything in flight. A branch with an order and no PR is a round still to review; a merged PR with no live check still
+   needs its deploy watched.
+4. Type the prompt above as one line. Its first run does a wake's four steps at once.
+
+To stop it, Lars says so, or the session calls `ScheduleWakeup` with `stop: true`.
+
+What a round under the loop has settled into, beside sections 1 to 6:
+
+- **The order.** It is drafted at `~/.cache/claude-scratch-larshansen/aspects/repo/NNN-name.md`. The lead commits it to a fresh branch
+  from `origin/main`, then launches the implementer (Opus, in the background).
+- **Files the round must not touch.** On a hand-back,
+  `git diff --name-only origin/main...<branch> | grep -E '^(post/|apps/landing/|infra/|\.github/|docs/games/aspects/|packages/)'`
+  prints nothing the order did not allow. Implementers do not move the aspect map's scores; the lead does.
+- **No binary files.** `git diff --numstat` shows no `-`.
+- **`review.sh` runs in the background with a log**, about 50 to 60 minutes now:
+  `(bash docs/games/handbook/scripts/review.sh oNNN; echo "REVIEW EXIT $?") > ~/.cache/claude-scratch-larshansen/review/oNNN-run.log 2>&1`.
+  Wait for a process by its id. Never use `pgrep -f` or `pkill -f`: they match the shell that runs them.
+- **Four small scripts, written while it runs**, in the session's scratchpad:
+  - the PR body;
+  - the issues: what the round found and did not fix, with `viking` plus `backlog` or `waits-for-lars`;
+  - the docs: start-here, roadmap, history, HANDOVER;
+  - the scores: the aspect map.
+
+  Try them first on `git archive <branch> docs | tar -x -C <dir>`.
+- **No accidental closing.** A PR body says "closes #N" (or fixes, resolves) only for an issue that should close on merge. Check with
+  `grep -niE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]'`.
+- **After the merge:**
+  - each issue the round finished is closed with a comment naming the PR, and each one it did partly gets a comment;
+  - the deploy is watched;
+  - the live script name matches review.sh's build:
+    `curl -s "https://larshansen.dev/viking/?nocache=$RANDOM" | grep -o 'assets/index-[A-Za-z0-9_-]*\.js'`;
+  - `?listen` answers 200;
+  - a line goes in `lead-state.md`, and a few plain words go to Lars.
+- **The memory guard.** `~/.local/bin/pi-guard` watches the Pi's memory. It starts at boot and logs to
+  `~/.local/state/pi-guard/blackbox.log`. Check it with `pgrep -x pi-guard`.
