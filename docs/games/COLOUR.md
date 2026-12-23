@@ -184,12 +184,12 @@ light comes from. A place that is not here has its light in the sky and the air 
 | Langkaia, twilight | the sky's last band; the lamps | lilac `#d9d3ee`, lamp warm | `#10164a` | both lights at once |
 | Akershus | the low sun, left | gold `#ffeec2` | violet `#2e2c60` | light raking along the wall, the merlons' teeth on the walk, a beam from each slit in the dark keep |
 | Rådhuset | a break in the cloud, far out | rain's pale `#f4f0e8` | `#1c2438` | a curtain of light on the fjord; the wet quay holding lamps, houses and him upside down |
-| Slottet | the noon sun, right | near white `#fffae6` | street blue `#26305e` | a crisp line under every cornice, a gable's shade aslant, the palace almost white |
+| Slottet | the noon sun, right | near white `#fffae6` | street blue `#26305e` | a gable's shade aslant over the street's fronts; the University and the palace almost white, shade only under the cornice, in the windows' reveals and between the columns |
 | Holmenkollen | the winter sun, low left | frost `#fff0d2` | cold blue `#24305a` | an ice ring round the sun, the spruces' long shade on the snow |
-| Akerselva | the afternoon sun, right | `#fff2cf` | river blue `#1f2a56` | shafts between the mills down into the water, its net on the piers, a piece of a bow in the spray |
+| Akerselva | the afternoon sun, right | `#fff2cf` | river blue `#1f2a56` | shafts seen on the far bank's trees and mills (none in the open sky) and down in the water, its net on the piers, a piece of a bow in the spray |
 | Ekeberg | the burning sky, right | `#ffcfae`, lamps `#ffd6a4` | violet `#2a1f58` | the quarry lit on its upper benches alone, the tram's windows running along the ground |
 | Bygdøy | the noon sun, overhead | `#fff8de` | sea blue `#1f2a56` | hard small shade, the net on the quay's stone; in the ship hall one long fall of light from each high window |
-| Vigelandsparken | the sun in the west, right | `#fff1c2` | cool violet `#2b2a62` | shafts through the limes and patches of sun on the gravel |
+| Vigelandsparken | the sun in the west, right | `#fff1c2` | cool violet `#2b2a62` | shafts let in by the limes' crowns, on them and between their trunks (none in the open sky), and patches of sun on the gravel |
 | Korketrekkeren | the sun behind the hill, left; the lamps | pink `#ffcdb4`, lamp warm `#ffd6a4` | blue snow `#34408c` | the spruces' shade over the run, the lodge's windows laid out on the snow |
 | Bjørvika | the last sun, on the water, right | apricot `#ffcf9c` | `#241c4e` | the sun held row by row in the towers' glass, open shafts lit down to a slanting line |
 

@@ -44,6 +44,19 @@ Better: is it better than before. Own: could it be any other place. Weakest: wha
 steps), Akerselva (the far bank deeper, so the shafts show), Slottet (a whole front could lie in shade; each has an edge across it now). **Then once more:**
 Vigelandsparken (the crowns had gone pale: less haze, a deeper green behind). Rådhuset's cloud and Bjørvika's reflection were mended before the sheets.
 
+## Pictures
+
+In `~/.cache/claude-scratch-larshansen/o124/`, all taken from a build of the final code. Open first:
+
+1. `pairs/langkaia-night-upright.png`: the Opera as a lantern, the moon's road
+2. `pairs/korketrekkeren-upright.png`: the spruces' shade, the lodge on the snow
+3. `pairs/bygdoy-upright.png`: the ship hall (the fourth view), and how little changed outside
+4. `pairs/ekeberg-upright.png`: the hillside under the terrace (the fourth view)
+5. `sheet-upright.png`: every place at once, before over after
+
+Then `sheet-side.png`; `pairs/<place>-{upright,side}.png` (opening, middle and two more, before over after; Langkaia in five); `rungs.png`;
+`seconds.png` (four frames a second apart at three places); `him.png` and `him-hall.png` (him in and out of a shaft); `pics/wd/` (Langkaia on a winter's day).
+
 ## 3. What each rung drops
 
 Table in ADR 0102. In short: rung 3 stops what moves and takes the light off him; edges, cast shade, the lit ground, the sun and the shafts stay

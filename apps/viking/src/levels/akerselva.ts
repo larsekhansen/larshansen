@@ -12,7 +12,7 @@ import { drawGulls } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
 import { glowing, plain } from "../render/sprite";
-import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, stand, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stand, stepsOf, sun, sunken, thrown, tops, wash, waters, wave, type Shafts } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -1618,6 +1618,7 @@ const SUMMER = "#fff2cf";
 const RIVER_SHADE = "#1f2a56";
 const STRETCHES = [[8, 60, T1], [80, 88, T1], [94, 99, T2], [129, 136, T2], [146, 152, T2], [157, 170, T3], [188, 193, T3]] as const;
 const OVER_BANKS = { colour: RIVER_SHADE, a: 0.5, gone: 0.6, deep: 17, long: 0.4, lean: -1.3 };
+const RIVER_SUN: Shafts = { key: "river", colour: SUMMER, most: 0.86, lean: 0.72, h: 176, n: 10, span: 440, wide: [4, 18], from: [0.02, 0.4], to: [0.95, 1.3], seed: 64 };
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -1640,8 +1641,10 @@ const FALLS: LevelDef["falls"] = {
       const y = Math.round(l.him) + 8;
       for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#23566a", f < 0.3 ? 0.26 : 0.36), y - 110, y + 90);
       lay(g, wash("river", "#fff0c0", 0.32, 0.86, 200), 0, y - 190, 1, false);
+      // It is seen where it crosses the far bank's trees and mills, in the shade there, and not in the open sky.
       const o = -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0);
-      stand(g, { key: "river", colour: SUMMER, most: 0.66, lean: 0.72, h: 176, n: 7, span: 440, wide: [4, 18], from: [0.02, 0.3], to: [0.78, 1.08], seed: 64 }, o, y);
+      if (!l.keep?.has(0.2)) across(l.stage.depth(0.2), shafts(RIVER_SUN), o, y - RIVER_SUN.h, 1, true);
+      if (!l.keep?.has(0.4)) stand(l.stage.depth(0.4), RIVER_SUN, o, y, true);
       if (l.lively) motes(g, l.t, 26, [255, 250, 220], 0.95, y - 140, y, 0.9, (x, r) => wave((x + 0.72 * r + view.camX) / 28, 9), 6);
     },
     wall(l, g) {

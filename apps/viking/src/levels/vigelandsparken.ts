@@ -29,7 +29,7 @@ import { rampOf } from "../alive/ramp";
 import { tile as textured, type Grain } from "../alive/ground";
 import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, stand, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, shafts, stand, stepsOf, sun, thrown, tops, wash, waters, wave, type Shafts } from "../alive/falling";
 import { SPARROW, answers, drawAnswers, flock, shed } from "../alive/answers";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
@@ -1195,6 +1195,8 @@ const LOOKS: LevelDef["looks"] = { day: { top: "#7cabd9", band: ["#c5d8e4", 0.55
 const SUN = "#fff1c2";
 const SHADE = "#2b2a62";
 const LONG = { colour: SHADE, a: 0.5, gone: 0.6, deep: 16, long: 0.42, lean: -1.25 };
+/** The sun through the limes: as tall as the rows' highest crown. */
+const PARK_SUN: Shafts = { key: "park", colour: SUN, most: 0.8, lean: 0.62, h: 84, n: 11, span: 420, wide: [3, 13], from: [0.03, 0.4], to: [1.2, 1.7], seed: 12 };
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -1219,7 +1221,19 @@ const FALLS: LevelDef["falls"] = {
       // The open gravel behind the trees: the sun lies on it in leaning fields between the crowns' shade.
       across(l.stage.g, fields("park", 384, 46, [rgba("#7f86b8", 0.3), rgba("#6d78b0", 0.52)], 0.62, 7, 0.62, 31), -layerOrigin(0.3), foot - 38);
       lay(g, wash("park", "#ffe9b4", 0.18, 0.78, 190), 0, foot - 190, 1, false);
-      stand(g, { key: "park", colour: SUN, most: 0.7, lean: 0.62, h: 190, n: 8, span: 420, wide: [3, 15], from: [0.04, 0.34], to: [0.86, 1.1], seed: 12 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), foot);
+      // It comes in at the crowns' gaps: over them only on the limes themselves, each begun at its own height, and whole between the trunks.
+      // Nothing of it stands in the open sky.
+      const x = -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0);
+      const under = (c: CanvasRenderingContext2D, y0: number, y1: number, draw: () => void) => {
+        c.save();
+        c.beginPath();
+        c.rect(0, y0, view.w, y1 - y0);
+        c.clip();
+        draw();
+        c.restore();
+      };
+      if (!l.keep?.has(0.4)) under(l.stage.depth(0.4), foot - PARK_SUN.h, foot - 34, () => across(l.stage.depth(0.4), shafts(PARK_SUN), x, foot - PARK_SUN.h, 1, true));
+      under(g, foot - 34, foot, () => stand(g, PARK_SUN, x, foot));
       if (l.lively) motes(g, l.t, 26, [255, 246, 206], 0.95, foot - 130, foot - 6, 0.9, (x, y) => wave((x + 0.62 * y + view.camX) / 26, 9), 6);
     },
     wall(l, g) {

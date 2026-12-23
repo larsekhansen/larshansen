@@ -303,9 +303,9 @@ const beamsOf = (s: Shafts) =>
   });
 let standing: { beams: ReturnType<typeof beamsOf>; s: Shafts; x: number; y: number } | null = null;
 let beamsKept: [string, ReturnType<typeof beamsOf>] = ["", []];
-/** Stands a place's shafts in the air, the sheet's x 0 at screen x `x`, its foot at row `y`: he is lit as he runs through one (`onHim`). */
-export function stand(g: G, s: Shafts, x: number, y: number) {
-  across(g, shafts(s), x, y - s.h);
+/** Stands a place's shafts in the air, the sheet's x 0 at screen x `x`, its foot at row `y`: he is lit as he runs through one (`onHim`). `atop`: only on what that canvas shows. */
+export function stand(g: G, s: Shafts, x: number, y: number, atop = false) {
+  across(g, shafts(s), x, y - s.h, 1, atop);
   if (beamsKept[0] !== s.key) beamsKept = [s.key, beamsOf(s)];
   standing = { beams: beamsKept[1], s, x, y };
 }

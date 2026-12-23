@@ -2064,6 +2064,20 @@ const LOOKS: LevelDef["looks"] = { day: { top: "#3f8fe6", low: "#dff0fa", sun: {
 const HOLIDAY = "#fffae6";
 const STREET_SHADE = "#26305e";
 const CRISP = { colour: STREET_SHADE, a: 0.6, gone: 0.3, deep: 12, long: 0.12, lean: -0.7 };
+/** The University in the noon: its front nearly white, and shade only where something stands out over it: a line under the cornice, the windows' reveals, between the columns. */
+const universityNoon = () =>
+  sheet("university", UN.x1 - UN.x0, UN.base - UN.top, [rgba("#ffffff", 0.34), rgba("#ffffff", 0.46), rgba("#fffdf6", 0.56), rgba(STREET_SHADE, 0.2), rgba(STREET_SHADE, 0.34)], (x, y) => {
+    const wx = UN.x0 + x;
+    const up = UN.base - UN.top - y;
+    // Over the cornice only the pediment: the wings' roof is slate.
+    if (up > 88) return Math.abs(x - 136) < (46 * (104 - up)) / 16 - 2 ? 2 : 0;
+    const portico = x >= 94 && x < 178 && up <= 79 && up > 11;
+    const column = UN_COLS.some((c) => wx >= c - 1 && wx < c + 7);
+    if (portico && !column) return x - 94 > (79 - up) * 0.9 + 4 || up > 70 ? 5 : 4;
+    for (const [px, py, w, h] of UN_PANES) if (wx >= px && wx < px + w && py + h > UN.top + y && UN.top + y >= py) return UN.top + y < py + 2 ? 5 : 0;
+    if (!portico && up <= 82 && up > 79) return 5;
+    return Math.max(1, 3 - Math.floor((88 - up + (wave(x / 23, 5) - 0.5) * 12) / 34));
+  });
 const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
@@ -2088,7 +2102,9 @@ const FALLS: LevelDef["falls"] = {
     wall(l, g) {
       // Across the fronts, aslant, what stands on the street's other side: its edge drawn sharp, as at noon, and one on every front.
       const aslant = fields("street", 520, 288, [rgba(STREET_SHADE, 0.34), rgba(STREET_SHADE, 0.34)], 0.62, 5, 0.66, 12);
-      across(g, aslant, -view.camX, 9 * TILE - view.camY, 1, true, 0, Math.min(view.w, 205 * TILE - view.camX));
+      // (Not over the University: it has the noon to itself.)
+      for (const [a, b] of [[0, UN.x0], [UN.x1, 205 * TILE]]) across(g, aslant, -view.camX, 9 * TILE - view.camY, 1, true, Math.max(0, a - view.camX), Math.min(view.w, b - view.camX));
+      if (UN.x0 < view.camX + view.w && UN.x1 > view.camX) lay(g, universityNoon(), UN.x0 - view.camX, UN.top - view.camY);
       // The palace nearly white in the noon, brightest up by its cornice.
       if (PAL_X0 < view.camX + view.w && PAL_X1 > view.camX) {
         const glare = sheet("palace", 160, PAL_FOOT - PAL_TOP, [rgba("#ffffff", 0.26), rgba("#ffffff", 0.4), rgba("#fffdf6", 0.5)], (x, y) => (y < 14 ? 0 : Math.max(1, 3 - Math.floor((y - 14 + (wave(x / 23, 5) - 0.5) * 12) / 34))));

@@ -45,7 +45,8 @@ edges drawn, no gradient and no blur. What moves is a kept picture moved or one 
 1. **One direction**, and one name for it in the level's comment: the sun's side, or no sun and what there is instead.
 2. **Warm light, cool shade.** Shade is a dark blue, violet or green of the place, never black or grey over everything.
 3. **A shape before a glow.** A window lies on the ground as a window; a beam has bars; shade has the caster's outline.
-4. **Uneven.** Shafts differ in width, beginning and strength, and are gone before the ground. Never regular stripes.
+4. **Uneven.** Shafts differ in width, beginning and strength. Never regular stripes. They begin at what lets them in (a crown, a roof, a window) and
+   are seen against something darker: over an open sky they read as reflections on a window pane.
 5. **Quiet elsewhere.** Part of the view goes down in value so the lit part is lit; the lane stays the clearest.
 6. **`most` first.** Ask how much of the colour the place can take before drawing with it. Never loosen the test: change the light.
 
