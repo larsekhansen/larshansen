@@ -3,5 +3,10 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
+  // `review/` is left out (order 123, #430 item 2). Its scripts are old orders' own, each run for that order's hand-back against the code
+  // of its day: 48 errors in 13 of its 38 now, the game's names having moved on under them (counted with a config that included them).
+  // Kept as the record of how each order measured, not as tools. Two are still run by later orders and are checked by running them:
+  // `review/sloppy.ts` (the sloppy player, whose run files every order compares) and `review/rhythm.ts` (DESIGN.md's shape of each
+  // level). A script taken up again as a tool moves to `tools/` and passes here first.
   "include": ["*.ts", "hear", "glance"]
 }
