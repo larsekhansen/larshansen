@@ -169,7 +169,11 @@ export function path(text: string, x = 0, y = 0): string {
   return d;
 }
 
-/** The same line's outline (each ink pixel's eight neighbours that are not ink), as an SVG path: the pad's line of the ink. */
+/**
+ * The same line's outline (each ink pixel's eight neighbours that are not ink), as an SVG path. Nothing draws it yet (order 123, #318
+ * item 9): the pad draws its own outline (`render/pad.ts`); it waits for words over the picture that need a line round them (a label on
+ * the world), and its test keeps it right until then.
+ */
 export function edgePath(text: string, x = 0, y = 0): string {
   const on = new Set<string>();
   inkOf(text, (px, py) => on.add(`${px},${py}`));

@@ -3,7 +3,7 @@ import { mix, view } from "@larshansen/pixelkit/paint";
 import { snap, textCtx, unit } from "@larshansen/pixelkit/text";
 
 // Something in front of him now and then (order 23, section 3.4): a lamp post, a mast, a trunk, reeds, a rope, passing
-// between him and the screen at 1.75 times the camera's speed, dark and plain, narrower than a tenth of the view. Three
+// between him and the screen at 1.75 times the camera's speed, dark and plain, no wider than 24 art pixels (`FORE_WIDTH`). Three
 // or four a level at most, each where nothing he must read is behind it as it crosses the six tiles ahead of him
 // (`forecheck.ts`, held by `fore.test.ts` from the level's own data and its route). Drawn on the text canvas over him;
 // on a touch screen never over the pad's buttons (ADR 0043); not with reduced motion, where every layer goes at the
@@ -42,8 +42,8 @@ export const FORE: Record<string, readonly Fore[]> = {
 
 /** Nearer than the lane, a thing in front is drawn larger than the street: each of its pixels this many art pixels (order 24). */
 export const FORE_SCALE = 1.5;
-/** How wide each kind is as drawn (art pixels, its own pixels times `FORE_SCALE`): never more than a tenth of the narrowest view as it was (240), 24; at the
- * narrowest since order 84 (216, ADR 0066) the mast is a ninth of it. */
+/** How wide each kind is as drawn (art pixels, its own pixels times `FORE_SCALE`). The rule is 24 px (order 123, #276 item 2): a tenth of the
+ * narrowest view when it was made (240); at the narrowest since order 84 (216, ADR 0066) the mast, at 24, is a ninth of it, and kept. */
 export const FORE_WIDTH: Record<ForeKind, number> = { post: 9 * FORE_SCALE, mast: 16 * FORE_SCALE, trunk: 14 * FORE_SCALE, reeds: 14 * FORE_SCALE, rope: 10 * FORE_SCALE };
 
 /**

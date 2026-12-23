@@ -13,7 +13,7 @@ import { MIN_WIDTH } from "../view";
 // water, no enemy's patrol and no pickup there.
 
 describe("what passes in front of him (order 23)", () => {
-  test("three or four a level at most, at 1.5 to 2 times the camera's speed, each narrower than a tenth of the narrowest view", () => {
+  test("three or four a level at most, at 1.5 to 2 times the camera's speed, each no wider than 24 art pixels (a tenth of the narrowest view when the rule was made)", () => {
     for (const list of Object.values(FORE)) expect(list.length).toBeLessThanOrEqual(4);
     expect(FORE_SPEED).toBeGreaterThanOrEqual(1.5);
     expect(FORE_SPEED).toBeLessThanOrEqual(2);
