@@ -163,15 +163,20 @@ for (const [id, def, moves] of LEVELS) {
   const noRest: string[] = [];
   for (const t of cp.at.slice(1, -1)) {
     const k = st.findIndex((s) => s.from <= t && t <= s.to + 1);
-    if (k >= 0 && st[k].kind === "group" && !(st[k + 1]?.kind === "rest" && st[k].to - t < REST)) noRest.push(`checkpoint at ${(t / 60).toFixed(1)} s in a group (col ${st[k].c0} to ${st[k].c1})`);
+    if (k >= 0 && st[k].kind === "group" && !(st[k + 1]?.kind === "rest" && st[k].to - t < REST)) noRest.push(`checkpoint at ${(t / 60).toFixed(1)} s in a group (col ${cols(st[k], " to ")})`);
   }
   rows.push({ id, feel: process.env.FEEL ?? "classic", clear: r.seconds, stretches: st, groups: groups.length, rests: rests.length, restShare: rests.reduce((n, s) => n + s.to - s.from + 1, 0) / marks.length, cp, sloppy, noRest });
+}
+
+/** A stretch's columns low to high (order 123, #357 item 5): in a boss's arena the route walks back, and printed as found it read 202-201. */
+function cols(s: Stretch, to = "-") {
+  return `${Math.min(s.c0, s.c1)}${to}${Math.max(s.c0, s.c1)}${s.c1 < s.c0 ? ", going back" : ""}`;
 }
 
 if (json) console.log(JSON.stringify(rows));
 else
   for (const r of rows) {
     console.log(`${r.id} (${r.feel}): clear ${r.clear.toFixed(1)} s; ${r.groups} groups, ${r.rests} rests (${(100 * r.restShare).toFixed(0)} % at rest); checkpoints ${r.cp.at.length - 2}, longest between two ${r.cp.longest.toFixed(1)} s (${r.cp.where})${r.sloppy ? `; sloppy median clear ${r.sloppy.median.toFixed(1)} s, its longest ${r.sloppy.longest.toFixed(1)} s (${r.sloppy.n} clears)` : ""}${r.cp.longest > CHECKPOINT_MOST ? "  OVER A MINUTE" : ""}`);
-    for (const s of r.stretches) console.log(`   ${s.kind === "group" ? "G" : "r"} ${(s.from / 60).toFixed(1)}-${(s.to / 60).toFixed(1)} s, col ${s.c0}-${s.c1}${s.kind === "group" ? `: ${s.what.slice(0, 6).join(", ")}` : ""}`);
+    for (const s of r.stretches) console.log(`   ${s.kind === "group" ? "G" : "r"} ${(s.from / 60).toFixed(1)}-${(s.to / 60).toFixed(1)} s, col ${cols(s)}${s.kind === "group" ? `: ${s.what.slice(0, 6).join(", ")}` : ""}`);
     for (const n of r.noRest) console.log(`   no rest before a checkpoint: ${n}`);
   }
