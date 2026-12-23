@@ -123,6 +123,11 @@ describe("the manifest and the head (order 110)", () => {
   test("the page links the icon, the touch icon and the manifest at /viking/, and its theme colour is the dark", () => {
     const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     expect(html).toContain('<link rel="icon" href="/viking/icon.svg" type="image/svg+xml" />');
+    // Order 123 (#395 item 3): a PNG tab icon, before the SVG one, and one the build writes.
+    const png = html.indexOf('<link rel="icon" href="/viking/icon-192.png" type="image/png" sizes="192x192" />');
+    expect(png).toBeGreaterThan(-1);
+    expect(png).toBeLessThan(html.indexOf('href="/viking/icon.svg"'));
+    expect(Object.keys(iconFiles())).toContain("icon-192.png");
     expect(html).toContain('<link rel="apple-touch-icon" href="/viking/icon-180.png" />');
     expect(html).toContain('<link rel="manifest" href="/viking/manifest.json" />');
     expect(html).toContain(`<meta name="theme-color" content="${DARK}" />`);
