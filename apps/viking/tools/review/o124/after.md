@@ -1,0 +1,88 @@
+# Order 124: light that falls, after
+
+The implementer's hand-back for `orders/124-light-that-falls.md`, on `rays` (from origin/main `b130731`). Before: `before.md`; scores:
+`aspects.md`; the decision: ADR 0102. Scratch and every picture: `~/.cache/claude-scratch-larshansen/o124/`.
+
+**The kit was touched**: `packages/pixelkit/src/kept.ts` has one opt-in, `FINISH` (`done`, called once on a piece as it is first kept, and a tag
+in its key). Why: a lit edge has to be painted into a piece when it is made. Cut live from each layer's canvas it cost 1.1 ms a layer a
+frame. Only the viking page sets it, and only while it draws a place that has a light; unset, the kit is as before (the front page 28 of 28).
+
+## 1. Each item
+
+| Item | State | What |
+|---|---|---|
+| 0 look first | Done | `before.md`; four places a level, both ways up, Langkaia in five hours and seasons |
+| 1 the light system | Done | `alive/falling.ts` (in feel's file), a `Fall` a level (`levels/types.ts`), three calls in `render`; off with `falling.on = false` or `?debug&nolight` |
+| 2 the places | Done, all eleven | the table under "Place by place" |
+| 3 light that touches him | Done for him; not for what walks beside him | `onHim`: his edge on the light's side takes its colour, more in a shaft or by a window, eased over a third of a second; in the keep, the cave, the open shafts and the ship hall he goes down a step and keeps his outline. At Rådhuset he stands upside down in the wet quay (`inWet`). Enemies and passers-by are as they were: their outline is what they say, and a light on it says less |
+| 4 the sheets | Done | `sheet-upright.png`, `sheet-side.png`, `pairs/` |
+| 5 #436 item 3 | Done | `render/light.test.ts` has a clock of its own, twenty seconds past a minute |
+
+## 2. Place by place
+
+Better: is it better than before. Own: could it be any other place. Weakest: what I would mend next.
+
+| Place | Its light | Better, own | Weakest |
+|---|---|---|---|
+| Langkaia, night | the Opera's glass lit from inside, its bars out on the marble; LOKI's pink on the roof's edge; the moon's road; the city upside down in the water | Yes; the most its own of all | On the open quay (the second view) there is little but the moon's road and one lamp |
+| Langkaia, winter night | the same over snow | Yes | Next to no difference from the other nights |
+| Langkaia, day | white marble with blue shade, the sun in the glass, the road on the harbour | Yes, the gentlest change of the four | The quay's wall is a flat face |
+| Langkaia, evening | the sun low, violet shade toward him, the foyer holding the sunset | Yes | The sauna's and the tower's shade is hard to see in the water |
+| Langkaia, twilight | a lilac edge from the sky, the first warm panes | Yes | The quietest hour; near to night at a glance |
+| Vigelandsparken | shafts through the limes, spots on the lawn, long shade under the statues | Yes, after going back twice | The granite plateau is one large face, only shaded |
+| Korketrekkeren | the spruces' blue shade over the run, the lodge's panes on the snow, pools under the lamps | Yes, clearly | The shade's stripes repeat after 480 px |
+| Akershus | the sun along the wall, the merlons' teeth on the walk, beams through the slits | Yes | The far fjord is a little pale beside the wall |
+| Holmenkollen | the ring round the sun, the spruces' long shade on white snow | Yes, clearly | From the tower (the third view) the snow is too far down to show it |
+| Akerselva | shafts into the river, the net on the piers, the bow in the spray | Yes, after going back once more | The banks' brown earth upright |
+| Ekeberg | the burning sky on roofs and benches, violet hillside, the tram's windows on the grass | Yes | The tram's windows on the ground are small |
+| Bjørvika | the sun's road, the towers' glass row by row, the shafts lit to a slanting line | Yes | The far towers in the fjord (the fourth view) are flat blocks |
+| Bygdøy | hard noon shade and sparks; the ship hall cool with four falls of light | The hall: the best single picture. Outside: a little | Outside it is a plain blue noon |
+| Slottet | aslant shade over each front, the palace almost white | Yes, after going back twice | The crowd takes no light |
+| Rådhuset | the break in the cloud, its curtain and its bright water; the quay as a mirror | Yes, and the only one with no sun | Up among the bells the curtain is behind the houses |
+
+**Gone back to after the first sheets**, the three weakest: Ekeberg's terrace (an olive wall filled a third of the view; the hillside now goes down in violet
+steps), Akerselva (the far bank deeper, so the shafts show), Slottet (a whole front could lie in shade; each has an edge across it now). **Then once more:**
+Vigelandsparken (the crowns had gone pale: less haze, a deeper green behind). Rådhuset's cloud and Bjørvika's reflection were mended before the sheets.
+
+## 3. What each rung drops
+
+Table in ADR 0102. In short: rung 3 stops what moves and takes the light off him; edges, cast shade, the lit ground, the sun and the shafts stay
+to rung 1; at 0 the two nearer layers are hidden, as before. Pictures: `rungs.png` (Langkaia by night and Korketrekkeren at 4, 3, 2, 1, 0).
+
+## 4. Canvases
+
+All in art pixels, made for the place shown and dropped at the next; made again when the view's size or the hour changes.
+
+| Place | Kept sheets, together | The largest of them (art px, `xN`: pictures shown in turn) | Lit copies of pieces |
+|---|---|---|---|
+| Langkaia, day | 0.54 MP | road 166x41 x10 and 166x45 x10 and 96x128 x10, glass by day 224x112, marble day 112x176, ripples 192x79, glow sun 117x117 | 0.02 MP |
+| Langkaia, evening | 0.52 MP | road 146x41 x10 and 146x45 x10 and 96x128 x10, glow sun 169x169, glass at evening 224x112, marble at evening 112x176, ripples 192x79 | 0.02 MP |
+| Langkaia, twilight | 0.71 MP | road 248x41 x10 and 248x45 x10 and 96x128 x10, ripples 192x79 x2, foyer 224x112, marble at twilight 112x176, quay by night 96x74 | 0.02 MP |
+| Langkaia, night | 0.41 MP | road 96x39 x10 and 96x45 x10 and 96x128 x10, ripples 192x79 x2, foyer 224x112, marble night 112x176, quay by night 96x74 | 0.41 MP |
+| Akershus, day | 2.34 MP | road 184x448 x10 and 112x42 x10 and 184x384 x10, flat shade 235x256, the keep 224x240, foot walls 160x280, glow sun 209x209 | 0.12 MP |
+| Rådhuset, day | 0.15 MP | road 124x44 x10, foot quay 160x280, curtain 190x176, net 78x12 x7, ripples 192x26 | 0.20 MP |
+| Slottet, day | 0.34 MP | fields street 520x288, foot street 160x280, wash street 235x150, road 248x13 x10, glow sun 169x169 | 0.39 MP |
+| Holmenkollen, day | 0.23 MP | trees snow 480x132, flat shade 235x256, wash frost 235x170, glow sun 157x157, halo frost 153x153 | 0.61 MP |
+| Akerselva, day | 0.34 MP | shafts river 440x176, flat shade 235x256, wash river 235x200, foot banks 160x280, glow sun 193x193 | 0.20 MP |
+| Ekeberg, evening | 0.23 MP | bank ekeberg 192x320, foot hill 160x280, glow heat 265x165, wash dusk 235x130, quarry 256x96 | 0.14 MP |
+| Bygdøy, day | 0.90 MP | road 302x128 x10 and 328x13 x10 and 302x39 x10, flat shade 235x256, foot shore 160x280, glow sun 169x169, ship hall 96x288 | 0.89 MP |
+| Vigelandsparken, day | 0.41 MP | road 112x128 x10 and 96x42 x10, shafts park 420x190, foot park 160x280, wash park 235x190, glow sun 185x185 | 0.13 MP |
+| Korketrekkeren, evening | 0.29 MP | trees snow 480x200, flat shade 235x256, shafts run 400x128, glow sun 193x193, wash run 235x150 | 0.15 MP |
+| Bjørvika, evening | 0.46 MP | road 130x128 x10 and 124x43 x10, flat shade 235x256, glow sun 225x225, foot site 160x280, wash site 235x140 | 0.11 MP |
+
+Upright, twelve places along each route, everything a route ever asks for together. The most in any place at either size is 2.32 to 2.34 MP
+(Akershus: its road of light on the fjord is tall there). `falling.test.ts` holds the sheets under 4 MP. The lit copies (`DRESS`, a prop with its lit edge)
+are counted in a browser over the 106 lit views of the hand-back, so a whole run may keep a few more; the shapes the kit stamps are finished in
+their own cell of the kit's sheets and are no new canvas. Beside them two spare canvases the size of the view (`scratch`, `cast`), 235 x 507 each.
+Worst case together: about 2.7 MP. An art pixel is one canvas pixel here: the phone's ratio of 3 does not multiply them.
+
+## 5. Measures
+
+MEASURES
+
+## 6. Found on the way
+
+- **Rådhuset's far view stands higher the higher he climbs** (`up()` in its file) and is moved again by `farPass`; light on it has to reckon with both. It does so in its
+  own `air`. No other lit place has it.
+- `docs/adr/README.md` had no row for 0101; added with 0102's.
+- `render/palette.test.ts` held no light but the soft shadow's; it holds each place's most light and most shade now, and the bands on the pieces' sides.

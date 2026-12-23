@@ -3,6 +3,7 @@ import type { Phase } from "@larshansen/pixelkit/oslo";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { view } from "@larshansen/pixelkit/paint";
 import type { Stage } from "@larshansen/pixelkit/stage";
+import { TRAMS_AT } from "../levels/ekeberg";
 import { BUILT, loadLevel } from "../levels/index";
 import type { LevelDef } from "../levels/types";
 import { deltaE, parseColour } from "../render/fields";
@@ -135,6 +136,8 @@ function at(def: LevelDef, phase: Phase, i: number, w: number, h: number, t = 0,
   // A lit window and a lamp in view, wherever the route is.
   windows.splice(0, 9, { x: view.camX + 30, y: b.y - 20, w: 8, h: 9, kind: "window", own: false });
   lamps.splice(0, 9, { x: 60, y: b.y - 30 - view.camY, w: 4, h: 5, kind: "lamp" });
+  // And a tram on the ground he stands on (its windows' light goes along with it), whatever another test's frames left standing.
+  TRAMS_AT.splice(0, 9, { x: b.x - 30, y: Math.round(b.y + 16) - 27 });
   const s = stage();
   for (const n of [0, 1, 2]) {
     fallen(n, s, def, play.map, v as never);

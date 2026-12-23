@@ -1156,7 +1156,7 @@ const FIRE_SKY = "#ffcfae";
 const VIOLET = "#2a1f58";
 const LAMPLIGHT = "#ffd6a4";
 /** Where the trams stood when they were drawn: their windows' light goes along the ground with them. */
-const TRAMS_AT: { x: number; y: number }[] = [];
+export const TRAMS_AT: { x: number; y: number }[] = [];
 const LONG_SHADE = { colour: VIOLET, a: 0.56, gone: 0.55, deep: 30, long: 0.62, lean: -1.35 };
 const TRAM_PANE = { w: 7, long: 17, lean: -0.35, bars: 0, rows: 0, steps: stepsOf(LAMPLIGHT, 4, 0.6), spread: 2 };
 /** The Scream's red ridges, far behind what these lie on. */
@@ -1172,7 +1172,7 @@ const FALLS: LevelDef["falls"] = {
     most: {
       air: [["#2a1f58", 0.84, { not: RIDGES }], ["#ffd6a4", 0.36, { not: RIDGES }], ["#ffb48c", 0.32, { not: RIDGES }]],
       wall: [["#2a1f58", 0.5], ["#ffcfae", 0.36], ["#ffd6a4", 0.3]],
-      ground: [["#ffe2c4", 0.8], ["#2a1f58", 0.56], ["#ffcfae", 0.5], ["#ffd6a4", 0.4], ["#ff9f7c", 0.3]]
+      ground: [["#ffe2c4", 0.8], ["#2a1f58", 0.56], ["#ffcfae", 0.5], ["#ffd6a4", 0.6], ["#ff9f7c", 0.3]]
     },
     air(l) {
       // The bands' own heat, low over the ridge, and what of it hangs in the air under the trees.
