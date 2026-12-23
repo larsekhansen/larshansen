@@ -302,22 +302,34 @@ function farShore(v: View) {
     // The twilight's tint goes over the layer, and would leave the sun a grey disc: its own light comes
     // on after it, as a window's does. A glow over the hills, red low down and gold higher, and the
     // disc, gold, redder at its foot; none of it over the hills that stand in front of it.
-    for (let x = 0; x < view.w; x++) {
-      const near = k * Math.max(0, 1 - Math.abs(x - sx) / 240);
-      if (near <= 0.01) continue;
-      const top = hillTop(x);
-      // Eight bands, warmer and stronger down to the hills.
-      for (let i = 0; i < 8; i++) {
-        const y0 = base - 80 - GLOW_LIFT + i * 10;
-        const bottom = Math.min(y0 + 10, top);
-        if (bottom > y0) light(x + view.camX, y0, 1, bottom - y0, "soft", `rgba(${GLOW[i]}, ${(0.05 * (i + 1) * near).toFixed(3)})`);
+    // Eight bands, warmer and stronger down to the hills. Order 122 (ADR 0101): each band's columns of one colour and height side by
+    // side are one light (the bands never meet, nor do a band's columns: every pixel gets the same one fill), a few hundred lights fewer.
+    const tops = Array.from({ length: view.w }, (_, x) => hillTop(x));
+    for (let i = 0; i < 8; i++) {
+      const y0 = base - 80 - GLOW_LIFT + i * 10;
+      let from = 0;
+      let h = 0;
+      let colour = "";
+      for (let x = 0; x <= view.w; x++) {
+        const near = k * Math.max(0, 1 - Math.abs(x - sx) / 240);
+        const bottom = x < view.w && near > 0.01 ? Math.min(y0 + 10, tops[x]) : y0;
+        const c = bottom > y0 ? `rgba(${GLOW[i]}, ${(0.05 * (i + 1) * near).toFixed(3)})` : "";
+        if (c === colour && bottom - y0 === h) continue;
+        if (colour) light(from + view.camX, y0, x - from, h, "soft", colour);
+        [from, h, colour] = [x, bottom - y0, c];
       }
     }
-    // The disc: pale gold at the top, orange at its foot, none of it over the hills.
+    // The disc: pale gold at the top, orange at its foot, none of it over the hills; a column's pieces of one colour as one light.
     for (let x = -r; x <= r; x++) {
       const h = Math.round(Math.sqrt(r * r - x * x));
       const foot = Math.min(sy + h, hillTop(sx + x));
-      for (let y = sy - h; y < foot; y += 3) light(sx + x + view.camX, y, 1, Math.min(3, foot - y), "soft", DISC[Math.min(DISC.length - 1, Math.floor(((y - sy + r) / (2 * r + 1)) * DISC.length))]);
+      for (let y = sy - h; y < foot; ) {
+        const colour = DISC[Math.min(DISC.length - 1, Math.floor(((y - sy + r) / (2 * r + 1)) * DISC.length))];
+        let to = y;
+        while (to < foot && DISC[Math.min(DISC.length - 1, Math.floor(((to - sy + r) / (2 * r + 1)) * DISC.length))] === colour) to += Math.min(3, foot - to);
+        light(sx + x + view.camX, y, 1, to - y, "soft", colour);
+        y = to;
+      }
     }
   }
   // Østmarka beyond the ridge: one piece laid end to end along the layer, an even line whichever way he goes.

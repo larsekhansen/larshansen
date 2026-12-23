@@ -1,4 +1,4 @@
-import { column, layerWorldX } from "@larshansen/pixelkit/backdrop";
+import { layerWorldX } from "@larshansen/pixelkit/backdrop";
 import { carrierAt, type CarrierDef, type Travel } from "@larshansen/pixelkit/carrier";
 import { HOIST_STEPS, POLE } from "@larshansen/pixelkit/checkpoint";
 import { TILE } from "@larshansen/pixelkit/config";
@@ -308,17 +308,33 @@ const HUT = { x: 124 * TILE, g: G * TILE, w: 8 * TILE };
 function farRidges(v: View) {
   const base = 150 + view.camY * 0.9;
   const dawn = v.flourish !== null ? Math.min(1, v.flourish / 80) : v.troll?.phase === "stone" ? 0.35 : 0;
-  if (dawn > 0) for (let k = 0; k < 5; k++) for (let x = 0; x < view.w; x++) column(x, base - 70 + k * 8, base - 62 + k * 8, mix(FOREST.dawnPale, FOREST.dawn, k / 5));
+  // Order 122 (ADR 0101): the same pixels in fewer fills. A band of dawn is one rectangle (every column of it was the same); the ridge's
+  // columns are drawn in its colour, then the spruce tops over them in theirs (each column's two fills in the same order, and no
+  // column touches another's pixels), so the colour is set twice a frame, not twice a column.
+  const g = ctx();
+  if (dawn > 0)
+    for (let k = 0; k < 5; k++) {
+      g.fillStyle = mix(FOREST.dawnPale, FOREST.dawn, k / 5);
+      g.fillRect(0, Math.round(base - 70 + k * 8) - view.camY, view.w, Math.round(base - 62 + k * 8 - (base - 70 + k * 8)));
+    }
+  const hs: number[] = [];
+  g.fillStyle = LAND.farHills;
   for (let x = 0; x < view.w; x++) {
     const wx = layerWorldX(x, 0.12);
-    const h = 30 + 10 * Math.sin(wx * 0.004 + 1) + 5 * Math.sin(wx * 0.013);
-    column(x, base - h, base + 400, LAND.farHills);
-    // Spruce tops along the ridge, in the layer's own pixels.
-    const lx = Math.floor(wx * 0.12);
-    const k = ((lx % 5) + 5) % 5;
-    column(x, base - h - [0, 2, 4, 2, 0][k], base - h + 3, mix(LAND.headland, LAND.farHills, 0.4));
+    const h = (hs[x] = 30 + 10 * Math.sin(wx * 0.004 + 1) + 5 * Math.sin(wx * 0.013));
+    g.fillRect(x, Math.round(base - h) - view.camY, 1, Math.round(base + 400 - (base - h)));
+  }
+  // Spruce tops along the ridge, in the layer's own pixels.
+  g.fillStyle = RIDGE_TOPS;
+  for (let x = 0; x < view.w; x++) {
+    const h = hs[x];
+    const lx = Math.floor(layerWorldX(x, 0.12) * 0.12);
+    const top = base - h - TOP_STEPS[((lx % 5) + 5) % 5];
+    g.fillRect(x, Math.round(top) - view.camY, 1, Math.round(base - h + 3 - top));
   }
 }
+const RIDGE_TOPS = mix(LAND.headland, LAND.farHills, 0.4);
+const TOP_STEPS = [0, 2, 4, 2, 0];
 
 // The trees are the same pixels wherever they stand, and a spruce is a hundred rows: each shape is drawn
 // once and copied after (ADR 0036), and what is off the screen is not drawn at all. The pictures are

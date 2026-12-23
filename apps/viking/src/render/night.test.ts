@@ -7,7 +7,8 @@ import { newPlay } from "../game/play";
 import { NABOLAGET } from "../levels/nabolaget";
 import type { View } from "../levels/types";
 import { skyOf } from "./fields";
-import { drawNight, drawNightKept } from "./night";
+import { NORDMARKA } from "../levels/nordmarka";
+import { culled, drawNight, drawNightKept } from "./night";
 
 // Vålerenga's lane behind the church is dark again (order 33), drawn by `drawNightKept`: the still dark kept as paths, a path a
 // darkness, filled under clips, where `drawNight` fills every piece of every row. A path of whole-pixel rectangles is filled as
@@ -235,4 +236,43 @@ describe("Vålerenga's lane is dark again, kept (order 33)", () => {
       target(was.ctx);
     }
   });
+});
+
+describe("Nordmarka's dark cuts only the lights on the screen (order 122)", () => {
+  test("drawNight with the lights off the screen left out is drawNight with all of them, pixel for pixel, along the trail", () => {
+    const was = { view: { ...view }, ctx: ctx() };
+    const p = newPlay(NORDMARKA, { pole: true });
+    const wrong: string[] = [];
+    let compared = 0;
+    try {
+      for (const [w, h] of [[240, 520], [640, 400], [400, 200]] as const)
+        for (let x = 40; x < 236 * TILE; x += 173)
+          for (const y of [21, 15, 8])
+            for (const facing of [1, -1] as const) {
+              const wy = y * TILE - PLAYER.h;
+              Object.assign(view, { w, h, camX: Math.round(x - w / 2), camXf: Math.round(x - w / 2), camY: Math.round(wy - (h * 2) / 3), camYf: Math.round(wy - (h * 2) / 3), reduced: false });
+              const v: View = { sky: skyOf(NORDMARKA, "night"), t: 900 + x, alpha: 1, doors: new Map(), now: new Date(2026, 0, 15, 22), him: { x: x + PLAYER.w / 2, y: wy + PLAYER.h / 2 }, flourish: null, facing, troll: null, flags: p.flags.map((f, i) => ({ ...f, raisedAt: i % 2 ? 0 : p.raisedAt[i] })), enemies: p.enemies, boss: null, cleared: [], runeAt: null, grounds: null };
+              const shown = { ...p.body, x, y: wy } as Body;
+              const prints = (cut: boolean) => {
+                const s = stage(w, h);
+                target(s.g);
+                culled.on = cut;
+                drawNight(NORDMARKA, v, shown, [], p.map);
+                return s;
+              };
+              const all = prints(false);
+              const cut = prints(true);
+              compared++;
+              let bad = 0;
+              for (let i = 0; i < all.prints.length; i++) if (all.prints[i] !== cut.prints[i] || all.counts[i] !== cut.counts[i]) bad++;
+              if (bad) wrong.push(`${w}x${h} at ${x},${wy} facing ${facing}: ${bad} pixels differ`);
+            }
+    } finally {
+      culled.on = true;
+      Object.assign(view, was.view);
+      target(was.ctx);
+    }
+    expect(compared).toBeGreaterThan(300);
+    expect(wrong.slice(0, 10)).toEqual([]);
+  }, 300_000);
 });
