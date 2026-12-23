@@ -658,6 +658,18 @@ Order 88 (G37, ADR 0070). One rule: **a canvas glides, what is on it stands on w
   between the two pixels he is between as the camera glides on; a slow cloud steps five device pixels at a time. Neither is a fault
   of the rule, but only a person on a phone can say whether either is seen (the aspect map's V2.7-2): if his rocking is, the cure is
   to draw him on a canvas of his own moved by his own fraction, as the layers are.
+
+**How a frame is drawn, and what it may skip** (order 122, ADR 0101; `before.md` and `after.md` in `tools/review/o122/` time each
+drawer). `render` in `main.ts` draws, in order: the sky and the clears (`beginLayers`), the tall sky upright, the three far layers
+(`farPass`, each with its skirt), the mid-ground's two and the near band (feel's file), the street's backdrop, the lane, the things,
+after dusk, the level's own night, sparks and answers, the words, the overlay and him, the bar. Each layer but the band is a pass: drawn,
+then hazed toward the level's air, tinted for the hour and its windows lit. What saves work, with nothing in the picture changed:
+- **A clear canvas is drawn straight onto** (`pass` in `render/light.ts`, `clean` in `main.ts`'s `pass`): the far layers, the
+  mid-ground and the street's backdrop. Nothing may draw on those canvases before their pass in a frame; the street's later passes,
+  over what is there, are the kit's (its scratch canvas and a copy).
+- **The night cuts only the lights on the screen** (`onScreen` in `render/night.ts`): a level's `lights` may give all it has.
+- **No canvas is cached between frames** by this: nothing to invalidate. What is kept is order 36's (stone, `kept` pieces, a level's
+  stamps, made again when the view's size changes) and the ladder's at rung 2 and under (ADR 0072).
 - **Reduced motion** moves every layer as the street (`layerOrigin` with the factor 1), so nothing glides against anything.
 
 ## The ground under him

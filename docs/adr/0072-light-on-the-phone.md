@@ -11,6 +11,10 @@ after: `apps/viking/tools/review/o90/`.
 Amended by [0099](0099-where-it-happens.md) (order 119): the pause card at rest draws nothing until something changes or the next whole
 minute (about 0.017 frames a second, from 1).
 
+Amended by order 122 (`docs/games/orders/122-lighter-frames.md`, #314 item 1; see [0101](0101-lighter-frames.md) for the same order's
+cheaper frames): rung 1 keeps each level's key light (the moon or low sun, the sky's glow, their reflection, the encore's beams); it
+drops only the kit's soft lights (lamp pools, glows, soft panes). "The key light" below.
+
 ## Context
 
 Every frame time this repo had was the Pi's software renderer, or a page drawn fifty times under `?debug&perf`. Nobody knew how the
@@ -78,3 +82,16 @@ card standing over a level included, and a phone that could not keep up had no w
   argument. Wake lock: `awake.want` in `render/light.ts`. The ladder: `quality.rung` held at 4 (`?quality=4`). The guard: the two
   `window.addEventListener` lines in `main.ts`. The preloading: `modulePreload` in `vite.config.ts`. The walk: `walkTo` and `follow`
   back to the kit's in `main.ts`.
+
+## The key light (order 122)
+
+Rung 1 took Gamlebyen's low moon, its warm sky and its reflection by night (51.5 % of the picture at its serpent's end; order 90 and #314 called it Gamle Oslo's, 53 %), because they
+were registered as the kit's soft lights, the same kind as a lamp's pool. A weak phone should lose the small lights and keep the light
+a place is about (`docs/games/COLOUR.md`). A level now registers its key light as `KEY` (`alive/props.ts`): a light of its own colour,
+drawn as a soft light of that colour is (the same pixels at rungs 4, 3 and 2), of the kit's kind rung 1 keeps. Marked so: Gamlebyen's
+dawn sky (its rows of glow, the sun or moon and its halo, the hills' shade and rim), its moon's or sun's reflection and glow on the water
+and the warm wash over the view; Østensjøvannet's sun (its eight bands of glow, its disc, its path on the lake); the encore's beams.
+What rung 1 still drops: lamps' pools, the glow line under a lamp, soft panes and small glows. Rungs 4 to 2 are byte-identical to
+before; rungs 1 and 0 change only where a key light is (`apps/viking/tools/review/o122/after.md` names every frame). A new level's
+moon, sun or sky glow drawn as a light is `KEY`; a new small glow is `"soft"`.
+

@@ -41,9 +41,27 @@ export function drawNight(def: LevelDef, v: View, shown: Body, boards: readonly 
   for (const bd of boards) lights.push({ rect: { x: Math.round(bd.cx - bd.w / 2 - 1) - view.camX, y: bd.y - 1 - view.camY, w: bd.w + 2, h: 13 }, dark: 0.25 });
   for (const l of art.lights?.(v) ?? [])
     lights.push("rect" in l ? { rect: { ...l.rect, x: l.rect.x - view.camX, y: l.rect.y - view.camY }, dark: l.dark } : { x: l.x - view.camX, y: l.y - view.camY, rings: l.rings });
+  // Order 122 (ADR 0101): only the lights that reach the screen are cut through it. One wholly off it cuts every row it crosses at
+  // the screen's edge (a cut already there) and lightens no pixel on it, so leaving it out changes no pixel; Nordmarka gives all of
+  // its 80 to 140 lights every frame, and every row of the dark asked each of them.
+  if (culled.on) for (let i = lights.length - 1; i >= 2; i--) if (!onScreen(lights[i])) lights.splice(i, 1);
   drawDark(lights, night, NIGHT);
   lampOnlyLightsTheStreet(lights.slice(0, 2), lights.slice(2), night, shown, map);
   art.overDark?.(v);
+}
+
+/** Whether `drawNight` leaves out the lights off the screen (order 122): the tests turn it off to compare. */
+export const culled = { on: true };
+
+/** Whether a light (screen pixels) reaches the screen, with two pixels to spare: a ring by its widest, a rectangle by its edges. */
+export function onScreen(l: Light) {
+  const [x0, y0, x1, y1] = "rect" in l ? [l.rect.x, l.rect.y, l.rect.x + l.rect.w, l.rect.y + l.rect.h] : ringBox(l);
+  return x1 > -2 && x0 < view.w + 2 && y1 > -2 && y0 < view.h + 2;
+}
+function ringBox(l: { x: number; y: number; rings: readonly Ring[] }) {
+  let r = 0;
+  for (const [radius] of l.rings) r = Math.max(r, radius);
+  return [l.x - r, l.y - r, l.x + r, l.y + r];
 }
 
 /** The night's colour under the trees (its darkness is the level's `dark`); the palette test measures the outline over it. */

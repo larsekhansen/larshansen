@@ -1486,7 +1486,9 @@ function layout() {
   camera(0, true);
 }
 
-const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0, air = airOf) => kit.pass(onto, draw, scene.skies.sky.phase, haze, haze > 0 ? air(scene.def, scene.skies.sky.phase, !!feelFile) : undefined);
+// `clean`: the canvas is still clear this frame (a far layer, the mid-ground, the street's backdrop), so the light file draws the pass
+// straight onto it, the kit's pass's copy without the copy (order 122, ADR 0101); until that file has come, the kit's, the same pixels.
+const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0, air = airOf, clean = false) => (clean && lit ? lit.pass : kit.pass)(onto, draw, scene.skies.sky.phase, haze, haze > 0 ? air(scene.def, scene.skies.sky.phase, !!feelFile) : undefined);
 
 /**
  * A far layer's pass. The far layers are placed for a view of the usual height, with him about in its
@@ -1501,7 +1503,7 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number,
   // Its own share of the vertical (order 81, ADR 0063): `s` higher than the ground puts it while the view stands above where it rests
   // (lower while below), its foot copied down under it so no gap opens under it or between it and the next (feel's `skirt`).
   const s = view.reduced ? 0 : Math.round((1 - f) * rise);
-  if (!dy && !s) return pass(onto, draw, haze, farAirOf);
+  if (!dy && !s) return pass(onto, draw, haze, farAirOf, true);
   view.camY += dy + s;
   view.camYf += dy + s;
   pass(
@@ -1516,7 +1518,8 @@ function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number,
       if (s) feel?.skirt(g, s, view.camY - dy - s, f, rise, scene.def, scene.play.map);
     },
     haze,
-    farAirOf
+    farAirOf,
+    true
   );
   view.camY -= dy + s;
   view.camYf -= dy + s;
@@ -1647,7 +1650,7 @@ function render(alpha: number) {
   }
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
-  pass(street, () => (art.back(v), feel?.invasion(scene.def, v)), backHazeOf(scene.def));
+  pass(street, () => (art.back(v), feel?.invasion(scene.def, v)), backHazeOf(scene.def), airOf, true);
   pass(street, () => {
     TEXTURED.boards ? TEXTURED.boards(scene.boards) : drawBoards(scene.boards);
     drawWater(p.map, p.t);

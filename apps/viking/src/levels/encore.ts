@@ -9,7 +9,7 @@ import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { keptStrips, seen } from "@larshansen/pixelkit/kept";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { mirrorBall } from "../alive/invasion";
-import { STEEL, lamp, pool, prop, railing, dot, box as pbox, tone, type Stuff } from "../alive/props";
+import { STEEL, lamp, pool, prop, railing, dot, box as pbox, tone, type Stuff, KEY } from "../alive/props";
 import { ENCORE as WORDS, ENCORE_FACES } from "../game/story";
 import { LOKI_STEPS, lokiBoss, type Loki, type LokiDef } from "../game/loki";
 import { encoreMusic, shoutFrom } from "../game/tune";
@@ -449,17 +449,17 @@ function lights(v: View) {
 /** A slice of a beam as a light, but where a speaker stack stands in front of it. */
 function beamLight(x: number, y: number, w: number, h: number, colour: string) {
   const top = TOPS * TILE + 4;
-  if (y + h <= top) return void light(x, y, w, h, "soft", colour);
+  if (y + h <= top) return void light(x, y, w, h, KEY, colour);
   // Below the stacks' tops: the slice in the gaps between them.
-  if (y < top) light(x, y, w, top - y, "soft", colour);
+  if (y < top) light(x, y, w, top - y, KEY, colour);
   let from = x;
   for (const c of STACKS) {
     const [s0, s1] = [c * TILE, c * TILE + 2 * TILE];
     if (s1 <= from || s0 >= x + w) continue;
-    if (s0 > from) light(from, Math.max(y, top), s0 - from, y + h - Math.max(y, top), "soft", colour);
+    if (s0 > from) light(from, Math.max(y, top), s0 - from, y + h - Math.max(y, top), KEY, colour);
     from = Math.max(from, s1);
   }
-  if (x + w > from) light(from, Math.max(y, top), x + w - from, y + h - Math.max(y, top), "soft", colour);
+  if (x + w > from) light(from, Math.max(y, top), x + w - from, y + h - Math.max(y, top), KEY, colour);
 }
 
 /** The neon round the stage's mouth (the glamour's: off once he is plain, dark glass then). */

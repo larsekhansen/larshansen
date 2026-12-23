@@ -8,6 +8,14 @@ import { custom, drawProp, hash, type Piece } from "./ground";
 import { saunaNeon } from "./invasion";
 import { langkaiaFar } from "./langkaiafar";
 
+/**
+ * A level's key light (order 122, #314 item 1, ADR 0072 amended): its moon or low sun, the glow of its sky, their reflection, the stage's
+ * beams; the light a place is about (`docs/games/COLOUR.md`). Registered as a light of its own colour, it is drawn as a soft light of
+ * that colour is (the kit draws any light with a colour of its own in that colour), but the quality ladder's rung 1 keeps it: rung 1
+ * drops the kit's soft lights (the small lamp pools, glows and soft panes) and never this, the kit's kind it keeps.
+ */
+export const KEY = "window" as const;
+
 // The last flat things (order 28, ADR 0051): the props at arm's length that orders 23 to 27 left in rectangles, drawn as
 // order 26 drew the ground: each a per-pixel piece in three to five tones of one material, a lit side, a shadowed foot and
 // the material's grain, painted once and copied. Every prop is of its place: a lamp post in Gamlebyen is the old town's

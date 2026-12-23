@@ -20,7 +20,8 @@
 //   frame that draws the step that took it, by the kind of input, half under and 95 % under, on the card. Not the screen's own scan-out
 //   after that frame, nor the time a touch screen takes before it gives the event.
 
-import { layerOrigin, soft, view } from "@larshansen/pixelkit/paint";
+import { TINT, drawLights, layerOrigin, lights, soft, target, view } from "@larshansen/pixelkit/paint";
+import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import { quality } from "../view";
 import { RUNGS, TOP, createLadder } from "../game/ladder";
@@ -441,8 +442,38 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
       rested = restMs > 0;
       return restMs;
     },
-    rungs: RUNGS
+    rungs: RUNGS,
+    pass
   };
+}
+
+/**
+ * A pass drawn straight onto a depth's canvas that is still clear this frame (order 122, ADR 0101). The kit's `pass` draws into its
+ * scratch canvas, cleared, and copies that onto the depth; onto a clear canvas the copy is the scratch's own pixels (source-over onto
+ * nothing), so here the same steps (the drawing, the haze, the night's tint, the lights) are done on the depth itself: a clear and a
+ * copy of the whole view fewer a pass, the same pixels. Its haze is always the level's own air (`air`). The target is left on the depth.
+ */
+function pass(onto: CanvasRenderingContext2D, draw: () => void, phase: Phase, haze = 0, air?: string) {
+  onto.globalCompositeOperation = "source-over";
+  target(onto);
+  lights.length = 0;
+  draw();
+  const tint = TINT[phase];
+  if (haze > 0) {
+    onto.globalCompositeOperation = "source-atop";
+    onto.globalAlpha = haze;
+    onto.fillStyle = air!;
+    onto.fillRect(0, 0, view.w, view.h);
+    onto.globalAlpha = 1;
+  }
+  if (tint) {
+    onto.globalCompositeOperation = "source-atop";
+    onto.fillStyle = tint;
+    onto.fillRect(0, 0, view.w, view.h);
+    onto.globalCompositeOperation = "source-over";
+    drawLights();
+  }
+  onto.globalCompositeOperation = "source-over";
 }
 
 export type Light = ReturnType<typeof light>;
