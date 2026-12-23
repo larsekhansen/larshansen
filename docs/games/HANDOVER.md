@@ -3368,6 +3368,7 @@ Order 121 (`orders/121-loose-ends-and-a-lost-life.md`; ADR 0100 amended; #427 it
 - **Open**: what `before.md` names open and not picked; the lead closes and comments on the issues from `after.md` §7. Most falls come at the
   screen's dark rather than on the beat (40 % on it with the beat's own dark, 20 % with a press: `after.md` §2, `bin/fallsweep.ts` in
   the order's scratch): whether a fall off the grid sounds wrong is for Lars's ear (§6 names the next eighth as the change if it does).
+- **Issues**: closed #143, #148, #237, #238, #285; commented on every issue with an item settled; #430 (the next sweep's list, `tools/review/` outside tsc, `shots.ts --dpr` with `--size`, the fall off the grid), #431 for Lars (listen and feel).
 
 ## Known weak spots, as of order 16
 
