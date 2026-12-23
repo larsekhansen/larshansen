@@ -17,7 +17,10 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing. Order 122 is chosen from the open backlog (order 121's triage, `apps/viking/tools/review/o121/before.md`) and the aspect map's ranking (`../aspects/README.md`).
+Order 122, lighter frames (T1; `orders/122-lighter-frames.md`, branch `light`): the heaviest places drawn with less work and every
+picture the same (Nordmarka's night cuts only the lights on the screen, a clear canvas drawn straight onto, fewer fills at Nordmarka's
+ridges and Østensjøvannet's sun; ADR 0101), and the ladder's rung 1 keeps each level's key light (#314 item 1, ADR 0072 amended).
+Built, measures in `apps/viking/tools/review/o122/after.md`, waiting for the lead's review.
 
 ## Next
 
