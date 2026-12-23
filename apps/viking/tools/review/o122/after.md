@@ -72,7 +72,7 @@ made again.
 
 | Cut | What it does | Saved (the lap build, one pass) | Proof it is the same |
 |---|---|---|---|
-| 1 Nordmarka's night, the lights on the screen (`render/night.ts` `onScreen`, `culled`) | `drawNight` leaves out every light wholly off the screen (two pixels to spare) before `drawDark` and the lamp's pass ask each of them in every row | the night 51.8 to 20.3 ms at the middle upright, 26 to 11 at its heavy places, 41 to 18 on its side | `render/night.test.ts` (new): every pixel's fills compared, all lights against the lights on the screen, 3 screens, along the whole trail, three heights, both ways: 0 differ; the pictures (§4) |
+| 1 Nordmarka's night, the lights on the screen (`render/night.ts` `onScreen`, `culled`) | `drawNight` leaves out every light wholly off the screen (two pixels to spare) before `drawDark` and the lamp's pass ask each of them in every row | the night 51.8 to 20.3 ms at the middle upright, 26 to 11 at its heavy places, 41 to 18 on its side | `render/night.test.ts` (new): every pixel's fills compared, all lights against the lights on the screen, 2 screens (upright and on its side), every 211 px along the whole trail, two heights, both ways: 144 places, 0 differ (the chain ran it at 3 screens, three heights and every 173 px: 396, 0 differ; trimmed after, 19.4 to 10.1 s for its file); the pictures (§4) |
 | 2 A clear canvas drawn straight onto (`pass` in `render/light.ts`; `clean` in `main.ts`) | the far layers, the mid-ground and the street's backdrop drawn, hazed, tinted and lit on their own canvas, not on the kit's scratch and copied | the copy 1.2 to 1.6 ms a frame to 0.2 to 0.4, and a clear of the view a pass | source-over onto a clear canvas is the source; the pictures (§4) |
 | 3 Nordmarka's ridges in fewer fills (`farRidges`) | the dawn's five bands one rectangle each (a column each before); the ridge's columns, then the spruce tops, a colour set once each; `mix` once | far 0.12 at its dawn 6.1 to 0.8 ms upright, 10.7 to 1.5 on its side | the same rectangles (a band's columns side by side; each column's two fills in the same order, no column touching another); the pictures |
 | 4 Østensjøvannet's sun in fewer lights (`farShore`) | a band's columns of one colour and height as one light, the disc's pieces of one colour as one | about 2 ms at its three heavy places | the bands never meet, nor a band's columns; each pixel gets the same one fill; the pictures |
@@ -82,7 +82,7 @@ once, the bank once, the smoke as one piece) and §8.
 
 ## 4. The measures
 
-Pending: the chain (`bin/measures122.sh`) started at 02:55 on the final code (`572b69f`); each measure is written here as it finishes.
+The chain (`bin/measures122.sh`) ran from 02:55 to 06:41 on the final code (`572b69f`; what came after it is the docs and the new test trimmed, `6d192bc`). Every measure finished.
 
 - **tsc**: clean inside each app and package, `-p tools` in `apps/viking`, and review.sh's root check (`tsc --noEmit -p <each>` from
   the root: exit 0, five of five). (The chain's bare `tsc` at the root prints its help, 141 lines, as at order 121: there is no root
@@ -133,6 +133,9 @@ Pending: the chain (`bin/measures122.sh`) started at 02:55 on the final code (`5
 - **The run files and the maze** (`work/runfiles.txt`, `work/maze-runs.diff`): the 51 run files (the classic body, the snappy body on
   the classic routes and on its own) byte-identical to order 120's references; the maze's runs the same but for the line naming where
   the ghosts were written; the ghosts byte-identical (`07b7a1800948` both).
+- **The links** (`work/links.log`): 325 of 325 addresses came up as named, 2,727 s. No binary file in the change.
+- **Suite time**: the branch's suite was 24.6 s slower than origin/main's in the chain (375.1 against 350.5 s), most of it the new
+  night test (its file 19.4 s alone, then); trimmed after the chain to 10.1 s for its file, about 5 s more than origin/main's suite.
 - **The contact sheet** of the ten heaviest places upright, after: `~/.cache/claude-scratch-larshansen/o122/shots-heaviest-upright.png`
   (looked at: each place as before, Nordmarka's dark, its dawn, Østensjøvannet's sun).
 
@@ -183,3 +186,9 @@ upright and on its side), `pics/r-main`, `pics/r-final` (the rungs). The tables:
   the side's noise (most 15.3 %).
 - Not every test ran after every commit: the viking suite ran once on the first two code commits and item 4 together (1,171 pass, 0
   fail, 369.5 s), and again in the chain.
+
+## 9. Branch and commits
+
+Branch `light` from origin/main `4734511`, not pushed: the order (`5e603f9`), item 0 (`9124f98`), the cuts (`f2dad57`), item 4
+(`9d5895b`), ADR 0101 and the docs (`572b69f`, `adc9098`), then `after.md` with each measure, the numbers in the docs from the chain,
+the name of Gamlebyen, and the night test trimmed (`6d192bc`). Nothing of this order's is still running.
