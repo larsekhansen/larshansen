@@ -40,3 +40,32 @@ pixels; a far layer may go between them, moved by its canvas) stood and stands: 
 light laid on them goes with them. What the light adds that moves by itself goes in whole art pixels: the shafts' sway (3 px over 26 s), the
 net (8 pictures, each about a fifth of a second), the roads (10 pictures, the same), the dust (single pixels). Nothing of it is placed between pixels, so nothing
 shimmers.
+
+## Frame time and draws
+
+origin/main's build (`b130731`) at the 85 places, two passes, each alternated with a pass of the finished branch (its numbers are in `after.md`, section 5).
+Milliseconds a frame on the Pi in headless Firefox, the mean of 50 frames after one load; copies are `drawImage` calls. Means of a level's five places.
+The two passes of the same build differ by 0.6 ms a place upright and 1.1 ms on its side: that is the noise.
+
+| Level | Upright, ms | copies | On its side, ms | copies |
+|---|---|---|---|---|
+| Langkaia | 32.0 | 388 | 27.9 | 287 |
+| Akershus | 20.9 | 355 | 19.4 | 358 |
+| Rådhuset | 19.4 | 401 | 16.4 | 356 |
+| Slottet | 26.2 | 590 | 24.6 | 552 |
+| Holmenkollen | 22.8 | 376 | 21.6 | 296 |
+| Akerselva | 27.6 | 316 | 26.9 | 234 |
+| Ekeberg | 30.8 | 487 | 31.9 | 483 |
+| Bygdøy | 19.2 | 381 | 18.1 | 309 |
+| Vigelandsparken | 18.1 | 338 | 17.3 | 319 |
+| Korketrekkeren | 22.1 | 423 | 21.0 | 403 |
+| Bjørvika | 29.8 | 439 | 27.5 | 349 |
+| Nordmarka, not in the order | 34.5 | 419 | 32.3 | 426 |
+| Stortinget, not in the order | 16.5 | 460 | 15.2 | 250 |
+| Gamle Oslo, not in the order | 32.2 | 372 | 28.0 | 288 |
+| Østensjøvannet, not in the order | 31.4 | 406 | 30.3 | 322 |
+| Gamlebyen, not in the order | 25.2 | 255 | 24.2 | 250 |
+| The encore, not in the order | 18.4 | 167 | 15.9 | 143 |
+| All 85 | 25.1 | 387 | 23.4 | 331 |
+
+The ten heaviest upright are Langkaia's opening (40.4) and nine places in Nordmarka, Gamle Oslo and Østensjøvannet, which the order leaves alone.

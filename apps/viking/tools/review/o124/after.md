@@ -77,12 +77,12 @@ All in art pixels, made for the place shown and dropped at the next; made again 
 | Langkaia, night | 0.41 MP | road 96x39 x10 and 96x45 x10 and 96x128 x10, ripples 192x79 x2, foyer 224x112, marble night 112x176, quay by night 96x74 | 0.41 MP |
 | Akershus, day | 2.34 MP | road 184x448 x10 and 112x42 x10 and 184x384 x10, flat shade 235x256, the keep 224x240, foot walls 160x280, glow sun 209x209 | 0.12 MP |
 | Rådhuset, day | 0.15 MP | road 124x44 x10, foot quay 160x280, curtain 190x176, net 78x12 x7, ripples 192x26 | 0.20 MP |
-| Slottet, day | 0.34 MP | fields street 520x288, foot street 160x280, wash street 235x150, road 248x13 x10, glow sun 169x169 | 0.39 MP |
+| Slottet, day | 0.37 MP | fields street 520x288, foot street 160x280, university 272x104, wash street 235x150, road 248x13 x10, glow sun 169x169 | 0.39 MP |
 | Holmenkollen, day | 0.23 MP | trees snow 480x132, flat shade 235x256, wash frost 235x170, glow sun 157x157, halo frost 153x153 | 0.61 MP |
 | Akerselva, day | 0.34 MP | shafts river 440x176, flat shade 235x256, wash river 235x200, foot banks 160x280, glow sun 193x193 | 0.20 MP |
 | Ekeberg, evening | 0.23 MP | bank ekeberg 192x320, foot hill 160x280, glow heat 265x165, wash dusk 235x130, quarry 256x96 | 0.14 MP |
 | Bygdøy, day | 0.90 MP | road 302x128 x10 and 328x13 x10 and 302x39 x10, flat shade 235x256, foot shore 160x280, glow sun 169x169, ship hall 96x288 | 0.89 MP |
-| Vigelandsparken, day | 0.41 MP | road 112x128 x10 and 96x42 x10, shafts park 420x190, foot park 160x280, wash park 235x190, glow sun 185x185 | 0.13 MP |
+| Vigelandsparken, day | 0.37 MP | road 112x128 x10 and 96x42 x10, shafts park 420x84, foot park 160x280, wash park 235x190, glow sun 185x185 | 0.13 MP |
 | Korketrekkeren, evening | 0.29 MP | trees snow 480x200, flat shade 235x256, shafts run 400x128, glow sun 193x193, wash run 235x150 | 0.15 MP |
 | Bjørvika, evening | 0.46 MP | road 130x128 x10 and 124x43 x10, flat shade 235x256, glow sun 225x225, foot site 160x280, wash site 235x140 | 0.11 MP |
 
@@ -94,7 +94,62 @@ Worst case together: about 2.7 MP. An art pixel is one canvas pixel here: the ph
 
 ## 5. Measures
 
-MEASURES
+**Frame time and draws.** Milliseconds a frame on the Pi in headless Firefox (software canvas), 85 places, two passes of origin/main's build and two of
+the branch's (`f85591f`, before the last two fixes), alternated in the same hour. The six levels that are not in the order run the same code in both, so what
+they show is drift.
+
+| | Limit | Upright | On its side |
+|---|---|---|---|
+| Mean of the 85 | +1.0 | **+0.8** (25.1 to 25.9) | +1.8 (23.4 to 25.2); the untouched places +0.7, so about +1.0 |
+| The ten heaviest | +1.5 | **-0.2** | +2.3 |
+| Most at one place | +3 | +4.6 at one, see below; the next under 3 | 18 places over 3 as read |
+| Copies a frame, mean | | 387 to 400 | 331 to 347 |
+| Draws, most growth at a level | | +6.6 % (Korketrekkeren) | +5.9 % |
+
+The +4.6 (`radhuset-heavy3-45`) was the measure's own: 50 frames after one load, and there the browser cleared up after the pages before. Each place
+loaded twice in a row, the list in reverse, the lower counting: **upright no place over +2 ms**, that one +0.5, the places with light +0.4 and the untouched -1.0
+(so the light itself about +1.4 where it falls). On its side the mean came to +0.1, but that is flattered:
+`main` read far too high at a few places (Akershus -7, which no light can explain). The levels say more: Ekeberg and Akerselva +2.7, Vigelandsparken
++2.6, Korketrekkeren +2.3, the rest +1.3 or less; three single places over 3 (Ekeberg +3.6 and +3.3, Akerselva +3.2).
+
+**The three places changed last, timed again** (`main`, the branch before the two fixes and after them, three rounds, the builds' order and ports turned each round,
+untouched places among them; the median, main to final):
+
+| | Upright | On its side, less what the untouched places drifted |
+|---|---|---|
+| Akerselva | +2.4 to +2.7 | +1.5 to **+3.5** (two of five over 3: 3.1 and 3.5) |
+| Vigelandsparken | +2.0 to +2.6 | -0.3 to +2.9 |
+| Slottet | +0.1 to +2.0 | +0.6 to +1.9 |
+
+The fixes themselves: upright 0.6 ms less at Akerselva and 0.9 less at Slottet, nothing at Vigelandsparken; on its side +0.5, -0.3 and +0.3. Their first form
+cost 1.4 to 1.9 more at Akerselva (a sheet of light over the whole view, mostly on nothing) and was put right before it was kept.
+**So upright holds every limit; on its side the average holds, near enough, and a few single places at Akerselva and Ekeberg are up to 0.6 ms over 3.** No one drawer
+stands out there; it is the sum of ten small ones over a view twice as wide as it is high.
+
+
+**Pictures, byte for byte.**
+
+| What | Against | Same |
+|---|---|---|
+| Light off, the 85 places both ways up | origin/main | 170 of 170 |
+| Light on, the levels not in the order | origin/main | 60 of 60 |
+| Light on, all but the three places changed last (85 places and the hand-back's views, both ways up) | the branch before those fixes | 236 of 236: they touched a shared drawer (`stand`) and nothing else moved |
+| Light off, order 78's day walk | origin/main | WALK |
+| The front page | origin/main | FRONT |
+
+**The build.** `tsc` clean in every app and package and in viking's tools; the root build passes. First script 53,227 bytes gz against 53,175 (+52, limit +300). Chunks that grew by
+more than 1 kB gz: `feel.js` +13.3 kB (142.0; the engine, `alive/falling.ts`, with every level's drawers on it), and the levels' own files, 1.0 to 1.4 kB each
+(akerselva +1.44, bygdoy +1.44, bjorvika +1.43, akershus +1.41, radhuset +1.36, korketrekkeren +1.21, ekeberg +1.17, vigelandsparken +1.2; holmenkollen and slottet about 1.0).
+No image, sound or font file.
+
+**Tests.** TESTS
+
+**The run files.** RUNS
+
+**Contrast.** `palette.test.ts` holds each place's most light and most shade 10 or more off every role. A check of the real pictures' pixels as well: what comes within 10 of a role
+is backdrop only (at Bjørvika a band of the sky round the sun and windows that were lit before, under 0.5 % of the view; Bygdøy's tree crowns under 0.5 %; Akerselva under 0.2 %).
+
+**Item 5.** `light.test.ts` started at 57, 58.8 and 59.4 seconds past the minute, so that it ran across it: 12 pass each time.
 
 ## 6. Found on the way
 
