@@ -155,7 +155,7 @@ No image, sound or font file.
 
 **The run files.** All 51 (17 levels in classic, in snappy, and in snappy by its own routes) byte-identical to the last order's; the maze's runs and its ghosts too.
 
-**The links.** LINKS
+**The links.** `tools/links.ts` whole in one run: 332 of 332 addresses came up as named.
 
 **Contrast.** `palette.test.ts` holds each place's most light and most shade 10 or more off every role. A check of the real pictures' pixels as well: what comes within 10 of a role
 is backdrop only (at Bjørvika a band of the sky round the sun and windows that were lit before, under 0.5 % of the view; Bygdøy's tree crowns under 0.5 %;
