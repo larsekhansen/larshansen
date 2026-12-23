@@ -135,7 +135,7 @@ The chain (`bin/measures122.sh`) ran from 02:55 to 06:41 on the final code (`572
   the ghosts were written; the ghosts byte-identical (`07b7a1800948` both).
 - **The links** (`work/links.log`): 325 of 325 addresses came up as named, 2,727 s. No binary file in the change.
 - **Suite time**: the branch's suite was 24.6 s slower than origin/main's in the chain (375.1 against 350.5 s), most of it the new
-  night test (its file 19.4 s alone, then); trimmed after the chain to 10.1 s for its file, about 5 s more than origin/main's suite.
+  night test (its file 19.4 s alone, then); trimmed after the chain to 10.1 s for its file (origin/main's 2.8 s): the suite about 7 s longer than origin/main's, by that file.
 - **The contact sheet** of the ten heaviest places upright, after: `~/.cache/claude-scratch-larshansen/o122/shots-heaviest-upright.png`
   (looked at: each place as before, Nordmarka's dark, its dawn, Østensjøvannet's sun).
 
