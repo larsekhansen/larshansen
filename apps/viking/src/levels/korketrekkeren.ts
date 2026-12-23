@@ -1115,7 +1115,7 @@ const FALLS: LevelDef["falls"] = {
     },
     him: { colour: "#ffd9c0", shade: BLUE_SNOW, side: -1, at: (_l, x, y) => Math.max(0.25, byWindow(x, y)) },
     most: {
-      air: [["#ffe8dc", 0.87], ["#ffcdb4", 0.35], ["#ffd6a4", 0.34], ["#3b4590", 0.24]],
+      air: [["#ffe8dc", 0.87], ["#ffcdb4", 0.35], ["#ffd6a4", 0.34], ["#3b4590", 0.28]],
       wall: [["#ffd6a4", 0.36]],
       ground: [["#ffd6a4", 0.74], ["#ffdccb", 0.62], ["#34408c", 0.6], ["#ffcdb4", 0.46]]
     },
@@ -1124,7 +1124,7 @@ const FALLS: LevelDef["falls"] = {
       const g = l.stage.depth(0.8);
       const y = Math.round(l.him) + 6;
       // The valley's cold air under the spruces, so the light stands out between them.
-      for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#3b4590", f < 0.3 ? 0.14 : 0.24), y - 90, y + 60);
+      if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#3b4590", 0.28), y - 90, y + 60);
       lay(g, wash("run", "#ffc3a6", 0.3, 0.28, 150), 0, y - 150, 1, false);
       stand(g, { key: "run", colour: PINK, most: 0.42, lean: -0.85, h: 128, n: 7, span: 400, wide: [3, 13], from: [0.02, 0.32], to: [0.8, 1.05], seed: 41 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), y);
       for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 17, stepsOf(WARM, 4, 0.34), 1, 0.08), w.x + w.w / 2 - 17, w.y + w.h / 2 - 17, 1, false);
@@ -1138,7 +1138,7 @@ const FALLS: LevelDef["falls"] = {
       }
     },
     ground(l, g) {
-      const snow = treeShade("snow", 480, 150, [rgba("#ffdccb", 0.62), rgba(PINK, 0.46), ...[0.16, 0.3, 0.42, 0.52, 0.6].map((a) => rgba(BLUE_SNOW, a))], 0.85, 17, 23);
+      const snow = treeShade("snow", 480, 200, [rgba("#ffdccb", 0.62), rgba(PINK, 0.46), ...[0.16, 0.3, 0.42, 0.52, 0.6].map((a) => rgba(BLUE_SNOW, a))], 0.85, 17, 23);
       along(g, snow, surface, SEG, rgba(BLUE_SNOW, 0.6));
       // The lodge's windows, each laid out on the snow before it with its bar; the lodge's own shade between them.
       if (seen(FROGNER_X0 - 40, FROGNER_X1 + 60))
@@ -1151,9 +1151,11 @@ const FALLS: LevelDef["falls"] = {
       for (const c of TRAIL) {
         const x0 = c * TILE + 4 + LENS.dx + 1 - 32;
         if (!seen(x0, x0 + 64)) continue;
-        for (let k = 0; k < 64; k += SEG) {
-          const y = trackY(x0 + k);
-          if (y !== null) g.drawImage(pool, k, 0, SEG, 26, x0 + k - view.camX, y - view.camY, SEG, 26);
+        // Two of the run's slices at a time, from the lower of the two: a pool's edge is too soft to show it.
+        for (let k = 0; k < 64; k += 2 * SEG) {
+          const y = Math.max(trackY(x0 + k) ?? 0, trackY(x0 + k + SEG) ?? 0);
+          if (y === 0) continue;
+          g.drawImage(pool, k, 0, 2 * SEG, 26, x0 + k - view.camX, y - view.camY, 2 * SEG, 26);
         }
       }
       glints(g, l, surface, "#fff4ea");

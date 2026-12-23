@@ -9,12 +9,11 @@ import { STEEL, box as pbox, dot, lamp, prop, railing, sculpt, silhouette, tone,
 import { pen, sash } from "../alive/building";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { keepBoxes, type EnemyDef } from "../game/enemies";
-import { FAR_VIEW_H, climbed, drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
+import { climbed, drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
-import { cast, cover, foot, glow, lay, over, rgba, ripples, rnd, road, sheet, stepsOf, thrown, tops, wave } from "../alive/falling";
-import { RISE } from "../alive/midground";
+import { cast, cover, farAt, foot, glow, lay, over, rgba, ripples, rnd, road, sheet, stepsOf, thrown, tops, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
@@ -1181,12 +1180,7 @@ const FALLS: LevelDef["falls"] = {
       ground: [["#1c2438", 0.42]]
     },
     air(l) {
-      // The shore stands higher the higher he has climbed: as `up` has it where the layer was drawn (`farPass` in main.ts).
-      const down = l.tall && view.h > FAR_VIEW_H ? Math.max(0, Math.round(l.v.him.y - view.camYf - FAR_VIEW_H / 2)) : 0;
-      const was = view.camY;
-      view.camY += down + (view.reduced ? 0 : Math.round(0.8 * RISE.now));
-      const shore = WATER - 20 - up() - view.camY + down;
-      view.camY = was;
+      const shore = farAt(l, 0.2, () => WATER - 20 - up());
       const x = Math.round(view.w * 0.68 + (l.lively ? Math.sin(l.t * 0.0011) * 7 : 0));
       const far = l.stage.depth(0.2);
       // The near shore and its water go down under the cloud, so the far light is the lightest thing out there.
@@ -1211,14 +1205,17 @@ const FALLS: LevelDef["falls"] = {
       });
       lay(l.stage.depth(0.12), curtain, x - 118, shore + 4 - h, 1, false);
       // The cloud's torn edge round the break, lit from behind.
-      const torn = sheet("break", 120, 26, stepsOf("#fbf8f0", 4, 0.5), (cx, y) => {
-        const d = Math.hypot((cx - 60) / 58, (y - 13) / 11) + (wave(cx / 7, 5) - 0.5) * 0.7 + (wave(y / 2.5 + cx / 40, 6) - 0.5) * 0.5;
-        return d >= 1 ? 0 : Math.min(4, Math.ceil((1 - d) * 5));
+      const torn = sheet("break", 120, 26, stepsOf("#fbf8f0", 4, 0.42), (cx, y) => {
+        // Streaks, as the deck's own bellies are: each row its own length and its own middle.
+        const v = 1 - Math.abs(y - 13) / 13;
+        const half = 56 * Math.sqrt(v) * (0.35 + 0.75 * wave((y >> 1) * 1.7, 5));
+        const d = Math.abs(cx - 60 - (wave((y >> 1) * 2.3, 9) - 0.5) * 34) / Math.max(1, half);
+        return d >= 1 || y % 5 === 4 ? 0 : Math.min(4, 1 + Math.floor((1 - d) * v * 4.4));
       });
       lay(l.stage.depth(0.12), torn, x - 60 - Math.round(h * 0.24), shore + 4 - h - 4, 1, false);
     },
     wall(l, g) {
-      cast(l, g, { ...HELD, from: [l.stage.depth(0.6).canvas, l.stage.depth(0.8).canvas, g.canvas] });
+      cast(l, g, { ...HELD, from: [l.stage.depth(0.8).canvas, g.canvas] });
       ripples(l, g, [rgba(RAINLIGHT, 0.1), rgba(RAINLIGHT, 0.2)], 12);
     },
     ground(l, g) {

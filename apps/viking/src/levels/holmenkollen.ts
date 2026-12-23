@@ -990,7 +990,7 @@ const FALLS: LevelDef["falls"] = {
   day: {
     edges: {
       sky: { side: -1, top: true, lit: rgba("#fffdf6", 0.7), soft: [rgba("#fff2d8", 0.32), 5], shade: [[rgba("#7f8fb8", 0.18), 9], [rgba("#7f8fb8", 0.18), 4]] },
-      far: { side: -1, top: true, lit: rgba("#fff6e4", 0.7), soft: [rgba("#ffeccb", 0.24), 2], shade: [[rgba("#2f3f70", 0.24), 7], [rgba("#2a3868", 0.22), 3]] },
+      far: { side: -1, top: true, lit: rgba("#fff6e4", 0.7), soft: [rgba("#ffeccb", 0.24), 2], shade: [[rgba("#24305a", 0.24), 7], [rgba("#222c52", 0.22), 3]] },
       mid: { side: -1, top: true, lit: rgba("#fff6e4", 0.75), soft: [rgba("#ffeccb", 0.26), 2], shade: [[rgba("#2a3868", 0.28), 7], [rgba("#24305a", 0.24), 3]] },
       between: { side: -1, top: true, lit: rgba("#fff6e4", 0.85), soft: [rgba("#ffeccb", 0.28), 2], shade: [[rgba("#24305a", 0.3), 6], [rgba("#202a54", 0.24), 3]] },
       back: { side: -1, top: true, lit: rgba("#fff6e4", 0.7), soft: [rgba("#ffeccb", 0.2), 2], shade: [[rgba("#24305a", 0.22), 5], [rgba("#202a54", 0.22), 2]] }

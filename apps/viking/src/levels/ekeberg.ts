@@ -2,7 +2,7 @@ import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { carrierShown, pathPeriod, pathSteps, stopAt, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { byLegs } from "@larshansen/pixelkit/legs";
-import { R, ctx, layerX, light, mix, view, layerOrigin } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { FACADE, GLASS, INK, LAMP, METAL, PAINT, PALETTE, PLANTS, ROOF, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
 import { pulseAge, pulsePhase } from "@larshansen/pixelkit/timed";
@@ -13,7 +13,7 @@ import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
 import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame } from "../alive/frames";
-import { across, byWindow, cast, cover, falling, farRow, foot, glow, lamps, lay, onlyWater, pane, paneLeft, pools, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, windows } from "../alive/falling";
+import { bank, byWindow, cast, cover, falling, foot, glow, lamps, lay, onlyWater, pane, paneLeft, pools, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { LevelDef, View } from "./types";
@@ -1179,13 +1179,7 @@ const FALLS: LevelDef["falls"] = {
       const y = Math.round(l.him);
       if (!l.keep?.has(0.12)) lay(l.stage.depth(0.12), glow("heat", 132, stepsOf("#ffd9a6", 5, 0.22, 0.05), 0.62, 0.04), view.w * 0.66 - 132, y - (l.tall ? 172 : 122), 1, false);
       // Under the terrace over the town the hillside goes down into violet, the last light on its upper edge.
-      if (view.camX + view.w > 218 * TILE) {
-        const slope = sheet("slope", 192, 320, [rgba("#ffb48c", 0.3), ...stepsOf(VIOLET, 6, 0.84, 0.3)], (x, r) => {
-          const e = r + (wave(x / 24, 3) - 0.5) * 22 + (wave(x / 7, 5) - 0.5) * 5;
-          return e < 9 ? 1 : e < 20 ? 2 : Math.min(7, 2 + Math.floor((e - 20) / 26));
-        });
-        for (const f of [0.6, 0.8]) across(l.stage.depth(f), slope, -layerOrigin(f), farRow(8 * TILE, f) + 20, 1, true);
-      }
+      bank(l, "ekeberg", rgba("#ffb48c", 0.3), VIOLET, 0.84, 8 * TILE);
       const g = l.stage.depth(0.8);
       lay(g, wash("dusk", "#ffb48c", 0.32, 0.72, 130), 0, y - 118, 1, false);
       for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 20, stepsOf(LAMPLIGHT, 4, 0.36), 1, 0.08), w.x + w.w / 2 - 20, w.y + w.h / 2 - 20, 1, false);

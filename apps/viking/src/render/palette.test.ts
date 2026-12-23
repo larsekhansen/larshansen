@@ -6,7 +6,8 @@ import type { Phase } from "@larshansen/pixelkit/oslo";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { BUILT, loadLevel } from "../levels/index";
-import type { LevelDef, View } from "../levels/types";
+import type { Laid, LevelDef, View } from "../levels/types";
+import type { Edges } from "../alive/falling";
 import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
 import { airOf, hazeOf } from "./haze";
 import { LEANS } from "../alive/glamour";
@@ -497,12 +498,17 @@ describe("light and shade that fall are never a role's colour", () => {
         if (!fall) continue;
         lit.push(`${st.id} ${phase}`);
         const seen = (c: string, own: number): Rgb => (phase === "day" ? rgb(c) : mixRgb(tinted(rgb(c), phase), rgb(c), own));
-        for (const part of ["air", "wall", "ground"] as const)
-          for (const field of shares(on[part], FIELD_SHARE).keys()) {
+        // What a piece of a layer takes on its lit side and in its shade, where it is a band and not an edge of one pixel (`Fall.edges`).
+        const hex = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+        const bands = (e?: Edges) => [...(e?.soft ? [e.soft[0]] : []), ...(e?.shade ?? []).map(([c]) => c)].map((c): Laid => [hex(parseColour(c)!.rgb), parseColour(c)!.a]);
+        const most: [string, Map<string, number>[], readonly Laid[]][] = (["air", "wall", "ground"] as const).map((part) => [part, on[part], fall.most[part] ?? []]);
+        most.push(["far's sides", [p.far, p.mid, p.near], bands(fall.edges?.far)], ["the mid-ground's sides", [p.midground], bands(fall.edges?.mid)], ["the street's sides", [p.lane], bands(fall.edges?.back)]);
+        for (const [part, layers, lays] of most)
+          for (const field of shares(layers, FIELD_SHARE).keys()) {
             // What is a role's own colour (a paint, a flag) keeps it: it is drawn over the light, or is no ground.
             if (groups.some(([cs]) => cs.some((c) => deltaE(rgb(field), rgb(c)) < 3))) continue;
             const plain = tinted(rgb(field), phase);
-            for (const [colour, most, where] of fall.most[part] ?? [])
+            for (const [colour, most, where] of lays)
               for (const a of where?.not?.includes(field) || (where?.on && !where.on.includes(field)) ? [] : [most / 2, most]) {
                 const under = mixRgb(plain, rgb(colour), a);
                 for (const [cs, own] of groups) {

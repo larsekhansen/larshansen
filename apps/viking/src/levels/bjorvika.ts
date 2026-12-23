@@ -2,7 +2,7 @@ import { box, column, layerWorldX } from "@larshansen/pixelkit/backdrop";
 import type { CarrierDef, Lift, Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
-import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, PAINT, STAND, WHITE } from "@larshansen/pixelkit/palette";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import * as S from "@larshansen/pixelkit/swatches/site";
@@ -18,7 +18,7 @@ import { tbaneDoor } from "../render/furniture";
 import { FOE_INK, SHADES, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
 import { frame, paint, type Piece } from "../alive/frames";
 import { plane } from "../alive/depth";
-import { cast, cover, foot, glow, lamps, lay, onlyWater, pools, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave, type Lit } from "../alive/falling";
+import { across, cast, cover, farAt, foot, glow, lamps, lay, onlyWater, pools, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave, type Lit } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 
@@ -793,14 +793,17 @@ const FALLS: LevelDef["falls"] = {
     // Down in an open shaft the sun is over him.
     him: { colour: "#ffd0a0", shade: NIGHTFALL, side: 1, at: (_l, x, y) => (y > (F2 + 3) * TILE && SHAFTS.some((c) => x > c * TILE && x < (c + 5) * TILE) ? -0.7 : 0.55) },
     most: {
-      air: [["#ffe2bc", 0.78], ["#ffcf9c", 0.5], ["#ffb98a", 0.34]],
+      air: [["#ffe2bc", 0.78], ["#ffcf9c", 0.5], ["#ffb98a", 0.34], ["#241c4e", 0.62]],
       wall: [["#241c4e", 0.44], ["#ffcf9c", 0.42]],
       ground: [["#ffe9c8", 0.92], ["#ffcf9c", 0.72], ["#241c4e", 0.56], ["#ffb488", 0.52], ["#ff9c78", 0.36]]
     },
     air(l) {
       const at = sun(l, { x: 0.7, up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });
       if (!l.keep?.has(0.12)) {
-        const y = fy(96);
+        const y = farAt(l, 0.12, () => fy(96));
+        // The towers stand on their heads in the still water, and the farther down the more of them is the evening's.
+        const deep = sheet("deep", 96, 340, stepsOf(NIGHTFALL, 6, 0.62), (x, r) => Math.min(6, Math.max(0, Math.floor((r + (wave(x / 5 + (r >> 1) * 3.1, 4) - 0.5) * 26) / 44))));
+        if (y + 30 < view.h) across(l.stage.depth(0.12), deep, -layerOrigin(0.12), y + 30, 1, true);
         if (y < view.h) road(l.stage.depth(0.12), l.t, at.x, y + 2, Math.min(view.h, y + 118), [9, 46], [rgba(LAST, 0.5), rgba("#ffe2bc", 0.78), "#fff2dc"], 4, 2);
       }
       const g = l.stage.depth(0.8);

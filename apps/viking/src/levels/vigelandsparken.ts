@@ -29,7 +29,7 @@ import { rampOf } from "../alive/ramp";
 import { tile as textured, type Grain } from "../alive/ground";
 import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, shafts, stand, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, stand, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { SPARROW, answers, drawAnswers, flock, shed } from "../alive/answers";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
@@ -1219,8 +1219,7 @@ const FALLS: LevelDef["falls"] = {
       // The open gravel behind the trees: the sun lies on it in leaning fields between the crowns' shade.
       across(l.stage.g, fields("park", 384, 46, [rgba("#7f86b8", 0.3), rgba("#6d78b0", 0.52)], 0.62, 7, 0.62, 31), -layerOrigin(0.3), foot - 38);
       lay(g, wash("park", "#ffe9b4", 0.3, 0.78, 190), 0, foot - 190, 1, false);
-      if (l.tall) across(g, shafts({ key: "park, high", colour: SUN, most: 0.2, lean: 0.6, h: 300, n: 5, span: 460, wide: [9, 26], from: [0.02, 0.3], to: [0.7, 1], seed: 5 }), -layerOrigin(0.72), foot - 330);
-      stand(g, { key: "park", colour: SUN, most: 0.62, lean: 0.62, h: 150, n: 8, span: 420, wide: [3, 15], from: [0.04, 0.34], to: [0.86, 1.1], seed: 12 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), foot);
+      stand(g, { key: "park", colour: SUN, most: 0.62, lean: 0.62, h: 190, n: 8, span: 420, wide: [3, 15], from: [0.04, 0.34], to: [0.86, 1.1], seed: 12 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), foot);
       if (l.lively) motes(g, l.t, 26, [255, 246, 206], 0.95, foot - 130, foot - 6, 0.9, (x, y) => wave((x + 0.62 * y + view.camX) / 26, 9), 6);
     },
     wall(l, g) {

@@ -17,9 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Order 124 (light that falls, V3: a sun, a lamp or a window that falls on the place it stands in: shafts, cast shade, lit edges, warm panes
-on snow and marble; Langkaia in every hour first, then ten more day and evening places), building on `rays`
-(`../orders/124-light-that-falls.md`). After it: the night places' light (Nordmarka, Stortinget, Østensjøvannet, Gamle Oslo, Gamlebyen,
+Order 124 (light that falls, V3; `../orders/124-light-that-falls.md`, ADR 0102) is built on `rays` and waits for the lead's review:
+Langkaia in every hour and ten more day and evening places (`apps/viking/tools/review/o124/after.md`). After it: the night places' light (Nordmarka, Stortinget, Østensjøvannet, Gamle Oslo, Gamlebyen,
 the encore), with the same system.
 
 ## Next

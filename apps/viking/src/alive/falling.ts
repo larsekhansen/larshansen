@@ -25,6 +25,7 @@ import { LIP, lipPaint, lipSides } from "../render/tiles";
 import { quality } from "../view";
 import { DRESS } from "./ground";
 import { RISE } from "./midground";
+import { FAR_VIEW_H } from "../render/backdrop";
 
 export const falling = { on: typeof location === "undefined" || !((q) => q.has("debug") && q.has("nolight"))(new URLSearchParams(location.search)) };
 
@@ -127,11 +128,20 @@ export interface Lit {
 /** The screen row of world y `wy` on a far layer at `f` of the camera's speed (its share of the vertical, ADR 0063). */
 export const farRow = (wy: number, f: number) => wy - view.camY - (view.reduced ? 0 : Math.round((1 - f) * RISE.now));
 
-/** Screen x of what stands at world x `wx` where the layer goes at `f` of the camera's speed, on a canvas of the depth `on`. */
-export const farX = (wx: number, f: number, on = f) => {
-  const o = layerOrigin(on);
-  return Math.round(wx * (view.reduced ? 1 : f) - layerOrigin(f) + (o - Math.floor(o)));
-};
+/**
+ * The screen row of what a level itself puts at the world row `at()` on a far layer, where it reckons with how far he has climbed
+ * (`climbed`): asked with the camera as the layer was drawn (`farPass` in main.ts).
+ */
+export function farAt(l: Lit, f: number, at: () => number) {
+  const down = l.tall && view.h > FAR_VIEW_H ? Math.max(0, Math.round(l.him - FAR_VIEW_H / 2)) : 0;
+  const was = { camY: view.camY, camYf: view.camYf };
+  const by = down + (view.reduced ? 0 : Math.round((1 - f) * RISE.now));
+  view.camY += by;
+  view.camYf += by;
+  const y = at() - view.camY + down;
+  Object.assign(view, was);
+  return Math.round(y);
+}
 
 /** A stretch of ground seen from above: world x from `x0` to `x1`, its top at world y `y`, and how far down it is ground. */
 export interface Top {
@@ -191,23 +201,6 @@ function topsNow(map: TileMap, only: string): Top[] {
 }
 
 // --- Tools --------------------------------------------------------------------------------------------------------------------------------
-/**
- * The edge of what a canvas shows, on the side that faces the light, `n` pixels wide, in `colour`: every roof, crown, trunk and statue is
- * lit where the sun reaches it. `dx`, `dy`: which way the light comes from (1, 0: from the right; 1, -1: from the right and above).
- */
-export function edge(g: G, colour: string, a: number, dx: number, dy: number, y0 = 0, y1 = view.h) {
-  y0 = Math.max(0, Math.round(y0));
-  const h = Math.min(view.h, Math.round(y1)) - y0;
-  if (h <= 0) return;
-  const s = scratch(h);
-  s.drawImage(g.canvas, 0, y0, view.w, h, 0, 0, view.w, h);
-  s.globalCompositeOperation = "destination-out";
-  s.drawImage(g.canvas, 0, y0, view.w, h, -dx, -dy, view.w, h);
-  dye(s, colour, 0, h);
-  g.globalAlpha = a;
-  g.drawImage(s.canvas, 0, 0, view.w, h, 0, y0, view.w, h);
-  g.globalAlpha = 1;
-}
 /** What stands on a canvas between two rows turned one flat colour (never "source-in": that goes over the whole canvas each time). */
 function dye(g: G, colour: string, y0: number, y1: number, x0 = 0, x1 = view.w) {
   g.globalCompositeOperation = "source-atop";
@@ -415,7 +408,7 @@ export function foot(g: G, key: string, ground: readonly Top[], colour: string, 
   const h = view.h;
   // What stands up from the place's own ground (a wall, a plinth) goes down in shade to it, and the ground under it as the ground beside it.
   if (floor) ground = ground.flatMap((s) => (s.y < floor && s.y + s.deep > floor ? [{ ...s, deep: floor - s.y }, { ...s, y: floor, deep: s.deep - floor + s.y }] : [s]));
-  const last = steps[steps.length - 1][0] + 6;
+  const last = Math.max(280, steps[steps.length - 1][0] + 6);
   const c = sheet(`foot ${key}`, span, last, steps.map(([, a]) => rgba(colour, a)), (x, y) => {
     let k = 0;
     for (const [d] of steps) if (y >= d + Math.round((wave(x / 9, d) - 0.5) * 5 + (rnd(x >> 1, d) - 0.5) * 2)) k++;
@@ -800,14 +793,34 @@ function watersNow(map: TileMap): Top[] {
 }
 /** Draws only on the open water in view, each stretch `rows` deep. */
 export function onlyWater(g: G, w: readonly Top[], rows: number, draw: (y: number) => void) {
-  for (const y of new Set(w.map((s) => s.y))) {
+  for (const s of w) {
+    // One stretch at a time, and those in view alone: a clip of one rectangle costs nothing, a clip of many is a mask.
+    const x0 = Math.max(0, s.x0 - view.camX);
+    const x1 = Math.min(view.w, s.x1 - view.camX);
+    const y = s.y - view.camY;
+    if (x1 <= x0 || y >= view.h || y + rows <= 0) continue;
     g.save();
     g.beginPath();
-    for (const s of w) if (s.y === y) g.rect(s.x0 - view.camX, y - view.camY, s.x1 - s.x0, rows);
+    g.rect(x0, y, x1 - x0, rows);
     g.clip();
-    draw(y - view.camY);
+    draw(y);
     g.restore();
   }
+}
+
+/**
+ * Where the street's own ground does not hide it, the land under the nearer layers (their bank, `alive/midground.ts`) goes down into shade from
+ * world y `wy`: a lit edge, then steps with a hillside's uneven line. Nothing is drawn where the ground fills the view.
+ */
+export function bank(l: Lit, key: string, lit: string, shade: string, most: number, wy: number) {
+  let open = view.w;
+  for (const s of tops(l.map)) if (s.y - view.camY < view.h - 110) open -= Math.max(0, Math.min(view.w, s.x1 - view.camX) - Math.max(0, s.x0 - view.camX));
+  if (open < view.w * 0.3) return;
+  const slope = sheet(`bank ${key}`, 192, 320, [lit, ...stepsOf(shade, 6, most, 0.3)], (x, r) => {
+    const e = r + (wave(x / 24, 3) - 0.5) * 22 + (wave(x / 7, 5) - 0.5) * 5;
+    return e < 9 ? 1 : e < 20 ? 2 : Math.min(7, 2 + Math.floor((e - 20) / 26));
+  });
+  for (const f of [0.6, 0.8]) across(l.stage.depth(f), slope, -layerOrigin(f), farRow(wy, f) + 20, 1, true);
 }
 
 /**
@@ -826,14 +839,19 @@ export interface Sun {
 }
 export function sun(l: Lit, s: Sun): { x: number; y: number } {
   const g = l.stage.g;
-  const base = l.map.height - 4 * TILE - 34 - view.camY - s.up;
+  const base = Math.max(10, l.map.height - 4 * TILE - 34 - view.camY - s.up);
   const x = Math.round(view.w * s.x);
-  // Never lower than the far ridge's crest behind him, so it goes on standing in the sky as he climbs, without a jump.
-  const crest = l.him - (l.tall ? s.tall : Math.min(s.tall, 60));
-  const lifted = base > crest;
-  const y = Math.round(Math.max(l.tall ? 66 : 18, Math.min(base, crest)));
-  lay(g, glow("sun", s.wide, s.glow, 1, s.r / s.wide), x - s.wide, y - s.wide, 1, false);
-  if (lifted) lay(g, glow(`disc ${s.colour}`, s.r, [s.colour], 1, 1), x - s.r, y - s.r, 1, false);
+  // As he climbs, upright, the sky's own sun goes down behind the far ridge. Then one is drawn above the ridge, coming as the other goes: never
+  // two whole. On its side there is no ridge to hide it, and it sinks behind the hills by itself.
+  const crest = Math.max(66, l.him - s.tall);
+  const k = l.tall ? Math.max(0, Math.min(1, (base - (l.him - 72)) / 20)) : 0;
+  const c = glow("sun", s.wide, s.glow, 1, s.r / s.wide);
+  if (k < 1) lay(g, c, x - s.wide, base - s.wide, 1 - k, false);
+  if (k > 0) {
+    lay(g, c, x - s.wide, crest - s.wide, k, false);
+    lay(g, glow(`disc ${s.colour}`, s.r, [s.colour], 1, 1), x - s.r, crest - s.r, k, false);
+  }
+  const y = Math.round(k < 0.5 ? base : crest);
   return { x, y };
 }
 
@@ -1002,8 +1020,6 @@ export const skyDressed = <T>(draw: () => T, def?: NonNullable<Parameters<typeof
   dress(shown[0], shown[1], "far");
   return made;
 };
-/** The lit copies of the pieces kept now: how many, and their pixels (for the tools). */
-export const dressedNow = () => [...dressed.values()].flatMap((d) => [...d.kept.values()]).reduce((a, c) => [a[0] + 1, a[1] + c.width * c.height], [0, 0]);
 
 /**
  * The air on the light's side: steps of its colour round where it stands, wide and low, thinning away; laid behind the shafts so a whole
