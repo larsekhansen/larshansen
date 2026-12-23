@@ -790,6 +790,8 @@ const FALLS: LevelDef["falls"] = {
       between: { side: 1, top: true, lit: rgba("#ffd9b0", 0.85), soft: [rgba("#ffb68c", 0.28), 2], shade: [[rgba("#261c50", 0.3), 5], [rgba("#201848", 0.24), 2]] },
       back: { side: 1, top: true, lit: rgba("#ffd9b0", 0.85), soft: [rgba("#ffb68c", 0.24), 4], shade: [[rgba("#261c50", 0.26), 10], [rgba("#201848", 0.24), 4]] }
     },
+    // Down in an open shaft the sun is over him.
+    him: { colour: "#ffd0a0", shade: NIGHTFALL, side: 1, at: (_l, x, y) => (y > (F2 + 3) * TILE && SHAFTS.some((c) => x > c * TILE && x < (c + 5) * TILE) ? -0.7 : 0.55) },
     most: { air: [[LAST, 0.6]], wall: [[LAST, 0.5], [NIGHTFALL, 0.5]], ground: [["#ffe9c8", 0.92], [LAMPLIGHT, 0.44], [NIGHTFALL, 0.6]] },
     air(l) {
       const at = sun(l, { x: 0.7, up: 10, tall: 112, r: 13, colour: "#ffd9a8", glow: stepsOf("#ffcf98", 6, 0.66, 0.07), wide: 112 });

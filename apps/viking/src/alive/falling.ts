@@ -302,12 +302,22 @@ export interface Shafts {
  * Shafts of light, painted once: each a bundle of fibres one pixel wide that begin where a gap lets them through, brightest just there,
  * and fray out one after another before the ground; uneven in width, strength and length, and in a few steps, so no edge is a gradient.
  */
-export function shafts(s: Shafts): HTMLCanvasElement {
-  const beams = Array.from({ length: s.n }, (_, i) => {
+const beamsOf = (s: Shafts) =>
+  Array.from({ length: s.n }, (_, i) => {
     const q = (k: number) => rnd(i * 7 + k, s.seed);
     const w = s.wide[0] + (s.wide[1] - s.wide[0]) * q(1) ** 1.6;
     return { c: ((i + 0.15 + 0.7 * q(2)) * s.span) / s.n, w, p: 0.45 + 0.55 * q(3), a: s.from[0] + (s.from[1] - s.from[0]) * q(4), b: s.to[0] + (s.to[1] - s.to[0]) * q(5) };
   });
+let standing: { beams: ReturnType<typeof beamsOf>; s: Shafts; x: number; y: number } | null = null;
+let beamsKept: [string, ReturnType<typeof beamsOf>] = ["", []];
+/** Stands a place's shafts in the air, the sheet's x 0 at screen x `x`, its foot at row `y`: he is lit as he runs through one (`onHim`). */
+export function stand(g: G, s: Shafts, x: number, y: number) {
+  across(g, shafts(s), x, y - s.h);
+  if (beamsKept[0] !== s.key) beamsKept = [s.key, beamsOf(s)];
+  standing = { beams: beamsKept[1], s, x, y };
+}
+export function shafts(s: Shafts): HTMLCanvasElement {
+  const beams = beamsOf(s);
   // Each fibre's strength and length, by where it meets the ground.
   const fib = Array.from({ length: s.span }, (_, u) => {
     const own = 0.72 + 0.28 * wave(u / 2.3, s.seed + 5);
@@ -333,10 +343,12 @@ export function shafts(s: Shafts): HTMLCanvasElement {
 
 /** A shape laid down on the ground by the light: how (`cast`). */
 export interface Cast {
-  /** The shade's colour, how much of it lies at the caster's foot, and how much of that is gone at its far end (in three steps). */
-  colour: string;
+  /** What is laid down: the shade's colour (none: what stands there itself, upside down, as wet stone holds it), how much of it lies at the caster's foot, and how much of that is gone at its far end (in three steps). */
+  colour?: string;
   a: number;
   gone: number;
+  /** The canvases it is taken from, farthest first (the street's backdrop alone if not given). */
+  from?: readonly HTMLCanvasElement[];
   /** How deep the ground lies toward the viewer: rows of shade under the ground's top. */
   deep: number;
   /** How tall a thing's shade is, for each pixel of its height; and how far it leans aside for each row down (negative: to the left). */
@@ -374,9 +386,15 @@ export function cast(l: Lit, g: G, c: Cast) {
     const a = Math.max(0, x0 - aside);
     const b = Math.min(view.w, x1 + aside);
     k.setTransform(1, 0, -c.lean * c.long, -c.long, 0, y);
-    k.drawImage(g.canvas, a, y - up, b - a, up, a, -up, b - a, up);
+    for (const o of c.from ?? [g.canvas]) k.drawImage(o, a, y - up, b - a, up, a, -up, b - a, up);
     k.setTransform(1, 0, 0, 1, 0, 0);
-    dye(k, c.colour, y, y + deep, x0, x1);
+    if (c.colour) dye(k, c.colour, y, y + deep, x0, x1);
+    else {
+      // Broken by what falls in it and by the stones' own unevenness.
+      const cut = ripples192(c.deep);
+      k.globalCompositeOperation = "destination-out";
+      for (let x = -Math.round((((l.t * 0.04 + view.camX) % 192) + 192) % 192); x < x1; x += 192) if (x + 192 > x0) k.drawImage(cut, 0, 0, 192, deep, x, y, 192, deep);
+    }
     // Thinner the farther it falls, in two more steps.
     k.globalCompositeOperation = "destination-out";
     k.fillStyle = `rgba(0, 0, 0, ${c.gone / 2})`;
@@ -734,6 +752,14 @@ export function motes(g: G, t: number, n: number, colour: Rgb, most: number, y0:
   }
 }
 
+/** What ripples take out of a picture in water, `n` rows deep: more the farther down, in uneven dashes. */
+const ripples192 = (n: number) =>
+  sheet(`ripples ${n}`, 192, n, [0.25, 0.5, 1].map((b) => `rgba(0, 0, 0, ${b})`), (x, r) => {
+    const e = r / n + (wave(x / 9 + r * 1.7, 3) - 0.5) * 0.3;
+    if (wave(x / 14 + rnd(r, 5) * 40, r) < 0.2 + 0.34 * (r / n)) return 3;
+    return e > 0.8 ? 3 : e > 0.55 ? 2 : e > 0.3 ? 1 : 0;
+  });
+
 /**
  * What stands over the row `y` on a canvas, turned over into the water under it: `h` rows of it, `long` times as long, thinning out, broken
  * by ripples that pass slowly through it.
@@ -748,11 +774,7 @@ export function mirror(g: G, y: number, h: number, long: number, a: number, t: n
   k.drawImage(from, 0, foot - h, view.w, h, 0, -h, view.w, h);
   k.setTransform(1, 0, 0, 1, 0, 0);
   const n = Math.ceil(h * long);
-  const cut = sheet(`ripples ${n}`, 192, n, [0.25, 0.5, 1].map((b) => `rgba(0, 0, 0, ${b})`), (x, r) => {
-    const e = r / n + (wave(x / 9 + r * 1.7, 3) - 0.5) * 0.3;
-    if (wave(x / 14 + rnd(r, 5) * 40, r) < 0.2 + 0.34 * (r / n)) return 3;
-    return e > 0.8 ? 3 : e > 0.55 ? 2 : e > 0.3 ? 1 : 0;
-  });
+  const cut = ripples192(n);
   k.globalCompositeOperation = "destination-out";
   for (let x = -Math.round((t * 0.05) % 192); x < view.w; x += 192) k.drawImage(cut, x, 0);
   lay(g, k.canvas, 0, y, a, atop, view.w, rows);
@@ -809,7 +831,7 @@ export function sun(l: Lit, s: Sun): { x: number; y: number } {
   // Never lower than the far ridge's crest behind him, so it goes on standing in the sky as he climbs, without a jump.
   const crest = l.him - (l.tall ? s.tall : Math.min(s.tall, 60));
   const lifted = base > crest;
-  const y = Math.round(Math.max(l.tall ? 10 : 18, Math.min(base, crest)));
+  const y = Math.round(Math.max(l.tall ? 66 : 18, Math.min(base, crest)));
   lay(g, glow("sun", s.wide, s.glow, 1, s.r / s.wide), x - s.wide, y - s.wide, 1, false);
   if (lifted) lay(g, glow(`disc ${s.colour}`, s.r, [s.colour], 1, 1), x - s.r, y - s.r, 1, false);
   return { x, y };
@@ -1043,6 +1065,79 @@ function lips(map: TileMap) {
   }
 }
 
+/** How near he is to a lit window or lamp of the street, 0 to 1: 1 before it, 0 farther than `reach` from its edge. For `Fall.him`. */
+export function byWindow(x: number, y: number, reach = 30) {
+  let k = 0;
+  for (const w of windows) k = Math.max(k, 1 - Math.hypot(Math.max(0, w.x - x, x - w.x - w.w), 0.6 * Math.max(0, w.y - y, y - w.y - w.h)) / reach);
+  return k;
+}
+
+// --- What touches him -----------------------------------------------------------------------------------------------------------------------
+/** How much light he has now (0 to 1; under 0, shade), eased, so a row of trunks is no flicker. */
+let onHimNow = 0;
+let onHimAt = -1;
+/**
+ * The light on him, over his frame (`grid`: which of his cells are filled, `w` across): his edge on the side it comes from in the light's
+ * colour, a softer cell inside it; in shade he goes down a step, his own dark line kept. A step or two of tone, nothing more.
+ */
+export function onHim(g: G, def: LevelDef, phase: Phase, t: number, grid: ArrayLike<number | string | boolean | null>, w: number, h: number, ox: number, oy: number, n: number, alpha: number) {
+  const f = fallOf(def, phase)?.him;
+  if (!f || !lit || quality.rung < 2) return;
+  const x = lit.v.him.x;
+  const y = lit.v.him.y;
+  let k = f.at ? f.at(lit, x, y) : 0.5;
+  if (standing && k >= 0) {
+    const { s, beams } = standing;
+    const row = y - view.camYf - (standing.y - s.h);
+    const u = x - view.camXf - standing.x - s.lean * (s.h - 1 - row);
+    const at = row / s.h;
+    for (const b of beams) if (at > b.a && at < b.b + 0.1 && Math.abs(((((u - b.c) % s.span) + s.span * 1.5) % s.span) - s.span / 2) < b.w + 2) k = Math.min(1, k + 0.5 * b.p);
+  }
+  // Eased over a third of a second; at once where he has just come (a start, a flag) or nothing moves.
+  onHimNow = onHimAt < 0 || t < onHimAt || t - onHimAt > 40 || view.reduced ? k : onHimNow + (k - onHimNow) * (1 - 0.9 ** (t - onHimAt));
+  onHimAt = t;
+  const a = Math.round(Math.abs(onHimNow) * 5) / 5;
+  if (!a) return;
+  const on = (r: number, c: number) => r >= 0 && r < h && c >= 0 && c < w && !!grid[r * w + c];
+  if (onHimNow < 0) {
+    g.globalAlpha = alpha * a * 0.34;
+    g.fillStyle = f.shade;
+    for (let r = 0; r < h; r++)
+      for (let c = 0; c < w; ) {
+        let m = 0;
+        while (on(r, c + m)) m++;
+        if (m) g.fillRect(ox + c * n, oy + r * n, m * n, n);
+        c += m + 1;
+      }
+  } else {
+    g.fillStyle = f.colour;
+    for (let r = 0; r < h; r++)
+      for (let c = 0; c < w; c++) {
+        if (!on(r, c)) continue;
+        const side = !on(r, c + f.side);
+        const top = !on(r - 1, c);
+        if (!side && !top && on(r, c + 2 * f.side)) continue;
+        g.globalAlpha = alpha * a * (side ? 0.62 : top ? 0.4 : 0.26);
+        g.fillRect(ox + c * n, oy + r * n, n, n);
+      }
+  }
+  g.globalAlpha = 1;
+}
+/** He, upside down in the wet stone he stands on (`Fall.wet`), broken by its ripples: `draw` draws him as he is; `foot` the ground's row on the overlay. */
+export function inWet(g: G, def: LevelDef, phase: Phase, foot: number, n: number, draw: () => void) {
+  const f = fallOf(def, phase);
+  if (!f?.wet || quality.rung < 2) return;
+  g.save();
+  g.beginPath();
+  for (let r = 1; r < 15; r++) if (r % 4 !== 3 && (r < 8 || r % 2)) g.rect(-9999, foot + r * n, 29999, n);
+  g.clip();
+  g.translate(0, foot * 2);
+  g.scale(1, -1);
+  g.globalAlpha = f.wet;
+  draw();
+  g.restore();
+}
+
 // --- The page's three calls -----------------------------------------------------------------------------------------------------------------
 /** A place's light in an hour, if it has one. */
 export const fallOf = (def: Pick<LevelDef, "id" | "falls">, phase: Phase): Fall | undefined => (falling.on ? (def.falls?.[phase] ?? FIRST.falls?.(def.id, phase)) : undefined);
@@ -1083,6 +1178,7 @@ export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: 
     lit = { v, def, map, phase, t: view.reduced || !lively ? 0 : v.t, lively, him: v.him.y - view.camYf, tall: view.h > view.w, stage, keep };
   }
   if (n === 0) {
+    standing = null;
     f.air?.(lit);
     for (const d of stage.depths) d.g.globalCompositeOperation = "source-over";
   } else {

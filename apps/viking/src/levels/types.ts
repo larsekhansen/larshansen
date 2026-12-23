@@ -314,8 +314,10 @@ export interface Fall {
   /** How the pieces of each layer take the light: a lit edge, a side in shade (painted once with each piece). */
   edges?: Partial<Record<Layer, Edges>>;
   most: { air?: readonly Laid[]; wall?: readonly Laid[]; ground?: readonly Laid[] };
-  /** What reaches him: the light's colour, which side it comes from (1 the right, -1 the left), and how much there is of it at world (x, y), 0 to 1; below 0, how deep a shade. */
-  him?: { colour: string; shade: string; side: 1 | -1; at(l: Lit, x: number, y: number): number };
+  /** What reaches him: the light's colour and the shade's, which side it comes from (1 the right, -1 the left), and how much there is of it at world (x, y), 0 to 1 (0.5 if not given; more in a shaft); below 0, how deep a shade. */
+  him?: { colour: string; shade: string; side: 1 | -1; at?(l: Lit, x: number, y: number): number };
+  /** The ground is wet, and holds him upside down: how much of him. */
+  wet?: number;
 }
 export interface SkyLook {
   /** The sky's colour at its top and at its horizon. */

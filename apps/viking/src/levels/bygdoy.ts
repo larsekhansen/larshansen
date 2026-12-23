@@ -1793,16 +1793,27 @@ const FALLS: LevelDef["falls"] = {
       between: { side: 1, top: true, lit: rgba("#fffbe8", 0.85), soft: [rgba("#fff6d4", 0.26), 2], shade: [[rgba("#1f2f5a", 0.28), 5], [rgba("#1c2850", 0.24), 2]] },
       back: { side: 1, top: true, lit: rgba("#fffbe8", 0.8), soft: [rgba("#fff6d4", 0.16), 3], shade: [[rgba("#1f2f5a", 0.16), 5], [rgba("#1c2850", 0.22), 2]], under: rgba("#1c2850", 0.4) }
     },
+    him: {
+      colour: "#fff6da",
+      shade: "#2f3a5e",
+      side: 1,
+      // In the ship hall it is dim, but for the windows' falls of light.
+      at(_l, x, y) {
+        if (x < SHIP_HALL.x0 || x > SHIP_HALL.x1 || y < SHIP_HALL.y0 || y > FLOOR) return 0.35;
+        const u = (((x - SHIP_HALL.x0 - 30 - (y - 5 * TILE - 22) * HIGH_WINDOW.lean) % 96) + 96) % 96;
+        return y > 5 * TILE && (u < HIGH_WINDOW.w + 6 || u > 92) ? 0.9 : -0.6;
+      }
+    },
     most: { air: [[NOON, 0.5]], wall: [["#fffdf4", 0.62], ["#2f3a5e", 0.56]], ground: [[NOON, 0.5], [SEA_SHADE, 0.6]] },
     air(l) {
       const at = sun(l, { x: 0.5, up: 128, tall: 92, r: 8, colour: "#fffdf0", glow: stepsOf("#fffbe6", 6, 0.6, 0.07), wide: 84 });
       const y = farRow(FLOOR - 18, 0.2);
-      if (!l.keep?.has(0.2)) road(l.stage.depth(0.2), l.t, at.x, y + 1, Math.max(y + 40, l.him + 70), [40, 110], [rgba("#ffffff", 0.5), rgba("#ffffff", 0.85), "#ffffff"], 4, 1);
+      if (!l.keep?.has(0.2)) road(l.stage.depth(0.2), l.t, at.x, y + 1, Math.max(y + 40, l.him + 70), [40, 110], [rgba("#ffffff", 0.35), rgba("#ffffff", 0.6), rgba("#ffffff", 0.9)], 4, 2);
       if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#1f4a68", 0.2), l.him - 70, l.him + 20);
     },
     wall(l, g) {
       cast(l, g, NOON_SHADE);
-      ripples(l, g, [rgba(NOON, 0.2), rgba("#ffffff", 0.42)], 18);
+      ripples(l, g, [rgba(NOON, 0.12), rgba("#ffffff", 0.28)], 13);
       const a = Math.max(0, SHIP_HALL.x0 - view.camX);
       const b = Math.min(view.w, SHIP_HALL.x1 - view.camX);
       if (b <= a) return;
@@ -1830,18 +1841,18 @@ const FALLS: LevelDef["falls"] = {
       cover(g, noon, seen);
       const sea = waters(l.map);
       // On the quay's side by the water its net, strongest at the edge.
-      const n = net("quay", 84, 40, [rgba(NOON, 0.2), rgba("#ffffff", 0.46)], l.lively ? Math.floor(l.t / 11) % NETS : 0, 14);
+      const n = net("quay", 80, 26, [rgba(NOON, 0.13), rgba("#ffffff", 0.3)], l.lively ? Math.floor(l.t / 11) % NETS : 0, 10);
       for (const s of sea)
         for (const [x0, x1] of [[s.x0 - 52, s.x0], [s.x1, s.x1 + 52]]) {
           const at = seen.find((q) => x0 + 26 >= q.x0 && x0 + 26 < q.x1);
-          if (at) for (const [d, k] of [[0, 0.45], [18, 0.75], [36, 1]] as const) {
+          if (at) for (const [d, k] of [[0, 0.35], [18, 0.65], [36, 1]] as const) {
             const [u, w] = x0 < s.x0 ? [x0 + d, x0 + d + (d < 36 ? 18 : 16)] : [x1 - d - (d < 36 ? 18 : 16), x1 - d];
             across(g, n, -view.camX, at.y + 5 - view.camY, k, false, Math.max(0, u - view.camX), Math.min(view.w, w - view.camX));
           }
         }
       thrown(g);
       sunken(l, g, "#eafbe8", 0.4, 0.14, 48, sea);
-      onlyWater(g, sea, 10, (y) => road(g, l.t, view.w * 0.5, y + 1, y + 14, [70, 120], [rgba(NOON, 0.45), rgba("#ffffff", 0.8), "#ffffff"], 6, 1));
+      onlyWater(g, sea, 10, (y) => road(g, l.t, view.w * 0.5, y + 1, y + 14, [70, 120], [rgba(NOON, 0.3), rgba("#ffffff", 0.5), rgba("#ffffff", 0.85)], 6, 2));
     }
   }
 };

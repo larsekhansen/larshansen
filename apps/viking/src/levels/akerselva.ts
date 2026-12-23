@@ -12,7 +12,7 @@ import { drawGulls } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
 import { glowing, plain } from "../render/sprite";
-import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, stand, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -1627,6 +1627,8 @@ const FALLS: LevelDef["falls"] = {
       between: { side: 1, top: true, lit: rgba("#fff6d4", 0.85), soft: [rgba("#fff0c0", 0.28), 3], shade: [[rgba("#1f2f5a", 0.28), 6], [rgba("#1c2850", 0.24), 3]] },
       back: { side: 1, top: true, lit: rgba("#fff6d4", 0.75), soft: [rgba("#fff0c0", 0.2), 4], shade: [[rgba("#1f2f5a", 0.24), 10], [rgba("#1c2850", 0.22), 4]] }
     },
+    // In the cave behind the falls he stands in the river's own shade.
+    him: { colour: "#fff2cf", shade: RIVER_SHADE, side: 1, at: (_l, x, y) => (x > 137 * TILE && x < 142 * TILE && y > (T2 + 0.5) * TILE ? -0.7 : 0.25) },
     most: { air: [[SUMMER, 0.6]], wall: [[SUMMER, 0.5]], ground: [[SUMMER, 0.5], [RIVER_SHADE, 0.56]] },
     air(l) {
       sun(l, { x: 0.86, up: 64, tall: 92, r: 7, colour: "#fff6cc", glow: stepsOf("#fff4cc", 6, 0.72, 0.08), wide: 96 });
@@ -1635,7 +1637,7 @@ const FALLS: LevelDef["falls"] = {
       for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#23566a", f < 0.3 ? 0.2 : 0.24), y - 110, y + 90);
       lay(g, wash("river", "#fff0c0", 0.32, 0.86, 200), 0, y - 190, 1, false);
       const o = -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0);
-      across(g, shafts({ key: "river", colour: SUMMER, most: 0.56, lean: 0.72, h: 176, n: 7, span: 440, wide: [4, 18], from: [0.02, 0.3], to: [0.78, 1.08], seed: 64 }), o, y - 172);
+      stand(g, { key: "river", colour: SUMMER, most: 0.56, lean: 0.72, h: 176, n: 7, span: 440, wide: [4, 18], from: [0.02, 0.3], to: [0.78, 1.08], seed: 64 }, o, y);
       if (l.lively) motes(g, l.t, 26, [255, 250, 220], 0.95, y - 140, y, 0.9, (x, r) => wave((x + 0.72 * r + view.camX) / 28, 9), 6);
     },
     wall(l, g) {

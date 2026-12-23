@@ -22,7 +22,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { custom, drawProp, hash as hash4, tile as textured, type Grain } from "../alive/ground";
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
-import { across, along, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, shafts, sheet, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
+import { along, byWindow, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, sheet, stand, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
@@ -1113,6 +1113,7 @@ const FALLS: LevelDef["falls"] = {
       between: { side: -1, top: true, lit: rgba("#ffdccb", 0.8), soft: [rgba("#ffc4ac", 0.24), 2], shade: [[rgba("#2c3272", 0.28), 6], [rgba("#252a66", 0.26), 3]] },
       back: { side: -1, top: true, lit: rgba("#ffdccb", 0.62), soft: [rgba("#ffc4ac", 0.16), 3], shade: [[rgba("#2c3272", 0.2), 5], [rgba("#252a66", 0.22), 2]] }
     },
+    him: { colour: "#ffd9c0", shade: BLUE_SNOW, side: -1, at: (_l, x, y) => Math.max(0.25, byWindow(x, y)) },
     most: { air: [[PINK, 0.5]], wall: [[WARM, 0.5]], ground: [[PINK, 0.6], [WARM, 0.74], [BLUE_SNOW, 0.66]] },
     air(l) {
       sun(l, { x: 0.28, up: 18, tall: 112, r: 8, colour: "#ffe0c4", glow: stepsOf("#ffcbb0", 6, 0.62, 0.06), wide: 96 });
@@ -1121,7 +1122,7 @@ const FALLS: LevelDef["falls"] = {
       // The valley's cold air under the spruces, so the light stands out between them.
       for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#3b4590", f < 0.3 ? 0.14 : 0.24), y - 90, y + 60);
       lay(g, wash("run", "#ffc3a6", 0.3, 0.28, 150), 0, y - 150, 1, false);
-      across(g, shafts({ key: "run", colour: PINK, most: 0.42, lean: -0.85, h: 128, n: 7, span: 400, wide: [3, 13], from: [0.02, 0.32], to: [0.8, 1.05], seed: 41 }), -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), y - 128);
+      stand(g, { key: "run", colour: PINK, most: 0.42, lean: -0.85, h: 128, n: 7, span: 400, wide: [3, 13], from: [0.02, 0.32], to: [0.8, 1.05], seed: 41 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), y);
       for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 17, stepsOf(WARM, 4, 0.34), 1, 0.08), w.x + w.w / 2 - 17, w.y + w.h / 2 - 17, 1, false);
       if (l.lively) motes(g, l.t, 22, [255, 232, 220], 0.95, y - 110, y, 0.9, (x, r) => wave((x - 0.85 * r + view.camX) / 26, 9), 6);
     },

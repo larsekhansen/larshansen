@@ -917,6 +917,17 @@ const FALLS: LevelDef["falls"] = {
       between: { side: -1, top: true, lit: rgba("#fff4d6", 0.85), soft: [rgba("#ffe9b8", 0.26), 2], shade: [[rgba("#322f66", 0.26), 5], [rgba("#2a2758", 0.24), 2]] },
       back: { side: -1, top: true, lit: rgba("#fff4d6", 0.75), soft: [rgba("#ffe9b8", 0.2), 4], shade: [[rgba("#322f66", 0.22), 8], [rgba("#2a2758", 0.22), 3]] }
     },
+    him: {
+      colour: "#fff0c4",
+      shade: "#141030",
+      side: -1,
+      // Out in the sun; in the keep it is dark, but for the slits' beams.
+      at(_l, x, y) {
+        const u = x - (KEEP[0] + 1) * TILE;
+        if (u < 0 || x > KEEP[1] * TILE || y < TOP * TILE || y > KEEP_FLOOR * TILE) return 0.5;
+        return SLITS.some(([r, run, down]) => u < run && Math.abs(y - r * TILE - 5 - (u / run) * down) < 13) ? 1 : -0.7;
+      }
+    },
     most: { air: [[GOLD, 0.6]], wall: [[GOLD, 0.5], [FIRELIGHT, 0.4]], ground: [[GOLD, 0.72], [VIOLET, 0.6]] },
     air(l) {
       const at = sun(l, { x: 0.18, up: 46, tall: 116, r: 8, colour: "#fff6dc", glow: stepsOf("#fff0c6", 6, 0.75, 0.08), wide: 104 });

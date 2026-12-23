@@ -995,6 +995,7 @@ const FALLS: LevelDef["falls"] = {
       between: { side: -1, top: true, lit: rgba("#fff6e4", 0.85), soft: [rgba("#ffeccb", 0.28), 2], shade: [[rgba("#24305a", 0.3), 6], [rgba("#202a54", 0.24), 3]] },
       back: { side: -1, top: true, lit: rgba("#fff6e4", 0.7), soft: [rgba("#ffeccb", 0.2), 2], shade: [[rgba("#24305a", 0.22), 5], [rgba("#202a54", 0.22), 2]] }
     },
+    him: { colour: "#fff4dc", shade: COLD, side: -1, at: () => 0.5 },
     most: { air: [[FROST, 0.6]], ground: [[FROST, 0.6], [COLD, 0.6]] },
     air(l) {
       const at = sun(l, { x: 0.3, up: 26, tall: 128, r: 8, colour: "#fffaec", glow: stepsOf("#fff6e0", 6, 0.8, 0.08), wide: 78 });

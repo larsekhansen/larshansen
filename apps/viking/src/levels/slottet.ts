@@ -23,7 +23,7 @@ import { frame, paint } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
 import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "../alive/answers";
 import { outlined } from "../render/sprite";
-import { across, cast, cover, foot, lay, onlyWater, over, rgba, ripples, road, sheet, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, cast, cover, fields, foot, lay, onlyWater, over, rgba, ripples, road, sheet, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -2073,6 +2073,7 @@ const FALLS: LevelDef["falls"] = {
       between: { side: 1, top: true, lit: rgba("#fffdf0", 0.85), soft: [rgba("#fff8dc", 0.28), 2], shade: [[rgba("#26305e", 0.28), 5], [rgba("#222a56", 0.24), 2]] },
       back: { side: 1, top: true, lit: rgba("#fffdf0", 0.8), soft: [rgba("#fff8dc", 0.24), 14], shade: [[rgba("#26305e", 0.2), 12], [rgba("#26305e", 0.24), 5]], under: rgba("#26305e", 0.46) }
     },
+    him: { colour: "#fff8e0", shade: STREET_SHADE, side: 1, at: () => 0.35 },
     most: { air: [[HOLIDAY, 0.4]], wall: [["#ffffff", 0.5], [STREET_SHADE, 0.46]], ground: [[HOLIDAY, 0.5], [STREET_SHADE, 0.6]] },
     air(l) {
       sun(l, { x: 0.62, up: 120, tall: 92, r: 8, colour: "#fffdf0", glow: stepsOf("#fffbe6", 6, 0.62, 0.07), wide: 84 });
@@ -2081,9 +2082,12 @@ const FALLS: LevelDef["falls"] = {
       if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#2a4a80", 0.16), l.him - 90, l.him + 20);
     },
     wall(l, g) {
+      // Across the fronts, aslant, what stands on the street's other side: its edge drawn sharp, as at noon.
+      const aslant = fields("street", 520, 288, [rgba(STREET_SHADE, 0.34), rgba(STREET_SHADE, 0.34)], 0.62, 3, 0.72, 12);
+      across(g, aslant, -view.camX, 9 * TILE - view.camY, 1, true, 0, Math.min(view.w, 205 * TILE - view.camX));
       // The palace nearly white in the noon, brightest up by its cornice.
       if (PAL_X0 < view.camX + view.w && PAL_X1 > view.camX) {
-        const glare = sheet("palace", 160, PAL_FOOT - PAL_TOP, [rgba("#ffffff", 0.16), rgba("#ffffff", 0.28), rgba("#fffdf2", 0.42)], (x, y) => (y < 14 ? 0 : Math.max(1, 3 - Math.floor((y - 14 + (wave(x / 23, 5) - 0.5) * 12) / 34))));
+        const glare = sheet("palace", 160, PAL_FOOT - PAL_TOP, [rgba("#ffffff", 0.26), rgba("#ffffff", 0.4), rgba("#fffdf6", 0.5)], (x, y) => (y < 14 ? 0 : Math.max(1, 3 - Math.floor((y - 14 + (wave(x / 23, 5) - 0.5) * 12) / 34))));
         across(g, glare, PAL_X0 - view.camX, PAL_TOP - view.camY, 1, true, Math.max(0, PAL_X0 - view.camX), Math.min(view.w, PAL_X1 - view.camX));
       }
       cast(l, g, CRISP);

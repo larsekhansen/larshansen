@@ -5,7 +5,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { view } from "@larshansen/pixelkit/paint";
 import type { Fall } from "../levels/types";
-import { across, cast, farRow, glow, inWater, lamps, lay, mirror, onlyWater, pane, paneLeft, pools, rgba, ripples, rnd, road, sheet, stepsOf, sun, thrown, tops, waters, wave, windows, type Edges, type Lit, type Pane } from "./falling";
+import { across, cast, farRow, glow, inWater, lamps, lay, mirror, onlyWater, pane, paneLeft, pools, rgba, ripples, rnd, road, sheet, stepsOf, sun, thrown, tops, waters, wave, windows, type Edges, type Lit, type Pane, byWindow } from "./falling";
 import { BILL } from "./invasion";
 
 type G = CanvasRenderingContext2D;
@@ -131,6 +131,7 @@ function towerEdge(g: G, colour: string) {
 
 const night: Fall = {
   edges: NIGHT_EDGES,
+  him: { colour: "#ffd28a", shade: "#0d1230", side: 1, at: (_l, x, y) => byWindow(x, y, 36) },
   most: { air: [[MOON, 0.6]], wall: [[WARM, 0.4], [MOON, 0.34], ["#0d1230", 0.42]], ground: [[WARM, 0.42], ["#080c22", 0.55]] },
   air(l) {
     const mid = l.stage.depth(0.2);
@@ -222,6 +223,7 @@ const CASTS = { colour: "#1b2c66", a: 0.4, gone: 0.6, deep: 16, long: 0.34, lean
 
 const day: Fall = {
   edges: DAY_EDGES("#fffbea", "#1d3470"),
+  him: { colour: "#fff8e0", shade: "#14204a", side: 1, at: () => 0.3 },
   most: { air: [[SUNNY, 0.6]], wall: [["#ffffff", 0.52], [BLUE, 0.5]], ground: [[SUNNY, 0.5], ["#14204a", 0.56]] },
   air(l) {
     const at = sun(l, { x: 0.78, up: 96, tall: 92, r: 6, colour: "#fff3b8", glow: stepsOf("#fff8dc", 5, 0.42, 0.06), wide: 58 });
@@ -275,6 +277,7 @@ const QUAY_EVENING = () =>
 
 const evening: Fall = {
   edges: DAY_EDGES("#ffd9ae", "#1a1244", 1.3),
+  him: { colour: "#ffcf98", shade: DUSK, side: 1, at: () => 0.5 },
   most: { air: [[LOW, 0.7]], wall: [[LOW, 0.6], [DUSK, 0.6]], ground: [[LOW, 0.44], ["#160f38", 0.6]] },
   air(l) {
     const at = sun(l, { x: 0.62, up: 30, tall: 100, r: 9, colour: "#ffd3a0", glow: stepsOf("#ffd0a0", 6, 0.55, 0.06), wide: 84 });
@@ -304,6 +307,7 @@ const evening: Fall = {
 const LILAC = "#d9d3ee";
 const twilight: Fall = {
   edges: DAY_EDGES("#e9e4fa", "#0c1038", 1),
+  him: { colour: "#ffd28a", shade: "#10164a", side: 1, at: (_l, x, y) => byWindow(x, y, 36) },
   most: { air: [[LILAC, 0.5]], wall: [[WARM, 0.4], ["#10164a", 0.36]], ground: [[WARM, 0.36], ["#0c1038", 0.5]] },
   air(l) {
     if (!l.keep?.has(0.2)) {

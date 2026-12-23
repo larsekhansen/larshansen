@@ -29,7 +29,7 @@ import { rampOf } from "../alive/ramp";
 import { tile as textured, type Grain } from "../alive/ground";
 import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, shafts, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, shafts, stand, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { SPARROW, answers, drawAnswers, flock, shed } from "../alive/answers";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
@@ -1204,6 +1204,7 @@ const FALLS: LevelDef["falls"] = {
       between: { side: 1, top: true, lit: rgba("#fff6cf", 0.8), soft: [rgba("#ffefb8", 0.24), 3], shade: [[rgba("#2f3c66", 0.26), 7], [rgba("#2b2a62", 0.24), 3]] },
       back: { side: 1, top: true, lit: rgba("#fff6d6", 0.75), soft: [rgba("#fff0c0", 0.22), 3], shade: [[rgba("#3a3f74", 0.2), 6], [rgba("#2f3066", 0.24), 3]] }
     },
+    him: { colour: "#fff2c4", shade: SHADE, side: 1, at: () => 0.25 },
     most: { air: [[SUN, 0.5]], wall: [[SUN, 0.4], [SHADE, 0.34]], ground: [[SUN, 0.44], [SHADE, 0.6]] },
     air(l) {
       sun(l, { x: 0.78, up: 72, tall: 88, r: 6, colour: "#fff0c8", glow: stepsOf("#ffeec4", 6, 0.6, 0.07), wide: 92 });
@@ -1215,7 +1216,7 @@ const FALLS: LevelDef["falls"] = {
       across(l.stage.g, fields("park", 384, 46, [rgba("#7f86b8", 0.3), rgba("#6d78b0", 0.52)], 0.62, 7, 0.62, 31), -layerOrigin(0.3), foot - 38);
       lay(g, wash("park", "#ffe9b4", 0.3, 0.78, 190), 0, foot - 190, 1, false);
       if (l.tall) across(g, shafts({ key: "park, high", colour: SUN, most: 0.2, lean: 0.6, h: 300, n: 5, span: 460, wide: [9, 26], from: [0.02, 0.3], to: [0.7, 1], seed: 5 }), -layerOrigin(0.72), foot - 330);
-      across(g, shafts({ key: "park", colour: SUN, most: 0.62, lean: 0.62, h: 150, n: 8, span: 420, wide: [3, 15], from: [0.04, 0.34], to: [0.86, 1.1], seed: 12 }), -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), foot - 150);
+      stand(g, { key: "park", colour: SUN, most: 0.62, lean: 0.62, h: 150, n: 8, span: 420, wide: [3, 15], from: [0.04, 0.34], to: [0.86, 1.1], seed: 12 }, -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0), foot);
       if (l.lively) motes(g, l.t, 26, [255, 246, 206], 0.95, foot - 130, foot - 6, 0.9, (x, y) => wave((x + 0.62 * y + view.camX) / 26, 9), 6);
     },
     wall(l, g) {

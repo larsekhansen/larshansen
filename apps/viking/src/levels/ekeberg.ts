@@ -2,7 +2,7 @@ import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { carrierShown, pathPeriod, pathSteps, stopAt, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { byLegs } from "@larshansen/pixelkit/legs";
-import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerX, light, mix, view, layerOrigin } from "@larshansen/pixelkit/paint";
 import { FACADE, GLASS, INK, LAMP, METAL, PAINT, PALETTE, PLANTS, ROOF, STONE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import * as HILL from "@larshansen/pixelkit/swatches/hill";
 import { pulseAge, pulsePhase } from "@larshansen/pixelkit/timed";
@@ -13,7 +13,7 @@ import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
 import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame } from "../alive/frames";
-import { cast, cover, falling, foot, glow, lamps, lay, onlyWater, pane, paneLeft, pools, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, windows } from "../alive/falling";
+import { across, byWindow, cast, cover, falling, farRow, foot, glow, lamps, lay, onlyWater, pane, paneLeft, pools, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { LevelDef, View } from "./types";
@@ -1166,11 +1166,20 @@ const FALLS: LevelDef["falls"] = {
       between: { side: 1, top: true, lit: rgba("#ffd0ac", 0.85), soft: [rgba("#ff9f7c", 0.26), 3], shade: [[rgba("#281e58", 0.3), 6], [rgba("#22194c", 0.24), 3]] },
       back: { side: 1, top: true, lit: rgba("#ffd0ac", 0.85), soft: [rgba("#ff9f7c", 0.22), 4], shade: [[rgba("#2a1f58", 0.24), 12], [rgba("#22194c", 0.24), 5]] }
     },
+    him: { colour: "#ffc48f", shade: VIOLET, side: 1, at: (_l, x, y) => Math.max(0.5, byWindow(x, y)) },
     most: { air: [[FIRE_SKY, 0.5]], wall: [[FIRE_SKY, 0.36], [VIOLET, 0.5]], ground: [[FIRE_SKY, 0.4], [LAMPLIGHT, 0.6], [VIOLET, 0.62]] },
     air(l) {
       // The bands' own heat, low over the ridge, and what of it hangs in the air under the trees.
       const y = Math.round(l.him);
-      if (!l.keep?.has(0.12)) lay(l.stage.depth(0.12), glow("heat", 132, stepsOf("#ffd9a6", 6, 0.58, 0.05), 0.62, 0.04), view.w * 0.66 - 132, y - (l.tall ? 172 : 122), 1, false);
+      if (!l.keep?.has(0.12)) lay(l.stage.depth(0.12), glow("heat", 132, stepsOf("#ffd9a6", 5, 0.46, 0.05), 0.62, 0.04), view.w * 0.66 - 132, y - (l.tall ? 172 : 122), 1, false);
+      // Under the terrace over the town the hillside goes down into violet, the last light on its upper edge.
+      if (view.camX + view.w > 218 * TILE && l.lively) {
+        const slope = sheet("slope", 192, 320, [rgba("#ffb48c", 0.3), ...stepsOf(VIOLET, 6, 0.84, 0.3)], (x, r) => {
+          const e = r + (wave(x / 24, 3) - 0.5) * 22 + (wave(x / 7, 5) - 0.5) * 5;
+          return e < 9 ? 1 : e < 20 ? 2 : Math.min(7, 2 + Math.floor((e - 20) / 26));
+        });
+        for (const f of [0.6, 0.8]) across(l.stage.depth(f), slope, -layerOrigin(f), farRow(8 * TILE, f) + 20, 1, true);
+      }
       const g = l.stage.depth(0.8);
       lay(g, wash("dusk", "#ffb48c", 0.32, 0.72, 130), 0, y - 118, 1, false);
       for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 20, stepsOf(LAMPLIGHT, 4, 0.36), 1, 0.08), w.x + w.w / 2 - 20, w.y + w.h / 2 - 20, 1, false);

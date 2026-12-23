@@ -51,7 +51,7 @@ export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
-import { FIRST, dress, fallen, noteLamps, noteWindows, skyDressed } from "../alive/falling";
+import { FIRST, dress, fallen, inWet, noteLamps, noteWindows, onHim, skyDressed } from "../alive/falling";
 import { heaven as heavenOf } from "../alive/heavens";
 import { langkaiaFalls } from "../alive/falls";
 import { drawFoeLook } from "../alive/foes";
@@ -2228,6 +2228,11 @@ export function createFeel(host: Host) {
       const f = arriving ? null : outOfWalls(dressed(pose(p, body, walk), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
       drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && !still && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
+      // The place's light on him, and he in its wet stone (order 124).
+      if (!blink(p)) {
+        onHim(g, p.def, phase, p.t, grid, GW, GH, ox - GM * n, oy - GM * n, n, alpha);
+        if (body.onGround && !seated && solidAt(p, Math.round(body.x + PLAYER.w / 2), Math.round(body.y + PLAYER.h + 2))) inWet(g, p.def, phase, snap(sy(body.y + PLAYER.h)), n, () => drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha));
+      }
       const blinking = blink(p);
       // By day on an upright screen (order 84, G38) a rim as well, so he is found by his shape where he is 23 CSS px tall.
       const day = phase === "day" && view.h > view.w ? DAY_RIM[HIM_RIM.day] : null;
