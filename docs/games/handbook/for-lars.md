@@ -325,7 +325,7 @@ https://larshansen.dev/viking/?debug&told&perf#kart
    held, at Nordmarka by night: 4 is the game
    as drawn, 3 without the mist, 2 the far
    hills still, 1 no soft glow (Nordmarka has
-   none; Gamle Oslo's low moon goes), 0 two
+   none; Gamlebyen's moon stays since 122), 0 two
    layers fewer. Can you see 3 or 2 at all?
 https://larshansen.dev/viking/?debug&level=nordmarka&quality=4
 https://larshansen.dev/viking/?debug&level=nordmarka&quality=2
@@ -1352,7 +1352,7 @@ light in the forest, on the screen or not; now
 only those it can see. On the Pi its middle
 went from 72 to 40 ms a frame upright. On a
 weak phone the quality ladder's step 1 now
-keeps Gamle Oslo's moon, its sky and its
+keeps Gamlebyen's moon, its sky and its
 reflection, and drops only the small glows.
 Before and after: `apps/viking/tools/review/o122/after.md`.
 Nobody has timed a phone: only the Pi.
@@ -1362,7 +1362,7 @@ Nobody has timed a phone: only the Pi.
    ran" ("Slik gikk det"), Copy, and paste it
    into issue #180. Does the forest still stutter?
 https://larshansen.dev/viking/?debug&level=nordmarka&perf
-2. Gamle Oslo by night, held at step 1 of the
+2. Gamlebyen by night, held at step 1 of the
    ladder: the moon, its glow and its reflection
    should be there, the lamps' small glows not.
 https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=2112&sky=night&quality=1#gamlebyen

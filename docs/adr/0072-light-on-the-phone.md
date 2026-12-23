@@ -85,7 +85,7 @@ card standing over a level included, and a phone that could not keep up had no w
 
 ## The key light (order 122)
 
-Rung 1 took Gamle Oslo's low moon, its warm sky and its reflection by night (53 % of the picture: order 90's own doubt), because they
+Rung 1 took Gamlebyen's low moon, its warm sky and its reflection by night (51.5 % of the picture at its serpent's end; order 90 and #314 called it Gamle Oslo's, 53 %), because they
 were registered as the kit's soft lights, the same kind as a lamp's pool. A weak phone should lose the small lights and keep the light
 a place is about (`docs/games/COLOUR.md`). A level now registers its key light as `KEY` (`alive/props.ts`): a light of its own colour,
 drawn as a soft light of that colour is (the same pixels at rungs 4, 3 and 2), of the kit's kind rung 1 keeps. Marked so: Gamlebyen's

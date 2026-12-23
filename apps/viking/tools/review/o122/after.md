@@ -127,7 +127,7 @@ upright and on its side), `pics/r-main`, `pics/r-final` (the rungs). The tables:
 
 - A phone at Nordmarka with the numbers in the corner, then "How it ran" (for-lars, "Lighter frames (122)", 1): the Pi says a third
   lighter; only a phone can say whether the forest still stutters.
-- Gamle Oslo by night held at rung 1 (for-lars 2): the moon, its glow and its reflection should be there; whether what rung 1 still
+- Gamlebyen by night held at rung 1 (for-lars 2): the moon, its glow and its reflection should be there; whether what rung 1 still
   drops is missed at all.
 
 ## 7. Undo
