@@ -118,8 +118,11 @@ export function debugProgress(params: URLSearchParams): Progress | null {
   // The same pretended times for both bodies (order 71: kept by body, the snappy one's as `snappy:<id>`, `timeKey` in
   // game/progress.ts, written out here so the first script need not hand it to this file), so a picture shows them whichever is on;
   // and with help (order 106, ADR 0088: "help:" before them), so a picture with `&help` shows them too, marked.
+  // `&kept=snappy:` (order 123, #384 item 6): the pretended times under that one key alone (`classic`: the bare id), so a picture shows a
+  // reader that asks the wrong key (#379's two bugs: the card's best, the map's encore stop) as a player whose times are of one body saw it.
+  const kept = params.get("kept");
   const best: Record<string, number> = {};
-  for (const prefix of ["", "snappy:", "help:", "help:snappy:"]) {
+  for (const prefix of kept === null ? ["", "snappy:", "help:", "help:snappy:"] : [kept === "classic" ? "" : kept]) {
     list("cleared").forEach((id, i) => (best[prefix + id] = 41300 + i * 23700));
     if (params.has("seen")) best[prefix + "encore"] = 31400;
   }
@@ -435,7 +438,7 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
     );
   if (params.has("where")) where(params.get("where") ?? "");
   // The frame after it (order 85): the bar as over a card, unfolded, where without it the staged card stood under the bar in play.
-  if (params.has("card")) (card(), staged.push("card"), frame());
+  if (params.has("card")) (card(params), staged.push("card"), frame());
   if (params.has("press")) press(params.get("press") ?? "");
   // `?debug&note=pole|shield|sledge` and `?debug&say=<key>` (order 33): words that come only at a moment the harness cannot reach
   // (the pole is given under Holmenkollen's card; the encore's bite needs two hits first), shown as the page shows them.
@@ -457,15 +460,18 @@ function begin(params: URLSearchParams, frame: (whole?: boolean) => void, help: 
  * `?debug&card` (order 30): the level's card at its end, as taking its rune (or, at the encore, his leaving) shows it, over the
  * level as it starts, with the progress pretended: the tenth rune's (both languages' lines, and the story's end of line 1) on a
  * level of line 1 when every rune of line 1 is held, line 2 opened on Vålerenga's, the story's end of line 2 on Gamlebyen's
- * with every rune of line 2. As `&told` and `&seen`, for a picture of a moment the screenshot's wait cannot reach.
+ * with every rune of line 2. As `&told` and `&seen`, for a picture of a moment the screenshot's wait cannot reach. `&ms=60000` (order
+ * 123, #384 item 6): that time, a new best only if it beats the best kept (with `&kept=`, the card's line shows which best it read).
  */
-function card() {
+function card(params: URLSearchParams) {
   const g = (window as unknown as { __game: Game }).__game;
   const id = g.play.def.id;
   const progress = g.progress();
   const one = ORDER.slice(0, 10);
   const all = g.play.skilling.length;
-  g.card({ ms: progress.best[id] ?? 61230, newBest: true, gold: progress.bracteates.includes(id), found: all, total: all, clean: true, pole: false, home: one.includes(id) && one.every((l) => progress.cleared.includes(l)), opened: id === "nabolaget" });
+  const ms = Number(params.get("ms")) || 0;
+  const was = Math.min(...Object.entries(progress.best).filter(([k]) => k.split(":").pop() === id).map(([, v]) => v));
+  g.card({ ms: ms || (progress.best[id] ?? 61230), newBest: !ms || ms < was, gold: progress.bracteates.includes(id), found: all, total: all, clean: true, pole: false, home: one.includes(id) && one.every((l) => progress.cleared.includes(l)), opened: id === "nabolaget" });
 }
 
 /**

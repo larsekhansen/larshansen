@@ -36,6 +36,14 @@ describe("?debug for Lars's links", () => {
     expect([...s.m.keys()]).toEqual([]);
   });
 
+  test("`&kept=` pretends the times under one key alone (order 123, #384 item 6): a picture of #379's two bugs", () => {
+    g.localStorage = store();
+    const every = debugProgress(new URLSearchParams("debug&cleared=langkaia&seen"))!;
+    expect(Object.keys(every.best).sort()).toEqual(["encore", "help:encore", "help:langkaia", "help:snappy:encore", "help:snappy:langkaia", "langkaia", "snappy:encore", "snappy:langkaia"]);
+    expect(debugProgress(new URLSearchParams("debug&cleared=langkaia&seen&kept=snappy:"))!.best).toEqual({ "snappy:langkaia": 41300, "snappy:encore": 31400 });
+    expect(debugProgress(new URLSearchParams("debug&cleared=langkaia&kept=classic"))!.best).toEqual({ langkaia: 41300 });
+  });
+
   test("what it staged is on window.__staged for a checker, beside window.__game", () => {
     g.localStorage = store();
     debugProgress(new URLSearchParams("debug&untold"));
