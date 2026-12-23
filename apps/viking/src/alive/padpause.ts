@@ -5,7 +5,8 @@
 // - on the line map Start opens the settings card, which is the map's pause (Escape and P open it there too, `alive/setup.ts`);
 // - on the pause card the cross or the stick moves the focus among the buttons shown, A presses the one chosen, B or Start resume (in
 //   "How it ran" B is its Back); on the settings card over it B is Back and Start goes on (`render/settings.ts`); on every other card of
-//   the game's (a Game over, a level's end, a level's file that did not come) the cross or the stick and A, as order 106's `cardPad` did.
+//   the game's (a Game over, a level's end, a level's file that did not come) the cross or the stick and A, as order 106's `cardPad` did,
+//   and on the broken step's card (order 123, #406 item 1) the same, read by frames, since a broken game takes no step.
 // The card's line names the pad's buttons when the pad paused or was the last thing played with (order 97's rule for the help line).
 // Read while the game steps (feel's `step` and `wait`), and by an animation frame of its own while the pause holds the steps, and only
 // while a pad is there: a page with none asks nothing more than whether one is. Whatever a pad held as the pause came or went is let go
@@ -165,6 +166,11 @@ export function createPadPause(page: PadPage) {
       const c = page.card();
       return !!c && !c.hidden && c.classList.contains("paused");
     },
+    /** The card a broken step shows is up (`broken`, `main.ts`'s `cardUp`): the game takes no step under it, so it is read by frames. */
+    stuck() {
+      const c = page.card();
+      return !!c && !c.hidden && c.classList.contains("broken");
+    },
     /**
      * A step the game takes (feel's `step` and `wait`), after its rules: Start in a level pauses (the page's `pause`, which may refuse,
      * as for Escape: a level's end, a door, his arrival); on the map it opens the settings card. Not while the way in's story is up (its
@@ -196,16 +202,24 @@ export function createPadPause(page: PadPage) {
       byPad = false;
       self.poll();
     },
+    /** The broken step's card came: what the pad holds is held, and its frames begin. */
+    broke() {
+      card.hold();
+      self.poll();
+    },
     /** The pause card went (resumed, Start again, To the map): nothing held carries into the game; Start must be let go first. */
     went() {
       play.hold();
       card.hold();
       page.letGo();
     },
-    /** A frame while the pause card is up and a pad is there: Start or B resume, the cross or the stick and A on its buttons. */
+    /**
+     * A frame while the pause card is up and a pad is there: Start or B resume, the cross or the stick and A on its buttons. Under the
+     * broken step's card (#406 item 1) the cross or the stick and A, as on every other card; what was held as it came must be pressed again.
+     */
     poll() {
       if (polling) return;
-      const g = self.up() ? page.pad() : null;
+      const g = self.up() || self.stuck() ? page.pad() : null;
       if (!g) return;
       polling = true;
       page.frame(() => ((polling = false), self.read()));
@@ -214,8 +228,11 @@ export function createPadPause(page: PadPage) {
     read() {
       const c = page.card();
       const g = page.pad();
-      if (!c || !g || !self.up()) return;
-      if (page.setting()) card.hold();
+      if (!c || !g || !(self.up() || self.stuck())) return;
+      if (self.stuck()) {
+        const e = card.read(handOf(g));
+        if (any(e)) page.shown(), drive(e, shownButtons(c), page.active());
+      } else if (page.setting()) card.hold();
       else {
         const e = card.read(handOf(g));
         if (any(e)) page.shown();
@@ -257,6 +274,8 @@ export function wirePadPause(letGo: () => void): PadPause | null {
   if (!finish) return pads;
   let was = false;
   new MutationObserver(() => {
+    // The broken step's card: it never goes (its buttons load the page again), and no step reads the pad under it.
+    if (pads.stuck()) return pads.broke();
     const up = pads.up();
     if (up === was) return;
     was = up;

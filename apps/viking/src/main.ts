@@ -979,6 +979,7 @@ function cardUp(kind: CardKind, title: string, line = "") {
   state.cardAt = state.steps;
   document.body.classList.toggle("cleared", kind === "clear");
   finishEl.classList.toggle("paused", kind === "paused");
+  finishEl.classList.toggle("broken", kind === "broken");
   finishAgain.hidden = finishSound.hidden = kind !== "paused";
   finishHelp.hidden = true;
   finishAgain.textContent = t.startAgain;

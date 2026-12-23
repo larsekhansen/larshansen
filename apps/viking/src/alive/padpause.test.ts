@@ -523,6 +523,57 @@ describe("the game's other cards by a pad (order 106's, kept)", () => {
     rest();
   });
 
+  test("the broken step's card (#406 item 1): no step reads the pad under it, so its frames do; the cross moves, A presses, after a let-go", () => {
+    rest();
+    const g = page();
+    g.tick();
+    press(A);
+    g.tick();
+    // A step threw: the game takes no step more, and the card comes with its two buttons (`cardUp("broken")`, its class `broken`).
+    expect(g.halting.broke()).toBe(true);
+    g.card.buttons = [button(g.card, "finish-on"), button(g.card, "finish-map")];
+    g.card.ran = [];
+    g.card.classes.add("broken");
+    g.card.hidden = false;
+    g.card.buttons[0].focus();
+    expect(g.pads.up()).toBe(false);
+    expect(g.pads.stuck()).toBe(true);
+    g.pads.broke();
+    expect(g.tick()).toBe(null);
+    // The A held as the card came is not a press on it.
+    g.frame();
+    g.frame();
+    expect(g.card.buttons[0].clicks).toBe(0);
+    rest();
+    g.frame();
+    press(DOWN);
+    g.frame();
+    expect(g.card.focused?.id).toBe("finish-map");
+    rest();
+    g.frame();
+    // Start and B do nothing here: the card has no resume and no back.
+    press(START);
+    g.frame();
+    press(B);
+    g.frame();
+    expect(g.card.buttons.map((b) => b.clicks)).toEqual([0, 0]);
+    expect(g.line()).toBe("");
+    rest();
+    g.frame();
+    press(A);
+    g.frame();
+    expect(g.card.buttons[1].clicks).toBe(1);
+    // The frames go on while the card is up and stop when it is gone or the pad is.
+    rest();
+    g.card.hidden = true;
+    g.frame();
+    g.frame();
+    press(A);
+    g.frame();
+    expect(g.card.buttons[1].clicks).toBe(1);
+    rest();
+  });
+
   test("`drive` moves the focus within the ends and presses the first when none has it", () => {
     const card = { focused: null as ButtonLike | null };
     const bs = ["a", "b", "c"].map((id) => button(card, id));
