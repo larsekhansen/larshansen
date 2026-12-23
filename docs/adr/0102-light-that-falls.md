@@ -35,6 +35,7 @@ A `Fall` has:
 **The sun is in the picture.** Every place is seen against its light, so shade falls toward the viewer: `cast` takes what stands on the
 street's backdrop, turns it over at the ground, leans and shortens it, and lays it on the ground in the place's shade colour. It is the
 things' own shapes, so nothing has to be drawn twice, and what a level adds to its backdrop casts from the day it is added.
+Upright, the sky's sun goes down behind the ridge as he climbs; then one is drawn above it, coming as the other goes, never two whole.
 
 **The grain is kept.** Every piece of light is a `sheet`: a small picture made once, each pixel one of a few named steps of one colour,
 edges drawn, no gradient and no blur. What moves is a kept picture moved or one of eight or ten kept pictures shown in turn.

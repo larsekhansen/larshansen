@@ -873,6 +873,7 @@ To light a level, in this order:
    no edge: make it a piece.
 3. **`air(l)`**: behind the street. `sun` (never lower than the ridge behind him), `wash` (the light in the air on its side), `stand` (shafts; he is lit in
    them), `road` (light on far water, from the shore toward him), `motes`, `over` (a farther layer down in value, so the nearer stands out).
+   `bank` (the land behind a terrace going down into shade). A level that lifts its own far view as he climbs asks `farAt` for the row.
 4. **`wall(l, g)`**: on the street's backdrop. `cast` takes the backdrop's shapes here; `glow` round a window, a dark hall as a `sheet`, `ripples` on hulls and piers.
 5. **`ground(l, g)`**: on the tiles, before anything he plays with. `tops(l.map)` is the ground in view; `foot` the ground's face going down in shade;
    `cover` a strip along every top; `thrown(g)` lays the cast shade; `pane` a window laid out on the ground; `pools` under lamps; `onlyWater` for what belongs in water.
@@ -880,6 +881,7 @@ To light a level, in this order:
 7. **`most`**: every colour laid in each part, with the most of it. `alive/falling.test.ts` draws the level along its route and names any it finds and `most` does
    not; `render/palette.test.ts` then holds every colour of the place under each of them 10 or more off every role. A light that lies on one thing alone
    says so (`on`, or `not`), and must then really do so.
+   What a level puts down for its light while it draws (Ekeberg's `TRAMS_AT`) the test must put down too, or it never sees it.
 
 Every piece of light is a `sheet`: a small picture made once from a function that gives each pixel a step, 0 for none; the steps are one
 colour at a few strengths (`stepsOf`). Make edges uneven with `wave`, never with noise a pixel wide. On a canvas the size of the view use only `lay`, `across` and `over`

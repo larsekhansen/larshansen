@@ -37,6 +37,9 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **On a canvas, the area is the price, and the blend mode chooses the area** (order 124): `source-in` and `copy` reach the whole canvas for
   a ten-pixel piece; reading a canvas that is drawn on next costs a hidden copy of it. 7.7 ms a frame became 2 by `source-atop` with the strength
   on the copy, by painting edges into the kept pieces, and by showing kept pictures in turn for what glitters.
+- **Green alone and red in the suite may be the suite that is right** (order 124): the light's test passed by itself and failed among the
+  others, where an earlier test's frames had left a tram standing. The tram's windows did lay more than the place said. *Before clearing
+  what leaks into a test, read what it found; then put it there on purpose.*
 - **A picture's size is not its ratio** (order 123): `tools/shots.ts --dpr=2 --size=…` gave pictures 390 wide and looked ignored; the
   ratio is the page's (it lays out and draws as at 2), and Firefox's `--screenshot` writes the screen in CSS pixels whatever the ratio,
   `--phone=iphone` too. The tool says so now. Crop the canvas or upscale to see device pixels.
