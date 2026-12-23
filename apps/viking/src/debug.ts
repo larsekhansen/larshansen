@@ -57,6 +57,21 @@ export function groundNear(map: Pick<TileMap, "surfaceBelow" | "width">, x: numb
 }
 
 /**
+ * Where to stand for `?x=` on a level's own carried ground (order 123, #418 item 5): Korketrekkeren's sledge run has no map tiles between
+ * columns 33 and 249, only its grounds (`everywhere`, each piece as still ground), so `groundNear` found nothing and `x` was ignored. The
+ * piece under x, or the nearest within four tiles either way; null if none.
+ */
+export function carriedNear(pieces: { x: number; y: number; w: number }[], x: number): { x: number; bottom: number } | null {
+  let best: { x: number; bottom: number; d: number } | null = null;
+  for (const p of pieces) {
+    const at = Math.max(p.x, Math.min(p.x + p.w - 1, x));
+    const d = Math.abs(at - x);
+    if (d <= 64 && (!best || d < best.d)) best = { x: at, bottom: p.y, d };
+  }
+  return best && { x: best.x, bottom: best.bottom };
+}
+
+/**
  * `?debug&x=` where the page found nothing to stand on at x (water first, and no `y`): he is put on the nearest ground (`groundNear`),
  * as the page puts him (`place` in `main.ts`), and shown there. True if he was moved. Nothing without `?debug`: the page's own `x`
  * reading is as it was.
@@ -67,7 +82,7 @@ export function landNear(params: URLSearchParams): boolean {
   if (!g || !params.has("x") || params.has("y") || !Number.isFinite(x) || g.play.def.id === "kart") return false;
   const map = g.play.map;
   if (map.surfaceBelow(x, 0) !== null) return false;
-  const at = groundNear(map, x);
+  const at = groundNear(map, x) ?? carriedNear(g.play.def.grounds?.everywhere() ?? [], x);
   if (!at) return false;
   placeBody(g.play.body, at.x, at.bottom);
   g.play.lastGround = { x: at.x, bottom: at.bottom };
