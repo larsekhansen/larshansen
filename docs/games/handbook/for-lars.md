@@ -1344,6 +1344,24 @@ https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
+## Small things (123)
+
+A sweep of small things earlier rounds left.
+Before and after: `apps/viking/tools/review/o123/after.md`.
+
+1. The plough's cough when you stomp it, at
+   night: it was dark smoke nobody could see;
+   now pale puffs, as its engine's when it
+   pulls free. Do they read as a cough?
+https://larshansen.dev/viking/?debug&told&pole&level=nabolaget&auto&steps=4610&feel=classic#nabolaget
+2. On a phone on its side, Game over keeps
+   the bar's row with its empty hearts over
+   the card. Right, or should they go?
+https://larshansen.dev/viking/?debug&told&touch&steps=400&level=langkaia&sky=day&hearts=1&lives=1&x=700&y=200&keys=r300#langkaia
+3. With a gamepad: if the game ever shows
+   "something broke", the pad now moves and
+   presses on that card too.
+
 ## Lighter frames (122)
 
 The same pictures with less work: Nordmarka,
