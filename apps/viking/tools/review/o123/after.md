@@ -50,7 +50,7 @@ as a measure, 1 doubt settled), plus the three tools items; left: #384.7 to the 
 
 ## 4. The measures
 
-The chain (`bin/measures123.sh`, from order 122's) started on the final code at 160813d, 08:13. Results below as each finished.
+The chain (`bin/measures123.sh`, from order 122's) ran on the final code at 160813d from 08:13 to 11:42; every step finished.
 
 - **Tests during the round**: the viking suite after the first group of commits 1,174 pass, 0 fail (361 s); after every code commit
   1,178 pass, 0 fail (354 s).
@@ -89,7 +89,10 @@ The chain (`bin/measures123.sh`, from order 122's) started on the final code at 
   references (the classic body, the snappy body on the classic routes and on its own); the maze's runs the same but for the line naming
   where the ghosts were written (o118's path against o123's), as in order 122; **the ghosts identical** (07b7a1800948).
 
-(The chain's further results follow as they finish.)
+- **The links** (11:42; `tools/links.ts`, one run, the whole list, on the final build): **326 of 326 addresses came up as named**, exit
+  0, 2,658 s (order 122's list was 325; the one more is this order's plough address). 0 binary files in the change.
+
+(The suites run again after the for-lars mend follow.)
 
 ## 5. Files
 
