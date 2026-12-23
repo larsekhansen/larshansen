@@ -293,5 +293,5 @@ the system's. The only images in the repository are screenshots for the docs
 - GitHub: `larsekhansen/larshansen`, public. `gh` is logged in on the Pi.
 - Deploy: a self-hosted runner on the Pi (`.github/workflows/deploy.yml`), triggered by a push
   to `main`.
-- Commits: the planner signs `Co-Authored-By: Claude Fable 5.2`; implementers
-  `Claude Opus 5.5`.
+- Commits: each names the model that made it, in the `Co-Authored-By:` line Claude Code gives that session. The history
+  holds several (Claude Fable 5.2, Opus 5.5, Opus 5.6).

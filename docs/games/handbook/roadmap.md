@@ -13,14 +13,14 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | Built, waiting for review | Nothing |
 | Lars | Here. Back from his holiday in December; he answers in person or through another of his sessions (7 and 11 December, `conversations.md`). On 23 December, through another session, he moved the team lead from Opus 5.5 to Opus 5.6 once order 123 was live. Standing permission as before ([`conversations.md`](conversations.md)). From his phone he has reported lag; #180 waits for a phone's numbers |
 | Weekly allowance | About 32 % used when order 123 was reviewed on 23 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
-| Paused? | Between leads (23 December): order 123 was the Opus 5.5 lead's last round and no order 124 was started; the next lead restarts the loop ([`playbook.md`](playbook.md), section 7) |
+| Paused? | No. The Opus 5.6 lead took over on 23 December and runs the loop ([`playbook.md`](playbook.md), section 7) |
 
 ## In flight
 
-Nothing. Order 124 is the next lead's: restart the loop ([`playbook.md`](playbook.md), section 7) and choose from the aspect map's ranking
-(`../aspects/README.md`), the open backlog and the roadmap. Every open `aspects` issue waits for a person (#180, #193 to #197); the
-buildable candidates the last lead saw: #433 (what is still heavy, T1), #436 and the rest of #430 (T4), A1 (the score, unheard by
-anyone), or a fresh assessment of the map against Silksong to find new gaps a round can build.
+Order 124 (light that falls, V3: a sun, a lamp or a window that falls on the place it stands in: shafts, cast shade, lit edges, warm panes
+on snow and marble; Langkaia in every hour first, then ten more day and evening places), building on `rays`
+(`../orders/124-light-that-falls.md`). After it: the night places' light (Nordmarka, Stortinget, Østensjøvannet, Gamle Oslo, Gamlebyen,
+the encore), with the same system.
 
 ## Next
 

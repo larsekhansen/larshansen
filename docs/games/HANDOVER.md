@@ -179,9 +179,8 @@ Things that went wrong and what to do about them:
   code in the first script and makes each level exactly one fetch.
 - Implementers reached "a scripted clear of 60 s" by adding waits on slow rides. Orders now say:
   reach it with distance and things to do.
-- Implementers sign their commits `Co-Authored-By: Claude Opus 5.5`, the model that did the
-  work; the planner's own commits say `Claude Fable 5.2`. Both are in the history. Not worth
-  rewriting.
+- A commit's `Co-Authored-By:` line names the model that made it, as Claude Code gives it to that
+  session. The history holds several names (Fable 5.2, Opus 5.5, Opus 5.6). Not worth rewriting.
 
 ## Checking, and its limits
 
