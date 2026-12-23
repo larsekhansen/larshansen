@@ -3391,6 +3391,7 @@ by drawer: `tools/review/o122/before.md`; after: `after.md`; scores: `aspects.md
   coloured soft light is, kept at rung 1. A new small glow stays `"soft"` (ADR 0072, "The key light").
 - **Open**: the maze's own screens draw every frame (the viking page cannot see when its picture stands; `packages/maze` was hands off);
   Gamle Oslo's street backdrop (`brick`, `archWindow`, about 11 ms); Østensjøvannet's sun still about 10 ms of lights; #314 item 3.
+- **Issues**: closed #248; commented on #314 (items 1 and 4) and #180; #433 (what is still heavy, what rung 1 drops next, the drawer timing into `tools/`), #434 for Lars (a phone at Nordmarka, the moon at step 1).
 
 ## Known weak spots, as of order 16
 

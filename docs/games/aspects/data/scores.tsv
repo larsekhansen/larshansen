@@ -3,7 +3,6 @@ Q3	Playtesting & iteration (meta)	2	4	1.5	1.5	1.5	high	5
 A1	Music & score	3	5	1	1	3.5	low	4.5
 P2	Responsiveness & latency	3	5	3	3	4	medium	3
 P3	Movement & physics feel	3	4	3	2.5	3	low	3
-T1	Performance, frame pacing & loading	3	4	3	2.5	3	low	3
 V1	Art direction & visual identity	3	5	3	3	4	medium	3
 V4	Readability & visual hierarchy	3	4	2.5	2.5	3	medium	3
 V5	Depth, parallax & layering	3	5	2.5	2.5	4	medium	3
@@ -18,6 +17,7 @@ P5	Feedback & juice	3	4	3	2	3.5	low	1.5
 P6	Camera & framing	3	4	3	2.5	3.5	medium	1.5
 S2	Level design & spaces	3	4	3	3	3.5	low	1.5
 S3	Challenge, difficulty & failure	3	4	3	3	3.5	low	1.5
+T1	Performance, frame pacing & loading	3	4	3	2.5	3.5	low	1.5
 V6	Animation & effects	3	4	3	2.5	3.5	low	1.5
 Q2	Player experience	1	4	2.5	2.5	2.5	low	1.5
 I1	HUD, text & legibility	2	4	2.5	2.5	3.5	medium	1

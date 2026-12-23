@@ -10,21 +10,21 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 2 | A1 Music & score | 3 | 5 | 3.5 | low | 4.5 |
 | 3 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 4 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 5 | T1 Performance, frame pacing & loading | 3 | 4 | 3 | low | 3 |
-| 6 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 7 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 8 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 9 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 10 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 11 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
-| 12 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 13 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 14 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
-| 15 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 16 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 17 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 18 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
-| 19 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 5 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
+| 6 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 7 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 8 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
+| 9 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 10 | V3 Colour, light & atmosphere | 2 | 4 | 3 | medium | 2 |
+| 11 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
+| 12 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 13 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
+| 14 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 15 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 16 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
+| 17 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 18 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
+| 19 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
 | 20 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 21 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 22 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
@@ -442,6 +442,8 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 
 ## V3 Colour, light & atmosphere: 3 of 5 (target 4, weight 2, confidence medium)
 
+**Held after order 122 (the lead, 23 December 2026): 3.** Order 122 (ADR 0072 amended) kept each level's key light at the quality ladder's rung 1, where a weak phone had lost Gamlebyen's moon, its sky and its reflection (51.5 % of that picture, now 0.0 % against rung 2), and Østensjøvannet's sun and the encore's beams; the look at the page's own quality is byte-identical. A step for the look on the phones that need the ladder, not for the look itself; unseen on a phone by a person.
+
 **Held after order 117 (the lead, 22 December 2026): 3.** Since order 117 (#409): upright, the night has its moon and halo where the wide view has them, lifted with the far view where the far ridge hides the kit's moon and never two (`render/upright.test.ts`); Kampen kirke reads against the night by its lit belfry and clock and the moon on its spire, nothing else lit. The aurora's broad band stays the wide view's alone upright, Nordmarka's night upright has no moon (#418), and nobody has looked at it on a phone. 3.5 if Lars finds the upright nights whole (#419).
 
 **Moved after order 82 (the lead, 12 December 2026): 2.5 to 3.** Since order 82: him separated from every ground and sky by a colour test (10 or more CIEDE2000 in every hour each level can show; least 10.2 by day); neighbours' skies 11.5 to 40.6 apart where six pairs stood 0.3 to 1.3; the far layers fade toward each place's own horizon; Rådhuset's rain as weather. The implementer proposed 3 and the lead agrees. Not more while nobody has named a mood from a picture, the far views of five neighbour pairs stay under 10 apart, and lamps still light no figures.
@@ -672,7 +674,9 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 - **G77** (I2.4; impact 3, effort M): No pause: no button, no key, no automatic pause on hide or cover.
 - **G78** (I2.2; impact 1, effort S): Map station targets unmeasured; the bar takes 27 % of a small phone on the map.
 
-## T1 Performance, frame pacing & loading: 3 of 5 (target 4, weight 3, confidence low)
+## T1 Performance, frame pacing & loading: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Moved after order 122 (the lead, 23 December 2026): 3 to 3.5.** Since order 122 (ADR 0101) the heaviest frames are a quarter to a half lighter with every picture byte-identical at all 85 places both ways up: each drawer timed at the heaviest places (`tools/review/o122/before.md`), then Nordmarka's night asking only the lights that reach the screen (its night 51.8 to 20.3 ms at its middle), a canvas still clear this frame drawn straight onto instead of through the kit's scratch and a copy, and fewer fills at Nordmarka's ridges and Østensjøvannet's sun. On the Pi, upright: the ten heaviest places 48.6 to 35.8 ms, Nordmarka's middle 72.1 to 39.7, the mean of the 85 places 27.05 to 25.08; on its side the ten heaviest 47.1 to 34.6; no canvas added, the first script 41 bytes smaller, no place heavier beyond the noise (two passes each, alternated). T1.8 too: the quality ladder's rung 1 now keeps each level's key light where it took Gamlebyen's moon, sky and reflection. With G52 and G53 done by order 90 and the way in light by orders 98 and 119, what the Pi can measure is done; the implementer proposed holding at 3 for want of a phone, and the lead moves it half a step on the largest cut in frame time any round has made, as A3 was moved after order 119 on its measurable half. Not 4: no frame time from a phone (G51, #180); Nordmarka's night still about 20 ms, Gamle Oslo's backdrop about 11.5, Østensjøvannet's sun about 10 (order 122's backlog issue).
 
 **Held after order 119 (the lead, 22 December 2026): 3.** Since order 119 (ADR 0099): the first script 58,457 to 53,112 bytes gzipped (Langkaia, its longship and the kit's landmarks in Langkaia's own file), so later work has room again; a first visit to Langkaia fetches 680 bytes more before its first frame (two files where one was), the map 5.2 kB less, over a modelled phone link within the run-to-run spread. The pause at rest draws once a minute or on a change (0.983 to 0.017 frames a second). Held: draws and frame time at the heaviest places unchanged, and still no frame time measured on a phone (G51).
 

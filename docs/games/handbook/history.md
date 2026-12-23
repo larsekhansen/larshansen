@@ -10,6 +10,21 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 122: lighter frames
+
+Order 122, lighter frames (`orders/122-lighter-frames.md`; branch `light`; built and reviewed on 23 December, PR #432; ADR 0101, ADR
+0072 amended): the only thing Lars had reported from his phone was lag, and since order 80 every layer of depth had made the upright
+frame heavier (the ten heaviest places 48.5 ms on the Pi). Item 0 timed each drawer at the heaviest places (`tools/review/o122/before.md`):
+the night was the largest part, then the passes, then the far layers. Four cuts, every one byte-identical at all 85 places both ways up,
+the day walk and the front page: Nordmarka's night asks only the lights that reach the screen (its night 51.8 to 20.3 ms at its middle);
+a canvas still clear this frame is drawn straight onto rather than through the kit's scratch canvas and a copy; Nordmarka's ridges and
+Østensjøvannet's sun in fewer fills. The ten heaviest upright 48.6 to 35.8 ms, Nordmarka's middle 72.1 to 39.7, the mean of the 85
+places 27.05 to 25.08; no canvas added, the first script 41 bytes smaller. The quality ladder's rung 1, which had dropped Gamlebyen's
+moon, sky and reflection with the small glows, now keeps each level's key light (`KEY` in `alive/props.ts`).
+
+What it left: for Lars, a phone's numbers at Nordmarka and the moon at step 1 (#434); for nobody, #433 (Nordmarka's night still 20 ms,
+Gamle Oslo's backdrop, Østensjøvannet's sun, the opera off the screen, the kit's whole-view tint, what rung 1 drops next).
+
 ## Order 121: loose ends, and a lost life heard
 
 Order 121, loose ends, and a lost life heard (`orders/121-loose-ends-and-a-lost-life.md`; branch `ends`; built on 22 December,
