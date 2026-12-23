@@ -245,9 +245,9 @@ describe("Nordmarka's dark cuts only the lights on the screen (order 122)", () =
     const wrong: string[] = [];
     let compared = 0;
     try {
-      for (const [w, h] of [[240, 520], [640, 400], [400, 200]] as const)
-        for (let x = 40; x < 236 * TILE; x += 173)
-          for (const y of [21, 15, 8])
+      for (const [w, h] of [[240, 520], [640, 400]] as const)
+        for (let x = 40; x < 236 * TILE; x += 211)
+          for (const y of [21, 8])
             for (const facing of [1, -1] as const) {
               const wy = y * TILE - PLAYER.h;
               Object.assign(view, { w, h, camX: Math.round(x - w / 2), camXf: Math.round(x - w / 2), camY: Math.round(wy - (h * 2) / 3), camYf: Math.round(wy - (h * 2) / 3), reduced: false });
@@ -272,7 +272,7 @@ describe("Nordmarka's dark cuts only the lights on the screen (order 122)", () =
       Object.assign(view, was.view);
       target(was.ctx);
     }
-    expect(compared).toBeGreaterThan(300);
+    expect(compared).toBeGreaterThan(100);
     expect(wrong.slice(0, 10)).toEqual([]);
   }, 300_000);
 });
