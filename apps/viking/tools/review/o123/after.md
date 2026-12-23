@@ -56,7 +56,15 @@ The chain (`bin/measures123.sh`, from order 122's) started on the final code at 
   1,178 pass, 0 fail (354 s).
 - **The first script**: 53,175 bytes gzipped by the viking app's own build against origin/main's 53,171 (+4).
 
-(The chain's results follow as they finish.)
+- **tsc** (08:14): 0 lines inside each of apps/viking, apps/landing, apps/iron-maze, apps/qr, apps/portfolio, packages/pixelkit,
+  packages/maze, and `-p tools` in apps/viking; the root's bare `tsc` prints its help (141 lines), as in order 122's measure (no root
+  tsconfig).
+- **The root build** (08:15): exit 0; the first script **53,175 bytes gzipped against origin/main's 53,171 (+4)**, limit 58,500. No other
+  chunk grows by 1 kB: `debug` +187, `feel` +58, the rest under 6 (`work/chunks.txt`).
+- **The 85 places' pictures** (08:43), upright and on its side, origin/main's build against the final one: **170 same, 0 differ, 0
+  missing**. No frame there draws an "fj".
+
+(The chain's further results follow as they finish.)
 
 ## 5. Files
 
