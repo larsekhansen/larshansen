@@ -148,23 +148,29 @@ export function tops(map: TileMap, only?: (letter: string) => boolean): Top[] {
   const c1 = Math.min(map.cols - 1, Math.floor((view.camX + view.w) / TILE) + 1);
   const r0 = Math.max(0, Math.floor(view.camY / TILE) - 1);
   const r1 = Math.min(map.rows - 1, Math.floor((view.camY + view.h) / TILE));
-  const open: (Top | undefined)[] = [];
-  for (let c = c0; c <= c1; c++)
-    for (let r = r0; r <= r1; r++) {
-      const top = map.isSolid(c, r) && (r === 0 || (!map.isSolid(c, r - 1) && !map.isWater(c, r - 1))) && map.tileAt(c, r) !== "B" && (!only || only(map.tileAt(c, r)));
-      const was = open[r];
-      if (!top) {
-        open[r] = undefined;
-        continue;
-      }
+  let open: (Top | undefined)[] = [];
+  // A crate stands on the ground, and is none.
+  const solid = (c: number, r: number) => map.isSolid(c, r) && map.tileAt(c, r) !== "B";
+  for (let c = c0; c <= c1; c++) {
+    // A wall that begins over the view goes down in its shade all the same.
+    let from = r0;
+    while (from > 0 && from > r0 - RIM_ROWS && solid(c, from)) from--;
+    const last = open;
+    open = [];
+    for (let r = from; r <= r1; r++) {
+      const top = solid(c, r) && (r === 0 || (!solid(c, r - 1) && !map.isWater(c, r - 1))) && (!only || only(map.tileAt(c, r)));
+      const was = last[r];
+      if (!top) continue;
       let deep = 1;
-      while (deep < RIM_ROWS && (r + deep >= map.rows || map.isSolid(c, r + deep))) deep++;
+      while (deep < RIM_ROWS && (r + deep >= map.rows || solid(c, r + deep))) deep++;
       if (was && was.deep === deep * TILE) {
         was.x1 = (c + 1) * TILE;
+        open[r] = was;
         continue;
       }
       out.push((open[r] = { x0: c * TILE, x1: (c + 1) * TILE, y: r * TILE, deep: deep * TILE }));
     }
+  }
   return out;
 }
 
@@ -429,6 +435,60 @@ export function treeShade(key: string, w: number, h: number, steps: readonly str
   });
 }
 
+/**
+ * Low light along a wall from its side: gold on the edge it meets first, breaking up over the stones as it goes in, each stone that stands
+ * out lit on that side with a pixel of shade behind it, until the wall is in its own shade. Laid on each wall in view whose side is open to it.
+ */
+export function rake(g: G, l: Lit, walls: readonly Top[], key: string, lit: string, shade: string, side: 1 | -1, wide = 72, high = 208, where?: (x: number, y: number) => boolean) {
+  const c = sheet(`rake ${key}`, wide, high, [rgba(shade, 0.3), rgba(lit, 0.16), rgba(lit, 0.3), rgba(lit, 0.48), rgba(lit, 0.7)], (x, y) => {
+    const u = side < 0 ? x : wide - 1 - x;
+    const reach = (0.62 + 0.38 * wave(y / 13, 5)) * (1 - (y / high) ** 2 * 0.6);
+    const k = 1 - u / (wide * reach);
+    if (k <= 0) return 0;
+    if (u < 2) return 5;
+    // The stones' own faces: courses eight rows high, each stone a little out or in.
+    const row = Math.floor(y / 8);
+    const off = (row % 2) * 7 + Math.floor(rnd(row, 3) * 4);
+    const s = Math.floor((u + off) / 14);
+    const out = rnd(s, row + 17);
+    const at = (u + off) % 14;
+    if (out > 0.45) {
+      if (at < 2 && y % 8 > 0) return k > 0.55 ? 5 : k > 0.25 ? 4 : 3;
+      if (at === 13) return y % 8 > 1 ? 1 : 0;
+      if (y % 8 === 1 && at < 9) return k > 0.4 ? 4 : 3;
+    }
+    return k > 0.72 ? 4 : k > 0.45 ? 3 : k > 0.18 + 0.2 * out ? 2 : 0;
+  });
+  for (const s of walls) {
+    const edge = side < 0 ? s.x0 : s.x1;
+    const beside = side < 0 ? edge - 1 : edge;
+    // How far down the wall's side stands open.
+    let open = 0;
+    while (open < s.deep && !l.map.isSolid(Math.floor(beside / TILE), Math.floor((s.y + open) / TILE))) open += TILE;
+    if (!open || beside < 0 || (where && !where(beside, s.y))) continue;
+    const w = Math.min(wide, s.x1 - s.x0);
+    const h = Math.min(high, open);
+    const x = Math.round((side < 0 ? s.x0 : s.x1 - w) - view.camX);
+    const y = Math.round(s.y - view.camY);
+    if (x < view.w && x + w > 0 && y < view.h && y + h > 0) g.drawImage(c, side < 0 ? 0 : wide - w, 0, w, h, x, y, w, h);
+  }
+}
+
+/** A beam from a narrow opening in a wall, falling through a dark room to a patch on its far wall: `run` across, `fall` down, the opening `h` high. */
+export function beam(key: string, run: number, fall: number, h: number, steps: readonly string[]): HTMLCanvasElement {
+  return sheet(`beam ${key} ${run} ${fall} ${h}`, run, fall + h + 6, steps, (x, y) => {
+    const l = x / run;
+    const top = l * fall;
+    const tall = h + l * 6;
+    if (y < top || y >= top + tall) return 0;
+    const n = steps.length;
+    // The patch where it meets the wall, clean-edged; before it only the lit dust, in fibres.
+    if (x >= run - 9 && y >= top + 1) return x >= run - 7 ? n : n - 1;
+    const f = wave((y - top) / 1.7, 7) * 0.6 + wave(x / 31 + y / 9, 8) * 0.4;
+    return Math.max(0, Math.ceil((n - 2) * (0.35 + 0.65 * f) * (1 - l * 0.45) - 0.2));
+  });
+}
+
 /** The light of an opening laid down along the ground (`pane`): the window's shape, its bars, spreading and fading as it goes. */
 export interface Pane {
   w: number;
@@ -475,21 +535,23 @@ export function road(g: G, t: number, x: number, y0: number, y1: number, wide: r
   if (atop) g.globalCompositeOperation = "source-atop";
   const a = Math.max(0, Math.round(y0));
   const b = Math.min(view.h, Math.round(y1));
-  for (let i = Math.max(0, Math.ceil((a - y0) / step)); y0 + i * step < b; i++) {
-    const y = Math.round(y0 + i * step);
+  // The nearer, the farther apart the waves that catch it.
+  for (let i = 0, at = y0; at < b; i++, at += step + Math.floor((at - y0) / 56)) {
+    const y = Math.round(at);
+    if (y < a) continue;
     const l = (y - y0) / Math.max(1, y1 - y0);
     const half = wide[0] + (wide[1] - wide[0]) * l;
     const n = 2 + Math.floor(half / 5);
     for (let k = 0; k < n; k++) {
       const q = rnd(i * 5 + k, seed);
       const beat = 0.5 + 0.5 * Math.sin(t * (0.011 + 0.012 * q) + q * 40);
-      const at = (rnd(k * 3 + i, seed + 2) - 0.5) * 2;
-      const near = 1 - Math.abs(at);
-      const s = near * 0.75 + beat * 0.6 - 0.35;
+      const u = (rnd(k * 3 + i, seed + 2) - 0.5) * 2;
+      const near = 1 - Math.abs(u);
+      const s = near * 0.75 + beat * 0.6 - 0.35 - (l > 0.6 ? (l - 0.6) * 1.4 : 0);
       if (s <= 0) continue;
       const w = Math.max(1, Math.round((1 + half * 0.45 * rnd(k + 9, i + seed)) * (0.5 + s)));
       g.fillStyle = colours[Math.min(colours.length - 1, Math.floor(s * colours.length))];
-      g.fillRect(Math.round(x + at * half - w / 2 + Math.sin(t * 0.013 + i) * 0.8), y, w, 1);
+      g.fillRect(Math.round(x + u * half - w / 2 + Math.sin(t * 0.013 + i) * 0.8), y, w, 1);
     }
   }
   g.globalCompositeOperation = "source-over";
