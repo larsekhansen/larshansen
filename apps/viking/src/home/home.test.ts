@@ -6,7 +6,7 @@ import { keep } from "../keep";
 import { keepLater } from "../render/light";
 import { AWAY } from "./away";
 import { CANDIDATES, CHOSEN, DARK, ICONS, TAB, figureOf, iconPixels, inCircle, placeIn, svgOf } from "./icon";
-import { NAME, SHORT, iconFiles, manifest, workerFile } from "./plugin";
+import { NAME, SHORT, forPlayers, iconFiles, manifest, workerFile } from "./plugin";
 import { crc32, png } from "./png";
 import { away, keeper, PREFIX, type Kept } from "./worker";
 
@@ -123,6 +123,11 @@ describe("the manifest and the head (order 110)", () => {
   test("the page links the icon, the touch icon and the manifest at /viking/, and its theme colour is the dark", () => {
     const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     expect(html).toContain('<link rel="icon" href="/viking/icon.svg" type="image/svg+xml" />');
+    // Order 123 (#395 item 3): a PNG tab icon, before the SVG one, and one the build writes.
+    const png = html.indexOf('<link rel="icon" href="/viking/icon-192.png" type="image/png" sizes="192x192" />');
+    expect(png).toBeGreaterThan(-1);
+    expect(png).toBeLessThan(html.indexOf('href="/viking/icon.svg"'));
+    expect(Object.keys(iconFiles())).toContain("icon-192.png");
     expect(html).toContain('<link rel="apple-touch-icon" href="/viking/icon-180.png" />');
     expect(html).toContain('<link rel="manifest" href="/viking/manifest.json" />');
     expect(html).toContain(`<meta name="theme-color" content="${DARK}" />`);
@@ -355,5 +360,27 @@ describe("the page's half (order 110)", () => {
       keepLater(new URLSearchParams(q), () => void n++);
       expect([q, n]).toEqual([q, asked ? 1 : 0]);
     }
+  });
+});
+
+describe("what the worker keeps (order 123, #395 item 2)", () => {
+  test("every asset and every chunk the first script reaches, not what only `?debug` or `?listen` brings", () => {
+    const chunk = (facade: string, imports: string[] = [], dynamicImports: string[] = [], isEntry = false) => ({ type: "chunk" as const, facadeModuleId: `/r/apps/viking/src/${facade}`, imports, dynamicImports, isEntry });
+    const bundle = {
+      "index.html": { type: "asset" as const },
+      "icon.svg": { type: "asset" as const },
+      "index.js": chunk("main.ts", ["i18n.js"], ["feel.js", "debug.js", "langkaia.js"], true),
+      "i18n.js": chunk("i18n.ts"),
+      "feel.js": chunk("render/feel.ts", ["i18n.js"], ["score.js"]),
+      "score.js": chunk("game/score/index.ts", [], ["listen.js"]),
+      "listen.js": chunk("listen.ts", ["shared.js"]),
+      "langkaia.js": chunk("levels/langkaia.ts", ["shared.js"]),
+      "shared.js": chunk("levels/shared.ts"),
+      "debug.js": chunk("debug.ts", ["bot.js"], ["grain.js", "langkaia-route.js", "langkaia.js"]),
+      "bot.js": chunk("game/bot.ts"),
+      "grain.js": chunk("grain/study.ts"),
+      "langkaia-route.js": chunk("levels/routes/langkaia.ts")
+    };
+    expect([...forPlayers(bundle)].sort()).toEqual(["feel.js", "i18n.js", "icon.svg", "index.html", "index.js", "langkaia.js", "score.js", "shared.js"]);
   });
 });

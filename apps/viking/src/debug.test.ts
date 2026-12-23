@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, test } from "bun:test";
-import { debugProgress, expose, groundNear, landNear } from "./debug";
+import { carriedNear, debugProgress, expose, groundNear, landNear } from "./debug";
 import { newPlay } from "./game/play";
 import { loadLevel } from "./levels/index";
 
@@ -34,6 +34,28 @@ describe("?debug for Lars's links", () => {
     // With pretended progress it is pretended, never stored.
     expect(debugProgress(new URLSearchParams("debug&untold&cleared=all"))?.cleared.length).toBe(16);
     expect([...s.m.keys()]).toEqual([]);
+  });
+
+  test("`&kept=` pretends the times under one key alone (order 123, #384 item 6): a picture of #379's two bugs", () => {
+    g.localStorage = store();
+    const every = debugProgress(new URLSearchParams("debug&cleared=langkaia&seen"))!;
+    expect(Object.keys(every.best).sort()).toEqual(["encore", "help:encore", "help:langkaia", "help:snappy:encore", "help:snappy:langkaia", "langkaia", "snappy:encore", "snappy:langkaia"]);
+    expect(debugProgress(new URLSearchParams("debug&cleared=langkaia&seen&kept=snappy:"))!.best).toEqual({ "snappy:langkaia": 41300, "snappy:encore": 31400 });
+    expect(debugProgress(new URLSearchParams("debug&cleared=langkaia&kept=classic"))!.best).toEqual({ langkaia: 41300 });
+  });
+
+  test("`&x=` on a level's carried ground (order 123, #418 item 5): Korketrekkeren's sledge run, where the map has no tiles", async () => {
+    const def = await loadLevel("korketrekkeren");
+    const map = newPlay(def).map;
+    const pieces = def.grounds!.everywhere();
+    for (const x of [1000, 2000, 3500]) {
+      expect(groundNear(map, x)).toBeNull();
+      const at = carriedNear(pieces, x)!;
+      expect(at.x).toBe(x);
+      expect(pieces.some((p) => p.x <= x && x < p.x + p.w && p.y === at.bottom)).toBe(true);
+    }
+    expect(carriedNear([{ x: 100, y: 200, w: 16 }], 150)).toEqual({ x: 115, bottom: 200 });
+    expect(carriedNear([{ x: 100, y: 200, w: 16 }], 180)).toBeNull();
   });
 
   test("what it staged is on window.__staged for a checker, beside window.__game", () => {

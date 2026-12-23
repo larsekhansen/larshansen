@@ -121,7 +121,7 @@ describe("the outline for words over the picture", () => {
 describe("a pair set closer never touches", () => {
   test("every pair in the kerning keeps a pixel of room between its letters, diagonals too", () => {
     const touching: string[] = [];
-    for (const pair of "Ty To Te Ta Tr Tu Tå Tø Va Yo Ya Ye LT LY LV AT P. P, F. F, T. T, Y. Y, V. V, r. r, f.".split(" ")) {
+    for (const pair of "Ty To Te Ta Tr Tu Tå Tø Va Yo Ya Ye LT LY LV AT P. P, F. F, T. T, Y. Y, V. V, r. r, f. fj".split(" ")) {
       // The second letter starts where the pair's width less its own width says.
       const at = width(pair) - width(pair[1]);
       expect(at).toBe(width(pair[0]));

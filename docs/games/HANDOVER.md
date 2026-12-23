@@ -3393,6 +3393,26 @@ by drawer: `tools/review/o122/before.md`; after: `after.md`; scores: `aspects.md
   Gamle Oslo's street backdrop (`brick`, `archWindow`, about 11 ms); Østensjøvannet's sun still about 10 ms of lights; #314 item 3.
 - **Issues**: closed #248; commented on #314 (items 1 and 4) and #180; #433 (what is still heavy, what rung 1 drops next, the drawer timing into `tools/`), #434 for Lars (a phone at Nordmarka, the moon at step 1).
 
+## Order 123: the next sweep
+
+Order 123 (`orders/123-the-next-sweep.md`; no ADR: no decision made or reversed; #430's list, #430 items 2 and 3, #433 item 7). Item 1's
+check: `tools/review/o123/before.md` (25 items, all still open); after: `after.md`; scores: `aspects.md`.
+
+- **A pad on the broken step's card** (`alive/padpause.ts`: `stuck`, `broke`; `main.ts`'s `cardUp` marks the card `broken`): read by
+  frames, as the pause card is, since a broken game takes no step. Every card of the game's now has a pad's hand.
+- **The worker keeps no tool's files** (`home/plugin.ts`, `forPlayers`): what only `?debug` and `?listen` load (44.5 kB gzipped) is
+  fetched from the network when asked; a new chunk reached only through those pages is left out by itself.
+- **Small things**: f and j kerned (`render/letters.ts`, `KERN`); the plough's cough in the frost white; a PNG tab icon before the SVG
+  one; `?debug&kept=`, `&card&ms=` (a card's best by key), `&x=` on a carried ground (Korketrekkeren's run); the foreground's rule is
+  24 px; `edgePath` waits for words over the picture; the ledge's float bound held by a test in the viking suite.
+- **Tools**: `tools/laps.ts` (where a frame's time goes, drawer by drawer: a lapped build into a folder, the tree written back; `--table`);
+  `tools/shots.ts` says the ratio is the page's and the pictures are in CSS pixels; `tools/tsconfig.json` says why `review/` is out;
+  `tools/review/rhythm.ts` prints columns low to high.
+- **Open**: #144 item 1 measured (a card's bar 204.3 px at 360 upright) and its mend proposed; #384 item 7 pictured for an eye; the
+  rest of #430's list in `after.md` §1 (not reached or left, each with why).
+- **Issues**: commented on #406, #144, #352, #363, #384 (item 7 kept by the lead: the empty hearts over Game over on its side), #395, #357, #309, #276, #318, #418, #314, #430 and #433; #436 (the plough's blows in the page's run against Bun's, the rest of #430's list, a test that fails near a whole minute of the wall clock), #437 for Lars (the plough's cough, the tab icon in Safari).
+- **The lead changes**: order 123 was the last round of the Opus 5.5 lead (11 to 23 December). The loop's prompt and how to restart it are in `handbook/playbook.md`, section 7.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

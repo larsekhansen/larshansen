@@ -13,7 +13,8 @@
 // at 2.625), each upright or, with `-side` (`iphone-side`), on its side; or any `WxH@ratio`. Without them a picture is taken at
 // a pixel ratio of 1, where a page 390 wide shows 391 art pixels across and a phone at 3 showed 294 (235 since order 84; `viewFor` in the kit's
 // `stage.ts`): every upright picture before order 84 showed about a third more of a level than a phone does. The picture is
-// the screen in CSS pixels (390 x 844), as Firefox takes it; a ratio and a pointer end the name (`_390x844_r3_touch`). Each file is named after the address's path and query. Every run gets a fresh Firefox profile,
+// the screen in CSS pixels (390 x 844), as Firefox takes it, whatever the ratio (with `--size` too: the ratio is the page's, not the
+// picture's, and the tool says so when `--dpr` is given); a ratio and a pointer end the name (`_390x844_r3_touch`). Each file is named after the address's path and query. Every run gets a fresh Firefox profile,
 // so nothing is remembered between pages (no stored best times, no lock on a shared profile).
 //
 // Firefox takes the picture at the page's load event. A page that still fetches after it (a built
@@ -182,6 +183,11 @@ if (import.meta.main) {
     console.error("--dpr wants a pixel ratio, as --dpr=3 or --dpr=2.625");
     process.exit(2);
   }
+  // Order 123 (#430 item 3): the ratio is the page's, never the picture's. Firefox's `--screenshot` writes the screen in CSS pixels
+  // whatever the ratio, with `--size` or `--phone` alike (390 x 844 for `--phone=iphone`): the page lays itself out and draws its canvas
+  // as a phone at that ratio does, and the picture is that screen at one pixel a CSS pixel. Said once, so a long page's shot 390 wide
+  // at `--dpr=2` is not taken for the flag ignored.
+  if (dprArg && dpr !== 1) console.error(`--dpr=${dpr}: the page sees ${dpr} device pixels a CSS pixel; the pictures are in CSS pixels, as Firefox takes them`);
   const touch = args.includes("--touch") || !!phone;
   const waitArg = args.find((a) => a.startsWith("--wait="));
   const waitMatch = waitArg ? /^--wait=(\d+)$/.exec(waitArg) : null;

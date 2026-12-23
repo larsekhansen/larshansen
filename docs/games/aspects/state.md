@@ -743,6 +743,8 @@ Red team: uphold (3 to 3). Versioned, tested, fault-tolerant saves; a killed tab
 
 ## T4 Robustness, bugs & QA: 3.5 of 5 (target 4, weight 2, confidence medium)
 
+**Held after order 123 (the lead, 23 December 2026): 3.5.** A sweep of #430's small items: fourteen of twenty-five done (a pad reaches the broken step's card, the last card it could not; `?debug&x=` on Korketrekkeren's run; the ledge's float bound held by a test; the installed worker keeps no tool's files), the rest each with its reason (`apps/viking/tools/review/o123/after.md`). None was a fault a player met; the rare paths closed. Not 4: the frame walk's one known hole (#363), a phone's numbers (#180), and the plough's blows in the page's run against Bun's (order 123's backlog issue).
+
 **Held after order 121 (the lead, 23 December 2026): 3.5.** Order 121 checked every item of the 44 open `backlog` issues in the code, with the file and line that shows its state (`apps/viking/tools/review/o121/before.md`: 188 items, 18 done since, 12 obsolete), closed five issues and commented on every issue with an item settled, and mended nine small ones; the app's tools are now under tsc, run by review.sh. The debt is listed and its state known, a step toward 4; 157 items stay open, most medium or Lars's.
 
 **Moved after order 78 (the lead, 11 December 2026): 3 to 3.5.** An error in a step or a draw no longer freezes the game silently: the kit's loop catches it, reports it once, and the viking page shows a card to restart the level (order 78, G83; held by `loop.test.ts`).

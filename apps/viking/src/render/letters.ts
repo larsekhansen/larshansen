@@ -4,7 +4,8 @@
 //
 // A glyph's box is eleven rows: 0 and 1 the accents over a capital (Å's ring, Ø's slash), 2 to 8 a capital (seven high), 4 to 8 the
 // x-height (five), 9 and 10 the descender. Lower case with an ascender stands as tall as a capital. One pixel between letters, three
-// for a space, and a few pairs set a pixel closer where they gape (`KERN`). The stroke is one pixel everywhere.
+// for a space, and a few pairs set a pixel closer where they gape (`KERN`; f and j since order 123, #363 item 2, j's hook
+// under f's arm with a pixel clear, as "Vikingfjorden" and nb's fjord and fjell read). The stroke is one pixel everywhere.
 //
 // This is the face alone: what a line of it measures, and its pixels painted once into a canvas (or given as an SVG path for the
 // page's own words), at a whole number of device pixels a glyph pixel. Where and how large each kind of word is drawn, and its
@@ -34,7 +35,7 @@ const DATA =
   "A57m1814187mB57y4a4a4a3OC53u44444428D57y4444443uE47y4a4a44F47y0a0a04G53u444a4a3eH57y0W0W0W7yI3447y44J42040403yK57y0W1G2844L47y404040M57y080m087yN57y0O0W307yO53u4444443uP57y0a0a0a0OQ53u4454245uR57y0a1a2a4OS52O4a4a4a38T504047y0404U53y4040403yV50S3W403W0SW57y201W207yX56C1G0W1G6CY50C0G7W0G0CZ564544a4K4CÆ67u0a0a7y4a44Ø7807u744a4K3y02Å57m1A151A7ma4205G5G7Wb47y4G4G3Wc43W4G4G4Gd43W4G4G7ye43W5G5G5Wf40G7u0K04g43WKGKGFmh47y0G0G7Wi17qj2G0Fqk47y102W4Gl23y40m57m0G7m0G7Wn47m0G0G7Wo43W4G4G3Wp4Vm4G4G3Wq43W4G4GVmr47m0W0G0Gs44W5G5G2Gt30G3u4Gu43m40407mv50m3040300mw53m4030403mx54G2W102W4Gy43mK0K0Fmz46G5G5G4mæ7205G5G3W5G5G5Wø4FW5G4m3uå4205I5L7Y043u44443u1400487y402468544a4O34284a4a3O441m187y10542S4K4K3a643u4a4a307404641a0S843O4a4a3O940O4a4a3u.140,2G0C0:14G;2G0CG!15y?50804540a0O'10C\"30C000C-3101010–410101010—6101010101010(23u44)2443u/3601m0C&53O4a5K2850+500103W1000%54C3C0W6O64…54000400040·110×32W102W↑50G087y080G↓510207y2010←50W1m2e0W0W→50W0W2e1m0W¤54G3W2W3W4G°3080K08#51G3u1G3u1G*30e0G0e=32W2W2W«4102W102W»42W102W10’20804‘20408“404080408”408040804é43W5G5K5Wè43W5K5G5Wê43a5I5I5aá4205G5K7Wó43W4G4K3Wü43q40407qö43a4G4G3aä4245G5G7aÉ47y4a4b44Ü53z4040403zÖ53v4444443vÄ57m1914197m";
 
 /** Pairs set a pixel closer, where a capital's arm or a slope leaves a gap a sign painter would close. */
-const KERN = new Set("Ty To Te Ta Tr Tu Tå Tø Va Yo Ya Ye LT LY LV AT P. P, F. F, T. T, Y. Y, V. V, r. r, f.".split(" "));
+const KERN = new Set("Ty To Te Ta Tr Tu Tå Tø Va Yo Ya Ye LT LY LV AT P. P, F. F, T. T, Y. Y, V. V, r. r, f. fj".split(" "));
 
 /** A glyph: its width and its columns' rows as bits. */
 interface Glyph {
@@ -168,7 +169,11 @@ export function path(text: string, x = 0, y = 0): string {
   return d;
 }
 
-/** The same line's outline (each ink pixel's eight neighbours that are not ink), as an SVG path: the pad's line of the ink. */
+/**
+ * The same line's outline (each ink pixel's eight neighbours that are not ink), as an SVG path. Nothing draws it yet (order 123, #318
+ * item 9): the pad draws its own outline (`render/pad.ts`); it waits for words over the picture that need a line round them (a label on
+ * the world), and its test keeps it right until then.
+ */
 export function edgePath(text: string, x = 0, y = 0): string {
   const on = new Set<string>();
   inkOf(text, (px, py) => on.add(`${px},${py}`));

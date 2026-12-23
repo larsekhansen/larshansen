@@ -145,7 +145,7 @@ between two (S2.7-1): the longest is Gamlebyen's last bench to the rune through 
 is where its new thing is taught; practise and twist are not told apart by the tool, and the table does not judge them. Korketrekkeren
 is one group by design (the sledge run he cannot stop on).
 
-| Level | Groups / rests (classic; snappy) | At rest | Longest between checkpoints: route, sloppy median (classic; snappy) | The shape along the route (classic): G a group, r a rest, columns, seconds |
+| Level | Groups / rests (classic; snappy) | At rest | Longest between checkpoints: route, sloppy median (classic; snappy) | The shape along the route (classic): G a group, r a rest, columns (low to high; "back" where the route walks back, in a boss's arena: order 123), seconds |
 |---|---|---|---|---|
 | langkaia | 3 / 4; 3 / 4 | 36 %; 31 % | 12.9, 15.1 s; 13.7, 13.8 s | r 5-43 (8) G 43-47 (1) r 47-64 (4) G 65-106 (12) r 106-119 (4) G 120-206 (27) r 206-213 (7) |
 | akershus | 6 / 5; 6 / 5 | 51 %; 49 % | 16.8, 22.2 s; 17.3, 22.2 s | G 7-21 (4) r 21-53 (7) G 53-82 (6) r 82-104 (4) G 105-110 (1) r 110-142 (6) G 143-223 (12) r 223-224 (6) G 224-233 (3) r 233-254 (5) G 254-265 (2) |
@@ -153,7 +153,7 @@ is one group by design (the sledge run he cannot stop on).
 | slottet | 5 / 4; 5 / 4 | 30 %; 33 % | 14.8, 15.5 s; 13.6, 14.5 s | G 4-33 (5) r 33-49 (5) G 50-127 (28) r 127-156 (5) G 156-193 (6) r 193-211 (6) G 211-211 (0) r 211-212 (3) G 212-229 (4) |
 | holmenkollen | 4 / 5; 3 / 4 | 42 %; 32 % | 9.3, 10.0 s; 11.1, 10.3 s | r 5-26 (4) G 26-62 (7) r 63-78 (3) G 79-104 (5) r 105-117 (3) G 118-171 (12) r 172-195 (3) G 195-205 (2) r 205-242 (6) |
 | akerselva | 4 / 3; 3 / 2 | 20 %; 13 % | 13.8, 16.3 s; 12.7, 17.0 s | G 4-20 (3) r 20-42 (4) G 42-114 (21) r 114-141 (6) G 142-156 (2) r 156-178 (4) G 178-245 (27) |
-| nordmarka | 4 / 4; 5 / 5 | 25 %; 27 % | 25.9, 25.9 s; 25.3, 25.9 s | r 4-20 (3) G 20-118 (20) r 118-138 (3) G 138-188 (8) r 188-202 (6) G 202-201 (6) r 201-209 (3) G 209-217 (11) |
+| nordmarka | 4 / 4; 5 / 5 | 25 %; 27 % | 25.9, 25.9 s; 25.3, 25.9 s | r 4-20 (3) G 20-118 (20) r 118-138 (3) G 138-188 (8) r 188-202 (6) G 201-202 back (6) r 201-209 (3) G 209-217 (11) |
 | stortinget | 6 / 5; 5 / 4 | 43 %; 39 % | 18.4, 24.4 s; 17.5, 19.2 s | G 4-13 (2) r 13-20 (2) G 20-46 (5) r 46-77 (8) G 77-90 (2) r 90-98 (6) G 99-160 (12) r 160-173 (8) G 174-244 (10) r 244-259 (3) G 259-269 (5) |
 | ekeberg | 7 / 6; 5 / 4 | 41 %; 32 % | 18.0, 20.0 s; 17.7, 20.3 s | G 4-11 (1) r 11-25 (6) G 26-50 (9) r 51-86 (8) G 87-116 (12) r 116-132 (3) G 132-183 (11) r 183-193 (2) G 193-200 (1) r 200-226 (4) G 226-230 (1) r 230-239 (2) G 239-250 (2) |
 | nabolaget | 4 / 4; 4 / 4 | 36 %; 38 % | 28.3, 29.9 s; 32.8, 52.2 s | r 4-15 (3) G 16-104 (31) r 104-138 (14) G 138-160 (6) r 161-173 (8) G 174-175 (9) r 175-178 (5) G 179-218 (8) |
@@ -163,7 +163,7 @@ is one group by design (the sledge run he cannot stop on).
 | ostensjovannet | 3 / 4; 1 / 1 | 22 %; 6 % | 10.6, 10.8 s; 9.2, 9.6 s | r 4-17 (2) G 17-26 (1) r 26-40 (2) G 41-92 (12) r 93-105 (2) G 105-230 (26) r 230-250 (4) |
 | bjorvika | 4 / 4; 4 / 4 | 24 %; 24 % | 10.6, 18.3 s; 13.9, 15.1 s | G 4-31 (5) r 31-44 (5) G 44-70 (5) r 70-95 (6) G 96-203 (28) r 203-219 (3) G 219-257 (13) r 258-264 (2) |
 | gamlebyen | 9 / 8; 6 / 5 | 30 %; 25 % | 52.5, 53.1 s; 51.1, 51.4 s | G 4-11 (1) r 11-21 (2) G 22-36 (3) r 36-51 (4) G 51-87 (8) r 87-96 (2) G 97-128 (6) r 129-143 (4) G 143-169 (5) r 169-188 (4) G 189-210 (5) r 210-219 (2) G 220-246 (17) r 246-246 (7) G 246-246 (11) r 246-246 (6) G 246-269 (15) |
-| encore | 1 / 1; 1 / 1 | 17 %; 16 % | 22.0, 22.6 s; 21.4, 22.9 s | r 4-18 (4) G 18-14 (19) |
+| encore | 1 / 1; 1 / 1 | 17 %; 16 % | 22.0, 22.6 s; 21.4, 22.9 s | r 4-18 (4) G 14-18 back (19) |
 
 Where the tool and the must disagree (a flag inside a group by the five-tile reach, the flattest stretch) is listed in
 `tools/review/o100/after.md` for a later round; nothing was changed for it.
