@@ -83,3 +83,11 @@ once, the bank once, the smoke as one piece) and §8.
 ## 4. The measures
 
 Pending: the chain (`bin/measures122.sh`) started at 02:55 on the final code (`572b69f`); each measure is written here as it finishes.
+
+- **tsc**: clean inside each app and package, `-p tools` in `apps/viking`, and review.sh's root check (`tsc --noEmit -p <each>` from
+  the root: exit 0, five of five). (The chain's bare `tsc` at the root prints its help, 141 lines, as at order 121: there is no root
+  tsconfig.)
+- **Sizes** (`work/build-root.log`, `work/chunks.txt`): the root build clean; the first script 53,212 to 53,171 bytes gzipped (41 fewer);
+  no chunk grew by 1 kB (the light file +145 bytes, the night's file +125, Østensjøvannet's +104).
+- **The 85 places' pictures** (`work/pics-m85-f85.txt`): upright as an iPhone takes them and on its side, origin/main's build against the
+  final one, at the quality the page picks by itself and with the page's motion on: **170 of 170 byte-identical**, none missing.
