@@ -29,6 +29,17 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **`pgrep -f` with a path killed the shell again** (order 122): `kill $(pgrep -f 'o122/bin/pics.sh')` matched the Bash call's own
+  command line (it held the same path) and ended it (exit 144), as on 13 December. List with `ps -eo pid,args | grep`, read the PIDs,
+  then `kill` them by number in a second call.
+- **Two names for one address lose pictures** (order 122): Nordmarka's middle and third heavy place share an address, and order 121's
+  `shoot.ts` renamed the one file twice; the second rename threw and every later place went unnamed. It copies now, then removes the
+  shots' own names.
+- **The first place of a list is slow** (order 122): `?debug&perf` at the first of the 85 places (Langkaia's start) ran 41 ms, sixth of
+  ten 32 ms; a cold browser. Read a list's first number with care, or open a throwaway place first.
+- **Time a frame by its parts before cutting** (order 122): a lap at each drawer (a scratch patch) showed Nordmarka's night at 50 of 72 ms
+  and the kit's passes at 5.6 ms of every frame; the ideas on the issues (#248) were each under a millisecond.
+
 - **A test's loop bounded by the clock it moves never ends** (order 121): `for (let t = bus.now + 1; t < bus.now + 30; …) ((bus.now = t), …)`
   read `bus.now` again each turn, so the bound ran ahead of `t` and the score's test hung until killed. Take the bound before the loop.
 - **Count a helper's rows against the items** (order 121): four read-only helpers triaged the backlog's 188 items in parallel, each

@@ -3370,6 +3370,28 @@ Order 121 (`orders/121-loose-ends-and-a-lost-life.md`; ADR 0100 amended; #427 it
   the order's scratch): whether a fall off the grid sounds wrong is for Lars's ear (§6 names the next eighth as the change if it does).
 - **Issues**: closed #143, #148, #237, #238, #285; commented on every issue with an item settled; #430 (the next sweep's list, `tools/review/` outside tsc, `shots.ts --dpr` with `--size`, the fall off the grid), #431 for Lars (listen and feel).
 
+## Order 122: lighter frames
+
+Order 122 (`orders/122-lighter-frames.md`; ADR 0101, ADR 0072 amended; the aspect map's T1; #248, #314 items 1 and 4). Item 0's timing
+by drawer: `tools/review/o122/before.md`; after: `after.md`; scores: `aspects.md`.
+
+- **Where a frame's time goes** can be seen again with the scratch lap patch (`~/.cache/claude-scratch-larshansen/o122/bin/lapon.py`,
+  `lapoff.py`, `kitlap.patch`, `build.sh <tag> lap`, `lapdev.sh`, `laps.py`): `?debug&perf` then ends its line with each drawer's ms.
+  It is not in the page.
+- **Nordmarka's night** (`render/night.ts`): `drawNight` leaves out the lights wholly off the screen (`onScreen`, `culled`); a level's
+  `lights` may give every light it has. Still the largest part of its frame (about 20 ms at its middle upright): every row is worked out
+  and joined though rows away from the lights are the night's alone; a copy of `drawDark` in the app that reuses that row is the next
+  cut (`after.md` §8).
+- **Clean passes** (`pass` in `render/light.ts`, `clean` in `main.ts`'s `pass`): the far layers, the mid-ground and the street's
+  backdrop are drawn on their own canvas, not copied from the kit's scratch. Nothing may draw on those canvases before their pass in a
+  frame (ADR 0101).
+- **Fewer fills**: same-coloured rectangles that never overlap may be one (Nordmarka's dawn ridges, Østensjøvannet's sun); see-through
+  pieces are never copied (ADR 0036).
+- **The key light** (`KEY` in `alive/props.ts`): a level's moon, sun, sky glow, their reflection, the encore's beams; drawn as a
+  coloured soft light is, kept at rung 1. A new small glow stays `"soft"` (ADR 0072, "The key light").
+- **Open**: the maze's own screens draw every frame (the viking page cannot see when its picture stands; `packages/maze` was hands off);
+  Gamle Oslo's street backdrop (`brick`, `archWindow`, about 11 ms); Østensjøvannet's sun still about 10 ms of lights; #314 item 3.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
