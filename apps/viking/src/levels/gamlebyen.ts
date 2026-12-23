@@ -9,7 +9,7 @@ import type { LedgeLook } from "@larshansen/pixelkit/props";
 import * as G from "@larshansen/pixelkit/swatches/ruins";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { EDGE, custom, drawProp, hash, tile as textured, type Grain, type Piece as GroundPiece } from "../alive/ground";
-import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, tone, type Grid, type Stuff } from "../alive/props";
+import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, tone, type Grid, type Stuff, KEY } from "../alive/props";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { keepBoxes, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { RUNE_CHARS } from "../game/runes";
@@ -374,7 +374,7 @@ function far(v: View) {
   ekeberg(horizon, dawn);
   if (dawn <= 0) return;
   const a = dawn.toFixed(3);
-  for (let y = Math.min(view.camY, horizon - 240); y < horizon; y += 3) light(view.camX, y, view.w, 3, "soft", `rgba(${dawnColor(horizon - y)}, ${a})`);
+  for (let y = Math.min(view.camY, horizon - 240); y < horizon; y += 3) light(view.camX, y, view.w, 3, KEY, `rgba(${dawnColor(horizon - y)}, ${a})`);
   // The sun, rising behind the hills: its glow, then its disc.
   const sx = Math.round(view.w * 0.72);
   const rise = view.reduced ? 1 : dawn * dawn * (3 - 2 * dawn);
@@ -382,13 +382,13 @@ function far(v: View) {
   for (const [r, al] of [[30, 0.16], [20, 0.3], [9, 1]] as const)
     for (let dy = -r; dy <= r; dy++) {
       const w = Math.round(Math.sqrt(r * r - dy * dy));
-      light(sx - w + view.camX, sy + dy, 2 * w + 1, 1, "soft", r === 9 ? G.sun : `rgba(${G.sunGlow}, ${(al * dawn).toFixed(3)})`);
+      light(sx - w + view.camX, sy + dy, 2 * w + 1, 1, KEY, r === 9 ? G.sun : `rgba(${G.sunGlow}, ${(al * dawn).toFixed(3)})`);
     }
   // The hills against it, and their lit rim.
   for (let x = 0; x < view.w; x++) {
-    light(x + view.camX, top(x), 1, horizon + 40 - top(x), "soft", `rgba(58, 53, 82, ${a})`);
+    light(x + view.camX, top(x), 1, horizon + 40 - top(x), KEY, `rgba(58, 53, 82, ${a})`);
     const near = Math.max(0, 1 - Math.abs(x - sx) / 160);
-    light(x + view.camX, top(x), 1, 1, "soft", `rgba(${G.dawnRim}, ${(dawn * (0.3 + 0.7 * near)).toFixed(3)})`);
+    light(x + view.camX, top(x), 1, 1, KEY, `rgba(${G.dawnRim}, ${(dawn * (0.3 + 0.7 * near)).toFixed(3)})`);
   }
 }
 
@@ -863,7 +863,7 @@ function reflections(v: View) {
   const streak = (x: number, y0: number, n: number, rgb: string, a = 0.5) => {
     for (let k = 0; k < n; k++) {
       const w = 6 - Math.min(4, k);
-      light(Math.round(x - w / 2 + Math.sin(tt * 0.05 + k) * 2 * still), y0 + 3 + k * 4, w, 1, "soft", `rgba(${rgb}, ${((a - k * 0.07) * (a / 0.5)).toFixed(2)})`);
+      light(Math.round(x - w / 2 + Math.sin(tt * 0.05 + k) * 2 * still), y0 + 3 + k * 4, w, 1, KEY, `rgba(${rgb}, ${((a - k * 0.07) * (a / 0.5)).toFixed(2)})`);
     }
   };
   const water = (QUAY + 1) * TILE;
@@ -873,13 +873,13 @@ function reflections(v: View) {
   if (dawn <= 0) return;
   // The dawn on the still water: the sky's colour along it, and the sun's path under the sun.
   const sun = view.camX + Math.round(view.w * 0.72);
-  light(Math.max(213 * TILE, view.camX), water, view.w, 2, "soft", `rgba(${G.sunGlow}, ${(0.35 * dawn).toFixed(3)})`);
+  light(Math.max(213 * TILE, view.camX), water, view.w, 2, KEY, `rgba(${G.sunGlow}, ${(0.35 * dawn).toFixed(3)})`);
   for (let k = 0; k < 9; k++) {
     const w = 18 - k * 2;
-    light(sun - w / 2, water + 3 + k * 3, w, 1, "soft", `rgba(${G.sunGlow}, ${((0.7 - k * 0.06) * dawn).toFixed(3)})`);
+    light(sun - w / 2, water + 3 + k * 3, w, 1, KEY, `rgba(${G.sunGlow}, ${((0.7 - k * 0.06) * dawn).toFixed(3)})`);
   }
   // And a little of its warmth on the street, over the night.
-  light(view.camX, view.camY, view.w, water - view.camY, "soft", `rgba(255, 176, 128, ${(0.1 * dawn).toFixed(3)})`);
+  light(view.camX, view.camY, view.w, water - view.camY, KEY, `rgba(255, 176, 128, ${(0.1 * dawn).toFixed(3)})`);
 }
 
 /**

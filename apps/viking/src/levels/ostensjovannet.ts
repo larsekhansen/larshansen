@@ -9,7 +9,7 @@ import { SINK, padState, padY, padsEverywhere, padsGround, stepPads, type PadSta
 import * as L from "@larshansen/pixelkit/swatches/lake";
 import { EDGE, custom, drawProp, edgesAt, hash, tile as textured, type Grain } from "../alive/ground";
 import { answers, drawAnswers, leanOf, paddle, plant, swimmer, tufts, type Tufts } from "../alive/answers";
-import { dot, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
+import { dot, prop, sculpt, silhouette, tone, type Grid, type Stuff, KEY } from "../alive/props";
 import { skyBand } from "../alive/upright";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
@@ -315,7 +315,7 @@ function farShore(v: View) {
         const bottom = x < view.w && near > 0.01 ? Math.min(y0 + 10, tops[x]) : y0;
         const c = bottom > y0 ? `rgba(${GLOW[i]}, ${(0.05 * (i + 1) * near).toFixed(3)})` : "";
         if (c === colour && bottom - y0 === h) continue;
-        if (colour) light(from + view.camX, y0, x - from, h, "soft", colour);
+        if (colour) light(from + view.camX, y0, x - from, h, KEY, colour);
         [from, h, colour] = [x, bottom - y0, c];
       }
     }
@@ -327,7 +327,7 @@ function farShore(v: View) {
         const colour = DISC[Math.min(DISC.length - 1, Math.floor(((y - sy + r) / (2 * r + 1)) * DISC.length))];
         let to = y;
         while (to < foot && DISC[Math.min(DISC.length - 1, Math.floor(((to - sy + r) / (2 * r + 1)) * DISC.length))] === colour) to += Math.min(3, foot - to);
-        light(sx + x + view.camX, y, 1, to - y, "soft", colour);
+        light(sx + x + view.camX, y, 1, to - y, KEY, colour);
         y = to;
       }
     }
@@ -916,7 +916,7 @@ function sunrise(v: View) {
     if (x % 8 === 0) {
       R(x, FLOOR + 3 + ((x * 3) % 5), 6, 1, `rgba(${L.sunGlow}, ${(0.35 * k * near).toFixed(3)})`);
       // The sun's path on the water, its own light after the twilight's tint.
-      if (near > 0.3) light(x, FLOOR + 3 + ((x * 3) % 5), 6, 1, "soft", `rgba(255, 200, 130, ${(0.5 * k * near).toFixed(3)})`);
+      if (near > 0.3) light(x, FLOOR + 3 + ((x * 3) % 5), 6, 1, KEY, `rgba(255, 200, 130, ${(0.5 * k * near).toFixed(3)})`);
     }
   }
   g.globalCompositeOperation = "source-over";
