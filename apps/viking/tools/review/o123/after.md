@@ -92,7 +92,11 @@ The chain (`bin/measures123.sh`, from order 122's) ran on the final code at 1608
 - **The links** (11:42; `tools/links.ts`, one run, the whole list, on the final build): **326 of 326 addresses came up as named**, exit
   0, 2,658 s (order 122's list was 325; the one more is this order's plough address). 0 binary files in the change.
 
-(The suites run again after the for-lars mend follow.)
+- **The suites again after the for-lars mend** (11:48 and 11:54): the branch **1,178 pass, 0 fail, 354.7 s**; with `REACH=classic`
+  **1,178 pass, 0 fail, 368.4 s** (origin/main's 359.2 s at 10:04: the branch 4.5 s faster). tsc from the root, `-p` each of
+  pixelkit, maze, landing, iron-maze and viking (review.sh's root check): 0 lines each.
+
+Every measure the order names finished. Not measured: nb's boards with "fj" (#363.2) in a picture; a phone's frame time (only the Pi).
 
 ## 5. Files
 
