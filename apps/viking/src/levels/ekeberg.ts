@@ -13,6 +13,7 @@ import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
 import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame } from "../alive/frames";
+import { bank, byWindow, cast, cover, falling, foot, glow, lamps, lay, onlyWater, pane, paneLeft, pools, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import type { LevelDef, View } from "./types";
@@ -1149,6 +1150,71 @@ function flourish(age: number, v: View) {
   });
 }
 
+// Its light (order 124, ADR 0102): no sun, the sky itself burns, hottest low on the right. It edges every roof, chimney, crown and bronze in
+// orange from there and lies in the glass; the grass goes to violet under long shade; the trams carry their own light along the ground.
+const FIRE_SKY = "#ffcfae";
+const VIOLET = "#2a1f58";
+const LAMPLIGHT = "#ffd6a4";
+/** Where the trams stood when they were drawn: their windows' light goes along the ground with them. */
+export const TRAMS_AT: { x: number; y: number }[] = [];
+const LONG_SHADE = { colour: VIOLET, a: 0.56, gone: 0.55, deep: 30, long: 0.62, lean: -1.35 };
+const TRAM_PANE = { w: 7, long: 17, lean: -0.35, bars: 0, rows: 0, steps: stepsOf(LAMPLIGHT, 4, 0.6), spread: 2 };
+/** The Scream's red ridges, far behind what these lie on. */
+const RIDGES = ["#a96b58", "#9d4c4b", "#894b54", "#b3745e", "#ad5954", "#94545a"];
+const FALLS: LevelDef["falls"] = {
+  evening: {
+    edges: {
+      mid: { side: 1, top: true, lit: rgba("#ffcba4", 0.7), soft: [rgba("#ff9f7c", 0.24), 4], shade: [[rgba("#2e2460", 0.26), 9], [rgba("#281e58", 0.24), 4]] },
+      between: { side: 1, top: true, lit: rgba("#ffd0ac", 0.85), soft: [rgba("#ff9f7c", 0.26), 3], shade: [[rgba("#281e58", 0.3), 6], [rgba("#22194c", 0.24), 3]] },
+      back: { side: 1, top: true, lit: rgba("#ffd0ac", 0.85), soft: [rgba("#ff9f7c", 0.22), 4], shade: [[rgba("#2a1f58", 0.24), 12], [rgba("#22194c", 0.24), 5]] }
+    },
+    him: { colour: "#ffc48f", shade: VIOLET, side: 1, at: (_l, x, y) => Math.max(0.5, byWindow(x, y)) },
+    most: {
+      air: [["#2a1f58", 0.84, { not: RIDGES }], ["#ffd6a4", 0.36, { not: RIDGES }], ["#ffb48c", 0.32, { not: RIDGES }]],
+      wall: [["#2a1f58", 0.5], ["#ffcfae", 0.36], ["#ffd6a4", 0.3]],
+      ground: [["#ffe2c4", 0.8], ["#2a1f58", 0.56], ["#ffcfae", 0.5], ["#ffd6a4", 0.6], ["#ff9f7c", 0.3]]
+    },
+    air(l) {
+      // The bands' own heat, low over the ridge, and what of it hangs in the air under the trees.
+      const y = Math.round(l.him);
+      if (!l.keep?.has(0.12)) lay(l.stage.depth(0.12), glow("heat", 132, stepsOf("#ffd9a6", 5, 0.22, 0.05), 0.62, 0.04), view.w * 0.66 - 132, y - (l.tall ? 172 : 122), 1, false);
+      // Under the terrace over the town the hillside goes down into violet, the last light on its upper edge.
+      bank(l, "ekeberg", rgba("#ffb48c", 0.3), VIOLET, 0.84, 8 * TILE);
+      const g = l.stage.depth(0.8);
+      lay(g, wash("dusk", "#ffb48c", 0.32, 0.72, 130), 0, y - 118, 1, false);
+      for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 20, stepsOf(LAMPLIGHT, 4, 0.36), 1, 0.08), w.x + w.w / 2 - 20, w.y + w.h / 2 - 20, 1, false);
+    },
+    wall(l, g) {
+      cast(l, g, LONG_SHADE);
+      // The quarry: the last light goes aslant over its upper benches, the pit already in the night's shade.
+      const q = sheet("quarry", QUARRY_BOX.w, QUARRY_BOX.h, [rgba(FIRE_SKY, 0.18), rgba(FIRE_SKY, 0.36), rgba(VIOLET, 0.18), rgba(VIOLET, 0.34), rgba(VIOLET, 0.5)], (x, y) => {
+        const f = y - 66 + x * 0.17 + (wave(x / 21, 5) - 0.5) * 10;
+        return f < -34 ? 2 : f < -6 ? 1 : f < 0 ? 0 : f < 16 ? 3 : f < 34 ? 4 : 5;
+      });
+      lay(g, q, QUARRY_BOX.x - view.camX, QUARRY_BOX.y - view.camY);
+      for (const w of windows) if (!w.own && w.h > 4) lay(g, glow("pane", 15, stepsOf(LAMPLIGHT, 3, 0.3), 1.05, 0.1), w.x + w.w / 2 - 15 - view.camX, w.y + w.h / 2 - 15 - view.camY);
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "hill", seen, VIOLET, [[5, 0.14], [16, 0.26], [34, 0.36], [62, 0.46]]);
+      const last = sheet("last light", 128, 6, [rgba(FIRE_SKY, 0.2), rgba(FIRE_SKY, 0.4)], (x, y) => (y < 1 + wave(x / 6, 4) * 2 ? 2 : y < 2 + wave(x / 9, 6) * 4 ? 1 : 0));
+      cover(g, last, seen);
+      thrown(g);
+      pools(g, seen, lamps, stepsOf(LAMPLIGHT, 4, 0.4));
+      for (const t of TRAMS_AT.splice(0)) {
+        const at = seen.find((s) => s.y >= t.y + 20 && s.y < t.y + 34 && t.x + TRAM_W > s.x0 && t.x < s.x1);
+        if (!at) continue;
+        for (let k = 0; k < 6; k++) {
+          const x = t.x + 4 + k * 10;
+          if (x > at.x0 && x + 12 < at.x1) lay(g, pane(TRAM_PANE), x - paneLeft(TRAM_PANE) - view.camX, at.y - view.camY, 1, false);
+        }
+      }
+      const pond = waters(l.map);
+      onlyWater(g, pond, 24, (y) => road(g, l.t, view.w * 0.66, y + 1, y + 26, [16, 34], [rgba("#ff9f7c", 0.3), rgba(FIRE_SKY, 0.5), rgba("#ffe2c4", 0.8)], 6, 2));
+    }
+  }
+};
+
 export const EKEBERG: LevelDef = {
   id: "ekeberg",
   rune: 8,
@@ -1156,6 +1222,7 @@ export const EKEBERG: LevelDef = {
   landmark: { nb: "Lia over Gamle Oslo", en: "The hillside above Gamle Oslo" },
   place: { nb: "Lia over Gamle Oslo", en: "The hillside above Gamle Oslo" },
   sky: "evening",
+  falls: FALLS,
   bed: "park",
   places: [{ kind: "horn", x: 3400, y: 384 }],
   map: MAP,
@@ -1279,6 +1346,7 @@ const VIEW_T = { t: 0 };
  */
 function tram(at: { x: number; y: number }, t: number) {
   const { x, y } = at;
+  if (falling.on && TRAMS_AT.length < 6) TRAMS_AT.push({ x, y });
   // The top of the rail under a column of it: the street, the trestle's slope, the stop at the top.
   const ground = (wx: number) => {
     const c = Math.floor(wx / TILE);

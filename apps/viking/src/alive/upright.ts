@@ -7,6 +7,7 @@ import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import type { SkyLook, View } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 import { hashed } from "./seeds";
+import { skyDressed } from "./falling";
 import { sped } from "./speeds";
 
 // The upright phone (order 45). On a screen taller than it is wide the view is 216 art pixels wide or more (240 until order 84) and two and a half
@@ -583,7 +584,8 @@ function gull(x: number, y: number, up: boolean, body: string, tip: string) {
 // --- The sky band ------------------------------------------------------------------------------------------------------
 
 /** What the level's tall sky holds over the far view, on an upright screen, under the bar's `top` rows; `w` says what (`Weather`). */
-export function skyBand(v: View, w: Weather, top: number) {
+export const skyBand = (v: View, w: Weather, top: number) => skyDressed(() => band(v, w, top));
+function band(v: View, w: Weather, top: number) {
   const phase = v.sky.phase;
   const tone = toneOf(phase, w.looks?.[phase]);
   const eye = eyeRow(v);

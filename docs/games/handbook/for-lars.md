@@ -1344,6 +1344,38 @@ https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
+## Light that falls (124)
+
+The sun, the moon, the lamps and the windows now
+lie on the houses, the ground, the water and on
+you, in eleven places. Each has one light of its
+own. Put `&nolight` in any address (after
+`debug`) to see it as it was.
+Before and after: `apps/viking/tools/review/o124/after.md`.
+Nobody has timed a phone: only the Pi.
+
+1. Langkaia by night: the foyer lies out on the
+   marble in long warm bars. Is it the Opera at
+   night, or is it too much?
+https://larshansen.dev/viking/?debug&told&level=langkaia&sky=night
+https://larshansen.dev/viking/?debug&nolight&told&level=langkaia&sky=night
+2. Rådhuset in the rain: one break in the cloud,
+   a curtain of light on the fjord, and you
+   upside down in the wet quay. Do you like
+   seeing yourself there, or does it disturb?
+https://larshansen.dev/viking/?debug&told&level=radhuset
+3. Korketrekkeren: the spruces' blue shade over
+   the run. Can you still see the track well
+   enough at full speed?
+https://larshansen.dev/viking/?debug&told&level=korketrekkeren
+4. Bygdøy, inside the ship hall: light from the
+   high windows over the old ship. Is it dark
+   enough to feel like indoors?
+https://larshansen.dev/viking/?debug&told&level=bygdoy&auto&steps=3170&feel=classic
+5. Vigelandsparken: sun through the limes. Calm,
+   or restless?
+https://larshansen.dev/viking/?debug&told&level=vigelandsparken
+
 ## Small things (123)
 
 A sweep of small things earlier rounds left.

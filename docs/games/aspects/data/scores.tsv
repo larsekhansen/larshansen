@@ -8,7 +8,6 @@ V4	Readability & visual hierarchy	3	4	2.5	2.5	3	medium	3
 V5	Depth, parallax & layering	3	5	2.5	2.5	4	medium	3
 Q1	Vision, coherence & identity	2	4	2.5	2.5	2.5	medium	3
 S4	Pacing, novelty & volume across the game	2	4	3	3	3	low	2
-V3	Colour, light & atmosphere	2	4	2.5	2.5	3	medium	2
 W2	World, setting & sense of place	2	4	3	3	3	medium	2
 A2	Sound effects, ambience & voice	3	4	3	2	3.5	low	1.5
 A3	Mix & audio implementation	3	4	2	1.5	3.5	medium	1.5
@@ -26,6 +25,7 @@ S1	Core mechanics & systems	2	4	3	3	3.5	low	1
 S5	Onboarding & teaching	2	4	3	3	3.5	low	1
 T2	Platform & device integration	2	4	3	3	3.5	medium	1
 T4	Robustness, bugs & QA	2	4	3	3	3.5	medium	1
+V3	Colour, light & atmosphere	2	4	2.5	2.5	3.5	medium	1
 S7	Social & shared play	1	2	1		1	high	1
 V2	Pixel art & rendering craft	3	4	2.5	2.5	4	medium	0
 I2	Menus, screens & flow	2	4	3	2.5	4	medium	0

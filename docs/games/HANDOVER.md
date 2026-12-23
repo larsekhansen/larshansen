@@ -179,9 +179,8 @@ Things that went wrong and what to do about them:
   code in the first script and makes each level exactly one fetch.
 - Implementers reached "a scripted clear of 60 s" by adding waits on slow rides. Orders now say:
   reach it with distance and things to do.
-- Implementers sign their commits `Co-Authored-By: Claude Opus 5.5`, the model that did the
-  work; the planner's own commits say `Claude Fable 5.2`. Both are in the history. Not worth
-  rewriting.
+- A commit's `Co-Authored-By:` line names the model that made it, as Claude Code gives it to that
+  session. The history holds several names (Fable 5.2, Opus 5.5, Opus 5.6). Not worth rewriting.
 
 ## Checking, and its limits
 
@@ -3412,6 +3411,25 @@ check: `tools/review/o123/before.md` (25 items, all still open); after: `after.m
   rest of #430's list in `after.md` §1 (not reached or left, each with why).
 - **Issues**: commented on #406, #144, #352, #363, #384 (item 7 kept by the lead: the empty hearts over Game over on its side), #395, #357, #309, #276, #318, #418, #314, #430 and #433; #436 (the plough's blows in the page's run against Bun's, the rest of #430's list, a test that fails near a whole minute of the wall clock), #437 for Lars (the plough's cough, the tab icon in Safari).
 - **The lead changes**: order 123 was the last round of the Opus 5.5 lead (11 to 23 December). The loop's prompt and how to restart it are in `handbook/playbook.md`, section 7.
+
+## Order 124: light that falls
+
+Order 124 (`orders/124-light-that-falls.md`; [ADR 0102](../adr/0102-light-that-falls.md), amends 0046 and 0054; the aspect map's V3). Before:
+`tools/review/o124/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: in eleven places the sun, the moon, the lamps and the windows lie on what stands in them: Langkaia (its four hours), Akershus,
+  Rådhuset, Slottet, Holmenkollen, Akerselva, Ekeberg, Bygdøy, Vigelandsparken, Korketrekkeren, Bjørvika. Nordmarka, Stortinget,
+  Østensjøvannet, Gamle Oslo, Gamlebyen, the encore, the map and the mound are untouched, to the pixel.
+- **Where it lives**: the engine `alive/falling.ts` (in feel's file, not the first script), Langkaia's light `alive/falls.ts`, every other
+  place's at the foot of its own file (`FALLS`), the type `Fall` in `levels/types.ts`. Three calls in `render` (`fall(0)`, `(1)`, `(2)` in
+  `main.ts`), `dress` round each layer's pass and `onHim`, `inWet` in feel's `him`. The kit has one new hook, `FINISH` in `kept.ts`: nothing
+  unless a page sets it, and only this page does.
+- **Off**: `?debug&nolight`, or `falling.on = false`: the pictures of before, byte for byte. One place: take `falls: FALLS` out of its level.
+- **Held by**: `alive/falling.test.ts` (what a place lays is what its `most` says; off is off; still with reduced motion; no fast turn; under
+  four megapixels) and `render/palette.test.ts` ("light and shade that fall are never a role's colour").
+- **How to light a place, or change one**: DESIGN's "Light that falls". What each has: COLOUR's table.
+- **#436 item 3**: `render/light.test.ts` has a clock of its own; it failed when the suite reached it near a whole minute.
+- **Issues**: #439 (the seven places without it, the cost on its side at Akerselva and Ekeberg, the weakest thing in each place, the gold medallion brown after dusk at rungs 1 and 0), #440 for Lars (five looks), #441 (one-frame stalls at first sight, older than this order: next); #436 commented.
 
 ## Known weak spots, as of order 16
 

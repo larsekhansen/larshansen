@@ -1,7 +1,7 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import type { CarrierDef, Lift, Travel } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
-import { kept } from "@larshansen/pixelkit/kept";
+import { kept, stamp } from "@larshansen/pixelkit/kept";
 import { LOAD_STEPS, type Launcher } from "@larshansen/pixelkit/launcher";
 import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { BRICK, CREATURE, FACADE, FLAG, GLASS, ICY, INK, LAND, LAMP, METAL, PAINT, PALETTE, PARADE, PLANTS, ROOF, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
@@ -21,6 +21,7 @@ import { hash, tile as textured, type Grain } from "../alive/ground";
 import { CAST, box as pbox, dot, post, prop, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { answers, drawAnswers, prints, shed } from "../alive/answers";
+import { along, cast, cover, glints, halo, lay, motes, over, rgba, road, stepsOf, sun, thrown, tops, treeShade, wash } from "../alive/falling";
 import type { LevelDef, View } from "./types";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, as order 51 found). */
@@ -354,16 +355,20 @@ function bigSpruce() {
  * A spruce's spire over its top tier (order 26, section 3c: its top was a flat tier five wide): a single pixel, a pixel,
  * then three, snow lying on the tip; the tier under it, five wide, starts with its snow as before.
  */
-function spire(x: number, top: number, green: string, snow: string = SNOW.lying, put = R) {
-  put(x, top - 4, 1, 1, snow);
-  put(x, top - 3, 1, 1, green);
-  put(x - 1, top - 2, 3, 1, green);
-  put(x - 1, top - 1, 3, 1, green);
-  put(x, top - 2, 1, 1, snow);
+function spire(x: number, top: number, green: string, snow: string = SNOW.lying) {
+  R(x, top - 4, 1, 1, snow);
+  R(x, top - 3, 1, 1, green);
+  R(x - 1, top - 2, 3, 1, green);
+  R(x - 1, top - 1, 3, 1, green);
+  R(x, top - 2, 1, 1, snow);
 }
 
 /** A spruce weighed down with snow, from its foot. */
 function spruce(x: number, foot: number, h: number) {
+  // A piece kept and copied (order 124), so the light can lie on its edge.
+  if (seen(x - 20, x + 21)) stamp(`hk spruce ${h}`, x - 20 - view.camX, foot - h - 4 - view.camY, 41, h + 5, () => spruceAt(20, h + 4, h));
+}
+function spruceAt(x: number, foot: number, h: number) {
   spire(x, foot - h, PLANTS.spruce);
   R(x - 1, foot - 4, 3, 4, PLANTS.spruceTrunk);
   for (let i = 0; i < h - 4; i++) {
@@ -931,12 +936,15 @@ function nearSpruces() {
     const c = Math.floor(wx / TILE);
     const foot = surfaceRow(Math.min(COLS - 1, c)) * TILE + 6;
     const h = 30 + ((i * 17) % 22);
-    spire(x, foot - h, mix(PLANTS.spruce, LAND.headland, 0.3), SNOW.far, box);
-    box(x - 1, foot - 4, 3, 4, PLANTS.spruceTrunk);
-    for (let k = 0; k < h - 4; k++) {
-      const half = Math.floor(2 + (k % 7) * 0.8 + k * 0.22);
-      box(x - half, foot - h + k, half * 2 + 1, 1, k % 7 === 0 ? SNOW.far : mix(PLANTS.spruce, LAND.headland, 0.3));
-    }
+    stamp(`hk near spruce ${h}`, x - 18, foot - h - 4 - view.camY, 37, h + 5, () => {
+      const green = mix(PLANTS.spruce, LAND.headland, 0.3);
+      spire(18, 4, green, SNOW.far);
+      R(17, h, 3, 4, PLANTS.spruceTrunk);
+      for (let k = 0; k < h - 4; k++) {
+        const half = Math.floor(2 + (k % 7) * 0.8 + k * 0.22);
+        R(18 - half, 4 + k, half * 2 + 1, 1, k % 7 === 0 ? SNOW.far : green);
+      }
+    });
   }
 }
 
@@ -973,6 +981,62 @@ function flourish(age: number, v: View) {
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a white still winter day on the hill: a pale cold sky, the low winter sun, thin streaks. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#a3b9cb", low: "#eef3f6", sun: { x: 0.3, up: 26, colour: "#fdf3dc" }, clouds: { kind: "streaks", n: 3, lit: "#f6f9fb", shade: "#c9d6e2", seed: 4 } } };
 
+// Its light (order 124, ADR 0102): a low winter sun on the left through air full of ice, with its ring and its two mock suns. Every spruce,
+// post and lift lies long and blue over the snow, turned from it; the crusts and the ice take its pale gold, and the snow glints.
+const FROST = "#fff0d2";
+const COLD = "#24305a";
+const OVER_SNOW = { colour: COLD, a: 0.42, gone: 0.5, deep: 58, long: 1.25, lean: 0.8 };
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: -1, top: true, lit: rgba("#fffdf6", 0.7), soft: [rgba("#fff2d8", 0.32), 5], shade: [[rgba("#7f8fb8", 0.18), 9], [rgba("#7f8fb8", 0.18), 4]] },
+      far: { side: -1, top: true, lit: rgba("#fff6e4", 0.7), soft: [rgba("#ffeccb", 0.24), 2], shade: [[rgba("#24305a", 0.24), 7], [rgba("#222c52", 0.22), 3]] },
+      mid: { side: -1, top: true, lit: rgba("#fff6e4", 0.75), soft: [rgba("#ffeccb", 0.26), 2], shade: [[rgba("#2a3868", 0.28), 7], [rgba("#24305a", 0.24), 3]] },
+      between: { side: -1, top: true, lit: rgba("#fff6e4", 0.85), soft: [rgba("#ffeccb", 0.28), 2], shade: [[rgba("#24305a", 0.3), 6], [rgba("#202a54", 0.24), 3]] },
+      back: { side: -1, top: true, lit: rgba("#fff6e4", 0.7), soft: [rgba("#ffeccb", 0.2), 2], shade: [[rgba("#24305a", 0.22), 5], [rgba("#202a54", 0.22), 2]] }
+    },
+    him: { colour: "#fff4dc", shade: COLD, side: -1, at: () => 0.5 },
+    most: {
+      air: [["#fff0d0", 0.34], ["#24305a", 0.2]],
+      ground: [["#fff0d2", 0.5], ["#24305a", 0.44]]
+    },
+    air(l) {
+      const at = sun(l, { x: 0.3, up: 26, tall: 128, r: 8, colour: "#fffaec", glow: stepsOf("#fff6e0", 6, 0.8, 0.08), wide: 78 });
+      const ring = halo("frost", 60, [rgba("#ffffff", 0.16), rgba("#fffdf4", 0.4), rgba("#fff3da", 0.72), "#fffdf2"]);
+      lay(l.stage.g, ring, at.x - (ring.width >> 1), at.y - (ring.height >> 1), 1, false);
+      const y = Math.round(l.him) + 8;
+      if (!l.keep?.has(0.4)) {
+        const near = l.stage.depth(0.4);
+        over(near, rgba("#24305a", 0.2), y - 90, y + 40);
+      }
+      // The sun on the fjord far below, and the frost in the air before the trees, brighter toward it.
+      const g = l.stage.depth(0.8);
+      lay(g, wash("frost", "#fff0d0", 0.34, 0.3, 170), 0, y - 170, 1, false);
+      if (l.lively) motes(g, l.t, 34, [255, 253, 244], 1, y - 170, y, 0.9, (x, r) => Math.max(0, 1 - Math.hypot(x - at.x, (r - at.y) * 0.8) / 130), 6);
+    },
+    wall(l, g) {
+      cast(l, g, OVER_SNOW);
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      const snow = treeShade("snow", 480, 132, [rgba("#fff6e6", 0.7), rgba(FROST, 0.5), ...[0.1, 0.2, 0.29, 0.37, 0.44].map((a) => rgba(COLD, a))], 0.8, 6, 51, [34, 72]);
+      cover(g, snow, seen, rgba(COLD, 0.44));
+      along(g, snow, (x) => { const y = rampHeight([HILL, RISE], x); return y === null ? null : Math.round(y); }, 4);
+      thrown(g);
+      // On the ice the sun itself, drawn out toward him.
+      for (const s of tops(l.map, "I")) {
+        g.save();
+        g.beginPath();
+        g.rect(s.x0 - view.camX, s.y - view.camY, s.x1 - s.x0, 9);
+        g.clip();
+        road(g, l.t, view.w * 0.3, s.y - view.camY + 1, s.y - view.camY + 12, [26, 44], [rgba(FROST, 0.5), rgba("#fffaf0", 0.8), "#ffffff"], 3, 1);
+        g.restore();
+      }
+      glints(g, l, (x) => seen.find((s) => x >= s.x0 && x < s.x1)?.y ?? null, "#ffffff");
+    }
+  }
+};
+
 export const HOLMENKOLLEN: LevelDef = {
   id: "holmenkollen",
   rune: 4,
@@ -981,6 +1045,7 @@ export const HOLMENKOLLEN: LevelDef = {
   place: { nb: "Hoppbakken", en: "The ski jump" },
   sky: "winterday",
   looks: LOOKS,
+  falls: FALLS,
   bed: "snow",
   places: [{ kind: "crowd", x: 4248, y: 560 }, { kind: "flag", x: 3361, y: 160 }],
   // The air in the snow: the far layers fade into a grey-white (order 22).

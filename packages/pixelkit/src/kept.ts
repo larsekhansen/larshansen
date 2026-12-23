@@ -30,6 +30,12 @@ function room(w: number, h: number) {
   return { s, sx: 0, sy: 0 };
 }
 
+/**
+ * A page's own finish on the shapes `stamp` keeps (order 124, opt-in: the viking page's falling light, a lit edge on the side that faces the
+ * sun): `done` paints it on the piece in its cell, once; `tag` keeps the piece so finished apart from the plain one. No other page sets it.
+ */
+export const FINISH: { tag: string; done?: (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void } = { tag: "" };
+
 /** The sheet's cell for `key`, drawn by `draw` the first time with (ox, oy) of `R`'s world at its top left. */
 function cell(key: string, w: number, h: number, ox: number, oy: number, draw: () => void) {
   let at = keptAt.get(key);
@@ -99,7 +105,8 @@ export function stamp(key: string, x: number, y: number, w: number, h: number, d
     view.camY = was.camY;
     return;
   }
-  const at = cell(key, w, h, 0, 0, draw);
+  const f = FINISH.done;
+  const at = cell(FINISH.tag + key, w, h, 0, 0, f ? () => (draw(), f(ctx(), view.camX * -1, view.camY * -1, w, h)) : draw);
   ctx().drawImage(at.canvas, at.sx, at.sy, w, h, x, y, w, h);
 }
 

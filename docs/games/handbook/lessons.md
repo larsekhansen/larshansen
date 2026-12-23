@@ -29,6 +29,21 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **Ask how much of a colour a place can take before drawing with it** (order 124): the first light at four places looked right and broke a role
+  (firelight on stone is the copper he takes; a moonlit fjord is the calm outline). A ten-line script that lays a colour on each of a
+  place's fields in steps and names the first role that comes near answered in a second; choosing paler or yellower kept the look.
+- **A test that draws and writes down what is laid finds bugs that eyes pass** (order 124): the pictures of Holmenkollen had lost its
+  near spruces (drawn at the wrong row, off the screen) and nobody had missed them; the speeds test, counting pixels a layer shows, said a speed had gone.
+- **On a canvas, the area is the price, and the blend mode chooses the area** (order 124): `source-in` and `copy` reach the whole canvas for
+  a ten-pixel piece; reading a canvas that is drawn on next costs a hidden copy of it. 7.7 ms a frame became 2 by `source-atop` with the strength
+  on the copy, by painting edges into the kept pieces, and by showing kept pictures in turn for what glitters.
+- **A frame time needs places nobody touched, and its ports and turns changed about** (order 124): three lit places read +3 to +5 ms after a small
+  change. Untouched places in the same list read +0.8 too, and zero when the two builds changed ports: that part was the setup. What was left was real
+  (a sheet of light laid over a view's width of empty air) and went away when it was laid on the crowns alone. *Time the build before the change, the build
+  after and `main` in one hour, turned about, with untouched places among them, and load each place twice: the first load clears up after the one before.*
+- **Green alone and red in the suite may be the suite that is right** (order 124): the light's test passed by itself and failed among the
+  others, where an earlier test's frames had left a tram standing. The tram's windows did lay more than the place said. *Before clearing
+  what leaks into a test, read what it found; then put it there on purpose.*
 - **A picture's size is not its ratio** (order 123): `tools/shots.ts --dpr=2 --size=…` gave pictures 390 wide and looked ignored; the
   ratio is the page's (it lays out and draws as at 2), and Firefox's `--screenshot` writes the screen in CSS pixels whatever the ratio,
   `--phone=iphone` too. The tool says so now. Crop the canvas or upscale to see device pixels.

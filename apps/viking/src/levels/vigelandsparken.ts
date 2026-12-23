@@ -1,7 +1,7 @@
 import { column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import type { CarrierDef, Lift } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
-import { R, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, LAND, PAINT, PALETTE, PLANTS, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
@@ -29,6 +29,7 @@ import { rampOf } from "../alive/ramp";
 import { tile as textured, type Grain } from "../alive/ground";
 import { box as pbox, dot, lamp, pool, prop, sculpt, silhouette, tone, type Grid, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
+import { across, cast, dapple, farRow, fields, foot, lay, leaves, motes, onlyWater, over, rgba, road, shafts, stand, stepsOf, sun, thrown, tops, wash, waters, wave, type Shafts } from "../alive/falling";
 import { SPARROW, answers, drawAnswers, flock, shed } from "../alive/answers";
 
 /** Whether world x0..x1 is on the screen (as the kit's `seen`; kept here so this level's file takes no new import, order 51). */
@@ -1188,6 +1189,87 @@ const BOWL: LedgeLook = { body: V.granite, top: V.graniteLight, edge: V.graniteD
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a soft warm summer afternoon in the park: a soft blue going to a peach haze, many soft clouds. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#7cabd9", band: ["#c5d8e4", 0.55], low: "#f4e4cf", sun: { x: 0.78, up: 72, colour: "#fff0c8" }, clouds: { kind: "puffs", n: 5, lit: "#fdf7ef", shade: "#e0d6d6", seed: 17 } } };
 
+// Its light (order 124, ADR 0102): the afternoon sun low over the crowns, a little to the right. Shafts come down between the limes, their
+// leaves' shade lies moving on the gravel, the gate and the lamps are laid long over the path toward him, and every crown, pillar and
+// granite figure has a warm edge on its right and a cool side on its left.
+const SUN = "#fff1c2";
+const SHADE = "#2b2a62";
+const LONG = { colour: SHADE, a: 0.5, gone: 0.6, deep: 16, long: 0.42, lean: -1.25 };
+/** The sun through the limes: as tall as the rows' highest crown. */
+const PARK_SUN: Shafts = { key: "park", colour: SUN, most: 0.8, lean: 0.62, h: 84, n: 11, span: 420, wide: [3, 13], from: [0.03, 0.4], to: [1.2, 1.7], seed: 12 };
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: 1, top: true, lit: rgba("#fffaf0", 0.6), soft: [rgba("#fff0c8", 0.3), 5], shade: [[rgba("#8f93c4", 0.16), 8], [rgba("#8489c0", 0.18), 3]] },
+      far: { side: 1, top: true, lit: rgba("#fff3c0", 0.7), soft: [rgba("#ffeeb0", 0.34), 5], shade: [[rgba("#2f5260", 0.3), 14], [rgba("#2b4562", 0.26), 6]] },
+      mid: { side: 1, top: true, lit: rgba("#fff6cf", 0.7), soft: [rgba("#ffefb8", 0.26), 4], shade: [[rgba("#33486a", 0.22), 9], [rgba("#2f3c66", 0.22), 4]] },
+      between: { side: 1, top: true, lit: rgba("#fff6cf", 0.8), soft: [rgba("#ffefb8", 0.24), 3], shade: [[rgba("#2f3c66", 0.26), 7], [rgba("#2b2a62", 0.24), 3]] },
+      back: { side: 1, top: true, lit: rgba("#fff6d6", 0.75), soft: [rgba("#fff0c0", 0.22), 3], shade: [[rgba("#3a3f74", 0.2), 6], [rgba("#2f3066", 0.24), 3]] }
+    },
+    him: { colour: "#fff2c4", shade: SHADE, side: 1, at: () => 0.25 },
+    most: {
+      air: [["#fff6ce", 0.88], ["#1f5648", 0.42], ["#ffe9b4", 0.18]],
+      wall: [["#fff8de", 0.55], ["#fff1c2", 0.3]],
+      ground: [["#2b2a62", 0.5], ["#fff8de", 0.5, { not: ["#79a85a"] }], ["#fff1c2", 0.44]]
+    },
+    air(l) {
+      sun(l, { x: 0.78, up: 72, tall: 88, r: 6, colour: "#fff0c8", glow: stepsOf("#ffeec4", 6, 0.6, 0.07), wide: 92 });
+      const g = l.stage.depth(0.8);
+      const foot = farRow(FLOOR, 0.8);
+      // Under the crowns it is cool and green: the farther rows of trees go down in it, so what comes through between them is light.
+      for (const f of [0.2, 0.4]) if (!l.keep?.has(f)) over(l.stage.depth(f), rgba("#1f5648", f < 0.3 ? 0.2 : 0.42), foot - 96, foot);
+      // The open gravel behind the trees: the sun lies on it in leaning fields between the crowns' shade.
+      across(l.stage.g, fields("park", 384, 46, [rgba("#7f86b8", 0.3), rgba("#6d78b0", 0.52)], 0.62, 7, 0.62, 31), -layerOrigin(0.3), foot - 38);
+      lay(g, wash("park", "#ffe9b4", 0.18, 0.78, 190), 0, foot - 190, 1, false);
+      // It comes in at the crowns' gaps: over them only on the limes themselves, each begun at its own height, and whole between the trunks.
+      // Nothing of it stands in the open sky.
+      const x = -layerOrigin(0.9) + (l.lively ? Math.sin(l.t * 0.004) * 3 : 0);
+      const under = (c: CanvasRenderingContext2D, y0: number, y1: number, draw: () => void) => {
+        c.save();
+        c.beginPath();
+        c.rect(0, y0, view.w, y1 - y0);
+        c.clip();
+        draw();
+        c.restore();
+      };
+      if (!l.keep?.has(0.4)) under(l.stage.depth(0.4), foot - PARK_SUN.h, foot - 34, () => across(l.stage.depth(0.4), shafts(PARK_SUN), x, foot - PARK_SUN.h, 1, true));
+      under(g, foot - 34, foot, () => stand(g, PARK_SUN, x, foot));
+      if (l.lively) motes(g, l.t, 26, [255, 246, 206], 0.95, foot - 130, foot - 6, 0.9, (x, y) => wave((x + 0.62 * y + view.camX) / 26, 9), 6);
+    },
+    wall(l, g) {
+      // On the pond under the bridge the sun's road, and its light thrown up on the granite.
+      cast(l, g, LONG);
+      const x = view.w * 0.78;
+      const y = FLOOR + 6 - view.camY;
+      if (55 * TILE < view.camX + view.w && 105 * TILE > view.camX) {
+        g.save();
+        g.beginPath();
+        g.rect(54 * TILE - view.camX, y, 51 * TILE, 80);
+        g.clip();
+        road(g, l.t, x, y + 10, y + 78, [14, 40], [rgba(SUN, 0.3), rgba("#fff8de", 0.55), rgba("#fffcee", 0.85)], 6, 2);
+        g.restore();
+      }
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "park", seen, SHADE, [[13, 0.14], [24, 0.24], [44, 0.34], [70, 0.44]], 160, FLOOR);
+      const lawns = tops(l.map, "#");
+      const sway = l.lively ? Math.round(Math.sin(l.t * 0.012) * 1.4) : 0;
+      const shadeSheet = leaves("limes", 256, 13, [rgba(SHADE, 0.26), rgba(SHADE, 0.4)], 21);
+      const spots = dapple("limes", 256, 13, stepsOf(SUN, 3, 0.44), 33, 22);
+      for (const s of lawns) {
+        const a = s.x0 - view.camX;
+        const b = s.x1 - view.camX;
+        across(g, shadeSheet, sway - view.camX, s.y - view.camY, 1, false, Math.max(0, a), Math.min(view.w, b));
+        across(g, spots, -sway - view.camX, s.y - view.camY, 1, false, Math.max(0, a), Math.min(view.w, b));
+      }
+      thrown(g);
+      const pond = waters(l.map);
+      onlyWater(g, pond, 27, (y) => road(g, l.t, view.w * 0.78, y + 2, y + 44, [12, 34], [rgba(SUN, 0.26), rgba("#fff8de", 0.5), rgba("#fffcee", 0.8)], 6, 2));
+    }
+  }
+};
+
 export const VIGELANDSPARKEN: LevelDef = {
   id: "vigelandsparken",
   rune: 11,
@@ -1199,6 +1281,7 @@ export const VIGELANDSPARKEN: LevelDef = {
   // Order 86 (#255): its far view takes its own light, the warm gold of the afternoon.
   farLight: { day: "#e9d49c" },
   looks: LOOKS,
+  falls: FALLS,
   bed: "park",
   places: [{ kind: "fountain", x: 1544, y: 304 }, { kind: "sparrow", x: 2330, y: 312 }],
   map: MAP,

@@ -14,6 +14,7 @@ import { CAST, dot, prop, tone, type Grid, type Stuff } from "../alive/props";
 import { hash } from "../alive/ground";
 import { EIDER_DRAKE, EIDER_DUCK, JACKDAW, answers, drawAnswers, flock, grass, paddle, tufts } from "../alive/answers";
 import { tbaneDoor } from "../render/furniture";
+import { across, beam, cast, falling, farRow, foot, glow, lay, onlyWater, rake, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 
@@ -901,6 +902,90 @@ const hovedoya = () =>
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a cold clear morning on the walls: the sun low in the east, a gold-white horizon, a few high streaks. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#6b9fd8", band: ["#f0dcc0", 0.34], low: "#eceee6", sun: { x: 0.18, up: 46, colour: "#fff4d2" }, clouds: { kind: "streaks", n: 4, lit: "#fbf4e6", shade: "#d3dbe6", seed: 3 } } };
 
+// Its light (order 124, ADR 0102): an early sun low over the fjord, far to the left. It lies along the walls from that side, gold on each
+// edge it meets and breaking up over the stones; the merlons' shade goes long over the walk; in the keep it comes in at the slits.
+const GOLD = "#ffeec2";
+const VIOLET = "#2e2c60";
+const FIRELIGHT = "#ffc890";
+const TEETH = { colour: VIOLET, a: 0.56, gone: 0.6, deep: 20, long: 1.5, lean: 1.3 };
+/** The fires and the slits' beams are inside the keep: the castle's wooden doors and gate are not. */
+const KEEP_ONLY = { not: ["#6b4a2f", "#52362a", "#47271c"] };
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: -1, top: true, lit: rgba("#fffaf0", 0.6), soft: [rgba("#fff0c8", 0.3), 5], shade: [[rgba("#8f93c4", 0.18), 8], [rgba("#8489c0", 0.18), 3]] },
+      far: { side: -1, top: true, lit: rgba("#fff4d6", 0.7), soft: [rgba("#ffe9b8", 0.24), 3], shade: [[rgba("#3f4a86", 0.2), 8], [rgba("#38407c", 0.2), 4]] },
+      mid: { side: -1, top: true, lit: rgba("#fff4d6", 0.75), soft: [rgba("#ffe9b8", 0.26), 4], shade: [[rgba("#38407c", 0.22), 8], [rgba("#322f66", 0.2), 4]] },
+      between: { side: -1, top: true, lit: rgba("#fff4d6", 0.85), soft: [rgba("#ffe9b8", 0.26), 2], shade: [[rgba("#322f66", 0.26), 5], [rgba("#2a2758", 0.24), 2]] },
+      back: { side: -1, top: true, lit: rgba("#fff4d6", 0.75), soft: [rgba("#ffe9b8", 0.2), 4], shade: [[rgba("#322f66", 0.22), 8], [rgba("#2a2758", 0.22), 3]] }
+    },
+    him: {
+      colour: "#fff0c4",
+      shade: "#141030",
+      side: -1,
+      // Out in the sun; in the keep it is dark, but for the slits' beams.
+      at(_l, x, y) {
+        const u = x - (KEEP[0] + 1) * TILE;
+        if (u < 0 || x > KEEP[1] * TILE || y < TOP * TILE || y > KEEP_FLOOR * TILE) return 0.5;
+        return SLITS.some(([r, run, down]) => u < run && Math.abs(y - r * TILE - 5 - (u / run) * down) < 13) ? 1 : -0.7;
+      }
+    },
+    most: {
+      air: [["#fff8e4", 0.72], ["#ffe6b0", 0.42]],
+      wall: [["#fff6dc", 0.7], ["#ffc890", 0.46, KEEP_ONLY], ["#141030", 0.4], ["#ffe9bc", 0.3, KEEP_ONLY]],
+      ground: [["#ffeec2", 0.7], ["#2e2c60", 0.56], ["#fff8e4", 0.55]]
+    },
+    air(l) {
+      const at = sun(l, { x: 0.18, up: 46, tall: 116, r: 8, colour: "#fff6dc", glow: stepsOf("#fff0c6", 6, 0.75, 0.08), wide: 104 });
+      const fjord = farRow(WATER - 18, 0.2) - up();
+      if (!l.keep?.has(0.2)) {
+        const g = l.stage.depth(0.2);
+        lay(g, wash("fjord", "#ffe6b0", 0.42, 0.18, 120), 0, fjord - 96, 1, true);
+        road(g, l.t, at.x, fjord + 1, Math.min(view.h, l.him + 230), [9, 66], [rgba(GOLD, 0.42), rgba("#fff8e4", 0.72), "#fffdf4"], 4, 2);
+      }
+    },
+    wall(l, g) {
+      cast(l, g, TEETH);
+      const x0 = (KEEP[0] + 1) * TILE - view.camX;
+      const x1 = KEEP[1] * TILE - view.camX;
+      if (x0 >= view.w || x1 <= 0) return;
+      // In the keep: dark but for what the slits let in, and the two fires.
+      const dim = sheet("the keep", (KEEP[1] - KEEP[0] - 1) * TILE, (KEEP_FLOOR - TOP - 1) * TILE, [0.12, 0.26, 0.4].map((a) => rgba("#141030", a)), (x, y) => {
+        const e = Math.hypot((x - 40) / 200, (y - 60) / 190) + (wave((x + y) / 19, 4) - 0.5) * 0.06;
+        return Math.max(0, Math.min(3, Math.floor(e * 4.4 - 0.7)));
+      });
+      const y0 = (TOP + 1) * TILE - view.camY;
+      lay(g, dim, x0, y0);
+      for (const [r, run, down] of SLITS) lay(g, beam("slit", run, down, 11, [...stepsOf("#ffe9bc", 3, 0.3), rgba("#ffefcc", 0.42), rgba("#fff4da", 0.62)]), x0, r * TILE - view.camY);
+      for (const [x, y] of [[218 * TILE + 7, 16 * TILE + 8], [229 * TILE + 5, 11 * TILE + 8]]) {
+        const r = 40 + (l.lively && Math.sin(l.t * 0.05 + x) > 0.4 ? 2 : 0);
+        lay(g, glow("fire", r, stepsOf(FIRELIGHT, 5, 0.46), 1, 0.06), x - r - view.camX, y - r - view.camY);
+      }
+      if (l.lively)
+        for (const [r, run, down] of SLITS)
+          for (let i = 0; i < 12; i++) {
+            const u = (rnd(i, r) + l.t * 0.0003 * (0.5 + rnd(i, r + 1))) % 1;
+            const y = r * TILE + u * down + 1 + rnd(i, r + 2) * 10 + Math.sin(l.t * 0.02 + i) * 1.5;
+            g.fillStyle = rgba("#fff6dc", 0.35 + 0.35 * Math.sin(l.t * 0.03 + i * 2));
+            g.fillRect(Math.round(x0 + u * run), Math.round(y - view.camY), 1, 1);
+          }
+    },
+    ground(l, g) {
+      wallDetails();
+      const seen = tops(l.map);
+      foot(g, "walls", seen, VIOLET, [[12, 0.1], [34, 0.18], [66, 0.26], [110, 0.34]]);
+      rake(g, l, seen, "walls", GOLD, VIOLET, -1, 72, 208, (x) => x < KEEP[0] * TILE || x > (KEEP[1] + 1) * TILE);
+      const walk = sheet("walk", 96, 7, [rgba(GOLD, 0.26), rgba(GOLD, 0.5)], (x, y) => (y < 2 ? 2 : y < 4 + wave(x / 5, 2) * 3 ? 1 : 0));
+      for (const s of seen) across(g, walk, -view.camX, s.y - view.camY, 1, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
+      thrown(g);
+      const moat = waters(l.map);
+      onlyWater(g, moat, 27, (y) => road(g, l.t, view.w * 0.18, y + 2, y + 44, [14, 40], [rgba(GOLD, 0.3), rgba("#fff8e4", 0.55), rgba("#fffdf4", 0.85)], 6, 2));
+    }
+  }
+};
+/** The slits in the keep's west wall that the sun comes in at: the row, how far across the room it reaches, and how far down. */
+const SLITS = [[8, 150, 58], [12, 118, 46], [16, 178, 62]] as const;
+
 export const AKERSHUS: LevelDef = {
   id: "akershus",
   rune: 1,
@@ -913,6 +998,7 @@ export const AKERSHUS: LevelDef = {
   // within 10 of a coin's copper).
   farLight: { day: "#c8b8d8" },
   looks: LOOKS,
+  falls: FALLS,
   bed: "harbour",
   places: [{ kind: "eider", x: 2837, y: 560 }],
   map: MAP,
@@ -1001,7 +1087,10 @@ export const AKERSHUS: LevelDef = {
       drawAnswers(ANSWERS, v, "back");
       tbaneDoor(v.doors.get("tbane"));
     },
-    front: () => wallDetails(),
+    // By day its walls' details lie under the light on them, which draws them first (`FALLS`).
+    front(v) {
+      if (!falling.on || v.sky.phase !== "day") wallDetails();
+    },
     ground: () => ({ top: P.grass, dot: P.grassDark, fill: P.earth }),
     // On an upright screen (order 45): a fair day over the fjord: high streaks, small clouds far off, the air thick toward the
     // horizon, a few gulls. Under him the walls he climbs, which are the level's own.

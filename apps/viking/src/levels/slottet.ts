@@ -23,6 +23,7 @@ import { frame, paint } from "../alive/frames";
 import { HAND_WAVES, crowdFlag, flagFlying, handFlag, liftedFlag, person } from "../alive/things";
 import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "../alive/answers";
 import { outlined } from "../render/sprite";
+import { across, cast, cover, fields, foot, lay, onlyWater, over, rgba, ripples, road, sheet, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -2058,6 +2059,72 @@ function nearTrees() {
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a bright holiday noon: a deep clear blue, the sun high, big white clouds. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#3f8fe6", low: "#dff0fa", sun: { x: 0.62, up: 120, colour: "#fff8dc" }, clouds: { kind: "puffs", n: 4, lit: "#ffffff", shade: "#c9d6e4", seed: 11 } } };
 
+// Its light (order 124, ADR 0102): a holiday noon, clear and hard. Under every cornice, sill and awning a crisp blue line of shade; a
+// neighbour's gable lies aslant across a front; crowns and lamps have small round shade at their foot; the palace is almost white.
+const HOLIDAY = "#fffae6";
+const STREET_SHADE = "#26305e";
+const CRISP = { colour: STREET_SHADE, a: 0.6, gone: 0.3, deep: 12, long: 0.12, lean: -0.7 };
+/** The University in the noon: its front nearly white, and shade only where something stands out over it: a line under the cornice, the windows' reveals, between the columns. */
+const universityNoon = () =>
+  sheet("university", UN.x1 - UN.x0, UN.base - UN.top, [rgba("#ffffff", 0.34), rgba("#ffffff", 0.46), rgba("#fffdf6", 0.56), rgba(STREET_SHADE, 0.2), rgba(STREET_SHADE, 0.34)], (x, y) => {
+    const wx = UN.x0 + x;
+    const up = UN.base - UN.top - y;
+    // Over the cornice only the pediment: the wings' roof is slate.
+    if (up > 88) return Math.abs(x - 136) < (46 * (104 - up)) / 16 - 2 ? 2 : 0;
+    const portico = x >= 94 && x < 178 && up <= 79 && up > 11;
+    const column = UN_COLS.some((c) => wx >= c - 1 && wx < c + 7);
+    if (portico && !column) return x - 94 > (79 - up) * 0.9 + 4 || up > 70 ? 5 : 4;
+    for (const [px, py, w, h] of UN_PANES) if (wx >= px && wx < px + w && py + h > UN.top + y && UN.top + y >= py) return UN.top + y < py + 2 ? 5 : 0;
+    if (!portico && up <= 82 && up > 79) return 5;
+    return Math.max(1, 3 - Math.floor((88 - up + (wave(x / 23, 5) - 0.5) * 12) / 34));
+  });
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: 1, top: true, lit: rgba("#ffffff", 0.7), shade: [[rgba("#7fa4d8", 0.14), 7], [rgba("#7fa4d8", 0.16), 3]] },
+      far: { side: 1, top: true, lit: rgba("#fffdf0", 0.75), soft: [rgba("#fff8dc", 0.3), 3], shade: [[rgba("#2a4a80", 0.2), 8], [rgba("#26407a", 0.2), 3]] },
+      mid: { side: 1, top: true, lit: rgba("#fffdf0", 0.8), soft: [rgba("#fff8dc", 0.3), 4], shade: [[rgba("#26407a", 0.24), 8], [rgba("#26305e", 0.22), 3]] },
+      between: { side: 1, top: true, lit: rgba("#fffdf0", 0.85), soft: [rgba("#fff8dc", 0.28), 2], shade: [[rgba("#26305e", 0.28), 5], [rgba("#222a56", 0.24), 2]] },
+      back: { side: 1, top: true, lit: rgba("#fffdf0", 0.8), soft: [rgba("#fff8dc", 0.24), 14], shade: [[rgba("#26305e", 0.2), 12], [rgba("#26305e", 0.24), 5]], under: rgba("#26305e", 0.46) }
+    },
+    him: { colour: "#fff8e0", shade: STREET_SHADE, side: 1, at: () => 0.35 },
+    most: {
+      air: [["#fff6d2", 0.26], ["#2a4a80", 0.16]],
+      wall: [["#26305e", 0.34], ["#fffae6", 0.14]],
+      ground: [["#26305e", 0.6], ["#fffae6", 0.46], ["#eafbe8", 0.38]]
+    },
+    air(l) {
+      sun(l, { x: 0.62, up: 120, tall: 92, r: 8, colour: "#fffdf0", glow: stepsOf("#fffbe6", 6, 0.62, 0.07), wide: 84 });
+      const g = l.stage.depth(0.8);
+      lay(g, wash("street", "#fff6d2", 0.26, 0.62, 150), 0, l.him - 146, 1, false);
+      if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#2a4a80", 0.16), l.him - 90, l.him + 20);
+    },
+    wall(l, g) {
+      // Across the fronts, aslant, what stands on the street's other side: its edge drawn sharp, as at noon, and one on every front.
+      const aslant = fields("street", 520, 288, [rgba(STREET_SHADE, 0.34), rgba(STREET_SHADE, 0.34)], 0.62, 5, 0.66, 12);
+      // (Not over the University: it has the noon to itself.)
+      for (const [a, b] of [[0, UN.x0], [UN.x1, 205 * TILE]]) across(g, aslant, -view.camX, 9 * TILE - view.camY, 1, true, Math.max(0, a - view.camX), Math.min(view.w, b - view.camX));
+      if (UN.x0 < view.camX + view.w && UN.x1 > view.camX) lay(g, universityNoon(), UN.x0 - view.camX, UN.top - view.camY);
+      // The palace nearly white in the noon, brightest up by its cornice.
+      if (PAL_X0 < view.camX + view.w && PAL_X1 > view.camX) {
+        const glare = sheet("palace", 160, PAL_FOOT - PAL_TOP, [rgba("#ffffff", 0.26), rgba("#ffffff", 0.4), rgba("#fffdf6", 0.5)], (x, y) => (y < 14 ? 0 : Math.max(1, 3 - Math.floor((y - 14 + (wave(x / 23, 5) - 0.5) * 12) / 34))));
+        across(g, glare, PAL_X0 - view.camX, PAL_TOP - view.camY, 1, true, Math.max(0, PAL_X0 - view.camX), Math.min(view.w, PAL_X1 - view.camX));
+      }
+      cast(l, g, CRISP);
+      ripples(l, g, [rgba(HOLIDAY, 0.14), rgba("#ffffff", 0.32)], 18);
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "street", seen, STREET_SHADE, [[14, 0.1], [32, 0.2], [58, 0.3], [96, 0.38]]);
+      cover(g, sheet("noon", 96, 7, [rgba(HOLIDAY, 0.24), rgba(HOLIDAY, 0.46)], (x, y) => (y < 2 ? 2 : y < 4 + wave(x / 6, 6) * 3 ? 1 : 0)), seen);
+      thrown(g);
+      const pond = waters(l.map);
+      sunken(l, g, "#eafbe8", 0.38, 0.3, 44, pond);
+      onlyWater(g, pond, 10, (y) => road(g, l.t, view.w * 0.62, y + 1, y + 14, [50, 90], [rgba(HOLIDAY, 0.45), rgba("#ffffff", 0.8), "#ffffff"], 6, 1));
+    }
+  }
+};
+
 export const SLOTTET: LevelDef = {
   id: "slottet",
   rune: 3,
@@ -2068,6 +2135,7 @@ export const SLOTTET: LevelDef = {
   // Order 86 (#255): its far view takes its own light, a spring day's green over the park.
   farLight: { day: "#cde3b8" },
   looks: LOOKS,
+  falls: FALLS,
   bed: "street",
   places: [{ kind: "flag", x: 3681, y: 48 }],
   map: MAP,

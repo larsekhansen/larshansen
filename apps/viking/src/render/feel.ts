@@ -51,6 +51,9 @@ export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
+import { FIRST, dress, fallen, inWet, noteLamps, noteWindows, onHim, skyDressed } from "../alive/falling";
+import { heaven as heavenOf } from "../alive/heavens";
+import { langkaiaFalls } from "../alive/falls";
 import { drawFoeLook } from "../alive/foes";
 import { BLOW99, clock } from "../alive/parts";
 import { bench, bracteate, bracteateOutline, cheese, feather, flag, runeStone, sheep, skiPole, skilling } from "../alive/things";
@@ -117,7 +120,11 @@ export function flightTo(at: { x: number; y: number }, k: number, slot: Element 
 /** The game's own letters (order 91, ADR 0073): put on as the file comes (`install`), the page's own words with them (order 102). */
 export { install as letter, lettered, boardRowsOf, cellNow } from "./lettering";
 // A sky for each place (order 82, ADR 0064): the painter of a level's own sky in an hour, which the page gives `beginLayers`.
-export { heaven } from "../alive/heavens";
+/** A place's own sky in an hour (`alive/heavens.ts`), its clouds in the place's light, and the far layers after it (order 124). */
+export const heaven: typeof heavenOf = (def, phase) => {
+  const own = skyDressed(() => heavenOf(def, phase), def as LevelDef, phase);
+  return own && ((sky, t, horizon, low) => skyDressed(() => own(sky, t, horizon, low)));
+};
 import { runeFlight, shotsOf, struck } from "./dusk";
 
 // The frames (order 23): the shared enemies and the small things are drawn from them once this file is here; the
@@ -810,6 +817,8 @@ const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
 
 /** A level's moving air (order 86, `alive/air.ts`): its own, Langkaia's from here (the first script's level, ADR 0053). */
 /** The air of a place; none on the quality ladder's rung 3 and under (order 90, ADR 0072). */
+// The first level's falling light comes with this file (order 124); every other level's with its own.
+FIRST.falls = langkaiaFalls;
 const airIn = (def: LevelDef): Air | undefined => (quality.rung < 4 ? undefined : (def.art.air ?? (def.id === "langkaia" ? LANGKAIA_AIR : undefined)));
 
 /**
@@ -1732,10 +1741,13 @@ export function createFeel(host: Host) {
       // Order 103 (`alive/between.ts`): the place's own things close behind him, on their own canvas at 0.8 of the camera's speed.
       if (f === BETWEEN) {
         const b = def.art.between ?? (def.id === "langkaia" ? LANGKAIA_BETWEEN : undefined);
+        dress(def, phase, "between");
         if (b) drawBetween(def, b, p.map, phase);
+        noteLamps();
         return;
       }
       const m = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
+      dress(def, phase, "mid");
       const air = airIn(def);
       if (air) drawAirFar(def, air, p.map, p.t, airOf(def, phase));
       if (m) drawMidground(def, m, p.map, def.art.ground(0).top);
@@ -1749,6 +1761,7 @@ export function createFeel(host: Host) {
      */
     band(g: CanvasRenderingContext2D, def: LevelDef, play: Play, phase: Phase, feet: number, rise: number, pad: readonly Rect[]) {
       const band = def.art.band ?? (def.id === "langkaia" ? LANGKAIA_BAND : undefined);
+      dress(null, phase, "back");
       // In art pixels, as the pad's room counts them (`roomy` in `game/frame.ts`), with two to spare round each.
       const k = view.dpr / view.k;
       const keep = pad.map((r) => ({ x: Math.floor(r.x * k) - 2, y: Math.floor(r.y * k) - 2, w: Math.ceil(r.w * k) + 4, h: Math.ceil(r.h * k) + 4 }));
@@ -1786,7 +1799,10 @@ export function createFeel(host: Host) {
       if (level === "langkaia") drawLangkaiaAnswers(v.t);
       // Upright, snow falling behind the lane wherever it snows (order 58: the kit's flakes were sparse over a tall view).
       if (view.h > view.w && v.sky.snow) snowBehind(v);
+      noteWindows();
     },
+    /** The light that falls (order 124, `alive/falling.ts`): 0 once the layers behind the street are drawn, 1 on its backdrop, 2 on the ground. */
+    fall: fallen,
     /**
      * The card at a level's end filled under its title (`render/finish.ts`, order 42: out of the first script); a line's glamour lifted
      * with it plays its sting (order 27). What a screen reader is told. Its best is read where it is kept, by the body he played and
@@ -2212,6 +2228,11 @@ export function createFeel(host: Host) {
       const f = arriving ? null : outOfWalls(dressed(pose(p, body, walk), phase, !!look.gold, look.pompom), body.facing, wx, wy, (x, y) => solidAt(p, x, y));
       drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha * (blink(p) && !view.reduced && !still && Math.floor(p.t / 5) % 2 ? 0.35 : 1));
       fillGrid(f, body, walk, phase, look);
+      // The place's light on him, and he in its wet stone (order 124).
+      if (!blink(p)) {
+        onHim(g, p.def, phase, p.t, grid, GW, GH, ox - GM * n, oy - GM * n, n, alpha);
+        if (body.onGround && !seated && solidAt(p, Math.round(body.x + PLAYER.w / 2), Math.round(body.y + PLAYER.h + 2))) inWet(g, p.def, phase, snap(sy(body.y + PLAYER.h)), n, () => drawHim(g, f, body, walk, phase, look, ox, oy, n, alpha));
+      }
       const blinking = blink(p);
       // By day on an upright screen (order 84, G38) a rim as well, so he is found by his shape where he is 23 CSS px tall.
       const day = phase === "day" && view.h > view.w ? DAY_RIM[HIM_RIM.day] : null;

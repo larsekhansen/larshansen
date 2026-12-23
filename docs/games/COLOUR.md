@@ -171,6 +171,28 @@ colours (the least, Bygdøy and Vigelandsparken, 11.1; numbers in `apps/viking/t
 the far colours off the roles under every tint (`warning.test.ts`, `upright.test.ts`): Akershus's gold drew its brick roofs toward a
 coin's copper, so its morning light on the far land is the lilac of the shade under its gold sky.
 
+## The light that falls (order 124)
+
+What each place's light does to what stands in it (ADR 0102; `falls` in each level's file, Langkaia's in `alive/falls.ts`). The side is where the
+light comes from. A place that is not here has its light in the sky and the air alone.
+
+| Place | From | Light | Shade | What only this place has |
+|---|---|---|---|---|
+| Langkaia, night | the moon, right; the foyer's glass | lamp warm `#ffcf9a`, moon `#d6dfef` | near-black blue `#0d1230` | the Opera as a lantern: its glass in long bars on the marble, LOKI's pink on the stone, the city upside down in the fjord |
+| Langkaia, day | the sun, right | white | clear blue `#5b74b4` | marble so white that its shade is blue; the harbour's net on quay and hulls |
+| Langkaia, evening | the low sun, right | `#ffcf98` | violet `#2a2058` | the whole sunset in the foyer's glass |
+| Langkaia, twilight | the sky's last band; the lamps | lilac `#d9d3ee`, lamp warm | `#10164a` | both lights at once |
+| Akershus | the low sun, left | gold `#ffeec2` | violet `#2e2c60` | light raking along the wall, the merlons' teeth on the walk, a beam from each slit in the dark keep |
+| Rådhuset | a break in the cloud, far out | rain's pale `#f4f0e8` | `#1c2438` | a curtain of light on the fjord; the wet quay holding lamps, houses and him upside down |
+| Slottet | the noon sun, right | near white `#fffae6` | street blue `#26305e` | a gable's shade aslant over the street's fronts; the University and the palace almost white, shade only under the cornice, in the windows' reveals and between the columns |
+| Holmenkollen | the winter sun, low left | frost `#fff0d2` | cold blue `#24305a` | an ice ring round the sun, the spruces' long shade on the snow |
+| Akerselva | the afternoon sun, right | `#fff2cf` | river blue `#1f2a56` | shafts seen on the far bank's trees and mills (none in the open sky) and down in the water, its net on the piers, a piece of a bow in the spray |
+| Ekeberg | the burning sky, right | `#ffcfae`, lamps `#ffd6a4` | violet `#2a1f58` | the quarry lit on its upper benches alone, the tram's windows running along the ground |
+| Bygdøy | the noon sun, overhead | `#fff8de` | sea blue `#1f2a56` | hard small shade, the net on the quay's stone; in the ship hall one long fall of light from each high window |
+| Vigelandsparken | the sun in the west, right | `#fff1c2` | cool violet `#2b2a62` | shafts let in by the limes' crowns, on them and between their trunks (none in the open sky), and patches of sun on the gravel |
+| Korketrekkeren | the sun behind the hill, left; the lamps | pink `#ffcdb4`, lamp warm `#ffd6a4` | blue snow `#34408c` | the spruces' shade over the run, the lodge's windows laid out on the snow |
+| Bjørvika | the last sun, on the water, right | apricot `#ffcf9c` | `#241c4e` | the sun held row by row in the towers' glass, open shafts lit down to a slanting line |
+
 ## Ramps that turn, and quiet behind the lane (order 88)
 
 Every material's tones turn with the light (ADR 0070, `apps/viking/src/alive/ramp.ts`): each step toward the light warmer (toward
@@ -221,3 +243,4 @@ of its middle; made by `apps/viking/tools/glance/colours.ts` and `strip.py`):
 5. Take the strip again (`tools/glance/colours.ts`, then `strip.py`) and look: its sky and far colours stand apart from its neighbours'.
 6. Give it its moving air (`air:` in its `art`: what is far, in the mid-ground, behind the lane and in front, from its place and hour;
    order 86's table above) and, if its far colours stand within 10 of a neighbour's, its far view's own light (`farLight`).
+7. Give it its light that falls (`falls`; the table above, and DESIGN's "Light that falls"): the same sun as its sky's, on the same side.

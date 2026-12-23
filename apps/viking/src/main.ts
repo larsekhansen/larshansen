@@ -1649,15 +1649,20 @@ function render(alpha: number) {
     for (const f of [0.6, 0.8]) farPass(kit.depth(f), () => feel!.midground(scene.def, p, sky.phase, f), feel!.midHaze(scene.def, f), f);
     feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
   }
+  // The light that falls (order 124, feel's file): behind the street, on its backdrop, on its ground.
+  const fall = (n: number) => feel?.fall(n, kit, scene.def, p.map, v, keep);
+  fall(0);
   const street = kit.depth(1);
   // The street's own backdrop, behind the lane: the lightest of the haze (order 22).
   pass(street, () => (art.back(v), feel?.invasion(scene.def, v)), backHazeOf(scene.def), airOf, true);
+  fall(1);
   pass(street, () => {
     TEXTURED.boards ? TEXTURED.boards(scene.boards) : drawBoards(scene.boards);
     drawWater(p.map, p.t);
     drawTiles(p.map, art, sky, scene.def.underground);
     if (upright) art.under?.(v, p.map);
   });
+  fall(2);
   pass(street, () => {
     freshRings();
     drawThings(v);

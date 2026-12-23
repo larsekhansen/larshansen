@@ -6,7 +6,8 @@ import type { Phase } from "@larshansen/pixelkit/oslo";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { BUILT, loadLevel } from "../levels/index";
-import type { LevelDef, View } from "../levels/types";
+import type { Laid, LevelDef, View } from "../levels/types";
+import type { Edges } from "../alive/falling";
 import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
 import { airOf, hazeOf } from "./haze";
 import { LEANS } from "../alive/glamour";
@@ -477,6 +478,54 @@ describe("a shadow is never a role's colour", () => {
         }
     }
     expect([...new Set(near)]).toEqual([]);
+  }, 60_000);
+});
+
+// Order 124 (ADR 0102): the light that falls in a place, and its shade, lie on its ground, its street's backdrop and what stands behind it.
+// Each level states the most of each colour that may lie on one pixel (`Fall.most`); no colour of the place may come near a role's under it.
+describe("light and shade that fall are never a role's colour", () => {
+  test(`every colour a place's light lies on, under the most of it and the most of its shade, stands ${MIN_DELTA} or more off what hurts, what he stands on, what he takes, a boss's tell, the things to use and the calm outline`, async () => {
+    const { fallOf } = await import("../alive/falling");
+    const groups: [readonly string[], number][] = [[BODY, 0.25], [TOP_AND_BODIES, 0.8], [[ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark], 0.8], [ROLES.COLOURS.now, 0.8], [ROLES.COLOURS.use, 0.8], [ROLES.COLOURS.calm, 0.8]];
+    const near: string[] = [];
+    const lit: string[] = [];
+    for (const st of BUILT) {
+      const def = await loadLevel(st.id);
+      const p = await paintedOf(st.id);
+      const on = { air: [p.far, p.mid, p.near, p.midground], wall: [p.lane], ground: [p.ground] };
+      for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
+        const fall = fallOf(def, phase);
+        if (!fall) continue;
+        lit.push(`${st.id} ${phase}`);
+        const seen = (c: string, own: number): Rgb => (phase === "day" ? rgb(c) : mixRgb(tinted(rgb(c), phase), rgb(c), own));
+        // What a piece of a layer takes on its lit side and in its shade, where it is a band and not an edge of one pixel (`Fall.edges`).
+        const hex = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+        const bands = (e?: Edges) => [...(e?.soft ? [e.soft[0]] : []), ...(e?.shade ?? []).map(([c]) => c)].map((c): Laid => [hex(parseColour(c)!.rgb), parseColour(c)!.a]);
+        const most: [string, Map<string, number>[], readonly Laid[]][] = (["air", "wall", "ground"] as const).map((part) => [part, on[part], fall.most[part] ?? []]);
+        most.push(["far's sides", [p.far, p.mid, p.near], bands(fall.edges?.far)], ["the mid-ground's sides", [p.midground], bands(fall.edges?.mid)], ["the street's sides", [p.lane], bands(fall.edges?.back)]);
+        for (const [part, layers, lays] of most)
+          for (const field of shares(layers, FIELD_SHARE).keys()) {
+            // What is a role's own colour (a paint, a flag) keeps it: it is drawn over the light, or is no ground.
+            if (groups.some(([cs]) => cs.some((c) => deltaE(rgb(field), rgb(c)) < 3))) continue;
+            const plain = tinted(rgb(field), phase);
+            for (const [colour, most, where] of lays)
+              for (const a of where?.not?.includes(field) || (where?.on && !where.on.includes(field)) ? [] : [most / 2, most]) {
+                const under = mixRgb(plain, rgb(colour), a);
+                for (const [cs, own] of groups) {
+                  // A field that is near a role's colours already (a named one, or the role's own paint on the ground) is held by the tests above.
+                  if (cs.some((c) => deltaE(plain, seen(c, own)) < MIN_DELTA)) continue;
+                  for (const c of cs) {
+                    const d = deltaE(under, seen(c, own));
+                    if (d < MIN_DELTA) near.push(`${field} in ${st.id} (${phase}, ${part}) under ${a.toFixed(2)} of ${colour} near ${c}: ${d.toFixed(1)}`);
+                  }
+                }
+              }
+          }
+      }
+    }
+    expect([...new Set(near)]).toEqual([]);
+    // The places the order named, and no other.
+    expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "holmenkollen day", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "radhuset day", "slottet day", "vigelandsparken day"]);
   }, 60_000);
 });
 

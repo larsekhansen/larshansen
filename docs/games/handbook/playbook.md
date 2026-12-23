@@ -48,8 +48,8 @@ prompt names the checkout, the branch, the order file's path, and the practical 
 - No `rm -rf` with shell variables (a safety check blocks it): literal paths or fresh names.
 - The first script's size and the 60 kB limit.
 - Run the whole viking suite only at milestones.
-- Sign commits with the `Co-Authored-By:` line Claude Code gives the lead session, its own model's name (`Claude Opus 5.5
-  <noreply@anthropic.com>` from 11 to 23 December).
+- Sign each commit with the `Co-Authored-By:` line Claude Code gives the session that makes it: the name of the model that did the
+  work, never one copied from an older order.
 - Look at your own pictures before claiming something reads well, at 390 x 844 too.
 
 **One implementer at a time** in the main checkout. Two at once is possible with
@@ -170,7 +170,7 @@ git worktree list; git branch --merged origin/main
 Since 11 December Lars has the lead session run rounds one after another until he says stop ([`conversations.md`](conversations.md),
 standing instructions). It runs as Claude Code's `/loop` with no interval, so the session paces itself with `ScheduleWakeup`: a
 fallback wake-up about once an hour, and sooner when a hand-back, a review or a deploy finishes. Every wake-up passes the same prompt,
-word for word (Opus 5.5 ran it from 11 to 23 December):
+word for word (Opus 5.5 ran it from 11 to 23 December, Opus 5.6 since):
 
 ```text
 /loop Act as the Vikingfjorden team lead (see memory team-lead-standing-role and docs/games/handbook/playbook.md). Each wake: (1) read ~/.claude/cache/statusline-last.json; if seven_day used_percentage is 70 or more, start no new round and sleep until resets_at. (2) If an implementer round or the aspects research is running, do not poll it; wait for its notification. (3) When a round has handed back: review it (review.sh, look at pictures, read departures twice), file its "found and not fixed" items as GitHub issues (labels viking + backlog or waits-for-lars), push, open the PR, merge, watch the deploy, check the live build, update roadmap/history, tell Lars in plain words. (4) If nothing is in flight and the allowance allows: pick the next most valuable thing toward a great, polished game (Lars's own requests first, then the aspect map's ranked gaps (memory silksong-the-bar-polish-by-aspects), open backlog issues and the roadmap), write the next order, commit it on a fresh branch from origin/main, and launch one Opus implementer in the background. Keep the Pi tidy (no stale Firefox or preview servers). ~/.local/bin/pi-guard must be running (it starts at boot; its log is ~/.local/state/pi-guard/blackbox.log).

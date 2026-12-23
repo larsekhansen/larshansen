@@ -22,6 +22,7 @@ import { CAST, box as pbox, carvedWood, dot, dragonHead, logWall, painted, pool,
 import { pen, sash } from "../alive/building";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { shiver } from "../render/stand";
+import { NETS, across, cast, cover, farRow, foot, glow, lay, net, onlyWater, over, pane, paneLeft, rgba, ripples, rnd, road, sheet, stepsOf, sun, sunken, thrown, tops, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import type { Grounds, LevelDef, View } from "./types";
 import { FIELDFARE, answers, drawAnswers, flock, ropes } from "../alive/answers";
@@ -1775,6 +1776,91 @@ const STEPS: LedgeLook = { body: M.plasterShade, top: M.plaster, edge: mix(M.pla
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a bright salt noon by the sea: a strong blue, a bright sea-pale horizon, the sun overhead, two small clouds. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#3a8ddc", low: "#d4f1f3", sun: { x: 0.5, up: 128, colour: "#fffbe2" }, clouds: { kind: "puffs", n: 2, lit: "#ffffff", shade: "#cde3ea", seed: 13 } } };
 
+// Its light (order 124, ADR 0102): noon by the sea, the sun high. Hard small shade right under things; the water full of it, sparks on top,
+// shafts down into it, and thrown back up in a moving net on the quay's stone and the hulls. In the ship hall it is cool and dim, and the
+// light comes in at the high windows, one long slanting fall of it each, with dust, over the old ship.
+const NOON = "#fff8de";
+const SEA_SHADE = "#1f2a56";
+const NOON_SHADE = { colour: SEA_SHADE, a: 0.6, gone: 0.3, deep: 9, long: 0.13, lean: -0.5 };
+const SHIP_HALL = { x0: 157 * TILE, x1: 205 * TILE, y0: TILE };
+const HIGH_WINDOW = { w: 18, long: 196, lean: 0.42, bars: 1, rows: 0, steps: [rgba("#fff6da", 0.1), rgba("#fff6da", 0.2), rgba("#fff6da", 0.32), rgba("#fffaea", 0.46), rgba("#fffdf4", 0.62)], spread: 12 };
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: 1, top: true, lit: rgba("#ffffff", 0.7), shade: [[rgba("#7fa4cc", 0.16), 7], [rgba("#7fa4cc", 0.16), 3]] },
+      far: { side: 1, top: true, lit: rgba("#fffbe8", 0.75), soft: [rgba("#fff6d4", 0.26), 3], shade: [[rgba("#1f4a68", 0.22), 7], [rgba("#1f3a62", 0.22), 3]] },
+      mid: { side: 1, top: true, lit: rgba("#fffbe8", 0.8), soft: [rgba("#fff6d4", 0.26), 3], shade: [[rgba("#1f3a62", 0.24), 7], [rgba("#1f2f5a", 0.22), 3]] },
+      between: { side: 1, top: true, lit: rgba("#fffbe8", 0.85), soft: [rgba("#fff6d4", 0.26), 2], shade: [[rgba("#1f2f5a", 0.28), 5], [rgba("#1c2850", 0.24), 2]] },
+      back: { side: 1, top: true, lit: rgba("#fffbe8", 0.8), soft: [rgba("#fff6d4", 0.16), 3], shade: [[rgba("#1f2f5a", 0.16), 5], [rgba("#1c2850", 0.22), 2]], under: rgba("#1c2850", 0.4) }
+    },
+    him: {
+      colour: "#fff6da",
+      shade: "#2f3a5e",
+      side: 1,
+      // In the ship hall it is dim, but for the windows' falls of light.
+      at(_l, x, y) {
+        if (x < SHIP_HALL.x0 || x > SHIP_HALL.x1 || y < SHIP_HALL.y0 || y > FLOOR) return 0.35;
+        const u = (((x - SHIP_HALL.x0 - 30 - (y - 5 * TILE - 22) * HIGH_WINDOW.lean) % 96) + 96) % 96;
+        return y > 5 * TILE && (u < HIGH_WINDOW.w + 6 || u > 92) ? 0.9 : -0.6;
+      }
+    },
+    most: {
+      air: [["#1f4a68", 0.2]],
+      wall: [["#fffbe6", 0.7], ["#2f3a5e", 0.55]],
+      ground: [["#1f2a56", 0.6], ["#fff8de", 0.48], ["#eafbe8", 0.4]]
+    },
+    air(l) {
+      const at = sun(l, { x: 0.5, up: 128, tall: 92, r: 8, colour: "#fffdf0", glow: stepsOf("#fffbe6", 6, 0.6, 0.07), wide: 84 });
+      const y = farRow(FLOOR - 18, 0.2);
+      if (!l.keep?.has(0.2)) road(l.stage.depth(0.2), l.t, at.x, y + 1, Math.max(y + 40, l.him + 70), [40, 110], [rgba("#ffffff", 0.35), rgba("#ffffff", 0.6), rgba("#ffffff", 0.9)], 4, 2);
+      if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#1f4a68", 0.2), l.him - 70, l.him + 20);
+    },
+    wall(l, g) {
+      cast(l, g, NOON_SHADE);
+      ripples(l, g, [rgba(NOON, 0.12), rgba("#ffffff", 0.28)], 13);
+      const a = Math.max(0, SHIP_HALL.x0 - view.camX);
+      const b = Math.min(view.w, SHIP_HALL.x1 - view.camX);
+      if (b <= a) return;
+      const dusk = sheet("ship hall", 96, FLOOR - SHIP_HALL.y0, [0.2, 0.3, 0.4, 0.48, 0.55].map((k) => rgba("#2f3a5e", k)), (x, y) => {
+        // Coolest up in the vaults and down by the floor, a breath lighter round each window.
+        const w = Math.hypot((x - 39) / 40, (y - 84) / 70);
+        return Math.max(1, Math.min(5, Math.round(1.4 + w * 1.9 + (wave(x / 13 + y / 19, 6) - 0.5) * 0.7)));
+      });
+      across(g, dusk, SHIP_HALL.x0 - view.camX, SHIP_HALL.y0 - view.camY, 1, false, a, b);
+      for (let x = SHIP_HALL.x0 + 30; x < SHIP_HALL.x1 - 20; x += 96) {
+        lay(g, glow("high window", 26, stepsOf("#fff6da", 4, 0.5), 1.5, 0.2), x + 9 - 26 - view.camX, 5 * TILE + 20 - 39 - view.camY, 1, false);
+        lay(g, pane(HIGH_WINDOW), x - paneLeft(HIGH_WINDOW) - view.camX, 5 * TILE + 22 - view.camY, 1, false);
+        if (l.lively)
+          for (let i = 0; i < 14; i++) {
+            const u = (rnd(i, x) + l.t * 0.00022 * (0.5 + rnd(i, x + 1))) % 1;
+            g.fillStyle = rgba("#fffbe6", 0.35 + 0.35 * Math.sin(l.t * 0.03 + i * 2));
+            g.fillRect(Math.round(x - view.camX + u * 70 + rnd(i, x + 2) * 22), Math.round(5 * TILE + 26 + u * 160 - view.camY + Math.sin(l.t * 0.02 + i) * 2), 1, 1);
+          }
+      }
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "shore", seen, SEA_SHADE, [[14, 0.12], [30, 0.24], [54, 0.34], [90, 0.42]]);
+      const noon = sheet("noon", 96, 6, [rgba(NOON, 0.24), rgba(NOON, 0.48)], (x, y) => (y < 2 ? 2 : y < 3 + wave(x / 6, 6) * 3 ? 1 : 0));
+      cover(g, noon, seen);
+      const sea = waters(l.map);
+      // On the quay's side by the water its net, strongest at the edge.
+      const n = net("quay", 80, 26, [rgba(NOON, 0.13), rgba("#ffffff", 0.3)], l.lively ? Math.floor(l.t / 11) % NETS : 0, 10);
+      for (const s of sea)
+        for (const [x0, x1] of [[s.x0 - 52, s.x0], [s.x1, s.x1 + 52]]) {
+          const at = seen.find((q) => x0 + 26 >= q.x0 && x0 + 26 < q.x1);
+          if (at) for (const [d, k] of [[0, 0.35], [18, 0.65], [36, 1]] as const) {
+            const [u, w] = x0 < s.x0 ? [x0 + d, x0 + d + (d < 36 ? 18 : 16)] : [x1 - d - (d < 36 ? 18 : 16), x1 - d];
+            across(g, n, -view.camX, at.y + 5 - view.camY, k, false, Math.max(0, u - view.camX), Math.min(view.w, w - view.camX));
+          }
+        }
+      thrown(g);
+      sunken(l, g, "#eafbe8", 0.4, 0.14, 48, sea);
+      onlyWater(g, sea, 10, (y) => road(g, l.t, view.w * 0.5, y + 1, y + 14, [70, 120], [rgba(NOON, 0.3), rgba("#ffffff", 0.5), rgba("#ffffff", 0.85)], 6, 2));
+    }
+  }
+};
+
 export const BYGDOY: LevelDef = {
   id: "bygdoy",
   rune: 10,
@@ -1787,6 +1873,7 @@ export const BYGDOY: LevelDef = {
   // Order 86 (#255): its far view takes its own light, the summer sea's.
   farLight: { day: "#a8d2d6" },
   looks: LOOKS,
+  falls: FALLS,
   bed: "harbour",
   places: [{ kind: "creak", x: 2976, y: 176 }],
   map: MAP,

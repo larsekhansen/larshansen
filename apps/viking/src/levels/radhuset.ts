@@ -13,6 +13,7 @@ import { climbed, drawFjord, drawGulls, drawOsloHills } from "../render/backdrop
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
+import { cast, cover, farAt, foot, glow, lay, over, rgba, ripples, rnd, road, sheet, stepsOf, thrown, tops, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
 import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
@@ -1158,6 +1159,104 @@ function flourish(age: number) {
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a grey wet forenoon by the harbour: a low grey deck, rain falling far off, no sun. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#8592a0", band: ["#a5afb9", 0.5], low: "#c9d0d6", clouds: { kind: "deck", n: 8, lit: "#b9c2ca", shade: "#6b7682", seed: 5 }, rain: "#8e9aa6" } };
 
+// Its light (order 124, ADR 0102): grey rain and no sun. Far out the cloud has opened, slowly, and a pale curtain of light stands on the
+// fjord under it. Everything near is a step darker and cooler for it, with the open sky's edge on its upper sides; and the quay is wet: it
+// holds the lamps, the houses, the bells and him upside down, broken where the drops fall.
+const BREAK = "#f4f0e8";
+const RAINLIGHT = "#dfe6ee";
+const WET = "#1c2438";
+const HELD = { a: 0.85, gone: 0.75, deep: 26, long: 0.62, lean: 0 };
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      sky: { side: 1, top: false, lit: rgba("#eef2f4", 0.34), soft: [rgba("#e6ecf0", 0.16), 4], shade: [[rgba("#3c4a5e", 0.14), 10], [rgba("#3c4a5e", 0.14), 4]] },
+      far: { side: 1, top: true, lit: rgba("#f0f2f0", 0.5), soft: [rgba("#e6ecee", 0.2), 4], shade: [[rgba("#24344e", 0.24), 9], [rgba("#24305a", 0.2), 4]] },
+      mid: { side: 1, top: true, lit: rgba("#f0f2f0", 0.55), soft: [rgba("#e6ecee", 0.2), 4], shade: [[rgba("#24305a", 0.28), 10], [rgba("#1c2438", 0.22), 4]] },
+      between: { side: 1, top: true, lit: rgba("#f0f2f0", 0.6), soft: [rgba("#e6ecee", 0.18), 2], shade: [[rgba("#1c2438", 0.3), 5], [rgba("#1c2438", 0.24), 2]] },
+      back: { side: 1, top: true, lit: rgba("#f0f2f0", 0.55), soft: [rgba("#e6ecee", 0.16), 4], shade: [[rgba("#1c2438", 0.2), 11], [rgba("#1c2438", 0.24), 5]], under: rgba("#1c2438", 0.4) }
+    },
+    most: {
+      air: [["#24405a", 0.26], ["#24344e", 0.24]],
+      ground: [["#1c2438", 0.42]]
+    },
+    air(l) {
+      const shore = farAt(l, 0.2, () => WATER - 20 - up());
+      const x = Math.round(view.w * 0.68 + (l.lively ? Math.sin(l.t * 0.0011) * 7 : 0));
+      const far = l.stage.depth(0.2);
+      // The near shore and its water go down under the cloud, so the far light is the lightest thing out there.
+      if (!l.keep?.has(0.4)) over(l.stage.depth(0.4), rgba("#24344e", 0.24), shore - 40, shore + 90);
+      if (!l.keep?.has(0.2)) {
+        over(far, rgba("#24405a", 0.26), shore - 40, shore + 90);
+        lay(far, glow("break, on the water", 74, stepsOf(BREAK, 5, 0.46), 0.2, 0.05), x - 74, shore + 7 - 15);
+        road(far, l.t, x, shore + 2, shore + 46, [44, 26], [rgba(BREAK, 0.34), rgba("#fbf8f0", 0.6), rgba("#ffffff", 0.85)], 9, 2);
+      }
+      // The curtain itself, uneven, from the cloud's lit edge down to the water.
+      const h = l.tall ? 176 : 104;
+      const curtain = sheet(`curtain ${h}`, 190, h, stepsOf(BREAK, 6, 0.62, 0.08), (cx, y) => {
+        const v = y / h;
+        const c = 118 - (h - y) * 0.24;
+        const half = 26 + v * 34;
+        const u = (cx - c) / half;
+        if (Math.abs(u) > 1) return 0;
+        // Its folds: some of it comes through thinner cloud, some hardly at all, and none begins at the same height.
+        const fold = wave(u * 4.6 + 20, 4);
+        const k = (1 - Math.abs(u) ** 3) * Math.max(0, fold * 1.5 - 0.32) * (1 - 0.4 * v) * Math.min(1, Math.max(0, (y - 26 * wave(u * 3 + 9, 8)) / 22));
+        return Math.max(0, Math.min(6, Math.round(k * 6.8)));
+      });
+      lay(l.stage.depth(0.12), curtain, x - 118, shore + 4 - h, 1, false);
+      // The cloud's torn edge round the break, lit from behind.
+      const torn = sheet("break", 120, 26, stepsOf("#fbf8f0", 4, 0.42), (cx, y) => {
+        // Streaks, as the deck's own bellies are: each row its own length and its own middle.
+        const v = 1 - Math.abs(y - 13) / 13;
+        const half = 56 * Math.sqrt(v) * (0.35 + 0.75 * wave((y >> 1) * 1.7, 5));
+        const d = Math.abs(cx - 60 - (wave((y >> 1) * 2.3, 9) - 0.5) * 34) / Math.max(1, half);
+        return d >= 1 || y % 5 === 4 ? 0 : Math.min(4, 1 + Math.floor((1 - d) * v * 4.4));
+      });
+      lay(l.stage.depth(0.12), torn, x - 60 - Math.round(h * 0.24), shore + 4 - h - 4, 1, false);
+    },
+    wall(l, g) {
+      cast(l, g, { ...HELD, from: [l.stage.depth(0.8).canvas, g.canvas] });
+      ripples(l, g, [rgba(RAINLIGHT, 0.1), rgba(RAINLIGHT, 0.2)], 12);
+    },
+    ground(l, g) {
+      const seen = tops(l.map);
+      foot(g, "quay", seen, WET, [[10, 0.1], [26, 0.2], [48, 0.3], [84, 0.42]]);
+      thrown(g);
+      // The sky's own pale light on the wet top, broken in puddles; under each lamp a long pale streak of it.
+      cover(g, sheet("wet", 160, 7, [rgba(RAINLIGHT, 0.2), rgba(RAINLIGHT, 0.4), rgba("#f0f4f6", 0.6)], (x, y) => {
+        const p = wave(x / 11, 7);
+        if (y < 1) return p > 0.36 ? 3 : 2;
+        return p > 0.5 && y < 2 + (p - 0.5) * 12 && (x + y * 5) % 7 > 1 ? (y < 3 ? 2 : 1) : 0;
+      }), seen);
+      const streak = sheet("lamp in the wet", 15, 34, [rgba(BREAK, 0.16), rgba(BREAK, 0.34), rgba("#fbf8f0", 0.6)], (x, y) => {
+        const u = Math.abs(x - 7 + Math.round(Math.sin(y * 1.7) * 1.2)) / (2.4 + y * 0.1);
+        if (rnd(y, 3) < 0.12 + y * 0.014) return 0;
+        return u < 0.5 ? (y < 18 ? 3 : 2) : u < 1 ? (y < 26 ? 2 : 1) : u < 1.7 ? 1 : 0;
+      });
+      for (const x of LAMPS) if (x > view.camX - 12 && x < view.camX + view.w + 12) lay(g, streak, x - 7 - view.camX, SQUARE + 1 - view.camY);
+      // Drops: a short ring where one falls, now here, now there.
+      if (l.lively)
+        for (let i = 0; i < 16; i++) {
+          const beat = l.t / 34 + rnd(i, 2);
+          const age = beat % 1;
+          if (age > 0.45) continue;
+          const wx = Math.floor(view.camX / 260) * 260 + Math.floor(rnd(i, Math.floor(beat)) * 260);
+          for (const at of [wx, wx + 260]) {
+            const s = seen.find((q) => at >= q.x0 && at < q.x1);
+            if (!s) continue;
+            const w = 1 + Math.floor(age * 12);
+            const y = s.y + 2 + Math.floor(rnd(i, 9) * 12) - view.camY;
+            g.fillStyle = rgba("#f0f4f6", 0.55 - age);
+            g.fillRect(at - w - view.camX, y, 2, 1);
+            g.fillRect(at + w - view.camX, y, 2, 1);
+          }
+        }
+    },
+    him: { colour: "#eef2f4", shade: WET, side: 1, at: () => 0.3 },
+    wet: 0.3
+  }
+};
+
 export const RADHUSET: LevelDef = {
   id: "radhuset",
   rune: 2,
@@ -1168,6 +1267,7 @@ export const RADHUSET: LevelDef = {
   // Order 86 (#255): its far view takes its own light, the green slate of rain over the fjord.
   farLight: { day: "#748a88" },
   looks: LOOKS,
+  falls: FALLS,
   bed: "harbour",
   places: [{ kind: "sparrow", x: 743, y: 760 }, { kind: "sparrow", x: 1063, y: 760 }],
   map: MAP,
