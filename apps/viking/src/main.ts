@@ -1292,6 +1292,10 @@ function react(ev: Events) {
     state.flight = { from: { x: p.rune.x + 8, y: p.rune.y + 8 }, since: state.steps };
   }
   feel?.react(p, ev, pole, abilities.gold, known, device);
+  // On touch the shield's moment, staged just now, has its plate say how to raise it (order 109): the help line's note, which says the
+  // same, is taken down at once, not said a third time (order 121, #391 item 2). Where it was not staged (given before in this
+  // browser, or another moment on), the note stays.
+  if (ev.gift && feel?.moments.told === "shield" && fingers()) (help.hidden = true), (state.helpUntil = state.steps);
 }
 
 function play() {
@@ -1351,7 +1355,8 @@ function carefully(p: Play, k: Intent): Intent {
 
 function stepOnce() {
   stepStart(state, scene.play.body, before);
-  input.pollPad();
+  // Not under the way in's beats (order 121, #388 item 4): it reads the pad's buttons itself, and his stick waits for his keys.
+  if (!story?.classList.contains("story")) input.pollPad();
   stepArrival();
   // A jump pressed while the page holds him, at a door or (order 74) as the helmet comes down on arriving from the front page, is kept
   // for his first step of his own, as the snappy body's buffer would (order 72, `game/hand.ts`).

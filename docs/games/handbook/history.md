@@ -10,6 +10,23 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 121: loose ends, and a lost life heard
+
+Order 121, loose ends, and a lost life heard (`orders/121-loose-ends-and-a-lost-life.md`; branch `ends`; built on 22 December,
+reviewed on 23 December, PR #429; ADR 0100 amended): since order 65, the last round given to loose ends, every round had left a GitHub
+issue of what it found and did not fix, and 44 were open. Item 0 checked every one of their 188 items in the code, with the file and line
+that shows its state (`tools/review/o121/before.md`): 18 were done by later rounds, 12 obsolete, about 30 small and safe. Five issues
+closed outright (#143, #148, #237, #238, #285), and every issue with an item settled has a comment. Item 1 did the one music item order
+120 left (A1.4-3): a lost life's dip now lands on the piece's next beat with a fall of the motif's notes, A G F E D and the open fifth
+plucked low, 9 dB under the lost life's own sound; if the screen's dark comes first it falls then, which is most of the time (40 % on the
+beat with the beat's own dark). Nine small items: the ending heard once a visit where the browser refuses storage, a pad's button cutting
+a boss's entrance and a lost life's beat short, the pad's stick still under the way in, the site's links in the page for a screen reader
+over a level's card on its side, the shield's words not told a third time on touch, `apps/viking/tools/` under tsc with review.sh
+running it and the system-font walk, `hear.ts --table` outside a checkout, `?debug`'s labels at 12 px, and `?debug&sound=none` leaving
+the site's kept mute alone. Run files, ghosts, the walk and the front page unchanged; the first script 89 bytes larger.
+
+What it left: for Lars, the fall and the pad, screen-reader and touch mends (#431); for nobody, #430 (the next sweep's list).
+
 ## Order 120: each place its own song
 
 Order 120, each place its own song (`orders/120-each-place-its-own-song.md`; branch `song`; built and reviewed on 22 December, PR

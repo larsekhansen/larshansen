@@ -55,7 +55,7 @@ add("foliage", "park lime", "Vigelandsparken's limes", ((await import("../../src
 if (CRAFT.ALDER) add("foliage", "bank alder", "Akerselva's bank, Slottet's park", CRAFT.ALDER);
 if (CRAFT.BIRCH_LEAF) add("foliage", "bank birch", "Akerselva's bank, Karl Johan's trees", CRAFT.BIRCH_LEAF);
 add("brick", "brick", "Gamle Oslo, Gamlebyen's brick (`BRICKS`)", drawn(BRICKS).ramp);
-add("brick", "mill brick", "Akerselva's mills", ((await import("../../src/levels/akerselva")) as { MILL_BRICK?: { ramp: string[] } }).MILL_BRICK?.ramp ?? CRAFT.MILL);
+add("brick", "mill brick", "Akerselva's mills", ((await import("../../src/levels/akerselva")) as unknown as { MILL_BRICK?: { ramp: string[] } }).MILL_BRICK?.ramp ?? CRAFT.MILL);
 add("wood", "jetty planks", "every jetty and deck (`JETTY`)", drawn(JETTY).ramp);
 add("wood", "deck", "the longship's stern (`DECK`)", drawn(DECK).ramp);
 add("wood", "crate", "every crate (`CRATE`)", drawn(CRATE).ramp);

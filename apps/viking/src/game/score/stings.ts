@@ -51,3 +51,25 @@ export const STING = 3.6;
 export function stingOf(kind: StingKind, bpm: number): readonly Note[] {
   return notesOf({ id: `sting-${kind}`, bpm, mode: D_DORIAN, voices: VOICES, bars: [STINGS[kind].bar] }).notes;
 }
+
+/**
+ * Order 121 (A1.4-3, #427 item 1): a lost life heard as music. Not a stinger (it marks no good moment) but the dip's own fall, as a
+ * beaten boss's layer has its fall: the motif's notes from its A walking down by step to home, an octave under the tune (A4 G4 F4 E4
+ * D4), the open fifth plucked low as it lands, on the piece's next beat as the music dips (`heard.ts`). Every note a D, E, F, G, A or C:
+ * in the key of what plays.
+ */
+export const FELL = {
+  words: { nb: "Et liv mistet: musikken dykker på neste slag, motivets toner faller hjem, A G F E D", en: "A life lost: the music dips on the next beat, the motif's notes falling home, A G F E D" },
+  bar: { tune: "A4 G4 F4 E4 D4 - - -", low: ". . . . D3+A3 - - -" } as Readonly<Record<string, string>>
+};
+
+/**
+ * The fall's voices: the stingers' soft tune and low pluck at half their volume (6 dB under), so it stands 9 dB under the lost life's own
+ * notes and sigh by their loudest 125 ms, alone and unducked (`o121/after.md`), as a stinger stands 6.6 to 9.7 under its event's.
+ */
+const FALLING = { tune: soft(0.013), low: pluck(0.015, 0.7) };
+
+/** The lost life's fall at a tempo, from its first beat. */
+export function fellOf(bpm: number): readonly Note[] {
+  return notesOf({ id: "fell", bpm, mode: D_DORIAN, voices: FALLING, bars: [FELL.bar] }).notes;
+}

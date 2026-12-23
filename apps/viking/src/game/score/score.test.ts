@@ -6,8 +6,8 @@ import { ITEMS, WORDS } from "../../listen";
 import { BEDS, WEATHER_WORDS, bedLoop, type BedKind } from "./beds";
 import { ENDING } from "./ending";
 import { FIGHTS, fightOf, type FightKind } from "./fights";
-import { AGAIN, AHEAD, BED_UNDER, CHOICES, ENDED, FALL, FLOOR, MUSIC, MUSIC_KEY, STILL, TAKEN_UP, UNDER, choice, heard, hushed, loopOf, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
-import { STING, STINGS, stingOf, type StingKind } from "./stings";
+import { AGAIN, AHEAD, BED_UNDER, CHOICES, DIP, ENDED, FALL, endedHere, store as endedStore, FLOOR, LEAD, MUSIC, MUSIC_KEY, MUTED_KEY, STILL, TAKEN_UP, UNDER, choice, falls, heard, musicTo, hushed, loopOf, lost, pieceOf, resumed, schedule, start, stemmed, stems, type Heard, type Scored, type Seen } from "./heard";
+import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./stings";
 import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, TUNE_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_CHORDS, LINE2_LEVELS, MOODS, MOOD_OF } from "./line2";
 import { D_AEOLIAN, D_DORIAN, nameOf, namesOf, notesOf, soundsFor, type Loop, type Note, type Piece } from "./notes";
@@ -221,10 +221,13 @@ describe("the player (order 79, G13)", () => {
     expect([made[1].level, made[2].level, made[3].level]).toEqual([UNDER * MUSIC, UNDER * MUSIC, BED_UNDER]);
     heard(sfx, langkaia, { ...playing, finished: true, card: "over" });
     expect([made[1].level, made[3].level, made[1].ended]).toEqual([0, BED_UNDER, false]);
-    // A lost life: a dip under, and back.
+    // A lost life: a dip under, and back; since order 121 on the piece's next beat (its origin 2.05, a beat 0.6 s), with its fall.
     heard(sfx, langkaia, playing);
     expect(made[1].level).toBe(MUSIC);
     langkaia.play.lives = 2;
+    heard(sfx, langkaia, playing);
+    expect(made[1].level).toBe(MUSIC);
+    bus.now = 2.03;
     heard(sfx, langkaia, playing);
     expect(made[1].level).toBe(UNDER * MUSIC);
     bus.now = 10;
@@ -233,8 +236,9 @@ describe("the player (order 79, G13)", () => {
     // Going into the mound: both go down and end.
     heard(sfx, langkaia, { ...playing, mode: "away" });
     expect([made[1].ended, made[2].ended, made[3].ended]).toEqual([true, true, true]);
-    // Never a layer that starts loud but the encore's tune (its intro is its entrance).
-    expect(made.every((l) => l.start === 0)).toBe(true);
+    // Never a layer that starts loud but the encore's tune (its intro is its entrance) and, since order 121, the lost life's fall (its
+    // notes are its entrance, as a stinger's).
+    expect(made.filter((l) => l.start !== 0).map((l) => l.notes.length)).toEqual([7]);
     expect(made.flatMap((l) => l.moves).every(([a, b]) => a !== b)).toBe(true);
   });
 
@@ -307,7 +311,7 @@ describe("the listening page (order 79)", () => {
     for (const i of ITEMS) expect(i.words.nb.length * i.words.en.length).toBeGreaterThan(0);
     expect(Object.keys(WORDS.nb).sort()).toEqual(Object.keys(WORDS.en).sort());
     // Order 120: line 1's moods and the stingers.
-    for (const id of ["line1-city", "line1-snow", "line1-river", "sting-rest", "sting-secret", "sting-gold"]) expect(ids).toContain(id);
+    for (const id of ["line1-city", "line1-snow", "line1-river", "sting-rest", "sting-secret", "sting-gold", "fell"]) expect(ids).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -622,6 +626,40 @@ describe("the ending (order 80)", () => {
     } finally {
       if (had === undefined) delete g.localStorage;
       else g.localStorage = had;
+      endedHere.was = "";
+    }
+  });
+
+  test("order 121 (#238): where the page's storage is refused, the ending sounds once a visit, not at every line's end", () => {
+    const g = globalThis as Record<string, unknown>;
+    const had = g.localStorage;
+    const refused = () => {
+      throw new Error("refused");
+    };
+    g.localStorage = { getItem: refused, setItem: refused };
+    endedHere.was = "";
+    try {
+      const { bus, made } = fakeBus();
+      const sfx = sfxOf(bus);
+      const lvl = level("ekeberg", "street");
+      const ring = { ...playing, finished: true, card: "clear", ending: 1 };
+      const of = new Set(loopOf("ending").notes.map((n) => JSON.stringify(n.parts)));
+      const endings = () => made.filter((l) => l.notes.length > 0 && l.notes.every(([parts]) => of.has(JSON.stringify(parts)))).length;
+      heard(sfx, lvl, playing);
+      heard(sfx, lvl, ring);
+      for (let t = 1; t < 1 + loopOf("ending").loop + 1; t += 1 / 30) ((bus.now = t), heard(sfx, lvl, ring));
+      expect(endings()).toBe(1);
+      expect(endedStore.get()).toBe("1");
+      // The same line's end again in this visit (a later level's card, the line still complete): nothing.
+      heard(sfx, level("kart"), playing);
+      heard(sfx, lvl, playing);
+      const from = bus.now! + 1;
+      for (let t = from; t < from + 30; t += 1 / 30) ((bus.now = t), heard(sfx, lvl, ring));
+      expect(endings()).toBe(1);
+    } finally {
+      if (had === undefined) delete g.localStorage;
+      else g.localStorage = had;
+      endedHere.was = "";
     }
   });
 });
@@ -882,6 +920,37 @@ describe("the sound as a choice of three (order 93, G73)", () => {
   });
 });
 
+describe("?debug&sound=none for the visit only (order 121, #327 item 6)", () => {
+  test("it presses the bar's switch, as the card does, and puts the site's kept switch back as it was", () => {
+    // The key the kit keeps the switch under, the same.
+    expect(readFileSync(`${import.meta.dir}/../../../../../packages/pixelkit/src/mute.ts`, "utf8")).toContain(`const MUTE_KEY = "${MUTED_KEY}";`);
+    const kept = new Map<string, string>();
+    const g = globalThis as unknown as { localStorage?: unknown; location?: unknown };
+    const was = { storage: g.localStorage, location: g.location };
+    g.localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };
+    try {
+      for (const before of [null, "0"]) {
+        kept.clear();
+        if (before !== null) kept.set(MUTED_KEY, before);
+        const sfx = { ...sfxOf(fakeBus().bus), muted: false };
+        // The bar's switch as the page has it: pressed, it flips the sound and the kit keeps the choice.
+        const mute = { click: () => ((sfx.muted = !sfx.muted), kept.set(MUTED_KEY, sfx.muted ? "1" : "0")) };
+        const button = { textContent: "", onclick: null as null | (() => void) };
+        g.location = { search: "?debug&sound=none" };
+        choice(sfx, button as never, mute as never, "en");
+        expect([sfx.muted, button.textContent]).toEqual([true, CHOICES.en[2]]);
+        expect(kept.get(MUTED_KEY) ?? null).toBe(before);
+      }
+      // Back to everything for the other tests.
+      g.location = { search: "?debug&sound=all" };
+      musicTo(false, false);
+    } finally {
+      g.localStorage = was.storage;
+      g.location = was.location;
+    }
+  });
+});
+
 // --- Order 120 (ADR 0100) ------------------------------------------------------------------------------------------------------
 
 describe("line 1 by place (order 120, A1.3)", () => {
@@ -1041,5 +1110,104 @@ describe("stingers (order 120, A1.4-2)", () => {
     // Each ends once it has sounded.
     run(8 + STING + 1);
     expect(made.slice(count).every((l) => l.ended)).toBe(true);
+  });
+});
+
+describe("a lost life heard as music (order 121, A1.4-3)", () => {
+  const FALLS = new Set([...fellOf(100), ...fellOf(96)].map((n) => JSON.stringify(n.parts)));
+  /** Whether a layer is a lost life's fall: every note it played one of the fall's. */
+  const isFall = (l: { notes: [readonly Part[], number][] }) => l.notes.length > 0 && l.notes.every(([parts]) => FALLS.has(JSON.stringify(parts)));
+  test("its fall: the motif's notes from its A down by step to home, in both lines' keys, a bar at most, its words in both languages", () => {
+    for (const bpm of [100, 96]) {
+      const notes = fellOf(bpm);
+      const ps = pitchedOf({ id: "fell", loop: 0, notes });
+      for (const n of ps) expect({ pc: pc(n.midi), ok: D_DORIAN.steps.includes(pc(n.midi)) && D_AEOLIAN.steps.includes(pc(n.midi)) }).toEqual({ pc: pc(n.midi), ok: true });
+      expect(notes[0].at).toBe(0);
+      expect(Math.max(...notes.map((n) => n.at + soundsFor(n.parts)))).toBeLessThanOrEqual(STING);
+    }
+    const tune = pitchedOf({ id: "fell", loop: 0, notes: fellOf(100) }).filter((n) => n.voice === "tune");
+    expect(tune.map((n) => nameOf(n.midi)).join(" ")).toBe("A4 G4 F4 E4 D4");
+    // Every step down, and it ends on the tonic: a fall, not a phrase that asks.
+    for (let i = 1; i < tune.length; i++) expect(tune[i].midi).toBeLessThan(tune[i - 1].midi);
+    expect(pc(tune[tune.length - 1].midi)).toBe(0);
+    expect(FELL.words.nb.length * FELL.words.en.length).toBeGreaterThan(0);
+  });
+
+  /** A level playing, a life lost at `lostAt`; the dark at `darkAt` (none: never); what the score made. */
+  function lose(id: string, lostAt: number, darkAt: number | null) {
+    const { bus, made } = fakeBus();
+    const sfx = sfxOf(bus);
+    const play: Heard["play"] = { lives: 3, body: { x: 0, y: 0 } };
+    const s: Heard = { def: { id, bed: "harbour" }, play, map: false };
+    lost.dark = false;
+    const before = { ...falls };
+    for (let t = 1; t < lostAt + 5; t += 1 / 60) {
+      bus.now = t;
+      if (t >= lostAt) play.lives = 2;
+      if (darkAt !== null && t >= darkAt && t < darkAt + 0.3) lost.dark = true;
+      heard(sfx, s, playing);
+    }
+    const fall = made.find(isFall);
+    return { made, fall, beat: { on: falls.beat - before.beat, dark: falls.dark - before.dark } };
+  }
+
+  test("it lands on the piece's next beat as the music dips under, when that beat comes before the screen's dark", () => {
+    for (const [id, bpm] of [["langkaia", 100], ["vigelandsparken", 96]] as const) {
+      // The piece starts at 1.05; a life lost a little after a beat, the dark a while after the next.
+      const beat = 60 / bpm;
+      const lostAt = 1.05 + 4 * beat + 0.4 * beat;
+      const { made, fall, beat: n } = lose(id, lostAt, lostAt + beat);
+      expect(fall).toBeDefined();
+      const first = Math.min(...fall!.notes.map(([, at]) => at));
+      const k = (first - 1.05) / beat;
+      expect(Math.abs(k - Math.round(k))).toBeLessThan(1e-6);
+      expect(first).toBeGreaterThan(lostAt);
+      expect(first - lostAt).toBeLessThanOrEqual(beat + 0.05);
+      expect(n).toEqual({ on: 1, dark: 0 });
+      // The music (its floor and its top) goes under as its fall comes, never before the frame it is given, and back after the dip.
+      const floor = made[0];
+      expect(floor.moves.some(([, to]) => to === UNDER * MUSIC)).toBe(true);
+      expect(floor.level).toBe(MUSIC);
+      // At the music's level, on a layer of its own that ends once it has sounded.
+      expect(fall!.start).toBe(MUSIC);
+      expect(fall!.ended).toBe(true);
+    }
+  });
+
+  test("it never comes later than the dark: with the dark before the next beat, it falls at once", () => {
+    const beat = 0.6;
+    const lostAt = 1.05 + 4 * beat + 0.1;
+    // The dark comes a quarter of a second after the life is lost; the next beat is half a second away.
+    const darkAt = lostAt + 0.25;
+    const { fall, beat: n } = lose("langkaia", lostAt, darkAt);
+    const first = Math.min(...fall!.notes.map(([, at]) => at));
+    expect(first).toBeGreaterThanOrEqual(darkAt - 1e-9);
+    expect(first).toBeLessThanOrEqual(darkAt + 1 / 60 + 1e-9);
+    expect(n).toEqual({ on: 0, dark: 1 });
+    // On the beat it is given no sooner than `LEAD` before it, so a dark in the frames before can still take it.
+    expect(LEAD).toBeLessThan(0.05);
+    expect(DIP).toBe(1.6);
+  });
+
+  test("none with the music off, muted or with no piece of the score's (the encore); its fall follows a card down", () => {
+    const { bus, made } = fakeBus();
+    const play: Heard["play"] = { lives: 3, body: { x: 0, y: 0 } };
+    const encore: Heard = { def: { id: "encore", bed: "lake", music: { woke: () => null } }, play, map: false };
+    for (let t = 1; t < 4; t += 1 / 60) ((bus.now = t), t > 2 && (play.lives = 2), heard(sfxOf(bus), encore, playing));
+    expect(made.some(isFall)).toBe(false);
+    const muted = fakeBus();
+    const p2: Heard["play"] = { lives: 3 };
+    const s2: Heard = { def: { id: "langkaia", bed: "harbour" }, play: p2, map: false };
+    for (let t = 1; t < 4; t += 1 / 60) ((muted.bus.now = t), t > 2 && (p2.lives = 2), heard(sfxOf(muted.bus, true), s2, playing));
+    expect(muted.made.length).toBe(0);
+    // Game over's card after the last life: the fall's layer goes down with the music.
+    const over = fakeBus();
+    const p3: Heard["play"] = { lives: 1, body: { x: 0, y: 0 } };
+    const s3: Heard = { def: { id: "langkaia", bed: "harbour" }, play: p3, map: false };
+    lost.dark = false;
+    for (let t = 1; t < 3; t += 1 / 60) ((over.bus.now = t), t > 2 && (p3.lives = 0), heard(sfxOf(over.bus), s3, t > 2.8 ? { ...playing, card: "over" } : playing));
+    const fall = over.made.find(isFall);
+    expect(fall).toBeDefined();
+    expect(fall!.level).toBe(0);
   });
 });

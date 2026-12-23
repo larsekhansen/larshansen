@@ -8,7 +8,7 @@
 import type { Sfx } from "@larshansen/pixelkit/sfx";
 import type { BedKind } from "../../src/game/score/beds";
 import type { FightKind } from "../../src/game/score/fights";
-import { beatFight, heard, pieceOf, schedule, start, startFight, type Heard, type Playing, type Scored } from "../../src/game/score/heard";
+import { beatFight, heard, lost, pieceOf, schedule, start, startFight, type Heard, type Playing, type Scored } from "../../src/game/score/heard";
 import type { Place } from "../../src/game/score/places";
 import { BufferSrc, Osc, seeded, span, type Ctx, type Node, type Synth } from "./audio.ts";
 import type { Log } from "./runs.ts";
@@ -69,6 +69,13 @@ export async function scoreOf(level: string): Promise<Scored[]> {
 }
 
 /**
+ * Order 121: `lives` plays the run's lives from its track, so a lost life dips the music with its fall (the loud case holds them); the
+ * screen's dark comes `dark` steps after a life is lost (the beat's own, `BEAT.dark` in `alive/moments.ts`: 16; with reduced motion 6;
+ * a press cuts a beat short from its 8th step).
+ */
+export const lives = { on: false, dark: 16 };
+
+/**
  * A run as the page plays its score (order 80): the page's own `heard`, once a frame from clock 0 to `to`, given the level's
  * definition and the run's track (his x, the boss awake and beaten; his lives held, so no dip, the loud case), its cards never shown.
  * Everything it plays is ended at `to`. Its randomness (the bed's, the places') from `seed`.
@@ -88,6 +95,7 @@ export async function heardInto(s: Synth, level: string, log: Log, to: number, s
   // Order 120, the stingers' events from the record: a bench sat on (by where he is; up again once he moves), the cheese (a life).
   const calls = log.calls;
   let c = 0;
+  let lostAt = -1;
   const real = Math.random;
   Math.random = seeded(seed);
   try {
@@ -97,6 +105,9 @@ export async function heardInto(s: Synth, level: string, log: Log, to: number, s
       if (p.sitting && Math.abs(cur()[1] - p.body!.x) > 6) p.sitting = null;
       p.body!.x = cur()[1];
       p.body!.y = cur()[5];
+      if (lives.on && cur()[2] < p.lives) lostAt = n;
+      if (lives.on) p.lives = cur()[2];
+      if (lostAt >= 0 && n >= lostAt + lives.dark) (lost.dark = true), (lostAt = -1);
       for (; c < calls.length && calls[c].n <= n; c++)
         if (calls[c].n === n && "kit" in calls[c] && calls[c].kit === "bench") p.sitting = { i: Math.round(p.body!.x / 64) };
         else if (calls[c].n === n && "kit" in calls[c] && calls[c].kit === "life" && !p.cheese) p.cheese = { at: n };

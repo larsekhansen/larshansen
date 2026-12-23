@@ -5,7 +5,7 @@ import { FIGHTS, fightOf, type FightKind } from "./fights";
 import { LINE1, LINE1_MOODS, LINE1_MOOD_OF, type Line1Mood } from "./line1";
 import { LINE2, LINE2_LEVELS, MOODS, MOOD_OF, type Mood } from "./line2";
 import { notesOf, type Loop, type Note, type Piece } from "./notes";
-import { STING, stingOf, type StingKind } from "./stings";
+import { STING, fellOf, stingOf, type StingKind } from "./stings";
 import { hearPlaces, type Place, type Placing } from "./places";
 import { MAP } from "./theme";
 
@@ -38,6 +38,10 @@ import { MAP } from "./theme";
 // bar as he moves on, or at once as a boss wakes; never sooner than a bar after it went, and never down again within `AGAIN` bars of
 // coming back. Three rare good moments have a stinger (`stings.ts`) on the piece's next beat.
 //
+// Order 121 (A1.4-3): a lost life heard as music. The dip lands on the piece's next beat with a fall of the motif's notes (`FELL` in
+// `stings.ts`), as a beaten boss's layer falls; never later than the screen's own sign of it, the beat's dark or a beat cut short
+// (`lost`, set by `alive/moments.ts`): if the dark comes first, it falls then, at once.
+//
 // Time is the audio clock's, scheduled `AHEAD` of it, not the game's steps: the hold after a stomp or a hit (ADR 0061) stops the game,
 // not the music, and stays on while it plays. (The encore's tune keeps its own clock, the level's steps; its hold rule is order 78's.)
 
@@ -54,8 +58,17 @@ export const MUSIC = 1;
 export const UNDER = 0.25;
 /** The bed under the card after a rune or Game over. */
 export const BED_UNDER = 0.5;
-/** How long a lost life dips the music, seconds. */
+/** How long a lost life dips the music, seconds (since order 121 from its fall, on the piece's next beat or at the dark). */
 export const DIP = 1.6;
+/**
+ * Order 121: how near its beat a lost life's fall is given to the audio clock, seconds: two frames at 60 a second, so a dark that comes
+ * before its beat can still take it at once (it can come at most this much after a dark that comes in the last frame before its beat).
+ */
+export const LEAD = 0.035;
+/** Order 121: the screen's own sign of a lost life has come (the beat's dark, or the beat cut short by a press): `alive/moments.ts`. */
+export const lost = { dark: false };
+/** Order 121: how the lost lives' falls fell since the page began, on the piece's beat or at once at the dark (`tools/hear.ts --minute`). */
+export const falls = { beat: 0, dark: 0 };
 
 /** How the score reads a boss: its rules' own words, awake and beaten. */
 interface Boss {
@@ -284,19 +297,26 @@ export const FALL = 2.8;
 
 /** The page's storage of the endings heard (order 80): "1", "2" or "12". */
 export const ENDED = "viking.ended";
-const store = {
-  get: () => {
-    try {
-      return localStorage.getItem(ENDED) ?? "";
-    } catch {
-      return "";
-    }
-  },
+/**
+ * The endings heard in this visit too (order 121, #238): where the page's storage is refused (a private window), the ending sounds once
+ * a visit, not at every card that says a line is complete. Starting over loads the page again, so it begins empty there too.
+ */
+export const endedHere = { was: "" };
+const kept = () => {
+  try {
+    return localStorage.getItem(ENDED) ?? "";
+  } catch {
+    return "";
+  }
+};
+export const store = {
+  get: () => kept() + endedHere.was,
   add: (n: number) => {
+    endedHere.was += n;
     try {
-      localStorage.setItem(ENDED, `${store.get()}${n}`);
+      localStorage.setItem(ENDED, `${kept()}${n}`);
     } catch {
-      // Not kept: it may play again on a later visit.
+      // Not kept: it may play again on a later visit (not in this one).
     }
   }
 };
@@ -324,6 +344,9 @@ let left: number | null = null;
 let bedLeft: number | null = null;
 let lives = 0;
 let dipUntil = 0;
+/** Order 121: a lost life's fall waiting for its beat (on the audio clock), and its layer while it sounds. */
+let falling: number | null = null;
+let fell: { layer: Layer; ends: number } | null = null;
 /** Order 120, the stems: where he was when he last moved and when (on the audio clock); whether the top is down; when it last turned. */
 let still = { x: 0, y: 0, since: 0 };
 let thin = false;
@@ -369,6 +392,9 @@ function endAll(keepEnding = false) {
   end(places);
   for (const x of stung) x.layer.end();
   stung = [];
+  end(fell?.layer);
+  fell = null;
+  falling = null;
   if (!keepEnding) end(ending?.p);
   music = bed = tune = places = fight = null;
   if (!keepEnding) ending = null;
@@ -377,7 +403,7 @@ function endAll(keepEnding = false) {
 if (typeof document !== "undefined")
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
-    for (const l of [music?.layer, music?.top, bed?.layer, fight?.p.layer, places, ending?.p.layer, ...stung.map((x) => x.layer)]) l?.fade(0);
+    for (const l of [music?.layer, music?.top, bed?.layer, fight?.p.layer, places, ending?.p.layer, fell?.layer, ...stung.map((x) => x.layer)]) l?.fade(0);
     end(tune);
     tune = null;
   });
@@ -392,6 +418,8 @@ if (typeof document !== "undefined")
  */
 export const MUSIC_KEY = "viking.music";
 export const CHOICES = { en: ["Sound: all", "Sound: effects only", "Sound: off"], nb: ["Lyd: alt", "Lyd: bare effekter", "Lyd: av"] } as const;
+/** The site's own switch as the kit keeps it (`pixelkit/mute.ts`), shared by every page. */
+export const MUTED_KEY = "larshansen.muted";
 /** Whether the music is off (effects only). */
 export let musicOff = (() => {
   try {
@@ -436,7 +464,24 @@ export function choice(sfx: Pick<Sfx, "muted">, button: HTMLButtonElement, mute:
   button.onclick = () => to((choiceOf(sfx.muted) + 1) % 3);
   const q = new URLSearchParams(location.search);
   const asked = q.has("debug") ? ["all", "effects", "none"].indexOf(q.get("sound") ?? "") : -1;
-  if (asked >= 0) to(asked, false);
+  if (asked >= 0) {
+    // For the visit only, the switch too (order 121, #327 item 6): nothing is the bar's own switch, which the site keeps for every
+    // page; its kept choice is put back as it was.
+    const kept = (() => {
+      try {
+        return localStorage.getItem(MUTED_KEY);
+      } catch {
+        return null;
+      }
+    })();
+    to(asked, false);
+    try {
+      if (kept === null) localStorage.removeItem(MUTED_KEY);
+      else localStorage.setItem(MUTED_KEY, kept);
+    } catch {
+      // storage refused: nothing was kept either
+    }
+  }
   named();
   return named;
 }
@@ -497,7 +542,7 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   // The duck: not where the scene's music is its own fight (the encore's band, mixed under its effects by order 55; ducked under each
   // of Loki's blows it pumped: 41 dips of 3 dB a minute).
   bus.ducks = !s.def.music;
-  if (s.play.lives < lives) dipUntil = now + DIP;
+  const died = s.play.lives < lives;
   lives = s.play.lives;
   // The ending: where the card says a line is complete, once for that line, ever.
   if (state.card === "clear" && state.ending && !ending && !store.get().includes(String(state.ending))) {
@@ -515,18 +560,35 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
   const under = levelsUnder(state.card);
   // While the ending plays, the scene's music is out (the level's under the card, the map's theme until it is over).
   const quiet = now < quietUntil;
+  const piece = pieceOf(s.def, s.map);
+  const bpm = piece ? PIECES[piece.split("-")[0]].bpm : 100;
+  const bar = 240 / bpm;
+  // Order 121, a lost life: its fall waits for the piece's next beat, or the screen's dark if that comes first; the dip comes with it.
+  if (died && music) falling = nextOf(music, bpm, now, 1);
+  const at = falling === null || !music ? null : lost.dark ? now : falling <= now + LEAD ? falling : null;
+  /** How fast the music goes under for a fall given now: to its beat, and over a sixteenth from there. */
+  let dip: number | undefined;
+  if (at !== null) {
+    (lost.dark ? falls.dark++ : falls.beat++), (falling = null), (dipUntil = at + DIP), (dip = at - now + 15 / bpm);
+    // On a layer of its own at the music's level (the music's volume, the duck and the cap as the piece's), as a stinger's.
+    end(fell?.layer);
+    const l = under.music > 0 && !away && !quiet ? bus.layer(under.music * MUSIC) : null;
+    if (l) for (const n of fellOf(bpm)) l.play(n.parts, at + n.at);
+    fell = l ? { layer: l, ends: at + STING } : null;
+  }
+  if (falling === null || !music) (falling = null), (lost.dark = false);
   const want = { music: away || ending || quiet ? 0 : now < dipUntil ? Math.min(UNDER, under.music) : under.music, bed: away || quiet ? 0 : under.bed };
   /** How fast the layers go where they should: the score's own fade, or quickly as the sound falls away for a boss (order 83). */
   const fade = quiet ? FALL_AWAY : undefined;
-  const piece = pieceOf(s.def, s.map);
   // The music: started where it should sound and is not, faded where it should change, ended where it should go. Into the mound it
   // ends, and where it was is kept: coming out, it goes on from there.
   if (piece && away && music) left = (now - music.origin) % music.loop.loop;
   if (!piece || (away && music)) (end(music), (music = null));
   else if (!music && want.music > 0) (music = start(bus, piece, want.music, now, left ?? 0)), (left = null), (thin = false);
-  else music?.layer.fade(want.music * MUSIC, fade);
-  const bpm = piece ? PIECES[piece.split("-")[0]].bpm : 100;
-  const bar = 240 / bpm;
+  else music?.layer.fade(want.music * MUSIC, dip ?? fade);
+  // The fall's own layer follows a card, the mound and a boss coming on, as the music does (not the dip: it is the dip's).
+  if (fell && now >= fell.ends) (end(fell.layer), (fell = null));
+  else fell?.layer.fade(away || ending || quiet ? 0 : under.music * MUSIC, fade);
   // Order 120, the stems: the top down over a bar once he has stood still, back over a bar as he moves on or a boss wakes.
   if (music?.top) {
     const b = s.play.body;
@@ -535,7 +597,7 @@ export function heard(sfx: Sfx, s: Heard, state: Seen): Pick<Sfx, "voice" | "mut
     const stood = !!b && playing && !woke && now - still.since >= STILL;
     const turn = stood ? !thin && now - turned >= AGAIN * bar : thin && (woke || now - turned >= bar);
     if (turn) (thin = stood), (turned = now), stems.turns++, (music.off = thin ? now + bar : undefined);
-    music.top.fade(thin ? 0 : want.music * MUSIC, turn ? bar : fade);
+    music.top.fade(thin ? 0 : want.music * MUSIC, turn ? bar : (dip ?? fade));
   }
   // Order 120, the stingers: a bench first sat on in this visit, the cheese found, a bracteate found for the first time.
   const i = s.play.sitting?.i ?? null;

@@ -202,7 +202,7 @@ function measure(w: any, page: string) {
     finish: shown(d.getElementById("finish")),
     // As a pad player sees the pause (order 113, `padfocus`): the card's line, and which card's button has the focus.
     line: d.getElementById("finish-line")?.textContent ?? "",
-    focus: d.activeElement?.closest?.("#finish, #settings") ? `${d.activeElement.closest("#finish, #settings").id} ${(d.activeElement.textContent ?? "").trim()}` : ""
+    focus: d.activeElement?.closest?.("#finish, #settings") ? `${d.activeElement.closest("#finish, #settings")?.id} ${(d.activeElement.textContent ?? "").trim()}` : ""
   };
 }
 

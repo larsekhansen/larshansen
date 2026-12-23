@@ -3,7 +3,7 @@ import type { Frame } from "@larshansen/pixelkit/frames";
 import { view } from "@larshansen/pixelkit/paint";
 import { FONT, fontPx, safeSides, textCtx } from "@larshansen/pixelkit/text";
 import { bossPlate, drawBossPlate, lettered } from "../render/lettering";
-import { hushed } from "../game/score/heard";
+import { hushed, lost } from "../game/score/heard";
 import type { Events, Play } from "../game/play";
 import { DOWN, FLAT_AT, HIM } from "./him";
 import { GIFT, GIFT_BUTTON, GIFT_WORDS, asked, drawGift, falling, given, mark, wordsOf, type Box, type Device, type GiftKind } from "./gifts";
@@ -365,6 +365,8 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
     wait(left: number, input: { pressed(a: (typeof ACTIONS)[number]): boolean; endStep?(): void; pollPad?(): void }): number {
       if (!m) return Math.max(0, left - 1);
       m.age++;
+      // The screen's own sign of a lost life, its dark, tells the score (order 121): the music's fall comes no later.
+      if (m.kind === "fall" && darkness(m) > 0) lost.dark = true;
       if (m.kind === "entrance") {
         if (plate) plate.held = m.age;
         hushed(0.2);
@@ -374,9 +376,10 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
         if (shown) shown.held = m.age;
         hushed(0.2);
         if (m.age >= GIFT.sting && !rung) (rung = true), chime();
-        // A game pad's button cuts it short too (read here: the game, which reads it each step, is not stepped while it holds).
-        input.pollPad?.();
       }
+      // A game pad's button cuts any moment short too, a gift's (order 109), a boss's entrance and a lost life's beat (order 121, #391
+      // item 1): read here, as the game, which reads it each step, is not stepped while it holds.
+      input.pollPad?.();
       const steps = m.kind === "fall" ? m.beat.steps : m.kind === "gift" ? GIFT.steps : ENTRANCE.steps;
       const least = m.kind === "fall" ? m.beat.least : m.kind === "gift" ? GIFT.least : ENTRANCE.least;
       const pressed = poked || ACTIONS.some((a) => input.pressed(a));
@@ -385,6 +388,7 @@ export function createMoments(sting: () => void, chime: () => void = () => undef
       if (m.kind === "gift" && pressed) input.endStep?.();
       // A beat cut short goes to the flag through the beat's own dark (order 115, #266): all dark at the cut, as the full beat's is, lifting
       // over the beat's own last steps while he plays; cut short after the cut, its lift goes on from where it was. Not under Game over's card.
+      if (m.kind === "fall") lost.dark = true;
       if (m.kind === "fall" && !m.over && m.age < m.beat.steps) {
         const b = m.beat;
         lift = m.age < b.cut ? { from: 1, at: now, steps: b.steps - b.cut } : { from: darkness(m), at: now, steps: b.steps - m.age };

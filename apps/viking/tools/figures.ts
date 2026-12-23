@@ -297,7 +297,7 @@ async function enemies(): Promise<Map<string, Row[]>> {
     for (const b of blocks) {
       const mine = b.states.map(([state, ds, rim]) => ({ state, frames: take(ds, rim) }));
       // Levels that lean alike draw alike: their rows once, naming every level.
-      const same = rows.length >= mine.length && rows.find((r, i) => i % mine.length === 0 && mine.every((m, j) => rows[i + j] && rows[i + j].state.startsWith(m.state) && sameRow(rows[i + j].frames, m.frames)));
+      const same = rows.length >= mine.length && rows.find((_r, i) => i % mine.length === 0 && mine.every((m, j) => rows[i + j] && rows[i + j].state.startsWith(m.state) && sameRow(rows[i + j].frames, m.frames)));
       if (same) {
         const i = rows.indexOf(same);
         for (let j = 0; j < mine.length; j++) rows[i + j].levels.push(b.level);

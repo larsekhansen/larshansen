@@ -3353,6 +3353,23 @@ Order 120 (`orders/120-each-place-its-own-song.md`; ADR 0100; the aspect map's A
 - **Not done**: item 5 (a lost life heard as music). Nobody has listened to any of it.
 - **Open**: #427 (a lost life heard as music, a second thing to thin the stems, the river's sources over the cap, tsc over `tools/`, Holmenkollen's quiet snow), #428 for Lars (listen).
 
+## Order 121: loose ends, and a lost life heard
+
+Order 121 (`orders/121-loose-ends-and-a-lost-life.md`; ADR 0100 amended; #427 item 1 and the backlog's small items). Item 0's triage:
+`tools/review/o121/before.md` (44 issues, 188 items, each item's state in the code and a verdict); after: `after.md`; scores: `aspects.md`.
+
+- **A lost life heard as music** (`game/score/heard.ts`: `falling`, `fell`, `LEAD`, `lost`, `falls`; `stings.ts`: `FELL`, `fellOf`): the
+  dip (`DIP`, 1.6 s under) lands on the piece's next beat with a fall of the motif's notes, A4 G4 F4 E4 D4 and the open fifth plucked low,
+  on a layer of its own at the music's level, 9 dB under the lost life's own notes and sigh. It waits for its beat unless the screen's dark
+  comes first: `alive/moments.ts` sets `lost.dark` at the beat's dark or a beat cut short, and the fall then comes at once. The fall's
+  layer follows a card down (Game over). `?listen` has it; `tools/hear.ts --check` lays it over the loudest moment; `--minute lives=1
+  dark=<steps>` plays the runs' lives and counts the falls on the beat and at the dark (`tools/hear/score.ts`, `lives`).
+- **The backlog's small items**: each in `after.md` §2 with its commit, its test and whether its issue item is fully done.
+- **Open**: what `before.md` names open and not picked; the lead closes and comments on the issues from `after.md` §7. Most falls come at the
+  screen's dark rather than on the beat (40 % on it with the beat's own dark, 20 % with a press: `after.md` §2, `bin/fallsweep.ts` in
+  the order's scratch): whether a fall off the grid sounds wrong is for Lars's ear (§6 names the next eighth as the change if it does).
+- **Issues**: closed #143, #148, #237, #238, #285; commented on every issue with an item settled; #430 (the next sweep's list, `tools/review/` outside tsc, `shots.ts --dpr` with `--size`, the fall off the grid), #431 for Lars (listen and feel).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, test } from "bun:test";
 import { debugProgress, expose, groundNear, landNear } from "./debug";
 import { newPlay } from "./game/play";
@@ -80,5 +81,14 @@ describe("?debug&x over water (order 60)", () => {
     expect(Math.abs(play.body.x + 5 - 1000)).toBeLessThanOrEqual(32);
     expect(play.body.onGround).toBe(true);
     expect(shown.x).toBe(play.body.x);
+  });
+});
+
+describe("order 121 (#421 item 2): no word of the debug strip under 12 px, as the page's own since order 118", () => {
+  test("every canvas font debug.ts sets is 12 px or more", () => {
+    const src = readFileSync(new URL("./debug.ts", import.meta.url), "utf8");
+    const sizes = [...src.matchAll(/\.font = [`"](?:bold )?(\d+)px/g)].map((m) => Number(m[1]));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(sizes.filter((n) => n < 12)).toEqual([]);
   });
 });
