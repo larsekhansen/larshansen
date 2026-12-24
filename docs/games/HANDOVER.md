@@ -3469,6 +3469,21 @@ Before: `tools/review/o126/before.md`; after, with every number: `after.md`; sco
   (`after.md`, 10 and 12). What a sheet asks of a column is asked once (`byColumn`), and a level's kept sheets outlive a walk to the map.
 - **Issues**: #446 (what is left), #447 for Lars (five looks on a phone); #439 items 1 and 5 done.
 
+## Order 127: the map knows the day
+
+Order 127 (`orders/127-the-map-knows-the-day.md`; [ADR 0105](../adr/0105-the-map-keeps-the-calendar.md), amends 0072; the aspect map's W2 and Q1).
+Before: `tools/review/o127/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: the line map keeps five days of the year by Oslo's clock: winter, jul, New Year's night, 17 May, midsummer's eve. No level
+  does. On any other day the map is as it was, to the pixel.
+- **Where it lives**: what day it is in `alive/calendar.ts` (`dayOf`), what it looks like in `levels/kartDays.ts` (in the map's own file, not in the
+  first script), the rockets in `alive/rockets.ts`. `KEPT` in `kartDays.ts` has a switch for each day.
+- **To look at one**: `?debug&date=2026-12-31T23:58#kart`, in Oslo's time.
+- **How it rests**: with a rocket in the air the map draws thirty times a second, otherwise fifteen as before (`render/light.ts`).
+- **Held by**: `alive/calendar.test.ts` (the first and the last minute of every span), `alive/rockets.test.ts` (fair to the eyes over the whole night),
+  `render/palette.test.ts` (every colour of every day, and what is laid on winter's water), and the map on its days in `falling.test.ts`,
+  `making.test.ts` and `reduced.test.ts`. They take their days from `MAP_DAYS` (`render/fields.ts`).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

@@ -114,6 +114,7 @@ Lars before reversing one of his.
 | [0102](0102-light-that-falls.md) | Light that falls: a place's sun, moon and lamps lie on what stands in them (edges baked into the kept pieces, the backdrop's own shapes cast on the ground, shafts, roads on the water, windows laid out), one table a level, held off every role's colours; off with `?debug&nolight`; amends 0046 and 0054 |
 | [0103](0103-made-as-it-comes-into-view.md) | A large piece is made as it comes into view, a strip at a time: what is worked out once, what is written instead of painted, what a level's author must do, and why nothing is made ahead of him (amends 0036) |
 | [0104](0104-the-dark-has-a-shape.md) | The dark has a shape: what a dark place is made of, a lamp told by what it touches, light cut to the ground, endings as arcs, and what he takes lit at every rung (amends 0054, 0072) |
+| [0105](0105-the-map-keeps-the-calendar.md) | The map keeps the calendar: winter, jul, New Year's night, 17 May and midsummer's eve on the line map by Oslo's clock, nowhere else; what stays out (amends 0072) |
 
 To add one: copy the shape of an existing file, take the next number, add the row here. To
 reverse one: write a new record that says "supersedes 00NN" and mark the old row "superseded by".

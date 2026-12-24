@@ -29,6 +29,15 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A test with `new Date(0)` is a test on New Year's night** (order 127): the light's test drew every place at the epoch, which is 01:00 on 1 January in
+  Oslo. It was harmless until the map kept the calendar, and then it saw rockets nobody had asked it for. *Give a test a named day.*
+- **A colour laid on something see-through is not on the colour the list says** (order 127): the winter's fjord is the summer's under a cover of dark blue, and
+  the paint recorder leaves covers out. Held on the summer's blue, the rockets looked wrong at colours they never meet, and four that were
+  too near a role on the real, darker water were hidden among them. *Mix the water first, then hold the light on it.*
+- **A new file for something loaded late must be named in the build's chunks** (order 127): `kartDays.ts` was in no group of `vite.config.ts`, so it
+  landed in the first script with a circle of imports: 5.6 kB more, and a blank page. *Look at the first script's size after the first build.*
+- **Night takes the snow with it** (order 127): the hour's tint darkens what is drawn, so white roofs came out as grey as the walls. *Snow is laid once more over the
+  tint, at a share of itself.*
 - **After a mend, take every kept baseline again, not only those you think it touched** (order 126): the lead made the run files of two levels anew after a mend and wrote that no
   other level was touched. A third was, and the next round's builder found it as two files that differed. *Run them all once; the ones that differ are the answer.*
 - **A player nobody draws finds no fault of drawing** (order 125): the random players and the routes had thrown a shot with no place hundreds of times, and every run passed, because nothing they do draws it and a shot that is nowhere hits nobody. *Ask of every run that each number in the play is a number, and try a rule at the exact values the game runs at: his full speed was the shot's own.*

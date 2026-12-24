@@ -19,6 +19,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 Order 127, the map knows the day (`orders/127-the-map-knows-the-day.md`, branch `calendar`): the line map, which keeps Oslo's hour, keeps the
 calendar too: lying snow in winter, jul from 1 December to 13 January, fireworks over the fjord on New Year's night, 17 May, midsummer's fires.
+Built, all five days; the lead's review is next (`apps/viking/tools/review/o127/after.md`).
 
 ## Next
 

@@ -31,23 +31,27 @@ export interface Shown {
   fires: number;
   newYear: number | null;
 }
+/** The days the map keeps. One set to false is not kept, and the map is that day as it was before order 127. */
+const KEPT = { winter: true, jul: true, newYear: true, may17: true, midsummer: true };
 const COMES = 180;
 const shown: Shown = { snow: 0, jul: 0, porridge: 0, flags: 0, fires: 0, newYear: null };
 let lastT = NaN;
 let lastNow = NaN;
+let lastSnow = false;
 /** The year as this frame shows it. Asked again in the same frame, it answers the same. */
 export function year(v: Pick<View, "t" | "now" | "sky">): Shown {
   const now = v.now.getTime();
-  if (v.t === lastT && now === lastNow && shown.snow === +v.sky.snow) return shown;
+  if (v.t === lastT && now === lastNow && v.sky.snow === lastSnow) return shown;
   const day: Day = dayOf(v.now);
-  const to = { snow: +v.sky.snow, jul: +day.jul, porridge: +day.porridge, flags: +v.sky.flags, fires: +day.midsummer };
+  const to = { snow: +(KEPT.winter && v.sky.snow), jul: +(KEPT.jul && day.jul), porridge: +(KEPT.jul && day.porridge), flags: +(KEPT.may17 && v.sky.flags), fires: +(KEPT.midsummer && day.midsummer) };
   // Only what goes on from the last frame, on a clock that runs, comes slowly: a map just opened, or one asked for another moment, shows its day whole.
   const on = v.t >= lastT && now > lastNow && now - lastNow < 5000;
   const by = on ? (v.t - lastT) / COMES : 1;
   for (const k of ["snow", "jul", "porridge", "flags", "fires"] as const) shown[k] = shown[k] < to[k] ? Math.min(to[k], shown[k] + by) : Math.max(to[k], shown[k] - by);
-  shown.newYear = day.newYear;
+  shown.newYear = KEPT.newYear ? day.newYear : null;
   lastT = v.t;
   lastNow = now;
+  lastSnow = v.sky.snow;
   return shown;
 }
 
@@ -101,7 +105,7 @@ export function farWinter(ground: number, snow: number) {
 }
 
 /** A winter's day over the fjord: snow in the air, high and thin, and the low sun coming through it. The other hours are the kit's. */
-SNOWY.map = { day: { top: "#8da2bd", band: ["#c3cedc", 0.62], low: "#efe6de", sun: { x: 0.785, up: 42, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
+SNOWY.map = { day: { top: "#8da2bd", band: ["#c3cedc", 0.62], low: "#efe6de", sun: { x: 0.785, up: 46, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
 
 /** Winter's water by day and what it is laid with, and the thin ice along the shores. */
 const COLD = "#1d3048";
@@ -366,7 +370,7 @@ export function platesWinter(l: Lit, y: number, snow: number) {
 const GLIMT = ["#ffc68c", "#ffdcb0", "#fff0cf"] as const;
 const WHITE_LIGHT = "#fff3de";
 /** The great tree: a spruce taller than the Barcode, behind him where the line begins, and its middle column. */
-export const TREE = { x: 63, w: 39, h: 86 };
+export const TREE = { x: 63, w: 39, h: 76 };
 const NEEDLES = [mix(PLANTS.spruce, INK, 0.45), mix(PLANTS.spruce, INK, 0.2), PLANTS.spruce, "#3f6e48"];
 interface Spruce {
   px: (string | null)[];

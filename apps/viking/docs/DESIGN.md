@@ -910,6 +910,28 @@ Order 126 (ADR 0104). In a dark place the steps above stand, and four things mor
   two seconds or more, 1 at once with reduced motion, and everything that changes reads it.
 - **What is read by its colour is lit at every rung**: `ownLight` (`alive/things.ts`), or `KEY` with a colour, never the kit's `soft` or `pool`.
 
+## The days the map keeps
+
+Order 127 (ADR 0105). The line map knows what day it is in Oslo, and no level does.
+
+| Day | When, in Oslo | On the map |
+|---|---|---|
+| Winter | 1 December to the end of February | Snow on the viaduct's far edge, the pier heads, every roof and tree, the mound, the longship, the boards' tops and the far ridge; icicles; thin ice round the piers; the fjord darker |
+| Jul | 1 December to 13 January | The great spruce with its white lights, stars and candlesticks in windows, the oat sheaf and two bullfinches; 23 to 26 December the bowl by Jernhaugen's door |
+| New Year's night | 31 December 18:00 to 02:00 | Rockets behind the ridge and in the fjord; from midnight ten minutes of the whole ridge |
+| 17 May | the day | A flag at each open station, small ones along the viaduct between the lamps, birch by the doors, the ship dressed |
+| Midsummer's eve | 23 June 19:00 to 01:00 | Bonfires on the far shore, each with smoke and a road of light |
+
+- **What day it is**: `dayOf(now)` in `alive/calendar.ts`, and nowhere else. **What it looks like**: `levels/kartDays.ts`, called from
+  `kartArt.ts` where each thing belongs. `KEPT` there has a switch for each day.
+- **To look at one**: `?debug&date=2026-12-24T20:00#kart` (Oslo's time; a date alone is noon). With `&steps=60` it stands still.
+- **A day comes and goes over three seconds** while someone looks (`year`), and is there whole when the map opens.
+- **Nothing of it lies over what he reads.** `CLEAR` is the box round a rune's stone; snow on a board is a line along its top.
+- **Snow by night** is laid again over the hour's tint (`gleam`), and a station's warm light falls on the snow and nothing else (`warmWinter`).
+- **The rockets** (`alive/rockets.ts`) are a pure function of the seconds from midnight. Half a second to open, three openings in a second
+  at the most, 36 pixels at the widest: `rockets.test.ts` holds it over the whole night.
+- **A test that draws the map** takes its days from `MAP_DAYS` (`render/fields.ts`), never from the day it is run.
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours
