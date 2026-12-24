@@ -102,6 +102,8 @@ function need(c: HTMLCanvasElement, a: number, b: number) {
   }
   if (u.got.every(Boolean)) unpainted.delete(c);
 }
+/** A sheet painted whole, for one that is copied by hand and is never wider than a view. */
+export const whole = (c: HTMLCanvasElement) => (need(c, 0, c.width), c);
 /** Columns `a` up to `b` of a sheet, painted. */
 function painting(c: HTMLCanvasElement, a: number, b: number, steps: readonly string[], at: (x: number, y: number) => number) {
   const g = c.getContext("2d")!;
@@ -1257,12 +1259,14 @@ export function onHim(g: G, def: LevelDef, phase: Phase, t: number, grid: ArrayL
       }
   } else {
     g.fillStyle = f.colour;
+    // His own lamp's light comes back at him from ahead (order 126).
+    const from = f.side || lit.v.facing;
     for (let r = 0; r < h; r++)
       for (let c = 0; c < w; c++) {
         if (!on(r, c)) continue;
-        const side = !on(r, c + f.side);
+        const side = !on(r, c + from);
         const top = !on(r - 1, c);
-        if (!side && !top && on(r, c + 2 * f.side)) continue;
+        if (!side && !top && on(r, c + 2 * from)) continue;
         g.globalAlpha = alpha * a * (side ? 0.62 : top ? 0.4 : 0.26);
         g.fillRect(ox + c * n, oy + r * n, n, n);
       }
@@ -1308,6 +1312,8 @@ export function noteLamps() {
 }
 
 let lit: Lit | null = null;
+/** What the place's light was given this frame, once it has been drawn behind the street: for what is drawn after (the dark, `alive/dark.ts`). */
+export const litNow = () => lit;
 export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: View, keep?: ReadonlySet<number>) {
   const phase = v.sky.phase;
   const f = fallOf(def, phase);

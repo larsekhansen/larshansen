@@ -29,6 +29,8 @@ import { turnedAgo } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock } from "../alive/blow";
 import { skyBand } from "../alive/upright";
 import { quiet, step } from "../alive/ramp";
+import { across, fallOf, farAt, farRow, glow, lay, litNow, motes, pane, paneLeft, rgba, rnd, shafts, sheet, stepsOf, tops, treeShade, wash, waters, wave, whole, cover } from "../alive/falling";
+import { LAMPLIGHT, drawDarkWood, facing as litSide, halo, inLamp, lampMist, lampOnGround, lampOnTrees, type Woods } from "../alive/dark";
 
 // Level 7, rune N: Nordmarka. A summer night in the forest north of the city, from the end of line
 // 5 at Sognsvann. Under the spruces the dark shows only what his headlamp lights; lit windows, the
@@ -307,7 +309,8 @@ const HUT = { x: 124 * TILE, g: G * TILE, w: 8 * TILE };
 /** The far ridges of Nordmarka, forest to the horizon, and a glow of dawn over them once the troll is stone. */
 function farRidges(v: View) {
   const base = 150 + view.camY * 0.9;
-  const dawn = v.flourish !== null ? Math.min(1, v.flourish / 80) : v.troll?.phase === "stone" ? 0.35 : 0;
+  // With the light on (order 126) the morning comes up behind the ridge, in the sky (`FALLS`), and not as five bands across it.
+  const dawn = fallOf(NORDMARKA, v.sky.phase) ? 0 : v.flourish !== null ? Math.min(1, v.flourish / 80) : v.troll?.phase === "stone" ? 0.35 : 0;
   // Order 122 (ADR 0101): the same pixels in fewer fills. A band of dawn is one rectangle (every column of it was the same); the ridge's
   // columns are drawn in its colour, then the spruce tops over them in theirs (each column's two fills in the same order, and no
   // column touches another's pixels), so the colour is set twice a frame, not twice a column.
@@ -1061,8 +1064,13 @@ function troll(t: Troll, v: View) {
 
 /** Over the dark: the invaders' glow and red outline, eyes that shine, the troll's eyes, the fireflies, the wave of the troll's slam in the dust. */
 function overDark(v: View) {
-  dawnShaft(v);
-  sunrise(v);
+  if (fallOf(NORDMARKA, v.sky.phase)) {
+    dawnColumn(v);
+    stoneInSun(v);
+  } else {
+    dawnShaft(v);
+    sunrise(v);
+  }
   // The invaders' neon glows through the dark (order 27): neon is the one thing that looks better at night. What hurts keeps
   // its red outline over the dark (order 31), as clear as by day: the ring alone, on its own pixels, so the dark round it is as
   // dark as before (`render/palette.test.ts` measures it against the forest under the dark).
@@ -1135,6 +1143,214 @@ function flourish(age: number) {
   }
 }
 
+// --- The light (order 126, ADR 0104) ----------------------------------------------------------------------------------------------------
+// A summer night north of the city: the sky never goes quite out behind the ridge, and under the spruces there is no light but his. The
+// dark is the wood's own shape (`alive/dark.ts`), his headlamp a cone in it; a long way off the hut's window, fireflies over the bog and
+// the blue marks. At the end the sun comes up on the left behind the ridge, over three seconds from the last of the dawn's blows.
+const WOODS: Woods = { key: "nordmarka", night: nightAt, wide: COLS * TILE, foot: G * TILE };
+const NORTH = "#9fd6d8";
+const GOLD = "#ffce8c";
+const ROSE = "#ff9c86";
+
+/** How far the morning has come, 0 to 1: it starts as the dawn lands on the troll the last time, is half come as it stands stone and the words say so, and is up three seconds after the blow. */
+function morning(v: { troll?: Troll | null; t: number }): number {
+  const t = v.troll;
+  if (!t || (t.phase !== "stone" && (t.phase !== "hit" || t.hits < t.def.dawn.length))) return 0;
+  if (view.reduced) return t.phase === "stone" ? 1 : 0;
+  const k = Math.max(0, Math.min(1, (v.t - t.since + (t.phase === "stone" ? TROLL_STEPS.hit : 0)) / 180));
+  return k * k * (3 - 2 * k);
+}
+
+/** How much his lamp does at world x: little under an open sky, all of it in the dark. */
+const lampOut = (x: number) => 0.3 + 0.7 * Math.min(1, nightAt(x) / 0.5);
+
+/** The column the dawn falls in: its light between the crowns and the floor, in fibres of uneven strength; as bright as it ever was, and as wide. */
+const COLUMN_H = 214;
+function columnOf(w: number) {
+  return sheet(`dawn column ${w}`, w, COLUMN_H, [0.05, 0.08, 0.11, 0.14, 0.17, 0.2, 0.23].map((a) => `rgba(255, 192, 114, ${a})`), (x, y) => {
+    const edge = Math.min(x, w - 1 - x);
+    const fibre = edge < 3 ? 0.08 : 0.13 + 0.09 * wave(x / 2.1 + y / 90, 7) + (wave(x / 7, 3) > 0.6 ? 0.03 : 0);
+    // It comes in through the crowns: each fibre begins where a gap lets it, not in a line across the sky.
+    const from = 34 + 52 * wave(x / 5, 12) + 9 * rnd(x, 4);
+    const k = Math.min(1, Math.max(0, (y - from) / 40));
+    return Math.round((fibre * k) / 0.033);
+  });
+}
+/** The same shape as what the dark leaves open for it, its two sides ten pixels of half dark. */
+function columnCut(w: number) {
+  return sheet(`dawn cut ${w}`, w + 20, COLUMN_H, [0.2, 0.4, 0.6, 0.8, 1].map((a) => `rgba(0, 0, 0, ${a})`), (x, y) => {
+    const u = x - 10;
+    const from = 34 + 52 * wave(u / 5, 12);
+    const k = Math.min(1, Math.max(0, (y - from) / 40));
+    return Math.round((u < 0 || u >= w ? 0.6 : 1) * k * 5);
+  });
+}
+/** The dawn falling through the gap (`dawnShaft`, in the light's own look): the same place, width, times and brightness where he and the troll stand. */
+function dawnColumn(v: View) {
+  const t = v.troll;
+  const d = t ? dawnNow(t) : null;
+  if (!d || !t) return;
+  const g = ctx();
+  const stuck = t.phase === "stuck";
+  const pulse = stuck ? (view.reduced ? 1 : 0.5 + 0.5 * Math.sin(v.t * 0.18)) : 0;
+  const w = d[1] - d[0];
+  const x = d[0] - view.camX;
+  const y = G * TILE - COLUMN_H - view.camY;
+  if (x > view.w || x + w < 0) return;
+  g.globalCompositeOperation = "lighter";
+  g.drawImage(whole(columnOf(w)), x, y);
+  if (pulse > 0) {
+    g.globalAlpha = Math.min(1, pulse * 0.6);
+    g.drawImage(whole(columnOf(w)), x, y);
+    g.globalAlpha = 1;
+  }
+  R(d[0] - 6, G * TILE - 3, w + 12, 3, `rgba(255, 200, 120, ${(0.35 + pulse * 0.35).toFixed(3)})`);
+  R(d[0], G * TILE - 1, w, 3, `rgba(255, 225, 160, ${(0.45 + pulse * 0.4).toFixed(3)})`);
+  for (const ex of [d[0], d[1] - 1]) R(ex, G * TILE - 10, 1, 10, `rgba(255, 220, 150, ${(0.2 + pulse * 0.3).toFixed(3)})`);
+  g.globalCompositeOperation = "source-over";
+  if (stuck && (view.reduced || pulse > 0.3)) {
+    R(d[0], G * TILE - 1, w, 1, ROLES.now);
+    for (const ex of [d[0], d[1] - 1]) R(ex, G * TILE - 8, 1, 7, ROLES.now);
+  }
+  if (!view.reduced)
+    for (let i = 0; i < 12; i++) {
+      const k = ((v.t * 0.25 + i * 37) % 160) / 160;
+      R(d[0] + ((i * 23) % w), G * TILE - 150 + k * 140, 1, 1, FOREST.dawnPale);
+    }
+}
+
+/** The sun on the stone troll's side: its lit stone in gold, as the morning comes. */
+function stoneInSun(v: View) {
+  const k = morning(v);
+  if (!v.troll || k <= 0) return;
+  const g = ctx();
+  g.globalAlpha = k * 0.62;
+  for (let i = 0; i < trollLitN; i++) R(TROLL_LIT[i].x, TROLL_LIT[i].y, TROLL_LIT[i].w, 1, GOLD);
+  g.globalAlpha = 1;
+}
+
+/** The dark of the forest (order 126): the wood, his cone, and what glows a long way off. */
+function forestNight(v: View, him: { x: number; y: number }, boards: readonly { cx: number; y: number; w: number }[], map: TileMap) {
+  const l = litNow();
+  const x = him.x + 5;
+  const y = him.y + 8;
+  const k = morning(v);
+  const t = l?.t ?? 0;
+  const d = v.troll ? dawnNow(v.troll) : null;
+  drawDarkWood({
+    woods: WOODS,
+    him: { x, y, facing: v.facing },
+    boards: boards.map((b) => ({ x: Math.round(b.cx - b.w / 2 - 1), y: b.y - 1, w: b.w + 2, h: 13 })),
+    // The dawn's own way in is cut below, in the shape it has.
+    lights: d ? lights(v).filter((q) => !("rect" in q && q.rect.y === 0)) : lights(v),
+    map,
+    dawn: k,
+    t,
+    cut: d ? (g) => g.drawImage(whole(columnCut(d[1] - d[0])), d[0] - 10 - view.camX, G * TILE - COLUMN_H - view.camY) : undefined,
+    air(g, at) {
+      // The dawn's column is the only warm thing in the dark: what is seen through it takes its gold.
+      if (d) lay(g, sheet(`dawn haze ${d[1] - d[0]}`, d[1] - d[0], COLUMN_H, stepsOf(GOLD, 4, 0.18), (x, y) => Math.ceil(4 * Math.min(1, Math.max(0, (y - 34 - 52 * wave(x / 5, 12)) / 90)))), d[0] - view.camX, G * TILE - COLUMN_H - view.camY, 1, false);
+      g.globalCompositeOperation = "destination-over";
+      if (k < 1) {
+        // Moths that turn bright in the beam, and the mist it is seen in.
+        g.globalAlpha = 1;
+        if (l?.lively) motes(g, v.t, 26, [255, 238, 206], 0.9 * (1 - k), at.hy - 46, at.hy + 40, 1, (mx, my) => 1.6 * inLamp(at, v.facing, mx, my), 15);
+        lampMist(g, at, v.facing, t, (1 - k) * lampOut(x));
+      }
+      for (const f of fireflies(v.t)) if (f.on) halo(g, "firefly", "#d8f08a", 0.34, 7, f.x - view.camX, f.y - view.camY);
+      for (const m of MARKS_ON_TRUNKS) if (seen(m.x - 12, m.x + 14)) halo(g, "mark", FOREST.blazeLight, 0.2, 10, m.x + 1 - view.camX, m.y + 2 - view.camY);
+      if (seen(HUT.x, HUT.x + 120)) halo(g, "hut", LAMP, 0.24, 34, HUT.x + 55 - view.camX, HUT.g - 53 - view.camY);
+    }
+  });
+  if (k < 1) nightEdges(map, 1 - k);
+  overDark(v);
+  // Each firefly once more in the bog's still water under it.
+  const g = ctx();
+  for (const f of fireflies(v.t)) {
+    if (!f.on) continue;
+    const s = waters(map).find((q) => f.x >= q.x0 && f.x < q.x1);
+    if (s) R(f.x, s.y + 2 + Math.round((s.y - f.y) * 0.22), 2, 1, "rgba(216, 240, 138, 0.5)");
+  }
+  g.globalAlpha = 1;
+}
+
+/** What light a summer night has lies along the ground's top: a cold line, broken by the turf, so an edge is an edge in the dark too. */
+function nightEdges(map: TileMap, a: number) {
+  const c = sheet("night's turf", 96, 3, ["rgba(140, 186, 206, 0.12)", "rgba(140, 186, 206, 0.24)", "rgba(150, 200, 216, 0.36)"], (x, y) => (y === 0 ? (wave(x / 5, 3) > 0.35 ? 3 : 2) : wave(x / 4, y) > 0.55 ? 2 : 1));
+  const g = ctx();
+  for (const s of tops(map)) across(g, c, s.x0 - view.camX - (s.x0 % 96), s.y - view.camY, a, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
+}
+
+/** The hut's window laid on the grass before it, over the gallery's planks. */
+const HUT_PANE = { w: 12, long: 13, lean: 0.5, bars: 1, rows: 0, steps: stepsOf(LAMP, 4, 0.5), spread: 6 };
+
+const FALLS: LevelDef["falls"] = {
+  twilight: {
+    edges: {
+      far: { side: -1, top: true, lit: rgba("#a9d3dc", 0.34), soft: [rgba("#8fb6cc", 0.12), 2] },
+      mid: { side: -1, top: true, lit: rgba("#a9cfe0", 0.4), soft: [rgba("#8fb6cc", 0.14), 2], shade: [[rgba("#0a1030", 0.24), 5]] },
+      between: { side: -1, top: true, lit: rgba("#a9cfe0", 0.42), soft: [rgba("#8fb6cc", 0.14), 2], shade: [[rgba("#0a1030", 0.26), 5]] },
+      back: { side: -1, top: true, lit: rgba("#a9cfe0", 0.46), soft: [rgba("#8fb6cc", 0.14), 2], shade: [[rgba("#0a1030", 0.22), 5]] }
+    },
+    him: { colour: LAMPLIGHT, shade: "#0a1030", side: 0, at: (_l, x) => 0.25 + 0.75 * Math.min(1, nightAt(x) / 0.8) },
+    most: {
+      air: [[NORTH, 0.4], [GOLD, 0.6], [ROSE, 0.5]],
+      wall: [[LAMPLIGHT, 0.6], [GOLD, 0.5]],
+      ground: [[LAMPLIGHT, 0.45], [GOLD, 0.6], [LAMP, 0.5]]
+    },
+    air(l) {
+      const g = l.stage.g;
+      const ridge = farAt(l, 0.12, () => 150 + view.camY * 0.9 - 34);
+      const k = morning(l.v as View);
+      lay(g, wash("north", NORTH, 0.36, 0.6, 170, 7), 0, ridge - 158, (1 - k) * (0.65 + 0.35 * Math.min(1, nightAt(l.v.him.x) / 0.5)), false);
+      if (k <= 0) return;
+      // The sky warms from the ridge up, and the sun comes over it on the left.
+      const H = 300;
+      const warm = sheet("morning", view.w, H, [rgba("#c98ab0", 0.2), rgba("#e08ea0", 0.32), rgba(ROSE, 0.42), rgba("#ffab84", 0.54), rgba("#ffbd84", 0.66), rgba(GOLD, 0.78), rgba("#ffe2ae", 0.88)], (x, y) => {
+        const dx = (x / view.w - 0.36) * 0.9;
+        const e = (H - y) / H + dx * dx * 0.5 + (wave(x / 37 + y / 9, 3) - 0.5) * 0.09 + (wave(x / 8, 5) - 0.5) * 0.015;
+        return e > 1 ? 0 : Math.ceil((1 - e) ** 1.25 * 7);
+      });
+      lay(g, warm, 0, ridge + 14 - H * (0.35 + 0.65 * k), Math.min(1, k * 1.25), false);
+      const x = Math.round(view.w * 0.36);
+      const y = Math.round(ridge + 18 - 44 * k);
+      lay(g, glow("morning sun", 74, stepsOf("#ffe6b4", 6, 0.5, 0.05), 1, 0.1), x - 74, y - 74, k, false);
+      lay(g, glow("morning disc", 9, ["#fff2cf"], 1, 1), x - 9, y - 9, Math.min(1, k * 2), false);
+      // The ridge and the woods under it take it, less the nearer.
+      if (l.keep?.has(0.2)) return;
+      const low = wash("morning far", ROSE, 0.42, 0.24, 200, 6);
+      lay(l.stage.depth(0.12), low, 0, ridge - 70, k);
+      lay(l.stage.depth(0.2), low, 0, ridge - 40, k * 0.8);
+      if (!l.keep?.has(0.4)) lay(l.stage.depth(0.4), low, 0, farRow(G * TILE, 0.4) - 170, k * 0.7);
+      // Long light in between the trunks, from the sun's side, down to the floor.
+      const s = shafts({ key: "morning", colour: GOLD, most: 0.5, lean: -0.7, h: 150, n: 8, span: 330, wide: [4, 15], from: [0.02, 0.3], to: [0.8, 1.05], seed: 17 });
+      const near = l.stage.depth(0.8);
+      across(near, s, -Math.round(view.camX * 0.8) % 330, farRow(G * TILE, 0.8) - 150, k, false);
+    },
+    wall(l, g) {
+      const k = morning(l.v as View);
+      if (k < 1) lampOnTrees(l, g, (1 - k) * lampOut(l.v.him.x));
+      if (seen(HUT.x + 30, HUT.x + 90)) lay(g, pane(HUT_PANE), HUT.x + 50 - paneLeft(HUT_PANE) - view.camX, HUT.g - 31 - view.camY, 0.8, true);
+      if (k <= 0) return;
+      const y = G * TILE - 200 - view.camY;
+      lay(g, wash("morning near", GOLD, 0.3, 0.2, 230, 6), 0, y, k);
+      // Every trunk and bough has the sun on its left side.
+      const y0 = Math.max(0, y);
+      litSide(g, 0, y0, view.w, Math.min(view.h - y0, 210), -1, "#ffdca2", 0.7 * k, 1);
+    },
+    ground(l, g) {
+      const k = morning(l.v as View);
+      if (k < 1) lampOnGround(l, g, (1 - k) * lampOut(l.v.him.x));
+      if (seen(HUT.x + 30, HUT.x + 90)) lay(g, pane(HUT_PANE), HUT.x + 52 - paneLeft(HUT_PANE) - view.camX, HUT.g - view.camY, 0.7);
+      if (k <= 0) return;
+      const floor = treeShade("morning", 420, 60, [rgba("#ffe2ae", 0.6), rgba(GOLD, 0.46), ...[0.14, 0.26, 0.38, 0.48].map((a) => rgba("#141a4a", a))], 0.9, 13, 23, [22, 50]);
+      g.globalAlpha = k;
+      cover(g, floor, tops(l.map));
+      g.globalAlpha = 1;
+    }
+  }
+};
+
 export const NORDMARKA: LevelDef = {
   id: "nordmarka",
   rune: 6,
@@ -1172,6 +1388,7 @@ export const NORDMARKA: LevelDef = {
   // Order 99: its burst when the dawn lands, in the dawn's pale.
   bossFlash: FOREST.dawnPale,
   dark,
+  falls: FALLS,
   flourish: FLOURISH,
   floor: () => (G + 4) * TILE,
   signs: [
@@ -1256,7 +1473,7 @@ export const NORDMARKA: LevelDef = {
     },
     lights: (v) => lights(v),
     overDark: (v) => overDark(v),
-    night: (v, him, boards, map) => drawNight(NORDMARKA, v, him, boards, map),
+    night: (v, him, boards, map) => (fallOf(NORDMARKA, v.sky.phase) ? forestNight(v, him, boards, map) : drawNight(NORDMARKA, v, him, boards, map)),
     // On an upright screen (order 58): what a summer night's dark has over the trees, the first stars thinning toward the horizon. They
     // lie under the forest's dark as everything does (it is drawn over them), so the dark is as dark as before and the play's light
     // the headlamp's.
