@@ -3483,6 +3483,8 @@ Before: `tools/review/o127/before.md`; after, with every number: `after.md`; sco
 - **Held by**: `alive/calendar.test.ts` (the first and the last minute of every span), `alive/rockets.test.ts` (fair to the eyes over the whole night),
   `render/palette.test.ts` (every colour of every day, and what is laid on winter's water), and the map on its days in `falling.test.ts`,
   `making.test.ts` and `reduced.test.ts`. They take their days from `MAP_DAYS` (`render/fields.ts`).
+- **On a weak phone** (rung 2 and under) the far layers are kept from frame to frame, and the map's `air` stops there: what is drawn in the sky goes
+  before that line, or it blinks (`falling.test.ts` holds it on the map's days).
 
 ## Known weak spots, as of order 16
 

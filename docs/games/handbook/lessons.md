@@ -38,6 +38,9 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   landed in the first script with a circle of imports: 5.6 kB more, and a blank page. *Look at the first script's size after the first build.*
 - **Night takes the snow with it** (order 127): the hour's tint darkens what is drawn, so white roofs came out as grey as the walls. *Snow is laid once more over the
   tint, at a share of itself.*
+- **What is drawn with a kept layer goes when the layer is kept** (order 127): on a weak phone the fjord is drawn anew one frame in fifteen, and the
+  rockets in the sky stood after the line that says so. They would have blinked four times a second, on the one night made to be gentle to the eyes; every
+  still picture showed them. *What moves in a layer drawn each frame is drawn each frame; a test holds the sky the same with the far layers kept.*
 - **After a mend, take every kept baseline again, not only those you think it touched** (order 126): the lead made the run files of two levels anew after a mend and wrote that no
   other level was touched. A third was, and the next round's builder found it as two files that differed. *Run them all once; the ones that differ are the answer.*
 - **A player nobody draws finds no fault of drawing** (order 125): the random players and the routes had thrown a shot with no place hundreds of times, and every run passed, because nothing they do draws it and a shot that is nowhere hits nobody. *Ask of every run that each number in the play is a number, and try a rule at the exact values the game runs at: his full speed was the shot's own.*
