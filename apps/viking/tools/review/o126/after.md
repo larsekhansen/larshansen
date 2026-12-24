@@ -42,7 +42,8 @@ shade out over the bank. How far it has come goes with how far he has walked, an
 The beams keep their colours, their strength and their slow sweep, and have a heart, haze and dust. Each one lands: an oval on the deck, a
 rim on the heads and shoulders of the first rows, its colour down in the water between. The footlights light each fold of the curtain from
 under; its top and its troughs go dark, but not over the neon and the bulbs. The low sun lies along one side of the towers and the park's
-trees. When he stands there plain, everything is one warm white and still.
+trees. When he stands there plain, everything is one warm white and still. The show comes on a beam at a time
+from the left as Loki wakes, four steps apart (all six in one frame held it); with reduced motion all at once.
 
 ## 7. The line map
 
@@ -74,3 +75,25 @@ One line a place:
 - **Østensjøvannet**: the mist and the mirrored trees are quiet and right; its opening is close to what it was.
 - **The encore**: the beams land at last; the footlit folds are easy to miss in the fight.
 - **The line map**: the evening is the best hour; by day it is the least changed.
+
+## 10. At first sight
+
+Found only by `tools/first.ts`, near the end: as first built, Nordmarka held a frame for a tenth of a second fifty times along its route, and
+its way in took 640 ms against main's 131. A sheet is painted along its rows, and the forest's painter looked its six hundred trees through
+for every pixel. What a column asks is now asked once, a row that is one step is not asked pixel by pixel, the cone's left is a copy of its
+right, and the morning and the mist's next picture are painted a strip a frame before they are due (ADR 0104, 7 and 8). The way out to the
+line map and in again had also thrown the level's sheets and finished pieces away, in every lit place; the map's are kept beside them now.
+
+## 11. The night over the soil, where an edge comes into the lamp's reach
+
+Found by the lead, by reading. In `drawDarkWood` (`alive/dark.ts`) an edge less than 8 px inside the lamp's reach gave the night over the
+soil a box of negative width to clear, and a canvas clears that the other way round. Read off the game's own canvas, the edge moved a pixel
+at a time, both ways he faces: with the edge 1 to 7 px inside, the soil's columns from there to the eighth lost the night. In Nordmarka (the
+pit's edges at x 1648 and 2528) they stood up to 13.7 lighter in CIELAB's L than the night's own; in Gamle Oslo's lane, which has no pit, at
+the one crate that stands in it (x 1392 to 1408) up to 11.1. It lasted as long as he stood there. Nordmarka's `heavy1` had it in a picture:
+one thin lit line down through the earth.
+
+Nothing is cleared now where there is nothing to clear. At the same places the soil is never lighter than the night (0.1 at the most, where
+the lamp itself begins to reach it) and up to 3.5 darker on the edge's own face, as every edge at that distance is. `dark.test.ts` holds it:
+every open side of the ground in both places, both ways, ten pixels each, and no box laid or cleared the wrong way round. Without the guard
+it fails. Of the 93 pictures of the two places the mend changed two, both of them `heavy1`, by that line.

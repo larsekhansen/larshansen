@@ -410,6 +410,8 @@ const CAN = custom("encore par can", 7, 7, (x, y) => {
   return k === "." ? null : k === "Y" ? CHROME[1] : k === "l" ? "#3a3640" : k === "d" ? "#0e0d10" : k === "c" ? CHROME[3] : "#1d1a21";
 });
 const CANS = [18, 22, 26, 34, 38, 42];
+/** The show comes on a can at a time from the left, four steps apart, as he wakes (order 126: all at once was one long frame); with reduced motion all of them at once. */
+const canOn = (k: number) => view.reduced || show.loki?.phase !== "waking" || show.t - show.loki.since >= (k + 1) * 4;
 function lights(v: View) {
   const p = plainness();
   const g = ctx();
@@ -427,6 +429,7 @@ function lights(v: View) {
     const swing = p > 0 || view.reduced ? 0 : Math.sin(v.t * 0.012 + k * 1.3) * 34;
     // Order 126: the same beam, as strong and as slow, with its own soft sides and haze (`FALLS` lays its core, and where it lands).
     if (fallOf(ENCORE, v.sky.phase)) {
+      if (!canOn(k)) return;
       g.globalCompositeOperation = "lighter";
       const c = whole(beamSheet(`own ${colour}`, Math.round(swing / 2) * 2, stepsOf(colour, 4, 0.2 + 0.04 * p, 0.05)));
       g.drawImage(c, x - BEAM.half - view.camX, y + 6 - view.camY);
@@ -824,6 +827,7 @@ function beams(draw: (x: number, swing: number, colour: string, k: number) => vo
   if (waiting()) return;
   const p = plainness();
   CANS.forEach((c, k) => {
+    if (!canOn(k)) return;
     const swing = p > 0 || view.reduced ? 0 : Math.round((Math.sin(show.t * 0.012 + k * 1.3) * 34) / 2) * 2;
     draw(c * TILE + 4, swing, p > 0.5 ? PLAIN : LANDS[k], k);
   });
