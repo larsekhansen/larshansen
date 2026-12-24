@@ -66,7 +66,8 @@ class Ctx {
     this.canvas.lay(colour, c.a * this.globalAlpha);
   }
   drawImage(from: Canvas, ...at: number[]) {
-    if (!from.page && this.globalCompositeOperation !== "destination-out") for (const [c, a] of from.has) this.canvas.lay(c, a * this.globalAlpha);
+    // What only takes away lays nothing (order 126: a mask, "destination-in").
+    if (!from.page && !this.globalCompositeOperation.startsWith("destination-")) for (const [c, a] of from.has) this.canvas.lay(c, a * this.globalAlpha);
     // The page's own canvases and the spare one are the view's size: not kept pictures.
     copied.push(`${from.w === view.w && from.h === view.h ? "view" : from.id}@${at.map(Math.round).join()}`);
   }

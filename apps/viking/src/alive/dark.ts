@@ -23,9 +23,12 @@ export interface Woods {
   key: string;
   /** How deep the night is at world x, 0 to 1. */
   night(x: number): number;
-  /** The level's width and its floor's row, world pixels. */
+  /** Where the dark is, from world x `from` (0) and how wide, and the floor's row, world pixels. */
+  from?: number;
   wide: number;
   foot: number;
+  /** What the dark behind the street is the shape of: spruces, or a town's gables. */
+  shape?: "roofs";
 }
 /** The deepest the night gets where a wood is as tall as it gets. */
 const FULL = 0.88;
@@ -61,13 +64,14 @@ interface Spruce {
 function rank(w: Woods, gap: number, low: number, high: number, seed: number): Spruce[] {
   return Array.from({ length: Math.ceil(w.wide / gap) + 1 }, (_, i) => {
     const c = Math.round((i + 0.1 + 0.8 * rnd(i, seed)) * gap);
-    const k = Math.max(0, Math.min(1, (w.night(c) - 0.42) / 0.36));
+    const k = Math.max(0, Math.min(1, (w.night(c + (w.from ?? 0)) - 0.42) / 0.36));
     return { c, h: Math.round((low + (high - low) * rnd(i, seed + 1)) * k ** 0.7), tier: 11 + Math.floor(5 * rnd(i, seed + 2)), out: 0.75 + 0.35 * rnd(i, seed + 3), more: 1.5 + 0.6 * rnd(i, seed + 4) };
   }).filter((s) => s.h > 24);
 }
 const woods = new Map<string, { far: Spruce[]; near: Spruce[]; young: Spruce[] }>();
 /** The wood as one sheet, world x its own x: 0 the open sky, then the far rank, its boughs' lit tops, the near rank, and the dark at their foot. */
 function wood(w: Woods): HTMLCanvasElement {
+  if (w.shape === "roofs") return roofs(w);
   let s = woods.get(w.key);
   if (!s) woods.set(w.key, (s = { far: rank(w, 27, 104, 190, 11), near: rank(w, 61, 150, 262, 31), young: rank(w, 9, 62, 128, 51) }));
   const ranks = s;
@@ -90,7 +94,7 @@ function wood(w: Woods): HTMLCanvasElement {
       return k % q.tier < 2 && k > 6 ? 2 : 1;
     };
     // Under the crowns, where the young ones stand close, it is as dark as the night was.
-    const n = 0.5 + (0.5 * w.night(x)) / FULL;
+    const n = 0.5 + (0.5 * w.night(x + (w.from ?? 0))) / FULL;
     const low = by[2].some((q) => inside(q));
     for (const q of by[1]) {
       const i = inside(q);
@@ -102,6 +106,39 @@ function wood(w: Woods): HTMLCanvasElement {
       if (i) return Math.max(1, Math.round((low ? 5 : i > 1 ? 2 : 3) * n));
     }
     return low ? Math.round((up < 40 ? 5 : 4) * n) : 0;
+  });
+}
+
+/**
+ * A town's dark: two rows of gabled houses with nobody up, their roofs' edges and a chimney here and there against the sky, lower where the
+ * night is thinner; a window's faint frame in some.
+ */
+function roofs(w: Woods): HTMLCanvasElement {
+  const row = (gap: number, low: number, high: number, seed: number) =>
+    Array.from({ length: Math.ceil(w.wide / gap) + 1 }, (_, i) => {
+      const c = Math.round((i + 0.3 + 0.4 * rnd(i, seed)) * gap);
+      const k = Math.max(0, Math.min(1, w.night(c + (w.from ?? 0)) / 0.7));
+      return { c, half: Math.round(gap * (0.42 + 0.2 * rnd(i, seed + 1))), h: Math.round((low + (high - low) * rnd(i, seed + 2)) * k), rise: 12 + Math.floor(14 * rnd(i, seed + 3)), pipe: rnd(i, seed + 4) };
+    });
+  const far = row(47, 66, 104, 5);
+  const near = row(66, 44, 80, 25);
+  return sheet(`roofs ${w.key}`, w.wide, WOOD_H, [0.46, 0.56, 0.66, 0.74, 0.8].map((a) => rgba(DEEP, a)), (x, y) => {
+    const up = WOOD_H - 6 - y;
+    if (up > 140) return 0;
+    const n = w.night(x + (w.from ?? 0)) / 0.72;
+    if (n <= 0.02) return 0;
+    const inside = (q: (typeof far)[number]) => {
+      const d = Math.abs(x - q.c);
+      const top = q.h + q.rise * Math.max(0, 1 - d / q.half);
+      if (q.pipe > 0.5 && x > q.c + 6 && x < q.c + 11 && up < q.h + q.rise + 5) return up > q.h + q.rise + 3 ? 2 : 1;
+      if (d > q.half || up > top || q.h < 14) return 0;
+      return top - up < 2 ? 2 : 1;
+    };
+    let k = 0;
+    for (const q of near) if (!k && inside(q)) k = inside(q) > 1 ? 4 : 5;
+    for (const q of far) if (!k && inside(q)) k = inside(q) > 1 ? 2 : 3;
+    if (!k && up < 40) k = 4;
+    return k && Math.max(1, Math.round(k * (0.3 + 0.7 * Math.min(1, n))));
   });
 }
 
@@ -121,7 +158,7 @@ function overStreet(w: Woods): HTMLCanvasElement {
     const b = Math.sin((y / OVER_H) * Math.PI * 2);
     const t = y % 12;
     const wob = b * 13 + t * 0.7 + (wave(y / 5 + 40, 5) - 0.5) * 14 + (wave(x / 6 + y / 3, 8) - 0.5) * 16;
-    return Math.round((w.night(x + wob) / FULL) * n);
+    return Math.round((w.night(x + (w.from ?? 0) + wob) / FULL) * n);
   });
 }
 
@@ -159,7 +196,7 @@ const spill = () =>
   }));
 
 /** The lamp's own warm white. */
-export const LAMPLIGHT = "#ffdfae";
+export const LAMPLIGHT = "#ffdca8";
 /** Where his headlamp is on the screen, and its cone's left edge and top. */
 export function lampAt(x: number, y: number, facing: number) {
   const hx = Math.round(x) - view.camX;
@@ -299,6 +336,7 @@ export function drawDarkWood(d: Dark) {
   const { camX, camY } = view;
   const { woods: w, him } = d;
   const f = him.facing;
+  const from = w.from ?? 0;
   const at = lampAt(him.x, him.y, f);
   const y0 = w.foot + 6 - WOOD_H - camY;
   // The sky's depth is the night's round him, over a view's width: it goes down as he goes in, all of it at once.
@@ -343,7 +381,7 @@ export function drawDarkWood(d: Dark) {
     const c = overStreet(w);
     const first = Math.floor(camY / OVER_H) * OVER_H - camY;
     const night = (y1: number, y2: number) => {
-      for (let y = first; y < y2; y += OVER_H) if (y + OVER_H > y1) lay(s, c, -camX, y, 1, false);
+      for (let y = first; y < y2; y += OVER_H) if (y + OVER_H > y1) lay(s, c, from - camX, y, 1, false);
     };
     night(0, view.h);
     open(s, 1);
@@ -365,7 +403,9 @@ export function drawDarkWood(d: Dark) {
         for (let y = first; y < y2; y += OVER_H) {
           const v0 = Math.max(y1, y);
           const v1 = Math.min(y2, y + OVER_H);
-          if (v1 > v0) s.drawImage(c, x0 + camX, v0 - y, x1 - x0, v1 - v0, x0, v0, x1 - x0, v1 - v0);
+          const u0 = Math.max(x0, from - camX);
+          const u1 = Math.min(x1, from + w.wide - camX);
+          if (v1 > v0 && u1 > u0) s.drawImage(c, u0 + camX - from, v0 - y, u1 - u0, v1 - v0, u0, v0, u1 - u0, v1 - v0);
         }
         s.globalAlpha = 1;
       };
@@ -394,7 +434,7 @@ export function drawDarkWood(d: Dark) {
     if (foot < view.h) (b.fillStyle = rgba(DEEP, 0.34)), b.fillRect(0, foot, view.w, view.h - foot);
     b.globalAlpha = 1;
   }
-  lay(b, wood(w), -camX, y0, 1, false);
+  lay(b, wood(w), from - camX, y0, 1, false);
   const foot = y0 + WOOD_H;
   if (foot < view.h) {
     // Under the floor (a pit, a bog's bed): as deep as over it.

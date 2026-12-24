@@ -1150,7 +1150,9 @@ function flourish(age: number) {
 const WOODS: Woods = { key: "nordmarka", night: nightAt, wide: COLS * TILE, foot: G * TILE };
 const NORTH = "#9fd6d8";
 const GOLD = "#ffce8c";
-const ROSE = "#ff9c86";
+const ROSE = "#ffb39c";
+/** The sun and the hut's window on bark and boards: paler, or a red trunk in it is a copper coin. */
+const PALE = "#ffd9ae";
 
 /** How far the morning has come, 0 to 1: it starts as the dawn lands on the troll the last time, is half come as it stands stone and the words say so, and is up three seconds after the blow. */
 function morning(v: { troll?: Troll | null; t: number }): number {
@@ -1282,7 +1284,7 @@ function nightEdges(map: TileMap, a: number) {
 }
 
 /** The hut's window laid on the grass before it, over the gallery's planks. */
-const HUT_PANE = { w: 12, long: 13, lean: 0.5, bars: 1, rows: 0, steps: stepsOf(LAMP, 4, 0.5), spread: 6 };
+const HUT_PANE = { w: 12, long: 13, lean: 0.5, bars: 1, rows: 0, steps: stepsOf(PALE, 4, 0.5), spread: 6 };
 
 const FALLS: LevelDef["falls"] = {
   twilight: {
@@ -1294,9 +1296,9 @@ const FALLS: LevelDef["falls"] = {
     },
     him: { colour: LAMPLIGHT, shade: "#0a1030", side: 0, at: (_l, x) => 0.25 + 0.75 * Math.min(1, nightAt(x) / 0.8) },
     most: {
-      air: [[NORTH, 0.4], [GOLD, 0.6], [ROSE, 0.5]],
-      wall: [[LAMPLIGHT, 0.6], [GOLD, 0.5]],
-      ground: [[LAMPLIGHT, 0.45], [GOLD, 0.6], [LAMP, 0.5]]
+      air: [[GOLD, 0.5], [ROSE, 0.42]],
+      wall: [[LAMPLIGHT, 0.55], [PALE, 0.72]],
+      ground: [[LAMPLIGHT, 0.42], ["#ffe2ae", 0.6], [GOLD, 0.46], [PALE, 0.5], ["#141a4a", 0.48]]
     },
     air(l) {
       const g = l.stage.g;
@@ -1333,10 +1335,10 @@ const FALLS: LevelDef["falls"] = {
       if (seen(HUT.x + 30, HUT.x + 90)) lay(g, pane(HUT_PANE), HUT.x + 50 - paneLeft(HUT_PANE) - view.camX, HUT.g - 31 - view.camY, 0.8, true);
       if (k <= 0) return;
       const y = G * TILE - 200 - view.camY;
-      lay(g, wash("morning near", GOLD, 0.3, 0.2, 230, 6), 0, y, k);
+      lay(g, wash("morning near", PALE, 0.34, 0.2, 230, 6), 0, y, k);
       // Every trunk and bough has the sun on its left side.
       const y0 = Math.max(0, y);
-      litSide(g, 0, y0, view.w, Math.min(view.h - y0, 210), -1, "#ffdca2", 0.7 * k, 1);
+      litSide(g, 0, y0, view.w, Math.min(view.h - y0, 210), -1, PALE, 0.72 * k, 1);
     },
     ground(l, g) {
       const k = morning(l.v as View);
