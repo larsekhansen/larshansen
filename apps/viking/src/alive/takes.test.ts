@@ -1,5 +1,6 @@
+import { Glob } from "bun";
 import { afterEach, describe, expect, test } from "bun:test";
-import { target, view } from "@larshansen/pixelkit/paint";
+import { lights, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, ROLES } from "@larshansen/pixelkit/palette";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { newPlay, type Play } from "../game/play";
@@ -170,5 +171,30 @@ describe("the rune's stone after dusk (order 41)", () => {
     expect(deltaE(rim, rgb(ENEMY.red))).toBeGreaterThanOrEqual(30);
     for (const [role, colours] of Object.entries(ROLES.COLOURS))
       for (const c of colours) expect({ role, c, far: deltaE(rim, rgb(c)) >= 10 }).toEqual({ role, c, far: true });
+  });
+});
+
+// Order 126: at the quality ladder's rungs 1 and 0 the kit's soft lights are not drawn, and the gold medallion, lit by one, went dark brown.
+describe("what is read by its colour keeps its light at every rung (order 126)", () => {
+  test("the medallion, the cheese and the rune are lit by no light the lower rungs drop, and their light is what it was", () => {
+    Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, w: 200, h: 200 });
+    for (const [name, draw] of Object.entries({ bracteate: () => bracteate(50, 50, 0), cheese: () => cheese(50, 50, 0), rune: () => runeStone(50, 50, "L", "lit", 0) })) {
+      lights.length = 0;
+      painted(draw);
+      const own = [...lights];
+      lights.length = 0;
+      expect({ name, any: own.length > 0, kinds: [...new Set(own.map((l) => l.kind))], colours: [...new Set(own.map((l) => l.color))] }).toEqual({ name, any: true, kinds: ["window"], colours: ["rgba(255, 214, 120, 0.45)"] });
+    }
+  });
+
+  test("nothing that hurts, tells or bears him is lit by a soft light or a pool, in any level's code", async () => {
+    const bad: string[] = [];
+    for await (const f of new Glob("{levels,alive,game,render}/**/*.ts").scan(`${import.meta.dir}/..`)) {
+      if (f.endsWith(".test.ts")) continue;
+      const src = await Bun.file(`${import.meta.dir}/../${f}`).text();
+      // A role's colour, a thrown thing's, the serpent's own light (its rim and its belly).
+      for (const m of src.matchAll(/light\([^;]*"(?:soft|pool)"[^;]*;/g)) if (/ROLES|THROWN|\bRIM\b|\bBELLY\b/.test(m[0])) bad.push(`${f}: ${m[0]}`);
+    }
+    expect(bad).toEqual([]);
   });
 });

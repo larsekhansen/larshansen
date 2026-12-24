@@ -50,3 +50,11 @@ It has the light of the hour it is in Oslo, all of it behind the viaduct and on 
 road lies under the sun, and each place stands on its head in the fjord. After dusk the moon has a narrow, cold road, each open station a
 soft glow behind it, and every lit window is drawn out and broken in the water under it. The water darkens toward him in long steps. The
 red deck and the boards take no light, so what he walks on and reads is as it was.
+
+## 8. What he takes, at every rung
+
+The medallion, the brown cheese, the rune on its stone and a cleared station's frame on the map were lit by the kit's soft light, which rungs
+1 and 0 do not draw. They are now lit by the same colour as a light every rung keeps (`ownLight`, `alive/things.ts`). The same was true of
+the serpent's rim and belly, the ring that tells where it will rise, the stars that say "now", its thrown ball, and the stones that rise out
+of Gamlebyen's harbour for him to stand on; all are mended the same way. `takes.test.ts` holds it, and reads the code of every level for a
+role's colour laid by a soft light. Langkaia by night is byte-identical to main at rungs 4, 3 and 2 (`rungs.png`).

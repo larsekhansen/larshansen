@@ -1149,7 +1149,7 @@ function stoneTile(c: number, r: number, x: number, y: number, wall: boolean) {
   R(x, top, TILE, shown, G.risen);
   R(x, top, TILE, 1, G.risenLight);
   // After dark, the new stone keeps a little light of its own along its top, so it reads as ground.
-  light(x, top, TILE, 1, "soft", "rgba(236, 230, 214, 0.55)");
+  light(x, top, TILE, 1, KEY, "rgba(236, 230, 214, 0.55)");
   if (k < 1 && !view.reduced) light(x, top - 1, TILE, 1, "soft", "rgba(236, 230, 214, 0.3)");
   if (wall) for (let yy = top + 5; yy < y + TILE; yy += 6) R(x, yy, TILE, 1, G.mortar);
   else {
@@ -1311,9 +1311,9 @@ function bodyRow(cx: number, y: number, w: number, dir: 1 | -1, n: number) {
   const x0 = cx - Math.floor(w / 2);
   runs(x0, y, w, dir, (b) => (b >= w - 4 ? (b === w - 1 || n % 3 === 0 ? "q" : b === w - 4 ? "Q" : "P") : scaleTone(b, w, n)));
   // After the night's tint: a little of its own colour back, a moonlit back, its pale belly.
-  light(x0 + 1, y, w - 2, 1, "soft", "rgba(96, 160, 128, 0.16)");
-  if (n % 2 === 0) light(dir > 0 ? x0 : x0 + w - 1, y, 1, 2, "soft", RIM);
-  if (n % 3 === 1) light(dir > 0 ? x0 + w - 4 : x0, y, 3, 1, "soft", BELLY);
+  light(x0 + 1, y, w - 2, 1, KEY, "rgba(96, 160, 128, 0.16)");
+  if (n % 2 === 0) light(dir > 0 ? x0 : x0 + w - 1, y, 1, 2, KEY, RIM);
+  if (n % 3 === 1) light(dir > 0 ? x0 + w - 4 : x0, y, 3, 1, KEY, BELLY);
 }
 
 /** A spine of its crest from (x, y), `h` long, leaning back from the way it faces: lit on its leading edge, its tip pale. */
@@ -1414,7 +1414,7 @@ function headFrame(open: number, dazed: boolean, glammed = true, flash = false):
  */
 function serpentHead(x: number, y: number, dir: 1 | -1, open: number, dazed = false, glammed = true, flash = false) {
   paint(headFrame(open, dazed, glammed, flash), dir > 0 ? x - 24 : x - 16, y - 10, dir, 40);
-  const lt = (dx: number, dy: number, w: number, h: number, c: string) => light(dir > 0 ? x + dx : x - dx - w, y + dy, w, h, "soft", c);
+  const lt = (dx: number, dy: number, w: number, h: number, c: string) => light(dir > 0 ? x + dx : x - dx - w, y + dy, w, h, KEY, c);
   if (!dazed) lt(-1, 3, 4, 3, G.eye);
   // Its rim in the dark: along the skull and the snout.
   lt(-10, -1, 11, 1, RIM);
@@ -1496,7 +1496,7 @@ function coils(s: Serpent, v: View) {
     const x = Math.round(neckX(s) - (k + 1) * 34 * (s.dir || 1) + Math.sin(go * 0.05 + k) * 6);
     const h = 5 + k;
     stampFrame(COILS[k], x - 11, water - h - 2);
-    for (let i = -11; i <= 11; i += 2) light(x + i, water - Math.round(h * Math.sqrt(1 - (i / 12) ** 2)) - 1, 1, 1, "soft", RIM);
+    for (let i = -11; i <= 11; i += 2) light(x + i, water - Math.round(h * Math.sqrt(1 - (i / 12) ** 2)) - 1, 1, 1, KEY, RIM);
     R(x - 14, water, 4, 1, G.foam);
     R(x + 11, water, 4, 1, G.foam);
   }
@@ -1513,7 +1513,7 @@ function fin(x: number, y: number, h: number, d: 1 | -1) {
   }
   const tw = 2 + Math.round((h - 1) * 0.7);
   R(x - d * Math.round((h - 1) * 0.45) - (d > 0 ? tw : 0), y - h, tw, 1, SCALE.C);
-  light(x - d * Math.round((h - 1) * 0.45) - (d > 0 ? tw : 0), y - h - 1, tw, 1, "soft", RIM);
+  light(x - d * Math.round((h - 1) * 0.45) - (d > 0 ? tw : 0), y - h - 1, tw, 1, KEY, RIM);
 }
 
 /**
@@ -1552,7 +1552,7 @@ function tailArt(s: Serpent, v: View) {
   }
   const x = Math.round(tb.x + tb.w / 2);
   paint(TAIL_BODY, d > 0 ? x - 36 : x - 3, floor - 8, d, 40);
-  for (let i = 0; i < 30; i += 2) light(x - d * (4 + i), floor - 8 + Math.round(Math.max(0, i - 10) ** 2 / 14), 1, 1, "soft", RIM);
+  for (let i = 0; i < 30; i += 2) light(x - d * (4 + i), floor - 8 + Math.round(Math.max(0, i - 10) ** 2 / 14), 1, 1, KEY, RIM);
   for (let i = 2; i < 30; i += 5) {
     const top = floor - 7 + Math.round(Math.max(0, i - 10) ** 2 / 14);
     if (top < water - 4) spine(x - d * (4 + i), top, 3, d);
@@ -1683,8 +1683,8 @@ function serpentBody(s: Serpent, v: View) {
     for (let k = -r; k <= r; k++) {
       const dy = Math.round(Math.sqrt(Math.max(0, r * r - k * k)) * 0.35);
       // Where it will rise, its tell: the ring in the bosses' "now" colour (order 18).
-      light(x + k, floor + WATERLINE + dy, 1, 1, "soft", ROLES.now);
-      light(x + k, floor + WATERLINE - dy, 1, 1, "soft", ROLES.now);
+      light(x + k, floor + WATERLINE + dy, 1, 1, KEY, ROLES.now);
+      light(x + k, floor + WATERLINE - dy, 1, 1, KEY, ROLES.now);
     }
     return;
   }
@@ -1728,7 +1728,7 @@ function serpentBody(s: Serpent, v: View) {
       const a = view.reduced ? k * 2.1 : t * 0.1 + k * 2.1;
       // Its dazed head is where to hit it: the stars over it in the bosses' "now" colour (order 18).
       R(hx + Math.round(Math.cos(a) * 11), h.y - 8 + Math.round(Math.sin(a) * 2), 2, 2, ROLES.now);
-      light(hx + Math.round(Math.cos(a) * 11), h.y - 8 + Math.round(Math.sin(a) * 2), 2, 2, "soft", "rgba(220, 240, 255, 0.6)");
+      light(hx + Math.round(Math.cos(a) * 11), h.y - 8 + Math.round(Math.sin(a) * 2), 2, 2, KEY, "rgba(220, 240, 255, 0.6)");
     }
     return;
   }
@@ -1762,7 +1762,7 @@ export function ballArt(s: Serpent, t: number) {
   const y = Math.round(b.y);
   if (!view.reduced) for (let k = 1; k < 4; k++) R(x - Math.sign(b.vx) * k * 4, y - 1 + ((t + k) % 2), 2, 1, G.foam);
   outlined(() => paint(BALL[view.reduced ? 0 : Math.floor(t / 4) % 2], x - 4, y - 4, 1, 8), THROWN);
-  light(x - 4, y - 4, 8, 8, "soft", "rgba(190, 240, 120, 0.5)");
+  light(x - 4, y - 4, 8, 8, KEY, "rgba(190, 240, 120, 0.5)");
 }
 
 // --- The town's own, drawn as frames (order 25; way 3, ADR 0045) ----------------------------------------------------

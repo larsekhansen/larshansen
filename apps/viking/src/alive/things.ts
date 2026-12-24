@@ -47,6 +47,13 @@ const CHEESE_INK: Record<string, string> = { H: lit(FOOD.cheeseLight, 0.35), h: 
  */
 export const CHEESE = frame("cheese", CHEESE_INK, [["......HHHd..", ".HHhHHhhd...", "HhHhHhHhhhhd", "cccgccccgcdd", "cgcccccgccdd", "ccccgcccccdd", "dDDDDDDDDDDd"]]);
 
+/**
+ * The light after dusk of a thing he takes, on the thing itself (order 126): the kit's soft light, which the quality ladder's rungs 1 and 0
+ * drop, drawn as a light of its own colour, which every rung keeps. What he takes, uses or is hurt by is read by its colour, so its light
+ * is no soft one: the gold medallion went dark brown on those two rungs.
+ */
+export const ownLight = (x: number, y: number, w: number, h: number) => light(x, y, w, h, "window", "rgba(255, 214, 120, 0.45)");
+
 /** The top of the brown cheese drawn at (x, y): it bobs a pixel. */
 const cheeseTop = (y: number, t: number) => y + 2 + (view.reduced ? 0 : Math.round(Math.sin(t * 0.07)));
 
@@ -56,7 +63,7 @@ export function cheese(x: number, y: number, t: number) {
   stamp(CHEESE, x, top);
   // Its soft light after dark over the block, not over the notch the slice was cut from (order 52: the light over the box's empty
   // corners showed as grey pixels beside it).
-  light(x, top + 2, 12, 5, "soft");
+  ownLight(x, top + 2, 12, 5);
 }
 
 // --- The bench ---------------------------------------------------------------------------------------------------
@@ -136,7 +143,7 @@ export function bracteate(x: number, y: number, steps: number) {
   // Its own light after dusk on the disc alone, row by row (order 25: a square of light round it read as a tile at night).
   for (let r = 0; r < 12; r++) {
     const half = Math.round(Math.sqrt(Math.max(0, 36 - (r + 0.5 - 6) ** 2)) * (w / 12));
-    if (half > 0) light(left + Math.round(w / 2) - half, y + r + bob, half * 2, 1, "soft");
+    if (half > 0) ownLight(left + Math.round(w / 2) - half, y + r + bob, half * 2, 1);
   }
 }
 
@@ -205,7 +212,7 @@ export function runeStone(x: number, y: number, char: string, state: "lit" | "da
       if (!on(rx + 1, ry + 1)) R(px + 1, py + 1, 1, 1, cut);
       if (state === "lit") {
         R(px, py, 1, 1, on(rx - 1, ry - 1) || on(rx, ry - 1) ? glow : lit(glow, 0.5));
-        light(px, py, 1, 1, "soft");
+        ownLight(px, py, 1, 1);
       } else R(px, py, 1, 1, mix(P.rockDark, INK, 0.45));
     })
   );

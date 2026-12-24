@@ -17,6 +17,7 @@ import { DIP, DOWN, ENCORE_COL, ENCORE_COLS, GATE_COL, KART_COLS, LINE_1_END, LI
 import type { Art, LevelDef, View } from "./types";
 import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
+import { ownLight } from "../alive/things";
 import { custom, drawProp, hash } from "../alive/ground";
 import { CONCRETE, leg } from "../alive/props";
 import { inTheGround, underBand } from "../alive/upright";
@@ -708,7 +709,7 @@ function runeStone(x: number, y: number, char: RuneChar, cleared: boolean) {
   // The tick: a dark disc over the top right corner with a pale check in it.
   drawTick(x + 11, y - 3);
   // After dark its frame glows; the rune and the tick stay dark on it.
-  for (const [lx, ly, lw, lh] of [[x + 1, y, 14, 1], [x + 1, y + 15, 14, 1], [x, y + 1, 1, 14], [x + 15, y + 1, 1, 14]]) light(lx, ly, lw, lh, "soft");
+  for (const [lx, ly, lw, lh] of [[x + 1, y, 14, 1], [x + 1, y + 15, 14, 1], [x, y + 1, 1, 14], [x + 15, y + 1, 1, 14]]) ownLight(lx, ly, lw, lh);
 }
 
 /** The mirror ball's bracket: a post up from the rune stone's corner and an arm out over the ball, iron lit on top and on its left. */
