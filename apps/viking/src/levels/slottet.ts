@@ -1219,7 +1219,7 @@ function palaceFront(g: Grid) {
     const inset = (15 - r) * 2;
     const a = PAL_X0 + inset;
     const b = PAL_X1 - inset;
-    for (let x = a; x < b; x++) {
+    for (let x = Math.max(a, PAL_X0 + g.from); x < Math.min(b, PAL_X0 + g.to); x++) {
       const course = Math.floor(r / 3);
       const sx = (x + (course % 2) * 3) % 7;
       let c = r % 3 === 2 ? S(1) : sx === 0 ? S(0) : hash(Math.floor((x + (course % 2) * 3) / 7), course, 5, 52) < 0.18 ? S(3) : S(2);
@@ -1241,7 +1241,7 @@ function palaceFront(g: Grid) {
 
   // The wall: plaster lit down every projection's left edge, a little render in it.
   for (let y = 112; y < PAL_FOOT; y++)
-    for (let x = PAL_X0; x < PAL_X1; x++) {
+    for (let x = PAL_X0 + g.from; x < PAL_X0 + g.to; x++) {
       at(x, y, hash(x >> 1, y, 7, 53) < 0.025 ? W(1) : W(2));
     }
   // The shadow the main cornice throws, deepest just under it.

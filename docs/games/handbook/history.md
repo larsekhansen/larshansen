@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 125: no stall at first sight
+
+Order 125, no stall at first sight (`orders/125-no-stall-at-first-sight.md`; branch `ahead`; built and reviewed on 24 December, PR #442; ADR
+0103, amending 0036; #441). The first time a large thing came into view all of it was made in that one frame: Fram's hall 238 ms on the Pi, the
+mud at Østensjøvannet 242, Akershus's stone 102, in the middle of a run. Now a piece wider than 32 columns is made in strips of 16 as the view
+reaches it, and what is made takes less work. Along all seventeen routes both ways up the frames that held by more than 12 ms went from 143 to
+58, the worst from 242 ms to 25; the mean frame fell too (upright 25.5 to 24.6 ms, on its side 24.2 to 22.3); every picture is
+byte-identical (2,994 whole frames along the routes). `tools/first.ts` times every frame of a route from a cold page, and
+`game/making.test.ts` holds the rule without a clock. Two aims were not reached: no frame over at all, and a way in at half its extra cost (65 %
+upright, 73 % on its side).
+
+The builder also found a fault older than the round, and the lead mended it in the same PR: some throwers aim where he will be, and at the
+snappy body's full run, 2.0 a step, just the shot's own speed, the aim divided by nothing. The shot was nowhere, and drawing it stopped the
+game. On the live code 81 of 120 random runs at Bjørvika and 60 of 120 at Østensjøvannet threw one. It had been there since the snappy body was made the
+page's own: every test and every random player steps the game and none of them draws it, so none noticed. `game/shots.test.ts` holds it now.
+
+What it left: for Lars, one run at Akershus on a phone (#444); for nobody, #443 (the 58 frames, the ways in, the browser's own clearing up,
+a ridge's lamps drawn twice, a test that nothing in play is ever not a number).
+
 ## Order 124: light that falls
 
 Order 124, light that falls (`orders/124-light-that-falls.md`; branch `rays`; built and reviewed on 23 December, PR #438; ADR 0102,

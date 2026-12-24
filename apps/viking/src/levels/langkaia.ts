@@ -224,6 +224,8 @@ const SAUNA_ROOF: LedgeLook = { body: mix(PAINT.tar, P.woodDark, 0.5), top: P.wo
 
 /** The Opera from behind: the stage tower with the door Hjem, the white roof sloping down to the quay over a glass foyer. */
 function opera(v: View) {
+  // Well behind him nothing of it, nor of its light, is seen (#433).
+  if (view.camX > 28 * TILE) return;
   // The stage tower, aluminium-white with its dotted cladding.
   R(0, 5 * TILE, 5 * TILE + 8, 4 * TILE, FACADE.stageTower);
   R(0, 5 * TILE + 5, 5 * TILE + 8, 2, FACADE.stageTowerTop);

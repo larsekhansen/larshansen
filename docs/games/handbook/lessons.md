@@ -29,6 +29,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A player nobody draws finds no fault of drawing** (order 125): the random players and the routes had thrown a shot with no place hundreds of times, and every run passed, because nothing they do draws it and a shot that is nowhere hits nobody. *Ask of every run that each number in the play is a number, and try a rule at the exact values the game runs at: his full speed was the shot's own.*
+- **A mean hides the one frame that is felt** (order 125): the frame time was measured at 85 places, each drawn fifty times, and none of it
+  showed that Fram's hall held the picture for a quarter of a second. *Measure the first time too, along the way he goes, and name the worst frame.*
+- **The browser's own profiler works without a screen** (order 125): `MOZ_PROFILER_STARTUP=1` and `MOZ_PROFILER_SHUTDOWN=<file>` give a headless
+  Firefox's profile by function on an unminified build; the page must close its own window (a killed one writes nothing), and the welcome tab must be off.
+- **A headless window is never as narrow as a phone** (order 125): without `--screenshot` Firefox gives 500 CSS pixels at least, and the first
+  table was of a screen nobody has. *Put the page in a frame of the phone's size, and write the size beside the numbers.*
+- **Hash every canvas along a whole route, not a few pictures** (order 125): "the same pixels" was wrong three times (a cloud drawn with more room than
+  it fills, a strip of water cut between two rows, a kept canvas a row too tall), each in a sky or a far shore nobody would have looked at.
+
 - **Ask how much of a colour a place can take before drawing with it** (order 124): the first light at four places looked right and broke a role
   (firelight on stone is the copper he takes; a moonlit fjord is the calm outline). A ten-line script that lays a colour on each of a
   place's fields in steps and names the first role that comes near answered in a second; choosing paler or yellower kept the look.

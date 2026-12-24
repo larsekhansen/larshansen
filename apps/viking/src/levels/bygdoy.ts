@@ -16,9 +16,9 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
 import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame, paint, turned, type Piece } from "../alive/frames";
-import { QUAY, custom, drawProp, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
+import { QUAY, drawProp, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
-import { CAST, box as pbox, carvedWood, dot, dragonHead, logWall, painted, pool, prop, shingles, tone, type Grid, type Stuff } from "../alive/props";
+import { CAST, box as pbox, carvedWood, dot, dragonHead, logWall, made, painted, pool, prop, shingles, tone, type Grid, type Stuff } from "../alive/props";
 import { pen, sash } from "../alive/building";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { shiver } from "../render/stand";
@@ -1569,20 +1569,8 @@ type Fill = (x: number, y: number, w: number, h: number, c: string) => void;
  */
 function wallPiece(key: string, x0: number, y0: number, w: number, h: number, draw: (F: Fill) => void) {
   if (!seen(x0 - 2, x0 + w + 2)) return;
-  let cells: (string | null)[] | null = null;
-  const p = custom(`by ${key}`, w, h, (x, y) => {
-    if (!cells) {
-      const c = (cells = new Array<string | null>(w * h).fill(null));
-      draw((rx, ry, rw, rh, ink) => {
-        const a = Math.max(0, Math.round(rx) - x0);
-        const b = Math.min(w, Math.round(rx) - x0 + rw);
-        const t = Math.max(0, Math.round(ry) - y0);
-        const u = Math.min(h, Math.round(ry) - y0 + rh);
-        for (let j = t; j < u; j++) for (let i = a; i < b; i++) c[j * w + i] = ink;
-      });
-    }
-    return cells[y * w + x];
-  });
+  // A stretch of it at a time as it comes into view (order 125): what its drawing puts elsewhere is left out.
+  const p = made(`by ${key}`, w, h, (g) => draw((rx, ry, rw, rh, ink) => pbox(g, Math.round(rx) - x0, Math.round(ry) - y0, rw, rh, ink)));
   drawProp(p, x0, y0, w);
 }
 

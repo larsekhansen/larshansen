@@ -142,8 +142,13 @@ export const TINT: Record<Phase, string | null> = {
   twilight: "rgba(36, 46, 110, 0.42)"
 };
 
+/** A page's own mixed colours (order 125, opt-in: the viking page sets it, no other does): the same one `mix` works out, once a mix. */
+export const MIXED: { by?: (color: string, toward: string, t: number, work: typeof mix) => string } = {};
 /** A colour mixed toward `toward` by `t`. Both as #rrggbb. */
 export function mix(color: string, toward: string, t: number) {
+  return MIXED.by ? MIXED.by(color, toward, t, mixed) : mixed(color, toward, t);
+}
+function mixed(color: string, toward: string, t: number) {
   const k = Math.max(0, Math.min(1, t));
   const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   const out = [0, 1, 2].map((i) => Math.round(ch(color, i) + (ch(toward, i) - ch(color, i)) * k));
@@ -193,6 +198,8 @@ function stonePixels(x: number, top: number, bottom: number, stone: Stone) {
 /** Side of a kept square of stonework, in art pixels, and how many are kept before starting over. */
 const STONE_SQUARE = 128;
 const STONE_KEPT = 160;
+/** A page's own quicker way to paint a kept square of stonework, the same pixels (order 125, opt-in: the viking page sets it; no other does). */
+export const STONEWORK: { square?: (g: CanvasRenderingContext2D, stone: Stone, x: number, y: number, side: number) => void } = {};
 const stoneSquares = new Map<Stone, Map<string, HTMLCanvasElement>>();
 let stoneCount = 0;
 
@@ -213,7 +220,8 @@ function stoneSquare(stone: Stone, cx: number, cy: number): HTMLCanvasElement {
   g = square.getContext("2d")!;
   view.camX = cx * STONE_SQUARE;
   view.camY = cy * STONE_SQUARE;
-  for (let i = 0; i < STONE_SQUARE; i++) stonePixels(view.camX + i, view.camY, view.camY + STONE_SQUARE, stone);
+  if (STONEWORK.square) STONEWORK.square(g, stone, view.camX, view.camY, STONE_SQUARE);
+  else for (let i = 0; i < STONE_SQUARE; i++) stonePixels(view.camX + i, view.camY, view.camY + STONE_SQUARE, stone);
   g = was.g;
   view.camX = was.camX;
   view.camY = was.camY;

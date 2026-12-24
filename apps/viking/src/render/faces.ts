@@ -54,13 +54,10 @@ class Pic {
   }
   /** A line of `ch` round every pixel not in `ground` where it meets `ground` (the figure's outline against its backdrop). */
   outline(ground: string, ch: string) {
-    const was = [...this.c];
-    const get = (x: number, y: number) => (x >= 0 && y >= 0 && x < FACE && y < FACE ? was[y * FACE + x] : ground[0]);
-    for (let y = 0; y < FACE; y++)
-      for (let x = 0; x < FACE; x++) {
-        if (!ground.includes(get(x, y))) continue;
-        if ([get(x + 1, y), get(x - 1, y), get(x, y + 1), get(x, y - 1)].some((n) => !ground.includes(n))) this.set(x, y, ch);
-      }
+    // Where the figure stands, asked once a pixel (order 125: a face is painted in the frame it first speaks).
+    const its = this.c.map((c) => !ground.includes(c));
+    const at = (x: number, y: number) => x >= 0 && y >= 0 && x < FACE && y < FACE && its[y * FACE + x];
+    for (let y = 0; y < FACE; y++) for (let x = 0; x < FACE; x++) if (!at(x, y) && (at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1))) this.set(x, y, ch);
   }
   rows(): string[] {
     return Array.from({ length: FACE }, (_, y) => this.c.slice(y * FACE, y * FACE + FACE).join(""));

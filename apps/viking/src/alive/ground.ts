@@ -1,13 +1,14 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Sky } from "@larshansen/pixelkit/oslo";
-import { R, ctx, light, mix, view } from "@larshansen/pixelkit/paint";
-import { BRICK, DOORWAY, ENEMY, FACADE, INK, MASONRY, PAINT, PALETTE, ROLES, SNOW, STAND, STONE, WHITE } from "@larshansen/pixelkit/palette";
+import { MIXED, R, STONEWORK, ctx, light, mix, view } from "@larshansen/pixelkit/paint";
+import { BRICK, DOORWAY, ENEMY, FACADE, INK, MASONRY, PAINT, PALETTE, ROLES, SNOW, STAND, STONE, WHITE, type Stone } from "@larshansen/pixelkit/palette";
 import type { Door } from "@larshansen/pixelkit/doors";
 import type { Board } from "@larshansen/pixelkit/text";
 import { wdisc } from "@larshansen/pixelkit/paint";
 import { shakeX } from "@larshansen/pixelkit/doors";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import type { Art, Surface } from "../levels/types";
+import { inkOf, room } from "./pixels";
 import { TEXTURED } from "../render/tiles";
 import { guarded, held, kept, lch, step, valued } from "./ramp";
 
@@ -815,6 +816,8 @@ export interface Piece {
   sheet?: HTMLCanvasElement;
   sx?: number;
   sy?: number;
+  /** A large one on a page: made a part at a time (`inParts`). */
+  parts?: Parts;
   /** Its runs joined down the rows where a run is the same as the one under it (x, y, w, h, colour), for drawing where there is no page. */
   rects?: Int16Array;
 }
@@ -867,11 +870,24 @@ function onSheet(p: Piece) {
   p.sx = (slot % (SHEET / W)) * W;
   p.sy = Math.floor(slot / (SHEET / W)) * CELL_H;
   slot++;
-  const g = sheet.getContext("2d")!;
+  runsOnto(sheet.getContext("2d")!, p, p.sx, p.sy, W);
+}
+/** A piece's runs put where nothing is yet, `w` wide, its top left at (x, y): written in one go (order 125), what is see-through painted. */
+function runsOnto(g: CanvasRenderingContext2D, p: Piece, x: number, y: number, w: number) {
   const r = p.runs;
+  let wide = 0;
+  for (let i = 0; i < r.length; i += 4) wide = Math.max(wide, r[i] + r[i + 2]);
+  const data = wide > w ? null : room(g, w, p.h);
+  const inks = p.ink.map((c) => (data ? inkOf(c) : 0));
+  if (data) {
+    const px = new Uint32Array(data.data.buffer);
+    for (let i = 0; i < r.length; i += 4) px.fill(inks[r[i + 3]], r[i + 1] * w + r[i], r[i + 1] * w + r[i] + r[i + 2]);
+    g.putImageData(data, x, y);
+  }
   for (let i = 0; i < r.length; i += 4) {
+    if (inks[r[i + 3]]) continue;
     g.fillStyle = p.ink[r[i + 3]];
-    g.fillRect(p.sx + r[i], p.sy + r[i + 1], r[i + 2], 1);
+    g.fillRect(x + r[i], y + r[i + 1], r[i + 2], 1);
   }
 }
 
@@ -1099,27 +1115,138 @@ function bollard(x: number, y: number) {
   draw(bollardPiece, x, y - 3);
 }
 
-/** A piece of any size from a function of its pixels (a colour, or null for nothing), kept by its key. */
-export function custom(key: string, w: number, h: number, at: (x: number, y: number) => string | null): Piece {
+/**
+ * A piece of any size from a function of its pixels (a colour, or null for nothing), kept by its key. `at` gives a pixel the same colour
+ * whatever was asked before it: on a page a piece wider than two `PART`s is asked for a part at a time, as it comes into view (order 125);
+ * `how`: what makes that cheaper, where something does.
+ */
+export function custom(key: string, w: number, h: number, at: (x: number, y: number) => string | null, how: How = {}): Piece {
   let p = props.get(key);
-  if (p) return p;
-  const ink: string[] = [];
-  const runs: number[] = [];
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; ) {
-      const col = at(x, y);
-      if (!col) {
-        x++;
-        continue;
-      }
-      let n = 1;
-      while (x + n < w && at(x + n, y) === col) n++;
-      if (!ink.includes(col)) ink.push(col);
-      runs.push(x, y, n, ink.indexOf(col));
-      x += n;
-    }
-  props.set(key, (p = { runs: Int16Array.from(runs), ink, h }));
+  if (!p) props.set(key, (p = typeof document === "undefined" || w <= PART * 2 ? runsOf(w, h, at) : inParts(w, h, at, how)));
+  MADE.custom?.(key, w, h, at, how);
   return p;
+}
+/** The piece kept by a key, once it has been asked for. */
+export const known = (key: string) => props.get(key);
+/** For the tests: told of each piece asked for, and of each painter's grid the first time (`game/making.test.ts`); and all pieces forgotten. */
+export const MADE: {
+  forget: () => void;
+  custom?: (key: string, w: number, h: number, at: (x: number, y: number) => string | null, how: How) => void;
+  grid?: (key: string, w: number, h: number, paint: (from: number, to: number) => readonly (string | null)[]) => void;
+} = { forget: () => props.clear() };
+/** The runs of a whole piece, row by row; each pixel asked once. */
+function runsOf(w: number, h: number, at: (x: number, y: number) => string | null): Piece {
+  const ink: string[] = [];
+  const known = new Map<string, number>();
+  const runs: number[] = [];
+  for (let y = 0; y < h; y++) {
+    let from = 0;
+    let was: string | null = null;
+    for (let x = 0; x <= w; x++) {
+      const col = x < w ? at(x, y) || null : null;
+      if (col === was && x < w) continue;
+      if (was !== null) {
+        let i = known.get(was);
+        if (i === undefined) {
+          known.set(was, (i = ink.length));
+          ink.push(was);
+        }
+        runs.push(from, y, x - from, i);
+      }
+      from = x;
+      was = col;
+    }
+  }
+  return { runs: Int16Array.from(runs), ink, h };
+}
+
+// --- A large piece made a part at a time (order 125, ADR 0103) ------------------------------------------------
+//
+// A house front 600 wide was asked for and painted whole in the frame its first column came into view: a tenth of a second to a third,
+// in the middle of a run. It comes into view two to four columns a frame, so it is made as it comes: `PART` columns at a time, those on
+// the canvas being drawn on and no others, on the same canvas it always had. Whatever brings him somewhere at once (a door, a fall, the
+// level's first frame) has the whole of what is seen there made at once, and what is not seen is not made.
+
+/** The columns of a part. */
+const PART = 16;
+/** What a piece in parts may say of itself. */
+interface How {
+  /** Told first which columns are about to be asked for. */
+  ready?: (from: number, to: number) => void;
+  /** Its few pixels by their place (`y * w + x`), where most of it is nothing: only they are painted, and nothing is asked. */
+  dots?: ReadonlyMap<number, string>;
+  /** The row from which it is one solid colour down to its foot, and the colour. */
+  solid?: [number, string];
+}
+interface Parts {
+  w: number;
+  /** Its pixels (null once every part is painted: what it drew them from is let go). */
+  at: ((x: number, y: number) => string | null) | null;
+  how: How;
+  /** Drawn once: how much room it has is settled. */
+  asked?: boolean;
+  /** The piece as it is painted, and the parts of it that are. */
+  c: HTMLCanvasElement;
+  got: Uint8Array;
+}
+/** A piece finished by the light a part at a time (`DRESS`), as `Parts` is for the plain one. */
+export type Finished = Pick<Parts, "c" | "got">;
+
+function inParts(w: number, h: number, at: Parts["at"], how: How): Piece {
+  // No runs: nothing the game draws reads a large piece's (where there is no page, the tests' and the tools' pieces are whole).
+  return { runs: new Int16Array(0), ink: [], h, parts: { w, at, how, c: blank(w, h), got: new Uint8Array(Math.ceil(w / PART)) } };
+}
+function blank(w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+/** Sees that the parts of a piece under columns x0 to x1 are painted: their pixels asked for and written in one go. */
+function painted(p: Piece, x0: number, x1: number) {
+  const { w, at, how, c, got } = p.parts!;
+  if (!at) return;
+  const last = Math.min(got.length, Math.ceil(x1 / PART));
+  for (let i = Math.max(0, Math.floor(x0 / PART)); i < last; i++) {
+    if (got[i]) continue;
+    let end = i + 1;
+    while (end < last && !got[end]) end++;
+    const a = i * PART;
+    const n = Math.min(w, end * PART) - a;
+    how.ready?.(a, a + n);
+    const g = c.getContext("2d")!;
+    const data = room(g, n, p.h);
+    const px = data && new Uint32Array(data.data.buffer);
+    const clear: [number, number, string][] = [];
+    let was = "";
+    let b = 0;
+    const put = (x: number, y: number, col: string) => {
+      if (col !== was) {
+        was = col;
+        b = inkOf(col);
+      }
+      if (!b || !px) clear.push([a + x, y, col]);
+      else px[y * n + x] = b;
+    };
+    const [from, sole] = px && how.solid ? how.solid : [p.h, ""];
+    if (how.dots) {
+      for (const [k, col] of how.dots) if (k % w >= a && k % w < a + n) put((k % w) - a, Math.floor(k / w), col);
+    } else
+      for (let y = 0; y < Math.min(from, p.h); y++)
+        for (let x = 0; x < n; x++) {
+          const col = at(a + x, y);
+          if (col) put(x, y, col);
+        }
+    if (sole) px!.fill(inkOf(sole), from * n);
+    if (data) g.putImageData(data, a, 0);
+    for (const [x, y, col] of clear) {
+      g.fillStyle = col;
+      g.fillRect(x, y, 1, 1);
+    }
+    got.fill(1, i, end);
+    i = end - 1;
+  }
+  if (got.every(Boolean)) (p.parts!.at = null), (p.parts!.how = {});
 }
 const props = new Map<string, Piece>();
 const propCanvas = new Map<Piece, HTMLCanvasElement>();
@@ -1147,27 +1274,39 @@ function rectsOf(p: Piece): Int16Array {
 
 /**
  * The light on the pieces drawn now (order 124, `alive/falling.ts`): `kept` the pieces so finished, `done` the finish, painted once on a
- * copy of the piece; null, and a piece is drawn plain.
+ * copy of the piece; `parts` and `part` the same for a piece made in parts (order 125): columns a to b of it finished onto `c`, from
+ * the plain one, which must be painted `reach` columns further each way. Null, and a piece is drawn plain.
  */
-export const DRESS: { now: { kept: Map<Piece, HTMLCanvasElement>; done(plain: HTMLCanvasElement): HTMLCanvasElement } | null } = { now: null };
+export const DRESS: {
+  now: {
+    kept: Map<Piece, HTMLCanvasElement>;
+    done(plain: HTMLCanvasElement): HTMLCanvasElement;
+    parts: Map<Piece, Finished>;
+    part(plain: HTMLCanvasElement, c: HTMLCanvasElement, a: number, b: number): void;
+    reach: number;
+  } | null;
+} = { now: null };
 /** A prop's piece at world (x, y), its top left: one copy (where there is no page, its runs joined into rectangles: `rectsOf`). */
 export function drawProp(p: Piece, x: number, y: number, w: number) {
-  const r = p.runs;
   if (typeof document === "undefined") {
     const q = rectsOf(p);
     for (let i = 0; i < q.length; i += 5) R(x + q[i], y + q[i + 1], q[i + 2], q[i + 3], p.ink[q[i + 4]]);
     return;
   }
+  const sx = Math.round(x) - view.camX;
+  const sy = Math.round(y) - view.camY;
+  if (p.parts) {
+    // Its room is as wide as the first drawing of it asks, not as the piece (a streak of cloud of 46 is asked for as 80): the light's finish
+    // looks at a piece's ends.
+    const { w: own, at, how } = p.parts;
+    if (!p.parts.asked && own !== w) p.parts = inParts(w, p.h, (x, y) => (x < own ? at!(x, y) : null), { ready: how.ready }).parts;
+    p.parts!.asked = true;
+    return drawParts(p, sx, sy);
+  }
   let c = propCanvas.get(p);
   if (!c) {
-    c = document.createElement("canvas");
-    c.width = w;
-    c.height = p.h;
-    const g = c.getContext("2d")!;
-    for (let i = 0; i < r.length; i += 4) {
-      g.fillStyle = p.ink[r[i + 3]];
-      g.fillRect(r[i], r[i + 1], r[i + 2], 1);
-    }
+    c = blank(w, p.h);
+    runsOnto(c.getContext("2d")!, p, 0, 0, w);
     propCanvas.set(p, c);
   }
   // A slice of something longer (the sledge run's snow, four pixels a ledge) has no edges of its own.
@@ -1176,7 +1315,35 @@ export function drawProp(p: Piece, x: number, y: number, w: number) {
     c = DRESS.now.kept.get(p);
     if (!c) DRESS.now.kept.set(p, (c = DRESS.now.done(plain)));
   }
-  ctx().drawImage(c, Math.round(x) - view.camX, Math.round(y) - view.camY);
+  ctx().drawImage(c, sx, sy);
+}
+/** A piece made in parts: those of it on the canvas being drawn on painted, and finished, if they were not; then one copy, as ever. */
+function drawParts(p: Piece, sx: number, sy: number) {
+  const { w, c, got } = p.parts!;
+  const g = ctx();
+  const x0 = Math.max(0, -sx);
+  const x1 = Math.min(w, g.canvas.width - sx);
+  if (x1 <= x0) return;
+  const d = DRESS.now;
+  let of: Finished = { c, got };
+  if (d) {
+    const had = d.parts.get(p);
+    if (had) of = had;
+    else d.parts.set(p, (of = { c: blank(w, p.h), got: new Uint8Array(got.length) }));
+    const last = Math.ceil(x1 / PART);
+    for (let i = Math.floor(x0 / PART); i < last; i++) {
+      if (of.got[i]) continue;
+      let end = i + 1;
+      while (end < last && !of.got[end]) end++;
+      const a = i * PART;
+      const b = Math.min(w, end * PART);
+      painted(p, a - d.reach, Math.min(w, b + d.reach));
+      d.part(c, of.c, a, b);
+      of.got.fill(1, i, end);
+      i = end - 1;
+    }
+  } else painted(p, x0, x1);
+  g.drawImage(of.c, sx, sy);
 }
 
 /** A sign board's wood (the words are the text layer's): two boards lit on their tops, the joint between them, grain, a nail at each end of each, the edge under; its post lit on the left. */
@@ -1303,6 +1470,56 @@ function ledgeBody(x: number, y: number, c: number, first: boolean, last: boolea
   draw(p, x, y);
 }
 
+/**
+ * A kept square of the kit's stonework, block by block (order 125): the square in mortar, then each block's face over it, some seven
+ * hundred of them where the kit's own way asks each of its 16,384 pixels and paints it. The same pixels (`game/making.test.ts`).
+ */
+export function stones(g: CanvasRenderingContext2D, stone: Stone, x0: number, y0: number, side: number) {
+  const inks = [stone.mortar, stone.dark, stone.base, stone.light].map(inkOf);
+  const data = inks.every(Boolean) ? room(g, side, side) : null;
+  const px = data && new Uint32Array(data.data.buffer);
+  // Written where it can be, painted where not.
+  const face = (x: number, y: number, w: number, h: number, i: number) => {
+    if (px) for (let j = y; j < Math.min(side, y + h); j++) px.fill(inks[i], j * side + x, j * side + x + w);
+    else (g.fillStyle = [stone.mortar, stone.dark, stone.base, stone.light][i]), g.fillRect(x, y, w, h);
+  };
+  face(0, 0, side, side, 0);
+  for (let y = 0; y < side; y += 4) {
+    const course = (y0 + y) / 4;
+    const offset = (course * 5) % 7;
+    // Over the world's top row a course has no mortar under it (the kit's `y % 4 === 3`).
+    const rows = course < 0 ? 4 : 3;
+    for (let b = Math.floor((x0 + offset) / 6); b * 6 - offset < x0 + side; b++) {
+      const n = Math.sin(b * 12.9898 + course * 78.233) * 43758.5453;
+      const shade = n - Math.floor(n);
+      const x = b * 6 - offset + 1 - x0;
+      const from = Math.max(0, x);
+      if (x < side && x + 5 > 0) face(from, y, Math.min(side, x + 5) - from, rows, shade < 0.33 ? 1 : shade < 0.75 ? 2 : 3);
+    }
+  }
+  if (data) g.putImageData(data, 0, 0);
+}
+STONEWORK.square = stones;
+
+/**
+ * Each mix of two colours worked out once (order 125): a wall's painter mixes two tones for every pixel of a darker brick, two
+ * microseconds each. Let go all at once when there are many (what fades mixes new ones each step).
+ */
+const mixes = new Map<string, Map<string, Map<number, string>>>();
+let mixCount = 0;
+MIXED.by = (color, toward, t, work) => {
+  let to = mixes.get(color);
+  if (!to) mixes.set(color, (to = new Map()));
+  let at = to.get(toward);
+  if (!at) to.set(toward, (at = new Map()));
+  let c = at.get(t);
+  if (c === undefined) {
+    c = work(color, toward, t);
+    if (++mixCount > 6000) mixes.clear(), (mixCount = 0);
+    else at.set(t, c);
+  }
+  return c;
+};
 TEXTURED.tile = shared;
 TEXTURED.ledge = ledgeBody;
 TEXTURED.boards = boards;
