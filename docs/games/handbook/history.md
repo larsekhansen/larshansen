@@ -10,6 +10,25 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 126: light in the dark
+
+Order 126, light in the dark (`orders/126-light-in-the-dark.md`; branch `nights`; built and reviewed on 24 December, PR #445; ADR 0104,
+amending 0054 and 0072; #439). The seven places order 124 did not reach were the dark ones, and their dark was one flat colour with round
+glows in it. Now the dark is made of what stands there (rows of spruces in Nordmarka, gables behind Gamle Oslo's church), a lamp is a cone and
+a pool on the ground, and three places end in a sun that comes up and lies on the ground: Nordmarka when the troll is stone, Gamlebyen when
+the serpent has gone under, Østensjøvannet as he walks the last stretch. Kruttverket's windows lie on the snow, Stortinget's tubes light its tiles, the
+encore's beams land, and the line map has the hour's light on its fjord. On a phone that struggles, what he takes (the medallion, the cheese,
+the rune) and the serpent's warnings had lost their colour after dark; they keep it now at every quality step.
+
+Two faults were found and mended before the hand-back. `tools/first.ts` found the first: Nordmarka stood still for a tenth of a second fifty
+times along its route, because the forest's painter asked six hundred trees for every pixel. The lead found the second by reading: a strip of
+soil lost its night where an edge came just inside the headlamp's reach. In the end Nordmarka runs better than before (111 frames slower than
+50 ms along its route down to none, its heaviest frame 37 ms to 22). Two aims were not reached: 19 frames a little long at first sight along
+the six routes upright where there were 7, and enemies and hazards stand 0.4 to 1.9 lower against the ground, far over what is easy to see.
+
+What it left: for Lars, five looks on a phone (#447); for nobody, #446 (first sight, one edge in Nordmarka's clearing, the weakest thing in
+each place, nothing beside him takes the light, two boards that touch at Langkaia).
+
 ## Order 125: no stall at first sight
 
 Order 125, no stall at first sight (`orders/125-no-stall-at-first-sight.md`; branch `ahead`; built and reviewed on 24 December, PR #442; ADR

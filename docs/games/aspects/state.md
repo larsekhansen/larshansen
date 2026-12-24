@@ -365,6 +365,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 
 ## W2 World, setting & sense of place: 3 of 5 (target 4, weight 2, confidence medium)
 
+**Held after order 126 (the lead, 24 December 2026): 3.** Four more places are told by their light: the forest at night, Kruttverket's windows on the snow, a station under the city, a lake in mist. The implementer proposed 3.5. Held on the same condition as after order 124: 3.5 if Lars knows a place by its light alone.
+
 **Held after order 124 (the lead, 23 December 2026): 3.** Four places are now told by their light: the Opera lit from inside, the ship hall's high windows, the lodge's windows on the snow, the break in the rain at Rådhuset. 3.5 if Lars knows a place by its light alone (order 124's issue for him).
 
 **Held after order 117 (the lead, 22 December 2026): 3.** Since order 117 (#409): Sagene kirke reads as a church, with its clock, four corner pinnacles and copper spire, at desktop size and upright at the river's middle (between x 1,500 and 2,080 upright the near terrain hides it, #418); Bygdøy looks across the fjord twice, the second time to the Opera and the Barcode, small. The world is still silent (A2.4). 3.5 if Lars recognises Sagene and the Opera (#419).
@@ -398,6 +400,8 @@ Red team: uphold (3 to 3). Short, dry, parallel in two languages. Nobody is on r
 - **G93** (W3.4; impact 1, effort S): No native review of either language; nobody is on record as having laughed.
 
 ## V1 Art direction & visual identity: 4 of 5 (target 5, weight 3, confidence medium)
+
+**Held after order 126 (the lead, 24 December 2026): 4.** The seven dark places have the same stepped light, edges and roads on water as order 124's eleven, so the game looks like one piece by night as well. The large flat faces upright (the ground, Stortinget's rock) are still flat, and no outside eye has looked.
 
 **Held after order 124 (the lead, 23 December 2026): 4.** The same light, with the same grain, now ties each of eleven places together (ADR 0102). Held: the large flat faces it lies on (the ground upright, Bjørvika's far blocks) are still flat, five night places are without it, and no outside eye has looked.
 
@@ -448,6 +452,8 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 
 ## V3 Colour, light & atmosphere: 3.5 of 5 (target 4, weight 2, confidence medium)
 
+**Held after order 126 (the lead, 24 December 2026): 3.5.** Since order 126 (ADR 0104) the seven dark places have a light that falls too, so every place but the mound's inside has one: a dark made of what stands there, lamps that reach the ground, warm against cold, and three sunrises that come up over seconds and lie on the ground. What he takes keeps its colour at every quality step. Of the three things that kept it from 4 after order 124 the first is done. Two stand: nothing beside him takes the light, and nobody has looked on a phone, where dark places are hardest. The implementer proposed 4. It moves to 4 if Lars finds the dark places right on his phone (order 126's issue for him) (`apps/viking/tools/review/o126/after.md`).
+
 **Moved after order 124 (the lead, 23 December 2026): 3 to 3.5.** Since order 124 (ADR 0102) the light falls on what stands in it, in eleven places of sixteen and the encore: a lit side and a shaded one on every kept piece, the backdrop's own shapes cast on the ground, shafts, roads and nets of light on water, windows and lamps laid out on snow, stone and marble, and on him. What the assessment named as missing (no light on figures from lamps, no cast shade from buildings or props) is there for him and for every building in those places, and each has one thing no other has: the Opera as a lantern, the ship hall's falls of light, the lodge's windows on the snow, the break in Rådhuset's rain, the ring round Holmenkollen's sun. The palette test holds every colour of a place, under its most light and its most shade, 10 or more (CIEDE2000) off every role; with the light off every picture is as before to the pixel. The implementer proposed 3.5 and the lead agrees, from both contact sheets, before over after. Not 4: Nordmarka, Gamle Oslo, Stortinget, Gamlebyen, Østensjøvannet and the encore have none of it yet, nothing beside him takes it, and nobody has looked on a phone (`apps/viking/tools/review/o124/after.md`).
 
 **Held after order 122 (the lead, 23 December 2026): 3.** Order 122 (ADR 0072 amended) kept each level's key light at the quality ladder's rung 1, where a weak phone had lost Gamlebyen's moon, its sky and its reflection (51.5 % of that picture, now 0.0 % against rung 2), and Østensjøvannet's sun and the encore's beams; the look at the page's own quality is byte-identical. A step for the look on the phones that need the ladder, not for the look itself; unseen on a phone by a person.
@@ -494,6 +500,8 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 - **G40** (V4.3; impact 1, effort S): Boss and enemy sizes at phone scale are unmeasured; two are listed as small.
 
 ## V5 Depth, parallax & layering: 4 of 5 (target 5, weight 3, confidence medium)
+
+**Held after order 126 (the lead, 24 December 2026): 4.** Nordmarka's dark gives three more rows of depth, and mist lies between the rows in Gamlebyen and at Østensjøvannet. No layer and no speed is new.
 
 **Held after order 124 (the lead, 23 December 2026): 4.** The farther rows go down in value so that the light between them stands out, and cast shade joins the street's backdrop to the ground in eleven places. No layer and no speed is new.
 

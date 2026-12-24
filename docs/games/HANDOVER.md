@@ -3466,6 +3466,7 @@ Before: `tools/review/o126/before.md`; after, with every number: `after.md`; sco
   (no box laid the wrong way round where an edge comes into the lamp's reach), `render/night.test.ts` (the lane's dark still with reduced motion).
 - **At first sight**: `tools/first.ts` over the six routes; the way into these places costs 10 to 100 ms more than before the order, once
   (`after.md`, 10 and 12). What a sheet asks of a column is asked once (`byColumn`), and a level's kept sheets outlive a walk to the map.
+- **Issues**: #446 (what is left), #447 for Lars (five looks on a phone); #439 items 1 and 5 done.
 
 ## Known weak spots, as of order 16
 
