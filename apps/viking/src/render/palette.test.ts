@@ -13,6 +13,7 @@ import { airOf, hazeOf } from "./haze";
 import { LEANS } from "../alive/glamour";
 import { DAY_RIM, HIM_RIM as HIM_RIM_BY, RIM as HIM_RIM, RIM_ALPHA } from "./feel";
 import type { EnemyWalk, PaintWalk, PaletteJob } from "./palette.walk";
+import { paintWalk } from "./palette.walk";
 import { workerPool } from "./workers";
 import { BAND_SPEED } from "../alive/band";
 import { MID } from "../alive/midground";
@@ -489,9 +490,11 @@ describe("light and shade that fall are never a role's colour", () => {
     const groups: [readonly string[], number][] = [[BODY, 0.25], [TOP_AND_BODIES, 0.8], [[ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark], 0.8], [ROLES.COLOURS.now, 0.8], [ROLES.COLOURS.use, 0.8], [ROLES.COLOURS.calm, 0.8]];
     const near: string[] = [];
     const lit: string[] = [];
-    for (const st of BUILT) {
+    // Every place with a T-bane station, and the encore, which has none (order 126).
+    for (const st of [...BUILT, { id: "encore" }]) {
       const def = await loadLevel(st.id);
-      const p = await paintedOf(st.id);
+      const own = st.id === "encore" ? (await paintWalk(st.id)).painted : null;
+      const p = own ? { far: new Map(own.far), mid: new Map(own.mid), near: new Map(own.near), midground: new Map(own.midground), lane: new Map(own.lane), ground: new Map(own.ground) } : await paintedOf(st.id);
       const on = { air: [p.far, p.mid, p.near, p.midground], wall: [p.lane], ground: [p.ground] };
       for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
         const fall = fallOf(def, phase);
@@ -525,7 +528,7 @@ describe("light and shade that fall are never a role's colour", () => {
     }
     expect([...new Set(near)]).toEqual([]);
     // The places the order named, and no other.
-    expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "gamlebyen night", "holmenkollen day", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "nabolaget night", "nordmarka twilight", "ostensjovannet twilight", "radhuset day", "slottet day", "stortinget day", "vigelandsparken day"]);
+    expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "encore evening", "gamlebyen night", "holmenkollen day", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "nabolaget night", "nordmarka twilight", "ostensjovannet twilight", "radhuset day", "slottet day", "stortinget day", "vigelandsparken day"]);
   }, 60_000);
 });
 

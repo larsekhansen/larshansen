@@ -36,3 +36,10 @@ The evening's last band lies rose on the left behind the mist, and down in the l
 and in among the trunks; every birch has its pale edge on the left; the trees stand on their heads in the water he runs over. From the last
 stretch on, the sun comes up on the right: its road on the lake, the mist gold, the far hide's boards and posts lit from the side and their
 shade out over the bank. How far it has come goes with how far he has walked, and it goes on after the rune.
+
+## 6. The encore
+
+The beams keep their colours, their strength and their slow sweep, and have a heart, haze and dust. Each one lands: an oval on the deck, a
+rim on the heads and shoulders of the first rows, its colour down in the water between. The footlights light each fold of the curtain from
+under; its top and its troughs go dark, but not over the neon and the bulbs. The low sun lies along one side of the towers and the park's
+trees. When he stands there plain, everything is one warm white and still.
