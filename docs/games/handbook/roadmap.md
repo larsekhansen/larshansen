@@ -17,9 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Order 125 is next: no stall at first sight (#441, T1: a few places freeze the picture for one frame the first
-time they come into view, up to 330 ms on the Pi; found while order 124 was reviewed). Then order 126: the same light for the seven places order
-124 did not reach (Nordmarka, Gamle Oslo, Stortinget, Gamlebyen, Østensjøvannet, the encore and the line map).
+Order 125, no stall at first sight (#441, T1): built on the branch `ahead`, waiting for the lead's review (ADR 0103,
+`apps/viking/tools/review/o125/after.md`). Then order 126: the same light for the seven places order 124 did not reach (Nordmarka, Gamle Oslo,
+Stortinget, Gamlebyen, Østensjøvannet, the encore and the line map).
 
 ## Next
 

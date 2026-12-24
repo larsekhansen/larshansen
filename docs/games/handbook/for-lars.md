@@ -1344,6 +1344,20 @@ https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
+## No stall at first sight (125)
+
+A few places froze the picture for a moment the
+first time you saw them, up to a third of a
+second here on the Pi. They should not any more.
+No picture is changed.
+Before and after: `apps/viking/tools/review/o125/after.md`.
+
+1. Akershus, from its start, at a run, without
+   stopping: does it ever hitch? If it does, say
+   about where. It must be the first time since
+   the page was opened: reload to try again.
+https://larshansen.dev/viking/?debug&told&level=akershus
+
 ## Light that falls (124)
 
 The sun, the moon, the lamps and the windows now

@@ -3431,6 +3431,18 @@ Order 124 (`orders/124-light-that-falls.md`; [ADR 0102](../adr/0102-light-that-f
 - **#436 item 3**: `render/light.test.ts` has a clock of its own; it failed when the suite reached it near a whole minute.
 - **Issues**: #439 (the seven places without it, the cost on its side at Akerselva and Ekeberg, the weakest thing in each place, the gold medallion brown after dusk at rungs 1 and 0), #440 for Lars (five looks), #441 (one-frame stalls at first sight, older than this order: next); #436 commented.
 
+Order 125 (`orders/125-no-stall-at-first-sight.md`; [ADR 0103](../adr/0103-made-as-it-comes-into-view.md), amends 0036; the aspect map's T1; #441).
+Before: `tools/review/o125/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: the first time a large thing comes into view no longer holds the picture. Pieces wider than 32 columns are made in strips as
+  the view reaches them, and what is made is worked out with less work. No picture changed and nothing the game does.
+- **Where it lives**: strips in `custom` and `drawProp` (`alive/ground.ts`), stretches of a painter in `made` (`alive/props.ts`), their light in
+  `finishPart` and the wide sheets in `need` (`alive/falling.ts`), pixels written in `alive/pixels.ts`, the water's textures in `alive/depth.ts`.
+  Two new hooks in the kit that only this page sets: `STONEWORK`, `MIXED` (`pixelkit/src/paint.ts`).
+- **Held by**: `game/making.test.ts` (no frame of any route makes more than its share, counted, not timed; every piece the same however it is
+  asked for). **Measured by**: `tools/first.ts`.
+- **For a level's author**: DESIGN's "Large pieces: made as they come into view".
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

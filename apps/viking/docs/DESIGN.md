@@ -857,6 +857,14 @@ Order 69 walked the whole game again as a phone shows it (`tools/review/o69/walk
   uneven depth that wander and pinch out, a few joints aslant through several beds, a shade a bed with the rock's grain in it, a slipped
   block and rubble at each face's foot.
 
+## Large pieces: made as they come into view
+
+Order 125 (ADR 0103). A piece wider than 32 columns is made in strips as the view reaches it, so a hall or a palace costs a little in many
+frames and not a quarter of a second in one. For a level's author that means: a painter given to `prop` only puts dots down (it never reads
+them) and puts the same ones down each time it is run, a function given to `custom` answers the same for a pixel whatever was asked before,
+a loop over a whole wall runs from `g.from` to `g.to`, and what depends on the column or the row alone is worked out outside the loop.
+`game/making.test.ts` holds it along every level's route; `bun tools/first.ts <dist> --levels=<id>` says what each frame takes in a browser.
+
 ## Light that falls: how a level names its light
 
 Order 124 (ADR 0102). A place's sun, moon, lamps and windows lie on what stands in them. The engine is `alive/falling.ts` (in feel's file);
