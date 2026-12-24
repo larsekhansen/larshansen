@@ -29,6 +29,7 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A player nobody draws finds no fault of drawing** (order 125): the random players and the routes had thrown a shot with no place hundreds of times, and every run passed, because nothing they do draws it and a shot that is nowhere hits nobody. *Ask of every run that each number in the play is a number, and try a rule at the exact values the game runs at: his full speed was the shot's own.*
 - **A mean hides the one frame that is felt** (order 125): the frame time was measured at 85 places, each drawn fifty times, and none of it
   showed that Fram's hall held the picture for a quarter of a second. *Measure the first time too, along the way he goes, and name the worst frame.*
 - **The browser's own profiler works without a screen** (order 125): `MOZ_PROFILER_STARTUP=1` and `MOZ_PROFILER_SHUTDOWN=<file>` give a headless

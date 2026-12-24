@@ -3444,6 +3444,10 @@ Before: `tools/review/o125/before.md`; after, with every number: `after.md`; sco
 - **Held by**: `game/making.test.ts` (no frame of any route makes more than its share, counted, not timed; every piece the same however it is
   asked for). **Measured by**: `tools/first.ts`.
 - **For a level's author**: DESIGN's "Large pieces: made as they come into view".
+- **The shot that was nowhere** (the lead's mend, in the same PR): a thrower with `lead` aims where he will be; at just the shot's own speed
+  (`SHOT.fast`, 2, which is the snappy body's full run) or faster and above or below it, the aim was not a number, and drawing the shot stopped
+  the game at Bjørvika and Østensjøvannet. `stepEnemies` (`game/enemies.ts`) now always aims somewhere; `game/shots.test.ts`.
+- **Issues**: #443 (what is left), #444 for Lars (a run at Akershus on a phone); #441 done.
 
 ## Known weak spots, as of order 16
 
