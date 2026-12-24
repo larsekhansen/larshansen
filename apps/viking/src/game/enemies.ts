@@ -263,7 +263,11 @@ export function stepEnemies(enemies: Enemy[], shots: Shot[], map: TileMap, t: nu
             // When it would meet him, going on as he goes: (dx + vx t)² + dy² = (fast t)².
             const a = SHOT.fast * SHOT.fast - him.vx * him.vx;
             const b = dx * him.vx;
-            dx += (him.vx * (b + Math.sqrt(b * b + a * (dx * dx + dy * dy)))) / a;
+            const c = dx * dx + dy * dy;
+            // Too fast to be met at all (the root of less than nothing): where it comes nearest.
+            const on = (him.vx * (b + Math.sqrt(Math.max(0, b * b + a * c)))) / a;
+            // Just as fast as the shot (nothing to divide by): coming at it he is met after c / -2b; going from it never, so straight along the way he goes.
+            dx += Number.isFinite(on) ? on : him.vx * (b < 0 ? c / (-2 * b) : 1e6);
           }
           const d = Math.hypot(dx, dy) || 1;
           shots.push({ x, y, vx: (SHOT.fast * dx) / d, vy: (SHOT.fast * dy) / d, born: t, by: i, flat: true });
