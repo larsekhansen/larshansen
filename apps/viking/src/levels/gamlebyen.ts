@@ -1,6 +1,6 @@
 import { column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { across, byWindow, cast, cover, fallOf, farRow, glow, inWater, lamps, lay, mirror, onlyWater, rake, rgba, rnd, road, sheet, stepsOf, thrown, tops, wash, waters, wave } from "../alive/falling";
-import { facing } from "../alive/dark";
+import { toward } from "../alive/dark";
 import { mistBank, mistBy, moonlit, pool as poolOf, poolOn } from "../alive/lamplight";
 import type { CarrierDef } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
@@ -1933,9 +1933,7 @@ function flames(draw: (x: number, y: number, ground: number) => void) {
 }
 /** The morning on the edges of what a canvas shows, each side of the sun lit toward it. */
 function sunward(g: CanvasRenderingContext2D, y: number, h: number, a: number, wide: number) {
-  const x = Math.round(view.w * SUN_X);
-  facing(g, 0, y, x, h, 1, DAWN, a, wide);
-  facing(g, x, y, view.w - x, h, -1, DAWN, a, wide);
+  toward(g, 0, y, view.w, h, Math.round(view.w * SUN_X), DAWN, a, wide);
 }
 /** The dawn's own colours down in the water: rose far out, gold where it meets the light. */
 const dawnWater = () =>
@@ -1989,11 +1987,13 @@ const FALLS: LevelDef["falls"] = {
       // The morning on the trees and the houses, from the sun's side.
       const k = between(d, 0.4, 1);
       if (k <= 0) return;
-      for (const [f, a] of [[0.6, 0.55], [0.8, 0.74]] as const) {
+      for (const f of [0.6, 0.8]) {
         if (l.keep?.has(f)) continue;
-        const y = Math.max(0, Math.round(farRow(low, f)) - 110);
-        const h = Math.min(view.h - y, 124);
-        if (h > 0) sunward(l.stage.depth(f), y, h, a * k, 3);
+        // The live edge on the nearest row alone: each layer's costs a millisecond.
+        const tall = l.tall ? 84 : 54;
+        const y = Math.max(0, Math.round(farRow(low, f)) - tall);
+        const h = Math.min(view.h - y, tall + 6);
+        if (h > 0 && f === 0.8) sunward(l.stage.depth(f), y, h, 0.74 * k, 3);
         lay(l.stage.depth(f), wash("dawn low", DAWN, 0.3, 0.24, 90, 6), 0, Math.round(farRow(low, f)) - 84, k);
       }
     },
@@ -2012,7 +2012,7 @@ const FALLS: LevelDef["falls"] = {
       if (seen(191 * TILE, 191 * TILE + 150)) lay(g, glow("hall door", 40, stepsOf(WARM, 5, 0.36, 0.05), 0.8, 0.1), 191 * TILE + 75 - 40 - view.camX, MARKET * TILE - 48 - view.camY, 1, false);
       const k = between(d, 0.35, 0.95);
       if (k > 0) {
-        const y = Math.max(0, QUAY * TILE - 96 - view.camY);
+        const y = Math.max(0, QUAY * TILE - (l.tall ? 80 : 56) - view.camY);
         const h = Math.min(view.h, (QUAY + 1) * TILE + 6 - view.camY) - y;
         if (h > 0) sunward(g, y, h, 0.8 * k, 2);
       }
@@ -2037,7 +2037,7 @@ const FALLS: LevelDef["falls"] = {
         onlyWater(g, w, rows, (y) => {
           // What stands over it, turned over in it.
           mirror(g, y, 44, 1, 0.42, l.t);
-          if (gone > 0) road(g, l.t, view.w * MOON_X, y + 1, y + rows, [7, 26], [0.22, 0.38, 0.54, 0.66].map((a) => rgba(gone > 0.6 ? "#a8b8e8" : SHEEN, +(a * (gone > 0.6 ? 1 : 0.6)).toFixed(2))), 31, 2);
+          road(g, l.t, view.w * MOON_X, y + 1, y + rows, [7, 26], [0.22, 0.38, 0.54, 0.66].map((a) => rgba("#a8b8e8", a)), 31, 2, true, gone);
           flames((x, _y, ground) => ground + TILE === y + view.camY && road(g, l.t, x - view.camX, y + 1, y + Math.min(rows, 46), [2, 6], stepsOf(WARM, 4, 0.66, 0.2), 7 + (x % 5), 2));
         });
         inWater(l, g, rgba(WARM, 0.42), w);

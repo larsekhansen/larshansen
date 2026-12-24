@@ -735,7 +735,8 @@ export const paneLeft = (p: Pane) => Math.ceil(Math.max(0, -p.lean * p.long) + (
  * Painted in `BEATS` pictures and copied one at a time: hundreds of dashes a frame were the dearest thing here.
  */
 const BEATS = 10;
-export function road(g: G, t: number, x: number, y0: number, y1: number, wide: readonly [number, number], colours: readonly string[], seed = 1, step = 2, atop = true) {
+export function road(g: G, t: number, x: number, y0: number, y1: number, wide: readonly [number, number], colours: readonly string[], seed = 1, step = 2, atop = true, a = 1) {
+  if (a <= 0) return;
   const y = Math.round(y0);
   const rows = Math.min(view.h, Math.round(y1)) - y;
   if (rows <= 0 || y >= view.h) return;
@@ -765,7 +766,7 @@ export function road(g: G, t: number, x: number, y0: number, y1: number, wide: r
       }
     }
   }
-  lay(g, c, x - half, y, 1, atop, c.width, Math.min(rows, long));
+  lay(g, c, x - half, y, a, atop, c.width, Math.min(rows, long));
 }
 
 /**

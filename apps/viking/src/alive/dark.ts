@@ -210,6 +210,10 @@ let small: G | null = null;
  * colour; under `mask` (laid at the box's corner) only as bright as that is there. Cut live, so whatever stands there takes it.
  */
 export function facing(g: G, x: number, y: number, w: number, h: number, from: 1 | -1, colour: string, a: number, wide = 2, mask?: HTMLCanvasElement) {
+  toward(g, x, y, w, h, from > 0 ? w : 0, colour, a, wide, mask);
+}
+/** The same on both sides of a low sun that stands at column `mid` of the box: what is left of it lit from the right, what is right of it from the left. */
+export function toward(g: G, x: number, y: number, w: number, h: number, mid: number, colour: string, a: number, wide = 2, mask?: HTMLCanvasElement) {
   if (!small || small.canvas.width < w || small.canvas.height < h) {
     const c = document.createElement("canvas");
     c.width = Math.max(w, 140);
@@ -222,7 +226,19 @@ export function facing(g: G, x: number, y: number, w: number, h: number, from: 1
   s.clearRect(0, 0, w, h);
   s.drawImage(g.canvas, x, y, w, h, 0, 0, w, h);
   s.globalCompositeOperation = "destination-out";
-  s.drawImage(g.canvas, x, y, w, h, -from * wide, 1, w, h);
+  // Each pixel's neighbour toward the light and a row up, read from the canvas and not from the box, or the box's own ends would be lit.
+  for (const [a0, a1, by] of [[0, mid, wide], [mid, w, -wide]]) {
+    if (a1 <= a0) continue;
+    const x0 = Math.max(a0, -x - by);
+    const x1 = Math.min(a1, view.w - x - by);
+    const up = y > 0 ? 0 : 1;
+    if (x1 > x0) s.drawImage(g.canvas, x + x0 + by, y - 1 + up, x1 - x0, h - up, x0, up, x1 - x0, h - up);
+    // What has its neighbour off the canvas is not lit: nobody knows what stands there.
+    s.fillStyle = "#000000";
+    if (x0 > a0) s.fillRect(a0, 0, x0 - a0, h);
+    if (x1 < a1) s.fillRect(x1, 0, a1 - x1, h);
+    if (up) s.fillRect(a0, 0, a1 - a0, 1);
+  }
   s.globalCompositeOperation = "source-atop";
   s.fillStyle = colour;
   s.fillRect(0, 0, w, h);
