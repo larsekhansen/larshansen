@@ -121,8 +121,8 @@ export function flightTo(at: { x: number; y: number }, k: number, slot: Element 
 export { install as letter, lettered, boardRowsOf, cellNow } from "./lettering";
 // A sky for each place (order 82, ADR 0064): the painter of a level's own sky in an hour, which the page gives `beginLayers`.
 /** A place's own sky in an hour (`alive/heavens.ts`), its clouds in the place's light, and the far layers after it (order 124). */
-export const heaven: typeof heavenOf = (def, phase) => {
-  const own = skyDressed(() => heavenOf(def, phase), def as LevelDef, phase);
+export const heaven: typeof heavenOf = (def, phase, snow) => {
+  const own = skyDressed(() => heavenOf(def, phase, snow), def as LevelDef, phase);
   return own && ((sky, t, horizon, low) => skyDressed(() => own(sky, t, horizon, low)));
 };
 import { runeFlight, shotsOf, struck } from "./dusk";

@@ -14,6 +14,7 @@ import { RUNE_CHARS, type RuneChar } from "../game/runes";
 import { isOpen, type Progress } from "../game/progress";
 import { LINE, ORDER } from "./index";
 import { DIP, DOWN, ENCORE_COL, ENCORE_COLS, GATE_COL, KART_COLS, LINE_1_END, LINE_Y, STORY_SIGN, UP, stationX } from "./kart";
+import { boardsWinter, capWinter, farWinter, iceWinter, julAir, julLit, laid, lineWinter, midWinter, outdoorsJul, pieceWinter, platesWinter, porridge, gleam, skylineWinter, warmWinter, windowsJul, year, type Shown } from "./kartDays";
 import type { Art, LevelDef, View } from "./types";
 import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
@@ -67,6 +68,7 @@ export function skyPixels(i: number) {
   }
   return SKIES[i];
 }
+const skyOf = (i: number) => ({ a: skyPixels(i).a, w: SKY_W, h: SKY_H });
 /** A tone between a colour and toward white (k > 0) or toward the dark (k < 0). */
 const lit = (c: string, k = 0.22) => mix(c, WHITE, k);
 const dim = (c: string, k = 0.22) => mix(c, INK, k);
@@ -722,9 +724,11 @@ const ballBracket = (px: number, py: number) => {
 };
 
 /** Behind a station: its place's skyline, and its rune stone above it: gold with a tick once the level is cleared. */
-function stationBack(i: number, cleared: boolean, clean: boolean, t: number) {
+function stationBack(i: number, cleared: boolean, clean: boolean, t: number, y: Shown) {
   const x = stationX(i);
   skyline(i, x, LINE_Y);
+  skylineWinter(i, () => skyOf(i), x, LINE_Y, y.snow, SKY_W, SKY_H);
+  windowsJul(i, x, LINE_Y, y.jul);
   runeStone(x - 8, LINE_Y - 46, RUNE_CHARS[LINE[i].rune] as RuneChar, cleared);
   // Still under the glamour (order 27): a mirror ball turning over its stone; a cleared station is plain Oslo again.
   if (!cleared) {
@@ -831,7 +835,7 @@ function shipPixels(): (string | null)[] {
   }
   return a;
 }
-function longship(v: View) {
+function longship(v: View, snow: number) {
   // Past the last station's boards, below them, and to the right of the help line on a wide screen.
   const w = SHIP_W;
   const x = KART_COLS * TILE - w - 12;
@@ -843,6 +847,7 @@ function longship(v: View) {
   for (let k = 0; k < 5; k++) R(x + 4 + ((k * 7) % 9), y + 9 + k * 3, w - 8 - k * 6, 1, mix(PALETTE.water, wood, 0.35));
   let px: (string | null)[] | null = null;
   drawProp(custom("kart longship", SHIP_PW, SHIP_PH, (i, j) => (px ??= shipPixels())[j * SHIP_PW + i]), x - SHIP_L, yy - SHIP_DECK, SHIP_PW);
+  pieceWinter("longship", SHIP_PW, SHIP_PH, () => (px ??= shipPixels()), x - SHIP_L, yy - SHIP_DECK, snow);
   // A lantern at the stern, lit after dusk.
   R(x + 2, yy - 13, 1, 6, METAL.lampPost);
   R(x + 1, yy - 15, 3, 3, METAL.brass);
@@ -1002,6 +1007,8 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
     wall: h.dark ? [[STATION_LIGHT, 0.46, { on: [] }]] : []
   },
   air(l) {
+    const { snow } = year(l.v);
+    if (h.dark && !l.keep) gleam(l.stage.depth(0.12), snow * 0.5, (k) => farWinter(LINE_Y + 2 * TILE, k));
     if (l.keep?.has(0.4)) return;
     const g = l.stage.depth(0.4);
     const y = FJORD - view.camY;
@@ -1011,7 +1018,9 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
       const e = r + (wave(x / 32, 3) - 0.5) * 20 * Math.sin((Math.PI * x) / 256) + ((r & 1) === 1 && rnd(x >> 4, r) > 0.6 ? 7 : 0);
       return e < 26 ? 0 : e < 60 ? 1 : e < 100 ? 2 : e < 146 ? 3 : 4;
     }), -layerOrigin(0.4), y);
+    platesWinter(l, y, snow);
     road(g, l.t, view.w * h.x, y - 6, y + (l.tall ? 150 : 74), h.wide, [0.3, 0.55, 0.78, 1].map((k) => rgba(h.road, +(k * h.most).toFixed(3))), h.dark ? 51 : 53, 2, false);
+    if (h.dark || l.phase === "evening") julAir(l, g, y, year(l.v).jul);
     if (!h.dark) return;
     // Each station's own light in the air behind it, and long in the water under it.
     for (const [, sx] of lampsLit(l.def)) {
@@ -1022,6 +1031,16 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
     }
   },
   wall(l, g) {
+    const { snow } = year(l.v);
+    if (h.dark)
+      gleam(g, snow, (k) => {
+        const open = l.def.landmark.en !== "Line 1";
+        LINE.forEach((s, i) => skylineWinter(i, () => skyOf(i), stationX(i), LINE_Y, s.line === 2 && !open ? k * 0.4 : k, SKY_W, SKY_H));
+        lineWinter(l.map.cols, k);
+        iceWinter(l.map.cols, FJORD - 1, k);
+      });
+    if (h.dark || l.phase === "evening") julLit(l, g, year(l.v));
+    if (h.dark) warmWinter(g, STATION_LIGHT, skyOf, (i) => LINE[i].line !== 2 || l.def.landmark.en !== "Line 1", snow);
     if (l.keep?.has(0.4)) return;
     const water = l.stage.depth(0.4);
     const y = FJORD - view.camY;
@@ -1053,7 +1072,10 @@ export function kartArt(progress: Progress, open: boolean): Art {
   const cleared = (i: number) => progress.cleared.includes(ORDER[i]);
   const two = (i: number) => LINE[i].line === 2;
   return {
-    far: (v) => drawOsloHills(v.sky, LINE_Y + 2 * TILE),
+    far(v) {
+      drawOsloHills(v.sky, LINE_Y + 2 * TILE);
+      farWinter(LINE_Y + 2 * TILE, year(v).snow);
+    },
     mid(v) {
       drawFjord(v.t, LINE_Y + 2 * TILE);
       // The fjord goes on down under the viaduct, however tall the screen.
@@ -1067,8 +1089,11 @@ export function kartArt(progress: Progress, open: boolean): Art {
         const yy = top + 4 + ((k * 37) % 80);
         box(sx < -20 ? sx + view.w + 40 : sx, yy, 4 + (k % 3) * 2, 1, mix(PALETTE.water, PALETTE.foam, 0.35 - Math.min(0.25, (yy - top) / 400)));
       }
+      midWinter(LINE_Y + 2 * TILE, year(v).snow);
     },
     back(v) {
+      const y = year(v);
+      const cols = complete ? ENCORE_COLS : KART_COLS;
       const home = v.doors.get("home");
       if (home) {
         // The stage tower's cladding round the door Hjem (order 28): lit on its left, shaded on its right, its dotted
@@ -1097,20 +1122,26 @@ export function kartArt(progress: Progress, open: boolean): Art {
           home.bottom - home.h - 10,
           w
         );
+        capWinter(home.x - 6, home.bottom - home.h - 10, w, y.snow);
       }
-      viaduct(complete ? ENCORE_COLS : KART_COLS);
-      if (complete) longship(v);
+      viaduct(cols);
+      iceWinter(cols, FJORD - 1, y.snow);
+      if (complete) longship(v, y.snow);
       if (complete) encoreStop(seen, v.t);
       faintly(!open, lowTrack);
       mound(v.doors.get("maze"), v.sky.snow);
+      porridge(v.doors.get("maze"), y.porridge);
       branch(v.sky.snow);
       LINE.forEach((l, i) => {
-        if (!two(i)) stationBack(i, cleared(i), progress.clean.includes(l.id), v.t);
-        else faintly(!open, () => stationBack(i, cleared(i), progress.clean.includes(l.id), v.t));
+        if (!two(i)) stationBack(i, cleared(i), progress.clean.includes(l.id), v.t, y);
+        else faintly(!open, () => stationBack(i, cleared(i), progress.clean.includes(l.id), v.t, y));
       });
       if (!open) gate();
+      outdoorsJul(v, y.jul);
+      lineWinter(cols, y.snow);
     },
     front(v) {
+      boardsWinter(year(v).snow);
       if (complete) lanterns(v);
       if (complete) encoreMark();
       LINE.forEach((_l, i) => {
@@ -1162,6 +1193,7 @@ const under = (boards: readonly { cx: number; w: number; y: number }[], cx: numb
  * world pixels; the kit's `safeSides`, which the pad sets). With no notch nothing moves (no board starts left of the world).
  */
 export function stationBoards<B extends { cx: number; w: number; y: number }>(stations: B[], lines: B[], doors: B[] = [], edge = Math.ceil(safeSides.left / unit()), h = 10): B[] {
+  laid.boards = doors;
   if (stations.length) for (const b of doors) b.cx = Math.max(b.cx, edge + b.w / 2);
   const rows = boardRows(stations);
   // A board `h` art pixels tall (ten, or taller for the game's own letters, order 91), its edge and two pixels between the rows.

@@ -109,7 +109,7 @@ export function areaRecorder() {
 }
 
 /** What paints a level's sky in a phase, as the page has it (order 82): its own (`alive/heavens.ts`) where it has one, the kit's otherwise. */
-export const skyPainter = (def: Pick<LevelDef, "looks" | "sky">, phase: Phase) => heaven(def, phase) ?? drawSky;
+export const skyPainter = (def: Pick<LevelDef, "looks" | "sky">, phase: Phase, snow = false) => heaven(def, phase, snow) ?? drawSky;
 
 /** The sky a level is drawn under for a phase: its own pinned sky when it has one, at that phase. */
 export function skyOf(def: LevelDef, phase: Phase): Sky {
