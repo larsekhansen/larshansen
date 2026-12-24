@@ -14,7 +14,7 @@ export const SLOT = 0.5;
 const JITTER = 0.2;
 /** How long one climbs, and how long one hangs, at the most (s). */
 export const CLIMB = 1.3;
-export const HANG = 5.6;
+export const HANG = 5.2;
 /** It opens over this long (s): its light and its size come up together. */
 export const OPENS = 0.5;
 export const FROM = -6 * 3600;
@@ -90,7 +90,7 @@ export interface Spark {
 /** Its sparks at an age (s), from where it opened: out fast and then hardly at all, hanging, and sinking slowly as each burns out in its own time. */
 export function sparks(r: Rocket, age: number, out: Spark[] = []): Spark[] {
   out.length = 0;
-  const n = r.r < 11 ? 16 : r.kind === "palm" ? 11 : r.kind === "ring" ? 22 : r.kind === "willow" ? 24 : 40;
+  const n = r.r < 11 ? 14 : r.kind === "palm" ? 10 : r.kind === "ring" ? 20 : r.kind === "willow" ? 21 : 34;
   const reach = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t / 0.42));
   const sinks = r.kind === "willow" ? 2.6 : r.kind === "palm" ? 1.9 : 1.2;
   // A willow and a palm draw their trails after them as long as they fall; the others' sparks streak only while they fly out.

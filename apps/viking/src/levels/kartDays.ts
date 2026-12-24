@@ -110,14 +110,35 @@ SNOWY.map = { day: { top: "#7f97b9", band: ["#b4c3d8", 0.62], low: "#d6d7e5", su
 /** Winter's water by day and what it is laid with, and the thin ice along the shores. */
 const COLD = "#1d3048";
 const ICE = ["#c4d3e2", "#a8bacb", "#93a8be"] as const;
-const SHORE_H = 24;
+const SHORE_H = 32;
 /** The far shore under snow, thin ice along it, and the fjord darker (`drawFjord`'s shore, houses and water). */
 export function midWinter(ground: number, snow: number) {
   if (!snow) return;
   const f = view.reduced ? 1 : 0.2;
   const line = ground - 18;
   const deep = byColumn((x) => Math.round(bank((x + STRIP_FROM) / f)));
+  // The snow lies over the far houses' walls too, so they stand in it again, under white roofs: worked out once, a pixel at a time.
+  let house: Map<number, string> | null = null;
+  const homes = () => {
+    const out = new Map<number, string>();
+    const dot = (x: number, y: number, w: number, h: number, c: string) => {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) out.set(j * STRIP + i, c);
+    };
+    for (const h of FAR_HOUSES) {
+      const x = Math.round(h.wx * f) - STRIP_FROM;
+      const foot = SHORE_H - 4 - Math.round(bank(h.wx));
+      dot(x, foot - 5, 6, 4, h.color);
+      dot(x + 2, foot - 4, 2, 2, "#3a4650");
+      dot(x - 1, foot - 6, 8, 1, SNOW.shade);
+      dot(x - 1, foot - 7, 8, 1, SNOW.lying);
+      dot(x, foot - 8, 6, 1, WHITE);
+      dot(x + 4, foot - 9, 1, 2, ROOF.far);
+    }
+    return out;
+  };
   const p = custom(`kart winter shore ${f}`, STRIP, SHORE_H, (x, y) => {
+    const at = (house ??= homes()).get(y * STRIP + x);
+    if (at) return at;
     // Rows up from the water's line: the bank's foot is four over it.
     const up = SHORE_H - 4 - y;
     if (up <= 0) {
@@ -137,18 +158,6 @@ export function midWinter(ground: number, snow: number) {
     // The water takes the winter's dark whole, down past the foot of any screen, before the ice is laid on it.
     box(0, line, view.w, 1200, rgba(...WINTER_WATER));
     far(p, STRIP_FROM, line - SHORE_H + 4, STRIP, 0.2);
-    for (const h of FAR_HOUSES) {
-      const x = Math.round(h.wx * f) - Math.floor(layerOrigin(0.2));
-      if (x < -8 || x > view.w + 2) continue;
-      const foot = ground - 22 - bank(h.wx) + 4;
-      // The snow lay over the houses' walls too: they stand in it again, under a white roof.
-      box(x, foot - 5, 6, 4, h.color);
-      box(x + 2, foot - 4, 2, 2, "#3a4650");
-      box(x - 1, foot - 6, 8, 1, SNOW.shade);
-      box(x - 1, foot - 7, 8, 1, SNOW.lying);
-      box(x, foot - 8, 6, 1, WHITE);
-      box(x + 4, foot - 9, 1, 2, ROOF.far);
-    }
   });
 }
 
@@ -352,9 +361,9 @@ export function warmWinter(g: CanvasRenderingContext2D, colour: string, sky: (i:
   });
 }
 
-/** Thin ice lying out on the fjord, in the air's own pass: long, flat plates, nearly nothing by night. */
+/** Thin ice lying out on the fjord, in the air's own pass: long, flat plates. By night the dark water shows none, and none is drawn. */
 export function platesWinter(l: Lit, y: number, snow: number) {
-  if (!snow) return;
+  if (!snow || l.phase === "night") return;
   const c = sheet("winter plates", 256, 46, [rgba(ICE[0], 0.1), rgba(ICE[0], 0.2), rgba(ICE[0], 0.32)], (x, r) => {
     const n = wave(x / 19 + r * 0.9, 41) * 0.6 + wave(x / 7 - r * 0.4, 43) * 0.25 + rnd(x >> 3, r >> 1) * 0.15 - r / 150;
     const end = Math.min(x, 255 - x);
@@ -362,7 +371,7 @@ export function platesWinter(l: Lit, y: number, snow: number) {
   });
   const g = l.stage.depth(0.4);
   const from = Math.round(-layerOrigin(0.4)) % 256;
-  for (let x = from > 0 ? from - 256 : from; x < view.w; x += 256) lay(g, c, x, y, snow * (l.phase === "night" ? 0.6 : 1), false);
+  for (let x = from > 0 ? from - 256 : from; x < view.w; x += 256) lay(g, c, x, y, snow, false);
 }
 
 // --- Jul -----------------------------------------------------------------------------------------------------------------------------------
@@ -577,7 +586,7 @@ export function julAir(l: Lit, g: CanvasRenderingContext2D, water: number, jul: 
   g.fillStyle = WHITE_LIGHT;
   for (const [n, [dx, up]] of jultre().lights.entries()) {
     const y = Math.round(water + up * 0.82);
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < 2 - (n & 1); k++) {
       const s = Math.sin(l.t * 0.03 + n * 2.1 + k * 1.7);
       g.globalAlpha = jul * (0.52 - k * 0.16) * (0.62 + 0.38 * s);
       g.fillRect(Math.round(x + dx + Math.sin(l.t * 0.021 + up * 0.4 + k) * (0.6 + up * 0.012)), y + k * 3, k ? 1 : 2, 1);
