@@ -1169,13 +1169,15 @@ const lampOut = (x: number) => 0.3 + 0.7 * Math.min(1, nightAt(x) / 0.5);
 /** The column the dawn falls in: its light between the crowns and the floor, in fibres of uneven strength; as bright as it ever was, and as wide. */
 const COLUMN_H = 214;
 function columnOf(w: number) {
-  return sheet(`dawn column ${w}`, w, COLUMN_H, [0.05, 0.08, 0.11, 0.14, 0.17, 0.2, 0.23].map((a) => `rgba(255, 192, 114, ${a})`), (x, y) => {
+  return sheet(`dawn column ${w}`, w, COLUMN_H, [0.05, 0.08, 0.11, 0.14, 0.17, 0.2, 0.23].map((a) => `rgba(255, 205, 150, ${a})`), (x, y) => {
     const edge = Math.min(x, w - 1 - x);
     const fibre = edge < 3 ? 0.08 : 0.13 + 0.09 * wave(x / 2.1 + y / 90, 7) + (wave(x / 7, 3) > 0.6 ? 0.03 : 0);
     // It comes in through the crowns: each fibre begins where a gap lets it, not in a line across the sky.
     const from = 34 + 52 * wave(x / 5, 12) + 9 * rnd(x, 4);
     const k = Math.min(1, Math.max(0, (y - from) / 40));
-    return Math.round((fibre * k) / 0.033);
+    // Paler and thinner low down, where the troll's own red and pink have to stand out in it.
+    const low = 0.05 * Math.max(0, Math.min(1, (y - COLUMN_H + 100) / 50));
+    return Math.max(0, Math.round((fibre * k - low) / 0.033));
   });
 }
 /** The same shape as what the dark leaves open for it, its two sides ten pixels of half dark. */

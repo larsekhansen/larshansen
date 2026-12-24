@@ -525,7 +525,7 @@ describe("light and shade that fall are never a role's colour", () => {
     }
     expect([...new Set(near)]).toEqual([]);
     // The places the order named, and no other.
-    expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "holmenkollen day", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "nabolaget night", "nordmarka twilight", "radhuset day", "slottet day", "vigelandsparken day"]);
+    expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "holmenkollen day", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "nabolaget night", "nordmarka twilight", "radhuset day", "slottet day", "stortinget day", "vigelandsparken day"]);
   }, 60_000);
 });
 

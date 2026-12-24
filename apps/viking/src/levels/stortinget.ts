@@ -1,4 +1,6 @@
 import { box } from "@larshansen/pixelkit/backdrop";
+import { across, farRow, glow, lay, over, rgba, rnd, sheet, stepsOf, tops, wave } from "../alive/falling";
+import { flakes, hang, onto, under, washed } from "../alive/lamplight";
 import { carrierAt, carrierShown, pathPeriod, pathSteps, stopAt, untilStop, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import { byLegs } from "@larshansen/pixelkit/legs";
@@ -1204,6 +1206,315 @@ function flourish(age: number) {
   if (age > 20 || view.reduced) for (const [dx, dy] of [[24, 3], [20, 5], [16, 7], [20, 9], [24, 11], [20, 13], [16, 15], [12, 17]]) R(bx + dx - 2, by + dy + 1, 3, 2, METRO.led);
 }
 
+// --- The light (order 126, ADR 0104) ----------------------------------------------------------------------------------------------------
+// Under the city it is always night: the dark is the rock's, blue and deep, and every light has its own reach in it. The tubes along a
+// platform's ceiling each throw a clean cone down the tiles, every other one worn and weaker, and a pool on the floor; the rock between
+// the tunnels' small lamps is black; the cavern has its great lamps' cones, open to the vault. A train is seen by its windows, that run
+// over the platform with it, and by its headlamp on the wall and along the rail ahead of it. Far off between the pillars, a red signal.
+const COLD = "#0e1430";
+const TUBE = "#fff2cf";
+const TUNGSTEN = "#ffe9b8";
+const SIGNAL = "#ff3030";
+const COLDS = [0.14, 0.27, 0.4, 0.53, 0.64].map((a) => rgba(COLD, a));
+const TUBES = [0.12, 0.24, 0.36, 0.5].map((a) => rgba(TUBE, a));
+
+/** The walls with lamps over them: from where to where, the lamps' row, the wall's own rows, and one round of the lamps. */
+interface Lit7 {
+  key: string;
+  x0: number;
+  x1: number;
+  lamp: number;
+  top: number;
+  floor: number;
+  round: number;
+  lamps: readonly (readonly [number, number])[];
+  half: number;
+}
+const platformLit = (key: string, c0: number, c1: number, floor: number): Lit7 => ({
+  key,
+  x0: c0 * TILE,
+  x1: (c1 + 1) * TILE,
+  lamp: ceilingAt(c0) + 4,
+  top: floor - 88,
+  floor,
+  // Of the tubes every 48 pixels, every other one is worn.
+  round: 192,
+  lamps: [[15, 1], [63, 0.3], [111, 0.9], [159, 0.16]],
+  half: 47
+});
+const LIT7: readonly Lit7[] = [
+  { key: "hall", x0: 0, x1: 34 * TILE, lamp: 14, top: H * TILE - 88, floor: H * TILE, round: 192, lamps: [[49, 1], [145, 0.9]], half: 50 },
+  platformLit("first", 60, 100, P * TILE),
+  { key: "tunnel", x0: 101 * TILE, x1: 128 * TILE, lamp: ceilingAt(101) + 7, top: ceilingAt(101), floor: P * TILE, round: 128, lamps: [[21, 0.9], [85, 0.55]], half: 34 },
+  platformLit("second", 128, 175, P * TILE),
+  platformLit("third", 228, COLS - 1, U * TILE)
+];
+const CAVERN = { x0: 176 * TILE, x1: 228 * TILE, first: 176 * TILE + 40, gap: 112, y: 8 * TILE + 23 };
+
+/** The lamps' light down a wall, and the cold between them. */
+function onWall(g: CanvasRenderingContext2D, w: Lit7) {
+  if (!seen(w.x0, w.x1)) return;
+  const h = w.floor - 6 - w.lamp;
+  const c = washed({ key: w.key, round: w.round, lamps: w.lamps, h, wall: w.top - w.lamp, half: w.half, light: TUBES, shade: w.key === "tunnel" ? COLDS : COLDS.slice(0, 4), foot: 30, held: 0 });
+  across(g, c, w.x0 - view.camX, w.lamp - view.camY, 1, false, Math.max(0, w.x0 - view.camX), Math.min(view.w, w.x1 - view.camX));
+}
+
+/** The shafts' tiles under their sloping row of lamps. */
+const shaftLight = () =>
+  sheet("shaft light", 26 * TILE, SHAFT_BOTTOM - SHAFT_TOP, [...COLDS.slice(0, 4), ...TUBES], (x, y) => {
+    const wx = 34 * TILE + x;
+    const ramp = shaftRamp(wx);
+    const l = (SHAFT_TOP + y - ramp + 64) / 64;
+    if (l < -0.1 || l > 1) return 0;
+    let b = 0;
+    for (const [[, [x0], [x1]]] of [[ESC1.points], [ESC2.points]] as const)
+      for (let i = 0, lx = x0 + 17; lx < x1 + 5; lx += 40, i++) {
+        const u = Math.abs(wx - lx) / (4 + 30 * Math.max(0, l) ** 0.75);
+        if (u < 1) b += (i % 2 ? 0.35 : 1) * Math.min(1, (1 - u) * 2.4) * (1.05 - 0.5 * l);
+      }
+    const k = b * 1.2 - 0.34 - 0.5 * (1 - l);
+    return k > 0.1 ? 4 + Math.min(4, Math.ceil((k - 0.1) * 5)) : k > -0.02 ? 0 : Math.min(l > 0.6 ? 0 : 4, Math.ceil(-k * 4.6));
+  });
+
+/** The rock over the halls, seen as if the hill were cut through: lit from under at the slab's edge, each layer's lip in relief, the dark gathering upward. */
+const OVER_H = 250;
+const overHead = () =>
+  sheet("over head", (COLS - 60) * TILE, OVER_H, [rgba(COLD, 0.18), rgba(COLD, 0.34), rgba(COLD, 0.48), rgba(COLD, 0.6), rgba(COLD, 0.7), rgba(TUBE, 0.1), rgba(TUBE, 0.2), rgba(TUBE, 0.32)], (x, y) => {
+    const wx = 60 * TILE + x;
+    const c = Math.floor(wx / TILE);
+    const run = LIT7.find((w) => wx >= w.x0 && wx < w.x1);
+    const ceiling = ceilingAt(c);
+    const up = OVER_H - 1 - y;
+    const wy = ceiling - 1 - up;
+    // The lamps' light turned back up on the slab's edge, a scallop over each.
+    let near = 0;
+    if (run) for (const [cx, gives] of run.lamps) {
+      const d = Math.abs(((wx - run.x0 - cx + run.round * 1.5) % run.round) - run.round / 2);
+      near = Math.max(near, gives * (1 - d / 46));
+    }
+    if (up < 2) return near > 0.5 ? 8 : near > 0.1 ? 7 : 6;
+    if (up < 3 + near * 13) return near > 0.6 && up < 8 ? 7 : 6;
+    // The shale's own layers (`shalePixels`): a lip that takes the light from under, the hollow over it dark.
+    const u = wy + wx * 0.22 + hash(Math.floor(wx / 176), 3) * 9 + 400;
+    const layer = Math.floor(u / 9);
+    const deep = Math.max(0, up - 26 + (hash(layer, 9) - 0.5) * 46 + (wave(wx / 40, 7) - 0.5) * 26) / 44;
+    const k = Math.min(5, Math.ceil(deep));
+    if (up > 34 && hash(layer, 5) < 0.45) {
+      if (u % 9 >= 8 && up < 150) return Math.max(0, k - 2);
+      if (u % 9 < 2) return Math.min(5, k + 1);
+    }
+    return k;
+  });
+
+/** Runs of columns from world x0 to x1 where `of(column)` is the same, as screen columns. */
+function stretches(x0: number, x1: number, of: (c: number) => number, draw: (a: number, b: number, v: number) => void) {
+  for (let x = x0; x < x1; ) {
+    const v = of(Math.floor(x / TILE));
+    let e = (Math.floor(x / TILE) + 1) * TILE;
+    while (e < x1 && of(Math.floor(e / TILE)) === v) e += TILE;
+    draw(Math.max(0, x - view.camX), Math.min(view.w, Math.min(e, x1) - view.camX), v);
+    x = e;
+  }
+}
+/** Where a column's mass begins: its floor, or the ground under its live rail. */
+const massTop = (c: number) => {
+  const r = floorRow(c);
+  return (at(c, r) === "v" ? r + 2 : r) * TILE;
+};
+const shaftMass = () =>
+  sheet("shaft mass", 26 * TILE, 330, [rgba(COLD, 0.16), rgba(COLD, 0.3), rgba(COLD, 0.42), rgba(COLD, 0.54)], (x, y) => {
+    const d = H * TILE + y - shaftRamp(34 * TILE + x) - 11 + (wave(x / 13, 3) - 0.5) * 9;
+    return d < 3 ? 0 : d < 20 ? 1 : d < 42 ? 2 : d < 70 ? 3 : 4;
+  });
+
+/** Where a floor ends at an open crossing or a drop: at its right (the column after it) or, less than nothing, at its left (its own column). */
+const LIPS: readonly number[] = Array.from({ length: COLS - 1 }, (_, i) => i + 1).flatMap((c) => {
+  const [a, b] = [massTop(c - 1), massTop(c)];
+  return a < b ? [c] : a > b ? [-c] : [];
+});
+const CABINET_AT = { x0: 269 * TILE, x1: 272 * TILE, y: (U - 3) * TILE };
+
+/** The lamps' pools on the floor under them, the platform's edge bright, and the dark of the mass under it. */
+const floorLight = (w: Lit7) =>
+  sheet(`floor light ${w.key}`, w.round, 96, [rgba(TUBE, 0.34), rgba(TUBE, 0.24), rgba(TUBE, 0.13), rgba(COLD, 0.16), rgba(COLD, 0.3), rgba(COLD, 0.42), rgba(COLD, 0.54)], (x, y) => {
+    let b = 0;
+    for (const [cx, gives] of w.lamps) {
+      const d = Math.abs(((x - cx + w.round * 1.5) % w.round) - w.round / 2);
+      b = Math.max(b, (gives > 0.5 ? 1 : 0.6) * (1 - Math.hypot(d / (w.half * 0.95), y / 17)));
+    }
+    if (b > 0) b += (wave(x / 5, 8) - 0.5) * 0.07;
+    if (b > 0.03) return b > 0.5 ? 1 : b > 0.26 ? 2 : 3;
+    const deep = y + (wave(x / 17, 3) - 0.5) * 10 + (wave(x / 5, 4) - 0.5) * 3;
+    return deep < 8 ? 0 : deep < 20 ? 4 : deep < 40 ? 5 : deep < 66 ? 6 : 7;
+  });
+const cavernFloor: Lit7 = { key: "cavern", x0: CAVERN.x0, x1: CAVERN.x1, lamp: CAVERN.y, top: 0, floor: P * TILE, round: CAVERN.gap, lamps: [[40, 1]], half: 40 };
+
+const patch = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, c: string) => ((g.fillStyle = c), g.fillRect(Math.round(x), Math.round(y), w, h));
+/** The trains in view: their left edge, their roof's row, and how much of them is out in the light. */
+function trainsNow(t: number, draw: (x: number, y: number, a: number) => void) {
+  for (const [i, d] of CARRIERS.entries()) {
+    if (!carrierShown(d, t)) continue;
+    const at = carrierAt(d, t);
+    if (!seen(at.x - 20, at.x + CAR + 150)) continue;
+    const clip = i < LOCALS.length ? MOUTH.local : MOUTH.cavern;
+    if (at.x + CAR < clip || at.x + CAR > MOUTH.far) continue;
+    draw(Math.round(at.x), Math.round(at.y), Math.min(1, (at.x + CAR - clip) / 60));
+  }
+}
+const RUN = 132;
+/** A train's headlamp down the wall ahead of it. */
+const trainBeam = () =>
+  sheet("train beam", RUN, 40, stepsOf(TUNGSTEN, 6, 0.6, 0.07), (x, y) => {
+    const k = 1 - Math.abs(y - 21 - x * 0.03) / (3 + x * 0.11);
+    return k <= 0 ? 0 : Math.ceil(Math.min(1, k * 1.7) * (1 - x / RUN) ** 0.85 * (0.85 + 0.3 * wave(x / 9 + y / 4, 6)) * 6 - 0.3);
+  });
+const railRun = () => sheet("rail run", RUN + 40, 1, stepsOf(TUNGSTEN, 6, 0.85, 0.12), (x) => Math.ceil((1 - x / (RUN + 40)) * 6));
+/** Its row of windows on the platform before it. */
+const paneRun = () =>
+  sheet("train panes", CAR + 24, 22, stepsOf(TUNGSTEN, 4, 0.5, 0.12), (x, y) => {
+    const u = x - 12 + y * 0.35;
+    if (u < 3 || u >= CAR - 3 || (u > 62 && u < 67) || u % 9 < 2) return 0;
+    return Math.ceil((1 - y / 22) ** 0.75 * 4);
+  });
+
+const FALLS: LevelDef["falls"] = {
+  day: {
+    edges: {
+      far: { side: -1, lit: rgba(TUNGSTEN, 0.3), shade: [[rgba(COLD, 0.4), 4]] },
+      mid: { side: -1, lit: rgba(TUNGSTEN, 0.42), soft: [rgba(TUNGSTEN, 0.12), 2], shade: [[rgba(COLD, 0.36), 6], [rgba(COLD, 0.3), 3]] },
+      between: { side: -1, lit: rgba(TUNGSTEN, 0.34), shade: [[rgba(COLD, 0.34), 3]] }
+    },
+    him: {
+      colour: TUBE,
+      shade: COLD,
+      side: 1,
+      at(_l, x, y) {
+        for (const w of [...LIT7, cavernFloor])
+          if (x >= w.x0 && x < w.x1 && y > w.lamp && y < w.floor + 8) {
+            let b = 0;
+            for (const [cx, gives] of w.lamps) b = Math.max(b, gives * (1 - Math.abs(((x - w.x0 - cx + w.round * 1.5) % w.round) - w.round / 2) / (w.half + 6)));
+            return b;
+          }
+        return 0;
+      }
+    },
+    most: {
+      air: [[COLD, 0.55], [TUNGSTEN, 0.4], [SIGNAL, 0.5]],
+      wall: [[COLD, 0.64], [TUBE, 0.76], [TUNGSTEN, 0.85]],
+      ground: [[COLD, 0.7], [TUBE, 0.6], [TUNGSTEN, 0.5]]
+    },
+    air(l) {
+      if (!l.keep?.has(0.12)) {
+        const g = l.stage.depth(0.12);
+        over(g, rgba(COLD, 0.5));
+        for (let i = 0; i < 30; i++) {
+          const x = layerX(i * 240 + ((i * 71) % 90), 0.12);
+          const y = 120 + ((i * 37) % 140);
+          lay(g, glow("deep lamp", 9, stepsOf(TUNGSTEN, 5, 0.34, 0.05), 1, 0.02), x - 8, y - 8);
+          patch(g, x, y, 2, 2, mix(TUNGSTEN, COLD, 0.2));
+        }
+      }
+      if (!l.keep?.has(0.2)) {
+        const g = l.stage.depth(0.2);
+        for (let i = 0; i < 40; i++) {
+          // The far platforms' own light in the dark round them.
+          const wx = i * 150 + ((i * 37) % 60);
+          const x = layerX(wx, 0.2);
+          if (x < -150 || x > view.w + 70) continue;
+          const y = farRow(floorRow(Math.max(0, Math.min(COLS - 1, Math.floor(wx / TILE)))) * TILE - 44 - ((i * 13) % 3) * 6, 0.2);
+          lay(g, glow("far platform", 62, stepsOf(TUNGSTEN, 4, 0.2), 0.5, 0.2), x - 24, y - 24, 1, false);
+        }
+      }
+      // On every fourth pillar a signal, red, and its light on the concrete by it.
+      const s = l.stage.depth(0.4);
+      if (!l.keep?.has(0.4))
+        for (let i = 0; i < 40; i += 4) {
+          const x = Math.round(layerX(i * 190 + ((i * 53) % 40), 0.4)) + 12;
+          const c = Math.floor((view.camX + x) / TILE);
+          if (x < -30 || x > view.w + 30 || (c > 100 && c < 128) || c > 250) continue;
+          const y = Math.round(l.tall ? view.h * 0.3 : 44);
+          lay(s, glow("signal", 15, stepsOf(SIGNAL, 6, 0.46, 0.04), 1, 0.05), x - 14, y - 14, 1, false);
+          patch(s, x - 3, y - 5, 6, 12, "#0a0c18");
+          patch(s, x - 1, y - 2, 3, 3, SIGNAL);
+        }
+    },
+    wall(l, g) {
+      if (seen(34 * TILE, 60 * TILE)) lay(g, shaftLight(), 34 * TILE - view.camX, SHAFT_TOP - view.camY);
+      for (const w of LIT7) onWall(g, w);
+      // The cavern's great lamps: cones of dusty light from the vault to the floor.
+      for (let x = CAVERN.first; x < CAVERN.x1; x += CAVERN.gap) {
+        if (!seen(x - 60, x + 60)) continue;
+        const h = P * TILE - CAVERN.y;
+        hang(g, under("cavern", 5, 56, h, stepsOf(TUNGSTEN, 7, 0.4, 0.04), 0.72), x - view.camX, CAVERN.y - view.camY, x > CAVERN.x1 - 56 ? 0.45 : 1);
+        lay(g, glow("great lamp", 15, stepsOf(TUNGSTEN, 6, 0.44, 0.05), 1, 0.06), x - 15 - view.camX, CAVERN.y - 15 - view.camY, 1, false);
+        if (l.lively) flakes(g, l.t * 0.35, Math.round(x) & 63, x - 50 - view.camX, CAVERN.y - view.camY, 100, h, 16, TUBE, (dx, dy) => (Math.abs(dx - 50) < 5 + (dy / h) ** 0.86 * 42 ? 0.75 - (dy / h) * 0.4 : 0));
+      }
+      // The trains' headlamps down the walls, and along the rail at their foot.
+      trainsNow(l.v.t, (x, y, a) => {
+        lay(g, trainBeam(), x + CAR - 2 - view.camX, y - 6 - view.camY, a, false);
+        if (y === ROOF) lay(g, railRun(), x + CAR - view.camX, P * TILE - 3 - view.camY, a);
+      });
+      // Under each good lamp the wet rail shines.
+      for (const w of LIT7) {
+        if (w.key === "hall" || w.key === "tunnel" || !seen(w.x0, w.x1)) continue;
+        const c = sheet(`rail ${w.key}`, w.round, 2, stepsOf(TUBE, 4, 0.5, 0.12), (x, y) => {
+          let b = 0;
+          for (const [cx, gives] of w.lamps) b = Math.max(b, gives * (1 - Math.abs(((x - cx + w.round * 1.5) % w.round) - w.round / 2) / 30));
+          return b <= 0 || (y === 1 && rnd(x, 5) > b) ? 0 : Math.ceil(b * 4);
+        });
+        across(g, c, w.x0 - view.camX, w.floor - 3 - view.camY, 1, false, Math.max(0, w.x0 - view.camX), Math.min(view.w, w.x1 - view.camX));
+      }
+    },
+    ground(l, g) {
+      // The rock over the halls, as high as the view goes: a run of columns under one ceiling at a time.
+      const [x0, x1] = onCanvas(0, COLS * TILE);
+      stretches(x0, x1, ceilingAt, (a, b, ceiling) => {
+        const y = ceiling - view.camY;
+        if (ceiling <= 0 || y <= 0) return;
+        across(g, overHead(), 60 * TILE - view.camX, y - OVER_H, 1, true, a, b);
+        if (y > OVER_H) over(g, rgba(COLD, 0.7), 0, y - OVER_H, a, b);
+      });
+      // The floors and the mass under them. The live rail in a crossing is no floor: the light and the dark begin under it.
+      for (const w of [...LIT7, cavernFloor]) {
+        if (!seen(w.x0, w.x1)) continue;
+        const c = floorLight(w);
+        stretches(Math.max(x0, w.x0), Math.min(x1, w.x1), massTop, (a, b, top) => {
+          const under = top > P * TILE;
+          const y = top + (top === (P + 1) * TILE ? 5 : 0) - view.camY;
+          if (y >= view.h) return;
+          if (!under) across(g, c, w.x0 - view.camX, y, 1, true, a, b);
+          else over(g, rgba(COLD, 0.42), y, Math.min(view.h, y + 66), a, b);
+          const deep = y + (under ? 66 : 96);
+          if (deep < view.h) over(g, rgba(COLD, 0.54), deep, view.h, a, b);
+        });
+      }
+      // The lips of the platforms and of the crossings, and the cabinet under the rune, take the light on their edges.
+      for (const c of LIPS) {
+        const [x, y] = [c > 0 ? c * TILE - 1 : -c * TILE, massTop(c > 0 ? c - 1 : -c)];
+        if (!seen(x - 8, x + 8)) continue;
+        patch(g, (c > 0 ? x - 5 : x) - view.camX, y - view.camY, 6, 4, rgba(TUBE, 0.36));
+        for (let k = 0; k < 3; k++) patch(g, x - view.camX, y + 4 + k * 7 - view.camY, 1, 7, rgba(TUBE, 0.5 - k * 0.16));
+      }
+      // The corner platform 3 begins at has its shade on the cavern's side, or the last great lamp hides it.
+      if (seen(228 * TILE - 8, 228 * TILE)) patch(g, 228 * TILE - 7 - view.camX, U * TILE - 3 - view.camY, 7, 18, rgba(COLD, 0.45));
+      if (seen(CABINET_AT.x0, CABINET_AT.x1)) {
+        const { x0: a, x1: b, y } = CABINET_AT;
+        // Its steel, near the tiles in tone, has its own shade on both sides, so its corners stand out from the lit wall.
+        for (const [x, w, k] of [[a, 6, 0.5], [a + 6, 4, 0.22], [b - 10, 4, 0.22], [b - 6, 6, 0.5]] as const) patch(g, x - view.camX, y - view.camY, w, 3 * TILE, rgba(COLD, k));
+        patch(g, a + 10 - view.camX, y - view.camY, b - a - 20, 1, rgba(TUBE, 0.6));
+      }
+      // Under the escalators the steel goes down into the dark.
+      if (seen(34 * TILE, 60 * TILE)) lay(g, shaftMass(), 34 * TILE - view.camX, H * TILE - view.camY);
+      const floors = tops(l.map, "#").filter((s) => s.y !== (P + 1) * TILE);
+      // The trains' windows on the platform before them.
+      trainsNow(l.v.t, (x, y, a) => {
+        if (y === ROOF) onto(g, floors, paneRun(), x - 12 - view.camX, P * TILE + 2 - view.camY, a);
+        else if (y === HIGH) onto(g, floors, paneRun(), x - 12 - view.camX, U * TILE + 2 - view.camY, a);
+      });
+    }
+  }
+};
+
 export const STORTINGET: LevelDef = {
   id: "stortinget",
   rune: 7,
@@ -1225,6 +1536,7 @@ export const STORTINGET: LevelDef = {
   surfaceAt,
   haze: [0, 0, 0],
   underground: true,
+  falls: FALLS,
   flourish: 120,
   floor: (x) => {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));

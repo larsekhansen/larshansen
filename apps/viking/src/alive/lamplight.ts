@@ -99,3 +99,47 @@ export function flakes(g: G, t: number, key: number, x: number, y: number, w: nu
   }
   g.globalAlpha = 1;
 }
+
+export interface Washed {
+  key: string;
+  /** How far one round of the lamps is, and each lamp's middle in it with how much it gives (0 to 1). */
+  round: number;
+  lamps: readonly (readonly [number, number])[];
+  h: number;
+  /** The first row of the wall: over it is open air, that takes a cone's light but no shade. */
+  wall: number;
+  /** Half a full lamp's cone at the sheet's foot. */
+  half: number;
+  /** From the least to the most. */
+  light: readonly string[];
+  shade: readonly string[];
+  /** The rows at the foot where things stand and walk: the shade there is held to its first `held` steps (none). */
+  foot?: number;
+  held?: number;
+}
+/**
+ * A long wall with lamps over it: each lamp's cone a clean scallop on the wall, the cold between them deeper toward the top. One round of
+ * the lamps, to be laid end to end (`across`).
+ */
+export function washed(w: Washed): HTMLCanvasElement {
+  const S = w.shade.length;
+  const L = w.light.length;
+  return sheet(`washed ${w.key}`, w.round, w.h, [...w.shade, ...w.light], (x, y) => {
+    const l = y / w.h;
+    let b = 0;
+    for (const [cx, gives] of w.lamps) {
+      const d = Math.abs(((x - cx + w.round * 1.5) % w.round) - w.round / 2);
+      const wide = 5 + (w.half * (0.45 + 0.55 * gives) - 5) * l ** 0.72;
+      const u = d / wide + (wave(y / 11 + cx, 5) - 0.5) * 0.05;
+      if (u < 1) b += gives * Math.min(1, (1 - u) * 2.6) * (1.05 - 0.55 * l);
+    }
+    if (y < w.wall) return b <= 0.12 ? 0 : S + Math.min(L, Math.max(1, Math.ceil(b * L * 0.7)));
+    // The cold on the wall: most under its cornice and in the middle between two lamps.
+    const top = 1 - (y - w.wall) / (w.h - w.wall);
+    const k = b * 1.25 - 0.3 - 0.62 * top;
+    if (k > 0.1) return S + Math.min(L, Math.ceil((k - 0.1) * L * 1.25));
+    if (k > -0.02) return 0;
+    const cold = Math.min(S, Math.ceil(-k * S * 1.15));
+    return w.foot && y > w.h - w.foot ? Math.min(cold, w.held ?? 0) : cold;
+  });
+}
