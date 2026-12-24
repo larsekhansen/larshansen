@@ -4,7 +4,10 @@ import { skyFor } from "@larshansen/pixelkit/oslo";
 import { view } from "@larshansen/pixelkit/paint";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import { TRAMS_AT } from "../levels/ekeberg";
-import { BUILT, loadLevel } from "../levels/index";
+import { fresh } from "../game/progress";
+import { BUILT, ORDER, loadLevel } from "../levels/index";
+import { kartDef } from "../levels/kart";
+import { kartArt } from "../levels/kartArt";
 import type { LevelDef } from "../levels/types";
 import { deltaE, parseColour } from "../render/fields";
 import { framed } from "../render/uprightframe";
@@ -113,8 +116,8 @@ const g = globalThis as Record<string, unknown>;
 const was = { document: g.document, view: { ...view }, rung: quality.rung };
 const LIT: { def: LevelDef; phase: Phase }[] = [];
 beforeAll(async () => {
-  for (const st of BUILT) {
-    const def = await loadLevel(st.id);
+  // Every place with a station, the encore (it has none), and the line map with both lines open (order 126).
+  for (const def of [...(await Promise.all([...BUILT.map((l) => l.id), "encore"].map(loadLevel))), kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt)]) {
     for (const phase of PHASES) if (fallOf(def, phase)) LIT.push({ def, phase });
   }
   g.document = { createElement: () => new Canvas() };

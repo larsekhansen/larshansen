@@ -887,7 +887,7 @@ const FALLS: LevelDef["falls"] = {
     most: {
       air: [[SUNSET, 0.42], [VIOLET, 0.3]],
       wall: [[SUNSET, 0.42], [BLUSH, 0.3], [LILAC, 0.3], [PLAIN, 0.34], [VIOLET, 0.42]],
-      ground: [[SUNSET, 0.6], [BLUSH, 0.6], [LILAC, 0.5], [PLAIN, 0.6], [VIOLET, 0.5]]
+      ground: [[SUNSET, 0.6], [BLUSH, 0.6], [LILAC, 0.5], [PLAIN, 0.6], [VIOLET, 0.55]]
     },
     air(l) {
       // The sun has gone down behind the towers: its light still low in the air between them, and the park's foot in shade.

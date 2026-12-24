@@ -4,6 +4,7 @@ import { autopilot, type Move } from "../game/bot";
 import { newPlay, stepPlay, type Play } from "../game/play";
 import { SHIELD_RULES } from "../game/shield";
 import { ORDER } from "../levels/index";
+import { LINE_Y, STATIONS, stationX } from "../levels/kart";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef } from "../levels/types";
 import { FAR_VIEW_H } from "../render/backdrop";
@@ -95,6 +96,15 @@ function coverage(w: number, h: number) {
 
 /** Places along a level's scripted route where he stands on the ground, so many of them (or so many for its length in steps) spread evenly along it, and the play they were found in. */
 export function routeAt(id: string, def: LevelDef, many: number | ((steps: number) => number) = AT): { play: Play; at: Place[] } {
+  if (def.id === "kart") {
+    // The line map has no route: a walk along it at his running pace, from the door Hjem to the last station (order 126).
+    const [from, to] = [3 * TILE, stationX(STATIONS.length - 1)];
+    const steps = Math.round((to - from) / 1.5);
+    const n = typeof many === "number" ? many : many(steps);
+    const play = newPlay(def, {});
+    const at = Array.from({ length: n }, (_, i) => ({ name: `${i + 1} of ${n}`, x: from + Math.round((i * (to - from)) / (n - 1)), y: LINE_Y - 16, t: Math.round((i * steps) / (n - 1)) }));
+    return { play, at };
+  }
   const i0 = ORDER.indexOf(id);
   const p = newPlay(def, { pole: id === "encore" || i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: id === "encore" || def.rune > 10 });
   const route = (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`];

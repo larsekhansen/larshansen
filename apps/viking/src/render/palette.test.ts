@@ -5,14 +5,17 @@ import { TINT } from "@larshansen/pixelkit/paint";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
-import { BUILT, loadLevel } from "../levels/index";
+import { BUILT, ORDER, loadLevel } from "../levels/index";
 import type { Laid, LevelDef, View } from "../levels/types";
 import type { Edges } from "../alive/falling";
-import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb } from "./fields";
+import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb, levelPaint } from "./fields";
 import { airOf, hazeOf } from "./haze";
 import { LEANS } from "../alive/glamour";
 import { DAY_RIM, HIM_RIM as HIM_RIM_BY, RIM as HIM_RIM, RIM_ALPHA } from "./feel";
 import type { EnemyWalk, PaintWalk, PaletteJob } from "./palette.walk";
+import { fresh } from "../game/progress";
+import { kartDef } from "../levels/kart";
+import { kartArt } from "../levels/kartArt";
 import { paintWalk } from "./palette.walk";
 import { workerPool } from "./workers";
 import { BAND_SPEED } from "../alive/band";
@@ -490,10 +493,10 @@ describe("light and shade that fall are never a role's colour", () => {
     const groups: [readonly string[], number][] = [[BODY, 0.25], [TOP_AND_BODIES, 0.8], [[ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark], 0.8], [ROLES.COLOURS.now, 0.8], [ROLES.COLOURS.use, 0.8], [ROLES.COLOURS.calm, 0.8]];
     const near: string[] = [];
     const lit: string[] = [];
-    // Every place with a T-bane station, and the encore, which has none (order 126).
-    for (const st of [...BUILT, { id: "encore" }]) {
-      const def = await loadLevel(st.id);
-      const own = st.id === "encore" ? (await paintWalk(st.id)).painted : null;
+    // Every place with a T-bane station, the encore, which has none, and the line map at each hour it has (order 126).
+    for (const st of [...BUILT, { id: "encore" }, { id: "kart" }]) {
+      const def = st.id === "kart" ? kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt) : await loadLevel(st.id);
+      const own = st.id === "kart" ? levelPaint(def, "day") : st.id === "encore" ? (await paintWalk(st.id)).painted : null;
       const p = own ? { far: new Map(own.far), mid: new Map(own.mid), near: new Map(own.near), midground: new Map(own.midground), lane: new Map(own.lane), ground: new Map(own.ground) } : await paintedOf(st.id);
       const on = { air: [p.far, p.mid, p.near, p.midground], wall: [p.lane], ground: [p.ground] };
       for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
@@ -528,7 +531,7 @@ describe("light and shade that fall are never a role's colour", () => {
     }
     expect([...new Set(near)]).toEqual([]);
     // The places the order named, and no other.
-    expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "encore evening", "gamlebyen night", "holmenkollen day", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "nabolaget night", "nordmarka twilight", "ostensjovannet twilight", "radhuset day", "slottet day", "stortinget day", "vigelandsparken day"]);
+    expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "encore evening", "gamlebyen night", "holmenkollen day", "kart day", "kart evening", "kart night", "kart twilight", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "nabolaget night", "nordmarka twilight", "ostensjovannet twilight", "radhuset day", "slottet day", "stortinget day", "vigelandsparken day"]);
   }, 60_000);
 });
 

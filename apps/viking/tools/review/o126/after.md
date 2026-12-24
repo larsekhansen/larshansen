@@ -43,3 +43,10 @@ The beams keep their colours, their strength and their slow sweep, and have a he
 rim on the heads and shoulders of the first rows, its colour down in the water between. The footlights light each fold of the curtain from
 under; its top and its troughs go dark, but not over the neon and the bulbs. The low sun lies along one side of the towers and the park's
 trees. When he stands there plain, everything is one warm white and still.
+
+## 7. The line map
+
+It has the light of the hour it is in Oslo, all of it behind the viaduct and on the water between the piers. By day and evening the sun's
+road lies under the sun, and each place stands on its head in the fjord. After dusk the moon has a narrow, cold road, each open station a
+soft glow behind it, and every lit window is drawn out and broken in the water under it. The water darkens toward him in long steps. The
+red deck and the boards take no light, so what he walks on and reads is as it was.

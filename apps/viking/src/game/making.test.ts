@@ -7,7 +7,10 @@ import { plane } from "../alive/depth";
 import { DRESS, MADE, custom, drawProp, hash, stones } from "../alive/ground";
 import { dress, fallen } from "../alive/falling";
 import { passesAt, routeAt } from "../alive/speedcount";
-import { BUILT, loadLevel } from "../levels/index";
+import { BUILT, ORDER, loadLevel } from "../levels/index";
+import { kartDef } from "../levels/kart";
+import { kartArt } from "../levels/kartArt";
+import { fresh } from "./progress";
 import type { LevelDef } from "../levels/types";
 import { drawTiles, drawWater } from "../render/tiles";
 import { SKIES, framed, viewOf } from "../render/uprightframe";
@@ -167,6 +170,8 @@ const was = { document: g.document, view: { ...view }, rung: quality.rung };
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const id of [...BUILT.map((l) => l.id), "encore"]) defs.set(id, await loadLevel(id));
+  // The line map with both lines open, at the two hours that lay the most (order 126).
+  for (const sky of ["evening", "night"] as const) defs.set(`kart by ${sky}`, { ...kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt), sky });
 });
 afterAll(() => {
   if (was.document === undefined) delete g.document;
@@ -198,7 +203,7 @@ function along(id: string, def: LevelDef, w: number, h: number): { x: number; ma
     Object.assign(view, { w: f.v.w, h: f.v.h, k: f.v.k, dpr: 3, camX: Math.round(f.cam.x), camXf: f.cam.x, camY: Math.round(f.cam.y), camYf: f.cam.y });
     rects = written = 0;
     const v = viewOf(sky, p.t, { x: p.x + PLAYER.w / 2, y: p.y + PLAYER.h / 2 });
-    for (const q of passesAt(id, def, play, p, h > w, f.top)) {
+    for (const q of passesAt(def.id, def, play, p, h > w, f.top)) {
       // The lane's own tiles are drawn below, as the page draws them; the near band is small pieces.
       if (q.name === "the street" || q.name === "the band") continue;
       lights.length = 0;
