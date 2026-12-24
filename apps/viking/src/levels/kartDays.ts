@@ -5,7 +5,7 @@ import { FLAG, INK, LAND, METAL, PALETTE, PLANTS, ROOF, SNOW, WHITE } from "@lar
 import { type Day, dayOf } from "../alive/calendar";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { type Lit, byColumn, glow, lay, rgba, rnd, road, sheet, stepsOf, wave } from "../alive/falling";
-import { custom, drawProp, hash } from "../alive/ground";
+import { DRESS, custom, drawProp, hash } from "../alive/ground";
 import { SNOWY } from "../alive/heavens";
 import { FIRE } from "../alive/rockets";
 import { flagFlying } from "../alive/things";
@@ -105,7 +105,7 @@ export function farWinter(ground: number, snow: number) {
 }
 
 /** A winter's day over the fjord: snow in the air, high and thin, and the low sun coming through it. The other hours are the kit's. */
-SNOWY.map = { day: { top: "#7f97b9", band: ["#b4c3d8", 0.62], low: "#d6d7e5", sun: { x: 0.785, up: 46, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
+SNOWY.map = { day: { top: "#7f97b9", band: ["#b9c5d2", 0.62], low: "#d6d7e5", sun: { x: 0.785, up: 46, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
 
 /** Winter's water by day and what it is laid with, and the thin ice along the shores. */
 const COLD = "#1d3048";
@@ -336,7 +336,11 @@ export function boardsWinter(snow: number) {
 export function gleam(g: CanvasRenderingContext2D, snow: number, draw: (snow: number) => void) {
   if (!snow) return;
   target(g);
+  // As the snow itself is, without the hour's edges baked in: those lie on it already.
+  const was = DRESS.now;
+  DRESS.now = null;
   draw(snow * GLEAM);
+  DRESS.now = was;
 }
 const GLEAM = 0.3;
 /** The stations' warm light on the snow round them after dark: on what is snow, and nothing else. */
@@ -666,8 +670,8 @@ export function dressed(x: number, y: number, w: number, share: number) {
 }
 
 // --- Midsummer's eve -----------------------------------------------------------------------------------------------------------------------
-/** Where the fires burn on the far shore, in that layer's own pixels: three or four in a view held upright. */
-const FIRES = [-160, -60, 40, 124, 236, 336, 440];
+/** Where the fires burn on the far shore, in that layer's own pixels: two or three in a view held upright, five or six in one on its side, and where they can the gaps between the places. */
+const FIRES = [-166, -78, -23, 82, 160, 218, 326, 436];
 const FLAME = ["#ffe9c0", "#f4d68a", "#e95d2b"] as const;
 const FLAMES = 4;
 const FLAME_SMOKE = { day: "#8f97a8", dark: "#aab2cc" } as const;
