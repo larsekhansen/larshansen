@@ -13,24 +13,32 @@ import { box, dot, prop, sculpt, silhouette, tone, type Grid, type Stuff } from 
 
 /** Where a piece's pixels go: world coordinates in, the grid's out. */
 export interface Pen {
+  /** The world columns painted now (`Grid.from` and `to`): a wall's loop keeps to them. */
+  from: number;
+  to: number;
   at(x: number, y: number, c: string | null): void;
   run(x: number, y: number, w: number, h: number, c: string | null): void;
 }
 /** A pen on `g` whose top left is world (x0, y0). */
 export function pen(g: Grid, x0 = 0, y0 = 0): Pen {
   return {
+    from: g.from + x0,
+    to: g.to + x0,
     at: (x, y, c) => dot(g, Math.round(x) - x0, Math.round(y) - y0, c),
     run: (x, y, w, h, c) => box(g, Math.round(x) - x0, Math.round(y) - y0, w, h, c)
   };
 }
 const T = tone;
+/** The first and the last column of a wall at x, `w` wide, that is painted now: its pixels are each worked out, and the rest are not wanted yet. */
+const first = (p: Pen, x: number) => Math.max(0, Math.floor(p.from - x));
+const last = (p: Pen, x: number, w: number) => Math.min(w, Math.ceil(p.to - x) + 1);
 
 // --- Walls -----------------------------------------------------------------------------------------------------------------
 
 /** Plaster over a rectangle: its face with a little render in it, lit down its left edge and shaded at its right (`edges`). */
 export function plaster(p: Pen, s: Stuff, x: number, y: number, w: number, h: number, seed = 0, edges = true) {
   for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++)
+    for (let i = first(p, x); i < last(p, x, w); i++)
       p.at(x + i, y + j, edges && i === 0 ? T(s, 3) : edges && i === w - 1 ? T(s, 1) : hash((x + i) >> 1, y + j, seed, 61) < 0.025 ? T(s, 1) : T(s, 2));
 }
 
@@ -43,7 +51,7 @@ export function brickwork(p: Pen, s: Stuff, x: number, y: number, w: number, h: 
   for (let j = 0; j < h; j++) {
     const k = Math.floor((y + j) / course);
     const bed = (y + j) % course === course - 1;
-    for (let i = 0; i < w; i++) {
+    for (let i = first(p, x); i < last(p, x, w); i++) {
       const wx = x + i;
       const bx = wx + (k % 2) * (brick >> 1);
       const head = bx % brick === 0;
@@ -69,7 +77,7 @@ export function ashlar(p: Pen, s: Stuff, x: number, y: number, w: number, h: num
   for (let j = 0; j < h; j++) {
     const k = Math.floor(j / course);
     const r = j % course;
-    for (let i = 0; i < w; i++) {
+    for (let i = first(p, x); i < last(p, x, w); i++) {
       const bx = i + (k % 2 ? block >> 1 : 0);
       const n = Math.floor(bx / block);
       const q = bx % block;
@@ -93,7 +101,7 @@ export function ashlar(p: Pen, s: Stuff, x: number, y: number, w: number, h: num
 export function concrete(p: Pen, s: Stuff, x: number, y: number, w: number, h: number, seed = 0, lift = 12, edges = true) {
   const streak = new Array<number>(w).fill(0).map((_, i) => (hash(x + i, 0, seed, 65) < 0.16 ? 4 + Math.floor(hash(x + i, 1, seed, 65) * (h * 0.6)) : hash(x + i, 2, seed, 65) < 0.3 ? 2 + Math.floor(hash(x + i, 3, seed, 65) * 8) : 0));
   for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
+    for (let i = first(p, x); i < last(p, x, w); i++) {
       let c = T(s, 2);
       if (j % lift === lift - 1) c = T(s, 1);
       else if (j % lift === 0 && j > 0) c = mix(T(s, 2), T(s, 3), 0.5);

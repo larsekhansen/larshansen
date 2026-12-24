@@ -7,7 +7,7 @@ import type { Launcher } from "@larshansen/pixelkit/launcher";
 import { R, ctx, gable, layerX, light, mix, view, wdisc, type LightKind } from "@larshansen/pixelkit/paint";
 import { BRICK, ENEMY, FACADE, ROLES, GLASS, GROUND, INK, LAMP, LAND, MASONRY, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import { STOVE_SMOKE, smoke } from "@larshansen/pixelkit/props";
-import { CAST, lamp, panelDoor, plankWall, post, railing, tramSide } from "../alive/props";
+import { CAST, box as pbox, lamp, made, panelDoor, plankWall, post, railing, tramSide } from "../alive/props";
 /** A chimney's smoke on a winter night: pale, thin. */
 const NIGHT_SMOKE = { ...STOVE_SMOKE, rgb: "225, 230, 240", alpha: 0.4 };
 import { ICE } from "@larshansen/pixelkit/surface";
@@ -28,7 +28,7 @@ import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import { EDGE, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
+import { EDGE, drawProp, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock } from "../alive/blow";
@@ -702,7 +702,9 @@ const IRON = METAL.castIron;
 const FIGURE = mix(INK, BRICK.kruttverketWindow, 0.4);
 
 /** Brick in courses three pixels high, the joints offset course by course, a brick here and there a shade off. */
-function brick(x: number, y: number, w: number, h: number) {
+/** (Order 125, #433: a piece, kept; the wall was 2,000 rectangles a frame. Its last course may hang two rows under it.) */
+const brick = (x: number, y: number, w: number, h: number) => drawProp(made(`nb brick ${x} ${y}`, w, h + 2, (g) => bricks((px, py, pw, ph, c) => pbox(g, px - x, py - y, pw, ph, c), x, y, w, h)), x, y, w);
+function bricks(R: Put, x: number, y: number, w: number, h: number) {
   R(x, y, w, h, BRICK.kruttverket);
   for (let yy = y, k = 0; yy < y + h; yy += 3, k++) {
     R(x, yy + 2, w, 1, BRICK_JOINT);
@@ -717,12 +719,12 @@ function brick(x: number, y: number, w: number, h: number) {
 /** How far row dy of a segmental arch `a` rows high is drawn in from each side of a window w wide. */
 const archIn = (w: number, a: number, dy: number) => (dy >= a ? 0 : Math.round(w / 2 - (w / 2) * Math.sqrt(1 - ((a - dy) / (a + 1)) ** 2)));
 /** An arched shape, filled. */
-function arched(x: number, y: number, w: number, h: number, a: number, color: string) {
+function arched(x: number, y: number, w: number, h: number, a: number, color: string, put: Put = R) {
   for (let dy = 0; dy < Math.min(a, h); dy++) {
     const i = archIn(w, a, dy);
-    R(x + i, y + dy, w - 2 * i, 1, color);
+    put(x + i, y + dy, w - 2 * i, 1, color);
   }
-  if (h > a) R(x, y + a, w, h - a, color);
+  if (h > a) put(x, y + a, w, h - a, color);
 }
 
 /** True where the drift's snow lies in front of world (x, y): a window's light must not shine through it. */
@@ -738,14 +740,26 @@ function underDrift(x: number, y: number) {
  * against the light), and not where the drift is in front of them.
  */
 function archWindow(x: number, y: number, w: number, h: number, a: number, bar: (dx: number, dy: number) => boolean, kind: LightKind, glow: number, inside: [number, number, number, number][] = []) {
-  arched(x - 2, y - 3, w + 4, a + 5, a + 1, ARCH_BRICK);
+  // Order 125 (#433): a piece, and where its panes are open to the light looked up once.
+  const key = `nb window ${x} ${y}`;
+  let open = panes.get(key);
+  if (!open) windowOn(() => undefined, x, y, w, h, a, bar, inside, (open = []));
+  panes.set(key, open);
+  const piece = made(key, w + 4, h + 5, (g) => windowOn((px, py, pw, ph, c) => pbox(g, px - x + 2, py - y + 3, pw, ph, c), x, y, w, h, a, bar, inside, []));
+  drawProp(piece, x - 2, y - 3, w + 4);
+  for (const [px, py, pw] of open) for (let k = 0; k < glow; k++) light(px, py, pw, 1, kind);
+}
+type Put = (x: number, y: number, w: number, h: number, color: string) => void;
+const panes = new Map<string, [number, number, number][]>();
+function windowOn(R: Put, x: number, y: number, w: number, h: number, a: number, bar: (dx: number, dy: number) => boolean, inside: [number, number, number, number][], lit: [number, number, number][]) {
+  arched(x - 2, y - 3, w + 4, a + 5, a + 1, ARCH_BRICK, R);
   for (let dx = 1; dx < w + 3; dx += 3) {
     let r = 0;
     while (r < a + 1 && (dx < archIn(w + 4, a + 1, r) || dx >= w + 4 - archIn(w + 4, a + 1, r))) r++;
     R(x - 2 + dx, y - 3 + r, 1, 2, BRICK_JOINT);
   }
-  arched(x, y, w, h, a, IRON);
-  arched(x + 1, y + 1, w - 2, h - 2, a, GLASS.farWindow);
+  arched(x, y, w, h, a, IRON, R);
+  arched(x + 1, y + 1, w - 2, h - 2, a, GLASS.farWindow, R);
   const solid = (dx: number, dy: number) => bar(dx, dy) || underDrift(x + dx, y + dy) || inside.some(([fx, fy, fw, fh]) => dx >= fx && dx < fx + fw && dy >= fy && dy < fy + fh);
   for (let dy = 1; dy < h - 1; dy++) {
     const i = Math.max(1, archIn(w - 2, a, dy - 1) + 1);
@@ -755,7 +769,7 @@ function archWindow(x: number, y: number, w: number, h: number, a: number, bar: 
       if (dx < w - i && bar(dx, dy)) R(x + dx, y + dy, 1, 1, IRON);
       if (open && from < 0) from = dx;
       else if (!open && from >= 0) {
-        for (let k = 0; k < glow; k++) light(x + from, y + dy, dx - from, 1, kind);
+        lit.push([x + from, y + dy, dx - from]);
         from = -1;
       }
     }

@@ -5,7 +5,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { TILE } from "@larshansen/pixelkit/config";
 import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import type { SkyLook, View } from "../levels/types";
-import { custom, drawProp, type Piece } from "./ground";
+import { custom, drawProp, known, type Piece } from "./ground";
 import { hashed } from "./seeds";
 import { skyDressed } from "./falling";
 import { sped } from "./speeds";
@@ -215,6 +215,9 @@ function farColour(phase: Phase) {
  * base toward the sky's own colour under it. Its shape by `k`.
  */
 export function cumulus(tone: Tone, w: number, k: number): Piece {
+  const key = `sky cumulus ${tone.id} ${w} ${k}`;
+  const had = known(key);
+  if (had) return had;
   const h = Math.round(w * 0.42);
   const [light, body, seam, shade, foot] = tone.cumulus;
   const r = seeded(hashed(211, k, w));
@@ -240,7 +243,7 @@ export function cumulus(tone: Tone, w: number, k: number): Piece {
     if (best < 0 && x >= left && x <= right && y >= h - lobes[0].r) return n;
     return best;
   };
-  return custom(`sky cumulus ${tone.id} ${w} ${k}`, w, h, (x, y) => {
+  return custom(key, w, h, (x, y) => {
     const me = lobe(x, y);
     if (me < 0) return null;
     // The flat base, ragged by a pixel, and the rows over it in shade.
@@ -290,6 +293,9 @@ function coverColour(phase: Phase, k: number) {
 
 /** The stars over the upper sky, thinning toward the horizon: a sheet as wide as any view, kept, its top at the canvas's top; `seed` its own. */
 function starSheet(n: number, phase: Phase, h: number, seed = 97): Piece {
+  const key = `sky stars ${n} ${phase} ${h}${seed === 97 ? "" : ` ${seed}`}`;
+  const had = known(key);
+  if (had) return had;
   const w = 300;
   const r = seeded(seed);
   const at = new Map<number, string>();
@@ -301,11 +307,14 @@ function starSheet(n: number, phase: Phase, h: number, seed = 97): Piece {
     const y = Math.floor(Math.pow(r(), 1.8) * (h - 2));
     at.set(y * w + x, r() < 0.25 ? bright : dim);
   }
-  return custom(`sky stars ${n} ${phase} ${h}${seed === 97 ? "" : ` ${seed}`}`, w, h, (x, y) => at.get(y * w + x) ?? null);
+  return custom(key, w, h, (x, y) => at.get(y * w + x) ?? null, { dots: at });
 }
 
 /** Rain falling far off: thin slanting strokes under a cloud, a view's width of them, kept. */
 export function rainPiece(colour: string): Piece {
+  const key = `look rain ${colour}`;
+  const had = known(key);
+  if (had) return had;
   const w = 120;
   const h = 48;
   const r = seeded(83);
@@ -316,7 +325,7 @@ export function rainPiece(colour: string): Piece {
     const n = 4 + Math.floor(r() * 5);
     for (let k = 0; k < n; k++) at.add((y0 + k) * w + ((x0 - (k >> 1) + w) % w));
   }
-  return custom(`look rain ${colour}`, w, h, (x, y) => (at.has(y * w + x) ? colour : null));
+  return custom(key, w, h, (x, y) => (at.has(y * w + x) ? colour : null));
 }
 
 /** The moon's light after dark, and the twilight's last light low in the north (order 82, #243): what thin clouds are lit by. */
@@ -380,20 +389,27 @@ function crestOf(k: number, h: number): (x: number) => number {
 
 function ridge(tone: Tone, air: string, k: number, h: number, windows = 0): Piece {
   const body = ridgeColour(tone.phase, air);
+  const lamps = windows && (tone.phase === "night" || tone.phase === "twilight");
+  const key = `sky ridge ${tone.id} ${air} ${k} ${h}${lamps ? ` w${windows}` : ""} f`;
+  const had = known(key);
+  if (had) return had;
   // After dark, a town's windows along it (order 82, #243): a pixel each, warm and dim, a few rows under its crest.
   const lit = new Set<number>();
-  if (windows && (tone.phase === "night" || tone.phase === "twilight")) {
+  if (lamps) {
     const r = seeded(hashed(733, k));
     for (let i = 0; i < windows; i++) lit.add(Math.floor(r() * RIDGE_W) * 64 + 3 + Math.floor(r() * 9));
   }
   // Its crest lit by the sky: by day toward white, at evening toward the clouds' violet light (toward the low sun's orange it came within
   // 9 of the coins' copper), after dark toward the horizon's glow; under a place's own sky toward its clouds' light.
   const rim = mix(body, tone.rim, 0.25);
-  const crest = crestOf(k, h);
+  // Each column's crest worked out once, one to its left too: every pixel asks (order 125).
+  const at = crestOf(k, h);
+  const crests = Int16Array.from({ length: RIDGE_W + 1 }, (_, x) => at(x - 1));
+  const crest = (x: number) => crests[x + 1];
   // At evening toward the clouds' violet light, not the low sun's orange (between the ridge's dark and the orange lie a coin's browns).
   const into = tone.phase === "evening" ? mix(air, "#c9a0a8", 0.6) : air;
   const fade = Array.from({ length: 14 }, (_, i) => mix(body, into, Math.min(0.7, (i + 1) * 0.05)));
-  return custom(`sky ridge ${tone.id} ${air} ${k} ${h}${lit.size ? ` w${windows}` : ""} f`, RIDGE_W, h + RIDGE_FOOT, (x, y) => {
+  return custom(key, RIDGE_W, h + RIDGE_FOOT, (x, y) => {
     const c = crest(x);
     if (y < c) return null;
     if (lit.size && lit.has(x * 64 + y - c)) return WINDOW;
@@ -402,7 +418,8 @@ function ridge(tone: Tone, air: string, k: number, h: number, windows = 0): Piec
     // stands low under it (Holmenkollen) its body is not a flat stripe.
     const d = Math.floor((y - c) / 3) * 3;
     return d < 9 ? body : fade[Math.min(fade.length - 1, (d - 9) / 3)];
-  });
+    // (With windows a column's lamps come again 64 rows down: `lit` by `x * 64`.)
+  }, lit.size ? {} : { solid: [h + 9 + 3 * fade.length, fade[fade.length - 1]] });
 }
 /** The ridge's tone: the sky low down drawn a little toward the game's dark, so it reads as land far off in the air. */
 function ridgeColour(phase: Phase, air: string) {
@@ -431,6 +448,9 @@ function cloudlet(tone: Tone, k: number): Piece {
  * After the low sun has set under it (evening) its lower fibres are lit from under in the horizon's warmth.
  */
 function cirrus(tone: Tone, k: number): Piece {
+  const key = `sky cirrus ${tone.id} ${k}`;
+  const had = known(key);
+  if (had) return had;
   const w = 150 + ((k * 37) % 70);
   const h = 12;
   const r = seeded(hashed(613, k, w));
@@ -458,7 +478,7 @@ function cirrus(tone: Tone, k: number): Piece {
       at.set(y * w + x, c);
     }
   }
-  return custom(`sky cirrus ${tone.id} ${k}`, w, h, (x, y) => at.get(y * w + x) ?? null);
+  return custom(key, w, h, (x, y) => at.get(y * w + x) ?? null, { dots: at });
 }
 
 /**
@@ -530,6 +550,9 @@ function lowCloud(tone: Tone, glow: string | undefined, k: number): Piece {
  * each where the cover's layers part: a strip as wide as `RIDGE_W` whose ends meet, so it runs on without a seam of its own.
  */
 function bellies(tone: Tone, k: number): Piece {
+  const key = `sky bellies ${tone.id} ${k}`;
+  const had = known(key);
+  if (had) return had;
   const w = RIDGE_W;
   const h = 12;
   const grey = tone.cover[0];
@@ -551,7 +574,7 @@ function bellies(tone: Tone, k: number): Piece {
     }
     return best;
   };
-  return custom(`sky bellies ${tone.id} ${k}`, w, h, (x, y) => {
+  return custom(key, w, h, (x, y) => {
     const d = depth(x);
     if (d < 0 || y > d + 1) return null;
     // The seam: the top row of each belly, lit; its last two rows the deep shade; between, the cover's own grey.
@@ -817,6 +840,9 @@ export function curtains(v: View, horizonY: number) {
  * sheet fainter and thicker, the nearer brighter and sparser.
  */
 function flakeSheet(depth: number): Piece {
+  const key = `snow behind ${depth}`;
+  const had = known(key);
+  if (had) return had;
   const w = 300;
   const h = 640;
   const r = seeded(401 + depth * 17);
@@ -824,7 +850,7 @@ function flakeSheet(depth: number): Piece {
   // Opaque: the street's tint after dusk darkens them as it darkens what is far (with an alpha too, they were lost in the night).
   const colour = depth ? "#f4f7fb" : "#d9e0ea";
   for (let i = 0; i < (depth ? 120 : 190); i++) at.set(Math.floor(r() * h) * w + Math.floor(r() * w), colour);
-  return custom(`snow behind ${depth}`, w, h, (x, y) => at.get(y * w + x) ?? null);
+  return custom(key, w, h, (x, y) => at.get(y * w + x) ?? null, { dots: at });
 }
 
 /**

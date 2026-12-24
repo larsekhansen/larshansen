@@ -39,10 +39,16 @@ export const rgba = (hex: string, a: number) => {
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 };
 
+/** The last numbers `rnd` was asked for, each at a place of its own: along a row a sheet asks the same two again and again (order 125). */
+const [askedA, askedB, gave] = [0, 1, 2].map(() => new Float64Array(1024).fill(NaN));
 /** A number from 0 to 1 for whole numbers, the same every visit. */
 export const rnd = (a: number, b = 0) => {
+  const at = (a * 31 + b * 197) & 1023;
+  if (askedA[at] === a && askedB[at] === b) return gave[at];
   const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return n - Math.floor(n);
+  askedA[at] = a;
+  askedB[at] = b;
+  return (gave[at] = n - Math.floor(n));
 };
 /** Slow, smooth noise along a line (0 to 1). */
 export const wave = (x: number, seed = 0) => {
@@ -73,21 +79,52 @@ export function sheet(key: string, w: number, h: number, steps: readonly string[
   const c = kept.get(key);
   if (c) return c;
   const made = canvas(w, h);
-  const g = made.getContext("2d")!;
-  // A row at a time in runs of one step: a rectangle each.
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; ) {
-      const s = at(x, y) | 0;
-      let n = 1;
-      while (x + n < w && (at(x + n, y) | 0) === s) n++;
-      if (s > 0) {
-        g.fillStyle = steps[Math.min(s, steps.length) - 1];
-        g.fillRect(x, y, n, 1);
-      }
-      x += n;
-    }
+  if (w > STRIP * 2) unpainted.set(made, { steps, at, got: new Uint8Array(Math.ceil(w / STRIP)) });
+  else painting(made, 0, w, steps, at);
   kept.set(key, made);
   return made;
+}
+/** A wide sheet is painted a strip of its columns at a time, when they are first copied (order 125): who copies one says which first (`need`). */
+const STRIP = 32;
+const unpainted = new WeakMap<HTMLCanvasElement, { steps: readonly string[]; at: (x: number, y: number) => number; got: Uint8Array }>();
+/** Sees that a sheet's columns from `a` up to `b` are painted. */
+function need(c: HTMLCanvasElement, a: number, b: number) {
+  const u = unpainted.get(c);
+  if (!u) return;
+  const last = Math.min(u.got.length, Math.ceil(b / STRIP));
+  for (let i = Math.max(0, Math.floor(a / STRIP)); i < last; i++) {
+    if (u.got[i]) continue;
+    let end = i + 1;
+    while (end < last && !u.got[end]) end++;
+    painting(c, i * STRIP, Math.min(c.width, end * STRIP), u.steps, u.at);
+    u.got.fill(1, i, end);
+    i = end - 1;
+  }
+  if (u.got.every(Boolean)) unpainted.delete(c);
+}
+/** Columns `a` up to `b` of a sheet, painted. */
+function painting(c: HTMLCanvasElement, a: number, b: number, steps: readonly string[], at: (x: number, y: number) => number) {
+  const g = c.getContext("2d")!;
+  // Each pixel asked once; its runs of one step, joined down the rows where the next row's is the same, a rectangle each. None lies over
+  // another, so a step's can be painted together: a colour set once.
+  const rects: number[][] = steps.map(() => []);
+  const above = new Int32Array(b).fill(-1);
+  for (let y = 0; y < c.height; y++)
+    for (let x = a, s = at(a, y) | 0; x < b; ) {
+      const from = x;
+      const was = s;
+      while (++x < b && (s = at(x, y) | 0) === was);
+      const i = above[from];
+      above.fill(-1, from, x);
+      if (was <= 0) continue;
+      const q = rects[Math.min(was, steps.length) - 1];
+      if (i >= 0 && q[i] === from && q[i + 2] === x - from && q[i + 1] + q[i + 3] === y) q[i + 3]++, (above[from] = i);
+      else (above[from] = q.length), q.push(from, y, x - from, 1);
+    }
+  rects.forEach((q, i) => {
+    g.fillStyle = steps[i];
+    for (let k = 0; k < q.length; k += 4) g.fillRect(q[k], q[k + 1], q[k + 2], q[k + 3]);
+  });
 }
 
 /** `n` steps of one colour up to `most`: even to the eye. */
@@ -214,7 +251,7 @@ function fill(g: G, colour: string, x: number, y0: number, w: number, y1: number
   const c = flat(colour);
   for (let y = Math.max(0, y0); y < Math.min(view.h, y1); y += 256) {
     const h = Math.min(256, y1 - y);
-    if (w > 0 && h > 0) g.drawImage(c, 0, 0, w, h, x, y, w, h);
+    if (w > 0 && h > 0) need(c, 0, w), g.drawImage(c, 0, 0, w, h, x, y, w, h);
   }
 }
 
@@ -232,6 +269,7 @@ export function lay(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, ato
   x = Math.round(x);
   y = Math.round(y);
   if (a <= 0 || x >= view.w || y >= view.h || x + w <= 0 || y + h <= 0) return;
+  need(c, -x, Math.min(w, view.w - x));
   g.globalAlpha = a;
   if (atop) g.globalCompositeOperation = "source-atop";
   g.drawImage(c, 0, 0, w, h, x, y, w, h);
@@ -251,7 +289,7 @@ export function across(g: G, c: HTMLCanvasElement, x: number, y: number, a = 1, 
   for (; at < x1; at += w) {
     const a0 = Math.max(at, x0);
     const a1 = Math.min(at + w, x1);
-    if (a1 > a0) g.drawImage(c, a0 - at, 0, a1 - a0, c.height, a0, y, a1 - a0, c.height);
+    if (a1 > a0) need(c, a0 - at, a1 - at), g.drawImage(c, a0 - at, 0, a1 - a0, c.height, a0, y, a1 - a0, c.height);
   }
   g.globalCompositeOperation = "source-over";
   g.globalAlpha = 1;
@@ -326,6 +364,7 @@ export function within(g: G, c: HTMLCanvasElement, x: number, y: number, boxes: 
     for (let a = Math.max(0, b[0]); a < x1; ) {
       const u = (((a - x) % w) + w) % w;
       const n = Math.min(w - u, x1 - a);
+      need(c, u, u + n);
       g.drawImage(c, u, y0 - y, n, h, a, y0, n, h);
       a += n;
     }
@@ -333,6 +372,9 @@ export function within(g: G, c: HTMLCanvasElement, x: number, y: number, boxes: 
   g.globalCompositeOperation = "source-over";
 }
 export function shafts(s: Shafts): HTMLCanvasElement {
+  const key = `shafts ${s.key} ${s.h}`;
+  const had = kept.get(key);
+  if (had) return had;
   const beams = beamsOf(s);
   // Each fibre's strength and length, by where it meets the ground.
   const fib = Array.from({ length: s.span }, (_, u) => {
@@ -344,7 +386,7 @@ export function shafts(s: Shafts): HTMLCanvasElement {
     });
   });
   const n = 6;
-  return sheet(`shafts ${s.key} ${s.h}`, s.span, s.h, stepsOf(s.colour, n, s.most, s.most / n), (x, y) => {
+  return sheet(key, s.span, s.h, stepsOf(s.colour, n, s.most, s.most / n), (x, y) => {
     const u = Math.floor(x - s.lean * (s.h - 1 - y));
     const at = y / s.h;
     let k = 0;
@@ -408,6 +450,7 @@ export function cast(l: Lit, g: G, c: Cast) {
     else {
       // Broken by what falls in it and by the stones' own unevenness.
       const cut = ripples192(c.deep);
+      need(cut, 0, 192);
       k.globalCompositeOperation = "destination-out";
       for (let x = -Math.round((((l.t * 0.04 + view.camX) % 192) + 192) % 192); x < x1; x += 192) if (x + 192 > x0) k.drawImage(cut, 0, 0, 192, deep, x, y, 192, deep);
     }
@@ -432,11 +475,20 @@ export function foot(g: G, key: string, ground: readonly Top[], colour: string, 
   // What stands up from the place's own ground (a wall, a plinth) goes down in shade to it, and the ground under it as the ground beside it.
   if (floor) ground = ground.flatMap((s) => (s.y < floor && s.y + s.deep > floor ? [{ ...s, deep: floor - s.y }, { ...s, y: floor, deep: s.deep - floor + s.y }] : [s]));
   const last = Math.max(280, steps[steps.length - 1][0] + 6);
-  const c = sheet(`foot ${key}`, span, last, steps.map(([, a]) => rgba(colour, a)), (x, y) => {
-    let k = 0;
-    for (const [d] of steps) if (y >= d + Math.round((wave(x / 9, d) - 0.5) * 5 + (rnd(x >> 1, d) - 0.5) * 2)) k++;
-    return k;
-  });
+  const c = sheet(`foot ${key}`, span, last, steps.map(([, a]) => rgba(colour, a)), (() => {
+    // Where each step begins in a column, worked out once a column.
+    const from = new Float64Array(span * steps.length).fill(NaN);
+    return (x: number, y: number) => {
+      let k = 0;
+      for (let i = 0; i < steps.length; i++) {
+        const [d] = steps[i];
+        const at = i * span + x;
+        if (from[at] !== from[at]) from[at] = d + Math.round((wave(x / 9, d) - 0.5) * 5 + (rnd(x >> 1, d) - 0.5) * 2);
+        if (y >= from[at]) k++;
+      }
+      return k;
+    };
+  })());
   for (const s of ground) {
     const y = s.y - view.camY;
     const x0 = Math.max(0, s.x0 - view.camX);
@@ -447,7 +499,7 @@ export function foot(g: G, key: string, ground: readonly Top[], colour: string, 
       const u = (((x + view.camX) % span) + span) % span;
       const w = Math.min(span - u, x1 - x);
       const m = Math.min(last, deep);
-      if (y + m > 0) g.drawImage(c, u, 0, w, m, x, y, w, m);
+      if (y + m > 0) need(c, u, u + w), g.drawImage(c, u, 0, w, m, x, y, w, m);
       x += w;
     }
     if (deep > last) fill(g, rgba(colour, steps[steps.length - 1][1]), x0, y + last, x1 - x0, y + deep);
@@ -470,7 +522,7 @@ export function along(g: G, c: HTMLCanvasElement, surface: (x: number) => number
       const y = y0 - view.camY;
       const u = ((x % c.width) + c.width) % c.width;
       const w = Math.min(n, c.width - u);
-      if (y < view.h) g.drawImage(c, u, 0, w, c.height, x - view.camX, y, w, c.height);
+      if (y < view.h) need(c, u, u + w), g.drawImage(c, u, 0, w, c.height, x - view.camX, y, w, c.height);
       if (rest && y + c.height < view.h) fill(g, rest, x - view.camX, y + c.height, w, view.h);
     }
     x += n;
@@ -485,17 +537,26 @@ export function along(g: G, c: HTMLCanvasElement, surface: (x: number) => number
 export function treeShade(key: string, w: number, h: number, steps: readonly string[], lean: number, n: number, seed: number, reach: readonly [number, number] = [26, 62]): HTMLCanvasElement {
   const m = steps.length - 2;
   const trees = Array.from({ length: n }, (_, i) => ({ c: ((i + 0.15 + 0.7 * rnd(i, seed)) * w) / n, w: 6 + 9 * rnd(i, seed + 1), l: reach[0] + (reach[1] - reach[0]) * rnd(i, seed + 2) ** 1.3 }));
+  // Each tree marks its own shade once, row by row round its middle, where every pixel asked every tree (order 125).
+  let shaded: Uint8Array | null = null;
+  const marked = () => {
+    const m = new Uint8Array(w * h);
+    for (const t of trees)
+      for (let y = 0; y < h && y / t.l < 1; y++) {
+        // Boughs: the outline steps in and out every few rows.
+        const l = y / t.l;
+        const tier = 5 + (t.w > 10 ? 2 : 0);
+        const wide = Math.max(0.6, t.w * (1 - l) + ((tier - (y % tier)) / tier) * 2.6 * (1 - l * 0.6) - 1);
+        const c = t.c + lean * y;
+        for (let i = Math.floor(c - wide - 1); i <= c + wide + 1; i++) {
+          const x = ((i % w) + w) % w;
+          if (Math.abs((((x - lean * y - t.c) % w) + w * 1.5) % w - w / 2) < wide) m[y * w + x] = 1;
+        }
+      }
+    return m;
+  };
   return sheet(`trees ${key}`, w, h, steps, (x, y) => {
-    let in_ = false;
-    for (const t of trees) {
-      const l = y / t.l;
-      if (l >= 1) continue;
-      const d = Math.abs((((x - lean * y - t.c) % w) + w * 1.5) % w - w / 2);
-      // Boughs: the outline steps in and out every few rows.
-      const tier = 5 + (t.w > 10 ? 2 : 0);
-      const wide = t.w * (1 - l) + ((tier - (y % tier)) / tier) * 2.6 * (1 - l * 0.6) - 1;
-      if (d < Math.max(0.6, wide)) in_ = true;
-    }
+    const in_ = (shaded ??= marked())[y * w + x];
     const e = y + (wave(x / 23, seed + 5) - 0.5) * 14 + (wave(x / 6, seed + 6) - 0.5) * 3;
     const deep = Math.max(0, Math.min(m - 1, Math.floor((e - 16) / ((h - 24) / m)) + 1));
     if (in_) return 2 + Math.min(m, Math.max(2, deep + 1));
@@ -515,7 +576,7 @@ export function cover(g: G, c: HTMLCanvasElement, ground: readonly Top[], rest?:
     for (let x = x0; x < x1; ) {
       const u = (((x + view.camX) % c.width) + c.width) % c.width;
       const w = Math.min(c.width - u, x1 - x);
-      if (y + h > 0) g.drawImage(c, u, 0, w, h, x, y, w, h);
+      if (y + h > 0) need(c, u, u + w), g.drawImage(c, u, 0, w, h, x, y, w, h);
       x += w;
     }
     const end = s.y + s.deep >= view.camY + view.h || s.deep >= RIM_ROWS * TILE ? view.h : y + s.deep;
@@ -609,7 +670,7 @@ export function rake(g: G, l: Lit, walls: readonly Top[], key: string, lit: stri
     const h = Math.min(high, open);
     const x = Math.round((side < 0 ? s.x0 : s.x1 - w) - view.camX);
     const y = Math.round(s.y - view.camY);
-    if (x < view.w && x + w > 0 && y < view.h && y + h > 0) g.drawImage(c, side < 0 ? 0 : wide - w, 0, w, h, x, y, w, h);
+    if (x < view.w && x + w > 0 && y < view.h && y + h > 0) need(c, 0, wide), g.drawImage(c, side < 0 ? 0 : wide - w, 0, w, h, x, y, w, h);
   }
 }
 
@@ -711,16 +772,25 @@ export function road(g: G, t: number, x: number, y0: number, y1: number, wide: r
  */
 export function dapple(key: string, w: number, h: number, steps: readonly string[], seed: number, n: number): HTMLCanvasElement {
   const spots = Array.from({ length: n }, (_, i) => ({ x: ((i + rnd(i, seed)) * w) / n, y: rnd(i, seed + 1) * h, a: 2.5 + 6 * rnd(i, seed + 2) ** 2, s: 0.55 + 0.45 * rnd(i, seed + 3) }));
-  return sheet(`dapple ${key} ${seed}`, w, h, steps, (x, y) => {
-    let k = 0;
+  // Each oval lights its own pixels, the strongest on each; not each pixel asking every oval.
+  let lit: Float64Array | null = null;
+  const laid = () => {
+    const k = new Float64Array(w * h);
     for (const s of spots) {
-      const dx = Math.abs(((x - s.x + w * 1.5) % w) - w / 2) / s.a;
-      const dy = Math.abs(y + 0.5 - s.y) / Math.max(1, s.a * 0.32);
-      const d = dx * dx + dy * dy;
-      if (d < 1) k = Math.max(k, s.s * (d < 0.5 ? 1 : 0.6));
+      const tall = Math.max(1, s.a * 0.32);
+      for (let y = Math.max(0, Math.floor(s.y - tall - 1)); y < Math.min(h, s.y + tall + 1); y++) {
+        const dy = Math.abs(y + 0.5 - s.y) / tall;
+        for (let i = Math.floor(s.x - s.a - 1); i <= s.x + s.a + 1; i++) {
+          const x = ((i % w) + w) % w;
+          const dx = Math.abs(((x - s.x + w * 1.5) % w) - w / 2) / s.a;
+          const d = dx * dx + dy * dy;
+          if (d < 1) k[y * w + x] = Math.max(k[y * w + x], s.s * (d < 0.5 ? 1 : 0.6));
+        }
+      }
     }
-    return Math.ceil(k * steps.length - 0.15);
-  });
+    return k;
+  };
+  return sheet(`dapple ${key} ${seed}`, w, h, steps, (x, y) => Math.ceil((lit ??= laid())[y * w + x] * steps.length - 0.15));
 }
 
 /** The net of light water throws on what stands by it: thin bright lines that meet and part (`k` of `NETS` frames, slowly one into the next). */
@@ -729,6 +799,8 @@ export function net(key: string, w: number, h: number, steps: readonly string[],
   const nx = Math.round(w / cell);
   const ny = Math.max(1, Math.round(h / (cell * 0.6)));
   const turn = (k / NETS) * Math.PI * 2;
+  // How far each point of the grid stands from its middle now, once a point (every pixel asks nine).
+  const off = new Float64Array(nx * ny * 2).fill(NaN);
   return sheet(`net ${key} ${k}`, w, h, steps, (x, y) => {
     // The distance to the two nearest of a jittered grid of points: bright where they are as near.
     let a = 9;
@@ -741,9 +813,14 @@ export function net(key: string, w: number, h: number, steps: readonly string[],
         const cy = Math.floor(gy) + j;
         const wx = ((cx % nx) + nx) % nx;
         const wy = ((cy % ny) + ny) % ny;
-        const p = rnd(wx * 13 + wy, 3) * Math.PI * 2;
-        const dx = cx + 0.5 + 0.38 * Math.cos(turn + p) - gx;
-        const dy = cy + 0.5 + 0.38 * Math.sin(turn + p * 1.7) - gy;
+        const o = (wy * nx + wx) * 2;
+        if (off[o] !== off[o]) {
+          const p = rnd(wx * 13 + wy, 3) * Math.PI * 2;
+          off[o] = 0.38 * Math.cos(turn + p);
+          off[o + 1] = 0.38 * Math.sin(turn + p * 1.7);
+        }
+        const dx = cx + 0.5 + off[o] - gx;
+        const dy = cy + 0.5 + off[o + 1] - gy;
         const d = Math.sqrt(dx * dx + dy * dy);
         if (d < a) (b = a), (a = d);
         else if (d < b) b = d;
@@ -791,6 +868,7 @@ export function mirror(g: G, y: number, h: number, long: number, a: number, t: n
   k.setTransform(1, 0, 0, 1, 0, 0);
   const n = Math.ceil(h * long);
   const cut = ripples192(n);
+  need(cut, 0, 192);
   k.globalCompositeOperation = "destination-out";
   for (let x = -Math.round((t * 0.05) % 192); x < view.w; x += 192) k.drawImage(cut, x, 0);
   lay(g, k.canvas, 0, y, a, atop, view.w, rows);
@@ -892,7 +970,7 @@ export function pools(g: G, ground: readonly Top[], from: readonly { x: number; 
     if (!s) continue;
     const a = Math.max(x - half, s.x0 - view.camX);
     const b = Math.min(x + half + 1, s.x1 - view.camX);
-    if (b > a) g.drawImage(c, a - x + half, 0, b - a, Math.min(deep, s.deep), a, s.y - view.camY, b - a, Math.min(deep, s.deep));
+    if (b > a) need(c, 0, c.width), g.drawImage(c, a - x + half, 0, b - a, Math.min(deep, s.deep), a, s.y - view.camY, b - a, Math.min(deep, s.deep));
   }
 }
 
@@ -952,7 +1030,8 @@ export type Layer = "sky" | "far" | "mid" | "between" | "back";
 const STRETCH = 150;
 
 let small: G | null = null;
-function finish(g: G, x: number, y: number, w: number, h: number, e: Edges) {
+/** `of`: the piece here is columns `at` on of a wider one (`whole` wide), whose ends are the only ones that are edges (order 125). */
+function finish(g: G, x: number, y: number, w: number, h: number, e: Edges, at = 0, whole = w) {
   if (!small || small.canvas.width < w || small.canvas.height < h) small = canvas(Math.max(w, small?.canvas.width ?? 96), Math.max(h, small?.canvas.height ?? 96)).getContext("2d")!;
   const s = small;
   const src = g.canvas;
@@ -962,16 +1041,12 @@ function finish(g: G, x: number, y: number, w: number, h: number, e: Edges) {
     s.globalCompositeOperation = "source-over";
     s.clearRect(0, 0, w, h);
     s.drawImage(src, x, y, w, h, 0, 0, w, h);
+    // This only takes away, so what it reaches past the piece on this canvas is no matter: each piece clears its own room first.
     s.globalCompositeOperation = "destination-out";
-    s.save();
-    s.beginPath();
-    s.rect(0, 0, w, h);
-    s.clip();
     s.drawImage(src, x, y, w, h, dx, dy, w, h);
-    s.restore();
     const [r, g_, b, a] = colour.slice(5, -1).split(",");
     dye(s, `rgb(${r}, ${g_}, ${b})`, 0, h, 0, w);
-    if (w > STRETCH && dx) s.clearRect(dx > 0 ? 0 : w + dx, 0, Math.abs(dx), h);
+    if (whole > STRETCH && dx) s.clearRect(dx > 0 ? -at : whole - at + dx, 0, Math.abs(dx), h);
     g.globalCompositeOperation = "source-atop";
     g.globalAlpha = Number(a);
     g.drawImage(s.canvas, 0, 0, w, h, x, y, w, h);
@@ -979,14 +1054,15 @@ function finish(g: G, x: number, y: number, w: number, h: number, e: Edges) {
     g.globalCompositeOperation = "source-over";
   };
   g.setTransform(1, 0, 0, 1, 0, 0);
-  if (e.under && h > 30 && w > 16) {
+  if (e.under && h > 30 && whole > 16) {
     const d = g.getImageData(x, y, w, h).data;
-    const lum = (i: number) => (d[i + 3] < 200 ? -1 : d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+    const lum = new Float64Array(w * h);
+    for (let i = 0, k = 0; k < lum.length; i += 4, k++) lum[k] = d[i + 3] < 200 ? -1 : d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
     g.fillStyle = e.under;
     for (let r = 1; r < h - 2; r++)
       for (let k = 0; k < w; ) {
         let n = 0;
-        while (k + n < w && lum(((r - 1) * w + k + n) * 4) - lum((r * w + k + n) * 4) > 13 && lum((r * w + k + n) * 4) >= 0) n++;
+        while (k + n < w && lum[(r - 1) * w + k + n] - lum[r * w + k + n] > 13 && lum[r * w + k + n] >= 0) n++;
         if (n >= 4) {
           g.fillRect(x + k, y + r, n, 1);
           g.fillRect(x + k, y + r + 1, n - 1, 1);
@@ -1000,7 +1076,21 @@ function finish(g: G, x: number, y: number, w: number, h: number, e: Edges) {
   g.setTransform(m);
 }
 
-const dressed = new Map<string, { kept: NonNullable<typeof DRESS.now>["kept"]; done(plain: HTMLCanvasElement): HTMLCanvasElement; tag: string; e: Edges }>();
+const dressed = new Map<string, NonNullable<typeof DRESS.now> & { tag: string; e: Edges }>();
+/** How far into a piece from any of its columns the finish looks: its widest band, and the run of four that makes a line of shade. */
+const reachOf = (e: Edges) => Math.max(1, e.soft?.[1] ?? 0, ...(e.shade ?? []).map((s) => s[1])) + 5;
+/** A stretch of a large piece finished as the whole of it would be (order 125, `inParts` in `alive/ground.ts`): columns a to b, worked out from the plain piece `reach` further each way. */
+let stretch: G | null = null;
+function finishPart(plain: HTMLCanvasElement, c: HTMLCanvasElement, a: number, b: number, e: Edges, reach: number) {
+  const l = Math.max(0, a - reach);
+  const w = Math.min(plain.width, b + reach) - l;
+  const h = plain.height;
+  if (!stretch || stretch.canvas.width < w || stretch.canvas.height < h) stretch = canvas(Math.max(w, stretch?.canvas.width ?? 0), Math.max(h, stretch?.canvas.height ?? 0)).getContext("2d")!;
+  stretch.clearRect(0, 0, w, h);
+  stretch.drawImage(plain, l, 0, w, h, 0, 0, w, h);
+  finish(stretch, 0, 0, w, h, e, l, plain.width);
+  c.getContext("2d")!.drawImage(stretch.canvas, a - l, 0, b - a, h, a, 0, b - a, h);
+}
 /** From here the pieces drawn take the light of this layer of the place (none: as they were painted). */
 export function dress(def: Pick<LevelDef, "id" | "falls"> | null, phase: Phase, layer: Layer) {
   const e = def && fallOf(def, phase)?.edges?.[layer];
@@ -1015,6 +1105,7 @@ export function dress(def: Pick<LevelDef, "id" | "falls"> | null, phase: Phase, 
   if (!d) {
     // One place's pieces are kept at a time.
     for (const k of dressed.keys()) if (!k.startsWith(`${def.id} ${phase}`)) dressed.delete(k);
+    const reach = reachOf(e);
     dressed.set(
       tag,
       (d = {
@@ -1027,7 +1118,10 @@ export function dress(def: Pick<LevelDef, "id" | "falls"> | null, phase: Phase, 
           g.drawImage(plain, 0, 0);
           finish(g, 0, 0, c.width, c.height, e);
           return c;
-        }
+        },
+        parts: new Map(),
+        part: (plain, c, a, b) => finishPart(plain, c, a, b, e, reach),
+        reach
       })
     );
   }
@@ -1061,15 +1155,27 @@ export function wash(key: string, colour: string, most: number, side: number, h:
 /** The shade of crowns on the ground, with the light that comes through between the leaves left open in it: `steps` a lighter and a darker shade. */
 export function leaves(key: string, w: number, h: number, steps: readonly string[], seed: number, open = 0.42): HTMLCanvasElement {
   const holes = Array.from({ length: Math.round((w * h * open) / 26) }, (_, i) => ({ x: rnd(i, seed) * w, y: rnd(i, seed + 1) * (h + 2) - 1, a: 1.6 + 4.4 * rnd(i, seed + 2) ** 2 }));
+  // Each hole marks the pixels it opens, not each pixel asking every hole (there are hundreds): the same test, where it can be true.
+  let open_: Uint8Array | null = null;
+  const marked = () => {
+    const m = new Uint8Array(w * h);
+    for (const s of holes) {
+      const tall = Math.max(1, s.a * 0.36);
+      for (let y = Math.max(0, Math.floor(s.y - tall - 1)); y < Math.min(h, s.y + tall + 1); y++) {
+        const dy = Math.abs(y + 0.5 - s.y) / tall;
+        for (let i = Math.floor(s.x - s.a - 1); i <= s.x + s.a + 1; i++) {
+          const x = ((i % w) + w) % w;
+          const dx = Math.abs(((x - s.x + w * 1.5) % w) - w / 2) / s.a;
+          if (dx * dx + dy * dy < 1) m[y * w + x] = 1;
+        }
+      }
+    }
+    return m;
+  };
   return sheet(`leaves ${key}`, w, h, steps, (x, y) => {
     // Under the thick of a crown darker; between two crowns the shade thins and is gone.
     const thick = wave(x / 34, seed) * 0.7 + wave(x / 13, seed + 4) * 0.3;
-    if (thick < 0.33) return 0;
-    for (const s of holes) {
-      const dx = Math.abs(((x - s.x + w * 1.5) % w) - w / 2) / s.a;
-      const dy = Math.abs(y + 0.5 - s.y) / Math.max(1, s.a * 0.36);
-      if (dx * dx + dy * dy < 1) return 0;
-    }
+    if (thick < 0.33 || (open_ ??= marked())[y * w + x]) return 0;
     return thick > 0.55 && y < h * 0.75 ? 2 : 1;
   });
 }
@@ -1083,8 +1189,8 @@ export function fields(key: string, w: number, h: number, steps: readonly string
   return sheet(`fields ${key}`, w, h, steps, (x, y) => {
     const u = x - lean * (h - y) + (wave(y / 3 + x / 40, seed + 2) - 0.5) * 2.5;
     let d = 99;
-    for (const g of gaps) d = Math.min(d, Math.abs((((u - g.c) % w) + w * 1.5) % w - w / 2) - g.w);
-    return d < 0 ? 0 : d < 2 ? 1 : 2;
+    for (const g of gaps) if ((d = Math.min(d, Math.abs((((u - g.c) % w) + w * 1.5) % w - w / 2) - g.w)) < 0) return 0;
+    return d < 2 ? 1 : 2;
   });
 }
 

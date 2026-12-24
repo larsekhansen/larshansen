@@ -47,20 +47,19 @@ export function crown(w: number, h: number, seed: number, o: { clump?: number; o
   const inner = Math.max(1, Math.round((rx * ry) / (rc * rc * 3)));
   for (let i = 0; i < inner; i++) clumps.push({ x: cx + (r() - 0.5) * rx * 0.8, y: cy + (r() - 0.5) * ry * 0.8, r: rc * (0.9 + r() * 0.3) });
   clumps.sort((a, b) => a.y - b.y);
+  // Whose each cell is: the last clump that covers it, each clump marking its own (order 125: every cell asked them all).
+  const owns = new Int16Array(w * h).fill(-1);
+  clumps.forEach((c, i) => {
+    for (let y = Math.max(0, Math.floor(c.y - c.r)); y <= Math.min(h - 1, c.y + c.r + 1); y++)
+      for (let x = Math.max(0, Math.floor(c.x - c.r)); x <= Math.min(w - 1, c.x + c.r + 1); x++) if ((x - c.x) ** 2 + (y - c.y) ** 2 <= c.r * c.r) owns[y * w + x] = i;
+  });
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       // The crown's whole form, lit from the upper left: lighter up there, darker down on its right, darkest low in its core.
       const gx = (x - cx) / rx;
       const gy = (y - cy) / ry;
       const G = -(gx * 0.5 + gy * 0.85);
-      let owner = -1;
-      for (let i = clumps.length - 1; i >= 0; i--) {
-        const c = clumps[i];
-        if ((x - c.x) ** 2 + (y - c.y) ** 2 <= c.r * c.r) {
-          owner = i;
-          break;
-        }
-      }
+      const owner = owns[y * w + x];
       if (owner < 0) {
         // Between the clumps, inside the crown: its core, in shade.
         if (gx * gx + gy * gy < 0.6) out[y * w + x] = G > 0.3 ? SHADE : DEEP;

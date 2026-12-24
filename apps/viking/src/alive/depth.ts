@@ -1,5 +1,6 @@
 import { ctx, layerOrigin, mix, view } from "@larshansen/pixelkit/paint";
 import { frame, stamp } from "./frames";
+import { pixel, room } from "./pixels";
 import { PALETTE } from "@larshansen/pixelkit/palette";
 import { sped } from "./speeds";
 
@@ -38,22 +39,19 @@ export interface Plane {
 
 /** The width a strip's texture repeats over. */
 const PERIOD = 192;
-const textures = new Map<string, { canvas: HTMLCanvasElement; rows: number[]; heights: number[]; wide?: HTMLCanvasElement }>();
-
-/**
- * A texture repeated across `w` art pixels and a period more, made once for each wider view (order 90, #248): each strip of a plane is
- * then one copy of a canvas, not one for each period across the view. The same pixels: whole copies, at whole pixels, of opaque tones.
- */
-function wide(t: { canvas: HTMLCanvasElement; wide?: HTMLCanvasElement }, w: number): HTMLCanvasElement {
-  const need = (Math.ceil(w / PERIOD) + 1) * PERIOD;
-  if (t.wide && t.wide.width >= need) return t.wide;
-  const c = document.createElement("canvas");
-  c.width = need;
-  c.height = t.canvas.height;
-  const g = c.getContext("2d")!;
-  for (let x = 0; x < need; x += PERIOD) g.drawImage(t.canvas, x, 0);
-  return (t.wide = c);
+interface Texture {
+  /** The strips across the view and a period more (order 90, #248): each strip of a plane is one copy, not one for each period across. */
+  across: HTMLCanvasElement;
+  rows: number[];
+  heights: number[];
 }
+/**
+ * The textures kept, oldest first. A band whose foot is not lifted is as tall as the view shows of it, so each row the camera rises is
+ * a texture of its own: `KEPT` of them, and then the oldest one's canvas is painted over (order 125: they were all kept, 127 megapixels
+ * of them by the end of Rådhuset seen wide).
+ */
+const textures = new Map<string, Texture>();
+const KEPT = 24;
 
 /** How tall a lifted band's texture is: deeper than any level's view goes under its horizon. */
 const TALL = 1024;
@@ -94,40 +92,80 @@ function strips(p: Plane): number[] {
   return out;
 }
 
-/** A plane's texture: each strip its tone, with glints that grow longer and more frequent toward the near strip. Drawn once. */
-function texture(p: Plane) {
+/** One period of a texture as its pixels, and the canvas it is written on: the same for all, painted over. */
+let period: { g: CanvasRenderingContext2D; data: ImageData; px: Uint32Array } | null = null;
+const blend = (a: number, b: number, t: number) => {
+  const c = (i: number) => Math.round(((a >> i) & 255) + (((b >> i) & 255) - ((a >> i) & 255)) * t) << i;
+  return (0xff000000 | c(0) | c(8) | c(16)) >>> 0;
+};
+
+/** A plane's texture: each strip its tone, with glints that grow longer and more frequent toward the near strip. Written once. */
+function texture(p: Plane, w: number): Texture {
   const heights = p.tall ? tallStrips(p) : strips(p);
   const id = `${p.tones.join()}${p.glint}${heights.join()}`;
+  const need = (Math.ceil(w / PERIOD) + 1) * PERIOD;
   let t = textures.get(id);
-  if (t) return t;
+  if (t && t.across.width >= need) return t;
   const n = heights.length;
-  const canvas = document.createElement("canvas");
-  canvas.width = PERIOD;
-  canvas.height = p.tall ? TALL : p.bottom - p.top;
-  const g = canvas.getContext("2d")!;
+  const tall = Math.floor(p.tall ? TALL : p.bottom - p.top);
+  if (!period || period.data.height < tall) {
+    const c = document.createElement("canvas");
+    c.width = PERIOD;
+    c.height = Math.max(tall, 512);
+    const g = c.getContext("2d")!;
+    const data = g.createImageData(PERIOD, c.height);
+    period = { g, data, px: new Uint32Array(data.data.buffer) };
+  }
+  const { g, data, px } = period;
+  const tones = p.tones.map(pixel);
+  const glint = pixel(p.glint);
   const rows: number[] = [];
   let y0 = 0;
   for (let k = 0; k < n; k++) {
     const s = heights[k];
     rows.push(y0);
     const f = n > 1 ? k / (n - 1) : 1;
-    const i = f * (p.tones.length - 1);
-    const tone = mix(p.tones[Math.floor(i)], p.tones[Math.min(p.tones.length - 1, Math.floor(i) + 1)], i - Math.floor(i));
-    g.fillStyle = tone;
-    g.fillRect(0, y0, PERIOD, s);
+    const i = f * (tones.length - 1);
+    // The last strip may be cut between two rows, where his height puts the plane's foot: that one is painted, below, as the canvas blends it.
+    if (s % 1) break;
+    const tone = blend(tones[Math.floor(i)], tones[Math.min(tones.length - 1, Math.floor(i) + 1)], i - Math.floor(i));
+    px.fill(tone, y0 * PERIOD, (y0 + s) * PERIOD);
     // Glints: more and longer nearer him, each at its own place (a fixed hash, so the same every visit).
-    g.fillStyle = p.glint;
     const count = 3 + Math.round(f * 6);
     const len = 1 + Math.round(f * 3);
-    for (let j = 0; j < count; j++) g.fillRect((j * 97 + k * 61 + ((k * 13) % 7)) % PERIOD, y0 + ((j + k) % s), len, 1);
-    // A strip's lower edge a touch lighter: the swell's crest seen from above.
-    if (s > 1) {
-      g.fillStyle = mix(tone, p.glint, 0.12);
-      g.fillRect(0, y0 + s - 1, PERIOD, 1);
+    for (let j = 0; j < count; j++) {
+      const x = (j * 97 + k * 61 + ((k * 13) % 7)) % PERIOD;
+      const row = (y0 + ((j + k) % s)) * PERIOD;
+      px.fill(glint, row + x, row + Math.min(PERIOD, x + len));
     }
+    // A strip's lower edge a touch lighter: the swell's crest seen from above.
+    if (s > 1) px.fill(blend(tone, glint, 0.12), (y0 + s - 1) * PERIOD, (y0 + s) * PERIOD);
     y0 += s;
   }
-  t = { canvas, rows, heights };
+  g.putImageData(data, 0, 0, 0, 0, PERIOD, tall);
+  const s = heights[n - 1];
+  if (s % 1) {
+    const tone = p.tones[p.tones.length - 1];
+    const box = (x: number, y: number, w: number, h: number, c: string) => ((g.fillStyle = c), g.fillRect(x, y, w, h));
+    const top = rows[n - 1];
+    box(0, top, PERIOD, s, tone);
+    for (let j = 0; j < 9; j++) box((j * 97 + (n - 1) * 61 + (((n - 1) * 13) % 7)) % PERIOD, top + ((j + n - 1) % s), 4, 1, p.glint);
+    if (s > 1) box(0, top + s - 1, PERIOD, 1, mix(tone, p.glint, 0.12));
+  }
+  // The oldest kept is let go, its canvas painted over where it is as large.
+  let across: HTMLCanvasElement | null = null;
+  if (textures.size >= KEPT) {
+    const [old, was] = textures.entries().next().value!;
+    textures.delete(old);
+    if (was.across.width >= need) across = was.across;
+  }
+  across ??= document.createElement("canvas");
+  if (across.width < need) across.width = need;
+  // Just as tall as the texture: a plane drawn between two rows is smoothed with the row past its last, and there must be none.
+  if (across.height !== tall) across.height = tall;
+  const to = across.getContext("2d")!;
+  for (let x = 0; x < across.width; x += PERIOD) to.drawImage(g.canvas, 0, 0, PERIOD, tall, x, 0, PERIOD, tall);
+  t = { across, rows, heights };
   textures.set(id, t);
   return t;
 }
@@ -140,7 +178,7 @@ export function plane(p: Plane, t: number) {
   // One plane, one speed in the speeds test (order 103), whatever its strips' range.
   if (!sped(`plane ${p.layer} ${p.from}-${p.to}`)) return;
   // Where there is no page (the tests, which read what each level paints), its strips as plain bands of their tones.
-  if (typeof document === "undefined") {
+  if (typeof document === "undefined" || !room(ctx(), 1, 1)) {
     const hs = strips(p);
     let y = p.top;
     hs.forEach((h, k) => {
@@ -152,8 +190,8 @@ export function plane(p: Plane, t: number) {
     });
     return;
   }
-  const tex = texture(p);
-  const across = wide(tex, view.w);
+  const tex = texture(p, view.w);
+  const { across } = tex;
   const n = tex.heights.length;
   const total = p.bottom - p.top;
   const g = ctx();

@@ -17,8 +17,17 @@ const gam = (v: number) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 /
 const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
 const fi = (t: number) => (t ** 3 > 216 / 24389 ? t ** 3 : (116 * t - 16) / (24389 / 27));
 
-/** A colour (#rrggbb) in CIE L*a*b* (D65). */
+const LABS = new Map<string, Lab>();
+/** A colour (#rrggbb) in CIE L*a*b* (D65). Worked out once a colour (order 125: a ramp asks for every role's at each of its steps). */
 export function lab(hex: string): Lab {
+  let c = LABS.get(hex);
+  if (!c) {
+    if (LABS.size > 5000) LABS.clear();
+    LABS.set(hex, (c = labOf(hex)));
+  }
+  return c;
+}
+function labOf(hex: string): Lab {
   const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16)));
   const X = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047);
   const Y = f(r * 0.2126 + g * 0.7152 + b * 0.0722);
@@ -148,6 +157,23 @@ export function de2000([L1, a1, b1]: Lab, [L2, a2, b2]: Lab): number {
   return Math.sqrt(((L2 - L1) / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2 + Rt * (dCp / Sc) * (dHp / Sh));
 }
 
+/** At most the difference between two colours, by their lightness alone, for a tenth of its price (what is left of it is never less than nothing). */
+function atLeast([L1]: Lab, [L2]: Lab) {
+  const m = ((L1 + L2) / 2 - 50) ** 2;
+  return Math.abs(L2 - L1) / (1 + (0.015 * m) / Math.sqrt(20 + m)) - 1e-6;
+}
+/** The nearest of `at` to a colour. */
+function least(c: Lab, at: readonly Lab[]) {
+  let d = Infinity;
+  for (const x of at) if (atLeast(c, x) < d) d = Math.min(d, de2000(c, x));
+  return d;
+}
+/** Whether none of `at` is nearer to a colour than `floor`: `least(c, at) >= floor`, done at the first that is. */
+function clear(c: Lab, at: readonly Lab[], floor: number) {
+  for (const x of at) if (atLeast(c, x) < floor && de2000(c, x) < floor) return false;
+  return true;
+}
+
 /**
  * A shifted tone kept from what he plays with: `now` (a tone of `was`, shifted) drawn back toward `was`, as little as it must be, until
  * it is no nearer any of `roles` (each a list of colours, with the distance at which it is far enough whatever it comes to) than `was`
@@ -158,10 +184,9 @@ export function kept(was: string, now: string, roles: readonly { colours: readon
   const A = lab(was);
   const B = lab(now);
   const labs = roles.map((r) => ({ far: r.far, least: r.least ?? 0, at: r.colours.map(lab) }));
-  const least = (c: Lab, at: Lab[]) => Math.min(...at.map((x) => de2000(c, x)));
   // No nearer than it stood (a hair's margin past the far distance, for rounding), and a new colour never nearer than `least`.
   const floor = labs.map((r) => Math.max(Math.min(least(A, r.at), r.far + 0.2), r.least));
-  const ok = (c: Lab) => labs.every((r, i) => least(c, r.at) >= floor[i]);
+  const ok = (c: Lab) => labs.every((r, i) => clear(c, r.at, floor[i]));
   for (let k = 1; k > 0.05; k -= 0.1) {
     const C: Lab = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k];
     if (ok(C)) return k === 1 ? now : fromLab(C);
@@ -180,12 +205,11 @@ export function held(from: string, to: string, own: readonly string[], roles: re
   const A = lab(from);
   const B = lab(to);
   const labs = roles.map((r) => r.colours.map(lab));
-  const least = (c: Lab, at: Lab[]) => Math.min(...at.map((x) => de2000(c, x)));
   const mine = [from, ...own].map(lab);
   const floor = labs.map((at, i) => Math.min(...mine.map((m) => least(m, at)), roles[i].far));
   for (let k = 1; k > 0.05; k -= 0.1) {
     const C: Lab = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k];
-    if (labs.every((at, i) => least(C, at) >= floor[i])) return k === 1 ? to : fromLab(C);
+    if (labs.every((at, i) => clear(C, at, floor[i]))) return k === 1 ? to : fromLab(C);
   }
   return from;
 }

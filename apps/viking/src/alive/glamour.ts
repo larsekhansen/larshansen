@@ -228,6 +228,7 @@ export function hueOf(s: Sprite): string {
   return commonest(area, lean[NEON_A] ?? NEON_A);
 }
 
+let work: HTMLCanvasElement[] | null = null;
 /** The commonest of the glamour's colours in a shape's area by colour; `first` (its level's first neon) where it has none (a white gull's). For the tests too. */
 export function commonest(area: ReadonlyMap<string, number>, first: string): string {
   let hue = first;
@@ -248,19 +249,25 @@ function glowOf(s: Sprite): HTMLCanvasElement {
   };
   const out = make();
   const o = out.getContext("2d")!;
+  // Two canvases to work on, kept from glow to glow (order 125: a glow made seven).
+  work ??= [make(), make()];
+  for (const c of work) {
+    if (c.width < w) c.width = w;
+    if (c.height < h) c.height = h;
+  }
+  const [a, b] = work.map((c) => c.getContext("2d")!);
   for (const by of [3, 4, 5]) {
     // The shape grown square by `by` pixels: across, then down.
-    const across = make();
-    const a = across.getContext("2d")!;
+    a.clearRect(0, 0, w, h);
     for (let dx = -by; dx <= by; dx++) a.drawImage(s.shape, GLOW - 2 + dx, GLOW - 2);
-    const both = make();
-    const b = both.getContext("2d")!;
-    for (let dy = -by; dy <= by; dy++) b.drawImage(across, 0, dy);
+    b.globalCompositeOperation = "source-over";
+    b.clearRect(0, 0, w, h);
+    for (let dy = -by; dy <= by; dy++) b.drawImage(work[0], 0, 0, w, h, 0, dy, w, h);
     b.globalCompositeOperation = "source-in";
     b.fillStyle = hue;
     b.fillRect(0, 0, w, h);
     o.globalAlpha = 0.2;
-    o.drawImage(both, 0, 0);
+    o.drawImage(work[1], 0, 0, w, h, 0, 0, w, h);
   }
   o.globalAlpha = 1;
   o.globalCompositeOperation = "destination-out";

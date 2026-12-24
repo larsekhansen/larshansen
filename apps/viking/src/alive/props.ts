@@ -4,7 +4,7 @@ import { R, light, mix, view } from "@larshansen/pixelkit/paint";
 import { DOORWAY, FACADE, INK, LAMP, METAL, PAINT, PALETTE, TRAM, WHITE } from "@larshansen/pixelkit/palette";
 import { STOVE_SMOKE, lampPool, smoke } from "@larshansen/pixelkit/props";
 import { TEXTURED } from "../render/tiles";
-import { custom, drawProp, hash, type Piece } from "./ground";
+import { MADE, custom, drawProp, hash, known, type Piece } from "./ground";
 import { saunaNeon } from "./invasion";
 import { langkaiaFar } from "./langkaiafar";
 
@@ -72,25 +72,50 @@ interface Grid {
   w: number;
   h: number;
   c: Ink[];
+  /** The columns painted now (order 125): a large piece's painter is run once for each stretch of it that comes into view, and only its dots there count. A loop over many pixels, each worked out, keeps to them. */
+  from: number;
+  to: number;
 }
 function dot(g: Grid, x: number, y: number, c: Ink) {
-  if (x >= 0 && y >= 0 && x < g.w && y < g.h) g.c[y * g.w + x] = c;
+  if (x >= g.from && y >= 0 && x < g.to && y < g.h) g.c[y * g.w + x] = c;
 }
 function box(g: Grid, x: number, y: number, w: number, h: number, c: Ink) {
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(g, x + i, y + j, c);
+  const a = Math.max(0, Math.ceil(g.from - x));
+  const b = Math.min(w, g.to - x);
+  for (let j = 0; j < h; j++) for (let i = a; i < b; i++) dot(g, x + i, y + j, c);
 }
 const T = (s: Stuff, i: number) => s.ramp[Math.max(0, Math.min(s.ramp.length - 1, i))];
 
-/** A prop's piece, painted the first time it is asked for, kept by its key. */
+/** How wide a stretch of a large piece its painter is run for (order 125, ADR 0103): more, and it holds a frame; less, and it is run too often. */
+const STRETCH = 96;
+/**
+ * A prop's piece, painted the first time it is asked for, kept by its key: a stretch of its columns at a time as it comes into view. So a
+ * painter only ever puts down dots (it never reads them), and puts down the same ones each time it is run.
+ */
 function made(key: string, w: number, h: number, paint: (g: Grid) => void): Piece {
-  let g: Grid | null = null;
-  return custom(key, w, h, (x, y) => {
-    if (!g) {
-      g = { w, h, c: new Array<Ink>(w * h).fill(null) };
-      paint(g);
-    }
-    return g.c[y * w + x];
+  const had = known(key);
+  if (had) return had;
+  MADE.grid?.(key, w, h, (from, to) => {
+    const c = new Array<Ink>(w * h).fill(null);
+    paint({ w, h, c, from, to });
+    return c;
   });
+  let c: Ink[] | null = null;
+  const n = Math.max(1, Math.round(w / STRETCH));
+  const got = new Uint8Array(n);
+  const edge = (i: number) => Math.round((i * w) / n);
+  const ready = (a: number, b: number) => {
+    c ??= new Array<Ink>(w * h).fill(null);
+    for (let i = 0; i < n; i++) {
+      if (got[i] || edge(i + 1) <= a || edge(i) >= b) continue;
+      let end = i + 1;
+      while (end < n && !got[end] && edge(end) < b) end++;
+      paint({ w, h, c, from: edge(i), to: edge(end) });
+      got.fill(1, i, end);
+    }
+  };
+  // Asked for a pixel it was not told of (where there is no page a piece is made whole), all of it.
+  return custom(key, w, h, (x, y) => (c ?? ready(0, w), c![y * w + x]), { ready });
 }
 
 /** Copies a prop's piece with its top left at world (x, y), noting for the tests what drew it. */
@@ -744,7 +769,7 @@ export function tramSide(x: number, y: number, w: number, h: number, winTop: num
 }
 
 /** For a level's own props: a kept piece painted pixel by pixel (`prop`), and the grid's pen (`dot`, `box`) and a material's tone (`tone`). */
-export { put as prop, dot, box, T as tone, type Grid };
+export { put as prop, made, dot, box, T as tone, type Grid };
 
 /**
  * A sculpted shape (order 51): rows of letters at (ox, oy) in the grid, each pixel in a material's ramp lit from the top left by its own

@@ -121,7 +121,7 @@ interface Pass {
 }
 
 /** The passes of a frame at a place, far to near, as `render` in main.ts draws them (what moves, him and the words left out). */
-function passesAt(id: string, def: LevelDef, play: Play, at: Place, upright: boolean, top: number): Pass[] {
+export function passesAt(id: string, def: LevelDef, play: Play, at: Place, upright: boolean, top: number): Pass[] {
   const art = def.art;
   const sky = SKIES[SKIES.length - 1].sky(def);
   const him = { x: at.x + PLAYER.w / 2, y: at.y + PLAYER.h / 2 };

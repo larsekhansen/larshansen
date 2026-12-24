@@ -50,7 +50,7 @@ const kept = new Map<string, Sprite>();
 const KEPT_MOST = 800;
 const eyesOf = new WeakMap<object, [number, number][]>();
 /** The outlines copied this frame, in screen pixels, for `rings` and `glows` (a pool, reused frame to frame); `sprite`: an invader's, which glows; `thrown`: what it throws. */
-const drawnRings: { ring: HTMLCanvasElement; x: number; y: number; sprite: Sprite | null; thrown: boolean }[] = [];
+const drawnRings: { of: Sprite; x: number; y: number; sprite: Sprite | null; thrown: boolean }[] = [];
 let drawnCount = 0;
 /** For the tests: the last outlined shape as it was recorded (its rectangles, x, y, w, h in turn, as drawn; its colours; its outline's). */
 export const lastShape = () => ({ rects, colours, rim: rimNow });
@@ -89,6 +89,9 @@ export function glowing(c: string) {
  * order 36), and what is drawn plain inside one (a ripple, a splash: order 38), to leave it without the outline as the page does.
  */
 export const noPage: { outline?: (draw: () => void, rim: string) => void; plain?: (draw: () => void) => void; glow?: (c: string) => void } = {};
+
+/** How a recorded shape is made into its sprite quicker than by painting it, where it can be (`alive/pixels.ts`, order 125): the levels' own code brings it. */
+export const SHAPES: { quick?: (rects: readonly number[], colours: readonly string[], x0: number, y0: number, w: number, h: number, rim: string) => Pick<Sprite, "whole" | "ring" | "shape"> | null } = {};
 
 /** Passed as `who` to `outlined` for what an invader throws (order 39): after dusk its glow keeps a dark pixel off its outline. */
 export const THROWN = {};
@@ -136,6 +139,12 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
     if (kept.size >= KEPT_MOST) kept.clear();
     const w = x1 - x0 + 2 * m;
     const h = y1 - y0 + 2 * m;
+    const made = SHAPES.quick?.(rects, colours, x0 - m, y0 - m, w, h, rim);
+    if (made) kept.set(key, (sprite = Object.assign(made, { key, hue: hue || undefined })));
+  }
+  if (!sprite) {
+    const w = x1 - x0 + 2 * m;
+    const h = y1 - y0 + 2 * m;
     const canvas = () => {
       const c = document.createElement("canvas");
       c.width = w;
@@ -173,8 +182,8 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
     kept.set(key, sprite);
   }
   g.drawImage(sprite.whole, x0 - m, y0 - m);
-  const at = drawnRings[drawnCount] ?? (drawnRings[drawnCount] = { ring: sprite.ring, x: 0, y: 0, sprite: null, thrown: false });
-  at.ring = sprite.ring;
+  const at = drawnRings[drawnCount] ?? (drawnRings[drawnCount] = { of: sprite, x: 0, y: 0, sprite: null, thrown: false });
+  at.of = sprite;
   at.sprite = rim === ENEMY.warning ? sprite : null;
   at.thrown = who === THROWN;
   at.x = x0 - m;
@@ -199,7 +208,7 @@ export function ringsTo(n: number) {
 
 /** After dark: every outline copied since `freshRings`, copied again alone onto `g` (at the alpha it has), so the outlines keep their light over the night's tint. */
 export function rings(g: CanvasRenderingContext2D) {
-  for (let i = 0; i < drawnCount; i++) g.drawImage(drawnRings[i].ring, drawnRings[i].x, drawnRings[i].y);
+  for (let i = 0; i < drawnCount; i++) g.drawImage(drawnRings[i].of.ring, drawnRings[i].x, drawnRings[i].y);
 }
 
 /** For the glow after dark (order 27, `alive/glamour.ts`): each invader outlined since `freshRings`, its sprite and where it was copied, and whether it is what one throws. */

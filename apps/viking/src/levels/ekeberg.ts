@@ -855,9 +855,8 @@ function quarryPiece(g: Grid) {
       const x1 = n(b + 5, y) < 0.4 ? w - Math.floor(n(y, b + 5) * w * 0.6) : w;
       beds.push({ y, x0, x1, ph: n(b + 2, y) * 6 });
     }
-    const bedAt = (x: number, bed: (typeof beds)[number]) => bed.y + Math.round(Math.sin(x / 17 + bed.ph) * 1.2 + Math.sin(x / 43 + bed.ph * 2) * 0.9);
     // Each bed its own shade of the rock, so the face reads as layers where no parting shows.
-    const bedTone = (k: number) => (n(k + 11, b) < 0.15 ? 1 : n(k + 11, b) > 0.8 ? 3 : 2);
+    const bedTone = Array.from({ length: beds.length + 1 }, (_, k) => (n(k + 11, b) < 0.15 ? 1 : n(k + 11, b) > 0.8 ? 3 : 2));
     // The joints: a few, far apart, each running down through one to three beds and aslant, not one in every bed.
     const joints: { x: number; top: number; bottom: number; lean: number }[] = [];
     for (let x = 14 + Math.floor(n(b, 1) * 20), j = 0; x < w - 10; x += 30 + Math.floor(n(b, x) * 46), j++) {
@@ -866,21 +865,37 @@ function quarryPiece(g: Grid) {
       const bottom = beds[k0 + 1 + Math.floor(n(b + 4, j) * 3)]?.y ?? bn.y + bn.h - 1;
       joints.push({ x, top, bottom, lean: [-0.25, 0.2, 0.34, -0.15][Math.floor(n(j, b + 6) * 4)] });
     }
-    const jointX = (jt: (typeof joints)[number], y: number) => jt.x + Math.round((y - jt.top) * jt.lean);
-    for (let y = bn.y; y < bn.y + bn.h; y++)
-      for (let x = 0; x < w; x++) {
-        const k = beds.filter((bed) => bedAt(x, bed) < y).length;
-        const onBed = beds.some((bed) => x >= bed.x0 && x < bed.x1 && bedAt(x, bed) === y);
-        const underBed = beds.some((bed) => x >= bed.x0 && x < bed.x1 && bedAt(x, bed) === y - 1);
-        const onJoint = joints.some((jt) => y >= jt.top && y < jt.bottom && jointX(jt, y) === x);
-        const pastJoint = joints.some((jt) => y >= jt.top && y < jt.bottom && jointX(jt, y) === x - 1);
+    // Order 125: each bed and each joint marks its own pixels once, where every pixel asked all of them. In each pixel of the face: how many
+    // beds lie over it, and whether it is on a bed's parting (16), under one (32), on a joint (64) or just right of one (128).
+    const [ON, UNDER, JOINT, PAST] = [16, 32, 64, 128];
+    const marks = new Uint8Array(w * bn.h);
+    const mark = (x: number, y: number, m: number) => {
+      if (x >= g.from && x < g.to && y >= bn.y && y < bn.y + bn.h) marks[(y - bn.y) * w + x] |= m;
+    };
+    for (const bed of beds)
+      for (let x = g.from; x < g.to; x++) {
+        const lies = bed.y + Math.round(Math.sin(x / 17 + bed.ph) * 1.2 + Math.sin(x / 43 + bed.ph * 2) * 0.9);
+        for (let y = Math.max(bn.y, lies + 1); y < bn.y + bn.h; y++) marks[(y - bn.y) * w + x]++;
+        if (x >= bed.x0 && x < bed.x1) mark(x, lies, ON), mark(x, lies + 1, UNDER);
+      }
+    for (const jt of joints)
+      for (let y = jt.top; y < jt.bottom; y++) {
+        const x = jt.x + Math.round((y - jt.top) * jt.lean);
+        mark(x, y, JOINT), mark(x + 1, y, PAST);
+      }
+    for (let y = bn.y; y < bn.y + bn.h; y++) {
+      const gy = Math.floor(y / 2);
+      const gw = 2 + Math.floor(n(gy, b + 21) * 3);
+      const off = Math.floor(n(gy, b + 23) * 5);
+      for (let x = g.from; x < g.to; x++) {
+        const m = marks[(y - bn.y) * w + x];
+        const k = m & 15;
+        const [onBed, underBed, onJoint, pastJoint] = [m & ON, m & UNDER, m & JOINT, m & PAST];
         // Where a slab came away, the face is fresher, and paler (as before: two patches a face).
-        const fresh = [[30 + b * 47, 34], [150 - b * 23, 22]].some(([dx, fw]) => x >= dx && x < dx + fw && y >= bn.y + 3 && y < bn.y + bn.h - 3);
-        let i = fresh ? 3 : bedTone(k);
+        const fresh = y >= bn.y + 3 && y < bn.y + bn.h - 3 && ((x >= 30 + b * 47 && x < 64 + b * 47) || (x >= 150 - b * 23 && x < 172 - b * 23));
+        let i = fresh ? 3 : bedTone[k];
         // The rock's grain: a shade lighter or darker in small patches, so no bed is one flat fill.
-        const gy = Math.floor(y / 2);
-        const gw = 2 + Math.floor(n(gy, b + 21) * 3);
-        const grain = n(Math.floor((x + Math.floor(n(gy, b + 23) * 5)) / gw) + b * 101, gy + k * 7);
+        const grain = n(Math.floor((x + off) / gw) + b * 101, gy + k * 7);
         if (grain < 0.1) i = Math.max(1, i - 1);
         else if (grain > 0.94) i = Math.min(3, i + 1);
         if (onBed) i = 1;
@@ -891,6 +906,7 @@ function quarryPiece(g: Grid) {
         if (y === bn.y + bn.h - 1) i = 0;
         dot(g, x, y, Q(i));
       }
+    }
     // A block that slipped: on the middle face, a length of one bed dropped a little, the gap dark over it, its top caught by the light.
     if (b === 1 && beds.length > 2) {
       const top = beds[1].y;
