@@ -35,6 +35,18 @@ reduced motion the last picture is there at once.
 **6. What he takes, uses or is hurt by is lit at every rung.** The ladder's rungs 1 and 0 drop the kit's soft lights and pools (0072). A
 thing read by its colour may therefore not be lit by one: use `ownLight` (`alive/things.ts`) or `KEY` with the light's own colour.
 
+**7. What a sheet asks of a column is asked once.** A sheet is painted along its rows, so "the last column" is never the same one twice
+(`byColumn`, `alive/falling.ts`). A row that is one step from end to end is said so (`flat`) and not asked pixel by pixel. The forest did
+neither at first: each strip of it asked six hundred trees for every pixel, and Nordmarka stood still for a tenth of a second fifty times.
+The count of rectangles in `making.test.ts` did not see it. `tools/first.ts` did.
+
+**8. One exception to 0103's "nothing is made ahead".** Where the drawing itself knows what comes next, a strip of it may be painted each
+frame before it is due (`soon`): the mist's next picture in the lamp, and Nordmarka's morning, through the troll's last round. Nothing else
+is made ahead, and there is still no list of what is coming.
+
+The line map has a light of its own now, so its sheets and the level's are kept apart. Otherwise a walk out to the map and in again would
+make all of a level's anew.
+
 Rules 1 to 4 lie in the levels' `FALLS`, as 0102 has it; the old way of drawing each is kept and drawn when the light is off.
 
 ## What each rung drops

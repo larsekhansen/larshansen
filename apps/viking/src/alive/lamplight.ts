@@ -1,7 +1,7 @@
 // Lamps and lit windows after dark (order 126, ADR 0104): the shapes their light has in the air and on the ground, for the night's places.
 // Each is a `sheet` of `alive/falling.ts`: painted once, a few clean steps, copied.
 import { view } from "@larshansen/pixelkit/paint";
-import { lay, rgba, rnd, sheet, wave, whole, type Top } from "./falling";
+import { byColumn, lay, rgba, rnd, sheet, wave, whole, type Top } from "./falling";
 
 type G = CanvasRenderingContext2D;
 
@@ -124,13 +124,19 @@ export interface Washed {
 export function washed(w: Washed): HTMLCanvasElement {
   const S = w.shade.length;
   const L = w.light.length;
+  // Each lamp's ragged rim goes by the row, asked once along it.
+  const off = byColumn((x) => w.lamps.map(([cx]) => Math.abs(((x - cx + w.round * 1.5) % w.round) - w.round / 2)));
+  let row = -1;
+  let ragged: number[] = [];
+  let wide: number[] = [];
   return sheet(`washed ${w.key}`, w.round, w.h, [...w.shade, ...w.light], (x, y) => {
     const l = y / w.h;
+    if (row !== y) (row = y), (ragged = w.lamps.map(([cx]) => (wave(y / 11 + cx, 5) - 0.5) * 0.05)), (wide = w.lamps.map(([, gives]) => 5 + (w.half * (0.45 + 0.55 * gives) - 5) * l ** 0.72));
     let b = 0;
-    for (const [cx, gives] of w.lamps) {
-      const d = Math.abs(((x - cx + w.round * 1.5) % w.round) - w.round / 2);
-      const wide = 5 + (w.half * (0.45 + 0.55 * gives) - 5) * l ** 0.72;
-      const u = d / wide + (wave(y / 11 + cx, 5) - 0.5) * 0.05;
+    const away = off(x);
+    for (let i = 0; i < away.length; i++) {
+      const gives = w.lamps[i][1];
+      const u = away[i] / wide[i] + ragged[i];
       if (u < 1) b += gives * Math.min(1, (1 - u) * 2.6) * (1.05 - 0.55 * l);
     }
     if (y < w.wall) return b <= 0.12 ? 0 : S + Math.min(L, Math.max(1, Math.ceil(b * L * 0.7)));
@@ -145,24 +151,27 @@ export function washed(w: Washed): HTMLCanvasElement {
 }
 
 /** The ground of a night place seen toward him: the moon on its crest, a sheen going down it in uneven bands, then the dark. */
+const crest = byColumn((x) => (wave(x / 5, 2) > 0.22 ? 1 : 2));
+const lies = byColumn((x) => (wave(x / 23, 3) - 0.5) * 8 + (wave(x / 6, 5) - 0.5) * 3);
 export const moonlit = (key: string, moon: readonly [string, number], sheen: string, dark: string, most = 0.34, deep = 110) =>
   sheet(`moonlit ${key}`, 384, deep, [rgba(moon[0], moon[1]), rgba(sheen, most), rgba(sheen, most * 0.66), rgba(sheen, most * 0.34), rgba(dark, 0.14), rgba(dark, 0.28), rgba(dark, 0.42), rgba(dark, 0.54)], (x, y) => {
-    if (y < 1) return wave(x / 5, 2) > 0.22 ? 1 : 2;
-    const e = y + (wave(x / 23, 3) - 0.5) * 8 + (wave(x / 6, 5) - 0.5) * 3;
-    const stone = rnd(Math.floor((x + (Math.floor(y / 5) % 2) * 4) / 8), Math.floor(y / 5) + 9);
+    if (y < 1) return crest(x);
+    const e = y + lies(x);
     const k = e < 5 ? 2 : e < 12 ? 3 : e < 21 ? 4 : e < 31 ? 0 : e < 44 ? 5 : e < 62 ? 6 : e < 86 ? 7 : 8;
-    return k > 1 && k < 5 && stone > 0.8 ? k - 1 || 2 : k;
+    // A stone here and there takes more of it.
+    return k > 1 && k < 5 && rnd(Math.floor((x + (Math.floor(y / 5) % 2) * 4) / 8), Math.floor(y / 5) + 9) > 0.8 ? k - 1 || 2 : k;
   });
 
 /** Mist lying low: one long bank, uneven, its top torn. To be laid end to end over a ground, and drifted. */
-export const mistBank = (key: string, steps: readonly string[], h: number) =>
-  sheet(`mist bank ${key}`, 320, h, steps, (x, y) => {
-    // Noise whose two ends meet: `n` waves in the sheet's length.
-    const u = (n: number, s: number) => wave((x / 320) * n, s) * (1 - x / 320) + wave((x / 320) * n - n, s) * (x / 320);
-    const top = h * (0.25 + 0.6 * u(7, 3)) - (u(31, 5) - 0.5) * 5;
-    const k = (y - top) / (h * 0.55);
-    return k <= 0 ? 0 : Math.min(steps.length, Math.ceil(k * steps.length * (0.7 + 0.5 * u(17, 9 + (y >> 2)))));
+export const mistBank = (key: string, steps: readonly string[], h: number) => {
+  // Noise whose two ends meet: `n` waves in the sheet's length.
+  const u = (x: number, n: number, s: number) => wave((x / 320) * n, s) * (1 - x / 320) + wave((x / 320) * n - n, s) * (x / 320);
+  const top = byColumn((x) => h * (0.25 + 0.6 * u(x, 7, 3)) - (u(x, 31, 5) - 0.5) * 5);
+  return sheet(`mist bank ${key}`, 320, h, steps, (x, y) => {
+    const k = (y - top(x)) / (h * 0.55);
+    return k <= 0 ? 0 : Math.min(steps.length, Math.ceil(k * steps.length * (0.7 + 0.5 * u(x, 17, 9 + (y >> 2)))));
   });
+};
 /** The same mist where a lamp stands in it: a low, ragged cloud of the lamp's own colour. */
 export const mistBy = (key: string, steps: readonly string[], half: number, h: number) =>
   whole(

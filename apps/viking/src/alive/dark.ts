@@ -11,7 +11,7 @@ import { TILE } from "@larshansen/pixelkit/config";
 import type { Light } from "@larshansen/pixelkit/dark";
 import { ctx, view } from "@larshansen/pixelkit/paint";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
-import { glow, lay, rgba, rnd, sheet, stepsOf, tops, wave, whole, type Lit } from "./falling";
+import { byColumn, glow, lay, rgba, rnd, sheet, soon, stepsOf, tops, turned, wave, whole, type Lit } from "./falling";
 
 type G = CanvasRenderingContext2D;
 
@@ -75,16 +75,17 @@ function wood(w: Woods): HTMLCanvasElement {
   let s = woods.get(w.key);
   if (!s) woods.set(w.key, (s = { far: rank(w, 27, 104, 190, 11), near: rank(w, 61, 150, 262, 31), young: rank(w, 9, 62, 128, 51) }));
   const ranks = s;
-  // Each spruce near a column is asked once a column.
-  let at = -1;
-  let by: [Spruce[], Spruce[], Spruce[]] = [[], [], []];
+  // The spruces that reach a column, looked up once for it: a sheet is painted along its rows, so every column comes back on each of them.
+  const by = byColumn((x) => {
+    const near = [ranks.far.filter((q) => Math.abs(q.c - x) < 34), ranks.near.filter((q) => Math.abs(q.c - x) < 50), ranks.young.filter((q) => Math.abs(q.c - x) < 24)];
+    // Under the crowns, where the young ones stand close, it is as dark as the night was.
+    return { near, top: Math.max(-1, ...near.flat().map((q) => q.h)), n: 0.5 + (0.5 * w.night(x + (w.from ?? 0))) / FULL };
+  });
   const steps = [0.5, 0.6, 0.68, 0.76, 0.84, 0.9].map((a) => rgba(DEEP, a));
   return sheet(`wood ${w.key}`, w.wide, WOOD_H, steps, (x, y) => {
-    if (x !== at) {
-      at = x;
-      by = [ranks.far.filter((q) => Math.abs(q.c - x) < 34), ranks.near.filter((q) => Math.abs(q.c - x) < 50), ranks.young.filter((q) => Math.abs(q.c - x) < 24)];
-    }
     const up = WOOD_H - 6 - y;
+    const { near, top, n } = by(x);
+    if (up > top) return 0;
     const inside = (q: Spruce) => {
       const k = q.h - up;
       if (k < 0) return 0;
@@ -93,19 +94,21 @@ function wood(w: Woods): HTMLCanvasElement {
       // The top of a tier takes what light the sky has.
       return k % q.tier < 2 && k > 6 ? 2 : 1;
     };
-    // Under the crowns, where the young ones stand close, it is as dark as the night was.
-    const n = 0.5 + (0.5 * w.night(x + (w.from ?? 0))) / FULL;
-    const low = by[2].some((q) => inside(q));
-    for (const q of by[1]) {
+    const low = near[2].some((q) => inside(q));
+    for (const q of near[1]) {
       const i = inside(q);
       if (i) return Math.max(1, Math.round((low ? 6 : i > 1 ? 4 : 5) * n));
       if (up < q.h * 0.5 && Math.abs(x + 0.5 - q.c) < 2.5) return 6;
     }
-    for (const q of by[0]) {
+    for (const q of near[0]) {
       const i = inside(q);
       if (i) return Math.max(1, Math.round((low ? 5 : i > 1 ? 2 : 3) * n));
     }
     return low ? Math.round((up < 40 ? 5 : 4) * n) : 0;
+  }, (y, a, b) => {
+    // Over the tallest of these columns there is nothing.
+    for (let x = a; x < b; x++) if (WOOD_H - 6 - y <= by(x).top) return -1;
+    return 0;
   });
 }
 
@@ -122,10 +125,11 @@ function roofs(w: Woods): HTMLCanvasElement {
     });
   const far = row(47, 66, 104, 5);
   const near = row(66, 44, 80, 25);
+  const by = byColumn((x) => ({ n: w.night(x + (w.from ?? 0)) / 0.72, near: [near, far].map((row) => row.filter((q) => Math.abs(x - q.c) <= Math.max(q.half, 11))) }));
   return sheet(`roofs ${w.key}`, w.wide, WOOD_H, [0.46, 0.56, 0.66, 0.74, 0.8].map((a) => rgba(DEEP, a)), (x, y) => {
     const up = WOOD_H - 6 - y;
     if (up > 140) return 0;
-    const n = w.night(x + (w.from ?? 0)) / 0.72;
+    const { n, near: [nears, fars] } = by(x);
     if (n <= 0.02) return 0;
     const inside = (q: (typeof far)[number]) => {
       const d = Math.abs(x - q.c);
@@ -135,8 +139,8 @@ function roofs(w: Woods): HTMLCanvasElement {
       return top - up < 2 ? 2 : 1;
     };
     let k = 0;
-    for (const q of near) if (!k && inside(q)) k = inside(q) > 1 ? 4 : 5;
-    for (const q of far) if (!k && inside(q)) k = inside(q) > 1 ? 2 : 3;
+    for (const q of nears) if (!k && inside(q)) k = inside(q) > 1 ? 4 : 5;
+    for (const q of fars) if (!k && inside(q)) k = inside(q) > 1 ? 2 : 3;
     if (!k && up < 40) k = 4;
     return k && Math.max(1, Math.round(k * (0.3 + 0.7 * Math.min(1, n))));
   });
@@ -147,6 +151,10 @@ function veil(): HTMLCanvasElement {
   return sheet("night's veil", view.w, WOOD_H, stepsOf(DEEP, 6, 0.62, 0.34), (x, y) => {
     const e = 1 - y / WOOD_H + (wave(x / 41 + y / 13, 3) - 0.5) * 0.1 + (wave(x / 9, 7) - 0.5) * 0.02;
     return Math.max(1, Math.min(6, Math.ceil(e * 6)));
+  }, (y) => {
+    // Well inside a step its edge's own wave cannot matter: the row is one.
+    const sure = Math.ceil((1.061 - y / WOOD_H) * 6);
+    return sure === Math.ceil((0.939 - y / WOOD_H) * 6) ? Math.max(1, Math.min(6, sure)) : -1;
   });
 }
 
@@ -159,6 +167,10 @@ function overStreet(w: Woods): HTMLCanvasElement {
     const t = y % 12;
     const wob = b * 13 + t * 0.7 + (wave(y / 5 + 40, 5) - 0.5) * 14 + (wave(x / 6 + y / 3, 8) - 0.5) * 16;
     return Math.round((w.night(x + (w.from ?? 0) + wob) / FULL) * n);
+  }, (_y, a, b) => {
+    // Out in the open, as far as the boughs reach, there is none.
+    for (let x = a - 40; x < b + 40; x += 4) if (w.night(x + (w.from ?? 0)) > 0) return -1;
+    return 0;
   });
 }
 
@@ -177,15 +189,30 @@ function beam(dx: number, dy: number): number {
   const a = Math.min(1, rim * 2.1);
   return a * a * (3 - 2 * a) * (1 - far ** 2.2);
 }
-/** The cone as a sheet for the way he faces: `steps` from its rim in. */
-function cone(key: string, facing: number, steps: readonly string[], at: (k: number, x: number, y: number) => number = (k) => k) {
-  return whole(sheet(`cone ${key} ${facing}`, CONE.w, CONE.h, steps, (x, y) => {
-    const u = facing > 0 ? x : CONE.w - 1 - x;
-    const dx = u - CONE.x;
-    const dy = y - CONE.y;
-    const k = beam(dx, dy + (wave(Math.atan2(dy, dx + 9) * 9 + 20, 3) - 0.5) * 3);
+/** The beam over the cone's own box, its rim a little ragged: worked out once, for every sheet cut from it. */
+let beams: Float64Array | null = null;
+function ragged(u: number, y: number): number {
+  if (!beams) {
+    beams = new Float64Array(CONE.w * CONE.h);
+    for (let v = 0; v < CONE.h; v++)
+      for (let i = 0; i < CONE.w; i++) {
+        const [dx, dy] = [i - CONE.x, v - CONE.y];
+        // Outside the cone's widest there is nothing to work out.
+        if (Math.abs(dy - dx * 0.09) < 7.6 + Math.max(0, dx) * 0.56) beams[v * CONE.w + i] = beam(dx, dy + (wave(Math.atan2(dy, dx + 9) * 9 + 20, 3) - 0.5) * 3);
+      }
+  }
+  return beams[y * CONE.w + u];
+}
+/** The cone as a sheet, looking right: `steps` from its rim in. Its strips are painted when they are asked for. */
+const ahead = (key: string, steps: readonly string[], at: (k: number, x: number, y: number) => number) =>
+  sheet(`cone ${key}`, CONE.w, CONE.h, steps, (x, y) => {
+    const k = ragged(x, y);
     return k <= 0 ? 0 : Math.ceil(at(k, x, y) * steps.length - 0.25);
-  }));
+  });
+/** The cone the way he faces. */
+function cone(key: string, facing: number, steps: readonly string[], at: (k: number, x: number, y: number) => number = (k) => k) {
+  const c = whole(ahead(key, steps, at));
+  return facing > 0 ? c : turned(`cone ${key} left`, c);
 }
 const CUT = [0.18, 0.36, 0.54, 0.7, 0.84, 0.94, 1].map((a) => rgba("#000000", a));
 /** What spills off the lamp round him, so nothing he has just passed or stands under goes out at once. */
@@ -258,7 +285,7 @@ export function lampOnTrees(l: Lit, g: G, a = 1) {
   const f = l.v.facing;
   const { left, top } = lampAt(l.v.him.x, l.v.him.y, f);
   lay(g, cone("light", f, stepsOf(LAMPLIGHT, 6, 0.3)), left, top, a);
-  facing(g, left, top, CONE.w, CONE.h, f > 0 ? -1 : 1, LAMPLIGHT, 0.55 * a, 1, cone("mask", f, CUT));
+  facing(g, left, top, CONE.w, CONE.h, f > 0 ? -1 : 1, LAMPLIGHT, 0.55 * a, 1, cone("cut", f, CUT));
 }
 
 /** How deep the lamp's light goes into the ground's top and into a wall that faces him. */
@@ -427,7 +454,8 @@ export function drawDarkWood(d: Dark) {
       };
       strip(a, b, q.y + 3, q.y + 6, 0.4);
       strip(a, b, q.y + 6, q.y + TURF + 1, 0.7);
-      s.clearRect(a, q.y + TURF + 1, b - a, end - q.y - TURF - 1);
+      // An edge less than a face's depth inside the reach: all there is of it is its face. (A canvas clears a negative width the other way round.)
+      if (b > a) s.clearRect(a, q.y + TURF + 1, b - a, end - q.y - TURF - 1);
       strip(a, b, q.y + TURF + 1, end, 1);
       if (!q.face) continue;
       for (const [e0, e1, k] of [[2, 5, 0.4], [5, FACE, 0.7]] as const) strip(f > 0 ? q.edge + e0 : q.edge - e1, f > 0 ? q.edge + e1 : q.edge - e0, q.y + 3, end, k);
@@ -440,9 +468,9 @@ export function drawDarkWood(d: Dark) {
   g.globalCompositeOperation = "destination-over";
   d.air?.(g, at);
   const b = page(1);
-  const v = whole(veil());
   const k = Math.min(1, deep / FULL);
   if (k > 0) {
+    const v = whole(veil());
     b.globalAlpha = k;
     if (y0 > 0) (b.fillStyle = rgba(DEEP, 0.62)), b.fillRect(0, 0, view.w, y0);
     b.drawImage(v, 0, y0);
@@ -465,19 +493,23 @@ export function drawDarkWood(d: Dark) {
   g.globalCompositeOperation = "source-over";
 }
 
+/** The mist in the cone in the `n`th of its eight pictures: thickest by the lamp, going out before the cone does. */
+const mist = (n: number): [string, readonly string[], (b: number, x: number, y: number) => number] => {
+  const turn = (n / 8) * Math.PI * 2;
+  const [cos, sin] = [Math.cos(turn) * 0.4, Math.sin(turn) * 0.4];
+  return [`mist ${n}`, stepsOf(LAMPLIGHT, 8, 0.46, 0.035), (b, x, y) => {
+    const m = wave(x / 23 + cos + y / 31, 4) * 0.6 + wave(x / 9 - sin + y / 6, 9) * 0.4;
+    return b ** 1.3 * (0.55 + 0.6 * m) * Math.max(0.08, 1 - x / 128);
+  }];
+};
 /** The lamp's light seen in the air ahead of him: mist drifting through the cone, thicker low down. For `Dark.air`. */
 export function lampMist(g: G, at: ReturnType<typeof lampAt>, f: number, t: number, a = 1) {
   const k = Math.floor(t / 14) % 8;
-  const turn = (k / 8) * Math.PI * 2;
-  const c = cone(`mist ${k}`, f, stepsOf(LAMPLIGHT, 8, 0.46, 0.035), (b, x, y) => {
-    const u = f > 0 ? x : CONE.w - 1 - x;
-    const m = wave(x / 23 + Math.cos(turn) * 0.4 + y / 31, 4) * 0.6 + wave(x / 9 - Math.sin(turn) * 0.4 + y / 6, 9) * 0.4;
-    // Thickest by the lamp, going out before the cone does.
-    return b ** 1.3 * (0.55 + 0.6 * m) * Math.max(0.08, 1 - u / 128);
-  });
   g.globalAlpha = a;
-  g.drawImage(c, at.left, at.top);
+  g.drawImage(cone(mist(k)[0], f, mist(k)[1], mist(k)[2]), at.left, at.top);
   g.globalAlpha = 1;
+  // The picture after this one is known: a strip of it is painted each frame, and it is whole when it is due.
+  if (t % 14) soon(ahead(...mist((k + 1) % 8)));
 }
 /** Whether a screen point is in the lamp's cone, and how much of it there is there. */
 export const inLamp = (at: ReturnType<typeof lampAt>, f: number, x: number, y: number) => beam((x - at.hx) * f, y - at.hy);

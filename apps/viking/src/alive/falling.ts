@@ -59,10 +59,16 @@ export const wave = (x: number, seed = 0) => {
 };
 
 // --- What is painted once -----------------------------------------------------------------------------------------------------------------
-const kept = new Map<string, HTMLCanvasElement>();
-let place = "";
+interface Shelf {
+  place: string;
+  kept: Map<string, HTMLCanvasElement>;
+}
+/** A level's and the line map's: he goes out to the map and in again, and finds the level's as they were (order 126). */
+const level: Shelf = { place: "", kept: new Map() };
+const lineMap: Shelf = { place: "", kept: new Map() };
+let { kept } = level;
 /** The canvases kept now, by name, and their size (for the tools and the tests: under four megapixels together). */
-export const sheets = () => [...kept].map(([k, c]) => [k, c.width, c.height] as const);
+export const sheets = () => [level, lineMap].flatMap((s) => [...s.kept]).map(([k, c]) => [k, c.width, c.height] as const);
 
 const canvas = (w: number, h: number) => {
   const c = document.createElement("canvas");
@@ -75,18 +81,24 @@ const canvas = (w: number, h: number) => {
  * A piece of light or shade, painted once for the place shown: `at` gives each pixel's step (0 none, 1 the faintest), each step its colour
  * with how much of it lies there. A few clean steps with drawn edges, never a smooth gradient (the grain of ADR 0045).
  */
-export function sheet(key: string, w: number, h: number, steps: readonly string[], at: (x: number, y: number) => number): HTMLCanvasElement {
+export function sheet(key: string, w: number, h: number, steps: readonly string[], at: Painter["at"], flat?: Painter["flat"]): HTMLCanvasElement {
   const c = kept.get(key);
   if (c) return c;
   const made = canvas(w, h);
-  if (w > STRIP * 2) unpainted.set(made, { steps, at, got: new Uint8Array(Math.ceil(w / STRIP)) });
-  else painting(made, 0, w, steps, at);
+  if (w > STRIP * 2) unpainted.set(made, { steps, at, flat, got: new Uint8Array(Math.ceil(w / STRIP)) });
+  else painting(made, 0, w, { steps, at, flat });
   kept.set(key, made);
   return made;
 }
 /** A wide sheet is painted a strip of its columns at a time, when they are first copied (order 125): who copies one says which first (`need`). */
 const STRIP = 32;
-const unpainted = new WeakMap<HTMLCanvasElement, { steps: readonly string[]; at: (x: number, y: number) => number; got: Uint8Array }>();
+interface Painter {
+  steps: readonly string[];
+  at: (x: number, y: number) => number;
+  /** The step a whole row has from column `a` up to `b` where that is known without asking each pixel; less than nothing: ask. */
+  flat?: (y: number, a: number, b: number) => number;
+}
+const unpainted = new WeakMap<HTMLCanvasElement, Painter & { got: Uint8Array }>();
 /** Sees that a sheet's columns from `a` up to `b` are painted. */
 function need(c: HTMLCanvasElement, a: number, b: number) {
   const u = unpainted.get(c);
@@ -96,7 +108,7 @@ function need(c: HTMLCanvasElement, a: number, b: number) {
     if (u.got[i]) continue;
     let end = i + 1;
     while (end < last && !u.got[end]) end++;
-    painting(c, i * STRIP, Math.min(c.width, end * STRIP), u.steps, u.at);
+    painting(c, i * STRIP, Math.min(c.width, end * STRIP), u);
     u.got.fill(1, i, end);
     i = end - 1;
   }
@@ -104,18 +116,44 @@ function need(c: HTMLCanvasElement, a: number, b: number) {
 }
 /** A sheet painted whole, for one that is copied by hand and is never wider than a view. */
 export const whole = (c: HTMLCanvasElement) => (need(c, 0, c.width), c);
+/** What a sheet's painter asks of a column alone, worked out once for it: a sheet is painted along its rows. */
+export function byColumn<T>(of: (x: number) => T): (x: number) => T {
+  const got: T[] = [];
+  return (x) => (got[x] ??= of(x));
+}
+/** A sheet that will be laid some frames from now, painted a strip a call until it is whole; whether there was one to paint. */
+export function soon(c: HTMLCanvasElement): boolean {
+  const i = unpainted.get(c)?.got.indexOf(0) ?? -1;
+  if (i >= 0) need(c, i * STRIP, Math.min(c.width, (i + 1) * STRIP));
+  return i >= 0;
+}
+/** The same sheet the other way round, copied from the first. */
+export function turned(key: string, c: HTMLCanvasElement): HTMLCanvasElement {
+  const was = kept.get(key);
+  if (was) return was;
+  const made = canvas(c.width, c.height);
+  const g = made.getContext("2d")!;
+  g.imageSmoothingEnabled = false;
+  g.translate(c.width, 0);
+  g.scale(-1, 1);
+  g.drawImage(whole(c), 0, 0);
+  kept.set(key, made);
+  return made;
+}
 /** Columns `a` up to `b` of a sheet, painted. */
-function painting(c: HTMLCanvasElement, a: number, b: number, steps: readonly string[], at: (x: number, y: number) => number) {
+function painting(c: HTMLCanvasElement, a: number, b: number, { steps, at, flat }: Painter) {
   const g = c.getContext("2d")!;
   // Each pixel asked once; its runs of one step, joined down the rows where the next row's is the same, a rectangle each. None lies over
   // another, so a step's can be painted together: a colour set once.
   const rects: number[][] = steps.map(() => []);
   const above = new Int32Array(b).fill(-1);
-  for (let y = 0; y < c.height; y++)
-    for (let x = a, s = at(a, y) | 0; x < b; ) {
+  for (let y = 0; y < c.height; y++) {
+    const all = flat ? flat(y, a, b) : -1;
+    for (let x = a, s = all >= 0 ? all : at(a, y) | 0; x < b; ) {
       const from = x;
       const was = s;
-      while (++x < b && (s = at(x, y) | 0) === was);
+      if (all >= 0) x = b;
+      else while (++x < b && (s = at(x, y) | 0) === was);
       const i = above[from];
       above.fill(-1, from, x);
       if (was <= 0) continue;
@@ -123,6 +161,7 @@ function painting(c: HTMLCanvasElement, a: number, b: number, steps: readonly st
       if (i >= 0 && q[i] === from && q[i + 2] === x - from && q[i + 1] + q[i + 3] === y) q[i + 3]++, (above[from] = i);
       else (above[from] = q.length), q.push(from, y, x - from, 1);
     }
+  }
   rects.forEach((q, i) => {
     g.fillStyle = steps[i];
     for (let k = 0; k < q.length; k += 4) g.fillRect(q[k], q[k + 1], q[k + 2], q[k + 3]);
@@ -1106,8 +1145,8 @@ export function dress(def: Pick<LevelDef, "id" | "falls"> | null, phase: Phase, 
   const tag = `${def.id} ${phase} ${layer} `;
   let d = dressed.get(tag);
   if (!d) {
-    // One place's pieces are kept at a time.
-    for (const k of dressed.keys()) if (!k.startsWith(`${def.id} ${phase}`)) dressed.delete(k);
+    // One place's pieces are kept at a time, and the line map's beside them.
+    for (const k of dressed.keys()) if (!k.startsWith(`${def.id} ${phase}`) && k.startsWith("kart ") === (def.id === "kart")) dressed.delete(k);
     const reach = reachOf(e);
     dressed.set(
       tag,
@@ -1150,7 +1189,11 @@ export function wash(key: string, colour: string, most: number, side: number, h:
   return sheet(`wash ${key}`, view.w, h, stepsOf(colour, n, most), (x, y) => {
     const dx = Math.abs(x / view.w - side) * 1.5;
     const dy = 1 - y / h;
-    const d = Math.sqrt(dx * dx + dy * dy * 0.9) + (wave((x + y * 0.6) / 17, n) - 0.5) * 0.05 + ((x + y * 2) % 4 === 0 ? 0.012 : 0);
+    const r = Math.sqrt(dx * dx + dy * dy * 0.9);
+    // Well inside a step its edge's own wave cannot matter, and is not asked.
+    const sure = Math.ceil((1.026 - r) * n);
+    if (sure === Math.ceil((0.962 - r) * n)) return Math.max(0, sure);
+    const d = r + (wave((x + y * 0.6) / 17, n) - 0.5) * 0.05 + ((x + y * 2) % 4 === 0 ? 0.012 : 0);
     return d >= 1 ? 0 : Math.ceil((1 - d) * n);
   });
 }
@@ -1321,8 +1364,10 @@ export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: 
   dress(n ? null : def, phase, "back");
   if (!f || typeof document === "undefined") return;
   const key = `${def.id} ${phase} ${view.w} ${view.h}`;
-  if (key !== place) {
-    place = key;
+  const shelf = def.id === "kart" ? lineMap : level;
+  kept = shelf.kept;
+  if (key !== shelf.place) {
+    shelf.place = key;
     kept.clear();
   }
   const was = ctx();

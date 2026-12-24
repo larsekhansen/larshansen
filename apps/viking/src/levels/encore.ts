@@ -1,5 +1,5 @@
 import { layerWorldX } from "@larshansen/pixelkit/backdrop";
-import { cast, cover, fallOf, farRow, foot, glow, lay, onlyWater, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, whole, windows } from "../alive/falling";
+import { byColumn, cast, cover, fallOf, farRow, foot, glow, lay, onlyWater, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, whole, windows } from "../alive/falling";
 import { flakes, moonlit, pool as poolOf, poolOn } from "../alive/lamplight";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
@@ -841,10 +841,15 @@ const footlit = () =>
     return t === 0 ? (up > 46 ? 2 : 1) : up > 78 ? (t === 1 ? 2 : 1) : t === 1 ? 1 : 0;
   });
 /** The rim of light on the crowd's heads and shoulders, over each row's own pixels that nothing stands over. */
-const headRim = (k: number, colour: string) => {
+const headRim = (k: number, colour: string) => whole(sheet(`head rim ${k} ${colour}`, 128, 30, [rgba(colour, 0.7), rgba(colour, 0.34)], (x, y) => rimAt(k)[y * 128 + x]));
+/** Where it lies on a stretch of the crowd: the same for every colour, so looked for once. */
+const rimAt = byColumn((k) => {
   const at = crowdAt(k);
-  return whole(sheet(`head rim ${k} ${colour}`, 128, 30, [rgba(colour, 0.7), rgba(colour, 0.34)], (x, y) => (at(x, y) === null ? 0 : y === 0 || at(x, y - 1) === null ? 1 : y === 1 || at(x, y - 2) === null ? 2 : 0)));
-};
+  return Uint8Array.from({ length: 128 * 30 }, (_, i) => {
+    const [x, y] = [i % 128, Math.floor(i / 128)];
+    return at(x, y) === null ? 0 : y === 0 || at(x, y - 1) === null ? 1 : y === 1 || at(x, y - 2) === null ? 2 : 0;
+  });
+});
 function onHeads() {
   const g = ctx();
   const x0 = X0 - 3 * TILE;

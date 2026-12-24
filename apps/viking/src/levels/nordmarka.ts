@@ -29,7 +29,7 @@ import { turnedAgo } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock } from "../alive/blow";
 import { skyBand } from "../alive/upright";
 import { quiet, step } from "../alive/ramp";
-import { across, fallOf, farAt, farRow, glow, lay, litNow, motes, pane, paneLeft, rgba, rnd, shafts, sheet, stepsOf, tops, treeShade, wash, waters, wave, whole, cover } from "../alive/falling";
+import { across, fallOf, farAt, farRow, glow, lay, litNow, motes, pane, paneLeft, rgba, rnd, shafts, sheet, soon, stepsOf, tops, treeShade, wash, waters, wave, whole, cover } from "../alive/falling";
 import { LAMPLIGHT, drawDarkWood, facing as litSide, halo, inLamp, lampMist, lampOnGround, lampOnTrees, type Woods } from "../alive/dark";
 
 // Level 7, rune N: Nordmarka. A summer night in the forest north of the city, from the end of line
@@ -1250,7 +1250,7 @@ function forestNight(v: View, him: { x: number; y: number }, boards: readonly { 
     map,
     dawn: k,
     t,
-    cut: d ? (g) => g.drawImage(whole(columnCut(d[1] - d[0])), d[0] - 10 - view.camX, G * TILE - COLUMN_H - view.camY) : undefined,
+    cut: d && seen(d[0] - 10, d[1] + 10) ? (g) => g.drawImage(whole(columnCut(d[1] - d[0])), d[0] - 10 - view.camX, G * TILE - COLUMN_H - view.camY) : undefined,
     air(g, at) {
       // The dawn's column is the only warm thing in the dark: what is seen through it takes its gold.
       if (d) lay(g, sheet(`dawn haze ${d[1] - d[0]}`, d[1] - d[0], COLUMN_H, stepsOf(GOLD, 4, 0.18), (x, y) => Math.ceil(4 * Math.min(1, Math.max(0, (y - 34 - 52 * wave(x / 5, 12)) / 90)))), d[0] - view.camX, G * TILE - COLUMN_H - view.camY, 1, false);
@@ -1288,6 +1288,22 @@ function nightEdges(map: TileMap, a: number) {
 /** The hut's window laid on the grass before it, over the gallery's planks. */
 const HUT_PANE = { w: 12, long: 13, lean: 0.5, bars: 1, rows: 0, steps: stepsOf(PALE, 4, 0.5), spread: 6 };
 
+/** The morning's own sheets. They would all come in the one frame the sun does, so they are painted a strip a frame through the troll's last round. */
+const MORNING_H = 300;
+const MORNING = {
+  warm: () =>
+    sheet("morning", view.w, MORNING_H, [rgba("#c98ab0", 0.2), rgba("#e08ea0", 0.32), rgba(ROSE, 0.42), rgba("#ffab84", 0.54), rgba("#ffbd84", 0.66), rgba(GOLD, 0.78), rgba("#ffe2ae", 0.88)], (x, y) => {
+        const dx = (x / view.w - 0.36) * 0.9;
+        const e = (MORNING_H - y) / MORNING_H + dx * dx * 0.5 + (wave(x / 37 + y / 9, 3) - 0.5) * 0.09 + (wave(x / 8, 5) - 0.5) * 0.015;
+        return e > 1 ? 0 : Math.ceil((1 - e) ** 1.25 * 7);
+      }),
+  sun: () => glow("morning sun", 74, stepsOf("#ffe6b4", 6, 0.5, 0.05), 1, 0.1),
+  far: () => wash("morning far", ROSE, 0.42, 0.24, 200, 6),
+  shafts: () => shafts({ key: "morning", colour: GOLD, most: 0.5, lean: -0.7, h: 150, n: 8, span: 330, wide: [4, 15], from: [0.02, 0.3], to: [0.8, 1.05], seed: 17 }),
+  near: () => wash("morning near", PALE, 0.34, 0.2, 230, 6),
+  floor: () => treeShade("morning", 420, 60, [rgba("#ffe2ae", 0.6), rgba(GOLD, 0.46), ...[0.14, 0.26, 0.38, 0.48].map((a) => rgba("#141a4a", a))], 0.9, 13, 23, [22, 50])
+};
+
 const FALLS: LevelDef["falls"] = {
   twilight: {
     edges: {
@@ -1307,27 +1323,26 @@ const FALLS: LevelDef["falls"] = {
       const ridge = farAt(l, 0.12, () => 150 + view.camY * 0.9 - 34);
       const k = morning(l.v as View);
       lay(g, wash("north", NORTH, 0.36, 0.6, 170, 7), 0, ridge - 158, (1 - k) * (0.65 + 0.35 * Math.min(1, nightAt(l.v.him.x) / 0.5)), false);
-      if (k <= 0) return;
+      if (k <= 0) {
+        if ((l.v as View).troll?.hits === 2) Object.values(MORNING).some((made) => soon(made()));
+        return;
+      }
       // The sky warms from the ridge up, and the sun comes over it on the left.
-      const H = 300;
-      const warm = sheet("morning", view.w, H, [rgba("#c98ab0", 0.2), rgba("#e08ea0", 0.32), rgba(ROSE, 0.42), rgba("#ffab84", 0.54), rgba("#ffbd84", 0.66), rgba(GOLD, 0.78), rgba("#ffe2ae", 0.88)], (x, y) => {
-        const dx = (x / view.w - 0.36) * 0.9;
-        const e = (H - y) / H + dx * dx * 0.5 + (wave(x / 37 + y / 9, 3) - 0.5) * 0.09 + (wave(x / 8, 5) - 0.5) * 0.015;
-        return e > 1 ? 0 : Math.ceil((1 - e) ** 1.25 * 7);
-      });
+      const H = MORNING_H;
+      const warm = MORNING.warm();
       lay(g, warm, 0, ridge + 14 - H * (0.35 + 0.65 * k), Math.min(1, k * 1.25), false);
       const x = Math.round(view.w * 0.36);
       const y = Math.round(ridge + 18 - 44 * k);
-      lay(g, glow("morning sun", 74, stepsOf("#ffe6b4", 6, 0.5, 0.05), 1, 0.1), x - 74, y - 74, k, false);
+      lay(g, MORNING.sun(), x - 74, y - 74, k, false);
       lay(g, glow("morning disc", 9, ["#fff2cf"], 1, 1), x - 9, y - 9, Math.min(1, k * 2), false);
       // The ridge and the woods under it take it, less the nearer.
       if (l.keep?.has(0.2)) return;
-      const low = wash("morning far", ROSE, 0.42, 0.24, 200, 6);
+      const low = MORNING.far();
       lay(l.stage.depth(0.12), low, 0, ridge - 70, k);
       lay(l.stage.depth(0.2), low, 0, ridge - 40, k * 0.8);
       if (!l.keep?.has(0.4)) lay(l.stage.depth(0.4), low, 0, farRow(G * TILE, 0.4) - 170, k * 0.7);
       // Long light in between the trunks, from the sun's side, down to the floor.
-      const s = shafts({ key: "morning", colour: GOLD, most: 0.5, lean: -0.7, h: 150, n: 8, span: 330, wide: [4, 15], from: [0.02, 0.3], to: [0.8, 1.05], seed: 17 });
+      const s = MORNING.shafts();
       const near = l.stage.depth(0.8);
       across(near, s, -Math.round(view.camX * 0.8) % 330, farRow(G * TILE, 0.8) - 150, k, false);
     },
@@ -1337,7 +1352,7 @@ const FALLS: LevelDef["falls"] = {
       if (seen(HUT.x + 30, HUT.x + 90)) lay(g, pane(HUT_PANE), HUT.x + 50 - paneLeft(HUT_PANE) - view.camX, HUT.g - 31 - view.camY, 0.8, true);
       if (k <= 0) return;
       const y = G * TILE - 200 - view.camY;
-      lay(g, wash("morning near", PALE, 0.34, 0.2, 230, 6), 0, y, k);
+      lay(g, MORNING.near(), 0, y, k);
       // Every trunk and bough has the sun on its left side.
       const y0 = Math.max(0, y);
       litSide(g, 0, y0, view.w, Math.min(view.h - y0, 210), -1, PALE, 0.72 * k, 1);
@@ -1347,7 +1362,7 @@ const FALLS: LevelDef["falls"] = {
       if (k < 1) lampOnGround(l, g, (1 - k) * lampOut(l.v.him.x));
       if (seen(HUT.x + 30, HUT.x + 90)) lay(g, pane(HUT_PANE), HUT.x + 52 - paneLeft(HUT_PANE) - view.camX, HUT.g - view.camY, 0.7);
       if (k <= 0) return;
-      const floor = treeShade("morning", 420, 60, [rgba("#ffe2ae", 0.6), rgba(GOLD, 0.46), ...[0.14, 0.26, 0.38, 0.48].map((a) => rgba("#141a4a", a))], 0.9, 13, 23, [22, 50]);
+      const floor = MORNING.floor();
       g.globalAlpha = k;
       cover(g, floor, tops(l.map));
       g.globalAlpha = 1;

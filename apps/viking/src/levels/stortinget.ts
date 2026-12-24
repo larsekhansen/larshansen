@@ -1,5 +1,5 @@
 import { box } from "@larshansen/pixelkit/backdrop";
-import { across, farRow, glow, lay, over, rgba, rnd, sheet, stepsOf, tops, wave } from "../alive/falling";
+import { byColumn, across, farRow, glow, lay, over, rgba, rnd, sheet, stepsOf, tops, wave } from "../alive/falling";
 import { flakes, hang, onto, under, washed } from "../alive/lamplight";
 import { carrierAt, carrierShown, pathPeriod, pathSteps, stopAt, untilStop, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
@@ -1260,44 +1260,49 @@ function onWall(g: CanvasRenderingContext2D, w: Lit7) {
 }
 
 /** The shafts' tiles under their sloping row of lamps. */
+const LAMPS_OVER = [ESC1, ESC2].flatMap(({ points: [, [x0], [x1]] }) => Array.from({ length: Math.max(0, Math.ceil((x1 + 5 - x0 - 17) / 40)) }, (_, i) => ({ x: x0 + 17 + i * 40, a: i % 2 ? 0.35 : 1 })));
+const shaftAt = byColumn((x) => ({ ramp: shaftRamp(34 * TILE + x), lamps: LAMPS_OVER.filter((q) => Math.abs(34 * TILE + x - q.x) < 35) }));
 const shaftLight = () =>
   sheet("shaft light", 26 * TILE, SHAFT_BOTTOM - SHAFT_TOP, [...COLDS.slice(0, 4), ...TUBES], (x, y) => {
     const wx = 34 * TILE + x;
-    const ramp = shaftRamp(wx);
+    const { ramp, lamps } = shaftAt(x);
     const l = (SHAFT_TOP + y - ramp + 64) / 64;
     if (l < -0.1 || l > 1) return 0;
     let b = 0;
-    for (const [[, [x0], [x1]]] of [[ESC1.points], [ESC2.points]] as const)
-      for (let i = 0, lx = x0 + 17; lx < x1 + 5; lx += 40, i++) {
-        const u = Math.abs(wx - lx) / (4 + 30 * Math.max(0, l) ** 0.75);
-        if (u < 1) b += (i % 2 ? 0.35 : 1) * Math.min(1, (1 - u) * 2.4) * (1.05 - 0.5 * l);
-      }
+    const reach = 4 + 30 * Math.max(0, l) ** 0.75;
+    for (const q of lamps) {
+      const u = Math.abs(wx - q.x) / reach;
+      if (u < 1) b += q.a * Math.min(1, (1 - u) * 2.4) * (1.05 - 0.5 * l);
+    }
     const k = b * 1.2 - 0.34 - 0.5 * (1 - l);
     return k > 0.1 ? 4 + Math.min(4, Math.ceil((k - 0.1) * 5)) : k > -0.02 ? 0 : Math.min(l > 0.6 ? 0 : 4, Math.ceil(-k * 4.6));
   });
 
 /** The rock over the halls, seen as if the hill were cut through: lit from under at the slab's edge, each layer's lip in relief, the dark gathering upward. */
 const OVER_H = 250;
+const overAt = byColumn((x) => {
+  const wx = 60 * TILE + x;
+  const run = LIT7.find((w) => wx >= w.x0 && wx < w.x1);
+  // The lamps' light turned back up on the slab's edge, a scallop over each.
+  let near = 0;
+  if (run) for (const [cx, gives] of run.lamps) {
+    const d = Math.abs(((wx - run.x0 - cx + run.round * 1.5) % run.round) - run.round / 2);
+    near = Math.max(near, gives * (1 - d / 46));
+  }
+  return { ceiling: ceilingAt(Math.floor(wx / TILE)), near, dip: hash(Math.floor(wx / 176), 3) * 9, sway: (wave(wx / 40, 7) - 0.5) * 26 };
+});
 const overHead = () =>
   sheet("over head", (COLS - 60) * TILE, OVER_H, [rgba(COLD, 0.18), rgba(COLD, 0.34), rgba(COLD, 0.48), rgba(COLD, 0.6), rgba(COLD, 0.7), rgba(TUBE, 0.1), rgba(TUBE, 0.2), rgba(TUBE, 0.32)], (x, y) => {
     const wx = 60 * TILE + x;
-    const c = Math.floor(wx / TILE);
-    const run = LIT7.find((w) => wx >= w.x0 && wx < w.x1);
-    const ceiling = ceilingAt(c);
+    const { ceiling, near, dip, sway } = overAt(x);
     const up = OVER_H - 1 - y;
     const wy = ceiling - 1 - up;
-    // The lamps' light turned back up on the slab's edge, a scallop over each.
-    let near = 0;
-    if (run) for (const [cx, gives] of run.lamps) {
-      const d = Math.abs(((wx - run.x0 - cx + run.round * 1.5) % run.round) - run.round / 2);
-      near = Math.max(near, gives * (1 - d / 46));
-    }
     if (up < 2) return near > 0.5 ? 8 : near > 0.1 ? 7 : 6;
     if (up < 3 + near * 13) return near > 0.6 && up < 8 ? 7 : 6;
     // The shale's own layers (`shalePixels`): a lip that takes the light from under, the hollow over it dark.
-    const u = wy + wx * 0.22 + hash(Math.floor(wx / 176), 3) * 9 + 400;
+    const u = wy + wx * 0.22 + dip + 400;
     const layer = Math.floor(u / 9);
-    const deep = Math.max(0, up - 26 + (hash(layer, 9) - 0.5) * 46 + (wave(wx / 40, 7) - 0.5) * 26) / 44;
+    const deep = Math.max(0, up - 26 + (hash(layer, 9) - 0.5) * 46 + sway) / 44;
     const k = Math.min(5, Math.ceil(deep));
     if (up > 34 && hash(layer, 5) < 0.45) {
       if (u % 9 >= 8 && up < 150) return Math.max(0, k - 2);
@@ -1321,9 +1326,10 @@ const massTop = (c: number) => {
   const r = floorRow(c);
   return (at(c, r) === "v" ? r + 2 : r) * TILE;
 };
+const massAt = byColumn((x) => H * TILE - shaftRamp(34 * TILE + x) - 11 + (wave(x / 13, 3) - 0.5) * 9);
 const shaftMass = () =>
   sheet("shaft mass", 26 * TILE, 330, [rgba(COLD, 0.16), rgba(COLD, 0.3), rgba(COLD, 0.42), rgba(COLD, 0.54)], (x, y) => {
-    const d = H * TILE + y - shaftRamp(34 * TILE + x) - 11 + (wave(x / 13, 3) - 0.5) * 9;
+    const d = y + massAt(x);
     return d < 3 ? 0 : d < 20 ? 1 : d < 42 ? 2 : d < 70 ? 3 : 4;
   });
 
@@ -1335,16 +1341,18 @@ const LIPS: readonly number[] = Array.from({ length: COLS - 1 }, (_, i) => i + 1
 const CABINET_AT = { x0: 269 * TILE, x1: 272 * TILE, y: (U - 3) * TILE };
 
 /** The lamps' pools on the floor under them, the platform's edge bright, and the dark of the mass under it. */
+const floorAt = byColumn((x) => [(wave(x / 5, 8) - 0.5) * 0.07, (wave(x / 17, 3) - 0.5) * 10 + (wave(x / 5, 4) - 0.5) * 3]);
 const floorLight = (w: Lit7) =>
   sheet(`floor light ${w.key}`, w.round, 96, [rgba(TUBE, 0.34), rgba(TUBE, 0.24), rgba(TUBE, 0.13), rgba(COLD, 0.16), rgba(COLD, 0.3), rgba(COLD, 0.42), rgba(COLD, 0.54)], (x, y) => {
     let b = 0;
-    for (const [cx, gives] of w.lamps) {
+    // (No pool reaches further down than 17 rows.)
+    if (y < 17) for (const [cx, gives] of w.lamps) {
       const d = Math.abs(((x - cx + w.round * 1.5) % w.round) - w.round / 2);
       b = Math.max(b, (gives > 0.5 ? 1 : 0.6) * (1 - Math.hypot(d / (w.half * 0.95), y / 17)));
     }
-    if (b > 0) b += (wave(x / 5, 8) - 0.5) * 0.07;
+    if (b > 0) b += floorAt(x)[0];
     if (b > 0.03) return b > 0.5 ? 1 : b > 0.26 ? 2 : 3;
-    const deep = y + (wave(x / 17, 3) - 0.5) * 10 + (wave(x / 5, 4) - 0.5) * 3;
+    const deep = y + floorAt(x)[1];
     return deep < 8 ? 0 : deep < 20 ? 4 : deep < 40 ? 5 : deep < 66 ? 6 : 7;
   });
 const cavernFloor: Lit7 = { key: "cavern", x0: CAVERN.x0, x1: CAVERN.x1, lamp: CAVERN.y, top: 0, floor: P * TILE, round: CAVERN.gap, lamps: [[40, 1]], half: 40 };
