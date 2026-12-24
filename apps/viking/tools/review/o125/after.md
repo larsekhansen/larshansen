@@ -54,9 +54,9 @@ last two columns are the megapixels of canvas kept at the end of a visit.
 | **All** | **73, 242** | **31, 25** | **70, 216** | **27, 23** | 89 → 77 | 248 → 91 |
 <!-- /RUNS -->
 
-**What it reaches.** The three levels the order names first hold: no frame that made something is over at Akershus upright (102 ms before, 10
-now) nor at Rådhuset either way up, and the two worst of all, Fram's hall (238) and the mud at Østensjøvannet (242), are 15 and 10. Of 143 frames over in all
-thirty-four runs 58 are left, most of them 12 to 16 ms over. **The aim of none over 12 is not reached everywhere.** What is left over 14, and why:
+**What it reaches.** No frame that made something is over at Akershus upright (102 ms over before, 10 now) nor at Rådhuset either way up; Akershus on its side has
+one, at 12.2. The two worst of all, Fram's hall (238) and the mud at Østensjøvannet (242), are 15 and 10. Of 143 frames over in all thirty-four runs 58
+are left: 43 of them 12 to 16 ms over, ten 16 to 20, five 20 to 25 (two at Slottet, three in the encore). **The aim of none over 12 is not reached everywhere.** What is left over 14, and why:
 
 - **Slottet, 22 upright and 18 on its side**: the palace, the University and the town houses. A front's painter is run for its first 96 columns at once, and its code
   is cold the first time: the same painter's second stretch is quicker. The 17 May crowd makes this level's frames uneven before and after.
@@ -161,7 +161,7 @@ The 85 places, two passes each, main and this code turn about (`glance/perf.ts`)
 | | Upright | On its side |
 |---|---|---|
 | Mean of the 85 | 25.45 → 24.62 | 24.21 → 22.30 |
-| The ten heaviest | 35.9 → 34.9 | 35.4 → 33.1 |
+| The ten heaviest, their mean | 35.9 → 34.9 | 35.4 → 33.1 |
 | Rectangles a frame | 3,638 → 3,445 | 4,371 → 4,175 |
 | Most over at one place | Nordmarka +1.0, Ekeberg +0.9 | Slottet +2.4 (one place; the rest +0.4 or less) |
 | Most under | Gamle Oslo -6.2 | Gamle Oslo -8.4 |
@@ -176,6 +176,10 @@ What the light costs at Akerselva and Ekeberg on their side (light on less light
 | Akerselva, heavy 2 | 3.8 | 1.8 | | Ekeberg, heavy 2 | 3.0 | 1.8 |
 | Akerselva, heavy 3 | 3.9 | 2.4 | | Ekeberg, heavy 3 | 1.6 | 1.5 |
 
+Of the ten heaviest one by one, three upright read heavier: Langkaia's start 39.5 → 40.2, Nordmarka's heavy 3 38.0 → 39.0 and heavy 1 34.2 → 34.5. The two
+passes of one build differ by as much there (Langkaia 40.7 and 38.2 on main, 40.6 and 39.9 now; Nordmarka 38.4 and 37.6, 38.3 and 39.7), so two passes cannot
+say whether that is real. On its side none is heavier.
+
 Nothing is made ahead, so nothing is spent on it in any frame. Slottet's one place on its side (step 2875) is 2 to 3 ms up in both passes of this
 still measure, with fewer rectangles and copies; along the route the 56 frames round it take the same (27.1 and 28.9 before, 28.1 and 27.6 now).
 
@@ -188,7 +192,7 @@ still measure, with fewer rectangles and copies; along the route the 56 frames r
 | Order 78's day walk | **380 of 380 the same** |
 | The front page | **28 of 28 the same** |
 | The 51 run files; the maze's ghosts | **51 of 51 the same**; the maze's runs and ghosts the same (against order 124's, which is origin/main now) |
-| Mean frame | lower both ways up (section 5) |
+| Mean frame | lower both ways up; three of the ten heaviest upright read 0.3 to 1.0 ms heavier, within what two passes differ (section 5) |
 | Memory kept | 89 → 77 MP added up over the seventeen upright, 248 → 91 on its side; three levels upright keep 0.1 MP more (Langkaia, Rådhuset, Holmenkollen), Holmenkollen on its side too |
 | The quality ladder | never moved by a frame that made something, before or now (top of this page) |
 | First script | 53,227 → 53,356 bytes gzipped by the root build (+129; 400 allowed; the limit is 58,500) |
@@ -202,7 +206,7 @@ still measure, with fewer rectangles and copies; along the route the 56 frames r
 ## 7. Found, and not fixed
 
 - **A riveter's shot that is not a number** (`apps/viking/src/game/enemies.ts`, about line 256): when he runs at exactly the shot's own speed the
-  leading shot divides nought by nought, and drawing it throws, which on the page shows the "something broke" card. Seen at Bjørvika, step 2880, x about 3500,
+  leading shot divides by nought, and drawing it throws, which on the page shows the "something broke" card. Seen at Bjørvika, step 2880, x about 3500,
   two frames, on origin/main too. The same shot is used at Bygdøy, Gamlebyen and Korketrekkeren. Not mended here: nothing the game does was to change.
 - **A ridge's lit windows come again 64 rows down** (`apps/viking/src/alive/upright.ts`, `ridge`: `lit` is keyed by `x * 64`), pale dots in the ridge's foot
   where the ground does not hide it. Kept, to the pixel.
