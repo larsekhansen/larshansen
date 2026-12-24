@@ -20,10 +20,10 @@ the same two tones for every pixel of a darker brick. Unset, the kit runs the co
 
 | Section | State | Why |
 |---|---|---|
-| 1 the tool and the guard | Done | `tools/first.ts`; `game/making.test.ts` counts rectangles and pixels written, needs no clock, and has a control: with Akershus's stonework made as on main it counts 68,360 in a frame where 16,000 is the limit (the most any level makes now is 13,379) |
+| 1 the tool and the guard | Done | `tools/first.ts`; `game/making.test.ts` counts rectangles and pixels written, needs no clock, and has a control: with Akershus's stonework made as on main it counts 66,889 in a frame where 16,000 is the limit (the most any level makes now is 12,887, Bygdøy upright) |
 | 2 the runs | Partly | From 143 frames over to 58, the worst from 242 ms to 25; the aim was none (below) |
 | 3 the way in | Partly | About two thirds of today's, not half (below) |
-| 4 if there is room | Partly | #433 item 2 and item 4 done (Gamle Oslo's brick and windows are pieces; the opera is left out once he is well past it). The two places at Akerselva and two at Ekeberg: ROOMTEXT |
+| 4 if there is room | Done | The light at Akerselva and Ekeberg on their side costs 0.9 to 2.7 ms at all ten places now, where five were over 3 (3.5 to 3.9): the shafts were worked out anew each frame before their kept sheet was asked for. #433 items 2 and 4: Gamle Oslo's brick and windows are pieces, 4 to 8 ms a frame less at its three heaviest places; the opera is left out once he is well past it |
 
 ## 2. The runs: the table
 
@@ -153,5 +153,30 @@ ahead (ADR 0103 says why).
 | Clouds, ridges, stars (every level's sky) | most of a way in | Strips; asked for first and worked out after; what is mostly nothing or one colour says so |
 | Faces in a talk (the encore) | 32 ms | Cheaper: the outline asked once a pixel, painted a colour at a time |
 | Gamle Oslo's brick factory and its windows (#433) | 2,600 rectangles in every frame | Kept as pieces |
+
+## 5. The mean frame
+
+The 85 places, two passes each, main and this code turn about (`glance/perf.ts`), ms:
+
+| | Upright | On its side |
+|---|---|---|
+| Mean of the 85 | 25.45 → 24.62 | 24.21 → 22.30 |
+| The ten heaviest | 35.9 → 34.9 | 35.4 → 33.1 |
+| Rectangles a frame | 3,638 → 3,445 | 4,371 → 4,175 |
+| Most over at one place | Nordmarka +1.0, Ekeberg +0.9 | Slottet +2.4 (one place; the rest +0.4 or less) |
+| Most under | Gamle Oslo -6.2 | Gamle Oslo -8.4 |
+
+What the light costs at Akerselva and Ekeberg on their side (light on less light off, the middle of three passes each):
+
+| Place | Main | Now | | Place | Main | Now |
+|---|---|---|---|---|---|---|
+| Akerselva, start | 1.3 | 0.9 | | Ekeberg, start | 3.6 | 2.7 |
+| Akerselva, middle | 2.4 | 1.5 | | Ekeberg, middle | 3.5 | 2.5 |
+| Akerselva, heavy 1 | 3.8 | 2.4 | | Ekeberg, heavy 1 | 2.5 | 1.2 |
+| Akerselva, heavy 2 | 3.8 | 1.8 | | Ekeberg, heavy 2 | 3.0 | 1.8 |
+| Akerselva, heavy 3 | 3.9 | 2.4 | | Ekeberg, heavy 3 | 1.6 | 1.5 |
+
+Nothing is made ahead, so nothing is spent on it in any frame. Slottet's one place on its side (step 2875) is 2 to 3 ms up in both passes of this
+still measure, with fewer rectangles and copies; along the route the 56 frames round it take the same (27.1 and 28.9 before, 28.1 and 27.6 now).
 
 MEASURES

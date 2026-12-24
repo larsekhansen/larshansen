@@ -316,6 +316,7 @@ describe("nothing seen for the first time holds a frame (order 125, ADR 0103)", 
     const most = Math.max(...along("akershus", defs.get("akershus")!, 390, 844).slice(1).map((f) => f.made));
     STONEWORK.square = quick;
     forget();
+    if (process.env.SHOW) console.log(`akershus as it was ${most}`);
     expect(most).toBeGreaterThan(MOST * 2);
   });
 
