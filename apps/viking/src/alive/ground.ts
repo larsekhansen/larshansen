@@ -870,11 +870,24 @@ function onSheet(p: Piece) {
   p.sx = (slot % (SHEET / W)) * W;
   p.sy = Math.floor(slot / (SHEET / W)) * CELL_H;
   slot++;
-  const g = sheet.getContext("2d")!;
+  runsOnto(sheet.getContext("2d")!, p, p.sx, p.sy, W);
+}
+/** A piece's runs put where nothing is yet, `w` wide, its top left at (x, y): written in one go (order 125), what is see-through painted. */
+function runsOnto(g: CanvasRenderingContext2D, p: Piece, x: number, y: number, w: number) {
   const r = p.runs;
+  let wide = 0;
+  for (let i = 0; i < r.length; i += 4) wide = Math.max(wide, r[i] + r[i + 2]);
+  const data = wide > w ? null : room(g, w, p.h);
+  const inks = p.ink.map((c) => (data ? inkOf(c) : 0));
+  if (data) {
+    const px = new Uint32Array(data.data.buffer);
+    for (let i = 0; i < r.length; i += 4) px.fill(inks[r[i + 3]], r[i + 1] * w + r[i], r[i + 1] * w + r[i] + r[i + 2]);
+    g.putImageData(data, x, y);
+  }
   for (let i = 0; i < r.length; i += 4) {
+    if (inks[r[i + 3]]) continue;
     g.fillStyle = p.ink[r[i + 3]];
-    g.fillRect(p.sx + r[i], p.sy + r[i + 1], r[i + 2], 1);
+    g.fillRect(x + r[i], y + r[i + 1], r[i + 2], 1);
   }
 }
 
@@ -1292,13 +1305,8 @@ export function drawProp(p: Piece, x: number, y: number, w: number) {
   }
   let c = propCanvas.get(p);
   if (!c) {
-    const r = p.runs;
     c = blank(w, p.h);
-    const g = c.getContext("2d")!;
-    for (let i = 0; i < r.length; i += 4) {
-      g.fillStyle = p.ink[r[i + 3]];
-      g.fillRect(r[i], r[i + 1], r[i + 2], 1);
-    }
+    runsOnto(c.getContext("2d")!, p, 0, 0, w);
     propCanvas.set(p, c);
   }
   // A slice of something longer (the sledge run's snow, four pixels a ledge) has no edges of its own.
@@ -1464,11 +1472,18 @@ function ledgeBody(x: number, y: number, c: number, first: boolean, last: boolea
 
 /**
  * A kept square of the kit's stonework, block by block (order 125): the square in mortar, then each block's face over it, some seven
- * hundred rectangles where the kit's own way asks each of its 16,384 pixels and paints it. The same pixels (`game/making.test.ts`).
+ * hundred of them where the kit's own way asks each of its 16,384 pixels and paints it. The same pixels (`game/making.test.ts`).
  */
 export function stones(g: CanvasRenderingContext2D, stone: Stone, x0: number, y0: number, side: number) {
-  g.fillStyle = stone.mortar;
-  g.fillRect(0, 0, side, side);
+  const inks = [stone.mortar, stone.dark, stone.base, stone.light].map(inkOf);
+  const data = inks.every(Boolean) ? room(g, side, side) : null;
+  const px = data && new Uint32Array(data.data.buffer);
+  // Written where it can be, painted where not.
+  const face = (x: number, y: number, w: number, h: number, i: number) => {
+    if (px) for (let j = y; j < Math.min(side, y + h); j++) px.fill(inks[i], j * side + x, j * side + x + w);
+    else (g.fillStyle = [stone.mortar, stone.dark, stone.base, stone.light][i]), g.fillRect(x, y, w, h);
+  };
+  face(0, 0, side, side, 0);
   for (let y = 0; y < side; y += 4) {
     const course = (y0 + y) / 4;
     const offset = (course * 5) % 7;
@@ -1477,11 +1492,12 @@ export function stones(g: CanvasRenderingContext2D, stone: Stone, x0: number, y0
     for (let b = Math.floor((x0 + offset) / 6); b * 6 - offset < x0 + side; b++) {
       const n = Math.sin(b * 12.9898 + course * 78.233) * 43758.5453;
       const shade = n - Math.floor(n);
-      g.fillStyle = shade < 0.33 ? stone.dark : shade < 0.75 ? stone.base : stone.light;
       const x = b * 6 - offset + 1 - x0;
-      g.fillRect(Math.max(0, x), y, Math.min(side, x + 5) - Math.max(0, x), rows);
+      const from = Math.max(0, x);
+      if (x < side && x + 5 > 0) face(from, y, Math.min(side, x + 5) - from, rows, shade < 0.33 ? 1 : shade < 0.75 ? 2 : 3);
     }
   }
+  if (data) g.putImageData(data, 0, 0);
 }
 STONEWORK.square = stones;
 
