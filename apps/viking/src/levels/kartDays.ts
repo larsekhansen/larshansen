@@ -11,7 +11,7 @@ import { FIRE } from "../alive/rockets";
 import { flagFlying } from "../alive/things";
 import { FAR_HOUSES, bank } from "../render/backdrop";
 import { LINE } from "./index";
-import { DIP, LINE_1_END, LINE_Y, stationX } from "./kart";
+import { DIP, GATE_COL, LINE_1_END, LINE_Y, stationX } from "./kart";
 import type { Laid, View } from "./types";
 
 // The days the line map keeps (order 127, ADR 0105): how the winter, jul, New Year's night, 17 May and midsummer's eve look on it. What day
@@ -105,7 +105,7 @@ export function farWinter(ground: number, snow: number) {
 }
 
 /** A winter's day over the fjord: snow in the air, high and thin, and the low sun coming through it. The other hours are the kit's. */
-SNOWY.map = { day: { top: "#8da2bd", band: ["#c3cedc", 0.62], low: "#efe6de", sun: { x: 0.785, up: 46, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
+SNOWY.map = { day: { top: "#7f97b9", band: ["#b4c3d8", 0.62], low: "#d6d7e5", sun: { x: 0.785, up: 46, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
 
 /** Winter's water by day and what it is laid with, and the thin ice along the shores. */
 const COLD = "#1d3048";
@@ -370,7 +370,7 @@ export function platesWinter(l: Lit, y: number, snow: number) {
 const GLIMT = ["#ffc68c", "#ffdcb0", "#fff0cf"] as const;
 const WHITE_LIGHT = "#fff3de";
 /** The great tree: a spruce taller than the Barcode, behind him where the line begins, and its middle column. */
-export const TREE = { x: 63, w: 39, h: 76 };
+export const TREE = { x: 63, w: 39, h: 73 };
 const NEEDLES = [mix(PLANTS.spruce, INK, 0.45), mix(PLANTS.spruce, INK, 0.2), PLANTS.spruce, "#3f6e48"];
 interface Spruce {
   px: (string | null)[];
@@ -573,14 +573,14 @@ export function julLit(l: Lit, g: CanvasRenderingContext2D, y: Shown) {
 export function julAir(l: Lit, g: CanvasRenderingContext2D, water: number, jul: number) {
   const x = TREE.x - view.camX;
   if (!jul || x < -60 || x > view.w + 60) return;
-  lay(g, glow("jul tree", 52, stepsOf(GLIMT[1], 12, 0.34, 0.012), 1, 0.04), x - 52, LINE_Y - 38 - 52 - view.camY, jul, false);
+  lay(g, glow("jul tree", 44, stepsOf(GLIMT[1], 12, 0.34, 0.012), 1.1, 0.04), x - 44, LINE_Y - 34 - 48 - view.camY, jul, false);
   g.fillStyle = WHITE_LIGHT;
   for (const [n, [dx, up]] of jultre().lights.entries()) {
     const y = Math.round(water + up * 0.82);
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 2; k++) {
       const s = Math.sin(l.t * 0.03 + n * 2.1 + k * 1.7);
-      g.globalAlpha = jul * (0.5 - k * 0.13) * (0.62 + 0.38 * s);
-      g.fillRect(Math.round(x + dx + Math.sin(l.t * 0.021 + up * 0.4 + k) * (0.6 + up * 0.012)), y + k * 2, k ? 1 : 2, 1);
+      g.globalAlpha = jul * (0.52 - k * 0.16) * (0.62 + 0.38 * s);
+      g.fillRect(Math.round(x + dx + Math.sin(l.t * 0.021 + up * 0.4 + k) * (0.6 + up * 0.012)), y + k * 3, k ? 1 : 2, 1);
     }
   }
   g.globalAlpha = 1;
@@ -626,7 +626,7 @@ export function flagsMay(v: View, cols: number, open: (i: number) => boolean, sh
     const end = open(LINE.length - 1) ? cols * TILE : (LINE_1_END + 1) * TILE;
     // Between the lamps, and none where a station's own stands or a door is.
     for (let x = 4.5 * TILE; x < end; x += 3 * TILE) {
-      if (inDip(x) || !seen(x) || STOPS.some((s, i) => (open(i) && Math.abs(s - 27 - x) < 14) || Math.abs(s - x) < 11)) continue;
+      if (inDip(x) || !seen(x) || Math.abs(x - GATE_COL * TILE - 8) < 24 || STOPS.some((s, i) => (open(i) && Math.abs(s - 27 - x) < 14) || Math.abs(s - x) < 11)) continue;
       const k = Math.floor((t + x) / 15) % 3;
       R(x, LINE_Y - 17, 1, 17, METAL.flagpole);
       drawProp(custom(`kart may flag ${k}`, 9, 9, SMALL[k]), x + 1, LINE_Y - 18, 9);

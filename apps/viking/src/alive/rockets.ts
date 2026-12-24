@@ -61,7 +61,7 @@ export function rocketOf(k: number): Rocket | null {
   const n = (i: number) => hash(k, i, 127, 61);
   const kind = n(1) < 0.42 ? "round" : n(1) < 0.7 ? "willow" : n(1) < 0.84 ? "ring" : "palm";
   const c = n(2);
-  const colour: Colour = kind === "willow" ? "gold" : c < 0.34 ? "gold" : c < 0.6 ? "white" : c < 0.8 ? "green" : "red";
+  const colour: Colour = kind === "willow" ? "gold" : c < 0.2 ? "gold" : c < 0.46 ? "white" : c < 0.74 ? "green" : "red";
   // Some are farther off: smaller, and lower over the ridge.
   const off = n(3) < 0.4;
   return { k, opens: s + n(4) * JITTER, kind, colour, x: n(5), up: off ? n(6) * 0.2 : 0.14 + n(6) * 0.86, r: off ? 7 + n(7) * 3 : 13 + n(7) * 4.7 };
@@ -84,14 +84,17 @@ export interface Spark {
   /** 0 the bright, 1 the body, 2 the dying. */
   tone: number;
   a: number;
+  /** How far back in its own trail, 0 the spark itself. */
+  back: number;
 }
 /** Its sparks at an age (s), from where it opened: out fast and then hardly at all, hanging, and sinking slowly as each burns out in its own time. */
 export function sparks(r: Rocket, age: number, out: Spark[] = []): Spark[] {
   out.length = 0;
-  const n = r.r < 11 ? 16 : r.kind === "palm" ? 11 : r.kind === "ring" ? 22 : r.kind === "willow" ? 26 : 42;
+  const n = r.r < 11 ? 16 : r.kind === "palm" ? 11 : r.kind === "ring" ? 22 : r.kind === "willow" ? 24 : 40;
   const reach = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t / 0.42));
   const sinks = r.kind === "willow" ? 2.6 : r.kind === "palm" ? 1.9 : 1.2;
-  const tail = r.kind === "willow" ? 5 : r.kind === "palm" ? 6 : 2;
+  // A willow and a palm draw their trails after them as long as they fall; the others' sparks streak only while they fly out.
+  const tail = r.kind === "willow" ? 4 : r.kind === "palm" ? 5 : r.r >= 11 && age < 1.6 ? 2 : 1;
   const a = bright(age);
   if (!a) return out;
   for (let i = 0; i < n; i++) {
@@ -108,18 +111,28 @@ export function sparks(r: Rocket, age: number, out: Spark[] = []): Spark[] {
       const d = far * reach(t);
       const y = Math.sin(turn) * d * (r.kind === "ring" ? 0.5 : 0.94) + sinks * Math.max(0, t - 0.3) ** 1.35;
       const left = 1 - age / dies;
-      out.push({ x: Math.cos(turn) * d, y, tone: age < 0.7 + q * 0.9 && !j ? 0 : left < 0.26 || j > 3 ? 2 : 1, a: a * (1 - j * (tail < 3 ? 0.45 : 0.15)) * Math.min(1, left * 4) });
+      out.push({ x: Math.cos(turn) * d, y, tone: age < 0.7 + q * 0.9 && !j ? 0 : left < 0.26 || j > 3 ? 2 : 1, a: a * (1 - j * (tail < 3 ? 0.45 + Math.max(0, age - 0.8) * 0.65 : 0.17)) * Math.min(1, left * 4), back: j });
     }
   }
   return out;
 }
 
-/** The still picture of reduced motion: these, a second and a half after they opened; more once it is the new year. */
-const STILL = { before: 3, after: 7 };
-const still = (s: number): [Rocket, number][] => {
-  const n = s >= 0 && s < 1500 ? STILL.after : STILL.before;
-  return Array.from({ length: n }, (_, i) => [{ k: 100 + i * 7, opens: 0, kind: (["round", "willow", "ring", "palm"] as const)[i % 4], colour: (["white", "gold", "green", "red"] as const)[i % 4], x: (i * 0.62 + 0.18) % 1, up: [0.42, 0.7, 0.2, 0.55, 0.08, 0.9, 0.3][i], r: [15, 17, 11, 14, 8, 13, 12][i] }, 1.5]);
-};
+/** The still picture of reduced motion: seven rockets, each as it is a second and a half after it opened. Three hang there from 18:00; the others come with the new year and go after 25 minutes, each change over half a minute. */
+const STILL: readonly Rocket[] = [0.42, 0.7, 0.2, 0.55, 0.08, 0.9, 0.3].map((up, i) => ({
+  k: 100 + i * 7,
+  opens: 0,
+  kind: (["round", "willow", "ring", "palm"] as const)[i % 4],
+  colour: (["white", "gold", "green", "red"] as const)[i % 4],
+  x: (i * 0.62 + 0.18) % 1,
+  up,
+  r: [15, 17, 11, 14, 8, 13, 12][i]
+}));
+const SLOWLY = 30;
+export type Seen = readonly [rocket: Rocket, age: number, share: number];
+export function stillAt(s: number): Seen[] {
+  const share = (from: number, until: number) => Math.max(0, Math.min(1, (s - from) / SLOWLY, (until - s) / SLOWLY));
+  return STILL.map((r, i): Seen => [r, 1.5, i < 3 ? share(FROM, UNTIL) : share(0, 1500)]).filter(([, , a]) => a > 0);
+}
 
 /** The rows of the world the ridge's top, the lowest opening and the far water's edge are at, over the line's own. */
 export interface Over {
@@ -132,7 +145,7 @@ export function rockets(l: Lit, s: number | null, o: Over) {
   quality.rockets = false;
   if (s === null) return;
   const calm = view.reduced;
-  const list: [Rocket, number][] = calm ? still(s) : aloft(s).map((r) => [r, s - r.opens]);
+  const list: Seen[] = calm ? stillAt(s) : aloft(s).map((r) => [r, s - r.opens, 1]);
   quality.rockets = !calm && list.length > 0;
   if (!list.length) return;
   const was = ctx();
@@ -147,8 +160,8 @@ export function rockets(l: Lit, s: number | null, o: Over) {
   const t = calm ? 0 : l.t;
   // In the ten minutes the town itself lights the air over the ridge: up through the last minute, and down again slowly.
   const glows = s < 0 ? Math.max(0, 1 + s / 60) : s < 600 ? 1 : Math.max(0, 1 - (s - 600) / 600);
-  if (glows > 0) lay(sky, wash("new year", FIRE.gold[0], 0.15, 0.46, 96, 7), 0, o.line + 8 - 96 - view.camY, glows, false);
-  for (const [r, age] of list) {
+  if (glows > 0) lay(sky, wash("new year", FIRE.gold[0], 0.1, 0.46, 96, 6), 0, o.line + 8 - 96 - view.camY, glows, false);
+  for (const [r, age, share] of list) {
     // A weak phone has half of them (rungs 2 and under), and none of the glow round them.
     if (quality.rung < 3 && r.k & 1 && !calm) continue;
     const x = Math.round(((((r.x * span - from) % span) + span) % span) - 36);
@@ -167,13 +180,14 @@ export function rockets(l: Lit, s: number | null, o: Over) {
       }
       continue;
     }
-    const a = bright(age);
+    const a = bright(age) * share;
     const wide = r.r < 11 ? 17 : 36;
     if (quality.rung > 2) lay(sky, glow(`rocket ${r.colour}`, wide, stepsOf(c[1], 7, 0.26, 0.025)), x - wide, y - wide, a, false);
     const all = sparks(r, age, pool);
+    let tone = -1;
     for (const p of all) {
-      sky.globalAlpha = p.a;
-      sky.fillStyle = c[p.tone];
+      sky.globalAlpha = p.a * share;
+      if (p.tone !== tone) sky.fillStyle = c[(tone = p.tone)];
       sky.fillRect(Math.round(x + p.x), Math.round(y + p.y), 1, 1);
     }
     if (!water) continue;
@@ -182,12 +196,15 @@ export function rockets(l: Lit, s: number | null, o: Over) {
     const near = r.r >= 11;
     road(water, t, x, shore + 1, shore + (near ? 74 : 40), near ? [3, 9] : [2, 5], [0.2, 0.36, 0.52, 0.68].map((k) => rgba(c[1], k)), near ? 7 : 9, 2, false, a);
     const drift = Math.floor(t / 11);
+    tone = -1;
     for (let i = 0; i < all.length; i++) {
       const p = all[i];
+      // The water holds the sparks and not their trails.
+      if (p.back & 1 || p.back > 2) continue;
       const deep = Math.round((shore - y - p.y) * 0.42);
       if (deep < 0 || (deep * 5 + drift + ((deep * 7) % 3)) % 4 === 0) continue;
-      water.globalAlpha = p.a * Math.max(0.3, 0.9 - deep / 170);
-      water.fillStyle = c[Math.min(2, p.tone)];
+      water.globalAlpha = p.a * share * Math.max(0.3, 0.9 - deep / 170);
+      if (p.tone !== tone) water.fillStyle = c[(tone = p.tone)];
       water.fillRect(Math.round(x + p.x * 1.05 + Math.sin(t * 0.05 + deep * 0.8) * (0.6 + deep * 0.025)) - 1, shore + deep, i % 3 ? 2 : 4, 1);
     }
   }

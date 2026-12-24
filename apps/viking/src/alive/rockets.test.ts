@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CLIMB, FROM, HANG, OPENS, type Rocket, SLOT, UNTIL, aloft, bright, rocketOf, sparks } from "./rockets";
+import { CLIMB, FROM, HANG, OPENS, type Rocket, SLOT, UNTIL, aloft, bright, rocketOf, sparks, stillAt } from "./rockets";
 
 // Order 127 (ADR 0105): New Year's night over the fjord, held fair to the eyes (ADR 0098) over the whole of it, and the same for
 // everyone who looks at the same moment.
@@ -75,5 +75,22 @@ describe("the rockets of New Year's night", () => {
       for (const r of aloft(s + 1 / 60)) if (!now.includes(r.k)) expect(s + 1 / 60 - (r.opens - CLIMB)).toBeLessThan(1 / 59);
       for (const k of now) if (!ks(s + 1 / 60).includes(k)) expect(s + 1 / 60 - (rocketOf(k)!.opens + HANG)).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  test("with reduced motion it is one hanging picture: nothing in it moves, and no rocket of it comes or goes in less than half a minute", () => {
+    expect(stillAt(FROM - 1)).toEqual([]);
+    expect(stillAt(UNTIL + 1)).toEqual([]);
+    expect([stillAt(-7200).length, stillAt(300).length, stillAt(3600).length]).toEqual([3, 7, 3]);
+    let quick = 0;
+    for (const from of [FROM - 5, -5, 1465, UNTIL - 40])
+      for (let s = from; s < from + 45; s += 1 / 15) {
+        const was = new Map(stillAt(s).map(([r, , a]) => [r.k, a]));
+        for (const [r, age, a] of stillAt(s + 1 / 15)) {
+          expect(age).toBe(1.5);
+          quick = Math.max(quick, Math.abs(a - (was.get(r.k) ?? 0)));
+        }
+      }
+    // A frame at rest is a fifteenth of a second.
+    expect(quick).toBeLessThanOrEqual(1 / 15 / 30 + 1e-9);
   });
 });
