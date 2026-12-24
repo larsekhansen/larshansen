@@ -29,3 +29,10 @@ torches' roads and what stands over the harbour lie on the water, in place of th
 warm where a flame stands in it. When the serpent has gone under, the light comes in over the water in this order: the colour on it, the
 sun's road from far out, the pier's crest, the trees and houses, the longship's head. Five seconds, as the dawn was; with reduced motion the
 last picture at once.
+
+## 5. Østensjøvannet
+
+The evening's last band lies rose on the left behind the mist, and down in the lake. The mist lies between the far shore and the trees,
+and in among the trunks; every birch has its pale edge on the left; the trees stand on their heads in the water he runs over. From the last
+stretch on, the sun comes up on the right: its road on the lake, the mist gold, the far hide's boards and posts lit from the side and their
+shade out over the bank. How far it has come goes with how far he has walked, and it goes on after the rune.
