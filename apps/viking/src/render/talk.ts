@@ -262,10 +262,11 @@ function portrait(key: string, make: () => Frame): HTMLCanvasElement {
     c.height = FACE;
     const g = c.getContext("2d")!;
     const r = f.runs;
-    for (let i = 0; i < r.length; i += 4) {
-      g.fillStyle = f.ink[r[i + 3]];
-      g.fillRect(r[i], r[i + 1], r[i + 2], 1);
-    }
+    // A colour at a time (order 125): telling a canvas of a colour costs more than a run of it.
+    f.ink.forEach((colour, k) => {
+      g.fillStyle = colour;
+      for (let i = 0; i < r.length; i += 4) if (r[i + 3] === k) g.fillRect(r[i], r[i + 1], r[i + 2], 1);
+    });
     kept.set(key, c);
   }
   return c;

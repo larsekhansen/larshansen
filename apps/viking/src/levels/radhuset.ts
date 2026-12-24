@@ -622,7 +622,9 @@ function reliefFrame(g: Grid, w: number, h: number, frame: Stuff, ground: (i: nu
 function sculptOver(g: Grid, s: Sil, stuff: Stuff, shadow: string, x0: number, y0: number) {
   const rows = s.rows();
   const at = (r: number, c: number) => (rows[r]?.[c] ?? ".") !== ".";
-  rows.forEach((row, r) => [...row].forEach((ch, c) => ch === "." && at(r - 1, c - 1) && dot(g, x0 + c, y0 + r, shadow)));
+  rows.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) if (row[c] === "." && at(r - 1, c - 1)) dot(g, x0 + c, y0 + r, shadow);
+  });
   sculpt(g, rows, stuff, x0, y0);
 }
 /** The granite relief over the passage, `w` x `h` inside its frame. */

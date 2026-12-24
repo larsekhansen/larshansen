@@ -780,23 +780,26 @@ export { put as prop, made, dot, box, T as tone, type Grid };
  */
 export function sculpt(g: Grid, rows: readonly string[], s: Stuff, ox = 0, oy = 0) {
   const at = (r: number, c: number) => (rows[r]?.[c] ?? ".") !== ".";
-  rows.forEach((row, r) =>
-    [...row].forEach((ch, c) => {
-      if (ch === ".") return;
+  rows.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === ".") continue;
       let i = ch === "x" ? 0 : ch === "s" ? 1 : ch === "h" ? 3 : 2;
       if (ch === "o") i = !at(r - 1, c) || !at(r, c - 1) ? 3 : !at(r + 1, c) || !at(r, c + 1) ? 1 : 2;
       dot(g, ox + c, oy + r, T(s, i));
-    })
-  );
+    }
+  });
 }
 
 /** A grid of letters `w` x `h`, all `.`, to draw a silhouette into for `sculpt`; `fill` sets a letter where `inside` says. */
 export function silhouette(w: number, h: number) {
-  const g: string[][] = Array.from({ length: h }, () => new Array<string>(w).fill("."));
+  // A row is laid out when something is first set in it (order 125: a frieze is sixteen of these, each a figure).
+  const g: string[][] = [];
+  const none = ".".repeat(w);
   const set = (x: number, y: number, ch = "o") => {
     x = Math.round(x);
     y = Math.round(y);
-    if (x >= 0 && y >= 0 && x < w && y < h) g[y][x] = ch;
+    if (x >= 0 && y >= 0 && x < w && y < h) (g[y] ??= new Array<string>(w).fill("."))[x] = ch;
   };
   return {
     set,
@@ -823,7 +826,7 @@ export function silhouette(w: number, h: number) {
       y = Math.round(y);
       if (g[y]?.[x] && g[y][x] !== ".") g[y][x] = ch;
     },
-    rows: () => g.map((r) => r.join(""))
+    rows: () => Array.from({ length: h }, (_, y) => g[y]?.join("") ?? none)
   };
 }
 

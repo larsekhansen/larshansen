@@ -885,7 +885,9 @@ function monolithPiece(g: Grid) {
     const s = silhouette(w, h);
     draw(s);
     const n = next++;
-    s.rows().forEach((row, y) => [...row].forEach((ch, x) => ch !== "." && within(x, y) && (id[y * w + x] = n)));
+    s.rows().forEach((row, y) => {
+      for (let x = row.indexOf("o"); x >= 0 && x < w; x++) if (row[x] !== "." && within(x, y)) id[y * w + x] = n;
+    });
   };
   const heads: [number, number][] = [];
   // The figures from the plinth up (order 114, #150: they were thick strokes, and read as cracks in a grey column): bodies drawn as a
