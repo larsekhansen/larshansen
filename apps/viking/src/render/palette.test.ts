@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
-import { TINT } from "@larshansen/pixelkit/paint";
+import { ENEMY, FLAG, INK, ROLES, STAND, WHITE } from "@larshansen/pixelkit/palette";
+import { TINT, mix } from "@larshansen/pixelkit/paint";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { skyFor } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import type { Laid, LevelDef, View } from "../levels/types";
 import type { Edges } from "../alive/falling";
-import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb, levelPaint } from "./fields";
+import { FIELD_SHARE, backdropBand, colourBlind, deltaE, levelFields, mixRgb, parseColour, percentile, satVal, shares, tinted, type Painted, type Rgb, MAP_DAYS, levelPaint } from "./fields";
 import { airOf, hazeOf } from "./haze";
 import { LEANS } from "../alive/glamour";
 import { DAY_RIM, HIM_RIM as HIM_RIM_BY, RIM as HIM_RIM, RIM_ALPHA } from "./feel";
@@ -16,6 +16,8 @@ import type { EnemyWalk, PaintWalk, PaletteJob } from "./palette.walk";
 import { fresh } from "../game/progress";
 import { kartDef } from "../levels/kart";
 import { kartArt } from "../levels/kartArt";
+import { ON_WATER, WINTER_WATER } from "../levels/kartDays";
+import { momentOf } from "../alive/calendar";
 import { paintWalk } from "./palette.walk";
 import { workerPool } from "./workers";
 import { BAND_SPEED } from "../alive/band";
@@ -493,16 +495,17 @@ describe("light and shade that fall are never a role's colour", () => {
     const groups: [readonly string[], number][] = [[BODY, 0.25], [TOP_AND_BODIES, 0.8], [[ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark], 0.8], [ROLES.COLOURS.now, 0.8], [ROLES.COLOURS.use, 0.8], [ROLES.COLOURS.calm, 0.8]];
     const near: string[] = [];
     const lit: string[] = [];
-    // Every place with a T-bane station, the encore, which has none, and the line map at each hour it has (order 126).
-    for (const st of [...BUILT, { id: "encore" }, { id: "kart" }]) {
+    // Every place with a T-bane station, the encore, which has none, and the line map at each hour it has (order 126), as it was and on each of its days (order 127).
+    const days = Object.values(MAP_DAYS).map((day) => ({ id: "kart", day: momentOf(day)! }));
+    for (const st of [...BUILT, { id: "encore" }, { id: "kart" }, ...days] as { id: string; day?: Date }[]) {
       const def = st.id === "kart" ? kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt) : await loadLevel(st.id);
-      const own = st.id === "kart" ? levelPaint(def, "day") : st.id === "encore" ? (await paintWalk(st.id)).painted : null;
+      const own = st.id === "kart" ? levelPaint(def, "day", st.day) : st.id === "encore" ? (await paintWalk(st.id)).painted : null;
       const p = own ? { far: new Map(own.far), mid: new Map(own.mid), near: new Map(own.near), midground: new Map(own.midground), lane: new Map(own.lane), ground: new Map(own.ground) } : await paintedOf(st.id);
       const on = { air: [p.far, p.mid, p.near, p.midground], wall: [p.lane], ground: [p.ground] };
       for (const phase of ["day", "evening", "twilight", "night"] as Phase[]) {
         const fall = fallOf(def, phase);
         if (!fall) continue;
-        lit.push(`${st.id} ${phase}`);
+        if (!st.day) lit.push(`${st.id} ${phase}`);
         const seen = (c: string, own: number): Rgb => (phase === "day" ? rgb(c) : mixRgb(tinted(rgb(c), phase), rgb(c), own));
         // What a piece of a layer takes on its lit side and in its shade, where it is a band and not an edge of one pixel (`Fall.edges`).
         const hex = (c: Rgb) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
@@ -532,6 +535,66 @@ describe("light and shade that fall are never a role's colour", () => {
     expect([...new Set(near)]).toEqual([]);
     // The places the order named, and no other.
     expect(lit.sort()).toEqual(["akerselva day", "akershus day", "bjorvika evening", "bygdoy day", "ekeberg evening", "encore evening", "gamlebyen night", "holmenkollen day", "kart day", "kart evening", "kart night", "kart twilight", "korketrekkeren evening", "langkaia day", "langkaia evening", "langkaia night", "langkaia twilight", "nabolaget night", "nordmarka twilight", "ostensjovannet twilight", "radhuset day", "slottet day", "stortinget day", "vigelandsparken day"]);
+  }, 60_000);
+});
+
+// Order 127 (ADR 0105): the line map keeps five days of the year. What it paints on them and on no other day is no role's colour, whatever
+// its share of the picture.
+describe("the line map's days are never a role's colour", () => {
+  /** Each a thing that is this colour, is small, and is known by its shape. */
+  const NAMED: Record<string, string> = {
+    [FLAG.red]: "Norway's flag, as it hangs at Holmenkollen and on the quays (17 May)",
+    [FLAG.blue]: "Norway's flag",
+    [FLAG.white]: "Norway's flag"
+  };
+  test(`every colour the map paints on 24 December, on New Year's night, on 17 May and on midsummer's eve and not on a plain day stands ${MIN_DELTA} or more off what hurts, what he stands on, what he takes, a boss's tell, the things to use and the calm outline`, () => {
+    const def = kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt);
+    const all = (day: string) => new Set(Object.values(levelPaint(def, "day", momentOf(day)!)).flatMap((m: Map<string, number>) => [...m.keys()]));
+    const plain = all(MAP_DAYS["a plain day"]);
+    const near: string[] = [];
+    const own: string[] = [];
+    for (const [name, day] of Object.entries(MAP_DAYS))
+      for (const c of all(day)) {
+        const at = parseColour(c);
+        if (plain.has(c) || !at || at.a < 1) continue;
+        own.push(c);
+        // The flag as it is folded and lit in the wind: a tone of one of its three.
+        if (NAMED[c] || Object.keys(NAMED).some((f) => [WHITE, INK].some((to) => [0.2, 0.25, 0.3].some((k) => deltaE(at.rgb, rgb(mix(f, to, k))) < 1)))) continue;
+        for (const role of [...BODY, ...TOP_AND_BODIES, ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark, ...ROLES.COLOURS.now, ...ROLES.COLOURS.use, ...ROLES.COLOURS.calm]) {
+          const d = deltaE(at.rgb, rgb(role));
+          if (d < MIN_DELTA) near.push(`${c} on ${name} near ${role}: ${d.toFixed(1)}`);
+        }
+      }
+    expect(own.length).toBeGreaterThan(20);
+    expect([...new Set(near)]).toEqual([]);
+  }, 60_000);
+
+  test(`the rockets, jul's lights and the bonfires on the fjord as it is that day, half and most of each, stand ${MIN_DELTA} or more off them too`, () => {
+    // The water's own colours: what the map paints behind the viaduct that is blue.
+    const water = [...levelPaint(kartDef(fresh(), kartArt), "day").mid.keys()].filter((c) => rgb(c)[2] > rgb(c)[0] + 40);
+    expect(water.length).toBeGreaterThan(10);
+    const groups: [readonly string[], number][] = [[BODY, 0.25], [TOP_AND_BODIES, 0.8], [[ROLES.take.copper, ROLES.take.gold, ROLES.take.goldDark], 0.8], [ROLES.COLOURS.now, 0.8], [ROLES.COLOURS.use, 0.8], [ROLES.COLOURS.calm, 0.8]];
+    const near: string[] = [];
+    // The hours each comes with: a rocket is never seen by day, and midsummer's eve is never night.
+    for (const [what, phases, winter] of [["rockets", ["night"], true], ["jul", ["evening", "twilight", "night"], true], ["fires", ["day", "evening", "twilight"], false]] as const)
+      for (const phase of phases)
+        for (const w of water)
+          // As it is, and as deep as the water is laid toward him (order 126).
+          for (const deep of [0, 0.3]) {
+            const wet = winter ? mixRgb(rgb(w), rgb(WINTER_WATER[0]), WINTER_WATER[1]) : rgb(w);
+            const plain = mixRgb(tinted(wet, phase), rgb("#101a40"), deep);
+            for (const [colour, most] of ON_WATER[what])
+              for (const a of [most / 2, most])
+                for (const [cs, own] of groups) {
+                  const seen = (c: string): Rgb => (phase === "day" ? rgb(c) : mixRgb(tinted(rgb(c), phase), rgb(c), own));
+                  if (cs.some((c) => deltaE(plain, seen(c)) < MIN_DELTA)) continue;
+                  for (const c of cs) {
+                    const d = deltaE(mixRgb(plain, rgb(colour), a), seen(c));
+                    if (d < MIN_DELTA) near.push(`${what} (${phase}): ${a.toFixed(2)} of ${colour} on ${w} near ${c}: ${d.toFixed(1)}`);
+                  }
+                }
+          }
+    expect([...new Set(near)]).toEqual([]);
   }, 60_000);
 });
 

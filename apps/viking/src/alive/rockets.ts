@@ -36,9 +36,9 @@ export const every = (s: number) => RATE.find(([until]) => s < until)?.[1] ?? In
 /** Each kind's lights: the bright, the body, the dying. Gold, white, a cold green and a soft red. */
 export const FIRE = {
   gold: ["#ffe9c0", "#f4d68a", "#a98f68"],
-  white: ["#ffffff", "#e9eefb", "#9aa6c4"],
-  green: ["#dfeee4", "#8abf9f", "#5f8873"],
-  red: ["#ffe2d2", "#cf7363", "#8d6a5e"]
+  white: ["#ffffff", "#e9eefb", "#a9adb8"],
+  green: ["#ffffff", "#8abf9f", "#4d7376"],
+  red: ["#ffe2d2", "#c0746c", "#8d6a5e"]
 } as const;
 type Colour = keyof typeof FIRE;
 export interface Rocket {
@@ -64,7 +64,7 @@ export function rocketOf(k: number): Rocket | null {
   const colour: Colour = kind === "willow" ? "gold" : c < 0.34 ? "gold" : c < 0.6 ? "white" : c < 0.8 ? "green" : "red";
   // Some are farther off: smaller, and lower over the ridge.
   const off = n(3) < 0.4;
-  return { k, opens: s + n(4) * JITTER, kind, colour, x: n(5), up: off ? n(6) * 0.2 : 0.14 + n(6) * 0.86, r: off ? 7 + n(7) * 3 : 13 + n(7) * 5 };
+  return { k, opens: s + n(4) * JITTER, kind, colour, x: n(5), up: off ? n(6) * 0.2 : 0.14 + n(6) * 0.86, r: off ? 7 + n(7) * 3 : 13 + n(7) * 4.7 };
 }
 /** The rockets in the air at a moment. */
 export function aloft(s: number): Rocket[] {

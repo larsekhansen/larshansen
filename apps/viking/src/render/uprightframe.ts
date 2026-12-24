@@ -289,8 +289,10 @@ export function framed(p: Play, at: Place, w: number, h: number) {
   return { v, cam, top: Math.round((BAR * DPR) / v.k), body };
 }
 
+/** The moment a frame is drawn at: a plain day in June, unless a test looks at one of the line map's days (order 127). */
+export const FRAME = { now: new Date(2026, 5, 15, 12) };
 export function viewOf(sky: Sky, t: number, him: { x: number; y: number }): View {
-  return { sky, t, alpha: 1, doors: new Map(), now: new Date(2026, 5, 15, 12), him, flourish: null, facing: 1, troll: null, flags: [], enemies: [], boss: null, cleared: [], runeAt: null, grounds: null };
+  return { sky, t, alpha: 1, doors: new Map(), now: FRAME.now, him, flourish: null, facing: 1, troll: null, flags: [], enemies: [], boss: null, cleared: [], runeAt: null, grounds: null };
 }
 
 export const SKIES: { name: string; sky: (def: LevelDef) => Sky }[] = [

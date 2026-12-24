@@ -1,3 +1,4 @@
+import type { Phase } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
 import { across, glow, lay, mirror, rgba, rnd, road, sheet, stepsOf, wash, wave, windows } from "../alive/falling";
 import type { Door } from "@larshansen/pixelkit/doors";
@@ -14,7 +15,7 @@ import { RUNE_CHARS, type RuneChar } from "../game/runes";
 import { isOpen, type Progress } from "../game/progress";
 import { LINE, ORDER } from "./index";
 import { DIP, DOWN, ENCORE_COL, ENCORE_COLS, GATE_COL, KART_COLS, LINE_1_END, LINE_Y, STORY_SIGN, UP, stationX } from "./kart";
-import { boardsWinter, capWinter, dressed, farWinter, firesMidsummer, flagsMay, iceWinter, julAir, julLit, laid, lineWinter, midWinter, outdoorsJul, pieceWinter, piersWinter, platesWinter, porridge, gleam, skylineWinter, warmWinter, windowsJul, year, type Shown } from "./kartDays";
+import { FAR_SNOW, LIES, boardsWinter, capWinter, daysMost, dressed, farWinter, firesMidsummer, flagsMay, iceWinter, julAir, julLit, laid, lineWinter, midWinter, outdoorsJul, pieceWinter, piersWinter, platesWinter, porridge, gleam, skylineWinter, warmWinter, windowsJul, year, type Shown } from "./kartDays";
 import type { Art, LevelDef, View } from "./types";
 import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
@@ -995,7 +996,7 @@ const HOURS: Record<"day" | "evening" | "twilight" | "night", Hour> = {
 /** The stations whose line is open. */
 const lampsLit = (def: LevelDef) => LINE.map((l, i) => [l.line, stationX(i)] as const).filter(([line]) => line !== 2 || def.landmark.en !== "Line 1");
 
-const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => ({
+const atHour = (phase: Phase, h: Hour = HOURS[phase]): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => ({
   edges: { back: { side: 1, top: true, lit: h.edge } },
   him: {
     colour: h.him,
@@ -1004,13 +1005,14 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
     at: (l, x) => (h.dark ? Math.max(0.2, ...lampsLit(l.def).map(([, sx]) => 1 - Math.abs(sx - x) / 34)) : 0.6)
   },
   most: {
-    air: [[h.road, h.most], [DEEP_BLUE, 0.3], ...(h.low ? [[h.low[0], h.low[1]] as const] : []), ...(h.dark ? [[STATION_LIGHT, 0.46] as const] : [])],
+    air: [[h.road, h.most, { not: FAR_SNOW }], [DEEP_BLUE, 0.3], ...(h.low ? [[h.low[0], h.low[1]] as const] : []), ...(h.dark ? [[STATION_LIGHT, 0.46] as const] : []), ...daysMost(phase, skyOf).air],
     // The windows' light, laid on the water behind the street (held off the roles by `air`'s row), never on the street's own colours.
-    wall: h.dark ? [[STATION_LIGHT, 0.46, { on: [] }]] : []
+    // Its days' own (order 127), and the warm light of a station on the snow round it.
+    wall: [...(h.dark ? [[STATION_LIGHT, 0.46, { on: LIES }] as const] : []), ...daysMost(phase, skyOf).wall]
   },
   air(l) {
     const { snow, newYear, fires } = year(l.v);
-    if (h.dark && !l.keep) gleam(l.stage.depth(0.12), snow * 0.5, (k) => farWinter(LINE_Y + 2 * TILE, k));
+    if (phase === "night" && !l.keep) gleam(l.stage.depth(0.12), snow * 0.5, (k) => farWinter(LINE_Y + 2 * TILE, k));
     if (l.keep?.has(0.4)) return;
     const g = l.stage.depth(0.4);
     const y = FJORD - view.camY;
@@ -1036,7 +1038,8 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
   },
   wall(l, g) {
     const { snow } = year(l.v);
-    if (h.dark)
+    // At twilight the snow is as light as it is: nearer the calm outline's pale blue with more of itself on it.
+    if (phase === "night")
       gleam(g, snow, (k) => {
         const open = l.def.landmark.en !== "Line 1";
         LINE.forEach((s, i) => skylineWinter(i, () => skyOf(i), stationX(i), LINE_Y, s.line === 2 && !open ? k * 0.4 : k, SKY_W, SKY_H));
@@ -1066,7 +1069,7 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
   }
 });
 /** The map's light, for every hour it has: it comes with the map's look, which the first script does not carry (`kartDef` takes it from there). */
-const KART_FALLS: LevelDef["falls"] = { day: atHour(HOURS.day), evening: atHour(HOURS.evening), twilight: atHour(HOURS.twilight), night: atHour(HOURS.night) };
+const KART_FALLS: LevelDef["falls"] = { day: atHour("day"), evening: atHour("evening"), twilight: atHour("twilight"), night: atHour("night") };
 
 export function kartArt(progress: Progress, open: boolean): Art {
   /** Both lines, all sixteen runes: the map gains its longship and its lanterns. */

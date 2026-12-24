@@ -3,14 +3,16 @@ import { box } from "@larshansen/pixelkit/backdrop";
 import { R, ctx, layerOrigin, mix, target, view } from "@larshansen/pixelkit/paint";
 import { FLAG, INK, LAND, METAL, PALETTE, PLANTS, ROOF, SNOW, WHITE } from "@larshansen/pixelkit/palette";
 import { type Day, dayOf } from "../alive/calendar";
+import type { Phase } from "@larshansen/pixelkit/oslo";
 import { type Lit, byColumn, glow, lay, rgba, rnd, road, sheet, stepsOf, wave } from "../alive/falling";
 import { custom, drawProp, hash } from "../alive/ground";
 import { SNOWY } from "../alive/heavens";
+import { FIRE } from "../alive/rockets";
 import { flagFlying } from "../alive/things";
 import { FAR_HOUSES, bank } from "../render/backdrop";
 import { LINE } from "./index";
 import { DIP, LINE_1_END, LINE_Y, stationX } from "./kart";
-import type { View } from "./types";
+import type { Laid, View } from "./types";
 
 // The days the line map keeps (order 127, ADR 0105): how the winter, jul, New Year's night, 17 May and midsummer's eve look on it. What day
 // it is, `alive/calendar.ts` says; the map (`kartArt.ts`) calls these where each belongs in its own drawing. On a day that is none of them
@@ -69,6 +71,8 @@ const far = (p: ReturnType<typeof custom>, from: number, y: number, w: number, f
 const STRIP_FROM = -900;
 const STRIP = 3000;
 const RIDGE_H = 44;
+/** The ridge's own colours: its woods, their crowns, its snow. */
+const RIDGE = ["#5d7079", "#8d9db0", "#8fa0b3", "#a9b8c9", "#c3cfe0", "#e3eaf3", SNOW.shade, SNOW.far];
 /** The ridge over the fjord under snow (`drawOsloHills`, the same slopes): white along its tops, the woods dark through it lower down. */
 export function farWinter(ground: number, snow: number) {
   if (!snow) return;
@@ -97,11 +101,11 @@ export function farWinter(ground: number, snow: number) {
 }
 
 /** A winter's day over the fjord: snow in the air, high and thin, and the low sun coming through it. The other hours are the kit's. */
-SNOWY.map = { day: { top: "#8da2bd", band: ["#c3cedc", 0.62], low: "#efe6de", sun: { x: 0.785, up: 62, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
+SNOWY.map = { day: { top: "#8da2bd", band: ["#c3cedc", 0.62], low: "#efe6de", sun: { x: 0.785, up: 42, colour: "#fff3d6" }, clouds: { kind: "streaks", n: 7, lit: "#dfe5ec", shade: "#b9c6d5", seed: 24 } } };
 
 /** Winter's water by day and what it is laid with, and the thin ice along the shores. */
 const COLD = "#1d3048";
-const ICE = ["#c4d3e2", "#a9bccf", "#93a8be"] as const;
+const ICE = ["#c4d3e2", "#a8bacb", "#93a8be"] as const;
 const SHORE_H = 24;
 /** The far shore under snow, thin ice along it, and the fjord darker (`drawFjord`'s shore, houses and water). */
 export function midWinter(ground: number, snow: number) {
@@ -127,7 +131,7 @@ export function midWinter(ground: number, snow: number) {
   });
   at(snow, () => {
     // The water takes the winter's dark whole, down past the foot of any screen, before the ice is laid on it.
-    box(0, line, view.w, 1200, rgba(COLD, 0.58));
+    box(0, line, view.w, 1200, rgba(...WINTER_WATER));
     far(p, STRIP_FROM, line - SHORE_H + 4, STRIP, 0.2);
     for (const h of FAR_HOUSES) {
       const x = Math.round(h.wx * f) - Math.floor(layerOrigin(0.2));
@@ -461,7 +465,7 @@ export function windowsJul(i: number, x: number, g: number, jul: number) {
 }
 
 const SHEAF = { x: 12, w: 15, h: 42 };
-const STRAW = ["#b39a60", "#cdb679", "#d9c48a", "#ecdcae"];
+const STRAW = ["#b09a66", "#cdb679", "#d9c48a", "#ecdcae"];
 /** A sheaf of oats on its pole, for the birds. */
 function sheafCell(x: number, y: number): string | null {
   const dx = x - 7;
@@ -521,7 +525,7 @@ export function julLit(l: Lit, g: CanvasRenderingContext2D, y: Shown) {
     const { w, h, x } = TREE;
     const sx = x - (w >> 1) - view.camX;
     if (sx < view.w && sx + w > 0) {
-      const lit = sheet("jul tree lit", w, h, [rgba(WHITE_LIGHT, 0.12), rgba(WHITE_LIGHT, 0.24), rgba(WHITE_LIGHT, 0.46), WHITE_LIGHT, GLIMT[1]], (px, py) => {
+      const lit = sheet("jul tree lit", w, h, [rgba(WHITE_LIGHT, 0.12), rgba(WHITE_LIGHT, 0.24), rgba(WHITE_LIGHT, 0.4), WHITE_LIGHT, GLIMT[1]], (px, py) => {
         const t = jultre();
         const dx = px - (w >> 1);
         const up = h - py;
@@ -618,7 +622,7 @@ export function flagsMay(v: View, cols: number, open: (i: number) => boolean, sh
     const end = open(LINE.length - 1) ? cols * TILE : (LINE_1_END + 1) * TILE;
     // Between the lamps, and none where a station's own stands or a door is.
     for (let x = 4.5 * TILE; x < end; x += 3 * TILE) {
-      if (inDip(x) || !seen(x) || STOPS.some((s) => Math.abs(s - 27 - x) < 14 || Math.abs(s - x) < 11)) continue;
+      if (inDip(x) || !seen(x) || STOPS.some((s, i) => (open(i) && Math.abs(s - 27 - x) < 14) || Math.abs(s - x) < 11)) continue;
       const k = Math.floor((t + x) / 15) % 3;
       R(x, LINE_Y - 17, 1, 17, METAL.flagpole);
       drawProp(custom(`kart may flag ${k}`, 9, 9, SMALL[k]), x + 1, LINE_Y - 18, 9);
@@ -653,6 +657,7 @@ export function dressed(x: number, y: number, w: number, share: number) {
 const FIRES = [-160, -60, 40, 124, 236, 336, 440];
 const FLAME = ["#ffe9c0", "#f4d68a", "#e95d2b"] as const;
 const FLAMES = 4;
+const FLAME_SMOKE = { day: "#8f97a8", dark: "#aab2cc" } as const;
 /** One picture of a fire of logs: a tongue or two of flame over its dark foot. */
 const flameAt = (k: number) => (x: number, y: number) => {
   const up = 11 - y;
@@ -683,7 +688,7 @@ export function firesMidsummer(l: Lit, shore: number, share: number) {
       const up = (k * 2 + (l.t * 0.045 + i * 0.7)) % 52;
       const w = 1 + Math.round(up / 15);
       land.globalAlpha = share * 0.34 * (1 - up / 54) * Math.min(1, up / 5);
-      land.fillStyle = l.phase === "day" ? "#8f97a8" : "#aab2cc";
+      land.fillStyle = FLAME_SMOKE[l.phase === "day" ? "day" : "dark"];
       land.fillRect(Math.round(x + up * 0.36 + Math.sin(up * 0.16 - l.t * 0.008 + i) * (0.5 + up * 0.03)), Math.round(foot - 7 - up), w, 2);
     }
     land.globalAlpha = 1;
@@ -691,4 +696,51 @@ export function firesMidsummer(l: Lit, shore: number, share: number) {
     lay(land, sheet(`fire ${k}`, 9, 11, [...FLAME, "#3a2c2a"], flameAt(k)), x - 4, foot - 10, share, false);
     road(water, l.t, x, y + 3, y + 3 + (l.tall ? 58 : 44), [2, 6], [0.24, 0.4, 0.56, 0.72].map((a) => rgba(FLAME[1], a)), 61 + (i % 2), 2, false, share * (l.phase === "day" ? 0.55 : 0.9));
   });
+}
+
+/** The colours of the places round the windows that have a light in them, their snow with them. */
+function roundWindows(sky: (i: number) => Sky): string[] {
+  const out = new Set<string>();
+  for (const [i, kind, dx, up] of HUNG) {
+    const s = sky(i);
+    const rows = SHAPES[kind];
+    for (const a of [s.a, winterOn(i, s)])
+      for (let y = -4; y < rows.length + 4; y++)
+        for (let x = -4; x < rows[0].length + 4; x++) {
+          const px = s.w / 2 + dx + x;
+          const py = s.h - up - rows.length + 1 + y;
+          const c = px >= 0 && px < s.w && py >= 0 && py < s.h ? a[py * s.w + px] : null;
+          if (c) out.add(c);
+        }
+  }
+  return [...out];
+}
+/** What the winter paints on the far ridge and along the far shore: over the water's edge, where no road of light on the water lies. */
+export const FAR_SNOW: readonly string[] = [...RIDGE, ...ICE];
+/** Snow is laid on itself alone (`gleam`), so each of its colours is held on its own. */
+const onItself = (share: number, ...cs: string[]): Laid[] => cs.map((c) => [c, share, { on: [c] }]);
+/** What the days lay on the fjord, and the most of each: the rockets and jul's lights on the winter's dark water, the bonfires on the summer's. */
+export const ON_WATER: Record<"rockets" | "jul" | "fires", readonly (readonly [colour: string, most: number])[]> = {
+  rockets: [...new Set(Object.values(FIRE).flat())].map((c) => [c, 0.9] as const),
+  jul: [[WHITE_LIGHT, 0.6], [GLIMT[1], 0.4], [ICE[0], 0.32]],
+  fires: [[FLAME[1], 0.72], [FLAME_SMOKE.day, 0.34], [FLAME_SMOKE.dark, 0.34]]
+};
+/** How much of `COLD` winter's water takes, for the test that holds the lights on it. */
+export const WINTER_WATER = [COLD, 0.58] as const;
+/**
+ * The most of each colour the days lay at an hour (`Fall.most`). What lies on the fjord lies on water the winter has darkened, which no
+ * painted colour says: it is named here, and held on that water by a test of its own (`palette.test.ts`, "on the fjord as it is that day").
+ */
+export function daysMost(phase: Phase, sky: (i: number) => Sky): Record<"air" | "wall", readonly Laid[]> {
+  const dark = phase === "night";
+  const day = phase === "day";
+  const water = (rows: readonly (readonly [string, number])[]): Laid[] => rows.map(([c, a]) => [c, a, { on: [] }]);
+  return {
+    air: [...water(ON_WATER.fires), ...(day ? [[ICE[0], 0.32, { on: [] }] as Laid] : water(ON_WATER.jul)), ...(dark ? [...water(ON_WATER.rockets), ...onItself(GLEAM / 2, ...RIDGE)] : [])],
+    wall: [
+      ...(dark ? onItself(GLEAM, ...LIES, ...ICE, "#8f9aa6", "#5d7079", "#44594d", "#5a7462", "#dfeaf6", "#c4d6e6") : []),
+      // A star's and a candlestick's light on the wall round their window, and the tree's on its own branches.
+      ...(day ? [] : ([[GLIMT[0], 0.22, { get on() { return roundWindows(sky); } }], [WHITE_LIGHT, 0.4, { on: NEEDLES }]] as Laid[]))
+    ]
+  };
 }
