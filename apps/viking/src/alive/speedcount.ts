@@ -93,8 +93,8 @@ function coverage(w: number, h: number) {
   return { ctx: base as unknown as CanvasRenderingContext2D, al };
 }
 
-/** Places along a level's scripted route where he stands on the ground, `n` of them spread evenly along it, and the play they were found in. */
-export function routeAt(id: string, def: LevelDef, n = AT): { play: Play; at: Place[] } {
+/** Places along a level's scripted route where he stands on the ground, so many of them (or so many for its length in steps) spread evenly along it, and the play they were found in. */
+export function routeAt(id: string, def: LevelDef, many: number | ((steps: number) => number) = AT): { play: Play; at: Place[] } {
   const i0 = ORDER.indexOf(id);
   const p = newPlay(def, { pole: id === "encore" || i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: id === "encore" || def.rune > 10 });
   const route = (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`];
@@ -107,6 +107,7 @@ export function routeAt(id: string, def: LevelDef, n = AT): { play: Play; at: Pl
     if (p.body.onGround && s % 4 === 0) track.push({ name: "", x: p.body.x, y: p.body.y, t: p.t });
     if (def.boss?.ends && p.boss && def.boss.ends(p.boss.state)) break;
   }
+  const n = typeof many === "number" ? many : many(track[track.length - 1].t - track[0].t);
   const at = Array.from({ length: n }, (_, i) => ({ ...track[Math.round((i * (track.length - 1)) / (n - 1))], name: `${i + 1} of ${n}` }));
   const fresh = newPlay(def, { pole: id === "encore" || i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: id === "encore" || def.rune > 10 });
   return { play: fresh, at };

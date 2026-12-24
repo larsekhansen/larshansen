@@ -27,11 +27,15 @@ pixel at a time, which costs far more than the pixel.
 2. **A piece painted on a grid** (`prop`, `made`, `alive/props.ts`: the palace, the quarry, the ships and their halls) has its painter run for
    a stretch of about 96 columns at a time. Dots outside the stretch are dropped (`dot`, `box`), and a painter's own large loops keep to it
    (`g.from`, `g.to`).
+   A wide sheet of light (0102: a wall's rake, leaf shade, fields) is painted in strips of 32 in the same way, when they are first copied
+   (`need`, `alive/falling.ts`).
 3. **Pixels are written, not painted**, where a colour is solid (`alive/pixels.ts`): the strips, the water's textures, and what moves with its
    outline (one canvas a shape where there were four; the outline alone and the shape alone are made only when the dark first wants them).
    Colours one sees through are still painted, because a canvas keeps those multiplied and would round them otherwise.
 4. **What every pixel asked is worked out once**: a crest or a bed once a column, a leaf's hole and a tree's shade marked once each, a net of
-   light's points once each, a mixed colour once (`MIXED`), a colour's place in the ramp's space once (`ramp.ts`).
+   light's points once each, a mixed colour once (`MIXED`), a colour's place in the ramp's space once (`ramp.ts`). A maker that works before
+   it asks for its piece looks first whether the piece is there (`known`). A piece that is mostly nothing (stars, far snow) or one colour
+   from a row down (a ridge's foot) says so, and is not asked pixel by pixel (`dots`, `solid`).
 5. **Stonework is a rectangle a block**, not a pixel (`stones`, `alive/ground.ts`).
 6. **The water keeps 24 textures**, not every one it ever made. It made a new one for each height he stood at: on a wide window a visit to
    Rådhuset ended with 127 megapixels of them.

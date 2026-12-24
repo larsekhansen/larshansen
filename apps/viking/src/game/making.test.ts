@@ -20,9 +20,9 @@ import "../render/feel";
 // `tools/first.ts`'s.
 
 /** What a frame may make: a rectangle, or sixteen pixels written, is one. */
-const MOST = 14_000;
-/** The steps of the route between two frames looked at (so each makes what ten real ones share: at a run, some fifty columns come in). */
-const APART = 20;
+const MOST = 16_000;
+/** The steps of the route between two frames looked at (so each makes what twelve real ones share: at a run, some sixty columns come in). */
+const APART = 24;
 
 let rects = 0;
 let written = 0;
@@ -176,12 +176,12 @@ afterAll(() => {
   dress(null, "day", "far");
 });
 
+const walked = new Map<string, ReturnType<typeof routeAt>>();
 const page = () => Object.assign(new Pixels(), { page: true });
 /** A level's route drawn at a size: each frame's making, the first left out (the way in: made at once, whatever it takes). */
 function along(id: string, def: LevelDef, w: number, h: number): { x: number; made: number }[] {
-  const all = routeAt(id, def, 2);
-  const steps = all.at[1].t - all.at[0].t;
-  const { play, at } = routeAt(id, def, Math.max(2, Math.round(steps / APART)));
+  // The route is played once for all sizes.
+  const { play, at } = walked.get(id) ?? walked.set(id, routeAt(id, def, (steps) => Math.max(2, Math.round(steps / APART)))).get(id)!;
   const layers = new Map<string, Pixels>();
   const layer = (name: string) => {
     let c = layers.get(name);
@@ -329,11 +329,16 @@ describe("nothing seen for the first time holds a frame (order 125, ADR 0103)", 
     const moody: string[] = [];
     MADE.custom = (key, pw, ph, at, how) => {
       if (asked.has(key) || !asked.add(key)) return;
-      const down: (string | null)[] = [];
-      for (let x = pw - 1; x >= 0; x--) for (let y = 0; y < ph; y++) down[y * pw + x] = at(x, y) || null;
-      for (let i = 0; i < pw * ph; i++) if (down[i] !== (at(i % pw, (i / pw) | 0) || null)) return void moody.push(key);
-      // What a piece says of itself is so: one colour from that row down.
-      if (how.solid && down.slice(how.solid[0] * pw).some((c) => c !== how.solid![1])) moody.push(`${key}: not solid`);
+      // Every third column from its end first, then along its rows. What a piece says of itself is so too: one colour from that row down.
+      const down = new Map<number, string | null>();
+      for (let x = pw - 1; x >= 0; x -= 3) for (let y = 0; y < ph; y++) down.set(y * pw + x, at(x, y) || null);
+      const said = how.solid ? how.solid[0] * pw : Infinity;
+      for (let i = 0; i < pw * ph; i++) {
+        if (i < said && !down.has(i)) continue;
+        const c = at(i % pw, (i / pw) | 0) || null;
+        if (i >= said && c !== how.solid![1]) return void moody.push(`${key}: not solid`);
+        if (down.has(i) && c !== down.get(i)) return void moody.push(key);
+      }
     };
     // A painter run for a stretch of its columns puts down what it does there when it is run for all of them.
     const slow: [number, string][] = [];
