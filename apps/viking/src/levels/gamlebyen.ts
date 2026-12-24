@@ -1994,7 +1994,7 @@ const FALLS: LevelDef["falls"] = {
         const y = Math.max(0, Math.round(farRow(low, f)) - tall);
         const h = Math.min(view.h - y, tall + 6);
         if (h > 0 && f === 0.8) sunward(l.stage.depth(f), y, h, 0.74 * k, 3);
-        lay(l.stage.depth(f), wash("dawn low", DAWN, 0.3, 0.24, 90, 6), 0, Math.round(farRow(low, f)) - 84, k);
+        if (f === 0.6) lay(l.stage.depth(f), wash("dawn low", DAWN, 0.3, 0.24, 90, 6), 0, Math.round(farRow(low, f)) - 84, k);
       }
     },
     wall(l, g) {
@@ -2003,7 +2003,7 @@ const FALLS: LevelDef["falls"] = {
       // Low mist along the ground, and warm where a flame stands in it.
       const drift = l.lively ? l.t * 0.09 : 0;
       const bank = mistBank("near", stepsOf(SHEEN, 5, 0.36, 0.05), 30);
-      for (const s of tops(l.map)) if (s.deep > TILE * 2) across(g, bank, drift - view.camX, s.y - 29 - view.camY, 1 - 0.7 * d, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
+      for (const s of tops(l.map)) if (s.deep > TILE * 2) across(g, bank, drift - view.camX, s.y - 29 - view.camY, 1 - d, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
       flames((x, y, ground) => {
         lay(g, glow("torch", 24, stepsOf(WARM, 8, 0.44, 0.02), 1, 0.05), x - 24 - view.camX, y - 24 - view.camY, 1, false);
         lay(g, mistBy("torch", stepsOf(WARM, 5, 0.34, 0.05), 40, 26), x - 40 - view.camX, ground - 25 - view.camY, 1, false);
@@ -2021,8 +2021,8 @@ const FALLS: LevelDef["falls"] = {
       const d = dawnOf(l.v);
       const seenNow = tops(l.map);
       // The moon's own light goes as the morning comes.
-      g.globalAlpha = 1 - 0.65 * d;
-      cover(g, moonlit("old town", [MOON, 0.5], SHEEN, NIGHT_BLUE, 0.3), seenNow, rgba(NIGHT_BLUE, 0.54));
+      g.globalAlpha = 1 - d;
+      if (d < 1) cover(g, moonlit("old town", [MOON, 0.5], SHEEN, NIGHT_BLUE, 0.3), seenNow, rgba(NIGHT_BLUE, 0.54));
       g.globalAlpha = 1;
       rake(g, l, tops(l.map, "R"), "old walls", "#9aa9dc", NIGHT_BLUE, 1, 60, 200);
       thrown(g);
