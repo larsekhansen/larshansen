@@ -44,6 +44,8 @@ The builder also found a fault older than the round, and the lead mended it in t
 snappy body's full run, 2.0 a step, just the shot's own speed, the aim divided by nothing. The shot was nowhere, and drawing it stopped the
 game. On the live code 81 of 120 random runs at Bjørvika and 60 of 120 at Østensjøvannet threw one. It had been there since the snappy body was made the
 page's own: every test and every random player steps the game and none of them draws it, so none noticed. `game/shots.test.ts` holds it now.
+(Written after order 126: a third place had it. Gamlebyen's archers aim the same way, and 5 of its 120 random runs changed with the mend, which
+covered it from the start. The lead had written in PR #442 that no other level's throwers aim so. That was wrong.)
 
 What it left: for Lars, one run at Akershus on a phone (#444); for nobody, #443 (the 58 frames, the ways in, the browser's own clearing up,
 a ridge's lamps drawn twice, a test that nothing in play is ever not a number).

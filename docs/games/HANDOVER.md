@@ -3446,7 +3446,8 @@ Before: `tools/review/o125/before.md`; after, with every number: `after.md`; sco
 - **For a level's author**: DESIGN's "Large pieces: made as they come into view".
 - **The shot that was nowhere** (the lead's mend, in the same PR): a thrower with `lead` aims where he will be; at just the shot's own speed
   (`SHOT.fast`, 2, which is the snappy body's full run) or faster and above or below it, the aim was not a number, and drawing the shot stopped
-  the game at Bjørvika and Østensjøvannet. `stepEnemies` (`game/enemies.ts`) now always aims somewhere; `game/shots.test.ts`.
+  the game at Bjørvika and Østensjøvannet, and now and then at Gamlebyen (its archers aim so too; found while order 126 was reviewed: 5 of its 120 random
+  runs changed with the mend). `stepEnemies` (`game/enemies.ts`) now always aims somewhere; `game/shots.test.ts`.
 - **Issues**: #443 (what is left), #444 for Lars (a run at Akershus on a phone); #441 done.
 
 ## Order 126: light in the dark

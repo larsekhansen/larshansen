@@ -1391,10 +1391,10 @@ Before and after: `apps/viking/tools/review/o125/after.md`.
    the page was opened: reload to try again.
 https://larshansen.dev/viking/?debug&told&level=akershus
 
-Also mended: at Bjørvika and Østensjøvannet a
-shot thrown at you while you ran at full speed
-could stop the game with the "something broke"
-card. If you ever saw that card there, that was it.
+Also mended: at Bjørvika and Østensjøvannet, and
+more seldom at Gamlebyen, a shot thrown at you
+while you ran at full speed could stop the game
+with the "something broke" card. If you ever saw that card there, that was it.
 
 ## Light that falls (124)
 
