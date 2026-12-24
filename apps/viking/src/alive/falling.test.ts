@@ -135,7 +135,7 @@ afterAll(() => {
 });
 
 /** One of the places along a level's route drawn at a size: the three calls the page makes, `t` steps later than the route's clock. */
-function at({ def, phase, day }: (typeof LIT)[number], i: number, w: number, h: number, t = 0, each?: (n: number) => void) {
+function at({ def, phase, day }: (typeof LIT)[number], i: number, w: number, h: number, t = 0, each?: (n: number) => void, keep?: ReadonlySet<number>) {
   const { play, at } = routes.get(def.id) ?? routes.set(def.id, routeAt(def.id, def)).get(def.id)!;
   const f = framed(play, at[i], w, h);
   Object.assign(view, { w: f.v.w, h: f.v.h, k: f.v.k, dpr: 3, camX: Math.round(f.cam.x), camXf: Math.round(f.cam.x), camY: Math.round(f.cam.y), camYf: Math.round(f.cam.y) });
@@ -150,7 +150,7 @@ function at({ def, phase, day }: (typeof LIT)[number], i: number, w: number, h: 
   TRAMS_AT.splice(0, 9, { x: b.x - 30, y: Math.round(b.y + 16) - 27 });
   const s = stage();
   for (const n of [0, 1, 2]) {
-    fallen(n, s, def, play.map, v as never);
+    fallen(n, s, def, play.map, v as never, keep);
     each?.(n);
   }
 }
@@ -221,6 +221,23 @@ describe("the light that falls (order 124, ADR 0102)", () => {
     view.reduced = false;
     quality.rung = 4;
     expect(moved).toEqual([]);
+  });
+
+  test("on the map's days, what a weak phone keeps of the far layers from one frame to the next takes nothing out of the sky meanwhile, or it would blink", () => {
+    quality.rung = 2;
+    let flying = 0;
+    for (const lit of LIT.filter((l) => l.day)) {
+      const sky = (keep: number[]) => {
+        at(lit, 5, 390, 844, 0, undefined, new Set(keep));
+        return JSON.stringify([...(by.get(0)?.canvas.has ?? [])]);
+      };
+      const drawn = sky([]);
+      if (drawn !== "[]") flying++;
+      expect(sky([0.12, 0.2, 0.4]), nameOf(lit)).toBe(drawn);
+    }
+    quality.rung = 4;
+    // New Year's night has something in the sky at the moment it is looked at.
+    expect(flying).toBeGreaterThan(0);
   });
 
   test("no kept picture gives way to another more than six times a second: three pairs, what a flash may be at most (ADR 0098)", () => {

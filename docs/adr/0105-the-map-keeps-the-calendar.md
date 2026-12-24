@@ -54,7 +54,7 @@ Tests go through the days by name (`MAP_DAYS`, `render/fields.ts`), so none depe
 |---|---|
 | 4 | nothing |
 | 3 | the steam from the bowl; the roads of light stand still. The rockets fly |
-| 2 | half of the rockets, the glow round the rest and their light in the water; the bonfires; the snow's own light on the far ridge by night |
+| 2 | half of the rockets and the glow round the rest; the bonfires; the snow's own light on the far ridge by night. The rockets' light in the water is drawn four times a second |
 | 1 | as 2 |
 | 0 | as 1; what 0104 hides |
 

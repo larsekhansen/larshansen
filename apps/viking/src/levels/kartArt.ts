@@ -1013,7 +1013,9 @@ const atHour = (phase: Phase, h: Hour = HOURS[phase]): NonNullable<NonNullable<L
   air(l) {
     const { snow, newYear, fires } = year(l.v);
     if (phase === "night" && !l.keep) gleam(l.stage.depth(0.12), snow * 0.5, (k) => farWinter(LINE_Y + 2 * TILE, k));
-    if (l.keep?.has(0.4)) return;
+    // The rockets are in the sky, which is drawn anew each frame: they fly on where the fjord is kept as it was.
+    const over = { line: LINE_Y, water: LINE_Y + 2 * TILE - 17 };
+    if (l.keep?.has(0.4)) return rockets(l, newYear, over);
     const g = l.stage.depth(0.4);
     const y = FJORD - view.camY;
     if (h.low) lay(g, wash(`fjord ${h.road}`, h.low[0], h.low[1], h.x > 0.7 ? 0.3 : h.x, 74, 8), 0, y - 76, 1, false);
@@ -1024,7 +1026,7 @@ const atHour = (phase: Phase, h: Hour = HOURS[phase]): NonNullable<NonNullable<L
     }), -layerOrigin(0.4), y);
     platesWinter(l, y, snow);
     firesMidsummer(l, LINE_Y + 2 * TILE - 18, fires);
-    rockets(l, newYear, { line: LINE_Y, water: LINE_Y + 2 * TILE - 17 });
+    rockets(l, newYear, over);
     road(g, l.t, view.w * h.x, y - 6, y + (l.tall ? 150 : 74), h.wide, [0.3, 0.55, 0.78, 1].map((k) => rgba(h.road, +(k * h.most).toFixed(3))), h.dark ? 51 : 53, 2, false);
     if (h.dark || l.phase === "evening") julAir(l, g, y, year(l.v).jul);
     if (!h.dark) return;
