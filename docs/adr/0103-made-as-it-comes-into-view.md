@@ -29,14 +29,14 @@ pixel at a time, which costs far more than the pixel.
    (`g.from`, `g.to`).
    A wide sheet of light (0102: a wall's rake, leaf shade, fields) is painted in strips of 32 in the same way, when they are first copied
    (`need`, `alive/falling.ts`).
-3. **Pixels are written, not painted**, where a colour is solid (`alive/pixels.ts`): the strips, the water's textures, and what moves with its
+3. **Pixels are written, not painted**, where a colour is solid (`alive/pixels.ts`): the strips, small pieces and tiles, stonework, the water's textures, and what moves with its
    outline (one canvas a shape where there were four; the outline alone and the shape alone are made only when the dark first wants them).
    Colours one sees through are still painted, because a canvas keeps those multiplied and would round them otherwise.
 4. **What every pixel asked is worked out once**: a crest or a bed once a column, a leaf's hole and a tree's shade marked once each, a net of
    light's points once each, a mixed colour once (`MIXED`), a colour's place in the ramp's space once (`ramp.ts`). A maker that works before
    it asks for its piece looks first whether the piece is there (`known`). A piece that is mostly nothing (stars, far snow) or one colour
    from a row down (a ridge's foot) says so, and is not asked pixel by pixel (`dots`, `solid`).
-5. **Stonework is a rectangle a block**, not a pixel (`stones`, `alive/ground.ts`).
+5. **Stonework is worked out a block at a time**, not a pixel (`stones`, `alive/ground.ts`).
 6. **The water keeps 24 textures**, not every one it ever made. It made a new one for each height he stood at: on a wide window a visit to
    Rådhuset ended with 127 megapixels of them.
 
@@ -67,7 +67,8 @@ viking page does; the front page and the maze run the code they ran.
 
 ## Consequences
 
-- The table before and after is in `apps/viking/tools/review/o125/`.
+- On the Pi, over all seventeen routes both ways up, frames that held by more than 12 ms went from 143 to 58, the worst from 242 ms to 25
+  (`apps/viking/tools/review/o125/after.md`). What is left is mostly several small pieces in one frame, and painters whose code is cold.
 - The way in to a level is cheaper but is still made in one frame: all of a first view is new at once, and no part of it can wait without
   being seen to. What it reaches at each level is in `after.md`.
 - A large piece has no runs of colour to read any more on a page (`Piece.runs` is empty). Where there is no page (the tests, the tools) pieces
