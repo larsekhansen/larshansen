@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Order 126 is next: light in the dark, the light of order 124 for the seven places it did not reach (Nordmarka,
+Order 126, light in the dark, is being built on the branch `nights`: the light of order 124 for the seven places it did not reach (Nordmarka,
 Gamle Oslo, Stortinget, Gamlebyen, Østensjøvannet, the encore and the line map).
 
 ## Next
