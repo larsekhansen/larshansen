@@ -179,4 +179,41 @@ What the light costs at Akerselva and Ekeberg on their side (light on less light
 Nothing is made ahead, so nothing is spent on it in any frame. Slottet's one place on its side (step 2875) is 2 to 3 ms up in both passes of this
 still measure, with fewer rectangles and copies; along the route the 56 frames round it take the same (27.1 and 28.9 before, 28.1 and 27.6 now).
 
-MEASURES
+## 6. The rules that cannot bend, and the measures
+
+| Rule or measure | Result |
+|---|---|
+| The routes' pictures: every canvas on the page, every forty steps | The order asked for three routes; all seventeen, both ways up: **2,994 of 2,994 the same** as origin/main's |
+| The 85 places both ways up, light on, and off | **340 of 340 the same** (170 on, 170 off) |
+| Order 78's day walk | **380 of 380 the same** |
+| The front page | **28 of 28 the same** |
+| The 51 run files; the maze's ghosts | **51 of 51 the same**; the maze's runs and ghosts the same (against order 124's, which is origin/main now) |
+| Mean frame | lower both ways up (section 5) |
+| Memory kept | 89 → 77 MP added up over the seventeen upright, 248 → 91 on its side; three levels upright keep 0.1 MP more (Langkaia, Rådhuset, Holmenkollen), Holmenkollen on its side too |
+| The quality ladder | never moved by a frame that made something, before or now (top of this page) |
+| First script | 53,227 → 53,356 bytes gzipped by the root build (+129; 400 allowed; the limit is 58,500) |
+| tsc in each app and package, and `-p tools` | clean |
+| Suites | viking 1,190 pass, 0 fail; the same with `REACH=classic` and with `TYPE=system`; pixelkit 233 (and with `REACH=classic`), maze 269, landing 18, qr 23, 0 fail |
+| The suite's time | 360 s against origin/main's 370 (1,184 tests), one after the other, alone; the guard is 14 s of it |
+| Frame walk; mirrored walk | 55 pass, 0 fail; 33 pass, 1 fail (Korketrekkeren, as on main) |
+| Links, whole | 333 of 333 addresses came up as named, one run of 50 minutes (332 before; one is new in for-lars) |
+| Images, sounds, fonts added | none |
+
+## 7. Found, and not fixed
+
+- **A riveter's shot that is not a number** (`apps/viking/src/game/enemies.ts`, about line 256): when he runs at exactly the shot's own speed the
+  leading shot divides nought by nought, and drawing it throws, which on the page shows the "something broke" card. Seen at Bjørvika, step 2880, x about 3500,
+  two frames, on origin/main too. The same shot is used at Bygdøy, Gamlebyen and Korketrekkeren. Not mended here: nothing the game does was to change.
+- **A ridge's lit windows come again 64 rows down** (`apps/viking/src/alive/upright.ts`, `ridge`: `lit` is keyed by `x * 64`), pale dots in the ridge's foot
+  where the ground does not hide it. Kept, to the pixel.
+- **The browser's clearing up** is now the longest thing in most routes (12 to 60 ms). What the frame allocates is the next thing to look at.
+- **Bjørvika's pictures past the throw** were compared with a scratch tool that goes on after it.
+
+## 8. For Lars
+
+Only a person can judge: Akershus from its start at a run, on a phone, the first time since the page was opened. The question is in
+`docs/games/handbook/for-lars.md`.
+
+## 9. Undo
+
+`git revert` this order's commits as one (the merge commit, once it is merged). Nothing is stored and nothing else depends on it.

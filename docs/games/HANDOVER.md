@@ -3431,6 +3431,8 @@ Order 124 (`orders/124-light-that-falls.md`; [ADR 0102](../adr/0102-light-that-f
 - **#436 item 3**: `render/light.test.ts` has a clock of its own; it failed when the suite reached it near a whole minute.
 - **Issues**: #439 (the seven places without it, the cost on its side at Akerselva and Ekeberg, the weakest thing in each place, the gold medallion brown after dusk at rungs 1 and 0), #440 for Lars (five looks), #441 (one-frame stalls at first sight, older than this order: next); #436 commented.
 
+## Order 125: no stall at first sight
+
 Order 125 (`orders/125-no-stall-at-first-sight.md`; [ADR 0103](../adr/0103-made-as-it-comes-into-view.md), amends 0036; the aspect map's T1; #441).
 Before: `tools/review/o125/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
 
