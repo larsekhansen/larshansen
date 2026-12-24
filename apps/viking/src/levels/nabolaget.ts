@@ -1695,13 +1695,22 @@ const FALLS: LevelDef["falls"] = {
     air(l) {
       const near = l.stage.depth(0.8);
       // The cold air down among the houses: what is far goes back, so the near lamps stand in front of it.
-      if (!l.keep?.has(0.4)) shadeOver(l.stage.depth(0.4), rgba(NIGHT_BLUE, 0.22), l.him - 90, l.him + 70);
+      // Both go out as Kruttverket fills the view: nobody sees them behind it.
+      const [h0, h1] = [KRUTT.x0 - view.camX, KRUTT.x1 - view.camX];
+      const open = Math.max(0, Math.min(1, (0.7 - (Math.min(view.w, h1) - Math.max(0, h0)) / view.w) / 0.3));
+      if (open > 0 && !l.keep?.has(0.4)) {
+        const mid = l.stage.depth(0.4);
+        mid.globalAlpha = open;
+        shadeOver(mid, rgba(NIGHT_BLUE, 0.22), l.him - 90, l.him + 70);
+        mid.globalAlpha = 1;
+      }
       // The town's own warmth on the snow-filled air low over the roofs.
-      lay(l.stage.depth(0.2), wash("town", "#8a6a8c", 0.26, 0.2, 110, 11), 0, farRow(S * TILE, 0.2) - 116, 1, false);
+      lay(l.stage.depth(0.2), wash("town", "#8a6a8c", 0.26, 0.2, 110, 11), 0, farRow(S * TILE, 0.2) - 116, open, false);
       for (const w of lamps) {
         if (w.kind !== "lamp") continue;
         const x = w.x + w.w / 2;
         const y = w.y + w.h;
+        if (x - 24 >= h0 && x + 24 <= h1 && w.y + w.h / 2 - 17 >= KRUTT.eave - view.camY) continue;
         hang(near, under("street", 3, 24, 46, stepsOf(WARMER, 5, 0.4, 0.05)), x, y - 1);
         lay(near, glow("street", 17, stepsOf(WARMER, 4, 0.36), 1, 0.1), x - 17, w.y + w.h / 2 - 17, 1, false);
         flakes(near, l.t, Math.round(x + view.camX * 0.8) & 31, x - 24, y, 48, 46, 13, "#fff8ec", (dx, dy) => (Math.abs(dx - 24) < 4 + dy * 0.45 ? 0.95 - dy / 70 : 0));
