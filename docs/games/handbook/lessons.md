@@ -45,6 +45,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   trees, as dark as before where he walks, it became a forest. *Give the dark its shape before adding a lamp to it.*
 - **A script that appends mixes two builds** (order 126): the contrast numbers looked worse after a mend because the file still held the
   rows from before it. *Delete the output first, or write the build's name in each row.*
+- **Measure the first sight before the last picture, not after** (order 126): the forest was finished, looked at and timed standing still, and
+  held a frame for a tenth of a second fifty times along its route. The mean of a still place hides it, and the test that counts what is
+  made counts rectangles, not questions. *Run `tools/first.ts` over a place the day its light is first drawn. In a painter, work out once
+  what goes by the column (`byColumn`): a sheet is painted along its rows.*
+- **A canvas takes a negative width as the box the other way round** (order 126, found by the lead by reading): `clearRect(a, y, b - a, h)` with b
+  under a cleared eight columns nobody meant. *Guard a box worked out from two edges, and let the test's canvas count the turned ones.*
 - **What walks every level may not walk the two that are not on the list** (order 126): the light's tests went over `BUILT`, which leaves out the
   encore and the line map; both laid colours nobody had checked. *Ask of a test which places it does not see.*
 - **Ask how much of a colour a place can take before drawing with it** (order 124): the first light at four places looked right and broke a role

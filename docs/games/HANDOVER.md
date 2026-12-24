@@ -3462,7 +3462,10 @@ Before: `tools/review/o126/before.md`; after, with every number: `after.md`; sco
   `?debug&nolight` each place is drawn the old way, whose code is kept beside the new.
 - **What he takes, at every rung**: `ownLight` (`alive/things.ts`) or `KEY`, never the kit's `soft` or `pool`, which rungs 1 and 0 drop.
 - **Held by**: `render/palette.test.ts` (every colour laid, the encore's and the map's too), `alive/falling.test.ts` and `game/making.test.ts` (both
-  now walk the encore and the line map), `alive/takes.test.ts` (nothing read by its colour lit by a light the ladder drops).
+  now walk the encore and the line map), `alive/takes.test.ts` (nothing read by its colour lit by a light the ladder drops), `alive/dark.test.ts`
+  (no box laid the wrong way round where an edge comes into the lamp's reach), `render/night.test.ts` (the lane's dark still with reduced motion).
+- **At first sight**: `tools/first.ts` over the six routes; the way into these places costs 10 to 100 ms more than before the order, once
+  (`after.md`, 10 and 12). What a sheet asks of a column is asked once (`byColumn`), and a level's kept sheets outlive a walk to the map.
 
 ## Known weak spots, as of order 16
 

@@ -1366,13 +1366,13 @@ https://larshansen.dev/viking/?debug&told&pole&level=gamlebyen&auto&steps=6213&f
 3. Østensjøvannet, the last stretch to the hide: the
    sun follows how far you have walked. Do you
    notice, and do you like it?
-https://larshansen.dev/viking/?debug&told&pole&level=ostensjovannet&x=3100
+https://larshansen.dev/viking/?debug&told&pole&level=ostensjovannet&x=3200
 https://larshansen.dev/viking/?debug&told&pole&level=ostensjovannet&auto&steps=3230&feel=classic
 4. Gamle Oslo, Kruttverket by night: its windows lie
    on the snow, with the people in them. Does it
    read as Kruttverket?
-https://larshansen.dev/viking/?debug&told&pole&level=nabolaget&x=2500
-https://larshansen.dev/viking/?debug&nolight&told&pole&level=nabolaget&x=2500
+https://larshansen.dev/viking/?debug&told&pole&level=nabolaget&x=2600
+https://larshansen.dev/viking/?debug&nolight&told&pole&level=nabolaget&x=2600
 5. Nordmarka, the forest at full speed: can you still
    see what you run into, on a phone, outdoors?
 https://larshansen.dev/viking/?debug&told&pole&level=nordmarka

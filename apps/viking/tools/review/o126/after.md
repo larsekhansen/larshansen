@@ -97,3 +97,77 @@ Nothing is cleared now where there is nothing to clear. At the same places the s
 the lamp itself begins to reach it) and up to 3.5 darker on the edge's own face, as every edge at that distance is. `dark.test.ts` holds it:
 every open side of the ground in both places, both ways, ten pixels each, and no box laid or cleared the wrong way round. Without the guard
 it fails. Of the 93 pictures of the two places the mend changed two, both of them `heavy1`, by that line.
+
+## 12. The measures
+
+All on this Pi, headless Firefox, against `origin/main` (80ac336).
+
+**A still frame**, 85 places, two passes each, main and this alternated within the hour, at `9787219` (what came after is Gamlebyen's and Gamle
+Oslo's trims, section 10's and 11's mends and the encore's entry; the places nearest the limit were timed again after them, below):
+
+| | mean of 85 | ten heaviest | most in one place |
+|---|---|---|---|
+| upright | -0.02 ms | -3.06 ms | Østensjøvannet heavy3 +2.3 (32.7 ms) |
+| on its side | +0.26 ms | -1.90 ms | Gamlebyen heavy2 +3.5, trimmed after: +0.9 |
+
+By place, upright and side: Nordmarka -5.9 and -6.5, Stortinget +1.9 and +2.1, Gamle Oslo +1.4 and +2.2, Gamlebyen +1.3 and +2.5,
+Østensjøvannet +1.3 and +1.3, the encore +1.2 and +1.9. An untouched place reads up to 0.8 either way. Nordmarka's middle, the heaviest frame
+of the game, went from 37 to 22 ms on its side.
+
+The nearest to 3 ms again on the later code, three or more turns each. On its side: Gamlebyen heavy2 +0.9, heavy3 +1.6; Gamle Oslo's middle +2.2;
+Østensjøvannet heavy1 +1.6; the encore +1.4; untouched Slottet -1.0. Upright: Østensjøvannet heavy3 +2.7; Stortinget heavy3 +2.4; Gamlebyen
+heavy1 +1.5; Gamle Oslo's middle +3.3, and over five rounds with nothing beside it +2.4; untouched Slottet +0.9, and
++0.1 beside the five. The whole clock of 85 was not run again on the last code.
+
+**At first sight** (`tools/first.ts`, six routes, the quicker of two passes; the line map has no route). Frames more than 12 ms over their
+neighbours by something made, the most of them, and the way in from the map, cold / again / after a lost life, in ms:
+
+| | upright, main | upright, now | side, main | side, now |
+|---|---|---|---|---|
+| Nordmarka | 0, 9.1; 131/32/39 | 3, 19.7; 192/36/43 | 2, 13.4; 127/33/43 | 6, 20.1; 228/33/39 |
+| Gamle Oslo | 1, 15.1; 144/35/28 | 5, 18.5; 173/38/32 | 2, 14.0; 128/30/24 | 5, 19.2; 140/33/25 |
+| Stortinget | 0, 11.9; 67/20/14 | 4, 19.7; 98/25/15 | 1, 12.8; 64/19/14 | 3, 20.8; 98/25/15 |
+| Gamlebyen | 1, 19.7; 106/33/24 | 1, 12.9; 146/40/25 | 1, 13.9; 96/29/21 | 2, 24.0; 138/35/23 |
+| Østensjøvannet | 1, 12.9; 116/30/26 | 2, 15.7; 159/35/28 | 0, 11.0; 112/28/22 | 1, 23.8; 171/33/25 |
+| The encore | 4, 24.2; 102/24/18 | 4, 26.3; 143/30/20 | 4, 25.5; 99/21/14 | 5, 26.8; 157/24/15 |
+
+So this measure is **not met**, in three ways. Frames over 12 ms: 19 upright against main's 7, 22 on its side against 10. The first way into a
+place costs 12 to 101 ms more, once. And two moments are over 25, both in the encore: Loki's shout (step 278) 26.3 upright and 26.8 on its side,
+where main has 23.4 and 25.5, because one of the show's beams is made in the same frame (9 to 10 ms); and Loki's delight (step 98) 25.3 on its
+side, where main has 23.9 and nothing of the light's is among what costs most. In plain
+milliseconds Nordmarka's route is better than it was: main has 111 frames slower than 50 ms, this has none.
+
+**Contrast**, along the routes of Nordmarka and Stortinget every 20 steps, CIELAB distance to what is round the thing, main then this:
+
+| | upright | on its side |
+|---|---|---|
+| Nordmarka: ground edges | 7.9 to 14.2 | 8.8 to 14.3 |
+| Nordmarka: enemies | 72.1 to 71.5 | 73.7 to 72.6 |
+| Nordmarka: the troll | 55.6 to 54.2 (least 29.7 to 33.8) | 55.3 to 53.8 (least 19.4 to 19.5) |
+| Stortinget: ground edges | 34.0 to 45.2 | 31.6 to 43.3 |
+| Stortinget: enemies | 81.6 to 81.2 | 82.0 to 81.6 |
+| Stortinget: hazards | 84.3 to 82.6 | 85.5 to 83.6 |
+
+"No lower than today" is met for the edges as a whole and **not met to the letter** for the rest: enemies and hazards stand 0.4 to 1.9 lower at
+levels of 54 to 86, where the smallest distance that is easy to see is about 10. The largest single drops: one fox (80.8 to 71.1, one look), one
+rat (least 70.3 to 64.3), and one edge in Nordmarka's clearing, after the troll is stone (225,16, on its side: 8.9 to 4.9).
+
+**The canvases** the light keeps: 2.52 megapixels at the most in a place, the line map's counted with the level's. **The first script**: 53,403
+bytes against 53,398. No image, font or sound file.
+
+**Against main's pictures.** Light off (`?debug&nolight`): 85 places both ways up 170 of 170 byte-identical, order 78's day walk 380 of 380.
+Light on: order 124's eleven places 110 of 110; the six levels here differ, as they should. The front page 28 of 28.
+
+**The game.** 51 run files and the maze's ghosts byte-identical to main's. (Two of the 51, Gamlebyen's with the snappy body, differed from the
+kept set; main run anew gives this branch's bytes, so the kept pair is from before `eb39528`.)
+
+**The tests**, on `75d9bfb`: the viking suite 1195 pass, 0 fail in 371 s (main's 1192 in 371 s), the same with `REACH=classic` (383 s) and with
+`TYPE=system`; `packages/maze` 269, `packages/pixelkit` 233 and `apps/landing` 18, each with `REACH=classic` too; `apps/qr` 23. The frame walk 55
+pass; the mirrored walk 33 pass and 1 fail (Korketrekkeren, as before). tsc clean in every app, both packages and `-p tools`; the root build whole.
+
+**Every address of Lars's page** (`tools/links.ts`, one run of 47 minutes): 339 of 342 came up as named. The three that did not were this order's
+own: Østensjøvannet at x=3100 is over the water (he was put on the shore at 3152) and Gamle Oslo at x=2500, twice, is over Kruttverket's pit (put
+down at 2692). They are x=3200 and x=2600 now, where he stands, with the walk to the hide before him and Kruttverket's windows on the snow; those
+three were run again and came up, the other 339 were not.
+
+**What each rung drops** is in ADR 0104; `rungs.png` and `rungs-seven.png` show rungs 4, 2, 1 and 0.
