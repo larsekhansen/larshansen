@@ -983,7 +983,7 @@ const HOURS: Record<"day" | "evening" | "twilight" | "night", Hour> = {
   day: { x: 0.785, road: "#fff4d0", most: 0.5, wide: [12, 44], edge: "rgba(255, 250, 232, 0.6)", him: "#fff0cc", dark: false },
   evening: { x: 0.622, road: "#ffc890", most: 0.72, wide: [9, 40], low: ["#ffc890", 0.34], edge: "rgba(255, 214, 160, 0.62)", him: "#ffcf90", dark: false },
   twilight: { x: 0.785, road: "#c4cfee", most: 0.4, wide: [5, 24], low: ["#e6ccd8", 0.24], edge: "rgba(214, 222, 246, 0.42)", him: "#ffd9ae", dark: true },
-  night: { x: 0.785, road: "#c4cfee", most: 0.52, wide: [5, 24], edge: "rgba(207, 220, 255, 0.42)", him: "#ffd9ae", dark: true }
+  night: { x: 0.785, road: "#c4cfee", most: 0.52, wide: [6, 30], low: ["#8c9ed6", 0.3], edge: "rgba(207, 220, 255, 0.42)", him: "#ffd9ae", dark: true }
 };
 /** The stations whose line is open. */
 const lampsLit = (def: LevelDef) => LINE.map((l, i) => [l.line, stationX(i)] as const).filter(([line]) => line !== 2 || def.landmark.en !== "Line 1");

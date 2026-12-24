@@ -1,5 +1,5 @@
 import { layerWorldX } from "@larshansen/pixelkit/backdrop";
-import { cover, fallOf, farRow, glow, lay, onlyWater, rgba, road, sheet, stepsOf, tops, wash, waters, wave, whole } from "../alive/falling";
+import { cast, cover, fallOf, farRow, foot, glow, lay, onlyWater, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, whole, windows } from "../alive/falling";
 import { flakes, moonlit, pool as poolOf, poolOn } from "../alive/lamplight";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
@@ -895,6 +895,7 @@ const FALLS: LevelDef["falls"] = {
       if (!l.keep?.has(0.4)) lay(l.stage.depth(0.4), wash("encore shade", VIOLET, 0.3, 0.5, 40, 4), 0, farRow(ground, 0.4) - 38);
     },
     wall(l, g) {
+      if (view.camX < X0) cast(l, g, { colour: VIOLET, a: 0.5, gone: 0.55, deep: 26, long: 0.5, lean: -1.2 });
       if (!seen(X0 - 60, X1 + 60)) return;
       lay(g, footlit(), X0 - view.camX, ROOF + 7 - view.camY);
       beams((x, swing, colour) => {
@@ -907,7 +908,19 @@ const FALLS: LevelDef["falls"] = {
     ground(l, g) {
       const seenNow = tops(l.map);
       const park = seenNow.filter((s) => s.x0 < X0 - 2 * TILE);
-      cover(g, moonlit("evening park", [SUNSET, 0.5], BLUSH, VIOLET, 0.2), park, rgba(VIOLET, 0.5));
+      foot(g, "park", park, VIOLET, [[6, 0.14], [18, 0.24], [38, 0.34], [70, 0.44]]);
+      cover(g, moonlit("evening park", [SUNSET, 0.58], BLUSH, VIOLET, 0.2), park, rgba(VIOLET, 0.5));
+      // The trees', the lamp's and the bench's long shade over the turf; the stage has its own light.
+      const edge = X0 - 2 * TILE - view.camX;
+      if (edge > 0) {
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, Math.min(edge, view.w), view.h);
+        g.clip();
+        thrown(g);
+        g.restore();
+        for (const w of windows) if (w.kind === "lamp") poolOn(g, park, poolOf("park lamp", 26, 10, stepsOf(SUNSET, 5, 0.5, 0.08)), w.x + w.w / 2, ground - 5);
+      }
       if (!seen(X0 - 60, X1 + 60)) return;
       const deck = seenNow.filter((s) => s.x1 > X0 && s.y === ground);
       beams((x, swing, colour) => poolOn(g, deck, poolOf(`beam ${colour}`, 21, 9, stepsOf(colour, 5, 0.6, 0.1)), x + swing, ground - 4));

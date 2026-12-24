@@ -58,3 +58,19 @@ The medallion, the brown cheese, the rune on its stone and a cleared station's f
 the serpent's rim and belly, the ring that tells where it will rise, the stars that say "now", its thrown ball, and the stones that rise out
 of Gamlebyen's harbour for him to stand on; all are mended the same way. `takes.test.ts` holds it, and reads the code of every level for a
 role's colour laid by a soft light. Langkaia by night is byte-identical to main at rungs 4, 3 and 2 (`rungs.png`).
+
+## 9. Gone back
+
+After the first sheets of all seven, beside order 124's eleven, the three weakest were mended: the encore's park (its opening had hardly
+changed: now the trees', the lamp's and the bench's long shade lie on the turf and the lamp has a pool), the line map by night (its skyline was
+lost in the sky: now a cold band lies low behind it) and Gamlebyen's middle (the mist was too thin to see).
+
+One line a place:
+
+- **Nordmarka**: the best of the seven, and the one that changed most; its opening, before the forest closes, is only a little better.
+- **Gamle Oslo**: Kruttverket's windows on the snow are its own; the lane behind the church is still very dark on a phone's screen.
+- **Stortinget**: the cones make the station; upright the rock overhead is heavier but still half of the picture.
+- **Gamlebyen**: the water and the dawn are its own; between the lamps in the middle it stays the plainest stretch of the seven.
+- **Østensjøvannet**: the mist and the mirrored trees are quiet and right; its opening is close to what it was.
+- **The encore**: the beams land at last; the footlit folds are easy to miss in the fight.
+- **The line map**: the evening is the best hour; by day it is the least changed.

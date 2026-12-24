@@ -3449,6 +3449,21 @@ Before: `tools/review/o125/before.md`; after, with every number: `after.md`; sco
   the game at Bjørvika and Østensjøvannet. `stepEnemies` (`game/enemies.ts`) now always aims somewhere; `game/shots.test.ts`.
 - **Issues**: #443 (what is left), #444 for Lars (a run at Akershus on a phone); #441 done.
 
+## Order 126: light in the dark
+
+Order 126 (`orders/126-light-in-the-dark.md`; [ADR 0104](../adr/0104-the-dark-has-a-shape.md), amends 0054 and 0072; the aspect map's V3).
+Before: `tools/review/o126/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: the seven dark places have a light of their own: Nordmarka, Gamle Oslo, Stortinget, Gamlebyen, Østensjøvannet, the encore and
+  the line map. The dark is made of what stands there; a lamp is told by what it touches; three places end in a sun that comes up over two
+  seconds or more and lies on the ground. Nothing the game does changed.
+- **Where it lives**: each place's `FALLS` at the foot of its own file (the map's in `levels/kartArt.ts`, handed to `kartDef` with its look);
+  the shaped dark and the headlamp in `alive/dark.ts`; cones, pools, snow in a lamp, mist and moonlit ground in `alive/lamplight.ts`. With
+  `?debug&nolight` each place is drawn the old way, whose code is kept beside the new.
+- **What he takes, at every rung**: `ownLight` (`alive/things.ts`) or `KEY`, never the kit's `soft` or `pool`, which rungs 1 and 0 drop.
+- **Held by**: `render/palette.test.ts` (every colour laid, the encore's and the map's too), `alive/falling.test.ts` and `game/making.test.ts` (both
+  now walk the encore and the line map), `alive/takes.test.ts` (nothing read by its colour lit by a light the ladder drops).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

@@ -17,8 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Order 126, light in the dark, is being built on the branch `nights`: the light of order 124 for the seven places it did not reach (Nordmarka,
-Gamle Oslo, Stortinget, Gamlebyen, Østensjøvannet, the encore and the line map).
+Order 126, light in the dark, is built on the branch `nights` and waits for the lead's review: the light of order 124 for the seven places it
+did not reach (Nordmarka with its dawn, Gamle Oslo, Stortinget, Gamlebyen, Østensjøvannet, the encore and the line map), and what he takes
+lit at the quality ladder's two lowest rungs (ADR 0104; `apps/viking/tools/review/o126/after.md`).
 
 ## Next
 

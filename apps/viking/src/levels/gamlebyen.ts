@@ -1963,8 +1963,8 @@ const FALLS: LevelDef["falls"] = {
       }
     },
     most: {
-      air: [[SHEEN, 0.24], [WARM, 0.42], [DAWN, 0.74], ["#8a6a8c", 0.24]],
-      wall: [[SHEEN, 0.3], [WARM, 0.46], [NIGHT_BLUE, 0.5], [DAWN, 0.8], [MOON, 0.5]],
+      air: [[SHEEN, 0.36], [WARM, 0.42], [DAWN, 0.74], ["#8a6a8c", 0.24]],
+      wall: [[SHEEN, 0.38], [WARM, 0.46], [NIGHT_BLUE, 0.5], [DAWN, 0.8], [MOON, 0.5]],
       ground: [[MOON, 0.54], ["#a8b8e8", 0.66], ["#9aa9dc", 0.7], [SHEEN, 0.7], [NIGHT_BLUE, 0.54], [WARM, 0.7], [DAWN, 0.85], [DAWN_ROSE, 0.28]]
     },
     air(l) {
@@ -1978,7 +1978,7 @@ const FALLS: LevelDef["falls"] = {
       const near = l.stage.depth(0.8);
       // Mist down between the houses.
       const drift = l.lively ? l.t * 0.05 : 0;
-      if (!l.keep?.has(0.4)) across(l.stage.depth(0.4), mistBank("far", stepsOf(SHEEN, 4, 0.2), 34), -layerOrigin(0.4) + drift, farRow(STREET * TILE, 0.4) - 30, 1 - 0.5 * d);
+      if (!l.keep?.has(0.4)) across(l.stage.depth(0.4), mistBank("far", stepsOf(SHEEN, 5, 0.34, 0.05), 44), -layerOrigin(0.4) + drift, farRow(STREET * TILE, 0.4) - 40, 1 - 0.5 * d);
       for (const w of lamps) {
         if (w.kind !== "lamp") continue;
         const x = w.x + w.w / 2;
@@ -2002,8 +2002,8 @@ const FALLS: LevelDef["falls"] = {
       cast(l, g, { colour: NIGHT_BLUE, a: 0.46, gone: 0.6, deep: 22, long: 0.34, lean: -0.8 });
       // Low mist along the ground, and warm where a flame stands in it.
       const drift = l.lively ? l.t * 0.09 : 0;
-      const bank = mistBank("near", stepsOf(SHEEN, 4, 0.26, 0.05), 24);
-      for (const s of tops(l.map)) if (s.deep > TILE * 2) across(g, bank, drift - view.camX, s.y - 23 - view.camY, 1 - 0.7 * d, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
+      const bank = mistBank("near", stepsOf(SHEEN, 5, 0.36, 0.05), 30);
+      for (const s of tops(l.map)) if (s.deep > TILE * 2) across(g, bank, drift - view.camX, s.y - 29 - view.camY, 1 - 0.7 * d, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
       flames((x, y, ground) => {
         lay(g, glow("torch", 24, stepsOf(WARM, 8, 0.44, 0.02), 1, 0.05), x - 24 - view.camX, y - 24 - view.camY, 1, false);
         lay(g, mistBy("torch", stepsOf(WARM, 5, 0.34, 0.05), 40, 26), x - 40 - view.camX, ground - 25 - view.camY, 1, false);

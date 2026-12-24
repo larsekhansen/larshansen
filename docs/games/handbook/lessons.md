@@ -39,6 +39,14 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 - **Hash every canvas along a whole route, not a few pictures** (order 125): "the same pixels" was wrong three times (a cloud drawn with more room than
   it fills, a strip of water cut between two rows, a kept canvas a row too tall), each in a sky or a far shore nobody would have looked at.
 
+- **A lit hole reads as ground** (order 126): Kruttverket's windows lay beautifully over the pit in front of it. *Cut light on the ground to the
+  ground's own tops (`onto`), and look at every place where a pool meets an edge.*
+- **A dark place's first fault is that its dark is flat** (order 126): Nordmarka's was one even cover with holes in it. Cut in the shape of the
+  trees, as dark as before where he walks, it became a forest. *Give the dark its shape before adding a lamp to it.*
+- **A script that appends mixes two builds** (order 126): the contrast numbers looked worse after a mend because the file still held the
+  rows from before it. *Delete the output first, or write the build's name in each row.*
+- **What walks every level may not walk the two that are not on the list** (order 126): the light's tests went over `BUILT`, which leaves out the
+  encore and the line map; both laid colours nobody had checked. *Ask of a test which places it does not see.*
 - **Ask how much of a colour a place can take before drawing with it** (order 124): the first light at four places looked right and broke a role
   (firelight on stone is the copper he takes; a moonlit fjord is the calm outline). A ten-line script that lays a colour on each of a
   place's fields in steps and names the first role that comes near answered in a second; choosing paler or yellower kept the look.
