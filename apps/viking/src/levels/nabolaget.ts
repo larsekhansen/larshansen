@@ -1670,7 +1670,7 @@ function laneNight(v: View, him: { x: number; y: number }, boards: readonly { cx
       t: l?.t ?? 0,
       air(g, at) {
         if (a <= 0) return;
-        if (l?.lively) motes(g, v.t, 18, [255, 240, 220], 0.9 * a, at.hy - 46, at.hy + 40, 1, (mx, my) => 1.5 * inLamp(at, v.facing, mx, my), 15);
+        if (l?.lively) motes(g, l.t, 18, [255, 240, 220], 0.9 * a, at.hy - 46, at.hy + 40, 1, (mx, my) => 1.5 * inLamp(at, v.facing, mx, my), 15);
         lampMist(g, at, v.facing, l?.t ?? 0, a);
       }
     });

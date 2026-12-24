@@ -1258,7 +1258,7 @@ function forestNight(v: View, him: { x: number; y: number }, boards: readonly { 
       if (k < 1) {
         // Moths that turn bright in the beam, and the mist it is seen in.
         g.globalAlpha = 1;
-        if (l?.lively) motes(g, v.t, 26, [255, 238, 206], 0.9 * (1 - k), at.hy - 46, at.hy + 40, 1, (mx, my) => 1.6 * inLamp(at, v.facing, mx, my), 15);
+        if (l?.lively) motes(g, l.t, 26, [255, 238, 206], 0.9 * (1 - k), at.hy - 46, at.hy + 40, 1, (mx, my) => 1.6 * inLamp(at, v.facing, mx, my), 15);
         lampMist(g, at, v.facing, t, (1 - k) * lampOut(x));
       }
       for (const f of fireflies(v.t)) if (f.on) halo(g, "firefly", "#d8f08a", 0.34, 7, f.x - view.camX, f.y - view.camY);
