@@ -948,7 +948,7 @@ function monolithPiece(g: Grid) {
   // The tones: a body lit where the pixel above or to its left is not its own, in shade where the one below or to its right is not; the
   // mass behind in shade, dark in the crevice under and to the right of a body; the column's right edge in shade, its left lit.
   for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
+    for (let x = g.from; x < g.to; x++) {
       const i = at(x, y);
       if (i < 0) continue;
       let c: number;

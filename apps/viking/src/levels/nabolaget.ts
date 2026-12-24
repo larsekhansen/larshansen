@@ -745,8 +745,7 @@ function archWindow(x: number, y: number, w: number, h: number, a: number, bar: 
   let open = panes.get(key);
   if (!open) windowOn(() => undefined, x, y, w, h, a, bar, inside, (open = []));
   panes.set(key, open);
-  const piece = made(key, w + 4, h + 5, (g) => windowOn((px, py, pw, ph, c) => pbox(g, px - x + 2, py - y + 3, pw, ph, c), x, y, w, h, a, bar, inside, []));
-  drawProp(piece, x - 2, y - 3, w + 4);
+  if (x + w + 2 > view.camX && x - 2 < view.camX + view.w) drawProp(made(key, w + 4, h + 5, (g) => windowOn((px, py, pw, ph, c) => pbox(g, px - x + 2, py - y + 3, pw, ph, c), x, y, w, h, a, bar, inside, [])), x - 2, y - 3, w + 4);
   for (const [px, py, pw] of open) for (let k = 0; k < glow; k++) light(px, py, pw, 1, kind);
 }
 type Put = (x: number, y: number, w: number, h: number, color: string) => void;

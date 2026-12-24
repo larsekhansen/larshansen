@@ -890,7 +890,10 @@ function quarryPiece(g: Grid) {
       for (let x = g.from; x < g.to; x++) {
         const m = marks[(y - bn.y) * w + x];
         const k = m & 15;
-        const [onBed, underBed, onJoint, pastJoint] = [m & ON, m & UNDER, m & JOINT, m & PAST];
+        const onBed = m & ON;
+        const underBed = m & UNDER;
+        const onJoint = m & JOINT;
+        const pastJoint = m & PAST;
         // Where a slab came away, the face is fresher, and paler (as before: two patches a face).
         const fresh = y >= bn.y + 3 && y < bn.y + bn.h - 3 && ((x >= 30 + b * 47 && x < 64 + b * 47) || (x >= 150 - b * 23 && x < 172 - b * 23));
         let i = fresh ? 3 : bedTone[k];
