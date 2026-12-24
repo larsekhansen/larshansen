@@ -1,4 +1,6 @@
 import { layerWorldX } from "@larshansen/pixelkit/backdrop";
+import { byColumn, cast, cover, fallOf, farRow, foot, glow, lay, onlyWater, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, whole, windows } from "../alive/falling";
+import { flakes, moonlit, pool as poolOf, poolOn } from "../alive/lamplight";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { R, ctx, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, LAND, METAL, PALETTE, STONE, WHITE } from "@larshansen/pixelkit/palette";
@@ -72,7 +74,7 @@ const TRUSS = STEEL;
 // --- Is the show on? --------------------------------------------------------------------------------------------------
 
 /** The state the art reads: Loki (null before the first frame), and the step; and his middle (world pixels), for the talk panel (order 65). */
-const show = { loki: null as Loki | null, t: 0, him: null as { x: number; y: number } | null };
+const show = { loki: null as Loki | null, t: 0, phase: "evening" as View["sky"]["phase"], him: null as { x: number; y: number } | null };
 /** The glamour is on the stage: the neon, the sweeping lights, the turning ball. Off once he stands there plain. */
 const glammed = () => plainness() < 0.5;
 /** How far the stage has gone plain (0 to 1): over the second after he stands there plain. */
@@ -408,6 +410,8 @@ const CAN = custom("encore par can", 7, 7, (x, y) => {
   return k === "." ? null : k === "Y" ? CHROME[1] : k === "l" ? "#3a3640" : k === "d" ? "#0e0d10" : k === "c" ? CHROME[3] : "#1d1a21";
 });
 const CANS = [18, 22, 26, 34, 38, 42];
+/** The show comes on a can at a time from the left, four steps apart, as he wakes (order 126: all at once was one long frame); with reduced motion all of them at once. */
+const canOn = (k: number) => view.reduced || show.loki?.phase !== "waking" || show.t - show.loki.since >= (k + 1) * 4;
 function lights(v: View) {
   const p = plainness();
   const g = ctx();
@@ -423,6 +427,15 @@ function lights(v: View) {
     // After dark the lens is lit, its own colour over the dark (order 32, ADR 0054).
     light(x - 1, y + 4, 3, 2, "window", colour);
     const swing = p > 0 || view.reduced ? 0 : Math.sin(v.t * 0.012 + k * 1.3) * 34;
+    // Order 126: the same beam, as strong and as slow, with its own soft sides and haze (`FALLS` lays its core, and where it lands).
+    if (fallOf(ENCORE, v.sky.phase)) {
+      if (!canOn(k)) return;
+      g.globalCompositeOperation = "lighter";
+      const c = whole(beamSheet(`own ${colour}`, Math.round(swing / 2) * 2, stepsOf(colour, 4, 0.2 + 0.04 * p, 0.05)));
+      g.drawImage(c, x - BEAM.half - view.camX, y + 6 - view.camY);
+      g.globalCompositeOperation = "source-over";
+      return;
+    }
     // Light adds to what it falls on: the beam brightens the curtain and the deck under it. (Its light after dark is the lens's: the
     // beam as lights, a rectangle a slice, cost over a hundred rectangles a frame for a haze.)
     g.globalAlpha = 0.16 + 0.04 * p;
@@ -586,6 +599,7 @@ function stageFront() {
   // Order 59: the wing's velvet in its folds, as the backdrop's (it was a flat black with dashes).
   drawProp(cloth("encore wing", 2 * TILE - 8, ground - ROOF - 7), X1 + 8, ROOF + 7, 2 * TILE - 8);
   crowd();
+  if (fallOf(ENCORE, show.phase)) onHeads();
 }
 
 /**
@@ -599,8 +613,8 @@ const COATS = ["#2e3a52", "#34503c", "#55565e", "#6e5a44", "#3e5470", "#4a3d4e",
 const HAIR = ["#3a2a1e", "#6b5236", "#b59a64", "#8c8880", "#1f1b1a"];
 const HATS = ["#7a2e38", "#2f4f6a", "#c9c2b0", "#4c6b44", "#8a6a3a"];
 /** A row of the crowd, 128 wide: nine people, each a head (from behind) on shoulders, `top` rows down from the deck's line or more. */
-const audience = (k: number) =>
-  custom(`encore crowd ${k}`, 128, 30, (x, y) => {
+const audience = (k: number) => custom(`encore crowd ${k}`, 128, 30, crowdAt(k));
+const crowdAt = (k: number) => (x: number, y: number): string | null => {
     let out: string | null = null;
     for (let i = 0; i < 9; i++) {
       const cx = 7 + i * 14 + Math.floor(hash(k, i, 1) * 5) - 2;
@@ -635,7 +649,7 @@ const audience = (k: number) =>
       if (c) out = c;
     }
     return out;
-  });
+};
 /**
  * What they stand on (order 60: upright, with the water mirror under them, they read as standing in the water): a low jetty along
  * the near side, the gangway's own weathered planks on piles, its deck under their feet, its front edge in shadow, a pile every two
@@ -785,6 +799,150 @@ function lokiTalk(): Talk {
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a loud glam evening: deep purple over magenta and pink, a big low sun, pink streaks. */
 const LOOKS: LevelDef["looks"] = { evening: { top: "#2a1b4c", band: ["#9a3480", 0.6], low: "#ef7a92", sun: { x: 0.5, up: 22, colour: "#ffa27a" }, clouds: { kind: "streaks", n: 3, lit: "#f590b4", shade: "#5c2c6c", seed: 12 } } };
 
+// --- The light (order 126, ADR 0104) ----------------------------------------------------------------------------------------------------
+// The last of the evening and the first of the show. The sun is low behind the towers and has gone from the ground. On the stage the
+// beams have haze in them, sweep as slowly as they did, and land: an oval on the deck, a rim on the heads of the first rows, their colour
+// down in the water between. The footlights model the curtain's folds from under. When he stands there plain they are all one warm white.
+const SUNSET = "#ffd9c0";
+const BLUSH = "#ffd0e8";
+const LILAC = "#d8c8ff";
+const PLAIN = "#fff4dc";
+const VIOLET = "#1a0a28";
+const BEAM = { half: 56, h: ground - ROOF - 13 };
+/** What each can's light is where it lands: the show's colours seen on wood and wool, or one warm white. */
+const LANDS = [BLUSH, LILAC, BLUSH, BLUSH, LILAC, BLUSH];
+
+/** A beam from its lens down to the deck, leaning `swing` to its side at its foot: soft sides, a bright heart, haze that lies in it. */
+const beamSheet = (key: string, swing: number, steps: readonly string[], narrow = 1) =>
+  sheet(`beam ${key} ${swing}`, BEAM.half * 2 + 1, BEAM.h, steps, (x, y) => {
+    const l = y / BEAM.h;
+    const wide = (2 + 14 * l) * narrow;
+    const u = Math.abs(x - BEAM.half - swing * l) / wide;
+    if (u >= 1) return 0;
+    const haze = 0.72 + 0.5 * wave(y / 13 + x / 19, 6) * (0.5 + wave(x / 6 - y / 31, 8));
+    return Math.min(steps.length, Math.ceil(Math.min(1, (1 - u) * 1.7) * (1.05 - 0.55 * l) * haze * steps.length - 0.25));
+  });
+/** The cans' beams now: the lens's x, how far each leans at its foot (in steps of two), and its colour where it lands. */
+function beams(draw: (x: number, swing: number, colour: string, k: number) => void) {
+  if (waiting()) return;
+  const p = plainness();
+  CANS.forEach((c, k) => {
+    if (!canOn(k)) return;
+    const swing = p > 0 || view.reduced ? 0 : Math.round((Math.sin(show.t * 0.012 + k * 1.3) * 34) / 2) * 2;
+    draw(c * TILE + 4, swing, p > 0.5 ? PLAIN : LANDS[k], k);
+  });
+}
+/** The folds from under: each crest lit from the deck up, the troughs and the top in the dark. */
+const footlit = () =>
+  sheet("footlit", X1 - X0, ground - ROOF - 7, [rgba(VIOLET, 0.24), rgba(VIOLET, 0.42), ...stepsOf(SUNSET, 5, 0.32, 0.05)], (x, y) => {
+    const up = ground - ROOF - 7 - y;
+    const t = FOLD[x % 10];
+    // The neon and the bulbs along the stage's mouth are lights: none of the dark lies on them.
+    if (y < 12 + 3 * wave(x / 4, 2)) return 0;
+    const reach = 58 + 26 * wave(x / 10, 5);
+    const k = (1 - up / reach) * (t === 3 ? 1.15 : t === 2 ? 0.72 : 0.3);
+    if (t > 0 && k > 0.04) return 2 + Math.min(5, Math.ceil(k * 5));
+    return t === 0 ? (up > 46 ? 2 : 1) : up > 78 ? (t === 1 ? 2 : 1) : t === 1 ? 1 : 0;
+  });
+/** The rim of light on the crowd's heads and shoulders, over each row's own pixels that nothing stands over. */
+const headRim = (k: number, colour: string) => whole(sheet(`head rim ${k} ${colour}`, 128, 30, [rgba(colour, 0.7), rgba(colour, 0.34)], (x, y) => rimAt(k)[y * 128 + x]));
+/** Where it lies on a stretch of the crowd: the same for every colour, so looked for once. */
+const rimAt = byColumn((k) => {
+  const at = crowdAt(k);
+  return Uint8Array.from({ length: 128 * 30 }, (_, i) => {
+    const [x, y] = [i % 128, Math.floor(i / 128)];
+    return at(x, y) === null ? 0 : y === 0 || at(x, y - 1) === null ? 1 : y === 1 || at(x, y - 2) === null ? 2 : 0;
+  });
+});
+function onHeads() {
+  const g = ctx();
+  const x0 = X0 - 3 * TILE;
+  // From x `a` to `b` in the world, `strong` of it.
+  const rim = (a: number, b: number, colour: string, strong: number) => {
+    for (let x = x0, k = 0; x < X1 + 8; x += 128, k++) {
+      const [l, r] = [Math.max(a, x, view.camX), Math.min(b, x + 128, view.camX + view.w)];
+      if (r <= l) continue;
+      g.globalAlpha = strong;
+      g.drawImage(headRim(k % 4, colour), l - x, 0, r - l, 30, l - view.camX, CROWD_TOP - view.camY, r - l, 30);
+    }
+    g.globalAlpha = 1;
+  };
+  rim(X0 - 8, X1 + 8, SUNSET, 0.34);
+  beams((x, swing, colour) => {
+    const c = x + swing * 1.12;
+    rim(c - 26, c + 26, colour, 0.5);
+    rim(c - 13, c + 13, colour, 0.9);
+  });
+}
+
+const FALLS: LevelDef["falls"] = {
+  evening: {
+    edges: {
+      far: { side: 1, top: true, lit: rgba(SUNSET, 0.62), soft: [rgba(SUNSET, 0.2), 3], shade: [[rgba(VIOLET, 0.24), 7], [rgba(VIOLET, 0.2), 4]] },
+      mid: { side: 1, top: true, lit: rgba(SUNSET, 0.62), soft: [rgba(SUNSET, 0.2), 2], shade: [[rgba(VIOLET, 0.28), 7], [rgba(VIOLET, 0.24), 3]] },
+      between: { side: 1, top: true, lit: rgba(SUNSET, 0.55), shade: [[rgba(VIOLET, 0.34), 3]] }
+    },
+    him: {
+      colour: "#ffd9b0",
+      shade: VIOLET,
+      side: 1,
+      at(_l, x) {
+        if (x < X0 - 6) return 0.6;
+        let k = 0.25;
+        beams((bx, swing) => (k = Math.max(k, 1 - Math.abs(bx + swing - x) / 26)));
+        return k;
+      }
+    },
+    most: {
+      air: [[SUNSET, 0.42], [VIOLET, 0.3]],
+      wall: [[SUNSET, 0.42], [BLUSH, 0.3], [LILAC, 0.3], [PLAIN, 0.34], [VIOLET, 0.42]],
+      ground: [[SUNSET, 0.6], [BLUSH, 0.6], [LILAC, 0.5], [PLAIN, 0.6], [VIOLET, 0.55]]
+    },
+    air(l) {
+      // The sun has gone down behind the towers: its light still low in the air between them, and the park's foot in shade.
+      if (!l.keep?.has(0.2)) lay(l.stage.depth(0.2), wash("encore low", SUNSET, 0.42, 0.5, 96, 8), 0, farRow(ground, 0.2) - 92);
+      if (!l.keep?.has(0.4)) lay(l.stage.depth(0.4), wash("encore shade", VIOLET, 0.3, 0.5, 40, 4), 0, farRow(ground, 0.4) - 38);
+    },
+    wall(l, g) {
+      if (view.camX < X0) cast(l, g, { colour: VIOLET, a: 0.5, gone: 0.55, deep: 26, long: 0.5, lean: -1.2 });
+      if (!seen(X0 - 60, X1 + 60)) return;
+      lay(g, footlit(), X0 - view.camX, ROOF + 7 - view.camY);
+      beams((x, swing, colour) => {
+        if (!seen(x - 60, x + 60)) return;
+        lay(g, beamSheet(`heart ${colour}`, swing, stepsOf(colour, 5, 0.3, 0.04), 0.62), x - BEAM.half - view.camX, ROOF + 13 - view.camY);
+        lay(g, glow(`lens ${colour}`, 9, stepsOf(colour, 4, 0.3, 0.06), 1, 0.1), x - 9 + 0.5 - view.camX, ROOF + 12 - 9 - view.camY);
+        if (l.lively) flakes(g, l.t * 0.3, x & 63, x - 50 - view.camX, ROOF + 13 - view.camY, 100, BEAM.h, 12, colour, (dx, dy) => (Math.abs(dx - 50 - (swing * dy) / BEAM.h) < 2 + (12 * dy) / BEAM.h ? 0.3 : 0));
+      });
+    },
+    ground(l, g) {
+      const seenNow = tops(l.map);
+      const park = seenNow.filter((s) => s.x0 < X0 - 2 * TILE);
+      foot(g, "park", park, VIOLET, [[6, 0.14], [18, 0.24], [38, 0.34], [70, 0.44]]);
+      cover(g, moonlit("evening park", [SUNSET, 0.58], BLUSH, VIOLET, 0.2), park, rgba(VIOLET, 0.5));
+      // The trees', the lamp's and the bench's long shade over the turf; the stage has its own light.
+      const edge = X0 - 2 * TILE - view.camX;
+      if (edge > 0) {
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, Math.min(edge, view.w), view.h);
+        g.clip();
+        thrown(g);
+        g.restore();
+        for (const w of windows) if (w.kind === "lamp") poolOn(g, park, poolOf("park lamp", 26, 10, stepsOf(SUNSET, 5, 0.5, 0.08)), w.x + w.w / 2, ground - 5);
+      }
+      if (!seen(X0 - 60, X1 + 60)) return;
+      const deck = seenNow.filter((s) => s.x1 > X0 && s.y === ground);
+      beams((x, swing, colour) => poolOn(g, deck, poolOf(`beam ${colour}`, 21, 9, stepsOf(colour, 5, 0.6, 0.1)), x + swing, ground - 4));
+      const w = waters(l.map);
+      if (!w.length) return;
+      const rows = l.tall ? 78 : 44;
+      onlyWater(g, w, rows, (y) => {
+        beams((x, swing, colour) => road(g, l.t, x + Math.round((swing * 1.3) / 8) * 8 - view.camX, y + 1, y + rows, [5, 12], [0.14, 0.24, 0.36, 0.46].map((a) => rgba(colour, a)), 9, 2));
+      });
+    }
+  }
+};
+
 export const ENCORE: LevelDef = {
   id: "encore",
   rune: -1,
@@ -793,6 +951,7 @@ export const ENCORE: LevelDef = {
   place: { nb: "Gamlebyen", en: "Gamlebyen" },
   sky: "evening",
   looks: LOOKS,
+  falls: FALLS,
   bed: "lake",
   places: [{ kind: "crowd", x: 460, y: 192 }],
   map: b.rows_(),
@@ -847,6 +1006,7 @@ export const ENCORE: LevelDef = {
     back(v) {
       show.loki = v.boss as Loki | null;
       show.t = v.t;
+      show.phase = v.sky.phase;
       show.him = v.him;
       tbaneDoor(v.doors.get("tbane"));
       park();

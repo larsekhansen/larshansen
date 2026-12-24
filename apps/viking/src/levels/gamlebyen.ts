@@ -1,4 +1,7 @@
 import { column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
+import { across, byWindow, cast, cover, fallOf, farRow, glow, inWater, lamps, lay, mirror, onlyWater, rake, rgba, rnd, road, sheet, stepsOf, thrown, tops, wash, waters, wave } from "../alive/falling";
+import { toward } from "../alive/dark";
+import { mistBank, mistBy, moonlit, pool as poolOf, poolOn } from "../alive/lamplight";
 import type { CarrierDef } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { seen, stamp } from "@larshansen/pixelkit/kept";
@@ -326,6 +329,8 @@ const endOf = (v: View) => (v.boss ? endingAge(v.boss as Serpent, v.t) : null);
 /** How far the dawn has come, 0 to 1. */
 const dawnOf = (v: View) => {
   const a = endOf(v);
+  // With reduced motion and the new light, the morning is there at once (order 126).
+  if (a !== null && view.reduced && fallOf(GAMLEBYEN, v.sky.phase)) return 1;
   return a === null ? 0 : Math.min(1, a / SERPENT_STEPS.dawn);
 };
 /**
@@ -856,6 +861,8 @@ function marketStall(x: number, y: number) {
  * water in broken streaks, moving a little (still, with reduced motion); the pool takes the street lamps'.
  */
 function reflections(v: View) {
+  // In the light's own look the moon, the torches and the dawn lie on the water themselves (`FALLS`).
+  if (fallOf(GAMLEBYEN, v.sky.phase)) return;
   const dawn = dawnOf(v);
   // The water stills as the dawn comes.
   const tt = view.reduced ? 0 : v.t;
@@ -1142,7 +1149,7 @@ function stoneTile(c: number, r: number, x: number, y: number, wall: boolean) {
   R(x, top, TILE, shown, G.risen);
   R(x, top, TILE, 1, G.risenLight);
   // After dark, the new stone keeps a little light of its own along its top, so it reads as ground.
-  light(x, top, TILE, 1, "soft", "rgba(236, 230, 214, 0.55)");
+  light(x, top, TILE, 1, KEY, "rgba(236, 230, 214, 0.55)");
   if (k < 1 && !view.reduced) light(x, top - 1, TILE, 1, "soft", "rgba(236, 230, 214, 0.3)");
   if (wall) for (let yy = top + 5; yy < y + TILE; yy += 6) R(x, yy, TILE, 1, G.mortar);
   else {
@@ -1304,9 +1311,9 @@ function bodyRow(cx: number, y: number, w: number, dir: 1 | -1, n: number) {
   const x0 = cx - Math.floor(w / 2);
   runs(x0, y, w, dir, (b) => (b >= w - 4 ? (b === w - 1 || n % 3 === 0 ? "q" : b === w - 4 ? "Q" : "P") : scaleTone(b, w, n)));
   // After the night's tint: a little of its own colour back, a moonlit back, its pale belly.
-  light(x0 + 1, y, w - 2, 1, "soft", "rgba(96, 160, 128, 0.16)");
-  if (n % 2 === 0) light(dir > 0 ? x0 : x0 + w - 1, y, 1, 2, "soft", RIM);
-  if (n % 3 === 1) light(dir > 0 ? x0 + w - 4 : x0, y, 3, 1, "soft", BELLY);
+  light(x0 + 1, y, w - 2, 1, KEY, "rgba(96, 160, 128, 0.16)");
+  if (n % 2 === 0) light(dir > 0 ? x0 : x0 + w - 1, y, 1, 2, KEY, RIM);
+  if (n % 3 === 1) light(dir > 0 ? x0 + w - 4 : x0, y, 3, 1, KEY, BELLY);
 }
 
 /** A spine of its crest from (x, y), `h` long, leaning back from the way it faces: lit on its leading edge, its tip pale. */
@@ -1407,7 +1414,7 @@ function headFrame(open: number, dazed: boolean, glammed = true, flash = false):
  */
 function serpentHead(x: number, y: number, dir: 1 | -1, open: number, dazed = false, glammed = true, flash = false) {
   paint(headFrame(open, dazed, glammed, flash), dir > 0 ? x - 24 : x - 16, y - 10, dir, 40);
-  const lt = (dx: number, dy: number, w: number, h: number, c: string) => light(dir > 0 ? x + dx : x - dx - w, y + dy, w, h, "soft", c);
+  const lt = (dx: number, dy: number, w: number, h: number, c: string) => light(dir > 0 ? x + dx : x - dx - w, y + dy, w, h, KEY, c);
   if (!dazed) lt(-1, 3, 4, 3, G.eye);
   // Its rim in the dark: along the skull and the snout.
   lt(-10, -1, 11, 1, RIM);
@@ -1489,7 +1496,7 @@ function coils(s: Serpent, v: View) {
     const x = Math.round(neckX(s) - (k + 1) * 34 * (s.dir || 1) + Math.sin(go * 0.05 + k) * 6);
     const h = 5 + k;
     stampFrame(COILS[k], x - 11, water - h - 2);
-    for (let i = -11; i <= 11; i += 2) light(x + i, water - Math.round(h * Math.sqrt(1 - (i / 12) ** 2)) - 1, 1, 1, "soft", RIM);
+    for (let i = -11; i <= 11; i += 2) light(x + i, water - Math.round(h * Math.sqrt(1 - (i / 12) ** 2)) - 1, 1, 1, KEY, RIM);
     R(x - 14, water, 4, 1, G.foam);
     R(x + 11, water, 4, 1, G.foam);
   }
@@ -1506,7 +1513,7 @@ function fin(x: number, y: number, h: number, d: 1 | -1) {
   }
   const tw = 2 + Math.round((h - 1) * 0.7);
   R(x - d * Math.round((h - 1) * 0.45) - (d > 0 ? tw : 0), y - h, tw, 1, SCALE.C);
-  light(x - d * Math.round((h - 1) * 0.45) - (d > 0 ? tw : 0), y - h - 1, tw, 1, "soft", RIM);
+  light(x - d * Math.round((h - 1) * 0.45) - (d > 0 ? tw : 0), y - h - 1, tw, 1, KEY, RIM);
 }
 
 /**
@@ -1545,7 +1552,7 @@ function tailArt(s: Serpent, v: View) {
   }
   const x = Math.round(tb.x + tb.w / 2);
   paint(TAIL_BODY, d > 0 ? x - 36 : x - 3, floor - 8, d, 40);
-  for (let i = 0; i < 30; i += 2) light(x - d * (4 + i), floor - 8 + Math.round(Math.max(0, i - 10) ** 2 / 14), 1, 1, "soft", RIM);
+  for (let i = 0; i < 30; i += 2) light(x - d * (4 + i), floor - 8 + Math.round(Math.max(0, i - 10) ** 2 / 14), 1, 1, KEY, RIM);
   for (let i = 2; i < 30; i += 5) {
     const top = floor - 7 + Math.round(Math.max(0, i - 10) ** 2 / 14);
     if (top < water - 4) spine(x - d * (4 + i), top, 3, d);
@@ -1676,8 +1683,8 @@ function serpentBody(s: Serpent, v: View) {
     for (let k = -r; k <= r; k++) {
       const dy = Math.round(Math.sqrt(Math.max(0, r * r - k * k)) * 0.35);
       // Where it will rise, its tell: the ring in the bosses' "now" colour (order 18).
-      light(x + k, floor + WATERLINE + dy, 1, 1, "soft", ROLES.now);
-      light(x + k, floor + WATERLINE - dy, 1, 1, "soft", ROLES.now);
+      light(x + k, floor + WATERLINE + dy, 1, 1, KEY, ROLES.now);
+      light(x + k, floor + WATERLINE - dy, 1, 1, KEY, ROLES.now);
     }
     return;
   }
@@ -1721,7 +1728,7 @@ function serpentBody(s: Serpent, v: View) {
       const a = view.reduced ? k * 2.1 : t * 0.1 + k * 2.1;
       // Its dazed head is where to hit it: the stars over it in the bosses' "now" colour (order 18).
       R(hx + Math.round(Math.cos(a) * 11), h.y - 8 + Math.round(Math.sin(a) * 2), 2, 2, ROLES.now);
-      light(hx + Math.round(Math.cos(a) * 11), h.y - 8 + Math.round(Math.sin(a) * 2), 2, 2, "soft", "rgba(220, 240, 255, 0.6)");
+      light(hx + Math.round(Math.cos(a) * 11), h.y - 8 + Math.round(Math.sin(a) * 2), 2, 2, KEY, "rgba(220, 240, 255, 0.6)");
     }
     return;
   }
@@ -1755,7 +1762,7 @@ export function ballArt(s: Serpent, t: number) {
   const y = Math.round(b.y);
   if (!view.reduced) for (let k = 1; k < 4; k++) R(x - Math.sign(b.vx) * k * 4, y - 1 + ((t + k) % 2), 2, 1, G.foam);
   outlined(() => paint(BALL[view.reduced ? 0 : Math.floor(t / 4) % 2], x - 4, y - 4, 1, 8), THROWN);
-  light(x - 4, y - 4, 8, 8, "soft", "rgba(190, 240, 120, 0.5)");
+  light(x - 4, y - 4, 8, 8, KEY, "rgba(190, 240, 120, 0.5)");
 }
 
 // --- The town's own, drawn as frames (order 25; way 3, ADR 0045) ----------------------------------------------------
@@ -1904,6 +1911,158 @@ function arrowArt(s: Shot, t: number) {
 
 const BOARDS: LedgeLook = { body: G.timber, top: G.timberLight, edge: G.timberDark, joint: G.timberDark };
 
+// --- The light (order 126, ADR 0104) ----------------------------------------------------------------------------------------------------
+// The moon over the old town: cold on the right side of every stone that is left standing and in the wet cobbles, its road on the
+// harbour. The mist lies low between the walls, blue, and turns warm where a lamp or a torch stands in it. When the serpent is gone the
+// sky opens over the fjord, and the light comes over the water to him: first its road, then the pier, then the trees, the ruins and the
+// longship's head.
+const MOON = "#cfdcff";
+const SHEEN = "#8c9ed6";
+const NIGHT_BLUE = "#0b1236";
+const WARM = "#ffd6a4";
+const DAWN = "#ffd9ae";
+const DAWN_ROSE = "#ffb39c";
+const MOON_X = 0.78;
+const SUN_X = 0.72;
+const between = (k: number, a: number, b: number) => Math.max(0, Math.min(1, (k - a) / (b - a)));
+
+/** The torches and the street's lamps that burn: their flame's place, and their ground's row. */
+function flames(draw: (x: number, y: number, ground: number) => void) {
+  for (const c of STREET_LAMPS) if (seen(c * TILE - 50, c * TILE + 60)) draw(c * TILE + 8, STREET * TILE - 24, STREET * TILE);
+  for (const [cs, row] of TORCHES) for (const c of cs) if (!isOut(c) && seen(c * TILE - 50, c * TILE + 60)) draw(c * TILE + 7, row * TILE - 27, row * TILE);
+}
+/** The morning on the edges of what a canvas shows, each side of the sun lit toward it. */
+function sunward(g: CanvasRenderingContext2D, y: number, h: number, a: number, wide: number) {
+  toward(g, 0, y, view.w, h, Math.round(view.w * SUN_X), DAWN, a, wide);
+}
+/** The dawn's own colours down in the water: rose far out, gold where it meets the light. */
+const dawnWater = () =>
+  sheet("dawn water", 256, 88, [rgba(DAWN, 0.46), rgba(DAWN, 0.32), rgba(DAWN_ROSE, 0.28), rgba(DAWN_ROSE, 0.18), rgba(DAWN_ROSE, 0.09)], (x, y) => {
+    const e = y + (wave(x / 21, 3) - 0.5) * 9;
+    return (y & 1) === 1 && rnd(x >> 3, y) > 0.55 ? 0 : e < 3 ? 1 : e < 11 ? 2 : e < 26 ? 3 : e < 48 ? 4 : e < 78 ? 5 : 0;
+  });
+
+const FALLS: LevelDef["falls"] = {
+  night: {
+    edges: {
+      far: { side: 1, top: true, lit: rgba(MOON, 0.34), shade: [[rgba(NIGHT_BLUE, 0.3), 5]] },
+      mid: { side: 1, top: true, lit: rgba(MOON, 0.44), soft: [rgba(MOON, 0.12), 2], shade: [[rgba(NIGHT_BLUE, 0.3), 7], [rgba(NIGHT_BLUE, 0.24), 3]] },
+      between: { side: 1, top: true, lit: rgba(MOON, 0.5), soft: [rgba(MOON, 0.14), 1], shade: [[rgba(NIGHT_BLUE, 0.3), 3]] },
+      back: { side: 1, top: true, lit: rgba(MOON, 0.52), soft: [rgba(MOON, 0.16), 2], shade: [[rgba(NIGHT_BLUE, 0.26), 6], [rgba(NIGHT_BLUE, 0.22), 3]], under: rgba(NIGHT_BLUE, 0.4) }
+    },
+    him: {
+      colour: WARM,
+      shade: NIGHT_BLUE,
+      side: 1,
+      at(l, x, y) {
+        let k = dawnOf(l.v);
+        flames((fx, fy, ground) => (k = Math.max(k, y < ground + 4 && y > fy - 40 ? 0.9 * (1 - Math.abs(fx - x) / 46) : 0)));
+        return Math.max(k, 0.8 * byWindow(x, y, 30));
+      }
+    },
+    most: {
+      air: [[SHEEN, 0.36], [WARM, 0.42], [DAWN, 0.74], ["#8a6a8c", 0.24]],
+      wall: [[SHEEN, 0.38], [WARM, 0.46], [NIGHT_BLUE, 0.5], [DAWN, 0.8], [MOON, 0.5]],
+      ground: [[MOON, 0.54], ["#a8b8e8", 0.66], ["#9aa9dc", 0.7], [SHEEN, 0.7], [NIGHT_BLUE, 0.54], [WARM, 0.7], [DAWN, 0.85], [DAWN_ROSE, 0.28]]
+    },
+    air(l) {
+      const d = dawnOf(l.v);
+      const low = QUAY * TILE;
+      if (!l.keep?.has(0.2)) {
+        // The town's warmth over the ground he walks on: the harbour's lies higher than the street's, and one goes over into the other.
+        const out = between(view.camX + view.w / 2, 176 * TILE, 212 * TILE);
+        for (const [row, a] of [[STREET, 1 - out], [QUAY, out]] as const) lay(l.stage.depth(0.2), wash("old town", "#8a6a8c", 0.24, 0.2, 100, 10), 0, farRow(row * TILE, 0.2) - (row === STREET ? 84 : 104), a * (1 - d), false);
+      }
+      const near = l.stage.depth(0.8);
+      // Mist down between the houses.
+      const drift = l.lively ? l.t * 0.05 : 0;
+      if (!l.keep?.has(0.4)) across(l.stage.depth(0.4), mistBank("far", stepsOf(SHEEN, 5, 0.34, 0.05), 44), -layerOrigin(0.4) + drift, farRow(STREET * TILE, 0.4) - 40, 1 - 0.5 * d);
+      for (const w of lamps) {
+        if (w.kind !== "lamp") continue;
+        const x = w.x + w.w / 2;
+        lay(near, glow("old lamp", 14, stepsOf(WARM, 6, 0.42, 0.03), 1, 0.06), x - 14, w.y + w.h / 2 - 14, 1 - d, false);
+        lay(near, mistBy("lamp", stepsOf(WARM, 4, 0.3, 0.06), 34, 24), x - 34, w.y + w.h + 2, 1 - d, false);
+      }
+      if (d <= 0) return;
+      // The morning on the trees and the houses, from the sun's side.
+      const k = between(d, 0.4, 1);
+      if (k <= 0) return;
+      for (const f of [0.6, 0.8]) {
+        if (l.keep?.has(f)) continue;
+        // The live edge on the nearest row alone: each layer's costs a millisecond.
+        const tall = l.tall ? 84 : 54;
+        const y = Math.max(0, Math.round(farRow(low, f)) - tall);
+        const h = Math.min(view.h - y, tall + 6);
+        if (h > 0 && f === 0.8) sunward(l.stage.depth(f), y, h, 0.74 * k, 3);
+        if (f === 0.6) lay(l.stage.depth(f), wash("dawn low", DAWN, 0.3, 0.24, 90, 6), 0, Math.round(farRow(low, f)) - 84, k);
+      }
+    },
+    wall(l, g) {
+      const d = dawnOf(l.v);
+      cast(l, g, { colour: NIGHT_BLUE, a: 0.46, gone: 0.6, deep: 22, long: 0.34, lean: -0.8 });
+      // Low mist along the ground, and warm where a flame stands in it.
+      const drift = l.lively ? l.t * 0.09 : 0;
+      const bank = mistBank("near", stepsOf(SHEEN, 5, 0.36, 0.05), 30);
+      for (const s of tops(l.map)) if (s.deep > TILE * 2) across(g, bank, drift - view.camX, s.y - 29 - view.camY, 1 - d, false, Math.max(0, s.x0 - view.camX), Math.min(view.w, s.x1 - view.camX));
+      flames((x, y, ground) => {
+        lay(g, glow("torch", 24, stepsOf(WARM, 8, 0.44, 0.02), 1, 0.05), x - 24 - view.camX, y - 24 - view.camY, 1, false);
+        lay(g, mistBy("torch", stepsOf(WARM, 5, 0.34, 0.05), 40, 26), x - 40 - view.camX, ground - 25 - view.camY, 1, false);
+      });
+      // The market hall's door.
+      if (seen(191 * TILE, 191 * TILE + 150)) lay(g, glow("hall door", 40, stepsOf(WARM, 5, 0.36, 0.05), 0.8, 0.1), 191 * TILE + 75 - 40 - view.camX, MARKET * TILE - 48 - view.camY, 1, false);
+      const k = between(d, 0.35, 0.95);
+      if (k > 0) {
+        const y = Math.max(0, QUAY * TILE - (l.tall ? 80 : 56) - view.camY);
+        const h = Math.min(view.h, (QUAY + 1) * TILE + 6 - view.camY) - y;
+        if (h > 0) sunward(g, y, h, 0.8 * k, 2);
+      }
+    },
+    ground(l, g) {
+      const d = dawnOf(l.v);
+      const seenNow = tops(l.map);
+      // The moon's own light goes as the morning comes.
+      g.globalAlpha = 1 - d;
+      if (d < 1) cover(g, moonlit("old town", [MOON, 0.5], SHEEN, NIGHT_BLUE, 0.3), seenNow, rgba(NIGHT_BLUE, 0.54));
+      g.globalAlpha = 1;
+      rake(g, l, tops(l.map, "R"), "old walls", "#9aa9dc", NIGHT_BLUE, 1, 60, 200);
+      thrown(g);
+      const spot = poolOf("torch", 34, 15, stepsOf(WARM, 5, 0.5, 0.08));
+      flames((x, y) => poolOn(g, seenNow, spot, x, y + 4));
+      for (const w of lamps) if (w.kind === "lamp") poolOn(g, seenNow, spot, Math.round(w.x + w.w / 2 + view.camX), w.y + view.camY, 0.6 * (1 - d));
+      poolOn(g, seenNow, poolOf("hall", 46, 15, stepsOf(WARM, 5, 0.5, 0.08)), 191 * TILE + 75, MARKET * TILE - 4);
+      const w = waters(l.map);
+      if (w.length) {
+        const rows = l.tall ? 104 : 60;
+        const gone = 1 - between(d, 0, 0.4);
+        onlyWater(g, w, rows, (y) => {
+          // What stands over it, turned over in it.
+          mirror(g, y, 44, 1, 0.42, l.t);
+          road(g, l.t, view.w * MOON_X, y + 1, y + rows, [7, 26], [0.22, 0.38, 0.54, 0.66].map((a) => rgba("#a8b8e8", a)), 31, 2, true, gone);
+          flames((x, _y, ground) => ground + TILE === y + view.camY && road(g, l.t, x - view.camX, y + 1, y + Math.min(rows, 46), [2, 6], stepsOf(WARM, 4, 0.66, 0.2), 7 + (x % 5), 2));
+        });
+        inWater(l, g, rgba(WARM, 0.42), w);
+        if (d > 0)
+          onlyWater(g, w, rows, (y) => {
+            // The morning comes over the water: its colour first, then the sun's road, from far out in to him.
+            across(g, dawnWater(), -(view.camX % 256), y, between(d, 0.05, 0.6), true);
+            const near = between(d, 0.12, 0.7);
+            if (near > 0) road(g, l.t, view.w * SUN_X, y + 1, y + 1 + Math.round((near * rows) / 8) * 8, [15, 46], [0.34, 0.54, 0.7, 0.84].map((a) => rgba(DAWN, a)), 41, 2);
+          });
+      }
+      const k = between(d, 0.3, 0.8);
+      if (k > 0) {
+        // Onto the pier and the street: the crest gold, a warm sheen under it.
+        g.globalAlpha = k;
+        cover(g, sheet("dawn ground", 192, 26, [rgba(DAWN, 0.84), rgba(DAWN, 0.5), rgba(DAWN, 0.32), rgba(DAWN, 0.16)], (x, y) => {
+          const e = y + (wave(x / 15, 3) - 0.5) * 6;
+          return y < 2 ? 1 : e < 6 ? 2 : e < 13 ? 3 : e < 22 ? 4 : 0;
+        }), seenNow);
+        g.globalAlpha = 1;
+      }
+    }
+  }
+};
+
 export const GAMLEBYEN: LevelDef = {
   id: "gamlebyen",
   rune: 15,
@@ -1934,6 +2093,7 @@ export const GAMLEBYEN: LevelDef = {
   // Order 99: its burst when a stomp lands, in its scales' own light.
   bossFlash: SCALE.R,
   // Order 83 (ADR 0065): the serpent's quay framed while it is up; its name on a plate.
+  falls: FALLS,
   arena: { x0: SERPENT_DEF.x0, x1: SERPENT_DEF.x1, from: SERPENT_DEF.x0 },
   plate: { name: { nb: "Sjøormen", en: "The sea serpent" }, line: { nb: "Fjordens egen, med neonkam", en: "The fjord's own, neon crest" }, glam: ENEMY.hotPink },
   bossWords: {

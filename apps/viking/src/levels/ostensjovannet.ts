@@ -1,4 +1,7 @@
 import { column, layerWorldX } from "@larshansen/pixelkit/backdrop";
+import { across, byWindow, cover, fallOf, farAt, farRow, glow, inWater, lay, mirror, onlyWater, rgba, rnd, road, sheet, stepsOf, tops, wash, waters, wave, whole, windows } from "../alive/falling";
+import { facing } from "../alive/dark";
+import { mistBank, moonlit, onto } from "../alive/lamplight";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { R, ctx, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
@@ -258,7 +261,7 @@ export const OSTENSJO_RULES = { COLS, ROWS };
 const P = PALETTE;
 
 /** How far the sun is up, by how near he is to the far hide (and more once the rune is taken). */
-const sunUp = (v: View) => Math.max(0, Math.min(1, (v.him.x - 203 * TILE) / (44 * TILE))) + (v.flourish !== null ? Math.min(0.5, v.flourish / 120) : 0);
+const sunUp = (v: View) => Math.max(0, Math.min(1, (v.him.x - 203 * TILE) / (44 * TILE))) + (v.flourish != null ? Math.min(0.5, v.flourish / 120) : 0);
 
 /** The low sun's own colours, after the twilight's tint: its glow over the hills, gold high up to red low down, and its disc. */
 const GLOW = ["255, 214, 150", "255, 204, 140", "255, 192, 128", "255, 180, 118", "255, 166, 108", "255, 152, 100", "255, 138, 94", "255, 126, 90"];
@@ -913,7 +916,8 @@ function sunrise(v: View) {
   for (let x = Math.max(203 * TILE, view.camX); x < Math.min(COLS * TILE, view.camX + view.w); x += 4) {
     const near = Math.max(0, 1 - Math.abs(x - cx) / 700);
     R(x, view.camY, 4, FLOOR - view.camY, `rgba(${L.sunGlow}, ${(0.08 * k * near).toFixed(3)})`);
-    if (x % 8 === 0) {
+    // The light's own look has the sun's road out on the lake, where it lies (order 126).
+    if (x % 8 === 0 && !fallOf(OSTENSJOVANNET, v.sky.phase)) {
       R(x, FLOOR + 3 + ((x * 3) % 5), 6, 1, `rgba(${L.sunGlow}, ${(0.35 * k * near).toFixed(3)})`);
       // The sun's path on the water, its own light after the twilight's tint.
       if (near > 0.3) light(x, FLOOR + 3 + ((x * 3) % 5), 6, 1, KEY, `rgba(255, 200, 130, ${(0.5 * k * near).toFixed(3)})`);
@@ -924,6 +928,173 @@ function sunrise(v: View) {
 
 const DECK: LedgeLook = { body: L.board, top: L.boardLight, edge: L.boardDark, joint: L.boardDark };
 
+// --- The light (order 126, ADR 0104) ----------------------------------------------------------------------------------------------------
+// The short night by the lake: the last band of the evening low on the left, rose, and the mist over the still water lit from it; every
+// birch with one pale edge toward it, the reeds dark in front. He walks toward the other end of the night. By the far hide the sun comes
+// up over the lake: its road on the water, the mist gold, the tower's posts and boards lit from the side and their shade out over the bank.
+const LAST = "#e6ccd8";
+const PALE_BLUE = "#c4cfee";
+const SHEEN = "#8c9ed6";
+const DUSK = "#101a40";
+const WARM = "#ffd6a4";
+const DAWN = "#ffd9ae";
+const between = (k: number, a: number, b: number) => Math.max(0, Math.min(1, (k - a) / (b - a)));
+/** How far the morning's own light has come, from a little before the far hide to a breath after the rune. */
+const morningOf = (v: View) => (view.reduced ? (v.him.x > 225 * TILE ? 1 : 0) : between(sunUp(v), 0.12, 1.4));
+const TOWER = { x0: 245 * TILE, x1: 255 * TILE };
+
+/** The band of evening low over the far shore, seen through the mist: widest and strongest at its foot. */
+const afterglow = () =>
+  sheet("afterglow", view.w, 86, [rgba("#b48ab8", 0.07), rgba("#c49ab8", 0.12), rgba("#d8a8b4", 0.17), rgba("#e6b4b0", 0.23), rgba("#f0c0a8", 0.3), rgba("#f6cca8", 0.37)], (x, y) => {
+    const u = Math.abs(x / view.w - 0.26);
+    const k = (y / 86) ** 1.25 * (1.08 - u * 0.95) + (wave(x / 34 + y / 9, 4) - 0.5) * 0.09;
+    return Math.max(0, Math.min(6, Math.round(k * 6.4)));
+  });
+/** The same band down in the still lake: long level strokes, thinning toward him. */
+const lakeGlow = (key: string, colour: string, most: number, side: number, wide: number) =>
+  sheet(`lake glow ${key}`, view.w, 26, stepsOf(colour, 4, most), (x, y) => {
+    const u = Math.abs(x / view.w - side) / wide;
+    if (u >= 1) return 0;
+    const n = rnd(Math.floor((x + ((y * 37) % 23)) / (5 + (y % 4) * 3)), y);
+    const k = (1 - u) * (1 - y / 34) + (n - 0.62) * 0.9;
+    return k <= 0.05 ? 0 : Math.min(4, Math.ceil(k * 4));
+  });
+const SHADE_H = 74;
+/** The far hide's shade over the bank, long and leaning toward him: its posts, the brace between them, its deck and its boards. */
+const towerShade = () => {
+  const w = TOWER.x1 - TOWER.x0;
+  return sheet("tower shade", w + 80, SHADE_H, [rgba(DUSK, 0.3), rgba(DUSK, 0.46), rgba(DUSK, 0.6)], (x, y) => {
+    const u = x - 78 + y * 1.02;
+    if (u < 0 || u >= w || y < 1) return 0;
+    // One row of the ground is two of the tower's.
+    const up = y * 1.55;
+    const deck = 62;
+    const soft = up > deck + 26 ? 1 : 2;
+    if (up > deck && up < deck + 5) return 3;
+    if (up >= deck + 5) return u % 9 === 0 ? 1 : soft;
+    if (u < 4 || u >= w - 4) return 3;
+    const k = up / deck;
+    return Math.abs(u - w * k) < 1.6 || Math.abs(u - w * (1 - k)) < 1.6 ? 2 : 0;
+  });
+};
+
+/** The far hide's edges toward the sun, taken once from the piece itself (`hidePiece`): each board, post and brace that has nothing to its right. */
+const TOWER_TOP = (W - 7) * TILE;
+const towerEdge = () => {
+  const [w, h] = [TOWER.x1 - TOWER.x0, FLOOR + 8 - TOWER_TOP];
+  let c: Grid["c"] | null = null;
+  return sheet("tower edge", w, h, [rgba(DAWN, 0.8)], (x, y) => {
+    if (!c) hidePiece({ w, h, c: (c = new Array(w * h).fill(null)), from: 0, to: w }, w, (W - 4) * TILE, TOWER_TOP);
+    const at = (px: number, py: number) => px < w && py >= 0 && !!c![py * w + px];
+    return at(x, y) && !at(x + 2, y - 1) ? 1 : 0;
+  });
+};
+
+const FALLS: LevelDef["falls"] = {
+  twilight: {
+    edges: {
+      far: { side: -1, top: true, lit: rgba(LAST, 0.4), shade: [[rgba(DUSK, 0.22), 4]] },
+      mid: { side: -1, top: true, lit: rgba(LAST, 0.62), soft: [rgba(LAST, 0.18), 2], shade: [[rgba(DUSK, 0.3), 6], [rgba(DUSK, 0.24), 3]] },
+      between: { side: -1, lit: rgba(LAST, 0.5), shade: [[rgba(DUSK, 0.52), 5], [rgba(DUSK, 0.3), 3]] },
+      back: { side: -1, top: true, lit: rgba(LAST, 0.5), soft: [rgba(LAST, 0.14), 2], shade: [[rgba(DUSK, 0.28), 6], [rgba(DUSK, 0.24), 3]], under: rgba(DUSK, 0.4) }
+    },
+    him: { colour: "#ffcf90", shade: DUSK, side: 1, at: (l, x, y) => Math.max(morningOf(l.v), 0.8 * byWindow(x, y, 30)) },
+    most: {
+      air: [["#f6cca8", 0.37], ["#f0c0a8", 0.3], ["#e6b4b0", 0.23], ["#d8a8b4", 0.17], ["#c49ab8", 0.12], ["#b48ab8", 0.07], [LAST, 0.44], [PALE_BLUE, 0.5], [SHEEN, 0.3], [DUSK, 0.3], [DAWN, 0.84], [WARM, 0.4]],
+      wall: [[LAST, 0.5], [SHEEN, 0.24], [DUSK, 0.5], [WARM, 0.4], [DAWN, 0.8]],
+      ground: [[PALE_BLUE, 0.5], [LAST, 0.4], ["#d8d0ec", 0.5], [SHEEN, 0.4], [DUSK, 0.6], [WARM, 0.6], [DAWN, 0.8]]
+    },
+    air(l) {
+      const d = morningOf(l.v);
+      const far = l.stage.depth(0.12);
+      const near = l.stage.depth(0.4);
+      const shore = farAt(l, 0.12, () => FLOOR - 22);
+      const foot = Math.round(farRow(FLOOR, 0.4)) - 6;
+      const drift = l.lively ? l.t * 0.04 : 0;
+      if (!l.keep?.has(0.12)) {
+        lay(far, afterglow(), 0, shore - 84, 1 - 0.75 * d, false);
+        // The evening's light has gone from the water by the time half the morning is there.
+        lay(far, lakeGlow("evening", LAST, 0.44, 0.26, 0.62), 0, shore + 1, 1 - between(d, 0, 0.6));
+        road(far, l.t, view.w * 0.78, shore + 1, shore + 24, [2, 7], [0.2, 0.34, 0.5].map((a) => rgba(PALE_BLUE, a)), 21, 2, true, 1 - between(d, 0, 0.6));
+        if (d > 0) {
+          const x = layerX(297 * TILE, 0.12);
+          lay(far, glow("lake sun", 96, stepsOf(DAWN, 9, 0.42, 0.03), 0.6, 0.04), x - 96, shore - 70, d, false);
+          lay(far, wash("morning far", DAWN, 0.3, 0.8, 96, 9), 0, shore - 92, d);
+          lay(far, lakeGlow("morning", DAWN, 0.62, 0.76, 0.8), 0, shore + 1, d);
+          road(far, l.t, x, shore + 1, shore + 26, [9, 26], [0.36, 0.56, 0.72, 0.84].map((a) => rgba(DAWN, a)), 23, 1, true, between(d, 0, 0.4));
+        }
+      }
+      // The mist on the lake: between the far shore and the bank's trees, and thinner in among the trunks.
+      const gold = d > 0.5;
+      const lit = mistBank(gold ? "gold" : "evening", gold ? stepsOf(DAWN, 5, 0.36, 0.06) : stepsOf(LAST, 5, 0.34, 0.06), 30);
+      if (!l.keep?.has(0.2)) across(l.stage.depth(0.2), lit, drift - layerOrigin(0.2), farRow(FLOOR, 0.2) - 38, gold ? between(d, 0.5, 0.9) : 1 - between(d, 0, 0.5));
+      if (!l.keep?.has(0.4)) {
+        across(near, mistBank("blue", stepsOf(SHEEN, 4, 0.26, 0.05), 26), 90 - drift - layerOrigin(0.4), foot - 24, 1 - 0.5 * d);
+        // The crowns take the last light on their left, a breath of it.
+        lay(near, wash("evening near", LAST, 0.2, 0.1, 90, 5), 0, foot - 84, 1 - between(d, 0, 0.6));
+      }
+      if (d <= 0) return;
+      const k = between(d, 0.2, 0.9);
+      // The nearest trees' right edge, cut live (one layer alone: each costs a millisecond on its side), and the gold low among the farther.
+      if (k > 0 && !l.keep?.has(0.8)) {
+        const tall = l.tall ? 84 : 54;
+        const y = Math.max(0, Math.round(farRow(FLOOR, 0.8)) - tall);
+        const h = Math.min(view.h - y, tall + 6);
+        if (h > 0) facing(l.stage.depth(0.8), 0, y, view.w, h, 1, DAWN, 0.72 * k, 2);
+      }
+      if (!l.keep?.has(0.4)) lay(near, wash("morning near", DAWN, 0.34, 0.86, 84, 8), 0, Math.round(farRow(FLOOR, 0.4)) - 82, k);
+    },
+    wall(l, g) {
+      const d = morningOf(l.v);
+      const drift = l.lively ? l.t * 0.07 : 0;
+      // A thin mist lies on the bank and out over the pads.
+      const lying = mistBank("low", stepsOf(SHEEN, 3, 0.2, 0.05), 18);
+      across(g, lying, drift - view.camX, FLOOR - 16 - view.camY, 1 - 0.6 * d);
+      for (const w of windows) if (!w.own && w.kind === "window" && w.w > 3 && w.h > 3) lay(g, glow("room", 14, stepsOf(WARM, 5, 0.32, 0.03), 1, 0.15), w.x + w.w / 2 - 14 - view.camX, w.y + w.h / 2 - 14 - view.camY);
+      const k = between(d, 0.2, 0.9);
+      if (k <= 0) return;
+      // The far hide from its side: every board's and post's right edge, and a sheen going in over the boards.
+      if (seen(TOWER.x0 - 4, TOWER.x1 + 4)) {
+        const c = sheet("tower lit", TOWER.x1 - TOWER.x0, 12 * TILE, stepsOf(DAWN, 5, 0.52, 0.08), (x, y) => {
+          const u = (TOWER.x1 - TOWER.x0 - 1 - x) / (TOWER.x1 - TOWER.x0);
+          return Math.max(0, Math.ceil((1 - u * 1.25 + (wave(x / 6 + (y >> 4), 5) - 0.5) * 0.3) * 5 * (x % 9 < 2 ? 1.25 : 0.8)));
+        });
+        lay(g, c, TOWER.x0 - view.camX, FLOOR - 12 * TILE - view.camY, k);
+      }
+      if (seen(TOWER.x0 - 2, TOWER.x1 + 2)) lay(g, towerEdge(), TOWER.x0 - view.camX, TOWER_TOP - view.camY, k);
+    },
+    ground(l, g) {
+      const d = morningOf(l.v);
+      const seenNow = tops(l.map);
+      g.globalAlpha = 1 - 0.6 * d;
+      cover(g, moonlit("lake bank", ["#d8d0ec", 0.42], SHEEN, DUSK, 0.24), seenNow, rgba(DUSK, 0.54));
+      g.globalAlpha = 1;
+      const w = waters(l.map);
+      if (w.length) {
+        const rows = l.tall ? 70 : 46;
+        const trees = l.stage.depth(0.4).canvas;
+        const foot = Math.round(farRow(FLOOR, 0.4)) - 6;
+        onlyWater(g, w, rows, (y) => {
+          // The bank's trees and the mist stand on their heads in the still water.
+          mirror(g, y + 1, 58, 0.8, 0.5, l.t, trees, foot);
+          lay(g, lakeGlow("near", LAST, 0.4, 0.26, 0.7), 0, y + 1, 1 - between(d, 0, 0.6));
+          road(g, l.t, view.w * 0.78, y + 1, y + rows, [4, 14], [0.18, 0.3, 0.42, 0.5].map((a) => rgba(PALE_BLUE, a)), 25, 2, true, 1 - between(d, 0, 0.6));
+        });
+        inWater(l, g, rgba(WARM, 0.4), w);
+      }
+      if (d <= 0) return;
+      const k = between(d, 0.15, 0.85);
+      g.globalAlpha = k;
+      cover(g, sheet("lake morning", 192, 40, [rgba(DAWN, 0.74), rgba(DAWN, 0.42), rgba(DAWN, 0.28), rgba(DAWN, 0.15)], (x, y) => {
+        const e = y + (wave(x / 17, 3) - 0.5) * 9 + (wave(x / 5, 6) - 0.5) * 3;
+        return y < 2 ? 1 : e < 8 ? 2 : e < 18 ? 3 : e < 32 ? 4 : 0;
+      }), seenNow);
+      g.globalAlpha = 1;
+      onto(g, seenNow, whole(towerShade()), TOWER.x0 - 78 - view.camX, FLOOR - view.camY, k);
+    }
+  }
+};
+
 export const OSTENSJOVANNET: LevelDef = {
   id: "ostensjovannet",
   rune: 13,
@@ -932,6 +1103,7 @@ export const OSTENSJOVANNET: LevelDef = {
   landmark: { nb: "Fuglevannet", en: "The bird lake" },
   place: { nb: "Østensjø", en: "Østensjø" },
   sky: "twilight",
+  falls: FALLS,
   bed: "lake",
   places: [{ kind: "reeds", x: 930, y: 304 }, { kind: "reeds", x: 3500, y: 304 }],
   // The mist over the lake: the far layers fade into a grey-white (order 22).

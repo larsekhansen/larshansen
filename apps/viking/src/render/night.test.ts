@@ -3,6 +3,8 @@ import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { ctx, target, view } from "@larshansen/pixelkit/paint";
 import type { Body } from "@larshansen/pixelkit/physics";
 import type { Board } from "@larshansen/pixelkit/text";
+import type { Stage } from "@larshansen/pixelkit/stage";
+import { fallen, falling } from "../alive/falling";
 import { newPlay } from "../game/play";
 import { NABOLAGET } from "../levels/nabolaget";
 import type { View } from "../levels/types";
@@ -173,6 +175,8 @@ describe("Vålerenga's lane is dark again, kept (order 33)", () => {
   test("with reduced motion the lane's night is still: the dark, its lights, the eyes and what is drawn over it, the clock running", () => {
     const was = { view: { ...view }, ctx: ctx() };
     const P = globalThis as { Path2D?: unknown };
+    const D = globalThis as { document?: unknown };
+    const page = D.document;
     const moving: string[] = [];
     // A recorder of every call and its arguments (a path by the rectangles it holds), as the reduced-motion test keeps them.
     const ids = new Map<string, number>();
@@ -186,10 +190,23 @@ describe("Vålerenga's lane is dark again, kept (order 33)", () => {
       set: (t, k, v) => ((t[k as string] = v), calls.push(`${String(k)}=${String(v)}`), true)
     }) as unknown as CanvasRenderingContext2D;
     try {
-      // The kept dark, which the page draws, at the lane's two lanterns and by the church.
-      for (const x of [1312, 1568, 1800]) {
+      // The kept dark, which the page draws, at the lane's two lanterns and by the church; and the one with a shape (order 126, `alive/dark.ts`),
+      // on canvases that write down what is done to them as well.
+      D.document = {
+        createElement: () => {
+          const c = { width: 0, height: 0, getContext: () => g };
+          const g = new Proxy({ canvas: c } as Record<string, unknown>, {
+            get: (t, k) => (k in t ? t[k as string] : (...a: unknown[]) => void calls.push(`${String(k)}(${a.map((q) => (q && typeof q === "object" ? "a canvas" : String(q))).join()})`)),
+            set: (t, k, v) => ((t[k as string] = v), calls.push(`${String(k)}=${String(v)}`), true)
+          });
+          return c;
+        }
+      };
+      for (const on of [false, true]) for (const x of [1312, 1568, 1800]) {
+        falling.on = on;
         const prints = new Set<string>();
-        for (let t = 900; t < 925; t++) {
+        // The first drawing of a place makes what is kept of it.
+        for (let t = on ? 899 : 900; t < 925; t++) {
           const { v, shown, p } = placed(x, 17 * TILE - PLAYER.h, 1, 240, 520);
           view.reduced = true;
           v.t = t;
@@ -197,15 +214,21 @@ describe("Vålerenga's lane is dark again, kept (order 33)", () => {
           target(rec);
           P.Path2D = Rects;
           try {
+            // What the place's light is given this frame: the dark reads its clock.
+            fallen(0, { g: rec, depth: () => rec, depths: [] } as unknown as Stage, NABOLAGET, p.map, v);
+            target(rec);
             NABOLAGET.art.night!(v, shown, BOARDS, p.map);
           } finally {
             delete P.Path2D;
           }
-          prints.add(calls.join(";"));
+          if (t >= 900) prints.add(calls.join(";"));
         }
-        if (prints.size > 1) moving.push(`at ${x}: ${prints.size} different drawings in 25 steps`);
+        if (prints.size > 1) moving.push(`${on ? "with its shape, " : ""}at ${x}: ${prints.size} different drawings in 25 steps`);
       }
     } finally {
+      falling.on = true;
+      if (page === undefined) delete D.document;
+      else D.document = page;
       Object.assign(view, was.view);
       target(was.ctx);
     }

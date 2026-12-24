@@ -1,5 +1,5 @@
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
-import { carrierShown, pathPeriod, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
+import { carrierAt, carrierShown, pathPeriod, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Light } from "@larshansen/pixelkit/dark";
 import { kept, keptStrips, seen } from "@larshansen/pixelkit/kept";
@@ -34,6 +34,9 @@ import { turnedAgo } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock } from "../alive/blow";
 import { quiet } from "../alive/ramp";
 import { hashed } from "../alive/seeds";
+import { byWindow, cast, cover, farRow, glow, lamps, lay, over as shadeOver, rgba, sheet, fallOf, litNow, motes, stepsOf, thrown, tops, wash, wave, windows, type Top } from "../alive/falling";
+import { LAMPLIGHT, drawDarkWood, inLamp, lampMist, lampOnGround, lampOnTrees, type Woods } from "../alive/dark";
+import { flakes, hang, onto, pool as poolOf, poolOn, thrownLeft, thrownWindow, under } from "../alive/lamplight";
 
 // Level 10, rune N: Gamle Oslo (its id and file are still `nabolaget`: ADR 0038, 0055). A winter night
 // over Vålerenga and Kampen, the northern lights up, snow falling. Nothing new: everything from the nine levels before, once each. Up onto the roofs of
@@ -1555,6 +1558,235 @@ function line(l: Launcher, firedAt: number, v: View) {
   if (Math.floor(l.x / TILE) % 3 === 1) washing(l.x - 6, y + 1, v.t);
 }
 
+// --- The light (order 126, ADR 0104) ----------------------------------------------------------------------------------------------------
+// A winter night: the moon stands on the right, over snow, so every roof and ledge has a cold lit top and the houses' shade lies out blue
+// toward him. Against it the warm windows: Kruttverket's twelve, laid out on the snow with their bars and whoever stands in them; the
+// street's lamps, the snow falling bright in each; the tram's row of windows going along the ground with it, and the plough's headlamps
+// thrown ahead of it on the snow.
+const MOON = "#cfdcff";
+const SNOWLIGHT = "#8c9ed6";
+const NIGHT_BLUE = "#0b1236";
+const WARM = "#ffd6a4";
+const WARMER = "#ffe0b8";
+/** The same light on brick and planks: quieter, or a red wall in it is nearly an invader's orange. */
+const ON_WALL = "#e8c890";
+
+/** The street seen toward him: the moon on its crest, the snow lying blue, the wheels' two tracks in it, then shade. */
+const snowStreet = () =>
+  sheet("winter street", 384, 110, [rgba("#dfe6f4", 0.62), rgba(SNOWLIGHT, 0.5), rgba(SNOWLIGHT, 0.4), rgba(SNOWLIGHT, 0.28), rgba(SNOWLIGHT, 0.15), rgba(NIGHT_BLUE, 0.16), rgba(NIGHT_BLUE, 0.32), rgba(NIGHT_BLUE, 0.46)], (x, y) => {
+    if (y < 2) return 1;
+    const e = y + (wave(x / 27, 3) - 0.5) * 9 + (wave(x / 7, 5) - 0.5) * 3;
+    const track = (r: number) => Math.abs(y - r - (wave(x / 60, 11) - 0.5) * 3) < 1.6 && wave(x / 9, r) > 0.22;
+    const k = e < 9 ? 2 : e < 20 ? 3 : e < 31 ? 4 : e < 42 ? 5 : e < 54 ? 0 : e < 68 ? 6 : e < 84 ? 7 : 8;
+    // A drift's own back here and there takes the moon again.
+    if (k > 1 && k < 5 && wave(x / 19 + y / 4, 21) > 0.78) return k - 1;
+    return k > 1 && k < 6 && (track(12) || track(25)) ? Math.min(5, k + 2) : k;
+  });
+
+const HALL_LONG = 58;
+const CAFE_LONG = 34;
+const PANE_STEPS = stepsOf(WARM, 5, 0.66, 0.16);
+const HALL_STEPS = stepsOf(WARM, 5, 0.46, 0.08);
+const inside = (figures: [number, number, number, number][], dx: number, dy: number) => figures.some(([x, y, w, h]) => dx >= x && dx < x + w && dy >= y && dy < y + h);
+/** Kruttverket's windows on the snow before it: the café's near and bright with its guests, the hall's high ones farther out and fainter. */
+function kruttverketOnSnow(g: CanvasRenderingContext2D, ground: readonly Top[]) {
+  if (!seen(KRUTT.x0 - 60, KRUTT.x1 + 60)) return;
+  const y = S * TILE - view.camY;
+  for (let i = 0; i < 6; i++) {
+    const x = hallX(i);
+    if (i > 0 && seen(x - 20, x + 50)) {
+      const c = thrownWindow(`hall ${i}`, HALL.w, HALL.h, HALL_LONG, 9, -0.2, HALL_STEPS, (dx, dy) => !hallBar(dx, dy) && !inside(HALL_INSIDE[i], dx, dy));
+      onto(g, ground, c, x - thrownLeft(HALL_LONG, 9, -0.2) - view.camX, y + 16);
+    }
+    if (i === 2) {
+      // The door's lamp has its own pool.
+      onto(g, ground, poolOf("door", 22, 13, stepsOf(WARM, 4, 0.5)), CAFE.door + 7 - 22 - view.camX, y + 1);
+      continue;
+    }
+    const cx = KRUTT.x0 + i * KRUTT.bay + 12;
+    if (!seen(cx - 20, cx + 56) || underDrift(cx + 16, S * TILE - 12)) continue;
+    const c = thrownWindow(`cafe ${i}`, CAFE.w, CAFE.h, CAFE_LONG, 7, -0.3, PANE_STEPS, (dx, dy) => !cafeBar(dx, dy) && !inside(CAFE_INSIDE[i < 2 ? i : i - 1], dx, dy));
+    onto(g, ground, c, cx - thrownLeft(CAFE_LONG, 7, -0.3) - view.camX, y + 2);
+  }
+}
+
+/** The moon on a roof's snow: the side toward it pale, a drift's back here and there, the side away blue. `half(row)`: how far out the roof goes. */
+const roofMoon = (key: string, w: number, h: number, half: (y: number) => number) =>
+  sheet(`roof moon ${key} ${w}`, w, h, [rgba(MOON, 0.12), rgba(MOON, 0.22), rgba(MOON, 0.34), rgba(NIGHT_BLUE, 0.2), rgba(NIGHT_BLUE, 0.32)], (x, y) => {
+    const u = x - w / 2;
+    const out = half(y);
+    if (Math.abs(u) > out) return 0;
+    const s = u / (w / 2) + (wave(x / 13 + y / 5, 9) - 0.5) * 0.5 + (0.5 - y / h) * 0.25;
+    const back = wave(x / 21, 4) + wave((x + y * 2) / 8, 6) * 0.5;
+    if (s < -0.42) return 5;
+    if (s < -0.12) return 4;
+    return s < 0.12 ? 0 : s < 0.4 ? (back > 0.95 ? 2 : 1) : back > 0.9 ? 3 : 2;
+  });
+function moonOnRoofs(g: CanvasRenderingContext2D) {
+  const on = (key: string, x: number, y: number, w: number, h: number, half: (row: number) => number) => {
+    if (seen(x, x + w)) lay(g, roofMoon(key, w, h, half), x - view.camX, y - view.camY);
+  };
+  on("kruttverket", KRUTT.x0 - 4, KRUTT.eave - 18, KRUTT.x1 - KRUTT.x0 + 8, 18, (y) => (KRUTT.x1 - KRUTT.x0) / 2 + 4 - (17 - y));
+  on("red", 168 * TILE + 2, TERRACE.top - 58, 6 * TILE - 4, 18, (y) => ((y + 1) / 18) * (3 * TILE - 2));
+  on("yellow", YELLOW.x - 6, YELLOW.top - 30, YELLOW.w + 12, 28, (y) => ((y + 1) / 30) * (YELLOW.w / 2 + 6));
+}
+
+/** The plough's headlamps: how much they give now (they flicker and go out as it dies, order 99), and where they stand. */
+function headlamps(v: View) {
+  const p = v.boss as Plough | null;
+  if (!p) return null;
+  const end = p.phase === "beaten" ? v.t - p.since : -1;
+  const on = end < 0 || (end < PLOUGH_END.lamps + 10 && !view.reduced && [0, 1, 1, 0, 1, 1, 1, 0, 1, 1][Math.max(0, end - PLOUGH_END.lamps)] !== 1);
+  return on ? { x: p.x + p.dir * 38, y: S * TILE - 24, dir: p.dir } : null;
+}
+const BEAM_W = 164;
+const BEAM_H = 40;
+/** Their beam in the falling snow, going down to the street ahead of the blade. */
+const headBeam = (dir: number) =>
+  sheet(`plough beam ${dir}`, BEAM_W, BEAM_H, stepsOf(ON_WALL, 6, 0.66, 0.08), (x, y) => {
+    const u = dir > 0 ? x : BEAM_W - 1 - x;
+    const mid = 9 + u * 0.09;
+    const half = 2.5 + u * 0.16;
+    const k = 1 - Math.abs(y - mid) / half;
+    return k <= 0 ? 0 : Math.ceil(Math.min(1, k * 1.8) * (1 - u / BEAM_W) ** 0.8 * (0.8 + 0.4 * wave(x / 9 + y / 5, 6)) * 6 - 0.3);
+  });
+
+/** The lane behind the church (order 33): the dark of a street with nobody up, its gables against the sky, and his headlamp in it. */
+const LANE: Woods = { key: "lane", night: (x) => dark(x, STILL), from: 78 * TILE, wide: 40 * TILE, foot: S * TILE, shape: "roofs" };
+const STILL = { flourish: null } as View;
+const inLane = (x: number) => Math.min(1, dark(x, STILL) / 0.5);
+function laneNight(v: View, him: { x: number; y: number }, boards: readonly { cx: number; y: number; w: number }[], map: TileMap) {
+  if (view.camX + view.w > LANE.from! && view.camX < LANE.from! + LANE.wide) {
+    const l = litNow();
+    const x = him.x + 5;
+    const a = inLane(x);
+    drawDarkWood({
+      woods: LANE,
+      him: { x, y: him.y + 8, facing: v.facing },
+      boards: boards.map((b) => ({ x: Math.round(b.cx - b.w / 2 - 1), y: b.y - 1, w: b.w + 2, h: 13 })),
+      lights: lights(v),
+      map,
+      dawn: v.flourish === null ? 0 : Math.min(1, v.flourish / 60),
+      t: l?.t ?? 0,
+      air(g, at) {
+        if (a <= 0) return;
+        if (l?.lively) motes(g, l.t, 18, [255, 240, 220], 0.9 * a, at.hy - 46, at.hy + 40, 1, (mx, my) => 1.5 * inLamp(at, v.facing, mx, my), 15);
+        lampMist(g, at, v.facing, l?.t ?? 0, a);
+      }
+    });
+  }
+  NABOLAGET.art.overDark?.(v);
+}
+
+const FALLS: LevelDef["falls"] = {
+  night: {
+    edges: {
+      far: { side: 1, top: true, lit: rgba(MOON, 0.4), soft: [rgba(MOON, 0.12), 2], shade: [[rgba(NIGHT_BLUE, 0.3), 5]] },
+      mid: { side: 1, top: true, lit: rgba(MOON, 0.5), soft: [rgba(MOON, 0.14), 2], shade: [[rgba(NIGHT_BLUE, 0.3), 7], [rgba(NIGHT_BLUE, 0.24), 3]] },
+      between: { side: 1, top: true, lit: rgba(MOON, 0.55), soft: [rgba(MOON, 0.16), 1], shade: [[rgba(NIGHT_BLUE, 0.3), 3]] },
+      back: { side: 1, top: true, lit: rgba(MOON, 0.55), soft: [rgba(MOON, 0.14), 2], shade: [[rgba(NIGHT_BLUE, 0.24), 6], [rgba(NIGHT_BLUE, 0.22), 3]], under: rgba(NIGHT_BLUE, 0.42) }
+    },
+    him: { colour: "#ffcf90", shade: NIGHT_BLUE, side: 1, at: (_l, x, y) => Math.max(x > KRUTT.x0 && x < KRUTT.x1 && y > S * TILE - 60 ? 0.6 : 0, byWindow(x, y, 34)) },
+    most: {
+      air: [["#ffe0b8", 0.4], ["#8a6a8c", 0.26], [NIGHT_BLUE, 0.22]],
+      wall: [[ON_WALL, 0.66], [LAMPLIGHT, 0.55], [MOON, 0.34], [NIGHT_BLUE, 0.5]],
+      ground: [["#dfe6f4", 0.62], [SNOWLIGHT, 0.5], [WARM, 0.66], [NIGHT_BLUE, 0.5], [LAMPLIGHT, 0.42]]
+    },
+    air(l) {
+      const near = l.stage.depth(0.8);
+      // The cold air down among the houses: what is far goes back, so the near lamps stand in front of it.
+      // Both go out as Kruttverket fills the view: nobody sees them behind it.
+      const [h0, h1] = [KRUTT.x0 - view.camX, KRUTT.x1 - view.camX];
+      const open = Math.max(0, Math.min(1, (0.7 - (Math.min(view.w, h1) - Math.max(0, h0)) / view.w) / 0.3));
+      if (open > 0 && !l.keep?.has(0.4)) {
+        const mid = l.stage.depth(0.4);
+        mid.globalAlpha = open;
+        shadeOver(mid, rgba(NIGHT_BLUE, 0.22), l.him - 90, l.him + 70);
+        mid.globalAlpha = 1;
+      }
+      // The town's own warmth on the snow-filled air low over the roofs.
+      lay(l.stage.depth(0.2), wash("town", "#8a6a8c", 0.26, 0.2, 110, 11), 0, farRow(S * TILE, 0.2) - 116, open, false);
+      for (const w of lamps) {
+        if (w.kind !== "lamp") continue;
+        const x = w.x + w.w / 2;
+        const y = w.y + w.h;
+        if (x - 24 >= h0 && x + 24 <= h1 && w.y + w.h / 2 - 17 >= KRUTT.eave - view.camY) continue;
+        hang(near, under("street", 3, 24, 46, stepsOf(WARMER, 5, 0.4, 0.05)), x, y - 1);
+        lay(near, glow("street", 17, stepsOf(WARMER, 4, 0.36), 1, 0.1), x - 17, w.y + w.h / 2 - 17, 1, false);
+        flakes(near, l.t, Math.round(x + view.camX * 0.8) & 31, x - 24, y, 48, 46, 13, "#fff8ec", (dx, dy) => (Math.abs(dx - 24) < 4 + dy * 0.45 ? 0.95 - dy / 70 : 0));
+      }
+    },
+    wall(l, g) {
+      moonOnRoofs(g);
+      if (seen(KRUTT.x0 - 30, KRUTT.x1 + 30)) {
+        for (let i = 0; i < 6; i++) {
+          const x = hallX(i) + 12;
+          if (seen(x - 40, x + 40)) lay(g, glow("hall", 31, stepsOf(ON_WALL, 6, 0.42, 0.05), 1.05, 0.2), x - 31 - view.camX, HALL.y + 18 - 33 - view.camY);
+          const cx = KRUTT.x0 + i * KRUTT.bay + 28;
+          if (i !== 2 && seen(cx - 40, cx + 40)) lay(g, glow("cafe", 34, stepsOf(ON_WALL, 6, 0.46, 0.05), 0.74, 0.24), cx - 34 - view.camX, CAFE.y + 14 - 25 - view.camY);
+        }
+      }
+      for (const w of windows) {
+        if (w.own || (w.x > KRUTT.x0 && w.x < KRUTT.x1)) continue;
+        const x = w.x + w.w / 2 - view.camX;
+        const y = w.y + w.h / 2 - view.camY;
+        if (w.kind === "lamp") {
+          hang(g, under("wall", 2, 20, 38, stepsOf(ON_WALL, 5, 0.4, 0.05)), x, y + 1);
+          lay(g, glow("wall lamp", 17, stepsOf(ON_WALL, 4, 0.42), 1, 0.1), x - 17, y - 17, 1, false);
+        } else if (w.kind === "window" && w.w > 4 && w.h > 4) lay(g, glow("room", 15, stepsOf(ON_WALL, 4, 0.34), 1, 0.2), x - 15, y - 15);
+      }
+      const a = inLane(l.v.him.x);
+      if (a > 0) lampOnTrees(l, g, a);
+      const p = headlamps(l.v);
+      if (p && seen(p.x - 210, p.x + 210)) {
+        lay(g, headBeam(p.dir), (p.dir > 0 ? p.x : p.x - BEAM_W) - view.camX, p.y - 9 - view.camY, 1, false);
+        flakes(g, l.t, 5, (p.dir > 0 ? p.x : p.x - BEAM_W) - view.camX, p.y - 12 - view.camY, BEAM_W, BEAM_H, 26, "#fff8ec", (dx, dy) => {
+          const u = p.dir > 0 ? dx : BEAM_W - dx;
+          return Math.abs(dy - 12 - u * 0.1) < 3 + u * 0.16 ? 1 - u / 200 : 0;
+        });
+      }
+      cast(l, g, { colour: NIGHT_BLUE, a: 0.5, gone: 0.55, deep: 24, long: 0.34, lean: -0.8 });
+    },
+    ground(l, g) {
+      const seenNow = tops(l.map, "#B");
+      cover(g, snowStreet(), seenNow, rgba(NIGHT_BLUE, 0.46));
+      thrown(g);
+      kruttverketOnSnow(g, seenNow);
+      const spot = poolOf("street", 30, 15, stepsOf(WARM, 5, 0.52, 0.08));
+      for (const w of lamps) if (w.kind === "lamp") poolOn(g, seenNow, spot, Math.round(w.x + w.w / 2 + view.camX), w.y + view.camY, 0.8);
+      for (const w of windows) {
+        if (w.own || (w.x > KRUTT.x0 && w.x < KRUTT.x1)) continue;
+        if (w.kind === "lamp") poolOn(g, seenNow, spot, Math.round(w.x + w.w / 2), w.y);
+        // A room's window near the street, on the snow before it.
+        else if (w.kind === "window" && w.w > 8 && w.h > 8 && S * TILE - w.y < 50 && S * TILE > w.y) {
+          const c = thrownWindow(`room ${w.w}`, w.w, w.h, 24, 4, -0.3, stepsOf(WARM, 4, 0.5, 0.12), (dx, dy) => dx !== w.w >> 1 && dy !== w.h >> 1);
+          onto(g, seenNow, c, w.x - thrownLeft(24, 4, -0.3) - view.camX, S * TILE + 2 - view.camY);
+        }
+      }
+      // The tram's windows run along the street with it.
+      for (const d of CARRIERS) {
+        if (!carrierShown(d, l.v.t)) continue;
+        const at = carrierAt(d, l.v.t);
+        const up = S * TILE - at.y;
+        if (up < 30 || !seen(at.x - 20, at.x + TRAM_W + 20)) continue;
+        const c = sheet("tram on snow", TRAM_W + 24, 26, stepsOf(WARM, 4, 0.5, 0.1), (x, y) => {
+          const u = (x - 12 + y * 0.3) / (1 + y * 0.008);
+          if (u < 2 || u >= TRAM_W - 2 || u % 8 < 1.6) return 0;
+          return Math.ceil((1 - y / 26) ** 0.8 * 4);
+        });
+        onto(g, seenNow, c, Math.round(at.x) - 12 - view.camX, S * TILE + 2 - view.camY, Math.min(1, (up - 30) / 30));
+      }
+      const a = inLane(l.v.him.x);
+      if (a > 0) lampOnGround(l, g, a);
+      const p = headlamps(l.v);
+      if (p) {
+        const half = 66;
+        poolOn(g, seenNow, poolOf("plough", half, 17, stepsOf(WARM, 6, 0.66, 0.1)), Math.round(p.x + p.dir * 84), S * TILE - 8);
+      }
+    }
+  }
+};
+
 export const NABOLAGET: LevelDef = {
   id: "nabolaget",
   rune: 9,
@@ -1601,6 +1833,7 @@ export const NABOLAGET: LevelDef = {
     return null;
   },
   dark,
+  falls: FALLS,
   flourish: 150,
   floor: (x) => {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
@@ -1713,6 +1946,7 @@ export const NABOLAGET: LevelDef = {
     // Pi and the cranes again, and order 33 the lane's dark, kept (`drawNightKept`: the same pixels as `drawNight`, at a few path
     // fills a frame where `drawNight` took about 1,580 rectangles). By day (the T key's sky) there is no dark, as on the live site.
     night: (v, him, boards, map) => {
+      if (fallOf(NABOLAGET, v.sky.phase)) return laneNight(v, him, boards, map);
       if (v.sky.phase !== "day") return drawNightKept(NABOLAGET, v, him, boards, map);
       cranes(v.t);
       pi(v);

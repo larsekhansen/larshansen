@@ -174,7 +174,7 @@ coin's copper, so its morning light on the far land is the lilac of the shade un
 ## The light that falls (order 124)
 
 What each place's light does to what stands in it (ADR 0102; `falls` in each level's file, Langkaia's in `alive/falls.ts`). The side is where the
-light comes from. A place that is not here has its light in the sky and the air alone.
+light comes from. The last seven are the dark places (order 126, ADR 0104). The mound's inside is not here: it has the light it had.
 
 | Place | From | Light | Shade | What only this place has |
 |---|---|---|---|---|
@@ -192,6 +192,13 @@ light comes from. A place that is not here has its light in the sky and the air 
 | Vigelandsparken | the sun in the west, right | `#fff1c2` | cool violet `#2b2a62` | shafts let in by the limes' crowns, on them and between their trunks (none in the open sky), and patches of sun on the gravel |
 | Korketrekkeren | the sun behind the hill, left; the lamps | pink `#ffcdb4`, lamp warm `#ffd6a4` | blue snow `#34408c` | the spruces' shade over the run, the lodge's windows laid out on the snow |
 | Bjørvika | the last sun, on the water, right | apricot `#ffcf9c` | `#241c4e` | the sun held row by row in the towers' glass, open shafts lit down to a slanting line |
+| Nordmarka | his headlamp; far off the hut's window, the mound's torch, fireflies; at the end the sun, right | lamp warm `#ffdca8`; the dawn `#ffd9ae`, `#ffb39c` | the forest's blue `#060a20` | the dark is three ranks of spruces, and one cone goes through them; then a clearing in the sun |
+| Gamle Oslo | the moon, right; lamps, windows, the plough | lamp warm `#ffd6a4`, moon `#cfdcff` | night blue, the snow's own `#8c9ed6` | Kruttverket's windows on the snow with whoever stands in them; the plough seen by its own light |
+| Stortinget | tubes, the cavern's lamps, the trains | tube `#fff2cf`, the cavern's lamps `#ffe9b8` | cold blue `#0e1430` | a cone from each tube on the tiles; the rock overhead lit from under at its lip; a train that is light first |
+| Gamlebyen | the moon, right; the flames; at the end the sun over the water | flame `#ffd6a4`, moon `#cfdcff`, dawn `#ffd9ae` | the moon's own blue `#8c9ed6` | the moon and every torch in a road of its own on the harbour, mist warm where a flame stands in it |
+| Østensjøvannet | the evening's last band, left; the moon; at the end the sun, right | rose `#e6ccd8`, then the dawn's `#ffd9ae` | lake blue `#101a40` | mist that is rose and later gold, trees upside down in the lake |
+| The encore | six beams; the footlights; the low sun, right | pale pink, lilac `#d8c8ff`, plain white `#fff4dc`, the sun `#ffd9c0` | violet `#1a0a28` | beams that land: on the deck, on the first rows' heads, in the water |
+| The line map | Oslo's hour: the sun or the moon where it stands; the places' windows | sun `#fff4d0`, evening `#ffc890`, moon `#c4cfee`, station `#ffd9ae` | `#101a40` | each place on its head in the fjord, its windows drawn out under it; no light on the red deck or the boards |
 
 ## Ramps that turn, and quiet behind the lane (order 88)
 

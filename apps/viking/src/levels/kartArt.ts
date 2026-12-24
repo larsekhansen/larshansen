@@ -1,7 +1,8 @@
 import { TILE } from "@larshansen/pixelkit/config";
+import { across, glow, lay, mirror, rgba, rnd, road, sheet, stepsOf, wash, wave, windows } from "../alive/falling";
 import type { Door } from "@larshansen/pixelkit/doors";
 import { box } from "@larshansen/pixelkit/backdrop";
-import { R, ctx, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerOrigin, light, mix, view } from "@larshansen/pixelkit/paint";
 import { BRICK, COIN, DOORWAY, ENEMY, FACADE, FLAG, FOOD, HAT_RED, INK, LAND, MASONRY, METAL, PAINT, PALETTE, PLANTS, ROOF, SNOW, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import { plankDoor } from "@larshansen/pixelkit/props";
 import { safeSides, unit } from "@larshansen/pixelkit/text";
@@ -13,9 +14,10 @@ import { RUNE_CHARS, type RuneChar } from "../game/runes";
 import { isOpen, type Progress } from "../game/progress";
 import { LINE, ORDER } from "./index";
 import { DIP, DOWN, ENCORE_COL, ENCORE_COLS, GATE_COL, KART_COLS, LINE_1_END, LINE_Y, STORY_SIGN, UP, stationX } from "./kart";
-import type { Art, View } from "./types";
+import type { Art, LevelDef, View } from "./types";
 import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
+import { ownLight } from "../alive/things";
 import { custom, drawProp, hash } from "../alive/ground";
 import { CONCRETE, leg } from "../alive/props";
 import { inTheGround, underBand } from "../alive/upright";
@@ -707,7 +709,7 @@ function runeStone(x: number, y: number, char: RuneChar, cleared: boolean) {
   // The tick: a dark disc over the top right corner with a pale check in it.
   drawTick(x + 11, y - 3);
   // After dark its frame glows; the rune and the tick stay dark on it.
-  for (const [lx, ly, lw, lh] of [[x + 1, y, 14, 1], [x + 1, y + 15, 14, 1], [x, y + 1, 1, 14], [x + 15, y + 1, 1, 14]]) light(lx, ly, lw, lh, "soft");
+  for (const [lx, ly, lw, lh] of [[x + 1, y, 14, 1], [x + 1, y + 15, 14, 1], [x, y + 1, 1, 14], [x + 15, y + 1, 1, 14]]) ownLight(lx, ly, lw, lh);
 }
 
 /** The mirror ball's bracket: a post up from the rune stone's corner and an arm out over the ball, iron lit on top and on its left. */
@@ -957,6 +959,92 @@ function dipOnly(m: TileMap): TileMap {
  */
 export const encoreSeen = (progress: Progress) => Object.keys(progress.best).some((k) => k.split(":").pop() === "encore");
 
+// --- The light (order 126, ADR 0104) ----------------------------------------------------------------------------------------------------
+// The line over the fjord, at the hour it is in Oslo. All of its light lies behind the viaduct, in the air and on the water between the
+// piers: the sun's or the moon's road where it stands, each place turned over in the water under it, its windows drawn out in it, and
+// after dusk a lamp's light round each station. The red deck and the boards take none, so what he walks on and reads is as it was.
+const FJORD = LINE_Y + 2 * TILE + 8;
+const DEEP_BLUE = "#101a40";
+const STATION_LIGHT = "#ffd9ae";
+interface Hour {
+  /** The sun's or the moon's place across the sky, its road's colour, and the least and the most of it. */
+  x: number;
+  road: string;
+  most: number;
+  wide: readonly [number, number];
+  /** The band of light low over the far shore. */
+  low?: readonly [string, number];
+  /** The lit edge of the piers and of the places. */
+  edge: string;
+  him: string;
+  dark: boolean;
+}
+const HOURS: Record<"day" | "evening" | "twilight" | "night", Hour> = {
+  day: { x: 0.785, road: "#fff4d0", most: 0.5, wide: [12, 44], edge: "rgba(255, 250, 232, 0.6)", him: "#fff0cc", dark: false },
+  evening: { x: 0.622, road: "#ffc890", most: 0.72, wide: [9, 40], low: ["#ffc890", 0.34], edge: "rgba(255, 214, 160, 0.62)", him: "#ffcf90", dark: false },
+  twilight: { x: 0.785, road: "#c4cfee", most: 0.4, wide: [5, 24], low: ["#e6ccd8", 0.24], edge: "rgba(214, 222, 246, 0.42)", him: "#ffd9ae", dark: true },
+  night: { x: 0.785, road: "#c4cfee", most: 0.52, wide: [6, 30], low: ["#8c9ed6", 0.3], edge: "rgba(207, 220, 255, 0.42)", him: "#ffd9ae", dark: true }
+};
+/** The stations whose line is open. */
+const lampsLit = (def: LevelDef) => LINE.map((l, i) => [l.line, stationX(i)] as const).filter(([line]) => line !== 2 || def.landmark.en !== "Line 1");
+
+const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => ({
+  edges: { back: { side: 1, top: true, lit: h.edge } },
+  him: {
+    colour: h.him,
+    shade: DEEP_BLUE,
+    side: 1,
+    at: (l, x) => (h.dark ? Math.max(0.2, ...lampsLit(l.def).map(([, sx]) => 1 - Math.abs(sx - x) / 34)) : 0.6)
+  },
+  most: {
+    air: [[h.road, h.most], [DEEP_BLUE, 0.3], ...(h.low ? [[h.low[0], h.low[1]] as const] : []), ...(h.dark ? [[STATION_LIGHT, 0.46] as const] : [])],
+    // The windows' light, laid on the water behind the street (held off the roles by `air`'s row), never on the street's own colours.
+    wall: h.dark ? [[STATION_LIGHT, 0.46, { on: [] }]] : []
+  },
+  air(l) {
+    if (l.keep?.has(0.4)) return;
+    const g = l.stage.depth(0.4);
+    const y = FJORD - view.camY;
+    if (h.low) lay(g, wash(`fjord ${h.road}`, h.low[0], h.low[1], h.x > 0.7 ? 0.3 : h.x, 74, 8), 0, y - 76, 1, false);
+    // The water goes darker toward him, in long uneven steps.
+    across(g, sheet("fjord deep", 256, 190, [rgba(DEEP_BLUE, 0.07), rgba(DEEP_BLUE, 0.14), rgba(DEEP_BLUE, 0.22), rgba(DEEP_BLUE, 0.3)], (x, r) => {
+      const e = r + (wave(x / 32, 3) - 0.5) * 20 * Math.sin((Math.PI * x) / 256) + ((r & 1) === 1 && rnd(x >> 4, r) > 0.6 ? 7 : 0);
+      return e < 26 ? 0 : e < 60 ? 1 : e < 100 ? 2 : e < 146 ? 3 : 4;
+    }), -layerOrigin(0.4), y);
+    road(g, l.t, view.w * h.x, y - 6, y + (l.tall ? 150 : 74), h.wide, [0.3, 0.55, 0.78, 1].map((k) => rgba(h.road, +(k * h.most).toFixed(3))), h.dark ? 51 : 53, 2, false);
+    if (!h.dark) return;
+    // Each station's own light in the air behind it, and long in the water under it.
+    for (const [, sx] of lampsLit(l.def)) {
+      const x = sx - view.camX;
+      if (x < -60 || x > view.w + 60) continue;
+      lay(g, glow("station", 30, stepsOf(STATION_LIGHT, 14, 0.4, 0.012), 0.8, 0.05), x - 30, LINE_Y - 14 - 24 - view.camY, 1, false);
+      road(g, l.t, x, y - 4, y + 52, [4, 9], [0.1, 0.2, 0.32, 0.42].map((a) => rgba(STATION_LIGHT, a)), 5, 2, false);
+    }
+  },
+  wall(l, g) {
+    if (l.keep?.has(0.4)) return;
+    const water = l.stage.depth(0.4);
+    const y = FJORD - view.camY;
+    // The places stand on their heads in the fjord, behind the piers.
+    mirror(water, y, 62, 1.1, h.dark ? 0.34 : 0.3, l.t, g.canvas, LINE_Y - view.camY, false);
+    if (!h.dark) return;
+    // And their windows with them, drawn out and broken.
+    water.fillStyle = STATION_LIGHT;
+    for (const w of windows) {
+      if (w.own || w.y > LINE_Y || w.kind !== "window") continue;
+      const down = Math.round((LINE_Y - w.y) * 0.7);
+      for (let i = 0; i < 14; i += 2) {
+        const wide = Math.max(1, Math.round(w.w * (1 - i * 0.03)));
+        water.globalAlpha = 0.46 * (1 - i / 15);
+        water.fillRect(Math.round(w.x - view.camX + (w.w - wide) / 2 + Math.sin(l.t * 0.035 + i * 1.3) * (0.4 + i * 0.08)), y + down + i, wide, 1);
+      }
+    }
+    water.globalAlpha = 1;
+  }
+});
+/** The map's light, for every hour it has: it comes with the map's look, which the first script does not carry (`kartDef` takes it from there). */
+const KART_FALLS: LevelDef["falls"] = { day: atHour(HOURS.day), evening: atHour(HOURS.evening), twilight: atHour(HOURS.twilight), night: atHour(HOURS.night) };
+
 export function kartArt(progress: Progress, open: boolean): Art {
   /** Both lines, all sixteen runes: the map gains its longship and its lanterns. */
   const complete = ORDER.every((id) => progress.cleared.includes(id));
@@ -1045,6 +1133,7 @@ export function kartArt(progress: Progress, open: boolean): Art {
     ledges: {}
   };
 }
+kartArt.falls = KART_FALLS;
 
 /**
  * The rows of the boards under the map's stations, in order along the line, each its centre and width (order 41): a board hangs in

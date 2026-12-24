@@ -4,7 +4,10 @@ import { skyFor } from "@larshansen/pixelkit/oslo";
 import { view } from "@larshansen/pixelkit/paint";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import { TRAMS_AT } from "../levels/ekeberg";
-import { BUILT, loadLevel } from "../levels/index";
+import { fresh } from "../game/progress";
+import { BUILT, ORDER, loadLevel } from "../levels/index";
+import { kartDef } from "../levels/kart";
+import { kartArt } from "../levels/kartArt";
 import type { LevelDef } from "../levels/types";
 import { deltaE, parseColour } from "../render/fields";
 import { framed } from "../render/uprightframe";
@@ -66,7 +69,8 @@ class Ctx {
     this.canvas.lay(colour, c.a * this.globalAlpha);
   }
   drawImage(from: Canvas, ...at: number[]) {
-    if (!from.page && this.globalCompositeOperation !== "destination-out") for (const [c, a] of from.has) this.canvas.lay(c, a * this.globalAlpha);
+    // What only takes away lays nothing (order 126: a mask, "destination-in").
+    if (!from.page && !this.globalCompositeOperation.startsWith("destination-")) for (const [c, a] of from.has) this.canvas.lay(c, a * this.globalAlpha);
     // The page's own canvases and the spare one are the view's size: not kept pictures.
     copied.push(`${from.w === view.w && from.h === view.h ? "view" : from.id}@${at.map(Math.round).join()}`);
   }
@@ -112,8 +116,8 @@ const g = globalThis as Record<string, unknown>;
 const was = { document: g.document, view: { ...view }, rung: quality.rung };
 const LIT: { def: LevelDef; phase: Phase }[] = [];
 beforeAll(async () => {
-  for (const st of BUILT) {
-    const def = await loadLevel(st.id);
+  // Every place with a station, the encore (it has none), and the line map with both lines open (order 126).
+  for (const def of [...(await Promise.all([...BUILT.map((l) => l.id), "encore"].map(loadLevel))), kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt)]) {
     for (const phase of PHASES) if (fallOf(def, phase)) LIT.push({ def, phase });
   }
   g.document = { createElement: () => new Canvas() };

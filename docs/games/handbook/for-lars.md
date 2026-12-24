@@ -1344,6 +1344,39 @@ https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
+## Light in the dark (126)
+
+The seven dark places have a light of their own now:
+Nordmarka, Gamle Oslo, Stortinget, Gamlebyen,
+Østensjøvannet, the encore and the line map. In three
+of them the sun comes up at the end. Put `&nolight`
+in any address (after `debug`) to see it as it was.
+Before and after: `apps/viking/tools/review/o126/after.md`.
+Nobody has seen it on a phone, only the Pi's pictures.
+
+1. Nordmarka, the troll, then the sun. Play it from
+   here (or see the end as a still picture, second
+   address): does the morning feel earned?
+https://larshansen.dev/viking/?debug&told&pole&level=nordmarka&x=3000
+https://larshansen.dev/viking/?debug&told&pole&level=nordmarka&auto&steps=3810&feel=classic
+2. Gamlebyen, the serpent, then the sun over the
+   water: does it come too slowly, or too fast?
+https://larshansen.dev/viking/?debug&told&pole&level=gamlebyen&x=3500
+https://larshansen.dev/viking/?debug&told&pole&level=gamlebyen&auto&steps=6213&feel=classic
+3. Østensjøvannet, the last stretch to the hide: the
+   sun follows how far you have walked. Do you
+   notice, and do you like it?
+https://larshansen.dev/viking/?debug&told&pole&level=ostensjovannet&x=3200
+https://larshansen.dev/viking/?debug&told&pole&level=ostensjovannet&auto&steps=3230&feel=classic
+4. Gamle Oslo, Kruttverket by night: its windows lie
+   on the snow, with the people in them. Does it
+   read as Kruttverket?
+https://larshansen.dev/viking/?debug&told&pole&level=nabolaget&x=2600
+https://larshansen.dev/viking/?debug&nolight&told&pole&level=nabolaget&x=2600
+5. Nordmarka, the forest at full speed: can you still
+   see what you run into, on a phone, outdoors?
+https://larshansen.dev/viking/?debug&told&pole&level=nordmarka
+
 ## No stall at first sight (125)
 
 A few places froze the picture for a moment the
