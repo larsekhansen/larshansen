@@ -21,3 +21,11 @@ Every tube throws a cone down the tiles and a pool on the floor, every other one
 toward its cornice; the last 30 rows over a floor take no shade, because things stand there. The rock over the halls has its layers' lips
 in relief, light from under at the slab's edge and the dark gathering upward. The cavern's great lamps have cones of dusty light. A train
 has a headlamp on the wall and along the rail ahead of it, and its windows on the platform. A red signal hangs on every fourth pillar.
+
+## 4. Gamlebyen
+
+The moon stands on the right: the right side of every standing stone, the crest of the cobbles and the water take it. Its road, the
+torches' roads and what stands over the harbour lie on the water, in place of the ladder of lines. The mist lies between the walls and is
+warm where a flame stands in it. When the serpent has gone under, the light comes in over the water in this order: the colour on it, the
+sun's road from far out, the pier's crest, the trees and houses, the longship's head. Five seconds, as the dawn was; with reduced motion the
+last picture at once.
