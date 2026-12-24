@@ -1,14 +1,15 @@
 import { TILE } from "@larshansen/pixelkit/config";
 import { box } from "@larshansen/pixelkit/backdrop";
-import { ctx, layerOrigin, mix, target, view } from "@larshansen/pixelkit/paint";
-import { INK, LAND, PALETTE, PLANTS, ROOF, SNOW, WHITE } from "@larshansen/pixelkit/palette";
+import { R, ctx, layerOrigin, mix, target, view } from "@larshansen/pixelkit/paint";
+import { FLAG, INK, LAND, METAL, PALETTE, PLANTS, ROOF, SNOW, WHITE } from "@larshansen/pixelkit/palette";
 import { type Day, dayOf } from "../alive/calendar";
-import { type Lit, byColumn, glow, lay, rgba, rnd, sheet, stepsOf, wave } from "../alive/falling";
+import { type Lit, byColumn, glow, lay, rgba, rnd, road, sheet, stepsOf, wave } from "../alive/falling";
 import { custom, drawProp, hash } from "../alive/ground";
 import { SNOWY } from "../alive/heavens";
+import { flagFlying } from "../alive/things";
 import { FAR_HOUSES, bank } from "../render/backdrop";
 import { LINE } from "./index";
-import { DIP, LINE_Y, stationX } from "./kart";
+import { DIP, LINE_1_END, LINE_Y, stationX } from "./kart";
 import type { View } from "./types";
 
 // The days the line map keeps (order 127, ADR 0105): how the winter, jul, New Year's night, 17 May and midsummer's eve look on it. What day
@@ -126,7 +127,7 @@ export function midWinter(ground: number, snow: number) {
   });
   at(snow, () => {
     // The water takes the winter's dark whole, down past the foot of any screen, before the ice is laid on it.
-    box(0, line, view.w, 1200, rgba(COLD, 0.5));
+    box(0, line, view.w, 1200, rgba(COLD, 0.58));
     far(p, STRIP_FROM, line - SHORE_H + 4, STRIP, 0.2);
     for (const h of FAR_HOUSES) {
       const x = Math.round(h.wx * f) - Math.floor(layerOrigin(0.2));
@@ -170,7 +171,13 @@ export function winterOn(i: number, { a, w, h }: Sky): (string | null)[] {
       const n = hash(x, y, 127, 20 + i);
       if (ROOFS.has(c)) put(x, y, solid(x, y + 1) && ROOFS.has(a[(y + 1) * w + x] ?? "") ? (n < 0.12 ? LIES[2] : LIES[1]) : LIES[3]);
       else if (GREEN.has(c)) put(x, y, n < 0.4 ? "#8f9aa6" : n < 0.72 ? LIES[2] : LIES[1]);
-      else if (WOODS.has(c)) put(x, y, n < 0.4 ? LIES[2] : n < 0.62 ? LIES[1] : n < 0.8 ? "#6f8377" : c);
+      else if (WOODS.has(c)) {
+        // Crowns by crowns up the hill: snow over each, its own dark under it, and white ground between where they stand open.
+        const row = y + (Math.floor(x / 5) % 2) * 2;
+        const dome = Math.abs((x % 5) - 2);
+        const crown = hash(Math.floor(x / 5), Math.floor(row / 4), 127, 33) < 0.74;
+        put(x, y, !crown ? (dome === 2 ? LIES[2] : LIES[1]) : row % 4 === 0 ? (dome < 2 ? LIES[1] : "#5d7079") : row % 4 === 1 && dome ? LIES[2] : row % 4 === 3 ? "#44594d" : "#5a7462");
+      }
       else if (SPRUCE.has(c) && ((y * 3 + (x >> 2)) % 4 === 0 ? n < 0.75 : n < 0.08)) put(x, y, x % 5 < 3 ? LIES[1] : LIES[2]);
       else if (LAKE.has(c) && i === 13) put(x, y, n < 0.3 ? ICE[1] : ICE[0]);
     }
@@ -237,6 +244,10 @@ export function lineWinter(cols: number, snow: number) {
       w
     );
   });
+}
+/** The piers under the water, as dark as the winter's water over them is. */
+export function piersWinter(cols: number, y: number, snow: number) {
+  if (snow) for (let x = 2 * TILE; x < cols * TILE; x += 3 * TILE) if (!inDip(x) && x + 8 > view.camX && x < view.camX + view.w) R(x, y, 8, 1200, rgba(COLD, +(0.5 * snow).toFixed(3)));
 }
 
 const ICE_H = 5;
@@ -411,24 +422,22 @@ export function jultre(): Spruce {
 const STAR5: readonly (readonly [number, number])[] = [[0, 3], [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1], [0, 2], [-1, 0], [0, 0], [1, 0], [-1, -1], [1, -1]];
 
 /** Paper stars and seven-armed candlesticks, each in a window of its place: the window's left column from the station's middle, its sill up from the line. */
-type Hung = readonly [i: number, kind: "star" | "great" | "stake", dx: number, up: number];
+type Hung = readonly [i: number, kind: "star" | "stake", dx: number, up: number];
 export const HUNG: readonly Hung[] = [
-  [0, "great", 5, 4],
+  [0, "star", 5, 4],
   [0, "stake", -5, 2],
-  [1, "star", 13, 13],
+  [1, "star", 12, 9],
   [3, "stake", -21, 4],
   [3, "stake", 14, 4],
-  [5, "star", -17, 10],
+  [5, "star", -18, 8],
   [7, "stake", -4, 8],
   [8, "stake", 0, 21],
-  [9, "star", -19, 4],
+  [9, "star", -20, 3],
   [9, "stake", -5, 4],
-  [9, "star", 11, 4],
-  [10, "great", -10, 2]
+  [10, "star", -10, 2]
 ];
 const SHAPES = {
-  star: ["..a..", "abcba", ".bcb.", ".b.b.", "a...a"],
-  great: ["...a...", "..aba..", "abbcbba", ".abcba.", ".abbba.", ".ab.ba.", ".a...a."],
+  star: ["...a...", "..aba..", "abbcbba", ".abcba.", ".abbba.", ".ab.ba.", ".a...a."],
   stake: ["...c...", "..cic..", ".ciiic.", "ciiiiic", "sssssss"]
 } as const;
 const INKS: Record<string, string> = { a: GLIMT[0], b: GLIMT[1], c: GLIMT[2], i: "#a99474", s: PALETTE.woodDark };
@@ -567,4 +576,119 @@ export function julAir(l: Lit, g: CanvasRenderingContext2D, water: number, jul: 
     }
   }
   g.globalAlpha = 1;
+}
+
+// --- 17 May --------------------------------------------------------------------------------------------------------------------------------
+/** The flag small enough for a pole on the bridge: 9 by 7, its cross nearer the pole, in three waves. */
+const SMALL = [0, 1, 2].map((k) => (x: number, y: number) => {
+  const r = y - 1 - Math.round(Math.sin(x * 0.8 - k * 2.1) * 0.6 * Math.min(1, x / 3));
+  if (r < 0 || r > 6) return null;
+  if (x === 3 || r === 3) return FLAG.blue;
+  return x === 2 || x === 4 || r === 2 || r === 4 ? FLAG.white : FLAG.red;
+});
+const BIRCH_W = 11;
+const BIRCH_H = 30;
+const LEAF = ["#6f9150", "#8fae5e", "#a9c46a"];
+/** A young birch cut and set up by a door, as it is on that day: a thin white stem, its first leaves out. */
+function birchCell(x: number, y: number): string | null {
+  const up = BIRCH_H - y;
+  const dx = x - 5 - Math.round(Math.sin(up / 9) * 0.8);
+  const n = hash(x, y, 127, 70);
+  if (up > 9) {
+    const half = 1.4 + 3.4 * Math.sin((Math.min(1, (up - 9) / 20) ** 0.8) * Math.PI);
+    if (Math.abs(dx) <= half && n < (dx === 0 ? 0.55 : 0.8)) return LEAF[n < 0.22 ? 0 : dx < 0 || n > 0.6 ? 2 : 1];
+  }
+  if (dx === 0 && up < 27) return up % 5 === 2 ? "#4a4641" : up < 3 ? "#b9b6ac" : "#e7e3da";
+  // Twigs out to the leaves.
+  return up > 8 && up < 24 && Math.abs(dx) === 1 && up % 4 === 0 ? "#8d8478" : null;
+}
+/** Flags on every open station and along the viaduct, and a birch by each door. */
+export function flagsMay(v: View, cols: number, open: (i: number) => boolean, share: number) {
+  at(share, () => {
+    const t = view.reduced ? 0 : v.t;
+    const seen = (x: number) => x > view.camX - 24 && x < view.camX + view.w + 24;
+    LINE.forEach((_l, i) => {
+      // To the left of its place, over its roofs, where nothing of the rune's stone is.
+      const x = STOPS[i] - 27;
+      if (!open(i) || !seen(x)) return;
+      R(x, LINE_Y - 38, 1, 38, METAL.flagpole);
+      R(x, LINE_Y - 39, 1, 1, METAL.brass);
+      flagFlying(x + 1, LINE_Y - 39, t, 14);
+    });
+    const end = open(LINE.length - 1) ? cols * TILE : (LINE_1_END + 1) * TILE;
+    // Between the lamps, and none where a station's own stands or a door is.
+    for (let x = 4.5 * TILE; x < end; x += 3 * TILE) {
+      if (inDip(x) || !seen(x) || STOPS.some((s) => Math.abs(s - 27 - x) < 14 || Math.abs(s - x) < 11)) continue;
+      const k = Math.floor((t + x) / 15) % 3;
+      R(x, LINE_Y - 17, 1, 17, METAL.flagpole);
+      drawProp(custom(`kart may flag ${k}`, 9, 9, SMALL[k]), x + 1, LINE_Y - 18, 9);
+    }
+    for (const [id, off] of [["home", 8], ["maze", 13]] as const) {
+      const d = v.doors.get(id);
+      if (!d) continue;
+      for (const side of [-1, 1]) drawProp(custom(`kart may birch ${side}`, BIRCH_W, BIRCH_H, (px, py) => birchCell(side > 0 ? BIRCH_W - 1 - px : px, py)), (side < 0 ? d.x - off : d.x + d.w + off) - 5, d.bottom - BIRCH_H, BIRCH_W);
+    }
+  });
+}
+/** The ship dressed from stem to stern over her masthead: small flags of the day's three colours on one line. */
+export function dressed(x: number, y: number, w: number, share: number) {
+  at(share, () => {
+    const mast = x + w / 2;
+    for (let k = 0; k <= 22; k++) {
+      const f = k / 22;
+      const px = Math.round(x - 5 + f * (w + 12));
+      // Two lines down from the masthead, each hanging a little.
+      const g = Math.abs(px - mast) / (w / 2 + 6);
+      const py = Math.round(y - 31 + g * 16 + Math.sin(g * Math.PI) * 3);
+      R(px, py, 1, 1, METAL.wire);
+      if (Math.abs(px - mast) < 2) continue;
+      R(px, py + 1, 2, 3, [FLAG.red, FLAG.white, FLAG.blue][k % 3]);
+      R(px, py + 4, 1, 1, [FLAG.red, FLAG.white, FLAG.blue][k % 3]);
+    }
+  });
+}
+
+// --- Midsummer's eve -----------------------------------------------------------------------------------------------------------------------
+/** Where the fires burn on the far shore, in that layer's own pixels: three or four in a view held upright. */
+const FIRES = [-160, -60, 40, 124, 236, 336, 440];
+const FLAME = ["#ffe9c0", "#f4d68a", "#e95d2b"] as const;
+const FLAMES = 4;
+/** One picture of a fire of logs: a tongue or two of flame over its dark foot. */
+const flameAt = (k: number) => (x: number, y: number) => {
+  const up = 11 - y;
+  if (up === 1) return x > 0 && x < 8 ? 4 : 0;
+  const lean = Math.sin(up * 0.7 + k * 1.6) * 0.8;
+  const tall = 8.2 + Math.sin(k * 1.9) * 1.6;
+  const half = up > tall ? 0 : 3.4 * (1 - (up - 1) / tall) ** 0.75 + 0.2;
+  const d = Math.abs(x - 4 - lean);
+  if (up > tall || d > half) return 0;
+  return d < half * 0.36 && up < tall * 0.6 ? 1 : d < half * 0.75 ? 2 : 3;
+};
+/** Bonfires on the far shore, each with its smoke going up into the light night, and its road over the water. */
+export function firesMidsummer(l: Lit, shore: number, share: number) {
+  if (!share || l.keep) return;
+  const land = l.stage.depth(0.2);
+  const water = l.stage.depth(0.4);
+  const f = view.reduced ? 1 : 0.2;
+  const o = Math.floor(layerOrigin(0.2));
+  const y = shore - view.camY;
+  FIRES.forEach((at0, i) => {
+    const x = at0 - o;
+    if (x < -40 || x > view.w + 40) return;
+    // On the bank where it stands high, else on the slope behind it: over the line, so it is seen between the places.
+    const foot = Math.min(y - 3 - Math.round(bank(at0 / f)), LINE_Y - 5 - view.camY);
+    lay(land, glow("fire", 17, stepsOf(FLAME[1], 8, 0.44, 0.03), 0.86, 0.06), x - 17, foot - 4 - 15, share, false);
+    // Its smoke: thin, leaning with the air off the fjord, wider and fainter as it goes up.
+    for (let k = 0; k < 26; k++) {
+      const up = (k * 2 + (l.t * 0.045 + i * 0.7)) % 52;
+      const w = 1 + Math.round(up / 15);
+      land.globalAlpha = share * 0.34 * (1 - up / 54) * Math.min(1, up / 5);
+      land.fillStyle = l.phase === "day" ? "#8f97a8" : "#aab2cc";
+      land.fillRect(Math.round(x + up * 0.36 + Math.sin(up * 0.16 - l.t * 0.008 + i) * (0.5 + up * 0.03)), Math.round(foot - 7 - up), w, 2);
+    }
+    land.globalAlpha = 1;
+    const k = (Math.floor(l.t / 10) + i) % FLAMES;
+    lay(land, sheet(`fire ${k}`, 9, 11, [...FLAME, "#3a2c2a"], flameAt(k)), x - 4, foot - 10, share, false);
+    road(water, l.t, x, y + 3, y + 3 + (l.tall ? 58 : 44), [2, 6], [0.24, 0.4, 0.56, 0.72].map((a) => rgba(FLAME[1], a)), 61 + (i % 2), 2, false, share * (l.phase === "day" ? 0.55 : 0.9));
+  });
 }

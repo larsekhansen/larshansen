@@ -14,10 +14,11 @@ import { RUNE_CHARS, type RuneChar } from "../game/runes";
 import { isOpen, type Progress } from "../game/progress";
 import { LINE, ORDER } from "./index";
 import { DIP, DOWN, ENCORE_COL, ENCORE_COLS, GATE_COL, KART_COLS, LINE_1_END, LINE_Y, STORY_SIGN, UP, stationX } from "./kart";
-import { boardsWinter, capWinter, farWinter, iceWinter, julAir, julLit, laid, lineWinter, midWinter, outdoorsJul, pieceWinter, platesWinter, porridge, gleam, skylineWinter, warmWinter, windowsJul, year, type Shown } from "./kartDays";
+import { boardsWinter, capWinter, dressed, farWinter, firesMidsummer, flagsMay, iceWinter, julAir, julLit, laid, lineWinter, midWinter, outdoorsJul, pieceWinter, piersWinter, platesWinter, porridge, gleam, skylineWinter, warmWinter, windowsJul, year, type Shown } from "./kartDays";
 import type { Art, LevelDef, View } from "./types";
 import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
+import { rockets } from "../alive/rockets";
 import { ownLight } from "../alive/things";
 import { custom, drawProp, hash } from "../alive/ground";
 import { CONCRETE, leg } from "../alive/props";
@@ -835,7 +836,7 @@ function shipPixels(): (string | null)[] {
   }
   return a;
 }
-function longship(v: View, snow: number) {
+function longship(v: View, day: Shown) {
   // Past the last station's boards, below them, and to the right of the help line on a wide screen.
   const w = SHIP_W;
   const x = KART_COLS * TILE - w - 12;
@@ -847,7 +848,8 @@ function longship(v: View, snow: number) {
   for (let k = 0; k < 5; k++) R(x + 4 + ((k * 7) % 9), y + 9 + k * 3, w - 8 - k * 6, 1, mix(PALETTE.water, wood, 0.35));
   let px: (string | null)[] | null = null;
   drawProp(custom("kart longship", SHIP_PW, SHIP_PH, (i, j) => (px ??= shipPixels())[j * SHIP_PW + i]), x - SHIP_L, yy - SHIP_DECK, SHIP_PW);
-  pieceWinter("longship", SHIP_PW, SHIP_PH, () => (px ??= shipPixels()), x - SHIP_L, yy - SHIP_DECK, snow);
+  pieceWinter("longship", SHIP_PW, SHIP_PH, () => (px ??= shipPixels()), x - SHIP_L, yy - SHIP_DECK, day.snow);
+  dressed(x, yy, w, day.flags);
   // A lantern at the stern, lit after dusk.
   R(x + 2, yy - 13, 1, 6, METAL.lampPost);
   R(x + 1, yy - 15, 3, 3, METAL.brass);
@@ -1007,7 +1009,7 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
     wall: h.dark ? [[STATION_LIGHT, 0.46, { on: [] }]] : []
   },
   air(l) {
-    const { snow } = year(l.v);
+    const { snow, newYear, fires } = year(l.v);
     if (h.dark && !l.keep) gleam(l.stage.depth(0.12), snow * 0.5, (k) => farWinter(LINE_Y + 2 * TILE, k));
     if (l.keep?.has(0.4)) return;
     const g = l.stage.depth(0.4);
@@ -1019,6 +1021,8 @@ const atHour = (h: Hour): NonNullable<NonNullable<LevelDef["falls"]>["day"]> => 
       return e < 26 ? 0 : e < 60 ? 1 : e < 100 ? 2 : e < 146 ? 3 : 4;
     }), -layerOrigin(0.4), y);
     platesWinter(l, y, snow);
+    firesMidsummer(l, LINE_Y + 2 * TILE - 18, fires);
+    rockets(l, newYear, { line: LINE_Y, water: LINE_Y + 2 * TILE - 17 });
     road(g, l.t, view.w * h.x, y - 6, y + (l.tall ? 150 : 74), h.wide, [0.3, 0.55, 0.78, 1].map((k) => rgba(h.road, +(k * h.most).toFixed(3))), h.dark ? 51 : 53, 2, false);
     if (h.dark || l.phase === "evening") julAir(l, g, y, year(l.v).jul);
     if (!h.dark) return;
@@ -1125,8 +1129,9 @@ export function kartArt(progress: Progress, open: boolean): Art {
         capWinter(home.x - 6, home.bottom - home.h - 10, w, y.snow);
       }
       viaduct(cols);
+      piersWinter(cols, FJORD, y.snow);
       iceWinter(cols, FJORD - 1, y.snow);
-      if (complete) longship(v, y.snow);
+      if (complete) longship(v, y);
       if (complete) encoreStop(seen, v.t);
       faintly(!open, lowTrack);
       mound(v.doors.get("maze"), v.sky.snow);
@@ -1138,6 +1143,7 @@ export function kartArt(progress: Progress, open: boolean): Art {
       });
       if (!open) gate();
       outdoorsJul(v, y.jul);
+      flagsMay(v, cols, (i) => isOpen(progress, ORDER, i), y.flags);
       lineWinter(cols, y.snow);
     },
     front(v) {
