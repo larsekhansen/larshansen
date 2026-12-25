@@ -88,7 +88,8 @@ export function leadOf(l: Lead, facing: number, vx: number, elapsedMs: number, s
     l.run += (vx - l.run) * k;
   }
   // Put there at once the camera trails nothing, so what makes up for its trailing is too much: at a run it put him past a closer view's side
-  // (a browser's bars going away in the middle of a run). The page's own view keeps it: he is in that all the same.
+  // (a browser's bars going away in the middle of a run). The page's own view has the same fault and keeps it for now, so that it stays as it
+  // was to the pixel: he can be 8 px outside it there, and up to 41 (`tools/review/o130/after.md`, "Found and not fixed").
   return l.face * LOOK_AHEAD + l.v * ((snap && less ? 0 : LAG) + AHEAD_STEPS) + (less ? (l.back * less) / 2 : 0);
 }
 
