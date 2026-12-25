@@ -1440,6 +1440,9 @@ const aloft: { y: number | null } = { y: null };
  * with ground under him (the bottom of the map goes on down), not at the very bottom under a tall sky.
  */
 function camera(elapsedMs: number, snap: boolean) {
+  // Put somewhere at once (a scene's start, a stepped page), the bar and the pad are first as they will be there: the view stands with
+  // room for the buttons from its first frame, not eased up to it (order 128, #451).
+  if (snap && mode === "scene") inHand(scene.play);
   const hb = header.getBoundingClientRect();
   // Where the bar ends, for the cards, which keep below it with a mouse as on a touch screen (`--bar`, order 31).
   if (Math.round(hb.bottom) !== barAt) document.body.style.setProperty("--bar", `${(barAt = Math.round(hb.bottom))}px`);

@@ -371,6 +371,20 @@ function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }):
 }
 
 /**
+ * Where a still picture of him standing there has the camera (put at once, as `still` and a scene's start put it), and where it is
+ * after `frames` live ones a sixtieth apart; `bare` is the still's place as if no pad were up (order 128, #451). In CSS pixels.
+ */
+export function stands(p: Play, [w, h, dpr]: [number, number, number], frames: number) {
+  const s = shotOf(w, h, dpr, "", NONE);
+  look(s, p);
+  const css = (at: { x: number; y: number }) => ({ x: at.x * s.unit, y: at.y * s.unit });
+  const still = css(s.cam!);
+  const bare = still.y - s.last!.a * s.unit + s.last!.p * s.unit;
+  for (let i = 0; i < frames; i++) look(s, p);
+  return { still, live: css(s.cam!), bare };
+}
+
+/**
  * Order 81 (ADR 0063): the near band at this screen and step, where the page puts it (with the view at rest, its highest), against
  * what he must read: no piece of it over him, an enemy still up, a pickup still there, the rune or the bracteate; and none over the
  * room it keeps (under his feet's line and the lowest top on the screen). A piece is its whole rectangle here, the clear pixels too.
