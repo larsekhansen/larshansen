@@ -47,7 +47,44 @@ urn, a watering can, crossed skis, a chopping block or a kick-sled; the mirror b
 
 ## 4. The measures
 
-MEASURES
+All on the final source. The suites, the run files, the ghosts and `tsc` ran on `40cd097`, whose `apps` and `packages` are the same, file for file.
+
+| | origin/main | This branch |
+|---|---|---|
+| First script, gzipped (limit +100) | 53,468 | 53,476 |
+| A frame along the routes, by day, his things on and off in one page (limit +1.0 on average): upright Langkaia, Akershus, Rådhuset | - | 0.55, 0.73, 0.62 ms |
+| the same on its side | - | 0.65, 0.82, 0.78 ms |
+| the same on its side by night | - | 0.86, **1.13, 1.06** ms: a little over |
+| First sights over 12 ms along the three routes, upright and on its side (`first.ts`, two passes) | - | none of his, but for one reading: a picture made ahead at Langkaia upright came 46 ms over in one run of three and not again (at most 11.5 and 12.6 over, main 10.4 and 12.9). The five others over 12 to 17 are what stood there before |
+| The 85 places with `&undressed`, to the pixel, against main | - | 85 of 86 pictures upright, 85 of 86 on its side; the odd one, Ekeberg's start, is main's own second frame, byte for byte (the switch draws once more, and a tram window's light comes on the frame after) |
+| The 51 run files (classic, snappy, snappy's own routes) and the maze's ghosts | - | 17, 17 and 17 of 17, and the ghosts, byte-identical |
+| The frame walk; mirrored | -; 33 pass, 1 fail (Korketrekkeren) | 55 pass, 0 fail; 33 pass, 1 fail (Korketrekkeren) |
+| The front page | - | 28 of 28, `apps/landing` untouched |
+| Suites: the game, its time (limit +15 s) | 1,235 pass, 384.1 s | 1,247 pass, 391.8 s |
+| with `REACH=classic`, with `TYPE=system` | - | 1,247 pass, 1,247 pass |
+| `pixelkit`, `maze`, `landing` | - | 233, 269, 18 pass |
+| `tsc` in every app and `-p tools`; the root build | - | clean; the same files as measured here |
+| `links.test.ts`, with `&undressed` and the new addresses for Lars | - | 3 pass |
+
+**Dressed, against main:** 16 of the 86 pictures differ upright and 16 on its side. Looked at one by one (upright): each difference is a piece, its ordinary self, or a ring passing (`~/.cache/claude-scratch-larshansen/o129/pics/places/dressed85.png`, main left).
+
+**The frame's cost.** The order's clock (whole routes, main's page against the branch's) gave from +0.1 to +1.9 ms from one round to the next, with means up to +1.2, but main against itself, minutes apart, gave 16.6 and
+17.9: a page load lands in a fast or a slow mode. So the numbers in the table are from within one page: every eighth step the same frame is drawn with his things and without, in turn, the quickest of four each. By night the near layer's pieces want a pass of their own with the night's tint and the lights, and on its side two routes are over the limit by about 0.1 ms. Drawing
+them on a small sheet of their own was tried and saved 0.1 ms; it was taken out again as not worth its forty lines (`4953b58`, `5f05ad6`).
+
+**Contrast: not wholly met.** (CIE76, along the three routes, a look every 24 steps at each coin, ledge's edge and enemy in view, against `&undressed`. The order: at least 25, and nowhere more than 5 lower than today.)
+
+| | Looks | Under 25 on main, and dressed | Newly under 25 | More than 5 lower |
+|---|---|---|---|---|
+| Upright, day | 1,717 | 420, 401 | 2 (25.2 → 22.5 and 25.1 → 24.9, coins) | 5 |
+| Upright, night | 1,717 | 534, 524 | 0 | 2 |
+| On its side, day | 3,203 | 758, 701 | 4 (ledge edges: 34.3 → 19.2, 33.8 → 20.5, 26.2 → 24.3 at Akershus, 26.2 → 20.8 at Rådhuset) | 14 |
+| On its side, night | 3,203 | 1,084, 1,034 | 3 (27.2 → 24.1, 25.8 → 24.2, 25.0 → 24.96, coins) | 18 |
+
+- In all, fewer looks are under 25 than on main, and each of these is a moment: a piece passing behind on the near layer, or the ring.
+- **No enemy comes near 25:** the lowest look at one is 49.3 (a brazier at Akershus by night, 50.4 on main), by day 67.1, the same as on main.
+- The weakest are ledge edges at Akershus on its side by night, which are already weak on main: 12.7 → 3.5, 12.7 → 2.8, 13.7 → 5.4 in one look each (columns 134, 140, 240).
+- Upright the largest falls are a pigeon at Rådhuset, 98 → 88 (the ship behind it), and a coin at Akershus by night, 73 → 42 (his shades behind it).
 
 ## 5. Found, and mended here
 

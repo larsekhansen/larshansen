@@ -3510,6 +3510,7 @@ Before: `tools/review/o129/before.md`; after, with every number: `after.md`; sco
 - **Where**: every flag of Langkaia, Akershus and Rådhuset; the pieces that already stood in all sixteen levels follow the same rule. **Not done**: Slottet's balcony (#454).
 - **`&undressed`** gives the scenery as it was before. Use it to compare with pictures from before this order.
 - **The heart sign at Langkaia** stands three columns further on when the city is dressed (`dressed` in `PLACES`): the bollard has its old place.
+- **Not wholly met**: contrast (39 looks of 9,840 more than 5 lower than on main, 9 newly under 25, no enemy among them; weakest at Akershus on its side), and the frame's cost by night on its side (1.06 and 1.13 ms, limit 1.0).
 - **A fault that was live, mended here** (`alive/death.ts`, a commit of its own): where the far layers are kept from frame to frame (rung 2 and under, a slow phone), the street went
   see-through, its ledges too, for about half a second after a stomp.
 
