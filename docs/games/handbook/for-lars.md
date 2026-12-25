@@ -778,6 +778,21 @@ https://larshansen.dev/viking/?debug&told&level=radhuset&x=2050
    or do you run past before you have seen it?
 3. Which place should he dress up next?
 
+## He waves from the balcony (131)
+
+It is 17 May at Slottet, and the wrong man is on the
+palace balcony. Walk right, and look up:
+https://larshansen.dev/viking/?debug&told&level=slottet&x=3428&y=240
+He has dressed up Karl Johan and Holmenkollen too, a
+thing at every flag. The first flag at Slottet, and
+the top of the ski jump:
+https://larshansen.dev/viking/?debug&told&level=slottet&x=560
+https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=3316&y=240
+1. Do you laugh at the balcony, or is he gone before
+   you have seen what happened?
+2. The jump has a knitted hat on. Is it still
+   Holmenkollen to you, or a cartoon of it?
+
 ## One step closer (130)
 
 On a phone held upright the game is drawn a fifth

@@ -7,6 +7,7 @@ import type { Stage } from "@larshansen/pixelkit/stage";
 import type { Move } from "../game/bot";
 import { BUILT, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
+import { streetY } from "../levels/slottet";
 import type { LevelDef, View } from "../levels/types";
 import { levelMap, newPlay } from "../game/play";
 import { deltaE, type Rgb } from "../render/fields";
@@ -18,11 +19,11 @@ import { billOf, signOf, standOf } from "./plain";
 import { ring } from "./ring";
 import { WARDROBE } from "./wardrobe";
 
-// Order 129 (ADR 0107): he has dressed the city up, and each flag takes it off the stretch behind it. What holds: every flag of the three
-// levels has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
+// Order 129 (ADR 0107): he has dressed the city up, and each flag takes it off the stretch behind it. What holds: every flag of the
+// dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const THREE = ["langkaia", "akershus", "radhuset"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -32,6 +33,8 @@ const CLOSER = { closer: { w: 181, h: 401, at: 16 } } as const;
  * hop from the bells. On the route the closer view has him 52 px in there.
  */
 const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
+/** Pieces as wide as a building: their near side is where they begin, not beside their middle. */
+const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat"]);
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const st of BUILT) defs.set(st.id, await loadLevel(st.id));
@@ -59,14 +62,27 @@ function look(over: Partial<typeof view> = {}) {
   Object.assign(view, { w: 217, h: 481, camX: 0, camY: 0, camXf: over.camX ?? 0, camYf: over.camY ?? 0, k: 1, dpr: 1, reduced: false }, over);
 }
 /** What one of his pieces draws at an age. */
-function drawn(w: Worn, age: number, t: number): Call[] {
+function drawn(w: Worn, age: number, t: number, x = 1000, y = 1000): Call[] {
   look({ w: 4000, h: 4000 });
   const c = canvas();
   target(c.g);
-  w.draw(1000, 1000, age, t);
+  w.draw(x, y, age, t, { x: 0, y: 0 });
   return c.calls;
 }
 const flagsOf = (def: LevelDef) => newPlay(def).flags;
+/** What the flags take off. (What stands past the last is the rune's: Loki on his balcony, `show/balcony.test.ts`.) */
+const pieces = (def: LevelDef) => wornIn(def).filter((w) => w.flag < flagsOf(def).length);
+/** How far a piece reaches as it stands there, his: how far left of its own place, and its foot's row. */
+function reach(w: Worn): { left: number; foot: number } {
+  let [left, foot] = [0, -1e9];
+  const y = typeof w.y === "number" ? w.y : 1000;
+  for (const c of drawn(w, -1, 100, w.x, y)) {
+    const [cx, cy, , h] = c.split(" ")[2].split(",").map(Number);
+    left = Math.min(left, cx - w.x);
+    foot = Math.max(foot, cy + h);
+  }
+  return { left, foot };
+}
 /** The page's view of a level, as far as this asks, with these flags raised at these steps. */
 const seen = (def: LevelDef, t: number, raised: (number | null)[]): View => ({ t, him: { x: 0, y: 0 }, sky: { phase: "day" }, flags: flagsOf(def).map((f, i) => ({ ...f, raisedAt: raised[i] ?? null })) }) as unknown as View;
 
@@ -74,10 +90,10 @@ const seen = (def: LevelDef, t: number, raised: (number | null)[]): View => ({ t
 const ringOn = (g: CanvasRenderingContext2D) => (drawRing(1, g), drawRing(2, g), drawGlitter());
 
 describe("he has dressed the city up (order 129)", () => {
-  test("every flag of the three levels takes something off, and no two neighbours the same", () => {
-    for (const id of THREE) {
+  test("every flag of the dressed levels takes something off, and no two neighbours the same", () => {
+    for (const id of LEVELS) {
       const def = defs.get(id)!;
-      const list = wornIn(def);
+      const list = pieces(def);
       const by = flagsOf(def).map((_f, i) => list.filter((w) => w.flag === i).map((w) => w.name));
       expect(by.every((n) => n.length > 0), `${id}: ${JSON.stringify(by)}`).toBe(true);
       for (let i = 1; i < by.length; i++) for (const n of by[i]) expect(by[i - 1], `${id}: flags ${i} and ${i + 1}`).not.toContain(n);
@@ -87,18 +103,18 @@ describe("he has dressed the city up (order 129)", () => {
   test("each is in view as he touches its flag, upright and on its side, and has been for a second and more at a walk", () => {
     const said: string[] = [];
     const bad: string[] = [];
-    for (const id of THREE) {
+    for (const id of LEVELS) {
       const def = defs.get(id)!;
       const flags = flagsOf(def);
-      for (const w of wornIn(def))
+      for (const w of pieces(def))
         for (const [name, s] of Object.entries({ ...SCREENS, ...(def.closer ? CLOSER : {}) })) {
           const cam = flags[w.flag].x - (HOPPED[`${id} ${w.flag + 1} ${name}`] ?? s.at);
           const mid = cam + s.w / 2;
           // The middle of what is to be seen, on the screen: a near thing's place lags the view's middle.
           const across = w.name === "towers" ? 30 : (w.dx ?? 0);
           const x = (w.at === 1 ? w.x - cam : s.w / 2 + (w.x - mid) * w.at) + across;
-          // Steps since its near side came into the view, at two pixels a step.
-          const steps = (s.w - (x - 16)) / (2 * w.at);
+          // Steps since its near side came into the view, at two pixels a step: what hangs out to its left counts (the ends of a headband).
+          const steps = (s.w - (x + Math.min(-16, DRAWN_WIDE.has(w.name) ? reach(w).left : 0))) / (2 * w.at);
           said.push(`${id} ${w.flag + 1} ${w.name} ${name}: at ${Math.round(x)} of ${s.w}, in view ${(steps / 60).toFixed(1)} s`);
           if (x < 12 || x > s.w - 24 || steps < 60) bad.push(said[said.length - 1]);
         }
@@ -109,7 +125,7 @@ describe("he has dressed the city up (order 129)", () => {
 
   test("on the lane, none is within three tiles of a jump, a pit, a door or a sign he must read", async () => {
     const bad: string[] = [];
-    for (const id of THREE) {
+    for (const id of LEVELS) {
       const def = defs.get(id)!;
       const near = await jumpsOf(def, (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
       const flags = flagsOf(def).map((f) => f.x);
@@ -121,7 +137,9 @@ describe("he has dressed the city up (order 129)", () => {
         for (let r = 0; r < map.rows && !map.isWater(c, r); r++) if (map.isSolid(c, r) || map.isOneWay(c, r)) return true;
         return false;
       };
-      const xs = [...wornIn(def).filter((w) => w.at === 1).map((w) => ({ n: w.name, x: w.x })), ...PLACES[id].filter((p) => p.dressed).map((p) => ({ n: `${p.kind}, moved`, x: p.dressed! * TILE + TILE / 2 }))];
+      // What hangs two tiles and more over the street all along (on a roof, on a theatre's columns) is not on the lane: he passes under it.
+      const high = (w: Worn) => id === "slottet" && reach(w).foot <= streetY(w.x) - 2 * TILE;
+      const xs = [...pieces(def).filter((w) => w.at === 1 && !high(w)).map((w) => ({ n: w.name, x: w.x })), ...PLACES[id].filter((p) => p.dressed).map((p) => ({ n: `${p.kind}, moved`, x: p.dressed!.c * TILE + TILE / 2 }))];
       // The flag itself is no jump: what it takes off stands by it.
       for (const p of xs) for (const n of near) if (Math.abs(n - p.x) < 3 * TILE && !decked(n) && !flags.some((f) => Math.abs(f + 4 - n) <= TILE)) bad.push(`${id}: the ${p.n} at ${p.x} is ${Math.round(Math.abs(n - p.x))} px from ${Math.round(n)}`);
     }
@@ -159,9 +177,9 @@ describe("he has dressed the city up (order 129)", () => {
 
   test("once it is off it is plain and stays so: at its end each draws what it draws a run later, and a kept run's first frame", () => {
     const bad: string[] = [];
-    for (const id of THREE) {
+    for (const id of LEVELS) {
       const def = defs.get(id)!;
-      for (const w of wornIn(def)) {
+      for (const w of pieces(def)) {
         const plain = drawn(w, PLAIN, 5000);
         for (const age of [w.ends, w.ends + 300, 999]) if (drawn(w, age, 5000).join("|") !== plain.join("|")) bad.push(`${id}: the ${w.name} at ${age}`);
         if (drawn(w, -1, 5000).join("|") === plain.join("|")) bad.push(`${id}: the ${w.name} is the same with his things and without`);
@@ -169,7 +187,7 @@ describe("he has dressed the city up (order 129)", () => {
       // A kept run comes back with its flags raised long ago (`takeUp`, -999): far enough back for every piece, wherever its ring had to run.
       look();
       flagsAt(def, seen(def, 0, flagsOf(def).map(() => -999)));
-      for (const w of wornIn(def)) expect(since(w.flag, w.x, 200), `${id}: the ${w.name}`).toBeGreaterThan(w.ends);
+      for (const w of pieces(def)) expect(since(w.flag, w.x, 200), `${id}: the ${w.name}`).toBeGreaterThan(w.ends);
       const c = canvas();
       target(c.g);
       ringOn(c.g);
@@ -208,10 +226,10 @@ describe("he has dressed the city up (order 129)", () => {
   });
 
   test("with reduced motion there is no ring, nothing moves while it is his or plain, and it fades from the one to the other in half a second", () => {
-    for (const id of THREE) {
+    for (const id of LEVELS) {
       const def = defs.get(id)!;
       const flags = flagsOf(def);
-      for (const w of wornIn(def)) {
+      for (const w of pieces(def)) {
         const at = (t: number) => {
           const raised: (number | null)[] = [];
           raised[w.flag] = 1000;
@@ -242,7 +260,7 @@ describe("he has dressed the city up (order 129)", () => {
     const was = ring.calm;
     ring.calm = () => true;
     try {
-      for (const w of wornIn(def)) expect(since(w.flag, w.x, 200)).toBe(PLAIN);
+      for (const w of pieces(def)) expect(since(w.flag, w.x, 200)).toBe(PLAIN);
     } finally {
       ring.calm = was;
       forget();
@@ -259,7 +277,7 @@ describe("he has dressed the city up (order 129)", () => {
     const note = (who: string, calls: Call[]) => {
       for (const c of calls) if (/^#[0-9a-f]{6} /i.test(c) && !used.has(c.slice(0, 7))) used.set(c.slice(0, 7), who);
     };
-    for (const id of THREE) for (const w of wornIn(defs.get(id)!)) for (const age of [-1, 4, 12, 20, 30, 40, 55, 70, 90, 120, PLAIN]) note(`${id}'s ${w.name}`, drawn(w, age, 100));
+    for (const id of LEVELS) for (const w of pieces(defs.get(id)!)) for (const age of [-1, 4, 12, 20, 30, 40, 55, 70, 90, 120, PLAIN]) note(`${id}'s ${w.name}`, drawn(w, age, 100));
     for (const f of [...Object.keys(PLACES).flatMap((id) => [billOf(id), standOf(id), signOf(id)])]) for (const c of f.ink) if (c) used.set(c, f.name);
     const bad: string[] = [];
     for (const [c, who] of used) if (c !== LAMP_GLASS) for (const [role, cs] of Object.entries(kept)) for (const r of cs) if (/^#/.test(r) && deltaE(rgb(c), rgb(r)) < 10) bad.push(`${who}: ${c} is ${deltaE(rgb(c), rgb(r)).toFixed(1)} from ${role} (${r})`);
@@ -268,8 +286,8 @@ describe("he has dressed the city up (order 129)", () => {
 
   test("after dark nothing of his glows but a lamp or a tube, and the towers', the houses' and the lamps' own light is back", () => {
     const by = new Map<string, string[]>();
-    for (const id of THREE)
-      for (const w of wornIn(defs.get(id)!))
+    for (const id of LEVELS)
+      for (const w of pieces(defs.get(id)!))
         for (const [when, age] of [["his", -1], ["plain", PLAIN]] as const) {
           lights.length = 0;
           drawn(w, age, 100);
@@ -302,7 +320,7 @@ describe("what stood there before (order 129): every piece in all sixteen levels
     for (const st of BUILT) {
       const def = defs.get(st.id)!;
       for (const p of PLACES[st.id]) {
-        const x = (p.dressed ?? p.c) * TILE;
+        const x = (p.dressed ?? p).c * TILE;
         const pic = (t: number, raised: (number | null)[]) => {
           look({ camX: x - 100, camY: p.r * TILE - 300 });
           flagsAt(def, seen(def, t, raised));
@@ -328,6 +346,6 @@ describe("what stood there before (order 129): every piece in all sixteen levels
   test("a kit for any level: every piece of it says how long it takes, and makes its pictures ahead", () => {
     for (const k of ["BOA", "BOOTS", "BOLLARD", "TIGHTS", "DYNA"] as const) expect((WARDROBE as unknown as Record<string, number>)[`${k}_ENDS`], k).toBeGreaterThan(60);
     expect(LEAD).toBeGreaterThan(PLAYER.w);
-    for (const id of THREE) for (const w of wornIn(defs.get(id)!)) if (w.name !== "boa") expect(w.ahead?.length, `${id}'s ${w.name}`).toBeGreaterThan(0);
+    for (const id of LEVELS) for (const w of pieces(defs.get(id)!)) if (w.name !== "boa") expect(w.ahead?.length, `${id}'s ${w.name}`).toBeGreaterThan(0);
   });
 });

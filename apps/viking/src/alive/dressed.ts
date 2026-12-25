@@ -30,7 +30,9 @@ const GROUND_SHARE = 0.22;
 /** With reduced motion there is no ring and nothing falls: a piece fades to its plain self in this many steps. */
 export const FADE = 30;
 
-const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: number; dark: boolean } = { t: 0, him: 0, dark: false, flags: [], rune: null, def: null };
+const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: View["him"]; dark: boolean } = { t: 0, him: { x: 0, y: 0 }, dark: false, flags: [], rune: null, def: null };
+/** A piece has made a sound of its own, at an x (order 131: his wig, going in behind the curtain): `render/feel.ts` plays it at the next step. */
+export const heard: { x: number | null } = { x: null };
 
 /** One is coming off, and the far layers are drawn anew for it (`farWorn`). */
 let holding = false;
@@ -39,7 +41,7 @@ let holding = false;
 export function flagsAt(def: LevelDef, v: View) {
   now.def = def;
   now.t = v.t;
-  now.him = v.him.y;
+  now.him = v.him;
   now.dark = v.sky.phase !== "day";
   now.flags = v.flags;
   if (now.rune && now.rune.at > v.t) now.rune = null;
@@ -51,6 +53,7 @@ export function forget() {
   now.rune = null;
   now.flags = [];
   now.def = null;
+  heard.x = null;
 }
 /** The rune's own ring (order 27) takes off what no flag has. */
 export const runeUp = (at: number, x: number, y: number) => void (now.rune = { at, x, y });
@@ -103,7 +106,7 @@ export const glow = (x: number, y: number, w: number, h: number, kind: LightKind
 export interface Worn {
   /** What it is, in a word: no two neighbouring flags have the same. */
   name: string;
-  /** The flag that takes it off (the first is 0). */
+  /** The flag that takes it off (the first is 0); past the last, the rune does. */
   flag: number;
   /** The layer it stands on: 1, the street's backdrop; 0.4, the near layer. */
   at: 1 | 0.4;
@@ -113,14 +116,16 @@ export interface Worn {
   dx?: number;
   /** It brings what it stands on (a flagstaff, a ship): with reduced motion, where no layer lags, it stands where he sees it at the flag. */
   own?: boolean;
+  /** Drawn once the light has fallen on the walls (`late`), for what a wall's glare would bleach: Loki on his balcony. */
+  late?: boolean;
   /** How far it reaches to each side, coming off too. */
   half: number;
   /** The steps until it is itself again and still. */
   ends: number;
   /** Its pictures, made one a frame before they are wanted. */
   ahead?: readonly (() => Frame)[];
-  /** Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step. */
-  draw(x: number, y: number, age: number, t: number): void;
+  /** Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step; `me` the viking's middle, for one who sees him. */
+  draw(x: number, y: number, age: number, t: number, me: View["him"]): void;
 }
 
 const lists = new Map<LevelDef, readonly Worn[]>();
@@ -153,16 +158,16 @@ const ageOf = (w: Worn) => {
 };
 
 /** The pieces on one layer, those in view, onto the canvas that is the target. */
-export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
+export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false) {
   if (!DRESSED.on) return;
   const s = at === 1 || view.reduced ? 0 : Math.round((1 - at) * RISE.now);
   // The camera as the layer's own canvas has it (main.ts's `farPass`): a level's own climb is reckoned from it too.
   // On an upright screen that is `down` further (the layer is drawn for a view `FAR_VIEW_H` high round him), which is taken off again there.
   const camY = view.camY;
-  const down = at !== 1 && view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(now.him - view.camYf - FAR_VIEW_H / 2)) : 0;
+  const down = at !== 1 && view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(now.him.y - view.camYf - FAR_VIEW_H / 2)) : 0;
   view.camY += s;
   for (const w of wornIn(def)) {
-    if (w.at !== at) continue;
+    if (w.at !== at || !!w.late !== late) continue;
     const x = at !== 1 && view.reduced && w.own ? Math.round(ringPlace(w).x) : (w.dx ?? 0) + (at === 1 ? w.x : layerX(w.x, at) + view.camX);
     if (x + w.half < view.camX || x - w.half > view.camX + view.w) continue;
     let y = w.y;
@@ -172,9 +177,17 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
       view.camY -= down;
     }
     const foot = y;
-    worn(ageOf(w), (age) => w.draw(x, foot, age, t));
+    worn(ageOf(w), (age) => w.draw(x, foot, age, t, now.him));
   }
   view.camY = camY;
+}
+
+/** On the street's canvas, once the light has fallen on its walls: the pieces that keep their colours there (`late`), in the hour's tint. */
+export function lateWorn(stage: Stage, def: LevelDef, v: View) {
+  if (!DRESSED.on || !wornIn(def).some((w) => w.late && w.x + w.half >= view.camX && w.x - w.half <= view.camX + view.w)) return;
+  const was = ctx();
+  stage.pass(stage.depth(1), () => drawWorn(def, 1, v.t, true), v.sky.phase);
+  target(was);
 }
 
 /** On the near layer's canvas, once the layer is drawn: its pieces, in its haze and its hour. */

@@ -485,8 +485,8 @@ function towerOfHim(his: His) {
   const { once, stamp, splash, gull, PLAIN } = his;
   const hair = { up: 23, side: 24, down: 25, big: 1.5, locks: 21, teased: true };
   const on = (k: number) => once(`the tower's wig ${k}`, () => his.hairOn(84, 78, 42, 38, TOWER.w, { ...hair, turn: k * 0.22, lean: k ? 1.5 : 0 }));
-  const next = (k: number) => once(`the next block's wig ${k}`, () => his.hairOn(84, 78, 42, 38, NEXT.w, k ? { ...hair, up: 18, side: 30 } : { ...hair, side: 28 }));
-  const loose = (deg: number) => once(`the tower's wig, off, ${deg}`, () => his.looseWig(84, hair, deg));
+  const next = (k: number) => once(`the next block's wig ${k}`, () => his.soft(his.hairOn(84, 78, 42, 38, NEXT.w, k ? { ...hair, up: 18, side: 30 } : { ...hair, side: 28 })));
+  const loose = (deg: number) => once(`the tower's wig, off, ${deg}`, () => his.soft(his.looseWig(84, hair, deg)));
   const glasses = (deg: number) => once(`the tower's shades ${deg}`, () => his.turn(his.shades(30, 9), deg, 1, 1, 66, 66, 33, 33));
   const mouth = (k: "grin" | "oh" | "kiss") => once(`the tower's mouth ${k}`, () => his.lips(k));
   const SIP = 64;

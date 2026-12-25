@@ -967,8 +967,24 @@ Order 129 (ADR 0107). Loki's own things stand on Oslo's, and each flag takes the
    Where the level's far layers climb with the view, `y` is a function: `() => WATER - 3 - up()`. A piece that brings what it stands on says `own: true`.
 4. `draw` has three states: `age < 0`, his; from 0 to `ends`, coming off; after that, plain. At `ends` it must draw exactly what it draws at `PLAIN`.
 5. One joke, and something calm after it. Never two neighbouring flags the same.
-6. `alive/dressed.test.ts` holds the three levels of `THREE`: add yours to it. It asks whether each piece is in view at the touch and before, stays plain, fades with reduced motion, and
+6. `alive/dressed.test.ts` holds the levels of `LEVELS`: add yours to it. A piece as wide as a building goes in `DRAWN_WIDE` too, and is then measured from what it draws. It asks whether each piece is in view at the touch and before, stays plain, fades with reduced motion, and
    wears no colour that means something else.
+
+7. **Look at where the words come.** A flag beside a sign has two or three lines of words over it, some 35 to 95 px above the ground on an upright phone, and as wide as the screen on the
+   narrowest. A piece stands over them (Slottet's washing line, Holmenkollen's boa) or past them (the snowman). On its side a phone has no room so high: ask `view.h > view.w` and draw it lower.
+8. **He runs on.** At a run the piece is out of the picture 60 to 90 steps after the touch: the joke begins within 10 steps and is told by 50. What flies off flies the way he goes. Give a
+   tall piece a `y` low down, where the ring is first (the jump's scarf), and let the rest come loose upwards.
+
+9. **It must not flash** (ADR 0098). What shakes, swings, spins or streams past flashes with every stripe on it. `render/flash.test.ts` ("what comes off at a flag") measures each piece at three sizes and
+   prints them with `FLASH_TABLE=1`; the desktop's is the strict one. What helps: one sway and not a shiver; a turn no faster than three pictures in half a second; tones under a tenth in luminance from each other
+   on what moves (his pink, his magenta and his plum are; his light plum, his lime and white are not). `his.soft(picture)` draws a wig's or a leopard's tones that near: give it the pictures of what has let go,
+   and keep the loud ones for what stands still.
+
+**Slottet and Holmenkollen** (order 131): their own pieces are in `levels/slottetHis.ts` and `levels/holmenkollenHis.ts`, in their levels' chunks (`vite.config.ts`, `LEVEL`). `PLACES` has a `flag` for a
+standing piece that is in view from a flag further back than the rule would give it. The ordinary signs of the two are their own (`signFor` in `alive/plain.ts`).
+
+**Loki on the balcony** (ADR 0110) is `show/balcony.ts`: `step` says how far the show has come, `paceOf` how fast it must go to be over in time, `onBalcony().draw` what is seen. `late: true` on his
+entry draws him after the palace's wall has its sunlight (`lateWorn`), or he would be bleached with it. Held by `show/balcony.test.ts`.
 
 `?debug&undressed` shows the level without any of it.
 

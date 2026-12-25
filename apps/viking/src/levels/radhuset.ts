@@ -1304,9 +1304,9 @@ function tallShip(his: His) {
       fill(p, 43, 64, 2, 1, C.line), fill(p, 47, 64, 2, 1, C.line), fill(p, 69, 64, 2, 1, C.line);
       return p;
     }, null);
-  /** One mast's sails, full of wind: his or her own. `slack`: let go at the foot, they hang. */
-  const sails = (i: number, mine: boolean) =>
-    once(`${mine ? "his" : "her own"} sails ${i}`, () => {
+  /** One mast's sails, full of wind: his or her own. `going`: his, let go of, in softer tones, and they hang still a moment on their way: they flashed (ADR 0098). */
+  const sails = (i: number, mine: boolean, going = false) =>
+    once(`${mine ? "his" : "her own"} sails ${i}${going ? ", going" : ""}`, () => {
       const p = pix(44, 64);
       const m = SHIP.masts[i];
       for (const [k, [y0, half, deep]] of m.yards.entries())
@@ -1325,14 +1325,14 @@ function tallShip(his: His) {
         }
       // On his main sail, his star.
       if (mine && i === 1) his.rows(p, 17, 38, ["....L....", "....L....", "...LLL...", "LLLLLLLLL", ".LLLLLLL.", "..LLLLL..", "..LL.LL..", ".LL...LL."], I);
-      return p;
+      return going ? his.soft(p) : p;
     }, mine ? undefined : null);
   const pennant = (x: number, y: number, t: number, i: number, c: string, d: string) => {
     for (let k = 0; k < 12; k++) his.R(x - 2 - k, y + Math.round(Math.sin(k * 0.6 + (view.reduced ? 0 : t * 0.1) + i) * k * 0.1), 1, k < 7 ? 2 : 1, k % 5 < 3 ? c : d);
   };
   const HEAD = { x: 110, y: 61 };
   return {
-    ahead: [itself, ...[0, 1, 2].flatMap((i) => [() => sails(i, true), () => sails(i, false)]), ...his.BOLLARD_PICTURES],
+    ahead: [itself, ...[0, 1, 2].flatMap((i) => [() => sails(i, true), () => sails(i, true, true), () => sails(i, false)]), ...his.BOLLARD_PICTURES],
     draw(x: number, y: number, age: number, t: number) {
       const calm = age >= PLAIN;
       const X = x - 60;
@@ -1348,8 +1348,8 @@ function tallShip(his: His) {
           g();
         }
         const k = age - 10 - (2 - i) * 11;
-        const drop = age < 0 || k < 0 ? 0 : k < 11 ? k * k * 0.2 : k < 26 ? 24 - Math.sin(((k - 11) / 15) * Math.PI) * 5 : 24 + (k - 26) ** 2 * 0.12;
-        if (drop < 90) stamp(sails(i, true), X + m.x - 22, Math.round(Y + m.top + drop));
+        const drop = age < 0 || k < 0 ? 0 : k < 11 ? k * k * 0.2 : k < 26 ? 24 : 24 + (k - 26) ** 2 * 0.12;
+        if (drop < 90) stamp(sails(i, true, age >= 0 && k > 0), X + m.x - 22, Math.round(Y + m.top + drop));
         const his1 = age < 0 || k < 0;
         pennant(X + m.x, Y + m.top - 1, t, i, his1 ? I.L : "#f2efe6", his1 ? I.l : "#3f6fa8");
       });

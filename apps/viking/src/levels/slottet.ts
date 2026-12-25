@@ -25,6 +25,7 @@ import { PIGEON, answers, cheer, cheerAt, clearOf, drawAnswers, flock } from "..
 import { outlined } from "../render/sprite";
 import { across, cast, cover, fields, foot, lay, onlyWater, over, rgba, ripples, road, sheet, stepsOf, sun, sunken, thrown, tops, wash, waters, wave } from "../alive/falling";
 import { mapBuilder } from "./build";
+import { hisSlottet } from "./slottetHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { stamp } from "@larshansen/pixelkit/kept";
@@ -2176,6 +2177,15 @@ export const SLOTTET: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    // What Loki has hung on it for 17 May, and himself (order 131, ADR 0110): `slottetHis.ts`.
+    dressed: (his) =>
+      hisSlottet(his, {
+        dome: { cx: ST.cx, base: ST.base, x0: ST.x0, flag: () => (R(ST.cx, ST.base - 140, 1, 22, METAL.flagpole), flagFlying(ST.cx + 1, ST.base - 141, 0)) },
+        theatre: { x0: TH.x0, base: TH.base, columns: TH_COLS.map((x) => x - TH.x0) },
+        line: { high: { x0: HOUSES[7].x + 6, y0: 243, x1: HOUSES[7].x + 106, y1: 243 }, low: { x0: HOUSES[6].x + 108, y0: 279, x1: HOUSES[7].x + 80, y1: 274 }, ridge: 270, chimney: { x: HOUSES[7].x + 83, y: 262 } },
+        street: streetY,
+        balcony: { x: 227 * TILE, y: 12 * TILE, rail: () => balusters(227, 232, 12) }
+      }, [0, 1, 2, 3].map((i) => tone(PATINA, i)), [0, 1, 2, 3].map((i) => tone(GRANITE, i))),
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the park's trees and the town houses past them.
     midground: { kinds: ["tree", "house", "tree", "block", "birch"], seed: 53 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the park's railings, benches and long grass.

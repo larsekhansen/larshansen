@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { drawLights, lights, target, view } from "@larshansen/pixelkit/paint";
 import { drawTimed } from "@larshansen/pixelkit/timed";
+import { wornIn } from "../alive/dressed";
 import { LOKI_STEPS, type Loki } from "../game/loki";
 import { newPlay, type Play } from "../game/play";
 import { PLOUGH_STEPS } from "../game/plough";
@@ -224,5 +225,117 @@ describe("nothing flashes more than three times a second over more than a quarte
     const at = mid((def.boss as Boss<Loki>).create());
     await bossRow("Loki revving", "encore", { phase: "rev", x: at, attack: "charge", round: 1 }, 0, box);
     await bossRow("Loki posing, to the end of it", "encore", { phase: "pose", x: at, round: 1 }, LOKI_STEPS.pose - 2 * SECOND, box);
+  }, 120_000);
+});
+
+/**
+ * His things coming off the city (orders 129 and 131), each alone where it stands over a pale sky, from half a second before its flag to its end, the
+ * camera still. The same count as above, kept as the steps are drawn: a piece is up to 360 art pixels wide and takes three seconds and more.
+ */
+describe("what comes off at a flag flashes no more than that either (order 131)", () => {
+  const B = 360;
+  const seen = new Map<string, number>();
+  const lumOf = (c: string) => seen.get(c) ?? (seen.set(c, lum(parse(c) ?? [0, 0, 0])), seen.get(c)!);
+  type Rect = [number, number, number, number];
+  function areas(w: ReturnType<typeof wornIn>[number]): { area: number[]; drew: number } {
+    const top = typeof w.y === "function" ? w.y() : w.y;
+    const [ox, oy] = [w.x - B / 2, top - B + 60];
+    let clip: Rect = [0, 0, B, B];
+    const kept: Rect[] = [];
+    const buf = new Float32Array(B * B).fill(0.55);
+    // The box drawn in, in this step and in the last: nothing else can have changed.
+    const none: Rect = [B, B, 0, 0];
+    let box = none;
+    let was = none;
+    let drew = 0;
+    const cut = (x: number, y: number, ww: number, h: number): Rect => [Math.max(clip[0], Math.round(x) - ox), Math.max(clip[1], Math.round(y) - oy), Math.min(clip[2], Math.round(x + ww) - ox), Math.min(clip[3], Math.round(y + h) - oy)];
+    const rec = {
+      fillStyle: "" as unknown,
+      save: () => void kept.push(clip),
+      restore: () => void (clip = kept.pop() ?? clip),
+      rect: (x: number, y: number, ww: number, h: number) => void (clip = cut(x, y, ww, h)),
+      fillRect(x: number, y: number, ww: number, h: number) {
+        const v = lumOf(String(rec.fillStyle));
+        const [x0, y0, x1, y1] = cut(x, y, ww, h);
+        if (x1 <= x0 || y1 <= y0) return;
+        box = [Math.min(box[0], x0), Math.min(box[1], y0), Math.max(box[2], x1), Math.max(box[3], y1)];
+        for (let j = y0; j < y1; j++) buf.fill(v, j * B + x0, j * B + x1);
+      }
+    };
+    target(new Proxy(rec, { get: (o, k) => (k in o ? o[k as keyof typeof o] : () => undefined), set: (o, k, v) => ((o as Record<string | symbol, unknown>)[k] = v, true) }) as unknown as CanvasRenderingContext2D);
+    const last = new Float32Array(B * B).fill(0.55);
+    const dir = new Int8Array(B * B);
+    const hits = new Map<number, number[]>();
+    for (let age = -30; age < Math.min(200, w.ends); age++) {
+      for (let j = was[1]; j < was[3]; j++) buf.fill(0.55, j * B + was[0], j * B + was[2]);
+      box = none;
+      w.draw(w.x, top, age < 0 ? -1 : age, 400 + age, { x: 0, y: 0 });
+      const [ax, ay, bx, by] = [Math.min(box[0], was[0]), Math.min(box[1], was[1]), Math.max(box[2], was[2]), Math.max(box[3], was[3])];
+      was = box;
+      if (box !== none) drew++;
+      for (let j = ay; j < by; j++) {
+        for (let k = age > -30 ? j * B + ax : B * B; k < j * B + bx; k++) {
+          const d = buf[k] - last[k];
+          if ((d < 0.1 && d > -0.1) || Math.min(buf[k], last[k]) >= 0.8 || Math.sign(d) === dir[k]) continue;
+          dir[k] = Math.sign(d);
+          const at = hits.get(k);
+          if (at) at.push(age);
+          else hits.set(k, [age]);
+        }
+        last.set(buf.subarray(j * B + ax, j * B + bx), j * B + ax);
+      }
+    }
+    const busy = [...hits].filter(([, at]) => at.length > 7);
+    // Every place the window can stand, to the art pixel, round what flashes.
+    const windows = SIZES.map((z) => z.field.map((v) => Math.round(v / z.css)));
+    const area = SIZES.map(() => 0);
+    const xs = busy.map(([k]) => k % B);
+    const ys = busy.map(([k]) => Math.floor(k / B));
+    const [x0, y0] = [xs.reduce((a, b) => Math.min(a, b), B), ys.reduce((a, b) => Math.min(a, b), B)];
+    const [W, H] = [xs.reduce((a, b) => Math.max(a, b), 0) - x0 + 1, ys.reduce((a, b) => Math.max(a, b), 0) - y0 + 1];
+    for (let from = -30; busy.length && from < w.ends; from += 3) {
+      const sum = new Int32Array((W + 1) * (H + 1));
+      let all = 0;
+      busy.forEach(([, at], i) => inSecond(at, from) > 3 && (sum[(ys[i] - y0 + 1) * (W + 1) + xs[i] - x0 + 1]++, all++));
+      if (all <= Math.min(...area)) continue;
+      for (let y = 1; y <= H; y++) for (let x = 1; x <= W; x++) sum[y * (W + 1) + x] += sum[(y - 1) * (W + 1) + x] + sum[y * (W + 1) + x - 1] - sum[(y - 1) * (W + 1) + x - 1];
+      windows.forEach(([ww, wh], i) => {
+        if (all <= area[i]) return;
+        for (let y = 0; y <= Math.max(0, H - wh); y++) {
+          const [a, b] = [y * (W + 1), Math.min(H, y + wh) * (W + 1)];
+          for (let x = 0; x <= Math.max(0, W - ww); x++) {
+            const r = Math.min(W, x + ww);
+            const n = sum[b + r] - sum[a + r] - sum[b + x] + sum[a + x];
+            if (n > area[i]) area[i] = n;
+          }
+        }
+      });
+    }
+    return { area, drew };
+  }
+  test("every piece of his, at three sizes", async () => {
+    Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, w: 8192, h: 4001, reduced: false });
+    const over: string[] = [];
+    const unseen: string[] = [];
+    for (const id of ORDER) {
+      const def = await loadLevel(id);
+      const worn = def.art.dressed ? wornIn(def) : [];
+      // (Loki on his balcony is a file of its own, asked for as the level's list is made: here before he is measured.)
+      if (id === "slottet") await import("../show/balcony").then(() => new Promise((done) => setTimeout(done, 0)));
+      for (const w of worn) {
+        const name = `${id}: ${w.name}`;
+        const got = areas(w);
+        if (got.drew < 30) unseen.push(name);
+        got.area.forEach((area, i) => {
+          const z = SIZES[i];
+          const quarter = Math.floor((Math.round(z.field[0] / z.css) * Math.round(z.field[1] / z.css)) / 4);
+          if (process.env.FLASH_TABLE) console.log("FLASH", name, z.name, area, quarter);
+          if (area > quarter) over.push(`${name}, ${z.name}: ${area} of ${quarter}`);
+        });
+      }
+    }
+    // Every one was drawn in the box, or nothing was measured.
+    expect(unseen).toEqual([]);
+    expect(over).toEqual([]);
   }, 120_000);
 });

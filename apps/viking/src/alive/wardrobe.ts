@@ -1,6 +1,6 @@
 import { R, ctx, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
-import { PLAIN, dresser, glow, type Worn } from "./dressed";
+import { PLAIN, dresser, glow, heard, type Worn } from "./dressed";
 import { frame, stamp, type Frame } from "./frames";
 import { lamp } from "./props";
 import { fill, flipped, framed, pix, put, rows, turn, wig, type Pix } from "./wig";
@@ -26,7 +26,7 @@ export const once = (name: string, make: () => Pix, rim?: string | null): Frame 
   return f;
 };
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const smooth = (v: number) => ((v = clamp(v)), v * v * (3 - 2 * v));
+export const smooth = (v: number) => ((v = clamp(v)), v * v * (3 - 2 * v));
 const rnd = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return v - Math.floor(v);
@@ -163,6 +163,13 @@ export function looseWig(size: number, hair: Parameters<typeof wig>[3], deg: num
   for (let y = -s; y <= s * 1.5; y++) for (let x = -s * 1.2; x <= s * 1.2; x++) if ((x * x) / (1.5 * s * s) + (y * y) / (2 * s * s) < 1) put(p, c + x, c + y + s * 0.6, y < -s * 0.2 ? E.lime : E.plumDark);
   return deg || sx !== 1 || sy !== 1 ? turn(p, deg, c, c, size, size, c, c, sx, sy) : p;
 }
+
+/**
+ * What he wears once it is on the move: its darks and its lights drawn in, less than a tenth in luminance from his pink and from each other. Every lock
+ * and every spot flashed as it went by (ADR 0098, order 131).
+ */
+const DRAWN_IN: Record<string, string> = { [E.line]: "#d726a4", [E.plumDark]: "#d726a4", [E.plum]: "#d726a4", [E.plumLight]: "#fb45a5" };
+export const soft = (p: Pix): Pix => ({ ...p, c: p.c.map((c) => (c && DRAWN_IN[c]) ?? c) });
 
 // --- The boa round a lamp post --------------------------------------------------------------------------------------------------------------
 
@@ -398,9 +405,10 @@ function tights(lie: number, a: Leg, b: Leg): Pix {
     return { near: !!i, s: [[x0, y0, x1, y1, 0], [x1, y1, x1 - Math.sin(k) * 11, y1 + Math.cos(k) * 11, 11]] as const };
   });
   for (const { near, s } of legs)
-    for (let y = 0; y < 64; y++)
-      for (let x = 0; x < 64; x++)
-        for (const [x0, y0, x1, y1, from] of s) {
+    for (const [x0, y0, x1, y1, from] of s)
+      // (Only where this half of the leg can reach: 7 is its width and what the boot's end adds.)
+      for (let y = Math.max(0, Math.floor(Math.min(y0, y1) - 7)); y < Math.min(64, Math.max(y0, y1) + 7); y++)
+        for (let x = Math.max(0, Math.floor(Math.min(x0, x1) - 7)); x < Math.min(64, Math.max(x0, x1) + 7); x++) {
           const q = clamp(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / 121, 0, from ? 1.18 : 1);
           const d = Math.hypot(x - x0 - (x1 - x0) * q, y - y0 - (y1 - y0) * q);
           const u = Math.round(from + q * 11);
@@ -535,13 +543,16 @@ export function under(y: number): () => void {
   return () => g.restore();
 }
 
+/** Loki himself on the palace's balcony (order 131, ADR 0110): a file of its own, asked for as Slottet begins. */
+const upstairs = (): Promise<ReturnType<typeof import("../show/balcony").onBalcony>> => import("../show/balcony").then((m) => m.onBalcony());
+
 // --- What a level is handed ----------------------------------------------------------------------------------------------------------------
 
 export const WARDROBE = {
   PLAIN, INK, once, smooth, clamp, under, splash, star, gull, LANDS, shades, hairOn, lips, looseWig, glow, stamp, R,
-  boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
+  soft, boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
   flagstaff, TIGHTS_ENDS, TIGHTS_PICTURES, lighthouse, DYNA_ENDS, DYNA_PICTURES, leopard,
-  pix, put, fill, rows, turn, flipped, framed, frame, wig
+  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, heard
 };
 export type Wardrobe = typeof WARDROBE;
 dresser((def): readonly Worn[] => def.art.dressed?.(WARDROBE) ?? []);

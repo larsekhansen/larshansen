@@ -143,13 +143,14 @@ export const SIZE: Record<Piece, { w: number; h: number }> = { flamingo: { w: 8,
  * Where they stand, by level: a column and the row of the ground they stand on (their foot on its top), chosen with
  * `tools/glance/invasion.ts`. A mirror ball's row is where it hangs, its cable going up `cable` tiles to the jib.
  */
-export const PLACES: Record<string, { c: number; r: number; kind: Piece; cable?: number; dressed?: number }[]> = {
-  // `dressed`: the column it stands at once the city is dressed up (order 129): here the bollard in his hair has the heart's old place.
-  langkaia: [{ c: 18, r: 16, kind: "poster" }, { c: 181, r: 16, kind: "sign", dressed: 184 }],
+export const PLACES: Record<string, { c: number; r: number; kind: Piece; cable?: number; dressed?: { c: number; r: number; flag?: number } }[]> = {
+  // `dressed`: where it stands once the city is dressed up (order 129): here the bollard in his hair has the heart's old place.
+  langkaia: [{ c: 18, r: 16, kind: "poster" }, { c: 181, r: 16, kind: "sign", dressed: { c: 184, r: 16 } }],
   akershus: [{ c: 50, r: 35, kind: "poster" }, { c: 132, r: 35, kind: "sign" }],
   radhuset: [{ c: 46, r: 48, kind: "poster" }, { c: 100, r: 48, kind: "sign" }],
-  slottet: [{ c: 66, r: 25, kind: "sign" }, { c: 113, r: 23, kind: "poster" }, { c: 195, r: 20, kind: "flamingo" }],
-  holmenkollen: [{ c: 63, r: 10, kind: "sign" }, { c: 155, r: 16, kind: "poster" }, { c: 218, r: 25, kind: "flamingo" }],
+  // Between two flags nobody sees them turn back (order 131). `flag`: the one whose ring finds the piece in view, though it stands further on.
+  slottet: [{ c: 66, r: 25, kind: "sign", dressed: { c: 207, r: 19, flag: 4 } }, { c: 113, r: 23, kind: "poster", dressed: { c: 113, r: 23, flag: 2 } }, { c: 195, r: 20, kind: "flamingo" }],
+  holmenkollen: [{ c: 63, r: 10, kind: "sign", dressed: { c: 63, r: 10, flag: 0 } }, { c: 155, r: 16, kind: "poster" }, { c: 218, r: 25, kind: "flamingo" }],
   akerselva: [{ c: 83, r: 12, kind: "flamingo" }, { c: 124, r: 12, kind: "poster" }, { c: 166, r: 26, kind: "sign" }],
   nordmarka: [{ c: 67, r: 18, kind: "sign" }, { c: 118, r: 18, kind: "flamingo" }, { c: 182, r: 18, kind: "poster" }],
   stortinget: [{ c: 58, r: 18, kind: "poster" }, { c: 149, r: 18, kind: "sign" }, { c: 230, r: 16, kind: "poster" }],
@@ -281,11 +282,12 @@ export function invasion(level: string, t: number) {
   if (!list) return;
   for (const p of list) {
     const s = SIZE[p.kind];
-    const x = (DRESSED.on ? (p.dressed ?? p.c) : p.c) * TILE + TILE / 2 - Math.floor(s.w / 2);
-    const foot = p.r * TILE;
+    const at = (DRESSED.on && p.dressed) || p;
+    const x = at.c * TILE + TILE / 2 - Math.floor(s.w / 2);
+    const foot = at.r * TILE;
     if (x + s.w < view.camX - 8 || x > view.camX + view.w + 8) continue;
     // Behind a raised flag it is the place's own again (order 129), each going its own way.
-    const free = since(flagOf(x), x + s.w / 2, foot - s.h / 2);
+    const free = since((at === p.dressed ? p.dressed.flag : undefined) ?? flagOf(x), x + s.w / 2, foot - s.h / 2);
     if (free >= 0) {
       worn(free, (age) => {
         if (age < 0) his(p, x, foot, t);
