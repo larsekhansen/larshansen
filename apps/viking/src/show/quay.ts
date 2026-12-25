@@ -30,6 +30,16 @@ const once = (name: string, make: () => Frame) => made.get(name) ?? (made.set(na
 /** A pose, facing the viking's side of him. */
 const pose = (name: keyof typeof POSES, facing: number) => once(`${name} ${facing}`, () => (facing > 0 ? draw(POSES[name], `Loki afar, ${name}`) : turnedRound(draw(POSES[name], `Loki afar, ${name}, turned`), SIZE.w)));
 
+/** All his pictures, in the order they are needed: one is made a frame from when this file is here, so that none is made as he strikes it. */
+const AHEAD: (() => unknown)[] = [
+  ...(["back1", "back2", "spin1"] as const).map((n) => () => pose(n, 1)),
+  ...(["spin1", "spin2"] as const).map((n) => () => pose(n, -1)),
+  ...(["pose1", "pose2"] as const).map((n) => () => pose(n, 1)),
+  ...(["sees", "joy", "kiss1", "kiss2"] as const).flatMap((n) => [() => pose(n, -1), () => pose(n, 1)]),
+  ...[0, 1, 2].map((n) => () => wig(n))
+];
+let next = 0;
+
 /** Which picture of him at this age, how far he is off the tower's top, and which way he faces. */
 export function him(a: number, side: number): { f: Frame; dy: number } | null {
   if (a < 3 || a >= AT.puff + 4) return null;
@@ -113,11 +123,11 @@ function loki(a: number, side: number) {
   if (a >= AT.puff) puff(a - AT.puff, top.x, top.y - 20);
 }
 
+const wig = (n: number) => once(`wig ${n}`, () => leftBehind({ up: 14, side: 14 - n, down: 11 + n, lean: (n - 1) * 2 }, "Loki's hair, left behind"));
 /** What is left of him: his hair, hanging where his head was; and the hand that comes up behind the tower for it. */
 function hair(a: number, X: number, Y: number, top: { x: number; y: number; low: number }) {
   if (a < AT.puff + 4 || a >= AT.snatch + 14) return;
   const k = a - AT.puff;
-  const wig = (n: number) => once(`wig ${n}`, () => leftBehind({ up: 14, side: 14 - n, down: 11 + n, lean: (n - 1) * 2 }, "Loki's hair, left behind"));
   const pull = a - AT.snatch - 4;
   const dy = pull > 0 ? pull * pull * 0.7 : Math.min(3, Math.max(0, k - 14) * 0.25);
   behindTower(top.x, top.y, top.low);
@@ -356,6 +366,10 @@ function still(a: number) {
 }
 
 export const show: Show = {
+  ahead() {
+    if (view.reduced) pose("pose2", -1);
+    else AHEAD[next++]?.();
+  },
   far(stage: Stage, a, side) {
     const was = ctx();
     target(stage.depth(NEAR));

@@ -17,7 +17,7 @@ import { PUFF, RING, TOWERS, meter, passed } from "./quay";
 // today's for everyone else (a second visit, a debug address that did not ask, a test, a tool).
 
 const def = await loadLevel("langkaia");
-const none: Show = { far: () => undefined, over: () => undefined };
+const none: Show = { ahead: () => undefined, far: () => undefined, over: () => undefined };
 const world = globalThis as { location?: unknown; localStorage?: unknown };
 const real = { location: world.location, localStorage: world.localStorage };
 const put = (k: "location" | "localStorage", v: unknown) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });

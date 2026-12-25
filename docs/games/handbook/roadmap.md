@@ -17,8 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Order 128, the glamour starts at the quay (`orders/128-the-glamour-starts-at-the-quay.md`, branch `glamour`): first the view on a phone stands where it will stand (#451: still
-pictures, and probably every start, are 45 to 70 px off), then Loki comes in at Langkaia while he can already run, and turns the quay to neon. No new words.
+Order 128, the glamour starts at the quay (`orders/128-the-glamour-starts-at-the-quay.md`, branch `glamour`, ADR 0106): built, waiting for the lead's review. The view on a phone
+stands where it will stand from the first frame (#451), and Loki is seen at Langkaia, once, turning the quay to neon. Left out: the two far glimpses (Slottet's balcony,
+a crane at Bjørvika).
 
 ## Next
 

@@ -66,6 +66,8 @@ function wig(g: Grid, cx: number, cy: number, h: Hair) {
       const dy = y - cy;
       const dx = x - cx - ((h.lean ?? 0) * Math.min(1, Math.abs(dy) / 12) * (dy < 0 ? 1 : -0.6));
       const r = Math.hypot(dx, dy);
+      // Further out than any lock reaches.
+      if (r > 26) continue;
       const a = Math.atan2(dy, dx); // up is negative
       const k = (a / (Math.PI * 2) + 1) * LOCKS + turn;
       const lock = Math.floor(k);

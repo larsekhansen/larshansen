@@ -32,6 +32,8 @@ export const ringAt = (age: number) => (age < 0 ? 0 : 16 + 2.6 * age + 0.07 * ag
 
 /** What `show/quay.ts` gives. */
 export interface Show {
+  /** After a picture of the level: the next of his is made. */
+  ahead(): void;
   /** On the near layer's canvas, behind the street: Loki on the tower, the towers' lights. */
   far(stage: Stage, age: number, side: number): void;
   /** Over the street, after the night's tint: the ring, what it lights as it passes, the pigeons, the kiss, the glitter. */
@@ -119,9 +121,11 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
     },
     /** The place's name waits until he has gone (a cold open, then the title), on the ground that a bubble's words are up (`plated`, main.ts). */
     holds: () => ring.on && !view.reduced && (since < 0 || age() < AT.snatch + 20),
-    /** After a picture of it: the show's file asked for. */
+    /** After a picture of it: the show's file asked for; and once it is here, his pictures made one at a time. */
     drawn() {
-      if (ring.on && !show) void ready();
+      if (!ring.on) return;
+      if (show) show.ahead();
+      else void ready();
     },
     /** `?debug&glamour` on a stepped page: the show's file, then the picture again. */
     ready,
