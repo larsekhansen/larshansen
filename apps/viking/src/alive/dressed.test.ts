@@ -3,13 +3,15 @@ import { readFileSync, readdirSync } from "node:fs";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { lights, target, view } from "@larshansen/pixelkit/paint";
 import { ROLES, STAND } from "@larshansen/pixelkit/palette";
+import type { Stage } from "@larshansen/pixelkit/stage";
 import type { Move } from "../game/bot";
 import { BUILT, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
 import { levelMap, newPlay } from "../game/play";
 import { deltaE, type Rgb } from "../render/fields";
-import { DRESSED, FADE, LEAD, PLAIN, drawGlitter, drawRing, drawWorn, flagOf, flagsAt, forget, runeUp, since, wornIn, type Worn } from "./dressed";
+import { quality } from "../view";
+import { DRESSED, FADE, LEAD, PLAIN, drawGlitter, drawRing, drawWorn, farWorn, flagOf, flagsAt, forget, runeUp, since, wornIn, type Worn } from "./dressed";
 import { PLACES, invasion } from "./invasion";
 import { jumpsOf } from "./invasioncheck";
 import { billOf, signOf, standOf } from "./plain";
@@ -168,6 +170,34 @@ describe("he has dressed the city up (order 129)", () => {
       forget();
     }
     expect(bad).toEqual([]);
+  });
+
+  test("while one comes off the far layers are drawn anew, and a level left in the middle of it lets go of them", () => {
+    const def = defs.get("akershus")!;
+    const last = flagsOf(def).length - 1;
+    const raised: (number | null)[] = [];
+    raised[last] = 1000;
+    look({ camX: flagsOf(def)[last].x - 52 });
+    const c = canvas();
+    target(c.g);
+    const stage = { pass() {}, depth: () => c.g } as unknown as Stage;
+    farWorn(stage, def, seen(def, 900, []));
+    expect(quality.show).toBeUndefined();
+    farWorn(stage, def, seen(def, 1040, raised));
+    expect(quality.show).toBe(true);
+    forget();
+    expect(quality.show).toBeUndefined();
+    // Loki's own hold (order 128) is not this one's to let go.
+    quality.show = true;
+    forget();
+    expect(quality.show).toBe(true);
+    delete quality.show;
+    // Stayed for: it lets go by itself once the last is still.
+    farWorn(stage, def, seen(def, 1040, raised));
+    farWorn(stage, def, seen(def, 1000 + 2000, raised));
+    expect(quality.show).toBeUndefined();
+    forget();
+    look();
   });
 
   test("with reduced motion there is no ring, nothing moves while it is his or plain, and it fades from the one to the other in half a second", () => {

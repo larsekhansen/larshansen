@@ -32,6 +32,9 @@ export const FADE = 30;
 
 const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: number; dark: boolean } = { t: 0, him: 0, dark: false, flags: [], rune: null, def: null };
 
+/** One is coming off, and the far layers are drawn anew for it (`farWorn`). */
+let holding = false;
+
 /** The step to draw, and the flags as they are: once a frame, before anything asks. */
 export function flagsAt(def: LevelDef, v: View) {
   now.def = def;
@@ -41,8 +44,10 @@ export function flagsAt(def: LevelDef, v: View) {
   now.flags = v.flags;
   if (now.rune && now.rune.at > v.t) now.rune = null;
 }
-/** A new scene: nothing raised. */
+/** A new scene: nothing raised, nothing coming off (left in the middle of one, its hold on the far layers must not outlive it). */
 export function forget() {
+  if (holding) delete quality.show;
+  holding = false;
   now.rune = null;
   now.flags = [];
   now.def = null;
@@ -172,7 +177,6 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
   view.camY = camY;
 }
 
-let holding = false;
 /** On the near layer's canvas, once the layer is drawn: its pieces, in its haze and its hour. */
 export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet<number>) {
   flagsAt(def, v);
