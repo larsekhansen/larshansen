@@ -51,6 +51,8 @@ import type { Progress } from "../game/progress";
 import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
+import { DRESSED, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, runeUp } from "../alive/dressed";
+import "../alive/wardrobe";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
 import { FIRST, dress, fallen, inWet, noteLamps, noteWindows, onHim, skyDressed } from "../alive/falling";
@@ -553,6 +555,7 @@ export const SOUND_OF: Record<string, VoiceName | `kit:${string}`> = {
   "Loki poses": "stab",
   "the jaws come up": "snap",
   "a piece of his glamour off": "piece",
+  "a stretch he had dressed up, itself again": "piece",
   "the stage goes plain": "houselights",
   // Order 107 (ADR 0089): his voice (each the first of its takes), Loki's talk blips, the interface.
   "his effort (a held high jump, a dash)": "effort1",
@@ -1183,6 +1186,7 @@ export function createFeel(host: Host) {
       resetAnswers(p.def.id);
       lift.at = -1;
       lift.done.clear();
+      forget();
       plife.fill(0);
       rt.fill(-9999);
       alertAt.fill(-9999);
@@ -1421,6 +1425,8 @@ export function createFeel(host: Host) {
       if (ev.flag !== null) {
         const f = p.flags[ev.flag];
         ring(f.x + 4, f.bottom - POLE.h, 3, 12, 12, WHITE, t);
+        // What Loki put on this stretch comes off (order 129): one quiet answer, under the flag's own.
+        if (DRESSED.on) later("piece", t + 24, f.x + 60);
       }
       if (ev.blocked) {
         const sh = p.shield;
@@ -1445,6 +1451,7 @@ export function createFeel(host: Host) {
         lift.at = t;
         lift.x = p.rune.x + 8;
         lift.y = p.rune.y + 8;
+        runeUp(p.t, lift.x, lift.y);
         if (poleNew) {
           risen.pole.at = t;
           voice("pole");
@@ -1806,7 +1813,10 @@ export function createFeel(host: Host) {
     /** Behind the lane: what the Neon Invaders left in this level (order 27, `alive/invasion.ts`); the air's motes behind it (order 86). */
     invasion(def: LevelDef, v: View) {
       const level = def.id;
+      flagsAt(def, v);
       invasion(level, v.t);
+      // What else he has dressed up here (order 129, `alive/dressed.ts`).
+      drawWorn(def, 1, v.t);
       quay.back(v.t);
       const air = airIn(def);
       if (air) drawAirBack(air, v.t);
@@ -1819,7 +1829,10 @@ export function createFeel(host: Host) {
     /** The light that falls (order 124, `alive/falling.ts`): 0 once the layers behind the street are drawn, 1 on its backdrop, 2 on the ground. */
     fall(...a: Parameters<typeof fallen>) {
       fallen(...a);
-      if (!a[0]) quay.far(a[1]);
+      if (a[0] === 1 || a[0] === 2) drawRing(a[0], a[1].depth(1));
+      if (a[0]) return;
+      quay.far(a[1]);
+      farWorn(a[1], a[2], a[4], a[5]);
     },
     /**
      * The card at a level's end filled under its title (`render/finish.ts`, order 42: out of the first script); a line's glamour lifted
@@ -1991,6 +2004,7 @@ export function createFeel(host: Host) {
 
     /** What is in the air and on the ground of a scene: particles, rings, things rising, marks of things done. Over the street, after the night's tint. */
     world(p: Play, t: number) {
+      drawGlitter();
       quay.over(p);
       for (let i = 0; i < PARTICLES; i++) if (plife[i] > 0) R(px[i], py[i], psize[i], psize[i], pcol[i]);
       // The rune's ring of daylight (order 27): plain light running out from the stone, the width of the screen and more.
@@ -2282,6 +2296,7 @@ export function createFeel(host: Host) {
     /** The header, every frame: a heart breaking, the rest pulsing once, the last one's slow pulse, the counts ticking. */
     hud(p: Play, map: boolean) {
       quay.drawn();
+      if (!map) ahead(p.def);
       // The way in over the map (order 108), drawn on its own canvas once a frame.
       wayIn()?.draw();
       const hearts = host.hearts;

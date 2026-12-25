@@ -9,7 +9,7 @@ A file in `docs/games/orders/NN-name.md` (drafted in the scratchpad, committed b
 implementer as its first commit). The implementer knows nothing else, so the order carries
 everything. The shape that worked, every time:
 
-1. **Why**, with Lars's words quoted exactly, typos and all. Implementers follow a quote better
+1. **Which promise it serves** ([ADR 0108](../../adr/0108-what-it-should-feel-like.md)) and what a player will notice; then **why**, with Lars's words quoted exactly, typos and all. Implementers follow a quote better
    than a paraphrase, and the ADR can quote it later.
 2. **Before you start**: what to read (CLAUDE.md, HANDOVER, DESIGN, the ADRs by number, the
    last two orders, the files it will touch); the branch name, cut from `origin/main`; "commit

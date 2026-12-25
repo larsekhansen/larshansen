@@ -1,5 +1,6 @@
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import type { Frame } from "../alive/frames";
+import { framed, pix, put, rows, wig, type Hair, type Pix } from "../alive/wig";
 
 // Loki from afar (order 128, ADR 0106): the man of the encore (`render/loki.ts`) as he is seen across the water, for a few seconds and never
 // close enough to be studied. What there is of him is the hair, the shades and the shoulders: a wig teased as wide as he is tall, white
@@ -7,7 +8,7 @@ import type { Frame } from "../alive/frames";
 // after a level's first picture; the encore's is not fetched for it.
 //
 // He is built from a rig, one picture a pose: the wig is a star of teased locks round his head (`Hair`: how long each way, how far it is
-// swept), his limbs are lines two pixels thick, and a dark line goes round all of it so he reads against a pale sky and a dark one.
+// swept; `alive/wig.ts` since order 129), his limbs are lines two pixels thick, and a dark line goes round all of it so he reads against a pale sky and a dark one.
 
 const E = ENEMY;
 type Pt = readonly [number, number];
@@ -17,17 +18,9 @@ export const SIZE = { w: 48, h: 48 };
 export const MID = 24;
 export const FOOT = 46;
 
-type Grid = (string | null)[];
-const at = (x: number, y: number) => Math.round(y) * SIZE.w + Math.round(x);
-const put = (g: Grid, x: number, y: number, c: string) => {
-  const X = Math.round(x);
-  const Y = Math.round(y);
-  if (X >= 0 && X < SIZE.w && Y >= 0 && Y < SIZE.h) g[at(X, Y)] = c;
-};
-const rows = (g: Grid, x: number, y: number, art: readonly string[], ink: Record<string, string>) => art.forEach((r, j) => [...r].forEach((ch, i) => ch !== "." && put(g, x + i, y + j, ink[ch])));
 
 /** A limb from `a` through `b` to `c`, two pixels thick, lit on its left. */
-function limb(g: Grid, pts: readonly Pt[], lit: string, shade: string, stripe?: string) {
+function limb(g: Pix, pts: readonly Pt[], lit: string, shade: string, stripe?: string) {
   let n = 0;
   for (let i = 0; i + 1 < pts.length; i++) {
     const [ax, ay] = pts[i];
@@ -42,52 +35,6 @@ function limb(g: Grid, pts: readonly Pt[], lit: string, shade: string, stripe?: 
       put(g, x + (steep ? 1 : 0), y + (steep ? 0 : 1), s ?? shade);
     }
   }
-}
-
-/** The wig: how long its locks are up, to the sides and down the back (px from the middle of his head), swept by `lean` (px at a lock's tip). */
-export interface Hair {
-  up: number;
-  side: number;
-  down: number;
-  lean?: number;
-  /** Turned: the locks start here round the star, so no two pictures in a turn have the same ones. */
-  turn?: number;
-  /** From behind it covers his face and his collar. */
-  back?: boolean;
-}
-
-const LOCKS = 15;
-/** The lock that is lime. */
-const STREAK = 13;
-function wig(g: Grid, cx: number, cy: number, h: Hair) {
-  const turn = h.turn ?? 0;
-  for (let y = 0; y < SIZE.h; y++)
-    for (let x = 0; x < SIZE.w; x++) {
-      const dy = y - cy;
-      const dx = x - cx - ((h.lean ?? 0) * Math.min(1, Math.abs(dy) / 12) * (dy < 0 ? 1 : -0.6));
-      const r = Math.hypot(dx, dy);
-      // Further out than any lock reaches.
-      if (r > 26) continue;
-      const a = Math.atan2(dy, dx); // up is negative
-      const k = (a / (Math.PI * 2) + 1) * LOCKS + turn;
-      const lock = Math.floor(k);
-      const in01 = k - lock;
-      // How far it goes this way: an egg on end, taller up than out, and what hangs down the back.
-      const c = Math.cos(a);
-      const s = Math.sin(a);
-      const tall = s < 0 ? h.up : h.down;
-      const far = 1 / Math.sqrt((c * c) / (h.side * h.side) + (s * s) / (tall * tall));
-      // Two locks stand over the rest, either side of his parting: the two points of his poster.
-      const horn = Math.max(0, 1 - Math.abs(Math.abs(a + Math.PI / 2) - 0.52) / 0.24) * 4.2 * (s < 0 ? 1 : 0);
-      const tip = 1 - Math.abs(in01 - 0.5) * 2;
-      const edge = far * 0.8 + horn + tip * (2.6 + ((lock * 7) % 3));
-      if (r > edge) continue;
-      // Each lock has its own dark side and its own light one; the light comes from the top left.
-      const light = -0.6 * c - 0.8 * s;
-      const deep = in01 < 0.2 && r > 4;
-      const tone = deep ? (light > 0.45 ? E.magenta : E.plumDark) : in01 < 0.5 ? (light > 0.62 && r > 7 ? E.plumLight : light > -0.35 ? E.hotPink : E.magenta) : light > 0.1 ? E.hotPink : E.magenta;
-      put(g, x, y, lock === STREAK && r > 5 && !deep ? E.lime : tone);
-    }
 }
 
 const INK: Record<string, string> = { f: E.pale, F: E.pink, k: E.line, W: E.white, w: E.whiteShade, Y: E.amber, y: E.orange, L: E.lime, l: E.poison, H: E.hotPink, h: E.magenta, d: E.plumDark, U: E.purple };
@@ -115,7 +62,7 @@ export interface Pose {
 
 /** One pose drawn, facing right where it has a side. */
 export function draw(p: Pose, name: string): Frame {
-  const g: Grid = Array(SIZE.w * SIZE.h).fill(null);
+  const g = pix(SIZE.w, SIZE.h);
   const dip = p.dip ?? 0;
   const hx = MID + (p.hip ?? 0);
   const hipY = FOOT - 13 + dip;
@@ -186,45 +133,17 @@ export function draw(p: Pose, name: string): Frame {
 
 /** What he leaves behind (the hair and the shades, hanging where his head was, and the air between them where his face should be). */
 export function leftBehind(h: Hair, name: string): Frame {
-  const g: Grid = Array(SIZE.w * SIZE.h).fill(null);
+  const g = pix(SIZE.w, SIZE.h);
   const y = FOOT - 28;
   wig(g, MID, y, h);
   // His face's place, a rounded gap down to the collar: the sky shows through it, no dark line round it but the hair's own.
   const gap = [[-3, 3], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-3, 3], [-3, 3], [-2, 2]];
   gap.forEach(([a, b], j) => {
-    for (let x = a; x <= b; x++) g[at(MID + x, y - 2 + j)] = null;
+    for (let x = a; x <= b; x++) put(g, MID + x, y - 2 + j, null);
   });
   rows(g, MID - 4, y - 3, ["LLLLLLLLL"], INK);
   rows(g, MID - 5, y, ["kkkkkkkkkkk", ".kHk...kHk.", ".kkk...kkk."], INK);
   return framed(g, name);
-}
-
-/** The grid as a frame of runs, a dark line round it. */
-export function framed(g: Grid, name: string, rim: string | null = E.line): Frame {
-  const o = [...g];
-  if (rim)
-    for (let y = 0; y < SIZE.h; y++)
-      for (let x = 0; x < SIZE.w; x++) {
-        if (g[at(x, y)]) continue;
-        if ((x > 0 && g[at(x - 1, y)]) || (x + 1 < SIZE.w && g[at(x + 1, y)]) || (y > 0 && g[at(x, y - 1)]) || (y + 1 < SIZE.h && g[at(x, y + 1)])) o[at(x, y)] = rim;
-      }
-  const ink: string[] = [];
-  const runs: number[] = [];
-  let [x0, y0, x1, y1] = [SIZE.w, SIZE.h, 0, 0];
-  for (let y = 0; y < SIZE.h; y++)
-    for (let x = 0; x < SIZE.w; ) {
-      const c = o[at(x, y)];
-      let n = 1;
-      while (x + n < SIZE.w && o[at(x + n, y)] === c) n++;
-      if (c) {
-        let i = ink.indexOf(c);
-        if (i < 0) i = ink.push(c) - 1;
-        runs.push(x, y, n, i);
-        (x0 = Math.min(x0, x)), (y0 = Math.min(y0, y)), (x1 = Math.max(x1, x + n)), (y1 = Math.max(y1, y + 1));
-      }
-      x += n;
-    }
-  return { name, runs: Int16Array.from(runs), ink, x0, y0, x1, y1 };
 }
 
 // --- The poses ------------------------------------------------------------------------------------------------------------------

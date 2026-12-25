@@ -1,0 +1,270 @@
+import { R, ctx, layerX, light, target, view, type LightKind } from "@larshansen/pixelkit/paint";
+import { ENEMY } from "@larshansen/pixelkit/palette";
+import type { Stage } from "@larshansen/pixelkit/stage";
+import type { LevelDef, View } from "../levels/types";
+import { FAR_VIEW_H } from "../render/backdrop";
+import { farAirOf, hazeOf } from "../render/haze";
+import { quality } from "../view";
+import { stamp, type Frame } from "./frames";
+import { RISE } from "./midground";
+import { ring } from "./ring";
+
+// He has dressed the city up (order 129, ADR 0107): Loki has put his own things on Oslo's (his wig on a tower, his boa round a lamp post), and
+// at each flag a ring of daylight takes them off the stretch behind it, each in its own way, and what they stood on is itself again. Drawing
+// and sound only, and only scenery: what can hurt him keeps its neon until it is stomped or the rune's ring reaches it.
+//
+// Here is the clock (which flag takes what off, and how long ago), the ring, and the pieces' way through the frame; what they look like is
+// `alive/wardrobe.ts` (the kit) and each level's own file (`Art.dressed`). Everything is worked out from the step the flag went up
+// (`Play.raisedAt`), so nothing is kept: after a lost life, and when a kept run comes back (its flags "long ago"), a stretch is plain at once.
+
+/** `?debug&undressed`: all of it off, and the scenery as it was before it. */
+export const DRESSED = { on: true };
+/** Long since itself again. */
+export const PLAIN = 1e6;
+/** The ring: how far it has run, `age` steps after the flag went up; and how long it is drawn. */
+const START = 10;
+const SPEED = 6;
+export const RING_STEPS = 64;
+/** How much of the ring falls on the ground, whose ledges he must read. */
+const GROUND_SHARE = 0.22;
+/** With reduced motion there is no ring and nothing falls: a piece fades to its plain self in this many steps. */
+export const FADE = 30;
+
+const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: number; dark: boolean } = { t: 0, him: 0, dark: false, flags: [], rune: null, def: null };
+
+/** One is coming off, and the far layers are drawn anew for it (`farWorn`). */
+let holding = false;
+
+/** The step to draw, and the flags as they are: once a frame, before anything asks. */
+export function flagsAt(def: LevelDef, v: View) {
+  now.def = def;
+  now.t = v.t;
+  now.him = v.him.y;
+  now.dark = v.sky.phase !== "day";
+  now.flags = v.flags;
+  if (now.rune && now.rune.at > v.t) now.rune = null;
+}
+/** A new scene: nothing raised, nothing coming off (left in the middle of one, its hold on the far layers must not outlive it). */
+export function forget() {
+  if (holding) delete quality.show;
+  holding = false;
+  now.rune = null;
+  now.flags = [];
+  now.def = null;
+}
+/** The rune's own ring (order 27) takes off what no flag has. */
+export const runeUp = (at: number, x: number, y: number) => void (now.rune = { at, x, y });
+
+/** What stands no further past a flag than this is at the flag: the ring is seen to pass it as he stands there. */
+export const AT_FLAG = 80;
+/** The flag that takes a thing at world x off: the first one it is at, or behind. (Past the last: the rune.) */
+export const flagOf = (x: number) => {
+  const i = now.flags.findIndex((f) => f.x + AT_FLAG >= x);
+  return i < 0 ? now.flags.length : i;
+};
+/** How long ago flag `i` or a later one freed a thing at (x, y) of the world, in steps: less than nought, not yet; `PLAIN`, long since. */
+export function since(i: number, x: number, y: number): number {
+  if (!DRESSED.on) return -1;
+  // Before Loki has been (order 128): the quay of any day.
+  if (ring.calm(x, y)) return PLAIN;
+  let best = -1;
+  const reach = (at: number, fx: number, fy: number) => {
+    const wait = view.reduced ? 0 : Math.max(0, Math.hypot(x - fx, y - fy) - START) / SPEED;
+    best = Math.max(best, now.t - at - wait);
+  };
+  for (let k = i; k < now.flags.length; k++) {
+    const f = now.flags[k];
+    if (f.raisedAt !== null) reach(f.raisedAt, f.x + 4, f.bottom - 30);
+  }
+  if (now.rune) reach(now.rune.at, now.rune.x, now.rune.y);
+  return best < 0 ? -1 : best;
+}
+
+/** With reduced motion, while a piece fades: its lights are neither its old ones nor its new. */
+let fading = false;
+/** Draws a piece at its age: less than nought, dressed; then coming off; `PLAIN`, itself. With reduced motion, the one over the other as it fades. */
+export function worn(age: number, draw: (age: number) => void) {
+  if (age < 0) return draw(-1);
+  if (!view.reduced) return draw(age);
+  if (age >= FADE) return draw(PLAIN);
+  fading = true;
+  draw(PLAIN);
+  const g = ctx();
+  const a = g.globalAlpha;
+  g.globalAlpha = a * (1 - age / FADE);
+  draw(-1);
+  g.globalAlpha = a;
+  fading = false;
+}
+/** A lamp or a tube of a piece (ADR 0054). */
+export const glow = (x: number, y: number, w: number, h: number, kind: LightKind, c?: string) => void (fading || light(x, y, w, h, kind, c));
+
+/** Something of Loki's on something of Oslo's. */
+export interface Worn {
+  /** What it is, in a word: no two neighbouring flags have the same. */
+  name: string;
+  /** The flag that takes it off (the first is 0). */
+  flag: number;
+  /** The layer it stands on: 1, the street's backdrop; 0.4, the near layer. */
+  at: 1 | 0.4;
+  /** Its middle and its foot, as its layer's own things are placed (`y` asked each time where the view climbs); `dx`, how far on from there along the layer (a far row's third house). */
+  x: number;
+  y: number | (() => number);
+  dx?: number;
+  /** It brings what it stands on (a flagstaff, a ship): with reduced motion, where no layer lags, it stands where he sees it at the flag. */
+  own?: boolean;
+  /** How far it reaches to each side, coming off too. */
+  half: number;
+  /** The steps until it is itself again and still. */
+  ends: number;
+  /** Its pictures, made one a frame before they are wanted. */
+  ahead?: readonly (() => Frame)[];
+  /** Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step. */
+  draw(x: number, y: number, age: number, t: number): void;
+}
+
+const lists = new Map<LevelDef, readonly Worn[]>();
+let wardrobe: ((def: LevelDef) => readonly Worn[]) | null = null;
+/** Who knows what a level wears (`alive/wardrobe.ts` says so as it is read). */
+export const dresser = (f: typeof wardrobe) => void (wardrobe = f);
+export function wornIn(def: LevelDef): readonly Worn[] {
+  let l = lists.get(def);
+  if (!l) lists.set(def, (l = def.art.dressed ? (wardrobe?.(def) ?? []) : []));
+  return l;
+}
+
+/**
+ * How far off its flag a thing on a far layer is when the ring sets out: where it stands on the screen as he touches the flag (the view's
+ * middle is `LEAD` px past it), so the ring takes it as it is seen to pass it.
+ */
+export const LEAD = 56;
+export function ringPlace(w: Worn): { x: number; y: number } {
+  const f = now.flags[w.flag];
+  const dx = w.dx ?? 0;
+  // How high it is seen: by the flag's own foot where its layer climbs with the view.
+  const y = typeof w.y === "number" ? w.y - 30 : (f?.bottom ?? 0) - 30;
+  if (!f || w.at === 1 || (view.reduced && !w.own)) return { x: w.x + dx, y };
+  const mid = f.x + LEAD;
+  return { x: mid + (w.x - mid) * w.at + dx, y };
+}
+const ageOf = (w: Worn) => {
+  const p = ringPlace(w);
+  return since(w.flag, p.x, p.y);
+};
+
+/** The pieces on one layer, those in view, onto the canvas that is the target. */
+export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
+  if (!DRESSED.on) return;
+  const s = at === 1 || view.reduced ? 0 : Math.round((1 - at) * RISE.now);
+  // The camera as the layer's own canvas has it (main.ts's `farPass`): a level's own climb is reckoned from it too.
+  // On an upright screen that is `down` further (the layer is drawn for a view `FAR_VIEW_H` high round him), which is taken off again there.
+  const camY = view.camY;
+  const down = at !== 1 && view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(now.him - view.camYf - FAR_VIEW_H / 2)) : 0;
+  view.camY += s;
+  for (const w of wornIn(def)) {
+    if (w.at !== at) continue;
+    const x = at !== 1 && view.reduced && w.own ? Math.round(ringPlace(w).x) : (w.dx ?? 0) + (at === 1 ? w.x : layerX(w.x, at) + view.camX);
+    if (x + w.half < view.camX || x - w.half > view.camX + view.w) continue;
+    let y = w.y;
+    if (typeof y !== "number") {
+      view.camY += down;
+      y = y();
+      view.camY -= down;
+    }
+    const foot = y;
+    worn(ageOf(w), (age) => w.draw(x, foot, age, t));
+  }
+  view.camY = camY;
+}
+
+/** On the near layer's canvas, once the layer is drawn: its pieces, in its haze and its hour. */
+export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet<number>) {
+  flagsAt(def, v);
+  const list = DRESSED.on ? wornIn(def).filter((w) => w.at === 0.4) : [];
+  if (!list.length) return;
+  // While one is coming off, no far layer is kept from the frame before (`quality.show`, order 128): it would be drawn over itself.
+  const busy = list.some((w) => {
+    const a = ageOf(w);
+    return a >= 0 && a < w.ends;
+  });
+  if (busy) quality.show = holding = true;
+  else if (holding) {
+    holding = false;
+    delete quality.show;
+  }
+  if (keep?.has(0.4)) return;
+  const inView = list.some((w) => {
+    const x = view.reduced && w.own ? ringPlace(w).x - view.camX : layerX(w.x, 0.4) + (w.dx ?? 0);
+    return x + w.half >= 0 && x - w.half <= view.w;
+  });
+  if (!inView) return;
+  const was = ctx();
+  stage.pass(stage.depth(0.4), () => drawWorn(def, 0.4, v.t), v.sky.phase, hazeOf(def)[2] * HAZED, farAirOf(def, v.sky.phase));
+  target(was);
+}
+/** His things stand out a little from what they are on: this much of their layer's haze. */
+const HAZED = 0.5;
+
+/** After a picture: the next of the level's pieces' pictures is made, and copied once where nobody sees it. */
+let made = 0;
+let madeFor: LevelDef | null = null;
+export function ahead(def: LevelDef) {
+  if (!DRESSED.on) return;
+  if (madeFor !== def) (madeFor = def), (made = 0);
+  const all = wornIn(def).flatMap((w) => w.ahead ?? []);
+  const f = all[made++]?.();
+  if (f) stamp(f, view.camX - 900, view.camY);
+}
+
+// --- The ring -----------------------------------------------------------------------------------------------------------------------------
+
+/** Plain daylight, and its brightest. */
+export const DAY = ["#fff6e0", "#fffdf6"] as const;
+/** After dark it is lamplight, and less of it. */
+const LAMPLIGHT = ["#ffd9a0", "#ffe9c4"] as const;
+/**
+ * The ring of daylight from a raised flag: whole on the backdrop (1), and a faint share on the ground (2), before anything that stands on it is
+ * drawn, so what can hurt him, what he takes and the ledges keep their edges while it passes. On the street's own canvas `g`, as the falling light is.
+ */
+export function drawRing(part: 1 | 2, g: CanvasRenderingContext2D) {
+  if (view.reduced || !DRESSED.on) return;
+  for (const f of now.flags) {
+    if (f.raisedAt === null) continue;
+    const age = now.t - f.raisedAt;
+    if (age < 0 || age >= RING_STEPS) continue;
+    const r = START + SPEED * age;
+    const x = f.x + 4 - view.camX;
+    const y = f.bottom - 30 - view.camY;
+    const thin = (age < 30 ? 1 : 1 - (age - 30) / (RING_STEPS - 30)) * (part === 1 ? 1 : GROUND_SHARE);
+    g.save();
+    const [soft, bright] = now.dark ? LAMPLIGHT : DAY;
+    for (const [w, off, alpha, edge] of [[50, -27, 0.08, 0], [30, -15, 0.12, 0], [14, -6, 0.18, 0], [4, -1, 0.46, 1]] as const) {
+      if (r + off <= 0) continue;
+      g.globalAlpha = alpha * thin * (now.dark ? (edge ? 0.7 : 0.4) : 1);
+      g.strokeStyle = edge ? bright : soft;
+      g.lineWidth = w;
+      g.beginPath();
+      g.arc(x, y, r + off, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.restore();
+  }
+}
+
+/** What the light shakes off as it goes: a few specks of his glitter, falling behind it. */
+export function drawGlitter() {
+  if (view.reduced || !DRESSED.on) return;
+  for (const f of now.flags) {
+    if (f.raisedAt === null) continue;
+    const age = now.t - f.raisedAt;
+    if (age < 0 || age >= RING_STEPS) continue;
+    for (let i = 0; i < 26; i++) {
+      const at = 2 + i * 1.5;
+      const k = age - at;
+      if (k < 0 || k > 26) continue;
+      const w = i * 2.4 + 0.5;
+      const d = START + SPEED * at;
+      R(Math.round(f.x + 4 + Math.cos(w) * d), Math.round(f.bottom - 30 + Math.sin(w) * d * 0.8 + k * k * 0.05), k < 14 && i % 3 === 0 ? 2 : 1, 1, i % 4 === 0 ? ENEMY.lime : i % 2 ? ENEMY.hotPink : ENEMY.plumLight);
+    }
+  }
+}

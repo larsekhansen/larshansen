@@ -1259,6 +1259,135 @@ const FALLS: LevelDef["falls"] = {
   }
 };
 
+// --- What he has dressed up here (order 129, ADR 0107) ----------------------------------------------------------------------------------------------
+type His = Parameters<NonNullable<LevelDef["art"]["dressed"]>>[0];
+
+/** The white tall ship at the harbour front: 132 x 82, her foot the water line; each mast's middle, its top and its yards (how far up, how wide, the sail's depth). */
+const SHIP = { w: 132, h: 84, masts: [{ x: 32, top: 12, yards: [[18, 9, 9], [28, 12, 12], [41, 14, 13]] }, { x: 58, top: 2, yards: [[9, 9, 10], [20, 13, 13], [34, 16, 19]] }, { x: 84, top: 8, yards: [[14, 9, 10], [25, 12, 12], [38, 15, 15]] }] } as const;
+const WHITED = { hull: "#efece2", shade: "#cfcabb", deep: "#a8a496", line: "#3a4250", band: "#c8a24a", mast: "#c9a566", mastShade: "#9a7a46", rope: "#6e7480", deck: "#8a6a48", sail: "#f2ecdc", sailMid: "#e2dac6", sailShade: "#c8bfa9", green: "#4c6a58" } as const;
+
+/** She sails for him: pink leopard on every yard, his own head for a figurehead. The sails drop like trousers; she shakes out her white ones. */
+function tallShip(his: His) {
+  const { once, stamp, pix, put, fill, PLAIN, INK: I } = his;
+  const C = WHITED;
+  const itself = () =>
+    once("the tall ship", () => {
+      const p = pix(SHIP.w, SHIP.h);
+      const line = (x0: number, y0: number, x1: number, y1: number, c: string) => {
+        const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        for (let i = 0; i <= n; i++) put(p, Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
+      };
+      // The stays first, behind; then the bowsprit, the masts and their yards.
+      for (const [i, m] of SHIP.masts.entries()) {
+        line(m.x, m.top + 6, m.x - 13, 65, C.rope);
+        line(m.x, m.top + 6, i === 2 ? 124 : m.x + 20, i === 2 ? 58 : 64, C.rope);
+      }
+      line(104, 64, 128, 56, C.mastShade);
+      line(104, 63, 128, 55, C.mast);
+      for (const m of SHIP.masts) {
+        fill(p, m.x - 1, m.top, 2, 66 - m.top, C.mast);
+        fill(p, m.x + 1, m.top + 8, 1, 58 - m.top, C.mastShade);
+        for (const [y, half] of m.yards) {
+          fill(p, m.x - half - 1, y, half * 2 + 3, 1, C.mastShade);
+          // The sail, furled on it.
+          for (let x = -half; x <= half; x++) put(p, m.x + x, y + 1, x % 3 ? C.sail : C.sailShade);
+        }
+      }
+      // The hull: her sheer up to the bow, a gilt line, a row of ports, the stern's overhang.
+      for (let x = 10; x < 112; x++) {
+        const rail = 66 - Math.round(x > 74 ? ((x - 74) / 38) ** 2 * 4 : x < 24 ? ((24 - x) / 14) ** 2 * 2 : 0);
+        const keel = x < 16 ? 72 + (x - 10) : x > 100 ? 82 - Math.round(((x - 100) / 12) ** 1.4 * 16) : 82;
+        for (let y = rail; y < Math.min(keel, 82); y++) put(p, x, y, y === rail ? C.deck : y === rail + 3 ? C.band : y > 79 ? C.green : y > 75 ? C.deep : y > 72 ? C.shade : C.hull);
+        if (x > 20 && x < 98 && x % 7 === 3) put(p, x, rail + 6, C.line);
+      }
+      fill(p, 40, 63, 11, 3, C.shade), fill(p, 40, 62, 11, 1, C.deck), fill(p, 66, 63, 9, 3, C.shade), fill(p, 66, 62, 9, 1, C.deck);
+      fill(p, 43, 64, 2, 1, C.line), fill(p, 47, 64, 2, 1, C.line), fill(p, 69, 64, 2, 1, C.line);
+      return p;
+    }, null);
+  /** One mast's sails, full of wind: his or her own. `slack`: let go at the foot, they hang. */
+  const sails = (i: number, mine: boolean) =>
+    once(`${mine ? "his" : "her own"} sails ${i}`, () => {
+      const p = pix(44, 64);
+      const m = SHIP.masts[i];
+      for (const [k, [y0, half, deep]] of m.yards.entries())
+        for (let y = 0; y < deep - 1; y++) {
+          const q = y / (deep - 2);
+          // Wider down to the next yard, its foot cut in an arch, the wind in its lee side.
+          const reach = half - 0.5 + q * 2.5;
+          for (let x = -Math.ceil(reach) - 1; x <= reach + 1 + Math.sin(q * Math.PI) * 2; x++) {
+            if (x < -reach + Math.sin(q * Math.PI) * 1.5) continue;
+            if (y > deep - 4 && Math.abs(x) < half * (0.34 + (y - deep + 4) * 0.2)) continue;
+            const across = x / reach;
+            const spot = his.leopard(x + 20 + k * 3, y + k * 5);
+            const c = mine ? (spot ? I.d : across > 0.5 ? I.h : across < -0.55 ? I.P : I.H) : across > 0.55 ? C.sailShade : across > 0.1 ? C.sailMid : C.sail;
+            put(p, 22 + x, y0 - m.top + 1 + y, c);
+          }
+        }
+      // On his main sail, his star.
+      if (mine && i === 1) his.rows(p, 17, 38, ["....L....", "....L....", "...LLL...", "LLLLLLLLL", ".LLLLLLL.", "..LLLLL..", "..LL.LL..", ".LL...LL."], I);
+      return p;
+    }, mine ? undefined : null);
+  const pennant = (x: number, y: number, t: number, i: number, c: string, d: string) => {
+    for (let k = 0; k < 12; k++) his.R(x - 2 - k, y + Math.round(Math.sin(k * 0.6 + (view.reduced ? 0 : t * 0.1) + i) * k * 0.1), 1, k < 7 ? 2 : 1, k % 5 < 3 ? c : d);
+  };
+  const HEAD = { x: 110, y: 61 };
+  return {
+    ahead: [itself, ...[0, 1, 2].flatMap((i) => [() => sails(i, true), () => sails(i, false)]), ...his.BOLLARD_PICTURES],
+    draw(x: number, y: number, age: number, t: number) {
+      const calm = age >= PLAIN;
+      const X = x - 60;
+      const Y = y - SHIP.h + 3 + (view.reduced ? 0 : Math.round(Math.sin(t * 0.03) * 0.8));
+      const wet = his.under(y);
+      stamp(itself(), X, Y);
+      SHIP.masts.forEach((m, i) => {
+        const own = calm ? 1 : his.smooth((age - 74 - i * 9) / 18);
+        if (own > 0) {
+          // Shaken out from the top down.
+          const g = his.under(Math.round(Y + m.top + 58 * own));
+          stamp(sails(i, false), X + m.x - 22, Y + m.top);
+          g();
+        }
+        const k = age - 10 - (2 - i) * 11;
+        const drop = age < 0 || k < 0 ? 0 : k < 11 ? k * k * 0.2 : k < 26 ? 24 - Math.sin(((k - 11) / 15) * Math.PI) * 5 : 24 + (k - 26) ** 2 * 0.12;
+        if (drop < 90) stamp(sails(i, true), X + m.x - 22, Math.round(Y + m.top + drop));
+        const his1 = age < 0 || k < 0;
+        pennant(X + m.x, Y + m.top - 1, t, i, his1 ? I.L : "#f2efe6", his1 ? I.l : "#3f6fa8");
+      });
+      // His head at the bow: it is off with the first sail; the shades hold a little longer.
+      const hx = X + HEAD.x;
+      const hy = Y + HEAD.y;
+      const k = Math.max(0, age - 8);
+      if (age < 0 || age < 60) {
+        if (k === 0) stamp(his.onBollard(!view.reduced && t % 80 < 14 ? 1 : 0), hx - 22, hy - 20);
+        else stamp(his.tumbling(Math.floor(k / 6) % 8), hx - 20 + Math.round(k * 0.9), hy - 20 - Math.round(k * 0.9 - k * k * 0.055));
+        if (k < 24) stamp(his.smallShades(k > 10 ? 24 : 0), hx - 23, hy - 14);
+        else stamp(his.smallShades(Math.min(96, 24 + (k - 24) * 8)), hx - 23, hy - 14 + Math.round((k - 24) ** 2 * 0.15));
+      }
+      wet();
+      SHIP.masts.forEach((m, i) => his.splash(X + m.x + 2, y, age < 0 ? -1 : age - 10 - (2 - i) * 11 - 46, 15));
+      his.splash(hx + 20, y, age < 0 ? -1 : age - 46, 9);
+      his.gull(X + 84, Y + 7, -1, calm ? PLAIN : age - 108, t);
+      his.gull(X + 14, Y + 64, 1, calm ? PLAIN : age - 122, t);
+      his.glow(X + 43, Y + 64, 2, 1, "window");
+      his.glow(X + 47, Y + 64, 2, 1, "window");
+      his.glow(X + 69, Y + 64, 2, 1, "window");
+    }
+  };
+}
+function dressed(his: His) {
+  const ship = tallShip(his);
+  // The near layer's own ground, as it climbs with the view.
+  const shore = () => WATER - 2 - up();
+  return [
+    { name: "boots", flag: 0, at: 0.4, own: true, x: 1311, y: shore, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t, 24, [22, 26]) },
+    { name: "tights", flag: 1, at: 0.4, own: true, x: 1905, y: shore, half: 150, ends: his.TIGHTS_ENDS, ahead: his.TIGHTS_PICTURES(1), draw: (x: number, y: number, age: number, t: number) => his.flagstaff(x, y, 104, 1, age, t) },
+    { name: "ship", flag: 2, at: 0.4, own: true, x: 2262, y: shore, half: 90, ends: 190, ahead: ship.ahead, draw: ship.draw },
+    { name: "boa", flag: 3, at: 0.4, own: true, x: 2873, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 130, age, t, 88) },
+    // A little further out, so its head looks in over the roof's edge at the flag before.
+    { name: "lighthouse", flag: 4, at: 0.4, own: true, x: 2979, y: () => shore() - 12, half: 90, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse }
+  ] as const;
+}
+
 export const RADHUSET: LevelDef = {
   id: "radhuset",
   rune: 2,
@@ -1303,6 +1432,7 @@ export const RADHUSET: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    dressed,
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's blocks and houses, ships at the quay, a tree.
     midground: { kinds: ["block", "house", "ship", "tree", "house"], seed: 52 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the quay's bollards and railing, rocks at its edge.

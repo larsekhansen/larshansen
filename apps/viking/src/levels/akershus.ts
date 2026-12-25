@@ -899,6 +899,65 @@ const hovedoya = () =>
     }
   });
 
+// --- What he has dressed up here (order 129, ADR 0107) ----------------------------------------------------------------------------------------------
+type His = Parameters<NonNullable<LevelDef["art"]["dressed"]>>[0];
+
+/** His shades across Rådhuset's two towers, over the water: one arm lets go, they swing from the clock tower by the other, and drop in the fjord. */
+function shadesAcross(his: His) {
+  const { once, stamp, PLAIN } = his;
+  // The towers as `radhuset` draws them: 60 wide, the west one's top 36 rows up, the east one's 41, where the right arm hangs.
+  const W = 62;
+  const hinge = { x: 57, up: 38 };
+  const lies = -5;
+  const at = (deg: number) => once(`his shades across two towers ${deg}`, () => his.turn(his.shades(W, 17), deg, W - 3, 2, 150, 150, 75, 75));
+  const STEP = 5;
+  const degs = [lies, ...Array.from({ length: 19 }, (_, k) => lies - (k + 1) * STEP)];
+  const near = (deg: number) => degs[his.clamp(Math.round((lies - deg) / STEP), 0, degs.length - 1)];
+  return {
+    ahead: degs.map((d) => () => at(d)),
+    draw(x: number, y: number, age: number, t: number) {
+      const px = x + hinge.x;
+      const py = y - hinge.up;
+      const calm = age >= PLAIN;
+      if (age < 0) {
+        stamp(at(lies), px - 75, py - 75);
+        const k = view.reduced ? 99 : t % 190;
+        if (k < 14) his.star(px - 44, py + 6, k, 7);
+        return;
+      }
+      if (!calm && age < 110) {
+        // A shiver; the left arm slides off its tower; down and back, and down, hanging by the other; a last look, and in.
+        const k = age - 12;
+        const swing = k < 0 ? lies + (age % 4 < 2 ? 0 : -STEP) : k < 14 ? lies - (k / 14) ** 2 * 88 : -70 - Math.cos((k - 14) / 6.5) * 26 * Math.exp(-(k - 14) / 24);
+        const q = Math.max(0, k - 50);
+        const done = his.under(y + 1);
+        stamp(at(near(swing)), px - 75 + Math.round(q * 0.15), py - 75 + Math.round(q * q * 0.11));
+        done();
+        his.splash(px - 13, y + 1, k - 63, 16);
+        his.splash(px - 6, y + 1, k - 69, 11);
+        if (k > 34 && k < 48) his.star(px - 12, py + 30, k - 34, 5);
+      }
+      // The clock on the east tower has its lamp again, and the gulls their two roofs.
+      his.glow(x + 49, y - 36, 3, 7, "window");
+      his.gull(x + 10, y - 37, 1, calm ? PLAIN : age - 84, t);
+      his.gull(x + 50, y - 42, -1, calm ? PLAIN : age - 104, t);
+    }
+  };
+}
+function dressed(his: His) {
+  const across = shadesAcross(his);
+  // The near layer's own ground, as it climbs with the view.
+  const shore = () => WATER - 3 - up();
+  return [
+    { name: "tights", flag: 0, at: 0.4, own: true, x: 856, y: shore, half: 150, ends: his.TIGHTS_ENDS, ahead: his.TIGHTS_PICTURES(1), draw: (x: number, y: number, age: number, t: number) => his.flagstaff(x, y, 116, 1, age, t) },
+    { name: "lighthouse", flag: 1, at: 0.4, own: true, x: 2059, y: shore, half: 90, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse },
+    { name: "boots", flag: 2, at: 0.4, own: true, x: 2771, y: shore, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
+    // High on a tall lamp down on the quay, over the wall's top and the guard who walks there.
+    { name: "boa", flag: 3, at: 0.4, own: true, x: 3280, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 104, age, t, 62) },
+    { name: "towers", flag: 4, at: 0.4, x: 3900, y: shore, half: 80, ends: 170, ahead: across.ahead, draw: across.draw }
+  ] as const;
+}
+
 /** Its own sky (order 82, `docs/games/COLOUR.md`): a cold clear morning on the walls: the sun low in the east, a gold-white horizon, a few high streaks. */
 const LOOKS: LevelDef["looks"] = { day: { top: "#6b9fd8", band: ["#f0dcc0", 0.34], low: "#eceee6", sun: { x: 0.18, up: 46, colour: "#fff4d2" }, clouds: { kind: "streaks", n: 4, lit: "#fbf4e6", shade: "#d3dbe6", seed: 3 } } };
 
@@ -1031,6 +1090,7 @@ export const AKERSHUS: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    dressed,
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): the fortress's towers and walls, and trees on its banks.
     midground: { kinds: ["tower", "wall", "tree", "wall", "tree"], seed: 51, farther: { kinds: ["tower", "ship", "wall", "ship"] } },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the fortress's fallen stones and the grass on its banks.

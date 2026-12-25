@@ -310,6 +310,8 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
   // `?debug&natural` (order 38): every invader as its natural self, as the rune's ring of daylight leaves it, drawn again before the rest.
   // `?debug&rim=<name>` (order 84): his rim by day upright as named (`none`, as before order 84; `dark`; `warm`, the page's).
   const rim = params.get("rim");
+  // `?debug&undressed` (order 129): the scenery as it was before Loki dressed it up: none of his things but those order 27 left, and no flag lifts them.
+  const undressed = params.has("undressed") ? import("./alive/dressed").then((m) => ((m.DRESSED.on = false), staged.push("undressed"), frame())) : undefined;
   const natural =
     params.has("natural") || rim
       ? import("./render/feel").then((m) => {
@@ -355,7 +357,7 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
       : undefined;
   // `?debug&glamour` (order 128) on a stepped page: Langkaia's show as it stands after its steps, once its file is here.
   const shown = params.has("glamour") && params.has("steps") ? import("./render/feel").then((m) => m.quayReady()).then(() => (staged.push("glamour"), frame())) : undefined;
-  void Promise.all([natural, lit, late, setting, shown])
+  void Promise.all([natural, undressed, lit, late, setting, shown])
     .then(() => begin(params, frame, help))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));

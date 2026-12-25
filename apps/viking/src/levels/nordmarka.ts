@@ -258,7 +258,8 @@ function lights(v: View): Light[] {
   const door = v.doors.get("maze");
   if (door) out.push({ x: door.x + door.w / 2, y: door.bottom - 10, rings: [[16, 0.5], [10, 0.2]] });
   // The invaders' neon sign: its tubes are lit after dark (order 32), so its board shows through, with a little light round it.
-  for (const b of SIGN_BOARDS) out.push({ rect: b, dark: 0 }, { x: b.x + b.w / 2, y: b.y + b.h / 2, rings: [[9, 0.55], [6, 0.35]] });
+  // Behind a raised flag (order 129) it is a path's wooden sign, with no light in it.
+  for (const b of SIGN_BOARDS) if (b.lit()) out.push({ rect: b, dark: 0 }, { x: b.x + b.w / 2, y: b.y + b.h / 2, rings: [[9, 0.55], [6, 0.35]] });
   for (const f of fireflies(v.t)) out.push({ x: f.x, y: f.y, rings: [[3, 0.3]] });
   const t = v.troll;
   if (t) {

@@ -13,7 +13,7 @@ import { drawLongship } from "../render/ship";
 import { tbaneDoor, walls } from "../render/furniture";
 import { TEXTURED } from "../render/tiles";
 import { mapBuilder } from "./build";
-import type { LevelDef, View } from "./types";
+import type { Art, LevelDef, View } from "./types";
 
 // Level 1, rune L: Langkaia, the quay on the water side of the Opera, and the first level anyone
 // plays. He comes out of the stage tower's door, walks down the marble roof to the quay, past the
@@ -470,6 +470,206 @@ function fortressHill(x: number, base: number) {
   for (let i = 0; i < 4; i++) box(x + 44 + i * 8, base - 50, 3, 4, GLASS.farWindow);
 }
 
+// --- What Loki has put on it (order 129, ADR 0107) --------------------------------------------------------------------------------------
+// The tower at Sørenga that is him, and the container crane on Sjursøya in leopard tights; the boa, the boots and the bollard are his
+// wardrobe's (`alive/wardrobe.ts`), handed in as `his`, since this file fetches nothing of feel's.
+
+type His = Parameters<NonNullable<Art["dressed"]>>[0];
+/** Sørenga's second block and its lower neighbour, as `sorenga` has them: the middle from the row's left, half the width, the height. */
+const TOWER = { dx: 41, w: 22, h: 56 };
+const NEXT = { dx: 71, w: 30, h: 38 };
+const SHORE = WATER - 2;
+
+/** The tower in his wig, his shades and his mouth. The wig comes off over one side, the block next door gets to try it on, and it goes in the fjord. */
+function towerOfHim(his: His) {
+  const { once, stamp, splash, gull, PLAIN } = his;
+  const hair = { up: 23, side: 24, down: 25, big: 1.5, locks: 21, teased: true };
+  const on = (k: number) => once(`the tower's wig ${k}`, () => his.hairOn(84, 78, 42, 38, TOWER.w, { ...hair, turn: k * 0.22, lean: k ? 1.5 : 0 }));
+  const next = (k: number) => once(`the next block's wig ${k}`, () => his.hairOn(84, 78, 42, 38, NEXT.w, k ? { ...hair, up: 18, side: 30 } : { ...hair, side: 28 }));
+  const loose = (deg: number) => once(`the tower's wig, off, ${deg}`, () => his.looseWig(84, hair, deg));
+  const glasses = (deg: number) => once(`the tower's shades ${deg}`, () => his.turn(his.shades(30, 9), deg, 1, 1, 66, 66, 33, 33));
+  const mouth = (k: "grin" | "oh" | "kiss") => once(`the tower's mouth ${k}`, () => his.lips(k));
+  const SIP = 64;
+  return {
+    ahead: [() => on(0), () => on(1), () => glasses(0), () => mouth("grin"), () => mouth("oh"), () => mouth("kiss"), () => next(0), () => next(1), ...[10, 20, 30, 60, 90, 120].map((d) => () => loose(d)), ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => () => glasses(k * 10))],
+    draw(x: number, y: number, age: number, t: number) {
+      const top = y - TOWER.h;
+      const calm = age >= PLAIN;
+      if (age < 0) {
+        // He is pleased with it: the hair stirs, and now and then he blows a kiss across the water.
+        const m = view.reduced ? 0 : t % 200;
+        stamp(mouth(m > 150 && m < 176 ? "kiss" : "grin"), x - 6, top + 19);
+        stamp(on(!view.reduced && t % 110 < 22 ? 1 : 0), x - 42, top - 33);
+        return stamp(glasses(0), x - 47, top - 23);
+      }
+      if (!calm) {
+        // His mouth: oh. Then it comes away like a sticker, side to side, down to the water.
+        if (age < 58) stamp(mouth(age < 46 ? "oh" : "kiss"), x - 6, top + 19);
+        else if (age < 104) {
+          const k = age - 58;
+          stamp(mouth("kiss"), Math.round(x - 6 + Math.sin(k * 0.17) * 7), Math.round(top + 20 + k * 0.66));
+        }
+        this.hair(x, y, top, age);
+        // The shades: one arm lets go, they swing from the other; then that one does too.
+        if (age < SIP + 26) {
+          const q = age - 10;
+          const f = Math.max(0, age - SIP);
+          const deg = q < 0 ? 0 : 78 - 78 * Math.cos(Math.min(q, 60) / 8) * Math.exp(-q / 30);
+          stamp(glasses(Math.max(0, Math.min(110, Math.round(deg / 10) * 10))), x - 47 - Math.round(f * 0.2), top - 23 + Math.round(f * f * 0.09));
+        }
+        splash(x - 14, y, age - SIP - 21, 9);
+      }
+      // Whoever lives there.
+      gull(x - 5, top, 1, calm ? PLAIN : age - 92, t);
+      gull(x + 7, top, -1, calm ? PLAIN : age - 112, t);
+    },
+    hair(x: number, y: number, top: number, age: number) {
+      const by = NEXT.dx - TOWER.dx;
+      const low = TOWER.h - NEXT.h;
+      const at = (f: ReturnType<typeof on>, dx: number, dy: number) => stamp(f, Math.round(x + dx) - 42, Math.round(top + dy) - 33);
+      if (age < 7) return at(on(1), 0, -Math.round(Math.sin((age / 7) * Math.PI) * 5));
+      if (age < 20) {
+        const q = (age - 7) / 13;
+        return at(q < 0.4 ? on(0) : loose(q < 0.7 ? 10 : 20), q * q * 17, q * 2);
+      }
+      if (age < 32) {
+        const q = (age - 20) / 12;
+        return at(loose(q < 0.5 ? 20 : 10), 17 + q * (by - 17), 2 + q * q * (low - 2));
+      }
+      // The neighbour's turn: down on it with a bump, a little hop of pride, and off the far side.
+      if (age < 60) return at(next(age < 36 || (age > 50 && age < 53) ? 1 : 0), by, low - (age > 43 && age < 51 ? Math.round(Math.sin(((age - 43) / 8) * Math.PI) * 4) : 0));
+      const k = age - 60;
+      const fall = k * 0.2 + k * k * 0.058;
+      const wet = NEXT.h - 8;
+      if (fall < wet) return at(loose(k < 7 ? 30 : k < 14 ? 60 : k < 20 ? 90 : 120), by + 6 + Math.min(k, 18) * 1.1, low + fall);
+      const q = k - 21;
+      splash(x + by + 26, y, q, 24);
+      if (q > 50) return;
+      // It floats a moment, and goes under with a last lock up.
+      const g = his.under(y - 1);
+      at(loose(120), by + 26 + q * 0.1, low + wet + (q < 10 ? 16 - q : 6 + Math.sin(q / 5) * 1.2 + Math.max(0, q - 24) * 1.1));
+      g();
+    }
+  };
+}
+
+/** A container crane on Sjursøya, across the harbour: its quay with a few containers, two legs, the boom and its stays, the driver's cab. */
+const CRANE = { w: 84, h: 86, x: 40 } as const;
+const STEELWORK = ["#8fa3b8", "#6d8299", "#51647a", "#3b4a5c"] as const;
+function crane(his: His) {
+  const { once, stamp, splash, gull, star, PLAIN } = his;
+  const beam = 42;
+  const ankle = 74;
+  const legs = [25, 50];
+  const itself = () =>
+    once("a container crane", () => {
+      const p = his.pix(CRANE.w, CRANE.h);
+      const S = STEELWORK;
+      his.fill(p, 0, 80, CRANE.w, 6, "#8d8a80");
+      his.fill(p, 0, 80, CRANE.w, 1, "#a8a598");
+      for (let x = 5; x < CRANE.w; x += 9) his.fill(p, x, 82, 1, 4, "#6f6c65");
+      for (const [x, y, c, d] of [[60, 75, "#7a4a40", "#643a32"], [60, 70, "#4d6a78", "#3d5562"], [72, 75, "#5d6f56", "#4a5a45"], [2, 75, "#4d6a78", "#3d5562"], [2, 70, "#8a7a52", "#716341"], [10, 75, "#7a4a40", "#643a32"]] as const) {
+        const w = x === 72 ? 12 : x === 10 ? 11 : 12;
+        his.fill(p, x, y, w, 5, c);
+        for (let i = 1; i < w; i += 2) his.fill(p, x + i, y + 1, 1, 4, d);
+      }
+      // The legs, their portal beam, the slighter frame over it.
+      for (const x of legs) his.fill(p, x, beam, 4, 80 - beam, S[1]), his.fill(p, x, beam, 1, 80 - beam, S[0]), his.fill(p, x + 3, beam, 1, 80 - beam, S[2]), his.fill(p, x - 1, 78, 6, 2, S[3]);
+      his.fill(p, 23, beam, 33, 4, S[1]);
+      his.fill(p, 23, beam, 33, 1, S[0]);
+      his.fill(p, 23, beam + 3, 33, 1, S[3]);
+      for (const x of legs) his.fill(p, x + 1, 22, 2, beam - 22, S[1]), his.fill(p, x + 2, 22, 1, beam - 22, S[2]);
+      for (let i = 0; i < 19; i++) his.put(p, 28 + Math.round(i * 1.2), beam - 1 - i, S[2]);
+      // The boom out over the water, its stays from the mast's top, the cab under it and the hook on its two lines.
+      his.fill(p, 0, 20, CRANE.w - 6, 3, S[1]);
+      his.fill(p, 0, 20, CRANE.w - 6, 1, S[0]);
+      for (let x = 2; x < CRANE.w - 8; x += 4) his.fill(p, x, 21, 1, 2, S[3]);
+      for (let y = 4; y < 20; y++) his.put(p, 37 + Math.round((20 - y) * 0.2), y, S[1]), his.put(p, 38 + Math.round((20 - y) * 0.2), y, S[2]);
+      for (let i = 0; i < 38; i++) his.put(p, 40 - i, 4 + Math.round(i * 0.42), S[2]);
+      for (let i = 0; i < 36; i++) his.put(p, 41 + i, 4 + Math.round(i * 0.45), S[2]);
+      his.fill(p, 14, 23, 8, 6, "#d8d4c6");
+      his.fill(p, 15, 24, 6, 3, "#4a5c6c");
+      his.fill(p, 14, 28, 8, 1, S[3]);
+      his.fill(p, 7, 23, 1, 13, S[3]);
+      his.fill(p, 10, 23, 1, 13, S[3]);
+      his.fill(p, 5, 36, 8, 2, "#a88a4a");
+      return p;
+    }, null);
+  /** Leopard tights on its two legs, the studded belt round its beam; `d` rows pulled down, in folds about its ankles. */
+  const tights = (d: number) =>
+    once(`the crane's tights ${d}`, () => {
+      const p = his.pix(CRANE.w, CRANE.h);
+      const I = his.INK;
+      const top = beam - 3 + d;
+      const more = Math.round(d / 9);
+      for (let y = top + 3; y < ankle; y++) {
+        const hips = y < top + 11 - more;
+        const fold = d > 0 && (y - top) % Math.max(2, 6 - more) === 0;
+        for (let x = 0; x < CRANE.w; x++) {
+          const leg = legs.find((l) => x >= l - 3 - more && x <= l + 6 + more);
+          const inHips = hips && x >= legs[0] - 3 - more && x <= legs[1] + 6 + more && !(y > top + 7 && x > 36 && x < 43);
+          if (leg === undefined && !inHips) continue;
+          const spot = (x * 5 + (y - d) * 7) % 11 < 2 || ((x * 3 + (y - d) * 5) % 17 === 0);
+          const right = leg !== undefined && x > leg + 3;
+          his.put(p, x, y, fold ? I.y : spot ? I.k : right ? I.y : I.Y);
+        }
+      }
+      for (let x = legs[0] - 4 - more; x <= legs[1] + 7 + more; x++) for (let j = 0; j < 3; j++) his.put(p, x, top + j, j === 1 && x % 3 === 0 ? I.W : I.k);
+      his.rows(p, 36, top - 1, ["LLLLLL", "LkkkkL", "LkWWkL", "LkkkkL", "LLLLLL"], I);
+      return p;
+    });
+  /** His white boots on its feet, the leg-warmers over them. */
+  const boots = () =>
+    once("the crane's boots", () => {
+      const p = his.pix(CRANE.w, CRANE.h);
+      for (const x of legs) his.rows(p, x - 5, ankle - 4, ["..HHHHHHHH..", ".HPHHhHPHHh.", ".HHPHHhHPHh.", ".LLLLLLLLLL.", "..WWWWWWw...", "..WWWWWWWw..", ".WWWWWWWWWW.", ".wwwwwwwwwww", ".kkk..kkkkkk"], his.INK);
+      return p;
+    });
+  const DROPS = [4, 9, 15, 21, 26];
+  return {
+    ahead: [itself, () => tights(0), boots, ...DROPS.map((d) => () => tights(d))],
+    draw(x: number, y: number, age: number, t: number) {
+      const X = x - CRANE.x;
+      const Y = y - CRANE.h + 6;
+      const calm = age >= PLAIN;
+      stamp(itself(), X, Y);
+      his.glow(X + 15, Y + 24, 6, 3, "window");
+      if (age < 0) {
+        stamp(tights(0), X, Y);
+        return stamp(boots(), X, Y);
+      }
+      if (!calm && age < 92) {
+        // The buckle gives. They hold a moment; then they are round its ankles. Then all of it goes over the edge.
+        const d = age < 14 ? 0 : age < 18 ? DROPS[0] : age < 21 ? DROPS[1] : age < 24 ? DROPS[2] : age < 27 ? DROPS[3] : DROPS[4];
+        const k = age - 56;
+        const g = k > 0 ? his.under(y + 2) : null;
+        const go = k > 0 ? Math.round(k * k * 0.05) : 0;
+        stamp(tights(d), X, Y + (age > 27 && age < 31 ? 1 : 0) + go);
+        stamp(boots(), X, Y + go);
+        g?.();
+        star(X + 39, Y + beam - 2, age - 2, 10);
+        splash(X + 28, y + 2, k - 18, 15);
+        splash(X + 53, y + 2, k - 21, 15);
+      }
+      gull(X + 66, Y + 20, -1, calm ? PLAIN : age - 60, t);
+      gull(X + 3, Y + 20, 1, calm ? PLAIN : age - 84, t);
+    }
+  };
+}
+
+function dressed(his: His) {
+  const tower = towerOfHim(his);
+  const lift = crane(his);
+  const [end, club, pier, promenade, quay] = [0, 1, 2, 3, 4];
+  return [
+    { name: "boa", flag: end, at: 1, x: 63 * TILE + 5, y: WATER, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 34, age, t) },
+    { name: "tower", flag: club, at: 0.4, x: 1500, dx: TOWER.dx, y: SHORE, half: 80, ends: 190, ahead: tower.ahead, draw: (x: number, y: number, age: number, t: number) => tower.draw(x, y, age, t) },
+    { name: "boots", flag: pier, at: 0.4, x: 1968, dx: 0, y: SHORE, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
+    { name: "crane", flag: promenade, at: 0.4, x: 2380, y: SHORE, half: 60, ends: 150, ahead: lift.ahead, draw: lift.draw },
+    { name: "bollard", flag: quay, at: 1, x: 181 * TILE + 8, y: WATER, half: 90, ends: his.BOLLARD_ENDS, ahead: his.BOLLARD_PICTURES, draw: his.bollard }
+  ] as const;
+}
+
 export const LANGKAIA: LevelDef = {
   id: "langkaia",
   rune: 0,
@@ -514,6 +714,7 @@ export const LANGKAIA: LevelDef = {
     { id: "github", tile: "v", sign: "Verkstedet", href: "https://github.com/larsekhansen" }
   ],
   art: {
+    dressed,
     far: (v) => drawOsloHills(v.sky, WATER),
     // The fjord's islands and Ekeberg's hillside, Langkaia's own (order 44), with feel's file.
     mid: (v) => (drawFjord(v.t, WATER), TEXTURED.prop?.("islands", WATER, 0)),

@@ -345,3 +345,6 @@ a player meets it on a phone and settled by looking the two doubts order 68 left
   each running aslant through one to three beds; each bed is its own shade of the rock with the rock's grain in it, so no bed is one flat
   fill; on the middle face one block has slipped, and each face has rubble at its foot. Its drill holes, crack and rust stain, its
   benches' lit tops, its box and its one copy are as they were; its colours are the same five.
+
+**Order 129, the third question** ([0107](0107-he-has-dressed-the-city-up.md)): "should the glamour touch it" is now yes, for what Loki has dressed up and a flag gives back.
+A prop that is only a prop is still Oslo's, with no neon.
