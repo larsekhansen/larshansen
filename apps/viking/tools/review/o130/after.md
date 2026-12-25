@@ -75,11 +75,30 @@ Today > closer, along each level's route with the page's body, in steps (60 a se
 - **The view's fastest step across** is higher at Ekeberg (10.3 to 11.6 on the Android) and Vigelandsparken (13.0 to 16.1), where he turns to an enemy and the view hurries to show it; the most in any level is
   18.3 (18.4 before). Down, it is 12.0 at Stortinget and 11.4 at Ekeberg (9.9 and 9.6), as the view stops looking up at something over him.
 - **The least warning** is less in most rows and never under a second: the least is 60 steps.
+- **At a start the T-bane door behind him** is partly out of view, and its sign with it, in the seven levels that open beside one; at Langkaia it is wholly out. At Langkaia's second flag the pink wig is cut by the view's
+  right side on the Android.
+- **At Slottet's second flag** a gull gets its arrow at the view's side where today it has none yet: the view stands farther ahead there, so the gull is nearer to it.
 - **Flat rows** (`render/upright.test.ts`): on 360 x 640 Rådhuset's end is 31.7 % one wall of brick (the strip of fjord beside it is out of view), and Østensjøvannet's old mud 18.5 % (16.6). Both named.
 - **Speeds that carry something** (`alive/speeds.test.ts`, order 103): one fewer across most of Slottet and Ekeberg, two fewer at Akerselva.
 - **Stortinget's railing and bench** cover 94 of 180 px at one place, where the rule is half.
 
-## 5. Found and not fixed
+## 5. The other measures
+
+On `c644e45`, whose `apps` and `packages` are the final ones but for this folder.
+
+- **`&wide` upright** (iPhone): 86 of the 86 addresses of the 85-place list byte-identical to origin/main's build, to the pixel. **On its side and on a desktop**, without `&wide`: 86 of 86 each. **Upright without it**: 46 of 86
+  the same; the 40 others are the eight closer levels' five each.
+- **The 51 run files** (17 levels, three ways of playing) and **the maze's ghosts** byte-identical. **The front page** 28 of 28.
+- **Suites**: the game's own 1279 pass, 0 fail in 399.1 s (origin/main's 1248 in 399.1 s, one after the other on the same machine); with `REACH=classic` and with `TYPE=system` 1279 and 0 each. pixelkit 233, the
+  maze 269, the front page 18, no failure. The frame walk 55 of 55. The mirrored walk 33 pass, 1 fail (Korketrekkeren, as before). `tsc` clean in every app and `-p tools`; the root build exits 0.
+- **Lars's four new addresses** came up as named against a local build (`tools/links.ts`, 4 of 4). The rest of the page was not run.
+- **Pictures looked at**, today beside closer, on the iPhone and the 360 Android: each closer level's start, second flag and fullest place; Langkaia's show (order 128) from where he starts, where Loki, his hand, the tower
+  and the board are whole; and all 29 signs of the eight levels, whose words are whole with him clear under them.
+- **The first script**: 53,501 bytes gzipped, 27 more than main's 53,474.
+- **A frame's cost** is the same: closer against the page's own, the same place drawn both ways in one page, 30 places a level, mean ms: iPhone 15.54 and 15.45 (Langkaia), 19.67 and 19.66 (Slottet), 14.53 and
+  14.54 (Vigelandsparken); Android 13.79 and 14.06, 18.77 and 18.94, 13.43 and 13.37. Three in ten fewer art pixels did not make it faster.
+
+## 6. Found and not fixed
 
 - **A page that changes its size while he runs puts him outside the view for a moment**, in every level at the page's own width, and it did before this order. Walked at 360 x 800 with the camera put on him every tenth step: 8 px outside at a run, and up to 41 as he is thrown or dashes (Holmenkollen 41, Nordmarka 39, Akershus 26). The camera is put on him
   at once, but still counts on trailing behind (`LAG` in `alive/lead.ts`, twice). The closer view is mended (`Lead.put`). The page's own is left, for it must be byte-identical to today's. It also means that a
