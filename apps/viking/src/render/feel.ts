@@ -1717,7 +1717,7 @@ export function createFeel(host: Host) {
       moments.draw(bar, () => padBoxes(pad, stageTop));
     },
 
-    /** Loki is on, across the water (order 128): the place's name waits. */
+    /** Loki is on, across the water (order 128): the place's name and a sign's words wait. */
     holds: quay.holds,
 
     /**

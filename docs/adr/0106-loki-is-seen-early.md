@@ -34,7 +34,9 @@ level as it was.
 right in front of it. The tower is in view both ways up, is out of reach across the water, and follows a runner for four seconds. On a phone on
 its side the view leaves the tower's top behind as he runs down the roof, so Loki comes down with it, in the window cleaner's cradle.
 
-**6. The level's name waits until he has gone,** as it already waits for a bubble's words: first the scene, then the title.
+**6. The level's name waits until he has gone,** as it already waits for a bubble's words: first the scene, then the title. The words of
+the sign at the roof's foot wait too: on a phone on its side they lay over him for a player who runs. Whoever still stands there when he has gone reads them
+then, and everyone does on any other visit.
 
 **7. No one waits for his file.** The drawing (`src/show/`) is asked for after the level's first picture. If it is not there a third of a second after
 the show was due, the glamour is simply on, and it is tried again the next time.

@@ -1696,12 +1696,13 @@ function render(alpha: number) {
 
   const door = state.mode === "play" && !state.flight && !state.finished ? doorAt(p.body, scene.doors) : null;
   const bench = state.mode === "play" && !state.finished && !scene.map && !p.sitting ? benchAt(p) : null;
-  // A sign he is standing by speaks in a bubble; so does the mound's stop while he has no feather.
+  // A sign he is standing by speaks in a bubble (not over Loki: at Langkaia's first visit it waits until he has gone, order 128); so does
+  // the mound's stop while he has no feather.
   const cx = shown.x + PLAYER.w / 2;
   let bubble: { x: number; y: number; lines: string[]; align?: "left" } | null = null;
   let spoke: { x: number; y: number; lines: string[] } | null = null;
   if (state.mode === "play" && !door) {
-    const sign = scene.signs.find((s) => Math.abs(cx - s.x) < 28 && Math.abs(shown.y + PLAYER.h - s.bottom) < 8);
+    const sign = !feel?.holds() && scene.signs.find((s) => Math.abs(cx - s.x) < 28 && Math.abs(shown.y + PLAYER.h - s.bottom) < 8);
     if (sign) {
       const def = scene.def.signs[sign.i];
       bubble = spoke = { x: sign.x, y: sign.bottom - 30, lines: (fingers() && def?.touch ? def.touch[lang] : def?.lines[lang]) ?? [] };

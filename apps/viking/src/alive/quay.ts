@@ -119,7 +119,7 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
       asked = w.asked;
       Object.assign(ring, { on: true, x: 0, y: 0, r: 0, tubes: 0, fade: 0 });
     },
-    /** The place's name waits until he has gone (a cold open, then the title), on the ground that a bubble's words are up (`plated`, main.ts). */
+    /** The place's name waits until he has gone (a cold open, then the title), and so do a sign's words, which on a phone on its side lay over him (main.ts). */
     holds: () => ring.on && !view.reduced && (since < 0 || age() < AT.snatch + 20),
     /** After a picture of it: the show's file asked for; and once it is here, his pictures made one at a time. */
     drawn() {

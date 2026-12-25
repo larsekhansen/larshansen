@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { view } from "@larshansen/pixelkit/paint";
 import { ENEMY, ROLES, STAND } from "@larshansen/pixelkit/palette";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
@@ -148,6 +149,30 @@ describe("shown once, and only where it is wanted", () => {
     const quay = createQuay(() => undefined, async () => none);
     quay.visit(newPlay(await loadLevel("akershus")));
     expect(ring.on).toBe(false);
+  });
+});
+
+describe("nothing is written over him", () => {
+  test("the place's name and a sign's words wait from the first picture until he has gone, and no longer", async () => {
+    at("?debug&glamour");
+    const quay = createQuay(() => undefined, async () => none);
+    const p = newPlay(def);
+    expect(quay.holds()).toBe(false);
+    quay.visit(p);
+    let held = 0;
+    for (let n = 0; n < IDLE + AT.out + 2; n++) {
+      if (quay.holds()) held++;
+      else expect(n).toBeGreaterThan(IDLE + AT.snatch);
+      stepPlay(p, { left: false, right: false, jumpHeld: false, jumpPressed: false });
+      quay.step(p);
+    }
+    expect(held).toBeGreaterThan(IDLE + AT.snatch);
+    expect(quay.holds()).toBe(false);
+  });
+  test("the page asks before it lets a sign speak or the name come up", () => {
+    const main = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
+    expect(main).toContain("const sign = !feel?.holds() && scene.signs.find(");
+    expect(main).toContain("if (story?.isConnected || feel?.holds()) {");
   });
 });
 

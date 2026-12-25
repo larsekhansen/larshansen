@@ -6,7 +6,7 @@ No change to `packages/pixelkit`. Decision record: `docs/adr/0106-loki-is-seen-e
 | Part | | What still looks weakest in it |
 |---|---|---|
 | The view stands where it will stand (#451) | done | Seen in still pictures and a headless page, not on a phone |
-| The show at Langkaia | done | For a runner on a phone on its side the Opera sign's own words lie over Loki while he sees the viking and rejoices |
+| The show at Langkaia | done | For a runner on a phone on its side he is brought down close to the street by the cradle. (At hand-back the Opera sign's own words lay over him there; the lead mended it in review: the sign waits until he has gone) |
 | The far glimpses, Slottet and Bjørvika | not begun | Left for want of room in the round, as the order allows |
 
 ## 1. The view stands where it will stand
@@ -51,6 +51,7 @@ How far each of the 85 places moved: section 5.
 - He stands on the MUNCH tower, not on the billboard. Upright the board shows two letters at the start and a runner goes right in front of it.
 - On its side he comes down with the view in a window cleaner's cradle, or a runner would lose him at the pose.
 - The level's name waits until he has gone, as it does for a bubble's words. Its words are untouched.
+- The sign at the roof's foot waits for the same (the lead, in review). Its words are untouched too.
 - `quality.show` keeps the far layers from being kept from frame to frame on a weak phone while he is on.
 
 ## 4. The measures
@@ -98,5 +99,5 @@ places) were not measured one by one.
 - A measuring script that gives the page frames a thousand seconds ahead freezes it at the next change of level (Slottet to Holmenkollen, upright), on origin/main as
   here: four times of four, and none of four without it. A visitor has no such clock.
 - A page stepped by hand keeps a sign's words up longer than a live one does, so in the strips of a runner the Opera's words are still there at the kiss. Played
-  live they had gone.
+  live they had gone. (The strips were taken before the sign waited for him.)
 - Pictures put together in one browser do not show #451, because the page's own frames run there and the view has slid into place. The still pictures do.
