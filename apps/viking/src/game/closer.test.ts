@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { TILE } from "@larshansen/pixelkit/config";
 import { viewFor } from "@larshansen/pixelkit/stage";
 import { CLOSER, closerView, lookDown } from "../alive/closer";
+import { EASY } from "../alive/lead";
 import { BUILT, ENCORE_STOP, loadLevel } from "../levels/index";
 import type { LevelDef } from "../levels/types";
 import { MIN_WIDTH } from "../view";
-import { PROMISE_PHONES, dropsSeen, promiseWalk, putOnHim, sightWalk } from "./framewalk";
+import { PROMISE_PHONES, dropsSeen, opens, promiseWalk, putOnHim, sightWalk } from "./framewalk";
 
 // Order 130 (ADR 0109): on an upright phone a level that has earned it is drawn one whole step closer. What it must hold to keep that, on
 // the three phones the pictures stand for and on the screens a browser's bars leave: ADR 0008's promise with no fault, as far ahead at a
@@ -89,6 +90,23 @@ describe("a level drawn closer (order 130)", () => {
     console.log(`Ahead of him, the page's own view to the closer one:\n  ${said.join("\n  ")}`);
     expect(bad).toEqual([]);
   }, 60_000);
+
+  test("as it opens he sees as far ahead as in the page's own view, which is held at the world's edge there (Loki's board at Langkaia)", async () => {
+    const bad: string[] = [];
+    for (const id of closers()) for (const r of await opens(id, [...PROMISE_PHONES, ...OTHERS])) {
+      // A phone at a ratio of 2 loses more than there is behind him: he stands at his least room there (`EASY`).
+      if (r.near < r.own - 1 && r.behind > EASY + 0.5) bad.push(`${id} ${r.phone}: ${r.near.toFixed(0)} px ahead, ${r.own.toFixed(0)} in the page's own`);
+    }
+    expect(bad).toEqual([]);
+  }, 60_000);
+
+  test("what order 128 shows him from Langkaia's start stands as clear of the view's side as in the page's own view, and he 24 px from his", async () => {
+    // Loki, his board and the tower he stands on are on the near layer (0.4). His hand, where the ring sets out, was cut off without `Closer.opens`.
+    for (const r of await opens("langkaia")) {
+      expect(r.far(0.4), r.phone).toBeGreaterThan(-2.5);
+      expect(r.behind, r.phone).toBeGreaterThan(24);
+    }
+  });
 
   test("no edge anywhere in it hides a landing that the page's own view shows, on any phone", async () => {
     const bad: string[] = [];

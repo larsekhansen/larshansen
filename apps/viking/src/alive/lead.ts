@@ -61,9 +61,8 @@ export const BACK_STEPS = [TURN_STEPS, 50] as const;
 /**
  * The lead, art pixels (positive to the right), after `elapsedMs`, for his `facing` and speed `vx`. `snap` (a level's start, a door, a
  * stepped picture) puts it where it should be at once. `own`: a carrier leads the camera itself (the sledge's lead): no speed lead then.
- * `less`: how much narrower a closer level's view is than the page's own (order 130, `alive/closer.ts`): half of it more, the way he faces,
- * so the view's edge ahead stands where the wider view's would, and what is missing is missing behind him. `way`: which way is ahead for
- * that, where it is not the way he faces (`wayOf`).
+ * `less`: how much narrower a closer level's view is than the page's own (order 130, `alive/closer.ts`), whose back is then cut off
+ * (`backCut`). `way`: which way is ahead for that, where it is not the way he faces (`wayOf`).
  */
 export function leadOf(l: Lead, facing: number, vx: number, elapsedMs: number, snap: boolean, own = false, less = 0, way = facing): number {
   const v = own ? 0 : vx;
@@ -90,8 +89,18 @@ export function leadOf(l: Lead, facing: number, vx: number, elapsedMs: number, s
   // Put there at once the camera trails nothing, so what makes up for its trailing is too much: at a run it put him past a closer view's side
   // (a browser's bars going away in the middle of a run). The page's own view has the same fault and keeps it for now, so that it stays as it
   // was to the pixel: he can be 8 px outside it there, and up to 41 (`tools/review/o130/after.md`, "Found and not fixed").
-  return l.face * LOOK_AHEAD + l.v * ((snap && less ? 0 : LAG) + AHEAD_STEPS) + (less ? (l.back * less) / 2 : 0);
+  return l.face * LOOK_AHEAD + l.v * ((snap && less ? 0 : LAG) + AHEAD_STEPS);
 }
+
+/**
+ * Where a closer view `vw` wide looks, `x` being where the page's own (`less` wider) would (order 130): the same picture with its back cut off,
+ * so its edge ahead stands where the wider view's stands, at the world's ends (`width`) too, where that one is held. `opens`: how far past the
+ * world's start it is held as he looks into the level (`Closer.opens`); gone as he runs.
+ */
+export const backCut = (l: Lead, x: number, less: number, vw: number, width: number, opens = 0): number => {
+  const half = (vw + less) / 2;
+  return Math.max(half + opens * Math.max(0, l.back), Math.min(width - half, x)) + (l.back * less) / 2;
+};
 
 /** Which way he goes, for a closer view's back: the way he faces, or the way he is carried, faster than half his run, while he stands. */
 export const wayOf = (p: Play, moved: number): number => (Math.abs(p.body.vx) < 0.5 && Math.abs(moved) > 1 && Math.abs(moved) <= MOVED ? Math.sign(moved) : p.body.facing);

@@ -20,6 +20,8 @@ Decision record: `docs/adr/0109-the-view-is-as-close-as-the-level-allows.md`. Ho
 
 - **The view** (`alive/closer.ts`): one step of `k`, on a screen at least 1.65 times as tall as it is wide. Squatter ones (360 x 560) keep today's: there the closer view hides landings.
 - **The camera** (`alive/lead.ts`): today's view with its back cut off. He is led by half of what the view lost, in the way he goes. After a turn the back waits 18 steps and is round by step 50.
+- **At a level's start** the page's own view is held at the world's edge and shows more ahead than his lead alone would. The closer view's back is cut off from that picture. At Langkaia it stands 24 px
+  farther still until he runs (`Closer.opens`), for a far layer goes less than the lane does: without it Loki's pointing hand and the end of his board were outside the picture on the 360-wide Android.
 - **What is behind him** no longer pulls the view back before it can reach him, or when he outruns it.
 - **Deep drops** (`Closer.down`): six of the levels name the edges where the view looks down. Most are for short screens alone.
 - **A camera put on him at once** (a page that changes its size in the middle of a run: a browser's bars going away) counts on no trailing and on no more than a full run. Without it he was out of the
@@ -41,8 +43,8 @@ Today > closer, along each level's route with the page's body, in steps (60 a se
 |  | 360 Android | 76 > 63 | - > - | 90 > 138 | 93 > 123 | 145 > 145 | 154 > 154 | 73 > 274 | 273 > 1981 | 0 > 6 | 15.4 > 7.8 | 123 > 102 |
 |  | Pixel | 76 > 63 | - > - | 91 > 138 | 94 > 124 | 145 > 145 | 154 > 154 | 69 > 265 | 255 > 1965 | 0 > 6 | 15.4 > 7.9 | 126 > 102 |
 | Akerselva | iPhone | 76 > 63 | - > - | 115 > 140 | 74 > 74 | 111 > 78 | 128 > 125 | 9 > 124 | 133 > 1503 | 0 > 3 | 16.0 > 13.4 | 120 > 97 |
-|  | 360 Android | 75 > 60 | - > - | 98 > 131 | 71 > 74 | 106 > 72 | 114 > 117 | 59 > 308 | 290 > 1702 | 0 > 9 | 16.5 > 13.5 | 112 > 94 |
-|  | Pixel | 75 > 60 | - > - | 99 > 132 | 72 > 74 | 106 > 73 | 115 > 118 | 55 > 300 | 280 > 1688 | 0 > 9 | 16.6 > 13.5 | 114 > 94 |
+|  | 360 Android | 75 > 60 | - > - | 98 > 131 | 71 > 74 | 106 > 72 | 114 > 117 | 59 > 307 | 290 > 1702 | 0 > 9 | 16.5 > 13.5 | 112 > 94 |
+|  | Pixel | 75 > 60 | - > - | 99 > 132 | 72 > 74 | 106 > 73 | 115 > 118 | 55 > 299 | 280 > 1688 | 0 > 9 | 16.6 > 13.5 | 114 > 94 |
 | Stortinget | iPhone | 72 > 72 | - > - | 121 > 146 | 52 > 50 | 101 > 65 | 143 > 136 | 0 > 37 | 80 > 1260 | 0 > 0 | 18.4 > 18.3 | 130 > 105 |
 |  | 360 Android | 71 > 71 | - > - | 108 > 137 | 52 > 50 | 88 > 58 | 134 > 128 | 6 > 135 | 170 > 1733 | 0 > 10 | 17.3 > 17.4 | 121 > 98 |
 |  | Pixel | 71 > 71 | - > - | 109 > 138 | 52 > 50 | 89 > 58 | 135 > 128 | 5 > 126 | 165 > 1711 | 0 > 10 | 17.4 > 17.4 | 123 > 100 |
@@ -50,11 +52,11 @@ Today > closer, along each level's route with the page's body, in steps (60 a se
 |  | 360 Android | 82 > 68 | - > - | 84 > 111 | 41 > 83 | 46 > 28 | 46 > 104 | 48 > 412 | 363 > 2100 | 0 > 78 | 10.3 > 11.6 | 105 > 84 |
 |  | Pixel | 82 > 69 | - > - | 85 > 111 | 42 > 83 | 47 > 28 | 47 > 104 | 46 > 400 | 355 > 2088 | 0 > 75 | 10.3 > 11.6 | 107 > 84 |
 | Vigelandsparken | iPhone | 64 > 63 | - > - | 90 > 158 | 117 > 139 | 108 > 119 | 119 > 156 | 94 > 412 | 351 > 1992 | 0 > 9 | 14.2 > 15.4 | 139 > 115 |
-|  | 360 Android | 63 > 60 | - > - | 74 > 149 | 107 > 130 | 90 > 114 | 102 > 147 | 171 > 607 | 526 > 2107 | 0 > 15 | 13.0 > 16.1 | 131 > 107 |
-|  | Pixel | 63 > 60 | - > - | 74 > 150 | 107 > 130 | 91 > 114 | 103 > 148 | 168 > 599 | 515 > 2103 | 0 > 15 | 13.1 > 16.1 | 133 > 109 |
+|  | 360 Android | 63 > 60 | - > - | 74 > 149 | 107 > 130 | 90 > 114 | 102 > 147 | 171 > 605 | 526 > 2107 | 0 > 15 | 13.0 > 16.1 | 131 > 107 |
+|  | Pixel | 63 > 60 | - > - | 74 > 150 | 107 > 130 | 91 > 114 | 103 > 148 | 168 > 597 | 515 > 2103 | 0 > 15 | 13.1 > 16.1 | 133 > 109 |
 | Østensjøvannet | iPhone | 99 > 87 | 87 > 87 | 117 > 153 | 118 > 155 | 113 > 138 | 162 > 162 | 0 > 123 | 187 > 1850 | 0 > 0 | 6.8 > 4.3 | 142 > 118 |
-|  | 360 Android | 97 > 84 | 87 > 87 | 101 > 144 | 101 > 146 | 97 > 129 | 153 > 153 | 91 > 365 | 320 > 2305 | 0 > 1 | 8.5 > 4.7 | 134 > 110 |
-|  | Pixel | 97 > 84 | 87 > 87 | 101 > 144 | 102 > 146 | 98 > 130 | 154 > 154 | 86 > 350 | 311 > 2286 | 0 > 1 | 8.4 > 4.6 | 136 > 113 |
+|  | 360 Android | 97 > 84 | 87 > 87 | 101 > 144 | 101 > 146 | 97 > 129 | 153 > 153 | 91 > 364 | 320 > 2305 | 0 > 1 | 8.5 > 4.7 | 134 > 110 |
+|  | Pixel | 97 > 84 | 87 > 87 | 101 > 144 | 102 > 146 | 98 > 130 | 154 > 154 | 86 > 349 | 311 > 2286 | 0 > 1 | 8.4 > 4.6 | 136 > 113 |
 
 - **Ahead at a full run** (held 20 steps, a second after a turn) is no less anywhere by more than 1.7 px, but at Akerselva, column 38, two places, just after he was thrown: 8.4 px on the iPhone, 14.3 on the Android.
 - **The camera on a turn on plain ground:** its fastest step is 5.83 art px in both. In CSS px every step is a fifth larger, for everything is.

@@ -47,8 +47,11 @@ export interface Arena {
  * A level drawn closer on an upright phone (order 130). `down`: where a drop is deeper than the closer view shows of itself, the view looks
  * down: between `x0` and `x1` (world x), with his feet at `y` or higher, by `by` art px, eased in over four tiles across and two up; by
  * `short` where the screen is short (`SHORT` in `alive/closer.ts`: a browser's bars take a fifth of it), `by` if left out.
+ * `opens`: how much farther ahead the view stands as the level opens, before he runs, art px: a far layer goes less than the lane does, so what
+ * it shows ahead of him there is less than in the page's own view (Loki on his tower at Langkaia).
  */
 export interface Closer {
+  opens?: number;
   down?: readonly { x0: number; x1: number; y: number; by: number; short?: number }[];
 }
 

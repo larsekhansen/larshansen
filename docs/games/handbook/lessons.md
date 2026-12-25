@@ -29,6 +29,8 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A walk measures what it was told to** (order 130): every number said he saw as far ahead as today, and the first look at the finished sheet showed Loki's board cut off at Langkaia's start. The walk left the
+  start out, and a far layer moves less than the lane. *Look at the pictures the order names before the long run of checks, not after it, and give what you find a test (`opens` in `game/framewalk.ts`).*
 - **A still picture is not what a player sees at a run** (order 130): `&auto&steps=<n>` puts the camera on him at once, and it stood 16 px or more too far ahead. The first strips had him outside the picture, on the live
   build too, while the walk said he was well inside. *Take a strip from a camera that has followed him (`g.tick()` and `g.draw(1, 1000 / 60)` for 200 steps before the first picture:
   `~/.cache/claude-scratch-larshansen/o130/bin/live.js`). When a picture and a measure disagree, one of them has found something: here a fault a player can meet.*

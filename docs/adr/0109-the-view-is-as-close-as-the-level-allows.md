@@ -15,7 +15,7 @@ Decided 2026-12-25 by the order 130 implementer, on the lead's order (`docs/game
 **1. The least width is the level's.** A level that has earned it (`LevelDef.closer`) asks for 180 (`CLOSER` in `alive/closer.ts`): one whole step of the kit's `k`, never two. He is 28 CSS px
 tall on the iPhone and the 360-wide Android (23 before), 32 on the Pixel (27). The line map, the maze, a phone on its side, a tablet and a desktop are as they were.
 
-**2. What the view loses is behind him.** The camera leads him by half of what the view lost, in the way he goes, so the edge ahead stands where today's stands. After a turn it waits as long as the
+**2. What the view loses is behind him.** The camera leads him by half of what the view lost, in the way he goes, so the edge ahead stands where today's stands, at a level's start too, where today's is held at the world's edge. After a turn it waits as long as the
 turn takes (18 steps) and is round by step 50, so the view does not turn faster for it. Carried along while he stands (Rådhuset's gondola), the way he is carried is ahead.
 
 **3. An enemy behind him gets less room than one in front.** In the closer view the camera no longer goes back for what is behind him before it can reach him, or for what he outruns.

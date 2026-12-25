@@ -28,7 +28,7 @@ import { view } from "@larshansen/pixelkit/paint";
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 import { createZone, frameArena, lookUp, type Zone } from "../alive/arena";
-import { AHEAD_STEPS, arrowFor, createLead, leadOf, threats, wayOf, type Lead } from "../alive/lead";
+import { AHEAD_STEPS, arrowFor, backCut, createLead, leadOf, threats, wayOf, type Lead } from "../alive/lead";
 import { closerView, lookDown, type Less } from "../alive/closer";
 import { WINDUP, enemyBox, type Enemy } from "./enemies";
 import { padSides } from "../view";
@@ -188,6 +188,7 @@ function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number
   s.px = b.x;
   if (how.lead) {
     focus.x += leadOf(s.lead, focus.facing, b.vx, 1000 / 60, snap, p.riding, s.less.w, wayOf(p, moved));
+    if (s.less.w) focus.x = backCut(s.lead, focus.x, s.less.w, v.w, p.map.width, p.def.closer?.opens);
     focus.facing = 0;
   }
   if (how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing, moved, s.less.w ? s.lead : undefined);
@@ -959,6 +960,29 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
       pace: { x: [po.x, pn.x], y: [po.y, pn.y], change: [po.change, pn.change], where: `step ${pn.at}, column ${Math.round(hx(pn.at) / TILE)}` },
       land: { all: lands.length, later, least: seen, below }
     };
+  });
+}
+
+/**
+ * Where the view ends ahead of him as a level opens, art px from him, in the page's own view and in the closer one (order 130): there the page's
+ * own is held at the world's edge and shows more ahead than his lead alone would. `behind`: what the closer one leaves him behind. `far`: how
+ * much nearer (over nought: farther from) the view's side to the right a thing on a far layer at that depth stands in the closer one.
+ */
+export async function opens(id: string, phones: [number, number, number][] = PROMISE_PHONES): Promise<{ phone: string; own: number; near: number; behind: number; far: (f: number) => number }[]> {
+  const p = newPlay(await loadLevel(id), { feel: SNAPPY });
+  return phones.map(([w, h, d]) => {
+    let behind = 0;
+    const at: { w: number; mid: number }[] = [];
+    const [own, near] = [false, true].map((closer) => {
+      const s = shotOf(w, h, d, "", NONE, closer);
+      look(s, p);
+      const x = p.body.x + PLAYER.w / 2 - s.cam!.x;
+      const ahead = p.body.facing > 0 ? s.view.w - x : x;
+      behind = s.view.w - ahead;
+      at.push({ w: s.view.w, mid: s.cam!.x + s.view.w / 2 });
+      return ahead;
+    });
+    return { phone: `${w}x${h}@${d}`, own, near, behind, far: (f) => (at[1].w - at[0].w) / 2 + (at[1].mid - at[0].mid) * f };
   });
 }
 

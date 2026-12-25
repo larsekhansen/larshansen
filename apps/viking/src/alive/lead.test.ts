@@ -3,7 +3,7 @@ import { LOOK_AHEAD, follow } from "@larshansen/pixelkit/camera";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
-import { AHEAD_STEPS, EASY, LAG, ROOM, TURN_STEPS, arrowFor, createLead, dangerOf, leadOf, threats } from "./lead";
+import { AHEAD_STEPS, EASY, LAG, ROOM, TURN_STEPS, arrowFor, backCut, createLead, dangerOf, leadOf, threats } from "./lead";
 import { closerView } from "./closer";
 import { WINDUP, enemyBox, type EnemyDef } from "../game/enemies";
 import { newPlay, stepPlay, type Play, type PlayIntent } from "../game/play";
@@ -66,6 +66,7 @@ function camera(vw: number, less = 0) {
       const b = p.body;
       const focus = { x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h / 2, facing: b.facing as number };
       focus.x += leadOf(lead, focus.facing, b.vx, STEP, cam === null, false, less);
+      if (less) focus.x = backCut(lead, focus.x, less, vw, p.map.width);
       focus.facing = 0;
       if (keep) threats(p, focus, vw, Math.sign(lead.face) || b.facing, b.vx, less ? lead : undefined);
       cam = follow(cam ?? { x: 0, y: 0 }, focus, { width: p.map.width, bottom: p.map.height }, { w: vw, h: 400 }, STEP, cam === null);
