@@ -3527,6 +3527,7 @@ Before: `tools/review/o130/before.md`; after, with every number: `after.md`; sco
 - **The kit** has one opt-in more: `Stage.minWidth`, read at each `resize`. Only the viking page sets it.
 - **A change to an enemy, a ledge or a sign in a closer level** is asked by `game/closer.test.ts` on fourteen screens. If it fails, look at the change first, then at the level's `down`, then take `closer` out.
 - **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #460 (what is left), #461 for Lars.
 
 ## Known weak spots, as of order 16
 
