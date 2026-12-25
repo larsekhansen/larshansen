@@ -17,13 +17,14 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 130, one step closer (`orders/130-one-step-closer.md`, branch `closer`): on an upright phone the view is one whole step closer in every level where he loses nothing by it, so he, the
+enemies and the houses are a fifth larger. The least width becomes the level's own, and the camera leads him more, so that he sees as far ahead as today.
 
 ## Next
 
 **Every order says which of the three promises it serves** ([ADR 0108](../../adr/0108-what-it-should-feel-like.md), the lead's draft for Lars). **What comes first since 25 December** is the independent look's list ([`../aspects/reassessed-2026-12-24.md`](../aspects/reassessed-2026-12-24.md)): the looks have been
 polished while the play stood still. Its five changes: (1) Loki in the first half minute, at Langkaia, without new words (done, order 128, PR #453); (2) the waiting taken out of the
-levels, Rådhuset first; (3) enemies that notice him, and one new thing in the troll's and the plough's last round; (4) one step closer upright on line 1, tried on two levels;
+levels, Rådhuset first; (3) enemies that notice him, and one new thing in the troll's and the plough's last round; (4) one step closer upright on line 1, tried on two levels (order 130, in flight);
 (5) the city turning from neon to plain at each flag, after (1) (done in the first three levels, order 129, PR #456). **2 and 3 change difficulty and wait for Lars's word (#448)**, and so does having three to five new players watched.
 
 **Since 11 December the open list is led by the aspect map** ([`../aspects/README.md`](../aspects/README.md), ADR 0060): its gaps are
