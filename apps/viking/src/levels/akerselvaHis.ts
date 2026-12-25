@@ -49,6 +49,8 @@ function cloth(u: number, v: number, fold = 0, soft = false): string {
   if (k === 1) return E.orange;
   return fold < -0.45 ? E.orangeLight : E.amber;
 }
+/** The line round what is on the move: near the cloth itself, or every edge of it flashes as it goes by. */
+const SOFT_RIM = E.orangeLight;
 /** His pink, for hems and yarn, and the one shade of it that may go by beside it. */
 const HEM = E.hotPink;
 const HEM_SHADE = "#d726a4";
@@ -186,7 +188,7 @@ function yarn(his: His) {
       }
       if (calm || age > 96) {
         stamp(ball(his, 5, 0), X + 2, top + 5 - 8);
-        return cat(his, "lie", X - 4, top + 5);
+        return cat(his, "sit", X - 5, top + 4);
       }
       stamp(ball(his, r, age < 0 ? 0 : Math.floor(-k * 22)), X - r - 3, cy - r - 3);
       const feet = cy - r + 1;
@@ -273,7 +275,7 @@ function tongue(his: His) {
         return cloth(s, n2 + 12, Math.sin(s * 0.075 - k * 1.57), soft);
       });
       return p;
-    });
+    }, soft ? SOFT_RIM : undefined);
   return {
     ends: 170,
     ahead: [() => front(0), () => front(1), () => front(2), ...[0, 1, 2, 3].map((k) => () => out(0, k, false)), ...LONG.map((_, n) => () => out(n, n % 4, true))],
@@ -307,13 +309,14 @@ function tongue(his: His) {
 
 // --- 3. The bolt over the flume --------------------------------------------------------------------------------------------------------------------
 
-/** The day's washing of whoever lives by the river, on its line. */
-const wash = (his: His, kind: 0 | 1) =>
+/** A day's washing on its line, three lines of it. */
+const wash = (his: His, kind: 0 | 1 | 2) =>
   his.once(`plain washing ${kind}`, () => {
-    const p = his.pix(98, 30);
+    const L = kind === 2 ? 64 : 98;
+    const p = his.pix(L, 30);
     const [W1, W2, B1, B2, G1, R1] = ["#f4f1e8", "#d4d3cc", "#7f9fb8", "#5f7f9a", "#8a9a7a", "#a8705e"];
-    const line = (x: number) => 2 + Math.round((1 - ((x - 49) / 49) ** 2) * 4);
-    for (let x = 0; x < 98; x++) his.put(p, x, line(x), "#6b655c");
+    const line = (x: number) => 2 + Math.round((1 - ((x - L / 2) / (L / 2)) ** 2) * 4);
+    for (let x = 0; x < L; x++) his.put(p, x, line(x), "#6b655c");
     const shirt = (x: number, c: string, d: string) => {
       const y = line(x + 7);
       his.fill(p, x + 3, y, 8, 15, c), his.fill(p, x, y + 1, 3, 7, d), his.fill(p, x + 11, y + 1, 3, 7, d), his.fill(p, x + 9, y + 2, 2, 13, d), his.fill(p, x + 5, y, 4, 2, d);
@@ -332,7 +335,8 @@ const wash = (his: His, kind: 0 | 1) =>
       const y = line(x);
       his.fill(p, x, y, 3, 8, c), his.fill(p, x, y + 7, 5, 3, c), his.fill(p, x, y, 3, 1, W1);
     };
-    if (kind) sheet(4, 24, W1, W2, 20), shirt(33, B1, B2), johns(51, W1, W2), sheet(66, 26, W1, W2, 21);
+    if (kind === 2) sheet(5, 18, W1, W2, 17), johns(27, W1, W2), sheet(41, 18, B1, B2, 16);
+    else if (kind) sheet(4, 24, W1, W2, 20), shirt(33, B1, B2), johns(51, W1, W2), sheet(66, 26, W1, W2, 21);
     else shirt(5, W1, W2), sock(23, R1), sock(30, R1), sheet(39, 17, B1, B2, 16), johns(60, W1, W2), shirt(76, G1, "#6f8062");
     return p;
   }, null);
@@ -368,18 +372,18 @@ function bolt(his: His) {
         const y = 46 + u * Math.sin(a) + wave;
         const tall = 50 - Math.abs(lie) * 0.12;
         const under = Math.cos(u * 0.085 - k * 1.57) > 0.72;
-        for (let v = 0; v < tall; v++) his.put(p, x - v * Math.sin(a) * 0.3, y + v, v > tall - 5 || u > W - 4 ? HEM : under ? (v % 9 < 1 ? HEM_SHADE : HEM) : cloth(u, v, 0, true));
+        for (let v = 0; v < tall; v++) his.put(p, x - v * Math.sin(a) * 0.3, y + v, v > tall - 5 || u > W - 4 ? HEM : under ? E.orangeLight : cloth(u, v, 0, true));
       }
       return p;
-    });
+    }, SOFT_RIM);
   const PEG = (deg: number) =>
     once(`a great clothes-peg ${deg}`, () => {
       const p = his.pix(5, 13);
       his.rows(p, 0, 0, ["ww.dd", "ww.dd", "ww.dd", "ww.dd", "mmmmm", "ww.dd", "wwwdd", "wwwdd", "ww.dd", "ww.dd", "ww.dd", "ww.dd", ".w.d."], { w: "#e6cfa6", d: "#b99a6c", m: "#6f757c" });
       return turn(p, deg, 2, 6, 20, 20, 10, 10);
     }, "#5a4a38");
-  const PEGS = [[44, 3], [2, 9], [-46, 24]] as const;
-  const FREE = 24;
+  const PEGS = [[44, 1], [2, 5], [-46, 14]] as const;
+  const FREE = 14;
   return {
     ends: 120,
     ahead: [() => hang(0), () => hang(1), () => hang(2), () => wash(his, 0), ...[[34, 0], [16, 1], [2, 2], [-8, 3], [-14, 0], [-14, 1], [-14, 2], [-14, 3]].map(([l, k]) => () => loose(l, k)), ...[0, 45, 90, 135].map((d) => () => PEG(d))],
@@ -387,15 +391,16 @@ function bolt(his: His) {
       const X = Math.round(x);
       stamp(wash(his, 0), X - 47, y + 10);
       if (age >= 120 || age >= PLAIN) return;
-      if (age < 7) stamp(hang(age >= 0 ? 0 : view.reduced ? 0 : [0, 1, 2, 1][Math.floor(t / 18) % 4]), X - W / 2 - 4, y - 1);
-      else if (age < FREE + 4) {
-        const n = Math.min(3, Math.floor((age - 7) / 5));
+      if (age < 3) stamp(hang(age >= 0 ? 0 : view.reduced ? 0 : [0, 1, 2, 1][Math.floor(t / 18) % 4]), X - W / 2 - 4, y - 1);
+      else if (age < FREE) {
+        const n = Math.min(3, Math.floor((age - 3) / 3));
         const [l, k] = [[34, 0], [16, 1], [2, 2], [-8, 3]][n];
         stamp(loose(l, k), X - W / 2 - 6, y - 46);
       } else {
-        const k = age - FREE - 4;
-        const [vx, up] = upright() ? [3.3, k * 1.1 + k * k * 0.012] : [4.2, k * 0.35 + k * k * 0.01];
-        stamp(loose(-14, Math.floor(age / 8) % 4), Math.round(X - W / 2 - 6 + k * vx), Math.round(y - 46 - up));
+        const k = age - FREE;
+        // (As fast as he runs and a little over: it goes with him.)
+        const [vx, up] = upright() ? [3.1, k * 0.7 + k * k * 0.012] : [4.2, k * 0.35 + k * k * 0.01];
+        stamp(loose(-14, (3 + Math.floor((age - FREE) / 8)) % 4), Math.round(X - W / 2 - 6 + k * vx), Math.round(y - 46 - up));
       }
       for (const [px, at] of PEGS) {
         const k = age - at;
@@ -477,12 +482,12 @@ function dummy(his: His) {
             const seam = n === "left" ? 1 - x : n === "right" ? x : 99;
             const hem = n !== "bust" && y > 93;
             const fold = Math.sin((x / w) * 9 + 0.6);
-            const c = hem ? (fold < -0.2 ? HEM_SHADE : HEM) : seam < 2 ? HEM : seam > 3 && seam < 5 && y % 5 < 3 ? (soft ? E.amber : E.white) : n === "bust" && Math.abs(x) > w - 2 ? HEM : cloth(x + 50, y, fold, soft);
+            const c = hem ? (fold < -0.2 ? HEM_SHADE : HEM) : seam < 2 ? (soft ? E.orangeLight : HEM) : seam > 3 && seam < 5 && y % 5 < 3 ? (soft ? E.amber : E.white) : n === "bust" && Math.abs(x) > w - 2 && !soft ? HEM : cloth(x + 50, y, fold, soft);
             at(x, y, c);
           }
         }
       return deg ? turn(p, deg, M, M, S, S, M, M) : p;
-    });
+    }, soft ? SOFT_RIM : undefined);
   const PIN = (deg: number) =>
     once(`a great pin ${deg}`, () => {
       const p = his.pix(7, 20);
@@ -517,7 +522,7 @@ function dummy(his: His) {
         }
         // Down as a leaf comes down: over to its side, back a little, and in behind the bank.
         const s = n === "left" || n === "sleeve" ? -1 : 1;
-        const d = FALLS[Math.min(3, Math.floor(k / 7))];
+        const d = FALLS[Math.min(3, Math.floor(k / 11))];
         stamp(cut(n, s * d, true), Math.round(X + px - 55 + s * (Math.sin(k * 0.11) * 12 + k * 0.5)), Math.round(top + py - 55 + k * 0.4 + k * k * 0.035));
       }
       if (age < 44) stamp(tape(age < 34 ? 0 : age < 39 ? 1 : 2), X - 30, top + (age < 34 ? 0 : -4));
@@ -609,11 +614,11 @@ function laced(his: His) {
           const frill = y > T1 + Math.sin(x * 0.9) * 1.5;
           const bone = [0.36, 0.68].some((b) => Math.abs(Math.abs(q) - b) < 0.03);
           const edge = Math.abs(x) < gap + 2 || y < T0 + 1 || (y > T1 - 4 && !frill);
-          his.put(p, M + x, M + y - (T0 + T1) / 2, frill ? (Math.sin(x * 0.9) > 0 ? HEM : HEM_SHADE) : edge || bone ? (q > 0.5 ? HEM_SHADE : HEM) : cloth(Math.asin(clamp(q, -1, 1)) * 24 + 40, y, q > 0.6 ? -1 : 0, soft));
+          his.put(p, M + x, M + y - (T0 + T1) / 2, frill ? (Math.sin(x * 0.9) > 0 ? HEM : HEM_SHADE) : edge || bone ? (soft && (bone || Math.abs(x) < gap + 2) ? E.orangeLight : q > 0.5 ? HEM_SHADE : HEM) : cloth(Math.asin(clamp(q, -1, 1)) * 24 + 40, y, q > 0.6 ? -1 : 0, soft));
         }
       }
       return soft ? turn(p, off, M, M, S, S, M, M) : p;
-    });
+    }, off !== undefined ? SOFT_RIM : undefined);
   /** From here up, in steps from the ring's coming: the laces' own times. */
   const PING = [4, 11, 17, 22, 26];
   const BURST = 30;
@@ -622,7 +627,7 @@ function laced(his: His) {
     if (s < 1) return;
     for (let j = -s; j <= s; j++) {
       const h = Math.round(Math.sqrt(s * s - j * j));
-      R(Math.round(x) - h, Math.round(y) + j, h * 2, 1, j < -s * 0.2 ? "#ffffff" : j < s * 0.5 ? "#ecebe6" : "#cfd0d0");
+      R(Math.round(x) - h, Math.round(y) + j, h * 2, 1, j < -s * 0.2 ? "#ffffff" : j < s * 0.5 ? "#f4f3ee" : "#e9e8e3");
     }
   };
   return {
@@ -660,9 +665,9 @@ function laced(his: His) {
       }
       // Everything it has had to keep in, at once; and then as it has always smoked.
       if (!calm && age >= 34 && age < 120)
-        for (let i = 0; i < 11; i++) {
-          const k = age - 34 - i * 2.2;
-          if (k > 0 && k < 62) puff(X + (rnd(i, 1) - 0.4) * 22 * clamp(k / 24) + k * 0.36, top - 3 - k * (0.8 + rnd(i, 2) * 0.5), k, (12 - i * 0.5) * (1 - clamp((k - 34) / 28)));
+        for (let i = 0; i < 7; i++) {
+          const k = age - 34 - i * 3;
+          if (k > 0 && k < 62) puff(X + (rnd(i, 1) - 0.4) * 16 * clamp(k / 24) + k * 0.36, top - 6 - k * (0.95 + (i % 3) * 0.1), k, (14 - i * 0.7) * (1 - clamp((k - 34) / 28)));
         }
       if (age >= 120)
         for (let i = 0; i < 3; i++) {
@@ -683,8 +688,8 @@ function gown(his: His) {
   const { once, stamp, star, smooth, clamp, R, PLAIN } = his;
   const BRICK = ["#b98570", "#a06a5a", "#84544a", "#6a443d"] as const;
   /** Its two sizes: upright, and on its side, where there is half the room. `arm`, how far out a chimney stands; `fat`, the ball when it is all wound. */
-  const BIG = { s: 1, arm: 52, up: 54, hem: 128, fat: 21 };
-  const SMALL = { s: 0.56, arm: 34, up: 32, hem: 74, fat: 13 };
+  const BIG = { s: 1, arm: 52, up: 54, hem: 126, fat: 18 };
+  const SMALL = { s: 0.54, arm: 33, up: 29, hem: 71, fat: 10 };
   type Size = typeof BIG;
   const chimney = (z: Size) =>
     once(`the gown's chimney ${z.s}`, () => {
@@ -769,18 +774,18 @@ function gown(his: His) {
   const aheadOf = (z: Size) => [() => chimney(z), () => dress(z), ...sizes(z).flatMap((r) => [() => ball(his, r, 0), () => ball(his, r, 4)])];
   return {
     ends: 220,
-    ahead: [...aheadOf(BIG), ...aheadOf(SMALL), () => wash(his, 1), ...CATS(his, true)],
+    ahead: [...aheadOf(BIG), ...aheadOf(SMALL), () => wash(his, 1), () => wash(his, 2), ...CATS(his, true)],
     draw(x: number, y: number, age: number, t: number) {
       const calm = age >= 220 || age >= PLAIN;
       const z = upright() ? BIG : SMALL;
       const X = Math.round(x);
       /** The bust's row. */
-      const top = y - (upright() ? 160 : 72);
+      const top = y - (upright() ? 146 : 76);
       const cap = top - z.up;
-      if (age >= WOUND - 24) {
+      if (age >= WOUND - 4) {
         // The line between the chimneys, let down as the last of it goes: other people's sheets.
-        const f = calm ? 1 : clamp((age - WOUND + 24) / 20);
-        if (f > 0.02) stamp(wash(his, 1), X - 49, Math.round(cap + 16 + (1 - smooth(f)) * -10));
+        const f = calm ? 1 : clamp((age - WOUND + 4) / 20);
+        if (f > 0.02) stamp(wash(his, z === BIG ? 1 : 2), X - (z === BIG ? 49 : 32), Math.round(cap + 16 + (1 - smooth(f)) * -10));
       }
       stamp(chimney(z), X - z.arm - 12, cap), stamp(chimney(z), X + z.arm - 12, cap);
       const f = dress(z);
@@ -840,7 +845,7 @@ export function hisAkerselva(his: His, at: Places): ReturnType<NonNullable<Level
     { name: "yarn", flag: 0, ...near, x: 1040, y: T1 - 2, half: 260, ...spun },
     // It stands on the terrace under the fall, as the trees there do, and looks over the edge.
     { name: "tongue", flag: 1, ...near, x: 1530, y: T2 - 2, half: 190, ...woven },
-    { name: "bolt", flag: 2, at: 1, x: 2184, y: at.flume, half: 420, ...hung },
+    { name: "bolt", flag: 2, at: 1, x: 2204, y: at.flume, half: 420, ...hung },
     { name: "dummy", flag: 3, ...near, x: 2600, y: T3 - 2, half: 130, ...tried },
     { name: "laced", flag: 4, ...near, x: 3245, y: POOL, half: 240, ...tight },
     { name: "gown", flag: 5, ...near, x: 3570, y: POOL, half: 110, ...worn }

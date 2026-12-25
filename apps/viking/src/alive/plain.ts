@@ -9,6 +9,7 @@ import { LANDS, clamp, heronIn, once } from "./wardrobe";
 // Oslo's own colours, no neon and no red outline; and how each of Loki's goes (`alive/invasion.ts` says where they stand).
 
 const C: Record<string, string> = {
+  a: "#d08058",
   P: "#e9e2d2", p: "#c9c0ae", i: "#6a6258", m: "#4a4e58", M: "#6b707b",
   b: "#a9c4d2", B: "#7ea3b8", u: "#4f7c98", g: "#6f8f62", G: "#3f5c48", s: "#8d8a80", S: "#bdb6a6", r: "#8a4a44", R: "#6e3a38", y: "#b89a5a", Y: "#8a7040", n: "#3a3e46", w: "#f2efe6", o: "#8a6a48", O: "#b08a5c", D: "#5e4630", e: "#3a628c", E: "#2c4c70"
 };
@@ -53,13 +54,17 @@ const IRON = POST.map((r) => r.replace("mM", "Gg").replace(/m/g, "G").replace(/M
 /** Holmenkollen's (order 131): the trail's, a skier on blue, its post banded red. */
 const TRAIL = [".eeeeeeeeee.", "eeeeewweeeee", "eeeeewweeewe", "eewewwwwwwee", "eeewewweeeee", "eeeewewweeee", "ewwwwwwwwwwe", ".EEEEEEEEEE."];
 const BANDED = POST.map((r, i) => (i < 8 ? r.replace("mM", i > 0 && i < 4 ? "rR" : "oD") : i === 8 ? "...wwwwww..." : "..wwwwwwww.."));
+/** Akerselva's (order 133): the river's lifebuoy, on its post. */
+const BUOY = ["...waaaw....", "..wwaaaww...", ".aaa.oDaaa..", ".aa..oD.aa..", ".aa..oD.aa..", ".aaa.oDaaa..", "..wwaaaww...", "...waaaw...."];
+/** Stortinget's (order 133): the platform's sign, a train's front in white on blue. */
+const TRAIN = ["eeeeeeeeeeee", "eeewwwwwweee", "eewwwwwwwwee", "eewEEwwEEwee", "eewEEwwEEwee", "eewwwwwwwwee", "eewyywwyywee", "EEEEEEEEEEEE"];
 /** Where the way is a path, not a street. */
 const PATHS = new Set(["holmenkollen", "akerselva", "nordmarka", "ekeberg", "vigelandsparken", "korketrekkeren", "ostensjovannet"]);
 /** The signs that have a lamp in them, after dark. */
 const lampIn = (id: string) => !PATHS.has(id) && id !== "slottet";
 /** Each level's ordinary sign: its board and its post. */
 const signFor = (id: string): [string, readonly string[], readonly string[]] =>
-  id === "slottet" ? ["the palace square's sign", STREET, IRON] : id === "holmenkollen" ? ["the trail's sign", TRAIL, BANDED] : PATHS.has(id) ? ["a path's sign", PATH, WOOD] : ["the town's clock", CLOCK, POST];
+  id === "slottet" ? ["the palace square's sign", STREET, IRON] : id === "holmenkollen" ? ["the trail's sign", TRAIL, BANDED] : id === "akerselva" ? ["the river's lifebuoy", BUOY, WOOD] : id === "stortinget" ? ["the platform's sign", TRAIN, POST] : PATHS.has(id) ? ["a path's sign", PATH, WOOD] : ["the town's clock", CLOCK, POST];
 export const signOf = (id: string) => {
   const [name, board, post] = signFor(id);
   return once(`${name} on its post`, () => signPix(board, post), null);
