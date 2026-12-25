@@ -3513,6 +3513,8 @@ Before: `tools/review/o129/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met**: contrast (39 looks of 9,840 more than 5 lower than on main, 9 newly under 25, no enemy among them; weakest at Akershus on its side), and the frame's cost by night on its side (1.06 and 1.13 ms, limit 1.0).
 - **A fault that was live, mended here** (`alive/death.ts`, a commit of its own): where the far layers are kept from frame to frame (rung 2 and under, a slow phone), the street went
   see-through, its ledges too, for about half a second after a stomp.
+- **Issues**: #457 (what is left), #458 for Lars.
+- **What the game should feel like** is written down since this order's review: [ADR 0108](../adr/0108-what-it-should-feel-like.md), three promises, which every order from 130 answers to.
 
 ## Known weak spots, as of order 16
 

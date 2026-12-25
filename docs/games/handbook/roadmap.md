@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 25 December 2026: order 128 (the glamour starts at the quay: Loki is seen once at Langkaia, turning a calm quay to neon, and the view on a phone stands right from the first frame, ADR 0106) reviewed, merged and live (PR #453).
+As of 25 December 2026: order 129 (he has dressed the city up: Loki's own things on Oslo's landmarks, and each flag takes them off the stretch behind it, ADR 0107) reviewed, merged and live (PR #456).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,24 +9,22 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 25 December 2026 |
-| Last live | Order 128, the glamour starts at the quay, PR #453 (reviewed and merged on 25 December); before it orders 127 (PR #449), 126 (PR #445), 125 (PR #442), 124 (PR #438), 123 (PR #435), 122 (PR #432), 121 (PR #429), 120 (PR #426), 119 (PR #423), 118 (PR #420), 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 129, he has dressed the city up (branch `dressed`) |
+| Last live | Order 129, he has dressed the city up, PR #456 (reviewed and merged on 25 December); before it orders 128 (PR #453), 127 (PR #449), 126 (PR #445), 125 (PR #442), 124 (PR #438), 123 (PR #435), 122 (PR #432), 121 (PR #429), 120 (PR #426), 119 (PR #423), 118 (PR #420), 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Here. Back from his holiday in December; he answers in person or through another of his sessions (7 and 11 December, `conversations.md`). On 23 December, through another session, he moved the team lead from Opus 5.5 to Opus 5.6 once order 123 was live. Standing permission as before ([`conversations.md`](conversations.md)). From his phone he has reported lag; #180 waits for a phone's numbers |
-| Weekly allowance | About 40 % used when order 128 was reviewed on 25 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 42 % used when order 129 was reviewed on 25 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No. The Opus 5.6 lead took over on 23 December and runs the loop ([`playbook.md`](playbook.md), section 7) |
 
 ## In flight
 
-Order 129, he has dressed the city up (`orders/129-he-has-dressed-the-city-up.md`, branch `dressed`, [ADR 0107](../../adr/0107-he-has-dressed-the-city-up.md)): built and waiting for review.
-Loki's own things on Oslo's landmarks (a wig, shades, a boa), and at each flag a ring of daylight takes them off the stretch behind it. Every flag of Langkaia, Akershus and Rådhuset, and the pieces
-already standing in all sixteen levels by the same rule. **Not done**: Slottet with Loki on the balcony (#454), and the other levels' landmarks (DESIGN.md says how to dress one).
+Nothing at this line's writing.
 
 ## Next
 
-**What comes first since 25 December** is the independent look's list ([`../aspects/reassessed-2026-12-24.md`](../aspects/reassessed-2026-12-24.md)): the looks have been
+**Every order says which of the three promises it serves** ([ADR 0108](../../adr/0108-what-it-should-feel-like.md), the lead's draft for Lars). **What comes first since 25 December** is the independent look's list ([`../aspects/reassessed-2026-12-24.md`](../aspects/reassessed-2026-12-24.md)): the looks have been
 polished while the play stood still. Its five changes: (1) Loki in the first half minute, at Langkaia, without new words (done, order 128, PR #453); (2) the waiting taken out of the
 levels, Rådhuset first; (3) enemies that notice him, and one new thing in the troll's and the plough's last round; (4) one step closer upright on line 1, tried on two levels;
-(5) the city turning from neon to plain at each flag, after (1). **2 and 3 change difficulty and wait for Lars's word (#448)**, and so does having three to five new players watched.
+(5) the city turning from neon to plain at each flag, after (1) (done in the first three levels, order 129, PR #456). **2 and 3 change difficulty and wait for Lars's word (#448)**, and so does having three to five new players watched.
 
 **Since 11 December the open list is led by the aspect map** ([`../aspects/README.md`](../aspects/README.md), ADR 0060): its gaps are
 GitHub issues labelled `aspects`, and its rounds come first, in this order (each an order of its own; Lars's requests before any):
@@ -235,6 +233,8 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   GitHub issues #450, #451 and #452, #452 for Lars
 - Loki seen early (W1, Q1): order 128 (PR #453: a calm quay turned to neon by Loki at the first visit to Langkaia, five seconds, no words, once in a browser; the view
   on a phone right from the first frame, #451; ADR 0106, amending 0052); what it left is GitHub issues #454 (two far glimpses, Slottet and Bjørvika) and #455, #455 for Lars
+- The city dressed up (Q1, W2, P5): order 129 (PR #456: Loki's wig, shades, boa, boots and tights on the landmarks at all fifteen flags of Langkaia, Akershus and Rådhuset; a ring of daylight takes
+  them off the stretch behind; the pieces standing in all sixteen levels by the same rule; ADR 0107); what it left is GitHub issues #457 (thirteen levels to dress, Slottet first) and #458, #458 for Lars
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

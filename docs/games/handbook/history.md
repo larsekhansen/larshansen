@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 129: he has dressed the city up
+
+Order 129 (`orders/129-he-has-dressed-the-city-up.md`; branch `dressed`; built and reviewed on 25 December, PR #456; ADR 0107, amending 0050 and 0051). The fifth point of the independent
+look, and the other half of order 128: the enemies were neon and the town behind them was having a nice day, so there was nothing to win back. Now Loki has hung his own things on it. A
+tower at Sørenga has his wig, his shades and his mouth; the container crane wears leopard tights; his shades lie across Rådhuset's two towers; a white tall ship sails under pink leopard.
+Each flag sends out a ring of daylight, and each thing comes off in its own way: the wig is tried on by the block next door on its way into the fjord, the tights climb down their
+flagstaff and run off by themselves, the boots take fright and jump in. Gulls, a warm lamp and a ship's own sails come back. Fifteen flags in three levels, and the posters, hearts and flamingos
+of all sixteen by the same rule, each with an ordinary self. What can hurt him stays neon.
+
+The best find was by accident. A pair of shades was see-through in one picture of seven, and the cause was not in the round at all: since order 90, on a phone slow enough to keep its far layers,
+the whole street had been drawn half clear for half a second after every stomp. Mended in a commit of its own.
+
+In review the lead wrote down what the game should feel like: three promises that can refuse work (ADR 0108, a draft for Lars).
+
+What it left: for Lars, #458; for nobody, #457 (thirteen levels to dress, Slottet with Loki on the balcony first).
+
 ## Order 128: the glamour starts at the quay
 
 Order 128 (`orders/128-the-glamour-starts-at-the-quay.md`; branch `glamour`; built and reviewed on 25 December, PR #453; ADR 0106, amending 0052). The first point of the
