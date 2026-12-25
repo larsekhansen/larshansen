@@ -194,7 +194,7 @@ function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number
   frameArena(s.zone, p, focus, v.w, 1000 / 60, snap, false, how.lead && v.w > v.h ? padSides(buttons(s, p), s.css.w, s.unit) : undefined);
   focus.lookUp = lookUp(p.def.above, b.x + PLAYER.w / 2, focus.y, v.h, s.bar);
   // A closer view looks down where a drop is deeper than it shows (order 130): the height it follows, so its lowest goes down with it.
-  if (s.less.h) focus.y += lookDown(p.def.closer, b.x + PLAYER.w / 2, focus.y + PLAYER.h / 2);
+  if (s.less.h) focus.y += lookDown(p.def.closer, b.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, s.less.short);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };
@@ -371,7 +371,7 @@ function panelFaults(s: Shot, cam: { x: number; y: number }, p: Play, lines: str
 function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }): { x: number; y: number } {
   const v = s.view;
   const focus = { x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h / 2, facing: b.facing };
-  if (s.less.h) focus.y += lookDown(p.def.closer, focus.x, focus.y + PLAYER.h / 2);
+  if (s.less.h) focus.y += lookDown(p.def.closer, focus.x, focus.y + PLAYER.h / 2, s.less.short);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bounds = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor, top: s.bar };
   return frame({ x: 0, y: 0 }, focus, bounds, v, 1000 / 60, true, { buttons: buttons(s, p), unit: s.unit, him: b, facing: b.facing, vy: 0 });
@@ -807,6 +807,13 @@ interface Pair {
   /** The views' top left at every step, own then near, x then y. */
   at: number[];
 }
+/** A landing the closer view shows later than the page's own: steps in view before he left the ground for it, and what he had seen of it before. */
+interface Later {
+  before: number;
+  had: number;
+  out: number;
+  said: string;
+}
 /** What one closer phone's walk came to against the page's own width there. */
 export interface Sight {
   phone: string;
@@ -819,9 +826,9 @@ export interface Sight {
   /** Steps his middle is within 16 and 40 px of the view's side. */
   side: { at16: [number, number]; at40: [number, number]; still16: [number, number] };
   /** The camera's fastest step across and up or down, and the largest change of its speed across from one step to the next, art px. */
-  pace: { x: [number, number]; y: [number, number]; change: [number, number] };
+  pace: { x: [number, number]; y: [number, number]; change: [number, number]; where: string };
   /** Where he landed: how many, how many were seen later than in the page's own view, and each of those. */
-  land: { all: number; later: string[]; least: [number, number]; below: [number, number] };
+  land: { all: number; later: Later[]; least: [number, number]; below: [number, number] };
 }
 
 /**
@@ -837,7 +844,7 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
   const pairs: Pair[] = phones.map(([w, h, d]) => ({ own: shotOf(w, h, d, "", NONE, false), near: shotOf(w, h, d, "", NONE, true), at: [] }));
   // Him at every step: x, y, his speed across, whether he stands, his facing.
   const him: number[] = [];
-  const lands: { n: number; x: number; y: number; carrier: number }[] = [];
+  const lands: { n: number; x: number; y: number }[] = [];
   let air = 0;
   for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
     const k = pilot(p);
@@ -846,13 +853,11 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
     const b = p.body;
     him.push(b.x, b.y, b.vx, b.onGround ? 1 : 0, b.facing);
     // He lands after six steps or more in the air: where his feet are then.
-    if (b.onGround && air >= 6) lands.push({ n, x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h, carrier: carriedBy(p) });
+    if (b.onGround && air >= 6) lands.push({ n, x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h });
     air = b.onGround ? 0 : air + 1;
     for (const q of pairs) {
       look(q.own, p);
       look(q.near, p);
-      const T = (globalThis as any).TRACE;
-      if (T && n >= T.a && n <= T.b && (n - T.a) % T.e === 0) console.log(n, "him", Math.round(b.x + 5), Math.round((b.y + PLAYER.h) / TILE * 10) / 10, "v", b.vx.toFixed(1), b.facing, b.onGround ? "g" : "a", "own", Math.round(q.own.cam!.x), Math.round(q.own.cam!.x + q.own.view.w), "near", Math.round(q.near.cam!.x), Math.round(q.near.cam!.x + q.near.view.w), "back", q.near.lead.back.toFixed(2));
       q.at.push(q.own.cam!.x, q.own.cam!.y, q.near.cam!.x, q.near.cam!.y);
     }
   }
@@ -894,14 +899,14 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
     });
     const count = (v: number, px: number, only?: number[]) => (only ?? [...Array(steps).keys()]).filter((n) => Math.min(hx(n) - cam(v, n).x, cam(v, n).x + views[v].view.w - hx(n)) < px).length;
     const pace = (v: number) => {
-      const m = { x: 0, y: 0, change: 0 };
+      const m = { x: 0, y: 0, change: 0, at: 0 };
       let put = -99;
       for (let n = 2; n < steps; n++) {
         // Put somewhere at once (a door, a lost life), the camera comes after him: not a pace.
         if (Math.abs(him[n * 5] - him[n * 5 - 5]) > 8) put = n;
         if (n - put < 60) continue;
         const [a, b, c] = [cam(v, n), cam(v, n - 1), cam(v, n - 2)];
-        m.x = Math.max(m.x, Math.abs(a.x - b.x));
+        if (Math.abs(a.x - b.x) > m.x) [m.x, m.at] = [Math.abs(a.x - b.x), n];
         m.y = Math.max(m.y, Math.abs(a.y - b.y));
         m.change = Math.max(m.change, Math.abs(a.x - 2 * b.x + c.x));
       }
@@ -909,19 +914,18 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
     };
     const [po, pn] = [pace(0), pace(1)];
     // How many steps running up to his landing the place he lands on had been in view.
-    const seenFor = (v: number, l: { n: number; x: number; y: number; carrier: number }) => {
+    const inView = (v: number, l: { x: number; y: number }, n: number) => {
       const s = views[v];
-      const row = Math.min(...[s.slots.move, s.slots.jump].map((r) => r.y)) / s.unit;
+      const c = cam(v, n);
+      const row = Math.min(s.slots.move.y, s.slots.jump.y) / s.unit;
+      return l.x >= c.x + 2 && l.x <= c.x + s.view.w - 2 && l.y - 2 >= c.y + s.bar && l.y + 2 <= c.y + row;
+    };
+    const seenFor = (v: number, l: { n: number; x: number; y: number }, seen = true, from = l.n) => {
       let k = 0;
-      for (let n = l.n; n >= 0 && k < 600; n--, k++) {
-        const c = cam(v, n);
-        const at = l.carrier < 0 ? l : { x: l.x, y: l.y };
-        if (process.env.WHY && v === 1 && k < 90 && (at.x < c.x + 2 || at.x > c.x + s.view.w - 2 || at.y - 2 < c.y + s.bar || at.y + 2 > c.y + row)) console.log(`   why ${l.n} at ${k}: left ${Math.round(at.x - c.x)} right ${Math.round(c.x + s.view.w - at.x)} top ${Math.round(at.y - c.y - s.bar)} foot ${Math.round(c.y + row - at.y)}`);
-        if (at.x < c.x + 2 || at.x > c.x + s.view.w - 2 || at.y - 2 < c.y + s.bar || at.y + 2 > c.y + row) break;
-      }
+      while (from - k >= 0 && k < 600 && inView(v, l, from - k) === seen) k++;
       return k;
     };
-    const later: string[] = [];
+    const later: Later[] = [];
     const seen: [number, number] = [Infinity, Infinity];
     const below: [number, number] = [Infinity, Infinity];
     for (const l of lands) {
@@ -932,7 +936,13 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
       let n = l.n - 1;
       while (n > 0 && !him[n * 5 + 3]) n--;
       const before = b - (l.n - n);
-      if (b < a && b < 90) later.push(`step ${l.n}, column ${Math.round(l.x / TILE)} row ${Math.round(l.y / TILE)}${l.carrier >= 0 ? " (what moves)" : ""}: ${a} to ${b}, ${before} before he left the ground (${a - (l.n - n)})`);
+      if (b < a && b < 90) {
+        // A place he had passed: how long it was out of the closer view before this, and how long in it before that.
+        const out = seenFor(1, l, false, l.n - b);
+        const had = seenFor(1, l, true, l.n - b - out);
+        const where = `column ${Math.round(l.x / TILE)} row ${Math.round(l.y / TILE)}`;
+        later.push({ before, had, out, said: `step ${l.n}, ${where}: ${a} to ${b}, ${before} before he left the ground (${a - (l.n - n)})${had ? `, after ${had} in view and ${out} out of it` : ""}` });
+      }
       // The rows in view below him, over the pad's row, as he left the ground for it.
       if (l.y > him[n * 5 + 1] + PLAYER.h + 8)
         views.forEach((s, v) => (below[v] = Math.min(below[v], cam(v, n).y + Math.min(s.slots.move.y, s.slots.jump.y) / s.unit - him[n * 5 + 1] - PLAYER.h)));
@@ -946,22 +956,16 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
       still: { least: [least(still, 0), least(still, 1)], short: still.length ? shortAt(ws) : 0, where: `step ${ws}, column ${Math.round(hx(ws) / TILE)}` },
       turn: { quarter: [least(quarter, 0), least(quarter, 1)], late: [least(late, 0), least(late, 1)] },
       side: { at16: [count(0, 16), count(1, 16)], at40: [count(0, 40), count(1, 40)], still16: [count(0, 16, still), count(1, 16, still)] },
-      pace: { x: [po.x, pn.x], y: [po.y, pn.y], change: [po.change, pn.change] },
+      pace: { x: [po.x, pn.x], y: [po.y, pn.y], change: [po.change, pn.change], where: `step ${pn.at}, column ${Math.round(hx(pn.at) / TILE)}` },
       land: { all: lands.length, later, least: seen, below }
     };
   });
 }
 
-/** The carrier he stands on, by its place among the level's, or -1: the map's own ground. */
-function carriedBy(p: Play): number {
-  const feet = p.body.y + PLAYER.h;
-  return p.map.surfaceBelow(p.body.x + PLAYER.w / 2, feet - 4) === feet ? -1 : p.def.carriers.length ? 0 : 1;
-}
-
 /**
  * Every edge of a level's own ground he can stand at (order 130, off the route too): whether what he would land on over it, up to three columns
  * out, is in view as he stands there, over the pad's bottom row, in the page's own view and in the closer one; `only` those the closer one alone
- * does not show.
+ * does not show, by more than one of the two pixels asked for under it.
  */
 export async function dropsSeen(id: string, phones: [number, number, number][] = PROMISE_PHONES): Promise<{ phone: string; edges: number; own: number; near: number; only: string[] }[]> {
   const def = await loadLevel(id);
@@ -986,7 +990,7 @@ export async function dropsSeen(id: string, phones: [number, number, number][] =
       const row = Math.min(s.slots.move.y, s.slots.jump.y) / s.unit;
       return edges.map((e, i) => (short[i] = e.to + 2 - row - snapped(s, p, { x: e.x - PLAYER.w / 2, y: e.y - PLAYER.h, facing: e.dir }).y) <= 0);
     });
-    const only = [...new Set(edges.flatMap((e, i) => (seen[0][i] && !seen[1][i] ? [`column ${Math.floor(e.x / TILE)} row ${e.y / TILE} to ${Math.round(e.to / TILE)} (${short[i].toFixed(0)} px)`] : [])))];
+    const only = [...new Set(edges.flatMap((e, i) => (seen[0][i] && !seen[1][i] && short[i] > 1 ? [`column ${Math.floor(e.x / TILE)} row ${e.y / TILE} to ${Math.round(e.to / TILE)} (${short[i].toFixed(0)} px)`] : [])))];
     return { phone: `${w}x${h}@${d}`, edges: edges.length, own: seen[0].filter((x) => !x).length, near: seen[1].filter((x) => !x).length, only };
   });
 }

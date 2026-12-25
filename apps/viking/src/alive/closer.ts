@@ -10,8 +10,14 @@ import { MIN_WIDTH } from "../view";
 
 /** The fewest art pixels a closer level's view may be wide. */
 export const CLOSER = 180;
-/** A phone held upright is at least this many times as tall as it is wide, its browser's own bars counted (a tablet is not). */
-export const PHONE = 1.5;
+/**
+ * A phone held upright is at least this many times as tall as it is wide, its browser's own bars up (390 x 664; a tablet is not). On a squatter
+ * screen (360 x 560) the closer view hides landings today's shows, so it keeps today's.
+ */
+export const PHONE = 1.65;
+
+/** An upright screen less than this many times as tall as it is wide is a short one: a browser's bars are up, or an old phone (360 x 640). */
+export const SHORT = 2.1;
 
 /** `?debug&wide`: every level at the page's own width and with its own camera, to compare (and for the pictures from before order 130). */
 export const WIDE = typeof location !== "undefined" && ((q) => q.has("debug") && q.has("wide"))(new URLSearchParams(location.search));
@@ -20,6 +26,8 @@ export const WIDE = typeof location !== "undefined" && ((q) => q.has("debug") &&
 export interface Less {
   w: number;
   h: number;
+  /** The screen is a short one (`SHORT`). */
+  short?: boolean;
 }
 
 /**
@@ -33,17 +41,20 @@ export function closerView(cssW: number, cssH: number, dpr: number, closer: bool
   if (k === own.k) return { min: MIN_WIDTH, less: { w: 0, h: 0 } };
   const min = Math.floor(Math.round(cssW * dpr) / k);
   const v = viewFor(cssW, cssH, dpr, min);
-  return { min, less: { w: own.w - v.w, h: own.h - v.h } };
+  return { min, less: { w: own.w - v.w, h: own.h - v.h, short: cssH < cssW * SHORT } };
 }
 
 /** How far a closer view looks down for a deep drop (`Closer.down`) with his middle at `x` and his feet at `feet`, art px. */
-export function lookDown(c: Closer | undefined, x: number, feet: number): number {
+export function lookDown(c: Closer | undefined, x: number, feet: number, short = false): number {
   let by = 0;
   for (const d of c?.down ?? []) {
     const across = Math.max(0, 1 - Math.max(d.x0 - x, x - d.x1, 0) / (4 * TILE));
     const up = Math.max(0, 1 - Math.max(feet - d.y, 0) / (2 * TILE));
-    by = Math.max(by, d.by * smooth(across) * smooth(up));
+    by = Math.max(by, (short ? (d.short ?? d.by) : d.by) * smooth(across) * smooth(up));
   }
   return by;
 }
+/** The least width a level asks for, art px, and what it asks the kit for on one screen (`closerView`'s): what the tests frame it at. */
+export const leastOf = (def: { closer?: Closer }): number => (def.closer ? CLOSER : MIN_WIDTH);
+export const leastAt = (def: { closer?: Closer }, cssW: number, cssH: number, dpr: number): number => closerView(cssW, cssH, dpr, !!def.closer).min;
 const smooth = (u: number) => u * u * (3 - 2 * u);

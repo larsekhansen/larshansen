@@ -45,10 +45,11 @@ export interface Arena {
 
 /**
  * A level drawn closer on an upright phone (order 130). `down`: where a drop is deeper than the closer view shows of itself, the view looks
- * down: between `x0` and `x1` (world x), with his feet at `y` or higher, by `by` art px, eased in over four tiles across and two up.
+ * down: between `x0` and `x1` (world x), with his feet at `y` or higher, by `by` art px, eased in over four tiles across and two up; by
+ * `short` where the screen is short (`SHORT` in `alive/closer.ts`: a browser's bars take a fifth of it), `by` if left out.
  */
 export interface Closer {
-  down?: readonly { x0: number; x1: number; y: number; by: number }[];
+  down?: readonly { x0: number; x1: number; y: number; by: number; short?: number }[];
 }
 
 export interface Words {

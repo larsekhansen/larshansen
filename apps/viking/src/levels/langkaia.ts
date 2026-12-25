@@ -672,7 +672,7 @@ function dressed(his: His) {
 
 export const LANGKAIA: LevelDef = {
   id: "langkaia",
-  closer: {},
+  closer: { down: [{ x0: 155 * TILE, x1: 160 * TILE, y: 8 * TILE, by: 0, short: 36 }, { x0: 207 * TILE, x1: 220 * TILE, y: 7 * TILE, by: 0, short: 32 }] },
   rune: 0,
   name: "Langkaia",
   landmark: { nb: "Operaen og badstuene", en: "The Opera and the saunas" },

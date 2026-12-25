@@ -1946,7 +1946,7 @@ export function createFeel(host: Host) {
       focus.lookUp = (focus.lookUp ?? 0) + lookUp(p.def.above, p.body.x + PLAYER.w / 2, focus.y, view.h, bar);
       const moved = p.body.x - was.x;
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
-      if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2);
+      if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, less.short);
       focus.facing = 0;
       // `?debug&fight=0`: the order before (the arena, else the threats).
       if (!FIGHT95.on) {

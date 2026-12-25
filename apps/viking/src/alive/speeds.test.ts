@@ -13,16 +13,18 @@ type Seen = { anywhere: (number | string)[]; most: (number | string)[]; sky: (nu
  * Each level's count anywhere along its route and across most of it (half its places or more), on its side and upright: what it may not
  * fall under. Order 103's after (its before: `tools/review/o103/speeds-before.md`).
  */
+// Order 130 (ADR 0109): drawn closer upright, three of these are one or two lower than order 103 left them, the view showing less at once:
+// Slottet's across most of it 20 before, Akerselva's anywhere 22, Ekeberg's across most of it 19.
 const HELD: Record<string, { side: number; upright: number; mostSide: number; mostUpright: number }> = {
   langkaia: { side: 12, upright: 31, mostSide: 11, mostUpright: 30 },
   akershus: { side: 13, upright: 23, mostSide: 7, mostUpright: 19 },
   radhuset: { side: 12, upright: 20, mostSide: 11, mostUpright: 20 },
-  slottet: { side: 12, upright: 23, mostSide: 11, mostUpright: 20 },
+  slottet: { side: 12, upright: 23, mostSide: 11, mostUpright: 19 },
   holmenkollen: { side: 11, upright: 28, mostSide: 9, mostUpright: 28 },
-  akerselva: { side: 12, upright: 22, mostSide: 10, mostUpright: 19 },
+  akerselva: { side: 12, upright: 20, mostSide: 10, mostUpright: 19 },
   nordmarka: { side: 10, upright: 31, mostSide: 9, mostUpright: 28 },
   stortinget: { side: 11, upright: 11, mostSide: 7, mostUpright: 9 },
-  ekeberg: { side: 11, upright: 19, mostSide: 10, mostUpright: 19 },
+  ekeberg: { side: 11, upright: 19, mostSide: 10, mostUpright: 18 },
   nabolaget: { side: 10, upright: 29, mostSide: 10, mostUpright: 28 },
   bygdoy: { side: 11, upright: 25, mostSide: 11, mostUpright: 23 },
   vigelandsparken: { side: 11, upright: 24, mostSide: 11, mostUpright: 24 },

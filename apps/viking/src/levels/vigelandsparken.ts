@@ -1210,7 +1210,7 @@ const FALLS: LevelDef["falls"] = {
     },
     him: { colour: "#fff2c4", shade: SHADE, side: 1, at: () => 0.25 },
     most: {
-      air: [["#fff6ce", 0.88], ["#1f5648", 0.42], ["#ffe9b4", 0.18]],
+      air: [["#fff6ce", 0.89], ["#1f5648", 0.42], ["#ffe9b4", 0.18]],
       wall: [["#fff8de", 0.55], ["#fff1c2", 0.3]],
       ground: [["#2b2a62", 0.5], ["#fff8de", 0.5, { not: ["#79a85a"] }], ["#fff1c2", 0.44]]
     },
@@ -1274,7 +1274,7 @@ const FALLS: LevelDef["falls"] = {
 
 export const VIGELANDSPARKEN: LevelDef = {
   id: "vigelandsparken",
-  closer: {},
+  closer: { down: [{ x0: 176 * TILE, x1: 183 * TILE, y: 12 * TILE, by: 0, short: 32 }] },
   rune: 11,
   name: "Vigelandsparken",
   short: "Vigeland",

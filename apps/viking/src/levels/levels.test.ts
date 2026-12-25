@@ -44,7 +44,7 @@ import { kartArt } from "./kartArt";
 import { LANGKAIA, RAFT } from "./langkaia";
 import { BELLS, CARILLON, CLOCK, HANDS, LOW_BELLS, POOL_BELLS, RADHUSET, SWING, SWING_ENDS } from "./radhuset";
 import { MARKS, type LevelDef } from "./types";
-import { MIN_WIDTH } from "../view";
+import { leastOf } from "../alive/closer";
 
 // The built levels: their maps make sense, a scripted player clears each with the front page's
 // single jump (raising every flag, without a fall, and from level 4 on without losing a heart), the
@@ -1220,9 +1220,9 @@ describe("Korketrekkeren: a sledge he cannot stop", () => {
   });
 
   test("every obstacle on the run is in view at least 1.2 s before he reaches it, at every width the page can have, an upright phone's included", () => {
-    // The view's size in art pixels: the narrowest the page allows (`MIN_WIDTH`), the three phones upright (order 84: 360 x 800 at 3,
+    // The view's size in art pixels: the narrowest the page allows it (`leastOf`), the three phones upright (order 84: 360 x 800 at 3,
     // 412 x 915 at 2.625, 390 x 844 at 3), 1280 x 800, a phone on its side.
-    for (const view of [{ w: MIN_WIDTH, h: 468 }, { w: 217, h: 481 }, { w: 218, h: 482 }, { w: 235, h: 508 }, { w: 321, h: 201 }, { w: 423, h: 196 }]) {
+    for (const view of [{ w: leastOf(KORKETREKKEREN), h: 468 }, { w: 217, h: 481 }, { w: 218, h: 482 }, { w: 235, h: 508 }, { w: 321, h: 201 }, { w: 423, h: 196 }]) {
       const p = P();
       const seen = new Map<string, number>();
       const reached = new Map<string, number>();

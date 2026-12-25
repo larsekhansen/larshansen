@@ -1390,7 +1390,7 @@ function dressed(his: His) {
 
 export const RADHUSET: LevelDef = {
   id: "radhuset",
-  closer: {},
+  closer: { down: [{ x0: 28 * TILE, x1: 35 * TILE, y: 41 * TILE, by: 0, short: 16 }, { x0: 197 * TILE, x1: 198 * TILE, y: 6 * TILE, by: 0, short: 48 }, { x0: 199 * TILE, x1: 207 * TILE, y: 8 * TILE, by: 0, short: 32 }] },
   rune: 2,
   name: "Rådhuset",
   landmark: { nb: "Klokkene mellom tårnene", en: "The bells between the towers" },
