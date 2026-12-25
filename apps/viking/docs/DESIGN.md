@@ -986,6 +986,15 @@ standing piece that is in view from a flag further back than the rule would give
 **Loki on the balcony** (ADR 0110) is `show/balcony.ts`: `step` says how far the show has come, `paceOf` how fast it must go to be over in time, `onBalcony().draw` what is seen. `late: true` on his
 entry draws him after the palace's wall has its sunlight (`lateWorn`), or he would be bleached with it. Held by `show/balcony.test.ts`.
 
+**Akerselva and Stortinget** (order 133, ADR 0112): each has one idea of its own, in `levels/akerselvaHis.ts` and `levels/stortingetHis.ts`. **Find the idea before the pieces:** what is this place for, and what would he
+use it for? Then make one sketch of the whole level in a row, before any piece is finished. What these two taught:
+
+- **A cloth is a function of its own place** (`cloth(u, v, fold, soft)`): a tongue, a bolt, a sleeve and a skirt are the same leopard, whatever their shape. `along(...)` lays it down a path. `soft` is its look on the move.
+- **What is on the move has no dark line round it** (`SOFT_RIM`): the line alone took the flying bolt, the falling cuts and the corset over the limit.
+- **A thing that ends by being unmade row by row does not flash at all**: each pixel changes once. It may be as large as you like (the gown is the largest thing of his in the game).
+- **Upright and on its side are two pictures**: ask `view.h > view.w` and draw it smaller (the gown) or stand it lower (the chimney, the dummy, the map).
+- **Brick near the water goes pale** (`brickAt`): eight ledges and coins fell under 25 before that, none after.
+
 `?debug&undressed` shows the level without any of it.
 
 ## As close as the level allows

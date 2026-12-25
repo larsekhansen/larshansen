@@ -29,6 +29,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **An idea is cheaper than a set of props** (order 133): six pieces for Akerselva came out of one sentence (the mills made cloth, so he has them make a gown), and each told the next what it had to be. The levels before
+  took a new joke for every flag. *Before the pictures of a level's pieces, write its one sentence. If the sentence would do for another level, it is not found yet.*
+- **The dark line round a thing is what flashes** (order 133): the bolt, the falling cuts of cloth and the corset were all over ADR 0098's limit, and softer cloth alone did not mend it. Without the dark line, and with stripes a
+  tenth in luminance from what they lie on, they are at a third of it. *What moves is drawn without its outline.*
+- **What you hang up hides what he reads, also where it is plain again** (order 133): the chimneys' brick, long after the gown was gone, took eight looks at a ledge or a coin under 25. *Measure the contrast of what stays, not
+  only of what is his.*
 - **A letter in a drawing can mean more than its colour** (order 132): the new heads had a white eye, and by day they were better than the old ones. After dark they were blind: `e` is not only a pale colour, it is the
   pixel that shines, and the commonest neon in a drawing is what it glows in. No test failed. A strip from Gamlebyen at night showed it. *Before drawing a thing again, search for what else reads its letters, and look at it after dark.*
 - **Look at the joke from where he stands** (order 132): the first starts were all drawn facing ahead, and at the first meeting he was often behind. The pigeon was startled by nobody. *List what is really
