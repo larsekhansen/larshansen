@@ -30,9 +30,13 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 ## What went wrong in the machinery
 
 - **Never put a canvas's alpha back by dividing** (order 129): `globalAlpha *= f` and then `/= f` can come out a hair over 1, and a canvas ignores a value over 1, so it stayed at
-  the last faint one. On a slow phone the whole street was then drawn half clear after a stomp, since order 76, and no picture had caught it. *Keep the old value and put that back.*
+  the last faint one. On a slow phone the whole street was then drawn half clear after a stomp, since order 90 began to keep the far layers, and no picture had caught it. *Keep the old value and put that back.*
 - **A piece that looks like a ghost may be telling on something else** (order 129): the shades at Akershus were see-through in one picture of seven. Resetting the canvas at the piece hid it there and
   showed it in the street. *Run the same steps on origin/main before mending round it.*
+- **A light that passes belongs under what he must read** (order 129): the ring from a flag was drawn over everything, as the rune's is, and for a few steps a ledge's edge fell from 42 to 27.5. Drawn after
+  the ground and before what stands on it, it cost nothing and looked better. *Ask of each passing effect what it is drawn over.*
+- **Two of your own servers on one port** (order 129): the front page's gate gave 24 of 28 because a picture script of the same session answered on 5186. *Look at a differing picture before believing or
+  dismissing it; keep 5186 for the gate while it runs.*
 - **A far layer has its own camera** (order 129): on an upright phone the far layers are drawn as if from another height, so a level that lifts them itself must be asked with that
   camera, not the street's (`drawWorn` in `alive/dressed.ts`). *Look at a piece on a level that climbs, not only on the flat first one.*
 - **A test that plays nothing passes** (order 128): "he is never fooled" ran while the run's state was "running", which it is not before the first step,
