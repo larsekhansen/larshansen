@@ -14,7 +14,8 @@ import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import { keepBoxes, leap, type Enemy, type EnemyDef } from "../game/enemies";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
-import { FOE_INK, RAT, SHADES, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
+import { FOE_INK, RAT, SHADES, drawFoe, foeFrame, foeLooks, mark, seeing, type Looks } from "../alive/foes";
+import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { plain } from "../render/sprite";
 import { mapBuilder } from "./build";
@@ -1180,12 +1181,40 @@ const PIGEON_WING: Record<string, readonly string[]> = {
 const PIGEON_LIFT: Record<string, number> = { up: 5, level: 3, down: 2, high: 4 };
 const pigeonFrame = (name: string, wing: string, lift = PIGEON_LIFT[wing]) =>
   frame(name, FOE_INK, [PIGEON_BODY, 0, lift], [PIGEON_WING[wing].map((r) => r || "................."), 0, 0], mark(SHADES, 11, lift + 1));
+/** What it shows when it has seen him (order 132): the pigeon's four moments, on the wing: its wings beat on, its head goes round after him. */
+const HALL_BEAT = ["level", "up", "level", "down", "high"];
+const HALL_BODY = [".......", "Mm...MMMMMg..", "lmmMMmmmmmoO.", "ldmmmmmmmooo.", "l..dddmmdd..."];
+const HALL_FLUFFED = ["....M.M.M.M..", "Mm.MMMMMMMg..", "lmMMmmmmmmoO.", ".dmmmmmmmoooo", "l.m.dm.md.d.."];
+const hallSeen = (head: readonly string[], x: number, y = -1, body: readonly string[] = HALL_BODY): Upper => (k) => {
+  const wing = HALL_BEAT[k];
+  const lift = k ? PIGEON_LIFT[wing] : 2;
+  return [part(body, 0, lift), part(PIGEON_WING[wing]), part(head, x, lift + y), part(["nN"], x < 10 ? x + 4 : x + 1, lift + y, true)];
+};
+const HALL_AHEAD = [".MMMM", "MMWWl", "MMWWlaa", "gMMMMa", ".ggg"];
+const HALL_BEHIND = ["...MMMM", "..lWWMM", "aalWWMM", ".aMMMMg", "...ggg"];
+const PIGEON_FLYING_SEEN: Poses = {
+  legs: () => [],
+  level: hallSeen(HALL_AHEAD, 10),
+  up: hallSeen([".MMMaa", "MMWWla", "MMWWW", "gMMMM", ".ggg"], 10),
+  over: hallSeen([".MaaM", "MWllWM", "MWWWWM", "gMMMM", ".ggg"], 10),
+  down: hallSeen([".MMMM", "MMMMMM", "MMWWWM", "gMWWla", ".gg.aa"], 10),
+  under: hallSeen([".MMMM", "MMMMMM", "MWWWWM", "gWllWM", ".gaa"], 10),
+  back: hallSeen(HALL_BEHIND, 8),
+  backUp: hallSeen([".aaMMM", "..alWWMM", "...WWWMM", "...MMMMg", "....ggg"], 7),
+  backDown: hallSeen(["...MMMM", "..MMMMMM", "..MWWWMM", "..alWWMg", ".aa.ggg"], 7),
+  start: [hallSeen(["MWWWWM", "MWllWaa", "MWWWWa", "gMMMM", ".ggg"], 10), hallSeen(HALL_AHEAD, 10)],
+  startBack: [hallSeen(["..MWWWWM", ".aaWllWM", "..aWWWWM", "...MMMMg", "....ggg"], 7), hallSeen(HALL_BEHIND, 8)],
+  flinch: [hallSeen(["M.M.M", "MWWWWa", "MWllWaa", "gWWWW", ".ggg"], 10, -1, HALL_FLUFFED), hallSeen(HALL_AHEAD, 10, -1, HALL_FLUFFED)],
+  pleased: [hallSeen([".MMMMaa", "MMlMMa", "MlMlM", "gMMMM", ".ggg"], 10), hallSeen([".MMMM", "MMlMM", "MlMlMaa", "gMMMMa", ".ggg"], 10, 0)]
+};
 const PIGEON_FLYING: Looks = {
   w: 17,
   h: 11,
+  seen: PIGEON_FLYING_SEEN,
   idle: [pigeonFrame("pigeon on the wing, gliding", "level", 2), pigeonFrame("pigeon on the wing, gliding, lower", "level")],
   move: [pigeonFrame("pigeon on the wing, wings up", "up"), pigeonFrame("pigeon on the wing, wings level", "level"), pigeonFrame("pigeon on the wing, wings down", "down"), pigeonFrame("pigeon on the wing, wings half up", "high")]
 };
+seeing({ "pigeon in the hall": PIGEON_FLYING });
 
 /** The flourish: the lamps along platform 3 come on bright one after another, the cabinet's lamps all go green, and the board over the end spells the rune. */
 function flourish(age: number) {

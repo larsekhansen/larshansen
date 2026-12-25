@@ -23,7 +23,8 @@ import { FAR_VIEW_H } from "../render/backdrop";
 import { drawLook } from "../render/looks";
 import { clock, moving, step4 } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
-import { drawFoe, FOE_INK, foeFrame, mark, SHADES, type Looks } from "../alive/foes";
+import { drawFoe, FOE_INK, foeFrame, mark, seeing, SHADES, type Looks } from "../alive/foes";
+import { part, seenFrame, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, stamp as stampFrame, type Frame, type Piece } from "../alive/frames";
 import { THROWN, calm as calmOutline, outlined } from "../render/sprite";
 import { shiver } from "../render/stand";
@@ -1804,6 +1805,29 @@ const GUARD_FRAMES = {
   walk: [0, 1, 2, 3].map((k) => guardFrame(`the bishop's guard, walking ${k + 1}`, WOKEN_GUARD, k, [HALBERD.level, 5, k % 2 ? 2 : 3], k % 2 ? 0 : 1)),
   still: [guardFrame("the bishop's guard, woken", WOKEN_GUARD, 0, [HALBERD.level, 5, 2]), guardFrame("the bishop's guard, woken, breathing", WOKEN_GUARD, 0, [HALBERD.level, 5, 3], 1)]
 };
+/**
+ * What he shows when he has seen him, woken (order 132): his face lifted out of his hat's shadow, two wide eyes that go after him; his halberd
+ * stays where it is held, for it is his edge. Startled, his hat hops; one beside him stomped, he is down in his collar under it. He has hit
+ * him: his eyes shut.
+ */
+const KETTLE = ["..KKKKkk", ".kkkkkkkk"];
+const guardSeen = (face: readonly string[], hat = 0): Upper => (k) => {
+  const dy = [0, 1, 0, 1, 0][k];
+  return [[GUARD_BODY.slice(4), 0, 4 + dy], part(face, 3, 2 + dy), part(KETTLE, 0, hat + dy), [HALBERD.level, 5, dy ? 3 : 2], mark(["NN.....NN", "n.......n"], 1, 4 + dy)];
+};
+const GUARD_SEEN: Poses = {
+  legs: (k) => [[GUARD_LEGS[[0, 0, 1, 2, 3][k]], 0, 8]],
+  level: guardSeen(["bKlbKl", "bKlbKl"]),
+  up: guardSeen(["bKlbKl", "bKKbKK"]),
+  down: guardSeen(["bKKbKK", "bKlbKl"]),
+  back: guardSeen(["lKblKb", "lKblKb"]),
+  backUp: guardSeen(["lKblKb", "KKbKKb"]),
+  start: [guardSeen(["KKKKKK", "KlKKlK"]), guardSeen(["bKlbKl", "bKlbKl"])],
+  startBack: [guardSeen(["KKKKKK", "KlKKlK"]), guardSeen(["lKblKb", "lKblKb"])],
+  flinch: [guardSeen(["bbbbbb"], 2), guardSeen(["bbbbbb", "bKlbKl"], 1)],
+  pleased: [guardSeen(["blbblb", "lbllbl"]), guardSeen(["bbbbbb", "lbllbl"], 1)]
+};
+seeing({ "guard (Gamlebyen)": { w: 13, h: 10, idle: GUARD_FRAMES.still, move: GUARD_FRAMES.walk, seen: GUARD_SEEN, ink: WOKEN_GUARD } });
 function guardArt(e: Enemy) {
   // Stone, it is calm: outlined in the calm pale (from the first frame, before the rules have said so); woken, in the
   // warning red (order 22).
@@ -1811,7 +1835,8 @@ function guardArt(e: Enemy) {
     calmOutline();
     return drawFoe(e, GUARD_FRAMES.stone, 13, 10, true);
   }
-  const f = moving(e) ? GUARD_FRAMES.walk[step4(e)] : GUARD_FRAMES.still[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2];
+  const own = moving(e) ? GUARD_FRAMES.walk[step4(e)] : GUARD_FRAMES.still[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2];
+  const f = seenFrame(e, clock.t, GUARD_SEEN, WOKEN_GUARD, "the bishop's guard") ?? own;
   drawFoe(e, f, 13, 10, true);
 }
 
@@ -1862,9 +1887,31 @@ const GOOSE_NECK = [".WWW..", ".WelOo", ".wWW..", ".WW...", "WWw...", "WWw..."];
 const GOOSE_FEET = [["...o...o......"], ["....o.o......."], ["..oo...oo....."], ["....o.o......."]];
 /** Its glam (order 27): a studded collar round its neck. */
 const gooseFrame = (name: string, feet: number, nod: number, dy = 0) => frame(name, FOE_INK, [GOOSE_BODY, 0, 5 + dy], [GOOSE_NECK, 8 + nod, nod + dy], [GOOSE_FEET[feet], 0, 9], mark(["NaN"], 8 + nod, 3 + nod + dy));
+/**
+ * What it shows when it has seen him (order 132): its head up and after him, its neck round over its back. Startled, its neck straight up; one
+ * beside it stomped, its head low and its feathers on end. It has hit him: its eyes shut, its bill going.
+ */
+const GOOSE_FLUFFED = [".W.W.W.W.W..", "WWWWWWWWWWW.", "wWWWWwwWWWWW", ".wwWWWwwWWWw", "w.wwwwwwwww."];
+const gooseSeen = (head: readonly string[], x: number, y: number, body: readonly string[] = GOOSE_BODY, collar = 9): Upper => [part(body, 0, 9 - body.length), part(head, x, y), part(["NaN"], collar, 5, true)];
+const GOOSE_AHEAD = [".WWWW", "WWllW", "WWllWOO", ".WWWWo", ".WWw", "WWw"];
+const GOOSE_BEHIND = ["..WWWW", "..WllWW", "aaWllWW", ".aWWWW", "...WWw", "..WWw"];
+const GOOSE_SEEN: Poses = {
+  legs: (k) => [[GOOSE_FEET[[1, 0, 1, 2, 3][k]], 0, 9]],
+  level: gooseSeen(GOOSE_AHEAD, 8, 0),
+  up: gooseSeen([".WWW.O", "WWllOO", "WWllW", ".WWWW", ".WWw", "WWw"], 8, 0),
+  over: gooseSeen([".WOOW", "WWllWW", "WWllWW", ".WWWW", ".WWw", "WWw"], 8, 0),
+  down: gooseSeen(["", ".WWWW", "WWWWWW", "WWWllW", "WWwllOo", "WWw..OO"], 8, 0),
+  back: gooseSeen(GOOSE_BEHIND, 6, 0),
+  backUp: gooseSeen(["a.WWW", "aallWW", "..llWW", "..WWWW", "...WWw", "..WWw"], 6, 0),
+  start: [gooseSeen(["WWWWW", "WeeeWOO", "WelleW", "WeeeWOO", ".WWw", ".WWw"], 8, 0), gooseSeen(GOOSE_AHEAD, 8, 0)],
+  startBack: [gooseSeen(["..WWWWW", "aaWeeeW", "..WelleW", "aaWeeeW", "...WWw", "...WWw"], 6, 0), gooseSeen(GOOSE_BEHIND, 6, 0)],
+  flinch: [gooseSeen(["W.W.W", "WeeeWW", "WelleOO", "WeeeWo", ".WWW"], 8, 2, GOOSE_FLUFFED), gooseSeen(GOOSE_AHEAD, 8, 1, GOOSE_FLUFFED)],
+  pleased: [gooseSeen([".WWWWOO", "WWlWWo", "WlWlWOO", ".WWWW", ".WWw", "WWw"], 8, 0), gooseSeen([".WWWW", "WWlWWOO", "WlWlWoo", ".WWWW", ".WWw", "WWw"], 8, 0)]
+};
 const GOOSE: Looks = {
   w: 14,
   h: 10,
+  seen: GOOSE_SEEN,
   idle: [gooseFrame("goose", 1, 0), gooseFrame("goose, looking down", 1, 1)],
   move: [gooseFrame("goose, walking 1", 0, 1, 1), gooseFrame("goose, walking 2", 1, 0), gooseFrame("goose, walking 3", 2, 1, 1), gooseFrame("goose, walking 4", 3, 0)]
 };
@@ -1884,12 +1931,37 @@ const DOG_LEGS = [["..dd.d....d.dd..", ".dd...d..d...dd.", "ll....ll.ll...ll"], 
 /** Its glam (order 27): shades and a studded collar. */
 const dogFrame = (name: string, legs: number, tail: number, dy = 0) =>
   frame(name, FOE_INK, [DOG_BODY, 0, dy], [DOG_TAIL[tail], 0, 1 + dy], [DOG_LEGS[legs].map((r) => r.padEnd(17, ".")), 0, 7], mark(SHADES, 10, 2 + dy), mark(["N", "a", "N"], 10, 3 + dy));
+/**
+ * What it shows when it has seen him (order 132): its head after him, a white eye in it. Startled, its ears and its tail straight up; one
+ * beside it stomped, its back on end and its tail under it. It has hit him: its tongue out, its tail going.
+ */
+const DOG_TRUNK = ["...MMMMMMMMMm", "..mMMMMMMMMmm", "..mmmmmmmmmmm", "..dmmmmmmmmmd"];
+const DOG_BRISTLED = ["..M.M.M.M.M.", "..MMMMMMMMMmm", "..mMMMMMMMMmm", "..mmmmmmmmmmm", "..dmmmmmmmmmd"];
+const DOG_UP = ["l", "m", "m", "m"];
+const dogSeen = (head: readonly string[], x: number, y: number, tail: readonly string[] = DOG_TAIL[0], trunk = DOG_TRUNK): Upper => [part(trunk, 0, 7 - trunk.length), part(tail, tail === DOG_UP ? 1 : 0, tail === DOG_UP ? 0 : 1), part(head, x, y), part(["N", "a", "N"], x < 9 ? 12 : 9, 4, true)];
+const DOG_AHEAD = [".d..d", ".dmmd", ".mWWlM", ".mWWlMMl", ".mmmmMM", ".mmmp"];
+const DOG_BEHIND = ["...d..d", "...dmmd", "..MlWWm", "lMMlWWm", ".MMmmmm", "...pmmm"];
+const DOG_SEEN: Poses = {
+  legs: (k) => [[DOG_LEGS[[1, 0, 1, 2, 3][k]].map((r) => r.padEnd(17, ".")), 0, 7]],
+  level: dogSeen(DOG_AHEAD, 9, 0),
+  up: dogSeen(["..d.dMMl", ".dWWlMM", ".mWWlMM", ".mmmmm", ".mmmp", ".mmm"], 9, 0),
+  over: dogSeen([".dMlMd", ".dMMMd", ".WlWlW", ".WWmWW", ".mmmp", ".mmm"], 9, 0),
+  down: dogSeen(["", ".d..d", ".dmmd", ".mmmmm", ".mWWlM", ".mWWlMM", ".mmmMMl"], 9, 0),
+  back: dogSeen(DOG_BEHIND, 7, 0),
+  backUp: dogSeen(["lMMd.d", ".MMlWWd", "..MlWWm", "...mmmm", "...pmmm", "....mmm"], 7, 0),
+  start: [dogSeen([".d...d", ".dmmmd", ".WWWWWM", ".WllWMMl", ".WWWWMM", ".mmmll"], 9, 0, DOG_UP), dogSeen(DOG_AHEAD, 9, 0, DOG_UP)],
+  startBack: [dogSeen(["..d...d", "..dmmmd", ".MWWWWW", "lMMWllW", ".MMWWWW", "..llmmm"], 7, 0, DOG_UP), dogSeen(DOG_BEHIND, 7, 0, DOG_UP)],
+  flinch: [dogSeen(["dd..dd", ".WWWWW", ".WllWMM", ".WWWWMMl", ".mmmMM"], 9, 2, ["", "", "m", "l"], DOG_BRISTLED), dogSeen(DOG_AHEAD, 9, 1, ["", "", "m", "l"], DOG_BRISTLED)],
+  pleased: [dogSeen([".d..d", ".dmmd", ".mmlmM", ".mlmlMMl", ".mmmmMM", ".mmmppp"], 9, 0), dogSeen([".d..d", ".dmmd", ".mmlmM", ".mlmlMMl", ".mmmmpp", ".mmm.pp"], 9, 0, DOG_TAIL[1])]
+};
 const DOG: Looks = {
   w: 16,
   h: 10,
+  seen: DOG_SEEN,
   idle: [dogFrame("dog", 1, 0), dogFrame("dog, wagging", 1, 1)],
   move: [dogFrame("dog, trotting 1", 0, 0, 1), dogFrame("dog, trotting 2", 1, 1), dogFrame("dog, trotting 3", 2, 0, 1), dogFrame("dog, trotting 4", 3, 1)]
 };
+seeing({ goose: GOOSE, dog: DOG });
 
 /** An arrow in flight, along its way: a pale head, a shaft lit on its upper side, fletching; stopped by the shield, it tumbles. */
 const TUMBLE = [frame("arrow, tumbling", FOE_INK, [["Ma....", ".Oo...", "..oO..", "...oO.", "....oM"]]), frame("arrow, tumbling over", FOE_INK, [["....aM", "...Oo.", "..oO..", ".oO...", "Mo...."]])];

@@ -19,7 +19,8 @@ import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies
 import type { Play } from "../game/play";
 import { tbaneDoor } from "../render/furniture";
 import { clock, forced, step4, turnsAs } from "../alive/parts";
-import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
+import { FOE_INK, SHADES, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
+import { part, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, type Piece } from "../alive/frames";
 import { drawLook } from "../render/looks";
 import { plane } from "../alive/depth";
@@ -783,12 +784,31 @@ const COOT_LEGS = [
 ];
 /** Its glam (order 27): a neon cap of feathers on its crown (shades would not show on its black head). */
 const cootFrame = (name: string, legs: number, nod: number) => frame(name, FOE_INK, [COOT_BODY, 0, 2], [COOT_HEAD, 8 + nod, nod], [COOT_LEGS[legs], 0, 8], mark(["NN"], 9 + nod, nod));
+/** What it shows when it has seen him (order 132): as the duck does, on a coot's short neck; pleased, its head goes, as a coot's does. */
+const COOT_FLUFFED = [".d.d.d.d..", "d.dmMmdd.d", "ddmmmmmdd.", ".ddddddddd", "dddddddddd", "ldddddddl.", ".l.lllll.l"];
+const cootSeen = (head: readonly string[], x: number, y: number, body: readonly string[] = COOT_BODY): Upper => [part(body, 0, 8 - body.length), part(head, x, y), part(["NN"], x < 7 ? 8 : 8, y, true)];
+const COOT_AHEAD = [".dddd", "ddWWla", "ddWWlaa", "dddddaa", ".ddd"];
+const COOT_BEHIND = ["...dddd", "..alWWdd", "..alWWdd", ".aaddddd", "....ddd"];
+const COOT_SEEN: Poses = {
+  legs: (k) => [[COOT_LEGS[[1, 3, 1, 2, 1][k]], 0, 8]],
+  level: cootSeen(COOT_AHEAD, 7, 0),
+  up: cootSeen([".dddaa", "ddWWla", "ddWWW", "ddddd", ".ddd"], 7, 0),
+  over: cootSeen([".daad", "dWllWd", "dWWWWd", ".dddd", ".ddd"], 7, 0),
+  back: cootSeen(COOT_BEHIND, 4, 0),
+  backUp: cootSeen(["..aaddd", "...lWWdd", "...WWWdd", "...ddddd", "....ddd"], 4, 0),
+  start: [cootSeen(["dWWWWa", "dWllWaa", "dWWWW", ".ddddaa", ".ddd", ".ddd"], 7, 0), cootSeen(COOT_AHEAD, 7, 0)],
+  startBack: [cootSeen(["..aWWWWd", ".aaWllWd", "...WWWWd", ".aadddd", "....ddd", "....ddd"], 4, 0), cootSeen(COOT_BEHIND, 4, 0)],
+  flinch: [cootSeen(["d.d.d", "dWWWWa", "dWllWaa", "dWWWWa", ".ddd"], 7, 1, COOT_FLUFFED), cootSeen(COOT_AHEAD, 7, 0, COOT_FLUFFED)],
+  pleased: [cootSeen([".ddddaa", "ddWdda", "dWdWd", "ddddd", ".ddd"], 7, 0), cootSeen([".dddd", "ddWdda", "dWdWdaa", "ddddda", ".ddd"], 7, 1)]
+};
 const COOT: Looks = {
   w: 13,
   h: 10,
+  seen: COOT_SEEN,
   idle: [cootFrame("coot, still", 0, 0), cootFrame("coot, pecking", 0, 1)],
   move: [cootFrame("coot, walking 1", 3, 1), cootFrame("coot, walking 2", 1, 0), cootFrame("coot, walking 3", 2, 1), cootFrame("coot, walking 4", 1, 0)]
 };
+seeing({ coot: COOT });
 
 /**
  * A gull on its nest in the reeds (the nest is not outlined: it does not bite), 11 x 16: white, its folded wings grey-white
