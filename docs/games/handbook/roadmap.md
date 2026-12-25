@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 133, the mills weave for him (`orders/133-the-mills-weave-for-him.md`, branch `woven`; ADR 0112 to come): Akerselva and Stortinget dressed up, each with one idea of its own that runs through the level. Down the river
+the old textile mills weave leopard cloth for Loki, longer at every flag until it is a gown as large as a factory; under Stortinget every sign and train says LOKI. Drawing and sound only. Written and begun on 25 December.
 
 ## Next
 
