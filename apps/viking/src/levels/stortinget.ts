@@ -19,6 +19,7 @@ import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { plain } from "../render/sprite";
 import { mapBuilder } from "./build";
+import { hisStortinget } from "./stortingetHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { EDGE, edgesAt, tile as textured, type Grain } from "../alive/ground";
@@ -1697,7 +1698,9 @@ export const STORTINGET: LevelDef = {
       else return drawLook(e, v.t);
       return true;
     },
-    flourish: (age) => flourish(age)
+    flourish: (age) => flourish(age),
+    // Every train goes to Loki, or so its signs say (order 133, `stortingetHis.ts`).
+    dressed: (his) => hisStortinget(his, { floor: P * TILE, upper: U * TILE, band: BAND, names: [[1000, 1360], [2088], [2448], [3688]] })
   }
 };
 
