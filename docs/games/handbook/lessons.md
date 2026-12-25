@@ -37,6 +37,10 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   the ground and before what stands on it, it cost nothing and looked better. *Ask of each passing effect what it is drawn over.*
 - **Two of your own servers on one port** (order 129): the front page's gate gave 24 of 28 because a picture script of the same session answered on 5186. *Look at a differing picture before believing or
   dismissing it; keep 5186 for the gate while it runs.*
+- **A clock noisier than its limit** (order 129): the limit was 1.0 ms a frame, and main against itself, minutes apart, gave 16.6 and 17.9: a page load lands in a fast or a slow mode. On one lucky round a change
+  was believed to have saved a whole millisecond, was committed as that, and was taken out again: it had saved 0.1. *Measure within one page: the same frame drawn with the thing and without, in turn, the
+  quickest of four each (`ab.js`, `~/.cache/claude-scratch-larshansen/o129/bin/`), and run the same build against itself before believing a difference.*
+- **A script cut off by its time limit leaves its browser** (order 129): one stood there for an hour and a quarter, through the clocks. *After a time limit strikes, look for what it left, and stop it by its PID.*
 - **A far layer has its own camera** (order 129): on an upright phone the far layers are drawn as if from another height, so a level that lifts them itself must be asked with that
   camera, not the street's (`drawWorn` in `alive/dressed.ts`). *Look at a piece on a level that climbs, not only on the flat first one.*
 - **A test that plays nothing passes** (order 128): "he is never fooled" ran while the run's state was "running", which it is not before the first step,
