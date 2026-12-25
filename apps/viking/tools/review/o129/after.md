@@ -55,7 +55,7 @@ All on the final source. The suites, the run files, the ghosts and `tsc` ran on 
 | A frame along the routes, by day, his things on and off in one page (limit +1.0 on average): upright Langkaia, Akershus, Rådhuset | - | 0.55, 0.73, 0.62 ms |
 | the same on its side | - | 0.65, 0.82, 0.78 ms |
 | the same on its side by night | - | 0.86, **1.13, 1.06** ms: a little over |
-| First sights over 12 ms along the three routes, upright and on its side (`first.ts`, two passes) | - | none of his, but for one reading: a picture made ahead at Langkaia upright came 46 ms over in one run of three and not again (at most 11.5 and 12.6 over, main 10.4 and 12.9). The five others over 12 to 17 are what stood there before |
+| First sights over 12 ms along the three routes, upright and on its side (`first.ts`, two passes) | see below | no piece of his more than once |
 | The 85 places with `&undressed`, to the pixel, against main | - | 85 of 86 pictures upright, 85 of 86 on its side; the odd one, Ekeberg's start, is main's own second frame, byte for byte (the switch draws once more, and a tram window's light comes on the frame after) |
 | The 51 run files (classic, snappy, snappy's own routes) and the maze's ghosts | - | 17, 17 and 17 of 17, and the ghosts, byte-identical |
 | The frame walk; mirrored | -; 33 pass, 1 fail (Korketrekkeren) | 55 pass, 0 fail; 33 pass, 1 fail (Korketrekkeren) |
@@ -71,6 +71,9 @@ All on the final source. The suites, the run files, the ghosts and `tsc` ran on 
 **The frame's cost.** The order's clock (whole routes, main's page against the branch's) gave from +0.1 to +1.9 ms from one round to the next, with means up to +1.2, but main against itself, minutes apart, gave 16.6 and
 17.9: a page load lands in a fast or a slow mode. So the numbers in the table are from within one page: every eighth step the same frame is drawn with his things and without, in turn, the quickest of four each. By night the near layer's pieces want a pass of their own with the night's tint and the lights, and on its side two routes are over the limit by about 0.1 ms. Drawing
 them on a small sheet of their own was tried and saved 0.1 ms; it was taken out again as not worth its forty lines (`4953b58`, `5f05ad6`).
+
+**First sights** wander from run to run, on both builds. On the branch one picture of his (a wig, made ahead) came 46 ms over in one run of three at Langkaia upright, and in no other. The seven other frames that were ever over (12 to 20 ms)
+made nothing of his that could be named; the one that came back, Rådhuset at step 2406, makes the same eight things on main. On main the worst was 65 ms over, at Rådhuset at step 2412, in one run of two. On its side nothing of his was over.
 
 **Contrast: not wholly met.** (CIE76, along the three routes, a look every 24 steps at each coin, ledge's edge and enemy in view, against `&undressed`. The order: at least 25, and nowhere more than 5 lower than today.)
 
