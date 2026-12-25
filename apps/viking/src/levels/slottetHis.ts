@@ -32,6 +32,10 @@ export interface Places {
   balcony: { x: number; y: number; rail: () => void };
 }
 
+/** Between his pinks: less than a tenth in luminance from each other and from his pink, so what passes in them does not flash (ADR 0098). */
+const SHEEN = "#fb45a5";
+const CREASE = "#d726a4";
+
 const rnd = (i: number, k: number) => {
   const v = Math.sin(i * 91.7 + k * 217.3) * 43758.5453;
   return v - Math.floor(v);
@@ -52,8 +56,9 @@ function domeHair(his: His, at: Places["dome"]) {
   const on = (k: number) => once(`the dome's hair ${k}`, () => his.hairOn(W, H, W / 2, BROW, 80, { ...hair, turn: k * 0.2, lean: k ? 2.5 : 0 }, 4));
   /** Going round: `m` from hair (0) to a soft ice (3), four turns of each. */
   const FULL = [44, 56, 72, 88] as const;
-  const whirl = (m: number, turn: number) =>
-    once(`the dome's hair, whirling ${m} ${turn}`, () => {
+  /** `m` in three from the hair as it is to a soft ice, `turn` in four round; `up`, on its way, its strands so near each other in tone that they do not flash as they pass (ADR 0098). */
+  const whirl = (m: number, turn: number, up = false) =>
+    once(`the dome's hair, whirling ${m} ${turn}${up ? ", up" : ""}`, () => {
       const p = his.pix(W, H);
       const q = m / 3;
       const tall = FULL[m];
@@ -77,7 +82,7 @@ function domeHair(his: His, at: Places["dome"]) {
           const seen = (u + 1) / 2;
           const phase = turn / 4;
           const lime = in01 > 0.4 && in01 < 0.58 && ((seen * 1.5 + phase + Math.floor(s) * 0.4) % 1) < 0.42;
-          const c = in01 < 0.13 ? E.plum : lime ? E.lime : light > 0.62 ? E.plumLight : light > -0.18 ? E.hotPink : E.magenta;
+          const c = in01 < 0.13 ? (up ? CREASE : E.plum) : lime && !up ? E.lime : light > 0.62 ? (up ? SHEEN : E.plumLight) : light > -0.18 ? E.hotPink : E.magenta;
           his.put(p, W / 2 + x, BROW + 34 - y, c);
         }
       }
@@ -129,7 +134,7 @@ function domeHair(his: His, at: Places["dome"]) {
   const SPIN = 8;
   const UP = 66;
   return {
-    ahead: [() => on(0), () => on(1), ...[0, 1, 2, 3].flatMap((m) => [0, 1, 2, 3].map((n) => () => whirl(m, n)))],
+    ahead: [() => on(0), () => on(1), ...[0, 1, 2, 3].flatMap((m) => [0, 1, 2, 3].map((n) => () => whirl(m, n))), () => whirl(3, 0, true)],
     draw(_x: number, _y: number, age: number, t: number) {
       const calm = age >= PLAIN;
       if (age < 0) {
@@ -147,7 +152,7 @@ function domeHair(his: His, at: Places["dome"]) {
           const turn = Math.floor(k / 7) % 4;
           const q = Math.max(0, age - UP);
           const dip = age > UP - 8 && !q ? Math.round((age - UP + 8) * 0.4) : 0;
-          if (q < 70) put(whirl(m, turn), q ? Math.sin(q * 0.16) * 5 + q * 0.3 : m === 3 ? Math.sin(k * 0.3) * 1.2 : 0, -32 + dip - q * 0.7 - q * q * 0.062);
+          if (q < 70) put(q ? whirl(3, 0, true) : whirl(m, turn), q ? Math.sin(q * 0.16) * 5 + q * 0.3 : m === 3 ? Math.sin(k * 0.3) * 1.2 : 0, -32 + dip - q * 0.7 - q * q * 0.062);
           if (age > 38 && age < 54) star(cx + 16, brow - 30, age - 38, 6);
           if (q > 0 && q < 14) for (let i = 0; i < 9; i++) R(Math.round(cx + (i - 4) * (6 + q)), Math.round(brow + rnd(i, 3) * 4 - 1), 3 - Math.floor(q / 5), 2, i % 2 ? "#f2ece0" : "#d8d0c4");
         }
@@ -211,8 +216,9 @@ function chorus(his: His, at: Places["theatre"]) {
   const pairs = [0, 2].map((i) => [x0 + columns[i] + 3, x0 + columns[i + 1] + 3] as const);
   const DEGS = [0, 20, 45, 75, 100];
   // Three kicks: the right leg, the left, the right again; at the third the boots fly.
-  const KICKS = [[7, 1], [22, 0], [37, 1]] as const;
-  const FALL = 54;
+  // (Twenty steps apart, and a hop with each: three in a second and no more, ADR 0098.)
+  const KICKS = [[7, 1], [27, 0], [47, 1]] as const;
+  const FALL = 64;
   const lift = (k: number) => (k < 0 || k >= 16 ? 0 : [1, 2, 3, 4, 4, 4, 3, 2, 1][Math.min(8, Math.floor(k / 1.8))]);
   return {
     ahead: [
@@ -226,7 +232,7 @@ function chorus(his: His, at: Places["theatre"]) {
       if (!calm && age < 150) {
         const flown = age >= KICKS[2][0] + 7;
         pairs.forEach((legs, who) => {
-          const hop = age >= 0 && age < FALL ? Math.round(Math.abs(Math.sin((age / 15) * Math.PI)) * 2) : 0;
+          const hop = KICKS.some(([s]) => age >= s + 2 && age < s + 12) ? 1 : 0;
           legs.forEach((lx, i) => {
             const dir = i ? 1 : -1;
             let n = 0;
@@ -261,7 +267,7 @@ function chorus(his: His, at: Places["theatre"]) {
           const beat = Math.floor(Math.max(0, f) / 7) % 2;
           if (f < 90) stamp(frill(f > 0 ? (beat ? 22 : 34) : 28), Math.round(mid + (f > 0 ? Math.sin(f * 0.09) * 5 + f * 0.25 : 0)) - 22, Math.round(hip - 7 - hop - (f > 0 ? f * 1.1 + f * f * 0.014 + beat * 2 : 0)));
         });
-        if (age > 42 && age < 55) star(pairs[1][1] + 42, hip - 6, age - 42, 6);
+        if (age > 52 && age < 65) star(pairs[1][1] + 42, hip - 6, age - 52, 6);
       }
       // Gulls on the roof again.
       gull(x0 + 81, base - 114, -1, calm ? PLAIN : age - 108, t);

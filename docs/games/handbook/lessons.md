@@ -33,6 +33,8 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   would have been wrong by night. He is drawn after the light instead (`late`). *When a colour comes out wrong, find what is drawn after it before touching the colour.*
 - **A joke has a stopwatch** (order 131): at a run a piece is out of the picture 60 to 90 steps after the flag, and several of the first drawings told theirs after that. *Take the strip from a runner's camera first,
   write down the step it leaves the picture, and put the point of the joke at half of that.*
+- **A rule nobody measures is not held** (order 131): "no flashing" stood in orders 129 and 131, and no test looked at the pieces. Measured late, the dome, the dancers and the hat were over it at desktop size, and
+  the hat on a phone; so are two of order 129's, live. The first cure went for the stitches and the scarf, and it was the shades. *Measure a rule when the first piece is drawn, and map where it breaks before curing it.*
 - **The same words are two lines on one phone and three on another** (order 131): the washing line first hung just over the sign's two lines at 196 art px, and on a 360-wide Android there are three. It went up over the roofs.
   *Place against the narrowest phone and the longer language, not the picture in front of you.*
 - **A far piece has no ground under it when the lane falls away** (order 131): posts on the near layer stood in the air over Holmenkollen's gully when seen from the flag before theirs. The spruces there do the

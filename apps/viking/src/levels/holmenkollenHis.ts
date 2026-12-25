@@ -17,6 +17,10 @@ export interface Places {
   path: (x: number) => number;
 }
 
+/** The hat's fine stitches, less than a tenth in luminance from what they are knitted into, so they do not flash as it goes (ADR 0098). */
+const STITCH = "#f564bb";
+const RIBBED = "#b6f52a";
+
 const rnd = (i: number, k: number) => {
   const v = Math.sin(i * 91.7 + k * 217.3) * 43758.5453;
   return v - Math.floor(v);
@@ -266,13 +270,14 @@ function towerHat(his: His, flag: (t: number) => void) {
           const s = Math.round((Math.asin(u) / Math.PI) * 88);
           const light = -u * 0.8 + (v - 0.4) * 0.5;
           let c: string;
-          if (y < RIB) c = light < -0.3 || ((s % 4) + 4) % 4 === 0 ? E.poison : E.lime;
+          if (y < RIB) c = light < -0.3 ? E.poison : ((s % 4) + 4) % 4 === 0 ? RIBBED : E.lime;
           else {
             const row = y - RIB - 5;
             const rose = row >= 0 && row < 11 && ROSE[row][(((s + 5) % 16) + 16) % 16] === "#";
             const line = y === RIB + 21 || y === RIB + 28;
             const border = y === RIB + 2 || y === RIB + 18 ? ((s % 2) + 2) % 2 === 0 : y > RIB + 21 && y < RIB + 28 ? ((s + (y - RIB)) % 6 + 6) % 6 < 2 : false;
-            c = rose || line ? (light > -0.35 ? E.white : E.whiteShade) : border ? (light > -0.35 ? E.plumLight : E.plum) : light > 0.42 ? E.plumLight : light > -0.12 ? E.hotPink : light > -0.62 ? E.magenta : E.plum;
+            // (Stretched thin as it fills, its roses go pale: white ones flashed as they went by.)
+            c = rose && q > 3 ? STITCH : rose || line ? (light > -0.35 ? E.white : E.whiteShade) : border ? (light > -0.35 ? STITCH : E.plum) : light > 0.42 ? E.plumLight : light > -0.12 ? E.hotPink : light > -0.62 ? E.magenta : E.plum;
           }
           his.put(p, CX + x, FOOT - y, c);
         }
@@ -334,7 +339,7 @@ function towerHat(his: His, flag: (t: number) => void) {
         const up = age < 0 ? 0 : 30 * smooth(k / 34) + Math.max(0, k - 70) ** 2 * 0.035;
         const drift = k < 26 ? k * k * 0.085 : 57 + (k - 26) * 4.1;
         const q = age < 12 ? 0 : Math.min(4, Math.floor((age - 12) / 6));
-        const shiver = age >= 0 && age < 12 ? Math.round(Math.sin(age * 2)) : 0;
+        const shiver = age >= 0 && age < 12 ? Math.round(Math.sin((age / 12) * Math.PI * 2) * 1.4) : 0;
         // The scarf: round the neck, both ends down the frame; it comes loose, and goes up after the hat.
         if (age < 26) {
           const loose = clamp((age - 8) / 18);
@@ -348,12 +353,12 @@ function towerHat(his: His, flag: (t: number) => void) {
         stamp(hat(q), Math.round(mid - CX + shiver + drift + (k ? Math.sin(k * 0.07) * 4 : 0)), Math.round(y + 11 - FOOT - up));
         // The shades: on the glass; by one arm; and down, onto the hut's roof, and over its edge into the valley.
         const g = age < 0 ? 0 : age - 6;
-        const swing = g <= 0 ? 0 : g < 12 ? (g / 12) ** 2 * 90 : 90 + Math.cos((g - 12) / 4) * 15 * Math.exp(-(g - 12) / 10);
+        const swing = g <= 0 ? 0 : g < 12 ? (g / 12) ** 2 * 90 : 90 + Math.cos((g - 12) / 4) * 15 * Math.exp(-(g - 12) / 4);
         const f = Math.max(0, g - 24);
         const HUT = 40;
         const b = f - Math.sqrt(HUT / 0.16);
-        const dy = b < 0 ? f * f * 0.16 : HUT - b * 2.4 + b * b * 0.13;
-        if (g < 110) stamp(glasses(near(b < 0 ? swing : 90 - b * 3)), Math.round(x + 101 - 115 + (b > 0 ? b * 1.5 : 0)), Math.round(y + 11 - 115 + dy));
+        const dy = b < 0 ? f * f * 0.16 : HUT - b * 1.4 + b * b * 0.13;
+        if (g < 110) stamp(glasses(near(b < 0 ? swing : 90 - b)), Math.round(x + 101 - 115 + (b > 0 ? b * 2.5 : 0)), Math.round(y + 11 - 115 + dy));
         if (age < 0 && !view.reduced && t % 210 < 14) star(x + 22, y + 14, t % 210, 7);
         if (b > 0 && b < 10) star(x + 96, y + 152, Math.floor(b), 6, SNOW.lit);
         // The snow that lay on the hat.
