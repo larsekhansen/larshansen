@@ -2,6 +2,8 @@ import { R, ctx, light, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import { frame, stamp, type Frame } from "./frames";
+import { PLAIN, flagOf, since, worn } from "./dressed";
+import { billOf, flamingoGoes, hook, posterGoes, signGoes } from "./plain";
 import { ring } from "./ring";
 
 // What the Neon Invaders left in Oslo (order 27, section 3; ADR 0050): evidence of the glamour that he cannot touch,
@@ -206,8 +208,17 @@ const BILLBOARD = board("the billboard on the Opera's roof", BILL_TUBES);
 /** Before Loki (order 128): the same board with its glass tubes out. */
 const UNLIT = board("the billboard, unlit", BILL_TUBES, { ...INK, D: "#2a2834", N: "#454352", L: "#454352" });
 const LIT: Frame[] = [];
+const tubesTo = (n: number) => frame(`the billboard's tubes to ${n}`, INK, ...BILL_TUBES.slice(0, PARTS[n - 1]).map(([x, y, w, h, c]): [string[], number, number] => [Array.from({ length: h }, () => c.repeat(w)), x, y]));
 function billboard() {
   if (BILL.x + BILL.w < view.camX || BILL.x > view.camX + view.w) return;
+  // Behind a raised flag its tubes are out, letter by letter (order 129): a dark board on the Opera's roof.
+  const free = since(flagOf(BILL.x), BILL.x + 21, BILL.y);
+  if (free >= 0) {
+    const n = view.reduced ? 0 : PARTS.length - Math.floor(free / 6);
+    stamp(UNLIT, BILL.x, BILL.y);
+    if (n > 0) stamp((LIT[n] ??= tubesTo(n)), BILL.x, BILL.y);
+    return;
+  }
   // The first time he is here they come on one after another (order 128, `quay.ts`): the letters, then the tube along the foot.
   const lit = ring.on ? Math.min(PARTS.length, ring.tubes) : PARTS.length;
   if (lit < PARTS.length || ring.fade < 1) stamp(UNLIT, BILL.x, BILL.y);
@@ -216,7 +227,7 @@ function billboard() {
   const g = ctx();
   const a = g.globalAlpha;
   if (ring.fade < 1) g.globalAlpha = a * ring.fade;
-  stamp(lit < PARTS.length ? (LIT[lit] ??= frame(`the billboard's tubes to ${lit}`, INK, ...BILL_TUBES.slice(0, n).map(([x, y, w, h, c]): [string[], number, number] => [Array.from({ length: h }, () => c.repeat(w)), x, y]))) : BILLBOARD, BILL.x, BILL.y);
+  stamp(lit < PARTS.length ? (LIT[lit] ??= tubesTo(lit)) : BILLBOARD, BILL.x, BILL.y);
   g.globalAlpha = a;
   // Lit after dark, its own neon over the dark (ADR 0054): the glamour's own, as the invaders' signs are.
   if (ring.fade === 1) for (const [x, y, w, h, c] of BILL_TUBES.slice(0, n)) light(BILL.x + x, BILL.y + y, w, h, "window", INK[c]);
@@ -236,8 +247,30 @@ export function saunaNeon(x: number, top: number, w: number, h: number, wx: numb
     const tubes = [[wx, wy, ww, 1], [wx, wy + wh - 1, ww, 1], [wx, wy + 1, 1, wh - 2], [wx + ww - 1, wy + 1, 1, wh - 2], [1, 3, 1, h - 4], [w - 2, 3, 1, h - 4]];
     NEON_PIECES.set(key, (p = { tubes, f: frame("a sauna's neon", INK, ...tubes.map(([tx, ty, tw, th]): [string[], number, number] => [Array.from({ length: th }, () => "N".repeat(tw)), tx, ty])) }));
   }
+  // Behind a raised flag (order 129) they come off one by one, and drop in the water.
+  const free = since(flagOf(x + w / 2), x + w / 2, top + h / 2);
+  if (free >= 0) {
+    if (free < 70 && !view.reduced)
+      p.tubes.forEach(([tx, ty, tw, th], i) => {
+        const k = free - i * 5;
+        const drop = k < 0 ? 0 : k * k * 0.1;
+        if (top + ty + drop < top + h + 6) R(x + tx + (k > 0 ? (i % 2 ? 1 : -1) * Math.round(k * 0.2) : 0), Math.round(top + ty + drop), tw, th, k < 0 ? INK.N : INK.X);
+      });
+    return;
+  }
   stamp(p.f, x, top);
   for (const [tx, ty, tw, th] of p.tubes) light(x + tx, top + ty, tw, th, "window", INK.N);
+}
+
+/** One of his pieces as it stands, for its fading away with reduced motion. */
+function his(p: { kind: Piece; cable?: number }, x: number, foot: number, t: number) {
+  if (p.kind === "ball") return mirrorBall(x + 4, foot - 4, t, (p.cable ?? 3) * TILE);
+  stamp(p.kind === "flamingo" ? FLAMINGO : p.kind === "sign" ? SIGNS[0] : POSTER, x, foot - SIZE[p.kind].h);
+}
+/** The mirror ball lets go of its cable and is off down behind the ground, turning; the crane's hook comes down where it hung. */
+function ballGoes(x: number, y: number, up: number, age: number, t: number) {
+  hook(x, y, up, age);
+  if (age < 60 && age < PLAIN) stamp(BALL[Math.floor(t / 4) % 3], Math.round(x - 4), Math.round(y - 4 + (age < 8 ? 0 : (age - 8) ** 2 * 0.09)));
 }
 
 /** The level's evidence of the invasion, behind the lane: what is on the screen, each one copy. */
@@ -250,6 +283,18 @@ export function invasion(level: string, t: number) {
     const x = p.c * TILE + TILE / 2 - Math.floor(s.w / 2);
     const foot = p.r * TILE;
     if (x + s.w < view.camX - 8 || x > view.camX + view.w + 8) continue;
+    // Behind a raised flag it is the place's own again (order 129), each going its own way.
+    const free = since(flagOf(x), x + s.w / 2, foot - s.h / 2);
+    if (free >= 0) {
+      worn(free, (age) => {
+        if (age < 0) his(p, x, foot, t);
+        else if (p.kind === "flamingo") flamingoGoes(FLAMINGO, level, x, foot, age);
+        else if (p.kind === "sign") signGoes(SIGNS[0], level, x, foot - s.h, age);
+        else if (p.kind === "poster") posterGoes(POSTER, level === "langkaia" ? BILL_OF_THE_DAY : billOf(level), x, foot - s.h, age);
+        else ballGoes(x + 4, foot - 4, (p.cable ?? 3) * TILE, age, t);
+      });
+      continue;
+    }
     if (p.kind === "flamingo") stamp(FLAMINGO, x, foot - s.h);
     else if (p.kind === "sign") {
       const k = !view.reduced && Math.floor(t / 7) % 23 === 0 ? 1 : 0;

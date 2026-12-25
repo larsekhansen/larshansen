@@ -25,6 +25,8 @@ import type { Band } from "../alive/band";
 import type { Midground } from "../alive/midground";
 import type { Between } from "../alive/between";
 import type { Air } from "../alive/air";
+import type { Worn } from "../alive/dressed";
+import type { Wardrobe } from "../alive/wardrobe";
 
 // What a level is, as data: its map and legend, the things in it, its words, and how it is drawn.
 // One runner (game/play.ts for the rules, main.ts and render/ for the page) plays any of them.
@@ -195,6 +197,8 @@ export interface Art {
   midground?: Midground;
   /** The place's own things close behind him, at 0.8 of the camera's speed, a few nearer at 0.9 (order 103, `alive/between.ts`). */
   between?: Between;
+  /** What Loki has put on the place's own things, and which flag takes it off (order 129, ADR 0107, `alive/dressed.ts`), made with his wardrobe. */
+  dressed?: (his: Wardrobe) => readonly Worn[];
   /** The air that moves (order 86, `alive/air.ts`): what drifts far, in the mid-ground, behind the lane and in front of it. */
   air?: Air;
 }
