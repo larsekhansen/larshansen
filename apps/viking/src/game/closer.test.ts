@@ -6,7 +6,7 @@ import { CLOSER, closerView, lookDown } from "../alive/closer";
 import { BUILT, ENCORE_STOP, loadLevel } from "../levels/index";
 import type { LevelDef } from "../levels/types";
 import { MIN_WIDTH } from "../view";
-import { PROMISE_PHONES, dropsSeen, promiseWalk, sightWalk } from "./framewalk";
+import { PROMISE_PHONES, dropsSeen, promiseWalk, putOnHim, sightWalk } from "./framewalk";
 
 // Order 130 (ADR 0109): on an upright phone a level that has earned it is drawn one whole step closer. What it must hold to keep that, on
 // the three phones the pictures stand for and on the screens a browser's bars leave: ADR 0008's promise with no fault, as far ahead at a
@@ -100,6 +100,16 @@ describe("a level drawn closer (order 130)", () => {
       }
     expect(edges).toBeGreaterThan(1000);
     expect(bad).toEqual([]);
+  }, 60_000);
+
+  test("he is in the picture when the camera is put on him at once in the middle of a run or a dash (a browser's bars going away)", async () => {
+    const out: string[] = [];
+    for (const id of closers()) {
+      const r = await putOnHim(id, [360, 800, 3]);
+      // Half of him is 5 px. In the page's own view he was 8 px out of it, and 31 at Akerselva.
+      if (r.least < 5.9) out.push(`${id}: his middle ${r.least.toFixed(1)} px from the side (${r.where})`);
+    }
+    expect(out).toEqual([]);
   }, 60_000);
 
   test("where it looks down it eases in, and only from up there", () => {

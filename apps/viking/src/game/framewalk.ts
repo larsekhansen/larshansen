@@ -963,6 +963,33 @@ export async function sightWalk(id: string, phones: [number, number, number][] =
 }
 
 /**
+ * The camera put on him at once all along a level's route, every tenth step, as a page that changes its size in the middle of a run does it
+ * (order 130: a browser's bars going away): how near his middle comes to a side of the closer view (or the page's own) at the least, art px.
+ */
+export async function putOnHim(id: string, [w, h, d]: [number, number, number], closer = true): Promise<{ least: number; where: string }> {
+  const def = await loadLevel(id);
+  const p = newPlay(def, { pole: ORDER.indexOf(id) > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: ORDER.indexOf(id) > ORDER.indexOf("bygdoy"), feel: SNAPPY });
+  const pilot = autopilot(ROUTES.SNAPPY_OWN[id] ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
+  const out = { least: Infinity, where: "" };
+  for (let n = 0; n < 60 * 400 && p.runeAt === null; n++) {
+    const k = pilot(p);
+    if (!k) break;
+    const was = p.body.x;
+    stepPlay(p, k);
+    if (n % 10) continue;
+    const s = shotOf(w, h, d, "", NONE, closer);
+    s.px = was;
+    look(s, p);
+    // The level's own ends are the view's: he is as near them as he goes.
+    if (s.cam!.x <= 0 || s.cam!.x + s.view.w >= p.map.width) continue;
+    const x = p.body.x + PLAYER.w / 2 - s.cam!.x;
+    const side = Math.min(x, s.view.w - x);
+    if (side < out.least) [out.least, out.where] = [side, `step ${n}, column ${Math.floor(p.body.x / TILE)}`];
+  }
+  return out;
+}
+
+/**
  * Every edge of a level's own ground he can stand at (order 130, off the route too): whether what he would land on over it, up to three columns
  * out, is in view as he stands there, over the pad's bottom row, in the page's own view and in the closer one; `only` those the closer one alone
  * does not show, by more than one of the two pixels asked for under it.

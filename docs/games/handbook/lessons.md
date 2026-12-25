@@ -29,6 +29,13 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A still picture is not what a player sees at a run** (order 130): `&auto&steps=<n>` puts the camera on him at once, and it stood 16 px or more too far ahead. The first strips had him outside the picture, on the live
+  build too, while the walk said he was well inside. *Take a strip from a camera that has followed him (`g.tick()` and `g.draw(1, 1000 / 60)` for 200 steps before the first picture:
+  `~/.cache/claude-scratch-larshansen/o130/bin/live.js`). When a picture and a measure disagree, one of them has found something: here a fault a player can meet.*
+- **The phone in the order is not the phone in the hand** (order 130): the three phones are measured with the whole screen, and a browser's bars take a fifth of it (390 x 664 of 390 x 844). The closer view was
+  as fair as today on the three and hid landings in five of eight levels on the shorter screens. *Walk what depends on the view's height on a screen with the bars up too (`OTHERS` in `game/closer.test.ts`).*
+- **"Later than today" needs "and had he seen it?"** (order 130): four ledges came into view as he jumped for them, which looked like a reason to leave three levels out. He had passed each a moment before: over a
+  second in view, under half a second out of it. *Count what he has seen, not only the last unbroken stretch.*
 - **Never put a canvas's alpha back by dividing** (order 129): `globalAlpha *= f` and then `/= f` can come out a hair over 1, and a canvas ignores a value over 1, so it stayed at
   the last faint one. On a slow phone the whole street was then drawn half clear after a stomp, since order 90 began to keep the far layers, and no picture had caught it. *Keep the old value and put that back.*
 - **A piece that looks like a ghost may be telling on something else** (order 129): the shades at Akershus were see-through in one picture of seven. Resetting the canvas at the piece hid it there and

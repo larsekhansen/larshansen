@@ -972,6 +972,21 @@ Order 129 (ADR 0107). Loki's own things stand on Oslo's, and each flag takes the
 
 `?debug&undressed` shows the level without any of it.
 
+## As close as the level allows
+
+Order 130 (ADR 0109). On an upright phone a level that has earned it is drawn one whole step closer: `closer: {}` in its file. What the view loses is behind him (`leadOf`'s `less`), and
+`?debug&wide` shows the level as it is without it. It lives in `alive/closer.ts` (which view), `alive/lead.ts` (where he stands in it) and `game/closer.test.ts` (what it must hold).
+
+**To draw a level closer:**
+
+1. Leave it if it has a boss, a thrower that reaches 12 tiles, or a camera of its own (`rules.lead`).
+2. Put `closer: {}` in its file, its name in the list in `game/closer.test.ts`, and run that test. It walks the level's route on fourteen phone screens and says where it is not as fair as today.
+3. **A fault of the promise** (something reached him within a second of coming into view), or fewer px ahead at a run: take `closer` out again. Do not move the enemy.
+4. **A hidden landing**: name the edge in `down`: from `x0` to `x1` with his feet at `y`, look down by `by` art px, and by `short` where a browser's bars are up. Near the map's top it takes more
+   than the test says, for the camera stands against the edge there.
+5. Look at it, today (`&wide`) and closer, at 360 x 800 and 390 x 664: the start, each flag, the longest sign, and a turn at a full run. Behind him there are 26 px.
+6. A thing that stands beside a flag must still be in view as he touches it (`alive/dressed.test.ts` asks both widths).
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours

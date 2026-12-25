@@ -1,3 +1,4 @@
+import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { EASE_MS, LOOK_AHEAD, type Focus } from "@larshansen/pixelkit/camera";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { KIND, THROW_REACH, type Enemy } from "../game/enemies";
@@ -45,8 +46,10 @@ export interface Lead {
   from: number;
   to: number;
   turned: number;
+  /** The camera is put on him at once this step, and trails nothing. */
+  put: boolean;
 }
-export const createLead = (): Lead => ({ face: NaN, v: 0, run: 0, back: 0, from: 0, to: 0, turned: 0 });
+export const createLead = (): Lead => ({ face: NaN, v: 0, run: 0, back: 0, from: 0, to: 0, turned: 0, put: false });
 
 /**
  * A closer view's back after a turn (order 130, ADR 0109): it waits until the turn itself has come round (`TURN_STEPS`), and is round at the
@@ -64,10 +67,12 @@ export const BACK_STEPS = [TURN_STEPS, 50] as const;
  */
 export function leadOf(l: Lead, facing: number, vx: number, elapsedMs: number, snap: boolean, own = false, less = 0, way = facing): number {
   const v = own ? 0 : vx;
+  l.put = snap;
   if (snap || Number.isNaN(l.face)) {
     l.face = facing;
     l.back = l.from = l.to = way;
-    l.v = v;
+    // Put on him in the middle of a dash, a closer view counts on a full run and no more: that is all it has room for behind him.
+    l.v = less ? Math.max(-SNAPPY.move.run, Math.min(SNAPPY.move.run, v)) : v;
     l.run = vx;
     l.turned = Infinity;
   } else {
@@ -82,7 +87,9 @@ export function leadOf(l: Lead, facing: number, vx: number, elapsedMs: number, s
     l.v += (v - l.v) * k;
     l.run += (vx - l.run) * k;
   }
-  return l.face * LOOK_AHEAD + l.v * (LAG + AHEAD_STEPS) + (less ? (l.back * less) / 2 : 0);
+  // Put there at once the camera trails nothing, so what makes up for its trailing is too much: at a run it put him past a closer view's side
+  // (a browser's bars going away in the middle of a run). The page's own view keeps it: he is in that all the same.
+  return l.face * LOOK_AHEAD + l.v * ((snap && less ? 0 : LAG) + AHEAD_STEPS) + (less ? (l.back * less) / 2 : 0);
 }
 
 /** Which way he goes, for a closer view's back: the way he faces, or the way he is carried, faster than half his run, while he stands. */
@@ -205,7 +212,7 @@ export function threats(p: Play, focus: Focus, vw: number, facing: number, moved
   let shift = toRight ? right : left;
   // Never so far that he leaves the view's room: where the camera will be, which lags its aim by his speed times its ease's time. The
   // room eased from `EASY` to the lead's as the threat's share comes to all of it.
-  const lag = p.body.vx * LAG;
+  const lag = near?.put ? 0 : p.body.vx * LAG;
   const room = near ? (toRight ? rr : rl) : FIGHT95.on ? ROOM.him + (EASY - ROOM.him) * (1 - (toRight ? sr : sl)) : ROOM.him;
   shift = Math.max(hx + room - vw / 2 - c0 + Math.min(0, lag), Math.min(hx - room + vw / 2 - c0 + Math.max(0, lag), shift));
   if (Math.abs(shift) < 0.01) return 0;

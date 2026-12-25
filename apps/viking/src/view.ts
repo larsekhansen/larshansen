@@ -5,6 +5,8 @@
 // furthest-reaching thrower at its reach (12 tiles, 192 px) with its body, so the camera can keep it in view whenever it can throw at him
 // (`alive/lead.ts`); 196 is not. The three phones the pictures stand for then step one `k` larger: 390 x 844 at 3 shows 235 across (him 23 CSS px), 360 x 800 at 3 shows 217, 412 x 915 at 2.625 shows 218.
 // On its side and on a desktop nothing changes (the height decides `k` there). Undo: 240.
+// Since order 130 (ADR 0109) this is the least width of a level that needs it, of the map and of the maze; a level that has earned it asks for
+// `CLOSER` (`alive/closer.ts`).
 
 /** The fewest art pixels the view may be wide, however tall and narrow the screen (the kit's `minWidth`). */
 export const MIN_WIDTH = 216;
