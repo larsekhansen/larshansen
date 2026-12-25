@@ -399,7 +399,7 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
         fewest = quality.rung < 1;
         for (const f of [0.6, 0.8, 1.5]) kit.depth(f).canvas.style.visibility = fewest ? "hidden" : "";
       }
-      if (quality.rung > 2) return void ((farT = null), drawn.clear());
+      if (quality.rung > 2 || quality.show) return void ((farT = null), drawn.clear());
       farT ??= t;
       const fresh = ++age % FAR_KEPT > 0;
       const base = `${key} ${view.w} ${view.h} ${view.dpr} ${view.camYf} ${view.reduced}`;

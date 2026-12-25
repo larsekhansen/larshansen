@@ -1,7 +1,8 @@
-import { R, light, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, light, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import { frame, stamp, type Frame } from "./frames";
+import { ring } from "./ring";
 
 // What the Neon Invaders left in Oslo (order 27, section 3; ADR 0050): evidence of the glamour that he cannot touch,
 // standing in the scenery behind the lane (ADR 0039, 0044), a few in each level, never near a jump he must read (the test
@@ -89,6 +90,33 @@ export const POSTER = make("poster", [
   ".mmm........mmm."
 ]);
 
+/** What hangs on the poster's stand on any day (order 128, Langkaia before Loki): the Opera's evening, its curtain and two lines of small print. */
+const BILL_OF_THE_DAY = frame("the Opera's own poster", { ...INK, P: "#e9e2d2", p: "#c9c0ae", i: "#6a6258", c: "#8a4a44", C: "#6e3a38" }, [
+  [
+    "mmmmmmmmmmmmmmmm",
+    "mPPPPPPPPPPPPPPm",
+    "mPPiiiiiiiiiiPPm",
+    "mPPPPPPPPPPPPPPm",
+    "mPcCcCcccccCcCPm",
+    "mPcCccPPPPccCcPm",
+    "mPcCcPPPPPPcCcPm",
+    "mPcCcPPiiPPcCcPm",
+    "mPcCcPPiiPPcCcPm",
+    "mPcCPPPiiPPPCcPm",
+    "mPcCPPPiiPPPCcPm",
+    "mPCCppppppppCCPm",
+    "mPPPPPPPPPPPPPPm",
+    "mPPiiiiiiiiPPPPm",
+    "mPPPPPPPPPPPPPPm",
+    "mpppppppppppppPm",
+    "..m..........m..",
+    "..m..........m..",
+    "..m..........m..",
+    "..m..........m..",
+    ".mmm........mmm."
+  ]
+]);
+
 /** A mirror ball, 9 x 9, turning: its facets light and dark in a check, a glint and a neon glint going round (three frames). */
 const BALL: Frame[] = [0, 1, 2].map((k) =>
   make(
@@ -166,17 +194,32 @@ const LETTERS: [number, [number, number, number, number][]][] = [
 const BILL_TUBES: [number, number, number, number, string][] = [];
 for (let i = 0, x = 3; i < LETTERS.length; x += LETTERS[i][0] + 3, i++) for (const [sx, sy, sw, sh] of LETTERS[i][1]) BILL_TUBES.push([x + sx, 3 + sy, sw, sh, "N"]);
 BILL_TUBES.push([2, BILL.h - 2, BILL.w - 4, 1, "L"]);
+/** How many of its tubes are each letter's, in order, and the one along the foot: where each part ends in the list (order 128). */
+const PARTS: number[] = LETTERS.map((_l, i) => LETTERS.slice(0, i + 1).reduce((n, [, strokes]) => n + strokes.length, 0)).concat(BILL_TUBES.length);
 /** The billboard, one piece: its dark board in a steel frame, its tubes, and its two legs down to the sloping marble. */
-const BILLBOARD = (() => {
+const board = (name: string, tubes: typeof BILL_TUBES, ink = INK) => {
   const rect = (x: number, y: number, w: number, h: number, ch: string): [string[], number, number] => [Array.from({ length: h }, () => ch.repeat(w)), x, y];
   const legs = [6, BILL.w - 8].map((lx) => rect(lx, BILL.h, 2, roofAt(BILL.x + lx + 1) - BILL.y - BILL.h, "m"));
-  return frame("the billboard on the Opera's roof", INK, ...legs, rect(0, 0, BILL.w, BILL.h, "m"), rect(1, 1, BILL.w - 2, BILL.h - 2, "D"), ...BILL_TUBES.map(([x, y, w, h, c]) => rect(x, y, w, h, c)));
-})();
+  return frame(name, ink, ...legs, rect(0, 0, BILL.w, BILL.h, "m"), rect(1, 1, BILL.w - 2, BILL.h - 2, "D"), ...tubes.map(([x, y, w, h, c]) => rect(x, y, w, h, c)));
+};
+const BILLBOARD = board("the billboard on the Opera's roof", BILL_TUBES);
+/** Before Loki (order 128): the same board with its glass tubes out. */
+const UNLIT = board("the billboard, unlit", BILL_TUBES, { ...INK, D: "#2a2834", N: "#454352", L: "#454352" });
+const LIT: Frame[] = [];
 function billboard() {
   if (BILL.x + BILL.w < view.camX || BILL.x > view.camX + view.w) return;
-  stamp(BILLBOARD, BILL.x, BILL.y);
+  // The first time he is here they come on one after another (order 128, `quay.ts`): the letters, then the tube along the foot.
+  const lit = ring.on ? Math.min(PARTS.length, ring.tubes) : PARTS.length;
+  if (lit < PARTS.length || ring.fade < 1) stamp(UNLIT, BILL.x, BILL.y);
+  if (!lit || !ring.fade) return;
+  const n = PARTS[lit - 1];
+  const g = ctx();
+  const a = g.globalAlpha;
+  if (ring.fade < 1) g.globalAlpha = a * ring.fade;
+  stamp(lit < PARTS.length ? (LIT[lit] ??= frame(`the billboard's tubes to ${lit}`, INK, ...BILL_TUBES.slice(0, n).map(([x, y, w, h, c]): [string[], number, number] => [Array.from({ length: h }, () => c.repeat(w)), x, y]))) : BILLBOARD, BILL.x, BILL.y);
+  g.globalAlpha = a;
   // Lit after dark, its own neon over the dark (ADR 0054): the glamour's own, as the invaders' signs are.
-  for (const [x, y, w, h, c] of BILL_TUBES) light(BILL.x + x, BILL.y + y, w, h, "window", INK[c]);
+  if (ring.fade === 1) for (const [x, y, w, h, c] of BILL_TUBES.slice(0, n)) light(BILL.x + x, BILL.y + y, w, h, "window", INK[c]);
 }
 
 /**
@@ -186,7 +229,7 @@ function billboard() {
  */
 const NEON_PIECES = new Map<string, { f: Frame; tubes: number[][] }>();
 export function saunaNeon(x: number, top: number, w: number, h: number, wx: number, wy: number, ww: number, wh: number) {
-  if (x + w < view.camX || x > view.camX + view.w) return;
+  if (x + w < view.camX || x > view.camX + view.w || ring.calm(x, top)) return;
   const key = `${w} ${h} ${wx} ${wy} ${ww} ${wh}`;
   let p = NEON_PIECES.get(key);
   if (!p) {
@@ -211,9 +254,18 @@ export function invasion(level: string, t: number) {
     else if (p.kind === "sign") {
       const k = !view.reduced && Math.floor(t / 7) % 23 === 0 ? 1 : 0;
       stamp(SIGNS[k], x, foot - s.h);
+      if (ring.calm(x, foot)) continue;
       for (const u of TUBES[k]) light(x + u.x, foot - s.h + u.y, u.w, 1, "window", u.c);
     }
-    else if (p.kind === "poster") stamp(POSTER, x, foot - s.h);
+    else if (p.kind === "poster") {
+      if (ring.on && (ring.fade < 1 || ring.calm(x, foot))) stamp(BILL_OF_THE_DAY, x, foot - s.h);
+      if (ring.calm(x, foot)) continue;
+      const g = ctx();
+      const a = g.globalAlpha;
+      if (ring.fade < 1) g.globalAlpha = a * ring.fade;
+      stamp(POSTER, x, foot - s.h);
+      g.globalAlpha = a;
+    }
     else mirrorBall(x + 4, foot - 4, t, (p.cable ?? 3) * TILE);
   }
 }

@@ -7,6 +7,7 @@ import { view } from "@larshansen/pixelkit/paint";
 import type { Fall } from "../levels/types";
 import { across, cast, farRow, glow, inWater, lamps, lay, mirror, onlyWater, pane, paneLeft, pools, rgba, ripples, rnd, road, sheet, stepsOf, sun, thrown, tops, waters, wave, windows, type Edges, type Lit, type Pane, byWindow } from "./falling";
 import { BILL } from "./invasion";
+import { ring } from "./ring";
 
 type G = CanvasRenderingContext2D;
 const WATER = 16 * TILE;
@@ -99,6 +100,9 @@ function pinkOnMarble(): HTMLCanvasElement {
   });
 }
 
+/** How much of the sign is lit (order 128: all of it, but the first time he is here). */
+const signShare = () => (ring.on ? Math.min(1, ring.tubes / 5) * ring.fade : 1);
+
 /** The quay's stone by night: the moon on its top, then down into the dark. */
 const QUAY_NIGHT = () =>
   sheet("quay by night", 96, 74, [rgba("#080c22", 0.55), rgba("#080c22", 0.42), rgba("#080c22", 0.26), rgba(MOON, 0.12), rgba(MOON, 0.22)], (x, y) => {
@@ -156,7 +160,7 @@ const night: Fall = {
     if (view.camX < ROOF.x1) {
       lay(g, foyer(), ROOF.x0 - view.camX, ROOF.y0 - view.camY);
       const x0 = BILL.x - 26;
-      lay(g, pinkOnMarble(), x0 - view.camX, Math.floor(roofAt(x0)) - view.camY);
+      lay(g, pinkOnMarble(), x0 - view.camX, Math.floor(roofAt(x0)) - view.camY, signShare());
     }
     towerEdge(g, rgba(MOON, 0.34));
     for (const w of glass()) lay(g, glow("window", 13, HALO, 1.1, 0.1), w.x + w.w / 2 - 13 - view.camX, w.y + w.h / 2 - 12 - view.camY);
@@ -339,7 +343,7 @@ const twilight: Fall = {
     if (view.camX < ROOF.x1) {
       lay(g, foyer(), ROOF.x0 - view.camX, ROOF.y0 - view.camY, 0.82);
       const x0 = BILL.x - 26;
-      lay(g, pinkOnMarble(), x0 - view.camX, Math.floor(roofAt(x0)) - view.camY, 0.7);
+      lay(g, pinkOnMarble(), x0 - view.camX, Math.floor(roofAt(x0)) - view.camY, 0.7 * signShare());
     }
     towerEdge(g, rgba(LILAC, 0.4));
     for (const w of glass()) lay(g, glow("window", 13, HALO, 1.1, 0.1), w.x + w.w / 2 - 13 - view.camX, w.y + w.h / 2 - 12 - view.camY);
