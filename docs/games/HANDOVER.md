@@ -3497,7 +3497,9 @@ Before: `tools/review/o128/before.md`; after, with every number: `after.md`; sco
   Pictures of a phone from before this differ by that much.
 - **Loki at Langkaia, once**: DESIGN.md, "Loki, seen from afar", says where it lives. `?debug&glamour&level=langkaia` shows it at any time; no other debug
   address does, so every tool and test sees the level as it was.
+- **The level's name and the sign at the roof's foot wait** until he has gone (`holds` in `alive/quay.ts`, asked twice in `main.ts`).
 - **Not done**: the two far glimpses (Slottet's balcony, a crane at Bjørvika).
+- **Issues**: #454 (what is left), #455 for Lars (three questions). #451 is done.
 
 ## Known weak spots, as of order 16
 
