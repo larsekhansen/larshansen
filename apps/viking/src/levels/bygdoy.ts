@@ -1656,15 +1656,15 @@ const CRAB_CLAP = CRAB_SNAP.map((r) => r.replace(/[el]/g, "."));
 const crabSeen = (eyes: readonly string[], claws: readonly string[] = CRAB_CLAWS, down = 0): Upper => [part(claws, 0, down), at(CRAB_SHELL, 0, 4), part(eyes, 4, 0), part(["NNNNNNNNN"], 3, 4, true)];
 const CRAB_SEEN: Poses = {
   legs: (k) => [at(CRAB_LEGS[[1, 0, 1, 2, 3][k]], 0, 9)],
-  level: crabSeen(["", "WWW.WWW", "WWl.WWl", ".l...l."]),
-  up: crabSeen(["WWl.WWl", "WWW.WWW", ".l...l.", ".l...l."]),
-  over: crabSeen(["WlW.WlW", "WWW.WWW", ".l...l.", ".l...l."]),
-  down: crabSeen(["", "", "WWW.WWW", "WWl.WWl"]),
-  back: crabSeen(["", "WWW.WWW", "lWW.lWW", ".l...l."]),
-  backUp: crabSeen(["lWW.lWW", "WWW.WWW", ".l...l.", ".l...l."]),
-  start: [crabSeen(["WWW.WWW", "WlW.WlW", "WWW.WWW", ".l...l."], CRAB_CLAWS, 1), crabSeen(["WWW.WWW", "WWl.WWl", ".l...l.", ".l...l."])],
-  startBack: [crabSeen(["WWW.WWW", "WlW.WlW", "WWW.WWW", ".l...l."], CRAB_CLAWS, 1), crabSeen(["WWW.WWW", "lWW.lWW", ".l...l.", ".l...l."])],
-  flinch: [crabSeen(["", "", "", "OOO.OOO"], CRAB_CLAWS, 2), crabSeen(["", "", "OOO.OOO", "WWl.WWl"], CRAB_CLAWS, 1)],
+  level: crabSeen(["", "WWW.WWW", "eel.eel", ".l...l."]),
+  up: crabSeen(["eel.eel", "WWW.WWW", ".l...l.", ".l...l."]),
+  over: crabSeen(["ele.ele", "WWW.WWW", ".l...l.", ".l...l."]),
+  down: crabSeen(["", "", "WWW.WWW", "eel.eel"]),
+  back: crabSeen(["", "WWW.WWW", "lee.lee", ".l...l."]),
+  backUp: crabSeen(["lee.lee", "WWW.WWW", ".l...l.", ".l...l."]),
+  start: [crabSeen(["WWW.WWW", "ele.ele", "WWW.WWW", ".l...l."], CRAB_CLAWS, 1), crabSeen(["WWW.WWW", "eel.eel", ".l...l.", ".l...l."])],
+  startBack: [crabSeen(["WWW.WWW", "ele.ele", "WWW.WWW", ".l...l."], CRAB_CLAWS, 1), crabSeen(["WWW.WWW", "lee.lee", ".l...l.", ".l...l."])],
+  flinch: [crabSeen(["", "", "", "OOO.OOO"], CRAB_CLAWS, 2), crabSeen(["", "", "OOO.OOO", "eel.eel"], CRAB_CLAWS, 1)],
   pleased: [crabSeen(["", ".O...O.", "OlO.OlO", "lOl.lOl"], CRAB_CLAP), crabSeen(["", ".O...O.", "OlO.OlO", "lOl.lOl"], CRAB_CLAWS, 1)]
 };
 const CRAB: Looks = {
@@ -1709,15 +1709,15 @@ const PENGUIN_OUT = ["..dddddWWWWW.", "ddddmddWWWWWd", "dd.MmddWWWWdd", "d..Mmdd
 const penguinSeen = (head: readonly string[], x: number, y: number, trunk: readonly string[] = PENGUIN_TRUNK): Upper => [part(trunk, 0, 4), part(head, x, y), part(["NnN"], x < 4 ? 6 : 9, 5, true)];
 const PENGUIN_SEEN: Poses = {
   legs: (k) => [at(PENGUIN_FEET[[0, 1, 0, 3, 2][k]], 0, 11)],
-  level: penguinSeen([".ddddd", "ddWWld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 0),
-  up: penguinSeen([".ddddO", "ddWWlOO", "ddWWWd", "ddWWWd", "dddddd"], 4, 0),
-  over: penguinSeen([".dOOd", "dWllWd", "dWWWWd", "dWWWWd", "dddddd"], 4, 0),
-  down: penguinSeen([".ddddd", "dddddd", "ddWWWd", "ddWWldO", "ddWWldOO"], 4, 0),
-  back: penguinSeen(["...ddddd", "..dlWWdd", "OOdlWWdd", ".OdWWWdd", "..dddddd"], 2, 0),
-  backUp: penguinSeen(["..Odddd", ".OOlWWdd", "..dWWWdd", "..dWWWdd", "..dddddd"], 2, 0),
-  start: [penguinSeen([".dddddO", "dWWWWOO", "dWllWd", "dWWWWOO", "dddddd"], 4, 0, PENGUIN_OUT), penguinSeen([".ddddd", "ddWWld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 0, PENGUIN_OUT)],
-  startBack: [penguinSeen(["..Oddddd", "..OOWWWWd", "...dWllWd", "..OOWWWWd", "...dddddd"], 1, 0, PENGUIN_OUT), penguinSeen(["...ddddd", "..dlWWdd", "OOdlWWdd", ".OdWWWdd", "..dddddd"], 2, 0, PENGUIN_OUT)],
-  flinch: [penguinSeen(["d.d.d", "ddddddd", "dWWWWd", "dWllWdO", "dWWWWOO"], 4, 1, PENGUIN_OUT), penguinSeen([".ddddd", "ddWWld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 1)],
+  level: penguinSeen([".ddddd", "ddeeld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 0),
+  up: penguinSeen([".ddddO", "ddeelOO", "ddWWWd", "ddWWWd", "dddddd"], 4, 0),
+  over: penguinSeen([".dOOd", "delled", "dWWWWd", "dWWWWd", "dddddd"], 4, 0),
+  down: penguinSeen([".ddddd", "dddddd", "ddWWWd", "ddeeldO", "ddWWldOO"], 4, 0),
+  back: penguinSeen(["...ddddd", "..dleedd", "OOdlWWdd", ".OdWWWdd", "..dddddd"], 2, 0),
+  backUp: penguinSeen(["..Odddd", ".OOleedd", "..dWWWdd", "..dWWWdd", "..dddddd"], 2, 0),
+  start: [penguinSeen([".dddddO", "dWWWWOO", "delled", "dWWWWOO", "dddddd"], 4, 0, PENGUIN_OUT), penguinSeen([".ddddd", "ddeeld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 0, PENGUIN_OUT)],
+  startBack: [penguinSeen(["..Oddddd", "..OOWWWWd", "...delled", "..OOWWWWd", "...dddddd"], 1, 0, PENGUIN_OUT), penguinSeen(["...ddddd", "..dleedd", "OOdlWWdd", ".OdWWWdd", "..dddddd"], 2, 0, PENGUIN_OUT)],
+  flinch: [penguinSeen(["d.d.d", "ddddddd", "dWWWWd", "delledO", "dWWWWOO"], 4, 1, PENGUIN_OUT), penguinSeen([".ddddd", "ddeeld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 1)],
   pleased: [penguinSeen(["..dddOO", "ddWdOO", "dWdWdd", "dddddd", "dddddd"], 4, 0), penguinSeen(["..dddd.O", "ddWdddO", "dWdWdO", "dddddd", "dddddd"], 5, 0)]
 };
 const PENGUIN: Looks = {

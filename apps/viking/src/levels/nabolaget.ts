@@ -1567,14 +1567,14 @@ const CAT_SEEN: Poses = {
     const legs = CAT_LEGS[[1, 0, 1, 2, 1][k]];
     return [[legs, 0, 9], mark(legs.map((r, i) => (i < 2 ? r.replace(/o/g, i ? "l" : "Y") : ".".repeat(r.length))), 0, 9)];
   },
-  level: catSeen(["O..O", "OOOOO", "OWWlO", "OWWlO", "oaaap", ".aaa"], 10, 0),
-  up: catSeen(["O..O", "OWWlO", "OWWWap", "OWWWa", "oOaaa", ".aa"], 9, 0),
-  over: catSeen(["O.p.O", "OWlWO", "OWWWO", "OWWWO", "oaaao", ".aa"], 10, 0),
-  back: catSeen([".O..O", ".OOOOO", ".OlWWO", ".OlWWO", ".paaao", "..aaa"], 7, 0),
-  backUp: catSeen([".lO..O", ".OlWWO", "paWWWO", ".aWWWO", ".aaaOo", "...aa"], 7, 0),
-  start: [catSeen(["O...O", "OOOOO", "WWWWW", "WllWW", "WWWWp", ".all"], 10, 0, "brush"), catSeen(["O..O", "OOOOO", "OWWlO", "OWWlO", "oaaap", ".aaa"], 10, 0, "brush")],
-  startBack: [catSeen(["O...O", "OOOOO", "WWWWW", "WWllW", "pWWWW", ".lla"], 8, 0, "brush"), catSeen([".O..O", ".OOOOO", ".OlWWO", ".OlWWO", ".paaao", "..aaa"], 7, 0, "brush")],
-  flinch: [catSeen(["O...O", "WWWWW", "WllWW", "WWWWp", ".lWl", ".aa"], 10, 3, "brush", true), catSeen(["O..O", "OOOOO", "OWWlO", "OWWlO", "oaaap", ".aaa"], 10, 1, "brush", true)],
+  level: catSeen(["O..O", "OOOOO", "OeelO", "OWWlO", "oaaap", ".aaa"], 10, 0),
+  up: catSeen(["O..O", "OeelO", "OWWWap", "OWWWa", "oOaaa", ".aa"], 9, 0),
+  over: catSeen(["O.p.O", "OeleO", "OWWWO", "OWWWO", "oaaao", ".aa"], 10, 0),
+  back: catSeen([".O..O", ".OOOOO", ".OleeO", ".OlWWO", ".paaao", "..aaa"], 7, 0),
+  backUp: catSeen([".lO..O", ".OleeO", "paWWWO", ".aWWWO", ".aaaOo", "...aa"], 7, 0),
+  start: [catSeen(["O...O", "OOOOO", "WWWWW", "ellee", "WWWWp", ".all"], 10, 0, "brush"), catSeen(["O..O", "OOOOO", "OeelO", "OWWlO", "oaaap", ".aaa"], 10, 0, "brush")],
+  startBack: [catSeen(["O...O", "OOOOO", "WWWWW", "eelle", "pWWWW", ".lla"], 8, 0, "brush"), catSeen([".O..O", ".OOOOO", ".OleeO", ".OlWWO", ".paaao", "..aaa"], 7, 0, "brush")],
+  flinch: [catSeen(["O...O", "WWWWW", "ellee", "WWWWp", ".lWl", ".aa"], 10, 3, "brush", true), catSeen(["O..O", "OOOOO", "OeelO", "OWWlO", "oaaap", ".aaa"], 10, 1, "brush", true)],
   pleased: [catSeen(["O..O", "OOOlOp", "OOlOla", "OOOaaa", "oaala", ".aa"], 9, 0), catSeen(["O..O", "OOOlOp", "OOlOla", "OOOaaa", "oaala", ".aa"], 9, 0, "curl")]
 };
 const CAT: Looks = {

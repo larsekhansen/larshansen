@@ -1190,22 +1190,22 @@ const hallSeen = (head: readonly string[], x: number, y = -1, body: readonly str
   const lift = k ? PIGEON_LIFT[wing] : 2;
   return [part(body, 0, lift), part(PIGEON_WING[wing]), part(head, x, lift + y), part(["nN"], x < 10 ? x + 4 : x + 1, lift + y, true)];
 };
-const HALL_AHEAD = [".MMMM", "MMWWl", "MMWWlaa", "gMMMMa", ".ggg"];
-const HALL_BEHIND = ["...MMMM", "..lWWMM", "aalWWMM", ".aMMMMg", "...ggg"];
+const HALL_AHEAD = [".MMMM", "MMeel", "MMWWlaa", "gMMMMa", ".ggg"];
+const HALL_BEHIND = ["...MMMM", "..leeMM", "aalWWMM", ".aMMMMg", "...ggg"];
 const PIGEON_FLYING_SEEN: Poses = {
   glow: "m",
   legs: () => [],
   level: hallSeen(HALL_AHEAD, 10),
-  up: hallSeen([".MMMaa", "MMWWla", "MMWWW", "gMMMM", ".ggg"], 10),
-  over: hallSeen([".MaaM", "MWllWM", "MWWWWM", "gMMMM", ".ggg"], 10),
-  down: hallSeen([".MMMM", "MMMMMM", "MMWWWM", "gMWWla", ".gg.aa"], 10),
-  under: hallSeen([".MMMM", "MMMMMM", "MWWWWM", "gWllWM", ".gaa"], 10),
+  up: hallSeen([".MMMaa", "MMeela", "MMWWW", "gMMMM", ".ggg"], 10),
+  over: hallSeen([".MaaM", "MelleM", "MWWWWM", "gMMMM", ".ggg"], 10),
+  down: hallSeen([".MMMM", "MMMMMM", "MMWWWM", "gMeela", ".gg.aa"], 10),
+  under: hallSeen([".MMMM", "MMMMMM", "MWWWWM", "gelleM", ".gaa"], 10),
   back: hallSeen(HALL_BEHIND, 8),
-  backUp: hallSeen([".aaMMM", "..alWWMM", "...WWWMM", "...MMMMg", "....ggg"], 7),
-  backDown: hallSeen(["...MMMM", "..MMMMMM", "..MWWWMM", "..alWWMg", ".aa.ggg"], 7),
-  start: [hallSeen(["MWWWWM", "MWllWaa", "MWWWWa", "gMMMM", ".ggg"], 10), hallSeen(HALL_AHEAD, 10)],
-  startBack: [hallSeen(["..MWWWWM", ".aaWllWM", "..aWWWWM", "...MMMMg", "....ggg"], 7), hallSeen(HALL_BEHIND, 8)],
-  flinch: [hallSeen(["M.M.M", "MWWWWa", "MWllWaa", "gWWWW", ".ggg"], 10, -1, HALL_FLUFFED), hallSeen(HALL_AHEAD, 10, -1, HALL_FLUFFED)],
+  backUp: hallSeen([".aaMMM", "..aleeMM", "...WWWMM", "...MMMMg", "....ggg"], 7),
+  backDown: hallSeen(["...MMMM", "..MMMMMM", "..MWWWMM", "..aleeMg", ".aa.ggg"], 7),
+  start: [hallSeen(["MWWWWM", "Melleaa", "MWWWWa", "gMMMM", ".ggg"], 10), hallSeen(HALL_AHEAD, 10)],
+  startBack: [hallSeen(["..MWWWWM", ".aaelleM", "..aWWWWM", "...MMMMg", "....ggg"], 7), hallSeen(HALL_BEHIND, 8)],
+  flinch: [hallSeen(["M.M.M", "MWWWWa", "Melleaa", "gWWWW", ".ggg"], 10, -1, HALL_FLUFFED), hallSeen(HALL_AHEAD, 10, -1, HALL_FLUFFED)],
   pleased: [hallSeen([".MMMMaa", "MMlMMa", "MlMlM", "gMMMM", ".ggg"], 10), hallSeen([".MMMM", "MMlMM", "MlMlMaa", "gMMMMa", ".ggg"], 10, 0)]
 };
 const PIGEON_FLYING: Looks = {

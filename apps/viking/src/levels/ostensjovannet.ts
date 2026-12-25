@@ -787,19 +787,19 @@ const cootFrame = (name: string, legs: number, nod: number) => frame(name, FOE_I
 /** What it shows when it has seen him (order 132): as the duck does, on a coot's short neck; pleased, its head goes, as a coot's does. */
 const COOT_FLUFFED = [".d.d.d.d..", "d.dmMmdd.d", "ddmmmmmdd.", ".ddddddddd", "dddddddddd", "ldddddddl.", ".l.lllll.l"];
 const cootSeen = (head: readonly string[], x: number, y: number, body: readonly string[] = COOT_BODY): Upper => [part(body, 0, 8 - body.length), part(head, x, y), part(["NN"], x < 7 ? 8 : 8, y, true)];
-const COOT_AHEAD = [".dddd", "ddWWla", "ddWWlaa", "dddddaa", ".ddd"];
-const COOT_BEHIND = ["...dddd", "..alWWdd", "..alWWdd", ".aaddddd", "....ddd"];
+const COOT_AHEAD = [".dddd", "ddeela", "ddWWlaa", "dddddaa", ".ddd"];
+const COOT_BEHIND = ["...dddd", "..aleedd", "..alWWdd", ".aaddddd", "....ddd"];
 const COOT_SEEN: Poses = {
   glow: "g",
   legs: (k) => [[COOT_LEGS[[1, 3, 1, 2, 1][k]], 0, 8]],
   level: cootSeen(COOT_AHEAD, 7, 0),
-  up: cootSeen([".dddaa", "ddWWla", "ddWWW", "ddddd", ".ddd"], 7, 0),
-  over: cootSeen([".daad", "dWllWd", "dWWWWd", ".dddd", ".ddd"], 7, 0),
+  up: cootSeen([".dddaa", "ddeela", "ddWWW", "ddddd", ".ddd"], 7, 0),
+  over: cootSeen([".daad", "delled", "dWWWWd", ".dddd", ".ddd"], 7, 0),
   back: cootSeen(COOT_BEHIND, 4, 0),
-  backUp: cootSeen(["..aaddd", "...lWWdd", "...WWWdd", "...ddddd", "....ddd"], 4, 0),
-  start: [cootSeen(["dWWWWa", "dWllWaa", "dWWWW", ".ddddaa", ".ddd", ".ddd"], 7, 0), cootSeen(COOT_AHEAD, 7, 0)],
-  startBack: [cootSeen(["..aWWWWd", ".aaWllWd", "...WWWWd", ".aadddd", "....ddd", "....ddd"], 4, 0), cootSeen(COOT_BEHIND, 4, 0)],
-  flinch: [cootSeen(["d.d.d", "dWWWWa", "dWllWaa", "dWWWWa", ".ddd"], 7, 1, COOT_FLUFFED), cootSeen(COOT_AHEAD, 7, 0, COOT_FLUFFED)],
+  backUp: cootSeen(["..aaddd", "...leedd", "...WWWdd", "...ddddd", "....ddd"], 4, 0),
+  start: [cootSeen(["dWWWWa", "delleaa", "dWWWW", ".ddddaa", ".ddd", ".ddd"], 7, 0), cootSeen(COOT_AHEAD, 7, 0)],
+  startBack: [cootSeen(["..aWWWWd", ".aaelled", "...WWWWd", ".aadddd", "....ddd", "....ddd"], 4, 0), cootSeen(COOT_BEHIND, 4, 0)],
+  flinch: [cootSeen(["d.d.d", "dWWWWa", "delleaa", "dWWWWa", ".ddd"], 7, 1, COOT_FLUFFED), cootSeen(COOT_AHEAD, 7, 0, COOT_FLUFFED)],
   pleased: [cootSeen([".ddddaa", "ddWdda", "dWdWd", "ddddd", ".ddd"], 7, 0), cootSeen([".dddd", "ddWdda", "dWdWdaa", "ddddda", ".ddd"], 7, 1)]
 };
 const COOT: Looks = {

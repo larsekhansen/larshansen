@@ -118,22 +118,22 @@ const pigeonUpper = (head: readonly string[], low: readonly string[] = PIGEON_LO
 const PIGEON_SEEN: Poses = {
   glow: "m",
   legs: (k) => [at([PIGEON_LEGS.stand, PIGEON_LEGS.a, PIGEON_LEGS.b, PIGEON_LEGS.c, PIGEON_LEGS.b][k], 0, 9)],
-  level: pigeonUpper([".........MMM", "........mWWlm", "........mWWlOa", "........mmmmO", "...MMMM.mmgo"]),
-  up: pigeonUpper([".........MMm.a", "........mWWlO", "........mWWWm", "........mmmm", "...MMMM.mmgo"]),
-  over: pigeonUpper(["..........a", ".........OOm", "........mllm", "........mWWm", "...MMMM.mmmm"], PIGEON_LOW, [9, 4]),
-  backUp: pigeonUpper(["......a.mMM", ".......OlWWm", ".......mWWWm", "........mmmmM", "...MM...mmgo"], PIGEON_LOW, [8, 0]),
-  back: pigeonUpper(["........MMM", ".......mlWWm", "......aOlWWm", ".......OmmmmM", "...MM...mmgo"], PIGEON_LOW, [8, 0]),
+  level: pigeonUpper([".........MMM", "........meelm", "........mWWlOa", "........mmmmO", "...MMMM.mmgo"]),
+  up: pigeonUpper([".........MMm.a", "........meelO", "........mWWWm", "........mmmm", "...MMMM.mmgo"]),
+  over: pigeonUpper(["..........a", ".........OOm", "........mllm", "........meem", "...MMMM.mmmm"], PIGEON_LOW, [9, 4]),
+  backUp: pigeonUpper(["......a.mMM", ".......Oleem", ".......mWWWm", "........mmmmM", "...MM...mmgo"], PIGEON_LOW, [8, 0]),
+  back: pigeonUpper(["........MMM", ".......mleem", "......aOlWWm", ".......OmmmmM", "...MM...mmgo"], PIGEON_LOW, [8, 0]),
   start: [
-    pigeonUpper(["........mWWWm", "........mWllOa", "........mWWWO", ".........mm", ".........Gg"], [".........gG...", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."], [9, 3]),
-    pigeonUpper([".........MMM", "........mWWlm", "........mWWlOa", ".........mm", ".........Gg"], [".........gG...", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."])
+    pigeonUpper(["........mWWWm", "........mellOa", "........mWWWO", ".........mm", ".........Gg"], [".........gG...", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."], [9, 3]),
+    pigeonUpper([".........MMM", "........meelm", "........mWWlOa", ".........mm", ".........Gg"], [".........gG...", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."])
   ],
   startBack: [
-    pigeonUpper(["........mWWWm", ".......aOllWm", "........OWWWm", "..........mm", "..........gG"], ["..........Gg..", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."], [10, 3]),
-    pigeonUpper([".........MMM", "........mlWWm", ".......aOlWWm", "..........mm", "..........gG"], ["..........Gg..", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."])
+    pigeonUpper(["........mWWWm", ".......aOllem", "........OWWWm", "..........mm", "..........gG"], ["..........Gg..", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."], [10, 3]),
+    pigeonUpper([".........MMM", "........mleem", ".......aOlWWm", "..........mm", "..........gG"], ["..........Gg..", "...mMMMMmgOo..", ".mmmmddmmOoo..", "..mmddddddo..."])
   ],
   flinch: [
-    pigeonUpper(["....M...M.M", "..M.mMMmMWWWm", "M.mMMMmMMWlWOa", ".mMMmMMMmWWWO", "MmmMMmMMmmmmoM"], [".mmmmddmmmOOo.", "MmmddmmmmOOooM", ".mmmmmddmOoo..", "..M.dddddd.o.."], [4, 1]),
-    pigeonUpper([".........MMM", "....M.M.mWWlm", "..MmMMmMmWWlOa", ".mMMMMMMmmmmO", "MmmMMmMMmmGgo"], [".mmmmddmmmOOo.", "mmmddmmmmOOoo.", ".mmmmmddmOoo..", "...dddddddo..."])
+    pigeonUpper(["....M...M.M", "..M.mMMmMWWWm", "M.mMMMmMMeleOa", ".mMMmMMMmWWWO", "MmmMMmMMmmmmoM"], [".mmmmddmmmOOo.", "MmmddmmmmOOooM", ".mmmmmddmOoo..", "..M.dddddd.o.."], [4, 1]),
+    pigeonUpper([".........MMM", "....M.M.meelm", "..MmMMmMmWWlOa", ".mMMMMMMmmmmO", "MmmMMmMMmmGgo"], [".mmmmddmmmOOo.", "mmmddmmmmOOoo.", ".mmmmmddmOoo..", "...dddddddo..."])
   ],
   pleased: [
     pigeonUpper(["........MMMm", ".......mmlmmO", ".......mlmlmOa", "........mmmmgG", "...MM...gGgGOo"], [".mmMMMmmgGOOOo", "mmmmddmmmOOOoo", "mm.mmmddmOOoo.", "...dddddddoo.."], [8, 0]),
@@ -191,22 +191,22 @@ const RAT_SEEN: Poses = {
     const tail = at([RAT_TAIL.a, RAT_TAIL.a, RAT_TAIL.b, RAT_TAIL.c, RAT_TAIL.b][k], -9, 6);
     return pose === "start" || pose === "startBack" || pose === "pleased" ? [at(RAT_HIND[k], 0, 9), tail] : [tail, at([RAT_LEGS.stand, RAT_LEGS.a, RAT_LEGS.b, RAT_LEGS.c, RAT_LEGS.b][k], 0, 8)];
   },
-  level: ratUpper(["........pp...", ".......pWWlm.", ".......mWWlmm", "....dMMmWWlmp", ...RAT_LOW], [8, 0]),
-  up: ratUpper([".......pp..mp", ".......pWlmm.", ".......mWWlm.", "....dMMmWWWm.", ...RAT_LOW], [7, 0]),
-  over: ratUpper(["..........p..", ".......pmmm..", ".......pWlWm.", "....dMMmWWWm.", ...RAT_LOW], [7, 1]),
-  back: ratUpper([".......pp....", "....mlWWp....", "...mmlWWm....", "...pmlWWmMMm.", ...RAT_LOW_BACK], [7, 0], "ln"),
-  backUp: ratUpper(["..pm...pp....", "...mmlWp.....", "....mlWWm....", "....mWWWmMMm.", ...RAT_LOW_BACK], [7, 0], "ln"),
+  level: ratUpper(["........pp...", ".......peelm.", ".......mWWlmm", "....dMMmWWlmp", ...RAT_LOW], [8, 0]),
+  up: ratUpper([".......pp..mp", ".......pelmm.", ".......mWWlm.", "....dMMmWWWm.", ...RAT_LOW], [7, 0]),
+  over: ratUpper(["..........p..", ".......pmmm..", ".......pelem.", "....dMMmWWWm.", ...RAT_LOW], [7, 1]),
+  back: ratUpper([".......pp....", "....mleep....", "...mmlWWm....", "...pmlWWmMMm.", ...RAT_LOW_BACK], [7, 0], "ln"),
+  backUp: ratUpper(["..pm...pp....", "...mmlep.....", "....mlWWm....", "....mWWWmMMm.", ...RAT_LOW_BACK], [7, 0], "ln"),
   start: [
-    ratUpper([".....pp......", "....pWWWm....", "....mWWlmmm..", "....mWWlmmp..", ".....dmm.....", "....dMMmpp...", "....dMMmm....", "...ddmmmmm...", "...ddddmmm..."], [5, 0]),
-    ratUpper(["......pp.....", ".....pWWlm...", ".....mWWlmmm.", "....dmWWlmmp.", "....dmmmm....", "...dmMMmmpp..", "...dmMMmmm...", "..dddmmmmm...", "..ddddmmmm..."], [6, 0])
+    ratUpper([".....pp......", "....pWWWm....", "....meelmmm..", "....mWWlmmp..", ".....dmm.....", "....dMMmpp...", "....dMMmm....", "...ddmmmmm...", "...ddddmmm..."], [5, 0]),
+    ratUpper(["......pp.....", ".....peelm...", ".....mWWlmmm.", "....dmWWlmmp.", "....dmmmm....", "...dmMMmmpp..", "...dmMMmmm...", "..dddmmmmm...", "..ddddmmmm..."], [6, 0])
   ],
   startBack: [
-    ratUpper(["......pp.....", "....mWWWp....", "..mmmlWWm....", "..pmmlWWm....", ".....mmd.....", "...ppmMMd....", "....mmMMd....", "...mmmmmdd...", "...mmmdddd..."], [6, 0], "ln"),
-    ratUpper([".......pp....", "....mlWWp....", "...mmlWWm....", "...pmlWWmMm..", "....ppmmMMmd.", "....ppmmMMmd.", "...ddmmmMmdd.", "..dddmmmmmd..", "..ddddmmmm..."], [7, 0], "ln")
+    ratUpper(["......pp.....", "....mWWWp....", "..mmmleem....", "..pmmlWWm....", ".....mmd.....", "...ppmMMd....", "....mmMMd....", "...mmmmmdd...", "...mmmdddd..."], [6, 0], "ln"),
+    ratUpper([".......pp....", "....mleep....", "...mmlWWm....", "...pmlWWmMm..", "....ppmmMMmd.", "....ppmmMMmd.", "...ddmmmMmdd.", "..dddmmmmmd..", "..ddddmmmm..."], [7, 0], "ln")
   ],
   flinch: [
-    ratUpper(["..M.M.M.pp...", "...MmMmMpWWWm", ".MmMMMMMmWWWm", "..MmMMMMmWlWp", ".MmmmmmmMmmm.", "..dmmmmmmmm..", ".ddmmdmdmmm..", "..d.dd.dd.d.."], [8, 0]),
-    ratUpper(["........pp...", "....M.MpWWlm.", "...MmMmmWWlmm", "..MmMMMmWWlmp", ...RAT_LOW], [8, 0])
+    ratUpper(["..M.M.M.pp...", "...MmMmMpWWWm", ".MmMMMMMmWWWm", "..MmMMMMmelep", ".MmmmmmmMmmm.", "..dmmmmmmmm..", ".ddmmdmdmmm..", "..d.dd.dd.d.."], [8, 0]),
+    ratUpper(["........pp...", "....M.Mpeelm.", "...MmMmmWWlmm", "..MmMMMmWWlmp", ...RAT_LOW], [8, 0])
   ],
   pleased: [
     ratUpper([".....pp......", "....pMMmm....", "....mmlmmmm..", "....mlmlmmp..", ".....dmpp....", "....dMMmpp...", "....dMMmm....", "...ddmmmmm...", "...ddddmmm..."], [5, 0]),
@@ -324,19 +324,19 @@ const crowSeen = (head: readonly string[], dx: number, dy: number, crest?: [numb
 /** As the gull's, with a crow's heavy head and bill; it has hit him: it bows and caws. */
 const CROW_SEEN: Poses = {
   legs: () => [],
-  level: crowSeen([".mmmm...", "mmmWWl..", "mmmWWlaa", ".mmmmmll"], 9, -1, [0, -1]),
-  up: crowSeen([".mmWl.aa", "mmmWWla.", "mmmmmml.", ".mmmmm.."], 9, -1, [-1, -1]),
-  over: crowSeen(["...aa...", "..mllm..", ".mmWWmm.", ".mmmmmm."], 9, -1, [-1, 0]),
-  down: crowSeen(["..mmmm..", ".mmmmmm.", ".mmmWWlm", "..mmWlaa", "......a."], 9, -1, [0, -1]),
-  under: crowSeen(["..mmmm..", ".mmmmmm.", ".mmWWmm.", "..mllm..", "...aa...", "...a...."], 9, -1, [0, -1]),
-  back: crowSeen(["...mmmm.", "..lWWmmm", "aalWWmmm", "llmmmmm."], 8, -1, [4, -1], true),
-  backUp: crowSeen(["aa.lWmm.", ".alWWmmm", ".lmmmmmm", "..mmmmm."], 8, -1, [5, -1], true),
-  backDown: crowSeen(["..mmmm..", ".mmmmmm.", "mlWWmmm.", "aalWmmm.", ".a......"], 8, -1, [4, -1], true),
-  start: [crowSeen(["..mmmm..", ".mmWWlaa", ".mmWWla.", ".mmmmm..", "..mmmaa."], 9, -2, [0, -1]), crowSeen([".mmmm...", "mmmWWl..", "mmmWWlaa", ".mmmmmll"], 9, -1, [0, -1])],
-  startBack: [crowSeen(["..mmmm..", "aalWWmm.", ".alWWmm.", "..mmmmm.", ".aammm.."], 8, -2, [4, -1], true), crowSeen(["...mmmm.", "..lWWmmm", "aalWWmmm", "llmmmmm."], 8, -1, [4, -1], true)],
+  level: crowSeen([".mmmm...", "mmmeel..", "mmmWWlaa", ".mmmmmll"], 9, -1, [0, -1]),
+  up: crowSeen([".mmel.aa", "mmmWWla.", "mmmmmml.", ".mmmmm.."], 9, -1, [-1, -1]),
+  over: crowSeen(["...aa...", "..mllm..", ".mmeemm.", ".mmmmmm."], 9, -1, [-1, 0]),
+  down: crowSeen(["..mmmm..", ".mmmmmm.", ".mmmeelm", "..mmWlaa", "......a."], 9, -1, [0, -1]),
+  under: crowSeen(["..mmmm..", ".mmmmmm.", ".mmeemm.", "..mllm..", "...aa...", "...a...."], 9, -1, [0, -1]),
+  back: crowSeen(["...mmmm.", "..leemmm", "aalWWmmm", "llmmmmm."], 8, -1, [4, -1], true),
+  backUp: crowSeen(["aa.lemm.", ".alWWmmm", ".lmmmmmm", "..mmmmm."], 8, -1, [5, -1], true),
+  backDown: crowSeen(["..mmmm..", ".mmmmmm.", "mleemmm.", "aalWmmm.", ".a......"], 8, -1, [4, -1], true),
+  start: [crowSeen(["..mmmm..", ".mmeelaa", ".mmWWla.", ".mmmmm..", "..mmmaa."], 9, -2, [0, -1]), crowSeen([".mmmm...", "mmmeel..", "mmmWWlaa", ".mmmmmll"], 9, -1, [0, -1])],
+  startBack: [crowSeen(["..mmmm..", "aaleemm.", ".alWWmm.", "..mmmmm.", ".aammm.."], 8, -2, [4, -1], true), crowSeen(["...mmmm.", "..leemmm", "aalWWmmm", "llmmmmm."], 8, -1, [4, -1], true)],
   flinch: [
-    crowSeen([".m.mm.m.", "mmmWWWm.", ".mmWlWaa", "mmmWWWl.", ".m.mm..."], 9, -1, [-1, -1], false, CROW_RUFFLED),
-    crowSeen([".mmmm...", "mmmWWl..", "mmmWWlaa", ".mmmmmll"], 9, -1, [0, -1], false, CROW_RUFFLED)
+    crowSeen([".m.mm.m.", "mmmWWWm.", ".mmeleaa", "mmmWWWl.", ".m.mm..."], 9, -1, [-1, -1], false, CROW_RUFFLED),
+    crowSeen([".mmmm...", "mmmeel..", "mmmWWlaa", ".mmmmmll"], 9, -1, [0, -1], false, CROW_RUFFLED)
   ],
   pleased: [crowSeen([".MMmm...", "MMlMmmaa", "MlMlmma.", ".mmmmaa."], 9, -2, [-2, 0]), crowSeen(["........", ".MMmm...", "MMlMmm..", "MlMlmmaa", ".mmmmmaa"], 9, 0, [-2, 0])]
 };

@@ -38,8 +38,8 @@ const GULL_BANK: Poses = {
   legs: () => [[GULL_LEGS, 0, 11]],
   level: gullHead(GULL_AHEAD, 6, 0),
   up: gullHead([".WWW.O", "WWllOO", "WWlleo", "WWllW", ".WWW"], 6, 0),
-  over: gullHead([".WOOW", "WWllWW", "WWllWW", "WWWWWW", ".WWWW"], 6, 0),
-  down: gullHead([".WWW", "WWWWW", "WWWllW", "WWWllW", "WWWllO", "..WWoO"], 6, 0),
+  over: gullHead([".WOOW", "WWleWW", "WWllWW", "WWWWWW", ".WWWW"], 6, 0),
+  down: gullHead([".WWW", "WWWWW", "WWWleW", "WWWllW", "WWWllO", "..WWoO"], 6, 0),
   start: [gullHead([".WWWW", "WWeeeW", "WWellO", "WWellO", "WWeeeo", ".WWWOO"], 6, 1), gullHead(GULL_AHEAD, 6, 0)],
   flinch: [gullHead(["W.WW.W", "WWeeeW", "WWellO", "WWellO", "WWeeeo"], 6, 1, GULL_BRISTLED), gullHead(GULL_AHEAD, 6, 0, GULL_BRISTLED)],
   pleased: [gullHead([".WWWOO", "WWWWO.", "WWlWWO", "WlWlW", "WWWWW"], 6, 0), gullHead([".WWWOO", "WWWWOO", "WWlWW", "WlWlW", "WWWWW"], 6, 0)]
@@ -129,13 +129,13 @@ const HOG_SPIKED = ["M..M.M..M..M..", ".M.MmMmMm.M...", "MmMmdmmmdmMmM.", ".Mmmm
 const HOG_BALL = ["...M.M.M.M.M...", ".M.mMmMmMmMm.M.", "..MmdmmmdmmmM..", "MmmmmmdmmmmmmM.", ".mdmmmmmmdmmmm.", "MdmmmdmmmmdmmmM", ".ddmdmmmmmmdmm.", "M.dddmmmmddddm.", "...ddddddddd.M."];
 const HEDGEHOG_SEEN: Poses = {
   legs: (k) => [at(HEDGEHOG_LEGS[[1, 0, 1, 2, 1][k]], 0, 9)],
-  level: hogSeen(["OWWlO", "OWWlOOl", "OOOOO"], 8, 4),
-  up: hogSeen(["OWlO.l", "OWWOO", "OWWOO"], 8, 3),
-  over: hogSeen(["OWlWO", "OWWWOOl", "OOOOO"], 8, 4),
-  back: hogSeen(["OlWWO", "OlWWOOl", "OOOOO"], 8, 4),
-  backUp: hogSeen(["OlWWO", "OWWWOOl", "OOOOO"], 8, 4),
-  start: [hogSeen(["OWWWO", "OWllOOl", "OWWWO"], 8, 4, HOG_SPIKED, "N..N.N..N..N", 0), hogSeen(["OWWlO", "OWWlOOl", "OOOOO"], 8, 4, HOG_SPIKED, "N..N.N..N..N", 0)],
-  flinch: [hogSeen(["dd"], 8, 6, HOG_BALL, "N.N.N.N.N", 3), hogSeen(["OWl", "OWl"], 10, 4, HOG_BALL, "N.N.N.N.N", 3)],
+  level: hogSeen(["OeelO", "OWWlOOl", "OOOOO"], 8, 4),
+  up: hogSeen(["OelO.l", "OWWOO", "OWWOO"], 8, 3),
+  over: hogSeen(["OeleO", "OWWWOOl", "OOOOO"], 8, 4),
+  back: hogSeen(["OleeO", "OlWWOOl", "OOOOO"], 8, 4),
+  backUp: hogSeen(["OleeO", "OWWWOOl", "OOOOO"], 8, 4),
+  start: [hogSeen(["OWWWO", "OellOOl", "OWWWO"], 8, 4, HOG_SPIKED, "N..N.N..N..N", 0), hogSeen(["OeelO", "OWWlOOl", "OOOOO"], 8, 4, HOG_SPIKED, "N..N.N..N..N", 0)],
+  flinch: [hogSeen(["dd"], 8, 6, HOG_BALL, "N.N.N.N.N", 3), hogSeen(["Oel", "OWl"], 10, 4, HOG_BALL, "N.N.N.N.N", 3)],
   pleased: [hogSeen(["OOlOO", "OlOlOOl", "OOllO"], 8, 4), hogSeen(["OOOOO", "OOlOOOl", "OlOlO", "OOll"], 8, 4)]
 };
 const HEDGEHOG: Looks = {
@@ -188,14 +188,14 @@ const FOX_BRISTLED = [".O.O.O.O...", "OOOOOOOOO..", "oOoOoOooooa", "ooooooooo.."
 const FOX_SEEN: Poses = {
   glow: "o",
   legs: (k) => foxLegs([1, 0, 1, 2, 1][k]),
-  level: foxSeen([...FOX_FAR, "OOWWl.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0),
-  up: foxSeen(["l..l..l", "OoOoWlO", "OOOWWO", "OOOWWO", "OOOOO", ".aaa"], 9, 0),
-  over: foxSeen(["..l..l", "l.OlO", "OoWlWO", "OoWWWO", "OOOOO", ".aaa"], 9, 0),
-  back: foxSeen([".l..l", ".oO.oO", ".lWWOO", "OlWWOO", "lOOOOOO", "..aaaaO"], 7, 0, { back: true }),
-  backUp: foxSeen(["l.l..l", "OlWoOoO", ".OWWOOO", ".OWWOOO", "..OOOOO", "...aaaO"], 7, 0, { back: true }),
-  start: [foxSeen(["ll..ll", "OOooOO", "OWWWWO", "OWllWO", "OWWWWOl", ".aaaa"], 9, 0, { tail: "up" }), foxSeen([...FOX_FAR, "OOWWl.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0, { tail: "up" })],
-  startBack: [foxSeen(["ll..ll", "OOooOO", "OWWWWO", "OWllWO", "OWWWWOO", ".aaaaO"], 7, 0, { tail: "up", back: true }), foxSeen([".l..l", ".oO.oO", ".lWWOO", "OlWWOO", "lOOOOOO", "..aaaaO"], 7, 0, { tail: "up", back: true })],
-  flinch: [foxSeen(["......", "llOOll", "OWWWWO", "OWllWO", "OWWWWOl", ".aaaa"], 9, 1, { tail: "up", body: FOX_BRISTLED }), foxSeen([...FOX_FAR, "OOWWl.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0, { body: FOX_BRISTLED })],
+  level: foxSeen([...FOX_FAR, "OOeel.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0),
+  up: foxSeen(["l..l..l", "OoOoelO", "OOOWWO", "OOOWWO", "OOOOO", ".aaa"], 9, 0),
+  over: foxSeen(["..l..l", "l.OlO", "OoeleO", "OoWWWO", "OOOOO", ".aaa"], 9, 0),
+  back: foxSeen([".l..l", ".oO.oO", ".leeOO", "OlWWOO", "lOOOOOO", "..aaaaO"], 7, 0, { back: true }),
+  backUp: foxSeen(["l.l..l", "OleoOoO", ".OWWOOO", ".OWWOOO", "..OOOOO", "...aaaO"], 7, 0, { back: true }),
+  start: [foxSeen(["ll..ll", "OOooOO", "OWWWWO", "OelleO", "OWWWWOl", ".aaaa"], 9, 0, { tail: "up" }), foxSeen([...FOX_FAR, "OOeel.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0, { tail: "up" })],
+  startBack: [foxSeen(["ll..ll", "OOooOO", "OWWWWO", "OelleO", "OWWWWOO", ".aaaaO"], 7, 0, { tail: "up", back: true }), foxSeen([".l..l", ".oO.oO", ".leeOO", "OlWWOO", "lOOOOOO", "..aaaaO"], 7, 0, { tail: "up", back: true })],
+  flinch: [foxSeen(["......", "llOOll", "OWWWWO", "OelleO", "OWWWWOl", ".aaaa"], 9, 1, { tail: "up", body: FOX_BRISTLED }), foxSeen([...FOX_FAR, "OOeel.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0, { body: FOX_BRISTLED })],
   pleased: [foxSeen(["l..l..", "Oo.Oo.", "OOOlOO", "OOlOlO", "OlWWWWl", ".llll"], 9, 0, { tail: "up" }), foxSeen(["l..l..", "Oo.Oo.", "OOOlOO", "OOlOlO", "OlWWWWl", ".aaaa"], 9, 0)]
 };
 const FOX: Looks = {
@@ -237,20 +237,20 @@ const owl = (name: string, wing: string, dy = 0) =>
 const OWL_BEAT = ["level", "up", "high", "level", "down"];
 const owlSeen = (face: readonly string[], x = 6, y = 1, tufts: readonly [string, number, number] = ["N....N", 7, 1], body = OWL_BODY): Upper => (k) => [at(OWL_WING[OWL_BEAT[k]]), at(mirror(OWL_WING[OWL_BEAT[k]]), 13), part(body, 7, 1), part(face, x, y), mark([tufts[0]], tufts[1], tufts[2])];
 const OWL_FLUFFED = ["O.oOOo.O", ".oOOOOo.", "OOaaaaOO", ".alalea.", "OoaaOaoO", ".oOaaOo.", "OoaoaaoO", "..oaao..", ".O.oo.O.", "..a..a.."].map((r) => r.slice(1, 7));
-const OWL_AHEAD = ["..oOOo..", ".oOOOOo.", "WWlOOWWl", "WWlOOWWl", ".oOaaOo."];
+const OWL_AHEAD = ["..oOOo..", ".oOOOOo.", "eelOOeel", "WWlOOWWl", ".oOaaOo."];
 const OWL_SEEN: Poses = {
   glow: "o",
   legs: () => [],
   level: owlSeen(OWL_AHEAD),
-  up: owlSeen(["..oOOo..", "WllOOWll", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
-  over: owlSeen(["..oOOo..", "WllOOllW", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
-  down: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "WllOOWll", ".oOaaOo."]),
-  under: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "WllOOllW", ".oOaaOo."]),
-  back: owlSeen(["..oOOo..", ".oOOOOo.", "lWWOOlWW", "lWWOOlWW", ".oOaaOo."]),
-  backUp: owlSeen(["..oOOo..", "llWOOllW", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
-  backDown: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "llWOOllW", ".oOaaOo."]),
-  start: [owlSeen(["...OWWo.", "..OOWlOo", ".oWWOaaO", ".OWlOOO.", ".OOOOOo.", "..oOo..."], 6, 1, ["N", 12, 1]), owlSeen(OWL_AHEAD)],
-  flinch: [owlSeen([".OoOOoO.", "WWWOOWWW", "WllOOllW", "WWWOOWWW", ".OOaaOO."], 6, 1, ["N....N", 7, 1], OWL_FLUFFED), owlSeen(OWL_AHEAD, 6, 1, ["N....N", 7, 1], OWL_FLUFFED)],
+  up: owlSeen(["..oOOo..", "ellOOell", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
+  over: owlSeen(["..oOOo..", "ellOOlle", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
+  down: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "ellOOell", ".oOaaOo."]),
+  under: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "ellOOlle", ".oOaaOo."]),
+  back: owlSeen(["..oOOo..", ".oOOOOo.", "leeOOlee", "lWWOOlWW", ".oOaaOo."]),
+  backUp: owlSeen(["..oOOo..", "lleOOlle", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
+  backDown: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "lleOOlle", ".oOaaOo."]),
+  start: [owlSeen(["...OWWo.", "..OOelOo", ".oWWOaaO", ".OWlOOO.", ".OOOOOo.", "..oOo..."], 6, 1, ["N", 12, 1]), owlSeen(OWL_AHEAD)],
+  flinch: [owlSeen([".OoOOoO.", "WWWOOWWW", "ellOOlle", "WWWOOWWW", ".OOaaOO."], 6, 1, ["N....N", 7, 1], OWL_FLUFFED), owlSeen(OWL_AHEAD, 6, 1, ["N....N", 7, 1], OWL_FLUFFED)],
   pleased: [owlSeen(["..oOOo..", ".oOOOOo.", "OllOOllO", "lOOOOOOl", ".oOaaOo."]), owlSeen(["..oOOo..", ".oOOOOo.", "OOOOOOOO", "OllOOllO", "lOOOOOOl", ".oOaaOo."])]
 };
 const OWL: Looks = {
@@ -314,19 +314,19 @@ const waspSeen = (head: readonly string[], x: number, y: number, boppers: readon
     ...WASP_GLAM(w, 0).filter((_, i, all) => i < all.length - 3), part(boppers, bx, 0, true), mark(["XL"], -2, 5 + tail), mark(WASP_LEGS.map((r) => r.replace(/l/g, "L")), 0, 7)
   ];
 };
-const WASP_AHEAD = [".YYY", "YWWl", "YWWl", ".OOa"];
-const WASP_BEHIND = ["YYY.", "lWWY", "lWWY", "aOO."];
+const WASP_AHEAD = [".YYY", "Yeel", "YWWl", ".OOa"];
+const WASP_BEHIND = ["YYY.", "leeY", "lWWY", "aOO."];
 const WASP_SEEN: Poses = {
   legs: () => [],
   level: waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
-  up: waspSeen([".YWl", "YWWW", "YWWO", ".OOa"], 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
-  down: waspSeen([".YYY", "YWWW", "YWWl", ".OWl", "..a."], 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
+  up: waspSeen([".YWl", "YeWW", "YWWO", ".OOa"], 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
+  down: waspSeen([".YYY", "YWWW", "Yeel", ".OWl", "..a."], 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
   back: waspSeen(WASP_BEHIND, 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
-  backUp: waspSeen(["lWY.", "WWWY", "OWWY", "aOO."], 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
-  backDown: waspSeen(["YYY.", "WWWY", "lWWY", "lWO.", ".a.."], 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
-  start: [waspSeen(["WWWW", "WllW", "WWWW", ".OOa"], 10, 2, ["X...X", "l...l", ".l.l."], 9), waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9)],
-  startBack: [waspSeen(["WWWW", "WllW", "WWWW", "aOO."], 10, 2, ["X...X", "l...l", ".l.l."], 9), waspSeen(WASP_BEHIND, 10, 2, ["X.X..", "l.l..", ".l.l."], 8)],
-  flinch: [waspSeen(["WWWW", "WllW", "WWWW", ".OOa"], 10, 2, ["X...X", "l...l", ".l.l."], 9, 1), waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9, -1)],
+  backUp: waspSeen(["lWY.", "WWeY", "OWWY", "aOO."], 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
+  backDown: waspSeen(["YYY.", "WWWY", "leeY", "lWO.", ".a.."], 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
+  start: [waspSeen(["WWWW", "elle", "WWWW", ".OOa"], 10, 2, ["X...X", "l...l", ".l.l."], 9), waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9)],
+  startBack: [waspSeen(["WWWW", "elle", "WWWW", "aOO."], 10, 2, ["X...X", "l...l", ".l.l."], 9), waspSeen(WASP_BEHIND, 10, 2, ["X.X..", "l.l..", ".l.l."], 8)],
+  flinch: [waspSeen(["WWWW", "elle", "WWWW", ".OOa"], 10, 2, ["X...X", "l...l", ".l.l."], 9, 1), waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9, -1)],
   pleased: [waspSeen([".YYY", "YYlY", "YlYl", ".OOa"], 10, 2, ["..X.X", "..l.l", ".l.l."], 9, 1), waspSeen([".YYY", "YYlY", "YlYl", ".OOa"], 10, 2, ["X.X..", "l.l..", ".l.l."], 9, -1)]
 };
 const WASP: Looks = {
@@ -379,12 +379,12 @@ const SQUIRREL_FRIZZ = [".O.O.O", "O.OoO.O", ".OOooO", "O.OoO.O", ".O.OoO.", "..
 const squirrelSeen = (head: readonly string[], cone: number, tail: readonly string[] = SQUIRREL_TAIL, band = 3): Upper => [part(tail, -3, 0), part(head, 6, 1), at(SQUIRREL_TRUNK, 5, 8), at(["O", "o"], 8, cone + 1), at(CONE, 8, cone), mark(["NNn"], 7, band)];
 const SQUIRREL_SEEN: Poses = {
   legs: () => [at(SQUIRREL_FEET, 5, 16)],
-  level: squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOWWlO", "OOWWlO", "OOOOOl", ".aaO"], 9),
-  up: squirrelSeen(["..l.l", "..OOWl", ".OWWWOl", "OOWWWO", "OOOOO", "OOOOO", ".aaO"], 9, SQUIRREL_TAIL, 5),
-  over: squirrelSeen(["l.l.l", "OOWlWO", "OOWWWO", "OOWWWO", "OOOOO", ".OOOO", ".aaO"], 9, SQUIRREL_TAIL, 5),
-  down: squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOOOOO", "OOWWWO", "OOWWlO", ".aOOl"], 10),
-  start: [squirrelSeen([".l..l", ".O..O", "OOOOOO", "OWWWWO", "OWllWOl", "OWWWWO", ".aaO"], 10, SQUIRREL_UP), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOWWlO", "OOWWlO", "OOOOOl", ".aaO"], 10, SQUIRREL_UP)],
-  flinch: [squirrelSeen(["......", "ll..ll", "OOOOOO", "OWWWWO", "OWllWOl", "OWWWWO", ".aaO"], 10, SQUIRREL_FRIZZ), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOWWlO", "OOWWlO", "OOOOOl", ".aaO"], 9, SQUIRREL_FRIZZ)],
+  level: squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOeelO", "OOWWlO", "OOOOOl", ".aaO"], 9),
+  up: squirrelSeen(["..l.l", "..OOel", ".OWWWOl", "OOWWWO", "OOOOO", "OOOOO", ".aaO"], 9, SQUIRREL_TAIL, 5),
+  over: squirrelSeen(["l.l.l", "OOeleO", "OOWWWO", "OOWWWO", "OOOOO", ".OOOO", ".aaO"], 9, SQUIRREL_TAIL, 5),
+  down: squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOOOOO", "OOWWWO", "OOeelO", ".aOOl"], 10),
+  start: [squirrelSeen([".l..l", ".O..O", "OOOOOO", "OWWWWO", "OelleOl", "OWWWWO", ".aaO"], 10, SQUIRREL_UP), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOeelO", "OOWWlO", "OOOOOl", ".aaO"], 10, SQUIRREL_UP)],
+  flinch: [squirrelSeen(["......", "ll..ll", "OOOOOO", "OWWWWO", "OelleOl", "OWWWWO", ".aaO"], 10, SQUIRREL_FRIZZ), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOeelO", "OOWWlO", "OOOOOl", ".aaO"], 9, SQUIRREL_FRIZZ)],
   pleased: [squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOlOOO", "OlOlOOl", "OOOaaO", ".aaa"], 7), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOlOOO", "OlOlOOl", "OOaaaO", ".aaa"], 8)]
 };
 const SQUIRREL_LOOKS: Looks = {
@@ -440,16 +440,16 @@ const KID_CHEEKS: Piece = [["GG....GG", "Gg....gG", ".j....j.", ".j....j."], 1, 
 const kidHead = (rows: readonly string[], dy = 0): Piece => part(rows, 2, dy);
 const KID_HAT = ["..WW", ".GGGg", "GGGGgg", "wwwwwww"];
 const KID_FACES: Record<string, readonly Piece[]> = {
-  level: [kidHead([...KID_HAT, "aaalala", "aaalala", ".aaaaa", "SSSSSs"])],
-  up: [kidHead(["..WW", ".GGGg", "GGGlala", "wwalala", "waaaaaa", "aaapaaa", ".aaala", "SSSSSs"])],
-  over: [kidHead(["..WW", ".GGlala", "GGalala", "wwaaaaa", "waaaaaa", "aapaapa", ".aalla", "SSSSSs"])],
-  down: [kidHead([...KID_HAT, "wwwwwww", "aaaaaaa", "aaalala", "SSSlSl"])],
-  start: [kidHead([...KID_HAT, "alaalaa", "alaalaa", "aaallaa", "SSllSs"]), KID_CHEEKS],
-  start1: [kidHead([...KID_HAT, "aaalala", "aaalala", ".aalla", "SSSSSs"])],
+  level: [kidHead([...KID_HAT, "aaalela", "aaalala", ".aaaaa", "SSSSSs"])],
+  up: [kidHead(["..WW", ".GGGg", "GGGlala", "wwalela", "waaaaaa", "aaapaaa", ".aaala", "SSSSSs"])],
+  over: [kidHead(["..WW", ".GGlala", "GGalela", "wwaaaaa", "waaaaaa", "aapaapa", ".aalla", "SSSSSs"])],
+  down: [kidHead([...KID_HAT, "wwwwwww", "aaaaaaa", "aaalela", "SSSlSl"])],
+  start: [kidHead([...KID_HAT, "alealaa", "alaalaa", "aaallaa", "SSllSs"]), KID_CHEEKS],
+  start1: [kidHead([...KID_HAT, "aaalela", "aaalala", ".aalla", "SSSSSs"])],
   flinch: [kidHead(["......", "..WW", ".GGGg", "GGGGgg", "GGGGgg", "wwwwwww", ".alla", "SSSSSs"]), [["G.....G", "j.....j", "j.....j"], 2, 7]],
-  flinch1: [kidHead(["..WW", ".GGGg", "GGGGgg", "GGGGgg", "wwwwwww", "aaalala", ".aaaaa", "SSSSSs"])],
+  flinch1: [kidHead(["..WW", ".GGGg", "GGGGgg", "GGGGgg", "wwwwwww", "aaalela", ".aaaaa", "SSSSSs"])],
   pleased: [kidHead(["..WW", ".GGGg", "GGGGgg", "wwwlala", "aalalal", "aapaaaa", ".lppla", "SSllSs"]), [["GjjjG"], 3, 12]],
-  pleased1: [kidHead(["..WW", ".GGGg", "GGGGgg", "wwwwwww", "aaalala", "aalalal", ".alppl", "SSSSSs"], 1), [["GjjjG"], 3, 13]]
+  pleased1: [kidHead(["..WW", ".GGGg", "GGGGgg", "wwwwwww", "aaalela", "aalalal", ".alppl", "SSSSSs"], 1), [["GjjjG"], 3, 13]]
 };
 const kidLooks = (jacket: Record<string, string>, name: string): Looks & { thrown: Frame } => {
   const ink = { ...FOE_INK, ...jacket };
@@ -528,14 +528,14 @@ const DUCK_FLUFFED = ["l.W.W.W.WW...", ".lWWWWWWWMMm.", "lWWWwWWWmmMm.", "Wlwwww
 const DUCK_WAG = ["ll......WW...", ".lWWWWWWWMMm.", ".WWWwWWWmmMMm", ".lwwwwwwmmmm.", "..wwwwwwww..."];
 const DUCK_SEEN: Poses = {
   legs: (k) => [at(DUCK_FEET[[1, 0, 2, 3, 2][k]], 0, 9)],
-  level: duckSeen(["..GG", ".gWWl", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM),
-  up: duckSeen(["..GGl.O", ".gWWlO", ".gWWWO", "..ggg", "..gg"], 6, 0, DUCK_CALM),
-  over: duckSeen(["...OO", "..gOO", ".glWlg", ".gWWWg", "..ggg"], 6, 0, DUCK_CALM),
-  back: duckSeen(["...GG", "..lWWg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM),
-  backUp: duckSeen(["O.lGG", ".OlWWg", ".OWWWg", "..gggg", "....gg"], 5, 0, DUCK_CALM),
-  start: [duckSeen(["..WWWg", ".gWllOO", ".gWWW", "..gggOO", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["..GG", ".gWWl", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM)],
-  startBack: [duckSeen([".gWWW", "OOllWg", "..WWWg", "OOggg", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["...GG", "..lWWg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM)],
-  flinch: [duckSeen(["g.G.g", ".WWWWg", "gWllWOO", ".WWWWO", "g.g.g"], 6, 1, DUCK_FLUFFED), duckSeen(["..GG", ".gWWl", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_FLUFFED)],
+  level: duckSeen(["..GG", ".geel", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM),
+  up: duckSeen(["..GGl.O", ".geelO", ".gWWWO", "..ggg", "..gg"], 6, 0, DUCK_CALM),
+  over: duckSeen(["...OO", "..gOO", ".glelg", ".gWWWg", "..ggg"], 6, 0, DUCK_CALM),
+  back: duckSeen(["...GG", "..leeg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM),
+  backUp: duckSeen(["O.lGG", ".Oleeg", ".OWWWg", "..gggg", "....gg"], 5, 0, DUCK_CALM),
+  start: [duckSeen(["..WWWg", ".gellOO", ".gWWW", "..gggOO", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["..GG", ".geel", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM)],
+  startBack: [duckSeen([".gWWW", "OOlleg", "..WWWg", "OOggg", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["...GG", "..leeg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM)],
+  flinch: [duckSeen(["g.G.g", ".WWWWg", "gelleOO", ".WWWWO", "g.g.g"], 6, 1, DUCK_FLUFFED), duckSeen(["..GG", ".geel", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_FLUFFED)],
   pleased: [duckSeen(["..GGg", ".gglgOO", ".glglO", "..ggg", "..gg"], 6, 0, DUCK_WAG), duckSeen(["..GG", ".gglgg", ".glglOO", "..gggO"], 6, 1, DUCK_CALM)]
 };
 const DUCK: Looks = {

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { PLAYER } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { view } from "@larshansen/pixelkit/paint";
+import { ENEMY } from "@larshansen/pixelkit/palette";
 import { autopilot } from "../game/bot";
 import { untilThrow, windingUp, type Enemy } from "../game/enemies";
 import { newPlay, stepPlay, type Play } from "../game/play";
@@ -159,6 +160,13 @@ describe("how it is drawn (order 132)", () => {
       if (l.above === undefined && f.y1 < Math.min(...own.map((o) => o.y1))) wrong.push(`${name}, ${what}, ${k}: its feet are off the ground`);
       if (!f.bare || !f.marks) wrong.push(`${name}, ${what}, ${k}: ${f.bare ? "no glam" : "no natural self"}`);
     }
+    expect(wrong).toEqual([]);
+  });
+
+  test("every one that looks at him has an eye that shines after dark, as it had: what the dark hides of it is less, not more", () => {
+    const wrong = drawings()
+      .filter(({ what, f }) => /look|start/.test(what) && !f.ink.includes(ENEMY.eye))
+      .map(({ name, what, k }) => `${name}, ${what}, ${k}`);
     expect(wrong).toEqual([]);
   });
 

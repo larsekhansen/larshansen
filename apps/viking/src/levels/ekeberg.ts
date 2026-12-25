@@ -1116,14 +1116,14 @@ const magpieSeen = (head: readonly string[], x: number, y: number, tail: "low" |
 const MAGPIE_SEEN: Poses = {
   glow: "g",
   legs: (k) => [[MAGPIE_LEGS[MAGPIE_HOP[k][1]], -4, 8]],
-  level: magpieSeen([".dddd", "ddWWl", "ddWWlaa", ".dddl"], 7, 0),
-  up: magpieSeen([".ddWl.a", "ddWWla", "ddWWW", ".dddd"], 7, 0),
-  over: magpieSeen(["..aa", ".dlld", "ddWWd", ".dddd"], 7, 0),
-  back: magpieSeen(["..dddd", "..lWWdd", "aalWWdd", "..ldddd"], 5, 0),
-  backUp: magpieSeen(["a.lWdd", ".alWWdd", "..WWWdd", "...dddd"], 5, 0),
-  start: [magpieSeen([".WWWd", "dWllaa", "dWWWd", ".ddda"], 7, 0, "up"), magpieSeen([".dddd", "ddWWl", "ddWWlaa", ".dddl"], 7, 0, "up")],
-  startBack: [magpieSeen(["..WWWd", "aallWd", "..WWWd", ".adddd"], 6, 0, "up"), magpieSeen(["..dddd", "..lWWdd", "aalWWdd", "..ldddd"], 5, 0)],
-  flinch: [magpieSeen(["d.d.d", "dWWWd", "dWllaa", ".WWWd"], 7, 0, "up", MAGPIE_FLUFFED), magpieSeen([".dddd", "ddWWl", "ddWWlaa", ".dddl"], 7, 0, "low", MAGPIE_FLUFFED)],
+  level: magpieSeen([".dddd", "ddeel", "ddWWlaa", ".dddl"], 7, 0),
+  up: magpieSeen([".ddel.a", "ddeela", "ddWWW", ".dddd"], 7, 0),
+  over: magpieSeen(["..aa", ".dlld", "ddeed", ".dddd"], 7, 0),
+  back: magpieSeen(["..dddd", "..leedd", "aalWWdd", "..ldddd"], 5, 0),
+  backUp: magpieSeen(["a.ledd", ".aleedd", "..WWWdd", "...dddd"], 5, 0),
+  start: [magpieSeen([".WWWd", "dellaa", "dWWWd", ".ddda"], 7, 0, "up"), magpieSeen([".dddd", "ddeel", "ddWWlaa", ".dddl"], 7, 0, "up")],
+  startBack: [magpieSeen(["..WWWd", "aalled", "..WWWd", ".adddd"], 6, 0, "up"), magpieSeen(["..dddd", "..leedd", "aalWWdd", "..ldddd"], 5, 0)],
+  flinch: [magpieSeen(["d.d.d", "dWWWd", "dellaa", ".WWWd"], 7, 0, "up", MAGPIE_FLUFFED), magpieSeen([".dddd", "ddeel", "ddWWlaa", ".dddl"], 7, 0, "low", MAGPIE_FLUFFED)],
   pleased: [magpieSeen([".ddMd", "ddMdda", "dMdMa", ".ddaaa"], 7, 0, "up"), magpieSeen([".ddMd", "ddMddd", "dMdMaaa", ".dddl"], 7, 0)]
 };
 const MAGPIE: Looks = {

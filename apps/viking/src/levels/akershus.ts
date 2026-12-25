@@ -781,14 +781,14 @@ const GUARD_CAP = ["....GGGG", "MMMMMMG", "mmmmmmm", "ddmmmmd"];
 const GUARD_CAP_BACK = ["GGGG...", "GMMMMMM", "mmmmmmm", "dmmmmdd"];
 const GUARD_SEEN: Poses = {
   legs: (k) => [[[GUARD_LEGS.stand, GUARD_LEGS.a, GUARD_LEGS.b, GUARD_LEGS.c, GUARD_LEGS.b][k], 0, 16]],
-  level: guardSeen([...GUARD_CAP, "OOOWWlO", "OOOWWlOO", "oOOOOOO", ".oOOOO"], ["nlll", 6, 7]),
-  up: guardSeen(["GGG", "MMMMmmG", "mmmmOWlO", "mmOOWWWO", "dOOOWWWO", "OOOOOOO", "oOOOOO", ".oOOO"], ["nlll", 6, 6]),
-  down: guardSeen(["....GGG", ".MMMMMGG", "MMmmmmmm", "mmmmmmmd", "ddOOOWWO", "OOOOOlWO", ".oOOOOO", "..oOOO"], ["nlll", 7, 7]),
-  back: guardSeen([...GUARD_CAP_BACK, "OlWWOOO", "OlWWOOO", "OOOOOOo", ".OOOOo"], ["llln", 3, 7]),
-  backUp: guardSeen(["....GGG", "GmmMMMM", "OlWOmmmm", "OWWWOOmm", "OWWWOOOd", "OOOOOOO", ".OOOOOo", "..OOOo"], ["llln", 3, 6]),
-  start: [guardSeen(["GGGG", "MMMMMMG", "mmmmmmm", "ddmmmmd", ".......", "OOWWWWO", "OOWllWO", "oOWWWWO", "oOOOOO"], ["nlll", 6, 8], 0, 0), guardSeen([...GUARD_CAP, "OOOWWlO", "OOOWWlOO", "oOOOOOO", ".oOOOO"], ["nlll", 6, 7])],
-  startBack: [guardSeen(["...GGGG", "GMMMMMM", "mmmmmmm", "dmmmmdd", ".......", "OWWWWOO", "OWllWOO", "OWWWWOo", ".OOOOOo"], ["llln", 3, 8], 0, 0), guardSeen([...GUARD_CAP_BACK, "OlWWOOO", "OlWWOOO", "OOOOOOo", ".OOOOo"], ["llln", 3, 7])],
-  flinch: [guardSeen([...GUARD_CAP, "OOWllWO", "OOWWWWO"], ["nl", 3, 5], 2), guardSeen([...GUARD_CAP, "OOOWWlO", "OOOWWlO", "oOOOOOO"], ["nlll", 6, 7], 1)],
+  level: guardSeen([...GUARD_CAP, "OOOeelO", "OOOWWlOO", "oOOOOOO", ".oOOOO"], ["nlll", 6, 7]),
+  up: guardSeen(["GGG", "MMMMmmG", "mmmmOelO", "mmOOWWWO", "dOOOWWWO", "OOOOOOO", "oOOOOO", ".oOOO"], ["nlll", 6, 6]),
+  down: guardSeen(["....GGG", ".MMMMMGG", "MMmmmmmm", "mmmmmmmd", "ddOOOWWO", "OOOOOleO", ".oOOOOO", "..oOOO"], ["nlll", 7, 7]),
+  back: guardSeen([...GUARD_CAP_BACK, "OleeOOO", "OlWWOOO", "OOOOOOo", ".OOOOo"], ["llln", 3, 7]),
+  backUp: guardSeen(["....GGG", "GmmMMMM", "OleOmmmm", "OWWWOOmm", "OWWWOOOd", "OOOOOOO", ".OOOOOo", "..OOOo"], ["llln", 3, 6]),
+  start: [guardSeen(["GGGG", "MMMMMMG", "mmmmmmm", "ddmmmmd", ".......", "OOWWWWO", "OOelleO", "oOWWWWO", "oOOOOO"], ["nlll", 6, 8], 0, 0), guardSeen([...GUARD_CAP, "OOOeelO", "OOOWWlOO", "oOOOOOO", ".oOOOO"], ["nlll", 6, 7])],
+  startBack: [guardSeen(["...GGGG", "GMMMMMM", "mmmmmmm", "dmmmmdd", ".......", "OWWWWOO", "OelleOO", "OWWWWOo", ".OOOOOo"], ["llln", 3, 8], 0, 0), guardSeen([...GUARD_CAP_BACK, "OleeOOO", "OlWWOOO", "OOOOOOo", ".OOOOo"], ["llln", 3, 7])],
+  flinch: [guardSeen([...GUARD_CAP, "OOelleO", "OOWWWWO"], ["nl", 3, 5], 2), guardSeen([...GUARD_CAP, "OOOeelO", "OOOWWlO", "oOOOOOO"], ["nlll", 6, 7], 1)],
   pleased: [guardSeen(["GGG", "MMMMmmG", "mmmmmmm", "mmOOlOO", "OOOlOlO", "OOOOOOO", "oOlWWWO", ".oOOO"], ["nl", 3, 5]), guardSeen([...GUARD_CAP, "OOOOlOO", "OOOlOlO", "oOlWWWO", ".oOOOO"], ["nl", 3, 5])]
 };
 const GUARD: Looks = {
