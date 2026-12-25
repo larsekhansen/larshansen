@@ -134,7 +134,7 @@ function tee(his: His, at: Places) {
         }
       return p;
     }, NIGHT);
-  const ENDS = 56;
+  const ENDS = 40;
   return {
     ends: ENDS,
     ahead: [() => face("grin", 12), () => face("kiss", 12), () => face("oh", 12), ...[12, 9, 6, 2].flatMap((w) => [() => face("T", w), () => face("kiss", w)])],
@@ -149,11 +149,9 @@ function tee(his: His, at: Places) {
       else if (age < 12) show(face("kiss", 12));
       else if (age >= ENDS || age >= PLAIN) show(face("T", 12));
       else {
-        // Three halves of a turn, slower and slower.
-        const q = (age - 12) / (ENDS - 12);
-        const turn = 1.5 * (1 - (1 - q) * (1 - q));
-        const c = Math.abs(Math.cos(turn * Math.PI * 2));
-        show(face(Math.floor(turn * 2 + 0.5) % 2 ? "T" : "kiss", c > 0.86 ? 12 : c > 0.6 ? 9 : c > 0.3 ? 6 : 2));
+        // Half a turn, and there it stays.
+        const c = Math.cos(((age - 12) / (ENDS - 12)) * Math.PI);
+        show(face(c < 0 ? "T" : "kiss", Math.abs(c) > 0.86 ? 12 : Math.abs(c) > 0.6 ? 9 : Math.abs(c) > 0.3 ? 6 : 2));
       }
       R(X - 2, cy - 18, 4, 3, STEEL[0]);
       // The kiss itself, off down the platform.
@@ -229,7 +227,8 @@ function lines(his: His, at: Places) {
     ahead: [...new Set(PATH)].map((q) => () => map(q)),
     draw(x: number, y: number, age: number, t: number) {
       const X = Math.round(x) - W / 2;
-      const top = y - 128;
+      // (On its side a phone does not see so high.)
+      const top = y - (view.h > view.w ? 128 : 110);
       renamed(his, at, 2, y, age);
       for (const wx of [X + 12, X + W - 13]) R(wx, top - 40, 1, 40, STEEL[1]);
       const n = age < 0 ? 0 : age >= ENDS || age >= PLAIN ? 10 : Math.min(10, Math.floor(age / 5));

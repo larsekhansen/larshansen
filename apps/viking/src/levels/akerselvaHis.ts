@@ -108,6 +108,18 @@ const ball = (his: His, r: number, turn: number) => {
   });
 };
 
+/** A chimney's brick `up` px over its foot: it goes pale down by the river, as the mills there do, so what he takes and stands on is seen against it. */
+const MIST = "#ccd2b8";
+const misty = new Map<string, string>();
+function brickAt(c: string, up: number): string {
+  const k = Math.round(Math.max(0, Math.min(1, (112 - up) / 60)) * 6);
+  if (!k) return c;
+  const name = `${c} ${k}`;
+  let m = misty.get(name);
+  if (!m) misty.set(name, (m = mix(c, MIST, (k / 6) * 0.72)));
+  return m;
+}
+
 // --- The cat --------------------------------------------------------------------------------------------------------------------------------------
 
 const FUR = { n: "#4d4856", N: "#35313d", w: "#f2efe6", e: "#cfe08a" };
@@ -579,7 +591,7 @@ function laced(his: His) {
         }
       }
       return p;
-    }, "#4f3a36");
+    }, "#86665c");
   const shaft = () =>
     once("the laced chimney's foot", () => {
       const p = his.pix(W, LOW);
@@ -590,11 +602,11 @@ function laced(his: His) {
           const course = Math.floor((y + UP + 400) / 4);
           const joint = (y + UP + 400) % 4 === 3 || (Math.round(q * 13) + (course % 2) * 3 + 60) % 6 === 0;
           const lit = q < -0.55 ? 0 : q < 0.25 ? 1 : q < 0.7 ? 2 : 3;
-          his.put(p, C + x, y, joint ? BRICK[Math.min(3, lit + 1)] : BRICK[lit]);
+          his.put(p, C + x, y, brickAt(joint ? BRICK[Math.min(3, lit + 1)] : BRICK[lit], LOW - 22 - y));
         }
       }
       return p;
-    }, "#4f3a36");
+    }, "#86665c");
   const LACES = 5;
   /** The corset: `g` as the chimney's; the lacing gapes as it gives. `off`, sprung and flying, turned so many degrees. */
   const corset = (g: number, off?: number) =>
@@ -701,11 +713,11 @@ function gown(his: His) {
           const q = x / h;
           const joint = y % 4 === 3 || (x + 40 + (Math.floor(y / 4) % 2) * 3) % 6 === 0;
           const lit = q < -0.5 ? 0 : q < 0.3 ? 1 : 2;
-          his.put(p, 12 + x, y, BRICK[joint ? lit + 1 : lit]);
+          his.put(p, 12 + x, y, brickAt(BRICK[joint ? lit + 1 : lit], (z.s === 1 ? 200 : 105) - y));
         }
       }
       return p;
-    }, "#4f3a36");
+    }, "#86665c");
   /** The gown's own picture: the row of its bust's top, and its middle. */
   const TOP = 64;
   const MID = 84;
