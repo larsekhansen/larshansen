@@ -28,10 +28,12 @@ const upright = () => view.h > view.w;
 
 // --- His cloth -----------------------------------------------------------------------------------------------------------------------------------
 
+const [PRINT_W, PRINT_H] = [120, 96];
 /** Leopard as large as it must be to be seen across a river: 0 its ground, 1 a rosette's heart, 2 its broken ring. */
-function rosette(u: number, v: number): 0 | 1 | 2 {
+function spotAt(u: number, v: number): 0 | 1 | 2 {
   const row = Math.floor(v / 8);
-  const across = u + (row & 1) * 5;
+  // (The last of a row and the first are the same one, so the print goes on round the cloth.)
+  const across = (u + (row & 1) * 5) % PRINT_W;
   const col = Math.floor(across / 10);
   const dx = across - col * 10 - 4.5 - (rnd(col, row) - 0.5) * 2;
   const dy = (v - row * 8 - 3.5 - (rnd(row, col + 9) - 0.5) * 1.4) * 1.15;
@@ -40,6 +42,17 @@ function rosette(u: number, v: number): 0 | 1 | 2 {
   if (r > 3.4) return 0;
   const a = Math.atan2(dy, dx) + rnd(col + 3, row + 5) * 6;
   return Math.sin(a * 1.5) > -0.72 ? 2 : 0;
+}
+/** The print, worked out once: a gown asks for thirty thousand places on it. */
+let print: Uint8Array | null = null;
+function rosette(u: number, v: number): number {
+  if (!print) {
+    print = new Uint8Array(PRINT_W * PRINT_H);
+    for (let y = 0; y < PRINT_H; y++) for (let x = 0; x < PRINT_W; x++) print[y * PRINT_W + x] = spotAt(x, y);
+  }
+  const x = ((Math.floor(u) % PRINT_W) + PRINT_W) % PRINT_W;
+  const y = ((Math.floor(v) % PRINT_H) + PRINT_H) % PRINT_H;
+  return print[y * PRINT_W + x];
 }
 /** The cloth at its own place, `fold` from its crest (1) to its hollow (-1). `soft`: on the move, its spots a tenth in luminance from it, no more (ADR 0098). */
 function cloth(u: number, v: number, fold = 0, soft = false): string {
@@ -112,11 +125,11 @@ const ball = (his: His, r: number, turn: number) => {
 const MIST = "#ccd2b8";
 const misty = new Map<string, string>();
 function brickAt(c: string, up: number): string {
-  const k = Math.round(Math.max(0, Math.min(1, (112 - up) / 60)) * 6);
+  const k = Math.round(Math.max(0, Math.min(1, (120 - up) / 80)) * 10);
   if (!k) return c;
   const name = `${c} ${k}`;
   let m = misty.get(name);
-  if (!m) misty.set(name, (m = mix(c, MIST, (k / 6) * 0.72)));
+  if (!m) misty.set(name, (m = mix(c, MIST, (k / 10) * 0.7)));
   return m;
 }
 
@@ -721,12 +734,13 @@ function gown(his: His) {
   /** The gown's own picture: the row of its bust's top, and its middle. */
   const TOP = 64;
   const MID = 84;
-  const dress = (z: Size) =>
-    once(`the gown ${z.s}`, () => {
+  const onIt = (s: number) => (u: number, v: number, fold: number) => cloth(u / Math.max(0.75, s) + 60, v / Math.max(0.75, s) + 40, fold);
+  /** Its sleeves, a picture of their own (the whole gown in one took a frame too long to make). */
+  const sleeves = (z: Size) =>
+    once(`the gown's sleeves ${z.s}`, () => {
       const { s } = z;
-      const H = Math.round(TOP + z.hem + 14);
-      const p = his.pix(MID * 2, H);
-      const print = (u: number, v: number, fold: number) => cloth(u / Math.max(0.75, s) + 60, v / Math.max(0.75, s) + 40, fold);
+      const p = his.pix(MID * 2, Math.round(TOP + 30 * s));
+      const print = onIt(s);
       // The sleeves: from the shoulders out and up onto the chimneys, wider and wider, and a boa round each cuff.
       for (const d of [-1, 1]) {
         const [x0, y0, x1, y1] = [15 * s * d, 7 * s, z.arm * d, -z.up * 0.62];
@@ -743,6 +757,13 @@ function gown(his: His) {
         const [cx, cy] = [MID + x1, TOP + y1 - 2 * s];
         for (let i = -3; i <= 3; i++) feather(p, cx + i * 5.2 * s, cy + Math.abs(i) * -0.6 + (i % 2) * 2, 5.2 * s + 1, i);
       }
+      return p;
+    });
+  const dress = (z: Size) =>
+    once(`the gown ${z.s}`, () => {
+      const { s } = z;
+      const p = his.pix(MID * 2, Math.round(z.hem + 14 + 8));
+      const print = onIt(s);
       // The body: a neck cut in a heart, a waist, and a skirt as wide as a street.
       const half = (y: number) => {
         const v = y / z.hem;
@@ -759,17 +780,17 @@ function gown(his: His) {
           // A slip of pink where the skirt opens on one side.
           const slit = v > 0.42 && q > 0.3 - (v - 0.42) * 0.12 && q < 0.3 + (v - 0.42) * 0.42;
           const u = Math.asin(clamp(q, -1, 1)) * w * 0.86;
-          his.put(p, MID + x, TOP + y, rim ? HEM : slit ? (Math.floor(q * 40) % 4 === 0 ? E.magenta : Math.floor(q * 40) % 4 === 1 ? HEM_SHADE : HEM) : v > 0.25 && v < 0.31 ? (fold < 0 ? HEM_SHADE : HEM) : print(u, y, fold));
+          his.put(p, MID + x, 8 + y, rim ? HEM : slit ? (Math.floor(q * 40) % 4 === 0 ? E.magenta : Math.floor(q * 40) % 4 === 1 ? HEM_SHADE : HEM) : v > 0.25 && v < 0.31 ? (fold < 0 ? HEM_SHADE : HEM) : print(u, y, fold));
         }
       }
       // The sash's bow on the hip, its two ends, and the boa along the hem.
-      const by = TOP + z.hem * 0.28;
+      const by = 8 + z.hem * 0.28;
       for (const d of [-1, 1]) for (let i = 0; i < 12 * s; i++) his.fill(p, MID - 10 * s + d * i, by - 1 - i * 0.45, 1, 3 + i * 0.9, i > 9 * s ? HEM_SHADE : HEM);
       along(his, p, 34 * s, (k) => [MID - 11 * s - k * 0.24, by + k, Math.PI / 2 + 0.2], () => 2.6 * s, (_k, n) => (n > 1 ? HEM_SHADE : HEM));
       along(his, p, 27 * s, (k) => [MID - 9 * s + k * 0.2, by + k, Math.PI / 2 - 0.2], () => 2.6 * s, (_k, n) => (n > 1 ? HEM_SHADE : HEM));
       his.fill(p, MID - 12 * s, by - 2, 5 * s, 6 * s, E.plum);
       const n = Math.round(half(z.hem) / (4.4 * s));
-      for (let i = -n; i <= n; i++) feather(p, MID + (i / n) * half(z.hem), TOP + z.hem - 1 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4 * s, i);
+      for (let i = -n; i <= n; i++) feather(p, MID + (i / n) * half(z.hem), 8 + z.hem - 1 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4 * s, i);
       return p;
     });
   /** A tuft of boa. */
@@ -783,7 +804,7 @@ function gown(his: His) {
   }
   const [START, WOUND] = [8, 112];
   const sizes = (z: Size) => Array.from({ length: 10 }, (_, i) => Math.round(4 + (z.fat - 4) * (i / 9)));
-  const aheadOf = (z: Size) => [() => chimney(z), () => dress(z), ...sizes(z).flatMap((r) => [() => ball(his, r, 0), () => ball(his, r, 4)])];
+  const aheadOf = (z: Size) => [() => chimney(z), () => sleeves(z), () => dress(z), ...sizes(z).flatMap((r) => [() => ball(his, r, 0), () => ball(his, r, 4)])];
   return {
     ends: 220,
     ahead: [...aheadOf(BIG), ...aheadOf(SMALL), () => wash(his, 1), () => wash(his, 2), ...CATS(his, true)],
@@ -808,7 +829,8 @@ function gown(his: His) {
       const cut = Math.floor(H - rows);
       const bx = X + z.arm;
       if (cut > 0 && q < 1) {
-        if (q === 0) stamp(f, X - MID, top - TOP);
+        const both = () => (stamp(sleeves(z), X - MID, top - TOP), stamp(f, X - MID, top - 8));
+        if (q === 0) both();
         else {
           const g = ctx();
           // The row that is running out, one way and then the other.
@@ -818,7 +840,7 @@ function gown(his: His) {
           for (const [cx, cy, cw, ch] of [[-MID, 0, MID * 2, cut - 3], way > 0 ? [Math.round(part * w), cut - 3, MID * 2, 3] : [-MID, cut - 3, MID + Math.round(-part * w), 3]]) {
             if (ch <= 0 || cw <= 0) continue;
             g.save(), g.beginPath(), g.rect(X + cx - view.camX, top - TOP + cy - view.camY, cw, ch), g.clip();
-            stamp(f, X - MID, top - TOP);
+            both();
             g.restore();
           }
           const hx = X + Math.round(part * w * way);
