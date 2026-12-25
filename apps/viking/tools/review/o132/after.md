@@ -100,7 +100,8 @@ route.
 
 - **`e` is a colour and a lamp.** The eye that shines after dark is wherever a drawing has that letter, and the neon an enemy glows in is the commonest in its drawing. Neither was held by a test for new drawings; for poses both are now.
 - **`debug.ts` switches things after a stepped page has taken its steps.** One beaten in those steps keeps its last shape, so `&unseen` is read by `notice.ts` itself. `&undressed` has no such memory and is right as it is.
-- **The kept shapes have a ceiling** (800, then all are let go at once, `render/sprite.ts`): the poses make more of them, about 150 in a level of birds, so in a long visit it is reached sooner. What is in view is made again in a frame or two. Not changed.
+- **The kept shapes have a ceiling** (800, then all are let go at once, `render/sprite.ts`): the poses make more of them, about 150 in a level of birds, so in a long visit it is reached sooner. What is in view is made again in a frame or two. Not changed by
+  this round; **mended in the lead's review**: the ones longest not drawn go first, 200 at a time, and what is in view stays (`alive/thrown.test.ts`).
 
 ## 7. To undo it
 
