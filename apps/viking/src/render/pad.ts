@@ -485,13 +485,19 @@ export interface InHand {
   steps: number;
 }
 
+/**
+ * Whether the camera leaves room for the buttons: while they are up, and under the pause's card, where the picture is the game's held (so
+ * it stands where it stood, and does not slide as he goes on: order 128, #451). Under a level's other cards the view comes down.
+ */
+export const keepsRoom = (h: Pick<InHand, "on" | "level">) => h.on || h.level;
+
 export interface Pad {
   thumbs: Thumbs;
   /** Once a frame on a touch screen: the bar folds its links away while a level is on, the pad says which buttons have something to do now, the note stands clear of him. */
   frame(p: Play, h: InHand): void;
   /** Where each shown control is, in CSS pixels of the window. */
   rects(): Rect[];
-  /** Where the camera goes with room left for the buttons (`roomy` in `game/frame.ts`), from where `follow` put it. */
+  /** Where the camera goes with room left for the buttons (`roomy` in `game/frame.ts`), from where `follow` put it, while they are up (`keepsRoom`). */
   room(at: { x: number; y: number }, cam: { x: number; y: number }, focus: Focus, bounds: Bounds, elapsedMs: number, snap: boolean, him: { x: number; y: number }, facing: number, vy: number, below?: number): { x: number; y: number };
   /** Puts each control where it goes: after a resize. */
   layout(): void;
@@ -662,6 +668,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   layout();
   let said = "";
   let playing = false;
+  let room = false;
   let barAt = -1;
   /**
    * Where the bar ends, for the cards, which keep below it (`--bar`): now, whenever the bar changes, and every frame. The page's
@@ -679,6 +686,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   const pad: Pad = {
     thumbs,
     frame(p, h) {
+      room = keepsRoom(h);
       if (feelEl && p.def.id === "kart" && feelEl.textContent !== feelSaid) feelWide();
       // On its side (order 97, ADR 0079, #212) over a level's every card (its end, Game over, a broken step), the bar as in play: its clock,
       // hearts and skilling kept, the sound in the pause's place (the page's styles). Upright as before: the map's bar.
@@ -724,7 +732,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
       help.style.visibility = "hidden";
     },
     rects: () => Object.values(shownRects()),
-    room: (at, cam, focus, bounds, elapsedMs, snap, him, facing, vy, below) => (el.classList.contains("off") ? at : roomy(at, cam, focus, bounds, view, elapsedMs, snap, { buttons: pad.rects(), unit: view.k / view.dpr, him, facing, vy, below })),
+    room: (at, cam, focus, bounds, elapsedMs, snap, him, facing, vy, below) => (!room ? at : roomy(at, cam, focus, bounds, view, elapsedMs, snap, { buttons: pad.rects(), unit: view.k / view.dpr, him, facing, vy, below })),
     layout,
     show(s) {
       const key = `${+s.on}${+s.dash}${+s.shield}${+controls.dash.hidden}${+controls.shield.hidden}${+controls.shield.classList.contains("aside")}`;

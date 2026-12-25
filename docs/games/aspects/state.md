@@ -38,7 +38,7 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 30 | I2 Menus, screens & flow | 2 | 4 | 4 | medium | 0 |
 | 31 | S6 Progression, reward & replay | 2 | 3 | 3 | medium | 0 |
 | 32 | T3 Save, session & continuity | 2 | 4 | 4 | high | 0 |
-| 33 | W1 Narrative & characters | 1 | 3 | 3 | medium | 0 |
+| 33 | W1 Narrative & characters | 1 | 3 | 3.5 | medium | 0 |
 | 34 | W3 Tone, humour & writing | 1 | 3 | 3 | medium | 0 |
 | 35 | X1 Accessibility & options | 1 | 3 | 3.5 | high | 0 |
 | 36 | X2 Localisation & culturalisation | 1 | 3 | 3.5 | medium | 0 |
@@ -189,6 +189,8 @@ Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, 
 
 ## P6 Camera & framing: 3.5 of 5 (target 4, weight 3, confidence medium)
 
+**Held on 25 December 2026 (the lead, after order 128, PR #453): 3.5.** A real fault is gone (#451): on a phone the view slid into place at the start of a level whose file was still on its way, by up to 70 CSS px upright and 116 on its side. Every place's first frame is right now, held by `src/render/stands.test.ts` (`apps/viking/tools/review/o128/after.md`). What keeps it from 4 is unchanged.
+
 **Moved after order 83 (the lead, 13 December 2026): 3 to 3.5.** Since order 83: each boss's arena is data in its level file and the camera frames it through the fight, easing in and out. The share of the fight with the boss wholly in view rose for all four: the troll 63 to 83 % upright and 76 to 98 % on its side, the plough 44 to 72 % and 61 to 88 %, the serpent 68 and 92 to 100 %, Loki 87 to 98 %. Not more: the plough upright is still out of view in more than a quarter of its fight, on its side it stands under the pad's buttons in a third of it, and G23 and G24 stand.
 
 **Moved after order 78 (the lead, 11 December 2026): 2.5 to 3.** A vertical window on the viking page: a plain jump on flat ground no longer moves the view (39 px before, 0 upright); Langkaia's first minute from about 1,120 to 450 px of vertical travel (order 78, `o78/before.md`, `o78/after.md`).
@@ -283,6 +285,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 25 December 2026 (the lead, after order 128, PR #453): 3.** The first half minute has an event now, seen once. Nothing new to do.
+
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.** A new idea in every level; uneven tempo, and the first boss is level 7.
 
 Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemies at an eighth to a quarter of his speed) and the missing whole-game curve. Keep it low confidence; tempo is now in the bar.
@@ -308,6 +312,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
 ## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Held on 25 December 2026 (the lead, after order 128, PR #453): 3.5.** Why he runs is seen in the first seconds, and it holds nobody up. Whether a newcomer understands it is not known: none has been watched.
 
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** Control in about a second; it teaches how to move and not why.
 
@@ -359,7 +365,9 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 **Gaps.**
 - **G94** (S7.2; impact 1, effort S): No way to share a result; no decision about social play.
 
-## W1 Narrative & characters: 3 of 5 (target 3, weight 1, confidence medium)
+## W1 Narrative & characters: 3.5 of 5 (target 3, weight 1, confidence medium)
+
+**Moved on 25 December 2026 (the lead, after order 128): 3 to 3.5.** The independent look's reason for 3 was that the villain is a poster until the encore. Since order 128 (ADR 0106, PR #453) the first visit to Langkaia begins at a calm quay, and he turns it to neon in five seconds without a word: back turned, one pose, a ring from his finger, a kiss, his wig left hanging (`apps/viking/tools/review/o128/after.md`). The cards' premise is seen, and he is somebody. Not higher: between that and the encore he is still a name on signs, the hero is mute, and nobody outside the work has seen it.
 
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.** The villain is a poster until the encore. Order 128 is about that.
 
@@ -848,6 +856,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 25 December 2026 (the lead, after order 128, PR #453): 3.** One of the two reasons it was not higher is answered: the first minute now shows the premise, a plain Oslo turned to neon. The other stands: no written goal for how the game should feel that could refuse work. The builder proposed half a step; it waits for that, or for a first-time player who says what the game is about.
 
 **Moved on 25 December 2026 (the lead, from the independent look of 24 December): 2.5 to 3.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): the finish is even now, no part lags far behind, and every level has its own light, sky and joke. Not higher: no written goal for how the game should feel that could refuse work, and the first minute shows a pretty quay, not the premise.
 

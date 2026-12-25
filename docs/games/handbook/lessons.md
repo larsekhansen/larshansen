@@ -29,6 +29,13 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A test that plays nothing passes** (order 128): "he is never fooled" ran while the run's state was "running", which it is not before the first step,
+  so it played no step and found no fault. It showed because the numbers were printed. *A test over a run says how far it came and how much it measured.*
+- **The fastest player is the one who has been here before** (order 128): the rule held for a newcomer with room to spare, and failed for someone with
+  the ski pole's dash on a slow line. *Ask what a returning player carries.*
+- **A clock pushed ahead can hang the page** (order 128): a measuring script that gave the page frames a thousand seconds ahead froze it at the next
+  change of level, on origin/main as on the branch (four times of four; without that, none of four). *Before blaming a change, run the same probe on main, and as a visitor.*
+
 - **A test with `new Date(0)` is a test on New Year's night** (order 127): the light's test drew every place at the epoch, which is 01:00 on 1 January in
   Oslo. It was harmless until the map kept the calendar, and then it saw rockets nobody had asked it for. *Give a test a named day.*
 - **A colour laid on something see-through is not on the colour the list says** (order 127): the winter's fjord is the summer's under a cover of dark blue, and

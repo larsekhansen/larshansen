@@ -1440,6 +1440,9 @@ const aloft: { y: number | null } = { y: null };
  * with ground under him (the bottom of the map goes on down), not at the very bottom under a tall sky.
  */
 function camera(elapsedMs: number, snap: boolean) {
+  // Put somewhere at once (a scene's start, a stepped page), the bar and the pad are first as they will be there: the view stands with
+  // room for the buttons from its first frame, not eased up to it (order 128, #451).
+  if (snap && mode === "scene") inHand(scene.play);
   const hb = header.getBoundingClientRect();
   // Where the bar ends, for the cards, which keep below it with a mouse as on a touch screen (`--bar`, order 31).
   if (Math.round(hb.bottom) !== barAt) document.body.style.setProperty("--bar", `${(barAt = Math.round(hb.bottom))}px`);
@@ -1693,12 +1696,13 @@ function render(alpha: number) {
 
   const door = state.mode === "play" && !state.flight && !state.finished ? doorAt(p.body, scene.doors) : null;
   const bench = state.mode === "play" && !state.finished && !scene.map && !p.sitting ? benchAt(p) : null;
-  // A sign he is standing by speaks in a bubble; so does the mound's stop while he has no feather.
+  // A sign he is standing by speaks in a bubble (not over Loki: at Langkaia's first visit it waits until he has gone, order 128); so does
+  // the mound's stop while he has no feather.
   const cx = shown.x + PLAYER.w / 2;
   let bubble: { x: number; y: number; lines: string[]; align?: "left" } | null = null;
   let spoke: { x: number; y: number; lines: string[] } | null = null;
   if (state.mode === "play" && !door) {
-    const sign = scene.signs.find((s) => Math.abs(cx - s.x) < 28 && Math.abs(shown.y + PLAYER.h - s.bottom) < 8);
+    const sign = !feel?.holds() && scene.signs.find((s) => Math.abs(cx - s.x) < 28 && Math.abs(shown.y + PLAYER.h - s.bottom) < 8);
     if (sign) {
       const def = scene.def.signs[sign.i];
       bubble = spoke = { x: sign.x, y: sign.bottom - 30, lines: (fingers() && def?.touch ? def.touch[lang] : def?.lines[lang]) ?? [] };
@@ -1797,8 +1801,9 @@ function plated(b: typeof state.banner, keep?: Rect[]) {
   drawn.banner = null;
   // Not behind the pause's card or the broken one (order 78): its age is in steps, so it comes back as it was.
   if (!b || halting.halt) return null;
-  // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42).
-  if (story?.isConnected) {
+  // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42). And
+  // at Langkaia's until Loki has (order 128).
+  if (story?.isConnected || feel?.holds()) {
     b.since = state.steps;
     return null;
   }

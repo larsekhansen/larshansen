@@ -353,7 +353,9 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
             if (padFocus !== null) return import("./alive/padpause").then((m) => m.padFocus(rows[Number(padFocus) || 0]));
           })
       : undefined;
-  void Promise.all([natural, lit, late, setting])
+  // `?debug&glamour` (order 128) on a stepped page: Langkaia's show as it stands after its steps, once its file is here.
+  const shown = params.has("glamour") && params.has("steps") ? import("./render/feel").then((m) => m.quayReady()).then(() => (staged.push("glamour"), frame())) : undefined;
+  void Promise.all([natural, lit, late, setting, shown])
     .then(() => begin(params, frame, help))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));

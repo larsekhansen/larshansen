@@ -42,6 +42,8 @@ import { shadows } from "../alive/shadows";
 import { BREAK, drawBreak, struckOf, type Broken } from "../alive/death";
 import { NEON_A, glam, glows, leanFor } from "../alive/glamour";
 import { NATURAL, drawnLook, naturalName } from "../alive/natural";
+import { createQuay } from "../alive/quay";
+import { ring as glamour } from "../alive/ring";
 import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
 import { ENCORE, STORY } from "../game/story";
@@ -793,6 +795,8 @@ interface Shape {
 }
 
 export type Feel = ReturnType<typeof createFeel>;
+/** The show's file here (order 128), for `?debug&glamour` on a stepped page. */
+export let quayReady: () => Promise<void> = () => Promise.resolve();
 
 /** A bubble's lines as `fit` broke them, by the font and the room they were broken for (order 60). */
 const fitted = { key: "", lines: new Map<string, string[]>() };
@@ -881,6 +885,9 @@ export function createFeel(host: Host) {
   interfaceSounds(host.sfx);
   // Where he was (order 111, ADR 0093): the run kept as he plays, and brought back on the next load.
   const backs = createBack();
+  // Loki seen from afar at Langkaia, once (order 128, ADR 0106): the calm quay and the show's clock; the show's drawing is a file of its own.
+  const quay = createQuay(voice, () => import("../show/quay").then((m) => m.show));
+  quayReady = quay.ready;
   /** Felt in the hand (order 112, ADR 0094): a short pulse on a pad or a phone for the step's largest blow, after the last device used. */
   const pulses = createPulse();
   // The settings card's ways in (order 112): its buttons on the pause card and the map, the motion chosen put on.
@@ -933,6 +940,8 @@ export function createFeel(host: Host) {
   const flying: Shot[] = [];
   /** The level's id (the names its looks go by), and the rune's ring of daylight (order 27): the step it set off, where from, and what it has lifted. */
   let level = "";
+  /** The play of the level that has just begun, for `arrival`. */
+  let begun: Play | null = null;
   const lift = { at: -1, x: 0, y: 0, done: new Set<Enemy>() };
   /**
    * What the invaders throw is theirs (order 28, ADR 0051): a short trail behind it in its level's first neon (`lean`, as
@@ -1169,6 +1178,7 @@ export function createFeel(host: Host) {
       zone.w = 0;
       leanFor(p.def.id);
       level = p.def.id;
+      begun = p;
       // What answers him in the level (order 54): every branch, flock, tuft and print at rest.
       resetAnswers(p.def.id);
       lift.at = -1;
@@ -1519,6 +1529,7 @@ export function createFeel(host: Host) {
 
     /** Every step, held or not: what is in the air moves on, what waits to be heard is heard; and what the clock alone brings on. */
     step(p: Play, steps: number) {
+      quay.step(p);
       now = steps;
       const story = wayIn();
       story?.step();
@@ -1706,6 +1717,9 @@ export function createFeel(host: Host) {
       moments.draw(bar, () => padBoxes(pad, stageTop));
     },
 
+    /** Loki is on, across the water (order 128): the place's name and a sign's words wait. */
+    holds: quay.holds,
+
     /**
      * How far the view stands above where it rests for him on the street here (order 81, ADR 0063), art pixels: the camera's place
      * (`at`, as `camera()` in main.ts has it) against where the same camera puts him standing on the street (`alive/rise.ts`), eased in
@@ -1793,6 +1807,7 @@ export function createFeel(host: Host) {
     invasion(def: LevelDef, v: View) {
       const level = def.id;
       invasion(level, v.t);
+      quay.back(v.t);
       const air = airIn(def);
       if (air) drawAirBack(air, v.t);
       // Langkaia's answers (order 55): the first script's level, so they live here, in feel's file.
@@ -1802,7 +1817,10 @@ export function createFeel(host: Host) {
       noteWindows();
     },
     /** The light that falls (order 124, `alive/falling.ts`): 0 once the layers behind the street are drawn, 1 on its backdrop, 2 on the ground. */
-    fall: fallen,
+    fall(...a: Parameters<typeof fallen>) {
+      fallen(...a);
+      if (!a[0]) quay.far(a[1]);
+    },
     /**
      * The card at a level's end filled under its title (`render/finish.ts`, order 42: out of the first script); a line's glamour lifted
      * with it plays its sting (order 27). What a screen reader is told. Its best is read where it is kept, by the body he played and
@@ -1825,6 +1843,7 @@ export function createFeel(host: Host) {
     arrival(id: string, lang: "nb" | "en", first: boolean): string | null {
       // A new visit (order 83): its bosses not met yet.
       moments.visit(lang);
+      if (begun) quay.visit(begun);
       const s = STORY[lang];
       if (id === "kart") return storyTold() ? null : s.mapSub;
       if (id === "langkaia") return first ? s.arrival.langkaia : null;
@@ -1959,7 +1978,8 @@ export function createFeel(host: Host) {
      * the calm outline wherever the rules have it (drawing only: the level is won). True when drawn so.
      */
     lifted(e: Enemy, look: () => void): boolean {
-      if (LIFT_ALL.on) return natural(e, look, level), true;
+      // Before Loki's ring has reached it (order 128): any bird on the quay.
+      if (LIFT_ALL.on || glamour.calm(e.x, e.y)) return natural(e, look, level), true;
       if (lift.at < 0) return false;
       if (!lift.done.has(e)) {
         if (Math.hypot(e.x - lift.x, e.y - e.h / 2 - lift.y) > liftRadius(now - lift.at)) return false;
@@ -1971,6 +1991,7 @@ export function createFeel(host: Host) {
 
     /** What is in the air and on the ground of a scene: particles, rings, things rising, marks of things done. Over the street, after the night's tint. */
     world(p: Play, t: number) {
+      quay.over(p);
       for (let i = 0; i < PARTICLES; i++) if (plife[i] > 0) R(px[i], py[i], psize[i], psize[i], pcol[i]);
       // The rune's ring of daylight (order 27): plain light running out from the stone, the width of the screen and more.
       if (lift.at >= 0 && now - lift.at < LIFT_STEPS) daylight(lift.x, lift.y, now - lift.at);
@@ -2260,6 +2281,7 @@ export function createFeel(host: Host) {
 
     /** The header, every frame: a heart breaking, the rest pulsing once, the last one's slow pulse, the counts ticking. */
     hud(p: Play, map: boolean) {
+      quay.drawn();
       // The way in over the map (order 108), drawn on its own canvas once a frame.
       wayIn()?.draw();
       const hearts = host.hearts;

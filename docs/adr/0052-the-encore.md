@@ -122,3 +122,5 @@ What is now decided, and how it is undone:
 - **Order 60, the crowd on a jetty**: upright, with the water mirror under them, the crowd read as standing in the water. They stand on a
   low jetty along the near side, the gangway's own planks on piles into the water (`jetty` in `levels/encore.ts`): drawn only, under the
   deck's line, no box, nothing he meets; kept and copied. Undo: take the `jetty` line out of `crowd()`.
+- **Order 128, seen before he is met** ([0106](0106-loki-is-seen-early.md)): he is seen once from afar at Langkaia, on the first visit. The encore is still the only place he
+  is met. The likeness rules above stand word for word.

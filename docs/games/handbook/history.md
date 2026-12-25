@@ -10,6 +10,21 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 128: the glamour starts at the quay
+
+Order 128 (`orders/128-the-glamour-starts-at-the-quay.md`; branch `glamour`; built and reviewed on 25 December, PR #453; ADR 0106, amending 0052). The first point of the
+independent look: the villain was a poster until the encore. Now the first visit to Langkaia begins at an ordinary quay, with a dark board and three grey pigeons. Loki comes up
+behind the MUNCH tower, back turned, while his tubes light one by one. He spins, poses to one chord, and a ring runs out from his finger and turns what it passes to neon. He sees
+the viking, blows him a kiss and goes in a puff of glitter, and a hand comes up for the wig he left. Five seconds, no words, once in a browser, and the player can run throughout.
+
+Before that, in a commit of its own, a fault the lead had found while looking at order 127 (#451): on a phone the camera was put before the buttons were, so every still picture was
+taken up to 116 CSS px too low, and the view slid into place at the start of a level whose file was still on its way. Every place's first frame is right now, both ways up.
+
+The builder's own test caught the one thing that could have been unfair: a returning player with the pole's dash, on a slow line, came within 171 px of a bird that did not yet look
+dangerous. The ring now sets off sooner. In review the lead held back the sign at the roof's foot until Loki has gone: on a phone on its side its words lay over him.
+
+What it left: for Lars, three questions (#455); for nobody, #454 (the two far glimpses not begun, and four small things).
+
 ## Order 127: the map knows the day
 
 Order 127 (`orders/127-the-map-knows-the-day.md`; branch `calendar`; built on 24 December and reviewed on the 25th, PR #449; ADR 0105, amending 0072). The line map
