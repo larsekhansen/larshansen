@@ -17,7 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 129, he has dressed the city up (`orders/129-he-has-dressed-the-city-up.md`, branch `dressed`, ADR 0107 to come): Loki's own things on Oslo's landmarks (a wig, shades, a boa), and at each
+flag a ring of daylight takes them off the stretch behind him. Langkaia, Akershus and Rådhuset first, the pieces already standing in all sixteen levels by the same rule, then
+Slottet with Loki on the balcony if there is room.
 
 ## Next
 
