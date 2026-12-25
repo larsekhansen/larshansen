@@ -131,7 +131,8 @@ function skiPair(his: His) {
       }
       if (own) his.fill(p, 0, 41, 7, 3, E.line), his.fill(p, 1, 42, 5, 1, E.lime);
       else his.fill(p, 0, 20, 7, 2, "#5c6472");
-      return his.turn(p, deg, 3, LONG - 1, 190, 190, 95, 95);
+      // (The hut's own are half as long, in a picture a quarter the size.)
+      return own ? his.turn(p, deg, 3, LONG - 1, 190, 190, 95, 95) : his.turn(p, deg, 3, LONG - 1, 90, 90, 45, 45);
     }, own ? E.line : "#6d6250");
   const LIE = [0, 15, 30, 45, 60, 75, 90];
   const near = (d: number) => LIE.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a));
@@ -141,7 +142,7 @@ function skiPair(his: His) {
     draw(x: number, y: number, age: number, t: number) {
       const X = Math.round(x);
       // The hut's own two, birch, lean where they always did.
-      stamp(ski(15, false), X - 44 - 95, y - 95 + 1), stamp(ski(0, false), X - 35 - 95, y - 95 + 1);
+      stamp(ski(15, false), X - 44 - 45, y - 45 + 1), stamp(ski(0, false), X - 35 - 45, y - 45 + 1);
       if (age >= 110 || age >= PLAIN) return;
       const put = (dx: number, dy: number, a: number, b: number) => {
         stamp(ski(near(a), true), Math.round(X + dx) - 95, Math.round(y + dy) - 95);

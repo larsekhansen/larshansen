@@ -560,12 +560,14 @@ function rider(his: His, bronze: readonly string[], granite: readonly string[]) 
   const TOP = 66;
   /** Thick lines through these places, as if cast: lit from the upper left. */
   const cast = (p: Pix, dots: readonly Dot3[], shade = 0) => {
-    for (let y = 0; y < TOP; y++)
-      for (let x = 0; x < W; x++)
-        for (let i = 0; i + 1 < dots.length; i++) {
-          const [ax, ay, ar] = dots[i];
-          const [bx, by, br] = dots[i + 1];
-          const l2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    for (let i = 0; i + 1 < dots.length; i++) {
+      const [ax, ay, ar] = dots[i];
+      const [bx, by, br] = dots[i + 1];
+      const l2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+      // (Only where this length of it can reach: the whole picture for each took 40 ms.)
+      const wide = Math.max(ar, br);
+      for (let y = Math.max(0, Math.floor(Math.min(ay, by) - wide)); y < Math.min(TOP, Math.max(ay, by) + wide + 1); y++)
+        for (let x = Math.max(0, Math.floor(Math.min(ax, bx) - wide)); x < Math.min(W, Math.max(ax, bx) + wide + 1); x++) {
           const q = his.clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2);
           const dx = x - ax - (bx - ax) * q;
           const dy = y - ay - (by - ay) * q;
@@ -575,6 +577,7 @@ function rider(his: His, bronze: readonly string[], granite: readonly string[]) 
           const l = (-0.55 * dx - 0.83 * dy) / Math.max(1, r);
           his.put(p, x, y, bronze[his.clamp((l > 0.52 ? 3 : l > -0.05 ? 2 : l > -0.6 ? 1 : 0) - shade, 0, 3)]);
         }
+    }
   };
   const still = (n: number) =>
     once(`the rider before the palace ${n}`, () => {

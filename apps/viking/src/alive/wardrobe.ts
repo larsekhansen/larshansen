@@ -398,9 +398,10 @@ function tights(lie: number, a: Leg, b: Leg): Pix {
     return { near: !!i, s: [[x0, y0, x1, y1, 0], [x1, y1, x1 - Math.sin(k) * 11, y1 + Math.cos(k) * 11, 11]] as const };
   });
   for (const { near, s } of legs)
-    for (let y = 0; y < 64; y++)
-      for (let x = 0; x < 64; x++)
-        for (const [x0, y0, x1, y1, from] of s) {
+    for (const [x0, y0, x1, y1, from] of s)
+      // (Only where this half of the leg can reach: 7 is its width and what the boot's end adds.)
+      for (let y = Math.max(0, Math.floor(Math.min(y0, y1) - 7)); y < Math.min(64, Math.max(y0, y1) + 7); y++)
+        for (let x = Math.max(0, Math.floor(Math.min(x0, x1) - 7)); x < Math.min(64, Math.max(x0, x1) + 7); x++) {
           const q = clamp(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / 121, 0, from ? 1.18 : 1);
           const d = Math.hypot(x - x0 - (x1 - x0) * q, y - y0 - (y1 - y0) * q);
           const u = Math.round(from + q * 11);
