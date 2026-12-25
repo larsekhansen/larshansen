@@ -3501,6 +3501,18 @@ Before: `tools/review/o128/before.md`; after, with every number: `after.md`; sco
 - **Not done**: the two far glimpses (Slottet's balcony, a crane at Bjørvika).
 - **Issues**: #454 (what is left), #455 for Lars (three questions). #451 is done.
 
+## Order 129: he has dressed the city up
+
+Order 129 (`orders/129-he-has-dressed-the-city-up.md`; [ADR 0107](../adr/0107-he-has-dressed-the-city-up.md), amends 0050 and 0051; Q1, W2, S4, P5).
+Before: `tools/review/o129/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: DESIGN.md, "He has dressed the city up", says where it lives and how to dress a landmark in another level.
+- **Where**: every flag of Langkaia, Akershus and Rådhuset; the pieces that already stood in all sixteen levels follow the same rule. **Not done**: Slottet's balcony (#454).
+- **`&undressed`** gives the scenery as it was before. Use it to compare with pictures from before this order.
+- **The heart sign at Langkaia** stands three columns further on when the city is dressed (`dressed` in `PLACES`): the bollard has its old place.
+- **A fault that was live, mended here** (`alive/death.ts`, a commit of its own): where the far layers are kept from frame to frame (rung 2 and under, a slow phone), the street went
+  see-through, its ledges too, for about half a second after a stomp.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

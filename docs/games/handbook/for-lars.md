@@ -763,6 +763,21 @@ https://larshansen.dev/viking/?debug&glamour&level=langkaia
    first visit? (Asked before in "The way in". Now
    he is seen before anyone has said who he is.)
 
+## He has dressed the city up (129)
+
+Loki has put his own things on Oslo: his wig on a
+tower, his shades across two others, his tights up a
+flagstaff. Each flag you raise takes them off the
+stretch behind you. Every flag in the first three
+levels has one. Walk right to the flag:
+https://larshansen.dev/viking/?debug&told&level=langkaia&x=1290
+https://larshansen.dev/viking/?debug&told&level=akershus&x=3700
+https://larshansen.dev/viking/?debug&told&level=radhuset&x=2050
+1. Is it funny, and is it still Oslo under it?
+2. Does a flag now feel like winning a street back,
+   or do you run past before you have seen it?
+3. Which place should he dress up next?
+
 ## The page
 
 One page, for the game in your hand. Open

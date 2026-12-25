@@ -29,6 +29,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **Never put a canvas's alpha back by dividing** (order 129): `globalAlpha *= f` and then `/= f` can come out a hair over 1, and a canvas ignores a value over 1, so it stayed at
+  the last faint one. On a slow phone the whole street was then drawn half clear after a stomp, since order 76, and no picture had caught it. *Keep the old value and put that back.*
+- **A piece that looks like a ghost may be telling on something else** (order 129): the shades at Akershus were see-through in one picture of seven. Resetting the canvas at the piece hid it there and
+  showed it in the street. *Run the same steps on origin/main before mending round it.*
+- **A far layer has its own camera** (order 129): on an upright phone the far layers are drawn as if from another height, so a level that lifts them itself must be asked with that
+  camera, not the street's (`drawWorn` in `alive/dressed.ts`). *Look at a piece on a level that climbs, not only on the flat first one.*
 - **A test that plays nothing passes** (order 128): "he is never fooled" ran while the run's state was "running", which it is not before the first step,
   so it played no step and found no fault. It showed because the numbers were printed. *A test over a run says how far it came and how much it measured.*
 - **The fastest player is the one who has been here before** (order 128): the rule held for a newcomer with room to spare, and failed for someone with

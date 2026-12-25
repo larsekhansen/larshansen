@@ -948,6 +948,30 @@ neon. Five seconds, drawing and sound only, once in a browser (`viking.quay`).
   itself comes within 235 px of him.
 - **To look at it**: `?debug&glamour&level=langkaia`; with `&steps=170` it stands still, with `&reduced` as reduced motion has it.
 
+## He has dressed the city up
+
+Order 129 (ADR 0107). Loki's own things stand on Oslo's, and each flag takes them off the stretch behind it. Drawing and sound only.
+
+- **The clock** is `alive/dressed.ts`: `since(flag, x, y)` says how long ago a thing at (x, y) was freed, from the step the flag went up. Less than nought, it is his; `PLAIN`,
+  it has long been itself. Nothing is kept, so a lost life and a kept run need nothing of their own.
+- **The kit** is `alive/wardrobe.ts`: the boa on a lamp, the boots on two mooring posts, a bollard in his hair, his tights on a flagstaff, the lighthouse, and what they are made
+  of (`hairOn`, `shades`, `lips`, `looseWig`, `leopard`, `gull`, `splash`, `star`). It is fetched with `feel`.
+- **What stood there already** (order 27) has its ordinary self in `alive/plain.ts`: a poster of the place, the town's clock or a path's sign, what stands where a flamingo stood.
+
+**To dress up a landmark in another level:**
+
+1. Take pictures of its flags first, on an upright phone: `?debug&told&auto&level=<id>&steps=<n>` at 360 x 800, three device pixels to one. What is empty there is where a piece can be.
+2. Give the level's `art` a `dressed: (his) => [...]`, one entry a flag: its `name`, the `flag` (the first is 0), the layer (`at`), `x` and `y`, how far it reaches (`half`), how
+   long it takes (`ends`), its pictures to make ahead, and `draw(x, y, age, t)`. `his` is the kit. A level's own large piece is drawn in the level's own file.
+3. Put it on the near layer (`at: 0.4`) if you can. As he touches the flag it is seen at `w / 2 + 0.4 (x - flag.x - 56)`, and it stays in view longer than a thing on the lane does.
+   Where the level's far layers climb with the view, `y` is a function: `() => WATER - 3 - up()`. A piece that brings what it stands on says `own: true`.
+4. `draw` has three states: `age < 0`, his; from 0 to `ends`, coming off; after that, plain. At `ends` it must draw exactly what it draws at `PLAIN`.
+5. One joke, and something calm after it. Never two neighbouring flags the same.
+6. `alive/dressed.test.ts` holds the three levels of `THREE`: add yours to it. It asks whether each piece is in view at the touch and before, stays plain, fades with reduced motion, and
+   wears no colour that means something else.
+
+`?debug&undressed` shows the level without any of it.
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours

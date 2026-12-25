@@ -128,3 +128,6 @@ drawing asks for one (`glowing` in `render/sprite.ts`, a look's `glow` in `alive
 and crows' plum, the salmon's, the squirrel's and the sledgers' orange, the braziers' fire's magenta, the nesting gull's crest neon, the
 plough's pink, Loki's jaws' hot pink); a state's change may still change it. Held by `alive/natural.test.ts`, `render/palette.test.ts` and
 `levels/encore.test.ts` (`apps/viking/tools/review/o50/after.md`).
+
+**Order 129, on the city too** ([0107](0107-he-has-dressed-the-city-up.md)): Loki has put his own things on the landmarks, and each flag takes them off the stretch behind it.
+What can hurt him is as this record has it: neon until a stomp or the rune's ring, also behind a raised flag.
