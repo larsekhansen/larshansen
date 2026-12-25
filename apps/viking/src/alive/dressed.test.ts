@@ -170,6 +170,26 @@ describe("he has dressed the city up (order 129)", () => {
     expect(bad).toEqual([]);
   });
 
+  test("each reaches no further than it says while it stands: what is outside its strip is not drawn", () => {
+    const bad: string[] = [];
+    for (const id of THREE)
+      for (const w of wornIn(defs.get(id)!)) {
+        const reach = (age: number, t: number) => {
+          let far = 0;
+          for (const c of drawn(w, age, t)) {
+            const m = /^\S+ \S+ (-?[\d.]+),(-?[\d.]+),(-?[\d.]+),/.exec(c);
+            if (m) far = Math.max(far, 1000 - Number(m[1]), Number(m[1]) + Number(m[3]) - 1000);
+          }
+          return far;
+        };
+        let rest = 0;
+        for (let t = 0; t < 600; t += 7) rest = Math.max(rest, reach(-1, t), reach(PLAIN, t));
+        console.log(`  ${id}: the ${w.name} reaches ${Math.ceil(rest)} of ${w.rest ?? w.half}`);
+        if (rest > (w.rest ?? w.half)) bad.push(`${id}: the ${w.name} standing, ${rest}`);
+      }
+    expect(bad).toEqual([]);
+  });
+
   test("with reduced motion there is no ring, nothing moves while it is his or plain, and it fades from the one to the other in half a second", () => {
     for (const id of THREE) {
       const def = defs.get(id)!;

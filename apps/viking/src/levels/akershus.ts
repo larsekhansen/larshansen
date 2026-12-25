@@ -949,12 +949,12 @@ function dressed(his: His) {
   // The near layer's own ground, as it climbs with the view.
   const shore = () => WATER - 3 - up();
   return [
-    { name: "tights", flag: 0, at: 0.4, own: true, x: 856, y: shore, half: 150, ends: his.TIGHTS_ENDS, ahead: his.TIGHTS_PICTURES(1), draw: (x: number, y: number, age: number, t: number) => his.flagstaff(x, y, 116, 1, age, t) },
-    { name: "lighthouse", flag: 1, at: 0.4, own: true, x: 2059, y: shore, half: 90, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse },
-    { name: "boots", flag: 2, at: 0.4, own: true, x: 2771, y: shore, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
+    { name: "tights", flag: 0, at: 0.4, own: true, x: 856, y: shore, half: 150, rest: 52, ends: his.TIGHTS_ENDS, ahead: his.TIGHTS_PICTURES(1), draw: (x: number, y: number, age: number, t: number) => his.flagstaff(x, y, 116, 1, age, t) },
+    { name: "lighthouse", flag: 1, at: 0.4, own: true, x: 2059, y: shore, half: 90, rest: 32, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse },
+    { name: "boots", flag: 2, at: 0.4, own: true, x: 2771, y: shore, half: 60, rest: 36, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
     // High on a tall lamp down on the quay, over the wall's top and the guard who walks there.
-    { name: "boa", flag: 3, at: 0.4, own: true, x: 3280, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 104, age, t, 62) },
-    { name: "towers", flag: 4, at: 0.4, x: 3900, y: shore, half: 80, ends: 170, ahead: across.ahead, draw: across.draw }
+    { name: "boa", flag: 3, at: 0.4, own: true, x: 3280, y: shore, half: 240, rest: 36, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 104, age, t, 62) },
+    { name: "towers", flag: 4, at: 0.4, x: 3900, y: shore, half: 80, rest: 74, ends: 170, ahead: across.ahead, draw: across.draw }
   ] as const;
 }
 

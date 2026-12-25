@@ -108,8 +108,9 @@ export interface Worn {
   dx?: number;
   /** It brings what it stands on (a flagstaff, a ship): with reduced motion, where no layer lags, it stands where he sees it at the flag. */
   own?: boolean;
-  /** How far it reaches to each side, coming off too. */
+  /** How far off the view it is still drawn, for what flies from it; and how far it reaches while it only stands there, his or itself (as far, if not said). */
   half: number;
+  rest?: number;
   /** The steps until it is itself again and still. */
   ends: number;
   /** Its pictures, made one a frame before they are wanted. */
@@ -147,6 +148,13 @@ const ageOf = (w: Worn) => {
   return since(w.flag, p.x, p.y);
 };
 
+/** Coming off now: with reduced motion, fading. */
+const coming = (w: Worn, age: number) => age >= 0 && age < (view.reduced ? FADE : w.ends);
+/** How far it reaches now. */
+const reachOf = (w: Worn, age: number) => (coming(w, age) ? w.half : (w.rest ?? w.half));
+/** Where it stands on its layer, as the street's things are placed (`view.camX` still to come off). */
+const placeOf = (w: Worn) => (w.at !== 1 && view.reduced && w.own ? Math.round(ringPlace(w).x) : (w.dx ?? 0) + (w.at === 1 ? w.x : layerX(w.x, w.at) + view.camX));
+
 /** The pieces on one layer, those in view, onto the canvas that is the target. */
 export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
   if (!DRESSED.on) return;
@@ -158,8 +166,10 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
   view.camY += s;
   for (const w of wornIn(def)) {
     if (w.at !== at) continue;
-    const x = at !== 1 && view.reduced && w.own ? Math.round(ringPlace(w).x) : (w.dx ?? 0) + (at === 1 ? w.x : layerX(w.x, at) + view.camX);
-    if (x + w.half < view.camX || x - w.half > view.camX + view.w) continue;
+    const x = placeOf(w);
+    const age = ageOf(w);
+    const reach = reachOf(w, age);
+    if (x + reach < view.camX || x - reach > view.camX + view.w) continue;
     let y = w.y;
     if (typeof y !== "number") {
       view.camY += down;
@@ -167,7 +177,7 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
       view.camY -= down;
     }
     const foot = y;
-    worn(ageOf(w), (age) => w.draw(x, foot, age, t));
+    worn(age, (n) => w.draw(x, foot, n, t));
   }
   view.camY = camY;
 }
@@ -179,23 +189,32 @@ export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet
   const list = DRESSED.on ? wornIn(def).filter((w) => w.at === 0.4) : [];
   if (!list.length) return;
   // While one is coming off, no far layer is kept from the frame before (`quality.show`, order 128): it would be drawn over itself.
-  const busy = list.some((w) => {
-    const a = ageOf(w);
-    return a >= 0 && a < w.ends;
-  });
+  const busy = list.some((w) => coming(w, ageOf(w)));
   if (busy) quality.show = holding = true;
   else if (holding) {
     holding = false;
     delete quality.show;
   }
   if (keep?.has(0.4)) return;
-  const inView = list.some((w) => {
-    const x = view.reduced && w.own ? ringPlace(w).x - view.camX : layerX(w.x, 0.4) + (w.dx ?? 0);
-    return x + w.half >= 0 && x - w.half <= view.w;
-  });
-  if (!inView) return;
+  // Only the strip they stand in: a whole view cleared, hazed and copied for a boat eighty pixels long was most of what they cost.
+  let from = view.w;
+  let to = 0;
+  for (const w of list) {
+    const x = placeOf(w) - view.camX;
+    const reach = reachOf(w, ageOf(w));
+    if (x + reach < 0 || x - reach > view.w) continue;
+    // What comes off flies where it likes.
+    from = busy ? 0 : Math.min(from, Math.max(0, Math.floor(x - reach)));
+    to = busy ? view.w : Math.max(to, Math.min(view.w, Math.ceil(x + reach)));
+  }
+  if (to <= from) return;
   const was = ctx();
-  stage.pass(stage.depth(0.4), () => drawWorn(def, 0.4, v.t), v.sky.phase, hazeOf(def)[2] * HAZED, farAirOf(def, v.sky.phase));
+  const strip = (g: CanvasRenderingContext2D) => (g.save(), g.beginPath(), g.rect(from, 0, to - from, view.h), g.clip(), g);
+  const near = strip(stage.depth(0.4));
+  let sheet: CanvasRenderingContext2D | null = null;
+  stage.pass(near, () => ((sheet = strip(ctx())), drawWorn(def, 0.4, v.t)), v.sky.phase, hazeOf(def)[2] * HAZED, farAirOf(def, v.sky.phase));
+  (sheet as CanvasRenderingContext2D | null)?.restore();
+  near.restore();
   target(was);
 }
 /** His things stand out a little from what they are on: this much of their layer's haze. */
@@ -204,11 +223,11 @@ const HAZED = 0.5;
 /** After a picture: the next of the level's pieces' pictures is made, and copied once where nobody sees it. */
 let made = 0;
 let madeFor: LevelDef | null = null;
+let pictures: readonly (() => Frame)[] = [];
 export function ahead(def: LevelDef) {
   if (!DRESSED.on) return;
-  if (madeFor !== def) (madeFor = def), (made = 0);
-  const all = wornIn(def).flatMap((w) => w.ahead ?? []);
-  const f = all[made++]?.();
+  if (madeFor !== def) (madeFor = def), (made = 0), (pictures = wornIn(def).flatMap((w) => w.ahead ?? []));
+  const f = pictures[made++]?.();
   if (f) stamp(f, view.camX - 900, view.camY);
 }
 
