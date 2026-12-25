@@ -3493,7 +3493,7 @@ Order 128 (`orders/128-the-glamour-starts-at-the-quay.md`; [ADR 0106](../adr/010
 Before: `tools/review/o128/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
 
 - **The view stands where it will stand** (#451): `camera()` in `main.ts` puts the bar and the pad in their places before it puts the view in its own.
-  Most places started off on a phone: 37 to 63 CSS px upright in eleven of them (Langkaia 45), up to 96 on its side. Held by `render/stands.test.ts`.
+  On a phone every start was off: upright 68 to 70 CSS px (Langkaia 45), on its side 15 to 116 (Langkaia none). Held by `render/stands.test.ts`.
   Pictures of a phone from before this differ by that much.
 - **Loki at Langkaia, once**: DESIGN.md, "Loki, seen from afar", says where it lives. `?debug&glamour&level=langkaia` shows it at any time; no other debug
   address does, so every tool and test sees the level as it was.
