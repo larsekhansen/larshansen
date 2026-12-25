@@ -10,6 +10,17 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 132: they have seen him
+
+Order 132 (`orders/132-they-have-seen-him.md`; branch `noticed`; built and reviewed on 25 December, PR #464; ADR 0111). The independent look had said that enemies never notice him. Whether they may *do*
+anything about it is Lars's (#448), so this round took the other half: what they show. The pigeon's neck goes long as he comes, its head lies over its back as he jumps past, it is a ball of feathers when its
+neighbour is stomped, and it shuts its eyes, breast out, when it has hit him. 23 looks, 128 of 182 enemies, each in its own way; none of it while an enemy winds up or leaps, for that is what he reads to live.
+
+Two things were learned on the way. A head of five pixels does not turn: it had to be a third larger, with its shades off, before it could be read on a phone. And a letter in a drawing can mean more than its
+colour: the first new eyes were white by day and gone after dark, and no test had said so. One does now.
+
+What it left: for Lars, #466; for nobody, #465 (those who throw on line 2, the sledger, the swan and the bat).
+
 ## Order 131: he waves from the balcony
 
 Order 131 (`orders/131-he-waves-from-the-balcony.md`; branch `balcony`; built and reviewed on 25 December, PR #462; ADR 0110, amending 0106). The next two levels of Loki's own things, and Loki. On 17 May

@@ -3557,6 +3557,7 @@ Before: `tools/review/o132/before.md`; after, with every number: `after.md`; sco
 - **`&unseen`** (under `?debug`) draws every enemy as before. Use it to compare with pictures from before this order.
 - **To see one moment**: `posed.as` in `notice.ts` makes every enemy show the same one, for sheets and tests.
 - **Not wholly met, and who is not drawn yet**: `after.md`.
+- **Issues**: #465 (what is left), #466 for Lars, #448 for what they may do.
 
 ## Known weak spots, as of order 16
 
