@@ -796,12 +796,12 @@ https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=3316&y=240
 ## They have seen you (132)
 
 The pigeons look at you now, and so do most of the others.
-Jump over one and watch its head. Stomp one that has a
-friend beside it. Let one hit you.
-https://larshansen.dev/viking/?debug&told&level=langkaia&x=640
-https://larshansen.dev/viking/?debug&told&level=akershus&x=1130
-The same place as it was before:
-https://larshansen.dev/viking/?debug&told&unseen&level=langkaia&x=640
+Jump over this one and watch its head, then let it hit you:
+https://larshansen.dev/viking/?debug&told&level=langkaia&sky=day&x=640
+Land on the scooter, and see what the pigeon beside it does:
+https://larshansen.dev/viking/?debug&told&level=radhuset&sky=day&x=1600
+The first place as it was before:
+https://larshansen.dev/viking/?debug&told&unseen&level=langkaia&sky=day&x=640
 1. Do you see it while you play, on your phone, or only
    when you stand still and look?
 2. Does any of them look as if it is about to do

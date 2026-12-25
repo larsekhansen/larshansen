@@ -1354,6 +1354,8 @@ Order 132 ([ADR 0111](../../../docs/adr/0111-what-an-enemy-shows-and-what-it-doe
 6. **Keep one pixel of `e`** in every open eye: that letter is what shines after dark. Name the look's neon as `glow` if a pose has another one commonest, or its glow changes colour as it turns its head.
 7. **Stay in the box**: no wider than its own frames, no higher than they or its box, feet where they were. In a box a level keeps smaller, two rows can fall together: look at it squashed.
 
+One he has beaten turns natural in the pose it had: the last of it is often its head back, looking up at him.
+
 `alive/notice.test.ts` holds 4, 6 and 7, and that nothing is shown while a wind-up, a throw or a jumper is on. The numbers (how near, how long, how far apart) are at the top of `notice.ts`.
 
 **Who has none, and why**: jumpers (all that is seen of them is a tell or a leap), what stands and burns, stone, and things without a face (scooters, carts, balloons). Those not yet drawn are in
