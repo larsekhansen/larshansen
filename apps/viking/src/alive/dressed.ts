@@ -25,6 +25,8 @@ export const PLAIN = 1e6;
 const START = 10;
 const SPEED = 6;
 export const RING_STEPS = 64;
+/** How much of the ring falls on the ground, whose ledges he must read. */
+const GROUND_SHARE = 0.22;
 /** With reduced motion there is no ring and nothing falls: a piece fades to its plain self in this many steps. */
 export const FADE = 30;
 
@@ -216,8 +218,11 @@ export function ahead(def: LevelDef) {
 export const DAY = ["#fff6e0", "#fffdf6"] as const;
 /** After dark it is lamplight, and less of it. */
 const LAMPLIGHT = ["#ffd9a0", "#ffe9c4"] as const;
-/** The ring of daylight running out from each flag just raised: one soft edge and what glitter it takes with it. None with reduced motion. */
-export function drawRing() {
+/**
+ * The ring of daylight from a raised flag: whole on the backdrop (1), and a faint share on the ground (2), before anything that stands on it is
+ * drawn, so what can hurt him, what he takes and the ledges keep their edges while it passes. On the street's own canvas `g`, as the falling light is.
+ */
+export function drawRing(part: 1 | 2, g: CanvasRenderingContext2D) {
   if (view.reduced || !DRESSED.on) return;
   for (const f of now.flags) {
     if (f.raisedAt === null) continue;
@@ -226,8 +231,7 @@ export function drawRing() {
     const r = START + SPEED * age;
     const x = f.x + 4 - view.camX;
     const y = f.bottom - 30 - view.camY;
-    const g = ctx();
-    const thin = age < 30 ? 1 : 1 - (age - 30) / (RING_STEPS - 30);
+    const thin = (age < 30 ? 1 : 1 - (age - 30) / (RING_STEPS - 30)) * (part === 1 ? 1 : GROUND_SHARE);
     g.save();
     const [soft, bright] = now.dark ? LAMPLIGHT : DAY;
     for (const [w, off, alpha, edge] of [[50, -27, 0.08, 0], [30, -15, 0.12, 0], [14, -6, 0.18, 0], [4, -1, 0.46, 1]] as const) {
@@ -240,7 +244,16 @@ export function drawRing() {
       g.stroke();
     }
     g.restore();
-    // What the light shakes off as it goes: a few specks of his glitter, falling behind it.
+  }
+}
+
+/** What the light shakes off as it goes: a few specks of his glitter, falling behind it. */
+export function drawGlitter() {
+  if (view.reduced || !DRESSED.on) return;
+  for (const f of now.flags) {
+    if (f.raisedAt === null) continue;
+    const age = now.t - f.raisedAt;
+    if (age < 0 || age >= RING_STEPS) continue;
     for (let i = 0; i < 26; i++) {
       const at = 2 + i * 1.5;
       const k = age - at;

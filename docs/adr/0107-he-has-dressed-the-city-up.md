@@ -29,7 +29,7 @@ that draws an enemy, a hazard or a ledge may ask a flag anything (`alive/dressed
 **5. The same rule for what stood there already** in all sixteen levels (order 27). Each has its ordinary self: a poster of the place, the town's clock or a path's sign, a
 heron, an urn, a kick-sled, a chopping block, a crane's hook. The saunas' tubes and the billboard's letters go out.
 
-**6. Each piece is in view as he touches its flag,** on an upright phone and on its side, and for three quarters of a second or more before, at a walk. A joke outside the picture is told to nobody.
+**6. Each piece is in view as he touches its flag,** on an upright phone and on its side, and for a second or more before, at a walk. A joke outside the picture is told to nobody.
 
 **7. It is drawing and sound only.** One quiet voice a flag, the one his pieces already come off with in the encore.
 

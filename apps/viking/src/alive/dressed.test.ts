@@ -9,7 +9,7 @@ import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
 import { levelMap, newPlay } from "../game/play";
 import { deltaE, type Rgb } from "../render/fields";
-import { DRESSED, FADE, LEAD, PLAIN, drawRing, drawWorn, flagOf, flagsAt, forget, runeUp, since, wornIn, type Worn } from "./dressed";
+import { DRESSED, FADE, LEAD, PLAIN, drawGlitter, drawRing, drawWorn, flagOf, flagsAt, forget, runeUp, since, wornIn, type Worn } from "./dressed";
 import { PLACES, invasion } from "./invasion";
 import { jumpsOf } from "./invasioncheck";
 import { billOf, signOf, standOf } from "./plain";
@@ -61,6 +61,9 @@ const flagsOf = (def: LevelDef) => newPlay(def).flags;
 /** The page's view of a level, as far as this asks, with these flags raised at these steps. */
 const seen = (def: LevelDef, t: number, raised: (number | null)[]): View => ({ t, him: { x: 0, y: 0 }, sky: { phase: "day" }, flags: flagsOf(def).map((f, i) => ({ ...f, raisedAt: raised[i] ?? null })) }) as unknown as View;
 
+/** All that is drawn of a flag's ring: its two parts and the glitter. */
+const ringOn = (g: CanvasRenderingContext2D) => (drawRing(1, g), drawRing(2, g), drawGlitter());
+
 describe("he has dressed the city up (order 129)", () => {
   test("every flag of the three levels takes something off, and no two neighbours the same", () => {
     for (const id of THREE) {
@@ -72,7 +75,7 @@ describe("he has dressed the city up (order 129)", () => {
     }
   });
 
-  test("each is in view as he touches its flag, upright and on its side, and has been for three quarters of a second and more at a walk", () => {
+  test("each is in view as he touches its flag, upright and on its side, and has been for a second and more at a walk", () => {
     const said: string[] = [];
     const bad: string[] = [];
     for (const id of THREE) {
@@ -88,7 +91,7 @@ describe("he has dressed the city up (order 129)", () => {
           // Steps since its near side came into the view, at two pixels a step.
           const steps = (s.w - (x - 16)) / (2 * w.at);
           said.push(`${id} ${w.flag + 1} ${w.name} ${name}: at ${Math.round(x)} of ${s.w}, in view ${(steps / 60).toFixed(1)} s`);
-          if (x < 12 || x > s.w - 24 || steps < 45) bad.push(said[said.length - 1]);
+          if (x < 12 || x > s.w - 24 || steps < 60) bad.push(said[said.length - 1]);
         }
     }
     console.log(`As he touches each flag:\n  ${said.join("\n  ")}`);
@@ -160,7 +163,7 @@ describe("he has dressed the city up (order 129)", () => {
       for (const w of wornIn(def)) expect(since(w.flag, w.x, 200), `${id}: the ${w.name}`).toBeGreaterThan(w.ends);
       const c = canvas();
       target(c.g);
-      drawRing();
+      ringOn(c.g);
       expect(c.calls, id).toEqual([]);
       forget();
     }
@@ -180,7 +183,7 @@ describe("he has dressed the city up (order 129)", () => {
           const c = canvas();
           target(c.g);
           drawWorn(def, w.at, t);
-          drawRing();
+          ringOn(c.g);
           return c.calls;
         };
         expect(at(900).length, `${id}: the ${w.name} is in view with reduced motion`).toBeGreaterThan(0);

@@ -51,7 +51,7 @@ import type { Progress } from "../game/progress";
 import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
-import { DRESSED, ahead, drawRing, drawWorn, farWorn, flagsAt, forget, runeUp } from "../alive/dressed";
+import { DRESSED, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, runeUp } from "../alive/dressed";
 import "../alive/wardrobe";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
@@ -1829,6 +1829,7 @@ export function createFeel(host: Host) {
     /** The light that falls (order 124, `alive/falling.ts`): 0 once the layers behind the street are drawn, 1 on its backdrop, 2 on the ground. */
     fall(...a: Parameters<typeof fallen>) {
       fallen(...a);
+      if (a[0] === 1 || a[0] === 2) drawRing(a[0], a[1].depth(1));
       if (a[0]) return;
       quay.far(a[1]);
       farWorn(a[1], a[2], a[4], a[5]);
@@ -2003,7 +2004,7 @@ export function createFeel(host: Host) {
 
     /** What is in the air and on the ground of a scene: particles, rings, things rising, marks of things done. Over the street, after the night's tint. */
     world(p: Play, t: number) {
-      drawRing();
+      drawGlitter();
       quay.over(p);
       for (let i = 0; i < PARTICLES; i++) if (plife[i] > 0) R(px[i], py[i], psize[i], psize[i], pcol[i]);
       // The rune's ring of daylight (order 27): plain light running out from the stone, the width of the screen and more.
