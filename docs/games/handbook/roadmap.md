@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 132, they have seen him (`orders/132-they-have-seen-him.md`, branch `noticed`; ADR 0111 to come): every enemy looks up as he comes, looks after him as he goes over it, flinches when one beside it is
+stomped, and is pleased with itself when it has hit him. Drawing alone; no rule changes. Written and begun on 25 December.
 
 ## Next
 
