@@ -3,7 +3,7 @@ import { ENEMY } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import { frame, stamp, type Frame } from "./frames";
 import { PLAIN, flagOf, since, worn } from "./dressed";
-import { billOf, flamingoGoes, hook, posterGoes, signGoes } from "./plain";
+import { SIGN_ENDS, billOf, flamingoGoes, hook, posterGoes, signGoes } from "./plain";
 import { ring } from "./ring";
 
 // What the Neon Invaders left in Oslo (order 27, section 3; ADR 0050): evidence of the glamour that he cannot touch,
@@ -170,8 +170,8 @@ export function mirrorBall(x: number, y: number, t: number, up = 0) {
 }
 
 /** Where a level's neon signs' boards are (world x, y, w, h): their tubes are lit after dark, and a level's own dark lets them through (order 32). */
-export function signBoards(level: string): { x: number; y: number; w: number; h: number }[] {
-  return (PLACES[level] ?? []).filter((p) => p.kind === "sign").map((p) => ({ x: p.c * TILE + TILE / 2 - Math.floor(SIZE.sign.w / 2), y: p.r * TILE - SIZE.sign.h, w: SIZE.sign.w, h: HEART.length }));
+export function signBoards(level: string): { x: number; y: number; w: number; h: number; lit: () => boolean }[] {
+  return (PLACES[level] ?? []).filter((p) => p.kind === "sign").map((p) => ({ x: p.c * TILE + TILE / 2 - Math.floor(SIZE.sign.w / 2), y: p.r * TILE - SIZE.sign.h, w: SIZE.sign.w, h: HEART.length, lit: () => since(flagOf(p.c * TILE + TILE / 2 - Math.floor(SIZE.sign.w / 2)), p.c * TILE + TILE / 2, p.r * TILE - SIZE.sign.h / 2) < SIGN_ENDS }));
 }
 
 // --- Langkaia (order 49) ---------------------------------------------------------------------------------------------------------

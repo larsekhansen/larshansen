@@ -2,6 +2,7 @@ import { R, ctx, layerX, light, target, view, type LightKind } from "@larshansen
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import type { LevelDef, View } from "../levels/types";
+import { FAR_VIEW_H } from "../render/backdrop";
 import { farAirOf, hazeOf } from "../render/haze";
 import { quality } from "../view";
 import { stamp, type Frame } from "./frames";
@@ -27,12 +28,13 @@ export const RING_STEPS = 64;
 /** With reduced motion there is no ring and nothing falls: a piece fades to its plain self in this many steps. */
 export const FADE = 30;
 
-const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null } = { t: 0, flags: [], rune: null, def: null };
+const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: number } = { t: 0, him: 0, flags: [], rune: null, def: null };
 
 /** The step to draw, and the flags as they are: once a frame, before anything asks. */
 export function flagsAt(def: LevelDef, v: View) {
   now.def = def;
   now.t = v.t;
+  now.him = v.him.y;
   now.flags = v.flags;
   if (now.rune && now.rune.at > v.t) now.rune = null;
 }
@@ -95,10 +97,12 @@ export interface Worn {
   flag: number;
   /** The layer it stands on: 1, the street's backdrop; 0.4, the near layer. */
   at: 1 | 0.4;
-  /** Its middle and its foot, as its layer's own things are placed; `dx`, how far on from there along the layer (a far row's third house). */
+  /** Its middle and its foot, as its layer's own things are placed (`y` asked each time where the view climbs); `dx`, how far on from there along the layer (a far row's third house). */
   x: number;
-  y: number;
+  y: number | (() => number);
   dx?: number;
+  /** It brings what it stands on (a flagstaff, a ship): with reduced motion, where no layer lags, it stands where he sees it at the flag. */
+  own?: boolean;
   /** How far it reaches to each side, coming off too. */
   half: number;
   /** The steps until it is itself again and still. */
@@ -127,9 +131,11 @@ export const LEAD = 56;
 export function ringPlace(w: Worn): { x: number; y: number } {
   const f = now.flags[w.flag];
   const dx = w.dx ?? 0;
-  if (!f || w.at === 1 || view.reduced) return { x: w.x + dx, y: w.y - 20 };
+  // How high it is seen: by the flag's own foot where its layer climbs with the view.
+  const y = typeof w.y === "number" ? w.y - 30 : (f?.bottom ?? 0) - 30;
+  if (!f || w.at === 1 || (view.reduced && !w.own)) return { x: w.x + dx, y };
   const mid = f.x + LEAD;
-  return { x: mid + (w.x - mid) * w.at + dx, y: w.y - 30 };
+  return { x: mid + (w.x - mid) * w.at + dx, y };
 }
 const ageOf = (w: Worn) => {
   const p = ringPlace(w);
@@ -140,12 +146,25 @@ const ageOf = (w: Worn) => {
 export function drawWorn(def: LevelDef, at: Worn["at"], t: number) {
   if (!DRESSED.on) return;
   const s = at === 1 || view.reduced ? 0 : Math.round((1 - at) * RISE.now);
+  // The camera as the layer's own canvas has it (main.ts's `farPass`): a level's own climb is reckoned from it too.
+  // On an upright screen that is `down` further (the layer is drawn for a view `FAR_VIEW_H` high round him), which is taken off again there.
+  const camY = view.camY;
+  const down = at !== 1 && view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(now.him - view.camYf - FAR_VIEW_H / 2)) : 0;
+  view.camY += s;
   for (const w of wornIn(def)) {
     if (w.at !== at) continue;
-    const x = (w.dx ?? 0) + (at === 1 ? w.x : layerX(w.x, at) + view.camX);
+    const x = at !== 1 && view.reduced && w.own ? Math.round(ringPlace(w).x) : (w.dx ?? 0) + (at === 1 ? w.x : layerX(w.x, at) + view.camX);
     if (x + w.half < view.camX || x - w.half > view.camX + view.w) continue;
-    worn(ageOf(w), (age) => w.draw(x, w.y - s, age, t));
+    let y = w.y;
+    if (typeof y !== "number") {
+      view.camY += down;
+      y = y();
+      view.camY -= down;
+    }
+    const foot = y;
+    worn(ageOf(w), (age) => w.draw(x, foot, age, t));
   }
+  view.camY = camY;
 }
 
 let holding = false;
@@ -166,7 +185,7 @@ export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet
   }
   if (keep?.has(0.4)) return;
   const inView = list.some((w) => {
-    const x = layerX(w.x, 0.4) + (w.dx ?? 0);
+    const x = view.reduced && w.own ? ringPlace(w).x - view.camX : layerX(w.x, 0.4) + (w.dx ?? 0);
     return x + w.half >= 0 && x - w.half <= view.w;
   });
   if (!inView) return;

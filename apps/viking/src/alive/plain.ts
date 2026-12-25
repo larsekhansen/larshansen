@@ -1,5 +1,5 @@
 import { R, ctx, view } from "@larshansen/pixelkit/paint";
-import { PLAIN } from "./dressed";
+import { PLAIN, glow } from "./dressed";
 import { frame, stamp, type Frame } from "./frames";
 import { pix, rows, turn, type Pix } from "./wig";
 import { LANDS, clamp, heronIn, once } from "./wardrobe";
@@ -44,7 +44,7 @@ export const billOf = (id: string) => once(`the poster of ${id}`, () => bill(id)
 // --- The town's clock, and the path's sign -----------------------------------------------------------------------------------------------------
 
 const CLOCK = ["...GGGGGG...", "..GPPnPPPG..", ".GPPPnPPPPG.", ".GPPPnPPPPG.", ".GPPPnnnPPG.", ".GpPPPPPPpG.", "..GpPPPPpG..", "...GGGGGG..."];
-const PATH = ["............", ".OOOOOOOOBB.", ".oDoDDoDoBBB", ".oooooooouB.", "............", ".BBOOOOOOOO.", "BBBoDDoDoDo.", ".uBoooooooo."];
+const PATH = ["............", ".OOOOOOOOO..", ".owowwowooO.", ".DDDDDDDDD..", "............", "..OOOOOOOOO.", ".OoowwowowO.", "..DDDDDDDDD."];
 const POST = [".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", "....mmMM....", "...mmmmmm..."];
 const WOOD = POST.map((r, i) => (i < 8 ? r.replace("mM", "oD") : i === 8 ? "....goDg...." : "....gggg...."));
 /** Where the way is a path, not a street. */
@@ -84,12 +84,17 @@ function pixelOf(f: Frame, x: number, y: number): string | null {
   return null;
 }
 export const SIGN_ENDS = 54;
-/** The heart goes out, and the board spins on its post, slower and slower, his side and the town's, until the town's stays. */
+/** The board spins on its post, slower and slower, his side and the town's, until the town's stays: three flips in all, no more (ADR 0098: dark to light and back once). */
 export function signGoes(neon: Frame, id: string, x: number, y: number, age: number) {
   const own = signOf(id);
-  if (age >= SIGN_ENDS) return stamp(own, x, y);
+  if (age >= SIGN_ENDS) {
+    stamp(own, x, y);
+    // The town's clock has a lamp in it, after dark.
+    if (!PATHS.has(id)) glow(x + 3, y + 1, 6, 6, "lamp");
+    return;
+  }
   const q = age / SIGN_ENDS;
-  const turnsDone = 3.5 * (1 - (1 - q) * (1 - q));
+  const turnsDone = 1.5 * (1 - (1 - q) * (1 - q));
   const half = Math.floor(turnsDone * 2 + 0.5);
   const c = Math.abs(Math.cos(turnsDone * Math.PI * 2));
   const w = c > 0.86 ? 12 : c > 0.6 ? 9 : c > 0.3 ? 6 : 2;
@@ -129,8 +134,8 @@ export function posterGoes(his: Frame, own: Frame, x: number, y: number, age: nu
 
 const HERON = make("a heron on one leg", ["...nn.....", "..nPPn....", "...PPyyy..", "...PP.....", "...sP.....", "...PP.....", "..BBPp....", ".BBBBPp...", ".BMBBBp...", "nMMBBp....", "nnMM......", "...i......", "...i......", "..ii......", "...i......", "..iii....."]);
 const URN = make("a garden urn, pansies in it", ["..g.w.g...", ".wgyguwg..", "gyuwgwyug.", "gguggyggg.", ".SSSSSSSs.", "..SSSsss..", "..SSssss..", "...Ssss...", "....Ss....", "...SSss...", "..SSssss.."]);
-const CAN = make("a watering can", ["...MMMM.....", "..M....M....", "..M....M..M.", ".MMMMMMMM.MM", ".MmmmmmmMMM.", ".Mmmmmmmm...", ".Mmmmmmmm...", ".MMMMMMMM..."]);
-const SKIS = make("a pair of skis stood in the snow", ["..O....O..", ".OO....OO.", ".OD....OD.", ".OD.m..OD.", ".OD.m..OD.", ".OD.m..OD.", ".nn.m..nn.", ".nn.m..nn.", ".OD.m..OD.", ".OD.m..OD.", ".OD.m..OD.", ".OD.m..OD.", ".ODmmm.OD.", "wwwwwwwwww"]);
+const CAN = make("a watering can", ["...gggg.....", "..g....g....", "..g....g..gG", ".gggggggG.gG", ".gGgggggGgG.", ".gggggggGG..", ".gggggggG...", ".GGGGGGGG..."]);
+const SKIS = make("a pair of skis crossed in the snow", [".OO.......OO.", "OO.........OO", ".OO.......OO.", "..OO.....OO..", "..DOO...OOD..", "...DOO.OOD...", "...mDOOODm...", "....nnOnn....", "....OOnOO....", "...OOD.DOO...", "..OOD...DOO..", "..OD.....DO..", ".OOD.....DOO.", "wwwww...wwwww"]);
 const BLOCK = make("a chopping block, the axe in it", ["......oo....", ".....oo.....", "....oo......", "..nMMo......", ".nMMMn......", "..OOOOOOO...", ".OyOyyOyOO..", ".DooDoooDo..", ".DooDoooDo..", ".DDoDDooDD.."]);
 const SLED = make("a kick-sled", ["nnn.........", "..M.........", "..M.........", "..M.........", "..MOOOOO....", "..M.oooM....", "..M....M....", "..M....M....", ".MM....M...M", "MMMMMMMMMMM."]);
 /** What is there instead of a flamingo. */
