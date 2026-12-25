@@ -143,13 +143,13 @@ export const SIZE: Record<Piece, { w: number; h: number }> = { flamingo: { w: 8,
  * Where they stand, by level: a column and the row of the ground they stand on (their foot on its top), chosen with
  * `tools/glance/invasion.ts`. A mirror ball's row is where it hangs, its cable going up `cable` tiles to the jib.
  */
-export const PLACES: Record<string, { c: number; r: number; kind: Piece; cable?: number; dressed?: { c: number; r: number } }[]> = {
+export const PLACES: Record<string, { c: number; r: number; kind: Piece; cable?: number; dressed?: { c: number; r: number; flag?: number } }[]> = {
   // `dressed`: where it stands once the city is dressed up (order 129): here the bollard in his hair has the heart's old place.
   langkaia: [{ c: 18, r: 16, kind: "poster" }, { c: 181, r: 16, kind: "sign", dressed: { c: 184, r: 16 } }],
   akershus: [{ c: 50, r: 35, kind: "poster" }, { c: 132, r: 35, kind: "sign" }],
   radhuset: [{ c: 46, r: 48, kind: "poster" }, { c: 100, r: 48, kind: "sign" }],
-  // Nobody saw the sign turn back between two flags (order 131): dressed up, it stands where the last flag's ring finds it in view.
-  slottet: [{ c: 66, r: 25, kind: "sign", dressed: { c: 207, r: 19 } }, { c: 113, r: 23, kind: "poster" }, { c: 195, r: 20, kind: "flamingo" }],
+  // Between two flags nobody sees them turn back (order 131). `flag`: the one whose ring finds the piece in view, though it stands further on.
+  slottet: [{ c: 66, r: 25, kind: "sign", dressed: { c: 207, r: 19, flag: 4 } }, { c: 113, r: 23, kind: "poster", dressed: { c: 113, r: 23, flag: 2 } }, { c: 195, r: 20, kind: "flamingo" }],
   holmenkollen: [{ c: 63, r: 10, kind: "sign" }, { c: 155, r: 16, kind: "poster" }, { c: 218, r: 25, kind: "flamingo" }],
   akerselva: [{ c: 83, r: 12, kind: "flamingo" }, { c: 124, r: 12, kind: "poster" }, { c: 166, r: 26, kind: "sign" }],
   nordmarka: [{ c: 67, r: 18, kind: "sign" }, { c: 118, r: 18, kind: "flamingo" }, { c: 182, r: 18, kind: "poster" }],
@@ -287,7 +287,7 @@ export function invasion(level: string, t: number) {
     const foot = at.r * TILE;
     if (x + s.w < view.camX - 8 || x > view.camX + view.w + 8) continue;
     // Behind a raised flag it is the place's own again (order 129), each going its own way.
-    const free = since(flagOf(x), x + s.w / 2, foot - s.h / 2);
+    const free = since((at === p.dressed ? p.dressed.flag : undefined) ?? flagOf(x), x + s.w / 2, foot - s.h / 2);
     if (free >= 0) {
       worn(free, (age) => {
         if (age < 0) his(p, x, foot, t);
