@@ -14,6 +14,7 @@ import { drawLook } from "../render/looks";
 import { glowing, plain } from "../render/sprite";
 import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stand, stepsOf, sun, sunken, thrown, tops, wash, waters, wave, within, type Box, type Shafts } from "../alive/falling";
 import { mapBuilder } from "./build";
+import { hisAkerselva } from "./akerselvaHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
@@ -1828,6 +1829,8 @@ export const AKERSELVA: LevelDef = {
       else return drawLook(e, v.t);
       return true;
     },
-    flourish: (age) => flourish(age)
+    flourish: (age) => flourish(age),
+    // What Loki has the mills weave (order 133, `akerselvaHis.ts`).
+    dressed: (his) => hisAkerselva(his, { flume: FLUME.y - 2, ground: [T1 * TILE, T2 * TILE, T3 * TILE, POOL * TILE] })
   }
 };
