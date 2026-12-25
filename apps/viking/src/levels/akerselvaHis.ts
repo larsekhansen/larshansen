@@ -780,7 +780,9 @@ function gown(his: His) {
           // A slip of pink where the skirt opens on one side.
           const slit = v > 0.42 && q > 0.3 - (v - 0.42) * 0.12 && q < 0.3 + (v - 0.42) * 0.42;
           const u = Math.asin(clamp(q, -1, 1)) * w * 0.86;
-          his.put(p, MID + x, 8 + y, rim ? HEM : slit ? (Math.floor(q * 40) % 4 === 0 ? E.magenta : Math.floor(q * 40) % 4 === 1 ? HEM_SHADE : HEM) : v > 0.25 && v < 0.31 ? (fold < 0 ? HEM_SHADE : HEM) : print(u, y, fold));
+          // The small one has a tier of pink: there the last flag's pillar goes by before it, and its yellow edge is not seen against leopard.
+          const tier = s < 1 && v > 0.5 && v < 0.88;
+          his.put(p, MID + x, 8 + y, rim ? HEM : tier ? (fold > 0.55 ? E.magenta : fold < -0.45 ? HEM_SHADE : HEM) : slit ? (Math.floor(q * 40) % 4 === 0 ? E.magenta : Math.floor(q * 40) % 4 === 1 ? HEM_SHADE : HEM) : v > 0.25 && v < 0.31 ? (fold < 0 ? HEM_SHADE : HEM) : print(u, y, fold));
         }
       }
       // The sash's bow on the hip, its two ends, and the boa along the hem.
