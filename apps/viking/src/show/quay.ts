@@ -159,7 +159,7 @@ function puff(k: number, x: number, y: number) {
       const w = i * 2.4;
       const out = Math.min(1, k / 6) * (3 + i * 0.75);
       const r = Math.round((k < 6 ? 2 + k : 8 - (k - 6) * 0.6) * (0.55 + 0.45 * rnd(i, 2)));
-      if (r > 0) wdisc(Math.round(x + Math.cos(w) * out), Math.round(y + Math.sin(w) * out * 1.2), r, [E.plumLight, E.hotPink, E.lime, E.hotPink, E.magenta][i % 5]);
+      if (r > 0) wdisc(Math.round(x + Math.cos(w) * out), Math.round(y + Math.sin(w) * out * 1.2), r, PUFF[i % 4]);
     }
   for (let i = 0; i < 64; i++) {
     const last = 46 + rnd(i, 3) * 54;
@@ -172,7 +172,7 @@ function puff(k: number, x: number, y: number) {
     // Each glints in its own time, and there are fewer and fewer.
     const glint = (k + i * 5) % 14 < 4;
     const big = i % 3 === 0 && k < last * 0.6;
-    const c = glint ? E.white : [E.hotPink, E.lime, E.plumLight, E.magenta][i % 4];
+    const c = glint ? PUFF[4] : PUFF[(i + 1) % 4];
     R(Math.round(px), Math.round(py), big ? 2 : 1, big ? 2 : 1, c);
     if (glint && big) R(Math.round(px) - 1, Math.round(py), 4, 1, c), R(Math.round(px), Math.round(py) - 1, 1, 4, c);
   }
@@ -183,31 +183,32 @@ function puff(k: number, x: number, y: number) {
 /** Its towers as the kit has them (`barcode` in the kit's `landmarks.ts`): each one's left from the row's, width and height. */
 export const TOWERS = [[0, 9, 62], [11, 7, 78], [20, 10, 70], [32, 6, 86], [40, 9, 74], [51, 8, 66], [61, 10, 82], [73, 7, 72], [82, 9, 64], [93, 8, 76]] as const;
 const SWING = [0.55, 0.85, 0.7, 1, 0.62, 0.8, 0.95, 0.5, 0.75, 0.6];
-/** How high a tower's lights are at this age, of its height: up with the chord and down again, twice more and lower, half a second apart. */
+/** How high a tower's lights are at this age, of its height: up with the chord, once, and slowly down as it dies away (ADR 0098: no flicker). */
 export function meter(a: number, i: number): number {
-  let most = 0;
-  for (let b = 0; b < 3; b++) {
-    const k = a - AT.pose - b * 30 - (i % 3);
-    if (k < 0) continue;
-    most = Math.max(most, SWING[(i + b * 3) % 10] * [1, 0.7, 0.45][b] * Math.min(1, (k + 1) / 5) * Math.exp(-Math.max(0, k - 5) / 14));
-  }
-  return most < 0.04 ? 0 : most;
+  const k = a - AT.pose - (i % 3);
+  if (k < 0) return 0;
+  const high = SWING[i] * Math.min(1, (k + 1) / 5) * Math.exp(-Math.max(0, k - 5) / 26);
+  return high < 0.04 ? 0 : high;
 }
 function bars(a: number, s: number) {
   const x0 = layerX(360, NEAR) + view.camX;
   if (x0 > view.camX + view.w || a < AT.pose) return;
   TOWERS.forEach(([dx, w, h], i) => {
     const rows = Math.round((meter(a, i) * (h - 8)) / 4);
-    for (let r = 0; r < rows; r++) R(x0 + dx + 1, WATER - 2 - s - 5 - r * 4, w - 2, 3, r > 13 ? E.magenta : r > 7 ? E.hotPink : r > 5 ? E.plumLight : E.lime);
+    for (let r = 0; r < rows; r++) R(x0 + dx + 1, WATER - 2 - s - 5 - r * 4, w - 2, 3, r > 11 ? E.hotPink : r > 5 ? E.plumLight : E.lime);
   });
 }
+
+/** The ring's colours, and the puff's and its glitter's (held by `quay.test.ts` against the warning red, the "now", the ledges and the doors). */
+export const RING = [E.hotPink, E.plumLight, E.lime, E.white] as const;
+export const PUFF = [E.plumLight, E.hotPink, E.lime, E.hotPink, E.white] as const;
 
 // --- The ring, and what it passes -------------------------------------------------------------------------------------------------------
 
 /** How long ago the ring passed (x, y): under nought, not yet. */
 export function passed(x: number, y: number, a: number): number {
   const d = Math.max(0, Math.hypot(x - ring.x, y - ring.y) - 16);
-  return a - AT.ring - (Math.sqrt(2.6 * 2.6 + 0.2 * d) - 2.6) / 0.1;
+  return a - AT.ring - (Math.sqrt(2.6 * 2.6 + 0.28 * d) - 2.6) / 0.14;
 }
 
 function band(a: number) {
@@ -218,7 +219,7 @@ function band(a: number) {
   const x = ring.x - view.camX;
   const y = ring.y - view.camY;
   // One soft edge: brightest where it runs, going to nothing behind it, a breath of lime in it.
-  for (const [w, off, alpha, c] of [[34, -17, 0.05, E.hotPink], [24, -11, 0.07, E.hotPink], [15, -6, 0.1, E.hotPink], [8, -3, 0.16, E.plumLight], [3, -1, 0.22, E.white], [5, -11, 0.12, E.lime]] as const) {
+  for (const [w, off, alpha, c] of [[34, -17, 0.05, RING[0]], [24, -11, 0.07, RING[0]], [15, -6, 0.1, RING[0]], [8, -3, 0.16, RING[1]], [3, -1, 0.22, RING[3]], [5, -11, 0.12, RING[2]]] as const) {
     if (r + off <= 0) continue;
     g.globalAlpha = alpha;
     g.strokeStyle = c;
@@ -233,7 +234,7 @@ function band(a: number) {
   for (let i = 0; i < n; i++) {
     const w = rnd(i, 7) * Math.PI * 2;
     const out = r - rnd(i, 8) * 16;
-    R(Math.round(ring.x + Math.cos(w) * out), Math.round(ring.y + Math.sin(w) * out), 1 + (i % 3 === 0 ? 1 : 0), 1 + (i % 3 === 0 ? 1 : 0), [E.white, E.lime, E.plumLight][i % 3]);
+    R(Math.round(ring.x + Math.cos(w) * out), Math.round(ring.y + Math.sin(w) * out), 1 + (i % 3 === 0 ? 1 : 0), 1 + (i % 3 === 0 ? 1 : 0), RING[1 + (i % 3)]);
   }
 }
 

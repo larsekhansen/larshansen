@@ -20,7 +20,7 @@ import { ring } from "./ring";
 export const QUAY_KEY = "viking.quay";
 /** The show starts at his first step or jump, or after this many steps without one; its file is waited for this much longer, no more. */
 export const IDLE = 90;
-export const PATIENCE = 45;
+export const PATIENCE = 20;
 
 /** The show by its age in steps. Loki comes up behind the tower as the billboard's tubes come on, turns and sways, spins, and strikes his pose. */
 export const AT = { tube: 8, up: 30, spin: 54, pose: 64, ring: 68, sees: 118, joy: 136, kiss: 160, blown: 168, puff: 200, snatch: 232, end: 300, out: 340 } as const;
@@ -28,7 +28,7 @@ export const AT = { tube: 8, up: 30, spin: 54, pose: 64, ring: 68, sees: 118, jo
 export const STILL_AT = { on: 60, going: 200, end: 260 } as const;
 
 /** How far the ring has run, `age` steps after it set off: from him, slowly enough to be seen, then away. */
-export const ringAt = (age: number) => (age < 0 ? 0 : 16 + 2.6 * age + 0.05 * age * age);
+export const ringAt = (age: number) => (age < 0 ? 0 : 16 + 2.6 * age + 0.07 * age * age);
 
 /** What `show/quay.ts` gives. */
 export interface Show {
@@ -38,7 +38,8 @@ export interface Show {
   over(age: number, p: Play, side: number): void;
 }
 
-const seen = { it: false };
+/** Seen on this page, where nothing can be kept (exported for the tests). */
+export const seen = { it: false };
 function shown(): boolean {
   if (seen.it) return true;
   try {
