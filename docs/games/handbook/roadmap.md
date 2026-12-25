@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 128, the glamour starts at the quay (`orders/128-the-glamour-starts-at-the-quay.md`, branch `glamour`): first the view on a phone stands where it will stand (#451: still
+pictures, and probably every start, are 45 to 70 px off), then Loki comes in at Langkaia while he can already run, and turns the quay to neon. No new words.
 
 ## Next
 
