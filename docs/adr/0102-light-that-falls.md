@@ -1,7 +1,7 @@
 # 0102. Light that falls: a place's sun, moon and lamps lie on what stands in them
 
 Decided 2026-12-23 by the order 124 implementer, on the lead's order (`docs/games/orders/124-light-that-falls.md`), from the aspect
-map's V3 (light, colour and mood). Within [0002](0002-no-image-files.md) (drawn by code), [0036](0036-drawn-once-and-copied.md) (drawn
+map's V3 (light, colour and mood). Within [0002](0002-code-drawn-pixels-no-asset-files.md) (drawn by code), [0036](0036-drawn-once-and-copied.md) (drawn
 once and copied), [0044](0044-paint-says-where-to-go.md) (what each colour means), [0063](0063-depth-in-layers.md) (the depth canvases),
 [0072](0072-light-on-the-phone.md) (the ladder) and [0098](0098-fair-warning.md) (no flashing), which stand. Amends
 [0046](0046-frames-and-shadows.md) and [0054](0054-lights-after-dark.md). Before and after: `apps/viking/tools/review/o124/`.

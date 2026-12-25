@@ -3485,6 +3485,7 @@ Before: `tools/review/o127/before.md`; after, with every number: `after.md`; sco
   `making.test.ts` and `reduced.test.ts`. They take their days from `MAP_DAYS` (`render/fields.ts`).
 - **On a weak phone** (rung 2 and under) the far layers are kept from frame to frame, and the map's `air` stops there: what is drawn in the sky goes
   before that line, or it blinks (`falling.test.ts` holds it on the map's days).
+- **Issues**: #450 (what is left), #451 (pictures taken with `quality=`), #452 for Lars (five looks on a phone).
 
 ## Known weak spots, as of order 16
 

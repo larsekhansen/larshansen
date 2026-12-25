@@ -1,7 +1,7 @@
 # 0104. The dark has a shape: what a dark place is made of, and how its lights are told
 
 Decided 2026-12-24 by the order 126 implementer, on the lead's order (`docs/games/orders/126-light-in-the-dark.md`), from the aspect map's
-V3. Within [0002](0002-no-image-files.md), [0036](0036-drawn-once-and-copied.md), [0044](0044-paint-says-where-to-go.md),
+V3. Within [0002](0002-code-drawn-pixels-no-asset-files.md), [0036](0036-drawn-once-and-copied.md), [0044](0044-paint-says-where-to-go.md),
 [0098](0098-fair-warning.md), [0102](0102-light-that-falls.md) (the engine and its rules) and [0103](0103-made-as-it-comes-into-view.md),
 which stand. Amends [0054](0054-lights-after-dark.md) (what the night is drawn with) and [0072](0072-light-on-the-phone.md) (what its two
 lowest rungs may drop). Before and after: `apps/viking/tools/review/o126/`.

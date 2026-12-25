@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 127: the map knows the day
+
+Order 127 (`orders/127-the-map-knows-the-day.md`; branch `calendar`; built on 24 December and reviewed on the 25th, PR #449; ADR 0105, amending 0072). The line map
+kept Oslo's hour and let snow fall in winter, and the snow lay nowhere. Now it keeps five days of the year by Oslo's clock: snow that lies from December to February,
+jul to 13 January (a great spruce, stars and candlesticks in the windows, a sheaf with bullfinches, a bowl of porridge by Jernhaugen's door from 23 to 26 December), rockets
+over the fjord on New Year's night, flags on 17 May, bonfires on midsummer's eve. The rockets are worked out from the seconds to midnight, so everybody sees the same sky at the
+same moment. On any other day the map is as it was, to the pixel, and no level knows the date.
+
+The builder found one fault late: on a phone that struggles the rockets would have blinked four times a second, because the sky was drawn only when the kept fjord was. No still
+picture could show it, and a test holds it now. One aim was not reached: three things read a little less well against the snow and the lights than on a plain day (#450).
+
+While it was built, an independent look at ten aspects was made (`../aspects/reassessed-2026-12-24.md`). It moved two scores up and two down, and it said what no round had: since
+11 December the looks and the sound had grown, and what one does in a level had not. The next orders follow its list.
+
+What it left: for Lars, five looks (#452); for nobody, #450 (what is weakest on each day) and #451 (pictures with `quality=` stand at another height).
+
 ## Order 126: light in the dark
 
 Order 126, light in the dark (`orders/126-light-in-the-dark.md`; branch `nights`; built and reviewed on 24 December, PR #445; ADR 0104,
