@@ -792,6 +792,8 @@ function gown(his: His) {
       along(his, p, 27 * s, (k) => [MID - 9 * s + k * 0.2, by + k, Math.PI / 2 - 0.2], () => 2.6 * s, (_k, n) => (n > 1 ? HEM_SHADE : HEM));
       his.fill(p, MID - 12 * s, by - 2, 5 * s, 6 * s, E.plum);
       const n = Math.round(half(z.hem) / (4.4 * s));
+      // Two rows of it on the great one: the last flag's pillar goes by just over the hem, and its yellow edge is seen against pink.
+      if (s === 1) for (let i = -n + 1; i < n; i++) feather(p, MID + (i / n) * half(z.hem - 9), 8 + z.hem - 10 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4, i + 3);
       for (let i = -n; i <= n; i++) feather(p, MID + (i / n) * half(z.hem), 8 + z.hem - 1 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4 * s, i);
       return p;
     });
