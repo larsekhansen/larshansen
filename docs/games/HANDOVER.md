@@ -3542,6 +3542,7 @@ Before: `tools/review/o131/before.md`; after, with every number: `after.md`; sco
 - **`&undressed`** takes the balcony away too.
 - **Slottet's heart sign** stands at column 207 when the city is dressed (66 before), where the last flag's ring finds it in view.
 - **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #457 (what is left), #463 for Lars.
 
 ## Known weak spots, as of order 16
 

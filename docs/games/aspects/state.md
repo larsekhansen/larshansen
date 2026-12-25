@@ -164,6 +164,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Twelve more flags answer. Nobody has felt one on a phone with the sound on.
+
 **Held on 25 December 2026 (the lead, after order 129, PR #456): 3.5.** A flag used to say "saved". Now the street behind it answers for a second or two and stays changed. A fault that was live is gone: on a slow phone the whole street was drawn half clear for half a second after every stomp (`apps/viking/tools/review/o129/after.md`). The builder proposed half a step; it waits for a person, as before: nobody has felt a stomp or a flag on a phone with the sound on.
 
 **Moved after order 94 (the lead, 15 December 2026): 3 to 3.5.** Since order 94 (ADR 0076): the shake decays and has a way: a stomp 2 px down over 8 steps, a landing from over three tiles 1 px over 6, a hit 2 px the way the blow knocks him over 8, a troll's club or a boss's slam 3 px over 10; held through the hold after a blow; two blows never add past the larger; the bar and the pad never move; none under reduced motion (held by `render/feel.test.ts`). The 3-anchor's "shakes are small fixed offsets" is gone, and the take-off adds a push to order 73's stretch and dips. Not 4: no touch where the device allows (G20), no ranked list of event sizes beyond the shake's four, no true pause of the rules on a stomp (G18), and nobody with sound on has called the hits heavy.
@@ -289,6 +291,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 25 December 2026 (the lead, after order 131, PR #462): 3.** One more moment that is not like the others, at the end of the fourth level. Nothing new to do in it.
+
 **Held on 25 December 2026 (the lead, after order 129, PR #456): 3.** Fifteen small moments, and nothing new to do in them. A player who dashes past a flag sees the start of the joke and not its end.
 
 **Held on 25 December 2026 (the lead, after order 128, PR #453): 3.** The first half minute has an event now, seen once. Nothing new to do.
@@ -373,6 +377,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3.5 of 5 (target 3, weight 1, confidence medium)
 
+**Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Between the first minute and the encore he was a name on signs. Now he is seen once more on the way, and he has seen the viking. It is above its target already.
+
 **Moved on 25 December 2026 (the lead, after order 128): 3 to 3.5.** The independent look's reason for 3 was that the villain is a poster until the encore. Since order 128 (ADR 0106, PR #453) the first visit to Langkaia begins at a calm quay, and he turns it to neon in five seconds without a word: back turned, one pose, a ring from his finger, a kiss, his wig left hanging (`apps/viking/tools/review/o128/after.md`). The cards' premise is seen, and he is somebody. Not higher: between that and the encore he is still a name on signs, the hero is mute, and nobody outside the work has seen it.
 
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.** The villain is a poster until the encore. Order 128 is about that.
@@ -392,6 +398,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Karl Johan on 17 May with the wrong man on the balcony, and the ski jump in a knitted hat, are jokes only this town can have. Lars has not been asked again whether it feels like Oslo.
 
 **Held on 25 December 2026 (the lead, after order 129, PR #456): 3.5.** Fourteen posters of places, a town clock or a path's sign and a heron, an urn or a kick-sled are new, and a flag now gives the place back. But they are landmarks still, in a row, and Lars's word that it "doesn't feel like Oslo" is older than all of it and has not been asked again.
 
@@ -868,6 +876,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Five levels of sixteen have Loki's own things on them now, a flag taking each off, and he himself is nearly caught in the fourth (`apps/viking/tools/review/o131/after.md`). The other eleven still have only the few pieces that stood there, and nobody outside the work has said what the game is about.
 
 **Moved on 25 December 2026 (the lead, after order 129): 3 to 3.5.** Both things that kept it at 3 are answered. **The loud half was almost absent from play** (strong pink on 0 to 0.2 % of the picture in all sixteen levels): since order 129 (ADR 0107, PR #456) Loki has put his own things on Oslo's landmarks, and at each of the fifteen flags of the first three levels a ring of daylight takes them off, each with its own small joke, and leaves the plain town behind (`apps/viking/tools/review/o129/after.md`); order 128 shows him doing it in the first seconds. **And there was no written goal that could refuse work:** ADR 0108 has three promises, in an order of precedence, which every order from 130 must answer to. Not 4: in thirteen levels only the few pieces that stood there already follow the rule, Lars has not read the goal, and nobody outside the work has said what the game is about.
 

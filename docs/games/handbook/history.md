@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 131: he waves from the balcony
+
+Order 131 (`orders/131-he-waves-from-the-balcony.md`; branch `balcony`; built and reviewed on 25 December, PR #462; ADR 0110, amending 0106). The next two levels of Loki's own things, and Loki. On 17 May
+he stands on the palace balcony in a white glove and waves to the crowd as if it had come for him. He sees the viking. He backs in behind his curtain, still waving, and the wig sticks between the
+halves. The lead had wanted him far off, seen from the last flag; the pictures said the palace is not in view from there, so he is close, and gone before anyone is within two tiles of him, however fast they
+come. Stortinget's dome has his hair, the theatre's columns are a chorus line, his washing hangs over the roadworks, and the ski jump at Holmenkollen wears a knitted hat, a scarf and shades.
+
+The builder also wrote the first test that measures how much his things flash as they come off (ADR 0098). It caught three of its own, and two that order 129 had put live that morning, over the limit at
+desktop size: Langkaia's tower and Rådhuset's ship. The lead had missed them, since nothing measured it. Both were calmed in the same round, and the test excepts nothing.
+
+What it left: for Lars, #463; for nobody, #457 (eleven levels to dress).
+
 ## Order 130: one step closer
 
 Order 130 (`orders/130-one-step-closer.md`; branch `closer`; built and reviewed on 25 December, PR #459; ADR 0109, amending 0066). The fourth point of the independent look. Upright on an
