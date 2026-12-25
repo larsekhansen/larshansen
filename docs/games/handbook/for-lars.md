@@ -782,7 +782,7 @@ https://larshansen.dev/viking/?debug&told&level=radhuset&x=2050
 
 It is 17 May at Slottet, and the wrong man is on the
 palace balcony. Walk right, and look up:
-https://larshansen.dev/viking/?debug&told&level=slottet&x=3300
+https://larshansen.dev/viking/?debug&told&level=slottet&x=3390
 He has dressed up Karl Johan and Holmenkollen too, a
 thing at every flag. The first flag at Slottet, and
 the top of the ski jump:
