@@ -43,6 +43,18 @@ export interface Arena {
   ahead?: number;
 }
 
+/**
+ * A level drawn closer on an upright phone (order 130). `down`: where a drop is deeper than the closer view shows of itself, the view looks
+ * down: between `x0` and `x1` (world x), with his feet at `y` or higher, by `by` art px, eased in over four tiles across and two up; by
+ * `short` where the screen is short (`SHORT` in `alive/closer.ts`: a browser's bars take a fifth of it), `by` if left out.
+ * `opens`: how much farther ahead the view stands as the level opens, before he runs, art px: a far layer goes less than the lane does, so what
+ * it shows ahead of him there is less than in the page's own view (Loki on his tower at Langkaia).
+ */
+export interface Closer {
+  opens?: number;
+  down?: readonly { x0: number; x1: number; y: number; by: number; short?: number }[];
+}
+
 export interface Words {
   nb: string;
   en: string;
@@ -408,6 +420,11 @@ export interface LevelDef {
    * blips (`render/feel.ts`). A line not named is the narrator's (a hint, what a boss is doing), with none.
    */
   spoken?: { who: "hero" | "raven" | "loki" | "troll" | "plough" | "serpent"; keys: readonly string[] };
+  /**
+   * The level has earned the closer view on an upright phone (order 130, ADR 0109, `alive/closer.ts`): he sees as far ahead there, and what he
+   * lands on, as with the page's own width. `game/closer.test.ts` holds it; DESIGN.md says what an author must check.
+   */
+  closer?: Closer;
   /**
    * The boss's arena (order 83, ADR 0065): while he is in it and the boss is awake, the camera frames it (`alive/arena.ts`). World x:
    * its two ends, and where he is in it from (where he wakes the boss, or a little before).

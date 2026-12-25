@@ -12,7 +12,7 @@ import { FINISH_WORDS } from "../render/finish";
 import { BAR_CAP, giftPlate } from "../render/lettering";
 import { width as letterWidth, writes } from "../render/letters";
 import { padLayout, type Insets } from "../render/pad";
-import { MIN_WIDTH } from "../view";
+import { closerView } from "./closer";
 import { GIFT, GIFT_WORDS, KINDS, forget, given, giftLayout, type GiftKind } from "./gifts";
 
 // Order 109 (ADR 0091): a gift's moment is the page's. These hold that the rules step as they did, step for step, with the shield's moment
@@ -264,9 +264,10 @@ describe("a gift's moment on every phone (order 109)", () => {
         for (const d of ["key", "touch", "pad"] as const)
           for (const [w, h] of SIZES)
             for (const dpr of [1, 2, 3])
-              for (const safe of NOTCHES) {
+              // Drawn closer or not (order 130): a gift may be won in either.
+              for (const closer of [false, true]) for (const safe of NOTCHES) {
                 if ((safe.top > 0) !== h > w && (safe.top > 0 || safe.left > 0 || safe.right > 0)) continue;
-                const v = viewFor(w, h, dpr, MIN_WIDTH);
+                const v = viewFor(w, h, dpr, closerView(w, h, dpr, closer).min);
                 const px = Math.max(11, Math.round(4.3 * (v.k / dpr)));
                 const bar = safe.top + (h > w ? 85 : 39);
                 const phone = w < 1000;

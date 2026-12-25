@@ -1525,6 +1525,7 @@ const FALLS: LevelDef["falls"] = {
 
 export const STORTINGET: LevelDef = {
   id: "stortinget",
+  closer: {},
   rune: 7,
   name: "Stortinget",
   landmark: { nb: "T-banestasjonen", en: "The T-bane station" },

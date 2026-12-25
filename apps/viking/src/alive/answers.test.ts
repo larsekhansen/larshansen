@@ -21,7 +21,7 @@ import { ANY_METHOD, areaRecorder, deltaE, parseColour, skyOf, tinted, type Rgb 
 import { drawTiles } from "../render/tiles";
 import "./langkaiaanswers";
 import { FLIGHT_STEPS, BACK_STEPS, RING_STEPS, SWING_STEPS, AWAY_STEPS, CHEER_STEPS, answersOf, drawAnswers, forgetAnswers, resetAnswers, stepAnswers, type Answer } from "./answers";
-import { MIN_WIDTH } from "../view";
+import { closerView } from "./closer";
 
 // What answers him (order 54, `alive/answers.ts`). For every answer of every level:
 // 1. it fires on its cause (he comes by, walks through it, lands by it) and on nothing else, and it stops (comes to rest, or its
@@ -173,7 +173,7 @@ const union = (a: Box, b: Box): Box => {
  * as its words, in either language, in the widest font the game is seen in here (`render/widest.ts`), at the phone's sizes the frame test
  * walks and a desktop's (the kit's `boardWidth`: the words' width in art pixels and 8, even), the widest of them.
  */
-const SCREENS = [[390, 844, 3], [360, 640, 3], [844, 390, 3], [667, 375, 2], [1280, 800, 1]].map(([w, h, d]) => ({ k: viewFor(w, h, d, MIN_WIDTH).k, d }));
+const SCREENS = [[390, 844, 3], [360, 640, 3], [844, 390, 3], [667, 375, 2], [1280, 800, 1]].flatMap(([w, h, d]) => [...new Set([false, true].map((closer) => viewFor(w, h, d, closerView(w, h, d, closer).min).k))].map((k) => ({ k, d })));
 const UNITS = SCREENS.map(({ k, d }) => k / d);
 /** The game's own letters' cell on a screen (order 91, `render/lettering.ts`). */
 const cellAt = ({ k, d }: { k: number; d: number }) => cellOf(Math.max(11, Math.round((4.3 * k) / d)), d);

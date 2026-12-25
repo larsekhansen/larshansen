@@ -778,6 +778,24 @@ https://larshansen.dev/viking/?debug&told&level=radhuset&x=2050
    or do you run past before you have seen it?
 3. Which place should he dress up next?
 
+## One step closer (130)
+
+On a phone held upright the game is drawn a fifth
+larger in eight levels: Langkaia, Rådhuset, Slottet,
+Akerselva, Stortinget, Ekeberg, Vigelandsparken and
+Østensjøvannet. You see as far ahead as before; what
+you see less of is behind him. Closer, then as it was:
+https://larshansen.dev/viking/?debug&told&level=langkaia
+https://larshansen.dev/viking/?debug&wide&told&level=langkaia
+https://larshansen.dev/viking/?debug&told&level=slottet
+https://larshansen.dev/viking/?debug&wide&told&level=slottet
+1. Is it better in the hand, or does it feel cramped?
+2. Run right, then turn and run left. Does the view
+   follow you, or does it get in the way?
+3. The other levels are as they were (a boss, or
+   something that must be seen from afar). Do you
+   notice the step between two levels, and mind it?
+
 ## The page
 
 One page, for the game in your hand. Open

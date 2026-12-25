@@ -3,7 +3,8 @@ import { LOOK_AHEAD, follow } from "@larshansen/pixelkit/camera";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
-import { AHEAD_STEPS, EASY, LAG, ROOM, TURN_STEPS, arrowFor, createLead, dangerOf, leadOf, threats } from "./lead";
+import { AHEAD_STEPS, EASY, LAG, ROOM, TURN_STEPS, arrowFor, backCut, createLead, dangerOf, leadOf, threats } from "./lead";
+import { closerView } from "./closer";
 import { WINDUP, enemyBox, type EnemyDef } from "../game/enemies";
 import { newPlay, stepPlay, type Play, type PlayIntent } from "../game/play";
 import { PROMISE_PHONES } from "../game/framewalk";
@@ -42,11 +43,21 @@ const levelWith = (enemies: EnemyDef[]): LevelDef =>
     art: { back() {}, ground: () => ({ top: "", dot: "", fill: "" }), ledges: {} }
   }) as unknown as LevelDef;
 
-/** The views the promise is held at: the three phones upright at the page's minimum. */
-const VIEWS = PROMISE_PHONES.map(([w, h, d]) => ({ name: `${w}x${h}@${d}`, ...viewFor(w, h, d, MIN_WIDTH) }));
+/**
+ * The views the promise is held at: the three phones upright, at the page's minimum and as a closer level is drawn (order 130), with what
+ * that has less of across.
+ */
+const viewsAt = (closer: boolean) =>
+  PROMISE_PHONES.map(([w, h, d]) => {
+    const { min, less } = closerView(w, h, d, closer);
+    return { name: `${w}x${h}@${d}`, less: less.w, closer, ...viewFor(w, h, d, min) };
+  });
+const OWN = viewsAt(false);
+const CLOSER = viewsAt(true);
+const VIEWS = [...OWN, ...CLOSER];
 
-/** A camera stepped as the page steps it, across only (up and down is his own and does not matter on plain ground). */
-function camera(vw: number) {
+/** A camera stepped as the page steps it, across only (up and down is his own and does not matter on plain ground); `less`: a closer view's. */
+function camera(vw: number, less = 0) {
   const lead = createLead();
   let cam: { x: number; y: number } | null = null;
   return {
@@ -54,9 +65,10 @@ function camera(vw: number) {
     step(p: Play, keep = true) {
       const b = p.body;
       const focus = { x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h / 2, facing: b.facing as number };
-      focus.x += leadOf(lead, focus.facing, b.vx, STEP, cam === null);
+      focus.x += leadOf(lead, focus.facing, b.vx, STEP, cam === null, false, less);
+      if (less) focus.x = backCut(lead, focus.x, less, vw, p.map.width);
       focus.facing = 0;
-      if (keep) threats(p, focus, vw, Math.sign(lead.face) || b.facing);
+      if (keep) threats(p, focus, vw, Math.sign(lead.face) || b.facing, b.vx, less ? lead : undefined);
       cam = follow(cam ?? { x: 0, y: 0 }, focus, { width: p.map.width, bottom: p.map.height }, { w: vw, h: 400 }, STEP, cam === null);
       return cam;
     }
@@ -131,13 +143,67 @@ describe("the camera's lead (G24)", () => {
   });
 });
 
+describe("a closer view (order 130, ADR 0109): what it has less of is behind him", () => {
+  /** Him along plain ground by `keys`, at each phone's own view and its closer one: the view's edges and its middle, step by step. */
+  const beside = (keys: (i: number) => PlayIntent, steps: number) =>
+    OWN.map((own, i) => {
+      const near = CLOSER[i];
+      const p = newPlay(levelWith([]), { feel: SNAPPY });
+      // Well away from the world's start, where every view stands at its edge.
+      p.body.x += 1600;
+      const cams = [camera(own.w), camera(near.w, near.less)];
+      cams.forEach((c) => c.step(p));
+      const at: { hx: number; facing: number; x: [number, number] }[] = [];
+      for (let n = 0; n < steps; n++) {
+        stepPlay(p, keys(n));
+        const [a, b] = cams.map((c) => c.step(p).x);
+        at.push({ hx: p.body.x + PLAYER.w / 2, facing: p.body.facing, x: [a, b] });
+      }
+      const ahead = (n: number, v: 0 | 1) => (at[n].facing > 0 ? at[n].x[v] + [own, near][v].w - at[n].hx : at[n].hx - at[n].x[v]);
+      const most = (v: 0 | 1, order: 1 | 2) => {
+        let m = 0;
+        for (let n = 2; n < steps; n++) m = Math.max(m, Math.abs(order === 1 ? at[n].x[v] - at[n - 1].x[v] : at[n].x[v] - 2 * at[n - 1].x[v] + at[n - 2].x[v]));
+        return m;
+      };
+      return { own, near, at, ahead, most };
+    });
+
+  test("one whole step closer on the three phones: 196, 181 and 182 across", () => {
+    expect(CLOSER.map((v) => v.w)).toEqual([196, 181, 182]);
+    expect(CLOSER.map((v, i) => v.k - OWN[i].k)).toEqual([1, 1, 1]);
+  });
+
+  test("standing, setting off, at a full run and stopping, the edge ahead stands where the page's own view has it", () => {
+    for (const b of beside((n) => (n >= 60 && n < 300 ? RIGHT : IDLE), 480)) {
+      for (let n = 0; n < b.at.length; n++) expect(Math.abs(b.ahead(n, 1) - b.ahead(n, 0)), `${b.own.name} at step ${n}`).toBeLessThan(0.25);
+      // And he is not at the view's very side: at a full run a third of the way in from the middle, standing more.
+      expect(b.near.w - b.ahead(299, 1)).toBeGreaterThan(24);
+      expect(b.near.w - b.ahead(479, 1)).toBeGreaterThan(48);
+    }
+  });
+
+  test("on a turn no step of the view is faster than the page's own, nor changes its pace more, running or standing; and the edge ahead is there within a second", () => {
+    const turns: [string, (n: number) => PlayIntent, number][] = [
+      ["at a full run", (n) => (n < 200 ? RIGHT : LEFT), 200],
+      ["standing", (n) => (n === 200 ? LEFT : IDLE), 200],
+      ["looking over his shoulder and back", (n) => (n % 40 === 0 ? RIGHT : n % 40 === 20 ? LEFT : IDLE), 0]
+    ];
+    for (const [what, keys, from] of turns)
+      for (const b of beside(keys, 400)) {
+        expect(b.most(1, 1), `${what}, ${b.own.name}: its fastest step`).toBeLessThanOrEqual(b.most(0, 1) + 0.01);
+        expect(b.most(1, 2), `${what}, ${b.own.name}: its largest change`).toBeLessThanOrEqual(b.most(0, 2) + 0.01);
+        if (from) expect(b.ahead(from + 75, 1), `${what}, ${b.own.name}`).toBeGreaterThan(b.ahead(from + 75, 0) - 1);
+      }
+  });
+});
+
 /**
- * Him at a full run from column 10 straight at `defs` (the page's body), the camera as the page's at a view `vw` wide (`keep`: what can
+ * Him at a full run from column 10 straight at `defs` (the page's body), the camera as the page's at the view `v` (`keep`: what can
  * reach him kept in view), `keys` saying what he does each step; `each` is told every step (the play as it is then, and the camera).
  */
-function run(defs: EnemyDef[], vw: number, steps: number, each: (p: Play, cam: { x: number; y: number }, i: number, thrown: number[], run: number) => boolean | void, keys: (i: number) => PlayIntent = () => RIGHT, keep = true) {
+function run(defs: EnemyDef[], v: { w: number; less?: number }, steps: number, each: (p: Play, cam: { x: number; y: number }, i: number, thrown: number[], run: number) => boolean | void, keys: (i: number) => PlayIntent = () => RIGHT, keep = true) {
   const p = newPlay(levelWith(defs), { feel: SNAPPY });
-  const c = camera(vw);
+  const c = camera(v.w, v.less);
   c.step(p, keep);
   for (let i = 0; i < steps; i++) {
     const ev = stepPlay(p, keys(i));
@@ -156,7 +222,8 @@ describe("what can reach him is kept in view (ADR 0008, order 84)", () => {
     ["one with 10 tiles (Gamlebyen's archers)", thrower({ straight: true, lead: true, faces: -1, reach: 10 })],
     ["a thrower either way with 7 tiles, passed and left behind", thrower({})]
   ] as [string, EnemyDef][])
-    for (const v of VIEWS)
+    // A level whose throwers reach further than a closer view shows is not drawn closer (order 130, `closer.test.ts`).
+    for (const v of def.reach === 12 ? OWN : VIEWS)
       test(`${what}: every throw in view and told of a second first, on ${v.name} (${v.w} across)`, () => {
         const bad: string[] = [];
         let throws = 0;
@@ -165,7 +232,7 @@ describe("what can reach him is kept in view (ADR 0008, order 84)", () => {
           let since = -1;
           run(
             [{ ...def, offset: Math.round((k * period) / 10) }],
-            v.w,
+            v,
             420,
             (p, cam, i, thrown, speed) => {
               const e = p.enemies[0];
@@ -194,7 +261,7 @@ describe("what can reach him is kept in view (ADR 0008, order 84)", () => {
       test(`${what}, he running straight at it: in view a second or more before it reaches him, on ${v.name} (${v.w} across)`, () => {
         let seen = -1;
         let met = -1;
-        run([def], v.w, 400, (p, cam, i) => {
+        run([def], v, 400, (p, cam, i) => {
           const e = p.enemies[0];
           if (seen < 0 && middleIn(cam, v.w, e)) seen = i;
           const box = enemyBox(e, p.t);
@@ -206,12 +273,12 @@ describe("what can reach him is kept in view (ADR 0008, order 84)", () => {
       });
 
   test("without them kept in view, the longest reach is thrown from off screen at the narrowest phone at some beat (the test can fail)", () => {
-    const v = VIEWS.find((x) => x.w === Math.min(...VIEWS.map((y) => y.w)))!;
+    const v = OWN.find((x) => x.w === Math.min(...OWN.map((y) => y.w)))!;
     let off = 0;
     for (let k = 0; k < 10; k++)
       run(
         [thrower({ straight: true, lead: true, faces: -1, reach: 12, offset: k * 12 })],
-        v.w,
+        v,
         300,
         (p, cam, _i, thrown) => {
           if (thrown.length && !wholly(cam, v.w, { x: p.enemies[0].x, w: p.enemies[0].w + 2 })) off++;
@@ -253,7 +320,7 @@ describe("a threat he only faces, and him at the side (order 95, #274)", () => {
       for (let c = 18; c < 40; c++) {
         const p = newPlay(levelWith([{ ...rat, c }]), { feel: SNAPPY });
         p.body.facing = 1;
-        const cam = camera(v.w);
+        const cam = camera(v.w, v.less);
         let at = cam.step(p);
         for (let i = 0; i < 90; i++) {
           stepPlay(p, IDLE);

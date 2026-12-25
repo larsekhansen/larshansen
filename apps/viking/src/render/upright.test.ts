@@ -25,7 +25,10 @@ const FLAT = 0.2;
  * (the fjord's islands, a ferry's wake and the far shore; the harbour's depth strips and a mooring; what the mirror mirrors) and none is
  * named now.
  */
-const FLAT_NAMED: Record<string, { most: number; why: string }> = {};
+const FLAT_NAMED: Record<string, { most: number; why: string }> = {
+  // Order 130: closer, on a screen 360 x 640, the strip of fjord beside the town hall is out of view, and its bricks' courses are all there is between the windows' rows.
+  radhuset: { most: 0.317, why: "the town hall's own wall under the clock, bricks, panels and windows" }
+};
 
 /**
  * Order 96 (#256, ADR 0078): the most of the screen under the bar the plain rows over his head may take in all, in every level under
@@ -60,7 +63,8 @@ const HELD: Record<string, { sky?: number; under?: number; at?: string; why: str
   korketrekkeren: { sky: 0.285, why: "evening clouds lit from below over the run (0.307 before)" },
   bjorvika: { sky: 0.275, why: "evening clouds lit from below over the site (0.301 before)" },
   // Order 84 (ADR 0066): at 216 across the same plain rows are a quarter larger on the screen (`k` 4 to 5), so 15.5 % became 16.6 %.
-  ostensjovannet: { under: 0.175, at: "over the lake", why: "the lake's old mud under its bed past the map's foot, where the bed's one tile repeated (0.185 before; held at 0.155 at 240 across)" },
+  // Order 130 (ADR 0109): drawn one step closer the same rows are a fifth larger again, 18.5 %.
+  ostensjovannet: { under: 0.19, at: "over the lake", why: "the lake's old mud under its bed past the map's foot, where the bed's one tile repeated (0.185 before; held at 0.155 at 240 across)" },
   gamlebyen: { under: 0.405, why: "the medieval town's layer under the old town, a buried wall and a pile in it (0.447 before)" }
 };
 

@@ -16,7 +16,7 @@ import { padLayout } from "./pad";
 import { drawTiles, drawWater } from "./tiles";
 import "../alive/ground";
 import "../alive/props";
-import { MIN_WIDTH } from "../view";
+import { closerView, lookDown } from "../alive/closer";
 
 // The upright frame drawn as the page draws it (order 45), for `upright.test.ts` and its workers (`upright.worker.ts`): places of a level's
 // scripted route framed by the page's own camera rule with the pad, and a canvas of its own in typed arrays that composites the passes.
@@ -277,12 +277,15 @@ async function placesOf(id: string, def: LevelDef): Promise<{ play: Play; at: Pl
 }
 
 export function framed(p: Play, at: Place, w: number, h: number) {
-  const v = viewFor(w, h, DPR, MIN_WIDTH);
+  const { min, less } = closerView(w, h, DPR, !!p.def.closer);
+  const v = viewFor(w, h, DPR, min);
   const unit = v.k / DPR;
   const slots = padLayout(w, h, { top: 0, right: 0, bottom: 0, left: 0 });
   const buttons = [slots.move, slots.enter, slots.jump, ...(p.pole ? [slots.dash] : [])];
   const body = { ...p.body, x: at.x, y: at.y, vx: 0, vy: 0, onGround: true, facing: 1 as const };
-  const focus = { x: body.x + PLAYER.w / 2, y: body.y + PLAYER.h / 2, facing: 1 };
+  // A closer level's view (order 130): its back cut off, and looking down where it does.
+  const own = (v.w + less.w) / 2;
+  const focus = { x: less.w ? Math.max(own + (p.def.closer?.opens ?? 0), Math.min(p.map.width - own, body.x + PLAYER.w / 2)) + less.w / 2 : body.x + PLAYER.w / 2, y: body.y + PLAYER.h / 2 + (less.h ? lookDown(p.def.closer, body.x + PLAYER.w / 2, body.y + PLAYER.h, less.short) : 0), facing: 1 };
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bounds = { width: p.map.width, bottom: Math.max(floor, Math.round(focus.y + v.h / 3)), top: (BAR * DPR) / v.k };
   const cam = frame({ x: 0, y: 0 }, focus, bounds, v, 1000 / 60, true, { buttons, unit, him: body, facing: 1, vy: 0 });

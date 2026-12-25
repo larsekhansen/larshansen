@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { WINDOW, steady, type Focus } from "@larshansen/pixelkit/camera";
+import { LOOK_AHEAD, WINDOW, steady, type Focus } from "@larshansen/pixelkit/camera";
 import { CLASSIC, PLAYER, TILE, type Feel } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
@@ -28,9 +28,10 @@ import { view } from "@larshansen/pixelkit/paint";
 import { soften, streetAt } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 import { createZone, frameArena, lookUp, type Zone } from "../alive/arena";
-import { arrowFor, createLead, leadOf, threats, type Lead } from "../alive/lead";
+import { AHEAD_STEPS, arrowFor, backCut, createLead, leadOf, threats, wayOf, type Lead } from "../alive/lead";
+import { closerView, lookDown, type Less } from "../alive/closer";
 import { WINDUP, enemyBox, type Enemy } from "./enemies";
-import { MIN_WIDTH, padSides } from "../view";
+import { padSides } from "../view";
 
 // The walk of `game/frame.test.ts` (orders 21 to 65; what it holds is said there), in a module of its own since order 65 so each level's
 // walk runs in a worker (`game/frame.worker.ts`), four side by side. On the suite's thread, after the reduced-motion test, the same walk
@@ -100,6 +101,8 @@ interface Shot {
   lead: Lead;
   /** His x at the step before (order 95: his motion, what carries him included, for `threats`). */
   px: number | null;
+  /** What a closer level's view has less of than the page's own (order 130). */
+  less: Less;
   /** The furthest the camera had to rise for the buttons, in CSS pixels. */
   lift: number;
   /** The most it moved in a frame beyond what it moves without the buttons (a jolt), in CSS pixels; and where it was. */
@@ -135,20 +138,21 @@ function bankFaults(s: Shot, was: Map<number, BankTree & { drawn: boolean }> | u
 
 const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-/** A screen `w` x `h` CSS px at `dpr` with its safe areas, its camera not yet placed. */
-function shotOf(w: number, h: number, dpr: number, label: string, safe: Insets, minWidth = MIN_WIDTH): Shot {
-  const v = viewFor(w, h, dpr, minWidth);
+/** A screen `w` x `h` CSS px at `dpr` with its safe areas, its camera not yet placed; `closer`: the level is drawn closer upright (order 130). */
+function shotOf(w: number, h: number, dpr: number, label: string, safe: Insets, closer: boolean): Shot {
+  const { min, less } = closerView(w, h, dpr, closer);
+  const v = viewFor(w, h, dpr, min);
   const unit = v.k / dpr;
-  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe, MIRROR), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), px: null, lift: 0, jolt: 0, move: 0, last: null };
+  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe, MIRROR), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), px: null, less, lift: 0, jolt: 0, move: 0, last: null };
 }
 
-function shots(): Shot[] {
+function shots(closer: boolean): Shot[] {
   const out: Shot[] = [];
   for (const [w, h] of SCREENS)
     for (const dpr of w === 667 ? [2] : DPRS)
       for (const [label, safe] of [["", NONE], [" notched", notched(w, h)], [" notch left", oneSide(w, h, "left")], [" notch right", oneSide(w, h, "right")]] as const) {
         if (!safe) continue;
-        out.push(shotOf(w, h, dpr, label, safe));
+        out.push(shotOf(w, h, dpr, label, safe, closer));
       }
   return out;
 }
@@ -179,16 +183,19 @@ function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number
   const focus: Focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y, facing: b.facing };
   // His lead (order 84), then a boss's arena framed while he is in it and it is awake (order 83), or else what can reach him kept in
   // view (order 84), as `camera()` in main.ts asks feel's file (`framing`).
-  if (how.lead) {
-    focus.x += leadOf(s.lead, focus.facing, b.vx, 1000 / 60, snap, p.riding);
-    focus.facing = 0;
-  }
   // His motion in the last step, what carries him included (order 95, `dangerOf`); the threats, then the arena eased from there.
   const moved = s.px === null ? b.vx : b.x - s.px;
   s.px = b.x;
-  if (how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing, moved);
+  if (how.lead) {
+    focus.x += leadOf(s.lead, focus.facing, b.vx, 1000 / 60, snap, p.riding, s.less.w, wayOf(p, moved));
+    if (s.less.w) focus.x = backCut(s.lead, focus.x, s.less.w, v.w, p.map.width, p.def.closer?.opens);
+    focus.facing = 0;
+  }
+  if (how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing, moved, s.less.w ? s.lead : undefined);
   frameArena(s.zone, p, focus, v.w, 1000 / 60, snap, false, how.lead && v.w > v.h ? padSides(buttons(s, p), s.css.w, s.unit) : undefined);
   focus.lookUp = lookUp(p.def.above, b.x + PLAYER.w / 2, focus.y, v.h, s.bar);
+  // A closer view looks down where a drop is deeper than it shows (order 130): the height it follows, so its lowest goes down with it.
+  if (s.less.h) focus.y += lookDown(p.def.closer, b.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, s.less.short);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };
@@ -365,6 +372,7 @@ function panelFaults(s: Shot, cam: { x: number; y: number }, p: Play, lines: str
 function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }): { x: number; y: number } {
   const v = s.view;
   const focus = { x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h / 2, facing: b.facing };
+  if (s.less.h) focus.y += lookDown(p.def.closer, focus.x, focus.y + PLAYER.h / 2, s.less.short);
   const floor = p.def.floor?.(focus.x) ?? p.map.height;
   const bounds = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor, top: s.bar };
   return frame({ x: 0, y: 0 }, focus, bounds, v, 1000 / 60, true, { buttons: buttons(s, p), unit: s.unit, him: b, facing: b.facing, vy: 0 });
@@ -375,7 +383,7 @@ function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }):
  * after `frames` live ones a sixtieth apart; `bare` is the still's place as if no pad were up (order 128, #451). In CSS pixels.
  */
 export function stands(p: Play, [w, h, dpr]: [number, number, number], frames: number) {
-  const s = shotOf(w, h, dpr, "", NONE);
+  const s = shotOf(w, h, dpr, "", NONE, !!p.def.closer);
   look(s, p);
   const css = (at: { x: number; y: number }) => ({ x: at.x * s.unit, y: at.y * s.unit });
   const still = css(s.cam!);
@@ -484,7 +492,7 @@ const DEPTH_AT = new Set(["390x844@3", "844x390@3"]);
 
 /**
  * The phones the pictures stand for (order 84, `tools/shots.ts`'s `PHONES`), upright, with no notch: where ADR 0008's promise is held on
- * the snappy body's walk (`fair`). Each at the page's own view (`MIN_WIDTH`): 235, 217 and 218 art pixels across.
+ * the snappy body's walk (`fair`). Each at the page's own view (`MIN_WIDTH`) 235, 217 and 218 art pixels across; a closer level's (order 130) 196, 181 and 182.
  */
 export const PROMISE_PHONES: [number, number, number][] = [
   [390, 844, 3],
@@ -605,7 +613,7 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy"), feel });
   const snappy = feel === SNAPPY;
   const pilot = autopilot((snappy ? ROUTES.SNAPPY_OWN[id] : undefined) ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
-  const all = shots();
+  const all = shots(!!def.closer);
   const bad: string[] = [];
   // The words (order 60): each fault once, by where and what.
   const wordy = all.filter((s) => WORDS_AT.has(s.name.split(" ")[0]));
@@ -646,7 +654,7 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const snowy = !snappy && (def.sky === "winter" || def.sky === "winterday" || id === "langkaia");
   const airs: string[] = [];
   // ADR 0008's promise on the three phones upright (order 84), with the page's body.
-  const watches: Watch[] = snappy ? PROMISE_PHONES.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } })) : [];
+  const watches: Watch[] = snappy ? PROMISE_PHONES.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE, !!def.closer), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } })) : [];
   const fair: string[] = [];
   for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
     const k = pilot(p);
@@ -757,15 +765,15 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
 
 /**
  * ADR 0008's promise alone along a level's route with the snappy body (order 84's tools: `apps/viking/tools/review/o84/`): the faults and
- * least margins on each phone (`[w, h, dpr]`, upright unless given otherwise), at a view at least `minWidth` wide and the camera leading as
+ * least margins on each phone (`[w, h, dpr]`, upright unless given otherwise), with the level drawn `closer` or not (its own if not said) and the camera leading as
  * `how` says. The suite asks `walkLevel`; this is for a before and an after side by side.
  */
-export async function promiseWalk(id: string, phones: [number, number, number][] = PROMISE_PHONES, minWidth = MIN_WIDTH, how: How = PAGE): Promise<{ fair: string[]; margins: string[]; pad: string[] }> {
+export async function promiseWalk(id: string, phones: [number, number, number][] = PROMISE_PHONES, closer?: boolean, how: How = PAGE): Promise<{ fair: string[]; margins: string[]; pad: string[] }> {
   const def = await loadLevel(id);
   const i0 = id === "encore" ? ORDER.length : ORDER.indexOf(id);
   const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy"), feel: SNAPPY });
   const pilot = autopilot(ROUTES.SNAPPY_OWN[id] ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
-  const watches: Watch[] = phones.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE, minWidth), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } }));
+  const watches: Watch[] = phones.map(([w, h, d]) => ({ s: shotOf(w, h, d, "", NONE, closer ?? !!def.closer), seen: new Map(), since: new Map(), near: new Set(), where: new Map(), start: [], least: { near: [Infinity, ""], throw: [Infinity, ""] } }));
   const fair: string[] = [];
   const pad = watches.map(() => ({ under: 0, lifted: 0, most: 0, steps: 0, edge: 0, near: 0, still: 0, stillEdge: 0 }));
   for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
@@ -792,3 +800,248 @@ export async function promiseWalk(id: string, phones: [number, number, number][]
   return { fair, pad: watches.map((w, i) => `${w.s.name}: him and the ground ahead under a button at ${pad[i].under} of ${pad[i].steps} steps; the view lifted for the pad at ${pad[i].lifted}, at most ${pad[i].most.toFixed(1)} CSS px; his middle under 16 art px from the view's side at ${pad[i].edge}, under 40 at ${pad[i].near}; still on the ground at ${pad[i].still}, of them under 16 from the side at ${pad[i].stillEdge}`), margins: watches.map((w) => `${w.s.name} (${w.s.view.w} across): the least lead of what came near him ${w.least.near[0]} steps (${w.least.near[1] || "none"}); of a throw ${w.least.throw[0]} (${w.least.throw[1] || "none"})${w.start.length ? `; in view from the start: ${w.start.join("; ")}` : ""}`) };
 }
 
+
+/** One phone's two views of the same walk (order 130): the page's own and the closer one, step by step. */
+interface Pair {
+  own: Shot;
+  near: Shot;
+  /** The views' top left at every step, own then near, x then y. */
+  at: number[];
+}
+/** A landing the closer view shows later than the page's own: steps in view before he left the ground for it, and what he had seen of it before. */
+interface Later {
+  before: number;
+  had: number;
+  out: number;
+  said: string;
+}
+/** What one closer phone's walk came to against the page's own width there. */
+export interface Sight {
+  phone: string;
+  across: [number, number];
+  /** The px ahead of him at a full run (he has gone one way half a second or more), the least and the mean of each; and the worst shortfall. */
+  run: { least: [number, number]; mean: [number, number]; short: number; steps: number; where: string; places: string[] };
+  /** The same standing on the ground, and a quarter and three quarters of a second after a turn (the least). */
+  still: { least: [number, number]; short: number; where: string };
+  turn: { quarter: [number, number]; late: [number, number] };
+  /** Steps his middle is within 16 and 40 px of the view's side. */
+  side: { at16: [number, number]; at40: [number, number]; still16: [number, number] };
+  /** The camera's fastest step across and up or down, and the largest change of its speed across from one step to the next, art px. */
+  pace: { x: [number, number]; y: [number, number]; change: [number, number]; where: string };
+  /** Where he landed: how many, how many were seen later than in the page's own view, and each of those. */
+  land: { all: number; later: Later[]; least: [number, number]; below: [number, number] };
+}
+
+/**
+ * Order 130's walk (ADR 0109): one level's route with the page's body, on each phone with the page's own view and with the closer one side by
+ * side. What it asks: at a full run he sees as far ahead; what he lands on was in view (under the bar, over the pad's bottom row) as many
+ * steps before he landed, or a second and a half; and how the camera moves.
+ */
+export async function sightWalk(id: string, phones: [number, number, number][] = PROMISE_PHONES): Promise<Sight[]> {
+  const def = await loadLevel(id);
+  const i0 = id === "encore" ? ORDER.length : ORDER.indexOf(id);
+  const p = newPlay(def, { pole: i0 > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: i0 > ORDER.indexOf("bygdoy"), feel: SNAPPY });
+  const pilot = autopilot(ROUTES.SNAPPY_OWN[id] ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
+  const pairs: Pair[] = phones.map(([w, h, d]) => ({ own: shotOf(w, h, d, "", NONE, false), near: shotOf(w, h, d, "", NONE, true), at: [] }));
+  // Him at every step: x, y, his speed across, whether he stands, his facing.
+  const him: number[] = [];
+  const lands: { n: number; x: number; y: number }[] = [];
+  let air = 0;
+  for (let n = 0; n < 60 * 400 && p.runeAt === null && p.run.state !== "done"; n++) {
+    const k = pilot(p);
+    if (!k) break;
+    stepPlay(p, k);
+    const b = p.body;
+    him.push(b.x, b.y, b.vx, b.onGround ? 1 : 0, b.facing);
+    // He lands after six steps or more in the air: where his feet are then.
+    if (b.onGround && air >= 6) lands.push({ n, x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h });
+    air = b.onGround ? 0 : air + 1;
+    for (const q of pairs) {
+      look(q.own, p);
+      look(q.near, p);
+      q.at.push(q.own.cam!.x, q.own.cam!.y, q.near.cam!.x, q.near.cam!.y);
+    }
+  }
+  const steps = him.length / 5;
+  return pairs.map((q) => {
+    const views = [q.own, q.near] as const;
+    const cam = (v: number, n: number) => ({ x: q.at[n * 4 + v * 2], y: q.at[n * 4 + v * 2 + 1] });
+    const hx = (n: number) => him[n * 5] + PLAYER.w / 2;
+    const ahead = (v: number, n: number) => (him[n * 5 + 4] > 0 ? cam(v, n).x + views[v].view.w - hx(n) : hx(n) - cam(v, n).x);
+    const least = (list: number[], v: number) => list.reduce((m, n) => Math.min(m, ahead(v, n)), Infinity);
+    const mean = (list: number[], v: number) => list.reduce((m, n) => m + ahead(v, n), 0) / Math.max(1, list.length);
+    const running: number[] = [];
+    const still: number[] = [];
+    const quarter: number[] = [];
+    const late: number[] = [];
+    let since = 999;
+    let fast = 0;
+    for (let n = 1; n < steps; n++) {
+      since = him[n * 5 + 4] !== him[n * 5 - 1] ? 0 : since + 1;
+      if (since === 15) quarter.push(n);
+      if (since === 45) late.push(n);
+      // At a full run: held a third of a second, and a second since he turned.
+      fast = Math.abs(him[n * 5 + 2]) >= SNAPPY.move.run - 0.05 ? fast + 1 : 0;
+      if (fast >= 20 && since >= 60) running.push(n);
+      if (Math.abs(him[n * 5 + 2]) < 0.05 && him[n * 5 + 3] && since >= 60) still.push(n);
+    }
+    // Short of the page's own view, but no more than what that shows with nothing about (its lean toward a threat far ahead is more than he sees
+    // on a plain street; a threat's own second is ADR 0008's, asked above).
+    const plain = (n: number) => q.own.view.w / 2 + LOOK_AHEAD + Math.abs(him[n * 5 + 2]) * AHEAD_STEPS;
+    const shortAt = (n: number) => Math.min(plain(n), ahead(0, n)) - ahead(1, n);
+    const worst = (list: number[]) => list.reduce((m, n) => (shortAt(n) > shortAt(m) ? n : m), list[0] ?? 1);
+    const places: string[] = [];
+    let from = -1;
+    let deep = 0;
+    running.forEach((n, i) => {
+      if (shortAt(n) > 1 && from < 0) (from = n), (deep = 0);
+      if (from >= 0) deep = Math.max(deep, shortAt(n));
+      if (from >= 0 && (shortAt(n) <= 1 || running[i + 1] !== n + 1)) places.push(`steps ${from} to ${n}, column ${Math.round(hx(from) / TILE)}: ${deep.toFixed(0)} px`), (from = -1);
+    });
+    const count = (v: number, px: number, only?: number[]) => (only ?? [...Array(steps).keys()]).filter((n) => Math.min(hx(n) - cam(v, n).x, cam(v, n).x + views[v].view.w - hx(n)) < px).length;
+    const pace = (v: number) => {
+      const m = { x: 0, y: 0, change: 0, at: 0 };
+      let put = -99;
+      for (let n = 2; n < steps; n++) {
+        // Put somewhere at once (a door, a lost life), the camera comes after him: not a pace.
+        if (Math.abs(him[n * 5] - him[n * 5 - 5]) > 8) put = n;
+        if (n - put < 60) continue;
+        const [a, b, c] = [cam(v, n), cam(v, n - 1), cam(v, n - 2)];
+        if (Math.abs(a.x - b.x) > m.x) [m.x, m.at] = [Math.abs(a.x - b.x), n];
+        m.y = Math.max(m.y, Math.abs(a.y - b.y));
+        m.change = Math.max(m.change, Math.abs(a.x - 2 * b.x + c.x));
+      }
+      return m;
+    };
+    const [po, pn] = [pace(0), pace(1)];
+    // How many steps running up to his landing the place he lands on had been in view.
+    const inView = (v: number, l: { x: number; y: number }, n: number) => {
+      const s = views[v];
+      const c = cam(v, n);
+      const row = Math.min(s.slots.move.y, s.slots.jump.y) / s.unit;
+      return l.x >= c.x + 2 && l.x <= c.x + s.view.w - 2 && l.y - 2 >= c.y + s.bar && l.y + 2 <= c.y + row;
+    };
+    const seenFor = (v: number, l: { n: number; x: number; y: number }, seen = true, from = l.n) => {
+      let k = 0;
+      while (from - k >= 0 && k < 600 && inView(v, l, from - k) === seen) k++;
+      return k;
+    };
+    const later: Later[] = [];
+    const seen: [number, number] = [Infinity, Infinity];
+    const below: [number, number] = [Infinity, Infinity];
+    for (const l of lands) {
+      const [a, b] = [seenFor(0, l), seenFor(1, l)];
+      seen[0] = Math.min(seen[0], a);
+      seen[1] = Math.min(seen[1], b);
+      // The step he left the ground for it, and how long before that it was in view (minus: he was in the air already as it came).
+      let n = l.n - 1;
+      while (n > 0 && !him[n * 5 + 3]) n--;
+      const before = b - (l.n - n);
+      if (b < a && b < 90) {
+        // A place he had passed: how long it was out of the closer view before this, and how long in it before that.
+        const out = seenFor(1, l, false, l.n - b);
+        const had = seenFor(1, l, true, l.n - b - out);
+        const where = `column ${Math.round(l.x / TILE)} row ${Math.round(l.y / TILE)}`;
+        later.push({ before, had, out, said: `step ${l.n}, ${where}: ${a} to ${b}, ${before} before he left the ground (${a - (l.n - n)})${had ? `, after ${had} in view and ${out} out of it` : ""}` });
+      }
+      // The rows in view below him, over the pad's row, as he left the ground for it.
+      if (l.y > him[n * 5 + 1] + PLAYER.h + 8)
+        views.forEach((s, v) => (below[v] = Math.min(below[v], cam(v, n).y + Math.min(s.slots.move.y, s.slots.jump.y) / s.unit - him[n * 5 + 1] - PLAYER.h)));
+    }
+    const wr = worst(running);
+    const ws = worst(still);
+    return {
+      phone: q.own.name,
+      across: [q.own.view.w, q.near.view.w],
+      run: { least: [least(running, 0), least(running, 1)], mean: [mean(running, 0), mean(running, 1)], short: running.length ? shortAt(wr) : 0, steps: running.length, where: `step ${wr}, column ${Math.round(hx(wr) / TILE)}`, places },
+      still: { least: [least(still, 0), least(still, 1)], short: still.length ? shortAt(ws) : 0, where: `step ${ws}, column ${Math.round(hx(ws) / TILE)}` },
+      turn: { quarter: [least(quarter, 0), least(quarter, 1)], late: [least(late, 0), least(late, 1)] },
+      side: { at16: [count(0, 16), count(1, 16)], at40: [count(0, 40), count(1, 40)], still16: [count(0, 16, still), count(1, 16, still)] },
+      pace: { x: [po.x, pn.x], y: [po.y, pn.y], change: [po.change, pn.change], where: `step ${pn.at}, column ${Math.round(hx(pn.at) / TILE)}` },
+      land: { all: lands.length, later, least: seen, below }
+    };
+  });
+}
+
+/**
+ * Where the view ends ahead of him as a level opens, art px from him, in the page's own view and in the closer one (order 130): there the page's
+ * own is held at the world's edge and shows more ahead than his lead alone would. `behind`: what the closer one leaves him behind. `far`: how
+ * much nearer (over nought: farther from) the view's side to the right a thing on a far layer at that depth stands in the closer one.
+ */
+export async function opens(id: string, phones: [number, number, number][] = PROMISE_PHONES): Promise<{ phone: string; own: number; near: number; behind: number; far: (f: number) => number }[]> {
+  const p = newPlay(await loadLevel(id), { feel: SNAPPY });
+  return phones.map(([w, h, d]) => {
+    let behind = 0;
+    const at: { w: number; mid: number }[] = [];
+    const [own, near] = [false, true].map((closer) => {
+      const s = shotOf(w, h, d, "", NONE, closer);
+      look(s, p);
+      const x = p.body.x + PLAYER.w / 2 - s.cam!.x;
+      const ahead = p.body.facing > 0 ? s.view.w - x : x;
+      behind = s.view.w - ahead;
+      at.push({ w: s.view.w, mid: s.cam!.x + s.view.w / 2 });
+      return ahead;
+    });
+    return { phone: `${w}x${h}@${d}`, own, near, behind, far: (f) => (at[1].w - at[0].w) / 2 + (at[1].mid - at[0].mid) * f };
+  });
+}
+
+/**
+ * The camera put on him at once all along a level's route, every tenth step, as a page that changes its size in the middle of a run does it
+ * (order 130: a browser's bars going away): how near his middle comes to a side of the closer view (or the page's own) at the least, art px.
+ */
+export async function putOnHim(id: string, [w, h, d]: [number, number, number], closer = true): Promise<{ least: number; where: string }> {
+  const def = await loadLevel(id);
+  const p = newPlay(def, { pole: ORDER.indexOf(id) > ORDER.indexOf("holmenkollen"), shield: SHIELD_RULES, hasShield: ORDER.indexOf(id) > ORDER.indexOf("bygdoy"), feel: SNAPPY });
+  const pilot = autopilot(ROUTES.SNAPPY_OWN[id] ?? (ROUTES as unknown as Record<string, Move[]>)[`${id.toUpperCase()}_ROUTE`]);
+  const out = { least: Infinity, where: "" };
+  for (let n = 0; n < 60 * 400 && p.runeAt === null; n++) {
+    const k = pilot(p);
+    if (!k) break;
+    const was = p.body.x;
+    stepPlay(p, k);
+    if (n % 10) continue;
+    const s = shotOf(w, h, d, "", NONE, closer);
+    s.px = was;
+    look(s, p);
+    // The level's own ends are the view's: he is as near them as he goes.
+    if (s.cam!.x <= 0 || s.cam!.x + s.view.w >= p.map.width) continue;
+    const x = p.body.x + PLAYER.w / 2 - s.cam!.x;
+    const side = Math.min(x, s.view.w - x);
+    if (side < out.least) [out.least, out.where] = [side, `step ${n}, column ${Math.floor(p.body.x / TILE)}`];
+  }
+  return out;
+}
+
+/**
+ * Every edge of a level's own ground he can stand at (order 130, off the route too): whether what he would land on over it, up to three columns
+ * out, is in view as he stands there, over the pad's bottom row, in the page's own view and in the closer one; `only` those the closer one alone
+ * does not show, by more than one of the two pixels asked for under it.
+ */
+export async function dropsSeen(id: string, phones: [number, number, number][] = PROMISE_PHONES): Promise<{ phone: string; edges: number; own: number; near: number; only: string[] }[]> {
+  const def = await loadLevel(id);
+  const p = newPlay(def, { feel: SNAPPY });
+  const map = p.map;
+  const top = (c: number, r: number) => (map.isSolid(c, r) || map.isOneWay(c, r)) && !map.isSolid(c, r - 1) && !map.isSolid(c, r - 2);
+  const edges: { x: number; y: number; dir: 1 | -1; to: number; at: number }[] = [];
+  for (let c = 1; c < map.cols - 1; c++)
+    for (let r = 2; r < map.rows; r++)
+      for (const dir of [1, -1] as const) {
+        if (!top(c, r) || top(c + dir, r) || top(c + dir, r + 1) || map.isSolid(c + dir, r - 1) || map.isSolid(c + dir, r) || map.isSolid(c + dir, r - 2)) continue;
+        for (const out of [1, 3]) {
+          const x = (c + dir * out) * TILE + TILE / 2;
+          const to = map.surfaceBelow(x, r * TILE + 4);
+          if (to !== null && to > r * TILE + TILE) edges.push({ x: c * TILE + TILE / 2, y: r * TILE, dir, to, at: x });
+        }
+      }
+  return phones.map(([w, h, d]) => {
+    const short: number[] = [];
+    const seen = [false, true].map((closer) => {
+      const s = shotOf(w, h, d, "", NONE, closer);
+      const row = Math.min(s.slots.move.y, s.slots.jump.y) / s.unit;
+      return edges.map((e, i) => (short[i] = e.to + 2 - row - snapped(s, p, { x: e.x - PLAYER.w / 2, y: e.y - PLAYER.h, facing: e.dir }).y) <= 0);
+    });
+    const only = [...new Set(edges.flatMap((e, i) => (seen[0][i] && !seen[1][i] && short[i] > 1 ? [`column ${Math.floor(e.x / TILE)} row ${e.y / TILE} to ${Math.round(e.to / TILE)} (${short[i].toFixed(0)} px)`] : [])))];
+    return { phone: `${w}x${h}@${d}`, edges: edges.length, own: seen[0].filter((x) => !x).length, near: seen[1].filter((x) => !x).length, only };
+  });
+}

@@ -191,6 +191,8 @@ Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, 
 
 ## P6 Camera & framing: 3.5 of 5 (target 4, weight 3, confidence medium)
 
+**Held on 25 December 2026 (the lead, after order 130, PR #459): 3.5.** As far ahead at a full run as before in a view a sixth narrower, and turning on plain ground is no faster. Against it: he runs 26 to 32 px from the edge behind him, and a quarter of a second after a turn he sees up to 39 px less the new way in five levels. Whether the view follows or swings is for a hand to say.
+
 **Held on 25 December 2026 (the lead, after order 128, PR #453): 3.5.** A real fault is gone (#451): on a phone the view slid into place at the start of a level whose file was still on its way, by up to 70 CSS px upright and 116 on its side. Every place's first frame is right now, held by `src/render/stands.test.ts` (`apps/viking/tools/review/o128/after.md`). What keeps it from 4 is unchanged.
 
 **Moved after order 83 (the lead, 13 December 2026): 3 to 3.5.** Since order 83: each boss's arena is data in its level file and the camera frames it through the fight, easing in and out. The share of the fight with the boss wholly in view rose for all four: the troll 63 to 83 % upright and 76 to 98 % on its side, the plough 44 to 72 % and 61 to 88 %, the serpent 68 and 92 to 100 %, Loki 87 to 98 %. Not more: the plough upright is still out of view in more than a quarter of its fight, on its side it stands under the pad's buttons in a third of it, and G23 and G24 stand.
@@ -431,6 +433,8 @@ Red team: uphold (3 to 3). Short, dry, parallel in two languages. Nobody is on r
 
 ## V1 Art direction & visual identity: 4 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 25 December 2026 (the lead, after order 130, PR #459): 4.** The houses, the flags and what Loki has hung on them are seen a fifth larger upright. Nothing is drawn anew.
+
 **Held after order 126 (the lead, 24 December 2026): 4.** The seven dark places have the same stepped light, edges and roads on water as order 124's eleven, so the game looks like one piece by night as well. The large flat faces upright (the ground, Stortinget's rock) are still flat, and no outside eye has looked.
 
 **Held after order 124 (the lead, 23 December 2026): 4.** The same light, with the same grain, now ties each of eleven places together (ADR 0102). Held: the large flat faces it lies on (the ground upright, Bjørvika's far blocks) are still flat, five night places are without it, and no outside eye has looked.
@@ -507,6 +511,8 @@ Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to 
 - **G69** (V3.1; impact 2, effort S): The hero's separation from grounds is not tested, and day backdrops sit close to the lane in value.
 
 ## V4 Readability & visual hierarchy: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Held on 25 December 2026 (the lead, after order 130, PR #459): 3.** Since order 130 (ADR 0109) he is 28 CSS px tall on an upright iPhone and a 360-wide Android, and 32 on a Pixel (23 and 27 before), in eight of the seventeen places, and every enemy, coin and sign there is a fifth larger; the least warning is still a second (`apps/viking/tools/review/o130/after.md`). The builder proposed half a step. It waits for the half of the 3-anchor that has been missing all along: nobody has looked for him at speed on a phone. And nine places are as they were, the second level and every boss among them.
 
 **Held after order 95 (the lead, 15 December 2026): 3.** Since order 95 (ADR 0077): a fight's framing eases toward the boss (the serpent's jump eased, its swing 6.74 to 1.12); on a phone on its side the boss kept from under the thumbs (the plough clear of the pad 59 to 82 % to 77 to 88 %, the troll 93 to 99 % to 94 to 99 %), Frognerseteren's dragon heads clear of the bar on the Androids on their side; the lean toward threats counts what moves toward him, not his full run toward what he only faces (him within 16 px of the side 5.7 to 9.8 % of steps upright to 2.3 to 4.0 %), with no promise fault added; the troll's club turns to stone with it, the serpent's gold bursts at its head, its spit held where it struck. Held: upright the troll is wholly in view in 75 % of its fight and the plough in 51 %, because him and the boss fit one upright view only that often (a narrower arena, which changes the levels, is its own decision); the 3-anchor's missing half, the hero read at speed by a person, is untouched.
 

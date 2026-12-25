@@ -10,6 +10,18 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 130: one step closer
+
+Order 130 (`orders/130-one-step-closer.md`; branch `closer`; built and reviewed on 25 December, PR #459; ADR 0109, amending 0066). The fourth point of the independent look. Upright on an
+iPhone he was 23 CSS px tall in a picture 844 tall, because the furthest-reaching thrower had to fit in the view with him, and it stands in two levels. Now the least width is the level's own. Eight levels
+are one whole step closer, he is 28 px tall there, and he sees as far ahead at a full run as before: what the view loses is cut off behind him. A level earned it on fourteen screens or stayed as it was, and
+no enemy was moved to make one pass. Akershus did not: one brazier, already short today.
+
+Three things the numbers did not say and the pictures did: Loki's board was cut off as Langkaia opened; a phone with its browser's bars up hid landings in five of the eight; and a page that changes its size
+in the middle of a run put him outside the picture, in the live game too.
+
+What it left: for Lars, #461; for nobody, #460 (Akershus's brazier; the page resized at a run).
+
 ## Order 129: he has dressed the city up
 
 Order 129 (`orders/129-he-has-dressed-the-city-up.md`; branch `dressed`; built and reviewed on 25 December, PR #456; ADR 0107, amending 0050 and 0051). The fifth point of the independent

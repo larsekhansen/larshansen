@@ -84,7 +84,7 @@ import { MIN_WIDTH, padSides, quality } from "./view";
 
 const $ = byId;
 // Six depths: hills, the far water, a near layer, the mid-ground (order 81), the ground he walks on, and the near band in front of
-// it (order 81, `alive/band.ts`, at its `BAND_SPEED`). On an upright phone the view stays at least `MIN_WIDTH` (216) art pixels wide
+// it (order 81, `alive/band.ts`, at its `BAND_SPEED`). On an upright phone the view stays at least `MIN_WIDTH` (216) art pixels wide, or a level's own (`layout`)
 // (ADR 0019, amended by 0066): he and a thrower at its reach both fit in it, and the camera keeps what can reach him in view.
 const { stage, pad, help, announce, enterButton, kit } = openPage([0.12, 0.2, 0.4, 0.6, 0.8, 1, 1.5], { minWidth: MIN_WIDTH });
 const header = document.querySelector<HTMLElement>(".bar")!;
@@ -1484,6 +1484,8 @@ const lookAt =debug ? params.get("look")?.split(",").map(Number) : null;
 function layout() {
   woken();
   lit?.layers();
+  // A level that has earned it is drawn closer on an upright phone (order 130, feel's file): known before its first frame.
+  kit.minWidth = (mode === "scene" && scene && feel?.least(scene.def, stage)) || MIN_WIDTH;
   kit.resize();
   padKit?.layout();
   maze?.resize();

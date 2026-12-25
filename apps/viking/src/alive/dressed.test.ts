@@ -25,6 +25,13 @@ import { WARDROBE } from "./wardrobe";
 const THREE = ["langkaia", "akershus", "radhuset"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
+/** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
+const CLOSER = { closer: { w: 181, h: 401, at: 16 } } as const;
+/**
+ * A flag he never touches at a full run: the ledge at the clock tower's foot, four tiles long with the wall at its end, which he comes to by a
+ * hop from the bells. On the route the closer view has him 52 px in there.
+ */
+const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const st of BUILT) defs.set(st.id, await loadLevel(st.id));
@@ -84,8 +91,8 @@ describe("he has dressed the city up (order 129)", () => {
       const def = defs.get(id)!;
       const flags = flagsOf(def);
       for (const w of wornIn(def))
-        for (const [name, s] of Object.entries(SCREENS)) {
-          const cam = flags[w.flag].x - s.at;
+        for (const [name, s] of Object.entries({ ...SCREENS, ...(def.closer ? CLOSER : {}) })) {
+          const cam = flags[w.flag].x - (HOPPED[`${id} ${w.flag + 1} ${name}`] ?? s.at);
           const mid = cam + s.w / 2;
           // The middle of what is to be seen, on the screen: a near thing's place lags the view's middle.
           const across = w.name === "towers" ? 30 : (w.dx ?? 0);

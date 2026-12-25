@@ -1097,6 +1097,7 @@ const FALLS: LevelDef["falls"] = {
 
 export const OSTENSJOVANNET: LevelDef = {
   id: "ostensjovannet",
+  closer: {},
   rune: 13,
   name: "Østensjøvannet",
   short: "Østensjø",

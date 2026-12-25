@@ -14,7 +14,7 @@ import { widest } from "../render/widest";
 import { ENCORE_STOP, LINE, LINE_1, LINE_2, ORDER } from "./index";
 import { ENCORE_COL, LINE_Y, kartDef, stationX } from "./kart";
 import { KART_WORDS, kartArt, stationBoards } from "./kartArt";
-import { MIN_WIDTH } from "../view";
+import { leastAt } from "../alive/closer";
 
 /** The page's own words in the game's own letters (orders 91 and 102), or with `TYPE=system` in the system font (`?type=system`). */
 const LETTERS = (process.env.TYPE ?? "letters") !== "system";
@@ -190,7 +190,7 @@ describe("the line map's boards keep clear of the pad's bottom row and of a notc
   for (const [w, h] of PHONES)
     test(`${w} x ${h}`, () => {
       const dpr = 3;
-      const v = viewFor(w, h, dpr, MIN_WIDTH);
+      const v = viewFor(w, h, dpr, leastAt({}, w, h, dpr));
       const unit = v.k / dpr;
       const bad: string[] = [];
       const lifts: string[] = [];
@@ -291,7 +291,7 @@ describe("on its side the map's Feel and Settings controls keep clear of the boa
   for (const [w, h] of PHONES.filter(([w, h]) => w > h))
     test(`${w} x ${h}`, () => {
       const dpr = 3;
-      const v = viewFor(w, h, dpr, MIN_WIDTH);
+      const v = viewFor(w, h, dpr, leastAt({}, w, h, dpr));
       const unit = v.k / dpr;
       const bad = new Set<string>();
       const dip = new Set<string>();

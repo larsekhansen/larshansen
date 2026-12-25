@@ -3516,6 +3516,19 @@ Before: `tools/review/o129/before.md`; after, with every number: `after.md`; sco
 - **Issues**: #457 (what is left), #458 for Lars.
 - **What the game should feel like** is written down since this order's review: [ADR 0108](../adr/0108-what-it-should-feel-like.md), three promises, which every order from 130 answers to.
 
+## Order 130: one step closer
+
+Order 130 (`orders/130-one-step-closer.md`; [ADR 0109](../adr/0109-the-view-is-as-close-as-the-level-allows.md), amends 0066; V4, P6, V1).
+Before: `tools/review/o130/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: on an upright phone eight levels are drawn one whole step closer (180 art px at the least, 216 before). DESIGN.md, "As close as the level allows", says how a level earns it.
+- **Which are not, and why**: the table in ADR 0109. Akershus is one of them (its brazier after the cannon), so the round's pair became Langkaia and Slottet.
+- **`&wide`** gives any level the view and the camera from before this order. Use it to compare with older pictures.
+- **The kit** has one opt-in more: `Stage.minWidth`, read at each `resize`. Only the viking page sets it.
+- **A change to an enemy, a ledge or a sign in a closer level** is asked by `game/closer.test.ts` on fourteen screens. If it fails, look at the change first, then at the level's `down`, then take `closer` out.
+- **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #460 (what is left), #461 for Lars.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
