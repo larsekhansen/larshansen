@@ -80,7 +80,8 @@ import { createMoments, ENTRANCE, threatNear, type Pose } from "../alive/moments
 import { falling, ready, type Box, type Device } from "../alive/gifts";
 import { createZone, frameArena, lookUp, settleX } from "../alive/arena";
 import { quality, type PadSides } from "../view";
-import { FIGHT95, arrowFor, createLead, leadOf, threats } from "../alive/lead";
+import { FIGHT95, arrowFor, createLead, leadOf, threats, wayOf } from "../alive/lead";
+import { WIDE, closerView, lookDown, type Less } from "../alive/closer";
 import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it. Since order 116 the
 // synth `main.ts` makes here is kept, so the settings card can set its volumes (`setVolume`).
@@ -911,6 +912,8 @@ export function createFeel(host: Host) {
   let back: number | null = null;
   /** The camera's lead: his facing as it comes round, his speed as it follows it (order 84, `alive/lead.ts`). */
   const lead = createLead();
+  /** What a closer level's view has less of than the page's own (order 130, `alive/closer.ts`). */
+  let less: Less = { w: 0, h: 0 };
   const later = (name: VoiceName, at: number, x = NaN) => {
     for (let k = 0; k < LATER; k++)
       if (lAt[k] < 0) {
@@ -1923,25 +1926,34 @@ export function createFeel(host: Host) {
     held(shown: Body, elapsed: number, halt: boolean): number {
       return moments.held(shown, elapsed, halt);
     },
+    /** The least width `def` is drawn at on the screen `el` (order 130): the page asks at each layout, before the view is made. */
+    least(def: LevelDef, el: HTMLElement): number {
+      const r = el.getBoundingClientRect();
+      const v = closerView(r.width, r.height, window.devicePixelRatio || 1, !!def.closer && !WIDE);
+      less = v.less;
+      return v.min;
+    },
     /**
      * Where the camera looks: his lead, a turn eased and growing with his speed (order 84, `alive/lead.ts`), folded into `focus`; then
      * `focus` moved to keep what can reach him in view with him (order 84; his motion in the last step with what carries him, order 95);
      * then, from there, to frame a boss's arena while he is in it and it is awake (order 83, `alive/arena.ts`; order 95: eased from where
      * the threats left it, so the fight's framing comes in and goes out without a jolt). `pad`: the touch pad's sides on a phone on its
      * side, kept clear of the boss (order 84, #265). And (order 95, #149) a height the level keeps clear of the bar (`bar` art px tall)
-     * looked up to. True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
+     * looked up to. In a closer view (order 130) the back is what is cut off, and a deep drop is looked down. True when the camera is to jump there now (the cut under a beat's dark, or a beat cut short).
      */
     framing(p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, pad?: PadSides, bar = 0): boolean {
       const jump = moments.jumps();
       focus.lookUp = (focus.lookUp ?? 0) + lookUp(p.def.above, p.body.x + PLAYER.w / 2, focus.y, view.h, bar);
-      focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding);
+      const moved = p.body.x - was.x;
+      focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
+      if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2);
       focus.facing = 0;
       // `?debug&fight=0`: the order before (the arena, else the threats).
       if (!FIGHT95.on) {
         if (!frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad)) threats(p, focus, vw, Math.sign(lead.face) || p.body.facing);
         return jump;
       }
-      threats(p, focus, vw, Math.sign(lead.face) || p.body.facing, p.body.x - was.x);
+      threats(p, focus, vw, Math.sign(lead.face) || p.body.facing, moved, less.w ? lead : undefined);
       const held = moments.entering();
       const framed = frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad, held !== null);
       // Back on him by the end of a boss's entrance (order 115, #266): from where the camera stood as the boss's showing ended.

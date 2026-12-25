@@ -1390,6 +1390,7 @@ function dressed(his: His) {
 
 export const RADHUSET: LevelDef = {
   id: "radhuset",
+  closer: {},
   rune: 2,
   name: "Rådhuset",
   landmark: { nb: "Klokkene mellom tårnene", en: "The bells between the towers" },

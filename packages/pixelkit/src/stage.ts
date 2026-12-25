@@ -9,6 +9,11 @@ export interface Stage {
   g: CanvasRenderingContext2D;
   depths: { factor: number; canvas: HTMLCanvasElement; g: CanvasRenderingContext2D }[];
   depth(factor: number): CanvasRenderingContext2D;
+  /**
+   * The fewest art pixels the view may be wide (`createStage`'s `minWidth`), read at each `resize`: a page may set it between two scenes (the
+   * viking game's, opt-in: a level that is drawn closer on an upright phone, order 130).
+   */
+  minWidth?: number;
   /** The sizing part of the page's layout: art pixel scale, canvas sizes. */
   resize(): void;
   /** `air` (the viking game's, opt-in): the colour the haze goes toward, in place of the horizon's. */
@@ -59,7 +64,7 @@ export function createStage(opts: { stage: HTMLElement; px: HTMLCanvasElement; u
   function resize() {
     const rect = stage.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    Object.assign(view, viewFor(rect.width, rect.height, dpr, opts.minWidth), { dpr });
+    Object.assign(view, viewFor(rect.width, rect.height, dpr, kit.minWidth), { dpr });
     view.cssW = (view.w * view.k) / dpr;
     view.cssH = (view.h * view.k) / dpr;
     for (const c of [px, ui, ...depths.map((d) => d.canvas)]) {
@@ -110,5 +115,6 @@ export function createStage(opts: { stage: HTMLElement; px: HTMLCanvasElement; u
     canvas.style.transform = `translate3d(${-toCss(fracX)}px, ${-toCss(view.camYf - view.camY)}px, 0)`;
   }
 
-  return { px, ui, g, depths, depth, resize, pass, nudge };
+  const kit: Stage = { px, ui, g, depths, depth, minWidth: opts.minWidth, resize, pass, nudge };
+  return kit;
 }
