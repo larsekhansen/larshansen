@@ -72,10 +72,10 @@ function snowman(his: His) {
       const X = Math.round(x);
       // He greets, once: the bucket up, and on again.
       const up = !calm && age > 92 && age < 126;
-      const cold = age >= 0 && age < 16 ? Math.round(Math.sin(age * 1.9)) : 0;
+      const cold = age >= 0 && age < 16 ? Math.round(Math.sin(age * 0.9)) : 0;
       stamp(body(up ? 1 : 0), X - CX + cold, top);
       if (age < 16) {
-        const k = age < 0 ? (view.reduced ? 0 : [0, 0, 1, 0, 0, 2][Math.floor(t / 11) % 6]) : Math.floor(age / 3) % 3;
+        const k = age < 0 ? (view.reduced ? 0 : [0, 0, 1, 0, 0, 2][Math.floor(t / 11) % 6]) : Math.floor(age / 5) % 3;
         stamp(on(k), X - 28 + cold, top + HEAD - 30 - (age > 10 ? 2 : 0));
         stamp(glasses(0), X - 14 + cold, top + HEAD - 2 - 14);
         return;
@@ -83,7 +83,7 @@ function snowman(his: His) {
       if (!calm && age < 110) {
         // The hair goes round and up like a sycamore's seed; the shades slide down his nose, wait, and drop.
         const k = age - 16;
-        stamp(off(DEGS[Math.floor(k / 3) % 8]), Math.round(X - 28 + k * 1.1 + Math.sin(k * 0.16) * 9), Math.round(top + HEAD - 34 - k * 1.25));
+        stamp(off(DEGS[Math.floor(k / 5) % 8]), Math.round(X - 28 + k * 1.1 + Math.sin(k * 0.16) * 9), Math.round(top + HEAD - 34 - k * 1.25));
         const f = Math.max(0, k - 16);
         if (f < 30) stamp(glasses(f < 1 ? 0 : [30, 60, 90][Math.min(2, Math.floor(f / 5))]), X - 14 + Math.round(clamp(k / 12) * 3), Math.round(top + HEAD - 16 + clamp(k / 12) * 4 + f * f * 0.1));
       }
@@ -217,8 +217,8 @@ function spruceHead(his: His) {
         return;
       }
       if (k < 60) {
-        stamp(off(DEGS[Math.floor(k / 3) % 8]), Math.round(X - 32 + k * 2.3), Math.round(top + FACE - 36 - k * 2.1 + k * k * 0.012));
-        stamp(glasses(DEGS[Math.floor(k / 4) % 5]), Math.round(X - 18 + k * 2.9), Math.round(top + FACE - 16 - k * 1.2 + k * k * 0.05));
+        stamp(off(DEGS[Math.floor(k / 5) % 8]), Math.round(X - 32 + k * 2.3), Math.round(top + FACE - 36 - k * 2.1 + k * k * 0.012));
+        stamp(glasses(DEGS[Math.floor(k / 6) % 5]), Math.round(X - 18 + k * 2.9), Math.round(top + FACE - 16 - k * 1.2 + k * k * 0.05));
         if (k < 9) star(X + 6, top + FACE + 8, k, 7, SNOW.lit);
       }
       // All its snow at once, forward; it hangs a little, and comes down.
@@ -266,12 +266,13 @@ function towerHat(his: His, flag: (t: number) => void) {
           const s = Math.round((Math.asin(u) / Math.PI) * 88);
           const light = -u * 0.8 + (v - 0.4) * 0.5;
           let c: string;
-          if (y < RIB) c = ((s % 4) + 4) % 4 < 2 ? (light > -0.3 ? E.lime : E.poison) : E.poison;
+          if (y < RIB) c = light < -0.3 || ((s % 4) + 4) % 4 === 0 ? E.poison : E.lime;
           else {
             const row = y - RIB - 5;
             const rose = row >= 0 && row < 11 && ROSE[row][(((s + 5) % 16) + 16) % 16] === "#";
-            const border = y === RIB + 2 || y === RIB + 18 ? ((s % 2) + 2) % 2 === 0 : y === RIB + 21 || y === RIB + 28 ? true : y > RIB + 21 && y < RIB + 28 ? ((s + (y - RIB)) % 6 + 6) % 6 < 2 : false;
-            c = rose || border ? (light > -0.35 ? E.white : E.whiteShade) : light > 0.42 ? E.plumLight : light > -0.12 ? E.hotPink : light > -0.62 ? E.magenta : E.plum;
+            const line = y === RIB + 21 || y === RIB + 28;
+            const border = y === RIB + 2 || y === RIB + 18 ? ((s % 2) + 2) % 2 === 0 : y > RIB + 21 && y < RIB + 28 ? ((s + (y - RIB)) % 6 + 6) % 6 < 2 : false;
+            c = rose || line ? (light > -0.35 ? E.white : E.whiteShade) : border ? (light > -0.35 ? E.plumLight : E.plum) : light > 0.42 ? E.plumLight : light > -0.12 ? E.hotPink : light > -0.62 ? E.magenta : E.plum;
           }
           his.put(p, CX + x, FOOT - y, c);
         }

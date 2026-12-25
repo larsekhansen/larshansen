@@ -73,12 +73,11 @@ function domeHair(his: His, at: Places["dome"]) {
           if (Math.abs(x) > half + bulge) continue;
           const u = x / (half + 3);
           const light = (in01 - 0.5) * 1.7 - u * 0.75;
-          // Turning: a gloss, and the lime, come round from the left.
+          // Turning: the lime comes round from the left.
           const seen = (u + 1) / 2;
           const phase = turn / 4;
-          const gloss = in01 > 0.62 && in01 < 0.84 && Math.abs(seen - ((phase + Math.floor(s) * 0.31) % 1)) < 0.09;
           const lime = in01 > 0.4 && in01 < 0.58 && ((seen * 1.5 + phase + Math.floor(s) * 0.4) % 1) < 0.42;
-          const c = in01 < 0.13 ? E.plumDark : lime ? E.lime : gloss ? E.white : light > 0.62 ? E.plumLight : light > -0.18 ? E.hotPink : E.magenta;
+          const c = in01 < 0.13 ? E.plum : lime ? E.lime : light > 0.62 ? E.plumLight : light > -0.18 ? E.hotPink : E.magenta;
           his.put(p, W / 2 + x, BROW + 34 - y, c);
         }
       }
@@ -139,12 +138,13 @@ function domeHair(his: His, at: Places["dome"]) {
         return at.flag();
       }
       if (!calm) {
-        if (age < SPIN) put(on(age % 4 < 2 ? 1 : 0), age % 4 < 2 ? -1 : 1, 0), at.flag();
+        if (age < SPIN) put(on(age % 8 < 4 ? 1 : 0), age % 8 < 4 ? -1 : 1, 0), at.flag();
         else {
           const k = age - SPIN;
           const m = k < 8 ? 0 : k < 16 ? 1 : k < 24 ? 2 : 3;
           // Faster and faster; a moment as a soft ice, which stands and sways; then up over the pole and away.
-          const turn = Math.floor(k < 24 ? k / 2 : age < UP ? k / 5 : k / 2) % 4;
+          // (Four pictures a turn, and a turn no faster than twice in a second: ADR 0098.)
+          const turn = Math.floor(k / 7) % 4;
           const q = Math.max(0, age - UP);
           const dip = age > UP - 8 && !q ? Math.round((age - UP + 8) * 0.4) : 0;
           if (q < 70) put(whirl(m, turn), q ? Math.sin(q * 0.16) * 5 + q * 0.3 : m === 3 ? Math.sin(k * 0.3) * 1.2 : 0, -32 + dip - q * 0.7 - q * q * 0.062);
