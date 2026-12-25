@@ -156,7 +156,7 @@ function tee(his: His, at: Places) {
       R(X - 2, cy - 18, 4, 3, STEEL[0]);
       // The kiss itself, off down the platform.
       const k = age - 5;
-      if (k >= 0 && k < 44) {
+      if (k >= 0 && k < 34) {
         const h = Math.round(1 + Math.min(3, k * 0.2));
         const [hx, hy] = [Math.round(X + 14 + k * 1.7), Math.round(cy - k * 0.5 + Math.sin(k * 0.2) * 3)];
         R(hx - h, hy - h + 1, h, h, E.hotPink), R(hx + 1, hy - h + 1, h, h, E.hotPink);
