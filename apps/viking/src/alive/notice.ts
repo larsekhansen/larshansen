@@ -18,8 +18,11 @@ import { frame, type Frame, type Piece } from "./frames";
 // thing is calm (stone, a swan at peace), nothing of this is shown: those are what he reads to live (ADR 0098). With reduced motion only
 // the look is.
 
-/** `?debug&unseen` (order 132, set by `debug.ts`): off, nobody has noticed him, every enemy drawn as before. */
-export const NOTICE = { on: true };
+/**
+ * `?debug&unseen` (order 132): off, nobody has noticed him, every enemy drawn as before. Read here and not in `debug.ts`, which comes after a
+ * stepped page's steps: one beaten in them is drawn from the last shape it had, and that must be the old one too.
+ */
+export const NOTICE = { on: typeof location === "undefined" || !/[?&]debug\b/.test(location.search) || !/[?&]unseen\b/.test(location.search) };
 
 /** How near he is seen, across and up or down, and how far he must be to be lost again (art px); after how long away it starts anew (steps). */
 export const SEES = { x: 6.5 * TILE, y: 6 * TILE, lose: 9 * TILE, forget: 300 };

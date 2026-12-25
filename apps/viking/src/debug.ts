@@ -312,8 +312,8 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
   const rim = params.get("rim");
   // `?debug&undressed` (order 129): the scenery as it was before Loki dressed it up: none of his things but those order 27 left, and no flag lifts them.
   const undressed = params.has("undressed") ? import("./alive/dressed").then((m) => ((m.DRESSED.on = false), staged.push("undressed"), frame())) : undefined;
-  // `?debug&unseen` (order 132): no enemy shows that it has seen him, each drawn as before.
-  const unseen = params.has("unseen") ? import("./alive/notice").then((m) => ((m.NOTICE.on = false), staged.push("unseen"), frame())) : undefined;
+  // `?debug&unseen` (order 132): no enemy shows that it has seen him, each drawn as before (`NOTICE` in `alive/notice.ts` reads it itself, before the steps).
+  if (params.has("unseen")) staged.push("unseen");
   const natural =
     params.has("natural") || rim
       ? import("./render/feel").then((m) => {
@@ -359,7 +359,7 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
       : undefined;
   // `?debug&glamour` (order 128) on a stepped page: Langkaia's show as it stands after its steps, once its file is here.
   const shown = params.has("glamour") && params.has("steps") ? import("./render/feel").then((m) => m.quayReady()).then(() => (staged.push("glamour"), frame())) : undefined;
-  void Promise.all([natural, undressed, unseen, lit, late, setting, shown])
+  void Promise.all([natural, undressed, lit, late, setting, shown])
     .then(() => begin(params, frame, help))
     .catch(() => undefined)
     .then(() => window.parent !== window && window.parent.postMessage("viking:drawn", "*"));
