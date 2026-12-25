@@ -14,7 +14,8 @@ import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies
 import { drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
-import { FOE_INK, SHADES, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
+import { FOE_INK, SHADES, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
+import { part, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, turned, type Piece } from "../alive/frames";
 import { QUAY, drawProp, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
@@ -1646,9 +1647,30 @@ const CRAB_LEGS = [
 /** Its glam (order 27): a pair of shades on each eye stalk, and a neon stripe along its shell's rim. */
 const crabFrame = (name: string, top: readonly string[], legs: number, dy = 0) =>
   make(name, at(top, 0, dy), at(CRAB_SHELL, 0, 4 + dy), at(CRAB_LEGS[legs], 0, 9), mark(["lel.lel"], 4, 2 + dy), mark(["NNNNNNNNN"], 3, 4 + dy));
+/**
+ * What it shows when it has seen him (order 132): its eyes, white and round on their stalks, go wherever he goes while it sidles on. Startled,
+ * the stalks shoot up; one beside it stomped, they are pulled in under its lids and its claws come down. It has hit him: it claps its claws.
+ */
+const CRAB_CLAWS = CRAB_TOP.map((r) => r.replace(/[el]/g, "."));
+const CRAB_CLAP = CRAB_SNAP.map((r) => r.replace(/[el]/g, "."));
+const crabSeen = (eyes: readonly string[], claws: readonly string[] = CRAB_CLAWS, down = 0): Upper => [part(claws, 0, down), at(CRAB_SHELL, 0, 4), part(eyes, 4, 0), part(["NNNNNNNNN"], 3, 4, true)];
+const CRAB_SEEN: Poses = {
+  legs: (k) => [at(CRAB_LEGS[[1, 0, 1, 2, 3][k]], 0, 9)],
+  level: crabSeen(["", "eee.eee", "eel.eel", ".l...l."]),
+  up: crabSeen(["eel.eel", "eee.eee", ".l...l.", ".l...l."]),
+  over: crabSeen(["ele.ele", "eee.eee", ".l...l.", ".l...l."]),
+  down: crabSeen(["", "", "eee.eee", "eel.eel"]),
+  back: crabSeen(["", "eee.eee", "lee.lee", ".l...l."]),
+  backUp: crabSeen(["lee.lee", "eee.eee", ".l...l.", ".l...l."]),
+  start: [crabSeen(["eee.eee", "ele.ele", "eee.eee", ".l...l."], CRAB_CLAWS, 1), crabSeen(["eee.eee", "eel.eel", ".l...l.", ".l...l."])],
+  startBack: [crabSeen(["eee.eee", "ele.ele", "eee.eee", ".l...l."], CRAB_CLAWS, 1), crabSeen(["eee.eee", "lee.lee", ".l...l.", ".l...l."])],
+  flinch: [crabSeen(["", "", "", "OOO.OOO"], CRAB_CLAWS, 2), crabSeen(["", "", "OOO.OOO", "eel.eel"], CRAB_CLAWS, 1)],
+  pleased: [crabSeen(["", ".O...O.", "OlO.OlO", "lOl.lOl"], CRAB_CLAP), crabSeen(["", ".O...O.", "OlO.OlO", "lOl.lOl"], CRAB_CLAWS, 1)]
+};
 const CRAB: Looks = {
   w: 15,
   h: 12,
+  seen: CRAB_SEEN,
   idle: [crabFrame("crab, still", CRAB_TOP, 1), crabFrame("crab, snapping", CRAB_SNAP, 1)],
   move: [0, 1, 2, 3].map((k) => crabFrame(`crab, sidling ${k + 1}`, k % 2 ? CRAB_TOP : CRAB_SNAP, k, k % 2 ? 0 : 1))
 };
@@ -1678,12 +1700,34 @@ const rocked = (lean: number) => PENGUIN_BODY.map((r, i) => (i < 6 && lean ? (le
 /** Its glam (order 27): shades and a neon bow tie, rocking with it. */
 const penguinFrame = (name: string, lean: number, feet: number, dy = 0) =>
   make(name, at(rocked(lean), 0, dy), at(PENGUIN_FEET[feet], 0, 11), mark(SHADES, 6 + Math.sign(lean), 2 + dy), mark(["NnN"], 9 + Math.sign(lean), 4 + dy));
+/**
+ * What it shows when it has seen him (order 132): a white eye on him, over its shoulder if it must. Startled, its flippers out and its bill
+ * open; one beside it stomped, its head down between its shoulders. It has hit him: its bill in the air, rocking.
+ */
+const PENGUIN_TRUNK = PENGUIN_BODY.slice(4);
+const PENGUIN_OUT = ["..dddddWWWWW.", "ddddmddWWWWWd", "dd.MmddWWWWdd", "d..MmddWWWW.d", "...mmddWWWWw.", "...dddwWWwwww", "..dddwwwwwww."];
+const penguinSeen = (head: readonly string[], x: number, y: number, trunk: readonly string[] = PENGUIN_TRUNK): Upper => [part(trunk, 0, 4), part(head, x, y), part(["NnN"], x < 4 ? 6 : 9, 5, true)];
+const PENGUIN_SEEN: Poses = {
+  legs: (k) => [at(PENGUIN_FEET[[0, 1, 0, 3, 2][k]], 0, 11)],
+  level: penguinSeen([".ddddd", "ddeeld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 0),
+  up: penguinSeen([".ddddO", "ddeelOO", "ddWWWd", "ddWWWd", "dddddd"], 4, 0),
+  over: penguinSeen([".dOOd", "delled", "dWWWWd", "dWWWWd", "dddddd"], 4, 0),
+  down: penguinSeen([".ddddd", "dddddd", "ddWWWd", "ddeeldO", "ddWWldOO"], 4, 0),
+  back: penguinSeen(["...ddddd", "..dleedd", "OOdlWWdd", ".OdWWWdd", "..dddddd"], 2, 0),
+  backUp: penguinSeen(["..Odddd", ".OOleedd", "..dWWWdd", "..dWWWdd", "..dddddd"], 2, 0),
+  start: [penguinSeen([".dddddO", "dWWWWOO", "delled", "dWWWWOO", "dddddd"], 4, 0, PENGUIN_OUT), penguinSeen([".ddddd", "ddeeld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 0, PENGUIN_OUT)],
+  startBack: [penguinSeen(["..Oddddd", "..OOWWWWd", "...delled", "..OOWWWWd", "...dddddd"], 1, 0, PENGUIN_OUT), penguinSeen(["...ddddd", "..dleedd", "OOdlWWdd", ".OdWWWdd", "..dddddd"], 2, 0, PENGUIN_OUT)],
+  flinch: [penguinSeen(["d.d.d", "ddddddd", "dWWWWd", "delledO", "dWWWWOO"], 4, 1, PENGUIN_OUT), penguinSeen([".ddddd", "ddeeld", "ddWWldOO", "ddWWWdO", "dddddd"], 4, 1)],
+  pleased: [penguinSeen(["..dddOO", "ddWdOO", "dWdWdd", "dddddd", "dddddd"], 4, 0), penguinSeen(["..dddd.O", "ddWdddO", "dWdWdO", "dddddd", "dddddd"], 5, 0)]
+};
 const PENGUIN: Looks = {
   w: 13,
   h: 12,
+  seen: PENGUIN_SEEN,
   idle: [penguinFrame("penguin, still", 0, 0), penguinFrame("penguin, breathing", 0, 0, 1)],
   move: [penguinFrame("penguin, waddling 1", 1, 1, 1), penguinFrame("penguin, waddling 2", 0, 0), penguinFrame("penguin, waddling 3", -1, 3, 1), penguinFrame("penguin, waddling 4", 0, 2)]
 };
+seeing({ crab: CRAB, penguin: PENGUIN });
 
 /**
  * A slinger on a storehouse ridge, 11 x 16: a woollen cap lit at the top, a face with a brow, an eye and an orange beard, a

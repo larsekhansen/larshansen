@@ -49,4 +49,25 @@ describe("what is thrown after dusk (order 39)", () => {
     expect(shot.glow).toBeUndefined();
     expect(copied).toEqual([shot.gap, shot.glowFar, foe.glow]);
   });
+
+  // Order 132's review: at 800 all of them were let go at once, and what was in view was made again in one frame.
+  test("when the store of shapes is full, what is in view stays as it was made", () => {
+    target({ ...canvas().getContext(), drawImage: () => undefined } as unknown as CanvasRenderingContext2D);
+    forgetShapes();
+    const drawn = (w: number, h: number) => {
+      freshRings();
+      outlined(() => R(10, 10, w, h, ENEMY.plum), {});
+      let of: Sprite | undefined;
+      invaders((s) => void (of = s));
+      return of;
+    };
+    const [inView, longGone] = [drawn(3, 3), drawn(4, 3)];
+    let kept = true;
+    for (let i = 0; i < 1000; i++) {
+      drawn(5 + (i % 40), 5 + Math.floor(i / 40));
+      kept &&= drawn(3, 3) === inView;
+    }
+    expect(kept).toBe(true);
+    expect(drawn(4, 3)).not.toBe(longGone);
+  });
 });

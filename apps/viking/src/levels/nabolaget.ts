@@ -17,7 +17,8 @@ import type { Zone } from "@larshansen/pixelkit/zone";
 import type { EnemyDef } from "../game/enemies";
 import { PLOUGH, catching, lineHolds, ploughBoss, type Plough, type PloughDef } from "../game/plough";
 import { drawLook, drawLookShot } from "../render/looks";
-import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
+import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
+import { part, type Poses, type Upper } from "../alive/notice";
 import { overTheDark } from "../alive/glamour";
 import { frame } from "../alive/frames";
 import { eyes, glowing, outlined, plain } from "../render/sprite";
@@ -1543,12 +1544,47 @@ const catFrame = (name: string, legs: number, dy: number, tail: "up" | "curl") =
     mark(["lle"], 11, 3 + dy),
     mark(["N", "a", "N"], 10, 4 + dy)
   );
+/**
+ * What it shows when it has seen him (order 132): two ears and a green eye that follow him, over its back if they must. Startled, it stands
+ * up on its toes, its tail a brush straight up; one beside it stomped: its back arched, all its fur on end. It has hit him: its eyes shut, its
+ * nose in the air, its tail tall.
+ */
+const CAT_BRUSH = ["O.O", "OOO", "OoO", ".oO", ".oo", ".oo"];
+const LEOPARD_BRUSH = ["Y.Y", "YlY", "YYl", ".lY", ".Yl", ".lY"];
+const CAT_ARCH = ["..O.O.O.O", ".OOOOOOOO", "OOOOOOOOO", "oOooOooOo", "ooo..oooo", "oo....ooo"];
+const LEOPARD_ARCH = ["..Y.Y.Y.Y", ".YlYYlYYl", "YYYlYYYlY", "YlYYYlYYl", "YYl..YYlY", "lY....lYY"];
+const catSeen = (head: readonly string[], x: number, y: number, tail: "up" | "curl" | "brush" = "up", arch = false): Upper => [
+  tail === "brush" ? part(CAT_BRUSH, 1, 0) : part(CAT_TAIL[tail], 1, 0),
+  arch ? part(CAT_ARCH, 2, 3) : part(CAT_BODY, 2, 4),
+  arch ? part(LEOPARD_ARCH, 2, 3, true) : part(LEOPARD, 2, 4, true),
+  tail === "brush" ? part(LEOPARD_BRUSH, 1, 0, true) : part(LEOPARD_TAIL[tail], 1, 0, true),
+  part(head, x, y),
+  part(["N", "a", "N"], x < 9 ? 12 : x - 1, 4, true)
+];
+const CAT_SEEN: Poses = {
+  glow: "O",
+  legs: (k) => {
+    const legs = CAT_LEGS[[1, 0, 1, 2, 1][k]];
+    return [[legs, 0, 9], mark(legs.map((r, i) => (i < 2 ? r.replace(/o/g, i ? "l" : "Y") : ".".repeat(r.length))), 0, 9)];
+  },
+  level: catSeen(["O..O", "OOOOO", "OeelO", "OWWlO", "oaaap", ".aaa"], 10, 0),
+  up: catSeen(["O..O", "OeelO", "OWWWap", "OWWWa", "oOaaa", ".aa"], 9, 0),
+  over: catSeen(["O.p.O", "OeleO", "OWWWO", "OWWWO", "oaaao", ".aa"], 10, 0),
+  back: catSeen([".O..O", ".OOOOO", ".OleeO", ".OlWWO", ".paaao", "..aaa"], 7, 0),
+  backUp: catSeen([".lO..O", ".OleeO", "paWWWO", ".aWWWO", ".aaaOo", "...aa"], 7, 0),
+  start: [catSeen(["O...O", "OOOOO", "WWWWW", "ellee", "WWWWp", ".all"], 10, 0, "brush"), catSeen(["O..O", "OOOOO", "OeelO", "OWWlO", "oaaap", ".aaa"], 10, 0, "brush")],
+  startBack: [catSeen(["O...O", "OOOOO", "WWWWW", "eelle", "pWWWW", ".lla"], 8, 0, "brush"), catSeen([".O..O", ".OOOOO", ".OleeO", ".OlWWO", ".paaao", "..aaa"], 7, 0, "brush")],
+  flinch: [catSeen(["O...O", "WWWWW", "ellee", "WWWWp", ".lWl", ".aa"], 10, 3, "brush", true), catSeen(["O..O", "OOOOO", "OeelO", "OWWlO", "oaaap", ".aaa"], 10, 1, "brush", true)],
+  pleased: [catSeen(["O..O", "OOOlOp", "OOlOla", "OOOaaa", "oaala", ".aa"], 9, 0), catSeen(["O..O", "OOOlOp", "OOlOla", "OOOaaa", "oaala", ".aa"], 9, 0, "curl")]
+};
 const CAT: Looks = {
   w: 15,
   h: 12,
+  seen: CAT_SEEN,
   idle: [catFrame("cat, still", 1, 0, "up"), catFrame("cat, its tail curling", 1, 0, "curl")],
   move: [0, 1, 2, 1].map((k, i) => catFrame(`cat, walking ${i + 1}`, k, k === 1 ? 0 : 1, i % 2 ? "curl" : "up"))
 };
+seeing({ cat: CAT });
 
 /** A washing line between two yards: two poles, the line, the washing; it gives as he lands, and throws him. */
 function line(l: Launcher, firedAt: number, v: View) {

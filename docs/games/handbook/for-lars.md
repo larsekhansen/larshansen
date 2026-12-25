@@ -793,6 +793,20 @@ https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=3316&y=240
 2. The jump has a knitted hat on. Is it still
    Holmenkollen to you, or a cartoon of it?
 
+## They have seen you (132)
+
+The pigeons look at you now, and so do most of the others.
+Jump over this one and watch its head, then let it hit you:
+https://larshansen.dev/viking/?debug&told&level=langkaia&sky=day&x=640
+Land on the scooter, and see what the pigeon beside it does:
+https://larshansen.dev/viking/?debug&told&level=radhuset&sky=day&x=1600
+The first place as it was before:
+https://larshansen.dev/viking/?debug&told&unseen&level=langkaia&sky=day&x=640
+1. Do you see it while you play, on your phone, or only
+   when you stand still and look?
+2. Does any of them look as if it is about to do
+   something, when it is only looking?
+
 ## One step closer (130)
 
 On a phone held upright the game is drawn a fifth

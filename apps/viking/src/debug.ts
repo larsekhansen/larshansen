@@ -312,6 +312,8 @@ export function afterStart(params: URLSearchParams, frame: (whole?: boolean) => 
   const rim = params.get("rim");
   // `?debug&undressed` (order 129): the scenery as it was before Loki dressed it up: none of his things but those order 27 left, and no flag lifts them.
   const undressed = params.has("undressed") ? import("./alive/dressed").then((m) => ((m.DRESSED.on = false), staged.push("undressed"), frame())) : undefined;
+  // `?debug&unseen` (order 132): no enemy shows that it has seen him, each drawn as before (`NOTICE` in `alive/notice.ts` reads it itself, before the steps).
+  if (params.has("unseen")) staged.push("unseen");
   const natural =
     params.has("natural") || rim
       ? import("./render/feel").then((m) => {

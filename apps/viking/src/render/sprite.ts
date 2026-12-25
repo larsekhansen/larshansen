@@ -47,7 +47,9 @@ export interface Sprite {
   gap?: HTMLCanvasElement;
 }
 const kept = new Map<string, Sprite>();
+/** So many shapes are kept; then the ones longest not drawn go, down to `KEPT_LEAST` (never all at once: what is in view would be made again in one frame). */
 const KEPT_MOST = 800;
+const KEPT_LEAST = 600;
 const eyesOf = new WeakMap<object, [number, number][]>();
 /** The outlines copied this frame, in screen pixels, for `rings` and `glows` (a pool, reused frame to frame); `sprite`: an invader's, which glows; `thrown`: what it throws. */
 const drawnRings: { of: Sprite; x: number; y: number; sprite: Sprite | null; thrown: boolean }[] = [];
@@ -135,8 +137,13 @@ export function outlined(draw: () => void, who?: object, rim: string = ENEMY.war
   // Two pixels all round: a near-black line inside the outline (order 22, chosen by looking at phone size).
   const m = 2;
   let sprite = kept.get(key);
+  // Drawn now: the last to go.
+  if (sprite && kept.size > KEPT_LEAST) kept.delete(key), kept.set(key, sprite);
   if (!sprite) {
-    if (kept.size >= KEPT_MOST) kept.clear();
+    if (kept.size >= KEPT_MOST)
+      for (const old of kept.keys())
+        if (kept.size > KEPT_LEAST) kept.delete(old);
+        else break;
     const w = x1 - x0 + 2 * m;
     const h = y1 - y0 + 2 * m;
     const made = SHAPES.quick?.(rects, colours, x0 - m, y0 - m, w, h, rim);

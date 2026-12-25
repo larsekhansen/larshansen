@@ -138,6 +138,8 @@ Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person,
 
 ## P4 Combat, enemies & bosses: 3 of 5 (target 4, weight 2, confidence medium)
 
+**Held on 25 December 2026 (the lead, after order 132, PR #464): 3.** 128 of 182 enemies look at him, start, flinch and are pleased (ADR 0111) (`apps/viking/tools/review/o132/after.md`), so half of what brought it down on 25 December, enemies that never notice him, is answered to the eye. The other half stands: what one does in a fight is what it was. That needs Lars's word (#448).
+
 **Moved on 25 December 2026 (the lead, from the independent look of 24 December): 3.5 to 3.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): orders 80 to 99 made the fights look, sound and hurt fairer, and what one does in them is what it was. Checked by the lead in the code: `walk` and `fly` (`src/game/enemies.ts`) never read where he is, every ordinary wind-up is the same 60 steps, the stomp is the only attack, and the troll (`troll.ts`) and the plough (`plough.ts`) repeat one attack a little faster each round. What would raise it needs Lars's word (#448).
 
 **Moved after order 99 (the lead, 15 December 2026): 3 to 3.5.** Since order 99 (ADR 0081): his hurt area is his body less 1 px each side and 2 at the top (8 x 12 inside 10 x 14), so P4.2-1 is met; his stomp, his ground and the shield's answer to an enemy are still his body, and Vigelandsparken's statues his whole body. Counted over 6,120 scripted runs against order 98's: about a tenth fewer hits a run with each body, clears held; only Holmenkollen, the level that hurt least, falls by more than a third. The order's 6 x 11 was measured too and was too kind (more than a third fewer hits at seven levels and bodies). Each boss now answers a blow (struck, a flash in its own colours, a shake, a stagger) and has an end of its own. Not 4: the stomp is still the only verb, the tells are uniform, a boss's touch meets the shield 1 px later than an enemy's, and nobody has judged the fights fair on a phone.
@@ -163,6 +165,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 - **G59** (P4.5; impact 1, effort S): Tells are long and uniform (about 1 s) and do not tighten across the game.
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 25 December 2026 (the lead, after order 132, PR #464): 3.5.** Coming near, jumping over, stomping and being hit are now answered by the one they were done to, or its neighbour. A flinch needs a neighbour, and the scripted routes meet eleven in the whole game. Nobody has felt it on a phone.
 
 **Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Twelve more flags answer. Nobody has felt one on a phone with the sound on.
 
@@ -575,6 +579,8 @@ Red team: uphold (2.5 to 2.5). Four layers with aerial fade are visible (Vigelan
 - **G43** (V5.5; impact 2, effort S): No vertical parallax on tall screens and climbing levels.
 
 ## V6 Animation & effects: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 25 December 2026 (the lead, after order 132, PR #464): 3.5.** 23 looks have poses with a thought in them, where each had a cycle of four (`apps/viking/tools/review/o132/after.md`). The builder proposed half a step. It waits for what it has waited for since order 94: nobody has watched any of it at speed on a phone, and 21 enemies, most of them those who throw, are not drawn yet.
 
 **Held after order 99 (the lead, 15 December 2026): 3.5.** Since order 99 (ADR 0081): G45 is closed. Each boss has a hit reaction of 4 stages (the troll 12 different drawings a hit, the plough 20, the serpent 12, Loki 56; before 1 or 2, or 8 with the plough's beacons) and an end of 6 to 11 frames (the troll to stone limb by limb, the plough's blade and lights, the serpent's hiss and sinking, Loki's thermos and nod); everything outside them is byte-identical to before. Held: of the three reasons for not 4 after order 94, one is gone; nobody has watched any of it at speed on a phone, and the classic body still runs on the kit's 4 frames with sliding feet.
 
