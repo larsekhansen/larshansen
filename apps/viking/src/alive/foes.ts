@@ -3,7 +3,7 @@ import { windingUp, type Enemy } from "../game/enemies";
 import { clock, moving, parts, step4 } from "./parts";
 import { frame, type Frame, type Piece } from "./frames";
 import { NEON_A, NEON_B, glamFrame } from "./glamour";
-import { part, seenFrame, type Poses, type Upper } from "./notice";
+import { part, poseGlow, seenFrame, type Poses, type Upper } from "./notice";
 import { glowing } from "../render/sprite";
 
 // The enemies of line 1's first three levels drawn as frames (order 23, section 1; way 3 of `docs/games/GRAIN.md`),
@@ -116,6 +116,7 @@ const pigeon = (name: string, head: [number, number], legs: string[]) =>
 const PIGEON_LOW = ["..mMMMMMmgGOo.", "mmmmddmmmOOoo.", ".mmmmmddmOoo..", "...dddddddo..."];
 const pigeonUpper = (head: readonly string[], low: readonly string[] = PIGEON_LOW, neon: [number, number] = [9, 0]): Upper => [part([...head, ...low]), mark(["NNN"], ...neon)];
 const PIGEON_SEEN: Poses = {
+  glow: "m",
   legs: (k) => [at([PIGEON_LEGS.stand, PIGEON_LEGS.a, PIGEON_LEGS.b, PIGEON_LEGS.c, PIGEON_LEGS.b][k], 0, 9)],
   level: pigeonUpper([".........MMM", "........mWWlm", "........mWWlOa", "........mmmmO", "...MMMM.mmgo"]),
   up: pigeonUpper([".........MMm.a", "........mWWlO", "........mWWWm", "........mmmm", "...MMMM.mmgo"]),
@@ -382,7 +383,8 @@ export function drawFoe(e: Enemy, f: Frame, w: number, h: number, fit = false, g
   // As the glamour stands (order 27): glammed, its natural self, or what flies off when it breaks.
   const g = glamFrame(f);
   if (!g) return;
-  if (glow) glowing(glow);
+  const hue = glow ?? poseGlow.get(f);
+  if (hue) glowing(hue);
   const r = parts(e, w, true, fit);
   const runs = g.runs;
   for (let i = 0; i < runs.length; i += 4) r(runs[i], runs[i + 1] - h, runs[i + 2], 1, g.ink[runs[i + 3]]);

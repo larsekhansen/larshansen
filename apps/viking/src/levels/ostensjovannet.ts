@@ -790,6 +790,7 @@ const cootSeen = (head: readonly string[], x: number, y: number, body: readonly 
 const COOT_AHEAD = [".dddd", "ddWWla", "ddWWlaa", "dddddaa", ".ddd"];
 const COOT_BEHIND = ["...dddd", "..alWWdd", "..alWWdd", ".aaddddd", "....ddd"];
 const COOT_SEEN: Poses = {
+  glow: "g",
   legs: (k) => [[COOT_LEGS[[1, 3, 1, 2, 1][k]], 0, 8]],
   level: cootSeen(COOT_AHEAD, 7, 0),
   up: cootSeen([".dddaa", "ddWWla", "ddWWW", "ddddd", ".ddd"], 7, 0),

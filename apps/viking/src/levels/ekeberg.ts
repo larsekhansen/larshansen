@@ -1114,6 +1114,7 @@ const magpieSeen = (head: readonly string[], x: number, y: number, tail: "low" |
   return [part(MAGPIE_TAIL[tail], tail === "up" ? -2 : -4, dy + (tail === "up" ? 0 : 3)), part(trunk, 0, 3 + dy - (trunk === MAGPIE_FLUFFED ? 1 : 0)), part(head, x, y + dy), part(["nNN"], x + (x < 6 ? 2 : 1), y + dy, true)];
 };
 const MAGPIE_SEEN: Poses = {
+  glow: "g",
   legs: (k) => [[MAGPIE_LEGS[MAGPIE_HOP[k][1]], -4, 8]],
   level: magpieSeen([".dddd", "ddWWl", "ddWWlaa", ".dddl"], 7, 0),
   up: magpieSeen([".ddWl.a", "ddWWla", "ddWWW", ".dddd"], 7, 0),

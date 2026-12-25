@@ -261,6 +261,7 @@ const hareSeen = (ears: string, face: readonly string[], x = 9, y = 4): Upper =>
   return [part(EARS[ears], 0, dy), [HARE_BODY, 0, 5 + dy], part(face, x, y + dy), HARE_CREST(dy)];
 };
 const HARE_SEEN: Poses = {
+  glow: "n",
   legs: (k) => [[HARE_LEGS[HARE_HOP[k][1]], 0, 10]],
   level: hareSeen("ahead", ["WWWWW", "WWllWW", "WWlepp", "WWWWp"]),
   up: hareSeen("ahead", ["WWlle", "WWllpp", "WWWWp", "WWWW"]),

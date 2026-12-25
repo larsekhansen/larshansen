@@ -186,6 +186,7 @@ const foxSeen = (head: readonly string[], x: number, y: number, more: { tail?: "
 };
 const FOX_BRISTLED = [".O.O.O.O...", "OOOOOOOOO..", "oOoOoOooooa", "ooooooooo..", ".oaaaaaao.."];
 const FOX_SEEN: Poses = {
+  glow: "o",
   legs: (k) => foxLegs([1, 0, 1, 2, 1][k]),
   level: foxSeen([...FOX_FAR, "OOWWl.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0),
   up: foxSeen(["l..l..l", "OoOoWlO", "OOOWWO", "OOOWWO", "OOOOO", ".aaa"], 9, 0),
@@ -238,6 +239,7 @@ const owlSeen = (face: readonly string[], x = 6, y = 1, tufts: readonly [string,
 const OWL_FLUFFED = ["O.oOOo.O", ".oOOOOo.", "OOaaaaOO", ".alalea.", "OoaaOaoO", ".oOaaOo.", "OoaoaaoO", "..oaao..", ".O.oo.O.", "..a..a.."].map((r) => r.slice(1, 7));
 const OWL_AHEAD = ["..oOOo..", ".oOOOOo.", "WWlOOWWl", "WWlOOWWl", ".oOaaOo."];
 const OWL_SEEN: Poses = {
+  glow: "o",
   legs: () => [],
   level: owlSeen(OWL_AHEAD),
   up: owlSeen(["..oOOo..", "WllOOWll", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),

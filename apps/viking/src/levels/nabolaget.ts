@@ -1562,6 +1562,7 @@ const catSeen = (head: readonly string[], x: number, y: number, tail: "up" | "cu
   part(["N", "a", "N"], x < 9 ? 12 : x - 1, 4, true)
 ];
 const CAT_SEEN: Poses = {
+  glow: "O",
   legs: (k) => {
     const legs = CAT_LEGS[[1, 0, 1, 2, 1][k]];
     return [[legs, 0, 9], mark(legs.map((r, i) => (i < 2 ? r.replace(/o/g, i ? "l" : "Y") : ".".repeat(r.length))), 0, 9)];

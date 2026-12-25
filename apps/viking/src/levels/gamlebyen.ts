@@ -1896,6 +1896,7 @@ const gooseSeen = (head: readonly string[], x: number, y: number, body: readonly
 const GOOSE_AHEAD = [".WWWW", "WWllW", "WWllWOO", ".WWWWo", ".WWw", "WWw"];
 const GOOSE_BEHIND = ["..WWWW", "..WllWW", "aaWllWW", ".aWWWW", "...WWw", "..WWw"];
 const GOOSE_SEEN: Poses = {
+  glow: "N",
   legs: (k) => [[GOOSE_FEET[[1, 0, 1, 2, 3][k]], 0, 9]],
   level: gooseSeen(GOOSE_AHEAD, 8, 0),
   up: gooseSeen([".WWW.O", "WWllOO", "WWllW", ".WWWW", ".WWw", "WWw"], 8, 0),
@@ -1942,6 +1943,7 @@ const dogSeen = (head: readonly string[], x: number, y: number, tail: readonly s
 const DOG_AHEAD = [".d..d", ".dmmd", ".mWWlM", ".mWWlMMl", ".mmmmMM", ".mmmp"];
 const DOG_BEHIND = ["...d..d", "...dmmd", "..MlWWm", "lMMlWWm", ".MMmmmm", "...pmmm"];
 const DOG_SEEN: Poses = {
+  glow: "m",
   legs: (k) => [[DOG_LEGS[[1, 0, 1, 2, 3][k]].map((r) => r.padEnd(17, ".")), 0, 7]],
   level: dogSeen(DOG_AHEAD, 9, 0),
   up: dogSeen(["..d.dMMl", ".dWWlMM", ".mWWlMM", ".mmmmm", ".mmmp", ".mmm"], 9, 0),

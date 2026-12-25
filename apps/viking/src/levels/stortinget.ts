@@ -1193,6 +1193,7 @@ const hallSeen = (head: readonly string[], x: number, y = -1, body: readonly str
 const HALL_AHEAD = [".MMMM", "MMWWl", "MMWWlaa", "gMMMMa", ".ggg"];
 const HALL_BEHIND = ["...MMMM", "..lWWMM", "aalWWMM", ".aMMMMg", "...ggg"];
 const PIGEON_FLYING_SEEN: Poses = {
+  glow: "m",
   legs: () => [],
   level: hallSeen(HALL_AHEAD, 10),
   up: hallSeen([".MMMaa", "MMWWla", "MMWWW", "gMMMM", ".ggg"], 10),

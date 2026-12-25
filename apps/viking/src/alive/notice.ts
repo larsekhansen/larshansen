@@ -205,6 +205,11 @@ export type Upper = readonly Piece[] | ((k: number) => readonly Piece[]);
  * goes on under every pose. What it has not is left out: with no `back` it does not look round, with no `start` it has none.
  */
 export interface Poses {
+  /**
+   * The letter of the neon it glows in after dark (order 50), where a pose has another neon commonest than the look it is of: its glow must not
+   * change colour because it turned its head.
+   */
+  glow?: string;
   legs(k: number, pose: keyof Poses): readonly Piece[];
   /** Looking ahead of it; up at him; right up as he goes over; down; right down. */
   level: Upper;
@@ -248,6 +253,8 @@ export function part(rows: readonly string[], dx = 0, dy = 0, glam = false): Pie
   return [rows.map((r) => r.padEnd(w, ".")), dx, dy, glam];
 }
 
+/** The neon a pose glows in after dark, where its look names one (`Poses.glow`); `drawFoe` asks. */
+export const poseGlow = new WeakMap<Frame, string>();
 const made = new WeakMap<Poses, Map<string, Frame>>();
 /** A pose over a step of its cycle, made once. `ink`: its letters' colours. */
 export function poseFrame(p: Poses, pose: keyof Poses, i: number, k: number, ink: Record<string, string>, name: string): Frame {
@@ -259,6 +266,7 @@ export function poseFrame(p: Poses, pose: keyof Poses, i: number, k: number, ink
     const up = (pose in FIRST ? (p[pose] as readonly Upper[])[i] : p[pose]) as Upper;
     f = frame(`${name}, ${pose}${i || ""}${k ? `, ${k}` : ""}`, ink, ...(typeof up === "function" ? up(k) : up), ...p.legs(k, pose));
     of.set(key, f);
+    if (p.glow) poseGlow.set(f, ink[p.glow]);
   }
   return f;
 }
