@@ -28,13 +28,14 @@ export const RING_STEPS = 64;
 /** With reduced motion there is no ring and nothing falls: a piece fades to its plain self in this many steps. */
 export const FADE = 30;
 
-const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: number } = { t: 0, him: 0, flags: [], rune: null, def: null };
+const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: number; dark: boolean } = { t: 0, him: 0, dark: false, flags: [], rune: null, def: null };
 
 /** The step to draw, and the flags as they are: once a frame, before anything asks. */
 export function flagsAt(def: LevelDef, v: View) {
   now.def = def;
   now.t = v.t;
   now.him = v.him.y;
+  now.dark = v.sky.phase !== "day";
   now.flags = v.flags;
   if (now.rune && now.rune.at > v.t) now.rune = null;
 }
@@ -93,6 +94,8 @@ export const glow = (x: number, y: number, w: number, h: number, kind: LightKind
 
 /** Something of Loki's on something of Oslo's. */
 export interface Worn {
+  /** What it is, in a word: no two neighbouring flags have the same. */
+  name: string;
   /** The flag that takes it off (the first is 0). */
   flag: number;
   /** The layer it stands on: 1, the street's backdrop; 0.4, the near layer. */
@@ -211,6 +214,8 @@ export function ahead(def: LevelDef) {
 
 /** Plain daylight, and its brightest. */
 export const DAY = ["#fff6e0", "#fffdf6"] as const;
+/** After dark it is lamplight, and less of it. */
+const LAMPLIGHT = ["#ffd9a0", "#ffe9c4"] as const;
 /** The ring of daylight running out from each flag just raised: one soft edge and what glitter it takes with it. None with reduced motion. */
 export function drawRing() {
   if (view.reduced || !DRESSED.on) return;
@@ -224,10 +229,11 @@ export function drawRing() {
     const g = ctx();
     const thin = age < 30 ? 1 : 1 - (age - 30) / (RING_STEPS - 30);
     g.save();
-    for (const [w, off, alpha, c] of [[50, -27, 0.08, DAY[0]], [30, -15, 0.12, DAY[0]], [14, -6, 0.18, DAY[0]], [4, -1, 0.46, DAY[1]]] as const) {
+    const [soft, bright] = now.dark ? LAMPLIGHT : DAY;
+    for (const [w, off, alpha, edge] of [[50, -27, 0.08, 0], [30, -15, 0.12, 0], [14, -6, 0.18, 0], [4, -1, 0.46, 1]] as const) {
       if (r + off <= 0) continue;
-      g.globalAlpha = alpha * thin;
-      g.strokeStyle = c;
+      g.globalAlpha = alpha * thin * (now.dark ? (edge ? 0.7 : 0.4) : 1);
+      g.strokeStyle = edge ? bright : soft;
       g.lineWidth = w;
       g.beginPath();
       g.arc(x, y, r + off, 0, Math.PI * 2);

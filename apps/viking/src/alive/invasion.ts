@@ -2,7 +2,7 @@ import { R, ctx, light, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import { TILE } from "@larshansen/pixelkit/config";
 import { frame, stamp, type Frame } from "./frames";
-import { PLAIN, flagOf, since, worn } from "./dressed";
+import { DRESSED, PLAIN, flagOf, since, worn } from "./dressed";
 import { SIGN_ENDS, billOf, flamingoGoes, hook, posterGoes, signGoes } from "./plain";
 import { ring } from "./ring";
 
@@ -143,8 +143,9 @@ export const SIZE: Record<Piece, { w: number; h: number }> = { flamingo: { w: 8,
  * Where they stand, by level: a column and the row of the ground they stand on (their foot on its top), chosen with
  * `tools/glance/invasion.ts`. A mirror ball's row is where it hangs, its cable going up `cable` tiles to the jib.
  */
-export const PLACES: Record<string, { c: number; r: number; kind: Piece; cable?: number }[]> = {
-  langkaia: [{ c: 18, r: 16, kind: "poster" }, { c: 181, r: 16, kind: "sign" }],
+export const PLACES: Record<string, { c: number; r: number; kind: Piece; cable?: number; dressed?: number }[]> = {
+  // `dressed`: the column it stands at once the city is dressed up (order 129): here the bollard in his hair has the heart's old place.
+  langkaia: [{ c: 18, r: 16, kind: "poster" }, { c: 181, r: 16, kind: "sign", dressed: 184 }],
   akershus: [{ c: 50, r: 35, kind: "poster" }, { c: 132, r: 35, kind: "sign" }],
   radhuset: [{ c: 46, r: 48, kind: "poster" }, { c: 100, r: 48, kind: "sign" }],
   slottet: [{ c: 66, r: 25, kind: "sign" }, { c: 113, r: 23, kind: "poster" }, { c: 195, r: 20, kind: "flamingo" }],
@@ -280,7 +281,7 @@ export function invasion(level: string, t: number) {
   if (!list) return;
   for (const p of list) {
     const s = SIZE[p.kind];
-    const x = p.c * TILE + TILE / 2 - Math.floor(s.w / 2);
+    const x = (DRESSED.on ? (p.dressed ?? p.c) : p.c) * TILE + TILE / 2 - Math.floor(s.w / 2);
     const foot = p.r * TILE;
     if (x + s.w < view.camX - 8 || x > view.camX + view.w + 8) continue;
     // Behind a raised flag it is the place's own again (order 129), each going its own way.

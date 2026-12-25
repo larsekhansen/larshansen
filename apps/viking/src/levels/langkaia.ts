@@ -661,13 +661,12 @@ function dressed(his: His) {
   const tower = towerOfHim(his);
   const lift = crane(his);
   const [end, club, pier, promenade, quay] = [0, 1, 2, 3, 4];
-  void [club, pier];
   return [
-    { flag: end, at: 1, x: 63 * TILE + 5, y: WATER, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 34, age, t) },
-    { flag: club, at: 0.4, x: 1500, dx: TOWER.dx, y: SHORE, half: 80, ends: 190, ahead: tower.ahead, draw: (x: number, y: number, age: number, t: number) => tower.draw(x, y, age, t) },
-    { flag: pier, at: 0.4, x: 1968, dx: 0, y: SHORE, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
-    { flag: promenade, at: 0.4, x: 2380, y: SHORE, half: 60, ends: 150, ahead: lift.ahead, draw: lift.draw },
-    { flag: quay, at: 1, x: 183 * TILE + 8, y: WATER, half: 90, ends: his.BOLLARD_ENDS, ahead: his.BOLLARD_PICTURES, draw: his.bollard }
+    { name: "boa", flag: end, at: 1, x: 63 * TILE + 5, y: WATER, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 34, age, t) },
+    { name: "tower", flag: club, at: 0.4, x: 1500, dx: TOWER.dx, y: SHORE, half: 80, ends: 190, ahead: tower.ahead, draw: (x: number, y: number, age: number, t: number) => tower.draw(x, y, age, t) },
+    { name: "boots", flag: pier, at: 0.4, x: 1968, dx: 0, y: SHORE, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
+    { name: "crane", flag: promenade, at: 0.4, x: 2380, y: SHORE, half: 60, ends: 150, ahead: lift.ahead, draw: lift.draw },
+    { name: "bollard", flag: quay, at: 1, x: 181 * TILE + 8, y: WATER, half: 90, ends: his.BOLLARD_ENDS, ahead: his.BOLLARD_PICTURES, draw: his.bollard }
   ] as const;
 }
 
