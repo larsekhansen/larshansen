@@ -51,7 +51,7 @@ import type { Progress } from "../game/progress";
 import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
-import { DRESSED, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, runeUp } from "../alive/dressed";
+import { DRESSED, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, lateWorn, runeUp } from "../alive/dressed";
 import "../alive/wardrobe";
 import { TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
@@ -1580,6 +1580,8 @@ export function createFeel(host: Host) {
         }
       const t = p.t;
       const b = p.body;
+      // Loki's wig, going in behind his curtain (order 131).
+      if (heard.x !== null) voice("piece", heard.x), (heard.x = null);
       // A flag's tick, as it appears at the top of its pole once the flag is up.
       for (let i = 0; i < p.raisedAt.length; i++) {
         const up = p.raisedAt[i];
@@ -1832,6 +1834,7 @@ export function createFeel(host: Host) {
     /** The light that falls (order 124, `alive/falling.ts`): 0 once the layers behind the street are drawn, 1 on its backdrop, 2 on the ground. */
     fall(...a: Parameters<typeof fallen>) {
       fallen(...a);
+      if (a[0] === 1) lateWorn(a[1], a[2], a[4]);
       if (a[0] === 1 || a[0] === 2) drawRing(a[0], a[1].depth(1));
       if (a[0]) return;
       quay.far(a[1]);

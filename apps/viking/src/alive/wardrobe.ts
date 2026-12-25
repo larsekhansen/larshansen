@@ -1,6 +1,6 @@
 import { R, ctx, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
-import { PLAIN, dresser, glow, type Worn } from "./dressed";
+import { PLAIN, dresser, glow, heard, type Worn } from "./dressed";
 import { frame, stamp, type Frame } from "./frames";
 import { lamp } from "./props";
 import { fill, flipped, framed, pix, put, rows, turn, wig, type Pix } from "./wig";
@@ -26,7 +26,7 @@ export const once = (name: string, make: () => Pix, rim?: string | null): Frame 
   return f;
 };
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const smooth = (v: number) => ((v = clamp(v)), v * v * (3 - 2 * v));
+export const smooth = (v: number) => ((v = clamp(v)), v * v * (3 - 2 * v));
 const rnd = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return v - Math.floor(v);
@@ -535,13 +535,16 @@ export function under(y: number): () => void {
   return () => g.restore();
 }
 
+/** Loki himself on the palace's balcony (order 131, ADR 0110): a file of its own, asked for as Slottet begins. */
+const upstairs = (): Promise<ReturnType<typeof import("../show/balcony").onBalcony>> => import("../show/balcony").then((m) => m.onBalcony());
+
 // --- What a level is handed ----------------------------------------------------------------------------------------------------------------
 
 export const WARDROBE = {
   PLAIN, INK, once, smooth, clamp, under, splash, star, gull, LANDS, shades, hairOn, lips, looseWig, glow, stamp, R,
   boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
   flagstaff, TIGHTS_ENDS, TIGHTS_PICTURES, lighthouse, DYNA_ENDS, DYNA_PICTURES, leopard,
-  pix, put, fill, rows, turn, flipped, framed, frame, wig
+  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, heard
 };
 export type Wardrobe = typeof WARDROBE;
 dresser((def): readonly Worn[] => def.art.dressed?.(WARDROBE) ?? []);

@@ -10,7 +10,7 @@ import { LANDS, clamp, heronIn, once } from "./wardrobe";
 
 const C: Record<string, string> = {
   P: "#e9e2d2", p: "#c9c0ae", i: "#6a6258", m: "#4a4e58", M: "#6b707b",
-  b: "#a9c4d2", B: "#7ea3b8", u: "#4f7c98", g: "#6f8f62", G: "#3f5c48", s: "#8d8a80", S: "#bdb6a6", r: "#8a4a44", R: "#6e3a38", y: "#b89a5a", n: "#3a3e46", w: "#f2efe6", o: "#8a6a48", O: "#b08a5c", D: "#5e4630"
+  b: "#a9c4d2", B: "#7ea3b8", u: "#4f7c98", g: "#6f8f62", G: "#3f5c48", s: "#8d8a80", S: "#bdb6a6", r: "#8a4a44", R: "#6e3a38", y: "#b89a5a", Y: "#8a7040", n: "#3a3e46", w: "#f2efe6", o: "#8a6a48", O: "#b08a5c", D: "#5e4630", e: "#3a628c", E: "#2c4c70"
 };
 const make = (name: string, art: readonly string[]) => frame(name, C, [art]);
 
@@ -47,9 +47,23 @@ const CLOCK = ["...GGGGGG...", "..GPPnPPPG..", ".GPPPnPPPPG.", ".GPPPnPPPPG.", "
 const PATH = ["............", ".OOOOOOOOO..", ".owowwowooO.", ".DDDDDDDDD..", "............", "..OOOOOOOOO.", ".OoowwowowO.", "..DDDDDDDDD."];
 const POST = [".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", ".....mM.....", "....mmMM....", "...mmmmmm..."];
 const WOOD = POST.map((r, i) => (i < 8 ? r.replace("mM", "oD") : i === 8 ? "....goDg...." : "....gggg...."));
+/** Slottet's own (order 131): a street's name in white on blue enamel, on a post of green iron with a small crown. */
+const STREET = ["....y.yy.y..", "....yyyyyy..", "....yYyyYy..", "wwwwwwwwwwww", "weeeeeeeeeew", "wewwewewwwew", "wEEEEEEEEEEw", "wwwwwwwwwwww"];
+const IRON = POST.map((r) => r.replace("mM", "Gg").replace(/m/g, "G").replace(/M/g, "g"));
+/** Holmenkollen's (order 131): the trail's, a skier on blue, its post banded red. */
+const TRAIL = [".eeeeeeeeee.", "eeeeewweeeee", "eeeeewweeewe", "eewewwwwwwee", "eeewewweeeee", "eeeewewweeee", "ewwwwwwwwwwe", ".EEEEEEEEEE."];
+const BANDED = POST.map((r, i) => (i < 8 ? r.replace("mM", i > 0 && i < 4 ? "rR" : "oD") : i === 8 ? "...wwwwww..." : "..wwwwwwww.."));
 /** Where the way is a path, not a street. */
 const PATHS = new Set(["holmenkollen", "akerselva", "nordmarka", "ekeberg", "vigelandsparken", "korketrekkeren", "ostensjovannet"]);
-export const signOf = (id: string) => (PATHS.has(id) ? once("a path's sign on its post", () => signPix(PATH, WOOD), null) : once("the town's clock on its post", () => signPix(CLOCK, POST), null));
+/** The signs that have a lamp in them, after dark. */
+const lampIn = (id: string) => !PATHS.has(id) && id !== "slottet";
+/** Each level's ordinary sign: its board and its post. */
+const signFor = (id: string): [string, readonly string[], readonly string[]] =>
+  id === "slottet" ? ["the palace square's sign", STREET, IRON] : id === "holmenkollen" ? ["the trail's sign", TRAIL, BANDED] : PATHS.has(id) ? ["a path's sign", PATH, WOOD] : ["the town's clock", CLOCK, POST];
+export const signOf = (id: string) => {
+  const [name, board, post] = signFor(id);
+  return once(`${name} on its post`, () => signPix(board, post), null);
+};
 function signPix(board: readonly string[], post: readonly string[]) {
   const p = pix(12, 18);
   rows(p, 0, 8, post, C);
@@ -90,7 +104,7 @@ export function signGoes(neon: Frame, id: string, x: number, y: number, age: num
   if (age >= SIGN_ENDS) {
     stamp(own, x, y);
     // The town's clock has a lamp in it, after dark.
-    if (!PATHS.has(id)) glow(x + 3, y + 1, 6, 6, "lamp");
+    if (lampIn(id)) glow(x + 3, y + 1, 6, 6, "lamp");
     return;
   }
   const q = age / SIGN_ENDS;
