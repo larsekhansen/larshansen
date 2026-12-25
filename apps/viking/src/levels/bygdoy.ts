@@ -1656,14 +1656,14 @@ const CRAB_CLAP = CRAB_SNAP.map((r) => r.replace(/[el]/g, "."));
 const crabSeen = (eyes: readonly string[], claws: readonly string[] = CRAB_CLAWS, down = 0): Upper => [part(claws, 0, down), at(CRAB_SHELL, 0, 4), part(eyes, 4, 0), part(["NNNNNNNNN"], 3, 4, true)];
 const CRAB_SEEN: Poses = {
   legs: (k) => [at(CRAB_LEGS[[1, 0, 1, 2, 3][k]], 0, 9)],
-  level: crabSeen(["", "WWW.WWW", "eel.eel", ".l...l."]),
-  up: crabSeen(["eel.eel", "WWW.WWW", ".l...l.", ".l...l."]),
-  over: crabSeen(["ele.ele", "WWW.WWW", ".l...l.", ".l...l."]),
-  down: crabSeen(["", "", "WWW.WWW", "eel.eel"]),
-  back: crabSeen(["", "WWW.WWW", "lee.lee", ".l...l."]),
-  backUp: crabSeen(["lee.lee", "WWW.WWW", ".l...l.", ".l...l."]),
-  start: [crabSeen(["WWW.WWW", "ele.ele", "WWW.WWW", ".l...l."], CRAB_CLAWS, 1), crabSeen(["WWW.WWW", "eel.eel", ".l...l.", ".l...l."])],
-  startBack: [crabSeen(["WWW.WWW", "ele.ele", "WWW.WWW", ".l...l."], CRAB_CLAWS, 1), crabSeen(["WWW.WWW", "lee.lee", ".l...l.", ".l...l."])],
+  level: crabSeen(["", "eee.eee", "eel.eel", ".l...l."]),
+  up: crabSeen(["eel.eel", "eee.eee", ".l...l.", ".l...l."]),
+  over: crabSeen(["ele.ele", "eee.eee", ".l...l.", ".l...l."]),
+  down: crabSeen(["", "", "eee.eee", "eel.eel"]),
+  back: crabSeen(["", "eee.eee", "lee.lee", ".l...l."]),
+  backUp: crabSeen(["lee.lee", "eee.eee", ".l...l.", ".l...l."]),
+  start: [crabSeen(["eee.eee", "ele.ele", "eee.eee", ".l...l."], CRAB_CLAWS, 1), crabSeen(["eee.eee", "eel.eel", ".l...l.", ".l...l."])],
+  startBack: [crabSeen(["eee.eee", "ele.ele", "eee.eee", ".l...l."], CRAB_CLAWS, 1), crabSeen(["eee.eee", "lee.lee", ".l...l.", ".l...l."])],
   flinch: [crabSeen(["", "", "", "OOO.OOO"], CRAB_CLAWS, 2), crabSeen(["", "", "OOO.OOO", "eel.eel"], CRAB_CLAWS, 1)],
   pleased: [crabSeen(["", ".O...O.", "OlO.OlO", "lOl.lOl"], CRAB_CLAP), crabSeen(["", ".O...O.", "OlO.OlO", "lOl.lOl"], CRAB_CLAWS, 1)]
 };
