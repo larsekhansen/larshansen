@@ -7,7 +7,9 @@ import { keepBoxes, type Enemy, type EnemyDef } from "../game/enemies";
 import { climbed, drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { skyBand } from "../alive/upright";
-import { FOE_INK, SHADES, drawFoe, foeFrame, glamFire, mark, type Looks } from "../alive/foes";
+import { FOE_INK, SHADES, drawFoe, foeFrame, glamFire, mark, seeing, type Looks } from "../alive/foes";
+import type { Piece } from "../alive/frames";
+import { part, type Poses } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { flagFlying, flame } from "../alive/things";
 import { CAST, dot, prop, tone, type Grid, type Stuff } from "../alive/props";
@@ -763,12 +765,40 @@ const GUARD_LEGS = {
 /** Its glam (order 27): shoulder pads squared out past its coat in neon, and shades under its cap. */
 const guardFrame = (name: string, legs: string[], nod = 0) =>
   frame(name, FOE_INK, [GUARD_TOP.slice(0, 9), 0, nod], [GUARD_TOP.slice(9), 0, 9], [legs, 0, 16], mark(["NN......NN", "nN......Nn"], 2, 9), mark(SHADES, 5, 6 + nod));
+/**
+ * What he shows when he has seen him (order 132): his shades slide down his nose, his eyes over them; his head goes round after him while
+ * he marches on. Startled, his cap hops. One beside him stomped: his head goes down between his shoulders. He has hit him: his chin up, his
+ * eyes shut, a small nod to himself. Rows 1 to 8 of him: in the box his level keeps, rows 4 and 8 go under the next.
+ */
+const guardSeen = (head: readonly string[], shades: readonly [string, number, number], dy = 0, y = 1): Piece[] => [
+  [GUARD_TOP.slice(0, 9).map((r) => r.slice(0, 3)), 0, 0],
+  [GUARD_TOP.slice(9), 0, 9],
+  part(head, 3, y + dy),
+  mark(["NN......NN", "nN......Nn"], 2, 9 - (dy > 0 ? 1 : 0)),
+  mark([shades[0]], shades[1], shades[2] + dy)
+];
+const GUARD_CAP = ["....GGGG", "MMMMMMG", "mmmmmmm", "ddmmmmd"];
+const GUARD_CAP_BACK = ["GGGG...", "GMMMMMM", "mmmmmmm", "dmmmmdd"];
+const GUARD_SEEN: Poses = {
+  legs: (k) => [[[GUARD_LEGS.stand, GUARD_LEGS.a, GUARD_LEGS.b, GUARD_LEGS.c, GUARD_LEGS.b][k], 0, 16]],
+  level: guardSeen([...GUARD_CAP, "OOOWWlO", "OOOWWlOO", "oOOOOOO", ".oOOOO"], ["nlll", 6, 7]),
+  up: guardSeen(["GGG", "MMMMmmG", "mmmmOWlO", "mmOOWWWO", "dOOOWWWO", "OOOOOOO", "oOOOOO", ".oOOO"], ["nlll", 6, 6]),
+  down: guardSeen(["....GGG", ".MMMMMGG", "MMmmmmmm", "mmmmmmmd", "ddOOOWWO", "OOOOOlWO", ".oOOOOO", "..oOOO"], ["nlll", 7, 7]),
+  back: guardSeen([...GUARD_CAP_BACK, "OlWWOOO", "OlWWOOO", "OOOOOOo", ".OOOOo"], ["llln", 3, 7]),
+  backUp: guardSeen(["....GGG", "GmmMMMM", "OlWOmmmm", "OWWWOOmm", "OWWWOOOd", "OOOOOOO", ".OOOOOo", "..OOOo"], ["llln", 3, 6]),
+  start: [guardSeen(["GGGG", "MMMMMMG", "mmmmmmm", "ddmmmmd", ".......", "OOWWWWO", "OOWllWO", "oOWWWWO", "oOOOOO"], ["nlll", 6, 8], 0, 0), guardSeen([...GUARD_CAP, "OOOWWlO", "OOOWWlOO", "oOOOOOO", ".oOOOO"], ["nlll", 6, 7])],
+  startBack: [guardSeen(["...GGGG", "GMMMMMM", "mmmmmmm", "dmmmmdd", ".......", "OWWWWOO", "OWllWOO", "OWWWWOo", ".OOOOOo"], ["llln", 3, 8], 0, 0), guardSeen([...GUARD_CAP_BACK, "OlWWOOO", "OlWWOOO", "OOOOOOo", ".OOOOo"], ["llln", 3, 7])],
+  flinch: [guardSeen([...GUARD_CAP, "OOWllWO", "OOWWWWO"], ["nl", 3, 5], 2), guardSeen([...GUARD_CAP, "OOOWWlO", "OOOWWlO", "oOOOOOO"], ["nlll", 6, 7], 1)],
+  pleased: [guardSeen(["GGG", "MMMMmmG", "mmmmmmm", "mmOOlOO", "OOOlOlO", "OOOOOOO", "oOlWWWO", ".oOOO"], ["nl", 3, 5]), guardSeen([...GUARD_CAP, "OOOOlOO", "OOOlOlO", "oOlWWWO", ".oOOOO"], ["nl", 3, 5])]
+};
 const GUARD: Looks = {
   w: 13,
   h: 20,
+  seen: GUARD_SEEN,
   idle: [guardFrame("guard, at ease", GUARD_LEGS.stand), guardFrame("guard, breathing", GUARD_LEGS.stand, 1)],
   move: [guardFrame("guard, marching 1", GUARD_LEGS.a), guardFrame("guard, marching 2", GUARD_LEGS.b, -1), guardFrame("guard, marching 3", GUARD_LEGS.c), guardFrame("guard, marching 4", GUARD_LEGS.b, -1)]
 };
+seeing({ "guard (Akershus)": GUARD });
 
 const BRAZIER_BASE = [
   "ooooooooooooo",

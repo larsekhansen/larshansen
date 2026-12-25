@@ -44,6 +44,7 @@ import { NEON_A, glam, glows, leanFor } from "../alive/glamour";
 import { NATURAL, drawnLook, naturalName } from "../alive/natural";
 import { createQuay } from "../alive/quay";
 import { ring as glamour } from "../alive/ring";
+import { noteNotice } from "../alive/notice";
 import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
 import { ENCORE, STORY } from "../game/story";
@@ -1566,6 +1567,8 @@ export function createFeel(host: Host) {
       stepAnswers(p);
       // Which enemies have just turned (order 76: drawn narrowed for the turn's two steps, `alive/parts.ts`), and the boss (order 77).
       noteTurns(p.enemies, p.t, (p.troll ?? p.boss?.state) as { dir?: number } | null);
+      // Which of them have seen him, and what each shows of it (order 132: drawing alone, `alive/notice.ts`).
+      noteNotice(p);
       for (let i = 0; i < PARTICLES; i++)
         if (plife[i] > 0) {
           px[i] += pvx[i];

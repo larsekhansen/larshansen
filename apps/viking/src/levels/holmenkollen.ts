@@ -11,7 +11,8 @@ import { rampHeight, type Ramp, type TileMap } from "@larshansen/pixelkit/tilema
 import type { EnemyDef } from "../game/enemies";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
-import { FOE_INK, SHADES, foeLooks, mark, type Looks } from "../alive/foes";
+import { FOE_INK, SHADES, foeLooks, mark, seeing, type Looks } from "../alive/foes";
+import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { mapBuilder } from "./build";
 import { hisHolmenkollen } from "./holmenkollenHis";
@@ -242,13 +243,42 @@ const HARE_LEGS = [
 const HARE_CREST = (dy: number) => mark(["N..N...", "Nn.Nn.N", "nnnnnnn"], 2, 3 + dy);
 const hare = (name: string, ears: number, legs: number, dy = 0) =>
   frame(name, FOE_INK, [HARE_EARS[ears], 0, dy], [HARE_BODY, 0, 5 + dy], [HARE_LEGS[legs], 0, 10], HARE_CREST(dy), mark(SHADES, 10, 6 + dy));
+/**
+ * What it shows when it has seen him (order 132): its ears. Ahead of it, both are pricked at him; behind it, they turn back and its eye with
+ * them. Startled, both stand straight up; one beside it stomped, they lie flat. It has hit him: its ears go turn about.
+ */
+const EARS: Record<string, readonly string[]> = {
+  ahead: [".........ll..ll", ".........Wp..Wp", "........wWp.Wp.", "........wW.WWp.", "........wWWWWW."],
+  back: ["......ll..ll...", "......wW..Wp...", "......wW..Wp...", ".......wW.wWp..", "........wWWWWW."],
+  up: ["........ll..ll.", "........ww..Wp.", "........ww..Wp.", "........ww..Wp.", "........wwWWWW."],
+  flat: ["...............", "...............", "...............", "....llwww......", "...llwwWWWWWWW."],
+  left: ["........ll.....", "........ww.....", "........ww.....", "........ww..ll.", "........wwWWWp."],
+  right: ["............ll.", "............Wp.", "............Wp.", "........ll..Wp.", "........wwWWWW."]
+};
+const HARE_HOP = [[0, 0], [1, 0], [0, 1], [0, 2], [1, 3]];
+const hareSeen = (ears: string, face: readonly string[], x = 9, y = 4): Upper => (k) => {
+  const dy = HARE_HOP[k][0];
+  return [part(EARS[ears], 0, dy), [HARE_BODY, 0, 5 + dy], part(face, x, y + dy), HARE_CREST(dy)];
+};
+const HARE_SEEN: Poses = {
+  legs: (k) => [[HARE_LEGS[HARE_HOP[k][1]], 0, 10]],
+  level: hareSeen("ahead", ["WWWWW", "WWllWW", "WWlepp", "WWWWp"]),
+  up: hareSeen("ahead", ["WWlle", "WWllpp", "WWWWp", "WWWW"]),
+  over: hareSeen("back", ["WllWp", "WleWWp", "WWWWW", "WWWW"]),
+  back: hareSeen("back", ["WWWWW", "llWWWW", "elWWWp", "WWWWp"]),
+  start: [hareSeen("up", ["WeeeW", "WelleW", "Wellep", "WeeeWp"]), hareSeen("up", ["WWWWW", "WWllWW", "WWlepp", "WWWWp"])],
+  flinch: [hareSeen("flat", ["WeeeW", "WelleW", "WWeeep", "WWWWp"]), hareSeen("flat", ["WWWWW", "WWllWW", "WWlepp", "WWWWp"])],
+  pleased: [hareSeen("left", ["WWWWW", "WWlWWp", "WlWlWp", "WWWWW"]), hareSeen("right", ["WWWWW", "WWlWWp", "WlWlWp", "WWWWW"])]
+};
 const HARE: Looks = {
   w: 15,
   h: 12,
+  seen: HARE_SEEN,
   idle: [hare("hare, sitting", 0, 0), hare("hare, its ears turning", 1, 0)],
   move: [hare("hare, hopping 1", 0, 0, 1), hare("hare, hopping 2", 1, 1), hare("hare, hopping 3", 1, 2), hare("hare, hopping 4", 0, 3, 1)]
 };
 foeLooks({ hare: HARE });
+seeing({ hare: HARE });
 
 // --- Art ----------------------------------------------------------------------------------------------------
 const P = PALETTE;

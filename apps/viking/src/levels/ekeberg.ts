@@ -11,7 +11,8 @@ import type { Zone } from "@larshansen/pixelkit/zone";
 import type { EnemyDef } from "../game/enemies";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
-import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
+import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
+import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { bank, byWindow, cast, cover, falling, foot, glow, lamps, lay, onlyWater, pane, paneLeft, pools, rgba, road, sheet, stepsOf, thrown, tops, wash, waters, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
@@ -1100,12 +1101,38 @@ const MAGPIE_BODY = [
 const MAGPIE_LEGS = [[".........l.l......", ".........l.l......", "........ll.ll....."], ["..................", ".........l.l......", "........ll.ll....."], ["..................", "..........l.l.....", ".........l.l......"]];
 /** Its glam (order 27): a neon crest along its crown. */
 const magpieFrame = (name: string, dy: number, legs: number) => frame(name, FOE_INK, [MAGPIE_BODY, -4, dy], [MAGPIE_LEGS[legs], -4, 8], mark(["nNN"], 7, dy));
+/**
+ * What it shows when it has seen him (order 132): a white eye on him over its hop, looking back past its tail. Startled, its tail goes
+ * straight up; one beside it stomped, its feathers on end; it has hit him: it chatters, its tail up and down.
+ */
+const MAGPIE_TAIL = { low: ["GGgg", "lgGGgg", ".llgGg"], up: ["lG", "GG", ".Gg", ".gGg", "..gGg"] };
+const MAGPIE_TRUNK = ["....ldddddd", "...ldMWWWdd", "...ldWWWWWWd", "...llWWWWWWd", "....wwwww"];
+const MAGPIE_FLUFFED = ["...d.d.d.d.d", "..ddddddddd.", "...ldMWWWWdd.", ".dldWWWWWWWd", "...llWWWWWWd.", "..d.w.w.w.w"];
+const MAGPIE_HOP = [[0, 0], [1, 1], [-1, 2], [-1, 2], [0, 0]];
+const magpieSeen = (head: readonly string[], x: number, y: number, tail: "low" | "up" = "low", trunk = MAGPIE_TRUNK): Upper => (k) => {
+  const dy = MAGPIE_HOP[k][0];
+  return [part(MAGPIE_TAIL[tail], tail === "up" ? -2 : -4, dy + (tail === "up" ? 0 : 3)), part(trunk, 0, 3 + dy - (trunk === MAGPIE_FLUFFED ? 1 : 0)), part(head, x, y + dy), part(["nNN"], x + (x < 6 ? 2 : 1), y + dy, true)];
+};
+const MAGPIE_SEEN: Poses = {
+  legs: (k) => [[MAGPIE_LEGS[MAGPIE_HOP[k][1]], -4, 8]],
+  level: magpieSeen([".dddd", "ddWWl", "ddWWlaa", ".dddl"], 7, 0),
+  up: magpieSeen([".ddWl.a", "ddWWla", "ddWWW", ".dddd"], 7, 0),
+  over: magpieSeen(["..aa", ".dlld", "ddWWd", ".dddd"], 7, 0),
+  back: magpieSeen(["..dddd", "..lWWdd", "aalWWdd", "..ldddd"], 5, 0),
+  backUp: magpieSeen(["a.lWdd", ".alWWdd", "..WWWdd", "...dddd"], 5, 0),
+  start: [magpieSeen([".WWWd", "dWllaa", "dWWWd", ".ddda"], 7, 0, "up"), magpieSeen([".dddd", "ddWWl", "ddWWlaa", ".dddl"], 7, 0, "up")],
+  startBack: [magpieSeen(["..WWWd", "aallWd", "..WWWd", ".adddd"], 6, 0, "up"), magpieSeen(["..dddd", "..lWWdd", "aalWWdd", "..ldddd"], 5, 0)],
+  flinch: [magpieSeen(["d.d.d", "dWWWd", "dWllaa", ".WWWd"], 7, 0, "up", MAGPIE_FLUFFED), magpieSeen([".dddd", "ddWWl", "ddWWlaa", ".dddl"], 7, 0, "low", MAGPIE_FLUFFED)],
+  pleased: [magpieSeen([".ddMd", "ddMdda", "dMdMa", ".ddaaa"], 7, 0, "up"), magpieSeen([".ddMd", "ddMddd", "dMdMaaa", ".dddl"], 7, 0)]
+};
 const MAGPIE: Looks = {
   w: 13,
   h: 11,
+  seen: MAGPIE_SEEN,
   idle: [magpieFrame("magpie, still", 0, 0), magpieFrame("magpie, its tail dipping", 1, 1)],
   move: [magpieFrame("magpie, crouched", 1, 1), magpieFrame("magpie, hopping", -1, 2), magpieFrame("magpie, hopping, high", -1, 2), magpieFrame("magpie, landing", 0, 0)]
 };
+seeing({ magpie: MAGPIE });
 
 const SOIL_BAND = mix(HILL.soil, INK, 0.18);
 const SOIL_STONE = mix(HILL.soil, STONE.base, 0.45);

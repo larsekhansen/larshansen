@@ -1,8 +1,9 @@
 import { R as rect, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import { SHOT, windingUp, type Enemy, type Shot } from "../game/enemies";
-import { FOE_INK, SHADES, drawFoe, drawFoeLook, foeFrame, foeLooks, glamFire, mark, type Looks } from "../alive/foes";
+import { FOE_INK, SHADES, drawFoe, drawFoeLook, foeFrame, foeLooks, glamFire, mark, seeing, type Looks } from "../alive/foes";
 import { frame, type Frame, type Piece } from "../alive/frames";
+import { part, type Poses, type Upper } from "../alive/notice";
 
 // The enemy looks that several levels share but the first level does not: they come in a small file
 // of their own with the first level that needs one (order 18 moved them out of the first script). Each
@@ -29,9 +30,24 @@ const GULL_LEGS = ["...p...p....", "...p...p....", "...p...p....", "...p...p....
 const gullShades = (dy: number) => mark(SHADES, 7, 1 + dy);
 const standing = (name: string, ...more: Piece[]) => frame(name, FOE_INK, [GULL_STAND.slice(4), 0, 4], [GULL_STAND.slice(0, 4), 0, 0], [GULL_LEGS, 0, 11], gullShades(0), ...more);
 /** A gull standing on the bank with a chip in its beak, flicking it at him on its beat. 12 x 16. */
+/** What it shows when it has seen him (order 132): it faces him always. Its start is its head down and forward, the other way from its rearing to throw. */
+const gullHead = (head: readonly string[], x: number, y: number, body = GULL_STAND.slice(4)): Upper => [part(body, 0, 4), part(head, x, y), part(["nNN"], x + 1, y, true)];
+const GULL_BRISTLED = [".W.W.WWWW..", "WWWWWWWWWWW", "WWWWWWWWWWw.", "llmmmmmmWWw.", "llMmmmmmWww.", "WldmmmmmwwwW", "w.wwwwwwww.w"];
+const GULL_AHEAD = [".WWW", "WWllW", "WWllW", "WWlleO", ".WWWOo"];
+const GULL_BANK: Poses = {
+  legs: () => [[GULL_LEGS, 0, 11]],
+  level: gullHead(GULL_AHEAD, 6, 0),
+  up: gullHead([".WWW.O", "WWllOO", "WWlleo", "WWllW", ".WWW"], 6, 0),
+  over: gullHead([".WOOW", "WWllWW", "WWllWW", "WWWWWW", ".WWWW"], 6, 0),
+  down: gullHead([".WWW", "WWWWW", "WWWllW", "WWWllW", "WWWllO", "..WWoO"], 6, 0),
+  start: [gullHead([".WWWW", "WWeeeW", "WWellO", "WWellO", "WWeeeo", ".WWWOO"], 6, 1), gullHead(GULL_AHEAD, 6, 0)],
+  flinch: [gullHead(["W.WW.W", "WWeeeW", "WWellO", "WWellO", "WWeeeo"], 6, 1, GULL_BRISTLED), gullHead(GULL_AHEAD, 6, 0, GULL_BRISTLED)],
+  pleased: [gullHead([".WWWOO", "WWWWO.", "WWlWWO", "WlWlW", "WWWWW"], 6, 0), gullHead([".WWWOO", "WWWWOO", "WWlWW", "WlWlW", "WWWWW"], 6, 0)]
+};
 const GULL_STANDING: Looks = {
   w: 12,
   h: 16,
+  seen: GULL_BANK,
   idle: [standing("gull on the bank"), frame("gull on the bank, looking down", FOE_INK, [GULL_STAND.slice(4), 0, 4], [GULL_STAND.slice(0, 4), 0, 1], [GULL_LEGS, 0, 11], gullShades(1))],
   move: [standing("gull on the bank")],
   // Winding up (order 19) it rears: its head up two, its wing over its back, the chip held high.
@@ -103,9 +119,29 @@ const HEDGEHOG_BODY = [
 const HEDGEHOG_LEGS = [["..pp.....pp...."], ["...pp....pp...."], ["....pp..pp....."]];
 /** Its body, with its glam (order 27): its spines' tips teased up in neon, shades over its eye. */
 const hedgehog = (dy: number): Piece[] => [at(HEDGEHOG_BODY, 0, dy), mark(["N.N.N.N"], 3, dy), mark(SHADES, 9, 5 + dy)];
+/**
+ * What it shows when it has seen him (order 132): its snout up, a white eye that goes round after him; it does not turn its head, it rolls
+ * its eye back. Startled, every spine stands. One beside it stomped: it is a ball, its feet running under it.
+ */
+const HEDGEHOG_BACK = ["...M.M.M.M....", "..MmMmMmMmM...", ".MmmdmmmdmmM..", "MmmmmmdmmmmmO.", "mmdmmmmmmdmOOO", "dmmmmdmmmmOOOO", "ddmdmmmmmmoOOO", ".ddddmmmmdoooo", "..ddddddoooo.."];
+const hogSeen = (face: readonly string[], x: number, y: number, back = HEDGEHOG_BACK, tips = "N.N.N.N", at0 = 3): Upper => [part(back), part(face, x, y), mark([tips], at0, 0)];
+const HOG_SPIKED = ["M..M.M..M..M..", ".M.MmMmMm.M...", "MmMmdmmmdmMmM.", ".MmmmmdmmmmmO.", "MmdmmmmmmdmOOO", "dmmmmdmmmmOOOO", "Mdmdmmmmmmoooo", ".ddddmmmmdoooo", "..ddddddoooo.."];
+const HOG_BALL = ["...M.M.M.M.M...", ".M.mMmMmMmMm.M.", "..MmdmmmdmmmM..", "MmmmmmdmmmmmmM.", ".mdmmmmmmdmmmm.", "MdmmmdmmmmdmmmM", ".ddmdmmmmmmdmm.", "M.dddmmmmddddm.", "...ddddddddd.M."];
+const HEDGEHOG_SEEN: Poses = {
+  legs: (k) => [at(HEDGEHOG_LEGS[[1, 0, 1, 2, 1][k]], 0, 9)],
+  level: hogSeen(["OWWlO", "OWWlOOl", "OOOOO"], 8, 4),
+  up: hogSeen(["OWlO.l", "OWWOO", "OWWOO"], 8, 3),
+  over: hogSeen(["OWlWO", "OWWWOOl", "OOOOO"], 8, 4),
+  back: hogSeen(["OlWWO", "OlWWOOl", "OOOOO"], 8, 4),
+  backUp: hogSeen(["OlWWO", "OWWWOOl", "OOOOO"], 8, 4),
+  start: [hogSeen(["OWWWO", "OWllOOl", "OWWWO"], 8, 4, HOG_SPIKED, "N..N.N..N..N", 0), hogSeen(["OWWlO", "OWWlOOl", "OOOOO"], 8, 4, HOG_SPIKED, "N..N.N..N..N", 0)],
+  flinch: [hogSeen(["dd"], 8, 6, HOG_BALL, "N.N.N.N.N", 3), hogSeen(["OWl", "OWl"], 10, 4, HOG_BALL, "N.N.N.N.N", 3)],
+  pleased: [hogSeen(["OOlOO", "OlOlOOl", "OOllO"], 8, 4), hogSeen(["OOOOO", "OOlOOOl", "OlOlO", "OOll"], 8, 4)]
+};
 const HEDGEHOG: Looks = {
   w: 15,
   h: 10,
+  seen: HEDGEHOG_SEEN,
   idle: [make("hedgehog, still", ...hedgehog(0), at(HEDGEHOG_LEGS[1], 0, 9)), make("hedgehog, breathing", ...hedgehog(1), at(HEDGEHOG_LEGS[1], 0, 9))],
   move: walk("hedgehog", hedgehog, HEDGEHOG_LEGS, 9)
 };
@@ -138,9 +174,33 @@ const FOX_DYE = { down: ["....", "....", "MMM.", "MMM.", ".M.."], up: ["MM..", "
 /** Lime leg warmers over the black of its legs, above its paws. */
 const foxLegs = (k: number): Piece[] => [at(FOX_LEGS[k], 0, 9), mark(FOX_LEGS[k].map((r, i) => (i < 2 ? r.replace(/l/g, "L") : ".".repeat(r.length))), 0, 9)];
 const foxBody = (dy: number, tail: "down" | "up" = "down"): Piece[] => [at(FOX_TAIL[tail], 0, 3 + dy), at(FOX_BODY, 3, 4 + dy), at(FOX_HEAD, 10, dy), mark(SHADES, 10, 3 + dy), mark(FOX_WIG, 5, dy), mark(FOX_DYE[tail], 0, 3 + dy)];
+/**
+ * What it shows when it has seen him (order 132): its ears first, both pricked and turned to him, then its head, a white eye on him under
+ * the wig, its shades up in it; going on at its trot, its head over its back. One beside it stomped: its back up, its tail a brush. It has
+ * hit him: its eyes shut, a grin, its tail going.
+ */
+const FOX_FAR = ["l..l..", "Oo.Oo."];
+const foxSeen = (head: readonly string[], x: number, y: number, more: { tail?: "down" | "up"; body?: readonly string[]; back?: boolean } = {}): Upper => {
+  const tail = more.tail ?? "down";
+  return [at(FOX_TAIL[tail], 0, 3), at(more.body ?? FOX_BODY, 3, 4), mark(FOX_DYE[tail], 0, 3), part(head, x, y), part(more.back ? ["LX", ".X"] : ["XXL", "XXXX", "XXM"], x + (more.back ? 5 : -2), y + 1, true)];
+};
+const FOX_BRISTLED = [".O.O.O.O...", "OOOOOOOOO..", "oOoOoOooooa", "ooooooooo..", ".oaaaaaao.."];
+const FOX_SEEN: Poses = {
+  legs: (k) => foxLegs([1, 0, 1, 2, 1][k]),
+  level: foxSeen([...FOX_FAR, "OOWWl.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0),
+  up: foxSeen(["l..l..l", "OoOoWlO", "OOOWWO", "OOOWWO", "OOOOO", ".aaa"], 9, 0),
+  over: foxSeen(["..l..l", "l.OlO", "OoWlWO", "OoWWWO", "OOOOO", ".aaa"], 9, 0),
+  back: foxSeen([".l..l", ".oO.oO", ".lWWOO", "OlWWOO", "lOOOOOO", "..aaaaO"], 7, 0, { back: true }),
+  backUp: foxSeen(["l.l..l", "OlWoOoO", ".OWWOOO", ".OWWOOO", "..OOOOO", "...aaaO"], 7, 0, { back: true }),
+  start: [foxSeen(["ll..ll", "OOooOO", "OWWWWO", "OWllWO", "OWWWWOl", ".aaaa"], 9, 0, { tail: "up" }), foxSeen([...FOX_FAR, "OOWWl.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0, { tail: "up" })],
+  startBack: [foxSeen(["ll..ll", "OOooOO", "OWWWWO", "OWllWO", "OWWWWOO", ".aaaaO"], 7, 0, { tail: "up", back: true }), foxSeen([".l..l", ".oO.oO", ".lWWOO", "OlWWOO", "lOOOOOO", "..aaaaO"], 7, 0, { tail: "up", back: true })],
+  flinch: [foxSeen(["......", "llOOll", "OWWWWO", "OWllWO", "OWWWWOl", ".aaaa"], 9, 1, { tail: "up", body: FOX_BRISTLED }), foxSeen([...FOX_FAR, "OOWWl.", "OOWWlO", "OOOOOOl", ".aaaa"], 9, 0, { body: FOX_BRISTLED })],
+  pleased: [foxSeen(["l..l..", "Oo.Oo.", "OOOlOO", "OOlOlO", "OlWWWWl", ".llll"], 9, 0, { tail: "up" }), foxSeen(["l..l..", "Oo.Oo.", "OOOlOO", "OOlOlO", "OlWWWWl", ".aaaa"], 9, 0)]
+};
 const FOX: Looks = {
   w: 16,
   h: 12,
+  seen: FOX_SEEN,
   idle: [make("fox, still", ...foxBody(0), ...foxLegs(1)), make("fox, still, its tail up", ...foxBody(0, "up"), ...foxLegs(1))],
   move: [0, 1, 2, 1].map((k, i) => make(`fox, trotting ${i + 1}`, ...foxBody(k === 1 ? 0 : 1, i % 2 ? "up" : "down"), ...foxLegs(k)))
 };
@@ -169,9 +229,32 @@ const mirror = (rows: readonly string[]) => rows.map((r) => [...r].reverse().joi
 /** Its glam (order 27): ear tufts in neon at the corners of its head, shades across its face (a glint on each lens). */
 const owl = (name: string, wing: string, dy = 0) =>
   make(name, at(OWL_WING[wing], 0, dy), at(mirror(OWL_WING[wing]), 13, dy), at(OWL_BODY, 7, 1 + dy), mark(["N....N"], 7, 1 + dy), mark(["lellel"], 7, 4 + dy));
+/**
+ * What it shows when it has seen him (order 132): it is drawn from the front, so it is its eyes that go: both white and round, their black
+ * in the corner he is in. Startled, its head tips over on its side, as an owl's does. It has hit him: both eyes shut.
+ */
+const OWL_BEAT = ["level", "up", "high", "level", "down"];
+const owlSeen = (face: readonly string[], x = 6, y = 1, tufts: readonly [string, number, number] = ["N....N", 7, 1], body = OWL_BODY): Upper => (k) => [at(OWL_WING[OWL_BEAT[k]]), at(mirror(OWL_WING[OWL_BEAT[k]]), 13), part(body, 7, 1), part(face, x, y), mark([tufts[0]], tufts[1], tufts[2])];
+const OWL_FLUFFED = ["O.oOOo.O", ".oOOOOo.", "OOaaaaOO", ".alalea.", "OoaaOaoO", ".oOaaOo.", "OoaoaaoO", "..oaao..", ".O.oo.O.", "..a..a.."].map((r) => r.slice(1, 7));
+const OWL_AHEAD = ["..oOOo..", ".oOOOOo.", "WWlOOWWl", "WWlOOWWl", ".oOaaOo."];
+const OWL_SEEN: Poses = {
+  legs: () => [],
+  level: owlSeen(OWL_AHEAD),
+  up: owlSeen(["..oOOo..", "WllOOWll", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
+  over: owlSeen(["..oOOo..", "WllOOllW", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
+  down: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "WllOOWll", ".oOaaOo."]),
+  under: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "WllOOllW", ".oOaaOo."]),
+  back: owlSeen(["..oOOo..", ".oOOOOo.", "lWWOOlWW", "lWWOOlWW", ".oOaaOo."]),
+  backUp: owlSeen(["..oOOo..", "llWOOllW", "WWWOOWWW", ".OOaaOO.", ".oOaaOo."]),
+  backDown: owlSeen(["..oOOo..", ".oOOOOo.", "WWWOOWWW", "llWOOllW", ".oOaaOo."]),
+  start: [owlSeen(["...OWWo.", "..OOWlOo", ".oWWOaaO", ".OWlOOO.", ".OOOOOo.", "..oOo..."], 6, 1, ["N", 12, 1]), owlSeen(OWL_AHEAD)],
+  flinch: [owlSeen([".OoOOoO.", "WWWOOWWW", "WllOOllW", "WWWOOWWW", ".OOaaOO."], 6, 1, ["N....N", 7, 1], OWL_FLUFFED), owlSeen(OWL_AHEAD, 6, 1, ["N....N", 7, 1], OWL_FLUFFED)],
+  pleased: [owlSeen(["..oOOo..", ".oOOOOo.", "OllOOllO", "lOOOOOOl", ".oOaaOo."]), owlSeen(["..oOOo..", ".oOOOOo.", "OOOOOOOO", "OllOOllO", "lOOOOOOl", ".oOaaOo."])]
+};
 const OWL: Looks = {
   w: 20,
   h: 11,
+  seen: OWL_SEEN,
   idle: [owl("owl, gliding", "level"), owl("owl, gliding, lower", "level", 1)],
   move: [owl("owl, wings up", "up"), owl("owl, wings half up", "high"), owl("owl, wings out", "level"), owl("owl, wings down", "down")]
 };
@@ -216,9 +299,38 @@ const WASP_GLAM = (wing: string, dy: number): Piece[] => [
 ];
 const wasp = (name: string, wing: string, dy = 0) =>
   make(name, at(WASP_BODY, 0, 3 + dy), at(WASP_LEGS, 0, 7 + dy), at(WASP_WING[wing], 3, dy), ...(wing === "down" ? [at(WASP_DOWN, 3, 6 + dy)] : []), mark(SHADES, 9, 5 + dy), ...WASP_GLAM(wing, dy));
+/**
+ * What it shows when it has seen him (order 132): a round white eye, its boppers leaning to him whichever way it flies. One beside it
+ * stomped: its sting out behind it. It has hit him: it dances, its tail end up and down.
+ */
+const WASP_BEAT = ["up", "up", "high", "level", "down"];
+const WASP_ABDOMEN = ["..YlYl", ".YYlYlY", "lYYlYlO", ".OOlOlO", "..olol"];
+const waspSeen = (head: readonly string[], x: number, y: number, boppers: readonly string[], bx: number, tail = 0): Upper => (k) => {
+  const w = WASP_BEAT[k];
+  return [
+    part(WASP_ABDOMEN, 0, 3 + tail), part(["ll", "OlY", "OlY", ".Ol"], 7, 4), at(WASP_LEGS, 0, 7), at(WASP_WING[w], 3, 0), ...(w === "down" ? [at(WASP_DOWN, 3, 6)] : []), part(head, x, y),
+    ...WASP_GLAM(w, 0).filter((_, i, all) => i < all.length - 3), part(boppers, bx, 0, true), mark(["XL"], -2, 5 + tail), mark(WASP_LEGS.map((r) => r.replace(/l/g, "L")), 0, 7)
+  ];
+};
+const WASP_AHEAD = [".YYY", "YWWl", "YWWl", ".OOa"];
+const WASP_BEHIND = ["YYY.", "lWWY", "lWWY", "aOO."];
+const WASP_SEEN: Poses = {
+  legs: () => [],
+  level: waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
+  up: waspSeen([".YWl", "YWWW", "YWWO", ".OOa"], 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
+  down: waspSeen([".YYY", "YWWW", "YWWl", ".OWl", "..a."], 10, 2, ["..X.X", "..l.l", ".l.l."], 9),
+  back: waspSeen(WASP_BEHIND, 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
+  backUp: waspSeen(["lWY.", "WWWY", "OWWY", "aOO."], 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
+  backDown: waspSeen(["YYY.", "WWWY", "lWWY", "lWO.", ".a.."], 10, 2, ["X.X..", "l.l..", ".l.l."], 8),
+  start: [waspSeen(["WWWW", "WllW", "WWWW", ".OOa"], 10, 2, ["X...X", "l...l", ".l.l."], 9), waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9)],
+  startBack: [waspSeen(["WWWW", "WllW", "WWWW", "aOO."], 10, 2, ["X...X", "l...l", ".l.l."], 9), waspSeen(WASP_BEHIND, 10, 2, ["X.X..", "l.l..", ".l.l."], 8)],
+  flinch: [waspSeen(["WWWW", "WllW", "WWWW", ".OOa"], 10, 2, ["X...X", "l...l", ".l.l."], 9, 1), waspSeen(WASP_AHEAD, 10, 2, ["..X.X", "..l.l", ".l.l."], 9, -1)],
+  pleased: [waspSeen([".YYY", "YYlY", "YlYl", ".OOa"], 10, 2, ["..X.X", "..l.l", ".l.l."], 9, 1), waspSeen([".YYY", "YYlY", "YlYl", ".OOa"], 10, 2, ["X.X..", "l.l..", ".l.l."], 9, -1)]
+};
 const WASP: Looks = {
   w: 14,
   h: 9,
+  seen: WASP_SEEN,
   // Wings out or down, its body rises a pixel with the beat, so its back is where he lands on it.
   idle: [wasp("wasp, hovering", "up"), wasp("wasp, hovering, wings half up", "high")],
   move: [wasp("wasp, wings up", "up"), wasp("wasp, wings half up", "high"), wasp("wasp, wings out", "level", -1), wasp("wasp, wings down", "down", -1)]
@@ -256,9 +368,27 @@ const CONE = [".dMd.", "dMdMd", "MdMdm", "dMdmd", ".dmd."];
 const SQUIRREL_BAND = (dy: number) => mark(["NNn"], 7, 3 + dy);
 const squirrel = (name: string, dy: number, ...more: Piece[]) =>
   make(name, at(SQUIRREL_TAIL, -3, dy), at(SQUIRREL_HEAD, 6, 1 + dy), at(SQUIRREL_TRUNK, 5, 8 + dy), at(SQUIRREL_FEET, 5, 16), ...more, SQUIRREL_BAND(dy));
+/**
+ * What it shows when it has seen him (order 132): it faces him always, its eye round, the cone held closer. Startled, the cone against its
+ * chest and its tail straight up: down and together, where its throw is up and out. It has hit him: eyes shut, its cheek full of cone.
+ */
+const SQUIRREL_UP = ["...OO", "..OOoO", "..OOoO", "..OOoo", "...Ooo", "..OOoo", "..OOoo", "...Ooo", "..OOoo", "..OOoo", "...Oooo", "..OOoo", ".OOooo", ".OOooo", "..oooo", "...oooo"];
+const SQUIRREL_FRIZZ = [".O.O.O", "O.OoO.O", ".OOooO", "O.OoO.O", ".O.OoO.", "..O.oOO", ".O.OoO.", "..OOooO", ".O.Ooo.", "..OOooO", ".O.Ooo.", "O.OOooO", ".OOooo", "O.Oooo", "..oooo", "...oooo"];
+const squirrelSeen = (head: readonly string[], cone: number, tail: readonly string[] = SQUIRREL_TAIL, band = 3): Upper => [part(tail, -3, 0), part(head, 6, 1), at(SQUIRREL_TRUNK, 5, 8), at(["O", "o"], 8, cone + 1), at(CONE, 8, cone), mark(["NNn"], 7, band)];
+const SQUIRREL_SEEN: Poses = {
+  legs: () => [at(SQUIRREL_FEET, 5, 16)],
+  level: squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOWWlO", "OOWWlO", "OOOOOl", ".aaO"], 9),
+  up: squirrelSeen(["..l.l", "..OOWl", ".OWWWOl", "OOWWWO", "OOOOO", "OOOOO", ".aaO"], 9, SQUIRREL_TAIL, 5),
+  over: squirrelSeen(["l.l.l", "OOWlWO", "OOWWWO", "OOWWWO", "OOOOO", ".OOOO", ".aaO"], 9, SQUIRREL_TAIL, 5),
+  down: squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOOOOO", "OOWWWO", "OOWWlO", ".aOOl"], 10),
+  start: [squirrelSeen([".l..l", ".O..O", "OOOOOO", "OWWWWO", "OWllWOl", "OWWWWO", ".aaO"], 10, SQUIRREL_UP), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOWWlO", "OOWWlO", "OOOOOl", ".aaO"], 10, SQUIRREL_UP)],
+  flinch: [squirrelSeen(["......", "ll..ll", "OOOOOO", "OWWWWO", "OWllWOl", "OWWWWO", ".aaO"], 10, SQUIRREL_FRIZZ), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOWWlO", "OOWWlO", "OOOOOl", ".aaO"], 9, SQUIRREL_FRIZZ)],
+  pleased: [squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOlOOO", "OlOlOOl", "OOOaaO", ".aaa"], 7), squirrelSeen(["..l.l", "..O.O", ".OOOO", "OOlOOO", "OlOlOOl", "OOaaaO", ".aaa"], 8)]
+};
 const SQUIRREL_LOOKS: Looks = {
   w: 11,
   h: 17,
+  seen: SQUIRREL_SEEN,
   // Its coat's orange (order 50): at Nordmarka its breath made the orange and its light the commonest in turn.
   glow: E.orange,
   idle: [squirrel("squirrel, a cone in its paws", 0, at(["O", "o"], 8, 9), at(CONE, 8, 8)), squirrel("squirrel, nibbling", 0, at(["O", "o"], 8, 10), at(CONE, 8, 9))],
@@ -299,13 +429,45 @@ const KID_ARM = { down: [["j", "j", "k", "G"], 9, 9], fwd: [["jjjG", "kkkg"], 9,
 /** Its glam (order 27): its bobble in neon, and a lightning bolt across its jacket. */
 const KID_GLAM = (dx: number, dy: number) => [mark(["NN"], 4 + dx, dy), mark(["..N", ".nN", "N.."], 3 + dx, 10 + dy)];
 /** A kid's looks, and its frame just after it threw (leaning in, the arm out in front). */
+/**
+ * What a kid shows when it has seen him (order 132): two wide black eyes that go up after him. Startled, both mittens to its cheeks, its
+ * mouth open: its arms in and down, where a throw is an arm up behind it. One beside it stomped: its hat pulled down over its eyes. It has
+ * hit him: it laughs, holding its belly.
+ */
+const KID_CHEEKS: Piece = [["GG....GG", "Gg....gG", ".j....j.", ".j....j."], 1, 6];
+const kidHead = (rows: readonly string[], dy = 0): Piece => part(rows, 2, dy);
+const KID_HAT = ["..WW", ".GGGg", "GGGGgg", "wwwwwww"];
+const KID_FACES: Record<string, readonly Piece[]> = {
+  level: [kidHead([...KID_HAT, "aaalala", "aaalala", ".aaaaa", "SSSSSs"])],
+  up: [kidHead(["..WW", ".GGGg", "GGGlala", "wwalala", "waaaaaa", "aaapaaa", ".aaala", "SSSSSs"])],
+  over: [kidHead(["..WW", ".GGlala", "GGalala", "wwaaaaa", "waaaaaa", "aapaapa", ".aalla", "SSSSSs"])],
+  down: [kidHead([...KID_HAT, "wwwwwww", "aaaaaaa", "aaalala", "SSSlSl"])],
+  start: [kidHead([...KID_HAT, "alaalaa", "alaalaa", "aaallaa", "SSllSs"]), KID_CHEEKS],
+  start1: [kidHead([...KID_HAT, "aaalala", "aaalala", ".aalla", "SSSSSs"])],
+  flinch: [kidHead(["......", "..WW", ".GGGg", "GGGGgg", "GGGGgg", "wwwwwww", ".alla", "SSSSSs"]), [["G.....G", "j.....j", "j.....j"], 2, 7]],
+  flinch1: [kidHead(["..WW", ".GGGg", "GGGGgg", "GGGGgg", "wwwwwww", "aaalala", ".aaaaa", "SSSSSs"])],
+  pleased: [kidHead(["..WW", ".GGGg", "GGGGgg", "wwwlala", "aalalal", "aapaaaa", ".lppla", "SSllSs"]), [["GjjjG"], 3, 12]],
+  pleased1: [kidHead(["..WW", ".GGGg", "GGGGgg", "wwwwwww", "aaalala", "aalalal", ".alppl", "SSSSSs"], 1), [["GjjjG"], 3, 13]]
+};
 const kidLooks = (jacket: Record<string, string>, name: string): Looks & { thrown: Frame } => {
   const ink = { ...FOE_INK, ...jacket };
   const k = (label: string, dy: number, arm: readonly [readonly string[], number, number], lean = 0) =>
     frame(`${name}, ${label}`, ink, at(KID_JACKET, lean, 8 + dy), at(KID_TOP, lean, dy), at(KID_SCARF, 2 + lean, 8 + dy), at(KID_LEGS, 0, 15), [arm[0], arm[1] + lean, arm[2] + dy], ...KID_GLAM(lean, dy));
+  const face = (of: string, arm = true): Upper => [at(KID_JACKET, 0, 8), ...KID_FACES[of], at(KID_SCARF, 2, 8), ...(arm ? [[...KID_ARM.down] as unknown as Piece] : []), mark(["..N", ".nN", "N.."], 3, 10), mark(["NN"], 4, of === "flinch" || of === "pleased1" ? 1 : 0)];
   return {
     w: 11,
     h: 18,
+    ink,
+    seen: {
+      legs: () => [at(KID_LEGS, 0, 15)],
+      level: face("level"),
+      up: face("up"),
+      over: face("over"),
+      down: face("down"),
+      start: [face("start", false), face("start1")],
+      flinch: [face("flinch", false), face("flinch1")],
+      pleased: [face("pleased", false), face("pleased1", false)]
+    },
     idle: [k("standing", 0, KID_ARM.down), k("standing, breathing", 1, KID_ARM.down)],
     move: [k("standing", 0, KID_ARM.down)],
     windup: k("a snowball raised", 0, KID_ARM.back, -1),
@@ -357,15 +519,35 @@ const DUCK_BODY = [
 ];
 const DUCK_FEET = [["...oo...oo...."], ["....oo..oo...."], [".....oooo....."], ["..oo....oo...."]];
 const duckFrame = (name: string, feet: number, nod: number, dy = 0) => make(name, at(DUCK_BODY, 0, 4 + dy), at(DUCK_HEAD, 7, nod + dy), at(DUCK_FEET[feet], 0, 9), mark(SHADES, 8, 2 + nod + dy));
+/** What it shows when it has seen him (order 132): as the pigeon does, a drake's neck longer; startled, its bill opens; it has hit him: its tail goes. */
+const duckSeen = (head: readonly string[], x: number, y: number, body: readonly string[] = DUCK_BODY, dy = 0): Upper => [part(body, 0, 4 + dy), part(head, x, y), part(["nN"], x + 2, y, true)];
+const DUCK_CALM = ["l.......WW...", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."];
+const DUCK_FLUFFED = ["l.W.W.W.WW...", ".lWWWWWWWMMm.", "lWWWwWWWmmMm.", "WlwwwwwwmmmM.", ".wwwwwwwwww.w"];
+const DUCK_WAG = ["ll......WW...", ".lWWWWWWWMMm.", ".WWWwWWWmmMMm", ".lwwwwwwmmmm.", "..wwwwwwww..."];
+const DUCK_SEEN: Poses = {
+  legs: (k) => [at(DUCK_FEET[[1, 0, 2, 3, 2][k]], 0, 9)],
+  level: duckSeen(["..GG", ".gWWl", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM),
+  up: duckSeen(["..GGl.O", ".gWWlO", ".gWWWO", "..ggg", "..gg"], 6, 0, DUCK_CALM),
+  over: duckSeen(["...OO", "..gOO", ".glWlg", ".gWWWg", "..ggg"], 6, 0, DUCK_CALM),
+  back: duckSeen(["...GG", "..lWWg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM),
+  backUp: duckSeen(["O.lGG", ".OlWWg", ".OWWWg", "..gggg", "....gg"], 5, 0, DUCK_CALM),
+  start: [duckSeen(["..WWWg", ".gWllOO", ".gWWW", "..gggOO", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["..GG", ".gWWl", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM)],
+  startBack: [duckSeen([".gWWW", "OOllWg", "..WWWg", "OOggg", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["...GG", "..lWWg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM)],
+  flinch: [duckSeen(["g.G.g", ".WWWWg", "gWllWOO", ".WWWWO", "g.g.g"], 6, 1, DUCK_FLUFFED), duckSeen(["..GG", ".gWWl", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_FLUFFED)],
+  pleased: [duckSeen(["..GGg", ".gglgOO", ".glglO", "..ggg", "..gg"], 6, 0, DUCK_WAG), duckSeen(["..GG", ".gglgg", ".glglOO", "..gggO"], 6, 1, DUCK_CALM)]
+};
 const DUCK: Looks = {
   w: 13,
   h: 10,
+  seen: DUCK_SEEN,
   idle: [duckFrame("duck, still", 1, 0), duckFrame("duck, dabbing its head", 1, 1)],
   // Waddling: the head forward and down a pixel as each foot lands.
   move: [duckFrame("duck, waddling 1", 0, 1, 1), duckFrame("duck, waddling 2", 2, 0), duckFrame("duck, waddling 3", 3, 1, 1), duckFrame("duck, waddling 4", 2, 0)]
 };
 
 foeLooks({ hedgehog: HEDGEHOG, fox: FOX, owl: OWL, wasp: WASP, squirrel: SQUIRREL_LOOKS, grill: GRILL, kid: KID, duck: DUCK });
+
+seeing({ fox: FOX, "gull on the bank": GULL_STANDING, hedgehog: HEDGEHOG, owl: OWL, wasp: WASP, squirrel: SQUIRREL_LOOKS, duck: DUCK, kid: KID, "kid in orange": KID_ORANGE });
 
 /** The kid's frame: its jacket by which kid it is, its arm forward just after it threw. */
 function kid(e: Enemy, t: number) {
