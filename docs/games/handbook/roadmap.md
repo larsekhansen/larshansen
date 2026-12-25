@@ -17,8 +17,9 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Order 131, he waves from the balcony (`orders/131-he-waves-from-the-balcony.md`, branch `balcony`): Slottet dressed up at every flag, and Loki caught on the palace balcony on 17 May, gone behind the
-curtain before the viking gets there; then Holmenkollen, every flag (#457, #454).
+Order 131, he waves from the balcony (`orders/131-he-waves-from-the-balcony.md`, branch `balcony`; ADR 0110, amending 0106), built, waiting for the lead's review. Loki is caught on the palace balcony on 17 May,
+waving to the crowd as if it had come for him; he sees the viking, and backs in behind his curtain, the wig last. Slottet and Holmenkollen are dressed up at every flag (Stortinget's dome in his hair, the
+ski jump in a knitted hat), and each has an ordinary sign of its own (#457, #454).
 
 ## Next
 

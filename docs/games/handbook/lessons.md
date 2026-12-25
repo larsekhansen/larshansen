@@ -29,6 +29,14 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A thing behind a sunlit wall is bleached with it** (order 131): Loki came out pale on the palace, for the light lies on the wall after everything on its layer is drawn. Turning his colours up
+  would have been wrong by night. He is drawn after the light instead (`late`). *When a colour comes out wrong, find what is drawn after it before touching the colour.*
+- **A joke has a stopwatch** (order 131): at a run a piece is out of the picture 60 to 90 steps after the flag, and several of the first drawings told theirs after that. *Take the strip from a runner's camera first,
+  write down the step it leaves the picture, and put the point of the joke at half of that.*
+- **The same words are two lines on one phone and three on another** (order 131): the washing line first hung just over the sign's two lines at 196 art px, and on a 360-wide Android there are three. It went up over the roofs.
+  *Place against the narrowest phone and the longer language, not the picture in front of you.*
+- **A far piece has no ground under it when the lane falls away** (order 131): posts on the near layer stood in the air over Holmenkollen's gully when seen from the flag before theirs. The spruces there do the
+  same, and nobody minds a spruce. *Look at a piece from the flag before it as well.*
 - **A walk measures what it was told to** (order 130): every number said he saw as far ahead as today, and the first look at the finished sheet showed Loki's board cut off at Langkaia's start. The walk left the
   start out, and a far layer moves less than the lane. *Look at the pictures the order names before the long run of checks, not after it, and give what you find a test (`opens` in `game/framewalk.ts`).*
 - **A still picture is not what a player sees at a run** (order 130): `&auto&steps=<n>` puts the camera on him at once, and it stood 16 px or more too far ahead. The first strips had him outside the picture, on the live

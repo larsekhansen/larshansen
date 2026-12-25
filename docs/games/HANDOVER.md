@@ -3529,6 +3529,18 @@ Before: `tools/review/o130/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met**: `after.md`, "Not met".
 - **Issues**: #460 (what is left), #461 for Lars.
 
+## Order 131: he waves from the balcony
+
+Order 131 (`orders/131-he-waves-from-the-balcony.md`; [ADR 0110](../adr/0110-he-may-be-nearly-caught.md), amends 0106; Q1, W2, S4, P5).
+Before: `tools/review/o131/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: Slottet and Holmenkollen are dressed up at every flag, as order 129 did the first three levels, and Loki himself is on the palace balcony once a visit. Eleven levels are left.
+- **Where**: `levels/slottetHis.ts`, `levels/holmenkollenHis.ts`, `show/balcony.ts`. DESIGN.md, "He has dressed the city up", has what this round learnt about words, runners and the narrow screen.
+- **The balcony is a show with its own clock** and is stepped as it is drawn. A still (`&auto&steps=<n>`) shows him waving wherever it lands, for he has not yet been seen: use a live page, or `bin/art.js`.
+- **`&undressed`** takes the balcony away too.
+- **Slottet's heart sign** stands at column 207 when the city is dressed (66 before), where the last flag's ring finds it in view.
+- **Not wholly met**: `after.md`, "Not met".
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
