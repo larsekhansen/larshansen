@@ -799,7 +799,7 @@ Loki has put the old mills along Akerselva back to work,
 on one thing only. It gets longer at every flag. Where it
 begins, and what it becomes:
 https://larshansen.dev/viking/?debug&told&level=akerselva&x=800&y=176
-https://larshansen.dev/viking/?debug&told&level=akerselva&x=3330&y=400
+https://larshansen.dev/viking/?debug&told&level=akerselva&x=3272&y=432
 And under Stortinget every sign says the same. The map:
 https://larshansen.dev/viking/?debug&told&level=stortinget&x=2440&y=272
 1. Did you see that it grows, before the last flag?
