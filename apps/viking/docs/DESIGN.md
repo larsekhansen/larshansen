@@ -932,6 +932,22 @@ Order 127 (ADR 0105). The line map knows what day it is in Oslo, and no level do
   at the most, 36 pixels at the widest: `rockets.test.ts` holds it over the whole night.
 - **A test that draws the map** takes its days from `MAP_DAYS` (`render/fields.ts`), never from the day it is run.
 
+## Loki, seen from afar
+
+Order 128 (ADR 0106). The first time anyone enters Langkaia it is the quay of any day, until Loki comes up behind the MUNCH tower and turns it to
+neon. Five seconds, drawing and sound only, once in a browser (`viking.quay`).
+
+- **What is still itself** is asked in one place: `ring.calm(x, y)` (`alive/ring.ts`). The billboard, the poster, the saunas' neon and the birds ask it.
+- **The clock** is `alive/quay.ts`: it starts at his first step or after a second and a half, and everything is worked out from the show's age in
+  steps (`AT`), so any step of it can be drawn alone.
+- **The drawing** is `show/quay.ts` and `show/loki.ts`, a file of its own (`show` in `vite.config.ts`), asked for after the first picture. Later than
+  `PATIENCE`, and the glamour is simply on.
+- **He stands on the near layer** (0.4), so he is across the water and follows a runner. `towerTop()` lets him down in a cradle where the view leaves the
+  tower's top behind (a phone on its side).
+- **He is never fooled**: `show/quay.test.ts` plays the level flat out, with the pole's dash and the file as late as it may be, and nothing still
+  itself comes within 235 px of him.
+- **To look at it**: `?debug&glamour&level=langkaia`; with `&steps=170` it stands still, with `&reduced` as reduced motion has it.
+
 ## Lights after dark
 
 Order 32 (ADR 0054). After dusk (any sky but the day's) the street has the night's tint over it, and a lamp drawn in its colours

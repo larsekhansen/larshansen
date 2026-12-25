@@ -3487,6 +3487,18 @@ Before: `tools/review/o127/before.md`; after, with every number: `after.md`; sco
   before that line, or it blinks (`falling.test.ts` holds it on the map's days).
 - **Issues**: #450 (what is left), #451 (pictures taken with `quality=`), #452 for Lars (five looks on a phone).
 
+## Order 128: the glamour starts at the quay
+
+Order 128 (`orders/128-the-glamour-starts-at-the-quay.md`; [ADR 0106](../adr/0106-loki-is-seen-early.md), amends 0052; W1, Q1, S4, S5; #451).
+Before: `tools/review/o128/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **The view stands where it will stand** (#451): `camera()` in `main.ts` puts the bar and the pad in their places before it puts the view in its own.
+  Most places started off on a phone: 37 to 63 CSS px upright in eleven of them (Langkaia 45), up to 96 on its side. Held by `render/stands.test.ts`.
+  Pictures of a phone from before this differ by that much.
+- **Loki at Langkaia, once**: DESIGN.md, "Loki, seen from afar", says where it lives. `?debug&glamour&level=langkaia` shows it at any time; no other debug
+  address does, so every tool and test sees the level as it was.
+- **Not done**: the two far glimpses (Slottet's balcony, a crane at Bjørvika).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

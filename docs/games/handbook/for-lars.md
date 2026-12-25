@@ -748,6 +748,21 @@ https://larshansen.dev/viking/?debug&told&level=slottet&x=1600#slottet
    at the quay (was 5.3 s at the quay).
 https://larshansen.dev/viking/?debug&told&level=bygdoy&x=160#bygdoy
 
+## Loki at the quay (128)
+
+The first time anyone comes to Langkaia it is now an
+ordinary quay, until Loki turns up on the MUNCH tower
+and turns it all to neon. Five seconds, no words, and
+you can run from the first step. Your own browser
+shows it once too. To see it as often as you like:
+https://larshansen.dev/viking/?debug&glamour&level=langkaia
+1. Is he funny? What would you cut, or hold longer?
+2. The chord as he poses and the glitter as he goes:
+   too loud, too quiet?
+3. Should the story now come before Langkaia, on a
+   first visit? (Asked before in "The way in". Now
+   he is seen before anyone has said who he is.)
+
 ## The page
 
 One page, for the game in your hand. Open
