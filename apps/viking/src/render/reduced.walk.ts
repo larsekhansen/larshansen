@@ -22,7 +22,8 @@ import type { LevelDef, View } from "../levels/types";
 import { drawBracteate, drawRune, drawSheep } from "./actors";
 import { afterDark } from "./dusk";
 import { createFeel } from "./feel";
-import { ANY_METHOD, NO_METHOD, areaRecorder, skyOf } from "./fields";
+import { ANY_METHOD, MAP_DAYS, NO_METHOD, areaRecorder, skyOf, skyOn } from "./fields";
+import { momentOf } from "../alive/calendar";
 import { LOOKS, drawBench, drawCheese, drawEnemy, drawShot, drawSkilling } from "./pickups";
 import { forgetShapes, freshRings, outlined } from "./sprite";
 import { STAND_LEDGE, hazardEdge, standTop, standing } from "./stand";
@@ -226,8 +227,9 @@ const phaseOf = (p: Play) => (p.troll as { phase?: string } | null)?.phase ?? (p
 function scenery(name: string, def: LevelDef) {
   const p = newPlay(def, optsFor(def));
   const map = p.map;
-  const sky = skyOf(def, "day");
-  const v: View = { sky, t: 0, alpha: 1, doors: new Map(), now: new Date(2026, 5, 15, 12), him: { x: 0, y: 0 }, flourish: null, facing: 1, troll: p.troll, flags: [], enemies: p.enemies, boss: p.boss?.state ?? null, cleared: [], runeAt: null, grounds: p.grounds?.state ?? null };
+  const day = dayOf(name);
+  const sky = day ? skyOn(skyOf(def, "day"), day) : skyOf(def, "day");
+  const v: View = { sky, t: 0, alpha: 1, doors: new Map(), now: day ?? new Date(2026, 5, 15, 12), him: { x: 0, y: 0 }, flourish: null, facing: 1, troll: p.troll, flags: [], enemies: p.enemies, boss: p.boss?.state ?? null, cleared: [], runeAt: null, grounds: p.grounds?.state ?? null };
   const art = def.art;
   const horizon = map.height - 4 * TILE - 34;
   const paths: [string, (t: number) => void][] = [
@@ -670,8 +672,11 @@ async function boss(id: string, reduced: boolean): Promise<string[]> {
   return out;
 }
 
-/** A scene by its name: a level, the encore, the line map with no runes or with every rune. */
+/** The moment a scene is seen at: a plain day, or one of the line map's own ("kart on 24 December", order 127). */
+const dayOf = (name: string) => (name.startsWith("kart on ") ? momentOf(MAP_DAYS[name.slice(8) as keyof typeof MAP_DAYS])! : null);
+/** A scene by its name: a level, the encore, the line map with no runes, with every rune, or on one of its days. */
 async function sceneOf(name: string): Promise<LevelDef> {
+  if (name.startsWith("kart on ")) return sceneOf("kart (every rune)");
   if (name === "kart") return kartDef(fresh(), kartArt);
   if (name === "kart (every rune)") return kartDef({ ...fresh(), cleared: [...ORDER], best: Object.fromEntries(ORDER.map((id) => [id, 60000])) }, kartArt);
   return loadLevel(name);

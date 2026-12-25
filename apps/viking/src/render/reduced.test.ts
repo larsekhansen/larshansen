@@ -82,8 +82,8 @@ const MOVES: { level: string; path: string; why: string }[] = [
 ];
 
 
-/** Every scene to watch: the sixteen, the encore, and the line map with no runes and with every rune. */
-const SCENES = [...BUILT.map((s) => s.id), "encore", "kart", "kart (every rune)"];
+/** Every scene to watch: the sixteen, the encore, and the line map with no runes, with every rune, and on the days it keeps (order 127). */
+const SCENES = [...BUILT.map((s) => s.id), "encore", "kart", "kart (every rune)", "kart on the new year", "kart on 17 May"];
 const LEVELS = SCENES.filter((n) => !n.startsWith("kart"));
 /** The workers, kept for this file's tests (each loads the game once) and ended after them. */
 const POOL = workerPool(new URL("./reduced.worker.ts", import.meta.url).href);

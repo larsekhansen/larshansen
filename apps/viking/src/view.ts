@@ -32,5 +32,6 @@ export function padSides(rects: readonly { x: number; w: number }[], cssW: numbe
 /**
  * The quality ladder's rung (order 90, ADR 0072, `game/ladder.ts`): 4, the game as drawn; each rung below drops one more of the
  * least-noticed things (`RUNGS`). Set by `?quality=0..4` or by the ladder in `render/light.ts`; read where each thing is drawn.
+ * `rockets`: one of New Year's night is in the air over the line map (order 127), which then rests less deeply (`render/light.ts`).
  */
-export const quality = { rung: 4 };
+export const quality: { rung: number; rockets?: boolean } = { rung: 4 };

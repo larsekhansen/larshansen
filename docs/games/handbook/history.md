@@ -10,6 +10,22 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 127: the map knows the day
+
+Order 127 (`orders/127-the-map-knows-the-day.md`; branch `calendar`; built on 24 December and reviewed on the 25th, PR #449; ADR 0105, amending 0072). The line map
+kept Oslo's hour and let snow fall in winter, and the snow lay nowhere. Now it keeps five days of the year by Oslo's clock: snow that lies from December to February,
+jul to 13 January (a great spruce, stars and candlesticks in the windows, a sheaf with bullfinches, a bowl of porridge by Jernhaugen's door from 23 to 26 December), rockets
+over the fjord on New Year's night, flags on 17 May, bonfires on midsummer's eve. The rockets are worked out from the seconds to midnight, so everybody sees the same sky at the
+same moment. On any other day the map is as it was, to the pixel, and no level knows the date.
+
+The builder found one fault late: on a phone that struggles the rockets would have blinked four times a second, because the sky was drawn only when the kept fjord was. No still
+picture could show it, and a test holds it now. One aim was not reached: three things read a little less well against the snow and the lights than on a plain day (#450).
+
+While it was built, an independent look at ten aspects was made (`../aspects/reassessed-2026-12-24.md`). It moved two scores up and two down, and it said what no round had: since
+11 December the looks and the sound had grown, and what one does in a level had not. The next orders follow its list.
+
+What it left: for Lars, five looks (#452); for nobody, #450 (what is weakest on each day) and #451 (pictures with `quality=` stand at another height).
+
 ## Order 126: light in the dark
 
 Order 126, light in the dark (`orders/126-light-in-the-dark.md`; branch `nights`; built and reviewed on 24 December, PR #445; ADR 0104,
@@ -44,6 +60,8 @@ The builder also found a fault older than the round, and the lead mended it in t
 snappy body's full run, 2.0 a step, just the shot's own speed, the aim divided by nothing. The shot was nowhere, and drawing it stopped the
 game. On the live code 81 of 120 random runs at Bjørvika and 60 of 120 at Østensjøvannet threw one. It had been there since the snappy body was made the
 page's own: every test and every random player steps the game and none of them draws it, so none noticed. `game/shots.test.ts` holds it now.
+(Written after order 126: a third place had it. Gamlebyen's archers aim the same way, and 5 of its 120 random runs changed with the mend, which
+covered it from the start. The lead had written in PR #442 that no other level's throwers aim so. That was wrong.)
 
 What it left: for Lars, one run at Akershus on a phone (#444); for nobody, #443 (the 58 frames, the ways in, the browser's own clearing up,
 a ridge's lamps drawn twice, a test that nothing in play is ever not a number).

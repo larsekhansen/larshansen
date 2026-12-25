@@ -109,7 +109,7 @@ export function areaRecorder() {
 }
 
 /** What paints a level's sky in a phase, as the page has it (order 82): its own (`alive/heavens.ts`) where it has one, the kit's otherwise. */
-export const skyPainter = (def: Pick<LevelDef, "looks" | "sky">, phase: Phase) => heaven(def, phase) ?? drawSky;
+export const skyPainter = (def: Pick<LevelDef, "looks" | "sky">, phase: Phase, snow = false) => heaven(def, phase, snow) ?? drawSky;
 
 /** The sky a level is drawn under for a phase: its own pinned sky when it has one, at that phase. */
 export function skyOf(def: LevelDef, phase: Phase): Sky {
@@ -142,10 +142,24 @@ export interface Painted {
  * Every colour a level paints under a phase's sky, untinted, by layer, with the area each covers. Drawn at views
  * 320 x 200 across the whole map.
  */
-export function levelPaint(def: LevelDef, phase: Phase): Painted {
+/** The days the line map keeps (order 127), one moment of each in Oslo's time, and a plain one: what a test of the map's colours, its light and its stillness goes through. */
+export const MAP_DAYS = {
+  "a plain day": "2026-10-14T12:00",
+  "24 December": "2026-12-24T20:00",
+  "the new year": "2027-01-01T00:04",
+  "17 May": "2027-05-17T12:00",
+  "midsummer's eve": "2027-06-23T22:30"
+} as const;
+/** A sky as it is on a moment's day: its snow and its flags. */
+export const skyOn = (sky: Sky, now: Date): Sky => {
+  const { snow, flags } = skyFor(now);
+  return { ...sky, snow, flags };
+};
+
+export function levelPaint(def: LevelDef, phase: Phase, day?: Date): Painted {
   const play = newPlay(def, {});
   const map = play.map;
-  const sky = skyOf(def, phase);
+  const sky = day ? skyOn(skyOf(def, phase), day) : skyOf(def, phase);
   const recs = { sky: areaRecorder(), far: areaRecorder(), mid: areaRecorder(), near: areaRecorder(), lane: areaRecorder(), ground: areaRecorder(), things: areaRecorder(), midground: areaRecorder(), band: areaRecorder(), between: areaRecorder() };
   // Order 81: the mid-ground and the band as the page draws them (Langkaia's from feel's file), the band in the phase's air.
   const mids = def.art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
@@ -154,7 +168,7 @@ export function levelPaint(def: LevelDef, phase: Phase): Painted {
   const tones = bandTones(airOf(def, phase));
   const was = { ...view, g: ctx() };
   Object.assign(view, { w: 320, h: 200, k: 1, reduced: true });
-  const v: View = { sky, t: 0, alpha: 1, doors: new Map(), now: new Date(2026, 5, 15, 12), him: { x: 0, y: 0 }, flourish: null, facing: 1, troll: null, flags: [], enemies: [], boss: null, cleared: [], runeAt: null, grounds: null };
+  const v: View = { sky, t: 0, alpha: 1, doors: new Map(), now: day ?? new Date(2026, 5, 15, 12), him: { x: 0, y: 0 }, flourish: null, facing: 1, troll: null, flags: [], enemies: [], boss: null, cleared: [], runeAt: null, grounds: null };
   const horizon = map.height - 4 * TILE - 34;
   const art = def.art;
   for (let y = -view.h; y < map.height + view.h / 2; y += view.h)
@@ -163,7 +177,7 @@ export function levelPaint(def: LevelDef, phase: Phase): Painted {
       view.camY = view.camYf = y;
       v.him = { x: x + view.w / 2, y: y + view.h / 2 };
       target(recs.sky.ctx);
-      skyPainter(def, sky.phase)(sky, 0, horizon);
+      skyPainter(def, sky.phase, !!day && sky.snow)(sky, 0, horizon);
       target(recs.far.ctx);
       art.far?.(v);
       target(recs.mid.ctx);

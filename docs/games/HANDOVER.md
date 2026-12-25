@@ -3446,7 +3446,8 @@ Before: `tools/review/o125/before.md`; after, with every number: `after.md`; sco
 - **For a level's author**: DESIGN's "Large pieces: made as they come into view".
 - **The shot that was nowhere** (the lead's mend, in the same PR): a thrower with `lead` aims where he will be; at just the shot's own speed
   (`SHOT.fast`, 2, which is the snappy body's full run) or faster and above or below it, the aim was not a number, and drawing the shot stopped
-  the game at Bjørvika and Østensjøvannet. `stepEnemies` (`game/enemies.ts`) now always aims somewhere; `game/shots.test.ts`.
+  the game at Bjørvika and Østensjøvannet, and now and then at Gamlebyen (its archers aim so too; found while order 126 was reviewed: 5 of its 120 random
+  runs changed with the mend). `stepEnemies` (`game/enemies.ts`) now always aims somewhere; `game/shots.test.ts`.
 - **Issues**: #443 (what is left), #444 for Lars (a run at Akershus on a phone); #441 done.
 
 ## Order 126: light in the dark
@@ -3467,6 +3468,24 @@ Before: `tools/review/o126/before.md`; after, with every number: `after.md`; sco
 - **At first sight**: `tools/first.ts` over the six routes; the way into these places costs 10 to 100 ms more than before the order, once
   (`after.md`, 10 and 12). What a sheet asks of a column is asked once (`byColumn`), and a level's kept sheets outlive a walk to the map.
 - **Issues**: #446 (what is left), #447 for Lars (five looks on a phone); #439 items 1 and 5 done.
+
+## Order 127: the map knows the day
+
+Order 127 (`orders/127-the-map-knows-the-day.md`; [ADR 0105](../adr/0105-the-map-keeps-the-calendar.md), amends 0072; the aspect map's W2 and Q1).
+Before: `tools/review/o127/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: the line map keeps five days of the year by Oslo's clock: winter, jul, New Year's night, 17 May, midsummer's eve. No level
+  does. On any other day the map is as it was, to the pixel.
+- **Where it lives**: what day it is in `alive/calendar.ts` (`dayOf`), what it looks like in `levels/kartDays.ts` (in the map's own file, not in the
+  first script), the rockets in `alive/rockets.ts`. `KEPT` in `kartDays.ts` has a switch for each day.
+- **To look at one**: `?debug&date=2026-12-31T23:58#kart`, in Oslo's time.
+- **How it rests**: with a rocket in the air the map draws thirty times a second, otherwise fifteen as before (`render/light.ts`).
+- **Held by**: `alive/calendar.test.ts` (the first and the last minute of every span), `alive/rockets.test.ts` (fair to the eyes over the whole night),
+  `render/palette.test.ts` (every colour of every day, and what is laid on winter's water), and the map on its days in `falling.test.ts`,
+  `making.test.ts` and `reduced.test.ts`. They take their days from `MAP_DAYS` (`render/fields.ts`).
+- **On a weak phone** (rung 2 and under) the far layers are kept from frame to frame, and the map's `air` stops there: what is drawn in the sky goes
+  before that line, or it blinks (`falling.test.ts` holds it on the map's days).
+- **Issues**: #450 (what is left), #451 (pictures taken with `quality=`), #452 for Lars (five looks on a phone).
 
 ## Known weak spots, as of order 16
 

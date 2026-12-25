@@ -13,7 +13,9 @@ import { kartArt } from "../levels/kartArt";
 import { fresh } from "./progress";
 import type { LevelDef } from "../levels/types";
 import { drawTiles, drawWater } from "../render/tiles";
-import { SKIES, framed, viewOf } from "../render/uprightframe";
+import { momentOf } from "../alive/calendar";
+import { MAP_DAYS } from "../render/fields";
+import { FRAME, SKIES, framed, viewOf } from "../render/uprightframe";
 import { quality } from "../view";
 import "../render/feel";
 
@@ -168,15 +170,23 @@ function differ(a: Float64Array, b: Float64Array, w: number) {
 const g = globalThis as Record<string, unknown>;
 const was = { document: g.document, view: { ...view }, rung: quality.rung };
 const defs = new Map<string, LevelDef>();
+const days = new Map<string, Date>();
+const plainDay = FRAME.now;
 beforeAll(async () => {
   for (const id of [...BUILT.map((l) => l.id), "encore"]) defs.set(id, await loadLevel(id));
   // The line map with both lines open, at the two hours that lay the most (order 126).
   for (const sky of ["evening", "night"] as const) defs.set(`kart by ${sky}`, { ...kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt), sky });
+  // And on two of its days (order 127): jul by night, in the snow, and 17 May.
+  for (const [name, sky] of [["24 December", "night"], ["17 May", "17mai"]] as const) {
+    defs.set(`kart on ${name}`, { ...kartDef({ ...fresh(), cleared: [...ORDER] }, kartArt), sky });
+    days.set(`kart on ${name}`, momentOf(MAP_DAYS[name])!);
+  }
 });
 afterAll(() => {
   if (was.document === undefined) delete g.document;
   else g.document = was.document;
   Object.assign(view, was.view);
+  FRAME.now = plainDay;
   quality.rung = was.rung;
   dress(null, "day", "far");
 });
@@ -197,6 +207,7 @@ function along(id: string, def: LevelDef, w: number, h: number): { x: number; ma
   };
   const stage = { g: layer("the sky"), depth: (f: number) => layer(`${f}`), depths: [0.12, 0.2, 0.4, 0.6, 0.8, 1].map((factor) => ({ factor, g: layer(`${factor}`) })) } as unknown as Stage;
   const sky = SKIES[SKIES.length - 1].sky(def);
+  FRAME.now = days.get(id) ?? plainDay;
   const out: { x: number; made: number }[] = [];
   for (const p of at) {
     const f = framed(play, p, w, h);

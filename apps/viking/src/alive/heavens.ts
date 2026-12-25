@@ -29,10 +29,12 @@ CLOUD.draw = (x, y, s, phase, k) => {
   return true;
 };
 
+/** The line map's skies while snow lies (order 127), given with its look (`levels/kartDays.ts`): the hours it leaves out are the kit's. */
+export const SNOWY: { map?: LevelDef["looks"] } = {};
 /** The painter of a level's own sky in an hour, or nothing, and the kit's is drawn (`beginLayers`). */
-export function heaven(def: Pick<LevelDef, "looks" | "sky">, phase: Phase) {
+export function heaven(def: Pick<LevelDef, "looks" | "sky"> & { id?: string }, phase: Phase, snow = false) {
   kitClouds = !!def.sky && def.sky !== "winterday";
-  const look = def.looks?.[phase];
+  const look = snow && def.id === "kart" ? SNOWY.map?.[phase] : def.looks?.[phase];
   return look && ((sky: Sky, t: number, horizonY?: number, low?: number) => drawLook(look, sky, t, horizonY, low));
 }
 

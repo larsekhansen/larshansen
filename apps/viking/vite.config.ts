@@ -84,7 +84,7 @@ export default defineConfig({
           // the page settles, before a first click.
           if (/\/src\/game\/careful\.ts$/.test(id) || /\/packages\/pixelkit\/src\/walkto\.ts$/.test(id)) return "careful";
           // How the line map looks: fetched on its own as the page starts.
-          if (/\/src\/levels\/kartArt\.ts$/.test(id)) return "kart";
+          if (/\/src\/levels\/kart(Art|Days)\.ts$/.test(id)) return "kart";
           // The enemy looks several levels share but the first does not: fetched with the first level that has one.
           if (/\/src\/render\/looks\.ts$/.test(id)) return "looks";
           // What answers events (order 19), and the frames, shadows and depth that keep the picture alive (order 23):

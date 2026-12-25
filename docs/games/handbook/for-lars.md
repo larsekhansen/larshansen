@@ -1344,6 +1344,33 @@ https://larshansen.dev/viking/?debug&told&level=1&steps=30#jernhaugen
 6. Upright, the settings card's small "For access"
    line is under the title now, not behind Back.
 
+## The map knows the day (127)
+
+The line map keeps the calendar now, by Oslo's clock:
+snow that lies from December to February, jul to 13
+January, rockets on New Year's night, flags on 17 May,
+bonfires on midsummer's eve. Any other day it is as it
+was. No level changes. Each address below shows one of
+the days whenever you open it.
+Before and after: `apps/viking/tools/review/o127/after.md`.
+Nobody has seen it move on a phone, only the Pi's
+pictures.
+
+1. Jul by night. Is it jul, or is it too much?
+https://larshansen.dev/viking/?debug&told&date=2026-12-24T20:00#kart
+2. A winter's day. Do the names and the runes read as
+   well as before, outdoors, with snow round them?
+https://larshansen.dev/viking/?debug&told&date=2027-01-20T12:30#kart
+3. New Year's night, half a minute before midnight. Stay
+   for two minutes: calm enough, and enough of a feast?
+   It makes no sound. Should it?
+https://larshansen.dev/viking/?debug&told&date=2026-12-31T23:59:30#kart
+4. 17 May. Are the flags right, and is anything missing
+   that you would expect to see?
+https://larshansen.dev/viking/?debug&told&date=2027-05-17T12:00#kart
+5. Midsummer's eve. Do you see that they are bonfires?
+https://larshansen.dev/viking/?debug&told&date=2027-06-23T23:15#kart
+
 ## Light in the dark (126)
 
 The seven dark places have a light of their own now:
@@ -1391,10 +1418,10 @@ Before and after: `apps/viking/tools/review/o125/after.md`.
    the page was opened: reload to try again.
 https://larshansen.dev/viking/?debug&told&level=akershus
 
-Also mended: at Bjørvika and Østensjøvannet a
-shot thrown at you while you ran at full speed
-could stop the game with the "something broke"
-card. If you ever saw that card there, that was it.
+Also mended: at Bjørvika and Østensjøvannet, and
+more seldom at Gamlebyen, a shot thrown at you
+while you ran at full speed could stop the game
+with the "something broke" card. If you ever saw that card there, that was it.
 
 ## Light that falls (124)
 

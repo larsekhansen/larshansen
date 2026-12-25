@@ -28,6 +28,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isBlank } from "../../../tools/shots";
+import { momentOf } from "../src/alive/calendar";
 
 const HERE = import.meta.dir;
 export const DOC = join(HERE, "../../../docs/games/handbook/for-lars.md");
@@ -45,7 +46,7 @@ export const SKIES = ["day", "evening", "twilight", "night", "winter", "winterda
  * flag or the last bench, with `time` on its clock, `hits` on its boss, and `go`, as after Resume, `alive/back.ts`, order 111; `padfocus`,
  * the pause card or the settings card as a pad player sees it, the focus on its button N, `alive/padpause.ts`, order 113; `volumes`, the
  * music's and the effects' volumes for the visit, `render/feel.ts`, order 116). */
-export const VIKING_OPTIONS = ["volumes", "thrown", "debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "padfocus", "motionset", "paused", "nolight"];
+export const VIKING_OPTIONS = ["volumes", "thrown", "debug", "told", "untold", "beat", "level", "x", "y", "steps", "keys", "sky", "auto", "on", "skip", "max", "card", "natural", "reduced", "say", "sayage", "music", "hearts", "lives", "cleared", "gold", "seen", "pole", "shield", "feather", "from", "feel", "help", "listen", "rim", "corner", "ledge", "apex", "clock", "leave", "swing", "tap", "deck", "thumb", "trail", "walk", "arrive", "flight", "door", "lead", "perf", "quality", "type", "sound", "mix", "motion", "fight", "tall", "blow", "hurt", "box", "gift", "back", "time", "hits", "go", "settings", "pad", "vibrate", "padfocus", "motionset", "paused", "nolight", "date"];
 /** And of the maze's own page (`apps/iron-maze/src/main.ts`, `packages/maze/src/debug.ts`; `levels`, with `steps`, opens its level list). */
 export const MAZE_OPTIONS = ["debug", "level", "steps", "walk", "at", "bot", "portals", "reduced", "records", "levels"];
 /** The events `on=` can wait for (`trigger` in `src/debug.ts`), by the name before any `:` (`manual`: from there his keys, order 77). */
@@ -160,6 +161,9 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
   }
   const sky = p.get("sky") ?? undefined;
   if (sky !== undefined && !SKIES.includes(sky)) faults.push(`no sky "${sky}"`);
+  // The moment the map is shown at (order 127), which it alone takes.
+  if (p.has("date") && !momentOf(p.get("date")!)) faults.push(`no moment "${p.get("date")}"`);
+  if (p.has("date") && level !== "kart") faults.push("a date where only the map keeps one");
   const x = p.has("x") ? Number(p.get("x")) : undefined;
   const steps = p.has("steps") ? Number(p.get("steps")) : undefined;
   if (x !== undefined && !Number.isFinite(x)) faults.push(`x is not a number`);

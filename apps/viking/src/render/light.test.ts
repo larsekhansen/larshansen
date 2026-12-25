@@ -285,6 +285,25 @@ describe("the screen kept awake in play (order 90, G53)", () => {
   });
 });
 
+describe("the map on New Year's night (order 127, ADR 0105)", () => {
+  const settled = (screen: Screen, rockets: boolean) => {
+    const s = setup({ screen });
+    quality.rockets = rockets;
+    for (let i = 0; i < SETTLE + 5; i++) frame(s.l, 1000 / 60);
+    const ms = s.l.rest();
+    quality.rockets = false;
+    return ms;
+  };
+  test("with a rocket in the air it rests at thirty a second, else and everywhere else as before", () => {
+    const deep = settled("map", false);
+    expect(deep).toBeGreaterThan(1000 / 30);
+    const light = settled("map", true);
+    // The next of the screen's sixty frames after it is the second.
+    expect(light > 1000 / 60 && light < 1000 / 30).toBe(true);
+    expect(settled("play", true)).toBe(settled("play", false));
+  });
+});
+
 describe("how it ran (order 90, G51)", () => {
   test("a button on the pause's card; pressed, the record as text with Copy and Back; nothing pressed on it resumes the game", () => {
     const s = setup();

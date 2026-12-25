@@ -35,8 +35,8 @@ export function drawMountains(sky: Sky, ground: number) {
 
 // Far shore: a low green bank with a few small houses, and a spruce here and there.
 const rnd = seeded(53);
-const FAR_HOUSES = Array.from({ length: 9 }, (_, i) => ({ wx: 200 + i * 230 + Math.floor(rnd() * 90), color: [PAINT.farRed, PAINT.farWhite, PAINT.farOchre][i % 3] }));
-const bank = (wx: number) => 7 + 4 * Math.sin(wx * 0.011 + 1) + 3 * Math.sin(wx * 0.037 + 2);
+export const FAR_HOUSES = Array.from({ length: 9 }, (_, i) => ({ wx: 200 + i * 230 + Math.floor(rnd() * 90), color: [PAINT.farRed, PAINT.farWhite, PAINT.farOchre][i % 3] }));
+export const bank = (wx: number) => 7 + 4 * Math.sin(wx * 0.011 + 1) + 3 * Math.sin(wx * 0.037 + 2);
 
 /** The height of view the far layers are drawn for: on an upright screen they are drawn as for a view this high round him (`farPass` in main.ts). */
 export const FAR_VIEW_H = 220;

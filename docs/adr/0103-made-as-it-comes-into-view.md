@@ -1,7 +1,7 @@
 # 0103. A large piece is made as it comes into view, a strip at a time
 
 Decided 2026-12-24 by the order 125 implementer, on the lead's order (`docs/games/orders/125-no-stall-at-first-sight.md`), from the aspect
-map's T1. Within [0002](0002-no-image-files.md) (drawn by code), [0036](0036-drawn-once-and-copied.md) (drawn once and copied),
+map's T1. Within [0002](0002-code-drawn-pixels-no-asset-files.md) (drawn by code), [0036](0036-drawn-once-and-copied.md) (drawn once and copied),
 [0063](0063-depth-in-layers.md) (the depth canvases), [0072](0072-light-on-the-phone.md) (the ladder), [0101](0101-lighter-frames.md) and
 [0102](0102-light-that-falls.md) (light painted once into the pieces), which stand. Amends 0036: "drawn once" is no longer "drawn at once".
 Before and after: `apps/viking/tools/review/o125/`.

@@ -148,7 +148,9 @@ if (debug) {
  * code (order 42: out of the first script), read before the first scene opens.
  */
 let harness: Harness | null = null;
-const now = () => harness?.now ?? new Date();
+/** The moment the line map is shown at where `?debug&date=` names one (`askedDay` in `debug.ts`, order 127). */
+let asked: (() => Date) | null = null;
+const now = (map = false) => (map && asked?.()) || (harness?.now ?? new Date());
 
 /** Progress pretended under `?debug&cleared=...` (set at start, once the debug code is here): never stored. */
 let pretend: Progress | null = null;
@@ -396,7 +398,7 @@ function openScene(id: string, at?: string) {
   feel?.back(play, pause, session);
   const doors = buildDoors(doorSpots(def, play), links);
   const signs = leftToRight(play.map.find(MARKS.sign)).map((tile, i) => ({ ...footOf(tile), i }));
-  const skies = skyControl(params.get("sky") ?? def.sky, now);
+  const skies = skyControl(params.get("sky") ?? def.sky, () => now(def.id === "kart"));
   scene = { def, play, doors, boards: [], signs, map: def.id === "kart", skies };
   Object.assign(state, sceneState<Door>({ name: def.name, landmark: def.landmark, from: 0 }, lang), extraState());
   // Through a door (order 92): the place comes up out of the dark as it does after the mound, his keys his own from the first.
@@ -1634,9 +1636,9 @@ function render(alpha: number) {
   // The ladder's rungs (order 90, `layers` in `render/light.ts`): the far layers kept as they were drawn, and their own time held, at 2
   // and under; nothing kept until the light file has come.
   const keep = lit?.layers(kit, `${scene.def.id} ${sky.phase} ${shown.y} ${rise}`, p.t);
-  beginLayers(kit, sky, state.steps, horizon, upright ? shown.y + PLAYER.h / 2 - view.camYf : undefined, feelFile?.heaven(scene.def, sky.phase), keep);
+  beginLayers(kit, sky, state.steps, horizon, upright ? shown.y + PLAYER.h / 2 - view.camYf : undefined, feelFile?.heaven(scene.def, sky.phase, sky.snow), keep);
   const doorsById = new Map(scene.doors.map((d) => [d.id, d]));
-  const v: View = { sky, t: p.t, alpha, doors: doorsById, now: now(), him: { x: shown.x + PLAYER.w / 2, y: shown.y + PLAYER.h / 2 }, flourish: p.def.flourish && p.runeAt !== null ? p.t - p.runeAt : null, facing: p.body.facing, troll: p.troll, flags: p.flags.map((f, i) => ({ ...f, raisedAt: p.raisedAt[i] })), enemies: p.enemies, boss: p.boss?.state ?? null, cleared: progress.cleared, runeAt: p.runeAt, grounds: p.grounds?.state ?? null };
+  const v: View = { sky, t: p.t, alpha, doors: doorsById, now: now(scene.map), him: { x: shown.x + PLAYER.w / 2, y: shown.y + PLAYER.h / 2 }, flourish: p.def.flourish && p.runeAt !== null ? p.t - p.runeAt : null, facing: p.body.facing, troll: p.troll, flags: p.flags.map((f, i) => ({ ...f, raisedAt: p.raisedAt[i] })), enemies: p.enemies, boss: p.boss?.state ?? null, cleared: progress.cleared, runeAt: p.runeAt, grounds: p.grounds?.state ?? null };
   // On an upright screen the sky over the far view is tall, and so is the ground under him: the level fills them (order 45).
   if (upright) art.sky?.(v, barRows);
   const haze = hazeOf(scene.def);
@@ -2023,6 +2025,7 @@ async function start() {
     // out its pad, its bar and its cards.
     (await debugging).pretendSafe(params.get("safe"));
     harness = (await debugging).readHarness(params);
+    asked = (await debugging).askedDay(params);
     pretend = (await debugging).debugProgress(params);
     if (pretend) progress = pretend;
     readFeather();

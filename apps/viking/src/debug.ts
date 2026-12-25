@@ -9,6 +9,7 @@ import { parseKeys } from "@larshansen/pixelkit/harness";
 import { view } from "@larshansen/pixelkit/paint";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import { sx, sy } from "@larshansen/pixelkit/text";
+import { momentOf } from "./alive/calendar";
 import { pulseLog } from "./alive/pulse";
 import { langNow } from "./game/settings";
 import { readHarness as kitHarness, type Harness } from "@larshansen/pixelkit/harness";
@@ -37,8 +38,21 @@ export function readHarness(params: URLSearchParams): Harness | null {
   const h = kitHarness(params);
   if (!h) return h;
   const run = h.run;
-  h.run = (input, step) => (landNear(params), run(input, step));
+  h.run = (input, step) => (landNear(params), run(input, () => (stepped++, step())));
   return h;
+}
+/** The steps a stepped page has taken: its clock goes on by them (`askedDay`). */
+let stepped = 0;
+/**
+ * `?debug&date=2026-12-31T23:58` (order 127): the moment the line map is shown at, as Oslo's clock shows it, so each of the days it keeps
+ * (`alive/calendar.ts`) can be looked at on any day. It goes on from there: with the clock on a running page, by the steps on a stepped one.
+ * The map's alone: a level keeps the sky and the hour it had.
+ */
+export function askedDay(params: URLSearchParams): (() => Date) | null {
+  const at = params.has("date") ? momentOf(params.get("date")!) : null;
+  if (!at) return null;
+  const since = Date.now();
+  return params.has("steps") ? () => new Date(at.getTime() + (stepped * 1000) / 60) : () => new Date(at.getTime() + Date.now() - since);
 }
 
 /**

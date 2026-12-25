@@ -439,6 +439,8 @@ export function light(page: LightPage, win: Pick<Window, "addEventListener"> = w
       // The way in (order 108, `render/wayin.ts`) moves while it is up: its beats fade, the glamour falls, the view eases out on him.
       const telling = !!page.stage.querySelector?.(".wayin");
       restMs = rest({ screen: page.screen(), moving: page.moving() || telling || anyHeld(page.held), camX: view.camXf, camY: view.camYf, x: at.x, y: at.y });
+      // New Year's night on the map (order 127): with a rocket in the air it rests at thirty a second, not fifteen.
+      if (restMs && quality.rockets && page.screen() === "map") restMs = Math.min(restMs, 25);
       rested = restMs > 0;
       return restMs;
     },

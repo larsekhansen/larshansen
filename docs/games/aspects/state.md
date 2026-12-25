@@ -10,29 +10,29 @@ Scores 0 to 5 (0 absent, 1 rudimentary, 2 functional, 3 solid, 4 excellent, 5 th
 | 2 | A1 Music & score | 3 | 5 | 3.5 | low | 4.5 |
 | 3 | P2 Responsiveness & latency | 3 | 5 | 4 | medium | 3 |
 | 4 | P3 Movement & physics feel | 3 | 4 | 3 | low | 3 |
-| 5 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
-| 6 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
-| 7 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
-| 8 | Q1 Vision, coherence & identity | 2 | 4 | 2.5 | medium | 3 |
-| 9 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
-| 10 | W2 World, setting & sense of place | 2 | 4 | 3 | medium | 2 |
-| 11 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
-| 12 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
-| 13 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
-| 14 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
-| 15 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
-| 16 | S2 Level design & spaces | 3 | 4 | 3.5 | low | 1.5 |
+| 5 | S2 Level design & spaces | 3 | 4 | 3 | low | 3 |
+| 6 | V1 Art direction & visual identity | 3 | 5 | 4 | medium | 3 |
+| 7 | V4 Readability & visual hierarchy | 3 | 4 | 3 | medium | 3 |
+| 8 | V5 Depth, parallax & layering | 3 | 5 | 4 | medium | 3 |
+| 9 | P4 Combat, enemies & bosses | 2 | 4 | 3 | medium | 2 |
+| 10 | Q1 Vision, coherence & identity | 2 | 4 | 3 | medium | 2 |
+| 11 | S4 Pacing, novelty & volume across the game | 2 | 4 | 3 | low | 2 |
+| 12 | A2 Sound effects, ambience & voice | 3 | 4 | 3.5 | low | 1.5 |
+| 13 | A3 Mix & audio implementation | 3 | 4 | 3.5 | medium | 1.5 |
+| 14 | P1 Controls & input | 3 | 4 | 3.5 | medium | 1.5 |
+| 15 | P5 Feedback & juice | 3 | 4 | 3.5 | low | 1.5 |
+| 16 | P6 Camera & framing | 3 | 4 | 3.5 | medium | 1.5 |
 | 17 | S3 Challenge, difficulty & failure | 3 | 4 | 3.5 | low | 1.5 |
 | 18 | T1 Performance, frame pacing & loading | 3 | 4 | 3.5 | low | 1.5 |
 | 19 | V6 Animation & effects | 3 | 4 | 3.5 | low | 1.5 |
 | 20 | Q2 Player experience | 1 | 4 | 2.5 | low | 1.5 |
 | 21 | I1 HUD, text & legibility | 2 | 4 | 3.5 | medium | 1 |
-| 22 | P4 Combat, enemies & bosses | 2 | 4 | 3.5 | medium | 1 |
-| 23 | S1 Core mechanics & systems | 2 | 4 | 3.5 | low | 1 |
-| 24 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
-| 25 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
-| 26 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
-| 27 | V3 Colour, light & atmosphere | 2 | 4 | 3.5 | medium | 1 |
+| 22 | S1 Core mechanics & systems | 2 | 4 | 3.5 | low | 1 |
+| 23 | S5 Onboarding & teaching | 2 | 4 | 3.5 | low | 1 |
+| 24 | T2 Platform & device integration | 2 | 4 | 3.5 | medium | 1 |
+| 25 | T4 Robustness, bugs & QA | 2 | 4 | 3.5 | medium | 1 |
+| 26 | V3 Colour, light & atmosphere | 2 | 4 | 3.5 | medium | 1 |
+| 27 | W2 World, setting & sense of place | 2 | 4 | 3.5 | medium | 1 |
 | 28 | S7 Social & shared play | 1 | 2 | 1 | high | 1 |
 | 29 | V2 Pixel art & rendering craft | 3 | 4 | 4 | medium | 0 |
 | 30 | I2 Menus, screens & flow | 2 | 4 | 4 | medium | 0 |
@@ -136,7 +136,9 @@ Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person,
 - **G08** (P3.4; impact 1, effort S): The dash cannot chain into a jump and swallows a jump pressed during it. **Done by order 78** (a jump pressed in a dash is kept and made when it ends, or cancels its last 3 steps: `KEEP`, `DASH_CANCEL` in `play.ts`; #178 closed); marked by the lead after order 89.
 - **G09** (P3; impact 3, effort S): Neither body has been tuned by a person; the default changed without a side-by-side play.
 
-## P4 Combat, enemies & bosses: 3.5 of 5 (target 4, weight 2, confidence medium)
+## P4 Combat, enemies & bosses: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Moved on 25 December 2026 (the lead, from the independent look of 24 December): 3.5 to 3.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): orders 80 to 99 made the fights look, sound and hurt fairer, and what one does in them is what it was. Checked by the lead in the code: `walk` and `fly` (`src/game/enemies.ts`) never read where he is, every ordinary wind-up is the same 60 steps, the stomp is the only attack, and the troll (`troll.ts`) and the plough (`plough.ts`) repeat one attack a little faster each round. What would raise it needs Lars's word (#448).
 
 **Moved after order 99 (the lead, 15 December 2026): 3 to 3.5.** Since order 99 (ADR 0081): his hurt area is his body less 1 px each side and 2 at the top (8 x 12 inside 10 x 14), so P4.2-1 is met; his stomp, his ground and the shield's answer to an enemy are still his body, and Vigelandsparken's statues his whole body. Counted over 6,120 scripted runs against order 98's: about a tenth fewer hits a run with each body, clears held; only Holmenkollen, the level that hurt least, falls by more than a third. The order's 6 x 11 was measured too and was too kind (more than a third fewer hits at seven levels and bodies). Each boss now answers a blow (struck, a flash in its own colours, a shake, a stagger) and has an end of its own. Not 4: the stomp is still the only verb, the tells are uniform, a boss's touch meets the shield 1 px later than an enemy's, and nobody has judged the fights fair on a phone.
 
@@ -212,6 +214,8 @@ Decision: 2.5. RED: the view follows his y every frame so the world bobs on each
 
 ## S1 Core mechanics & systems: 3.5 of 5 (target 4, weight 2, confidence low)
 
+**Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** A clear new rule in every level; the skilling still changes no decision.
+
 **Moved after order 118 (the lead, 22 December 2026): 3 to 3.5.** Since order 118 (ADR 0098) every timed or moving rule shows its state at least half a second before it bites (S1.3-3 met, G61 closed), one of the 5-anchor's clauses: every rule of every level, every enemy's tell and each boss phase into the next was found from the code and its lead read from the rules' own clocks, and `render/fair.test.ts` holds each at 30 steps or more (ledges, hazards, gusts, 704 settings off of carriers, every tell, what sinks under him). Two did not meet it and now do, a boss's opening closing: Loki's pose and reel and the plough stuck or resting show their end for 36 steps (the outline blinks the warning red, the stars go out, the engine coughs), at the step they always bit. Rules set off by his own touch (a cannon he walks into, a drum, the sheep, a statue) cannot warn before it. The implementer proposed 3.5 and the lead agrees: warnings are read from the rules, not judged by eye. Not 4: the economy is thin by decision (G60), interplay is mostly scripted, and nobody has said the loop is fun; whether a 0.6 s red blink is seen at speed is for Lars (the waits-for-lars issue).
 
 Red team: uphold (3 to 3). A rule per level that returns as a twist is real design; the thin economy is a flaw few notice in a level game.
@@ -228,7 +232,9 @@ Red team: uphold (3 to 3). A rule per level that returns as a twist is real desi
 - **G60** (S1.4; impact 1, effort M): Coins only buy a life at 100; bracteates and cheese change no decision.
 - **G61** (S1.3; impact 2, effort S): Not every timed or moving rule has been audited for a warning of 0.5 s or more.
 
-## S2 Level design & spaces: 3.5 of 5 (target 4, weight 3, confidence low)
+## S2 Level design & spaces: 3 of 5 (target 4, weight 3, confidence low)
+
+**Moved on 25 December 2026 (the lead, from the independent look of 24 December): 3.5 to 3.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): the levels did not get worse; the measure got better. With the body the game plays by default, the scripted player two steps off stands still 30 % of the time or more in nine of sixteen levels (Rådhuset, Akerselva and Nordmarka 42 %, Bjørvika 41, Gamlebyen 40, Bygdøy 38, Slottet 36, Stortinget 32, Holmenkollen 31), 5.3 of about 18 minutes in all; the lead worked the figures out again from the run records and they hold. The old 3.5 leaned on the classic body's. What would raise it needs Lars's word (#448).
 
 **Moved after order 101 (the lead, 16 December 2026): 3 to 3.5.** Since orders 100 and 101 (ADRs 0082, 0083): each level's groups, rests and checkpoints are measured and written in DESIGN.md (S2.2-3 met); no level has more than a minute between two checkpoints, measured (S2.7-1 met: Gamlebyen 52.5 s the longest); every enemy has a phase, so a ride is cut as a pure shift and the level after it is what it was, and four were cut within Lars's bound (Stortinget's tunnel 8.2 to 5.4 s, Ekeberg's trestle 7.9 to 2.9, Slottet's pond and dig 4.5 and 4.1 to 2.9 and 2.6, Bygdøy's quay 5.3 to 1.9; the sloppy player within 3 %). The carrier share order 13 named is measured again and falling. Not 4: Stortinget's express, Bygdøy's boat and the waits at Rådhuset, Akerselva, Holmenkollen, Vigelandsparken and Bjørvika are not cut; the four-part brief is not checked as parts; and nobody has crossed a level for pleasure on a phone.
 
@@ -253,6 +259,8 @@ Red team: uphold (3 to 3). One clear path, safe first meetings, frequent flags. 
 
 ## S3 Challenge, difficulty & failure: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** Help and close checkpoints; no intended curve is written down, and line 2 costs the scripted player fewer hearts than line 1 (0.36 against 0.62 a run two steps off), against Lars's wish (#448).
+
 **Moved after order 106 (the lead, 20 December 2026): 3 to 3.5.** Since order 106 (ADR 0088, amending 0008 and 0017 by an option only): help a player chooses on the line map ("Help: off / on", off unless pressed, kept on the phone), and offered on the Game over card the moment a level would start over: five hearts, and a Game over away from a boss goes on from the last flag or bench with three lives, the clock and what he found kept, as ADR 0017 does at a boss. Helped times are kept apart and marked. With help off nothing changes (51 run files and the maze's ghosts byte-identical; the sloppy players' clears the same). The sloppy players with help: Nordmarka 109 to 119 clears of 120 (its 11 Game overs ended runs; with help 5 went on), lives lost a run 0.08 to 0.01, hearts lost and clean clears unchanged: no level made trivial. S3.4-1 (assists) and S3.3-2 (a Game over's cost bounded) move from absent to partly. Not 4: the measured curve still does not rise and none is intended (G30), only two kinds of help (no slower game, no skip), and no person has played with it or set a difficulty number (G32).
 
 Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A flat measured curve and whole-level replay on Game over are flaws, but softer ones. No person has judged any of it.
@@ -274,6 +282,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 - **G32** (S3; impact 3, effort S): No difficulty number comes from a person.
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
+
+**Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.** A new idea in every level; uneven tempo, and the first boss is level 7.
 
 Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemies at an eighth to a quarter of his speed) and the missing whole-game curve. Keep it low confidence; tempo is now in the bar.
 
@@ -298,6 +308,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
 ## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** Control in about a second; it teaches how to move and not why.
 
 **Moved after order 108 (the lead, 20 December 2026): 3 to 3.5.** Since order 108 (ADR 0090) the story is told in five beats in the game's own letters over pictures of the game's, paced by the player (a press a beat, or about four seconds left alone; Skip or Esc at once), the first press starts the theme under it, and the map's view starts close on him (64 CSS px) and eases out over a second. And a correction to the first minute below, measured by that order (`apps/viking/tools/review/o108/before.md`): a first visit does not open on the line map. With nothing stored, by the front page's door or by the address, it opens in Langkaia, out of the Opera's door (`start()` in `main.ts`), as it did when this study was made: 0 presses to control (the arrival ends itself in 70 steps, about 1.2 s), 1 press to the first jump, him 23 CSS px tall upright, silent until the first press. The story has always waited for the first arrival on the map. So no text stands before play, first control comes within seconds (a 5-anchor clause), and one of the 3-anchor's three "but" clauses is gone (the time to first control is measured). Not 4: teaching still leans on signs in words (G65), no order of lessons is written as a chain, and nobody has watched a first-time player (G64). Whether the story should come before Langkaia is asked of Lars.
 
@@ -349,6 +361,8 @@ Decision: 3. RED: the model's own 3-anchor says collectibles change little and n
 
 ## W1 Narrative & characters: 3 of 5 (target 3, weight 1, confidence medium)
 
+**Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.** The villain is a poster until the encore. Order 128 is about that.
+
 Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; mute hero and late villain are weight-1 flaws.
 
 **Score 3 (target 3), confidence medium.**
@@ -363,7 +377,9 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G91** (W1.5; impact 1, effort M): Loki is met only at the very end; nothing builds him up across sixteen levels.
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
-## W2 World, setting & sense of place: 3 of 5 (target 4, weight 2, confidence medium)
+## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Moved on 25 December 2026 (the lead, from the independent look of 24 December): 3 to 3.5.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): the world is no longer silent, its sound follows the hour and the weather (ADR 0099, 0100), small things answer him (`src/alive/answers.ts`), and the signs carry true local facts. Not higher: the places are landmarks in a row, there is little to find beyond the signs, and Lars's one recorded verdict (28 November) was that it does not feel like Oslo.
 
 **Held after order 126 (the lead, 24 December 2026): 3.** Four more places are told by their light: the forest at night, Kruttverket's windows on the snow, a station under the city, a lake in mist. The implementer proposed 3.5. Held on the same condition as after order 124: 3.5 if Lars knows a place by its light alone.
 
@@ -831,7 +847,9 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G97** (X2.7; impact 2, effort S): A real politician is named on the first card every newcomer reads; no list of real references, no outside review.
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
-## Q1 Vision, coherence & identity: 2.5 of 5 (target 4, weight 2, confidence medium)
+## Q1 Vision, coherence & identity: 3 of 5 (target 4, weight 2, confidence medium)
+
+**Moved on 25 December 2026 (the lead, from the independent look of 24 December): 2.5 to 3.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): the finish is even now, no part lags far behind, and every level has its own light, sky and joke. Not higher: no written goal for how the game should feel that could refuse work, and the first minute shows a pretty quay, not the premise.
 
 Red team: uphold (2.5 to 2.5). Very uneven finish (drawing near its best; music, pause, sound delivery far behind) is the owner's own complaint.
 
@@ -849,6 +867,8 @@ Red team: uphold (2.5 to 2.5). Very uneven finish (drawing near its best; music,
 - **G87** (S5.1; impact 2, effort M): The first ten seconds are a web text card and silence, then a tiny hero in an empty frame.
 
 ## Q2 Player experience: 2.5 of 5 (target 4, weight 1, confidence low)
+
+**Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 2.5.** No first-time player has been watched, which caps it at 3.
 
 Red team: uphold (2.5 to 2.5). The number is a guess restated from other scores; no player has been observed. Keep the number but give Q2 weight 0 (see changes).
 

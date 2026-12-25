@@ -199,6 +199,7 @@ light comes from. The last seven are the dark places (order 126, ADR 0104). The 
 | Østensjøvannet | the evening's last band, left; the moon; at the end the sun, right | rose `#e6ccd8`, then the dawn's `#ffd9ae` | lake blue `#101a40` | mist that is rose and later gold, trees upside down in the lake |
 | The encore | six beams; the footlights; the low sun, right | pale pink, lilac `#d8c8ff`, plain white `#fff4dc`, the sun `#ffd9c0` | violet `#1a0a28` | beams that land: on the deck, on the first rows' heads, in the water |
 | The line map | Oslo's hour: the sun or the moon where it stands; the places' windows | sun `#fff4d0`, evening `#ffc890`, moon `#c4cfee`, station `#ffd9ae` | `#101a40` | each place on its head in the fjord, its windows drawn out under it; no light on the red deck or the boards |
+| The line map's days (order 127) | as the hour; jul's candles and tree, the bonfires, the rockets | lying snow `#ffffff`, `#f2f5fa`, its shade `#cfd8e6`; candle `#ffc68c`, `#ffdcb0`, the tree `#fff3de`; rockets gold `#f4d68a`, white `#e9eefb`, green `#8abf9f`, red `#c0746c` | winter's water `#1d3048`, ice `#c4d3e2` | warm small lights against blue snow; every light long in dark water. None of Loki's neon |
 
 ## Ramps that turn, and quiet behind the lane (order 88)
 
