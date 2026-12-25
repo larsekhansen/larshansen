@@ -314,7 +314,22 @@ function towerHat(his: His, flag: (t: number) => void) {
     const e = Math.round(x + at(long / 110) + dx * long);
     for (let i = 0; i < 6; i++) R(e + i * 2, Math.round(y + long), 1, 4 + (i % 2), E.lime);
   };
+  /** Wound round the neck, whole: one picture, for it hangs there most of the time. */
+  const wound = () =>
+    once("the jump's scarf, wound", () => {
+      const p = his.pix(100, 22);
+      for (let i = 0; i < 100; i++) {
+        const sag = Math.round(Math.sin((i / 100) * Math.PI) * 4);
+        const c = Math.floor((i + 2) / 9) % 3;
+        his.fill(p, i, sag, 1, 17, E.line);
+        his.fill(p, i, sag + 1, 1, 15, c === 0 ? E.lime : c === 1 ? E.magenta : E.plum);
+        his.fill(p, i, sag + 1, 1, 4, c === 0 ? E.white : c === 1 ? E.hotPink : E.plumLight);
+        his.fill(p, i, sag + 9, 1, 1, E.line);
+      }
+      return p;
+    }, null);
   const wrap = (x: number, y: number, to: number) => {
+    if (to >= 100) return stamp(wound(), x, y - 1);
     for (let i = 0; i < to; i++) {
       const u = i / 100;
       const sag = Math.round(Math.sin(u * Math.PI) * 4);
@@ -327,12 +342,14 @@ function towerHat(his: His, flag: (t: number) => void) {
   };
   return {
     ends: 210,
-    ahead: [...[0, 1, 2, 3, 4].map((q) => () => hat(q)), ...DEGS.map((d) => () => glasses(d))],
+    ahead: [wound, ...[0, 1, 2, 3, 4].map((q) => () => hat(q)), ...DEGS.map((d) => () => glasses(d))],
     /** `x` the tower's left, `low` where the ends of his scarf hang: there the ring is first, and what is over them goes one after the other. */
     draw(x: number, low: number, age: number, t: number) {
       const y = low - LOW;
       const calm = age >= PLAIN;
       const mid = x + 48;
+      // (It is asked for from far off, for the hat flies far; until then it is no wider than the tower and a little.)
+      if (age < 0 && (x - 30 > view.camX + view.w || x + 130 < view.camX)) return;
       if (!calm && age < 190) {
         const breeze = (v: number) => (view.reduced ? 0 : Math.sin(t * 0.05 - v * 4) * v * 2.4);
         // Up, and off down the hill on the wind, as fast as anyone on the inrun under it; and up again, and gone.

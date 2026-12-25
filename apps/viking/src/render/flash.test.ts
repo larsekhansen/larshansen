@@ -243,9 +243,10 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     let clip: Rect = [0, 0, B, B];
     const kept: Rect[] = [];
     const buf = new Float32Array(B * B).fill(0.55);
-    // The rows drawn on in this step and in the last: no others can have changed.
-    let [y0s, y1s] = [B, 0];
-    let was = [B, 0];
+    // The box drawn in, in this step and in the last: nothing else can have changed.
+    const none: Rect = [B, B, 0, 0];
+    let box = none;
+    let was = none;
     let drew = 0;
     const cut = (x: number, y: number, ww: number, h: number): Rect => [Math.max(clip[0], Math.round(x) - ox), Math.max(clip[1], Math.round(y) - oy), Math.min(clip[2], Math.round(x + ww) - ox), Math.min(clip[3], Math.round(y + h) - oy)];
     const rec = {
@@ -257,7 +258,7 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
         const v = lumOf(String(rec.fillStyle));
         const [x0, y0, x1, y1] = cut(x, y, ww, h);
         if (x1 <= x0 || y1 <= y0) return;
-        [y0s, y1s] = [Math.min(y0s, y0), Math.max(y1s, y1)];
+        box = [Math.min(box[0], x0), Math.min(box[1], y0), Math.max(box[2], x1), Math.max(box[3], y1)];
         for (let j = y0; j < y1; j++) buf.fill(v, j * B + x0, j * B + x1);
       }
     };
@@ -266,14 +267,14 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     const dir = new Int8Array(B * B);
     const hits = new Map<number, number[]>();
     for (let age = -30; age < Math.min(200, w.ends); age++) {
-      buf.fill(0.55, was[0] * B, Math.max(was[0], was[1]) * B);
-      [y0s, y1s] = [B, 0];
+      for (let j = was[1]; j < was[3]; j++) buf.fill(0.55, j * B + was[0], j * B + was[2]);
+      box = none;
       w.draw(w.x, top, age < 0 ? -1 : age, 400 + age, { x: 0, y: 0 });
-      const [a, b] = [Math.min(y0s, was[0]) * B, Math.max(y1s, was[1]) * B];
-      was = [y0s, y1s];
-      if (y1s > y0s) drew++;
-      if (age > -30)
-        for (let k = a; k < b; k++) {
+      const [ax, ay, bx, by] = [Math.min(box[0], was[0]), Math.min(box[1], was[1]), Math.max(box[2], was[2]), Math.max(box[3], was[3])];
+      was = box;
+      if (box !== none) drew++;
+      for (let j = ay; j < by; j++) {
+        for (let k = age > -30 ? j * B + ax : B * B; k < j * B + bx; k++) {
           const d = buf[k] - last[k];
           if ((d < 0.1 && d > -0.1) || Math.min(buf[k], last[k]) >= 0.8 || Math.sign(d) === dir[k]) continue;
           dir[k] = Math.sign(d);
@@ -281,7 +282,8 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
           if (at) at.push(age);
           else hits.set(k, [age]);
         }
-      if (b > a) last.set(buf.subarray(a, b), a);
+        last.set(buf.subarray(j * B + ax, j * B + bx), j * B + ax);
+      }
     }
     const busy = [...hits].filter(([, at]) => at.length > 7);
     // Every place the window can stand, to the art pixel, round what flashes.
