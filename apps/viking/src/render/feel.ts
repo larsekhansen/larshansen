@@ -1717,6 +1717,9 @@ export function createFeel(host: Host) {
       moments.draw(bar, () => padBoxes(pad, stageTop));
     },
 
+    /** Loki is on, across the water (order 128): the place's name waits. */
+    holds: quay.holds,
+
     /**
      * How far the view stands above where it rests for him on the street here (order 81, ADR 0063), art pixels: the camera's place
      * (`at`, as `camera()` in main.ts has it) against where the same camera puts him standing on the street (`alive/rise.ts`), eased in

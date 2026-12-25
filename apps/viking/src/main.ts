@@ -1800,8 +1800,9 @@ function plated(b: typeof state.banner, keep?: Rect[]) {
   drawn.banner = null;
   // Not behind the pause's card or the broken one (order 78): its age is in steps, so it comes back as it was.
   if (!b || halting.halt) return null;
-  // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42).
-  if (story?.isConnected) {
+  // At the first visit the opening card comes up with the map's plate: the plate waits until the card has gone (order 42). And
+  // at Langkaia's until Loki has (order 128).
+  if (story?.isConnected || feel?.holds()) {
     b.since = state.steps;
     return null;
   }

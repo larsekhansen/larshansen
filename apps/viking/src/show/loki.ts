@@ -182,12 +182,18 @@ export function draw(p: Pose, name: string): Frame {
   return framed(g, name);
 }
 
-/** The wig on its own, its headband still on it (it is left behind when he goes). */
-export function wigAlone(h: Hair, name: string): Frame {
+/** What he leaves behind (the hair and the shades, hanging where his head was, and the air between them where his face should be). */
+export function leftBehind(h: Hair, name: string): Frame {
   const g: Grid = Array(SIZE.w * SIZE.h).fill(null);
-  wig(g, MID, FOOT - 28, h);
-  // Where his head was there is nothing but the dark inside of it.
-  rows(g, MID - 4, FOOT - 30, ["LLLLLLLLL", "dddddddd.", ".dkkkkdd.", ".dkkkkd..", "..dkkd..."], INK);
+  const y = FOOT - 28;
+  wig(g, MID, y, h);
+  // His face's place, a rounded gap down to the collar: the sky shows through it, no dark line round it but the hair's own.
+  const gap = [[-3, 3], [-4, 4], [-4, 4], [-4, 4], [-4, 4], [-3, 3], [-3, 3], [-2, 2]];
+  gap.forEach(([a, b], j) => {
+    for (let x = a; x <= b; x++) g[at(MID + x, y - 2 + j)] = null;
+  });
+  rows(g, MID - 4, y - 3, ["LLLLLLLLL"], INK);
+  rows(g, MID - 5, y, ["kkkkkkkkkkk", ".kHk...kHk.", ".kkk...kkk."], INK);
   return framed(g, name);
 }
 
@@ -222,7 +228,7 @@ export function framed(g: Grid, name: string, rim: string | null = E.line): Fram
 // --- The poses ------------------------------------------------------------------------------------------------------------------
 
 const STAND = { legL: [[-1, 6], [-2, 12]], legR: [[1, 6], [2, 12]] } as const;
-const WIDE = { legL: [[-3, 6], [-6, 12]], legR: [[3, 6], [6, 12]] } as const;
+const WIDE = { legL: [[-4, 6], [-8, 12]], legR: [[2, 6], [4, 12]] } as const;
 const AKIMBO_L: readonly [Pt, Pt] = [[-6, 5], [-1, 8]];
 const AKIMBO_R: readonly [Pt, Pt] = [[6, 5], [0, 8]];
 const BIG: Hair = { up: 14, side: 13, down: 15 };
@@ -235,10 +241,10 @@ export const POSES: Record<string, Pose> = {
   spin1: { face: "side", head: 0, dip: 1, hair: { up: 12, side: 17, down: 9, lean: -7, turn: 0.4 }, left: [[-2, 5], [2, 9]], right: [[2, 5], [-2, 9]], legL: [[1, 6], [1, 11]], legR: [[-1, 6], [-3, 11]], mouth: "grin" },
   spin2: { face: "front", head: 0, dip: 1, hair: { up: 11, side: 18, down: 8, lean: 8, turn: 0.7 }, left: [[-5, 3], [-9, 1]], right: [[5, 3], [9, 1]], legL: [[-1, 5], [1, 11]], legR: [[1, 5], [-2, 11]], mouth: "oh" },
   // The pose.
-  pose1: { face: "front", hip: -2, head: 1, hair: { up: 16, side: 15, down: 12, turn: 0.1 }, left: AKIMBO_L, right: [[8, -5], [12, -16]], ...WIDE, mouth: "grin" },
-  pose2: { face: "front", hip: -2, head: 1, hair: { up: 14, side: 14, down: 13, turn: 0.1 }, left: AKIMBO_L, right: [[8, -4], [11, -14]], ...WIDE, mouth: "grin" },
+  pose1: { face: "front", hip: 2, head: -2, hair: { up: 16, side: 14, down: 12, turn: 0.1, lean: -4 }, left: AKIMBO_L, right: [[7, -7], [13, -19]], ...WIDE, mouth: "grin" },
+  pose2: { face: "front", hip: 2, head: -2, hair: { up: 14, side: 13, down: 13, turn: 0.1, lean: -3 }, left: AKIMBO_L, right: [[8, -6], [13, -17]], ...WIDE, mouth: "grin" },
   // He sees the viking: bent over the edge, the shades down his nose.
-  sees: { face: "side", hip: -3, head: 4, dip: 1, hair: { up: 13, side: 14, down: 11, lean: 3 }, left: AKIMBO_L, right: [[5, 0], [4, -5]], legL: [[0, 6], [-2, 11]], legR: [[4, 5], [4, 11]], shades: "down", mouth: "oh", over: "right" },
+  sees: { face: "side", hip: -4, head: 6, dip: 2, hair: { up: 12, side: 14, down: 10, lean: 4 }, left: AKIMBO_L, right: [[5, 0], [4, -5]], legL: [[0, 6], [-2, 11]], legR: [[4, 5], [4, 11]], shades: "down", mouth: "oh", over: "right" },
   // Delighted: both hands to his cheeks.
   joy: { face: "front", head: 0, hair: { up: 16, side: 13, down: 12 }, left: [[-3, 3], [2, -3]], right: [[3, 3], [-2, -3]], legL: [[2, 6], [-1, 12]], legR: [[-2, 6], [2, 12]], mouth: "oh", over: "both" },
   kiss1: { face: "side", hip: -1, head: 1, hair: { up: 14, side: 13, down: 13, lean: -1 }, left: AKIMBO_L, right: [[5, 2], [2, -3]], ...STAND, mouth: "kiss", over: "right" },

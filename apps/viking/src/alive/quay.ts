@@ -85,6 +85,7 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
   let show: Show | null = null;
   let loading: Promise<void> | null = null;
   let asked = false;
+  let drawn = false;
   /** The step of his first press, and the step the show began. */
   let pressed = -1;
   let since = -1;
@@ -107,6 +108,7 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
     visit(p: Play) {
       off();
       pressed = since = -1;
+      drawn = false;
       side = -1;
       t = p.t;
       const w = p.def.id === "langkaia" ? wanted() : null;
@@ -114,6 +116,8 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
       asked = w.asked;
       Object.assign(ring, { on: true, x: 0, y: 0, r: 0, tubes: 0, fade: 0 });
     },
+    /** The place's name waits until he has gone (a cold open, then the title), on the ground that a bubble's words are up (`plated`, main.ts). */
+    holds: () => ring.on && !view.reduced && (since < 0 || age() < AT.snatch + 20),
     /** After a picture of it: the show's file asked for. */
     drawn() {
       if (ring.on && !show) void ready();
@@ -122,6 +126,8 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
     ready,
     step(p: Play) {
       if (!ring.on) return;
+      // Begun again, after a lost life: it is not shown twice.
+      if (p.t < t) return off();
       t = p.t;
       if (since < 0) {
         if (pressed < 0 && (p.body.vx !== 0 || !p.body.onGround)) pressed = t;
@@ -153,7 +159,7 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
       const him = p.body.x + PLAYER.w / 2;
       const cam = Math.max(0, him + 22 - view.w / 2);
       const at = TOWER.x * NEAR - ((cam + view.w / 2) * NEAR - view.w / 2) + cam;
-      if (a <= AT.ring) Object.assign(ring, { x: at, y: 124 });
+      if (!drawn) Object.assign(ring, { x: at, y: 124 });
       ring.r = ringAt(a - AT.ring);
       // He looks to the side the viking is on.
       if (Math.abs(him - at) > 12) side = Math.sign(him - at);
@@ -174,7 +180,9 @@ export function createQuay(voice: (name: "stab" | "piece", x?: number) => void, 
       });
     },
     far(stage: Stage) {
-      if (since >= 0 && ring.on) show?.far(stage, age(), side);
+      if (since < 0 || !ring.on || !show) return;
+      show.far(stage, age(), side);
+      drawn = true;
     },
     over(p: Play) {
       if (since >= 0 && ring.on) show?.over(age(), p, side);

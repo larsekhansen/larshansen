@@ -9,7 +9,7 @@ import { AT, NEAR, PERCHED, STILL_AT, TOWER, ringAt, turnedRound, type Show } fr
 import { ring } from "../alive/ring";
 import { RISE } from "../alive/midground";
 import type { Play } from "../game/play";
-import { FOOT, MID, POSES, SIZE, draw, wigAlone } from "./loki";
+import { FOOT, MID, POSES, SIZE, draw, leftBehind } from "./loki";
 
 // The show at Langkaia (order 128, ADR 0106), five seconds, once: Loki comes up behind the MUNCH tower across the water with his back to us as
 // his billboard's tubes come on, sways, spins round and strikes his pose. His one chord rings and the Barcode's towers jump to it as a level
@@ -51,20 +51,48 @@ export function him(a: number, side: number): { f: Frame; dy: number } | null {
   return { f: pose(a < AT.blown ? "kiss1" : "kiss2", side), dy: 0 };
 }
 
-/** Where the tower's top is, in the world as the street's canvas has it: its layer's own place across and up. */
-function towerTop() {
-  const s = view.reduced ? 0 : Math.round((1 - NEAR) * RISE.now);
-  return { x: layerX(TOWER.x, NEAR) + TOWER.dx + view.camX, y: TOWER.top - s, s };
+/** Room for him and his hair under the page's bar, art pixels. */
+const ROOM = SIZE.h + 2;
+/** The page's bar over the top of the picture, art pixels. */
+function barRows() {
+  const bar = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+  const from = document.getElementById("stage")?.getBoundingClientRect().top ?? 0;
+  return Math.max(0, Math.ceil(((bar - from) * view.dpr) / view.k));
 }
 
+/**
+ * Where he stands, in the world as the street's canvas has it: the tower's top, in its layer's own place across and up. On a phone on its
+ * side the view leaves the tower's top behind as the viking runs down the roof: he comes down with it (`low`) in the window cleaner's cradle.
+ */
+function towerTop() {
+  const s = view.reduced ? 0 : Math.round((1 - NEAR) * RISE.now);
+  const top = TOWER.top - s;
+  const low = Math.max(0, Math.min(70, view.camY + barRows() + ROOM - top));
+  return { x: layerX(TOWER.x, NEAR) + TOWER.dx + view.camX, y: top + low, s, low };
+}
+
+/** The cradle: two ropes from the roof's edge, and a box he stands on. It is let down out of the way when he has gone. */
+function cradle(a: number, top: { x: number; y: number; low: number }) {
+  if (!top.low || a < AT.up) return;
+  const gone = Math.max(0, a - AT.snatch - 16);
+  const y = top.y + Math.round(gone * 0.5 + gone * gone * 0.06);
+  for (const x of [top.x - 12, top.x + 11]) R(x, top.y - top.low, 1, y - top.y + top.low, STEEL.d);
+  const h = Math.min(11, top.low + 2);
+  R(top.x - 13, y, 26, h, STEEL.d);
+  R(top.x - 12, y + 1, 24, Math.max(0, h - 2), STEEL.m);
+  if (h > 6) R(top.x - 12, y + 4, 24, 2, E.hotPink);
+}
+const STEEL = { m: "#8b8f9c", d: "#3a3c48" };
+
 /** Everything but the tower itself: what is behind it does not show. */
-function behindTower(x: number, y: number) {
+function behindTower(x: number, y: number, low: number) {
   const g = ctx();
   g.save();
   g.beginPath();
   g.rect(0, 0, view.w, view.h);
-  g.rect(x - TOWER.half - view.camX, y - view.camY, TOWER.half * 2, 20);
-  g.rect(x - TOWER.half - 3 - view.camX, y + 18 - view.camY, TOWER.half * 2, 200);
+  if (low) g.rect(x - 13 - view.camX, y - view.camY, 26, 200);
+  else g.rect(x - TOWER.half - view.camX, y - view.camY, TOWER.half * 2, 20);
+  if (!low) g.rect(x - TOWER.half - 3 - view.camX, y + 18 - view.camY, TOWER.half * 2, 200);
   g.clip("evenodd");
 }
 
@@ -75,7 +103,7 @@ function loki(a: number, side: number) {
   const h = him(a, side);
   if (h) {
     const low = h.dy > 0;
-    if (low) behindTower(top.x, top.y);
+    if (low) behindTower(top.x, top.y, top.low);
     stamp(h.f, X, Y + h.dy);
     if (low) ctx().restore();
   }
@@ -86,13 +114,13 @@ function loki(a: number, side: number) {
 }
 
 /** What is left of him: his hair, hanging where his head was; and the hand that comes up behind the tower for it. */
-function hair(a: number, X: number, Y: number, top: { x: number; y: number }) {
+function hair(a: number, X: number, Y: number, top: { x: number; y: number; low: number }) {
   if (a < AT.puff + 4 || a >= AT.snatch + 14) return;
   const k = a - AT.puff;
-  const wig = (n: number) => once(`wig ${n}`, () => wigAlone({ up: 14, side: 14 - n, down: 11 + n, lean: (n - 1) * 2 }, "Loki's hair, left behind"));
+  const wig = (n: number) => once(`wig ${n}`, () => leftBehind({ up: 14, side: 14 - n, down: 11 + n, lean: (n - 1) * 2 }, "Loki's hair, left behind"));
   const pull = a - AT.snatch - 4;
   const dy = pull > 0 ? pull * pull * 0.7 : Math.min(3, Math.max(0, k - 14) * 0.25);
-  behindTower(top.x, top.y);
+  behindTower(top.x, top.y, top.low);
   // His arm, up from behind the tower to the hair's foot, feeling for it a little to one side first.
   const reach = a - (AT.snatch - 12);
   if (reach > 0) {
@@ -127,11 +155,11 @@ const rnd = (i: number, k: number) => {
 /** The puff: a cloud that swells and is gone, and his glitter, which hangs. */
 function puff(k: number, x: number, y: number) {
   if (k < 20)
-    for (let i = 0; i < 10; i++) {
-      const w = (i / 10) * Math.PI * 2;
-      const out = Math.min(1, k / 6) * (9 + 5 * rnd(i, 1));
-      const r = Math.round((k < 6 ? 3 + k : 9 - (k - 6) * 0.65) * (0.7 + 0.5 * rnd(i, 2)));
-      if (r > 0) wdisc(Math.round(x + Math.cos(w) * out), Math.round(y + Math.sin(w) * out * 1.2), r, [E.plumLight, E.hotPink, E.white, E.hotPink][i % 4]);
+    for (let i = 0; i < 18; i++) {
+      const w = i * 2.4;
+      const out = Math.min(1, k / 6) * (3 + i * 0.75);
+      const r = Math.round((k < 6 ? 2 + k : 8 - (k - 6) * 0.6) * (0.55 + 0.45 * rnd(i, 2)));
+      if (r > 0) wdisc(Math.round(x + Math.cos(w) * out), Math.round(y + Math.sin(w) * out * 1.2), r, [E.plumLight, E.hotPink, E.lime, E.hotPink, E.magenta][i % 5]);
     }
   for (let i = 0; i < 64; i++) {
     const last = 46 + rnd(i, 3) * 54;
@@ -189,8 +217,8 @@ function band(a: number) {
   g.save();
   const x = ring.x - view.camX;
   const y = ring.y - view.camY;
-  // One soft edge: wide and faint, then narrower and brighter, lime along the inside.
-  for (const [w, off, alpha, c] of [[22, -11, 0.1, E.hotPink], [13, -6, 0.2, E.hotPink], [5, -2, 0.5, E.hotPink], [2, -6, 0.5, E.lime]] as const) {
+  // One soft edge: brightest where it runs, going to nothing behind it, a breath of lime in it.
+  for (const [w, off, alpha, c] of [[34, -17, 0.05, E.hotPink], [24, -11, 0.07, E.hotPink], [15, -6, 0.1, E.hotPink], [8, -3, 0.16, E.plumLight], [3, -1, 0.22, E.white], [5, -11, 0.12, E.lime]] as const) {
     if (r + off <= 0) continue;
     g.globalAlpha = alpha;
     g.strokeStyle = c;
@@ -246,7 +274,7 @@ function edges(a: number) {
       for (let j = i; j < Math.min(n, i + 4); j += y0 === y1 || x0 === x1 ? 4 : 1) {
         const X = Math.round(x0 + ((x1 - x0) * j) / n);
         const Y = Math.round(y0 + ((y1 - y0) * j) / n);
-        R(X, Y, flat ? (y0 === y1 ? Math.min(4, n - j) : 1) : 1, flat ? (k < 6 ? 2 : 1) : Math.min(4, n - j), k < 4 ? E.white : E.hotPink);
+        R(X, Y, flat ? (y0 === y1 ? Math.min(4, n - j) : 1) : 2, flat ? 2 : Math.min(4, n - j), k < 4 ? E.white : E.hotPink);
       }
     }
   }
@@ -333,6 +361,12 @@ export const show: Show = {
     if (view.reduced) still(a);
     else {
       bars(a, towerTop().s);
+      const top = towerTop();
+      // The ring runs out from his finger, wherever the view has him (`alive/quay.ts` guesses, for a step nobody has drawn).
+      Object.assign(ring, { x: top.x + 11, y: top.y - 36 });
+      // The tower's own window comes on for him.
+      if (a >= 3 && a < AT.puff + 8) R(top.x - 6, top.y - top.low + 4, 12, 3, E.hotPink);
+      cradle(a, top);
       loki(a, side);
     }
     target(was);
