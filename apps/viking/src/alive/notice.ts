@@ -18,8 +18,8 @@ import { frame, type Frame, type Piece } from "./frames";
 // thing is calm (stone, a swan at peace), nothing of this is shown: those are what he reads to live (ADR 0098). With reduced motion only
 // the look is.
 
-/** `?debug&unseen` (order 132): nobody has noticed him, every enemy drawn as before. */
-export const NOTICE = { on: !(typeof location !== "undefined" && ((q) => q.has("debug") && q.has("unseen"))(new URLSearchParams(location.search))) };
+/** `?debug&unseen` (order 132, set by `debug.ts`): off, nobody has noticed him, every enemy drawn as before. */
+export const NOTICE = { on: true };
 
 /** How near he is seen, across and up or down, and how far he must be to be lost again (art px); after how long away it starts anew (steps). */
 export const SEES = { x: 6.5 * TILE, y: 6 * TILE, lose: 9 * TILE, forget: 300 };

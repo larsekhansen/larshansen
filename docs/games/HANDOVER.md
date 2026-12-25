@@ -3544,6 +3544,20 @@ Before: `tools/review/o131/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met**: `after.md`, "Not met".
 - **Issues**: #457 (what is left), #463 for Lars.
 
+## Order 132: they have seen him
+
+Order 132 (`orders/132-they-have-seen-him.md`; [ADR 0111](../adr/0111-what-an-enemy-shows-and-what-it-does.md); P4, V6, P5).
+Before: `tools/review/o132/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: 23 looks, 128 of the 182 enemies in the sixteen levels, look at him as he comes and after him as he goes, start once, flinch when one beside them is stomped, and are pleased when they have hit him.
+- **Where**: `alive/notice.ts` (who has noticed what, and how a pose is chosen), each look's `Poses` beside its frames (`alive/foes.ts`, `render/looks.ts`, the levels' files). DESIGN.md, "They have seen him", says how
+  to draw one.
+- **The rules never read any of it.** If you want an enemy to act on seeing him, that is #448 and Lars's to decide, and it needs a tell of its own.
+- **`noteNotice` must run after every step of the rules**, not every drawing: a page that steps twice between two pictures would miss who hit him.
+- **`&unseen`** (under `?debug`) draws every enemy as before. Use it to compare with pictures from before this order.
+- **To see one moment**: `posed.as` in `notice.ts` makes every enemy show the same one, for sheets and tests.
+- **Not wholly met, and who is not drawn yet**: `after.md`.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

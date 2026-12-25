@@ -29,6 +29,12 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A letter in a drawing can mean more than its colour** (order 132): the new heads had a white eye, and by day they were better than the old ones. After dark they were blind: `e` is not only a pale colour, it is the
+  pixel that shines, and the commonest neon in a drawing is what it glows in. No test failed. A strip from Gamlebyen at night showed it. *Before drawing a thing again, search for what else reads its letters, and look at it after dark.*
+- **Look at the joke from where he stands** (order 132): the first starts were all drawn facing ahead, and at the first meeting he was often behind. The pigeon was startled by nobody. *List what is really
+  shown along the routes (what, when, which side) before polishing any drawing.*
+- **A head of five pixels does not turn** (order 132): the pigeon's own head, turned, was the same blob. It had to be a third larger, its shades off, and laid over its back, before it could be read at a phone's size.
+  *Change the outline first; the eye is the second thing seen.*
 - **A thing behind a sunlit wall is bleached with it** (order 131): Loki came out pale on the palace, for the light lies on the wall after everything on its layer is drawn. Turning his colours up
   would have been wrong by night. He is drawn after the light instead (`late`). *When a colour comes out wrong, find what is drawn after it before touching the colour.*
 - **A joke has a stopwatch** (order 131): at a run a piece is out of the picture 60 to 90 steps after the flag, and several of the first drawings told theirs after that. *Take the strip from a runner's camera first,

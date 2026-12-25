@@ -531,10 +531,10 @@ const DUCK_SEEN: Poses = {
   level: duckSeen(["..GG", ".geel", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM),
   up: duckSeen(["..GGl.O", ".geelO", ".gWWWO", "..ggg", "..gg"], 6, 0, DUCK_CALM),
   over: duckSeen(["...OO", "..gOO", ".glelg", ".gWWWg", "..ggg"], 6, 0, DUCK_CALM),
-  back: duckSeen(["...GG", "..leeg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM),
-  backUp: duckSeen(["O.lGG", ".Oleeg", ".OWWWg", "..gggg", "....gg"], 5, 0, DUCK_CALM),
+  back: duckSeen(["...GG", "..leeg", "aalWWg", ".aaggg", "....gg"], 5, 0, DUCK_CALM),
+  backUp: duckSeen(["a.lGG", ".aleeg", ".aWWWg", "..gggg", "....gg"], 5, 0, DUCK_CALM),
   start: [duckSeen(["..WWWg", ".gellOO", ".gWWW", "..gggOO", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["..GG", ".geel", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_CALM)],
-  startBack: [duckSeen([".gWWW", "OOlleg", "..WWWg", "OOggg", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["...GG", "..leeg", "OOlWWg", ".OOggg", "....gg"], 5, 0, DUCK_CALM)],
+  startBack: [duckSeen([".gWWW", "aalleg", "..WWWg", "aaggg", "...g", "...g"], 6, 0, ["", "l.WWWWWWWMM..", "lWWWwWWWmmM..", ".lwwwwwwmm...", "..wwwwwwww..."]), duckSeen(["...GG", "..leeg", "aalWWg", ".aaggg", "....gg"], 5, 0, DUCK_CALM)],
   flinch: [duckSeen(["g.G.g", ".WWWWg", "gelleOO", ".WWWWO", "g.g.g"], 6, 1, DUCK_FLUFFED), duckSeen(["..GG", ".geel", ".gWWlOO", "..ggOO", "..gg"], 6, 0, DUCK_FLUFFED)],
   pleased: [duckSeen(["..GGg", ".gglgOO", ".glglO", "..ggg", "..gg"], 6, 0, DUCK_WAG), duckSeen(["..GG", ".gglgg", ".glglOO", "..gggO"], 6, 1, DUCK_CALM)]
 };

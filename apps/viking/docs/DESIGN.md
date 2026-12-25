@@ -1336,6 +1336,29 @@ answers of their own:
   the clearing (its owls are the invaders'; in the dark only his lamp shows), Bjørvika's floor (the site's own life); Stortinget's ticket
   hall again (its pigeons are glammed; underground; nothing small reads on the pale tiles).
 
+## They have seen him
+
+Order 132 ([ADR 0111](../../../docs/adr/0111-what-an-enemy-shows-and-what-it-does.md)). Every enemy with poses shows that he is there, by drawing alone. `alive/notice.ts` reads the play after each step
+(`noteNotice`, called in `feel`'s `step`) and keeps what each enemy has noticed; the rules never read it. `foeFrame` asks `seenFrame` after the wind-up, so a wind-up always wins.
+
+**How to give a look its four moments.** Put a `seen: Poses` in its `Looks` and add it to `seeing({ name: LOOK })`, which is what the test walks.
+
+1. **Split the figure**: `legs(k)` is what its cycle moves (0 standing, 1 to 4 going) and goes on under every pose; each pose is the rest of it. A bird on the wing takes a function of `k`, for its body
+   rises and sinks. `part(rows, dx, dy, glam)` pads its rows.
+2. **Draw `level` first, larger than you think.** A head of five pixels does not turn. What reads at a phone's size: a head a third larger than it carries it, the shades off, a white eye of 2 x 2 with a near-black
+   pupil on the side he is on (on a white animal a near-black eye of 2 x 2 with one light pixel), and a pale bill (`a`; orange drowns in the red outline).
+3. **`back` is the joke, and it is in the outline**: the head lies over the middle of the back, and the breast stands out in front. `up`, `over`, `down`, `under`, `backUp` and `backDown` are the eye and the bill moved;
+   what is left out falls back to the nearest that is there.
+4. **`start` and `startBack`** (he may well be behind it): the start, then how it comes down from it. One idea each: all neck, up on its hind legs, stalks out. For one that throws: down and in, never up and back.
+5. **`flinch`**: a ball with a ragged edge, then its head up out of it. **`pleased`**: eyes shut as `^`, two drawings turn about.
+6. **Keep one pixel of `e`** in every open eye: that letter is what shines after dark. Name the look's neon as `glow` if a pose has another one commonest, or its glow changes colour as it turns its head.
+7. **Stay in the box**: no wider than its own frames, no higher than they or its box, feet where they were. In a box a level keeps smaller, two rows can fall together: look at it squashed.
+
+`alive/notice.test.ts` holds 4, 6 and 7, and that nothing is shown while a wind-up, a throw or a jumper is on. The numbers (how near, how long, how far apart) are at the top of `notice.ts`.
+
+**Who has none, and why**: jumpers (all that is seen of them is a tell or a leap), what stands and burns, stone, and things without a face (scooters, carts, balloons). Those not yet drawn are in
+`tools/review/o132/after.md`. `?debug&unseen` shows the game without any of it.
+
 ## In the hand
 
 Order 21 (ADR 0043). On a touch screen (`(pointer: coarse)`; `?debug&touch` to look at one without it) the phone's
