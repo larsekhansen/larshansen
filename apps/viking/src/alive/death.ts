@@ -258,6 +258,8 @@ function shapeAt(s: Shape, dx: number, dy: number, ink?: (c: string) => string, 
 export function drawBreak(b: Broken, age: number, reduced: boolean): boolean {
   if (age < 0 || age >= BREAK.end) return false;
   const g = ctx();
+  // Put back as it was, never divided back: a hair over 1 is no alpha, the canvas ignores it, and the next pass is drawn see-through (order 129).
+  const whole = g.globalAlpha;
   const fade = age >= BREAK.fade ? 1 - (age - BREAK.fade) / (BREAK.end - BREAK.fade) : 1;
   if (reduced) {
     // A plain change of colour: its glammed self, then its natural self in the calm outline, where it was. Since order 76 its glammed
@@ -265,7 +267,7 @@ export function drawBreak(b: Broken, age: number, reduced: boolean): boolean {
     if (age < BREAK.reducedNatural) return outlined(() => shapeAt(b.glammed, 0, 0), undefined, ROLES.calm), true;
     g.globalAlpha *= fade;
     outlined(() => shapeAt(b.natural[0], 0, 0), undefined, ROLES.calm);
-    g.globalAlpha /= fade;
+    g.globalAlpha = whole;
     return true;
   }
   // The hit's two steps (order 76): squashed under his feet, the kind's own way, in the calm outline (`drawStruck`).
@@ -278,7 +280,7 @@ export function drawBreak(b: Broken, age: number, reduced: boolean): boolean {
     if (clip) g.save(), g.beginPath(), g.rect(-1e4, -1e4, 2e4, b.under! - view.camY + 1e4), g.clip();
     outlined(() => shapeAt(b.natural[at.frame], at.dx, at.dy, undefined, b.under), undefined, ROLES.calm);
     if (clip) g.restore();
-    g.globalAlpha /= fade;
+    g.globalAlpha = whole;
   }
   // A bird's feathers drift down, a machine's bits fall (order 76).
   if (age >= DEATH.fold) drawStruck(b, age);
@@ -287,7 +289,7 @@ export function drawBreak(b: Broken, age: number, reduced: boolean): boolean {
     const m = 1 - age / 26;
     g.globalAlpha *= m;
     shapeAt(b.marks, -b.away * Math.round(age * 0.9), Math.round(-age * 1.5 + age * age * 0.07));
-    g.globalAlpha /= m;
+    g.globalAlpha = whole;
   }
   return true;
 }
