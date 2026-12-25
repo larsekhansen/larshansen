@@ -164,6 +164,13 @@ export function looseWig(size: number, hair: Parameters<typeof wig>[3], deg: num
   return deg || sx !== 1 || sy !== 1 ? turn(p, deg, c, c, size, size, c, c, sx, sy) : p;
 }
 
+/**
+ * What he wears once it is on the move: its darks and its lights drawn in, less than a tenth in luminance from his pink and from each other. Every lock
+ * and every spot flashed as it went by (ADR 0098, order 131).
+ */
+const DRAWN_IN: Record<string, string> = { [E.line]: "#d726a4", [E.plumDark]: "#d726a4", [E.plum]: "#d726a4", [E.plumLight]: "#fb45a5" };
+export const soft = (p: Pix): Pix => ({ ...p, c: p.c.map((c) => (c && DRAWN_IN[c]) ?? c) });
+
 // --- The boa round a lamp post --------------------------------------------------------------------------------------------------------------
 
 /** Its down, a tuft at a time: a ragged star, light and dark by turns, so it is feathers and never a hose. */
@@ -543,7 +550,7 @@ const upstairs = (): Promise<ReturnType<typeof import("../show/balcony").onBalco
 
 export const WARDROBE = {
   PLAIN, INK, once, smooth, clamp, under, splash, star, gull, LANDS, shades, hairOn, lips, looseWig, glow, stamp, R,
-  boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
+  soft, boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
   flagstaff, TIGHTS_ENDS, TIGHTS_PICTURES, lighthouse, DYNA_ENDS, DYNA_PICTURES, leopard,
   pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, heard
 };

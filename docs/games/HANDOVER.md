@@ -3537,8 +3537,8 @@ Before: `tools/review/o131/before.md`; after, with every number: `after.md`; sco
 - **What it is**: Slottet and Holmenkollen are dressed up at every flag, as order 129 did the first three levels, and Loki himself is on the palace balcony once a visit. Eleven levels are left.
 - **Where**: `levels/slottetHis.ts`, `levels/holmenkollenHis.ts`, `show/balcony.ts`. DESIGN.md, "He has dressed the city up", has what this round learnt about words, runners and the narrow screen.
 - **The balcony is a show with its own clock** and is stepped as it is drawn. A still (`&auto&steps=<n>`) shows him waving wherever it lands, for he has not yet been seen: use a live page.
-- **Nothing of his may flash as it comes off** (ADR 0098): `render/flash.test.ts` now measures every piece. Two of order 129's are over the limit at desktop size and are named there as known, not mended:
-  Langkaia's tower (1,818 art px of 1,376) and Rådhuset's ship (3,518). On a phone both are well under.
+- **Nothing of his may flash as it comes off** (ADR 0098): `render/flash.test.ts` now measures every piece of all five levels at three sizes, with no exception. Two of order 129's, Langkaia's
+  tower and Rådhuset's ship, were over the limit at 1280 x 800 from that order until this one; `soft` in the wardrobe is what mended them. The boa is the nearest to it (1,354 art px of 1,376).
 - **`&undressed`** takes the balcony away too.
 - **Slottet's heart sign** stands at column 207 when the city is dressed (66 before), where the last flag's ring finds it in view.
 - **Not wholly met**: `after.md`, "Not met".

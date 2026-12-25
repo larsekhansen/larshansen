@@ -977,7 +977,8 @@ Order 129 (ADR 0107). Loki's own things stand on Oslo's, and each flag takes the
 
 9. **It must not flash** (ADR 0098). What shakes, swings, spins or streams past flashes with every stripe on it. `render/flash.test.ts` ("what comes off at a flag") measures each piece at three sizes and
    prints them with `FLASH_TABLE=1`; the desktop's is the strict one. What helps: one sway and not a shiver; a turn no faster than three pictures in half a second; tones under a tenth in luminance from each other
-   on what moves (his pink, his magenta and his plum are; his light plum, his lime and white are not).
+   on what moves (his pink, his magenta and his plum are; his light plum, his lime and white are not). `his.soft(picture)` draws a wig's or a leopard's tones that near: give it the pictures of what has let go,
+   and keep the loud ones for what stands still.
 
 **Slottet and Holmenkollen** (order 131): their own pieces are in `levels/slottetHis.ts` and `levels/holmenkollenHis.ts`, in their levels' chunks (`vite.config.ts`, `LEVEL`). `PLACES` has a `flag` for a
 standing piece that is in view from a flag further back than the rule would give it. The ordinary signs of the two are their own (`signFor` in `alive/plain.ts`).

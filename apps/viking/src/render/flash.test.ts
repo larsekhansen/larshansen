@@ -233,8 +233,6 @@ describe("nothing flashes more than three times a second over more than a quarte
  * camera still. The same count as above, kept as the steps are drawn: a piece is up to 360 art pixels wide and takes three seconds and more.
  */
 describe("what comes off at a flag flashes no more than that either (order 131)", () => {
-  // Found by order 131 and not mended: over at desktop size alone. Order 129's, live since then. The most each was measured at.
-  const KNOWN: Record<string, number> = { "langkaia: tower": 1850, "radhuset: ship": 3550 };
   const B = 360;
   const seen = new Map<string, number>();
   const lumOf = (c: string) => seen.get(c) ?? (seen.set(c, lum(parse(c) ?? [0, 0, 0])), seen.get(c)!);
@@ -286,23 +284,29 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
       if (b > a) last.set(buf.subarray(a, b), a);
     }
     const busy = [...hits].filter(([, at]) => at.length > 7);
-    const C = 4;
-    const N = B / C;
-    const windows = SIZES.map((z) => z.field.map((v) => Math.ceil(v / z.css / C)));
+    // Every place the window can stand, to the art pixel, round what flashes.
+    const windows = SIZES.map((z) => z.field.map((v) => Math.round(v / z.css)));
     const area = SIZES.map(() => 0);
-    const M = N + 1;
-    for (let from = -30; from < w.ends; from += 3) {
-      const sum = new Int32Array(M * M);
+    const xs = busy.map(([k]) => k % B);
+    const ys = busy.map(([k]) => Math.floor(k / B));
+    const [x0, y0] = [xs.reduce((a, b) => Math.min(a, b), B), ys.reduce((a, b) => Math.min(a, b), B)];
+    const [W, H] = [xs.reduce((a, b) => Math.max(a, b), 0) - x0 + 1, ys.reduce((a, b) => Math.max(a, b), 0) - y0 + 1];
+    for (let from = -30; busy.length && from < w.ends; from += 3) {
+      const sum = new Int32Array((W + 1) * (H + 1));
       let all = 0;
-      for (const [k, at] of busy) if (inSecond(at, from) > 3) (sum[(Math.floor(Math.floor(k / B) / C) + 1) * M + Math.floor((k % B) / C) + 1]++, all++);
+      busy.forEach(([, at], i) => inSecond(at, from) > 3 && (sum[(ys[i] - y0 + 1) * (W + 1) + xs[i] - x0 + 1]++, all++));
       if (all <= Math.min(...area)) continue;
-      for (let y = 1; y < M; y++) for (let x = 1; x < M; x++) sum[y * M + x] += sum[(y - 1) * M + x] + sum[y * M + x - 1] - sum[(y - 1) * M + x - 1];
+      for (let y = 1; y <= H; y++) for (let x = 1; x <= W; x++) sum[y * (W + 1) + x] += sum[(y - 1) * (W + 1) + x] + sum[y * (W + 1) + x - 1] - sum[(y - 1) * (W + 1) + x - 1];
       windows.forEach(([ww, wh], i) => {
-        for (let y = 0; y < N; y++)
-          for (let x = 0; x < N; x++) {
-            const [x1, y1] = [Math.min(N, x + ww), Math.min(N, y + wh)];
-            area[i] = Math.max(area[i], sum[y1 * M + x1] - sum[y * M + x1] - sum[y1 * M + x] + sum[y * M + x]);
+        if (all <= area[i]) return;
+        for (let y = 0; y <= Math.max(0, H - wh); y++) {
+          const [a, b] = [y * (W + 1), Math.min(H, y + wh) * (W + 1)];
+          for (let x = 0; x <= Math.max(0, W - ww); x++) {
+            const r = Math.min(W, x + ww);
+            const n = sum[b + r] - sum[a + r] - sum[b + x] + sum[a + x];
+            if (n > area[i]) area[i] = n;
           }
+        }
       });
     }
     return { area, drew };
@@ -324,7 +328,7 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
           const z = SIZES[i];
           const quarter = Math.floor((Math.round(z.field[0] / z.css) * Math.round(z.field[1] / z.css)) / 4);
           if (process.env.FLASH_TABLE) console.log("FLASH", name, z.name, area, quarter);
-          if (area > (z.name.startsWith("a desktop") ? Math.max(quarter, KNOWN[name] ?? 0) : quarter)) over.push(`${name}, ${z.name}: ${area} of ${quarter}`);
+          if (area > quarter) over.push(`${name}, ${z.name}: ${area} of ${quarter}`);
         });
       }
     }
