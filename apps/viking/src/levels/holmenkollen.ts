@@ -14,6 +14,7 @@ import { drawLook, drawLookShot } from "../render/looks";
 import { FOE_INK, SHADES, foeLooks, mark, type Looks } from "../alive/foes";
 import { frame } from "../alive/frames";
 import { mapBuilder } from "./build";
+import { hisHolmenkollen } from "./holmenkollenHis";
 import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece } from "../alive/far";
 import { crowdFlag, flagFlying, person } from "../alive/things";
@@ -1080,6 +1081,7 @@ export const HOLMENKOLLEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    dressed: (his) => hisHolmenkollen(his, { tower: { x: TX, flag: (t) => (R(TX + 3 * TILE, 2 * TILE, 1, TOWER_TOP - 2 * TILE, METAL.flagpole), flagFlying(TX + 3 * TILE + 1, 2 * TILE - 1, t, 5)) }, path: (x) => surfaceRow(Math.min(COLS - 1, Math.floor(x / TILE))) * TILE + 6 }),
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): spruces and cabins in the snow, a birch.
     midground: { kinds: ["spruce", "cabin", "spruce", "birch", "spruce"], seed: 54, snow: true, farther: { kinds: ["spruce", "spruce", "cabin"] } },
     // The near band along the foot of the view (order 81, `alive/band.ts`): snow-laden spruce boughs, stumps and banks of snow.

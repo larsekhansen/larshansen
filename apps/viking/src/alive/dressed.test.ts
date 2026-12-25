@@ -23,7 +23,7 @@ import { WARDROBE } from "./wardrobe";
 // dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const LEVELS = ["langkaia", "akershus", "radhuset", "slottet"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -34,7 +34,7 @@ const CLOSER = { closer: { w: 181, h: 401, at: 16 } } as const;
  */
 const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
 /** Pieces as wide as a building: their near side is where they begin, not beside their middle. */
-const DRAWN_WIDE = new Set(["dome", "chorus", "washing"]);
+const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat"]);
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const st of BUILT) defs.set(st.id, await loadLevel(st.id));
