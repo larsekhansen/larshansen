@@ -1383,7 +1383,7 @@ export const EKEBERG: LevelDef = {
     shot: (s, v) => drawLookShot(s, v.enemies[s.by]?.def.look),
     flourish: (age, v) => flourish(age, v),
     // The hill screams, and for whom (order 136, `ekebergHis.ts`).
-    dressed: (his) => hisEkeberg(his, { park: G1 * TILE, bank: 12 * TILE, terrace: T * TILE })
+    dressed: (his) => hisEkeberg(his, { park: G1 * TILE, bank: 12 * TILE, terrace: T * TILE, leaves: OAK_BACK })
   }
 };
 

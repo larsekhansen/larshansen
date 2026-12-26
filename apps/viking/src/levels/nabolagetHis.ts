@@ -523,7 +523,7 @@ export function eyes(): { x: number; y: number } {
 }
 
 /** The step the lights were last drawn at. */
-export const hung = { t: -1 };
+export const hung = { t: -1, here: true };
 /** The part that is letting go, and how far it has come (0 to 1): never farther than its poses are made, and it catches up when they are. */
 const going = { flag: -1, at: 1 };
 /** The step they came up at: as he comes to the place they are made in small parts, and then they light up, over `RISES` steps; null while they are not made. */
@@ -580,7 +580,8 @@ export const northern: ReturnType<NonNullable<LevelDef["art"]["overhead"]>> = {
     const from = performance.now();
     const most = lit === null ? 6 : hung.t < 150 ? 2.5 : 1.2;
     while (work() && performance.now() - from < most);
-  }
+  },
+  hour: (here) => void (hung.here = here)
 };
 
 // --- Near him ------------------------------------------------------------------------------------------------------------------------------
@@ -606,6 +607,7 @@ const see = (c: string, a: number) => `rgba(${[1, 3, 5].map((i) => parseInt(c.sl
  * green coming. In ten steps each, so nothing is new every frame.
  */
 const share = (age: number): [his: number, sky: number] => {
+  if (!hung.here) return [0, 0];
   const k = Math.round(smooth(age / 130) * 10) / 10;
   return age < 0 ? [1, 0] : [Math.max(0, 1 - k * 1.6), clamp(k * 1.6 - 0.6)];
 };
@@ -644,6 +646,7 @@ export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<Level
     }, null);
   /** A pane that turns: his, then the green, the one let through the other in ten steps. */
   const pane = (x: number, y: number, w: number, h: number, age: number) => {
+    if (!hung.here) return;
     const g = ctx();
     const a = g.globalAlpha;
     const k = age < 0 ? 0 : Math.round(smooth(age / 130) * 10) / 10;
@@ -668,7 +671,7 @@ export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<Level
       draw(x, y, age) {
         // A skylight on the block's roof, its glass leaning to the sky.
         R(x - 13, y - 12, 26, 12, "#4a4e58"), R(x - 13, y - 13, 26, 1, "#e6ebf4"), R(x - 13, y - 1, 26, 1, "#3a3e46");
-        pane(x - 11, y - 11, 22, 9, age);
+        R(x - 11, y - 11, 22, 9, "#2c3a55"), pane(x - 11, y - 11, 22, 9, age);
         R(x, y - 11, 1, 9, "#4a4e58");
       }
     },

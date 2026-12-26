@@ -244,6 +244,8 @@ export interface Overhead {
   draw(ages: readonly number[], t: number, still: boolean, top: number): boolean;
   /** After a picture: one small part of what is wanted next is made. */
   ahead(): void;
+  /** Whether it is the hour it hangs in: a player may ask for another on the map, and then nothing on the ground has its light either. */
+  hour(here: boolean): void;
 }
 const overs = new Map<LevelDef, Overhead | null>();
 let hanger: ((def: LevelDef) => Overhead | null) | null = null;

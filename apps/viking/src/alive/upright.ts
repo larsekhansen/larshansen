@@ -156,7 +156,7 @@ export interface Weather {
 export const TALL96 = { on: !(typeof location !== "undefined" && ((q) => q.has("debug") && q.get("tall") === "0")(new URLSearchParams(location.search))) };
 
 /** The northern lights as a level has them for itself (order 136, `alive/dressed.ts`'s `Overhead`; `render/feel.ts` gives it): true where they are drawn. */
-export const LIGHTS: { draw?: (v: View, top: number) => boolean; on?: () => boolean } = {};
+export const LIGHTS: { draw?: (v: View, top: number) => boolean; on?: (phase: Phase) => boolean } = {};
 
 /** Where the sky band runs: from the top of the canvas to the row of his eyes, less a margin. */
 function eyeRow(v: View) {
@@ -390,10 +390,11 @@ function crestOf(k: number, h: number): (x: number) => number {
   };
 }
 
-function ridge(tone: Tone, air: string, k: number, h: number, windows = 0): Piece {
-  const body = ridgeColour(tone.phase, air);
+function ridge(tone: Tone, air: string, k: number, h: number, windows = 0, under = false): Piece {
+  // Order 136: under what hangs in the sky it stands where the coins over the roofs are seen, and lies in its light: no darker than the air there was.
+  const body = under ? mix(ridgeColour(tone.phase, air), air, 0.72) : ridgeColour(tone.phase, air);
   const lamps = windows && (tone.phase === "night" || tone.phase === "twilight");
-  const key = `sky ridge ${tone.id} ${air} ${k} ${h}${lamps ? ` w${windows}` : ""} f`;
+  const key = `sky ridge ${tone.id} ${air} ${k} ${h}${lamps ? ` w${windows}` : ""}${under ? " u" : ""} f`;
   const had = known(key);
   if (had) return had;
   // After dark, a town's windows along it (order 82, #243): a pixel each, warm and dim, a few rows under its crest.
@@ -615,7 +616,8 @@ function band(v: View, w: Weather, top: number) {
   const phase = v.sky.phase;
   const tone = toneOf(phase, w.looks?.[phase]);
   // Order 136: under what hangs in the sky the far ridge stands lower, and does not rise with his jumps (it came up over it).
-  const eye = LIGHTS.on?.() ? Math.max(eyeRow(v), Math.round(view.h * 0.64)) : eyeRow(v);
+  const under = !!LIGHTS.on?.(phase);
+  const eye = under ? Math.max(eyeRow(v), Math.round(view.h * 0.64)) : eyeRow(v);
   const span = eye - top;
   if (span < 60) return;
   const t = v.t;
@@ -780,7 +782,7 @@ function band(v: View, w: Weather, top: number) {
     }
   // Order 81: the far skyline lifted into the sky, its foot behind the far view (which stands round him, `FAR_VIEW_H`).
   if (w.ridge !== 0) {
-    const p = ridge(tone, w.air ?? tone.low, w.seed ?? 0, ridgeH, w.windows);
+    const p = ridge(tone, w.air ?? tone.low, w.seed ?? 0, ridgeH, w.windows, under);
     const o = Math.floor(view.camXf * 0.06);
     const x = -(((o % RIDGE_W) + RIDGE_W) % RIDGE_W);
     if (sped(0.06)) for (let k = x; k < view.w; k += RIDGE_W) put(p, k, ridgeY, RIDGE_W);

@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
-import { agesOver, forget } from "../alive/dressed";
+import { agesOver, forget, wornIn } from "../alive/dressed";
+import "../alive/wardrobe";
 import { toLab, type Rgb } from "../render/fields";
 import { INKS, RAMPS, TAKES, eyes, northern, sheet } from "./nabolagetHis";
+import { loadLevel } from "./index";
 import type { LevelDef } from "./types";
 
 // Order 136 (ADR 0115): the northern lights of Gamle Oslo are Loki's head until the last flag. What holds: each flag lets go of something and nothing
@@ -87,4 +89,22 @@ describe("the northern lights are his head (order 136)", () => {
     // The bridge of his nose clear of the spire.
     expect(up.x).toBeGreaterThan(120);
   });
+});
+
+test("at another hour (a player may ask for one) nothing on the ground has the light of a sky that is not there", async () => {
+  const def = await loadLevel("nabolaget");
+  const BARS = "#e9e2d2"; // the window's own
+  const inks = () => {
+    const seen = new Set<string>();
+    const g = { globalAlpha: 1, fillStyle: "", save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, drawImage() {}, fillRect: () => void (g.fillStyle !== BARS && seen.add(g.fillStyle)) };
+    target(g as unknown as CanvasRenderingContext2D);
+    Object.assign(view, { w: 4000, h: 4001 });
+    for (const w of wornIn(def)) if (w.light) w.draw(1000, 1000, -1, 400, { x: 0, y: 0 });
+    return seen.size;
+  };
+  expect(inks()).toBeGreaterThan(0);
+  northern.hour(false);
+  const by = inks();
+  northern.hour(true);
+  expect(by).toBe(0);
 });

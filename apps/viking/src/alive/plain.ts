@@ -58,18 +58,15 @@ const BANDED = POST.map((r, i) => (i < 8 ? r.replace("mM", i > 0 && i < 4 ? "rR"
 const BUOY = ["...waaaw....", "..wwaaaww...", ".aaa.oDaaa..", ".aa..oD.aa..", ".aa..oD.aa..", ".aaa.oDaaa..", "..wwaaaww...", "...waaaw...."];
 /** Stortinget's (order 133): the platform's sign, a train's front in white on blue. */
 const TRAIN = ["eeeeeeeeeeee", "eeewwwwwweee", "eewwwwwwwwee", "eewEEwwEEwee", "eewEEwwEEwee", "eewwwwwwwwee", "eewyywwyywee", "EEEEEEEEEEEE"];
-/** Gamle Oslo's (order 136): a yard's bird table, snow on its roof and a blue tit under it, on a wooden post. */
-const TABLE = ["....wwww....", "..wwwwwwww..", ".wwwSwwwSww.", ".oOOOOOOOOo.", "..D..b...D..", "..D.byy..D..", ".oOOOOOOOOo.", ".DDDDDDDDDD."];
-const SNOWED = WOOD.map((r, i) => (i < 8 ? r : i === 8 ? "...wwwwww..." : "..wwwwwwww.."));
 /** Ekeberg's (order 136): the viewpoint's, the looped square in white on blue, on a wooden post. */
-const LOOPED = ["eeewweewweee", "eeweewweewee", "eeewwwwwweee", "eeeeweeweeee", "eeeeweeweeee", "eeewwwwwweee", "eeweewweewee", "EEEwwEEwwEEE"];
+const LOOPED = ["eeeeweeeweee", "eeewewewewee", "eeeewwwwweee", "eeeeeweweeee", "eeeewwwwweee", "eeewewewewee", "eeeeweeeweee", "EEEEEEEEEEEE"];
 /** Where the way is a path, not a street. */
 const PATHS = new Set(["holmenkollen", "akerselva", "nordmarka", "ekeberg", "vigelandsparken", "korketrekkeren", "ostensjovannet"]);
 /** The signs that have a lamp in them, after dark. */
-const lampIn = (id: string) => !PATHS.has(id) && id !== "slottet" && id !== "nabolaget";
+const lampIn = (id: string) => !PATHS.has(id) && id !== "slottet";
 /** Each level's ordinary sign: its board and its post. */
 const signFor = (id: string): [string, readonly string[], readonly string[]] =>
-  id === "slottet" ? ["the palace square's sign", STREET, IRON] : id === "holmenkollen" ? ["the trail's sign", TRAIL, BANDED] : id === "akerselva" ? ["the river's lifebuoy", BUOY, WOOD] : id === "stortinget" ? ["the platform's sign", TRAIN, POST] : id === "nabolaget" ? ["the yard's bird table", TABLE, SNOWED] : id === "ekeberg" ? ["the viewpoint's sign", LOOPED, WOOD] : PATHS.has(id) ? ["a path's sign", PATH, WOOD] : ["the town's clock", CLOCK, POST];
+  id === "slottet" ? ["the palace square's sign", STREET, IRON] : id === "holmenkollen" ? ["the trail's sign", TRAIL, BANDED] : id === "akerselva" ? ["the river's lifebuoy", BUOY, WOOD] : id === "stortinget" ? ["the platform's sign", TRAIN, POST] : id === "ekeberg" ? ["the viewpoint's sign", LOOPED, WOOD] : PATHS.has(id) ? ["a path's sign", PATH, WOOD] : ["the town's clock", CLOCK, POST];
 export const signOf = (id: string) => {
   const [name, board, post] = signFor(id);
   return once(`${name} on its post`, () => signPix(board, post), null);

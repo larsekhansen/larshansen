@@ -133,8 +133,11 @@ export { install as letter, lettered, boardRowsOf, cellNow } from "./lettering";
 export const heaven: typeof heavenOf = (def, phase, snow) => {
   const own = skyDressed(() => heavenOf(def, phase, snow), def as LevelDef, phase);
   // On its side what he has hung in the sky (order 136) stands on the kit's own, in place of its northern lights; upright the tall sky asks for it.
-  const over = view.h <= view.w && phase === "night" ? overheadOf(def as LevelDef) : null;
-  if (over) return (sky, t, horizon, low) => (drawSky({ ...sky, aurora: false }, t, horizon, low), void overhead(def as LevelDef, 0));
+  const above = overheadOf(def as LevelDef);
+  above?.hour(phase === "night");
+  const over = view.h <= view.w && phase === "night" ? above : null;
+  // (Its own blue comes higher up than it did, where the kit's shimmer was: a coin before the plain dark there is hardly seen.)
+  if (over) return (sky, t, horizon) => (drawSky({ ...sky, aurora: false }, t, horizon, Math.round(view.h * 0.3)), void overhead(def as LevelDef, 0));
   return own && ((sky, t, horizon, low) => skyDressed(() => own(sky, t, horizon, low)));
 };
 /** What he has hung over a level, as its flags stand now (order 136). */
@@ -144,7 +147,7 @@ function overhead(def: LevelDef, top: number): boolean {
   if (!over || !p || p.def.id !== def.id) return false;
   return over.draw(agesOver(def, p.raisedAt, p.t, bossAwake(p)), p.t, view.reduced || quality.rung < 3, top);
 }
-LIGHTS.on = () => !!ground.p && !!overheadOf(ground.p.def);
+LIGHTS.on = (phase) => phase === "night" && !!ground.p && !!overheadOf(ground.p.def);
 LIGHTS.draw = (v, top) => v.sky.phase === "night" && !!ground.p && overhead(ground.p.def, top);
 import { drawSky } from "@larshansen/pixelkit/sky";
 import { runeFlight, shotsOf, struck } from "./dusk";

@@ -18,6 +18,8 @@ export interface Places {
   park: number;
   bank: number;
   terrace: number;
+  /** The hill's own leaves as they are seen far off in the evening, dark to light. */
+  leaves: readonly string[];
 }
 
 const rnd = (i: number, k: number) => {
@@ -46,8 +48,8 @@ interface Fan {
 const RIM = "#1d1a2b";
 const RAMPS = {
   spruce: ["#1f2c38", "#2b3f45", "#3c564f", "#567058", "#86935f"],
-  birch: ["#4a5433", "#63723f", "#80904d", "#a0aa5f", "#c6c67f"],
-  oak: ["#33402f", "#465637", "#5d6e41", "#7a874d", "#a19f60"]
+  birch: ["#434d31", "#58663b", "#707f47", "#8c9754", "#b3b573"],
+  oak: ["#33402f", "#425035", "#55643e", "#6a7646", "#858857"]
 } as const;
 const IRON = ["#22242f", "#343845", "#4d5361", "#7d8494"] as const;
 /** The dark of a mouth, its tongue; the white of an eye. */
@@ -173,8 +175,8 @@ function somebody(his: His, f: Fan, mood: Mood) {
       const n = small ? 3 : 5;
       for (const [k, X] of [x - n - 1, x + 1].entries()) {
         if (mood === "cough") {
-          his.fill(p, X - 1, eyes, n + 2, n + 2, tone[0]);
-          his.rows(p, X, eyes + 1, k ? ["..k", ".k.", "k..", ".k.", "..k"].slice(small ? 1 : 0, small ? 4 : 5) : ["k..", ".k.", "..k", ".k.", "k.."].slice(small ? 1 : 0, small ? 4 : 5), INKS);
+          // (Shut tight, in the light tone of its leaves.)
+          his.rows(p, X, eyes + 1, k ? ["..k", ".k.", "k..", ".k.", "..k"].slice(small ? 1 : 0, small ? 4 : 5) : ["k..", ".k.", "..k", ".k.", "k.."].slice(small ? 1 : 0, small ? 4 : 5), { k: WHITE });
           continue;
         }
         his.fill(p, X - 1, eyes, n + 2, n + 1, RIM);
@@ -257,6 +259,32 @@ function blackbird(his: His, x: number, y: number, k: number, t: number) {
   his.stamp(bird(his, 2 + (Math.floor(k / 4) % 2)), Math.round(x - q * 90) - 5, Math.round(y - q * 46 + Math.sin(q * 3) * 8) - 7);
 }
 
+/**
+ * What grows about their feet on the near layer, `n` bushes of it, reaching well down behind the hill's edge: that layer rises a little as he climbs, and
+ * nobody must be left hanging in the air. Low, under the coins: a brown coin before dark leaves is not seen (with what is behind it today it is).
+ */
+const bushes = (his: His, n: number) =>
+  his.once(`undergrowth on the hill ${n}`, () => {
+    const p = his.pix(n * 48 + 24, 58);
+    const g = crown(72, 30, 77, { clump: 0.42, open: 0.5 });
+    for (let x = 14; x < p.w - 14; x++) for (let y = 20; y < p.h; y++) his.put(p, x, y, RAMPS.spruce[rnd(x, y) > 0.86 ? 1 : 0]);
+    for (let k = 0; k < n; k++)
+      for (let y = 0; y < 30; y++)
+        for (let x = 0; x < 72; x++) {
+          const v = g[y * 72 + (k % 2 ? 71 - x : x)];
+          if (v >= 0) his.put(p, k * 48 + x, y + 4 - (k % 3) * 2, RAMPS.spruce[Math.max(0, v - 1)]);
+        }
+    return p;
+  }, null);
+const growing = (his: His, n: number, x: number, y: number) => his.stamp(bushes(his, n), Math.round(x) - (n * 24 + 12), Math.round(y) + 9);
+/** A trunk on down behind the hill's edge, under one who stands at (x, y). */
+function trunk(his: His, f: Fan, x: number, y: number) {
+  const [w, bark, dark, light] = f.kind === "birch" ? ([4, "#cfc6c0", "#4a4450", "#ece2d6"] as const) : f.kind === "oak" ? ([8, "#4b3733", "#33272b", "#7a574a"] as const) : ([f.h > 48 ? 4 : 3, "#3a2a2c", "#33272b", "#6b4a42"] as const);
+  const X = Math.round(x) - (w >> 1);
+  his.R(X, y, w, 46, bark), his.R(X, y, 1, 46, dark), his.R(X + w - 1, y, 1, 46, light);
+  if (f.kind !== "spruce") for (let k = 2; k < 40; k += 5) his.R(X + (k & 1), y + k, w >> 1, 1, dark);
+}
+
 // --- Flag by flag ----------------------------------------------------------------------------------------------------------------------------------
 
 /** 1. One spruce, all by itself. It hears itself, looks round, and coughs. */
@@ -265,10 +293,11 @@ function first(his: His) {
   const ENDS = 128;
   return {
     ends: ENDS,
-    ahead: [...all(his, me), () => bird(his, 0), () => bird(his, 1), () => bird(his, 2), () => bird(his, 3)],
+    ahead: [() => bushes(his, 1), ...all(his, me), () => bird(his, 0), () => bird(his, 1), () => bird(his, 2), () => bird(his, 3)],
     draw(x: number, y: number, age: number, t: number) {
       const mood = age < 0 ? voice(t, 0) : moodAt(age, [[4, "stop"], [14, "left"], [23, "right"], [32, "cough"], [41, "right"], [47, "cough"], [56, "shy"], [74, "plain"]]);
       stand(his, me, mood, x, y, age < 0 ? hop(t, 0) : 0);
+      trunk(his, me, x, y), growing(his, 1, x, y);
       if (age < 0) hearts(his, x + 14, y - 50, t, 0);
       puff(his, x + 8, y - 20, age - 33), puff(his, x + 8, y - 20, age - 48);
       fallen(his, x, y - 34, 32, age - 70, 6, RAMPS.spruce.slice(2, 4));
@@ -352,7 +381,7 @@ function poster(his: His) {
     });
   return {
     ends: ENDS,
-    ahead: [sheet, ...all(his, me, ["scream", "more", "stop", "left", "right", "shy", "plain"])],
+    ahead: [sheet, () => bushes(his, 1), ...all(his, me, ["scream", "more", "stop", "left", "right", "shy", "plain"])],
     draw(x: number, y: number, age: number, t: number) {
       const up = age < 0 ? hop(t, 4) : 0;
       const [over, face] = [y - 104, y - 62];
@@ -364,6 +393,7 @@ function poster(his: His) {
       const slide = his.smooth((age - 40) / 26);
       if (behind && age < 66) his.stamp(sheet(), Math.round(x + 14 - slide * 14) - 17, Math.round(y - 50 + slide * 6));
       stand(his, me, mood, x, y, up);
+      trunk(his, me, x, y), growing(his, 1, x, y);
       if (!behind) his.stamp(sheet(), Math.round(x) - 15, Math.round(over - up + (face - over) * Math.max(0, down) + peep));
       if (age < 0) hearts(his, x + 24, y - 60, t, 22);
     }
@@ -372,19 +402,6 @@ function poster(his: His) {
 
 /** 5. The whole wood's edge. It falls silent from the one end to the other, and the smallest is the last to know. */
 function crowd(his: His) {
-  /** What grows at the wood's edge, about their feet: the bank they stand behind goes up and down in steps. */
-  const brush = () =>
-    his.once("the wood's edge, its undergrowth", () => {
-      const p = his.pix(216, 34);
-      const g = crown(72, 30, 77, { clump: 0.42, open: 0.5 });
-      for (let k = 0; k < 4; k++)
-        for (let y = 0; y < 30; y++)
-          for (let x = 0; x < 72; x++) {
-            const n = g[y * 72 + (k % 2 ? 71 - x : x)];
-            if (n >= 0) his.put(p, k * 48 + x, y + 4 - (k % 3) * 2, RAMPS.spruce[Math.max(0, n - 1)]);
-          }
-      return p;
-    }, null);
   const row = (back: boolean): readonly (Fan & { dx: number })[] =>
     back
       ? [[-78, 50, 80], [-42, 38, 78], [-8, 54, 90], [29, 40, 84], [64, 50, 82]].map(([dx, w, h], i) => ({ kind: i % 2 ? "birch" : "spruce", dx, w, h, seed: 30 + i, back: true }) as const)
@@ -395,8 +412,9 @@ function crowd(his: His) {
   const MOODS = ["scream", "more", "stop", "shy", "plain"] as const;
   return {
     ends: ENDS,
-    ahead: [brush, ...both.flatMap((f, i) => all(his, f, i === LAST ? [...MOODS, "left"] : MOODS)), () => bird(his, 0), () => bird(his, 1), () => bird(his, 2), () => bird(his, 3)],
+    ahead: [() => bushes(his, 4), ...both.flatMap((f, i) => all(his, f, i === LAST ? [...MOODS, "left"] : MOODS)), () => bird(his, 0), () => bird(his, 1), () => bird(his, 2), () => bird(his, 3)],
     draw(x: number, y: number, age: number, t: number) {
+      for (const f of both) trunk(his, f, x + f.dx, y);
       both.forEach((f, i) => {
         // The scream goes through them like a wave, toward the railing; and so does the silence.
         const phase = -f.dx * 0.035;
@@ -405,7 +423,7 @@ function crowd(his: His) {
         const mood = age < 0 ? voice(t, phase) : late ? (age < 56 ? voice(t, phase) : moodAt(age, [[56, "stop"], [66, "left"], [80, "shy"], [100, "plain"]])) : moodAt(age, [[from, "stop"], [from + 16, "shy"], [from + 30, "plain"]]);
         stand(his, f, mood, x + f.dx, y, age < 0 || (late && age < 56) || age < from ? hop(t, phase, late ? 5 : 3) : 0);
       });
-      his.stamp(brush(), Math.round(x) - 104, y - 7);
+      growing(his, 4, x, y);
       if (age < 0) for (const [dx, p] of [[-50, 0], [-6, 30], [40, 55]] as const) hearts(his, x + dx, y - 60, t, p);
       blackbird(his, x - 8, y - 90, age - 84, t);
     }
@@ -414,7 +432,7 @@ function crowd(his: His) {
 
 /** 6. A crag behind the restaurant, over the town, a railing on it. Both stay. */
 const CRAG = { w: 128, h: 68 } as const;
-function crag(his: His) {
+function crag(his: His, leaves: readonly string[]) {
   const STONE = ["#3d3a4c", "#544f60", "#6d6673", "#877d84", "#a89a98"] as const;
   const rock = () =>
     his.once("a crag over the town", () => {
@@ -446,17 +464,30 @@ function crag(his: His) {
     for (let dx = -36; dx <= 36; dx += 12) his.R(x + dx, y - 11, 2, 11, IRON[1]), his.R(x + dx + 1, y - 11, 1, 11, IRON[3]);
     for (const [dy, c] of [[-12, IRON[3]], [-11, IRON[1]], [-6, IRON[2]]] as const) his.R(x - 38, y + dy, 78, 1, c);
   };
-  return { rock, draw: (x: number, y: number) => his.stamp(rock(), Math.round(x) - CRAG.w / 2, y), rail };
+  // The hill's own woods at its foot, in the haze they have there: it stands on something, and the coins and the grass before it are seen as they were.
+  const woods = () =>
+    his.once("the woods at the crag's foot", () => {
+      const p = his.pix(CRAG.w + 20, 124);
+      for (let x = 12; x < p.w - 12; x++) for (let y = 26; y < p.h; y++) his.put(p, x, y, leaves[rnd(x, y) > 0.8 ? 3 : 2]);
+      for (let k = 0; k < 6; k++) {
+        const [w, h] = [44, 40];
+        const g = crown(w, h, 60 + k, { clump: 0.7, open: 0.2 });
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (g[y * w + w - 1 - x] >= 0) his.put(p, k * 20 + x, y + ((k * 5) % 9), leaves[Math.min(4, g[y * w + w - 1 - x] + 1)]);
+      }
+      return p;
+    }, null);
+  const draw = (x: number, y: number) => (his.stamp(rock(), Math.round(x) - CRAG.w / 2, y), his.stamp(woods(), Math.round(x) - CRAG.w / 2 - 10, y + 24));
+  return { ahead: [rock, woods], draw, rail };
 }
 
 /** Ekeberg's pieces, a flag each: a spruce, two lamps, two birches, an oak, the wood's edge, and he himself. All but the birches stand on the near layer: they are in view longer there. */
 export function hisEkeberg(his: His, at: Places): Worns {
-  const [one, two, three, four, five, six] = [first(his), lamps(his), friends(his), poster(his), crowd(his), crag(his)];
+  const [one, two, three, four, five, six] = [first(his), lamps(his), friends(his), poster(his), crowd(his), crag(his, at.leaves)];
   // Himself: a file of its own (`show/railing.ts`). Until it is here, or if it does not come, nobody is there.
   let he: Awaited<ReturnType<His["outside"]>> | null = null;
   void his.outside().then((h) => void (he = h), () => undefined);
   return [
-    { name: "a spruce that screams", flag: 0, at: 0.4, own: true, x: 1008, y: at.park + 2, half: 48, ...one },
+    { name: "a spruce that screams", flag: 0, at: 0.4, own: true, x: 981, y: at.park + 2, half: 48, ...one },
     { name: "two lamps that scream", flag: 1, at: 0.4, own: true, x: 1290, y: at.park + 2, half: 70, ...two },
     { name: "two birches hand in hand", flag: 2, at: 1, x: 2048, y: at.park, half: 70, ...three },
     { name: "an oak with a poster", flag: 3, at: 0.4, own: true, x: 2236, y: at.park + 2, half: 52, ...four },
@@ -465,7 +496,7 @@ export function hisEkeberg(his: His, at: Places): Worns {
       // (On its side a phone has less sky over the restaurant's roof: there he stands a little lower.)
       name: "the railing", flag: 5, at: 0.4, own: true, x: 3376, y: () => at.terrace - (view.h > view.w ? 66 : 56), half: 90, ends: 112,
       get ahead() {
-        return [six.rock, ...(he?.ahead ?? [])];
+        return [...six.ahead, ...(he?.ahead ?? [])];
       },
       draw(x: number, y: number, age: number, t: number) {
         if (age < 0) for (const [dx, p] of [[-78, 0], [-54, 40]] as const) hearts(his, x + dx, y + 4, t, p);
