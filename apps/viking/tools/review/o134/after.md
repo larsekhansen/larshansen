@@ -74,12 +74,15 @@ rows add 0 to 1.4 LU at their loudest moment.
 | The run files, the maze's ghosts | 51 of 51 and the ghosts byte-identical to origin/main's |
 | The 85 places with `&unplayed` against origin/main's | the same to the pixel, upright and on the side |
 | The front page | 28 of 28 byte-identical; nothing in `apps/landing` or `packages/` is touched, its sounds among it |
-| The first script | 53,689 bytes gzipped, 53,557 on main as the same tool counts it: FIRSTSCRIPT |
+| The first script | 53,557 bytes gzipped, as on main (limit 100 more; 58,500 the wall) |
 | A frame, with them and without, along each route (Android's size) | 0.04 to 0.07 ms more upright, 0.07 at Akerselva on its side (limit 0.3) |
 | First sight | none of these over 12 ms. The first run had a bell at 14.3: every piece is now made ahead, one a picture |
-| Suites | SUITES |
+| Suites | viking 1307 pass, 0 fail, and the same with `REACH=classic` and with `TYPE=system`; pixelkit 233, maze 269, landing 18, 0 fail. 442.1 s against 431.4 on main: 10.7 s more (limit 15) |
 | The frame walk, the mirrored walk | 55 pass; 33 pass and 1 fail (Korketrekkeren), as on main |
 | tsc in every app and `-p tools`, the root build | clean |
+
+The suites, tsc, the build, `--check`, the 85 places and the night's contrast ran on `fc8bd15`, the last commit with code. The run files, the ghosts, the front page, the day's contrast, the walks, the other packages' suites and the
+clocks ran on `9e8d76d`; between the two only the listening page, `tools/hear.ts`, `tools/links.ts` and a test changed.
 
 ## 7. Not met, and not checked
 
