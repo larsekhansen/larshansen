@@ -29,7 +29,7 @@ import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import { hisNabolaget, northern } from "./nabolagetHis";
+import { hisNabolaget, hung, northern } from "./nabolagetHis";
 import { EDGE, drawProp, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
@@ -1012,7 +1012,8 @@ function street(v: View, p: Plough | null) {
   plankWall(hx, TERRACE.top, 6 * TILE, RED, RED_LINE, g);
   R(hx + 20, g - 30, 14, 14, PAINT.trim);
   R(hx + 21, g - 29, 12, 12, GLASS.farWindow);
-  light(hx + 21, g - 29, 12, 12);
+  // (Order 136: with his sky over the town nobody is in there, and the sky is in the glass.)
+  if (hung.t !== v.t) light(hx + 21, g - 29, 12, 12);
   railing("bars", hx, TERRACE.right, TERRACE.top - 10, 10, 24);
   // Its upper floor, set back, and the roof.
   plankWall(hx + 8, TERRACE.top - 40, 6 * TILE - 16, RED, RED_LINE, TERRACE.top);
@@ -1492,10 +1493,11 @@ export function ploughWarns(p: Plough, t: number) {
 }
 
 /** The flourish: the Pi's light turns green (drawn by the house), the windows of the street warm up, the northern lights flare green over the yellow house. */
-function flourish(age: number) {
+function flourish(age: number, v: View) {
   if (view.reduced) return;
   const k = Math.min(1, age / 60);
-  for (let i = 0; i < 5; i++) {
+  // (Since order 136 real ones stand there by then, and need no flare.)
+  for (let i = 0; i < (hung.t === v.t ? 0 : 5); i++) {
     const y = 4 * TILE + i * 6 + Math.round(Math.sin(age * 0.05 + i) * 4);
     R(YELLOW.x - 40, y, YELLOW.w + 80, 2, `rgba(125, 255, 170, ${(0.18 * k * (1 - i / 6)).toFixed(3)})`);
   }
@@ -2000,7 +2002,7 @@ export const NABOLAGET: LevelDef = {
       pi(v);
     },
     boss: (s, v) => plough(s as Plough, v),
-    flourish: (age) => flourish(age)
+    flourish
   }
 };
 const VIEW_T = { t: 0 };

@@ -1,12 +1,13 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { drawLights, lights, target, view } from "@larshansen/pixelkit/paint";
 import { drawTimed } from "@larshansen/pixelkit/timed";
-import { wornIn } from "../alive/dressed";
+import { overheadOf, wornIn } from "../alive/dressed";
 import { LOKI_STEPS, type Loki } from "../game/loki";
 import { newPlay, type Play } from "../game/play";
 import { PLOUGH_STEPS } from "../game/plough";
 import { SHIELD_RULES } from "../game/shield";
 import { ORDER, loadLevel } from "../levels/index";
+import { TAKES } from "../levels/nabolagetHis";
 import type { Boss, LevelDef, View } from "../levels/types";
 import { skyOf } from "./fields";
 import { hazardEdge } from "./stand";
@@ -344,5 +345,72 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     // Every one was drawn in the box, or nothing was measured.
     expect(unseen).toEqual([]);
     expect(over).toEqual([]);
+  }, 120_000);
+});
+
+/**
+ * What he has hung over a whole place (order 136): the largest thing on the screen, so it is held harder than the rule. Nothing in it goes a flash's tenth
+ * there and back more than three times in a second, not a pixel; and what goes there and back once, as a lock's bright edge moves by, is under what the
+ * rule lets flash over and over. Through every flag, upright and on its side, drawn as the page draws it.
+ */
+describe("what hangs over the whole place turns slowly, and never to and fro (order 136)", () => {
+  test("Gamle Oslo's northern lights, from before each flag until the next sky hangs still", async () => {
+    const def = await loadLevel("nabolaget");
+    const over = overheadOf(def)!;
+    const said: string[] = [];
+    let [worst, most] = [0, 0];
+    for (const [w, h] of [[235, 508], [423, 196]]) {
+      Object.assign(view, { w, h, camX: 1000, camY: 0, camXf: 1000, camYf: 0, reduced: false });
+      const flat = lum([11, 22, 54]);
+      const buf = new Float32Array(w * h);
+      let drew = 0;
+      const rec = {
+        fillStyle: "",
+        globalAlpha: 1,
+        fillRect(x: number, y: number, ww: number, hh: number) {
+          drew++;
+          const c = lum(parse(rec.fillStyle)!);
+          for (let j = Math.max(0, y); j < Math.min(h, y + hh); j++) for (let i = Math.max(0, x); i < Math.min(w, x + ww); i++) buf[j * w + i] += (c - buf[j * w + i]) * rec.globalAlpha;
+        }
+      };
+      target(rec as unknown as CanvasRenderingContext2D);
+      for (let flag = 0; flag < 6; flag++) {
+        const frames: Float32Array[] = [];
+        const ages = (age: number) => Array.from({ length: 6 }, (_, i) => (i < flag ? 9999 : i === flag && age >= 0 ? age : -1));
+        // Every sheet it wants is there, as it is when he comes to a flag.
+        over.draw(ages(-1), 500, false, 0);
+        for (let i = 0; i < 4000; i++) over.ahead();
+        for (let age = -30; age < TAKES[flag] + 60; age += 6) {
+          buf.fill(flat);
+          over.draw(ages(age), 1000 + age, false, 0);
+          over.ahead();
+          frames.push(Float32Array.from(buf));
+        }
+        // Within any second: how much of the sky goes up a tenth and down again (or down and up), once; and how much of it more than three times.
+        const N = SECOND / 6;
+        let [once, often] = [0, 0];
+        for (let i = 0; i + N < frames.length; i += 2) {
+          let [one, many] = [0, 0];
+          for (let k = 0; k < w * h; k += 7) {
+            let [from, dir, turns] = [frames[i][k], 0, 0];
+            for (let j = i + 1; j <= i + N; j++) {
+              const d = frames[j][k] - from;
+              if (dir === 0 ? Math.abs(d) >= 0.1 : d * dir <= -0.1) (dir = Math.sign(d)), turns++, (from = frames[j][k]);
+              else if (dir && d * dir > 0) from = frames[j][k];
+            }
+            if (turns >= 2) one += 7;
+            if (turns > 6) many += 7;
+          }
+          (once = Math.max(once, one)), (often = Math.max(often, many));
+        }
+        said.push(`${w > h ? "on its side" : "upright"}, flag ${flag + 1}: once ${once}, more than three times ${often}`);
+        worst = Math.max(worst, often), (most = Math.max(most, once));
+      }
+      expect(drew).toBeGreaterThan(1000);
+    }
+    console.log(`Art px of the sky whose light goes a tenth there and back within a second:\n  ${said.join("\n  ")}`);
+    expect(worst).toBe(0);
+    // And once is under what may flash over and over at a desktop's size.
+    expect(most).toBeLessThan(1376);
   }, 120_000);
 });

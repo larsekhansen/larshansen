@@ -1,31 +1,32 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { view } from "@larshansen/pixelkit/paint";
+import { target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import { agesOver, forget } from "../alive/dressed";
-import { deltaE, type Rgb } from "../render/fields";
-import { INKS, RAMPS, TAKES, eyes, sheet } from "./nabolagetHis";
+import { toLab, type Rgb } from "../render/fields";
+import { INKS, RAMPS, TAKES, eyes, northern, sheet } from "./nabolagetHis";
 import type { LevelDef } from "./types";
 
 // Order 136 (ADR 0115): the northern lights of Gamle Oslo are Loki's head until the last flag. What holds: each flag lets go of something and nothing
 // of his is left after the last; nothing up there is an invader's colour; and while the plough is awake the sky stands still.
 
 const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as Rgb;
-const chroma = ([r, g, b]: Rgb) => Math.max(r, g, b) - Math.min(r, g, b);
-/** How many pixels of a sheet are his (pink, lime, or a hole), and how many are the green. */
+/** How far apart two colours are, and how strong one is (CIE76: the order's own measure). */
+const apart = (a: string, b: string) => Math.hypot(...toLab(rgb(a)).map((v, i) => v - toLab(rgb(b))[i]));
+const chroma = (c: string) => Math.hypot(toLab(rgb(c))[1], toLab(rgb(c))[2]);
+/** How many pixels of a sheet are his (pink, lime, a hole, or the cloud it became), and how many the lights' own green and the blue it thins into. */
 function count(state: number, q = 0) {
   let [his, green] = [0, 0];
-  for (const n of sheet(236, [state, q, 0]).ink) if (n >= 13 && n <= 18) green++; else if (n) his++;
+  for (const n of sheet(236, [state, q, 0]).ink) if (n >= 13 && n <= 24) green++; else if (n) his++;
   return { his, green };
 }
 afterEach(() => {
   forget();
-  Object.assign(view, { w: 217, h: 481, camYf: 0 });
+  Object.assign(view, { w: 217, h: 481, camXf: 0, camYf: 0 });
 });
 
 describe("the northern lights are his head (order 136)", () => {
   test("each flag lets go of some of him, and after the last nothing of his is left and the green stands over the town", () => {
     const all = Array.from({ length: TAKES.length + 1 }, (_, i) => count(i));
-    console.log(all.map((c, i) => `after ${i}: his ${c.his}, green ${c.green}`).join("\n"));
     for (let i = 1; i < all.length; i++) {
       expect(all[i].his, `after flag ${i}`).toBeLessThan(all[i - 1].his);
       expect(all[i].green, `after flag ${i}`).toBeGreaterThan(all[i - 1].green);
@@ -34,10 +35,14 @@ describe("the northern lights are his head (order 136)", () => {
     expect(all.at(-1)!.his).toBe(0);
   }, 30_000);
 
-  test("nothing up there is an invader's colour: his pink and lime are paler or darker than theirs, by 25 and more, and never as strong", () => {
+  test("nothing up there is an invader's colour: his pink and lime up there are 30 and more from theirs, and two thirds as strong at most", () => {
     const theirs = [ENEMY.hotPink, ENEMY.lime, ENEMY.warning, ENEMY.magenta];
-    for (const c of RAMPS.flat()) for (const e of theirs) expect(deltaE(rgb(c), rgb(e)), `${c} and ${e}`).toBeGreaterThanOrEqual(25);
-    for (const c of [...RAMPS[0], ...RAMPS[1]]) expect(chroma(rgb(c)), c).toBeLessThan(0.7 * Math.min(chroma(rgb(ENEMY.hotPink)), chroma(rgb(ENEMY.lime))));
+    const near = RAMPS.flat().map((c) => Math.min(...theirs.map((e) => apart(c, e))));
+    const strong = [RAMPS[0], RAMPS[1]].map((r) => Math.max(...r.map(chroma)));
+    console.log(`the nearest to an invader's colour: ${Math.min(...near).toFixed(1)}; the strongest pink ${strong[0].toFixed(0)} of ${chroma(ENEMY.hotPink).toFixed(0)}, lime ${strong[1].toFixed(0)} of ${chroma(ENEMY.lime).toFixed(0)}`);
+    expect(Math.min(...near)).toBeGreaterThanOrEqual(30);
+    expect(strong[0]).toBeLessThan((chroma(ENEMY.hotPink) * 2) / 3);
+    expect(strong[1]).toBeLessThan((chroma(ENEMY.lime) * 2) / 3);
     expect(INKS.length).toBe(30);
   });
 
@@ -55,10 +60,31 @@ describe("the northern lights are his head (order 136)", () => {
     expect(at(5, [-999, null])[0]).toBeGreaterThan(Math.max(...TAKES));
   });
 
-  test("on the tower he is lower: face to face", () => {
-    Object.assign(view, { w: 217, h: 481, camYf: 272 - 481 * 0.592 });
-    const low = eyes().y;
-    view.camYf -= 240;
-    expect(eyes().y).toBeGreaterThan(low + 20);
+  test("the last flag goes up with the fifth's part half way, as after the fight: neither jumps, and in the end he is gone", () => {
+    Object.assign(view, { w: 235, h: 508, camXf: 3200, camYf: -32, reduced: false });
+    let his = 0;
+    const pinks = new Set<string>(RAMPS[0]);
+    const g = { globalAlpha: 1, fillStyle: "", fillRect: (_x: number, _y: number, w: number) => void (pinks.has(g.fillStyle) && (his += w * g.globalAlpha)) };
+    target(g as unknown as CanvasRenderingContext2D);
+    const seen = (t: number, ages: number[]) => ((his = 0), northern.draw(ages, t, false, 0), his);
+    const old = [9999, 9999, 9999, 9999];
+    seen(5000, [...old, 40, -1]);
+    for (let i = 0; i < 6000; i++) northern.ahead();
+    const all: number[] = [];
+    for (let k = 0; k < 330; k += 3) all.push(seen(5003 + k, [...old, 43 + k, k])), northern.ahead(), northern.ahead();
+    const steps = all.slice(1).map((v, i) => Math.abs(v - all[i]));
+    expect(all[0]).toBeGreaterThan(1000);
+    expect(Math.max(...steps)).toBeLessThan(all[0] * 0.2);
+    expect(all.at(-1)).toBe(0);
+  }, 30_000);
+
+  test("upright he hangs lower on the tower, and beside it: face to face", () => {
+    // As he touches the flag up there on the route: the tower from 56 to 120 across, its spire's top at 170 (the camera at 1992, -204).
+    Object.assign(view, { w: 235, h: 508, camXf: 1992, camYf: -204 });
+    const up = eyes();
+    Object.assign(view, { camXf: 52, camYf: -32 });
+    expect(up.y).toBeGreaterThan(eyes().y + 8);
+    // The bridge of his nose clear of the spire.
+    expect(up.x).toBeGreaterThan(120);
   });
 });

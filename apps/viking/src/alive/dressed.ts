@@ -117,6 +117,8 @@ export interface Worn {
   dx?: number;
   /** It brings what it stands on (a flagstaff, a ship): with reduced motion, where no layer lags, it stands where he sees it at the flag. */
   own?: boolean;
+  /** It is only light on what stands there already (the sky in a window, on a roof's snow): nothing of its own on the lane (order 136). */
+  light?: boolean;
   /** Drawn once the light has fallen on the walls (`late`), for what a wall's glare would bleach: Loki on his balcony. */
   late?: boolean;
   /** How far it reaches to each side, coming off too. */

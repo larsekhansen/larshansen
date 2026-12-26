@@ -187,7 +187,7 @@ const LOCK = 18;
 const LIME = 3;
 /** The hair on one side: five locks from the parting out over the temple and down, each to a point that curls out; the outer ones shorter. */
 function fall(side: -1 | 1, locks: readonly number[], name: string, flag: number, from: number, to: number): Part {
-  const LOW = [92, 86, 74, 58, 12] as const;
+  const LOW = [92, 86, 74, 58, -12] as const;
   const strands: Strand[] = [];
   for (const lock of locks)
     for (let j = 0; j < LOCK; j++) {
@@ -299,14 +299,16 @@ const DARK = [["#04060f", 0.82], ["#dd7cab", 0.85], ["#8a4192", 0.6], ["#121a3a"
 export const INKS: readonly (readonly [string, number])[] = [["#000000", 0], ...RAMPS.flatMap((r) => r.map((c, i) => [c, ALPHA[i]] as const)), ...DARK];
 
 /** The soft light round the light: gathered two by two, and spread five each way. */
-export function bloom(l: Light, k: 0 | 1 | 2 | 3): Float32Array {
+export function* bloom(l: Light, k: 0 | 1 | 2 | 3): Generator<void, Float32Array> {
   const [w, h] = [l.w >> 1, l.h >> 1];
   const src = l.lit[k];
   const a = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * 2 * l.w + x * 2; a[y * w + x] = (src[o] + src[o + 1] + src[o + l.w] + src[o + l.w + 1]) / 4; }
+  yield;
   const t = new Float32Array(w * h);
   const [R, f] = [4, 1 / 9];
   for (let y = 0; y < h; y++) for (let x = -R, s = 0; x < w; x++) { if (x + R < w) s += a[y * w + x + R]; if (x > R) s -= a[y * w + x - R - 1]; if (x >= 0) t[y * w + x] = s * f; }
+  yield;
   for (let x = 0; x < w; x++) for (let y = -R, s = 0; y < h; y++) { if (y + R < h) s += t[(y + R) * w + x]; if (y > R) s -= t[(y - R - 1) * w + x]; if (y >= 0) a[y * w + x] = s * f; }
   return a;
 }
@@ -364,39 +366,61 @@ interface Sheet {
 let parts: Part[] | null = null;
 let wide = 0;
 let scratch: Light | null = null;
+/** What does not move while a part lets go, gathered once for all the poses of it: which part, and the light. */
+let rest: { of: number; l: Light } | null = null;
+const clear = (l: Light) => (l.lit.forEach((f) => f.fill(0)), l.dark.fill(0), l);
+const TOP = (POSES + 1) as number;
 /** The work on one sheet, a small part at a time. */
 function* making(w: number, state: number, q: number, wave: number): Generator<void, Sheet> {
   const [h, over] = [HIGH[lying()], OVER[lying()]];
-  if (!parts || w !== wide) reaching(w), (parts = head()), (wide = w), (scratch = lightOf(w, h, -(w >> 1), -over));
+  if (!parts || w !== wide || scratch!.h !== h) reaching(w), (parts = head()), (wide = w), (rest = null), (scratch = lightOf(w, h, -(w >> 1), -over));
   const l = scratch!;
-  for (const f of l.lit) f.fill(0);
-  l.dark.fill(0);
   const a = (wave / WAVES) * Math.PI * 2;
-  for (const p of parts!) {
-    const at = p.flag < state ? 1 : p.flag === state ? q / (POSES + 1) : 0;
-    for (let i = 0; i < p.strands.length; i += 44) {
-      gather(l, p.strands, i, Math.min(p.strands.length, i + 44), at, a);
-      yield;
-    }
+  function* lay(to: Light, which: (p: Part) => boolean, at: (p: Part) => number): Generator<void> {
+    for (const p of parts!)
+      if (which(p))
+        for (let i = 0; i < p.strands.length; i += 6) {
+          gather(to, p.strands, i, Math.min(p.strands.length, i + 6), at(p), a);
+          yield;
+        }
   }
-  const gone = state < FACE ? 0 : state === FACE ? q / (POSES + 1) : 1;
+  const stands = (p: Part) => (p.flag < state ? 1 : 0);
+  if (q) {
+    if (rest?.of !== state) {
+      const still = clear(rest?.l ?? lightOf(w, h, -(w >> 1), -over));
+      rest = null;
+      yield* lay(still, (p) => p.flag !== state, stands);
+      rest = { of: state, l: still };
+    }
+    l.lit.forEach((f, i) => f.set(rest!.l.lit[i]));
+    l.dark.fill(0);
+    yield;
+    yield* lay(l, (p) => p.flag === state, () => q / TOP);
+  } else {
+    clear(l);
+    yield* lay(l, () => true, stands);
+  }
+  const gone = state < FACE ? 0 : state === FACE ? q / TOP : 1;
   if (state < FLAGS)
-    for (let y = Math.max(0, over - 62); y < Math.min(h, over + 84); y += 73) {
-      face(l, y, Math.min(h, y + 73), gone, a);
+    for (let y = Math.max(0, over - 62); y < Math.min(h, over + 84); y += 12) {
+      face(l, y, Math.min(h, y + 12), gone, a);
       yield;
     }
   const glow: Float32Array[] = [];
   for (const k of [0, 1, 2, 3] as const) {
-    glow.push(bloom(l, k));
+    glow.push(yield* bloom(l, k));
     yield;
   }
   const ink = new Uint8Array(w * h);
-  for (let y = 0; y < h; y += 65) {
-    inked(l, glow, ink, y, Math.min(h, y + 65));
+  for (let y = 0; y < h; y += 20) {
+    inked(l, glow, ink, y, Math.min(h, y + 20));
     yield;
   }
-  return { c: written(ink, w, h), ink, w, h, over };
+  // (Where there is a canvas its inks are not kept.)
+  const c = written(ink, w, h);
+  return { c, ink: c ? NONE : ink, w, h, over };
 }
+const NONE = new Uint8Array(0);
 let lut: Uint32Array | null = null;
 /** The sheet as a canvas; none where a page has none to give (a test's: it is drawn from its inks). */
 function written(ink: Uint8Array, w: number, h: number): HTMLCanvasElement | null {
@@ -422,13 +446,13 @@ const kept = new Map<string, Sheet>();
 let wanted: Key[] = [];
 let wantedW = 0;
 let job: { name: string; run: Generator<void, Sheet> } | null = null;
-/** What is wanted soon, first what is soonest: this sky in its waving, the next part letting go, and the sky after that. What is not is let go of. */
-function want(w: number, state: number, going: boolean, still: boolean) {
-  const at = (s: number): Key[] => Array.from({ length: still ? 1 : WAVES }, (_, i) => [s, 0, i] as const);
-  const next: Key[] = state >= FLAGS ? [] : [...(still ? [] : Array.from({ length: POSES }, (_, i): Key => [state, i + 1, 0])), ...at(state + 1)];
-  wanted = [[state, 0, 0], ...next, ...(going ? [] : at(state).slice(1))];
+/** What is wanted soon, the soonest first: this sky, the next part letting go, the sky after that, and their waving. What is not is let go of. */
+function want(w: number, state: number, still: boolean) {
+  const waves = (s: number): Key[] => (still || s > FLAGS ? [] : [1, 2, 3].map((i) => [s, 0, i] as const));
+  const next: Key[] = state >= FLAGS ? [] : [...(still ? [] : Array.from({ length: POSES }, (_, i): Key => [state, i + 1, 0])), [state + 1, 0, 0]];
+  wanted = [[state, 0, 0], ...next, ...waves(state), ...waves(state + 1)];
   wantedW = w;
-  const keep = new Set([...wanted, ...at(state)].map((k) => name(w, k)));
+  const keep = new Set(wanted.map((k) => name(w, k)));
   for (const n of kept.keys()) if (!keep.has(n)) kept.delete(n);
 }
 /** The next small part of the first sheet that is wanted and not made; false when there is nothing to do. */
@@ -498,37 +522,65 @@ export function eyes(): { x: number; y: number } {
   return { x: mid + Math.round(DRIFT[0] * (smooth((view.camXf - 1100) / 750) - 1.3 * smooth((view.camXf - 2150) / 900))), y: Math.round(view.h * 0.32 + Math.min(12, up * 0.06)) };
 }
 
+/** The step the lights were last drawn at. */
+export const hung = { t: -1 };
+/** The part that is letting go, and how far it has come (0 to 1): never farther than its poses are made, and it catches up when they are. */
+const going = { flag: -1, at: 1 };
+/** The step they came up at: as he comes to the place they are made in small parts, and then they light up, over `RISES` steps; null while they are not made. */
+let lit: number | null = 0;
+const RISES = 40;
 export const northern: ReturnType<NonNullable<LevelDef["art"]["overhead"]>> = {
   draw(ages, t, still) {
     const w = (view.w + 3 + DRIFT[lying()] * 2) & ~1;
     const { x, y } = eyes();
-    // The last flag that is up has let go of its part, and all before it of theirs.
+    // Come here at once (a level begun, a picture asked for): what is wanted is made whole. Else nothing is, in the middle of a run.
+    const by = t - hung.t;
+    const come = by < 0 || by > 30 || w !== wantedW;
+    hung.t = t;
+    // The last flag that is up lets go of its part, and all before it have; but one part at a time: what the fight held half way is done first.
     let last = -1;
     ages.forEach((a, i) => a >= 0 && (last = i));
-    const takes = last < 0 ? 0 : view.reduced ? 30 : TAKES[last];
-    const going = last >= 0 && ages[last] < takes;
-    const state = going ? last : last + 1;
-    want(w, state, going, still);
+    const goal = last < 0 ? 1 : clamp(ages[last] / (view.reduced ? 30 : TAKES[last]));
+    if (come || going.flag > last) (going.flag = last), (going.at = goal);
+    else if (going.flag < last && going.at >= 1) going.flag++, (going.at = 0);
+    const flag = going.flag;
+    const poses = still ? 1 : TOP;
+    const has = (s: number, q: number) => kept.has(name(w, [s, q, 0]));
+    // As the level begins, the first of them is made while its name is up, not all in his first frame.
+    if (come) lit = t < 4 && !has(flag + 1, 0) ? null : 0;
+    const ready = (i: number) => (i >= poses ? has(flag + 1, 0) : has(flag, i));
+    if (!come && flag >= 0) {
+      going.at = Math.min(flag < last ? 1 : goal, going.at + (Math.max(0, by) * 1.7) / TAKES[flag]);
+      while (going.at < 1 && Math.ceil(going.at * poses) > 0 && !ready(Math.ceil(going.at * poses))) going.at = Math.max(0, (Math.ceil(going.at * poses) - 1) / poses);
+      if (going.at >= 1 && !ready(poses)) going.at = (poses - 1) / poses;
+    }
+    const on = flag >= 0 && going.at < 1;
+    const state = on ? flag : flag + 1;
+    want(w, state, still);
+    if (lit === null && !has(state, 0)) return true;
+    lit ??= t;
+    const up = t - lit < RISES && lit ? smooth((t - lit) / RISES) : 1;
     /** The sky after `s` flags, waving, `a` of it. */
     const waving = (s: number, a: number) => {
       const f = t / WAVE;
       const [p, q] = [0, 1].map((k) => (still ? undefined : kept.get(name(w, [s, 0, (Math.floor(f) + k) % WAVES]))));
-      if (p && q) lay(p, x, y, a * left(f % 1)), lay(q, x, y, a * left(1 - (f % 1)));
-      else lay(sheet(w, [s, 0, 0]), x, y, a);
+      if (p && q) lay(p, x, y, up * a * left(f % 1)), lay(q, x, y, up * a * left(1 - (f % 1)));
+      else lay(sheet(w, [s, 0, 0]), x, y, up * a);
     };
-    if (!going) return waving(state, 1), true;
+    if (!on) return waving(state, 1), true;
     // From his, by the poses between, to what it is after.
-    const k = (ages[last] / takes) * (still ? 1 : POSES + 1);
-    const pose = (i: number, a: number) => {
-      const s = i > 0 && !still ? kept.get(name(w, [state, i, 0])) : undefined;
-      if (s) lay(s, x, y, a);
-      else waving(i > (still ? 0 : POSES) ? state + 1 : state, a);
-    };
+    const k = going.at * poses;
+    const pose = (i: number, a: number) => (i <= 0 || i >= poses ? waving(i <= 0 ? flag : flag + 1, a) : lay(sheet(w, [flag, i, 0]), x, y, up * a));
     pose(Math.floor(k), left(k % 1));
-    pose(Math.floor(k) + 1, left(1 - (k % 1)));
+    if (k % 1) pose(Math.floor(k) + 1, left(1 - (k % 1)));
     return true;
   },
-  ahead: () => void work()
+  // As much as there is room for in a frame; more of it while they are not up yet, and for the first flag, which comes soon.
+  ahead() {
+    const from = performance.now();
+    const most = lit === null ? 6 : hung.t < 150 ? 2.5 : 1.2;
+    while (work() && performance.now() - from < most);
+  }
 };
 
 // --- Near him ------------------------------------------------------------------------------------------------------------------------------
@@ -564,7 +616,7 @@ function row(his: His, x: number, y: number, n: number, age: number, most: numbe
   if (g > 0.05) his.R(x, y, n, 1, see(RAMPS[2][4], most * g));
 }
 
-/** Gamle Oslo, flag by flag: a roof's snow, a skylight, a lantern, a spire, a window, a bank of snow. Each has the sky in it. */
+/** Gamle Oslo, flag by flag: a roof's snow, a skylight, a lantern, a spire, a window, the snow in the street. Each has the sky in it. */
 export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<LevelDef["art"]["dressed"]>> {
   const { once, stamp, R } = his;
   const ENDS = 140;
@@ -581,11 +633,11 @@ export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<Level
           if (mine) {
             const lensed = Math.abs(Math.abs(u) - 0.42) < 0.32 && Math.abs(v + 0.12) < 0.3;
             const hair = Math.hypot(u, v * 0.9) > 0.86;
-            his.put(p, x, y, lensed ? "#0b0d1c" : hair ? (u > 0.2 && v < -0.5 ? RAMPS[1][3] : RAMPS[0][3]) : v > 0.44 && v < 0.75 && Math.abs(u) < 0.4 ? RAMPS[0][4] : RAMPS[0][1]);
+            his.put(p, x, y, lensed ? "#0b0d1c" : hair ? (u > 0.2 && v < -0.5 ? RAMPS[1][4] : RAMPS[0][4]) : v > 0.44 && v < 0.75 && Math.abs(u) < 0.4 ? RAMPS[0][5] : RAMPS[0][2]);
           } else {
             const f = Math.sin(u * 4.2 + v * 0.6) * 0.5 + 0.1;
             const d = v - f * 0.7;
-            his.put(p, x, y, d > 0.42 ? "#14294a" : d > 0.16 ? RAMPS[2][4] : d > -0.3 ? RAMPS[2][3] : d > -0.8 ? RAMPS[2][2] : RAMPS[2][1]);
+            his.put(p, x, y, d > 0.42 ? "#14294a" : d > 0.16 ? RAMPS[2][5] : d > -0.3 ? RAMPS[2][4] : d > -0.8 ? RAMPS[2][3] : RAMPS[2][2]);
           }
         }
       return p;
@@ -603,16 +655,16 @@ export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<Level
   const mid = (r0 + r1) / 2;
   return [
     {
-      name: "the first roof", flag: 0, at: 1, x: mid, y: eave, half: (r1 - r0) / 2 + 4, ends: ENDS, ahead: panes(4, 4),
+      name: "the first roof", light: true, flag: 0, at: 1, x: mid, y: eave, half: (r1 - r0) / 2 + 4, ends: ENDS, ahead: panes(4, 4),
       draw(x, y, age) {
         for (let dx = -(r1 - r0) / 2; dx < (r1 - r0) / 2; dx += 2) {
           const sy = Math.round(y - (eave - ridge) * (1 - Math.abs(dx) / ((r1 - r0) / 2)));
-          row(his, x + dx, sy, 2, age, 0.55), row(his, x + dx, sy + 1, 2, age, 0.3);
+          for (const [j, a] of [0.95, 0.9, 0.7, 0.4].entries()) row(his, x + dx, sy + j, 2, age, a);
         }
       }
     },
     {
-      name: "the skylight", flag: 1, at: 1, x: 768, y: at.block, half: 24, ends: ENDS, ahead: panes(22, 9),
+      name: "the skylight", flag: 1, at: 1, x: 744, y: at.block, half: 24, ends: ENDS, ahead: panes(22, 9),
       draw(x, y, age) {
         // A skylight on the block's roof, its glass leaning to the sky.
         R(x - 13, y - 12, 26, 12, "#4a4e58"), R(x - 13, y - 13, 26, 1, "#e6ebf4"), R(x - 13, y - 1, 26, 1, "#3a3e46");
@@ -621,41 +673,42 @@ export function hisNabolaget(his: His, at: Places): ReturnType<NonNullable<Level
       }
     },
     {
-      name: "the lantern", flag: 2, at: 1, x: at.lantern, y: at.street, half: 16, ends: ENDS, ahead: panes(5, 5),
+      name: "the lantern", light: true, late: true, flag: 2, at: 1, x: at.lantern, y: at.street, half: 16, ends: ENDS, ahead: panes(5, 5),
       draw(x, y, age) {
         const [p] = share(age);
-        // Its glass: his pink over the lamp's own light, and then the lamp's own light.
-        for (const dx of [-1, 2]) if (p > 0.05) R(x + dx, y - 45, 2, 6, see(RAMPS[0][4], 0.85 * p));
-        his.glow(x - 1, y - 45, 5, 6, "lamp");
+        // Its glass: his pink over the lamp's own light, and then the lamp's own light (the level's lamp lights itself).
+        for (const dx of [-1, 2]) if (p > 0.05) R(x + dx, y - 45, 2, 6, see(RAMPS[0][4], 0.95 * p));
       }
     },
     {
-      name: "the spire", flag: 3, at: 1, x: (t0 + t1) / 2, y: top, half: 44, ends: ENDS, ahead: panes(4, 4),
+      name: "the spire", light: true, flag: 3, at: 1, x: (t0 + t1) / 2, y: top, half: 44, ends: ENDS, ahead: panes(4, 4),
       draw(x, y, age) {
         // Copper takes the light along its left edge, and the snow at its foot.
         for (let i = 0; i < 52; i++) {
           const half = Math.max(1, Math.round((i / 52) * 30));
-          row(his, x - half, y - 52 + i, Math.max(1, Math.round(half * 0.34)), age, 0.5);
+          row(his, x - half, y - 52 + i, Math.max(2, Math.round(half * 0.3)), age, 0.9), row(his, x - half + Math.max(2, Math.round(half * 0.3)), y - 52 + i, Math.round(half * 0.3), age, 0.35);
         }
-        row(his, t0 - 2, y - 2, t1 - t0 + 4, age, 0.55);
+        for (const [j, a] of [0.95, 0.8].entries()) row(his, t0 - 2, y - 2 + j, t1 - t0 + 4, age, a);
       }
     },
     {
-      name: "the window", flag: 4, at: 1, x: at.pane[0] + 6, y: at.pane[1] + 12, half: 12, ends: ENDS, ahead: panes(12, 12),
+      name: "the window", light: true, flag: 4, at: 1, x: at.pane[0] + 6, y: at.pane[1] + 12, half: 12, ends: ENDS, ahead: panes(12, 12),
       draw(x, y, age) {
         pane(x - 6, y - 12, 12, 12, age);
         R(x, y - 12, 1, 12, "#e9e2d2"), R(x - 6, y - 6, 12, 1, "#e9e2d2");
       }
     },
     {
-      name: "the bank of snow", flag: 5, at: 1, x: 3360, y: at.street, half: 18, ends: ENDS, ahead: panes(4, 4),
+      name: "the snow by the slot", light: true, flag: 5, at: 1, x: 3358, y: at.street, half: 142, ends: ENDS, ahead: panes(4, 4),
       draw(x, y, age) {
-        for (let dx = -14; dx < 14; dx++) {
-          const h = Math.round(9 * Math.sqrt(Math.max(0, 1 - (dx / 14) ** 2)) * (0.8 + 0.2 * Math.sin(dx * 0.7)));
-          if (h < 1) continue;
-          R(x + dx, y - h, 1, h, "#b9c4dc"), R(x + dx, y - h, 1, Math.min(h, 2), "#e6ebf4");
-          row(his, x + dx, y - h, 1, age, 0.7), row(his, x + dx, y - h + 1, 1, age, 0.45), row(his, x + dx, y - h + 2, 1, age, 0.2);
-        }
+        // Both sides of the tram's slot, and not a pixel before the yellow house.
+        for (const [from, to] of [[-142, -46], [-14, 14]])
+          for (let dx = from; dx < to; dx += 4) {
+            const n = Math.sin(dx * 0.21) + Math.sin(dx * 0.083 + 2);
+            row(his, x + dx, y - 1, 4, age, 0.86 + n * 0.07);
+            if (n > -0.8) row(his, x + dx, y - 2, 4, age, 0.7 + n * 0.1);
+            if (n > 0.5) row(his, x + dx, y - 3, 4, age, 0.5);
+          }
       }
     }
   ];
