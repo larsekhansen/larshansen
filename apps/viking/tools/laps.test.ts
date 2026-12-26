@@ -10,8 +10,8 @@ const src = (f: string) => readFileSync(resolve(import.meta.dir, "..", f), "utf8
 describe("the per-drawer laps (order 123)", () => {
   test("every place it patches is found once, and the laps go in: one before each drawer, the clock in `perf`, four in the kit's pass", () => {
     const main = apply(src("src/main.ts"), mainEdits(), "main.ts");
-    // Every edit but the first (the `lap` it defines) puts one in.
-    expect(main.match(/\blap\("/g)?.length).toBe(mainEdits().length - 1);
+    // Every edit but the first (the `lap` it defines) puts one in, and the skirt's two (its own, and what follows it).
+    expect(main.match(/\blap\("/g)?.length).toBe(mainEdits().length);
     expect(apply(src("src/debug.ts"), debugEdits(), "debug.ts")).toContain('" | laps "');
     expect(apply(src("../../packages/pixelkit/src/stage.ts"), kitEdits(), "stage.ts").match(/__lap\?\.\("c\./g)?.length).toBe(4);
     expect(() => apply("nothing", mainEdits(), "main.ts")).toThrow("mend tools/laps.ts");

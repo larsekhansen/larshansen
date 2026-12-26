@@ -48,10 +48,9 @@ export function mainEdits(): Edit[] {
   return [
     ["\nconst pass = (onto", `\nconst lap = (n: string) => ${LAP}?.(n);\nconst pass = (onto`],
     [".pass)(onto, draw, scene.skies", '.pass)(onto, () => (draw(), lap("compose")), scene.skies'],
-    ["      g.setTransform(1, 0, 0, 1, 0, dy);\n      draw();", '      g.setTransform(1, 0, 0, 1, 0, dy);\n      draw();\n      lap("skirt");'],
-    ["scene.def, scene.play.map);\n    },", 'scene.def, scene.play.map);\n      lap("compose");\n    },'],
+    ["(camY) => feel?.skirt(up, camY, f, scene.def, scene.play.map)", '(camY) => (lap("skirt"), feel?.skirt(up, camY, f, scene.def, scene.play.map), lap("compose"))'],
     ...DRAWERS.map(([at, name]): Edit => [at, `${/^ */.exec(at)![0]}lap("${name}");\n${at}`]),
-    ["    for (const f of [0.6, 0.8]) farPass(", '    for (const f of [0.6, 0.8]) lap("mid" + f), farPass(']
+    ["    for (const f of [0.6, 0.8]) far(", '    for (const f of [0.6, 0.8]) lap("mid" + f), far(']
   ];
 }
 

@@ -101,8 +101,8 @@ const feel = createFeel({ sfx: { voice: () => undefined } });
 
 describe("what is far away stands still while the camera does (order 138, ADR 0117)", () => {
   test("in the air: the sky, every far layer and the light on them as they are while he stands", () => {
-    g.document = { createElement: () => new Canvas(), querySelector: () => null };
     quality.rung = 4;
+    const page = { createElement: () => new Canvas(), querySelector: () => null };
     const moved: string[] = [];
     let marks = 0;
     for (const [id, def] of defs) {
@@ -113,9 +113,9 @@ describe("what is far away stands still while the camera does (order 138, ADR 01
             const f = framed(play, p, w, h);
             const own = skyOf(def, phase ?? "day");
             const sky = phase || !def.sky ? { ...own, phase: phase ?? own.phase } : skyOf(def, own.phase);
-            const page = new Map(["sky", ...FAR, 1].map((n) => [n, Object.assign(new Canvas(), { page: `${n}` })]));
-            const depth = (n: number) => page.get(n)!.getContext();
-            const stage = { g: page.get("sky")!.getContext(), depth, depths: [...FAR, 1].map((factor) => ({ factor, g: depth(factor), canvas: page.get(factor) })), pass: (onto: CanvasRenderingContext2D, draw: () => void) => (target(onto), draw()) } as unknown as Stage;
+            const on = new Map(["sky", ...FAR, 1].map((n) => [n, Object.assign(new Canvas(), { page: `${n}` })]));
+            const depth = (n: number) => on.get(n)!.getContext();
+            const stage = { g: on.get("sky")!.getContext(), depth, depths: [...FAR, 1].map((factor) => ({ factor, g: depth(factor), canvas: on.get(factor) })), pass: (onto: CanvasRenderingContext2D, draw: () => void) => (target(onto), draw()) } as unknown as Stage;
             /** All that is drawn behind the street, with him `up` over where he stands. */
             const drawn = (up: number) => {
               done = [];
@@ -131,7 +131,11 @@ describe("what is far away stands still while the camera does (order 138, ADR 01
               if (def.art.mid) far(0.2, () => def.art.mid!(v));
               if (def.art.near) far(0.4, () => def.art.near!(v));
               for (const n of [0.6, 0.8]) far(n, () => feel.midground(def, play, sky.phase, n));
+              // The light is copied from sheets, which a page makes; the rest draws what it would keep, and keeps nothing for the next test.
+              g.document = page;
               feel.fall(0, stage, def, play.map, v);
+              if (was.document === undefined) delete g.document;
+              else g.document = was.document;
               return done.filter((d) => !d.startsWith("1 "));
             };
             // The first is what is made; from the second on it is only drawn.
