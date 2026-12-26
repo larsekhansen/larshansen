@@ -802,7 +802,7 @@ https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=2176&y=220
 The same on a train roof, where there is room to run:
 https://larshansen.dev/viking/?debug&told&level=stortinget&x=2672&y=264
 All of them, one after another ("To play on"):
-https://larshansen.dev/viking/?listen
+https://larshansen.dev/viking/?debug&told&listen#kart
 1. Do you touch them of your own accord, or do you only
    ride through?
 2. Too loud, too soft, or right, beside the music?

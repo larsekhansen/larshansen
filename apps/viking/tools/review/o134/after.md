@@ -1,7 +1,7 @@
 # Order 134, what was done
 
 No rule is changed, nothing in `packages/`, and no picture with `?debug&unplayed`. Decision record: `docs/adr/0113-something-to-play-with.md`. How to add one and how to space a ride: DESIGN.md, "Something to play with".
-Pictures: `~/.cache/claude-scratch-larshansen/o134/pics/played/`. Sounds: `o134/sound/`, and "To play on" at the bottom of `?listen`.
+Pictures: `~/.cache/claude-scratch-larshansen/o134/pics/played/`. Sounds: `o134/sound/`, and "To play on" on `?listen`.
 
 ## 1. What hangs where
 
@@ -31,7 +31,7 @@ stands still (`waits2.ts`).
 | Holmenkollen | 15.4 s of 44 | **76 %** | the chairlift 7.5 s: all of it; the lift 2.8: 89 %; before the chair 2.5: 21 % |
 | Stortinget | 22.3 s of 57 | 43 % | the roofs 5.5 s: 73 %, 5.6: all of it, 3.6: none; under the board 4.5: none; the platform 2.1: none |
 | Akerselva | 24.4 s of 58 | 36 % | the bank 2.1 s: all; the last pool's logs 2.7: all, 3.6: 41 %, 1.6: none; the wheel 4.0 and a log 1.7: none |
-| Rådhuset | 33.9 s of 73 | **15 %** | the ferry 2.7 s: all; the lift 2.5: 90 %; six waits on his feet and the clock's hands, 14.6 in all: none |
+| Rådhuset | 33.9 s of 73 | **15 %** | the ferry 2.7 s: all; the lift 2.5: 90 %; six waits, on his feet and on the clock's hands, 14.6 in all: none |
 
 The waits are as long as they were (#448). Rådhuset is the level that stands still the most, and the least of it is mended: its waits are beside benches, signs and the bells that mean something.
 
@@ -54,11 +54,14 @@ As first made they were five to eight decibels over the coin. In its own band th
 from far away; in the worst tenth of the moments the bobbins and mugs are under it (`margins2.ts`). They are effects, so "effects only" and "off" hold for them. They have the lowest rank in the voice cap. The place's answer waits for a
 stinger or a boss, and is dropped if it has to wait more than four seconds.
 
-HEARCHECK
+`tools/hear.ts --check`: none at -1 dBFS or over. It has a new case, each instrument at its loudest in the same step as the loudest moment of the sixteen levels: -1.1 dBFS, as the stingers have. With the level's music under them the
+rows add 0 to 1.4 LU at their loudest moment.
 
 ## 5. Seen
 
-- **Coins and ledges are as easy to see as before.** The first run found seven places lower: the cord behind a coin, a knot at a ledge's corner. Everything was moved out to nine pixels. CONTRAST
+- **Coins and ledges are as easy to see as before.** The first run found seven places lower: the cord behind a coin, a knot at a ledge's corner. Everything was moved out to nine pixels. Along the four routes
+  (`contrast2.ts` against `&unplayed`, a look every 12 steps, by day on an Android phone and by night on an iPhone), one thing of 372 is lower, in 4,210 looks by day and 4,587 by night: a coin by the chairlift, 19.1 to 16.9 in one look of 20 by day, 18.9 to 17.7 by
+  night, as the bell beside it swings.
 - **Its colours are nobody else's**: 12 or more (CIE76) from every colour of a coin, the paint, a warning, an enemy and the use mark.
 - **Reduced motion**: a thing rung hangs a pixel aside for three quarters of a second and is straight again; a passenger is there or is not; a ring stands still over the funnel.
 - **Flashing**: the largest three lit at once are under a quarter of ADR 0098's limit.

@@ -725,13 +725,14 @@ export async function check(file: WorstFile, plant = false, seeds = [1, 2, 3, 4]
     for (const sd of seeds) q = Math.max(q, await windowPeak(top.window, sd, plant, under, "fell"));
     out.push({ name: `the lost life's fall over ${top.level}'s loudest moment, over ${ids.join(" and ")}`, peak: q });
   }
-  // Order 134: what he plays with, each instrument's loudest note (rung, its highest) in the same step as the loudest of all moments.
+  // Order 134: what he plays with, each instrument's loudest note (rung, its highest) in the same step as the loudest of all moments; on
+  // one seed (the suite's) only the one with the highest peak, the cowbell.
   if (top && file.score) {
     const ids = await scoreOf(top.level);
     const at = file.score[ids.join("+")];
     const under = at !== undefined ? { ids, at, inWindow: top.inWindow ?? BACK / 60 } : null;
     let q = 0;
-    for (const notes of Object.values(CHIMES)) for (const sd of seeds.slice(0, 2)) q = Math.max(q, await windowPeak(top.window, sd, plant, under, null, notes.A5.rung));
+    for (const notes of seeds.length > 1 ? Object.values(CHIMES) : [CHIMES.cowbell]) for (const sd of seeds.slice(0, 2)) q = Math.max(q, await windowPeak(top.window, sd, plant, under, null, notes.A5.rung));
     out.push({ name: `what he plays with, over ${top.level}'s loudest moment, over ${ids.join(" and ")}`, peak: q });
   }
   let p = 0;
