@@ -29,6 +29,11 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A count of nought may be a counter that sees nothing** (order 135): the tool that looked for white plates took clouds and snow for words in four levels. Its filter was made tighter, and then it found no words at all and reported that
+  nothing was covered, which was the answer everybody hoped for. *Print how much was seen beside how much was wrong, and let the page say where its things are (`__game.words()`).*
+- **What he needs next is more than what is near him** (order 135): words that kept off him, enemies and coins still hid the ledge he was falling towards. The rule had to know a jump's reach and a fall's. *Ask where he will be in a second,
+  not where he is.*
+- **To wait and see is not calmer** (order 135): letting the words wait half a second before moving gave fewer moves and more blinking. *Count the times a thing changes, not only the one kind of change that looks bad.*
 - **A picture in an order can break the order's own rule** (order 134): "he jumps, one rings" on a chairlift that leaves the ground at another speed than his. Four in ten of those jumps end in the gully, and the same order said it must
   never lure him into harm. Nobody saw it until 599 jumps were played. *Before drawing something he is to jump at, play the jump from there at every moment, and ask the lead the same day if the rule and the picture do not agree.*
 - **A rule in tiles can leave no room at all** (order 134): two tiles from every coin sounded modest, and there are coins all along every ride but one. *Lay a distance rule over the map before writing it into an order.*

@@ -793,6 +793,19 @@ https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=3316&y=240
 2. The jump has a knitted hat on. Is it still
    Holmenkollen to you, or a cartoon of it?
 
+## Read it while you run (135)
+
+The signs' words no longer hang where you jump. They stand
+still under the bar while you play on. Run past the first
+three signs without stopping, phone upright:
+https://larshansen.dev/viking/?debug&told&level=langkaia
+Then the same with the phone on its side, where they stand
+at the bottom between your thumbs.
+1. Do you read them while you run, and do you see which
+   sign is speaking?
+2. On its side: a good place, or do your thumbs or your
+   eyes miss them there?
+
 ## Something to play while he waits (134)
 
 Along the rides hang things that sound when he comes to

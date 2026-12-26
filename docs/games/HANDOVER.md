@@ -1978,7 +1978,7 @@ no word in the game changed. What to know:
   in `render/feel.ts`); with the gold feather the pompom alone is gold (`dressed` in `alive/him.ts`; the kit's `dressed`, which only this
   page uses, recolours by colour); two of Bjørvika's hooks turning in step ding-dong once (`clunk`, `dingDong` in feel's `step`); a jump
   pressed as the helmet comes down on arriving from the front page is kept for his first step, as at a door (`main.ts`'s `stepOnce`).
-- **Named, not mended**: a sign speaks only while he stands within 28 px of it, so at a full run its words show 35 steps with the classic
+- **Named, not mended** (then; order 135 has mended it): a sign speaks only while he stands within 28 px of it, so at a full run its words show 35 steps with the classic
   body and 28 with the snappy one (under half a second; levels do not change, for Lars); the camera's first eased frame as Holmenkollen's
   floor drops under the jump, upright, 26 CSS px with either body (for Lars); the shield on his back drawn into a wall he drops beside
   (the shield's own drawing, line 2); the scripted players' taps at a mark turn the snappy body's facing step by step (theirs, not a
@@ -1991,7 +1991,7 @@ Order 75 (`orders/75-what-the-walk-left.md`; ADR 0059 amended; DESIGN's "Faces w
 "In the hand" item 6; the signs a level in `apps/viking/tools/review/o75/signs.md`, every item done or not with its measures in
 `o75/after.md`). What order 74's walk named and could not mend within its rule, each small, for both bodies, each one line to undo. No
 number of either body, no box, no level, no rule of play and no word changed. What to know:
-- **A sign's words stay up** once it has begun to speak, though he runs on: 90 steps at least, 3.6 a character beyond 20, 240 at most
+- **A sign's words stay up** (until order 135, which gave them a place on the screen: `render/read.ts`) once it has begun to speak, though he runs on: 90 steps at least, 3.6 a character beyond 20, 240 at most
   (`STAY`, `stayOf`, `lingering` and `standsClear` in `render/say.ts`; feel's `linger`; one line in `main.ts`'s `render`, after the
   hint). They stay on the sign and go at once when their time is up; anything else that speaks takes the words at once (the next sign, a
   boss, the shield given, a talk panel, a door, a card), and they go where the bar, the pad or the screen's foot would cover them (the
@@ -3588,6 +3588,22 @@ Before: `tools/review/o134/before.md`; after, with every number: `after.md`; sco
 - **`&unplayed`** (under `?debug`) leaves it all out, drawn and heard.
 - **Not wholly met**: `after.md`, "Not met".
 - **Issues**: #470 (what is left, Rådhuset first), #472 for Lars, and #471 (a jump off a moving carrier), also his.
+
+## Order 135: read it while you run
+
+Order 135 (`orders/135-read-it-while-you-run.md`; [ADR 0114](../adr/0114-where-words-stand-while-he-plays.md); V4, I1, S5, P6).
+Before: `tools/review/o135/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: a sign's words stand still on the screen while he plays on: in the sky under the bar, on a phone on its side at the foot between the thumbs. Never over him or anything he needs, up as long as they take to read, one voice at a
+  time. No word, rule or level is changed.
+- **Where**: `render/read.ts` (where, how long, whose turn; pure), `feel.read` and `telltale` in `render/feel.ts` (asked and drawn), `tell` in `render/lettering.ts` (the plate and its tail), one line in `main.ts`. Order 75's `linger`, `lingering`
+  and `standsClear` are gone.
+- **The table of who gives way to whom**: DESIGN.md, "Who has the words". Anything new that speaks gets a row there first.
+- **If a level, a sign or a camera moves**, `render/read.test.ts` says which sign's words now lie over what, on which screen. Try the sign in `LOW` or `HIGH`; then move the sign; only then an exception, with its reason.
+- **`READ=1 bun test src/render/read.test.ts`** walks thirteen screens and both bodies and prints every sign. `PLANT=deaf` must fail.
+- **`render/read` is in feel's list in `vite.config.ts`**, or it lands in the first script.
+- **`__game.words()`** (under `?debug`) says where a sign's words are, for a tool that counts what they cover.
+- **Not wholly met**: `after.md`, "Not met".
 
 ## Known weak spots, as of order 16
 
