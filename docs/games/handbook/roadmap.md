@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 138, only when it moves (`orders/138-only-when-it-moves.md`, branch `hills-still`): on a phone held upright the hills, the sun and whole towns jump when he jumps, in eleven of sixteen levels; what is far away is to stand still, and then the whole game is looked at as it moves, for what no still picture shows (V5, P6, T1, V6). After it: order 139, Vigelandsparken and Korketrekkeren dressed.
 
 ## Next
 
