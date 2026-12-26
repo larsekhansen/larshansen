@@ -1057,7 +1057,7 @@ function reedPiece(g: Grid) {
     }
 }
 function balsaRaft(at: { x: number; y: number }, part: RaftPart = "all") {
-  prop(part === "all" ? "balsa raft" : `balsa raft's ${part}`, [BALSA, BAMBOO, REEDS, SAILCLOTH, RAFT_ROPE], "", 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, (g) => raftPiece(g, part));
+  prop("balsa raft", [BALSA, BAMBOO, REEDS, SAILCLOTH, RAFT_ROPE], part === "all" ? "" : part, 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, (g) => raftPiece(g, part));
 }
 function reedBoat(at: { x: number; y: number }) {
   prop("reed boat", [REEDS, RAFT_ROPE, SAILCLOTH], "", 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, reedPiece);

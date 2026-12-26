@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 import { TILE } from "@larshansen/pixelkit/config";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { PLAIN, flagsAt, forget, nightWorn, since, wornIn } from "../alive/dressed";
@@ -54,6 +54,9 @@ function recorder() {
   target(g as unknown as CanvasRenderingContext2D);
   return Object.assign(got, { g: g as unknown as CanvasRenderingContext2D });
 }
+// (The view as it was: who comes after in the same run measures with it.)
+const was = { ...view };
+afterAll(() => void Object.assign(view, was));
 /** The whole level in one picture; `tall`: as on an upright screen, where some of it stands otherwise. */
 const wide = (tall = false) => Object.assign(view, { w: 5000, h: tall ? 6000 : 2000, camX: 0, camY: 0, camXf: 0, camYf: 0, k: 1, dpr: 1, reduced: false });
 /** What the rects of `who` lie on that he looks for. */

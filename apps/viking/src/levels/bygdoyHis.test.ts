@@ -12,7 +12,9 @@ import type { View } from "./types";
 // Order 137: three museums, and all of them show him. What holds: the Oseberg ship is a grave, and nothing of his is on it, not while it falls either; when
 // each is over nothing of his is left in what stands there; and the raft always has one sail, his or its own.
 
-afterEach(() => (forget(), void Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, reduced: false })));
+// (The view as it was, its size too: who comes after in the same run measures with it.)
+const { w: W, h: H } = view;
+afterEach(() => (forget(), void Object.assign(view, { w: W, h: H, camX: 0, camY: 0, camXf: 0, camYf: 0, reduced: false })));
 type Rect = readonly [x: number, y: number, w: number, h: number, c: string];
 /** What a piece draws at an age, in the world. */
 function drawn(w: Worn, age: number, t = 400): Rect[] {
