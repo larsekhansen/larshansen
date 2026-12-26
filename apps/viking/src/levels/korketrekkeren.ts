@@ -11,6 +11,7 @@ import * as K from "@larshansen/pixelkit/swatches/sledge";
 import { pulseAge, pulsePhase } from "@larshansen/pixelkit/timed";
 import type { Enemy, EnemyDef } from "../game/enemies";
 import type { Play } from "../game/play";
+import { standsAt } from "../render/farpass";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
 import { clock, forced, moving, step4 } from "../alive/parts";
@@ -321,12 +322,12 @@ const DUSK_TOP = 96;
 const OPEN = [2380, 2960] as const;
 
 /**
- * The far hills: the fjord and the town far below, white hills over them, the low sun along their tops. Kept at his height. Since
+ * The far hills: the fjord and the town far below, white hills over them, the low sun along their tops. Kept at the height he stands at. Since
  * order 44 as one sees it from up here: the hills beyond the fjord low on the horizon, the fjord under them with its islands, the
  * town along its near shore in its small lights after dusk (it was a stone-grey fleck every few pixels under hills half as high again).
  */
 function farHills(v: View) {
-  const base = v.him.y + 20;
+  const base = standsAt(v) + 20;
   for (let x = 0; x < view.w; x++) {
     const wx = layerWorldX(x, 0.12);
     const h = 38 + Math.round(9 * Math.sin(wx * 0.011) + 4 * Math.sin(wx * 0.037));

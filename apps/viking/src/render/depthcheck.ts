@@ -1,10 +1,9 @@
-import { PLAYER } from "@larshansen/pixelkit/config";
 import { ctx, lights, target, view } from "@larshansen/pixelkit/paint";
 import type { LevelDef, View } from "../levels/types";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { ANY_METHOD, parseColour, skyOf } from "./fields";
 import { drawTiles, drawWater } from "./tiles";
-import { FAR_VIEW_H } from "./backdrop";
+import { farDown } from "./farpass";
 import { LANGKAIA_MID, MID, drawMidground } from "../alive/midground";
 import { STRIP, skirtSpans } from "../alive/rise";
 import "../alive/ground";
@@ -64,7 +63,7 @@ function coverage(w: number, h: number, sky: ReadonlySet<unknown> = new Set()) {
   return { ctx: base as unknown as CanvasRenderingContext2D, px };
 }
 
-/** A camera to check: where it stands, how far above where it rests for the street (`rise`), and where he is. */
+/** A camera to check: where it stands, how far above where it rests for the street (`rise`), and where he stands (his middle). */
 export interface Camera {
   x: number;
   y: number;
@@ -134,8 +133,8 @@ export function coverOf(def: LevelDef, map: TileMap, size: { w: number; h: numbe
   };
   const art = def.art;
   const mids = art.midground ?? (def.id === "langkaia" ? LANGKAIA_MID : undefined);
-  const him = cam.him.y + PLAYER.h / 2 - cam.y;
-  const dy = size.h > size.w && size.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(him - FAR_VIEW_H / 2)) : 0;
+  view.camYf = cam.y;
+  const dy = farDown(cam.him.y, def);
   const painted = new Set<unknown>(art.farSky ?? []);
   const layers: [number, (() => void) | undefined][] = [
     [0.12, art.far && (() => art.far!(v))],

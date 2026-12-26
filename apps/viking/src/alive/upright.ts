@@ -5,6 +5,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { TILE } from "@larshansen/pixelkit/config";
 import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import type { SkyLook, View } from "../levels/types";
+import { standsAt } from "../render/farpass";
 import { custom, drawProp, known, type Piece } from "./ground";
 import { hashed } from "./seeds";
 import { skyDressed } from "./falling";
@@ -143,8 +144,8 @@ export interface Weather {
    */
   horizon?: number;
   /**
-   * Order 137: the moon stands where the kit's does and is never lifted (a jump raises the far ridge over it for as long as the jump lasts, and it leapt up
-   * the sky and down again each time): a sky with a moon of its own over this one asks it.
+   * Order 137: the moon stands where the kit's does and is never lifted: a sky with a moon of its own over this one asks it (from Nordmarka's ledges the
+   * far ridge hides the kit's, and there would be two).
    */
   still?: boolean;
   /**
@@ -163,9 +164,9 @@ export const TALL96 = { on: !(typeof location !== "undefined" && ((q) => q.has("
 /** The northern lights as a level has them for itself (order 136, `alive/dressed.ts`'s `Overhead`; `render/feel.ts` gives it): true where they are drawn. */
 export const LIGHTS: { draw?: (v: View, top: number) => boolean; on?: (phase: Phase) => boolean } = {};
 
-/** Where the sky band runs: from the top of the canvas to the row of his eyes, less a margin. */
+/** Where the sky band runs: from the top of the canvas to the row of his eyes where he stands, less a margin. */
 function eyeRow(v: View) {
-  return Math.round(v.him.y - view.camYf) - 10;
+  return Math.round(standsAt(v) - view.camYf + 1e-6) - 10;
 }
 
 /** A far thing's x on the screen: `x0` in a span a little wider than the view, moving with the camera at `f` of its speed and drifting by `drift` a step. */
@@ -620,7 +621,7 @@ export const skyBand = (v: View, w: Weather, top: number) => skyDressed(() => ba
 function band(v: View, w: Weather, top: number) {
   const phase = v.sky.phase;
   const tone = toneOf(phase, w.looks?.[phase]);
-  // Order 136: under what hangs in the sky the far ridge stands lower, and does not rise with his jumps (it came up over it).
+  // Order 136: under what hangs in the sky the far ridge stands lower (it came up over it).
   const under = !!LIGHTS.on?.(phase);
   const eye = under ? Math.max(eyeRow(v), Math.round(view.h * 0.64)) : eyeRow(v);
   const span = eye - top;
@@ -785,7 +786,7 @@ function band(v: View, w: Weather, top: number) {
       const y = Math.round(top + 10 + span * (0.04 + k * 0.075) + ((s * 11) % 9));
       put(wisp(tone, s, w.glow), across(40 + k * 89 + s * 37, 0.01 + k * 0.004, t, 0.003 + k * 0.0008, 144), y, 144);
     }
-  // Order 81: the far skyline lifted into the sky, its foot behind the far view (which stands round him, `FAR_VIEW_H`).
+  // Order 81: the far skyline lifted into the sky, its foot behind the far view (which stands round where he stands, `farDown`).
   if (w.ridge !== 0) {
     const p = ridge(tone, w.air ?? tone.low, w.seed ?? 0, ridgeH, w.windows, under);
     const o = Math.floor(view.camXf * 0.06);

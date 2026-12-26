@@ -19,7 +19,7 @@ import { RUNE_CHARS } from "../game/runes";
 import { SERPENT, SERPENT_STEPS, endingAge, headBox, mouth, neckX, neckUp, ringRadius, serpentBoss, tailBox, type Serpent, type SerpentDef } from "../game/serpent";
 import { drawRune } from "../render/actors";
 import { tbaneDoor } from "../render/furniture";
-import { FAR_VIEW_H } from "../render/backdrop";
+import { farDown, standsAt } from "../render/farpass";
 import { drawLook } from "../render/looks";
 import { clock, moving, step4 } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
@@ -335,7 +335,7 @@ const dawnOf = (v: View) => {
   return a === null ? 0 : Math.min(1, a / SERPENT_STEPS.dawn);
 };
 /**
- * On an upright screen the far layer is drawn for a view of the usual height round him (`farPass`), so the dawn's sky stopped at its
+ * On an upright screen the far layer is drawn for a view of the usual height round where he stands (`farPass`), so the dawn's sky stopped at its
  * top and the night stood over it with an edge (order 46): over that, on the sky's canvas, its highest colour as the dawn lays it.
  */
 function dawnAbove(v: View) {
@@ -343,7 +343,7 @@ function dawnAbove(v: View) {
   if (dawn <= 0 || v.sky.phase === "day") return;
   const g = ctx();
   g.fillStyle = `rgba(${dawnColor(999)}, ${dawn.toFixed(3)})`;
-  g.fillRect(0, 0, view.w, Math.max(0, Math.round(v.him.y - view.camYf - FAR_VIEW_H / 2)) + 2);
+  g.fillRect(0, 0, view.w, farDown(standsAt(v), GAMLEBYEN) + 2);
 }
 /** The dawn sky's colour at a height over the horizon. */
 function dawnColor(h: number): string {

@@ -1,3 +1,4 @@
+import { EASE_MS } from "@larshansen/pixelkit/camera";
 import { TILE } from "@larshansen/pixelkit/config";
 import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import type { LevelDef } from "../levels/types";
@@ -20,6 +21,39 @@ export const REACH = 160;
 export const PART = 32;
 /** The view's rise as the layers take it: itself while small, easing toward `PART` either way. */
 export const soften = (rise: number) => PART * Math.tanh(rise / PART);
+
+// Where he stands, for all that is far away (order 138, ADR 0117: `render/farpass.ts` places the far layers by it).
+
+/** The row of the screen he stands at, as the far layers have it, and the top of the view then: the page keeps one, and so does each screen of a test. */
+export interface Stand {
+  row: number | null;
+  top: number;
+}
+/** How fast that row may move while the camera rests and he is on the ground (art pixels a sixtieth of a second): a drift, not a hop. */
+export const DRIFT = 0.4;
+
+/**
+ * The height he stands at (the world row of his middle) for all that is far away. `y`: the height the camera follows, held while he is in
+ * the air (the kit's `steady`); `rest`: the top of the view where that camera comes to rest with him standing there; `top`: where it is now.
+ *
+ * At rest it is his own height, so a still picture is as it always was. In a jump it does not change. And when he lands on something higher
+ * or lower it goes with the camera and not before it: what is kept is the *row* he stands at on the screen, the same nearly everywhere, so
+ * the camera may be on its way and the row does not change. (The height itself held, and let go as he lands, made everything far away hop
+ * once, just then.) Where the row does change (at a level's top and foot, in a boss's frame) it eases as the camera does, but no faster
+ * than the camera moves: with the camera at rest it stands in the air (`grounded`), and drifts (`DRIFT`) once he is down.
+ */
+export function stand(keep: Stand, y: number, rest: number, top: number, grounded: boolean, elapsedMs: number, snap: boolean): number {
+  if (snap || keep.row === null) {
+    Object.assign(keep, { row: y - top, top });
+    return y;
+  }
+  const left = y - rest - keep.row;
+  const most = Math.abs(top - keep.top) + (grounded ? (DRIFT * elapsedMs * 60) / 1000 : 0);
+  const step = Math.abs(left) < 0.01 ? left : left * (1 - Math.exp(-elapsedMs / EASE_MS));
+  keep.row += Math.max(-most, Math.min(most, step));
+  keep.top = top;
+  return top + keep.row;
+}
 
 const LINES = new WeakMap<TileMap, Float32Array>();
 /** The columns of each map with nothing at their foot: no top, no ramp, no ground of the level's own (a pit he falls out of). */

@@ -25,13 +25,12 @@ import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, 
 import { LANGKAIA_AIR, nearMotes, snowOff, type Air } from "../alive/air";
 import { snowfall } from "@larshansen/pixelkit/sky";
 import { view } from "@larshansen/pixelkit/paint";
-import { soften, streetAt } from "../alive/rise";
+import { soften, stand, streetAt, type Stand } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
-import { createZone, frameArena, lookUp, type Zone } from "../alive/arena";
+import { createZone, frameArena, lookUp, padSides, type Zone } from "../alive/arena";
 import { AHEAD_STEPS, arrowFor, backCut, createLead, leadOf, threats, wayOf, type Lead } from "../alive/lead";
 import { closerView, lookDown, type Less } from "../alive/closer";
 import { WINDUP, enemyBox, type Enemy } from "./enemies";
-import { padSides } from "../view";
 
 // The walk of `game/frame.test.ts` (orders 21 to 65; what it holds is said there), in a module of its own since order 65 so each level's
 // walk runs in a worker (`game/frame.worker.ts`), four side by side. On the suite's thread, after the reduced-motion test, the same walk
@@ -97,6 +96,9 @@ export interface Shot {
   cam: { x: number; y: number } | null;
   /** The height the camera holds while he is in the air (order 78, the kit's `steady`). */
   keep: { y: number | null };
+  /** Where he stands, for all that is far away (order 138, `stand` in `alive/rise.ts`): the row on the screen, and the height in the world. */
+  stood: Stand;
+  stands: number;
   /** A boss's arena framed (order 83, `alive/arena.ts`), as the page frames it. */
   zone: Zone;
   /** The camera's lead (order 84, `alive/lead.ts`), as the page has it. */
@@ -145,7 +147,7 @@ export function shotOf(w: number, h: number, dpr: number, label: string, safe: I
   const { min, less } = closerView(w, h, dpr, closer);
   const v = viewFor(w, h, dpr, min);
   const unit = v.k / dpr;
-  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe, MIRROR), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), px: null, less, lift: 0, jolt: 0, move: 0, last: null };
+  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe, MIRROR), cam: null, keep: { y: null }, stood: { row: null, top: 0 }, stands: 0, zone: createZone(), lead: createLead(), px: null, less, lift: 0, jolt: 0, move: 0, last: null };
 }
 
 function shots(closer: boolean): Shot[] {
@@ -207,6 +209,7 @@ export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift:
   const at = frame(cam, focus, bounds, v, 1000 / 60, snap, { buttons: btns, unit: s.unit, him: b, facing: b.facing, vy: b.vy });
   if (s.cam) s.move = Math.max(s.move, Math.abs(at.y - s.cam.y) * s.unit);
   s.cam = at;
+  s.stands = stand(s.stood, y, frame(cam, focus, bounds, v, 0, true, { buttons: btns, unit: s.unit, him: { x: b.x, y: y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y, at.y, b.onGround, 1000 / 60, snap);
   if (s.last) s.jolt = Math.max(s.jolt, (Math.abs(at.y - s.last.a) - Math.abs(plain.y - s.last.p)) * s.unit);
   s.last = { a: at.y, p: plain.y };
   const a = aheadOf(b, b.facing);
@@ -662,7 +665,7 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
       const r = look(s, p);
       if (!snappy && DEPTH_AT.has(s.name) && n % 2 === 0) {
         const rise = riseOf(s, p);
-        const c: Camera = { x: s.cam!.x, y: s.cam!.y, rise, him: { x: p.body.x + PLAYER.w / 2, y: p.body.y + PLAYER.h / 2 } };
+        const c: Camera = { x: s.cam!.x, y: s.cam!.y, rise, him: { x: p.body.x + PLAYER.w / 2, y: s.stands } };
         const e = extremes.get(s.name) ?? { s, high: c, low: c, most: c };
         if (c.y < e.high.y) e.high = c;
         if (c.y > e.low.y) e.low = c;

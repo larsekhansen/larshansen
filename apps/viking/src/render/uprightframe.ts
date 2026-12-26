@@ -9,7 +9,7 @@ import { SHIELD_RULES } from "../game/shield";
 import { BUILT, ORDER, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef, View } from "../levels/types";
-import { FAR_VIEW_H } from "./backdrop";
+import { farDown, farPass } from "./farpass";
 import { ANY_METHOD, skyPainter } from "./fields";
 import { airOf, backHazeOf, farAirOf, hazeOf } from "./haze";
 import { padLayout } from "./pad";
@@ -314,15 +314,14 @@ export async function scenes(): Promise<{ id: string; def: LevelDef }[]> {
 
 /**
  * A frame drawn as the page draws it upright (`render` in main.ts): the sky and what the level adds to it, the three far layers each
- * drawn as for a view `FAR_VIEW_H` high round him (`farPass`), washed by its haze and tinted after dusk, the street's backdrop with its
+ * drawn as the page does (`farPass`), washed by its haze and tinted after dusk, the street's backdrop with its
  * haze, the water, the tiles and what the level draws under them, the street tinted. What moves and he are not drawn. The passes are
  * drawn once a place (none draws differently under another sky: `render/warning.test.ts` holds it) and washed and tinted for each sky.
  */
 export function passes(def: LevelDef, play: Play, t: number, him: { x: number; y: number }, far?: Map<string, number>) {
   const v = viewOf(skyFor(new Date(2026, 5, 15, 12), "day"), t, him);
   const art = def.art;
-  const himRow = him.y - view.camYf;
-  const dy = view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(himRow - FAR_VIEW_H / 2)) : 0;
+  const down = farDown(him.y, def);
   const haze = hazeOf(def);
   const out: { px: Float32Array; al: Float32Array; haze: number; air?: string }[] = [];
   const pass = (draw: () => void, k: number, shift = 0, tally?: Map<string, number>, air?: string) => {
@@ -330,20 +329,14 @@ export function passes(def: LevelDef, play: Play, t: number, him: { x: number; y
     // The lights a pass registers are the kit's to draw after dusk; the page empties the list each pass, and so does this.
     lights.length = 0;
     target(l.ctx);
-    view.camY += shift;
-    view.camYf += shift;
-    l.ctx.setTransform(1, 0, 0, 1, 0, shift);
-    draw();
-    l.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    view.camY -= shift;
-    view.camYf -= shift;
+    farPass(shift, 0, draw, (d) => d());
     out.push({ px: l.px, al: l.al, haze: k, air });
     // Each colour of a far layer once, its pixels in this frame under the haze it is drawn with (order 65).
     if (tally && far) for (const [c, n] of tally) far.set(`${k} ${c}`, (far.get(`${k} ${c}`) ?? 0) + n);
   };
   // The far layers wash toward the level's far light where it has one (order 86, `farAirOf`), as the page's far passes do.
   const farAir = farAirOf(def, v.sky.phase);
-  [art.far, art.mid, art.near].forEach((draw, i) => draw && pass(() => draw(v), haze[i], dy, far ? new Map() : undefined, farAir));
+  [art.far, art.mid, art.near].forEach((draw, i) => draw && pass(() => draw(v), haze[i], down, far ? new Map() : undefined, farAir));
   pass(() => art.back(v), backHazeOf(def));
   pass(() => {
     drawWater(play.map, t);

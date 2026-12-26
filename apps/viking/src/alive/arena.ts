@@ -2,7 +2,6 @@ import { EASE_MS, LOOK_AHEAD, type Focus } from "@larshansen/pixelkit/camera";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { bossAwake, type Play } from "../game/play";
 import type { Arena } from "../levels/types";
-import type { PadSides } from "../view";
 import { EASY, FIGHT95, LAG } from "./lead";
 
 // A boss's arena framed (order 83, G25, ADR 0065). While he is in a boss's arena (its level's `arena`, from where he wakes it to its far
@@ -96,6 +95,26 @@ const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 
 
 /**
+ * The touch pad's columns at the view's sides, art pixels in from each edge (order 84, #265). On a phone on its side the buttons stand
+ * over the picture's bottom corners, where a boss on its floor is (the plough stood under Jump and Dash for a third of its fight): where
+ * him and the boss fit, the boss's body is kept this far in from the side it is on. Upright the pad's room is under the floor already.
+ */
+export interface PadSides {
+  left: number;
+  right: number;
+}
+/** The pad's sides from its controls' rects (CSS px of a screen `cssW` wide, `unit` CSS px an art pixel), with two pixels to spare. */
+export function padSides(rects: readonly { x: number; w: number }[], cssW: number, unit: number): PadSides {
+  let left = 0;
+  let right = 0;
+  for (const r of rects) {
+    if (r.x + r.w / 2 < cssW / 2) left = Math.max(left, (r.x + r.w) / unit);
+    else right = Math.max(right, (cssW - r.x) / unit);
+  }
+  return { left: Math.ceil(left) + 2, right: Math.ceil(right) + 2 };
+}
+
+/**
  * Where the view's middle goes (world x) to frame the arena `a` with him at `hx` and the boss's body `box` (its tells with it,
  * `readBox`), in a view `vw` wide. It would be the arena's middle where all of it fits across, else the middle of him and the boss with
  * their room. From there, in this order, each as far as it can go without undoing the one before it (order 95):
@@ -182,7 +201,7 @@ export function settleX(from: number, to: number, cam: number, held: number, rev
  * The camera's focus with the arena framed, for `camera()` in main.ts (and the frame test's walk): `focus` (his, as the page made it)
  * moved across toward `framedX` by how far the zone has eased in, his look ahead with it. `snap` (a level's start, a door, a stepped
  * picture) puts the zone where it should be at once. `reveal`: the boss's entrance is held and the boss is to be shown (`revealX`)
- * where it is not in the framed view. `pad`: the touch pad's sides on a phone on its side (`padSides`, `view.ts`). `held`: its entrance holds
+ * where it is not in the framed view. `pad`: the touch pad's sides on a phone on its side (`padSides`). `held`: its entrance holds
  * the game (order 115: its drawing kept inside the view, `drawnX`). True while the zone frames anything.
  */
 export function frameArena(z: Zone, p: Play, focus: Focus, vw: number, elapsedMs: number, snap: boolean, reveal = false, pad?: PadSides, held = reveal): boolean {

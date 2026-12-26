@@ -136,6 +136,8 @@ export interface View {
   now: Date;
   /** Where he is (his centre), for things that notice him. */
   him: { x: number; y: number };
+  /** The height he stands at (order 138, `render/farpass.ts`: not where he is in a jump): what is far away is placed and lit by it (`standsAt`), never by `him`. */
+  stands?: number;
   /** Steps since the rune was taken, while the level's flourish plays; otherwise null. */
   flourish: number | null;
   /** The way he faces, for a headlamp. */
