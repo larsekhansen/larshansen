@@ -10,6 +10,16 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 135: read it while you run
+
+Order 135 (`orders/135-read-it-while-you-run.md`; branch `calm-words`; built and reviewed on 26 December, PR #473; ADR 0114). A sign's words hung 30 pixels over the ground, and his jump is 46: from his first jump he was among them, and the
+best line in the game, that the carillon plays when he lands on its bells, lay behind him for the three jumps it is about. Now the words stand still where he does not go, under the bar upright and at the foot between the thumbs on its side,
+over nothing he needs, and as long as it takes to read them in glances. Of 232 signs passed along the proved routes, 223 are read to the end by somebody who never stops; it was 92 of 228.
+
+What was learned: keeping words off him is not enough. They must keep off where he is about to be, so the rule had to know how far he jumps and where he falls. And a tool that reported nothing covered had found no words at all.
+
+What it left: for Lars, #475; the rest, Langkaia's three signs in seven seconds first, in #474.
+
 ## Order 134: something to play while he waits
 
 Order 134 (`orders/134-something-to-play-while-he-waits.md`; branch `played`; built and reviewed on 26 December, PR #469; ADR 0113). An independent look had said that the pictures were polished while the play stood still, and

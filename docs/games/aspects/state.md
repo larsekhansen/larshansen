@@ -201,6 +201,8 @@ Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, 
 
 ## P6 Camera & framing: 3.5 of 5 (target 4, weight 3, confidence medium)
 
+**Held on 26 December 2026 (the lead, after order 135, PR #473): 3.5.** The camera is as it was.
+
 **Held on 25 December 2026 (the lead, after order 130, PR #459): 3.5.** As far ahead at a full run as before in a view a sixth narrower, and turning on plain ground is no faster. Against it: he runs 26 to 32 px from the edge behind him, and a quarter of a second after a turn he sees up to 39 px less the new way in five levels. Whether the view follows or swings is for a hand to say.
 
 **Held on 25 December 2026 (the lead, after order 128, PR #453): 3.5.** A real fault is gone (#451): on a phone the view slid into place at the start of a level whose file was still on its way, by up to 70 CSS px upright and 116 on its side. Every place's first frame is right now, held by `src/render/stands.test.ts` (`apps/viking/tools/review/o128/after.md`). What keeps it from 4 is unchanged.
@@ -336,6 +338,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
 ## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Held on 26 December 2026 (the lead, after order 135, PR #473): 3.5.** What the signs teach can now be read by somebody who does not stop: 223 of 232 to the end, 92 of 228 before. At Langkaia "Hop from raft to raft" still comes after the first hop. No newcomer has been watched.
 
 **Held on 25 December 2026 (the lead, after order 128, PR #453): 3.5.** Why he runs is seen in the first seconds, and it holds nobody up. Whether a newcomer understands it is not known: none has been watched.
 
@@ -536,6 +540,8 @@ Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to 
 
 ## V4 Readability & visual hierarchy: 3 of 5 (target 4, weight 3, confidence medium)
 
+**Held on 26 December 2026 (the lead, after order 135, PR #473): 3.** He is behind words nowhere along a proved route any more; it was 26 % of the time they were up, upright, and 17 % on its side (`apps/viking/tools/review/o135/after.md`). No enemy, ledge or near coin is behind them either, and a test holds it. The builder proposed half a step. It waits, as since order 130, for somebody to look for him at speed on a phone.
+
 **Held on 25 December 2026 (the lead, after order 130, PR #459): 3.** Since order 130 (ADR 0109) he is 28 CSS px tall on an upright iPhone and a 360-wide Android, and 32 on a Pixel (23 and 27 before), in eight of the seventeen places, and every enemy, coin and sign there is a fifth larger; the least warning is still a second (`apps/viking/tools/review/o130/after.md`). The builder proposed half a step. It waits for the half of the 3-anchor that has been missing all along: nobody has looked for him at speed on a phone. And nine places are as they were, the second level and every boss among them.
 
 **Held after order 95 (the lead, 15 December 2026): 3.** Since order 95 (ADR 0077): a fight's framing eases toward the boss (the serpent's jump eased, its swing 6.74 to 1.12); on a phone on its side the boss kept from under the thumbs (the plough clear of the pad 59 to 82 % to 77 to 88 %, the troll 93 to 99 % to 94 to 99 %), Frognerseteren's dragon heads clear of the bar on the Androids on their side; the lean toward threats counts what moves toward him, not his full run toward what he only faces (him within 16 px of the side 5.7 to 9.8 % of steps upright to 2.3 to 4.0 %), with no promise fault added; the troll's club turns to stone with it, the serpent's gold bursts at its head, its spit held where it struck. Held: upright the troll is wholly in view in 75 % of its fight and the plough in 51 %, because him and the boss fit one upright view only that often (a narrower arena, which changes the levels, is its own decision); the 3-anchor's missing half, the hero read at speed by a person, is untouched.
@@ -711,6 +717,8 @@ Decision: 1.5. RED: every step of delivery to a phone is in doubt (unlock on poi
 - **G73** (A3.5; impact 1, effort S): One switch for everything; no separate music and effect volumes.
 
 ## I1 HUD, text & legibility: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 26 December 2026 (the lead, after order 135, PR #473): 3.5.** One voice at a time, by a table, and a sign's words have one place, which upright is the same as the place's name. On its side they step aside at least once for 101 of 232 signs, and nobody has read them with a phone in the hand. The builder proposed half a step.
 
 **Held after order 102 (the lead, 16 December 2026): 3.5.** Since order 102 (ADR 0084): the site's links in the bar, the map's Feel and Walk and Jernhaugen's bar are in the game's letters, capitals 11.67 to 14 CSS px, at 8.4 to 15.8 to 1, every target 44 px or more; what stays in the system font is listed with its reason (ADR 0084 point 5, DESIGN.md). The links' 11 px, named at order 91, is gone. Held: nobody has read the letters on a phone at arm's length (they are thinner than the bold font they replace), whether health reads at a glance is unjudged, and on a 412 px phone the links' row is near full.
 

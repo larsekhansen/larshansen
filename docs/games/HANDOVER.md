@@ -3604,6 +3604,7 @@ Before: `tools/review/o135/before.md`; after, with every number: `after.md`; sco
 - **`render/read` is in feel's list in `vite.config.ts`**, or it lands in the first script.
 - **`__game.words()`** (under `?debug`) says where a sign's words are, for a tool that counts what they cover.
 - **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #474 (what is left, Langkaia's first signs first), and #475 for Lars.
 
 ## Known weak spots, as of order 16
 
