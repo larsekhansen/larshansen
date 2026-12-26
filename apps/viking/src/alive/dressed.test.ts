@@ -24,7 +24,7 @@ import { WARDROBE } from "./wardrobe";
 // dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -35,7 +35,12 @@ const CLOSER = { closer: { w: 181, h: 401, at: 16 } } as const;
  */
 const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
 /** Pieces as wide as a building: their near side is where they begin, not beside their middle. */
-const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror"]);
+const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot", "two birches hand in hand"]);
+/**
+ * Seen for less than a second before its flag, upright: the red house's window, the first thing past Kruttverket, on which there may be nothing of his
+ * (order 136). What that flag lets go of is over him in the sky all the way (`Art.overhead`); this is its echo.
+ */
+const ECHO = new Set(["nabolaget 5 the window upright"]);
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const st of BUILT) defs.set(st.id, await loadLevel(st.id));
@@ -117,7 +122,7 @@ describe("he has dressed the city up (order 129)", () => {
           // Steps since its near side came into the view, at two pixels a step: what hangs out to its left counts (the ends of a headband).
           const steps = (s.w - (x + Math.min(-16, DRAWN_WIDE.has(w.name) ? reach(w).left : 0))) / (2 * w.at);
           said.push(`${id} ${w.flag + 1} ${w.name} ${name}: at ${Math.round(x)} of ${s.w}, in view ${(steps / 60).toFixed(1)} s`);
-          if (x < 12 || x > s.w - 24 || steps < 60) bad.push(said[said.length - 1]);
+          if (x < 12 || x > s.w - 24 || steps < (ECHO.has(`${id} ${w.flag + 1} ${w.name} ${name}`) && def.art.overhead ? 20 : 60)) bad.push(said[said.length - 1]);
         }
     }
     console.log(`As he touches each flag:\n  ${said.join("\n  ")}`);
@@ -141,7 +146,7 @@ describe("he has dressed the city up (order 129)", () => {
       // What hangs two tiles and more over the street all along (on a roof, on a theatre's columns) is not on the lane: he passes under it.
       const street = (x: number) => (id === "slottet" ? streetY(x) : id === "akerselva" ? T2 * TILE : id === "stortinget" ? (x < 3648 ? 288 : 256) : -1e9);
       const high = (w: Worn) => reach(w).foot <= street(w.x) - 2 * TILE;
-      const xs = [...pieces(def).filter((w) => w.at === 1 && !high(w)).map((w) => ({ n: w.name, x: w.x })), ...PLACES[id].filter((p) => p.dressed).map((p) => ({ n: `${p.kind}, moved`, x: p.dressed!.c * TILE + TILE / 2 }))];
+      const xs = [...pieces(def).filter((w) => w.at === 1 && !w.light && !high(w)).map((w) => ({ n: w.name, x: w.x })), ...PLACES[id].filter((p) => p.dressed).map((p) => ({ n: `${p.kind}, moved`, x: p.dressed!.c * TILE + TILE / 2 }))];
       // The flag itself is no jump: what it takes off stands by it.
       for (const p of xs) for (const n of near) if (Math.abs(n - p.x) < 3 * TILE && !decked(n) && !flags.some((f) => Math.abs(f + 4 - n) <= TILE)) bad.push(`${id}: the ${p.n} at ${p.x} is ${Math.round(Math.abs(n - p.x))} px from ${Math.round(n)}`);
     }
@@ -239,7 +244,7 @@ describe("he has dressed the city up (order 129)", () => {
           flagsAt(def, seen(def, t, raised));
           const c = canvas();
           target(c.g);
-          drawWorn(def, w.at, t);
+          drawWorn(def, w.at, t, w.late);
           ringOn(c.g);
           return c.calls;
         };
@@ -297,7 +302,7 @@ describe("he has dressed the city up (order 129)", () => {
         }
     lights.length = 0;
     // His boa's lamp burns pink; the crane's cab and the ship's ports are lit whoever has them; plain, a lamp is a lamp, the lighthouse has its light, the clock its lamp.
-    expect(Object.fromEntries(by)).toEqual({ "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "his: ship": ["window"], "plain: ship": ["window"] });
+    expect(Object.fromEntries(by)).toEqual({ "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "plain: two lamps that scream": ["lamp"], "his: ship": ["window"], "plain: ship": ["window"] });
   });
 
   test("only scenery changes back: nothing that draws an enemy, a hazard or a ledge asks a flag what it has taken off", () => {

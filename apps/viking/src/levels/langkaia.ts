@@ -78,7 +78,9 @@ b.run(212, 214, 5, "_");
 
 // Marks: the start, the doors, signs, benches, flags, the rune, the bracteate, the cheese.
 b.put(1, 8, "t").put(4, 8, "h").put(5, 8, "S").put(2, 4, "o");
-b.put(21, 15, "i").put(26, 15, "q").put(35, 15, "v").put(41, 15, "i");
+// Order 136: the first sign stands where he starts, and the quay's on the first shed's roof, for those who go up for its skilling: with both on the
+// quay the raft's words, the one that helps him, waited for theirs until he had hopped.
+b.put(6, 8, "i").put(26, 15, "q").put(35, 15, "v").put(24, 13, "i");
 b.put(55, 14, "b").put(59, 15, "i").put(61, 15, "f");
 b.put(86, 15, "f").put(119, 15, "f").put(144, 15, "f").put(157, 7, "&");
 b.put(172, 15, "b").put(175, 15, "i").put(178, 15, "f");
@@ -662,7 +664,7 @@ function dressed(his: His) {
   const lift = crane(his);
   const [end, club, pier, promenade, quay] = [0, 1, 2, 3, 4];
   return [
-    { name: "boa", flag: end, at: 1, x: 63 * TILE + 5, y: WATER, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 34, age, t) },
+    { name: "boa", flag: end, at: 1, x: 63 * TILE + 5, y: WATER, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 46, age, t, 18, false, "up") },
     { name: "tower", flag: club, at: 0.4, x: 1500, dx: TOWER.dx, y: SHORE, half: 80, ends: 190, ahead: tower.ahead, draw: (x: number, y: number, age: number, t: number) => tower.draw(x, y, age, t) },
     { name: "boots", flag: pier, at: 0.4, x: 1968, dx: 0, y: SHORE, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t) },
     { name: "crane", flag: promenade, at: 0.4, x: 2380, y: SHORE, half: 60, ends: 150, ahead: lift.ahead, draw: lift.draw },

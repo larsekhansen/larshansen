@@ -425,7 +425,9 @@ function bell(i: number, v: View) {
   }
   const on = Math.abs(v.him.x - cx) < bl.w / 2 + 5 && Math.abs(v.him.y + 7 - bl.y) < 2;
   bellShape(bl.x, bl.y, bl.w, bl.note ?? 0, on || v.flourish !== null, v.t);
-  if (phase === "warn" && (view.reduced || Math.floor(v.t / 8) % 2 === 0)) {
+  // Round a bell he can be on or get to with a jump (order 136): the others that go, far over him, only tremble.
+  const his = Math.abs(v.him.x - cx) < 6 * TILE && Math.abs(v.him.y + 7 - bl.y) < 4 * TILE;
+  if (his && phase === "warn" && (view.reduced || Math.floor(v.t / 8) % 2 === 0)) {
     const x = bl.x - 2;
     const y = bl.y - 2;
     const w = bl.w + 4;
@@ -1384,7 +1386,7 @@ function dressed(his: His) {
     { name: "boots", flag: 0, at: 0.4, own: true, x: 1311, y: shore, half: 60, ends: his.BOOTS_ENDS, ahead: his.BOOT_PICTURES, draw: (x: number, y: number, age: number, t: number) => his.boots(x, y, age, t, 24, [22, 26]) },
     { name: "tights", flag: 1, at: 0.4, own: true, x: 1905, y: shore, half: 150, ends: his.TIGHTS_ENDS, ahead: his.TIGHTS_PICTURES(1), draw: (x: number, y: number, age: number, t: number) => his.flagstaff(x, y, 104, 1, age, t) },
     { name: "ship", flag: 2, at: 0.4, own: true, x: 2262, y: shore, half: 90, ends: 190, ahead: ship.ahead, draw: ship.draw },
-    { name: "boa", flag: 3, at: 0.4, own: true, x: 2873, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 130, age, t, 88) },
+    { name: "boa", flag: 3, at: 0.4, own: true, x: 2873, y: shore, half: 240, ends: his.BOA_ENDS, draw: (x: number, y: number, age: number, t: number) => his.boa(x, y, 130, age, t, 88, false, "back") },
     // A little further out, so its head looks in over the roof's edge at the flag before.
     { name: "lighthouse", flag: 4, at: 0.4, own: true, x: 2979, y: () => shore() - 12, half: 90, ends: his.DYNA_ENDS, ahead: his.DYNA_PICTURES, draw: his.lighthouse }
   ] as const;

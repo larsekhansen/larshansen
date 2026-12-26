@@ -57,6 +57,10 @@ prompt names the checkout, the branch, the order file's path, and the practical 
 twice as long, the deploy's tests timed out once). Do it only when the two orders touch
 different files, and tell the second it will be asked to rebase.
 
+**Launch the next implementer when the deploy is done**, not when the pull request is merged. The deploy runs every suite on this same Pi, and a test has
+bun's five seconds if it asks for no more. On 26 December a builder began while order 135's deploy was testing, a test that takes two seconds took more than five, and the
+deploy stopped. (The live site was not touched: it is changed only when every suite has passed.)
+
 **Adding to a running order**: `SendMessage` to the agent, first line a full sentence saying
 what it is, Lars's words quoted, "add it as section 3x and do it in this branch". Four such
 additions went into order 26. If the addition is large or touches what the next order will
@@ -131,6 +135,9 @@ git checkout main && git pull origin main && git branch -d <branch>
 gh run watch <id> --exit-status        # about four minutes; ten when the Pi is busy
 curl -s https://larshansen.dev/viking/ | grep -o 'index-[A-Za-z0-9_-]*\.js'   # must match dist
 ```
+
+A wait in the background must end with the command's own exit code: `gh run watch <id> --exit-status`, with nothing after it. With an `echo` after it, a deploy that failed is
+reported as done. A deploy that failed under load is run again with `gh run rerun <id> --failed`.
 
 PR bodies end with the Claude Code line; say what was **not** checked (a real phone, motion at
 speed, sound). If the deploy fails, read `gh run view <id> --log-failed`: so far the only

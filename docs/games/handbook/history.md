@@ -10,6 +10,16 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 136: he has dressed the northern lights
+
+Order 136 (`orders/136-he-has-dressed-the-northern-lights.md`; branch `northern`; built and reviewed on 26 December, PR #476; ADR 0115). Half of Gamle Oslo upright was an empty night sky, and it is the last level of the first line. Now the
+northern lights over it are Loki's head. Each flag lets go of one part, at the church tower the two stand face to face, and after the last flag the real lights are there, larger than the level ever had them. At Ekeberg everything on the hill screams
+as for a star, one spruce first and the whole wood last, and at the last flag he turns round and it is he who screams. Before that, four things out of the way in the first three levels: the raft's words now come before the raft.
+
+What was learned: lines of colour are not light. Drawn as strands in six tones the first sky was noodles; added up as light, and made into pixels last, the same strands were a sky.
+
+What it left: for Lars, #478; the rest, coins seen edge on first, in #477; Nordmarka and line 2 are in #457.
+
 ## Order 135: read it while you run
 
 Order 135 (`orders/135-read-it-while-you-run.md`; branch `calm-words`; built and reviewed on 26 December, PR #473; ADR 0114). A sign's words hung 30 pixels over the ground, and his jump is 46: from his first jump he was among them, and the

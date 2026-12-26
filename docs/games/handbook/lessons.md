@@ -29,6 +29,11 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **Lines of colour are not light** (order 136): the first northern lights were drawn as strands in six tones, and they were noodles. Added up as light, given a glow, and only then cut into tones, the same strands were a sky.
+  *Draw what the thing is made of, and make pixels of it last.*
+- **What hangs behind everything changes what everything is seen against** (order 136): a far ridge set lower to free his grin came to stand behind the coins over the roofs, and bushes put in to hide trunks that hung in the air were
+  as dark as the coins before them. Neither was seen in a picture; the walk along the route said it. *Measure with and without, thing by thing, and ask which crossed the line, not how the mean moved.*
+- **Ask for the hour nobody thinks of** (order 136): by day the head is not hung, and the roofs were pink from it all the same. *A light needs its lamp: ask the thing that shines, not the level.*
 - **A count of nought may be a counter that sees nothing** (order 135): the tool that looked for white plates took clouds and snow for words in four levels. Its filter was made tighter, and then it found no words at all and reported that
   nothing was covered, which was the answer everybody hoped for. *Print how much was seen beside how much was wrong, and let the page say where its things are (`__game.words()`).*
 - **What he needs next is more than what is near him** (order 135): words that kept off him, enemies and coins still hid the ledge he was falling towards. The rule had to know a jump's reach and a fall's. *Ask where he will be in a second,

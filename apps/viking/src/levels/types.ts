@@ -25,7 +25,7 @@ import type { Band } from "../alive/band";
 import type { Midground } from "../alive/midground";
 import type { Between } from "../alive/between";
 import type { Air } from "../alive/air";
-import type { Worn } from "../alive/dressed";
+import type { Overhead, Worn } from "../alive/dressed";
 import type { Wardrobe } from "../alive/wardrobe";
 
 // What a level is, as data: its map and legend, the things in it, its words, and how it is drawn.
@@ -211,6 +211,8 @@ export interface Art {
   between?: Between;
   /** What Loki has put on the place's own things, and which flag takes it off (order 129, ADR 0107, `alive/dressed.ts`), made with his wardrobe. */
   dressed?: (his: Wardrobe) => readonly Worn[];
+  /** What he has hung over the whole place, in its sky (order 136, ADR 0115), which each flag lets go a part of. */
+  overhead?: (his: Wardrobe) => Overhead;
   /** The air that moves (order 86, `alive/air.ts`): what drifts far, in the mid-ground, behind the lane and in front of it. */
   air?: Air;
 }

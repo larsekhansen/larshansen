@@ -3606,6 +3606,21 @@ Before: `tools/review/o135/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met**: `after.md`, "Not met".
 - **Issues**: #474 (what is left, Langkaia's first signs first), and #475 for Lars.
 
+## Order 136: he has dressed the northern lights
+
+Order 136 (`orders/136-he-has-dressed-the-northern-lights.md`; [ADR 0115](../adr/0115-the-sky-may-be-dressed-too.md); V1, V3, Q1, W2, S4; S5 and V4 for its first part).
+Before: `tools/review/o136/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: over Gamle Oslo the northern lights are Loki's head, and each flag lets go of a part of it, until the real ones stand there. At Ekeberg everything on the hill screams as for a star, a spruce first and the whole wood last;
+  at the last flag he himself turns round, and it is he who screams. Nordmarka is the only level of line 1 not dressed yet.
+- **Where**: `levels/nabolagetHis.ts`, `levels/ekebergHis.ts`, `show/railing.ts`; `Overhead` and `agesOver` in `alive/dressed.ts`; `LIGHTS` in `alive/upright.ts`; `heaven` in `render/feel.ts`. How it is made: DESIGN.md, "He has dressed the city up".
+- **While the plough is awake the sky stands still**, and the fifth flag's part is finished after the fight. Held by `levels/nabolagetHis.test.ts`.
+- **What holds it**: `levels/nabolagetHis.test.ts` (nothing of his left after the last flag, no invader's colour, one part at a time), `levels/ekebergHis.test.ts`, `alive/dressed.test.ts`, and `render/flash.test.ts` ("what hangs over the whole place").
+- **Its first part**: Langkaia's first sign is up on the Opera's roof and the LOKI board a little further along, so the raft's words come before the raft for somebody who runs along the quay; the scarf at Langkaia's first flag and
+  Rådhuset's no longer blow across the jump and the bells; the white frame is only round the bell he waits for.
+- **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #477 (what is left, coins seen edge on first), and #478 for Lars.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

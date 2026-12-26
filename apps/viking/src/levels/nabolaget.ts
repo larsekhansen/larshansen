@@ -29,6 +29,7 @@ import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
+import { hanging, hisNabolaget, northern } from "./nabolagetHis";
 import { EDGE, drawProp, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
@@ -1011,7 +1012,8 @@ function street(v: View, p: Plough | null) {
   plankWall(hx, TERRACE.top, 6 * TILE, RED, RED_LINE, g);
   R(hx + 20, g - 30, 14, 14, PAINT.trim);
   R(hx + 21, g - 29, 12, 12, GLASS.farWindow);
-  light(hx + 21, g - 29, 12, 12);
+  // (Order 136: with his sky over the town nobody is in there, and the sky is in the glass.)
+  if (!hanging(v.t)) light(hx + 21, g - 29, 12, 12);
   railing("bars", hx, TERRACE.right, TERRACE.top - 10, 10, 24);
   // Its upper floor, set back, and the roof.
   plankWall(hx + 8, TERRACE.top - 40, 6 * TILE - 16, RED, RED_LINE, TERRACE.top);
@@ -1491,10 +1493,11 @@ export function ploughWarns(p: Plough, t: number) {
 }
 
 /** The flourish: the Pi's light turns green (drawn by the house), the windows of the street warm up, the northern lights flare green over the yellow house. */
-function flourish(age: number) {
+function flourish(age: number, v: View) {
   if (view.reduced) return;
   const k = Math.min(1, age / 60);
-  for (let i = 0; i < 5; i++) {
+  // (Since order 136 real ones stand there by then, and need no flare.)
+  for (let i = 0; i < (hanging(v.t) ? 0 : 5); i++) {
     const y = 4 * TILE + i * 6 + Math.round(Math.sin(age * 0.05 + i) * 4);
     R(YELLOW.x - 40, y, YELLOW.w + 80, 2, `rgba(125, 255, 170, ${(0.18 * k * (1 - i / 6)).toFixed(3)})`);
   }
@@ -1930,6 +1933,9 @@ export const NABOLAGET: LevelDef = {
     ground: () => ({ top: SNOW.lying, dot: SNOW.shade, fill: GROUND.cobbleFill }),
     // On an upright screen (order 45): a winter night: stars thinning toward the horizon, the northern lights' curtains rising,
     // a cloud or two; under the street, stones and the old water main, darkening.
+    // Since order 136 they are his head, until the last flag (`nabolagetHis.ts`).
+    overhead: () => northern,
+    dressed: (his) => hisNabolaget(his, { street: S * TILE, roof: [12 * TILE, 18 * TILE, 14 * TILE, 12 * TILE], block: 8 * TILE, lantern: LANE_LAMPS[1], tower: [128 * TILE, 132 * TILE, 2 * TILE], pane: [168 * TILE + 21, S * TILE - 29] }),
     sky: (v, top) => skyBand(v, { stars: 80, curtains: ROWS * TILE - 4 * TILE - 34, streaks: 1, far: 2, haze: 80, windows: 36, glow: "#5a4868", low: 2, plane: true, near: 2, seed: 11, cirrus: 2 }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#0b0e1a", most: 0.85, deep: { "#": [STREET.ramp[0]] }, pipe: { depth: 3, tones: [mix(PALETTE.ironDark, GROUND.cobbleFill, 0.3), PALETTE.iron, PALETTE.ironDark] }, things: inTheGround({ stone: PALETTE.rock, every: 64 }) }),
     tile(t, c, r, x, y, m) {
@@ -1996,7 +2002,7 @@ export const NABOLAGET: LevelDef = {
       pi(v);
     },
     boss: (s, v) => plough(s as Plough, v),
-    flourish: (age) => flourish(age)
+    flourish
   }
 };
 const VIEW_T = { t: 0 };

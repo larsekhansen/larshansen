@@ -1,6 +1,6 @@
 import { R, ctx, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
-import { PLAIN, dresser, glow, heard, type Worn } from "./dressed";
+import { PLAIN, dresser, glow, hangs, heard, type Worn } from "./dressed";
 import { frame, stamp, type Frame } from "./frames";
 import { lamp } from "./props";
 import { fill, flipped, framed, pix, put, rows, turn, wig, type Pix } from "./wig";
@@ -212,9 +212,10 @@ function wound(u: number, tall: number, t: number): [number, number, boolean] {
 export const BOA_ENDS = 190;
 /**
  * His boa on a lamp whose foot is at (x, ground): it unwinds from its foot up, and swims off over the roofs. `high`: wound this far up the post,
- * over the heads of who walks there; `its`: the level draws the lamp itself.
+ * over the heads of who walks there; `its`: the level draws the lamp itself. `goes` (order 136): along with him, low; where he has a jump to
+ * see there, `up` over his head first; where bells hang to be read before him, `back` the way he came.
  */
-export function boa(x: number, ground: number, tall: number, age: number, t: number, high = 0, its = false) {
+export function boa(x: number, ground: number, tall: number, age: number, t: number, high = 0, its = false, goes: "along" | "up" | "back" = "along") {
   const gone = age >= BOA_ENDS;
   const foot = ground - high;
   const long = tall - high;
@@ -222,6 +223,20 @@ export function boa(x: number, ground: number, tall: number, age: number, t: num
   const at = (u: number): [number, number, boolean, number] => {
     const [wx, wy, back] = wound(u, long, t);
     if (age < 0) return [wx, wy, back, 0];
+    if (goes === "back") {
+      const q = smooth((age - 3 - (1 - u) * 16) / 14);
+      const a = Math.max(0, age - 8);
+      const fx = -a * 1.5 - (0.5 - u) * -62;
+      const fy = -long * 0.55 - a * 0.3 + Math.sin(u * 8 - age * 0.15) * 6;
+      return [wx + (fx - wx) * q, wy + (fy - wy) * q, back && q < 0.3, q];
+    }
+    if (goes === "up") {
+      const q = smooth((age - 2 - u * 10) / 14);
+      const a = Math.max(0, age - 6);
+      const fx = 10 + a * 1.1 + (0.5 - u) * 58;
+      const fy = -long * 0.62 - 66 * smooth(a / 26) - a * 0.35 - Math.max(0, a - 60) ** 2 * 0.01 + Math.sin(u * 8 + age * 0.13) * 6 - (0.5 - u) * 10;
+      return [wx + (fx - wx) * q, wy + (fy - wy) * q, back && q < 0.3, q];
+    }
     const q = smooth((age - 5 - u * 24) / 20);
     const shake = age < 8 ? Math.round(Math.sin(age * 2 + u * 20)) : 0;
     // Away along the quay with him, low over the water, and then up over the roofs.
@@ -546,13 +561,17 @@ export function under(y: number): () => void {
 /** Loki himself on the palace's balcony (order 131, ADR 0110): a file of its own, asked for as Slottet begins. */
 const upstairs = (): Promise<ReturnType<typeof import("../show/balcony").onBalcony>> => import("../show/balcony").then((m) => m.onBalcony());
 
+/** And on a roof on Ekeberg (order 136), asked for as Ekeberg begins. */
+const outside = (): Promise<ReturnType<typeof import("../show/railing").onRailing>> => import("../show/railing").then((m) => m.onRailing());
+
 // --- What a level is handed ----------------------------------------------------------------------------------------------------------------
 
 export const WARDROBE = {
   PLAIN, INK, once, smooth, clamp, under, splash, star, gull, LANDS, shades, hairOn, lips, looseWig, glow, stamp, R,
   soft, boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
   flagstaff, TIGHTS_ENDS, TIGHTS_PICTURES, lighthouse, DYNA_ENDS, DYNA_PICTURES, leopard,
-  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, heard
+  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, outside, heard
 };
 export type Wardrobe = typeof WARDROBE;
 dresser((def): readonly Worn[] => def.art.dressed?.(WARDROBE) ?? []);
+hangs((def) => def.art.overhead?.(WARDROBE) ?? null);

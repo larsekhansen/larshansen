@@ -185,8 +185,11 @@ export function signBoards(level: string): { x: number; y: number; w: number; h:
 /** The Opera's roof (Langkaia's ramp): from the stage tower at column 7, row 9, down to the quay at column 21, its water line. */
 const ROOF = { x0: 7 * TILE, y0: 9 * TILE, x1: 21 * TILE, y1: 16 * TILE };
 const roofAt = (x: number) => Math.round(ROOF.y0 + ((ROOF.y1 - ROOF.y0) * (x - ROOF.x0)) / (ROOF.x1 - ROOF.x0));
-/** The billboard: its top left in the world, standing on the roof behind his walk down it, clear of where he drops onto the roof. */
-export const BILL = { x: 12 * TILE + 8, y: 10 * TILE + 12, w: 42, h: 17 };
+/**
+ * The billboard: its top left in the world, standing on the roof behind his walk down it, clear of where he drops onto the roof. Order 136: a step
+ * further on and a tile and more higher, so he and the skilling go by under it; he stood before it, his own dark on its dark.
+ */
+export const BILL = { x: 13 * TILE, y: 9 * TILE + 8, w: 42, h: 17 };
 /** LOKI in tubes two pixels thick, each letter a few strokes (x, y, w, h from the letter's top left), 11 tall. */
 const LETTERS: [number, [number, number, number, number][]][] = [
   [7, [[0, 0, 2, 11], [0, 9, 7, 2]]],

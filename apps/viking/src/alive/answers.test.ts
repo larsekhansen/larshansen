@@ -515,7 +515,9 @@ const QUIET: Record<string, number> = {
   langkaia: 13,
   // Order 66: eiders between the battery's piers (25 before, 165 to 189); the keep's top.
   akershus: 24,
-  radhuset: 14,
+  // Order 136: 14 until the white warning was drawn round the one bell he is at alone. The first bell over the roof (column 176) is as alive as it was, but
+  // its frame reached two pixels into column 175, and that was all there was in it.
+  radhuset: 15,
   slottet: 10,
   // Its own sky snows all along.
   holmenkollen: 0,

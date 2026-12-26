@@ -806,6 +806,25 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## He has dressed the northern lights (136)
+
+Gamle Oslo, phone upright. Look up. Each flag lets go of
+a part of him; the church tower is the best one, and
+after the last the sky is the town's own again. Play it
+from the start:
+https://larshansen.dev/viking/?debug&told&level=nabolaget
+As pictures: him over the roofs, and what you get back:
+https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=440
+https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=4150
+And Ekeberg, where everybody screams for somebody. Walk
+right, past the whole wood; and then who it was for:
+https://larshansen.dev/viking/?debug&told&level=ekeberg&x=2550
+https://larshansen.dev/viking/?debug&told&level=ekeberg&x=3120
+1. Is the sky beautiful as well as silly, and is the
+   one you get back worth having fought for?
+2. At Ekeberg: do you see him turn round, or are you
+   past before it happens?
+
 ## Something to play while he waits (134)
 
 Along the rides hang things that sound when he comes to

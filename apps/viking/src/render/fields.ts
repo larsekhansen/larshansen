@@ -296,7 +296,7 @@ export function tinted(c: Rgb, phase: Phase): Rgb {
 export const mixRgb = (a: Rgb, b: Rgb, k: number): Rgb => a.map((v, i) => v + (b[i] - v) * k) as Rgb;
 
 // CIE Lab and the CIEDE2000 colour difference, for distances as the eye sees them.
-function toLab([r, g, b]: Rgb): [number, number, number] {
+export function toLab([r, g, b]: Rgb): [number, number, number] {
   const lin = (v: number) => {
     const s = v / 255;
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
