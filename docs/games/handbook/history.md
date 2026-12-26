@@ -10,6 +10,17 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 133: the mills weave for him
+
+Order 133 (`orders/133-the-mills-weave-for-him.md`; branch `woven`; built in the night to 26 December and reviewed that day, PR #467; ADR 0112). Five levels had his wig, his shades and his boa hung on them, each a joke of its
+own. These two have one idea each, and the place gave it. Along Akerselva stood Norway's first row of factories, and they made cloth: so there is a ball of yarn with a cat on it, a mill with its tongue out, a bolt over the
+flume, a dress pinned on a dummy, a chimney laced into a corset, and at the last flag a gown as large as a factory, which runs out row by row onto the cat's ball. Under Stortinget every sign says LOKI, and each flag turns one
+of them back as that kind of sign turns.
+
+What was learned: write a level's one sentence before its pictures, and if it would do for another level it is not found yet. And it is the dark line round a moving thing that flashes, more than what is inside it.
+
+What it left: for Lars, #468; nine levels, and the rest, in #457.
+
 ## Order 132: they have seen him
 
 Order 132 (`orders/132-they-have-seen-him.md`; branch `noticed`; built and reviewed on 25 December, PR #464; ADR 0111). The independent look had said that enemies never notice him. Whether they may *do*

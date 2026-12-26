@@ -3571,6 +3571,7 @@ Before: `tools/review/o133/before.md`; after, with every number: `after.md`; sco
 - **The band's small names** at Stortinget (`renamed`) are his until the flag they belong to. The boards with the trains' times are not touched (ADR 0044).
 - **The departure board hangs beside the map** at the third flag; do not move the map to the right.
 - **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #457 (what is left, and the levels not dressed yet), #468 for Lars.
 
 ## Known weak spots, as of order 16
 
