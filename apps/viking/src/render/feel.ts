@@ -55,9 +55,9 @@ import type { Progress } from "../game/progress";
 import { fillFinish, keptAs, type CardResult } from "./finish";
 export { OVER_WORDS, overSaid } from "./finish";
 import { invasion } from "../alive/invasion";
-import { DRESSED, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, lateWorn, runeUp } from "../alive/dressed";
+import { DRESSED, agesOver, ahead, drawGlitter, drawRing, drawWorn, farWorn, flagsAt, forget, heard, lateWorn, overheadOf, runeUp } from "../alive/dressed";
 import "../alive/wardrobe";
-import { TALL96, snowBehind } from "../alive/upright";
+import { LIGHTS, TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
 import { FIRST, dress, fallen, inWet, noteLamps, noteWindows, onHim, skyDressed } from "../alive/falling";
 import { heaven as heavenOf } from "../alive/heavens";
@@ -132,8 +132,21 @@ export { install as letter, lettered, boardRowsOf, cellNow } from "./lettering";
 /** A place's own sky in an hour (`alive/heavens.ts`), its clouds in the place's light, and the far layers after it (order 124). */
 export const heaven: typeof heavenOf = (def, phase, snow) => {
   const own = skyDressed(() => heavenOf(def, phase, snow), def as LevelDef, phase);
+  // On its side what he has hung in the sky (order 136) stands on the kit's own, in place of its northern lights; upright the tall sky asks for it.
+  const over = view.h <= view.w && phase === "night" ? overheadOf(def as LevelDef) : null;
+  if (over) return (sky, t, horizon, low) => (drawSky({ ...sky, aurora: false }, t, horizon, low), void overhead(def as LevelDef, 0));
   return own && ((sky, t, horizon, low) => skyDressed(() => own(sky, t, horizon, low)));
 };
+/** What he has hung over a level, as its flags stand now (order 136). */
+function overhead(def: LevelDef, top: number): boolean {
+  const p = ground.p;
+  const over = overheadOf(def);
+  if (!over || !p || p.def.id !== def.id) return false;
+  return over.draw(agesOver(def, p.raisedAt, p.t, bossAwake(p)), p.t, view.reduced || quality.rung < 3, top);
+}
+LIGHTS.on = () => !!ground.p && !!overheadOf(ground.p.def);
+LIGHTS.draw = (v, top) => v.sky.phase === "night" && !!ground.p && overhead(ground.p.def, top);
+import { drawSky } from "@larshansen/pixelkit/sky";
 import { runeFlight, shotsOf, struck } from "./dusk";
 
 // The frames (order 23): the shared enemies and the small things are drawn from them once this file is here; the

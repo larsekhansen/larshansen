@@ -29,6 +29,7 @@ import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
+import { hisNabolaget, northern } from "./nabolagetHis";
 import { EDGE, drawProp, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
@@ -1930,6 +1931,9 @@ export const NABOLAGET: LevelDef = {
     ground: () => ({ top: SNOW.lying, dot: SNOW.shade, fill: GROUND.cobbleFill }),
     // On an upright screen (order 45): a winter night: stars thinning toward the horizon, the northern lights' curtains rising,
     // a cloud or two; under the street, stones and the old water main, darkening.
+    // Since order 136 they are his head, until the last flag (`nabolagetHis.ts`).
+    overhead: () => northern,
+    dressed: (his) => hisNabolaget(his, { street: S * TILE, roof: [12 * TILE, 18 * TILE, 14 * TILE, 12 * TILE], block: 8 * TILE, lantern: LANE_LAMPS[1], tower: [128 * TILE, 132 * TILE, 2 * TILE], pane: [168 * TILE + 21, S * TILE - 29] }),
     sky: (v, top) => skyBand(v, { stars: 80, curtains: ROWS * TILE - 4 * TILE - 34, streaks: 1, far: 2, haze: 80, windows: 36, glow: "#5a4868", low: 2, plane: true, near: 2, seed: 11, cirrus: 2 }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#0b0e1a", most: 0.85, deep: { "#": [STREET.ramp[0]] }, pipe: { depth: 3, tones: [mix(PALETTE.ironDark, GROUND.cobbleFill, 0.3), PALETTE.iron, PALETTE.ironDark] }, things: inTheGround({ stone: PALETTE.rock, every: 64 }) }),
     tile(t, c, r, x, y, m) {

@@ -1,6 +1,6 @@
 import { R, ctx, view } from "@larshansen/pixelkit/paint";
 import { ENEMY } from "@larshansen/pixelkit/palette";
-import { PLAIN, dresser, glow, heard, type Worn } from "./dressed";
+import { PLAIN, dresser, glow, hangs, heard, type Worn } from "./dressed";
 import { frame, stamp, type Frame } from "./frames";
 import { lamp } from "./props";
 import { fill, flipped, framed, pix, put, rows, turn, wig, type Pix } from "./wig";
@@ -571,3 +571,4 @@ export const WARDROBE = {
 };
 export type Wardrobe = typeof WARDROBE;
 dresser((def): readonly Worn[] => def.art.dressed?.(WARDROBE) ?? []);
+hangs((def) => def.art.overhead?.(WARDROBE) ?? null);

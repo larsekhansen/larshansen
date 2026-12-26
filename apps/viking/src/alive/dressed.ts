@@ -53,6 +53,7 @@ export function forget() {
   now.rune = null;
   now.flags = [];
   now.def = null;
+  above.def = null;
   heard.x = null;
 }
 /** The rune's own ring (order 27) takes off what no flag has. */
@@ -224,9 +225,45 @@ let madeFor: LevelDef | null = null;
 export function ahead(def: LevelDef) {
   if (!DRESSED.on) return;
   if (madeFor !== def) (madeFor = def), (made = 0);
+  overheadOf(def)?.ahead();
   const all = wornIn(def).flatMap((w) => w.ahead ?? []);
   const f = all[made++]?.();
   if (f) stamp(f, view.camX - 900, view.camY);
+}
+
+// --- Over the whole place (order 136, ADR 0115) ------------------------------------------------------------------------------------------
+
+/** What he has hung over a whole level: its sky, let go a part at a flag. Behind everything, on the sky's own canvas, both ways up. */
+export interface Overhead {
+  /**
+   * `ages`: how long ago each flag let go its part, in steps (less than nought: not yet); `t` the step; `still`: nothing waves (reduced motion, the
+   * lower rungs of the quality ladder). `top`: the first row under the page's bar. False where there is nothing to draw.
+   */
+  draw(ages: readonly number[], t: number, still: boolean, top: number): boolean;
+  /** After a picture: one small part of what is wanted next is made. */
+  ahead(): void;
+}
+const overs = new Map<LevelDef, Overhead | null>();
+let hanger: ((def: LevelDef) => Overhead | null) | null = null;
+export const hangs = (f: typeof hanger) => void (hanger = f);
+export function overheadOf(def: LevelDef): Overhead | null {
+  if (!DRESSED.on || !def.art.overhead) return null;
+  let o = overs.get(def);
+  if (o === undefined) overs.set(def, (o = hanger?.(def) ?? null));
+  return o;
+}
+
+/**
+ * The sky's own clock: a flag's part has been going for as many steps as it has been drawn since, but those a boss was awake in do not count: while
+ * he fights, nothing over him changes. A flag first seen raised (a kept run come back) is as old as it is.
+ */
+const above: { def: LevelDef | null; t: number; ages: number[] } = { def: null, t: 0, ages: [] };
+export function agesOver(def: LevelDef, raised: readonly (number | null)[], t: number, awake: boolean): readonly number[] {
+  if (above.def !== def || t < above.t) (above.def = def), (above.ages = []), (above.t = t);
+  const by = awake ? 0 : t - above.t;
+  above.t = t;
+  above.ages = raised.map((at, i) => (at === null ? -1 : (above.ages[i] ?? -1) < 0 ? Math.max(0, t - at) : above.ages[i] + by));
+  return above.ages;
 }
 
 // --- The ring -----------------------------------------------------------------------------------------------------------------------------

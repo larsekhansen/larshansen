@@ -155,6 +155,9 @@ export interface Weather {
  */
 export const TALL96 = { on: !(typeof location !== "undefined" && ((q) => q.has("debug") && q.get("tall") === "0")(new URLSearchParams(location.search))) };
 
+/** The northern lights as a level has them for itself (order 136, `alive/dressed.ts`'s `Overhead`; `render/feel.ts` gives it): true where they are drawn. */
+export const LIGHTS: { draw?: (v: View, top: number) => boolean; on?: () => boolean } = {};
+
 /** Where the sky band runs: from the top of the canvas to the row of his eyes, less a margin. */
 function eyeRow(v: View) {
   return Math.round(v.him.y - view.camYf) - 10;
@@ -611,7 +614,8 @@ export const skyBand = (v: View, w: Weather, top: number) => skyDressed(() => ba
 function band(v: View, w: Weather, top: number) {
   const phase = v.sky.phase;
   const tone = toneOf(phase, w.looks?.[phase]);
-  const eye = eyeRow(v);
+  // Order 136: under what hangs in the sky the far ridge stands lower, and does not rise with his jumps (it came up over it).
+  const eye = LIGHTS.on?.() ? Math.max(eyeRow(v), Math.round(view.h * 0.64)) : eyeRow(v);
   const span = eye - top;
   if (span < 60) return;
   const t = v.t;
@@ -631,6 +635,8 @@ function band(v: View, w: Weather, top: number) {
         if (sped(f)) for (let x = -((((view.camXf * f) % 300) + 300) % 300); x < view.w; x += 300) put(starSheet(n, phase, sh, seed), x, top, 300);
   }
   const more = TALL96.on;
+  // Order 136: the northern lights as he has made them, and as they come back when he has gone: behind the moon and the clouds.
+  const hung = w.curtains !== undefined && !!LIGHTS.draw?.(v, top);
   // Order 96: the kit's moon's halo on a clear night, where the kit's moon is (`drawSky`: at 0.78 across, 96 over the horizon). Not under a
   // cover (the moon is behind it) nor where a place's own look draws its own sky.
   const horizon = w.horizon ?? w.curtains;
@@ -646,7 +652,7 @@ function band(v: View, w: Weather, top: number) {
     const lifted = w.ridge !== 0 && hidden(cx, kit, ridgeY, crestOf(w.seed ?? 0, ridgeH));
     const cy = Math.round(lifted ? Math.max(top + 30, ridgeY + ridgeH - 96) : kit);
     put(halo(phase), cx - 19, cy - 19, 39);
-    if (lifted) put(moon(), cx - MOON_R, cy - MOON_R, MOON_R * 2 + 1);
+    if (lifted || hung) put(moon(), cx - MOON_R, cy - MOON_R, MOON_R * 2 + 1);
   }
   // Order 82 (#243): after dark, the sky's glow low over the far ridge (the city's where it has one), so the ridge stands dark against
   // a lighter sky; where the northern lights are, they are its glow, and nothing is drawn over them.
@@ -658,7 +664,7 @@ function band(v: View, w: Weather, top: number) {
     g.fillStyle = grad;
     g.fillRect(0, ridgeY - 36, view.w, ridgeH + 36);
   }
-  if (w.curtains !== undefined) curtains(v, w.curtains);
+  if (w.curtains !== undefined && !hung) curtains(v, w.curtains);
   // A winter's grey cover: the upper sky drawn toward its grey, and long flat clouds under it, the nearer lower and darker.
   if (w.cover) {
     const grey = tone.cover[0];
