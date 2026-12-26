@@ -69,6 +69,8 @@ const PANES = [25, 32, 53, 68, 89, 96, 117] as const;
 /** How far up out of the sill a head comes for a note: the higher the note, the higher. */
 const RISE: Partial<Record<Note, number>> = { D5: 3, E5: 4, F5: 5, G5: 5, A5: 6 };
 const COATS = ["#3a322c", "#2f3742", "#3d3440"] as const;
+/** In shade, with the lamps of the car behind them. */
+const FACES = ["#c99f82", "#a97b5e", "#d3ac90"] as const;
 const HATS = ["#54667a", "#4d6a58", "#6a5a4c"] as const;
 
 /**
@@ -90,7 +92,7 @@ export function passengers(x: number, y: number, t: number, under: (t: number) =
     const px = x + PANES[k];
     const top = y + 18 - h;
     R(px + 1, top, 3, 1, HATS[k % 3]);
-    if (h > 1) R(px + 1, top + 1, 3, Math.min(2, h - 1), COATS[k % 3]);
+    if (h > 1) R(px + 1, top + 1, 3, Math.min(2, h - 1), FACES[k % 3]);
     if (h > 3) R(px, top + 3, 5, h - 3, COATS[k % 3]);
   });
 }

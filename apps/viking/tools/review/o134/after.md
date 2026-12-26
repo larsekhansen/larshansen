@@ -101,4 +101,6 @@ clocks ran on `9e8d76d`; between the two only the listening page, `tools/hear.ts
 - **Where the chairlift's two chairs pass each other, the kit hands him from the one to the other,** and he goes back the way he came. It is part of why the proved route waits 7.5 s there.
 - **In the classic body a tap on Rådhuset's lift falls through its floor**: it rises 2 px a step, and he is under its top before he falls.
 
+The lead's mend in review: the passengers have faces (`FACES` in `levels/stortingetChimes.ts`); as dark shapes alone they read as boxes at a phone's size.
+
 To undo it: take the import of `<level>Chimes` out of a level's file (and at Stortinget and Rådhuset the call beside the carrier); all of it, `CHIMES.on = false` in `alive/chimes.ts`.
