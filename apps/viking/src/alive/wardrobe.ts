@@ -193,7 +193,7 @@ const PUFFS = [0, 1, 2, 3].map((k) => {
 const FEATHER = [["PH.", ".PH"], ["PHh", "..."], [".HP", "HP."]].map((r, i) => frame(`a feather ${i}`, INK, [r]));
 const N = 44;
 /** Where the boa's `u` (0 its lower tail to 1 its upper) lies on a post `tall` high, its foot at (0, 0): and whether behind the post. */
-function wound(u: number, tall: number, t: number, spin = 0): [number, number, boolean] {
+function wound(u: number, tall: number, t: number): [number, number, boolean] {
   const sway = view.reduced ? 0 : Math.sin(t * 0.06 - u * 14);
   if (u < 0.16) {
     // Its lower tail, trailed over the ground.
@@ -202,7 +202,7 @@ function wound(u: number, tall: number, t: number, spin = 0): [number, number, b
   }
   if (u < 0.76) {
     const q = (u - 0.16) / 0.6;
-    const a = q * Math.PI * 2 * 1.75 - 1.3 + spin;
+    const a = q * Math.PI * 2 * 1.75 - 1.3;
     return [Math.sin(a) * 6.5 + 0.5, -6 - q * (tall - 15), Math.cos(a) < -0.1];
   }
   // Its other tail, out on the wind.
@@ -213,22 +213,23 @@ export const BOA_ENDS = 190;
 /**
  * His boa on a lamp whose foot is at (x, ground): it unwinds from its foot up, and swims off over the roofs. `high`: wound this far up the post,
  * over the heads of who walks there; `its`: the level draws the lamp itself. `goes` (order 136): along with him, low; where he has a jump to
- * see there, `up` over his head first; where bells hang to be read, `down` round the post, and behind the roof.
+ * see there, `up` over his head first; where bells hang to be read before him, `back` the way he came.
  */
-export function boa(x: number, ground: number, tall: number, age: number, t: number, high = 0, its = false, goes: "along" | "up" | "down" = "along") {
+export function boa(x: number, ground: number, tall: number, age: number, t: number, high = 0, its = false, goes: "along" | "up" | "back" = "along") {
   const gone = age >= BOA_ENDS;
   const foot = ground - high;
   const long = tall - high;
   // Alive while he has it: at the ring it starts, and every bit of down stands on end.
   const at = (u: number): [number, number, boolean, number] => {
-    if (goes === "down" && age >= 0) {
-      const k = Math.max(0, age - 8 - u * 14);
-      const fall = k * k * 0.055;
-      const [sx, sy, behind] = wound(u, long, t, fall * 0.16);
-      return [sx, sy + fall, behind, 0];
-    }
     const [wx, wy, back] = wound(u, long, t);
     if (age < 0) return [wx, wy, back, 0];
+    if (goes === "back") {
+      const q = smooth((age - 3 - (1 - u) * 16) / 14);
+      const a = Math.max(0, age - 8);
+      const fx = -a * 1.5 - (0.5 - u) * -62;
+      const fy = -long * 0.55 - a * 0.3 + Math.sin(u * 8 - age * 0.15) * 6;
+      return [wx + (fx - wx) * q, wy + (fy - wy) * q, back && q < 0.3, q];
+    }
     if (goes === "up") {
       const q = smooth((age - 2 - u * 10) / 14);
       const a = Math.max(0, age - 6);
