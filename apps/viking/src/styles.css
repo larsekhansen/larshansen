@@ -990,6 +990,14 @@ body.touch .card.loading {
   overscroll-behavior: contain;
 }
 
+/* Low, under the sky he has won (order 137, `LevelDef.skyEnd`): on an upright screen, where the picture is tall enough for both. */
+@media (orientation: portrait) {
+  #finish.low {
+    top: auto;
+    bottom: max(20px, var(--safe-bottom, env(safe-area-inset-bottom)));
+  }
+}
+
 #loading {
   top: max(40%, calc(var(--bar, 0px) + 10px));
 }

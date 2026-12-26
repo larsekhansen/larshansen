@@ -1206,7 +1206,8 @@ export function createFeel(host: Host) {
       across: his.across,
       turned: now - his.turnAt,
       stood: his.stood,
-      threat: his.threat
+      threat: his.threat,
+      gaze: !!p.def.skyEnd && p.runeAt !== null && p.t - p.runeAt >= LOOKS_UP
     });
   }
 
@@ -1916,6 +1917,8 @@ export function createFeel(host: Host) {
      * help (order 107, #379: `keptAs`), from the play feel was last given, his.
      */
     card(r: CardResult, def: LevelDef, progress: Progress, lang: "nb" | "en", touch: boolean, bracteate: boolean, toMap: string): string {
+      // Low on an upright screen where the sky over him is what he won (order 137).
+      document.getElementById("finish")?.classList.toggle("low", !!def.skyEnd);
       const p = ground.p;
       // The ski pole's line is the moment's, if it had one (order 109): the card does not say it again.
       const f = fillFinish(moments.told === "pole" ? { ...r, pole: false } : r, def, progress, lang, touch, bracteate, toMap, p ? keptAs(def.id, feelOf(p.body).name, p.help) : def.id);
@@ -2849,6 +2852,8 @@ export function bossHeard(p: Play, ev: Events, lang: "nb" | "en", sfx: Pick<Sfx,
     if (words) says(words[lang].split("\n"), /^miss|^rest/.test(ev.boss) ? BOSS_HINT_STEPS : BOSS_LINE_STEPS, ev.boss);
   }
 }
+/** Steps after the rune he looks up at the sky he won (order 137), where the level has one: the ring is gone by then. */
+const LOOKS_UP = 60;
 /** How long a boss's line, and a hint after a round with no hit, stay over it (steps). */
 const BOSS_LINE_STEPS = 180;
 const BOSS_HINT_STEPS = 300;

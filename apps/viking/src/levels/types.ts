@@ -403,6 +403,8 @@ export interface LevelDef {
   floor?(x: number): number;
   /** How far the view looks up while the flourish plays, so it shows (the palace's roof, its flag). */
   flourishLook?: number;
+  /** The level ends under a sky he has won (order 137): once he has the rune he looks up at it, and on an upright screen the card comes up low, under it. */
+  skyEnd?: boolean;
   /** Where fireworks burst when the rune is taken, if anywhere: world x and y. */
   fireworks?: [number, number][];
   /** Zones that push him while he is in them: a waterfall pushes down, a current along. */

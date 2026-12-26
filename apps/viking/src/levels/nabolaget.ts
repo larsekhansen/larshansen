@@ -1873,7 +1873,10 @@ export const NABOLAGET: LevelDef = {
   },
   dark,
   falls: FALLS,
-  flourish: 150,
+  // The last of Loki leaves the sky about two seconds after the rune (`TAKES`): then it stands whole for three seconds before the
+  // card (order 137). A press brings the card at once, as everywhere.
+  flourish: 300,
+  skyEnd: true,
   floor: (x) => {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
     return Math.min(ROWS * TILE, Math.max(surfaceRow(c) + 3, S + 2) * TILE);
