@@ -143,6 +143,11 @@ export interface Weather {
    */
   horizon?: number;
   /**
+   * Order 137: the moon stands where the kit's does and is never lifted (a jump raises the far ridge over it for as long as the jump lasts, and it leapt up
+   * the sky and down again each time): a sky with a moon of its own over this one asks it.
+   */
+  still?: boolean;
+  /**
    * Order 96: low cloud lying along the far ridge, in front of its foot, where the tall sky was a flat band of far land and air: how many.
    * By day lit on its top, at evening warm under it, after dark lit from under by the town's glow (`glow`) or touched by the moon.
    */
@@ -651,7 +656,7 @@ function band(v: View, w: Weather, top: number) {
     // band's top rows), with its halo.
     const kit = Math.max(14, horizon - view.camY - 96);
     const cx = Math.round(view.w * 0.78);
-    const lifted = w.ridge !== 0 && hidden(cx, kit, ridgeY, crestOf(w.seed ?? 0, ridgeH));
+    const lifted = w.ridge !== 0 && !w.still && hidden(cx, kit, ridgeY, crestOf(w.seed ?? 0, ridgeH));
     const cy = Math.round(lifted ? Math.max(top + 30, ridgeY + ridgeH - 96) : kit);
     put(halo(phase), cx - 19, cy - 19, 39);
     if (lifted || hung) put(moon(), cx - MOON_R, cy - MOON_R, MOON_R * 2 + 1);

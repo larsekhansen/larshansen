@@ -15,9 +15,11 @@ import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame, paint } from "../alive/frames";
 import { flame, lampFlicker } from "../alive/things";
 import { eyes, outlined, plain } from "../render/sprite";
+import { FAR_VIEW_H } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawNight } from "../render/night";
 import { mapBuilder } from "./build";
+import { hisNight, hisNordmarka, ownNight, ownSky } from "./nordmarkaHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { plankDoor as plankDoor2, tile as textured, type Grain } from "../alive/ground";
@@ -301,7 +303,7 @@ const TREES = Array.from({ length: 70 }, (_, i) => {
 }).filter((tr) => !((tr.c > 86 && tr.c < 104) || (tr.c > 118 && tr.c < 141) || (tr.c > 156 && tr.c < 164) || tr.c > 195));
 /** The trail's marks: on every third tree, and on the trunk just past the gorge, to show where the far side is. */
 const GORGE_MARK = { x: 163 * TILE + 10, y: G * TILE - 26 };
-const MARKS_ON_TRUNKS = [...TREES.filter((tr) => tr.i % 3 === 1 && tr.c > 24).map((tr) => ({ x: tr.x - 1, y: tr.foot - 26 })), GORGE_MARK];
+export const MARKS_ON_TRUNKS = [...TREES.filter((tr) => tr.i % 3 === 1 && tr.c > 24).map((tr) => ({ x: tr.x - 1, y: tr.foot - 26 })), GORGE_MARK];
 /** The bog's surface tiles, which catch the light. */
 const BOG_TOPS = Array.from({ length: COLS }, (_, c) => c).filter((c) => at(c, G) === "w");
 /** Ullevålseter's hut: its left end and the ground it stands on. */
@@ -1267,6 +1269,8 @@ function forestNight(v: View, him: { x: number; y: number }, boards: readonly { 
       if (seen(HUT.x, HUT.x + 120)) halo(g, "hut", LAMP, 0.24, 34, HUT.x + 55 - view.camX, HUT.g - 53 - view.camY);
     }
   });
+  // His night-lights, and then the dark's own (order 137, `nordmarkaHis.ts`).
+  hisNight(NORDMARKA, v, G * TILE, 1 - k, true);
   if (k < 1) nightEdges(map, 1 - k);
   overDark(v);
   // Each firefly once more in the bog's still water under it.
@@ -1324,6 +1328,10 @@ const FALLS: LevelDef["falls"] = {
       const ridge = farAt(l, 0.12, () => 150 + view.camY * 0.9 - 34);
       const k = morning(l.v as View);
       lay(g, wash("north", NORTH, 0.36, 0.6, 170, 7), 0, ridge - 158, (1 - k) * (0.65 + 0.35 * Math.min(1, nightAt(l.v.him.x) / 0.5)), false);
+      // Upright the ridge goes up with him as he jumps (`farPass`); a sky does not: it hangs as he sees it standing on the path. (The moon stands
+      // where the kit's does: `drawSky`.)
+      const jumped = l.tall && view.h > FAR_VIEW_H ? 0.9 * (l.him - (G * TILE - 7 - view.camYf)) : 0;
+      ownSky(l, G * TILE, Math.round(ridge - jumped), 1 - k, [view.w * 0.78, Math.max(14, ROWS * TILE - 4 * TILE - 34 - view.camY - 96)]);
       if (k <= 0) {
         if ((l.v as View).troll?.hits === 2) Object.values(MORNING).some((made) => soon(made()));
         return;
@@ -1492,13 +1500,14 @@ export const NORDMARKA: LevelDef = {
       blueTrunk(f, raisedAt, v.t);
       return true;
     },
+    dressed: (his) => hisNordmarka(his, { g: G * TILE, mound: [148 * TILE + 12, G * TILE - 66] }),
     lights: (v) => lights(v),
     overDark: (v) => overDark(v),
-    night: (v, him, boards, map) => (fallOf(NORDMARKA, v.sky.phase) ? forestNight(v, him, boards, map) : drawNight(NORDMARKA, v, him, boards, map)),
+    night: (v, him, boards, map) => (fallOf(NORDMARKA, v.sky.phase) ? forestNight(v, him, boards, map) : (drawNight(NORDMARKA, v, him, boards, map), hisNight(NORDMARKA, v, G * TILE, 1 - morning(v), false))),
     // On an upright screen (order 58): what a summer night's dark has over the trees, the first stars thinning toward the horizon. They
     // lie under the forest's dark as everything does (it is drawn over them), so the dark is as dark as before and the play's light
     // the headlamp's.
-    sky: (v, top) => skyBand(v, { stars: 46, cirrus: 2, near: 2, seed: 10, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
+    sky: (v, top) => skyBand(v, { stars: 46, cirrus: 2, near: 2, seed: 10, low: 2, horizon: ROWS * TILE - 4 * TILE - 34, still: ownNight() }, top),
     enemy(e, v) {
       if (!e.alive) return false;
       if (e.def.look === "bat") drawFoe(e, foeFrame(e, v.t, BAT), BAT.w, BAT.h);

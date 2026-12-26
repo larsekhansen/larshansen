@@ -1047,6 +1047,17 @@ next, made after the picture; `hour(here)`, whether it is the hour it hangs in. 
 - **That layer rises as he climbs**: whoever stands on it needs a trunk that goes on down (`trunk`), and bushes at the foot, low. High dark bushes hid the coins in front of them.
 - **He himself** is `show/railing.ts`, on a crag of his own behind the restaurant, for the deck's railing is out of the picture upright. `AT` has the steps of the show.
 
+**Nordmarka: he is afraid of the dark** (order 137, [ADR 0116](../../../docs/adr/0116-the-darks-own-light.md); `levels/nordmarkaHis.ts`). Night-lights with his hair and his shades all through the wood; at each flag they go out, it is dark for a moment, and the
+dark's own light comes up. `hisNight` draws both over the wood's dark (from `forestNight`), `ownSky` the sky behind the trees (from `FALLS`).
+
+- **`dark: true`** (`Worn`): drawn by the level once its dark lies over the street, so it glows. **It cuts nothing out of the dark**: never add a lamp of his to the level's `lights`. **`way: true`**: one of many on the way between two flags.
+- **`levels/nordmarkaHis.test.ts` is the headlamp's rule.** Every pixel, mist too, is laid against enemies and their glow, coins, ledges, edges, marks, benches, boards and the hut's window. Move something, run it, and it says what it lies on.
+- **Another lamp**: `headLamp(his, r)` is his head as a globe; `lampOf(his, kind)` a table lamp, a lava lamp, a lantern, a candle, a paper lantern, a jar or a star, all with `wig` and `glasses`. The inks are `LAMP_INK`: warm white, soft violet, pale lime.
+- **When**: `LATER` and `COMES` say when the dark's own light begins after each flag and how long it takes; `own(i, x, y)` how far it has come at a place; `CLEAR`, `OUT` and `UP` how clear the sky is, how many stars, how much of the shining clouds.
+- **The last flag is fifty steps before the troll wakes.** `hurry` makes it all come sooner for one who runs, and holds the forest's clock (`still`) while the troll is awake.
+- **Glow-worms seat themselves** (`WORMS`, `seat`) clear of the places in `KEEP_OFF`. A new coin by a tree wants a place there.
+- **The sky hangs still when he jumps.** Upright the far ridge goes up with him; what is behind it does not. The kit's moon leapt a hundred pixels with each jump: `still` in the tall sky (`alive/upright.ts`) keeps it where it is.
+
 `?debug&undressed` shows the level without any of it.
 
 ## As close as the level allows
