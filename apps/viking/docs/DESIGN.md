@@ -481,7 +481,7 @@ The key at a door is a label on a thing, not a voice: it may show while a sign's
 - **What they never lie over** (`needs`): him, enemies, a boss, what is thrown, a rune, a bracteate, the cheese, a gift, coins within six tiles, and the ledges he could land on next. If one of them comes there, the words move once to the
   other place, and after that step aside until it has been clear for 12 steps. Only the steps they are seen count. Standing still at a sign for a second he is reading: the ledges are not asked, and that sign's words come at once.
 - **How long.** Fifteen letters a second and a second to look up. When the next sign waits, seventeen a second. One sign waits at most; one that could not speak within eleven seconds is let be.
-- **How they come.** In 8 steps, up four pixels, and go in 6. Reduced motion: they are there, and gone. `?type=system` gives the kit's bubbles, a plate a line, in the same place.
+- **How they come.** Their rows are painted as he nears the sign, one a frame (`tellAhead`), so nothing is made in the frame they come up. In 8 steps, up four pixels, and they go in 6. Reduced motion: they are there, and gone. `?type=system` gives the kit's bubbles, a plate a line, in the same place.
 
 **When a level or a sign is moved**, `render/read.test.ts` walks every proved route in both bodies and both languages and says what the words lie over. `READ=1 bun test src/render/read.test.ts` does it for thirteen screens and prints every
 sign. Try the sign in `LOW` or `HIGH` first; an exception goes in the test with its reason. A boss that wakes at a sign cuts its words: put the sign so far before that they can be read.

@@ -60,7 +60,7 @@ an Android upright and a desktop); on an iPhone at most three, and behind 21 of 
 The table is in DESIGN.md. What broke the rule and is mended:
 
 - **The place's name and the first sign** were up together in fourteen of the sixteen levels, for up to 2.6 seconds. The name now has its place first and gives way after 1.25 seconds.
-- **The pad's note and the sign beside the sledge** (Korketrekkeren) said the same thing at once for six seconds. The note waits, and has its five seconds after (`k-note2.png`).
+- **The pad's note and the sign beside the sledge** (Korketrekkeren) said the same thing at once for six seconds. The note waits, and has its five seconds after (`k-note2.png`). It waits for everybody now, a boss too.
 - **A sign that was cut by a boss** was gone. It comes back once.
 
 What a boss says stays beside the boss: it tells of what comes next, and that is where he looks. It was right.
@@ -82,5 +82,24 @@ From the film, a picture a second, upright (`look/after-langkaia.png`, `after-ak
 - **The words are no longer at the sign.** The small tail is there only while the sign is.
 - Nobody has played it, and no thumb has been on the screen. Whether anybody reads while running is the one question that counts, and it is not answered.
 
+- **What a boss says cuts a sign, and now shows even while he stands at the sign.** Before, the sign's bubble hid the plough's first words at Gamle Oslo as long as he stood there.
+
 ## Measures
 
+Each once, at the end, on 7997e19, the last commit with code. (An earlier round, on 8cef968 and 38b12f0, found three tests that read the page's source and one plate that took 12.5 ms to make. Both are mended, and everything was run again.)
+
+| | |
+|---|---|
+| `bun test` | viking 1330, pixelkit 233, maze 269, landing 18: none fail |
+| `REACH=classic`, `TYPE=system` | 1330 and 1330: none fail |
+| tsc, five apps and `-p tools`; root build | clean |
+| The frame walk; mirrored | 55 pass; 33 pass, 1 fail (Korketrekkeren), as the order says of main |
+| The words' walk with the pad mirrored | 25 pass (on 38b12f0) |
+| The proof that it can fail (`PLANT=deaf`) | 16 of 25 fail (on 38b12f0) |
+| Run files, ghosts | 51 of 51 and the ghosts byte-identical |
+| Front page | 28 of 28 |
+| The 86 pictures in the list of places | 84 the same to the pixel, upright and on its side. The two others have a sign's words up: Korketrekkeren's start (they wait for the name now) and Gamle Oslo's plough (its own words show instead of the sign's) |
+| Suite time | 445 s; main 434 and 436 the same morning: 9 to 11 s more (the limit is 15) |
+| First script | 53,483 bytes gzipped; main 53,560 |
+| A frame, Android at full quality, the quickest of five, two rounds, against main | Langkaia 0.01 ms less, Rådhuset 0.12 more, Akerselva on its side 0.53 less. Main differs from itself by up to 1.6 between rounds, so this says "not dearer", no more |
+| First sights over 12 ms, Android, six levels | none by a sign's words. Five by pieces of the world this order does not touch (a mill, earth, a spruce, a stump); main has eight |
