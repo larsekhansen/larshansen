@@ -69,11 +69,28 @@ rows add 0 to 1.4 LU at their loudest moment.
 
 ## 6. Measures
 
-MEASURES
+| | |
+|---|---|
+| The run files, the maze's ghosts | 51 of 51 and the ghosts byte-identical to origin/main's |
+| The 85 places with `&unplayed` against origin/main's | the same to the pixel, upright and on the side |
+| The front page | 28 of 28 byte-identical; nothing in `apps/landing` or `packages/` is touched, its sounds among it |
+| The first script | 53,689 bytes gzipped, 53,557 on main as the same tool counts it: FIRSTSCRIPT |
+| A frame, with them and without, along each route (Android's size) | 0.04 to 0.07 ms more upright, 0.07 at Akerselva on its side (limit 0.3) |
+| First sight | none of these over 12 ms. The first run had a bell at 14.3: every piece is now made ahead, one a picture |
+| Suites | SUITES |
+| The frame walk, the mirrored walk | 55 pass; 33 pass and 1 fail (Korketrekkeren), as on main |
+| tsc in every app and `-p tools`, the root build | clean |
 
 ## 7. Not met, and not checked
 
-NOTMET
+- **Nobody has heard it.** Loudness, peaks and what stands over the music are measured. Whether a bobbin sounds like wood is for an ear.
+- **Nobody has played it with a thumb.** Two scripts have: one takes every note, one only stands. That a step or two reaches the next thing is counted, not felt.
+- **Rådhuset is hardly helped**: 15 % of its waits (section 2). Akerselva's wheel, its first logs and its last two, and Stortinget's third ride have nothing: coins, a sign and the buckets are in the way.
+- **At Stortinget the last two notes of the second ride's answer have no sign**: the train is down in its slot by then.
+- **A coin by the chairlift is a little harder to see in the one look when the bell beside it swings** (section 5).
+- **The music leans back 3 dB as a note sounds, and no more than that.** The order asked whether it should thin while he plays; it already thins when he stands still for four seconds, and a second rule on top of it was not tried.
+- **The first sights of the levels' own pieces** at Akerselva (2) and Stortinget (9) are over 12 ms in this run: the station's floors and shafts, and recoloured enemies. None is of this round; order 133 counted 1 and 4. The live build was not
+  measured beside it.
 
 ## 8. Found, and not mended
 

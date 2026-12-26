@@ -7,6 +7,7 @@ import { FIGHTS, type FightKind } from "./game/score/fights";
 import { DIP, UNDER, beatFight, given, hush, nextOf, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
 import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./game/score/stings";
 import { SOUNDS, type PlaceKind } from "./game/score/places";
+import { loadLevel } from "./levels/index";
 import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName } from "./render/feel";
 
 // The listening page (orders 79 and 80, ADR 0062): `?listen` on the viking page, for Lars to judge the score on his phone. A plain
@@ -248,7 +249,7 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
     // What he plays with (order 134): row after row, each three times over, a beat as long as a beat of the music.
     const level = item.plays;
     const due: { at: number; play: () => void }[] = [];
-    void import("./levels/index").then((m) => m.loadLevel(level)).then(() => {
+    void loadLevel(level).then(() => {
       let at = (bus.now ?? 0) + 2;
       const rows = chimesOf(level);
       for (let k = 0; k < 12; k++)
