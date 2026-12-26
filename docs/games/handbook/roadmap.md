@@ -17,7 +17,8 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 134, something to play while he waits (`orders/134-something-to-play-while-he-waits.md`, branch `played`; ADR 0113 to come): along the chairlift, the ferry, the logs and the train roofs, where he stands still for up to
+seven and a half seconds, hang things that sound when he touches them, a note of the game's own theme each. No rule changes and nothing is won. Written and begun on 26 December.
 
 ## Next
 
