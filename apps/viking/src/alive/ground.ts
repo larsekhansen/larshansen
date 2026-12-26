@@ -1128,6 +1128,8 @@ export function custom(key: string, w: number, h: number, at: (x: number, y: num
 }
 /** The piece kept by a key, once it has been asked for. */
 export const known = (key: string) => props.get(key);
+/** How many pieces there are by now: more than a frame ago, and the frame has made one (order 137). */
+export const piecesMade = () => props.size;
 /** For the tests: told of each piece asked for, and of each painter's grid the first time (`game/making.test.ts`); and all pieces forgotten. */
 export const MADE: {
   forget: () => void;

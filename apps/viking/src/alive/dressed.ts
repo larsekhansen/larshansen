@@ -6,6 +6,7 @@ import { FAR_VIEW_H } from "../render/backdrop";
 import { farAirOf, hazeOf } from "../render/haze";
 import { quality } from "../view";
 import { stamp, type Frame } from "./frames";
+import { piecesMade } from "./ground";
 import { RISE } from "./midground";
 import { ring } from "./ring";
 
@@ -231,13 +232,20 @@ const HAZED = 0.5;
 /** After a picture: the next of the level's pieces' pictures is made, and copied once where nobody sees it. */
 let made = 0;
 let madeFor: LevelDef | null = null;
+let pieces = 0;
+let waited = 0;
 export function ahead(def: LevelDef) {
   if (!DRESSED.on) return;
   if (madeFor !== def) (madeFor = def), (made = 0);
+  // A frame that has just made something of the level's own has done enough (three in a row at most: his are to be ready in time).
+  const n = piecesMade();
+  if (n !== pieces && waited < 3) return void ((pieces = n), waited++);
+  waited = 0;
   overheadOf(def)?.ahead();
   const all = wornIn(def).flatMap((w) => w.ahead ?? []);
   const f = all[made++]?.();
   if (f) stamp(f, view.camX - 900, view.camY);
+  pieces = piecesMade();
 }
 
 // --- Over the whole place (order 136, ADR 0115) ------------------------------------------------------------------------------------------
