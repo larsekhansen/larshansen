@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 136, he has dressed the northern lights (`orders/136-he-has-dressed-the-northern-lights.md`, branch `northern`): first four small things in the way in the first levels (#474), then Gamle Oslo, whose northern lights are Loki's head until the flags let them go, and Ekeberg, where everything on the hill screams as for a star (S5, V4; V1, V3, Q1, W2, S4).
 
 ## Next
 
