@@ -19,6 +19,8 @@ import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
 import { SPARROW, answers, drawAnswers, flock } from "../alive/answers";
 import type { BellLedge, LevelDef, View } from "./types";
+// What he may play with on the way (order 134): registers itself.
+import "./radhusetChimes";
 
 // Level 3, rune R: Rådhuset, the City Hall's two brick towers. Its idea is the bell on a beat, and
 // it climbs: the camera follows him up.

@@ -15,6 +15,8 @@ import { FOE_INK, SHADES, foeLooks, mark, seeing, type Looks } from "../alive/fo
 import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { mapBuilder } from "./build";
+// What he may play with on the way (order 134): registers itself.
+import "./holmenkollenChimes";
 import { hisHolmenkollen } from "./holmenkollenHis";
 import { plane } from "../alive/depth";
 import { darker, drawFar, farPiece } from "../alive/far";

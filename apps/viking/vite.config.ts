@@ -8,8 +8,8 @@ import { homeScreen } from "./src/home/plugin";
 // fetch. The last three levels' own swatches, and the bosses' rules, go with their level. The
 // scripted routes (for `?debug&auto`) and the scripted player are files of their own, fetched
 // only under `?debug&auto`; what only `?debug` needs is one more. The maze splits as it likes.
-// (`<level>His`: what Loki has hung on it, since order 131, in a file of its own beside the level's and fetched with it.)
-const LEVEL = /\/src\/levels\/(langkaia|akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)(?:His)?\.ts$/;
+// (`<level>His`: what Loki has hung on it, since order 131, in a file of its own beside the level's and fetched with it. So is `<level>Chimes`, what he may play with there (order 134).)
+const LEVEL = /\/src\/levels\/(langkaia|akershus|radhuset|slottet|holmenkollen|akerselva|nordmarka|stortinget|ekeberg|nabolaget|bygdoy|vigelandsparken|korketrekkeren|ostensjovannet|bjorvika|gamlebyen|encore)(?:His|Chimes)?\.ts$/;
 const ROUTE = /\/src\/levels\/routes\/(\w+)\.ts$/;
 // A level's own swatches and its boss come with it: they are imported by that level alone.
 // Line 2's kit pieces come with the level that uses them (the rocking deck and the oars with Bygdøy); the

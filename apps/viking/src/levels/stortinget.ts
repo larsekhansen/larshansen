@@ -19,6 +19,8 @@ import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { plain } from "../render/sprite";
 import { mapBuilder } from "./build";
+// What he may play with on the way (order 134): registers itself.
+import "./stortingetChimes";
 import { hisStortinget } from "./stortingetHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
