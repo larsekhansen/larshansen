@@ -49,13 +49,13 @@ export const STORTINGET_CHIMES: readonly Row[] = chimes("stortinget", [
       { x: 2811, y: 245, note: "A5" },
       { x: 2901, y: 245, note: "G5" },
       { x: 2937, y: 245, note: "A5" },
-      { x: 3012, y: 245, note: "F5" },
+      { x: 3015, y: 245, note: "F5" },
       { x: 3095, y: 245, note: "E5" },
       { x: 3124, y: 245, note: "D5" }
     ],
-    cord: { x0: 2736, x1: 3134, y: 241, sag: 1, ink: "#2f353d" },
+    cord: { x0: 2736, x1: 3134, y: 232, sag: 1, ink: "#2f353d" },
     // Hung from the roof on rods.
-    posts: [2736, 2869, 3052, 3134].map((x) => ({ x, y: 164, h: 78 })),
+    posts: [2736, 2869, 3052, 3134].map((x) => ({ x, y: 164, h: 69 })),
     post: STEEL,
     tune: [0, 1, 2.5, 3, 4, 5.5, 6].map((beat, i) => ({ i, beat })),
     beat: 24

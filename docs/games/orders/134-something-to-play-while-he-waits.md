@@ -56,6 +56,9 @@ One sentence a level before a drawing. Mine, to be bettered:
 
 ## The rules that cannot bend
 
+Amended 26 December 2026 by the lead: "a thing to take" below is the rune, a bracteate, a cheese, a gift or the shield; an ordinary coin on a ride may be nearer (six pixels clear, as easy to see as before, not in the same step), and
+no jump is asked for on anything that moves sideways, for it does not bring him back (ADR 0113, `apps/viking/tools/review/o134/before.md`).
+
 - **No rule changes, and no level is harder or easier.** The things read the play after each step and never write to it, as `alive/answers.ts` and `alive/notice.ts` do. The 51 run files and the maze's ghosts byte-identical.
 - **It never lures him into harm.** From where he waits or rides, a jump straight up reaches it and lands him where he stood, on a carrier too. No enemy, hazard, gust or edge is within reach of that jump at any time he can be there. A test
   proves it for every single one, in both bodies, and fails when one is moved over the water.

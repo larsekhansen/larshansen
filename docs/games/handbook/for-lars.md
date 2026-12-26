@@ -793,6 +793,22 @@ https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=3316&y=240
 2. The jump has a knitted hat on. Is it still
    Holmenkollen to you, or a cartoon of it?
 
+## Something to play while he waits (134)
+
+Along the rides hang things that sound when he comes to
+them. Sound on. First stand still on the chair, then go
+back and do it with your feet:
+https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=2176&y=220
+The same on a train roof, where there is room to run:
+https://larshansen.dev/viking/?debug&told&level=stortinget&x=2672&y=264
+All of them, one after another ("To play on"):
+https://larshansen.dev/viking/?listen
+1. Do you touch them of your own accord, or do you only
+   ride through?
+2. Too loud, too soft, or right, beside the music?
+3. Nothing is won by it. Is that right, or does it feel
+   as if something is missing?
+
 ## The mills weave for him (133)
 
 Loki has put the old mills along Akerselva back to work,

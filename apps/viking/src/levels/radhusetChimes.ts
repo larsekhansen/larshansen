@@ -14,8 +14,8 @@ const GLASS: Look = {
   lit: { g: "#b4d8d6", G: "#e2f4f2", l: "#ffffff" },
   rows: {
     D5: ["..dnnnd..", ".dGGnGgd.", "dGllnGggd", "dGlGnGggd", "nnnnnnnnn", "dGGGngggd", "dGggngggd", ".dggnggd.", "..ddddd.."],
-    G5: ["..dnd..", ".dGngd.", "dGlngGd", "nnnnnnn", "dGGnggd", ".dgngd.", "..ddd.."],
-    A5: [".dnd.", "dlnGd", "nnnnn", "dGngd", ".ddd."]
+    G5: ["..ddd..", ".dGGgd.", "dGllGgd", "dGlGGgd", "nnnnnnn", ".dGggd.", "..ddd.."],
+    A5: [".ddd.", "dllGd", "dlGgd", "nnnnn", ".ddd."]
   },
   cord: "#5f5646",
   ring: "#f4fbfa"

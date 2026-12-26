@@ -5,7 +5,7 @@ import { chimes, type Look, type Row, type Thing } from "../alive/chimes";
 //
 // The chairlift goes back and forth over ten tiles in eight seconds, slow at each end (`CHAIRS`), so the notes are nearer each other at the
 // ends and further apart in the middle: the theme's first two bars, D A G A, F E D, slowing as the chair does. A coin hangs at 2276, 2324
-// and 2372; every bell keeps six pixels clear of them. He sits... stands with his head at 220 and his feet at 234: a high bell hangs at his
+// and 2372; every bell keeps ten pixels clear of them, so they are as easy to see as before. He stands with his head at 220 and his feet at 234: a high bell hangs at his
 // brow, a deep one at his chest.
 
 const IRON: Look = {
@@ -25,12 +25,12 @@ const IRON: Look = {
 
 const LINE: readonly Thing[] = [
   { x: 2253, y: 221, note: "D5" },
-  { x: 2266, y: 217, note: "A5" },
-  { x: 2293, y: 217, note: "G5" },
-  { x: 2305, y: 217, note: "A5" },
-  { x: 2342, y: 219, note: "F5" },
-  { x: 2360, y: 220, note: "E5" },
-  { x: 2391, y: 221, note: "D5" }
+  { x: 2263, y: 217, note: "A5" },
+  { x: 2297, y: 217, note: "G5" },
+  { x: 2310, y: 217, note: "A5" },
+  { x: 2344, y: 219, note: "F5" },
+  { x: 2358, y: 220, note: "E5" },
+  { x: 2393, y: 221, note: "D5" }
 ];
 
 export const HOLMENKOLLEN_CHIMES: readonly Row[] = chimes("holmenkollen", [

@@ -67,15 +67,15 @@ const MAKES = {
 export type Instrument = keyof typeof MAKES;
 
 /**
- * Each instrument's three strengths brought to their place in the mix, dB (`o134/after.md`): rung, two decibels under the coin by the
- * loudest twentieth of a second; brushed four under that; the place's answer three under it again.
+ * Each instrument's three strengths brought to their place in the mix, dB (`o134/after.md`): rung, about as loud as a stomp and four
+ * under the coin (by the loudest twentieth of a second); brushed three under that; the place's answer two under it again.
  */
 const TRIM: Record<Instrument, Record<Strength, number>> = {
-  cowbell: { rung: -8, brushed: -8.5, far: -12 },
-  bobbin: { rung: -11, brushed: -11, far: -11 },
-  pipe: { rung: -9.5, brushed: -11, far: -12 },
-  mug: { rung: -7, brushed: -7, far: -11.5 },
-  float: { rung: -10, brushed: -12, far: -12 }
+  cowbell: { rung: -9.5, brushed: -9.5, far: -12 },
+  bobbin: { rung: -12.5, brushed: -12, far: -11 },
+  pipe: { rung: -11, brushed: -12, far: -12 },
+  mug: { rung: -8.5, brushed: -8, far: -11.5 },
+  float: { rung: -11.5, brushed: -13, far: -12 }
 };
 const trimmed = (l: readonly Voice[], db: number) =>
   l.map((v) => (v[0] === "t" ? (["t", v[1], v[2], v[3], v[4], v[5] * 10 ** (db / 20)] as const) : (["n", v[1], v[2], v[3], v[4] * 10 ** (db / 20)] as const)));
@@ -134,8 +134,6 @@ export interface Row {
   beat: number;
   /** Too few to be a phrase: the place does not answer it. */
   few?: boolean;
-  /** What the place shows as it answers, `age` steps in (at most `REPLY`), if it is more than the row swinging by itself. */
-  reply?: (age: number) => void;
 }
 
 /** What a row remembers. */
@@ -255,7 +253,7 @@ function touch(r: Row, m: Mind, i: number, t: number, his: number, dx: number, d
   m.dir[i] = Math.abs(dx) > 0.2 ? (dx > 0 ? 1 : -1) : i % 2 ? 1 : -1;
   play(SOUNDS[r.sound][thing.note][own ? "rung" : "brushed"], thing.x, db);
   // The phrase is whole when each has sounded, in any order (nobody is tested). It is him the place answers, not the ride: one of them,
-  // the last or any before it, must have been his own doing.
+  // the last or any before it, must have been his own doing. In a lift they hang to the one side and the other, so all of them are his.
   m.seen |= 1 << i;
   m.own ||= own || r.kind === "lift";
   if (m.whole === NEVER && m.own && !r.few && m.seen === (1 << r.things.length) - 1) m.whole = t;
@@ -316,7 +314,6 @@ export function drawChimes(p: Play) {
     const x1 = Math.min(c.x1, Math.ceil(view.camX + view.w) + 2);
     if (x1 <= x0) continue;
     const m = mindOf(r);
-    if (m.back !== NEVER && r.reply) r.reply(t - m.back);
     const [wood, light] = r.post ?? POST;
     for (const s of r.posts ?? []) R(s.x - 1, s.y, 2, s.h, wood), R(s.x - 1, s.y, 1, s.h, light), R(s.x - 2, s.y - 1, 4, 1, wood);
     if (r.kind !== "lift") {
@@ -328,22 +325,25 @@ export function drawChimes(p: Play) {
         if (yy !== y) R(from, y, x - from, 1, c.ink), (from = x), (y = yy);
       }
     }
-    for (let i = 0; i < r.things.length; i++) {
+    // The top one first: on one string each hangs from the one over it, wherever that has swung.
+    let over = 0;
+    for (let i = r.things.length - 1; i >= 0; i--) {
       const k = r.things[i];
       const b = boxOf(r, i);
       if (b.x + b.w + 8 < x0 || b.x - 8 > x1) continue;
       const age = t - m.at[i];
       const lean = leanAt(age, m.amp[i], m.dir[i], b.h);
-      const top = r.kind === "lift" ? k.y - 5 : cordAt(c, k.x);
-      const hang = k.y - top;
-      // Its strap, bent where it hangs aside.
-      if (hang < 2) void 0;
-      else if (Math.abs(lean) < 2) R(k.x, top + 1, 1, hang - 1, r.look.cord);
-      else {
-        const half = Math.max(1, (hang - 1) >> 1);
-        R(k.x, top + 1, 1, half, r.look.cord);
-        R(k.x + Math.sign(lean), top + 1 + half, 1, hang - 1 - half, r.look.cord);
+      const string = r.kind === "hop" && i < r.things.length - 1;
+      const top = string ? r.things[i + 1].y + r.look.rows[r.things[i + 1].note]!.length - 1 : r.kind === "lift" ? k.y - 5 : cordAt(c, k.x);
+      // Its strap, from where it hangs to the thing's own top, a pixel aside at a time.
+      const from = string ? over : 0;
+      const n = Math.abs(lean - from) + 1;
+      const hang = k.y - top - 1;
+      for (let j = 0, y = 0; j < n && hang > 0; j++) {
+        const to = Math.round(((j + 1) * hang) / n);
+        if (to > y) R(k.x + from + Math.sign(lean - from) * j, top + 1 + y, 1, to - y, r.look.cord), (y = to);
       }
+      over = lean;
       stamp(piece(r.look, k.note, lean > 1 ? 1 : lean < -1 ? -1 : 0, age >= 0 && age < LASTS.lit), b.x - 1 + lean, k.y);
       // Two dashes at its sides as it rings, going out: with the sound off this is the note.
       if (age >= 0 && age < LASTS.dashes) {

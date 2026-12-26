@@ -134,7 +134,13 @@ function wrong(id: string, r: Row): string[] {
     const b = boxOf(r, i);
     const name = `${r.name}, ${t.note} at ${t.x}`;
     for (const [n, k] of kept(p0)) if (gapOf(b, k) < 2 * TILE) out.push(`${name}: ${gapOf(b, k).toFixed(0)} px from ${n}`);
-    for (const s of p0.skilling) if (gapOf(b, s.box) < 6) out.push(`${name}: ${gapOf(b, s.box).toFixed(0)} px from a coin`);
+    // Nine pixels from a coin: nearer, the contrast measure sees it behind the coin (`o134/after.md`). A cord may go by six under one.
+    for (const s of p0.skilling) {
+      if (r.kind !== "ride" || s.box.x + s.box.w <= r.cord.x0 || s.box.x >= r.cord.x1) continue;
+      const y = cordAt(r.cord, s.box.x + 4);
+      if (y > s.box.y - 9 && y < s.box.y + s.box.h + 6) out.push(`${r.name}: its cord by the coin at ${s.box.x}`);
+    }
+    for (const s of p0.skilling) if (gapOf(b, s.box) < 9) out.push(`${name}: ${gapOf(b, s.box).toFixed(0)} px from a coin`);
     if (def.arena && b.x + b.w > def.arena.x0 && b.x < def.arena.x1) out.push(`${name}: in the arena`);
   });
   if (r.kind === "ride") {
@@ -210,6 +216,8 @@ describe("what he may play with (order 134)", () => {
     }
     expect(every().length).toBe(10);
     expect(things).toBe(43);
+    // Three of the largest lit at once are far under ADR 0098's flash limit (1,376 art px).
+    expect(3 * Math.max(...every().flatMap(([, r]) => r.things.map((_, i) => boxOf(r, i).w * boxOf(r, i).h)))).toBeLessThan(1376 / 4);
   });
 
   test("and the proof fails where it should: a thing moved over the water, out of his reach, onto a coin, to a flag", () => {

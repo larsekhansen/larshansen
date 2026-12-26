@@ -51,10 +51,10 @@ export const AKERSELVA_CHIMES: readonly Row[] = chimes("akerselva", [
     sound: "bobbin",
     look: BIRCH,
     things: [
-      { x: 3189, y: 460, note: "A5" },
-      { x: 3205, y: 458, note: "D6" },
-      { x: 3229, y: 458, note: "C6" },
-      { x: 3237, y: 458, note: "D6" }
+      { x: 3192, y: 460, note: "A5" },
+      { x: 3208, y: 458, note: "D6" },
+      { x: 3232, y: 458, note: "C6" },
+      { x: 3240, y: 458, note: "D6" }
     ],
     cord: { x0: 3105, x1: POST_AT, y: 446, sag: 4, ink: CORD },
     posts: [{ x: POST_AT, y: 444, h: 20 }],
@@ -69,9 +69,9 @@ export const AKERSELVA_CHIMES: readonly Row[] = chimes("akerselva", [
     look: BIRCH,
     things: [
       { x: 3300, y: 460, note: "A5" },
-      { x: 3321, y: 461, note: "G5" }
+      { x: 3318, y: 461, note: "G5" }
     ],
-    cord: { x0: POST_AT, x1: 3424, y: 446, y1: 451, sag: 3, ink: CORD },
+    cord: { x0: POST_AT, x1: 3424, y: 446, y1: 456, sag: 0, ink: CORD },
     tune: [0, 1].map((i) => ({ i, beat: i })),
     beat: 28,
     few: true
@@ -87,9 +87,9 @@ export const AKERSELVA_CHIMES: readonly Row[] = chimes("akerselva", [
       { x: 3511, y: 463, note: "E5" },
       { x: 3523, y: 463, note: "D5" }
     ],
-    cord: { x0: 3456, x1: 3532, y: 451, y1: 450, sag: 2, ink: CORD },
+    cord: { x0: 3456, x1: 3529, y: 456, y1: 453, sag: 2, ink: CORD },
     // An old mooring pile, out in the pool.
-    posts: [{ x: 3532, y: 449, h: 32 }],
+    posts: [{ x: 3529, y: 452, h: 29 }],
     tune: [0, 1, 2].map((i) => ({ i, beat: i })),
     beat: 28
   }

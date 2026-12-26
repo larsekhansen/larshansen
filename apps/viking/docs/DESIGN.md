@@ -1370,6 +1370,31 @@ One he has beaten turns natural in the pose it had: the last of it is often its 
 **Who has none, and why**: jumpers (all that is seen of them is a tell or a leap), what stands and burns, stone, and things without a face (scooters, carts, balloons). Those not yet drawn are in
 `tools/review/o132/after.md`. `?debug&unseen` shows the game without any of it.
 
+## Something to play with
+
+Order 134 ([ADR 0113](../../../docs/adr/0113-something-to-play-with.md)). Along the rides, where he stands still for seconds, things of the place hang so that he comes through them, and each sounds a note. The kit is
+`alive/chimes.ts`; a level's rows are in `levels/<level>Chimes.ts`, which its own file imports. `stepChimes` reads the play after each step (in `feel`'s `step`) and writes nothing of it. `?debug&unplayed` leaves it all out.
+
+**What a row is.** A `ride` (hung at his chest along the way of a carrier), a `lift` (to the one side and the other of a shaft) or a `hop` (one over the other where the ground stands still). It has an instrument, a look, the things
+with a note each, a cord, and the phrase the place plays back.
+
+**How to add one.**
+
+1. **One sentence first** (ADR 0112): what does this place have hanging about that would ring? Then look at what a sound already means there. At Rådhuset a bell is a ledge that moves.
+2. **Find the room.** The test says what is in the way (`kept`, `haunts`): two tiles from what he uses, reads or makes a detour for, nine pixels from a coin, no enemy where he stands. What is left between the coins is often
+   less than you think: at Akerselva three logs of seven had room.
+3. **Space it on paper.** A beat of the score is 36 steps. Pixels a step times 36 is a beat along the way: 16 on a log, 65 on a train, 72 on the ferry. The theme's notes are on beats 0, 1, 2.5, 3, 4, 5.5 and 6. On a slow ride take fewer
+   notes, not closer ones: two things nearer than his own width (10 px) ring as one. Where the carrier eases, let the tune slow with it.
+4. **His feet need room too.** On a ride a step or two should reach the next and the last. If they are all behind him after a second he has nothing to do but listen.
+5. **Never a hop on what moves sideways.** A jump leaves the ground at no speed, and the ride goes on without him. Hang nothing just over his head there either.
+6. **Draw it by its outline**, 3 to 9 px wide and larger the deeper its note. Grey iron, birch, glass, enamel: not gold, not the paint's yellow, not a warning's red. A dark thing on a dark hill is not seen: the glass floats were drawn
+   twice.
+7. **The cord is a thing too.** It goes nine pixels over a coin or six under it, and it is not tied to a ledge's top corner: tie it eight pixels down, or the ledge is harder to see.
+8. **Give it three strengths**: rung by his feet (with a click, a knock), brushed as he is carried by (softer, less on top), far away (the tone alone). Then put them in their place with `TRIM`, by `shortLoudness`, not by ear alone.
+
+**What the test holds** (`alive/chimes.test.ts`): all of the above for every thing, in both bodies, on every carrier that goes there, standing in front, in the middle and at the back; and that the proof fails when one is moved over the
+water, out of reach, on to a coin or to a flag.
+
 ## In the hand
 
 Order 21 (ADR 0043). On a touch screen (`(pointer: coarse)`; `?debug&touch` to look at one without it) the phone's
