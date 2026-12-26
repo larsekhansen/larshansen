@@ -83,7 +83,7 @@ export const barOf = (w: number, h: number, safe: Insets) => Math.max(...LEVEL_B
 /** The bar's height as the browser measured it (order 61, `tools/words.ts --what=bars`): upright 85 with ten slots and 79 with sixteen, on its side 39; under the notch. */
 export const HELD_BAR = (w: number, h: number, safe: Insets, st: BarState) => safe.top + (h > w ? (st.sixteen ? 79 : 85) : 39);
 
-interface Shot {
+export interface Shot {
   name: string;
   /** The screen, CSS pixels, and its safe areas. */
   css: { w: number; h: number };
@@ -92,6 +92,8 @@ interface Shot {
   unit: number;
   bar: number;
   slots: ReturnType<typeof padLayout>;
+  /** Played with keys: no pad over the picture (order 135). */
+  keys?: boolean;
   cam: { x: number; y: number } | null;
   /** The height the camera holds while he is in the air (order 78, the kit's `steady`). */
   keep: { y: number | null };
@@ -139,7 +141,7 @@ function bankFaults(s: Shot, was: Map<number, BankTree & { drawn: boolean }> | u
 const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** A screen `w` x `h` CSS px at `dpr` with its safe areas, its camera not yet placed; `closer`: the level is drawn closer upright (order 130). */
-function shotOf(w: number, h: number, dpr: number, label: string, safe: Insets, closer: boolean): Shot {
+export function shotOf(w: number, h: number, dpr: number, label: string, safe: Insets, closer: boolean): Shot {
   const { min, less } = closerView(w, h, dpr, closer);
   const v = viewFor(w, h, dpr, min);
   const unit = v.k / dpr;
@@ -158,7 +160,8 @@ function shots(closer: boolean): Shot[] {
 }
 
 /** The buttons shown in this level now, as the page shows them. */
-function buttons(s: Shot, p: Play): Rect[] {
+export function buttons(s: Shot, p: Play): Rect[] {
+  if (s.keys) return [];
   // The slot above the jump is always taken, by the way in or the shield.
   const r: Rect[] = [s.slots.move, s.slots.enter, s.slots.jump];
   if (p.pole) r.push(s.slots.dash);
@@ -173,7 +176,7 @@ export interface How {
 const PAGE: How = { lead: true, threats: PLANT !== "blind" };
 
 /** One step of the camera at this size, as `camera()` in main.ts does it: true if he and the ground ahead are clear. */
-function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number } {
+export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number } {
   const b = p.body;
   const v = s.view;
   const cam = s.cam ?? { x: 0, y: 0 };
@@ -223,9 +226,9 @@ interface Said {
 }
 
 /** The kit's sizes at this screen: its words' font (`fontPx`), a bubble's font and a plate's height. */
-const fontOf = (s: Shot) => Math.max(11, Math.round(4.3 * s.unit));
-const screenX = (s: Shot, cam: { x: number }, wx: number) => (wx - cam.x) * s.unit;
-const screenY = (s: Shot, cam: { y: number }, wy: number) => (wy - cam.y) * s.unit;
+export const fontOf = (s: Shot) => Math.max(11, Math.round(4.3 * s.unit));
+export const screenX = (s: Shot, cam: { x: number }, wx: number) => (wx - cam.x) * s.unit;
+export const screenY = (s: Shot, cam: { y: number }, wy: number) => (wy - cam.y) * s.unit;
 
 /** `widest`, each line's width kept: the walk measures the same lines many times. */
 const wideMemo = new Map<string, number>();
@@ -237,13 +240,13 @@ const widestOf = (t: string, px: number) => {
 };
 
 /** A line's width as the page measures a bubble's on this screen (CSS pixels, its plate's padding not counted): in the letters, or the widest font. */
-const wordW = (s: Shot, t: string, px: number) => (LETTERS ? plateWOf(t, cellOf(px, s.view.dpr), s.view.dpr) - PLATE_PAD : widestOf(t, px));
+export const wordW = (s: Shot, t: string, px: number) => (LETTERS ? plateWOf(t, cellOf(px, s.view.dpr), s.view.dpr) - PLATE_PAD : widestOf(t, px));
 /** A bubble's plate's height on this screen. */
-const plateHAt = (s: Shot) => (LETTERS ? plateHOf(cellOf(fontOf(s), s.view.dpr), s.view.dpr) : Math.max(24, fontOf(s) + 12));
+export const plateHAt = (s: Shot) => (LETTERS ? plateHOf(cellOf(fontOf(s), s.view.dpr), s.view.dpr) : Math.max(24, fontOf(s) + 12));
 
 /** A bubble's lines fitted across this screen (`fitLines`), each line's fitting kept: the walk asks for the same line many times. */
 const fitMemo = new Map<string, string[]>();
-function fitted(s: Shot, lines: readonly string[]): string[] {
+export function fitted(s: Shot, lines: readonly string[]): string[] {
   const px = Math.max(12, fontOf(s));
   const room = roomAcross(s.css.w, s.safe);
   return lines.flatMap((l) => {
@@ -305,7 +308,7 @@ function topOf(p: Play): { x: number; y: number; w: number } | null {
 }
 
 /** Where a boss's words stand on this screen (`besideBoss` in `render/feel.ts`), as the anchor the kit takes, and its lines. */
-function bossSaid(s: Shot, cam: { x: number; y: number }, p: Play, lines: string[]): Said | null {
+export function bossSaid(s: Shot, cam: { x: number; y: number }, p: Play, lines: string[]): Said | null {
   const top = topOf(p);
   if (!top) return null;
   const px = Math.max(12, fontOf(s));
@@ -316,16 +319,14 @@ function bossSaid(s: Shot, cam: { x: number; y: number }, p: Play, lines: string
 }
 
 /** A level's signs as the page finds them (`openScene`): its foot's middle and its words. */
-function signsOf(p: Play) {
+export function signsOf(p: Play) {
   return leftToRight(p.map.find(MARKS.sign)).map((t, i) => ({ ...footOf(t), i }));
 }
-/** He stands where a sign speaks (`render` in `main.ts`). */
-const atSign = (b: { x: number; y: number }, sg: { x: number; bottom: number }) => Math.abs(b.x + PLAYER.w / 2 - sg.x) < 28 && Math.abs(b.y + PLAYER.h - sg.bottom) < 8;
 /** A sign's lines in each language, on a touch screen and with keys (where they differ). */
-const signLines = (def: LevelDef, i: number) => LANGS.flatMap((l) => [def.signs[i]?.touch?.[l], def.signs[i]?.lines[l]].filter((x): x is string[] => !!x));
+export const signLines = (def: LevelDef, i: number) => LANGS.flatMap((l) => [def.signs[i]?.touch?.[l], def.signs[i]?.lines[l]].filter((x): x is string[] => !!x));
 
 /** What a boss says at this step's events, as `react` in `main.ts` picks it, in each language. */
-function bossLine(p: Play, ev: Events): { key: string; lines: string[][] } | null {
+export function bossLine(p: Play, ev: Events): { key: string; lines: string[][] } | null {
   const key = ev.troll ? (ev.troll === "hit" ? `hit${Math.min(3, p.troll?.hits ?? 1)}` : ev.troll === "rest" ? "miss" : ev.troll) : ev.boss;
   const w = key ? p.def.bossWords?.[key] : undefined;
   return key && w ? { key, lines: LANGS.map((l) => w[l].split("\n")) } : null;
@@ -369,7 +370,7 @@ function panelFaults(s: Shot, cam: { x: number; y: number }, p: Play, lines: str
 }
 
 /** The camera on him at once (a stepped page's, `still`), with room for the buttons: for him put where a sign speaks. */
-function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }): { x: number; y: number } {
+export function snapped(s: Shot, p: Play, b: { x: number; y: number; facing: number }): { x: number; y: number } {
   const v = s.view;
   const focus = { x: b.x + PLAYER.w / 2, y: b.y + PLAYER.h / 2, facing: b.facing };
   if (s.less.h) focus.y += lookDown(p.def.closer, focus.x, focus.y + PLAYER.h / 2, s.less.short);
@@ -623,16 +624,6 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
     const f = wordFaults(s, plates, buttons(s, p), himBox(s, cam, him));
     if (f.length && words.size < 8) words.add(`${s.name}, ${what}: "${b.lines[0]}" ${f[0]}${process.env.DBG ? ` ${JSON.stringify({ plates: plates.map((q) => [q.x0, q.y0, q.x1, q.y1].map(Math.round)), him: Object.values(himBox(s, cam, him)).map(Math.round) })}` : ""}`);
   };
-  const signs = snappy ? [] : signsOf(p);
-  // Each sign with him at either end of where it speaks, facing it, and under it facing either way, the camera on him.
-  for (const sg of signs)
-    for (const [dx, facing] of [[-27, 1], [0, 1], [0, -1], [27, -1]]) {
-      const b = { x: sg.x + dx - PLAYER.w / 2, y: sg.bottom - PLAYER.h, facing };
-      for (const s of wordy) {
-        const cam = snapped(s, p, b);
-        for (const lines of signLines(def, sg.i)) check(s, `sign ${sg.i}, ${dx} from it`, cam, { x: sg.x, y: sg.bottom - 30, lines }, b);
-      }
-    }
   let line: { key: string; lines: string[][]; until: number } | null = null;
   let gift = -Infinity;
   let every = false;
@@ -708,17 +699,15 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
         if (talk.length < 8) talk.push(...panelFaults(s, s.cam!, p, spoken.lines[li], w).map((f) => `${id}, step ${n}: ${f}`).slice(0, 8 - talk.length));
       });
     if (snappy) continue;
-    // What speaks now, as the page picks it: a sign he stands at, else a boss's line; his own words as the shield is given.
-    const sign = signs.find((sg) => atSign(p.body, sg));
-    // Where a boss first speaks with no sign speaking, every line of its words (but the encore's shouts, which are its music's).
-    const all_ = line && !sign && !every ? Object.entries(p.def.bossWords ?? {}).filter(([key]) => !/^shout/.test(key)) : [];
-    if (line && !sign) every = true;
-    // Every third step at a sign, every sixth while a boss speaks or the shield is given (each shows for seconds; the camera eases).
-    if (!all_.length && (sign ? n % 3 : n % 6)) continue;
+    // What speaks now, as the page picks it: a boss's line; his own words as the shield is given. (A sign's words: `game/readwalk.ts`.)
+    // Where a boss first speaks, every line of its words (but the encore's shouts, which are its music's).
+    const all_ = line && !every ? Object.entries(p.def.bossWords ?? {}).filter(([key]) => !/^shout/.test(key)) : [];
+    if (line) every = true;
+    // Every sixth step while a boss speaks or the shield is given (each shows for seconds; the camera eases).
+    if (!all_.length && n % 6) continue;
     for (const s of wordy) {
       const cam = s.cam!;
-      if (sign) for (const lines of signLines(def, sign.i)) check(s, `sign ${sign.i} on the route`, cam, { x: sign.x, y: sign.bottom - 30, lines }, p.body);
-      else if (line)
+      if (line)
         for (const lines of line.lines) {
           const at = bossSaid(s, cam, p, lines);
           if (at) check(s, `${line.key} on the route`, cam, at, p.body);

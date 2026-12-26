@@ -34,7 +34,9 @@ describe("a gamepad (order 97, #294)", () => {
 
   test("the words that name a control follow it too (order 98, #343): the shield's as it is given, the hints, a sign's touch lines, the pole's line", () => {
     expect(page).toContain('SHIELD_WORDS[lang][fingers() ? "givenTouch" : "given"]');
-    expect(page).toContain("(fingers() && def?.touch ? def.touch[lang] : def?.lines[lang])");
+    // (Since order 135 a sign's words are feel's file's: the page says with what he plays.)
+    expect(page).toContain("feel?.read(p, shown, scene.signs, lang, fingers(),");
+    expect(readFileSync(new URL("../render/feel.ts", import.meta.url), "utf8")).toContain("((touch && words.touch) || words.lines)[lang]");
     for (const hint of ["door && !fingers() &&", "bench !== null && !fingers() &&", "lesson && !fingers() &&"]) expect(page).toContain(hint);
     expect(page).toContain("feel?.card(r, scene.def, progress, lang, fingers(),");
     // None of them by the screen any more: `touch` decides the pad, the bar and the pad's own words.

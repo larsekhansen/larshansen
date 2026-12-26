@@ -100,6 +100,47 @@ function bubbleStamp(text: string, c: number): Stamp {
     paint(g, text, (PLATE.edge + PLATE.padX) * c, PLATE.top * c, c, COLOURS.words);
   });
 }
+/** A row under the first in a block of a sign's words (`tell`), in glyph pixels: the letters' eleven rows and one between; and the block's tail. */
+export const PITCH = 12;
+export const TAIL = 3;
+/** One row of a sign's words painted before it is wanted, as he nears the sign, a frame at a time: all at once they took 12 ms (ADR 0103). False: none left. */
+export function tellAhead(lines: readonly string[]): boolean {
+  const c = cell();
+  const t = lines.find((q) => !stamps.has(`l|${c}|${COLOURS.words}|${q}`));
+  if (t !== undefined) lineStamp(t, c, COLOURS.words);
+  return t !== undefined;
+}
+/**
+ * A sign's words where he reads them as he plays (order 135, ADR 0114): one plate, its lines centred, in the bubble's own colours, its top
+ * left at (x, y); its tail points at the sign (`at`, CSS pixels across; null: none), from its foot or (`over`) its top.
+ */
+export function tell(lines: readonly string[], x: number, y: number, at: number | null, over: boolean, alpha: number) {
+  const c = cell();
+  const w = Math.max(...lines.map(width)) + 2 * (PLATE.edge + PLATE.padX);
+  const h = PLATE.rows + PITCH * (lines.length - 1);
+  const s = stamp(`w|${c}|${lines.join("\n")}`, w * c, h * c, (g) => {
+    plate(g, 0, 0, w * c, h * c, c, COLOURS.bubble, COLOURS.edge);
+    lines.forEach((t, i) => g.drawImage(lineStamp(t, c, COLOURS.words), Math.round(((w - width(t)) * c) / 2), (PLATE.top + PITCH * i) * c));
+  });
+  const g = textCtx();
+  g.globalAlpha = alpha;
+  blit(g, s, x, y);
+  if (at !== null) {
+    // Four rows, the first through the plate's own edge: open at its root, a glyph pixel narrower each side a row, its edge the ink's.
+    const t = stamp(`t|${c}|${over}`, 7 * c, (TAIL + 1) * c, (g) => {
+      for (let r = 0; r <= TAIL; r++) {
+        const y = (over ? TAIL - r : r) * c;
+        g.fillStyle = COLOURS.edge;
+        g.fillRect(r * c, y, (7 - 2 * r) * c, c);
+        g.fillStyle = COLOURS.bubble;
+        if (r < TAIL) g.fillRect((r + 1) * c, y, (5 - 2 * r) * c, c);
+      }
+    });
+    const css = c / view.dpr;
+    blit(g, t, Math.max(x + css, Math.min(x + (w - 8) * css, at - 3.5 * css)), over ? y - TAIL * css : y + (h - 1) * css);
+  }
+  g.globalAlpha = 1;
+}
 /** A line alone as a stamp, its box eleven rows tall, in a colour. */
 export function lineStamp(text: string, c: number, ink: string): Stamp {
   return stamp(`l|${c}|${ink}|${text}`, width(text) * c, ROWS * c, (g) => paint(g, text, 0, 0, c, ink));

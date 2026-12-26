@@ -47,6 +47,7 @@ A side-view game built the way the front page is built. The reasons (one cloth f
 | `src/alive/figures.ts` | For the tools and the tests only (order 35): every figure the game draws, read from the game's tables (him, every enemy look, every boss, each level's carriers, what each thrower throws, the pickups, the harmless movers, the props as drawn), with each one's name as a player would say it in both languages; `tools/figures.ts` draws a sheet of each. |
 | `src/render/night.ts` | A level's own dark (the dark, his headlamp, what shines through): Nordmarka's forest (`drawNight`) and, since order 33, Vålerenga's lane behind the church (`drawNightKept`), called through `Art.night`; it comes with the kit's dark in a file both levels fetch. `drawNight` draws the dark and the lamp's pass in rectangles, a row's piece joined to the same piece in the row above (`merged`, ADR 0041). `drawNightKept` draws the same pixels for a dark whose own lights all stand still: the still dark worked out once in world pixels as one path a darkness, his headlamp's rings once a facing, each filled once a frame under clips (a path of whole-pixel rectangles is filled as a rectangle is; a copy of a see-through piece is not); `night.test.ts` holds it against `drawNight` pixel by pixel. (The lane's dark was not drawn from order 15, when the night moved here and only Nordmarka was given it, to order 33.) |
 | `src/render/dusk.ts` | The page's drawing after dusk (`afterDark`: what moves drawn faint over its tinted self, the skilling and the cheese, the hazards' edges, the paint, the outlines and the invaders' glow again, the eye-shine) and of the rune's flight to the header (`runeFlight`), in `feel`'s file since order 33 (they were `main.ts`'s), called with the page's own drawing of an enemy, a shot and the paint; since order 76 what is thrown as the page draws it, a thing that has just struck him with it (`struck`, `shotsOf`). |
+| `src/render/read.ts` | Where a sign's words stand while he plays, how long and whose turn it is (order 135, ADR 0114), in `feel`'s file; pure. For the tests only: `src/game/readwalk.ts` asks it along every route, `src/game/read.worker.ts` side by side, `src/render/readtype.ts` measures the letters. |
 | `src/render/banner.ts` | How much of the place's name on its plate shows as he arrives (`bannerAlpha`), where a test can ask it (order 33). |
 | `src/render/lightcensus.ts` | For the tests and tools only (order 32, ADR 0054): every light a scene registers after dark, drawn as a browser draws it, the passes of a frame in order, with the function that registered it and what a later pass draws over it. `render/lights.test.ts` holds the lights by it. |
 | `src/render/` | Tiles and water for any level, the far layers (which a level may raise once the view has climbed above its ground, `climbed`, ADR 0042), the longship, the T-bane entrance; the sheep, the runes, the bracteates and the bench only as plain shapes, for the page without `feel`'s file (their drawings are in `src/alive/things.ts` since order 24, out of the first script). |
@@ -439,10 +440,7 @@ anyway."
 
 - **When**: a line said by a character in his own voice: Loki at the encore (his greeting, his three lines as the pieces come off,
   his leaving line, his four shouts). Narration keeps its bubble: the hints, the bosses' lines (a narrator's), the signs, the lines over
-  him when he is given the shield or the feather. A sign speaks while he stands within 28 px of it, and since order 75 its words stay up
-  once it has begun, though he runs on: a second and a half at least, 60 ms a character beyond 20, four seconds at most, on the sign,
-  going at once as before (no bubble fades); anything else that speaks takes the words at once, and they go where the bar, the pad or
-  the screen's foot would cover them (`lingering` and `standsClear` in `render/say.ts`; at a full run they were up under half a second).
+  him when he is given the shield or the feather. Who speaks when, and where: "Who has the words", below.
 - **What**: two portraits 56 art pixels square (`render/faces.ts`), Loki's on the left facing right, the hero's on the right facing
   him, and the words between them in a box as a bubble's. Loki: six expressions (smug, delighted, outraged, wounded, scheming, a shout)
   at each stage of the fight (glammed, the wig gone, the shades gone, plain), big brows, eyes and mouth, his head forward for a shout or
@@ -456,6 +454,37 @@ anyway."
   sharp, pleased; a Nordic bird, calm, no neon) stands beside its words in both pages that host the maze (`packages/maze/src/talk.ts`),
   alone (the hero's portraits are this app's, which the maze's package cannot import). By the maze's rule for words it stands at the top
   left under the header, or at the foot where he is under it; failing both, the bubble. In its own file, fetched as the scene loads.
+
+## Who has the words
+
+Order 135 ([ADR 0114](../../../docs/adr/0114-where-words-stand-while-he-plays.md)). **One voice at a time, and none in his way.** What he may run away from stands still on the screen, where he does not go; what stops him, or
+is beside what it is about, stays there.
+
+| Voice | Where | How long | May lie over | Gives way to |
+|---|---|---|---|---|
+| **A boss's name, a gift's plate** (`render/moments.ts`) | its own plate, the game held | as its moment is staged | the world | nothing: everything below waits |
+| **A boss's lines, Loki's** (`bossBubbleAt`, the talk panel) | beside its head, on the side away from him; the panel clear of him, the bar and the pad | as `game/story.ts` says | the world, never him or its head | the two above |
+| **His own bubble** (the shield, the feather), **the mound's and a shut station's** (on the map) | over him, over the door | 5 s; while he stands there; 3 s | the world | the above |
+| **The place's name** (`render/banner.ts`) | under the bar | 2.75 s; from 1.25 s it gives way to a sign that waits, in a quarter of a second | the sky; gone if it would cover him or what he needs | a bubble beside it |
+| **A sign's words** (`render/read.ts`) | **the sky under the bar; on a phone on its side the foot of the screen, between the thumbs** | a second and four steps a letter; with another sign waiting, 3.5 steps a letter, a second and a half at least | the sky, the hills, the ground under him; coins more than six tiles from him; never him or anything he needs | all the above. Cut by a boss before it was read, it comes back once |
+| **The pad's note** (`render/pad.ts`, touch) | under the bar or over the pad | 5 s | nothing he needs | everything above: it waits, and its time with it |
+| **The key at a door, a bench, the shield's passage** | at his head | while he stands there | the world | a boss, his own bubble |
+| **The help line** (keys) | the foot of the page | till his first move; 5 s when what it says changes | the ground | nothing: a sign's words at the foot stand over it |
+
+The key at a door is a label on a thing, not a voice: it may show while a sign's words stand in their place. So may the boards, and the names over the map's stations.
+
+**A sign's words, in full** (`render/read.ts`, pure; `feel.read` asks it every frame, and `fore` draws them):
+
+- **When.** As he comes within 28 px of the sign with his feet no more than 64 px over its foot, so a sign jumped past speaks too. A small tail points at the sign while it is on the screen.
+- **Which place.** `homeOf`: the sky where three rows fit between the bar and his head at the top of a jump. That is every phone held upright, a tablet and a desktop. `LOW` names the eight signs whose way goes up into that sky and
+  whose words therefore start at the foot; `HIGH` those that stand in the sky even on a phone on its side.
+- **What they never lie over** (`needs`): him, enemies, a boss, what is thrown, a rune, a bracteate, the cheese, a gift, coins within six tiles, and the ledges he could land on next. If one of them comes there, the words move once to the
+  other place, and after that step aside until it has been clear for 12 steps. Only the steps they are seen count. Standing still at a sign for a second he is reading: the ledges are not asked, and that sign's words come at once.
+- **How long.** Fifteen letters a second and a second to look up. When the next sign waits, seventeen a second. One sign waits at most; one that could not speak within eleven seconds is let be.
+- **How they come.** Their rows are painted as he nears the sign, one a frame (`tellAhead`), so nothing is made in the frame they come up. In 8 steps, up four pixels, and they go in 6. Reduced motion: they are there, and gone. `?type=system` gives the kit's bubbles, a plate a line, in the same place.
+
+**When a level or a sign is moved**, `render/read.test.ts` walks every proved route in both bodies and both languages and says what the words lie over. `READ=1 bun test src/render/read.test.ts` does it for thirteen screens and prints every
+sign. Try the sign in `LOW` or `HIGH` first; an exception goes in the test with its reason. A boss that wakes at a sign cuts its words: put the sign so far before that they can be read.
 
 ## Frames, shadows and depth
 
@@ -970,8 +999,8 @@ Order 129 (ADR 0107). Loki's own things stand on Oslo's, and each flag takes the
 6. `alive/dressed.test.ts` holds the levels of `LEVELS`: add yours to it. A piece as wide as a building goes in `DRAWN_WIDE` too, and is then measured from what it draws. It asks whether each piece is in view at the touch and before, stays plain, fades with reduced motion, and
    wears no colour that means something else.
 
-7. **Look at where the words come.** A flag beside a sign has two or three lines of words over it, some 35 to 95 px above the ground on an upright phone, and as wide as the screen on the
-   narrowest. A piece stands over them (Slottet's washing line, Holmenkollen's boa) or past them (the snowman). On its side a phone has no room so high: ask `view.h > view.w` and draw it lower.
+7. **Look at where the words come.** Since order 135 a sign's words are not over the flag: they stand in the sky under the bar upright, up to 70 CSS px of it, and at the foot on a phone on its side. A piece as tall as that
+   (a flag's scarf, a balloon) goes behind them for as long as it is under the bar.
 8. **He runs on.** At a run the piece is out of the picture 60 to 90 steps after the touch: the joke begins within 10 steps and is told by 50. What flies off flies the way he goes. Give a
    tall piece a `y` low down, where the ring is first (the jump's scarf), and let the rest come loose upwards.
 

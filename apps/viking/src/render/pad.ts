@@ -478,8 +478,8 @@ export interface InHand {
   still: boolean;
   /** Him as drawn. */
   shown: { x: number; y: number };
-  /** Where the banner is drawn, if it is. */
-  banner: Rect | null;
+  /** Somebody speaks: the place's name, a sign (its words may be away a moment), a bubble. The note waits. */
+  spoken: boolean;
   /** The help line's note stays until this step. */
   noteUntil: number;
   steps: number;
@@ -514,6 +514,16 @@ function walkKept(set?: string | null): boolean {
   } catch {
     return set === "right";
   }
+}
+
+/** Whether the pad's note shows this frame: it waits while other words are up (`spoken`), and its time (`until`) with it. */
+export function noteTurn(n: { at: number; waited: number; until: number }, steps: number, until: number, spoken: boolean, on: boolean): "waits" | "gone" | "shows" {
+  const went = steps - n.at;
+  n.at = steps;
+  // Another note, another time.
+  if (!on || until !== n.until) (n.waited = 0), (n.until = until);
+  else if (spoken) n.waited += went;
+  return !on ? "gone" : spoken ? "waits" : steps > until + n.waited ? "gone" : "shows";
 }
 
 /** The pad in the page: lays out the controls, follows the fingers, and says what each does now. */
@@ -670,6 +680,8 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   let playing = false;
   let room = false;
   let barAt = -1;
+  /** The step the note was last asked at, how many it has waited for words over the picture, and until when it was to stand. */
+  const noted = { at: 0, waited: 0, until: 0 };
   /**
    * Where the bar ends, for the cards, which keep below it (`--bar`): now, whenever the bar changes, and every frame. The page's
    * camera sets it too, with a mouse as well (order 31); this one also follows the bar folding and unfolding within the frame.
@@ -710,20 +722,19 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
         dash: !h.still && p.pole && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST,
         shield: !h.still && (p.riding || (p.body.onGround && !p.sitting))
       });
-      // The note: under the bar (and the banner), or else just over the pad, wherever it covers neither him nor
-      // the ground ahead of him; with nowhere clear, not shown this frame.
+      // The note: under the bar, or else just over the pad, wherever it covers neither him nor the ground ahead of him; with nowhere
+      // clear, not shown this frame. One voice at a time (order 135): while the place's name or a sign's words are up it waits, and its
+      // time with it (on the sledge it said at once what the sign beside it was saying).
       const help = page.help;
-      if (help.hidden) return;
-      if (h.steps > h.noteUntil) {
-        help.hidden = true;
-        return;
-      }
+      const turn = noteTurn(noted, h.steps, h.noteUntil, h.spoken, !help.hidden);
+      if (turn === "gone") help.hidden = true;
+      if (turn !== "shows") return void (help.style.visibility = "hidden");
       const a = aheadOf(h.shown, p.body.facing);
       const ahead = { x: sx(a.x), y: sy(a.y), w: a.w * unit(), h: a.h * unit() };
       const hh = help.offsetHeight;
       const w = help.offsetWidth;
       const lowest = Math.min(view.cssH, ...pad.rects().map((r) => r.y));
-      for (const y of [Math.max(bar + 8, h.banner ? h.banner.y + h.banner.h + 8 : 0), lowest - hh - 8]) {
+      for (const y of [bar + 8, lowest - hh - 8]) {
         if (meets({ x: (view.cssW - w) / 2, y, w, h: hh }, ahead)) continue;
         help.style.top = `${Math.round(y)}px`;
         help.style.visibility = "";

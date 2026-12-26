@@ -97,7 +97,7 @@ export default defineConfig({
           // every word is in them from the first frame (no word drawn in the system font first). Since order 92 the newest state drawn
           // (`game/newest`): until it comes, the blend. The hand (`game/hand`, order 72) was feel's from the first, but the module was not
           // named here and so stood in the first script until order 98.
-          if (/\/src\/(render\/feel|render\/wayin|render\/dusk|render\/finish|render\/say|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand|game\/back|game\/settings)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
+          if (/\/src\/(render\/feel|render\/wayin|render\/dusk|render\/finish|render\/say|render\/read|render\/letters|render\/lettering|game\/story|game\/runecells|game\/newest|game\/hand|game\/back|game\/settings)\.ts$/.test(id) || /\/src\/alive\//.test(id)) return "feel";
           // His frames, the feather and the frames' machinery (the kit's since order 36, so the maze draws the same man and
           // feather) go with them.
           if (/\/packages\/pixelkit\/src\/(frames|him|feather)\.ts$/.test(id)) return "feel";

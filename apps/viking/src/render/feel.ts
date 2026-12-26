@@ -18,13 +18,15 @@ import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxO
 import { gainOf, keepVolume, readSettings, readVolume, type Part } from "../game/settings";
 import { mono, whereOf } from "../game/score/pan";
 import { musicHook, musicOff, stinging } from "../game/score/heard";
-import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
+import { FONT, boardWidth, bubble, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { LevelDef, View } from "../levels/types";
 import { airOf, hazeOf } from "./haze";
-import { PLATE_PAD, besideBoss, fitLine, lingering, placed, platesOf, roomAcross, standsClear } from "./say";
-import { HAND, cellNow, hintFrame, lettered, plateHOf, plateWOf } from "./lettering";
+import { PLATE_PAD, besideBoss, fitLine, placed, platesOf, roomAcross } from "./say";
+import { HAND, PITCH, PLATE, TAIL, cellNow, hintFrame, lettered, plateHOf, plateWOf, tell, tellAhead } from "./lettering";
+import { NAME, NEAR, blockAt, homeOf, isAt, isTurned, needs, reader, type Place, type Room, type Type, type Up } from "./read";
+import { bannerAlpha } from "./banner";
 import { openWayIn, wayIn } from "./wayin";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
@@ -824,6 +826,10 @@ function plates(bar: number) {
 }
 /** Which of a boss's places (`besideBoss`) its words stood in last, and for which words: kept there while it is clear. */
 const stood = { key: "", at: -1 };
+/** A sign's words (order 135) are this many steps in coming, and in going, and come up by so many art pixels. */
+const COMES = 8;
+const GOES = 6;
+const RISES = 4;
 /** A rectangle by its edges. */
 const edges = (r: Rect) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
 
@@ -946,10 +952,37 @@ export function createFeel(host: Host) {
   const nudge = { x: 0, y: 0, until: -1, amp: 0, steps: 0, at: -99 };
   /** Benches he has sat on in this scene. */
   const sat = new Uint8Array(8);
-  /** The words of the sign he last stood at, kept up a while after he has passed it (order 75, `lingering` in `render/say.ts`). */
-  let words = lingering();
-  /** The bar's rows and the pad's controls as the page last placed a bubble (`settle`): what kept words must stand clear of. */
-  const room = { bar: 0, pad: [] as readonly Rect[] };
+  /**
+   * A sign's words as he plays (order 135, `render/read.ts`): whose turn it is, the room they stand in, and what is drawn of them (`up`,
+   * since when; `gone`, the step their time ran out, for the moment they take to go).
+   */
+  const telling = { by: reader(), at: 0, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
+  /** A sign's words drawn (`read`): they come up the last few pixels to their place, once, and go in a blink; with reduced motion they are simply there. */
+  const telltale = () => {
+    const { up, r, place } = telling;
+    if (!up || !r) return;
+    const { lines, box } = blockAt(place, up.sign.lines, r, typeNow());
+    const { gone, at } = telling;
+    const a = view.reduced ? 1 : Math.min(1, (at - telling.since + 1) / COMES) * (gone < 0 ? 1 : 1 - (at - gone + 1) / (GOES + 1));
+    const y = box.y0 + (gone < 0 ? (1 - a) * RISES * r.unit : 0);
+    telling.box = { x: box.x0, y, w: box.x1 - box.x0, h: box.y1 - box.y0 };
+    if (lettered()) {
+      const x = sx(telling.x);
+      tell(lines, box.x0, y, x > 0 && x < r.w ? x : null, place === "foot", a);
+    } else {
+      const g = textCtx();
+      const { h } = plates(0);
+      g.globalAlpha = a;
+      lines.forEach((l, i) => bubble((box.x0 + box.x1) / 2, y + h + i * (h + 4), l));
+      g.globalAlpha = 1;
+    }
+  };
+  const typeNow = (): Type => {
+    const { measure, h } = plates(0);
+    if (!lettered()) return { key: `${fontPx()}`, measure, tall: (n) => n * (h + 4) - 4, tail: 0 };
+    const c = cellNow();
+    return { key: `${c}@${view.dpr}`, measure, tall: (n) => ((PLATE.rows + PITCH * (n - 1)) * c) / view.dpr, tail: (TAIL * c) / view.dpr };
+  };
   /** Beaten enemies' broken glamours (order 27), and enemies' calm a step ago (statues, guards). */
   const shapes = new Map<Enemy, Broken>();
   /** What was in flight before this step (order 76: for what struck him). */
@@ -1209,7 +1242,9 @@ export function createFeel(host: Host) {
       nudge.amp = 0;
       stopFor = 0;
       sat.fill(0);
-      words = lingering();
+      telling.by = reader();
+      telling.up = telling.box = null;
+      telling.ready.clear();
       shapes.clear();
       struck.s = null;
       calm = p.enemies.map((e) => !!e.calm);
@@ -1741,6 +1776,8 @@ export function createFeel(host: Host) {
       const stageTop = document.getElementById("stage")?.getBoundingClientRect().top ?? 0;
       // Where the picture is seen from: under the page's bar, which the canvases run on up behind.
       const bar = Math.max(0, (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) - stageTop);
+      telltale();
+      quiet ||= !!telling.box;
       drawFore(def.id, pad && !pad.hidden ? pad.getBoundingClientRect().top - stageTop : null, airOf(def, phase), banner, quiet, bar);
       // A life's beat going dark, a boss's plate (order 83); a gift's moment, clear of the pad's controls (order 109).
       moments.draw(bar, () => padBoxes(pad, stageTop));
@@ -2177,7 +2214,6 @@ export function createFeel(host: Host) {
      * With the plates it stands in, for the place's name to keep off.
      */
     settle<B extends { x: number; y: number; lines: string[] }>(b: B, him: { x: number; y: number; facing: number }, bar: number, pad: readonly Rect[]): B & { plates: Rect[] } {
-      Object.assign(room, { bar, pad });
       // A boss's plate up (order 83): its words come after it. A gift's (order 109) too; and his bubble that would only say again what it
       // said (the shield's), or say it while the feather falls before it, is not shown.
       if (moments.quiet() || moments.said(b.lines)) return { ...b, lines: [], plates: [] };
@@ -2190,17 +2226,62 @@ export function createFeel(host: Host) {
     },
 
     /**
-     * A sign's words kept up after he has passed it, while nothing else speaks (order 75, `lingering` in `render/say.ts`): `said` is the
-     * bubble the page would show, `sign` the sign's bubble it made this frame (null if he stands at none), `other` true when a talk panel,
-     * a hint, a door or a card has the words. What the page shows: `said`, or the last sign's words while their time runs.
+     * The words of the sign he runs by, or ran by: where he reads them as he plays (order 135, ADR 0114, `render/read.ts`; drawn in
+     * `fore`). `him` as drawn; `name`, the place's name while it is up, which a sign waits for and which then gives way to it; `cut`, something
+     * else has the words (a bubble, a talk panel, a card). What a screen reader says: the words whose turn it is.
      */
-    linger<B extends { x: number; y: number; lines: string[] }>(said: B | null, sign: B | null, steps: number, other: boolean): B | null {
-      return words(said, sign, steps, other, (b) => {
-        // Where they were said, as the kit stacks them, clear of the bar and of the pad (as `settle` last had them) and on the screen.
-        const { measure, h, a } = plates(room.bar);
-        return standsClear({ lines: this.fit(b.lines), cx: sx(b.x), foot: sy(b.y) - 8 }, measure, h, a, room.pad.map(edges));
+    read(p: Play, him: { x: number; y: number }, signs: readonly { x: number; bottom: number; i: number }[], lang: "nb" | "en", touch: boolean, steps: number, name: { since: number } | null, cut: boolean, bar: number, pad: readonly Rect[]): string[] | null {
+      const t = telling;
+      const { by } = t;
+      const went = steps - t.at;
+      t.at = steps;
+      const s = quay.holds() ? undefined : signs.find((q) => isAt(him.x + PLAYER.w / 2, him.y + PLAYER.h, q));
+      const words = s && p.def.signs[s.i];
+      const lines = words && ((touch && words.touch) || words.lines)[lang];
+      const wait = !!name && bannerAlpha(steps - name.since) > 0;
+      if (name && wait && by.next && steps - name.since >= NAME.least) name.since = Math.min(name.since, steps - 135) - went;
+      // The pad's controls as last shown: it is put away for a moment now and then, and the words stay where they were.
+      if (pad.length || !touch) t.pad = pad.map(edges);
+      const n = unit();
+      const r = (t.r = { w: view.cssW, h: view.cssH, left: safeSides.left, right: safeSides.right, bar: bar * n, unit: n, pad: t.pad });
+      const type = typeNow();
+      let need: ReturnType<typeof needs> | null = null;
+      const met = (place: Place, ls: readonly string[], near: boolean, rests: boolean) => {
+        const { all } = blockAt(place, ls, r, type);
+        const m = near ? NEAR : 0;
+        need ??= needs(p, him);
+        return need.some(([what, q]) => !(rests && what === "a ledge") && sx(q.x - m) < all.x1 && all.x0 < sx(q.x + q.w + m) && sy(q.y - m) < all.y1 && all.y0 < sy(q.y + q.h + m));
+      };
+      const home = homeOf(r, type);
+      const was = t.up;
+      const up = by.step({
+        at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home) } : null,
+        steps,
+        cut: cut || moments.quiet(),
+        wait,
+        still: Math.abs(p.body.vx) < 0.1 && p.body.onGround,
+        home,
+        met
       });
+      // A page stepped with no frame between has them in their place.
+      if (up && (up.sign.i !== was?.sign.i || up.place !== t.place || t.gone >= 0)) (t.since = went > COMES ? steps - COMES : steps), (t.gone = -1);
+      if (up) (t.up = up), (t.place = up.place);
+      // Their time out, they are a moment in going; for anything that comes to them, or speaks, they are gone at once.
+      else if (was && t.gone < 0) t.gone = by.turn || cut || view.reduced ? steps - GOES : steps;
+      if (!up && was && (cut || steps - t.gone >= GOES || met(t.place, was.sign.lines, false, false))) t.up = null;
+      t.box = null;
+      // A sign he nears has its rows painted before he is there, one a frame.
+      const near = lettered() ? signs.find((q) => Math.abs(q.x - him.x) < 320 && !t.ready.has(q.i)) : undefined;
+      if (near) {
+        const w = p.def.signs[near.i];
+        const place = isTurned(p.def.id, near.i, home) === (home === "sky") ? "foot" : "sky";
+        if (!tellAhead(blockAt(place, ((touch && w.touch) || w.lines)[lang], r, type).lines)) t.ready.add(near.i);
+      }
+      t.x = signs.find((q) => q.i === t.up?.sign.i)?.x ?? 0;
+      return by.turn?.sign.lines ?? null;
     },
+    /** Where a sign's words are drawn now, CSS pixels: for the pad's note, and `?debug`. */
+    words: () => telling.box,
 
     /**
      * Where a boss's words stand (order 60; the page's rule since order 13: beside its head on the side away from him, never over him

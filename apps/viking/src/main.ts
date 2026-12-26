@@ -1698,19 +1698,12 @@ function render(alpha: number) {
 
   const door = state.mode === "play" && !state.flight && !state.finished ? doorAt(p.body, scene.doors) : null;
   const bench = state.mode === "play" && !state.finished && !scene.map && !p.sitting ? benchAt(p) : null;
-  // A sign he is standing by speaks in a bubble (not over Loki: at Langkaia's first visit it waits until he has gone, order 128); so does
-  // the mound's stop while he has no feather.
+  // The mound's stop speaks in a bubble while he has no feather. (A sign's words: `feel.read` below.)
   const cx = shown.x + PLAYER.w / 2;
   let bubble: { x: number; y: number; lines: string[]; align?: "left" } | null = null;
-  let spoke: { x: number; y: number; lines: string[] } | null = null;
   if (state.mode === "play" && !door) {
-    const sign = !feel?.holds() && scene.signs.find((s) => Math.abs(cx - s.x) < 28 && Math.abs(shown.y + PLAYER.h - s.bottom) < 8);
-    if (sign) {
-      const def = scene.def.signs[sign.i];
-      bubble = spoke = { x: sign.x, y: sign.bottom - 30, lines: (fingers() && def?.touch ? def.touch[lang] : def?.lines[lang]) ?? [] };
-    }
     const mound = scene.map ? doorsById.get("maze") : undefined;
-    if (!bubble && mound && !abilities.doubleJump && Math.abs(cx - (mound.x + mound.w / 2)) < 3 * TILE && p.body.onGround && Math.abs(shown.y + PLAYER.h - mound.bottom) < 8)
+    if (mound && !abilities.doubleJump && Math.abs(cx - (mound.x + mound.w / 2)) < 3 * TILE && p.body.onGround && Math.abs(shown.y + PLAYER.h - mound.bottom) < 8)
       bubble = { x: mound.x + mound.w / 2, y: mound.bottom - mound.h - 14, lines: kartWords?.moundNoFeather ?? [] };
   }
   if (state.bubble) bubble = { x: state.bubble.door.x + state.bubble.door.w / 2, y: state.bubble.door.bottom - state.bubble.door.h, lines: [state.bubble.text] };
@@ -1733,8 +1726,10 @@ function render(alpha: number) {
   // The shield given: his own bubble for five seconds, or until the passage, where the key shows.
   if (state.gift && (state.steps - state.gift.since > 300 || lesson)) state.gift = null;
   if (state.gift && state.mode === "play") bubble = { x: cx, y: shown.y - 4, lines: shieldWords() };
-  // What a screen reader hears: a bubble's words, or a shout in the talk panel (a boss's line was said as it came).
-  const heard = bubble ? bubble.lines : panel && sung ? sung : null;
+  // The words of a sign he runs by, where he reads them as he plays, while nothing else speaks (order 135, ADR 0114, feel's file).
+  const read = feel?.read(p, shown, scene.signs, lang, fingers(), state.steps, state.banner, !!(bubble || panel || state.finished) || state.mode != "play", barRows, padKit?.rects() ?? []);
+  // What a screen reader hears: a bubble's words, or a shout in the talk panel (a boss's line was said as it came), or a sign's.
+  const heard = bubble ? bubble.lines : panel && sung ? sung : read;
   // By its whole words (order 60: a boss's lines may be broken differently from frame to frame where they stand).
   const nearKey = heard ? heard.join(" ") : null;
   if (nearKey !== state.nearSign) {
@@ -1755,8 +1750,6 @@ function render(alpha: number) {
         : lesson && !fingers() && !bubble
           ? { x: shown.x + PLAYER.w / 2, y: shown.y, text: `↓  ${shieldKit?.SHIELD_WORDS[lang].shield}` }
           : null;
-  // A sign's words stay up a while once it has spoken, though he runs on, while nothing else speaks (order 75, feel's file).
-  bubble = feel?.linger(bubble, spoke, state.steps, !!(panel || hint || door || state.finished) || state.mode != "play") ?? bubble;
   const shownBubble = door && !speaking && !state.bubble ? null : bubble;
   // Fitted to the screen and clear of the bar and the pad (order 60, feel's file); the place's name keeps off it.
   const said = shownBubble && feel ? feel.settle(shownBubble, shown, barRows, padKit?.rects() ?? []) : null;
@@ -1779,7 +1772,7 @@ function render(alpha: number) {
   feel?.fore(scene.def, sky.phase, drawn.banner, !!shownBubble || !!p.sitting);
   if (!shownBubble) feel?.hint(hint);
   drawFlight();
-  follows(door ?? (bench !== null ? benchStop : null), state.moved && state.steps > state.helpUntil);
+  follows(door ?? (bench !== null ? benchStop : null), !touch && state.moved && state.steps > state.helpUntil); // on a touch screen the pad puts its note away (`noteTurn`)
   // The touch pad's button says what up does here: go in at a door, sit at a bench.
   const label = !door && bench !== null ? t.sitButton : t.enter;
   if (enterButton.textContent !== label) {
@@ -1867,7 +1860,7 @@ function inHand(p: Play) {
     on: mode === "scene" && !state.card && !fetching,
     still: frozen() || state.finished || !!state.flight || !!p.loaded || state.mode !== "play",
     shown,
-    banner: drawn.banner,
+    spoken: !!(drawn.banner || state.nearSign || feel?.words()),
     noteUntil: state.helpUntil,
     steps: state.steps
   });
@@ -2136,6 +2129,7 @@ if (debugging)
       now: () => [scene, shown, maze],
       state,
       drawn,
+      words: () => feel?.words(),
       view,
       input,
       sfx,
