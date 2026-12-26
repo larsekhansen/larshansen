@@ -3621,6 +3621,23 @@ Before: `tools/review/o136/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met**: `after.md`, "Not met".
 - **Issues**: #477 (what is left, coins seen edge on first), and #478 for Lars.
 
+## Order 137: he is afraid of the dark
+
+Order 137 (`orders/137-he-is-afraid-of-the-dark.md`; [ADR 0116](../adr/0116-the-darks-own-light.md); Q1, W2, V3, S4; V4 and S5 for its first part).
+Before: `tools/review/o137/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **Nordmarka**: Loki has hung night-lights with his hair and his shades all through the forest. At each flag they go out, it is quite dark for a moment, and the dark's own light comes up, a little more each time: glow-worms, foxfire, stars in the
+  marsh, fireflies, shining night clouds, an owl. `levels/nordmarkaHis.ts`.
+- **None of it lights anything he needs**: `levels/nordmarkaHis.test.ts` lays every pixel against what he looks for. Move a coin, an enemy or a ledge there, and it says what now hangs over it.
+- **While the troll is awake the dark holds its breath** (`still`), and the dawn is as it was.
+- **Bygdøy**: the museums have a new exhibition, him, and under each piece is what the place really keeps. `levels/bygdoyHis.ts`. **Nothing of his is on the Oseberg ship**, at any step: `levels/bygdoyHis.test.ts`.
+- **Every level of line 1 is dressed now,** and one of line 2.
+- **Its first part**: a skilling is a coin all the way round (`SKILLING` in `alive/things.ts`); a sign with `warns` goes before one that only tells (nine of 58; DESIGN.md, "Who has the words"); at Gamle Oslo the card waits until he has seen the sky he won
+  (five seconds, or a tap).
+- **The kit's moon leapt a hundred pixels at every jump** in Nordmarka upright. Not any more, but with `&undressed` it does as before.
+- **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #480 (what is left, coins outside the lamp first), and #481 for Lars.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

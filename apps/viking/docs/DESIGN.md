@@ -467,6 +467,7 @@ is beside what it is about, stays there.
 | **His own bubble** (the shield, the feather), **the mound's and a shut station's** (on the map) | over him, over the door | 5 s; while he stands there; 3 s | the world | the above |
 | **The place's name** (`render/banner.ts`) | under the bar | 2.75 s; from 1.25 s it gives way to a sign that waits, in a quarter of a second | the sky; gone if it would cover him or what he needs | a bubble beside it |
 | **A sign's words** (`render/read.ts`) | **the sky under the bar; on a phone on its side the foot of the screen, between the thumbs** | a second and four steps a letter; with another sign waiting, 3.5 steps a letter, a second and a half at least | the sky, the hills, the ground under him; coins more than six tiles from him; never him or anything he needs | all the above. Cut by a boss before it was read, it comes back once |
+| **A sign that warns** (`warns` on it in its level, order 137) | as any sign | as any sign | as any sign | as any sign; but it waits for one that only tells no longer than a second and a half of that one, read or not. It is never cut by one that tells |
 | **The pad's note** (`render/pad.ts`, touch) | under the bar or over the pad | 5 s | nothing he needs | everything above: it waits, and its time with it |
 | **The key at a door, a bench, the shield's passage** | at his head | while he stands there | the world | a boss, his own bubble |
 | **The help line** (keys) | the foot of the page | till his first move; 5 s when what it says changes | the ground | nothing: a sign's words at the foot stand over it |
@@ -481,6 +482,8 @@ The key at a door is a label on a thing, not a voice: it may show while a sign's
 - **What they never lie over** (`needs`): him, enemies, a boss, what is thrown, a rune, a bracteate, the cheese, a gift, coins within six tiles, and the ledges he could land on next. If one of them comes there, the words move once to the
   other place, and after that step aside until it has been clear for 12 steps. Only the steps they are seen count. Standing still at a sign for a second he is reading: the ledges are not asked, and that sign's words come at once.
 - **How long.** Fifteen letters a second and a second to look up. When the next sign waits, seventeen a second. One sign waits at most; one that could not speak within eleven seconds is let be.
+- **Which sign warns.** One that names what takes a heart or a life just ahead, or says how to keep clear of it: nine of 58 (`render/read.test.ts` has the list). When in doubt it only tells. A sign beside which a boss wakes is not marked, even if it warns: its
+  words would come up and be gone (Gamle Oslo's plough).
 - **How they come.** Their rows are painted as he nears the sign, one a frame (`tellAhead`), so nothing is made in the frame they come up. In 8 steps, up four pixels, and they go in 6. Reduced motion: they are there, and gone. `?type=system` gives the kit's bubbles, a plate a line, in the same place.
 
 **When a level or a sign is moved**, `render/read.test.ts` walks every proved route in both bodies and both languages and says what the words lie over. `READ=1 bun test src/render/read.test.ts` does it for thirteen screens and prints every
@@ -1043,6 +1046,28 @@ next, made after the picture; `hour(here)`, whether it is the hour it hangs in. 
 - **A crowd goes on the near layer** (0.4), where it is in view for two or three seconds. On the lane a runner is past before it has fallen silent.
 - **That layer rises as he climbs**: whoever stands on it needs a trunk that goes on down (`trunk`), and bushes at the foot, low. High dark bushes hid the coins in front of them.
 - **He himself** is `show/railing.ts`, on a crag of his own behind the restaurant, for the deck's railing is out of the picture upright. `AT` has the steps of the show.
+
+**Nordmarka: he is afraid of the dark** (order 137, [ADR 0116](../../../docs/adr/0116-the-darks-own-light.md); `levels/nordmarkaHis.ts`). Night-lights with his hair and his shades all through the wood; at each flag they go out, it is dark for a moment, and the
+dark's own light comes up. `hisNight` draws both over the wood's dark (from `forestNight`), `ownSky` the sky behind the trees (from `FALLS`).
+
+- **`dark: true`** (`Worn`): drawn by the level once its dark lies over the street, so it glows. **It cuts nothing out of the dark**: never add a lamp of his to the level's `lights`. **`way: true`**: one of many on the way between two flags.
+- **`levels/nordmarkaHis.test.ts` is the headlamp's rule.** Every pixel, mist too, is laid against enemies and their glow, coins, ledges, edges, marks, benches, boards and the hut's window. Move something, run it, and it says what it lies on.
+- **Another lamp**: `headLamp(his, r)` is his head as a globe; `lampOf(his, kind)` a table lamp, a lava lamp, a lantern, a candle, a paper lantern, a jar or a star, all with `wig` and `glasses`. The inks are `LAMP_INK`: warm white, soft violet, pale lime.
+- **When**: `LATER` and `COMES` say when the dark's own light begins after each flag and how long it takes; `own(i, x, y)` how far it has come at a place; `CLEAR`, `OUT` and `UP` how clear the sky is, how many stars, how much of the shining clouds.
+- **The last flag is fifty steps before the troll wakes.** `hurry` makes it all come sooner for one who runs, and holds the forest's clock (`still`) while the troll is awake.
+- **Glow-worms seat themselves** (`WORMS`, `seat`) clear of the places in `KEEP_OFF`. A new coin by a tree wants a place there.
+- **The sky hangs still when he jumps.** Upright the far ridge goes up with him; what is behind it does not. The kit's moon leapt a hundred pixels with each jump: `still` in the tall sky (`alive/upright.ts`) keeps it where it is.
+
+**Bygdøy: he is the exhibition** (order 137, ADR 0112; `levels/bygdoyHis.ts`). Three museums, and all of them have him; and under each the thing the place really keeps, plain and old and better.
+
+- **One head for all of them** (`headOn`): his face, hair, shades and mouth at any size, on cardboard, cloth, wax, foil, oils. `cast(p, ramp)` makes the same picture in one stuff: gold, chocolate. `figure(name, make)` keeps what several frames are made from; without it a gate cost 29 ms.
+- **What is under it is there from the first step**, drawn from `age >= 0`, and it is uncovered, not put there. The bust is hollow: the bucket stood inside.
+- **The raft's sail**: while his hangs there, `bareRaft` has the raft drawn without its own (`balsaRaft(at, "hull")`), and the piece draws the old rig under his cloth. It rides, so `alive/dressed.test.ts` has it in `RIDES`.
+- **In the longship's hall his things are `late`**: the dusk up there makes grey of gold.
+- **A small plate** (`label`) by the three that hang on a wall: his, with his hair on it, until the flag, and then the museum's own. The lines on it are not letters.
+- **Behind the prow all is told in nine steps,** before the shield's card holds the game: after it he is out of the hall at once. The weaving hangs beside the shield while it is shown.
+- **The Oseberg ship is a grave.** `levels/bygdoyHis.test.ts` lays every pixel of his, at every step, against every pixel of the ship and its stays. It found the corner of a frame over a rope.
+- **On its side the picture reaches 105 px over the ground**, so the banner's face is at its foot, and the wax figure stands in the ship's boat just over the deck.
 
 `?debug&undressed` shows the level without any of it.
 
@@ -1623,7 +1648,7 @@ constant, or a run stepped in the test (the knock's flight). The bodies: classic
 | A cannon | nothing: loaded, then the world's throw | nothing | swallowed (the page holds him; the throw is the world's) | 20 | `LOAD_STEPS` 20 |
 | A door | nothing: drawn to the door's middle, into it, the dark; then the next place opens and comes up out of the dark over `door.fadeIn` 16 steps (as after the mound), his keys his from its first | nothing | a jump in its last 7 steps: kept (snappy); anything else swallowed | 44, then until the place is ready (9 steps from the Pi; 30 to 40 into the maze with a slow network) | the viking page's `door.walk` 24 (`DOOR_WALK`), the next place's files asked for at the press; the front page's and the maze's `WALK_IN_STEPS` 44 |
 | The arrival from the front page | nothing: the helmet comes down, the cape unrolls | a press of left, right, jump, up or the dash (a key, the pad or a game pad), from its first step: helmet and cape on at once, the helmet's landing heard and its dust | taken as his first, in that step (up at the door he came out of goes in again, as it would a step later) | 70, every press swallowed but a jump in its last 7 (snappy) | left alone `ARRIVE_STEPS` 70; a press ends it at once |
-| The rune's flight | nothing: the rune flies to its slot, the flourish plays | a key, a tap on the game, the jump or the pad's, from step `FLIGHT_BEAT` 12: the card at once | in its first 12 steps swallowed (a jump from the run); after, it shows the card, and is used up there | 50, or the level's flourish (120 to 150), every press swallowed | left alone `FLIGHT_STEPS` 50 or the flourish; a press from step 12 |
+| The rune's flight | nothing: the rune flies to its slot, the flourish plays | a key, a tap on the game, the jump or the pad's, from step `FLIGHT_BEAT` 12: the card at once | in its first 12 steps swallowed (a jump from the run); after, it shows the card, and is used up there | 50, or the level's flourish (120 to 150), every press swallowed | left alone `FLIGHT_STEPS` 50 or the flourish (at Gamle Oslo 300, order 137: the sky he has won stands whole for three seconds, he looks up at it, and upright the card comes up under it, `LevelDef.skyEnd`); a press from step 12 |
 | The card after a clear | read it, go to the map | its button at once; a key or (since order 92) a tap on the game after `CARD_GRACE` 24 | a key or a tap in its first 24 steps: swallowed (a jump from the run, the tap after the one that cut the flight) | goes by itself after 360; a tap at once | `CARD_AUTO` 360 |
 | A fall into a pit or water | nothing | (none: no hold) | his next step is his own | 0 | 0 |
 | A life lost | nothing (the loop held, the moment drawn) | any key or touch from step 8 | kept for his first step | 30 | `BEAT.steps` 30, cut from `BEAT.least` 8 |

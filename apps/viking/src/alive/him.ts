@@ -131,6 +131,12 @@ const DASH_LOW: Piece[] = [at(BARE, 0, 8), at(["..cCC", "cCCCx", "..cc."], -3, 8
 // --- On ground his keys have no grip on (the inrun): crouched, riding it, his arms back.
 const CROUCH: Piece[] = [at(TOP.slice(6), 0, 8), at(HELM, 1, 2), at(["Ww"], 3, 2), at(["..dDDDDd..", "...qqDDd..", "..kkk.KL.."], 0, 11), [["Sb"], -1, 10]];
 
+const STAND_LEGS = ["..dDDDDd..", "..qd..dD..", "..qd..dD..", "..kk..KL.."];
+// --- Looking up (order 137): his head tipped back, his face to the sky, the helmet slid to the back of his head and the pompom hanging
+// behind it. Drawn at a level's end where the sky is what he won, and nowhere else.
+const UP = ["....rSS...", "...iRSeS..", "..iIrsSSS.", "WjiIRsSeS.", "ww.jrssS..", "...zzsS..."];
+const lookingUp = (name: string, d: number) => make(name, at(TOP.slice(6), 0, 6), at(UP, 0, d), at(STAND_LEGS, 0, 10), [["S"], 8, 9]);
+
 /** His frames in motion, by name: the sheet, the tests and the page use this table (the kit's `HIM` has the rest). */
 export const MOTION = {
   /** The snappy body's run (order 94): eight frames, a frame every `LEAN_STRIDE` pixels. */
@@ -149,7 +155,9 @@ export const MOTION = {
   dip: [0, 1, 2, 3].map((k) => dip(k, 1)),
   dipDeep: [0, 1, 2, 3].map((k) => dip(k, 2)),
   dashLow: make("dashing, low", ...DASH_LOW),
-  crouch: make("crouched, riding the inrun", ...CROUCH)
+  crouch: make("crouched, riding the inrun", ...CROUCH),
+  lookUp: lookingUp("looking up", 0),
+  lookUpBreath: lookingUp("looking up, breath", 1)
 } satisfies Record<string, Frame | Frame[]>;
 
 /** Every frame of the table, with its name (for the sheet and the tests). */
@@ -162,7 +170,6 @@ export const HAIR = { H: "#b08a52", h: "#8a6a3c" };
 const BARE_INK = { ...HIM_INK, ...HAIR };
 /** His head with the helmet off: fair hair on the crown and at the back, his face as ever. */
 const BARE_HEAD = ["..........", "...hHHh...", "..hHHHHh..", "..hsSSSS..", "..zsSeSe..", "..zssSSS.."];
-const STAND_LEGS = ["..dDDDDd..", "..qd..dD..", "..qd..dD..", "..kk..KL.."];
 const bare = (name: string, ...pieces: Piece[]) => frame(name, BARE_INK, ...pieces);
 /** Thrown up and back, the helmet gone: the kit's "thrown back" (`HIM.hurt`) bareheaded, his eyes shut. */
 const KNOCKED = bare("knocked off his feet", at(TOP.slice(6), 0, 6), at(BARE_HEAD, -1, 0), at(FALL_LEGS, 0, 10), [["S", "b"], 9, 5], [["S", "b"], -1, 4], [["z.z"], 4, 4]);
@@ -301,6 +308,8 @@ export interface Motion extends HimState {
   stood: number;
   /** Something that hurts is near him (`threatNear`, order 94): he holds his breath. */
   threat: boolean;
+  /** The level is won and the sky over it is his (order 137, `LevelDef.skyEnd`): standing, he looks up at it. */
+  gaze?: boolean;
 }
 
 /**
@@ -372,6 +381,7 @@ export function motionFrame(b: Body, s: Motion): Frame {
   }
   // The snappy body runs leaning, from its first step (a full run in two): no walk-up it has no time for, and no lean that comes and goes.
   if (walking) return eight ? MOTION.lean[k8] : s.pace > 1 ? MOTION.lean4[k] : HIM.run[k];
+  if (s.gaze) return Math.floor(s.t / 30) % 2 ? MOTION.lookUpBreath : MOTION.lookUp;
   // His idle, the breath and the blink (order 94): only after a moment standing, and held while something that hurts is near; from the
   // first step he stood until then. Both still go by the clock, the blink at the breath's turn, so with reduced motion his drawing never
   // comes back to a picture it left (`render/reduced.test.ts`).

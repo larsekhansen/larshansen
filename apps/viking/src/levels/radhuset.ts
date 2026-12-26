@@ -1432,6 +1432,7 @@ export const RADHUSET: LevelDef = {
     },
     {
       label: { nb: "Taket", en: "The roof" },
+      warns: true,
       lines: { nb: ["Klokkene kommer og går.", "Vent på den neste."], en: ["The bells come and go.", "Wait for the next one."] }
     }
   ],

@@ -17,6 +17,7 @@ import { tbaneDoor } from "../render/furniture";
 import { FOE_INK, SHADES, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
 import { part, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, turned, type Piece } from "../alive/frames";
+import { bareRaft, hisBygdoy } from "./bygdoyHis";
 import { QUAY, drawProp, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
 import { CAST, box as pbox, carvedWood, dot, dragonHead, logWall, made, painted, pool, prop, shingles, tone, type Grid, type Stuff } from "../alive/props";
@@ -967,13 +968,16 @@ const RAFT_ROPE: Stuff = { name: "raft rope", ramp: [mix(M.rope, INK, 0.3), M.ro
 /** A raft's or a boat's piece is 76 x 64: its deck's left end at (6, 54). */
 const RAFT_OX = 6;
 const RAFT_OY = 54;
-function raftPiece(g: Grid) {
+/** Its hull with the cabin, its rig (order 137: while Loki's sail hangs there it is drawn without its own), or both. */
+type RaftPart = "all" | "hull" | "rig";
+function raftPiece(g: Grid, part: RaftPart = "all") {
   const w = 4 * TILE;
   const B = (i: number) => tone(BALSA, i);
   const Bm = (i: number) => tone(BAMBOO, i);
   const Rp = (i: number) => tone(RAFT_ROPE, i);
   const S = (i: number) => tone(SAILCLOTH, i);
   const at = (x: number, y: number, c: string | null) => dot(g, RAFT_OX + x, RAFT_OY + y, c);
+  if (part === "rig") return raftRig(at, B, S);
   // The logs side by side, their round ends toward us: each eight wide, lit at its top left, its rings, darker and wet at the water.
   for (let k = 0; k < w; k += 8)
     for (let r = 0; r < 7; r++)
@@ -1003,7 +1007,10 @@ function raftPiece(g: Grid) {
       at(i, -27 + r, r === 8 ? tone(REEDS, 0) : (i + r * 2) % 4 === 0 ? tone(REEDS, 1) : lit ? tone(REEDS, 4) : tone(REEDS, 2));
     }
   }
-  // The A-shaped mast of two poles, its yard, the square sail in its cloths with the sun on it.
+  if (part === "all") raftRig(at, B, S);
+}
+/** The A-shaped mast of two poles, its yard, the square sail in its cloths with the sun on it. */
+function raftRig(at: (x: number, y: number, c: string | null) => void, B: (i: number) => string, S: (i: number) => string) {
   for (let r = -52; r < 0; r++) {
     const spread = Math.round(((r + 52) / 52) * 6);
     at(44 - spread, r, mix(P.woodDark, WHITE, 0.12));
@@ -1049,8 +1056,8 @@ function reedPiece(g: Grid) {
       at(36 + k, r, red ? (k % 4 === 0 ? mix(P.sailStripe, WHITE, 0.15) : P.sailStripe) : k % 4 === 0 ? tone(SAILCLOTH, 2) : tone(SAILCLOTH, 1));
     }
 }
-function balsaRaft(at: { x: number; y: number }) {
-  prop("balsa raft", [BALSA, BAMBOO, REEDS, SAILCLOTH, RAFT_ROPE], "", 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, raftPiece);
+function balsaRaft(at: { x: number; y: number }, part: RaftPart = "all") {
+  prop("balsa raft", [BALSA, BAMBOO, REEDS, SAILCLOTH, RAFT_ROPE], part === "all" ? "" : part, 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, (g) => raftPiece(g, part));
 }
 function reedBoat(at: { x: number; y: number }) {
   prop("reed boat", [REEDS, RAFT_ROPE, SAILCLOTH], "", 76, 64, at.x - RAFT_OX, at.y - RAFT_OY, reedPiece);
@@ -1400,6 +1407,8 @@ function osebergPiece(g: Grid) {
     at(Math.round(mx + 2 - (mx - OSEBERG_X0 - 6) * k), Math.round(OSE_TOP + (OSEBERG_TOP - 6 - OSE_TOP) * k), STAY);
   }
 }
+/** The ship and what holds it, pixel by pixel, for the test that nothing of Loki's is on it (order 137). */
+export const OSEBERG = { x: OSE_LEFT, y: OSE_TOP, w: OSE_W, h: OSE_H, piece: osebergPiece };
 function longship() {
   if (!seen(OSE_LEFT, OSE_LEFT + OSE_W)) return;
   prop("oseberg ship", [SHIP_OAK, CRADLE], "", OSE_W, OSE_H, OSE_LEFT, OSE_TOP, osebergPiece);
@@ -1929,6 +1938,7 @@ export const BYGDOY: LevelDef = {
     },
     {
       label: { nb: "Kon-Tiki", en: "Kon-Tiki" },
+      warns: true,
       lines: { nb: ["Kon-Tiki: balsa og tau, 101 dager over Stillehavet.", "Balsaen her ute er nyere. Den tåler mindre."], en: ["Kon-Tiki: balsa and rope, 101 days across the Pacific.", "The balsa out here is newer. It takes less."] }
     },
     {
@@ -1989,10 +1999,11 @@ export const BYGDOY: LevelDef = {
     ledges: { "=": GALLERY, _: ROOFING, "-": STEPS, "^": RIDGE },
     carrier(i, at, v) {
       if (i === 0) ferry(at, v.t);
-      else if (i === 1) balsaRaft(at);
+      else if (i === 1) balsaRaft(at, bareRaft(at) ? "hull" : "all");
       else reedBoat(at);
     },
     timed: (i, v) => drawOar(OARS[i], v.t, M.oakLight),
+    dressed: (his) => hisBygdoy(his, { floor: FLOOR, raft: (t) => carrierAt(RAFT, t), rig: (at) => balsaRaft(at, "rig") }),
     enemy(e, v) {
       if (!e.alive) return false;
       if (e.def.look === "crab") drawFoe(e, foeFrame(e, v.t, CRAB), CRAB.w, CRAB.h);

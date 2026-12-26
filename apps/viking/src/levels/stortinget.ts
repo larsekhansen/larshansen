@@ -1592,6 +1592,7 @@ export const STORTINGET: LevelDef = {
     },
     {
       label: { nb: "Strømførende", en: "Live rail" },
+      warns: true,
       lines: { nb: ["Ikke gå i sporet. Den røde skinna er strømførende.", "Tavla sier når neste tog står her."], en: ["Keep out of the track. The red rail is live.", "The board says when the next train stands here."] }
     },
     {

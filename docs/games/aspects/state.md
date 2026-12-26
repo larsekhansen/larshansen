@@ -303,6 +303,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 26 December 2026 (the lead, after order 137, PR #479): 3.** Three moments to tell about: the hut full of lamps, the camp with nobody in it, and the bust that is chocolate. Still nothing new to do, and no curve for the whole game.
+
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.** Two moments to tell about, at the church tower and at Ekeberg's last flag. Whether a runner sees the second is not known. Nothing new to do, and there is still no curve for the whole game.
 
 **Held on 26 December 2026 (the lead, after order 134, PR #469): 3.** The first thing in the game that is there to be played with: on the long rides of four levels he can play the theme with his feet (`apps/viking/tools/review/o134/after.md`). Something is within reach for 76 % of the standing still at Holmenkollen, 43 at Stortinget, 36 at Akerselva and 15 at Rådhuset. The builder proposed half a step. The waits are as long as they were, five more levels stand still as much, there is still no curve for the whole game, and nobody has said whether a ride feels shorter.
@@ -340,6 +342,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
 ## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** Nine signs of 58 warn, and go before one that only tells. At Langkaia, by the roofs and in English, the raft's words come 10 steps after its sign (74 before). No newcomer has been watched.
 
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.5.** At Langkaia the raft's words now come before the raft for somebody who runs along the quay. By the roofs, in English, they come at about the jump. No newcomer has been watched.
 
@@ -420,6 +424,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** At each flag in the forest something is taken away and something quieter comes, and it stays. At Bygdøy what comes back is what the museums keep. Lars has not been asked again whether it feels like Oslo.
 
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.5.** Each flag at Gamle Oslo changes the largest thing on the screen for good, and what comes back is a clear winter night as the town has them. Lars has not been asked again whether it feels like Oslo.
 
@@ -522,6 +528,8 @@ Red team: uphold (2.5 to 2.5). Integer grid and clean sheets; large flat two-ton
 
 ## V3 Colour, light & atmosphere: 3.5 of 5 (target 4, weight 2, confidence medium)
 
+**Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** A night that is dark and not empty: stars, shining night clouds, glow-worms, fireflies, and a test that none of it shows him anything he did not see before. The builder proposed half a step at Nordmarka. It still waits for somebody who looks at the dark places on a phone, and the best of it comes when a runner is already leaving.
+
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.5.** The sky after Gamle Oslo's last flag is the largest and calmest the game has, and his light lies on snow, glass and copper until it goes. The builder proposed half a step. It still waits for what order 126 named: somebody who looks at the dark places on a phone.
 
 **Held after order 126 (the lead, 24 December 2026): 3.5.** Since order 126 (ADR 0104) the seven dark places have a light that falls too, so every place but the mound's inside has one: a dark made of what stands there, lamps that reach the ground, warm against cold, and three sunrises that come up over seconds and lie on the ground. What he takes keeps its colour at every quality step. Of the three things that kept it from 4 after order 124 the first is done. Two stand: nothing beside him takes the light, and nobody has looked on a phone, where dark places are hardest. The implementer proposed 4. It moves to 4 if Lars finds the dark places right on his phone (order 126's issue for him) (`apps/viking/tools/review/o126/after.md`).
@@ -549,6 +557,8 @@ Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to 
 - **G69** (V3.1; impact 2, effort S): The hero's separation from grounds is not tested, and day backdrops sit close to the lane in value.
 
 ## V4 Readability & visual hierarchy: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Held on 26 December 2026 (the lead, after order 137, PR #479): 3.** Looks at a coin under 25 (CIE76) went from 3,991 to 1,356 of 13,734 by day, and from 3,624 to 493 after dark. That is what helps him; he himself waits, as since order 130, for somebody to look for him at speed on a phone.
 
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.** The scarves no longer cross the first jump or the bells, and the white frame is only round a bell he can get to. With his things on and off, 23 of 5,649 looks fell under the line, nearly all of them coins, and no enemy. It waits, as since order 130, for somebody to look for him at speed on a phone.
 
@@ -916,6 +926,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** A trickster who is afraid of the dark, in the level whose whole idea is the dark (`apps/viking/tools/review/o137/after.md`). Eleven levels of sixteen are dressed up, all of line 1 among them. The builder proposed half a step at Nordmarka. Nobody outside the work has said what the game is about.
 
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.5.** Nine levels of sixteen are dressed up, and a sky that is a head could stand in no other game. On line 1 Nordmarka is left, and all of line 2. The builder proposed half a step. Nobody outside the work has said what the game is about.
 

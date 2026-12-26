@@ -47,6 +47,8 @@ const SHORT: Record<string, string> = {
         "nabolaget 3": "the plough's man speaks a third of a second before its time is out"
       })
 };
+/** Signs that only tell, and are cut short by one that warns of what comes next (order 137), on some screen. A new one is a decision. */
+const WARNED = new Set(["langkaia 1", "stortinget 0", "bygdoy 1"]);
 /** Where a ledge he lands on within a jump's time lay behind them for a few steps: the pole throws him further than any rule here knows. */
 const LANDS: Record<string, number> = { "slottet 2": 6 };
 /** Coins more than six tiles from him that may have lain behind one sign's words, at most, along a route. */
@@ -66,6 +68,8 @@ describe("a sign's words are read as he runs, and lie over nothing he needs", ()
         for (const t of told) {
           const key = `${t.level} ${t.sign}`;
           for (const [what, n] of Object.entries(t.over)) if (!(what === "his next landing" && n <= (LANDS[key] ?? 0))) over.push(`${name(t)}: over ${what}, ${n} steps`);
+          // Cut by a sign that warns (order 137): up as long as any must be, and only one that tells.
+          if (t.end === "warning" && t.up >= TIME.least && WARNED.has(key)) continue;
           if ((t.from < 0 || t.up < t.whole) && !SHORT[key]) short.push(`${name(t)}: ${t.up} of ${t.whole} steps (${t.end})`);
         }
         expect(over).toEqual([]);
@@ -143,6 +147,33 @@ describe("whose words are up", () => {
     expect(a.run(wholeOf(sign(0).lines) - 22, { at: null })?.sign.i).toBe(0);
     expect(a.run(20)?.sign.i).toBe(1);
     expect(a.run(stayOf(sign(1).lines) + 5)).toBeNull();
+  });
+
+  test("a sign that warns waits a second and a half for one that only tells, not until it is read; and never for less, nor cuts another that warns", () => {
+    const warns = (i: number): Sign => ({ ...sign(i, 60), warns: true });
+    const a = asked();
+    a.run(20, { at: sign(0, 60) });
+    expect(a.run(TIME.least - 21, { at: warns(1) })?.sign.i).toBe(0);
+    expect(a.run(12, { at: null })?.sign.i).toBe(1);
+    // Two that warn wait for each other, as two that tell do; and what waits is not pushed out by one that only tells.
+    const b = asked();
+    b.run(20, { at: warns(0) });
+    b.run(10, { at: warns(1) });
+    b.run(10, { at: sign(2) });
+    expect(b.run(wholeOf(warns(0).lines) - 41, { at: null })?.sign.i).toBe(0);
+    expect(b.run(14)?.sign.i).toBe(1);
+    // One that tells never cuts a warning short.
+    const c = asked();
+    c.run(20, { at: warns(0) });
+    expect(c.run(TIME.least, { at: sign(1) })?.sign.i).toBe(0);
+  });
+
+  test("the signs that warn, of all there are", async () => {
+    const all: string[] = [];
+    let n = 0;
+    for (const st of BUILT) (await loadLevel(st.id)).signs.forEach((s, i) => (n++, s.warns && all.push(`${st.id} ${i} ${s.label.en}`)));
+    expect(all).toEqual(["langkaia 2 The saunas", "akershus 1 The moat", "akershus 2 The saluting battery", "radhuset 3 The roof", "nordmarka 2 The clearing", "stortinget 1 Live rail", "ekeberg 1 The wind", "bygdoy 2 Kon-Tiki", "korketrekkeren 1 The sledge"]);
+    expect(n).toBe(58);
   });
 
   test("standing still a second at the next one brings its words at once", () => {

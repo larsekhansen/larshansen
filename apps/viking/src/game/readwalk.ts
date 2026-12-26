@@ -50,7 +50,7 @@ export interface Told {
   times: number;
   /** What they stepped out of the way of, the times it did. */
   why: Record<string, number>;
-  /** What ended them the last time: their `time`, the `next` sign, a `boss`, the route's `end`, or `away` too long. */
+  /** What ended them the last time: their `time`, the `next` sign, a `warning` before they could have been read, a `boss`, the route's `end`, or `away` too long. */
   end: string;
   /** Steps they lay over what he needs (`needs`), his next landing, by what (none wanted); how many different coins far from him. */
   over: Record<string, number>;
@@ -149,7 +149,7 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
       const room: Room = { w: v.q.w, h: v.q.h, left: v.s.safe.left, right: v.s.safe.right, bar: v.s.bar * u, unit: u, pad: buttons(v.s, p).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h })) };
       const home = homeOf(room, v.type);
       v.said.forEach((l, li) => {
-        const sign: Sign | null = sg ? { i: sg.i, lines: words[touch ? li * 2 + (v.q.keys ? 1 : 0) : li], turned: isTurned(id, sg.i, home) } : null;
+        const sign: Sign | null = sg ? { i: sg.i, lines: words[touch ? li * 2 + (v.q.keys ? 1 : 0) : li], turned: isTurned(id, sg.i, home), warns: def.signs[sg.i]?.warns } : null;
         if (!sign && !l.read.turn && !l.read.next) return;
         let rested = false;
         const met = (place: Place, lines: readonly string[], near: boolean, rests: boolean) => {
@@ -164,7 +164,7 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
         const up = l.read.step({ at: sign, steps: n, cut, wait: n < Math.min(165, l.named || 165), still: Math.abs(b.vx) < 0.1 && b.onGround, home, met });
         if (sign && !l.told.has(sign.i)) l.told.set(sign.i, { level: id, sign: sign.i, screen: v.q.name, lang: l.lang, at: n, from: -1, up: 0, whole: wholeOf(sign.lines), place: "", moved: false, away: 0, times: 0, why: {}, end: "", over: {}, coins: 0, rows: 0, jumps: 0, rested: 0 });
         const turn = l.read.turn;
-        if (was && was !== turn) l.told.get(was.sign.i)!.end = cut ? "boss" : seen + 1 >= stayOf(was.sign.lines) ? "time" : was.away ? "away" : "next";
+        if (was && was !== turn) l.told.get(was.sign.i)!.end = cut ? "boss" : seen + 1 >= stayOf(was.sign.lines) ? "time" : was.away ? "away" : seen + 1 < wholeOf(was.sign.lines) && l.read.next?.warns ? "warning" : "next";
         if (!turn) return;
         const t = l.told.get(turn.sign.i)!;
         if (t.from < 0) Object.assign(t, { from: n, place: turn.place });

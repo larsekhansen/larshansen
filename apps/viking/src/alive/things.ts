@@ -17,16 +17,24 @@ import { frame, lit, paint, pixels, shade, stamp, type Frame } from "./frames";
 // plain shape for each, drawn only if this file never comes (`LOOKS` in `render/pickups.ts`).
 
 const COPPER: Record<string, string> = { G: COIN.shine, c: COIN.face, d: COIN.rim };
-/** The skilling's turn: its face (lit at the top left, the stamp in the middle), turning, on its edge, its back. */
+/**
+ * The skilling's turn: its face (lit at the top left, the stamp in the middle), turning, on its edge, its back. It is a thick coin (order 137): on its edge it
+ * is three pixels of copper with a light down the middle, where it was one dark line that went out against what was behind it a quarter of the time.
+ */
 export const SKILLING: Frame[] = [
   frame("skilling, face", COPPER, [[".ccd.", "cGccd", "cGdcd", "cccdd", ".ddd."]]),
-  frame("skilling, turning", COPPER, [[".cd..", ".Gcd.", ".ccd.", ".ccd.", "..d.."], 0]),
-  frame("skilling, on its edge", COPPER, [["..G..", "..c..", "..c..", "..d..", "..d.."]]),
-  frame("skilling, its back", COPPER, [["..dc.", ".dcG.", ".dcc.", ".dcc.", "..d.."]])
+  frame("skilling, turning", COPPER, [[".ccd.", "cGcd.", "cGdd.", "cccd.", ".dd.."]]),
+  frame("skilling, on its edge", COPPER, [[".cGd.", ".cGd.", ".cGd.", ".cGd.", ".cdd."]]),
+  frame("skilling, its back", COPPER, [[".dcc.", ".dcGc", ".ddGc", ".dccc", "..dd."]])
 ];
+/** The step of its turn (of 40) each of them ends at: least time on its edge, which is where there is least of it. */
+const TURNS = [12, 21, 28, 40];
 
 /** Which of its frames a skilling shows at `t` (each turns on its own clock, by `seed`). */
-const skillingFrame = (t: number, seed: number) => SKILLING[Math.floor((t + seed * 7) / 10) % 4];
+const skillingFrame = (t: number, seed: number) => {
+  const k = (t + seed * 7) % 40;
+  return SKILLING[TURNS.findIndex((end) => k < end)];
+};
 
 /** A skilling at (x, y), turning on the clock (each its own, by `seed`); now and then a glint crosses it. */
 export function skilling(x: number, y: number, t: number, seed: number) {

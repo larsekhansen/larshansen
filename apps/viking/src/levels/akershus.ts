@@ -1107,10 +1107,12 @@ export const AKERSHUS: LevelDef = {
     },
     {
       label: { nb: "Vollgrava", en: "The moat" },
+      warns: true,
       lines: { nb: ["Heisen går opp og ned.", "Kanonen tar ikke hensyn til det."], en: ["The hoist goes up and down.", "The cannon does not take that into account."] }
     },
     {
       label: { nb: "Saluttbatteriet", en: "The saluting battery" },
+      warns: true,
       lines: { nb: ["Tre kanoner på rad, hver skyter deg inn i den neste.", "Ikke len deg bakover."], en: ["Three cannons in a row, each firing you into the next.", "Do not lean back."] }
     },
     {

@@ -29,6 +29,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A lamp in the dark is asked pixel by pixel, not by eye** (order 137): thirty night-lights in a level whose whole idea is that he sees only what his own lamp shows. A test lays every pixel of them, mist too, against everything he looks for, and says
+  which lamp lies on which coin. The same test at Bygdøy found the corner of a picture frame over a rope of the Oseberg ship, that nobody had seen in a picture. *What must never touch gets a test that lays the one on the other, and it first counts that
+  there is something there: its first run had found an empty ship.*
+- **Lay a sketch on the game's own picture** (order 137): seven pieces were drawn, laid on photographs of the level and judged at eight moments each in seconds, before the first build. Three of them moved, and one was drawn anew. *Look before you build;
+  the browser is for what moves.*
+- **A test puts back what it changes** (order 137): two new tests left the view five thousand pixels wide, and a test of Loki's ring, that ran after them, failed in the whole suite and passed alone. *Green alone is not green: the whole suite, before the
+  last measures and not after them.*
+- **Look at what comes after the flag, not only at the flag** (order 137): behind the prow the shield's card came over the portrait before it had moved, and when it lifted he was out of the hall. All tests were green, and the pictures at the flag were
+  good. *For each thing that is told, follow the run until it is over, card and all.*
+- **What stands still in a picture may leap in the game** (order 137): the moon over the forest jumped a hundred pixels each time he did, and had for weeks. Every picture of it was taken with his feet on the ground. *Take one of each new sky in mid jump.*
 - **Lines of colour are not light** (order 136): the first northern lights were drawn as strands in six tones, and they were noodles. Added up as light, given a glow, and only then cut into tones, the same strands were a sky.
   *Draw what the thing is made of, and make pixels of it last.*
 - **What hangs behind everything changes what everything is seen against** (order 136): a far ridge set lower to free his grin came to stand behind the coins over the roofs, and bushes put in to hide trunks that hung in the air were

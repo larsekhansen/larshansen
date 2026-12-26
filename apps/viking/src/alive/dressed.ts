@@ -6,6 +6,7 @@ import { FAR_VIEW_H } from "../render/backdrop";
 import { farAirOf, hazeOf } from "../render/haze";
 import { quality } from "../view";
 import { stamp, type Frame } from "./frames";
+import { piecesMade } from "./ground";
 import { RISE } from "./midground";
 import { ring } from "./ring";
 
@@ -121,6 +122,10 @@ export interface Worn {
   light?: boolean;
   /** Drawn once the light has fallen on the walls (`late`), for what a wall's glare would bleach: Loki on his balcony. */
   late?: boolean;
+  /** A lamp in a wood at night (order 137, ADR 0116): drawn by the level once its dark lies over the street (`nightWorn`), so it glows; it lights nothing but itself. */
+  dark?: boolean;
+  /** One of many that hang on the way between two flags (order 137): it goes with its flag, but the one he sees go there is another. */
+  way?: boolean;
   /** How far it reaches to each side, coming off too. */
   half: number;
   /** The steps until it is itself again and still. */
@@ -161,7 +166,7 @@ const ageOf = (w: Worn) => {
 };
 
 /** The pieces on one layer, those in view, onto the canvas that is the target. */
-export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false) {
+export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false, dark = false) {
   if (!DRESSED.on) return;
   const s = at === 1 || view.reduced ? 0 : Math.round((1 - at) * RISE.now);
   // The camera as the layer's own canvas has it (main.ts's `farPass`): a level's own climb is reckoned from it too.
@@ -170,7 +175,7 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false)
   const down = at !== 1 && view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(now.him.y - view.camYf - FAR_VIEW_H / 2)) : 0;
   view.camY += s;
   for (const w of wornIn(def)) {
-    if (w.at !== at || !!w.late !== late) continue;
+    if (w.at !== at || !!w.late !== late || !!w.dark !== dark) continue;
     const x = at !== 1 && view.reduced && w.own ? Math.round(ringPlace(w).x) : (w.dx ?? 0) + (at === 1 ? w.x : layerX(w.x, at) + view.camX);
     if (x + w.half < view.camX || x - w.half > view.camX + view.w) continue;
     let y = w.y;
@@ -192,6 +197,9 @@ export function lateWorn(stage: Stage, def: LevelDef, v: View) {
   stage.pass(stage.depth(1), () => drawWorn(def, 1, v.t, true), v.sky.phase);
   target(was);
 }
+
+/** Over the dark of a wood, on the street's canvas: his lamps in it (`dark`). The level calls it from its own night. */
+export const nightWorn = (def: LevelDef, t: number) => drawWorn(def, 1, t, false, true);
 
 /** On the near layer's canvas, once the layer is drawn: its pieces, in its haze and its hour. */
 export function farWorn(stage: Stage, def: LevelDef, v: View, keep?: ReadonlySet<number>) {
@@ -224,13 +232,20 @@ const HAZED = 0.5;
 /** After a picture: the next of the level's pieces' pictures is made, and copied once where nobody sees it. */
 let made = 0;
 let madeFor: LevelDef | null = null;
+let pieces = 0;
+let waited = 0;
 export function ahead(def: LevelDef) {
   if (!DRESSED.on) return;
   if (madeFor !== def) (madeFor = def), (made = 0);
+  // A frame that has just made something of the level's own has done enough (three in a row at most: his are to be ready in time).
+  const n = piecesMade();
+  if (n !== pieces && waited < 3) return void ((pieces = n), waited++);
+  waited = 0;
   overheadOf(def)?.ahead();
   const all = wornIn(def).flatMap((w) => w.ahead ?? []);
   const f = all[made++]?.();
   if (f) stamp(f, view.camX - 900, view.camY);
+  pieces = piecesMade();
 }
 
 // --- Over the whole place (order 136, ADR 0115) ------------------------------------------------------------------------------------------

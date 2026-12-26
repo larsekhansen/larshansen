@@ -368,6 +368,7 @@ export const STATE_WORDS: Record<string, Words> = {
   sitting: n("sitting", "sitter"),
   "thrown back by a hit": n("thrown back by a hit", "kastet bakover av et slag"),
   "pushing into a door": n("pushing into a door", "skyver seg inn en dør"),
+  "looking up at the sky he won": n("looking up at the sky he won", "ser opp på himmelen han vant"),
   // Every enemy (`ENEMY_STATES`).
   still: n("still", "i ro"),
   moving: n("moving", "i bevegelse"),
@@ -501,6 +502,7 @@ export const HIM_ROWS: [string, string[]][] = [
   ["sitting", ["sit", "sitBack", "sitForward"]],
   ["thrown back by a hit", ["hurt"]],
   ["pushing into a door", ["push"]],
+  ["looking up at the sky he won", ["lookUp", "lookUpBreath"]],
   ["the old dash and fall, no longer drawn", ["dash", "fall"]]
 ];
 /** An enemy's rows: glammed (in each lean), then its natural self and its marks alone. */

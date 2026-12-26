@@ -568,9 +568,19 @@ describe("the hero in motion (order 94)", () => {
     }
   });
 
+  /** Standing still on plain ground, nothing going on. */
+  const base: Motion = { t: 0, walking: false, landed: 99, deep: false, dashing: false, shield: false, seated: false, slope: 0, thrown: false, entering: false, reduced: false, run: SNAPPY.move.run, pace: 1.25, own: 0, grip: 1, trod: 0, skid: "", drop: 0, rose: false, feather: 99, dashEnd: 99, jumped: 99, braking: false, walked: true, across: false, leg: -1, turned: 99, stood: 200, threat: false };
+
+  test("he looks up at the sky he won (order 137) standing still, and never on his way: not at a run, behind the shield, hurt or seated", () => {
+    const p = on(BODIES[0], 20 * TILE + 5);
+    steps(p, 40, () => IDLE);
+    const at = (o: Partial<Motion>) => motionFrame(p.body, { ...base, ...o, gaze: true });
+    expect([at({ t: 0 }), at({ t: 30 })]).toEqual([MOTION.lookUp, MOTION.lookUpBreath]);
+    for (const o of [{ walking: true, own: 2 }, { shield: true }, { thrown: true }, { dashing: true }, { seated: true }]) expect([MOTION.lookUp, MOTION.lookUpBreath]).not.toContain(at(o));
+  });
+
   test("standing with something that hurts near him (`threatNear`), he holds his breath and does not blink, the whole clock round", () => {
     const p = on(SNAPPY, 20 * TILE + 5);
-    const base: Motion = { t: 0, walking: false, landed: 99, deep: false, dashing: false, shield: false, seated: false, slope: 0, thrown: false, entering: false, reduced: false, run: SNAPPY.move.run, pace: 1.25, own: 0, grip: 1, trod: 0, skid: "", drop: 0, rose: false, feather: 99, dashEnd: 99, jumped: 99, braking: false, walked: true, across: false, leg: -1, turned: 99, stood: 200, threat: false };
     const round = (o: Partial<Motion>) => new Set(Array.from({ length: 360 }, (_, t) => motionFrame(p.body, { ...base, ...o, t })));
     expect(round({})).toEqual(new Set([HIM.stand, HIM.breath, HIM.blink, HIM.breathBlink]));
     expect(round({ threat: true })).toEqual(new Set([HIM.stand]));
