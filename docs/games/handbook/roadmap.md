@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 137, he is afraid of the dark (`orders/137-he-is-afraid-of-the-dark.md`, branch `night-lights`): first three small things (a coin seen all the way round, a warning before a sign that only tells, time to see the sky at Gamle Oslo's end), then Nordmarka, where Loki has hung night-lights shaped like himself through the whole forest, and Bygdøy, whose museums have an exhibition about him (V4, S5, S4; Q1, W2, V3).
 
 ## Next
 
