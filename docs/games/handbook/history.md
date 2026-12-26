@@ -10,6 +10,17 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 137: he is afraid of the dark
+
+Order 137 (`orders/137-he-is-afraid-of-the-dark.md`; branch `night-lights`; built on 26 December and reviewed the same night, PR #479; ADR 0116). Somebody has hung night-lights all through Nordmarka, all with his wig and his shades: the great Loki is afraid of the
+dark. At each flag they go out, it is quite dark for a moment, and then the dark's own light comes up, a little more each time. None of it lights an enemy, a coin or an edge, and a test holds that pixel by pixel. At Bygdøy the museums have an
+exhibition about him, and under each piece is what they really keep; nothing of his is on the Oseberg ship. Before that, three small things: a coin is seen all the way round, a sign that warns goes before one that only tells, and at Gamle Oslo he gets to see the
+sky he won before the card comes.
+
+What was learned: what must never touch gets a test that lays the one on the other. It found the corner of a picture frame over a rope of the Oseberg ship that nobody had seen in a picture.
+
+What it left: for Lars, #481; the rest, coins in the dark first, in #480; five levels of line 2 are in #457.
+
 ## Order 136: he has dressed the northern lights
 
 Order 136 (`orders/136-he-has-dressed-the-northern-lights.md`; branch `northern`; built and reviewed on 26 December, PR #476; ADR 0115). Half of Gamle Oslo upright was an empty night sky, and it is the last level of the first line. Now the

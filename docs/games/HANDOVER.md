@@ -3636,6 +3636,7 @@ Before: `tools/review/o137/before.md`; after, with every number: `after.md`; sco
   (five seconds, or a tap).
 - **The kit's moon leapt a hundred pixels at every jump** in Nordmarka upright. Not any more, but with `&undressed` it does as before.
 - **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #480 (what is left, coins outside the lamp first), and #481 for Lars.
 
 ## Known weak spots, as of order 16
 
