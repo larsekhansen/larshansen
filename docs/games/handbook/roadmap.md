@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 26 December 2026: order 133 (the mills weave for him: Akerselva and Stortinget dressed up at every flag, each by one idea of its own, ADR 0112) reviewed, merged and live (PR #467).
+As of 26 December 2026: order 134 (something to play while he waits: along the rides of Holmenkollen, Akerselva, Stortinget and Rådhuset hang things that sound the theme as he comes to them, ADR 0113) reviewed, merged and live (PR #469).
 Change this file in the same change that makes it wrong. What each round did and what it left,
 newest first: [`history.md`](history.md); a round adds its paragraphs there when it is merged.
 
@@ -9,16 +9,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 | | |
 |---|---|
 | Date | 26 December 2026 |
-| Last live | Order 133, the mills weave for him, PR #467 (reviewed and merged on 26 December); before it orders 132 (PR #464), 131 (PR #462), 130 (PR #459), 129 (PR #456), 128 (PR #453), 127 (PR #449), 126 (PR #445), 125 (PR #442), 124 (PR #438), 123 (PR #435), 122 (PR #432), 121 (PR #429), 120 (PR #426), 119 (PR #423), 118 (PR #420), 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
-| Built, waiting for review | Order 134, something to play while he waits (`played`): things that sound along the rides of four levels (ADR 0113) |
+| Last live | Order 134, something to play while he waits, PR #469 (reviewed and merged on 26 December); before it orders 133 (PR #467), 132 (PR #464), 131 (PR #462), 130 (PR #459), 129 (PR #456), 128 (PR #453), 127 (PR #449), 126 (PR #445), 125 (PR #442), 124 (PR #438), 123 (PR #435), 122 (PR #432), 121 (PR #429), 120 (PR #426), 119 (PR #423), 118 (PR #420), 117 (PR #417), 116 (PR #414), 115 (PR #411), 114 (PR #408), 113 (PR #405), 112 (PR #402), 111 (PR #398), 110 (PR #394), 109 (PR #390), 108 (PR #387), 107 (PR #383), 106 (PR #378), 105 (PR #373), 104 (PR #370), 103 (PR #366), 102 (PR #362), 101 (PR #358), 100 (PR #356), 99 (PR #351), 98 (PR #345), 97 (PR #340), 96 (PR #337), 95 (PR #334), 94 (PR #331), 93 (PR #326), 92 (PR #322), 91 (PR #317), 90 (PR #313), 89 (PR #308), 88 (PR #302), 87 (PR #296), 86 (PR #288), 85 (PR #283), 84 (PR #273), 83 (PR #263), 82 (PR #251), 81 (PR #242), 80 (PR #227), 79 (PR #215), 78 (PR #198), 77 (PR #158), 76 (PR #124), 75 (PR #123), 74 (PR #122), 73 (PR #121), 72 (PR #120), 71 (PR #119), 70 (PR #118), 69 (PR #117), 68 (PR #116), 67 (PR #115), 66 (PR #114), 65 (PR #113), 64 (PR #112), 63 (PR #111), 62 (PR #110), 61 (PR #109), 60 (PR #108), 59 (PR #107), 58 (PR #106), 57 (PR #105), 56 (PR #104), 55 (PR #103), 54 (PR #102), 53 (PR #101), 52 (PR #100), 51 (PR #99), 50 (PR #98), 49 (PR #97), 48 (PR #96), 47 (PR #95), 46 (PR #94), 45 (PR #93), 44 (PR #92), 43 (PR #91), 42 (PR #90), 41 (PR #89), 40 (PR #88), 39 (PR #87), 38 (PR #86), 37 (PR #85), 36 (PR #84), 35 (PR #83), 34 (PR #82), 33 (PR #81), 32 (PR #80), 31 (PR #79), 30 (PR #78), 29 (PR #77), 28 (PR #76) and 27 (PR #74) |
+| Built, waiting for review | Nothing |
 | Lars | Here. Back from his holiday in December; he answers in person or through another of his sessions (7 and 11 December, `conversations.md`). On 23 December, through another session, he moved the team lead from Opus 5.5 to Opus 5.6 once order 123 was live. Standing permission as before ([`conversations.md`](conversations.md)). From his phone he has reported lag; #180 waits for a phone's numbers |
-| Weekly allowance | About 46 % used when order 133 was reviewed on 26 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
+| Weekly allowance | About 47 % used when order 134 was reviewed on 26 December (the week reset at 11:00 on 19 December; a round has cost 1 to 3 points this week); next reset Saturday 26 December 11:00. Since 11 December Lars's rule: never past 75 %, so no new round above about 70 % |
 | Paused? | No. The Opus 5.6 lead took over on 23 December and runs the loop ([`playbook.md`](playbook.md), section 7) |
 
 ## In flight
 
-Order 134, something to play while he waits (`orders/134-something-to-play-while-he-waits.md`, branch `played`; [ADR 0113](../../adr/0113-something-to-play-with.md)): along the chairlift, the ferry, the logs, the train roofs and two
-lifts, where he stands still for up to seven and a half seconds, hang things that sound when he comes to them, a note of the game's own theme each. No rule changes and nothing is won. Built on 26 December, waiting for review.
+Nothing at this line's writing.
 
 ## Next
 
@@ -244,6 +243,8 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   him, by drawing alone; ADR 0111); what it left is GitHub issues #465 (21 enemies not drawn yet) and #466 for Lars; what they may *do* is #448
 - The mills weave for him (Q1, W2, S4, P5): order 133 (PR #467: Akerselva's old mills weave him a gown that grows from flag to flag until it is as large as a factory, and under Stortinget every sign says LOKI;
   one idea a level, given by the place, ADR 0112); what it left, and the nine levels not dressed yet, are in #457, and #468 is for Lars
+- Something to play while he waits (S4, P5, A1, S2): order 134 (PR #469: cowbells by the chairlift, bobbins over the pool, a railway's tell-tales over the train roofs, glass floats and enamel mugs at Rådhuset; standing still he
+  hears the theme, with his feet he plays it, and nothing is won, ADR 0113); what it left is in #470, #472 is for Lars, and so is #471 (a jump off a moving carrier leaves its speed behind: a rule, so his to say)
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.

@@ -3587,6 +3587,7 @@ Before: `tools/review/o134/before.md`; after, with every number: `after.md`; sco
 - **A new level file beside a level** (`<level>Chimes.ts`, as `<level>His.ts`) must match `LEVEL` in `vite.config.ts`, or it lands in the first script.
 - **`&unplayed`** (under `?debug`) leaves it all out, drawn and heard.
 - **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #470 (what is left, Rådhuset first), #472 for Lars, and #471 (a jump off a moving carrier), also his.
 
 ## Known weak spots, as of order 16
 
