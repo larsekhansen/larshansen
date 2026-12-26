@@ -1772,8 +1772,7 @@ function render(alpha: number) {
   feel?.fore(scene.def, sky.phase, drawn.banner, !!shownBubble || !!p.sitting);
   if (!shownBubble) feel?.hint(hint);
   drawFlight();
-  // (On a touch screen the pad puts the note away, for it may have to wait its turn: order 135.)
-  follows(door ?? (bench !== null ? benchStop : null), !touch && state.moved && state.steps > state.helpUntil);
+  follows(door ?? (bench !== null ? benchStop : null), !touch && state.moved && state.steps > state.helpUntil); // on a touch screen the pad puts its note away (`noteTurn`)
   // The touch pad's button says what up does here: go in at a door, sit at a bench.
   const label = !door && bench !== null ? t.sitButton : t.enter;
   if (enterButton.textContent !== label) {

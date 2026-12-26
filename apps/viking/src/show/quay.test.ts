@@ -171,7 +171,8 @@ describe("nothing is written over him", () => {
   });
   test("the page asks before it lets a sign speak or the name come up", () => {
     const main = readFileSync(new URL("../main.ts", import.meta.url), "utf8");
-    expect(main).toContain("const sign = !feel?.holds() && scene.signs.find(");
+    // (Since order 135 a sign's words are feel's file's.)
+    expect(readFileSync(new URL("../render/feel.ts", import.meta.url), "utf8")).toContain("const s = quay.holds() ? undefined : signs.find(");
     expect(main).toContain("if (story?.isConnected || feel?.holds()) {");
   });
 });
