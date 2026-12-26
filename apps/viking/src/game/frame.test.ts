@@ -15,10 +15,10 @@ import { HELD_BAR, LANGS, LEVEL_BARS, MAZE_STYLES, NONE, PLANT, SCREENS, STYLES,
 //
 // On the same walk (order 60): every word a level says in a bubble, in both languages, at 360 and 390 wide upright and 667 wide on
 // its side (every pixel ratio, with and without a notch), is wholly on the screen, off its safe sides, under the bar and clear of the
-// pad: each sign as he comes to it along the route and standing at either end of where it speaks and under it, every line of a boss's
-// words where it first speaks and each as it says it along the route, his own words as the shield is given. As the page shows them:
+// pad: every line of a boss's words where it first speaks and each as it says it along the route, his own words as the shield is given
+// (a sign's words stand elsewhere since order 135: `render/read.test.ts`). As the page shows them:
 // fitted (`render/say.ts`), placed by the kit's rule (`stack`) and the page's (`bossSpots`, `clearest`, `lowered`), measured in the
-// widest font they are seen in here (`render/widest.ts`). `PLANT=edge` plants a fault (a sign's words pushed to the screen's edge
+// widest font they are seen in here (`render/widest.ts`). `PLANT=edge` plants a fault (the words pushed to the screen's edge
 // without the kit's sliding them back), `PLANT=unfit` the page before order 60 (no line broken): the test must fail on each.
 //
 // The bar during a level (order 61): its height at every size the walk frames is the stylesheets' (`render/barmodel.ts`, which reads
