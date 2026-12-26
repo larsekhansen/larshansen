@@ -122,8 +122,8 @@ export interface Worn {
   half: number;
   /** The steps until it is itself again and still. */
   ends: number;
-  /** Its pictures, made one a frame before they are wanted. */
-  ahead?: readonly (() => Frame)[];
+  /** Its pictures, made one a frame before they are wanted; one that is long to make may have a part of the work done in a frame before, and give nothing. */
+  ahead?: readonly (() => Frame | void)[];
   /** Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step; `me` the viking's middle, for one who sees him. */
   draw(x: number, y: number, age: number, t: number, me: View["him"]): void;
 }

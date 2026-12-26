@@ -313,8 +313,9 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     }
     return { area, drew };
   }
+  const TWO_WAYS = new Set(["akerselva", "stortinget"]);
   test("every piece of his, at three sizes", async () => {
-    Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, w: 8192, h: 4001, reduced: false });
+    Object.assign(view, { camX: 0, camY: 0, camXf: 0, camYf: 0, reduced: false });
     const over: string[] = [];
     const unseen: string[] = [];
     for (const id of ORDER) {
@@ -324,8 +325,14 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
       if (id === "slottet") await import("../show/balcony").then(() => new Promise((done) => setTimeout(done, 0)));
       for (const w of worn) {
         const name = `${id}: ${w.name}`;
+        Object.assign(view, { w: 8192, h: 4001 });
         const got = areas(w);
         if (got.drew < 30) unseen.push(name);
+        // Order 133's are larger on an upright screen than on its side: each is measured the way up it is seen.
+        if (TWO_WAYS.has(id)) {
+          Object.assign(view, { w: 8192, h: 8193 });
+          got.area[0] = areas(w).area[0];
+        }
         got.area.forEach((area, i) => {
           const z = SIZES[i];
           const quarter = Math.floor((Math.round(z.field[0] / z.css) * Math.round(z.field[1] / z.css)) / 4);

@@ -3559,6 +3559,20 @@ Before: `tools/review/o132/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met, and who is not drawn yet**: `after.md`.
 - **Issues**: #465 (what is left), #466 for Lars, #448 for what they may do.
 
+## Order 133: the mills weave for him
+
+Order 133 (`orders/133-the-mills-weave-for-him.md`; [ADR 0112](../adr/0112-each-level-dressed-by-one-idea.md), amends 0107; Q1, W2, S4, P5).
+Before: `tools/review/o133/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: Akerselva and Stortinget are dressed up at every flag, each by one idea of its own. Down the river the mills weave leopard cloth, more of it at every flag, until it is a gown as large as a factory; under
+  Stortinget every sign says LOKI. Nine levels are left.
+- **Where**: `levels/akerselvaHis.ts`, `levels/stortingetHis.ts`. DESIGN.md, "He has dressed the city up", has what this round learnt about cloth.
+- **The cat** is at the first flag and at the last. It is the same cat, and the yarn it keeps is the one thing of his that stays.
+- **The band's small names** at Stortinget (`renamed`) are his until the flag they belong to. The boards with the trains' times are not touched (ADR 0044).
+- **The departure board hangs beside the map** at the third flag; do not move the map to the right.
+- **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #457 (what is left, and the levels not dressed yet), #468 for Lars.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

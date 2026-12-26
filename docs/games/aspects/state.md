@@ -166,6 +166,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 26 December 2026 (the lead, after order 133, PR #467): 3.5.** The answer a flag gives is the one orders 129 and 131 gave, at ten more flags. Nobody has felt it on a phone.
+
 **Held on 25 December 2026 (the lead, after order 132, PR #464): 3.5.** Coming near, jumping over, stomping and being hit are now answered by the one they were done to, or its neighbour. A flinch needs a neighbour, and the scripted routes meet eleven in the whole game. Nobody has felt it on a phone.
 
 **Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Twelve more flags answer. Nobody has felt one on a phone with the sound on.
@@ -295,6 +297,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 26 December 2026 (the lead, after order 133, PR #467): 3.** At the river the jokes build for the first time, from a ball of yarn to a gown as large as a factory. Something new to see at ten flags, nothing new to do.
+
 **Held on 25 December 2026 (the lead, after order 131, PR #462): 3.** One more moment that is not like the others, at the end of the fourth level. Nothing new to do in it.
 
 **Held on 25 December 2026 (the lead, after order 129, PR #456): 3.** Fifteen small moments, and nothing new to do in them. A player who dashes past a flag sees the start of the joke and not its end.
@@ -402,6 +406,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 26 December 2026 (the lead, after order 133, PR #467): 3.5.** Akerselva now shows that cloth was made there to somebody who reads no sign, and what each flag gives back is what the thing was for: a bunad, a bale of sailcloth, the day's washing, the map of the lines. Lars has not been asked again whether it feels like Oslo.
 
 **Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Karl Johan on 17 May with the wrong man on the balcony, and the ski jump in a knitted hat, are jokes only this town can have. Lars has not been asked again whether it feels like Oslo.
 
@@ -882,6 +888,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 26 December 2026 (the lead, after order 133, PR #467): 3.5.** Seven levels of sixteen are dressed up, and the last two by one idea each that no other level could have had (ADR 0112) (`apps/viking/tools/review/o133/after.md`). The builder proposed half a step. Nine levels still have only the few pieces that stood there, among them the three darkest, and nobody outside the work has said what the game is about.
 
 **Held on 25 December 2026 (the lead, after order 131, PR #462): 3.5.** Five levels of sixteen have Loki's own things on them now, a flag taking each off, and he himself is nearly caught in the fourth (`apps/viking/tools/review/o131/after.md`). The other eleven still have only the few pieces that stood there, and nobody outside the work has said what the game is about.
 

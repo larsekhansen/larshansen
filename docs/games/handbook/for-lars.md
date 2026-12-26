@@ -793,6 +793,19 @@ https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=3316&y=240
 2. The jump has a knitted hat on. Is it still
    Holmenkollen to you, or a cartoon of it?
 
+## The mills weave for him (133)
+
+Loki has put the old mills along Akerselva back to work,
+on one thing only. It gets longer at every flag. Where it
+begins, and what it becomes:
+https://larshansen.dev/viking/?debug&told&level=akerselva&x=800&y=176
+https://larshansen.dev/viking/?debug&told&level=akerselva&x=3272&y=432
+And under Stortinget every sign says the same. The map:
+https://larshansen.dev/viking/?debug&told&level=stortinget&x=2440&y=272
+1. Did you see that it grows, before the last flag?
+2. The gown is the largest thing of his in the game.
+   Is it Oslo with a joke on it, or only the joke?
+
 ## They have seen you (132)
 
 The pigeons look at you now, and so do most of the others.
