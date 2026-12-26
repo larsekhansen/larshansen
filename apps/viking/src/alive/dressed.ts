@@ -251,7 +251,9 @@ const overs = new Map<LevelDef, Overhead | null>();
 let hanger: ((def: LevelDef) => Overhead | null) | null = null;
 export const hangs = (f: typeof hanger) => void (hanger = f);
 export function overheadOf(def: LevelDef): Overhead | null {
-  if (!DRESSED.on || !def.art.overhead) return null;
+  if (!def.art.overhead) return null;
+  // (Switched off: what was hung is told so, or the level would go on as if it were there.)
+  if (!DRESSED.on) return overs.get(def)?.hour(false), null;
   let o = overs.get(def);
   if (o === undefined) overs.set(def, (o = hanger?.(def) ?? null));
   return o;

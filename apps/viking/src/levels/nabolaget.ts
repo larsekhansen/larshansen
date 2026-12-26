@@ -29,7 +29,7 @@ import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { inTheGround, skyBand, underBand } from "../alive/upright";
-import { hisNabolaget, hung, northern } from "./nabolagetHis";
+import { hanging, hisNabolaget, northern } from "./nabolagetHis";
 import { EDGE, drawProp, edgesAt, tile as textured, CRATE, type Grain } from "../alive/ground";
 import { STORY } from "../game/story";
 import { turnedAgo } from "../alive/parts";
@@ -1013,7 +1013,7 @@ function street(v: View, p: Plough | null) {
   R(hx + 20, g - 30, 14, 14, PAINT.trim);
   R(hx + 21, g - 29, 12, 12, GLASS.farWindow);
   // (Order 136: with his sky over the town nobody is in there, and the sky is in the glass.)
-  if (hung.t !== v.t) light(hx + 21, g - 29, 12, 12);
+  if (!hanging(v.t)) light(hx + 21, g - 29, 12, 12);
   railing("bars", hx, TERRACE.right, TERRACE.top - 10, 10, 24);
   // Its upper floor, set back, and the roof.
   plankWall(hx + 8, TERRACE.top - 40, 6 * TILE - 16, RED, RED_LINE, TERRACE.top);
@@ -1497,7 +1497,7 @@ function flourish(age: number, v: View) {
   if (view.reduced) return;
   const k = Math.min(1, age / 60);
   // (Since order 136 real ones stand there by then, and need no flare.)
-  for (let i = 0; i < (hung.t === v.t ? 0 : 5); i++) {
+  for (let i = 0; i < (hanging(v.t) ? 0 : 5); i++) {
     const y = 4 * TILE + i * 6 + Math.round(Math.sin(age * 0.05 + i) * 4);
     R(YELLOW.x - 40, y, YELLOW.w + 80, 2, `rgba(125, 255, 170, ${(0.18 * k * (1 - i / 6)).toFixed(3)})`);
   }

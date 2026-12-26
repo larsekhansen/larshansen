@@ -527,6 +527,8 @@ export function eyes(): { x: number; y: number } {
 
 /** The step the lights were last drawn at. */
 export const hung = { t: -1, here: true };
+/** Whether it hangs over the town in the picture of this step. */
+export const hanging = (t: number) => hung.here && hung.t === t;
 /** The part that is letting go, and how far it has come (0 to 1): never farther than its poses are made, and it catches up when they are. */
 const going = { flag: -1, at: 1 };
 /** The step they came up at: as he comes to the place they are made in small parts, and then they light up, over `RISES` steps; null while they are not made. */
