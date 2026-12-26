@@ -561,13 +561,16 @@ export function under(y: number): () => void {
 /** Loki himself on the palace's balcony (order 131, ADR 0110): a file of its own, asked for as Slottet begins. */
 const upstairs = (): Promise<ReturnType<typeof import("../show/balcony").onBalcony>> => import("../show/balcony").then((m) => m.onBalcony());
 
+/** And on a roof on Ekeberg (order 136), asked for as Ekeberg begins. */
+const outside = (): Promise<ReturnType<typeof import("../show/railing").onRailing>> => import("../show/railing").then((m) => m.onRailing());
+
 // --- What a level is handed ----------------------------------------------------------------------------------------------------------------
 
 export const WARDROBE = {
   PLAIN, INK, once, smooth, clamp, under, splash, star, gull, LANDS, shades, hairOn, lips, looseWig, glow, stamp, R,
   soft, boa, BOA_ENDS, boots, BOOTS_ENDS, BOOT_PICTURES, bollard, BOLLARD_ENDS, BOLLARD_PICTURES, onBollard, smallShades, tumbling,
   flagstaff, TIGHTS_ENDS, TIGHTS_PICTURES, lighthouse, DYNA_ENDS, DYNA_PICTURES, leopard,
-  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, heard
+  pix, put, fill, rows, turn, flipped, framed, frame, wig, upstairs, outside, heard
 };
 export type Wardrobe = typeof WARDROBE;
 dresser((def): readonly Worn[] => def.art.dressed?.(WARDROBE) ?? []);

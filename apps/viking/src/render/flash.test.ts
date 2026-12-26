@@ -322,8 +322,9 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     for (const id of ORDER) {
       const def = await loadLevel(id);
       const worn = def.art.dressed ? wornIn(def) : [];
-      // (Loki on his balcony is a file of its own, asked for as the level's list is made: here before he is measured.)
+      // (Loki on his balcony, and at his railing, is a file of its own, asked for as the level's list is made: here before he is measured.)
       if (id === "slottet") await import("../show/balcony").then(() => new Promise((done) => setTimeout(done, 0)));
+      if (id === "ekeberg") await import("../show/railing").then(() => new Promise((done) => setTimeout(done, 0)));
       for (const w of worn) {
         const name = `${id}: ${w.name}`;
         Object.assign(view, { w: 8192, h: 4001 });

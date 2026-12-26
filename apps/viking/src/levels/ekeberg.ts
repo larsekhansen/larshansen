@@ -1,3 +1,4 @@
+import { hisEkeberg } from "./ekebergHis";
 import { box, column, layerWorldX, lit } from "@larshansen/pixelkit/backdrop";
 import { carrierShown, pathPeriod, pathSteps, stopAt, type CarrierDef, type Path } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
@@ -1380,7 +1381,9 @@ export const EKEBERG: LevelDef = {
       return true;
     },
     shot: (s, v) => drawLookShot(s, v.enemies[s.by]?.def.look),
-    flourish: (age, v) => flourish(age, v)
+    flourish: (age, v) => flourish(age, v),
+    // The hill screams, and for whom (order 136, `ekebergHis.ts`).
+    dressed: (his) => hisEkeberg(his, { park: G1 * TILE, bank: 12 * TILE, terrace: T * TILE })
   }
 };
 

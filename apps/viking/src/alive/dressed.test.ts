@@ -24,7 +24,7 @@ import { WARDROBE } from "./wardrobe";
 // dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -35,7 +35,7 @@ const CLOSER = { closer: { w: 181, h: 401, at: 16 } } as const;
  */
 const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
 /** Pieces as wide as a building: their near side is where they begin, not beside their middle. */
-const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot"]);
+const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot", "two birches hand in hand"]);
 /**
  * Seen for less than a second before its flag, upright: the red house's window, the first thing past Kruttverket, on which there may be nothing of his
  * (order 136). What that flag lets go of is over him in the sky all the way (`Art.overhead`); this is its echo.
@@ -302,7 +302,7 @@ describe("he has dressed the city up (order 129)", () => {
         }
     lights.length = 0;
     // His boa's lamp burns pink; the crane's cab and the ship's ports are lit whoever has them; plain, a lamp is a lamp, the lighthouse has its light, the clock its lamp.
-    expect(Object.fromEntries(by)).toEqual({ "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "his: ship": ["window"], "plain: ship": ["window"] });
+    expect(Object.fromEntries(by)).toEqual({ "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "plain: two lamps that scream": ["lamp"], "his: ship": ["window"], "plain: ship": ["window"] });
   });
 
   test("only scenery changes back: nothing that draws an enemy, a hazard or a ledge asks a flag what it has taken off", () => {
