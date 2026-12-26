@@ -818,7 +818,7 @@ https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=440
 https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=4150
 And Ekeberg, where everybody screams for somebody. Walk
 right, past the whole wood; and then who it was for:
-https://larshansen.dev/viking/?debug&told&level=ekeberg&x=2480
+https://larshansen.dev/viking/?debug&told&level=ekeberg&x=2550
 https://larshansen.dev/viking/?debug&told&level=ekeberg&x=3120
 1. Is the sky beautiful as well as silly, and is the
    one you get back worth having fought for?
