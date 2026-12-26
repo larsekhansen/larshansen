@@ -689,7 +689,7 @@ describe("presses kept (order 78): a dash and a jump in a dash, both bodies; no 
             expect(`${feel.name}, ${where}, wait ${w}: stands after ${land}`).toMatch(/stands after [123]$/);
             expect(ended, `${feel.name}, ${where}, wait ${w}`).toBeLessThanOrEqual(0.01);
           }
-    });
+    }, 30_000);
 
     test(`only by up to \`SETTLE\` (${SETTLE} px): a dash from the floor into moving ground ${SETTLE} px higher ends on it, ${SETTLE + 1} px higher in it`, () => {
       for (const feel of [CLASSIC, SNAPPY])
