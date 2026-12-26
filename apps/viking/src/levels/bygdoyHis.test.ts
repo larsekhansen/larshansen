@@ -52,6 +52,14 @@ describe("he is the exhibition (order 137)", () => {
     }
   });
 
+  test("behind the prow all is told before the shield lies in his way and holds the game", () => {
+    const oils = list().find((w) => w.flag === 5)!;
+    // (Seventeen steps on the proved route, ten for one who comes faster; his hair is the pink of it.)
+    const pink = (age: number) => drawn(oils, age).filter((r) => r[4] === ENEMY.hotPink || r[4] === ENEMY.lime).length;
+    expect(pink(0)).toBeGreaterThan(20);
+    expect(pink(9)).toBe(0);
+  });
+
   test("the raft has its own sail or his, never both and never none; and without him it is as it always was", () => {
     const flags = newPlay(BYGDOY).flags;
     const at = (t: number, raised: number | null) => {

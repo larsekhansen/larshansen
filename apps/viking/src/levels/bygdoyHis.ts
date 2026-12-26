@@ -105,9 +105,8 @@ function plate(his: His, x: number, foot: number, his2 = false) {
   else R(x - 2, foot - 15, 5, 1, "#8b8a80"), R(x - 2, foot - 13, 4, 1, "#8b8a80");
 }
 /** The same on a wall: his with his hair and his shades on it until the flag, and then the museum's own. */
-function label(his: His, x: number, y: number, age: number) {
+function label(his: His, x: number, y: number, mine: boolean) {
   const { R } = his;
-  const mine = age < 30;
   R(x, y, 11, 8, IRON[1]), R(x + 1, y + 1, 9, 6, mine ? "#f7d3ea" : "#f2efe4");
   if (mine) R(x + 2, y + 1, 3, 2, E.hotPink), R(x + 2, y + 3, 3, 1, E.line), R(x + 3, y + 4, 1, 1, SKIN[2]), R(x + 6, y + 2, 3, 1, E.magenta), R(x + 6, y + 4, 2, 1, E.magenta);
   else R(x + 2, y + 2, 7, 1, "#8b8a80"), R(x + 2, y + 4, 5, 1, "#8b8a80");
@@ -260,7 +259,7 @@ function banner(his: His) {
       const top = foot - 152;
       // (Uncovered as it goes: the lower half first.)
       if (age >= 0) stamp(plan(), x - 23, foot - 114);
-      label(his, x - 5, foot - 50, age);
+      label(his, x - 5, foot - 50, age < 30);
       if (age >= PLAIN) return;
       if (age < 24) for (const s of [-1, 1]) R(x + s * 20, top - 5, 1, 6, "#6f6350");
       if (age < 0) R(x - 25, top - 1, 50, 2, GOLD[1]);
@@ -500,7 +499,7 @@ function bust(his: His) {
     ahead: [...Array.from({ length: 7 }, (_, k) => () => peeled(k)), ...[0, 1, 2, 3].flatMap((n) => [() => half(-1, n), () => half(1, n)]), bucket],
     draw(x: number, foot: number, age: number, t: number) {
       bracket(x, foot);
-      label(his, x - 5, foot - 11, age);
+      label(his, x - 5, foot - 11, age < 30);
       const top = foot - 14;
       if (age >= 48) stamp(bucket(), x - 15, top - 38);
       if (age >= PLAIN) return;
@@ -595,17 +594,18 @@ function portrait(his: His) {
     draw(x: number, foot: number, age: number, t: number) {
       // (Clear of the ship's stay, that comes down to the prow behind the lower corner: nothing of his lies on the ship.)
       const [l, y] = [x - W / 2, foot - 110];
-      label(his, l - 15, y + 34, age);
-      const on = age < 0 ? 1 : 1 - smooth(clamp((age - 14) / 12));
+      label(his, l - 15, y + 34, age < 7);
+      // (The shield lies ten to seventeen steps on, and holds the game while it is shown: by then the blind is up, and what hung behind it hangs beside the shield.)
+      const on = age < 0 ? 1 : 1 - smooth(clamp((age - 2) / 7));
       if (on < 1) stamp(weaving(), l + B, y + B);
       if (on > 0) {
-        if (on === 1) stamp(paint(age < 3 ? "grin" : "oh"), l + B, y + B);
+        if (on === 1) stamp(paint(age < 0 ? "grin" : "oh"), l + B, y + B);
         else stamp(rolled(Math.min(5, Math.floor((1 - on) * 6))), l + B - 1, y + B);
       }
-      stamp(frame(age < 0 ? 0 : age >= PLAIN ? 5 : Math.min(5, Math.max(0, Math.floor((age - 26) / 8) + 1))), l, y);
+      stamp(frame(age < 0 ? 0 : age >= PLAIN ? 5 : Math.min(5, Math.max(0, Math.floor((age - 12) / 8) + 1))), l, y);
       // The gilding, in flakes.
-      if (age > 26 && age < 90) for (let i = 0; i < 16; i++) {
-        const q = age - 26 - (i % 8) * 4;
+      if (age > 12 && age < 76) for (let i = 0; i < 16; i++) {
+        const q = age - 12 - (i % 8) * 4;
         if (q < 0 || q > 26) continue;
         R(Math.round(l + rnd(i, 7) * W + Math.sin(q / 5 + i) * 2), Math.round(y + (i < 8 ? 4 : 30) + q * 0.45), 1, 1, GOLD[2 + (i & 1)]);
       }
@@ -693,7 +693,7 @@ export function hisBygdoy(his: His, at: Places): Worn[] {
     { name: "sail with his face", flag: 3, ...on, x: 1998, y: floor, half: 130, ends: 116, ...sail(his, at) },
     // (In the longship's hall after the light has fallen on its walls, or the dusk up there makes grey of the gold.)
     { name: "bust of gold foil", flag: 4, ...on, late: true, x: 2566, y: floor - 38, half: 60, ends: 92, ...bust(his) },
-    { name: "portrait", flag: 5, ...on, late: true, x: 3174, y: 224, half: 30, ends: 92, ...portrait(his) },
+    { name: "portrait", flag: 5, ...on, late: true, x: 3174, y: 224, half: 30, ends: 78, ...portrait(his) },
     { name: "small ones that nod", flag: 6, ...on, x: 3822, y: floor - 60, half: 74, ends: 86, ...shop(his) }
   ];
 }
