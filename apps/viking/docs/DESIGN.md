@@ -1024,6 +1024,26 @@ use it for? Then make one sketch of the whole level in a row, before any piece i
 - **Upright and on its side are two pictures**: ask `view.h > view.w` and draw it smaller (the gown) or stand it lower (the chimney, the dummy, the map).
 - **Brick near the water goes pale** (`brickAt`), and **where a ledge's yellow edge goes by in front of leopard there is pink** (the gown's tier on its side, its two rows of boa upright): yellow on orange is under 25.
 
+**Gamle Oslo: something over the whole level** (order 136, ADR 0115). `Art.overhead(his)` gives an `Overhead` (`alive/dressed.ts`): `draw(ages, t, still, top)`, with how long ago each flag let go its part; `ahead()`, a small part of what comes
+next, made after the picture; `hour(here)`, whether it is the hour it hangs in. `agesOver` is its clock, and stops while a boss is awake. Upright the tall sky asks for it (`LIGHTS` in `alive/upright.ts`), on its side
+`heaven` in `render/feel.ts`. How the lights are made (`levels/nabolagetHis.ts`):
+
+- **Everything is strands.** A `Strand` has two states, `his` (a lock that curls) and `sky` (a ray that hangs straight). A pose between is a mix of the two, so a part that lets go never becomes another picture. To move a lock, change its `fall` or `crown`.
+- **Light is gathered, then inked.** Strands add up in four sums (pink, lime, green, blue), get a glow (`bloom`), and only then become six tones each (`RAMPS`, `ALPHA`). Drawn as six-tone lines from the start they were noodles.
+- **The face** (`face`, `lens`) is a dark violet, two holes, a grin of light. The shades are drawn after the hair. When they go, each hole drifts outward and gets a cloud's lit top.
+- **A sheet is a sky at one moment**: `[state, pose, wave]`. Seven poses a flag, four waves of a sky at rest, one faded into the next. `making` makes a sheet in about thirty small parts of one to two milliseconds each. `want` says what is needed next.
+- **One part of him lets go at a time.** Two flags close together, or the fifth's part held half way by the plough, are caught up with one after the other, a little faster, never as a jump.
+- **What stands on the ground has `light: true`** where it only lays light on what is there already (`Worn.light`): nothing of its own on the lane. `late: true` draws it after the level's own lamps, or their light hides it.
+- **Look at it without a browser**: `sheet(w, [state, pose, wave]).ink` is a picture in numbers. Sketch the whole sky before finishing a lock of it.
+- **Kruttverket and the yellow house have nothing of his on, before or over them.** The last lock is short for that reason (`LOW`).
+
+**Ekeberg: everybody screams** (`levels/ekebergHis.ts`). `somebody(his, fan, mood)` draws a spruce, a birch, an oak or a lamp with a face and hands in one of eight moods, and `moodAt(age, [...])` says which one when. To let something else scream, give it a `kind` in
+`body`. It grows from flag to flag, and one of them is always late. What it taught:
+
+- **A crowd goes on the near layer** (0.4), where it is in view for two or three seconds. On the lane a runner is past before it has fallen silent.
+- **That layer rises as he climbs**: whoever stands on it needs a trunk that goes on down (`trunk`), and bushes at the foot, low. High dark bushes hid the coins in front of them.
+- **He himself** is `show/railing.ts`, on a crag of his own behind the restaurant, for the deck's railing is out of the picture upright. `AT` has the steps of the show.
+
 `?debug&undressed` shows the level without any of it.
 
 ## As close as the level allows

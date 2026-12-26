@@ -303,7 +303,10 @@ export function* bloom(l: Light, k: 0 | 1 | 2 | 3): Generator<void, Float32Array
   const [w, h] = [l.w >> 1, l.h >> 1];
   const src = l.lit[k];
   const a = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * 2 * l.w + x * 2; a[y * w + x] = (src[o] + src[o + 1] + src[o + l.w] + src[o + l.w + 1]) / 4; }
+  let any = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * 2 * l.w + x * 2; any += a[y * w + x] = (src[o] + src[o + 1] + src[o + l.w] + src[o + l.w + 1]) / 4; }
+  // (No light of that colour in this sky: no glow of it either.)
+  if (!any) return a;
   yield;
   const t = new Float32Array(w * h);
   const [R, f] = [4, 1 / 9];
@@ -529,8 +532,19 @@ const going = { flag: -1, at: 1 };
 /** The step they came up at: as he comes to the place they are made in small parts, and then they light up, over `RISES` steps; null while they are not made. */
 let lit: number | null = 0;
 const RISES = 40;
+/** When this frame's sky was drawn, and how long a frame takes from there to the end: one that takes longer has something else new in it, and the sky waits (ADR 0103). */
+const frame = { from: -1, usual: 0 };
+function full(): boolean {
+  if (frame.from < 0) return false;
+  const took = performance.now() - frame.from;
+  const more = frame.usual > 0 && took > frame.usual * 1.2 + 2;
+  frame.usual = frame.usual ? frame.usual + (Math.min(took, frame.usual * 1.5) - frame.usual) * 0.05 : took;
+  frame.from = -1;
+  return more;
+}
 export const northern: ReturnType<NonNullable<LevelDef["art"]["overhead"]>> = {
   draw(ages, t, still) {
+    frame.from = performance.now();
     const w = (view.w + 3 + DRIFT[lying()] * 2) & ~1;
     const { x, y } = eyes();
     // Come here at once (a level begun, a picture asked for): what is wanted is made whole. Else nothing is, in the middle of a run.
@@ -577,6 +591,7 @@ export const northern: ReturnType<NonNullable<LevelDef["art"]["overhead"]>> = {
   },
   // As much as there is room for in a frame; more of it while they are not up yet, and for the first flag, which comes soon.
   ahead() {
+    if (full() && lit !== null) return;
     const from = performance.now();
     const most = lit === null ? 6 : hung.t < 150 ? 2.5 : 1.2;
     while (work() && performance.now() - from < most);

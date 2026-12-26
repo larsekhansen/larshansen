@@ -247,6 +247,8 @@ GitHub issues labelled `aspects`, and its rounds come first, in this order (each
   hears the theme, with his feet he plays it, and nothing is won, ADR 0113); what it left is in #470, #472 is for Lars, and so is #471 (a jump off a moving carrier leaves its speed behind: a rule, so his to say)
 - Read it while you run (V4, I1, S5): order 135 (PR #473: a sign's words stand in the sky under the bar, on a phone on its side at the foot between the thumbs; never over him or what he needs, and long enough to read: 223 of 232 signs
   along the proved routes, 92 before, ADR 0114); what it left is in #474, Langkaia's three signs in seven seconds first, and #475 is for Lars
+- He has dressed the northern lights (V1, V3, Q1, W2, S4; S5, V4): order 136 (over Gamle Oslo the northern lights are Loki's head until the flags have let them go, and what is given back is better than what was there, ADR 0115; at Ekeberg everything on the hill
+  screams as for a star, and at the end he does; four small things out of the way in the first three levels); line 1 is dressed; the levels left are in #457
 - Lars: thirty minutes with sound on his phone, and someone else handed it: `../aspects/README.md`, "What only Lars can judge"
 
 The list below is what was open before the map; much of it is folded into the map's gaps.
