@@ -1065,6 +1065,7 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 - **The raft's sail**: while his hangs there, `bareRaft` has the raft drawn without its own (`balsaRaft(at, "hull")`), and the piece draws the old rig under his cloth. It rides, so `alive/dressed.test.ts` has it in `RIDES`.
 - **In the longship's hall his things are `late`**: the dusk up there makes grey of gold.
 - **A small plate** (`label`) by the three that hang on a wall: his, with his hair on it, until the flag, and then the museum's own. The lines on it are not letters.
+- **Behind the prow all is told in nine steps,** before the shield's card holds the game: after it he is out of the hall at once. The weaving hangs beside the shield while it is shown.
 - **The Oseberg ship is a grave.** `levels/bygdoyHis.test.ts` lays every pixel of his, at every step, against every pixel of the ship and its stays. It found the corner of a frame over a rope.
 - **On its side the picture reaches 105 px over the ground**, so the banner's face is at its foot, and the wax figure stands in the ship's boat just over the deck.
 

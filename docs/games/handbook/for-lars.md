@@ -806,6 +806,25 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## He is afraid of the dark (137)
+
+Nordmarka, phone upright, in a dark room if you can.
+Loki has hung night-lights all through the forest. At
+each flag they go out. Stand still a moment then, and
+let the dark come. Play it from the start:
+https://larshansen.dev/viking/?debug&told&level=nordmarka
+As pictures: his camp, and what is there without it:
+https://larshansen.dev/viking/?debug&told&auto&level=nordmarka&steps=1902
+https://larshansen.dev/viking/?debug&told&auto&level=nordmarka&steps=1950
+And Bygdøy, where all the museums have a new exhibition.
+From the start, and the one in the ship's hall:
+https://larshansen.dev/viking/?debug&told&level=bygdoy
+https://larshansen.dev/viking/?debug&told&level=bygdoy&x=2470
+1. Do you stop to look at the dark when his lamps have
+   gone out, or do you just run on?
+2. At Bygdøy: do you see what was under each of them,
+   and is it better than he was?
+
 ## He has dressed the northern lights (136)
 
 Gamle Oslo, phone upright. Look up. Each flag lets go of
