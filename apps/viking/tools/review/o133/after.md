@@ -43,7 +43,7 @@ Along the two routes, a look every 24 steps, against `&undressed` (CIE76):
 | On its side, day | 2,561 | 489, 461 | 3 (26.4 to 24.5, 25.6 to 24.6, 30.4 to 24.7) | 66 | 35 of 439 |
 | On its side, night | 2,561 | 602, 579 | 3 (25.6 to 24.4, 25.9 to 24.1, 25.2 to 23.9) | 66 | 31 of 439 |
 
-The lowest look at any enemy is what it was in all four. The upright night was measured before the great gown's second row of boa, which only adds pink over leopard at its hem.
+The lowest look at any enemy is what it was in all four. Measured one to three code commits before the last: the upright night before the great gown's second row of boa, which only adds pink over leopard at its hem; the rest as the pictures are now.
 
 ## 3. The measures
 
@@ -52,7 +52,7 @@ On `8c3d6c0`, the last commit with code in it, but where it says otherwise.
 | | origin/main (`b075e8b`) | This branch |
 |---|---|---|
 | First script, gzipped (limit +100) | 53,553 | 53,557 |
-| `&undressed`, 86 pictures of the 85 places, to the pixel | - | 86 of 86 upright, 86 of 86 on its side (two commits earlier) |
+| `&undressed`, 86 pictures of the 85 places, to the pixel | - | 86 of 86 upright, 86 of 86 on its side |
 | Dressed, upright | - | 79 of 86 the same; the seven others are all in Akerselva and Stortinget |
 | The 51 run files; the maze's ghosts | - | 17, 17 and 17 of 17; byte-identical |
 | The game's suite, one after the other on one machine (limit +15 s) | 1,298 pass, 420.0 s | 1,298 pass, 421.1 s: +1.1 s |
