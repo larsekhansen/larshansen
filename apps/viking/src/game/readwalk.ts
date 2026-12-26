@@ -127,6 +127,8 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
     // Nobody speaks nor will within four seconds: no camera to follow (it is put on him again when it is time, and has eased by then).
     const quiet = !sg && !views.some((v) => v.said.some((l) => l.read.turn || l.read.next));
     if (quiet) {
+      // Past the last sign and all said: the rest of the route says nothing more.
+      if (n > (ats[ats.length - 1] ?? 0) + 60) break;
       const soon = ats.some((a) => a >= n && a - n < 240);
       for (const v of views)
         if (soon) look(v.s, p);
@@ -143,7 +145,7 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
       look(v.s, p);
       const u = v.s.unit;
       const cam = v.s.cam!;
-      const at = (r: Rect, more = 0): Box => ({ x0: (r.x - cam.x - more) * u, y0: (r.y - cam.y - more) * u, x1: (r.x - cam.x + r.w + more) * u, y1: (r.y - cam.y + r.h + more) * u });
+      const on = (q: Box, r: Rect, more = 0) => (r.x - cam.x - more) * u < q.x1 && q.x0 < (r.x - cam.x + r.w + more) * u && (r.y - cam.y - more) * u < q.y1 && q.y0 < (r.y - cam.y + r.h + more) * u;
       const room: Room = { w: v.q.w, h: v.q.h, left: v.s.safe.left, right: v.s.safe.right, bar: v.s.bar * u, unit: u, pad: buttons(v.s, p).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h })) };
       const home = homeOf(room, v.type);
       v.said.forEach((l, li) => {
@@ -153,7 +155,7 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
         const met = (place: Place, lines: readonly string[], near: boolean, rests: boolean) => {
           rested = rests;
           const { all: box } = blockAt(place, lines, room, v.type);
-          return PLANT !== "deaf" && need.some(([what, r]) => !(rests && what === "a ledge") && meet(box, at(r, near ? NEAR : 0)));
+          return PLANT !== "deaf" && need.some(([what, r]) => !(rests && what === "a ledge") && on(box, r, near ? NEAR : 0));
         };
         // The place's name: up for its 165 steps, or going from its 75th for a sign that waits.
         if (l.read.next && n >= NAME.least && !l.named) l.named = n + NAME.going;
@@ -172,7 +174,7 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
           if (turn.away === 1) {
             t.times++;
             const { all: box } = blockAt(turn.place, turn.sign.lines, room, v.type);
-            for (const what of new Set(need.filter(([, r]) => meet(box, at(r))).map((q) => q[0]))) t.why[what] = (t.why[what] ?? 0) + 1;
+            for (const what of new Set(need.filter(([, r]) => on(box, r)).map((q) => q[0]))) t.why[what] = (t.why[what] ?? 0) + 1;
           }
           return;
         }
@@ -182,9 +184,9 @@ export async function readWalk(id: string, feel: Feel = CLASSIC, screens = READ_
         if (l.box && l.place === `${up.sign.i} ${up.place}` && Math.max(Math.abs(l.box.x0 - box.x0), Math.abs(l.box.y0 - box.y0)) >= 1) t.jumps++;
         Object.assign(l, { box, place: `${up.sign.i} ${up.place}` });
         // While he stands reading at the sign, a ledge may lie behind (`rests`): counted apart.
-        for (const [what, r] of landing && !rested ? [...need, landing] : need) if (meet(box, at(r))) rested && what === "a ledge" ? t.rested++ : (t.over[what] = (t.over[what] ?? 0) + 1);
+        for (const [what, r] of landing && !rested ? [...need, landing] : need) if (on(box, r)) rested && what === "a ledge" ? t.rested++ : (t.over[what] = (t.over[what] ?? 0) + 1);
         const coins = l.coins.get(turn.sign.i) ?? l.coins.set(turn.sign.i, new Set()).get(turn.sign.i)!;
-        for (const c of p.skilling) if (c.at === null && meet(box, at(c.box))) coins.add(c);
+        for (const c of p.skilling) if (c.at === null && on(box, c.box)) coins.add(c);
         t.coins = coins.size;
       });
     }

@@ -15,11 +15,12 @@ import { workerPool } from "./workers";
 // `READ=1` asks both bodies at all thirteen screens and prints the table; `PLANT=deaf` lets the words stand whatever comes to them: the test must fail.
 
 const every = !!process.env.READ;
-const pool = workerPool(new URL("../game/read.worker.ts", import.meta.url).href);
+// Two workers: on the Pi three and four were no quicker.
+const pool = workerPool(new URL("../game/read.worker.ts", import.meta.url).href, 2);
 afterAll(() => pool.close());
 /** Every level's walk with both bodies, the longest first. */
 let walks: Promise<Map<string, Told[]>> | null = null;
-const LONG = ["gamlebyen", "radhuset", "nabolaget", "bygdoy", "langkaia", "nordmarka", "akerselva", "stortinget"];
+const LONG = ["akerselva", "langkaia", "stortinget", "bygdoy", "slottet", "nabolaget", "holmenkollen", "gamlebyen"];
 const walked = () =>
   (walks ??= (async () => {
     const ids = [...LONG, ...BUILT.map((b) => b.id).filter((id) => !LONG.includes(id))];
