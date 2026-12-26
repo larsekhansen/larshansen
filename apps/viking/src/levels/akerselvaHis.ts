@@ -82,7 +82,7 @@ function along(his: His, p: Pix, long: number, at: (s: number) => readonly [numb
 }
 
 /** Two rows of yarn from one place to another, hanging `sag` in the middle. */
-function strand(his: His, x0: number, y0: number, x1: number, y1: number, sag: number) {
+function strand(his: His, x0: number, y0: number, x1: number, y1: number, sag: number, R: (x: number, y: number, w: number, h: number, c: string) => void = his.R) {
   const n = Math.max(1, Math.ceil(Math.abs(x1 - x0) / 3));
   const at = (q: number) => Math.round(y0 + (y1 - y0) * q + sag * 4 * q * (1 - q));
   for (let i = 0; i < n; i++) {
@@ -90,8 +90,8 @@ function strand(his: His, x0: number, y0: number, x1: number, y1: number, sag: n
     const b = Math.round(x0 + ((x1 - x0) * (i + 1)) / n);
     const [y, z] = [at(i / n), at((i + 1) / n)];
     // (Where it hangs steeply each length reaches down to the next.)
-    his.R(Math.min(a, b), Math.min(y, z), Math.max(1, Math.abs(b - a)), Math.max(1, Math.abs(z - y)), i % 2 ? YARN_LIT : HEM);
-    his.R(Math.min(a, b), Math.max(y + 1, z), Math.max(1, Math.abs(b - a)), 1, HEM_SHADE);
+    R(Math.min(a, b), Math.min(y, z), Math.max(1, Math.abs(b - a)), Math.max(1, Math.abs(z - y)), i % 2 ? YARN_LIT : HEM);
+    R(Math.min(a, b), Math.max(y + 1, z), Math.max(1, Math.abs(b - a)), 1, HEM_SHADE);
   }
 }
 
@@ -189,9 +189,19 @@ function yarn(his: His) {
     }, null);
   const BALLS = [14, 13, 12, 11, 10, 9, 8, 7, 6, 5];
   const RUN = 56;
+  /** Its strands as they hang while it is his, one picture: `X - 10` and the treetop less 30 are its corner. */
+  const strands = () =>
+    once("the yarn's strands", () => {
+      const p = his.pix(264, 80);
+      const put = (x: number, y: number, w: number, h: number, c: string) => his.fill(p, x, y, w, h, c);
+      const top = 30;
+      strand(his, 10 + 14 - 2, top + 4 - 14 + 14 * 0.4, 10 + 44, top + 16, 12, put);
+      strand(his, 10 + 52, top + 15, 10 + 250, top + 12, 22, put);
+      return p;
+    }, null);
   return {
     ends: 130,
-    ahead: [...[4, 3, 2, 1, 0].map((n) => () => tree(13, 60, n)), () => tree(R1, 60, 0), ...BALLS.flatMap((r) => [0, 1].map((k) => () => ball(his, r, k))), ...CATS(his)],
+    ahead: [strands, ...[4, 3, 2, 1, 0].map((n) => () => tree(13, 60, n)), () => tree(R1, 60, 0), ...BALLS.flatMap((r) => [0, 1].map((k) => () => ball(his, r, k))), ...CATS(his)],
     draw(x: number, y: number, age: number, t: number) {
       const calm = age >= PLAIN || age >= 130;
       const X = Math.round(x);
@@ -205,8 +215,9 @@ function yarn(his: His) {
       const r = age < 0 ? 14 : BALLS[Math.min(9, Math.floor(smooth(k) * 9.99))];
       const cy = top + 4 - r;
       // Its strands: off the ball, over the other tree, and away to the mill down the river.
-      if (!calm && age < 92) {
-        const taut = age < 0 ? 1 : 1 - smooth(age / 8);
+      if (age < 0) stamp(strands(), X - 10, top - 30);
+      else if (!calm && age < 92) {
+        const taut = 1 - smooth(age / 8);
         const gone = Math.max(0, age - 60) * 7;
         if (gone < 44) strand(his, X + r - 2 + gone, cy + r * 0.4, X + 44, two + 6, 3 + taut * 9);
         if (gone < 250) strand(his, Math.min(X + 250, X + 52 + Math.max(0, gone - 44)), two + 5, X + 250, two + 2, taut * 22 + (age > 60 ? Math.sin(age * 0.5) * 2 : 0));
@@ -655,9 +666,17 @@ function laced(his: His) {
       R(Math.round(x) - h, Math.round(y) + j, h * 2, 1, j < -s * 0.2 ? "#ffffff" : j < s * 0.5 ? "#f4f3ee" : "#e9e8e3");
     }
   };
+  /** One lace, crossed over. */
+  const lace = (g: number) =>
+    once(`a lace ${g}`, () => {
+      const gap = Math.round(3 + g * 1.4);
+      const p = his.pix(21, 10);
+      for (let j = -gap; j <= gap; j++) for (const d of [1, -1]) his.fill(p, 10 + j, 4 + d * Math.round((j / gap) * 4), 1, 2, E.white);
+      return p;
+    }, null);
   return {
     ends: 190,
-    ahead: [shaft, ...[0, 1, 2, 3, 4, 5].map((g) => () => stack(g)), ...[0, 1, 2, 3].map((g) => () => corset(g)), ...[0, 30, 60, 90, 120].map((d) => () => corset(0, d))],
+    ahead: [shaft, ...[0, 1, 2, 3].map((g) => () => lace(g)), ...[0, 1, 2, 3, 4, 5].map((g) => () => stack(g)), ...[0, 1, 2, 3].map((g) => () => corset(g)), ...[0, 30, 60, 90, 120].map((d) => () => corset(0, d))],
     draw(x: number, y: number, age: number, t: number) {
       const calm = age >= 190 || age >= PLAIN;
       const X = Math.round(x);
@@ -672,10 +691,8 @@ function laced(his: His) {
         stamp(corset(g), X - 55, cy - 55 - jolt);
         for (let i = 0; i < LACES; i++) {
           const ly = Math.round(T0 + 10 + i * 15);
-          const gap = Math.round(3 + g * 1.4);
-          if (i >= gone) {
-            for (let j = -gap; j <= gap; j++) R(X + j, top + ly + Math.round((j / gap) * 4), 1, 2, E.white), R(X + j, top + ly - Math.round((j / gap) * 4), 1, 2, E.white);
-          } else if (age - PING[i] < 16) {
+          if (i >= gone) stamp(lace(g), X - 10, top + ly - 4);
+          else if (age - PING[i] < 16) {
             const k = age - PING[i];
             if (k < 7) star(X, top + ly, k, 6);
             R(X + Math.round(k * 2), top + ly - Math.round(k * 1.6 - k * k * 0.09), 5, 2, E.white), R(X - 4 - Math.round(k * 2), top + ly - Math.round(k * 1.4 - k * k * 0.09), 5, 2, E.white);
