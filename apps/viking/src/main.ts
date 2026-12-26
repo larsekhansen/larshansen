@@ -1860,7 +1860,7 @@ function inHand(p: Play) {
     on: mode === "scene" && !state.card && !fetching,
     still: frozen() || state.finished || !!state.flight || !!p.loaded || state.mode !== "play",
     shown,
-    banner: drawn.banner ?? feel?.words() ?? null,
+    spoken: !!(drawn.banner || state.nearSign || feel?.words()),
     noteUntil: state.helpUntil,
     steps: state.steps
   });

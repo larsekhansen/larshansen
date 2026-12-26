@@ -478,8 +478,8 @@ export interface InHand {
   still: boolean;
   /** Him as drawn. */
   shown: { x: number; y: number };
-  /** Where the place's name or a sign's words are drawn, if they are: the note waits for them (order 135). */
-  banner: Rect | null;
+  /** Somebody speaks: the place's name, a sign (its words may be away a moment), a bubble. The note waits. */
+  spoken: boolean;
   /** The help line's note stays until this step. */
   noteUntil: number;
   steps: number;
@@ -726,7 +726,7 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
       // clear, not shown this frame. One voice at a time (order 135): while the place's name or a sign's words are up it waits, and its
       // time with it (on the sledge it said at once what the sign beside it was saying).
       const help = page.help;
-      const turn = noteTurn(noted, h.steps, h.noteUntil, !!h.banner, !help.hidden);
+      const turn = noteTurn(noted, h.steps, h.noteUntil, h.spoken, !help.hidden);
       if (turn === "gone") help.hidden = true;
       if (turn !== "shows") return void (help.style.visibility = "hidden");
       const a = aheadOf(h.shown, p.body.facing);

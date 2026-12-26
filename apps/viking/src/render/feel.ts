@@ -24,7 +24,7 @@ import type { Phase } from "@larshansen/pixelkit/oslo";
 import type { LevelDef, View } from "../levels/types";
 import { airOf, hazeOf } from "./haze";
 import { PLATE_PAD, besideBoss, fitLine, placed, platesOf, roomAcross } from "./say";
-import { HAND, PITCH, PLATE, TAIL, cellNow, hintFrame, lettered, plateHOf, plateWOf, tell } from "./lettering";
+import { HAND, PITCH, PLATE, TAIL, cellNow, hintFrame, lettered, plateHOf, plateWOf, tell, tellAhead } from "./lettering";
 import { NAME, NEAR, blockAt, homeOf, isAt, isTurned, needs, reader, type Place, type Room, type Type, type Up } from "./read";
 import { bannerAlpha } from "./banner";
 import { openWayIn, wayIn } from "./wayin";
@@ -956,7 +956,7 @@ export function createFeel(host: Host) {
    * A sign's words as he plays (order 135, `render/read.ts`): whose turn it is, the room they stand in, and what is drawn of them (`up`,
    * since when; `gone`, the step their time ran out, for the moment they take to go).
    */
-  const telling = { by: reader(), at: 0, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, x: 0, box: null as Rect | null };
+  const telling = { by: reader(), at: 0, r: null as Room | null, pad: [] as Room["pad"], up: null as Up | null, since: 0, gone: -1, place: "sky" as Place, ready: new Set<number>(), x: 0, box: null as Rect | null };
   /** A sign's words drawn (`read`): they come up the last few pixels to their place, once, and go in a blink; with reduced motion they are simply there. */
   const telltale = () => {
     const { up, r, place } = telling;
@@ -1244,6 +1244,7 @@ export function createFeel(host: Host) {
       sat.fill(0);
       telling.by = reader();
       telling.up = telling.box = null;
+      telling.ready.clear();
       shapes.clear();
       struck.s = null;
       calm = p.enemies.map((e) => !!e.calm);
@@ -2269,6 +2270,13 @@ export function createFeel(host: Host) {
       else if (was && t.gone < 0) t.gone = by.turn || cut || view.reduced ? steps - GOES : steps;
       if (!up && was && (cut || steps - t.gone >= GOES || met(t.place, was.sign.lines, false, false))) t.up = null;
       t.box = null;
+      // A sign he nears has its rows painted before he is there, one a frame.
+      const near = lettered() ? signs.find((q) => Math.abs(q.x - him.x) < 320 && !t.ready.has(q.i)) : undefined;
+      if (near) {
+        const w = p.def.signs[near.i];
+        const place = isTurned(p.def.id, near.i, home) === (home === "sky") ? "foot" : "sky";
+        if (!tellAhead(blockAt(place, ((touch && w.touch) || w.lines)[lang], r, type).lines)) t.ready.add(near.i);
+      }
       t.x = signs.find((q) => q.i === t.up?.sign.i)?.x ?? 0;
       return by.turn?.sign.lines ?? null;
     },

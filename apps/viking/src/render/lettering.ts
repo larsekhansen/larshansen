@@ -103,6 +103,13 @@ function bubbleStamp(text: string, c: number): Stamp {
 /** A row under the first in a block of a sign's words (`tell`), in glyph pixels: the letters' eleven rows and one between; and the block's tail. */
 export const PITCH = 12;
 export const TAIL = 3;
+/** One row of a sign's words painted before it is wanted, as he nears the sign, a frame at a time: all at once they took 12 ms (ADR 0103). False: none left. */
+export function tellAhead(lines: readonly string[]): boolean {
+  const c = cell();
+  const t = lines.find((q) => !stamps.has(`l|${c}|${COLOURS.words}|${q}`));
+  if (t !== undefined) lineStamp(t, c, COLOURS.words);
+  return t !== undefined;
+}
 /**
  * A sign's words where he reads them as he plays (order 135, ADR 0114): one plate, its lines centred, in the bubble's own colours, its top
  * left at (x, y); its tail points at the sign (`at`, CSS pixels across; null: none), from its foot or (`over`) its top.
@@ -113,7 +120,7 @@ export function tell(lines: readonly string[], x: number, y: number, at: number 
   const h = PLATE.rows + PITCH * (lines.length - 1);
   const s = stamp(`w|${c}|${lines.join("\n")}`, w * c, h * c, (g) => {
     plate(g, 0, 0, w * c, h * c, c, COLOURS.bubble, COLOURS.edge);
-    lines.forEach((t, i) => paint(g, t, Math.round(((w - width(t)) * c) / 2), (PLATE.top + PITCH * i) * c, c, COLOURS.words));
+    lines.forEach((t, i) => g.drawImage(lineStamp(t, c, COLOURS.words), Math.round(((w - width(t)) * c) / 2), (PLATE.top + PITCH * i) * c));
   });
   const g = textCtx();
   g.globalAlpha = alpha;

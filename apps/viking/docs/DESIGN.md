@@ -467,7 +467,7 @@ is beside what it is about, stays there.
 | **His own bubble** (the shield, the feather), **the mound's and a shut station's** (on the map) | over him, over the door | 5 s; while he stands there; 3 s | the world | the above |
 | **The place's name** (`render/banner.ts`) | under the bar | 2.75 s; from 1.25 s it gives way to a sign that waits, in a quarter of a second | the sky; gone if it would cover him or what he needs | a bubble beside it |
 | **A sign's words** (`render/read.ts`) | **the sky under the bar; on a phone on its side the foot of the screen, between the thumbs** | a second and four steps a letter; with another sign waiting, 3.5 steps a letter, a second and a half at least | the sky, the hills, the ground under him; coins more than six tiles from him; never him or anything he needs | all the above. Cut by a boss before it was read, it comes back once |
-| **The pad's note** (`render/pad.ts`, touch) | under the bar or over the pad | 5 s | nothing he needs | the place's name and a sign: it waits, and its time with it |
+| **The pad's note** (`render/pad.ts`, touch) | under the bar or over the pad | 5 s | nothing he needs | everything above: it waits, and its time with it |
 | **The key at a door, a bench, the shield's passage** | at his head | while he stands there | the world | a boss, his own bubble |
 | **The help line** (keys) | the foot of the page | till his first move; 5 s when what it says changes | the ground | nothing: a sign's words at the foot stand over it |
 
