@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { Action } from "@larshansen/pixelkit/input";
 import { strings } from "../game/i18n";
 import { SHIELD_WORDS } from "../game/shield";
-import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, TRAIL, createThumbs, faceCells, noteFor, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
+import { CATCH, DEAD, DEEP, HOLD, LETTERS, PAD_WORDS, SLACK, TRAIL, createThumbs, faceCells, noteFor, noteTurn, padLayout, whole, wireThumbs, wordCells, wordFit, type Control, type Insets, type Rect } from "./pad";
 
 // The touch pad in the hand (order 21, ADR 0043): buttons that fit thumbs, and that answer them.
 
@@ -839,4 +839,24 @@ describe("the pad in the game's own hand (order 87, #284)", () => {
     // "DEG" centred under "SETT".
     expect(two[6].indexOf("#")).toBeGreaterThan(0);
   });
+});
+
+test("the pad's note waits while a sign or the place's name has the words, and has its whole time after (order 135)", () => {
+  const n = { at: 0, waited: 0, until: 0 };
+  const seen = (from: number, to: number, until: number, spoken: (s: number) => boolean) => {
+    let shown = 0;
+    let on = true;
+    for (let s = from; s <= to; s++) {
+      const turn = noteTurn(n, s, until, spoken(s), on);
+      if (turn === "shows") shown++;
+      if (turn === "gone") on = false;
+    }
+    return shown;
+  };
+  const alone = seen(100, 1000, 400, () => false);
+  expect(alone).toBeGreaterThanOrEqual(300);
+  // The sign beside the sledge speaks for four hundred steps: the note comes after it, for as long.
+  expect(seen(1100, 3000, 1400, (s) => s < 1500)).toBeGreaterThanOrEqual(alone - 2);
+  // And in the middle of it.
+  expect(seen(3100, 5000, 3400, (s) => s > 3200 && s < 3600)).toBeGreaterThanOrEqual(alone - 2);
 });

@@ -516,6 +516,16 @@ function walkKept(set?: string | null): boolean {
   }
 }
 
+/** Whether the pad's note shows this frame: it waits while other words are up (`spoken`), and its time (`until`) with it. */
+export function noteTurn(n: { at: number; waited: number; until: number }, steps: number, until: number, spoken: boolean, on: boolean): "waits" | "gone" | "shows" {
+  const went = steps - n.at;
+  n.at = steps;
+  // Another note, another time.
+  if (!on || until !== n.until) (n.waited = 0), (n.until = until);
+  else if (spoken) n.waited += went;
+  return !on ? "gone" : spoken ? "waits" : steps > until + n.waited ? "gone" : "shows";
+}
+
 /** The pad in the page: lays out the controls, follows the fingers, and says what each does now. */
 export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { header: HTMLElement; help: HTMLElement }): Pad {
   const controls = {} as Record<Control, HTMLElement>;
@@ -670,8 +680,8 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   let playing = false;
   let room = false;
   let barAt = -1;
-  /** The step the note was last asked at, and how many it has waited for words over the picture. */
-  const noted = { at: 0, waited: 0 };
+  /** The step the note was last asked at, how many it has waited for words over the picture, and until when it was to stand. */
+  const noted = { at: 0, waited: 0, until: 0 };
   /**
    * Where the bar ends, for the cards, which keep below it (`--bar`): now, whenever the bar changes, and every frame. The page's
    * camera sets it too, with a mouse as well (order 31); this one also follows the bar folding and unfolding within the frame.
@@ -716,12 +726,9 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
       // clear, not shown this frame. One voice at a time (order 135): while the place's name or a sign's words are up it waits, and its
       // time with it (on the sledge it said at once what the sign beside it was saying).
       const help = page.help;
-      const went = h.steps - noted.at;
-      noted.at = h.steps;
-      if (help.hidden) return void (noted.waited = 0);
-      if (h.banner) noted.waited += went;
-      else if (h.steps > h.noteUntil + noted.waited) help.hidden = true;
-      if (h.banner || help.hidden) return void (help.style.visibility = "hidden");
+      const turn = noteTurn(noted, h.steps, h.noteUntil, !!h.banner, !help.hidden);
+      if (turn === "gone") help.hidden = true;
+      if (turn !== "shows") return void (help.style.visibility = "hidden");
       const a = aheadOf(h.shown, p.body.facing);
       const ahead = { x: sx(a.x), y: sy(a.y), w: a.w * unit(), h: a.h * unit() };
       const hh = help.offsetHeight;
