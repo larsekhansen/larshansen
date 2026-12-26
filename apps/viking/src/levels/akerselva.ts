@@ -14,6 +14,8 @@ import { drawLook } from "../render/looks";
 import { glowing, plain } from "../render/sprite";
 import { across, bow, cast, dapple, foot, lay, motes, onlyWater, over, rake, rgba, ripples, road, shafts, stand, stepsOf, sun, sunken, thrown, tops, wash, waters, wave, within, type Box, type Shafts } from "../alive/falling";
 import { mapBuilder } from "./build";
+// What he may play with on the way (order 134): registers itself.
+import "./akerselvaChimes";
 import { hisAkerselva } from "./akerselvaHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";

@@ -1,4 +1,4 @@
-import { carrierShown, orbitAngle, type CarrierDef, type Orbit, type Path } from "@larshansen/pixelkit/carrier";
+import { carrierAt, carrierShown, orbitAngle, type CarrierDef, type Orbit, type Path } from "@larshansen/pixelkit/carrier";
 import { keptStrips, seen } from "@larshansen/pixelkit/kept";
 import { osloClock } from "@larshansen/pixelkit/oslo";
 import { TILE } from "@larshansen/pixelkit/config";
@@ -19,6 +19,8 @@ import { QUAY, hash, tile as textured, type Grain } from "../alive/ground";
 import { skyBand, underBand } from "../alive/upright";
 import { SPARROW, answers, drawAnswers, flock } from "../alive/answers";
 import type { BellLedge, LevelDef, View } from "./types";
+// What he may play with on the way (order 134): registers itself.
+import { puffs } from "./radhusetChimes";
 
 // Level 3, rune R: Rådhuset, the City Hall's two brick towers. Its idea is the bell on a beat, and
 // it climbs: the camera follows him up.
@@ -1487,7 +1489,10 @@ export const RADHUSET: LevelDef = {
     shot: (s, v) => drawLookShot(s, v.enemies[s.by]?.def.look),
     ledges: { "=": BRICK_LEDGE, _: WOOD_LEDGE },
     carrier(i, at, v) {
-      if (i === 0) ferry(at);
+      if (i === 0) {
+        ferry(at);
+        puffs(Math.round(at.x) + 55, Math.round(at.y) - 12, v.t, (t) => carrierAt(FERRY, t));
+      }
       else if (i === 1) gondola(at);
       else if (i === SWING_INDEX) swingingBell(at, v);
       else handTip(i - SWING_INDEX - 1, at);

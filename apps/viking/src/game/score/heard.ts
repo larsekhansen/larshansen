@@ -361,6 +361,8 @@ export const AGAIN = 8;
 export const stems = { turns: 0 };
 /** Order 120, the stingers playing, each until its layer ends; the bench he sits on, the benches sat on in this visit, the cheese's step, the bracteates found. */
 let stung: { layer: Layer; ends: number }[] = [];
+/** Whether a stinger or a lost life's fall sounds now (order 134: the place does not answer his playing over one). */
+export const stinging = () => stung.length > 0 || fell !== null;
 let sat: number | null = null;
 let benches = new Set<number>();
 let cheese: number | null = null;

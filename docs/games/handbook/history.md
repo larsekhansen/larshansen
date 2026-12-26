@@ -10,6 +10,17 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 134: something to play while he waits
+
+Order 134 (`orders/134-something-to-play-while-he-waits.md`; branch `played`; built and reviewed on 26 December, PR #469; ADR 0113). An independent look had said that the pictures were polished while the play stood still, and
+that the player stands still too: on the rides of four levels he has no key down for up to seven and a half seconds. Now things of the place hang along the way, and each sounds a note as he comes to it. Whoever stands still is carried
+through the game's own theme. Whoever walks to meet the next one, or steps back, or runs the length of a train roof, plays it himself, and the place plays it back once from far away. Nothing is won by it.
+
+What was learned: the order's own picture, a jump for each bell, would have thrown him off the chair four times in ten, and nobody saw it until 599 jumps had been played. A body in the air does not keep the speed of what it left. So on a
+ride he plays with his feet, and hops only where the ground is still.
+
+What it left: for Lars, #472, and the jump itself, #471; the rest, Rådhuset first, in #470.
+
 ## Order 133: the mills weave for him
 
 Order 133 (`orders/133-the-mills-weave-for-him.md`; branch `woven`; built in the night to 26 December and reviewed that day, PR #467; ADR 0112). Five levels had his wig, his shades and his boa hung on them, each a joke of its

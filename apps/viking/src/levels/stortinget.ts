@@ -19,6 +19,8 @@ import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
 import { plain } from "../render/sprite";
 import { mapBuilder } from "./build";
+// What he may play with on the way (order 134): registers itself.
+import { passengers } from "./stortingetChimes";
 import { hisStortinget } from "./stortingetHis";
 import type { LevelDef, View } from "./types";
 import { spedX } from "../alive/depth";
@@ -978,7 +980,7 @@ function trainPiece(g: Grid, to: string) {
  * A train: two cars (see above); the roof is what he stands on. Where a platform runs in front of it, only what shows over the
  * platform's edge is drawn; it comes out of its tunnel mouth, and the local goes down into the slot.
  */
-function train(at: { x: number; y: number }, to: string, clip: { x0: number; x1: number }, dipping: boolean, lit: boolean) {
+function train(at: { x: number; y: number }, to: string, clip: { x0: number; x1: number }, dipping: boolean, lit: boolean, inside?: (x: number, y: number) => void) {
   const x = Math.round(at.x);
   const y = Math.round(at.y);
   // What shows of it, as rectangles from its roof down to whatever stands in front of it, a run of columns at a time.
@@ -1002,6 +1004,7 @@ function train(at: { x: number; y: number }, to: string, clip: { x0: number; x1:
   }
   g.clip();
   prop("train", [TRAIN_BODY, TRAIN_GREEN], to, CAR, 36, x, y, (gr) => trainPiece(gr, to));
+  inside?.(x, y);
   g.restore();
   if (lit) light(a, y + 9, b - a, 9, "soft");
 }
@@ -1685,7 +1688,7 @@ export const STORTINGET: LevelDef = {
       if (!carrierShown(d, v.t)) return;
       const local = i < LOCALS.length;
       const clip = local ? { x0: MOUTH.local, x1: MOUTH.far } : { x0: MOUTH.cavern, x1: MOUTH.far };
-      train(at, local ? "DEPOT" : "EKEBERG", clip, local && at.x + CAR > DIP, true);
+      train(at, local ? "DEPOT" : "EKEBERG", clip, local && at.x + CAR > DIP, true, (x, y) => passengers(x, y, v.t, (t) => carrierAt(d, t)));
     },
     enemy(e, v) {
       if (!e.alive) return false;

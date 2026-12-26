@@ -29,6 +29,13 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A picture in an order can break the order's own rule** (order 134): "he jumps, one rings" on a chairlift that leaves the ground at another speed than his. Four in ten of those jumps end in the gully, and the same order said it must
+  never lure him into harm. Nobody saw it until 599 jumps were played. *Before drawing something he is to jump at, play the jump from there at every moment, and ask the lead the same day if the rule and the picture do not agree.*
+- **A rule in tiles can leave no room at all** (order 134): two tiles from every coin sounded modest, and there are coins all along every ride but one. *Lay a distance rule over the map before writing it into an order.*
+- **"Under the effects" has to be measured as short sounds are heard** (order 134): by the ear of the one who made them the first bells were lovely, and by the loudest twentieth of a second they were five to eight decibels over a coin. *Set a
+  new sound beside the coin and the stomp with `shortLoudness` before listening to it with music.*
+- **A string is a thing** (order 134): the bells kept their distance from the coins, and it was the cord they hung from, and the knot at a ledge's corner, that made a coin and a ledge harder to see. *Measure the whole of what is hung up.*
+
 - **An idea is cheaper than a set of props** (order 133): six pieces for Akerselva came out of one sentence (the mills made cloth, so he has them make a gown), and each told the next what it had to be. The levels before
   took a new joke for every flag. *Before the pictures of a level's pieces, write its one sentence. If the sentence would do for another level, it is not found yet.*
 - **The dark line round a thing is what flashes** (order 133): the bolt, the falling cuts of cloth and the corset were all over ADR 0098's limit, and softer cloth alone did not mend it. Without the dark line, and with stripes a

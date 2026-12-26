@@ -166,6 +166,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 26 December 2026 (the lead, after order 134, PR #469): 3.5.** These answer what he does, not that he passes: harder by his own feet, again if he steps back, and the place plays it back. The builder proposed half a step. No thumb has felt it.
+
 **Held on 26 December 2026 (the lead, after order 133, PR #467): 3.5.** The answer a flag gives is the one orders 129 and 131 gave, at ten more flags. Nobody has felt it on a phone.
 
 **Held on 25 December 2026 (the lead, after order 132, PR #464): 3.5.** Coming near, jumping over, stomping and being hit are now answered by the one they were done to, or its neighbour. A flinch needs a neighbour, and the scripted routes meet eleven in the whole game. Nobody has felt it on a phone.
@@ -248,6 +250,8 @@ Red team: uphold (3 to 3). A rule per level that returns as a twist is real desi
 
 ## S2 Level design & spaces: 3 of 5 (target 4, weight 3, confidence low)
 
+**Held on 26 December 2026 (the lead, after order 134, PR #469): 3.** Nothing of a level's shape or difficulty is changed. The longest waits still wait for Lars's word (#448).
+
 **Moved on 25 December 2026 (the lead, from the independent look of 24 December): 3.5 to 3.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): the levels did not get worse; the measure got better. With the body the game plays by default, the scripted player two steps off stands still 30 % of the time or more in nine of sixteen levels (Rådhuset, Akerselva and Nordmarka 42 %, Bjørvika 41, Gamlebyen 40, Bygdøy 38, Slottet 36, Stortinget 32, Holmenkollen 31), 5.3 of about 18 minutes in all; the lead worked the figures out again from the run records and they hold. The old 3.5 leaned on the classic body's. What would raise it needs Lars's word (#448).
 
 **Moved after order 101 (the lead, 16 December 2026): 3 to 3.5.** Since orders 100 and 101 (ADRs 0082, 0083): each level's groups, rests and checkpoints are measured and written in DESIGN.md (S2.2-3 met); no level has more than a minute between two checkpoints, measured (S2.7-1 met: Gamlebyen 52.5 s the longest); every enemy has a phase, so a ride is cut as a pure shift and the level after it is what it was, and four were cut within Lars's bound (Stortinget's tunnel 8.2 to 5.4 s, Ekeberg's trestle 7.9 to 2.9, Slottet's pond and dig 4.5 and 4.1 to 2.9 and 2.6, Bygdøy's quay 5.3 to 1.9; the sloppy player within 3 %). The carrier share order 13 named is measured again and falling. Not 4: Stortinget's express, Bygdøy's boat and the waits at Rådhuset, Akerselva, Holmenkollen, Vigelandsparken and Bjørvika are not cut; the four-part brief is not checked as parts; and nobody has crossed a level for pleasure on a phone.
@@ -296,6 +300,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 - **G32** (S3; impact 3, effort S): No difficulty number comes from a person.
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
+
+**Held on 26 December 2026 (the lead, after order 134, PR #469): 3.** The first thing in the game that is there to be played with: on the long rides of four levels he can play the theme with his feet (`apps/viking/tools/review/o134/after.md`). Something is within reach for 76 % of the standing still at Holmenkollen, 43 at Stortinget, 36 at Akerselva and 15 at Rådhuset. The builder proposed half a step. The waits are as long as they were, five more levels stand still as much, there is still no curve for the whole game, and nobody has said whether a ride feels shorter.
 
 **Held on 26 December 2026 (the lead, after order 133, PR #467): 3.** At the river the jokes build for the first time, from a ball of yarn to a gown as large as a factory. Something new to see at ten flags, nothing new to do.
 
@@ -613,6 +619,8 @@ Decision: 2.5. RED: the hero runs on 4 frames, takes off and lands in one pose, 
 - **G46** (V6.1; impact 2, effort S): The hero has no death or lost-life animation; he reappears at the flag in a step.
 
 ## A1 Music & score: 3.5 of 5 (target 5, weight 3, confidence low: nobody has heard it)
+
+**Held on 26 December 2026 (the lead, after order 134, PR #469): 3.5.** Five instruments of the places' own on the theme's notes, in tune with whatever plays, measured under the coin. Nobody has heard one.
 
 **Held after order 121 (the lead, 23 December 2026): 3.5.** Since order 121 (ADR 0100's head note) a lost life is heard as music (A1.4-3): the dip lands on the piece's next beat with a fall of the motif's notes, A G F E D and the open fifth plucked low, in the key of either line, 9 dB under the lost life's own sound; never after the screen's own dark, so most falls (60 % with the beat's own dark, 80 % with a press) come at the dark rather than on the beat. One of the two reasons order 120 named for not 4 is met by design; the other, that nobody has heard a note of it, stands.
 

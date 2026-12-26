@@ -17,7 +17,7 @@ import { feelOf, type Body } from "@larshansen/pixelkit/physics";
 import { RANK, createSfx as kitSfx, type Rank, type Sfx, type SfxName, type SfxOptions, type Voice } from "@larshansen/pixelkit/sfx";
 import { gainOf, keepVolume, readSettings, readVolume, type Part } from "../game/settings";
 import { mono, whereOf } from "../game/score/pan";
-import { musicHook, musicOff } from "../game/score/heard";
+import { musicHook, musicOff, stinging } from "../game/score/heard";
 import { FONT, boardWidth, bubbleEdge, fontPx, safeSides, snap, sx, sy, textCtx, unit } from "@larshansen/pixelkit/text";
 import { timedPhase } from "@larshansen/pixelkit/timed";
 import type { Phase } from "@larshansen/pixelkit/oslo";
@@ -28,7 +28,7 @@ import { HAND, cellNow, hintFrame, lettered, plateHOf, plateWOf } from "./letter
 import { openWayIn, wayIn } from "./wayin";
 import type { Rect } from "../game/frame";
 import { WINDUP, untilThrow, type Enemy, type Shot } from "../game/enemies";
-import { HEARTS, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
+import { HEARTS, bossAwake, cannonArc, elapsedMs, fullHearts, runeFree, type Events, type Play } from "../game/play";
 import { createBack } from "../alive/back";
 import { createPulse, pulseOf } from "../alive/pulse";
 import { held, wireSettings } from "../alive/setup";
@@ -45,6 +45,7 @@ import { NATURAL, drawnLook, naturalName } from "../alive/natural";
 import { createQuay } from "../alive/quay";
 import { ring as glamour } from "../alive/ring";
 import { noteNotice } from "../alive/notice";
+import { SOUND_LISTS, drawChimes, resetChimes, stepChimes } from "../alive/chimes";
 import { forced, noteTurns } from "../alive/parts";
 import { lean, outlined } from "./sprite";
 import { ENCORE, STORY } from "../game/story";
@@ -439,7 +440,9 @@ export const WORLDLY: readonly VoiceName[] = ["throw", "arrive", "leave", "rattl
  * kit's 2), brighter (`MIX_COIN`); the kit's stomp its 2.
  */
 const WORLD_DUCKED: readonly VoiceName[] = ["crumble", "wake", "honk", "open", "lifted"];
-export const DUCK_DEPTH = new Map<SfxName | readonly Voice[], number>([["coin", -1], ["stone", -4], ...WORLD_DUCKED.map((n) => [VOICES[n] as readonly Voice[], -4] as const)]);
+/** What he plays himself (order 134): the music leans back a little for each note, so that the tune is his while he plays it. */
+export const CHIME_DUCK = -3;
+export const DUCK_DEPTH = new Map<SfxName | readonly Voice[], number>([["coin", -1], ["stone", -4], ...WORLD_DUCKED.map((n) => [VOICES[n] as readonly Voice[], -4] as const), ...SOUND_LISTS.map((l) => [l, CHIME_DUCK] as const)]);
 /** The carve: 9 dB out of the music round a ducking sound's own pitch, an octave wide (a peaking filter's Q 1.4), back over 0.15 s. */
 export const MIX_CARVE = { db: -9, q: 1.4, release: 0.15 };
 /** The coin, brighter: the kit's triangle at its own 0.18 and a sine an octave over it at 0.14, for a phone's speaker. */
@@ -493,7 +496,7 @@ export const SFX_OPTS = {
   vary: true,
   music: true,
   duck: new Set(DUCKED.map((n) => VOICES[n])),
-  rank: new Map<readonly Voice[], Rank>([...[...WORLDLY, ...HIS_VOICE].map((n) => [VOICES[n] as readonly Voice[], RANK.world] as const), ...UNDER.map((n) => [VOICES[n] as readonly Voice[], RANK.music] as const)]),
+  rank: new Map<readonly Voice[], Rank>([...[...WORLDLY, ...HIS_VOICE].map((n) => [VOICES[n] as readonly Voice[], RANK.world] as const), ...UNDER.map((n) => [VOICES[n] as readonly Voice[], RANK.music] as const), ...SOUND_LISTS.map((l) => [l, RANK.bed] as const)]),
   ...(MIX92 ? {} : { fxCut: MIX_CUT, carve: MIX_CARVE, depth: DUCK_DEPTH, coin: MIX_COIN, limit: MIX_LIMIT }),
   volumes: { music: gainOf(steps.music), effects: gainOf(steps.effects) },
   ...(MIX115 ? {} : { named: { door: { body: DOOR_BODY }, gate: { body: GATE_BODY }, step: { db: LOUDER.step }, land: { db: LOUDER.land }, ...(MIX118 ? {} : { stone: { body: STONE_BODY } }) } })
@@ -883,6 +886,12 @@ export function createFeel(host: Host) {
     turns.set(k, (n + 1) % list.length);
     voice(list[n % list.length], x);
   };
+  /** What he plays with (order 134), where it hangs and as loud as he came to it; whether the place may answer him now. */
+  const chime = (parts: readonly Voice[], x: number, db: number) => {
+    const w = at(x);
+    host.sfx.voice(parts, false, { pan: w?.pan ?? 0, db: (w?.db ?? 0) + db });
+  };
+  const answerable = () => !stinging() && !(stepped && bossAwake(stepped));
   /** The line being said with blips (order 107): who, its words, the blips said and left, the step of the next. */
   const said = { who: null as Speaker | null, text: "", n: 0, left: 0, next: 0 };
   /** His effort's clock (order 107): the step his last jump left the ground, and of his last effort. */
@@ -1188,6 +1197,7 @@ export function createFeel(host: Host) {
       begun = p;
       // What answers him in the level (order 54): every branch, flock, tuft and print at rest.
       resetAnswers(p.def.id);
+      resetChimes(p.def.id);
       lift.at = -1;
       lift.done.clear();
       forget();
@@ -1565,6 +1575,9 @@ export function createFeel(host: Host) {
       his.y = bd.y;
       // What answers him in the level (order 54, `alive/answers.ts`): what this step did to each, read from the play, never written.
       stepAnswers(p);
+      // What he plays with on the way (order 134, `alive/chimes.ts`): what this step brought him to is rung at once, where it hangs; the place
+      // answers a whole phrase, never over a stinger or a boss.
+      stepChimes(p, chime, answerable);
       // Which enemies have just turned (order 76: drawn narrowed for the turn's two steps, `alive/parts.ts`), and the boss (order 77).
       noteTurns(p.enemies, p.t, (p.troll ?? p.boss?.state) as { dir?: number } | null);
       // Which of them have seen him, and what each shows of it (order 132: drawing alone, `alive/notice.ts`).
@@ -1715,6 +1728,7 @@ export function createFeel(host: Host) {
     /** A shadow under everything that moves (order 23), drawn on the street under it: `body` is where he is drawn. Sets the frames' clock. */
     shadows(p: Play, body: { x: number; y: number } | null, alpha: number) {
       clock.t = p.t;
+      drawChimes(p);
       shadows(p, body, alpha);
     },
 

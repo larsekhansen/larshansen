@@ -3573,6 +3573,22 @@ Before: `tools/review/o133/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met**: `after.md`, "Not met".
 - **Issues**: #457 (what is left, and the levels not dressed yet), #468 for Lars.
 
+## Order 134: something to play while he waits
+
+Order 134 (`orders/134-something-to-play-while-he-waits.md`; [ADR 0113](../adr/0113-something-to-play-with.md); S4, P5, A1, S2).
+Before: `tools/review/o134/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What it is**: ten rows, 43 things, along the rides of Holmenkollen (cowbells), Akerselva (bobbins), Stortinget (a railway's tell-tales) and Rådhuset (glass floats, enamel mugs). Each sounds a note as his body comes to it.
+  Standing still he is carried through the theme; with his feet he plays it. Nothing is won.
+- **Where**: `alive/chimes.ts` (the kit: sounds, the step, the drawing), `levels/<level>Chimes.ts` (the rows). DESIGN.md, "Something to play with", says how to add one and how to space a ride.
+- **The rules never read any of it**, and `stepChimes` must run after every step of the rules, not every drawing.
+- **If a carrier, a coin, a flag or an enemy moves in these four levels**, `alive/chimes.test.ts` says which thing is now in the wrong place, and why. Move the thing, not the test.
+- **No jump on what moves sideways**: a body in the air does not keep the speed of what it left. If that rule is ever changed in the kit, the rides can be given a second row over his head.
+- **A new level file beside a level** (`<level>Chimes.ts`, as `<level>His.ts`) must match `LEVEL` in `vite.config.ts`, or it lands in the first script.
+- **`&unplayed`** (under `?debug`) leaves it all out, drawn and heard.
+- **Not wholly met**: `after.md`, "Not met".
+- **Issues**: #470 (what is left, Rådhuset first), #472 for Lars, and #471 (a jump off a moving carrier), also his.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

@@ -312,6 +312,8 @@ describe("the listening page (order 79)", () => {
     expect(Object.keys(WORDS.nb).sort()).toEqual(Object.keys(WORDS.en).sort());
     // Order 120: line 1's moods and the stingers.
     for (const id of ["line1-city", "line1-snow", "line1-river", "sting-rest", "sting-secret", "sting-gold", "fell"]) expect(ids).toContain(id);
+    // Order 134: what he plays with, in the four levels that have it.
+    for (const id of ["holmenkollen", "akerselva", "stortinget", "radhuset"]) expect(ids).toContain(`play-${id}`);
     expect(new Set(ids).size).toBe(ids.length);
   });
 

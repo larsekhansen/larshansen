@@ -1,4 +1,5 @@
 import type { Lang } from "@larshansen/pixelkit/i18n";
+import { SOUNDS as CHIMES, chimesOf } from "./alive/chimes";
 import { langNow } from "./game/settings";
 import type { Layer } from "@larshansen/pixelkit/sfx";
 import { BEDS, WEATHER_WORDS, bedId, heardIn, type BedKind, type Weather } from "./game/score/beds";
@@ -6,6 +7,7 @@ import { FIGHTS, type FightKind } from "./game/score/fights";
 import { DIP, UNDER, beatFight, given, hush, nextOf, schedule, start, startFight, type PieceId, type Playing } from "./game/score/heard";
 import { FELL, STING, STINGS, fellOf, stingOf, type StingKind } from "./game/score/stings";
 import { SOUNDS, type PlaceKind } from "./game/score/places";
+import { loadLevel } from "./levels/index";
 import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName } from "./render/feel";
 
 // The listening page (orders 79 and 80, ADR 0062): `?listen` on the viking page, for Lars to judge the score on his phone. A plain
@@ -15,7 +17,7 @@ import { BLIPS, TAKES, VOICES, blipTake, blipsOf, type Speaker, type VoiceName }
 // game, ducked as in the game, and the sound button mutes it), and while it plays the game's own score is silent. Its own file,
 // fetched only under `?listen` (by the score's file, not the first script).
 
-type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind | `${BedKind}@${string}`; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker; sting?: StingKind; fell?: boolean };
+type Item = { id: string; words: Record<Lang, string>; piece?: PieceId | "encore"; bed?: BedKind | `${BedKind}@${string}`; fight?: FightKind; places?: boolean; voices?: readonly (readonly VoiceName[])[]; blips?: Speaker; sting?: StingKind; fell?: boolean; plays?: string };
 
 /**
  * The voices (order 107, ADR 0089): his, each take in turn a second apart (the sigh with the lost life's notes it sounds under, as in
@@ -116,6 +118,12 @@ export const ITEMS: readonly Item[] = [
   ...(Object.keys(STINGS) as StingKind[]).map((k) => ({ id: `sting-${k}`, piece: "line1" as const, sting: k, words: { nb: `Stikk: ${STINGS[k].words.nb}; over musikken, hvert ${STING_EVERY}. sekund`, en: `Stinger: ${STINGS[k].words.en}; over the music, every ${STING_EVERY} seconds` } })),
   // Order 121: a lost life heard as music, over line 1's music at the harbour every few seconds: the dip and its fall on the next beat.
   { id: "fell", piece: "line1" as const, fell: true, words: { nb: `${FELL.words.nb}; over musikken, hvert ${STING_EVERY}. sekund`, en: `${FELL.words.en}; over the music, every ${STING_EVERY} seconds` } },
+  // Order 134: what he may play with along the rides of four levels, over the level's own music and bed: each row carried through, played
+  // by his own feet, and answered from far away.
+  { id: "play-holmenkollen", piece: "line1-snow", bed: "snow", plays: "holmenkollen", words: { nb: "Å spille på: kubjellene ved stolheisen og i tårnheisen på Holmenkollen; først båret forbi, så med egne føtter, så svaret langt borte", en: "To play on: the cowbells by the chairlift and in the tower's lift at Holmenkollen; first carried past, then by his own feet, then the answer from far away" } },
+  { id: "play-akerselva", piece: "line1-river", bed: "river", plays: "akerselva", words: { nb: "Å spille på: spolene over kulpen i Akerselva", en: "To play on: the bobbins over the pool in Akerselva" } },
+  { id: "play-stortinget", piece: "line1-city", bed: "tunnel", plays: "stortinget", words: { nb: "Å spille på: rørene over togtakene på Stortinget", en: "To play on: the pipes over the train roofs at Stortinget" } },
+  { id: "play-radhuset", piece: "line1", bed: "harbour", plays: "radhuset", words: { nb: "Å spille på: glasskulene over ferja og vinduspusserkoppene på Rådhuset", en: "To play on: the glass floats over the ferry and the window cleaners' mugs at Rådhuset" } },
   { id: "encore-lake", piece: "encore", bed: "lake", words: { nb: "Lokis glamrock over vannet i Middelalderparken", en: "Loki's glam rock over the water in Middelalderparken" } },
   ...VOICE_ITEMS
 ];
@@ -235,6 +243,25 @@ async function play(item: Item, button: HTMLButtonElement, words: (typeof WORDS)
       layer?.play(SOUNDS[kinds[n % kinds.length]].make(Math.random()), t + 0.05, n % 2 ? 0.6 : -0.6);
       n++;
       next = t + 4;
+    };
+  }
+  if (item.plays) {
+    // What he plays with (order 134): row after row, each three times over, a beat as long as a beat of the music.
+    const level = item.plays;
+    const due: { at: number; play: () => void }[] = [];
+    void loadLevel(level).then(() => {
+      let at = (bus.now ?? 0) + 2;
+      const rows = chimesOf(level);
+      for (let k = 0; k < 12; k++)
+        for (const r of rows)
+          for (const how of ["brushed", "rung", "far"] as const) {
+            for (const n of r.tune) due.push({ at: at + n.beat * 0.6, play: () => sfx.voice(CHIMES[r.sound][r.things[n.i].note][how], false) });
+            at += (r.tune[r.tune.length - 1].beat + 2) * 0.6;
+          }
+    });
+    tick = () => {
+      const t = bus.now ?? 0;
+      while (due.length && due[0].at <= t) due.shift()!.play();
     };
   }
   if (item.voices || item.blips) {
