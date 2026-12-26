@@ -35,6 +35,8 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
   tenth in luminance from what they lie on, they are at a third of it. *What moves is drawn without its outline.*
 - **What you hang up hides what he reads, also where it is plain again** (order 133): the chimneys' brick, long after the gown was gone, took eight looks at a ledge or a coin under 25. *Measure the contrast of what stays, not
   only of what is his.*
+- **A camera that is drawn seldom is not where the player's is** (order 133): the contrast measure stepped the game 24 steps for each picture, and the camera eases a little for each *picture*, so it trailed far behind him. It
+  blamed pieces he never sees at that place, and missed a ledge he does. *A measure of what he sees draws every second step, and only looks every 24th.*
 - **A letter in a drawing can mean more than its colour** (order 132): the new heads had a white eye, and by day they were better than the old ones. After dark they were blind: `e` is not only a pale colour, it is the
   pixel that shines, and the commonest neon in a drawing is what it glows in. No test failed. A strip from Gamlebyen at night showed it. *Before drawing a thing again, search for what else reads its letters, and look at it after dark.*
 - **Look at the joke from where he stands** (order 132): the first starts were all drawn facing ahead, and at the first meeting he was often behind. The pigeon was startled by nobody. *List what is really

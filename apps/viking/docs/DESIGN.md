@@ -993,7 +993,7 @@ use it for? Then make one sketch of the whole level in a row, before any piece i
 - **What is on the move has no dark line round it** (`SOFT_RIM`): the line alone took the flying bolt, the falling cuts and the corset over the limit.
 - **A thing that ends by being unmade row by row does not flash at all**: each pixel changes once. It may be as large as you like (the gown is the largest thing of his in the game).
 - **Upright and on its side are two pictures**: ask `view.h > view.w` and draw it smaller (the gown) or stand it lower (the chimney, the dummy, the map).
-- **Brick near the water goes pale** (`brickAt`): eight ledges and coins fell under 25 before that, none after.
+- **Brick near the water goes pale** (`brickAt`), and **where a ledge's yellow edge goes by in front of leopard there is pink** (the gown's tier on its side, its two rows of boa upright): yellow on orange is under 25.
 
 `?debug&undressed` shows the level without any of it.
 

@@ -776,44 +776,53 @@ function gown(his: His) {
       }
       return p;
     });
-  const dress = (z: Size) =>
-    once(`the gown ${z.s}`, () => {
-      const { s } = z;
-      const p = his.pix(MID * 2, Math.round(z.hem + 14 + 8));
-      const print = onIt(s);
-      // The body: a neck cut in a heart, a waist, and a skirt as wide as a street.
-      const half = (y: number) => {
+  /** The gown's own work, and as much of it as is done: its cloth row by row, then its sash and its boa. Too much for one frame. */
+  const sewn = new Map<Size, { p: ReturnType<His["pix"]>; y: number }>();
+  const worked = new Set<Size>();
+  const sew = (z: Size, to = z.hem) => {
+    const { s } = z;
+    const w0 = sewn.get(z) ?? { p: his.pix(MID * 2, Math.round(z.hem + 14 + 8)), y: -3 };
+    sewn.set(z, w0);
+    const { p } = w0;
+    const print = onIt(s);
+    // The body: a neck cut in a heart, a waist, and a skirt as wide as a street.
+    const half = (y: number) => {
+      const v = y / z.hem;
+      return s * (v < 0.27 ? 22 - Math.sin((v / 0.27) * Math.PI * 0.5) ** 2 * 9 : 13 + Math.pow((v - 0.27) / 0.73, 0.72) * 52);
+    };
+    for (; w0.y < to; w0.y++) {
+      const { y } = w0;
+      const w = half(Math.max(0, y));
+      for (let x = -Math.round(w); x <= w; x++) {
+        const q = x / w;
+        if (y < 7 * s - Math.sin(Math.abs(q) * Math.PI) * 9 * s + (Math.abs(q) < 0.16 ? 3 * s : 0)) continue;
         const v = y / z.hem;
-        return s * (v < 0.27 ? 22 - Math.sin((v / 0.27) * Math.PI * 0.5) ** 2 * 9 : 13 + Math.pow((v - 0.27) / 0.73, 0.72) * 52);
-      };
-      for (let y = -3; y < z.hem; y++) {
-        const w = half(Math.max(0, y));
-        for (let x = -Math.round(w); x <= w; x++) {
-          const q = x / w;
-          if (y < 7 * s - Math.sin(Math.abs(q) * Math.PI) * 9 * s + (Math.abs(q) < 0.16 ? 3 * s : 0)) continue;
-          const v = y / z.hem;
-          const fold = v > 0.3 ? Math.sin(q * 11 + Math.sin(q * 5) * 0.8) : 0;
-          const rim = y < 10 * s - Math.sin(Math.abs(q) * Math.PI) * 9 * s + (Math.abs(q) < 0.16 ? 3 * s : 0);
-          // A slip of pink where the skirt opens on one side.
-          const slit = v > 0.42 && q > 0.3 - (v - 0.42) * 0.12 && q < 0.3 + (v - 0.42) * 0.42;
-          const u = Math.asin(clamp(q, -1, 1)) * w * 0.86;
-          // The small one has a tier of pink: there the last flag's pillar goes by before it, and its yellow edge is not seen against leopard.
-          const tier = s < 1 && v > 0.5 && v < 0.88;
-          his.put(p, MID + x, 8 + y, rim ? HEM : tier ? (fold > 0.55 ? E.magenta : fold < -0.45 ? HEM_SHADE : HEM) : slit ? (Math.floor(q * 40) % 4 === 0 ? E.magenta : Math.floor(q * 40) % 4 === 1 ? HEM_SHADE : HEM) : v > 0.25 && v < 0.31 ? (fold < 0 ? HEM_SHADE : HEM) : print(u, y, fold));
-        }
+        const fold = v > 0.3 ? Math.sin(q * 11 + Math.sin(q * 5) * 0.8) : 0;
+        const rim = y < 10 * s - Math.sin(Math.abs(q) * Math.PI) * 9 * s + (Math.abs(q) < 0.16 ? 3 * s : 0);
+        // A slip of pink where the skirt opens on one side.
+        const slit = v > 0.42 && q > 0.3 - (v - 0.42) * 0.12 && q < 0.3 + (v - 0.42) * 0.42;
+        const u = Math.asin(clamp(q, -1, 1)) * w * 0.86;
+        // The small one has a tier of pink: there the last flag's pillar goes by before it, and its yellow edge is not seen against leopard.
+        const tier = s < 1 && v > 0.5 && v < 0.88;
+        his.put(p, MID + x, 8 + y, rim ? HEM : tier ? (fold > 0.55 ? E.magenta : fold < -0.45 ? HEM_SHADE : HEM) : slit ? (Math.floor(q * 40) % 4 === 0 ? E.magenta : Math.floor(q * 40) % 4 === 1 ? HEM_SHADE : HEM) : v > 0.25 && v < 0.31 ? (fold < 0 ? HEM_SHADE : HEM) : print(u, y, fold));
       }
-      // The sash's bow on the hip, its two ends, and the boa along the hem.
-      const by = 8 + z.hem * 0.28;
-      for (const d of [-1, 1]) for (let i = 0; i < 12 * s; i++) his.fill(p, MID - 10 * s + d * i, by - 1 - i * 0.45, 1, 3 + i * 0.9, i > 9 * s ? HEM_SHADE : HEM);
-      along(his, p, 34 * s, (k) => [MID - 11 * s - k * 0.24, by + k, Math.PI / 2 + 0.2], () => 2.6 * s, (_k, n) => (n > 1 ? HEM_SHADE : HEM));
-      along(his, p, 27 * s, (k) => [MID - 9 * s + k * 0.2, by + k, Math.PI / 2 - 0.2], () => 2.6 * s, (_k, n) => (n > 1 ? HEM_SHADE : HEM));
-      his.fill(p, MID - 12 * s, by - 2, 5 * s, 6 * s, E.plum);
-      const n = Math.round(half(z.hem) / (4.4 * s));
-      // Two rows of it on the great one: the last flag's pillar goes by just over the hem, and its yellow edge is seen against pink.
-      if (s === 1) for (let i = -n + 1; i < n; i++) feather(p, MID + (i / n) * half(z.hem - 9), 8 + z.hem - 10 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4, i + 3);
-      for (let i = -n; i <= n; i++) feather(p, MID + (i / n) * half(z.hem), 8 + z.hem - 1 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4 * s, i);
-      return p;
-    });
+    }
+    if (to < z.hem) return;
+    // The sash's bow on the hip, its two ends, and the boa along the hem.
+    const by = 8 + z.hem * 0.28;
+    for (const d of [-1, 1]) for (let i = 0; i < 12 * s; i++) his.fill(p, MID - 10 * s + d * i, by - 1 - i * 0.45, 1, 3 + i * 0.9, i > 9 * s ? HEM_SHADE : HEM);
+    along(his, p, 34 * s, (k) => [MID - 11 * s - k * 0.24, by + k, Math.PI / 2 + 0.2], () => 2.6 * s, (_k, n) => (n > 1 ? HEM_SHADE : HEM));
+    along(his, p, 27 * s, (k) => [MID - 9 * s + k * 0.2, by + k, Math.PI / 2 - 0.2], () => 2.6 * s, (_k, n) => (n > 1 ? HEM_SHADE : HEM));
+    his.fill(p, MID - 12 * s, by - 2, 5 * s, 6 * s, E.plum);
+    const n = Math.round(half(z.hem) / (4.4 * s));
+    // Two rows of it on the great one: the last flag's pillar goes by just over the hem, and its yellow edge is seen against pink.
+    if (s === 1) for (let i = -n + 1; i < n; i++) feather(p, MID + (i / n) * half(z.hem - 9), 8 + z.hem - 10 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4, i + 3);
+    for (let i = -n; i <= n; i++) feather(p, MID + (i / n) * half(z.hem), 8 + z.hem - 1 + (Math.abs(i) % 2) * 2 - Math.abs(i / n) ** 2 * 3, 6.4 * s, i);
+    sewn.delete(z), worked.add(z);
+    return p;
+  };
+  const dress = (z: Size) => once(`the gown ${z.s}`, () => sew(z)!);
+  const some = (z: Size, to: number) => () => void (worked.has(z) || sew(z, z.hem * to));
   /** A tuft of boa. */
   function feather(p: Pix, x: number, y: number, r: number, i: number) {
     for (let b = -r; b <= r; b++)
@@ -825,7 +834,7 @@ function gown(his: His) {
   }
   const [START, WOUND] = [8, 112];
   const sizes = (z: Size) => Array.from({ length: 10 }, (_, i) => Math.round(4 + (z.fat - 4) * (i / 9)));
-  const aheadOf = (z: Size) => [() => chimney(z), () => sleeves(z), () => dress(z), ...sizes(z).flatMap((r) => [() => ball(his, r, 0), () => ball(his, r, 4)])];
+  const aheadOf = (z: Size) => [() => chimney(z), () => sleeves(z), some(z, 0.5), some(z, 0.8), () => dress(z), ...sizes(z).flatMap((r) => [() => ball(his, r, 0), () => ball(his, r, 4)])];
   return {
     ends: 220,
     ahead: [...aheadOf(BIG), ...aheadOf(SMALL), () => wash(his, 1), () => wash(his, 2), ...CATS(his, true)],
