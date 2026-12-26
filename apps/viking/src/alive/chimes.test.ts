@@ -13,7 +13,7 @@ import * as ROUTES from "../levels/routes";
 import type { LevelDef } from "../levels/types";
 import { deltaE, parseColour } from "../render/fields";
 import { gapOf } from "./answers";
-import { CHIMES, LASTS, LEAST, NOTES, REPLY, SOUNDS, allChimes, boxOf, chimes, chimesOf, cordAt, leanAt, resetChimes, stepChimes, type Row } from "./chimes";
+import { CHIMES, LASTS, LEAST, NOTES, REPLY, SOUNDS, allChimes, answered, boxOf, chimes, chimesOf, cordAt, leanAt, resetChimes, stepChimes, type Row } from "./chimes";
 
 // What he may play with (order 134, ADR 0113). Held here: nothing of it touches the play; every thing is met without being asked for a jump
 // on what moves sideways, and where a jump rings it a jump straight up brings him back down where he stood, in both bodies, with no enemy in
@@ -344,6 +344,30 @@ describe("how it answers (order 134)", () => {
     expect(far(go(twice, 2))).toEqual(["D5 far", "A5 far"]);
     const h = go(walk(2), 2);
     expect(h.find((x) => x.what === "D5 far")!.t - h.find((x) => x.what === "A5 rung")!.t).toBe(REPLY.wait);
+  });
+
+  test("what carried him shows the answer, and nothing else does", () => {
+    chimes("a test", [ROW]);
+    resetChimes("a test");
+    const xs = walk(2, 80, 200);
+    let began = -1;
+    xs.forEach((x, t) =>
+      stepChimes({ def: { id: "a test" }, t, body: { x, y: 84, vx: 2, vy: 0, onGround: true }, loaded: null, run: { state: "running" } } as unknown as Play, (parts) => {
+        if (began < 0 && parts === SOUNDS.cowbell.D5.far) began = t;
+      }, () => true)
+    );
+    // His feet are at 98, and he stands at 150 by then.
+    const at = (x: number, y: number) => () => ({ x, y });
+    expect(began).toBeGreaterThan(0);
+    expect(answered("a test", began + 7, 64, at(120, 98))?.age).toBe(7);
+    expect(answered("a test", began - 1, 64, at(120, 98))).toBeNull();
+    expect(answered("a test", began + REPLY.shown + 1, 64, at(120, 98))).toBeNull();
+    expect(answered("a test", began + 7, 64, at(200, 98))).toBeNull();
+    expect(answered("a test", began + 7, 64, at(120, 50))).toBeNull();
+    CHIMES.on = false;
+    expect(answered("a test", began + 7, 64, at(120, 98))).toBeNull();
+    CHIMES.on = true;
+    (allChimes() as Map<string, unknown>).delete("a test");
   });
 
   test("it hangs aside at once; with reduced motion one change and back", () => {

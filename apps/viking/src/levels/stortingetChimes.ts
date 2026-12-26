@@ -1,4 +1,5 @@
-import { chimes, type Look, type Row } from "../alive/chimes";
+import { R, view } from "@larshansen/pixelkit/paint";
+import { answered, chimes, type Look, type Note, type Row } from "../alive/chimes";
 
 // Stortinget's tell-tales (order 134, ADR 0113). One sentence: before a tunnel a railway hangs a row of loose ends over the track, to warn
 // whoever stands on the roof; the track gang here had only pipe, and cut it by ear.
@@ -58,6 +59,38 @@ export const STORTINGET_CHIMES: readonly Row[] = chimes("stortinget", [
     posts: [2736, 2869, 3052, 3134].map((x) => ({ x, y: 164, h: 69 })),
     post: STEEL,
     tune: [0, 1, 2.5, 3, 4, 5.5, 6].map((beat, i) => ({ i, beat })),
-    beat: 24
+    // Quick: the train is down in its slot two seconds after the last pipe.
+    beat: 16
   }
 ]);
+
+/** The panes of a train that no door cuts, each its left column (`trainPiece`). */
+const PANES = [25, 32, 53, 68, 89, 96, 117] as const;
+/** How far up out of the sill a head comes for a note: the higher the note, the higher. */
+const RISE: Partial<Record<Note, number>> = { D5: 3, E5: 4, F5: 5, G5: 5, A5: 6 };
+const COATS = ["#3a322c", "#2f3742", "#3d3440"] as const;
+const HATS = ["#54667a", "#4d6a58", "#6a5a4c"] as const;
+
+/**
+ * The answer on the train he stood on, for by then the pipes are out of sight behind him: a passenger's head comes up in the next window for
+ * each note, the higher the note the higher, nods once and sits down again when the tune is over. `x`, `y`: the train's; `under`: where it was at a step.
+ */
+export function passengers(x: number, y: number, t: number, under: (t: number) => { x: number; y: number } | null) {
+  const a = answered("stortinget", t, 128, under);
+  if (!a) return;
+  const { tune, things, beat } = a.row;
+  const over = Math.round(tune[tune.length - 1].beat * beat) + 90;
+  tune.forEach((n, k) => {
+    const age = a.age - Math.round(n.beat * beat);
+    if (age < 0) return;
+    const up = RISE[things[n.i].note] ?? 4;
+    const down = a.age - over;
+    const h = view.reduced ? (down < 0 ? up : 0) : down >= 0 ? up - Math.floor(down / 3) : age < 4 ? up - 2 + (age >> 1) : age < 12 ? up + 1 : up;
+    if (h <= 0) return;
+    const px = x + PANES[k];
+    const top = y + 18 - h;
+    R(px + 1, top, 3, 1, HATS[k % 3]);
+    if (h > 1) R(px + 1, top + 1, 3, Math.min(2, h - 1), COATS[k % 3]);
+    if (h > 3) R(px, top + 3, 5, h - 3, COATS[k % 3]);
+  });
+}

@@ -1,4 +1,5 @@
-import { chimes, type Look, type Row } from "../alive/chimes";
+import { R, view } from "@larshansen/pixelkit/paint";
+import { answered, chimes, type Look, type Row } from "../alive/chimes";
 
 // Rådhuset's harbour (order 134, ADR 0113). One sentence: the bells here are the tower's and mean something, so he plays on what the harbour
 // has lying about: the fishermen's glass floats on a line over the ferry's roof, and the window cleaners' enamel mugs, hung on their lift's
@@ -71,3 +72,32 @@ export const RADHUSET_CHIMES: readonly Row[] = chimes("radhuset", [
     beat: 18
   }
 ]);
+
+const STEAM = ["#f1f5f6", "#d5dfe2", "#b7c5ca"] as const;
+
+/**
+ * The answer on the ferry, for the first floats are out of sight by then: her funnel puffs a ring for each note, a deep one large. `x`, `y`:
+ * the funnel's top; `under`: where she was at a step.
+ */
+export function puffs(x: number, y: number, t: number, under: (t: number) => { x: number; y: number } | null) {
+  const a = answered("radhuset", t, 64, under);
+  if (!a || a.row.kind !== "ride") return;
+  for (const n of a.row.tune) {
+    const age = a.age - Math.round(n.beat * a.row.beat);
+    if (age < 0 || age >= 54) continue;
+    const wide = a.row.things[n.i].note === "D5" ? 4 : a.row.things[n.i].note === "G5" ? 3 : 2;
+    const r = view.reduced ? wide : Math.min(wide, 1 + (age >> 2));
+    const cy = y - 3 - r - (view.reduced ? 4 : Math.round(age / 3.2));
+    const cx = x - (view.reduced ? 0 : age >> 4);
+    const c = STEAM[view.reduced ? 1 : Math.min(2, Math.floor(age / 18))];
+    if (r < 2) {
+      R(cx - 1, cy - 1, 3, 3, c);
+      continue;
+    }
+    // A ring: its top and bottom, its sides, and a pixel at each corner of a larger one.
+    const k = r > 2 ? 2 : 1;
+    const side = 2 * (r - k) + 1;
+    for (const e of [-r, r]) R(cx - r + k, cy + e, side, 1, c), R(cx + e, cy - r + k, 1, side, c);
+    if (k > 1) for (const ex of [1 - r, r - 1]) for (const ey of [1 - r, r - 1]) R(cx + ex, cy + ey, 1, 1, c);
+  }
+}

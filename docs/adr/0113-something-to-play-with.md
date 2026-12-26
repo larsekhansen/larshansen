@@ -24,7 +24,7 @@ feet a thing rings harder and swings wider than when he is carried by.
 
 **4. Hops only where the ground stands still or goes straight up,** where a jump always lands him where he stood.
 
-**5. When each of a row has sounded, in any order, and one of them by his own doing, the place plays the phrase back from far away, once a visit.** Whoever only stands has a quiet ride. Whoever plays is not tested.
+**5. When each of a row has sounded, in any order, and one of them by his own doing, the place plays the phrase back from far away, once a visit,** and shows it: the things stir in turn, and where they are out of sight by then, what he stands on does (a passenger's head comes up in a window of the train for each note; the ferry's funnel puffs a ring). Whoever only stands has a quiet ride. Whoever plays is not tested.
 
 **6. Nothing is won.** No coin, no heart, no mark on the map, no count, no word that it was right. A reward makes it a task: then a phrase can be missed, a wait is something one can do badly, and whoever cannot hear it has
 lost something. It would also be a reason to stay on a carrier, and so a change to how hard a level is.

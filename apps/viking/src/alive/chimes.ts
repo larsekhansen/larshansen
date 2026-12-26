@@ -148,6 +148,9 @@ interface Mind {
   own: boolean;
   whole: number;
   back: number;
+  /** Where he was then (his left, his feet): what carried him is what shows the answer, where the row itself is out of sight by then. */
+  from: number;
+  feet: number;
   /** Has answered in this visit. */
   answered: boolean;
 }
@@ -164,6 +167,8 @@ const fresh = (r: Row): Mind => ({
   own: false,
   whole: NEVER,
   back: NEVER,
+  from: 0,
+  feet: 0,
   answered: false
 });
 
@@ -199,8 +204,8 @@ export function resetChimes(level: string) {
   for (const r of LEVELS.get(level) ?? []) minds.set(r, fresh(r));
 }
 
-/** The phrase whole, the place waits this long to answer; it gives up if it could not within `drop` (a sting, a boss). */
-export const REPLY = { wait: 40, drop: 240 };
+/** The phrase whole, the place waits this long to answer; it gives up if it could not within `drop` (a sting, a boss); and all of its answer is over within `shown`. */
+export const REPLY = { wait: 40, drop: 240, shown: 320 };
 /** How slow a body of his own still counts as standing (px a step). */
 const STANDING = 0.5;
 
@@ -224,7 +229,7 @@ export function stepChimes(p: Play, play: (parts: readonly Voice[], x: number, d
     const m = mindOf(r) as Mind;
     if (m.back !== NEVER) answer(r, m, t, play);
     else if (m.whole !== NEVER && !m.answered && t - m.whole >= REPLY.wait) {
-      if (free()) (m.back = t), (m.answered = true), answer(r, m, t, play);
+      if (free()) (m.back = t), (m.from = b.x), (m.feet = b.y + PLAYER.h), (m.answered = true), answer(r, m, t, play);
       else if (t - m.whole > REPLY.drop) m.whole = NEVER;
     }
     if (b.x > r.cord.x1 + 40 || b.x < r.cord.x0 - 40) continue;
@@ -266,6 +271,21 @@ function answer(r: Row, m: Mind, t: number, play: (parts: readonly Voice[], x: n
       play(SOUNDS[r.sound][r.things[n.i].note].far, r.things[n.i].x, 0);
       if (t - m.at[n.i] > LEAST) (m.at[n.i] = t), (m.amp[n.i] = 1.1);
     }
+}
+
+/**
+ * The answer that a carrier of a level shows, for the level's own drawing of it: how many steps ago the place began, and the row; or null.
+ * `under`: the carrier's place at a step, and its width; he was on it, or in a small hop from it.
+ */
+export function answered(level: string, t: number, w: number, under: (t: number) => { x: number; y: number } | null): { age: number; row: Row } | null {
+  if (!CHIMES.on) return null;
+  for (const row of LEVELS.get(level) ?? []) {
+    const m = minds.get(row);
+    if (!m || m.back === NEVER || t < m.back || t - m.back > REPLY.shown) continue;
+    const c = under(m.back);
+    if (c && m.from + PLAYER.w > c.x && m.from < c.x + w && m.feet < c.y + 3 && m.feet > c.y - 30) return { age: t - m.back, row };
+  }
+  return null;
 }
 
 // --- The drawing ------------------------------------------------------------------------------------------------------------------------------

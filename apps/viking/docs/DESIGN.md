@@ -1391,6 +1391,7 @@ with a note each, a cord, and the phrase the place plays back.
    twice.
 7. **The cord is a thing too.** It goes nine pixels over a coin or six under it, and it is not tied to a ledge's top corner: tie it eight pixels down, or the ledge is harder to see.
 8. **Give it three strengths**: rung by his feet (with a click, a knock), brushed as he is carried by (softer, less on top), far away (the tone alone). Then put them in their place with `TRIM`, by `shortLoudness`, not by ear alone.
+9. **Look at where he is when the place answers.** On a long ride the row is behind him by then, and a sound without a sign is not allowed: let what carries him show it (`answered`; the passengers' heads at Stortinget, the ferry's rings).
 
 **What the test holds** (`alive/chimes.test.ts`): all of the above for every thing, in both bodies, on every carrier that goes there, standing in front, in the middle and at the back; and that the proof fails when one is moved over the
 water, out of reach, on to a coin or to a flag.
