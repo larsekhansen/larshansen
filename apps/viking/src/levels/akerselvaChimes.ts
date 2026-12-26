@@ -59,7 +59,7 @@ export const AKERSELVA_CHIMES: readonly Row[] = chimes("akerselva", [
     cord: { x0: 3105, x1: POST_AT, y: 446, sag: 4, ink: CORD },
     posts: [{ x: POST_AT, y: 444, h: 20 }],
     tune: [0, 1, 2.5, 3].map((beat, i) => ({ i, beat })),
-    beat: 36
+    beat: 28
   },
   {
     name: "the second log's bobbins",
@@ -73,7 +73,7 @@ export const AKERSELVA_CHIMES: readonly Row[] = chimes("akerselva", [
     ],
     cord: { x0: POST_AT, x1: 3424, y: 446, y1: 451, sag: 3, ink: CORD },
     tune: [0, 1].map((i) => ({ i, beat: i })),
-    beat: 36,
+    beat: 28,
     few: true
   },
   {
@@ -91,6 +91,6 @@ export const AKERSELVA_CHIMES: readonly Row[] = chimes("akerselva", [
     // An old mooring pile, out in the pool.
     posts: [{ x: 3532, y: 449, h: 32 }],
     tune: [0, 1, 2].map((i) => ({ i, beat: i })),
-    beat: 36
+    beat: 28
   }
 ]);

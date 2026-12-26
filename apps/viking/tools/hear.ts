@@ -63,6 +63,7 @@ const STEAL = (KIT as { STEAL?: number }).STEAL ?? 0.01;
 const TUNE = await import(`${HERE}/../src/game/tune.ts`);
 const { STINGS, fellOf, stingOf } = (await import(`${HERE}/../src/game/score/stings.ts`)) as typeof import("../src/game/score/stings");
 type StingKind = import("../src/game/score/stings").StingKind;
+const { SOUNDS: CHIMES } = (await import(`${HERE}/../src/alive/chimes.ts`)) as typeof import("../src/alive/chimes");
 /** The score's count of its top stem's turns (order 120). */
 const { stems: STEMS, falls: FALLS } = (await import(`${HERE}/../src/game/score/heard.ts`)) as { stems: { turns: number }; falls: { beat: number; dark: number } };
 
@@ -564,7 +565,7 @@ export function revOf(cwd: string, run: (cmd: string, cwd: string) => string): s
 }
 
 /** The highest sample of a record's window, its noise from `seed`; `plant` makes the master eight times louder (a planted fault). */
-export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null, sting: StingKind | "fell" | null = null): Promise<number> {
+export async function windowPeak(calls: Call[], seed: number, plant = false, under: Under | null = null, sting: StingKind | "fell" | null = null, chime: readonly Voice[] | null = null): Promise<number> {
   // With the score under it, the window is moved to where the score's moment falls (its calls `shift` steps later).
   const shift = under ? Math.max(0, Math.round((under.at - under.inWindow) * 60)) : 0;
   const s = await synth(seed);
@@ -579,6 +580,7 @@ export async function windowPeak(calls: Call[], seed: number, plant = false, und
     for (const n of sting === "fell" ? fellOf(100) : stingOf(sting, 100)) l?.play(n.parts, last - 0.3 + n.at);
   }
   const { ctx } = await replay({ calls: calls.map((c) => ({ ...c, n: c.n + shift })) }, seed, 0, Infinity, s);
+  if (chime) (s.ctx.currentTime = last), s.sfx.voice(chime, false);
   if (plant) master(ctx)!.gain.base *= 8;
   const x = render(ctx, first, (under ? last + 1.3 : endOf(ctx)) + 0.02);
   let p = 0;
@@ -722,6 +724,15 @@ export async function check(file: WorstFile, plant = false, seeds = [1, 2, 3, 4]
     let q = 0;
     for (const sd of seeds) q = Math.max(q, await windowPeak(top.window, sd, plant, under, "fell"));
     out.push({ name: `the lost life's fall over ${top.level}'s loudest moment, over ${ids.join(" and ")}`, peak: q });
+  }
+  // Order 134: what he plays with, each instrument's loudest note (rung, its highest) in the same step as the loudest of all moments.
+  if (top && file.score) {
+    const ids = await scoreOf(top.level);
+    const at = file.score[ids.join("+")];
+    const under = at !== undefined ? { ids, at, inWindow: top.inWindow ?? BACK / 60 } : null;
+    let q = 0;
+    for (const notes of Object.values(CHIMES)) for (const sd of seeds.slice(0, 2)) q = Math.max(q, await windowPeak(top.window, sd, plant, under, null, notes.A5.rung));
+    out.push({ name: `what he plays with, over ${top.level}'s loudest moment, over ${ids.join(" and ")}`, peak: q });
   }
   let p = 0;
   const bed = file.score ? await scoreOf("encore") : [];

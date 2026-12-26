@@ -51,7 +51,7 @@ export const RADHUSET_CHIMES: readonly Row[] = chimes("radhuset", [
     cord: { x0: 1230, x1: 1490, y: 723, sag: 1, ink: "#4a4438" },
     posts: [{ x: 1230, y: 721, h: 48 }, { x: 1490, y: 721, h: 48 }],
     tune: [0, 1, 2.5, 3].map((beat, i) => ({ i, beat })),
-    beat: 36
+    beat: 24
   },
   {
     name: "the window cleaners' mugs",
@@ -68,6 +68,6 @@ export const RADHUSET_CHIMES: readonly Row[] = chimes("radhuset", [
     ],
     cord: { x0: 2528, x1: 2576, y: 540, sag: 0, ink: "#323c49" },
     tune: [0, 1, 2, 3, 4].map((i) => ({ i, beat: i })),
-    beat: 24
+    beat: 18
   }
 ]);

@@ -36,7 +36,7 @@ export const STORTINGET_CHIMES: readonly Row[] = chimes("stortinget", [
     posts: [{ x: 1446, y: 240, h: 48 }],
     post: STEEL,
     tune: [0, 1, 2.5, 3].map((beat, i) => ({ i, beat })),
-    beat: 31
+    beat: 24
   },
   {
     name: "the tell-tales on the line",
@@ -58,6 +58,6 @@ export const STORTINGET_CHIMES: readonly Row[] = chimes("stortinget", [
     posts: [2736, 2869, 3052, 3134].map((x) => ({ x, y: 164, h: 78 })),
     post: STEEL,
     tune: [0, 1, 2.5, 3, 4, 5.5, 6].map((beat, i) => ({ i, beat })),
-    beat: 36
+    beat: 24
   }
 ]);

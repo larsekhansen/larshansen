@@ -43,7 +43,7 @@ export const HOLMENKOLLEN_CHIMES: readonly Row[] = chimes("holmenkollen", [
     things: LINE,
     cord: { x0: 2210, x1: 2414, y: 208, sag: 3, ink: "#5a4a42" },
     tune: [0, 1, 2.5, 3, 4, 5, 6].map((beat, i) => ({ i, beat })),
-    beat: 30
+    beat: 20
   },
   {
     // The lift up the tower: two on each side of the shaft, and a way between them for whoever wants it quiet. He steps from side to side.
@@ -60,6 +60,6 @@ export const HOLMENKOLLEN_CHIMES: readonly Row[] = chimes("holmenkollen", [
     ],
     cord: { x0: 3280, x1: 3312, y: 280, sag: 0, ink: "#5a4a42" },
     tune: [0, 1, 2, 3].map((i) => ({ i, beat: i })),
-    beat: 24
+    beat: 18
   }
 ]);

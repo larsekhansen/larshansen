@@ -66,15 +66,29 @@ const MAKES = {
 } satisfies Record<string, Make>;
 export type Instrument = keyof typeof MAKES;
 
+/**
+ * Each instrument's three strengths brought to their place in the mix, dB (`o134/after.md`): rung, two decibels under the coin by the
+ * loudest twentieth of a second; brushed four under that; the place's answer three under it again.
+ */
+const TRIM: Record<Instrument, Record<Strength, number>> = {
+  cowbell: { rung: -8, brushed: -8.5, far: -12 },
+  bobbin: { rung: -11, brushed: -11, far: -11 },
+  pipe: { rung: -9.5, brushed: -11, far: -12 },
+  mug: { rung: -7, brushed: -7, far: -11.5 },
+  float: { rung: -10, brushed: -12, far: -12 }
+};
+const trimmed = (l: readonly Voice[], db: number) =>
+  l.map((v) => (v[0] === "t" ? (["t", v[1], v[2], v[3], v[4], v[5] * 10 ** (db / 20)] as const) : (["n", v[1], v[2], v[3], v[4] * 10 ** (db / 20)] as const)));
+
 /** Every sound there is, made once: the synth knows a sound's place in the cap and its duck by the very list it plays. */
 export const SOUNDS = Object.fromEntries(
-  Object.entries(MAKES).map(([k, make]) => [k, Object.fromEntries(Object.entries(NOTES).map(([n, hz]) => [n, (make as Make)(hz)]))])
+  Object.entries(MAKES).map(([k, make]) => [k, Object.fromEntries(Object.entries(NOTES).map(([n, hz]) => [n, Object.fromEntries(Object.entries((make as Make)(hz)).map(([s, l]) => [s, trimmed(l, TRIM[k as Instrument][s as Strength])]))]))])
 ) as unknown as Record<Instrument, Record<Note, Record<Strength, readonly Voice[]>>>;
 /** All of them in one list, for feel's `rank` and `depth`. */
 export const SOUND_LISTS: readonly (readonly Voice[])[] = Object.values(SOUNDS).flatMap((n) => Object.values(n).flatMap((s) => Object.values(s)));
 
-/** How much quieter, dB: rung again within `soon` steps of the last time, and the place's answer. */
-export const QUIETER = { soon: 70, again: -5, back: -5 };
+/** How much quieter, dB, a thing is within `soon` steps of the last time it rang. */
+export const QUIETER = { soon: 70, again: -5 };
 /** Two touches of one thing are never nearer than this (steps): no rattle. */
 export const LEAST = 9;
 
@@ -131,8 +145,8 @@ interface Mind {
   /** The swing's size and way, and whether his own feet did it. */
   amp: Float32Array;
   dir: Int8Array;
-  /** How far into the phrase he is, whether any of it was his own doing, when it was whole, and when the place began to answer (or -1). */
-  next: number;
+  /** Which of them have sounded (a bit each), whether any was his own doing, when it was whole, and when the place began to answer. */
+  seen: number;
   own: boolean;
   whole: number;
   back: number;
@@ -148,7 +162,7 @@ const fresh = (r: Row): Mind => ({
   on: new Uint8Array(r.things.length),
   amp: new Float32Array(r.things.length),
   dir: new Int8Array(r.things.length).fill(1),
-  next: 0,
+  seen: 0,
   own: false,
   whole: NEVER,
   back: NEVER,
@@ -240,23 +254,18 @@ function touch(r: Row, m: Mind, i: number, t: number, his: number, dx: number, d
   m.amp[i] = own ? 3 + Math.min(1.5, his / 2) : 1.9;
   m.dir[i] = Math.abs(dx) > 0.2 ? (dx > 0 ? 1 : -1) : i % 2 ? 1 : -1;
   play(SOUNDS[r.sound][thing.note][own ? "rung" : "brushed"], thing.x, db);
-  // The phrase: the next of it, or the same again (no harm), or from its start.
-  const want = r.tune[m.next];
-  if (m.whole !== NEVER || !want) return;
-  if (want.i === i) m.next++, (m.own ||= own);
-  else if (m.next > 0 && r.tune[m.next - 1].i === i) m.own ||= own;
-  else (m.next = r.tune[0].i === i ? 1 : 0), (m.own = own);
-  if (m.next < r.tune.length) return;
-  // Whole: it is him the place answers, so some of it must have been his own doing. If the ride played it all, it may be played again.
-  if (m.own && !r.few) m.whole = t;
-  else m.next = 0;
+  // The phrase is whole when each has sounded, in any order (nobody is tested). It is him the place answers, not the ride: one of them,
+  // the last or any before it, must have been his own doing.
+  m.seen |= 1 << i;
+  m.own ||= own || r.kind === "lift";
+  if (m.whole === NEVER && m.own && !r.few && m.seen === (1 << r.things.length) - 1) m.whole = t;
 }
 
 /** The place answers: the phrase once more, from far away, each thing stirring as its note comes. */
 function answer(r: Row, m: Mind, t: number, play: (parts: readonly Voice[], x: number, db: number) => void) {
   for (const n of r.tune)
     if (t === m.back + Math.round(n.beat * r.beat)) {
-      play(SOUNDS[r.sound][r.things[n.i].note].far, r.things[n.i].x, QUIETER.back);
+      play(SOUNDS[r.sound][r.things[n.i].note].far, r.things[n.i].x, 0);
       if (t - m.at[n.i] > LEAST) (m.at[n.i] = t), (m.amp[n.i] = 1.1);
     }
 }
