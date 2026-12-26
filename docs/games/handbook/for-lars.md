@@ -810,14 +810,16 @@ at the bottom between your thumbs.
 
 Gamle Oslo, phone upright. Look up. Each flag lets go of
 a part of him; the church tower is the best one, and
-after the last the sky is the town's own again:
+after the last the sky is the town's own again. Play it
+from the start:
 https://larshansen.dev/viking/?debug&told&level=nabolaget
-https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=1500&on=manual
-https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=3850&on=manual
-And Ekeberg, where everybody screams for somebody. The
-whole wood, and then who it was for:
-https://larshansen.dev/viking/?debug&told&auto&level=ekeberg&steps=2380&on=manual
-https://larshansen.dev/viking/?debug&told&auto&level=ekeberg&steps=2820&on=manual
+As pictures: him over the roofs, and what you get back:
+https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=440
+https://larshansen.dev/viking/?debug&told&auto&level=nabolaget&steps=4150
+And Ekeberg, where everybody screams for somebody. Walk
+right, past the whole wood; and then who it was for:
+https://larshansen.dev/viking/?debug&told&level=ekeberg&x=2480
+https://larshansen.dev/viking/?debug&told&level=ekeberg&x=3120
 1. Is the sky beautiful as well as silly, and is the
    one you get back worth having fought for?
 2. At Ekeberg: do you see him turn round, or are you

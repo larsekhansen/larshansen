@@ -29,7 +29,7 @@ always the place's own (a clear winter night there has such a sky), never a priz
 
 **6. Its colours are not the invaders'.** His pink and lime up there are thinned with the night, so an enemy in front of the lights is still the loudest thing on the screen. A test holds the distance.
 
-**7. It is made in small parts, a little a frame,** and at a level's start it comes up over the first second and a half and is not there at once. A sky that is late costs nothing; a frame that is late does.
+**7. It is made in small parts, a little a frame,** and at a level's start it comes up while the name is on the screen and is not there at once. A sky that is late costs nothing; a frame that is late does.
 
 **8. Where it is not the hour for it** (a player may ask for a day on the map) it does not hang, and nothing on the ground has its light.
 
