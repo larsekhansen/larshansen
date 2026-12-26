@@ -1058,6 +1058,16 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 - **Glow-worms seat themselves** (`WORMS`, `seat`) clear of the places in `KEEP_OFF`. A new coin by a tree wants a place there.
 - **The sky hangs still when he jumps.** Upright the far ridge goes up with him; what is behind it does not. The kit's moon leapt a hundred pixels with each jump: `still` in the tall sky (`alive/upright.ts`) keeps it where it is.
 
+**Bygdøy: he is the exhibition** (order 137, ADR 0112; `levels/bygdoyHis.ts`). Three museums, and all of them have him; and under each the thing the place really keeps, plain and old and better.
+
+- **One head for all of them** (`headOn`): his face, hair, shades and mouth at any size, on cardboard, cloth, wax, foil, oils. `cast(p, ramp)` makes the same picture in one stuff: gold, chocolate. `figure(name, make)` keeps what several frames are made from; without it a gate cost 29 ms.
+- **What is under it is there from the first step**, drawn from `age >= 0`, and it is uncovered, not put there. The bust is hollow: the bucket stood inside.
+- **The raft's sail**: while his hangs there, `bareRaft` has the raft drawn without its own (`balsaRaft(at, "hull")`), and the piece draws the old rig under his cloth. It rides, so `alive/dressed.test.ts` has it in `RIDES`.
+- **In the longship's hall his things are `late`**: the dusk up there makes grey of gold.
+- **A small plate** (`label`) by the three that hang on a wall: his, with his hair on it, until the flag, and then the museum's own. The lines on it are not letters.
+- **The Oseberg ship is a grave.** `levels/bygdoyHis.test.ts` lays every pixel of his, at every step, against every pixel of the ship and its stays. It found the corner of a frame over a rope.
+- **On its side the picture reaches 105 px over the ground**, so the banner's face is at its foot, and the wax figure stands in the ship's boat just over the deck.
+
 `?debug&undressed` shows the level without any of it.
 
 ## As close as the level allows
