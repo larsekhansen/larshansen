@@ -32,7 +32,6 @@ const walked = () =>
 
 /** Signs a runner may not get to read whole, by level and number, and why. Nothing else. */
 const SHORT: Record<string, string> = {
-  "nabolaget 1": "on a phone on its side its words step aside for the roofs' ledges and the plough's man wakes before their time is out",
   "nabolaget 2": "the boss wakes as he passes it, and speaks",
   "gamlebyen 3": "the boss wakes as he passes it, and speaks; the words come back once after it",
   "korketrekkeren 2": "the sledge is over the line and the level is cleared a second after he comes to it",
@@ -43,6 +42,7 @@ const SHORT: Record<string, string> = {
     : {
         "langkaia 2": "three plates between the thumbs on an iPhone on its side reach the rafts he hops, all the way over",
         "nabolaget 0": "at 360 x 640 its roofs, as Akerselva's bank",
+        "nabolaget 1": "the plough's man speaks half a second before its time is out",
         "nabolaget 3": "the plough's man speaks a third of a second before its time is out"
       })
 };
@@ -160,6 +160,13 @@ describe("whose words are up", () => {
     expect(a.run(1, { cut: false })?.sign.i).toBe(0);
     a.run(1, { cut: true });
     expect(a.run(30, { cut: false })).toBeNull();
+  });
+
+  test("a sign that could not speak within eleven seconds of his passing it is let be", () => {
+    const a = asked();
+    a.run(5, { at: sign(0), met: () => true });
+    expect(a.run(700, { at: null })).toBeNull();
+    expect(a.run(5, { met: () => false })).toBeNull();
   });
 
   test("where something he needs comes to them they go to the other place, once; then out of its way, and back; only the time they are seen counts", () => {

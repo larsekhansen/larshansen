@@ -98,6 +98,8 @@ const GAP = 10;
 /** Words that had to step out of the way come back once it has been clear this long; and are given up after so long away. */
 const BACK = 12;
 const GONE = 360;
+/** A sign that could not speak within eleven seconds of his passing it is let be: it is long behind him. */
+const LATE = 660;
 
 /** A sign as he runs by it: which, and its words. `turned`: they stand in the other place than this screen's own (`LOW`, `HIGH`). */
 export interface Sign {
@@ -148,6 +150,8 @@ export function reader() {
   let stood = 0;
   let last = -1;
   let ended = -GAP;
+  /** The step he was last at the sign that waits. */
+  let passed = 0;
   /** The sign whose words have come back after a boss already. */
   let again = -1;
   return {
@@ -165,10 +169,11 @@ export function reader() {
       const went = last < 0 ? 0 : Math.max(0, steps - last);
       last = steps;
       if (q.cut) {
-        if (up && !next && up.seen < wholeOf(up.sign.lines) && again !== up.sign.i) (next = up.sign), (again = next.i);
+        if (up && !next && up.seen < wholeOf(up.sign.lines) && again !== up.sign.i) (next = up.sign), (again = next.i), (passed = steps);
         return (up = null);
       }
-      if (at && at.i !== up?.sign.i) next = at;
+      if (at && at.i !== up?.sign.i) (next = at), (passed = steps);
+      else if (next && steps - passed > LATE) next = null;
       stood = at && q.still ? stood + went : 0;
       if (up) {
         if (up.away) up.away += went;
@@ -244,18 +249,21 @@ export function needs(p: Play, him: { x: number; y: number }): [what: string, bo
   const on = p.body.onGround ? tops.find((t) => Math.abs(t.y - feet) < 2 && cx > t.x - 8 && cx < t.x + t.w + 8) : undefined;
   const edge = on ? (dir > 0 ? on.x + on.w : on.x) : p.body.onGround ? NaN : cx;
   const over = (edge - cx) * dir <= LEAP.edge ? edge : NaN;
-  // Two tiles on, and a third of what he falls: he goes on as he comes down.
-  const under = (t: { x: number; w: number }, dy: number) => {
-    const on = over + dir * (2 * TILE + dy / 3);
-    return dy > 0 && Math.min(over, on) - TILE < t.x + t.w && t.x < Math.max(over, on) + TILE;
-  };
+  // Two tiles on, and a third of what he falls: he goes on as he comes down. Of what is there, the first he would meet at each place.
+  const under = new Set<(typeof tops)[number]>();
+  if (Number.isFinite(over))
+    for (let x = -TILE; x <= 2 * TILE + FALL / 3 + TILE; x += TILE / 2) {
+      let first: (typeof tops)[number] | null = null;
+      for (const t of tops) if (t.y > feet && (t.y - feet) / 3 >= x - 3 * TILE && over + dir * x >= t.x && over + dir * x <= t.x + t.w && (!first || t.y < first.y)) first = t;
+      if (first) under.add(first);
+    }
   for (const t of tops) {
     const dy = t.y - feet;
     if (Math.abs(dy) < 1 && cx > t.x && cx < t.x + t.w) continue;
     const more = Math.max(0, dy) / 2;
     const [ahead, behind] = dir > 0 ? [t.x - cx, cx - t.x - t.w] : [cx - t.x - t.w, t.x - cx];
     const jumped = dy >= -LEAP.up && dy <= LEAP.down && ahead <= LEAP.across + more && behind <= LEAP.back + more;
-    if (jumped || under(t, dy)) out.push(["a ledge", { x: t.x, y: t.y - 1, w: t.w, h: 5 }]);
+    if (jumped || under.has(t)) out.push(["a ledge", { x: t.x, y: t.y - 1, w: t.w, h: 5 }]);
   }
   return out;
 }

@@ -2262,7 +2262,8 @@ export function createFeel(host: Host) {
         home,
         met
       });
-      if (up && (up.sign.i !== was?.sign.i || up.place !== t.place || t.gone >= 0)) (t.since = steps), (t.gone = -1);
+      // A page stepped with no frame between has them in their place.
+      if (up && (up.sign.i !== was?.sign.i || up.place !== t.place || t.gone >= 0)) (t.since = went > COMES ? steps - COMES : steps), (t.gone = -1);
       if (up) (t.up = up), (t.place = up.place);
       // Their time out, they are a moment in going; for anything that comes to them, or speaks, they are gone at once.
       else if (was && t.gone < 0) t.gone = by.turn || cut || view.reduced ? steps - GOES : steps;

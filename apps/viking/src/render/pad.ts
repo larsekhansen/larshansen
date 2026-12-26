@@ -478,7 +478,7 @@ export interface InHand {
   still: boolean;
   /** Him as drawn. */
   shown: { x: number; y: number };
-  /** Where the banner is drawn, if it is. */
+  /** Where the place's name or a sign's words are drawn, if they are: the note waits for them (order 135). */
   banner: Rect | null;
   /** The help line's note stays until this step. */
   noteUntil: number;
@@ -670,6 +670,8 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
   let playing = false;
   let room = false;
   let barAt = -1;
+  /** The step the note was last asked at, and how many it has waited for words over the picture. */
+  const noted = { at: 0, waited: 0 };
   /**
    * Where the bar ends, for the cards, which keep below it (`--bar`): now, whenever the bar changes, and every frame. The page's
    * camera sets it too, with a mouse as well (order 31); this one also follows the bar folding and unfolding within the frame.
@@ -710,20 +712,22 @@ export function createPad(el: HTMLElement, input: Input, lang: Lang, page: { hea
         dash: !h.still && p.pole && !p.dash && !p.dashSpent && !p.sitting && p.t - p.dashEnded >= DASH_REST,
         shield: !h.still && (p.riding || (p.body.onGround && !p.sitting))
       });
-      // The note: under the bar (and the banner), or else just over the pad, wherever it covers neither him nor
-      // the ground ahead of him; with nowhere clear, not shown this frame.
+      // The note: under the bar, or else just over the pad, wherever it covers neither him nor the ground ahead of him; with nowhere
+      // clear, not shown this frame. One voice at a time (order 135): while the place's name or a sign's words are up it waits, and its
+      // time with it (on the sledge it said at once what the sign beside it was saying).
       const help = page.help;
-      if (help.hidden) return;
-      if (h.steps > h.noteUntil) {
-        help.hidden = true;
-        return;
-      }
+      const went = h.steps - noted.at;
+      noted.at = h.steps;
+      if (help.hidden) return void (noted.waited = 0);
+      if (h.banner) noted.waited += went;
+      else if (h.steps > h.noteUntil + noted.waited) help.hidden = true;
+      if (h.banner || help.hidden) return void (help.style.visibility = "hidden");
       const a = aheadOf(h.shown, p.body.facing);
       const ahead = { x: sx(a.x), y: sy(a.y), w: a.w * unit(), h: a.h * unit() };
       const hh = help.offsetHeight;
       const w = help.offsetWidth;
       const lowest = Math.min(view.cssH, ...pad.rects().map((r) => r.y));
-      for (const y of [Math.max(bar + 8, h.banner ? h.banner.y + h.banner.h + 8 : 0), lowest - hh - 8]) {
+      for (const y of [bar + 8, lowest - hh - 8]) {
         if (meets({ x: (view.cssW - w) / 2, y, w, h: hh }, ahead)) continue;
         help.style.top = `${Math.round(y)}px`;
         help.style.visibility = "";
