@@ -467,6 +467,7 @@ is beside what it is about, stays there.
 | **His own bubble** (the shield, the feather), **the mound's and a shut station's** (on the map) | over him, over the door | 5 s; while he stands there; 3 s | the world | the above |
 | **The place's name** (`render/banner.ts`) | under the bar | 2.75 s; from 1.25 s it gives way to a sign that waits, in a quarter of a second | the sky; gone if it would cover him or what he needs | a bubble beside it |
 | **A sign's words** (`render/read.ts`) | **the sky under the bar; on a phone on its side the foot of the screen, between the thumbs** | a second and four steps a letter; with another sign waiting, 3.5 steps a letter, a second and a half at least | the sky, the hills, the ground under him; coins more than six tiles from him; never him or anything he needs | all the above. Cut by a boss before it was read, it comes back once |
+| **A sign that warns** (`warns` on it in its level, order 137) | as any sign | as any sign | as any sign | as any sign; but it waits for one that only tells no longer than a second and a half of that one, read or not. It is never cut by one that tells |
 | **The pad's note** (`render/pad.ts`, touch) | under the bar or over the pad | 5 s | nothing he needs | everything above: it waits, and its time with it |
 | **The key at a door, a bench, the shield's passage** | at his head | while he stands there | the world | a boss, his own bubble |
 | **The help line** (keys) | the foot of the page | till his first move; 5 s when what it says changes | the ground | nothing: a sign's words at the foot stand over it |
@@ -481,6 +482,8 @@ The key at a door is a label on a thing, not a voice: it may show while a sign's
 - **What they never lie over** (`needs`): him, enemies, a boss, what is thrown, a rune, a bracteate, the cheese, a gift, coins within six tiles, and the ledges he could land on next. If one of them comes there, the words move once to the
   other place, and after that step aside until it has been clear for 12 steps. Only the steps they are seen count. Standing still at a sign for a second he is reading: the ledges are not asked, and that sign's words come at once.
 - **How long.** Fifteen letters a second and a second to look up. When the next sign waits, seventeen a second. One sign waits at most; one that could not speak within eleven seconds is let be.
+- **Which sign warns.** One that names what takes a heart or a life just ahead, or says how to keep clear of it: nine of 58 (`render/read.test.ts` has the list). When in doubt it only tells. A sign beside which a boss wakes is not marked, even if it warns: its
+  words would come up and be gone (Gamle Oslo's plough).
 - **How they come.** Their rows are painted as he nears the sign, one a frame (`tellAhead`), so nothing is made in the frame they come up. In 8 steps, up four pixels, and they go in 6. Reduced motion: they are there, and gone. `?type=system` gives the kit's bubbles, a plate a line, in the same place.
 
 **When a level or a sign is moved**, `render/read.test.ts` walks every proved route in both bodies and both languages and says what the words lie over. `READ=1 bun test src/render/read.test.ts` does it for thirteen screens and prints every

@@ -1297,6 +1297,7 @@ export const EKEBERG: LevelDef = {
     },
     {
       label: { nb: "Vinden", en: "The wind" },
+      warns: true,
       lines: { nb: ["Når bladene kommer, kommer vinden.", "Vent til den har gått, eller len deg inn i den."], en: ["When the leaves come, so does the wind.", "Wait until it has gone, or lean into it."] }
     },
     {

@@ -106,6 +106,8 @@ export interface Sign {
   i: number;
   lines: string[];
   turned?: boolean;
+  /** It warns of what is just ahead (`SignDef.warns`): it need not wait until one that only tells has been read. */
+  warns?: boolean;
 }
 
 /** What the page asks with every frame. */
@@ -142,7 +144,8 @@ export interface Up {
  * it. A sign's words stand while he is at it and until they have been seen for `stayOf`. Where he or anything he needs comes to them they
  * move once to the other place, if this screen has another (the sky is none on a phone on its side); else they step out of the way and
  * come back when it has gone by, and only the time they are seen counts. What a boss cuts off before it could be read comes back once,
- * when the boss has said its words.
+ * when the boss has said its words. A sign that warns waits less (order 137): one that only tells gives way to it once it has been up as
+ * long as any sign must be (`TIME.least`), read or not; and a warning that waits is not pushed out by one that only tells.
  */
 export function reader() {
   let up: Up | null = null;
@@ -172,14 +175,15 @@ export function reader() {
         if (up && !next && up.seen < wholeOf(up.sign.lines) && again !== up.sign.i) (next = up.sign), (again = next.i), (passed = steps);
         return (up = null);
       }
-      if (at && at.i !== up?.sign.i) (next = at), (passed = steps);
+      if (at && at.i !== up?.sign.i && !(next?.warns && !at.warns && next.i !== at.i)) (next = at), (passed = steps);
       else if (next && steps - passed > LATE) next = null;
       stood = at && q.still ? stood + went : 0;
       if (up) {
         if (up.away) up.away += went;
         else up.seen += went;
         const here = at?.i === up.sign.i;
-        if (up.away > GONE || (!here && up.seen >= (next ? wholeOf(up.sign.lines) : stayOf(up.sign.lines))) || (next && next.i === at?.i && stood >= STANDS)) (up = null), (ended = steps);
+        const due = !next ? stayOf(up.sign.lines) : next.warns && !up.sign.warns ? TIME.least : wholeOf(up.sign.lines);
+        if (up.away > GONE || (!here && up.seen >= due) || (next && next.i === at?.i && stood >= STANDS)) (up = null), (ended = steps);
       }
       // Standing at it a second, he is reading: what he could land on next may lie behind its words until he moves.
       const met = (p: Place, near: boolean) => q.met(p, (up?.sign ?? next)!.lines, near, stood >= STANDS && at?.i === (up?.sign ?? next)!.i);

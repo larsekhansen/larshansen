@@ -2271,7 +2271,7 @@ export function createFeel(host: Host) {
       const home = homeOf(r, type);
       const was = t.up;
       const up = by.step({
-        at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home) } : null,
+        at: s && lines?.length ? { i: s.i, lines, turned: isTurned(p.def.id, s.i, home), warns: words?.warns } : null,
         steps,
         cut: cut || moments.quiet(),
         wait,

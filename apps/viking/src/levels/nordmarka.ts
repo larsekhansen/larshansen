@@ -1422,6 +1422,7 @@ export const NORDMARKA: LevelDef = {
     },
     {
       label: { nb: "Lysningen", en: "The clearing" },
+      warns: true,
       lines: { nb: ["Troll tåler ikke sollys. Det er snart morgen.", "Lokk det inn i lyset, og se det i øynene."], en: ["A troll cannot stand sunlight. It is nearly morning.", "Lure it into the light, and look it in the eye."] }
     }
   ],

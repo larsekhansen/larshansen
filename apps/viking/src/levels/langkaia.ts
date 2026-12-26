@@ -703,6 +703,7 @@ export const LANGKAIA: LevelDef = {
     },
     {
       label: { nb: "Badstuene", en: "The saunas" },
+      warns: true,
       lines: { nb: ["Flytende badstuer. Hopp fra flåte til flåte.", "Vannet er kaldt: det koster et hjerte. Flagget husker hvor du var."], en: ["Floating saunas. Hop from raft to raft.", "The water is cold: it costs a heart. The flag remembers where you were."] }
     },
     {

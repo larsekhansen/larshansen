@@ -1929,6 +1929,7 @@ export const BYGDOY: LevelDef = {
     },
     {
       label: { nb: "Kon-Tiki", en: "Kon-Tiki" },
+      warns: true,
       lines: { nb: ["Kon-Tiki: balsa og tau, 101 dager over Stillehavet.", "Balsaen her ute er nyere. Den tåler mindre."], en: ["Kon-Tiki: balsa and rope, 101 days across the Pacific.", "The balsa out here is newer. It takes less."] }
     },
     {

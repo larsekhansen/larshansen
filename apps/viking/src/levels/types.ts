@@ -89,6 +89,8 @@ export interface SignDef {
   lines: { nb: string[]; en: string[] };
   /** The same for a touch screen with no keyboard, where the lines name keys. */
   touch?: { nb: string[]; en: string[] };
+  /** It warns (order 137): it names what takes a heart or a life just ahead, or says how to keep clear of it. It may go before a sign that only tells (`render/read.ts`). */
+  warns?: true;
 }
 
 export interface DoorDef {

@@ -1892,6 +1892,7 @@ export const NABOLAGET: LevelDef = {
       lines: { nb: ["Her laget de krutt.", "Nå lager de kaffe. Det smeller sjeldnere."], en: ["They made gunpowder here.", "Now they make coffee. Fewer bangs."] }
     },
     {
+      // (Not marked as a warning: the plough wakes ten steps after he comes to it, and its words would come up and be gone.)
       label: { nb: "Brøyting", en: "Snow clearing" },
       lines: { nb: ["Brøytebilen kommer når den kommer.", "Hold deg over den, ikke foran den."], en: ["The plough comes when it comes.", "Stay above it, not in front of it."] }
     }
