@@ -317,6 +317,21 @@ function piece(l: Look, note: Note, tip: -1 | 0 | 1, lit: boolean): Frame {
   return f;
 }
 
+/** The pieces of a level's things, each once (ADR 0103): straight, tipped either way, plain and lit. */
+function piecesOf(level: string): readonly (() => Frame)[] {
+  const out = new Map<string, () => Frame>();
+  for (const r of LEVELS.get(level) ?? [])
+    for (const t of r.things) for (const lit of [false, true]) for (const tip of [0, 1, -1] as const) out.set(`${r.look.name} ${t.note} ${tip} ${lit}`, () => piece(r.look, t.note, tip, lit));
+  return [...out.values()];
+}
+const ahead = { level: "", todo: [] as readonly (() => Frame)[], made: 0 };
+/** One of them made a picture, and copied once where nobody sees it, so none is made in the step he rings it. */
+function makeAhead(level: string) {
+  if (ahead.level !== level) Object.assign(ahead, { level, todo: piecesOf(level), made: 0 });
+  const f = ahead.todo[ahead.made++];
+  if (f) stamp(f(), view.camX - 900, view.camY);
+}
+
 /** Where the cord is at an x: a sine's sag between its ends. */
 export function cordAt(c: Row["cord"], x: number): number {
   const f = (x - c.x0) / (c.x1 - c.x0);
@@ -327,6 +342,7 @@ export function cordAt(c: Row["cord"], x: number): number {
 export function drawChimes(p: Play) {
   const rows = CHIMES.on ? LEVELS.get(p.def.id) : undefined;
   if (!rows) return;
+  makeAhead(p.def.id);
   const t = p.t;
   for (const r of rows) {
     const c = r.cord;

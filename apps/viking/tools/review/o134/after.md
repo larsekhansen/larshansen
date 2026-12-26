@@ -1,0 +1,81 @@
+# Order 134, what was done
+
+No rule is changed, nothing in `packages/`, and no picture with `?debug&unplayed`. Decision record: `docs/adr/0113-something-to-play-with.md`. How to add one and how to space a ride: DESIGN.md, "Something to play with".
+Pictures: `~/.cache/claude-scratch-larshansen/o134/pics/played/`. Sounds: `o134/sound/`, and "To play on" at the bottom of `?listen`.
+
+## 1. What hangs where
+
+| Level | Row | Things | How it is met | The place's answer |
+|---|---|---|---|---|
+| Holmenkollen | **The chairlift**: the race's cowbells on a line from mast to mast | 7: D A G A F E D | carried through, or by his feet | the bells stir in turn |
+| | The tower's lift | 4: D A G A | from side to side | the same |
+| Akerselva | The bank before the pool: bobbins on one string | 3: a tap rings one, a jump two, a whole jump three | a hop where he waits | the same |
+| | The pool's first, second and third log | 4, 2 and 3: A D C D, A G, F E D | carried through, or by his feet | the same (the second has too few notes for one) |
+| Stortinget | The first ride, from the platform into the tunnel: a railway's tell-tales, of pipe | 4: D A G A | carried through, or run | a passenger's head comes up in a window for each note, the higher the note the higher |
+| | **The second ride** | 7: the theme's first two bars as they are written | the same | the same |
+| Rådhuset | The ferry: fishermen's glass floats | 4: D A G A, and backwards home | carried through, or by his feet | the funnel puffs a ring for each note, a deep one large |
+| | The window cleaners' lift: enamel mugs on its cables | 5: D A F E D | from side to side | the mugs stir in turn |
+
+Ten rows, 43 things. Standing still on a ride he hears the phrase softly, once. By his own feet a thing rings harder and brighter and swings wider, a step back rings the last again, and within 70 steps it is 5 dB quieter. When each
+of a row has sounded, in any order, and one of them by his own doing, the place plays it back, once a visit. It wins nothing.
+
+**Why it is not bells on the wire and a jump for each,** as the order had it: `before.md`. The lead agreed on 26 December, and the order says so.
+
+## 2. The waits again
+
+Along the snappy routes the levels are proved with, waits of a second and a half and more. "Within reach": he is carried to a thing within a second, or one hangs a step or two from him, or over his head where the ground
+stands still (`waits2.ts`).
+
+| Level | Standing still | Of it, something within reach | Ride by ride |
+|---|---|---|---|
+| Holmenkollen | 15.4 s of 44 | **76 %** | the chairlift 7.5 s: all of it; the lift 2.8: 89 %; before the chair 2.5: 21 % |
+| Stortinget | 22.3 s of 57 | 43 % | the roofs 5.5 s: 73 %, 5.6: all of it, 3.6: none; under the board 4.5: none; the platform 2.1: none |
+| Akerselva | 24.4 s of 58 | 36 % | the bank 2.1 s: all; the last pool's logs 2.7: all, 3.6: 41 %, 1.6: none; the wheel 4.0 and a log 1.7: none |
+| Rådhuset | 33.9 s of 73 | **15 %** | the ferry 2.7 s: all; the lift 2.5: 90 %; six waits on his feet and the clock's hands, 14.6 in all: none |
+
+The waits are as long as they were (#448). Rådhuset is the level that stands still the most, and the least of it is mended: its waits are beside benches, signs and the bells that mean something.
+
+## 3. Safe
+
+`alive/chimes.test.ts` proves it for every thing, in both bodies, and says why where one is wrong. On every carrier that goes there, standing in front, in the middle and at the back: he meets each without a jump, he is not hurt, and
+never in the same step as a coin. Where a jump rings it: a tap and a whole jump from every place he can stand bring him back to where he stood, with no enemy in the way in half a minute. Two tiles from flags, benches, signs, doors,
+cannons, drums, the rune, bracteates, cheeses and gifts; nine pixels from a coin. The proof is tried on things moved over the water, out of reach, on to a coin and to a flag, and it fails each time.
+
+## 4. In the mix
+
+| | Loudest twentieth of a second, LUFS |
+|---|---|
+| A coin, a stomp, a blow (for comparison) | -17.5, -21.0, -15.6 |
+| Rung by his feet | -21.6 to -19.9 |
+| Brushed as he is carried by | -24.5 to -23.2 |
+| From far away | -26.7 to -25.1 |
+
+As first made they were five to eight decibels over the coin. In its own band the middle note stands over its level's music and bed (the median of sixty moments, the music 3 dB back) by 5 to 17 dB rung, 2 to 14 brushed, and 5 to 13
+from far away; in the worst tenth of the moments the bobbins and mugs are under it (`margins2.ts`). They are effects, so "effects only" and "off" hold for them. They have the lowest rank in the voice cap. The place's answer waits for a
+stinger or a boss, and is dropped if it has to wait more than four seconds.
+
+HEARCHECK
+
+## 5. Seen
+
+- **Coins and ledges are as easy to see as before.** The first run found seven places lower: the cord behind a coin, a knot at a ledge's corner. Everything was moved out to nine pixels. CONTRAST
+- **Its colours are nobody else's**: 12 or more (CIE76) from every colour of a coin, the paint, a warning, an enemy and the use mark.
+- **Reduced motion**: a thing rung hangs a pixel aside for three quarters of a second and is straight again; a passenger is there or is not; a ring stands still over the funnel.
+- **Flashing**: the largest three lit at once are under a quarter of ADR 0098's limit.
+- **With the sound off** the notes are seen to go up and down by size, and by the dashes at each side as one rings.
+
+## 6. Measures
+
+MEASURES
+
+## 7. Not met, and not checked
+
+NOTMET
+
+## 8. Found, and not mended
+
+- **A jump from a carrier leaves it at no speed.** From the ferry's roof 391 of 599 whole jumps straight up end in the fjord. The kit's rule, and so not mine; but to a player it may feel like a fault. It is why no thing here asks for a jump on a ride.
+- **Where the chairlift's two chairs pass each other, the kit hands him from the one to the other,** and he goes back the way he came. It is part of why the proved route waits 7.5 s there.
+- **In the classic body a tap on Rådhuset's lift falls through its floor**: it rises 2 px a step, and he is under its top before he falls.
+
+To undo it: take the import of `<level>Chimes` out of a level's file (and at Stortinget and Rådhuset the call beside the carrier); all of it, `CHIMES.on = false` in `alive/chimes.ts`.
