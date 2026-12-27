@@ -15,7 +15,8 @@ import { standsAt } from "../render/farpass";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
 import { clock, forced, moving, step4 } from "../alive/parts";
-import { FOE_INK, drawFoe, mark } from "../alive/foes";
+import { FOE_INK, drawFoe, mark, seeing } from "../alive/foes";
+import { part, seenFrame, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, type Piece } from "../alive/frames";
 import { HIM_INK } from "../alive/him";
 import { plane } from "../alive/depth";
@@ -25,6 +26,7 @@ import { custom, drawProp, hash as hash4, tile as textured, type Grain } from ".
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { along, byWindow, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, sheet, stand, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
+import { drawSlope, wornOnTheSlope, type Places } from "./korketrekkerenHis";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
 
@@ -1066,11 +1068,41 @@ const SLEDGER_INK = [
 ];
 /** Its glam (order 27): its bobble in neon, shades over its eye. */
 const SLEDGER_GLAM = (dx: number, dy: number) => [mark(["NN"], 5 + dx, dy), mark(["nlle"], 4 + dx, 4 + dy)];
+/**
+ * What it shows when it has seen him (order 140, as every other's since order 132): it looks back over its shoulder as he comes up behind, right up
+ * with its hat hanging as he goes over, and after him when he has. Startled, its hat hops; it has hit him: its eyes shut, and it rocks with it. Its
+ * sledge goes on under it all the while, and the lean before it pushes off is as it was: nothing is shown over that.
+ */
+const sledgerSeen = (head: readonly string[], glam: readonly (readonly [rows: readonly string[], dx: number, dy: number])[], dy = 0, dx = 0): Upper => (k) => {
+  const down = k % 2 ? 1 : 0;
+  return [[SLEDGE, 0, 11], [SLEDGER_KID.slice(6), 0, 6 + down], part(head, 3 + dx, dy + down), ...(k ? [[SCARF[k - 1], 0, 6 + down] as Piece] : []), ...glam.map(([rows, x, y]) => mark(rows, x + dx, y + dy + down))];
+};
+const HAT = ["..WW", ".GGGg", "GGGGgg", "wwwwwww"];
+const HAT_BACK = ["...WW", "..gGGG", ".ggGGGG", "wwwwwww"];
+const ON = [["NN"], 5, 0] as const;
+const ON_BACK = [["NN"], 6, 0] as const;
+const FACE = [...HAT, "aaaaela", "aapaaa"];
+const FACE_BACK = [...HAT_BACK, "aleaaaa", ".aaapaa"];
+const SLEDGER_SEEN: Poses = {
+  glow: "o",
+  legs: () => [],
+  level: sledgerSeen(FACE, [ON, [["nlle"], 4, 4]]),
+  up: sledgerSeen([...HAT.slice(0, 3), "wwwaela", "wwaaaaa", "aapaaa"], [ON, [["nlle"], 4, 3]]),
+  over: sledgerSeen(["...aela", "GGwaaaa", "GGGwaap", "GGgwaaa", "WWg.aa", "WW..a"], [[["NN"], 3, 5], [["nlle"], 5, 0]]),
+  back: sledgerSeen(FACE_BACK, [ON_BACK, [["elln"], 5, 4]]),
+  backUp: sledgerSeen([...HAT_BACK.slice(0, 3), "aleawww", "aaaaaww", ".aaapaa"], [ON_BACK, [["elln"], 5, 3]]),
+  start: [sledgerSeen([...HAT, "aaaeela", "aapallp"], [ON, [["nlll"], 4, 3]]), sledgerSeen(FACE, [ON, [["nlle"], 4, 4]])],
+  startBack: [sledgerSeen([...HAT_BACK, "aleeaaa", "pllapaa"], [ON_BACK, [["llln"], 5, 3]]), sledgerSeen(FACE_BACK, [ON_BACK, [["elln"], 5, 4]])],
+  flinch: [sledgerSeen(FACE.slice(0, 5), [ON, [["nlle"], 4, 4]], 1), sledgerSeen(FACE, [ON, [["nlle"], 4, 4]])],
+  pleased: [sledgerSeen([...HAT, "aaaaala", "aapllp"], [ON, [["nlll"], 4, 3]]), sledgerSeen([...HAT, "aaaaala", "aapllp"], [ON, [["nlll"], 4, 3]], 0, -1)]
+};
 const sledgerLooks = (coat: Record<string, string>) => {
   const ink = { ...FOE_INK, ...coat };
   const f = (label: string, kid: readonly string[], dy: number, scarf?: number, dx = 0) =>
     frame(`sledger, ${label}`, ink, [SLEDGE, 0, 11], [kid, 0, dy], ...(scarf === undefined ? [] : [[SCARF[scarf], 0, 6 + dy] as Piece]), ...SLEDGER_GLAM(dx, dy));
   return {
+    ink,
+    seen: { ...SLEDGER_SEEN },
     sit: [f("sitting", SLEDGER_KID, 0), f("sitting, breathing", SLEDGER_KID, 1)],
     // Riding: the kid jolted down a pixel on every other bump of the snow, the scarf streaming.
     ride: [0, 1, 2, 3].map((k) => f(`riding ${k + 1}`, SLEDGER_KID, k % 2 ? 0 : 1, k)),
@@ -1079,6 +1111,7 @@ const sledgerLooks = (coat: Record<string, string>) => {
   };
 };
 const SLEDGERS = SLEDGER_INK.map(sledgerLooks);
+seeing(Object.fromEntries(SLEDGERS.map((l, i) => [`sledger ${i + 1}`, { w: 18, h: 15, idle: l.sit, move: l.ride, seen: l.seen, ink: l.ink, glow: ENEMY.orange }])));
 function sledgerArt(e: Enemy, v: View) {
   const l = SLEDGERS[e.def.c % 2];
   const at = e.calm ? { ...e, x: e.x + 18, y: e.y - 7 } : e;
@@ -1087,7 +1120,7 @@ function sledgerArt(e: Enemy, v: View) {
   const own = clock.t + (e.def.offset ?? 0);
   // Riding once it has set off (for the census, whenever it is drawn moving).
   const riding = !e.calm && (forced.state ? moving(e) : e.n !== undefined);
-  const f = ready ? l.lean : riding ? l.ride[view.reduced ? 0 : step4(e)] : l.sit[Math.floor(own / 60) % 2];
+  const f = ready ? l.lean : seenFrame(e, v.t, l.seen, l.ink, `sledger ${e.def.c % 2}`) ?? (riding ? l.ride[view.reduced ? 0 : step4(e)] : l.sit[Math.floor(own / 60) % 2]);
   // After dark it glows in the orange of its sledge and its scarf (order 50): the jolts made the orange and its light the commonest in turn.
   drawFoe(at, f, 18, 15, false, ENEMY.orange);
 }
@@ -1164,6 +1197,9 @@ const FALLS: LevelDef["falls"] = {
   }
 };
 
+/** What his snowball goes by (order 140, `korketrekkerenHis.ts`): the run beside it, and where the flags stand. */
+const HIS_PLACES: Places = { ride: RIDE, gap: GAP, top: TOP_ROW * TILE, end: END_ROW * TILE, trackY, flags: [31, 70, 112, 146, 166, 205, 244].map((c) => c * TILE) };
+
 export const KORKETREKKEREN: LevelDef = {
   id: "korketrekkeren",
   rune: 12,
@@ -1209,6 +1245,7 @@ export const KORKETREKKEREN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    dressed: (his) => wornOnTheSlope(his, HIS_PLACES),
     hangs: { 0.12: (_, stands) => stands },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): spruces and cabins in the snow.
     midground: { kinds: ["spruce", "spruce", "cabin", "spruce"], seed: 62, snow: true },
@@ -1230,6 +1267,8 @@ export const KORKETREKKEREN: LevelDef = {
       midtstuen(v);
     },
     front(v) {
+      // The near slope below the run: Loki's snowball, what it runs into and what it leaves (order 140).
+      drawSlope(KORKETREKKEREN, v);
       // The trees at dusk: the light goes there, under the spruce, but for the lanterns. Order 63: under the spruce only, from over
       // the tallest of them behind the run (`DUSK_TOP`, its top edge soft) down to the view's foot; it hung from the view's top, and on
       // an upright phone (order 45) it was a dark curtain through the evening sky.
