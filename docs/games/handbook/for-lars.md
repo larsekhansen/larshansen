@@ -806,6 +806,25 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## Swan Lake (141)
+
+Loki has found a lake with swans in it, and has put on
+Swan Lake with himself in every part. The birds were
+there first. Take it from the start, and just run:
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet
+Only the long crossing, where he dances:
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=2208
+Only the end:
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=3740
+1. Do you see that it is the birds who take his things,
+   and did you ever watch out for one of them?
+
+And the white swans show now how long you have before
+they come. Hop to and fro on the first leaves here, do
+not hurry, and look at the neck:
+https://larshansen.dev/viking/?debug&told&level=ostensjovannet&x=1000
+2. Did the neck tell you when to go?
+
 ## The snowball (140)
 
 Loki has had himself built in snow at the top of

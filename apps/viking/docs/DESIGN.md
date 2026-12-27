@@ -1103,6 +1103,7 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 - **It stops at `HEAP`,** which is where it is for the sake of whoever lets go: the sledge stops by itself at 4000, and he who stands there with the phone upright sees 160 px ahead. The proved route runs on and never shows that.
 - **The three sledgers** look back as he comes up behind and up as he goes over (`sledgerArt`'s poses).
 - **Behind it all, a hill** (`farHill`): where the forest opens (`OPEN`) the far spruces on either side stood on nothing, and one saw it on a phone held the other way (#363). It shows between the trunks nearly all the way, so it is drawn nearly all the way: one outline a colour, for a rectangle a column cost half a millisecond a frame.
+- **Where the run begins and ends the hill goes on in under the flat** (`drifted`, order 141): a drift with a blown edge, in strips made as they come into view. What darkens deep down has the flat's tones past the gap (`open` in `Under`, `alive/upright.ts`: the tones for a column with no ground at its foot). It was two lines cut with a ruler.
 
 **An edge he can trust** (order 140). What he lands on is told by its last ten pixels, and those are looked at in the air. Four ways, each in the paint of its place, none of them the yellow of a ledge:
 
@@ -1110,6 +1111,20 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 - **Snow thick at the end** (the eaves, the terrace, the tower), with a dark line under it. At night the pale rim does it, not the dark one.
 - **By day in snow it is the other way round**: pale on pale is told by the shade under the lip (`snowLip`) and by a hole that is dark (`HOLE_SHADE`).
 - **What the level's light falls on is dimmed with the wall behind it.** Bygdøy's gunwale lay in the hall's dusk with the hall and no tone of its own could lift it. Its rim is drawn with the tiles, after the dusk (`gunwale`), and so is the snow on Nabolaget's terrace and tower (`deckSnow`).
+
+**Østensjøvannet: Swan Lake** (order 141, [ADR 0120](../../../docs/adr/0120-the-places-own-creatures-may-take-it.md); `levels/ostensjovannetHis.ts`). A whole ballet with only him in it, from the seats to the scenery, and the birds who live there take it home. The ring wakes them; they do it.
+
+- **A bird is letters.** `FLY` has the five on the wing, `BIRD` those that sit, swim and stand, `INK` what the letters are. `flier(kind, x, y, k, facing, beat)` draws one with its body where you say, so what it carries hangs from it; `sitting(kind, x, y)` stands it on its foot. Turned pictures come by themselves (`both`).
+- **Who comes for something comes from behind him,** over the far bank on the near layer, and goes up and off with it (the curtain's left half goes back over the lake, high up). Nobody crosses the lane or comes down to it, and nothing is white with a long neck. No glint, no ring on the water, nothing that trembles.
+- **Hang what they take from the one who takes it.** The curtain is two halves, drawn aside from the middle by three birds each and then lifted off its pole; the painted cloth is eleven strips, each under its own piece of a line the flock holds (`strips`, `wave`); his skirt gets shorter in five steps as the ribbon gets longer (`wound`). One must see the bill close before the thing moves.
+- **`near(flag, dx)`** gives the place on the layer that is seen `dx` pixels past the middle as he touches a flag, and rounds it. A half pixel there made the boat flicker forty times as much.
+- **A stage** (`STAGE` in `levels/ostensjovannet.ts`, `Stage` in `alive/midground.ts`): stretches where nothing of the mid-ground or the layer between stands since he has been. Their numbers are world x on that thing's own row. Undressed everything stands.
+- **He on the raft** (`raftAt`, `dance`, `POSES`): where he is follows from the viking's `x`, what he does from the step, in beats of what plays at the lake (`BEAT`, held to `LINE2.bpm` by a test). A figure is a `Pose`: where elbows, hands, knees and toes are. Four bars before anything comes again: a jump that is far too low, a bow to nobody, a look to see whether somebody looks.
+- **What becomes of him**: two geese take the end of his skirt at the sixth flag. `PULL`, `TURNS`, `BOW` and `IN` are when he is pulled, goes round, bows and goes in.
+- **The nests** (`small(who, x, y)`, `NEST`): in the curtain's birch, under the applause, on the scenery's pole, and a straw or two in the gulls' on the island (`HIS_STRAW`).
+- **The grebes** (`GREBE_HEAD`, `risen`, `UNDER`, `UP`, `MEET`) shake their heads at each other from the last flag on; at the rune they go under, come up with weed in their bills and rise. They are dark against the gold, on the sun's own road.
+- **It flashes as stripes do.** A flock is seven, in two beats. A cloth's painted rays are near its painted sky. The strictest place is the scenery on a desktop: 1,315 of 1,376.
+- **Pale yellow is a ledge.** Cardboard, straw and lamps that were the ledges' yellow were taken for something to stand on; what is his is a warmer cream, a peach or a lilac.
 
 ## As close as the level allows
 
@@ -1478,6 +1493,10 @@ Order 132 ([ADR 0111](../../../docs/adr/0111-what-an-enemy-shows-and-what-it-doe
 5. **`flinch`**: a ball with a ragged edge, then its head up out of it. **`pleased`**: eyes shut as `^`, two drawings turn about.
 6. **Keep one pixel of `e`** in every open eye: that letter is what shines after dark. Name the look's neon as `glow` if a pose has another one commonest, or its glow changes colour as it turns its head.
 7. **Stay in the box**: no wider than its own frames, no higher than they or its box, feet where they were. In a box a level keeps smaller, two rows can fall together: look at it squashed.
+
+**A look with a clock of its own** (order 141): the swan. The rules count how long he has been in its water, and until now nobody saw them count. It is `calm` to the notice, so it reads its clock itself (`swanSees` in `levels/ostensjovannet.ts`): each of the three seconds has a taller neck (`SWAN_TOPS`), a tail higher up, and a look after him, away and
+after him again (`STARES`: how many steps of each second it looks at him; in the last it never looks away). The hiss is its old picture and comes after, low where the third second is tall. Rid of him it shakes its tail for a second and a half (`GLAD`). `levels/ostensjovannetBirds.test.ts` holds that nothing before the hiss is as near to the hiss as to the
+swan at peace. **To give another enemy an opinion:** let the pose move away from its warning, never toward it. The gulls on their nests have ordinary `seen` poses, heads only.
 
 One he has beaten turns natural in the pose it had: the last of it is often its head back, looking up at him.
 

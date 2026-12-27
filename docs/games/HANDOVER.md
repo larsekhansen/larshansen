@@ -3835,3 +3835,15 @@ reorder this list.
 - A character who speaks in his own voice (order 47, ADR 0057): his portraits in `render/faces.ts`, a tag a line beside his words, and
   the level's `talk` hook; narration keeps its bubble.
 - A decision made or reversed: add or supersede a record in `docs/adr/` and update this file.
+
+## Order 141: Swan Lake
+
+Order 141 (`orders/141-swan-lake.md`; [ADR 0120](../adr/0120-the-places-own-creatures-may-take-it.md), which amends 0111 and 0112; Q1, W2, S4, P5; S5).
+Before: `tools/review/o141/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **Østensjøvannet is dressed, as a ballet with only Loki in it, and the birds who live there take it apart.** At each flag the ring wakes them: wigs to mallards, tutus to thrushes, the curtain to a flock, the scenery off the real sunrise. For the long crossing he dances on a raft himself, until two geese unwind his skirt. At the rune two great crested grebes rise
+  breast to breast; there is no joke in that.
+- **It is all in `levels/ostensjovannetHis.ts`.** How the birds are told from the ones that bite is the ADR's second point; the level's own words for danger (a glint, a ring on the water, a tremble, a white neck) are nowhere in it. `levels/ostensjovannetHis.test.ts` holds that he is seen over the crossing, that nothing is remembered, his beats, and reduced motion.
+- **A stage is kept free** (`Stage`, `alive/midground.ts`): five stretches where the mid-ground and the layer between leave something out, only while the level is dressed.
+- **The three swans show their three seconds** (`swanSees`), and are pleased when he has gone; **the three gulls follow him with their heads**. The rules' clocks are untouched. The swan's neck is joined to its body, also undressed.
+- **Korketrekkeren's two seams in the snow are gone** (`drifted`, `open` in `alive/upright.ts`), and **on Slottet the crowd leaves the street open** round the manhole (`OPEN_STREET`).
