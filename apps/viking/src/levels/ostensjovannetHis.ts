@@ -607,7 +607,6 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     deep: { face: "side", legs: [[1, 5], [0, 10], [-7, 5], [-13, 10]], arms: [[-6, -4], [-12, -7], [5, 4], [10, 9]], lean: 9, up: -3, bend: 5 },
     // Unwound.
     oh: { face: "front", legs: PASSE, arms: [[-5, 1], [-10, -3], [5, 1], [10, -3]], skirt: 0 },
-    bare: { face: "front", legs: PASSE, arms: UP5, skirt: 0 },
     last: { face: "side", legs: [[0, 6], [0, 12], [-5, 5], [-8, 12]], arms: [[-5, -1], [-11, -3], [4, 4], [8, 8]], lean: 4, up: -1, bend: 1, skirt: 0 },
     lastDeep: { face: "side", legs: [[1, 5], [0, 10], [-7, 5], [-13, 10]], arms: [[-6, -4], [-12, -7], [5, 4], [10, 9]], lean: 9, up: -3, bend: 5, skirt: 0 }
   } as const satisfies Record<string, Pose>;
@@ -768,7 +767,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       return p;
     }, null);
   const FLOCK = ["gull", "drake", "goose", "hen", "goose", "drake", "gull"] as const;
-  function scenery(x0: number, foot: number, k: number, t: number) {
+  function scenery(x0: number, foot: number, k: number) {
     const x = x0 + (upright() ? 0 : 50);
     const top = foot - CLOTH_H - 8;
     const off = Math.max(0, k - 30);
@@ -793,15 +792,11 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
         });
     }
     if (k > 120) small("gull", x - CLOTH_W / 2 - 2, foot - 18);
-    void t;
   }
   const wave = (u: number, k: number) => Math.round(Math.sin(u * 0.09 - k * 0.1) * 2);
   /** A cloth held along its upper edge: drawn a strip at a time, each hanging from its own bird. */
   function ripple(f: Frame, x: number, y: number, k: number) {
-    const g = his.under;
-    void g;
-    const c = strips(f);
-    c.forEach((s, i) => stamp(s, Math.round(x) + i * 8, Math.round(y) + wave(i * 8 - CLOTH_W / 2, k)));
+    strips(f).forEach((s, i) => stamp(s, Math.round(x) + i * 8, Math.round(y) + wave(i * 8 - CLOTH_W / 2, k)));
   }
   const strips = (f: Frame): Frame[] => Array.from({ length: CLOTH_W / 8 }, (_, i) => once(`${f.name}, strip ${i}`, () => {
     const p = pix(8, CLOTH_H);
