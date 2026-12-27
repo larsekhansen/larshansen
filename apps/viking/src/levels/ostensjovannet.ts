@@ -30,6 +30,7 @@ import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { outlined, plain } from "../render/sprite";
 import { shiver } from "../render/stand";
 import { mapBuilder } from "./build";
+import { hisOstensjovannet } from "./ostensjovannetHis";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 
 // Level 14, rune I: Østensjøvannet, in the early morning, quiet. Its one idea: lily pads that sink
@@ -277,6 +278,12 @@ const OSTMARKA = 20;
 const GLOW_LIFT = OSTMARKA - 10;
 /** Where the trees along the bank stand back over the long crossing, in world x, so the far shore shows (order 44). */
 const OPEN = [2330, 3050] as const;
+
+/**
+ * Where nothing stands between the lane and what the birds do on the near bank (order 141): a birch before his audience, a tree, a house and a bush
+ * before his last bow and his applause, and a house, a tree and a fence before the two that dance.
+ */
+const STAGE = [[540, 575], [3000, 3200], [3300, 3360], [4092, 4267]] as const;
 
 /**
  * The far shore (order 44): across the lake its reed beds at the water, the eastern ridge with its rows of blocks from the 1950s and
@@ -1157,16 +1164,18 @@ export const OSTENSJOVANNET: LevelDef = {
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): birches, trees and houses round the lake.
-    midground: { kinds: ["birch", "tree", "house", "birch", "spruce"], seed: 63 },
+    midground: { kinds: ["birch", "tree", "house", "birch", "spruce"], seed: 63, stage: STAGE },
     // The near band along the foot of the view (order 81, `alive/band.ts`): reeds at the lake, its grass and stones.
     band: { kinds: ["reeds", "reeds", "grass", "rock"], seed: 27 },
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): reeds at the water, birches, a tree and a fence.
-    between: { kinds: ["reeds", "birch", "trunk", "reeds", "fence"], seed: 84, near: { kinds: ["reeds", "birch"] } },
+    between: { kinds: ["reeds", "birch", "trunk", "reeds", "fence"], seed: 84, near: { kinds: ["reeds", "birch"] }, stage: STAGE },
     // Order 86 (`alive/air.ts`): mist over the lake, a chimney smoking, moths in the blue hour.
     air: { far: ["mist"], mid: ["smoke"], back: "moths", near: "moths", seed: 34, wind: 0.05 },
     far: (v) => farShore(v),
     mid: () => bankTrees(0.2, FLOOR - 16, 110, 0.35),
     near: () => bankTrees(0.4, FLOOR - 6, 90, 0.12),
+    // What Loki has put on round the lake (order 141, ADR 0120).
+    dressed: (his) => hisOstensjovannet(his, { bank: FLOOR - 6 }),
     back(v) {
       tbaneDoor(v.doors.get("tbane"));
       hide(10, 13, W - 2, W - 4);
