@@ -1460,7 +1460,7 @@ function camera(elapsedMs: number, snap: boolean) {
   // he is in it, and the cut to him under a life's beat (order 83, feel's file).
   if (lookAt) Object.assign(focus, { x: lookAt[0], y: lookAt[1], facing: 0, lookUp: 0 });
   else snap = !!feel?.framing(p, focus, view.w, elapsedMs, snap, padKit?.rects(), bar) || snap;
-  const floor = scene.def.floor?.(focus.x) ?? scene.play.map.height;
+  const floor = feel?.floor(scene.def, focus.x, scene.play.map.height, elapsedMs, snap) ?? scene.play.map.height;
   const bottom = view.h > view.w ? Math.max(floor, Math.round(focus.y + view.h / 3)) : floor;
   // On a touch screen the buttons lie over the picture: he, two tiles under him and six ahead are kept clear of them (order 21).
   const cam = { x: view.camXf - shake.x, y: view.camYf - shake.y };

@@ -28,7 +28,13 @@ export const soften = (rise: number) => PART * Math.tanh(rise / PART);
 export interface Stand {
   row: number | null;
   top: number;
+  /** Where the view rests for him on the street here, as the camera has come to it (`streetRest`). */
+  street: number;
+  /** The lowest the view goes here, as it has come to it (`floorAt`). */
+  floor: number;
 }
+/** From where it was toward where it rests, as the kit's camera eases. */
+const eased = (was: number, to: number, elapsedMs: number) => (Math.abs(to - was) < 0.01 ? to : was + (to - was) * (1 - Math.exp(-elapsedMs / EASE_MS)));
 /** How fast that row may move while the camera rests and he is on the ground (art pixels a sixtieth of a second): a drift, not a hop. */
 export const DRIFT = 0.4;
 
@@ -47,13 +53,27 @@ export function stand(keep: Stand, y: number, rest: number, top: number, grounde
     Object.assign(keep, { row: y - top, top });
     return y;
   }
-  const left = y - rest - keep.row;
   const most = Math.abs(top - keep.top) + (grounded ? (DRIFT * elapsedMs * 60) / 1000 : 0);
-  const step = Math.abs(left) < 0.01 ? left : left * (1 - Math.exp(-elapsedMs / EASE_MS));
-  keep.row += Math.max(-most, Math.min(most, step));
+  keep.row += Math.max(-most, Math.min(most, eased(keep.row, y - rest, elapsedMs) - keep.row));
   keep.top = top;
   return top + keep.row;
 }
+
+/**
+ * How low the view goes with its middle at `x`, art pixels: the level's own floor there (or the map's foot, `foot`), come to as the camera
+ * eases. A level says it column by column, and a step of it is eighty pixels: the camera set off after it from rest at ten pixels a frame.
+ */
+export const floorAt = (keep: Stand, def: Pick<LevelDef, "floor">, x: number, foot: number, elapsedMs: number, snap: boolean) => {
+  const to = def.floor?.(x) ?? foot;
+  return (keep.floor = snap || Number.isNaN(keep.floor) ? to : eased(keep.floor, to, elapsedMs));
+};
+
+/**
+ * Where the view rests for him on the street here (`rest`), as the camera comes to it: eased with it. Where the
+ * view rests goes a step at a column (`floorAt`), for him and on the street alike: the camera eased after it, and the far layers, whose share
+ * is what lies between the two, hopped up by the step and sank back.
+ */
+export const streetRest = (keep: Stand, rest: number, elapsedMs: number, snap: boolean) => (keep.street = snap || Number.isNaN(keep.street) ? rest : eased(keep.street, rest, elapsedMs));
 
 const LINES = new WeakMap<TileMap, Float32Array>();
 /** The columns of each map with nothing at their foot: no top, no ramp, no ground of the level's own (a pit he falls out of). */

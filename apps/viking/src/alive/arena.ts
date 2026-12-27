@@ -198,6 +198,13 @@ export function settleX(from: number, to: number, cam: number, held: number, rev
 }
 
 /**
+ * How much of the way to the boss the view goes for at an entrance's held step `held` (order 138): eased in over the first fifth of a second.
+ * It set off from rest at the kit's full ease, five hundred pixels off, sixty of them in the first frame. The boss is in view as soon as before
+ * to a step or six.
+ */
+export const setOut = (held: number) => smooth(clamp((held + 1) / 12, 0, 1));
+
+/**
  * The camera's focus with the arena framed, for `camera()` in main.ts (and the frame test's walk): `focus` (his, as the page made it)
  * moved across toward `framedX` by how far the zone has eased in, his look ahead with it. `snap` (a level's start, a door, a stepped
  * picture) puts the zone where it should be at once. `reveal`: the boss's entrance is held and the boss is to be shown (`revealX`)

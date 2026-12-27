@@ -77,15 +77,15 @@ import { LANGKAIA_BAND, drawBand } from "../alive/band";
 import { LANGKAIA_MID, MID, RISE, drawMidground, midHaze } from "../alive/midground";
 import { BETWEEN, LANGKAIA_BETWEEN, betweenHaze, drawBetween } from "../alive/between";
 import { LANGKAIA_AIR, drawAirBack, drawAirFar, drawAirMid, drawAirNear, snowOff, type Air } from "../alive/air";
-import { skirt, skirtSpans, soften, stand as standing, streetAt, type Stand } from "../alive/rise";
+import { skirt, skirtSpans, soften, floorAt, stand as standing, streetAt, streetRest, type Stand } from "../alive/rise";
 import { follow, type Bounds, type Focus } from "@larshansen/pixelkit/camera";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { resetAnswers, stepAnswers } from "../alive/answers";
 import { createMoments, ENTRANCE, threatNear, type Pose } from "../alive/moments";
 import { falling, ready, type Box, type Device } from "../alive/gifts";
-import { createZone, frameArena, lookUp, padSides, settleX } from "../alive/arena";
+import { createZone, frameArena, lookUp, padSides, setOut, settleX } from "../alive/arena";
 import { quality } from "../view";
-import { FIGHT95, arrowFor, backCut, createLead, leadOf, threats, wayOf } from "../alive/lead";
+import { FIGHT95, arrowFor, backCut, createLead, leadOf, movedBy, threats, wayOf } from "../alive/lead";
 import { WIDE, closerView, lookDown, type Less } from "../alive/closer";
 import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it. Since order 116 the
@@ -896,7 +896,7 @@ function interfaceSounds(sfx: Host["sfx"]) {
 
 export function createFeel(host: Host) {
   /** Where he stands on the screen, for all that is far away (order 138). */
-  const footing: Stand = { row: null, top: 0 };
+  const footing: Stand = { row: null, top: 0, street: NaN, floor: NaN };
   // Mono as kept (order 119, ADR 0099): every sound in the middle.
   mono.on = readSettings().mono === "on";
   /** Where a thing at world x is heard (order 119, `game/score/pan.ts`): to its side of the view, a little quieter beyond its edge. */
@@ -1807,6 +1807,9 @@ export function createFeel(host: Host) {
     holds: quay.holds,
 
     /**
+    /** How low the view goes here (order 138, `floorAt` in `alive/rise.ts`). */
+    floor: (def: LevelDef, x: number, foot: number, elapsedMs: number, snap: boolean) => floorAt(footing, def, x, foot, elapsedMs, snap),
+
      * How far the view stands above where it rests for him on the street here (order 81, ADR 0063), art pixels: the camera's place
      * (`at`, as `camera()` in main.ts has it) against where the same camera puts him standing on the street (`alive/rise.ts`), eased in
      * toward the most the layers part (`PART`).
@@ -1823,9 +1826,9 @@ export function createFeel(host: Host) {
       const stands = standing(footing, y, rest(focus, bounds, y, him.facing), at.y, him.onGround, elapsedMs, snap);
       if (def.id === "kart") return [stands, 0];
       const rf = { x: focus.x, y: streetAt(map, def, focus.x) - PLAYER.h / 2, facing: focus.facing };
-      const floor = def.floor?.(focus.x) ?? map.height;
+      const { floor } = footing;
       const rb = { ...bounds, bottom: view.h > view.w ? Math.max(floor, Math.round(rf.y + view.h / 3)) : floor };
-      return [stands, (RISE.now = soften(rest(rf, rb, rf.y, rf.facing) - at.y))];
+      return [stands, (RISE.now = soften(streetRest(footing, rest(rf, rb, rf.y, rf.facing), elapsedMs, snap) - at.y))];
     },
 
     /** A far layer's skirt under its share of the vertical (order 81, `alive/rise.ts`), on the layer's pass. */
@@ -2032,7 +2035,7 @@ export function createFeel(host: Host) {
       const pad = touch && view.w > view.h ? padSides(touch, view.cssW, view.k / view.dpr) : undefined;
       const jump = moments.jumps();
       focus.lookUp = (focus.lookUp ?? 0) + lookUp(p.def.above, p.body.x + PLAYER.w / 2, focus.y, view.h, bar);
-      const moved = p.body.x - was.x;
+      const moved = movedBy(lead, p.body.vx, p.body.x - was.x, elapsedMs, snap || jump);
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
       if (less.w) focus.x = backCut(lead, focus.x, less.w, vw, p.map.width, p.def.closer?.opens);
       if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, less.short);
@@ -2042,7 +2045,7 @@ export function createFeel(host: Host) {
         if (!frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad)) threats(p, focus, vw, Math.sign(lead.face) || p.body.facing);
         return jump;
       }
-      threats(p, focus, vw, Math.sign(lead.face) || p.body.facing, moved, less.w ? lead : undefined);
+      threats(p, focus, vw, Math.sign(lead.face) || p.body.facing, moved, less.w ? lead : undefined, { lead, elapsedMs, snap: snap || jump });
       const held = moments.entering();
       const framed = frameArena(zone, p, focus, vw, elapsedMs, snap || jump, moments.revealing(), pad, held !== null);
       // Back on him by the end of a boss's entrance (order 115, #266): from where the camera stood as the boss's showing ended.
@@ -2054,6 +2057,10 @@ export function createFeel(host: Host) {
       return jump;
     },
     /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */
+      if (framed && held !== null && held < ENTRANCE.reveal && !snap && !jump) {
+        const cam = view.camXf + vw / 2;
+        focus.x = cam + (focus.x - cam) * setOut(held);
+      }
     was<S>(s: S, troll: boolean): S {
       return moments.was(s, troll);
     },

@@ -48,8 +48,12 @@ export interface Lead {
   turned: number;
   /** The camera is put on him at once this step, and trails nothing. */
   put: boolean;
+  /** How fast he goes across, what carries him with it, as the camera has come to it (order 138, `movedBy`). */
+  goes: number;
+  /** How far what can reach him moves the view now (order 138, `threats`). */
+  tug: number;
 }
-export const createLead = (): Lead => ({ face: NaN, v: 0, run: 0, back: 0, from: 0, to: 0, turned: 0, put: false });
+export const createLead = (): Lead => ({ face: NaN, v: 0, run: 0, back: 0, from: 0, to: 0, turned: 0, put: false, goes: 0, tug: 0 });
 
 /**
  * A closer view's back after a turn (order 130, ADR 0109): it waits until the turn itself has come round (`TURN_STEPS`), and is round at the
@@ -102,6 +106,20 @@ export const backCut = (l: Lead, x: number, less: number, vw: number, width: num
   return Math.max(half + opens * Math.max(0, l.back), Math.min(width - half, x)) + (l.back * less) / 2;
 };
 
+/**
+ * How fast he goes across, his own run and what carries him (order 95), as the camera has it (order 138): faster at once, slower as the camera
+ * eases. A second of it is a threat's reach (`dangerOf`), and where a belt or soft ground takes him a pixel in one step and two in the
+ * next, the whole view shook, eight pixels to and fro (Bjørvika, Gamlebyen). Never less than he goes, so nothing is seen later for it.
+ * `went`: how far he went in the last step; more than any run or carrier takes him is a put-back (a lost life, a door, a level's start):
+ * his own speed then.
+ */
+export function movedBy(l: Lead, vx: number, went: number, elapsedMs: number, snap: boolean): number {
+  const goes = Math.abs(went) <= MOVED ? went : vx;
+  // The other way, or faster the same way: at once.
+  const faster = goes * l.goes <= 0 ? goes !== 0 : Math.abs(goes) >= Math.abs(l.goes);
+  return (l.goes = snap || faster ? goes : l.goes + (goes - l.goes) * (1 - Math.exp(-Math.max(0, elapsedMs) / EASE_MS)));
+}
+
 /** Which way he goes, for a closer view's back: the way he faces, or the way he is carried, faster than half his run, while he stands. */
 export const wayOf = (p: Play, moved: number): number => (Math.abs(p.body.vx) < 0.5 && Math.abs(moved) > 1 && Math.abs(moved) <= MOVED ? Math.sign(moved) : p.body.facing);
 
@@ -120,6 +138,8 @@ export const ROOM = { him: 8, it: 3 };
 export const EASY = 16;
 /** The most he goes across in a step but by being put somewhere (the cannon's 4.4 px is the fastest), art px. */
 const MOVED = 6;
+/** How long the view takes to come to a threat and leave it, ms (its time constant; the camera's own ease comes on top of it). */
+export const TUG_MS = 60;
 /** The framing is whole this far outside where it must be (the camera's ease lags), and comes in over this much more, art px. */
 export const EARLY = 3 * TILE;
 export const RAMP = 4 * TILE;
@@ -146,7 +166,7 @@ export function dangerOf(e: Enemy, p: Play, moved = p.body.vx): number | null {
   // height and a tile), eight below (he drops to it from a ledge in no time).
   const dy = e.y - e.h / 2 - (b.y + PLAYER.h / 2);
   if (dy < -4 * TILE || dy > 8 * TILE) return null;
-  const toward = Math.max(0, Math.sign(d) * b.vx, FIGHT95.on ? Math.sign(d) * moved : Math.sign(d) === b.facing ? b.feel?.move.run ?? 0 : 0);
+  const toward = Math.max(0, FIGHT95.on ? Math.sign(d) * moved : Math.sign(d) === b.facing ? b.feel?.move.run ?? 0 : 0);
   const speed = e.def.kind === "jumper" ? 0 : e.def.speed ?? KIND[e.def.kind].speed;
   // A tile more: what comes within a tile of him is as good as at him (a hop, a knock-back), and is to be seen a second before that.
   return 60 * (toward + speed) + (e.w + PLAYER.w) / 2 + TILE;
@@ -180,9 +200,10 @@ function behind(l: Lead, dir: number, e: Enemy): typeof AS_IS {
  * and behind at once: the one on the side he faces wins. His room is `EASY` while the threat that wins asks for a share only, the lead's
  * `ROOM.him` once it asks for all (order 95). `moved`: how far he went across in the last step (`dangerOf`). Returns how far the focus moved.
  * `near`: the lead's state in a closer view (order 130), whose back is cut off: there a mover behind him asks for less (`behind`), since what
- * the view gives it is taken from what he sees ahead.
+ * the view gives it is taken from what he sees ahead. `tugs` (order 138; the page's and the walk's): the view is not moved at once but eased
+ * there (`TUG_MS`), for a threat that is beaten, or comes within his height, is there or gone from one step to the next.
  */
-export function threats(p: Play, focus: Focus, vw: number, facing: number, moved = p.body.vx, near?: Lead): number {
+export function threats(p: Play, focus: Focus, vw: number, facing: number, moved = p.body.vx, near?: Lead, tugs?: { lead: Lead; elapsedMs: number; snap: boolean }): number {
   // More than any run or carrier takes him in a step is a put-back (a lost life, a door, a level's start): his speed then.
   if (!(Math.abs(moved) <= MOVED)) moved = p.body.vx;
   const hx = p.body.x + PLAYER.w / 2;
@@ -220,9 +241,13 @@ export function threats(p: Play, focus: Focus, vw: number, facing: number, moved
   }
   const toRight = right && left ? facing >= 0 : !left;
   let shift = toRight ? right : left;
+  if (tugs) {
+    const { lead, elapsedMs, snap } = tugs;
+    shift = lead.tug = snap ? shift : lead.tug + (shift - lead.tug) * (1 - Math.exp(-Math.max(0, elapsedMs) / TUG_MS));
+  }
   // Never so far that he leaves the view's room: where the camera will be, which lags its aim by his speed times its ease's time. The
   // room eased from `EASY` to the lead's as the threat's share comes to all of it.
-  const lag = near?.put ? 0 : p.body.vx * LAG;
+  const lag = near?.put ? 0 : (tugs ? moved : p.body.vx) * LAG;
   const room = near ? (toRight ? rr : rl) : FIGHT95.on ? ROOM.him + (EASY - ROOM.him) * (1 - (toRight ? sr : sl)) : ROOM.him;
   shift = Math.max(hx + room - vw / 2 - c0 + Math.min(0, lag), Math.min(hx - room + vw / 2 - c0 + Math.max(0, lag), shift));
   if (Math.abs(shift) < 0.01) return 0;
