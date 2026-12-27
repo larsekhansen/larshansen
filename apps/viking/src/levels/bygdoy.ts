@@ -1411,15 +1411,15 @@ function osebergPiece(g: Grid) {
 export const OSEBERG = { x: OSE_LEFT, y: OSE_TOP, w: OSE_W, h: OSE_H, piece: osebergPiece };
 /**
  * The gunwale he walks (order 140), drawn with the ground and so over the dusk that lies on the hall's walls: worn pale along its top, a
- * joint between two lengths of it now and then, and its own dark line under it. The dusk had made the hull's top the wall's own grey, and
+ * joint between two lengths of it now and then, and its own dark strake under it. The dusk had made the hull's top the wall's own grey, and
  * he comes to it in the air from the oars.
  */
 const WORN_OAK = mix(M.oakLight, "#f4e2c4", 0.55);
 const GUNWALE_DARK = mix(M.oakDark, INK, 0.45);
 function gunwale(x: number, y: number) {
-  R(x, y, TILE, 2, WORN_OAK);
-  R(x, y + 2, TILE, 3, GUNWALE_DARK);
-  if ((x >> 4) % 3 === 0) R(x + 9, y, 1, 2, M.oakLight);
+  R(x, y, TILE, 1, WORN_OAK);
+  R(x, y + 1, TILE, 4, GUNWALE_DARK);
+  if ((x >> 4) % 3 === 0) R(x + 9, y, 1, 1, M.oakLight);
 }
 function longship() {
   if (!seen(OSE_LEFT, OSE_LEFT + OSE_W)) return;

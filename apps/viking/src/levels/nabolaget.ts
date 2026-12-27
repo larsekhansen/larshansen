@@ -636,6 +636,19 @@ function broadCap(x: number, y: number, foot: number) {
   R(x, y + 4, TILE, 1, SNOW.shade);
 }
 
+/**
+ * The snow on a flat top he lands on, a tile of it (order 140): thick, standing two pixels out over its ends, and the edge under it dark.
+ * It is drawn with the ground and so after the light on the walls, which had dimmed it with them. The terrace had none, only the wall's
+ * red against the red behind it; the tower's was a thin line, and his northern lights stand behind it.
+ */
+function deckSnow(x: number, y: number, first: boolean, last: boolean, dark: string, up = 0) {
+  const x0 = x - (first ? 2 : 0);
+  const w = TILE + (first ? 2 : 0) + (last ? 2 : 0);
+  R(x0, y - up, w, 4 + up, SNOW.lying);
+  R(x0, y + 4, w, 1, SNOW.shade);
+  R(x, y + 5, TILE, 2, dark);
+}
+
 /** Vålerenga kirke: grey stone, tall arched windows lit from inside, the tower and its green spire; gravestones in the yard. */
 function church() {
   const x = 112 * TILE;
@@ -674,10 +687,6 @@ function church() {
   }
   R(tx + 31, ty - 66, 2, 14, METAL.gold);
   R(tx + 28, ty - 62, 8, 2, METAL.gold);
-  // The snow on its top, and the stone's edge dark under it (order 140: it was a thin line, and his northern lights stand behind it).
-  R(tx - 2, ty - 2, 4 * TILE + 4, 5, SNOW.lying);
-  R(tx - 1, ty + 3, 4 * TILE + 2, 1, SNOW.shade);
-  R(tx, ty + 4, 4 * TILE, 2, MASONRY.churchWindow);
 }
 
 /**
@@ -1049,10 +1058,6 @@ function street(v: View, p: Plough | null) {
   // (Order 136: with his sky over the town nobody is in there, and the sky is in the glass.)
   if (!hanging(v.t)) light(hx + 21, g - 29, 12, 12);
   railing("bars", hx, TERRACE.right, TERRACE.top - 10, 10, 24);
-  // The terrace's snow, and the dark of its edge (order 140: there was none, only the wall's red against the red behind it, and he waits there).
-  R(hx - 2, TERRACE.top, 6 * TILE + 4, 4, SNOW.lying);
-  R(hx - 2, TERRACE.top + 4, 6 * TILE + 4, 1, SNOW.shade);
-  R(hx, TERRACE.top + 5, 6 * TILE, 2, mix(RED, INK, 0.6));
   // Its upper floor, set back, and the roof.
   plankWall(hx + 8, TERRACE.top - 40, 6 * TILE - 16, RED, RED_LINE, TERRACE.top);
   gable(hx + 2, TERRACE.top - 40, 6 * TILE - 4, 18, SNOW.lying);
@@ -1982,6 +1987,8 @@ export const NABOLAGET: LevelDef = {
     sky: (v, top) => skyBand(v, { stars: 80, curtains: ROWS * TILE - 4 * TILE - 34, streaks: 1, far: 2, haze: 80, windows: 36, glow: "#5a4868", low: 2, plane: true, near: 2, seed: 11, cirrus: 2 }, top),
     under: (_v, m) => underBand(m, { letters: "#", from: 2, over: 110, dark: "#0b0e1a", most: 0.85, deep: { "#": [STREET.ramp[0]] }, pipe: { depth: 3, tones: [mix(PALETTE.ironDark, GROUND.cobbleFill, 0.3), PALETTE.iron, PALETTE.ironDark] }, things: inTheGround({ stone: PALETTE.rock, every: 64 }) }),
     tile(t, c, r, x, y, m) {
+      if (t === "R" && y === TERRACE.top && c >= 168 && c <= 173) deckSnow(x, y, c === 168, c === 173, mix(RED, INK, 0.6));
+      if (t === "T" && r === 2) deckSnow(x, y, c === 128, c === 131, MASONRY.churchWindow, 2);
       if (t === "R" || t === "T" || t === "H") return true;
       if (t === "#") {
         // Under the drift its own snow shows; elsewhere the street.

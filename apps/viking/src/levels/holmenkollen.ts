@@ -305,14 +305,14 @@ function snowTile(c: number, r: number, x: number, y: number, m: TileMap) {
  * Where the snow stops in the air (order 140): the crust stands out a little over its own blue shade, as a drift's lip does. Pale snow
  * ended against a pale sky and a pale hollow with nothing between them, and he had to land on it.
  */
-const LIP_SHADE = [mix(ICY.steelShade, ICY.steelDark, 0.6), mix(ICY.groove, ICY.steelDark, 0.5)];
+const LIP_SHADE = [mix(ICY.steelDark, "#4a5f86", 0.3), mix(ICY.groove, ICY.steelDark, 0.7)];
 function snowLip(x: number, y: number, side: -1 | 1) {
-  const at = (from: number, n: number) => (side > 0 ? x + TILE - from - n : x + from);
-  R(at(0, 6), y + 2, 6, 1, LIP_SHADE[1]);
-  R(at(0, 4), y + 3, 4, 2, LIP_SHADE[0]);
-  R(at(0, 3), y + 5, 3, 4, LIP_SHADE[0]);
-  R(at(0, 2), y + 9, 2, 4, LIP_SHADE[1]);
-  R(at(0, 1), y + 13, 1, 3, LIP_SHADE[1]);
+  // From the crust down, how far in the shade goes: deepest right under the lip, a line down the end of it.
+  for (let i = 2; i < TILE; i++) {
+    const [deep, soft] = i < 3 ? [0, 8] : i < 5 ? [6, 2] : i < 8 ? [4, 2] : i < 12 ? [3, 1] : [2, 1];
+    R(side > 0 ? x + TILE - deep : x, y + i, deep, 1, LIP_SHADE[0]);
+    R(side > 0 ? x + TILE - deep - soft : x + deep, y + i, soft, 1, LIP_SHADE[1]);
+  }
 }
 function surfaceRow(c: number) {
   for (let r = 0; r < ROWS; r++) if (at(c, r) === "#" || at(c, r) === "I") return r;
