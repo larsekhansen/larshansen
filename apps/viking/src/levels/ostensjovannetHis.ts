@@ -170,7 +170,10 @@ const GLOVES: readonly Art[] = [
 
 /** What a picture is drawn from: letters, and nothing round it. */
 export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
-  const { once, pix, rows, put, stamp, clamp, smooth, R, flipped, turn } = his;
+  const { once, pix, rows, put, clamp, smooth, flipped, turn } = his;
+  // Everything here is drawn by these two, which say where (`marked`).
+  const stamp: typeof his.stamp = (f, x, y) => (his.marks(x, y, f.x1, f.y1), his.stamp(f, x, y));
+  const R: typeof his.R = (x, y, w, h, c) => (his.marks(x, y, w, h), his.R(x, y, w, h, c));
   const art = (name: string, a: Art, w = Math.max(...a.map((r) => r.length)), rim: string | null = null): Frame => once(`lake: ${name}`, () => laid(a, w, a.length, 0, 0), rim);
   const laid = (a: Art, w: number, h: number, x: number, y: number): Pix => {
     const p = pix(w, h);
@@ -713,6 +716,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       } else f = k < BOW ? pose("oh")[Math.floor(k / 9) % 2] : k < BOW + 8 || k > BOW + 36 ? pose("last")[0] : pose("lastDeep")[0];
       if (gone < 22) stamp(f, Math.round(rx - W / 2 + Math.max(0, gone) * 0.9), Math.round(y - FOOT + up - 1 + Math.max(0, gone) ** 2 * 0.14));
       back();
+      his.marks(rx - 14, foot - 16, 60, 20);
       his.splash(rx + 16, foot, gone - 14, 7);
     }
     if (gone > 40) {
@@ -927,17 +931,17 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const EIGHTH = [cloth, ...upTo(CLOTH_W / 8).map((i) => () => strips(cloth())[i]), ...sits("gull")];
   const LAST = [...(["level", "out", "away", "weed"] as const).flatMap((h) => [() => onWater(h)[0], () => onWater(h)[1]]), () => diving()[0], () => diving()[1], ...upTo(6).map((i) => () => risen(i >> 1)[i & 1])];
   return [
-    { name: "audience", flag: 0, at: 0.4, own: true, half: 104, ends: 150, x: near(460, 8), y: at.bank, ahead: FIRST, draw: audience },
-    { name: "little swans", flag: 1, at: 0.4, own: true, half: 96, ends: 110, x: near(908, 34), y: at.bank, ahead: SECOND, draw: little },
-    { name: "swan boat", flag: 2, at: 0.4, own: true, half: 82, ends: 170, x: near(1324, 53), y: at.bank + 2, ahead: THIRD, draw: swanBoat },
-    { name: "dressing room", flag: 3, at: 0.4, own: true, half: 104, ends: 120, x: near(1644, 10), y: at.bank, ahead: FOURTH, draw: dressing },
+    { name: "audience", flag: 0, at: 0.4, own: true, marked: true, half: 104, ends: 150, x: near(460, 8), y: at.bank, ahead: FIRST, draw: audience },
+    { name: "little swans", flag: 1, at: 0.4, own: true, marked: true, half: 96, ends: 110, x: near(908, 34), y: at.bank, ahead: SECOND, draw: little },
+    { name: "swan boat", flag: 2, at: 0.4, own: true, marked: true, half: 82, ends: 170, x: near(1324, 53), y: at.bank + 2, ahead: THIRD, draw: swanBoat },
+    { name: "dressing room", flag: 3, at: 0.4, own: true, marked: true, half: 104, ends: 120, x: near(1644, 10), y: at.bank, ahead: FOURTH, draw: dressing },
     // (Behind the curtain until it is taken: it is drawn after him.)
-    { name: "himself", flag: 5, at: 0.4, own: true, get half() { return view.reduced ? 820 : 400; }, ends: 220, x: RAFT.to, y: at.bank + 2, ahead: SIXTH, draw: himself },
-    { name: "curtain", flag: 4, at: 0.4, own: true, half: 110, ends: 151, x: near(2204, 16), y: at.bank, ahead: FIFTH, draw: curtain },
-    { name: "applause", flag: 6, at: 0.4, own: true, half: 170, ends: 170, x: near(3276, 26), y: at.bank, ahead: SEVENTH, draw: applause },
-    { name: "scenery", flag: 7, at: 0.4, own: true, half: 150, ends: 160, x: near(3756, 50), y: at.bank, ahead: EIGHTH, draw: scenery },
+    { name: "himself", flag: 5, at: 0.4, own: true, marked: true, get half() { return view.reduced ? 820 : 400; }, ends: 220, x: RAFT.to, y: at.bank + 2, ahead: SIXTH, draw: himself },
+    { name: "curtain", flag: 4, at: 0.4, own: true, marked: true, half: 110, ends: 151, x: near(2204, 16), y: at.bank, ahead: FIFTH, draw: curtain },
+    { name: "applause", flag: 6, at: 0.4, own: true, marked: true, half: 170, ends: 170, x: near(3276, 26), y: at.bank, ahead: SEVENTH, draw: applause },
+    { name: "scenery", flag: 7, at: 0.4, own: true, marked: true, half: 150, ends: 160, x: near(3756, 50), y: at.bank, ahead: EIGHTH, draw: scenery },
     // (Past the last flag nothing says where they are seen but this: with reduced motion no layer lags, and it is there that they are.)
-    { name: "grebes", flag: 8, at: 0.4, own: true, half: 56, ends: 100, get x() { return view.reduced ? 4110 : 4236; }, y: at.bank + 2, ahead: LAST, draw: grebes }
+    { name: "grebes", flag: 8, at: 0.4, own: true, marked: true, half: 56, ends: 100, get x() { return view.reduced ? 4110 : 4236; }, y: at.bank + 2, ahead: LAST, draw: grebes }
   ];
 }
 /** The place on the near layer that is seen `dx` px past the middle of the view as he touches the flag at x. */
