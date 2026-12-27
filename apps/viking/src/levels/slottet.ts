@@ -1973,7 +1973,8 @@ function ridgeHills(lift: number) {
  * climbed from its foot, so up by the palace they still stand over the crowd instead of sinking out of the view,
  * and as far again as the view has climbed over the street (high on the banners). Nothing at the street's foot.
  */
-const up = (him: number) => climbed(Math.min(ROWS * TILE, streetY(him) + 2 * TILE + 8), 60);
+const high = (him: number) => climbed(Math.min(ROWS * TILE, streetY(him) + 2 * TILE + 8), 60);
+const up = (him: number) => Math.round(high(him));
 const raised = (him: number) => BASE - streetY(him) + up(him);
 
 function farHills(sky: Sky, him: number) {
@@ -2177,6 +2178,7 @@ export const SLOTTET: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: (x) => streetY(x) - high(x), 0.2: (x) => streetY(x) - high(x) },
     // What Loki has hung on it for 17 May, and himself (order 131, ADR 0110): `slottetHis.ts`.
     dressed: (his) =>
       hisSlottet(his, {

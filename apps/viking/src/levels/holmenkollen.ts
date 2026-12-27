@@ -1114,6 +1114,7 @@ export const HOLMENKOLLEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: () => sink(0, 0.25), 0.2: () => sink(0, 0.45) },
     dressed: (his) => hisHolmenkollen(his, { tower: { x: TX, flag: (t) => (R(TX + 3 * TILE, 2 * TILE, 1, TOWER_TOP - 2 * TILE, METAL.flagpole), flagFlying(TX + 3 * TILE + 1, 2 * TILE - 1, t, 5)) }, path: (x) => surfaceRow(Math.min(COLS - 1, Math.floor(x / TILE))) * TILE + 6 }),
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): spruces and cabins in the snow, a birch.
     midground: { kinds: ["spruce", "cabin", "spruce", "birch", "spruce"], seed: 54, snow: true, farther: { kinds: ["spruce", "spruce", "cabin"] } },

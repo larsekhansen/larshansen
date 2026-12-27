@@ -51,7 +51,7 @@ export const FAR_VIEW_H = 220;
  */
 export function climbed(floor: number, most: number) {
   const h = view.h > view.w ? FAR_VIEW_H : view.h;
-  return Math.min(most, Math.max(0, Math.round(floor - h - view.camY)));
+  return Math.min(most, Math.max(0, floor - h - view.camY));
 }
 
 /** The fjord's water as a plane running away from him (order 23, `alive/depth.ts`), once that file is here: it draws from the water's line to `deep`. */

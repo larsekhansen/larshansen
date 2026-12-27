@@ -1312,6 +1312,7 @@ export const VIGELANDSPARKEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: () => -climbed(ROWS * TILE, 9 * TILE) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the park's trees and hedges.
     midground: { kinds: ["tree", "hedge", "tree", "birch", "hedge"], seed: 61 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the park's grass, railings and benches.

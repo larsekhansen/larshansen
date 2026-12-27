@@ -1905,6 +1905,7 @@ export const NABOLAGET: LevelDef = {
     { id: "home", tile: "h", sign: "Hjem", href: "/" }
   ],
   art: {
+    hangs: { 0.12: () => view.camY * 0.85, 0.2: () => view.camY * 0.75 },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): Vålerenga's wooden houses and blocks, trees, under snow.
     midground: { kinds: ["house", "house", "block", "tree"], seed: 59, snow: true, walls: ["#c9a35a", "#a8584a", "#d8cbb0", "#7f9a8a", "#b9805a"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the street's railings and bollards under snow, banks of it.

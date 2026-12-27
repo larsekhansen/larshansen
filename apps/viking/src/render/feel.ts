@@ -62,6 +62,7 @@ import { LIGHTS, TALL96, snowBehind } from "../alive/upright";
 import { drawLangkaiaAnswers } from "../alive/langkaiaanswers";
 import { FIRST, dress, fallen, inWet, noteLamps, noteWindows, onHim, skyDressed } from "../alive/falling";
 import { heaven as heavenOf } from "../alive/heavens";
+import { glide, glideOn } from "./glide";
 import { langkaiaFalls } from "../alive/falls";
 import { drawFoeLook } from "../alive/foes";
 import { BLOW99, clock } from "../alive/parts";
@@ -1806,10 +1807,10 @@ export function createFeel(host: Host) {
     /** Loki is on, across the water (order 128): the place's name and a sign's words wait. */
     holds: quay.holds,
 
-    /**
     /** How low the view goes here (order 138, `floorAt` in `alive/rise.ts`). */
     floor: (def: LevelDef, x: number, foot: number, elapsedMs: number, snap: boolean) => floorAt(footing, def, x, foot, elapsedMs, snap),
 
+    /**
      * How far the view stands above where it rests for him on the street here (order 81, ADR 0063), art pixels: the camera's place
      * (`at`, as `camera()` in main.ts has it) against where the same camera puts him standing on the street (`alive/rise.ts`), eased in
      * toward the most the layers part (`PART`).
@@ -1824,6 +1825,7 @@ export function createFeel(host: Host) {
         return (room?.(a, a, f, b, 0, true, { x: him.x, y: y - PLAYER.h / 2 }, facing, 0, below) ?? a).y;
       };
       const stands = standing(footing, y, rest(focus, bounds, y, him.facing), at.y, him.onGround, elapsedMs, snap);
+      glideOn(def, at.y, him.x + PLAYER.w / 2, stands, elapsedMs, snap);
       if (def.id === "kart") return [stands, 0];
       const rf = { x: focus.x, y: streetAt(map, def, focus.x) - PLAYER.h / 2, facing: focus.facing };
       const { floor } = footing;
@@ -1922,6 +1924,7 @@ export function createFeel(host: Host) {
       if (a[0] === 1) lateWorn(a[1], a[2], a[4]);
       if (a[0] === 1 || a[0] === 2) drawRing(a[0], a[1].depth(1));
       if (a[0]) return;
+      glide(a[1]);
       quay.far(a[1]);
       farWorn(a[1], a[2], a[4], a[5]);
     },
@@ -2054,13 +2057,13 @@ export function createFeel(host: Host) {
         back ??= cam;
         focus.x = settleX(back, focus.x, cam, held, ENTRANCE.reveal, ENTRANCE.steps, elapsedMs);
       } else back = null;
-      return jump;
-    },
-    /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */
       if (framed && held !== null && held < ENTRANCE.reveal && !snap && !jump) {
         const cam = view.camXf + vw / 2;
         focus.x = cam + (focus.x - cam) * setOut(held);
       }
+      return jump;
+    },
+    /** A boss's state as it is drawn: in a beat, as before the blow (the rules have already sent it back). */
     was<S>(s: S, troll: boolean): S {
       return moments.was(s, troll);
     },

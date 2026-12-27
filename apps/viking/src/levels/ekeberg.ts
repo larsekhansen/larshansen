@@ -1311,6 +1311,7 @@ export const EKEBERG: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: () => fy(0) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the hillside's trees and spruces, a house.
     midground: { kinds: ["tree", "spruce", "house", "birch", "tree"], seed: 58 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the wood's ferns, stumps, rocks and a bough hanging in.

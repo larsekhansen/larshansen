@@ -1750,6 +1750,7 @@ export const AKERSELVA: LevelDef = {
     { id: "qr", tile: "q", sign: "Runesmia", href: "/qr/" }
   ],
   art: {
+    hangs: { 0.12: () => sink(0, 0.16), 0.2: () => sink(0, 0.26) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the river's old brick mills, houses and trees.
     midground: { kinds: ["warehouse", "house", "tree", "birch", "warehouse"], seed: 55, walls: ["#9a4a3a", "#b0643f", "#c9a35a", "#8a5a48"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): rocks by the river, its ferns and long grass, the railing along the path.

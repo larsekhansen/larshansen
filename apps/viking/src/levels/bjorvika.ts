@@ -875,6 +875,7 @@ export const BJORVIKA: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: () => fy(0), 0.2: () => fy(0), 0.4: () => fy(0) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's new blocks, cranes, ships and sheds.
     midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the harbour's bollards and rocks, the building site's fence.
