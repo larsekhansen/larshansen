@@ -1336,7 +1336,7 @@ function osebergPiece(g: Grid) {
       }
       at(x, OSEBERG_TOP + i, c);
     }
-    // The gunwale he walks: lit along its top, its face under it.
+    // The gunwale he walks: lit along its top, its face under it (its worn top over the hall's dusk: `gunwale`).
     at(x, OSEBERG_TOP, O(4));
     at(x, OSEBERG_TOP + 1, O(1));
   }
@@ -1409,6 +1409,18 @@ function osebergPiece(g: Grid) {
 }
 /** The ship and what holds it, pixel by pixel, for the test that nothing of Loki's is on it (order 137). */
 export const OSEBERG = { x: OSE_LEFT, y: OSE_TOP, w: OSE_W, h: OSE_H, piece: osebergPiece };
+/**
+ * The gunwale he walks (order 140), drawn with the ground and so over the dusk that lies on the hall's walls: worn pale along its top, a
+ * joint between two lengths of it now and then, and its own dark line under it. The dusk had made the hull's top the wall's own grey, and
+ * he comes to it in the air from the oars.
+ */
+const WORN_OAK = mix(M.oakLight, "#f4e2c4", 0.55);
+const GUNWALE_DARK = mix(M.oakDark, INK, 0.45);
+function gunwale(x: number, y: number) {
+  R(x, y, TILE, 2, WORN_OAK);
+  R(x, y + 2, TILE, 3, GUNWALE_DARK);
+  if ((x >> 4) % 3 === 0) R(x + 9, y, 1, 2, M.oakLight);
+}
 function longship() {
   if (!seen(OSE_LEFT, OSE_LEFT + OSE_W)) return;
   prop("oseberg ship", [SHIP_OAK, CRADLE], "", OSE_W, OSE_H, OSE_LEFT, OSE_TOP, osebergPiece);
@@ -1984,6 +1996,7 @@ export const BYGDOY: LevelDef = {
         rowboat(x, y);
         return true;
       }
+      if (t === "H" && c * TILE >= OSEBERG_X0 && c * TILE < OSEBERG_X1 && y === OSEBERG_TOP) gunwale(x, y);
       if (t === "H" || t === "L") return true;
       if (t === "K") {
         rock(c, r, x, y, map);

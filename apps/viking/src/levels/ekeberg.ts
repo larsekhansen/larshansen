@@ -1144,6 +1144,22 @@ const SOIL_STONE = mix(HILL.soil, STONE.base, 0.45);
 const HILLSIDE: Grain = { name: "ek-grass", kind: "earth", ramp: [mix(HILL.soil, INK, 0.35), SOIL_BAND, HILL.soil, SOIL_STONE], band: [HILL.grassDark, mix(HILL.grass, HILL.grassDark, 0.5), HILL.grass, mix(HILL.grass, WHITE, 0.15)], top: "grass", accent: { flower: PAINT.trim } };
 function grassTile(c: number, r: number, x: number, y: number, m: TileMap) {
   textured(HILLSIDE, c, r, x, y, m, null);
+  if (!m.isSolid(c, r - 1)) for (const s of [-1, 1] as const) if (!m.isSolid(c + s, r) && !m.isSolid(c + s, r - 1)) grassLip(x, y, s);
+}
+/**
+ * Where the hill stops in the air (order 140): the last of its grass long and bleached, the low sun in it, hanging over a dark hollow in
+ * the soil. Olive on brown wood was all there was to say where he lands.
+ */
+const SUN_GRASS = mix(HILL.grass, "#ffe2b0", 0.82);
+const LIP_SOIL = mix(HILL.soil, INK, 0.62);
+function grassLip(x: number, y: number, side: -1 | 1) {
+  const at = (from: number, n: number) => (side > 0 ? x + TILE - from - n : x + from);
+  R(at(0, 3), y + 5, 3, 7, LIP_SOIL);
+  R(at(3, 3), y + 5, 3, 2, LIP_SOIL);
+  R(at(2, 11), y, 11, 1, SUN_GRASS);
+  R(at(0, 9), y + 1, 9, 2, SUN_GRASS);
+  // The blades that hang over it, of three lengths.
+  for (const [i, n] of [[0, 5], [2, 3], [4, 4], [6, 2]] as const) R(at(i, 1), y + 3, 1, n, SUN_GRASS);
 }
 /** The quarry's cut faces (order 26): blocks split by the drill, lit on their tops, grass on the top. */
 const QUARRY: Grain = { name: "ek-quarry", kind: "blocks", ramp: [mix(HILL.quarryDark, INK, 0.3), HILL.quarryDark, HILL.quarry, HILL.quarryLight], h: 8, w: 16, off: 6, split: 0.4, kerb: [HILL.grass, HILL.grassDark], accent: { moss: STONE.moss } };

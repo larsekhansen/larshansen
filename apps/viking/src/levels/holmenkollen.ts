@@ -299,6 +299,20 @@ function snowTile(c: number, r: number, x: number, y: number, m: TileMap) {
   const d = Math.min(3, Math.max(0, Math.round(((r - surfaceRow(c)) / 6) * 3)));
   textured(SNOWS[d], c, r, x, y, m, null, undefined, d);
   if ((c * 7 + r * 3) % 5 === 0 && d > 0) R(x + ((c * 3 + r) % 10) + 2, y + 8, 4, 3, mix(STONE.base, SNOWS[d].ramp[2], 0.4));
+  if (!m.isSolid(c, r - 1)) for (const s of [-1, 1] as const) if (!m.isSolid(c + s, r) && !m.isSolid(c + s, r - 1)) snowLip(x, y, s);
+}
+/**
+ * Where the snow stops in the air (order 140): the crust stands out a little over its own blue shade, as a drift's lip does. Pale snow
+ * ended against a pale sky and a pale hollow with nothing between them, and he had to land on it.
+ */
+const LIP_SHADE = [mix(ICY.steelShade, ICY.steelDark, 0.6), mix(ICY.groove, ICY.steelDark, 0.5)];
+function snowLip(x: number, y: number, side: -1 | 1) {
+  const at = (from: number, n: number) => (side > 0 ? x + TILE - from - n : x + from);
+  R(at(0, 6), y + 2, 6, 1, LIP_SHADE[1]);
+  R(at(0, 4), y + 3, 4, 2, LIP_SHADE[0]);
+  R(at(0, 3), y + 5, 3, 4, LIP_SHADE[0]);
+  R(at(0, 2), y + 9, 2, 4, LIP_SHADE[1]);
+  R(at(0, 1), y + 13, 1, 3, LIP_SHADE[1]);
 }
 function surfaceRow(c: number) {
   for (let r = 0; r < ROWS; r++) if (at(c, r) === "#" || at(c, r) === "I") return r;
@@ -347,6 +361,8 @@ function railTile(x: number, y: number) {
  * sides, a few glints of ice. One piece, kept and copied. Nothing in it is stood on; the hole and the cave's opening are where they were.
  */
 const CAVE_SNOW: Stuff = { name: "cave snow", ramp: [mix(ICY.groove, ICY.steelDark, 0.62), mix(ICY.groove, ICY.steelDark, 0.48), mix(ICY.groove, ICY.steelDark, 0.34), mix(ICY.groove, ICY.steelDark, 0.18)] };
+/** The hole's own shade, deeper than the cave's: under its lips, and down its middle. */
+const HOLE_SHADE = [mix(ICY.steelShade, ICY.steelDark, 0.75), mix(ICY.groove, ICY.steelDark, 0.8)];
 const CAVE = { x: 29 * TILE, y: 9 * TILE, w: 11 * TILE, h: 4 * TILE };
 function cavePiece(g: Grid) {
   const C = (i: number) => tone(CAVE_SNOW, i);
@@ -361,7 +377,10 @@ function cavePiece(g: Grid) {
       if (line) i = Math.max(0, i - 1);
       if (y >= TILE && y < TILE + 3) i = Math.min(i, y === TILE ? 0 : 1);
       if (hash(x, y, 7, 91) < 0.012 && !line) i = 3;
-      dot(g, x, y, C(i));
+      // The hole itself, seen from above (order 140): in shade under its two lips, the day only down its middle. It was the palest of all,
+      // and pale snow on either side of it.
+      if (y < TILE) i = Math.abs(x + 0.5 - hole) > 4 || y < 3 ? 0 : 1;
+      dot(g, x, y, y < TILE ? HOLE_SHADE[i] : C(i));
     }
 }
 function cave() {

@@ -553,6 +553,9 @@ function blockFacade(bx: number, by: number, w: number, h: number) {
 }
 
 /** A roof over a house, along its ramp: slate in courses under snow lying on it, a sparkle in the snow (order 26: drawn once and copied, in strips). */
+/** The snow that hangs at an eave: how much thicker, column by column in from its end; and the dark under it. */
+const EAVE_SNOW = [3, 5, 4, 5, 4, 3, 3, 2, 1] as const;
+const EAVE_SHADE = mix(ROOF.slate, INK, 0.6);
 const SLATE = [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)];
 function roofOf(c0: number, c1: number, eave: number, rise: number) {
   const x0 = c0 * TILE - 3;
@@ -561,12 +564,15 @@ function roofOf(c0: number, c1: number, eave: number, rise: number) {
   const mid = (c0 * TILE + (c1 + 1) * TILE) / 2;
   const half = mid - c0 * TILE;
   const top = ey - rise * TILE;
-  keptStrips(`roof ${c0}`, x0, top, x1 - x0, ey - top + 1, () => {
+  keptStrips(`roof ${c0}`, x0, top, x1 - x0, ey - top + 10, () => {
     for (let x = x0; x < x1; x++) {
       const y = Math.round(ey - rise * TILE * Math.max(0, 1 - Math.abs(x - mid) / half));
       R(x, y, 1, 3, (x * 7 + y * 3) % 23 === 0 ? WHITE : SNOW.lying);
       R(x, y + 3, 1, 1, SNOW.shade);
-      for (let yy = y + 4; yy <= ey; yy++) {
+      // Out at the eave the snow has slid and hangs thick (order 140): the end of the roof he runs off, or lands on, is its palest place.
+      const out = Math.min(x - x0, x1 - 1 - x);
+      const hang = out < 9 ? EAVE_SNOW[out] : 0;
+      for (let yy = y + 4 + hang; yy <= ey; yy++) {
         // Courses of slates three rows high from the eave up, each slate six wide, every other course moved by three:
         // the lower edge of a course in shade, a joint between slates, a slate a shade lighter or darker here and there.
         const up = ey - yy;
@@ -578,6 +584,7 @@ function roofOf(c0: number, c1: number, eave: number, rise: number) {
         const tone = within === 0 ? 1 : sx === 0 ? 0 : shade < 0.2 ? 1 : shade > 0.85 ? 3 : within === 2 ? 3 : 2;
         R(x, yy, 1, 1, SLATE[tone]);
       }
+      if (hang) R(x, y + 3, 1, hang, SNOW.lying), R(x, y + 3 + hang, 1, 1, EAVE_SHADE);
       // Snow caught on a course's edge now and then.
       if ((x * 13 + eave) % 41 === 0) R(x, y + 4 + ((x * 5) % 3) * 3, 2, 1, SNOW.shade);
     }
@@ -591,6 +598,10 @@ function chimneys(t: number) {
     const x = c * TILE + 4;
     R(x, top * TILE, 8, (bottom - top) * TILE, BRICK.red);
     for (let y = top * TILE + 3; y < bottom * TILE; y += 4) R(x, y, 8, 1, BRICK.course);
+    if (c === 41) {
+      broadCap(c * TILE, top * TILE, bottom * TILE);
+      continue;
+    }
     R(x - 1, top * TILE - 2, 10, 2, MASONRY.chimney);
     R(x - 1, top * TILE - 3, 10, 1, SNOW.lying);
   }
@@ -605,6 +616,24 @@ function chimneys(t: number) {
     const s = 3 + Math.round(k * 4);
     R(x, y, s, s - 1, `rgba(225, 230, 240, ${(0.55 * (1 - k * 0.7)).toFixed(2)})`);
   }
+}
+
+/**
+ * The fourth house's chimney, the one he stands on (order 140): its cap a slab as broad as what bears him, under thick snow, a dark line
+ * under it, the moon down the stack's left side and its foot down on the slope. It was a red stack eight pixels wide in a navy sky, half
+ * as wide as the place he can land on, and it stopped four pixels over its own roof.
+ */
+function broadCap(x: number, y: number, foot: number) {
+  for (let i = 4; i < 12; i++) {
+    const slope = Math.round(13 * TILE - 3 * TILE * (1 - Math.abs(x + i - 40 * TILE) / (3 * TILE)));
+    R(x + i, foot, 1, slope - foot + 1, i % 8 === 4 ? BRICK.course : BRICK.red);
+  }
+  R(x + 4, y + 7, 1, foot - y - 3, mix(BRICK.course, SNOW.lying, 0.55));
+  R(x + 2, y + 5, 12, 2, mix(MASONRY.chimney, INK, 0.45));
+  R(x, y + 3, TILE, 2, MASONRY.chimney);
+  R(x, y, TILE, 4, SNOW.lying);
+  R(x + 1, y - 1, TILE - 3, 1, SNOW.lying);
+  R(x, y + 4, TILE, 1, SNOW.shade);
 }
 
 /** Vålerenga kirke: grey stone, tall arched windows lit from inside, the tower and its green spire; gravestones in the yard. */
@@ -645,7 +674,10 @@ function church() {
   }
   R(tx + 31, ty - 66, 2, 14, METAL.gold);
   R(tx + 28, ty - 62, 8, 2, METAL.gold);
-  R(tx - 2, ty - 2, 4 * TILE + 4, 3, SNOW.lying);
+  // The snow on its top, and the stone's edge dark under it (order 140: it was a thin line, and his northern lights stand behind it).
+  R(tx - 2, ty - 2, 4 * TILE + 4, 5, SNOW.lying);
+  R(tx - 1, ty + 3, 4 * TILE + 2, 1, SNOW.shade);
+  R(tx, ty + 4, 4 * TILE, 2, MASONRY.churchWindow);
 }
 
 /**
@@ -1017,6 +1049,10 @@ function street(v: View, p: Plough | null) {
   // (Order 136: with his sky over the town nobody is in there, and the sky is in the glass.)
   if (!hanging(v.t)) light(hx + 21, g - 29, 12, 12);
   railing("bars", hx, TERRACE.right, TERRACE.top - 10, 10, 24);
+  // The terrace's snow, and the dark of its edge (order 140: there was none, only the wall's red against the red behind it, and he waits there).
+  R(hx - 2, TERRACE.top, 6 * TILE + 4, 4, SNOW.lying);
+  R(hx - 2, TERRACE.top + 4, 6 * TILE + 4, 1, SNOW.shade);
+  R(hx, TERRACE.top + 5, 6 * TILE, 2, mix(RED, INK, 0.6));
   // Its upper floor, set back, and the roof.
   plankWall(hx + 8, TERRACE.top - 40, 6 * TILE - 16, RED, RED_LINE, TERRACE.top);
   gable(hx + 2, TERRACE.top - 40, 6 * TILE - 4, 18, SNOW.lying);
