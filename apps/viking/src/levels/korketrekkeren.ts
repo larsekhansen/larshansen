@@ -255,6 +255,28 @@ const KT_STONE = mix(STONE.base, K.slope, 0.35);
 /** Under the run's snow, on an upright screen (order 45): stones in it, darkening from three tiles down; order 46: through the packed crust's darkest step to the stones' rock. */
 const STONES = inTheGround({ stone: KT_STONE, deep: 3, every: 64 });
 /**
+ * Where the run begins and where it ends (order 141, on an upright screen): its hillside met the flat's snow in a straight upright seam, as if cut with a
+ * ruler. The hill's own snow goes on in under the flat, farther in the deeper it is, its edge blown and broken: a drift, drawn once and copied.
+ */
+const DRIFTED = { w: 88, h: 236, from: 22 };
+const drift = (which: "start" | "end") =>
+  custom(`kt-drifted ${which}`, DRIFTED.w, DRIFTED.h, (bx, by) => {
+    // From the seam out over the flat; from the run's surface down.
+    const out = which === "start" ? DRIFTED.w - 1 - bx : bx;
+    const d = by + DRIFTED.from;
+    const far = 6 + 62 * Math.sin((Math.min(1, by / 150) * Math.PI) / 2) + 5 * Math.sin(d / 11 + (which === "start" ? 0 : 2)) + 3 * Math.sin(d / 4.3);
+    if (out > far || (out > far - 14 && hash4(Math.floor((bx + (d >> 1) * 5) / 4), d >> 1, 97) > (far - out) / 14)) return null;
+    const P = BODY_PERIOD * SEG;
+    const wx = (which === "start" ? bx - DRIFTED.w : RIDE.to - X0 + bx) % P;
+    return bodyAt((wx + P) % P, d);
+  });
+/** (At the end under the ground's dark, which is one over both; at the start over it: the flat's layers go in under the hill's snow, where the run has none.) */
+function drifted(which: "start" | "end") {
+  const x = which === "start" ? X0 - DRIFTED.w : RIDE.to;
+  if (seen(x, x + DRIFTED.w)) drawProp(drift(which), x, trackY(which === "start" ? X0 + 1 : RIDE.to - 1)! + DRIFTED.from, DRIFTED.w);
+}
+
+/**
  * Upright, the run's own snow under the lane (order 117, #409 point 4). The run is ramps, not tiles, so under it the level's own snow went
  * down plain to the pit's dark at the map's foot. Now it is packed by the sledges, in crusts following the run: each crust a line lit
  * pink-white by the low sun over a pixel of blue shade, a pixel up and down across a piece so the layers never lie ruled; by turns in it
@@ -298,6 +320,7 @@ function packed(kind: number, row: number, deep: number, x: number, y: number) {
     } else if (kind === 4) for (let k = 2; k < 30; k += 3 + (k % 2)) R(k, y0 + 4 + (k % 3 === 0 ? 1 : 0), 1, 1, shade);
   });
 }
+const DEEP = [CRUST.ramp[0], mix(KT_STONE, INK, 0.3)];
 const UNDER = {
   letters: "#",
   from: 3,
@@ -305,7 +328,9 @@ const UNDER = {
   dark: "#1d1b2f",
   most: 0.85,
   things: STONES,
-  deep: { "#": [CRUST.ramp[0], mix(KT_STONE, INK, 0.3)] }
+  deep: { "#": DEEP },
+  // Past the gap the run's hill goes down through the flat's own tones (order 141): it darkened to another colour, and the two met at Midtstuen in a line.
+  open: (c: number) => (c * TILE > GAP.to ? DEEP : undefined)
 };
 
 /** The view's floor follows the run down, a few rows under it. */
@@ -1374,7 +1399,7 @@ export const KORKETREKKEREN: LevelDef = {
     // the town, the air thick toward the horizon, crows; under the run's snow, stones, darkening into the hill.
     // Order 58: fair-weather clouds high over him, nearer than the far ones, lit from below by the low sun (`near`, `alive/upright.ts`).
     sky: (v, top) => skyBand(v, { streaks: 3, far: 3, trail: true, birds: "few", haze: 100, near: 2, seed: 8, looks: LOOKS, cirrus: 2, plane: true, low: 2, horizon: ROWS * TILE - 4 * TILE - 34 }, top),
-    under: (_v, m) => (packedRun(), underBand(m, UNDER)),
+    under: (_v, m) => (drifted("end"), packedRun(), underBand(m, UNDER), drifted("start")),
     tile(t, c, r, x, y, map) {
       if (t !== "#") return false;
       // Snow: a bright crust, drifts and footprints at the top, shading and a buried stone below.

@@ -1729,8 +1729,10 @@ function guardsBody(at: { x: number; y: number }, t: number) {
   void t;
 }
 
-/** Where the crowd stands: one every seven pixels along the near kerb, but in the pond, in a dig and past the palace square's middle. */
-const crowdAt = (x: number) => !(inPond(x) || inDig(x) || inPond(x + 6) || inDig(x + 6) || x > 211 * TILE);
+/** Where the street is open: the manhole with its lid off, the ledge in it and the grate (order 141: the crowd stood before their edges and hid them). */
+const OPEN_STREET = [132.5 * TILE, 138.5 * TILE] as const;
+/** Where the crowd stands: one every seven pixels along the near kerb, but in the pond, in a dig, by an open manhole and past the palace square's middle. */
+const crowdAt = (x: number) => !(inPond(x) || inDig(x) || inPond(x + 6) || inDig(x + 6) || (x + 6 > OPEN_STREET[0] && x < OPEN_STREET[1]) || x > 211 * TILE);
 /** The top of a person's head in the crowd at x (one in every seven pixels). */
 const crowdHead = (x: number) => streetY(x) + 9 - 6 - (((Math.floor(x / 7) * 37) % 5) % 3);
 /** Whether the one at x holds a flag up (every third, none over the first pigeon's stretch or where a cart walks). */
