@@ -374,7 +374,8 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
         stamp(f, Math.round(hx - w / 2) - 1, hy);
         if (k >= 0) for (let b = 0; b < team; b++) {
           const e = 1 - clamp((k + 8 - i) / from);
-          flier("thrush", hx + (b - (team - 1) / 2) * 11 + e * 40, hy - 4 - e * 26, k + b * 3, e > 0 ? -1 : 1, 4);
+          // (From behind him, as everybody who comes for something here: nobody flies toward him.)
+          flier("thrush", hx + (b - (team - 1) / 2) * 11 - e * 40, hy - 4 - e * 26, k + b * 3, 1, 4);
         }
         return;
       }
@@ -783,12 +784,13 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const f = cloth();
       if (off === 0) stamp(f, x - CLOTH_W / 2, top);
       else ripple(f, x - CLOTH_W / 2 + side, top - lift, k);
+      // From behind him, over his head: from high up, but on a phone on its side, where there is no more sky than that.
+      const high = view.h > 300 ? 40 : 14;
       if (k >= 0)
         FLOCK.forEach((kind, i) => {
           const ax = x - CLOTH_W / 2 + 5 + i * 13;
-          const e = 1 - smooth((k - i * 1.5) / 20);
-          const from = i % 2 ? 1 : -1;
-          flier(kind, ax + side + from * e * 70, top - lift - 6 - (i % 2) * 3 - e * 40 + (off ? wave(ax - x, k) : 0), k + i * 3, e > 0 ? (-from as 1 | -1) : -1, off && off < 26 ? 7 : 11);
+          const e = 1 - smooth((k + 4 - i * 1.5) / 25);
+          flier(kind, ax + side - e * (84 + (i % 2) * 24), top - lift - 6 - (i % 2) * 3 - e * high + (off ? wave(ax - x, k) : 0), k + i * 3, e > 0 ? 1 : -1, off && off < 26 ? 7 : 11);
         });
     }
     if (k > 120) small("gull", x - CLOTH_W / 2 - 2, foot - 18);
