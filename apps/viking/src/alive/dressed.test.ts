@@ -350,9 +350,10 @@ describe("he has dressed the city up (order 129)", () => {
       }
       for (const f of files) if (f.endsWith(".ts") && !f.endsWith(".test.ts") && /from "(\.\/|\.\.\/alive\/)dressed"/.test(readFileSync(new URL(`${dir}/${f}`, at), "utf8"))) who.push(`${dir}/${f}`);
     }
-    // (The mid-ground asks only whether he has the place at all, for the stretches it keeps free of its houses: order 141.)
+    // (Two ask only whether he has the place at all, and no flag anything: the mid-ground, for the stretches it keeps free, and the lake, for the straws in its gulls' nests: order 141.)
+    for (const f of ["alive/midground.ts", "levels/ostensjovannet.ts"]) expect(/import (.*) from "[^"]*\/dressed"/.exec(readFileSync(new URL(f, at), "utf8"))?.[1], f).toBe("{ DRESSED }");
     // (What the dark of Nordmarka has of its own comes back flag by flag, in a file with nothing else in it: order 137.)
-    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/midground.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/korketrekkerenHis.ts", "levels/nordmarkaHis.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
+    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/midground.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/korketrekkerenHis.ts", "levels/nordmarkaHis.ts", "levels/ostensjovannet.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
   });
 });
 

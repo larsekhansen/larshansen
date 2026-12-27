@@ -258,9 +258,10 @@ const STONES = inTheGround({ stone: KT_STONE, deep: 3, every: 64 });
  * Where the run begins and where it ends (order 141, on an upright screen): its hillside met the flat's snow in a straight upright seam, as if cut with a
  * ruler. The hill's own snow goes on in under the flat, farther in the deeper it is, its edge blown and broken: a drift, drawn once and copied.
  */
-const DRIFTED = { w: 88, h: 236, from: 22 };
-const drift = (which: "start" | "end") =>
-  custom(`kt-drifted ${which}`, DRIFTED.w, DRIFTED.h, (bx, by) => {
+const DRIFTED = { w: 88, h: 236, from: 22, strip: 11 };
+const drift = (which: "start" | "end", x0: number) =>
+  custom(`kt-drifted ${which} ${x0}`, DRIFTED.strip, DRIFTED.h, (px, by) => {
+    const bx = x0 + px;
     // From the seam out over the flat; from the run's surface down.
     const out = which === "start" ? DRIFTED.w - 1 - bx : bx;
     const d = by + DRIFTED.from;
@@ -270,10 +271,12 @@ const drift = (which: "start" | "end") =>
     const wx = (which === "start" ? bx - DRIFTED.w : RIDE.to - X0 + bx) % P;
     return bodyAt((wx + P) % P, d);
   });
-/** (At the end under the ground's dark, which is one over both; at the start over it: the flat's layers go in under the hill's snow, where the run has none.) */
+/** (At the end under the ground's dark, which is one over both; at the start over it: the flat's layers go in under the hill's snow, where the run has none. In strips, each made as it comes into view.) */
 function drifted(which: "start" | "end") {
   const x = which === "start" ? X0 - DRIFTED.w : RIDE.to;
-  if (seen(x, x + DRIFTED.w)) drawProp(drift(which), x, trackY(which === "start" ? X0 + 1 : RIDE.to - 1)! + DRIFTED.from, DRIFTED.w);
+  if (!seen(x, x + DRIFTED.w)) return;
+  const y = trackY(which === "start" ? X0 + 1 : RIDE.to - 1)! + DRIFTED.from;
+  for (let k = 0; k < DRIFTED.w; k += DRIFTED.strip) if (seen(x + k, x + k + DRIFTED.strip)) drawProp(drift(which, k), x + k, y, DRIFTED.strip);
 }
 
 /**
