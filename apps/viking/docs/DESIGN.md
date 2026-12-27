@@ -1116,6 +1116,7 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 
 - **A bird is letters.** `FLY` has the five on the wing, `BIRD` those that sit, swim and stand, `INK` what the letters are. `flier(kind, x, y, k, facing, beat)` draws one with its body where you say, so what it carries hangs from it; `sitting(kind, x, y)` stands it on its foot. Turned pictures come by themselves (`both`).
 - **Who comes for something comes from behind him,** over the far bank on the near layer, and goes up and off with it (the curtain's left half goes back over the lake, high up). Nobody crosses the lane or comes down to it, and nothing is white with a long neck. No glint, no ring on the water, nothing that trembles.
+- **Nobody comes out of thin air.** `draw`'s last argument, `soon`, is the steps the ring still needs once the flag is touched: 8 to 16. Who comes is on the way by then (`yet`: how much of the way is left; `comes`: how far off that is), over the left edge of an upright picture or the upper one of a low one. A test holds that they are outside it at the touch. The thrushes come out from behind the birch's leaves, the goose gets up in the reeds, the coot's mate has been there with her straw all along.
 - **Hang what they take from the one who takes it.** The curtain is two halves, drawn aside from the middle by three birds each and then lifted off its pole; the painted cloth is eleven strips, each under its own piece of a line the flock holds (`strips`, `wave`); his skirt gets shorter in five steps as the ribbon gets longer (`wound`). One must see the bill close before the thing moves.
 - **`near(flag, dx)`** gives the place on the layer that is seen `dx` pixels past the middle as he touches a flag, and rounds it. A half pixel there made the boat flicker forty times as much.
 - **A stage** (`STAGE` in `levels/ostensjovannet.ts`, `Stage` in `alive/midground.ts`): stretches where nothing of the mid-ground or the layer between stands since he has been. Their numbers are world x on that thing's own row. Undressed everything stands.
@@ -1123,7 +1124,7 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 - **What becomes of him**: two geese take the end of his skirt at the sixth flag. `PULL`, `TURNS`, `BOW` and `IN` are when he is pulled, goes round, bows and goes in.
 - **The nests** (`small(who, x, y)`, `NEST`): in the curtain's birch, under the applause, on the scenery's pole, and a straw or two in the gulls' on the island (`HIS_STRAW`).
 - **The grebes** (`GREBE_HEAD`, `risen`, `UNDER`, `UP`, `MEET`) shake their heads at each other from the last flag on; at the rune they go under, come up with weed in their bills and rise. They are dark against the gold, on the sun's own road.
-- **It flashes as stripes do.** A flock is seven, in two beats. A cloth's painted rays are near its painted sky. The strictest place is the scenery on a desktop: 1,315 of 1,376.
+- **It flashes as stripes do.** A flock is seven, in two beats. A cloth's painted rays are near its painted sky. The strictest place is the scenery on a desktop: 1,338 of 1,376.
 - **Pale yellow is a ledge.** Cardboard, straw and lamps that were the ledges' yellow were taken for something to stand on; what is his is a warmer cream, a peach or a lilac.
 
 ## As close as the level allows

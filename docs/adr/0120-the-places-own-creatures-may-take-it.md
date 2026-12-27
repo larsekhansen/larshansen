@@ -18,7 +18,7 @@ a whole flock at the last. They are not angry with him. They have not noticed th
 **2. They are told from what can hurt him by four things, all of them held:**
 
 - **Where they are.** On the near layer (0.4) or farther, in its haze, over the far bank. None of them ever crosses the lane.
-- **Which way they go.** They were there already, or come from behind him, and go up and off with it. Nobody comes toward him. (One half of the curtain goes back over the lake, high above and far behind him.)
+- **Which way they go.** They were there already (on the water, in the reeds, in a birch), or come from behind him over the edge of the picture, never out of thin air, and go up and off with it. Nobody comes toward him. (One half of the curtain goes back over the lake, high above and far behind him.)
 - **What they look like.** No outline, no neon, no red, their own quiet colours (`alive/dressed.test.ts` holds the colours).
 - **What they are.** Mallards, geese with goslings, thrushes, coots, and gulls small and far off. **Nothing of it is white with a long neck.** His own swans are pink. The only white swans on the lake are the three that mean it.
 
