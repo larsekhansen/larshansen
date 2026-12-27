@@ -900,7 +900,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
 }
 /** The place on the near layer that is seen `dx` px past the middle of the view as he touches the flag at x. */
 function near(flag: number, dx: number): number {
-  return flag + 60 + dx / 0.4;
+  return Math.round(flag + 60 + dx / 0.4);
 }
 type XY = readonly [number, number];
 type XY2 = Worn extends { draw(x: number, y: number, age: number, t: number, me: infer M): void } ? M : never;
