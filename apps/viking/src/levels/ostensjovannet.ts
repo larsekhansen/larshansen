@@ -280,10 +280,10 @@ const GLOW_LIFT = OSTMARKA - 10;
 const OPEN = [2330, 3050] as const;
 
 /**
- * Where nothing stands between the lane and what the birds do on the near bank (order 141): a birch before his audience, a tree, a house and a bush
- * before his last bow and his applause, and a house, a tree and a fence before the two that dance.
+ * Where nothing stands between the lane and what the birds do on the near bank (order 141): a birch before his audience, two birches and a tree before
+ * his tutus, a tree, a house and a bush before his last bow and his applause, and a house, a tree and a fence before the two that dance.
  */
-const STAGE = [[540, 575], [3000, 3200], [3300, 3360], [4092, 4267]] as const;
+const STAGE = [[540, 575], [1675, 1820], [3000, 3200], [3300, 3360], [4092, 4267]] as const;
 
 /**
  * The far shore (order 44): across the lake its reed beds at the water, the eastern ridge with its rows of blocks from the 1950s and

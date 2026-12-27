@@ -131,6 +131,12 @@ const RISEN_HEAD: readonly Art[] = [
   ["....z......z............", "....zz....zz............", "....zzz..zzz............", "....zzzzzzzz............", "...rzzzzzzzzr...........", "..rrwezzzewwrr..........", "..rRwwwjjwwwRr..........", "..rRrwwjjwwrRr2.........", ".1.2r12jj121r2.1........", "..2.1.212.1.21.2........", "....2.1.1.2.1..........."]
 ];
 
+/** What the smaller ones have made of it: twigs, and a little of his. */
+const NEST: Art = ["..4..H.4..", ".4H4h4544.", "4544H45h54", "5h45545454", ".56565656.", "...6565..."];
+
+/** Steps to a beat of what plays at the lake (`game/score/line2.ts`: 96 a minute). */
+export const BEAT = 37.5;
+
 // --- His theatre ------------------------------------------------------------------------------------------------------------------------------------------
 
 /** One of the four, his arms across to his neighbours': the weight on one foot, and on the other. */
@@ -144,7 +150,8 @@ const BOAT: Art = [
   "...............................qqqqQ.........", "..............................qqqqqQ.........", "PP...........................qqqqqqQ.........", "PPPP..........MMMMMMMMMM....qqqqqqqQ.........", ".PPPPP........MKKKKKKKKM...qqqqqqqqQ.........", "..PPPPPP......M........M..qqqqqqqqqQ.........", "..qPPPPPPPP...M........Mqqqqqqqqqqqq.........", "...qqPPPPPPPPqqqqqqqqqqqqqqqqqqqqqqqQ........", "...qqqqPPPPPPPPPqqqqqqqqqqqqqqqqqqqqQ........", "....qqqqqqPPPPPPPPPqqqqqqqqqqqqqqqqqQ........", "....QqqqqqqqqqPPPPqqqqqqqqqqqqqqqqqQ.........", ".....QqqqqqqqqqqqqqqqqqqqqqqqqqqqqQQ.........", "......QQqqqqqqqqqqqqqqqqqqqqqqqqqQQ..........", ".......hHHHHHHHHHHHHHHHHHHHHHHHHHh...........", "........hhhhhhhhhhhhhhhhhhhhhhhhh............", ".........MMMMMMMMMMMMMMMMMMMMMMM.............", "..........mmmmmmmmmmmmmmmmmmmmm.............."
 ];
 const COOT_NEST: Art = ["....4..4......4....4....", ".4.44544.4.4.44544.44.4.", "4454H4454454454454P45444", "545445445H45445445445454", ".5645564556455645564556.", "..656565656565656565656.", "....6.66.66.66.66.6....."];
-const THRUSH_HEAD: Art = ["..VVV..", ".VVVVV.", ".VVeVYy", ".VVVVV.", "..iiii."];
+/** What one sees of a thrush in a nest. */
+const THRUSH_HEAD: Art = ["...VVV..", "..VVVVV.", "..VVeVYy", "..VVwww.", ".VVwCwC.", ".VVwwCw.", ".VVCwww."];
 const MIRROR: Art = [
   "..AAAAAAAAAAAAAAAAAA..", ".AAAAAYAAAAAAAYAAAAAA.", "AAKKKKKKKKKKKKKKKKKKAA", "AYKTTTTTTTTTTTTTTTTKYA", "AAKTTMMTTTTTTTTTTTTKAA", "AAKTMMTTTTTTTTTTTTTKAA", "AAKTMTTTTTTTTTTTTTTKAA", "AAKTTTTTTTTTTTTTTTTKAA", "AAKTTTTTTTTTTTTTTTTKAA", "AAKTTTTTTTTTTTTTTTTKAA", "AAKTTTTTTTTTTTTTMTTKAA", "AYKTTTTTTTTTTTTMMTTKYA", "AAKTTTTTTTTTTTTMTTTKAA", "AAKTTTTTTTTTTTTTTTTKAA", "AAKKKKKKKKKKKKKKKKKKAA", ".AAAAAAAAAAAAAAAAAAAA.", "...AA............AA...", "PPPPPPPPPPPPPPPPPPPPPP", "pppppppppppppppppppppp",
   ".pp................pp.", ".pD................pD.", ".pD................pD.", ".pD................pD.", ".pD................pD.", ".pD................pD.", ".pD................pD."
@@ -254,7 +261,9 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const swan = (i: number) => art(`a little swan ${i}`, SWANLET[i], 19, CARD);
   /** Going over sideways, onto the next. */
   const over = (q: number) => once(`lake: a little swan, over ${q}`, () => turn(laid(SWANLET[0], 19, 34, 0, 0), q * 30, 9, 33, 52, 40, 16, 36), CARD);
-  function little(x: number, foot: number, k: number, t: number) {
+  function little(x0: number, foot: number, k: number, t: number) {
+    // (On its side the signpost by the flag stands in front of the first of them.)
+    const x = x0 + (upright() ? 0 : 16);
     const still = view.reduced;
     const slide = k < 0 && !still ? Math.round(Math.sin(t / 46) * 7) : 0;
     const sink = k < 0 ? 0 : Math.round(smooth((k - 58) / 22) * 9);
@@ -270,7 +279,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
         // The goose's breast has come to him.
         const hit = k < 0 ? -1 : (px - x - lead - 10) / -1.75;
         const q = hit < 0 ? 0 : Math.min(3, 1 + Math.floor(hit / 4));
-        if (q === 0) stamp(swan(still ? 0 : Math.floor(t / 23) % 2), Math.round(px) - 9, foot - 34 + (still ? 0 : Math.floor(t / 23) % 2));
+        if (q === 0) stamp(swan(still ? 0 : Math.floor(t / (BEAT / 2)) % 2), Math.round(px) - 9, foot - 34 + (still ? 0 : Math.floor(t / (BEAT / 2)) % 2));
         else stamp(over(q), Math.round(px) - 16, foot - 37 + sink);
       }
       back();
@@ -284,7 +293,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const own = PITCH * (1 - i) - 6;
       const cx = Math.min(lead - 26 - i * 13, own);
       const on = lead - 26 - i * 13 < own;
-      const f = on ? Math.floor(k / 5 + i) % 2 : view.reduced || Math.floor(t / 23) % 2 ? 0 : 2;
+      const f = on ? Math.floor(k / 5 + i) % 2 : view.reduced || Math.floor(t / (BEAT / 2)) % 2 ? 0 : 2;
       stamp(art(`a gosling ${f}`, GOSLING[f]), Math.round(x + cx) - 5, foot - 9 - (on || f === 0 ? 0 : 1));
     }
   }
@@ -336,10 +345,10 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     }, null);
   const TUTUS = [10, 16, 24, 36] as const;
   const HANG = [-6, 9, 31, 63] as const;
-  const PERCH = [[-44, 40], [-31, 52], [52, 47], [66, 39]] as const;
+  const PERCH = [[-44, 40], [-31, 52], [27, 49], [43, 38]] as const;
   function dressing(x: number, foot: number, k: number, t: number) {
     birch(x - 38, foot, 62, 1);
-    birch(x + 60, foot, 58, 2);
+    birch(x + 36, foot, 58, 2);
     const down = k < 0 ? 0 : Math.round(smooth((k - 46) / 30) * 40);
     if (down < 40) {
       const back = his.under(foot);
@@ -358,8 +367,8 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const f = tutu(w);
       const [hx, hy] = [x + HANG[i], foot - 27];
       const [tx, ty] = [x + PERCH[i][0], foot - PERCH[i][1]];
-      const from = 4 + i * 7;
-      const long = 30 + i * 5;
+      const from = 4 + i * 6;
+      const long = 28 + i * 4;
       const team = i === 3 ? 3 : i === 2 ? 2 : 1;
       if (k < from) {
         stamp(f, Math.round(hx - w / 2) - 1, hy);
@@ -377,10 +386,10 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
         for (let b = 0; b < team; b++) flier("thrush", ax + (b - (team - 1) / 2) * 11, ay + (Math.floor(k / 4 + b) % 2), k + b * 3, tx < hx ? -1 : 1, 4);
         return;
       }
+      const looks = !view.reduced && Math.floor(t / 80 + i * 1.7) % 4 === 0;
+      for (let b = 0; b < team; b++) stamp(both("a thrush's head", THRUSH_HEAD, 8)[(b + (looks ? 1 : 0)) % 2], Math.round(tx + (b - (team - 1) / 2) * 10) - 4, Math.round(ty) - 6);
       // The right way up for somebody to sit in.
       stamp(cup(w), Math.round(tx - w / 2) - 2, Math.round(ty) - 2);
-      const looks = !view.reduced && Math.floor(t / 80 + i * 1.7) % 4 === 0;
-      for (let b = 0; b < team; b++) stamp(both("a thrush's head", THRUSH_HEAD, 7)[(b + (looks ? 1 : 0)) % 2], Math.round(tx + (b - (team - 1) / 2) * 9) - 3, Math.round(ty) - 5);
     });
   }
   /** One the other way up: a cup, with its frill for an edge. */
@@ -392,7 +401,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       for (let i = 0; i < w; i++) {
         const u = (i + 0.5) / w - 0.5;
         const v = (y + 0.5) / h;
-        if (Math.abs(u) * 2 > 0.45 + v * 0.6) continue;
+        if (Math.abs(u) * 2 > 0.3 + Math.sqrt(v) * 0.7) continue;
         put(p, i + 1, y + 2, y >= h - 1 && i % 3 === 0 ? INK[4] : (i + y) % 4 === 0 ? INK.Q : v > 0.7 ? E.plumLight : INK.q);
       }
     return p;
@@ -420,6 +429,13 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       return p;
     }, null);
   const fill3 = (p: Pix, x: number, y: number, c: string) => (put(p, x, y, c), put(p, x + 1, y, c), put(p, x, y + 1, c));
+
+  /** One of the small nests, `y` its middle, and who sits in it. */
+  function small(who: "thrush" | "gull" | "henAsleep", x: number, y: number) {
+    if (who !== "thrush") sitting(who, x, y + 1, 1);
+    else stamp(both("a thrush's head", THRUSH_HEAD, 8)[1], x - 4, y - 7);
+    stamp(art("a small nest", NEST), x - 5, y - 2);
+  }
 
   // --- The curtain ------------------------------------------------------------------------------------------------------------------------------------
   const HALF = 42;
@@ -449,6 +465,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   function curtain(x: number, foot: number, k: number, t: number) {
     birch(x - HALF - 6, foot, 76, 3);
     birch(x + HALF + 6, foot, 80, 4);
+    small("thrush", x + HALF + 15, foot - 41);
     if (k > 150) return;
     const top = foot - TALL + 4;
     const still = view.reduced;
@@ -597,24 +614,23 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const pose = (n: keyof typeof POSES) => both2(`himself, ${n}`, () => dancer(POSES[n]));
   const both2 = (name: string, make: () => Pix): readonly [Frame, Frame] => [once(`lake: ${name}`, make, E.plumDark), once(`lake: ${name}, turned`, () => flipped(make()), E.plumDark)];
   const wound = (n: "spin" | "spinSide" | "spinBack", s: number) => both2(`himself, ${n} ${s}`, () => dancer({ ...POSES[n], skirt: s / 5 }));
-  /** The dance: which picture, how high, whether turned, at a step of its own; long enough that nobody sees it twice on the way over. */
+  /** The dance, in the beats of the level's own piece: which picture, and how high. Four bars, so nobody sees it all twice on the way over. */
   function dance(t: number): readonly [Frame, number] {
-    const q = Math.floor(t) % 520;
-    if (q < 120) return [pose(Math.floor(q / 7) % 2 ? "flutter" : "stand")[0], 0];
-    if (q < 136) return [pose("plie")[0], 0];
-    if (q < 152) return [pose("leap")[0], q < 140 || q > 148 ? 0 : -1];
-    if (q < 160) return [pose("plie")[0], 0];
-    if (q < 184) return [pose("look")[0], 0];
-    if (q < 208) return [pose("look")[1], 0];
-    if (q < 290) {
-      const s = Math.floor((q - 208) / 9) % 4;
-      return [s === 0 ? pose("spin")[0] : s === 1 ? pose("spinSide")[0] : s === 2 ? pose("spinBack")[0] : pose("spinSide")[1], 0];
-    }
-    if (q < 390) return [pose("arabesque")[Math.floor((q - 290) / 50) % 2], 0];
-    if (q < 400) return [pose("stand")[0], 0];
-    if (q < 412 || (q >= 458 && q < 470)) return [pose("bow")[0], 0];
-    if (q < 458) return [pose("deep")[0], 0];
-    return [pose("look")[q < 495 ? 0 : 1], 0];
+    const b = (t / BEAT) % 16;
+    const quarter = Math.floor(b * 4);
+    // On the tips of his toes; and now the jump.
+    if (b < 3) return [pose(quarter % 2 ? "flutter" : "stand")[0], 0];
+    if (b < 3.4) return [pose("plie")[0], 0];
+    if (b < 3.8) return [pose("leap")[0], b < 3.5 || b > 3.7 ? 0 : -1];
+    if (b < 4) return [pose("plie")[0], 0];
+    // Did they see it?
+    if (b < 5.5) return [pose("look")[b < 4.75 ? 0 : 1], 0];
+    if (b < 8) return [[pose("spin")[0], pose("spinSide")[0], pose("spinBack")[0], pose("spinSide")[1]][quarter % 4], 0];
+    if (b < 11) return [pose("arabesque")[b < 9.5 ? 0 : 1], 0];
+    if (b < 11.5) return [pose("stand")[0], 0];
+    if (b < 13.5) return [pose(b < 11.8 || b > 13.2 ? "bow" : "deep")[0], 0];
+    if (b < 15) return [pose("look")[b < 14.2 ? 0 : 1], 0];
+    return [pose(quarter % 2 ? "flutter" : "stand")[0], 0];
   }
   const RAFT_W = 46;
   function raft(x: number, foot: number, t: number, dark = 0) {
@@ -643,10 +659,15 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const IN = BOW + 46;
   const LILY_X = 62;
   function himself(x: number, foot: number, k: number, t: number, me: XY2) {
+    if (k < 0 && view.reduced) {
+      // Nothing goes along with him: there he stands behind the curtain, and there he stands by the stone.
+      for (const [rx, f] of [[x - 786, pose("arabesque")[0]], [x, pose("look")[1]]] as const) stamp(f, rx - W / 2, raft(rx, foot, t) - FOOT - 1);
+      return;
+    }
     if (k < 0) {
       const rx = Math.round(x + (raftAt(me.x) - RAFT.to) * 0.4);
       const y = raft(rx, foot, t);
-      const [f, up] = view.reduced ? [pose("arabesque")[0], 0] : dance(t);
+      const [f, up] = dance(t);
       stamp(f, rx - W / 2, y - FOOT + up - 1);
       return;
     }
@@ -699,6 +720,8 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   // --- The applause -----------------------------------------------------------------------------------------------------------------------------------
   const STICKS = [[-48, 24], [-24, 38], [0, 26], [24, 40], [48, 27]] as const;
   function applause(x: number, foot: number, k: number, t: number) {
+    // (She has slept through better.)
+    small("henAsleep", x + 12, foot - 4);
     STICKS.forEach(([dx, h], i) => {
       const go = 13 + ((i * 3) % 5) * 3;
       const sink = k < 0 ? 0 : smooth((k - 40 - i * 3) / 30);
@@ -769,7 +792,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
           flier(kind, ax + side + from * e * 70, top - lift - 6 - (i % 2) * 3 - e * 40 + (off ? wave(ax - x, k) : 0), k + i * 3, e > 0 ? (-from as 1 | -1) : -1, off && off < 26 ? 7 : 11);
         });
     }
-    if (k > 120) sitting("gull", x - CLOTH_W / 2 - 2, foot - 18, 1);
+    if (k > 120) small("gull", x - CLOTH_W / 2 - 2, foot - 18);
     void t;
   }
   const wave = (u: number, k: number) => Math.round(Math.sin(u * 0.09 - k * 0.1) * 2);
@@ -813,8 +836,8 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const MEET = 60;
   function grebes(x0: number, foot: number, k: number, t: number) {
     const still = view.reduced;
-    // (On its side the hide's last post stands where they would be.)
-    const x = x0 + (upright() ? 2 : 12);
+    // (Between the hide's last post and the edge of the view, both ways up.)
+    const x = x0 + (upright() ? -8 : 12);
     // The sun's road, where they are.
     for (let j = 0; j < 9; j++)
       for (let i = 0; i < 7; i++) {
@@ -854,8 +877,8 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const FIRST = [wig, nest, ...upTo(3).map((i) => () => crying(i)), () => art("a seat", SEAT_BACK), () => art("a seat's front", SEAT_FRONT), ...sits("drakeAsleep", "henAsleep", "drakeUp", "henUp"), ...wings("drake", "hen"), ...upTo(6).map((i) => () => flat(i >> 1, 1 + (i & 1))), () => art("reeds", REEDS)];
   const SECOND = [() => swan(0), () => swan(1), () => over(1), () => over(2), () => over(3), () => walk(0), () => walk(1), ...upTo(3).map((i) => () => art(`a gosling ${i}`, GOSLING[i]))];
   const THIRD = [...upTo(FULL + 1).map((i) => () => boat(i)), () => art("a coot's nest", COOT_NEST), () => art("a coot 0", COOT[0]), () => art("a coot 1", COOT[1]), () => both("a coot swimming", COOT[0], 15)[0]];
-  const FOURTH = [() => birchOf(62, 1), () => birchOf(58, 2), () => art("his mirror", MIRROR), ...TUTUS.map((w) => () => tutu(w)), ...TUTUS.map((w) => () => cup(w)), ...wings("thrush"), () => both("a thrush's head", THRUSH_HEAD, 7)[0]];
-  const FIFTH = [() => birchOf(76, 3), () => birchOf(80, 4), ...wings("gull")];
+  const FOURTH = [() => birchOf(62, 1), () => birchOf(58, 2), () => art("his mirror", MIRROR), ...TUTUS.map((w) => () => tutu(w)), ...TUTUS.map((w) => () => cup(w)), ...wings("thrush"), () => both("a thrush's head", THRUSH_HEAD, 8)[0]];
+  const FIFTH = [() => birchOf(76, 3), () => birchOf(80, 4), () => art("a small nest", NEST), ...wings("gull")];
   const names = Object.keys(POSES) as (keyof typeof POSES)[];
   const SIXTH = [...names.flatMap((n) => [() => pose(n)[0], () => pose(n)[1]]), ...[5, 4, 3, 2, 1].flatMap((s) => [() => wound("spin", s)[0], () => wound("spinSide", s)[0], () => wound("spinBack", s)[0], () => wound("spinSide", s)[1]]), ...wings("goose"), ...upTo(3).map((i) => () => art(`a water lily ${i}`, LILY[i]))];
   const SEVENTH = upTo(3).map((i) => () => art(`his gloves ${i}`, GLOVES[i]));
@@ -863,15 +886,16 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const LAST = [...(["level", "out", "away", "weed"] as const).flatMap((h) => [() => onWater(h)[0], () => onWater(h)[1]]), () => diving()[0], () => diving()[1], ...upTo(6).map((i) => () => risen(i >> 1)[i & 1])];
   return [
     { name: "audience", flag: 0, at: 0.4, own: true, half: 104, ends: 150, x: near(460, 8), y: at.bank, ahead: FIRST, draw: audience },
-    { name: "little swans", flag: 1, at: 0.4, own: true, half: 80, ends: 110, x: near(908, 34), y: at.bank, ahead: SECOND, draw: little },
-    { name: "swan boat", flag: 2, at: 0.4, own: true, half: 82, ends: 170, x: near(1324, 38), y: at.bank + 2, ahead: THIRD, draw: swanBoat },
+    { name: "little swans", flag: 1, at: 0.4, own: true, half: 96, ends: 110, x: near(908, 34), y: at.bank, ahead: SECOND, draw: little },
+    { name: "swan boat", flag: 2, at: 0.4, own: true, half: 82, ends: 170, x: near(1324, 53), y: at.bank + 2, ahead: THIRD, draw: swanBoat },
     { name: "dressing room", flag: 3, at: 0.4, own: true, half: 104, ends: 120, x: near(1644, 10), y: at.bank, ahead: FOURTH, draw: dressing },
     // (Behind the curtain until it is taken: it is drawn after him.)
-    { name: "himself", flag: 5, at: 0.4, own: true, half: 400, ends: 220, x: RAFT.to, y: at.bank + 2, ahead: SIXTH, draw: himself },
+    { name: "himself", flag: 5, at: 0.4, own: true, get half() { return view.reduced ? 820 : 400; }, ends: 220, x: RAFT.to, y: at.bank + 2, ahead: SIXTH, draw: himself },
     { name: "curtain", flag: 4, at: 0.4, own: true, half: 110, ends: 151, x: near(2204, 16), y: at.bank, ahead: FIFTH, draw: curtain },
     { name: "applause", flag: 6, at: 0.4, own: true, half: 170, ends: 170, x: near(3276, 26), y: at.bank, ahead: SEVENTH, draw: applause },
     { name: "scenery", flag: 7, at: 0.4, own: true, half: 150, ends: 160, x: near(3756, 50), y: at.bank, ahead: EIGHTH, draw: scenery },
-    { name: "grebes", flag: 8, at: 0.4, own: true, half: 56, ends: 100, x: 4236, y: at.bank + 2, ahead: LAST, draw: grebes }
+    // (Past the last flag nothing says where they are seen but this: with reduced motion no layer lags, and it is there that they are.)
+    { name: "grebes", flag: 8, at: 0.4, own: true, half: 56, ends: 100, get x() { return view.reduced ? 4110 : 4236; }, y: at.bank + 2, ahead: LAST, draw: grebes }
   ];
 }
 /** The place on the near layer that is seen `dx` px past the middle of the view as he touches the flag at x. */
