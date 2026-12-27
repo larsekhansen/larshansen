@@ -10,6 +10,7 @@ import { BUILT, loadLevel } from "../levels/index";
 import * as ROUTES from "../levels/routes";
 import { T2 } from "../levels/akerselva";
 import { RAFT } from "../levels/bygdoy";
+import { RIDE, trackY } from "../levels/korketrekkeren";
 import { streetY } from "../levels/slottet";
 import type { LevelDef, View } from "../levels/types";
 import { heLooks } from "../levels/vigelandsparkenHis";
@@ -27,7 +28,7 @@ import { WARDROBE } from "./wardrobe";
 // dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy", "vigelandsparken"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -37,10 +38,15 @@ const CLOSER = { closer: { w: 181, h: 401, at: 16 } } as const;
  * hop from the bells. On the route the closer view has him 52 px in there.
  */
 const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
+/**
+ * Down Korketrekkeren he rides, at a step and a half a step by its flags, in a level whose view is its own (order 140): what stands on the near slope is
+ * measured on the phones as they show it.
+ */
+const RIDDEN: Record<string, { pace: number; screens: Record<string, { w: number; h: number; at: number }> }> = { korketrekkeren: { pace: 1.5, screens: { upright: { w: 235, h: 508, at: 36 }, side: { w: 423, h: 196, at: 78 } } } };
 /** What hangs on something he rides. */
 const RIDES = new Set(["sail with his face"]);
 /** Pieces as wide as a building: their near side is where they begin, not beside their middle. */
-const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot", "two birches hand in hand", "string of lamps", "house full of lamps", "a tall one with an accordion", "a tree with recorders", "three horns"]);
+const DRAWN_WIDE = new Set(["himself in snow", "his name on a banner", "a row of him to bowl at", "his loudspeaker", "his hot tub", "his string of lamps", "the tape at his finish", "dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot", "two birches hand in hand", "string of lamps", "house full of lamps", "a tall one with an accordion", "a tree with recorders", "three horns"]);
 /**
  * Seen for less than a second before its flag, upright: the red house's window, the first thing past Kruttverket, on which there may be nothing of his
  * (order 136). What that flag lets go of is over him in the sky all the way (`Art.overhead`); this is its echo.
@@ -93,16 +99,17 @@ const flagsOf = (def: LevelDef) => newPlay(def).flags;
 /** What the flags take off. (What stands past the last is the rune's: Loki on his balcony, `show/balcony.test.ts`.) */
 const pieces = (def: LevelDef) => wornIn(def).filter((w) => w.flag < flagsOf(def).length);
 /** How far a piece reaches as it stands there, his: how far left of its own place, and its foot's row. */
-function reach(w: Worn): { left: number; foot: number } {
-  let [left, foot] = [0, -1e9];
+function reach(w: Worn): { left: number; foot: number; top: number } {
+  let [left, foot, top] = [0, -1e9, 1e9];
   const y = typeof w.y === "number" ? w.y : 1000;
   for (const c of drawn(w, -1, 100, w.x, y)) {
     // (A mist's colour has spaces of its own in it.)
     const [cx, cy, , h] = c.replace(/^rgba\([^)]*\)/, "mist").split(" ")[2].split(",").map(Number);
     left = Math.min(left, cx - w.x);
     foot = Math.max(foot, cy + h);
+    top = Math.min(top, cy);
   }
-  return { left, foot };
+  return { left, foot, top };
 }
 /** The page's view of a level, as far as this asks, with these flags raised at these steps. */
 const seen = (def: LevelDef, t: number, raised: (number | null)[]): View => ({ t, him: { x: 0, y: 0 }, sky: { phase: "day" }, flags: flagsOf(def).map((f, i) => ({ ...f, raisedAt: raised[i] ?? null })) }) as unknown as View;
@@ -133,14 +140,14 @@ describe("he has dressed the city up (order 129)", () => {
       // (Those on the way between two flags, order 137, are behind him by then: each flag has one of its own besides, and it is measured.)
       expect(new Set(pieces(def).filter((w) => !w.way).map((w) => w.flag)).size, id).toBe(flags.length);
       for (const w of pieces(def).filter((q) => !q.way))
-        for (const [name, s] of Object.entries({ ...SCREENS, ...(def.closer ? CLOSER : {}) })) {
+        for (const [name, s] of Object.entries(RIDDEN[id]?.screens ?? { ...SCREENS, ...(def.closer ? CLOSER : {}) })) {
           const cam = flags[w.flag].x - (HOPPED[`${id} ${w.flag + 1} ${name}`] ?? s.at);
           const mid = cam + s.w / 2;
           // The middle of what is to be seen, on the screen: a near thing's place lags the view's middle.
           const across = w.name === "towers" ? 30 : (w.dx ?? 0);
           const x = (w.at === 1 ? w.x - cam : s.w / 2 + (w.x - mid) * w.at) + across;
           // Steps since its near side came into the view, at two pixels a step: what hangs out to its left counts (the ends of a headband).
-          const steps = (s.w - (x + Math.min(-16, DRAWN_WIDE.has(w.name) ? reach(w).left : 0))) / (2 * w.at);
+          const steps = (s.w - (x + Math.min(-16, DRAWN_WIDE.has(w.name) ? reach(w).left : 0))) / ((RIDDEN[id]?.pace ?? 2) * w.at);
           said.push(`${id} ${w.flag + 1} ${w.name} ${name}: at ${Math.round(x)} of ${s.w}, in view ${(steps / 60).toFixed(1)} s`);
           if (x < 12 || x > s.w - 24 || steps < (ECHO.has(`${id} ${w.flag + 1} ${w.name} ${name}`) && def.art.overhead ? 20 : FAR_ON.has(`${id} ${w.flag + 1} ${w.name}`) ? 40 : 60)) bad.push(said[said.length - 1]);
         }
@@ -166,7 +173,8 @@ describe("he has dressed the city up (order 129)", () => {
       // What hangs two tiles and more over the street all along (on a roof, on a theatre's columns) is not on the lane: he passes under it.
       const street = (x: number) => (id === "slottet" ? streetY(x) : id === "akerselva" ? T2 * TILE : id === "stortinget" ? (x < 3648 ? 288 : 256) : id === "nordmarka" ? (x > 736 && x < 928 ? 256 : 288) : id === "bygdoy" ? (x > 1424 && x < 1568 ? 176 : x > 2960 && x < 3200 ? 224 : 304) : id === "vigelandsparken" ? parkY(x) : -1e9);
       // (What rides is where the raft's own sail is, over the raft he rides: the order says so, 137.)
-      const high = (w: Worn) => RIDES.has(w.name) || (id === "vigelandsparken" ? (w.y as number) <= street(w.x) - ON_ITS_STONE : reach(w).foot <= street(w.x) - 2 * TILE);
+      // (Down Korketrekkeren nothing of his is on the run at all: it stands on the near slope, the whole of it under the run's edge, order 140.)
+      const high = (w: Worn) => (id === "korketrekkeren" ? reach(w).top > trackY(Math.min(w.x + w.half, RIDE.to - 1))! : false) || RIDES.has(w.name) || (id === "vigelandsparken" ? (w.y as number) <= street(w.x) - ON_ITS_STONE : reach(w).foot <= street(w.x) - 2 * TILE);
       const xs = [...pieces(def).filter((w) => w.at === 1 && !w.light && !high(w)).map((w) => ({ n: w.name, x: w.x })), ...PLACES[id].filter((p) => p.dressed).map((p) => ({ n: `${p.kind}, moved`, x: p.dressed!.c * TILE + TILE / 2 }))];
       // The flag itself is no jump: what it takes off stands by it.
       for (const p of xs) for (const n of near) if (Math.abs(n - p.x) < 3 * TILE && !decked(n) && !flags.some((f) => Math.abs(f + 4 - n) <= TILE)) bad.push(`${id}: the ${p.n} at ${p.x} is ${Math.round(Math.abs(n - p.x))} px from ${Math.round(n)}`);
@@ -324,8 +332,10 @@ describe("he has dressed the city up (order 129)", () => {
           if (lights.length) by.set(`${when}: ${w.name}`, [...new Set(lights.map((l) => `${l.kind} ${l.color ?? ""}`.trim()))]);
         }
     lights.length = 0;
+    // (The string of lamps the snowball takes along burns on in the heap: they are his, and nobody has pulled the plug.)
+    const BULBS = ["#ff2d95", "#c8ff2a", "#ff7a1a", "#f07ccb", "#9ae62a"].map((c) => `lamp ${c}`);
     // His boa's lamp burns pink; the crane's cab and the ship's ports are lit whoever has them; plain, a lamp is a lamp, the lighthouse has its light, the clock its lamp.
-    expect(Object.fromEntries(by)).toEqual({ "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "plain: two lamps that scream": ["lamp"], "his: ship": ["window"], "plain: ship": ["window"] });
+    expect(Object.fromEntries(by)).toEqual({ "his: his string of lamps": BULBS, "plain: the heap of him": BULBS, "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "plain: two lamps that scream": ["lamp"], "his: ship": ["window"], "plain: ship": ["window"] });
   });
 
   test("only scenery changes back: nothing that draws an enemy, a hazard or a ledge asks a flag what it has taken off", () => {
@@ -341,7 +351,7 @@ describe("he has dressed the city up (order 129)", () => {
       for (const f of files) if (f.endsWith(".ts") && !f.endsWith(".test.ts") && /from "(\.\/|\.\.\/alive\/)dressed"/.test(readFileSync(new URL(`${dir}/${f}`, at), "utf8"))) who.push(`${dir}/${f}`);
     }
     // (What the dark of Nordmarka has of its own comes back flag by flag, in a file with nothing else in it: order 137.)
-    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/nordmarkaHis.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
+    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/korketrekkerenHis.ts", "levels/nordmarkaHis.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
   });
 });
 

@@ -192,7 +192,7 @@ interface Size {
   lamps?: boolean;
 }
 /** How many of his lamps go round it. */
-const LAMPS_ON = 10;
+const LAMPS_ON = 7;
 const RIM = 16;
 const boxOf = (z: Size) => Math.ceil(z.r + (z.has.length ? RIM : 8)) + 1;
 /**
@@ -295,7 +295,7 @@ function curve(ps: readonly P[]): (x: number) => number {
 const WAY: P[] = [
   [500, 600], [532, 606], [600, 690], [680, 746], [712, 768], [760, 852], [806, 922], [838, 951], [880, 1022], [936, 1064], [966, 1080], [1010, 1146], [1080, 1180], [1124, 1196], [1160, 1212], [1205, 1285], [1250, 1345], [1340, 1410], [1400, 1464], [1440, 1522], [1550, 1678], [1680, 1798],
   [1796, 1866], [1828, 1880], [1868, 1955], [1910, 2020], [2000, 2076], [2050, 2124], [2110, 2178], [2160, 2248], [2240, 2362], [2340, 2412], [2370, 2426], [2400, 2474], [2440, 2520], [2520, 2590], [2600, 2650], [2660, 2676], [2682, 2694], [2700, 2730], [2722, 2770],
-  [2796, 2836], [2816, 2848], [2906, 2948], [2990, 3086], [3100, 3226], [3200, 3318], [3284, 3348], [3310, 3366], [3340, 3410], [3380, 3462], [3420, 3478], [3450, 3535], [3500, 3610], [3560, 3650], [3640, 3722], [3700, 3784], [3780, 3888], [3908, 3950], [3922, 3963], [3942, 4029], [3961, 4079],
+  [2796, 2836], [2816, 2848], [2906, 2948], [2990, 3052], [3100, 3186], [3200, 3298], [3284, 3348], [3310, 3366], [3340, 3410], [3380, 3462], [3420, 3478], [3450, 3535], [3500, 3610], [3560, 3650], [3640, 3722], [3700, 3784], [3780, 3888], [3908, 3950], [3922, 3963], [3942, 4029], [3961, 4079],
   [3978, 4111], [3994, 4126], [4004, 4128], [4005, 4128]
 ];
 const ballX = curve(WAY);
@@ -319,12 +319,14 @@ const sizeOf = (x: number) => {
  * way, so that they come to sit well apart), how deep it sits in the snow, and the flag that lets it (the small spruce is nobody's).
  */
 const TAKES: readonly { what: Taken; x: { up: number; side: number }; sunk: number; flag: number }[] = [
-  { what: "flag", x: { up: 1287, side: 1285 }, sunk: 5, flag: 1 },
-  { what: "snowman", x: { up: 1909, side: 1908 }, sunk: 4, flag: 2 },
-  { what: "spruce", x: { up: 2176, side: 2169 }, sunk: 8, flag: 2 },
-  { what: "speaker", x: { up: 2465, side: 2445 }, sunk: 8, flag: 3 },
-  { what: "tub", x: { up: 2718, side: 2727 }, sunk: 5, flag: 4 }
+  { what: "flag", x: { up: 1286, side: 1275 }, sunk: 5, flag: 1 },
+  { what: "snowman", x: { up: 1917, side: 1925 }, sunk: 4, flag: 2 },
+  { what: "spruce", x: { up: 2160, side: 2171 }, sunk: 8, flag: 2 },
+  { what: "speaker", x: { up: 2454, side: 2448 }, sunk: 8, flag: 3 },
+  { what: "tub", x: { up: 2723, side: 2729 }, sunk: 5, flag: 4 }
 ];
+/** How much wider it rolls with so many things sticking out of it: upright, and on its side, where they are larger on it. */
+const OUT = { up: [0, 5, 7, 8, 9, 10], side: [0, 6, 9, 11, 13, 15] };
 const LAMPS_AT = 3478;
 /** How far below the run's surface it touches the snow: upright, and on its side, where there is less room under the run. */
 const DEEP = {
@@ -372,8 +374,9 @@ export function hisSnow(his: His, at: Places) {
   };
   for (const [k, w] of Object.entries(way) as ["up" | "side", (typeof way)["up"]][]) {
     // How far round it has gone, rolling, at each pixel of its way; and with it where on it each thing sits: it is taken up from under it.
+    // What sticks out of it carries it too: the more it has, the slower it turns.
     w.turned = new Float32Array(X1 - X0);
-    for (let i = STATUE - X0 + 1; i < w.turned.length; i++) w.turned[i] = w.turned[i - 1] + 1 / SIZES[sizeOf(X0 + i)][k === "up" ? 1 : 2];
+    for (let i = STATUE - X0 + 1; i < w.turned.length; i++) w.turned[i] = w.turned[i - 1] + 1 / (SIZES[sizeOf(X0 + i)][k === "up" ? 1 : 2] + OUT[k][TAKES.filter((q) => q.x[k] < X0 + i).length]);
     w.at = TAKES.map((q) => Math.PI / 2 - w.turned[q.x[k] - X0]);
   }
   const held = () => (view.h > view.w ? "up" : "side");
@@ -395,15 +398,21 @@ export function hisSnow(his: His, at: Places) {
     if (!f) frames.set(name, (f = his.framed(make(), `kt ${name}`, null)));
     return f;
   };
-  const put = (name: string, make: () => Pix, x: number, y: number) => his.stamp(kept(name, make), Math.round(x), Math.round(y));
+  const put = (f: Frame, x: number, y: number) => his.stamp(f, Math.round(x), Math.round(y));
+  const plain = (name: string, art: Art) => kept(name, () => artPix(his, art));
   /** A drawing stood on its foot at (x, y). */
-  const stood = (name: string, art: Art, x: number, y: number) => put(name, () => artPix(his, art), x - Math.floor(art[0].length / 2), y - art.length);
+  const stood = (name: string, art: Art, x: number, y: number) => put(plain(name, art), x - Math.floor(art[0].length / 2), y - art.length);
   /** A drawing turned about its own middle, in steps of fifteen degrees. */
-  const turnedArt = (name: string, art: Art, x: number, y: number, deg: number) => {
+  const spun = (name: string, art: Art, deg: number) => {
     const d = (((Math.round(deg / 15) * 15) % 360) + 360) % 360;
     const m = Math.ceil(Math.hypot(art[0].length, art.length) / 2) + 1;
-    put(`${name} ${d}`, () => his.turn(artPix(his, art), d, (art[0].length - 1) / 2, (art.length - 1) / 2, m * 2, m * 2, m, m), x - m, y - m);
+    return kept(`${name} ${d}`, () => his.turn(artPix(his, art), d, (art[0].length - 1) / 2, (art.length - 1) / 2, m * 2, m * 2, m, m));
   };
+  const turnedArt = (name: string, art: Art, x: number, y: number, deg: number) => {
+    const m = Math.ceil(Math.hypot(art[0].length, art.length) / 2) + 1;
+    put(spun(name, art, deg), x - m, y - m);
+  };
+  const allRound = (name: string, art: Art) => Array.from({ length: 24 }, (_, i) => () => spun(name, art, i * 15));
   /** Snow thrown up: `k` from 0 to 1. */
   const puff = (x: number, y: number, k: number, big: number, seed = 1) => {
     if (k <= 0 || k >= 1 || view.reduced) return;
@@ -560,7 +569,7 @@ export function hisSnow(his: His, at: Places) {
     draw();
     g.restore();
   };
-  const bannerPix = () => {
+  const banner = () => kept("banner", () => {
     const p = his.pix(BANNER.w, 20);
     for (let x = 0; x < BANNER.w; x++) {
       const sag = Math.round(2.4 * Math.sin((x / (BANNER.w - 1)) * Math.PI));
@@ -571,7 +580,7 @@ export function hisSnow(his: His, at: Places) {
     his.rows(p, 6, 6, ["...L...", "...L...", ".LLLLL.", "..LLL..", ".LL.LL.", ".L...L."], INKS);
     his.rows(p, 47, 6, ["...L...", "...L...", ".LLLLL.", "..LLL..", ".LL.LL.", ".L...L."], INKS);
     return p;
-  };
+  });
   const pole = (x: number, foot: number, h: number, lean = 0) => {
     for (let k = 0; k < h; k++) {
       const dx = Math.round(lean * (k / h) * (k / h));
@@ -580,14 +589,17 @@ export function hisSnow(his: His, at: Places) {
     }
   };
   /** Pushed over by it: a thing goes down to the right about its far foot, and is under it. */
+  const over = (name: string, art: Art, d: number) => {
+    const [w, h] = [art[0].length, art.length];
+    return kept(`${name} over ${d}`, () => his.turn(artPix(his, art), d, w - 1, h - 1, (w + h) * 2, w + h + 6, w + h, w + h));
+  };
   const tipped = (name: string, art: Art, x: number, foot: number, k: number) => {
     if (k <= 0) return stood(name, art, x, foot);
     if (k >= 1) return;
-    const [w, h] = [art[0].length, art.length];
-    const d = Math.round((k * 78) / 13) * 13;
-    const m = w + h;
-    put(`${name} over ${d}`, () => his.turn(artPix(his, art), d, w - 1, h - 1, m * 2, m + 6, m, m), x + Math.floor(w / 2) - m, foot - m - 1);
+    const [w, m] = [art[0].length, art[0].length + art.length];
+    put(over(name, art, Math.round(k * 6) * 13), x + Math.floor(w / 2) - m, foot - m - 1);
   };
+  const tips = (name: string, art: Art) => [() => plain(name, art), ...[0, 1, 2, 3, 4, 5, 6].map((i) => () => over(name, art, i * 13))];
   const heapThings = [
     { what: "tub", dx: -29, up: 17, deg: -24, back: true },
     { what: "speaker", dx: 29, up: 19, deg: 21, back: true },
@@ -602,7 +614,7 @@ export function hisSnow(his: His, at: Places) {
   /** The heap's top over its foot, `dx` from its middle. */
   const heapTop = (dx: number) => LUMPS.reduce((m, [, , , x, y, r]) => (Math.abs(dx - x) < r ? Math.max(m, y + Math.sqrt(r * r - (dx - x) * (dx - x))) : m), 0);
   /** The ball giving way: `k` of 10 between round and a heap. */
-  const slump = (k: number) => () => {
+  const slump = (k: number) => kept(`slump ${held()} ${k}`, () => {
     const { r } = sized(SIZES.length - 1, 0);
     const p = his.pix(124, 74);
     const e = k / 10;
@@ -614,28 +626,37 @@ export function hisSnow(his: His, at: Places) {
     });
     his.fill(p, 0, 72, 124, 2, null);
     return p;
+  });
+  const falls = (c: number) => clamp((c - BREAKS) / 38);
+  /** Where the ball lay when it gave way. */
+  const lay = () => ballAt(1e6, THING.map(() => 1e5));
+  /** A thing of his on its way from where it sat on the ball to where it lies in the heap: from the heap's foot, and how far turned. */
+  const falling = (i: number, c: number, from: Ball) => {
+    const q = heapThings[i];
+    const k = TAKES.findIndex((z) => z.what === q.what);
+    const a = way[held()].at[k] + from.turn;
+    const art: Art = TAKEN[q.what];
+    const out = from.r - TAKES[k].sunk + art.length / 2;
+    const go = clamp(falls(c) * 1.5 - i * 0.1);
+    const [x0, y0] = [Math.cos(a) * out, Math.max(8, from.r + Math.sin(-a) * out)];
+    const s = smooth(go);
+    const d0 = ((((a * 180) / Math.PI + 90) % 360) + 540) % 360 - 180;
+    return { art, x: x0 + (q.dx - x0) * s, up: y0 + (q.up - y0) * s + Math.sin(go * Math.PI) * 7, deg: d0 + (q.deg - d0) * s };
   };
+  const headAt = (k: number) => kept(`head ${k}`, () => his.turn(headPix(his), (k / TURNS) * 360, 15, 15, HEAD_W, HEAD_W, 15, 15));
+  const askew = () => kept("head askew", () => headPix(his, true));
   /** Falls apart, `c` on the last flag's clock: a heap with everything of his in it, and the small head on top. */
   function drawHeap(c: number) {
-    const w = way[held()];
     const foot = footAt(HEAP);
-    const e = clamp((c - BREAKS) / 38);
-    const from = ballAt(1e6, THING.map(() => 1e5));
+    const e = falls(c);
+    const from = lay();
     R(HEAP - 48, foot - 1, 112, 3, "rgba(38, 44, 104, 0.30)");
-    const thing = (q: (typeof heapThings)[number], i: number) => {
-      const k = TAKES.findIndex((z) => z.what === q.what);
-      const a = w.at[k] + from.turn;
-      const own: Art = TAKEN[q.what];
-      const out = from.r - TAKES[k].sunk + own.length / 2;
-      const go = clamp((e * 1.5 - i * 0.1));
-      const [x0, y0] = [Math.cos(a) * out, Math.max(8, from.r + Math.sin(-a) * out)];
-      const s = smooth(go);
-      const d0 = ((((a * 180) / Math.PI + 90) % 360) + 540) % 360 - 180;
-      const d = d0 + (q.deg - d0) * s;
-      turnedArt(q.what, own, HEAP + x0 + (q.dx - x0) * s, foot - (y0 + (q.up - y0) * s + Math.sin(go * Math.PI) * 7), d);
+    const thing = (i: number) => {
+      const q = falling(i, c, from);
+      turnedArt(heapThings[i].what, q.art, HEAP + q.x, foot - q.up, q.deg);
     };
-    heapThings.forEach((q, i) => q.back && thing(q, i));
-    put(`slump ${held()} ${Math.round(e * 10)}`, slump(Math.round(e * 10)), HEAP - 62, foot - 72);
+    heapThings.forEach((q, i) => q.back && thing(i));
+    put(slump(Math.round(e * 10)), HEAP - 62, foot - 72);
     // The lamps lie where they fell, and burn.
     for (let i = 0; i < 9; i++) {
       const dx = -44 + i * 9 + (i > 4 ? 3 : 0);
@@ -648,7 +669,7 @@ export function hisSnow(his: His, at: Places) {
       R(bx - 1, by - 1, 3, 3, BULBS[i % 5]);
       his.glow(bx - 1, by - 1, 3, 3, "lamp", BULBS[i % 5]);
     }
-    heapThings.forEach((q, i) => !q.back && thing(q, i));
+    heapThings.forEach((q, i) => !q.back && thing(i));
     if (c < BREAKS + 60) puff(HEAP, foot - 14, (c - BREAKS) / 52, 58, 3);
     // His head, up out of the middle of it, and down on the top.
     const h = clamp((c - BREAKS - 8) / 36);
@@ -656,8 +677,7 @@ export function hisSnow(his: His, at: Places) {
     const [hy, hd] = h < 1 ? [from.r + (top - from.r) * h + Math.sin(h * Math.PI) * 26, -360 * (1 - h) + 8] : [top + Math.max(0, 3 * Math.sin((clamp((c - BREAKS - 44) / 9) * Math.PI))), 8];
     const k = angleOf((hd * Math.PI) / 180);
     // His shades go last: down over one eye.
-    if (c >= RESTS) put("head askew", () => headPix(his, true), HEAP - 15, foot - hy - 15);
-    else his.stamp(kept(`head ${k}`, () => his.turn(headPix(his), (k / TURNS) * 360, 15, 15, HEAD_W, HEAD_W, 15, 15)), HEAP - 15, Math.round(foot - hy - 15));
+    put(c >= RESTS ? askew() : headAt(k), HEAP - 15, foot - hy - 15);
   }
 
   const steam = (x: number, y: number, t: number) => {
@@ -667,17 +687,42 @@ export function hisSnow(his: His, at: Places) {
       R(x - 9 + ((i * 7) % 18) + Math.round(Math.sin(k * 5 + i) * 2), y - 2 - k * 20, s, s - 1, `rgba(240, 244, 255, ${(0.55 * (1 - k)).toFixed(2)})`);
     }
   };
+  const hump = () => kept("hump", () => {
+    const p = his.pix(34, 8);
+    snow(p, [[[8, 9], [27, 9], 6, 5], [[13, 7.5], [19, 7], 5]]);
+    his.fill(p, 0, 7, 34, 1, SNOW[1]);
+    return p;
+  });
+  const stump = () => kept("stump", () => {
+    const p = his.pix(20, 14);
+    his.rows(p, 0, 0, ["....WWWWWWWWWW......", "..VWWWWWWWWWWWWw....", "..wVWWWWWWWWWWwv....", "...bBbnbBBbBnBn.....", "...bBbnbBBbBnBn.....", "...bBbnbBnbBnBn.....", "...bBbnbBnbBnBn.....", "...bBbnbBBbBnBn.....", "..bbBbnbBBbBnBnn....", ".VWWbBnbBBbBBBnnw...", "VWWWWwbBBbBWWWWWWw.."], INKS);
+    return p;
+  });
+  const bank = () => kept("bank", () => {
+    const [w, h] = [BANK.w, BANK.h];
+    const p = his.pix(w, h + 14);
+    const low = (x: number) => h - 2 + ground(BANK.x - BANK.w / 2 + x) - ground(BANK.x);
+    // As the plough left it, and the wind since.
+    snow(p, [[[46, h - 20], [68, h - 19], 20, 18], [[24, h - 6], [88, h - 4], 15, 13], [[9, h + 2], [52, h - 2], 8, 13], [[70, h + 2], [99, h + 5], 11, 8]]);
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < w; x++) if (y > low(x) + 1.3 * Math.sin(x * 0.4)) his.put(p, x, y, null);
+    return p;
+  });
+  const body = () => kept("body", () => bodyPix(his));
+  const headOn = (deg: number) => kept(`head on ${deg}`, () => his.turn(headPix(his), deg, 15, 21, HEAD_W, HEAD_W, 15, 21));
+  const NOD = [0, 7, 0, -7, 6, 14];
+  const rocked = (deg: number) => (deg ? kept(`own ${deg}`, () => his.turn(artPix(his, QUIET.snowman), deg, 8, 20, 32, 26, 16, 24)) : plain("own", QUIET.snowman));
+  const HAIR: Art = TAKEN.snowman.slice(0, 7);
   const worn: Worn[] = [
     {
       name: "himself in snow", flag: 0, at: 1, dark: true, x: STATUE, y: flat(STATUE), half: 40, ends: 190,
+      ahead: [body, ...NOD.map((d) => () => headOn(d)), hump, stump, bank, () => plain("tit", TIT.sits), () => plain("tit up 0", TIT.down), () => plain("tit up 1", TIT.up), () => plain("skis", QUIET.skis)],
       draw(_x, _y, clock, t, me) {
         const age = had(0, clock, me.x);
         const foot = footAt(STATUE);
-        put("body", () => bodyPix(his), STATUE - NECK.x, foot - BODY_FOOT);
+        put(body(), STATUE - NECK.x, foot - BODY_FOOT);
         if (age < NODS) {
           // It nods, once, twice: too heavy for its neck.
-          const deg = age <= 0 ? 0 : [0, 7, 0, -7, 6, 14][Math.min(5, Math.floor(age / 3))];
-          put(`head on ${deg}`, () => his.turn(headPix(his), deg, 15, 21, HEAD_W, HEAD_W, 15, 21), STATUE - 15, foot - NECK.up - 6 - 15);
+          put(headOn(age <= 0 ? 0 : NOD[Math.min(5, Math.floor(age / 3))]), STATUE - 15, foot - NECK.up - 6 - 15);
           if (!view.reduced && age < 0 && t % 210 < 26) his.star(STATUE + 3, foot - NECK.up - 6, (t % 210) / 26, 5);
           return;
         }
@@ -691,6 +736,7 @@ export function hisSnow(his: His, at: Places) {
     },
     {
       name: "his name on a banner", flag: 1, at: 1, dark: true, x: BANNER.x + 30, y: flat(BANNER.x + 30), half: 44, ends: 80,
+      ahead: [banner, () => plain("hare", QUIET.hare), () => plain("hare low", QUIET.hareLow)],
       draw(_x, _y, age, _t, me) {
         const hx = hisX(1, age, me);
         if (hx >= HX.bannerOff) return;
@@ -700,11 +746,12 @@ export function hisSnow(his: His, at: Places) {
         const pull = clamp((b - BANNER.x) / BANNER.w);
         if (hx < HX.banner) pole(BANNER.x - 1, f0, BANNER.h);
         pole(BANNER.x + BANNER.w - 1, f1, BANNER.h, -5 * pull);
-        clipped(from, BANNER.x + BANNER.w - 1, () => put("banner", bannerPix, BANNER.x - Math.round(2 * pull), Math.round((f0 + f1) / 2) - BANNER.h + 2));
+        clipped(from, BANNER.x + BANNER.w - 1, () => put(banner(), BANNER.x - Math.round(2 * pull), Math.round((f0 + f1) / 2) - BANNER.h + 2));
       }
     },
     {
       name: "a row of him to bowl at", flag: 2, at: 1, dark: true, x: 1920, y: flat(1920), half: 60, ends: 190,
+      ahead: [() => plain("pin", TAKEN.snowman), ...allRound("pin", TAKEN.snowman), ...allRound("pin's hair", HAIR), ...[0, 4, -4, 8, -8].map((d) => () => rocked(d)), () => plain("tree", TAKEN.spruce)],
       draw(_x, _y, age, _t, me) {
         const hx = hisX(2, age, me);
         PINS.map((_, j) => j).sort((a, b) => PINS[a][1] - PINS[b][1]).forEach((j) => {
@@ -727,18 +774,18 @@ export function hisSnow(his: His, at: Places) {
         const foot = footAt(LEFT_STANDING) - 14;
         if (n < 0) return stood("pin", TAKEN.snowman, LEFT_STANDING, foot);
         const rock = n < 66 ? Math.round((8 * Math.sin(n * 0.24) * (1 - n / 66)) / 4) * 4 : 0;
-        const a: Art = QUIET.snowman;
-        if (rock) put(`own ${rock}`, () => his.turn(artPix(his, a), rock, 8, 20, 32, 26, 16, 24), LEFT_STANDING - 16, foot - 25);
-        else stood("own", a, LEFT_STANDING, foot);
+        if (rock) put(rocked(rock), LEFT_STANDING - 16, foot - 25);
+        else stood("own", QUIET.snowman, LEFT_STANDING, foot);
         if (n < 54) {
           const wx = LEFT_STANDING + n * 1.1;
           const wy = foot - 18 - (1.9 * n - 0.055 * n * n);
-          if (wy < footAt(wx) - 3) turnedArt("pin's hair", TAKEN.snowman.slice(0, 7), wx, wy, n * 11);
+          if (wy < footAt(wx) - 3) turnedArt("pin's hair", HAIR, wx, wy, n * 11);
         }
       }
     },
     {
       name: "his loudspeaker", flag: 3, at: 1, dark: true, x: 2457, y: flat(2457), half: 40, ends: 90,
+      ahead: [...tips("speaker", TAKEN.speaker), () => plain("cabin", QUIET.cabin)],
       draw(_x, _y, age, t, me) {
         const hx = hisX(3, age, me);
         const foot = footAt(2457);
@@ -751,6 +798,7 @@ export function hisSnow(his: His, at: Places) {
     },
     {
       name: "his hot tub", flag: 4, at: 1, dark: true, x: TUB, y: flat(TUB), half: 40, ends: 100,
+      ahead: [...tips("tub", TAKEN.tub), () => plain("stack", QUIET.stack)],
       draw(_x, _y, age, t, me) {
         const hx = hisX(4, age, me);
         const foot = footAt(TUB, way[held()].deep(TUB) + (held() === "up" ? 3 : -3));
@@ -768,6 +816,7 @@ export function hisSnow(his: His, at: Places) {
     },
     {
       name: "his string of lamps", flag: 5, at: 1, dark: true, x: LAMPS.x + 35, y: flat(LAMPS.x + 35), half: 90, ends: 170,
+      ahead: [() => plain("unlit", QUIET.unlit), () => plain("lantern", QUIET.lantern), () => plain("hare leaps", QUIET.hareLeaps)],
       draw(_x, _y, age, _t, me) {
         const hx = hisX(5, age, me);
         if (hx >= HX.snap) return;
@@ -800,6 +849,7 @@ export function hisSnow(his: His, at: Places) {
     },
     {
       name: "the tape at his finish", flag: 6, at: 1, dark: true, x: TAPE.x + 11, y: flat(TAPE.x + 11), half: 60, ends: 90,
+      ahead: [() => plain("home", QUIET.home), askew, ...Array.from({ length: TURNS }, (_, k) => () => headAt(k))],
       draw(_x, _y, age, _t, me) {
         const hx = hisX(6, age, me);
         const n = (hx - HX.tape) / 1.1;
@@ -819,6 +869,7 @@ export function hisSnow(his: His, at: Places) {
     },
     {
       name: "the heap of him", flag: 6, at: 1, dark: true, way: true, x: HEAP, y: flat(HEAP), half: 80, ends: RESTS + 40,
+      ahead: [...Array.from({ length: 11 }, (_, k) => () => slump(k)), ...heapThings.flatMap((q, i) => Array.from({ length: 20 }, (_, k) => () => spun(q.what, TAKEN[q.what], falling(i, BREAKS + k * 2, lay()).deg)))],
       draw(_x, _y, age, _t, me) {
         const c = last(had(6, age, me.x), me.x);
         if (c >= BREAKS) drawHeap(c);
@@ -870,8 +921,8 @@ export function hisSnow(his: His, at: Places) {
   /** What stands before its way: a stump under its cap, and the bank the plough has left, with a small spruce on it. */
   function before(age: readonly number[], b: Ball | null) {
     const near = (x: number, half: number) => x + half > view.camX && x - half < view.camX + view.w;
-    for (const h of HUMPS) if (near(h + 6, 18)) put("hump", () => { const p = his.pix(34, 8); snow(p, [[[8, 9], [27, 9], 6, 5], [[13, 7.5], [19, 7], 5]]); his.fill(p, 0, 7, 34, 1, SNOW[1]); return p; }, h - 12, footAt(h + 5) - 5);
-    if (near(STUMP, 12)) put("stump", () => { const p = his.pix(20, 14); his.rows(p, 0, 0, ["....WWWWWWWWWW......", "..VWWWWWWWWWWWWw....", "..wVWWWWWWWWWWwv....", "...bBbnbBBbBnBn.....", "...bBbnbBBbBnBn.....", "...bBbnbBnbBnBn.....", "...bBbnbBnbBnBn.....", "...bBbnbBBbBnBn.....", "..bbBbnbBBbBnBnn....", ".VWWbBnbBBbBBBnnw...", "VWWWWwbBBbBWWWWWWw.."], INKS); return p; }, STUMP - 9, footAt(STUMP) - 9);
+    for (const h of HUMPS) if (near(h + 6, 18)) put(hump(), h - 12, footAt(h + 5) - 5);
+    if (near(STUMP, 12)) put(stump(), STUMP - 9, footAt(STUMP) - 9);
     if (!near(BANK.x, 70)) return;
     const foot = footAt(BANK.x) + 7;
     const [l, r] = [BANK.x - BANK.w / 2, BANK.x + BANK.w / 2];
@@ -882,15 +933,7 @@ export function hisSnow(his: His, at: Places) {
       const sink = b ? Math.round(clamp((b.x - 2150) / 16) * 16) : 0;
       stood("tree", TAKEN.spruce, BANK.x + 4 + shake, foot - BANK.h + 9 + sink);
     }
-    put("bank", () => {
-      const [w, h] = [BANK.w, BANK.h];
-      const p = his.pix(w, h + 14);
-      const low = (x: number) => h - 2 + ground(l + x) - ground(BANK.x);
-      // As the plough left it, and the wind since.
-      snow(p, [[[46, h - 20], [68, h - 19], 20, 18], [[24, h - 6], [88, h - 4], 15, 13], [[9, h + 2], [52, h - 2], 8, 13], [[70, h + 2], [99, h + 5], 11, 8]]);
-      for (let y = 0; y < p.h; y++) for (let x = 0; x < w; x++) if (y > low(x) + 1.3 * Math.sin(x * 0.4)) his.put(p, x, y, null);
-      return p;
-    }, l, foot - BANK.h);
+    put(bank(), l, foot - BANK.h);
     // One sees where it is by the snow it throws up.
     if (b && b.x > l + 18 && b.x < r - 10 && !view.reduced) puff(b.x, foot - BANK.h + 8, ((b.x * 0.09) % 1), 13, Math.floor(b.x * 0.09));
   }
