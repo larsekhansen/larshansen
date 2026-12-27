@@ -731,11 +731,10 @@ function drums(his: His, at0: Places) {
       his.put(p, C, H - 35, GOLD[4]);
     }
     disc(ox, H - 13, 13, 12.4, (d, l) => (d > 0.82 ? (l < 0 ? E.plumLight : E.plum) : d > 0.72 ? STEEL[2] : hit && d < 0.12 ? "#e4d6bd" : "#f2e9d8"));
-    // His own head on it.
-    hair(his, p, ox, H - 14, { up: 7, side: 7, down: 5, big: 0.36, bare: true });
-    glasses(p, ox, H - 13, his);
     return p;
   }, E.line);
+  // His own head on it. (By itself: with the drums it was fourteen milliseconds in one frame.)
+  const face = () => his.once("his head on a drum", () => { const p = his.pix(24, 20); hair(his, p, 12, 11, { up: 7, side: 7, down: 5, big: 0.36, bare: true }); glasses(p, 12, 12, his); return p; }, null);
   const ears = act(his, {
     name: "two who hold their ears", W: 88, H: 28, ox: 44, k: 1.1, late: 0, far: 1, bar: ["a", "a", "b", "a"], keys: [], goes: () => "plain",
     paint(p, key) {
@@ -745,14 +744,16 @@ function drums(his: His, at0: Places) {
     }
   });
   return {
-    ahead: [() => kit(false), () => kit(true), ...ears.ahead],
+    ahead: [() => kit(false), () => kit(true), face, ...ears.ahead],
     draw(x: number, foot: number, age: number, t: number, me: View["him"]) {
       ears.draw(x, foot, age, t, me);
       if (age >= his.PLAIN || age >= 40) return;
       const off = his.under(foot + 14);
       const k = age < 0 ? 0 : age;
       const beat = !view.reduced && age < 0 && at0.stamps(t);
-      his.stamp(kit(beat), Math.round(x) - ox, foot - H + Math.round(k * k * 0.05));
+      const down = foot - H + Math.round(k * k * 0.05);
+      his.stamp(kit(beat), Math.round(x) - ox, down);
+      his.stamp(face(), Math.round(x) - 12, down + H - 25);
       off();
     }
   };
@@ -1041,11 +1042,11 @@ const OLD_ONES = (m: number): Body[] => [
   { hip: [-5.4, -11.8], chest: [-3, -18.4], head: [1.4 + m * 0.7, -22.8 + m * 0.4], legs: [[-8, 0, 1], [-4, 0, 1]], arms: [[-10.6, -11.6, 1], [5, -14.4, -1]], bun: [-3, -0.2] },
   { limbs: true, hip: [0, 0], chest: [-10.8, -11.8], head: [0, 0], arms: [null, [-11.4, -6, -12, 0]] }
 ];
-/** A mother asleep on her side, and a small one asleep in the bend of her. */
+/** A mother asleep where she sits, and a small one asleep in her arms. */
 const ASLEEP = (m: number): Body[] => [
-  { hip: [7, -6], chest: [-4.6, -7], head: [-12.6, -9], legs: [[14.6, -7, 17, -1.6], [15.4, -4, 9.4, -1.6]], arms: [null, [-14.4, -2, -9.6, -2.6]], bun: [-3.2, -0.8], deep: true },
-  { s: 0.72, hip: [6, -3.4], chest: [0, -4], head: [-5.4 - m * 0.8, -5.6 + m * 0.4], legs: [null, [10.4, -4.6, 9, -1]], arms: [null, null] },
-  { limbs: true, hip: [0, 0], chest: [-4, -9.6], head: [0, 0], arms: [null, [2.6, -10.4, 5, -5.4]], deep: true }
+  { hip: [7, -4], chest: [6, -12.6], head: [2.4 - m * 0.5, -18.6 + m * 0.8], legs: [[-3, -8.4, -8.4, -1.2]], arms: [null, null], bun: [2.8, 0.6], deep: true },
+  { s: 0.74, hip: [-3.4, -7.6], chest: [0.4, -11], head: [-1.2, -14.8 + m * 0.3], legs: [[-8.4, -10, -10.6, -5.4], null], arms: [null, null] },
+  { limbs: true, hip: [7, -4], chest: [6.4, -12.4], head: [0, 0], arms: [null, [4.6, -5.4, -4, -6.6]], legs: [null, [-0.6, -6, -5.6, -0.8]], deep: true }
 ];
 /** One who sits, and one who has climbed up behind and holds on round the neck. */
 const ROUND_THE_NECK = (m: number): Body[] => [
