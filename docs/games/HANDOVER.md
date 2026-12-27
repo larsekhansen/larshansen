@@ -3679,6 +3679,7 @@ Before: `tools/review/o140/before.md`; after, with every number: `after.md`; sco
 - **The three sledgers look back**, and up as he goes over.
 - **The hole under the far spruces is mended** (#363, item 1): the mirrored walk (`MIRROR=1`) is 34 of 34.
 - **Seventeen edges in four levels** are drawn so that they are seen from the air: Nabolaget's chimney, terrace, tower and eaves; Holmenkollen's hole and the lip of its snow; the longship's gunwale; the ends of Ekeberg's grass. How: DESIGN.md, "An edge he can trust". What was looked at and left: `after.md`.
+- **Issues**: #489 (what is left), and #490 for Lars.
 
 ## Known weak spots, as of order 16
 

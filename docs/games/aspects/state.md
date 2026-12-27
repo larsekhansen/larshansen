@@ -166,6 +166,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** What a flag does goes on for the whole of the next stretch. It is one level. If a player ducks or jumps because of the ball, this goes down: a test holds how far it keeps from all he must read, and nobody has played it.
+
 **Held on 27 December 2026 (the lead, after order 139, PR #485): 3.5.** For the first time something that is only scenery answers which way he faces, at once. It is one level. If a player takes one of the band for a statue that walks, this goes down: a test holds them apart by where they stand and what they wear, and nobody has played it.
 
 **Held on 26 December 2026 (the lead, after order 134, PR #469): 3.5.** These answer what he does, not that he passes: harder by his own feet, again if he steps back, and the place plays it back. The builder proposed half a step. No thumb has felt it.
@@ -307,6 +309,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 27 December 2026 (the lead, after order 140, PR #488): 3.** For the first time something comes along with him that he need do nothing about. Nothing new to do, and no curve for the whole game.
+
 **Held on 27 December 2026 (the lead, after order 139, PR #485): 3.** One level more with an idea of its own, and nine moments in it. Nothing new to do, and no curve for the whole game.
 
 **Held on 26 December 2026 (the lead, after order 137, PR #479): 3.** Three moments to tell about: the hut full of lamps, the camp with nobody in it, and the bust that is chocolate. Still nothing new to do, and no curve for the whole game.
@@ -348,6 +352,8 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
 ## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+
+**Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** An edge one sees is a jump one learns from. It is seventeen edges.
 
 **Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** Nine signs of 58 warn, and go before one that only tells. At Langkaia, by the roofs and in English, the raft's words come 10 steps after its sign (74 before). No newcomer has been watched.
 
@@ -430,6 +436,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** What the ball leaves behind is an evening on that hill: a hare, a cabin with its lamp on, stacked wood, lanterns of snow, somebody pulling a sleeper home. The hole behind the forest is gone. Lars has not been asked again whether it feels like Oslo.
 
 **Held on 27 December 2026 (the lead, after order 139, PR #485): 3.5.** The park is about people who hold one another, and that is what each flag gives back. Lars has not been asked again whether it feels like Oslo.
 
@@ -565,6 +573,8 @@ Red team: uphold (2.5 to 2.5). Shared skies and day backdrops close in value to 
 - **G69** (V3.1; impact 2, effort S): The hero's separation from grounds is not tested, and day backdrops sit close to the lane in value.
 
 ## V4 Readability & visual hierarchy: 3 of 5 (target 4, weight 3, confidence medium)
+
+**Held on 27 December 2026 (the lead, after order 140, PR #488): 3.** Seventeen of the 47 worst edges are drawn so that they are seen from the air. By the count only Ekeberg's are much better, and the coins are not begun. The ball, the largest thing that moves in any level, takes nothing from what he must read, but for one look at a barrier on its way down.
 
 **Held on 26 December 2026 (the lead, after order 137, PR #479): 3.** Looks at a coin under 25 (CIE76) went from 3,991 to 1,356 of 13,734 by day, and from 3,624 to 493 after dark. That is what helps him; he himself waits, as since order 130, for somebody to look for him at speed on a phone.
 
@@ -940,6 +950,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 27 December 2026 (the lead, after order 140, PR #488): 3.5.** One joke with a beginning, seven turns and an end, made for the one level where he cannot stop (`apps/viking/tools/review/o140/after.md`). Thirteen levels of sixteen are dressed up. The builder proposed no step. Nobody outside the work has seen it, and nobody has played it.
 
 **Held on 27 December 2026 (the lead, after order 139, PR #485): 3.5.** A joke made of the level's own rule, new at each of nine stretches and seen by one who only runs: measured, somebody plays for more than a second and somebody is caught at every one (`apps/viking/tools/review/o139/after.md`). Twelve levels of sixteen are dressed up. The builder proposed no step. Nobody outside the work has said what the game is about.
 
