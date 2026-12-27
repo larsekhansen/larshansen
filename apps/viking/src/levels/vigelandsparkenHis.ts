@@ -394,6 +394,25 @@ function plinth(his: His, x: number, y: number, w: number, h: number, dim = fals
   }, null), Math.round(x) - Math.floor(w / 2) - 2, y);
 }
 
+/** A slab on two legs, `w` x `h`: what stands on a step he runs down, so that nobody takes it for one step more, and the hill is behind what hangs before it. */
+function table(his: His, x: number, y: number, w: number, h: number) {
+  his.stamp(his.once(`a table ${w} ${h}`, () => {
+    const p = his.pix(w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      if (j < 5) p.c[j * w + i] = PLINTH[j === 0 ? 4 : j === 4 || i === w - 1 ? 1 : i === 0 ? 3 : (i * 7 + j * 13) % 23 === 0 ? 1 : 2];
+      else {
+        // A leg stands in a little, and is wider at its foot.
+        const a = Math.min(i, w - 1 - i) - (j >= h - 3 ? 1 : 2);
+        const wide = j >= h - 3 ? 9 : 7;
+        if (a < 0 || a >= wide) continue;
+        const l = i < w / 2 ? a : wide - 1 - a;
+        p.c[j * w + i] = PLINTH[j === 5 ? 0 : l === 0 ? 3 : l === wide - 1 ? 0 : l === wide - 2 || j % 9 === 4 ? 1 : 2];
+      }
+    }
+    return p;
+  }, null), Math.round(x) - Math.floor(w / 2), y);
+}
+
 // --- 1. The lawn: the first one alone, with a triangle; and a tall one with an accordion ---------------------------------------------------------
 
 /** One stroke, and very proud of it. */
@@ -1062,7 +1081,7 @@ const GROUPS = [OLD_ONES, ASLEEP, HEADS_TOGETHER, ROUND_THE_NECK] as const;
 function speakers(his: His, at0: Places) {
   const [W, TALL] = [34, 20];
   const N = 7;
-  const box0 = (kind: number, big: boolean, soft = false) => his.once(`a loudspeaker ${kind}${big ? ", swelling" : ""}${soft ? ", off" : ""}`, () => {
+  const box0 = (kind: number, big: boolean) => his.once(`a loudspeaker ${kind}${big ? ", swelling" : ""}`, () => {
     const p = his.pix(W + 2, TALL + 1);
     const g = big ? 0 : 1;
     for (let y = 0; y < TALL; y++) for (let x = g; x < W + 2 - g; x++) {
@@ -1079,7 +1098,7 @@ function speakers(his: His, at0: Places) {
     if (kind === 0) cone(17, 9, 8 + s);
     else if (kind === 1) cone(9, 9, 5 + s), cone(25, 9, 5 + s);
     else cone(10, 9, 6 + s), cone(26, 5, 2 + s), cone(26, 14, 2 + s);
-    return soft ? his.soft(p) : p;
+    return p;
   }, null);
   const top = (up: number) => his.once(`his hair on the tower ${up}`, () => { const p = his.pix(60, 54); hair(his, p, 30, 30, { up, side: 21, down: 15, big: 1, bare: true, whole: true }); return p; }, E.plumDark);
   return {
@@ -1168,9 +1187,9 @@ function audience(his: His, i: number, late: number, wide = 26) {
 
 /** He has his back to nobody and his eyes shut, and is always the last to see. Without the stick he is one who tells: it was that long, and it got away. */
 function conductor(his: His) {
-  const [W, H, ox, k] = [100, 60, 44, 1.25];
+  const [W, H, ox, k] = [92, 56, 44, 1.15];
   const old = (arms: Body["arms"], hd: XY = [-9.4, -24.4]): Body => ({ hip: [-13, -9.8], chest: [-11, -17.8], head: hd, legs: [[-5.4, -10.4, -4.6, 0], [-7.4, -9.4, -8.4, 0]], arms });
-  const AT = [[6, 0.62], [16, 0.54], [25, 0.66]] as const;
+  const AT = [[3.6, 0.6], [10.4, 0.52], [17, 0.62]] as const;
   const kid = ([dx, s]: readonly [number, number], hx: number, hy: number, arms: Body["arms"]): Body => ({ s, hip: [dx, -3], chest: [dx - 0.4, -3 - 7.6 * s], head: [dx + hx, -3 - 14 * s + hy], legs: [[dx - 5 * s, -6, dx - 6 * s, 0], [dx - 3 * s, -5, dx - 3.4 * s, 0]], arms });
   return act(his, {
     name: "the one who conducts", W, H, ox, k, late: 0, beat: 15, bar: ["a", "b", "c", "b"], keys: ["late a", "late b", "last"], moves: true,
@@ -1180,7 +1199,7 @@ function conductor(his: His) {
       const wide: readonly Limb[] = [[-22, -25, 1], [0.4, -25, -1]];
       if (key === "plain" || key === "moved") {
         const m = key === "moved" ? 1 : 0;
-        return put([old(m ? [[-21.4, -22, 1], [-0.6, -22, -1]] : wide), kid(AT[0], -0.8, 0, [null, [1.6, -4.4, 1]]), kid(AT[1], m ? 3.4 : -0.6, m ? 0.6 : 0, [null, [11.6, -4, 1]]), kid(AT[2], m ? -3 : -0.8, m ? 0.6 : 0, [null, [19.6, -4.4, 1]])]);
+        return put([old(m ? [[-21.4, -22, 1], [-0.6, -22, -1]] : wide), kid(AT[0], -0.8, 0, [null, [-0.6, -4.4, 1]]), kid(AT[1], m ? 1.8 : -0.6, m ? 0.6 : 0, [null, [6.4, -4, 1]]), kid(AT[2], m ? -1.8 : -0.8, m ? 0.6 : 0, [null, [12.4, -4.4, 1]])]);
       }
       const [up, still, last] = [key === "start", key === "stone", key === "last"];
       const n = key === "a" || key === "late a" ? 0 : key === "b" || key === "late b" ? 1 : 2;
@@ -1200,7 +1219,7 @@ function conductor(his: His) {
         else lay(his, p, tool(his, "recorder"), X(hx) - 3, Y(hy) + 3, 0, 0, 40);
       });
     },
-    below: (x, foot) => plinth(his, x + 8, foot, 78, 34),
+    below: (x, foot) => table(his, x, foot, 42, 34),
     over(x, foot, age) {
       if (age < 0) return;
       const off = his.under(foot + 34);
@@ -1319,7 +1338,8 @@ export function hisVigeland(his: His, at0: Places): Worn[] {
     { name: "cymbals", flag: 6, ...way, x: 2656, y: floor - 34, half: 30, ends: 20, ...clash(his) },
     { name: "a tower of loudspeakers", flag: 6, ...on, x: at0.wheel[0] - 1040, y: floor - 40, half: 100, ends: 80, ...speakers(his, at0) },
     ...([[1, 7, 22], [3, 7, 0], [4, 7, 6], [7, 8, 30], [10, 8, 0]] as const).map(([k, flag, late], i): Worn => ({ name: `the audience ${i + 1}`, flag, ...on, way: i !== 1, x: 2939 + k * 40, y: plateau, half: 60, ends: 130, ...audience(his, i + 3, late) })),
-    { name: "one who conducts", flag: 8, ...on, x: 3476, y: floor - 98, half: 110, ends: 90, ...conductor(his) },
+    // (Its table on the step, 3456 to 3504, and eight px clear of the edge of the step above: at night granite behind that edge took it away.)
+    { name: "one who conducts", flag: 8, ...on, x: 3485, y: floor - 98, half: 110, ends: 90, ...conductor(his) },
     { name: "the last triangle", flag: 8, ...way, x: 3617, y: floor - 34, half: 30, ends: 20, ...triangle(his, PEOPLE[0], 34) },
     { name: "a record", flag: 9, ...on, x: at0.wheel[0], y: at0.wheel[1], half: 60, ends: 90, ...record(his, at0) }
   ];

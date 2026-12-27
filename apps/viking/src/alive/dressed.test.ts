@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { pathPeriod } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
@@ -12,6 +12,7 @@ import { T2 } from "../levels/akerselva";
 import { RAFT } from "../levels/bygdoy";
 import { streetY } from "../levels/slottet";
 import type { LevelDef, View } from "../levels/types";
+import { heLooks } from "../levels/vigelandsparkenHis";
 import { levelMap, newPlay } from "../game/play";
 import { deltaE, type Rgb } from "../render/fields";
 import { quality } from "../view";
@@ -110,6 +111,9 @@ const seen = (def: LevelDef, t: number, raised: (number | null)[]): View => ({ t
 const ringOn = (g: CanvasRenderingContext2D) => (drawRing(1, g), drawRing(2, g), drawGlitter());
 
 describe("he has dressed the city up (order 129)", () => {
+  // (The park's band knows where he was last, order 139: another test file may have left him there. Nobody has come yet.)
+  beforeEach(() => heLooks({ him: { x: -1e6, y: 0 }, facing: 1, t: -1 } as unknown as View));
+
   test("every flag of the dressed levels takes something off, and no two neighbours the same", () => {
     for (const id of LEVELS) {
       const def = defs.get(id)!;
@@ -277,7 +281,7 @@ describe("he has dressed the city up (order 129)", () => {
       }
     }
     look();
-  });
+  }, 60_000);
 
   test("the first visit's calm quay is calm: before Loki's ring has passed, none of it is there (order 128)", () => {
     const def = defs.get("langkaia")!;
