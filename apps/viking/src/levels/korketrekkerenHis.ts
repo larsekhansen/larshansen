@@ -914,7 +914,7 @@ export function hisSnow(his: His, at: Places) {
       const y = deepAt(x, d);
       stood(lit ? "lantern" : "unlit", lit ? QUIET.lantern : QUIET.unlit, x, y);
       // (A lamp shines over all that is drawn: not through him.)
-      if (lit && !(now && Math.hypot(now.x - x, now.y - y + 6) < now.r + 13)) his.glow(x - 1, y - 6, 2, 3, "lamp", "#fff0c4"), his.glow(x - 5, y - 8, 10, 7, "soft", "rgba(255, 186, 92, 0.32)");
+      if (lit && !(now && Math.hypot(now.x - x, now.y - y + 6) < now.r + 13)) his.glow(x - 1, y - 6, 2, 3, "lamp", "#ffd28a"), his.glow(x - 5, y - 8, 10, 7, "soft", "rgba(255, 186, 92, 0.32)");
     }
     if (near(4196, 24)) stood("home", QUIET.home, 4196, deepAt(4196, 42));
   }

@@ -153,6 +153,7 @@ const LIT: Record<string, Record<string, string>> = {
     "poolAlong alive/props": "their light on the run",
     "crossing levels/korketrekkeren": "the crossing's lights as the barrier comes down",
     "midtstuen levels/korketrekkeren": "Midtstuen's shelter",
+    "glow alive/dressed": "his string of seven lamps, on the slope, round the snowball and in the heap (the glamour's own); and what the flags give back there: the cabin's window and the snow lanterns (order 140)",
     "invasion alive/invasion": "the invaders' neon sign"
   },
   ostensjovannet: {
@@ -228,7 +229,7 @@ const NAMED: Record<string, string> = {
   "#ffffff": "the T sign's white and the ticks on the map's rune stones"
 };
 /** Lights that are the glamour's own: neon is the invaders' (ADR 0050), and these are theirs. */
-const GLAMOUR_OWN = new Set(["neon levels/encore", "tube levels/encore", "lights levels/encore", "beamLight levels/encore", "encoreStop levels/kartArt", "invasion alive/invasion", "billboard alive/invasion", "saunaNeon alive/invasion", "welder levels/bjorvika"]);
+const GLAMOUR_OWN = new Set(["glow alive/dressed", "neon levels/encore", "tube levels/encore", "lights levels/encore", "beamLight levels/encore", "encoreStop levels/kartArt", "invasion alive/invasion", "billboard alive/invasion", "saunaNeon alive/invasion", "welder levels/bjorvika"]);
 
 /** Every scene: the sixteen levels, the encore, and the line map with no runes and with every rune. */
 const SCENES = [...BUILT.map((st) => st.id), "encore", "kart", "kart (every rune)"];
