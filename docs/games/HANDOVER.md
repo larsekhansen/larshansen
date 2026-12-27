@@ -3651,6 +3651,7 @@ Before: `tools/review/o138/before.md`; after, with every number: `after.md`; sco
 - **Motion has a tool.** `bun tools/motion.ts <dist>` in `apps/viking` plays the whole game both ways up and lists what moves as it should not (the playbook, "Measure what moves"). Run it before and after anything that touches a layer or the camera.
 - **A still picture is what it was,** to the pixel.
 - **Not wholly met, and what was found and left**: `after.md`.
+- **Issues**: #483 (what is left), and #484 for Lars.
 
 ## Known weak spots, as of order 16
 
