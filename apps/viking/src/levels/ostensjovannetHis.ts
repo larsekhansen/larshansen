@@ -321,7 +321,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   /** Tipped back on its stern, `q` twelfths of a right angle, near enough. */
   const boat = (q: number) => once(`lake: the swan boat ${q}`, () => turn(laid(BOAT, 60, 40, 2, 2), -q * 7, 12, 34, 70, 64, 26, 54), null);
   const FULL = 10;
-  function swanBoat(x: number, foot: number, k: number, t: number) {
+  function swanBoat(x: number, foot: number, k: number, t: number, _me: XY2, soon = 0) {
     const lean = k < 0 ? 0 : smooth((k - 18) / 48);
     const sunk = k < 0 ? 0 : smooth((k - 60) / 84);
     const bob = view.reduced || k > 150 ? 0 : Math.round(Math.sin(t / 40));
@@ -337,12 +337,14 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     stamp(art("a coot's nest", COOT_NEST), nx - 12, ny - 3);
     stamp(art(`a coot ${takes ? 1 : 0}`, COOT[takes ? 1 : 0]), nx - 7, ny - 11);
     if (k > 16) R(nx - 11, ny - 4, 15, 1, INK[4]);
-    // Her mate, with one more straw: a good way off, until it is time.
+    // Her mate has been under for one more straw, and comes up with it as the flag is touched.
+    if (k < 0 && !soon) return;
+    const low = k < 0 ? Math.round(clamp((soon - 3) / 9) * 12) : 0;
     const off = clamp((k - 24) / 60);
     const mx = nx - 30 - (k < 9 ? (9 - Math.max(0, k)) * 2.6 : 0) - off * 14;
     const away = k > 24;
-    stamp(both("a coot swimming", COOT[0], 15)[away ? 1 : 0], Math.round(mx) - 7, foot - 8);
-    if (k <= 16) R(Math.round(mx) + 6, foot - 5 - Math.round(Math.max(0, k - 9) * 1.1), 15, 1, INK[4]);
+    cut(both("a coot swimming", COOT[0], 15)[away ? 1 : 0], Math.round(mx) - 7, foot - 8 + low, foot);
+    if (k <= 16 && low < 4) R(Math.round(mx) + 6, foot - 5 + low - Math.round(Math.max(0, k - 9) * 1.1), 15, 1, INK[4]);
   }
 
   // --- The dressing room ------------------------------------------------------------------------------------------------------------------------------
