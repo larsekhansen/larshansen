@@ -195,6 +195,16 @@ interface Size {
 const LAMPS_ON = 7;
 const RIM = 16;
 const boxOf = (z: Size) => Math.ceil(z.r + (z.has.length ? RIM : 8)) + 1;
+/** How far each pixel of a box is from its middle, and at what angle: the same for all the turns of one size, so reckoned once (the last three kept). */
+const POLAR = new Map<number, { d: Float64Array; w: Float64Array; rows: number }>();
+function polar(m: number) {
+  let q = POLAR.get(m);
+  if (!q) {
+    if (POLAR.size > 2) POLAR.delete(POLAR.keys().next().value!);
+    POLAR.set(m, (q = { d: new Float64Array(m * m * 4), w: new Float64Array(m * m * 4), rows: 0 }));
+  }
+  return q;
+}
 /**
  * The ball, turned `a` (radians, clockwise): his head at its hub, and round it what it has taken. The light does not turn with it. Made a few rows
  * at a time (`rows(n)`, true when it is done), so no one frame has the whole of it to do.
@@ -208,25 +218,33 @@ export function ballIn(his: His, z: Size, a: number, head: Pix): { p: Pix; rows(
   const p = his.pix(w2, w2);
   const [ca, sa] = [Math.cos(a), Math.sin(a)];
   const things = z.has.map(([what, at, sunk]) => ({ art: TAKEN[what] as Art, c: Math.cos(at + a), s: Math.sin(at + a), from: r - sunk, w: TAKEN[what][0].length }));
+  // Farther out than this there is nothing: neither snow, nor his head, nor the end of what sticks out.
+  const reach = things.reduce((q, t) => Math.max(q, Math.hypot(t.from + t.art.length + 1, t.w / 2 + 1)), Math.max(r + 1.1, hr * 1.4143)) + 0.01;
+  const far = polar(m);
   let y = 0;
   const row = () => {
     const dy = y + 0.5 - m;
+    if (far.rows <= y) {
+      for (let x = 0; x < w2; x++) (far.d[y * w2 + x] = Math.hypot(x + 0.5 - m, dy)), (far.w[y * w2 + x] = Math.atan2(dy, x + 0.5 - m));
+      far.rows = y + 1;
+    }
     for (let x = 0; x < w2; x++) {
       const dx = x + 0.5 - m;
-      const d = Math.hypot(dx, dy);
+      const d = far.d[y * w2 + x];
+      if (d > reach) continue;
       // His head, at the hub, small as it was.
       const [hx, hy] = [Math.floor(dx * ca + dy * sa + hr), Math.floor(-dx * sa + dy * ca + hr)];
       const his1 = hx >= 0 && hx < HEAD_W && hy >= 0 && hy < HEAD_W ? head.c[hy * HEAD_W + hx] : null;
       let c = his1;
       if (!c && d < r + 1.1) {
-        const w = Math.atan2(dy, dx) - a;
+        const w = far.w[y * w2 + x] - a;
         // Its rim is lumpy, and the lumps go round.
         const edge = r + 0.55 * Math.sin(w * 5) + 0.45 * Math.sin(w * 8 + 1.3);
         if (d <= edge) {
           let t = toneAt(dx / edge, dy / edge);
           // A ball that has been rolled is wound: one line of shade from the head out, going round with it.
-          const turns = (d - (w / (Math.PI * 2)) * 8 + 0.7 * Math.sin(w * 3)) / 8;
-          if (d > 9 && d < edge - 2 && turns - Math.floor(turns) < 0.13) t = Math.max(0, t - 1);
+          const turns = d > 9 && d < edge - 2 ? (d - (w / (Math.PI * 2)) * 8 + 0.7 * Math.sin(w * 3)) / 8 : 0.5;
+          if (turns - Math.floor(turns) < 0.13) t = Math.max(0, t - 1);
           c = SNOW[t];
           // His lamps' wire, wound round it, slack between them.
           if (z.lamps) {
@@ -473,18 +491,36 @@ export function hisSnow(his: His, at: Places) {
     balls.set(key, f);
     return f;
   };
-  function ballFrame(b: Ball): Frame {
-    const [k, key] = [angleOf(b.turn), keyOf(b.size, b.n, b.lamps, angleOf(b.turn))];
-    const has = balls.get(key);
-    if (has) return has;
-    const job = ballPic(b.size, b.n, b.lamps, k);
-    job.rows(1e3);
-    return finished(key, job.p);
+  /** What it showed last, and for how many pictures it has had to wait for the right one. */
+  let shown: { f: Frame; z: number; size: number; held: string } | null = null;
+  let waits = 0;
+  /**
+   * Its picture, and that picture's half width. A whole one is never made while he looks on: what is not ready yet (it has this moment taken something) is
+   * what it showed last, a few steps more, while `ahead` makes the right one before all others. The first of all is made at once.
+   */
+  function ballFrame(b: Ball, still: boolean): { f: Frame; z: number } {
+    const [k, w] = [angleOf(b.turn), held()];
+    const key = keyOf(b.size, b.n, b.lamps, k);
+    let f = balls.get(key);
+    if (!f && !still && typeof document !== "undefined" && shown?.held === w && Math.abs(shown.size - b.size) < 2 && waits < 16) return waits++, shown;
+    if (!f) {
+      const now = ballPic(b.size, b.n, b.lamps, k);
+      now.rows(1e3);
+      f = finished(key, now.p);
+    }
+    waits = 0;
+    shown = { f, z: boxOf(sized(b.size, b.n)), size: b.size, held: w };
+    return shown;
   }
-  let job: (ReturnType<typeof ballIn> & { key: string }) | null = null;
-  /** After a picture: some rows of the next one it will want. */
-  function ahead(b: Ball | null) {
+  let job: (ReturnType<typeof ballIn> & { key: string; of: string }) | null = null;
+  /** The step it was last drawn at: whoever draws every other step makes twice as much at a time. */
+  let drawn = 0;
+  /** After a picture: some rows of the next one it will want; more of them if it is waiting for it. */
+  function ahead(b: Ball | null, t: number) {
+    const rows = 14 * (t - drawn > 1 ? 2 : 1) * (waits ? 2 : 1);
+    drawn = t;
     if (typeof document === "undefined" || view.reduced) return;
+    if (waits && b && job && job.of !== `${b.size} ${b.n} ${b.lamps}`) job = null;
     if (!job) {
       const from = b?.x ?? STATUE;
       // What it is now, and what it will be: the next of its sizes, with what it will have by then.
@@ -492,16 +528,16 @@ export function hisSnow(his: His, at: Places) {
       const want = [...(now ? [now] : []), ...SIZES.map((_, i) => i).filter((i) => i > (b?.size ?? -1)).slice(0, 3).map((i) => [i, TAKES.filter((q) => q.x[held()] <= Math.max(SIZES[i][0], from) + 12).length, SIZES[i][0] >= LAMPS_AT] as const)];
       find: for (const [size, n, lamps] of want)
         for (let i = 0; i < TURNS; i++) {
-          const k = (i + (b ? angleOf(b.turn) + 1 : 0)) % TURNS;
+          const k = (i + (b ? angleOf(b.turn) : 0)) % TURNS;
           const key = keyOf(size, n, lamps, k);
           if (balls.has(key)) continue;
-          job = { ...ballPic(size, n, lamps, k), key };
+          job = { ...ballPic(size, n, lamps, k), key, of: `${size} ${n} ${lamps}` };
           break find;
         }
       // (What it has outgrown.)
       if (b && balls.size > TURNS * 5) for (const key of balls.keys()) if (!key.startsWith(held()) || +key.split(" ")[1] < b.size - 1) balls.delete(key);
     }
-    if (job?.rows(22)) {
+    if (job?.rows(rows)) {
       if (!balls.has(job.key)) his.stamp(finished(job.key, job.p), view.camX - 900, view.camY);
       job = null;
     }
@@ -529,8 +565,8 @@ export function hisSnow(his: His, at: Places) {
   }
   function drawBall(b: Ball, fades = false) {
     shadeOf(b);
-    const z = boxOf(sized(b.size, b.n));
-    his.stamp(ballFrame(b), Math.round(b.x) - z, Math.round(b.y) - z);
+    const { f, z } = ballFrame(b, fades || view.reduced);
+    his.stamp(f, Math.round(b.x) - z, Math.round(b.y) - z);
     if (b.lamps && !fades) lampsOn(b.x, b.y, b.r, b.turn, b.foot);
   }
   /** Where it has gone: a furrow, its far edge in shade, its near one lit. */
@@ -971,7 +1007,7 @@ export function hisSnow(his: His, at: Places) {
     if (b) drawBall(b);
     else if (view.reduced) stillBalls(age);
     before(age, b);
-    ahead(b);
+    ahead(b, v.t);
   }
   return { worn, draw, drawBall, ballAt, ages, way, balls, frames, footAt };
 }

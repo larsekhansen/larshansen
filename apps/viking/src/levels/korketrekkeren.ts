@@ -3,7 +3,7 @@ import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
 import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { hashed } from "../alive/seeds";
-import { R, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, LAND, METAL, PALETTE, PLANTS, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
@@ -403,21 +403,53 @@ const tvTower = () =>
 const FAR_HILL = [mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.16), mix(K.slope, LAND.farHills, 0.4), mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.24)] as const;
 /** The run's height behind it, straight on over the gap. */
 const past = (sx: number) => (sx >= GAP.from && sx < GAP.to ? trackY(GAP.from - 2)! + ((sx - GAP.from) / (GAP.to - GAP.from)) * (trackY(GAP.to)! - trackY(GAP.from - 2)!) : behind(sx));
-function farHill(factor: number) {
-  for (let x = 0; x < view.w; x += 2) {
-    const wx = layerWorldX(x, factor);
+/** How high over the run it stands, and which of its two folds are there, by the pixel of its layer: reckoned once (again with reduced motion). */
+let hill: { f: number; from: number; up: Float64Array; folds: Int8Array } | null = null;
+function hillOf(f: number) {
+  const from = Math.floor(OPEN[0] * f) - 332;
+  const n = Math.ceil(OPEN[1] * f) + 332 - from;
+  const [up, folds] = [new Float64Array(n), new Int8Array(n).fill(-1)];
+  for (let i = 0; i < n; i++) {
+    const wx = (i + from) / f;
     // How far into the forest from its edge, in pixels of the layer.
-    const edge = (wx < (OPEN[0] + OPEN[1]) / 2 ? OPEN[0] - wx : wx - OPEN[1]) * (view.reduced ? 1 : factor);
+    const edge = (wx < (OPEN[0] + OPEN[1]) / 2 ? OPEN[0] - wx : wx - OPEN[1]) * f;
     if (edge < -70 || edge > 330) continue;
     // Up out of the forest, along under its feet, and down to the water past the last of them.
-    const up = edge > 250 ? 44 * (1 - (edge - 250) / 80) : edge > 14 ? 44 : 44 - ((14 - edge) * (14 - edge)) / 52;
-    const top = Math.round(past(x + view.camX) - up + 2 * Math.sin(wx * 0.018) + 1.5 * Math.sin(wx * 0.046));
-    R(x + view.camX, top, 2, 2, FAR_HILL[1]);
-    R(x + view.camX, top + 2, 2, 400, FAR_HILL[0]);
+    const high = edge > 250 ? 44 * (1 - (edge - 250) / 80) : edge > 14 ? 44 : 44 - ((14 - edge) * (14 - edge)) / 52;
+    up[i] = high - 2 * Math.sin(wx * 0.018) - 1.5 * Math.sin(wx * 0.046);
     // Two folds in it, broken.
-    if (Math.sin(wx * 0.031) > -0.3) R(x + view.camX, top + 14, 2, 1, FAR_HILL[2]);
-    if (Math.sin(wx * 0.022 + 2) > 0) R(x + view.camX, top + 27, 2, 2, FAR_HILL[2]);
+    folds[i] = (Math.sin(wx * 0.031) > -0.3 ? 1 : 0) + (Math.sin(wx * 0.022 + 2) > 0 ? 2 : 0);
   }
+  return (hill = { f, from, up, folds });
+}
+/** Its runs of columns that are alike, in this picture: from where, how wide, how high, which folds. */
+const runs: number[] = [];
+function farHill(factor: number) {
+  const f = view.reduced ? 1 : factor;
+  const h = hill?.f === f ? hill : hillOf(f);
+  const first = Math.round(layerWorldX(0, factor) * f) - h.from;
+  if (first + view.w < 0 || first >= h.up.length) return;
+  runs.length = 0;
+  let [from, high, folds] = [0, 0, -1];
+  let x = 0;
+  for (; x < view.w; x += 2) {
+    const two = h.folds[first + x] ?? -1;
+    const top = two < 0 ? 0 : Math.round(past(x + view.camX) - h.up[first + x]);
+    if (top === high && two === folds) continue;
+    if (folds >= 0) runs.push(from, x - from, high, folds);
+    [from, high, folds] = [x, top, two];
+  }
+  if (folds >= 0) runs.push(from, x - from, high, folds);
+  // A colour at a time.
+  const g = ctx();
+  const all = (color: string, fold: number, dy: number, tall: number) => {
+    g.fillStyle = color;
+    for (let i = 0; i < runs.length; i += 4) if (!fold || runs[i + 3] & fold) g.fillRect(runs[i], runs[i + 2] - view.camY + dy, runs[i + 1], tall);
+  };
+  all(FAR_HILL[1], 0, 0, 2);
+  all(FAR_HILL[0], 0, 2, 400);
+  all(FAR_HILL[2], 1, 14, 1);
+  all(FAR_HILL[2], 2, 27, 2);
 }
 
 /** Spruce on the slope behind the run, layered, snow on their boughs. Darker in the trees at dusk. Each shape is drawn once and copied (ADR 0036). */
