@@ -3,7 +3,7 @@ import { ENEMY as E, INK, PLANTS } from "@larshansen/pixelkit/palette";
 import * as K from "@larshansen/pixelkit/swatches/sledge";
 import { DRESSED, FADE, PLAIN, nightWorn, since, wornIn, type Worn } from "../alive/dressed";
 import type { Frame } from "../alive/frames";
-import { inkOf, written } from "../alive/pixels";
+import { inkOf, room, written } from "../alive/pixels";
 import type { Pix } from "../alive/wig";
 import type { LevelDef, View } from "./types";
 
@@ -489,10 +489,10 @@ export function hisSnow(his: His, at: Places) {
   const head = headPix(his);
   const keyOf = (size: number, n: number, lamps: boolean, k: number) => `${held()} ${size} ${n} ${lamps} ${k}`;
   const ballPic = (size: number, n: number, lamps: boolean, k: number) => ballIn(his, sized(size, n, lamps), (k / TURNS) * Math.PI * 2, head);
-  /** (On a page its pixels are written in one go, on a canvas of its own: a run at a time took ten times as long as reckoning them.) */
+  /** (On a page its pixels are written in one go, on a canvas of its own: a run at a time took ten times as long as reckoning them. A test's has none to give.) */
   const finished = (key: string, p: Pix): Laid => {
     let lay: Laid;
-    if (typeof document === "undefined") {
+    if (typeof document === "undefined" || !room(ctx(), 1, 1)) {
       const f = his.framed(p, `kt ball ${key}`, null);
       lay = (x, y) => his.stamp(f, x, y);
     } else {
