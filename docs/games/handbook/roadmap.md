@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Order 139's second part, Korketrekkeren, is written (`orders/139-the-band-behind-his-back.md`) and not begun.
+Order 140, the snowball (`orders/140-the-snowball.md`, branch `snowball`): Korketrekkeren dressed up by one idea, a snowball that comes along below the run and takes Loki's things with it; and then the edges and coins that are hardest to tell from what is behind them (#483, #480; Q1, W2, S4, P5; V4, S5).
 
 ## Next
 
