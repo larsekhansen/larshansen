@@ -87,6 +87,7 @@ const QUIET = {
   // A hare in its winter coat, sat up to look; and with its ears laid.
   hare: ["....k...k.......", "....Wv..Wv......", "....WWv.WWv.....", "....WWv.WWv.....", ".....WWvWWv.....", ".....WWWWWv.....", ".....VWWWWWw....", "....VWWWkWWWw...", "....VWWWWWWWk...", "....VWWWWWWw....", ".....VWWWww.....", "....VWWWWWw.....", "...VWWWWWWWw....", "..VWWWWVWWWw....", "..VWWWVWWWww....", ".VVWWWVWWWwv....", "WVVWWWWVWWVWw...", ".vvvvvvvvvvvvv.."],
   hareLow: ["................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "kvv.............", ".WWWVVVVww......", "..vWWWWWWWWw....", ".VWWWWWWWkWWw...", "VWWWWWWWWWWWk...", "WWWWWWWWWWWw....", "VVWWWVWWWVWw....", ".vvvvvvvvvvvvv.."],
+  hareLeaps: ["................", "................", "................", "................", "................", "................", "kv..............", ".kWWv...........", "...WWWVVVww.....", "..vWWWWWWWWWw...", ".VWWWWWWWWkWWk..", "VWWWWVVVWWWWw...", "WWw.......WWWw..", "Ww..........wWw.", "................", "................", "................", "................"],
   // The snowman the children made: a cap somebody will miss, somebody's scarf.
   snowman: [
     ".......WW.......", "......WWV.......", ".....NMMNN......", "....NMMMMNN.....", "...NMMMMMMNN....", "...CCCCCCCCC....", "...WWWWWWWWw....", "..WWkWWWkWWwv...", "..WWWWccWWWwv...", "..WWWWWcccWwv...", "b..WWkWWkWwv...b", ".b..WWkkWwv..bb.", "..bCCCCCCCDDb...", "...WCDCCCDDv....", "..WWWCDWWWwwv...", ".WWWWCCWkWWwwv..",
@@ -292,9 +293,9 @@ function curve(ps: readonly P[]): (x: number) => number {
  * mind of its own: it waits just ahead of him at a flag, throws itself at the next thing of his, is heavy after it, and then in a hurry again.
  */
 const WAY: P[] = [
-  [500, 600], [532, 606], [600, 684], [690, 752], [716, 770], [800, 905], [900, 1022], [1010, 1120], [1080, 1166], [1124, 1194], [1160, 1212], [1205, 1285], [1250, 1345], [1340, 1410], [1400, 1464], [1440, 1522], [1550, 1678], [1680, 1798],
+  [500, 600], [532, 606], [600, 690], [680, 746], [712, 768], [760, 852], [806, 922], [838, 951], [880, 1022], [936, 1064], [966, 1080], [1010, 1146], [1080, 1180], [1124, 1196], [1160, 1212], [1205, 1285], [1250, 1345], [1340, 1410], [1400, 1464], [1440, 1522], [1550, 1678], [1680, 1798],
   [1796, 1866], [1828, 1880], [1868, 1955], [1910, 2020], [2000, 2076], [2050, 2124], [2110, 2178], [2160, 2248], [2240, 2362], [2340, 2412], [2370, 2426], [2400, 2474], [2440, 2520], [2520, 2590], [2600, 2650], [2660, 2676], [2682, 2694], [2700, 2730], [2722, 2770],
-  [2796, 2836], [2816, 2848], [2906, 2948], [2990, 3086], [3100, 3226], [3200, 3318], [3284, 3348], [3310, 3366], [3340, 3410], [3380, 3462], [3420, 3478], [3450, 3535], [3520, 3652], [3640, 3762], [3780, 3888], [3908, 3950], [3922, 3963], [3942, 4029], [3961, 4079],
+  [2796, 2836], [2816, 2848], [2906, 2948], [2990, 3086], [3100, 3226], [3200, 3318], [3284, 3348], [3310, 3366], [3340, 3410], [3380, 3462], [3420, 3478], [3450, 3535], [3500, 3610], [3560, 3650], [3640, 3722], [3700, 3784], [3780, 3888], [3908, 3950], [3922, 3963], [3942, 4029], [3961, 4079],
   [3978, 4111], [3994, 4126], [4004, 4128], [4005, 4128]
 ];
 const ballX = curve(WAY);
@@ -306,7 +307,7 @@ function whenAt(x: number): number {
 }
 /** Its sizes: from where on its way, its radius upright and on its side, how many of the things below it has. */
 const SIZES: readonly (readonly [from: number, up: number, side: number])[] = [
-  [0, 7, 7], [690, 8, 8], [850, 9, 9], [1040, 10, 10], [1240, 12, 11.5], [1283, 14, 13], [1600, 15, 13.5], [1915, 17, 15], [1990, 18.5, 16], [2165, 18.7, 17], [2457, 22.6, 17.2], [2620, 23.3, 17.3], [2728, 25, 19.5], [3150, 26.5, 21], [3478, 29, 22], [3750, 31, 22.5]
+  [0, 7, 7], [680, 8.5, 8], [800, 9.5, 9], [951, 10.5, 9.8], [1080, 11.5, 10.5], [1240, 12.7, 11.5], [1283, 14, 13], [1600, 15, 13.5], [1915, 17, 15], [1990, 18.5, 16], [2165, 18.7, 17], [2457, 22.6, 17.2], [2620, 23.3, 17.3], [2728, 25, 19.5], [3150, 26.5, 21], [3478, 29, 22], [3750, 31, 22.5]
 ];
 const sizeOf = (x: number) => {
   let i = 0;
@@ -339,9 +340,13 @@ const PINS = [[1895, 0], [1909, 4], [1908, -4], [1924, 6], [1923, -1]] as const;
 const LEFT_STANDING = 1962;
 const BANK = { x: 2165, w: 108, h: 46 };
 const STUMP = 1492;
+/** Humps in its way, where it is when he goes over the three in the run: they take them together. */
+const HUMPS = [766, 951, 1080];
 const TUB = 2728;
 const LAMPS = { x: 3376, w: 70 };
 const TAPE = { x: 3990, w: 22 };
+/** The second hare: from where he is as it sets off, to where he is as it turns aside; and where it sits then. */
+const HARE = { from: 3540, to: 3700, sits: 3874 };
 const HEAP = 4128;
 /** Where it stands at each flag with reduced motion (at the last it is the heap). */
 const STILL = [606, 1290, 1935, 2470, 2738, 3480];
@@ -435,7 +440,7 @@ export function hisSnow(his: His, at: Places) {
     const turn = own.turned[clamp(Math.round(x) - X0, 0, own.turned.length - 1)];
     // Over the gap, beside him, a good deal slower; over a stump.
     const arc = (from: number, to: number, h: number) => (x > from && x < to ? 4 * h * ((x - from) / (to - from)) * (1 - (x - from) / (to - from)) : 0);
-    lift += arc(at.gap.from - 2, at.gap.to + 36, w === "up" ? 15 : 9) + arc(STUMP - 28, STUMP + 26, 17) + arc(758, 784, 5);
+    lift += arc(at.gap.from - 2, at.gap.to + 36, w === "up" ? 15 : 9) + arc(STUMP - 28, STUMP + 26, 17) + HUMPS.reduce((q, h) => q + arc(h - 10, h + 26, 9), 0);
     // What sticks out of it goes under it too: it limps.
     if (!lift) for (let i = 0; i < n; i++) {
       const p = Math.cos(own.at[i] + turn - Math.PI / 2);
@@ -533,7 +538,7 @@ export function hisSnow(his: His, at: Places) {
       from = x;
     };
     for (let x = a; x < b; x += 2) {
-      const over = (x > at.gap.from - 4 && x < at.gap.to + 34) || (x > STUMP - 26 && x < STUMP + 24);
+      const over = (x > at.gap.from - 4 && x < at.gap.to + 34) || (x > STUMP - 26 && x < STUMP + 24) || HUMPS.some((q) => x > q - 10 && x < q + 24);
       const [ny, nh] = over ? [0, 0] : [footAt(x), Math.round(2 + SIZES[sizeOf(x)][w === "up" ? 1 : 2] * 0.16)];
       if (ny !== y || nh !== h) run(x), (y = ny), (h = nh);
     }
@@ -834,6 +839,15 @@ export function hisSnow(his: His, at: Places) {
       const low = age[1] >= 0 && b < 1330;
       stood(low ? "hare low" : "hare", low ? QUIET.hareLow : QUIET.hare, x, y);
     }
+    // And one that ran before it as far as it dared, and then thought better of it.
+    if (!view.reduced && now && v.him.x > HARE.from && v.him.x < HARE.to + 26 && age[5] >= 0) {
+      const run = (v.him.x - HARE.from) / (HARE.to - HARE.from);
+      const off = clamp((v.him.x - HARE.to) / 26);
+      const lane = way[held()].deep(now.x);
+      const x = off ? HARE.sits - (1 - off) * 44 : ballX(v.him.x) + 46 + (run < 0.12 ? (0.12 - run) * 500 : 0);
+      const hop = Math.abs(Math.sin(v.him.x * 0.13)) * 9;
+      stood(hop > 4 ? "hare leaps" : "hare low", hop > 4 ? QUIET.hareLeaps : QUIET.hareLow, x, footAt(x, lane - 2 - off * (lane - 36)) - Math.round(hop + 8 * Math.sin(off * Math.PI)));
+    } else if (near(HARE.sits, 20) && (view.reduced || v.him.x >= HARE.to + 26)) stood("hare", QUIET.hare, HARE.sits, deepAt(HARE.sits, 34));
     if (near(2458, 40)) {
       const y = deepAt(2458, 38);
       stood("cabin", QUIET.cabin, 2458, y);
@@ -856,6 +870,7 @@ export function hisSnow(his: His, at: Places) {
   /** What stands before its way: a stump under its cap, and the bank the plough has left, with a small spruce on it. */
   function before(age: readonly number[], b: Ball | null) {
     const near = (x: number, half: number) => x + half > view.camX && x - half < view.camX + view.w;
+    for (const h of HUMPS) if (near(h + 6, 18)) put("hump", () => { const p = his.pix(34, 8); snow(p, [[[8, 9], [27, 9], 6, 5], [[13, 7.5], [19, 7], 5]]); his.fill(p, 0, 7, 34, 1, SNOW[1]); return p; }, h - 12, footAt(h + 5) - 5);
     if (near(STUMP, 12)) put("stump", () => { const p = his.pix(20, 14); his.rows(p, 0, 0, ["....WWWWWWWWWW......", "..VWWWWWWWWWWWWw....", "..wVWWWWWWWWWWwv....", "...bBbnbBBbBnBn.....", "...bBbnbBBbBnBn.....", "...bBbnbBnbBnBn.....", "...bBbnbBnbBnBn.....", "...bBbnbBBbBnBn.....", "..bbBbnbBBbBnBnn....", ".VWWbBnbBBbBBBnnw...", "VWWWWwbBBbBWWWWWWw.."], INKS); return p; }, STUMP - 9, footAt(STUMP) - 9);
     if (!near(BANK.x, 70)) return;
     const foot = footAt(BANK.x) + 7;
