@@ -390,7 +390,8 @@ describe("the snowball flashes no more than that either (order 140)", () => {
               g.fillRect(0, 0, 120, 120);
               if (view.reduced) snow.draw(def, v);
               else snow.drawBall(b);
-            }, { x0: 10, y0: 10, x1: 110, y1: 110 }, 2000, 75);
+              // (A second and a little; with reduced motion a third of one shows whether it moves, and `korketrekkerenHis.test.ts` holds that it never does.)
+            }, { x0: 10, y0: 10, x1: 110, y1: 110 }, 2000, view.reduced ? 20 : 66);
           } finally {
             Object.assign(view, { ...was, reduced: view.reduced });
           }
