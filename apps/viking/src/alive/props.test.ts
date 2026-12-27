@@ -13,6 +13,7 @@ import * as M from "@larshansen/pixelkit/swatches/museum";
 import { BUILT, loadLevel } from "../levels/index";
 import { areaRecorder, deltaE, levelPaint, parseColour } from "../render/fields";
 import { target } from "@larshansen/pixelkit/paint";
+import { DRESSED } from "./dressed";
 import { FIGURE_NAMES, figureKinds } from "./figures";
 import { PROPS, panelDoor, type Stuff } from "./props";
 
@@ -100,6 +101,8 @@ const ROLE_NAMES = ["him", "enemy", "stand", "take", "now", "use", "calm"];
 const inksOf: Record<string, Set<string>> = {};
 const nearestOf: Record<string, Map<string, number>> = {};
 async function drawEveryLevel() {
+  // (The level's own things: what Loki has in his band, he draws himself, order 139.)
+  DRESSED.on = false;
   PROPS.stuffs = new Set();
   const used: Record<string, Set<string>> = {};
   // The warning red's own (order 33): within 10 of it reads as "this hurts".
@@ -125,6 +128,7 @@ async function drawEveryLevel() {
   PROPS.inks = undefined;
   PROPS.near = undefined;
   PROPS.nearest = undefined;
+  DRESSED.on = true;
   return used;
 }
 

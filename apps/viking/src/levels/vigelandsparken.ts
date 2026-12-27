@@ -21,6 +21,7 @@ import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { plain } from "../render/sprite";
 import { mapBuilder } from "./build";
 import type { BellLedge, LevelDef, LevelRules, View } from "./types";
+import { heLooks, HIS_GROUPS, hisVigeland, inHisBand, type Places } from "./vigelandsparkenHis";
 import { spedX } from "../alive/depth";
 import { stamp } from "@larshansen/pixelkit/kept";
 import { crown } from "../alive/crown";
@@ -521,7 +522,7 @@ function bridge() {
     if (px > 55 * TILE && px < 61 * TILE) continue;
     R(px, FLOOR - 20, 8, 20, V.granite);
     R(px, FLOOR - 20, 8, 1, V.graniteLight);
-    if (seen(px - 4, px + 14)) sculpture("bronze figure", BRIDGE_FIGURES[i % 4], SCULPT_BRONZE, `bridge ${i % 4}`, px - 2, FLOOR - 20, (i + (i >> 2)) % 2 ? 1 : -1);
+    if (!inHisBand() && seen(px - 4, px + 14)) sculpture("bronze figure", BRIDGE_FIGURES[i % 4], SCULPT_BRONZE, `bridge ${i % 4}`, px - 2, FLOOR - 20, (i + (i >> 2)) % 2 ? 1 : -1);
     // The bridge's lanterns (order 28): wrought iron on the parapet, a ring foot, a round lantern under a cap.
     if (i % 3 === 1) lamp("park", px + 22, FLOOR - 14, 22, false, BRIDGE_IRON);
   }
@@ -674,7 +675,7 @@ function fountain() {
   const bw = 12 * TILE;
   // The bowl's underside, and the giants' hands pressed up against it.
   for (let i = 0; i < 6; i++) R(bx + i * 3, FLOOR - 76 + i, bw - i * 6, 1, mix(V.graniteShade, INK, 0.1 + i * 0.03));
-  if (seen(bx, bx + bw)) for (let k = 0; k < 6; k++) giant(bx + 11 + k * 30, FLOOR - 72, k % 3, k < 3 ? 1 : -1);
+  if (!inHisBand() && seen(bx, bx + bw)) for (let k = 0; k < 6; k++) giant(bx + 11 + k * 30, FLOOR - 72, k % 3, k < 3 ? 1 : -1);
   // The upper basin on its column, water spilling from it.
   R(95 * TILE + 18, FLOOR - 104, 12, 24, V.granite);
   if (!view.reduced) for (let k = 0; k < 4; k++) R(95 * TILE + 2 + k * 14, FLOOR - 108, 2, 30, V.jetShade);
@@ -994,7 +995,7 @@ function plateau() {
   for (let x = 183 * TILE; x < 212 * TILE; x += 40) {
     R(x, FLOOR - 8 * TILE - 10, 22, 10, V.graniteShade);
     const k = (x - 183 * TILE) / 40;
-    if (seen(x - 2, x + 24)) sculpture("granite group", PLATEAU_GROUPS[k % 4], SCULPT_GRANITE, `plateau ${k % 4}`, x + 1, FLOOR - 8 * TILE - 10, k % 8 < 4 ? 1 : -1);
+    if (!(inHisBand() && HIS_GROUPS.has(k)) && seen(x - 2, x + 24)) sculpture("granite group", PLATEAU_GROUPS[k % 4], SCULPT_GRANITE, `plateau ${k % 4}`, x + 1, FLOOR - 8 * TILE - 10, k % 8 < 4 ? 1 : -1);
   }
 }
 
@@ -1071,7 +1072,7 @@ function wheelPiece(g: Grid) {
 function wheel(t: number) {
   const cx = 240 * TILE + 8;
   const cy = FLOOR - 4 * TILE - 2;
-  if (!seen(cx - WHEEL_BOX, cx + WHEEL_BOX)) return;
+  if (inHisBand() || !seen(cx - WHEEL_BOX, cx + WHEEL_BOX)) return;
   prop("wheel of life", [WHEEL_GRANITE], "", WHEEL_BOX, WHEEL_BOX, Math.round(cx - WHEEL_BOX / 2), Math.round(cy - WHEEL_BOX / 2), wheelPiece);
   void t;
 }
@@ -1184,6 +1185,30 @@ function ringer(e: Enemy, t: number) {
   if (f) paint(f, x, y - 18, e.dir, 10);
   if (up) ring(e.dir > 0 ? x + 5 : x - 1, y - 24);
 }
+
+/** What his band stands on (order 139, `vigelandsparkenHis.ts`): the fountain's giants, the wheel, and when the Angry Boy comes down. */
+const HIS_PLACES: Places = {
+  floor: FLOOR,
+  // He lands thirty steps after he leaps, and stamps through the last second of his beat.
+  stamps: (t) => {
+    const k = ((t % BOY.period) + BOY.period) % BOY.period;
+    const air = Math.round(2 * Math.sqrt((2 * 18) / 0.16));
+    return (k >= air && k < air + 8) || (k >= BOY.period - 60 && k % 20 < 5);
+  },
+  giants: 90 * TILE + 11,
+  giant(x, pose, face) {
+    giant(x, FLOOR - 72, pose, face);
+    const lean = [0, 1, -1][pose];
+    return { x: x + (face > 0 ? 10 + lean : 9 - lean), y: FLOOR - 72 + 18 + [2, 0, 3][pose] };
+  },
+  wheelBox: WHEEL_BOX,
+  wheelPix() {
+    const c = new Array<string | null>(WHEEL_BOX * WHEEL_BOX).fill(null);
+    wheelPiece({ w: WHEEL_BOX, h: WHEEL_BOX, c, from: 0, to: WHEEL_BOX });
+    return { w: WHEEL_BOX, h: WHEEL_BOX, c };
+  },
+  wheel: [240 * TILE + 8, FLOOR - 4 * TILE - 2]
+};
 
 const LIMBS: LedgeLook = { body: V.granite, top: V.graniteLight, edge: V.graniteShade, joint: V.graniteShade };
 const BOWL: LedgeLook = { body: V.granite, top: V.graniteLight, edge: V.graniteDark, joint: V.graniteShade };
@@ -1312,6 +1337,7 @@ export const VIGELANDSPARKEN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    dressed: (his) => hisVigeland(his, HIS_PLACES),
     hangs: { 0.12: () => -climbed(ROWS * TILE, 9 * TILE) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the park's trees and hedges.
     midground: { kinds: ["tree", "hedge", "tree", "birch", "hedge"], seed: 61 },
@@ -1331,6 +1357,7 @@ export const VIGELANDSPARKEN: LevelDef = {
     mid: () => parkTrees(0.2, FLOOR - 14, 90, 0.35),
     near: () => parkTrees(0.4, FLOOR - 4, 70, 0.12),
     back(v) {
+      heLooks(v);
       gate(v);
       bridge();
       fountain();

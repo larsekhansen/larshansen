@@ -10,6 +10,16 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 139: the band behind his back
+
+Order 139 (`orders/139-the-band-behind-his-back.md`; branch `stone-band`; built and reviewed on 27 December, PR #485; ADR 0118). Vigelandsparken's own rule is about being looked at, so what Loki has put on it follows that rule: a band of stone that plays while nobody looks. Along the proved route
+the lead first measured that a runner on an upright phone has 32 art pixels behind him and turns round for three steps in a hundred, so a joke behind his back would have been seen by nobody. They stop 84 px before him instead, and one in four is late. At each flag they put their things down, and
+they were holding one another all along: a child on its father's shoulders under a tower of hair, a family swinging the small one, a mother under a harp.
+
+What was learned: a joke must be measured where the runner's eyes are, and what is given back must stand where he will be a second later.
+
+What it left: Korketrekkeren, the order's second part; for Lars, #487; the rest in #486.
+
 ## Order 138: only when it moves
 
 Order 138 (`orders/138-only-when-it-moves.md`; branch `hills-still`; built in the night to 27 December and reviewed that morning, PR #482; ADR 0117). On a phone held upright the hills, the sun and whole towns jumped when he jumped, in eleven levels of sixteen, and had for sixty orders. Order
