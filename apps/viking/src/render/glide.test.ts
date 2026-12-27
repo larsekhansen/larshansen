@@ -57,6 +57,10 @@ describe("what comes into the sky with the view's height (order 138)", () => {
   test("comes over its steps, and at once at a start, after a gap and with reduced motion", () => {
     view.reduced = false;
     const k = come();
+    // A picture of one step: there or not.
+    glideOn(def, 100, 0, 0, 1000 / 60, true);
+    expect([comes(k, "a", 1, 8, 30), comes(k, "a", 0, 9, 30)]).toEqual([1, 0]);
+    glideOn(def, 100, 0, 0, 1000 / 60, false);
     expect(comes(k, "a", 0, 10, 30)).toBe(0);
     expect(comes(k, "a", 1, 11, 30)).toBeCloseTo(1 / 30, 6);
     for (let t = 12; t < 45; t++) comes(k, "a", 1, t, 30);
