@@ -36,6 +36,12 @@ describe("Lars's page and its addresses", () => {
     const got = { level: "slottet", hx: 3460, onScreen: true, him: [0, 0], finish: true, cards: [], staged: ["card"], help: "" };
     expect(judge(want, got)).toEqual([]);
     expect(judge(want, { ...got, level: "langkaia", hx: 72, finish: false })).toEqual(["level langkaia, not slottet", "he is at x 72, not by 3460", "no card"]);
+    // On the sledge run he rides on from his place, and is never behind it.
+    const ride = { ...got, level: "korketrekkeren" };
+    const run = expectOf(`${V}level=korketrekkeren&x=3400&card`).want;
+    expect(judge(run, { ...ride, hx: 3674 })).toEqual([]);
+    expect(judge(run, { ...ride, hx: 72 })).toEqual(["he is at x 72, not by 3400"]);
+    expect(judge(expectOf(`${V}level=korketrekkeren&x=72&card`).want, { ...ride, hx: 700 })).toEqual(["he is at x 700, not by 72"]);
     // The body (order 71): a name the page knows, and the body he plays when it has come up.
     expect(expectOf(`${V}level=slottet&feel=fast`).faults).toEqual(['no body "fast" for feel=']);
     const classic = expectOf(`${V}level=slottet&x=3460&feel=classic`).want;

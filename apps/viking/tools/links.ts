@@ -29,6 +29,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isBlank } from "../../../tools/shots";
 import { momentOf } from "../src/alive/calendar";
+import { RIDE } from "../src/levels/korketrekkeren";
 
 const HERE = import.meta.dir;
 export const DOC = join(HERE, "../../../docs/games/handbook/for-lars.md");
@@ -70,6 +71,8 @@ export interface Expect {
   states: string[];
   /** He is moved before the picture (`on`, `keys`, `auto`, or more than 20 steps): his place is where that leaves him, not `x`. */
   moves: boolean;
+  /** It opens on the sledge run, and he rides on from there. */
+  rides?: boolean;
   /** The mound inside the viking page (`#jernhaugen`, order 62): `level` is the maze's level, held as the maze's own page's is. */
   mound?: boolean;
 }
@@ -169,7 +172,9 @@ export function expectOf(url: string): { want: Expect; faults: string[] } {
   if (x !== undefined && !Number.isFinite(x)) faults.push(`x is not a number`);
   // A stepped address of more than a few steps moves him too where the level carries him (a sledge, a raft).
   const moves = p.has("on") || p.has("keys") || p.has("auto") || (steps !== undefined && steps > 20);
-  return { want: { page, level, x, sky, steps, states, moves }, faults };
+  // On the sledge run he rides from the first step (order 140), so there he is by his place or past it.
+  const rides = level === "korketrekkeren" && x !== undefined && x > RIDE.from && x < RIDE.to;
+  return { want: { page, level, x, sky, steps, states, moves, rides }, faults };
 }
 
 /** Runs in the frame's parent, with the game's window: what came up, for `judge`. */
@@ -219,7 +224,7 @@ export function judge(want: Expect, got: any): string[] {
   if (/^(Error|on:|say:|note:|strip:|grain:)/.test(got.help ?? "")) bad.push(`the help line says "${got.help}"`);
   if (got.level !== want.level) bad.push(`level ${got.level}, not ${want.level}`);
   if (want.page === "maze" || want.mound) return bad;
-  if (want.x !== undefined && !want.moves && Math.abs(got.hx - want.x) > 32) bad.push(`he is at x ${got.hx}, not by ${want.x}`);
+  if (want.x !== undefined && !want.moves && Math.abs(got.hx - want.x) > 32 && !(want.rides && got.hx > want.x)) bad.push(`he is at x ${got.hx}, not by ${want.x}`);
   if (!got.onScreen) bad.push(`he is off the screen (${got.him})`);
   for (const s of want.states) {
     const [k, v] = [s.split(":")[0], s.slice(s.indexOf(":") + 1)];

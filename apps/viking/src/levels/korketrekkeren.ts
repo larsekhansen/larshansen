@@ -3,7 +3,7 @@ import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
 import { seen, stamp } from "@larshansen/pixelkit/kept";
 import { hashed } from "../alive/seeds";
-import { R, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerOrigin, layerX, light, mix, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, LAND, METAL, PALETTE, PLANTS, STONE, WHITE } from "@larshansen/pixelkit/palette";
 import type { Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
@@ -15,7 +15,8 @@ import { standsAt } from "../render/farpass";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
 import { clock, forced, moving, step4 } from "../alive/parts";
-import { FOE_INK, drawFoe, mark } from "../alive/foes";
+import { FOE_INK, drawFoe, mark, seeing } from "../alive/foes";
+import { part, seenFrame, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, type Piece } from "../alive/frames";
 import { HIM_INK } from "../alive/him";
 import { plane } from "../alive/depth";
@@ -25,6 +26,7 @@ import { custom, drawProp, hash as hash4, tile as textured, type Grain } from ".
 import { CAST, bargeBoard, box as pbox, carvedWood, dot, dragonHead, logWall, poolAlong, prop, shingles, skiWood, skis, tone, type Grid, type Stuff } from "../alive/props";
 import { along, byWindow, glints, glow, lamps, lay, motes, over, pane, paneLeft, rgba, sheet, stand, stepsOf, sun, treeShade, wash, wave, windows } from "../alive/falling";
 import { mapBuilder } from "./build";
+import { drawSlope, wornOnTheSlope, type Places } from "./korketrekkerenHis";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { answers, COAL_TIT, DIPPER, drawAnswers, flock, shed } from "../alive/answers";
 
@@ -394,10 +396,83 @@ const tvTower = () =>
     b.fill(3, 3, 78, 78, darker(concrete, 0.3));
   });
 
+/**
+ * The hill the farther spruces stand on, where the forest opens (order 140, #363): it falls away to the fjord either side of the opening. There was
+ * nothing under them there: they hung over the water, and the sky showed under their feet. In the forest it goes on, between the trunks.
+ */
+const FAR_HILL = [mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.16), mix(K.slope, LAND.farHills, 0.4), mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.24)] as const;
+/** The run's height behind it, straight on over the gap. */
+const past = (sx: number) => (sx >= GAP.from && sx < GAP.to ? trackY(GAP.from - 2)! + ((sx - GAP.from) / (GAP.to - GAP.from)) * (trackY(GAP.to)! - trackY(GAP.from - 2)!) : behind(sx));
+/** How high over the run it stands, and which of its two folds are there, by the pixel of its layer: reckoned once (again with reduced motion). */
+let hill: { f: number; from: number; up: Float64Array; folds: Int8Array } | null = null;
+function hillOf(f: number) {
+  const from = Math.floor(OPEN[0] * f) - 332;
+  const n = Math.ceil(OPEN[1] * f) + 332 - from;
+  const [up, folds] = [new Float64Array(n), new Int8Array(n).fill(-1)];
+  for (let i = 0; i < n; i++) {
+    const wx = (i + from) / f;
+    // How far into the forest from its edge, in pixels of the layer.
+    const edge = (wx < (OPEN[0] + OPEN[1]) / 2 ? OPEN[0] - wx : wx - OPEN[1]) * f;
+    if (edge < -70 || edge > 330) continue;
+    // Up out of the forest, along under its feet, and down to the water past the last of them.
+    const high = edge > 250 ? 44 * (1 - (edge - 250) / 80) : edge > 14 ? 44 : 44 - ((14 - edge) * (14 - edge)) / 52;
+    up[i] = high - 2 * Math.sin(wx * 0.018) - 1.5 * Math.sin(wx * 0.046);
+    // Two folds in it, broken.
+    folds[i] = (Math.sin(wx * 0.031) > -0.3 ? 1 : 0) + (Math.sin(wx * 0.022 + 2) > 0 ? 2 : 0);
+  }
+  return (hill = { f, from, up, folds });
+}
+/** Its runs of columns that are alike, in this picture: from where, how wide, how high (in the picture's own rows), which folds (-1: no hill). */
+const runs: number[] = [];
+function farHill(factor: number) {
+  const f = view.reduced ? 1 : factor;
+  const h = hill?.f === f ? hill : hillOf(f);
+  const first = Math.round(layerWorldX(0, factor) * f) - h.from;
+  if (first + view.w < 0 || first >= h.up.length) return;
+  runs.length = 0;
+  let [from, high, folds] = [0, 0, -1];
+  let x = 0;
+  for (; x < view.w; x += 2) {
+    const two = h.folds[first + x] ?? -1;
+    const top = two < 0 ? 0 : Math.round(past(x + view.camX) - h.up[first + x]) - view.camY;
+    if (top === high && two === folds) continue;
+    if (x) runs.push(from, x - from, high, folds);
+    [from, high, folds] = [x, top, two];
+  }
+  runs.push(from, x - from, high, folds);
+  const g = ctx();
+  // One outline a colour, a step at each new height: the whole in its edge's colour, and in its own two rows lower.
+  const outline = (color: string, dy: number) => {
+    g.fillStyle = color;
+    g.beginPath();
+    for (let i = 0, up = false; i < runs.length; i += 4) {
+      const [x, w, y] = [runs[i], runs[i + 1], runs[i + 2] + dy];
+      if (runs[i + 3] < 0) {
+        up = false;
+        continue;
+      }
+      if (!up) g.moveTo(x, view.h);
+      g.lineTo(x, y);
+      g.lineTo(x + w, y);
+      up = true;
+      if (!(runs[i + 7] >= 0)) g.lineTo(x + w, view.h);
+    }
+    g.fill();
+  };
+  outline(FAR_HILL[1], 0);
+  outline(FAR_HILL[0], 2);
+  g.fillStyle = FAR_HILL[2];
+  for (let i = 0; i < runs.length; i += 4)
+    if (runs[i + 3] > 0) {
+      if (runs[i + 3] & 1) g.fillRect(runs[i], runs[i + 2] + 14, runs[i + 1], 1);
+      if (runs[i + 3] & 2) g.fillRect(runs[i], runs[i + 2] + 27, runs[i + 1], 2);
+    }
+}
+
 /** Spruce on the slope behind the run, layered, snow on their boughs. Darker in the trees at dusk. Each shape is drawn once and copied (ADR 0036). */
 function spruces(factor: number, n: number, fade: number) {
   // Behind the forest at the top, the TV tower stands close above Frognerseteren (order 44): it rises out of the view as he goes down.
-  if (factor < 0.3) drawFar(tvTower(), layerX(-355, factor) - 4, TOP_ROW * TILE + 10);
+  if (factor < 0.3) drawFar(tvTower(), layerX(-355, factor) - 4, TOP_ROW * TILE + 10), farHill(factor);
   for (let i = 0; i < n; i++) {
     const wx = i * 31 + ((i * 17) % 13);
     // Where the forest opens over the crossing and the gap, the spruces stand back (order 44).
@@ -1066,11 +1141,41 @@ const SLEDGER_INK = [
 ];
 /** Its glam (order 27): its bobble in neon, shades over its eye. */
 const SLEDGER_GLAM = (dx: number, dy: number) => [mark(["NN"], 5 + dx, dy), mark(["nlle"], 4 + dx, 4 + dy)];
+/**
+ * What it shows when it has seen him (order 140, as every other's since order 132): it looks back over its shoulder as he comes up behind, right up
+ * with its hat hanging as he goes over, and after him when he has. Startled, its hat hops; it has hit him: its eyes shut, and it rocks with it. Its
+ * sledge goes on under it all the while, and the lean before it pushes off is as it was: nothing is shown over that.
+ */
+const sledgerSeen = (head: readonly string[], glam: readonly (readonly [rows: readonly string[], dx: number, dy: number])[], dy = 0, dx = 0): Upper => (k) => {
+  const down = k % 2 ? 1 : 0;
+  return [[SLEDGE, 0, 11], [SLEDGER_KID.slice(6), 0, 6 + down], part(head, 3 + dx, dy + down), ...(k ? [[SCARF[k - 1], 0, 6 + down] as Piece] : []), ...glam.map(([rows, x, y]) => mark(rows, x + dx, y + dy + down))];
+};
+const HAT = ["..WW", ".GGGg", "GGGGgg", "wwwwwww"];
+const HAT_BACK = ["...WW", "..gGGG", ".ggGGGG", "wwwwwww"];
+const ON = [["NN"], 5, 0] as const;
+const ON_BACK = [["NN"], 6, 0] as const;
+const FACE = [...HAT, "aaaaela", "aapaaa"];
+const FACE_BACK = [...HAT_BACK, "aleaaaa", ".aaapaa"];
+const SLEDGER_SEEN: Poses = {
+  glow: "o",
+  legs: () => [],
+  level: sledgerSeen(FACE, [ON, [["nlle"], 4, 4]]),
+  up: sledgerSeen([...HAT.slice(0, 3), "wwwaela", "wwaaaaa", "aapaaa"], [ON, [["nlle"], 4, 3]]),
+  over: sledgerSeen(["...aela", "GGwaaaa", "GGGwaap", "GGgwaaa", "WWg.aa", "WW..a"], [[["NN"], 3, 5], [["nlle"], 5, 0]]),
+  back: sledgerSeen(FACE_BACK, [ON_BACK, [["elln"], 5, 4]]),
+  backUp: sledgerSeen([...HAT_BACK.slice(0, 3), "aleawww", "aaaaaww", ".aaapaa"], [ON_BACK, [["elln"], 5, 3]]),
+  start: [sledgerSeen([...HAT, "aaaeela", "aapallp"], [ON, [["nlll"], 4, 3]]), sledgerSeen(FACE, [ON, [["nlle"], 4, 4]])],
+  startBack: [sledgerSeen([...HAT_BACK, "aleeaaa", "pllapaa"], [ON_BACK, [["llln"], 5, 3]]), sledgerSeen(FACE_BACK, [ON_BACK, [["elln"], 5, 4]])],
+  flinch: [sledgerSeen(FACE.slice(0, 5), [ON, [["nlle"], 4, 4]], 1), sledgerSeen(FACE, [ON, [["nlle"], 4, 4]])],
+  pleased: [sledgerSeen([...HAT, "aaaaala", "aapllp"], [ON, [["nlll"], 4, 3]]), sledgerSeen([...HAT, "aaaaala", "aapllp"], [ON, [["nlll"], 4, 3]], 0, -1)]
+};
 const sledgerLooks = (coat: Record<string, string>) => {
   const ink = { ...FOE_INK, ...coat };
   const f = (label: string, kid: readonly string[], dy: number, scarf?: number, dx = 0) =>
     frame(`sledger, ${label}`, ink, [SLEDGE, 0, 11], [kid, 0, dy], ...(scarf === undefined ? [] : [[SCARF[scarf], 0, 6 + dy] as Piece]), ...SLEDGER_GLAM(dx, dy));
   return {
+    ink,
+    seen: { ...SLEDGER_SEEN },
     sit: [f("sitting", SLEDGER_KID, 0), f("sitting, breathing", SLEDGER_KID, 1)],
     // Riding: the kid jolted down a pixel on every other bump of the snow, the scarf streaming.
     ride: [0, 1, 2, 3].map((k) => f(`riding ${k + 1}`, SLEDGER_KID, k % 2 ? 0 : 1, k)),
@@ -1079,6 +1184,7 @@ const sledgerLooks = (coat: Record<string, string>) => {
   };
 };
 const SLEDGERS = SLEDGER_INK.map(sledgerLooks);
+seeing(Object.fromEntries(SLEDGERS.map((l, i) => [`sledger ${i + 1}`, { w: 18, h: 15, idle: l.sit, move: l.ride, seen: l.seen, ink: l.ink, glow: ENEMY.orange }])));
 function sledgerArt(e: Enemy, v: View) {
   const l = SLEDGERS[e.def.c % 2];
   const at = e.calm ? { ...e, x: e.x + 18, y: e.y - 7 } : e;
@@ -1087,7 +1193,7 @@ function sledgerArt(e: Enemy, v: View) {
   const own = clock.t + (e.def.offset ?? 0);
   // Riding once it has set off (for the census, whenever it is drawn moving).
   const riding = !e.calm && (forced.state ? moving(e) : e.n !== undefined);
-  const f = ready ? l.lean : riding ? l.ride[view.reduced ? 0 : step4(e)] : l.sit[Math.floor(own / 60) % 2];
+  const f = ready ? l.lean : seenFrame(e, v.t, l.seen, l.ink, `sledger ${e.def.c % 2}`) ?? (riding ? l.ride[view.reduced ? 0 : step4(e)] : l.sit[Math.floor(own / 60) % 2]);
   // After dark it glows in the orange of its sledge and its scarf (order 50): the jolts made the orange and its light the commonest in turn.
   drawFoe(at, f, 18, 15, false, ENEMY.orange);
 }
@@ -1164,6 +1270,9 @@ const FALLS: LevelDef["falls"] = {
   }
 };
 
+/** What his snowball goes by (order 140, `korketrekkerenHis.ts`): the run beside it, and where the flags stand. */
+export const HIS_PLACES: Places = { ride: RIDE, gap: GAP, top: TOP_ROW * TILE, end: END_ROW * TILE, trackY, flags: [31, 70, 112, 146, 166, 205, 244].map((c) => c * TILE) };
+
 export const KORKETREKKEREN: LevelDef = {
   id: "korketrekkeren",
   rune: 12,
@@ -1209,6 +1318,7 @@ export const KORKETREKKEREN: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    dressed: (his) => wornOnTheSlope(his, HIS_PLACES),
     hangs: { 0.12: (_, stands) => stands },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): spruces and cabins in the snow.
     midground: { kinds: ["spruce", "spruce", "cabin", "spruce"], seed: 62, snow: true },
@@ -1230,6 +1340,8 @@ export const KORKETREKKEREN: LevelDef = {
       midtstuen(v);
     },
     front(v) {
+      // The near slope below the run: Loki's snowball, what it runs into and what it leaves (order 140).
+      drawSlope(KORKETREKKEREN, v);
       // The trees at dusk: the light goes there, under the spruce, but for the lanterns. Order 63: under the spruce only, from over
       // the tallest of them behind the run (`DUSK_TOP`, its top edge soft) down to the view's foot; it hung from the view's top, and on
       // an upright phone (order 45) it was a dark curtain through the evening sky.

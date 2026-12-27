@@ -10,6 +10,16 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 140: the snowball
+
+Order 140 (`orders/140-the-snowball.md`; branch `snowball`; built and reviewed on 27 December, PR #488; ADR 0119). On Korketrekkeren he cannot stop, so a joke that stands still is gone in half a second. So the joke comes along: at the top stands Loki in snow, at the first flag his head comes off, and it rolls beside the run, below it, takes
+his next thing at every flag, jumps the gap beside him and falls apart at Midtstuen, the small head on top with its shades askew. Its place follows from the viking's own and nothing is remembered. It keeps below the run, where he never has anything to read, and a test walks the whole way with it. The hole under the far spruces (#363) is
+mended, and seventeen edges in four levels are drawn so that they are seen from the air.
+
+What was learned: a thing that moves with him is taken for a danger unless it keeps where nothing he needs ever is. And the first plan had it on the far slope, behind everything he must read; it was the empty snow in front that was free.
+
+What it left: for Lars, #490; the rest in #489.
+
 ## Order 139: the band behind his back
 
 Order 139 (`orders/139-the-band-behind-his-back.md`; branch `stone-band`; built and reviewed on 27 December, PR #485; ADR 0118). Vigelandsparken's own rule is about being looked at, so what Loki has put on it follows that rule: a band of stone that plays while nobody looks. Along the proved route

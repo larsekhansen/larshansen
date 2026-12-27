@@ -1091,6 +1091,26 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 - **Where they stand:** what a flag gives back mostly 50 to 260 px past it, and their plinths in the plateau's darker stone where a coin hangs before them. On a step he runs down it is a `table`, on two legs: a plinth there looked like one step more.
 - **The measure is `tools/review/o139/after.md`'s:** at every stretch, upright, somebody seen whole and playing for a second, and somebody seen stopping.
 
+**Korketrekkeren: the snowball** (order 140, [ADR 0119](../../../docs/adr/0119-the-dressing-may-come-along.md); `levels/korketrekkerenHis.ts`). Loki stands in snow at the top. At the first flag his head comes off, rolls along below the run, takes his next thing at every flag and is larger; at Midtstuen it stops, and falls apart.
+
+- **Where it is** is `ballX(hx)`: a line through the points in `WAY` that never turns back (Fritsch and Carlson), from his `x` alone. To make it lag, hurry or wait, move a point. `SIZES` says how large from where, `HUMPS` and `STUMP` what it hops, `HX` where he is when it meets a thing.
+- **What each flag's thing does is timed by the flag; what the ball does by his place.** `hisX(i, age, me)` puts the two together, so a thing is never taken before its flag, also when the test holds him still.
+- **It rolls as wide as what sticks out of it** (`OUT`). As fast as its bare snow it flickered with a hot tub on it. Its angle comes from a table of the way it has gone, so a thing it takes sits where it hit it.
+- **Snow is round strokes under one low sun** (`snow`, `toneAt`: five tones). White on white is told by the shaded side, the shadow under it, the furrow behind it and the snow it throws up before it.
+- **Its lane** is `way.up` and `way.side`, how deep under the run. On its side there is half the room, so it is smaller there and lies deeper. `SAY=1 bun test src/levels/korketrekkerenHis.test.ts` prints what is left between it and each thing he must read.
+- **Its pictures are made ahead,** 14 rows a step (`ahead` in the same file): 24 turns of 17 sizes. What is not ready when it is wanted (it has this moment taken something) is never made whole there and then: it shows what it showed last for the three to five steps it takes. Each is written in one go on a canvas of its own (`written`, `alive/pixels.ts`), and let go of when the ball has outgrown it: `stamp` in pixelkit's `frames.ts` keeps every frame for good. A new thing on it needs its pictures in the list of the piece before.
+- **What the flags give back**: a coal tit on the headless shoulder; a hare that lies low as it goes by; a snowman that was somebody else's; a cabin with its lamp on; a stack of wood with a sledge against it; three lanterns of snow; at the end one on foot with a sleeper on the sledge behind; and the furrow all the way.
+- **It stops at `HEAP`,** which is where it is for the sake of whoever lets go: the sledge stops by itself at 4000, and he who stands there with the phone upright sees 160 px ahead. The proved route runs on and never shows that.
+- **The three sledgers** look back as he comes up behind and up as he goes over (`sledgerArt`'s poses).
+- **Behind it all, a hill** (`farHill`): where the forest opens (`OPEN`) the far spruces on either side stood on nothing, and one saw it on a phone held the other way (#363). It shows between the trunks nearly all the way, so it is drawn nearly all the way: one outline a colour, for a rectangle a column cost half a millisecond a frame.
+
+**An edge he can trust** (order 140). What he lands on is told by its last ten pixels, and those are looked at in the air. Four ways, each in the paint of its place, none of them the yellow of a ledge:
+
+- **A cap as broad as what bears him** (Nabolaget's chimney: it was half as wide as the place he could land on).
+- **Snow thick at the end** (the eaves, the terrace, the tower), with a dark line under it. At night the pale rim does it, not the dark one.
+- **By day in snow it is the other way round**: pale on pale is told by the shade under the lip (`snowLip`) and by a hole that is dark (`HOLE_SHADE`).
+- **What the level's light falls on is dimmed with the wall behind it.** Bygdøy's gunwale lay in the hall's dusk with the hall and no tone of its own could lift it. Its rim is drawn with the tiles, after the dusk (`gunwale`), and so is the snow on Nabolaget's terrace and tower (`deckSnow`).
+
 ## As close as the level allows
 
 Order 130 (ADR 0109). On an upright phone a level that has earned it is drawn one whole step closer: `closer: {}` in its file. What the view loses is behind him (`leadOf`'s `less`), and

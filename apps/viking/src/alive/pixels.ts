@@ -23,7 +23,7 @@ export const room = (g: CanvasRenderingContext2D, w: number, h: number): ImageDa
   return d?.data ? d : null;
 };
 /** A canvas of these pixels, written in one go. */
-function written(px: Uint32Array, w: number, h: number) {
+export function written(px: Uint32Array, w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;

@@ -1,12 +1,15 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { drawLights, lights, target, view } from "@larshansen/pixelkit/paint";
+import { ctx, drawLights, lights, target, view } from "@larshansen/pixelkit/paint";
 import { drawTimed } from "@larshansen/pixelkit/timed";
-import { overheadOf, wornIn } from "../alive/dressed";
+import { flagsAt, forget, overheadOf, wornIn } from "../alive/dressed";
+import { WARDROBE } from "../alive/wardrobe";
 import { LOKI_STEPS, type Loki } from "../game/loki";
 import { newPlay, type Play } from "../game/play";
 import { PLOUGH_STEPS } from "../game/plough";
 import { SHIELD_RULES } from "../game/shield";
 import { ORDER, loadLevel } from "../levels/index";
+import { HIS_PLACES, RIDE, speedAt, trackY } from "../levels/korketrekkeren";
+import { hisSnow } from "../levels/korketrekkerenHis";
 import { TAKES } from "../levels/nabolagetHis";
 import type { Boss, LevelDef, View } from "../levels/types";
 import { skyOf } from "./fields";
@@ -347,6 +350,50 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     expect(unseen).toEqual([]);
     expect(over).toEqual([]);
   }, 120_000);
+});
+
+/**
+ * The snowball down Korketrekkeren (order 140): it turns as a ball turns that rolls, so what sticks out of it goes round faster than the four seconds his
+ * discs take. Alone, over the snow's own light, held where it is as it turns, as everything here is; where it goes round fastest with the most on it (he is
+ * at his fastest there), as his lamps come on it, and at its largest.
+ */
+describe("the snowball flashes no more than that either (order 140)", () => {
+  test("where it goes fastest and where it is largest, both ways up; and with reduced motion it does not move", async () => {
+    const level = await loadLevel("korketrekkeren");
+    const p = newPlay(level);
+    const { flags } = p;
+    const snow = hisSnow(WARDROBE, HIS_PLACES);
+    const def = { ...level, art: { ...level.art, dressed: () => snow.worn } } as LevelDef;
+    for (const [w, h] of [[235, 508], [423, 196]] as const)
+      for (const from of [2895, 3405, 3790]) {
+        const x: number[] = [from];
+        for (let i = 1; i < 75; i++) x.push(Math.min(RIDE.to - 1, x[i - 1] + speedAt(x[i - 1])));
+        await row(`the snowball from ${from}, ${w} x ${h}`, () => {
+          const was = { ...view };
+          try {
+            return measure((t) => {
+              const him = { x: x[t - 2000], y: (trackY(x[t - 2000]) ?? 430) - 7 };
+              const v = { ...viewOf(def, p, t, "day"), him, flags: flags.map((f, i) => ({ ...f, raisedAt: f.x < him.x ? 100 + i * 10 : null })) } as View;
+              Object.assign(view, { w, h });
+              flagsAt(def, v);
+              const b = snow.ballAt(him.x, snow.ages(him.x));
+              // (With reduced motion the picture stands still, and he goes: nothing of it may.)
+              const [cx, cy] = view.reduced ? [from - 40, trackY(from)! - 20] : [Math.round(b.x) - 60, Math.round(b.y) - 60];
+              Object.assign(view, { camX: cx, camY: cy, camXf: cx, camYf: cy });
+              const g = ctx();
+              g.fillStyle = "#a9b4d2";
+              g.fillRect(0, 0, 120, 120);
+              if (view.reduced) snow.draw(def, v);
+              else snow.drawBall(b);
+              // (A second and a little; with reduced motion a third of one shows whether it moves, and `korketrekkerenHis.test.ts` holds that it never does.)
+            }, { x0: 10, y0: 10, x1: 110, y1: 110 }, 2000, view.reduced ? 20 : 66);
+          } finally {
+            Object.assign(view, { ...was, reduced: view.reduced });
+          }
+        });
+      }
+    forget();
+  }, 60_000);
 });
 
 /**
