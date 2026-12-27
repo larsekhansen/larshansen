@@ -176,8 +176,11 @@ export function buttons(s: Shot, p: Play): Rect[] {
 export interface How {
   lead: boolean;
   threats: boolean;
+  /** Where he stands reckoned too, for all that is far away (order 138): only for who asks for it. */
+  stands?: boolean;
 }
 const PAGE: How = { lead: true, threats: PLANT !== "blind" };
+export const DEEP: How = { ...PAGE, stands: true };
 
 /** One step of the camera at this size, as `camera()` in main.ts does it: true if he and the ground ahead are clear. */
 export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number } {
@@ -212,7 +215,7 @@ export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift:
   const at = frame(cam, focus, bounds, v, 1000 / 60, snap, { buttons: btns, unit: s.unit, him: b, facing: b.facing, vy: b.vy });
   if (s.cam) s.move = Math.max(s.move, Math.abs(at.y - s.cam.y) * s.unit);
   s.cam = at;
-  s.stands = stand(s.stood, y, frame(cam, focus, bounds, v, 0, true, { buttons: btns, unit: s.unit, him: { x: b.x, y: y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y, at.y, b.onGround, 1000 / 60, snap);
+  if (how.stands) s.stands = stand(s.stood, y, frame(cam, focus, bounds, v, 0, true, { buttons: btns, unit: s.unit, him: { x: b.x, y: y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y, at.y, b.onGround, 1000 / 60, snap);
   if (s.last) s.jolt = Math.max(s.jolt, (Math.abs(at.y - s.last.a) - Math.abs(plain.y - s.last.p)) * s.unit);
   s.last = { a: at.y, p: plain.y };
   const a = aheadOf(b, b.facing);
@@ -668,8 +671,9 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
     // Views of one size at one camera find the same (the notched and the plain often stand alike): once a step each.
     const met = new Map<string, string[]>();
     for (const s of all) {
-      const r = look(s, p);
-      if (!snappy && DEPTH_AT.has(s.name) && n % 2 === 0) {
+      const deep = !snappy && DEPTH_AT.has(s.name);
+      const r = look(s, p, deep ? DEEP : PAGE);
+      if (deep && n % 2 === 0) {
         const rise = riseOf(s, p);
         const c: Camera = { x: s.cam!.x, y: s.cam!.y, rise, him: { x: p.body.x + PLAYER.w / 2, y: s.stands } };
         const e = extremes.get(s.name) ?? { s, high: c, low: c, most: c, off: 0 };

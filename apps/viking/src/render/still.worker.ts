@@ -5,7 +5,7 @@ import type { Stage } from "@larshansen/pixelkit/stage";
 import { RISE } from "../alive/midground";
 import { DRIFT } from "../alive/rise";
 import { routeAt } from "../alive/speedcount";
-import { NONE, look, shotOf } from "../game/framewalk";
+import { DEEP, NONE, look, shotOf } from "../game/framewalk";
 import { ORDER, loadLevel } from "../levels/index";
 import type { View } from "../levels/types";
 import { quality } from "../view";
@@ -83,13 +83,14 @@ const levels = () => Promise.all([...ORDER, "encore"].map(async (id) => [id, awa
 const FAR = [0.12, 0.2, 0.4, 0.6, 0.8];
 const feel = createFeel({ sfx: { voice: () => undefined } });
 
-/** In the air: whatever is drawn otherwise than while he stands; and how many marks were laid side by side. */
-async function inTheAir(): Promise<{ wrong: string[]; marks: number }> {
+/** In the air, every other level (`half`, 0 or 1): whatever is drawn otherwise than while he stands; and how many marks were laid side by side. */
+async function inTheAir(half: number): Promise<{ wrong: string[]; marks: number }> {
   quality.rung = 4;
   const page = { createElement: () => new Canvas(), querySelector: () => null };
   const moved: string[] = [];
   let marks = 0;
-  for (const [id, def] of await levels()) {
+  for (const [i, [id, def]] of (await levels()).entries()) {
+    if (i % 2 !== half) continue;
     const { play, at } = routeAt(id, def, 5);
     for (const [w, h] of [[390, 844], [844, 390]] as const)
       for (const phase of [undefined, "night"] as (Phase | undefined)[])
@@ -127,9 +128,9 @@ async function inTheAir(): Promise<{ wrong: string[]; marks: number }> {
           marks += still.length;
           for (const up of [17, 40.6]) {
             const air = drawn(up);
-            const i = still.findIndex((d, n) => d !== air[n]);
-            if (i >= 0 || air.length !== still.length) {
-              moved.push(`${id} ${w}x${h} ${sky.phase} at x ${Math.round(p.x)}, ${up} px up: ${still[i]} -> ${air[i]}`);
+            const k = still.findIndex((d, n) => d !== air[n]);
+            if (k >= 0 || air.length !== still.length) {
+              moved.push(`${id} ${w}x${h} ${sky.phase} at x ${Math.round(p.x)}, ${up} px up: ${still[k]} -> ${air[k]}`);
               break;
             }
           }
@@ -148,7 +149,7 @@ async function overAJump(): Promise<{ wrong: string[]; marks: number }> {
         for (const by of [-2 * TILE, 2 * TILE]) {
           const s = shotOf(w, h, 3, "", NONE, !!def.closer);
           Object.assign(play.body, { x: p.x, y: p.y, vx: 0, vy: 0, onGround: true, facing: 1 });
-          look(s, play);
+          look(s, play, DEEP);
           const rows: { cam: number; row: number; ground: boolean }[] = [];
           // Up 48 px and down to where he lands, as he jumps; then half a second and more on the ground.
           const [v0, pull] = [-3.4, 0.12];
@@ -162,7 +163,7 @@ async function overAJump(): Promise<{ wrong: string[]; marks: number }> {
               if (b.onGround) (b.y = p.y + by), (vy = 0);
             }
             b.vy = vy;
-            look(s, play);
+            look(s, play, DEEP);
             rows.push({ cam: s.cam!.y, row: s.stands - s.cam!.y, ground: b.onGround });
           }
           const name = `${id} ${w}x${h} at x ${Math.round(p.x)}, ${by < 0 ? "up" : "down"}`;
@@ -183,9 +184,9 @@ async function overAJump(): Promise<{ wrong: string[]; marks: number }> {
   return { wrong, marks: 0 };
 }
 
-self.onmessage = async (e: MessageEvent<{ what: "air" | "jump" }>) => {
+self.onmessage = async (e: MessageEvent<{ what: number | "jump" }>) => {
   try {
-    self.postMessage(await (e.data.what === "air" ? inTheAir() : overAJump()));
+    self.postMessage(await (e.data.what === "jump" ? overAJump() : inTheAir(e.data.what)));
   } catch (err) {
     self.postMessage({ wrong: [String((err as Error)?.stack ?? err)], marks: 0 });
   }
