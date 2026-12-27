@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { ROLES } from "@larshansen/pixelkit/palette";
 import { PLAIN, wornIn, type Worn } from "../alive/dressed";
@@ -14,6 +14,13 @@ let band: readonly Worn[];
 beforeAll(async () => {
   def = await loadLevel("vigelandsparken");
   band = wornIn(def);
+});
+// The view and the park are left as they were: the other files of the suite are played in the same process.
+const was = { ...view };
+afterAll(() => {
+  Object.assign(view, was);
+  MOODS.clear();
+  at(-1e6, 1, -1);
 });
 const at = (x: number, facing: number, t: number) => heLooks({ him: { x, y: 300 }, facing, t } as unknown as View);
 /** One who stands at 1000, while he runs from `from` with `v` px a step. */
