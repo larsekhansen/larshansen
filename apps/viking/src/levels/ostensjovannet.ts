@@ -24,6 +24,7 @@ import { NOTICE, part, seenFrame, type Poses, type Upper } from "../alive/notice
 import { frame, paint, type Piece } from "../alive/frames";
 import { drawLook } from "../render/looks";
 import { plane } from "../alive/depth";
+import { DRESSED } from "../alive/dressed";
 import { crown } from "../alive/crown";
 import { rampOf } from "../alive/ramp";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
@@ -926,6 +927,8 @@ const NESTER = {
   sit: [frame("gull on its nest", FOE_INK, [NESTER_SIT, 0, 1], mark(["n.N.", ".NNN"], 6, -1)), frame("gull on its nest, breathing", FOE_INK, [NESTER_SIT, 0, 2], mark(["n.N.", ".NNN"], 6, 0))],
   up: NESTER_UP.map((rows, k) => frame(`gull rising to dive ${k + 1}`, FOE_INK, [rows.map((r) => r.padEnd(13, ".")), -1, 1]))
 };
+/** His pink, gone pale among the straws. */
+const HIS_STRAW = mix("#f07cc8", L.reedHead, 0.25);
 function nesterArt(e: Enemy, t: number) {
   const x = Math.round(e.x - 5);
   const y = Math.round(e.y);
@@ -933,6 +936,8 @@ function nesterArt(e: Enemy, t: number) {
     R(x - 3, y - 2, 16, 3, L.reedHead);
     R(x - 3, y - 2, 16, 1, mix(L.reedHead, WHITE, 0.2));
     for (let k = 0; k < 5; k++) R(x - 2 + k * 3, y - 3 - (k % 2), 2, 1, mix(L.reedHead, INK, 0.15));
+    // A straw or two of Loki's in it, like every nest on the lake tonight (order 141).
+    if (DRESSED.on) for (const [dx, dy, w] of e.def.offset === 10 ? [[-2, -1, 2], [8, 0, 3]] : [[1, 0, 3], [9, -1, 2], [11, 0, 1]]) R(x + dx, y + dy, w, 1, HIS_STRAW);
   });
   const f = windingUp(e, t) ? NESTER.up[view.reduced ? 0 : Math.floor(t / 4) % 2] : (seenFrame(e, t, NESTER_SEEN, FOE_INK) ?? NESTER.sit[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2]);
   // After dark a white gull glows in its crest's neon, the level's first (order 50): rising, its wing beat made the sheen's two
