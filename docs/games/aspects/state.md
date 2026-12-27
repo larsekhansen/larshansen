@@ -166,6 +166,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 27 December 2026 (the lead, after order 139, PR #485): 3.5.** For the first time something that is only scenery answers which way he faces, at once. It is one level. If a player takes one of the band for a statue that walks, this goes down: a test holds them apart by where they stand and what they wear, and nobody has played it.
+
 **Held on 26 December 2026 (the lead, after order 134, PR #469): 3.5.** These answer what he does, not that he passes: harder by his own feet, again if he steps back, and the place plays it back. The builder proposed half a step. No thumb has felt it.
 
 **Held on 26 December 2026 (the lead, after order 133, PR #467): 3.5.** The answer a flag gives is the one orders 129 and 131 gave, at ten more flags. Nobody has felt it on a phone.
@@ -305,6 +307,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 27 December 2026 (the lead, after order 139, PR #485): 3.** One level more with an idea of its own, and nine moments in it. Nothing new to do, and no curve for the whole game.
+
 **Held on 26 December 2026 (the lead, after order 137, PR #479): 3.** Three moments to tell about: the hut full of lamps, the camp with nobody in it, and the bust that is chocolate. Still nothing new to do, and no curve for the whole game.
 
 **Held on 26 December 2026 (the lead, after order 136, PR #476): 3.** Two moments to tell about, at the church tower and at Ekeberg's last flag. Whether a runner sees the second is not known. Nothing new to do, and there is still no curve for the whole game.
@@ -426,6 +430,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 27 December 2026 (the lead, after order 139, PR #485): 3.5.** The park is about people who hold one another, and that is what each flag gives back. Lars has not been asked again whether it feels like Oslo.
 
 **Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** At each flag in the forest something is taken away and something quieter comes, and it stays. At Bygdøy what comes back is what the museums keep. Lars has not been asked again whether it feels like Oslo.
 
@@ -934,6 +940,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 27 December 2026 (the lead, after order 139, PR #485): 3.5.** A joke made of the level's own rule, new at each of nine stretches and seen by one who only runs: measured, somebody plays for more than a second and somebody is caught at every one (`apps/viking/tools/review/o139/after.md`). Twelve levels of sixteen are dressed up. The builder proposed no step. Nobody outside the work has said what the game is about.
 
 **Held on 26 December 2026 (the lead, after order 137, PR #479): 3.5.** A trickster who is afraid of the dark, in the level whose whole idea is the dark (`apps/viking/tools/review/o137/after.md`). Eleven levels of sixteen are dressed up, all of line 1 among them. The builder proposed half a step at Nordmarka. Nobody outside the work has said what the game is about.
 

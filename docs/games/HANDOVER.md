@@ -3665,6 +3665,7 @@ Before: `tools/review/o139/before.md`; after, with every number: `after.md`; sco
 - **Nobody may take them for the statues that walk.** `levels/vigelandsparkenHis.test.ts`: on the park's stone, never a step, never the red. Whoever adds one adds it to that test's list of names.
 - **`alive/dressed.test.ts` has the park in it**, with two allowances of its own: its figures' feet are measured from the figures and not from the stone they stand on, and the harp and the Monolith are in view two thirds of a second before their flag, not a whole one.
 - **Korketrekkeren is not begun.** The order says that a park that is very good and no snowball is a good round. The order's part 2 stands as it is written, for a round of its own.
+- **Issues**: #486 (what is left), and #487 for Lars.
 
 ## Known weak spots, as of order 16
 
