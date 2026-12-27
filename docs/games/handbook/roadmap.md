@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Three levels of line 2 are left to dress (#457): Østensjøvannet, Bjørvika and Gamlebyen.
+Order 141, Swan Lake (`orders/141-swan-lake.md`, branch `swan-lake`): Østensjøvannet dressed by one idea, a whole ballet with only Loki in it, and the birds who live there take it home for their nests (#457; Q1, W2, S4, P5); its swans and gulls have seen him (#465); and, if there is time, the seams in Korketrekkeren's snow (#489) and Slottet's crowd before the gap.
 
 ## Next
 
