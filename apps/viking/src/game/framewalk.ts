@@ -25,13 +25,12 @@ import { BAND_CLEAR, LANGKAIA_BAND, bandLayout, groundTop, lowestTop, readFoot, 
 import { LANGKAIA_AIR, nearMotes, snowOff, type Air } from "../alive/air";
 import { snowfall } from "@larshansen/pixelkit/sky";
 import { view } from "@larshansen/pixelkit/paint";
-import { soften, streetAt } from "../alive/rise";
+import { floorAt, soften, stand, streetAt, streetRest, type Stand } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
-import { createZone, frameArena, lookUp, type Zone } from "../alive/arena";
-import { AHEAD_STEPS, arrowFor, backCut, createLead, leadOf, threats, wayOf, type Lead } from "../alive/lead";
+import { createZone, frameArena, lookUp, padSides, type Zone } from "../alive/arena";
+import { AHEAD_STEPS, arrowFor, backCut, createLead, leadOf, movedBy, seated, threats, wayOf, type Lead } from "../alive/lead";
 import { closerView, lookDown, type Less } from "../alive/closer";
 import { WINDUP, enemyBox, type Enemy } from "./enemies";
-import { padSides } from "../view";
 
 // The walk of `game/frame.test.ts` (orders 21 to 65; what it holds is said there), in a module of its own since order 65 so each level's
 // walk runs in a worker (`game/frame.worker.ts`), four side by side. On the suite's thread, after the reduced-motion test, the same walk
@@ -97,6 +96,11 @@ export interface Shot {
   cam: { x: number; y: number } | null;
   /** The height the camera holds while he is in the air (order 78, the kit's `steady`). */
   keep: { y: number | null };
+  /** Where he stands, for all that is far away (order 138, `stand` in `alive/rise.ts`): the row on the screen, and the height in the world. */
+  stood: Stand;
+  /** How far the camera stands from its rest for the street now, art pixels (`riseOf`). */
+  off: number;
+  stands: number;
   /** A boss's arena framed (order 83, `alive/arena.ts`), as the page frames it. */
   zone: Zone;
   /** The camera's lead (order 84, `alive/lead.ts`), as the page has it. */
@@ -145,7 +149,7 @@ export function shotOf(w: number, h: number, dpr: number, label: string, safe: I
   const { min, less } = closerView(w, h, dpr, closer);
   const v = viewFor(w, h, dpr, min);
   const unit = v.k / dpr;
-  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe, MIRROR), cam: null, keep: { y: null }, zone: createZone(), lead: createLead(), px: null, less, lift: 0, jolt: 0, move: 0, last: null };
+  return { name: `${w}x${h}@${dpr}${label}`, css: { w, h }, safe, view: { ...v, dpr }, unit, bar: (barOf(w, h, safe) * dpr) / v.k, slots: padLayout(w, h, safe, MIRROR), cam: null, keep: { y: null }, stood: { row: null, top: 0, street: NaN, floor: NaN }, off: 0, stands: 0, zone: createZone(), lead: createLead(), px: null, less, lift: 0, jolt: 0, move: 0, last: null };
 }
 
 function shots(closer: boolean): Shot[] {
@@ -172,8 +176,11 @@ export function buttons(s: Shot, p: Play): Rect[] {
 export interface How {
   lead: boolean;
   threats: boolean;
+  /** Where he stands reckoned too, for all that is far away (order 138): only for who asks for it. */
+  stands?: boolean;
 }
 const PAGE: How = { lead: true, threats: PLANT !== "blind" };
+export const DEEP: How = { ...PAGE, stands: true };
 
 /** One step of the camera at this size, as `camera()` in main.ts does it: true if he and the ground ahead are clear. */
 export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift: number } {
@@ -183,23 +190,24 @@ export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift:
   const snap = s.cam === null;
   // His height as the camera follows it: held while he is in the air, within its window (order 78).
   const y = steady(s.keep, b.y + PLAYER.h / 2, b.onGround, v.h * WINDOW, snap);
-  const focus: Focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y, facing: b.facing };
+  const focus: Focus = { x: b.x + PLAYER.w / 2, y, facing: b.facing };
   // His lead (order 84), then a boss's arena framed while he is in it and it is awake (order 83), or else what can reach him kept in
   // view (order 84), as `camera()` in main.ts asks feel's file (`framing`).
   // His motion in the last step, what carries him included (order 95, `dangerOf`); the threats, then the arena eased from there.
-  const moved = s.px === null ? b.vx : b.x - s.px;
+  focus.x += seated(s.lead, p, v.w, 1000 / 60, snap);
+  const moved = movedBy(s.lead, b.vx, s.px === null ? b.vx : b.x - s.px, 1000 / 60, snap);
   s.px = b.x;
   if (how.lead) {
     focus.x += leadOf(s.lead, focus.facing, b.vx, 1000 / 60, snap, p.riding, s.less.w, wayOf(p, moved));
     if (s.less.w) focus.x = backCut(s.lead, focus.x, s.less.w, v.w, p.map.width, p.def.closer?.opens);
     focus.facing = 0;
   }
-  if (how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing, moved, s.less.w ? s.lead : undefined);
+  if (how.threats) threats(p, focus, v.w, Math.sign(s.lead.face) || b.facing, moved, s.less.w ? s.lead : undefined, { lead: s.lead, elapsedMs: 1000 / 60, snap });
   frameArena(s.zone, p, focus, v.w, 1000 / 60, snap, false, how.lead && v.w > v.h ? padSides(buttons(s, p), s.css.w, s.unit) : undefined);
   focus.lookUp = lookUp(p.def.above, b.x + PLAYER.w / 2, focus.y, v.h, s.bar);
   // A closer view looks down where a drop is deeper than it shows (order 130): the height it follows, so its lowest goes down with it.
   if (s.less.h) focus.y += lookDown(p.def.closer, b.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, s.less.short);
-  const floor = p.def.floor?.(focus.x) ?? p.map.height;
+  const floor = floorAt(s.stood, p.def, focus.x, p.map.height, 1000 / 60, snap);
   const bottom = v.h > v.w ? Math.max(floor, Math.round(focus.y + v.h / 3)) : floor;
   const bounds = { width: p.map.width, bottom, top: s.bar };
   const plain = frame(cam, focus, bounds, v, 1000 / 60, snap);
@@ -207,6 +215,7 @@ export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift:
   const at = frame(cam, focus, bounds, v, 1000 / 60, snap, { buttons: btns, unit: s.unit, him: b, facing: b.facing, vy: b.vy });
   if (s.cam) s.move = Math.max(s.move, Math.abs(at.y - s.cam.y) * s.unit);
   s.cam = at;
+  if (how.stands) s.stands = stand(s.stood, y, frame(cam, focus, bounds, v, 0, true, { buttons: btns, unit: s.unit, him: { x: b.x, y: y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y, at.y, b.onGround, 1000 / 60, snap);
   if (s.last) s.jolt = Math.max(s.jolt, (Math.abs(at.y - s.last.a) - Math.abs(plain.y - s.last.p)) * s.unit);
   s.last = { a: at.y, p: plain.y };
   const a = aheadOf(b, b.facing);
@@ -481,11 +490,14 @@ function riseOf(s: Shot, p: Play): number {
   const v = s.view;
   const at = s.cam!;
   const b = p.body;
-  const fx = b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0);
+  const fx = b.x + PLAYER.w / 2 + s.lead.seat;
   const rf = { x: fx, y: streetAt(p.map, p.def, fx) - PLAYER.h / 2, facing: b.facing };
-  const floor = p.def.floor?.(fx) ?? p.map.height;
+  const { floor } = s.stood;
   const rb = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(rf.y + v.h / 3)) : floor, top: s.bar };
-  return soften(frame(at, rf, rb, v, 0, true, { buttons: buttons(s, p), unit: s.unit, him: { x: b.x, y: rf.y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y - at.y);
+  const rest = frame(at, rf, rb, v, 0, true, { buttons: buttons(s, p), unit: s.unit, him: { x: b.x, y: rf.y - PLAYER.h / 2 }, facing: b.facing, vy: 0 }).y;
+  s.off = Math.abs(rest - at.y);
+  // Asked every other step.
+  return soften(streetRest(s.stood, rest, 1000 / 30, false) - at.y);
 }
 
 /** The screens the layers' share of the vertical is checked at (order 81): a phone upright and on its side. */
@@ -638,7 +650,7 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
   const talk: string[] = [];
   // The near band (order 81), on the classic walk; and the camera's highest and lowest at two screens, and where it rose most.
   const band = snappy ? undefined : def.art.band ?? (id === "langkaia" ? LANGKAIA_BAND : undefined);
-  const extremes = new Map<string, { s: Shot; high: Camera; low: Camera; most: Camera }>();
+  const extremes = new Map<string, { s: Shot; high: Camera; low: Camera; most: Camera; off: number }>();
   const bands: string[] = [];
   // The air in front of the lane (order 86), on the classic walk; and the kit's snow where it falls (order 96).
   const air = snappy ? undefined : def.art.air ?? (id === "langkaia" ? LANGKAIA_AIR : undefined);
@@ -659,14 +671,15 @@ export async function walkLevel(id: string, feel: Feel = CLASSIC): Promise<Walke
     // Views of one size at one camera find the same (the notched and the plain often stand alike): once a step each.
     const met = new Map<string, string[]>();
     for (const s of all) {
-      const r = look(s, p);
-      if (!snappy && DEPTH_AT.has(s.name) && n % 2 === 0) {
+      const deep = !snappy && DEPTH_AT.has(s.name);
+      const r = look(s, p, deep ? DEEP : PAGE);
+      if (deep && n % 2 === 0) {
         const rise = riseOf(s, p);
-        const c: Camera = { x: s.cam!.x, y: s.cam!.y, rise, him: { x: p.body.x + PLAYER.w / 2, y: p.body.y + PLAYER.h / 2 } };
-        const e = extremes.get(s.name) ?? { s, high: c, low: c, most: c };
+        const c: Camera = { x: s.cam!.x, y: s.cam!.y, rise, him: { x: p.body.x + PLAYER.w / 2, y: s.stands } };
+        const e = extremes.get(s.name) ?? { s, high: c, low: c, most: c, off: 0 };
         if (c.y < e.high.y) e.high = c;
         if (c.y > e.low.y) e.low = c;
-        if (Math.abs(c.rise) > Math.abs(e.most.rise)) e.most = c;
+        if (s.off > e.off) (e.most = c), (e.off = s.off);
         extremes.set(s.name, e);
       }
       if ((air?.near || snowy) && n % 3 === 0 && airs.length < 8) for (const f of airFaults(s, p, air, false, snowy)) if (airs.length < 8 && !airs.some((b) => b.endsWith(f))) airs.push(`${s.name}, step ${n}: ${f}`);

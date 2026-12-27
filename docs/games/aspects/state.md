@@ -201,6 +201,8 @@ Decision: 2.5. ASSESS 3 (every event answered) and RED 2 (no hold on the stomp, 
 
 ## P6 Camera & framing: 3.5 of 5 (target 4, weight 3, confidence medium)
 
+**Held on 27 December 2026 (the lead, after order 138, PR #482): 3.5.** The way it follows is as it was; what it is told to follow no longer jumps. The largest jerk went from 60 px a frame to 10, and what can reach him is seen as early as before but for one step in Korketrekkeren. The builder proposed a little up. Whether the softer way to a threat feels slow is for a hand to say, and it could pull this down.
+
 **Held on 26 December 2026 (the lead, after order 135, PR #473): 3.5.** The camera is as it was.
 
 **Held on 25 December 2026 (the lead, after order 130, PR #459): 3.5.** As far ahead at a full run as before in a view a sixth narrower, and turning on plain ground is no faster. Against it: he runs 26 to 32 px from the edge behind him, and a quarter of a second after a turn he sees up to 39 px less the new way in five levels. Whether the view follows or swings is for a hand to say.
@@ -589,6 +591,8 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 
 ## V5 Depth, parallax & layering: 4 of 5 (target 5, weight 3, confidence medium)
 
+**Held on 27 December 2026 (the lead, after order 138, PR #482): 4.** The 4 was given while nobody knew that upright the far layers jumped with him in eleven levels of sixteen, by up to 40 art px; it would have been lower had it been known. That is gone, every level is held to it by `render/still.test.ts`, and a far layer goes its share between two pixels too (`apps/viking/tools/review/o138/after.md`). So the 4 is earned now and not moved. The builder proposed half a step. For more, somebody must have scrolled it on a phone.
+
 **Held after order 126 (the lead, 24 December 2026): 4.** Nordmarka's dark gives three more rows of depth, and mist lies between the rows in Gamlebyen and at Østensjøvannet. No layer and no speed is new.
 
 **Held after order 124 (the lead, 23 December 2026): 4.** The farther rows go down in value so that the light between them stands out, and cast shade joins the street's backdrop to the ground in eleven places. No layer and no speed is new.
@@ -619,6 +623,8 @@ Red team: uphold (2.5 to 2.5). Four layers with aerial fade are visible (Vigelan
 - **G43** (V5.5; impact 2, effort S): No vertical parallax on tall screens and climbing levels.
 
 ## V6 Animation & effects: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 27 December 2026 (the lead, after order 138, PR #482): 3.5.** The moon and a cloud come by degrees, and lamps far off no longer hop. Nobody has watched it on a phone.
 
 **Held on 25 December 2026 (the lead, after order 132, PR #464): 3.5.** 23 looks have poses with a thought in them, where each had a cycle of four (`apps/viking/tools/review/o132/after.md`). The builder proposed half a step. It waits for what it has waited for since order 94: nobody has watched any of it at speed on a phone, and 21 enemies, most of them those who throw, are not drawn yet.
 
@@ -787,6 +793,8 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 - **G78** (I2.2; impact 1, effort S): Map station targets unmeasured; the bar takes 27 % of a small phone on the map.
 
 ## T1 Performance, frame pacing & loading: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 27 December 2026 (the lead, after order 138, PR #482): 3.5.** A frame costs what it did. On the lower rungs of quality a jump costs what standing does (Ekeberg 20 to 22 ms before, 12 to 14 now). Motion is measured over the whole game by `tools/motion.ts`. Still no number from a phone (G51).
 
 **Held after order 125 (the lead, 24 December 2026): 3.5.** Since order 125 (ADR 0103) large pieces are made in strips as the view reaches them and with less work. On the Pi, over all seventeen routes both ways up, the frames that held by more than 12 ms because something was made went from 143 to 58, the worst from 242 ms to 25; the mean frame at the 85 places 25.5 to 24.6 ms upright and 24.2 to 22.3 on its side; canvases kept on its side 248 megapixels to 91; every picture byte-identical. `tools/first.ts` times every frame of a route from a cold page and `game/making.test.ts` holds the rule without a clock (T1.3-2 partly, T1.7-2). The implementer proposed 4. Held, because what 4 asks for is still missing: no frame time from a phone (G51, #180), a level's first frame still two thirds of its extra cost upright and three quarters on its side, and the browser's own clearing up, 12 to 60 ms in some frame of every route, untouched (`apps/viking/tools/review/o125/after.md`). A phone that keeps up at Akershus moves it to 4.
 

@@ -45,7 +45,7 @@ describe("the view stands where it will stand", () => {
     expect(asked).toBeGreaterThan(0);
     // Before the bar is measured (it folds as a level is on) and before the room is asked for.
     expect(asked).toBeLessThan(camera.indexOf("header.getBoundingClientRect()"));
-    expect(asked).toBeLessThan(camera.indexOf("padKit.room("));
+    expect(asked).toBeLessThan(camera.indexOf("at = room(at, cam"));
   });
 
   test("the room is kept while the buttons are up and under the pause, not under a level's other cards", () => {

@@ -35,10 +35,11 @@ const SHORT_NAMED: Record<string, number> = { akerselva: 14.5 };
 /**
  * How much faster than in the page's own view on the same walk the view may go across in a step, art px, by name: Ekeberg at column 13 and
  * Vigelandsparken at column 176, where he turns round to an enemy and the view hurries to show it. No level's is over `FASTEST`, a little
- * over the most of any of them before (Stortinget, 18.4).
+ * over the most of any of them before (Stortinget, 18.4). Since order 138 the view comes to what can reach him by degrees, and at Rådhuset and
+ * Akerselva that slowed the page's own view more than the closer one: 11.3 and 13.6 px, both 16 before; 11.7 and 12.6, before 16.5 and 13.5.
  */
 const FASTER = 0.5;
-const FASTER_NAMED: Record<string, number> = { ekeberg: 1.5, vigelandsparken: 3.2 };
+const FASTER_NAMED: Record<string, number> = { ekeberg: 1.5, vigelandsparken: 3.2, radhuset: 2.6, akerselva: 1.4 };
 const FASTEST = 18.5;
 
 describe("a level drawn closer (order 130)", () => {
@@ -84,8 +85,9 @@ describe("a level drawn closer (order 130)", () => {
         if (s.pace.x[1] > Math.min(FASTEST, s.pace.x[0] + (FASTER_NAMED[id] ?? FASTER))) bad.push(`${id} ${s.phone}: the view goes ${s.pace.x[1].toFixed(1)} px in a step, ${s.pace.x[0].toFixed(1)} in the page's own (${s.pace.where})`);
         // Down, as it stops looking up at Stortinget (column 28) and Ekeberg (column 211): 12 at the most, 9.9 before.
         if (s.pace.y[1] > Math.max(12.1, s.pace.y[0])) bad.push(`${id} ${s.phone}: the view goes ${s.pace.y[1].toFixed(1)} px up or down in a step`);
-        // A ledge behind him he turns round to: a second in view and more, out of it under half a second.
-        for (const l of s.land.later) if (l.before < 25 && !(l.had >= 60 && l.out < 30)) bad.push(`${id} ${s.phone}: ${l.said}`);
+        // A ledge behind him he turns round to: a second in view and more, out of it half a second (Langkaia at column 212: 31 steps, 28
+        // until the view came to a threat and left it by degrees, order 138).
+        for (const l of s.land.later) if (l.before < 25 && !(l.had >= 60 && l.out < 32)) bad.push(`${id} ${s.phone}: ${l.said}`);
       }
     console.log(`Ahead of him, the page's own view to the closer one:\n  ${said.join("\n  ")}`);
     expect(bad).toEqual([]);

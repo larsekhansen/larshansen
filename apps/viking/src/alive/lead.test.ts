@@ -3,7 +3,7 @@ import { LOOK_AHEAD, follow } from "@larshansen/pixelkit/camera";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { SNAPPY } from "@larshansen/pixelkit/snappy";
 import { viewFor } from "@larshansen/pixelkit/stage";
-import { AHEAD_STEPS, EASY, LAG, ROOM, TURN_STEPS, arrowFor, backCut, createLead, dangerOf, leadOf, threats } from "./lead";
+import { AHEAD_STEPS, EASY, LAG, ROOM, TURN_STEPS, arrowFor, backCut, createLead, dangerOf, leadOf, movedBy, threats } from "./lead";
 import { closerView } from "./closer";
 import { WINDUP, enemyBox, type EnemyDef } from "../game/enemies";
 import { newPlay, stepPlay, type Play, type PlayIntent } from "../game/play";
@@ -329,5 +329,38 @@ describe("a threat he only faces, and him at the side (order 95, #274)", () => {
         const hx = p.body.x + PLAYER.w / 2 - at.x;
         expect(Math.min(hx, v.w - hx)).toBeGreaterThanOrEqual(EASY - 0.5);
       }
+  });
+});
+
+describe("the view does not jerk for what can reach him (order 138)", () => {
+  test("what carries him a pixel in one step and two in the next is nearly one pace; faster counts at once", () => {
+    const lead = createLead();
+    movedBy(lead, 2, 2, STEP, true);
+    const paces = Array.from({ length: 60 }, (_, n) => movedBy(lead, 0, n % 2 ? 2 : 1, STEP, false)).slice(20);
+    expect(Math.max(...paces) - Math.min(...paces)).toBeLessThan(1 / 3);
+    expect(movedBy(createLead(), 2, 2, STEP, false)).toBe(2);
+    // Put somewhere else, his own speed.
+    expect(movedBy(createLead(), 0, -400, STEP, false)).toBe(0);
+  });
+  test("a turn or a start beside a walker moves its aim by degrees", () => {
+    const p = newPlay(levelWith([{ kind: "walker", look: "rat", c: 40, r: 13, range: 30, speed: 0.35, dir: -1 }]), { feel: SNAPPY });
+    const lead = createLead();
+    const aim = (vx: number, snap = false) => {
+      p.body.vx = vx;
+      const focus = { x: p.body.x + PLAYER.w / 2, y: 0, facing: 0 };
+      return threats(p, focus, 235, 1, movedBy(lead, vx, vx, STEP, snap), undefined, { lead, elapsedMs: STEP, snap });
+    };
+    p.body.x = p.enemies[0].x - 140;
+    aim(0, true);
+    let [last, most] = [aim(0), 0];
+    for (let n = 0; n < 60; n++) {
+      const to = aim(2);
+      most = Math.max(most, Math.abs(to - last));
+      last = to;
+    }
+    const at = threats(p, { x: p.body.x + PLAYER.w / 2, y: 0, facing: 0 }, 235, 1, 2);
+    expect(at).toBeGreaterThan(20);
+    expect(last).toBeCloseTo(at, 0);
+    expect(most).toBeLessThan(at / 3);
   });
 });

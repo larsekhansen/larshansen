@@ -1122,6 +1122,7 @@ export const AKERSHUS: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: () => -up(), 0.2: () => -up(), 0.4: () => -up() },
     dressed,
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): the fortress's towers and walls, and trees on its banks.
     midground: { kinds: ["tower", "wall", "tree", "wall", "tree"], seed: 51, farther: { kinds: ["tower", "ship", "wall", "ship"] } },

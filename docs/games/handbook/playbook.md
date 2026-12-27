@@ -84,6 +84,17 @@ browsers. It writes `~/.cache/claude-scratch-larshansen/review/oNN-check.txt` (a
 Wanted: exit 0 everywhere, 0 fail, under 60,000 bytes, "28 of 28 byte-identical", "N of N
 addresses came up as named".
 
+**Measure what moves** (order 138, ADR 0117). A still picture never shows a hill that jumps. Every round that touches a layer, the sky or the camera runs this on main's build and on its own, one after the other and alone (eleven minutes each,
+two browsers), and compares the lists:
+
+```bash
+cd apps/viking && bun tools/motion.ts <dist> --out=<file.jsonl>      # --levels=ekeberg --phone=iphone for one of them
+```
+
+It plays every level by its proved route, upright and on its side, and gives four lists, the worst first: a layer that moves otherwise than its share, what shivers, what pops, where the camera jerks. Look at the worst of each as strips
+before you mend anything: sails, coins and trains are on them too. The number that must stay near nought ends each level's line: how far each far
+layer goes up and down with him in the air and the camera at rest.
+
 The mirrored pad's walk is not in the suite (about 50 s on the Pi; order 102, ADR 0084). Run it when the pad, the camera or a level's
 start changes: `cd apps/viking && MIRROR=1 bun test src/game/frame.test.ts -t "pad does not hide"`. Known since order 102: one hole
 under a far layer's foot at Korketrekkeren at 844 x 390 (`o102/after.md`); everything else passes.

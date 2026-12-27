@@ -2,7 +2,7 @@ import { R, ctx, layerX, light, target, view, type LightKind } from "@larshansen
 import { ENEMY } from "@larshansen/pixelkit/palette";
 import type { Stage } from "@larshansen/pixelkit/stage";
 import type { LevelDef, View } from "../levels/types";
-import { FAR_VIEW_H } from "../render/backdrop";
+import { farDown, standsAt } from "../render/farpass";
 import { farAirOf, hazeOf } from "../render/haze";
 import { quality } from "../view";
 import { stamp, type Frame } from "./frames";
@@ -31,7 +31,7 @@ const GROUND_SHARE = 0.22;
 /** With reduced motion there is no ring and nothing falls: a piece fades to its plain self in this many steps. */
 export const FADE = 30;
 
-const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: View["him"]; dark: boolean } = { t: 0, him: { x: 0, y: 0 }, dark: false, flags: [], rune: null, def: null };
+const now: { t: number; flags: View["flags"]; rune: { at: number; x: number; y: number } | null; def: LevelDef | null; him: View["him"]; stands: number; dark: boolean } = { t: 0, him: { x: 0, y: 0 }, stands: 0, dark: false, flags: [], rune: null, def: null };
 /** A piece has made a sound of its own, at an x (order 131: his wig, going in behind the curtain): `render/feel.ts` plays it at the next step. */
 export const heard: { x: number | null } = { x: null };
 
@@ -43,6 +43,7 @@ export function flagsAt(def: LevelDef, v: View) {
   now.def = def;
   now.t = v.t;
   now.him = v.him;
+  now.stands = standsAt(v);
   now.dark = v.sky.phase !== "day";
   now.flags = v.flags;
   if (now.rune && now.rune.at > v.t) now.rune = null;
@@ -170,9 +171,9 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false,
   if (!DRESSED.on) return;
   const s = at === 1 || view.reduced ? 0 : Math.round((1 - at) * RISE.now);
   // The camera as the layer's own canvas has it (main.ts's `farPass`): a level's own climb is reckoned from it too.
-  // On an upright screen that is `down` further (the layer is drawn for a view `FAR_VIEW_H` high round him), which is taken off again there.
+  // On an upright screen that is `down` further (`farDown`), which is taken off again there.
   const camY = view.camY;
-  const down = at !== 1 && view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(now.him.y - view.camYf - FAR_VIEW_H / 2)) : 0;
+  const down = at !== 1 ? farDown(now.stands, def) : 0;
   view.camY += s;
   for (const w of wornIn(def)) {
     if (w.at !== at || !!w.late !== late || !!w.dark !== dark) continue;

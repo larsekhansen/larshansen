@@ -806,6 +806,20 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## Only when it moves (138)
+
+Phone upright. When you jumped, the hills, the sun and
+whole towns jumped with you, in eleven levels. No
+picture ever showed it. Now they stand still. Jump a
+lot, on the ground and up on to things:
+https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=1240
+https://larshansen.dev/viking/?debug&told&level=nabolaget&x=1230
+https://larshansen.dev/viking/?debug&told&level=bjorvika&x=1300
+1. Does anything far away still move when it should not?
+2. The view goes more softly to what is near you, and to
+   a boss as it wakes. Is it as quick in your hand as it
+   was, or has it become slow?
+
 ## He is afraid of the dark (137)
 
 Nordmarka, phone upright, in a dark room if you can.

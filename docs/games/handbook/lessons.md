@@ -29,6 +29,16 @@ What went wrong or nearly did, and what to do differently. Earlier lessons are i
 
 ## What went wrong in the machinery
 
+- **A picture can only show what is wrong when nothing moves** (order 138): on a phone held upright the hills, the sun and whole towns jumped when he did, for sixty orders, in eleven levels. Every round took pictures, hundreds of them, and the
+  tool that takes them puts the camera on him at once, also in mid jump: it hid the fault every time. *What moves is measured as it moves: play the whole game frame by frame with the page's own camera, and list what does what it should not
+  (`tools/motion.ts`).*
+- **A thing put right may show the next one** (order 138): when the hills no longer hopped, one could see that they shivered. When they no longer shivered, that the moon hopped. *After each mend, run the whole list again, not only the line one mended.*
+- **The camera was not the one that jerked** (order 138): its ease is as smooth as an ease is. It was told to go somewhere that jumped: a level's floor by columns, a threat that was there from one step to the next. *Look at what a smooth thing is given,
+  before making it smoother.*
+- **A test can make the others slow** (order 138): the new one took fifteen seconds, and the suite seventy-five more. It drew every level and kept what a page keeps, and every file after it in the same thread took up to twice its time. *Time the
+  whole suite, file by file against main's (`--reporter=junit`), and give a test that draws much a worker of its own.*
+- **A half-second's softness must be asked of the promises** (order 138): the first easing of the view had a crow at Vigelandsparken seen two steps too late for the promise that what can reach him is seen a second before. The frame walk said so in a minute.
+  *Ease away from a threat, or toward it at once and slowly after; and let the walk decide the number.*
 - **A lamp in the dark is asked pixel by pixel, not by eye** (order 137): thirty night-lights in a level whose whole idea is that he sees only what his own lamp shows. A test lays every pixel of them, mist too, against everything he looks for, and says
   which lamp lies on which coin. The same test at Bygdøy found the corner of a picture frame over a rope of the Oseberg ship, that nobody had seen in a picture. *What must never touch gets a test that lays the one on the other, and it first counts that
   there is something there: its first run had found an empty ship.*

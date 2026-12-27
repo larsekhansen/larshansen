@@ -7,7 +7,7 @@ import { ORDER } from "../levels/index";
 import { LINE_Y, STATIONS, stationX } from "../levels/kart";
 import * as ROUTES from "../levels/routes";
 import type { LevelDef } from "../levels/types";
-import { FAR_VIEW_H } from "../render/backdrop";
+import { farDown } from "../render/farpass";
 import { ANY_METHOD } from "../render/fields";
 import { airOf } from "../render/haze";
 import { DPR, SKIES, framed, rgbaOf, viewOf, type Place } from "../render/uprightframe";
@@ -137,7 +137,7 @@ export function passesAt(id: string, def: LevelDef, play: Play, at: Place, uprig
   const sky = SKIES[SKIES.length - 1].sky(def);
   const him = { x: at.x + PLAYER.w / 2, y: at.y + PLAYER.h / 2 };
   const v = viewOf(sky, at.t, him);
-  const dy = view.h > view.w && view.h > FAR_VIEW_H && !def.underground ? Math.max(0, Math.round(him.y - view.camYf - FAR_VIEW_H / 2)) : 0;
+  const dy = farDown(him.y, def);
   const air = def.art.air ?? (id === "langkaia" ? LANGKAIA_AIR : undefined);
   const colour = airOf(def, sky.phase);
   const mid = def.art.midground ?? (id === "langkaia" ? LANGKAIA_MID : undefined);

@@ -1,3 +1,4 @@
+import { EASE_MS } from "@larshansen/pixelkit/camera";
 import { TILE } from "@larshansen/pixelkit/config";
 import { rampHeight, type TileMap } from "@larshansen/pixelkit/tilemap";
 import type { LevelDef } from "../levels/types";
@@ -20,6 +21,59 @@ export const REACH = 160;
 export const PART = 32;
 /** The view's rise as the layers take it: itself while small, easing toward `PART` either way. */
 export const soften = (rise: number) => PART * Math.tanh(rise / PART);
+
+// Where he stands, for all that is far away (order 138, ADR 0117: `render/farpass.ts` places the far layers by it).
+
+/** The row of the screen he stands at, as the far layers have it, and the top of the view then: the page keeps one, and so does each screen of a test. */
+export interface Stand {
+  row: number | null;
+  top: number;
+  /** Where the view rests for him on the street here, as the camera has come to it (`streetRest`). */
+  street: number;
+  /** The lowest the view goes here, as it has come to it (`floorAt`). */
+  floor: number;
+}
+/** From where it was toward where it rests, as the kit's camera eases. */
+const eased = (was: number, to: number, elapsedMs: number) => (Math.abs(to - was) < 0.01 ? to : was + (to - was) * (1 - Math.exp(-elapsedMs / EASE_MS)));
+/** How fast that row may move while the camera rests and he is on the ground (art pixels a sixtieth of a second): a drift, not a hop. */
+export const DRIFT = 0.4;
+
+/**
+ * The height he stands at (the world row of his middle) for all that is far away. `y`: the height the camera follows, held while he is in
+ * the air (the kit's `steady`); `rest`: the top of the view where that camera comes to rest with him standing there; `top`: where it is now.
+ *
+ * At rest it is his own height, so a still picture is as it always was. In a jump it does not change. And when he lands on something higher
+ * or lower it goes with the camera and not before it: what is kept is the *row* he stands at on the screen, the same nearly everywhere, so
+ * the camera may be on its way and the row does not change. (The height itself held, and let go as he lands, made everything far away hop
+ * once, just then.) Where the row does change (at a level's top and foot, in a boss's frame) it eases as the camera does, but no faster
+ * than the camera moves: with the camera at rest it stands in the air (`grounded`), and drifts (`DRIFT`) once he is down.
+ */
+export function stand(keep: Stand, y: number, rest: number, top: number, grounded: boolean, elapsedMs: number, snap: boolean): number {
+  if (snap || keep.row === null) {
+    Object.assign(keep, { row: y - top, top });
+    return y;
+  }
+  const most = Math.abs(top - keep.top) + (grounded ? (DRIFT * elapsedMs * 60) / 1000 : 0);
+  keep.row += Math.max(-most, Math.min(most, eased(keep.row, y - rest, elapsedMs) - keep.row));
+  keep.top = top;
+  return top + keep.row;
+}
+
+/**
+ * How low the view goes with its middle at `x`, art pixels: the level's own floor there (or the map's foot, `foot`), come to as the camera
+ * eases. A level says it column by column, and a step of it is eighty pixels: the camera set off after it from rest at ten pixels a frame.
+ */
+export const floorAt = (keep: Stand, def: Pick<LevelDef, "floor">, x: number, foot: number, elapsedMs: number, snap: boolean) => {
+  const to = def.floor?.(x) ?? foot;
+  return (keep.floor = snap || Number.isNaN(keep.floor) ? to : eased(keep.floor, to, elapsedMs));
+};
+
+/**
+ * Where the view rests for him on the street here (`rest`), as the camera comes to it: eased with it. Where the
+ * view rests goes a step at a column (`floorAt`), for him and on the street alike: the camera eased after it, and the far layers, whose share
+ * is what lies between the two, hopped up by the step and sank back.
+ */
+export const streetRest = (keep: Stand, rest: number, elapsedMs: number, snap: boolean) => (keep.street = snap || Number.isNaN(keep.street) ? rest : eased(keep.street, rest, elapsedMs));
 
 const LINES = new WeakMap<TileMap, Float32Array>();
 /** The columns of each map with nothing at their foot: no top, no ramp, no ground of the level's own (a pit he falls out of). */

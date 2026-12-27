@@ -1438,6 +1438,7 @@ export const RADHUSET: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: () => -up(), 0.2: () => -up(), 0.4: () => -up() },
     dressed,
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's blocks and houses, ships at the quay, a tree.
     midground: { kinds: ["block", "house", "ship", "tree", "house"], seed: 52 },

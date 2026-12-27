@@ -4,6 +4,7 @@ import { HORIZON } from "@larshansen/pixelkit/sky";
 import type { LevelDef, SkyLook } from "../levels/types";
 import { custom, drawProp, type Piece } from "./ground";
 import { across, cumulus, rainPiece, stratus, toneOf } from "./upright";
+import { come, comes } from "./comes";
 import { hashed } from "./seeds";
 import { CLOUD } from "@larshansen/pixelkit/sky";
 
@@ -91,8 +92,10 @@ export function drawLook(look: SkyLook, sky: Sky, t: number, horizonY = HORIZON,
   const room = Math.max(20, horizon - 64);
   // As many to the height of sky as on a screen on its side (about 120 rows of room there): the tall sky of a phone held upright
   // holds more, not the same few spread thinner (order 81's fill kept).
-  const n = Math.round(c.n * Math.max(1, room / 120));
+  // One more or less as the view goes up and down comes and goes in two thirds of a second (order 138).
+  const n = comes(CLOUDS, look, Math.round(c.n * Math.max(1, room / 120)), t, 40);
   for (let k = 0; k < n; k++) {
+    g.globalAlpha = Math.min(1, n - k);
     // Hashed first: the kit's generator gives near seeds near first numbers, and every cloud stood in one column.
     const h = Math.sin(c.seed * 12.9898 + k * 78.233) * 43758.5453;
     const r = seeded(1 + Math.floor((h - Math.floor(h)) * 2147483645));
@@ -111,4 +114,6 @@ export function drawLook(look: SkyLook, sky: Sky, t: number, horizonY = HORIZON,
       if (look.rain) put(rainPiece(look.rain), x + 20 + ((k * 23) % 30), y + 8, 120);
     }
   }
+  g.globalAlpha = 1;
 }
+const CLOUDS = come();

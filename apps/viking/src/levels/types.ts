@@ -136,6 +136,8 @@ export interface View {
   now: Date;
   /** Where he is (his centre), for things that notice him. */
   him: { x: number; y: number };
+  /** The height he stands at (order 138, `render/farpass.ts`: not where he is in a jump): what is far away is placed and lit by it (`standsAt`), never by `him`. */
+  stands?: number;
   /** Steps since the rune was taken, while the level's flourish plays; otherwise null. */
   flourish: number | null;
   /** The way he faces, for a headlamp. */
@@ -165,6 +167,11 @@ export interface Art {
   farSky?: readonly string[];
   mid?(v: View): void;
   near?(v: View): void;
+  /**
+   * The far layers that do not stand still in the world as the view goes up and down, by their depth: the world y each hangs on, for him at
+   * `x`, standing at `stands`, and the camera as it is (order 138, `render/glide.ts`). What it is over a whole pixel is not drawn, but moved.
+   */
+  hangs?: Readonly<Record<number, (x: number, stands: number) => number>>;
   /** Buildings and things behind the tiles, in the street layer. */
   back(v: View): void;
   /** Things in front of the tiles (but behind him and the words). */

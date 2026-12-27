@@ -9,7 +9,7 @@ import { buildDoors, doorAt, readAppLinks, type Door, type DoorSpot } from "@lar
 import type { Harness } from "@larshansen/pixelkit/harness";
 import { browserLang, soundWords } from "@larshansen/pixelkit/i18n";
 import { createInput } from "@larshansen/pixelkit/input";
-import { R, ctx, lights, target, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, target, view } from "@larshansen/pixelkit/paint";
 import { DUST, ENEMY, FOOD, METAL, PALETTE, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import type { Look } from "@larshansen/pixelkit/person";
 import { placeBody, type Body, type Intent } from "@larshansen/pixelkit/physics";
@@ -75,8 +75,8 @@ import type { CardResult } from "./render/finish";
 import type { Enemy, Shot } from "./game/enemies";
 import { TEXTURED, drawTiles, drawWater } from "./render/tiles";
 import { airOf, backHazeOf, farAirOf, hazeOf } from "./render/haze";
-import { FAR_VIEW_H } from "./render/backdrop";
-import { MIN_WIDTH, padSides, quality } from "./view";
+import { farDown, farPass } from "./render/farpass";
+import { MIN_WIDTH, quality } from "./view";
 
 // Vikingfjorden: a T-bane line through Oslo with a level at each stop. The page shows one scene at
 // a time, the line map (#kart) or a level (#langkaia ...), and the maze in the burial mound
@@ -1434,6 +1434,8 @@ const look = (): Look => {
 
 /** The height the camera holds while he is in the air (order 78). */
 const aloft: { y: number | null } = { y: null };
+/** The height he stands at, by which all that is far away is placed (order 138, `render/farpass.ts`). */
+let stands = 0;
 /**
  * The camera follows him, at the same pace on every screen, up and down as well; the header bar covers
  * the top, and only sky is up there. On an upright screen he stands about two thirds of the way down,
@@ -1450,24 +1452,26 @@ function camera(elapsedMs: number, snap: boolean) {
   barRows = bar;
   const p = scene.play;
   const look = p.def.flourishLook && p.runeAt !== null ? Math.min(p.def.flourishLook, (p.t - p.runeAt) * 1.5) : 0;
-  // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes. Its height is held while he is in
-  // the air, within a window a third of the view tall over where he left the ground (order 78, the kit's `steady`).
+  // Its height is held while he is in the air, within a window a third of the view tall over where he left the ground (order 78, the kit's `steady`).
   const y = steady(aloft, shown.y + PLAYER.h / 2, p.body.onGround, view.h * WINDOW, snap);
-  const focus = { x: shown.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(view.w) ?? 0 : 0), y, facing: p.body.facing, lookUp: look };
+  const focus = { x: shown.x + PLAYER.w / 2, y, facing: p.body.facing, lookUp: look };
   // `?debug&look=<wx>,<wy>`: the camera on that point, not on him (a contact sheet's subject, order 19). Else a boss's arena framed while
   // he is in it, and the cut to him under a life's beat (order 83, feel's file).
   if (lookAt) Object.assign(focus, { x: lookAt[0], y: lookAt[1], facing: 0, lookUp: 0 });
-  else snap = !!feel?.framing(p, focus, view.w, elapsedMs, snap, padKit && view.w > view.h ? padSides(padKit.rects(), view.cssW, view.k / view.dpr) : undefined, bar) || snap;
-  const floor = scene.def.floor?.(focus.x) ?? scene.play.map.height;
+  else snap = !!feel?.framing(p, focus, view.w, elapsedMs, snap, padKit?.rects(), bar) || snap;
+  const floor = feel?.floor(scene.def, focus.x, scene.play.map.height, elapsedMs, snap) ?? scene.play.map.height;
   const bottom = view.h > view.w ? Math.max(floor, Math.round(focus.y + view.h / 3)) : floor;
   // On a touch screen the buttons lie over the picture: he, two tiles under him and six ahead are kept clear of them (order 21).
   const cam = { x: view.camXf - shake.x, y: view.camYf - shake.y };
   const bounds = { width: scene.play.map.width, bottom, top: bar };
   let at = follow(cam, focus, bounds, view, elapsedMs, snap);
   // On the map the boards under the stations keep clear of the pad's bottom row too (order 42): the foot of the lowest.
-  if (padKit && !lookAt) at = padKit.room(at, cam, focus, bounds, elapsedMs, snap, shown, p.body.facing, p.body.vy, scene.map ? Math.max(...scene.boards.map((b) => b.y)) + 11 : undefined);
-  // How far the view stands above where it rests for him on the street here (order 81): each layer's share of the vertical goes by it.
-  rise = feel?.rise(at, focus, bounds, scene.def, scene.play.map, (a, f, b) => (padKit && !lookAt ? padKit.room(a, cam, f, b, 0, true, { x: shown.x, y: f.y - PLAYER.h / 2 }, f.facing, 0) : a)) ?? 0;
+  const below = scene.map ? Math.max(...scene.boards.map((b) => b.y)) + 11 : undefined;
+  const room = lookAt ? undefined : padKit?.room;
+  if (room) at = room(at, cam, focus, bounds, elapsedMs, snap, shown, p.body.facing, p.body.vy, below);
+  // The height he stands at (order 138), and how far the view stands above where it rests for him on the street here (order 81): each
+  // layer's share of the vertical goes by it.
+  [stands, rise] = feel?.placed(y, elapsedMs, snap, at, focus, bounds, scene.def, scene.play.map, shown, room, below) ?? [y, 0];
   const nudge = feel?.nudge(state.steps);
   shake.x = nudge?.x ?? 0;
   shake.y = nudge?.y ?? 0;
@@ -1498,40 +1502,9 @@ function layout() {
 // straight onto it, the kit's pass's copy without the copy (order 122, ADR 0101); until that file has come, the kit's, the same pixels.
 const pass = (onto: CanvasRenderingContext2D, draw: () => void, haze = 0, air = airOf, clean = false) => (clean && lit ? lit.pass : kit.pass)(onto, draw, scene.skies.sky.phase, haze, haze > 0 ? air(scene.def, scene.skies.sky.phase, !!feelFile) : undefined);
 
-/**
- * A far layer's pass. The far layers are placed for a view of the usual height, with him about in its
- * middle; on an upright screen he stands two thirds of the way down a much taller view, so a layer
- * placed by the screen (hills that sink as the view climbs) would hang high in the sky. There it is
- * drawn as for a view of the usual height round him and moved down to where he stands; what is
- * placed in the world (the far shore at the water line) stays where it is.
- */
-function farPass(onto: CanvasRenderingContext2D, draw: () => void, haze: number, f: number) {
-  const him = shown.y + PLAYER.h / 2 - view.camYf;
-  const dy = view.h > view.w && view.h > FAR_VIEW_H && !scene.def.underground ? Math.max(0, Math.round(him - FAR_VIEW_H / 2)) : 0;
-  // Its own share of the vertical (order 81, ADR 0063): `s` higher than the ground puts it while the view stands above where it rests
-  // (lower while below), its foot copied down under it so no gap opens under it or between it and the next (feel's `skirt`).
-  const s = view.reduced ? 0 : Math.round((1 - f) * rise);
-  if (!dy && !s) return pass(onto, draw, haze, farAirOf, true);
-  view.camY += dy + s;
-  view.camYf += dy + s;
-  pass(
-    onto,
-    () => {
-      const g = ctx();
-      g.setTransform(1, 0, 0, 1, 0, dy);
-      draw();
-      // The haze and the night's tint go over the whole layer; its windows come on where they were drawn.
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      for (const l of lights) l.y += dy;
-      if (s) feel?.skirt(g, s, view.camY - dy - s, f, rise, scene.def, scene.play.map);
-    },
-    haze,
-    farAirOf,
-    true
-  );
-  view.camY -= dy + s;
-  view.camYf -= dy + s;
-}
+/** A far layer onto its canvas at `f` of the camera's speed (`render/farpass.ts`). */
+const far = (f: number, draw: () => void, haze: number, up = view.reduced ? 0 : Math.round((1 - f) * rise)) =>
+  farPass(farDown(stands, scene.def), up, draw, (d) => pass(kit.depth(f), d, haze, farAirOf, true), (camY) => feel?.skirt(up, camY, f, scene.def, scene.play.map));
 const follows = pageFollows(enterButton, links, help);
 
 /** The things of a level: moving ground, ledges on a beat, cannons and their arc, flags, sheep, gold and the rune. */
@@ -1634,26 +1607,26 @@ function render(alpha: number) {
   const art = scene.def.art;
   const p = scene.play;
   const horizon = p.map.height - 4 * TILE - 34;
-  // On an upright screen the far view stands round him, so the sky reaches its horizon's colour there, not at the canvas's foot
+  // On an upright screen the far view stands round where he stands, so the sky reaches its horizon's colour there, not at the canvas's foot
   // far under the ground (order 46).
   const upright = view.h > view.w;
   // A place's own sky in its hour (order 82, `alive/heavens.ts`), the kit's otherwise.
   // The ladder's rungs (order 90, `layers` in `render/light.ts`): the far layers kept as they were drawn, and their own time held, at 2
   // and under; nothing kept until the light file has come.
-  const keep = lit?.layers(kit, `${scene.def.id} ${sky.phase} ${shown.y} ${rise}`, p.t);
-  beginLayers(kit, sky, state.steps, horizon, upright ? shown.y + PLAYER.h / 2 - view.camYf : undefined, feelFile?.heaven(scene.def, sky.phase, sky.snow), keep);
+  const keep = lit?.layers(kit, `${scene.def.id} ${sky.phase} ${stands} ${rise}`, p.t);
+  beginLayers(kit, sky, state.steps, horizon, upright ? stands - view.camYf : undefined, feelFile?.heaven(scene.def, sky.phase, sky.snow), keep);
   const doorsById = new Map(scene.doors.map((d) => [d.id, d]));
-  const v: View = { sky, t: p.t, alpha, doors: doorsById, now: now(scene.map), him: { x: shown.x + PLAYER.w / 2, y: shown.y + PLAYER.h / 2 }, flourish: p.def.flourish && p.runeAt !== null ? p.t - p.runeAt : null, facing: p.body.facing, troll: p.troll, flags: p.flags.map((f, i) => ({ ...f, raisedAt: p.raisedAt[i] })), enemies: p.enemies, boss: p.boss?.state ?? null, cleared: progress.cleared, runeAt: p.runeAt, grounds: p.grounds?.state ?? null };
+  const v: View = { sky, t: p.t, alpha, doors: doorsById, now: now(scene.map), him: { x: shown.x + PLAYER.w / 2, y: shown.y + PLAYER.h / 2 }, stands, flourish: p.def.flourish && p.runeAt !== null ? p.t - p.runeAt : null, facing: p.body.facing, troll: p.troll, flags: p.flags.map((f, i) => ({ ...f, raisedAt: p.raisedAt[i] })), enemies: p.enemies, boss: p.boss?.state ?? null, cleared: progress.cleared, runeAt: p.runeAt, grounds: p.grounds?.state ?? null };
   // On an upright screen the sky over the far view is tall, and so is the ground under him: the level fills them (order 45).
   if (upright) art.sky?.(v, barRows);
   const haze = hazeOf(scene.def);
   const vf = keep ? { ...v, t: lit!.farT } : v;
-  if (art.far && !keep?.has(0.12)) farPass(kit.depth(0.12), () => art.far!(vf), haze[0], 0.12);
-  if (art.mid && !keep?.has(0.2)) farPass(kit.depth(0.2), () => art.mid!(vf), haze[1], 0.2);
-  if (art.near && !keep?.has(0.4)) farPass(kit.depth(0.4), () => art.near!(vf), haze[2], 0.4);
+  if (art.far && !keep?.has(0.12)) far(0.12, () => art.far!(vf), haze[0]);
+  if (art.mid && !keep?.has(0.2)) far(0.2, () => art.mid!(vf), haze[1]);
+  if (art.near && !keep?.has(0.4)) far(0.4, () => art.near!(vf), haze[2]);
   // The mid-ground (order 81), the layer between (order 103) and the near band in front of the ground (order 81), from feel's file.
   if (feel && quality.rung) {
-    for (const f of [0.6, 0.8]) farPass(kit.depth(f), () => feel!.midground(scene.def, p, sky.phase, f), feel!.midHaze(scene.def, f), f);
+    for (const f of [0.6, 0.8]) far(f, () => feel!.midground(scene.def, p, sky.phase, f), feel!.midHaze(scene.def, f));
     feel.band(kit.depth(1.5), scene.def, p, sky.phase, shown.y + PLAYER.h - view.camYf, rise, padKit?.rects() ?? []);
   }
   // The light that falls (order 124, feel's file): behind the street, on its backdrop, on its ground.

@@ -10,6 +10,16 @@ order what it did (the roadmap's "In flight" when it was merged), then what it l
 **A round adds its paragraphs here** when it is merged, at the top under a heading of its own:
 what it did, then what it left. The roadmap keeps only the round in flight and the open list.
 
+## Order 138: only when it moves
+
+Order 138 (`orders/138-only-when-it-moves.md`; branch `hills-still`; built in the night to 27 December and reviewed that morning, PR #482; ADR 0117). On a phone held upright the hills, the sun and whole towns jumped when he jumped, in eleven levels of sixteen, and had for sixty orders. Order
+137 had met it in Nordmarka alone, and the lead then measured every level and filmed it. The far layers were placed round him as he was in that very frame, while the camera held its height; they are placed by where he stands now. Then the whole game was played frame by frame by
+a new tool, and the worst of what shivered, popped and jerked was mended. Not a pixel of a still picture is changed.
+
+What was learned: a fault that shows only in motion is hidden by pictures, and by the tool that takes them. When one thing stands still, one sees the next that does not.
+
+What it left: for Lars, #484; the rest, coins and edges against the sky in a jump first, in #483.
+
 ## Order 137: he is afraid of the dark
 
 Order 137 (`orders/137-he-is-afraid-of-the-dark.md`; branch `night-lights`; built on 26 December and reviewed the same night, PR #479; ADR 0116). Somebody has hung night-lights all through Nordmarka, all with his wig and his shades: the great Loki is afraid of the

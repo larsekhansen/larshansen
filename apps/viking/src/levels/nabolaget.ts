@@ -17,6 +17,7 @@ import type { Zone } from "@larshansen/pixelkit/zone";
 import type { EnemyDef } from "../game/enemies";
 import { PLOUGH, catching, lineHolds, ploughBoss, type Plough, type PloughDef } from "../game/plough";
 import { drawLook, drawLookShot } from "../render/looks";
+import { footAt, type Come } from "../alive/comes";
 import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
 import { part, type Poses, type Upper } from "../alive/notice";
 import { overTheDark } from "../alive/glamour";
@@ -415,6 +416,7 @@ function gableBox(x: number, baseY: number, w: number, h: number, c: string) {
 }
 
 /** Nearer: bare trees with snow on their branches, and lamp posts. */
+const FEET = new Map<number, Come>();
 function nearTrees() {
   for (const far of [true, false]) for (let i = 0; i < 40; i++) {
     // Every other one a little farther, slower, and drawn first (order 23: more speeds, split from what the layer has).
@@ -423,7 +425,7 @@ function nearTrees() {
     const x = spedX(far ? (wx * 0.4) / 0.3 : wx, far ? 0.3 : 0.4, 0.4);
     if (x < -20 || x > view.w + 20) continue;
     const c = Math.max(0, Math.min(COLS - 1, Math.floor((view.camX + x) / TILE)));
-    const foot = Math.min(S, surfaceRow(c) + 2) * TILE;
+    const foot = footAt(FEET, i, Math.min(S, surfaceRow(c) + 2) * TILE);
     const col = mix(PLANTS.bark, LAND_NIGHT, 0.4);
     box(x, foot - 46, 2, 46, col);
     for (const [dy, dx, len] of [[-40, -1, -8], [-34, 2, 9], [-28, -1, -7], [-22, 2, 6]] as const) {
@@ -1905,6 +1907,7 @@ export const NABOLAGET: LevelDef = {
     { id: "home", tile: "h", sign: "Hjem", href: "/" }
   ],
   art: {
+    hangs: { 0.12: () => view.camY * 0.85, 0.2: () => view.camY * 0.75 },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): Vålerenga's wooden houses and blocks, trees, under snow.
     midground: { kinds: ["house", "house", "block", "tree"], seed: 59, snow: true, walls: ["#c9a35a", "#a8584a", "#d8cbb0", "#7f9a8a", "#b9805a"] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the street's railings and bollards under snow, banks of it.

@@ -15,7 +15,6 @@ import { FOE_INK, drawFoe, foeFrame, mark, type Looks } from "../alive/foes";
 import { frame, paint } from "../alive/frames";
 import { flame, lampFlicker } from "../alive/things";
 import { eyes, outlined, plain } from "../render/sprite";
-import { FAR_VIEW_H } from "../render/backdrop";
 import { tbaneDoor } from "../render/furniture";
 import { drawNight } from "../render/night";
 import { mapBuilder } from "./build";
@@ -1328,10 +1327,9 @@ const FALLS: LevelDef["falls"] = {
       const ridge = farAt(l, 0.12, () => 150 + view.camY * 0.9 - 34);
       const k = morning(l.v as View);
       lay(g, wash("north", NORTH, 0.36, 0.6, 170, 7), 0, ridge - 158, (1 - k) * (0.65 + 0.35 * Math.min(1, nightAt(l.v.him.x) / 0.5)), false);
-      // Upright the ridge goes up with him as he jumps (`farPass`); a sky does not: it hangs as he sees it standing on the path. (The moon stands
-      // where the kit's does: `drawSky`.)
-      const jumped = l.tall && view.h > FAR_VIEW_H ? 0.9 * (l.him - (G * TILE - 7 - view.camYf)) : 0;
-      ownSky(l, G * TILE, Math.round(ridge - jumped), 1 - k, [view.w * 0.78, Math.max(14, ROWS * TILE - 4 * TILE - 34 - view.camY - 96)]);
+      // On its side it hangs from the ridge. Upright it hangs as the kit's moon does (`drawSky`), over the path and not over the ledge he stands
+      // on, with a share of the vertical like the far ridge's.
+      ownSky(l, G * TILE, l.tall ? farRow(G * TILE - 18, 0.91) : ridge, 1 - k, [view.w * 0.78, Math.max(14, ROWS * TILE - 4 * TILE - 34 - view.camY - 96)]);
       if (k <= 0) {
         if ((l.v as View).troll?.hits === 2) Object.values(MORNING).some((made) => soon(made()));
         return;
@@ -1439,6 +1437,7 @@ export const NORDMARKA: LevelDef = {
     { id: "maze", tile: "j", sign: "Jernhaugen", href: "#jernhaugen" }
   ],
   art: {
+    hangs: { 0.12: () => view.camY * 0.9, 0.2: () => view.camY * 0.75 },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): spruces, a birch and a cabin in the forest.
     midground: { kinds: ["spruce", "spruce", "birch", "cabin", "spruce"], seed: 56 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): spruce boughs, stumps, ferns and mossy rocks.

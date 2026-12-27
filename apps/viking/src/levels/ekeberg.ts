@@ -12,6 +12,7 @@ import type { Zone } from "@larshansen/pixelkit/zone";
 import type { EnemyDef } from "../game/enemies";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook, drawLookShot } from "../render/looks";
+import { footAt, type Come } from "../alive/comes";
 import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
 import { part, type Poses, type Upper } from "../alive/notice";
 import { frame } from "../alive/frames";
@@ -502,6 +503,7 @@ const OAK_BACK = rampOf(mix(HILL.oak, HILL.oakDark, 0.4), 2, 2, 5, LEAVES).map((
 /** The park's birches' leaves (order 88, ADR 0070): five tones that turn round the hill's grass. */
 const PARK_BIRCH = rampOf(HILL.grass, 2, 2, 6, LEAVES);
 /** Nearer: birches and lamp posts along the park's paths. */
+const FEET = new Map<number, Come>();
 function nearPark() {
   for (const far of [true, false]) for (let i = 0; i < 50; i++) {
     // Every other one a little farther, slower, and drawn first (order 23: more speeds, split from what the layer has).
@@ -511,7 +513,7 @@ function nearPark() {
     if (x < -16 || x > view.w + 16) continue;
     const c = Math.max(0, Math.min(COLS - 1, Math.floor((view.camX + x) / TILE)));
     if (c >= 200 || at(c, surfaceRow(c)) === "K") continue;
-    const foot = surfaceRow(c) * TILE + 2;
+    const foot = footAt(FEET, i, surfaceRow(c) * TILE + 2);
     if (i % 3 === 0) {
       box(x, foot - 40, 1, 40, mix(METAL.lampPost, HILL.ridge, 0.2));
       box(x - 2, foot - 42, 5, 2, mix(METAL.lampPost, HILL.ridge, 0.2));
@@ -1311,6 +1313,7 @@ export const EKEBERG: LevelDef = {
   ],
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
+    hangs: { 0.12: () => fy(0) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the hillside's trees and spruces, a house.
     midground: { kinds: ["tree", "spruce", "house", "birch", "tree"], seed: 58 },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the wood's ferns, stumps, rocks and a bough hanging in.

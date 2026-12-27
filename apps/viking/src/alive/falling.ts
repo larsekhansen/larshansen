@@ -25,7 +25,7 @@ import { LIP, lipPaint, lipSides } from "../render/tiles";
 import { quality } from "../view";
 import { DRESS } from "./ground";
 import { RISE } from "./midground";
-import { FAR_VIEW_H } from "../render/backdrop";
+import { farDown, standsAt } from "../render/farpass";
 
 export const falling = { on: typeof location === "undefined" || !((q) => q.has("debug") && q.has("nolight"))(new URLSearchParams(location.search)) };
 
@@ -194,7 +194,7 @@ export interface Lit {
   t: number;
   /** Whether what moves is drawn (rung 3 and up), and what is small (rung 2 and up). */
   lively: boolean;
-  /** His middle's row on the screen. */
+  /** The row of the screen he stands at (his middle's; not where he is in a jump). */
   him: number;
   /** The screen is held upright. */
   tall: boolean;
@@ -211,7 +211,7 @@ export const farRow = (wy: number, f: number) => wy - view.camY - (view.reduced 
  * (`climbed`): asked with the camera as the layer was drawn (`farPass` in main.ts).
  */
 export function farAt(l: Lit, f: number, at: () => number) {
-  const down = l.tall && view.h > FAR_VIEW_H ? Math.max(0, Math.round(l.him - FAR_VIEW_H / 2)) : 0;
+  const down = farDown(standsAt(l.v), l.def);
   const was = { camY: view.camY, camYf: view.camYf };
   const by = down + (view.reduced ? 0 : Math.round((1 - f) * RISE.now));
   view.camY += by;
@@ -1373,7 +1373,7 @@ export function fallen(n: number, stage: Stage, def: LevelDef, map: TileMap, v: 
   const was = ctx();
   if (!n || !lit) {
     const lively = quality.rung > 3;
-    lit = { v, def, map, phase, t: view.reduced || !lively ? 0 : v.t, lively, him: v.him.y - view.camYf, tall: view.h > view.w, stage, keep };
+    lit = { v, def, map, phase, t: view.reduced || !lively ? 0 : v.t, lively, him: standsAt(v) - view.camYf, tall: view.h > view.w, stage, keep };
   }
   if (n === 0) {
     standing = null;
