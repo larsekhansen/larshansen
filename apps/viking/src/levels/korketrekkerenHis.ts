@@ -347,8 +347,8 @@ const HUMPS = [766, 951, 1080];
 const TUB = 2728;
 const LAMPS = { x: 3376, w: 70 };
 const TAPE = { x: 3990, w: 22 };
-/** The second hare: from where he is as it sets off, to where he is as it turns aside; and where it sits then. */
-const HARE = { from: 3540, to: 3700, sits: 3874 };
+/** The second hare: where it sits, in the ball's way; how near it lets it come; where he is as it turns aside; and where it sits then. */
+const HARE = { at: 3724, near: 46, to: 3700, sits: 3874 };
 /** Where it stops and falls apart: near enough that he who lets go when the sledge has stopped has all of it in the picture, upright too. */
 const HEAP = 4094;
 /** Where it stands at each flag with reduced motion (at the last it is the heap). */
@@ -892,13 +892,16 @@ export function hisSnow(his: His, at: Places) {
       stood(low ? "hare low" : "hare", low ? QUIET.hareLow : QUIET.hare, x, y);
     }
     // And one that ran before it as far as it dared, and then thought better of it.
-    if (!view.reduced && now && v.him.x > HARE.from && v.him.x < HARE.to + 26 && age[5] >= 0) {
-      const run = (v.him.x - HARE.from) / (HARE.to - HARE.from);
+    if (!view.reduced && v.him.x < HARE.to + 26) {
       const off = clamp((v.him.x - HARE.to) / 26);
-      const lane = way[held()].deep(now.x);
-      const x = off ? HARE.sits - (1 - off) * 44 : ballX(v.him.x) + 46 + (run < 0.12 ? (0.12 - run) * 500 : 0);
+      const x = off ? HARE.sits - (1 - off) * 44 : Math.max(HARE.at, b + HARE.near);
+      const lane = way[held()].deep(off ? HARE.sits - 44 : x);
+      const foot = footAt(x, lane - 2 - off * (lane - 36));
+      // It sits and looks, lies low as the ball comes, and is off.
+      const low = b > HARE.at - 110;
       const hop = Math.abs(Math.sin(v.him.x * 0.13)) * 9;
-      stood(hop > 4 ? "hare leaps" : "hare low", hop > 4 ? QUIET.hareLeaps : QUIET.hareLow, x, footAt(x, lane - 2 - off * (lane - 36)) - Math.round(hop + 8 * Math.sin(off * Math.PI)));
+      if (x > HARE.at) stood(hop > 4 ? "hare leaps" : "hare low", hop > 4 ? QUIET.hareLeaps : QUIET.hareLow, x, foot - Math.round(hop + 8 * Math.sin(off * Math.PI)));
+      else if (near(x, 12)) stood(low ? "hare low" : "hare", low ? QUIET.hareLow : QUIET.hare, x, foot);
     } else if (near(HARE.sits, 20) && (view.reduced || v.him.x >= HARE.to + 26)) stood("hare", QUIET.hare, HARE.sits, deepAt(HARE.sits, 34));
     if (near(2458, 40)) {
       const y = deepAt(2458, 38);
