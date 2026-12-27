@@ -3,6 +3,7 @@ import { ENEMY as E, INK, PLANTS } from "@larshansen/pixelkit/palette";
 import * as K from "@larshansen/pixelkit/swatches/sledge";
 import { DRESSED, FADE, PLAIN, nightWorn, since, wornIn, type Worn } from "../alive/dressed";
 import type { Frame } from "../alive/frames";
+import { inkOf, written } from "../alive/pixels";
 import type { Pix } from "../alive/wig";
 import type { LevelDef, View } from "./types";
 
@@ -481,35 +482,53 @@ export function hisSnow(his: His, at: Places) {
     const w = held();
     return { r: SIZES[size][w === "up" ? 1 : 2], has: TAKES.slice(0, n).map((q, i) => [q.what, way[w].at[i], q.sunk] as const), lamps };
   };
-  /** The ball's own pictures, by how large it is and how far round: made ahead of it, a few rows a frame, and let go of once it has outgrown them. */
-  const balls = new Map<string, Frame>();
+  /** One of its pictures, and how it is laid with its corner at a place in the world. */
+  type Laid = (x: number, y: number) => void;
+  /** The ball's own pictures, by how large it is and how far round: made ahead of it, a few rows a step, and let go of once it has outgrown them. */
+  const balls = new Map<string, Laid>();
   const head = headPix(his);
   const keyOf = (size: number, n: number, lamps: boolean, k: number) => `${held()} ${size} ${n} ${lamps} ${k}`;
   const ballPic = (size: number, n: number, lamps: boolean, k: number) => ballIn(his, sized(size, n, lamps), (k / TURNS) * Math.PI * 2, head);
-  const finished = (key: string, p: Pix) => {
-    const f = his.framed(p, `kt ball ${key}`, null);
-    balls.set(key, f);
-    return f;
+  /** (On a page its pixels are written in one go, on a canvas of its own: a run at a time took ten times as long as reckoning them.) */
+  const finished = (key: string, p: Pix): Laid => {
+    let lay: Laid;
+    if (typeof document === "undefined") {
+      const f = his.framed(p, `kt ball ${key}`, null);
+      lay = (x, y) => his.stamp(f, x, y);
+    } else {
+      const px = new Uint32Array(p.w * p.h);
+      let [was, ink]: [string | null, number] = [null, 0];
+      for (let i = 0; i < px.length; i++) {
+        const c = p.c[i];
+        if (!c) continue;
+        if (c !== was) (was = c), (ink = inkOf(c));
+        px[i] = ink;
+      }
+      const c = written(px, p.w, p.h);
+      lay = (x, y) => ctx().drawImage(c, x - view.camX, y - view.camY);
+    }
+    balls.set(key, lay);
+    return lay;
   };
   /** What it showed last, and for how many pictures it has had to wait for the right one. */
-  let shown: { f: Frame; z: number; size: number; held: string } | null = null;
+  let shown: { lay: Laid; z: number; size: number; held: string } | null = null;
   let waits = 0;
   /**
    * Its picture, and that picture's half width. A whole one is never made while he looks on: what is not ready yet (it has this moment taken something) is
    * what it showed last, a few steps more, while `ahead` makes the right one before all others. The first of all is made at once.
    */
-  function ballFrame(b: Ball, still: boolean): { f: Frame; z: number } {
+  function ballFrame(b: Ball, still: boolean): { lay: Laid; z: number } {
     const [k, w] = [angleOf(b.turn), held()];
     const key = keyOf(b.size, b.n, b.lamps, k);
-    let f = balls.get(key);
-    if (!f && !still && typeof document !== "undefined" && shown?.held === w && Math.abs(shown.size - b.size) < 2 && waits < 16) return waits++, shown;
-    if (!f) {
+    let lay = balls.get(key);
+    if (!lay && !still && typeof document !== "undefined" && shown?.held === w && Math.abs(shown.size - b.size) < 2 && waits < 16) return waits++, shown;
+    if (!lay) {
       const now = ballPic(b.size, b.n, b.lamps, k);
       now.rows(1e3);
-      f = finished(key, now.p);
+      lay = finished(key, now.p);
     }
     waits = 0;
-    shown = { f, z: boxOf(sized(b.size, b.n)), size: b.size, held: w };
+    shown = { lay, z: boxOf(sized(b.size, b.n)), size: b.size, held: w };
     return shown;
   }
   let job: (ReturnType<typeof ballIn> & { key: string; of: string }) | null = null;
@@ -538,7 +557,7 @@ export function hisSnow(his: His, at: Places) {
       if (b && balls.size > TURNS * 5) for (const key of balls.keys()) if (!key.startsWith(held()) || +key.split(" ")[1] < b.size - 1) balls.delete(key);
     }
     if (job?.rows(rows)) {
-      if (!balls.has(job.key)) his.stamp(finished(job.key, job.p), view.camX - 900, view.camY);
+      if (!balls.has(job.key)) finished(job.key, job.p)(view.camX - 900, view.camY);
       job = null;
     }
   }
@@ -565,22 +584,21 @@ export function hisSnow(his: His, at: Places) {
   }
   function drawBall(b: Ball, fades = false) {
     shadeOf(b);
-    const { f, z } = ballFrame(b, fades || view.reduced);
-    his.stamp(f, Math.round(b.x) - z, Math.round(b.y) - z);
+    const { lay, z } = ballFrame(b, fades || view.reduced);
+    lay(Math.round(b.x) - z, Math.round(b.y) - z);
     if (b.lamps && !fades) lampsOn(b.x, b.y, b.r, b.turn, b.foot);
   }
+  /** The furrow's stretches of one height, in this picture: from where, how wide, how low, how deep. */
+  const furrows: number[] = [];
   /** Where it has gone: a furrow, its far edge in shade, its near one lit. */
   function furrow(to: number) {
     const w = held();
     const a = Math.max(STATUE + 26, view.camX - 2);
     const b = Math.min(to, view.camX + view.w + 2);
     let [from, y, h] = [a, 0, 0];
+    furrows.length = 0;
     const run = (x: number) => {
-      if (h && x > from) {
-        R(from, y - h + 1, x - from, 1, "#8f9cc0");
-        R(from, y - h + 2, x - from, h - 2, "#b3bed8");
-        R(from, y, x - from, 1, "#eef2fa");
-      }
+      if (h && x > from) furrows.push(from - view.camX, x - from, Math.round(y) - view.camY, h);
       from = x;
     };
     for (let x = a; x < b; x += 2) {
@@ -589,6 +607,14 @@ export function hisSnow(his: His, at: Places) {
       if (ny !== y || nh !== h) run(x), (y = ny), (h = nh);
     }
     run(b);
+    // A colour at a time.
+    const [g, q] = [ctx(), furrows];
+    g.fillStyle = "#8f9cc0";
+    for (let i = 0; i < q.length; i += 4) g.fillRect(q[i], q[i + 2] - q[i + 3] + 1, q[i + 1], 1);
+    g.fillStyle = "#b3bed8";
+    for (let i = 0; i < q.length; i += 4) g.fillRect(q[i], q[i + 2] - q[i + 3] + 2, q[i + 1], q[i + 3] - 2);
+    g.fillStyle = "#eef2fa";
+    for (let i = 0; i < q.length; i += 4) g.fillRect(q[i], q[i + 2], q[i + 1], 1);
   }
 
   // --- What he has standing there, and how it goes ---

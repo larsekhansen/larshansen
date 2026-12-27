@@ -398,7 +398,7 @@ const tvTower = () =>
 
 /**
  * The hill the farther spruces stand on, where the forest opens (order 140, #363): it falls away to the fjord either side of the opening. There was
- * nothing under them there: they hung over the water, and the sky showed under their feet. In the forest itself the trees hide it, and it is not drawn.
+ * nothing under them there: they hung over the water, and the sky showed under their feet. In the forest it goes on, between the trunks.
  */
 const FAR_HILL = [mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.16), mix(K.slope, LAND.farHills, 0.4), mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.24)] as const;
 /** The run's height behind it, straight on over the gap. */
@@ -422,7 +422,7 @@ function hillOf(f: number) {
   }
   return (hill = { f, from, up, folds });
 }
-/** Its runs of columns that are alike, in this picture: from where, how wide, how high, which folds. */
+/** Its runs of columns that are alike, in this picture: from where, how wide, how high (in the picture's own rows), which folds (-1: no hill). */
 const runs: number[] = [];
 function farHill(factor: number) {
   const f = view.reduced ? 1 : factor;
@@ -434,22 +434,39 @@ function farHill(factor: number) {
   let x = 0;
   for (; x < view.w; x += 2) {
     const two = h.folds[first + x] ?? -1;
-    const top = two < 0 ? 0 : Math.round(past(x + view.camX) - h.up[first + x]);
+    const top = two < 0 ? 0 : Math.round(past(x + view.camX) - h.up[first + x]) - view.camY;
     if (top === high && two === folds) continue;
-    if (folds >= 0) runs.push(from, x - from, high, folds);
+    if (x) runs.push(from, x - from, high, folds);
     [from, high, folds] = [x, top, two];
   }
-  if (folds >= 0) runs.push(from, x - from, high, folds);
-  // A colour at a time.
+  runs.push(from, x - from, high, folds);
   const g = ctx();
-  const all = (color: string, fold: number, dy: number, tall: number) => {
+  // One outline a colour, a step at each new height: the whole in its edge's colour, and in its own two rows lower.
+  const outline = (color: string, dy: number) => {
     g.fillStyle = color;
-    for (let i = 0; i < runs.length; i += 4) if (!fold || runs[i + 3] & fold) g.fillRect(runs[i], runs[i + 2] - view.camY + dy, runs[i + 1], tall);
+    g.beginPath();
+    for (let i = 0, up = false; i < runs.length; i += 4) {
+      const [x, w, y] = [runs[i], runs[i + 1], runs[i + 2] + dy];
+      if (runs[i + 3] < 0) {
+        up = false;
+        continue;
+      }
+      if (!up) g.moveTo(x, view.h);
+      g.lineTo(x, y);
+      g.lineTo(x + w, y);
+      up = true;
+      if (!(runs[i + 7] >= 0)) g.lineTo(x + w, view.h);
+    }
+    g.fill();
   };
-  all(FAR_HILL[1], 0, 0, 2);
-  all(FAR_HILL[0], 0, 2, 400);
-  all(FAR_HILL[2], 1, 14, 1);
-  all(FAR_HILL[2], 2, 27, 2);
+  outline(FAR_HILL[1], 0);
+  outline(FAR_HILL[0], 2);
+  g.fillStyle = FAR_HILL[2];
+  for (let i = 0; i < runs.length; i += 4)
+    if (runs[i + 3] > 0) {
+      if (runs[i + 3] & 1) g.fillRect(runs[i], runs[i + 2] + 14, runs[i + 1], 1);
+      if (runs[i + 3] & 2) g.fillRect(runs[i], runs[i + 2] + 27, runs[i + 1], 2);
+    }
 }
 
 /** Spruce on the slope behind the run, layered, snow on their boughs. Darker in the trees at dusk. Each shape is drawn once and copied (ADR 0036). */
