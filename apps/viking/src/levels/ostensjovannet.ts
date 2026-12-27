@@ -18,9 +18,9 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import type { Play } from "../game/play";
 import { tbaneDoor } from "../render/furniture";
-import { clock, forced, step4, turnsAs } from "../alive/parts";
+import { clock, forced, step4, turnAge, turnsAs } from "../alive/parts";
 import { FOE_INK, SHADES, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
-import { part, type Poses, type Upper } from "../alive/notice";
+import { NOTICE, part, seenFrame, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, type Piece } from "../alive/frames";
 import { drawLook } from "../render/looks";
 import { plane } from "../alive/depth";
@@ -743,9 +743,11 @@ const SWAN_NECK = ["..WWW...", ".WWWelOo", ".WWWw...", "..WWw...", ".WWw....", "
 const SWAN_HISS = ["WW.......", ".WW......", "..WW.....", "...WW.WW.", "....WWelo", "....wWWol"];
 const SWAN_COME = ["......WWW..", ".....WWWel.", "WWWWWWWw.oo", ".wwwwww....", "........oo."];
 const SWAN_RAISED = ["..W......W.......", ".WWW....WWW......", "..WWWWWWWWWWW....", "..wWWWWWWWWWWW...", "...wwwwwwwwwww...", "......wwwww......"];
+/** Its breast, from the foot of an upright neck into the body (order 141: a row of water showed between them). */
+const SWAN_BREAST = ["..WWWw", ".WWWWw", ".WWWw."];
 /** Its glam (order 27): shades over its eye, wherever its neck puts its head. */
 const swanShades = ([rows, x = 0, y = 0]: Piece): Piece => (rows === SWAN_HISS ? mark(SHADES, x + 3, y + 4) : rows === SWAN_COME ? mark(SHADES, x + 5, y + 1) : mark(SHADES, x + 1, y + 1));
-const swanFrame = (name: string, neck: Piece, wings = false, dy = 0) => frame(name, FOE_INK, [SWAN_BODY, 0, 12 + dy], ...(wings ? [[SWAN_WINGS, 1, 9 + dy] as Piece] : []), neck, swanShades(neck));
+const swanFrame = (name: string, neck: Piece, wings = false, dy = 0) => frame(name, FOE_INK, [SWAN_BODY, 0, 12 + dy], ...(wings ? [[SWAN_WINGS, 1, 9 + dy] as Piece] : []), ...(neck[0] === SWAN_NECK ? [[SWAN_BREAST, neck[1], 12] as Piece] : []), neck, swanShades(neck));
 const SWAN_FRAMES = {
   glide: [0, 1, 0, -1].map((k, i) => swanFrame(`swan, gliding ${i + 1}`, [SWAN_NECK, 13 + k, 1 + Math.abs(k)])),
   still: [swanFrame("swan, still", [SWAN_NECK, 13, 1]), swanFrame("swan, still, its head low", [SWAN_NECK, 13, 2], false)],
@@ -759,9 +761,75 @@ const SWAN_FRAMES = {
   wait: [swanFrame("swan, coming, waiting", [SWAN_COME, 16, 7], true), frame("swan, coming, its wings up", FOE_INK, [SWAN_BODY, 0, 12], [SWAN_RAISED, 0, 6], [SWAN_COME, 16, 7], swanShades([SWAN_COME, 16, 7]))]
 };
 
-function swanArt(e: Enemy, t: number) {
+/**
+ * What it thinks of him before it says so (order 141, ADR 0111): a swan's clock, to be seen. For as long as he is in its water it draws itself up, a
+ * neck longer for each second, looks at him wherever he is, looks away as if he were not worth it, looks again. All of it goes up: the hiss goes down,
+ * its wings half out, and nothing before it does. Out of its water, or bitten, it is pleased.
+ */
+const SWAN_TAIL = [
+  [],
+  ["w.....WWWWWWW.....", "Ww..WWWWWWWWWWW...", "wWwWWWWwwWWWWWWW.."],
+  ["Ww................", "WWw...WWWWWWW.....", ".WWwWWWWWWWWWWW...", "wwWWWWWwwWWWWWWW.."]
+];
+const swanBody = (tail: 0 | 1 | 2): Piece => (tail ? [[...SWAN_TAIL[tail], ...SWAN_BODY.slice(3)], 0, tail === 2 ? 11 : 12] : [SWAN_BODY, 0, 12]);
+const SWAN_FOOT = ["..WWWw..", "..WWWWw.", "...WWWw."];
+/** Its head, five rows; the crown of it is where its glam is while it has its shades off. */
+const SWAN_HEADS = {
+  ahead: [["..WWWW..", ".WWWWWW.", ".WWWllW.", ".WWWlelO", "..WWWWOo"], 13, 3],
+  back: [["..WWWW..", ".WWWWWW.", ".WllWWW.", "OlelWWW.", "oOWWWW.."], 11, 3],
+  // Looking down its bill at him, its brow drawn down.
+  cross: [["..WWWW..", ".WlWWWW.", ".WWlllW.", ".WWWlelO", "..WWWWOO", "......o."], 13, 3],
+  crossBack: [["..WWWW..", ".WWWWlW.", ".WlllWW.", "OlelWWW.", "OOWWWW..", ".o......"], 11, 3],
+  // Not worth a look: its bill in the air, its eye shut.
+  away: [["....WWoO", "..WWWWlo", ".WWWllW.", ".WWWWWW.", "..WWWW.."], 13, 2],
+  awayBack: [["OoWW....", "olWWWW..", ".WllWWW.", ".WWWWWW.", "..WWWW.."], 11, 4],
+  glad: [["..WWWW..", ".WWWlWW.", ".WWlWlWl", ".WWWWWOO", "..WWWWo."], 13, 3]
+} as const satisfies Record<string, readonly [readonly string[], number, number]>;
+/** Its head up on a straight neck, its crown's row `top`. */
+const swanUp = (name: string, head: keyof typeof SWAN_HEADS, top: number, tail: 0 | 1 | 2) => {
+  const [rows, x, crown] = SWAN_HEADS[head];
+  const neck = Array.from({ length: 9 - top - 4 }, () => "WWw");
+  return frame(`swan, ${name}`, FOE_INK, swanBody(tail), [neck, 15, top + 4], [SWAN_FOOT, 13, 9], [SWAN_BREAST, 13, 12], [rows, x, top], mark(["nn.n"], x + crown - 1, top - 1));
+};
+const SWAN_TOPS = [0, -3, -6] as const;
+const SWAN_SEES = {
+  look: SWAN_TOPS.map((y, i) => swanUp(`drawn up ${i + 1}`, i === 2 ? "cross" : "ahead", y, i as 0 | 1 | 2)),
+  back: SWAN_TOPS.map((y, i) => swanUp(`drawn up ${i + 1}, looking back`, i === 2 ? "crossBack" : "back", y, i as 0 | 1 | 2)),
+  away: SWAN_TOPS.map((y, i) => swanUp(`drawn up ${i + 1}, looking away`, "away", y, i as 0 | 1 | 2)),
+  awayBack: SWAN_TOPS.map((y, i) => swanUp(`drawn up ${i + 1}, looking away behind it`, "awayBack", y, i as 0 | 1 | 2)),
+  glad: ([1, 2] as const).map((tail) => frame(`swan, pleased ${tail}`, FOE_INK, swanBody(tail), [SWAN_BREAST, 13, 12], [SWAN_NECK.slice(3), 13, 4], [SWAN_HEADS.glad[0], 13, 0], mark(["nn.n"], 15, -1)))
+};
+/** Within each second of three: how long it looks at him before it looks away, in steps. The third it does not look away. */
+const STARES = [40, 42, 60] as const;
+const SECOND = SWAN.tell / 3;
+/** How long it is pleased, and how long one shake of its tail is. */
+const GLAD = { long: 96, shake: 12 };
+/** What each has made of him, by the drawing alone: its clock as last seen, which side he was on, and when it was rid of him. */
+const swanMinds = new WeakMap<Enemy, { n: number; t: number; side: 1 | -1; rid: number; bit: boolean }>();
+function swanSees(e: Enemy, t: number, hx: number) {
+  if (!NOTICE.on || forced.state) return null;
+  const n = e.n ?? 0;
+  let m = swanMinds.get(e);
+  if (!m || t < m.t) swanMinds.set(e, (m = { n: 0, t, side: hx < e.x ? -1 : 1, rid: -999, bit: false }));
+  if (n < m.n && m.n >= 30 && t - m.t < 30) (m.rid = t), (m.bit = m.n >= SWAN.come);
+  (m.n = n), (m.t = t);
+  if (Math.abs(hx - e.x) > 4) m.side = hx < e.x ? -1 : 1;
+  const since = t - m.rid;
+  // Rid of him it is pleased, unless he comes straight back; when it has bitten him it is pleased all the same.
+  if (since < GLAD.long && (n === 0 || (m.bit && n < SECOND)) && !view.reduced) return SWAN_SEES.glad[Math.floor(since / GLAD.shake) % 2];
+  if (n < 1 || n >= SWAN.tell) return null;
+  const i = Math.min(2, Math.floor(n / SECOND));
+  // (On the first step of a turn it is drawn facing as before.)
+  const dir = turnAge(e) === 0 && !view.reduced ? -e.dir : e.dir;
+  const away = n % SECOND >= STARES[i];
+  return (m.side === dir ? (away ? SWAN_SEES.awayBack : SWAN_SEES.look) : away ? SWAN_SEES.away : SWAN_SEES.back)[i];
+}
+
+function swanArt(e: Enemy, t: number, hx: number) {
   const at = turnsAs({ ...e, y: waterOf(e) }, e);
   const F = SWAN_FRAMES;
+  const sees = e.calm && !telling(e) ? swanSees(e, t, hx) : (swanSees(e, t, hx), null);
+  if (sees) return drawFoe(at, sees, 20, 19);
   // At peace it is always gliding (its still frames are for the census, which draws every look standing).
   const f = !e.calm ? (forced.state === "idle" ? F.wait[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2] : F.charge[step4(e)]) : telling(e) ? F.tell[view.reduced ? 0 : Math.floor(t / 3) % 2] : forced.state !== "idle" ? F.glide[step4(e)] : F.still[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2];
   drawFoe(at, f, 20, 19);
@@ -841,6 +909,18 @@ const NESTER_UP = [
   [".l..........", "lww......ww.", ".wWw....wWWl", "..wWw..wWWl.", "...wWWWWwl..", "....wWWw....", "....WWWW.WWW", "...WWWWWWWelO", "...wWWWWWwW..", "....wwwwww...", ".....pp.pp..."],
   ["............", "............", "............", "............", "............", "..wwWWWWww..", "lwWWWWWWWWwl", "l..WWWWWWWelO", "...wWWWWWwW..", "....wwwwww...", ".....pp.pp..."]
 ];
+/** Its head after him (order 141): up off its neck, larger than it carries it at rest, over its back when he has gone by; and down to rest again. */
+const nesterHead = (head: readonly string[], x = 6, y = 0): Upper => [[NESTER_SIT.slice(4), 0, 5], part(head, x, y), part(["NNn"], x + 1, y - 1, true)];
+const NESTER_SEEN: Poses = {
+  legs: () => [],
+  level: nesterHead([".WWWW", "WWllW", "WWllW", "WWlleO", ".WWWOo"]),
+  up: nesterHead([".WWW.O", "WWllOO", "WWlleo", "WWllW", ".WWW"]),
+  over: nesterHead([".WOOW", "WWleWW", "WWllWW", "WWWWWW", ".WWWW"]),
+  down: nesterHead([".WWW", "WWWWW", "WWWleW", "WWWllW", "WWWllO", "..WWoO"]),
+  back: nesterHead(["..WWWW", "..WllWW", "..WllWW", ".OellWW", ".oOWWW"], 2),
+  backUp: nesterHead([".O.WWW", ".OOllWW", ".oellWW", "..WllWW", "...WWW"], 2),
+  backDown: nesterHead(["...WWW", "..WWWWW", "..WelWW", "..WllWW", ".OllWW", ".OoWW"], 2)
+};
 const NESTER = {
   // Its glam (order 27): a teased crest swept back off its crown.
   sit: [frame("gull on its nest", FOE_INK, [NESTER_SIT, 0, 1], mark(["n.N.", ".NNN"], 6, -1)), frame("gull on its nest, breathing", FOE_INK, [NESTER_SIT, 0, 2], mark(["n.N.", ".NNN"], 6, 0))],
@@ -854,7 +934,7 @@ function nesterArt(e: Enemy, t: number) {
     R(x - 3, y - 2, 16, 1, mix(L.reedHead, WHITE, 0.2));
     for (let k = 0; k < 5; k++) R(x - 2 + k * 3, y - 3 - (k % 2), 2, 1, mix(L.reedHead, INK, 0.15));
   });
-  const f = windingUp(e, t) ? NESTER.up[view.reduced ? 0 : Math.floor(t / 4) % 2] : NESTER.sit[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2];
+  const f = windingUp(e, t) ? NESTER.up[view.reduced ? 0 : Math.floor(t / 4) % 2] : (seenFrame(e, t, NESTER_SEEN, FOE_INK) ?? NESTER.sit[Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2]);
   // After dark a white gull glows in its crest's neon, the level's first (order 50): rising, its wing beat made the sheen's two
   // neons the commonest in turn, and on its nest the second.
   drawFoe(e, f, 11, 16, false, FOE_INK.N);
@@ -1221,7 +1301,7 @@ export const OSTENSJOVANNET: LevelDef = {
     ledges: { "=": DECK },
     enemy(e, v) {
       if (!e.alive) return false;
-      if (e.def.look === "swan") swanArt(e, v.t);
+      if (e.def.look === "swan") swanArt(e, v.t, v.him.x);
       else if (e.def.look === "duck") return drawLook(e, v.t);
       else if (e.def.look === "coot") drawFoe(e, foeFrame(e, v.t, COOT), COOT.w, COOT.h, true);
       else if (e.def.look === "nester") nesterArt(e, v.t);
