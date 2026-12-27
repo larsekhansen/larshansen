@@ -658,7 +658,8 @@ pixels"). For anyone drawing something new:
      draw anything far away by `him.y`**: it hops at each jump, and a still picture does not show it. `render/still.test.ts` holds it for
      every level. A layer that rises by a sum of the level's own says what it hangs on (`Art.hangs`), so its canvas glides with it.
    - **What the view's height decides comes and goes**, and is not there from one frame to the next (`comes` in `alive/comes.ts`: the moon
-     that rises over a ridge, one cloud more for a taller sky).
+     that rises over a ridge, one cloud more for a taller sky). A thing far off that stands on the street's own steps (Ekeberg's lamps and
+     birches, Gamle Oslo's trees) slides three pixels a frame to its next step (`footAt`). In a picture of one step it is there or not.
    - **After any change to a layer or the camera, run `tools/motion.ts`** before and after (the playbook, "Measure what moves").
    - **Upright the sky is never empty**: three bands of small clouds and a far ridge under the far row (`skyBand`), on top of orders 45
      and 58's sky; since order 96 high thin cloud, low cloud along the ridge's foot, the moon's halo, gulls and a cover's shape (ADR 0078).
@@ -1597,7 +1598,8 @@ and 932 x 430 at a pixel ratio of 3 (`tools/review/o21/`), and where a test can 
    **What the camera is given does not jump** (order 138). Its own way of following, 130 ms, is as it was; but a jerk came of what it was
    told to go after. So how fast he goes is taken at once when it grows and let go softly (`movedBy`: a belt takes him one pixel, then two), the
    view comes to a threat over 60 ms and leaves it over 30 (`TUG_MS`), and a level's `floor`, which goes down a step at a column, is come to as the camera eases
-   (`floorAt` in `alive/rise.ts`). What can reach him is seen as early as before, or earlier.
+   (`floorAt` in `alive/rise.ts`), the sledge's lead over a tenth of a second as he sits down (`seated`), and a boss's frame over twelve
+   steps of its entrance (`setOut`). What can reach him is seen as early as before or earlier (in Korketrekkeren a step later).
    A thrower the view cannot show (the longest reach and a second of his run is wider than an upright view) has its edge arrow while it
    could throw at him within a second. Held along every level's route on three phones upright (`game/frame.test.ts`). The kit's camera
    is unchanged: the front page and the maze lead as they did.

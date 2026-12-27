@@ -3638,6 +3638,20 @@ Before: `tools/review/o137/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met**: `after.md`, "Not met".
 - **Issues**: #480 (what is left, coins outside the lamp first), and #481 for Lars.
 
+## Order 138: only when it moves
+
+Order 138 (`orders/138-only-when-it-moves.md`; [ADR 0117](../adr/0117-what-is-far-away-stands-still.md), which amends 0063; V5, P6, T1, V6).
+Before: `tools/review/o138/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **What is far away stands still when he jumps.** Upright the hills, the sun and whole towns went up with him in eleven levels of sixteen, and had for sixty orders. They are placed by the height he *stands* at now: `stand` in `alive/rise.ts`, once a
+  frame, in the frame's `View` as `stands`; asked for with `standsAt` and `farDown` in `render/farpass.ts`. **Never draw anything far away by `him.y`.** `render/still.test.ts` holds it, every level and the encore.
+- **Far layers no longer shiver** while the camera goes up or down: `render/glide.ts` moves each canvas by what is left of its own row. A level whose layer rises by a sum of its own says what it hangs on (`Art.hangs`).
+- **The camera follows as it did; what it is given does not jump** (`floorAt`, `threats`, `movedBy`, `seated`, `setOut`). A threat is seen as early as before or earlier, but for one step in Korketrekkeren.
+- **The moon, the clouds and the lamps in the wood come and go by degrees** (`alive/comes.ts`).
+- **Motion has a tool.** `bun tools/motion.ts <dist>` in `apps/viking` plays the whole game both ways up and lists what moves as it should not (the playbook, "Measure what moves"). Run it before and after anything that touches a layer or the camera.
+- **A still picture is what it was,** to the pixel.
+- **Not wholly met, and what was found and left**: `after.md`.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

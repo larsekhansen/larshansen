@@ -4,7 +4,7 @@
 //
 //   bun tools/motion.ts <dist> [--phone=iphone,iphone-side] [--levels=akershus,bygdoy] [--port=5186] [--out=<file.jsonl>] [--top=10] [--most=15000] [--query=undressed]
 //
-// <dist> is a built game (`apps/viking/dist`). Each phone has a browser of its own, side by side; the whole game both ways up is under ten
+// <dist> is a built game (`apps/viking/dist`). Each phone has a browser of its own, side by side; the whole game both ways up is eleven
 // minutes. Nothing is painted: what the page draws on its own canvases is written down in place of drawn (its kept pieces are made as ever),
 // so it is no clock. Printed, for each phone, four lists, the worst first (level, step, x, how much, what):
 //   1 LAYERS   a layer that moved otherwise than its share: up or down more than the camera did, or against it, or sideways off its own speed,
