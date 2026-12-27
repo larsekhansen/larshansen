@@ -1125,6 +1125,7 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 - **The nests** (`small(who, x, y)`, `NEST`): in the curtain's birch, under the applause, on the scenery's pole, and a straw or two in the gulls' on the island (`HIS_STRAW`).
 - **The grebes** (`GREBE_HEAD`, `risen`, `UNDER`, `UP`, `MEET`) shake their heads at each other from the last flag on; at the rune they go under, come up with weed in their bills and rise. They are dark against the gold, on the sun's own road.
 - **It flashes as stripes do.** A flock is seven, in two beats. A cloth's painted rays are near its painted sky. The strictest place is the scenery on a desktop: 1,338 of 1,376.
+- **Say where you draw** (`marked` on a `Worn`, `his.marks`). A pass hazes, tints and copies the whole view, which for a raft of fifty pixels was most of what it cost. This level's `stamp` and `R` note what they cover, and the pass is held to that box. Every piece on the layer must do it, or none is held.
 - **Pale yellow is a ledge.** Cardboard, straw and lamps that were the ledges' yellow were taken for something to stand on; what is his is a warmer cream, a peach or a lilac.
 
 ## As close as the level allows
