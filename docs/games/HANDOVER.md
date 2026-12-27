@@ -3667,6 +3667,19 @@ Before: `tools/review/o139/before.md`; after, with every number: `after.md`; sco
 - **Korketrekkeren is not begun.** The order says that a park that is very good and no snowball is a good round. The order's part 2 stands as it is written, for a round of its own.
 - **Issues**: #486 (what is left), and #487 for Lars.
 
+## Order 140: the snowball
+
+Order 140 (`orders/140-the-snowball.md`; [ADR 0119](../adr/0119-the-dressing-may-come-along.md), which amends 0112 and 0118; Q1, W2, S4, P5; V4, S5).
+Before: `tools/review/o140/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **Korketrekkeren is dressed, by one thing that comes along.** At the top stands Loki in snow. At the first flag his head comes off and rolls beside the run, below it; at every flag it takes his next thing (a banner, a row of small ones of him, a loudspeaker, a hot tub, a string of lamps) and is larger; at Midtstuen it stops, falls apart, and the small head
+  lies on top with its shades askew. Each flag gives back a quiet evening.
+- **It is all in `levels/korketrekkerenHis.ts`.** Its place, size and turning are reckoned from his `x` (`ballX`, `WAY`); nothing is remembered, and the rules never read it. The level draws it from `Art.front` (`drawSlope`), so that it lies over the slope and under the words.
+- **Nobody may take it for a danger.** `levels/korketrekkerenHis.test.ts` walks the proved route with it, every step, both ways up: never on the run, never behind him, a sledger, a branch, a coin or the gap's edges. Whoever changes `WAY`, `SIZES` or what sticks out of it runs that test and `render/flash.test.ts` first.
+- **The three sledgers look back**, and up as he goes over.
+- **The hole under the far spruces is mended** (#363, item 1): the mirrored walk (`MIRROR=1`) is 34 of 34.
+- **Seventeen edges in four levels** are drawn so that they are seen from the air: Nabolaget's chimney, terrace, tower and eaves; Holmenkollen's hole and the lip of its snow; the longship's gunwale; the ends of Ekeberg's grass. How: DESIGN.md, "An edge he can trust". What was looked at and left: `after.md`.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

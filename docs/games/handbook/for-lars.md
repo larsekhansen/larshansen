@@ -806,6 +806,26 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## The snowball (140)
+
+Loki has had himself built in snow at the top of
+Korketrekkeren. At the first flag his head comes off,
+and then it comes along. Ride all the way down once,
+and do not look for anything:
+https://larshansen.dev/viking/?debug&told&level=korketrekkeren
+Only the end:
+https://larshansen.dev/viking/?debug&told&level=korketrekkeren&x=3400
+1. Do you begin to look for the ball while you ride, and
+   did you ever duck or jump because of it?
+
+And some edges are easier to see from the air. The
+chimney in Gamle Oslo, and the hole in the snow at
+Holmenkollen:
+https://larshansen.dev/viking/?debug&told&level=nabolaget&x=600
+https://larshansen.dev/viking/?debug&told&level=holmenkollen&x=300
+2. Is there still an edge you miss because you do not
+   see it? Say where, and it is mended.
+
 ## The band behind his back (139)
 
 The statues in Vigelandsparken have started a band. They
