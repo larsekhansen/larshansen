@@ -26,7 +26,7 @@ import { WARDROBE } from "./wardrobe";
 // dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy", "vigelandsparken"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -39,12 +39,21 @@ const HOPPED: Record<string, number> = { "radhuset 5 closer": 52 };
 /** What hangs on something he rides. */
 const RIDES = new Set(["sail with his face"]);
 /** Pieces as wide as a building: their near side is where they begin, not beside their middle. */
-const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot", "two birches hand in hand", "string of lamps", "house full of lamps"]);
+const DRAWN_WIDE = new Set(["dome", "chorus", "washing", "hat", "bolt", "gown", "flaps", "map", "mirror", "the first roof", "the snow by the slot", "two birches hand in hand", "string of lamps", "house full of lamps", "a tall one with an accordion", "a tree with recorders", "three horns"]);
 /**
  * Seen for less than a second before its flag, upright: the red house's window, the first thing past Kruttverket, on which there may be nothing of his
  * (order 136). What that flag lets go of is over him in the sky all the way (`Art.overhead`); this is its echo.
  */
 const ECHO = new Set(["nabolaget 5 the window upright"]);
+/**
+ * Seen for two thirds of a second at a flat run, upright: the harp is behind the wall he climbs to its flag (on the route he has it before him all
+ * the way up), and the Monolith stands where it stands. The park is full of his band; none of them comes as news (order 139).
+ */
+const FAR_ON = new Set(["vigelandsparken 5 a harp", "vigelandsparken 7 a tower of loudspeakers"]);
+/** Vigelandsparken's ground: the park's walk, the two walls he climbs over, the Monolith's plateau, its step and the wheel's plinth. */
+const parkY = (x: number) => (x > 2144 && x < 2208 ? 272 : x > 2464 && x < 2544 ? 272 : x > 2912 && x < 3392 ? 192 : x > 3392 && x < 3520 ? 256 : x > 3776 ? 256 : 320);
+/** Its figures stand where the park's figures always stood, on the bridge's rail and on plinths: it is their own feet that count, not the stone's. */
+const ON_ITS_STONE = 14;
 const defs = new Map<string, LevelDef>();
 beforeAll(async () => {
   for (const st of BUILT) defs.set(st.id, await loadLevel(st.id));
@@ -129,7 +138,7 @@ describe("he has dressed the city up (order 129)", () => {
           // Steps since its near side came into the view, at two pixels a step: what hangs out to its left counts (the ends of a headband).
           const steps = (s.w - (x + Math.min(-16, DRAWN_WIDE.has(w.name) ? reach(w).left : 0))) / (2 * w.at);
           said.push(`${id} ${w.flag + 1} ${w.name} ${name}: at ${Math.round(x)} of ${s.w}, in view ${(steps / 60).toFixed(1)} s`);
-          if (x < 12 || x > s.w - 24 || steps < (ECHO.has(`${id} ${w.flag + 1} ${w.name} ${name}`) && def.art.overhead ? 20 : 60)) bad.push(said[said.length - 1]);
+          if (x < 12 || x > s.w - 24 || steps < (ECHO.has(`${id} ${w.flag + 1} ${w.name} ${name}`) && def.art.overhead ? 20 : FAR_ON.has(`${id} ${w.flag + 1} ${w.name}`) ? 40 : 60)) bad.push(said[said.length - 1]);
         }
     }
     console.log(`As he touches each flag:\n  ${said.join("\n  ")}`);
@@ -151,9 +160,9 @@ describe("he has dressed the city up (order 129)", () => {
         return false;
       };
       // What hangs two tiles and more over the street all along (on a roof, on a theatre's columns) is not on the lane: he passes under it.
-      const street = (x: number) => (id === "slottet" ? streetY(x) : id === "akerselva" ? T2 * TILE : id === "stortinget" ? (x < 3648 ? 288 : 256) : id === "nordmarka" ? (x > 736 && x < 928 ? 256 : 288) : id === "bygdoy" ? (x > 1424 && x < 1568 ? 176 : x > 2960 && x < 3200 ? 224 : 304) : -1e9);
+      const street = (x: number) => (id === "slottet" ? streetY(x) : id === "akerselva" ? T2 * TILE : id === "stortinget" ? (x < 3648 ? 288 : 256) : id === "nordmarka" ? (x > 736 && x < 928 ? 256 : 288) : id === "bygdoy" ? (x > 1424 && x < 1568 ? 176 : x > 2960 && x < 3200 ? 224 : 304) : id === "vigelandsparken" ? parkY(x) : -1e9);
       // (What rides is where the raft's own sail is, over the raft he rides: the order says so, 137.)
-      const high = (w: Worn) => RIDES.has(w.name) || reach(w).foot <= street(w.x) - 2 * TILE;
+      const high = (w: Worn) => RIDES.has(w.name) || (id === "vigelandsparken" ? (w.y as number) <= street(w.x) - ON_ITS_STONE : reach(w).foot <= street(w.x) - 2 * TILE);
       const xs = [...pieces(def).filter((w) => w.at === 1 && !w.light && !high(w)).map((w) => ({ n: w.name, x: w.x })), ...PLACES[id].filter((p) => p.dressed).map((p) => ({ n: `${p.kind}, moved`, x: p.dressed!.c * TILE + TILE / 2 }))];
       // The flag itself is no jump: what it takes off stands by it.
       for (const p of xs) for (const n of near) if (Math.abs(n - p.x) < 3 * TILE && !decked(n) && !flags.some((f) => Math.abs(f + 4 - n) <= TILE)) bad.push(`${id}: the ${p.n} at ${p.x} is ${Math.round(Math.abs(n - p.x))} px from ${Math.round(n)}`);
@@ -328,7 +337,7 @@ describe("he has dressed the city up (order 129)", () => {
       for (const f of files) if (f.endsWith(".ts") && !f.endsWith(".test.ts") && /from "(\.\/|\.\.\/alive\/)dressed"/.test(readFileSync(new URL(`${dir}/${f}`, at), "utf8"))) who.push(`${dir}/${f}`);
     }
     // (What the dark of Nordmarka has of its own comes back flag by flag, in a file with nothing else in it: order 137.)
-    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/nordmarkaHis.ts", "levels/types.ts", "render/feel.ts"]);
+    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/nordmarkaHis.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
   });
 });
 

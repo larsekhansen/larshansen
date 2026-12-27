@@ -374,16 +374,21 @@ const mirror = (b: Body): Body => {
   return { ...b, hip: q(b.hip), chest: q(b.chest), head: q(b.head), arms: b.arms?.map(l), legs: b.legs?.map(l), bun: b.bun && q(b.bun) };
 };
 
+/** Paler than the figures: a coin before it reads as it did before the hill. */
+const PLINTH = [V.graniteShade, mix(V.granite, V.graniteShade, 0.4), mix(V.granite, V.graniteLight, 0.6), V.graniteLight, GRANITE[4]] as const;
+/** As the plateau's own plinths. */
+const GRANITE_DIM = [V.graniteDark, V.graniteDark, V.graniteShade, V.graniteShade, mix(V.graniteShade, V.granite, 0.3)] as const;
 /** A plinth or a pillar of dressed granite, `w` x `h`, its cap standing out a little; its top's middle at (x, y). */
-function plinth(his: His, x: number, y: number, w: number, h: number) {
-  his.stamp(his.once(`a plinth ${w} ${h}`, () => {
+function plinth(his: His, x: number, y: number, w: number, h: number, dim = false) {
+  const P = dim ? GRANITE_DIM : PLINTH;
+  his.stamp(his.once(`a plinth ${w} ${h}${dim ? " dim" : ""}`, () => {
     const p = his.pix(w + 4, h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w + 4; i++) {
       const cap = j < 4;
       if (!cap && (i < 2 || i >= w + 2)) continue;
       const [l, r] = cap ? [i === 0, i === w + 3] : [i === 2, i === w + 1];
       const joint = !cap && ((j - 4) % 9 === 8 || (i - 2) % 16 === (Math.floor((j - 4) / 9) % 2 ? 4 : 12));
-      p.c[j * p.w + i] = GRANITE[j === 0 ? 4 : cap ? (j === 3 ? 1 : r ? 1 : l ? 3 : 2) : j === 4 ? 0 : l ? 3 : r ? 1 : joint ? 1 : (i * 7 + j * 13) % 23 === 0 ? 1 : 2];
+      p.c[j * p.w + i] = P[j === 0 ? 4 : cap ? (j === 3 ? 1 : r ? 1 : l ? 3 : 2) : j === 4 ? 0 : l ? 3 : r ? 1 : joint ? 1 : (i * 7 + j * 13) % 23 === 0 ? 1 : 2];
     }
     return p;
   }, null), Math.round(x) - Math.floor(w / 2) - 2, y);
@@ -552,7 +557,7 @@ function fiddler(his: His, i: number, late: number) {
       sculpted(p, BRONZE, [up ? startled() : { ...STIFF, arms: [[-7, -15, 1], [5, -14, -1]] }], ROW.ox, ROW.H, ROW.k);
       hair(his, p, X(0), Y(-27.6), { up: up ? 14 : 9 });
       lay(his, p, tool(his, "fiddle"), X(up ? -12 : -7), Y(up ? -31 : -15.4), 0, 2, up ? 200 : 82);
-      lay(his, p, tool(his, "bow"), X(up ? 11 : 6), Y(up ? -31 : -14), 0, 1, up ? -70 : 86);
+      lay(his, p, tool(his, "bow"), X(up ? 11 : 5), Y(up ? -31 : -16), 0, 1, up ? -70 : 58);
     }
   });
 }
@@ -597,7 +602,7 @@ function quartet(his: His) {
         lay(his, p, tool(his, "bow"), X(dx + (up ? 11 : 6) * s), Y((up ? -31 : -14) * s), 0, 1, up ? -70 : 86);
       });
     },
-    below: (x, foot) => plinth(his, x, foot, 52, 13),
+    below: (x, foot) => plinth(his, x, foot, 52, 13, true),
     over(x, foot, age) {
       if (age < 0) return;
       const off = his.under(foot + 13);
@@ -736,7 +741,7 @@ function drums(his: His, at0: Places) {
     paint(p, key) {
       const l = key === "b" ? 1 : 0;
       const one = (dx: number, lean: number): Body => ({ s: 0.62, hip: [dx, -3.4], chest: [dx + lean, -8.4], head: [dx + lean * 1.8, -12.8 + l * 0.8], legs: [[dx - 3, -5.6, dx - 4.4, 0], [dx + 3, -5.6, dx + 4.4, 0]], arms: key === "plain" ? [[dx - 3, -5, 1], [dx + 3, -5, -1]] : [[dx - 6, -9.4, dx - 2.6 + lean * 1.8, -12.4], [dx + 6, -9.4, dx + 2.6 + lean * 1.8, -12.4]] });
-      sculpted(p, BRONZE, [one(-32, -0.8 * (1 + l)), one(32, 0.8 * (1 + l))], 44, 28, 1.1);
+      sculpted(p, BRONZE, [one(-30, -0.8 * (1 + l)), one(29, 0.8 * (1 + l))], 44, 28, 1.1);
     }
   });
   return {
@@ -768,10 +773,10 @@ const gilt = (his: His): Pix => {
 const PATINA = [mix(V.bronzeDark, "#1a1a22", 0.4), mix(V.bronzeDark, V.bronze, 0.6), mix(V.bronzeLight, V.patina, 0.2), mix(V.bronzeLight, "#e9e2b8", 0.45), mix(V.patina, "#fff6d6", 0.7)] as const;
 /** The six under the bowl, who sway with it, their hair on; and the one it is all for. The bowl does not move. */
 function crowdSurf(his: His, at0: Places) {
-  const gold = (deg: number, size: number) => his.once(`himself in gold ${deg} ${size}`, () => his.turn(gilt(his), deg, 15, 28 - (size < 3 ? 12 : 0), 64, 64, 32, size < 3 ? 32 : 62, size / 3, size / 3), deg || size < 3 ? null : GOLD[0]);
+  const gold = (deg: number) => his.once(`himself in gold ${deg}`, () => his.turn(gilt(his), deg, 15, 28, 64, 64, 32, 62), deg ? null : GOLD[0]);
   const wigAt = (up: number, lean: number) => his.once(`a giant's hair ${up} ${lean}`, () => { const p = his.pix(36, 36); hair(his, p, 18, 20, { up, side: 10, down: 9, big: 0.5, lean }); return p; }, null);
   return {
-    ahead: [() => gold(0, 3), () => gold(-10, 3), () => gold(10, 3), () => wigAt(10, 0), () => wigAt(10, -3), () => wigAt(10, 3), () => wigAt(15, 0), ...[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].flatMap((d) => [() => gold(d, 2.9), () => gold(d, 2)])],
+    ahead: [() => gold(0), () => gold(-10), () => gold(10), () => wigAt(10, 0), () => wigAt(10, -3), () => wigAt(10, 3), () => wigAt(15, 0)],
     draw(x: number, _foot: number, age: number, t: number) {
       const bowl = at0.floor - 80;
       for (let k = 0; k < 6; k++) {
@@ -786,24 +791,20 @@ function crowdSurf(his: His, at0: Places) {
       if (age < 0) {
         const m = mood("himself in gold", x, t, 40, 0);
         const T = view.reduced ? 0 : t;
-        his.stamp(gold(m.mode === "play" ? [-10, 0, 10, 0][Math.floor(T / 11) % 4] : 0, 3), Math.round(x) - 32, bowl - 60);
+        his.stamp(gold(m.mode === "play" ? [-10, 0, 10, 0][Math.floor(T / 11) % 4] : 0), Math.round(x) - 32, bowl - 60);
       }
     }
   };
 }
-/** They have thrown him: up out of the crowd, over the one who runs, turning, smaller, and he is a star in the sky. */
-function thrownFar(his: His, make: (deg: number, size: number) => Made) {
-  return {
-    ahead: [],
-    draw(x: number, foot: number, age: number) {
-      const q = age - 1;
-      if (q < 0 || age >= 78) return;
-      const y = foot - 96 - 118 * Math.sin(Math.min(1, q / 60) * 1.7) * 0.9;
-      const X = x - 60 + q * 3.1;
-      if (q < 58) his.stamp(make((Math.round((q * 15) / 30) * 30) % 360, q < 30 ? 2.9 : 2), Math.round(X) - 32, Math.round(y) - 32);
-      else his.star(Math.round(x - 60 + 58 * 3.1), Math.round(y), q - 58, 9, GOLD[4]);
-    }
-  };
+/** They have thrown him: up out of the crowd, over the one who runs, turning, smaller, and he is a star in the sky. (It is the tree that sends him: the bowl is long out of the picture.) */
+const inTheAir = (his: His, deg: number, size: number) => his.once(`himself in the air ${deg} ${size}`, () => his.turn(gilt(his), deg, 15, 16, 64, 64, 32, 32, size / 3, size / 3), null);
+const ROUND = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330] as const;
+function thrownFar(his: His, x: number, foot: number, age: number) {
+  const q = age - 1;
+  if (q < 0 || q >= 72) return;
+  const y = foot - 96 - 118 * Math.sin(Math.min(1, q / 60) * 1.7) * 0.9;
+  if (q < 58) his.stamp(inTheAir(his, (Math.round((q * 15) / 30) * 30) % 360, q < 30 ? 2.9 : 2), Math.round(x + q * 3.1) - 32, Math.round(y) - 32);
+  else his.star(Math.round(x + 58 * 3.1), Math.round(y), q - 58, 9, GOLD[4]);
 }
 
 /** A tree in bronze with small ones in it, and every one has a recorder. The recorders go down like twigs; one of the wigs stays up there, and somebody has moved in. */
@@ -852,10 +853,11 @@ function tree(his: His) {
         else lay(his, p, tool(his, "recorder"), X(hx + 0.4), Y(hy + 3), 0, 0, [24, 0, -20][(n + i) % 3]);
       });
     },
-    below: (x, foot) => plinth(his, x, foot, 22, 7),
+    below: (x, foot) => plinth(his, x, foot, 22, 14),
     over(x, foot, age) {
       if (age < 0) return;
-      const off = his.under(foot + 7);
+      thrownFar(his, x - 136, foot + 14, age);
+      const off = his.under(foot + 14);
       AT.forEach(([dx, y], i) => {
         const [X, Y] = [x + dx * k, foot + y * k];
         flies(his, "recorder", [X + 7, Y - 15], [0.5 - i * 0.5, -1.2], 17, age - 5 - i * 2, 60, 0.13);
@@ -863,7 +865,7 @@ function tree(his: His) {
       });
       off();
     },
-    ahead: [0, 60, 120, 180, 240, 300].map((d) => () => loose(his, "his recorder, off", d, () => tool(his, "recorder")))
+    ahead: [...[0, 60, 120, 180, 240, 300].map((d) => () => loose(his, "his recorder, off", d, () => tool(his, "recorder"))), ...ROUND.flatMap((d) => [() => inTheAir(his, d, 2.9), () => inTheAir(his, d, 2)])]
   });
 }
 
@@ -945,7 +947,7 @@ function harp(his: His) {
         const deg = Math.min(90, q * q * 0.5);
         mid(his, loose(his, "his harp, off", deg, () => { const p = his.pix(32, 54); frame(p, 0, -27); return p; }), x + 16 + deg * 0.16, foot - 27 + deg * 0.2 + Math.max(0, q - 12) ** 2 * 0.4, halfOf(32, 54));
       }
-      flies(his, "wig", [x - 5, foot - 34], [-1, -1.9], -7, age - 19, 50, 0.13);
+      flies(his, "wig", [x - 5, foot - 34], [-0.45, -2.1], -7, age - 19, 44, 0.14);
       off();
     },
     ahead: [0, 30, 60, 90].map((d) => () => loose(his, "his harp, off", d, () => { const p = his.pix(32, 54); frame(p, 0, -27); return p; }))
@@ -1117,7 +1119,7 @@ function cab(his: His, f: Made, w: number, h: number): Pix {
 // --- 8. The plateau: the audience ------------------------------------------------------------------------------------------------------------------
 
 /** They have their arms up, a small light in each hand, and it goes along the row like a wave. */
-function audience(his: His, i: number, late: number, wide = 30) {
+function audience(his: His, i: number, late: number, wide = 26) {
   const g = i % GROUPS.length;
   const [W, H, ox, k] = [54, 48, 27, 1.15];
   const LIT = [[-9, 1], [1, 0.72], [9.4, 0.94]] as const;
@@ -1142,7 +1144,7 @@ function audience(his: His, i: number, late: number, wide = 30) {
         lay(his, p, tool(his, "light"), X(h[0]), Y(h[1]), 2, 4, still ? 150 : l * 12);
       });
     },
-    below: (x, foot) => plinth(his, x, foot, wide, 10),
+    below: (x, foot) => plinth(his, x, foot, wide, 10, true),
     over(x, foot, age) {
       if (age < 0) return;
       const off = his.under(foot + 10);
@@ -1297,19 +1299,17 @@ export function hisVigeland(his: His, at0: Places): Worn[] {
   const way = { ...on, way: true };
   const plateau = floor - 138;
   const surf = crowdSurf(his, at0);
-  const star = (deg: number, size: number) => his.once(`himself in gold ${deg} ${size}`, () => his.turn(gilt(his), deg, 15, 16, 64, 64, 32, 32, size / 3, size / 3), null);
   return [
-    { name: "one with a triangle", flag: 0, ...way, x: 262, y: floor - 12, half: 30, ends: 20, ...triangle(his, null, 12) },
-    { name: "a tall one with an accordion", flag: 0, ...on, x: 608, y: floor - 44, half: 60, ends: 60, ...accordion(his) },
+    { name: "one with a triangle", flag: 0, ...way, x: 262, y: floor - 16, half: 30, ends: 20, ...triangle(his, null, 16) },
+    { name: "a tall one with an accordion", flag: 0, ...on, x: 592, y: floor - 44, half: 60, ends: 60, ...accordion(his) },
     ...[640, 676, 712, 748, 784, 820, 856].map((x, i): Worn => ({ name: `a fiddle ${i + 1}`, flag: 1, ...on, way: i < 6, x: x + 4, y: rail, half: 26, ends: 20, ...fiddler(his, i, i % 4 === 2 ? 24 : (i * 5) % 7) })),
     // Past the drums: the ring comes to them as he leaps the gap, and he has them before him all the way.
-    { name: "four with strings", flag: 1, ...way, x: 1100, y: floor - 33, half: 130, ends: 76, ...quartet(his) },
+    { name: "four with strings", flag: 1, ...way, x: 1105, y: floor - 33, half: 130, ends: 76, ...quartet(his) },
     { name: "drums", flag: 2, ...way, x: 1016, y: floor - 14, half: 46, ends: 60, ...drums(his, at0) },
     ...[1180, 1216, 1252, 1288].map((x, i): Worn => ({ name: `a guitar ${i + 1}`, flag: 2, ...way, x: x + 4, y: rail, half: 26, ends: 20, ...rocker(his, i + 1, i % 4 === 1 ? 24 : (i * 5) % 7) })),
     { name: "two back to back", flag: 2, ...on, x: 1368, y: floor - 42, half: 120, ends: 80, ...twoOfThem(his) },
     { name: "a bowl full of him", flag: 3, ...way, x: 1452, y: floor - 80, half: 200, ends: 70, ...surf },
-    { name: "himself, thrown", flag: 3, ...way, x: 1760, y: floor, half: 240, ends: 80, ...thrownFar(his, star) },
-    { name: "a tree with recorders", flag: 3, ...on, x: 1836, y: floor - 7, half: 100, ends: 80, ...tree(his) },
+    { name: "a tree with recorders", flag: 3, ...on, x: 1836, y: floor - 14, half: 150, ends: 80, ...tree(his) },
     { name: "the triangle again", flag: 4, ...way, x: 2062, y: floor - 26, half: 30, ends: 20, ...triangle(his, PEOPLE[2], 26) },
     { name: "bars on the pergola", flag: 4, ...way, x: 2172, y: floor - 78, half: 40, ends: 20, ...bars(his) },
     { name: "a harp", flag: 4, ...on, x: 2262, y: floor - 38, half: 80, ends: 76, ...harp(his) },
@@ -1317,9 +1317,9 @@ export function hisVigeland(his: His, at0: Places): Worn[] {
     { name: "three horns", flag: 5, ...on, x: 2592, y: floor - 34, half: 140, ends: 84, ...horns(his) },
     { name: "cymbals", flag: 6, ...way, x: 2656, y: floor - 34, half: 30, ends: 20, ...clash(his) },
     { name: "a tower of loudspeakers", flag: 6, ...on, x: at0.wheel[0] - 1040, y: floor - 40, half: 100, ends: 80, ...speakers(his, at0) },
-    ...([[1, 7, 22], [3, 7, 0], [4, 7, 6], [7, 8, 30], [10, 8, 0]] as const).map(([k, flag, late], i): Worn => ({ name: `the audience ${i + 1}`, flag, ...on, way: i !== 1 && i !== 2, x: 2939 + k * 40, y: plateau, half: 60, ends: 130, ...audience(his, i + 3, late) })),
+    ...([[1, 7, 22], [3, 7, 0], [4, 7, 6], [7, 8, 30], [10, 8, 0]] as const).map(([k, flag, late], i): Worn => ({ name: `the audience ${i + 1}`, flag, ...on, way: i !== 1, x: 2939 + k * 40, y: plateau, half: 60, ends: 130, ...audience(his, i + 3, late) })),
     { name: "one who conducts", flag: 8, ...on, x: 3476, y: floor - 98, half: 110, ends: 90, ...conductor(his) },
-    { name: "the last triangle", flag: 8, ...way, x: 3604, y: floor - 34, half: 30, ends: 20, ...triangle(his, PEOPLE[0], 34) },
+    { name: "the last triangle", flag: 8, ...way, x: 3617, y: floor - 34, half: 30, ends: 20, ...triangle(his, PEOPLE[0], 34) },
     { name: "a record", flag: 9, ...on, x: at0.wheel[0], y: at0.wheel[1], half: 60, ends: 90, ...record(his, at0) }
   ];
 }
