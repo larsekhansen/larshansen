@@ -1336,7 +1336,7 @@ export function hisVigeland(his: His, at0: Places): Worn[] {
     { name: "the triangle once more", flag: 5, ...way, x: 2412, y: floor - 38, half: 30, ends: 20, ...triangle(his, PEOPLE[1], 12) },
     { name: "three horns", flag: 5, ...on, x: 2592, y: floor - 34, half: 140, ends: 84, ...horns(his) },
     { name: "cymbals", flag: 6, ...way, x: 2656, y: floor - 34, half: 30, ends: 20, ...clash(his) },
-    { name: "a tower of loudspeakers", flag: 6, ...on, x: at0.wheel[0] - 1040, y: floor - 40, half: 100, ends: 80, ...speakers(his, at0) },
+    { name: "a tower of loudspeakers", flag: 6, ...on, x: 2808, y: floor - 40, half: 100, ends: 80, ...speakers(his, at0) },
     ...([[1, 7, 22], [3, 7, 0], [4, 7, 6], [7, 8, 30], [10, 8, 0]] as const).map(([k, flag, late], i): Worn => ({ name: `the audience ${i + 1}`, flag, ...on, way: i !== 1, x: 2939 + k * 40, y: plateau, half: 60, ends: 130, ...audience(his, i + 3, late) })),
     // (Its table on the step, 3456 to 3504, and eight px clear of the edge of the step above: at night granite behind that edge took it away.)
     { name: "one who conducts", flag: 8, ...on, x: 3485, y: floor - 98, half: 110, ends: 90, ...conductor(his) },
