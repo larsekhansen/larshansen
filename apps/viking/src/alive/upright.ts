@@ -7,6 +7,7 @@ import { INK, WHITE } from "@larshansen/pixelkit/palette";
 import type { SkyLook, View } from "../levels/types";
 import { standsAt } from "../render/farpass";
 import { custom, drawProp, known, type Piece } from "./ground";
+import { come, comes } from "./comes";
 import { hashed } from "./seeds";
 import { skyDressed } from "./falling";
 import { sped } from "./speeds";
@@ -518,6 +519,11 @@ function hidden(cx: number, cy: number, ridgeY: number, crest: (x: number) => nu
   for (let c = cx - MOON_R; c <= cx + MOON_R; c++) if (ridgeY + crest((((c - x0) % RIDGE_W) + RIDGE_W) % RIDGE_W) > cy - MOON_R) return false;
   return true;
 }
+/**
+ * How far the moon has gone over from the kit's place to the lifted one (order 138). The view goes up on to a roof, the kit's moon sets behind
+ * the ridge, and the lifted one was there in the next frame, eighty pixels up: it comes in half a second now, and goes in one.
+ */
+const RAISED = come();
 function moon(): Piece {
   return custom("sky moon", MOON_R * 2 + 1, MOON_R * 2 + 1, (x, y) => {
     const dx = x - MOON_R;
@@ -658,9 +664,16 @@ function band(v: View, w: Weather, top: number) {
     const kit = Math.max(14, horizon - view.camY - 96);
     const cx = Math.round(view.w * 0.78);
     const lifted = w.ridge !== 0 && !w.still && hidden(cx, kit, ridgeY, crestOf(w.seed ?? 0, ridgeH));
-    const cy = Math.round(lifted ? Math.max(top + 30, ridgeY + ridgeH - 96) : kit);
-    put(halo(phase), cx - 19, cy - 19, 39);
-    if (lifted || hung) put(moon(), cx - MOON_R, cy - MOON_R, MOON_R * 2 + 1);
+    const high = Math.max(top + 30, ridgeY + ridgeH - 96);
+    const up = comes(RAISED, w.seed, lifted ? 1 : 0, t, 30);
+    for (const [at, a] of [[kit, 1 - up], [high, up]] as const) {
+      if (!a) continue;
+      const cy = Math.round(at);
+      g.globalAlpha = a;
+      put(halo(phase), cx - 19, cy - 19, 39);
+      if (at === high || hung) put(moon(), cx - MOON_R, cy - MOON_R, MOON_R * 2 + 1);
+    }
+    g.globalAlpha = 1;
   }
   // Order 82 (#243): after dark, the sky's glow low over the far ridge (the city's where it has one), so the ridge stands dark against
   // a lighter sky; where the northern lights are, they are its glow, and nothing is drawn over them.
