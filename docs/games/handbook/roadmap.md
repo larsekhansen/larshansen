@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing.
+Order 139, the band behind his back (`orders/139-the-band-behind-his-back.md`, branch `stone-band`): Vigelandsparken and Korketrekkeren dressed, each by one idea of its own. In the park Loki has a band of stone that plays while nobody looks; down the sledge run a snowball comes along and takes his things with it (Q1, W2, S4, P5).
 
 ## Next
 
