@@ -806,6 +806,19 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## The band behind his back (139)
+
+The statues in Vigelandsparken have started a band. They
+only play when you are not looking. Run in over the
+bridge, then stop and turn round:
+https://larshansen.dev/viking/?debug&told&level=vigelandsparken&x=300
+The Monolith, and the old ones on the plateau after it:
+https://larshansen.dev/viking/?debug&told&level=vigelandsparken&x=2640
+1. Do you see, while you only run, that they stop
+   because of you?
+2. When the flag takes their things off: do you see at
+   once who they are, or do you have to stop?
+
 ## Only when it moves (138)
 
 Phone upright. When you jumped, the hills, the sun and

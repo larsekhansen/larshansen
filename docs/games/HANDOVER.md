@@ -3653,6 +3653,19 @@ Before: `tools/review/o138/before.md`; after, with every number: `after.md`; sco
 - **Not wholly met, and what was found and left**: `after.md`.
 - **Issues**: #483 (what is left), and #484 for Lars.
 
+## Order 139: the band behind his back
+
+Order 139 (`orders/139-the-band-behind-his-back.md`; [ADR 0118](../adr/0118-the-dressing-may-know-the-levels-own-rule.md), which amends 0107 and 0112; Q1, W2, S4, P5).
+Before: `tools/review/o139/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **Vigelandsparken is dressed, all nine stretches and the wheel.** Every figure Loki got hold of is in his band: hair, shades and an instrument each. They play while nobody looks. As the viking comes near they are stone, one at a time, and one in four is caught at it. Behind him they go on.
+- **At each flag they put it down, and one sees who they were:** a child on its father's shoulders under all that hair, a family with the small one swung between them, two back to back who turn round, whispering in a tree, a mother under a harp, somebody's first steps, two old ones with a stick each. They too move once, a little, when he
+  has turned his back.
+- **It is all in `levels/vigelandsparkenHis.ts`.** `heLooks` is given his place and which way he faces from the level's `Art.back`; `mood` says who plays. **The rules never read it.** The bridge's bronzes, five of the plateau's groups, the fountain's giants and the wheel are drawn there while his things are on (`inHisBand`), and by the level with `&undressed`.
+- **Nobody may take them for the statues that walk.** `levels/vigelandsparkenHis.test.ts`: on the park's stone, never a step, never the red. Whoever adds one adds it to that test's list of names.
+- **`alive/dressed.test.ts` has the park in it**, with two allowances of its own: its figures' feet are measured from the figures and not from the stone they stand on, and the harp and the Monolith are in view two thirds of a second before their flag, not a whole one.
+- **Korketrekkeren is not begun.** The order says that a park that is very good and no snowball is a good round. The order's part 2 stands as it is written, for a round of its own.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to

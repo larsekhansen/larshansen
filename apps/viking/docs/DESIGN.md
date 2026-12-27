@@ -1081,6 +1081,16 @@ dark's own light comes up. `hisNight` draws both over the wood's dark (from `for
 
 `?debug&undressed` shows the level without any of it.
 
+**Vigelandsparken: the band behind his back** (order 139, [ADR 0118](../../../docs/adr/0118-the-dressing-may-know-the-levels-own-rule.md); `levels/vigelandsparkenHis.ts`). The park's figures play while nobody looks. He who runs sees them play at the far side and turn to stone as he comes, one late.
+
+- **People are made of clay** (`sculpted`): say where the hips, the chest and the head are and where hands and feet go, in units with the foot at 0 and a grown one 29 high; elbows and knees find themselves. A child is `s: 0.55` to `0.78`. Each limb is lit by itself. **Two who hold one another are told
+  apart by tone, not by a line**: the one behind is `deep`. Hands that come round somebody are a body of their own, last, with `limbs: true`. Look at it at eight times and then at one: if one must search for the arm, move the arm.
+- **`act` is one of the band**: `bar` is what it does while nobody looks, `start` the hop as it is caught, `stone` how it stands with the thing in its hand (stiff, looking straight ahead: that is the joke), `goes` which picture it has as its things come off, `plain` who they were, `moved` the one small thing they do when he has turned his back.
+- **`mood` says which.** `far` is how near he must be before it sees him, `late` how many steps later than he does. One in four is late, never two beside one another.
+- **What flies hides.** The first drafts threw their hair straight up, over the very people it uncovered. It goes forward and away (`flies`), or drops in a quarter of a second, and the people stand clear by the tenth step.
+- **Where they stand:** what a flag gives back mostly 50 to 260 px past it, and their plinths in the plateau's darker stone where a coin hangs before them. On a step he runs down it is a `table`, on two legs: a plinth there looked like one step more.
+- **The measure is `tools/review/o139/after.md`'s:** at every stretch, upright, somebody seen whole and playing for a second, and somebody seen stopping.
+
 ## As close as the level allows
 
 Order 130 (ADR 0109). On an upright phone a level that has earned it is drawn one whole step closer: `closer: {}` in its file. What the view loses is behind him (`leadOf`'s `less`), and
