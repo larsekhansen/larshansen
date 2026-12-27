@@ -396,10 +396,34 @@ const tvTower = () =>
     b.fill(3, 3, 78, 78, darker(concrete, 0.3));
   });
 
+/**
+ * The hill the farther spruces stand on, where the forest opens (order 140, #363): it falls away to the fjord either side of the opening. There was
+ * nothing under them there: they hung over the water, and the sky showed under their feet. In the forest itself the trees hide it, and it is not drawn.
+ */
+const FAR_HILL = [mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.16), mix(K.slope, LAND.farHills, 0.4), mix(mix(K.slopeShade, LAND.farHills, 0.55), PLANTS.spruce, 0.24)] as const;
+/** The run's height behind it, straight on over the gap. */
+const past = (sx: number) => (sx >= GAP.from && sx < GAP.to ? trackY(GAP.from - 2)! + ((sx - GAP.from) / (GAP.to - GAP.from)) * (trackY(GAP.to)! - trackY(GAP.from - 2)!) : behind(sx));
+function farHill(factor: number) {
+  for (let x = 0; x < view.w; x += 2) {
+    const wx = layerWorldX(x, factor);
+    // How far into the forest from its edge, in pixels of the layer.
+    const edge = (wx < (OPEN[0] + OPEN[1]) / 2 ? OPEN[0] - wx : wx - OPEN[1]) * (view.reduced ? 1 : factor);
+    if (edge < -70 || edge > 330) continue;
+    // Up out of the forest, along under its feet, and down to the water past the last of them.
+    const up = edge > 250 ? 44 * (1 - (edge - 250) / 80) : edge > 14 ? 44 : 44 - ((14 - edge) * (14 - edge)) / 52;
+    const top = Math.round(past(x + view.camX) - up + 2 * Math.sin(wx * 0.018) + 1.5 * Math.sin(wx * 0.046));
+    R(x + view.camX, top, 2, 2, FAR_HILL[1]);
+    R(x + view.camX, top + 2, 2, 400, FAR_HILL[0]);
+    // Two folds in it, broken.
+    if (Math.sin(wx * 0.031) > -0.3) R(x + view.camX, top + 14, 2, 1, FAR_HILL[2]);
+    if (Math.sin(wx * 0.022 + 2) > 0) R(x + view.camX, top + 27, 2, 2, FAR_HILL[2]);
+  }
+}
+
 /** Spruce on the slope behind the run, layered, snow on their boughs. Darker in the trees at dusk. Each shape is drawn once and copied (ADR 0036). */
 function spruces(factor: number, n: number, fade: number) {
   // Behind the forest at the top, the TV tower stands close above Frognerseteren (order 44): it rises out of the view as he goes down.
-  if (factor < 0.3) drawFar(tvTower(), layerX(-355, factor) - 4, TOP_ROW * TILE + 10);
+  if (factor < 0.3) drawFar(tvTower(), layerX(-355, factor) - 4, TOP_ROW * TILE + 10), farHill(factor);
   for (let i = 0; i < n; i++) {
     const wx = i * 31 + ((i * 17) % 13);
     // Where the forest opens over the crossing and the gap, the spruces stand back (order 44).
