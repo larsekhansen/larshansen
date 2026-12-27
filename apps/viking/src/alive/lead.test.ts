@@ -333,11 +333,11 @@ describe("a threat he only faces, and him at the side (order 95, #274)", () => {
 });
 
 describe("the view does not jerk for what can reach him (order 138)", () => {
-  test("what carries him a pixel in one step and two in the next is one pace; faster counts at once", () => {
+  test("what carries him a pixel in one step and two in the next is nearly one pace; faster counts at once", () => {
     const lead = createLead();
     movedBy(lead, 2, 2, STEP, true);
     const paces = Array.from({ length: 60 }, (_, n) => movedBy(lead, 0, n % 2 ? 2 : 1, STEP, false)).slice(20);
-    expect(Math.max(...paces) - Math.min(...paces)).toBeLessThan(0.2);
+    expect(Math.max(...paces) - Math.min(...paces)).toBeLessThan(1 / 3);
     expect(movedBy(createLead(), 2, 2, STEP, false)).toBe(2);
     // Put somewhere else, his own speed.
     expect(movedBy(createLead(), 0, -400, STEP, false)).toBe(0);

@@ -109,17 +109,17 @@ export const backCut = (l: Lead, x: number, less: number, vw: number, width: num
 };
 
 /**
- * How fast he goes across, his own run and what carries him (order 95), as the camera has it (order 138): faster at once, slower as the camera
- * eases. A second of it is a threat's reach (`dangerOf`), and where a belt or soft ground takes him a pixel in one step and two in the
- * next, the whole view shook, eight pixels to and fro (Bjørvika, Gamlebyen). Never less than he goes, so nothing is seen later for it.
- * `went`: how far he went in the last step; more than any run or carrier takes him is a put-back (a lost life, a door, a level's start):
- * his own speed then.
+ * How fast he goes across, his own run and what carries him (order 95), as the camera has it (order 138): faster at once, slower over 50 ms
+ * (its time constant). A second of it is a threat's reach (`dangerOf`), and where a belt or soft ground takes him a pixel in one step and
+ * two in the next, the whole view shook, eight pixels to and fro (Bjørvika, Gamlebyen). Never less than he goes, so nothing that can reach
+ * him is seen later for it. `went`: how far he went in the last step; more than any run or carrier takes him is a put-back (a lost life, a
+ * door, a level's start): his own speed then.
  */
 export function movedBy(l: Lead, vx: number, went: number, elapsedMs: number, snap: boolean): number {
   const goes = Math.abs(went) <= MOVED ? went : vx;
   // The other way, or faster the same way: at once.
   const faster = goes * l.goes <= 0 ? goes !== 0 : Math.abs(goes) >= Math.abs(l.goes);
-  return (l.goes = snap || faster ? goes : l.goes + (goes - l.goes) * (1 - Math.exp(-Math.max(0, elapsedMs) / EASE_MS)));
+  return (l.goes = snap || faster ? goes : l.goes + (goes - l.goes) * (1 - Math.exp(-Math.max(0, elapsedMs) / 50)));
 }
 
 /**
@@ -149,8 +149,8 @@ export const ROOM = { him: 8, it: 3 };
 export const EASY = 16;
 /** The most he goes across in a step but by being put somewhere (the cannon's 4.4 px is the fastest), art px. */
 const MOVED = 6;
-/** How long the view takes to come to a threat and leave it, ms (its time constant; the camera's own ease comes on top of it). */
-export const TUG_MS = 60;
+/** How long the view takes to come to a threat, and to leave it, ms (its time constants; the camera's own ease comes on top of them). */
+export const TUG_MS = [60, 30] as const;
 /** The framing is whole this far outside where it must be (the camera's ease lags), and comes in over this much more, art px. */
 export const EARLY = 3 * TILE;
 export const RAMP = 4 * TILE;
@@ -254,7 +254,7 @@ export function threats(p: Play, focus: Focus, vw: number, facing: number, moved
   let shift = toRight ? right : left;
   if (tugs) {
     const { lead, elapsedMs, snap } = tugs;
-    shift = lead.tug = snap ? shift : lead.tug + (shift - lead.tug) * (1 - Math.exp(-Math.max(0, elapsedMs) / TUG_MS));
+    shift = lead.tug = snap ? shift : lead.tug + (shift - lead.tug) * (1 - Math.exp(-Math.max(0, elapsedMs) / TUG_MS[Math.abs(shift) > Math.abs(lead.tug) ? 0 : 1]));
   }
   // Never so far that he leaves the view's room: where the camera will be, which lags its aim by his speed times its ease's time. The
   // room eased from `EASY` to the lead's as the threat's share comes to all of it.
