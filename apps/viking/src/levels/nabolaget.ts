@@ -552,11 +552,11 @@ function blockFacade(bx: number, by: number, w: number, h: number) {
   }
 }
 
-/** A roof over a house, along its ramp: slate in courses under snow lying on it, a sparkle in the snow (order 26: drawn once and copied, in strips). */
 /** The snow that hangs at an eave: how much thicker, column by column in from its end; and the dark under it. */
 const EAVE_SNOW = [3, 5, 4, 5, 4, 3, 3, 2, 1] as const;
 const EAVE_SHADE = mix(ROOF.slate, INK, 0.6);
 const SLATE = [mix(ROOF.slate, INK, 0.4), mix(ROOF.slate, INK, 0.2), ROOF.slate, mix(ROOF.slate, WHITE, 0.1)];
+/** A roof over a house, along its ramp: slate in courses under snow lying on it, a sparkle in the snow (order 26: drawn once and copied, in strips). */
 function roofOf(c0: number, c1: number, eave: number, rise: number) {
   const x0 = c0 * TILE - 3;
   const x1 = (c1 + 1) * TILE + 3;

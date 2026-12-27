@@ -353,11 +353,6 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
 });
 
 /**
- * What he has hung over a whole place (order 136): the largest thing on the screen, so it is held harder than the rule. Nothing in it goes a flash's tenth
- * there and back more than three times in a second, not a pixel; and what goes there and back once, as a lock's bright edge moves by, is under what the
- * rule lets flash over and over. Through every flag, upright and on its side, drawn as the page draws it.
- */
-/**
  * The snowball down Korketrekkeren (order 140): it turns as a ball turns that rolls, so what sticks out of it goes round faster than the four seconds his
  * discs take. Alone, over the snow's own light, held where it is as it turns, as everything here is; where it goes round fastest with the most on it (he is
  * at his fastest there), as his lamps come on it, and at its largest.
@@ -401,6 +396,11 @@ describe("the snowball flashes no more than that either (order 140)", () => {
   }, 60_000);
 });
 
+/**
+ * What he has hung over a whole place (order 136): the largest thing on the screen, so it is held harder than the rule. Nothing in it goes a flash's tenth
+ * there and back more than three times in a second, not a pixel; and what goes there and back once, as a lock's bright edge moves by, is under what the
+ * rule lets flash over and over. Through every flag, upright and on its side, drawn as the page draws it.
+ */
 describe("what hangs over the whole place turns slowly, and never to and fro (order 136)", () => {
   test("Gamle Oslo's northern lights, from before each flag until the next sky hangs still", async () => {
     const def = await loadLevel("nabolaget");
