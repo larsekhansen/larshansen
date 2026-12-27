@@ -179,6 +179,19 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   };
   const both = (name: string, a: Art, w: number): readonly [Frame, Frame] => [once(`lake: ${name}`, () => laid(a, w, a.length, 0, 0), null), once(`lake: ${name}, turned`, () => flipped(laid(a, w, a.length, 0, 0)), null)];
   const WINGS = Object.fromEntries(Object.entries(FLY).map(([k, f]) => [k, () => f.map((a: Art, i: number) => both(`${k} on the wing ${i}`, a, a[0].length))])) as unknown as Record<Flier, () => (readonly [Frame, Frame])[]>;
+  /** The steps of one who is on the way before the ring is there. */
+  const step = (k: number, soon: number) => 48 + (k < 0 ? -soon : k);
+  /**
+   * Who comes for something comes from behind him, out of the edge of the picture, and is on the way from the touch on (never out of thin air). How
+   * much of the way is left, 1 to 0: there at age `at`, after `long` steps, which is no more than there are from the touch to then.
+   */
+  const yet = (k: number, soon: number, at: number, long: number) => clamp((at - (k < 0 ? -soon : k)) / long) ** 1.35;
+  /** How far off (x, y) that is: over the left edge of an upright picture; over the upper one of a low picture. `after`: a place further back in the line; `flat`: how far along for each one down. */
+  const comes = (x: number, y: number, e: number, after = 0, flat = 1.1): XY => {
+    if (upright()) return [-(x - view.camX + 20 + after) * e, -44 * e];
+    const up = (y - view.camY + 16 + after / 4) * e;
+    return [-up * flat, -up];
+  };
   /** One on the wing, the middle of its body at (x, y); `beat` steps a stroke. */
   const flier = (kind: Flier, x: number, y: number, k: number, facing: 1 | -1 = 1, beat = 6) => {
     const f = WINGS[kind]();
@@ -261,13 +274,13 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const swan = (i: number) => art(`a little swan ${i}`, SWANLET[i], 19, CARD);
   /** Going over sideways, onto the next. */
   const over = (q: number) => once(`lake: a little swan, over ${q}`, () => turn(laid(SWANLET[0], 19, 34, 0, 0), q * 30, 9, 33, 52, 40, 16, 36), CARD);
-  function little(x0: number, foot: number, k: number, t: number) {
+  function little(x0: number, foot: number, k: number, t: number, _me: XY2, soon = 0) {
     // (On its side the signpost by the flag stands in front of the first of them.)
     const x = x0 + (upright() ? 0 : 16);
     const still = view.reduced;
     const slide = k < 0 && !still ? Math.round(Math.sin(t / 46) * 7) : 0;
     const sink = k < 0 ? 0 : Math.round(smooth((k - 58) / 22) * 9);
-    const lead = -58 + k * 1.75;
+    const lead = -58 + (k < 0 ? -soon : k) * 1.75;
     if (k < 0 || sink < 9) {
       // The rail they run on, and its two buffers.
       const back = his.under(foot);
@@ -284,17 +297,20 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       }
       back();
     }
-    // Greylags, on their way to the water. They have right of way.
-    if (k < 0) return;
+    // Greylags, out of the reeds and on their way to the water. They have right of way.
+    if (k < 0 && !soon) return;
     const gx = Math.min(lead, 46);
     const walks = lead < 46;
-    stamp(art(`a goose walking ${walks ? Math.floor(k / 6) % 2 : 0}`, GOOSE_WALK[walks ? Math.floor(k / 6) % 2 : 0]), Math.round(x + gx) - 12, foot - 19);
+    const now = step(k, soon);
+    // (She was lying in them.)
+    const low = k < 0 ? Math.round(Math.max(0, soon - 4) * 1.9) : 0;
+    cut(art(`a goose walking ${walks ? Math.floor(now / 6) % 2 : 0}`, GOOSE_WALK[walks ? Math.floor(now / 6) % 2 : 0]), Math.round(x + gx) - 12, foot - 19 + low, foot);
     for (let i = 0; i < 4; i++) {
       const own = PITCH * (1 - i) - 6;
       const cx = Math.min(lead - 26 - i * 13, own);
       const on = lead - 26 - i * 13 < own;
-      const f = on ? Math.floor(k / 5 + i) % 2 : view.reduced || Math.floor(t / (BEAT / 2)) % 2 ? 0 : 2;
-      stamp(art(`a gosling ${f}`, GOSLING[f]), Math.round(x + cx) - 5, foot - 9 - (on || f === 0 ? 0 : 1));
+      const f = on ? Math.floor(now / 5 + i) % 2 : view.reduced || Math.floor(t / (BEAT / 2)) % 2 ? 0 : 2;
+      cut(art(`a gosling ${f}`, GOSLING[f]), Math.round(x + cx) - 5, foot - 9 - (on || f === 0 ? 0 : 1) + low, foot);
     }
   }
 
@@ -318,10 +334,9 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     stamp(art("a coot's nest", COOT_NEST), nx - 12, ny - 3);
     stamp(art(`a coot ${takes ? 1 : 0}`, COOT[takes ? 1 : 0]), nx - 7, ny - 11);
     if (k > 16) R(nx - 11, ny - 4, 15, 1, INK[4]);
-    // Her mate, with one more straw.
-    if (k < 0) return;
+    // Her mate, with one more straw: a good way off, until it is time.
     const off = clamp((k - 24) / 60);
-    const mx = nx - 30 - (k < 9 ? (9 - k) * 2.6 : 0) - off * 14;
+    const mx = nx - 30 - (k < 9 ? (9 - Math.max(0, k)) * 2.6 : 0) - off * 14;
     const away = k > 24;
     stamp(both("a coot swimming", COOT[0], 15)[away ? 1 : 0], Math.round(mx) - 7, foot - 8);
     if (k <= 16) R(Math.round(mx) + 6, foot - 5 - Math.round(Math.max(0, k - 9) * 1.1), 15, 1, INK[4]);
@@ -345,8 +360,22 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     }, null);
   const TUTUS = [10, 16, 24, 36] as const;
   const HANG = [-6, 9, 31, 63] as const;
+  const TEAM = [1, 1, 2, 3] as const;
+  /** The step each is taken at. */
+  const TAKEN = (i: number) => 6 + i * 6;
   const PERCH = [[-44, 40], [-31, 52], [27, 49], [43, 38]] as const;
-  function dressing(x: number, foot: number, k: number, t: number) {
+  function dressing(x: number, foot: number, k: number, t: number, _me: XY2, soon = 0) {
+    // The thrushes, out of the leaves of the birch as the flag is touched: in front of them once they are clear.
+    const now = k < 0 ? -soon : k;
+    const come = (front: boolean) => {
+      if (k < 0 && !soon) return;
+      TUTUS.forEach((_, i) => {
+        const e = clamp((TAKEN(i) - now) / (13 + i * 6));
+        if (now >= TAKEN(i) || e < 0.6 !== front) return;
+        for (let b = 0; b < TEAM[i]; b++) flier("thrush", x + HANG[i] + (b - (TEAM[i] - 1) / 2) * 11 + (-38 - HANG[i]) * smooth(e), foot - 31 - 24 * smooth(e) - Math.sin(e * Math.PI) * 5, step(k, soon) + b * 3, 1, 4);
+      });
+    };
+    come(false);
     birch(x - 38, foot, 62, 1);
     birch(x + 36, foot, 58, 2);
     const down = k < 0 ? 0 : Math.round(smooth((k - 46) / 30) * 40);
@@ -367,18 +396,10 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const f = tutu(w);
       const [hx, hy] = [x + HANG[i], foot - 27];
       const [tx, ty] = [x + PERCH[i][0], foot - PERCH[i][1]];
-      const from = 4 + i * 6;
+      const from = TAKEN(i);
       const long = 28 + i * 4;
-      const team = i === 3 ? 3 : i === 2 ? 2 : 1;
-      if (k < from) {
-        stamp(f, Math.round(hx - w / 2) - 1, hy);
-        if (k >= 0) for (let b = 0; b < team; b++) {
-          const e = 1 - clamp((k + 8 - i) / from);
-          // (From behind him, as everybody who comes for something here: nobody flies toward him.)
-          flier("thrush", hx + (b - (team - 1) / 2) * 11 - e * 40, hy - 4 - e * 26, k + b * 3, 1, 4);
-        }
-        return;
-      }
+      const team = TEAM[i];
+      if (k < from) return stamp(f, Math.round(hx - w / 2) - 1, hy);
       const s = clamp((k - from) / long);
       const ax = hx + (tx - hx) * smooth(s);
       const ay = hy - 4 + (ty - hy) * s - Math.sin(s * Math.PI) * (12 + i * 2);
@@ -392,6 +413,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       // The right way up for somebody to sit in.
       stamp(cup(w), Math.round(tx - w / 2) - 2, Math.round(ty) - 2);
     });
+    come(true);
   }
   /** One the other way up: a cup, with its frill for an edge. */
   const cup = (w: number) => once(`lake: a tutu for a nest ${w}`, () => turn(tutuPix(w), 180, (w + 2) / 2, 8, w + 4, 20, (w + 4) / 2, 8), null);
@@ -463,7 +485,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       R(cx + dx, y, 1, 2, i % 3 ? E.amber : E.orange);
     }
   }
-  function curtain(x: number, foot: number, k: number, t: number) {
+  function curtain(x: number, foot: number, k: number, t: number, _me: XY2, soon = 0) {
     birch(x - HALF - 6, foot, 76, 3);
     birch(x + HALF + 6, foot, 80, 4);
     small("thrush", x + HALF + 15, foot - 41);
@@ -483,16 +505,16 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const inner = x + side * (HALF - w);
       const dx = side * off * (side > 0 ? 1.1 : 0.9);
       half(side, inner + dx - (side > 0 ? 0 : 1), w, Math.round(top - lift), sway, off);
-      if (k < 0) continue;
+      if (k < 0 && !soon) continue;
+      const e = yet(k, soon, 14, 23);
       for (let b = 0; b < 3; b++) {
         const kind = (["gull", "drake", "hen"] as const)[(b + (side > 0 ? 1 : 0)) % 3];
-        // Out through the middle, and each to its own fold.
-        const e = smooth((k - b * 2) / 12);
-        const hold = open;
-        const bx = x + side * (4 + e * 5) + side * (HALF - w) * hold + dx + side * b * off * 0.1;
+        // To the middle, and each to its own fold.
+        const bx = x + side * 9 + side * (HALF - w) * open + dx + side * b * off * 0.1;
         const by0 = top + 8 + b * 17;
-        const by = off ? top - lift - 3 + b * 2 + (by0 - top) * Math.max(0, 1 - off / 16) : by0 + (1 - e) * 10;
-        if (k > b * 2) flier(kind, bx + (off ? side * (b - 1) * 9 * Math.min(1, off / 16) : 0), by, k + b * 5, side, 5);
+        const by = off ? top - lift - 3 + b * 2 + (by0 - top) * Math.max(0, 1 - off / 16) : by0;
+        const [cx, cy] = comes(x, top + 50, e, b * 14 + (side > 0 ? 0 : 7));
+        flier(kind, bx + cx + (off ? side * (b - 1) * 9 * Math.min(1, off / 16) : 0), by + cy, step(k, soon) + b * 5, e > 0.05 ? 1 : side, 5);
       }
     }
   }
@@ -653,12 +675,12 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   const RAFT = { from: near(2204, 16), to: near(3004, 2) };
   const raftAt = (x: number) => RAFT.from + (RAFT.to - RAFT.from) * clamp((x - START_X) / (END_X - START_X)) + Math.sin(clamp((x - START_X) / (END_X - START_X)) * Math.PI * 3) * 26;
   /** After the last flag of the crossing: the steps he goes round, stands there, bows, and goes in. */
-  const PULL = 10;
-  const TURNS = 72;
-  const BOW = PULL + TURNS + 26;
-  const IN = BOW + 46;
+  const PULL = 24;
+  const TURNS = 62;
+  const BOW = PULL + TURNS + 24;
+  const IN = BOW + 44;
   const LILY_X = 62;
-  function himself(x: number, foot: number, k: number, t: number, me: XY2) {
+  function himself(x: number, foot: number, k: number, t: number, me: XY2, soon = 0) {
     if (k < 0 && view.reduced) {
       // Nothing goes along with him: there he stands behind the curtain, and there he stands by the stone.
       for (const [rx, f] of [[x - 786, pose("arabesque")[0]], [x, pose("look")[1]]] as const) stamp(f, rx - W / 2, raft(rx, foot, t) - FOOT - 1);
@@ -669,9 +691,10 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const y = raft(rx, foot, t);
       const [f, up] = dance(t);
       stamp(f, rx - W / 2, y - FOOT + up - 1);
+      if (soon) geese(x, foot, k, soon);
       return;
     }
-    // Two geese have the end of it, and are on their way. He goes round; as long as it holds, the raft goes with them.
+    // Two geese take the end of it, and are on their way. He goes round; as long as it holds, the raft goes with them.
     const rx = Math.round(x + (LILY_X - 14) * smooth((k + 20) / (PULL + TURNS + 60)));
     const gone = k - IN;
     const sunk = Math.round(clamp((gone - 10) / 30) * 12);
@@ -679,14 +702,16 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const back = his.under(foot);
       const y = raft(rx, foot + sunk, t, gone > 4 ? 1 : 0);
       let f: Frame;
-      if (k < PULL + TURNS) {
-        const q = Math.max(0, k - PULL);
+      let up = 0;
+      if (k < PULL) [f, up] = dance(t);
+      else if (k < PULL + TURNS) {
+        const q = k - PULL;
         // Slowly at first, and then not.
         const s = Math.floor(q < 24 ? q / 8 : 3 + (q - 24) / 5) % 4;
         const left = 5 - Math.floor((q / TURNS) * 5);
         f = s === 0 ? wound("spin", left)[0] : s === 1 ? wound("spinSide", left)[0] : s === 2 ? wound("spinBack", left)[0] : wound("spinSide", left)[1];
       } else f = k < BOW ? pose("oh")[Math.floor(k / 9) % 2] : k < BOW + 8 || k > BOW + 36 ? pose("last")[0] : pose("lastDeep")[0];
-      if (gone < 22) stamp(f, Math.round(rx - W / 2 + Math.max(0, gone) * 0.9), Math.round(y - FOOT - 1 + Math.max(0, gone) ** 2 * 0.14));
+      if (gone < 22) stamp(f, Math.round(rx - W / 2 + Math.max(0, gone) * 0.9), Math.round(y - FOOT + up - 1 + Math.max(0, gone) ** 2 * 0.14));
       back();
       his.splash(rx + 16, foot, gone - 14, 7);
     }
@@ -695,25 +720,37 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       stamp(art(`a water lily ${s}`, LILY[s]), Math.round(x + LILY_X) - 8, foot - LILY[s].length);
     }
     // The ribbon, from him to them; then it goes after them, over the trees.
-    if (k > 200) return;
-    const far = 22 + k * 0.92;
-    const high = 22 + k * 0.62;
-    // Let go, its end goes after them as fast as they do.
-    const q = Math.max(0, k - PULL - TURNS);
-    const free = q * Math.min(1, 0.3 + q / 24);
-    const [x0, y0] = [rx + 3 + free * 0.92, foot - 21 - free * 0.62];
-    const [x1, y1] = [x + far, foot - high];
-    const n = Math.max(1, Math.ceil(Math.max(x1 - x0, y0 - y1) / 2));
-    const slack = Math.min(1, (x1 - x0) / 60);
-    for (let i = 0; i <= n; i++) {
-      const u = i / n;
-      const wx = Math.round(x0 + (x1 - x0) * u);
-      const wy = Math.round(y0 + (y1 - y0) * u + slack * (Math.sin(u * 10 - k * 0.14) * 3 * Math.sin(u * Math.PI) + 16 * u * (1 - u)));
-      R(wx, wy, 3, 3, i % 6 < 2 ? INK.Q : INK.q);
+    if (k > 215) return;
+    const g = k - TAKE;
+    if (g > 0) {
+      const [fx, fy] = flown(g);
+      const [x1, y1] = [x + fx, foot - fy];
+      // Let go, its end goes after them as fast as they do.
+      const q = Math.max(0, k - PULL - TURNS);
+      const free = Math.min(1, 0.3 + q / 24);
+      const [ox, oy] = flown(Math.min(g, PULL + TURNS - TAKE));
+      const [x0, y0] = [rx + 3 + (fx - ox) * free, foot - 21 - (fy - oy) * free];
+      const n = Math.max(1, Math.ceil(Math.max(x1 - x0, y0 - y1) / 2));
+      const slack = Math.min(1, (x1 - x0) / 60);
+      for (let i = 0; i <= n; i++) {
+        const u = i / n;
+        const wx = Math.round(x0 + (x1 - x0) * u);
+        const wy = Math.round(y0 + (y1 - y0) * u + slack * (Math.sin(u * 10 - k * 0.14) * 3 * Math.sin(u * Math.PI) + 16 * u * (1 - u)));
+        R(wx, wy, 3, 3, i % 6 < 2 ? INK.Q : INK.q);
+      }
     }
-    if (!view.reduced) {
-      flier("goose", x1 + 13, y1, k, 1, 7);
-      flier("goose", x1 + 27, y1 - 13, k + 9, 1, 7);
+    geese(x, foot, k, 0);
+  }
+  /** The age they have it at, and how far on and up from there they have it `g` steps later. */
+  const TAKE = 22;
+  const flown = (g: number): XY => [22 + g * 0.92 + g * g * 0.004, 22 + g * 0.62 + g * g * 0.006];
+  function geese(x: number, foot: number, k: number, soon: number) {
+    if (view.reduced) return;
+    const e = yet(k, soon, TAKE, 29);
+    const [fx, fy] = flown(Math.max(0, k - TAKE));
+    for (const n of [0, 1]) {
+      const [cx, cy] = comes(x + 35, foot - 22, e, 18);
+      flier("goose", x + fx + 13 + n * 14 + cx, foot - fy - n * 13 + cy, step(k, soon) + n * 9, 1, 7);
     }
   }
 
@@ -767,8 +804,9 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       rows(p, cx - 8, cy + 4, ["K..............K", "KK............KK", ".KMMMMMMMMMMMMK.", "..KMMMMMMMMMMK..", "...KKKKKKKKKK..."], INK);
       return p;
     }, null);
+  const BACK = 84;
   const FLOCK = ["gull", "drake", "goose", "hen", "goose", "drake", "gull"] as const;
-  function scenery(x0: number, foot: number, k: number) {
+  function scenery(x0: number, foot: number, k: number, _t: number, _me: XY2, soon = 0) {
     const x = x0 + (upright() ? 0 : 50);
     const top = foot - CLOTH_H - 8;
     const off = Math.max(0, k - 30);
@@ -784,16 +822,23 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const f = cloth();
       if (off === 0) stamp(f, x - CLOTH_W / 2, top);
       else ripple(f, x - CLOTH_W / 2 + side, top - lift, k);
-      // From behind him, over his head: from high up, but on a phone on its side, where there is no more sky than that.
-      const high = view.h > 300 ? 40 : 14;
-      if (k >= 0)
+      // From behind him, over his head, in a line.
+      const e = yet(k, soon, 26, 41);
+      if (k >= 0 || soon)
         FLOCK.forEach((kind, i) => {
+          if (i === 0 && k > BACK) return;
           const ax = x - CLOTH_W / 2 + 5 + i * 13;
-          const e = 1 - smooth((k + 4 - i * 1.5) / 25);
-          flier(kind, ax + side - e * (84 + (i % 2) * 24), top - lift - 6 - (i % 2) * 3 - e * high + (off ? wave(ax - x, k) : 0), k + i * 3, e > 0 ? 1 : -1, off && off < 26 ? 7 : 11);
+          // (On its side the hide's wall is before them soon enough: across the open sky first.)
+          const [cx, cy] = comes(ax, top, e, (6 - i) * 13, 2.3);
+          flier(kind, ax + side + cx, top - lift - 6 - (i % 2) * 3 + cy + (off ? wave(ax - x, k) : 0), step(k, soon) + i * 3, e > 0 ? 1 : -1, off && off < 26 ? 7 : 11);
         });
     }
-    if (k > 120) small("gull", x - CLOTH_W / 2 - 2, foot - 18);
+    // One of them thinks better of it, and has the pole.
+    if (k > BACK && k <= BACK + 34) {
+      const u = smooth((k - BACK) / 34);
+      flier("gull", x - CLOTH_W / 2 - 18 + u * 16, top - 61 + u * (foot - 22 - top + 61), k, 1, 6);
+    }
+    if (k > BACK + 34) small("gull", x - CLOTH_W / 2 - 2, foot - 18);
   }
   const wave = (u: number, k: number) => Math.round(Math.sin(u * 0.09 - k * 0.1) * 2);
   /** A cloth held along its upper edge: drawn a strip at a time, each hanging from its own bird. */

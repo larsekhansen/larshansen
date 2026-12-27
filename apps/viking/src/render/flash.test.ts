@@ -273,7 +273,7 @@ describe("what comes off at a flag flashes no more than that either (order 131)"
     for (let age = -30; age < Math.min(200, w.ends); age++) {
       for (let j = was[1]; j < was[3]; j++) buf.fill(0.55, j * B + was[0], j * B + was[2]);
       box = none;
-      w.draw(w.x, top, age < 0 ? -1 : age, 400 + age, { x: 0, y: 0 });
+      w.draw(w.x, top, age < 0 ? -1 : age, 400 + age, { x: 0, y: 0 }, age < 0 && age > -20 ? -age : 0);
       const [ax, ay, bx, by] = [Math.min(box[0], was[0]), Math.min(box[1], was[1]), Math.max(box[2], was[2]), Math.max(box[3], was[3])];
       was = box;
       if (box !== none) drew++;

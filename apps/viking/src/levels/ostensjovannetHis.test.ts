@@ -125,6 +125,18 @@ describe("Swan Lake (order 141)", () => {
       }
   });
 
+  test("nobody comes for his things out of thin air: at the touch they are still outside the picture, and then they are in it before the ring is there", () => {
+    for (const size of Object.keys(SIZES) as (keyof typeof SIZES)[])
+      for (const [flag, name] of [[4, "curtain"], [5, "himself"], [7, "scenery"]] as const) {
+        const seen = (f: Fill[]) => JSON.stringify(f.filter((q) => q.x < SIZES[size].w && q.x + q.w > 0 && q.y < SIZES[size].h && q.y + q.h > 0));
+        const n = steps.findIndex((s) => s.raised[flag] !== null);
+        const not = (s: Step) => ({ ...s, raised: s.raised.map((r, i) => (i === flag ? null : r)) });
+        const [s, soon] = [steps[n], steps[n + 6]];
+        expect(seen(layer(s, size, false, name)), `${size}: the ${name}, at the touch`).toBe(seen(layer(not(s), size, false, name)));
+        expect(layer(soon, size, false, name).length, `${size}: the ${name}, on their way`).toBeGreaterThan(layer(not(soon), size, false, name).length);
+      }
+  });
+
   test("the stage is kept free only while he is on it: undressed, the lake's own trees all stand", () => {
     const stage = [[100, 200]] as const;
     expect(offStage(stage, 150, 160)).toBe(true);

@@ -70,20 +70,25 @@ export const flagOf = (x: number) => {
 };
 /** How long ago flag `i` or a later one freed a thing at (x, y) of the world, in steps: less than nought, not yet; `PLAIN`, long since. */
 export function since(i: number, x: number, y: number): number {
-  if (!DRESSED.on) return -1;
+  const age = reached(i, x, y);
+  return age < 0 ? -1 : age;
+}
+/** The same, but once the flag is touched and the ring is on its way, less than nought by the steps it still needs; and without end before that. */
+function reached(i: number, x: number, y: number): number {
+  if (!DRESSED.on) return -Infinity;
   // Before Loki has been (order 128): the quay of any day.
   if (ring.calm(x, y)) return PLAIN;
-  let best = -1;
+  let best = -Infinity;
   const reach = (at: number, fx: number, fy: number) => {
     const wait = view.reduced ? 0 : Math.max(0, Math.hypot(x - fx, y - fy) - START) / SPEED;
-    best = Math.max(best, now.t - at - wait);
+    if (now.t >= at) best = Math.max(best, now.t - at - wait);
   };
   for (let k = i; k < now.flags.length; k++) {
     const f = now.flags[k];
     if (f.raisedAt !== null) reach(f.raisedAt, f.x + 4, f.bottom - 30);
   }
   if (now.rune) reach(now.rune.at, now.rune.x, now.rune.y);
-  return best < 0 ? -1 : best;
+  return best;
 }
 
 /** With reduced motion, while a piece fades: its lights are neither its old ones nor its new. */
@@ -133,8 +138,11 @@ export interface Worn {
   ends: number;
   /** Its pictures, made one a frame before they are wanted; one that is long to make may have a part of the work done in a frame before, and give nothing. */
   ahead?: readonly (() => Frame | void)[];
-  /** Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step; `me` the viking's middle, for one who sees him. */
-  draw(x: number, y: number, age: number, t: number, me: View["him"]): void;
+  /**
+   * Drawn at (x, y) of the street's canvas: `age` as `worn` gives it, `t` the step; `me` the viking's middle, for one who sees him; `soon`, the steps
+   * the ring still needs to it once its flag is touched, for who comes for it and must be on the way by then (order 141), else nought.
+   */
+  draw(x: number, y: number, age: number, t: number, me: View["him"], soon?: number): void;
 }
 
 const lists = new Map<LevelDef, readonly Worn[]>();
@@ -165,6 +173,11 @@ const ageOf = (w: Worn) => {
   const p = ringPlace(w);
   return since(w.flag, p.x, p.y);
 };
+const soonOf = (w: Worn) => {
+  const p = ringPlace(w);
+  const age = reached(w.flag, p.x, p.y);
+  return age < 0 && age > -Infinity ? -age : 0;
+};
 
 /** The pieces on one layer, those in view, onto the canvas that is the target. */
 export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false, dark = false) {
@@ -186,7 +199,7 @@ export function drawWorn(def: LevelDef, at: Worn["at"], t: number, late = false,
       view.camY -= down;
     }
     const foot = y;
-    worn(ageOf(w), (age) => w.draw(x, foot, age, t, now.him));
+    worn(ageOf(w), (age) => w.draw(x, foot, age, t, now.him, soonOf(w)));
   }
   view.camY = camY;
 }
