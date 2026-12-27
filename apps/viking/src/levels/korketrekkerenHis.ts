@@ -307,7 +307,7 @@ function whenAt(x: number): number {
 }
 /** Its sizes: from where on its way, its radius upright and on its side, how many of the things below it has. */
 const SIZES: readonly (readonly [from: number, up: number, side: number])[] = [
-  [0, 7, 7], [680, 8.5, 8], [800, 9.5, 9], [951, 10.5, 9.8], [1080, 11.5, 10.5], [1240, 12.7, 11.5], [1283, 14, 13], [1600, 15, 13.5], [1915, 17, 15], [1990, 18.5, 16], [2165, 18.7, 17], [2457, 22.6, 17.2], [2620, 23.3, 17.3], [2728, 25, 19.5], [3150, 26.5, 21], [3478, 29, 22], [3750, 31, 22.5]
+  [0, 7, 7], [680, 8.5, 8], [800, 9.5, 9], [951, 10.5, 9.8], [1080, 11.5, 10.5], [1240, 12.7, 11.2], [1283, 14, 12.4], [1600, 15, 13], [1915, 17, 14.3], [1990, 18.3, 15], [2165, 18.6, 15.7], [2457, 21.6, 16.2], [2620, 22.2, 16.4], [2728, 24.2, 18], [3150, 26, 19.3], [3478, 28.6, 20.3], [3750, 30.5, 21]
 ];
 const sizeOf = (x: number) => {
   let i = 0;
@@ -319,17 +319,17 @@ const sizeOf = (x: number) => {
  * way, so that they come to sit well apart), how deep it sits in the snow, and the flag that lets it (the small spruce is nobody's).
  */
 const TAKES: readonly { what: Taken; x: { up: number; side: number }; sunk: number; flag: number }[] = [
-  { what: "flag", x: { up: 1283, side: 1281 }, sunk: 5, flag: 1 },
-  { what: "snowman", x: { up: 1903, side: 1918 }, sunk: 4, flag: 2 },
-  { what: "spruce", x: { up: 2172, side: 2169 }, sunk: 8, flag: 2 },
-  { what: "speaker", x: { up: 2457, side: 2449 }, sunk: 8, flag: 3 },
-  { what: "tub", x: { up: 2724, side: 2724 }, sunk: 5, flag: 4 }
+  { what: "flag", x: { up: 1287, side: 1285 }, sunk: 5, flag: 1 },
+  { what: "snowman", x: { up: 1909, side: 1908 }, sunk: 4, flag: 2 },
+  { what: "spruce", x: { up: 2176, side: 2169 }, sunk: 8, flag: 2 },
+  { what: "speaker", x: { up: 2465, side: 2445 }, sunk: 8, flag: 3 },
+  { what: "tub", x: { up: 2718, side: 2727 }, sunk: 5, flag: 4 }
 ];
 const LAMPS_AT = 3478;
 /** How far below the run's surface it touches the snow: upright, and on its side, where there is less room under the run. */
 const DEEP = {
-  up: curve([[560, 60], [760, 50], [1200, 52], [1400, 58], [1900, 64], [2480, 70], [2640, 68], [2740, 70], [2800, 76], [2870, 88], [2960, 90], [3300, 80], [3460, 84], [4128, 88]]),
-  side: curve([[560, 54], [700, 46], [1200, 48], [1400, 50], [1900, 52], [2480, 55], [2640, 53], [2740, 55], [2800, 61], [2870, 70], [2960, 68], [3300, 62], [3460, 62], [4128, 61]])
+  up: curve([[560, 60], [760, 50], [1200, 52], [1400, 60], [1900, 65], [2480, 71], [2640, 71], [2740, 74], [2800, 78], [2870, 88], [2960, 90], [3300, 80], [3460, 84], [4128, 88]]),
+  side: curve([[560, 56], [700, 48], [1200, 50], [1400, 54], [1900, 56], [2480, 60], [2640, 58], [2740, 59], [2800, 64], [2870, 72], [2960, 71], [3300, 67], [3460, 66], [4128, 66]])
 };
 const TURNS = 24;
 
@@ -440,7 +440,7 @@ export function hisSnow(his: His, at: Places) {
     const turn = own.turned[clamp(Math.round(x) - X0, 0, own.turned.length - 1)];
     // Over the gap, beside him, a good deal slower; over a stump.
     const arc = (from: number, to: number, h: number) => (x > from && x < to ? 4 * h * ((x - from) / (to - from)) * (1 - (x - from) / (to - from)) : 0);
-    lift += arc(at.gap.from - 2, at.gap.to + 36, w === "up" ? 15 : 9) + arc(STUMP - 28, STUMP + 26, 17) + HUMPS.reduce((q, h) => q + arc(h - 10, h + 26, 9), 0);
+    lift += arc(at.gap.from - 2, at.gap.to + 36, w === "up" ? 15 : 9) + arc(STUMP - 28, STUMP + 26, w === "up" ? 17 : 11) + HUMPS.reduce((q, h) => q + arc(h - 10, h + 26, 9), 0);
     // What sticks out of it goes under it too: it limps.
     if (!lift) for (let i = 0; i < n; i++) {
       const p = Math.cos(own.at[i] + turn - Math.PI / 2);
@@ -926,7 +926,7 @@ export function hisSnow(his: His, at: Places) {
     before(age, b);
     ahead(b);
   }
-  return { worn, draw, ballAt, ages, way, balls, frames, footAt };
+  return { worn, draw, drawBall, ballAt, ages, way, balls, frames, footAt };
 }
 let made: ReturnType<typeof hisSnow> | null = null;
 /** What he has on the slope, a list for the flags. */

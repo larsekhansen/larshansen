@@ -1222,7 +1222,7 @@ const FALLS: LevelDef["falls"] = {
 };
 
 /** What his snowball goes by (order 140, `korketrekkerenHis.ts`): the run beside it, and where the flags stand. */
-const HIS_PLACES: Places = { ride: RIDE, gap: GAP, top: TOP_ROW * TILE, end: END_ROW * TILE, trackY, flags: [31, 70, 112, 146, 166, 205, 244].map((c) => c * TILE) };
+export const HIS_PLACES: Places = { ride: RIDE, gap: GAP, top: TOP_ROW * TILE, end: END_ROW * TILE, trackY, flags: [31, 70, 112, 146, 166, 205, 244].map((c) => c * TILE) };
 
 export const KORKETREKKEREN: LevelDef = {
   id: "korketrekkeren",
