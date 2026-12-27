@@ -28,7 +28,7 @@ import { WARDROBE } from "./wardrobe";
 // dressed levels (Slottet too since order 131) has a piece he sees coming and still sees as he touches it, upright and on its side; it is plain, and stays so, long after; with
 // reduced motion nothing falls; no piece wears a colour that means something else; and nothing here touches what can hurt him.
 
-const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren"] as const;
+const LEVELS = ["langkaia", "akershus", "radhuset", "slottet", "holmenkollen", "akerselva", "stortinget", "nabolaget", "ekeberg", "nordmarka", "bygdoy", "vigelandsparken", "korketrekkeren", "ostensjovannet"] as const;
 /** An upright phone (order 129's 216 art pixels) and the same one on its side: the view, and where a flag stands in it as he touches it. */
 const SCREENS = { upright: { w: 217, h: 481, at: 52 }, side: { w: 481, h: 217, at: 184 } } as const;
 /** The same phone in a level drawn closer (order 130): the edge ahead where it was, what is missing missing behind him. A level drawn closer holds at both. */
@@ -334,8 +334,8 @@ describe("he has dressed the city up (order 129)", () => {
     lights.length = 0;
     // (The string of lamps the snowball takes along burns on in the heap: they are his, and nobody has pulled the plug.)
     const BULBS = ["#ff2d95", "#c8ff2a", "#ff7a1a", "#f07ccb", "#9ae62a"].map((c) => `lamp ${c}`);
-    // His boa's lamp burns pink; the crane's cab and the ship's ports are lit whoever has them; plain, a lamp is a lamp, the lighthouse has its light, the clock its lamp.
-    expect(Object.fromEntries(by)).toEqual({ "his: his string of lamps": BULBS, "plain: the heap of him": BULBS, "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "plain: two lamps that scream": ["lamp"], "his: ship": ["window"], "plain: ship": ["window"] });
+    // His boa's lamp burns pink; the crane's cab and the ship's ports are lit whoever has them; plain, a lamp is a lamp, the lighthouse has its light, the clock its lamp. His raft has footlights (order 141).
+    expect(Object.fromEntries(by)).toEqual({ "his: his string of lamps": BULBS, "plain: the heap of him": BULBS, "his: boa": ["lamp", "window #ff2d95"], "plain: boa": ["lamp", "window"], "his: crane": ["window"], "plain: crane": ["window"], "plain: lighthouse": ["lamp"], "plain: tongue": ["lamp"], "his: flaps": ["soft"], "plain: flaps": ["soft"], "his: tee": ["soft"], "plain: tee": ["soft"], "his: map": ["soft"], "plain: map": ["soft"], "his: mirror": ["lamp"], "plain: mirror": ["lamp"], "plain: towers": ["window"], "plain: two lamps that scream": ["lamp"], "his: ship": ["window"], "plain: ship": ["window"], "his: himself": ["window #ffe9b0"] });
   });
 
   test("only scenery changes back: nothing that draws an enemy, a hazard or a ledge asks a flag what it has taken off", () => {
@@ -350,8 +350,9 @@ describe("he has dressed the city up (order 129)", () => {
       }
       for (const f of files) if (f.endsWith(".ts") && !f.endsWith(".test.ts") && /from "(\.\/|\.\.\/alive\/)dressed"/.test(readFileSync(new URL(`${dir}/${f}`, at), "utf8"))) who.push(`${dir}/${f}`);
     }
+    // (The mid-ground asks only whether he has the place at all, for the stretches it keeps free of its houses: order 141.)
     // (What the dark of Nordmarka has of its own comes back flag by flag, in a file with nothing else in it: order 137.)
-    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/korketrekkerenHis.ts", "levels/nordmarkaHis.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
+    expect(who.sort()).toEqual(["alive/invasion.ts", "alive/midground.ts", "alive/plain.ts", "alive/wardrobe.ts", "levels/bygdoyHis.ts", "levels/korketrekkerenHis.ts", "levels/nordmarkaHis.ts", "levels/types.ts", "levels/vigelandsparkenHis.ts", "render/feel.ts"]);
   });
 });
 

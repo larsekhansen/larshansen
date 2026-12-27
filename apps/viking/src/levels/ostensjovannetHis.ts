@@ -27,7 +27,7 @@ const INK: Record<string, string> = {
   H: E.hotPink, h: E.magenta, P: E.plumLight, p: E.plum, D: E.plumDark, L: E.lime, l: E.poison, K: E.line, U: E.purple, u: E.purpleDark, F: E.pale, f: E.pink, A: E.amber, a: E.orange, M: E.white, m: E.whiteShade,
   q: "#ffb6e4", Q: "#f07cc8", T: "#9fd4ee",
   // The birds'.
-  g: "#2f6a48", G: "#47885f", y: "#d9b64a", Y: "#f0cf6a", o: "#e0944a", O: "#c4743a", w: "#fbf4e2", W: "#d6d0c4", b: "#b9b6aa", B: "#8a877c", c: "#7a4f42", C: "#96664f", n: "#8d8274", N: "#a89c8a", d: "#5c564e", e: "#1c1c20", t: "#33343c",
+  g: "#2f6a48", G: "#47885f", y: "#d9b64a", Y: "#ead9a4", o: "#e0944a", O: "#c4743a", w: "#fbf4e2", W: "#d6d0c4", b: "#b9b6aa", B: "#a2988a", c: "#7a4f42", C: "#96664f", n: "#84796b", N: "#c6baa6", d: "#5c564e", e: "#1c1c20", t: "#33343c",
   s: "#4a6fa8", v: "#6b7480", V: "#8b939e", x: "#4d3d34", X: "#7a604a", r: "#b2603a", R: "#dc8f4e", i: "#ffe68a", I: "#dcb858",
   z: "#2c2636", j: "#d99a94", J: "#ffdf9e",
   // The reeds and twigs.
@@ -154,10 +154,11 @@ const LILY: readonly Art[] = [
   ["......qq......", "...q.qqqq.q...", "...qqqQQqqq...", "....qQQQQq....", ".33333QQ33333."],
   ["......qq......", ".q...qqqq...q.", ".qqq.qQQq.qqq.", "..qqqqYYqqqq..", "...QQqYYqQQ...", "13333QQQQ33331", ".111333333111."]
 ];
-/** A pair of white gloves on the end of a stick: apart, and together. */
+/** A pair of white gloves on the end of a stick: apart, and together; and what they turn out to have been. */
 const GLOVES: readonly Art[] = [
   ["..w.w.w........w.w.w..", ".ww.w.ww......ww.w.ww.", ".wwwwwww......wwwwwww.", ".wwwwwww.w..w.wwwwwww.", ".wwWwWwwww..wwwwWwWww.", ".wwWwWwww....wwwWwWww.", "..wwwwww......wwwwww..", "...wwwww......wwwww...", "...WWWWWW....WWWWWW...", "...wwwwwH....Hwwwww...", ".......HHH..HHH.......", ".........HHHH.........", "..........HH.........."],
-  ["......................", "........w.ww.w........", ".......ww.wwww........", ".......wwwWwwww.......", ".......wwwWwwww.......", ".......wwwWwwwww......", ".......wwwWwwwww......", "........wwWwwww.......", "........wwWwww........", ".......WWWWWWWW.......", "........wwwwww........", ".........HHHH.........", "..........HH.........."]
+  ["......................", "........w.ww.w........", ".......ww.wwww........", ".......wwwWwwww.......", ".......wwwWwwww.......", ".......wwwWwwwww......", ".......wwwWwwwww......", "........wwWwwww.......", "........wwWwww........", ".......WWWWWWWW.......", "........wwwwww........", ".........HHHH.........", "..........HH.........."],
+  ["..w.w.w....w.w.w......", ".ww.w.ww..ww.w.ww.....", ".wwwwwww..wwwwwww.....", ".wwwwwwwwwwwwwwww.....", ".wwWwWwwwwwWwWwww.....", "..wWwWww.wwWwWww......", "...wwWwwwwwWwww...xx..", "ww..wwwwwwwwwwwwxxxxx.", ".wwwwwwwwwwwwwwwxxxexO", "..wwwwwwwwwwwwwwwxxxOO", "....wwwwwwwwwwwww.....", "......wwwwwwww........"]
 ];
 
 /** What a picture is drawn from: letters, and nothing round it. */
@@ -318,8 +319,8 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   }
 
   // --- The dressing room ------------------------------------------------------------------------------------------------------------------------------
-  const tutu = (w: number, frill: number) =>
-    once(`lake: a tutu ${w} ${frill}`, () => {
+  const tutu = (w: number) =>
+    once(`lake: a tutu ${w}`, () => {
       const h = Math.round(w * 0.42);
       const p = pix(w + 2, h + 4);
       for (let y = 0; y < h; y++)
@@ -327,7 +328,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
           const u = (i + 0.5) / w - 0.5;
           const v = (y + 0.5) / h;
           if (Math.abs(u) * 2 > 0.3 + v * 0.75) continue;
-          if (y >= h - 2 && (i + frill) % 3 === 0) continue;
+          if (y >= h - 2 && i % 3 === 0) continue;
           put(p, i + 1, y + 2, v < 0.22 ? E.hotPink : (i + y) % 4 === 0 ? INK.Q : v > 0.75 ? E.plumLight : INK.q);
         }
       for (let i = 0; i < 4; i++) put(p, w / 2 - 1 + i, 1, E.hotPink);
@@ -343,8 +344,9 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     if (down < 40) {
       const back = his.under(foot);
       stamp(art("his mirror", MIRROR), x - 40, foot - MIRROR.length + down);
-      // Lit, all the way round.
-      if (down < 10) for (const [bx, by] of [[1, 3], [1, 11], [1, 19], [20, 3], [20, 11], [20, 19], [7, 1], [14, 1]]) his.glow(x - 40 + bx, foot - MIRROR.length + by + down, 1, 1, "window", "#ffe9b0");
+      // Lamps, all the way round.
+      for (let i = 0; i < 6; i++) for (const [bx, by] of [[1 + i * 4, 0], [1 + i * 4, 15]] as const) R(x - 41 + bx, foot - MIRROR.length + by + down, 1, 1, "#fff6d8");
+      for (let i = 0; i < 4; i++) for (const bx of [0, 21]) R(x - 40 + bx, foot - MIRROR.length + 2 + i * 4 + down, 1, 1, "#fff6d8");
       R(x - 14, foot - 29 + down, 98, 2, INK.V);
       R(x - 14, foot - 27 + down, 1, 27, INK.v);
       R(x - 13, foot - 27 + down, 1, 27, INK.V);
@@ -353,7 +355,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       back();
     }
     TUTUS.forEach((w, i) => {
-      const f = tutu(w, 0);
+      const f = tutu(w);
       const [hx, hy] = [x + HANG[i], foot - 27];
       const [tx, ty] = [x + PERCH[i][0], foot - PERCH[i][1]];
       const from = 4 + i * 7;
@@ -371,16 +373,18 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const ax = hx + (tx - hx) * smooth(s);
       const ay = hy - 4 + (ty - hy) * s - Math.sin(s * Math.PI) * (12 + i * 2);
       if (s < 1) {
-        stamp(f, Math.round(ax - w / 2) - 1, Math.round(ay) + 4 + (i === 3 && s < 0.4 ? 0 : 0));
+        stamp(f, Math.round(ax - w / 2) - 1, Math.round(ay) + 4);
         for (let b = 0; b < team; b++) flier("thrush", ax + (b - (team - 1) / 2) * 11, ay + (Math.floor(k / 4 + b) % 2), k + b * 3, tx < hx ? -1 : 1, 4);
         return;
       }
       // The right way up for somebody to sit in.
-      stamp(once(`lake: a tutu for a nest ${w}`, () => turn(tutuPix(w), 180, (w + 2) / 2, 8, w + 4, 20, (w + 4) / 2, 8), null), Math.round(tx - w / 2) - 2, Math.round(ty) - 2);
+      stamp(cup(w), Math.round(tx - w / 2) - 2, Math.round(ty) - 2);
       const looks = !view.reduced && Math.floor(t / 80 + i * 1.7) % 4 === 0;
       for (let b = 0; b < team; b++) stamp(both("a thrush's head", THRUSH_HEAD, 7)[(b + (looks ? 1 : 0)) % 2], Math.round(tx + (b - (team - 1) / 2) * 9) - 3, Math.round(ty) - 5);
     });
   }
+  /** One the other way up: a cup, with its frill for an edge. */
+  const cup = (w: number) => once(`lake: a tutu for a nest ${w}`, () => turn(tutuPix(w), 180, (w + 2) / 2, 8, w + 4, 20, (w + 4) / 2, 8), null);
   const tutuPix = (w: number): Pix => {
     const h = Math.max(4, Math.round(w * 0.32));
     const p = pix(w + 2, h + 4);
@@ -394,8 +398,9 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     return p;
   };
   /** A birch by the water: white, thin, its leaves just out. */
-  function birch(x: number, foot: number, h: number, seed: number) {
-    const f = once(`lake: a birch ${h} ${seed}`, () => {
+  const birch = (x: number, foot: number, h: number, seed: number) => stamp(birchOf(h, seed), x - 32, foot - h - 4);
+  const birchOf = (h: number, seed: number): Frame =>
+    once(`lake: a birch ${h} ${seed}`, () => {
       const p = pix(64, h + 4);
       const cx = 32;
       for (let y = 0; y < h; y++) {
@@ -414,8 +419,6 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       }
       return p;
     }, null);
-    stamp(f, x - 32, foot - h - 4);
-  }
   const fill3 = (p: Pix, x: number, y: number, c: string) => (put(p, x, y, c), put(p, x + 1, y, c), put(p, x, y + 1, c));
 
   // --- The curtain ------------------------------------------------------------------------------------------------------------------------------------
@@ -631,7 +634,7 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
   /** Where the raft is while he is on his way over (world x on its layer), by where he is: it keeps abreast of its only audience. */
   const START_X = 2290;
   const END_X = 2992;
-  const RAFT = { from: near2(2204, 16), to: near2(3004, 2) };
+  const RAFT = { from: near(2204, 16), to: near(3004, 2) };
   const raftAt = (x: number) => RAFT.from + (RAFT.to - RAFT.from) * clamp((x - START_X) / (END_X - START_X)) + Math.sin(clamp((x - START_X) / (END_X - START_X)) * Math.PI * 3) * 26;
   /** After the last flag of the crossing: the steps he goes round, stands there, bows, and goes in. */
   const PULL = 10;
@@ -707,7 +710,8 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
         const s = k - go;
         const bx = x + dx + s * (0.9 + (i % 3) * 0.25);
         const by = foot - h - 4 - s * (0.55 + ((i * 3) % 4) * 0.12) - s * s * 0.006;
-        if (s < 110) flier("gull", bx, by, s + i * 4, 1, 6);
+        if (s < 9) stamp(art("his gloves 2", GLOVES[2]), Math.round(bx) - 11, Math.round(by) - 9);
+        else if (s < 110) flier("gull", bx, by, s, 1, 6);
         return;
       }
       const beat = view.reduced ? 0 : k >= 0 ? (k < 8 ? 1 : 0) : Math.floor((t + i * 17) / 13) % 3 === 0 ? 1 : 0;
@@ -723,16 +727,16 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       const p = pix(CLOTH_W, CLOTH_H);
       const [cx, cy] = [CLOTH_W / 2, 32];
       for (let y = 0; y < CLOTH_H; y++)
+        // (Its tones are near each other: it is lifted past the eye, and must not flicker as it goes, ADR 0098.)
         for (let i = 0; i < CLOTH_W; i++) {
           const d = Math.hypot(i - cx, (y - cy) * 1.05);
           const a = Math.atan2(y - cy, i - cx);
           const ray = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 22) % 2 === 0;
-          let c = ray ? "#ffb85c" : "#f0789c";
-          if (d < 20) c = "#ffd45e";
-          if (d < 20 && d > 18.4) c = "#ff9a30";
-          if (y > 45) c = (y + Math.round(Math.sin(i / 5) * 1.2)) % 4 < 2 ? "#7a62c8" : "#9a7ad8";
-          if (y > 45 && Math.abs(i - cx) < 14 - (y - 45) * 0.4 && (y + i) % 3) c = "#ffd45e";
-          if (y < 2 || y > CLOTH_H - 3) c = "#c98a4a";
+          let c = ray ? "#ffb070" : "#ff9db0";
+          if (d < 20) c = d > 18.4 ? "#ff9db0" : "#ffbf80";
+          if (y > 45) c = (y + Math.round(Math.sin(i / 5) * 1.2)) % 4 < 2 ? "#c4acf2" : "#cdb4f0";
+          if (y > 45 && Math.abs(i - cx) < 14 - (y - 45) * 0.4 && (y + i) % 3) c = "#f4a38a";
+          if (y < 2 || y > CLOTH_H - 3) c = "#f0a070";
           put(p, i, y, c);
         }
       // His face on it.
@@ -740,12 +744,12 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       rows(p, cx - 8, cy + 4, ["K..............K", "KK............KK", ".KMMMMMMMMMMMMK.", "..KMMMMMMMMMMK..", "...KKKKKKKKKK..."], INK);
       return p;
     }, null);
-  const FLOCK = ["gull", "drake", "goose", "gull", "hen", "goose", "drake", "gull"] as const;
+  const FLOCK = ["gull", "drake", "goose", "hen", "goose", "drake", "gull"] as const;
   function scenery(x0: number, foot: number, k: number, t: number) {
-    const x = x0 + (upright() ? 0 : 34);
+    const x = x0 + (upright() ? 0 : 50);
     const top = foot - CLOTH_H - 8;
     const off = Math.max(0, k - 30);
-    const lift = off * off * 0.02;
+    const lift = off * off * 0.017 + off * 0.1;
     const side = -off * off * 0.006 - off * 0.1;
     const pole = k < 0 ? 0 : smooth((k - 50) / 30);
     for (const s of [-1, 1]) {
@@ -759,16 +763,16 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
       else ripple(f, x - CLOTH_W / 2 + side, top - lift, k);
       if (k >= 0)
         FLOCK.forEach((kind, i) => {
-          const ax = x - CLOTH_W / 2 + 6 + i * 11;
+          const ax = x - CLOTH_W / 2 + 5 + i * 13;
           const e = 1 - smooth((k - i * 1.5) / 20);
           const from = i % 2 ? 1 : -1;
-          flier(kind, ax + side + from * e * 70, top - lift - 6 - (i % 2) * 3 - e * 40 + (off ? wave(ax - x, k) : 0), k + i * 3, e > 0 ? (-from as 1 | -1) : -1, off && off < 26 ? 4 : 6);
+          flier(kind, ax + side + from * e * 70, top - lift - 6 - (i % 2) * 3 - e * 40 + (off ? wave(ax - x, k) : 0), k + i * 3, e > 0 ? (-from as 1 | -1) : -1, off && off < 26 ? 7 : 11);
         });
     }
     if (k > 120) sitting("gull", x - CLOTH_W / 2 - 2, foot - 18, 1);
     void t;
   }
-  const wave = (u: number, k: number) => Math.round(Math.sin(u * 0.09 - k * 0.16) * 2);
+  const wave = (u: number, k: number) => Math.round(Math.sin(u * 0.09 - k * 0.1) * 2);
   /** A cloth held along its upper edge: drawn a strip at a time, each hanging from its own bird. */
   function ripple(f: Frame, x: number, y: number, k: number) {
     const g = his.under;
@@ -842,20 +846,36 @@ export function hisOstensjovannet(his: His, at: { bank: number }): Worn[] {
     }
   }
 
+  // --- All of it, in the order of a theatre ---------------------------------------------------------------------------------------------------------
+  // Their pictures, one a frame from the level's first on, so none is made as it is first seen.
+  const walk = (n: 0 | 1) => art(`a goose walking ${n}`, GOOSE_WALK[n]);
+  const sits = (...kinds: Sitting[]) => kinds.map((k) => () => both(k, BIRD[k], BIRD[k][0].length)[0]);
+  const upTo = (n: number) => Array.from({ length: n }, (_, i) => i);
+  const FIRST = [wig, nest, ...upTo(3).map((i) => () => crying(i)), () => art("a seat", SEAT_BACK), () => art("a seat's front", SEAT_FRONT), ...sits("drakeAsleep", "henAsleep", "drakeUp", "henUp"), ...wings("drake", "hen"), ...upTo(6).map((i) => () => flat(i >> 1, 1 + (i & 1))), () => art("reeds", REEDS)];
+  const SECOND = [() => swan(0), () => swan(1), () => over(1), () => over(2), () => over(3), () => walk(0), () => walk(1), ...upTo(3).map((i) => () => art(`a gosling ${i}`, GOSLING[i]))];
+  const THIRD = [...upTo(FULL + 1).map((i) => () => boat(i)), () => art("a coot's nest", COOT_NEST), () => art("a coot 0", COOT[0]), () => art("a coot 1", COOT[1]), () => both("a coot swimming", COOT[0], 15)[0]];
+  const FOURTH = [() => birchOf(62, 1), () => birchOf(58, 2), () => art("his mirror", MIRROR), ...TUTUS.map((w) => () => tutu(w)), ...TUTUS.map((w) => () => cup(w)), ...wings("thrush"), () => both("a thrush's head", THRUSH_HEAD, 7)[0]];
+  const FIFTH = [() => birchOf(76, 3), () => birchOf(80, 4), ...wings("gull")];
+  const names = Object.keys(POSES) as (keyof typeof POSES)[];
+  const SIXTH = [...names.flatMap((n) => [() => pose(n)[0], () => pose(n)[1]]), ...[5, 4, 3, 2, 1].flatMap((s) => [() => wound("spin", s)[0], () => wound("spinSide", s)[0], () => wound("spinBack", s)[0], () => wound("spinSide", s)[1]]), ...wings("goose"), ...upTo(3).map((i) => () => art(`a water lily ${i}`, LILY[i]))];
+  const SEVENTH = upTo(3).map((i) => () => art(`his gloves ${i}`, GLOVES[i]));
+  const EIGHTH = [cloth, ...upTo(CLOTH_W / 8).map((i) => () => strips(cloth())[i]), ...sits("gull")];
+  const LAST = [...(["level", "out", "away", "weed"] as const).flatMap((h) => [() => onWater(h)[0], () => onWater(h)[1]]), () => diving()[0], () => diving()[1], ...upTo(6).map((i) => () => risen(i >> 1)[i & 1])];
   return [
-    { name: "audience", flag: 0, at: 0.4, own: true, half: 104, ends: 150, x: near2(460, 8), y: at.bank, ahead: [wig, nest, ...[0, 1, 2].map((i) => () => crying(i)), ...wings("drake", "hen")], draw: audience },
-    { name: "little swans", flag: 1, at: 0.4, own: true, half: 80, ends: 110, x: near2(908, 34), y: at.bank, ahead: [], draw: little },
-    { name: "swan boat", flag: 2, at: 0.4, own: true, half: 82, ends: 170, x: near2(1324, 38), y: at.bank + 2, ahead: [], draw: swanBoat },
-    { name: "dressing room", flag: 3, at: 0.4, own: true, half: 104, ends: 120, x: near2(1644, 10), y: at.bank, ahead: [], draw: dressing },
-    { name: "himself", flag: 5, at: 0.4, own: true, half: 400, ends: 220, x: RAFT.to, y: at.bank + 2, ahead: [], draw: himself },
-    { name: "curtain", flag: 4, at: 0.4, own: true, half: 110, ends: 151, x: near2(2204, 16), y: at.bank, ahead: [], draw: curtain },
-    { name: "applause", flag: 6, at: 0.4, own: true, half: 170, ends: 170, x: near2(3276, 26), y: at.bank, ahead: [], draw: applause },
-    { name: "scenery", flag: 7, at: 0.4, own: true, half: 130, ends: 160, x: near2(3756, 50), y: at.bank, ahead: [cloth], draw: scenery },
-    { name: "grebes", flag: 8, at: 0.4, own: true, half: 44, ends: 100, x: 4236, y: at.bank + 2, ahead: [], draw: grebes }
+    { name: "audience", flag: 0, at: 0.4, own: true, half: 104, ends: 150, x: near(460, 8), y: at.bank, ahead: FIRST, draw: audience },
+    { name: "little swans", flag: 1, at: 0.4, own: true, half: 80, ends: 110, x: near(908, 34), y: at.bank, ahead: SECOND, draw: little },
+    { name: "swan boat", flag: 2, at: 0.4, own: true, half: 82, ends: 170, x: near(1324, 38), y: at.bank + 2, ahead: THIRD, draw: swanBoat },
+    { name: "dressing room", flag: 3, at: 0.4, own: true, half: 104, ends: 120, x: near(1644, 10), y: at.bank, ahead: FOURTH, draw: dressing },
+    // (Behind the curtain until it is taken: it is drawn after him.)
+    { name: "himself", flag: 5, at: 0.4, own: true, half: 400, ends: 220, x: RAFT.to, y: at.bank + 2, ahead: SIXTH, draw: himself },
+    { name: "curtain", flag: 4, at: 0.4, own: true, half: 110, ends: 151, x: near(2204, 16), y: at.bank, ahead: FIFTH, draw: curtain },
+    { name: "applause", flag: 6, at: 0.4, own: true, half: 170, ends: 170, x: near(3276, 26), y: at.bank, ahead: SEVENTH, draw: applause },
+    { name: "scenery", flag: 7, at: 0.4, own: true, half: 150, ends: 160, x: near(3756, 50), y: at.bank, ahead: EIGHTH, draw: scenery },
+    { name: "grebes", flag: 8, at: 0.4, own: true, half: 56, ends: 100, x: 4236, y: at.bank + 2, ahead: LAST, draw: grebes }
   ];
 }
 /** The place on the near layer that is seen `dx` px past the middle of the view as he touches the flag at x. */
-function near2(flag: number, dx: number): number {
+function near(flag: number, dx: number): number {
   return flag + 60 + dx / 0.4;
 }
 type XY = readonly [number, number];
