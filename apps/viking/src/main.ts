@@ -1452,10 +1452,9 @@ function camera(elapsedMs: number, snap: boolean) {
   barRows = bar;
   const p = scene.play;
   const look = p.def.flourishLook && p.runeAt !== null ? Math.min(p.def.flourishLook, (p.t - p.runeAt) * 1.5) : 0;
-  // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes. Its height is held while he is in
-  // the air, within a window a third of the view tall over where he left the ground (order 78, the kit's `steady`).
+  // Its height is held while he is in the air, within a window a third of the view tall over where he left the ground (order 78, the kit's `steady`).
   const y = steady(aloft, shown.y + PLAYER.h / 2, p.body.onGround, view.h * WINDOW, snap);
-  const focus = { x: shown.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(view.w) ?? 0 : 0), y, facing: p.body.facing, lookUp: look };
+  const focus = { x: shown.x + PLAYER.w / 2, y, facing: p.body.facing, lookUp: look };
   // `?debug&look=<wx>,<wy>`: the camera on that point, not on him (a contact sheet's subject, order 19). Else a boss's arena framed while
   // he is in it, and the cut to him under a life's beat (order 83, feel's file).
   if (lookAt) Object.assign(focus, { x: lookAt[0], y: lookAt[1], facing: 0, lookUp: 0 });

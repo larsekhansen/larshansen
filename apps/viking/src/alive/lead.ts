@@ -52,8 +52,10 @@ export interface Lead {
   goes: number;
   /** How far what can reach him moves the view now (order 138, `threats`). */
   tug: number;
+  /** How far ahead a carrier that leads the view itself has it now (order 138, `seated`: the sledge). */
+  seat: number;
 }
-export const createLead = (): Lead => ({ face: NaN, v: 0, run: 0, back: 0, from: 0, to: 0, turned: 0, put: false, goes: 0, tug: 0 });
+export const createLead = (): Lead => ({ face: NaN, v: 0, run: 0, back: 0, from: 0, to: 0, turned: 0, put: false, goes: 0, tug: 0, seat: 0 });
 
 /**
  * A closer view's back after a turn (order 130, ADR 0109): it waits until the turn itself has come round (`TURN_STEPS`), and is round at the
@@ -118,6 +120,15 @@ export function movedBy(l: Lead, vx: number, went: number, elapsedMs: number, sn
   // The other way, or faster the same way: at once.
   const faster = goes * l.goes <= 0 ? goes !== 0 : Math.abs(goes) >= Math.abs(l.goes);
   return (l.goes = snap || faster ? goes : l.goes + (goes - l.goes) * (1 - Math.exp(-Math.max(0, elapsedMs) / EASE_MS)));
+}
+
+/**
+ * How far ahead the view looks for what he rides, where that leads it itself (`LevelRules.lead`: the sledge), come to over 100 ms (its time
+ * constant, order 138): on a phone on its side the view set off sixteen pixels in one frame as he sat down.
+ */
+export function seated(l: Lead, p: Play, vw: number, elapsedMs: number, snap: boolean): number {
+  const to = p.riding ? p.def.rules?.lead?.(vw) ?? 0 : 0;
+  return (l.seat = snap ? to : l.seat + (to - l.seat) * (1 - Math.exp(-Math.max(0, elapsedMs) / 100)));
 }
 
 /** Which way he goes, for a closer view's back: the way he faces, or the way he is carried, faster than half his run, while he stands. */

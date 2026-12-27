@@ -1,5 +1,6 @@
 import type { Stage } from "@larshansen/pixelkit/stage";
 import { view } from "@larshansen/pixelkit/paint";
+import { PACE } from "../alive/comes";
 import { RISE } from "../alive/midground";
 import type { LevelDef } from "../levels/types";
 import { farDown } from "./farpass";
@@ -20,6 +21,7 @@ const SETTLE = 0.1;
 /** After each move of the camera: its top now (`top`), where he is across and the height he stands at. `snap`: put there at once, at rest. */
 export function glideOn(def: LevelDef, top: number, x: number, stands: number, elapsedMs: number, snap: boolean) {
   const frames = (elapsedMs * 60) / 1000;
+  (PACE.n += frames), (PACE.on = !snap && !Number.isNaN(now.top));
   Object.assign(now, { goes: Math.abs(top - now.top) > REST * frames, snap: snap || Number.isNaN(now.top), frames, nth: now.nth + 1, top, x, stands, def });
 }
 

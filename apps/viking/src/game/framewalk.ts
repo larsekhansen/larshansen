@@ -28,7 +28,7 @@ import { view } from "@larshansen/pixelkit/paint";
 import { floorAt, soften, stand, streetAt, streetRest, type Stand } from "../alive/rise";
 import { gaps as gapsAt, type Camera } from "../render/depthcheck";
 import { createZone, frameArena, lookUp, padSides, type Zone } from "../alive/arena";
-import { AHEAD_STEPS, arrowFor, backCut, createLead, leadOf, movedBy, threats, wayOf, type Lead } from "../alive/lead";
+import { AHEAD_STEPS, arrowFor, backCut, createLead, leadOf, movedBy, seated, threats, wayOf, type Lead } from "../alive/lead";
 import { closerView, lookDown, type Less } from "../alive/closer";
 import { WINDUP, enemyBox, type Enemy } from "./enemies";
 
@@ -187,10 +187,11 @@ export function look(s: Shot, p: Play, how: How = PAGE): { clear: boolean; lift:
   const snap = s.cam === null;
   // His height as the camera follows it: held while he is in the air, within its window (order 78).
   const y = steady(s.keep, b.y + PLAYER.h / 2, b.onGround, v.h * WINDOW, snap);
-  const focus: Focus = { x: b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0), y, facing: b.facing };
+  const focus: Focus = { x: b.x + PLAYER.w / 2, y, facing: b.facing };
   // His lead (order 84), then a boss's arena framed while he is in it and it is awake (order 83), or else what can reach him kept in
   // view (order 84), as `camera()` in main.ts asks feel's file (`framing`).
   // His motion in the last step, what carries him included (order 95, `dangerOf`); the threats, then the arena eased from there.
+  focus.x += seated(s.lead, p, v.w, 1000 / 60, snap);
   const moved = movedBy(s.lead, b.vx, s.px === null ? b.vx : b.x - s.px, 1000 / 60, snap);
   s.px = b.x;
   if (how.lead) {
@@ -486,7 +487,7 @@ function riseOf(s: Shot, p: Play): number {
   const v = s.view;
   const at = s.cam!;
   const b = p.body;
-  const fx = b.x + PLAYER.w / 2 + (p.riding ? p.def.rules?.lead?.(v.w) ?? 0 : 0);
+  const fx = b.x + PLAYER.w / 2 + s.lead.seat;
   const rf = { x: fx, y: streetAt(p.map, p.def, fx) - PLAYER.h / 2, facing: b.facing };
   const { floor } = s.stood;
   const rb = { width: p.map.width, bottom: v.h > v.w ? Math.max(floor, Math.round(rf.y + v.h / 3)) : floor, top: s.bar };

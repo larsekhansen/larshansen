@@ -86,7 +86,7 @@ import { createMoments, ENTRANCE, threatNear, type Pose } from "../alive/moments
 import { falling, ready, type Box, type Device } from "../alive/gifts";
 import { createZone, frameArena, lookUp, padSides, setOut, settleX } from "../alive/arena";
 import { quality } from "../view";
-import { FIGHT95, arrowFor, backCut, createLead, leadOf, movedBy, threats, wayOf } from "../alive/lead";
+import { FIGHT95, arrowFor, backCut, createLead, leadOf, movedBy, seated, threats, wayOf } from "../alive/lead";
 import { WIDE, closerView, lookDown, type Less } from "../alive/closer";
 import type { Input } from "@larshansen/pixelkit/input";
 // The kit's synth comes in this file (order 33): the page's first script holds only a stand-in that forwards to it. Since order 116 the
@@ -2039,6 +2039,8 @@ export function createFeel(host: Host) {
       const jump = moments.jumps();
       focus.lookUp = (focus.lookUp ?? 0) + lookUp(p.def.above, p.body.x + PLAYER.w / 2, focus.y, view.h, bar);
       const moved = movedBy(lead, p.body.vx, p.body.x - was.x, elapsedMs, snap || jump);
+      // On the sledge the camera looks well ahead, so he is drawn left of the middle and sees what comes.
+      focus.x += seated(lead, p, vw, elapsedMs, snap || jump);
       focus.x += leadOf(lead, focus.facing, p.body.vx, elapsedMs, snap || jump, p.riding, less.w, wayOf(p, moved));
       if (less.w) focus.x = backCut(lead, focus.x, less.w, vw, p.map.width, p.def.closer?.opens);
       if (less.h) focus.y += lookDown(p.def.closer, p.body.x + PLAYER.w / 2, focus.y + PLAYER.h / 2, less.short);

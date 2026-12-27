@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { view } from "@larshansen/pixelkit/paint";
 import { RISE } from "../alive/midground";
-import { come, comes } from "../alive/comes";
+import { PACE, come, comes, footAt, type Come } from "../alive/comes";
 import type { LevelDef } from "../levels/types";
 import { glideOn, left } from "./glide";
 
@@ -10,7 +10,7 @@ import { glideOn, left } from "./glide";
 
 const def = { id: "test", art: {} } as unknown as LevelDef;
 const was = { ...view };
-afterEach(() => void (Object.assign(view, was), (RISE.now = 0)));
+afterEach(() => void (Object.assign(view, was), (RISE.now = 0), glideOn(def, 100, 0, 0, 0, true)));
 
 /** The camera from row 100 up `by` rows a frame: where a canvas of the layer at `f` lies on the screen each frame, its drawing and its move. */
 function climb(f: number, by: number, frames: number): number[] {
@@ -67,5 +67,19 @@ describe("what comes into the sky with the view's height (order 138)", () => {
     expect(comes(k, "b", 1, 401, 30)).toBe(1);
     view.reduced = true;
     expect(comes(k, "b", 0, 402, 30)).toBe(0);
+  });
+  test("a lamp far off goes over a step of the street under it, and does not hop; in a picture of one step it stands there", () => {
+    view.reduced = false;
+    const feet = new Map<number, Come>();
+    glideOn(def, 100, 0, 0, 1000 / 60, true);
+    expect([footAt(feet, 1, 200), footAt(feet, 1, 160)]).toEqual([200, 160]);
+    const rows: number[] = [];
+    for (let n = 0; n < 20; n++) glideOn(def, 100, 0, 0, 1000 / 60, false), rows.push(footAt(feet, 1, 200));
+    expect(rows.slice(0, 3)).toEqual([163, 166, 169]);
+    expect(rows.at(-1)).toBe(200);
+    // Out of the picture for a while: it stands where it should when it is seen again.
+    for (let n = 0; n < 20; n++) glideOn(def, 100, 0, 0, 1000 / 60, false);
+    expect(footAt(feet, 1, 100)).toBe(100);
+    expect(PACE.on).toBe(true);
   });
 });
