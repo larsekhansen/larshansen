@@ -2,6 +2,7 @@ import { R, ctx, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY as E } from "@larshansen/pixelkit/palette";
 import { DRESSED, since } from "../alive/dressed";
 import { RISE } from "../alive/midground";
+import { lay, sheet, stepsOf, wave } from "../alive/falling";
 import type { Frame } from "../alive/frames";
 import type { LevelDef } from "./types";
 
@@ -1015,6 +1016,27 @@ const BEAT = [16, 34, 40, 34, 34, 44, 8, 34, 24] as const;
 export function sunX(): number {
   const q = DRESSED.on && upright() ? Math.max(0, Math.min(1, (view.camX - 4040) / 77)) : 0;
   return 0.7 + 0.09 * q * q * (3 - 2 * q);
+}
+/**
+ * Where the evening's warm air over the site has its foot (screen px): where he stands (`him`), as the ground hides its lower edge there. On the scaffold at
+ * the end there is nothing under him but air, and the edge went straight across the wreath: while the level is dressed it stays on the roof.
+ */
+export function airFoot(him: number, roof: number): number {
+  return DRESSED.on ? Math.max(him, roof - 7 - view.camYf) : him;
+}
+/**
+ * And under him over the last crossing, where the mast and the far statue stand in the open, it thins away (`y`: the row its own sheet ends at). Its edge
+ * was a line across them both: the statue's foot was in two colours. The same steps as the sheet's lowest row has (`wash`), drawn in to nothing. Not over
+ * the whole level: it warms the air beside the floors' edges, and those are to be read. For the one there is at the end of the crossing it is a little weaker.
+ */
+export function airUnder(g: CanvasRenderingContext2D, y: number, colour: string, most: number, side: number, n = 5) {
+  const on = DRESSED.on ? Math.max(0, Math.min(1, (view.camX - 3100) / 80)) * 0.85 : 0;
+  if (!on) return;
+  const foot = sheet("the air's foot", view.w, 30, stepsOf(colour, n, most), (x, r) => {
+    const d = Math.hypot(Math.abs(x / view.w - side) * 1.5, (r + 1) / 30) + (wave((x + r * 0.6) / 17, n) - 0.5) * 0.05 + ((x + r * 2) % 4 === 0 ? 0.012 : 0);
+    return d >= 1 ? 0 : Math.ceil((1 - d) * n);
+  });
+  lay(g, foot, 0, y, on, false);
 }
 /** Where the sun stood in the frame before (screen px): the wreath hangs round it. */
 const sunAt = { x: 164, y: 66 };

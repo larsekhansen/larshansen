@@ -3,7 +3,7 @@ import { target, view } from "@larshansen/pixelkit/paint";
 import { TILE } from "@larshansen/pixelkit/config";
 import { DRESSED, wornIn, type Worn } from "../alive/dressed";
 import { WARDROBE } from "../alive/wardrobe";
-import { FAR, eveningLights, farPix, farStatue, ferry, hisBjorvika, parts, sunX } from "./bjorvikaHis";
+import { FAR, airFoot, airUnder, eveningLights, farPix, farStatue, ferry, hisBjorvika, parts, sunX } from "./bjorvikaHis";
 import { loadLevel } from "./index";
 import type { LevelDef } from "./types";
 
@@ -233,6 +233,19 @@ describe("the statue in the harbour (order 142)", () => {
       const beside = all.filter((f) => f.x < box[0] || f.y < box[1] || f.x + f.w > box[0] + box[2] || f.y + f.h > box[1] + box[3]);
       expect(beside.length, `${name}, ${age} steps, ${w} wide`).toBe(0);
     }
+  });
+
+  test("the evening's warm air ends where there is ground, not across the wreath, and undressed as it did", () => {
+    look({ camYf: -12 });
+    const roof = 10 * TILE;
+    const at = (stands: number) => airFoot(stands - view.camYf, roof) + view.camYf;
+    // On the quay, on the roof and at the rune: under him, under him, and on the roof under the scaffold.
+    expect([26 * TILE - 7, roof - 7, 57].map(at)).toEqual([26 * TILE - 7, roof - 7, roof - 7]);
+    DRESSED.on = false;
+    expect(at(57)).toBe(57);
+    // Undressed nothing is laid under him either: the evening is main's own.
+    airUnder(new Proxy({}, { get: () => { throw new Error("drawn"); } }) as CanvasRenderingContext2D, 80, "#ffb98a", 0.34, 0.7);
+    DRESSED.on = true;
   });
 
   test("with reduced motion he stands still, and nothing of the evening moves", () => {

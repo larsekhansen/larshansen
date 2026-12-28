@@ -1,5 +1,5 @@
 import { box, column, layerWorldX } from "@larshansen/pixelkit/backdrop";
-import { farStatue, ferry, hisBjorvika, eveningLights, sunX } from "./bjorvikaHis";
+import { airFoot, airUnder, farStatue, ferry, hisBjorvika, eveningLights, sunX } from "./bjorvikaHis";
 import type { CarrierDef, Lift, Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
@@ -895,8 +895,9 @@ const FALLS: LevelDef["falls"] = {
         ferry(l.stage.depth(0.12), y + 16);
       }
       const g = l.stage.depth(0.8);
-      const y = Math.round(l.him) + 6;
+      const y = Math.round(airFoot(l.him, ROOF * TILE)) + 6;
       lay(g, wash("site", "#ffb98a", 0.34, 0.7, 140), 0, y - 136, 1, false);
+      airUnder(g, y + 4, "#ffb98a", 0.34, 0.7);
       for (const w of lamps) if (w.kind === "lamp") lay(g, glow("lamp", 19, stepsOf(LAMPLIGHT, 4, 0.36), 1, 0.08), w.x + w.w / 2 - 19, w.y + w.h / 2 - 19, 1, false);
     },
     wall(l, g) {
