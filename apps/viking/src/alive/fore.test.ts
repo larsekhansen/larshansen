@@ -97,7 +97,7 @@ describe("the mid-ground keeps off water and from behind edge markers (order 82,
     const { view } = await import("@larshansen/pixelkit/paint");
     const { TILE } = await import("@larshansen/pixelkit/config");
     const { newPlay } = await import("../game/play");
-    const { LANGKAIA_MID, MID, midPieces, midPlaced } = await import("./midground");
+    const { LANGKAIA_MID, MID, aside, midPieces, midPlaced } = await import("./midground");
     const { streetAt } = await import("./rise");
     const was = { ...view };
     const wrong: string[] = [];
@@ -120,7 +120,8 @@ describe("the mid-ground keeps off water and from behind edge markers (order 82,
             const shown = new Map(placed.map((q) => [q.p.x, Math.max(0, q.p.h + 3 - q.sunk) / (q.p.h + 3)]));
             const o = Math.floor((cx + w / 2) * MID - w / 2);
             for (const pc of midPieces(def.id, m, map.width)) {
-              const x = pc.x - o;
+              // (Where it stands: a level may have moved it out of the way of what Loki has put up there.)
+              const x = pc.x + aside(m.stage, pc.x / MID, (pc.x + pc.w) / MID) - o;
               const wx = cx + x + pc.w / 2;
               if (x < 0 || x + pc.w > w || (m.spans && !m.spans.some(([a, b]) => wx >= a && wx < b))) {
                 last.delete(pc.x);

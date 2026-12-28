@@ -138,6 +138,8 @@ Decision: 2.5. RED: no corner correction, no apex ease, never tuned by a person,
 
 ## P4 Combat, enemies & bosses: 3 of 5 (target 4, weight 2, confidence medium)
 
+**Held on 28 December 2026 (the lead, after order 143, PR #497): 3.** All the game's enemies have seen him now, and the archers show who shoots next and where no arrow comes. No rule is touched: what they show is new and what they do is not (#448).
+
 **Held on 25 December 2026 (the lead, after order 132, PR #464): 3.** 128 of 182 enemies look at him, start, flinch and are pleased (ADR 0111) (`apps/viking/tools/review/o132/after.md`), so half of what brought it down on 25 December, enemies that never notice him, is answered to the eye. The other half stands: what one does in a fight is what it was. That needs Lars's word (#448).
 
 **Moved on 25 December 2026 (the lead, from the independent look of 24 December): 3.5 to 3.** An independent look ([`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): orders 80 to 99 made the fights look, sound and hurt fairer, and what one does in them is what it was. Checked by the lead in the code: `walk` and `fly` (`src/game/enemies.ts`) never read where he is, every ordinary wind-up is the same 60 steps, the stomp is the only attack, and the troll (`troll.ts`) and the plough (`plough.ts`) repeat one attack a little faster each round. What would raise it needs Lars's word (#448).
@@ -165,6 +167,8 @@ Decision: 2.5. RED: the hurt area is his whole body, the stomp is the only verb,
 - **G59** (P4.5; impact 1, effort S): Tells are long and uniform (about 1 s) and do not tighten across the game.
 
 ## P5 Feedback & juice: 3.5 of 5 (target 4, weight 3, confidence low)
+
+**Held on 28 December 2026 (the lead, after order 143, PR #497): 3.5.** Each flag answers with a whole ride and a seventh of the sky. Some rides are out in a quarter of a second, and one who runs on may miss it.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** Each flag answers twice, on the site and out on the fjord, and four more enemies answer to him. Four of the answers take longer than they should.
 
@@ -313,6 +317,8 @@ Red team: uphold (3 to 3). Instant respawn at flags is the competent standard. A
 
 ## S4 Pacing, novelty & volume across the game: 3 of 5 (target 4, weight 2, confidence low)
 
+**Held on 28 December 2026 (the lead, after order 143, PR #497): 3.** The level has a course, from lit to dark to dawn, and the crossing, its slowest stretch, has somebody to look at for seven seconds. Nothing new to do, and no curve for the whole game.
+
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.** The long crossing on three hooks, thirteen and a half seconds, has somebody to look at for nine of them or more. Nothing new to do, and no curve for the whole game.
 
 **Held on 28 December 2026 (the lead, after order 141, PR #491): 3.** The long crossing, nine seconds of the same leaves, has something to look at all the way over. Nothing new to do, and no curve for the whole game.
@@ -448,6 +454,8 @@ Red team: uphold (3 to 3). Premise paid off at the end, told by several routes; 
 - **G92** (W1.4; impact 1, effort S): The hero has no reactions outside the encore's talk panel.
 
 ## W2 World, setting & sense of place: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 28 December 2026 (the lead, after order 143, PR #497): 3.5.** Gamlebyen was ruins with blocks behind them. Now one meets a stave church, St. Clement's, a horse mill, a treadwheel crane and a wall with shields, and at the end the old town whole in the morning. Lars has not been asked again whether it feels like Oslo.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** Bjørvika is the part of Oslo that is always being built, and all his parts turn into belongs to a building site there; the end is a custom of the trade, the wreath when the highest beam is up. Lars has not been asked again whether it feels like Oslo.
 
@@ -826,6 +834,8 @@ Decision: 2.5. RED: no pause by any input and none when a banner covers the page
 
 ## T1 Performance, frame pacing & loading: 3.5 of 5 (target 4, weight 3, confidence low)
 
+**Held on 28 December 2026 (the lead, after order 143, PR #497): 3.5.** The fair costs 0.95 ms a frame upright and next to nothing on its side, but the slowest twentieth of the frames cost 3.4 ms more, and about 21 MB more pictures are kept. Measured on this Pi; no phone has been measured.
+
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** The slowest frame before the lake's finest moment is gone. Bjørvika costs about 1.1 ms more a frame than it did, a tenth over the limit, measured on this Pi; no phone has been measured.
 
 **Held on 27 December 2026 (the lead, after order 138, PR #482): 3.5.** A frame costs what it did. On the lower rungs of quality a jump costs what standing does (Ekeberg 20 to 22 ms before, 12 to 14 now). Motion is measured over the whole game by `tools/motion.ts`. Still no number from a phone (G51).
@@ -968,6 +978,8 @@ Red team: uphold (3 to 3). Two complete languages in step; a real politician nam
 - **G98** (X2.1; impact 1, effort S): No language switch; the browser decides.
 
 ## Q1 Vision, coherence & identity: 3.5 of 5 (target 4, weight 2, confidence medium)
+
+**Held on 28 December 2026 (the lead, after order 143, PR #497): 3.5.** All sixteen levels are dressed, each by one idea of its own, and the last one turns the joke round: under each of his rides is what the town really had, and the last thing is not his at all (`apps/viking/tools/review/o143/after.md`). The builder proposed 4 if the lead saw it too. The lead sees it in the pictures, but the map's 4 is about what a player comes away with, nobody has played the dressed game from one end to the other, and an independent look at the whole game comes next. The step waits for that.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** The clearest single picture yet of what the game is about: he has put himself up in the harbour in the place of a statue everybody knows, and the viking takes him down by walking past (`apps/viking/tools/review/o142/after.md`). Fifteen levels of sixteen are dressed up. The builder proposed no step. If the far statue is never noticed at a run it is nine large odd things and not one idea, and nobody has been asked or has played it.
 

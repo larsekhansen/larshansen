@@ -23,7 +23,7 @@ export const MID = 0.6;
 /** How far a piece's foot runs down under it into the bank (art pixels), so it stands in it, not on its rim. */
 const PLINTH = 3;
 
-export type MidKind = "house" | "block" | "church" | "tree" | "spruce" | "birch" | "ship" | "crane" | "warehouse" | "cabin" | "tower" | "wall" | "hedge" | "tent" | "pillar";
+export type MidKind = "house" | "block" | "church" | "tree" | "spruce" | "birch" | "ship" | "crane" | "warehouse" | "cabin" | "tower" | "wall" | "hedge" | "tent" | "pillar" | "turf";
 
 export interface Midground {
   kinds: readonly MidKind[];
@@ -44,13 +44,15 @@ export interface Midground {
    * (order 141): his things, and what the birds do there, are farther off and would be seen in pieces behind it. With `?undressed` it all stands.
    */
   stage?: Stage;
+  /** From here on along its row (as `stage` counts) its houses are a town's a thousand years younger, low, of timber, turf on their roofs (order 143); with `?undressed` they are not. */
+  old?: number;
   /** The colour of the bank it stands on (the level's ground's top where it starts unless said). */
   bank?: string;
   /**
    * Order 103 (item 3): a second row a little farther, at `FARTHER` of the camera's speed on the same canvas, a fifth smaller, behind
    * the first: its kinds and its mean gap (90 unless said). A speed of its own where a level had fewest.
    */
-  farther?: { kinds: readonly MidKind[]; gap?: number };
+  farther?: { kinds: readonly MidKind[]; gap?: number; stage?: Stage };
 }
 
 /**
@@ -76,6 +78,9 @@ const ROOF = "#4a4446";
 const GLASS = "#3b4d5c";
 const STONE = ["#8d8a80", "#a29f94", "#6f6c65"];
 const SNOW = "#e4ebf1";
+/** The old town's logs, and the turf on its roofs. */
+const TIMBER = "#6a5342";
+const TURF = "#58683c";
 const HULL = ["#2f3b4a", "#7a2f2a", "#24303b"];
 
 /** Each kind's size range (width, height) in art pixels. */
@@ -94,7 +99,8 @@ const SIZE: Record<MidKind, { w: [number, number]; h: [number, number] }> = {
   wall: { w: [30, 42], h: [14, 18] },
   hedge: { w: [20, 32], h: [6, 9] },
   tent: { w: [20, 28], h: [14, 18] },
-  pillar: { w: [8, 12], h: [70, 90] }
+  pillar: { w: [8, 12], h: [70, 90] },
+  turf: { w: [22, 30], h: [14, 18] }
 };
 
 export interface MidPiece {
@@ -110,7 +116,8 @@ const ROWS = new Map<string, MidPiece[]>();
 
 /** The row's pieces along a level `width` art pixels wide, made once; `far`, the farther row's (order 103: a fifth smaller). */
 export function midPieces(id: string, m: Midground, width: number, far = false): MidPiece[] {
-  const key = `${id} ${width}${far ? " farther" : ""}`;
+  const old = DRESSED.on ? (m.old ?? Infinity) * (far ? FARTHER : MID) : Infinity;
+  const key = `${id} ${width}${far ? " farther" : ""}${old < Infinity ? " old" : ""}`;
   let list = ROWS.get(key);
   if (list) return list;
   const r = seeded(m.seed * 104729 + (far ? 11 : 7));
@@ -123,7 +130,9 @@ export function midPieces(id: string, m: Midground, width: number, far = false):
     const s = SIZE[kind];
     const w = Math.round((s.w[0] + r() * (s.w[1] - s.w[0])) * k);
     const h = Math.round((s.h[0] + r() * (s.h[1] - s.h[0])) * k);
-    list.push({ x, kind, w, h, v: Math.floor(r() * 1000) });
+    const v = Math.floor(r() * 1000);
+    // (In the other's place, on the same middle: the row is the same row.)
+    list.push(kind === "house" && x >= old ? { x: x - 3, kind: "turf", w: w + 6, h: Math.round(h * 0.6), v } : { x, kind, w, h, v });
     x += w + Math.round(gap * (0.3 + r() * 1.2));
   }
   ROWS.set(key, list);
@@ -165,6 +174,7 @@ function chimneyOf(p: MidPiece): Chimney | null {
     const surface = top - roof + k + 1;
     return { x, from: surface, to: Math.min(top, surface + 3) };
   }
+  if (p.kind === "turf" && p.v % 3) return { x: Math.round(p.w * 0.4), from: top, to: top };
   if (p.kind === "cabin") return { x: Math.round(p.w * 0.68), from: top - 3, to: top };
   return null;
 }
@@ -207,6 +217,21 @@ function paintKind(b: Brush, kind: MidKind, w: number, h: number, f: number, wal
       b.fill(Math.floor(w / 2) - 1, 3, f + 1, f + 4, darker(wall, 0.5));
       // Order 86: a chimney on the roof of every other house, which smokes (`smokeFrom`, `alive/air.ts`).
       if (chimney) b.fill(chimney.x, 2, chimney.from, chimney.to, CHIMNEY);
+      return;
+    }
+    case "turf": {
+      // A low house of logs, its roof of turf hanging over the wall; a door, one shutter, a crack of light in it; carved boards crossed at the gable.
+      const roof = Math.round(h * 0.6);
+      b.block(2, w - 4, f + 1, top - roof, TIMBER);
+      for (let u = f + 3; u < top - roof; u += 3) b.fill(2, w - 4, u, u, darker(TIMBER, 0.25));
+      for (let k = 0; k < roof; k++) {
+        const x = Math.max(0, Math.round((k - 1) * 0.9));
+        b.fill(x, w - 2 * x, top - roof + k + 1, top - roof + k + 1, k === roof - 1 ? lighter(TURF, 0.22) : k % 3 === 0 ? darker(TURF, 0.12) : TURF);
+        if (k % 2) b.dot(x + Math.floor(r() * (w - 2 * x)), top - roof + k + 1, lighter(TURF, 0.15));
+      }
+      const door = Math.round(w * (r() < 0.5 ? 0.3 : 0.62));
+      b.fill(door, 3, f + 1, f + 4, darker(TIMBER, 0.5));
+      if (r() < 0.6) b.pane(door < w / 2 ? w - 8 : 5, 2, f + 3, f + 4, GLASS);
       return;
     }
     case "block": {
@@ -571,6 +596,7 @@ export function fartherPlaced(def: Grounded & { id: string }, m: Midground, map:
   const sink = m.sink ?? 4;
   const out: MidPlaced[] = [];
   for (const p of midPieces(def.id, m, map.width, true)) {
+    if (offStage(m.farther?.stage, p.x / FARTHER, (p.x + p.w) / FARTHER)) continue;
     const x = spedX(p.x / FARTHER, FARTHER, MID);
     if (x + p.w < 0 || x > view.w) continue;
     const wx = view.camX + x + p.w / 2;

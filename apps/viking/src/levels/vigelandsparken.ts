@@ -7,7 +7,7 @@ import type { Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import * as V from "@larshansen/pixelkit/swatches/park";
 import { timedPhase } from "@larshansen/pixelkit/timed";
-import { leap, windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
+import { leap, untilThrow, windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import type { Play } from "../game/play";
 import { climbed } from "../render/backdrop";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
@@ -15,7 +15,8 @@ import { inTheGround, skyBand, underBand } from "../alive/upright";
 import { tbaneDoor } from "../render/furniture";
 import { drawLook } from "../render/looks";
 import { clock } from "../alive/parts";
-import { FOE_INK, drawFoe, mark } from "../alive/foes";
+import { FOE_INK, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
+import { noticeOf, part, seenFrame, type Poses } from "../alive/notice";
 import { glam, glamFrame } from "../alive/glamour";
 import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { plain } from "../render/sprite";
@@ -1158,6 +1159,58 @@ function statueArt(e: Enemy, v: View) {
   if (!view.reduced) plain(() => R(x + (Math.floor(v.t / 4) % 2 ? 1 : 7), y - 1, 2, 1, V.gravelDark));
 }
 
+// Order 143: the ring-throwers have seen him (order 132). When its ring is gone one looks after him; then it finds the next, and before it throws it has a
+// good look at him through it. The ring over its head is the wind-up's alone: this one is held to its eye.
+const STONE_HEAD: Record<string, readonly string[]> = {
+  level: ["...HLLB", "..HLBBBS", "..LBBeel", "..LBBeeS", "...LBBS", "....LS"],
+  up: ["..HLLB", "..HLBBeel", "..LBBBeeS", "..LBBBBS", "...LBBS", "....LS"],
+  down: ["", "...HLLB", "..HLBBBS", "..LBBeeS", "...LSeel"],
+  under: ["", "....HLLB", "...HLBBBS", "...LBBeeS", "....LSeel"],
+  back: ["...HLLB", "..HLLBBS", "..leeBBS", "..LeeBBS", "...LBBS", "....LS"],
+  backUp: ["....HLLB", "..leeLBBS", "..LeeBBBS", "...LBBBBS", "...LBBS", "....LS"],
+  backDown: ["", "...HLLB", "..HLLBBS", "..LeeBBS", "..leeBS"],
+  wide: ["...HLLB", "..HLBBBS", "..LBeeee", "..LBelel", "...LBBS", "....LS"],
+  shut: ["", "...HLLB", "..HLBBBS", "..LBlBlS", "...LBBS", "....LS"],
+  smug: ["...HLLB", "..HLBBBS", "..LBlBlS", "..LBBBBS", "...Lllll", "....LS"]
+};
+const EYE_RING = [".XXXX.", "X....X", "X....X", "X....X", "X....X", ".XXXX."];
+type StoneArms = "hang" | "ring" | "through it";
+/** Its near arm hangs in all of them; the far one hangs, holds the next ring by its hip, or holds it to its eye. */
+const STONE_ARMS: Record<StoneArms, Piece[]> = {
+  hang: [at(["HL", "LB", "LB", "LB", "LB", "BS"], 0, 6), at(["BS", "BS", "SX", "BS", "BS", "SD"], 8, 6)],
+  ring: [at(["HL", "LB", "LB", "LB", "LB", "BS"], 0, 6), at(["BS", "BS", "BS"], 8, 6), part([".XXX", "X..X", "X..X", ".XX"], 6, 9)],
+  "through it": [at(["HL", "LB", "LB", "LB", "LB", "BS"], 0, 6), part(["BS", "BS"], 8, 6), part(EYE_RING, 4, 0)]
+};
+const stoneSeen = (arms: StoneArms, head: string): Piece[] => {
+  // (The boa's feather at its throat gives way to eyes that look down, and the ring is held over it.)
+  const boa = mark(/own|under/.test(head) || arms === "through it" ? [".KM.......", ...BOA.slice(1)] : BOA, 0, 4);
+  return [at(FIG_BODY, 0, 5), part(STONE_HEAD[head], 0, 0), ...STONE_ARMS[arms], boa, ...(arms === "through it" ? [mark(EYE_RING.map((r) => r.replaceAll("X", "K")), 4, 0)] : [])];
+};
+const ringerPoses = (arms: StoneArms): Poses => ({
+  legs: () => [at(FIG_LEG.near, 2, 11), at(FIG_LEG.far, 6, 11)],
+  ...(Object.fromEntries((["level", "up", "down", "under", "back", "backUp", "backDown"] as const).map((h) => [h, stoneSeen(arms, h)])) as unknown as Pick<Poses, "level">),
+  start: [stoneSeen("hang", "wide"), stoneSeen("hang", "level")],
+  flinch: [stoneSeen("hang", "shut"), stoneSeen("hang", "level")],
+  pleased: [stoneSeen("hang", "smug"), stoneSeen("hang", "shut")]
+});
+const RINGER_SEES = { hang: ringerPoses("hang"), ring: ringerPoses("ring") };
+/** Looking at him through the ring: level, and down at the path, where he mostly is. */
+const THROUGH = Object.fromEntries((["level", "down"] as const).map((h) => [h, frame(`ringer looks through it, ${h}`, MATERIAL.wokenGranite, at(FIG_LEG.near, 2, 11), at(FIG_LEG.far, 6, 11), ...stoneSeen("through it", "level").map((q, i): Piece => (i === 1 && h === "down" ? part(["...HLLB", "..HLBBBS", "..LBBeeS", "..LBBell", "...LBBS", "....LS"], 0, 0) : q)))])) as Record<"level" | "down", Frame>;
+/** What it does with its seventy free steps: how many have gone when it has the next ring by its hip, and when it lifts it to its eye. */
+export const RINGS = { looks: 24, finds: 40 };
+const RINGER: Looks = { w: 10, h: 16, idle: [figureOf("wokenGranite", 3, 0, 0, 0, true), figureOf("wokenGranite", 3, 0, 0, 1, true)], move: [figureOf("wokenGranite", 3, 0, 0, 0, true)], windup: figureOf("wokenGranite", 4, 0, 0, 0, true), ink: MATERIAL.wokenGranite, seen: RINGER_SEES.hang };
+seeing({ ringer: RINGER, "ringer, the next in its hand": { ...RINGER, seen: RINGER_SEES.ring } });
+export function ringerFrameAt(e: Enemy, t: number): Frame {
+  const own = foeFrame(e, t, RINGER);
+  const n = noticeOf(e, t);
+  if (own === RINGER.windup || !e.alive || n?.show !== "look") return own;
+  const gone = (e.def.period ?? 130) - untilThrow(e, t);
+  if (gone < RINGS.looks) return own;
+  // (One who is past it, it follows with its head: a ring to its eye would be looking the other way.)
+  if (gone < RINGS.finds || n.back) return seenFrame(e, t, RINGER_SEES.ring, MATERIAL.wokenGranite, "ringer, the next in its hand") ?? own;
+  return THROUGH[n.way === "down" || n.way === "under" ? "down" : "level"];
+}
+
 /** A ring, 6 x 6, in the poison green, lit at its top left: seen flat, and turning edge on (its two frames in flight). */
 const RING = [make("ring", at([".GGg..", "Gg..gg", "G....g", "g....l", "gg..ll", "..gll."])), make("ring, turning", at(["......", ".GGgg.", "Gg..gl", ".ggll.", "......", "......"]))];
 function ring(x: number, y: number, k = 0) {
@@ -1179,9 +1232,7 @@ function ringer(e: Enemy, t: number) {
     R(x - 2, y - 2, 14, 2, V.graniteShade);
   });
   const up = windingUp(e, t);
-  // Its breath between throws (order 23): down a pixel every other second, on its own clock.
-  const b = up ? 0 : Math.floor((clock.t + (e.def.offset ?? 0)) / 60) % 2;
-  const f = glamFrame(figureOf("wokenGranite", up ? 4 : 3, 0, 0, b, true));
+  const f = glamFrame(ringerFrameAt(e, t));
   if (f) paint(f, x, y - 18, e.dir, 10);
   if (up) ring(e.dir > 0 ? x + 5 : x - 1, y - 24);
 }

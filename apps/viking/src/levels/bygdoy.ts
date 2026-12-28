@@ -10,13 +10,13 @@ import { BRICK, ENEMY, GLASS, INK, LAND, METAL, PAINT, PALETTE, ROOF, STONE, WHI
 import type { LedgeLook } from "@larshansen/pixelkit/props";
 import { SINK, padState, padY, padsEverywhere, padsGround, stepPads, type PadState, type SinkPad } from "@larshansen/pixelkit/sink";
 import * as M from "@larshansen/pixelkit/swatches/museum";
-import { windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
+import { untilThrow, windingUp, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { drawFjord, drawGulls, drawOsloHills } from "../render/backdrop";
 import { darker, drawFar, farPiece, lighter } from "../alive/far";
 import { tbaneDoor } from "../render/furniture";
 import { FOE_INK, SHADES, drawFoe, foeFrame, mark, seeing, type Looks } from "../alive/foes";
-import { part, type Poses, type Upper } from "../alive/notice";
-import { frame, paint, turned, type Piece } from "../alive/frames";
+import { noticeOf, part, poseGlow, seenFrame, type Poses, type Upper } from "../alive/notice";
+import { frame, paint, turned, type Frame, type Piece } from "../alive/frames";
 import { bareRaft, hisBygdoy } from "./bygdoyHis";
 import { QUAY, drawProp, earthOf, hash, tile as textured, type Grain } from "../alive/ground";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
@@ -1782,8 +1782,49 @@ const SLING_UP = [".a.", "Jj.", "Jj.", "jk.", "jk.", "jk."];
 const WHIRL: [number, number][] = [[11, -5], [7, -6], [3, -5], [7, -3]];
 const STONE_ROWS = [".Mm.", "Mmmd", "mmdl", ".dl."];
 const SLINGER_INK = [{ J: ENEMY.plumLight, j: ENEMY.plum, k: ENEMY.plumDark }, { J: ENEMY.pink, j: ENEMY.pink, k: ENEMY.plum }];
+// Order 143: they have seen him (order 132). Between two throws one looks after him; then has his nose in the bag at his belt for a stone, and weighs it
+// with his eyes on him. All of it below his cap: the arm over his head and the sling going round are the wind-up's alone.
+const CAP: Record<string, readonly string[]> = {
+  level: ["...MMmd", "..Mmmmmd", "..OOOeel", "..OOOeeO", "..oOOOoo", "...ooooo"],
+  up: ["..MMmd", "..Mmmmeel", "..mOOOeeO", "..OOOOOOo", "..ooOooo", "...oooo"],
+  down: ["", "...MMmd", "..Mmmmmd", "..mOOOOO", "..OOOeeO", "...ooeel"],
+  under: ["", "....MMmd", "...Mmmmmd", "...mmOOOO", "....OOeeO", "....ooeel"],
+  back: ["...dmMM", "..dmmmmM", "..leeOOO", "..OeeOOO", "..ooOOOo", "..ooooo"],
+  backUp: ["....dmMM", "..leemmmM", "..OeeOOOm", "..oOOOOOO", "...oooOoo", "....oooo"],
+  backDown: ["", "...dmMM", "..dmmmmM", "..OOOOOm", "..OeeOOO", "..leeoo"],
+  wide: ["...MMmd", "..Mmmmmd", "..OOeeee", "..OOelel", "..oOOOoo", "...ooll"],
+  shut: ["", "...MMmd", "..Mmmmmd", "..OOlOlO", "..oOOOoo", "...ooooo"],
+  smug: ["...MMmd", "..Mmmmmd", "..OOlOlO", "..OOOOOO", "..ollloo", "...ooooo"],
+  nose: ["", "...MMmd", "..Mmmmmd", "..mmOOOO", "..OOOlOe", "...ooooo"]
+};
+type SlingHands = "sling" | "bag" | "deeper" | "weighs" | "weighs it up";
+const SLING_HANDS: Record<SlingHands, Piece[]> = {
+  sling: [part(SLING_DOWN, 8, 7)],
+  bag: [part(["OO", "aaaa", "dYYd", "dddd"], 7, 8)],
+  deeper: [part([".j", ".O", "aaaa", "dYYd", "dddd"], 7, 7)],
+  weighs: [part(["laM", "lMm", "lOO", "ljO"], 8, 6)],
+  "weighs it up": [part(["laM", "lMm", "...", "lOO", "ljO"], 8, 4)]
+};
+const slingerSeen = (hands: SlingHands, cap: string): Piece[] => [part(SLINGER_BODY.slice(0, 7), 0, 6), part(CAP[cap], 0, 0), ...SLING_HANDS[hands], mark(["Nn......nN"], 0, 6)];
+const slingerPoses = (hands: SlingHands): Poses => ({
+  glow: "j",
+  legs: () => [part(SLINGER_BODY.slice(7), 0, 13)],
+  ...(Object.fromEntries((["level", "up", "down", "under", "back", "backUp", "backDown"] as const).map((h) => [h, slingerSeen(hands, h)])) as unknown as Pick<Poses, "level">),
+  // (A start, a flinch and being pleased are over before he has a stone in his hand.)
+  start: [slingerSeen("sling", "wide"), slingerSeen("sling", "level")],
+  flinch: [slingerSeen("sling", "shut"), slingerSeen("sling", "level")],
+  pleased: [slingerSeen("sling", "smug"), slingerSeen("sling", "shut")]
+});
+/** What he does with the steps before he raises the next: how many of them have gone when he puts his nose in the bag, and when he has found one. */
+export const STONES_OF_HIS = { looks: 14, digs: 28 };
 const slingerLooks = (coat: Record<string, string>, name: string) => {
   const ink = { ...FOE_INK, ...coat };
+  const sees = Object.fromEntries((["sling", "weighs", "weighs it up"] as const).map((h) => [h, slingerPoses(h)])) as Record<"sling" | "weighs" | "weighs it up", Poses>;
+  const digs = (["bag", "deeper"] as const).map((h) => {
+    const q = frame(`${name} digs${h === "bag" ? "" : " deeper"}`, ink, part(SLINGER_BODY.slice(7), 0, 13), ...slingerSeen(h, "nose"));
+    poseGlow.set(q, ink.j);
+    return q;
+  });
   // Its glam (order 27): shoulder pads squared out past his tunic, and shades.
   const f = (label: string, dy: number, ...more: Piece[]) =>
     frame(`${name}, ${label}`, ink, at(SLINGER_BODY, 0, 6 + dy), at(SLINGER_TOP, 0, dy), mark(["Nn......nN"], 0, 6 + dy), mark(SHADES, 4, 2 + dy), ...more);
@@ -1800,13 +1841,29 @@ const slingerLooks = (coat: Record<string, string>, name: string) => {
     idle: [f("still", 0, at(SLING_DOWN, 8, 7)), f("still, breathing", 1, at(SLING_DOWN, 8, 7))],
     move: [f("still", 0, at(SLING_DOWN, 8, 7))],
     windup: whirl(0),
-    whirl: [0, 1, 2, 3].map(whirl)
+    whirl: [0, 1, 2, 3].map(whirl),
+    seen: sees.sling,
+    ink,
+    sees,
+    digs
   };
 };
 const SLINGERS = SLINGER_INK.map((ink) => slingerLooks(ink, "slinger"));
+seeing({ slinger: SLINGERS[0], "slinger in pink": SLINGERS[1], "slinger, weighing": { ...SLINGERS[0], seen: SLINGERS[0].sees.weighs }, "slinger, weighing it up": { ...SLINGERS[1], seen: SLINGERS[1].sees["weighs it up"] } });
+export function slingerFrameAt(e: Enemy, t: number): Frame {
+  const l = SLINGERS[e.def.c % 2];
+  if (windingUp(e, t)) return l.whirl[view.reduced ? 0 : Math.floor(t / 4) % 4];
+  const own = foeFrame(e, t, l);
+  if (!e.alive || noticeOf(e, t)?.show !== "look") return own;
+  const gone = (e.def.period ?? 100) - untilThrow(e, t);
+  if (gone < STONES_OF_HIS.looks) return own;
+  if (gone < STONES_OF_HIS.digs) return l.digs[view.reduced || gone < STONES_OF_HIS.looks + 7 ? 0 : 1];
+  const hands = !view.reduced && Math.floor((gone - STONES_OF_HIS.digs) / 6) % 2 ? "weighs it up" : "weighs";
+  return seenFrame(e, t, l.sees[hands], l.ink, `slinger ${hands}`) ?? own;
+}
 function slinger(e: Enemy, t: number) {
   const l = SLINGERS[e.def.c % 2];
-  drawFoe(e, windingUp(e, t) ? l.whirl[view.reduced ? 0 : Math.floor(t / 4) % 4] : foeFrame(e, t, l), l.w, l.h);
+  drawFoe(e, slingerFrameAt(e, t), l.w, l.h);
 }
 
 /**

@@ -895,6 +895,9 @@ const ripples192 = (n: number) =>
     return e > 0.8 ? 3 : e > 0.55 ? 2 : e > 0.3 ? 1 : 0;
   });
 
+/** A part of what the ripples take out of a mirror `n` rows deep is painted, some frames before it is wanted (order 143). */
+export const ripplesSoon = (n: number) => soon(ripples192(n));
+
 /**
  * What stands over the row `y` on a canvas, turned over into the water under it: `h` rows of it, `long` times as long, thinning out, broken
  * by ripples that pass slowly through it.

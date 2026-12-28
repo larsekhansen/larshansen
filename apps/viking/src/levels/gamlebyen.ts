@@ -5,7 +5,7 @@ import { mistBank, mistBy, moonlit, pool as poolOf, poolOn } from "../alive/lamp
 import type { CarrierDef } from "@larshansen/pixelkit/carrier";
 import { PLAYER, TILE } from "@larshansen/pixelkit/config";
 import { seen, stamp } from "@larshansen/pixelkit/kept";
-import { R, ctx, layerOrigin, light, mix, view } from "@larshansen/pixelkit/paint";
+import { R, ctx, layerOrigin, light, mix, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY, INK, PALETTE, ROLES, WHITE } from "@larshansen/pixelkit/palette";
 import type { Body, Carrier } from "@larshansen/pixelkit/physics";
 import type { LedgeLook } from "@larshansen/pixelkit/props";
@@ -14,7 +14,7 @@ import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { EDGE, custom, drawProp, hash, tile as textured, type Grain, type Piece as GroundPiece } from "../alive/ground";
 import { box as pbox, carvedWood, dot, dragonHead as carvedHead, lamp, prop, tone, type Grid, type Stuff, KEY } from "../alive/props";
 import { DEEP_WATER, inTheGround, skyBand, underBand } from "../alive/upright";
-import { keepBoxes, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
+import { keepBoxes, untilThrow, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { RUNE_CHARS } from "../game/runes";
 import { SERPENT, SERPENT_STEPS, endingAge, headBox, mouth, neckX, neckUp, ringRadius, serpentBoss, tailBox, type Serpent, type SerpentDef } from "../game/serpent";
 import { drawRune } from "../render/actors";
@@ -24,12 +24,13 @@ import { drawLook } from "../render/looks";
 import { clock, moving, step4 } from "../alive/parts";
 import { BLOW99, blowFrame, flashing, knock, stage } from "../alive/blow";
 import { drawFoe, FOE_INK, foeFrame, mark, seeing, SHADES, type Looks } from "../alive/foes";
-import { part, seenFrame, type Poses, type Upper } from "../alive/notice";
+import { NOTICE, noticeOf, part, poseGlow, seenFrame, type Poses, type Upper } from "../alive/notice";
 import { frame, paint, stamp as stampFrame, type Frame, type Piece } from "../alive/frames";
 import { THROWN, calm as calmOutline, outlined } from "../render/sprite";
 import { shiver } from "../render/stand";
 import { STRUCK_STEPS } from "../render/dusk";
 import { mapBuilder } from "./build";
+import { besideTheRides, fairCoil, fairInWater, fairOn, fairSky, hisGamlebyen, morning } from "./gamlebyenHis";
 import type { Grounds, LevelDef, LevelRules, View } from "./types";
 import { STORY } from "../game/story";
 import { answers, drawAnswers, grass, tufts } from "../alive/answers";
@@ -485,7 +486,7 @@ function near() {
     const wall = old ? mix(G.timberDark, INK, 0.35) : mix(G.stoneDark, INK, 0.42);
     for (let k = 0; k < w; k++) column(x + k, base - h + (old ? Math.abs(k - w / 2) : 0), base + 220, wall);
     for (let y = base - h + (old ? w / 2 + 6 : 6), f = 0; y < base - 6; y += 8, f++)
-      for (let k = 3; k + 3 < w; k += 6) if (slopeHash(i * 5 + f + 500, k + 1) < 0.25) light(x + k + view.camX, y, 2, 2, old ? "soft" : "window");
+      for (let k = 3; k + 3 < w; k += 6) if (slopeHash(i * 5 + f + 500, k + 1) < 0.25 && !(old && f && fairOn())) light(x + k + view.camX, y, 2, 2, old ? "soft" : "window");
   }
 }
 
@@ -1489,7 +1490,7 @@ function coilFrame(h: number): Frame {
 const COILS = [coilFrame(5), coilFrame(6)];
 
 /** Its coils between rises: humps of its back arching out of the water under the quay, moving on to where it will come up. */
-function coils(s: Serpent, v: View) {
+function coils(s: Serpent, v: View, more?: (x: number, water: number, h: number) => void) {
   const floor = s.def.floor;
   const water = floor + TILE;
   const go = view.reduced ? 0 : v.t * 0.35;
@@ -1500,6 +1501,7 @@ function coils(s: Serpent, v: View) {
     for (let i = -11; i <= 11; i += 2) light(x + i, water - Math.round(h * Math.sqrt(1 - (i / 12) ** 2)) - 1, 1, 1, KEY, RIM);
     R(x - 14, water, 4, 1, G.foam);
     R(x + 11, water, 4, 1, G.foam);
+    more?.(x, water, h);
   }
 }
 
@@ -1615,7 +1617,8 @@ const SCALE_FLASH: Record<string, string> = { ...SCALE, L: SCALE.R, M: SCALE.L, 
 
 /** The serpent: its ring of foam, rising, rearing, spitting, ducking its own ball, dazed on the quay, its tail, its coils. */
 function serpentArt(s: Serpent, v: View) {
-  if (s.phase === "asleep") return;
+  // Asleep it has been two of the fair's humps the whole time (order 143).
+  if (s.phase === "asleep") return fairOn() ? coils(s, v, fairCoil) : undefined;
   if (s.phase === "beaten") return sinkingArt(s, v);
   // Outlined as every enemy is (order 18); its tail, which hurts, with its rim in the warning colour, since
   // it is dark on the dark water; its fin breaking the water before it is not outlined.
@@ -1872,8 +1875,79 @@ const ARCHER: Looks = {
   move: [frame("archer", FOE_INK, [QUIVER, 0, 4], [ARCHER_BODY], [BOW.rest, 8, 4], ARCHER_BAND(0))],
   windup: frame("archer, drawing", FOE_INK, [QUIVER, 0, 4], [ARCHER_BODY], [["ppp.", "app."], -1, 4], [["aaaaaaaaaaaW"], 0, 3], [["ppp"], 7, 4], [BOW.drawn, 9, -2], ARCHER_BAND(0))
 };
-function archerArt(e: Enemy, t: number) {
-  drawFoe(e, foeFrame(e, t, ARCHER), ARCHER.w, ARCHER.h, true);
+// Order 143: they have seen him (order 132), and there are two of them, who shoot by turns. He who has just shot says with an open hand whose turn it is
+// (the other's), and then finds himself an arrow. At one who is too near to be shot at, or past, he cannot do anything: his bow goes on his back and his
+// palms come up, and he who has got by is waved off. Nothing of it reaches as high or as far as the bent bow, which is the wind-up's alone.
+const HOOD: Record<string, readonly string[]> = {
+  level: ["...dMMd", "..dMmmmd", "..dOOeel", "..dOOeeO", "...dOOO"],
+  up: ["..dMMmd", "..dmmmeel", "..dmOOeeO", "..dOOOOO", "...dOO"],
+  down: ["....dMMd", "...dMmmmd", "...dmmOOO", "...dOOeeO", "....OOeel"],
+  under: ["", "....dMMd", "...dMmmmd", "...dmmOOO", "....OOeeO", "....OOeel"],
+  back: ["...dMMd", "..dmmmMd", "..leeOOd", "..OeeOOd", "...OOOd"],
+  backUp: ["...dmMMd", ".leemmmd", ".OeeOOmd", "..OOOOOd", "...OOOd"],
+  backDown: ["..dMMd", ".dmmmMd", ".OOOmmd", ".OeeOOd", ".leeOO"],
+  wide: ["...dMMd", "..dMmmmd", "..deeeee", "..deleel", "...dOOO"],
+  shut: ["", "...dMMd", "..dMmmmd", "..dOlOlO", "..dOOOO"],
+  smug: ["...dMMd", "..dMmmmd", "..dOlOlO", "..dOOOOO", "...dllO"],
+  nose: ["", "...dMMd", "..dMmmmd", "..dmmOOO", "...dOleO", "...OOO"]
+};
+type Arms = "bow" | "you, there" | "you, here" | "arrow" | "palms" | "palms up" | "bye" | "bye, bye";
+/** His bow over his back, his coat with his arms away from it, and his arms for each thing he does with them. */
+const SLUNG = part(["..o", ".o.", "o..", "o..", "o..", "o..", ".o.", "..o"], 0, 5);
+const COAT = part(["...ppppp", "...ppppm", "...ppppm", "...oOOoo", "...ppppm", "...ppppm"], 0, 5);
+const ARCHER_ARMS: Record<Arms, Piece[]> = {
+  bow: [part(ARCHER_BODY.slice(5, 11), 0, 5), part(QUIVER, 0, 4), part(BOW.rest, 8, 4)],
+  "you, there": [COAT, SLUNG, part(["pp...", ".ppO.", "..OOO"], 8, 6)],
+  "you, here": [COAT, part(["...pp", ".Opp.", "OOO.."], -2, 6), part(BOW.rest, 8, 4)],
+  arrow: [COAT, SLUNG, part(["W", "W", "a", "a", "a", "a", "a", "X", "X"], 10, 2), part(["ppO", "..O"], 8, 6)],
+  palms: [COAT, part(["OOO.", ".p..", ".ppp"], -2, 6), part([".OOO", "..p.", "ppp."], 8, 6)],
+  "palms up": [COAT, part(["OOO.", ".p..", ".ppp"], -2, 4), part([".OOO", "..p.", "ppp."], 8, 4)],
+  bye: [COAT, part(["O.O.", "OOO.", ".p..", ".ppp"], -2, 4), part(BOW.rest, 8, 4)],
+  "bye, bye": [COAT, part([".O.O", ".OOO", "..p.", ".ppp"], -2, 4), part(BOW.rest, 8, 4)]
+};
+const archerPose = (arms: Arms, hood: string): Piece[] => [...ARCHER_ARMS[arms], part(HOOD[hood], 0, 0), ARCHER_BAND(["under", "shut", "nose"].includes(hood) ? 1 : 0)];
+const ARCHER_SEEN: Poses = {
+  glow: "o",
+  legs: () => [part(ARCHER_BODY.slice(11), 0, 11)],
+  ...(Object.fromEntries((["level", "up", "down", "under", "back", "backUp", "backDown"] as const).map((h) => [h, archerPose("bow", h)])) as unknown as Pick<Poses, "level">),
+  start: [archerPose("bow", "wide"), archerPose("bow", "level")],
+  flinch: [archerPose("bow", "shut"), archerPose("bow", "level")],
+  pleased: [archerPose("bow", "smug"), archerPose("bow", "shut")]
+};
+ARCHER.seen = ARCHER_SEEN;
+const does = (name: string, arms: Arms, hood: string) => {
+  const f = frame(`archer, ${name}`, FOE_INK, part(ARCHER_BODY.slice(11), 0, 11), ...archerPose(arms, hood));
+  poseGlow.set(f, FOE_INK.o);
+  return f;
+};
+const TURNS = {
+  /** After his shot: "after you" (the other is ahead of him, or behind), then an arrow out of the quiver. */
+  there: does("your turn, there", "you, there", "level"),
+  here: does("your turn, here", "you, here", "back"),
+  arrow: does("finding an arrow", "arrow", "nose"),
+  /** He is too near to be shot at: what can one do; and past: goodbye. */
+  palms: [does("palms", "palms", "down"), does("palms up", "palms up", "down")],
+  bye: [does("goodbye", "bye", "backDown"), does("goodbye, goodbye", "bye, bye", "backDown")]
+};
+seeing({ archer: ARCHER });
+/** How many of his forty free steps the open hand has; how far off (tiles) he shows any of it, and past him. */
+export const TURN = { you: 20, reach: 11, past: 7 };
+export function archerFrameAt(e: Enemy, t: number, hx: number): Frame {
+  const own = foeFrame(e, t, ARCHER);
+  if (!NOTICE.on || !e.alive || own === ARCHER.windup) return own;
+  const n = noticeOf(e, t);
+  if (n && n.show !== "look") return own;
+  const ahead = ((hx - e.x) * e.dir) / TILE;
+  if (ahead > TURN.reach || ahead < -TURN.past || (!n && ahead <= (e.def.blind ?? 4))) return own;
+  // How many of his free steps have gone.
+  const gone = (e.def.period ?? 100) - untilThrow(e, t);
+  const k = view.reduced || gone % 24 < 12 ? 0 : 1;
+  if (ahead <= 0) return TURNS.bye[k];
+  if (ahead <= (e.def.blind ?? 4)) return TURNS.palms[k ? 0 : 1];
+  return gone < TURN.you ? (e.def.offset ? TURNS.there : TURNS.here) : TURNS.arrow;
+}
+function archerArt(e: Enemy, v: View) {
+  drawFoe(e, archerFrameAt(e, v.t, v.him.x + PLAYER.w / 2), ARCHER.w, ARCHER.h, true);
 }
 
 /** A market goose, 14 x 10: white, lit along its back and shaded under its wing, its neck up, an eye, an orange bill and feet; its head bobs as it walks. */
@@ -2037,7 +2111,7 @@ const FALLS: LevelDef["falls"] = {
     most: {
       air: [[SHEEN, 0.36], [WARM, 0.42], [DAWN, 0.74], ["#8a6a8c", 0.24]],
       wall: [[SHEEN, 0.38], [WARM, 0.46], [NIGHT_BLUE, 0.5], [DAWN, 0.8], [MOON, 0.5]],
-      ground: [[MOON, 0.54], ["#a8b8e8", 0.66], ["#9aa9dc", 0.7], [SHEEN, 0.7], [NIGHT_BLUE, 0.54], [WARM, 0.7], [DAWN, 0.85], [DAWN_ROSE, 0.28]]
+      ground: [[MOON, 0.54], ["#a8b8e8", 0.66], ["#9aa9dc", 0.7], [SHEEN, 0.7], [NIGHT_BLUE, 0.54], [WARM, 0.7], [DAWN, 0.85], [DAWN_ROSE, 0.28], ["#0a0e20", 0.94], ["#ffb8dc", 0.5]]
     },
     air(l) {
       const d = dawnOf(l.v);
@@ -2058,6 +2132,13 @@ const FALLS: LevelDef["falls"] = {
         lay(near, mistBy("lamp", stepsOf(WARM, 4, 0.3, 0.06), 34, 24), x - 34, w.y + w.h + 2, 1 - d, false);
       }
       if (d <= 0) return;
+      // The town he walked through, as it was (order 143).
+      if (!l.keep?.has(0.4)) {
+        const was = ctx();
+        target(l.stage.depth(0.4));
+        morning(d, l.t, farRow(low, 0.4) + 3, COLS * TILE - view.w);
+        target(was);
+      }
       // The morning on the trees and the houses, from the sun's side.
       const k = between(d, 0.4, 1);
       if (k <= 0) return;
@@ -2098,6 +2179,7 @@ const FALLS: LevelDef["falls"] = {
       g.globalAlpha = 1 - d;
       if (d < 1) cover(g, moonlit("old town", [MOON, 0.5], SHEEN, NIGHT_BLUE, 0.3), seenNow, rgba(NIGHT_BLUE, 0.54));
       g.globalAlpha = 1;
+      besideTheRides(g, 1 - d, (c, r) => { const i = STONE_AT.get(r * COLS + c); return i === undefined || !!shown?.up[i]; });
       rake(g, l, tops(l.map, "R"), "old walls", "#9aa9dc", NIGHT_BLUE, 1, 60, 200);
       thrown(g);
       const spot = poolOf("torch", 34, 15, stepsOf(WARM, 5, 0.5, 0.08));
@@ -2114,6 +2196,9 @@ const FALLS: LevelDef["falls"] = {
           road(g, l.t, view.w * MOON_X, y + 1, y + rows, [7, 26], [0.22, 0.38, 0.54, 0.66].map((a) => rgba("#a8b8e8", a)), 31, 2, true, gone);
           flames((x, _y, ground) => ground + TILE === y + view.camY && road(g, l.t, x - view.camX, y + 1, y + Math.min(rows, 46), [2, 6], stepsOf(WARM, 4, 0.66, 0.2), 7 + (x % 5), 2));
         });
+        // And in the pool the whole of the fair on the other side, once more (order 143).
+        const still = w.filter((s) => s.y === BANK * TILE);
+        if (still.length) onlyWater(g, still, view.h, (y) => fairInWater(g, l.stage.depth(0.4), y, l.tall, l.t));
         inWater(l, g, rgba(WARM, 0.42), w);
         if (d > 0)
           onlyWater(g, w, rows, (y) => {
@@ -2208,13 +2293,16 @@ export const GAMLEBYEN: LevelDef = {
   doors: [{ id: "tbane", tile: "t", sign: "T-banen", href: "#kart" }],
   art: {
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`), a farther row at 0.5 (order 103): the old town's houses, a church, trees.
-    midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65, farther: { kinds: ["house", "tree", "house"] } },
+    midground: { kinds: ["house", "tree", "church", "house", "tree"], seed: 65, farther: { kinds: ["house", "tree", "house"], stage: [[4112, 4170]] }, old: 168 * TILE, stage: [[4108, 4160, -80], [4280, 4330]] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the churchyard's stones and grave rails, its grass.
     band: { kinds: ["headstone", "graverail", "grass", "headstone"], seed: 35 },
     // The layer between at 0.8 of the camera, a few nearer at 0.9 (order 103, `alive/between.ts`): the churchyard's trees, its wall and a lamp.
     between: { kinds: ["trunk", "wall", "lamp", "trunk", "birch"], seed: 86, near: { kinds: ["trunk", "lamp"] } },
     // Order 86 (`alive/air.ts`): mist over the ruins, bats and chimney smoke, moths.
     air: { far: ["mist"], mid: ["bats", "smoke"], back: "moths", near: "moths", seed: 36, wind: 0.05 },
+    dressed: (his) => hisGamlebyen(his, { street: STREET * TILE, wall: WALL * TILE, bank: BANK * TILE, town: TOWN * TILE, market: MARKET * TILE, quay: QUAY * TILE, flags: [16, 52, 96, 139, 182, 216, 244].map((c) => c * TILE) }),
+    // And what a fair does to the night over it (order 143, ADR 0122).
+    overhead: () => fairSky([[16, STREET], [52, STREET], [96, BANK], [139, TOWN], [182, MARKET], [216, QUAY], [244, QUAY]].map(([c, r]) => [c * TILE + 4, r * TILE - 30] as const)),
     far: (v) => far(v),
     mid: () => mid(),
     near: () => near(),
@@ -2282,7 +2370,7 @@ export const GAMLEBYEN: LevelDef = {
     enemy(e, v) {
       if (!e.alive) return false;
       if (e.def.look === "guard") guardArt(e);
-      else if (e.def.look === "archer") archerArt(e, v.t);
+      else if (e.def.look === "archer") archerArt(e, v);
       else if (e.def.look === "goose") drawFoe(e, foeFrame(e, v.t, GOOSE), GOOSE.w, GOOSE.h, true);
       else if (e.def.look === "dog") drawFoe(e, foeFrame(e, v.t, DOG), DOG.w, DOG.h, true);
       else return drawLook(e, v.t);
