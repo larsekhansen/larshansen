@@ -61,7 +61,7 @@ The bent bow, the sling going round and the arm with the ring are where they wer
 
 **Found, and not mended, worst first (all of it is on main too):**
 
-1. The serpent's neck comes down to 9.4 against what is behind it, in five looks upright. Not touched, since the order leaves the serpent alone.
+1. The serpent's neck comes down to 9.4 against what is behind it, in ten looks upright (11.9 on its side, 13.1 on main). Not touched, since the order leaves the serpent alone.
 2. Two first sights of the level's own are over 12 ms each way up on main.
 3. The ring a flag sends out costs the engine 0.5 to 1 ms a frame for 60 to 100 steps, in every dressed level.
 4. Upright, the dawn's sky has two faint level edges while it comes (about 75 and 190 pixels down, step 5320).
