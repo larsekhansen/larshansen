@@ -1,0 +1,184 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { target, view } from "@larshansen/pixelkit/paint";
+import { TILE } from "@larshansen/pixelkit/config";
+import { DRESSED, wornIn, type Worn } from "../alive/dressed";
+import { WARDROBE } from "../alive/wardrobe";
+import { FAR, eveningLights, farPix, farStatue, ferry, parts, sunX } from "./bjorvikaHis";
+import { loadLevel } from "./index";
+import type { LevelDef } from "./types";
+
+// The statue in the harbour (order 142, ADR 0121): each of its parts has the shape of what the site was missing, the far one loses one thing a
+// flag, he himself hangs over the traverse and rides on nothing the viking rides on, and there is one wreath.
+
+const UP = { w: 235, h: 508 };
+const SIDE = { w: 423, h: 196 };
+const was = { ...view };
+let def: LevelDef;
+let his: Map<string, Worn>;
+beforeAll(async () => {
+  def = await loadLevel("bjorvika");
+  his = new Map(wornIn(def).map((w) => [w.name, w]));
+});
+afterAll(() => {
+  Object.assign(view, was);
+  DRESSED.on = true;
+});
+const look = (over: Partial<typeof view>) => Object.assign(view, { ...UP, camX: 0, camY: 0, camXf: 0, camYf: 0, k: 1, dpr: 1, reduced: false }, over);
+
+type Fill = { x: number; y: number; w: number; h: number; c: string };
+/** What is filled, each rectangle cut to its clip. */
+function fills(draw: () => void): Fill[] {
+  const out: Fill[] = [];
+  const kept: (number[] | null)[] = [];
+  let clip: number[] | null = null;
+  const g = {
+    fillStyle: "", globalAlpha: 1, beginPath() {}, clip() {}, drawImage() {},
+    save: () => void kept.push(clip),
+    restore: () => void (clip = kept.pop() ?? null),
+    rect: (x: number, y: number, w: number, h: number) => void (clip = clip ? [Math.max(x, clip[0]), Math.max(y, clip[1]), Math.min(x + w, clip[2]), Math.min(y + h, clip[3])] : [x, y, x + w, y + h]),
+    fillRect(x: number, y: number, w: number, h: number) {
+      const [a, b, c, d] = clip ?? [-1e9, -1e9, 1e9, 1e9];
+      const [x0, y0, x1, y1] = [Math.max(x, a), Math.max(y, b), Math.min(x + w, c), Math.min(y + h, d)];
+      if (x1 > x0 && y1 > y0) out.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, c: g.fillStyle });
+    }
+  };
+  target(g as unknown as CanvasRenderingContext2D);
+  draw();
+  return out;
+}
+/** The pixels something covers. */
+function mask(draw: () => void): Set<number> {
+  const s = new Set<number>();
+  for (const f of fills(draw)) for (let y = Math.round(f.y); y < Math.round(f.y + f.h); y++) for (let x = Math.round(f.x); x < Math.round(f.x + f.w); x++) s.add(y * 4096 + x);
+  return s;
+}
+/** How much of both together both cover. */
+function shared(a: Set<number>, b: Set<number>): number {
+  let n = 0;
+  for (const v of a) if (b.has(v)) n++;
+  return n / (a.size + b.size - n);
+}
+
+describe("the statue in the harbour (order 142)", () => {
+  test("each part has the shape of what it becomes: laid over one another, both ways up", () => {
+    const said: string[] = [];
+    const bad: string[] = [];
+    const least = { boot: 0.75, hand: 0.6, robe: 0.7, tablet: 0.55, shades: 0.7, wig: 0.5, arm: 0.6 } as Record<string, number>;
+    for (const [way, size, k] of [["upright", UP, 1], ["side", SIDE, 0.66]] as const) {
+      look(size);
+      const P = parts(WARDROBE);
+      const [x, y] = [400, 400];
+      const pairs: Record<string, [() => void, () => void]> = {
+        boot: [() => P.boot.at(x, y), () => P.lorry.at(x, y)],
+        hand: [() => P.hand.at(x, y), () => P.digger(false).at(x, y)],
+        robe: [() => P.robe.at(x, y), () => { P.scaffold.at(x, y); for (const i of [0, 1, 2, 3]) P.net(i, 0).at(x, y); }],
+        tablet: [() => P.tablet.at(x, y), () => P.pane(1, 0).at(x, y)],
+        shades: [() => P.shades(1).at(x, y), () => { for (const u of P.LENS) P.drum(0).at(x + u * k, y); }],
+        // (The hair goes flat under them: it is the two hives on top of it that sink, coil for coil, to where the bees' stand; the rest of what is counted there is their bed of grass.)
+        wig: [() => P.beehives.at(x, y - Math.round(11 * k)), () => P.garden.at(x, y)],
+        arm: [() => P.arm.at(x, y), () => P.mast(true).at(x, y)]
+      };
+      for (const [n, [a, b]] of Object.entries(pairs)) {
+        const s = shared(mask(a), mask(b));
+        said.push(`${n} ${way}: ${(s * 100).toFixed(0)} %`);
+        if (s <= least[n]) bad.push(said[said.length - 1]);
+      }
+    }
+    console.log(`Shared of both shapes: ${said.join(", ")}`);
+    expect(bad).toEqual([]);
+  });
+
+  test("large: a part that goes out of the picture is a statue, one as high as he is would be a prop", () => {
+    for (const [size, least] of [[UP, 80], [SIDE, 52]] as const) {
+      look(size);
+      for (const n of ["boot", "hand", "robe", "tablet", "crown", "arm", "head"]) {
+        const w = his.get(n)!;
+        const y = typeof w.y === "function" ? w.y() : w.y;
+        look({ ...size, camX: w.x - 200, camY: y - 300 });
+        const ys = fills(() => w.draw(w.x, y, -1, 100, { x: 0, y: 0 }, 0)).filter((f) => f.w > 2);
+        expect(Math.max(...ys.map((f) => f.y + f.h)) - Math.min(...ys.map((f) => f.y)), n).toBeGreaterThan(least);
+      }
+    }
+  });
+
+  test("the far one loses one thing at each flag, and never gets one back; at the ninth only its plinth stands", () => {
+    for (const k of [1.05, 0.8]) {
+      const of = (gone: number) => farPix(WARDROBE, k, gone).c;
+      const his = (c: readonly (string | null | undefined | "")[]) => c.filter(Boolean).length;
+      for (let n = 1; n <= FAR.rest; n++) {
+        const [a, b] = [of(n - 1), of(n)];
+        expect(a.filter((c, i) => c !== b[i]).length, `flag ${n}`).toBeGreaterThan(k * k * 8);
+        // (The robe has him under it, and the wig his head: there is no less of a drawing for that, but no more either.)
+        expect(his(b), `flag ${n}`).toBeLessThanOrEqual(his(a));
+      }
+      // Nothing of him over the plinth's top but the scaffold's thin lines.
+      const p = farPix(WARDROBE, k, FAR.rest);
+      let over = 0;
+      for (let y = 0; y < Math.floor(76 * k); y++) for (let x = 0; x < p.w; x++) if (p.c[y * p.w + x]) over++;
+      expect(over).toBeLessThan(p.w * p.h * 0.06);
+    }
+  });
+
+  test("he hangs abreast of the viking and rides on nothing the viking rides on", () => {
+    const w = his.get("himself")!;
+    for (const size of [UP, SIDE]) {
+      const feet = (x: number, t: number) => {
+        look({ ...size, camX: Math.round(x - size.w * 0.38), camY: size === UP ? -12 : 40 });
+        view.camXf = view.camX;
+        const y = typeof w.y === "function" ? w.y() : w.y;
+        const f = fills(() => w.draw(w.x, y, -1, t, { x, y: 146 }, 0));
+        const wide = f.filter((q) => q.w >= 30);
+        return { x: Math.round((Math.min(...wide.map((q) => q.x)) + Math.max(...wide.map((q) => q.x + q.w))) / 2) - x, foot: Math.max(...f.map((q) => q.y + q.h)) };
+      };
+      // Where he is follows from where the viking is: the same place at another time of day, but for a pixel or two of swaying.
+      for (let x = 233 * TILE; x < 250 * TILE; x += 40) {
+        const all = [0, 77, 200, 390, 1500].map((t) => feet(x, t));
+        expect(Math.max(...all.map((q) => q.x)) - Math.min(...all.map((q) => q.x)), `at ${x}`).toBeLessThanOrEqual(3);
+        // His pallet is over the viking's head, out of a jump's reach from the hooks: nobody takes it for one.
+        expect(Math.max(...all.map((q) => q.foot)), `at ${x}`).toBeLessThan(12 * TILE - (size === UP ? 40 : 18));
+      }
+    }
+  });
+
+  test("there is one wreath: on his brow, on the hook, and round the sun", () => {
+    const w = his.get("head")!;
+    for (const size of [UP, SIDE]) for (const reduced of [false, true]) {
+      look({ ...size, reduced });
+      const P = parts(WARDROBE);
+      const [three, round] = [P.wreath3.frame().name, P.wreath.frame().name];
+      expect(three).not.toBe(round);
+      const y = typeof w.y === "function" ? w.y() : w.y;
+      look({ ...size, reduced, camX: w.x - 150, camY: 0 });
+      const green = (age: number) => fills(() => w.draw(w.x, y, age, 100, { x: 0, y: 0 }, 0)).filter((f) => P.wreath.frame().ink.includes(f.c) && !["#d8b8a4"].includes(f.c));
+      for (const age of [-1, 20, 61, 62, 100, 200, 380, 2000]) {
+        const xs = green(age).flatMap((f) => [f.x, f.x + f.w]);
+        // One ring's breadth of leaves, wherever it is.
+        expect(xs.length, `at ${age}`).toBeGreaterThan(0);
+        expect(Math.max(...xs) - Math.min(...xs), `at ${age}`).toBeLessThan(110);
+      }
+    }
+  });
+
+  test("undressed there is none of it: no far statue, no ferry, no windows, and the sun where it always stood", () => {
+    look({ camX: 4117 });
+    expect(sunX()).toBeCloseTo(0.79, 5);
+    DRESSED.on = false;
+    const g = {} as CanvasRenderingContext2D;
+    expect(sunX()).toBe(0.7);
+    expect(fills(() => { farStatue(g, { x: 164, y: 66 }, 300); ferry(g, 300); eveningLights(9000); })).toEqual([]);
+    DRESSED.on = true;
+  });
+
+  test("with reduced motion he stands still, and nothing of the evening moves", () => {
+    look({ reduced: true, camX: 3700, camXf: 3700 });
+    const w = his.get("himself")!;
+    const y = typeof w.y === "function" ? w.y() : w.y;
+    const at = (t: number) => JSON.stringify(fills(() => w.draw(w.x, y, -1, t, { x: 3800, y: 146 }, 0)));
+    const still = at(0);
+    for (const t of [40, 180, 200, 215, 240, 280, 300, 320, 777]) expect(at(t), `at ${t}`).toBe(still);
+    const beam = his.get("beam")!;
+    const by = typeof beam.y === "function" ? beam.y() : beam.y;
+    const sat = (t: number) => JSON.stringify(fills(() => beam.draw(beam.x, by, 1000, t, { x: 0, y: 0 }, 0)));
+    for (const t of [40, 200, 777]) expect(sat(t), `the beam at ${t}`).toBe(sat(0));
+  });
+});

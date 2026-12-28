@@ -1,5 +1,5 @@
 import { box, column, layerWorldX } from "@larshansen/pixelkit/backdrop";
-import { farStatue, ferry, hisBjorvika, homeLights, sunX } from "./bjorvikaHis";
+import { farStatue, ferry, hisBjorvika, eveningLights, sunX } from "./bjorvikaHis";
 import type { CarrierDef, Lift, Travel } from "@larshansen/pixelkit/carrier";
 import { TILE } from "@larshansen/pixelkit/config";
 import type { Hazard } from "@larshansen/pixelkit/hazard";
@@ -954,7 +954,8 @@ export const BJORVIKA: LevelDef = {
   art: {
     hangs: { 0.12: () => fy(0), 0.2: () => fy(0), 0.4: () => fy(0) },
     // The mid-ground at 0.6 of the camera (order 81, `alive/midground.ts`): the harbour's new blocks, cranes, ships and sheds.
-    midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"] },
+    // (One block of it is not there while the level is dressed: it would stand before the robe, order 142.)
+    midground: { kinds: ["block", "crane", "ship", "warehouse", "block"], seed: 64, walls: ["#d8d4cc", "#9aa7ad", "#b8b2a4", "#7f8a92"], stage: [[960, 1030]] },
     // The near band along the foot of the view (order 81, `alive/band.ts`): the harbour's bollards and rocks, the building site's fence.
     band: { kinds: ["bollard", "rock", "barrier", "kelp"], seed: 34 },
     dressed: (his) => hisBjorvika(his, { quay: G * TILE, open: F1 * TILE, upper: F2 * TILE, roof: ROOF * TILE, jib: 3 * TILE + 8, flags: [20, 40, 70, 93, 138, 170, 213, 231, 259].map((c) => c * TILE + 8) }),
@@ -988,7 +989,7 @@ export const BJORVIKA: LevelDef = {
     front(v) {
       rebarArt();
       for (const z of GUSTS) gust(z, v.t);
-      homeLights(v.t);
+      eveningLights(v.t);
     },
     ground: () => ({ top: S.graniteLight, dot: S.graniteDark, fill: S.granite }),
     // On an upright screen (order 46): the evening over the building site: high streaks lit from below, a plane's trail, small

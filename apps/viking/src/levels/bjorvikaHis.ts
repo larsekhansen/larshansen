@@ -797,10 +797,10 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
   const roofs = (x: number, y: number) => {
     const k = size();
     const w = Math.round(74 * k);
-    R(x - w, y, w * 2, 420, "#5d5876");
-    R(x - w, y, w * 2, 6, "#6c5f7c");
-    R(x + w - 5, y + 7, 5, 413, "#8c7284");
-    for (let r = 0; r < 14; r++) for (let c = 0; c < 9; c++) if ((r * 5 + c * 3) % 7) R(Math.round(x - w + 8 + c * ((w * 2 - 20) / 9)), y + 18 + r * 24, Math.round(9 * k) + 1, 11, (r * 3 + c * 5) % 6 === 0 ? "#f0c07c" : "#4a4666");
+    R(x - w, y, w * 2, 420, "#423d5c");
+    R(x - w, y, w * 2, 6, "#574c6a");
+    R(x + w - 5, y + 7, 5, 413, "#6e5870");
+    for (let r = 0; r < 14; r++) for (let c = 0; c < 9; c++) if ((r * 5 + c * 3) % 7) R(Math.round(x - w + 8 + c * ((w * 2 - 20) / 9)), y + 18 + r * 24, Math.round(9 * k) + 1, 11, (r * 3 + c * 5) % 6 === 0 ? "#f0c07c" : "#353150");
   };
   const wigs: Worn["draw"] = (x, y, age, t) => {
     const k = size();
@@ -809,7 +809,7 @@ export function hisBjorvika(his: His, at: { quay: number; open: number; upper: n
     if (age < 0) return P.hair(1).at(x, y);
     if (view.reduced || age >= 34) {
       P.garden.at(x, y);
-      // Two who live there, on their way home and out again.
+      // Two of the hives' bees, out and in again.
       if (!view.reduced) for (let i = 0; i < 4; i++) { const a = t * (0.05 + i * 0.011) + i * 2; R(Math.round(x + (i % 2 ? 28 : -28) * k + Math.cos(a) * 17 * k), Math.round(y - 36 * k + Math.sin(a * 1.7) * 13 * k), 2, 1, "#3a2a30"); }
       return;
     }
@@ -1018,8 +1018,8 @@ export function ferry(g: CanvasRenderingContext2D, water: number): void {
   target(was);
 }
 let ship: ((age: number, water: number) => void) | null = null;
-/** The windows of the tower under him, a row at a time from the top once the rune is his: it is evening, somebody has come home to each. */
-export function homeLights(t: number): void {
+/** The windows of the tower under him, a row at a time from the top once the rune is his: it is evening in the town. */
+export function eveningLights(t: number): void {
   const age = DRESSED.on ? since(9, 265 * 16 + 8, 3 * 16) : -1;
   if (age < 0) return;
   void t;
