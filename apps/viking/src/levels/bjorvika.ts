@@ -14,10 +14,11 @@ import { box as pbox, dot, prop, tone, type Stuff } from "../alive/props";
 import type { TileMap } from "@larshansen/pixelkit/tilemap";
 import { pulseAge, pulsePhase, type Pulse } from "@larshansen/pixelkit/timed";
 import type { Zone } from "@larshansen/pixelkit/zone";
-import { keepBoxes, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
+import { keepBoxes, untilThrow, type Enemy, type EnemyDef, type Shot } from "../game/enemies";
 import { tbaneDoor } from "../render/furniture";
-import { FOE_INK, SHADES, drawFoe, foeFrame, foeLooks, mark, type Looks } from "../alive/foes";
-import { frame, paint, type Piece } from "../alive/frames";
+import { FOE_INK, SHADES, drawFoe, foeFrame, foeLooks, mark, seeing, type Looks } from "../alive/foes";
+import { NOTICE, noticeOf, part, seenFrame, type Poses } from "../alive/notice";
+import { frame, paint, type Frame, type Piece } from "../alive/frames";
 import { plane } from "../alive/depth";
 import { across, cast, cover, farAt, foot, glow, lamps, lay, onlyWater, pools, rgba, rnd, road, sheet, stepsOf, sun, thrown, tops, wash, waters, wave, type Lit } from "../alive/falling";
 import { mapBuilder } from "./build";
@@ -718,15 +719,87 @@ const RIVETER_BODY = [
 const RIVETER_ARM = { down: ["Oo.", "oo.", "oo.", "aMm", ".d."], up: ["MMm", "dd.", ".a.", ".o.", ".o.", ".o.", "Oo.", "oo."] };
 /** Its glam (order 27): shades under the hard hat, and leg warmers over its boots. */
 const riveterFrame = (name: string, arm: Piece, dy = 0) => frame(name, FOE_INK, [RIVETER_BODY, 0, dy], arm, mark(SHADES, 3, 3 + dy), mark(["Nn..Nn", "nN..nN"], 2, 11 + dy));
+// Order 142: they have seen him (order 132), and there are two of them: while one winds up the other has his sixty steps, and one sees what he does with
+// them. He looks after the bolt he threw; he digs in his bag for the next, his nose in it; and he weighs it, looking at him. Whose bolt the shield has
+// just stopped has an opinion of that. Hands low in all of it: the raised arm is the wind-up's alone.
+type Hands = "plain" | "digs" | "digs more" | "weighs" | "weighs it up" | "cross";
+const HANDS: Record<Hands, Piece[]> = {
+  plain: [part(RIVETER_ARM.down, 8, 5)],
+  digs: [part(["ddddd", "dmmmd", "dYYYd", "ddddd"], 0, 8), part(["oO", "Oo", ".o"], 1, 6)],
+  "digs more": [part(["ddddd", "dmmmd", "dYYYd", "ddddd"], 0, 8), part(["oO", ".O", "oo"], 1, 5)],
+  weighs: [part([".oo", "ooa", ".aa"], 7, 6), part(["MM", "Mm"], 9, 5)],
+  "weighs it up": [part([".oo", "ooa", ".aa"], 7, 6), part(["MM", "Mm"], 9, 3)],
+  cross: [part(["Oo", ".o", "oa"], 8, 6), part(["Oo", "o.", "ao"], 0, 6)]
+};
+const HELMET = ["...WWWW", "..WWWWWw", ".wwwwwwww"];
+const HELMET_BACK = ["...WWWW", "..wWWWWW", ".wwwwwwww"];
+/** A head over the rest of him; the shades pushed up on the helmet, or he would have no eyes. */
+const riveterSeen = (hands: Hands, head: readonly string[], shades: readonly [string, number, number], dy = 0): Piece[] => [
+  part(RIVETER_BODY.slice(5, 9), 0, 5),
+  ...HANDS[hands],
+  part(head, 0, dy),
+  mark([shades[0]], shades[1], shades[2] + dy),
+  mark(["Nn..Nn", "nN..nN"], 2, 11)
+];
+type Own = (head: readonly string[], shades: readonly [string, number, number], dy?: number) => Piece[];
+const looks = (own: Own, level: Piece[], back: Piece[]) => ({
+  level,
+  up: own(["..WWWW", ".WWWWWwOO", ".wwwwOOWl", "..wOOOOWW", "...OOOOO"], ["nlle", 1, 1]),
+  down: own(["....WWWW", "...WWWWWw", "..wwwwwwww", "...OOOOWW", "...OOOOWl", "....OOOO"], ["nlle", 4, 1]),
+  under: own(["", "....WWWW", "...WWWWWw", "..wwwwwwww", "....OOOWW", "....OOOlW"], ["nlle", 4, 2]),
+  back,
+  backUp: own(["....WWWW", ".OwWWWWWW", ".lWOwwwww", ".WWOOOOw", "...OOOO"], ["elln", 4, 1]),
+  backDown: own(["..WWWW", ".wWWWWW", ".wwwwwwww", ".WWOOOO", ".lWOOOO", "..OOOO"], ["elln", 2, 1])
+});
+const riveterPoses = (hands: Hands): Poses => {
+  // (A start, a flinch and being pleased are over before he has a bolt in his hand again: they have the plain arms in every set.)
+  const own = (head: readonly string[], shades: readonly [string, number, number], dy = 0) => riveterSeen(hands, head, shades, dy);
+  const LEVEL = own([...HELMET, "...OOOWW", "...OOOWl", "...OOOO"], ["nlle", 3, 1]);
+  const BACK = own([...HELMET_BACK, "..WWOOO", "..lWOOO", "...OOOO"], ["elln", 3, 1]);
+  if (hands !== "plain") return { ...riveterPoses("plain"), ...looks(own, LEVEL, BACK) };
+  return {
+    glow: "o",
+    legs: () => [part(RIVETER_BODY.slice(9), 0, 9), mark(["Nn..Nn", "nN..nN"], 2, 11)],
+    ...looks(own, LEVEL, BACK),
+    // The start: all eyes.
+    start: [own(["...WWWW", "..WWWWWw", ".wwwwwwww", "..OOWWWW", "..OOWlWl", "...OOOO"], ["nlle", 3, 1]), LEVEL],
+    startBack: [own(["...WWWW", "..wWWWWW", ".wwwwwwww", "..WWWWOO", "..lWlWOO", "...OOOO"], ["elln", 3, 1]), BACK],
+    flinch: [own(["", "...WWWW", "..WWWWWw", ".wwwwwwww", ".wOOlOlO"], ["nlle", 3, 2]), LEVEL],
+    pleased: [own([...HELMET, "...OlOl", "...OOOOO", "...OWWO"], ["nlle", 3, 1]), own(["", ...HELMET, "...OlOl", "...OWWO"], ["nlle", 3, 2])]
+  };
+};
+const SEES = Object.fromEntries((Object.keys(HANDS) as Hands[]).map((h) => [h, riveterPoses(h)])) as Record<Hands, Poses>;
+/** His nose in the bag: he looks at nobody, whoever has come. And his helmet thrown back: that one was good. */
+const DIGGING = (["digs", "digs more"] as const).map((h) => frame(`riveter ${h}`, FOE_INK, part(RIVETER_BODY.slice(9), 0, 9), ...riveterSeen(h, ["", "..WWWW", ".wWWWWW", "wwwwwwww", ".OOlOOO", ".OOOOO"], ["elln", 2, 2])));
+const CROSS = [0, 1].map((k) => frame(`riveter cross ${k}`, FOE_INK, part(RIVETER_BODY.slice(9), 0, 9), ...riveterSeen("cross", k ? ["..WWWW", ".WWWWWw", ".wwwwOOO", "..wOOlOl", "...OOlll", "...OOOO"] : [...HELMET, "...OlOl", "...OOll", "...OOOO"], ["nlle", k ? 1 : 3, 1])));
 const RIVETER: Looks = {
   w: 11,
   h: 14,
   idle: [riveterFrame("riveter", [RIVETER_ARM.down, 8, 5]), riveterFrame("riveter, breathing", [RIVETER_ARM.down, 8, 6], 1)],
   move: [riveterFrame("riveter", [RIVETER_ARM.down, 8, 5])],
-  windup: riveterFrame("riveter, a bolt raised", [RIVETER_ARM.up, -1, -3])
+  windup: riveterFrame("riveter, a bolt raised", [RIVETER_ARM.up, -1, -3]),
+  seen: SEES.plain
 };
-function riveter(e: Enemy, t: number) {
-  drawFoe(e, foeFrame(e, t, RIVETER), RIVETER.w, RIVETER.h, true);
+seeing({ riveter: RIVETER, ...Object.fromEntries((["weighs", "weighs it up"] as const).map((h) => [`riveter ${h}`, { ...RIVETER, seen: SEES[h] }])) });
+/** When the shield stopped each thrower's bolt, as the bolt was last drawn: drawing only, and forgotten when the clock starts again. */
+const stopped = new Map<number, number>();
+/** What he does with the sixty steps before he raises the next: how many of them have gone. */
+export const RIVETS = { looks: 20, digs: 42, cross: 30 };
+export function riveterFrameAt(e: Enemy, t: number, stoppedAt?: number): Frame {
+  const own = foeFrame(e, t, RIVETER);
+  if (!NOTICE.on || !e.alive || own === RIVETER.windup) return own;
+  const n = noticeOf(e, t);
+  if (!n || n.show !== "look") return own;
+  const gone = (e.def.period ?? 120) - untilThrow(e, t);
+  if (stoppedAt !== undefined && t >= stoppedAt && t - stoppedAt < RIVETS.cross) return CROSS[view.reduced ? 0 : Math.floor((t - stoppedAt) / 10) % 2];
+  if (gone < RIVETS.looks) return own;
+  if (gone < RIVETS.digs) return DIGGING[view.reduced ? 0 : Math.floor(gone / 7) % 2];
+  const hands = !view.reduced && Math.floor(gone / 6) % 2 ? "weighs it up" : "weighs";
+  return seenFrame(e, t, SEES[hands], FOE_INK, `riveter ${hands}`) ?? own;
+}
+function riveter(e: Enemy, t: number, by: number) {
+  if ((stopped.get(by) ?? 0) > t) stopped.delete(by);
+  drawFoe(e, riveterFrameAt(e, t, stopped.get(by)), RIVETER.w, RIVETER.h, true);
 }
 
 /**
@@ -942,10 +1015,11 @@ export const BJORVIKA: LevelDef = {
     },
     enemy(e, v) {
       if (!e.alive || e.def.look !== "riveter") return false;
-      riveter(e, v.t);
+      riveter(e, v.t, v.enemies.indexOf(e));
       return true;
     },
     shot(s, v) {
+      if (s.spent !== undefined) stopped.set(s.by, s.spent);
       boltArt(s, v.t);
       return true;
     }
