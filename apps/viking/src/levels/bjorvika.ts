@@ -1001,7 +1001,7 @@ export const BJORVIKA: LevelDef = {
     front(v) {
       rebarArt();
       for (const z of GUSTS) gust(z, v.t);
-      eveningLights(v.t);
+      eveningLights();
     },
     ground: () => ({ top: S.graniteLight, dot: S.graniteDark, fill: S.granite }),
     // On an upright screen (order 46): the evening over the building site: high streaks lit from below, a plane's trail, small

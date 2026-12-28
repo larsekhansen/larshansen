@@ -165,7 +165,7 @@ describe("the statue in the harbour (order 142)", () => {
     DRESSED.on = false;
     const g = {} as CanvasRenderingContext2D;
     expect(sunX()).toBe(0.7);
-    expect(fills(() => { farStatue(g, { x: 164, y: 66 }, 300); ferry(g, 300); eveningLights(9000); })).toEqual([]);
+    expect(fills(() => { farStatue(g, { x: 164, y: 66 }, 300); ferry(g, 300); eveningLights(); })).toEqual([]);
     DRESSED.on = true;
   });
 

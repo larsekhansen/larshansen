@@ -714,14 +714,13 @@ export function hisBjorvika(plain: His, at: { quay: number; open: number; upper:
     if (age < 0) { P.hand.at(x, y); heap(0); }
     else {
       const shut = age >= 40;
-      const lift = Math.round(smooth((age - 46) / 40) * 5 * k);
       if (age < 26) {
         const cut = (64 - 128 * smooth(age / 24)) * k;
         within(x - 70 * k, y - 140 * k, 70 * k + cut, 300 * k, () => P.hand.at(x, y));
         within(x + cut, y - 140 * k, 70 * k - cut, 300 * k, () => P.digger(false).at(x, y));
       } else P.digger(shut).at(x, y);
       heap(shut ? 5 : 0);
-      if (shut) for (let i = 0; i < 7; i++) R(Math.round(x + (-38 + i * 2.6) * k), Math.round(y - (17 + rnd(i, 1) * 6) * k - lift * 0), 3, 2, i % 2 ? "#d0a68c" : "#7a6a72");
+      if (shut) for (let i = 0; i < 7; i++) R(Math.round(x + (-38 + i * 2.6) * k), Math.round(y - (17 + rnd(i, 1) * 6) * k), 3, 2, i % 2 ? "#d0a68c" : "#7a6a72");
       // His nails, one after another.
       if (!view.reduced) for (const [i, u] of [-54, -40, -26, -13].entries()) { const q = age - 14 - i * 5; if (q >= 0 && q < 30) R(Math.round(x + u * k + (i - 1.5) * q * 0.3), Math.round(y - 18 * k - q * 1.5 + fell(q) * 1.4), 3, q % 8 < 4 ? 5 : 2, i % 2 ? "#ff9ad2" : E.hotPink); }
     }
@@ -730,7 +729,7 @@ export function hisBjorvika(plain: His, at: { quay: number; open: number; upper:
   };
 
   // 3. The robe, let go a bay at a time.
-  const robes: Worn["draw"] = (x, y, age, t) => {
+  const robes: Worn["draw"] = (x, y, age) => {
     const k = size();
     if (age < 0) { P.scaffold.at(x, y); P.robe.at(x, y); return; }
     P.scaffold.at(x, y);
@@ -741,7 +740,6 @@ export function hisBjorvika(plain: His, at: { quay: number; open: number; upper:
       if (open > 0) within(l - 2, y - 118 * k, 36 * k, 118 * k * open + 1, () => P.net(i, q < 90 && age < 118 ? 1 + (Math.floor(q / 20) % 2) : 0).at(x, y));
       if (q < 34) within(l, y - 124 * k, 31.5 * k + 1, 200 * k, () => P.robe.at(x, y + Math.round(fell(q) * 1.4 * k)));
     }
-    void t;
   };
 
   // 4. The tablet, which was a mirror, which was a window.
@@ -801,8 +799,7 @@ export function hisBjorvika(plain: His, at: { quay: number; open: number; upper:
       const [u, v] = rest(i);
       P.rod(0).at(x + u * k, foot - v * k);
     }
-    if (age < 76 && !view.reduced) P.diadem.at(x, foot + (age < 0 ? 0 : 0));
-    else if (age < 0) P.diadem.at(x, foot);
+    if (age < 0 || (age < 76 && !view.reduced)) P.diadem.at(x, foot);
     else {
       P.cradle.at(x, foot);
       for (const u of [-40, 38]) R(Math.round(x + u * k), Math.round(foot - 34 * k), 2, Math.round(24 * k), "#efe2cc");
@@ -1063,10 +1060,9 @@ export function ferry(g: CanvasRenderingContext2D, water: number): void {
 }
 let ship: ((age: number, water: number) => void) | null = null;
 /** The windows of the tower under him, a row at a time from the top once the rune is his: it is evening in the town. */
-export function eveningLights(t: number): void {
+export function eveningLights(): void {
   const age = DRESSED.on ? since(9, 265 * 16 + 8, 3 * 16) : -1;
   if (age < 0) return;
-  void t;
   for (let r = 0; r < 24; r++) {
     if (!view.reduced && age < 50 + r * 20) return;
     const row = 12 + r;

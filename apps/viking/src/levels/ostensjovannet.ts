@@ -263,12 +263,12 @@ export const OSTENSJO_RULES = { COLS, ROWS };
 // --- Art ----------------------------------------------------------------------------------------------
 const P = PALETTE;
 
-/** How far the sun is up, by how near he is to the far hide (and more once the rune is taken). */
 /**
  * Where the sun stands across the view: far off to the right, and in the picture from the far hide on. With reduced motion no layer lags, and
  * there it would have stood a view and more ahead of him to the end (#492): it stands on the view itself, where he otherwise has it at the rune.
  */
 export const sunAcross = () => (view.reduced ? Math.round(view.w * (view.w < view.h ? 0.9 : 0.71)) : layerX(297 * TILE, 0.12));
+/** How far the sun is up, by how near he is to the far hide (and more once the rune is taken). */
 const sunUp = (v: View) => Math.max(0, Math.min(1, (v.him.x - 203 * TILE) / (44 * TILE))) + (v.flourish != null ? Math.min(0.5, v.flourish / 120) : 0);
 
 /** The low sun's own colours, after the twilight's tint: its glow over the hills, gold high up to red low down, and its disc. */
