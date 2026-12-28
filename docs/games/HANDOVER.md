@@ -3695,6 +3695,19 @@ Before: `tools/review/o141/before.md`; after, with every number: `after.md`; sco
 - **The check for holes under the layers** (`render/depthcheck.ts`) sees straight-edged outlines too; the mirrored walk is part of every review.
 - **Issues**: #492 (what is left), and #493 for Lars.
 
+## Order 142: the statue in the harbour
+
+Order 142 (`orders/142-the-statue-in-the-harbour.md`; [ADR 0121](../adr/0121-one-flag-in-two-places.md), which amends 0112; Q1, W2, S4, P5; S5; T1).
+Before: `tools/review/o142/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **Bjørvika is dressed by one idea: the Statue of Liberty is being raised in the harbour, it is Loki, and it has come in parts.** At each flag a part on the site turns out to be something the site was missing, with the same shape: a boot is a lorry, a hand a digger's grab, a robe the scaffold's netting, a mirror a pane of glass, shades two cable drums, a crown its reinforcing bars, a wig a roof garden with two hives, an arm with a hair dryer a floodlight mast, and the head has a wreath round its brow. The statue itself stands before the sun from the first step and loses the same part a beat later.
+- **It is all in `levels/bjorvikaHis.ts`** (`parts` for the pictures, `hisBjorvika` for the pieces, `farPix` and `farStatue` for the far one). How it is made: DESIGN.md, "Bjørvika: the statue in the harbour". `levels/bjorvikaHis.test.ts` holds how much each pair of shapes shares, that the far one loses one thing a flag, that he hangs out of reach, that nobody of the crew comes out of nothing, that a piece marks all it draws and no more, one wreath, and reduced motion.
+- **Loki stands model for it on a pallet** over the whole traverse. The arm sinks, he looks whether anybody saw it, up it goes. His things hang on two thin pale cables, what the viking rides on one thick dark one.
+- **The end has no joke:** the wreath round the last sun, four of the crew with a thermos, a ferry where the statue stood, and the tower's windows a row at a time.
+- **The four riveters show whose turn it is** (`riveterFrameAt`, `levels/riveters.test.ts`): one has his arm up, the other looks after his bolt, digs in his bag and weighs the next. The rules' clock is untouched.
+- **The lake's last minute** (#492): the morning's sheets are painted a strip a frame on the way there (`MORNING`), and with reduced motion the sun stands in the picture at the rune (`sunAcross`), in `levels/ostensjovannet.ts`.
+- **One level is left to dress up** (#457): Gamlebyen.
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
