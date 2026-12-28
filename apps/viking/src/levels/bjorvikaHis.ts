@@ -1,7 +1,7 @@
 import { R, ctx, target, view } from "@larshansen/pixelkit/paint";
 import { ENEMY as E } from "@larshansen/pixelkit/palette";
 import { DRESSED, since, wornIn } from "../alive/dressed";
-import { RISE } from "../alive/midground";
+import { egg, fell, lift, line, near, shape, tones, upright, within, type Paint, type XY } from "../alive/easel";
 import { lay, sheet, stepsOf, wave } from "../alive/falling";
 import type { Frame } from "../alive/frames";
 import type { LevelDef } from "./types";
@@ -13,52 +13,13 @@ import type { LevelDef } from "./types";
 type His = Parameters<NonNullable<LevelDef["art"]["dressed"]>>[0];
 type Worn = ReturnType<NonNullable<LevelDef["art"]["dressed"]>>[number];
 type Pix = ReturnType<His["pix"]>;
-export type XY = readonly [number, number];
 const rnd = (i: number, k: number) => {
   const v = Math.sin(i * 91.7 + k * 217.3) * 43758.5453;
   return v - Math.floor(v);
 };
-type Paint = string | ((x: number, y: number) => string | null);
-
 /** Copper that has stood in the rain, from its dark to its light; and the evening's rim on it. */
 const PATINA = ["#10424e", "#1b6e6c", "#2f9c86", "#6accaa", "#c2f4cc"] as const;
 const SUNLIT = "#ffd9ae";
-
-// --- Large shapes, an art pixel at a time -----------------------------------------------------------------------------------------------------------
-
-/** A shape filled, its colour one or asked for pixel by pixel: a row at a time, between where its edges cross the row's middle. */
-function shape(p: Pix, q: readonly XY[], c: Paint) {
-  let [y0, y1] = [p.h, 0];
-  for (const [, y] of q) (y0 = Math.min(y0, y)), (y1 = Math.max(y1, y));
-  const xs: number[] = [];
-  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(p.h, Math.ceil(y1)); y++) {
-    const m = y + 0.5;
-    xs.length = 0;
-    for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
-      const [a, b] = q[i];
-      const [u, v] = q[j];
-      if (b > m !== v > m) xs.push(((u - a) * (m - b)) / (v - b) + a);
-    }
-    xs.sort((a, b) => a - b);
-    for (let n = 0; n + 1 < xs.length; n += 2)
-      for (let x = Math.max(0, Math.ceil(xs[n] - 0.5)); x < Math.min(p.w, Math.ceil(xs[n + 1] - 0.5)); x++) {
-        const k = typeof c === "string" ? c : c(x, y);
-        if (k) p.c[y * p.w + x] = k;
-      }
-  }
-}
-/** A line `w` px thick. */
-function line(p: Pix, a: XY, b: XY, w: number, c: string) {
-  const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
-  for (let i = 0; i <= n; i++) {
-    const [x, y] = [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n];
-    for (let j = 0; j < w; j++) for (let k = 0; k < w; k++) {
-      const [X, Y] = [Math.round(x - (w - 1) / 2) + k, Math.round(y - (w - 1) / 2) + j];
-      if (X >= 0 && X < p.w && Y >= 0 && Y < p.h) p.c[Y * p.w + X] = c;
-    }
-  }
-}
-const egg = (cx: number, cy: number, rx: number, ry: number, n = 28): XY[] => Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * Math.PI * 2) * rx, cy + Math.sin((i / n) * Math.PI * 2) * ry] as const);
 
 // --- The parts: each drawn twice, as his and as what it is, in one and the same outline ----------------------------------------------------------------
 
@@ -76,8 +37,6 @@ interface Picture {
 }
 /** On its side a phone has half as much air over the lane: everything two thirds as large. */
 const size = () => (upright() ? 1 : 0.66);
-const upright = () => view.h > view.w;
-const tones = (list: readonly string[], s: number) => list[Math.max(0, Math.min(list.length - 1, Math.floor(s * list.length)))];
 
 const PINK = [E.plumDark, E.magenta, E.hotPink, "#ff7cc4", "#ffc2e2"] as const;
 const LORRY = ["#26384f", "#35577c", "#4f7fa6", "#86b2c8", "#d6e6e2"] as const;
@@ -609,24 +568,6 @@ const BODIES = {
 type Who = readonly [keyof typeof HEADS, keyof typeof BODIES];
 
 // --- What moves ------------------------------------------------------------------------------------------------------------------------------------------
-
-/** Clipped to a box of the world while `draw` draws. */
-function within(x: number, y: number, w: number, h: number, draw: () => void) {
-  if (w <= 0 || h <= 0) return;
-  const g = ctx();
-  g.save();
-  g.beginPath();
-  g.rect(Math.round(x) - view.camX, Math.round(y) - view.camY, Math.round(w), Math.round(h));
-  g.clip();
-  draw();
-  g.restore();
-}
-/** How far something has fallen `t` steps after it was let go, px. */
-const fell = (t: number) => (t <= 0 ? 0 : t * t * 0.16);
-/** The near layer stands a little higher than the street once the view has climbed: this much lower, and a thing's foot is on the floor he runs on. */
-const lift = () => Math.round(0.6 * RISE.now);
-/** The place on the near layer that is seen `dx` px past the middle of the view as he touches the flag at x. */
-const near = (flag: number, dx: number) => Math.round(flag + 52 + dx / 0.4);
 
 export function hisBjorvika(plain: His, at: { quay: number; open: number; upper: number; roof: number; flags: readonly number[]; jib: number }): readonly Worn[] {
   /**
