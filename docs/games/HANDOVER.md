@@ -3734,7 +3734,7 @@ Before: `tools/review/o144/before.md`; after, with every number: `after.md`; sco
 - **The way through takes 47 s instead of 73,** and he stands still for 19 % of it instead of 47. The careless player loses as many hearts as before and has to try again a fourth as often.
 - **The jump is the kit's `Feel.keep`** (`packages/pixelkit/src/keep.ts`). No body asks for it but the trial's.
 - **The rides are `levels/radhusetTry.ts`,** and there is one trick in it: a thing that waits is a thing whose `offset` goes down by one each step. So the drawing, the warnings and the rules ask as they always did. DESIGN.md, "Keeping him moving: a trial".
-- **What a yes to the jump costs** is counted for every level (`after.md`): three proved ways have to be timed anew (Akerselva, Stortinget, Nabolaget), hearts move by a quarter at most, and no coin gets out of reach.
+- **What a yes to the jump costs** is counted for every level (`after.md`): three proved ways have to be timed anew (Akerselva, Stortinget, Nabolaget), hearts move by less than four tenths in any level, both ways, and no coin gets out of reach.
 - **After the answer the trial goes away,** whichever it is: ADR 0123, point 5, has the list of files.
 - **The line's map shows where the gold is** (`levels/kartGold.ts`), live for everybody: by each cleared station the bracteate he found, or a dashed empty ring. What he brings back falls into its ring while he looks, once.
 
