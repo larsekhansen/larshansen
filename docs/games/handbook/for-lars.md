@@ -806,6 +806,21 @@ at the bottom between your thumbs.
 2. On its side: a good place, or do your thumbs or your
    eyes miss them there?
 
+## The fair in the ruins (143)
+
+The last level is dressed now. Loki has built a fair on
+the old town, and it is night. Take it from the start,
+and just run:
+https://larshansen.dev/viking/?debug&told&level=gamlebyen
+Only the big wheel, over the water. He is in it:
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=1500
+Only the harbour, and the morning after it:
+https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=3900
+1. When a ride goes dark, do you see at once what it is
+   instead? Which one did you not get?
+2. Does it get darker for you from flag to flag, and is
+   that good, or do you miss the lights at the end?
+
 ## The statue in the harbour (142)
 
 Something large is being raised in Bjørvika, and it has

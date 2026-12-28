@@ -3710,6 +3710,20 @@ Before: `tools/review/o142/before.md`; after, with every number: `after.md`; sco
 - **What a level paints on the sky before its own things are made** asks for them itself (`farStatue`, as `drawSlope` in Korketrekkeren): else it is not in the first frame, nor in any picture taken with `&steps=N`.
 - **Issues**: #495 (what is left), and #496 for Lars.
 
+## Order 143: the fair in the ruins
+
+Order 143 (`orders/143-the-fair-in-the-ruins.md`; [ADR 0122](../adr/0122-what-he-lights-a-flag-puts-out.md), which amends 0112 and 0115; Q1, W2, S4, P5; P4).
+Before: `tools/review/o143/before.md`; after, with every number: `after.md`; scores: `aspects.md`.
+
+- **Gamlebyen is dressed by one idea: Loki has built a fair on the ruins, and it is night.** Each flag puts out one ride, and it turns out to be something the old town had, with the same shape: the gate is a stave church's portal, the bouncy castle a church, the carousel a horse mill, the big wheel a treadwheel crane, the shooting gallery shields along the town wall, the house of fun a hall, the roller coaster nothing but its own dark. The sky's glow goes with them, a seventh a flag, and the Milky Way comes.
+- **It is all in `levels/gamlebyenHis.ts`** (`rides` for the pictures, `hisGamlebyen` for the seven pieces, `fairSky` for the sky, `morning` for the end), and `levels/gamlebyenHis.test.ts` holds it. How it is made: DESIGN.md, "Gamlebyen: the fair in the ruins".
+- **Himself in the big wheel,** over the whole crossing of the water. He is at the top until the third flag and comes down past the viking after it, from the step and the flag alone. At the fourth flag he runs in the crane's treadwheel until he falls out.
+- **Two of the coaster's humps are the sea serpent's own coils** (`fairCoil`), where they will be when it wakes. `serpentArt` draws them asleep only while the level is dressed.
+- **The end has no joke:** the old town in the morning, turf roofs and straight smoke, somebody opening a shutter, a horse, and a child with the fair's one balloon.
+- **All sixteen levels are dressed** (#457), and **every enemy with a face has seen him** (#465), but for those who have reasons not to (DESIGN.md, "Who has none, and why"). The last eight: the archers here, whose palms come up where no arrow can come, the slingers, the ring-throwers and the bat.
+- **New in the engine, for the next one who needs them:** `Worn.shines` (drawn after the layer's tint), `hourOf()` and `standsNow()` in `alive/dressed.ts`, `Overhead.low`, `Midground.old` with its kind `turf`, `farther.stage`, `ripplesSoon` in `alive/falling.ts`, and the easel (`alive/easel.ts`). Each does nothing where it is not asked for.
+- **Edges with something lit behind them have a seam** (`besideTheRides`, a list by hand). If a ride is moved, the list has to be gone through again with `bin/contrast6.ts`'s way of measuring (`after.md`, the lane).
+
 ## Known weak spots, as of order 16
 
 Most important first. Lars had not yet played when this was written; expect his comments to
