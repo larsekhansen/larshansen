@@ -123,3 +123,24 @@ export const RADHUSET_SNAPPY_ROUTE: Move[] = RADHUSET_ROUTE.flatMap((m) =>
       ? [aMoment, m]
       : [m]
 );
+
+/** The trial's route goes from the middle of a bell, not its edge: this far back from where the old one stands to wait. */
+const FROM_EDGE = 8;
+/** Moves the trial times anew, by the move before them or their own name. */
+const ANEW: Record<string, Move[]> = {
+  // The ferry stands at the quay: he goes from a step back, not from the water's edge.
+  "walk to 1208": [walk(tile(74) + 8)],
+  "the ferry at the quay": [wait("the ferry at the quay", (q) => carrier(q, FERRY).x <= FERRY_QUAYS.from + 2), jump(1, { release: 18 })],
+  // The tip of the clock's hand stands and waits.
+  "a tip of the clock's hand half a second past the bottom": [wait("a tip of the clock's hand waiting", () => HANDS[0].period === Infinity)]
+};
+/**
+ * The route in the trial (order 144, `radhusetTry.ts`): the same way, every jump and every danger in it, timed anew where the old one stood
+ * and waited, as order 72 did for the snappy body. The next bell is there as he lands, so he goes from the middle of the one he is on.
+ */
+export const RADHUSET_TRY_ROUTE: Move[] = RADHUSET_SNAPPY_ROUTE.flatMap((m, i, all) => {
+  if (all[i - 1]?.name === "the ferry at the quay") return [];
+  const on = /^walk to (\d+)$/.exec(m.name);
+  if (on && /^bell \d+$/.test(all[i + 1]?.name ?? "")) return [walk(Number(on[1]) - FROM_EDGE)];
+  return ANEW[m.name] ?? [m];
+});

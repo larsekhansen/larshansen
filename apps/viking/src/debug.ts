@@ -124,7 +124,7 @@ export function showErrors(help: HTMLElement) {
 const staged: string[] = [];
 
 /** `?debug&cleared=langkaia,akershus&gold=langkaia` pretends progress, without storing it; `all` is every station; `&seen` the encore seen (order 29: its best time). */
-export function debugProgress(params: URLSearchParams): Progress | null {
+export function debugProgress(params: URLSearchParams, now?: Progress): Progress | null {
   // `?debug&untold` (order 59): the story's way in as on the first arrival on the map, in a browser that has been told it before (Lars's
   // phone); since order 108 its beats in the game's own hand (`render/wayin.ts`; `&beat=N` a beat, read there). Showing it marks it told
   // again, as any first arrival does.
@@ -142,7 +142,8 @@ export function debugProgress(params: URLSearchParams): Progress | null {
     } catch {
       /* Nothing kept: the card shows. */
     }
-  if (!params.has("cleared") && !params.has("gold") && !params.has("clean")) return null;
+  // In a trial (order 144) he plays with the progress he has, and none of it is written: a time made there is no time of the level's.
+  if (!params.has("cleared") && !params.has("gold") && !params.has("clean")) return TRIAL.test(params.get("try") ?? "") ? (now ?? null) : null;
   const list = (k: string) => (params.get(k) === "all" ? [...ORDER] : (params.get(k) ?? "").split(",").filter((id) => ORDER.includes(id)));
   // The same pretended times for both bodies (order 71: kept by body, the snappy one's as `snappy:<id>`, `timeKey` in
   // game/progress.ts, written out here so the first script need not hand it to this file), so a picture shows them whichever is on;
@@ -188,6 +189,18 @@ export async function mazeStepped(
   aids.drawn();
 }
 
+/**
+ * `?debug&level=radhuset&try=moving` (order 144, ADR 0123): Rådhuset as a trial, for Lars to answer by playing. A jump keeps the speed of
+ * what it left (`jump`), the rides come to him (`ride`), or both. Its file is fetched for that word alone, and changes the level on this page.
+ */
+const TRIAL = /^(moving|jump|ride)$/;
+export async function tryOut(params: URLSearchParams) {
+  const word = params.get("try") ?? "";
+  if (!TRIAL.test(word)) return;
+  const [level, trial] = await Promise.all([import("./levels/radhuset"), import("./levels/radhusetTry")]);
+  Object.assign(level.RADHUSET, trial.tried(word));
+}
+
 /** `window.__game`, for driving a page by hand in a headless browser; and `window.__staged`. */
 /** `?debug&fetch=hang` (or `fail`; any other value hangs too): a level's file held back for ever (or failed), to look at the board and the card (main.ts). */
 export const heldBack = (mode: string | null) => (mode === "fail" ? Promise.reject(new Error("held back by ?debug&fetch=fail")) : new Promise<never>(() => undefined));
@@ -216,7 +229,7 @@ export function expose(game: { now: () => [{ play: Play; def: unknown; doors: un
 const AUTO: Record<string, () => Promise<[Move[], Move[]?]>> = {
   langkaia: () => import("./levels/routes/langkaia").then((m) => [m.LANGKAIA_ROUTE]),
   akershus: () => import("./levels/routes/akershus").then((m) => [m.AKERSHUS_ROUTE]),
-  radhuset: () => import("./levels/routes/radhuset").then((m) => [m.RADHUSET_ROUTE, m.RADHUSET_SNAPPY_ROUTE]),
+  radhuset: () => import("./levels/routes/radhuset").then((m) => [m.RADHUSET_ROUTE, /[?&]try=(moving|ride)/.test(location.search) ? m.RADHUSET_TRY_ROUTE : m.RADHUSET_SNAPPY_ROUTE]),
   slottet: () => import("./levels/routes/slottet").then((m) => [m.SLOTTET_ROUTE]),
   holmenkollen: () => import("./levels/routes/holmenkollen").then((m) => [m.HOLMENKOLLEN_ROUTE, m.HOLMENKOLLEN_SNAPPY_ROUTE]),
   akerselva: () => import("./levels/routes/akerselva").then((m) => [m.AKERSELVA_ROUTE, m.AKERSELVA_SNAPPY_ROUTE]),
