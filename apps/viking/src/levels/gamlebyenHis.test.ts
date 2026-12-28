@@ -3,9 +3,10 @@ import { TILE } from "@larshansen/pixelkit/config";
 import { target, view } from "@larshansen/pixelkit/paint";
 import { DRESSED, flagsAt, forget, wornIn, type Worn } from "../alive/dressed";
 import { WARDROBE } from "../alive/wardrobe";
+import { pixels, type Frame } from "../alive/frames";
 import { newPlay } from "../game/play";
 import { SERPENT_STEPS, type Serpent } from "../game/serpent";
-import { fairSky, rides } from "./gamlebyenHis";
+import { fairSky, inStrips, rides } from "./gamlebyenHis";
 import { loadLevel } from "./index";
 import type { Boss, LevelDef, View } from "./types";
 
@@ -209,5 +210,20 @@ describe("the fair in the ruins (order 143)", () => {
     }
     look({});
     forget();
+  });
+
+  // A large picture is made a step a frame (ADR 0103): cut in strips it is the same picture, every pixel once.
+  test("a picture cut in strips is the picture", () => {
+    look({});
+    const P = rides(WARDROBE);
+    const f = P.town.frame();
+    const all = (f: Frame, down: number, into: string[]) => (pixels(f, 1, f.x1, (x, y, c) => into.push(`${x},${y + down} ${c}`)), into);
+    const whole = all(f, 0, []);
+    const strips = inStrips(f, 5);
+    const cut: string[] = [];
+    for (const s of strips) all(s.f, s.down, cut);
+    expect(whole.length).toBeGreaterThan(5000);
+    expect(cut.sort()).toEqual(whole.sort());
+    for (const s of strips) for (let i = 1; i < s.f.runs.length; i += 4) expect(s.f.runs[i] >= 0 && s.f.runs[i] < s.f.y1).toBe(true);
   });
 });

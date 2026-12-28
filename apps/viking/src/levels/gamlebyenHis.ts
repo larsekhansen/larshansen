@@ -1,9 +1,9 @@
 import { TILE } from "@larshansen/pixelkit/config";
-import { R, TINT, ctx, mix, view } from "@larshansen/pixelkit/paint";
+import { R, TINT, ctx, mix, target, view } from "@larshansen/pixelkit/paint";
 import type { Phase } from "@larshansen/pixelkit/oslo";
 import { DRESSED, FADE, hourOf, since, standsNow } from "../alive/dressed";
 import { band, egg, fell, lift, line, near, shape, tones, upright, within, type Paint, type XY } from "../alive/easel";
-import { glow, lay, mirror, ripplesSoon, sheet, stepsOf } from "../alive/falling";
+import { glow, lay, mirror, ripplesSoon, sheet, soon, stepsOf, whole } from "../alive/falling";
 import type { Frame } from "../alive/frames";
 import type { LevelDef } from "./types";
 
@@ -86,13 +86,32 @@ function laid(name: string, w: number, h: number, steps: readonly string[], at: 
  */
 export const fairSky = (flags: readonly (readonly [x: number, y: number])[]): ReturnType<NonNullable<LevelDef["art"]["overhead"]>> => {
   let here = true;
+  const footAt = () => Math.min(view.h * 0.62, 226 - view.camY);
   const dome = (b: number, a: number) => {
     const g = ctx();
     if (b <= 0 || a <= 0) return;
     g.fillStyle = `rgba(34, 22, 62, ${(0.78 * b ** 0.8 * a).toFixed(3)})`;
     g.fillRect(0, 0, view.w, view.h);
-    const foot = Math.min(view.h * 0.62, 226 - view.camY);
+    const foot = footAt();
     laid("the fair on the sky", view.w, DOME_H, DOME, (x, y) => domeAt(x, y, view.w), 0, Math.round(foot - DOME_H * (0.42 + 0.58 * b)), (0.2 + b * 0.8) * a);
+  };
+  // Between two flags nothing in it changes: its three layers are then one picture, and a frame copies that.
+  let one: CanvasRenderingContext2D | null = null;
+  let [made, last] = ["", ""];
+  const asOne = (key: string, draw: () => void) => {
+    const again = key === last;
+    last = key;
+    if (!again || typeof document === "undefined") return draw();
+    if (made !== key) {
+      one ??= document.createElement("canvas").getContext("2d")!;
+      Object.assign(one.canvas, { width: view.w, height: view.h });
+      const to = ctx();
+      target(one);
+      draw();
+      target(to);
+      made = key;
+    }
+    ctx().drawImage(one!.canvas, 0, 0);
   };
   return {
     draw() {
@@ -100,7 +119,9 @@ export const fairSky = (flags: readonly (readonly [x: number, y: number])[]): Re
       const ages = flags.map(([x, y], i) => since(i, x, y));
       const gone = (f: (age: number) => number) => ages.reduce((n, a) => n + (a < 0 ? 0 : f(a)), 0) / ages.length;
       const b = 1 - gone((a) => Math.min(1, a / (view.reduced ? FADE : DOWN)));
-      laid("the stars it hid", view.w, STARS_H, STARS, starAt, 0, 0, (1 - b) ** 1.4);
+      const stars = () => laid("the stars it hid", view.w, STARS_H, STARS, starAt, 0, 0, (1 - b) ** 1.4);
+      if (b > 0 && !view.reduced && ages.every((a) => a < 0 || a >= DOWN)) return asOne(`${b.toFixed(4)} ${view.w} ${view.h} ${footAt()}`, () => (stars(), dome(b, 1))), true;
+      stars();
       if (!view.reduced) return dome(b, 1), true;
       // Nothing sinks: the one sky fades and the next is there.
       const [to, from] = [1 - gone(() => 1), 1 - gone((a) => (a >= FADE ? 1 : 0))];
@@ -109,7 +130,8 @@ export const fairSky = (flags: readonly (readonly [x: number, y: number])[]): Re
       dome(to, f);
       return true;
     },
-    ahead() {},
+    // (The stars are first seen as the first flag goes: a strip of them a frame until then.)
+    ahead: () => void (here && typeof document !== "undefined" && soon(sheet("the stars it hid", view.w, STARS_H, STARS, starAt))),
     hour: (now) => void (here = now)
   };
 };
@@ -139,8 +161,8 @@ type Box = readonly [left: number, bottom: number, right: number, top: number];
 interface Picture {
   /** The picture as pixels, new each time: for one pressed from another. */
   pixels(on?: boolean): Pix;
-  /** The two halves of its making, a frame each: its pixels, and what is copied. */
-  ahead(on?: boolean): readonly (() => Frame | void)[];
+  /** Its making, a step a frame. */
+  ahead(on?: boolean): readonly Step[];
   frame(on?: boolean): Frame;
   at(x: number, y: number, on?: boolean): void;
   box: Box;
@@ -163,10 +185,75 @@ const rect = (l: number, b: number, r: number, t: number): XY[] => [[l, b], [r, 
 
 /** Pictures half made (`ahead`). */
 const halves = new Map<string, Pix>();
+/**
+ * What stands still, one picture of all its parts (a frame that lays thirty pieces costs a millisecond): laid together the first time it stands so, and
+ * copied after that. `half` px to each side of x, from `up` over y to `under` below it; `key` says what is to be seen.
+ */
+const rests = new Map<string, HTMLCanvasElement>();
+let resting = false;
+function atRest(key: string, x: number, y: number, [half, up, under]: readonly [number, number, number], draw: () => void) {
+  if (typeof document === "undefined") return draw();
+  const name = `${key} ${upright()} ${hourOf()}`;
+  const [l, t] = [Math.round(x) - Math.ceil(half), Math.round(y) - Math.ceil(up)];
+  let c = rests.get(name);
+  if (!c) {
+    c = document.createElement("canvas");
+    c.width = Math.ceil(half) * 2;
+    c.height = Math.ceil(up) + Math.ceil(under);
+    const [to, camX, camY] = [ctx(), view.camX, view.camY];
+    Object.assign(view, { camX: l, camY: t });
+    resting = true;
+    target(c.getContext("2d")!);
+    draw();
+    target(to);
+    resting = false;
+    Object.assign(view, { camX, camY });
+    rests.set(name, c);
+  }
+  ctx().drawImage(c, l - view.camX, t - view.camY);
+}
+/** As much of a picture as is copied in one frame, px: a large one laid on its canvas at once is a first sight of 13 ms (ADR 0103). */
+const PART = 18000;
+/** A frame in strips, each a picture of its own, and how far down it lies. Cut where a row begins. */
+const strips = new Map<Frame, readonly { f: Frame; down: number }[]>();
+export function inStrips(f: Frame, n: number) {
+  let list = strips.get(f);
+  if (!list) {
+    const rows = Math.ceil((f.y1 - f.y0) / n);
+    const cut = (row: number) => { let i = 0; while (i < f.runs.length && f.runs[i + 1] < row) i += 4; return i; };
+    strips.set(f, (list = Array.from({ length: n }, (_, k) => {
+      const down = f.y0 + k * rows;
+      const runs = f.runs.slice(cut(down), cut(down + rows));
+      for (let i = 1; i < runs.length; i += 4) runs[i] -= down;
+      return { f: { ...f, name: `${f.name} ${k}`, runs, y0: 0, y1: Math.max(1, Math.min(rows, f.y1 - down)) }, down };
+    })));
+  }
+  return list;
+}
+/** One frame's share of what is painted ahead: a picture to be copied once where nobody sees it, nothing, or `DONE`: it has been seen already, ask the next. */
+const DONE = "done";
+type Step = () => Frame | void | typeof DONE;
+/** The names of the pictures that have been laid down. */
+const laidDown = new Set<string>();
+/** A picture `w` x `h` made ahead, a step a frame: its pixels, its outline, and each strip copied; a small one in one step. */
+const steps = (name: () => string, w: number, h: number, half: () => void, frame: () => Frame): Step[] => {
+  const n = Math.ceil((w * h) / PART);
+  const list: (() => Frame | void)[] = w * h < PART / 3 ? [frame] : [half, ...(n > 1 ? [() => void frame()] : []), ...Array.from({ length: n }, (_, k) => () => (n > 1 ? inStrips(frame(), n)[k]?.f : frame()))];
+  return list.map((f) => () => (laidDown.has(name()) ? DONE : f()));
+};
 const flatSize = (side: number) => (upright() ? 1 : side);
 
 export function rides(his: His) {
   const { once, stamp } = his;
+  /** A picture laid down, in the strips it was made in. */
+  const laidOut = (f: Frame, [w, h]: readonly [number, number], x: number, y: number) => {
+    const n = Math.ceil((w * h) / PART);
+    if (typeof document === "undefined") return stamp(f, x, y);
+    laidDown.add(f.name);
+    if (!resting && (x + w <= view.camX || x >= view.camX + view.w)) return;
+    if (n < 2) return stamp(f, x, y);
+    for (const { f: strip, down } of inStrips(f, n)) stamp(strip, x, y + down);
+  };
   const picture = (name: string, box: Box, draw: (e: Easel) => void, { side = SIDE, rim = "dark", low, deep }: How = {}): Picture => {
     const [l, b, r, t] = box;
     const size = () => (upright() ? 1 : side);
@@ -204,7 +291,13 @@ export function rides(his: His) {
     };
     const called = (on: boolean) => `fair ${name} ${size()} ${on} ${hourOf()}`;
     const frame = (on = false) => once(called(on), () => { const p = halves.get(called(on)) ?? pixels(on); halves.delete(called(on)); return p; }, rim === "dark" ? night("#181420") : rim);
-    return { box, draw, pixels, frame, ahead: (on = false) => [() => void halves.set(called(on), pixels(on)), () => frame(on)], at: (x, y, on = false) => { const k = size(); stamp(frame(on), Math.round(x + l * k) - 1, Math.round(y - t * k) - 1); } };
+    // (On its side a ride is a third as many pixels: how many strips it is cut in is asked for as it is made.)
+    const wide = () => [Math.ceil((r - l) * size()) + 2, Math.ceil((t - b) * size()) + 2] as const;
+    return {
+      box, draw, pixels, frame,
+      ahead: (on = false) => steps(() => called(on), ...wide(), () => void halves.set(called(on), pixels(on)), () => frame(on)),
+      at: (x, y, on = false) => { const k = size(); laidOut(frame(on), wide(), Math.round(x + l * k) - 1, Math.round(y - t * k) - 1); }
+    };
   };
 
   // 1. The gate: two dragons on two posts, nose to nose under a helmet; and the two they were, on a church's door, each with its teeth in the other's neck.
@@ -330,10 +423,12 @@ export function rides(his: His) {
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) e.dot(s * 60 - 15 + i * 10, 112);
   }, { side: 0.5, low: [96, 0.66] });
   /** The air going out of it, `q` of the way: every column sinks at its own pace, and the skin creases. */
-  let skin: Pix | null = null;
+  const skins = new Map<string, Pix>();
+  const skin = () => { const k = `${flatSize(0.5)} ${hourOf()}`; let p = skins.get(k); if (!p) skins.set(k, (p = castle(0).pixels(true))); return p; };
   const SAGS = [0.1, 0.26, 0.44, 0.62, 0.78, 0.9] as const;
-  const sagging = (n: number): Frame => once(`fair castle sagging ${n} ${flatSize(0.5)} ${hourOf()}`, () => {
-    const from = (skin ??= castle(0).pixels(true));
+  const saggy = (n: number) => `fair castle sagging ${n} ${flatSize(0.5)} ${hourOf()}`;
+  const sagged = (n: number): Pix => {
+    const from = skin();
     const p = his.pix(from.w, from.h);
     const q = SAGS[n];
     for (let x = 0; x < p.w; x++) {
@@ -349,8 +444,11 @@ export function rides(his: His) {
       }
     }
     return p;
-  }, night("#181420"));
-  const sag = (n: number, x: number, y: number) => { const k = flatSize(0.5); stamp(sagging(n), Math.round(x - 92 * k) - 1, Math.round(y - 204 * k) - 1); };
+  };
+  const sagging = (n: number): Frame => once(saggy(n), () => { const p = halves.get(saggy(n)) ?? sagged(n); halves.delete(saggy(n)); return p; }, night("#181420"));
+  const sagSize = () => [Math.ceil(184 * flatSize(0.5)) + 2, Math.ceil(204 * flatSize(0.5)) + 2] as const;
+  const sag = (n: number, x: number, y: number) => { const k = flatSize(0.5); laidOut(sagging(n), sagSize(), Math.round(x - 92 * k) - 1, Math.round(y - 204 * k) - 1); };
+  const sagAhead = (n: number) => [...(n ? [] : [() => void skin()]), ...steps(() => saggy(n), ...sagSize(), () => void halves.set(saggy(n), sagged(n)), () => sagging(n))];
   /** `lit`: how many of its two windows have a candle in them. */
   const church = (lit: 0 | 1 | 2) => picture(`the church whole ${lit}`, [-92, 0, 92, 204], (e) => {
     const m = (c: string, u: number, dark = 0.92) => e.n(u > 0 ? mix(c, MOON, 0.18) : c, dark);
@@ -619,6 +717,7 @@ export function rides(his: His) {
   } as const satisfies Record<string, { hip: XY; lean: number; legs: readonly XY[]; arms: readonly XY[]; face: "oh" | "wry" }>;
   type Pose = keyof typeof POSES;
   const dir = (deg: number, n: number): XY => [Math.sin((deg * Math.PI) / 180) * n, -Math.cos((deg * Math.PI) / 180) * n];
+  const stars = new Map<string, Pix>();
   const whole = (how: Pose, turned = 0) => {
     const name = `all of him ${how} ${turned}`;
     const flat = picture(name, [-22, -4, 22, 40], (e) => {
@@ -646,7 +745,8 @@ export function rides(his: His) {
     }, { side: 0.76 });
     if (!turned) return flat;
     // Turned over in the air: the same picture, round its middle.
-    const spun = (on = false) => once(`${name} ${flatSize(0.76)} ${hourOf()}`, () => { const p = flat.pixels(on); const m = Math.ceil(Math.hypot(p.w, p.h)); return his.turn(p, turned, p.w / 2, p.h / 2, m, m, m / 2, m / 2); }, night("#181420"));
+    const lying = (on: boolean) => { const k = `${flatSize(0.76)} ${hourOf()} ${on}`; let p = stars.get(k); if (!p) stars.set(k, (p = flat.pixels(on))); return p; };
+    const spun = (on = false) => once(`${name} ${flatSize(0.76)} ${hourOf()}`, () => { const p = lying(on); const m = Math.ceil(Math.hypot(p.w, p.h)); return his.turn(p, turned, p.w / 2, p.h / 2, m, m, m / 2, m / 2); }, night("#181420"));
     return { ...flat, frame: spun, at: (x: number, y: number) => { const f = spun(); const k = flatSize(0.76); const m = Math.ceil(Math.hypot(Math.ceil(44 * k) + 2, Math.ceil(44 * k) + 2)); stamp(f, Math.round(x - m / 2), Math.round(y - 18 * k - m / 2)); } };
   };
 
@@ -890,7 +990,7 @@ export function rides(his: His) {
   }, { side: 1, rim: null });
   const balloon = picture("balloon", [-5, -1, 5, 11], (e) => { e.disc(0, 5.6, 4.2, (u, v) => (u > 1.6 && v > 6 ? "#ffd0e4" : u < -2 ? "#d8508c" : "#ff78b4"), 4.9); e.bar([0, 0.4], [0, 0.4], 1, "#d8508c"); }, { side: 1, rim: "#8c3c64" });
 
-  return { town, shore, shutter, grazing, child, balloon, slope, HOMES, wideOf, picture, gate, lamps, helmet, stave, castle, church, carousel, deck, old, mill, millFloor, stones, horse, wheel, tread, legs, gondola, bust, BUSTS, whole, POSES, TREAD, jib, tower, block, WHEEL, TURN, gallery, target, rampart, duck, TARGETS, fun, pupil, HAIR, ball, hall, spinner, hump, HUMPS, sag, sagging, SAGS, yoke, bowl, SEAT, mason, head, car, TRACK, glasses, LAMPS };
+  return { town, shore, shutter, grazing, child, balloon, slope, HOMES, wideOf, picture, gate, lamps, helmet, stave, castle, church, carousel, deck, old, mill, millFloor, stones, horse, wheel, tread, legs, gondola, bust, BUSTS, whole, POSES, TREAD, jib, tower, block, WHEEL, TURN, gallery, target, rampart, duck, TARGETS, fun, pupil, HAIR, ball, hall, spinner, hump, HUMPS, sag, sagAhead, SAGS, yoke, bowl, SEAT, mason, head, car, TRACK, glasses, LAMPS };
 }
 
 
@@ -903,7 +1003,13 @@ const HUBS = [[116, 71], [200, 121]] as const;
 
 /** The air round a ride that is lit: a breath of its light, `r` px, in few steps. One to a ride, copied. */
 const haze = (r: number, flat: number) => glow("fair", r, stepsOf("#ff90c4", 9, 0.17, 0.012), flat, 0.1);
-const aglow = (x: number, y: number, r: number, a: number, flat = 1) => { if (a > 0 && typeof document !== "undefined") lay(ctx(), haze(r, flat), x - view.camX - r, y - view.camY - Math.round(r * flat), a, false); };
+const aglow = (x: number, y: number, r: number, a: number, flat = 1) => {
+  if (a <= 0 || typeof document === "undefined") return;
+  const [sx, sy] = [Math.round(x - view.camX - r), Math.round(y - view.camY - Math.round(r * flat))];
+  // (A picture at rest is wider than the view, and `lay` paints no more than the view shows.)
+  if (resting) ctx().drawImage(whole(haze(r, flat)), sx, sy);
+  else lay(ctx(), haze(r, flat), sx, sy, a, false);
+};
 
 /**
  * The still water has all of it once more: what is on the near layer over the pool's edge, turned over (`falling.ts`'s `mirror`, from that layer's own
@@ -988,13 +1094,14 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     const s = size(0.5);
     const lit = (on: boolean) => { P.lamps.at(x, y, on); P.gate(0, true).at(x, y, on); };
     const cap = Math.round(y - 161 * s);
-    aglow(x, y - 96 * s, Math.round(118 * s), dim(age));
-    if (age < 0) { lit(true); P.helmet.at(x, cap, true); return; }
-    faint(view.reduced ? 1 : (age - 8) / 42, () => P.stave.at(x, y));
-    const q = view.reduced || age >= 36 ? 1 : age < 24 ? 0 : Math.floor((age - 24) / 3 + 1) / 4;
-    if (age < OUT && !view.reduced) sweep(x, y, 84 * s, age / OUT, () => lit(true), () => lit(false));
-    else P.gate(Math.min(1, q), age < 19 && !view.reduced).at(x, y);
-    if (view.reduced || age > 90) return;
+    const air = () => aglow(x, y - 96 * s, Math.round(118 * s), dim(age));
+    if (age < 0) return atRest("gate lit", x, y, [120 * s, 216 * s, 24 * s], () => { air(); lit(true); P.helmet.at(x, cap, true); });
+    if (view.reduced || age > 90) return atRest("gate dark", x, y, [108 * s, P.stave.box[3] * s + 3, 4], () => { P.stave.at(x, y); P.gate(1, false).at(x, y); });
+    air();
+    faint((age - 8) / 42, () => P.stave.at(x, y));
+    const q = age >= 36 ? 1 : age < 24 ? 0 : Math.floor((age - 24) / 3 + 1) / 4;
+    if (age < OUT) sweep(x, y, 84 * s, age / OUT, () => lit(true), () => lit(false));
+    else P.gate(Math.min(1, q), age < 19).at(x, y);
     // The lamps come down like peas; two pairs of dark glasses; and the helmet, that had only their noses to stand on.
     if (age >= OUT) for (const [i, [u, v]] of P.LAMPS.entries()) { const f = age - OUT - rnd(i, 1) * 16; const h = v * s - fell(f); if (h > 0) R(Math.round(x + (u + (rnd(i, 2) - 0.5) * Math.max(0, f) * 0.6) * s), Math.round(y - h), 2, 2, i % 2 ? "#8c84a0" : "#c8c0d0"); }
     if (age >= 19) for (const d of [-1, 1]) P.glasses.at(Math.round(x + d * (20 + (age - 19) * 0.5) * s), Math.round(y - 158 * s + fell(age - 19)));
@@ -1005,8 +1112,10 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
   // 2. The castle.
   const castles: Worn["draw"] = (x, y, age, t) => {
     const s = size(0.5);
-    aglow(x, y - 90 * s, Math.round(124 * s), dim(age));
-    if (age < 0) return P.castle(view.reduced ? 1 : Math.round(1 + Math.sin(t * 0.045))).at(x, y, true);
+    const air = () => aglow(x, y - 90 * s, Math.round(124 * s), dim(age));
+    const full = view.reduced ? 1 : Math.round(1 + Math.sin(t * 0.045));
+    if (age < 0) return atRest(`castle ${full}`, x, y, [126 * s, 216 * s, 36 * s], () => { air(); P.castle(full).at(x, y, true); });
+    air();
     P.church(view.reduced || age >= 84 ? 2 : age >= 64 ? 1 : 0).at(x, y);
     if (view.reduced || age >= 62) return;
     if (age === 8 || age === 30) his.heard.x = x;
@@ -1023,7 +1132,7 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
   const WALKED = 620;
   const carousels: Worn["draw"] = (x, y, age, t) => {
     const s = size(SIDE);
-    for (let n = 0; n < 5; n++) P.old(n < 4 ? n % 3 : 3).at(Math.round(x - 116 * s) + n * Math.round(96 * s), y);
+    atRest("the old wall", x + 124 * s, y, [246 * s, 12 * s + 3, 114 * s + 3], () => { for (let n = 0; n < 5; n++) P.old(n < 4 ? n % 3 : 3).at(Math.round(x - 116 * s) + n * Math.round(96 * s), y); });
     const ride = (i: number, at: number) => { const a = (i / HORSES) * Math.PI * 2 + (view.reduced ? 0.3 : at * 0.0088); return { a, u: Math.sin(a) * 68, d: Math.cos(a), up: 22 + (view.reduced ? 0 : Math.sin(at * 0.05 + i * 2.1) * 5) }; };
     aglow(x, y - 100 * s, Math.round(124 * s), dim(age));
     const lit = () => {
@@ -1088,9 +1197,11 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     const place = (deg: number, r: number): XY => [Math.round(x + Math.sin((deg * Math.PI) / 180) * r * s), Math.round(y + Math.cos((deg * Math.PI) / 180) * r * s)];
     const frame = (n: number) => ((n % P.TURN) + P.TURN) % P.TURN;
     const cabins = (draw: (i: number, gx: number, gy: number) => void) => { for (let i = 1; i < 12; i++) draw(i, ...(place(whole * FINE + i * 30, 97) as [number, number])); };
-    aglow(x, y, Math.round(142 * s), dim(age));
+    const air = () => aglow(x, y, Math.round(142 * s), dim(age));
+    if (age >= 0) air();
     const fair = () => {
-      P.legs.at(x, y, true);
+      if (age < 0) atRest("wheel's legs", x, y, [144 * s, 144 * s, 202 * s + 3], () => { air(); P.legs.at(x, y, true); });
+      else P.legs.at(x, y, true);
       P.wheel(frame(whole)).at(x, y, true);
       cabins((i, gx, gy) => P.gondola(i % 3).at(gx, gy, true));
       const [gx, gy] = place(whole * FINE, 97);
@@ -1117,7 +1228,7 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
       P.legs.at(x, y);
       P.tread((((Math.round((d - gone) / FINE) % P.TREAD) + P.TREAD) % P.TREAD)).at(x, y);
     };
-    if (view.reduced) return crane();
+    if (view.reduced || age > 320) return atRest(`crane ${Math.round((d - gone) / FINE) % P.TREAD}`, x, y, [176 * s, 146 * s, 202 * s + 3], crane);
     sweep(x, y + 60, 110 * s, age / OUT, fair, crane);
     // The others' helmets drop, one after another.
     if (age < 80) cabins((i, gx, gy) => { const f = age - 10 - ((i * 5) % 11) * 2; const fy = gy + Math.round(fell(f)); if ((age >= OUT * 0.5 || f > 0) && fy < at.town + 10) P.gondola(i % 3).at(gx + Math.round(Math.max(0, f) * (i % 2 ? 0.3 : -0.3)), fy, false); });
@@ -1140,11 +1251,17 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     const lane = (i: number, at: number) => (((i * 34 + at * 0.16) % 204) + 204) % 204 - 102;
     const tin = (at: number) => { for (let i = 0; i < 6; i++) { const u = lane(i, view.reduced ? 0 : at); if (Math.abs(u) < 96) P.duck(false, 0).at(Math.round(x + u * s), Math.round(y - 84 * s), true); } };
     const marks = (draw: (i: number, tx: number, ty: number) => void) => { for (const [i, u] of P.TARGETS.entries()) draw(i, Math.round(x + u * s), Math.round(y - 56 * s)); };
-    aglow(x, y - 66 * s, Math.round(140 * s), dim(age, DOWN), 0.7);
-    const lit = () => { P.gallery.at(x, y, true); tin(t - Math.max(0, age)); marks((_i, tx, ty) => P.target("round").at(tx, ty, true)); };
-    if (age < 0) return lit();
+    const air = () => aglow(x, y - 66 * s, Math.round(140 * s), dim(age, DOWN), 0.7);
+    const round = () => marks((_i, tx, ty) => P.target("round").at(tx, ty, true));
+    const lit = () => { P.gallery.at(x, y, true); tin(t - Math.max(0, age)); round(); };
+    if (age < 0) {
+      atRest("gallery lit", x, y, [142 * s, 166 * s, 34 * s], () => { air(); P.gallery.at(x, y, true); });
+      tin(t);
+      return atRest("targets", x, y, [108 * s, 76 * s, 0], round);
+    }
+    air();
     const dark = () => { P.rampart.at(x, y); marks((i, tx, ty) => { const f = view.reduced ? 99 : age - (i + 0.5) * (DOWN / 7); P.target(f < 6 ? "round" : f < 10 ? "edge" : i).at(tx, ty); }); };
-    if (view.reduced) return dark();
+    if (view.reduced || age > 240) return atRest("gallery dark", x, y, [118 * s, P.rampart.box[3] * s + 3, 4], dark);
     sweep(x, y, 112 * s, age / DOWN, lit, dark);
     // The ducks have been waiting for this.
     for (let i = 0; i < 6; i++) {
@@ -1161,7 +1278,7 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
   const houses: Worn["draw"] = (x, y, age, _t, me) => {
     const s = size(0.52);
     const now = view.reduced && age >= 0 ? PAST : age;
-    aglow(x, y - 90 * s, Math.round(128 * s), dim(age));
+    const air = () => aglow(x, y - 90 * s, Math.round(128 * s), dim(age));
     const hair = () => {
       for (const [i, h] of P.HAIR.entries()) {
         const f = now < 0 ? 0 : now >= PAST ? 1 : clamp((now - 10 - ((i * 8) % 21) * 1.1) / 28);
@@ -1174,15 +1291,16 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     };
     const eyes = (dx: number, dy: number, on: boolean) => { for (const d of [-1, 1]) P.pupil.at(Math.round(x + (d * 25 + dx) * s), Math.round(y - (87 + dy) * s), on); };
     const falling = now >= 0 && now < 60;
+    if (now >= 0) air();
     if (now < 0) {
-      hair();
-      P.fun.at(x, y, true);
+      atRest("house lit", x, y, [144 * s, 224 * s, 40 * s], () => { air(); hair(); P.fun.at(x, y, true); });
       // He follows whoever goes by with his eyes.
       const to = me.x <= 0 || view.reduced ? 0 : clamp((me.x - x) / 90, -1, 1);
       eyes(Math.round(to * 5), -2, true);
       P.spinner(false).at(Math.round(x - 80 * s), y, true);
       return;
     }
+    if (now > 64) return atRest("house dark", x, y, [144 * s, 224 * s, 40 * s], () => { P.hall(3).at(x, y); hair(); P.spinner(true).at(Math.round(x - 64 * s), y); });
     if (!falling) { P.hall(3).at(x, y); hair(); P.spinner(true).at(Math.round(x - 64 * s), y); return; }
     if (now < OUT) sweep(x, y, 84 * s, now / OUT, () => { hair(); P.fun.at(x, y, true); eyes(0, -2, true); }, () => { hair(); P.fun.at(x, y); eyes(now % 10 < 5 ? 5 : -5, 0, false); });
     else {
@@ -1202,7 +1320,8 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     if (view.reduced ? age >= 0 : age > 130) return;
     const place = (n: number): XY => { const [u, v] = P.TRACK[Math.max(0, Math.min(P.TRACK.length - 1, n))]; return [Math.round(x + u * s), Math.round(y - v * s)]; };
     const humps = (on: boolean) => { for (const [i, [u, , up]] of P.HUMPS.entries()) { const sunk = age < 0 ? 0 : smooth((age - 20 - i * 7) / 26); if (sunk < 1) P.hump(i).at(Math.round(x + u * s), y + Math.round(sunk * (up + 30) * s), on); } };
-    aglow(x + 10 * s, y - 40 * s, Math.round(170 * s), dim(age, 20), 0.6);
+    const air = () => aglow(x + 10 * s, y - 40 * s, Math.round(170 * s), dim(age, 20), 0.6);
+    if (age >= 0) air();
     const N = P.TRACK.length + CARS * 4;
     const from = view.reduced ? 74 : Math.floor(((t - Math.max(0, age)) * 0.42) % N);
     const train = (on: boolean) => {
@@ -1217,25 +1336,51 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
         else P.head(Math.round((Math.atan2(b3[1] - a[1], b3[0] - a[0]) * 180) / Math.PI / 15) * 15).at(cx, cy - Math.round(12 * s) + drop, on);
       }
     };
-    if (age < 0) { humps(true); train(true); return; }
+    if (age < 0) { atRest("coaster", x, y, [264 * s, 158 * s, 66 * s], () => { air(); humps(true); }); train(true); return; }
     const half = 200 * s;
     sweep(x + 60 * s, y, half, age / 20, () => { humps(true); train(true); }, () => { humps(false); train(false); });
     for (const [i, [u, half2, up]] of P.HUMPS.entries()) for (const d of [-1, 1]) his.splash(Math.round(x + (u + d * half2) * s), y, Math.round(age - 24 - i * 7), Math.round(8 + up * 0.05));
   };
 
-  // Their pictures, one half of one a frame, in the order they are wanted in.
-  const all = <T,>(list: readonly T[], of: (v: T) => readonly (() => Frame | void)[]) => list.flatMap(of);
+  // Their pictures, a step a frame, in the order they are wanted in by one who runs from the first step: a ride's lit self as it comes into view, what
+  // it was before its flag. (What the first picture shows is made by it.)
+  const all = <T,>(list: readonly T[], of: (v: T) => readonly Step[]) => list.flatMap(of);
   const upTo = (n: number) => Array.from({ length: n }, (_, i) => i);
   const [lit, unlit] = [true, false];
-  const AHEAD = {
-    gate: [...P.lamps.ahead(lit), ...P.gate(0, true).ahead(lit), ...P.helmet.ahead(lit), ...P.stave.ahead(), ...P.lamps.ahead(), ...P.gate(0, true).ahead(), ...P.helmet.ahead(), ...P.glasses.ahead(), ...all([0, 0.25, 0.5, 0.75, 1], (q) => P.gate(q, false).ahead())],
-    castle: [...all([0, 1, 2], (n) => P.castle(n).ahead(lit)), ...all([0, 1, 2] as const, (n) => P.church(n).ahead()), ...upTo(P.SAGS.length).map((n) => () => P.sagging(n))],
-    carousel: [...all(upTo(4), (n) => P.old(n).ahead()), ...P.carousel.ahead(lit), ...P.deck.ahead(lit), ...all(upTo(6), (n) => P.horse(n % 3, 8, 0, true, n > 2).ahead(lit)), ...P.mill.ahead(), ...P.millFloor.ahead(), ...P.stones.ahead(), ...all(upTo(6), (n) => P.horse(n % 3, 8, 0, false, n > 2).ahead()), ...all(upTo(5), (k) => all(upTo(3), (n) => P.horse(n, 4, k - 1, false, false).ahead())), ...all(upTo(5), (k) => P.horse(0, 4, k - 1, false, true).ahead())],
-    wheel: [...P.legs.ahead(lit), ...all(upTo(P.TURN), (n) => P.wheel(n).ahead(lit)), ...all(upTo(3), (n) => P.gondola(n).ahead(lit)), ...P.yoke.ahead(lit), ...P.bowl.ahead(lit), ...all(Object.keys(P.BUSTS) as (keyof typeof P.BUSTS)[], (n) => P.bust(n).ahead(lit)), ...P.legs.ahead(), ...P.jib.ahead(), ...P.tower.ahead(), ...all([lit, unlit], (n) => P.block(n).ahead()), ...all([lit, unlit], (n) => P.mason(n).ahead()), ...all(upTo(P.TREAD), (n) => P.tread(n).ahead()), ...all(upTo(3), (n) => P.gondola(n).ahead()), ...P.bust("sees").ahead(), ...P.bowl.ahead(), ...all((Object.keys(P.POSES) as (keyof typeof P.POSES)[]).filter((h) => h !== "star"), (h) => P.whole(h).ahead()), ...all(upTo(8), (n) => P.whole("star", n * 45).ahead()), ...upTo(6).map(() => () => void ripplesSoon(upright() ? DEEP.tall : DEEP.wide))],
-    gallery: [...P.gallery.ahead(lit), ...P.duck(false, 0).ahead(lit), ...P.target("round").ahead(lit), ...P.rampart.ahead(), ...P.target("round").ahead(), ...P.target("edge").ahead(), ...all(P.TARGETS.map((_, i) => i), (n) => P.target(n).ahead()), ...all([0, 1], (n) => P.duck(true, n).ahead())],
-    house: [...P.fun.ahead(lit), ...all([0, 1, 2], (n) => P.ball(n, false).ahead(lit)), ...P.pupil.ahead(lit), ...P.spinner(false).ahead(lit), ...P.fun.ahead(), ...P.pupil.ahead(), ...all([0, 1, 2], (n) => P.ball(n, true).ahead()), ...all(upTo(4), (n) => P.hall(n).ahead()), ...P.spinner(true).ahead()],
-    coaster: [...all([lit, unlit], (on) => all(upTo(P.HUMPS.length), (n) => P.hump(n).ahead(on))), ...P.car.ahead(lit), ...P.car.ahead(), ...all([lit, unlit], (on) => all(upTo(13), (n) => P.head((n - 6) * 15).ahead(on))), ...P.town.ahead(), ...all(upTo(4), (n) => P.shutter(n).ahead()), ...P.grazing(0).ahead(), ...P.child.ahead(), ...P.balloon.ahead()]
+  /** A ride's glow, two strips of it a frame. */
+  const airOf = (r: number, side: number, flat = 1): Step[] => {
+    const wide = Math.round(r * size(side));
+    return upTo(Math.ceil((wide * 2) / 64)).map(() => () => (typeof document === "undefined" || [0, 1].filter(() => soon(haze(wide, flat))).length ? undefined : DONE));
   };
+  const busts = (list: readonly (keyof typeof P.BUSTS)[]) => all(list, (n) => P.bust(n).ahead(lit));
+  const poses = (Object.keys(P.POSES) as (keyof typeof P.POSES)[]).filter((h) => h !== "star");
+  // The gate goes at the first flag. The castle is in view by then, and on its side from the first step, with the carousel close behind it.
+  const gateDark = [...P.stave.ahead(), ...P.gate(0, true).ahead(), ...P.lamps.ahead(), ...P.helmet.ahead(), ...P.glasses.ahead()];
+  const wayDown = all([0, 0.25, 0.5, 0.75, 1], (q) => P.gate(q, false).ahead());
+  const castleLit = [...all([2], (n) => P.castle(n).ahead(lit)), ...airOf(124, 0.5), ...all([1, 0], (n) => P.castle(n).ahead(lit))];
+  const carouselLit = [...all(upTo(4), (n) => P.old(n).ahead()), ...airOf(124, SIDE), ...P.carousel.ahead(lit), ...P.deck.ahead(lit), ...all(upTo(6), (n) => P.horse(n % 3, 8, 0, true, n > 2).ahead(lit))];
+  const queue: Step[] = [
+    ...(upright() ? [...gateDark, ...castleLit, ...wayDown, ...carouselLit] : [...castleLit, ...carouselLit, ...gateDark, ...wayDown]),
+    // The wheel as it stands until the third flag.
+    ...airOf(142, 0.46), ...P.legs.ahead(lit), ...P.wheel(0).ahead(lit), ...all(upTo(3), (n) => P.gondola(n).ahead(lit)), ...P.yoke.ahead(lit), ...P.bowl.ahead(lit), ...busts(["great", "bites"]),
+    ...P.church(0).ahead(), ...all(upTo(P.SAGS.length), P.sagAhead), ...all([1, 2] as const, (n) => P.church(n).ahead()),
+    ...P.mill.ahead(), ...P.millFloor.ahead(), ...P.stones.ahead(), ...all(upTo(6), (n) => P.horse(n % 3, 8, 0, false, n > 2).ahead()), ...all(upTo(5), (k) => all(upTo(3), (n) => P.horse(n, 4, k - 1, false, false).ahead())), ...all(upTo(5), (k) => P.horse(0, 4, k - 1, false, true).ahead()),
+    ...all(upTo(P.TURN), (n) => P.wheel(n).ahead(lit)), ...busts(["sees", "away", "hides", "peeks"]), ...upTo(6).map((): Step => () => (ripplesSoon(upright() ? DEEP.tall : DEEP.wide) ? undefined : DONE)),
+    ...airOf(140, 0.6, 0.7), ...P.gallery.ahead(lit), ...P.duck(false, 0).ahead(lit), ...P.target("round").ahead(lit),
+    ...P.legs.ahead(), ...P.jib.ahead(), ...P.tower.ahead(), ...all([lit, unlit], (n) => P.block(n).ahead()), ...all([lit, unlit], (n) => P.mason(n).ahead()), ...all(upTo(P.TREAD), (n) => P.tread(n).ahead()), ...all(upTo(3), (n) => P.gondola(n).ahead()), ...P.bust("sees").ahead(), ...P.bowl.ahead(), ...all(poses, (h) => P.whole(h).ahead()), ...upTo(8).map((n) => () => P.whole("star", n * 45).frame()),
+    ...airOf(128, 0.52), ...P.fun.ahead(lit), ...all([0, 1, 2], (n) => P.ball(n, false).ahead(lit)), ...P.pupil.ahead(lit), ...P.spinner(false).ahead(lit),
+    ...P.rampart.ahead(), ...P.target("round").ahead(), ...P.target("edge").ahead(), ...all(P.TARGETS.map((_, i) => i), (n) => P.target(n).ahead()), ...all([0, 1], (n) => P.duck(true, n).ahead()),
+    ...airOf(170, 0.6, 0.6), ...all(upTo(P.HUMPS.length), (n) => P.hump(n).ahead(lit)), ...P.car.ahead(lit), ...all(upTo(13), (n) => P.head((n - 6) * 15).ahead(lit)),
+    ...P.fun.ahead(), ...P.pupil.ahead(), ...all([0, 1, 2], (n) => P.ball(n, true).ahead()), ...all(upTo(4), (n) => P.hall(n).ahead()), ...P.spinner(true).ahead(),
+    ...all(upTo(P.HUMPS.length), (n) => P.hump(n).ahead()), ...P.car.ahead(), ...all(upTo(13), (n) => P.head((n - 6) * 15).ahead()),
+    ...P.town.ahead(), ...all(upTo(4), (n) => P.shutter(n).ahead()), ...P.grazing(0).ahead(), ...P.child.ahead(), ...P.balloon.ahead()
+  ];
+  let asked = 0;
+  const next = (): Frame | void => {
+    while (asked < queue.length) { const f = queue[asked++](); if (f !== DONE) return f; }
+  };
+  /** Each ride's share of the frames: the queue is one, and is through it when the last of them is asked. */
+  const AHEAD = Array.from({ length: Math.ceil(queue.length / 7) }, () => next);
   // The end. Nobody is joking.
   atDawn = (d, t, row, right) => {
     const a = smooth((d - 0.12) / 0.62);
@@ -1262,10 +1407,10 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     }
     g.globalAlpha = a;
     const up = since(7, at.flags[6] + 400, at.quay - 30);
-    const at0 = P.shore();
-    P.shutter(up < 40 ? 0 : view.reduced ? 3 : up < 52 ? 1 : up < 110 ? 2 : 3).at(x + at0.house + 2, y - 4);
-    P.grazing(0).at(x + at0.horse, y - 2);
-    const [cx, cy] = [x + at0.child, y - 2];
+    const asked = P.shore();
+    P.shutter(up < 40 ? 0 : view.reduced ? 3 : up < 52 ? 1 : up < 110 ? 2 : 3).at(x + asked.house + 2, y - 4);
+    P.grazing(0).at(x + asked.horse, y - 2);
+    const [cx, cy] = [x + asked.child, y - 2];
     const sway = view.reduced ? 0 : Math.round(Math.sin(t * 0.018) * 1.4);
     P.child.at(cx, cy);
     for (let k = 0; k < 14; k++) R(cx + 3 + Math.round((sway * k) / 14), cy - 9 - k, 1, 1, "#e8c8c0");
@@ -1273,13 +1418,13 @@ export function hisGamlebyen(his: His, at: { street: number; wall: number; bank:
     g.globalAlpha = 1;
   };
   return [
-    { name: "gate", flag: 0, at: 0.4, own: true, shines: true, half: 110, ends: 130, x: near(F[0], -10), y: () => at.street + lift(), ahead: AHEAD.gate, draw: gates },
-    { name: "castle", flag: 1, at: 0.4, own: true, shines: true, half: 100, ends: 130, x: near(F[1], 10), y: () => at.street + lift(), ahead: AHEAD.castle, draw: castles },
-    { name: "carousel", flag: 2, at: 0.4, own: true, shines: true, half: 330, ends: 620, x: near(F[2], 10), y: () => at.wall + lift(), ahead: AHEAD.carousel, draw: carousels },
-    { name: "wheel", flag: 3, at: 0.4, own: true, shines: true, half: 460, ends: 330, x: near(F[3], -50), y: () => at.town, ahead: AHEAD.wheel, draw: wheels },
-    { name: "gallery", flag: 4, at: 0.4, own: true, shines: true, half: 240, ends: 240, x: near(F[4], 10), y: () => at.market + lift(), ahead: AHEAD.gallery, draw: galleries },
-    { name: "house", flag: 5, at: 0.4, own: true, shines: true, half: 130, ends: 130, x: near(F[5], 0), y: () => at.quay + lift(), ahead: AHEAD.house, draw: houses },
-    { name: "coaster", flag: 6, at: 0.4, own: true, shines: true, half: 270, ends: 130, x: near(F[6], 60), y: () => at.quay + 16 + lift(), ahead: AHEAD.coaster, draw: coasters }
+    { name: "gate", flag: 0, at: 0.4, own: true, shines: true, half: 110, ends: 130, x: near(F[0], -10), y: () => at.street + lift(), ahead: AHEAD, draw: gates },
+    { name: "castle", flag: 1, at: 0.4, own: true, shines: true, half: 100, ends: 130, x: near(F[1], 10), y: () => at.street + lift(), ahead: AHEAD, draw: castles },
+    { name: "carousel", flag: 2, at: 0.4, own: true, shines: true, half: 330, ends: 620, x: near(F[2], 10), y: () => at.wall + lift(), ahead: AHEAD, draw: carousels },
+    { name: "wheel", flag: 3, at: 0.4, own: true, shines: true, half: 460, ends: 330, x: near(F[3], -50), y: () => at.town, ahead: AHEAD, draw: wheels },
+    { name: "gallery", flag: 4, at: 0.4, own: true, shines: true, half: 240, ends: 240, x: near(F[4], 10), y: () => at.market + lift(), ahead: AHEAD, draw: galleries },
+    { name: "house", flag: 5, at: 0.4, own: true, shines: true, half: 130, ends: 130, x: near(F[5], 0), y: () => at.quay + lift(), ahead: AHEAD, draw: houses },
+    { name: "coaster", flag: 6, at: 0.4, own: true, shines: true, half: 270, ends: 130, x: near(F[6], 60), y: () => at.quay + 16 + lift(), ahead: AHEAD, draw: coasters }
   ];
 }
 /** Long since. */
