@@ -21,7 +21,7 @@ import { STORY } from "../game/story";
 import { mirrorBall } from "../alive/invasion";
 import { rockets } from "../alive/rockets";
 import { ownLight } from "../alive/things";
-import { before, gold, landed } from "./kartGold";
+import { GOLD_AT, before, gold, landed } from "./kartGold";
 import { custom, drawProp, hash } from "../alive/ground";
 import { CONCRETE, leg } from "../alive/props";
 import { inTheGround, underBand } from "../alive/upright";
@@ -726,6 +726,20 @@ const ballBracket = (px: number, py: number) => {
   return null;
 };
 
+/**
+ * How much higher than the rune's stone a station's gold hangs: over the roof that stands behind it (Langkaia's, Rådhuset's west tower,
+ * Holmenkollen's jump), for an empty ring is lost on brick; and on 17 May over the flags, which fly where it hangs.
+ */
+const OVER: number[] = [];
+export function goldOver(i: number, flags = false) {
+  if (OVER[i] === undefined) {
+    let roof = 0;
+    for (let x = SKY_W / 2 + GOLD_AT.x; x < SKY_W / 2 + GOLD_AT.x + 12; x++) for (let r = SKY_H; r > roof; r--) if (skyPixels(i).a[(SKY_H - r) * SKY_W + x]) roof = r;
+    OVER[i] = Math.min(12, Math.max(0, roof + GOLD_AT.y + 13));
+  }
+  return Math.max(OVER[i], flags ? 9 : 0);
+}
+
 /** Behind a station: its place's skyline, and its rune stone above it: gold with a tick once the level is cleared; and then where its bracteate is, or is not (order 144). */
 function stationBack(i: number, cleared: boolean, clean: boolean, t: number, y: Shown, found: readonly string[]) {
   const x = stationX(i);
@@ -740,8 +754,7 @@ function stationBack(i: number, cleared: boolean, clean: boolean, t: number, y: 
     mirrorBall(x + 13, LINE_Y - 40, t, 7);
   }
   if (clean) waffle(x + 9, LINE_Y - 37);
-  // On 17 May over the flags, which fly where it hangs.
-  if (cleared) gold(i, x, LINE_Y - (y.flags ? 9 : 0), t, found, SLOT, SLOT_NIGHT);
+  if (cleared) gold(i, x, LINE_Y - goldOver(i, y.flags > 0), t, found, SLOT, SLOT_NIGHT);
 }
 
 /**

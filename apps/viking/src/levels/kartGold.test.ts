@@ -4,7 +4,7 @@ import { fresh, type Progress } from "../game/progress";
 import "../alive/things";
 import { ORDER } from "./index";
 import { LINE_Y, STATIONS, kartDef, stationX } from "./kart";
-import { kartArt } from "./kartArt";
+import { goldOver, kartArt } from "./kartArt";
 import { GOLD_AT, before, gold, landed } from "./kartGold";
 import type { View } from "./types";
 
@@ -28,7 +28,7 @@ function look(p: Progress, t: number, camX = 0, reduced = false): Set<string>[] 
   const v = { t, alpha: 1, now: new Date("2026-06-10T12:00:00Z"), him: { x: 0, y: 0 }, sky: { phase: "day", snow: 0 }, doors: new Map(), flags: [], enemies: [], troll: null, flourish: null, cleared: p.cleared } as unknown as View;
   kartDef(p, kartArt).art.back!(v);
   return STATIONS.map((_, i) => {
-    const [x, y] = [stationX(i) + GOLD_AT.x, LINE_Y + GOLD_AT.y];
+    const [x, y] = [stationX(i) + GOLD_AT.x, LINE_Y + GOLD_AT.y - goldOver(i)];
     return new Set(got.filter((r) => r.w <= 8 && r.h <= 8 && r.x >= x && r.x + r.w <= x + 12 && r.y >= y && r.y + r.h <= y + 12).map((r) => r.c));
   });
 }

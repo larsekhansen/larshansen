@@ -1,6 +1,7 @@
 import { R, light, mix, view } from "@larshansen/pixelkit/paint";
 import { COIN, WHITE } from "@larshansen/pixelkit/palette";
 import { BRACTEATE_MAP, GOLD_INK, ownLight } from "../alive/things";
+import { custom, drawProp } from "../alive/ground";
 import { ORDER } from "./index";
 
 // Where the gold is, on the line map (order 144, ADR 0124): beside the rune stone of a station he has cleared, the bracteate he found
@@ -30,10 +31,20 @@ const FALL = 26;
 const SHINE = 40;
 
 /** The hollow where one is missing: a shade, no more. */
-const HOLLOW = "rgba(31, 26, 23, 0.14)";
+const HOLLOW = "rgba(31, 26, 23, 0.16)";
+const PALE = "rgba(255, 255, 255, 0.4)";
 
-/** Loop, disc and beast, `w` wide as it turns. */
+/** Loop, disc and beast as it hangs still: one piece, made once and copied. */
+const HANGING = (px: number, py: number) => (py < 2 ? (px === 5 || px === 6 ? (px === 5 && py === 0 ? GOLD_INK.L : COIN.goldDark) : null) : BRACTEATE_MAP[py - 2][px] === "." ? null : GOLD_INK[BRACTEATE_MAP[py - 2][px]]);
+
+/** The same, `w` wide as it turns. */
 function disc(x: number, y: number, w: number) {
+  if (w === W) {
+    drawProp(custom("kart gold", W, W + 2, HANGING), x, y - 2, W);
+    // After dark its rim glows, as the rune stone's frame does beside it; the beast stays dark on it.
+    for (const [dx, dy, lw, lh] of GLOWS) ownLight(x + dx, y + dy, lw, lh);
+    return;
+  }
   const left = x + Math.floor((W - w) / 2);
   R(x + 5, y - 2, 2, 2, COIN.goldDark);
   R(x + 5, y - 2, 1, 1, GOLD_INK.L);
@@ -44,8 +55,6 @@ function disc(x: number, y: number, w: number) {
       R(left + c, y + r, 1, 1, GOLD_INK[w < 7 && c === w - 1 && ch !== "D" ? "d" : ch]);
     }
   }
-  // After dark its rim glows, as the rune stone's frame does beside it; the beast stays dark on it.
-  if (w === W) for (const [dx, dy, lw, lh] of GLOWS) ownLight(x + dx, y + dy, lw, lh);
 }
 /** The rim, in runs. */
 const GLOWS = BRACTEATE_MAP.flatMap((row, y) => {
@@ -55,15 +64,19 @@ const GLOWS = BRACTEATE_MAP.flatMap((row, y) => {
 
 function empty(x: number, y: number, ink: string, night: string) {
   for (const [dx, dy, w] of [[4, 2, 4], [3, 3, 6], [2, 4, 8], [2, 5, 8], [2, 6, 8], [2, 7, 8], [3, 8, 6], [4, 9, 4]]) R(x + dx, y + dy, w, 1, HOLLOW);
+  // Over whatever stands behind it (Holmenkollen's jump, a brick tower): each dash has a pale pixel under it.
+  for (const [dx, dy] of RING) R(x + dx, y + dy + 1, 1, 1, PALE);
   for (const [dx, dy] of [...RING, [5, -2], [6, -2]] as const) {
     R(x + dx, y + dy, 1, 1, ink);
     light(x + dx, y + dy, 1, 1, "window", night);
   }
 }
 
-/** All of it found: the string they were worn on, a bead of gold and one of glass on each side of the loop. */
+/** All of it found: the string they were worn on, a bead of gold and one of glass on each side of the loop, and the cord they are on. */
 const GLASS = "#2f6f8f";
+const CORD = "#5f5646";
 function beads(x: number, y: number) {
+  for (const [dx, dy] of [[-2, -6], [1, -4], [4, -2], [7, -2], [10, -4], [13, -6]]) R(x + dx, y + dy, 1, 1, CORD);
   for (const [dx, dy, c] of [[2, -3, COIN.goldDark], [8, -3, COIN.goldDark], [-1, -5, GLASS], [11, -5, GLASS]] as const) {
     R(x + dx, y + dy, 2, 2, c);
     R(x + dx, y + dy, 1, 1, mix(c, WHITE, 0.5));
@@ -75,6 +88,7 @@ function beads(x: number, y: number) {
 export function gold(i: number, x: number, line: number, t: number, bracteates: readonly string[], ink: string, night: string) {
   const id = ORDER[i];
   const [gx, gy] = [x + GOLD_AT.x, line + GOLD_AT.y];
+  if (gx > view.camX + view.w + 4 || gx + W < view.camX - 4) return;
   if (!bracteates.includes(id)) return empty(gx, gy, ink, night);
   had ??= bracteates;
   let age = Infinity;
