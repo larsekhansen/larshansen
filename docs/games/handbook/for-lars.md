@@ -816,6 +816,8 @@ Only the big wheel, over the water. He is in it:
 https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=1500
 Only the harbour, and the morning after it:
 https://larshansen.dev/viking/?debug&told&level=gamlebyen&x=3900
+(There the whole sky goes dark at the one flag. From the
+start it takes seven.)
 1. When a ride goes dark, do you see at once what it is
    instead? Which one did you not get?
 2. Does it get darker for you from flag to flag, and is
