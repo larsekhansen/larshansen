@@ -17,11 +17,15 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. All sixteen levels are dressed (#457).
+Order 144, keep him moving (`orders/144-keep-him-moving.md`, branch `keep-moving`): Rådhuset as a trial behind an address, where a jump keeps the speed of what it left and the rides come to him, so that Lars can answer #448 and #471 by playing (P3, S2, S4); and the line's map shows which stations still hide their gold (S6, S1). The live rules do not change.
+
+Written and waiting its turn: order 145, as light as before (what ten rounds of dressing cost a frame and a page's memory; T1).
 
 ## Next
 
-**Every order says which of the three promises it serves** ([ADR 0108](../../adr/0108-what-it-should-feel-like.md), the lead's draft for Lars). **What comes first since 25 December** is the independent look's list ([`../aspects/reassessed-2026-12-24.md`](../aspects/reassessed-2026-12-24.md)): the looks have been
+**Every order says which of the three promises it serves** ([ADR 0108](../../adr/0108-what-it-should-feel-like.md), the lead's draft for Lars). **What comes first since 28 December** is the independent look at the whole dressed game ([`../aspects/reassessed-2026-12-28.md`](../aspects/reassessed-2026-12-28.md)): it has got prettier since order 129 and not better to play. The dressing-up is finished; no new dressing and no new jokes at flags. Its five changes: (1) keep him moving: a jump keeps the ride's speed, and the waits are cut
+(Lars's to decide; order 144 builds it at Rådhuset behind an address so that he can play the answer); (2) the signs talk less while he runs (the lead's; amends ADR 0114); (3) a reason to run a level again: the map shows whose gold is missing (order 144), then a faint ghost of his best run; (4) him first in the lane: Slottet's street and Ekeberg's contrast, last one glow colour for what hurts; (5) a last fight that turns (Lars's, #448).
+Order 145 (lighter frames) goes in between. **Before that, since 25 December,** the list was the independent look's of the 24th ([`../aspects/reassessed-2026-12-24.md`](../aspects/reassessed-2026-12-24.md)): the looks have been
 polished while the play stood still. Its five changes: (1) Loki in the first half minute, at Langkaia, without new words (done, order 128, PR #453); (2) the waiting taken out of the
 levels, Rådhuset first; (3) enemies that notice him (what they show, done, order 132, PR #464; what they do is not), and one new thing in the troll's and the plough's last round; (4) one step closer upright on line 1, tried on two levels (done in the eight that pass, order 130, PR #459);
 (5) the city turning from neon to plain at each flag, after (1) (done in the first three levels, order 129, PR #456). **2 and 3 change difficulty and wait for Lars's word (#448)**, and so does having three to five new players watched.

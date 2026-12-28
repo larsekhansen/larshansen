@@ -244,7 +244,9 @@ Decision: 2.5. RED: the view follows his y every frame so the world bobs on each
 - **G24** (P6.1; impact 2, effort S): At full run the lag cancels the lead; turns whip the target 44 px.
 - **G25** (P6.4; impact 2, effort M): No framing for boss arenas or set pieces.
 
-## S1 Core mechanics & systems: 3.5 of 5 (target 4, weight 2, confidence low)
+## S1 Core mechanics & systems: 3 of 5 (target 4, weight 2, confidence low)
+
+**Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 3.5 to 3.** The loop is clear and the set pieces are good, but the coins only buy lives, enemies can be ignored, and in nine levels the test player stands still 30 % of the time or more. The 3 of the rubric still describes the game.
 
 **Held on 25 December 2026 (the lead, from the independent look of 24 December, [`reassessed-2026-12-24.md`](reassessed-2026-12-24.md)): 3.5.** A clear new rule in every level; the skilling still changes no decision.
 
@@ -365,7 +367,9 @@ Red team: uphold (3 to 3). A new idea every level offsets the slow world (enemie
 **S4.7 Staging of key moments (added after the red team). Sub-score 3, confidence medium** (code and pictures; never seen in motion by a person). The red team found no entrance state in the boss files; there is one, but it is short. The troll, the plough and Loki each have a `"waking"` phase: the troll's lasts 90 steps, the plough's 60, Loki's 90 (`apps/viking/src/game/troll.ts:33,60,140-148`; `plough.ts:40,67,123-128`; `loki.ts:41,81`). The serpent sleeps under the water until he steps onto its quay and rises for about 1.5 s (`serpent.ts:10-12`). Each wake gets a "!" over the boss and a "headliner" sting (`apps/viking/src/render/feel.ts:889-893,131`), and each boss has a line as it wakes. Loki's is "Good evening, Oslo!" (`game/story.ts:150`), shown in the portrait panel over the music's one-bar intro (`game/tune.ts` header). A level's end is staged: the rune flies to its slot for 50 steps (`apps/viking/src/main.ts:268,1200,1274`), a "hurra" or a peal of bells plays, and some levels lift the camera to look up after the rune (`main.ts:1186,1240,1328`), before the clear card. Each level opens on its name and subtitle on a plate (`docs/games/shots/12-vigelandsparken.png`). An ability gained gets a note over him (the shield at Bygdøy). Line 2's opening is told on the card and answered on the map (`main.ts:1111,1199`). Missing: no boss entrance takes the camera, holds the player, changes or silences the sound (except the encore's intro bar), or puts the boss's name on screen. A boss starts inside the level's frame and music (P6.4, A1.3); an ability is a line of text. This matches the rubric's 3 ("stages some ... but not the rest"). **Parent:** S4 stays 3; S4.7 at 3 agrees with it.
 - **G101** (S4.7; impact 2, effort M): Peaks are staged with a sting and a "!" but never with the camera, music, silence or a name on screen; an ability gained is a line of text.
 
-## S5 Onboarding & teaching: 3.5 of 5 (target 4, weight 2, confidence low)
+## S5 Onboarding & teaching: 3 of 5 (target 4, weight 2, confidence low)
+
+**Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 3.5 to 3.** The words stand clear of the lane and are read to the end, but it teaches by text: a plate is up in about a third of all the pictures along the routes, and nobody has been watched learning.
 
 **Held on 28 December 2026 (the lead, after order 142, PR #494): 3.5.** Of two who throw by turns one sees now who is next, in the level where the shield is first needed. It is four enemies in one level, and whether anybody reads it is asked.
 
@@ -629,7 +633,9 @@ Red team: uphold (2.5 to 2.5). Landscape reads at 3 (pink enemies pop); upright 
 - **G39** (V4.4; impact 2, effort S): The encore's glitter and cones bury the hero and the stage's threats.
 - **G40** (V4.3; impact 1, effort S): Boss and enemy sizes at phone scale are unmeasured; two are listed as small.
 
-## V5 Depth, parallax & layering: 4 of 5 (target 5, weight 3, confidence medium)
+## V5 Depth, parallax & layering: 3.5 of 5 (target 5, weight 3, confidence medium)
+
+**Moved on 28 December 2026 (the lead, from the independent look the same day, [`reassessed-2026-12-28.md`](reassessed-2026-12-28.md)): 4 to 3.5.** The layers are rich, but on an upright phone the depth is a thin band between sky and dark ground. Judged from stills; confidence low.
 
 **Held on 27 December 2026 (the lead, after order 138, PR #482): 4.** The 4 was given while nobody knew that upright the far layers jumped with him in eleven levels of sixteen, by up to 40 art px; it would have been lower had it been known. That is gone, every level is held to it by `render/still.test.ts`, and a far layer goes its share between two pixels too (`apps/viking/tools/review/o138/after.md`). So the 4 is earned now and not moved. The builder proposed half a step. For more, somebody must have scrolled it on a phone.
 

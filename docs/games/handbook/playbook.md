@@ -218,7 +218,8 @@ What a round under the loop has settled into, beside sections 1 to 6:
   Wait for a process by its id. Never use `pgrep -f` or `pkill -f`: they match the shell that runs them.
 - **Four small scripts, written while it runs**, in the session's scratchpad:
   - the PR body;
-  - the issues: what the round found and did not fix, with `viking` plus `backlog` or `waits-for-lars`;
+  - the issues: what the round found and did not fix, with `viking` plus `backlog` or `waits-for-lars`. **`waits-for-lars` is only for a decision that is his and holds something up,** best as a thing he can play
+    (since 28 December 2026: 93 lay open under it, and none was answered). What he might try, look at or listen to goes in `for-lars.md`; the 81 older ones of that kind have the label `feel`, and no new ones are made;
   - the docs: start-here, roadmap, history, HANDOVER;
   - the scores: the aspect map.
 
