@@ -17,7 +17,7 @@ newest first: [`history.md`](history.md); a round adds its paragraphs there when
 
 ## In flight
 
-Nothing at this line's writing. Two levels of line 2 are left to dress (#457): Bjørvika and Gamlebyen.
+Order 142, the statue in the harbour (`orders/142-the-statue-in-the-harbour.md`, branch `harbour-statue`): Bjørvika dressed by one idea, Loki raised as the Statue of Liberty, its parts lying about the building site and each flag turning one into what the site was missing, while the statue far out against the sun gets a piece smaller (#457; Q1, W2, S4, P5); its four riveters have seen him (#465); the lake's last minute without its slow frame (#492).
 
 ## Next
 
