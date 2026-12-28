@@ -100,7 +100,7 @@ Akershus, Vigelandsparken, Korketrekkeren, Østensjøvannet, Gamlebyen and the e
 
 By each station he has cleared hangs the bracteate he found, left of the rune's stone, or a dashed empty ring where it is missing. By one he has not cleared there is nothing. What he brings back falls into its ring while he looks, turning, with a coin's sound, once. With all sixteen they hang on strings of beads, and a gleam goes down the line.
 
-Seen upright by day and by night, on 24 December by day and by night, on 17 May, in the winter; none, some and all found; on its side by day and on 24 December; a desk's window by night; with reduced motion. It hangs higher where a roof stands behind it, for an empty ring is lost on brick, and on 17 May over the flags.
+Seen on the last build: all sixteen stations, both ways up, by day, by night, on 24 December and on 17 May, with every other one found (`o144/pics/all-up.png`, `all-side.png`); none, some and all found, upright. Seen on an earlier build of the round: a desk's window by night, 24 December by night, reduced motion. It hangs higher where a roof stands behind it, for an empty ring is lost on brick, and on 17 May over the flags.
 
 ## 5. Coins over a ride
 
